@@ -1376,6 +1376,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P002-home/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-11-27-gate-green.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-11-27-ui-check-fixes.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P002-home/changes/2026-11-28-your-game-trend-bars.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P003-roster/DESIGN.md` | current | - | - | - | - |
