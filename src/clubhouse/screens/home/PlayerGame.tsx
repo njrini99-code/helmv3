@@ -479,7 +479,7 @@ function Spark({ data, leg, benchMark, format }: { data: number[]; leg: ChPlayer
           );
         })}
         <span className={'ch-ph-spark__refk' + (bench != null ? ' is-bench' : '')}>
-          <span>{refName === 'Your average' ? 'Avg' : refName}</span>
+          <span>{refName === 'Your average' ? 'Average' : refName}</span>
           <b className="ch-num">{format(ref)}</b>
         </span>
       </span>

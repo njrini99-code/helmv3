@@ -2151,7 +2151,7 @@
    and hanging below when it didn't, on the leg's fixed reach. Beat is solid green, missed is amber tint inside a fine amber ring
    (gains green, losses amber; solid against hollow still reads in grey). The reference is named at the line's end. */
 .ch-ph-spark {
-  margin: 14px 0 0;
+  margin: var(--ch-space-3) 0 0;
 }
 .ch-ph-spark__plot {
   position: relative;
@@ -2206,7 +2206,7 @@
   color: var(--ch-champagne-ink);
 }
 .ch-ph-spark figcaption {
-  margin-top: 10px;
+  margin-top: var(--ch-space-2);
   font: var(--ch-type-caption);
   line-height: var(--ch-lead-tight);
   font-variant-numeric: tabular-nums;
