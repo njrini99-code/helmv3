@@ -5301,6 +5301,7 @@
       "file": "src/clubhouse/screens/home/PlayerGame.tsx",
       "group": "screens",
       "exports": [
+        "LEG_REACH",
         "PlayerGame",
         "ScoreChart"
       ],
@@ -19408,12 +19409,10 @@
         "ch-ph-rd__b",
         "ch-ph-sec__h",
         "ch-ph-spark",
-        "ch-ph-spark__dot",
-        "ch-ph-spark__f0",
-        "ch-ph-spark__f1",
-        "ch-ph-spark__line",
-        "ch-ph-spark__mean",
+        "ch-ph-spark__bar",
         "ch-ph-spark__plot",
+        "ch-ph-spark__ref",
+        "ch-ph-spark__refk",
         "ch-ph-spark__word",
         "ch-ph-tm",
         "ch-ph-tm-noline",
@@ -19445,21 +19444,6 @@
           "name": "--ch-section-ink",
           "value": "var(--ch-ledger-ink)",
           "scope": ".ch-h-main[data-canopy]"
-        },
-        {
-          "name": "--ch-spark",
-          "value": "var(--ch-ink-500)",
-          "scope": ".ch-ph-spark"
-        },
-        {
-          "name": "--ch-spark",
-          "value": "var(--ch-chart-gain)",
-          "scope": ".ch-ph-spark.is-gain"
-        },
-        {
-          "name": "--ch-spark",
-          "value": "var(--ch-chart-loss)",
-          "scope": ".ch-ph-spark.is-loss"
         },
         {
           "name": "--ch-av-bg",

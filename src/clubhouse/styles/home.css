@@ -2178,11 +2178,11 @@
   box-sizing: border-box;
 }
 .ch-ph-spark__bar.is-beat {
-  border-radius: 3px 3px 0 0;
+  border-radius: var(--ch-radius-xs) var(--ch-radius-xs) 0 0;
   background: var(--ch-chart-gain-fill);
 }
 .ch-ph-spark__bar.is-miss {
-  border-radius: 0 0 3px 3px;
+  border-radius: 0 0 var(--ch-radius-xs) var(--ch-radius-xs);
   background: var(--ch-chart-loss-tint);
   box-shadow: inset 0 0 0 1.5px var(--ch-chart-loss-fill);
 }

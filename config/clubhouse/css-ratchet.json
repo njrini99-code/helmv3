@@ -309,10 +309,10 @@
   },
   "src/clubhouse/styles/home.css": {
     "hex": 18,
-    "svg-overflow-visible": 3,
+    "svg-overflow-visible": 2,
     "crh-negative-margin": 3,
     "raw-radius": 1,
-    "raw-shadow": 62,
+    "raw-shadow": 61,
     "raw-type": 10,
     "raw-space": 461,
     "raw-motion": 0,
