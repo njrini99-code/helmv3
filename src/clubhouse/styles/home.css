@@ -6193,7 +6193,12 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
 }
 .ch-ph-leg__who {
   color: var(--ch-green-600);
-  text-decoration: none;
+  /* A name that is a link says so by more than its colour (WCAG 1.4.1, axe link-in-text-block; dsx-09): a quiet
+     green rule under it, which hover darkens to the ink. */
+  text-decoration: underline;
+  text-decoration-color: var(--ch-green-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
 }
 @media (pointer: coarse) {
   /* A name in a sentence stays a name, but a finger gets a 44px-tall hit area (L-050). */
@@ -6208,8 +6213,7 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
 }
 @media (hover: hover) {
   .ch-ph-leg__who:hover {
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    text-decoration-color: currentColor;
   }
 }
 .ch-ph-tm-noline {
@@ -6275,7 +6279,7 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
     padding: 0;
   }
   :is(.ch-hm--player, .ch-hm--coach) .ch-hm-body > .ch-hm-sec > .ch-hm-sec__h > .ch-hm-link::after {
-    inset: min(0px, calc(50% - 22px)) min(-8px, calc(50% - 22px));
+    inset: min(0px, calc(50% - var(--ch-target-min) / 2)) min(calc(-1 * var(--ch-space-2)), calc(50% - var(--ch-target-min) / 2));
   }
 }
 

@@ -12,27 +12,11 @@
   padding: var(--ch-page-top-no-eyebrow) var(--ch-page-gutter) var(--ch-page-bottom-tall);
 }
 .ch-set-head {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   margin-bottom: 32px;
 }
-.ch-set-head h1 {
-  font: 400 calc(52 * var(--ch-type-k))/1.02 var(--ch-font-serif);
-  letter-spacing: -0.01em;
-  color: var(--ch-text-primary);
-}
-/* The line above the title: the team and season, set as Roster's (owner, 24 Nov 2026: the head read bare). */
-.ch-set-head__k {
-  font: var(--ch-type-body);
-  color: var(--ch-text-primary);
-  overflow-wrap: anywhere;
-}
-.ch-set-head p {
-  font: var(--ch-type-14);
-  color: var(--ch-text-tertiary);
-  overflow-wrap: anywhere;
-}
+/* The head is the shared page head (ui/Header, styles/header.css; dsx-08): its title and meta line come from there and
+   the framed desk head (shell.css), not from here. The line above the title keeps Roster's face, the team and season
+   in the body ink (owner, 24 Nov 2026: the head read bare). */
 .ch-set-layout {
   display: grid;
   grid-template-columns: minmax(208px, 1fr) minmax(0, var(--ch-measure-reading));
@@ -62,7 +46,7 @@
   color: var(--ch-text-secondary);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease), color var(--ch-dur-quick) var(--ch-ease), transform var(--ch-dur-quick) var(--ch-ease);
+  transition: background-color var(--ch-dur-quick) var(--ch-ease-out), color var(--ch-dur-quick) var(--ch-ease-out), transform var(--ch-dur-quick) var(--ch-ease-out);
 }
 .ch-set-rail__i > svg {
   flex: none;
@@ -409,7 +393,7 @@
   overflow: hidden;
   border-radius: 50%;
   box-shadow: 0 0 0 3px var(--ch-bg-surface), 0 0 0 4px var(--ch-border-subtle);
-  transition: opacity var(--ch-dur-base) var(--ch-ease);
+  transition: opacity var(--ch-dur-base) var(--ch-ease-out);
 }
 .ch-set-photo__img img {
   width: 100%;
@@ -454,7 +438,7 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease);
+  transition: background-color var(--ch-dur-quick) var(--ch-ease-out);
 }
 @media (hover: hover) {
   .ch-set-link:hover {
@@ -710,9 +694,6 @@
   .ch-set-head {
     margin-bottom: 20px;
   }
-  .ch-set-head h1 {
-    font-size: calc(34 * var(--ch-type-k));
-  }
   .ch-set-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
@@ -872,7 +853,7 @@
     text-align: left;
     cursor: pointer;
     touch-action: manipulation;
-    transition: background-color var(--ch-dur-press) var(--ch-ease);
+    transition: background-color var(--ch-dur-press) var(--ch-ease-out);
   }
   .ch-setm-id[data-ch-pressed] {
     background: var(--ch-sel);
@@ -921,7 +902,7 @@
     font: var(--ch-type-20-strong);
     letter-spacing: var(--ch-track-20);
     line-height: var(--ch-lead-tight);
-    transition: opacity var(--ch-dur-base) var(--ch-ease);
+    transition: opacity var(--ch-dur-base) var(--ch-ease-out);
   }
   /* Inset by the ring's 4px, so the ring (not the coin) meets the column's edge. */
   .ch-setm-id > .ch-setm-coin {
@@ -965,7 +946,7 @@
     overflow: hidden;
     border-radius: var(--ch-radius-lg);
     background: var(--ch-bg-surface);
-    box-shadow: var(--ch-elevation-reading);
+    box-shadow: var(--ch-elevation-card);
   }
   .ch-setm-note {
     margin: 8px 16px 0;
@@ -994,7 +975,7 @@
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--ch-dur-quick) var(--ch-ease);
+    transition: background-color var(--ch-dur-quick) var(--ch-ease-out);
   }
   .ch-setm-row ~ .ch-setm-row::before {
     content: '';
@@ -1357,7 +1338,7 @@
     text-align: left;
     cursor: pointer;
     touch-action: manipulation;
-    transition: background-color var(--ch-dur-press) var(--ch-ease);
+    transition: background-color var(--ch-dur-press) var(--ch-ease-out);
   }
   .ch-setm-signout[data-ch-pressed] {
     background: var(--ch-sel);
@@ -1442,8 +1423,8 @@
     box-shadow: var(--ch-elevation-overlay);
     cursor: grabbing;
     transition:
-      box-shadow var(--ch-dur-release) var(--ch-ease),
-      background-color var(--ch-dur-release) var(--ch-ease);
+      box-shadow var(--ch-dur-release) var(--ch-ease-out),
+      background-color var(--ch-dur-release) var(--ch-ease-out);
   }
   .ch-setm-rank-lift .is-settling > .ch-setm-rank__i.is-lifted {
     background-color: transparent;
@@ -1547,7 +1528,7 @@
     border-radius: var(--ch-radius-md);
     font: var(--ch-type-15-strong);
     letter-spacing: var(--ch-track-15);
-    transition: background-color var(--ch-dur-press) var(--ch-ease);
+    transition: background-color var(--ch-dur-press) var(--ch-ease-out);
   }
   .ch-setm-page > .ch-setm-group > .ch-setm-card > .ch-setm-row ~ .ch-setm-row::before {
     right: 12px;
@@ -1810,5 +1791,15 @@ html[data-fw-theme='dark'] .ch-set-rank__n {
       padding: 2px 0 6px;
       overflow-x: visible;
     }
+  }
+}
+
+/* Forced colours drop shadows: each surface above that reads a named elevation keeps a visible edge (dsx-07). */
+@media (forced-colors: active) {
+  .ch-set-savebar,
+  .ch-setm-card,
+  .ch-setm-rank__i.is-lifted {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
   }
 }
