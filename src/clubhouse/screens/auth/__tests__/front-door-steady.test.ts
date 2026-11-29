@@ -62,9 +62,9 @@ describe('the phone sheet over the keyboard', () => {
 
   it('makes room for the keys only while the sheet is up, with the foot hidden', () => {
     const phonePanel = css.match(/\n {2}\.ch-au-panel \{\n {4}top: var\(--ch-au-phone-sheet-top\);[^}]*\}/)?.[0] ?? '';
-    expect(phonePanel).toMatch(/padding: 24px 20px 40px;/);
+    expect(phonePanel).toMatch(/padding: var\(--ch-space-6\) var\(--ch-space-5\) var\(--ch-space-10\);/);
     expect(phonePanel).not.toContain('--keyboard-height');
-    expect(rule(css, ".ch-au[data-kb='up'] .ch-au-panel")).toMatch(/padding-bottom:\s*calc\(40px \+ var\(--keyboard-height, 0px\)\)/);
+    expect(rule(css, ".ch-au[data-kb='up'] .ch-au-panel")).toMatch(/padding-bottom:\s*calc\(var\(--ch-space-10\) \+ var\(--keyboard-height, 0px\)\)/);
     expect(rule(css, ".ch-au[data-kb='up'] .ch-au-bottom")).toMatch(/visibility:\s*hidden/);
   });
 
