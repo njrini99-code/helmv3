@@ -236,9 +236,51 @@ export function useFlow(start: OnboardStep, seed: Partial<Draft>, persist = true
     else save(key, JSON.stringify({ d: s.d, hist: s.hist }));
   }, [s, persist, key]);
 
+  // The browser's Back (and the phone's back swipe) steps one question, as the Back link does, instead of leaving sign-up
+  // with the answers behind it (2026-11-29: every question shared the page's one history entry, so Back left the page).
+  // Each move forward pushes an entry for the same address; Back pops it, and the pop steps the flow back. `depth` is how
+  // many entries this flow has pushed. Where the flow cannot go back (the account already exists), a pop is pushed again,
+  // so the page stays where it is. A restore from a saved draft pushes nothing: those questions were answered on an
+  // earlier visit. Next's router keeps its own state in the entry (window.history.pushState is supported, as the sign-in
+  // panel's reset form uses it).
+  const depth = useRef(0);
+  const live = useRef(s);
+  live.current = s;
+  const lastN = useRef(s.n);
+  useEffect(() => {
+    if (s.n === lastN.current) return;
+    lastN.current = s.n;
+    if (s.dir !== 'fwd' || s.n === 0) return;
+    depth.current += 1;
+    window.history.pushState({ chOx: depth.current }, '', window.location.href);
+  }, [s.n, s.dir]);
+  useEffect(() => {
+    const pop = (e: PopStateEvent) => {
+      if (depth.current === 0) return;
+      const at = typeof (e.state as { chOx?: unknown } | null)?.chOx === 'number' ? (e.state as { chOx: number }).chOx : 0;
+      if (at >= depth.current) {
+        // Forward again onto an entry this flow already left: the question it held is gone, so keep the place it is at.
+        depth.current = at;
+        return;
+      }
+      depth.current = at;
+      if (canGoBack(live.current)) dispatch({ t: 'back' });
+      else {
+        depth.current += 1;
+        window.history.pushState({ chOx: depth.current }, '', window.location.href);
+      }
+    };
+    window.addEventListener('popstate', pop);
+    return () => window.removeEventListener('popstate', pop);
+  }, []);
+
   const up = useCallback((patch: Partial<Draft>) => dispatch({ t: 'patch', patch }), []);
   const next = useCallback((patch?: Partial<Draft>, to?: OnboardStep, from?: OnboardStep) => dispatch({ t: 'next', patch, to, from }), []);
-  const back = useCallback(() => dispatch({ t: 'back' }), []);
+  // The Back link goes through the browser's history while this flow has entries on it, so the two never disagree.
+  const back = useCallback(() => {
+    if (depth.current > 0 && canGoBack(live.current)) window.history.back();
+    else dispatch({ t: 'back' });
+  }, []);
 
   const step = s.hist[s.hist.length - 1]!;
   const path = pathOfDraft(s.d);

@@ -825,6 +825,11 @@
   opacity: 0;
   transform: translateY(8px);
 }
+/* The working label's spinner turns only while the key is in flight: hidden at rest it still turned every frame, under
+   a course that is already animating (a running animation on every idle sign-in, reset and gate form, 2026-11-29). */
+.ch-au-key:not([data-busy]) .ch-spinner {
+  animation-play-state: paused;
+}
 .ch-au-bottom {
   display: flex;
   flex-direction: column;
@@ -1546,15 +1551,19 @@ html[data-ch-native] .ch-au [data-ch-web-only] {
     border-radius: var(--ch-radius-md);
     font-size: calc(16 * var(--ch-type-k));
   }
+  /* Room for two 44px hit areas to meet without overlapping: the last link of the form ("Sign out", "Not now") reaches
+     14px under its line and the footer's first link reaches 13px over its own, so 16px of padding let the footer take the
+     bottom of "Sign out" (37px tall, 2026-11-29). Inside the footer, "Create an account" and Privacy · Terms sit 44px
+     apart, centre to centre, for the same reason (it measured 27px tall under the legal links). */
   .ch-au-bottom {
     margin-top: auto;
-    padding-top: 16px;
+    padding-top: 28px;
     align-items: center;
     gap: 8px;
   }
   .ch-au-foot {
     flex-direction: column;
-    gap: 8px;
+    gap: 30px;
     padding-top: 0;
     border-top: 0;
     font-size: calc(14 * var(--ch-type-k));

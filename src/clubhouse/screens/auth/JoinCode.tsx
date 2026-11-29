@@ -92,7 +92,7 @@ export function JoinCode({ initialCode = '', initialProblem = false, navigate }:
             {code.length === 0 ? 'Paste it or type it. A link your coach sent works too.' : filled ? 'Press Continue to see the team.' : `${code.length} of ${CODE_SLOTS} characters`}
           </p>
         )}
-        <GateKey idle="Continue" working="Opening…" busy={busy} disabled={!hydrated} code="CH-15436" />
+        <GateKey idle="Continue" working="Opening…" busy={busy} prehydrate={!hydrated} code="CH-15436" />
         <p className="ch-au-alt">
           No code? Ask your coach for the team code.
         </p>

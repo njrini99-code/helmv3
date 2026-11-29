@@ -2486,16 +2486,16 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P015-026 72 `a` "Skip to sign in" (link, href) CH-15801
 - CTL-P015-027 100 `Link` "Back to home" (link, href) CH-15905
-- CTL-P015-028 155 `Link` "Create an account" (link, href)
-- CTL-P015-029 159 `Link` "Privacy" (link, href)
-- CTL-P015-030 161 `Link` "Terms" (link, href)
+- CTL-P015-028 156 `Link` "Create an account" (link, href)
+- CTL-P015-029 160 `Link` "Privacy" (link, href)
+- CTL-P015-030 162 `Link` "Terms" (link, href)
 
 ### `src/clubhouse/screens/auth/SignInForm.tsx`
 
-- CTL-P015-031 269 `Link` "Forgot password?" (link, onClick, href)
-- CTL-P015-032 275 `form` "Sign in to GolfHelm" (onPointerDown)
-- CTL-P015-033 357 `button` "{Hide password|Show password}" (button, onClick)
-- CTL-P015-034 382 `button` "Sign in (ledger)" (button)
+- CTL-P015-031 293 `Link` "Forgot password?" (link, onClick, href)
+- CTL-P015-032 299 `form` "Sign in to GolfHelm" (onPointerDown)
+- CTL-P015-033 381 `button` "{Hide password|Show password}" (button, onClick)
+- CTL-P015-034 406 `button` "Sign in (ledger)" (button)
 
 ### `src/clubhouse/screens/auth/StaffInvite.tsx`
 
@@ -2515,7 +2515,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 ### `src/clubhouse/screens/auth/gate-fields.tsx`
 
 - CTL-P015-044 67 `button` "{Hide password|Show password}" (button, onClick)
-- CTL-P015-045 112 `button` "(no label)" (button, onClick)
+- CTL-P015-045 116 `button` "(no label)" (button, onClick)
 
 ### `src/clubhouse/screens/onboard/CoachSteps.tsx`
 
