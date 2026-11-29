@@ -146,8 +146,9 @@ describe('sign-in footer links reach 44pt (F-0023)', () => {
     expect(rule(auth, '.ch-au-legal a', 'min-width: 44px')).toBe(true);
     expect(rule(auth, '.ch-au-legal a', 'justify-content: center')).toBe(true);
   });
+  // A pixel past half of 44 each way (23, not 22): a line of fractional height measured 43 at 390 with 22 (#2679).
   it('"Create an account" reaches 44 tall however small its line', () => {
-    expect(decl(auth, '.ch-au-foot > span:not(.ch-au-legal) a::after', 'inset')).toBe('min(-14px, calc(50% - 22px)) -8px');
+    expect(decl(auth, '.ch-au-foot > span:not(.ch-au-legal) a::after', 'inset')).toBe('min(-14px, calc(50% - 23px)) -8px');
   });
 });
 

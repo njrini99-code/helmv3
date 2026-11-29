@@ -51,6 +51,11 @@ Held items: none
 - The front door joins the repo's own checks: every sign-in, gate and sign-up state is in `scripts/clubhouse/a11y.mjs`
   (axe) and so in `native.mjs` (tap areas, iOS zoom, sideways scroll), which also knows sign in's skip link.
 
+- Follow-up after merge: main's full unit suite flagged the phone footer's 30px gap as off the spacing scale
+  (`spacing-scale.test.ts` ratchet), so "Create an account" and Privacy · Terms now sit 32px apart; and
+  `target-size-css.test.ts` now expects the footer link's hit area at a pixel past half of 44 (`calc(50% - 23px)`),
+  the value this pass chose on purpose.
+
 ### Why
 
 - Owner, 29 Nov: "audit the entire sign in, sign up, and onboarding process from start to finish … UI, UX and
