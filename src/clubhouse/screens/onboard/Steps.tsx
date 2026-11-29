@@ -37,7 +37,7 @@ import { formatHcp } from '../../lib/format';
 import { haptic } from '../../lib/haptics';
 import { AuthNotice } from '../auth/AuthNotice';
 import { greetingWord } from '../auth/scene-sky';
-import { saveDraftNow, type Draft } from './flow';
+import { saveDraftNow, useFlowHold, type Draft } from './flow';
 import {
   CODE_SLOTS,
   EMAIL_RE,
@@ -115,6 +115,8 @@ export function Q({
   dir: 'fwd' | 'back';
 }) {
   const id = useId();
+  // The browser's Back and the phone's back swipe wait too (flow.ts).
+  useFlowHold(hold);
   return (
     <form
       className="ch-ox-q"
@@ -925,7 +927,9 @@ export function Photo({ d, up, next, path, back, dir, phone, now }: StepProps) {
               setOver(false);
               void take(e.dataTransfer.files[0]);
             }}
-            aria-label={d.photoUrl ? 'Replace photo' : 'Choose a photo'}
+            // With no photo the visible words are its name, so Voice Control's "Tap Tap to choose" finds it (axe
+            // label-content-name-mismatch, WebKit, 2026-11-29); a chosen photo shows no words, so it is named.
+            aria-label={d.photoUrl ? 'Replace photo' : undefined}
             aria-busy={uploading || undefined}
           >
             <span className="ch-ox-drop__in">

@@ -75,6 +75,10 @@ describe('the reset form in the sign-in panel', () => {
     render(<SignIn signIn={login} requestReset={reset} />);
     await heading('Reset password');
     expect(email()).toHaveValue('');
+    // It is where the page starts, not a move: nothing takes focus (on a phone that lifted the sheet with no keyboard),
+    // and no leaving copy of sign in is drawn.
+    expect(email()).not.toHaveFocus();
+    expect(document.querySelectorAll('.ch-swap__item')).toHaveLength(1);
   });
 
   it('CH-15120 CH-15121 CH-15609 refuses an empty or malformed address before anything is sent, marks and shakes the field, and clears on edit', async () => {

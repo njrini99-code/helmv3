@@ -50,7 +50,7 @@ export function SignIn({
   useKeyboardLift(panelRef);
   const stageGliders = useMemo<Glider[]>(() => [{ ref: stageRef }], []);
   const glide = useGlide(reduced, stageGliders);
-  const { view, dir, moved, openForgot, showSent, backToSignIn } = useAuthView(glide.capture);
+  const { view, dir, moved, entry, openForgot, showSent, backToSignIn } = useAuthView(glide.capture);
   // The address travels between the views, so it is typed once.
   const [carried, setCarried] = useState('');
   const [sentTo, setSentTo] = useState('');
@@ -111,8 +111,9 @@ export function SignIn({
             </span>
           </div>
           {/* CH-15612: the views slide 12px the way the person is going (on to the reset form and the email, back to sign
-              in) and crossfade; the leaving one is hidden from assistive technology at once (CH-15820). */}
-          <Swap swapKey={view} kind="slide" dir={dir} className="ch-au-views">
+              in) and crossfade; the leaving one is hidden from assistive technology at once (CH-15820). Keyed by the view the
+              page opened on, so a load straight onto the reset form draws it in place (auth-view.ts). */}
+          <Swap key={entry} swapKey={view} kind="slide" dir={dir} className="ch-au-views">
             {view === 'signin' ? (
               <SignInForm
                 onOpening={() => setPhase('opening')}

@@ -20,6 +20,7 @@ import {
   type InvalidField,
 } from '@/lib/auth/golf-sign-in-logic';
 import { haptic } from '../../lib/haptics';
+import { CH_DUR_MS, CH_EASE_IOS_CSS } from '../../lib/motion';
 import { useChReducedMotion } from '../../lib/reduced-motion';
 import { Icon } from '../../ui/Icon';
 import { Tooltip } from '../../ui/Tooltip';
@@ -118,6 +119,29 @@ export function SignInForm({
 
   const messageKey = useQueryParam('message');
   const notice = messageKey ? SIGN_IN_NOTICES[messageKey] ?? null : null;
+  const noticeRef = useRef<HTMLDivElement>(null);
+  // A `?message=` notice ("Your password was updated") can only be read after hydration, so it arrives under a page that
+  // is already drawn and pushed the fields down in one jump. Now everything it moves is drawn where it was and slides to
+  // its place over the base beat on the iOS curve (the same FLIP as a refusal, CH-15608), and the notice fades in: on the desktop the centred
+  // stage recentres smoothly, on the phone the fields and Sign in move down together.
+  useLayoutEffect(() => {
+    const box = noticeRef.current;
+    const form = formRef.current;
+    if (!notice || !box || !form || reduced || typeof box.animate !== 'function') return;
+    const moving = [anchor.current, ...[...form.children].filter((c) => c !== box)].filter((e): e is HTMLElement => e instanceof HTMLElement);
+    const at = () => moving.map((e) => e.getBoundingClientRect().top);
+    const after = at();
+    box.style.display = 'none';
+    const before = at();
+    box.style.display = '';
+    // The stage holds the form, so a child's own move is what is left after the stage's.
+    const stageDy = before[0]! - after[0]!;
+    moving.forEach((e, i) => {
+      const dy = i === 0 ? stageDy : before[i]! - after[i]! - (anchor.current?.contains(e) ? stageDy : 0);
+      if (Math.abs(dy) >= 1) e.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: CH_DUR_MS.base, easing: CH_EASE_IOS_CSS });
+    });
+    box.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: CH_DUR_MS.quick, easing: CH_EASE_IOS_CSS, delay: CH_DUR_MS.quick / 2, fill: 'backwards' });
+  }, [notice, reduced, anchor]);
 
   // A successful sign-in goes straight to the welcome: have its code ready before the tap needs it.
   useEffect(() => {
@@ -286,7 +310,7 @@ export function SignInForm({
         Sign in
       </h1>
       {notice && (
-        <div className="ch-au-notice-top">
+        <div ref={noticeRef} className="ch-au-notice-top">
           <AuthNotice tone={NOTICE_TONE[messageKey ?? ''] ?? 'info'} code="CH-15904">
             {notice}
           </AuthNotice>

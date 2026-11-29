@@ -185,6 +185,23 @@ function save(key: string, v: string | null) {
 }
 
 /**
+ * Writes in flight on the question on screen (the account, the profile, a request), counted so the browser's Back waits
+ * for them as the Back link does. One sign-up flow is on a page at a time.
+ */
+export const flowHold = { n: 0 };
+
+/** Holds the browser's Back while `on` (a question's write in flight), as `Q`'s `hold` holds its Back link. */
+export function useFlowHold(on: boolean): void {
+  useEffect(() => {
+    if (!on) return;
+    flowHold.n += 1;
+    return () => {
+      flowHold.n -= 1;
+    };
+  }, [on]);
+}
+
+/**
  * The flow. `start` is the first screen (the intro, or "Your game" when a new
  * player lands on /golf/player); `seed` fills what the server already knows.
  * The saved draft is read after mount (the server has no sessionStorage), so
@@ -197,6 +214,8 @@ export function useFlow(start: OnboardStep, seed: Partial<Draft>, persist = true
   const initial: FlowState = { d: d0, hist: i0 >= 0 ? (plan0.slice(0, i0 + 1) as OnboardStep[]) : [start], dir: 'fwd', n: 0 };
   const [s, dispatch] = useReducer(reduceFlow, initial);
   const restored = useRef(false);
+  // True when the saved draft was taken up on mount: only then do the browser's entries behind this one belong to it.
+  const resumed = useRef(false);
   // A new coach's draft is kept apart from sign up's.
   const key = isCoachStart(start) ? COACH_DRAFT_KEY : DRAFT_KEY;
 
@@ -209,12 +228,14 @@ export function useFlow(start: OnboardStep, seed: Partial<Draft>, persist = true
     if (isCoachStart(start)) {
       // The wizard picks up where it was (today's /golf/coach does), with the account's own name and address under it.
       const d = { ...saved.d, intent: 'program' as const, accountMade: true, email: seed.email ?? saved.d.email, first: saved.d.first || seed.first || '', last: saved.d.last || seed.last || '' };
+      resumed.current = true;
       dispatch({ t: 'restore', state: { ...saved, d } });
       return;
     }
     if (start === 'intro') {
       // A fresh sign-up page never resumes past the account: that belongs to /golf/player.
       if (saved.d.accountMade) return;
+      resumed.current = true;
       dispatch({ t: 'restore', state: { ...saved, d: { ...saved.d, ...seed, code: seed.code || saved.d.code } } });
     } else {
       // Picking up after the account: keep what was answered, and start at the first question the account does not answer.
@@ -223,6 +244,7 @@ export function useFlow(start: OnboardStep, seed: Partial<Draft>, persist = true
       const at = start === 'game' || start === 'name' || start === 'grad' ? resumeStep(d) : start;
       const i = plan.indexOf(at);
       if (i < 0) return;
+      resumed.current = true;
       dispatch({ t: 'restore', state: { d, hist: plan.slice(0, i + 1) as OnboardStep[], dir: 'fwd', n: 0 } });
     }
     // Only on mount.
@@ -236,9 +258,68 @@ export function useFlow(start: OnboardStep, seed: Partial<Draft>, persist = true
     else save(key, JSON.stringify({ d: s.d, hist: s.hist }));
   }, [s, persist, key]);
 
+  // The browser's Back (and the phone's back swipe) steps one question, as the Back link does, instead of leaving sign-up
+  // with the answers behind it (2026-11-29: every question shared the page's one history entry, so Back left the page).
+  // Each move forward pushes an entry for the same address; Back pops it, and the pop steps the flow back. `depth` is how
+  // many entries this flow has pushed. Where the flow cannot go back (the account already exists), a pop is pushed again,
+  // so the page stays where it is. A restore from a saved draft pushes nothing: those questions were answered on an
+  // earlier visit. Next's router keeps its own state in the entry (window.history.pushState is supported, as the sign-in
+  // panel's reset form uses it).
+  const depth = useRef(0);
+  const live = useRef(s);
+  live.current = s;
+  const lastN = useRef(s.n);
+  // A reload keeps the browser's entries, so a resumed draft's count starts from the entry the page reloaded on, not from
+  // zero: from zero, the next entry was numbered below the one behind it and Back read as Forward (Codex review, #2679).
+  // A fresh start owns none of the entries behind it, whatever they carry.
+  useEffect(() => {
+    const at = (window.history.state as { chOx?: unknown } | null)?.chOx;
+    if (resumed.current && typeof at === 'number' && at > 0) depth.current = at;
+  }, []);
+  useEffect(() => {
+    if (s.n === lastN.current) return;
+    lastN.current = s.n;
+    if (s.dir !== 'fwd' || s.n === 0) return;
+    depth.current += 1;
+    window.history.pushState({ chOx: depth.current }, '', window.location.href);
+  }, [s.n, s.dir]);
+  useEffect(() => {
+    const pop = (e: PopStateEvent) => {
+      if (depth.current === 0) return;
+      const at = typeof (e.state as { chOx?: unknown } | null)?.chOx === 'number' ? (e.state as { chOx: number }).chOx : 0;
+      if (at >= depth.current) {
+        // Forward again onto an entry this flow already left: the question it held is gone, so keep the place it is at.
+        depth.current = at;
+        return;
+      }
+      depth.current = at;
+      // A write in flight (the account, the profile, a request) holds the question, as it holds the Back link: stepping
+      // back under it left a staff account made while the flow sat on an earlier question (Codex review, #2679).
+      if (flowHold.n > 0) {
+        depth.current += 1;
+        window.history.pushState({ chOx: depth.current }, '', window.location.href);
+        return;
+      }
+      if (canGoBack(live.current)) dispatch({ t: 'back' });
+      else if (live.current.d.accountMade) {
+        // The account is never crossed: the page stays on the question.
+        depth.current += 1;
+        window.history.pushState({ chOx: depth.current }, '', window.location.href);
+      }
+      // Otherwise the flow is at its first question: the next Back leaves sign-up, as it should.
+    };
+    window.addEventListener('popstate', pop);
+    return () => window.removeEventListener('popstate', pop);
+  }, []);
+
   const up = useCallback((patch: Partial<Draft>) => dispatch({ t: 'patch', patch }), []);
   const next = useCallback((patch?: Partial<Draft>, to?: OnboardStep, from?: OnboardStep) => dispatch({ t: 'next', patch, to, from }), []);
-  const back = useCallback(() => dispatch({ t: 'back' }), []);
+  // The Back link goes through the browser's history while this flow has entries on it, so the two never disagree.
+  const back = useCallback(() => {
+    if (flowHold.n > 0) return;
+    if (depth.current > 0 && canGoBack(live.current)) window.history.back();
+    else dispatch({ t: 'back' });
+  }, []);
 
   const step = s.hist[s.hist.length - 1]!;
   const path = pathOfDraft(s.d);

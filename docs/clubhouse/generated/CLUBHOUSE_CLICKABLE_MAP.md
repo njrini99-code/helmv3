@@ -2479,23 +2479,23 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/auth/SceneMount.tsx`
 
-- CTL-P015-024 95 `image` "Course still (wide) (ledger)" (href)
-- CTL-P015-025 98 `image` "Course still (tall) (ledger)" (href)
+- CTL-P015-024 127 `image` "Course still (wide) (ledger)" (href)
+- CTL-P015-025 130 `image` "Course still (tall) (ledger)" (href)
 
 ### `src/clubhouse/screens/auth/SignIn.tsx`
 
 - CTL-P015-026 72 `a` "Skip to sign in" (link, href) CH-15801
 - CTL-P015-027 100 `Link` "Back to home" (link, href) CH-15905
-- CTL-P015-028 155 `Link` "Create an account" (link, href)
-- CTL-P015-029 159 `Link` "Privacy" (link, href)
-- CTL-P015-030 161 `Link` "Terms" (link, href)
+- CTL-P015-028 156 `Link` "Create an account" (link, href)
+- CTL-P015-029 160 `Link` "Privacy" (link, href)
+- CTL-P015-030 162 `Link` "Terms" (link, href)
 
 ### `src/clubhouse/screens/auth/SignInForm.tsx`
 
-- CTL-P015-031 269 `Link` "Forgot password?" (link, onClick, href)
-- CTL-P015-032 275 `form` "Sign in to GolfHelm" (onPointerDown)
-- CTL-P015-033 357 `button` "{Hide password|Show password}" (button, onClick)
-- CTL-P015-034 382 `button` "Sign in (ledger)" (button)
+- CTL-P015-031 293 `Link` "Forgot password?" (link, onClick, href)
+- CTL-P015-032 299 `form` "Sign in to GolfHelm" (onPointerDown)
+- CTL-P015-033 381 `button` "{Hide password|Show password}" (button, onClick)
+- CTL-P015-034 406 `button` "Sign in (ledger)" (button)
 
 ### `src/clubhouse/screens/auth/StaffInvite.tsx`
 
@@ -2515,7 +2515,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 ### `src/clubhouse/screens/auth/gate-fields.tsx`
 
 - CTL-P015-044 67 `button` "{Hide password|Show password}" (button, onClick)
-- CTL-P015-045 112 `button` "(no label)" (button, onClick)
+- CTL-P015-045 116 `button` "(no label)" (button, onClick)
 
 ### `src/clubhouse/screens/onboard/CoachSteps.tsx`
 
@@ -2535,39 +2535,39 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/onboard/Steps.tsx`
 
-- CTL-P015-056 130 `button` "Back" (button, onClick)
-- CTL-P015-057 148 `Button` "{{busyLabel}|{label}}" (button)
-- CTL-P015-058 197 `Link` "Sign in" (link, href)
-- CTL-P015-059 207 `Button` "Accept invite" (button)
-- CTL-P015-060 211 `SignInLine` "Sign in (ledger)" (href)
-- CTL-P015-061 219 `button` "I have a team code From your co…" (button, onClick)
-- CTL-P015-062 232 `button` "I need access For coaches, athl…" (button, onClick)
-- CTL-P015-063 247 `SignInLine` "Sign in (ledger)" (href)
-- CTL-P015-064 384 `button` "Clear" (button, onClick)
-- CTL-P015-065 410 `Button` "Try again" (button, onClick) CH-15010
-- CTL-P015-066 433 `Button` "Continue" (button)
-- CTL-P015-067 436 `button` "I don’t have a code" (button, onClick)
-- CTL-P015-068 513 `button` "{y} {classOf}" (button, onClick)
-- CTL-P015-069 650 `button` "{Hide password|Show password}" (button, onClick)
-- CTL-P015-070 684 `Button` "Go to sign in" (button, href) CH-15011
-- CTL-P015-071 700 `Button` "Check my code" (button, onClick) CH-15012
-- CTL-P015-072 712 `Link` "Terms of service" (link, href)
-- CTL-P015-073 712 `Link` "Privacy policy" (link, href)
-- CTL-P015-074 758 `button` "{I have one|I don’t have one ye…" (button, onClick)
-- CTL-P015-075 771 `button` "Lower" (button, onClick)
-- CTL-P015-076 776 `button` "Higher" (button, onClick)
-- CTL-P015-077 913 `button` "{Replace photo|Choose a photo}" (button, onClick)
-- CTL-P015-078 988 `button` "Skip for now" (button)
-- CTL-P015-079 1028 `Button` "Go to your dashboard" (button, onClick)
-- CTL-P015-080 1034 `Button` "Enter a team code" (button, href)
-- CTL-P015-081 1037 `Button` "Go to your dashboard" (button, onClick)
-- CTL-P015-082 1061 `Button` "Enter a team code" (button, href)
-- CTL-P015-083 1064 `Button` "Go to your dashboard" (button, onClick)
-- CTL-P015-084 1084 `Button` "Go to your dashboard" (button, onClick)
-- CTL-P015-085 1091 `button` "{t} {m}" (button, onClick)
-- CTL-P015-086 1127 `Button` "Go to your dashboard" (button, onClick)
-- CTL-P015-087 1149 `button` "{t} {s}" (button, onClick)
-- CTL-P015-088 1331 `Button` "Back to sign in" (button, href)
+- CTL-P015-056 132 `button` "Back" (button, onClick)
+- CTL-P015-057 150 `Button` "{{busyLabel}|{label}}" (button)
+- CTL-P015-058 199 `Link` "Sign in" (link, href)
+- CTL-P015-059 209 `Button` "Accept invite" (button)
+- CTL-P015-060 213 `SignInLine` "Sign in (ledger)" (href)
+- CTL-P015-061 221 `button` "I have a team code From your co…" (button, onClick)
+- CTL-P015-062 234 `button` "I need access For coaches, athl…" (button, onClick)
+- CTL-P015-063 249 `SignInLine` "Sign in (ledger)" (href)
+- CTL-P015-064 386 `button` "Clear" (button, onClick)
+- CTL-P015-065 412 `Button` "Try again" (button, onClick) CH-15010
+- CTL-P015-066 435 `Button` "Continue" (button)
+- CTL-P015-067 438 `button` "I don’t have a code" (button, onClick)
+- CTL-P015-068 515 `button` "{y} {classOf}" (button, onClick)
+- CTL-P015-069 652 `button` "{Hide password|Show password}" (button, onClick)
+- CTL-P015-070 686 `Button` "Go to sign in" (button, href) CH-15011
+- CTL-P015-071 702 `Button` "Check my code" (button, onClick) CH-15012
+- CTL-P015-072 714 `Link` "Terms of service" (link, href)
+- CTL-P015-073 714 `Link` "Privacy policy" (link, href)
+- CTL-P015-074 760 `button` "{I have one|I don’t have one ye…" (button, onClick)
+- CTL-P015-075 773 `button` "Lower" (button, onClick)
+- CTL-P015-076 778 `button` "Higher" (button, onClick)
+- CTL-P015-077 915 `button` "{Replace photo|undefined}" (button, onClick)
+- CTL-P015-078 992 `button` "Skip for now" (button)
+- CTL-P015-079 1032 `Button` "Go to your dashboard" (button, onClick)
+- CTL-P015-080 1038 `Button` "Enter a team code" (button, href)
+- CTL-P015-081 1041 `Button` "Go to your dashboard" (button, onClick)
+- CTL-P015-082 1065 `Button` "Enter a team code" (button, href)
+- CTL-P015-083 1068 `Button` "Go to your dashboard" (button, onClick)
+- CTL-P015-084 1088 `Button` "Go to your dashboard" (button, onClick)
+- CTL-P015-085 1095 `button` "{t} {m}" (button, onClick)
+- CTL-P015-086 1131 `Button` "Go to your dashboard" (button, onClick)
+- CTL-P015-087 1153 `button` "{t} {s}" (button, onClick)
+- CTL-P015-088 1335 `Button` "Back to sign in" (button, href)
 
 ## P016 Tournaments
 

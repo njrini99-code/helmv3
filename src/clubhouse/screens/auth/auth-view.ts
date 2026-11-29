@@ -21,11 +21,17 @@ function urlWith(forgot: boolean): string {
  * in and a reload or a link opens the reset form. The server always draws sign in; the URL is read after hydration.
  * `before` runs ahead of every change (the stage captures its glide there). `moved` stays false until the view first
  * changes, so first paint moves no focus. `dir` is the direction of travel for the panel's slide.
+ *
+ * A page opened straight onto `?view=forgot` (a reload, a link) lands on the reset form as its first view, not as a move:
+ * no glide, no slide and no focus, and `entry` changes so the panel's Swap remounts instead of sliding. Moving focus there
+ * raised the phone sheet over the course with no keyboard (iOS opens none for focus without a tap), and the slide played
+ * as the page loaded.
  */
 export function useAuthView(before: () => void) {
   const [view, setView] = useState<AuthView>('signin');
   const [dir, setDir] = useState<1 | -1>(1);
   const [moved, setMoved] = useState(false);
+  const [entry, setEntry] = useState<AuthView>('signin');
   const current = useRef<AuthView>('signin');
   // True while the reset form's history entry sits on top of sign in's, so leaving pops it rather than stacking another.
   const pushed = useRef(false);
@@ -45,9 +51,16 @@ export function useAuthView(before: () => void) {
   useEffect(() => {
     const sync = (e?: PopStateEvent) => {
       const forgot = urlWantsForgot();
+      if (forgot && current.current === 'signin' && !e) {
+        // First load onto the reset form: it is where the page starts, so nothing moves.
+        current.current = 'forgot';
+        setView('forgot');
+        setEntry('forgot');
+        return;
+      }
       if (forgot && current.current === 'signin') {
-        // Forward onto the reset entry: sign in's entry is behind it again. A first load straight onto it has none.
-        pushed.current = !!e;
+        // Forward onto the reset entry: sign in's entry is behind it again.
+        pushed.current = true;
         go('forgot', 1);
       } else if (!forgot && current.current !== 'signin') {
         pushed.current = false;
@@ -77,5 +90,5 @@ export function useAuthView(before: () => void) {
     } else window.history.replaceState(null, '', urlWith(false));
   }, [go]);
 
-  return { view, dir, moved, openForgot, showSent, backToSignIn };
+  return { view, dir, moved, entry, openForgot, showSent, backToSignIn };
 }

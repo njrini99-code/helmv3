@@ -105,11 +105,15 @@ export function PasswordRules({ id, password }: { id: string; password: string }
   );
 }
 
-/** The panel's primary key: the label and its working twin in one cell, so going in flight never reflows it. */
-export function GateKey({ idle, working, busy = false, disabled = false, code, onClick, type = 'submit', 'data-ctl': ctl }: { idle: string; working: string; busy?: boolean; disabled?: boolean; code?: string; onClick?: () => void; type?: 'submit' | 'button'; 'data-ctl'?: string }) {
+/**
+ * The panel's primary key: the label and its working twin in one cell, so going in flight never reflows it. `prehydrate`
+ * holds a key only until the page has hydrated and draws it lit meanwhile (ui.css `data-ch-prehydrate`), as Sign in's is:
+ * drawn off, it lit itself up a moment after the page appeared.
+ */
+export function GateKey({ idle, working, busy = false, disabled = false, prehydrate = false, code, onClick, type = 'submit', 'data-ctl': ctl }: { idle: string; working: string; busy?: boolean; disabled?: boolean; prehydrate?: boolean; code?: string; onClick?: () => void; type?: 'submit' | 'button'; 'data-ctl'?: string }) {
   return (
     <div className="ch-au-submit">
-      <button data-ctl={ctl ?? 'CTL-P015-045'} type={type} className="ch-btn ch-btn--primary ch-btn--lg" disabled={disabled || busy} aria-busy={busy || undefined} data-ch-code={busy ? code : undefined} onClick={onClick}>
+      <button data-ctl={ctl ?? 'CTL-P015-045'} type={type} className="ch-btn ch-btn--primary ch-btn--lg" disabled={disabled || prehydrate || busy} data-ch-prehydrate={prehydrate && !disabled && !busy ? '' : undefined} aria-busy={busy || undefined} data-ch-code={busy ? code : undefined} onClick={onClick}>
         <AuthKeyLabel busy={busy} idle={idle} working={working} />
       </button>
     </div>
