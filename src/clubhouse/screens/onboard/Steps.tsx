@@ -925,7 +925,9 @@ export function Photo({ d, up, next, path, back, dir, phone, now }: StepProps) {
               setOver(false);
               void take(e.dataTransfer.files[0]);
             }}
-            aria-label={d.photoUrl ? 'Replace photo' : 'Choose a photo'}
+            // With no photo the visible words are its name, so Voice Control's "Tap Tap to choose" finds it (axe
+            // label-content-name-mismatch, WebKit, 2026-11-29); a chosen photo shows no words, so it is named.
+            aria-label={d.photoUrl ? 'Replace photo' : undefined}
             aria-busy={uploading || undefined}
           >
             <span className="ch-ox-drop__in">

@@ -41,6 +41,14 @@ Held items: none
 - The join-code key is drawn lit while it waits for hydration (`GateKey` `prehydrate`), as Sign in's is: drawn
   off, it lit itself up a moment after the page appeared.
 
+- Second pass in WebKit (tier W, installed this session): sign up's photo picker was named "Choose a photo" while it
+  read "Tap to choose", so Voice Control could not find it by its words (axe label-content-name-mismatch); its words
+  are its name now, and a chosen photo is still named "Replace photo". On a short phone (390×844) "Create an account"
+  took a pixel of "Forgot password?" and the waiting screen's "Sign up with your team code" broke across two lines
+  around a gap in its own hit area: the footer keeps 32px above it and its links never wrap.
+- The front door joins the repo's own checks: every sign-in, gate and sign-up state is in `scripts/clubhouse/a11y.mjs`
+  (axe) and so in `native.mjs` (tap areas, iOS zoom, sideways scroll), which also knows sign in's skip link.
+
 ### Why
 
 - Owner, 29 Nov: "audit the entire sign in, sign up, and onboarding process from start to finish … UI, UX and
@@ -49,6 +57,12 @@ Held items: none
 
 ### Verification
 
+- WebKit 27.2 (tier W): `clubhouse:a11y` clean on 180 runs (every front-door state at 390, 402 and 1440, motion on
+  and off); `clubhouse:native` clean at 390 and 430. Every flow walked end to end on the iPhone 17 Pro preset (sign in
+  to the welcome and the dashboard, forgot password, the whole player sign-up with the browser's Back, request access,
+  a new coach's program) on the dev server, and on a production build for sign in, the reset view and sign up: no
+  page errors. Frame times from this container are not evidence (software rendering at DPR 3 paints even typing at 70
+  to 250ms a frame); the keyboard's rise still needs a measurement on the iPhone (D tier, `scripts/phone/`).
 - Chromium (tier C) at 402×874 (touch) and 1440×900 over every preview state of sign in, the welcome, the gate
   screens and sign up (35 states each): no horizontal overflow and no console errors in any. Tap areas probed with
   `elementFromPoint`, not the drawn box. WebKit is not installed in this container, so no W-tier pass ran.
