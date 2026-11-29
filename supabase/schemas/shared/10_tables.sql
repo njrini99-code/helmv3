@@ -22,33 +22,6 @@ CREATE TABLE IF NOT EXISTS "public"."admin_analytics_events" (
 
 ALTER TABLE "public"."admin_analytics_events" OWNER TO "postgres";
 
-CREATE TABLE IF NOT EXISTS "public"."admin_api_perf_log" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "action_name" "text" NOT NULL,
-    "duration_ms" integer NOT NULL,
-    "status" "text" NOT NULL,
-    "error_message" "text",
-    "user_id" "uuid",
-    "metadata" "jsonb" DEFAULT '{}'::"jsonb",
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "admin_api_perf_log_status_check" CHECK (("status" = ANY (ARRAY['success'::"text", 'error'::"text"])))
-);
-
-ALTER TABLE "public"."admin_api_perf_log" OWNER TO "postgres";
-
-CREATE TABLE IF NOT EXISTS "public"."admin_client_errors" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "user_id" "uuid",
-    "error_message" "text" NOT NULL,
-    "error_stack" "text",
-    "page_url" "text",
-    "user_agent" "text",
-    "metadata" "jsonb" DEFAULT '{}'::"jsonb",
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-ALTER TABLE "public"."admin_client_errors" OWNER TO "postgres";
-
 CREATE TABLE IF NOT EXISTS "public"."admin_error_resolutions" (
     "fingerprint" "text" NOT NULL,
     "resolved_at" timestamp with time zone DEFAULT "now"() NOT NULL,
@@ -173,85 +146,6 @@ CREATE TABLE IF NOT EXISTS "public"."background_job_logs" (
 );
 
 ALTER TABLE "public"."background_job_logs" OWNER TO "postgres";
-
-CREATE TABLE IF NOT EXISTS "public"."backup_ci_junk_rounds_20260821" (
-    "id" "uuid",
-    "player_id" "uuid",
-    "team_id" "uuid",
-    "course_id" "uuid",
-    "course_name" "text",
-    "course_city" "text",
-    "course_state" "text",
-    "course_rating" numeric,
-    "course_slope" integer,
-    "tees_played" "text",
-    "round_date" "date",
-    "round_type" "text",
-    "holes_played" integer,
-    "total_score" integer,
-    "front_nine" integer,
-    "back_nine" integer,
-    "score_to_par" integer,
-    "status" "text",
-    "current_hole" integer,
-    "total_putts" integer,
-    "total_fairways_hit" integer,
-    "total_fairways" integer,
-    "total_gir" integer,
-    "total_gir_possible" integer,
-    "weather_conditions" "text",
-    "notes" "text",
-    "created_at" timestamp with time zone,
-    "updated_at" timestamp with time zone,
-    "strokes_gained_total" numeric(5,2),
-    "strokes_gained_tee" numeric(5,2),
-    "strokes_gained_approach" numeric(5,2),
-    "strokes_gained_around_green" numeric(5,2),
-    "strokes_gained_putting" numeric(5,2),
-    "qualifier_id" "uuid",
-    "qualifier_round_number" integer,
-    "draft_data" "jsonb",
-    "total_penalties" integer,
-    "ai_recap" "text",
-    "ai_recap_generated_at" timestamp with time zone,
-    "coachhelm_analyzed_at" timestamp with time zone,
-    "coachhelm_failed_at" timestamp with time zone,
-    "coachhelm_failure_reason" "text",
-    "tee_id" "uuid"
-);
-
-ALTER TABLE "public"."backup_ci_junk_rounds_20260821" OWNER TO "postgres";
-
-CREATE TABLE IF NOT EXISTS "public"."backup_class_semester_20260813" (
-    "id" "uuid",
-    "player_id" "uuid",
-    "class_name" "text",
-    "semester" "text",
-    "updated_at" timestamp with time zone
-);
-
-ALTER TABLE "public"."backup_class_semester_20260813" OWNER TO "postgres";
-
-CREATE TABLE IF NOT EXISTS "public"."backup_prevyear_classes_20260821" (
-    "id" "uuid",
-    "player_id" "uuid",
-    "team_id" "uuid",
-    "class_name" "text",
-    "instructor" "text",
-    "days" "text"[],
-    "start_time" time without time zone,
-    "end_time" time without time zone,
-    "building" "text",
-    "room" "text",
-    "credits" integer,
-    "color" "text",
-    "notes" "text",
-    "created_at" timestamp with time zone,
-    "updated_at" timestamp with time zone,
-    "semester" "text"
-);
-
-ALTER TABLE "public"."backup_prevyear_classes_20260821" OWNER TO "postgres";
 
 CREATE TABLE IF NOT EXISTS "public"."billing_customers" (
     "organization_id" "uuid" NOT NULL,
@@ -431,24 +325,6 @@ CREATE TABLE IF NOT EXISTS "public"."crm_email_templates" (
 );
 
 ALTER TABLE "public"."crm_email_templates" OWNER TO "postgres";
-
-CREATE TABLE IF NOT EXISTS "public"."crm_email_templates_backup_20260720" (
-    "id" "uuid",
-    "name" "text",
-    "subject" "text",
-    "body" "text",
-    "category" "text",
-    "merge_tags" "text"[],
-    "is_default" boolean,
-    "usage_count" integer,
-    "created_by" "uuid",
-    "created_at" timestamp with time zone,
-    "updated_at" timestamp with time zone,
-    "format" "text",
-    "last_used_at" timestamp with time zone
-);
-
-ALTER TABLE "public"."crm_email_templates_backup_20260720" OWNER TO "postgres";
 
 CREATE TABLE IF NOT EXISTS "public"."crm_events" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
@@ -817,18 +693,6 @@ CREATE TABLE IF NOT EXISTS "public"."push_subscriptions" (
 );
 
 ALTER TABLE "public"."push_subscriptions" OWNER TO "postgres";
-
-CREATE TABLE IF NOT EXISTS "public"."schema_migrations_pruned_20260820" (
-    "version" "text" NOT NULL,
-    "statements" "text"[],
-    "name" "text",
-    "created_by" "text",
-    "idempotency_key" "text",
-    "rollback" "text"[],
-    "pruned_at" timestamp with time zone DEFAULT "now"()
-);
-
-ALTER TABLE "public"."schema_migrations_pruned_20260820" OWNER TO "postgres";
 
 CREATE TABLE IF NOT EXISTS "public"."users" (
     "id" "uuid" NOT NULL,

@@ -8,10 +8,6 @@ ALTER TABLE "public"."admin_allowlist" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."admin_analytics_events" ENABLE ROW LEVEL SECURITY;
 
-ALTER TABLE "public"."admin_api_perf_log" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "public"."admin_client_errors" ENABLE ROW LEVEL SECURITY;
-
 ALTER TABLE "public"."admin_error_resolutions" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."admin_events" ENABLE ROW LEVEL SECURITY;
@@ -27,12 +23,6 @@ ALTER TABLE "public"."auth_metrics_hourly" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."auth_rate_limits" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."background_job_logs" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "public"."backup_ci_junk_rounds_20260821" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "public"."backup_class_semester_20260813" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "public"."backup_prevyear_classes_20260821" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."baseball_academic_eligibility" ENABLE ROW LEVEL SECURITY;
 
@@ -233,8 +223,6 @@ ALTER TABLE "public"."crm_contact_log" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."crm_email_suppressions" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."crm_email_templates" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "public"."crm_email_templates_backup_20260720" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."crm_events" ENABLE ROW LEVEL SECURITY;
 
@@ -572,73 +560,7 @@ ALTER TABLE "public"."push_subscriptions" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."putt_details" ENABLE ROW LEVEL SECURITY;
 
-ALTER TABLE "public"."schema_migrations_pruned_20260820" ENABLE ROW LEVEL SECURITY;
-
 ALTER TABLE "public"."users" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_availability_statuses" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_bodyweight_entries" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_import_field_mappings" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_assignments" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_days" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_exercise_substitutions" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_exercises" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_import_rows" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_import_runs" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_prescriptions" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_program_assignments" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_programs" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_results" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_sections" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_session_exercises" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_sessions" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_set_results" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_lift_weeks" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_readiness_checkins" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_soreness_maps" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_stat_facts" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_strength_group_audit" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_strength_group_members" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_strength_groups" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_strength_maxes" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."baseball_strength_prs" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."crm_activity_log" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."golf_percentile_cache" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."golf_player_attendance_stats" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."golf_player_baselines" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."golf_tracer_health_snapshot" ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE "graveyard"."golf_validations" ENABLE ROW LEVEL SECURITY;
 
 -- P016 Tournaments: held migrations 20261024100000 (tables), 100100 (RLS)
 -- and 100200 (RPCs, lineup guard), WRITTEN — HOLD — NOT APPLIED in production.

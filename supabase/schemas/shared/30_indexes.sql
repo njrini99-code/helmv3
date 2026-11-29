@@ -1,7 +1,3 @@
-CREATE INDEX "admin_api_perf_log_user_id_idx" ON "public"."admin_api_perf_log" USING "btree" ("user_id");
-
-CREATE INDEX "admin_client_errors_user_id_idx" ON "public"."admin_client_errors" USING "btree" ("user_id");
-
 CREATE INDEX "billing_invoices_organization_id_idx" ON "public"."billing_invoices" USING "btree" ("organization_id");
 
 CREATE INDEX "billing_invoices_status_idx" ON "public"."billing_invoices" USING "btree" ("status");
@@ -76,10 +72,6 @@ CREATE INDEX "idx_analytics_events_user_id" ON "public"."admin_analytics_events"
 
 CREATE INDEX "idx_api_call_logs_recorded" ON "public"."api_call_logs" USING "btree" ("recorded_at" DESC);
 
-CREATE INDEX "idx_api_perf_log_action_name" ON "public"."admin_api_perf_log" USING "btree" ("action_name");
-
-CREATE INDEX "idx_api_perf_log_created_at" ON "public"."admin_api_perf_log" USING "btree" ("created_at" DESC);
-
 CREATE INDEX "idx_audit_log_action" ON "public"."audit_log" USING "btree" ("action");
 
 CREATE INDEX "idx_audit_log_created" ON "public"."audit_log" USING "btree" ("created_at" DESC);
@@ -95,8 +87,6 @@ CREATE INDEX "idx_auth_rate_limits_blocked_until" ON "public"."auth_rate_limits"
 CREATE INDEX "idx_background_job_logs_started_at" ON "public"."background_job_logs" USING "btree" ("started_at" DESC);
 
 CREATE INDEX "idx_bg_jobs_type_started" ON "public"."background_job_logs" USING "btree" ("job_type", "started_at" DESC);
-
-CREATE INDEX "idx_client_errors_created_at" ON "public"."admin_client_errors" USING "btree" ("created_at" DESC);
 
 CREATE INDEX "idx_crm_automations_event" ON "public"."crm_automations" USING "btree" ("trigger_event", "is_active", "priority");
 

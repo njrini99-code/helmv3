@@ -4,12 +4,6 @@ ALTER TABLE ONLY "public"."admin_allowlist"
 ALTER TABLE ONLY "public"."admin_analytics_events"
     ADD CONSTRAINT "admin_analytics_events_pkey" PRIMARY KEY ("id");
 
-ALTER TABLE ONLY "public"."admin_api_perf_log"
-    ADD CONSTRAINT "admin_api_perf_log_pkey" PRIMARY KEY ("id");
-
-ALTER TABLE ONLY "public"."admin_client_errors"
-    ADD CONSTRAINT "admin_client_errors_pkey" PRIMARY KEY ("id");
-
 ALTER TABLE ONLY "public"."admin_error_resolutions"
     ADD CONSTRAINT "admin_error_resolutions_pkey" PRIMARY KEY ("fingerprint");
 
@@ -157,12 +151,6 @@ ALTER TABLE ONLY "public"."push_subscriptions"
 ALTER TABLE ONLY "public"."push_subscriptions"
     ADD CONSTRAINT "push_subscriptions_pkey" PRIMARY KEY ("id");
 
-ALTER TABLE ONLY "public"."schema_migrations_pruned_20260820"
-    ADD CONSTRAINT "schema_migrations_pruned_20260820_idempotency_key_key" UNIQUE ("idempotency_key");
-
-ALTER TABLE ONLY "public"."schema_migrations_pruned_20260820"
-    ADD CONSTRAINT "schema_migrations_pruned_20260820_pkey" PRIMARY KEY ("version");
-
 ALTER TABLE ONLY "public"."crm_google_calendar_tokens"
     ADD CONSTRAINT "unique_user_calendar" UNIQUE ("user_id");
 
@@ -177,12 +165,6 @@ ALTER TABLE ONLY "public"."admin_allowlist"
 
 ALTER TABLE ONLY "public"."admin_analytics_events"
     ADD CONSTRAINT "admin_analytics_events_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-ALTER TABLE ONLY "public"."admin_api_perf_log"
-    ADD CONSTRAINT "admin_api_perf_log_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
-
-ALTER TABLE ONLY "public"."admin_client_errors"
-    ADD CONSTRAINT "admin_client_errors_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 ALTER TABLE ONLY "public"."admin_error_resolutions"
     ADD CONSTRAINT "admin_error_resolutions_resolved_by_fkey" FOREIGN KEY ("resolved_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;

@@ -20,10 +20,6 @@ CREATE SCHEMA IF NOT EXISTS "archive";
 
 ALTER SCHEMA "archive" OWNER TO "postgres";
 
-CREATE SCHEMA IF NOT EXISTS "graveyard";
-
-ALTER SCHEMA "graveyard" OWNER TO "postgres";
-
 CREATE SCHEMA IF NOT EXISTS "pgmq";
 
 ALTER SCHEMA "pgmq" OWNER TO "postgres";
