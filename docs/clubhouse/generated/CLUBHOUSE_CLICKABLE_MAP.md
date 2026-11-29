@@ -2479,8 +2479,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/auth/SceneMount.tsx`
 
-- CTL-P015-024 95 `image` "Course still (wide) (ledger)" (href)
-- CTL-P015-025 98 `image` "Course still (tall) (ledger)" (href)
+- CTL-P015-024 127 `image` "Course still (wide) (ledger)" (href)
+- CTL-P015-025 130 `image` "Course still (tall) (ledger)" (href)
 
 ### `src/clubhouse/screens/auth/SignIn.tsx`
 

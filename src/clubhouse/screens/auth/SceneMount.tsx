@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Component, useLayoutEffect, useState, type ReactNode } from 'react';
+import { Component, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { preload } from 'react-dom';
 import { chReport } from '../../lib/track';
 import { useChPhone } from '../../lib/use-phone';
@@ -31,6 +31,9 @@ const GolfSceneLazy = dynamic(
     }),
   { ssr: false, loading: () => null },
 );
+
+/** How long a field's focus holds a course that has not mounted yet: the sheet's rise over the keyboard (auth.css, 420ms) and a beat. */
+const SETTLE_MS = 600;
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
@@ -85,6 +88,35 @@ export function SceneMount({ camera = 'rest', play = false, hour: fixedHour }: {
   // once at mount; false on the server and on a hard load (nothing preloads there), so hydration never disagrees.
   const [Preloaded] = useState(preloadedScene);
   const instant = Preloaded !== null;
+  // The course's first mount is one long task. Landing in the first tap into a field (on a phone network the chunk often
+  // arrives about then), it froze the sheet's rise over the keyboard for a beat and the sheet then jumped the rest of the
+  // way in one frame (Chromium trace, 2026-11-29: a 176ms gap, then 214px in a frame). So a field taking focus before
+  // the course is up holds the course back until the sheet has settled; the still stays meanwhile, which is the same
+  // picture. Once its code has arrived it is never held, so a course on screen is never taken down.
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    let t = 0;
+    const onFocus = (e: FocusEvent) => {
+      // The course's code already arrived: it is drawn (or drawing in this same turn), and nothing is left to hold.
+      if (preloadedScene() !== null || !(e.target instanceof HTMLInputElement) || !e.target.closest('.ch-au')) return;
+      setHeld(true);
+      window.clearTimeout(t);
+      // After the rise, and then when the browser is next idle (Safari has no requestIdleCallback: a frame's wait instead).
+      t = window.setTimeout(() => {
+        const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+        if (ric) ric(() => setHeld(false), { timeout: 800 });
+        else requestAnimationFrame(() => requestAnimationFrame(() => setHeld(false)));
+      }, SETTLE_MS);
+    };
+    document.addEventListener('focusin', onFocus);
+    // A field focused before this listened (a tap during hydration) holds the course the same way.
+    if (document.activeElement instanceof HTMLInputElement && document.activeElement.closest('.ch-au')) onFocus({ target: document.activeElement } as unknown as FocusEvent);
+    return () => {
+      document.removeEventListener('focusin', onFocus);
+      window.clearTimeout(t);
+    };
+  }, []);
+  const drawScene = hour !== null && !held;
   // The still in the head of the document, ahead of everything the parser meets before the poster (scene-preload).
   preload(COURSE_STILL, { as: 'image', fetchPriority: 'high' });
   return (
@@ -99,7 +131,7 @@ export function SceneMount({ camera = 'rest', play = false, hour: fixedHour }: {
         </svg>
         <div className="ch-au-poster__wash" style={posterWash(hour)} />
       </div>
-      {hour !== null && (
+      {drawScene && (
         <SceneBoundary>
           {Preloaded ? (
             <Preloaded hour={hour} crop={phone ? 'tall' : 'wide'} camera={camera} play={play} />

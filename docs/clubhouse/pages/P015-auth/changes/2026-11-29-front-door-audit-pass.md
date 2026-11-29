@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-11-29 — Front door audit: Back in sign-up, the reset form on a direct load, tap areas, the idle spinner
+## 2026-11-29 — Front door audit: the keyboard on a first load, Back in sign-up, the reset form on a direct load, tap areas, the idle spinner
 
 ```text
 Design package: none (owner, 29 Nov: audit sign in, sign up and onboarding end to end, phone and desktop, and make it better)
@@ -13,6 +13,14 @@ Held items: none
 
 ### Changed
 
+- Phone, a field tapped before the page hydrated (sign in, the reset form and every gate form): the sheet now rises
+  for it as the page hydrates. Its focus event went by before anything listened, so the sheet stayed down for good
+  while the keyboard came up over Password and Sign in (`use-keyboard-lift.ts`).
+- Phone, the course's first mount landing in the first tap: it froze the sheet's rise for a beat and the sheet then
+  jumped the rest of the way (Chromium, CPU at a quarter: frames of 570 to 860ms and 101 to 229px jumps). A field that
+  takes focus before the course's code has arrived now holds the course until the sheet has settled and the browser
+  is idle; the still stays meanwhile, the same picture. Same trace after: about 210ms (the chunk's own parse) and 45
+  to 76px, and the course never mounts in the rise (`SceneMount.tsx`).
 - Sign up: the browser's Back and the phone's back swipe step one question, as the Back link does. Every
   question used to share the page's one history entry, so Back left sign-up with the answers behind it. Each
   move forward pushes an entry for the same address; Back pops it; the account is never crossed (a pop there
@@ -44,6 +52,7 @@ Held items: none
 - Chromium (tier C) at 402×874 (touch) and 1440×900 over every preview state of sign in, the welcome, the gate
   screens and sign up (35 states each): no horizontal overflow and no console errors in any. Tap areas probed with
   `elementFromPoint`, not the drawn box. WebKit is not installed in this container, so no W-tier pass ran.
-- Tests: `auth-forgot.test.tsx` (a direct load takes no focus and draws one view; fails on the old code),
+- Tests: `screens/auth/__tests__/keyboard-first-load.test.tsx` (both fail on the old code); `auth-forgot.test.tsx` (a direct load takes no focus and draws one view; fails on the old code),
   `screens/onboard/__tests__/history-back.test.tsx` (Back steps one question and never crosses the account;
-  fails on the old code); every auth, onboarding and gate test passes.
+  fails on the old code); every auth, onboarding and gate test and the sign-up, join, staff-invite, login and onboarding server-action tests
+  pass (56 files, 554 tests).
