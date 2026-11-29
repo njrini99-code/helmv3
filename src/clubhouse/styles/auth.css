@@ -70,6 +70,27 @@
   height: 100%;
 }
 .ch-au-poster .ch-au-poster__tall { display: none; }
+/* The still's pine and bough (SceneMount): boxes placed as the course's own .ch-au-pine and .ch-au-bough are, fixed to the
+   window and riding the same insets, so they match the course's at any size. The phone draws the pine only. */
+.ch-au-poster__pine,
+.ch-au-poster__bough {
+  position: absolute;
+  transition: translate var(--ch-au-t-photo) var(--ch-au-ease);
+}
+.ch-au-poster__pine {
+  left: 0;
+  bottom: 0;
+  height: 100%;
+  aspect-ratio: 560 / 1000;
+  translate: var(--ch-au-inl, 0px) 0;
+}
+.ch-au-poster__bough {
+  right: 0;
+  top: 0;
+  width: min(46%, 520px);
+  aspect-ratio: 520 / 300;
+  translate: calc(-1 * var(--ch-au-inr, 0px)) 0;
+}
 /* SceneMount posterWash: the hour's light over the daytime still until the course draws. A cold load learns the hour at
    hydration; until then SkyScript's guess from the viewer's clock (on <html>) is the wash, so a sign in at night opens
    on night. A client navigation knows the hour on the first frame and paints it at once. */
@@ -1346,7 +1367,10 @@ html[data-ch-native] .ch-au [data-ch-web-only] {
     --ch-au-inl: 0px;
     --ch-au-inr: 0px;
   }
-  .ch-au-poster .ch-au-poster__wide { display: none; }
+  .ch-au-poster .ch-au-poster__wide,
+  .ch-au-poster .ch-au-poster__bough { display: none; }
+  /* The phone's course draws the pine only, a third of its width off the left edge (.ch-au-scene[data-crop='tall']). */
+  .ch-au-poster .ch-au-poster__pine { transform: translateX(-34%); }
   .ch-au-poster .ch-au-poster__tall { display: block; }
   .ch-au-veil {
     bottom: auto;

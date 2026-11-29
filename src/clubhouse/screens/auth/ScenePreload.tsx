@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { COURSE_STILL, markScenePreloaded } from './scene-preload';
+import { markScenePreloaded, stillForScreen } from './scene-preload';
 
 type IdleWindow = Window & {
   requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -24,7 +24,7 @@ export function SignInScenePreload() {
       });
       // The still under it, decoded, so the sign in's first frame has the photograph and not the bare frame.
       const still = new Image();
-      still.src = COURSE_STILL;
+      still.src = stillForScreen();
       void still.decode?.().catch(() => {});
       // The sign in's face too. The landing doesn't set its words in Instrument Sans, so a tap on Log in fetched it only
       // once the sign in had painted in the fallback, and every word swapped faces a beat later.

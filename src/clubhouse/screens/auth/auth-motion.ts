@@ -123,11 +123,40 @@ export const WELCOME_PHONE_AUTO_MS = 3600;
 /** The form leaving on the sign-in page, before the welcome route takes over. */
 export const OPENING_MS = 720;
 /**
- * When the welcome is asked for, into the opening: the sheet's slide is front-loaded (the auth ease), so at 430ms it is
- * about 95% off the screen. Asked for at the end of the opening, the welcome came a full round trip after the sheet had
- * gone, over an empty course (WebKit, 700ms latency: the opening ended at 1.75s, the welcome at 2.7s). A full prefetch
- * at the start does not help: Next asks for the route's tree, then its data, one after the other.
+ * When the gate screens (join, staff invite, the reset) ask for the dashboard, into their own leaving: the sheet's slide is
+ * front-loaded (the auth ease), so at 430ms it is about 95% off the screen. Sign in no longer uses it (`openingDone`).
  */
 export const OPENING_PUSH_MS = 430;
+/** The longest sign in waits for its opening to finish before it asks for the welcome anyway (a transition that never ran). */
+export const OPENING_WAIT_MAX_MS = 900;
+
+/**
+ * Sign in → welcome: resolves once the form's panel has finished leaving (its transform transition ends), or after
+ * OPENING_WAIT_MAX_MS. Listen before the opening starts. The welcome used to be asked for 430ms into the 720ms opening:
+ * the route swap then took the panel off the screen mid-slide (a cut, not a slide), and the welcome's mount (its route
+ * and a second course) landed in the middle of the motion (WebKit, 2026-11-29: the swap at ~380ms, the panel at 892px
+ * one frame and gone the next; owner, "after you click sign in that motion is choppy and awful"). Asked for once the panel
+ * is gone, the swap and the mount land on a still frame: the course at rest, full frame, which is the welcome's own first
+ * frame. The round trip that made "at the end" slow before is gone too: sign in now prefetches the exact welcome address
+ * the moment the sign-in lands, so the request runs alongside the opening.
+ */
+export function openingDone(panel: Element | null | undefined, reduced: boolean): Promise<void> {
+  const cap = reduced ? 100 : OPENING_WAIT_MAX_MS;
+  return new Promise((resolve) => {
+    let settled = false;
+    const onEnd = (e: Event) => {
+      if (e.target === panel && (e as TransitionEvent).propertyName === 'transform') finish();
+    };
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      panel?.removeEventListener('transitionend', onEnd);
+      window.clearTimeout(timer);
+      resolve();
+    };
+    panel?.addEventListener('transitionend', onEnd);
+    const timer = window.setTimeout(finish, cap);
+  });
+}
 /** Where the phone's sign-in sheet rises over the keyboard (SignIn's useKeyboardLift): a touch screen at phone width. */
 export const KB_LIFT_QUERY = '(max-width: 820px) and (pointer: coarse), (max-height: 500px) and (pointer: coarse)';
