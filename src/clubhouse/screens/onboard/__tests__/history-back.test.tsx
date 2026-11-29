@@ -92,4 +92,99 @@ describe('sign-up and the browser’s Back', () => {
     await popBack();
     await waitFor(() => expect(result.current.step).toBe('name'));
   });
+
+  // Sign-up's end. Before 2026-11-29 the question entries outlived the questions: the hand-off to the dashboard pushed
+  // past them, so Back from the dashboard stepped through a fresh copy of sign-up for every question answered.
+  const chOx = () => (window.history.state as { chOx?: number } | null)?.chOx ?? 0;
+  const toAccount = (kind: 'roster' | 'staff') => {
+    const { result } = renderHook(() => useFlow('intro', {}, false));
+    act(() => result.current.next({ intent: 'code' }));
+    act(() => result.current.next({ kind, code: kind === 'staff' ? 'S4VN8QRT' : 'K7PQX4MN', teamName: 'Varsity Golf' }));
+    act(() => result.current.next({ first: 'Ana', last: 'Ruiz' }));
+    if (kind === 'roster') act(() => result.current.next({ grad: 2027 }));
+    expect(result.current.step).toBe('account');
+    return result;
+  };
+
+  it('leaving for good takes the question entries back off, to the entry sign-up arrived on', async () => {
+    const result = toAccount('roster');
+    expect(chOx()).toBe(4);
+    await act(async () => {
+      await result.current.leave();
+    });
+    // The page is back on its own entry, which the next page replaces: nothing of sign-up is left behind it.
+    expect(chOx()).toBe(0);
+    expect(window.location.pathname).toBe('/golf/signup');
+    // Back is no longer the questions': the flow stays where it was, and the Back link does nothing.
+    act(() => result.current.back());
+    expect(result.current.step).toBe('account');
+  });
+
+  it('a finished screen closes the questions: their entries come off, and Back from it leaves sign-up', async () => {
+    const result = toAccount('staff');
+    expect(chOx()).toBe(3);
+    act(() => result.current.next({ accountMade: true, email: 'ana@school.test' }, 'staffdone'));
+    expect(result.current.step).toBe('staffdone');
+    // The finished screen pushes no entry of its own, and the three behind it come off.
+    await waitFor(() => expect(chOx()).toBe(0));
+    const at = window.history.length;
+    await popBack();
+    // Nothing is pushed back on: the browser leaves sign-up.
+    expect(window.history.length).toBe(at);
+    expect(result.current.step).toBe('staffdone');
+  });
+
+  it('a request sent is never reopened by Back: its form is behind the finished screen', async () => {
+    const { result } = renderHook(() => useFlow('intro', {}, false));
+    act(() => result.current.next({ intent: 'request' }));
+    const asked = chOx();
+    expect(asked).toBeGreaterThan(0);
+    act(() => result.current.next(undefined, 'sent'));
+    expect(result.current.step).toBe('sent');
+    await waitFor(() => expect(chOx()).toBe(0));
+    await popBack();
+    expect(result.current.step).toBe('sent');
+  });
+
+  it('after a reload, leaving takes off only the entries this page pushed, never the ones before the reload', async () => {
+    window.history.pushState({ chOx: 1 }, '', '/golf/signup');
+    window.history.pushState({ chOx: 2 }, '', '/golf/signup');
+    sessionStorage.setItem('ch.onboard.v1', JSON.stringify({ d: { intent: 'code', kind: 'roster', code: 'K7PQX4MN', teamName: 'Varsity Golf' }, hist: ['intro', 'code', 'name'] }));
+    const { result } = renderHook(() => useFlow('intro', {}));
+    await waitFor(() => expect(result.current.step).toBe('name'));
+    act(() => result.current.next({ first: 'Theo', last: 'Marchetti' }));
+    expect(chOx()).toBe(3);
+    await act(async () => {
+      await result.current.leave();
+    });
+    // Stepping onto an entry from before the reload would load that page again, so the page stops on the one it reloaded on.
+    expect(chOx()).toBe(2);
+  });
+
+  it('the whole way, home page to dashboard: Back from the dashboard goes to the page before sign-up', async () => {
+    // The home page, then Sign up.
+    window.history.replaceState(null, '', '/');
+    window.history.pushState(null, '', '/golf/signup');
+    const signup = toAccount('roster');
+    // Create account: sign-up leaves for /golf/player in its own place (router.replace).
+    await act(async () => {
+      await signup.current.leave();
+    });
+    window.history.replaceState(null, '', '/golf/player');
+    const after = { intent: 'code' as const, kind: 'roster' as const, code: 'K7PQX4MN', teamName: 'Varsity Golf', first: 'Ana', last: 'Ruiz', grad: 2027, accountMade: true, email: 'ana@school.test' };
+    const { result: player } = renderHook(() => useFlow('game', after, false));
+    act(() => player.current.next({ hcp: 4.2, city: 'Austin', state: 'TX' }));
+    expect(player.current.step).toBe('photo');
+    expect(chOx()).toBe(1);
+    act(() => player.current.next({ joinedTeam: true }, 'done'));
+    expect(player.current.step).toBe('done');
+    await waitFor(() => expect(chOx()).toBe(0));
+    // Go to your dashboard: the hand-off replaces the finished page.
+    await act(async () => {
+      await player.current.leave();
+    });
+    window.history.replaceState(null, '', '/golf/dashboard');
+    await popBack();
+    expect(window.location.pathname).toBe('/');
+  });
 });

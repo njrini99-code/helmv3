@@ -166,7 +166,7 @@ describe('the code (Q-96: a roster code is a player, a staff code an assistant)'
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'd@school.edu' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Fairway#26' } });
     fireEvent.click(screen.getByRole('button', { name: /Create account/ }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/golf/staff/join/expired'));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/golf/staff/join/expired'));
     expect(screen.queryByText(/on staff/)).toBeNull();
   });
 });
@@ -205,7 +205,9 @@ describe('the account', () => {
   it('a player’s account made: the answers are saved (never the password) and the server’s redirect is followed', async () => {
     mount(makeWrites(), 'account', PLAYER);
     fill('theo@school.edu', 'Fairway#26');
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/golf/player?joinCode=K7PQX4MN'));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/golf/player?joinCode=K7PQX4MN'));
+    // The next page takes sign-up's place in the history: Back from it never returns to sign-up's questions.
+    expect(router.push).not.toHaveBeenCalled();
     expect(router.refresh).toHaveBeenCalled();
     const saved = window.sessionStorage.getItem(DRAFT_KEY) ?? '';
     expect(JSON.parse(saved).d).toMatchObject({ first: 'Theo', grad: 2027, accountMade: true, email: 'theo@school.edu' });
@@ -251,7 +253,8 @@ describe('after the account (/golf/player)', () => {
     expect(await screen.findByRole('button', { name: /New round/ })).toBeTruthy();
     expect(screen.queryByText(/Post your first round/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Turn on notifications/ }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/golf/dashboard/settings?section=notifications'), { timeout: 5000 });
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/golf/dashboard/settings?section=notifications'), { timeout: 5000 });
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it('a join that failed saves the profile and offers the code again, with no member card issued', async () => {

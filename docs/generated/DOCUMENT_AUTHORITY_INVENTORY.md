@@ -1107,6 +1107,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-11-28-held-signals-keep-their-page.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-28-signals-forget-on-sign-out.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-11-29-button-replace.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-29-handoff-waits-for-page.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-29-pixel-baselines-time.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
@@ -2305,6 +2306,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-front-door-arrival.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-front-door-glitches.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-sign-in-handoff.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P015-auth/changes/2026-11-29-signup-back-after-finish.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CONTRACT.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/DESIGN.md` | current | - | - | - | - |
