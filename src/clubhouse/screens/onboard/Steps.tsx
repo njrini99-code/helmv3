@@ -37,7 +37,7 @@ import { formatHcp } from '../../lib/format';
 import { haptic } from '../../lib/haptics';
 import { AuthNotice } from '../auth/AuthNotice';
 import { greetingWord } from '../auth/scene-sky';
-import { saveDraftNow, type Draft } from './flow';
+import { saveDraftNow, useFlowHold, type Draft } from './flow';
 import {
   CODE_SLOTS,
   EMAIL_RE,
@@ -115,6 +115,8 @@ export function Q({
   dir: 'fwd' | 'back';
 }) {
   const id = useId();
+  // The browser's Back and the phone's back swipe wait too (flow.ts).
+  useFlowHold(hold);
   return (
     <form
       className="ch-ox-q"

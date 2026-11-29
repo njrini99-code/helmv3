@@ -25,7 +25,9 @@ Held items: none
   question used to share the page's one history entry, so Back left sign-up with the answers behind it. Each
   move forward pushes an entry for the same address; Back pops it; the account is never crossed (a pop there
   is pushed again and the page stays). The Back link goes through history while the flow has entries, so the
-  two never disagree (`screens/onboard/flow.ts`).
+  two never disagree (`screens/onboard/flow.ts`). While a write is in flight (the account, the profile, a request)
+  the browser's Back waits too, as the Back link does, and a reload that resumes a saved draft keeps counting from the
+  entry it reloaded on (both from Codex's review of #2679).
 - Sign in, `?view=forgot` opened straight (a reload, a link): the reset form is where the page starts, drawn in
   place. It used to play the slide and move focus to the email field as if tapped; on a phone that lifted the
   sheet over the whole course with no keyboard (iOS opens none for focus without a tap) and shifted the layout
