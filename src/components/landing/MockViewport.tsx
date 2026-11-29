@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { GLASS_BEZEL } from './glass';
 
 /**
@@ -8,6 +8,9 @@ import { GLASS_BEZEL } from './glass';
  * surface to the phone width (no horizontal scroll), via a transform-scale
  * embed. Desktop uses <ScaledEmbed> (fit-to-frame) instead.
  */
+
+/** Layout effect on the client, a no-op on the server (same idiom as motion.tsx). */
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 interface FitEmbedProps {
   designWidth: number;
@@ -32,7 +35,16 @@ export function FitEmbed({ designWidth, ariaLabel, className, children }: FitEmb
   const outerRef = useRef<HTMLDivElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
+  // Sized BEFORE paint, in the hydration pass itself. As a passive effect the
+  // hydrated page was painted at least once more with each phone mock at its
+  // full, unscaled height (its desktop-width layout, several times its fitted
+  // height) before it shrank. Worse, the scenes measured that wrong page:
+  // ScrollTrigger works out its starts and ends during the same hydration pass,
+  // so the stats band's end and the closing pin's start were placed against
+  // mocks that were about to lose most of their height, until the provider's
+  // next refresh. (The server's own first paint is still unscaled: the scale
+  // needs the column's width, which only the client has.)
+  useIsoLayoutEffect(() => {
     const outer = outerRef.current;
     const inner = innerRef.current;
     if (!outer || !inner) return;

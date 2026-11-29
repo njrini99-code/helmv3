@@ -65,12 +65,21 @@ export type SceneBody = (ctx: SceneContext) => void | (() => void);
  * them, so the queries are written mutually exclusive — otherwise a 1440px
  * viewport would run both the `desktop` and `desktopLarge` bodies and register
  * two competing pins for the same section.
+ *
+ * ...AND WITHOUT GAPS. The upper bounds were whole pixels (`max-width: 767px`),
+ * but a CSS viewport width is fractional under display scaling and browser zoom
+ * (a 1799px window at 125% is 1439.2px). Between 767 and 768, 1023 and 1024, or
+ * 1439 and 1440 no query matched, so no scene ran at all: the gated hero stayed
+ * blank until the gate's 5s backstop, then showed with nothing animating and the
+ * arc fully drawn. `.98` closes the gap the way Bootstrap does, short of the
+ * `width <` range syntax that iOS 16.0-16.3 cannot parse (an unparsed query
+ * matches nothing, which is the same blank hero).
  */
-const QUERIES: Record<SceneBreakpoint, string> = {
+export const SCENE_QUERIES: Record<SceneBreakpoint, string> = {
   desktopLarge: '(min-width: 1440px)',
-  desktop: '(min-width: 1024px) and (max-width: 1439px)',
-  tablet: '(min-width: 768px) and (max-width: 1023px)',
-  mobile: '(max-width: 767px)',
+  desktop: '(min-width: 1024px) and (max-width: 1439.98px)',
+  tablet: '(min-width: 768px) and (max-width: 1023.98px)',
+  mobile: '(max-width: 767.98px)',
 };
 
 /**
@@ -105,8 +114,8 @@ export function useScene(
 
     const register = (breakpoint: SceneBreakpoint, reduced: boolean) => {
       const query = reduced
-        ? `${QUERIES[breakpoint]} and (prefers-reduced-motion: reduce)`
-        : `${QUERIES[breakpoint]} and (prefers-reduced-motion: no-preference)`;
+        ? `${SCENE_QUERIES[breakpoint]} and (prefers-reduced-motion: reduce)`
+        : `${SCENE_QUERIES[breakpoint]} and (prefers-reduced-motion: no-preference)`;
 
       mm.add(query, (context) =>
         // Returning the scene's cleanup lets matchMedia run it on context exit.
@@ -120,7 +129,7 @@ export function useScene(
       );
     };
 
-    (Object.keys(QUERIES) as SceneBreakpoint[]).forEach((bp) => {
+    (Object.keys(SCENE_QUERIES) as SceneBreakpoint[]).forEach((bp) => {
       register(bp, false);
       register(bp, true);
     });

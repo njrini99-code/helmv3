@@ -15270,6 +15270,11 @@
           "scope": ".ch-au"
         },
         {
+          "name": "--ch-sidebar-w",
+          "value": "var(--ch-rail-w)",
+          "scope": "@media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) → .ch-au[data-ch-rail='folded']"
+        },
+        {
           "name": "--ch-au-kb-top",
           "value": "calc(env(safe-area-inset-top) + 64px)",
           "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → .ch-au"
@@ -15302,7 +15307,7 @@
         {
           "name": "--ch-au-phone-sheet-top",
           "value": "var(--ch-au-kb-top)",
-          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → .ch-au[data-kb='up'] :is(.ch-au-panel, .ch-au-veil, .ch-au-say, .ch-au-photo > .ch-au-poster, .ch-au-photo > .ch-au-scene)"
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → .ch-au[data-kb='up'] :is(.ch-au-panel, .ch-au-photo > .ch-au-poster, .ch-au-photo > .ch-au-scene)"
         },
         {
           "name": "--ch-au-hb",

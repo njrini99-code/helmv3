@@ -418,7 +418,13 @@ export function useSequence(containerRef: RefObject<HTMLElement | null>): void {
 export function useParallax(containerRef: RefObject<HTMLElement | null>): void {
   const elsRef = useRef<HTMLElement[]>([]);
 
-  useEffect(() => {
+  // Collected in a LAYOUT effect, ahead of the frame subscription below, whose
+  // own layout effect runs the first pass at once. Collected in a passive effect
+  // the list was still empty for that first pass, so nothing drifted until the
+  // first scroll event, and on that event every parallax block already on
+  // screen jumped to its offset in a single frame: the stats band by up to
+  // ~20px with its tilt, the copy columns by ~10px.
+  useIsoLayoutEffect(() => {
     const container = containerRef.current;
     if (!container || prefersReducedMotion()) return;
     elsRef.current = Array.from(container.querySelectorAll<HTMLElement>('[data-parallax]'));

@@ -38,7 +38,19 @@ export function scrollToHash(e: MouseEvent<HTMLAnchorElement>, hash: string) {
   const target = document.querySelector<HTMLElement>(hash);
   if (!target) return;
   e.preventDefault();
-  target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  // Through Lenis when it owns the page (/ and /products), never past it. A
+  // native smooth `scrollIntoView` made "Explore GolfHelm" the one jump on the
+  // page Lenis did not drive: Lenis only followed the browser's late scroll
+  // events, so every scene along the way (capture, CoachHelm, the stats band)
+  // was a frame behind the page it was riding on, and the jump used the
+  // browser's curve instead of the page's own. Lenis honours the target's
+  // `scroll-margin-top`, so it stops exactly where the native jump did. The
+  // native path stays for /about and /pricing and for reduced motion, where
+  // Lenis does not exist.
+  const reduce = prefersReducedMotion();
+  const scroller = getMarketingScroller();
+  if (scroller && !reduce) scroller.scrollTo(target);
+  else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   history.pushState(null, '', hash);
   // Native anchor jumps move sequential focus; a scripted scroll must too,
   // or keyboard users Tab straight back to where they came from.
@@ -111,17 +123,35 @@ export function LandingHeader({ onRequestDemo }: LandingHeaderProps) {
     const scroller = getMarketingScroller();
     const root = document.documentElement;
     const prevOverflow = root.style.overflow;
+    const prevGutter = root.style.scrollbarGutter;
     root.style.overflow = 'hidden';
+    // Hiding the overflow also takes away a classic scrollbar (Windows, or a
+    // Mac set to always show them), so the whole page slid sideways by its
+    // width as the menu opened and back as it closed. A stable gutter keeps
+    // that space while the lock holds; overlay scrollbars (iOS, macOS default)
+    // have no gutter, so nothing changes there.
+    root.style.scrollbarGutter = 'stable';
     // ...and overflow:hidden alone is not a lock while Lenis is mounted: it
     // scrolls programmatically, which the property does not block (measured —
     // a wheel gesture still went 2200 -> 2499). `/` and `/products` mount the
     // provider; `/about` and `/pricing` scroll natively and get `undefined`.
     scroller?.stop?.();
+    // The sheet and its toggle exist only below `md`. Rotating an iPad to
+    // landscape, or widening the window, with the menu open hid both and left
+    // the lock on: a page that would not scroll, with nothing on screen to undo
+    // it. Crossing `md` closes the menu, which releases the lock.
+    const wide = window.matchMedia('(min-width: 768px)');
+    const onWide = () => {
+      if (wide.matches) setMenuOpen(false);
+    };
+    wide.addEventListener?.('change', onWide);
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointer);
     return () => {
       root.style.overflow = prevOverflow;
+      root.style.scrollbarGutter = prevGutter;
       scroller?.start?.();
+      wide.removeEventListener?.('change', onWide);
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onPointer);
     };
@@ -169,7 +199,10 @@ export function LandingHeader({ onRequestDemo }: LandingHeaderProps) {
       return;
     }
 
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    // `instant`: from 1024px up globals.css sets `scroll-behavior: smooth`, and
+    // `auto` defers to it, which turned this reset into a glide up the page
+    // while the next route loaded.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   };
 
   return (
@@ -298,9 +331,14 @@ export function LandingHeader({ onRequestDemo }: LandingHeaderProps) {
             {/* text-primary, matching the rows above: at text-secondary this
                 read as a disabled item rather than the sign-in route
                 (audit 2026-07-24, L-11). */}
+            {/* A plain tap leaves the menu open: the sign in replaces the page under it. Closed first, the bare landing
+                page showed for a frame or more, its scroll lock released, before the sign in drew (front door glitch
+                pass, 2026-11-29). A new-tab click still closes it, since this page stays. */}
             <Link
               href="/golf/login"
-              onClick={() => setMenuOpen(false)}
+              onClick={(e) => {
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) setMenuOpen(false);
+              }}
               className="rounded-2xl px-4 py-3 text-body font-medium text-text-primary transition-colors hover:bg-[oklch(1_0_0/0.5)]"
             >
               Log in

@@ -377,7 +377,9 @@ export function SignInForm({
         </div>
       )}
       <div className="ch-au-submit" ref={submitRowRef}>
-        <button data-ctl="CTL-P015-034" ref={submitRef} type="submit" className="ch-btn ch-btn--primary ch-btn--lg" disabled={!hydrated || busy} aria-busy={busy || undefined} data-ch-code={busy ? 'CH-15402' : undefined}>
+        {/* Held until hydrated (a press before then was a native form post), but drawn lit: drawn unlit, the key lit itself
+            at hydration on every load of sign in, a flash that read as the page changing its mind (auth.css). */}
+        <button data-ctl="CTL-P015-034" ref={submitRef} type="submit" className="ch-btn ch-btn--primary ch-btn--lg" disabled={!hydrated || busy} data-ch-prehydrate={hydrated ? undefined : ''} aria-busy={busy || undefined} data-ch-code={busy ? 'CH-15402' : undefined}>
           <AuthKeyLabel busy={busy} idle="Sign in" working="Signing in…" />
         </button>
       </div>

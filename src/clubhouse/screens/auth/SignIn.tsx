@@ -2,8 +2,7 @@
 
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { isNativeApp } from '@/lib/utils/capacitor';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useChReducedMotion } from '../../lib/reduced-motion';
 import { Icon } from '../../ui/Icon';
 import { Swap } from '../../ui/Swap';
@@ -16,6 +15,7 @@ import type { loginAction, requestPasswordResetAction } from '@/app/golf/actions
 import { isDarkSky, paperTint } from './scene-sky';
 import { useGlide, type Glider } from './use-glide';
 import { useKeyboardLift } from './use-keyboard-lift';
+import { useNativeShell } from './use-native-shell';
 import { useSkyHour } from './use-hour';
 import { useQueryParam } from './use-query-param';
 import { HelmMark } from '../../ui/HelmMark';
@@ -42,8 +42,7 @@ export function SignIn({
   navigate?: (href: string) => void;
 } = {}) {
   const [phase, setPhase] = useState<AuthPhase>('login');
-  const [native, setNative] = useState(false);
-  useEffect(() => setNative(isNativeApp()), []);
+  const native = useNativeShell();
   const reduced = useChReducedMotion();
   // The stage is centred in the desktop panel: a view of another height recentres it, and it glides there (CH-15612).
   const stageRef = useRef<HTMLDivElement>(null);
@@ -92,12 +91,13 @@ export function SignIn({
       </div>
       {/* Desk: the frame's green between the course and the form; it slides off with the panel (auth.css, the seam). */}
       <div className="ch-au-seam" aria-hidden="true" />
-      <main ref={panelRef} className="ch-au-panel" style={tint ? ({ ['--ch-au-paper' as string]: tint } as CSSProperties) : undefined} aria-label={view === 'signin' ? 'Sign in' : 'Reset your password'} aria-hidden={opening || undefined} inert={opening || undefined}>
+      {/* data-fw-keyboard-aware: the sheet lifts itself over the keyboard, so the iOS shell does not scroll the field (GateFrame). */}
+      <main ref={panelRef} data-fw-keyboard-aware="" className="ch-au-panel" style={tint ? ({ ['--ch-au-paper' as string]: tint } as CSSProperties) : undefined} aria-label={view === 'signin' ? 'Sign in' : 'Reset your password'} aria-hidden={opening || undefined} inert={opening || undefined}>
         <div className="ch-au-top">
           {/* The App Store build has no marketing home to go back to (the proxy sends "/" straight back here), and no sign-up (Guideline 3.1.1).
               CH-15611: hovered, its chevron leans back the way it goes; pressed, it tints. */}
           {!native && (
-            <Link data-ctl="CTL-P015-027" href="/" className="ch-au-back" aria-label="Back to home" data-ch-code="CH-15905">
+            <Link data-ctl="CTL-P015-027" data-ch-web-only="" href="/" className="ch-au-back" aria-label="Back to home" data-ch-code="CH-15905">
               <Icon icon={ChevronLeft} size={16} />
               Home
             </Link>
@@ -151,7 +151,7 @@ export function SignIn({
         <div className="ch-au-bottom">
           <div className="ch-au-foot">
             {!native && (
-              <span>
+              <span data-ch-web-only="">
                 New here? <Link data-ctl="CTL-P015-028" href={signupHref}>Create an account</Link>
               </span>
             )}

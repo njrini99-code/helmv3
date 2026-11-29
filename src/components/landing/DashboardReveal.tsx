@@ -54,11 +54,21 @@ export function DashboardReveal() {
     }, []),
   );
 
+  // WHERE `#golfhelm` LANDS. Every way in (the hero's "Explore GolfHelm", the
+  // footer's GolfHelm link, a shared /#golfhelm) stops at this section's scroll
+  // margin. At 90px the section's top sat just under the header, which is
+  // progress 0 of the settle above, and progress 0 is opacity 0: on desktop and
+  // iPad the link landed on an empty band, and a cold /#golfhelm load painted
+  // the dashboard and then blanked it at hydration. From `md` the margin is
+  // negative instead, 30% of the viewport INTO the 150vh section: progress 0.6,
+  // past the 0.5 where the settle completes, so the jump arrives on the pinned
+  // dashboard, front-on, with the rest of the pin still below it. The phone
+  // layout has no pin and keeps its 90px.
   return (
     <section
       id="golfhelm"
       ref={sectionRef}
-      className="relative scroll-mt-[90px] md:h-[150vh]"
+      className="relative scroll-mt-[90px] md:h-[150vh] md:scroll-mt-[-30vh]"
       style={{ background: 'linear-gradient(180deg, var(--fw-color-canvas), var(--fw-color-surface-tint))' }}
     >
       {/* Desktop: pinned perspective-settle scene (dashboard only — the thesis

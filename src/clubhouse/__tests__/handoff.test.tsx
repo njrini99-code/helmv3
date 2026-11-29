@@ -26,7 +26,8 @@ describe('the hand-off curtain', () => {
     expect(c.getAttribute('aria-hidden')).toBe('true');
     expect(c.style.pointerEvents).toBe('none');
     const canvas = c.firstElementChild as HTMLElement;
-    expect(canvas.style.left).toBe('232px');
+    expect(canvas.style.left).toContain('232px');
+    expect(canvas.style.left).toContain('safe-area-inset-left');
     expect(canvas.style.top).toBe('8px');
     expect(canvas.style.borderRadius).toBe('16px');
   });
@@ -88,6 +89,40 @@ describe('the hand-off curtain', () => {
     dropHandoffCurtain();
     await vi.advanceTimersByTimeAsync(4800);
     expect(curtain()).toBeNull();
+  });
+
+  it("waits for the dashboard's page to replace Home's loading skeleton before it lifts", async () => {
+    media(false, true);
+    document.body.innerHTML = '<div data-ui="clubhouse"><main aria-busy="true" aria-label="Loading Home"></main></div>';
+    dropHandoffCurtain();
+    liftHandoffCurtain();
+    await vi.advanceTimersByTimeAsync(700);
+    expect(curtain()).not.toBeNull();
+    document.querySelector('main')!.replaceWith(Object.assign(document.createElement('main'), { className: 'ch-h-main' }));
+    await vi.advanceTimersByTimeAsync(50);
+    expect(curtain()).toBeNull();
+  });
+
+  it('never waits on the page for more than a moment', async () => {
+    media(false, true);
+    document.body.innerHTML = '<div data-ui="clubhouse"><main aria-busy="true" aria-label="Loading Home"></main></div>';
+    dropHandoffCurtain();
+    liftHandoffCurtain();
+    await vi.advanceTimersByTimeAsync(1400);
+    expect(curtain()).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(curtain()).toBeNull();
+  });
+
+  it('starts the canvas where the rail ends when this browser folded the sidebar', () => {
+    media(false, false);
+    document.cookie = 'ch_rail=1; path=/';
+    try {
+      dropHandoffCurtain();
+      expect((curtain()!.firstElementChild as HTMLElement).style.left).toContain('56px');
+    } finally {
+      document.cookie = 'ch_rail=; path=/; max-age=0';
+    }
   });
 
   it('does nothing on an ordinary page load, with no curtain', () => {

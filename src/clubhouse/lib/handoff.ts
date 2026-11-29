@@ -26,6 +26,10 @@ const ID = 'ch-handoff-curtain';
 /** On <html> while the curtain is up. */
 const HOLD = 'data-ch-handoff';
 const SAFETY_MS = 4000;
+/** How long the curtain waits, once the dashboard's frame is up, for the page itself to replace its loading skeleton. */
+const PAGE_WAIT_MS = 1500;
+/** A route's loading skeleton, as each loading.tsx draws it (the same mark RouteFrame reads). */
+const SKELETON = "main[aria-busy='true'][aria-label^='Loading']";
 const PHONE = CH_PHONE_QUERY;
 
 const ease = `cubic-bezier(${CH_EASE.join(',')})`;
@@ -43,7 +47,10 @@ export function dropHandoffCurtain(): void {
   if (typeof document === 'undefined' || document.getElementById(ID)) return;
   const from = document.querySelector('[data-ui="clubhouse"]');
   const frame = token(from, '--ch-frame', '#0a331f');
-  const page = token(from, '--ch-bg-page', '#f7f5ef');
+  // The dashboard's page paint (tokens.css --ch-page-paint: the ivory light over the paper and the linen), resolved on the
+  // welcome, which paints its paper and its rising sheet with it: the curtain holds the frame the fold ended on, and lifts
+  // onto the same page. The flat linen it was brightened under the lift.
+  const page = token(from, '--ch-page-paint', token(from, '--ch-bg-page', '#e8e3d5'));
   // The dashboard draws its sidebar folded to the rail when this browser last folded it (RailToggle), so the curtain's
   // canvas starts where the dashboard's will.
   const folded = document.cookie.split('; ').includes(`${CH_RAIL_COOKIE}=1`);
@@ -78,12 +85,14 @@ export function dropHandoffCurtain(): void {
     curtain.appendChild(sheet);
   } else {
     const canvas = document.createElement('div');
+    // The canvas's own box (shell.css .ch-app and .ch-canvas): the sidebar's width in from the left, 8px in elsewhere, both
+    // clear of a sideways phone's or an iPad's safe areas as the shell is.
     Object.assign(canvas.style, {
       position: 'absolute',
       top: '8px',
-      right: '8px',
-      bottom: '8px',
-      left: sidebarW,
+      right: 'calc(env(safe-area-inset-right, 0px) + 8px)',
+      bottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)',
+      left: `calc(env(safe-area-inset-left, 0px) + ${sidebarW})`,
       borderRadius: '16px',
       background: page,
       boxShadow: '0 1px 3px rgb(0 0 0 / 0.25), 0 0 0 1px rgb(0 0 0 / 0.12)',
@@ -94,7 +103,7 @@ export function dropHandoffCurtain(): void {
   // While the curtain is up, anything waiting to play on the dashboard's first sight holds (the sidebar brand's entrance,
   // shell.css): it starts once the dashboard can be seen, not under the curtain.
   document.documentElement.setAttribute(HOLD, '');
-  safety = window.setTimeout(() => liftHandoffCurtain(), SAFETY_MS);
+  safety = window.setTimeout(() => lift(false), SAFETY_MS);
 }
 
 /** Takes the curtain away and lets what was held start. */
@@ -103,19 +112,53 @@ function removeCurtain(curtain: HTMLElement): void {
   document.documentElement.removeAttribute(HOLD);
 }
 
+/** The dashboard page's own <main>, drawn and on screen: never a route's loading skeleton, never a hidden layout. */
+function pageMain(): HTMLElement | null {
+  for (const main of Array.from(document.querySelectorAll<HTMLElement>('[data-ui="clubhouse"] main'))) {
+    if (main.matches(SKELETON) || !main.getClientRects().length) continue;
+    return main;
+  }
+  return null;
+}
+
+/**
+ * Resolves once the dashboard has drawn its page in place of its loading skeleton, or after `cap` ms, whichever is first.
+ * The frame mounts as soon as the shell's layout has, and the page can still be streaming behind Home's skeleton: the
+ * curtain lifted onto that skeleton, the content rise moved the skeleton's blocks, and the page then swapped in.
+ */
+function pageDrawn(cap: number): Promise<void> {
+  const ready = () => !document.querySelector(`[data-ui="clubhouse"] ${SKELETON}`);
+  if (cap <= 0 || ready()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      watch.disconnect();
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const watch = new MutationObserver(() => {
+      if (ready()) done();
+    });
+    const timer = window.setTimeout(done, cap);
+    watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-busy'] });
+  });
+}
+
 /**
  * The hand-off's content rise (design/handoff/auth/src/gh-core.js, GH.reveal): each block of the dashboard's page rises
  * 10px and fades in once, 55ms apart, at most ten per column. Only after the welcome's hand-off, never on an ordinary
  * load (routine first-paint staggers stay retired, D-64), and never under reduced motion (the caller returns first).
+ * Only blocks on screen take a beat: the phone's and the desk's layouts are both in the page, one hidden, and a hidden
+ * block spent its 55ms in silence.
  */
 function riseIn(): void {
-  const main = document.querySelector('[data-ui="clubhouse"] main');
+  const main = pageMain();
   if (!main) return;
   let i = 0;
   for (const top of Array.from(main.children)) {
+    if (!top.getClientRects().length) continue;
     let blk: Element = top;
     while (blk.children.length === 1 && blk.firstElementChild && blk.firstElementChild.children.length) blk = blk.firstElementChild;
-    const kids = blk.children.length ? Array.from(blk.children).slice(0, 10) : [blk];
+    const kids = blk.children.length ? Array.from(blk.children).filter((k) => k.getClientRects().length).slice(0, 10) : [blk];
     for (const k of kids) {
       if (typeof (k as HTMLElement).animate !== 'function') continue;
       (k as HTMLElement).animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], {
@@ -131,6 +174,11 @@ function riseIn(): void {
 
 /** Called by the dashboard's frame when it has mounted. A no-op when there is no curtain (every ordinary page load). */
 export function liftHandoffCurtain(): void {
+  lift(true);
+}
+
+/** Lifts the curtain: onto the dashboard's page once it is drawn, or (the safety timer) at once onto whatever is there. */
+function lift(waitForPage: boolean): void {
   if (typeof document === 'undefined') return;
   const curtain = document.getElementById(ID);
   if (!curtain || curtain.dataset.lifting) return;
@@ -160,7 +208,8 @@ export function liftHandoffCurtain(): void {
     );
   };
   const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts;
-  // Fonts first, so the text does not swap faces as the curtain lifts; never wait on them more than a moment.
-  if (fonts?.ready) Promise.race([fonts.ready, new Promise((r) => setTimeout(r, 600))]).then(go, go);
-  else go();
+  // Fonts first, so the text does not swap faces as the curtain lifts; never wait on them more than a moment. The page
+  // too, so the curtain never lifts onto the route's skeleton; never more than PAGE_WAIT_MS.
+  const fontsIn = fonts?.ready ? Promise.race([fonts.ready, new Promise((r) => setTimeout(r, 600))]) : Promise.resolve();
+  Promise.all([fontsIn, pageDrawn(waitForPage ? PAGE_WAIT_MS : 0)]).then(go, go);
 }

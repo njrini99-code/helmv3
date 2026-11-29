@@ -327,7 +327,10 @@
 .ch-au-paper {
   position: absolute;
   inset: 0;
-  background: var(--ch-bg-page);
+  /* The dashboard's own page (tokens.css --ch-page-paint): the ivory light over the paper's temperature and the linen. The
+     fold ends on the canvas the curtain then holds (lib/handoff.ts) and the dashboard draws; on the flat linen it was,
+     the page brightened under the curtain as it lifted. */
+  background: var(--ch-page-paint);
   opacity: 0;
   pointer-events: none;
 }
@@ -788,12 +791,12 @@
   opacity: 1;
   filter: none;
 }
-.ch-au-submit .ch-btn:disabled:not([aria-busy='true']) {
+.ch-au-submit .ch-btn:disabled:not([aria-busy='true'], [data-ch-prehydrate]) {
   color: var(--ch-ink-400);
   text-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
   box-shadow: 0 0 0 1px rgb(28 25 18 / 0.06);
 }
-.ch-au-submit .ch-btn:disabled:not([aria-busy='true'])::before {
+.ch-au-submit .ch-btn:disabled:not([aria-busy='true'], [data-ch-prehydrate])::before {
   opacity: 1;
 }
 /* In flight it stays the lit green: the key is working, not unavailable. */
@@ -1249,6 +1252,18 @@
     transform: none;
     transition: transform var(--ch-au-t-fold) var(--ch-au-ease);
   }
+  /* The dashboard draws its sidebar folded to the rail when this browser last folded it (WelcomeStage reads the cookie as
+     the hand-off begins), so the fold stops at the rail's edge, where that canvas and the curtain's start. */
+  .ch-au[data-ch-rail='folded'] {
+    --ch-sidebar-w: var(--ch-rail-w);
+  }
+  /* The paper's light lies in the dashboard canvas's box (from the sidebar's edge, 8px in from the frame elsewhere), not
+     the photo's, so the ivory falls where the canvas will draw it; the fold covers the paper left of that edge. */
+  .ch-au-paper {
+    background-position: calc(var(--ch-sidebar-w) - 8px) 0;
+    background-size: calc(100% - var(--ch-sidebar-w) + 8px) 100%;
+    background-repeat: no-repeat;
+  }
 }
 .ch-au-photo[data-fold] .ch-au-paper {
   opacity: 1;
@@ -1274,6 +1289,12 @@
 @property --ch-au-phone-window {
   syntax: '*';
   inherits: false;
+}
+
+/* The App Store build leaves out the marketing home and sign up (Guideline 3.1.1): SkyScript stamps data-ch-native
+   before first paint, so they are never drawn and then removed once React knows (useNativeShell). */
+html[data-ch-native] .ch-au [data-ch-web-only] {
+  display: none;
 }
 
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
@@ -1364,7 +1385,7 @@
     bottom: 0;
     width: auto;
     border-radius: var(--ch-radius-xl) var(--ch-radius-xl) 0 0;
-    padding: 24px 20px calc(40px + var(--keyboard-height, 0px));
+    padding: var(--ch-space-6) var(--ch-space-5) var(--ch-space-10);
     box-shadow: 0 -1px 0 rgb(255 255 255 / 0.6) inset, 0 -18px 40px -20px rgb(0 0 0 / 0.5);
     transition: transform var(--ch-au-t-sheet) var(--ch-au-ease), opacity var(--ch-au-t-sheet-fade) linear;
     /* Its own layer before it moves: promoted as the move began, the sheet was rasterized inside the move's first frames
@@ -1375,13 +1396,33 @@
      the fields and Sign in sit above the keyboard, and settles back as it goes. The sheet's top moves at once, so iOS
      finds the field already in view and never pans the page; a transform plays the move from where it was. The course's
      window closes with it and the line over the course fades. */
-  .ch-au[data-kb='up'] :is(.ch-au-panel, .ch-au-veil, .ch-au-say, .ch-au-photo > .ch-au-poster, .ch-au-photo > .ch-au-scene) {
+  .ch-au[data-kb='up'] :is(.ch-au-panel, .ch-au-photo > .ch-au-poster, .ch-au-photo > .ch-au-scene) {
     --ch-au-phone-sheet-top: var(--ch-au-kb-top);
   }
-  .ch-au[data-kb] .ch-au-photo,
-  .ch-au[data-kb] .ch-au-photo > .ch-au-poster,
-  .ch-au[data-kb] .ch-au-photo > .ch-au-scene {
+  /* The veil rides up with the window by transform, as the course does: its height snapped to the new window in the first
+     frame, while the sheet was still drawn where it had been, and the course between them lost its shade at once. */
+  .ch-au[data-kb] .ch-au-veil {
+    transition: opacity var(--ch-au-t-veil) var(--ch-au-out), transform var(--ch-au-t-kb) var(--ch-au-ease);
+  }
+  .ch-au[data-kb='up'] .ch-au-veil {
+    transform: translateY(calc(var(--ch-au-kb-lift) * -1));
+  }
+  /* Only the keyboard's own move takes its duration. A sign in pressed with the keyboard up keeps data-kb='up' through
+     the opening, and the course opened its window in 420ms under a sheet leaving in 760ms. */
+  .ch-au[data-kb]:not([data-phase='opening']) .ch-au-photo,
+  .ch-au[data-kb]:not([data-phase='opening']) .ch-au-photo > .ch-au-poster,
+  .ch-au[data-kb]:not([data-phase='opening']) .ch-au-photo > .ch-au-scene {
     transition-duration: var(--ch-au-t-kb);
+  }
+  /* Room under the fields for the keyboard, only while the sheet is up: the sheet scrolls to Sign in on a small phone.
+     Mobile Safari publishes the height late (visualViewport), so tied to the variable alone the foot dropped back to the
+     bottom in the middle of the sheet's settle. The foot is under the keys while they are up; hidden, it never jumps to
+     the top of the room. */
+  .ch-au[data-kb='up'] .ch-au-panel {
+    padding-bottom: calc(var(--ch-space-10) + var(--keyboard-height, 0px));
+  }
+  .ch-au[data-kb='up'] .ch-au-bottom {
+    visibility: hidden;
   }
   .ch-au[data-kb='up'] .ch-au-panel {
     animation: chAuKbUp var(--ch-au-t-kb) var(--ch-au-ease);
@@ -1393,8 +1434,9 @@
   .ch-au[data-kb='down'] .ch-au-panel {
     animation: chAuKbDown var(--ch-au-t-kb) var(--ch-au-ease);
   }
-  /* The line leaves in the first third of the rise: it rides up with the closing window, and at the full duration it
-     crossed the wordmark on the way (Playwright WebKit, 2026-10-14). */
+  /* The line leaves in the first third of the rise, where it is: the rising sheet covers it as it fades. It used to ride
+     up with the closing window, and its bottom moved to the new window in one frame, so it jumped past the wordmark as
+     it began to fade (Playwright WebKit, 2026-10-14). */
   .ch-au[data-kb='up'] .ch-au-say {
     opacity: 0;
     transition-duration: calc(var(--ch-au-t-kb) / 3);
@@ -1406,6 +1448,10 @@
   }
   .ch-au[data-kb='up'] .ch-au-mark b {
     color: var(--ch-hero-mint);
+  }
+  /* The inks change with the move, not in its first frame. */
+  .ch-au[data-kb] .ch-au-mark :is(span, b) {
+    transition: color var(--ch-au-t-kb) var(--ch-au-ease);
   }
   .ch-au-top,
   .ch-au-lock {
@@ -1618,7 +1664,8 @@
   .ch-au-rise {
     z-index: 4;
     border-radius: var(--ch-radius-lg) var(--ch-radius-lg) 0 0;
-    background: var(--ch-bg-page);
+    /* The phone page's own paint, the one the curtain's sheet holds and the dashboard's canvas draws. */
+    background: var(--ch-page-paint);
     box-shadow: var(--ch-elevation-raised);
     transform: translateY(102%);
   }
@@ -1683,7 +1730,7 @@ html[data-fw-theme='dark'] .ch-au-input[data-invalid='true'] {
   box-shadow: 0 0 0 1px var(--ch-danger-600), 0 0 0 4px rgb(239 133 118 / 0.14);
 }
 /* The unlit key: engraved into the dark paper, so the word's catch-light falls below it as a shadow, not a glow. */
-html[data-fw-theme='dark'] .ch-au-submit .ch-btn:disabled:not([aria-busy='true']) {
+html[data-fw-theme='dark'] .ch-au-submit .ch-btn:disabled:not([aria-busy='true'], [data-ch-prehydrate]) {
   color: var(--ch-ink-500);
   text-shadow: 0 1px 0 rgb(0 0 0 / 0.5);
   box-shadow: 0 0 0 1px rgb(237 231 216 / 0.06);

@@ -1,11 +1,14 @@
 'use client';
 
 import { House } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { useHydrated } from '../../lib/use-hydrated';
 import { Button } from '../../ui/Button';
 import { routeErrorWords, type RouteErrorViewProps } from '../../ui/Notices';
 import { AuthNotice } from './AuthNotice';
 import { GateFrame } from './GateFrame';
 import { GateKey } from './gate-fields';
+import { useOnWelcomeStage } from './WelcomeStage';
 
 /** Where a page outside the dashboard leads back to, by name. */
 function backFor(homePath: string | undefined): { href: string; label: string } | null {
@@ -20,7 +23,17 @@ function backFor(homePath: string | undefined): { href: string; label: string } 
  * CH-1290, catalog/shell.md), and Try again (Reload after an update). `RouteErrorBoundary` classifies, logs and
  * recovers; this only draws. Every non-admin `error.tsx` under `src/app/golf` hands it in as `outsideShell`.
  */
-export function GateError({ kind, isRetrying, retryCount, onRetry, homePath, route, digest, devDetail }: RouteErrorViewProps) {
+export function GateError(props: RouteErrorViewProps) {
+  const onStage = useOnWelcomeStage();
+  const hydrated = useHydrated();
+  if (!onStage) return <GateErrorRoom {...props} />;
+  // The welcome's stage is the segment's layout, so it stays mounted around the route's error boundary: the gate is drawn
+  // on the body, over it, so none of the stage's own rules (`.ch-au--welcome`, its phase) reach the gate's panel. It waits
+  // for the first client render, when there is a body to draw on.
+  return hydrated ? createPortal(<GateErrorRoom {...props} />, document.body) : null;
+}
+
+function GateErrorRoom({ kind, isRetrying, retryCount, onRetry, homePath, route, digest, devDetail }: RouteErrorViewProps) {
   const words = routeErrorWords(kind, route);
   const reload = kind === 'chunk' || kind === 'stale-action';
   return (

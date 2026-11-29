@@ -517,7 +517,8 @@ describe('the sign-in micro-motion', () => {
     // flight (also disabled) the face stays lifted so the key is the lit green.
     expect(css()).toMatch(/\.ch-au-submit \.ch-btn:disabled \{\s*opacity: 1;\s*filter: none;/);
     expect(css()).toMatch(/\.ch-au-submit \.ch-btn::before \{[^}]*background: var\(--ch-well-soft-bg\)/);
-    expect(css()).toMatch(/\.ch-au-submit \.ch-btn:disabled:not\(\[aria-busy='true'\]\)::before \{\s*opacity: 1;/);
+    // Held only until hydrated, it is drawn lit (data-ch-prehydrate): drawn unlit, it lit itself at hydration on every load.
+    expect(css()).toMatch(/\.ch-au-submit \.ch-btn:disabled:not\(\[aria-busy='true'\], \[data-ch-prehydrate\]\)::before \{\s*opacity: 1;/);
     await act(async () => finish({ success: false, error: 'Too many requests' }));
   });
 

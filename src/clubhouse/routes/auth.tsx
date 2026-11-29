@@ -13,7 +13,6 @@ import { createClient } from '@/lib/supabase/server';
 import { getUserResilient } from '@/lib/auth/resilient-get-user';
 import { SignIn } from '../screens/auth/SignIn';
 import { Welcome } from '../screens/auth/Welcome';
-import { WelcomeStage } from '../screens/auth/WelcomeStage';
 import { ChPhoneHintProvider } from '../lib/use-phone';
 import { phoneHint } from '../lib/phone-hint';
 
@@ -58,21 +57,18 @@ export async function WelcomeLoader() {
 }
 
 /**
- * /golf/welcome in Clubhouse. The frame and the course are up straight away
- * (`WelcomeStage`) while the identity and updates are read, so the step from
- * sign-in never shows an empty page, and the greeting streams in over a course
- * that has already started moving.
+ * /golf/welcome in Clubhouse: the greeting. The frame and the course (`WelcomeStage`) are the segment's layout
+ * (app/golf/(auth)/welcome/layout.tsx), up straight away and mounted once, while the identity and updates are read
+ * here and stream in over a course that has already started moving.
  */
 export function ClubhouseWelcomeRoute() {
   // Synchronous, as the sign-in route is (F25): awaiting the phone hint here held the whole route, so the step from
   // sign-in showed /golf's dashboard skeleton first (audit A-02). The hint is read beside the identity, inside the
   // Suspense boundary, and only Welcome (which forks on it) is given it; the stage doesn't read it.
   return (
-    <WelcomeStage>
-      <Suspense fallback={null}>
-        <WelcomeLoader />
-      </Suspense>
-    </WelcomeStage>
+    <Suspense fallback={null}>
+      <WelcomeLoader />
+    </Suspense>
   );
 }
 

@@ -1106,6 +1106,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-11-28-held-signals-keep-their-page.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-28-signals-forget-on-sign-out.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-11-29-handoff-waits-for-page.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/LOOK.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/MOTION.md` | current | - | - | - | - |
@@ -2298,6 +2299,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-26-sky-script-json.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P015-auth/changes/2026-11-29-front-door-glitches.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CONTRACT.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/DESIGN.md` | current | - | - | - | - |

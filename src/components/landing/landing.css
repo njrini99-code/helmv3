@@ -15,6 +15,31 @@
   background: oklch(0.648 0.149 149.6 / 0.22);
 }
 
+/* ── First-paint gate: the hero arc and the thesis ───────────────────────────
+ * The same gate as globals.css "MARKETING ENTRANCE GATE", for targets that list
+ * missed. Their scenes hide them at hydration, so on a cold visit the server's
+ * finished version painted first and was then taken away:
+ *
+ *   · the hero's tee-shot arc drew IN FULL on the first paint (no dash on it
+ *     yet) and vanished the moment heroScene parked it for its scroll draw.
+ *     Every cold load, phone and desktop: a line across the photo, then gone.
+ *   · the thesis eyebrow, statement and paragraph, wherever they reach into the
+ *     first screen (iPad portrait, tall desktop windows): the three words in a
+ *     row, then snapped into a stack, the sentences cut away behind their masks.
+ *
+ * Each scene stamps `data-anim-ready` once its own hidden state is written,
+ * exactly as it does for the hero copy. No JS means no gate class, so nothing
+ * is hidden; under reduced motion the scenes hide nothing, so neither does this.
+ * The hooks exist only on the landing page. */
+@media (prefers-reduced-motion: no-preference) {
+  .marketing-anim-gate [data-hero='arc']:not([data-anim-ready]),
+  .marketing-anim-gate [data-thesis='pillars']:not([data-anim-ready]),
+  .marketing-anim-gate [data-thesis='statement']:not([data-anim-ready]),
+  .marketing-anim-gate [data-thesis='body']:not([data-anim-ready]) {
+    visibility: hidden;
+  }
+}
+
 /* ── Team stat tiles (TeamSection) ───────────────────────────────────────────
  * The three "8 / 3 / 1" tiles are laid out `grid-cols-3` at every width. On a
  * phone that gives each one ~107px, and a 12px label in a 107px column sits
