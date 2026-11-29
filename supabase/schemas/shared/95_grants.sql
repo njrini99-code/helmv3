@@ -24,18 +24,6 @@ GRANT ALL ON TABLE "public"."admin_analytics_events" TO "authenticated";
 
 GRANT ALL ON TABLE "public"."admin_analytics_events" TO "service_role";
 
-GRANT ALL ON TABLE "public"."admin_api_perf_log" TO "anon";
-
-GRANT ALL ON TABLE "public"."admin_api_perf_log" TO "authenticated";
-
-GRANT ALL ON TABLE "public"."admin_api_perf_log" TO "service_role";
-
-GRANT ALL ON TABLE "public"."admin_client_errors" TO "anon";
-
-GRANT ALL ON TABLE "public"."admin_client_errors" TO "authenticated";
-
-GRANT ALL ON TABLE "public"."admin_client_errors" TO "service_role";
-
 GRANT ALL ON TABLE "public"."admin_error_resolutions" TO "service_role";
 
 GRANT SELECT ON TABLE "public"."admin_error_resolutions" TO "authenticated";
@@ -75,12 +63,6 @@ GRANT ALL ON TABLE "public"."background_job_logs" TO "authenticated";
 GRANT ALL ON TABLE "public"."background_job_logs" TO "service_role";
 
 GRANT SELECT,INSERT ON TABLE "public"."background_job_logs" TO "helm_repair_ro";
-
-GRANT ALL ON TABLE "public"."backup_ci_junk_rounds_20260821" TO "service_role";
-
-GRANT ALL ON TABLE "public"."backup_class_semester_20260813" TO "service_role";
-
-GRANT ALL ON TABLE "public"."backup_prevyear_classes_20260821" TO "service_role";
 
 GRANT ALL ON TABLE "public"."billing_customers" TO "service_role";
 
@@ -133,8 +115,6 @@ GRANT ALL ON TABLE "public"."crm_email_templates" TO "anon";
 GRANT ALL ON TABLE "public"."crm_email_templates" TO "authenticated";
 
 GRANT ALL ON TABLE "public"."crm_email_templates" TO "service_role";
-
-GRANT ALL ON TABLE "public"."crm_email_templates_backup_20260720" TO "service_role";
 
 GRANT ALL ON TABLE "public"."crm_events" TO "anon";
 
@@ -255,8 +235,6 @@ GRANT ALL ON TABLE "public"."push_subscriptions" TO "anon";
 GRANT ALL ON TABLE "public"."push_subscriptions" TO "authenticated";
 
 GRANT ALL ON TABLE "public"."push_subscriptions" TO "service_role";
-
-GRANT ALL ON TABLE "public"."schema_migrations_pruned_20260820" TO "service_role";
 
 GRANT ALL ON TABLE "public"."users" TO "anon";
 

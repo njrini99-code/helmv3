@@ -1312,12 +1312,14 @@ ALTER FUNCTION "helm_private"."sync_round_event_fields"() OWNER TO "postgres";
 -- Messages v2 package M, M5 (HELD 20261031150000)
 CREATE OR REPLACE FUNCTION "helm_private"."golf_pin_limit"() RETURNS integer
     LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO ''
     AS $$ SELECT 3 $$;
 
 ALTER FUNCTION "helm_private"."golf_pin_limit"() OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "helm_private"."golf_pins_lock"("p_user" "uuid", "p_team" "uuid") RETURNS void
     LANGUAGE "sql"
+    SET "search_path" TO ''
     AS $$
   SELECT pg_advisory_xact_lock(
     hashtextextended('golf-pins:' || p_user::text || ':'
