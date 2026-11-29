@@ -114,10 +114,6 @@ CREATE POLICY "Admins can read all analytics events" ON "public"."admin_analytic
    FROM "public"."users"
   WHERE (("users"."id" = ( SELECT "auth"."uid"() AS "uid")) AND ("users"."role" = 'admin'::"public"."user_role")))));
 
-CREATE POLICY "Admins can read all client errors" ON "public"."admin_client_errors" FOR SELECT USING ((EXISTS ( SELECT 1
-   FROM "public"."users"
-  WHERE (("users"."id" = ( SELECT "auth"."uid"() AS "uid")) AND ("users"."role" = 'admin'::"public"."user_role")))));
-
 CREATE POLICY "Admins can read audit logs" ON "public"."audit_log" FOR SELECT TO "authenticated" USING (( SELECT "public"."is_admin"() AS "is_admin"));
 
 CREATE POLICY "Admins can read error logs" ON "public"."error_logs" FOR SELECT TO "authenticated" USING (( SELECT "public"."is_admin"() AS "is_admin"));
@@ -286,10 +282,6 @@ CREATE POLICY "Service role full access" ON "public"."device_tokens" TO "service
 
 CREATE POLICY "Service role full access on push_subscriptions" ON "public"."push_subscriptions" TO "service_role" USING ((( SELECT "auth"."role"() AS "role") = 'service_role'::"text"));
 
-CREATE POLICY "Service role only for api perf log" ON "public"."admin_api_perf_log" USING ((EXISTS ( SELECT 1
-   FROM "public"."users"
-  WHERE (("users"."id" = ( SELECT "auth"."uid"() AS "uid")) AND ("users"."role" = 'admin'::"public"."user_role")))));
-
 CREATE POLICY "Users can create own push subscriptions" ON "public"."push_subscriptions" FOR INSERT WITH CHECK ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
 
 CREATE POLICY "Users can delete own push subscriptions" ON "public"."push_subscriptions" FOR DELETE USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
@@ -297,8 +289,6 @@ CREATE POLICY "Users can delete own push subscriptions" ON "public"."push_subscr
 CREATE POLICY "Users can delete own tokens" ON "public"."device_tokens" FOR DELETE USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
 
 CREATE POLICY "Users can insert own analytics events" ON "public"."admin_analytics_events" FOR INSERT WITH CHECK ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
-
-CREATE POLICY "Users can insert own client errors" ON "public"."admin_client_errors" FOR INSERT WITH CHECK ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
 
 CREATE POLICY "Users can insert own tokens" ON "public"."device_tokens" FOR INSERT WITH CHECK ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
 

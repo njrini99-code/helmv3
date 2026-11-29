@@ -105,7 +105,7 @@ enabled = true
 #      gen_random_uuid() are used in column definitions below
 #   2. schemas, types, sequences (shared) — nothing else compiles without these
 #   3. tables, per domain (shared before golf/baseball/lifting/helm_debug/
-#      helm_private/archive) — shared carries users/organizations/audit_log,
+#      helm_private) — shared carries users/organizations/audit_log,
 #      which golf_*/baseball_*/helm_lifting_* tables foreign-key against
 #   4. constraints (FK/PK ADD CONSTRAINT), per domain — needs every
 #      referenced table to already exist, so this runs right after tables
@@ -137,14 +137,11 @@ enabled = true
 # sections) — reconcile, don't duplicate, if that lands a different way to
 # declare installed extensions.
 #
-# `archive/` covers two production schemas — "archive" and "graveyard" —
-# that were NOT in the original task-4-schema plan. They surfaced only
-# because `supabase db diff --linked` against the first cut (shared/golf/
-# baseball/lifting/helm_debug/helm_private only) came back non-empty: both
-# schemas exist in production (retired baseball lift-tracking tables plus
-# one golf Momentic snapshot) and had to be dumped and added or the diff
-# would never be empty. See docs/operations/DECLARATIVE_SCHEMA.md and the PR
-# description for the full discrepancy list.
+# The "archive" and "graveyard" schemas once had their own archive/ files
+# here (retired baseball lift-tracking tables and one golf Momentic snapshot).
+# 20261129150000_drop_retired_tables_and_pg_graphql dropped every table in
+# both and the graveyard schema itself, so those files went with it. The
+# empty archive schema is still declared in shared/02_schemas.sql.
 schema_paths = [
   "./schemas/shared/01_extensions.sql",
   "./schemas/shared/02_schemas.sql",
@@ -154,13 +151,11 @@ schema_paths = [
   "./schemas/baseball/10_tables.sql",
   "./schemas/lifting/10_tables.sql",
   "./schemas/helm_debug/10_tables.sql",
-  "./schemas/archive/10_tables.sql",
   "./schemas/shared/20_constraints.sql",
   "./schemas/golf/20_constraints.sql",
   "./schemas/baseball/20_constraints.sql",
   "./schemas/lifting/20_constraints.sql",
   "./schemas/helm_debug/20_constraints.sql",
-  "./schemas/archive/20_constraints.sql",
   "./schemas/functions/helm_private.sql",
   "./schemas/functions/public.sql",
   "./schemas/triggers/shared.sql",
@@ -173,23 +168,19 @@ schema_paths = [
   "./schemas/baseball/30_indexes.sql",
   "./schemas/lifting/30_indexes.sql",
   "./schemas/helm_debug/30_indexes.sql",
-  "./schemas/archive/30_indexes.sql",
   "./schemas/policies/shared.sql",
   "./schemas/policies/golf.sql",
   "./schemas/policies/baseball.sql",
   "./schemas/policies/lifting.sql",
-  "./schemas/policies/archive.sql",
   "./schemas/policies/rls_enable.sql",
   "./schemas/shared/90_comments.sql",
   "./schemas/golf/90_comments.sql",
   "./schemas/baseball/90_comments.sql",
   "./schemas/helm_debug/90_comments.sql",
-  "./schemas/archive/90_comments.sql",
   "./schemas/shared/95_grants.sql",
   "./schemas/golf/95_grants.sql",
   "./schemas/baseball/95_grants.sql",
   "./schemas/lifting/95_grants.sql",
-  "./schemas/archive/95_grants.sql",
   "./schemas/functions/95_grants.sql",
 ]
 
