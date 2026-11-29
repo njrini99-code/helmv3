@@ -2301,6 +2301,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-26-sky-script-json.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P015-auth/changes/2026-11-29-front-door-arrival.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-front-door-glitches.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CONTRACT.md` | current | - | - | - | - |

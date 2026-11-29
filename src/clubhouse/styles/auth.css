@@ -1555,20 +1555,20 @@ html[data-ch-native] .ch-au [data-ch-web-only] {
     border-radius: var(--ch-radius-md);
     font-size: calc(16 * var(--ch-type-k));
   }
-  /* Room for two 44px hit areas to meet without overlapping: the last link of the form ("Sign out", "Not now") reaches
-     14px under its line and the footer's first link reaches 13px over its own, so 16px of padding let the footer take the
-     bottom of "Sign out" (37px tall, 2026-11-29), and on a short phone, where the footer sits right under the form, 28
-     still let "Create an account" take a pixel of "Forgot password?" (WebKit and Chromium at 390×844). Inside the footer, "Create an account" and Privacy · Terms sit 32px
-     apart (on the spacing scale), so their hit areas do not meet either (it measured 27px tall under the legal links). */
+  /* The footer stays compact: the sheet has to fit Safari's visible area (681pt on an iPhone 17 Pro with the toolbars).
+     Spacing it out so no two 44px hit areas touched (2026-11-29, #2679/#2681: 32px above the footer and between its
+     rows) pushed Privacy · Terms and the Helm Sports Labs line off the screen and made the sheet scroll 79-121pt on
+     every iPhone; the owner called the page worse. Where "Create an account" and the legal links meet, the legal links
+     keep their own 44px on top, as before. */
   .ch-au-bottom {
     margin-top: auto;
-    padding-top: 32px;
+    padding-top: 16px;
     align-items: center;
     gap: 8px;
   }
   .ch-au-foot {
     flex-direction: column;
-    gap: 32px;
+    gap: 8px;
     padding-top: 0;
     border-top: 0;
     font-size: calc(14 * var(--ch-type-k));
