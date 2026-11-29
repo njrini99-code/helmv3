@@ -1108,6 +1108,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-11-28-signals-forget-on-sign-out.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-29-handoff-waits-for-page.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-11-29-pixel-baselines-time.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/LOOK.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/MOTION.md` | current | - | - | - | - |
