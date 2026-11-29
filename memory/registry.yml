@@ -2378,6 +2378,9 @@ systems:
       - supabase/migrations/*capture_internal_tables_deny_policies*.sql
       - supabase/migrations/*capture_realtime_email_tables*.sql
       - supabase/migrations/*capture_coach_directory_prod_shape*.sql
+      # 2026-11-29: drops the graveyard schema, the archive snapshot, five
+      # public backup tables and pg_graphql; pins two helm_private functions.
+      - supabase/migrations/*drop_retired_tables_and_pg_graphql*.sql
     criticality: high
   review_gate:
     docs: .github/branch-protection.md
