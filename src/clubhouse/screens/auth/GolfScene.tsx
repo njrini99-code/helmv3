@@ -38,6 +38,29 @@ export function sceneMetrics(width: number, height: number, crop: SceneCrop) {
   return { unit, originX, originY };
 }
 
+/**
+ * When the first scene of this document mounted. Each screen draws its own scene (sign in, then the welcome), and a
+ * scene's CSS loops started from their first frame: at the step from sign in the birds went back to the left edge and
+ * the clouds back to where they started. A scene that mounts later sets its loops to this clock, so the sky goes on.
+ */
+let loopsEpoch: number | null = null;
+
+/** Sets every endless loop in a scene (CSS and SMIL) to the age of the first scene, so a new scene carries on the sky. */
+function continueLoops(el: HTMLElement): void {
+  const now = performance.now();
+  if (loopsEpoch === null) {
+    loopsEpoch = now;
+    return;
+  }
+  const age = now - loopsEpoch;
+  for (const a of el.getAnimations?.({ subtree: true }) ?? []) {
+    // Only the loops: a scene's one-off entrance keeps its own start.
+    if (a.effect?.getComputedTiming().iterations !== Infinity) continue;
+    a.currentTime = age;
+  }
+  for (const svg of Array.from(el.querySelectorAll('svg'))) svg.setCurrentTime?.(age / 1000);
+}
+
 const zoomFor = (camera: SceneCamera): string => (camera === 'rest' ? '1' : camera === 'push' ? 'var(--ch-au-push)' : camera === 'leave' ? 'var(--ch-au-leave)' : String(camera));
 
 const applyBall = (ball: SVGCircleElement, shadow: SVGEllipseElement, f: BallFrame) => {
@@ -89,6 +112,11 @@ export function GolfScene({ hour, crop = 'wide', camera = 'rest', play = false, 
     ro.observe(el);
     return () => ro.disconnect();
   }, [crop]);
+
+  // Before the first paint, so the sky never shows its loops' first frame.
+  useLayoutEffect(() => {
+    if (root.current) continueLoops(root.current);
+  }, []);
 
   // Loops stop when the tab is hidden and, for good, under reduced motion. SMIL (the flag) is paused through the SVG API.
   useEffect(() => {

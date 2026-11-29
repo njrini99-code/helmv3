@@ -89,7 +89,7 @@ describe('MarketingScrollProvider route and hash positioning', () => {
     expect(window.scrollTo).toHaveBeenCalledWith({
       top: 0,
       left: 0,
-      behavior: 'auto',
+      behavior: 'instant',
     });
 
     flushAnimationFrame();
@@ -119,7 +119,7 @@ describe('MarketingScrollProvider route and hash positioning', () => {
     expect(window.scrollTo).toHaveBeenCalledWith({
       top: 0,
       left: 0,
-      behavior: 'auto',
+      behavior: 'instant',
     });
   });
 
@@ -172,6 +172,53 @@ describe('MarketingScrollProvider route and hash positioning', () => {
 
     expect(mocks.lenis.scrollTo).toHaveBeenCalledWith(target, { offset: -80 });
     expect(window.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("an anchor with its own scroll margin lands on that margin, not margin + 80 (Lenis already applies it)", () => {
+    const target = document.createElement('section');
+    target.id = 'golfhelm';
+    target.style.scrollMarginTop = '90px';
+    document.body.appendChild(target);
+    render(<MarketingScrollProvider anchors />);
+    mocks.lenis.scrollTo.mockClear();
+
+    window.history.replaceState(null, '', '/#golfhelm');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+
+    expect(mocks.lenis.scrollTo).toHaveBeenCalledWith(target, { offset: 0 });
+  });
+
+  it('once the reader has scrolled, the late resets (next frames, pageshow) leave them where they are', () => {
+    render(<MarketingScrollProvider anchors />);
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+
+    window.dispatchEvent(new Event('touchstart'));
+    flushAnimationFrame();
+    flushAnimationFrame();
+    window.dispatchEvent(new Event('pageshow'));
+
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('a fresh load of this page never resets: any scroll at hydration is the reader’s own', async () => {
+    // A new module instance, so this is the document's first mount.
+    vi.resetModules();
+    const { MarketingScrollProvider: FreshProvider } = await import('../MarketingScrollProvider');
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+      { type: 'navigate', name: window.location.href } as unknown as PerformanceEntry,
+    ]);
+
+    const { unmount } = render(<FreshProvider anchors />);
+    flushAnimationFrame();
+    flushAnimationFrame();
+    window.dispatchEvent(new Event('pageshow'));
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(window.history.scrollRestoration).toBe('manual');
+    unmount();
+
+    // A later client-side route change in the same document still resets.
+    render(<FreshProvider anchors />);
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
   });
 
   it('corrects reduced-motion deep links natively after ScrollTrigger refresh', () => {

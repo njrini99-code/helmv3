@@ -122,8 +122,10 @@ export function Welcome({ data, navigate }: { data: ChWelcome; /** The preview a
     // CH-15604, CH-15705: Continue (or Return) commits once and folds the course into the canvas; a finish, so it
     // answers as one (CONS-25: commit is held for a sheet settling, a shot logged and pull-to-refresh).
     haptic('success');
-    // The sidebar's wordmark writes itself in once when the app opens from here (owner, 2026-10-16).
-    markBrandWrite();
+    // The sidebar's wordmark writes itself in once when the app opens from here (owner, 2026-10-16). Only when the fold
+    // hands over to the Clubhouse dashboard: left set on the way anywhere else, the ask waited in the tab and the word
+    // wrote itself in on some later visit to the dashboard, out of nowhere.
+    if (fold) markBrandWrite();
     setLeaving(true);
     stage.begin(fold ? 'fold' : 'fade');
     timer.current = window.setTimeout(

@@ -2449,15 +2449,15 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/auth/GateError.tsx`
 
-- CTL-P015-009 34 `GateKey` "(no label)" (onClick)
-- CTL-P015-010 53 `Button` "Back to Home" (button, href) CH-1306
+- CTL-P015-009 47 `GateKey` "(no label)" (onClick)
+- CTL-P015-010 66 `Button` "Back to Home" (button, href) CH-1306
 
 ### `src/clubhouse/screens/auth/GateFrame.tsx`
 
-- CTL-P015-011 69 `a` "Skip to the form" (link, href)
-- CTL-P015-012 101 `Link` "{Back to home|Back to {toLowerCase}}" (link, href)
-- CTL-P015-013 122 `Link` "Privacy" (link, href)
-- CTL-P015-014 124 `Link` "Terms" (link, href)
+- CTL-P015-011 68 `a` "Skip to the form" (link, href)
+- CTL-P015-012 103 `Link` "{Back to home|Back to {toLowerCase}}" (link, href)
+- CTL-P015-013 124 `Link` "Privacy" (link, href)
+- CTL-P015-014 126 `Link` "Terms" (link, href)
 
 ### `src/clubhouse/screens/auth/GateLoading.tsx`
 
@@ -2479,12 +2479,12 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/auth/SceneMount.tsx`
 
-- CTL-P015-024 82 `image` "Course still (wide) (ledger)" (href)
-- CTL-P015-025 85 `image` "Course still (tall) (ledger)" (href)
+- CTL-P015-024 95 `image` "Course still (wide) (ledger)" (href)
+- CTL-P015-025 98 `image` "Course still (tall) (ledger)" (href)
 
 ### `src/clubhouse/screens/auth/SignIn.tsx`
 
-- CTL-P015-026 73 `a` "Skip to sign in" (link, href) CH-15801
+- CTL-P015-026 72 `a` "Skip to sign in" (link, href) CH-15801
 - CTL-P015-027 100 `Link` "Back to home" (link, href) CH-15905
 - CTL-P015-028 155 `Link` "Create an account" (link, href)
 - CTL-P015-029 159 `Link` "Privacy" (link, href)
@@ -2495,7 +2495,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P015-031 269 `Link` "Forgot password?" (link, onClick, href)
 - CTL-P015-032 275 `form` "Sign in to GolfHelm" (onPointerDown)
 - CTL-P015-033 357 `button` "{Hide password|Show password}" (button, onClick)
-- CTL-P015-034 380 `button` "Sign in (ledger)" (button)
+- CTL-P015-034 382 `button` "Sign in (ledger)" (button)
 
 ### `src/clubhouse/screens/auth/StaffInvite.tsx`
 
@@ -2510,7 +2510,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/auth/Welcome.tsx`
 
-- CTL-P015-043 217 `Button` "Continue" (button, onClick)
+- CTL-P015-043 219 `Button` "Continue" (button, onClick)
 
 ### `src/clubhouse/screens/auth/gate-fields.tsx`
 

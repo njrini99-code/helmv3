@@ -29,8 +29,8 @@
 // =============================================================================
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@/test/utils';
-import { LandingHeader } from './LandingHeader';
+import { act, fireEvent, render, screen } from '@/test/utils';
+import { LandingHeader, scrollToHash } from './LandingHeader';
 import { setMarketingScroller } from '@/lib/motion/gsap/scroller-handle';
 
 vi.mock('next/navigation', () => ({
@@ -38,6 +38,24 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
+
+/** A matchMedia whose answers a test controls. The setup file keeps a test's own implementation, so reset it after. */
+function mockMatchMedia(matches: (query: string) => boolean, onChange?: (query: string, cb: () => void) => void) {
+  vi.mocked(window.matchMedia).mockImplementation((query: string) => ({
+    get matches() {
+      return matches(query);
+    },
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn((type: string, cb: () => void) => {
+      if (type === 'change') onChange?.(query, cb);
+    }),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+}
 
 function openMenu() {
   fireEvent.click(screen.getByRole('button', { name: /open menu/i }));
@@ -56,6 +74,8 @@ afterEach(() => {
   setMarketingScroller(undefined);
   document.body.style.overflow = '';
   document.documentElement.style.overflow = '';
+  document.documentElement.style.scrollbarGutter = '';
+  mockMatchMedia(() => false);
 });
 
 describe('LandingHeader mobile menu — scroll lock', () => {
@@ -124,5 +144,85 @@ describe('LandingHeader mobile menu — scroll lock', () => {
     openMenu();
     expect(menu!.hasAttribute('hidden')).toBe(false);
     expect(screen.getByRole('button', { name: /close menu/i })).toBeTruthy();
+  });
+});
+
+describe('LandingHeader mobile menu — no stuck lock, no sideways shift', () => {
+  it('keeps the scrollbar gutter while locked, so a classic scrollbar does not slide the page sideways', () => {
+    document.documentElement.style.scrollbarGutter = 'auto';
+    render(<LandingHeader onRequestDemo={vi.fn()} />);
+    openMenu();
+    expect(document.documentElement.style.scrollbarGutter).toBe('stable');
+
+    closeMenu();
+    expect(document.documentElement.style.scrollbarGutter).toBe('auto');
+  });
+
+  it('closes, and so unlocks, when the viewport crosses md with the menu open (iPad rotation)', () => {
+    // The sheet and its toggle are hidden from md up: left open across the
+    // breakpoint, the page stayed locked with nothing on screen to undo it.
+    const listeners: Array<() => void> = [];
+    let wide = false;
+    mockMatchMedia(
+      (query) => (query === '(min-width: 768px)' ? wide : false),
+      (query, cb) => {
+        if (query === '(min-width: 768px)') listeners.push(cb);
+      },
+    );
+    const start = vi.fn();
+    setMarketingScroller({ scrollTo: vi.fn(), stop: vi.fn(), start });
+
+    render(<LandingHeader onRequestDemo={vi.fn()} />);
+    openMenu();
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(listeners.length).toBeGreaterThan(0);
+
+    wide = true;
+    act(() => listeners.forEach((cb) => cb()));
+
+    expect(document.getElementById('landing-mobile-menu')!.hasAttribute('hidden')).toBe(true);
+    expect(document.documentElement.style.overflow).toBe('');
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('scrollToHash — in-page jumps ride the page’s own scroller', () => {
+  function clickEvent() {
+    return { preventDefault: vi.fn() } as unknown as Parameters<typeof scrollToHash>[0];
+  }
+
+  it('goes through Lenis when it owns the page, so every scene moves with it', () => {
+    const target = document.createElement('section');
+    target.id = 'golfhelm';
+    target.scrollIntoView = vi.fn();
+    document.body.appendChild(target);
+    const scrollTo = vi.fn();
+    setMarketingScroller({ scrollTo, stop: vi.fn(), start: vi.fn() });
+
+    scrollToHash(clickEvent(), '#golfhelm');
+
+    expect(scrollTo).toHaveBeenCalledWith(target);
+    expect(target.scrollIntoView).not.toHaveBeenCalled();
+    target.remove();
+  });
+
+  it('jumps natively with Reduce Motion on, and where no scroller is mounted', () => {
+    const target = document.createElement('section');
+    target.id = 'golfhelm';
+    target.scrollIntoView = vi.fn();
+    document.body.appendChild(target);
+    const scrollTo = vi.fn();
+    setMarketingScroller({ scrollTo, stop: vi.fn(), start: vi.fn() });
+    mockMatchMedia((query) => query === '(prefers-reduced-motion: reduce)');
+
+    scrollToHash(clickEvent(), '#golfhelm');
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(target.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto' });
+
+    setMarketingScroller(undefined);
+    mockMatchMedia(() => false);
+    scrollToHash(clickEvent(), '#golfhelm');
+    expect(target.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'smooth' });
+    target.remove();
   });
 });

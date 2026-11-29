@@ -20,7 +20,7 @@
 import { createRef, type RefObject } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Reveal, useSequence } from './motion';
+import { Reveal, useParallax, useSequence } from './motion';
 
 let rafCallbacks: Map<number, FrameRequestCallback>;
 let nextRafId: number;
@@ -184,5 +184,43 @@ describe('useSequence — same fail-visible fallback for [data-anim]/[data-rise]
     render(<Harness innerRef={ref} />);
     const heading = ref.current!.querySelector('[data-anim]') as HTMLElement;
     expect(heading.style.clipPath).toBe('');
+  });
+});
+
+describe('useParallax — the first frame already carries the drift', () => {
+  // The blocks were collected in a passive effect, after the frame loop's
+  // first pass, so nothing drifted until the first scroll event and every
+  // block already on screen then jumped to its offset in one frame.
+  function Harness({ innerRef }: { innerRef: RefObject<HTMLDivElement | null> }) {
+    useParallax(innerRef);
+    return (
+      <div ref={innerRef}>
+        <div data-parallax="20" data-testid="drift" />
+      </div>
+    );
+  }
+
+  it('applies the offset during mount, before any scroll', () => {
+    // The block's rect has to be in place before it exists, so answer by
+    // attribute: centre at 650 of an 800px viewport, d = 0.3125, and 20px of
+    // drift is -6.3px.
+    const base = Element.prototype.getBoundingClientRect;
+    vi.mocked(base).mockImplementation(function (this: Element) {
+      const drift = this.hasAttribute('data-parallax');
+      return { top: drift ? 600 : 0, bottom: drift ? 700 : 0, height: 100, left: 0, right: 0, width: 100, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+    });
+
+    const ref = createRef<HTMLDivElement>();
+    const { getByTestId } = render(<Harness innerRef={ref} />);
+
+    // No scroll event, no animation frame: the mount itself placed it.
+    expect(getByTestId('drift').style.transform).toBe('translateY(-6.3px)');
+  });
+
+  it('prefers-reduced-motion: leaves every block where the layout put it', () => {
+    setReducedMotion(true);
+    const ref = createRef<HTMLDivElement>();
+    const { getByTestId } = render(<Harness innerRef={ref} />);
+    expect(getByTestId('drift').style.transform).toBe('');
   });
 });

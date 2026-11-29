@@ -29,6 +29,7 @@
 import { gsap, Flip, ScrollTrigger } from '@/lib/motion/gsap/register';
 import { DUR, EASE, STAGGER } from '@/lib/motion/gsap/tokens';
 import { maskedLines } from '@/lib/motion/gsap/primitives';
+import { markAllAnimReady, unmarkAllAnimReady } from '@/lib/motion/anim-gate';
 import type { SceneContext } from '@/lib/motion/gsap/useScene';
 
 const THESIS = {
@@ -47,11 +48,18 @@ export function thesisScene({ root, reduced }: SceneContext): void | (() => void
   const statement = q(THESIS.statement)[0] as HTMLElement | undefined;
   const body = q(THESIS.body)[0] as HTMLElement | undefined;
 
+  // landing.css gates these three on the first paint: the server ships the
+  // thesis resolved, and this scene stacks the words and parks both sentences
+  // behind their masks at hydration. Released by this scene once it owns them,
+  // on every path below, and handed back on teardown like the hero's.
+  const gated = [pillars, statement, body];
+
   // ── Reduced motion: the resolved line, the statement, the paragraph. ─────
   if (reduced) {
     gsap.set(seps, { opacity: 1 });
     gsap.set([statement, body].filter(Boolean) as HTMLElement[], { opacity: 1, y: 0 });
-    return;
+    markAllAnimReady(gated);
+    return () => unmarkAllAnimReady(gated);
   }
 
   const s = statement ? maskedLines(statement) : undefined;
@@ -59,6 +67,7 @@ export function thesisScene({ root, reduced }: SceneContext): void | (() => void
   const revert = () => {
     s?.revert();
     b?.revert();
+    unmarkAllAnimReady(gated);
   };
 
   if (!pillars || words.length < 2) {
@@ -78,6 +87,7 @@ export function thesisScene({ root, reduced }: SceneContext): void | (() => void
         },
       });
     }
+    markAllAnimReady(gated);
     return revert;
   }
 
@@ -153,6 +163,11 @@ export function thesisScene({ root, reduced }: SceneContext): void | (() => void
       if (self.progress > 0) settle();
     },
   });
+
+  // Words stacked, separators out, both sentences below their masks (or, when
+  // the section is already in range, all of it settled just above): the scene
+  // now holds every frame of these, so the first-paint gate can let go.
+  markAllAnimReady(gated);
 
   return revert;
 }

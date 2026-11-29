@@ -2,8 +2,7 @@
 
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { isNativeApp } from '@/lib/utils/capacitor';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useChReducedMotion } from '../../lib/reduced-motion';
 import { Icon } from '../../ui/Icon';
 import { Swap } from '../../ui/Swap';
@@ -13,6 +12,7 @@ import { isDarkSky, paperTint } from './scene-sky';
 import { useGlide, type Glider } from './use-glide';
 import { useSkyHour } from './use-hour';
 import { useKeyboardLift } from './use-keyboard-lift';
+import { useNativeShell } from './use-native-shell';
 import { HelmMark } from '../../ui/HelmMark';
 
 export interface GateBack {
@@ -55,8 +55,7 @@ export function GateFrame({
   stageRef?: RefObject<HTMLDivElement | null>;
   children: ReactNode;
 }) {
-  const [native, setNative] = useState(false);
-  useEffect(() => setNative(isNativeApp()), []);
+  const native = useNativeShell();
   const panelRef = useRef<HTMLElement>(null);
   useKeyboardLift(panelRef);
   const opening = phase === 'opening';
@@ -90,6 +89,9 @@ export function GateFrame({
       <div className="ch-au-seam" aria-hidden="true" />
       <main
         ref={panelRef}
+        // The iOS shell's keyboard contract attribute (not a class), as PhoneScreen: the sheet lays itself out over the
+        // keyboard (useKeyboardLift), and CapacitorProvider's centring scroll would move the form inside it as it rises.
+        data-fw-keyboard-aware=""
         className="ch-au-panel"
         style={tint ? ({ ['--ch-au-paper' as string]: tint } as CSSProperties) : undefined}
         aria-label={label}
@@ -98,7 +100,7 @@ export function GateFrame({
       >
         <div className="ch-au-top">
           {back && !(back.hideInApp && native) && (
-            <Link data-ctl="CTL-P015-012" href={back.href} className="ch-au-back" aria-label={back.label === 'Home' ? 'Back to home' : `Back to ${back.label.toLowerCase()}`}>
+            <Link data-ctl="CTL-P015-012" data-ch-web-only={back.hideInApp ? '' : undefined} href={back.href} className="ch-au-back" aria-label={back.label === 'Home' ? 'Back to home' : `Back to ${back.label.toLowerCase()}`}>
               <Icon icon={ChevronLeft} size={16} />
               {back.label}
             </Link>

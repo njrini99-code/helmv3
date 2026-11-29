@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { markScenePreloaded } from './scene-preload';
+import { COURSE_STILL, markScenePreloaded } from './scene-preload';
 
 type IdleWindow = Window & {
   requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -13,7 +13,7 @@ type IdleWindow = Window & {
  * the form never waits for it), and a tap on Log in asked for it only once /golf/login had mounted: for its first 300ms
  * the sign in showed the daytime still, then the real hour's sky snapped in over it (WebKit film, 2026-11-12, 16:20 ET:
  * day, then gold; owner: "landing > sign in glitchy"). With the chunk already here the course draws on the first frame,
- * without its fade-in (SceneMount reads scene-preload's flag).
+ * without its fade-in (SceneMount reads scene-preload's flag). Its typeface comes in the same idle moment.
  * Rendered by the landing route only when the Clubhouse front door is on. Safari has no requestIdleCallback: a timer.
  */
 export function SignInScenePreload() {
@@ -22,6 +22,17 @@ export function SignInScenePreload() {
       void import('./GolfScene').then(markScenePreloaded, () => {
         // A failed preload costs nothing: SceneMount asks again on the sign in.
       });
+      // The still under it, decoded, so the sign in's first frame has the photograph and not the bare frame.
+      const still = new Image();
+      still.src = COURSE_STILL;
+      void still.decode?.().catch(() => {});
+      // The sign in's face too. The landing doesn't set its words in Instrument Sans, so a tap on Log in fetched it only
+      // once the sign in had painted in the fallback, and every word swapped faces a beat later.
+      void import('../../lib/fonts')
+        .then(({ instrumentSans }) => document.fonts?.load?.(`400 16px ${instrumentSans.style.fontFamily}`))
+        .catch(() => {
+          // The sign in fetches it itself, as before.
+        });
     };
     const w = window as IdleWindow;
     if (w.requestIdleCallback) {

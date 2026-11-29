@@ -2,10 +2,11 @@
 
 import dynamic from 'next/dynamic';
 import { Component, useLayoutEffect, useState, type ReactNode } from 'react';
+import { preload } from 'react-dom';
 import { chReport } from '../../lib/track';
 import { useChPhone } from '../../lib/use-phone';
 import type { SceneCamera } from './GolfScene';
-import { preloadedScene } from './scene-preload';
+import { COURSE_STILL, markScenePreloaded, preloadedScene } from './scene-preload';
 import { skyAt } from './scene-sky';
 import { clearSkyBoot, SKY_OFFSET_KEY } from './SkyScript';
 import { useLocalHour, useSkyHour } from './use-hour';
@@ -18,8 +19,18 @@ import { useLocalHour, useSkyHour } from './use-hour';
  * nothing to mismatch. A crash in it leaves the placeholder and never touches
  * the form.
  */
-// CH-15907: the form is in the server HTML and usable before the course, which loads in its own chunk.
-const GolfSceneLazy = dynamic(() => import('./GolfScene').then((m) => m.GolfScene), { ssr: false, loading: () => null });
+// CH-15907: the form is in the server HTML and usable before the course, which loads in its own chunk. Once it has
+// loaded here it is marked as the landing's idle preload marks it, so the next screen's course (sign in to welcome, a
+// sign in reached without the landing: the app, a bookmark, a sign out) draws on its first frame instead of going
+// through next/dynamic's Suspense again, where the still showed for a beat and the course then cut in over it.
+const GolfSceneLazy = dynamic(
+  () =>
+    import('./GolfScene').then((m) => {
+      markScenePreloaded(m);
+      return m.GolfScene;
+    }),
+  { ssr: false, loading: () => null },
+);
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
@@ -74,15 +85,17 @@ export function SceneMount({ camera = 'rest', play = false, hour: fixedHour }: {
   // once at mount; false on the server and on a hard load (nothing preloads there), so hydration never disagrees.
   const [Preloaded] = useState(preloadedScene);
   const instant = Preloaded !== null;
+  // The still in the head of the document, ahead of everything the parser meets before the poster (scene-preload).
+  preload(COURSE_STILL, { as: 'image', fetchPriority: 'high' });
   return (
     <>
       {/* A still of the actual course is in the server HTML. The form and artwork never wait for the animation chunk. */}
       <div className="ch-au-poster" aria-hidden="true" data-instant={instant ? '' : undefined}>
         <svg className="ch-au-poster__wide" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" focusable="false">
-          <image data-ctl="CTL-P015-024" href="/clubhouse/auth/course-arrival.jpg" width="1600" height="1000" />
+          <image data-ctl="CTL-P015-024" href={COURSE_STILL} width="1600" height="1000" />
         </svg>
         <svg className="ch-au-poster__tall" viewBox="650 0 760 1000" preserveAspectRatio="xMidYMax slice" focusable="false">
-          <image data-ctl="CTL-P015-025" href="/clubhouse/auth/course-arrival.jpg" width="1600" height="1000" />
+          <image data-ctl="CTL-P015-025" href={COURSE_STILL} width="1600" height="1000" />
         </svg>
         <div className="ch-au-poster__wash" style={posterWash(hour)} />
       </div>

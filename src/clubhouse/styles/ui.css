@@ -35,6 +35,13 @@
   opacity: 0.42;
   filter: saturate(0.6);
 }
+/* A key held only until the page has hydrated (data-ch-prehydrate) is drawn as it will be the moment after: drawn off, it
+   lit itself at hydration on every load (sign in, P015). */
+.ch-btn[data-ch-prehydrate]:disabled {
+  cursor: default;
+  opacity: 1;
+  filter: none;
+}
 .ch-btn--sm {
   --ch-btn-pad-x: 12px;
   height: 30px;
@@ -131,7 +138,7 @@
 }
 /* Off, the primary key is unlit (owner, 2026-10-07; as Sign in, CH-15607): the same shape pressed into the paper with
    its word engraved, not a 42% fade of the green. In flight (aria-busy) it stays lit: working, not unavailable. */
-.ch-btn--primary:disabled:not([aria-busy='true']) {
+.ch-btn--primary:disabled:not([aria-busy='true'], [data-ch-prehydrate]) {
   opacity: 1;
   filter: none;
   /* A disabled key reads as deliberately resting, not faded: ink-400 on the well was 2.6:1 (L-020); this holds 3:1+ and the
@@ -1216,7 +1223,7 @@ button.ch-feat {
    --ch-primary-bg), so it stands off them; ivory words read 4.5:1 at rest and on hover. */
 /* Premium plan G9: ink-400 measured 4.26 on the night well (Team settings Save); this mid ivory is 6.7:1 and still
    reads as resting beside a lit key. */
-html[data-fw-theme='dark'] .ch-btn--primary:disabled:not([aria-busy='true']) {
+html[data-fw-theme='dark'] .ch-btn--primary:disabled:not([aria-busy='true'], [data-ch-prehydrate]) {
   color: var(--ch-key-disabled-ink);
   text-shadow: 0 1px 0 rgb(0 0 0 / 0.4);
 }

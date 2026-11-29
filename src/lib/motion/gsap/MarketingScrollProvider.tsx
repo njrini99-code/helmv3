@@ -58,6 +58,46 @@ function hashTarget(hash: string): HTMLElement | null {
 
 const ANCHOR_OFFSET = -80;
 
+/**
+ * Where an anchor jump through Lenis should stop. Lenis's `scrollTo(element)`
+ * already subtracts the target's own `scroll-margin-top`, so adding -80 on top
+ * of a section's `scroll-mt-[90px]` stopped it 170px down, where the browser's
+ * own jump (the hero's "Explore GolfHelm", Next's hash navigation) stops it at
+ * 90: a cold `/#golfhelm` load then corrected itself 80px in the first frame.
+ * The fixed offset is kept only for a target that declares no margin of its own.
+ */
+export function anchorOffset(el: HTMLElement): number {
+  const margin = Number.parseFloat(getComputedStyle(el).scrollMarginTop);
+  return Number.isFinite(margin) && margin !== 0 ? 0 : ANCHOR_OFFSET;
+}
+
+/**
+ * Has any earlier mount of this provider run in this document? The first one is
+ * the hydration of whatever page the visitor loaded; later ones are client-side
+ * route changes. Module state on purpose: it must outlive the component.
+ */
+let mountedInThisDocument = false;
+
+/**
+ * A fresh load of THIS page: the document's own navigation was a plain
+ * `navigate` (not a reload, not back/forward) to the path now on screen. A
+ * browser never restores a scroll position on such a load, so a page that is
+ * already scrolled when it hydrates was scrolled by the reader.
+ */
+function freshLoadOfThisPage(): boolean {
+  if (mountedInThisDocument) return false;
+  const entry = performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined;
+  if (!entry || entry.type !== 'navigate') return false;
+  try {
+    return new URL(entry.name).pathname === window.location.pathname;
+  } catch {
+    return false;
+  }
+}
+
+/** Input that means the reader is moving the page themselves. */
+const READER_INPUT = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+
 export function MarketingScrollProvider({ anchors = false }: MarketingScrollProviderProps) {
   // Next's automatic scroll hand-off can preserve the previous document
   // position when both routes share sticky marketing chrome. That made a click
@@ -66,14 +106,42 @@ export function MarketingScrollProvider({ anchors = false }: MarketingScrollProv
   // part of the page. Reset before paint; real hash routes still own their
   // target and are deliberately left alone.
   useIsoLayoutEffect(() => {
-    if (typeof window === 'undefined' || window.location.hash) return;
+    if (typeof window === 'undefined') return;
+    const freshLoad = freshLoadOfThisPage();
+    mountedInThisDocument = true;
+    if (window.location.hash) return;
 
     // Browsers may apply their saved position *after* React's layout effects
     // during a reload. Manual restoration plus two paint-boundary resets keeps
     // a direct `/products` load at its masthead instead of snapping back to the
     // previous page-bottom position a frame later.
     window.history.scrollRestoration = 'manual';
-    const reset = () => window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+
+    // A fresh load of this page has no saved position to fight, so any scroll
+    // at hydration is the reader's own: on a phone people start scrolling
+    // while the page is still loading, and this reset snapped them back to the
+    // hero the moment it hydrated, a second or more in.
+    if (freshLoad) return;
+
+    // The late resets below wait for the browser, not for the reader. Once the
+    // reader has scrolled, a reset is a yank: `pageshow` follows `load`, which
+    // on a phone can land seconds after hydration (analytics and images
+    // still coming in), and it threw a reader who had begun to read back to the
+    // top. On a return from the back/forward cache it threw them off the place
+    // they came back to.
+    let readerMoved = false;
+    const onReaderInput = () => {
+      readerMoved = true;
+    };
+    READER_INPUT.forEach((type) => window.addEventListener(type, onReaderInput, { capture: true, passive: true }));
+
+    // `instant`, not `auto`: from 1024px up globals.css sets
+    // `scroll-behavior: smooth` on <html>, and `auto` defers to it, so a reset
+    // there was a visible glide up the whole page rather than a reset.
+    const reset = () => {
+      if (readerMoved) return;
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    };
     reset();
     let secondFrame = 0;
     const firstFrame = requestAnimationFrame(() => {
@@ -86,6 +154,7 @@ export function MarketingScrollProvider({ anchors = false }: MarketingScrollProv
       cancelAnimationFrame(firstFrame);
       cancelAnimationFrame(secondFrame);
       window.removeEventListener('pageshow', reset);
+      READER_INPUT.forEach((type) => window.removeEventListener(type, onReaderInput, { capture: true }));
     };
   }, []);
 
@@ -122,7 +191,8 @@ export function MarketingScrollProvider({ anchors = false }: MarketingScrollProv
       // (WebKit film, 2026-11-12; owner: "landing > sign in glitchy"). Lenis is stopped, so it repaints nothing either.
       if (destination.pathname.startsWith('/golf/')) return;
       scrollDriver.current?.scrollTo(0, { immediate: true, force: true });
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      // `instant`: see the reset above; `auto` is a glide from 1024px up.
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     };
     document.addEventListener('click', onRouteClick, true);
 
@@ -207,13 +277,13 @@ export function MarketingScrollProvider({ anchors = false }: MarketingScrollProv
         const el = hashTarget(raw);
         if (!el) return;
         e.preventDefault();
-        lenis.scrollTo(el, { offset: ANCHOR_OFFSET });
+        lenis.scrollTo(el, { offset: anchorOffset(el) });
       };
       document.addEventListener('click', onAnchorClick);
 
       onHashChange = () => {
         const el = hashTarget(window.location.hash);
-        if (el) lenis.scrollTo(el, { offset: ANCHOR_OFFSET });
+        if (el) lenis.scrollTo(el, { offset: anchorOffset(el) });
       };
       window.addEventListener('hashchange', onHashChange);
     }
@@ -224,7 +294,7 @@ export function MarketingScrollProvider({ anchors = false }: MarketingScrollProv
     const refreshId = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
       const el = hashTarget(window.location.hash);
-      if (el) lenis.scrollTo(el, { offset: ANCHOR_OFFSET, immediate: true });
+      if (el) lenis.scrollTo(el, { offset: anchorOffset(el), immediate: true });
     });
 
     return () => {

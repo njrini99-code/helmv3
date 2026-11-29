@@ -24,7 +24,18 @@ export type AuthPhase = 'login' | 'opening' | 'welcome' | 'leaving';
  * first paint. `data-motion="off"` follows reduced motion and Settings >
  * Preferences > Animations, the same switch the rest of Clubhouse reads.
  */
-export function AuthFrame({ screen, phase, children }: { screen: 'signin' | 'welcome' | 'signup'; phase: AuthPhase; children: ReactNode }) {
+export function AuthFrame({
+  screen,
+  phase,
+  rail = false,
+  children,
+}: {
+  screen: 'signin' | 'welcome' | 'signup';
+  phase: AuthPhase;
+  /** The dashboard this hands over to draws its sidebar folded to the rail, so the fold stops at the rail's edge. */
+  rail?: boolean;
+  children: ReactNode;
+}) {
   const reduced = useChReducedMotion();
   useChPress(!reduced);
   useSmoothWheelEverywhere();
@@ -35,7 +46,7 @@ export function AuthFrame({ screen, phase, children }: { screen: 'signin' | 'wel
   const shown = useAfterPaint(phase);
   return (
     <LazyMotion features={loadFeatures} strict>
-      <div className={`ch-root ch-au ch-au--${screen} ${clubhouseFontVariables}`} data-ui="clubhouse" data-motion={reduced ? 'off' : undefined} data-phase={reduced ? phase : shown}>
+      <div className={`ch-root ch-au ch-au--${screen} ${clubhouseFontVariables}`} data-ui="clubhouse" data-motion={reduced ? 'off' : undefined} data-phase={reduced ? phase : shown} data-ch-rail={rail ? 'folded' : undefined}>
         {children}
       </div>
     </LazyMotion>
