@@ -471,6 +471,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-11-15-phone-audit-overlays.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-11-25-chunk-audit-marker.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-15-phone-audit-overlays.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P015-auth/changes/2026-11-29-front-door-audit-pass.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-11-15-phone-audit-overlays.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-25-chunk-audit-marker.md` | current | - | - | - | - |
 | `docs/observability/SENTRY_PHASE_A_FINDINGS.md` | current | - | - | yes | 5 |

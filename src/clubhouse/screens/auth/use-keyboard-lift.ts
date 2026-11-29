@@ -62,6 +62,9 @@ export function useKeyboardLift(panel: RefObject<HTMLElement | null>): void {
     el.addEventListener('focusin', up);
     el.addEventListener('focusout', out);
     el.addEventListener('pointerdown', press);
+    // A field tapped before the page had hydrated already has focus, and its focusin went by before anything listened: the
+    // sheet stayed down for good while the keyboard came up over Password and Sign in (2026-11-29, a tap on a cold load).
+    if (typing(document.activeElement)) set('up');
     return () => {
       window.clearTimeout(settle);
       cancelAnimationFrame(hold);

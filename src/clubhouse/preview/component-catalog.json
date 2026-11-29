@@ -1282,7 +1282,8 @@
         "SceneMount"
       ],
       "styles": [
-        "src/clubhouse/styles/auth.css"
+        "src/clubhouse/styles/auth.css",
+        "src/clubhouse/styles/tokens.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -14115,6 +14116,7 @@
         "Spinner"
       ],
       "styles": [
+        "src/clubhouse/styles/auth.css",
         "src/clubhouse/styles/coachhelm-team.css",
         "src/clubhouse/styles/motion.css",
         "src/clubhouse/styles/rounds-track.css",
@@ -15191,7 +15193,8 @@
         "ch-au-wl-scrim",
         "ch-au-wl-t",
         "ch-btn",
-        "ch-helm-mark"
+        "ch-helm-mark",
+        "ch-spinner"
       ],
       "tokens": [
         {

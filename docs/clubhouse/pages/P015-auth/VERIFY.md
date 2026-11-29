@@ -286,6 +286,12 @@ before, after, baseline or evidence.
 | `P015__staff-invite__none__390x844__wrong-account__after__667ce28.png` | after | 667ce28 | staff-invite (none), 390x844px, wrong-account |
 | `P015__signup-pane__none__402__welcome__before__db3a99e.png` | before | db3a99e | signup-pane (none), 402x681px (iPhone 17 Pro, WebKit), welcome: the phone pane paints near-white |
 | `P015__signup-pane__none__402__welcome__after__db3a99e.png` | after | db3a99e | signup-pane (none), 402x681px (iPhone 17 Pro, WebKit), welcome: the phone pane paints the desktop's ivory paper (production page with the fixed rule injected) |
+| `P015__pending__none__402__waiting__after__a937d7d.png` | after | a937d7d | pending (none), 402px, waiting; synthetic-preview |
+| `P015__pending__none__402__waiting__before__a937d7d.png` | before | a937d7d | pending (none), 402px, waiting; synthetic-preview |
+| `P015__reset-form__none__402__direct-load__after__a937d7d.png` | after | a937d7d | reset-form (none), 402px, direct-load; synthetic-preview |
+| `P015__reset-form__none__402__direct-load__before__a937d7d.png` | before | a937d7d | reset-form (none), 402px, direct-load; synthetic-preview |
+| `P015__sign-in__none__402__default__after__a937d7d.png` | after | a937d7d | sign-in (none), 402px, default; synthetic-preview |
+| `P015__sign-in__none__402__default__before__a937d7d.png` | before | a937d7d | sign-in (none), 402px, default; synthetic-preview |
 
 ## Historical verification gaps
 

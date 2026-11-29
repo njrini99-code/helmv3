@@ -50,7 +50,7 @@ function scan() {
   for (const el of targets) {
     if (!shown(el) || el.disabled) continue;
     // Visually hidden until focused (skip link, screen-reader-only controls): not a touch target.
-    if (el.matches('.ch-skip, .ch-sr-only, .ch-sr-only *')) continue;
+    if (el.matches('.ch-skip, .ch-au-skip, .ch-sr-only, .ch-sr-only *')) continue;
     // A link inside running text is sized by its line (WCAG 2.5.8 inline exception).
     if (el.tagName === 'A' && el.closest('p, li > span')) continue;
     // A visually hidden native control is hit through its label.

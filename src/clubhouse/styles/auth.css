@@ -825,6 +825,11 @@
   opacity: 0;
   transform: translateY(8px);
 }
+/* The working label's spinner turns only while the key is in flight: hidden at rest it still turned every frame, under
+   a course that is already animating (a running animation on every idle sign-in, reset and gate form, 2026-11-29). */
+.ch-au-key:not([data-busy]) .ch-spinner {
+  animation-play-state: paused;
+}
 .ch-au-bottom {
   display: flex;
   flex-direction: column;
@@ -863,12 +868,16 @@
    links sit 8px under it and keep their own 44px on top where the two meet. */
 .ch-au-foot > span:not(.ch-au-legal) a {
   position: relative;
+  /* A link never breaks across two lines: wrapped, "Sign up with your team code" split its own hit area around a gap at
+     390px (2026-11-29); whole, it moves to the next line and keeps one 44px area. */
+  white-space: nowrap;
 }
-/* Half of 44 each way from the line's middle, or 14 past a taller line (F-0023: it measured 42 tall at a small size). */
+/* A pixel past half of 44 each way from the line's middle, so a line of fractional height still clears 44 (a two-line
+   link at 390 measured 43, 2026-11-29), or 14 past a taller line (F-0023: it measured 42 tall at a small size). */
 .ch-au-foot > span:not(.ch-au-legal) a::after {
   content: '';
   position: absolute;
-  inset: min(-14px, calc(50% - 22px)) -8px;
+  inset: min(-14px, calc(50% - 23px)) -8px;
 }
 .ch-au-legal a {
   position: relative;
@@ -1546,15 +1555,20 @@ html[data-ch-native] .ch-au [data-ch-web-only] {
     border-radius: var(--ch-radius-md);
     font-size: calc(16 * var(--ch-type-k));
   }
+  /* Room for two 44px hit areas to meet without overlapping: the last link of the form ("Sign out", "Not now") reaches
+     14px under its line and the footer's first link reaches 13px over its own, so 16px of padding let the footer take the
+     bottom of "Sign out" (37px tall, 2026-11-29), and on a short phone, where the footer sits right under the form, 28
+     still let "Create an account" take a pixel of "Forgot password?" (WebKit and Chromium at 390×844). Inside the footer, "Create an account" and Privacy · Terms sit 44px
+     apart, centre to centre, for the same reason (it measured 27px tall under the legal links). */
   .ch-au-bottom {
     margin-top: auto;
-    padding-top: 16px;
+    padding-top: 32px;
     align-items: center;
     gap: 8px;
   }
   .ch-au-foot {
     flex-direction: column;
-    gap: 8px;
+    gap: 30px;
     padding-top: 0;
     border-top: 0;
     font-size: calc(14 * var(--ch-type-k));
