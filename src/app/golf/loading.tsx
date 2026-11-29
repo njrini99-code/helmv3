@@ -1,5 +1,6 @@
 import { ClubhouseShellSkeleton } from '@/clubhouse/shell/ShellSkeleton';
 import { BootSkeleton } from '@/clubhouse/shell/BootSkeleton';
+import { AuthRouteLoading } from '@/clubhouse/screens/auth/AuthRouteLoading';
 
 /**
  * Loading UI for EVERYTHING under /golf that has no closer boundary.
@@ -25,11 +26,15 @@ import { BootSkeleton } from '@/clubhouse/shell/BootSkeleton';
 export default function GolfLoading() {
   // `data-ch-boot-skeleton`: a hard load of the Clubhouse sign in hides this fallback until its own markup is swapped
   // in (SkyScript's front-door boot), so it never opens on a dashboard skeleton.
+  // On the way into the front door (a tap on the landing's Log in before its prefetch landed) this boundary is the
+  // first one Next meets: AuthRouteLoading draws the sign-in room there instead of the dashboard's skeleton.
   return (
-    <div data-ch-boot-skeleton="" style={{ display: 'contents' }}>
-      <ClubhouseShellSkeleton>
-        <BootSkeleton />
-      </ClubhouseShellSkeleton>
-    </div>
+    <AuthRouteLoading>
+      <div data-ch-boot-skeleton="" style={{ display: 'contents' }}>
+        <ClubhouseShellSkeleton>
+          <BootSkeleton />
+        </ClubhouseShellSkeleton>
+      </div>
+    </AuthRouteLoading>
   );
 }
