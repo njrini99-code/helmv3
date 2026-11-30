@@ -39,7 +39,7 @@ function v7Gate(headers: Headers): boolean {
   const parts = token.split('.');
   if (parts.length !== 3) return false;
   try {
-    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const b64 = (parts[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');
     return JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))).role === 'service_role';
   } catch {
     return false;
