@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { p256 } from "npm:@noble/curves@1.9.7/p256";
 import { withObservedRequest } from "../_shared/observability.ts";
 import { createProviderTokenSource, type Es256Signer } from "./provider-token.ts";
+import { describeCaller, isServerCaller } from "./caller-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -86,28 +87,17 @@ function providerTokenSource(): ReturnType<typeof createProviderTokenSource> {
  * organisation's trusted push identity, with no rate limit on it either.
  *
  * The only legitimate caller (`sendPushToUser` in src/lib/notifications/push.ts)
- * invokes through an ADMIN client, so its bearer token already carries
- * `role: "service_role"`. Requiring that role costs the real caller nothing and
- * removes the anon key as a way in.
- *
- * The signature was already validated by the platform before this runs; this
- * only reads the role claim out of the verified payload.
+ * invokes through an ADMIN client. In production that client holds the new
+ * `sb_secret_` key, which is not a JWT and carries no role claim, so the gate
+ * accepts either the server's secret key or a verified service-role JWT, and
+ * still refuses the anon key, publishable keys and user sessions. See
+ * caller-auth.ts.
  */
-function isServiceRoleCaller(req: Request): boolean {
-  const auth = req.headers.get("Authorization") ?? "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  if (!token) return false;
-  const parts = token.split(".");
-  if (parts.length !== 3) return false;
-  try {
-    // base64url -> JSON. Deno's atob needs standard base64 padding.
-    const b64 = (parts[1] ?? "").replace(/-/g, "+").replace(/_/g, "/");
-    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
-    const claims = JSON.parse(atob(padded)) as { role?: string };
-    return claims.role === "service_role";
-  } catch {
-    return false;
-  }
+function callerAuthEnv() {
+  return {
+    secretKeysJson: Deno.env.get("SUPABASE_SECRET_KEYS"),
+    legacyServiceRoleKey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
+  };
 }
 
 Deno.serve(withObservedRequest("send-apns-push", async (req: Request) => {
@@ -115,7 +105,11 @@ Deno.serve(withObservedRequest("send-apns-push", async (req: Request) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
-  if (!isServiceRoleCaller(req)) {
+  const authEnv = callerAuthEnv();
+  if (!isServerCaller(req.headers, authEnv)) {
+    // Type of credential only, never any part of it, so a refused real
+    // caller can be told apart from a stranger in the function log.
+    console.warn(JSON.stringify({ event: "send-apns-push.caller_refused", ...describeCaller(req.headers, authEnv) }));
     // Deliberately terse: an unauthorised caller learns nothing about whether
     // the token, topic or payload would otherwise have been accepted.
     return new Response(
