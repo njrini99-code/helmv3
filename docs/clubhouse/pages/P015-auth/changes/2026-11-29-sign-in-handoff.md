@@ -37,8 +37,14 @@ Held items: none
   last sign-in frame and the first welcome frame. Before: the panel was removed on screen.
 - Chromium (tier C), Long Animation Frames: before, the welcome's heavy frames (render 24 and 48 ms) fell inside the
   opening and the panel's transition never ended; after, the transition ends, then the welcome mounts.
+- A real sign in, end to end: a production build against a local Supabase stack (a throwaway coach on a local team),
+  the form typed and Sign in pressed, through the welcome to the dashboard. Chromium (tier C), Long Animation Frames
+  from the opening to the swap, two runs each: on main the heaviest frame (script 82 to 107 ms, blocking 34 to 40 ms,
+  the welcome's build) fell 370 to 470 ms into the 720 ms opening and the route swapped about 450 ms in; on this
+  branch every frame inside the opening ran 13 ms of script or less, and that frame fell after the slide, with the swap
+  (about 840 ms in). WebKit (tier W), the same sign in: the greeting follows the welcome's stage by 85 to 250 ms on
+  both branches here, so the full prefetch shows no measurable gain on the greeting in this container (local server,
+  no network latency); it still removes the round trip the swap at the end of the slide would otherwise wait for.
 - Tests: `auth.test.tsx` (the exact welcome address is fetched in full as the sign-in lands; nothing is pushed at 430 ms;
   the push follows the panel's transitionend; the cap pushes anyway). The first fails on the old code.
-- Not measured: the full prefetch's effect (the preview hands over through its own `navigate`, and a real sign-in needs a
-  session this container does not have). Nor frame rate: this container renders without a GPU (the 720 ms slide gets
-  one or two frames here), so the feel needs the iPhone (tier D, `scripts/phone/`) and Safari on a Mac (tier S).
+- Not measured: frame rate. This container renders without a GPU (the 720 ms slide gets one or two frames here), so the feel needs the iPhone (tier D, `scripts/phone/`) and Safari on a Mac (tier S).
