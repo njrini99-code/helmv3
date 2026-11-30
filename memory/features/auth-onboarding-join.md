@@ -124,6 +124,12 @@ Join code
 - Incomplete player onboarding should redirect to player onboarding with join context preserved.
 - A session that expires mid-request on `/golf/dashboard` (passes the top-of-page check, fails the data-fetch re-validation with `Not authenticated`) redirects to `/golf/login?returnTo=/golf/dashboard` instead of hitting the error boundary. Retryable auth failures (network / GoTrue 5xx) still surface to the error boundary — only a genuinely missing/expired session redirects.
 - College/coach/player role rules must be respected before granting dashboard access.
+- A super-admin (`SUPER_ADMIN_USER_IDS`) lands on Helm Bridge (`/admin`) after
+  sign in only when the account has no golf coach or player profile (the
+  admin account). A super-admin who is also a coach or a player signs in as
+  that coach or player (the welcome, then their dashboard) and reaches the
+  Bridge from the menu (owner, 2026-11-30; pinned by
+  `src/app/golf/actions/__tests__/auth-login-super-admin.test.ts`).
 - Service-role logic must stay server-only and admin-bounded.
 - A team join code signs up players only. `signupActionImpl` refuses any
   other role on a roster code before `auth.signUp` runs, so no account is

@@ -279,23 +279,14 @@ async function loginActionImpl(
     captureServer(DEMO_ENTER_EVENT, data.user.id, { ip }).catch(() => {});
   }
 
-  // Helm Bridge — land super-admins on /admin with NO extra DB cost. The
-  // allowlist check is a pure env-var parse + Set lookup (same one middleware
-  // and requireSuperAdmin already use), so ordinary players/coaches pay
-  // nothing extra here. This MUST run before the coach/player onboarding
-  // resolution below: a super-admin account can be team-less (no
-  // golf_coaches/golf_players row), which would otherwise route it into
-  // onboarding instead of the admin console. A caller-supplied returnTo still
-  // wins over this default — the client only falls back to `redirectTo` when
-  // no returnTo is present (see golf-sign-in-form.tsx).
-  if (isSuperAdminUserId(data.user.id, process.env.SUPER_ADMIN_USER_IDS)) {
-    await attemptsReset;
-    recordLoginOutcome('success');
-    return {
-      success: true,
-      redirectTo: '/admin',
-    };
-  }
+  // Helm Bridge: the allowlist check is a pure env-var parse + Set lookup (same one middleware and requireSuperAdmin
+  // already use). A super-admin with no golf profile (the admin account) lands on /admin, ahead of the coach/player
+  // onboarding resolution below, which would otherwise send a team-less account into onboarding. A super-admin who is
+  // also a coach or a player signs in as that coach or player (the welcome, then their dashboard) and reaches the
+  // Bridge from the menu (owner, 2026-11-30: the njrini99 coach account kept landing on the Bridge; the admin is
+  // admin@helmsportslabs.com). A caller-supplied returnTo still wins over either default: the client only falls back to
+  // `redirectTo` when no returnTo is present (see golf-sign-in-form.tsx).
+  const superAdmin = isSuperAdminUserId(data.user.id, process.env.SUPER_ADMIN_USER_IDS);
 
   // Get user role and profile status to determine redirect: the three reads and the attempts reset go out together.
   const [{ data: userData }, coachResult, playerResult] = await Promise.all([
@@ -319,6 +310,14 @@ async function loginActionImpl(
 
   const coachProfile = coachResult.data;
   const playerProfile = playerResult.data;
+
+  if (superAdmin && !coachProfile && !playerProfile) {
+    recordLoginOutcome('success');
+    return {
+      success: true,
+      redirectTo: '/admin',
+    };
+  }
 
   let redirectTo = '/golf/dashboard';
 
