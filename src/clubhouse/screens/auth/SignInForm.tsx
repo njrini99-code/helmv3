@@ -4,6 +4,7 @@ import { useIsPresent } from 'motion/react';
 import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { PrefetchKind } from 'next/dist/client/components/router-reducer/router-reducer-types';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent, type RefObject } from 'react';
 import { loginAction } from '@/app/golf/actions/auth';
 import { logError } from '@/lib/error-logging';
@@ -27,7 +28,7 @@ import { Tooltip } from '../../ui/Tooltip';
 import { AuthKeyLabel } from './AuthKey';
 import { AuthNotice, type AuthTone } from './AuthNotice';
 import { useHydrated } from '../../lib/use-hydrated';
-import { KB_LIFT_QUERY, OPENING_PUSH_MS } from './auth-motion';
+import { KB_LIFT_QUERY, openingDone } from './auth-motion';
 import { isPlainClick } from './ForgotPassword';
 import { failureFor, failureForServer, type SignInFailure } from './sign-in-state';
 import { useGlide, type Glider } from './use-glide';
@@ -247,9 +248,16 @@ export function SignInForm({
       // The form leaves and the course takes the frame the moment the sign-in lands (owner, 2026-10-16: it "stalls for
       // a second" after Sign in), before the welcome route draws itself; onboarding has no name to greet yet, so it
       // goes straight there.
+      // The welcome is asked for once the panel has left (openingDone), and fetched from now, alongside the opening: the
+      // exact address, `?next=` and all, which the prefetch on mount (a bare /golf/welcome, signed out) never matched, and
+      // in full, the greeting with it (the welcome only reads), so the route arrives drawn in one piece and the greeting
+      // does not stream in later over a course that is already moving.
       if (href.startsWith('/golf/welcome')) {
+        if (!navigate) router.prefetch(href, { kind: PrefetchKind.FULL });
+        const panel = formRef.current?.closest('.ch-au')?.querySelector('.ch-au-panel');
+        const left = openingDone(panel, reduced);
         onOpening();
-        await new Promise((resolve) => setTimeout(resolve, reduced ? 100 : Math.max(100, OPENING_PUSH_MS)));
+        await Promise.all([left, new Promise((resolve) => setTimeout(resolve, 100))]);
       } else {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }

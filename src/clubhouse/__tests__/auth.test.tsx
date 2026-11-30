@@ -43,7 +43,7 @@ import { Welcome } from '../screens/auth/Welcome';
 import { WelcomeStage } from '../screens/auth/WelcomeStage';
 import { FixedClock } from '../screens/auth/use-hour';
 import { GolfScene } from '../screens/auth/GolfScene';
-import { HANDOFF_MS, OPENING_MS, OPENING_PUSH_MS, WELCOME_PHONE_AUTO_MS } from '../screens/auth/auth-motion';
+import { HANDOFF_MS, OPENING_MS, OPENING_PUSH_MS, OPENING_WAIT_MAX_MS, WELCOME_PHONE_AUTO_MS } from '../screens/auth/auth-motion';
 import { useGlide } from '../screens/auth/use-glide';
 
 let reduced = false;
@@ -257,7 +257,7 @@ describe('the sign-in screen', () => {
     expect(router.refresh).not.toHaveBeenCalled();
   });
 
-  it('asks for the welcome partway into the opening, once the sheet is nearly off the screen, not after it', async () => {
+  it('fetches the exact welcome address as the sign-in lands, and asks for it only once the panel has left (owner, 2026-11-29: "choppy")', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     login.mockResolvedValue({ success: true, redirectTo: '/golf/dashboard' });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -265,9 +265,31 @@ describe('the sign-in screen', () => {
     await fill(user);
     await user.click(submit());
     await waitFor(() => expect(container.querySelector('.ch-au')?.getAttribute('data-phase')).toBe('opening'));
-    expect(OPENING_PUSH_MS).toBeLessThan(OPENING_MS);
+    // The request runs alongside the opening, in full, for the address the push will use (the mount's bare /golf/welcome never matched it).
+    expect(router.prefetch).toHaveBeenCalledWith('/golf/welcome?next=%2Fgolf%2Fdashboard', { kind: 'full' });
+    // The old ask, 430ms in, swapped the route under a panel still on the screen.
     await act(async () => void vi.advanceTimersByTime(OPENING_PUSH_MS + 20));
-    expect(router.push).toHaveBeenCalledWith('/golf/welcome?next=%2Fgolf%2Fdashboard');
+    expect(router.push).not.toHaveBeenCalled();
+    // The panel's slide ends: now the welcome.
+    const panel = container.querySelector('.ch-au-panel') as HTMLElement;
+    const end = new Event('transitionend', { bubbles: true }) as TransitionEvent;
+    Object.defineProperty(end, 'propertyName', { value: 'transform' });
+    await act(async () => void panel.dispatchEvent(end));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/golf/welcome?next=%2Fgolf%2Fdashboard'));
+    expect(router.push).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for the welcome anyway when the panel’s slide never reports its end', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    login.mockResolvedValue({ success: true, redirectTo: '/golf/dashboard' });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { container } = render(<SignIn signIn={login} />);
+    await fill(user);
+    await user.click(submit());
+    await waitFor(() => expect(container.querySelector('.ch-au')?.getAttribute('data-phase')).toBe('opening'));
+    expect(OPENING_WAIT_MAX_MS).toBeGreaterThan(OPENING_MS);
+    await act(async () => void vi.advanceTimersByTime(OPENING_WAIT_MAX_MS + 20));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/golf/welcome?next=%2Fgolf%2Fdashboard'));
   });
 
   it('CH-15902 goes straight to onboarding, with the invite code, when the person has no profile yet', async () => {

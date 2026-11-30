@@ -6,7 +6,7 @@ import { preload } from 'react-dom';
 import { chReport } from '../../lib/track';
 import { useChPhone } from '../../lib/use-phone';
 import type { SceneCamera } from './GolfScene';
-import { COURSE_STILL, markScenePreloaded, preloadedScene } from './scene-preload';
+import { COURSE_STILL, COURSE_STILL_WIDE, markScenePreloaded, preloadedScene, STILL_BOUGH, STILL_DESK_MEDIA, STILL_PHONE_MEDIA, STILL_PINE } from './scene-preload';
 import { skyAt } from './scene-sky';
 import { clearSkyBoot, SKY_OFFSET_KEY } from './SkyScript';
 import { useLocalHour, useSkyHour } from './use-hour';
@@ -117,18 +117,34 @@ export function SceneMount({ camera = 'rest', play = false, hour: fixedHour }: {
     };
   }, []);
   const drawScene = hour !== null && !held;
-  // The still in the head of the document, ahead of everything the parser meets before the poster (scene-preload).
-  preload(COURSE_STILL, { as: 'image', fetchPriority: 'high' });
+  // The stills in the head of the document, ahead of everything the parser meets before the poster (scene-preload); each
+  // only on the screens that draw it.
+  preload(COURSE_STILL, { as: 'image', fetchPriority: 'high', media: STILL_PHONE_MEDIA });
+  preload(COURSE_STILL_WIDE, { as: 'image', fetchPriority: 'high', media: STILL_DESK_MEDIA });
+  preload(STILL_PINE.href, { as: 'image', fetchPriority: 'high' });
+  preload(STILL_BOUGH.href, { as: 'image', fetchPriority: 'high', media: STILL_DESK_MEDIA });
   return (
     <>
       {/* A still of the actual course is in the server HTML. The form and artwork never wait for the animation chunk. */}
       <div className="ch-au-poster" aria-hidden="true" data-instant={instant ? '' : undefined}>
         <svg className="ch-au-poster__wide" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" focusable="false">
-          <image data-ctl="CTL-P015-024" href={COURSE_STILL} width="1600" height="1000" />
+          <image data-ctl="CTL-P015-024" href={COURSE_STILL_WIDE} width="1600" height="1000" />
         </svg>
         <svg className="ch-au-poster__tall" viewBox="650 0 760 1000" preserveAspectRatio="xMidYMax slice" focusable="false">
           <image data-ctl="CTL-P015-025" href={COURSE_STILL} width="1600" height="1000" />
         </svg>
+        {/* The pine and the bough, each in a box the course's own rules place (auth.css), so the still matches the course at
+            any size; the phone draws the pine only. */}
+        <div className="ch-au-poster__pine">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible" focusable="false">
+            <image data-ctl="CTL-P015-089" href={STILL_PINE.href} x={STILL_PINE.x} y={STILL_PINE.y} width={STILL_PINE.w} height={STILL_PINE.h} preserveAspectRatio="none" />
+          </svg>
+        </div>
+        <div className="ch-au-poster__bough">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible" focusable="false">
+            <image data-ctl="CTL-P015-090" href={STILL_BOUGH.href} x={STILL_BOUGH.x} y={STILL_BOUGH.y} width={STILL_BOUGH.w} height={STILL_BOUGH.h} preserveAspectRatio="none" />
+          </svg>
+        </div>
         <div className="ch-au-poster__wash" style={posterWash(hour)} />
       </div>
       {drawScene && (

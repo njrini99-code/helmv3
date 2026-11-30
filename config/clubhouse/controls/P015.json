@@ -89,7 +89,9 @@
   {"id":"CTL-P015-085","page":"P015","file":"src/clubhouse/screens/onboard/Steps.tsx","element":"button","label":null,"labelTemplate":"{t} {m}","description":"\"{t} {m}\" button: runs finish","role":"visitor","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
   {"id":"CTL-P015-086","page":"P015","file":"src/clubhouse/screens/onboard/Steps.tsx","element":"Button","label":"Go to your dashboard","description":"\"Go to your dashboard\" button: runs finish","role":"visitor","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
   {"id":"CTL-P015-087","page":"P015","file":"src/clubhouse/screens/onboard/Steps.tsx","element":"button","label":null,"labelTemplate":"{t} {s}","description":"\"{t} {s}\" button: runs up","role":"visitor","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
-  {"id":"CTL-P015-088","page":"P015","file":"src/clubhouse/screens/onboard/Steps.tsx","element":"Button","label":"Back to sign in","description":"\"Back to sign in\" link: goes to Auth (/golf/login)","role":"visitor","viewport":"all","actions":[],"verdict":null,"via":"button, href"}
+  {"id":"CTL-P015-088","page":"P015","file":"src/clubhouse/screens/onboard/Steps.tsx","element":"Button","label":"Back to sign in","description":"\"Back to sign in\" link: goes to Auth (/golf/login)","role":"visitor","viewport":"all","actions":[],"verdict":null,"via":"button, href"},
+{"id":"CTL-P015-089","page":"P015","file":"src/clubhouse/screens/auth/SceneMount.tsx","element":"image","label":"Course still pine","description":"Not a control: an SVG <image> whose href is its picture source (the sign-in scene's poster)","role":"visitor","viewport":"all","actions":[],"verdict":null,"via":"href"},
+{"id":"CTL-P015-090","page":"P015","file":"src/clubhouse/screens/auth/SceneMount.tsx","element":"image","label":"Course still bough","description":"Not a control: an SVG <image> whose href is its picture source (the sign-in scene's poster)","role":"visitor","viewport":"all","actions":[],"verdict":null,"via":"href"}
  ],
  "tombstones": []
 }
