@@ -36,11 +36,13 @@
 --   20261201090100. Safe to apply before the app that calls it is deployed.
 -- RISK: New functions; the lines policy is replaced by an equivalent one. No
 --   table, column or data change. No lock beyond the policy swap.
--- ROLLBACK: supabase/rollbacks/20261201090000_golf_practice_plan_player_view.rollback.sql
+-- ROLLBACK: supabase/rollbacks/
+--   20261201090000_golf_practice_plan_player_view.rollback.sql
 -- VERIFY: SELECT 1 FROM pg_catalog.pg_proc WHERE pronamespace =
 -- VERIFY: 'public'::regnamespace AND proname IN
 -- VERIFY: ('golf_practice_plan_player_body', 'golf_practice_plan_player_live',
--- VERIFY: 'golf_practice_plan_player_view', 'golf_practice_plan_version_is_live')
+-- VERIFY: 'golf_practice_plan_player_view',
+-- VERIFY: 'golf_practice_plan_version_is_live')
 -- VERIFY: HAVING count(*) = 4;
 -- VERIFY: SELECT 1 WHERE has_function_privilege('authenticated',
 -- VERIFY: 'public.golf_practice_plan_player_view(uuid)', 'EXECUTE') AND
@@ -170,7 +172,8 @@ BEGIN
       -- Those columns only, in order, with every other group's cell blanked.
       SELECT COALESCE(pg_catalog.jsonb_agg((
           SELECT COALESCE(pg_catalog.jsonb_agg(
-              CASE WHEN c.value #>> '{}' = v_gid THEN c.value ELSE '""'::jsonb END
+              CASE WHEN c.value #>> '{}' = v_gid THEN c.value
+                   ELSE '""'::jsonb END
               ORDER BY c.ord), '[]'::jsonb)
             FROM pg_catalog.jsonb_array_elements(
                 CASE WHEN pg_catalog.jsonb_typeof(r.value) = 'array'
@@ -179,11 +182,13 @@ BEGIN
            WHERE (c.ord::int - 1) = ANY (v_cols)
         ) ORDER BY r.ord), '[]'::jsonb)
         INTO v_grid
-        FROM pg_catalog.jsonb_array_elements(v_grid) WITH ORDINALITY AS r(value, ord);
+        FROM pg_catalog.jsonb_array_elements(v_grid)
+            WITH ORDINALITY AS r(value, ord);
 
       SELECT COALESCE(pg_catalog.jsonb_agg(s.value ORDER BY s.ord), '[]'::jsonb)
         INTO v_keep
-        FROM pg_catalog.jsonb_array_elements(v_stations) WITH ORDINALITY AS s(value, ord)
+        FROM pg_catalog.jsonb_array_elements(v_stations)
+            WITH ORDINALITY AS s(value, ord)
        WHERE (s.ord::int - 1) = ANY (v_cols);
 
       b := b || pg_catalog.jsonb_build_object(
@@ -212,9 +217,12 @@ BEGIN
 
   RETURN (p_body - 'why' - 'coach_why' - 'variants' - 'lines')
     || pg_catalog.jsonb_build_object(
-      'players', CASE WHEN pg_catalog.jsonb_typeof(p_body -> 'players') = 'array'
-                       AND (p_body -> 'players') ? v_me
-                      THEN pg_catalog.jsonb_build_array(v_me) ELSE '[]'::jsonb END,
+      'players', CASE
+          WHEN pg_catalog.jsonb_typeof(p_body -> 'players') = 'array'
+              AND (p_body -> 'players') ? v_me
+          THEN pg_catalog.jsonb_build_array(v_me)
+          ELSE '[]'::jsonb
+      END,
       'groups', v_groups,
       'blocks', v_blocks);
 END;
@@ -372,13 +380,17 @@ REVOKE ALL ON FUNCTION public.golf_practice_plan_player_live(uuid)
 FROM public, anon;
 REVOKE ALL ON FUNCTION public.golf_practice_plan_player_view(uuid)
 FROM public, anon;
-REVOKE ALL ON FUNCTION public.golf_practice_plan_version_is_live(uuid, integer)
+REVOKE ALL ON FUNCTION public.golf_practice_plan_version_is_live(
+    uuid, integer
+)
 FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.golf_practice_plan_player_live(uuid)
 TO authenticated;
 GRANT EXECUTE ON FUNCTION public.golf_practice_plan_player_view(uuid)
 TO authenticated;
-GRANT EXECUTE ON FUNCTION public.golf_practice_plan_version_is_live(uuid, integer)
+GRANT EXECUTE ON FUNCTION public.golf_practice_plan_version_is_live(
+    uuid, integer
+)
 TO authenticated;
 GRANT EXECUTE ON FUNCTION public.golf_practice_plan_player_body(jsonb, uuid)
 TO service_role;
@@ -388,5 +400,7 @@ GRANT EXECUTE ON FUNCTION public.golf_practice_plan_player_live(uuid)
 TO service_role;
 GRANT EXECUTE ON FUNCTION public.golf_practice_plan_player_view(uuid)
 TO service_role;
-GRANT EXECUTE ON FUNCTION public.golf_practice_plan_version_is_live(uuid, integer)
+GRANT EXECUTE ON FUNCTION public.golf_practice_plan_version_is_live(
+    uuid, integer
+)
 TO service_role;

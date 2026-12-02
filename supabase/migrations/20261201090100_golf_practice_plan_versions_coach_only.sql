@@ -19,7 +19,8 @@
 --   direct reads by design. Checked on the local stack: no policy or
 --   SECURITY INVOKER function other than the own-work lines policy (moved to a
 --   helper in 20261201090000) reads this table as the caller.
--- ROLLBACK: supabase/rollbacks/20261201090100_golf_practice_plan_versions_coach_only.rollback.sql
+-- ROLLBACK: supabase/rollbacks/
+--   20261201090100_golf_practice_plan_versions_coach_only.rollback.sql
 --   (re-opens the P0; read it first).
 -- VERIFY: SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname = 'public'
 -- VERIFY: AND tablename = 'golf_practice_plan_versions' AND policyname =
