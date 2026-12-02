@@ -20,6 +20,7 @@ import { useLastGood } from '../../lib/use-last-good';
 import { useRefresh } from '../../lib/use-refresh';
 import { chTrail } from '../../lib/track';
 import { formatFixed } from '../../lib/format';
+import { ENTRY_OUT_LABEL } from '@/lib/golf/qualifier-adjustments';
 import { boardCaption, dayLabel, endedLive, missingRounds, plural, positionLabel, sampleNote, shortRange, viewerSelection, yearOf, type ChQBoard, type ChQHole, type ChQRound, type ChQRow, type ChQStatus } from './model';
 import { Pos, qualifierPeek, StateBadge, StatusPill, ThruDots, ToPar, ToParPlate, ViewerLineCard, MixedRounds } from './parts';
 import { PlayerPeek } from '../../ui/PlayerPeek';
@@ -216,11 +217,10 @@ export function QualifierDetail({
           </div>
           {coach && (
             <div className="ch-qf-head__act" onClickCapture={selectionClick}>
-              {data.selectionState !== 'selected' && (
-                <Button data-ctl="CTL-P009-012" leftIcon={Users} href={`${LIST}/${data.id}/selection`}>
-                  Manage selections
-                </Button>
-              )}
+              {/* Once confirmed it opens the squad, where the coach can reopen it (qualifiers audit 2026-12-02). */}
+              <Button data-ctl="CTL-P009-012" leftIcon={Users} href={`${LIST}/${data.id}/selection`}>
+                {data.selectionState === 'selected' ? 'View squad' : 'Manage selections'}
+              </Button>
               <Button data-ctl="CTL-P009-013" leftIcon={Pencil} href={`${LIST}/${data.id}/edit`}>
                 Edit qualifier
               </Button>
@@ -250,6 +250,12 @@ export function QualifierDetail({
             </div>
           )}
         </header>
+        {coach && data.lateRounds ? (
+          // Q9: rounds posted after the squad was confirmed move the board, never the squad.
+          <p className="ch-qf-note">
+            {plural(data.lateRounds, 'round')} posted since the squad was confirmed. The board includes them; the squad is unchanged.
+          </p>
+        ) : null}
 
         {status === 'completed' && (
           <div className="ch-qf-note" data-ch-code="CH-09901">
@@ -609,6 +615,38 @@ function Leaderboard({
               </span>
               <span role="cell" className="r ch-qf-dash">
                 —
+              </span>
+              <span role="cell" className="r ch-qf-dash">
+                —
+              </span>
+              <span role="cell" className="r ch-qf-dash">
+                —
+              </span>
+              <span role="cell" />
+              <span role="cell" />
+            </div>
+          ))}
+          {/* Out of the field (Q10, Q11), below it with their rounds and no place: withdrew, disqualified, left the team. */}
+          {(b.out ?? []).map((r) => (
+            <div key={r.playerId} className={'ch-qf-row ch-qf-lbrow is-none' + (r.playerId === data.viewerPlayerId ? ' is-me' : '')} role="row">
+              <span role="cell">
+                <Pos position={null} tied={false} move={null} />
+              </span>
+              <span role="rowheader" className="ch-qf-who">
+                <Avatar name={r.name} id={r.playerId} size={32} />
+                <span>
+                  <b>
+                    {r.name}
+                    {r.playerId === data.viewerPlayerId && <span className="ch-qf-you">You</span>}
+                  </b>
+                  <small>{r.out ? ENTRY_OUT_LABEL[r.out].label : ''}</small>
+                </span>
+              </span>
+              <span role="cell" className="r ch-qf-num">
+                {r.played}/{data.numRounds}
+              </span>
+              <span role="cell" className="r ch-qf-num">
+                {r.total ?? '—'}
               </span>
               <span role="cell" className="r ch-qf-dash">
                 —

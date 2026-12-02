@@ -125,7 +125,7 @@ describe('Confirm squad saves in the board’s order', () => {
     expect(dialog.textContent).not.toContain('Bea Lund');
     await user.click(within(dialog).getByRole('button', { name: 'Confirm squad' }));
     await waitFor(() => expect(w.confirm).toHaveBeenCalledTimes(1));
-    expect(w.confirm).toHaveBeenCalledWith('q1', ['ana', 'cy', 'dee']);
+    expect(w.confirm).toHaveBeenCalledWith('q1', ['ana', 'cy', 'dee'], false);
   });
 
   it('keeps the order it was given even when that is not the order of the figures', async () => {
@@ -145,6 +145,6 @@ describe('Confirm squad saves in the board’s order', () => {
       return d as HTMLElement;
     });
     await user.click(within(dialog).getByRole('button', { name: 'Confirm squad' }));
-    await waitFor(() => expect(w.confirm).toHaveBeenCalledWith('q1', ['cy', 'ana', 'dee']));
+    await waitFor(() => expect(w.confirm).toHaveBeenCalledWith('q1', ['cy', 'ana', 'dee'], false));
   });
 });

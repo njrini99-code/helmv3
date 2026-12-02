@@ -123,7 +123,7 @@ const streamedPage = async (d: ChQDetailLoad) => {
 };
 
 /** The selection writes, all succeeding unless a test says otherwise. */
-type SelWrites = { [K in keyof ChQSelectionWrites]: Mock<ChQSelectionWrites[K]> };
+type SelWrites = { [K in keyof ChQSelectionWrites]-?: Mock<NonNullable<ChQSelectionWrites[K]>> };
 const ok = async () => ({ success: true });
 const selWrites = (over: Partial<Record<keyof ChQSelectionWrites, Mock>> = {}): SelWrites =>
   ({

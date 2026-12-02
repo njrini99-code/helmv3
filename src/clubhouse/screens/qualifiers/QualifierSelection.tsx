@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Flag, ListChecks, Lock, Pencil, UserMinus, UserPlus, Users } from 'lucide-react';
+import { Check, Flag, ListChecks, Lock, Pencil, RotateCcw, SlidersHorizontal, UserMinus, UserPlus, Users } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ChQCandidate, ChQSelectionData } from '../../data/qualifiers';
@@ -22,6 +22,8 @@ import { plural, stageNoteText } from './model';
 import { ToPar } from './parts';
 import { useStepBack } from './return-state';
 import { LIVE_SELECTION_WRITES, startSelecting, type ChQSelectionWrites } from './writes';
+import { AdjustSheet } from './AdjustSheet';
+import { ENTRY_OUT_LABEL } from '@/lib/golf/qualifier-adjustments';
 import '../../styles/qualifiers.css';
 import { LargeTitle } from '../../ui/LargeTitle';
 
@@ -98,6 +100,11 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
   // `playerId` is a pick whose reason changes; `seed` is a player chosen from the field, preselected in the list.
   const [choosing, setChoosing] = useState<{ playerId: string | null; seed?: string } | null>(null);
   const [removing, setRemoving] = useState<ChQCandidate | null>(null);
+  // Adjust a player (audit 2026-12-02): the sheet's player, or '' for "choose one"; null when closed.
+  const [adjusting, setAdjusting] = useState<string | null>(null);
+  const [reopening, setReopening] = useState(false);
+  // Q7: rounds the field still owes; the confirm question says so and its yes is "Confirm anyway".
+  const owed = data.owed ?? 0;
 
   const topN = Math.max(0, data.squad - data.picks);
   const stage = STAGE[state];
@@ -152,7 +159,7 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
   const confirm = useAction(
     'qualifiers.confirmSquad',
     async () => {
-      const res = await writes.confirm(data.id, [...onScore, ...picks].map((c) => c.playerId));
+      const res = await writes.confirm(data.id, [...onScore, ...picks].map((c) => c.playerId), owed > 0);
       const landed = normalise(res);
       if (landed.success) {
         // Q-116: telling the players is best effort; say so when it failed rather than claiming they were told.
@@ -207,6 +214,28 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
     }),
   );
 
+  // Reopen squad: the confirmed squad goes back to the picks step, and the players on it are told it is being reviewed.
+  const reopen = useAction(
+    'qualifiers.reopenSquad',
+    async () => {
+      if (!writes.reopen) return { success: false };
+      const res = await writes.reopen(data.id);
+      const landed = normalise(res);
+      if (landed.success) {
+        if (landed.data?.notified === false) {
+          toast({ title: 'The squad wasn’t all told', tone: 'error', body: 'The squad is reopened. Let its players know yourself.' });
+        }
+        setState('closed');
+        setReopening(false);
+        router.refresh();
+      }
+      return res;
+    },
+    { done: 'Squad reopened · change it, then confirm again', failed: 'Couldn’t reopen the squad', hint: 'The squad is still confirmed. Try again.' },
+  );
+  const out = cands.filter((c) => c.out);
+  const canAdjust = stage < 2 && !!writes.correct && !!writes.setEntryStatus && data.adjustable !== false;
+
   const next = stage === 0 ? 'start' : stage === 1 ? 'confirm' : null;
   const primary =
     next === 'start' ? (
@@ -239,6 +268,13 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
           </p>
         </div>
         {primary && <div className="ch-qf-head__act">{primary}</div>}
+        {stage === 2 && writes.reopen && (
+          <div className="ch-qf-head__act">
+            <Button variant="secondary" leftIcon={RotateCcw} onClick={() => setReopening(true)}>
+              Reopen squad
+            </Button>
+          </div>
+        )}
       </header>
 
       <ol className="ch-qfs-steps" aria-label="Selection steps">
@@ -325,7 +361,8 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
                       <span className="ch-qf-list__n">—</span>
                       <Avatar name={c.name} id={c.playerId} size={26} />
                       <b>{c.name}</b>
-                      <span className="ch-qf-list__m">No round yet</span>
+                      {/* Out of the field (Q10, Q11): why, never "no round yet". */}
+                      <span className="ch-qf-list__m">{c.out ? ENTRY_OUT_LABEL[c.out].label : 'No round yet'}</span>
                     </li>
                   ))}
                 </ol>
@@ -334,6 +371,49 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
           </div>
 
           <div className="ch-qf-col">
+            <section className="ch-qf-side" aria-labelledby="ch-qfs-adjust">
+              <div className="ch-qf-panel__head">
+                <div>
+                  <h2 id="ch-qfs-adjust">Corrections and withdrawals</h2>
+                  <p>
+                    {stage === 2
+                      ? 'Reopen the squad to correct a score or withdraw a player.'
+                      : data.adjustable === false
+                        ? 'Correcting a score arrives with the next update.'
+                        : 'Fix a wrong card, or take a player out of the field.'}
+                  </p>
+                </div>
+              </div>
+              {(out.length > 0 || (data.corrections?.length ?? 0) > 0) && (
+                <ul className="ch-qfs-adjust__log">
+                  {out.map((c) => (
+                    <li key={`out-${c.playerId}`}>
+                      <b>{c.name}</b> · {c.out ? ENTRY_OUT_LABEL[c.out].label : ''}
+                      {data.reasons?.[c.playerId]?.reason ? <span className="ch-qf-why">{data.reasons[c.playerId]!.reason}</span> : null}
+                    </li>
+                  ))}
+                  {(data.corrections ?? []).slice(0, 5).map((r) => (
+                    <li key={`fix-${r.player_id}-${r.round_number}-${r.corrected_at}`}>
+                      <b>{cands.find((c) => c.playerId === r.player_id)?.name ?? 'A player'}</b> · R{r.round_number}{' '}
+                      <span className="ch-num">
+                        {r.previous_total ?? '—'} → {r.total_score}
+                      </span>
+                      <span className="ch-qf-why">
+                        {r.note}
+                        {r.by ? ` · ${r.by}` : ''} · {new Date(r.corrected_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canAdjust && (
+                <div className="ch-qfs-pick__act">
+                  <Button size="sm" leftIcon={SlidersHorizontal} onClick={() => setAdjusting('')}>
+                    Adjust a player
+                  </Button>
+                </div>
+              )}
+            </section>
             {data.picks > 0 && (
               <section className="ch-qf-side" aria-labelledby="ch-qfs-picks">
                 <div className="ch-qf-panel__head">
@@ -434,7 +514,7 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
         width={480}
         icon={Lock}
         title="Confirm the squad?"
-        description={`${plural(onScore.length + picks.length, 'player')} make the trip: ${[...onScore, ...picks].map((c) => c.name).join(', ')}. Every entrant is told whether they made it, and the squad can’t be changed afterwards.`}
+        description={`${plural(onScore.length + picks.length, 'player')} make the trip: ${[...onScore, ...picks].map((c) => c.name).join(', ')}. Every entrant is told whether they made it. To change the squad afterwards, reopen it.${owed > 0 ? ` ${plural(owed, 'round is', 'rounds are')} still to be played: confirm anyway, or wait for them.` : ''}`}
         footer={
           <>
             <Button data-ctl="CTL-P009-047" variant="ghost" onClick={() => setAsking(null)}>
@@ -446,7 +526,7 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
               busy={confirm.pending}
               onClick={() => void confirm.run()}
             >
-              {confirm.pending ? <span data-ch-code="CH-09408">Confirming…</span> : 'Confirm squad'}
+              {confirm.pending ? <span data-ch-code="CH-09408">Confirming…</span> : owed > 0 ? 'Confirm anyway' : 'Confirm squad'}
             </Button>
           </>
         }
@@ -478,6 +558,39 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
           </>
         }
       />
+      <Modal
+        open={reopening}
+        onClose={() => setReopening(false)}
+        width={460}
+        icon={RotateCcw}
+        title="Reopen the squad?"
+        description="The players on it are told the squad is being reviewed. Change the picks, then confirm again: every entrant is told the outcome then."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setReopening(false)}>
+              Keep it confirmed
+            </Button>
+            <Button variant="primary" feel={null} busy={reopen.pending} onClick={() => void reopen.run()}>
+              {reopen.pending ? 'Reopening…' : 'Reopen squad'}
+            </Button>
+          </>
+        }
+      />
+      {writes.correct && writes.setEntryStatus && (
+        <AdjustSheet
+          open={adjusting !== null}
+          qualifierId={data.id}
+          numRounds={data.numRounds ?? 1}
+          candidates={cands}
+          initial={adjusting || null}
+          writes={writes}
+          onClose={() => setAdjusting(null)}
+          onDone={() => {
+            setAdjusting(null);
+            router.refresh();
+          }}
+        />
+      )}
       <PickDialog
         open={!!choosing}
         fixed={choosing?.playerId ? (cands.find((c) => c.playerId === choosing.playerId) ?? null) : null}
