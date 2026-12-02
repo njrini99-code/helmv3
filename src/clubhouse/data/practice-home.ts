@@ -164,6 +164,12 @@ async function activeRoster(sb: Sb, teamId: string): Promise<Array<{ id: string;
   });
 }
 
+/** The roster by last name, then first: the stable order an even split deals players in (RULES R7). */
+const byLastName = (list: Array<{ id: string; name: string }>) => {
+  const key = (n: string) => { const parts = n.trim().split(/\s+/); return `${parts[parts.length - 1] ?? ''} ${parts.slice(0, -1).join(' ')}`.toLowerCase(); };
+  return [...list].sort((a, b) => key(a.name).localeCompare(key(b.name)) || a.id.localeCompare(b.id));
+};
+
 /** Starts a read now (a Supabase query runs only once awaited) and keeps an early return from leaving its failure unhandled. */
 const started = <T,>(read: PromiseLike<T>): Promise<T> => {
   const p = Promise.resolve(read);
@@ -213,13 +219,15 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
     }
     for (const e of older.data ?? []) (isCancelled(e) ? calledOff : known).set(e.id, e);
   }
-  type Row = ChPracticeRow & { at: string; ended: boolean };
+  type Row = ChPracticeRow & { at: string; ended: boolean; weekday: number; minutes: number; plainTitle: string };
   const rowOf = (p: PlanRow, e: EventRow): Row => {
     const start = new Date(e.start_time);
     const ended = isOver(e, now, zone);
     const body = parsePlanBody(p.body);
     const state = stateOf(p, ended);
-    return { id: p.id, day: dayWords(e, zone, dayShort), title: p.title || e.title, time: span(e, zone), line: blockLine(body, start, zone, !!e.all_day), state, href: p.status === 'draft' ? `${HREF}${p.id}/edit` : `${HREF}${p.id}`, edits: editedAfterPublish(p), at: e.start_time, ended };
+    const weekday = new Date(`${eventDay(e, zone)}T12:00:00Z`).getUTCDay();
+    const minutes = body ? body.variants.main.blocks.reduce((n, b) => n + b.len, 0) : 0;
+    return { id: p.id, day: dayWords(e, zone, dayShort), title: p.title || e.title, time: span(e, zone), line: blockLine(body, start, zone, !!e.all_day), state, href: p.status === 'draft' ? `${HREF}${p.id}/edit` : `${HREF}${p.id}`, edits: editedAfterPublish(p), at: e.start_time, ended, weekday, minutes, plainTitle: p.title || e.title };
   };
   const rows = plans.flatMap((p): Row[] => {
     const e = p.event_id ? known.get(p.event_id) : undefined;
@@ -229,7 +237,7 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
     const e = p.event_id ? calledOff.get(p.event_id) : undefined;
     return e ? [rowOf(p, e)] : [];
   });
-  const bare = ({ at: _a, ended: _e, ...r }: ChPracticeRow & { at: string; ended: boolean }): ChPracticeRow => r;
+  const bare = ({ at: _a, ended: _e, weekday: _w, minutes: _m, plainTitle: _t, ...r }: Row): ChPracticeRow => r;
   const soonest = (a: { at: string }, b: { at: string }) => a.at.localeCompare(b.at);
   const drafts = rows.filter((r) => r.state === 'Draft' && !r.ended).sort(soonest).map(bare);
   const published = rows.filter((r) => r.state !== 'Draft' && !r.ended).sort(soonest).map(bare);
@@ -251,7 +259,7 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
   const open: ChPracticeEvent[] = events
     .filter((e) => !byEvent.has(e.id) && !isOver(e, now, zone) && Date.parse(e.start_time) <= now.getTime() + 14 * DAY)
     .sort((a, b) => a.start_time.localeCompare(b.start_time))
-    .map((e) => ({ id: e.id, label: dayWords(e, zone, dayLong), detail: [span(e, zone), e.location].filter(Boolean).join(' · '), title: e.title, place: e.location ?? '', allDay: !!e.all_day, minutes: minutesOf(e) }));
+    .map((e) => ({ id: e.id, label: dayWords(e, zone, dayLong), detail: [span(e, zone), e.location].filter(Boolean).join(' · '), title: e.title, place: e.location ?? '', allDay: !!e.all_day, minutes: minutesOf(e), date: eventDay(e, zone), clock: e.all_day ? undefined : formatWith(new Date(e.start_time), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: zone }) }));
 
   const nextEvent = events.filter((e) => !isOver(e, now, zone) && !e.all_day).sort((a, b) => a.start_time.localeCompare(b.start_time))[0];
   let upNext: ChPracticeUpNext | null = null;
@@ -272,7 +280,7 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
   }
   return {
     status: 'ready',
-    data: { teamName, week, weekLine: weekMin ? `${hours(weekMin)} of practice this week` : null, upNext, drafts, published, past, open, copies: [...rows.filter((r) => r.state !== 'Draft' || r.ended).map((r) => ({ id: r.id, label: `${r.title} · ${r.day}` })), ...offRows.map((r) => ({ id: r.id, label: `${r.title} · ${r.day} · Cancelled` }))].slice(0, 20), roster: roster.map((r) => r.id), firstRun: plans.length === 0, zone },
+    data: { teamName, week, weekLine: weekMin ? `${hours(weekMin)} of practice this week` : null, upNext, drafts, published, past, open, copies: [...rows.filter((r) => r.state !== 'Draft' || r.ended).sort((a, b) => b.at.localeCompare(a.at)).map((r) => ({ id: r.id, label: `${r.title} · ${r.day}`, title: r.plainTitle, weekday: r.weekday, minutes: r.minutes })), ...offRows.map((r) => ({ id: r.id, label: `${r.title} · ${r.day} · Cancelled`, title: r.plainTitle, weekday: r.weekday, minutes: r.minutes }))].slice(0, 20), roster: byLastName(roster).map((r) => r.id), firstRun: plans.length === 0, zone },
   };
 }
 

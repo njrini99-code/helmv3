@@ -30,6 +30,21 @@ Practice's own: `DayStrip`, `Builder` and its sheets, `PlanRun`, `PrintStudio`,
 `CoachPlanBar`, `LibraryPages`, `NewPlanSheet`. The plan sheet and the player's
 plan page belong to `screens/coachhelm/plan/**` (P013).
 
+## Creation and the block sheets (owner, 1 Dec 2026; RULES R1 to R8)
+
+New plan is one sheet, two taps from Practice to an open builder: the practice as one line with Change (the next one
+with no plan, R1), then "Start from" in the rules' order (R3: Repeat, team template, CoachHelm, GolfHelm starter,
+Blank), each picked row opening its own few fields under it, and a summary line naming the plan's title (R5). A plan
+longer than its practice says so before Create, with Extend or Fit it later (R4). Create is one server call,
+`createPracticePlan`, which makes the practice and plan together or nothing (R2); the body it sends is the source on
+today's roster (R6) with its groups filled to cover every station (R7).
+
+Every block sheet holds a draft: Done (Add, for a new block) puts it in the plan, Cancel leaves the plan as it was. A
+phone edits every block in that sheet; a desk adds through it and edits in the inspector, which stays live. Blocks
+are added from a row of the five kinds where the next block goes, never from a popover over the plan. One primary per
+surface: Keep all on CoachHelm's fold, quiet Keep and Skip on each row. Red is for Delete block and Delete draft only,
+and Delete draft sits at the end of Review, away from Publish. Durations read "1 h 10" and "20 min" everywhere.
+
 ## Motion, haptics, accessibility
 
 Per `.claude/rules/clubhouse.md` and `design/refresh/practice-plan/07-MOTION.md`.

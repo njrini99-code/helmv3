@@ -124,8 +124,10 @@ describe('the landing', () => {
     const own = within(empty).getByRole('button', { name: /New plan/ });
     expect(own.className).not.toMatch(/primary/);
     expect(screen.getByRole('button', { name: /Past plans \(1\)/ })).toBeTruthy();
-    // And it leads somewhere: the sheet asks when, rather than a Create that can do nothing.
+    // And it leads somewhere: the sheet starts a new practice on the next weekday (RULES R1), and Change asks when.
     fireEvent.click(own);
+    expect(screen.getByText(/New practice/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Change', hidden: true }));
     expect(screen.getByRole('group', { name: 'When', hidden: true })).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Build plan', hidden: true }) as HTMLButtonElement).disabled).toBe(false);
   });
@@ -189,6 +191,9 @@ describe('New plan (CH-13395)', () => {
 
   it('CH-13181 an all-day practice is listed and can’t be picked', () => {
     sheet();
+    // The next timed practice is picked (RULES R1); the others are behind Change.
+    expect(screen.getByText('Thursday, Nov 5')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Change', hidden: true }));
     const row = screen.getByRole('radio', { name: /Monday, Nov 9/, hidden: true }) as HTMLButtonElement;
     expect(row.disabled).toBe(true);
     expect(row.textContent).toContain('Give this practice a start and end time');
@@ -213,7 +218,10 @@ describe('the builder', () => {
   it('flag off: no helper card, and the plan is still editable', () => {
     show(data({ helperOn: false }));
     expect(screen.queryByText('Fill this plan')).toBeNull();
-    expect(screen.getByText('No blocks yet')).toBeTruthy();
+    // The blank plan says what to do and has the kinds right in it (1 Dec 2026; was "No blocks yet" over an Add block popover).
+    expect(screen.getByText('Start with a warm-up')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add team block' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Fill the draft' })).toBeNull();
   });
 
   it('flag on: the helper leads with what was read, and nothing saves until something changes', async () => {
@@ -260,6 +268,8 @@ describe('the builder', () => {
   });
 
   it('CH-13084 offline keeps the plan on this device and says so', async () => {
+    // A copy of "your changes" kept by an earlier test's stale save would draw its own status line (RULES R16's mine-kept banner).
+    window.sessionStorage.clear();
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     show(data());
     fireEvent.change(screen.getByRole('textbox', { name: 'Plan title' }), { target: { value: 'Wedges' } });
@@ -274,21 +284,24 @@ describe('the builder', () => {
     show(data({ body }), {});
     fireEvent.click(screen.getByRole('button', { name: /^2:00/ }));
     fireEvent.click(screen.getByRole('button', { name: 'More, Length' }));
-    expect(screen.getByText('35 min of 3 h')).toBeTruthy();
+    // A plan's first Team block is a 15-minute Warm-up (1 Dec 2026), so one step up is 20.
+    expect(screen.getByText('20 min of 3 h')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Delete block/ }));
     expect(screen.queryByRole('button', { name: /^2:00/ })).toBeNull();
     fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
     expect(await screen.findByRole('button', { name: /^2:00/ })).toBeTruthy();
   });
 
-  it('suggestions: nothing joins the plan until kept, Remove takes one away, Keep all keeps the rest, and the Why goes beside the body', async () => {
+  it('suggestions: nothing joins the plan until kept, Skip takes one away, Keep all keeps the rest, and the Why goes beside the body', async () => {
     saveDraft.mockResolvedValue({ success: true, planId: 'plan-1', version: 5, documentId: null, folder: 'Practice plans', created: false, savedAt: '' });
     show(data(), { ghosts: PT_PLAN });
     const ghosts = () => screen.queryAllByRole('listitem').filter((l) => l.getAttribute('data-ch') === 'ghost-block');
     const n = ghosts().length;
     expect(n).toBeGreaterThan(1);
     expect(screen.getByText('0 of 3 h')).toBeTruthy();
-    fireEvent.click(within(ghosts()[0]!).getByRole('button', { name: /^Remove/ }));
+    // Each row's keep and skip are quiet; Keep all is the one primary (1 Dec 2026; the row's Remove is now Skip).
+    expect(within(ghosts()[0]!).getByRole('button', { name: /^Keep/ }).className).not.toMatch(/primary/);
+    fireEvent.click(within(ghosts()[0]!).getByRole('button', { name: /^Skip/ }));
     expect(ghosts()).toHaveLength(n - 1);
     fireEvent.click(screen.getByRole('button', { name: 'Keep all' }));
     expect(ghosts()).toHaveLength(0);
@@ -299,7 +312,7 @@ describe('the builder', () => {
     const base = emptyBody('Lakeside', [], false);
     const team = { ...makeBlock('team', base, 't'), len: 30, drill: { src: 'lib', id: 'd1' } } as Parameters<typeof addBlock>[1];
     show(data({ body: addBlock(base, team), step: 'drills' }), {});
-    expect(screen.getByText('Drill runs 45 min; turn is 30.')).toBeTruthy();
+    expect(screen.getByText('Drill runs 45 min; turn is 30 min.')).toBeTruthy();
   });
 
   it('CH-13582 Split evenly deals every player into lettered groups', () => {

@@ -126,7 +126,7 @@ const UP_NEXT_ROWS = 4;
  * bar's plus. With no plan ever made, one card with the ways to start (S-PRC.home-first-run), and no empty headers. New plan makes the
  * practice too when there is none to plan (Q7, owner, 12 Nov), so it is always there; the calendar stays a quiet link.
  */
-export function PracticeHome({ data, openNew = false, previewSheet = false, template = null, templateFailed = false, newEvent = null }: { newEvent?: string | null; template?: { name: string; body: PlanBodyV2 } | null; templateFailed?: boolean; data: ChPracticeHome; openNew?: boolean; previewSheet?: boolean }) {
+export function PracticeHome({ data, openNew = false, previewSheet = false, template = null, templateFailed = false, newEvent = null, templates = [], templatesFailed = false, savedGroups = [] }: { newEvent?: string | null; template?: { name: string; body: PlanBodyV2; minutes?: number | null } | null; templateFailed?: boolean; data: ChPracticeHome; openNew?: boolean; previewSheet?: boolean; /** The team's session templates, for New plan (RULES R3). */ templates?: Array<{ id: string; name: string; minutes: number | null; body: PlanBodyV2 }>; templatesFailed?: boolean; /** The team's saved groups, which fill a new plan's groups (R7). */ savedGroups?: Array<{ id: string; name: string; playerIds: string[] }> }) {
   const phone = useChPhone();
   const [sheet, setSheet] = useState<{ event: string | null; start?: NewPlanStart } | null>(openNew ? { event: newEvent } : null);
   const [pastOpen, setPastOpen] = useState(false);
@@ -318,7 +318,7 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
           <Icon icon={ChevronRight} size={16} />
         </Link>
       )}
-      <NewPlanSheet key={`${sheet?.event ?? 'new'}:${sheet?.start ?? ''}`} template={template} templateFailed={templateFailed} open={!!sheet} onClose={() => setSheet(null)} events={data.open} copies={data.copies} roster={data.roster} zone={data.zone} initialEvent={sheet?.event} initialStart={sheet?.start} preview={previewSheet} />
+      <NewPlanSheet key={`${sheet?.event ?? 'new'}:${sheet?.start ?? ''}`} template={template} templateFailed={templateFailed} templates={templates} templatesFailed={templatesFailed} savedGroups={savedGroups} open={!!sheet} onClose={() => setSheet(null)} events={data.open} copies={data.copies} roster={data.roster} zone={data.zone} initialEvent={sheet?.event} initialStart={sheet?.start} preview={previewSheet} />
     </main>
   );
 }

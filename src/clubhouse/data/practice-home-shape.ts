@@ -29,6 +29,9 @@ export interface ChPracticeEvent {
   allDay: boolean;
   /** The calendar's window in minutes, when the practice has an end: what "How long" offers when CoachHelm drafts it. */
   minutes?: number | null;
+  /** Its day and start on the team's wall clock (`YYYY-MM-DD`, `HH:mm`): New plan extends a practice to fit a longer plan (RULES R4). */
+  date?: string;
+  clock?: string;
 }
 
 export interface ChPracticeTile {
@@ -65,9 +68,9 @@ export interface ChPracticeHome {
   past: ChPracticeRow[];
   /** This and next week's practices without a plan, for New plan. */
   open: ChPracticeEvent[];
-  /** Plans to copy, newest first: their bodies stay on the server until picked. */
-  copies: Array<{ id: string; label: string }>;
-  /** The active roster, a new plan's players. */
+  /** Plans to copy, newest first: their bodies stay on the server until picked. Title, weekday and minutes pick and size the repeat (RULES R3 to R5). */
+  copies: Array<{ id: string; label: string; title?: string; weekday?: number; minutes?: number }>;
+  /** The active roster, a new plan's players, by last name: the order an even split deals them in (RULES R7). */
   roster: string[];
   firstRun: boolean;
   /** The team's zone: a practice New plan makes is on its wall clock (Q7). */

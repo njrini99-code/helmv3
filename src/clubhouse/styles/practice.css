@@ -550,6 +550,129 @@ span.ch-prc-tile__it {
   box-shadow: none;
 }
 
+/* New plan, redesigned (owner, 1 Dec 2026): a section per question, the practice as one line with Change, the starts as one list whose
+   picked row opens its own few fields under it. */
+.ch-prc-new {
+  gap: var(--ch-space-4);
+}
+.ch-prc-new__sec {
+  display: grid;
+  gap: var(--ch-space-2);
+}
+.ch-prc-new__sec > h3 {
+  margin: 0;
+}
+.ch-prc-pick {
+  display: grid;
+  border-radius: var(--ch-radius-lg);
+  background: var(--ch-well-bg-flat);
+}
+.ch-prc-pick__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ch-space-3);
+  min-height: var(--ch-space-12);
+  padding: var(--ch-space-3) var(--ch-space-4);
+}
+.ch-prc-pick__t {
+  display: grid;
+  min-width: 0;
+}
+.ch-prc-pick__t b {
+  font: var(--ch-type-15-medium);
+  letter-spacing: var(--ch-track-15);
+  color: var(--ch-text-primary);
+}
+.ch-prc-pick__t span {
+  font: var(--ch-type-13);
+  letter-spacing: var(--ch-track-13);
+  color: var(--ch-text-secondary);
+}
+.ch-prc-pick__chg {
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--ch-space-1);
+  border: 0;
+  background: none;
+  color: var(--ch-accent-ink);
+  font: var(--ch-type-15-medium);
+  letter-spacing: var(--ch-track-15);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ch-prc-pick__more {
+  display: grid;
+  gap: var(--ch-space-3);
+  padding: 0 var(--ch-space-3) var(--ch-space-3);
+}
+.ch-prc-pick__more .ch-prc-grp {
+  background: var(--ch-card-bg);
+}
+.ch-prc-pick__more .ch-prc-when {
+  padding: 0 var(--ch-space-1);
+}
+.ch-prc-opt-w + .ch-prc-opt-w {
+  border-top: var(--ch-hairline-w) solid var(--ch-separator);
+}
+.ch-prc-opt-w > .ch-prc-opt {
+  width: 100%;
+}
+.ch-prc-opt__more {
+  display: grid;
+  gap: var(--ch-space-2);
+  padding: 0 var(--ch-space-4) var(--ch-space-4);
+}
+.ch-prc-opt__more .ch-prc-ask {
+  background: none;
+}
+.ch-prc-opt__more .ch-prc-ask__q {
+  padding: var(--ch-space-2) 0 0;
+}
+.ch-prc-opt__more .ch-prc-ask__q + .ch-prc-ask__q {
+  padding-top: var(--ch-space-3);
+}
+.ch-prc-ask__h {
+  font: var(--ch-type-15-medium);
+  letter-spacing: var(--ch-track-15);
+  color: var(--ch-text-primary);
+}
+.ch-prc-opt__note,
+.ch-prc-new__quiet {
+  margin: 0;
+  font: var(--ch-type-13);
+  letter-spacing: var(--ch-track-13);
+  color: var(--ch-text-secondary);
+}
+/* R4: a plan longer than its practice is said before Create, in the warning ink, with the two ways out. */
+.ch-prc-gap {
+  display: grid;
+  gap: var(--ch-space-2);
+}
+.ch-prc-gap > p {
+  margin: 0;
+  font: var(--ch-type-14);
+  letter-spacing: var(--ch-track-14);
+  color: var(--ch-text-secondary);
+}
+.ch-prc-gap.is-over > p {
+  padding: var(--ch-space-2) var(--ch-space-3);
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-warn-bg);
+  color: var(--ch-warn-ink);
+}
+.ch-prc-new__sum {
+  margin: 0;
+  font: var(--ch-type-13);
+  letter-spacing: var(--ch-track-13);
+  color: var(--ch-text-secondary);
+}
+.ch-prc-new__sum b {
+  color: var(--ch-text-primary);
+  font-weight: 600;
+}
+
 /* The builder, phone: steps stay under the bar; the plan's head is one card. */
 .ch-prb.is-phone {
   gap: 12px;
@@ -709,6 +832,125 @@ html[data-fw-theme='dark'] .ch-prc-ribbon__mix [data-tone='pressure']::before { 
 .ch-prc .ch-prc-empty h2 {
   font: var(--ch-type-17-strong);
   letter-spacing: var(--ch-track-17);
+}
+
+/* Adding a block: the five kinds in a row where the next block goes, each a 44-point key (owner, 1 Dec 2026: no popover over the plan). */
+.ch-prc-addrow {
+  display: grid;
+  gap: var(--ch-space-2);
+  width: 100%;
+}
+.ch-prc-addrow__l {
+  font: var(--ch-type-13-strong);
+  letter-spacing: var(--ch-track-13);
+  color: var(--ch-text-secondary);
+}
+.ch-prc-addrow__k {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+}
+.ch-prc-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ch-space-2);
+  min-height: 44px;
+  padding: 0 var(--ch-space-3);
+  border: var(--ch-hairline-w) solid var(--ch-border-subtle);
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-card-bg);
+  color: var(--ch-text-primary);
+  font: var(--ch-type-14-medium);
+  letter-spacing: var(--ch-track-14);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--ch-dur-quick) var(--ch-ease-out);
+}
+.ch-prc-kind svg {
+  color: var(--ch-accent-ink);
+}
+.ch-prc-kind[data-ch-pressed],
+.ch-prc-kind:active {
+  background: var(--ch-sel);
+}
+@media (hover: hover) {
+  .ch-prc-kind:hover {
+    background: var(--ch-sel);
+  }
+}
+.ch-prc-empty .ch-prc-addrow {
+  margin-top: var(--ch-space-3);
+}
+.ch-prc-empty .ch-prc-kind {
+  border-color: transparent;
+  background: var(--ch-well-bg-flat);
+}
+.ch-prc-empty__helper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-2);
+  width: 100%;
+  margin-top: var(--ch-space-4);
+  padding-top: var(--ch-space-3);
+  border-top: var(--ch-hairline-w) solid var(--ch-separator);
+  font: var(--ch-type-14);
+  letter-spacing: var(--ch-track-14);
+  color: var(--ch-text-secondary);
+}
+.ch-prc-empty__helper > span {
+  flex: 1 1 12rem;
+}
+.ch-prc-empty__helper svg {
+  flex: none;
+  color: var(--ch-accent-ink);
+}
+/* What a block's own check says (and R8's archived drill), on the card itself. */
+.ch-prc-block__t > .ch-prc-block__warn {
+  color: var(--ch-warn-ink);
+}
+.ch-prc-block__t > .ch-prc-block__warn.is-error {
+  color: var(--ch-danger-600);
+}
+/* Red is for what takes something away: Delete block, Delete draft (owner, 1 Dec 2026). */
+.ch-btn.ch-prc-destructive {
+  justify-self: start;
+  color: var(--ch-danger-600);
+}
+.ch-prc-review__end {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: var(--ch-space-4);
+  border-top: var(--ch-hairline-w) solid var(--ch-separator);
+}
+/* The small keys on suggestion rows, the split offer and the blank card's CoachHelm row reach 44 points: their hit area
+   reaches past the 30-point drawing (the plan page's rule, .ch-cpv). */
+.ch-prc-gb__a .ch-btn--sm,
+.ch-prc-split .ch-btn--sm,
+.ch-prc-empty__helper .ch-btn--sm {
+  position: relative;
+}
+.ch-prc-gb__a .ch-btn--sm::after,
+.ch-prc-split .ch-btn--sm::after,
+.ch-prc-empty__helper .ch-btn--sm::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--ch-space-2) * -1) calc(var(--ch-space-1) * -1);
+}
+/* R7: a rotation with no groups offers the split right in its sheet. */
+.ch-prc-split {
+  display: grid;
+  justify-items: start;
+  gap: var(--ch-space-2);
+  padding: var(--ch-space-3);
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-warn-bg);
+}
+.ch-prc-split > p {
+  margin: 0;
+  font: var(--ch-type-14);
+  letter-spacing: var(--ch-track-14);
+  color: var(--ch-warn-ink);
 }
 
 /* Blocks. */

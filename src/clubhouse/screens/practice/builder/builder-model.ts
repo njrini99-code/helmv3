@@ -33,16 +33,30 @@ export const blocksOf = (body: PlanBodyV2): PlanBlock[] => body.variants.main.bl
 const withBlocks = (body: PlanBodyV2, blocks: PlanBlock[]): PlanBodyV2 => ({ ...body, variants: { ...body.variants, main: { blocks } } });
 export const totalOf = (body: PlanBodyV2): number => blocksOf(body).reduce((s, b) => s + b.len, 0);
 
-export function makeBlock(kind: PlanBlock['kind'], body: PlanBodyV2, id: string = newId()): PlanBlock {
-  const base = { id, len: 30, coach: null, note: '' };
-  if (kind === 'team') return { ...base, kind, title: 'Team block', place: body.place.slice(0, 40), drill: null };
-  if (kind === 'break') return { ...base, kind, len: 10, title: 'Break', place: '' };
-  if (kind === 'own') return { ...base, kind, title: 'Own work', place: '', lines: {} };
-  if (kind === 'course') return { ...base, kind, len: 60, title: 'On the course', holeFrom: 1, holeTo: 9, format: 'stroke', pairings: [], qualifierId: null };
-  const stations = ['Putting green', 'Short game area', 'Range'].map((place) => ({ id: newId('s'), place, coach: null, drill: null, note: '' }));
-  const block: StationsBlock = { ...base, kind, title: 'Rotation', stations, groupIds: body.groups.map((g) => g.id).slice(0, stations.length), turnMin: 20, moveMin: 0, turns: stations.length, grid: null };
+/** What each kind of block is called when the coach adds it, before they name it: a word a player would understand, never "Team block". */
+export const KIND_TITLE: Record<PlanBlock['kind'], string> = { team: 'Warm-up', stations: 'Stations', course: 'On the course', own: 'Own work', break: 'Break' };
+
+/**
+ * A new block's starting values (owner, 1 Dec 2026: "sensible defaults"). Only the first Team block is a Warm-up; a later one starts unnamed,
+ * because "Team block" told a player nothing and the coach has to say which it is (a talk, a lift, film). Its place is the plan's, and its
+ * length is the kind's usual one, cut to what is left of the practice when that is shorter (never under 5). A Course block names its holes.
+ */
+export function makeBlock(kind: PlanBlock['kind'], body: PlanBodyV2, id: string = newId(), openMin: number | null = null): PlanBlock {
+  const fit = (usual: number) => (openMin != null && openMin >= 5 && openMin < usual ? Math.floor(openMin / 5) * 5 : usual);
+  const place = body.place.slice(0, 40);
+  const base = { id, coach: null, note: '' };
+  const first = blocksOf(body).length === 0;
+  if (kind === 'team') return { ...base, kind, len: fit(first ? 15 : 20), title: first ? KIND_TITLE.team : '', place, drill: null };
+  if (kind === 'break') return { ...base, kind, len: fit(10), title: KIND_TITLE.break, place: '' };
+  if (kind === 'own') return { ...base, kind, len: fit(30), title: KIND_TITLE.own, place, lines: {} };
+  if (kind === 'course') return { ...base, kind, len: fit(60), title: 'Holes 1 to 6', holeFrom: 1, holeTo: 6, format: 'stroke', pairings: [], qualifierId: null };
+  const stations = ['Putting green', 'Short game area', 'Range'].map((p) => ({ id: newId('s'), place: p, coach: null, drill: null, note: '' }));
+  const block: StationsBlock = { ...base, kind, len: 0, title: KIND_TITLE.stations, stations, groupIds: body.groups.map((g) => g.id).slice(0, stations.length), turnMin: 20, moveMin: 0, turns: stations.length, grid: null };
   return { ...block, len: stationsLen(block) };
 }
+
+/** A Course block's name follows its holes until the coach writes their own. */
+export const holesTitle = (b: CourseBlock) => `Holes ${b.holeFrom} to ${b.holeTo}`;
 
 /** A plan with nothing in it yet, or N-00's Blank when there's no helper to fill it: one Warm-up at the practice's place. */
 export function emptyBody(place: string, roster: readonly string[], withWarmup: boolean): PlanBodyV2 {
@@ -51,16 +65,76 @@ export function emptyBody(place: string, roster: readonly string[], withWarmup: 
   return withBlocks(body, [{ id: newId(), kind: 'team', title: 'Warm-up', len: 15, coach: null, note: '', place: place.slice(0, 40), drill: null }]);
 }
 
-/** Copying a past practice (N-00 4.3) keeps blocks, stations, drills and groups, and leaves own-work lines and pairings behind. Members stay only if still active. */
-export function copyBody(source: PlanBodyV2, roster: readonly string[]): PlanBodyV2 {
+/**
+ * A source (a past plan, a template, a starter) put on today's roster (RULES R6): the plan starts with the active roster, and a player who
+ * has left is dropped from every group, every own-work line and every pairing. Blocks, stations and their drill references are kept as
+ * they are, archived drills included (R8: the builder flags those, nothing drops them). The rain variant stays behind.
+ */
+export function onRoster(source: PlanBodyV2, roster: readonly string[]): PlanBodyV2 {
   const active = new Set(roster);
   const groups = source.groups.map((g) => ({ ...g, players: g.players.filter((p) => active.has(p)) }));
   const blocks = blocksOf(source).map((b): PlanBlock => {
-    if (b.kind === 'own') return { ...b, lines: {} };
-    if (b.kind === 'course') return { ...b, pairings: [] };
+    if (b.kind === 'own') return { ...b, lines: Object.fromEntries(Object.entries(b.lines).filter(([p]) => active.has(p))) };
+    if (b.kind === 'course') return { ...b, pairings: b.pairings.map((pr) => ({ ...pr, players: pr.players.filter((p) => active.has(p)) })).filter((pr) => pr.players.length > 0) };
     return b;
   });
   return { ...source, players: roster.slice(0, 60), groups, variants: { main: { blocks }, rain: null } };
+}
+
+/**
+ * Copying a past practice (N-00 4.3): blocks, stations, drills, groups and the own-work lines of players still on the team, on today's
+ * roster (R6). Pairings stay behind: tee times belong to the day they were set for.
+ */
+export function copyBody(source: PlanBodyV2, roster: readonly string[]): PlanBodyV2 {
+  const body = onRoster(source, roster);
+  return { ...body, variants: { main: { blocks: blocksOf(body).map((b): PlanBlock => (b.kind === 'course' ? { ...b, pairings: [] } : b)) }, rain: null } };
+}
+
+/** A saved group from the library (Groups), as New plan reads it. */
+export interface SavedGroup {
+  id: string;
+  name: string;
+  playerIds: string[];
+}
+
+/**
+ * Groups that cover the stations (RULES R7), filled when a plan is made. Nothing changes for a plan with no groups and no Stations block.
+ * When the plan's groups hold nobody (a template or starter), or a group came out empty after the roster changed, they are filled again:
+ *   from the team's saved groups, when there are two or more and they share no player (they are then the team's default split), in their
+ *   saved order, with anyone in none of them dealt to the smallest group;
+ *   else the roster dealt evenly into the source's number of groups, in the roster's order (the loader's, by last name).
+ * When the groups still hold players, anyone in no group joins the smallest one. Every Stations block then rotates every group it can.
+ */
+export function fillGroups(body: PlanBodyV2, saved: readonly SavedGroup[] = []): PlanBodyV2 {
+  const stationsBlocks = blocksOf(body).filter((b): b is StationsBlock => b.kind === 'stations');
+  if (body.groups.length === 0 && stationsBlocks.length === 0) return body;
+  const players = body.players;
+  const playing = new Set(players);
+  // A rotation has one turn per station, so it can rotate at most as many groups as it has stations.
+  const widest = Math.max(0, ...stationsBlocks.map((b) => b.stations.length));
+  const stale = body.groups.length === 0 || body.groups.some((g) => g.players.length === 0) || (widest > 0 && body.groups.length > widest);
+  let groups: PlanGroup[];
+  if (stale) {
+    const mapped = saved.map((s) => ({ ...s, playerIds: s.playerIds.filter((p) => playing.has(p)) })).filter((s) => s.playerIds.length > 0);
+    const all = mapped.flatMap((s) => s.playerIds);
+    const disjoint = new Set(all).size === all.length;
+    if (mapped.length >= 2 && mapped.length <= Math.min(6, widest || 6) && disjoint) {
+      groups = mapped.map((s, i) => ({ id: `g${i + 1}`, name: letterOf(i), players: [...s.playerIds], savedGroupId: s.id }));
+    } else {
+      const n = Math.min(6, Math.max(2, widest || body.groups.length));
+      groups = splitEvenly(players, n).map((p, i) => ({ id: body.groups[i]?.id ?? `g${i + 1}`, name: body.groups[i]?.name ?? letterOf(i), players: p, savedGroupId: null }));
+    }
+  } else {
+    groups = body.groups.map((g) => ({ ...g, players: [...g.players] }));
+  }
+  const placed = new Set(groups.flatMap((g) => g.players));
+  for (const p of players) {
+    if (placed.has(p)) continue;
+    const smallest = groups.reduce((a, g) => (g.players.length < a.players.length ? g : a), groups[0]!);
+    smallest.players.push(p);
+    placed.add(p);
+  }
+  return syncStations({ ...body, groups });
 }
 
 export const addBlock = (body: PlanBodyV2, block: PlanBlock, at?: number): PlanBodyV2 => {
@@ -246,7 +320,7 @@ export function clockFor(start: string, zone: string, minutes: number): string {
 }
 
 export function blockSub(b: PlanBlock): string {
-  if (b.kind === 'stations') return `${b.stations.length} stations · ${b.groupIds.length} groups · ${b.turnMin} min turns`;
+  if (b.kind === 'stations') return `${b.stations.length} stations · ${b.groupIds.length} groups · ${fmtMinutes(b.turnMin)} turns`;
   if (b.kind === 'course') return `Holes ${b.holeFrom} to ${b.holeTo}`;
   if (b.kind === 'own') return b.place || 'Each player’s own list';
   return b.place || (b.kind === 'team' ? 'Everyone' : '');

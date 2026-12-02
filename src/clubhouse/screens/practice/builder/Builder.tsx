@@ -36,6 +36,8 @@ import { PracticePlanSheet } from '../../coachhelm/plan/sheet/PracticePlanSheet'
 import { toSheetModel } from '../../coachhelm/plan/sheet/plan-sheet-model';
 import { addBlock, addGroup, askWords, takeAskPicks, BLOCK_KINDS, blockDaySegs, blockSub, blocksOf, clockFor, drillSlots, fmtMinutes, ghostsFrom, keepGhost, keyOfDrill, makeBlock, moveBlock, movePlayer, patchBlock, refOf, removeBlock, removeGroup, ribbon, setSlotDrill, splitGroups, STEPS, totalOf, type BuilderStep, type DayKind, type Ghost } from './builder-model';
 import { BankList, BlockFields, kindLabel, NewDrillSheet } from './Sheets';
+import { applyBlockDone, BlockSheet, type BlockDraft, type BlockDone } from './BlockSheet';
+import { haptic } from '../../../lib/haptics';
 import { dropMine, keptMine, restoredDraft, useAutosave, type SaveStatus } from './useAutosave';
 import { DayLegend, DayStrip, type DaySeg } from '../DayStrip';
 
@@ -49,7 +51,8 @@ export interface BuilderPreview {
   ghosts?: PlanPartData;
   kept?: boolean;
   publish?: boolean;
-  sheet?: 'block';
+  /** `block`: the first block open in its sheet; `add`: a new Team block being added; `stations`: a new Stations block in a plan with no groups. */
+  sheet?: 'block' | 'add' | 'stations';
   stale?: boolean;
 }
 
@@ -88,7 +91,15 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   const [body, setBody] = useState<PlanBodyV2>(data.body);
   const [why, setWhy] = useState<Record<string, PlanWhy>>(data.why);
   const [step, setStep] = useState<BuilderStep>(data.step);
-  const [selected, setSelected] = useState<string | null>(preview?.sheet === 'block' ? (blocksOf(data.body)[0]?.id ?? null) : null);
+  const [selected, setSelected] = useState<string | null>(null);
+  // The block sheet's draft (owner, 1 Dec 2026): nothing in it is in the plan until Done. A phone edits every block here; a desk adds here and
+  // edits in its inspector.
+  const [editing, setEditing] = useState<BlockDraft | null>(() => {
+    const first = blocksOf(data.body)[0];
+    if (preview?.sheet === 'block' && first) return { block: first, isNew: false };
+    if (preview?.sheet === 'add' || preview?.sheet === 'stations') return { block: makeBlock(preview.sheet === 'add' ? 'team' : 'stations', data.body, 'preview-new'), isNew: true };
+    return null;
+  });
   const [slot, setSlot] = useState<string | null>(null);
   const [drills, setDrills] = useState<ChBankDrill[]>(data.drills);
   const [bankOpen, setBankOpen] = useState(false);
@@ -157,6 +168,31 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   const slots = useMemo(() => drillSlots(body), [body]);
   const lateIds = useMemo(() => new Set(check.warnings.flatMap((w) => (w.code === 'CH-17106' && w.blockId ? [w.blockId] : []))), [check]);
   const activeBlock = blocks.find((b) => b.id === selected) ?? null;
+  // Per block, what stops a publish or should be looked at, said on its card (the review's list points here too). Running late (CH-17106)
+  // has its own line on the row (RULES R10).
+  const problemsOf = useMemo(() => {
+    const m = new Map<string, { err: boolean; message: string }[]>();
+    for (const [list, err] of [[check.errors, true], [check.warnings, false]] as const) for (const p of list) if (p.blockId && p.code !== 'CH-17106') m.set(p.blockId, [...(m.get(p.blockId) ?? []), { err, message: p.message }]);
+    return m;
+  }, [check]);
+  /** RULES R8: a drill the bank no longer has (archived, or deleted) is kept on its block and said, never dropped. Not said when part of the bank didn't load. */
+  const missingDrill = (b: PlanBlock) => !data.drillsFailed && (b.kind === 'team' ? [b.drill] : b.kind === 'stations' ? b.stations.map((x) => x.drill) : []).some((d) => d && !drillOf.has(keyOfDrill(d)));
+  const leftMin = windowMin != null ? windowMin - total : null;
+  const openNew = (kind: PlanBlock['kind'], at?: number) => setEditing({ block: makeBlock(kind, body, undefined, leftMin), isNew: true, at });
+  const openBlock = (b: PlanBlock) => {
+    if (phone) return setEditing({ block: b, isNew: false });
+    setSelected(b.id);
+    setInspector('block');
+  };
+  const doneBlock = (draft: BlockDraft, done: BlockDone) => {
+    setBody((b) => applyBlockDone(b, draft, done));
+    haptic('success');
+    setEditing(null);
+    if (draft.isNew && !phone) {
+      setSelected(done.block.id);
+      setInspector('block');
+    }
+  };
 
   const editBlock = (id: string, next: PlanBlock) => setBody((b) => patchBlock(b, id, () => next));
 
@@ -166,6 +202,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
     if (!gone) return;
     setBody((b) => removeBlock(b, id));
     setSelected(null);
+    setEditing(null);
     toast({ title: `Deleted ${gone.title}`, code: 'CH-13581', action: { label: 'Undo', run: () => setBody((b) => addBlock(b, gone, at)) } });
   };
   const duplicate = (b: PlanBlock) => {
@@ -474,18 +511,27 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
       label="Add block"
       align="start"
       width={280}
-      items={BLOCK_KINDS.map((k): MenuItem => ({ label: k.label, caption: k.line, icon: KIND_ICON[k.kind], onSelect: () => {
-        const block = makeBlock(k.kind, body);
-        setBody((b) => addBlock(b, block, at));
-        setSelected(block.id);
-        setInspector('block');
-      } }))}
+      items={BLOCK_KINDS.map((k): MenuItem => ({ label: k.label, caption: k.line, icon: KIND_ICON[k.kind], onSelect: () => openNew(k.kind, at) }))}
       trigger={(p) => (
         <button data-ctl="CTL-P017-065" type="button" {...p} className={'ch-prc-add' + (inline ? ' is-between' : '')}>
           <Icon icon={Plus} size={14} /> Add block
         </button>
       )}
     />
+  );
+  /** Adding a block (owner, 1 Dec 2026: no popover over the plan): the five kinds, in a row where the next block goes. Each opens a light sheet. */
+  const addRow = (lead?: string) => (
+    <div className="ch-prc-addrow" role="group" aria-label="Add a block">
+      <span className="ch-prc-addrow__l">{lead ?? 'Add'}</span>
+      <div className="ch-prc-addrow__k">
+        {BLOCK_KINDS.map((k) => (
+          <button data-ctl="CTL-P017-110" key={k.kind} type="button" className="ch-prc-kind" onClick={() => openNew(k.kind)} aria-label={`Add ${k.label.toLowerCase()} block`} title={k.line}>
+            <Icon icon={KIND_ICON[k.kind]} size={15} />
+            {k.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
   const facts = data.facts.length > 0 && (
     <ul className="ch-prc-feat__facts">
@@ -517,7 +563,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   const featureCard = (head: string, cta: string) => (
     <div className="ch-prc-feat" data-ch="builder-helper">
       <h2>{head}</h2>
-      <p>CoachHelm reads the calendar, the last 10 rounds and class times.</p>
+      <p>CoachHelm reads your calendar and the team’s last 10 rounds.</p>
       {facts}
       {helper.k === 'failed' && <p className="ch-prc-feat__fail" role="alert">{helper.line}</p>}
       <Button data-ctl="CTL-P017-068" className="ch-prc-feat__go" onClick={() => startFill()}>
@@ -574,7 +620,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
             </div>
             <span className="ch-prc-gb__s">Suggested</span>
             {g.why?.routine ? (
-              <p>{g.why.note || g.block.note || 'Routine. No claim.'}</p>
+              <p className="ch-num">{g.why.note || g.block.note || wholeFacts(blockSub(g.block))}</p>
             ) : g.why?.because ? (
               <p>
                 <b>Because</b> {g.why.because}
@@ -583,7 +629,8 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
               <p>{g.why?.aim || blockSub(g.block)}</p>
             )}
             <div className="ch-prc-gb__a">
-              <Button data-ctl="CTL-P017-073" variant="primary" size="sm" onClick={() => keep(g)} aria={{ label: `Keep ${g.block.title}` }}>
+              {/* One primary on the fold (Keep all); each row's own keep and skip are quiet (owner, 1 Dec 2026). */}
+              <Button data-ctl="CTL-P017-073" size="sm" onClick={() => keep(g)} aria={{ label: `Keep ${g.block.title}` }}>
                 Keep
               </Button>
               {alts.length > 0 && (
@@ -593,14 +640,15 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
               )}
               <Button data-ctl="CTL-P017-075"
                 size="sm"
-                aria={{ label: `Remove ${g.block.title}` }}
+                variant="ghost"
+                aria={{ label: `Skip ${g.block.title}` }}
                 onClick={() => {
                   const rest = ghosts.filter((x) => x.id !== g.id);
                   setGhosts(rest);
                   if (!rest.length) setHelper({ k: 'dismissed' });
                 }}
               >
-                Remove
+                Skip
               </Button>
             </div>
           </li>
@@ -652,10 +700,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
               <button data-ctl="CTL-P017-077"
                 type="button"
                 className="ch-prc-block__main"
-                onClick={() => {
-                  setSelected(b.id);
-                  setInspector('block');
-                }}
+                onClick={() => openBlock(b)}
               >
                 <span className="ch-prc-block__tm ch-num">{clockFor(data.start, data.zone, start)}</span>
                 <span className="ch-prc-block__t">
@@ -665,6 +710,12 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
                     <span className="ch-num">{wholeFacts(blockSub(b))}</span>
                   </span>
                   {drillNames.length > 0 && <span className="ch-prc-block__d">{wholeFacts(drillNames.join(' · '))}</span>}
+                  {(problemsOf.get(b.id) ?? []).map((p) => (
+                    <span key={p.message} className={'ch-prc-block__warn ch-num' + (p.err ? ' is-error' : '')}>
+                      {p.message}
+                    </span>
+                  ))}
+                  {missingDrill(b) && <span className="ch-prc-block__warn">Archived drill: restore or replace</span>}
                   {/* RULES R10: a block that runs past the end of practice says so on its row. */}
                   {data.end && lateIds.has(b.id) && <span className="ch-prc-slot__w ch-num" data-ch-code="CH-17106">Past {formatWith(new Date(data.end), { hour: 'numeric', minute: '2-digit', timeZone: data.zone }).replace(/\s?[AP]M$/, '')}</span>}
                   {why[b.id]?.because && (
@@ -686,7 +737,6 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
 
   const blocksStep = (
     <>
-      {phone && data.helperOn && blocks.length === 0 && (helper.k === 'idle' || helper.k === 'failed') && featureCard(`Start ${data.dayWord} from your team’s data`, 'Fill the draft')}
       {helperFold}
       {helper.k === 'running' && (
         <Suspense fallback={null}>
@@ -695,13 +745,24 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
       )}
       {ghostList}
       {blocks.length > 0 ? blockCards : ghosts.length === 0 && helper.k !== 'running' && (
-        <div className="ch-prc-card ch-prc-empty">
-          <h2>No blocks yet</h2>
-          <p>{data.helperOn ? 'Add one, or let CoachHelm fill the draft.' : 'Add a block to start the plan.'}</p>
-          {addMenu()}
+        // The blank plan (owner, 1 Dec 2026): a light card that says what to do, the kinds right in it, and CoachHelm as the quiet other way.
+        <div className="ch-prc-card ch-prc-empty" data-ch="builder-empty">
+          <h2>Start with a warm-up</h2>
+          <p className="ch-num">{windowMin ? `${fmtMinutes(windowMin)} to fill. Add blocks in the order the day runs.` : 'Add blocks in the order the day runs.'}</p>
+          {addRow('Add a block')}
+          {data.helperOn && (phone || inspector !== 'coachhelm') && (
+            <div className="ch-prc-empty__helper">
+              <Icon icon={ShipWheel} size={16} />
+              <span>Or let CoachHelm draft it from your calendar and the team’s last 10 rounds.</span>
+              <Button data-ctl="CTL-P017-111" size="sm" variant="ghost" onClick={() => startFill()}>
+                Fill the draft
+              </Button>
+            </div>
+          )}
+          {helper.k === 'failed' && <p className="ch-prc-feat__fail" role="alert">{helper.line}</p>}
         </div>
       )}
-      {blocks.length > 0 && addMenu()}
+      {blocks.length > 0 && addRow()}
     </>
   );
 
@@ -793,7 +854,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
               ) : s.drill ? (
                 <span className="ch-prc-slot__d">A drill that’s not in the bank</span>
               ) : null}
-              {long && <span className="ch-prc-slot__w ch-num" data-ch-code="CH-13180">Drill runs {d.minutes} min; turn is {s.minutes}.</span>}
+              {long && <span className="ch-prc-slot__w ch-num" data-ch-code="CH-13180">Drill runs {fmtMinutes(d.minutes)}; turn is {fmtMinutes(s.minutes)}.</span>}
             </div>
             {s.drill && (
               <Button data-ctl="CTL-P017-082" size="sm" variant="ghost" onClick={() => setBody((b) => setSlotDrill(b, s.id, null))} aria={{ label: `Take the drill off ${s.head}` }}>
@@ -850,11 +911,6 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
         )}
         <div className="ch-prc-strip__a">
           <Button data-ctl="CTL-P017-085" onClick={printIt}>Print</Button>
-          {data.status === 'draft' && (
-            <Button data-ctl="CTL-P017-086" variant="ghost" onClick={() => setAskDelete(true)}>
-              Delete draft
-            </Button>
-          )}
           {/* A Mac's head already holds Publish, on every step: one key, not two. A phone has no head, so its key is here. */}
           {phone && (
             <Button data-ctl="CTL-P017-087" variant="primary" disabled={check.errors.length > 0} onClick={() => setConfirm(true)}>
@@ -864,6 +920,14 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
         </div>
       </section>
       <PracticePlanSheet plan={sheetModel} />
+      {data.status === 'draft' && (
+        // Away from Publish, at the end, and red (owner, 1 Dec 2026): the one key here that takes the plan away.
+        <div className="ch-prc-review__end">
+          <Button data-ctl="CTL-P017-086" variant="ghost" className="ch-prc-destructive" leftIcon={Trash2} feel="warning" onClick={() => setAskDelete(true)}>
+            Delete draft
+          </Button>
+        </div>
+      )}
     </div>
   );
 
@@ -874,11 +938,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
 
   const sheets = (
     <>
-      {phone && activeBlock && (
-        <PracticeSheet open onClose={() => setSelected(null)} title={activeBlock.title || 'Block'} actionLabel="Done" onAction={() => setSelected(null)} actionDisabled={!activeBlock.title.trim()} code="CH-13895" full>
-          <BlockFields block={activeBlock} body={body} onChange={(n) => editBlock(activeBlock.id, n)} onRemove={() => deleteBlock(activeBlock.id)} />
-        </PracticeSheet>
-      )}
+      {editing && <BlockSheet key={editing.block.id} draft={editing} body={body} onCancel={() => setEditing(null)} onDone={(done) => doneBlock(editing, done)} onRemove={() => deleteBlock(editing.block.id)} />}
       <Modal open={bankOpen} title="Add drill" detent={0.8} onClose={() => setBankOpen(false)}>
         {bankNotice}
         <BankList drills={drills} pickLabel="Use" onPick={pickDrill} onNew={() => setNewDrill(true)} />
@@ -1022,7 +1082,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
           {swap && altsOf(swap).map((a) => (
             <button data-ctl="CTL-P017-092" key={a.ref} type="button" className="ch-prc-drill" onClick={() => pickSwap(swap, a.ref)}>
               <b>{a.name}</b>
-              <span className="ch-num">{kindLabel(a.kind)} · {a.min} min · {a.line}</span>
+              <span className="ch-num">{kindLabel(a.kind)} · {fmtMinutes(a.min)} · {a.line}</span>
             </button>
           ))}
         </div>
@@ -1095,7 +1155,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
                 <p className="ch-prc-note">{helper.k === 'running' ? 'CoachHelm is building suggestions on the board.' : 'Kept. Groups next: split the players or use your own.'}</p>
               )
             ) : activeBlock ? (
-              <BlockFields block={activeBlock} body={body} onChange={(n) => editBlock(activeBlock.id, n)} onRemove={() => deleteBlock(activeBlock.id)} />
+              <BlockFields key={activeBlock.id} block={activeBlock} body={body} onChange={(n) => editBlock(activeBlock.id, n)} onSplit={(n) => setBody((b) => splitGroups(b, n))} onRemove={() => deleteBlock(activeBlock.id)} />
             ) : (
               <PracticeFields title={title} body={body} onFocus={(focus) => setBody((b) => ({ ...b, focus }))} onPlace={(place) => setBody((b) => ({ ...b, place }))} />
             )}
