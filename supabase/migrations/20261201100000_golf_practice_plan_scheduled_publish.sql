@@ -12,7 +12,7 @@
 --   (2) A BEFORE UPDATE trigger clears both whenever published_version moves:
 --   a manual publish, Run's shift, Discard edits and the scheduled publish
 --   itself all clear the schedule.
---   (3) golf_practice_plan_set_publish_at(uuid, timestamptz): a team coach sets,
+--   (3) golf_practice_plan_set_publish_at(uuid, timestamptz): a coach sets,
 --   changes or (with null) cancels the time. It refuses a time not in the
 --   future, or at or after the practice's start, a cancelled or all-day
 --   practice, a make-up, and a published plan with no edits to publish. It
@@ -64,8 +64,8 @@
 SET lock_timeout = '3s';
 
 ALTER TABLE public.golf_practice_plans
-  ADD COLUMN IF NOT EXISTS publish_at timestamptz,
-  ADD COLUMN IF NOT EXISTS publish_at_set_by uuid;
+ADD COLUMN IF NOT EXISTS publish_at timestamptz,
+ADD COLUMN IF NOT EXISTS publish_at_set_by uuid;
 
 DO $$
 BEGIN
@@ -99,18 +99,18 @@ BEGIN
 END;
 $$;
 REVOKE ALL ON FUNCTION public.golf_practice_plans_publish_at_clear()
-    FROM PUBLIC, anon, authenticated;
+FROM public, anon, authenticated;
 
 DROP TRIGGER IF EXISTS golf_practice_plans_publish_at_clear
-    ON public.golf_practice_plans;
+ON public.golf_practice_plans;
 CREATE TRIGGER golf_practice_plans_publish_at_clear
 BEFORE UPDATE OF published_version ON public.golf_practice_plans
 FOR EACH ROW EXECUTE FUNCTION public.golf_practice_plans_publish_at_clear();
 
 -- (3) Set, change or cancel (null) the time.
 CREATE OR REPLACE FUNCTION public.golf_practice_plan_set_publish_at(
-  p_plan_id uuid,
-  p_publish_at timestamptz
+    p_plan_id uuid,
+    p_publish_at timestamptz
 )
 RETURNS timestamptz
 LANGUAGE plpgsql
@@ -168,13 +168,15 @@ $$;
 
 -- (4) The cron's publish, as the coach who set the time.
 CREATE OR REPLACE FUNCTION public.golf_practice_plan_publish_scheduled(
-  p_plan_id uuid,
-  p_expected_version integer,
-  p_changes jsonb,
-  p_notified boolean
+    p_plan_id uuid,
+    p_expected_version integer,
+    p_changes jsonb,
+    p_notified boolean
 )
-RETURNS TABLE (published_version integer, published_at timestamptz,
-    document_id uuid, first_publish boolean, recipients jsonb)
+RETURNS TABLE (
+    published_version integer, published_at timestamptz,
+    document_id uuid, first_publish boolean, recipients jsonb
+)
 LANGUAGE plpgsql
 VOLATILE
 SECURITY DEFINER
@@ -213,8 +215,8 @@ $$;
 --   refusal that a retry won't change), and learns who to tell. Only the run
 --   that clears it gets a row, so the coach is told once.
 CREATE OR REPLACE FUNCTION public.golf_practice_plan_clear_publish_at(
-  p_plan_id uuid,
-  p_publish_at timestamptz
+    p_plan_id uuid,
+    p_publish_at timestamptz
 )
 RETURNS uuid
 LANGUAGE sql
@@ -237,16 +239,26 @@ AS $$
   SELECT publish_at_set_by FROM done;
 $$;
 
-REVOKE ALL ON FUNCTION public.golf_practice_plan_set_publish_at(uuid, timestamptz)
-    FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.golf_practice_plan_set_publish_at(
+    uuid, timestamptz
+)
+FROM public, anon;
 GRANT EXECUTE
-    ON FUNCTION public.golf_practice_plan_set_publish_at(uuid, timestamptz)
-        TO authenticated, service_role;
-REVOKE ALL ON FUNCTION public.golf_practice_plan_publish_scheduled(uuid, integer,
-    jsonb, boolean) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.golf_practice_plan_publish_scheduled(uuid,
-    integer, jsonb, boolean) TO service_role;
-REVOKE ALL ON FUNCTION public.golf_practice_plan_clear_publish_at(uuid,
-    timestamptz) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.golf_practice_plan_clear_publish_at(uuid,
-    timestamptz) TO service_role;
+ON FUNCTION public.golf_practice_plan_set_publish_at(uuid, timestamptz)
+TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.golf_practice_plan_publish_scheduled(
+    uuid, integer,
+    jsonb, boolean
+) FROM public, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.golf_practice_plan_publish_scheduled(
+    uuid,
+    integer, jsonb, boolean
+) TO service_role;
+REVOKE ALL ON FUNCTION public.golf_practice_plan_clear_publish_at(
+    uuid,
+    timestamptz
+) FROM public, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.golf_practice_plan_clear_publish_at(
+    uuid,
+    timestamptz
+) TO service_role;
