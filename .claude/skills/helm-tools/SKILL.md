@@ -63,20 +63,22 @@ Chromium alone measures, labelled). Every finding names its tier.
 | Tool | Tier | Engine | Signed in how | Step by step |
 | --- | --- | --- | --- | --- |
 | `playwright-webkit` MCP | W | Playwright WebKit, `iPhone 17 Pro` | Signed out in `.mcp.json`. The audit config (`.claude/audit.mcp.json`) loads `.auth/staging-player.json`, and `playwright-webkit-coach` loads `.auth/staging-coach.json` | 1. Mint the state (below). 2. `browser_navigate` to the staging URL. 3. `browser_snapshot` for structure, `browser_take_screenshot` for the look, `browser_evaluate` for probes. 4. Save files under the run folder, not the repo. |
-| `playwright` MCP | C | Chrome / Chromium | Storage state, or signs in fresh | As above, desktop 1440×932. Label numbers "Chromium". |
+| `playwright` MCP | C | Playwright's Chromium (the repo's build), isolated | Storage state, or signs in fresh | As above, desktop 1440×932. Label numbers "Chromium". |
 | `playwright cli` (`npx --no-install playwright cli`) | W or C | Either (`--browser webkit`) | `state-load` | Long sessions: writes snapshots and screenshots to files and returns paths, so it uses fewer tokens than MCP. `-s <name>` keeps a session. Its skill ships with the installed Playwright: `node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md`. |
 | `safari-native` MCP (`safaridriver --mcp`) | S | Real Safari 27 on the Mac | You sign in once by hand in its window | 1. Nick has turned on Safari > Settings > Developer > "Allow remote automation and external agents". 2. `navigate_to_url`, `set_viewport_size` 402×874. 3. `evaluate_javascript` for probes, INP and LCP. 4. `screenshot`. No frame timing. |
 | Simulator Safari | S | iOS Safari (Mac GPU) | Session minted by the session script | Appium (`npm i -g appium`, `appium driver install xcuitest`), then a WebDriver session with `platformName: iOS`, `appium:automationName: XCUITest`, `browserName: Safari`, `appium:udid`. The first session builds WebDriverAgent (minutes; run it alone). Probes and LCP work through `execute/sync`. Real taps: W3C touch actions in the `NATIVE_APP` context, at the element's CSS point plus the content's top offset (49 pt under the status bar on a 390-wide phone; Safari's bar is at the bottom). They arrive as a trusted `click` with no touch or pointer events, so **no INP here**. INP should come from D (a real tap), but no input has yet given this probe a non-null INP: unverified. Screens: `xcrun simctl io <udid> screenshot`. Video: `recordVideo` (60 fps). |
 | Real iPhone | D | iOS Safari | Nick signs in on the phone | `scripts/phone/` (README there): `wda-start.sh`, then `chunk.sh <plan>` for Animation Hitches mapped to steps. Web Inspector: Mac Safari > Develop > the iPhone > the page > Timelines > Frames. Needs the cable and an unlocked phone. |
-| `chrome-devtools` MCP | C | Chrome, isolated profile | Not signed in (`--isolated`) | Traces (`performance_start_trace` / `stop` / `analyze_insight`), CPU and network throttling, Lighthouse (no performance category). `--autoConnect` to your own Chrome only when Nick says so in that session. |
-| `next-devtools` MCP | n/a | Next dev server | n/a | Runtime errors, routes, logs from a running `next dev`. |
+| `chrome-devtools` MCP | C | Chrome, isolated profile | Not signed in (`--isolated`) | Traces (`performance_start_trace` / `stop` / `analyze_insight`; `ignoreCache` for a cold load), CPU and network throttling, `lighthouse_audit` (`mode: "snapshot"` audits the page as it stands, signed in; `device: "mobile"`; no performance category), memory (`--memoryDebugging`: heap snapshots, `compare_heapsnapshots`, retained-by-context), logpoints (`set_logpoints`). Closer to the phone: `emulate` with `viewport: "402x874x3,mobile,touch"` and an iPhone `userAgent` (still Chromium; no safe areas). Files save under `~/helm-audit-runs/` (`--workspace`). The audit config blocks production URLs. `--autoConnect` to your own Chrome only when Nick says so in that session. |
+| `next-devtools` MCP | n/a | Next dev server | n/a | Runtime errors, routes, logs, compile issues and server-action lookups from a running `next dev` (Next 16 serves its MCP endpoint by default). Telemetry off. |
 
 The user-scope `safari` server on Nick's Mac (community `safari-mcp`) drives
 his own signed-in Safari; it is not the standard. Use `safari-native` for
 tier S.
 
-Extra tools the Playwright servers carry (`--caps vision,devtools
---snapshot-boxes`, in both `.mcp.json` and the audit config):
+Extra tools the Playwright servers carry (`--caps
+vision,devtools,network,storage,testing --snapshot-boxes`, in both `.mcp.json`
+and the audit config; `config/clubhouse/playwright-mcp.json` sets en-US and
+America/New_York like the Clubhouse suite):
 
 - `probe.js` and `safari-vitals.js` are preloaded into every page
   (`--init-script`). Call `window.__chAudit.*` and `window.__chVitals.read()`
@@ -86,10 +88,13 @@ Extra tools the Playwright servers carry (`--caps vision,devtools
 - Every `browser_snapshot` line has `[box=x,y,width,height]` in CSS pixels.
   Overlap, misalignment, overflow past the 402-wide screen and tap targets
   under 44 pt can be read from the snapshot, without a screenshot.
+- Files: the server writes only inside `~/helm-audit-runs/mcp/` and the
+  checkout. Save evidence to `~/helm-audit-runs/mcp/<date>-<task>/<name>`,
+  then move that folder to `~/helm-audit-runs/<date>-<task>/` before you report
+  its path. A bare name lands in the checkout.
 - `browser_start_video` / `browser_video_chapter` / `browser_stop_video`
-  record a WebKit video with a chapter per step: motion evidence for W. Give
-  `filename` an absolute path under `~/helm-audit-runs/`; a bare name lands
-  in the repo root.
+  record a video with a chapter per step. WebKit records at most 25 fps: it
+  shows the sequence, not smoothness (smoothness is tier D).
 - `browser_start_tracing` / `browser_stop_tracing` record a Playwright trace.
   Read it with `npx --no-install playwright trace` (skill:
   `node_modules/playwright-core/lib/tools/skills/playwright-trace/SKILL.md`).
@@ -97,11 +102,22 @@ Extra tools the Playwright servers carry (`--caps vision,devtools
   a screenshot, so a finding points at the thing it means.
 - `browser_mouse_*_xy` click, drag and scroll at coordinates, for canvas and
   gesture surfaces that have no ref.
+- There is no tap tool: `browser_click` is a mouse click, which the motion
+  probe rejects as phone evidence. For a touch, run
+  `await page.getByRole(...).tap()` through `browser_run_code_unsafe`.
+- `browser_route` / `browser_unroute` / `browser_network_state_set` answer a
+  request with an empty list or an error, or take the page offline, in WebKit:
+  empty, error and offline states on the phone engine, without touching data.
+- `browser_emulate_media` with `contrast: "more"` stands in for iOS Increase
+  Contrast; `colorScheme: "dark"` for dark mode.
+- `browser_verify_*` assert an element, text or value, and
+  `browser_cookie_*` / `browser_localstorage_*` read and set storage.
 
 `chrome-devtools` also carries `mock_network` / `remove_network_mock`
-(`--categoryNetworkMocks`). Answer a page's data request with an empty list
-or an error, then shoot the empty and error states without touching data.
-Tier C only.
+(`--categoryNetworkMocks`), the same idea in Chromium.
+
+`npm run lighthouse` (LHCI, public pages) writes its reports to
+`~/helm-audit-runs/<date>-lighthouse/` and uploads nothing.
 
 Probes (`scripts/clubhouse/audit/`, run through `browser_evaluate` /
 `evaluate_javascript`): `probe.js` (layout, overflow, text, targets,

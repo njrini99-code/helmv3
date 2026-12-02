@@ -31,7 +31,8 @@ export default defineConfig({
     locale: 'en-US',
     timezoneId: 'America/New_York',
     colorScheme: 'light',
-    trace: 'retain-on-failure',
+    // A failure's trace keeps the page's DOM, accessibility tree and screen at every step (Playwright 1.63+).
+    trace: { mode: 'retain-on-failure', snapshots: { dom: true, aria: true, screen: true } },
     screenshot: 'only-on-failure',
   },
   projects: [

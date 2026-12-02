@@ -1,0 +1,8 @@
+{
+  "browser": {
+    "contextOptions": {
+      "locale": "en-US",
+      "timezoneId": "America/New_York"
+    }
+  }
+}
