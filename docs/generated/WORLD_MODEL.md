@@ -168,7 +168,7 @@ Golf Round Lifecycle · active · criticality high · owner product
 
 - **Relations:** 2 doc/structurally-evidenced, 28 import-graph-only (weak)
 - **Tables:** `golf_course_edit_history`, `golf_course_tee_edit_history`, `golf_course_tee_holes`, `golf_course_tees`, `golf_demo_sessions`, `golf_round_discards`, `golf_round_live`, `golf_round_live_prefs`, `golf_round_recap_locks`, `golf_round_recap_provenance`, `golf_team_saved_courses`, `helm_private`
-- **RPCs:** `golf_player_private_fields`, `golf_player_profiles`, `golf_set_course_image`, `reclassify_golf_round`, `record_round_coachhelm_terminal_state`, `save_partial_round_atomic`, `submit_round_atomic`
+- **RPCs:** `golf_player_private_fields`, `golf_player_profiles`, `golf_qualifier_corrected_scores`, `golf_qualifier_entrant_names`, `golf_set_course_image`, `reclassify_golf_round`, `record_round_coachhelm_terminal_state`, `save_partial_round_atomic`, `submit_round_atomic`
 - **Test surfaces:** 4
 - **Sentry/admin_events signals:** `course_library`, `round_tracking`
 
@@ -237,8 +237,8 @@ Player Hub · active · criticality high · owner product
 Qualifiers · active · criticality high · owner product
 
 - **Relations:** 1 doc/structurally-evidenced, 8 import-graph-only (weak)
-- **Tables:** `golf_qualifier_exemptions`, `golf_qualifier_round_courses`, `golf_qualifier_rules`
-- **RPCs:** `golf_qualifier_selection_reasons`
+- **Tables:** `golf_qualifier_entry_reasons`, `golf_qualifier_exemptions`, `golf_qualifier_round_courses`, `golf_qualifier_rules`, `golf_qualifier_score_corrections`
+- **RPCs:** `golf_qualifier_selection_reasons`, `golf_set_qualifier_entry_status`
 - **Test surfaces:** 8
 - **Sentry/admin_events signals:** `my_qualifiers`, `qualifiers`
 

@@ -1,5 +1,19 @@
 # P009 — Qualifiers: changelog
 
+## 2026-12-02 — Qualifiers audit: logic fixes, coach corrections, reopen squad, WD/DQ
+
+```text
+Design package: none (controls inside Manage selections and the board)
+PR/commit:      agent/qualifiers-fixes
+Contract IDs:   none new; business rules in RULES.md
+Actions:        reopenQualifierSelection, setQualifierEntryStatus, correctQualifierScore; confirm gains allow_outstanding
+Data impact:    two new tables, three functions (held migration)
+Held items:     20261202090000_golf_qualifier_adjustments.sql
+```
+
+- Mid-play ranking is like with like; the squad freezes at confirm and reopens; WD/DQ and "Left team" leave the field;
+  coaches correct a round with a note. Detail: `changes/2026-12-02-qualifiers-audit-fixes.md`, rules: `RULES.md`.
+
 ## 2026-10-28 — The server decides tie order once
 
 ```text

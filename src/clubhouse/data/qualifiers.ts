@@ -233,12 +233,12 @@ export interface ChQFormData {
   /** The highest round number with a score, which the round count can't go below. */
   minRounds: number;
   /**
-   * The tie rule's store (F-04): `missing` while migration 20261115240000 is held (the rule shown is the default and can't
+   * The tie rule's store (F-04): `missing` if its table is absent (20261115240000, applied 2026-11-16) (the rule shown is the default and can't
    * be changed), `error` when it didn't load (editing it is blocked so a guess can't overwrite it).
    */
   rulesState: 'ok' | 'missing' | 'error';
   /**
-   * Exemptions (F-06): `missing` while migration 20261116100000 is held, `error` when they didn't load, `started` once the
+   * Exemptions (F-06): `missing` if the table is absent (20261116100000, applied 2026-11-16), `error` when they didn't load, `started` once the
    * qualifier is under way (exempting is before it starts; a coach's pick gives a place after). Only `ok` can change them.
    */
   exemptState: 'ok' | 'missing' | 'error' | 'started';

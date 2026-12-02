@@ -270,7 +270,7 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
         {primary && <div className="ch-qf-head__act">{primary}</div>}
         {stage === 2 && writes.reopen && (
           <div className="ch-qf-head__act">
-            <Button variant="secondary" leftIcon={RotateCcw} onClick={() => setReopening(true)}>
+            <Button data-ctl="CTL-P009-069" variant="secondary" leftIcon={RotateCcw} onClick={() => setReopening(true)}>
               Reopen squad
             </Button>
           </div>
@@ -408,7 +408,7 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
               )}
               {canAdjust && (
                 <div className="ch-qfs-pick__act">
-                  <Button size="sm" leftIcon={SlidersHorizontal} onClick={() => setAdjusting('')}>
+                  <Button data-ctl="CTL-P009-070" size="sm" leftIcon={SlidersHorizontal} onClick={() => setAdjusting('')}>
                     Adjust a player
                   </Button>
                 </div>
@@ -567,10 +567,10 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
         description="The players on it are told the squad is being reviewed. Change the picks, then confirm again: every entrant is told the outcome then."
         footer={
           <>
-            <Button variant="ghost" onClick={() => setReopening(false)}>
+            <Button data-ctl="CTL-P009-071" variant="ghost" onClick={() => setReopening(false)}>
               Keep it confirmed
             </Button>
-            <Button variant="primary" feel={null} busy={reopen.pending} onClick={() => void reopen.run()}>
+            <Button data-ctl="CTL-P009-072" variant="primary" feel={null} busy={reopen.pending} onClick={() => void reopen.run()}>
               {reopen.pending ? 'Reopening…' : 'Reopen squad'}
             </Button>
           </>

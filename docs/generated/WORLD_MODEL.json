@@ -3558,6 +3558,12 @@
         ]
       },
       {
+        "id": "golf_qualifier_entry_reasons",
+        "definedIn": [
+          "supabase/migrations/20261202090000_golf_qualifier_adjustments.sql"
+        ]
+      },
+      {
         "id": "golf_qualifier_exemptions",
         "definedIn": [
           "supabase/migrations/20261116100000_golf_qualifier_exemptions.sql"
@@ -3573,6 +3579,12 @@
         "id": "golf_qualifier_rules",
         "definedIn": [
           "supabase/migrations/20261115240000_golf_qualifier_rules.sql"
+        ]
+      },
+      {
+        "id": "golf_qualifier_score_corrections",
+        "definedIn": [
+          "supabase/migrations/20261202090000_golf_qualifier_adjustments.sql"
         ]
       },
       {
@@ -4595,6 +4607,14 @@
         "definedIn": "supabase/migrations/20261025070200_golf_push_holds.sql"
       },
       {
+        "id": "golf_qualifier_corrected_scores",
+        "definedIn": "supabase/migrations/20261202090000_golf_qualifier_adjustments.sql"
+      },
+      {
+        "id": "golf_qualifier_entrant_names",
+        "definedIn": "supabase/migrations/20261202090000_golf_qualifier_adjustments.sql"
+      },
+      {
         "id": "golf_qualifier_selection_reasons",
         "definedIn": "supabase/migrations/20260929200000_golf_qualifier_db_hardening.sql"
       },
@@ -4641,6 +4661,10 @@
       {
         "id": "golf_set_course_image",
         "definedIn": "supabase/migrations/20261016220000_golf_set_course_image.sql"
+      },
+      {
+        "id": "golf_set_qualifier_entry_status",
+        "definedIn": "supabase/migrations/20261202090000_golf_qualifier_adjustments.sql"
       },
       {
         "id": "golf_shot_detail_round_ids",
@@ -19358,6 +19382,30 @@
     },
     {
       "source": "golf_round_lifecycle",
+      "target": "golf_qualifier_corrected_scores",
+      "kind": "feature_rpc",
+      "evidence": [
+        {
+          "kind": "rpc_call",
+          "path": "src/lib/golf/qualifier-adjustments.ts",
+          "anchor": "golf_qualifier_corrected_scores"
+        }
+      ]
+    },
+    {
+      "source": "golf_round_lifecycle",
+      "target": "golf_qualifier_entrant_names",
+      "kind": "feature_rpc",
+      "evidence": [
+        {
+          "kind": "rpc_call",
+          "path": "src/lib/golf/qualifier-adjustments.ts",
+          "anchor": "golf_qualifier_entrant_names"
+        }
+      ]
+    },
+    {
+      "source": "golf_round_lifecycle",
       "target": "golf_round_discards",
       "kind": "feature_table",
       "evidence": [
@@ -24780,6 +24828,17 @@
     },
     {
       "source": "qualifiers",
+      "target": "golf_qualifier_entry_reasons",
+      "kind": "feature_table",
+      "evidence": [
+        {
+          "kind": "migration_schema",
+          "path": "supabase/migrations/20261202090000_golf_qualifier_adjustments.sql"
+        }
+      ]
+    },
+    {
+      "source": "qualifiers",
       "target": "golf_qualifier_exemptions",
       "kind": "feature_table",
       "evidence": [
@@ -24808,6 +24867,17 @@
         {
           "kind": "migration_schema",
           "path": "supabase/migrations/20261115240000_golf_qualifier_rules.sql"
+        }
+      ]
+    },
+    {
+      "source": "qualifiers",
+      "target": "golf_qualifier_score_corrections",
+      "kind": "feature_table",
+      "evidence": [
+        {
+          "kind": "migration_schema",
+          "path": "supabase/migrations/20261202090000_golf_qualifier_adjustments.sql"
         }
       ]
     },
@@ -24845,13 +24915,45 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/app/golf/actions/v3/qualifying.ts",
+          "anchor": "src/lib/golf/qualifier-adjustments"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/coachhelm/v3/qualifying/__tests__/qualifiers-audit-ranking.test.ts",
+          "anchor": "src/lib/golf/qualifier-adjustments"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/qualifying/loader.ts",
           "anchor": "src/lib/golf/qualifier-rules"
         },
         {
           "kind": "import_graph",
+          "path": "src/lib/coachhelm/v3/qualifying/loader.ts",
+          "anchor": "src/lib/golf/qualifier-adjustments"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/coachhelm/v3/qualifying/service.ts",
+          "anchor": "src/lib/golf/qualifier-adjustments"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/lib/golf/qualifier-exemptions.ts",
           "anchor": "src/lib/golf/qualifier-rules"
+        }
+      ]
+    },
+    {
+      "source": "qualifiers",
+      "target": "golf_set_qualifier_entry_status",
+      "kind": "feature_rpc",
+      "evidence": [
+        {
+          "kind": "rpc_call",
+          "path": "src/app/golf/actions/v3/qualifying.ts",
+          "anchor": "golf_set_qualifier_entry_status"
         }
       ]
     },

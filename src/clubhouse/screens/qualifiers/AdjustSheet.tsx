@@ -120,10 +120,10 @@ export function AdjustSheet({
       description="A correction changes this qualifier’s board only; the round as played stays in the player’s history. The player is told."
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button data-ctl="CTL-P009-067" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button
+          <Button data-ctl="CTL-P009-068"
             variant="primary"
             feel={null}
             busy={save.pending}
