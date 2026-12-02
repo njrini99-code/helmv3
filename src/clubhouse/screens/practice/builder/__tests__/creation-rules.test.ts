@@ -86,6 +86,14 @@ describe('R7: groups always cover stations', () => {
     covered(emptied);
   });
 
+  it('ignores more saved groups than the rotation has stations, so no group sits out', () => {
+    const src = PLAN_STARTERS.find((s) => s.id === 'class-day-75')!.body;
+    const saved = ['a', 'b', 'c'].map((id, i) => ({ id, name: id, playerIds: [ROSTER[i]!] }));
+    const made = fillGroups(onRoster(src, ROSTER), saved);
+    expect(made.groups).toHaveLength(2);
+    covered(made);
+  });
+
   it('leaves a plan with no groups and no stations as it is', () => {
     const body = emptyBody('', ROSTER, false);
     expect(fillGroups(body)).toBe(body);

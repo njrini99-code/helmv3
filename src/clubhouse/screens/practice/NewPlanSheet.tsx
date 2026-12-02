@@ -304,10 +304,12 @@ export function NewPlanSheet({ open, onClose, events, copies, roster, zone, now,
             )}
             {helper && (
               <Option on={start === 'ask'} title="Ask CoachHelm" line="It drafts this practice from your team’s numbers. You keep what you like." onPick={() => setStart('ask')}>
-                <div className="ch-prc-ask" role="group" aria-label={`What should ${pickDay.split(',')[0] || 'this practice'} cover?`}>
+                <div className="ch-prc-ask" role="group" aria-labelledby={`${ids}-ask`}>
+                  <b id={`${ids}-ask`} className="ch-prc-ask__h">What should {pickDay.split(',')[0] || 'this practice'} cover?</b>
                   <div className="ch-prc-ask__q">
                     <span>How long</span>
                     <Segmented label="How long" block value={length != null ? String(length) : ''} options={lengths.map((m) => ({ value: String(m), label: fmtMinutes(m) }))} onChange={(v) => setAskMin(Number(v))} />
+                    <small className="ch-num">{isNew ? `The practice runs ${words.time}.` : event?.minutes ? `Your calendar has ${event.detail.split(' · ')[0]}.` : 'This practice has no end time on the calendar.'}</small>
                   </div>
                   <div className="ch-prc-ask__q">
                     <span>Work on · pick any</span>

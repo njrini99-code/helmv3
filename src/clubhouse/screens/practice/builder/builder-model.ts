@@ -110,16 +110,18 @@ export function fillGroups(body: PlanBodyV2, saved: readonly SavedGroup[] = []):
   if (body.groups.length === 0 && stationsBlocks.length === 0) return body;
   const players = body.players;
   const playing = new Set(players);
-  const stale = body.groups.length === 0 || body.groups.some((g) => g.players.length === 0);
+  // A rotation has one turn per station, so it can rotate at most as many groups as it has stations.
+  const widest = Math.max(0, ...stationsBlocks.map((b) => b.stations.length));
+  const stale = body.groups.length === 0 || body.groups.some((g) => g.players.length === 0) || (widest > 0 && body.groups.length > widest);
   let groups: PlanGroup[];
   if (stale) {
     const mapped = saved.map((s) => ({ ...s, playerIds: s.playerIds.filter((p) => playing.has(p)) })).filter((s) => s.playerIds.length > 0);
     const all = mapped.flatMap((s) => s.playerIds);
     const disjoint = new Set(all).size === all.length;
-    if (mapped.length >= 2 && disjoint) {
-      groups = mapped.slice(0, 6).map((s, i) => ({ id: `g${i + 1}`, name: letterOf(i), players: [...s.playerIds], savedGroupId: s.id }));
+    if (mapped.length >= 2 && mapped.length <= Math.min(6, widest || 6) && disjoint) {
+      groups = mapped.map((s, i) => ({ id: `g${i + 1}`, name: letterOf(i), players: [...s.playerIds], savedGroupId: s.id }));
     } else {
-      const n = Math.min(6, Math.max(2, body.groups.length || Math.max(0, ...stationsBlocks.map((b) => b.stations.length))));
+      const n = Math.min(6, Math.max(2, widest || body.groups.length));
       groups = splitEvenly(players, n).map((p, i) => ({ id: body.groups[i]?.id ?? `g${i + 1}`, name: body.groups[i]?.name ?? letterOf(i), players: p, savedGroupId: null }));
     }
   } else {

@@ -67,13 +67,16 @@ afterEach(() => {
 
 /** One primary action a screen: Review used to draw Publish in the head and again in its own strip on a Mac. */
 describe('the builder’s Review step has one Publish key', () => {
-  it('on a Mac it is the head’s: Review’s strip keeps Print and Delete draft only', () => {
+  it('on a Mac it is the head’s: Review’s strip keeps Print only, and Delete draft is red at the end, away from it', () => {
     show();
     const publish = screen.getAllByRole('button', { name: 'Publish' });
     expect(publish).toHaveLength(1);
     expect(publish[0]!.closest('.ch-prb-head')).not.toBeNull();
     const strip = screen.getByRole('region', { name: 'Before you publish' });
-    expect(within(strip).getAllByRole('button').map((b) => b.textContent)).toEqual(['Print', 'Delete draft']);
+    expect(within(strip).getAllByRole('button').map((b) => b.textContent)).toEqual(['Print']);
+    const del = screen.getByRole('button', { name: 'Delete draft' });
+    expect(del.closest('.ch-prc-review__end')).not.toBeNull();
+    expect(del.className).toMatch(/ch-prc-delete/);
   });
   it('on a phone there is no head, so it is the strip’s', () => {
     room.phone = true;
