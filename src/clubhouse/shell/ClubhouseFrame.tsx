@@ -28,6 +28,7 @@ import { TopBar } from './TopBar';
 import { OfflineBanner } from './OfflineBanner';
 import { AccountSheet } from './AccountSheet';
 import { ReportProblemHost } from './ReportProblem';
+import { SendSuggestionHost } from './SendSuggestion';
 import { CommandLayer } from './command/CommandLayer';
 import { SectionStrip } from './SectionStrip';
 import { SectionSwitchProvider, useSectionSwitch } from './section-switch';
@@ -243,6 +244,8 @@ export function ClubhouseFrame({
                       <AccountSheet pathname={pathname} role={role} user={{ name: userData.name, teamName: userData.teamName ?? null, headCoach: shell.viewerIsHeadCoach ?? false }} teamSwitch={teamSwitch} />
                       {/* Report a problem (CH-1912): the one sheet the account menu, the account sheet and the palette open. */}
                       <ReportProblemHost role={role} pathname={pathname} search={search} />
+                      {/* Send a suggestion (CH-1913): emailed to the owners with who sent it, opened from the same three places. */}
+                      <SendSuggestionHost role={role} pathname={pathname} search={search} />
                       {/* The iPhone app's pull to refresh (CH-1909); nothing in a browser. */}
                       <PullToRefresh pathname={pathname} />
                       {/* The iPhone app's push ask, once, at a calm moment (CH-1911); nothing in a browser. */}
