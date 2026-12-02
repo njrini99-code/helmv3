@@ -216,6 +216,18 @@ export function noteSignalTrail(message: string): void {
   }
 }
 
+/**
+ * The failure trail as it stands, oldest first: a copy, at most the last 12 steps. Report a problem (shell/ReportProblem.tsx)
+ * sends it with the person's report; reading it changes nothing. Never throws.
+ */
+export function readSignalTrail(): string[] {
+  try {
+    return state.trail.slice(-TRAIL_MAX);
+  } catch {
+    return [];
+  }
+}
+
 /** One envelope the route's schema accepts, or null when what was sent can't make one. */
 function build(p: Pending, config: Config): ChSignal | null {
   const { input } = p;

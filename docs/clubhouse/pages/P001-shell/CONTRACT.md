@@ -149,6 +149,7 @@ one read fails (10614, `EmptyState size="page" tone="danger"`).
 | 10615 | CH-1270 | `DELIVER_NOW_IN_THE_BELL_IS_REFUSED` | Deliver now in the bell is refused (P-10) |
 | 10616 | CH-1271 | `A_PLAYERS_PUSHES_ARE_HELD_FOR_CLASS` | A player's pushes are held for class (P-10) |
 | 10617 | CH-1004 | `OPENING_OR_CLEARING_A_NOTIFICATION_THE_SERVER` | Opening or clearing a notification: the server did not keep the read (it answered `success: false`, or the call failed) |
+| 10618 | CH-1005 | `REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED` | Report a problem (CH-1912) didn't send: Sentry refused it, didn't answer in 12 seconds, or isn't there, or the device is offline |
 | 10690 | CH-1290 | `A_ROUTE_FAILS_TO_LOAD_WHILE_THE` | A route fails to load (a transient or load error) while the device is offline (GAP-S-05, GAP-S-30, GAP-S-35) |
 
 ## 07 — Network / offline
@@ -179,6 +180,7 @@ remain four seconds and errors eight seconds.
 | 10704 | CH-1905 | `SOMEONE_PRESSES_TRY_AGAIN_ON_A_NOTICE` | Someone presses Try again on a notice, or on a page that didn't load, while offline |
 | 10705 | CH-1909 | `IN_THE_IPHONE_APP_PULLING_A_PHONE` | In the iPhone app, pulling a phone page down from its top |
 | 10706 | CH-1910 | `TWO_NOTICES_ABOUT_THE_SAME_THING_IN` | Two notices about the same thing in a row (Conversation muted, then Notifications back on) |
+| 10707 | CH-1912 | `SOMEONE_PICKS_REPORT_A_PROBLEM_THE_DESKS` | Someone picks Report a problem: the desk's account menu (beside Help), the phone's account sheet (under Help) or the command palette (an action, found by "report", "bug", "wrong", "broken") |
 | 10790 | CH-1990 | `A_SAVE_STILL_HASNT_ANSWERED_AFTER_20` | A save still hasn’t answered after 20 seconds (GAP-S-31) |
 | 10791 | CH-1991 | `SOMEONE_PRESSED_CANCEL_ON_CH_1990_OR` | Someone pressed Cancel on CH-1990, or presses Save again while that stopped save is still out |
 
@@ -360,7 +362,7 @@ on the phone, and every phone key reaching 44 by 44, the search field included
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 11801 | CH-1801 | `THE_FIRST_TAB_ON_ANY_PAGE_OFFERS` | The first Tab on any page offers "Skip to content", which jumps past the navigation to the page |
-| 11802 | CH-1802 | `THE_PHONE_MORE_SHEET_IS_MODAL_FOCUS` | The phone account sheet (the section strip's last pill; once the More sheet) is modal: focus moves in without scrolling, Tab stays inside, Esc closes it and focus returns to the section title without scrolling. It holds who you are, the coach's team switch, Help and Sign out. The underlying page stays stationary until the full exit completes |
+| 11802 | CH-1802 | `THE_PHONE_MORE_SHEET_IS_MODAL_FOCUS` | The phone account sheet (the section strip's last pill; once the More sheet) is modal: focus moves in without scrolling, Tab stays inside, Esc closes it and focus returns to the section title without scrolling. It holds who you are, the coach's team switch, Help, Report a problem (CH-1912) and Sign out. The underlying page stays stationary until the full exit completes |
 | 11803 | CH-1803 | `THE_CURRENT_PAGE_IS_MARKED_IN_THE` | The current page is marked in the sidebar and tab bar; the sidebar and its navigation are named landmarks; breadcrumbs mark the current page |
 | 11804 | CH-1804 | `TOASTS_ARE_ANNOUNCED_CONFIRMATIONS_POLITELY_ERRORS_RIGHT` | Toasts are announced: confirmations politely, errors right away |
 | 11805 | CH-1805 | `THE_BELL_PANEL_IS_A_DIALOG_IT` | The bell panel is a dialog: it takes focus on open, Esc closes it, and the filter menu works by keyboard |

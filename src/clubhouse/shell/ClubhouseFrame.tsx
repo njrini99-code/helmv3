@@ -27,6 +27,7 @@ import { RailToggle } from './RailToggle';
 import { TopBar } from './TopBar';
 import { OfflineBanner } from './OfflineBanner';
 import { AccountSheet } from './AccountSheet';
+import { ReportProblemHost } from './ReportProblem';
 import { CommandLayer } from './command/CommandLayer';
 import { SectionStrip } from './SectionStrip';
 import { SectionSwitchProvider, useSectionSwitch } from './section-switch';
@@ -240,6 +241,8 @@ export function ClubhouseFrame({
                       {/* Desktop only: Cmd K's palette, G-then-letter jumps, / and ? (shell/command). */}
                       <CommandLayer role={role} features={shell} pathname={pathname} userId={userData.userId} teamId={userData.teamId ?? null} />
                       <AccountSheet pathname={pathname} role={role} user={{ name: userData.name, teamName: userData.teamName ?? null, headCoach: shell.viewerIsHeadCoach ?? false }} teamSwitch={teamSwitch} />
+                      {/* Report a problem (CH-1912): the one sheet the account menu, the account sheet and the palette open. */}
+                      <ReportProblemHost role={role} pathname={pathname} search={search} />
                       {/* The iPhone app's pull to refresh (CH-1909); nothing in a browser. */}
                       <PullToRefresh pathname={pathname} />
                       {/* The iPhone app's push ask, once, at a calm moment (CH-1911); nothing in a browser. */}

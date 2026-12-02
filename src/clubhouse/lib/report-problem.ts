@@ -1,0 +1,130 @@
+'use client';
+
+import * as Sentry from '@sentry/nextjs';
+import { maskEmails, redactEventPii } from '@/lib/observability/redact-pii';
+import { readSignalTrail } from './signal';
+import { pageForPath } from './signal-page';
+import { routeForPath } from './signal-route';
+
+/**
+ * Report a problem (CH-1912): what the person says went wrong, sent to Sentry as user feedback with the screen they were
+ * on and the last steps they took, for the errors telemetry can't see (a wrong number, a confusing screen, a tap that
+ * "didn't work"). The sheet is shell/ReportProblem.tsx.
+ *
+ * Players may be minors, so nothing here names the person: no name, no email, no contact field. The text is their own,
+ * with any email address in it masked as the app's Sentry events are (redact-pii.ts), and capped. The opaque user id the
+ * app already sets on every Sentry event (use-auth.ts) is the only thing kept from the scope's user.
+ *
+ * Feedback is not an error event, so the app's `beforeSend` (instrumentation-client.ts) never sees it: the masking, the
+ * address with its query dropped and the `ui` tag the Bridge's views search are all applied here instead, on a scope of
+ * this send's own. Never throws: every way it can fail resolves `false`.
+ */
+
+/** The longest report kept, after masking. The field stops at the same length. */
+export const REPORT_MAX = 2000;
+/** The last steps sent with a report, and the longest one. */
+export const REPORT_TRAIL_MAX = 12;
+const TRAIL_ITEM_MAX = 120;
+/** How long a send waits for Sentry to say it arrived before the sheet says it didn't. */
+export const REPORT_TIMEOUT_MS = 12_000;
+
+/** The text that is sent: trimmed, every email address masked, then cut to REPORT_MAX (masking can lengthen it). */
+export function reportMessage(text: string): string {
+  return maskEmails(String(text).trim()).slice(0, REPORT_MAX);
+}
+
+/** The steps that are sent: the last 12, each masked and cut short. */
+export function reportTrail(steps: readonly string[] = readSignalTrail()): string[] {
+  return steps.slice(-REPORT_TRAIL_MAX).map((s) => maskEmails(String(s)).slice(0, TRAIL_ITEM_MAX));
+}
+
+export interface ReportPlace {
+  role: 'coach' | 'player';
+  pathname: string;
+  search: string;
+}
+
+/** The tags a report carries: the UI, the role, the Bridge page and the screen (signal-page.ts, signal-route.ts). */
+export function reportTags({ role, pathname, search }: ReportPlace): Record<string, string> {
+  const tags: Record<string, string> = { ui: 'clubhouse', role, page: pageForPath(pathname, search, role), surface: 'shell.report' };
+  const route = routeForPath(pathname, search);
+  if (route) tags.route = route;
+  return tags;
+}
+
+/** The scope's user, down to the opaque id: never a name, an email, a username or an address. */
+function idOnly(user: unknown): { id: string } | undefined {
+  const id = user && typeof user === 'object' ? (user as { id?: unknown }).id : undefined;
+  return typeof id === 'string' || typeof id === 'number' ? { id: String(id) } : undefined;
+}
+
+/** What the scope's processor does to the feedback event before it leaves: the work `beforeSend` does for an error. */
+export function scrubReportEvent<T extends Sentry.Event>(event: T): T {
+  const user = idOnly(event.user);
+  if (user) event.user = user;
+  else delete event.user;
+  if (event.request) {
+    if (event.request.url) event.request.url = event.request.url.replace(/[?#].*$/, '');
+    delete event.request.cookies;
+    delete event.request.query_string;
+  }
+  const feedback = event.contexts?.feedback as { name?: unknown; contact_email?: unknown; url?: unknown } | undefined;
+  if (feedback) {
+    delete feedback.name;
+    delete feedback.contact_email;
+    if (typeof feedback.url === 'string') feedback.url = feedback.url.replace(/[?#].*$/, '');
+  }
+  return redactEventPii(event);
+}
+
+/**
+ * Sends one report. Resolves true once Sentry has accepted it, false when it can't be sent (no Sentry here, the send
+ * refused or not answered in REPORT_TIMEOUT_MS). Session replay, when it is recording, links itself (includeReplay).
+ */
+export async function sendProblemReport(text: string, place: ReportPlace, timeoutMs = REPORT_TIMEOUT_MS): Promise<boolean> {
+  let finish: (ok: boolean) => void = () => undefined;
+  try {
+    const message = reportMessage(text);
+    if (!message) return false;
+    const client = Sentry.getClient();
+    if (!client || typeof client.on !== 'function') return false;
+    const tags = reportTags(place);
+    const steps = reportTrail();
+    let eventId: string | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stop: (() => void) | undefined;
+    // Listening before the send, so an answer that comes back at once is not missed.
+    const arrived = new Promise<boolean>((resolve) => {
+      let done = false;
+      finish = (ok) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        try {
+          stop?.();
+        } catch {
+          // Nothing to stop.
+        }
+        resolve(ok);
+      };
+    });
+    timer = setTimeout(() => finish(false), timeoutMs);
+    stop = client.on('afterSendEvent', (event, response) => {
+      if (!eventId || event.event_id !== eventId) return;
+      const status = (response as { statusCode?: number } | undefined)?.statusCode;
+      finish(typeof status === 'number' && status >= 200 && status < 300);
+    });
+    Sentry.withScope((scope) => {
+      // Only this send: the shell's own scope keeps its tags and user as they were.
+      scope.setContext('clubhouse_trail', { steps, count: steps.length });
+      scope.addEventProcessor((event) => (event.type === 'feedback' ? scrubReportEvent(event) : event));
+      eventId = Sentry.captureFeedback({ message, source: 'api', url: place.pathname, tags }, { includeReplay: true }, scope);
+    });
+    if (!eventId) finish(false);
+    return await arrived;
+  } catch {
+    // The listener and the timer go with it: nothing is left waiting.
+    finish(false);
+    return false;
+  }
+}
