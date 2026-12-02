@@ -80,21 +80,23 @@ export async function PracticeHomeRoute({ newPlan, template, event }: { newPlan?
     if (load.status === 'failed') return failed('Practice');
     return <PlayerPracticeHome data={load.data} />;
   }
-  const load = await loadCoachPracticeHome(team.teamId);
+  // New plan starts from the team's templates and fills groups from its saved ones (RULES R3, R7): both are read with the page, and
+  // either failing only takes its own starts away (the sheet says so for templates), never the page.
+  const [load, saved, groups] = await Promise.all([loadCoachPracticeHome(team.teamId), loadTemplates(team.teamId), loadGroups(team.teamId)]);
   if (load.status === 'unavailable') return OFF;
   if (load.status === 'failed') return failed('Practice');
+  const templates = saved.status === 'ready' ? saved.data.filter((t) => t.kind === 'session').map((t) => ({ id: t.id, name: t.name, minutes: t.minutes, body: t.body })) : [];
+  const savedGroups = groups.status === 'ready' ? groups.data.groups.map((g) => ({ id: g.id, name: g.name, playerIds: g.playerIds })) : [];
   // Use on a template: New plan opens with it as the start. An unknown one just opens New plan; one whose read failed
   // opens New plan too, and the sheet says the template didn't load (GAP-S-37) instead of starting blank unsaid.
   const starter = template ? PLAN_STARTERS.find((t) => t.id === template) : undefined;
-  let from: { name: string; body: PlanBodyV2 } | null = starter ? { name: starter.name, body: starter.body } : null;
-  let templateFailed = false;
+  let from: { name: string; body: PlanBodyV2; minutes?: number | null } | null = starter ? { name: starter.name, body: starter.body, minutes: starter.minutes } : null;
+  const templateFailed = saved.status === 'failed';
   if (template && !starter) {
-    const saved = await loadTemplates(team.teamId);
-    templateFailed = saved.status === 'failed';
     const hit = saved.status === 'ready' ? saved.data.find((t) => t.id === template) : undefined;
-    if (hit) from = { name: hit.name, body: hit.body };
+    if (hit) from = { name: hit.name, body: hit.body, minutes: hit.minutes };
   }
-  return <PracticeHome data={load.data} openNew={!!newPlan} newEvent={event ?? null} template={from} templateFailed={templateFailed} />;
+  return <PracticeHome data={load.data} openNew={!!newPlan} newEvent={event ?? null} template={from} templateFailed={templateFailed && !!template && !starter} templates={templates} templatesFailed={templateFailed} savedGroups={savedGroups} />;
 }
 
 /** GAP-R-08: one read of a plan or a drill per request, shared by the page and its tab title (generateMetadata). */

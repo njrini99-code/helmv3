@@ -2,10 +2,11 @@
 
 import { Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useId, useRef, useState } from 'react';
-import { createGolfEvent } from '@/app/golf/actions/calendar-events';
-import { copyPlanBody, savePracticePlan } from '@/app/golf/actions/practice-plans';
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { copyPlanBody } from '@/app/golf/actions/practice-plans';
+import { createPracticePlan } from '@/app/golf/actions/practice-create';
 import type { PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
+import { offsetMinutesFor } from '@/lib/golf/timezone';
 import type { ChPracticeEvent } from '../../data/practice-home-shape';
 import { PracticeSheet } from './PracticeSheet';
 import { wholeFacts } from './facts';
@@ -15,58 +16,150 @@ import { useToast } from '../../ui/Toast';
 import { chReport } from '../../lib/track';
 import { TERMS } from '../../lib/glossary';
 import { Segmented } from '../../ui/Segmented';
-import { copyBody, emptyBody, fmtMinutes, leaveAskPicks, lengthChoices } from './builder/builder-model';
+import { Select } from '../../ui/Select';
+import { copyBody, emptyBody, fillGroups, fmtMinutes, leaveAskPicks, lengthChoices, onRoster, totalOf, type SavedGroup } from './builder/builder-model';
 import { newRequestId } from '../../data/recruiting-shape';
-import { isoDay } from '../../lib/dates';
+import { formatWallClock, isoDay } from '../../lib/dates';
 import { DateField } from '../../ui/DateField';
 import { TimeField } from '../../ui/TimeField';
-import { defaultNewPractice, NEW_PRACTICE_TITLE, newPracticeEvent, newPracticeMinutes, newPracticeProblem, newPracticeWords, withStart, type NewPractice } from './new-practice';
+import { PLAN_STARTERS } from './starters';
+import { defaultNewPractice, defaultStart, lengthGap, newPracticeEvent, newPracticeMinutes, newPracticeProblem, newPracticeWords, planTitle, repeatFor, weekdayOf, withLength, withStart, type NewPractice, type PlanCopy, type StartKind } from './new-practice';
 
 /** What to work on: the parts of the game a coach names. Nothing is picked for them; no pick leaves it to the team's numbers. */
 const WORK_ON = ['Putting', TERMS.shortGame.long, 'Approach', 'Off the tee', 'On the course', 'Pressure'];
 
+/** The starts a caller can open the sheet on (first run's cards); `copy` is Repeat. */
 export type NewPlanStart = 'blank' | 'copy' | 'ask' | 'template';
-type Start = NewPlanStart;
 /** "Which practice" set to one the sheet makes. */
 const NEW = 'new';
+/** A template handed over by the Templates page's Use. */
+const PASSED = 'passed';
 
-function Option({ on, title, line, disabled, onPick }: { on: boolean; title: string; line: string; disabled?: boolean; onPick: () => void }) {
+interface Source {
+  id: string;
+  name: string;
+  minutes: number | null;
+  body: PlanBodyV2;
+}
+
+function Option({ on, title, line, disabled, onPick, children }: { on: boolean; title: string; line?: string; disabled?: boolean; onPick: () => void; children?: ReactNode }) {
   return (
-    <button data-ctl="CTL-P017-033" type="button" className={'ch-prc-opt' + (on ? ' is-on' : '')} role="radio" aria-checked={on} disabled={disabled} onClick={onPick}>
-      <span className="ch-prc-opt__t">
-        <b className="ch-num">{title}</b>
-        <span className="ch-num">{wholeFacts(line)}</span>
-      </span>
-      <span className="ch-prc-opt__r" aria-hidden="true">
-        {on && <Icon icon={Check} size={14} />}
-      </span>
-    </button>
+    <div className={'ch-prc-opt-w' + (on ? ' is-on' : '')}>
+      <button data-ctl="CTL-P017-033" type="button" className={'ch-prc-opt' + (on ? ' is-on' : '')} role="radio" aria-checked={on} disabled={disabled} onClick={onPick}>
+        <span className="ch-prc-opt__t">
+          <b className="ch-num">{title}</b>
+          {line && <span className="ch-num">{wholeFacts(line)}</span>}
+        </span>
+        <span className="ch-prc-opt__r" aria-hidden="true">
+          {on && <Icon icon={Check} size={14} />}
+        </span>
+      </button>
+      {on && children && <div className="ch-prc-opt__more">{children}</div>}
+    </div>
   );
 }
 
+/** The closest starter to a practice's window, so the starter offered first fits the day. */
+const closestStarter = (window: number | null | undefined) => (window ? [...PLAN_STARTERS].sort((a, b) => Math.abs(a.minutes - window) - Math.abs(b.minutes - window))[0]! : PLAN_STARTERS[0]!);
+
 /**
- * New plan (S-PRC.new-pick and S-BLD.new-sheet): which practice, then where it starts. Create saves the first draft and opens the builder.
- * Ask CoachHelm saves an empty plan and opens the builder filling: its suggestions wait there, and nothing joins the plan until kept.
- * With no practice to plan, or on "A new practice", the sheet asks the day, start, end and place (Q7, owner, 12 Nov: New plan creates
- * the practice itself): Create puts it on the calendar through the Calendar's own create, then plans it.
- * `preview`: a press closes the sheet and reaches no server.
+ * New plan (owner, 1 Dec 2026: "the logic of creation is not great"; RULES R1 to R7). One sheet, two taps from Practice to an open builder:
+ *   Practice. The next practice on the calendar with no plan, as one line with Change (R1). Change lists the others and "A new practice",
+ *   whose day and times start on the next weekday; its end follows the source's length (R4).
+ *   Start from, in the rules' order (R3): Repeat a recent plan (the last on the same weekday, else the last), a team template, Ask CoachHelm,
+ *   a GolfHelm starter, Blank. The sheet opens on Repeat when there is a past plan, else on CoachHelm.
+ *   A plan longer than the practice says so before Create, with "Extend the practice to 6:15" or "Fit it later" (R4).
+ * Create is one server call (`createPracticePlan`, R2): the practice and its plan are made together or not at all. The plan is titled from
+ * its source (R5), starts on today's roster (R6) and its groups cover every station (R7). `preview`: a press closes the sheet and reaches no server.
  */
-export function NewPlanSheet({ open, onClose, events, copies, roster, zone, now, initialEvent, initialStart, preview = false, template = null, templateFailed = false }: { /** First run's three starts open the sheet on the one picked. */ initialStart?: NewPlanStart; template?: { name: string; body: PlanBodyV2 } | null; /** Use on a saved template whose read failed (GAP-S-37): the sheet says so instead of opening on another start unsaid. */ templateFailed?: boolean; open: boolean; onClose: () => void; events: ChPracticeEvent[]; copies: Array<{ id: string; label: string }>; roster: string[]; /** The team's zone: a new practice's day and times are its wall clock. */ zone: string; /** Today, for the new practice's default day; the clock's when omitted. */ now?: Date; initialEvent?: string | null; preview?: boolean }) {
+export function NewPlanSheet({ open, onClose, events, copies, roster, zone, now, initialEvent, initialStart, preview = false, template = null, templateFailed = false, templates = [], templatesFailed = false, savedGroups = [], helper = true }: {
+  open: boolean;
+  onClose: () => void;
+  events: ChPracticeEvent[];
+  copies: PlanCopy[];
+  roster: string[];
+  /** The team's zone: a new practice's day and times are its wall clock. */
+  zone: string;
+  /** Today, for the new practice's default day; the clock's when omitted. */
+  now?: Date;
+  initialEvent?: string | null;
+  /** First run's three starts open the sheet on the one picked. */
+  initialStart?: NewPlanStart;
+  preview?: boolean;
+  /** Use on a template (Templates page): the sheet opens on it. */
+  template?: { name: string; body: PlanBodyV2; minutes?: number | null } | null;
+  /** Use on a saved template whose read failed (GAP-S-37): the sheet says so instead of opening on another start unsaid. */
+  templateFailed?: boolean;
+  /** The team's own session templates (R3's second start). */
+  templates?: Array<{ id: string; name: string; minutes: number | null; body: PlanBodyV2 }>;
+  templatesFailed?: boolean;
+  /** The team's saved groups, which fill a plan's groups when they split the team (R7). */
+  savedGroups?: SavedGroup[];
+  /** CoachHelm can draft for this team. */
+  helper?: boolean;
+}) {
   const router = useRouter();
   const toast = useToast();
   const ids = useId();
+  const [today] = useState(() => isoDay(now ?? new Date(), zone));
+  // R1: the next practice that has no plan, first; "A new practice" only when there is none.
   const firstOpen = events.find((e) => !e.allDay)?.id ?? null;
   const [eventId, setEventId] = useState<string>(initialEvent ?? firstOpen ?? NEW);
-  const [start, setStart] = useState<Start>(template ? 'template' : initialStart && initialStart !== 'template' ? initialStart : 'ask');
-  const [copyId, setCopyId] = useState<string | null>(copies[0]?.id ?? null);
+  const [changing, setChanging] = useState(false);
+  const [draft, setDraft] = useState<NewPractice>(() => defaultNewPractice(now ?? new Date(), zone));
+  const [endSet, setEndSet] = useState(false);
+
+  const isNew = eventId === NEW;
+  const event = isNew ? null : (events.find((e) => e.id === eventId) ?? null);
+  const day = isNew ? draft.date : (event?.date ?? null);
+
+  // The sources (R3), in their order.
+  const teamTemplates: Source[] = useMemo(() => {
+    const own = templates.map((t) => ({ id: t.id, name: t.name, minutes: t.minutes ?? totalOf(t.body), body: t.body }));
+    const passedIsStarter = template && PLAN_STARTERS.some((s) => s.name === template.name);
+    return template && !passedIsStarter && !own.some((t) => t.name === template.name) ? [{ id: PASSED, name: template.name, minutes: template.minutes ?? totalOf(template.body), body: template.body }, ...own] : own;
+  }, [templates, template]);
+  const passedStarter = template ? PLAN_STARTERS.find((s) => s.name === template.name) : undefined;
+  const repeatDefault = repeatFor(copies, day ? weekdayOf(day) : null);
+
+  const firstStart = (): StartKind => {
+    if (passedStarter) return 'starter';
+    if (template) return 'template';
+    if (initialStart === 'copy' && copies.length) return 'repeat';
+    if (initialStart === 'blank' || initialStart === 'ask') return initialStart;
+    return defaultStart({ copies: copies.length, helper });
+  };
+  const [start, setStart] = useState<StartKind>(firstStart);
+  const [copyId, setCopyId] = useState<string | null>(null);
+  const [templateId, setTemplateId] = useState<string | null>(null);
+  const [starterId, setStarterId] = useState<string | null>(passedStarter?.id ?? null);
+  const copy = copies.find((c) => c.id === copyId) ?? repeatDefault;
+  const teamTemplate = teamTemplates.find((t) => t.id === templateId) ?? teamTemplates[0] ?? null;
+  const practiceWindow = isNew ? newPracticeMinutes(draft) : event?.minutes;
+  const starter = PLAN_STARTERS.find((s) => s.id === starterId) ?? closestStarter(practiceWindow);
+
+  // Ask CoachHelm's two questions. The length starts on the practice's window; what to work on starts empty.
+  const lengths = lengthChoices(practiceWindow);
+  const [askMin, setAskMin] = useState<number | null>(null);
+  const [areas, setAreas] = useState<string[]>([]);
+  const length = askMin != null && lengths.includes(askMin) ? askMin : practiceWindow ? lengths[lengths.length - 1]! : null;
+
+  // The source's length and name (R4, R5).
+  const sourceMin = start === 'repeat' ? (copy?.minutes ?? null) : start === 'template' ? (teamTemplate?.minutes ?? null) : start === 'starter' ? starter.minutes : start === 'ask' && isNew ? length : null;
+  const sourceName = start === 'repeat' ? (copy?.title ?? copy?.label.split(' · ')[0] ?? null) : start === 'template' ? (teamTemplate?.name ?? null) : start === 'starter' ? starter.name : null;
+  const title = planTitle(start, { name: sourceName, areas: start === 'ask' ? areas : [] });
+
+  // A new practice's end follows the source until the coach sets it (R4).
+  const practice = isNew && !endSet ? withLength(draft, sourceMin) : draft;
+  const words = newPracticeWords(practice);
+  const problem = isNew ? newPracticeProblem(practice) : null;
+  const gap = !isNew && start !== 'ask' && start !== 'blank' ? lengthGap(sourceMin, event?.minutes, event?.clock ? { clock: event.clock } : null) : null;
+  const [fit, setFit] = useState<'extend' | 'later'>('later');
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [today] = useState(() => isoDay(now ?? new Date(), zone));
-  const [draft, setDraft] = useState<NewPractice>(() => defaultNewPractice(now ?? new Date(), zone));
-  // The practice this sheet put on the calendar. A plan that then fails keeps it: Create again plans it and makes no second one.
-  const [made, setMade] = useState<{ id: string; practice: NewPractice } | null>(null);
-  // One request id per set of contents, as the Calendar's editor keeps: a reply lost after the server stored the practice
-  // sends the same id again, and the server makes it once.
+  // One request id per practice the sheet makes, as the Calendar's editor keeps: a reply lost after the server made it sends the same
+  // id again, and the server answers with what it made (R2).
   const attempt = useRef<{ sig: string; id: string } | null>(null);
   const requestIdFor = (payload: unknown) => {
     const sig = JSON.stringify(payload);
@@ -74,52 +167,40 @@ export function NewPlanSheet({ open, onClose, events, copies, roster, zone, now,
     attempt.current = { sig, id: newRequestId() };
     return attempt.current.id;
   };
-  const isNew = eventId === NEW;
-  const event = isNew ? null : (events.find((e) => e.id === eventId) ?? null);
-  const practice = made?.practice ?? draft;
-  const words = newPracticeWords(practice);
-  const problem = isNew && !made ? newPracticeProblem(draft) : null;
-  // Ask CoachHelm's two questions (S-BLD.new-sheet). The length starts on the practice's window; what to work on starts empty.
-  const practiceMin = isNew ? newPracticeMinutes(practice) : event?.minutes;
-  const lengths = lengthChoices(practiceMin);
-  const [minutes, setMinutes] = useState<number | null>(null);
-  const [areas, setAreas] = useState<string[]>([]);
-  const length = minutes != null && lengths.includes(minutes) ? minutes : practiceMin ? lengths[lengths.length - 1]! : null;
-  const asking = start === 'ask' && (isNew || (!!event && !event.allDay));
-  const dayWord = isNew ? words.day.split(',')[0]! : (event?.label.split(',')[0] ?? 'this practice');
   const set = (patch: Partial<NewPractice>) => setDraft((d) => ({ ...d, ...patch }));
 
-  /** The practice the plan goes on: the picked one, or the new one, put on the calendar first unless it already is. */
-  const target = async (): Promise<{ id: string; title: string; place: string } | null> => {
-    if (!isNew) return event ? { id: event.id, title: event.title, place: event.place } : null;
-    if (made) return { id: made.id, title: NEW_PRACTICE_TITLE, place: made.practice.place.trim() };
-    const single = newPracticeEvent(draft, zone, roster);
-    const res = await createGolfEvent({ ...single, requestId: requestIdFor(single) });
-    if (!res.success) {
-      setError(res.error);
-      return null;
+  /** The body the plan starts with: the source on today's roster (R6), its groups filled (R7), at the practice's place. */
+  const bodyFor = async (place: string): Promise<{ body: PlanBodyV2 } | { error: string }> => {
+    const at = (b: PlanBodyV2): PlanBodyV2 => ({ ...b, place: (place || b.place).slice(0, 80) });
+    if (start === 'repeat') {
+      if (!copy) return { error: 'Pick a plan to repeat.' };
+      // The copy is read before anything is written: a plan that can't be copied puts no practice on the calendar.
+      const read = await copyPlanBody({ planId: copy.id });
+      if (!read.success) return { error: read.error ?? 'That plan couldn’t be copied.' };
+      return { body: fillGroups(at(copyBody(read.body, roster)), savedGroups) };
     }
-    setMade({ id: res.data.eventId, practice: draft });
-    return { id: res.data.eventId, title: NEW_PRACTICE_TITLE, place: draft.place.trim() };
+    if (start === 'template' || start === 'starter') {
+      const src = start === 'template' ? teamTemplate?.body : starter.body;
+      if (!src) return { error: 'Pick a template.' };
+      return { body: fillGroups(at(onRoster(src, roster)), savedGroups) };
+    }
+    return { body: emptyBody(place, roster, false) };
   };
 
   const create = async () => {
-    if (!isNew && !event) return;
+    if (!isNew && (!event || event.allDay)) return;
     if (preview) return onClose();
     if (problem) return setError(problem);
     setBusy(true);
     setError(null);
     try {
-      // The copy is read before anything is written: a plan that can't be copied puts no practice on the calendar.
-      const copied = start === 'copy' && copyId ? await copyPlanBody({ planId: copyId }) : null;
-      if (start === 'copy' && !copied?.success) {
-        setError(copied?.error ?? 'That plan couldn’t be copied.');
-        return;
-      }
-      const on = await target();
-      if (!on) return;
-      const body = start === 'template' && template ? { ...template.body, place: on.place.slice(0, 80), players: [...roster] } : copied?.success ? copyBody(copied.body, roster) : emptyBody(on.place, roster, false);
-      const res = await savePracticePlan({ eventId: on.id, expectedVersion: null, title: on.title, step: 'blocks', body });
+      const place = isNew ? practice.place.trim() : (event?.place ?? '');
+      const made = await bodyFor(place);
+      if ('error' in made) return setError(made.error);
+      const extend = gap?.over && gap.extendTo && fit === 'extend' && event?.date && event.clock ? { startDate: event.date, startTime: event.clock, endTime: gap.extendTo, timezoneOffset: offsetMinutesFor(event.date, event.clock, zone) ?? undefined } : undefined;
+      const single = isNew ? newPracticeEvent(practice, zone) : null;
+      const on = single ? { practice: single, requestId: requestIdFor(single) } : { eventId: event!.id, ...(extend ? { extend } : {}) };
+      const res = await createPracticePlan({ on, title, body: made.body, roster });
       if (!res.success) {
         if (res.stale) {
           toast({ title: 'Another coach already started a plan for this practice', code: 'CH-13580' });
@@ -128,118 +209,150 @@ export function NewPlanSheet({ open, onClose, events, copies, roster, zone, now,
           return;
         }
         setError(res.unavailable ? 'Practice plans aren’t on for your team yet.' : res.error);
-        // A practice made just now is on the calendar either way: the page reads it again, so New plan lists it next time.
-        if (isNew) router.refresh();
         return;
       }
+      if (res.extendError) toast({ tone: 'error', title: res.extendError });
+      else if (res.invitationsError) toast({ title: res.invitationsError });
       if (start === 'ask') leaveAskPicks(res.planId, { minutes: length, areas });
       router.push(`/golf/dashboard/practice/plan/${res.planId}/edit${start === 'ask' ? '?fill=1' : ''}`);
     } catch (err) {
       chReport(err, { surface: 'practice.new', action: 'practice.createPlan', severity: 'high' });
-      setError('That didn’t go through. Try again.');
+      setError('That didn’t go through. Nothing was made. Try again.');
     } finally {
       setBusy(false);
     }
   };
 
-  const when = `${ids}-when`;
   const help = `${ids}-help`;
+  const pickLine = isNew ? `${words.time}${practice.place.trim() ? ` · ${practice.place.trim()}` : ''} · New practice` : (event?.detail ?? '');
+  const pickDay = isNew ? words.day : (event?.label ?? '');
+  const disabled = (isNew ? !!problem : !event || event.allDay) || (start === 'repeat' && !copy) || (start === 'template' && !teamTemplate);
   return (
-    <PracticeSheet open={open} onClose={onClose} title="New plan" actionLabel={asking ? 'Build plan' : 'Create plan'} full onAction={() => void create()} actionDisabled={(isNew ? !!problem : !event || event.allDay) || (start === 'copy' && !copyId)} busy={busy} code="CH-13395">
+    <PracticeSheet open={open} onClose={onClose} title="New plan" actionLabel={start === 'ask' ? 'Build plan' : 'Create plan'} full onAction={() => void create()} actionDisabled={disabled} busy={busy} code="CH-13395">
       <div className="ch-prc-new">
         {error && (
           <p className="ch-prc-new__err" role="alert">
             {error}
           </p>
         )}
-        {events.length > 0 && (
-          <>
-            <h3>Which practice</h3>
-            <div className="ch-prc-grp" role="radiogroup" aria-label="Which practice">
-              {events.map((e) => (
-                <Option key={e.id} on={e.id === eventId} title={e.label} line={e.allDay ? 'Give this practice a start and end time to plan it.' : `${e.detail} · no plan yet`} disabled={e.allDay || !!made} onPick={() => setEventId(e.id)} />
-              ))}
-              <Option on={isNew} title="A new practice" line="Pick the day and time. It goes on the calendar." onPick={() => setEventId(NEW)} />
+        <section className="ch-prc-new__sec" aria-labelledby={`${ids}-p`}>
+          <h3 id={`${ids}-p`}>Practice</h3>
+          <div className="ch-prc-pick">
+            <div className="ch-prc-pick__row">
+              <span className="ch-prc-pick__t">
+                <b className="ch-num">{pickDay}</b>
+                <span className="ch-num">{wholeFacts(pickLine)}</span>
+              </span>
+              <button type="button" className="ch-prc-pick__chg" aria-expanded={changing} aria-controls={`${ids}-which`} onClick={() => setChanging((v) => !v)}>
+                {changing ? 'Done' : 'Change'}
+              </button>
             </div>
-          </>
-        )}
-        {isNew &&
-          (made ? (
-            <p className="ch-prc-new__made ch-num">
-              On the calendar: {words.day} · {words.time}
+            {changing && (
+              <div id={`${ids}-which`} className="ch-prc-pick__more">
+                {events.length > 0 && (
+                  <div className="ch-prc-grp" role="radiogroup" aria-label="Which practice">
+                    {events.map((e) => (
+                      <Option key={e.id} on={e.id === eventId} title={e.label} line={e.allDay ? 'Give this practice a start and end time to plan it.' : `${e.detail} · no plan yet`} disabled={e.allDay} onPick={() => { setEventId(e.id); setChanging(false); }} />
+                    ))}
+                    <Option on={isNew} title="A new practice" line="Pick the day and time. It goes on the calendar." onPick={() => setEventId(NEW)} />
+                  </div>
+                )}
+                {isNew && (
+                  <div className="ch-prc-when" role="group" aria-label="When">
+                    <div className="ch-field ch-prc-when__day">
+                      <span className="ch-field__label">Day</span>
+                      <DateField label="Day" row value={draft.date} min={today} today={today} onChange={(v) => v && set({ date: v })} />
+                    </div>
+                    <div className="ch-field">
+                      <span className="ch-field__label">Starts</span>
+                      <TimeField label="Starts" value={practice.start} onChange={(v) => v && setDraft((d) => withStart(d, v))} />
+                    </div>
+                    <div className="ch-field">
+                      <span className="ch-field__label">Ends</span>
+                      <TimeField label="Ends" value={practice.end} aria-invalid={problem ? true : undefined} aria-describedby={help} onChange={(v) => { if (!v) return; setEndSet(true); setDraft((d) => ({ ...d, end: v })); }} />
+                    </div>
+                    <p id={help} className={'ch-field__help ch-prc-when__wide ch-num' + (problem ? ' is-error' : '')}>
+                      {problem ?? `${fmtMinutes(newPracticeMinutes(practice) ?? 0)}. It goes on the calendar with the plan.`}
+                    </p>
+                    <div className="ch-field ch-prc-when__wide">
+                      <label htmlFor={`${ids}-place`} className="ch-field__label">
+                        Place <span className="ch-field__opt">Optional</span>
+                      </label>
+                      <input id={`${ids}-place`} className="ch-input" value={draft.place} maxLength={200} autoComplete="off" placeholder="e.g. Lakeside range" onChange={(e) => set({ place: e.target.value })} />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="ch-prc-new__sec" aria-labelledby={`${ids}-s`}>
+          <h3 id={`${ids}-s`}>Start from</h3>
+          {templateFailed && !template && <RefreshNotice code="CH-13286" title="Your template didn’t load" body="Pick another way to start, or try again." />}
+          <div className="ch-prc-grp" role="radiogroup" aria-label="Start from">
+            {copies.length > 0 && copy && (
+              <Option on={start === 'repeat'} title={`Repeat ${copy.title ?? copy.label.split(' · ')[0]}`} line={`${copy.label.split(' · ').slice(1).join(' · ')}${copy.minutes ? ` · ${fmtMinutes(copy.minutes)}` : ''}`} onPick={() => setStart('repeat')}>
+                {copies.length > 1 && <Select label="Which plan" value={copy.id} options={copies.map((c) => ({ value: c.id, label: c.label }))} onChange={setCopyId} />}
+                <small className="ch-prc-opt__note">Blocks, drills and groups, on today’s roster.</small>
+              </Option>
+            )}
+            {teamTemplates.length > 0 && teamTemplate && (
+              <Option on={start === 'template'} title="Team template" line={`${teamTemplate.name}${teamTemplate.minutes ? ` · ${fmtMinutes(teamTemplate.minutes)}` : ''}`} onPick={() => setStart('template')}>
+                {teamTemplates.length > 1 && <Select label="Which template" value={teamTemplate.id} options={teamTemplates.map((t) => ({ value: t.id, label: t.name }))} onChange={setTemplateId} />}
+              </Option>
+            )}
+            {helper && (
+              <Option on={start === 'ask'} title="Ask CoachHelm" line="It drafts this practice from your team’s numbers. You keep what you like." onPick={() => setStart('ask')}>
+                <div className="ch-prc-ask" role="group" aria-label={`What should ${pickDay.split(',')[0] || 'this practice'} cover?`}>
+                  <div className="ch-prc-ask__q">
+                    <span>How long</span>
+                    <Segmented label="How long" block value={length != null ? String(length) : ''} options={lengths.map((m) => ({ value: String(m), label: fmtMinutes(m) }))} onChange={(v) => setAskMin(Number(v))} />
+                  </div>
+                  <div className="ch-prc-ask__q">
+                    <span>Work on · pick any</span>
+                    <div className="ch-pills" role="group" aria-label="Work on">
+                      {WORK_ON.map((a) => {
+                        const on = areas.includes(a);
+                        return (
+                          <button data-ctl="CTL-P017-034" key={a} type="button" className="ch-pill" aria-pressed={on} onClick={() => setAreas((list) => (on ? list.filter((x) => x !== a) : [...list, a]))}>
+                            {a}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <small>{areas.length ? 'CoachHelm builds around these and says why for each block.' : 'Pick none and CoachHelm goes by your team’s numbers.'}</small>
+                  </div>
+                </div>
+              </Option>
+            )}
+            <Option on={start === 'starter'} title="GolfHelm starter" line={`${starter.name} · ${fmtMinutes(starter.minutes)}`} onPick={() => setStart('starter')}>
+              <Select label="Which starter" value={starter.id} options={PLAN_STARTERS.map((s) => ({ value: s.id, label: `${s.name} · ${fmtMinutes(s.minutes)}` }))} onChange={setStarterId} />
+              <small className="ch-prc-opt__note">{starter.line}.</small>
+            </Option>
+            <Option on={start === 'blank'} title="Blank" line="Add blocks yourself." onPick={() => setStart('blank')} />
+          </div>
+          {templatesFailed && !templateFailed && <p className="ch-prc-new__quiet">Your team’s templates didn’t load, so they aren’t listed.</p>}
+        </section>
+
+        {gap && (
+          <section className={'ch-prc-gap' + (gap.over ? ' is-over' : '')} aria-label="Length" data-ch-code="CH-17106">
+            <p className="ch-num">
+              This plan is {fmtMinutes(gap.plan)}; the practice is {fmtMinutes(gap.window)}.{gap.over ? '' : ' The rest stays open.'}
             </p>
-          ) : (
-            <>
-              <h3 id={when}>When</h3>
-              <div className="ch-prc-when" role="group" aria-labelledby={when}>
-                <div className="ch-field ch-prc-when__day">
-                  <span className="ch-field__label">Day</span>
-                  <DateField label="Day" row value={draft.date} min={today} today={today} onChange={(v) => v && set({ date: v })} />
-                </div>
-                <div className="ch-field">
-                  <span className="ch-field__label">Starts</span>
-                  <TimeField label="Starts" value={draft.start} onChange={(v) => v && setDraft((d) => withStart(d, v))} />
-                </div>
-                <div className="ch-field">
-                  <span className="ch-field__label">Ends</span>
-                  <TimeField label="Ends" value={draft.end} aria-invalid={problem ? true : undefined} aria-describedby={help} onChange={(v) => v && set({ end: v })} />
-                </div>
-                <p id={help} className={'ch-field__help ch-prc-when__wide ch-num' + (problem ? ' is-error' : '')}>
-                  {problem ?? `${fmtMinutes(practiceMin ?? 0)}. It goes on the calendar with the plan.`}
-                </p>
-                <div className="ch-field ch-prc-when__wide">
-                  <label htmlFor={`${ids}-place`} className="ch-field__label">
-                    Place <span className="ch-field__opt">Optional</span>
-                  </label>
-                  <input id={`${ids}-place`} className="ch-input" value={draft.place} maxLength={200} autoComplete="off" placeholder="e.g. Lakeside range" onChange={(e) => set({ place: e.target.value })} />
-                </div>
+            {gap.over && (
+              <div className="ch-prc-grp" role="radiogroup" aria-label="Fit the plan">
+                {gap.extendTo && <Option on={fit === 'extend'} title={`Extend the practice to ${formatWallClock(gap.extendTo)}`} line="The calendar tells everyone on it." onPick={() => setFit('extend')} />}
+                <Option on={fit === 'later' || !gap.extendTo} title="Fit it later" line="Trim blocks in the builder. Publishing warns while it runs over." onPick={() => setFit('later')} />
               </div>
-            </>
-          ))}
-        <h3>Start from</h3>
-        {templateFailed && !template && <RefreshNotice code="CH-13286" title="Your template didn’t load" body="Pick another way to start, or try again." />}
-        <div className="ch-prc-grp" role="radiogroup" aria-label="Start from">
-          {template && <Option on={start === 'template'} title={template.name} line="Template. Groups stay empty until you fill them" onPick={() => setStart('template')} />}
-          <Option on={start === 'blank'} title="Blank" line="Add blocks yourself" onPick={() => setStart('blank')} />
-          {copies.length > 0 && <Option on={start === 'copy'} title="Copy a past practice" line="Keeps blocks, drills and groups" onPick={() => setStart('copy')} />}
-          <Option on={start === 'ask'} title="Ask CoachHelm" line="It drafts from your team’s data. You keep what you like." onPick={() => setStart('ask')} />
-        </div>
-        {asking && (
-          <>
-            <h3 id="ch-prc-ask-h">What should {dayWord} cover?</h3>
-            <div className="ch-prc-ask" role="group" aria-labelledby="ch-prc-ask-h">
-              <div className="ch-prc-ask__q">
-                <span id="ch-prc-ask-len">How long</span>
-                <Segmented label="How long" block value={length != null ? String(length) : ''} options={lengths.map((m) => ({ value: String(m), label: fmtMinutes(m) }))} onChange={(v) => setMinutes(Number(v))} />
-                <small className="ch-num">{isNew ? `The practice runs ${words.time}.` : event?.minutes ? `Your calendar has ${event.detail.split(' · ')[0]}.` : 'This practice has no end time on the calendar.'}</small>
-              </div>
-              <div className="ch-prc-ask__q">
-                <span>Work on · pick any</span>
-                <div className="ch-pills" role="group" aria-label="Work on">
-                  {WORK_ON.map((a) => {
-                    const on = areas.includes(a);
-                    return (
-                      <button data-ctl="CTL-P017-034" key={a} type="button" className="ch-pill" aria-pressed={on} onClick={() => setAreas((list) => (on ? list.filter((x) => x !== a) : [...list, a]))}>
-                        {a}
-                      </button>
-                    );
-                  })}
-                </div>
-                <small>{areas.length ? 'CoachHelm builds around these and says why for each block.' : 'Pick none and CoachHelm goes by your team’s numbers.'}</small>
-              </div>
-            </div>
-          </>
+            )}
+          </section>
         )}
-        {start === 'copy' && (
-          <>
-            <h3>Which plan</h3>
-            <div className="ch-prc-grp" role="radiogroup" aria-label="Which plan">
-              {copies.map((c) => (
-                <Option key={c.id} on={c.id === copyId} title={c.label} line="Own work lines and pairings stay behind" onPick={() => setCopyId(c.id)} />
-              ))}
-            </div>
-          </>
-        )}
+
+        <p className="ch-prc-new__sum ch-num">
+          Plan: <b>{title}</b>
+          {isNew ? ' · goes on the calendar as Practice' : ''}
+        </p>
       </div>
     </PracticeSheet>
   );

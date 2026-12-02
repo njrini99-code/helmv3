@@ -77,13 +77,14 @@ describe('the builder’s plan edits', () => {
     expect((blocksOf(next)[1] as StationsBlock).stations.map((s) => s.drill?.id ?? null)).toEqual([null, 'x', null]);
   });
 
-  it('a copy leaves own-work lines and pairings behind, and players who left', () => {
-    const own = { ...makeBlock('own', body(), 'o'), lines: { p1: 'Wedges' } } as PlanBodyV2['variants']['main']['blocks'][number];
+  // RULES R6 (1 Dec 2026) replaced "own-work lines stay behind": a copy keeps the lines of players still on the team and drops the rest.
+  it('a copy keeps own-work lines for players still on the team, leaves pairings behind, and drops players who left', () => {
+    const own = { ...makeBlock('own', body(), 'o'), lines: { p1: 'Wedges', gone: 'Driver' } } as PlanBodyV2['variants']['main']['blocks'][number];
     const course = { ...makeBlock('course', body(), 'c'), pairings: [{ teeMin: 0, players: ['p1'] }] } as PlanBodyV2['variants']['main']['blocks'][number];
     const source = { ...splitGroups(addBlock(addBlock(body(), own), course), 2) };
     const copy = copyBody(source, ['p1', 'p2']);
     const [o, c] = blocksOf(copy);
-    expect(o!.kind === 'own' && o!.lines).toEqual({});
+    expect(o!.kind === 'own' && o!.lines).toEqual({ p1: 'Wedges' });
     expect(c!.kind === 'course' && c!.pairings).toEqual([]);
     expect(copy.players).toEqual(['p1', 'p2']);
     expect(copy.groups.flatMap((g) => g.players).sort()).toEqual(['p1', 'p2']);
@@ -106,7 +107,8 @@ describe('suggestions', () => {
   it('nothing joins the plan until kept, and a suggestion can’t collide with a block the coach made', () => {
     const plan = addBlock(body(), makeBlock('team', body(), 'd1'));
     const ghosts = ghostsFrom(draft);
-    expect(totalOf(plan)).toBe(30);
+    // A plan's first Team block is a 15-minute Warm-up (1 Dec 2026; was a 30-minute "Team block").
+    expect(totalOf(plan)).toBe(15);
     const kept = keepGhost(plan, {}, ghosts[0]!, draftBody);
     expect(blocksOf(kept.body).map((b) => b.id)).toEqual(['d1', 'g-d1']);
     expect(kept.why['g-d1']?.aim).toBe('Warm');
