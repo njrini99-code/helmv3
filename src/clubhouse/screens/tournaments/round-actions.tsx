@@ -265,7 +265,7 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
         <Button data-ctl="CTL-P016-153" variant="secondary" size="sm" disabled={rows.length >= 40} onClick={() => setRows((rs) => [...rs, { id: null, name: '', rounds: Array.from({ length: n }, () => ''), place: '', tied: false }])}>
           Add a team
         </Button>
-        <button data-ctl="CTL-P016-154" type="submit" hidden />
+        <button data-ctl="CTL-P016-154" type="submit" aria-label="Save the field" hidden />
       </form>
     </Modal>
   );

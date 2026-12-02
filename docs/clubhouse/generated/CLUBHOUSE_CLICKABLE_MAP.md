@@ -2795,7 +2795,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P016-151 257 `input` "Tied" (type=checkbox)
 - CTL-P016-152 259 `Button` "Remove" (button, onClick)
 - CTL-P016-153 265 `Button` "Add a team" (button, onClick)
-- CTL-P016-154 268 `button` "(no label)" (button)
+- CTL-P016-154 268 `button` "Save the field" (button)
 - CTL-P016-155 304 `Button` "Reopen results" (button, onClick)
 - CTL-P016-156 308 `Button` "Mark official" (button, onClick)
 
