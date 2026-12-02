@@ -14,6 +14,7 @@ import { Switch } from '../../ui/Switch';
 import { useToast } from '../../ui/Toast';
 import { chReport } from '../../lib/track';
 import { useChPhone } from '../../lib/use-phone';
+import { ScheduledLine } from './ScheduledPublish';
 
 export interface ChPlanStatus {
   planId: string;
@@ -24,6 +25,8 @@ export interface ChPlanStatus {
   seen: { names: string[]; of: number } | null;
   /** RULES R19: "Published by Coach Lin, Tue, Dec 1, 4:12 PM" (or "Published Tue, …" when the publisher can't be read). */
   publishedLine?: string | null;
+  /** A scheduled publish (RULES F6): when, and the team's zone to say it in. */
+  schedule?: { at: string; zone: string } | null;
 }
 
 /**
@@ -105,6 +108,7 @@ export function CoachPlanBar({ status, after = null }: { status: ChPlanStatus; a
       </div>
       {/* A published plan's line is who sent it; the sentence that repeats "Published" is still read aloud. */}
       <p className={state.key === 'live' ? 'ch-sr-only' : undefined}>{state.line}</p>
+      {status.schedule && <ScheduledLine planId={status.planId} at={status.schedule.at} zone={status.schedule.zone} />}
       {by && (
         <p className="ch-prc-planbar__by ch-num" data-ch="published-by">
           {by}

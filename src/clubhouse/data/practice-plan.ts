@@ -186,7 +186,7 @@ export async function loadCoachPlan(planId: string): Promise<PlanPageLoad> {
     draftOver: end ? Math.max(0, Math.ceil((draftEnd - end.getTime()) / 60_000)) : 0,
     roster: { out: out.map((id) => ({ id, name: ctx.names.get(id) || 'A player' })), missing: gaps.missing.length, ungrouped: gaps.ungrouped.length },
     names: ctx.names,
-    status: { planId, title: row.title ?? 'Practice plan', version: row.version, status: row.status === 'published' ? 'published' : 'draft', edited: editedAfterPublish(row), seen, publishedLine: row.status === 'published' ? state : null },
+    status: { planId, title: row.title ?? 'Practice plan', version: row.version, status: row.status === 'published' ? 'published' : 'draft', edited: editedAfterPublish(row), seen, publishedLine: row.status === 'published' ? state : null, schedule: row.publish_at ? { at: row.publish_at, zone } : null },
   };
   return { status: 'ready', coach, formatFailed, plan: sheet(body) };
 }

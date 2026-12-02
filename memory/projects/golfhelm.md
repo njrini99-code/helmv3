@@ -729,6 +729,7 @@ src/lib/coachhelm/
 - `src/app/golf/actions/practice-library.ts`
 - `src/app/golf/actions/practice-plans.ts`
 - `src/app/golf/actions/practice-publish.ts`
+- `src/app/golf/actions/practice-schedule.ts`
 - `src/app/golf/actions/practice-scores.ts`
 - `src/app/golf/actions/push-notifications.ts`
 - `src/app/golf/actions/qualifier-actions.ts`

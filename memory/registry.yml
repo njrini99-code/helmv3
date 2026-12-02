@@ -1229,6 +1229,8 @@ features:
         - src/app/golf/actions/practice-create.ts
         - src/app/golf/actions/practice-publish.ts
         - src/app/golf/actions/practice-library.ts
+        - src/app/golf/actions/practice-schedule.ts
+        - src/app/api/cron/practice-scheduled-publish/**
       services:
         - src/lib/supabase/**
         - src/lib/golf/nav-registry.ts

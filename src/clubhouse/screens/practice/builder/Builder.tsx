@@ -41,6 +41,7 @@ import { applyBlockDone, BlockSheet, type BlockDraft, type BlockDone } from './B
 import { haptic } from '../../../lib/haptics';
 import { dropMine, keptMine, restoredDraft, useAutosave, type SaveStatus } from './useAutosave';
 import { DayLegend, DayStrip, type DaySeg } from '../DayStrip';
+import { PublishAtOption } from '../ScheduledPublish';
 
 const HelperSession = lazy(() => import('./HelperSession'));
 
@@ -1027,6 +1028,7 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
             </dl>
           )}
           <p className="ch-prc-note">You get {PUBLISH_HOLD_MS / 1000} seconds to undo before anyone is told.</p>
+          {data.publishAt !== undefined && <PublishAtOption planId={data.planId} start={data.start} zone={data.zone} publishAt={data.publishAt} held={!!publishHeld || publishing} onDone={() => setConfirm(false)} />}
         </div>
       </Modal>
       <PracticeSheet open={!!moving} onClose={() => setMoving(null)} title="Practice time" actionLabel="Save" onAction={() => setMoveAsk(true)} actionDisabled={!moving?.start}>
