@@ -35,7 +35,7 @@ import type { PlanPartData } from '../../coachhelm/plan/PlanCard';
 import { printPlan } from '../../coachhelm/plan/PrintPlan';
 import { PracticePlanSheet } from '../../coachhelm/plan/sheet/PracticePlanSheet';
 import { toSheetModel } from '../../coachhelm/plan/sheet/plan-sheet-model';
-import { addBlock, addGroup, askWords, takeAskPicks, BLOCK_KINDS, blockDaySegs, blockSub, blocksOf, clockFor, drillSlots, fmtMinutes, ghostsFrom, keepGhost, keyOfDrill, makeBlock, moveBlock, movePlayer, patchBlock, refOf, removeBlock, removeGroup, ribbon, setSlotDrill, splitGroups, STEPS, totalOf, type BuilderStep, type DayKind, type Ghost } from './builder-model';
+import { addBlock, addGroup, askWords, takeAskPicks, BLOCK_KINDS, blockDaySegs, blockSub, blocksOf, clockFor, drillSlots, fmtMinutes, ghostsFrom, keepGhost, keyOfDrill, makeBlock, moveBlock, movePlayer, patchBlock, refOf, removeBlock, removeGroup, restoreGroup, ribbon, setSlotDrill, splitGroups, STEPS, totalOf, type BuilderStep, type DayKind, type Ghost } from './builder-model';
 import { BankList, BlockFields, kindLabel, NewDrillSheet } from './Sheets';
 import { applyBlockDone, BlockSheet, type BlockDraft, type BlockDone } from './BlockSheet';
 import { haptic } from '../../../lib/haptics';
@@ -208,6 +208,12 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
     setSelected(null);
     setEditing(null);
     toast({ title: `Deleted ${gone.title}`, code: 'CH-13581', action: { label: 'Undo', run: () => setBody((b) => addBlock(b, gone, at)) } });
+  };
+  /** No confirm: Undo puts the group back as it was, its name, place and players (owner, 2 Dec 2026). */
+  const dropGroup = (id: string, name: string) => {
+    const before = body.groups;
+    setBody((b) => removeGroup(b, id));
+    toast({ title: `Group ${name} removed`, code: 'CH-13583', action: { label: 'Undo', run: () => setBody((b) => restoreGroup(b, before, id)) } });
   };
   const duplicate = (b: PlanBlock) => {
     const at = blocks.findIndex((x) => x.id === b.id);
@@ -792,7 +798,7 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
             <span className="ch-prc-disc" aria-hidden="true">{g.name}</span>
             <b>Group {g.name}</b>
             <span className="ch-num">{plural(g.players.length, 'player')}</span>
-            <button data-ctl="CTL-P017-080" type="button" className="ch-prc-more" aria-label={`Remove Group ${g.name}`} onClick={() => setBody((b) => removeGroup(b, g.id))}>
+            <button data-ctl="CTL-P017-080" type="button" className="ch-prc-more" aria-label={`Remove Group ${g.name}`} onClick={() => dropGroup(g.id, g.name)}>
               <Icon icon={Trash2} size={16} />
             </button>
           </header>

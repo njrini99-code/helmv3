@@ -231,6 +231,7 @@ in place.
 | CH-13580 | Practice: another coach saved first, or started this practice's plan | "Another coach changed this plan." (or "Coach Lin saved changes.") and "Your changes are kept to re-apply." Load latest; nothing is overwritten, and the builder then offers Re-apply my changes (RULES R14) | `Builder`, `NewPlanSheet` | practice-screens |
 | CH-13581 | Practice: a block deleted | "Deleted Warm-up" with Undo; it goes back at its place | `Builder` | practice-screens |
 | CH-13582 | Practice: Split evenly | How many groups; replacing groups says so | `Builder` | practice-screens |
+| CH-13583 | Practice: a group removed | "Group C removed" with Undo, no confirm; its players wait in Unassigned, and Undo puts the group back at its place with its name and players | `Builder` | practice-screens |
 
 ## 136xx Motion
 

@@ -225,6 +225,7 @@ Status: DEFINED
 - 131101 (CH-13580): another coach saved first (stale save)
 - 131102 (CH-13581): a block deleted, with Undo
 - 131103 (CH-13582): Split evenly replacing groups
+- 131104 (CH-13583): a group removed, with Undo and no confirm (owner, 2 Dec 2026)
 
 Rules from `RULES.md` (1 Dec 2026):
 

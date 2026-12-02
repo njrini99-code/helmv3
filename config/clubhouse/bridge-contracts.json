@@ -19164,6 +19164,17 @@
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
   {
+    "id": 131104,
+    "page": "P013",
+    "category": 11,
+    "item": 4,
+    "name": "PRACTICE_A_GROUP_REMOVED",
+    "chCode": "CH-13583",
+    "meaning": "Practice: a group removed",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
     "id": 131201,
     "page": "P013",
     "category": 12,

@@ -206,6 +206,24 @@ export function removeGroup(body: PlanBodyV2, id: string): PlanBodyV2 {
   const groups = body.groups.filter((g) => g.id !== id).map((g, i) => ({ ...g, name: letterOf(i) }));
   return syncStations({ ...body, groups });
 }
+/**
+ * Undo for `removeGroup` (owner, 2 Dec 2026): the group goes back at its place with its id, name and players, and
+ * those players leave whatever group they were moved to meanwhile. `before` is the groups as they were just before the
+ * remove. When nothing else changed since, every group gets its old name back; otherwise they are lettered again in
+ * order, so two Undos out of turn never leave a gap or a repeat. A player taken out of the practice since stays out,
+ * and with six groups already there is no room, so nothing changes. A coach's own stations grid is not brought back.
+ */
+export function restoreGroup(body: PlanBodyV2, before: PlanGroup[], id: string): PlanBodyV2 {
+  const at = before.findIndex((g) => g.id === id);
+  const gone = before[at];
+  if (!gone || body.groups.length >= 6) return body;
+  const players = gone.players.filter((p) => body.players.includes(p));
+  const back: PlanGroup = { ...gone, id: body.groups.some((g) => g.id === id) ? nextGroupId(body) : id, players };
+  const others = body.groups.map((g) => ({ ...g, players: g.players.filter((p) => !players.includes(p)) }));
+  const groups = [...others.slice(0, at), back, ...others.slice(at)];
+  const untouched = before.filter((g) => g.id !== id).map((g) => g.id).join() === body.groups.map((g) => g.id).join();
+  return syncStations({ ...body, groups: untouched ? groups.map((g, i) => ({ ...g, name: before[i]!.name })) : groups.map((g, i) => ({ ...g, name: letterOf(i) })) });
+}
 /** One player, to one group or to none. `out` also takes them out of this practice. */
 export function movePlayer(body: PlanBodyV2, player: string, to: string | null, out = false): PlanBodyV2 {
   const groups = body.groups.map((g) => ({ ...g, players: g.id === to ? [...g.players.filter((p) => p !== player), player] : g.players.filter((p) => p !== player) }));

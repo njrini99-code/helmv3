@@ -333,6 +333,21 @@ describe('the builder', () => {
     expect(screen.getByLabelText('Group B')).toBeTruthy();
   });
 
+  it('CH-13583 removing a group asks nothing and has Undo, which brings it back with its players', async () => {
+    show(data({ step: 'groups' }), {});
+    fireEvent.click(screen.getByRole('button', { name: 'Split evenly' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Split', hidden: true }));
+    const groups = () => screen.getAllByRole('region', { name: /^Group / });
+    const n = groups().length;
+    const players = within(screen.getByLabelText('Group B')).getAllByRole('listitem').map((li) => li.textContent);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Group B' }));
+    expect(groups()).toHaveLength(n - 1);
+    expect(await screen.findByText('Group B removed')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(groups()).toHaveLength(n));
+    expect(within(screen.getByLabelText('Group B')).getAllByRole('listitem').map((li) => li.textContent)).toEqual(players);
+  });
+
   it('Review refuses to publish an empty plan and links the problem', () => {
     show(data({ step: 'review' }), {});
     expect(screen.getByText(/Fix 1 problem to publish/)).toBeTruthy();
