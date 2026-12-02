@@ -108,7 +108,8 @@ export async function loadCoachQueue(
     const rows = res.data ?? [];
     const [assignments, tz] = await Promise.all([assignmentsFor(supabase, rows.map((t) => t.id)), input.tz]);
     if (assignments.error) throw new Error('assignments did not load');
-    return overdueTaskCount(rows.map((t) => ({ status: taskStatus(t.due_date, assignments.byTask.get(t.id), tz) })));
+    // Overdue against the same clock as the replies (Home's `now`), not the wall clock.
+    return overdueTaskCount(rows.map((t) => ({ status: taskStatus(t.due_date, assignments.byTask.get(t.id), tz, now) })));
   })();
 
   // Team Hub's announcements read and who is left on each post asking for an acknowledgement (an all-team post's

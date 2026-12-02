@@ -680,6 +680,8 @@ them would bury everything above.
 
 | Path | Lifecycle | Routed | AUTOGEN | Authority? | Dead |
 | --- | --- | --- | --- | --- | --- |
+| `.design-sync/NOTES.md` | current | - | - | - | 1 |
+| `.design-sync/conventions.md` | current | - | - | - | - |
 | `.devin/AGENTS-POINTER.md` | current | - | - | - | - |
 | `.github/PULL_REQUEST_TEMPLATE.md` | current | - | - | - | - |
 | `.github/branch-protection.md` | current | - | - | - | 1 |
