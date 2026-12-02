@@ -13,7 +13,7 @@ if (visual && !process.env.CH_VISUAL_BASELINES) {
 }
 export default defineConfig({
   testDir: './e2e',
-  testMatch: ['clubhouse-quality.spec.ts', 'clubhouse-playground.spec.ts', 'clubhouse-gate.spec.ts', 'clubhouse-motion-gate.spec.ts', 'clubhouse-pixels.spec.ts', 'clubhouse-ui-check.spec.ts'],
+  testMatch: ['clubhouse-quality.spec.ts', 'clubhouse-playground.spec.ts', 'clubhouse-gate.spec.ts', 'clubhouse-motion-gate.spec.ts', 'clubhouse-pixels.spec.ts', 'clubhouse-ui-check.spec.ts', 'clubhouse-probe-system.spec.ts'],
   // Compiles every route the suite opens before the first test (see the setup file); the server keeps them compiled.
   globalSetup: './e2e/clubhouse-quality.setup.ts',
   fullyParallel: false,
@@ -47,8 +47,11 @@ export default defineConfig({
     { name: 'gate-desktop', testMatch: 'clubhouse-gate.spec.ts', use: { browserName: 'chromium' as const, viewport: { width: 1440, height: 900 } } },
     // The motion gate: what animates on each phone gate screen, from its first frame, with and without Reduce Motion (WebKit).
     { name: 'motion-phone', testMatch: 'clubhouse-motion-gate.spec.ts', use: { browserName: 'webkit' as const, viewport: { width: 390, height: 844 } } },
-    // Pixel regression on the same screens and sizes as the gate, against baselines from the nightly run on main.
-    { name: 'pixels-phone', testMatch: 'clubhouse-pixels.spec.ts', use: { browserName: 'webkit' as const, viewport: { width: 390, height: 844 } } },
+    // Pixel regression on the same screens and sizes as the gate, against baselines from the nightly run on main. The
+    // phone renders as the iPhone does (3x, mobile, touch): hairlines are one device pixel, so at 1x they, shadows and
+    // type rendering cannot be judged. A new rendering target, not a looser one: the first nightly after it lands
+    // records the 3x baselines, and until then a PR's phone comparison (advisory) has none to match.
+    { name: 'pixels-phone', testMatch: 'clubhouse-pixels.spec.ts', use: { browserName: 'webkit' as const, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } },
     { name: 'pixels-desktop', testMatch: 'clubhouse-pixels.spec.ts', use: { browserName: 'chromium' as const, viewport: { width: 1440, height: 900 } } },
     // The UI check (dsx-09): every live coach and player screen renders, holds its axe record and leaves a screenshot.
     // Phone on the iPhone 17 Pro preset (touch, DPR 3, WebKit: .claude/rules/browsers.md tier W); desk in Chromium.

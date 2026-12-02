@@ -76,7 +76,8 @@ standard; prefer `safari-native` for tier S.
 
 Probes (`scripts/clubhouse/audit/`, run through `browser_evaluate` /
 `evaluate_javascript`): `probe.js` (layout, overflow, text, targets,
-card-in-card, page edge), `contrast.mjs` (painted contrast against the real
+card-in-card, page edge; `__chAudit.system()` scores what paints against the
+Clubhouse tokens: type roles, colours, spacing, radii, hairlines, elevations), `contrast.mjs` (painted contrast against the real
 background), `motion.mjs` (animation inventory and transition timing),
 `safari-vitals.js` (INP and LCP from Safari's Event Timing and LCP APIs; INP
 needs a real tap or native click, since a scripted click records no event). A

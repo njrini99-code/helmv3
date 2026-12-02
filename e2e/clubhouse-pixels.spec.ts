@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { GATE_SCREENS } from './clubhouse-gate/screens';
 
 /**
- * Pixel regression on the gate screens: every phone screen in WebKit at 390 and every desktop screen in Chromium at 1440,
+ * Pixel regression on the gate screens: every phone screen in WebKit at 390 (3x, device pixels) and every desktop screen in Chromium at 1440,
  * light and dark, compared pixel for pixel with baselines rendered on the same OS and browser build.
  *
  * Baselines are never committed and never made on a PR. The nightly presentation run on `main` renders them
@@ -41,7 +41,8 @@ for (const screen of GATE_SCREENS) {
       await page.evaluate(() => { for (const a of document.getAnimations()) if (a.timeline === document.timeline) a.finish?.(); });
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       // Live clocks and "n minutes ago" read the fixture's frozen time, so a frame is stable run to run.
-      await expect(page).toHaveScreenshot(name, { fullPage: true, animations: 'disabled', caret: 'hide', maxDiffPixels: 0 });
+      // Device pixels on the phone (the project renders at 3x): the default 'css' scale would shrink it back to 1x.
+      await expect(page).toHaveScreenshot(name, { fullPage: true, animations: 'disabled', caret: 'hide', maxDiffPixels: 0, scale: phone ? 'device' : 'css' });
     });
   }
 }

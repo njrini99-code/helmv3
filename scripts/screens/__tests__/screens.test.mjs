@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { accessOf, areaOf, listScreens, productOf, routeFromPageFile, summarize } from '../list.mjs';
-import { blankedEnv, gallery, main, patternRegex, plan, resolveDynamic } from '../sweep.mjs';
+import { blankedEnv, gallery, main, patternRegex, plan, resolveDynamic, systemScore } from '../sweep.mjs';
 import { KNOWN_PROD_PROJECT_REF } from '../../lib/prod-target-guard.mjs';
 
 describe('routeFromPageFile', () => {
@@ -109,5 +109,23 @@ describe('gallery', () => {
     expect(html).toContain('axe color-contrast (serious) × 2');
     expect(html).toContain('data-n="1"');
     expect(html).toContain('needs a golf session');
+  });
+
+  it('shows a Clubhouse screen\u2019s design-system score and its off-system values, without counting them as findings', () => {
+    const system = {
+      conformance: { type: 1, color: 0.9, spacing: 0.8, radius: null, border: 1, shadow: 1 },
+      findings: { type: [], color: [{ value: 'text rgb(255, 0, 0)', count: 2, examples: ['p.note "Due"'] }], spacing: [], radius: [], border: [], shadow: [] },
+      unresolved: ['radius'],
+    };
+    expect(systemScore(system)).toBeCloseTo(0.94, 2);
+    expect(systemScore(null)).toBeNull();
+    const html = gallery({
+      base: 'http://127.0.0.1:3111', at: 'now', screens: 1,
+      results: [{ url: '/golf/dashboard', route: '/golf/dashboard', product: 'golf', access: 'fixture', session: 'coach', viewport: 'phone', tier: 'W', theme: 'light', status: 200, shot: 'shots/b.jpg', findings: { axe: [], smallTargets: [], clipped: [], sideways: false, consoleErrors: [], system } }],
+      skipped: [],
+    });
+    expect(html).toContain('<b class="warn">system 94%</b>');
+    expect(html).toContain('off-system color: text rgb(255, 0, 0) × 2 (p.note &quot;Due&quot;)');
+    expect(html).toContain('data-n="0"');
   });
 });

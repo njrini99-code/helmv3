@@ -112,6 +112,12 @@ export function blankedEnv(base = process.env, root = ROOT) {
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** One self-contained HTML page over the run's results (images by relative path). */
+/** Mean of a screen's design-system conformance shares (type, color, spacing, radius, border, shadow), or null. */
+export function systemScore(system) {
+  const shares = Object.values(system?.conformance ?? {}).filter((v) => typeof v === 'number');
+  return shares.length ? shares.reduce((a, b) => a + b, 0) / shares.length : null;
+}
+
 export function gallery(report) {
   const rows = report.results;
   const cards = rows.map((r) => {
@@ -128,6 +134,7 @@ export function gallery(report) {
       f.clipped?.length ? `<b class="warn">clipped ${f.clipped.length}</b>` : '',
       f.sideways ? '<b class="bad">sideways</b>' : '',
       f.consoleErrors?.length ? `<b class="bad">console ${f.consoleErrors.length}</b>` : '',
+      systemScore(f.system) !== null ? `<b${systemScore(f.system) < 0.95 ? ' class="warn"' : ''}>system ${Math.round(systemScore(f.system) * 100)}%</b>` : '',
     ].join('');
     const detail = [
       ...(f.axe ?? []).map((v) => `axe ${v.id} (${v.impact}) × ${v.nodes}`),
@@ -136,6 +143,7 @@ export function gallery(report) {
       ...(f.smallTargets ?? []).map((t) => `target ${t}`),
       ...(f.clipped ?? []).map((t) => `clipped ${t}`),
       ...(f.consoleErrors ?? []).map((t) => `console ${t}`),
+      ...Object.entries(f.system?.findings ?? {}).flatMap(([cat, rows]) => rows.map((x) => `off-system ${cat}: ${x.value} × ${x.count} (${x.examples[0] ?? ''})`)),
     ].map((d) => `<li>${esc(d)}</li>`).join('');
     return `<figure data-product="${esc(r.product)}" data-access="${esc(r.access)}" data-vp="${r.viewport}" data-theme="${r.theme}" data-session="${esc(r.session)}" data-n="${n}">
 <a href="${esc(r.shot)}" target="_blank"><img loading="lazy" src="${esc(r.shot)}" alt="${esc(r.url)} ${r.viewport} ${r.theme}"></a>
@@ -290,6 +298,8 @@ export async function main(argv = process.argv.slice(2)) {
           await page.waitForTimeout(pos === '0' ? 0 : 350);
           await settle();
           const scan = await page.evaluate(() => window.__chAudit.scan());
+          // Clubhouse screens only: how much of what paints comes from the design system (advisory, never a finding count).
+          const system = await page.evaluate(() => (document.querySelector('.ch-root') ? window.__chAudit.system({ limit: 3 }) : null)).catch(() => null);
           const contrast = measureContrast ? await measureContrast(page, { label: `${url} ${vp} ${theme} @${pos}` }).catch((e) => [{ error: String(e.message).slice(0, 120) }]) : null;
           const slug = `${url.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'root'}__${visit.session.replace(/[^a-z0-9]+/gi, '-')}__${vp}__${theme}${pos === '0' ? '' : `__s${pos}`}`;
           const shot = `shots/${slug}.jpg`;
@@ -304,6 +314,7 @@ export async function main(argv = process.argv.slice(2)) {
               clipped: scan.clipped.filter((c) => !/\.sr-only\b/.test(c)),
               sideways: scan.horizontalScroll,
               consoleErrors,
+              ...(system ? { system: { conformance: system.conformance, findings: system.findings, unresolved: system.unresolved } } : {}),
               ...(themeMismatch ? { themeMismatch: `asked ${theme}, page set ${applied}` } : {}),
               ...(contrast ? { contrast: fails.map((r) => ({ text: String(r.text ?? '').slice(0, 60), el: r.el, wcagP5: r.wcagP5, lcP5: r.lcP5, floorWcag: r.floorWcag, floorLc: r.floorLc, notPainted: !!r.notPainted, grade: r.notPainted ? 'review' : r.failWcag ? 'wcag' : 'apca' })), contrastChecked: contrast.length } : {}),
             },

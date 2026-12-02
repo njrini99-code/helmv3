@@ -630,8 +630,155 @@
     return { el: describe(el), kind: 'focus-ring', color, rgba: color ? toRGBA(color) : null, width, offset, x: r.left, y: r.top, w: r.width, h: r.height, aaNeeds: 4.5, focusVisible: el.matches(':focus-visible') };
   };
 
+  // ---- Design-system conformance: what actually paints, compared with the Clubhouse tokens it should come from.
+  // The stylesheet checks (css-quality, raw-values, the codemods) read source; this reads computed style, so it also sees
+  // inline styles, calc() results, third-party components and whatever a theme or Dynamic Type resolves to. A report,
+  // not a gate: an off-system value is a question for review (a value that skipped the system, or a token the system
+  // lacks). The tokens are the page's own `--ch-*` custom properties, resolved in place under the root, so the dark
+  // palette, the phone hairline and the type scale are honoured. Resolving them briefly adds two hidden elements to the
+  // root and removes them; nothing else changes.
+  const tokenNames = (root) => {
+    const names = new Set();
+    for (let i = 0; i < root.style.length; i++) if (root.style[i].startsWith('--ch-')) names.add(root.style[i]);
+    const visit = (rules) => {
+      for (const r of rules) {
+        if (r.style) for (let i = 0; i < r.style.length; i++) if (r.style[i].startsWith('--ch-')) names.add(r.style[i]);
+        if (r.cssRules) visit(r.cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) { try { visit(sheet.cssRules); } catch { /* cross-origin sheet */ } }
+    return [...names].sort();
+  };
+  const near = (set, v, tol = 0.26) => set.some((s) => Math.abs(s - v) <= tol);
+  const resolveTokens = (root) => {
+    // Two hidden wrappers whose inherited color and font differ: a token is a valid color (or font) when the probe
+    // inside each resolves to the same value, and invalid when it falls back to what it inherits.
+    const pair = ['rgb(1, 2, 3)', 'rgb(4, 5, 6)'].map((color, i) => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = `position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;contain:strict;width:400px;height:400px;color:${color};font:${i ? 9 : 7}px serif;`;
+      const el = document.createElement('div');
+      wrap.appendChild(el);
+      root.appendChild(wrap);
+      return { wrap, el };
+    });
+    const [a, b] = pair.map((p) => p.el);
+    const out = { colors: new Set(), fonts: [], shadows: new Set(), spaces: [], radii: [], borders: [], names: 0 };
+    const set = (css) => { a.style.cssText = css; b.style.cssText = css; return [getComputedStyle(a), getComputedStyle(b)]; };
+    try {
+      const names = tokenNames(root);
+      out.names = names.length;
+      for (const n of names) {
+        const v = `var(${n})`;
+        let [ca, cb] = set(`color:${v}`);
+        if (ca.color === cb.color) out.colors.add(ca.color);
+        if (/^--ch-type-/.test(n)) {
+          [ca, cb] = set(`font:${v}`);
+          if (ca.fontSize === cb.fontSize) out.fonts.push({ token: n, size: parseFloat(ca.fontSize), weight: +ca.fontWeight });
+        }
+        [ca] = set(`box-shadow:${v}`);
+        if (ca.boxShadow && ca.boxShadow !== 'none') out.shadows.add(ca.boxShadow);
+        const len = () => { [ca] = set(`position:absolute;width:calc(${v} + 1px);height:1px`); const w = a.getBoundingClientRect().width; return w > 0 ? w - 1 : null; };
+        if (/^--ch-space-/.test(n)) { const w = len(); if (w !== null) out.spaces.push(w); }
+        if (/^--ch-radius-/.test(n)) { const w = len(); if (w !== null) out.radii.push(w); }
+        if (/-w$|-width$/.test(n)) {
+          [ca] = set(`border-top:${v} solid`);
+          const w = parseFloat(ca.borderTopWidth);
+          if (w > 0) out.borders.push(w);
+        }
+      }
+    } finally { pair.forEach((p) => p.wrap.remove()); }
+    return out;
+  };
+  const system = ({ root: rootSel = '.ch-root', limit = 5, include = null } = {}) => {
+    const root = document.querySelector(rootSel) || document.body;
+    const t = resolveTokens(root);
+    const radiusOk = (r, w, h) => near(t.radii, r) || r >= Math.min(w, h) / 2 - 0.5
+      // A nested corner: the outer radius less the padding between them, never under the glyph floor (radius-steps).
+      || t.radii.some((o) => t.spaces.some((s) => o - s >= 4 && Math.abs(o - s - r) <= 0.26));
+    const cats = { type: new Map(), color: new Map(), spacing: new Map(), radius: new Map(), border: new Map(), shadow: new Map() };
+    const checked = { type: 0, color: 0, spacing: 0, radius: 0, border: 0, shadow: 0 };
+    const hit = (cat, value, el) => {
+      const row = cats[cat].get(value) || { value, count: 0, examples: [] };
+      row.count++;
+      if (row.examples.length < 3) row.examples.push(describe(el));
+      cats[cat].set(value, row);
+    };
+    // A category whose tokens did not resolve (no type roles, say, because the font variables are missing) is skipped
+    // and named, rather than reporting every element as off-system.
+    const have = { type: t.fonts.length, color: t.colors.size, spacing: t.spaces.length, radius: t.radii.length, border: t.borders.length, shadow: t.shadows.size };
+    const unresolved = Object.keys(have).filter((cat) => !have[cat]);
+    const want = (cat) => (!include || include.includes(cat)) && have[cat] > 0;
+    let elements = 0;
+    for (const el of root.querySelectorAll('*')) {
+      if (el.closest('svg') || !isVisible(el)) continue;
+      elements++;
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const hasText = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+      if (hasText && want('type')) {
+        checked.type++;
+        const size = parseFloat(cs.fontSize);
+        const weight = +cs.fontWeight;
+        if (!t.fonts.some((f) => Math.abs(f.size - size) <= 0.26 && f.weight === weight)) hit('type', `${+size.toFixed(2)}px / ${weight}`, el);
+      }
+      if (want('color')) {
+        const paints = [];
+        if (hasText) paints.push(['text', cs.color]);
+        if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') paints.push(['background', cs.backgroundColor]);
+        for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+          if (parseFloat(cs[`border${side}Width`]) > 0 && cs[`border${side}Style`] !== 'none') { paints.push(['border', cs[`border${side}Color`]]); break; }
+        }
+        for (const [kind, c] of paints) { checked.color++; if (!t.colors.has(c)) hit('color', `${kind} ${c}`, el); }
+      }
+      if (want('spacing')) {
+        for (const p of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'rowGap', 'columnGap']) {
+          const v = parseFloat(cs[p]);
+          if (!(v > 0)) continue;
+          if ((p === 'rowGap' || p === 'columnGap') && !/flex|grid/.test(cs.display)) continue;
+          checked.spacing++;
+          if (!near(t.spaces, v, 0.5)) hit('spacing', `${p.replace(/[A-Z].*/, '')} ${+v.toFixed(2)}px`, el);
+        }
+      }
+      if (want('radius')) {
+        for (const p of ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius']) {
+          const v = parseFloat(cs[p]);
+          if (!(v > 0)) continue;
+          checked.radius++;
+          if (!radiusOk(v, r.width, r.height)) hit('radius', `${+v.toFixed(2)}px`, el);
+          break; // one corner per element: the corners of one shape share a reason
+        }
+      }
+      if (want('border')) {
+        for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+          const v = parseFloat(cs[`border${side}Width`]);
+          if (!(v > 0) || cs[`border${side}Style`] === 'none') continue;
+          checked.border++;
+          if (!near(t.borders, v, 0.01)) hit('border', `${+v.toFixed(3)}px`, el);
+          break;
+        }
+      }
+      if (want('shadow') && cs.boxShadow && cs.boxShadow !== 'none') {
+        checked.shadow++;
+        if (!t.shadows.has(cs.boxShadow)) hit('shadow', cs.boxShadow, el);
+      }
+    }
+    const findings = {};
+    const conformance = {};
+    for (const [cat, map] of Object.entries(cats)) {
+      const rows = [...map.values()].sort((x, y) => y.count - x.count);
+      const off = rows.reduce((s, x) => s + x.count, 0);
+      findings[cat] = rows.slice(0, limit);
+      conformance[cat] = checked[cat] ? +(1 - off / checked[cat]).toFixed(3) : null;
+    }
+    return {
+      root: root === document.body ? 'body' : rootSel,
+      tokens: { names: t.names, colors: t.colors.size, fonts: t.fonts.length, shadows: t.shadows.size, spaces: t.spaces.length, radii: t.radii.length, borders: t.borders.length },
+      elements, checked, conformance, findings, unresolved,
+    };
+  };
+
   window.__chAudit = {
-    describe, runningAnimations, startFrames, stopFrames, summarize, measureRefresh, scan, textBoxes, nonTextBoxes, focusRing, toRGBA,
+    describe, runningAnimations, startFrames, stopFrames, summarize, measureRefresh, scan, textBoxes, nonTextBoxes, focusRing, toRGBA, system,
     startTrack, stopTrack, sampleEl, startCensus, stopCensus, startProgress, stopProgress, pauseAll, seekAll, finishAll, kbd, safeArea,
     startMoves: () => { moves = []; }, stopMoves: () => { const m = moves || []; moves = null; return m; },
     inputLog: () => inputs.splice(0),
