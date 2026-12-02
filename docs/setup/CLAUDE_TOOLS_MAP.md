@@ -49,9 +49,30 @@ loaded yet" is not "missing".
 
 ## Checks
 
+    node scripts/claude-setup-check.mjs   # this checkout: main agent, browser builds, config drift, stray files
+    npm run doctor -- --claude       # the same for every worktree, plus MCP status and removable worktrees
     claude mcp list                  # what this checkout gets, with status
     npm run doctor -- --ui           # browsers, Safari, Simulator, iPhone, sign-ins
     node scripts/worktree-lifecycle.mjs   # which old checkouts can go (report only)
+
+The first check runs on its own, so problems show up before a tool fails:
+
+- **Every session start**, from a user-level hook in `~/.claude/settings.json`
+  that runs canonical's copy against whichever checkout the session opened, so
+  old worktrees are checked by current code. Silent when clean; otherwise one
+  line and one fix per problem lands in the session's context.
+- **Every Monday at 09:00**, from the launch agent
+  `~/Library/LaunchAgents/com.helm.claude-setup-check.plist` (`--full`). It
+  writes `~/helm-audit-runs/<date>-claude-setup/report.md` and posts a macOS
+  notification only when something is wrong. Run it now with
+  `launchctl kickstart gui/$(id -u)/com.helm.claude-setup-check`; turn it off
+  with `launchctl bootout gui/$(id -u)/com.helm.claude-setup-check`.
+- **After a Bash command** that installs packages or Playwright browsers,
+  `deps-hygiene` names the MCP servers still running the old packages from
+  that checkout (reconnect them in `/mcp`) and warns when Playwright's
+  installer was run without `PLAYWRIGHT_SKIP_BROWSER_GC=1`.
+
+All of it only reports. Nothing is changed, deleted or installed for you.
 
 Keep worktrees close to `main` (or retire them) so their Playwright matches
 canonical's; one version means one set of browsers.
