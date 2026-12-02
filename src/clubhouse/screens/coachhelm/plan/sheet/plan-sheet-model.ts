@@ -1,5 +1,6 @@
 import { formatWith, partsWith } from '../../../../lib/dates';
 import { gridOf, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
+import { fmtMinutes } from '../../../practice/builder/builder-model';
 
 export interface SheetRow {
   id: string;
@@ -122,10 +123,8 @@ export function toSheetModel(input: { body: PlanBodyV2; why?: Record<string, Pla
     groups: body.groups.flatMap((g, i) => (player && g.id !== ownGroup?.id ? [] : [{ letter: LETTER[i] ?? '', names: g.players.map((p) => input.names.get(p) ?? BLANK) }])),
     rows,
     playersLine: `${new Set(body.groups.flatMap((g) => g.players)).size} players`.replace(/^1 players$/, '1 player'),
-    totalLine: (() => {
-      const total = body.variants.main.blocks.reduce((sum, b) => sum + b.len, 0);
-      return total >= 60 ? `${Math.round((total / 60) * 10) / 10} h` : `${total} min`;
-    })(),
+    // "3 h 10", never "3.2 h": a coach counts practice in hours and minutes (1 Dec 2026).
+    totalLine: fmtMinutes(body.variants.main.blocks.reduce((sum, b) => sum + b.len, 0)),
     bring: body.bring.map((b) => (b.qty > 1 ? `${b.item} · ${b.qty}` : b.item)),
     notes: body.notes,
     foot: input.state,

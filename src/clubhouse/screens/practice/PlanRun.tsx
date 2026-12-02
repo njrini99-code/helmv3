@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { publishPracticePlan } from '@/app/golf/actions/practice-publish';
 import { savePracticePlan } from '@/app/golf/actions/practice-plans';
-import { pathFor, type PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
+import { pathFor, type PlanBlock, type PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
+import { drillKey, type DrillSnapshot } from '@/lib/coachhelm/v3/practice-plan/lifecycle';
 import { formatWith } from '../../lib/dates';
 import { plural } from '../../lib/plural';
 import { Button } from '../../ui/Button';
@@ -12,7 +13,7 @@ import { Modal } from '../../ui/Modal';
 import { Switch } from '../../ui/Switch';
 import { useToast } from '../../ui/Toast';
 import { chReport } from '../../lib/track';
-import { stepLength } from './builder/builder-model';
+import { fmtMinutes, stepLength } from './builder/builder-model';
 
 const QUARTER = 15 * 60_000;
 
@@ -86,17 +87,43 @@ export function restOfPractice(body: PlanBodyV2, start: Date, index: number, clo
   });
 }
 
+/** How long before the start Run shows "Starts in", and how long after the end it says practice is over. */
+const LEAD = 2 * 60 * 60_000;
+
 /**
- * Run (N-00 4.12), a coach's during practice: where each group is now and next, two buttons that move the rest of
- * practice, and the rest of the day beside it (under it on a phone). A move saves and republishes in one step; telling
- * players is off by default, because players watching the page see it update.
+ * Where Run is against the clock: `before` (up to 2 hours ahead: "Starts in 25 min"), `live` (from the start to the end), `after`
+ * (up to 2 hours past the end: "Practice is over"), and `none` outside those, when Run draws nothing. Epochs only: the team's zone
+ * names the times, never decides the phase, so a practice that runs past midnight stays one practice.
  */
+export type RunPhase = 'none' | 'before' | 'live' | 'after';
+export function runPhase(now: number, start: Date, totalMin: number): RunPhase {
+  const s = start.getTime();
+  const e = s + totalMin * 60_000;
+  if (now < s - LEAD || now >= e + LEAD) return 'none';
+  if (now < s) return 'before';
+  return now < e ? 'live' : 'after';
+}
+
+/** "25 min", "1 h 10": how long, said the way Practice says every length. */
+export const runLength = (min: number): string => fmtMinutes(Math.max(1, Math.round(min)));
+
+/** The frozen drill a Team block names (RULES R12): Run reads what players were sent, not the bank as it is today. */
+function frozenDrillName(b: PlanBlock | undefined, drills: DrillSnapshot | null | undefined): string | null {
+  if (!b || b.kind !== 'team' || !b.drill || !drills) return null;
+  return drills[drillKey(b.drill)]?.name ?? null;
+}
+
 /**
+ * Run (N-00 4.12), a coach's on the day. Before the start it counts down and shows where everyone begins; during practice it says
+ * what is on now in type readable at arm's length, the time left in it, where each group is now and next, two buttons that move
+ * the rest of practice, and the rest of the day; after the end it says practice is over. A move saves and republishes in one step;
+ * telling players is off by default, because players watching the page see it update.
+ *
  * `body` is the live version, what players have (R13): Run never shows a coach's unpublished edit as Up next. `edited`: the draft
  * holds edits players don't have. A shift saves a body and publishes it, and the save would replace those edits (or publish them),
- * so Shift is off until the coach publishes or discards them (audit 1 Dec 2026, P1).
+ * so Shift is off until the coach publishes or discards them (audit 1 Dec 2026, P1). Every clock is the team's zone.
  */
-export function PlanRun({ planId, title, version, body, draft, start, zone, serverNow, edited = false }: { planId: string; title: string; version: number; body: PlanBodyV2; draft?: PlanBodyV2; start: Date; zone: string; serverNow: number; edited?: boolean }) {
+export function PlanRun({ planId, title, version, body, draft, start, zone, serverNow, edited = false, drills = null }: { planId: string; title: string; version: number; body: PlanBodyV2; draft?: PlanBodyV2; start: Date; zone: string; serverNow: number; edited?: boolean; drills?: DrillSnapshot | null }) {
   const router = useRouter();
   const toast = useToast();
   const [now, setNow] = useState(serverNow);
@@ -104,22 +131,53 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
   const [tell, setTell] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(t);
+    const tick = () => setNow(Date.now());
+    // A phone pocketed mid-practice comes back to the right block at once, not up to a minute later.
+    const seen = () => {
+      if (document.visibilityState === 'visible') tick();
+    };
+    tick();
+    const t = setInterval(tick, 30_000);
+    document.addEventListener('visibilitychange', seen);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', seen);
+    };
   }, []);
   const total = body.variants.main.blocks.reduce((n, b) => n + b.len, 0);
-  if (!runWindowOpen(now, start, total)) return null;
+  const phase = runPhase(now, start, total);
+  if (phase === 'none') return null;
   const clock = (d: Date) => formatWith(d, { hour: 'numeric', minute: '2-digit', timeZone: zone });
+  const end = new Date(start.getTime() + total * 60_000);
+  const endsAt = clock(end);
+  if (phase === 'after') {
+    return (
+      <section className="ch-prc-run" data-phase="after" aria-label="Run practice">
+        <div className="ch-prc-run__card ch-prc-run__over">
+          <h2 className="ch-prc-run__big">Practice is over</h2>
+          <p className="ch-num">
+            Ended at {endsAt} · {runLength(total)}
+          </p>
+        </div>
+      </section>
+    );
+  }
   const rows = runRows(body, start, now);
   const blocks = body.variants.main.blocks;
   const index = currentBlockIndex(body, start, now);
   const startsAt = start.getTime() + blocks.slice(0, index).reduce((n, b) => n + b.len, 0) * 60_000;
+  const block = blocks[index];
+  const blockEnd = startsAt + (block?.len ?? 0) * 60_000;
   const nextEnd = Math.min(...rows.flatMap((r) => (r.now ? [r.now.end.getTime()] : [])));
   const inMin = Number.isFinite(nextEnd) ? Math.max(1, Math.ceil((nextEnd - now) / 60_000)) : null;
+  const rotating = block?.kind === 'stations';
+  const shiftable = runWindowOpen(now, start, total);
+  const drill = frozenDrillName(block, drills);
+  const nextBlock = blocks[index + 1];
   // The column's clock, as the sheet prints it: no AM or PM. The end of practice says the period once.
-  const rest = restOfPractice(body, start, index, (d) => clock(d).replace(/\s?[AP]M$/, ''));
-  const endsAt = clock(new Date(start.getTime() + total * 60_000));
+  const rest = restOfPractice(body, start, phase === 'before' ? -1 : index, (d) => clock(d).replace(/\s?[AP]M$/, ''));
+  const until = Math.max(1, Math.ceil((start.getTime() - now) / 60_000));
+  const left = block ? Math.max(0, Math.min(1, (blockEnd - now) / ((block.len || 1) * 60_000))) : 0;
   const move = async () => {
     if (!moving || edited) return;
     setBusy(true);
@@ -144,25 +202,52 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
     router.refresh();
   };
   return (
-    <section className="ch-prc-run" aria-label="Run practice">
+    <section className="ch-prc-run" data-phase={phase} aria-label="Run practice">
       <div className="ch-prc-run__card">
-        <header className="ch-prc-run__h">
-          <h2>Now</h2>
-          {inMin !== null && now >= start.getTime() && <span className="ch-num">{blocks[index]?.kind === 'stations' ? 'Rotate' : 'Next'} in {inMin} min</span>}
-        </header>
-        <div className="ch-prc-run__now">
-          <b>{blocks[index]?.title}</b>
-          <span className="ch-num">
-            {clock(new Date(startsAt))} to {clock(new Date(startsAt + (blocks[index]?.len ?? 0) * 60_000))}
-          </span>
-        </div>
+        {phase === 'before' ? (
+          <div className="ch-prc-run__now" data-ch="run-before">
+            <div className="ch-prc-run__what">
+              <h2 className="ch-prc-run__big ch-num">Starts in {runLength(until)}</h2>
+              <p className="ch-num">
+                {clock(start)} · First, {block?.title}
+                {block && 'place' in block && block.place ? ` at ${block.place}` : ''}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="ch-prc-run__now" data-ch="run-live">
+            <div className="ch-prc-run__what">
+              <h2 className="ch-sr-only">Now</h2>
+              <b className="ch-prc-run__big">{block?.title}</b>
+              <p className="ch-num">
+                {clock(new Date(startsAt))} to {clock(new Date(blockEnd))}
+                {drill ? ` · ${drill}` : ''}
+              </p>
+            </div>
+            {inMin !== null && (
+              <p className="ch-prc-run__clock">
+                {/* Said once to a screen reader: "Rotate in 12 min". The figure is drawn big for a glance from arm's length. */}
+                <span className="ch-sr-only">
+                  {rotating ? 'Rotate' : 'Next'} in {inMin} min
+                </span>
+                <b className="ch-num" aria-hidden="true">
+                  {inMin}
+                </b>
+                <span aria-hidden="true">{rotating ? 'min to rotate' : 'min left'}</span>
+              </p>
+            )}
+            <span className="ch-prc-run__bar" aria-hidden="true">
+              <i style={{ inlineSize: `${Math.round(left * 1000) / 10}%` }} />
+            </span>
+          </div>
+        )}
         <ul className="ch-prc-run__groups">
           {rows.map((r) => (
             <li key={r.id}>
               {r.letter ? <i className={`ch-prc-disc g-${r.letter}`} role="img" aria-label={`Group ${r.letter}`}>{r.letter}</i> : <span />}
               <span>
                 <b>{r.now?.place ?? 'Done'}</b>
-                {r.now && <small className="ch-num">Now, until {clock(r.now.end)}</small>}
+                {r.now && <small className="ch-num">{phase === 'before' ? `First, from ${clock(r.now.start)}` : `Now, until ${clock(r.now.end)}`}</small>}
                 {!r.now && <small>For today</small>}
               </span>
               <span>
@@ -177,20 +262,29 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
             </li>
           ))}
         </ul>
-        <div className="ch-prc-run__a" role="group" aria-label="Shift the rest of practice">
-          <span>Shift the rest</span>
-          <Button data-ctl="CTL-P017-035" className="ch-num" disabled={edited} onClick={() => setMoving(-5)} aria={{ label: '5 min earlier' }}>
-            5 min earlier
-          </Button>
-          <Button data-ctl="CTL-P017-036" className="ch-num" disabled={edited} onClick={() => setMoving(5)} aria={{ label: 'Shift the rest 5 min later' }}>
-            5 min later
-          </Button>
-        </div>
-        {edited && <p className="ch-prc-note" data-ch="run-shift-held">Publish or discard your edits to shift the rest of practice.</p>}
+        {phase === 'live' && nextBlock && (
+          <p className="ch-prc-run__then ch-num">
+            <span>Then {clock(new Date(blockEnd))}</span>
+            <b>{nextBlock.title}</b>
+            <span>{runLength(nextBlock.len)}</span>
+          </p>
+        )}
+        {shiftable && (
+          <div className="ch-prc-run__a" role="group" aria-label="Shift the rest of practice">
+            <span>Shift the rest</span>
+            <Button data-ctl="CTL-P017-035" className="ch-num" disabled={edited} onClick={() => setMoving(-5)} aria={{ label: '5 min earlier' }}>
+              5 min earlier
+            </Button>
+            <Button data-ctl="CTL-P017-036" className="ch-num" disabled={edited} onClick={() => setMoving(5)} aria={{ label: 'Shift the rest 5 min later' }}>
+              5 min later
+            </Button>
+          </div>
+        )}
+        {shiftable && edited && <p className="ch-prc-note" data-ch="run-shift-held">Publish or discard your edits to shift the rest of practice.</p>}
       </div>
       <div className="ch-prc-run__rest" role="group" aria-labelledby="ch-prc-run-rest">
         <header className="ch-prc-run__h">
-          <h2 id="ch-prc-run-rest">Up next</h2>
+          <h2 id="ch-prc-run-rest">{phase === 'before' ? 'Today' : 'Up next'}</h2>
           <span className="ch-num">Ends {endsAt}</span>
         </header>
         {rest.length > 0 ? (

@@ -2007,13 +2007,9 @@ main.ch-prc-planpage > .ch-backlink {
 .ch-prc-planacts > .is-fill {
   flex: 1 1 0;
 }
-.ch-prc-planbar__s > .ch-btn {
-  margin-inline-start: auto;
-}
 .ch-prc-planbar__s p {
   margin: 0;
-  font: var(--ch-type-14);
-  letter-spacing: var(--ch-track-14);
+  font: var(--ch-type-callout);
   color: var(--ch-text-secondary);
 }
 .ch-prc-planbar__a {
@@ -2021,6 +2017,189 @@ main.ch-prc-planpage > .ch-backlink {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+/* ---- P017 plan page, Run and Print (1 Dec 2026): the coach's state line, the banners (R12, R15, R18), the desk's two panes and
+   Print's source line. Grouped here; the selectors above and below belong to the other Practice screens. ---- */
+/* The state, in one line: the word and Seen by, then the sentence, then who published it (R19). */
+.ch-prc-planbar__s {
+  display: grid;
+  gap: var(--ch-space-1);
+}
+.ch-prc-planbar__w {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ch-space-2);
+  min-height: 32px;
+}
+.ch-prc-planbar__s .ch-prc-planbar__by {
+  order: 2;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}
+/* Discard edits throws work away: it reads red (red is for destructive actions), on the quiet ghost key. */
+.ch-prc-planbar .ch-prc-danger {
+  color: var(--ch-danger-600);
+}
+.ch-prc-plangrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ch-space-4);
+  min-width: 0;
+}
+.ch-prc-planside,
+.ch-prc-alerts {
+  display: grid;
+  gap: var(--ch-space-3);
+  align-content: start;
+  min-width: 0;
+}
+.ch-prc-planside {
+  gap: var(--ch-space-4);
+}
+.ch-prc-planmain {
+  min-width: 0;
+}
+/* A banner: a card with its tone on a round tile, never a coloured edge. */
+.ch-prc-alert {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: var(--ch-space-3);
+  padding: var(--ch-space-4);
+  border-radius: var(--ch-radius-lg);
+  background: var(--ch-card-bg);
+  box-shadow: var(--ch-elevation-card);
+}
+.ch-prc-alert__i {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-champagne-100);
+  color: var(--ch-on-champagne-ink);
+}
+.ch-prc-alert.is-info .ch-prc-alert__i {
+  background: var(--ch-accent-tint);
+  color: var(--ch-green-600);
+}
+.ch-prc-alert__t,
+.ch-prc-alert__b {
+  display: grid;
+  gap: var(--ch-space-1);
+  min-width: 0;
+}
+.ch-prc-alert h2 {
+  margin: 0;
+  padding-top: var(--ch-space-1);
+  font: var(--ch-type-headline);
+  color: var(--ch-text-primary);
+  text-wrap: balance;
+}
+.ch-prc-alert__b p {
+  margin: 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}
+.ch-prc-alert__a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+  margin-top: var(--ch-space-2);
+}
+/* Print says which plan it prints before anything else (R13): what players have, or a draft they don't. */
+.ch-prt-source {
+  display: grid;
+  gap: var(--ch-space-1);
+  padding: var(--ch-space-4);
+  border-radius: var(--ch-radius-lg);
+  background: var(--ch-card-bg);
+  box-shadow: var(--ch-elevation-card);
+}
+.ch-prt-source b {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-2);
+  font: var(--ch-type-headline);
+  color: var(--ch-text-primary);
+}
+.ch-prt-source b::before {
+  content: '';
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-green-600);
+}
+.ch-prt-source:is([data-source='draft'], [data-source='edits']) b::before {
+  background: var(--ch-champagne-500);
+}
+.ch-prt-source > span {
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}
+.ch-prt-source .ch-seg {
+  margin-top: var(--ch-space-2);
+}
+/* The desk: the sheet (the timeline) and the coach's pane side by side. Run, the banners and the state live in the pane; the
+   paper keeps its reading width. */
+@media (min-width: 1100px) and ((min-height: 501px) or (pointer: fine)) {
+  main.ch-prc-planpage.is-coach {
+    max-width: calc(var(--ch-measure-reading) + 400px + 32px + 2 * var(--ch-page-gutter));
+  }
+  .ch-prc-plangrid {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+    align-items: start;
+    gap: var(--ch-space-8);
+  }
+  .ch-prc-planside {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .ch-prc-planmain {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .ch-prc-planside .ch-prc-planbar {
+    display: grid;
+    gap: var(--ch-space-4);
+    padding: var(--ch-space-4);
+    border-radius: var(--ch-radius-lg);
+    background: var(--ch-card-bg);
+    box-shadow: var(--ch-elevation-card);
+  }
+  .ch-prc-planside .ch-prc-planbar__a > * {
+    flex: 1 1 auto;
+  }
+  .ch-prc-planside .ch-prc-run {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+  /* A phone's keys: the one primary across the width, the rest side by side under it. */
+  .ch-prc-planbar__a > .ch-btn--primary {
+    flex-basis: 100%;
+  }
+  .ch-prc-alert__a > * {
+    flex: 1 1 auto;
+  }
+  .ch-prc-run__big {
+    font: var(--ch-type-title);
+    font-size: calc(28 * var(--ch-type-k));
+    line-height: calc(34 * var(--ch-type-k));
+  }
+}
+@media (forced-colors: active) {
+  .ch-prc-alert,
+  .ch-prt-source,
+  .ch-prc-planside .ch-prc-planbar {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  .ch-prc-run__bar i {
+    background: Highlight;
+  }
 }
 .ch-prc-seenlist {
   display: grid;
@@ -2078,27 +2257,88 @@ main.ch-prc-planpage > .ch-backlink {
   color: var(--ch-text-primary);
 }
 .ch-prc-run__h span {
-  font: var(--ch-type-14-medium);
-  letter-spacing: var(--ch-track-14);
+  font: var(--ch-type-callout);
+  font-weight: var(--ch-fw-500);
   color: var(--ch-text-secondary);
 }
+/* Now, read at arm's length on a range (1 Dec 2026): the block in the title role, the minutes left as the hero figure beside it,
+   and a quiet bar of what is left of the block under both. Before the start the same panel counts down. */
 .ch-prc-run__now {
   display: grid;
-  gap: 2px;
-  padding: 12px 16px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--ch-space-2) var(--ch-space-4);
+  padding: var(--ch-space-4);
   border-radius: var(--ch-radius-md);
   background: var(--ch-selected-bg);
   box-shadow: inset 0 0 0 2px var(--ch-selected-pill-ring);
 }
-.ch-prc-run__now b {
-  font: var(--ch-type-20-strong);
-  letter-spacing: var(--ch-track-20);
+.ch-prc-run__what {
+  display: grid;
+  gap: var(--ch-space-1);
+  min-width: 0;
+}
+.ch-prc-run__what p,
+.ch-prc-run__over p {
+  margin: 0;
+  font: var(--ch-type-callout);
+  color: var(--ch-text-secondary);
+}
+.ch-prc-run__big {
+  margin: 0;
+  font: var(--ch-type-large-title);
+  color: var(--ch-text-primary);
+  text-wrap: balance;
+}
+.ch-prc-run__clock {
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  color: var(--ch-accent-ink);
+}
+.ch-prc-run__clock b {
+  font: var(--ch-type-figure-hero);
+  font-variant-numeric: tabular-nums;
+}
+.ch-prc-run__clock span:not(.ch-sr-only) {
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-600);
+}
+.ch-prc-run__bar {
+  grid-column: 1 / -1;
+  display: block;
+  block-size: 4px;
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-separator);
+  overflow: hidden;
+}
+.ch-prc-run__bar i {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--ch-accent-ink);
+}
+/* After the block: what comes next, one line under the groups. */
+.ch-prc-run__then {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ch-space-1) var(--ch-space-2);
+  margin: 0;
+  padding-top: var(--ch-space-3);
+  border-top: var(--ch-hairline-w) solid var(--ch-separator);
+  font: var(--ch-type-callout);
+  color: var(--ch-text-secondary);
+}
+.ch-prc-run__then b {
+  font: var(--ch-type-title);
   color: var(--ch-text-primary);
 }
-.ch-prc-run__now span {
-  font: var(--ch-type-14);
-  letter-spacing: var(--ch-track-14);
-  color: var(--ch-text-secondary);
+.ch-prc-run__over {
+  gap: var(--ch-space-1);
+}
+.ch-prc-run[data-phase='after'] {
+  grid-template-columns: minmax(0, 1fr);
 }
 .ch-prc-run__groups {
   display: grid;
@@ -2119,14 +2359,12 @@ main.ch-prc-planpage > .ch-backlink {
 }
 .ch-prc-run__groups li b {
   display: block;
-  font: var(--ch-type-15-medium);
-  letter-spacing: var(--ch-track-15);
+  font: var(--ch-type-headline);
   color: var(--ch-text-primary);
 }
 .ch-prc-run__groups li small {
   display: block;
-  font: var(--ch-type-13);
-  letter-spacing: var(--ch-track-13);
+  font: var(--ch-type-footnote);
   color: var(--ch-text-secondary);
 }
 .ch-prc-run__a {

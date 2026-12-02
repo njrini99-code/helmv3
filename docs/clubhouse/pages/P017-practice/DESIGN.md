@@ -45,6 +45,19 @@ are added from a row of the five kinds where the next block goes, never from a p
 surface: Keep all on CoachHelm's fold, quiet Keep and Skip on each row. Red is for Delete block and Delete draft only,
 and Delete draft sits at the end of Review, away from Publish. Durations read "1 h 10" and "20 min" everywhere.
 
+## Plan page, Run and Print (1 Dec 2026)
+
+- The coach's plan page (`CoachPlanPage`): the head, then the state line (Draft, Published, Edits not published) with one primary
+  action ("Review and publish" or "Publish edits", to the builder's Review step), who published it, Run on the day, the banners
+  (`PlanAlerts`: shortened practice, players not in the plan, drills updated since publish), then the groups and stops. A banner is a
+  card with its tone on a round tile (champagne for attention), never a coloured edge. Discard edits reads red.
+- Desk from 1100px: the sheet and the coach's pane side by side, the pane 340 to 400px with the state line as a card.
+- Run is read at arm's length: the block in the large-title role, the minutes left as the hero figure, a quiet bar of the block,
+  then what comes next. Before the start it counts down; after the end it says "Practice is over".
+- The player's plan page: their group, their stops with the drill as published, "Everyone" on team blocks and "Your own work" on
+  their own, and the plan's notes as "From your coach".
+- Print's side panel opens with which plan it prints, and with edits a switch between what players have and the edits.
+
 ## Motion, haptics, accessibility
 
 Per `.claude/rules/clubhouse.md` and `design/refresh/practice-plan/07-MOTION.md`.
