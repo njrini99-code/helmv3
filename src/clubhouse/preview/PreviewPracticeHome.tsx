@@ -9,7 +9,7 @@ import { PracticeHome } from '../screens/practice/PracticeHome';
 import { DrillPage, DrillsPage, GroupsPage, TemplatesPage } from '../screens/practice/LibraryPages';
 import { PlayerPracticeHomeSkeleton, PracticeHomeSkeleton, PracticeLibrarySkeleton } from '../screens/practice/PracticeSkeletons';
 import { PLAN_STARTERS } from '../screens/practice/starters';
-import type { ChDrillRow } from '../data/practice-library-shape';
+import type { ChDrillDetail, ChDrillRow } from '../data/practice-library-shape';
 import type { ChBuilderData, ChPlayerPracticeHome, ChPracticeHome, ChPracticeTile } from '../data/practice-home-shape';
 import { PP_COACHES, PP_NAMES } from './fixtures-practice-plan';
 import { PT_PLAN } from './fixtures-practice-thread';
@@ -39,7 +39,10 @@ const HOME: ChPracticeHome = {
       { time: '4:55', title: 'Wrap', place: 'Clubhouse patio', min: 5 },
     ],
     // The strip as the builder draws this plan: the rotation's hour is three stations, each in its drill's kind.
-    day: [{ min: 30, tone: 'plain' }, { min: 20, tone: 'skill' }, { min: 20, tone: 'skill' }, { min: 20, tone: 'random' }, { min: 10, tone: 'plain' }, { min: 60, tone: 'plain' }, { min: 15, tone: 'pressure' }, { min: 5, tone: 'plain' }],
+    // A station's stretch keeps its block's id ("rot:a"), so the strip's words count the rotation once.
+    day: [{ id: 'warm', min: 30, tone: 'plain' }, { id: 'rot:a', min: 20, tone: 'skill' }, { id: 'rot:b', min: 20, tone: 'skill' }, { id: 'rot:c', min: 20, tone: 'random' }, { id: 'walk', min: 10, tone: 'plain' }, { id: 'holes', min: 60, tone: 'plain' }, { id: 'make', min: 15, tone: 'pressure' }, { id: 'wrap', min: 5, tone: 'plain' }],
+    from: '2:00 PM',
+    to: '5:00 PM',
     state: 'Draft',
     planHref: null,
     editHref: '/golf/dashboard/practice/plan/b/edit',
@@ -93,6 +96,8 @@ export function PreviewPracticeHome({ state }: { state?: string }) {
   if (state === 'empty') return <PracticeHome data={empty} previewSheet />;
   // Q7: New plan with no practice on the calendar asks the day, start and end, and makes the practice with the plan.
   if (state === 'empty-new') return <PracticeHome data={empty} openNew previewSheet />;
+  // `capped`: more plans than Home reads at once; it says how many it shows of how many (audit 1 Dec 2026: no silent caps).
+  if (state === 'capped') return <PracticeHome data={{ ...HOME, plansRead: { shown: 200, total: 236 } }} previewSheet />;
   if (state === 'firstrun') return <PracticeHome data={{ ...HOME, firstRun: true, upNext: null, drafts: [], published: [], past: [], copies: [] }} previewSheet />;
   return <PracticeHome data={HOME} openNew={state === 'new'} previewSheet />;
 }
@@ -141,14 +146,20 @@ export function PreviewPracticeBuilder({ state }: { state?: string }) {
   return <Builder data={data} preview={{ ghosts: state === 'ghosts' || state === 'kept' ? PLAN : undefined, kept: state === 'kept', publish: state === 'publish', sheet: state === 'sheet' ? 'block' : undefined, stale: state === 'stale' }} />;
 }
 
-const LIB_TEAM: ChDrillRow[] = [
-  { id: 'd1', source: 'team', name: 'Clock drill, 3 to 5 ft', area: 'putting', areaLabel: 'Putting', kind: 'skill', minutes: 20, players: 'pairs', levels: 'Par 6 of 10 · Birdie 8 · Eagle 10' },
-  { id: 'd2', source: 'team', name: 'Make 7 from 5 feet', area: 'putting', areaLabel: 'Putting', kind: 'pressure', minutes: 25, players: 'solo', levels: null },
-  { id: 'd3', source: 'team', name: 'Up and down ladder', area: 'short_game', areaLabel: TERMS.shortGame.long, kind: 'random', minutes: 20, players: 'group', levels: null },
+/** A row with its written fields, as Drills reads them: the desk shows the picked drill beside the list. */
+const withFacts = (r: ChDrillRow, facts: Partial<ChDrillDetail> = {}): ChDrillDetail => ({ ...r, setup: '', goal: '', equipment: [], scoring: [], tags: [], mediaUrl: null, usedIn: null, archived: !!r.archived, ...facts });
+const LIB_TEAM: ChDrillDetail[] = [
+  withFacts({ id: 'd1', source: 'team', name: 'Clock drill, 3 to 5 ft', area: 'putting', areaLabel: 'Putting', kind: 'skill', minutes: 20, players: 'pairs', levels: 'Par 6 of 10 · Birdie 8 · Eagle 10' }, { setup: 'Eight balls in a ring at 3 feet, then 5. Go round the clock.', goal: 'Make 8 of 10', equipment: [{ item: 'Tees', qty: 8 }], tags: ['Short putts'] }),
+  withFacts({ id: 'd2', source: 'team', name: 'Make 7 from 5 feet', area: 'putting', areaLabel: 'Putting', kind: 'pressure', minutes: 25, players: 'solo', levels: null }, { setup: 'One ball, 5 feet, a different line each putt.', goal: 'Seven in a row; a miss starts over' }),
+  withFacts({ id: 'd3', source: 'team', name: 'Up and down ladder', area: 'short_game', areaLabel: TERMS.shortGame.long, kind: 'random', minutes: 20, players: 'group', levels: null }),
 ];
-const LIB_GOLFHELM: ChDrillRow[] = [
-  { id: 'l1', source: 'lib', name: 'Gate drill, 4 feet', area: 'putting', areaLabel: 'Putting', kind: 'skill', minutes: 15, players: null, levels: null },
-  { id: 'l2', source: 'lib', name: 'Random nine', area: 'course', areaLabel: 'Course', kind: 'random', minutes: 45, players: null, levels: null },
+/** `state=archived`: the bank with drills it archived, listed apart with Restore (RULES R8). */
+const LIB_ARCHIVED: ChDrillDetail[] = [
+  withFacts({ id: 'd9', source: 'team', name: 'Lag ladder, 20 to 40 ft', area: 'putting', areaLabel: 'Putting', kind: 'skill', minutes: 20, players: 'pairs', levels: null, archived: true }, { setup: 'Tees at 20, 30 and 40 feet. Two balls to each.', goal: 'Every ball inside 3 feet' }),
+];
+const LIB_GOLFHELM: ChDrillDetail[] = [
+  withFacts({ id: 'l1', source: 'lib', name: 'Gate drill, 4 feet', area: 'putting', areaLabel: 'Putting', kind: 'skill', minutes: 15, players: null, levels: null }, { setup: 'Two tees a putter-head apart, a foot in front of the ball. Roll it through the gate.' }),
+  withFacts({ id: 'l2', source: 'lib', name: 'Random nine', area: 'course', areaLabel: 'Course', kind: 'random', minutes: 45, players: null, levels: null }),
 ];
 const ROSTER = [...PP_NAMES].map(([id, name]) => ({ id, name }));
 
@@ -156,6 +167,8 @@ const ROSTER = [...PP_NAMES].map(([id, name]) => ({ id, name }));
 export function PreviewPracticeLibrary({ tab, state }: { tab?: string; state?: string }) {
   if (state === 'loading') return <PracticeLibrarySkeleton tab={tab === 'groups' || tab === 'templates' ? tab : 'drills'} />;
   if (tab === 'drill') {
+    // `state=library` a GolfHelm drill; `state=archived` an archived team drill two plans still use (Restore, RULES R8).
+    if (state === 'archived') return <DrillPage preview teamId="preview" drill={{ ...LIB_ARCHIVED[0]!, usedIn: 2 }} />;
     const lib = state === 'library';
     const row = lib ? LIB_GOLFHELM[0]! : LIB_TEAM[0]!;
     return <DrillPage preview teamId="preview" drill={{ ...row, setup: 'Eight balls in a ring at 3 feet, then 5. Go round the clock.', goal: 'Make 8 of 10', equipment: lib ? [] : [{ item: 'Tees', qty: 8 }], scoring: [], tags: lib ? [] : ['Short putts'], mediaUrl: null, usedIn: lib ? null : 4, archived: false }} />;
@@ -165,5 +178,5 @@ export function PreviewPracticeLibrary({ tab, state }: { tab?: string; state?: s
     return <GroupsPage preview teamId="preview" roster={ROSTER} groups={state === 'empty' ? [] : [{ id: 'g1', name: 'Travel squad', playerIds: ids.slice(0, 5), usedIn: 6 }, { id: 'g2', name: 'Freshmen', playerIds: ids.slice(4), usedIn: 2 }]} />;
   }
   if (tab === 'templates') return <TemplatesPage preview teamId="preview" templates={state === 'empty' ? [] : [{ id: 't1', name: 'Tuesday short game', kind: 'session', minutes: 150, body: PLAN_STARTERS[1]!.body }]} />;
-  return <DrillsPage preview teamId="preview" team={state === 'empty' ? [] : LIB_TEAM} library={state === 'empty' ? [] : LIB_GOLFHELM} />;
+  return <DrillsPage preview teamId="preview" team={state === 'empty' ? [] : state === 'archived' ? [...LIB_TEAM, ...LIB_ARCHIVED] : LIB_TEAM} library={state === 'empty' ? [] : LIB_GOLFHELM} />;
 }

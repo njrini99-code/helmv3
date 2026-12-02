@@ -1,6 +1,7 @@
 'use client';
 
 import { ClipboardList } from 'lucide-react';
+import { useState } from 'react';
 import type { ChPlayerPracticeHome } from '../../data/practice-home-shape';
 import { useChPhone } from '../../lib/use-phone';
 import { PhoneTop } from '../../shell/phone-chrome';
@@ -27,8 +28,10 @@ export function PlayerPracticeHome({ data }: { data: ChPlayerPracticeHome }) {
   // Start at the stop that is on now (or next), so the card is about this minute, not 2:00.
   const at = next ? Math.max(0, next.stops.findIndex((s) => s.now || s.next)) : 0;
   const stops = next ? next.stops.slice(at, at + HOME_STOPS) : [];
+  const [pastShown, setPastShown] = useState(20);
+  // On a desk the week runs across the top and the next practice leads the left, its plans listed beside it.
   return (
-    <main className={'ch-page ch-prc ch-prc--ply' + (phone ? ' is-phone' : '')} data-ch="practice" aria-labelledby="ch-prc-title">
+    <main className={'ch-page ch-prc ch-prc--ply' + (phone ? ' is-phone' : '') + (next ? ' has-next' : '')} data-ch="practice" aria-labelledby="ch-prc-title">
       {phone && <PhoneTop start heading={false} title="Practice" />}
       <header className="ch-prc-h">
         <div>
@@ -103,15 +106,16 @@ export function PlayerPracticeHome({ data }: { data: ChPlayerPracticeHome }) {
         <section className="ch-prc-sec" aria-labelledby="ch-prc-wk">
           <h2 id="ch-prc-wk">This week</h2>
           <SectionBoundary surface="practice.week" label="This week" code="CH-13204">
-            <WeekStrip week={data.week} />
+            <WeekStrip week={data.week} player />
           </SectionBoundary>
         </section>
       )}
+      <div className="ch-prc-ply__lists">
       {data.upcoming.length > 0 && (
         <section className="ch-prc-sec" aria-labelledby="ch-prc-up">
           <h2 id="ch-prc-up">Coming up</h2>
           <SectionBoundary surface="practice.upcoming" label="Coming up" code="CH-13204">
-            <PlanRows rows={data.upcoming} label="Coming up" />
+            <PlanRows rows={data.upcoming} label="Coming up" player />
           </SectionBoundary>
         </section>
       )}
@@ -119,10 +123,16 @@ export function PlayerPracticeHome({ data }: { data: ChPlayerPracticeHome }) {
         <section className="ch-prc-sec" aria-labelledby="ch-prc-past">
           <h2 id="ch-prc-past">Past plans</h2>
           <SectionBoundary surface="practice.past" label="Past plans" code="CH-13204">
-            <PlanRows rows={data.past.slice(0, 20)} label="Past plans" />
+            <PlanRows rows={data.past.slice(0, pastShown)} label="Past plans" player />
           </SectionBoundary>
+          {data.past.length > pastShown && (
+            <Button data-ctl="CTL-P017-109" onClick={() => setPastShown((n) => n + 20)}>
+              Show more
+            </Button>
+          )}
         </section>
       )}
+      </div>
     </main>
   );
 }
