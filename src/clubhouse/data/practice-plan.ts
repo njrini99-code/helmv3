@@ -354,7 +354,9 @@ export async function loadPlanDrift(planId: string): Promise<DrillDrift[]> {
     const sb = await createClient();
     const db = practiceTables(sb);
     const { data: plan, error } = await db.from('golf_practice_plans').select('status, published_version').eq('id', planId).maybeSingle();
-    if (error || !plan) return [];
+    // A failed read is logged and reads as no plan: drift only adds a "changed since publish" note, it never allows anything.
+    if (error) chLogServer('practice.plan', 'drift plan', error, 'practice_plans');
+    if (!plan) return [];
     const row = plan as { status: string; published_version: number | null };
     if (row.status !== 'published' || row.published_version == null) return [];
     const { data: version, error: versionError } = await db.from('golf_practice_plan_versions').select('body').eq('plan_id', planId).eq('version', row.published_version).maybeSingle();

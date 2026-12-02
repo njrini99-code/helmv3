@@ -130,10 +130,9 @@ export interface ChMyMakeup {
 export async function loadMyMakeups(teamId: string, playerId: string): Promise<ChMyMakeup[]> {
   const sb = await createClient();
   const [{ data, error }, zone] = await Promise.all([practiceRpc(sb, 'golf_practice_my_makeups', { p_team: teamId }), loadTeamZone(sb, teamId, 'practice.makeups')]);
-  if (error) {
-    if (!isPracticeMissing(error.code)) chLogServer('practice.makeups', 'my make-ups', error, 'practice_plans');
-    return [];
-  }
+  // A failed read is logged and shows no make-up card: the list is additive on the player's own home and gates nothing.
+  if (error && !isPracticeMissing(error.code)) chLogServer('practice.makeups', 'my make-ups', error, 'practice_plans');
+  if (!data) return [];
   const now = Date.now();
   const today = localDay(now, zone);
   const rows = ((data ?? []) as Array<{ plan_id: string; title: string; due_on: string; completed_at: string | null; minutes: number }>).filter((m) => !m.completed_at || m.due_on >= today);
