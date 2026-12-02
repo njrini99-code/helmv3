@@ -2838,8 +2838,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/practice/MakeupCard.tsx`
 
-- CTL-P017-109 73 `Button` "Not done yet" (button, onClick)
-- CTL-P017-110 77 `Button` "Mark done" (button, onClick)
+- CTL-P017-109 75 `Button` "Not done yet" (button, onClick)
+- CTL-P017-110 79 `Button` "Mark done" (button, onClick)
 
 ### `src/clubhouse/screens/practice/NewPlanSheet.tsx`
 

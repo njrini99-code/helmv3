@@ -139,6 +139,6 @@
 .ch-prc-mk__go {
   justify-self: start;
 }
-.ch-prc--ply.is-phone .ch-prc-mk__go {
+.ch-prc-mk.is-phone .ch-prc-mk__go {
   justify-self: stretch;
 }

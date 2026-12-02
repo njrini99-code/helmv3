@@ -17,7 +17,8 @@
 --   20261201090000 / 20261201090100 (player view, PR #2710): this reads the
 --   versions table inside SECURITY DEFINER, not through the player's RLS.
 -- RISK: Low. New table and function; no change to existing rows or policies.
--- ROLLBACK: supabase/rollbacks/20261201100000_golf_practice_line_done.rollback.sql
+-- ROLLBACK: supabase/rollbacks/
+--   20261201100000_golf_practice_line_done.rollback.sql
 -- VERIFY: SELECT 1 FROM pg_catalog.pg_class WHERE relnamespace =
 -- VERIFY: 'public'::regnamespace AND relname = 'golf_practice_plan_line_done'
 -- VERIFY: AND relrowsecurity;

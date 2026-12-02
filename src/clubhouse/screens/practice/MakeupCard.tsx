@@ -9,6 +9,7 @@ import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { useToast } from '../../ui/Toast';
 import { chReport } from '../../lib/track';
+import { useChPhone } from '../../lib/use-phone';
 import '../../styles/practice-followup.css';
 
 /**
@@ -16,11 +17,12 @@ import '../../styles/practice-followup.css';
  * Mark done. There is no page of its own: the card is the make-up.
  */
 export function MakeupCards({ items, preview = false }: { items: ChMyMakeup[]; preview?: boolean }) {
+  const phone = useChPhone();
   if (!items.length) return null;
   return (
     <section className="ch-prc-sec" aria-labelledby="ch-prc-mk">
       <h2 id="ch-prc-mk">Make-ups</h2>
-      <div className="ch-prc-mk">
+      <div className={'ch-prc-mk' + (phone ? ' is-phone' : '')}>
         {items.map((m) => (
           <MakeupCard key={m.id} item={m} preview={preview} />
         ))}
