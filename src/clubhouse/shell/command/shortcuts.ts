@@ -162,6 +162,9 @@ export type ChKeyOutcome =
  */
 export function interpretKey(k: ChKeyInput, ctx: ChKeyContext, armedAt: number | null, now: number): { outcome: ChKeyOutcome; armedAt: number | null } {
   const none = { outcome: { kind: 'none' } as const, armedAt: null };
+  // Chrome autofill and password managers send a plain Event('keydown') with no `key`. It is no key at all, so it does
+  // nothing and leaves a pending G as it was.
+  if (typeof k.key !== 'string') return { outcome: { kind: 'none' }, armedAt };
   if (k.isComposing || k.key === 'Process') return none;
   // Shift or Caps Lock alone is only a way to type a capital: it does not end a pending G.
   if (k.key === 'Shift' || k.key === 'CapsLock') return { outcome: { kind: 'none' }, armedAt };
