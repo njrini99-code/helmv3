@@ -85,6 +85,8 @@ export interface StepProps {
   phone: boolean;
   /** The hand-off into the app: the card lifts, the course folds, then the route changes. */
   finish: (href: string) => void;
+  /** Takes sign-up's question entries off the browser's history before the page leaves it for good (flow.ts). */
+  leave: () => Promise<void>;
   /** The sign-in link, carrying the invite back if there was one. */
   signInHref: string;
 }
@@ -538,7 +540,7 @@ export function Grad({ d, up, next, path, back, dir, now }: StepProps) {
 
 // ── Account ──────────────────────────────────────────────────────────────────
 
-export function Account({ d, hist, up, next, path, back, dir, phone, now, signInHref }: StepProps) {
+export function Account({ d, hist, up, next, path, back, dir, phone, now, signInHref, leave }: StepProps) {
   const router = useRouter();
   const { createAccount } = useOnboardWrites();
   const [pw, setPw] = useState('');
@@ -588,9 +590,12 @@ export function Account({ d, hist, up, next, path, back, dir, phone, now, signIn
     // A player finishes on /golf/player, where these screens pick up at "Your game". Save first: the route is about to change.
     const d2 = { ...d, ...made };
     saveDraftNow({ d: d2, hist: [...hist, 'game'] });
+    // The questions before the account are closed for good: their entries come off, and the next page takes sign-up's
+    // place in the history (the sign-up page sends a signed-in visitor on anyway), so Back never returns to them.
+    await leave();
     // The session cookies are new; refresh the router's cache before moving (as today's sign-up does).
     router.refresh();
-    router.push(r.redirectTo);
+    router.replace(r.redirectTo);
   };
 
   const rules = passwordRules(pw);
@@ -1035,7 +1040,7 @@ export function Done({ d, finish, dir }: StepProps) {
             </>
           ) : (
             <>
-              <Button data-ctl="CTL-P015-080" variant="primary" size="lg" rightIcon={ArrowRight} href="/golf/join">
+              <Button data-ctl="CTL-P015-080" variant="primary" size="lg" rightIcon={ArrowRight} href="/golf/join" replace>
                 Enter a team code
               </Button>
               <Button data-ctl="CTL-P015-081" variant="ghost" size="lg" onClick={() => finish('/golf/dashboard')}>
@@ -1062,7 +1067,7 @@ export function Done({ d, finish, dir }: StepProps) {
         sub="You’re not on a team yet. When your coach sends you a team code, enter it to join the roster."
       >
         <div className="ch-ox-act">
-          <Button data-ctl="CTL-P015-082" variant="primary" size="lg" rightIcon={ArrowRight} href="/golf/join">
+          <Button data-ctl="CTL-P015-082" variant="primary" size="lg" rightIcon={ArrowRight} href="/golf/join" replace>
             Enter a team code
           </Button>
           <Button data-ctl="CTL-P015-083" variant="ghost" size="lg" feel="success" onClick={() => finish('/golf/dashboard')}>
@@ -1332,7 +1337,7 @@ export function Sent({ d, dir }: StepProps) {
         ))}
       </div>
       <div className="ch-ox-act">
-        <Button data-ctl="CTL-P015-088" size="lg" href="/golf/login">
+        <Button data-ctl="CTL-P015-088" size="lg" href="/golf/login" replace>
           Back to sign in
         </Button>
       </div>

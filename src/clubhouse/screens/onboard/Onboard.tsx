@@ -110,6 +110,7 @@ export function Onboard({ start = 'intro', seed = {}, preview = false, fixedHour
   const skyHour = fixedHour ?? sky;
   const [now] = useState(() => new Date());
   const f = useFlow(start, seed, !preview);
+  const { leave } = f;
   const [phase, setPhase] = useState<Phase>(null);
   const [signInHref, setSignInHref] = useState('/golf/login');
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -168,9 +169,13 @@ export function Onboard({ start = 'intro', seed = {}, preview = false, fixedHour
       // The preview plays the hand-off and stays put.
       const go = () => {
         if (preview) return;
-        // Hold the folded frame over the route change until the dashboard is drawn (the dashboard lifts it).
-        if (!reduced && !phone && href.startsWith('/golf/dashboard')) dropHandoffCurtain();
-        router.push(href);
+        // Sign-up hands its place in the history to the page it opens: Back from the dashboard goes to the page before
+        // sign-up, not back into a finished sign-up (its question entries are already off, flow.ts `leave`).
+        void leave().then(() => {
+          // Hold the folded frame over the route change until the dashboard is drawn (the dashboard lifts it).
+          if (!reduced && !phone && href.startsWith('/golf/dashboard')) dropHandoffCurtain();
+          router.replace(href);
+        });
       };
       if (!preview) router.prefetch(href);
       if (reduced) {
@@ -182,7 +187,7 @@ export function Onboard({ start = 'intro', seed = {}, preview = false, fixedHour
       timers.current.push(setTimeout(() => setPhase('fold'), LIFT_MS));
       timers.current.push(setTimeout(go, NAVIGATE_MS));
     },
-    [phase, phone, preview, reduced, router],
+    [leave, phase, phone, preview, reduced, router],
   );
 
   const step = f.step;
@@ -243,6 +248,7 @@ export function Onboard({ start = 'intro', seed = {}, preview = false, fixedHour
                     now={now}
                     phone={phone}
                     finish={finish}
+                    leave={leave}
                     signInHref={signInTo}
                   />
                 </Turn>

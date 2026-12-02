@@ -77,6 +77,8 @@ beforeEach(() => {
   setMedia();
   vi.useRealTimers();
   window.sessionStorage.clear();
+  // Each test starts on a clean entry: the one an earlier test's flow stood on still says which question it showed.
+  window.history.replaceState(null, '');
   native.is = false;
   Object.values(router).forEach((f) => f.mockClear());
   hapticSpy.mockClear();
@@ -166,7 +168,7 @@ describe('the code (Q-96: a roster code is a player, a staff code an assistant)'
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'd@school.edu' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Fairway#26' } });
     fireEvent.click(screen.getByRole('button', { name: /Create account/ }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/golf/staff/join/expired'));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/golf/staff/join/expired'));
     expect(screen.queryByText(/on staff/)).toBeNull();
   });
 });
@@ -205,7 +207,9 @@ describe('the account', () => {
   it('a player’s account made: the answers are saved (never the password) and the server’s redirect is followed', async () => {
     mount(makeWrites(), 'account', PLAYER);
     fill('theo@school.edu', 'Fairway#26');
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/golf/player?joinCode=K7PQX4MN'));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/golf/player?joinCode=K7PQX4MN'));
+    // The next page takes sign-up's place in the history: Back from it never returns to sign-up's questions.
+    expect(router.push).not.toHaveBeenCalled();
     expect(router.refresh).toHaveBeenCalled();
     const saved = window.sessionStorage.getItem(DRAFT_KEY) ?? '';
     expect(JSON.parse(saved).d).toMatchObject({ first: 'Theo', grad: 2027, accountMade: true, email: 'theo@school.edu' });
@@ -251,7 +255,8 @@ describe('after the account (/golf/player)', () => {
     expect(await screen.findByRole('button', { name: /New round/ })).toBeTruthy();
     expect(screen.queryByText(/Post your first round/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Turn on notifications/ }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/golf/dashboard/settings?section=notifications'), { timeout: 5000 });
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/golf/dashboard/settings?section=notifications'), { timeout: 5000 });
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it('a join that failed saves the profile and offers the code again, with no member card issued', async () => {
@@ -408,6 +413,33 @@ describe('motion and feedback (CH-15620 to CH-15624)', () => {
     fireEvent.click(back);
     await act(async () => answer({ ok: true, redirectTo: '/golf/dashboard', staffJoined: true }));
     expect(await screen.findByText('You’re on staff, Coach Whitfield.')).toBeTruthy();
+  });
+
+  it('CH-15620 the browser’s Back waits too: a staff account being made lands on staff access, and is never offered again (Codex review, #2679)', async () => {
+    let answer: (v: Awaited<ReturnType<OnboardWrites['createAccount']>>) => void = () => {};
+    const createAccount = vi.fn(() => new Promise<Awaited<ReturnType<OnboardWrites['createAccount']>>>((r) => (answer = r)));
+    mount(makeWrites({ createAccount }), 'code', { intent: 'code' });
+    typeCode('S4VN8QRT');
+    fireEvent.click(screen.getByRole('button', { name: /Continue/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Join the staff/ }));
+    fireEvent.change(screen.getByPlaceholderText('First'), { target: { value: 'Dana' } });
+    fireEvent.change(screen.getByPlaceholderText('Last'), { target: { value: 'Whitfield' } });
+    fireEvent.click(screen.getByRole('button', { name: /Continue/ }));
+    expect(await screen.findByText('Create your account, Dana.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'd@school.edu' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Fairway#26' } });
+    fireEvent.click(screen.getByRole('button', { name: /Create account/ }));
+    // The browser's Back, or the phone's back swipe, while the account is being made: the question stays.
+    await act(async () => {
+      window.history.back();
+      await new Promise((r) => setTimeout(r, 30));
+    });
+    // (Questions that have left stay in the page while they fade, out of the accessibility tree: the heading is the one on screen.)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Create your account, Dana.');
+    await act(async () => answer({ ok: true, redirectTo: '/golf/dashboard', staffJoined: true }));
+    expect(await screen.findByText('You’re on staff, Coach Whitfield.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Create account/ })).toBeNull();
+    expect(createAccount).toHaveBeenCalledTimes(1);
   });
 
   it('CH-15620 Back before a choice lands keeps you where Back took you', async () => {
