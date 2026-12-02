@@ -57,6 +57,23 @@
     },
     "Field": {
       "cardMode": "column"
+    },
+    "Tooltip": {
+      "cardMode": "single",
+      "viewport": "640x260"
+    },
+    "ActionSheet": {
+      "cardMode": "single",
+      "viewport": "390x700"
+    },
+    "LedgerRow": {
+      "cardMode": "column"
+    },
+    "ZoneBlock": {
+      "cardMode": "column"
+    },
+    "FeatureCard": {
+      "cardMode": "column"
     }
   },
   "readmeHeader": ".design-sync/conventions.md",

@@ -42,5 +42,5 @@ function Roster() {
 
 ## Where the truth lives
 - `components/index.d.ts` (every props contract) and `components/<Name>/README.md` (usage) before using a component.
-- `components/bundle.css` for every token and class; `tokens.css`, `tokens.json` and `fonts/` for the faces and headline values.
+- `components/bundle.css` for every token, class and font face (Instrument Sans, JetBrains Mono and Norican load from Google Fonts; the separator face is embedded); `tokens.css` and `tokens.json` for the headline values.
 - `guidelines/design/refresh/DESIGN_LANGUAGE.md`: the full design language (laws, token tables, type roles, banned patterns). Read it before composing a whole screen.
