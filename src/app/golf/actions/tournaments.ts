@@ -365,8 +365,11 @@ async function enterTournamentScoreImpl(roundEventId: string, playerId: string, 
     );
     if (error) return refused('enterTournamentScore', error);
     // The reason (a WD or DQ note) is coach-only: its own table, never the row teammates can read (audit bug 6).
+    // Left out (undefined), the note stays as it is; null or blank clears it.
     const note = s.note?.trim() || null;
-    const noteWrite = note
+    const noteWrite = s.note === undefined
+      ? { error: null }
+      : note
       ? await tourTable(c.supabase, 'golf_tournament_score_notes').upsert({ round_event_id: roundEventId, team_id: c.teamId, player_id: playerId, note, updated_by: user?.id ?? null }, { onConflict: 'round_event_id,player_id' })
       : await tourTable(c.supabase, 'golf_tournament_score_notes').delete().eq('round_event_id', roundEventId).eq('player_id', playerId);
     if (noteWrite.error) return refused('enterTournamentScore', noteWrite.error);

@@ -186,7 +186,7 @@ function DeskReady({ data, search, phone }: { data: ChTourDeskData; search: ChTo
           </Button>
         )}
         {/* T9: the other teams' totals and places by hand, when there is no results file. */}
-        {canImport && !phone && <Button onClick={() => setFielding(true)}>{e.field ? 'Edit the field' : 'Add the field'}</Button>}
+        {canImport && !phone && <Button data-ctl="CTL-P016-140" onClick={() => setFielding(true)}>{e.field ? 'Edit the field' : 'Add the field'}</Button>}
         {!e.legacy && !e.cancelled && <OfficialKey event={e} phone={phone} />}
         {e.status !== 'complete' && primary.href !== paths.lineup(e.id) && !phone && (
           <Button data-ctl="CTL-P016-013" leftIcon={Users} href={paths.lineup(e.id)}>

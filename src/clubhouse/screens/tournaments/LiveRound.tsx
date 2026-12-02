@@ -168,17 +168,17 @@ function LivePage({ data, phone }: { data: ChTourLiveSnapshot; phone: boolean })
         />
       )}
       {r.status === 'suspended' && (
-        <Button variant={phone ? 'ghost' : 'secondary'} disabled={status.pending} onClick={() => setReason('cancel')}>
+        <Button data-ctl="CTL-P016-141" variant={phone ? 'ghost' : 'secondary'} disabled={status.pending} onClick={() => setReason('cancel')}>
           Cancel round
         </Button>
       )}
       {r.status === 'upcoming' && e.lineup.status === 'locked' && lineup.length > 0 && (
-        <Button variant={phone ? 'ghost' : 'secondary'} onClick={() => setSwapping(true)}>
+        <Button data-ctl="CTL-P016-142" variant={phone ? 'ghost' : 'secondary'} onClick={() => setSwapping(true)}>
           Swap player
         </Button>
       )}
       {!open && (
-        <Button variant={phone ? 'ghost' : 'secondary'} disabled={status.pending} onClick={() => setReason('reopen')}>
+        <Button data-ctl="CTL-P016-143" variant={phone ? 'ghost' : 'secondary'} disabled={status.pending} onClick={() => setReason('reopen')}>
           Reopen round
         </Button>
       )}

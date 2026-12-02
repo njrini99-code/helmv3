@@ -49,10 +49,10 @@ export function ReasonSheet({
       description={description}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button data-ctl="CTL-P016-144" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="primary" busy={busy} onClick={submit}>
+          <Button data-ctl="CTL-P016-145" variant="primary" busy={busy} onClick={submit}>
             {confirm}
           </Button>
         </>
@@ -123,10 +123,10 @@ export function SwapSheet({
       description={`From round ${roundNumber} on, for every round not yet started. Rounds already played keep who played them.`}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button data-ctl="CTL-P016-146" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="primary" busy={swap.pending} disabled={!out || !inId} onClick={() => void swap.run()}>
+          <Button data-ctl="CTL-P016-147" variant="primary" busy={swap.pending} disabled={!out || !inId} onClick={() => void swap.run()}>
             Swap player
           </Button>
         </>
@@ -194,7 +194,7 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
       }
       return res;
     },
-    () => ({ done: 'The field is saved', failed: 'Couldn’t save the field', hint: 'Nothing was changed. Try again.', code: 'CH-16075' }),
+    () => ({ done: 'The field is saved', failed: 'Couldn’t save the field', hint: 'Nothing was changed. Try again.', code: 'CH-16024' }),
     (result, c) => (result.success ? c : result.error === 'busy' ? { ...c, quiet: true } : { ...c, hint: result.error ?? c.hint }),
   );
 
@@ -207,10 +207,10 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
       description="The other teams’ round totals and the host’s places. Our totals come from our own scores."
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button data-ctl="CTL-P016-148" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="primary" busy={save.pending} onClick={() => void save.run()}>
+          <Button data-ctl="CTL-P016-149" variant="primary" busy={save.pending} onClick={() => void save.run()}>
             Save the field
           </Button>
         </>
@@ -233,7 +233,7 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
             <input className="ch-input" inputMode="numeric" value={ourPlace} aria-invalid={touched && badPlace(ourPlace)} onChange={(ev) => setOurPlace(ev.target.value)} />
           </label>
           <label className="ch-check">
-            <input type="checkbox" checked={ourTied} onChange={(ev) => setOurTied(ev.target.checked)} /> Tied
+            <input data-ctl="CTL-P016-150" type="checkbox" checked={ourTied} onChange={(ev) => setOurTied(ev.target.checked)} /> Tied
           </label>
         </fieldset>
         {rows.map((r, i) => (
@@ -254,18 +254,18 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
               <input className="ch-input" inputMode="numeric" value={r.place} aria-invalid={touched && badPlace(r.place)} onChange={(ev) => patch(i, { place: ev.target.value })} />
             </label>
             <label className="ch-check">
-              <input type="checkbox" checked={r.tied} onChange={(ev) => patch(i, { tied: ev.target.checked })} /> Tied
+              <input data-ctl="CTL-P016-151" type="checkbox" checked={r.tied} onChange={(ev) => patch(i, { tied: ev.target.checked })} /> Tied
             </label>
-            <Button variant="ghost" size="sm" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}>
+            <Button data-ctl="CTL-P016-152" variant="ghost" size="sm" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}>
               Remove
             </Button>
           </fieldset>
         ))}
         {touched && invalid && <p className="ch-field__help is-error">Each team needs a name; a round total is 60 to 800 and a place 1 to 40.</p>}
-        <Button variant="secondary" size="sm" disabled={rows.length >= 40} onClick={() => setRows((rs) => [...rs, { id: null, name: '', rounds: Array.from({ length: n }, () => ''), place: '', tied: false }])}>
+        <Button data-ctl="CTL-P016-153" variant="secondary" size="sm" disabled={rows.length >= 40} onClick={() => setRows((rs) => [...rs, { id: null, name: '', rounds: Array.from({ length: n }, () => ''), place: '', tied: false }])}>
           Add a team
         </Button>
-        <button type="submit" hidden />
+        <button data-ctl="CTL-P016-154" type="submit" hidden />
       </form>
     </Modal>
   );
@@ -301,11 +301,11 @@ export function OfficialKey({ event, phone }: { event: ChTourEvent; phone: boole
   return (
     <>
       {official ? (
-        <Button variant={phone ? 'ghost' : 'secondary'} disabled={mark.pending} onClick={() => setReopening(true)}>
+        <Button data-ctl="CTL-P016-155" variant={phone ? 'ghost' : 'secondary'} disabled={mark.pending} onClick={() => setReopening(true)}>
           Reopen results
         </Button>
       ) : (
-        <Button variant={phone ? 'ghost' : 'secondary'} busy={mark.pending} onClick={() => void mark.run('official')}>
+        <Button data-ctl="CTL-P016-156" variant={phone ? 'ghost' : 'secondary'} busy={mark.pending} onClick={() => void mark.run('official')}>
           Mark official
         </Button>
       )}
