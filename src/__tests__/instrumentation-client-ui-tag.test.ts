@@ -61,10 +61,13 @@ describe('instrumentation-client beforeSend: ui tag', () => {
     expect(beforeSend(errorEvent(), {})?.tags?.ui).toBe('clubhouse');
   });
 
-  it('leaves the golf admin pages untagged, as /api/log-error does', async () => {
+  it("tags the Bridge's own pages ui=bridge, as /api/log-error does", async () => {
     window.history.pushState({}, '', '/golf/admin/teams');
-    const beforeSend = await loadBeforeSend();
-    expect(beforeSend(errorEvent(), {})?.tags?.ui).toBeUndefined();
+    let beforeSend = await loadBeforeSend();
+    expect(beforeSend(errorEvent(), {})?.tags?.ui).toBe('bridge');
+    window.history.pushState({}, '', '/admin/spaces/today');
+    beforeSend = await loadBeforeSend();
+    expect(beforeSend(errorEvent(), {})?.tags?.ui).toBe('bridge');
   });
 
   it('leaves pages outside Clubhouse untagged', async () => {
