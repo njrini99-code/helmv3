@@ -2839,8 +2839,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 ### `src/clubhouse/screens/practice/NewPlanSheet.tsx`
 
 - CTL-P017-033 48 `button` "{title} {{wholeFacts}|}" (button, onClick)
-- CTL-P017-106 246 `button` "{Done|Change}" (button, onClick) CH-13395
-- CTL-P017-034 320 `button` "{a}" (button, onClick) CH-13395
+- CTL-P017-109 247 `button` "{Done|Change}" (button, onClick) CH-13395
+- CTL-P017-034 321 `button` "{a}" (button, onClick) CH-13395
 
 ### `src/clubhouse/screens/practice/PlanRun.tsx`
 
@@ -2888,11 +2888,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P017-062 456 `button` "Try again" (button, onClick)
 - CTL-P017-063 467 `Button` "Load latest" (button, onClick) CH-13580
-- CTL-P017-107 474 `Button` "Re-apply my changes" (button, onClick)
-- CTL-P017-108 477 `Button` "Discard them" (button, onClick)
+- CTL-P017-106 474 `Button` "Re-apply my changes" (button, onClick)
+- CTL-P017-107 477 `Button` "Discard them" (button, onClick)
 - CTL-P017-064 503 `Button` "Change the practice time" (button, onClick)
 - CTL-P017-065 516 `button` "Add block" (button)
-- CTL-P017-109 528 `button` "Add {toLowerCase} block" (button, onClick)
+- CTL-P017-110 528 `button` "Add {toLowerCase} block" (button, onClick)
 - CTL-P017-066 554 `Button` "Send" (button)
 - CTL-P017-067 559 `button` "Or tell it what you want" (button, onClick)
 - CTL-P017-068 569 `Button` "{cta}" (button, onClick)
@@ -2905,7 +2905,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P017-075 641 `Button` "Skip {title}" (button, onClick)
 - CTL-P017-076 671 `button` "More for {title}" (button)
 - CTL-P017-077 700 `button` "{clockFor} {title} {wholeFacts}…" (button, onClick)
-- CTL-P017-110 757 `Button` "Fill the draft" (button, onClick)
+- CTL-P017-111 757 `Button` "Fill the draft" (button, onClick)
 - CTL-P017-078 772 `Button` "Split evenly" (button, onClick)
 - CTL-P017-079 773 `Button` "Add group" (button, onClick)
 - CTL-P017-080 783 `button` "Remove Group {name}" (button, onClick)
@@ -2913,7 +2913,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P017-082 860 `Button` "Take the drill off {head}" (button, onClick)
 - CTL-P017-083 864 `Button` "{Change|Add} drill for {head}" (button, onClick)
 - CTL-P017-084 889 `button` "{message}" (button, onClick)
-- CTL-P017-111 908 `Button` "{extendLabel}" (button, onClick)
+- CTL-P017-108 908 `Button` "{extendLabel}" (button, onClick)
 - CTL-P017-085 913 `Button` "Print" (button, onClick)
 - CTL-P017-087 916 `Button` "{publishLabel}" (button, onClick)
 - CTL-P017-086 926 `Button` "Delete draft" (button, onClick)
