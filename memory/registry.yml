@@ -1226,6 +1226,7 @@ features:
         - src/app/golf/actions/dashboard-data.ts
         - src/app/golf/actions/command-palette.ts
         - src/app/golf/actions/practice-plans.ts
+        - src/app/golf/actions/practice-create.ts
         - src/app/golf/actions/practice-publish.ts
         - src/app/golf/actions/practice-library.ts
       services:

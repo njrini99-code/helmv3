@@ -76,7 +76,7 @@ describe('the builder’s Review step has one Publish key', () => {
     expect(within(strip).getAllByRole('button').map((b) => b.textContent)).toEqual(['Print']);
     const del = screen.getByRole('button', { name: 'Delete draft' });
     expect(del.closest('.ch-prc-review__end')).not.toBeNull();
-    expect(del.className).toMatch(/ch-prc-delete/);
+    expect(del.className).toMatch(/ch-prc-destructive/);
   });
   it('on a phone there is no head, so it is the strip’s', () => {
     room.phone = true;

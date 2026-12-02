@@ -711,7 +711,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
                   </span>
                   {drillNames.length > 0 && <span className="ch-prc-block__d">{wholeFacts(drillNames.join(' · '))}</span>}
                   {(problemsOf.get(b.id) ?? []).map((p) => (
-                    <span key={p.message} className={'ch-prc-block__warn ch-num' + (p.err ? ' is-err' : '')}>
+                    <span key={p.message} className={'ch-prc-block__warn ch-num' + (p.err ? ' is-error' : '')}>
                       {p.message}
                     </span>
                   ))}
@@ -923,7 +923,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
       {data.status === 'draft' && (
         // Away from Publish, at the end, and red (owner, 1 Dec 2026): the one key here that takes the plan away.
         <div className="ch-prc-review__end">
-          <Button data-ctl="CTL-P017-086" variant="ghost" className="ch-prc-delete" leftIcon={Trash2} feel="warning" onClick={() => setAskDelete(true)}>
+          <Button data-ctl="CTL-P017-086" variant="ghost" className="ch-prc-destructive" leftIcon={Trash2} feel="warning" onClick={() => setAskDelete(true)}>
             Delete draft
           </Button>
         </div>

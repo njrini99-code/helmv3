@@ -150,6 +150,17 @@ describe('New plan with practices to plan', () => {
     expect(create.mock.calls[0]![0].on).toEqual({ eventId: 'e1' });
   });
 
+  it('Use on a team template opens on that template, even when another sorts first', async () => {
+    const t = (id: string, name: string, len: number) => ({ id, name, minutes: len, body: { ...pastBody, players: [], variants: { main: { blocks: [{ ...pastBody.variants.main.blocks[0]!, len }] }, rain: null } } });
+    const templates = [t('t-a', 'A drills', 60), t('t-b', 'Tuesday short game', 90)];
+    sheet(open, { templates, template: { name: 'Tuesday short game', body: templates[1]!.body, minutes: 90 } });
+    expect(radio(/Team template/).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(createButton());
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create.mock.calls[0]![0].title).toBe('Tuesday short game');
+    expect(create.mock.calls[0]![0].body.variants.main.blocks[0].len).toBe(90);
+  });
+
   it('a copy that can’t be read makes nothing', async () => {
     copy.mockResolvedValueOnce({ success: false, error: 'That plan couldn’t be copied.' });
     sheet(open, { copies });

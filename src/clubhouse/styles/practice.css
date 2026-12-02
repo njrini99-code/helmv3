@@ -909,11 +909,11 @@ html[data-fw-theme='dark'] .ch-prc-ribbon__mix [data-tone='pressure']::before { 
 .ch-prc-block__t > .ch-prc-block__warn {
   color: var(--ch-warn-ink);
 }
-.ch-prc-block__t > .ch-prc-block__warn.is-err {
+.ch-prc-block__t > .ch-prc-block__warn.is-error {
   color: var(--ch-danger-600);
 }
 /* Red is for what takes something away: Delete block, Delete draft (owner, 1 Dec 2026). */
-.ch-btn.ch-prc-delete {
+.ch-btn.ch-prc-destructive {
   justify-self: start;
   color: var(--ch-danger-600);
 }
@@ -922,6 +922,20 @@ html[data-fw-theme='dark'] .ch-prc-ribbon__mix [data-tone='pressure']::before { 
   justify-content: flex-start;
   padding-top: var(--ch-space-4);
   border-top: var(--ch-hairline-w) solid var(--ch-separator);
+}
+/* The small keys on suggestion rows, the split offer and the blank card's CoachHelm row reach 44 points: their hit area
+   reaches past the 30-point drawing (the plan page's rule, .ch-cpv). */
+.ch-prc-gb__a .ch-btn--sm,
+.ch-prc-split .ch-btn--sm,
+.ch-prc-empty__helper .ch-btn--sm {
+  position: relative;
+}
+.ch-prc-gb__a .ch-btn--sm::after,
+.ch-prc-split .ch-btn--sm::after,
+.ch-prc-empty__helper .ch-btn--sm::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--ch-space-2) * -1) calc(var(--ch-space-1) * -1);
 }
 /* R7: a rotation with no groups offers the split right in its sheet. */
 .ch-prc-split {

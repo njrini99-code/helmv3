@@ -131,7 +131,8 @@ export function NewPlanSheet({ open, onClose, events, copies, roster, zone, now,
   };
   const [start, setStart] = useState<StartKind>(firstStart);
   const [copyId, setCopyId] = useState<string | null>(null);
-  const [templateId, setTemplateId] = useState<string | null>(null);
+  // Use on a team template (Templates page) opens on that template, not on whichever sorts first.
+  const [templateId, setTemplateId] = useState<string | null>(() => (template && !PLAN_STARTERS.some((st) => st.name === template.name) ? (templates.find((t) => t.name === template.name)?.id ?? PASSED) : null));
   const [starterId, setStarterId] = useState<string | null>(passedStarter?.id ?? null);
   const copy = copies.find((c) => c.id === copyId) ?? repeatDefault;
   const teamTemplate = teamTemplates.find((t) => t.id === templateId) ?? teamTemplates[0] ?? null;

@@ -148,7 +148,7 @@ export function BlockFields({ block, body, onChange, onRemove, onSplit, fresh = 
       </div>
       {onRemove && (
         // Red, and last: the one thing here that takes something away (owner, 1 Dec 2026). Delete has Undo.
-        <Button data-ctl="CTL-P017-099" variant="ghost" className="ch-prc-delete" leftIcon={Trash2} feel="warning" onClick={onRemove}>
+        <Button data-ctl="CTL-P017-099" variant="ghost" className="ch-prc-destructive" leftIcon={Trash2} feel="warning" onClick={onRemove}>
           Delete block
         </Button>
       )}
