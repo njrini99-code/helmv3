@@ -260,6 +260,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/security/accepted-risks.md` | current | - | - | - | - |
 | `docs/security/auth-config.md` | current | yes | - | yes | - |
 | `docs/setup/BACKUP_AND_DISASTER_RECOVERY.md` | current | - | - | - | - |
+| `docs/setup/CLAUDE_TOOLS_MAP.md` | current | - | - | yes | - |
 | `docs/setup/DEPLOY.md` | current | - | - | yes | - |
 | `docs/setup/ENVIRONMENT_VARIABLES.md` | current | - | - | - | - |
 | `docs/setup/ERROR_MONITORING_SETUP.md` | current | - | - | - | - |
