@@ -1087,6 +1087,11 @@
         "category": "actions"
       },
       {
+        "id": "actions:src/app/api/cron/practice-scheduled-publish/**",
+        "pattern": "src/app/api/cron/practice-scheduled-publish/**",
+        "category": "actions"
+      },
+      {
         "id": "actions:src/app/baseball/actions/**",
         "pattern": "src/app/baseball/actions/**",
         "category": "actions"
@@ -1354,6 +1359,11 @@
       {
         "id": "actions:src/app/golf/actions/practice-publish.ts",
         "pattern": "src/app/golf/actions/practice-publish.ts",
+        "category": "actions"
+      },
+      {
+        "id": "actions:src/app/golf/actions/practice-schedule.ts",
+        "pattern": "src/app/golf/actions/practice-schedule.ts",
         "category": "actions"
       },
       {
@@ -4511,6 +4521,10 @@
         "definedIn": "supabase/migrations/20261026010500_golf_practice_plan_save.sql"
       },
       {
+        "id": "golf_practice_plan_clear_publish_at",
+        "definedIn": "supabase/migrations/20261201100000_golf_practice_plan_scheduled_publish.sql"
+      },
+      {
         "id": "golf_practice_plan_file_draft",
         "definedIn": "supabase/migrations/20261104090000_golf_practice_plan_coach_why_and_draft_row.sql"
       },
@@ -4521,6 +4535,10 @@
       {
         "id": "golf_practice_plan_publish",
         "definedIn": "supabase/migrations/20261026010600_golf_practice_plan_publish.sql"
+      },
+      {
+        "id": "golf_practice_plan_publish_scheduled",
+        "definedIn": "supabase/migrations/20261201100000_golf_practice_plan_scheduled_publish.sql"
       },
       {
         "id": "golf_practice_plan_recipients",
@@ -4539,12 +4557,20 @@
         "definedIn": "supabase/migrations/20261026010600_golf_practice_plan_publish.sql"
       },
       {
+        "id": "golf_practice_plan_set_publish_at",
+        "definedIn": "supabase/migrations/20261201100000_golf_practice_plan_scheduled_publish.sql"
+      },
+      {
         "id": "golf_practice_plan_set_variant",
         "definedIn": "supabase/migrations/20261026010600_golf_practice_plan_publish.sql"
       },
       {
         "id": "golf_practice_plan_take_down",
         "definedIn": "supabase/migrations/20261026010600_golf_practice_plan_publish.sql"
+      },
+      {
+        "id": "golf_practice_plans_publish_at_clear",
+        "definedIn": "supabase/migrations/20261201100000_golf_practice_plan_scheduled_publish.sql"
       },
       {
         "id": "golf_practice_players_on_team",
@@ -5299,6 +5325,12 @@
         "kind": "vercel_cron",
         "path": "/api/cron/log-retention",
         "schedule": "30 7 * * *"
+      },
+      {
+        "id": "vercel_cron:/api/cron/practice-scheduled-publish",
+        "kind": "vercel_cron",
+        "path": "/api/cron/practice-scheduled-publish",
+        "schedule": "*/1 * * * *"
       },
       {
         "id": "vercel_cron:/api/cron/refresh-engagement",
@@ -28463,6 +28495,18 @@
     },
     {
       "source": "team_operations",
+      "target": "actions:src/app/api/cron/practice-scheduled-publish/**",
+      "kind": "feature_action",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "memory/registry.yml",
+          "pattern": "src/app/api/cron/practice-scheduled-publish/**"
+        }
+      ]
+    },
+    {
+      "source": "team_operations",
       "target": "actions:src/app/golf/actions/command-palette.ts",
       "kind": "feature_action",
       "evidence": [
@@ -28547,6 +28591,18 @@
     },
     {
       "source": "team_operations",
+      "target": "actions:src/app/golf/actions/practice-schedule.ts",
+      "kind": "feature_action",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "memory/registry.yml",
+          "pattern": "src/app/golf/actions/practice-schedule.ts"
+        }
+      ]
+    },
+    {
+      "source": "team_operations",
       "target": "actions:src/app/golf/actions/task-reminders.ts",
       "kind": "feature_action",
       "evidence": [
@@ -28618,6 +28674,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/app/golf/actions/practice-schedule.ts",
+          "anchor": "src/lib/admin/observed-action"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/app/golf/actions/task-reminders.ts",
           "anchor": "src/lib/admin/observed-action"
         },
@@ -28660,6 +28721,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/app/golf/actions/practice-schedule.ts",
+          "anchor": "src/lib/supabase/server"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/app/golf/actions/task-reminders.ts",
           "anchor": "src/lib/supabase/server"
         },
@@ -28682,7 +28748,12 @@
       "evidence": [
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/practice-publish.ts",
+          "path": "src/lib/golf/practice-publish-core.ts",
+          "anchor": "src/lib/calendar/timezone"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/golf/practice-schedule-time.ts",
           "anchor": "src/lib/calendar/timezone"
         }
       ]
@@ -28906,6 +28977,11 @@
           "kind": "import_graph",
           "path": "src/lib/golf/nav-registry.ts",
           "anchor": "src/lib/golf/surface-registry"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/golf/practice-schedule-time.ts",
+          "anchor": "src/lib/golf/timezone"
         }
       ]
     },
@@ -28932,6 +29008,11 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/practice-publish.ts",
+          "anchor": "src/lib/coachhelm/v3/practice-plan/model"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/golf/practice-publish-core.ts",
           "anchor": "src/lib/coachhelm/v3/practice-plan/model"
         },
         {
@@ -29262,6 +29343,17 @@
         {
           "kind": "registry_glob",
           "path": "src/app/api/cron/log-retention/route.ts"
+        }
+      ]
+    },
+    {
+      "source": "vercel_cron:/api/cron/practice-scheduled-publish",
+      "target": "team_operations",
+      "kind": "job_feature",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "src/app/api/cron/practice-scheduled-publish/route.ts"
         }
       ]
     },

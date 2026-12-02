@@ -112,7 +112,7 @@ export async function runPracticePublish(sb: Sb, input: PublishInput, rpc: Publi
   const recipients = row.recipients ?? [];
   if (input.notify === 'now' && notified && recipients.length) {
     const time = when(event?.start_time ?? new Date().toISOString(), zone, { hour: 'numeric', minute: '2-digit' });
-    const word = day ?? when(new Date().toISOString(), zone, { weekday: 'long' });
+    const word = when(event?.start_time ?? new Date().toISOString(), zone, { weekday: 'long' });
     const firstNotices = row.first_publish ? await firstStopNotices(sb, body, recipients, eventStart, `Practice plan for ${word}`, time) : [];
     const notices: PracticeNotice[] = row.first_publish ? firstNotices : [{ userIds: recipients.map((r) => r.user_id), title: `${word}’s plan changed`, body: changes?.changes[0]?.line ?? 'Open the plan to see what changed' }];
     after(() => fanOutPracticePlan(plan.id, row.published_version, row.first_publish ? 'published' : 'updated', notices));
