@@ -74,7 +74,7 @@ export function seasonOnly(rounds: ChRound[], start: string = seasonStartDate())
  * Q-122); Season and Qualifiers read this season; a custom range reads from its own start when that is before the season (no bound when
  * the range has no start). Undefined is `loadSeasonRounds`' own default, the season.
  */
-export function loadSince(f: ChFilter, start?: string): string | null | undefined {
+export function loadSince(f: ChFilter, start?: string, tz?: string): string | null | undefined {
   // All time reads every round there is, whatever window the address names (span.ts).
   if (f.span === 'all') return null;
   // `start`, the season's first day in the team's zone, stands for the season when given (owner decision 9); else the loader's default.
@@ -82,7 +82,8 @@ export function loadSince(f: ChFilter, start?: string): string | null | undefine
     if (!f.from) return null;
     return f.from < (start ?? seasonStartDate()) ? f.from : start;
   }
-  return f.window === 'last10' ? lastTenFloor() : start;
+  // Last 10's twelve months end on today in the team's zone when the caller knows it (stats audit 2026-12-02, P3).
+  return f.window === 'last10' ? lastTenFloor(new Date(), tz) : start;
 }
 
 /** What the sheet can list: the loaded rounds of both lengths (newest first, cut at the list size), and the courses with how many rounds each. */

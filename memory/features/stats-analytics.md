@@ -127,6 +127,15 @@ still use `getPlayerStatsDashboardBundle`.
 - **POOLED_SD.** Where a player has fewer than five rounds the ranked plot's
   whiskers use the pooled per-round spread (`POOLED_SD`), not the player's
   own.
+- **P3.** Rounds on one day are ordered by `created_at` (newest first), then
+  id (`newestFirst` / `oldestFirst`, `season.ts`; the read orders the same
+  way). "Most improved" compares to par per 18, first five rounds to latest
+  five, rounds with a to-par only. Last 10's twelve-month floor ends on
+  today in the team's zone on Stats, Coach Home and Player Home's figures
+  (Roster and CoachHelm still use the default zone for that read bound; a
+  one-day difference at the twelve-month edge). The profile reads up to 100
+  focus areas and goals (`DEV_LIST_CAP`, was 20) and flags a full list
+  (`focusAreasCapped`, `goalsCapped`).
 - Round and shot data remain the source of truth; cached stats are derived.
 - Test data (OD-03, 2026-09-27): rounds with `golf_rounds.is_test = true` are
   QA/demo rows. Every player- and coach-facing stats read in `stats-data.ts`,

@@ -166,6 +166,13 @@ export interface ChGoalSuggestion {
   days: number;
 }
 
+/**
+ * How many focus areas (active or proposed) and goals the profile reads, newest first (stats audit 2026-12-02, P3). It was 20, which
+ * a player with a long goal history could pass, dropping their oldest without a word; 100 is well past any real list. A list that
+ * fills it says so (`focusAreasCapped`, `goalsCapped`).
+ */
+export const DEV_LIST_CAP = 100;
+
 export interface ChPlayerProfile {
   viewer: ChViewer;
   /**
@@ -209,6 +216,9 @@ export interface ChPlayerProfile {
   /** `loop`: the focus area's target, progress and verdict (CoachHelm chs-11), only with `coachhelm_verdicts_v1` on and a prescription stamped. */
   focusAreas: Array<{ id: string; title: string; baseline: number | null; current: number | null; target: number | null; metric: string | null; status: string | null; loop?: ChFocusLoop }>;
   goals: Array<{ id: string; title: string; metric: string | null; state: string | null; current: number | null; target: number | null; baseline: number | null }>;
+  /** The focus-area or goal read filled `DEV_LIST_CAP`: older rows may be missing. Absent otherwise. */
+  focusAreasCapped?: true;
+  goalsCapped?: true;
   /** The goals CoachHelm suggests to the player, newest first (the player's own view only; none for a coach). */
   goalSuggestions?: ChGoalSuggestion[];
   /** The suggestions read failed: they are missing, not absent. */
@@ -298,7 +308,7 @@ export async function loadPlayerProfile(input: {
       .eq('player_id', input.playerId)
       .in('status', ['active', 'proposed'])
       .order('created_at', { ascending: false })
-      .limit(20),
+      .limit(DEV_LIST_CAP),
   );
   const goalsRead = Promise.resolve(
     supabase
@@ -306,7 +316,7 @@ export async function loadPlayerProfile(input: {
       .select('id, title, metric_id, state, current_value, target_value, baseline_value')
       .eq('player_id', input.playerId)
       .order('created_at', { ascending: false })
-      .limit(20),
+      .limit(DEV_LIST_CAP),
   );
   // The player's pending suggested goals (par-19), their own view only; the table's policy shows a coach none.
   const suggestionsRead = coach
@@ -352,7 +362,7 @@ export async function loadPlayerProfile(input: {
   const [teamRes, playerRes, memberRes, tz] = await Promise.all([teamRead, playerRead, memberRead, tzRead]);
   const start = seasonStartDate(now, tz);
   // What a read from the team's own start would have returned: the wide read less the days before it.
-  const since = loadSince(f, start);
+  const since = loadSince(f, start, tz);
   const trim = <T extends { rounds: ChRound[] }>(res: T): T => (since ? { ...res, rounds: res.rounds.filter((r) => r.round_date.slice(0, 10) >= since) } : res);
   if (playerRes.error) chLogServer('stats', 'player', playerRes.error);
   if (teamRes.error) chLogServer('stats', 'team', teamRes.error, 'teams');
@@ -689,6 +699,8 @@ export async function loadPlayerProfile(input: {
     statsError: detailFailed,
     cacheError: cache.error,
     bench: Object.fromEntries(bench),
+    ...((focusRes.data ?? []).length >= DEV_LIST_CAP ? { focusAreasCapped: true as const } : {}),
+    ...((goalsRes.data ?? []).length >= DEV_LIST_CAP ? { goalsCapped: true as const } : {}),
     focusAreas: (focusRes.data ?? []).map((f) => ({
       id: f.id,
       title: f.title,

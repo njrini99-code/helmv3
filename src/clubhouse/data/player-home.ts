@@ -138,16 +138,17 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
   // All time (span.ts) is Fairway's basis for the scores: every round type, and no round posted as a total only.
   const fullOf = (res: Awaited<typeof roundsRead>) => (res.error ? [] : roundsForSpan(res.rounds, input.span).filter(isFull18));
   // The leg figures and strokes gained are the newest ten whichever basis the scores are on, so they keep the default basis and the year it reads.
-  const yearOf = (res: Awaited<typeof roundsRead>) => (input.span === 'all' ? res.rounds.filter((r) => r.round_date.slice(0, 10) >= lastTenFloor(now)) : res.rounds);
-  const legFullOf = (res: Awaited<typeof roundsRead>) => (res.error ? [] : yearOf(res).filter(countsForScoring).filter(isFull18));
+  // Last 10's twelve months end on today in the team's zone (stats audit 2026-12-02, P3).
+  const yearOf = (res: Awaited<typeof roundsRead>, tz?: string) => (input.span === 'all' ? res.rounds.filter((r) => r.round_date.slice(0, 10) >= lastTenFloor(now, tz)) : res.rounds);
+  const legFullOf = (res: Awaited<typeof roundsRead>, tz?: string) => (res.error ? [] : yearOf(res, tz).filter(countsForScoring).filter(isFull18));
   // The leg figures are hole-level: the newest rounds with their holes (a round posted as a total only has none, Q-123). The brief and the scoring chart are scores and count every round.
   // My stats' Last 10 reads the same rounds (`lastTenHoleRounds`, N13P-64): never the newest ten that happen to have holes, which reached
   // back past the ten and printed different figures under the same "Last 10".
-  const windowOf = (res: Awaited<typeof roundsRead>) => lastTenHoleRounds(legFullOf(res));
+  const windowOf = (res: Awaited<typeof roundsRead>, tz?: string) => lastTenHoleRounds(legFullOf(res, tz));
   // Latest rounds lists every round, practice included.
   const latestRead = rawRead.then((res) => latestWithHoles(supabase, res.error ? [] : res.rounds.filter(isFull18), () => input.firstName));
-  const cacheRead = rawRead.then((res) => {
-    const window = windowOf({ ...res, sgEarly: null, sgUnknown: false });
+  const cacheRead = Promise.all([rawRead, clockRead]).then(([res, c]) => {
+    const window = windowOf({ ...res, sgEarly: null, sgUnknown: false }, c.tz);
     return window.length ? loadRoundCache(supabase, window.map((r) => r.id), 'home') : { byRound: new Map<string, ChRoundCache>(), error: false };
   });
   // Without the team's row its tour is unknown, so no benchmark is claimed (as on Stats, CH-4210).
@@ -178,10 +179,10 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
   if (teamRes.error) log('team', teamRes.error);
 
   const full = fullOf(roundsRes);
-  const window = windowOf(roundsRes);
+  const window = windowOf(roundsRes, tz);
 
   // Strokes gained is the one source (QA-1): the last ten counted rounds, as on Team view and Stats.
-  const sg = roundsRes.error ? null : playerStrokesGained(yearOf(roundsRes));
+  const sg = roundsRes.error ? null : playerStrokesGained(yearOf(roundsRes, tz));
   const legs = roundsRes.error || !sg ? null : { rows: legRows(window, cache.byRound, bench, sg.legs, { shs: true }), cacheError: cache.error, benchError: bench === null || bench.size === 0 };
 
   const points: ChScoringPoint[] = full
@@ -211,7 +212,7 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
     scoring: { points, error: roundsRes.error },
     sgPerRound: sg?.total ?? null,
     ...(roundsRes.sgUnknown ? { sgBasisUnknown: true as const } : {}),
-    scoringLast10: roundsRes.error ? null : playerScoringAverage(yearOf(roundsRes)),
+    scoringLast10: roundsRes.error ? null : playerScoringAverage(yearOf(roundsRes, tz)),
     ...(input.span === 'all'
       ? { span: input.span, scoringAll: roundsRes.error ? null : { avg: mean(full.map((r) => r.total_score as number)), n: full.length } }
       : {}),

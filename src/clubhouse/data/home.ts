@@ -400,12 +400,13 @@ export async function loadCoachHome(input: {
   // Strokes gained follows the one estimate policy (stats-sg-mix.ts, S2): `applySgPolicy` applies it to the rounds read, so the
   // leaderboard, the form, the four parts and the grid draw the strokes gained Stats does.
   // The cards' holes and the per-round stats start from the rounds as read; the policy's shots read runs beside them (same round trip).
-  const rawRead = rosterRead.then(async (res): Promise<Awaited<ReturnType<typeof loadSeasonRounds>>> => {
+  // The team's zone is read beside the roster (the same round trip), so Last 10's twelve months end on the team's today (P3).
+  const rawRead = Promise.all([rosterRead, clockRead]).then(async ([res, c]): Promise<Awaited<ReturnType<typeof loadSeasonRounds>>> => {
     const players = rosterOf(res);
     if (res.error || players.length === 0) return { rounds: [], error: !!res.error };
     // The team's form is Stats' Last 10, which reaches back across seasons (Q-122): read as far as it does; the rest of Home is this season.
     // All time reads every round there is.
-    return loadSeasonRounds(supabase, players.map((p) => p.id), { surface: 'home', since: spanSince(input.span, lastTenFloor()) });
+    return loadSeasonRounds(supabase, players.map((p) => p.id), { surface: 'home', since: spanSince(input.span, lastTenFloor(now, c.tz)) });
   });
   const roundsRead = rawRead.then((res) => applySgPolicy(supabase, res, 'home'));
   const playerById = rosterRead.then((res) => new Map(rosterOf(res).map((p) => [p.id, p])));

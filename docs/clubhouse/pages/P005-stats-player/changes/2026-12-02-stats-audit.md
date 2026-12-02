@@ -18,6 +18,7 @@ Held items: all three migrations (owner decides)
 - `getDetailedStats` reads the player's own rounds, or for a coach only rounds on teams they staff and only for an active or
   inactive member (`detailedStatsScope`).
 - Strokes gained follows the one estimate policy and the coverage rule (see P004).
+- P3: focus areas and goals read up to 100 (was 20), flagged when full; Last 10's floor in the team's zone.
 
 ### Why
 

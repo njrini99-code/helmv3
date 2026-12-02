@@ -231,6 +231,8 @@ $$;
 ALTER FUNCTION "public"."recalculate_round_strokes_gained"("p_round_id" "uuid") OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."calculate_round_strokes_gained"("p_round_id" "uuid") RETURNS TABLE("sg_total" numeric, "sg_tee" numeric, "sg_approach" numeric, "sg_around_green" numeric, "sg_putting" numeric)
+    -- search_path is pinned just below, as the live function has it.
+    -- nosemgrep: helmv3-security-definer-without-search-path
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
     AS $$

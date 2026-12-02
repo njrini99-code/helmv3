@@ -1,4 +1,4 @@
--- DECLARATIVE: exempt data recompute only: recalculates stored strokes gained for rounds with a par-3 tee shot; creates or alters no object
+-- DECLARATIVE: exempt data recompute only, no object created or altered
 -- Recompute stored strokes gained after 20261202120000 (a par-3 tee shot is
 -- Approach, stats audit 2026-12-02, S4).
 -- STATUS: WRITTEN — HOLD — NOT APPLIED. Owner decides: it changes historical
@@ -14,7 +14,8 @@
 -- touched: the estimate has no tee shot.
 --
 -- DRY RUN FIRST (read-only; the counts this file prints before it writes):
---   SELECT count(DISTINCT gs.round_id) AS rounds, count(DISTINCT gr.player_id) AS players
+--   SELECT count(DISTINCT gs.round_id) AS rounds,
+--          count(DISTINCT gr.player_id) AS players
 --     FROM public.golf_shots gs
 --     JOIN public.golf_holes gh ON gh.id = gs.hole_id
 --     JOIN public.golf_rounds gr ON gr.id = gs.round_id
@@ -31,14 +32,19 @@
 --
 -- AFTER (separate statements, service role, as 20260930150000's RECOMPUTE):
 --   SELECT public.refresh_player_stats_cache(p.id) FROM public.golf_players p
---    WHERE EXISTS (SELECT 1 FROM public.golf_rounds r WHERE r.player_id = p.id AND r.status = 'completed');
---   SELECT * FROM public.refresh_player_standing(ARRAY(SELECT id FROM public.golf_teams));
---   SELECT * FROM public.refresh_player_standing_round_metrics(ARRAY(SELECT id FROM public.golf_teams));
---   SELECT * FROM public.refresh_player_standing_shot_metrics(ARRAY(SELECT id FROM public.golf_teams));
+--    WHERE EXISTS (SELECT 1 FROM public.golf_rounds r
+--                  WHERE r.player_id = p.id AND r.status = 'completed');
+--   SELECT * FROM public.refresh_player_standing(
+--     ARRAY(SELECT id FROM public.golf_teams));
+--   SELECT * FROM public.refresh_player_standing_round_metrics(
+--     ARRAY(SELECT id FROM public.golf_teams));
+--   SELECT * FROM public.refresh_player_standing_shot_metrics(
+--     ARRAY(SELECT id FROM public.golf_teams));
 -- The Clubhouse Stats pages read the stored per-round columns, so they follow
 -- as soon as this file has run.
 --
--- ROLLBACK: apply supabase/rollbacks/20261202120000_golf_sg_par3_tee_is_approach.rollback.sql,
+-- ROLLBACK: apply
+--   the rollback file of 20261202120000 (supabase/rollbacks/),
 -- then run this file again (it recalculates the same rounds with the old body).
 --
 -- noqa: disable=LT05
@@ -52,20 +58,25 @@ DECLARE
   v_players integer;
   v_round uuid;
 BEGIN
-  SELECT p.prosrc INTO v_src FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+  SELECT p.prosrc INTO v_src
+  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public' AND p.proname = 'recalculate_round_strokes_gained';
   IF v_src IS NULL OR md5(v_src) <> '1b99083c3703be4733a86a5eb380fffa' THEN
-    RAISE EXCEPTION 'sg par-3 recompute: apply 20261202120000 first; live recalculate_round_strokes_gained is not its body (md5 %).', md5(v_src);
+    RAISE EXCEPTION
+      'sg par-3 recompute: apply 20261202120000 first (live body md5 %).',
+      md5(v_src);
   END IF;
 
-  SELECT count(DISTINCT gs.round_id), count(DISTINCT gr.player_id) INTO v_rounds, v_players
+  SELECT count(DISTINCT gs.round_id), count(DISTINCT gr.player_id)
+  INTO v_rounds, v_players
   FROM public.golf_shots gs
   JOIN public.golf_holes gh ON gh.id = gs.hole_id
   JOIN public.golf_rounds gr ON gr.id = gs.round_id
   WHERE gs.shot_type = 'tee' AND gh.par = 3
     AND gs.distance_to_hole_before > 0
     AND gr.status = 'completed' AND gr.is_test IS NOT TRUE;
-  RAISE NOTICE 'sg par-3 recompute: % rounds of % players to recalculate', v_rounds, v_players;
+  RAISE NOTICE 'sg par-3 recompute: % rounds of % players to recalculate',
+    v_rounds, v_players;
 
   FOR v_round IN
     SELECT DISTINCT gs.round_id

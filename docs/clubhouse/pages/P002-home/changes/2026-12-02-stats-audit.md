@@ -18,6 +18,7 @@ Held items: none
   shots on fewer than 14 of 18 holes, has none on Home, as on Stats. A failed shots read leaves the figures and sets
   `sgBasisUnknown` (not drawn yet).
 - The shots read runs beside the holes and per-round stats reads: no extra round trip (`home-reads.test.ts`).
+- P3: Last 10's twelve-month floor ends on the team's today (Coach Home's read waits for the zone read beside the roster, same round trip; Player Home's year cut).
 
 ### Why
 

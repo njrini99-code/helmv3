@@ -21,6 +21,7 @@ Held items: all three migrations (owner decides)
   legs, SG total, Baseline, Estimated SG (`screens/stats/team-export.ts`).
 - Held migrations (owner decides): par-3 tee shot is Approach in SQL (`20261202120000`, recompute `20261202120100`); coaches read
   inactive members' round stats (`20261202120200`).
+- P3: same-day rounds ordered by posting time, then id; Most improved compares to par per 18; Last 10's floor in the team's zone.
 
 ### Why
 

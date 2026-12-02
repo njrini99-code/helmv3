@@ -21,6 +21,7 @@ import {
   mean,
   currentSeasonLabel,
   lastTenFloor,
+  newestFirst,
   seasonStartDate,
   shortDate,
   summarizePlayer,
@@ -301,7 +302,7 @@ export async function loadRoster(input: { teamId: string; coachId: string; }): P
     const mine = byPlayer.get(p.id) ?? [];
     const s = summarizePlayer(mine);
     // Newest first, either length: a nine-hole round yesterday is the latest round (DF-C-05), and says it is a nine.
-    const latest = [...(everyRound.get(p.id) ?? [])].sort((a, b) => (a.round_date < b.round_date ? 1 : a.round_date > b.round_date ? -1 : a.id.localeCompare(b.id)));
+    const latest = [...(everyRound.get(p.id) ?? [])].sort(newestFirst);
     const sg = playerStrokesGained(wideByPlayer.get(p.id) ?? []);
     const status = m.status === 'inactive' ? 'inactive' : 'active';
     const availability: ChAvailability = parseAvailability(m.availability);

@@ -1,5 +1,5 @@
 -- A coach reads an inactive member's full figures (stats audit 2026-12-02, S6).
--- STATUS: WRITTEN — HOLD — NOT APPLIED. Owner decides (supabase/migrations/HELD.md):
+-- STATUS: WRITTEN — HOLD — NOT APPLIED. Owner decides (HELD.md):
 -- it widens what a coach can read, and what verify_coach_owns_player lets a
 -- coach do, from active members to active and inactive ones.
 --
@@ -7,12 +7,12 @@
 -- (Roster and Stats list both, a pending or removed row is not on it). But two
 -- checks still say "active" only, so for an inactive player a coach gets:
 --   * golf_round_stats_cache, policy "Coaches can view team round stats":
---     no row, so the greens, fairways, putts, scrambling and sand figures of the
---     player's own Stats page come back empty with no error (the rounds, holes
---     and shots read by the round's team, so those do load);
+--     no row, so the greens, fairways, putts, scrambling and sand figures of
+--     the player's own Stats page come back empty with no error (the rounds,
+--     holes and shots read by the round's team, so those do load);
 --   * public.verify_coach_owns_player(player, user): false, so the shot-level
 --     actions behind the page (getSprayChartData; getDetailedStats now has its
---     own check, src/app/golf/actions/stats-data.ts `detailedStatsScope`) answer
+--     own check, `detailedStatsScope` in stats-data.ts) answer
 --     an empty set.
 --
 -- WHAT CHANGES.
@@ -32,7 +32,8 @@
 --     Clubhouse Stats' shared context (src/clubhouse/data/stats-detail.ts),
 --     player-fingerprint.ts, round-reviews.ts, round-review-system.ts and
 --     v3/goals.ts (goal writes for a player);
---   * helm_private's round recap writer (supabase/schemas/functions/helm_private.sql,
+--   * helm_private's round recap writer
+--     (supabase/schemas/functions/helm_private.sql,
 --     the recap RPC), which lets the coach store a round's AI recap.
 -- An inactive member is still on the roster the coach manages, so reading
 -- their figures and writing their goals and recaps is the roster's own rule.
@@ -40,7 +41,7 @@
 -- Team averages are unchanged: every team figure reads active members only
 -- (stats-team.ts, home.ts, coachhelm-team.ts), whatever these two allow.
 --
--- ROLLBACK: supabase/rollbacks/20261202120200_golf_coach_reads_inactive_members.rollback.sql
+-- ROLLBACK: the file of the same name in supabase/rollbacks/ (.rollback.sql)
 -- (the active-only policy and function body, verbatim).
 --
 -- noqa: disable=LT05
@@ -50,12 +51,27 @@
 
 SET LOCAL lock_timeout = '3s';
 
-ALTER POLICY "Coaches can view team round stats" ON "public"."golf_round_stats_cache"
-  USING (("player_id" IN ( SELECT "gtm"."player_id"
-   FROM "public"."golf_team_members" "gtm"
-  WHERE (("gtm"."status" = ANY (ARRAY['active'::"public"."team_member_status", 'inactive'::"public"."team_member_status"])) AND "public"."is_golf_team_coach"("gtm"."team_id")))));
+ALTER POLICY "Coaches can view team round stats"
+ON public.golf_round_stats_cache
+USING (
+    player_id IN (
+        SELECT gtm.player_id
+        FROM public.golf_team_members AS gtm
+        WHERE
+            gtm.status IN (
+                'active'::public.team_member_status,
+                'inactive'::public.team_member_status
+            )
+            AND public.is_golf_team_coach(gtm.team_id)
+    )
+);
 
-CREATE OR REPLACE FUNCTION "public"."verify_coach_owns_player"("p_player_id" "uuid", "p_user_id" "uuid") RETURNS boolean
+-- noqa: disable=all
+CREATE OR REPLACE FUNCTION "public"."verify_coach_owns_player"(
+    "p_player_id" "uuid", "p_user_id" "uuid"
+) RETURNS boolean
+    -- search_path is pinned just below (public, pg_temp), as the live function has it.
+    -- nosemgrep: helmv3-security-definer-without-search-path
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_temp'
     AS $$
@@ -66,8 +82,10 @@ BEGIN
     JOIN public.golf_team_coach_staff gtcs ON gtcs.team_id = gtm.team_id
     JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
     WHERE gtm.player_id = p_player_id
-      AND gtm.status IN ('active'::team_member_status, 'inactive'::team_member_status)
+      AND gtm.status IN ('active'::team_member_status,
+                         'inactive'::team_member_status)
       AND gc.user_id = p_user_id
   );
 END
 $$;
+-- noqa: enable=all

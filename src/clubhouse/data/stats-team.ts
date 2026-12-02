@@ -5,7 +5,7 @@ import { formatFixed, formatSigned } from '../lib/format';
 import { sgBaseline, type ChSgTour } from '../lib/sg';
 import { figureOver } from './figure-window';
 import { printedDelta } from '../lib/format';
-import { countsForScoring, currentSeasonLabel, fullName, groupByPlayer, loadSeasonRounds, loadTeamZone, mean, MIN_SG_ROUNDS, seasonStartDate, shortDate, type ChRound } from './season';
+import { countsForScoring, currentSeasonLabel, fullName, groupByPlayer, loadSeasonRounds, loadTeamZone, mean, MIN_SG_ROUNDS, oldestFirst, seasonStartDate, shortDate, type ChRound } from './season';
 import {
   bandPutts,
   cachedPutts,
@@ -228,7 +228,7 @@ export async function loadTeamStats(input: { teamId: string; window: ChWindow; f
   const benchPromise = tour ? loadTourBenchmarks(supabase, tour, 'stats') : Promise.resolve(new Map<string, number>());
 
   const seasonRead = players.length
-    ? await loadSeasonRounds(supabase, players.map((p) => p.id), { surface: 'stats', since: loadSince(f, start) })
+    ? await loadSeasonRounds(supabase, players.map((p) => p.id), { surface: 'stats', since: loadSince(f, start, tz) })
     : { rounds: [], error: !!membersRes.error };
   // Estimated strokes gained (stats-sg-mix.ts): the policy is applied here, to the rounds as loaded, so every figure below follows it.
   const sgPolicyRead = await sgPolicyAtSource(supabase, seasonRead.rounds, 'stats');
@@ -572,13 +572,17 @@ export function teamGrid(players: Array<{ id: string; first_name: string | null;
  * Most improved: each player's first five rounds of the season against their latest five, at least ten rounds; the
  * player whose average came down the most. `rounds` are oldest first, as Season bests holds them (a tie goes to the
  * earliest round), so the latest five are the list's end. `change` is latest minus first: negative is better.
+ * Stats audit 2026-12-02 (P3): it compares to par per 18 holes, not gross score, so a season that moves from a par-70 course to a
+ * par-72 one, or mixes in nine-hole rounds, is not read as getting worse. Only rounds with a to-par count.
  */
 export function mostImproved(rounds: ChRound[]): { id: string; change: number } | null {
   let best: { id: string; change: number } | null = null;
-  for (const [id, list] of groupByPlayer(rounds)) {
+  const toPar18 = (r: ChRound) => (r.score_to_par as number) * (18 / (r.holes_played && r.holes_played > 0 ? r.holes_played : 18));
+  for (const [id, all] of groupByPlayer(rounds)) {
+    const list = all.filter((r) => r.score_to_par != null);
     if (list.length < 10) continue;
-    const first = mean(list.slice(0, 5).map((r) => r.total_score as number));
-    const latest = mean(list.slice(-5).map((r) => r.total_score as number));
+    const first = mean(list.slice(0, 5).map(toPar18));
+    const latest = mean(list.slice(-5).map(toPar18));
     if (first == null || latest == null) continue;
     const change = latest - first;
     if (change < 0 && (!best || change < best.change)) best = { id, change };
@@ -598,7 +602,7 @@ export function seasonBests(
   // Oldest first, as the player page's bests (stats-figures oldestFirst): a tie goes to the earliest round on both screens.
   const valid = rounds
     .filter((r) => name.has(r.player_id))
-    .sort((a, b) => (a.round_date < b.round_date ? -1 : a.round_date > b.round_date ? 1 : a.id.localeCompare(b.id)));
+    .sort(oldestFirst);
 
   // DF-C-13: the low round is the lowest against par, as Team rounds' "Best" picks it (`team-rounds-shape.ts`), with the lower
   // score breaking a tie; a 70 at a par-70 is not better than a 71 at a par-72. A season with no to-par at all falls back to gross.
@@ -639,7 +643,7 @@ export function seasonBests(
   }
   const best = mostImproved(valid);
   if (best) {
-    out.push({ label: 'Most improved', playerId: best.id, name: name.get(best.id)!, value: `−${formatFixed(Math.abs(best.change), 1)}`, meta: 'Scoring avg, first five rounds to latest five' });
+    out.push({ label: 'Most improved', playerId: best.id, name: name.get(best.id)!, value: `−${formatFixed(Math.abs(best.change), 1)}`, meta: 'To par per 18, first five rounds to latest five' });
   }
   return out;
 }
