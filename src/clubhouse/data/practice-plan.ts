@@ -145,7 +145,7 @@ export async function loadCoachPlan(planId: string): Promise<PlanPageLoad> {
   const liveBody = liveRow ? parseVersionBody(liveRow.body) : null;
   const why = (row.coach_why ?? {}) as Record<string, PlanWhy>;
   const sheet = (b: PlanBodyV2) => toSheetModel({ body: b, why, title: row.title ?? 'Practice plan', team: ctx.team?.name ?? '', start: new Date(ctx.event.start_time), end: ctx.event.end_time ? new Date(ctx.event.end_time) : null, zone, coaches: ctx.coaches, names: ctx.names, state, format }, 'coach');
-  const coach: CoachPlanExtras = { teamId: row.team_id, body, liveBody, livePlan: liveBody ? sheet(liveBody) : null, zone, start: new Date(ctx.event.start_time), status: { planId, title: row.title ?? 'Practice plan', version: row.version, status: row.status === 'published' ? 'published' : 'draft', edited: editedAfterPublish(row), seen } };
+  const coach: CoachPlanExtras = { teamId: row.team_id, body, liveBody, livePlan: liveBody ? sheet(liveBody) : null, zone, start: new Date(ctx.event.start_time), status: { planId, title: row.title ?? 'Practice plan', version: row.version, status: row.status === 'published' ? 'published' : 'draft', edited: editedAfterPublish(row), seen, schedule: row.publish_at ? { at: row.publish_at, zone } : null } };
   return { status: 'ready', coach, formatFailed, plan: sheet(body) };
 }
 

@@ -23555,6 +23555,28 @@
     "catalog": "docs/clubhouse/catalog/practice.md"
   },
   {
+    "id": 170610,
+    "page": "P017",
+    "category": 6,
+    "item": 10,
+    "name": "SETTING_CHANGING_OR_CANCELLING_A_SCHEDULED_PUBLISH",
+    "chCode": "CH-17020",
+    "meaning": "Setting, changing or cancelling a scheduled publish fails (RULES F6)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170611,
+    "page": "P017",
+    "category": 6,
+    "item": 11,
+    "name": "A_SCHEDULED_PUBLISH_DIDNT_GO_OUT",
+    "chCode": "CH-17206",
+    "meaning": "A scheduled publish didn't go out (RULES F6)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
     "id": 171001,
     "page": "P017",
     "category": 10,

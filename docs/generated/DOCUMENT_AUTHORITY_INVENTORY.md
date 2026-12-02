@@ -301,7 +301,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/clubhouse/AUDITS.md` | generated | - | - | - | - |
 | `docs/clubhouse/generated/CLUBHOUSE_ACTION_MAP.md` | generated | - | - | - | - |
 | `docs/clubhouse/generated/CLUBHOUSE_BRIDGE_MAP.md` | generated | - | - | yes | - |
-| `docs/clubhouse/generated/CLUBHOUSE_CLICKABLE_MAP.md` | generated | - | - | - | - |
+| `docs/clubhouse/generated/CLUBHOUSE_CLICKABLE_MAP.md` | generated | - | - | - | 1 |
 | `docs/clubhouse/generated/CLUBHOUSE_HELD_MAP.md` | generated | - | - | - | - |
 | `docs/clubhouse/generated/CLUBHOUSE_PAGE_MAP.md` | generated | - | - | - | - |
 | `docs/clubhouse/generated/CLUBHOUSE_ROUTE_MAP.md` | generated | - | - | - | - |
@@ -2378,7 +2378,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/CHANGELOG.md` | current | - | - | - | - |
-| `docs/clubhouse/pages/P017-practice/CONTRACT.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/CONTRACT.md` | current | - | - | - | 1 |
 | `docs/clubhouse/pages/P017-practice/DESIGN.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/GAP.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/RULES.md` | current | - | - | - | 1 |
@@ -2522,4 +2522,4 @@ them would bury everything above.
 | `src/lib/coachhelm/v3/chat/knowledge/SOURCES.md` | current | - | - | - | - |
 | `src/lib/coachhelm/v3/chat/tasks/INVENTORY.md` | current | - | - | - | - |
 | `src/test/SKIPPED.md` | current | - | - | yes | 7 |
-| `supabase/migrations/HELD.md` | current | - | - | yes | 8 |
+| `supabase/migrations/HELD.md` | current | - | - | yes | 10 |

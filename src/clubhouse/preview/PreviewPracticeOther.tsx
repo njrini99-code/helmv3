@@ -130,19 +130,21 @@ export function PreviewPracticePrint({ state }: { state?: string }) {
 /** `coachhelm-practice-run?state=draft|edited|down|later|loading`: the coach's bar and, in its window, the Run card. `later`: a published plan for tomorrow, so no Run card. `loading`: the route's loading state. */
 export function PreviewPracticeRun({ state }: { state?: string }) {
   if (state === 'loading') return <PracticePlanSkeleton />;
-  const status: ChPlanStatus = { planId: 'preview', title: PP_PLAN_PART.title, version: 3, status: state === 'draft' ? 'draft' : 'published', edited: state === 'edited', seen: state === 'draft' ? null : { names: ['Sofia', 'Maya', 'Lena', 'Eli', 'Jonah', 'Owen'], of: 9 } };
+  // `scheduled`: a draft that publishes itself at 8 PM the night before (RULES F6).
+  const draft = state === 'draft' || state === 'scheduled';
+  const status: ChPlanStatus = { planId: 'preview', title: PP_PLAN_PART.title, version: 3, status: draft ? 'draft' : 'published', edited: state === 'edited', seen: draft ? null : { names: ['Sofia', 'Maya', 'Lena', 'Eli', 'Jonah', 'Owen'], of: 9 }, schedule: state === 'scheduled' ? { at: '2026-12-02T01:00:00Z', zone: 'America/New_York' } : null };
   // Twenty minutes in, so the first rotation is under way however long the preview has been open.
   const now = Date.now();
   // The plan page as its route draws it: the head, the status line, Run in its window, then the sheet.
   const start = new Date(state === 'later' ? now + 24 * 60 * 60_000 : now - 20 * 60_000);
-  const plan = toSheetModel({ body: PP_PLAN_PART.draft.body, why: PP_PLAN_PART.draft.why, title: PP_PLAN_PART.title, team: 'Demo University Golf', start, end: new Date(start.getTime() + 180 * 60_000), zone: 'America/New_York', coaches: PP_COACHES, names: PP_NAMES, state: state === 'draft' ? 'Draft · Only coaches' : 'Published' }, 'coach');
+  const plan = toSheetModel({ body: PP_PLAN_PART.draft.body, why: PP_PLAN_PART.draft.why, title: PP_PLAN_PART.title, team: 'Demo University Golf', start, end: new Date(start.getTime() + 180 * 60_000), zone: 'America/New_York', coaches: PP_COACHES, names: PP_NAMES, state: draft ? 'Draft · Only coaches' : 'Published' }, 'coach');
   return (
     <main className="ch-page ch-prc-planpage" data-ch="practice-plan" aria-labelledby="ch-prc-plan-title">
       <PlanPageActions
         plan={plan}
         playerPlanId={null}
         printHref="/clubhouse-preview/coachhelm-practice-print"
-        coachBar={<CoachPlanBar status={status} after={state !== 'draft' ? <PlanRun planId="preview" title={status.title} version={status.version} body={PP_PLAN_PART.draft.body} start={start} zone="America/New_York" serverNow={now} /> : null} />}
+        coachBar={<CoachPlanBar status={status} after={!draft ? <PlanRun planId="preview" title={status.title} version={status.version} body={PP_PLAN_PART.draft.body} start={start} zone="America/New_York" serverNow={now} /> : null} />}
       />
       <PracticePlanSheet plan={plan} />
     </main>

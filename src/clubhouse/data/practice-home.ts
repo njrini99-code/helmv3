@@ -440,6 +440,8 @@ export async function loadPlanForBuilder(planId: string): Promise<{ status: 'rea
       liveBody: live ? parseVersionBody((live as { body: unknown }).body) : null,
       inSeries: !!event.recurrence_rule || !!event.parent_event_id,
       edited: editedAfterPublish(row),
+      // Scheduled publish (RULES F6): the key is on the row only once 20261201100000 is applied; before that Publish at is hidden.
+      publishAt: 'publish_at' in row ? (row.publish_at ?? null) : undefined,
       title: row.title ?? event.title,
       meta: [dayShort(start, team.zone), span(event, team.zone), event.location].filter(Boolean).join(' · '),
       dayWord: formatWith(start, { weekday: 'long', timeZone: team.zone }),

@@ -119,6 +119,8 @@ export function PreviewPracticeBuilder({ state }: { state?: string }) {
     version: 1,
     status: 'draft',
     edited: false,
+    // Scheduled publish (RULES F6): the confirm's Publish at option shows, as on a database that has the column.
+    publishAt: null,
     title: 'Thursday practice',
     meta: 'Thu, Nov 5 · 2:00 to 5:00 PM · Lakeside Golf Club',
     dayWord: 'Thursday',

@@ -95,6 +95,25 @@ Named from P013's block:
 - 130607 (CH-13204): a section crashes while drawing (Practice's boundaries
   are `practice.*`)
 
+Scheduled publish (RULES F6, 2 Dec 2026; migration `20261201100000`, held):
+
+- The publish confirm has a small "Publish at…" beside Publish: Night before or Practice day, and a time, in the team's zone
+  (`golf_team_settings.timezone`). It opens on 8:00 PM the night before, or on the time already set. It is held whenever Publish
+  is held (R9), and hidden until the plan row carries `publish_at` (the migration is applied).
+- `schedulePracticePublish` / `cancelScheduledPublish` (`practice-schedule.ts`) read the day and time in the team's zone and call
+  `golf_practice_plan_set_publish_at`, which only the team's coaches may run. It refuses a time not in the future, or at or after the
+  practice's start ("Pick a time before practice starts."), a cancelled or all-day practice, and a published plan with no edits. Setting
+  a time does not change the plan's version. A refusal is CH-17020, in the option's own words; a cancel that fails says the publish
+  still goes.
+- While a time is set the plan bar says "Publishes Tue 8:00 PM" with Cancel.
+- At that minute `/api/cron/practice-scheduled-publish` publishes the saved draft through the coach's own publish
+  (`runPracticePublish`, `src/lib/golf/practice-publish-core.ts`): the same `validatePlan`, the same notices to the same players.
+  The version records the coach who set the time as its publisher (R19).
+- If it can't publish (a problem in the plan, a cancelled practice, a coach who left the team, or 30 minutes of failures with no
+  reason), the schedule is cleared and the coach who set it is told once by push and bell: "Wednesday's plan didn't publish", with
+  the reason. A plan saved after the cron read it waits for the next minute.
+- Any publish clears the schedule: publishing by hand first, Run's shift, Discard edits and the scheduled publish itself.
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 170601 | CH-17001 | `A_PLAN_SAVE_FAILS` | A plan save fails |
@@ -106,6 +125,8 @@ Named from P013's block:
 | 170607 | CH-17009 | `CREATING_A_MAKE_UP_FAILS` | Creating a make-up fails |
 | 170608 | CH-17014 | `THE_PLAN_CARD_DOES_NOT_POST_TO` | The plan card does not post to team chat after a publish |
 | 170609 | CH-17201 | `A_PLAN_CANNOT_BE_READ` | A plan cannot be read |
+| 170610 | CH-17020 | `SETTING_CHANGING_OR_CANCELLING_A_SCHEDULED_PUBLISH` | Setting, changing or cancelling a scheduled publish fails (RULES F6) |
+| 170611 | CH-17206 | `A_SCHEDULED_PUBLISH_DIDNT_GO_OUT` | A scheduled publish didn't go out (RULES F6) |
 
 ## 07 — Network / offline
 

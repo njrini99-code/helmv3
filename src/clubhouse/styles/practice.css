@@ -1067,6 +1067,22 @@ html[data-fw-theme='dark'] .ch-prc-feat .ch-btn--secondary:focus-visible {
   display: grid;
   gap: 12px;
 }
+/* Scheduled publish (RULES F6): the confirm's small Publish at option, and the plan bar's "Publishes Tue 8:00 PM" with Cancel. */
+.ch-prc-schedule {
+  display: grid;
+  justify-items: start;
+  gap: var(--ch-space-2);
+}
+.ch-prc-schedule__a {
+  display: flex;
+  gap: var(--ch-space-2);
+}
+.ch-prc-planbar__s .ch-prc-scheduled {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ch-space-1);
+  color: var(--ch-text-primary);
+}
 .ch-prc-changed h3 {
   margin: 0;
   font: var(--ch-type-15-strong);

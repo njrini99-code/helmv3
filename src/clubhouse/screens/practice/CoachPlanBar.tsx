@@ -14,6 +14,7 @@ import { Switch } from '../../ui/Switch';
 import { useToast } from '../../ui/Toast';
 import { chReport } from '../../lib/track';
 import { useChPhone } from '../../lib/use-phone';
+import { ScheduledLine } from './ScheduledPublish';
 
 export interface ChPlanStatus {
   planId: string;
@@ -22,6 +23,8 @@ export interface ChPlanStatus {
   status: 'draft' | 'published';
   edited: boolean;
   seen: { names: string[]; of: number } | null;
+  /** A scheduled publish (RULES F6): when, and the team's zone to say it in. */
+  schedule?: { at: string; zone: string } | null;
 }
 
 /**
@@ -99,6 +102,7 @@ export function CoachPlanBar({ status, after = null }: { status: ChPlanStatus; a
           Discard edits
         </Button>
       )}
+      {status.schedule && <ScheduledLine planId={status.planId} at={status.schedule.at} zone={status.schedule.zone} />}
       {status.seen && (
         <Button data-ctl="CTL-P017-002" variant="ghost" size="sm" className="ch-num" onClick={() => setSeenOpen(true)}>
           Seen by {status.seen.names.length} of {status.seen.of}

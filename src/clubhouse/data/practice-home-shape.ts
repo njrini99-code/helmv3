@@ -111,6 +111,8 @@ export interface ChBuilderData {
   status: 'draft' | 'published';
   /** Published with edits the players haven't got. */
   edited: boolean;
+  /** When the plan publishes itself (RULES F6); null when not scheduled, undefined when the database can't schedule yet. */
+  publishAt?: string | null;
   /** The version players have, for What changed on Republish. Null: not published, or it wouldn't read. */
   liveBody?: PlanBodyV2 | null;
   /** This practice is one of a series: moving it says only this one moves. */
