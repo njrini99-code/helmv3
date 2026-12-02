@@ -26,7 +26,13 @@
         "vision,devtools",
         "--snapshot-boxes",
         "--viewport-size",
-        "1440x932"
+        "1440x932",
+        "--init-script",
+        "scripts/clubhouse/audit/probe.js",
+        "--init-script",
+        "scripts/clubhouse/audit/safari-vitals.js",
+        "--redact-url-params",
+        "access_token,refresh_token,code,token"
       ]
     },
     "chrome-devtools": {
@@ -63,7 +69,13 @@
         "${HOME}/helm-audit-runs/mcp",
         "--caps",
         "vision,devtools",
-        "--snapshot-boxes"
+        "--snapshot-boxes",
+        "--init-script",
+        "scripts/clubhouse/audit/probe.js",
+        "--init-script",
+        "scripts/clubhouse/audit/safari-vitals.js",
+        "--redact-url-params",
+        "access_token,refresh_token,code,token"
       ]
     },
     "safari-native": {

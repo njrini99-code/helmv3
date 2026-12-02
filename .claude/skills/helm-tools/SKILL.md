@@ -64,18 +64,24 @@ Chromium alone measures, labelled). Every finding names its tier.
 | --- | --- | --- | --- | --- |
 | `playwright-webkit` MCP | W | Playwright WebKit, `iPhone 17 Pro` | Signed out in `.mcp.json`. The audit config (`.claude/audit.mcp.json`) loads `.auth/staging-player.json`, and `playwright-webkit-coach` loads `.auth/staging-coach.json` | 1. Mint the state (below). 2. `browser_navigate` to the staging URL. 3. `browser_snapshot` for structure, `browser_take_screenshot` for the look, `browser_evaluate` for probes. 4. Save files under the run folder, not the repo. |
 | `playwright` MCP | C | Chrome / Chromium | Storage state, or signs in fresh | As above, desktop 1440×932. Label numbers "Chromium". |
-| `playwright-cli` (`npx @playwright/cli`) | W or C | Either (`--browser webkit`) | `state-load` | Long sessions: writes snapshots and screenshots to files and returns paths, so it uses fewer tokens than MCP. `-s <name>` keeps a session. |
+| `playwright cli` (`npx --no-install playwright cli`) | W or C | Either (`--browser webkit`) | `state-load` | Long sessions: writes snapshots and screenshots to files and returns paths, so it uses fewer tokens than MCP. `-s <name>` keeps a session. Its skill ships with the installed Playwright: `node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md`. |
 | `safari-native` MCP (`safaridriver --mcp`) | S | Real Safari 27 on the Mac | You sign in once by hand in its window | 1. Nick has turned on Safari > Settings > Developer > "Allow remote automation and external agents". 2. `navigate_to_url`, `set_viewport_size` 402×874. 3. `evaluate_javascript` for probes, INP and LCP. 4. `screenshot`. No frame timing. |
 | Simulator Safari | S | iOS Safari (Mac GPU) | Session minted by the session script | Appium (`npm i -g appium`, `appium driver install xcuitest`), then a WebDriver session with `platformName: iOS`, `appium:automationName: XCUITest`, `browserName: Safari`, `appium:udid`. The first session builds WebDriverAgent (minutes; run it alone). Probes and LCP work through `execute/sync`. Real taps: W3C touch actions in the `NATIVE_APP` context, at the element's CSS point plus the content's top offset (49 pt under the status bar on a 390-wide phone; Safari's bar is at the bottom). They arrive as a trusted `click` with no touch or pointer events, so **no INP here**. INP should come from D (a real tap), but no input has yet given this probe a non-null INP: unverified. Screens: `xcrun simctl io <udid> screenshot`. Video: `recordVideo` (60 fps). |
 | Real iPhone | D | iOS Safari | Nick signs in on the phone | `scripts/phone/` (README there): `wda-start.sh`, then `chunk.sh <plan>` for Animation Hitches mapped to steps. Web Inspector: Mac Safari > Develop > the iPhone > the page > Timelines > Frames. Needs the cable and an unlocked phone. |
 | `chrome-devtools` MCP | C | Chrome, isolated profile | Not signed in (`--isolated`) | Traces (`performance_start_trace` / `stop` / `analyze_insight`), CPU and network throttling, Lighthouse (no performance category). `--autoConnect` to your own Chrome only when Nick says so in that session. |
 | `next-devtools` MCP | n/a | Next dev server | n/a | Runtime errors, routes, logs from a running `next dev`. |
 
-User-scope servers on Nick's Mac (`safari`, `safari-devtools`) are not the
-standard; prefer `safari-native` for tier S.
+The user-scope `safari` server on Nick's Mac (community `safari-mcp`) drives
+his own signed-in Safari; it is not the standard. Use `safari-native` for
+tier S.
 
 Extra tools the Playwright servers carry (`--caps vision,devtools
 --snapshot-boxes`, in both `.mcp.json` and the audit config):
+
+- `probe.js` and `safari-vitals.js` are preloaded into every page
+  (`--init-script`). Call `window.__chAudit.*` and `window.__chVitals.read()`
+  straight from `browser_evaluate`; do not paste the files again. Only
+  `safari-native` (S) still pastes them through `evaluate_javascript`.
 
 - Every `browser_snapshot` line has `[box=x,y,width,height]` in CSS pixels.
   Overlap, misalignment, overflow past the 402-wide screen and tap targets
@@ -85,6 +91,8 @@ Extra tools the Playwright servers carry (`--caps vision,devtools
   `filename` an absolute path under `~/helm-audit-runs/`; a bare name lands
   in the repo root.
 - `browser_start_tracing` / `browser_stop_tracing` record a Playwright trace.
+  Read it with `npx --no-install playwright trace` (skill:
+  `node_modules/playwright-core/lib/tools/skills/playwright-trace/SKILL.md`).
 - `browser_highlight` / `browser_annotate` mark an element on the page before
   a screenshot, so a finding points at the thing it means.
 - `browser_mouse_*_xy` click, drag and scroll at coordinates, for canvas and
@@ -126,6 +134,15 @@ mint each with `--out` right before that server's first page, and again after a
 
 Start an audit session with only the audit servers: `HELM_AUDIT=1 claude
 --strict-mcp-config --mcp-config .claude/audit.mcp.json`.
+
+Or in one step, with nothing to mint by hand: `npm run clubhouse:signed-in`
+starts `next dev` on `http://127.0.0.1:3200` against staging (env files
+blanked, staging URL and publishable key only, so no server, email, push or AI
+key), mints the three session files, and opens Claude in audit mode with the
+browsers signed in. `-- --smoke` instead opens every Clubhouse tab once per
+role and writes screenshots and results to
+`~/helm-audit-runs/<date>-signed-in-smoke/`. Pages that need a server key fail
+there and are listed.
 
 ## 3. Pages that write when you open them
 
