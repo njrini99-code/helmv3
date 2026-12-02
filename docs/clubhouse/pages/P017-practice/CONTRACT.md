@@ -148,6 +148,11 @@ Status: N/A — no Practice row is minted in this category yet; see PAGE.md,
 
 "Rows the catalog does not have yet", for behaviour that has tests and no code
 
+Behaviour without its own row yet (1 Dec 2026): the block sheet (CH-13895) holds a draft, and Cancel leaves the
+plan as it was; New plan (CH-13395) makes the practice and its plan together or nothing (`createPracticePlan`, RULES
+R2), so a failed Create leaves no empty practice. Proposed rows for the catalog: "Block sheet Cancel keeps the plan",
+"New plan made nothing" (no codes minted here).
+
 ## 13 — Optimistic UI
 
 Status: N/A — no Practice row is minted in this category yet; see PAGE.md,

@@ -471,10 +471,10 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   ) : mine ? (
     <div className="ch-prc-stale" role="status" data-ch="mine-kept">
       <span>Your changes from before the other coach’s save are kept.</span>
-      <Button size="sm" onClick={reapplyMine}>
+      <Button data-ctl="CTL-P017-107" size="sm" onClick={reapplyMine}>
         Re-apply my changes
       </Button>
-      <Button size="sm" variant="ghost" onClick={dropMineCopy}>
+      <Button data-ctl="CTL-P017-108" size="sm" variant="ghost" onClick={dropMineCopy}>
         Discard them
       </Button>
     </div>
@@ -525,7 +525,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
       <span className="ch-prc-addrow__l">{lead ?? 'Add'}</span>
       <div className="ch-prc-addrow__k">
         {BLOCK_KINDS.map((k) => (
-          <button key={k.kind} type="button" className="ch-prc-kind" onClick={() => openNew(k.kind)} aria-label={`Add ${k.label.toLowerCase()} block`} title={k.line}>
+          <button data-ctl="CTL-P017-109" key={k.kind} type="button" className="ch-prc-kind" onClick={() => openNew(k.kind)} aria-label={`Add ${k.label.toLowerCase()} block`} title={k.line}>
             <Icon icon={KIND_ICON[k.kind]} size={15} />
             {k.label}
           </button>
@@ -754,7 +754,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
             <div className="ch-prc-empty__helper">
               <Icon icon={ShipWheel} size={16} />
               <span>Or let CoachHelm draft it from your calendar and the team’s last 10 rounds.</span>
-              <Button size="sm" variant="ghost" onClick={() => startFill()}>
+              <Button data-ctl="CTL-P017-110" size="sm" variant="ghost" onClick={() => startFill()}>
                 Fill the draft
               </Button>
             </div>
@@ -905,7 +905,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
           </ul>
         )}
         {extendLabel && data.eventId && (
-          <Button size="sm" busy={extending} onClick={() => void extendPractice()}>
+          <Button data-ctl="CTL-P017-111" size="sm" busy={extending} onClick={() => void extendPractice()}>
             {extendLabel}
           </Button>
         )}

@@ -24,3 +24,12 @@ starting point; the owner's board replaces it when there is one.
 
 The title, their next practice (the plan view's card, its stops and Open plan),
 This week (as above, under its heading), Coming up and Past plans.
+
+## New plan and the block sheets (1 Dec 2026, draft; no owner phone board yet)
+
+- New plan: the practice as one line with Change, then Start from (Repeat, team template, Ask CoachHelm, GolfHelm
+  starter, Blank) as one list; Create plan in the sheet's bar. Two taps from Practice to the builder.
+- The blank plan is a light card: "Start with a warm-up", the five kinds as 44-point keys, CoachHelm as a quiet row.
+- A block's sheet: Cancel, its name, and Done (Add for a new block) in the bar; nothing reaches the plan before Done.
+- Evidence: ~/helm-audit-runs/2026-12-01-practice-create-redesign/ (WebKit, iPhone 13 preset at 390).
+

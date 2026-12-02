@@ -49,10 +49,11 @@ const HOME: ChPracticeHome = {
   published: [{ id: 'c', day: 'Tue, Nov 10', title: 'Hargrove week tune-up', time: '3:00 to 5:30 PM', line: '3:00 Warm-up · 3:20 Wedges', state: 'Updated', href: '/golf/dashboard/practice/plan/c', edits: true }],
   past: [{ id: 'a', day: 'Tue, Nov 3', title: 'Tuesday practice', time: '3:00 to 5:00 PM', line: '3:00 Warm-up · 3:15 Short game', state: 'Done', href: '/golf/dashboard/practice/plan/a' }],
   open: [
-    { id: 'e-fri', label: 'Friday, Nov 6', detail: '2:00 to 4:30 PM · Lakeside', title: 'Friday practice', place: 'Lakeside', allDay: false, minutes: 150 },
+    { id: 'e-fri', label: 'Friday, Nov 6', detail: '2:00 to 4:30 PM · Lakeside', title: 'Friday practice', place: 'Lakeside', allDay: false, minutes: 150, date: '2026-11-06', clock: '14:00' },
     { id: 'e-mon', label: 'Monday, Nov 9', detail: 'All day · Lakeside', title: 'Monday practice', place: 'Lakeside', allDay: true },
   ],
-  copies: [{ id: 'a', label: 'Tuesday practice · Tue, Nov 3' }],
+  // New plan's Repeat (RULES R3 to R5): `new` opens on it; a 3 h 15 plan against Friday's 2 h 30 says so before Create (R4).
+  copies: [{ id: 'a', label: 'Ball-striking day · Tue, Nov 3', title: 'Ball-striking day', weekday: 2, minutes: 195 }],
   roster: [...PP_NAMES.keys()],
   firstRun: false,
   zone: 'America/New_York',
@@ -110,7 +111,7 @@ const PLAN: PlanPartData = PT_PLAN;
 /** `coachhelm-practice-builder?state=`: the builder, with its save, publish and helper seams closed. */
 export function PreviewPracticeBuilder({ state }: { state?: string }) {
   const roster = [...PP_NAMES].map(([id, name]) => ({ id, name }));
-  const empty = state === 'empty' || state === 'ghosts' || state === 'kept' || state === undefined;
+  const empty = state === 'empty' || state === 'ghosts' || state === 'kept' || state === 'stations' || state === undefined;
   const body = empty && state !== 'kept' ? emptyBody('Lakeside Golf Club', roster.map((r) => r.id), false) : PLAN.draft.body;
   const data: ChBuilderData = {
     planId: 'preview',
@@ -138,7 +139,7 @@ export function PreviewPracticeBuilder({ state }: { state?: string }) {
       { lead: 'Hargrove Invitational', text: 'starts Monday' },
     ],
   };
-  return <Builder data={data} preview={{ ghosts: state === 'ghosts' || state === 'kept' ? PLAN : undefined, kept: state === 'kept', publish: state === 'publish', sheet: state === 'sheet' ? 'block' : undefined, stale: state === 'stale' }} />;
+  return <Builder data={data} preview={{ ghosts: state === 'ghosts' || state === 'kept' ? PLAN : undefined, kept: state === 'kept', publish: state === 'publish', sheet: state === 'sheet' ? 'block' : state === 'add' || state === 'stations' ? state : undefined, stale: state === 'stale' }} />;
 }
 
 const LIB_TEAM: ChDrillRow[] = [
