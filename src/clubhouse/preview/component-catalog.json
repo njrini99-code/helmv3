@@ -12410,6 +12410,39 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/shell/ReportProblem.tsx",
+      "group": "shell",
+      "exports": [
+        "ReportProblemHost"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/coachhelm-ask-v2.css",
+        "src/clubhouse/styles/coachhelm-ask.css",
+        "src/clubhouse/styles/coachhelm.css",
+        "src/clubhouse/styles/command.css",
+        "src/clubhouse/styles/controls.css",
+        "src/clubhouse/styles/home.css",
+        "src/clubhouse/styles/messages-overlays.css",
+        "src/clubhouse/styles/practice.css",
+        "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/quick-chat.css",
+        "src/clubhouse/styles/recruiting.css",
+        "src/clubhouse/styles/roster.css",
+        "src/clubhouse/styles/rounds-setup.css",
+        "src/clubhouse/styles/rounds-track.css",
+        "src/clubhouse/styles/rounds.css",
+        "src/clubhouse/styles/shell.css",
+        "src/clubhouse/styles/stat-terms.css",
+        "src/clubhouse/styles/stats-redesign.css",
+        "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tournaments-home.css",
+        "src/clubhouse/styles/ui.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/shell/RouteFrame.tsx",
       "group": "shell",
       "exports": [
@@ -24078,6 +24111,8 @@
         "ch-qck",
         "ch-railtip",
         "ch-railtoggle",
+        "ch-report",
+        "ch-report__text",
         "ch-resume",
         "ch-resume__go",
         "ch-resume__ic",

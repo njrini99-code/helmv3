@@ -56,7 +56,8 @@
   {"id":"CTL-P001-052","page":"P001","file":"src/clubhouse/shell/quick-chat/QuickChatThread.tsx","element":"button","label":null,"labelTemplate":"{Stop dictating|Dictate}","description":"\"{Stop dictating|Dictate}\" button: runs mic.toggle","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
   {"id":"CTL-P001-053","page":"P001","file":"src/clubhouse/shell/quick-chat/QuickChatThread.tsx","element":"button","label":"Stop","description":"\"Stop\" button: runs stop","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
   {"id":"CTL-P001-054","page":"P001","file":"src/clubhouse/shell/quick-chat/QuickChatThread.tsx","element":"button","label":"Send","description":"\"Send\" button: runs noteSendSource","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
-  {"id":"CTL-P001-055","page":"P001","file":"src/clubhouse/shell/section-switch.tsx","element":"button","label":null,"labelTemplate":"{label} {Something new in another section|}","description":"\"{label} {Something new in another section|}\" button: runs sw.setOpen","role":"both","viewport":"all","actions":[],"verdict":null,"code":"CH-1816","via":"button, onClick"}
+  {"id":"CTL-P001-055","page":"P001","file":"src/clubhouse/shell/section-switch.tsx","element":"button","label":null,"labelTemplate":"{label} {Something new in another section|}","description":"\"{label} {Something new in another section|}\" button: runs sw.setOpen","role":"both","viewport":"all","actions":[],"verdict":null,"code":"CH-1816","via":"button, onClick"},
+  {"id":"CTL-P001-056","page":"P001","file":"src/clubhouse/shell/AccountSheet.tsx","element":"button","label":"Report a problem","description":"\"Report a problem\" button: runs reportProblem","role":"both","viewport":"all","actions":[],"verdict":null,"code":"CH-1802","via":"button, onClick"}
  ],
  "tombstones": []
 }
