@@ -33,7 +33,7 @@ import {
   sgPolicyAtSource,
   sgSourceFor,
 } from './stats-common';
-import { sgMixOf, sgMixShort, type ChSgMix } from './stats-sg-mix';
+import { sgMixOf, sgMixShort, sgPolicy, type ChSgMix } from './stats-sg-mix';
 import { holeCoverage, holeRounds } from './round-scope';
 import { effectiveWindow, filterFor, hasPrevious, previousWords, type ChFilter, type ChFilterOptions, type ChLast } from './stats-filter';
 import { effectiveCount, effectiveRounds, roundHalves, roundValues, summarizeWindow, weightedMean, windowChangeSe, type ChHalves } from './stats-weight';
@@ -158,6 +158,8 @@ export interface ChTeamStats {
     changeSe?: number | null;
     /** Scoring average over the window's rounds, per 18 holes (the phone's player list). */
     avg: number | null;
+    /** S9 (stats audit 2026-12-02): of `rounds`, how many carry strokes gained (the rounds the SG columns average). Absent on a row built elsewhere. */
+    sgRounds?: number;
     /**
      * How sure each of the row's figures is, for the ranked dot plot (TeamRank): the whole rounds behind it and the standard error
      * of its mean, from the player's own per-18 round values (their spread from five rounds, the pooled one below). Absent on a
@@ -171,6 +173,11 @@ export interface ChTeamStats {
   }>;
   /** The team's strokes gained per round in each leg over the window, against the baseline; null with no strokes gained (the phone's leg bars). */
   legTotals: Array<number | null>;
+  /**
+   * S9 (stats audit 2026-12-02): what the export says about the figures: the window's first and last round dates, the strokes gained
+   * baseline, and whether estimated (scorecard-only) strokes gained is counted. Absent on a page built elsewhere.
+   */
+  exportMeta?: { from: string | null; to: string | null; baseline: string; estimated: 'include' | 'exclude' };
   putting: { bands: Array<{ label: string; made: number; attempts: number; bench: number | null }>; putts: number } | null;
   bests: Array<{ label: string; playerId: string; name: string; value: string; meta: string; under?: boolean }>;
   /** What the strokes gained here is measured against; null when the team's own row didn't load. */
@@ -501,6 +508,12 @@ export async function loadTeamStats(input: { teamId: string; window: ChWindow; f
     legWeeks,
     legHalves,
     grid,
+    exportMeta: {
+      from: windowRounds.reduce<string | null>((a, r) => (a == null || r.round_date.slice(0, 10) < a ? r.round_date.slice(0, 10) : a), null),
+      to: windowRounds.reduce<string | null>((a, r) => (a == null || r.round_date.slice(0, 10) > a ? r.round_date.slice(0, 10) : a), null),
+      baseline: baseline.noun,
+      estimated: sgPolicy.estimated,
+    },
     legTotals: [...teamSg.legs],
     putting,
     bests,
@@ -550,7 +563,7 @@ export function teamGrid(players: Array<{ id: string; first_name: string | null;
       const last = newest
         ? { score: newest.total_score as number, toPar: newest.score_to_par, label: [newest.course_name, shortDate(newest.round_date)].filter(Boolean).join(' \u00b7 ') }
         : null;
-      return { id: p.id, name: fullName(p), rounds: mine.length, legs, total: s.sgPerRound, change, changeSe, avg: s.avg, spread, last };
+      return { id: p.id, name: fullName(p), rounds: mine.length, sgRounds: sgMine.length, legs, total: s.sgPerRound, change, changeSe, avg: s.avg, spread, last };
     })
     .filter((g) => g.rounds > 0);
 }

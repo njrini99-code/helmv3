@@ -1197,46 +1197,34 @@ async function queryDetailedStatsWithClient(
 type DetailedStatsScope = { status: 'self' } | { status: 'coach'; teamIds: string[] } | { status: 'denied' } | { status: 'failed' };
 
 /**
- * Who may read `getDetailedStats` for a player, and on which rounds (stats audit 2026-12-02, P2-5 and S6). The shot read runs on the
+ * Who may read `getDetailedStats` for a player, and on which rounds (stats audit 2026-12-02, P2-5). The shot read runs on the
  * service-role client (see `getDetailedStatsImpl`), so this check is the whole of its scope:
  *   self   the session's own player: every round of theirs;
- *   coach  a coach staffing a team the player is an ACTIVE or INACTIVE member of (the roster's rule; a pending or removed member is
- *          not on the roster): only the rounds whose team_id is a team the coach staffs, the same rounds round RLS shows them
- *          (`golf_readable_round_ids`). Before this the action read every round of the player's, any team's, after an active-only check.
- * The identity is the session's (`userId` from `requireAuth`), never the caller's. The team ids come from
- * `golf_current_coach_team_ids()` on the session client; the membership read is on the service-role client because a coach's own
- * view of the roster is not what decides here, the staffed teams are. Not exported: this file is `'use server'`.
+ *   coach  the canonical check granted a coach (`verify_coach_owns_player`: a coach staffing a team the player is a member of;
+ *          active only until held migration 20261202120200 adds inactive members): only the rounds whose team_id is a team the coach
+ *          staffs (`golf_current_coach_team_ids()`), the same rounds round RLS shows them (`golf_readable_round_ids`). Before this the
+ *          action read every round of the player's, any team's.
+ * The identity is the session's (`userId` from `requireAuth`), never the caller's. Not exported: this file is `'use server'`.
  */
 async function detailedStatsScope(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
   playerId: string,
 ): Promise<DetailedStatsScope> {
-  const own = await supabase.from('golf_players').select('id').eq('id', playerId).eq('user_id', userId).maybeSingle();
-  if (own.error) {
-    await logServerError(`[Stats] detailedStatsScope self read failed: ${describeError(own.error)}`, { action: 'stats_data.detailedStatsScope' });
-    return { status: 'failed' };
-  }
-  if (own.data) return { status: 'self' };
+  const shared = getStatsActionContext();
+  const access =
+    shared && shared.supabase === supabase && shared.requestedPlayerId === playerId
+      ? shared.authorization
+      : await verifyCanonicalPlayerAccess(playerId, userId, supabase);
+  if (!access.allowed) return { status: 'denied' };
+  if (access.reason !== 'coach') return { status: 'self' };
   const teams = await supabase.rpc('golf_current_coach_team_ids');
   if (teams.error) {
     await logServerError(`[Stats] detailedStatsScope coach teams read failed: ${describeError(teams.error)}`, { action: 'stats_data.detailedStatsScope' });
     return { status: 'failed' };
   }
-  const teamIds = [...new Set(((teams.data ?? []) as unknown[]).map((t) => (typeof t === 'string' ? t : String((t as Record<string, unknown>)?.golf_current_coach_team_ids ?? ''))).filter(Boolean))];
-  if (teamIds.length === 0) return { status: 'denied' };
-  const member = await createAdminClient()
-    .from('golf_team_members')
-    .select('team_id')
-    .eq('player_id', playerId)
-    .in('team_id', teamIds)
-    .in('status', ['active', 'inactive'])
-    .limit(1);
-  if (member.error) {
-    await logServerError(`[Stats] detailedStatsScope membership read failed: ${describeError(member.error)}`, { action: 'stats_data.detailedStatsScope' });
-    return { status: 'failed' };
-  }
-  return (member.data ?? []).length > 0 ? { status: 'coach', teamIds } : { status: 'denied' };
+  const teamIds = [...new Set((Array.isArray(teams.data) ? (teams.data as unknown[]) : []).filter((t): t is string => typeof t === 'string' && t.length > 0))];
+  return teamIds.length ? { status: 'coach', teamIds } : { status: 'denied' };
 }
 
 /**
@@ -1251,8 +1239,8 @@ async function getDetailedStatsImpl(
   try {
     const { supabase, user } = await requireAuth(playerId);
 
-    // P2-5 and S6 (stats audit 2026-12-02): who may read, and which rounds. The player reads all their own rounds; a coach reads
-    // a player who is an active or inactive member of a team they staff, and only the rounds on the teams they staff.
+    // P2-5 (stats audit 2026-12-02): who may read, and which rounds. The player reads all their own rounds; a coach the canonical
+    // check grants reads only the rounds on the teams they staff.
     const scope = await detailedStatsScope(supabase, user.id, playerId);
     if (scope.status !== 'self' && scope.status !== 'coach') {
       return calculateStatsFromShots([], [], []);

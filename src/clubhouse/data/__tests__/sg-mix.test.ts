@@ -225,7 +225,10 @@ describe('the one flag: sgPolicy.estimated', () => {
     // S2 (stats audit 2026-12-02): the screens outside Stats load through `loadSgRounds` (or `applySgPolicy` on rounds already read), which apply the same policy.
     for (const f of ['home.ts', 'player-home.ts', 'roster.ts', 'season-figures.ts', 'player-figures.ts']) {
       expect(src(f), f).toMatch(/(loadSgRounds|applySgPolicy)\(/);
-      expect(src(f), f).not.toMatch(/loadSeasonRounds\(sb, \[\.\.\.playerIds\]|loadSeasonRounds\(supabase, players\.map|loadSeasonRounds\(supabase, ids|loadSeasonRounds\(supabase, \[input\.playerId\]/);
+      // Home reads the raw rounds first (its holes and stats reads start from them, same round trip) and every figure reads the
+      // policy's rounds; anywhere else a raw season read would be a way round the policy.
+      if (/applySgPolicy\(/.test(src(f))) expect(src(f), f).toMatch(/const roundsRead = rawRead\.then\(\(res\) => applySgPolicy\(/);
+      else expect(src(f), f).not.toMatch(/loadSeasonRounds\(sb, \[\.\.\.playerIds\]|loadSeasonRounds\(supabase, players\.map|loadSeasonRounds\(supabase, ids|loadSeasonRounds\(supabase, \[input\.playerId\]/);
     }
     expect(src('stats-common.ts')).toMatch(/export async function applySgPolicy[\s\S]*?sgPolicyAtSource\(/);
     expect(src('stats-common.ts')).toMatch(/export async function loadSgRounds[\s\S]*?applySgPolicy\(/);

@@ -7,14 +7,14 @@ import type { MarkEntries } from '../lib/marks-cookie';
 import type { ChHomeChange } from '../screens/home/change-rows';
 import { loadHomeChanges, withChange, withWas } from './home-changes';
 import { lastTenHoleRounds, playerScoringAverage, playerStrokesGained } from './figure-window';
-import { countsForScoring, isFull18, lastTenFloor, mean, roundsForSpan, type ChRound } from './season';
+import { countsForScoring, isFull18, lastTenFloor, loadSeasonRounds, mean, roundsForSpan, type ChRound } from './season';
 import { spanSince, type ChSpan } from './span';
 import { legRows, type ChPlayerLeg } from './leg-rows';
 import { replyClosedAt } from '../screens/calendar/model';
 import { getPlayerHubAnnouncements } from '@/app/golf/actions/player-notifications';
 import { parsePlayerHubEvents } from '@/lib/golf/player-hub-events';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
-import { applySgPolicy, loadRoundCache, loadSeasonRounds, loadTourBenchmarks, sgAsCounted, teamTour, TEAM_TOUR_COLUMNS, type ChRoundCache } from './stats-common';
+import { applySgPolicy, loadRoundCache, loadTourBenchmarks, sgAsCounted, teamTour, TEAM_TOUR_COLUMNS, type ChRoundCache } from './stats-common';
 import { formatFixed } from '../lib/format';
 
 export { legRows } from './leg-rows';

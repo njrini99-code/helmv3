@@ -384,7 +384,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/routes/stats.tsx`
 
-- CTL-P004-001 85 `Button` "Back to roster" (button, href)
+- CTL-P004-001 95 `Button` "Back to roster" (button, href)
 
 ### `src/clubhouse/screens/stats/DeskPane.tsx`
 
@@ -423,12 +423,12 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/stats/StatsTeamIslands.tsx`
 
-- CTL-P004-019 194 `Button` "Export" (button, onClick)
-- CTL-P004-020 207 `Button` "Show the season" (button, onClick)
-- CTL-P004-021 714 `button` "{first} {{fmtEnd}|}" (button, onClick)
-- CTL-P004-022 838 `button` "{leg} {{formatSigned}|} {chWord…" (button, onClick)
-- CTL-P004-023 969 `Link` "{name}" (link, href)
-- CTL-P004-024 984 `Link` "{name}, {toLowerCase} {formatSigned}: …" (link, href)
+- CTL-P004-019 177 `ExportButton` "Export (ledger)" (button) CH-4001
+- CTL-P004-020 197 `Button` "Show the season" (button, onClick)
+- CTL-P004-021 704 `button` "{first} {{fmtEnd}|}" (button, onClick)
+- CTL-P004-022 828 `button` "{leg} {{formatSigned}|} {chWord…" (button, onClick)
+- CTL-P004-023 959 `Link` "{name}" (link, href)
+- CTL-P004-024 974 `Link` "{name}, {toLowerCase} {formatSigned}: …" (link, href)
 
 ### `src/clubhouse/screens/stats/StatsTeamPhone.tsx`
 

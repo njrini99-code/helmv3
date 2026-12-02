@@ -26870,6 +26870,18 @@
     },
     {
       "source": "stats_analytics",
+      "target": "golf_current_coach_team_ids",
+      "kind": "feature_rpc",
+      "evidence": [
+        {
+          "kind": "rpc_call",
+          "path": "src/app/golf/actions/stats-data.ts",
+          "anchor": "golf_current_coach_team_ids"
+        }
+      ]
+    },
+    {
+      "source": "stats_analytics",
       "target": "golf_division_cohort",
       "kind": "feature_table",
       "evidence": [

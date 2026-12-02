@@ -351,8 +351,11 @@ describe('Where the strokes go reads the rounds, the one strokes-gained source',
   it('the card carries how many of the player’s rounds were shot-tracked, on the coach’s file and on the lens alike', async () => {
     db.tables.golf_rounds = { data: all, error: null };
     db.tables.golf_team_members = { data: MATES.map((player_id) => ({ player_id })), error: null };
-    // Three of the player's four rounds have a usable shot.
-    db.tables.golf_shots = { data: ['p1-r0', 'p1-r1', 'p1-r2'].map((round_id) => ({ round_id, distance_to_hole_after: 100, putt_made: null, result: null })), error: null };
+    // Three of the player's four rounds have a usable shot on every hole (S3: a round needs 14 of 18 holes to count as shot-tracked).
+    db.tables.golf_shots = {
+      data: ['p1-r0', 'p1-r1', 'p1-r2'].flatMap((round_id) => Array.from({ length: 18 }, (_, i) => ({ round_id, hole_number: i + 1, distance_to_hole_after: 100, putt_made: null, result: null }))),
+      error: null,
+    };
     const load = await loadCoachPlayerFile({ scope });
     if (load.status !== 'ready') throw new Error(`expected ready, got ${load.status}`);
     expect(load.data.cards.sg?.mix).toEqual({ measured: 3, estimated: 1, estimatedCounted: true });
