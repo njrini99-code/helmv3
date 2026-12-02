@@ -30,6 +30,9 @@ import { DrillPage, DrillsPage, GroupsPage, TemplatesPage } from '../screens/pra
 import { PLAN_STARTERS } from '../screens/practice/starters';
 import { loadPracticeInsights } from '../data/practice-insights';
 import { InsightsPage, type InsightsView } from '../screens/practice/InsightsPage';
+import { loadDrillScoring, loadPlanScores } from '../data/practice-scores';
+import { PlayerScores } from '../screens/practice/ScoreEntry';
+import { DrillScoring } from '../screens/practice/ScoreFormatField';
 import '../styles/coachhelm-plan.css';
 import '../styles/practice.css';
 import '../styles/practice-insights.css';
@@ -169,12 +172,13 @@ export async function PracticeDrillRoute({ drillId }: { drillId: string }) {
   idOrNotFound(drillId);
   const team = await coachTeam();
   if (!team) return NO_TEAM;
-  const load = await drillOnce(team.teamId, drillId);
+  // Practice F5: a drill's scoring is read beside it; unread (or not on this database yet), the page goes on without it.
+  const [load, scoring] = await Promise.all([drillOnce(team.teamId, drillId), loadDrillScoring(team.teamId, drillId)]);
   if (load.status === 'unavailable') return OFF;
   if (load.status === 'failed') return failed('This drill');
   // No such drill on this team: the Practice not-found page (one not-found voice, GAP-S-24).
   if (!load.data) notFound();
-  return <DrillPage teamId={team.teamId} drill={load.data} />;
+  return <DrillPage teamId={team.teamId} drill={load.data} scoring={scoring ? <DrillScoring teamId={team.teamId} drillId={drillId} scoring={scoring} /> : null} />;
 }
 
 export async function PracticeGroupsRoute() {
@@ -276,16 +280,18 @@ export async function PracticePlanRoute({ planId }: { planId: string }) {
   // Another team's plan, by its address, is not found: a coach works in their active team (audit 1 Dec 2026, P1).
   if (!player && load.coach?.teamId !== team.teamId) notFound();
   if (player) {
-    const practice = await loadPlayerPractice(planId, player.id);
-    if (practice.status === 'ready') return <PlayerPractice data={practice.data} planId={planId} everyone={<>{load.formatFailed && FORMAT_UNREAD}<PlanPageActions plan={load.plan} playerPlanId={null} inPage /><PracticePlanSheet plan={load.plan} /></>} />;
+    const [practice, scores] = await Promise.all([loadPlayerPractice(planId, player.id), loadPlanScores(planId, { role: 'player', playerId: player.id })]);
+    if (practice.status === 'ready') return <PlayerPractice data={practice.data} planId={planId} scores={scores?.drills.length ? <PlayerScores planId={planId} playerId={player.id} drills={scores.drills} results={scores.results} /> : null} everyone={<>{load.formatFailed && FORMAT_UNREAD}<PlanPageActions plan={load.plan} playerPlanId={null} inPage /><PracticePlanSheet plan={load.plan} /></>} />;
   }
   // Each part fails on its own (GAP-S-10, CH-13204): the coach's bar (status, Seen by, the live run) crashing keeps the
   // sheet, and the sheet crashing keeps the head and the bar.
   const coach = !player ? load.coach : undefined;
+  // Practice F5: the plan's scored drills for Run, read only when Run can show (published, with a start).
+  const runScores = coach?.start && coach.status.status === 'published' ? await loadPlanScores(planId, { role: 'coach' }) : null;
   if (coach) {
     // The coach's page (RULES R12, R15, R18): the state line with its one primary action and who published it, Run on the day, the
     // banners, then the groups and stops. On a desk the sheet (the timeline) and this pane sit side by side.
-    const run = coach.start && coach.status.status === 'published' ? { planId, title: coach.status.title, version: coach.status.version, body: coach.liveBody ?? coach.body, draft: coach.body, edited: coach.status.edited, start: coach.start, zone: coach.zone, serverNow: Date.now(), drills: coach.liveDrills } : null;
+    const run = coach.start && coach.status.status === 'published' ? { planId, title: coach.status.title, version: coach.status.version, body: coach.liveBody ?? coach.body, draft: coach.body, edited: coach.status.edited, start: coach.start, zone: coach.zone, serverNow: Date.now(), drills: coach.liveDrills, scores: runScores } : null;
     return (
       <CoachPlanPage
         plan={load.plan}

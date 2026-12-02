@@ -3,7 +3,7 @@
 import { ChevronRight, Ellipsis, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { archiveTeamDrill, copyLibraryDrill, deletePracticeGroup, deletePracticeTemplate, renamePracticeTemplate, savePracticeGroup, savePracticeTemplate, updateTeamDrill } from '@/app/golf/actions/practice-library';
 import type { DrillKind, PlanArea, PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
 import type { ChDrillDetail, ChDrillRow, ChPracticeGroup, ChPracticeTemplate, ChRosterRow } from '../../data/practice-library-shape';
@@ -295,7 +295,7 @@ export function DrillsPage({ teamId, team, library, preview = false }: { teamId:
 }
 
 /** One drill, every field. A team drill can be edited and archived; a library drill can only be copied. */
-export function DrillPage({ teamId, drill, preview = false }: { teamId: string; drill: ChDrillDetail; preview?: boolean }) {
+export function DrillPage({ teamId, drill, preview = false, scoring = null }: { teamId: string; drill: ChDrillDetail; preview?: boolean; /** Practice F5: a team drill's Scoring (format and recent results). */ scoring?: ReactNode }) {
   const phone = useChPhone();
   const router = useRouter();
   const toast = useToast();
@@ -384,6 +384,7 @@ export function DrillPage({ teamId, drill, preview = false }: { teamId: string; 
         </p>
       )}
       <DrillFacts drill={drill} />
+      {team && scoring}
       <PracticeSheet open={editing} onClose={() => setEditing(false)} title="Edit drill" onAction={() => void save()} actionDisabled={!name.trim()} busy={busy}>
         <div className="ch-prc-fields">
           <div className="ch-field">

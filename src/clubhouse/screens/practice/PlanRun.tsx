@@ -14,6 +14,8 @@ import { Switch } from '../../ui/Switch';
 import { useToast } from '../../ui/Toast';
 import { chReport } from '../../lib/track';
 import { fmtMinutes, stepLength } from './builder/builder-model';
+import type { ChPlanScores } from '../../data/practice-scores';
+import { RunScores } from './ScoreEntry';
 
 const QUARTER = 15 * 60_000;
 
@@ -123,7 +125,7 @@ function frozenDrillName(b: PlanBlock | undefined, drills: DrillSnapshot | null 
  * holds edits players don't have. A shift saves a body and publishes it, and the save would replace those edits (or publish them),
  * so Shift is off until the coach publishes or discards them (audit 1 Dec 2026, P1). Every clock is the team's zone.
  */
-export function PlanRun({ planId, title, version, body, draft, start, zone, serverNow, edited = false, drills = null }: { planId: string; title: string; version: number; body: PlanBodyV2; draft?: PlanBodyV2; start: Date; zone: string; serverNow: number; edited?: boolean; drills?: DrillSnapshot | null }) {
+export function PlanRun({ planId, title, version, body, draft, start, zone, serverNow, edited = false, drills = null, scores = null }: { planId: string; title: string; version: number; body: PlanBodyV2; draft?: PlanBodyV2; start: Date; zone: string; serverNow: number; edited?: boolean; drills?: DrillSnapshot | null; /** Practice F5: the plan's scored drills, for the block under way. */ scores?: ChPlanScores | null }) {
   const router = useRouter();
   const toast = useToast();
   const [now, setNow] = useState(serverNow);
@@ -269,6 +271,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
             <span>{runLength(nextBlock.len)}</span>
           </p>
         )}
+        {phase === 'live' && scores && <RunScores planId={planId} blockId={blocks[index]?.id} drills={scores.drills} results={scores.results} players={body.players.flatMap((id) => (scores.names[id] ? [{ id, name: scores.names[id]! }] : []))} preview={planId === 'preview'} />}
         {shiftable && (
           <div className="ch-prc-run__a" role="group" aria-label="Shift the rest of practice">
             <span>Shift the rest</span>

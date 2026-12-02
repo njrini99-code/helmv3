@@ -50,7 +50,7 @@ export function stopsAt(stops: readonly PlayerStop[], at: number): PlayerStop[] 
 }
 
 /** A player's Practice page (S-PLY.practice): their own stops only, with Now and Next. A player's model never carries a Why, an Aim or another group's stops, and the sheet tab is their own copy. */
-export function PlayerPractice({ data, everyone, planId = null }: { data: PlayerPracticeData; everyone: ReactNode; planId?: string | null }) {
+export function PlayerPractice({ data, everyone, planId = null, scores = null }: { data: PlayerPracticeData; everyone: ReactNode; planId?: string | null; /** Practice F5: the player's own score entry. */ scores?: ReactNode }) {
   // The one open this view records, after paint (Seen by). A preview passes no plan.
   useEffect(() => {
     if (planId) void recordPracticePlanOpen({ planId });
@@ -144,6 +144,7 @@ export function PlayerPractice({ data, everyone, planId = null }: { data: Player
               </div>
             ))}
           </section>
+          {scores}
         </SectionBoundary>
       ) : (
         <SectionBoundary surface="practice.plan.sheet" label="Your sheet" code="CH-13204">

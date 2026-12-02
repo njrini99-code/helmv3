@@ -194,7 +194,7 @@ Player Team Hub
 
 ## Practice plans (flag off, migrations held)
 
-<!-- schema-drift-absent: golf_practice_plans, golf_practice_plan_versions, golf_practice_plan_lines, golf_practice_plan_opens, golf_team_drills, golf_practice_groups, golf_practice_templates, golf_practice_plan_formats, golf_practice_plan_player_view, golf_practice_plan_player_live -->
+<!-- schema-drift-absent: golf_practice_plans, golf_practice_plan_versions, golf_practice_plan_lines, golf_practice_plan_opens, golf_team_drills, golf_practice_groups, golf_practice_templates, golf_practice_plan_formats, golf_practice_plan_player_view, golf_practice_plan_player_live, golf_practice_drill_results, golf_practice_drill_result_record, golf_practice_plan_scored_drills -->
 The tables and functions in this section do not exist in production yet.
 
 The Clubhouse plan page and its writes are always on (the `golf_practice_plans` flag was retired
@@ -270,6 +270,17 @@ unpublished,
   `golf_practice_plan_lines`, `golf_practice_plan_opens`, `golf_team_drills`,
   `golf_practice_groups`, `golf_practice_templates` and
   `golf_practice_plan_formats`.
+- Scored drills (Practice F5, held `20261201140000`): a team drill's
+  `score_format` is makes out of N or points, with an optional best note.
+  `src/app/golf/actions/practice-scores.ts` (`recordDrillScore`,
+  `clearDrillScore`, `setDrillScoreFormat`) writes through
+  `golf_practice_drill_result_record`, which resolves the live version and team
+  itself; `golf_practice_drill_results` is read by the team's coaches (all) and
+  by a player (their own only); a player learns which blocks are scored from
+  `golf_practice_plan_scored_drills`. Results are practice only: never round
+  stats, SG or recruiting. Reads (`src/clubhouse/data/practice-scores.ts`)
+  answer null when scoring is not on the database, and the page goes on
+  without it.
 - Save, delete and the drill writes report a missing table as unavailable
   (`src/lib/golf/practice-errors.ts`).
 - Precondition: `20261026010400` and `20261026010600` change what
