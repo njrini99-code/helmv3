@@ -42,7 +42,7 @@ alter table public.golf_tournaments alter column substitutions set default false
 CREATE OR REPLACE FUNCTION public.golf_tournament_set_round_status(p_round_event_id uuid, p_status text, p_reason text DEFAULT NULL::text)
  RETURNS void
  LANGUAGE plpgsql
- SET search_path TO ''
+ SET search_path = ''
 AS $function$
 DECLARE
   v_round public.golf_tournament_rounds%ROWTYPE;
@@ -110,7 +110,7 @@ END $function$;
 CREATE OR REPLACE FUNCTION public.golf_tournament_mark(p_id uuid, p_state text, p_reason text DEFAULT NULL::text)
  RETURNS void
  LANGUAGE plpgsql
- SET search_path TO ''
+ SET search_path = ''
 AS $function$
 DECLARE
   v_t public.golf_tournaments%ROWTYPE;
@@ -156,7 +156,7 @@ END $function$;
 CREATE OR REPLACE FUNCTION public.golf_tournament_publish(p_id uuid, p_at timestamp with time zone DEFAULT NULL::timestamp with time zone)
  RETURNS timestamp with time zone
  LANGUAGE plpgsql
- SET search_path TO ''
+ SET search_path = ''
 AS $function$
 DECLARE
   v_team uuid;
@@ -181,7 +181,7 @@ CREATE OR REPLACE FUNCTION public.golf_tournament_my_lineup(p_tournament_id uuid
  RETURNS jsonb
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
- SET search_path TO ''
+ SET search_path = ''
 AS $function$
 DECLARE
   v_uid       uuid := (SELECT auth.uid());
@@ -307,7 +307,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.golf_tournament_create(p_payload jsonb)
  RETURNS uuid
  LANGUAGE plpgsql
- SET search_path TO ''
+ SET search_path = ''
 AS $function$
 DECLARE
   v_team uuid := nullif(p_payload->>'team_id', '')::uuid;
@@ -429,7 +429,7 @@ END $function$;
 CREATE OR REPLACE FUNCTION public.golf_tournament_update(p_id uuid, p_payload jsonb, p_version integer)
  RETURNS integer
  LANGUAGE plpgsql
- SET search_path TO ''
+ SET search_path = ''
 AS $function$
 DECLARE
   v_t public.golf_tournaments%ROWTYPE;

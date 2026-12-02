@@ -405,8 +405,8 @@ END $$;
 CREATE OR REPLACE FUNCTION public.golf_tournament_my_lineup(p_tournament_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
- STABLE SECURITY DEFINER
- SET search_path TO ''
+ STABLE SECURITY DEFINER -- nosemgrep: helmv3-security-definer-without-search-path (pinned on the next line; the rule's 8000-character window misses it in a long file)
+ SET search_path = ''
 AS $function$
 DECLARE
   v_uid       uuid := (SELECT auth.uid());
@@ -590,7 +590,7 @@ where not exists (
 CREATE OR REPLACE FUNCTION public.golf_tournament_create(p_payload jsonb)
  RETURNS uuid
  LANGUAGE plpgsql
- SET search_path TO ''
+ SET search_path = ''
 AS $function$
 DECLARE
   v_team uuid := nullif(p_payload->>'team_id', '')::uuid;
@@ -714,7 +714,7 @@ END $function$;
 CREATE OR REPLACE FUNCTION public.golf_tournament_update(p_id uuid, p_payload jsonb, p_version integer)
  RETURNS integer
  LANGUAGE plpgsql
- SET search_path TO ''
+ SET search_path = ''
 AS $function$
 DECLARE
   v_t public.golf_tournaments%ROWTYPE;
