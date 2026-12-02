@@ -921,8 +921,13 @@ async function queryDetailedStatsWithClient(
   // the viewer via verifyPlayerAccess before this query. false on the retry call
   // itself prevents recursion.
   allowAdminRetry: boolean = true,
+  // P2-5 (stats audit 2026-12-02): the teams whose rounds a coach may read, from `detailedStatsScope`. Null: the player's own
+  // rounds, every one (the viewer is the player, or a trusted server caller). On the admin client this filter is the only
+  // thing that keeps a coach to their own teams' rounds, so the retry below passes it on unchanged.
+  teamScope: readonly string[] | null = null,
 ): Promise<GolfStats> {
   const conditions = getFilterConditions(filter);
+  if (teamScope && teamScope.length === 0) return calculateStatsFromShots([], [], []);
   const requestedRoundIds = explicitRoundIds(roundId);
   if (requestedRoundIds?.length === 0) return calculateStatsFromShots([], [], []);
 
@@ -970,6 +975,7 @@ async function queryDetailedStatsWithClient(
     query = applyRoundTypeFilter(query, conditions.roundType);
     if (conditions.courseName) query = query.eq('course_name', conditions.courseName);
     if (requestedRoundIds) query = query.in('id', requestedRoundIds);
+    if (teamScope) query = query.in('team_id', [...teamScope]);
     return query
       .order('round_date', { ascending: false })
       .order('id', { ascending: true })
@@ -1160,6 +1166,7 @@ async function queryDetailedStatsWithClient(
             roundId,
             filter,
             false,
+            teamScope,
           );
           // Keep out of Sentry (handled, recovered) but record for perf tracking.
           await logServerError(`[Stats] Recovered full stats via admin client after statement_timeout: ${described}`, { action: 'stats_data.queryDetailedStatsWithClient', skipSentry: true }, 'warning');
@@ -1187,6 +1194,51 @@ async function queryDetailedStatsWithClient(
   }
 }
 
+type DetailedStatsScope = { status: 'self' } | { status: 'coach'; teamIds: string[] } | { status: 'denied' } | { status: 'failed' };
+
+/**
+ * Who may read `getDetailedStats` for a player, and on which rounds (stats audit 2026-12-02, P2-5 and S6). The shot read runs on the
+ * service-role client (see `getDetailedStatsImpl`), so this check is the whole of its scope:
+ *   self   the session's own player: every round of theirs;
+ *   coach  a coach staffing a team the player is an ACTIVE or INACTIVE member of (the roster's rule; a pending or removed member is
+ *          not on the roster): only the rounds whose team_id is a team the coach staffs, the same rounds round RLS shows them
+ *          (`golf_readable_round_ids`). Before this the action read every round of the player's, any team's, after an active-only check.
+ * The identity is the session's (`userId` from `requireAuth`), never the caller's. The team ids come from
+ * `golf_current_coach_team_ids()` on the session client; the membership read is on the service-role client because a coach's own
+ * view of the roster is not what decides here, the staffed teams are. Not exported: this file is `'use server'`.
+ */
+async function detailedStatsScope(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  playerId: string,
+): Promise<DetailedStatsScope> {
+  const own = await supabase.from('golf_players').select('id').eq('id', playerId).eq('user_id', userId).maybeSingle();
+  if (own.error) {
+    await logServerError(`[Stats] detailedStatsScope self read failed: ${describeError(own.error)}`, { action: 'stats_data.detailedStatsScope' });
+    return { status: 'failed' };
+  }
+  if (own.data) return { status: 'self' };
+  const teams = await supabase.rpc('golf_current_coach_team_ids');
+  if (teams.error) {
+    await logServerError(`[Stats] detailedStatsScope coach teams read failed: ${describeError(teams.error)}`, { action: 'stats_data.detailedStatsScope' });
+    return { status: 'failed' };
+  }
+  const teamIds = [...new Set(((teams.data ?? []) as unknown[]).map((t) => (typeof t === 'string' ? t : String((t as Record<string, unknown>)?.golf_current_coach_team_ids ?? ''))).filter(Boolean))];
+  if (teamIds.length === 0) return { status: 'denied' };
+  const member = await createAdminClient()
+    .from('golf_team_members')
+    .select('team_id')
+    .eq('player_id', playerId)
+    .in('team_id', teamIds)
+    .in('status', ['active', 'inactive'])
+    .limit(1);
+  if (member.error) {
+    await logServerError(`[Stats] detailedStatsScope membership read failed: ${describeError(member.error)}`, { action: 'stats_data.detailedStatsScope' });
+    return { status: 'failed' };
+  }
+  return (member.data ?? []).length > 0 ? { status: 'coach', teamIds } : { status: 'denied' };
+}
+
 /**
  * Get detailed shot-level stats for comprehensive analysis
  * This is the expensive query - only call when user clicks a detailed tab
@@ -1199,7 +1251,10 @@ async function getDetailedStatsImpl(
   try {
     const { supabase, user } = await requireAuth(playerId);
 
-    if (!(await verifyPlayerAccess(supabase, user.id, playerId))) {
+    // P2-5 and S6 (stats audit 2026-12-02): who may read, and which rounds. The player reads all their own rounds; a coach reads
+    // a player who is an active or inactive member of a team they staff, and only the rounds on the teams they staff.
+    const scope = await detailedStatsScope(supabase, user.id, playerId);
+    if (scope.status !== 'self' && scope.status !== 'coach') {
       return calculateStatsFromShots([], [], []);
     }
 
@@ -1214,7 +1269,7 @@ async function getDetailedStatsImpl(
     // statement_timeout — full stats in ~100ms. Same trust model as
     // getDetailedStatsAsAdmin. The in-function admin-retry remains as a safety net.
     const trusted = createAdminClient() as unknown as Awaited<ReturnType<typeof createClient>>;
-    return queryDetailedStatsWithClient(trusted, playerId, roundId, filter);
+    return queryDetailedStatsWithClient(trusted, playerId, roundId, filter, true, scope.status === 'coach' ? scope.teamIds : null);
   } catch (outerError) {
     await logServerError(
       `[Stats] getDetailedStats failed: ${describeError(outerError)}`,

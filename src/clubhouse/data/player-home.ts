@@ -7,14 +7,14 @@ import type { MarkEntries } from '../lib/marks-cookie';
 import type { ChHomeChange } from '../screens/home/change-rows';
 import { loadHomeChanges, withChange, withWas } from './home-changes';
 import { lastTenHoleRounds, playerScoringAverage, playerStrokesGained } from './figure-window';
-import { countsForScoring, isFull18, lastTenFloor, loadSeasonRounds, mean, roundsForSpan, type ChRound } from './season';
+import { countsForScoring, isFull18, lastTenFloor, mean, roundsForSpan, type ChRound } from './season';
 import { spanSince, type ChSpan } from './span';
 import { legRows, type ChPlayerLeg } from './leg-rows';
 import { replyClosedAt } from '../screens/calendar/model';
 import { getPlayerHubAnnouncements } from '@/app/golf/actions/player-notifications';
 import { parsePlayerHubEvents } from '@/lib/golf/player-hub-events';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
-import { loadRoundCache, loadTourBenchmarks, teamTour, TEAM_TOUR_COLUMNS, type ChRoundCache } from './stats-common';
+import { applySgPolicy, loadRoundCache, loadSeasonRounds, loadTourBenchmarks, sgAsCounted, teamTour, TEAM_TOUR_COLUMNS, type ChRoundCache } from './stats-common';
 import { formatFixed } from '../lib/format';
 
 export { legRows } from './leg-rows';
@@ -69,6 +69,8 @@ export interface ChPlayerHome {
   /** Oldest to newest, 18-hole countable rounds, up to SCORING_MAX. */
   scoring: { points: ChScoringPoint[]; error: boolean };
   sgPerRound: number | null;
+  /** S10: the read that tells measured strokes gained from estimated failed, so the figure's basis is unknown. Absent: known. */
+  sgBasisUnknown?: true;
   /** Scoring average over the same newest ten, as My stats' default prints it; null when the rounds didn't load. */
   scoringLast10: { avg: number | null; n: number } | null;
   /**
@@ -126,7 +128,10 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
   // Its reads start now; only the tasks' "due this week" waits for the team's day.
   const asksRead = loadPlayerAsks(supabase, { teamId: input.teamId, playerId: input.playerId, now, today: clockRead.then((c) => c.day) });
   // The scoring card's Last 5 / 10 / 20, the leg figures and the brief are the player's newest rounds in any season, as Stats' Last 10 is (Q-122); the season's own figures are cut below.
-  const roundsRead = loadSeasonRounds(supabase, [input.playerId], { surface: 'home', since: spanSince(input.span, lastTenFloor()) });
+  // Strokes gained follows the one estimate policy (stats-sg-mix.ts, S2), applied as the rounds load, so Home's figure is My stats'.
+  // The cards' holes and the per-round stats start from the rounds as read; the policy's shots read runs beside them (same round trip).
+  const rawRead = loadSeasonRounds(supabase, [input.playerId], { surface: 'home', since: spanSince(input.span, lastTenFloor()) });
+  const roundsRead = rawRead.then((res) => applySgPolicy(supabase, res, 'home'));
   const playerRead = Promise.resolve(supabase.from('golf_players').select('handicap_index, handicap').eq('id', input.playerId).maybeSingle());
   const teamRead = Promise.resolve(supabase.from('golf_teams').select(`${TEAM_TOUR_COLUMNS}, created_by, organization_id`).eq('id', input.teamId).maybeSingle());
   // Behind the Stats flag practice rounds stay out of the scores, the legs, the brief and strokes gained, so Home's figures equal My stats' (DATA-CHECKS, SHARED-11).
@@ -140,9 +145,9 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
   // back past the ten and printed different figures under the same "Last 10".
   const windowOf = (res: Awaited<typeof roundsRead>) => lastTenHoleRounds(legFullOf(res));
   // Latest rounds lists every round, practice included.
-  const latestRead = roundsRead.then((res) => latestWithHoles(supabase, res.error ? [] : res.rounds.filter(isFull18), () => input.firstName));
-  const cacheRead = roundsRead.then((res) => {
-    const window = windowOf(res);
+  const latestRead = rawRead.then((res) => latestWithHoles(supabase, res.error ? [] : res.rounds.filter(isFull18), () => input.firstName));
+  const cacheRead = rawRead.then((res) => {
+    const window = windowOf({ ...res, sgEarly: null, sgUnknown: false });
     return window.length ? loadRoundCache(supabase, window.map((r) => r.id), 'home') : { byRound: new Map<string, ChRoundCache>(), error: false };
   });
   // Without the team's row its tour is unknown, so no benchmark is claimed (as on Stats, CH-4210).
@@ -202,9 +207,10 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
     today: wk.todayEvents.map((e) => withChange(coachOnlyOut(e), changes.byEvent)),
     weekNote: wk.weekNote,
     after: wk.after ? coachOnlyOut(wk.after) : null,
-    latest: { rounds: latest.rounds, error: roundsRes.error, holesError: latest.holesError },
+    latest: { rounds: sgAsCounted(latest.rounds, roundsRes.rounds), error: roundsRes.error, holesError: latest.holesError },
     scoring: { points, error: roundsRes.error },
     sgPerRound: sg?.total ?? null,
+    ...(roundsRes.sgUnknown ? { sgBasisUnknown: true as const } : {}),
     scoringLast10: roundsRes.error ? null : playerScoringAverage(yearOf(roundsRes)),
     ...(input.span === 'all'
       ? { span: input.span, scoringAll: roundsRes.error ? null : { avg: mean(full.map((r) => r.total_score as number)), n: full.length } }

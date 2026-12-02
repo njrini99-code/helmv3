@@ -244,6 +244,12 @@ export async function loadPlayerProfile(input: {
   window: ChWindow;
   /** The round filter; omitted, it is the window alone. */
   filter?: ChFilter;
+  /**
+   * S6 (stats audit 2026-12-02): the player's own membership, already resolved by the route from the session (`resolveOwnStatsTeam`).
+   * Given for an INACTIVE player's own page: RLS shows a player only their active memberships, so the read below would find none.
+   * Omitted: the membership is read here, as before.
+   */
+  ownMembership?: { status: 'active' | 'inactive' };
 }): Promise<ChPlayerProfile | null> {
   const f = input.filter ?? filterFor(input.window);
   // With the redesign on, the figures leave practice rounds out unless the filter asks for a type or picks rounds by hand (data/season.ts).
@@ -264,9 +270,11 @@ export async function loadPlayerProfile(input: {
     supabase.from('golf_players').select('id, first_name, last_name, graduation_year, hometown, state, handicap, handicap_index').eq('id', input.playerId).maybeSingle(),
   );
   // Active and inactive members are on the roster; a pending or removed row is not (the same rule as Roster).
-  const memberRead = Promise.resolve(
-    supabase.from('golf_team_members').select('status').eq('team_id', input.teamId).eq('player_id', input.playerId).in('status', ['active', 'inactive']).maybeSingle(),
-  );
+  const memberRead = input.ownMembership && input.viewer === 'player'
+    ? Promise.resolve({ data: { status: input.ownMembership.status as string }, error: null })
+    : Promise.resolve(
+        supabase.from('golf_team_members').select('status').eq('team_id', input.teamId).eq('player_id', input.playerId).in('status', ['active', 'inactive']).maybeSingle(),
+      );
   // Coaches compare against the active team and page through it; players see only themselves.
   const teamMembersRead = coach ? Promise.resolve(supabase.from('golf_team_members').select('player_id').eq('team_id', input.teamId).eq('status', 'active')) : null;
   // The season turns on 1 August in the team's zone (owner decision 9). The rounds don't wait for the zone: they are read from the
@@ -314,7 +322,8 @@ export async function loadPlayerProfile(input: {
           .limit(3),
       );
   // CH-5208: without the team's row its tour is unknown, so no benchmark is claimed (a women's team is never graded against the men's).
-  const benchRead = teamRead.then((t) => (t.error ? null : loadTourBenchmarks(supabase, teamTour(t.data), 'stats')));
+  // An unreadable team row (an inactive player's own page: RLS shows a player active teams only) is no tour either, never the men's by default.
+  const benchRead = teamRead.then((t) => (t.error || !t.data ? null : loadTourBenchmarks(supabase, teamTour(t.data), 'stats')));
   const sharedContext = statsActionContext(supabase, input.playerId);
   // The team's ids, the player first, then the list's order.
   const teamIdsRead = (teamMembersRead ?? Promise.resolve(null)).then((res) => {

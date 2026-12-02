@@ -6,10 +6,10 @@ import { PUTT_MAKE_BANDS, PUTT_REPORT_BAND_OF, puttMakeBandFor, type PuttMakeBan
 import { puttBandTourRate } from '@/lib/golf/benchmarks/putting';
 import { fetchAllRowsTogether } from './paging';
 import { chLogServer } from '../lib/track-server';
-import { lastTenFloor, seasonStartDate, type ChRound } from './season';
+import { lastTenFloor, loadSeasonRounds, seasonStartDate, type ChRound } from './season';
 import { hasScore } from './stats-weight';
 import { holeRounds } from './round-scope';
-import { sgCounted, sgPolicy, type ChSgSourceRead } from './stats-sg-mix';
+import { coverageFloor, sgCounted, sgPolicy, type ChSgSourceRead } from './stats-sg-mix';
 import {
   earlierCount,
   hasRange,
@@ -425,28 +425,40 @@ export async function loadPutts(supabase: Supabase, roundIds: string[]): Promise
 
 /**
  * Which of these rounds had their strokes gained measured from shots (stats-sg-mix.ts): the rest, where they carry a figure, were
- * estimated from the scorecard. The filter is `recalculate_round_strokes_gained`'s own count of usable shots, so a round is measured
- * here exactly when the database measured it.
+ * estimated from the scorecard or tracked on too few holes. A usable shot is `recalculate_round_strokes_gained`'s own filter; a round
+ * counts as measured only when enough of its holes carry one (S3: 14 of 18, 7 of 9, `coverageFloor`). The function itself measures a
+ * round from one shot, so a round below the floor still holds shot-based figures; the app leaves them out of every average.
  *
- * Cheap on purpose: the first pass asks only for the first shot of hole 1 and hole 10 (two rows a round at most, where a full round
- * has about 74 usable shots), which finds nearly every measured round. Only the rounds it did not find are asked again without that
- * narrowing, and a round with no shot rows answers that with no row at all. Read failed: `error`, and nothing is claimed.
+ * Cheap on purpose: the first pass asks only for each hole's first shot (18 rows a round at most, where a full round has about 74 usable
+ * shots), which settles nearly every fully tracked round. Only the rounds it did not settle are asked again without that narrowing (a
+ * hole whose first shot was not usable may have a later one), and a round with no shot rows answers that with no row at all.
+ * `tracked` is how many holes carry a usable shot, for every round that has any. Read failed: `error`, and nothing is claimed.
+ * Plain ids are read as 18-hole rounds.
  */
-export async function loadMeasuredRounds(supabase: Supabase, roundIds: readonly string[], surface: string): Promise<{ ids: Set<string>; error: boolean }> {
-  const ids = new Set<string>();
+export async function loadMeasuredRounds(
+  supabase: Supabase,
+  rounds: readonly (string | Pick<ChRound, 'id' | 'holes_played'>)[],
+  surface: string,
+): Promise<{ ids: Set<string>; tracked: Map<string, number>; error: boolean }> {
+  const holesOf = new Map<string, number | null>();
+  for (const r of rounds) {
+    if (typeof r === 'string') holesOf.set(r, holesOf.get(r) ?? null);
+    else holesOf.set(r.id, r.holes_played ?? null);
+  }
+  const holesSeen = new Map<string, Set<number>>();
   const pass = async (wanted: readonly string[], firstShots: boolean): Promise<boolean> => {
     const results = await Promise.all(
       chunkIds([...wanted]).map((chunk) =>
-        fetchAllRowsTogether<{ round_id: string; distance_to_hole_after: number | null; putt_made: boolean | null; result: string | null }>(
+        fetchAllRowsTogether<{ round_id: string; hole_number: number | null; distance_to_hole_after: number | null; putt_made: boolean | null; result: string | null }>(
           (from, to) => {
             let q = supabase
               .from('golf_shots')
-              .select('round_id, distance_to_hole_after, putt_made, result')
+              .select('round_id, hole_number, distance_to_hole_after, putt_made, result')
               .in('round_id', chunk)
               .not('shot_type', 'is', null)
               .not('lie_before', 'is', null)
               .gt('distance_to_hole_before', 0);
-            if (firstShots) q = q.eq('shot_number', 1).in('hole_number', [1, 10]);
+            if (firstShots) q = q.eq('shot_number', 1);
             return q.order('id', { ascending: true }).range(from, to);
           },
           undefined,
@@ -460,25 +472,34 @@ export async function loadMeasuredRounds(supabase: Supabase, roundIds: readonly 
         return false;
       }
       // The function's last condition, checked here so the query stays three plain filters: the shot has an end.
-      for (const r of res.data ?? []) if (r.distance_to_hole_after != null || r.putt_made === true || r.result === 'holed' || r.result === 'hole') ids.add(r.round_id);
+      for (const r of res.data ?? []) {
+        if (!(r.distance_to_hole_after != null || r.putt_made === true || r.result === 'holed' || r.result === 'hole')) continue;
+        if (r.hole_number == null) continue;
+        const seen = holesSeen.get(r.round_id) ?? new Set<number>();
+        seen.add(r.hole_number);
+        holesSeen.set(r.round_id, seen);
+      }
     }
     return true;
   };
-  const all = [...new Set(roundIds)];
-  if (!all.length) return { ids, error: false };
+  const covered = (id: string) => (holesSeen.get(id)?.size ?? 0) >= coverageFloor(holesOf.get(id));
+  const failed = { ids: new Set<string>(), tracked: new Map<string, number>(), error: true };
+  const all = [...holesOf.keys()];
+  if (!all.length) return { ids: new Set(), tracked: new Map(), error: false };
   // This read only words a figure; it must never take the page, or Ask's answer, down with it.
   try {
-    if (!(await pass(all, true))) return { ids: new Set(), error: true };
-    const rest = all.filter((id) => !ids.has(id));
-    if (rest.length && !(await pass(rest, false))) return { ids: new Set(), error: true };
-    return { ids, error: false };
+    if (!(await pass(all, true))) return failed;
+    const rest = all.filter((id) => !covered(id));
+    if (rest.length && !(await pass(rest, false))) return failed;
+    const tracked = new Map([...holesSeen].map(([id, holes]) => [id, holes.size] as const));
+    return { ids: new Set(all.filter(covered)), tracked, error: false };
   } catch (err) {
     chLogServer(surface, 'sgMeasured', err, 'stats_analytics');
-    return { ids: new Set(), error: true };
+    return failed;
   }
 }
 
-const sgHoleIds = (rounds: readonly ChRound[]) => holeRounds([...rounds]).filter((r) => r.strokes_gained_total != null).map((r) => r.id);
+const sgHoleRounds = (rounds: readonly ChRound[]) => holeRounds([...rounds]).filter((r) => r.strokes_gained_total != null);
 
 /**
  * The policy on estimated strokes gained, applied where the rounds are loaded, so every figure a loader works out afterwards follows
@@ -488,15 +509,50 @@ const sgHoleIds = (rounds: readonly ChRound[]) => holeRounds([...rounds]).filter
  */
 export async function sgPolicyAtSource<T extends ChRound>(supabase: Supabase, rounds: readonly T[], surface: string): Promise<{ rounds: T[]; early: ChSgSourceRead | null }> {
   if (sgPolicy.estimated === 'include') return { rounds: rounds as T[], early: null };
-  const measured = await loadMeasuredRounds(supabase, sgHoleIds(rounds), surface);
+  const measured = await loadMeasuredRounds(supabase, sgHoleRounds(rounds), surface);
   const out = sgCounted(rounds, measured);
   return { rounds: out.rounds, early: { measured: measured.ids, dropped: out.dropped, error: measured.error } };
+}
+
+/**
+ * The policy applied to rounds already read (`loadSeasonRounds`), for a loader whose other reads (holes, per-round stats) start
+ * from the raw rounds so the measured-shots read runs beside them instead of before them. The rounds' ids and order are the
+ * same either way; only the strokes gained fields of rounds that were not measured come back empty.
+ */
+export async function applySgPolicy(
+  supabase: Supabase,
+  read: Readonly<{ rounds: ChRound[]; error: boolean }>,
+  surface: string,
+): Promise<{ rounds: ChRound[]; error: boolean; sgEarly: ChSgSourceRead | null; sgUnknown: boolean }> {
+  if (read.error) return { rounds: read.rounds, error: true, sgEarly: null, sgUnknown: false };
+  const policy = await sgPolicyAtSource(supabase, read.rounds, surface);
+  return { rounds: policy.rounds, error: false, sgEarly: policy.early, sgUnknown: !!policy.early?.error };
+}
+
+/** A round card's strokes gained, as the policy left it: a card drawn from the raw rounds never shows an estimate the figures dropped. */
+export function sgAsCounted<T extends { id: string; sg: number | null }>(rows: readonly T[], counted: readonly Pick<ChRound, 'id' | 'strokes_gained_total'>[]): T[] {
+  const byId = new Map(counted.map((r) => [r.id, r.strokes_gained_total] as const));
+  return rows.map((row) => (byId.has(row.id) ? { ...row, sg: byId.get(row.id) ?? null } : row));
+}
+
+/**
+ * The season's rounds with the strokes gained policy already applied (S2, stats audit 2026-12-02): `loadSeasonRounds`, then
+ * `sgPolicyAtSource`, so a screen outside Stats (Coach Home, Player Home, Roster, CoachHelm's season figures, Ask) draws the same strokes
+ * gained Stats does for the same player. `sgEarly` is the measured read (`sgSourceFor` takes it); `sgUnknown` is true when that read
+ * failed, so the figures keep their stored values and the screen can say "SG basis unknown" (S10).
+ */
+export async function loadSgRounds(
+  supabase: Supabase,
+  playerIds: string[],
+  opts: { surface: string; since?: string | null },
+): Promise<{ rounds: ChRound[]; error: boolean; sgEarly: ChSgSourceRead | null; sgUnknown: boolean }> {
+  return applySgPolicy(supabase, await loadSeasonRounds(supabase, playerIds, opts), opts.surface);
 }
 
 /** The split for a window's rounds: the one `sgPolicyAtSource` already read, or a read of just these rounds. Pass it to `sgMixOf`. */
 export async function sgSourceFor(supabase: Supabase, early: ChSgSourceRead | null, windowRounds: readonly ChRound[], surface: string): Promise<ChSgSourceRead> {
   if (early) return early;
-  const measured = await loadMeasuredRounds(supabase, sgHoleIds(windowRounds), surface);
+  const measured = await loadMeasuredRounds(supabase, sgHoleRounds(windowRounds), surface);
   return { measured: measured.ids, dropped: new Set(), error: measured.error };
 }
 
