@@ -1,0 +1,104 @@
+-- Qualifiers audit 2026-12-02 (20261202090000): coach score corrections (Q1), WD/DQ with a reason (Q10), and the
+-- staff-scoped names of entrants the roster no longer shows (Q11).
+BEGIN;
+\ir _helpers.sql
+SELECT plan(22);
+
+-- Fixture: team X with coach H, players P1 (active) and P2 (left: removed); team Y with coach R and player Q.
+-- Qualifier QX on team X, entrants P1 and P2.
+DO $$
+DECLARE
+  u_h uuid := '00000000-0000-0000-0000-0000000f3101'; u_r uuid := '00000000-0000-0000-0000-0000000f3102';
+  u_p1 uuid := '00000000-0000-0000-0000-0000000f3103'; u_p2 uuid := '00000000-0000-0000-0000-0000000f3104';
+  u_q uuid := '00000000-0000-0000-0000-0000000f3105';
+  c_h uuid := '00000000-0000-0000-0000-0000000f3201'; c_r uuid := '00000000-0000-0000-0000-0000000f3202';
+  p_1 uuid := '00000000-0000-0000-0000-0000000f3301'; p_2 uuid := '00000000-0000-0000-0000-0000000f3302';
+  p_q uuid := '00000000-0000-0000-0000-0000000f3303';
+  o_1 uuid := '00000000-0000-0000-0000-0000000f3401';
+  t_x uuid := '00000000-0000-0000-0000-0000000f3411'; t_y uuid := '00000000-0000-0000-0000-0000000f3412';
+BEGIN
+  INSERT INTO auth.users (id, email, role) VALUES
+    (u_h, 'qadj-h@helm.test', 'authenticated'), (u_r, 'qadj-r@helm.test', 'authenticated'),
+    (u_p1, 'qadj-p1@helm.test', 'authenticated'), (u_p2, 'qadj-p2@helm.test', 'authenticated'),
+    (u_q, 'qadj-q@helm.test', 'authenticated')
+  ON CONFLICT DO NOTHING;
+  INSERT INTO public.users (id, email, role) VALUES
+    (u_h, 'qadj-h@helm.test', 'coach'), (u_r, 'qadj-r@helm.test', 'coach'), (u_p1, 'qadj-p1@helm.test', 'player'),
+    (u_p2, 'qadj-p2@helm.test', 'player'), (u_q, 'qadj-q@helm.test', 'player')
+  ON CONFLICT DO NOTHING;
+  INSERT INTO public.organizations (id, name, type) VALUES (o_1, 'pgtap-qadj-org', 'college') ON CONFLICT DO NOTHING;
+  INSERT INTO public.golf_coaches (id, user_id, organization_id) VALUES (c_h, u_h, o_1), (c_r, u_r, o_1) ON CONFLICT DO NOTHING;
+  INSERT INTO public.golf_players (id, user_id, first_name, last_name) VALUES
+    (p_1, u_p1, 'Ann', 'One'), (p_2, u_p2, 'Ben', 'Gone'), (p_q, u_q, 'Quinn', 'Other') ON CONFLICT DO NOTHING;
+  INSERT INTO public.golf_teams (id, name, join_code, organization_id, gender) VALUES
+    (t_x, 'pgtap-qadj-X', 'PGQAX1', o_1, 'mens'), (t_y, 'pgtap-qadj-Y', 'PGQAY1', o_1, 'womens')
+  ON CONFLICT DO NOTHING;
+  INSERT INTO public.golf_team_coach_staff (team_id, coach_id, role, is_primary) VALUES
+    (t_x, c_h, 'head_coach', true), (t_y, c_r, 'head_coach', true) ON CONFLICT DO NOTHING;
+  INSERT INTO public.golf_team_members (team_id, player_id, status) VALUES
+    (t_x, p_1, 'active'), (t_x, p_2, 'active'), (t_y, p_q, 'active') ON CONFLICT DO NOTHING;
+  INSERT INTO public.golf_qualifiers (id, team_id, name, start_date, num_rounds, selection_state) VALUES
+    ('00000000-0000-0000-0000-0000000f3501', t_x, 'pgtap qadj qualifier', CURRENT_DATE, 3, 'scoring');
+  INSERT INTO public.golf_qualifier_entries (qualifier_id, player_id) VALUES
+    ('00000000-0000-0000-0000-0000000f3501', p_1), ('00000000-0000-0000-0000-0000000f3501', p_2);
+  -- P2 left the team after entering.
+  UPDATE public.golf_team_members SET status = 'removed' WHERE team_id = t_x AND player_id = p_2;
+END;
+$$;
+
+-- Catalog ------------------------------------------------------------------------------------------------------------
+SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid = 'public.golf_qualifier_score_corrections'::regclass), 'corrections: RLS on');
+SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid = 'public.golf_qualifier_entry_reasons'::regclass), 'entry reasons: RLS on');
+SELECT ok(NOT has_function_privilege('anon', 'public.golf_set_qualifier_entry_status(uuid, uuid, text, text)', 'EXECUTE'), 'anon cannot set an entry status');
+SELECT ok(NOT has_function_privilege('anon', 'public.golf_qualifier_entrant_names(uuid[])', 'EXECUTE'), 'anon cannot read entrant names');
+SELECT ok(NOT has_table_privilege('authenticated', 'public.golf_qualifier_entry_reasons', 'INSERT'), 'reasons are written only by the function');
+
+-- Coach H corrects P1's round 2 --------------------------------------------------------------------------------------
+SET LOCAL role TO authenticated;
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-0000000f3101", "role": "authenticated"}';
+SELECT lives_ok($$
+  INSERT INTO public.golf_qualifier_score_corrections (qualifier_id, team_id, player_id, round_number, previous_total, total_score, score_to_par, note)
+  VALUES ('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3411', '00000000-0000-0000-0000-0000000f3301', 2, 80, 76, 4, 'Card added wrong on 14')
+$$, 'a coach of the team corrects an entrant''s round');
+SELECT throws_ok($$
+  INSERT INTO public.golf_qualifier_score_corrections (qualifier_id, team_id, player_id, round_number, total_score, score_to_par, note)
+  VALUES ('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3411', '00000000-0000-0000-0000-0000000f3301', 4, 76, 4, 'Round 4 does not exist')
+$$, '42501', NULL, 'a round past the qualifier''s rounds is refused');
+SELECT is((SELECT first_name FROM public.golf_qualifier_entrant_names(ARRAY['00000000-0000-0000-0000-0000000f3501'::uuid]) WHERE player_id = '00000000-0000-0000-0000-0000000f3302'), 'Ben', 'a coach gets the name of an entrant who left');
+SELECT is((SELECT on_team FROM public.golf_qualifier_entrant_names(ARRAY['00000000-0000-0000-0000-0000000f3501'::uuid]) WHERE player_id = '00000000-0000-0000-0000-0000000f3302'), false, 'and that they left the team');
+SELECT throws_ok($$ SELECT public.golf_set_qualifier_entry_status('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3301', 'withdrawn', '  ') $$, '22023', NULL, 'a WD needs a reason');
+SELECT lives_ok($$ SELECT public.golf_set_qualifier_entry_status('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3301', 'withdrawn', 'Injured wrist') $$, 'a coach withdraws an entrant with a reason');
+SELECT is((SELECT reason FROM public.golf_qualifier_entry_reasons WHERE player_id = '00000000-0000-0000-0000-0000000f3301'), 'Injured wrist', 'the coach reads the reason');
+
+-- Player P1 ----------------------------------------------------------------------------------------------------------
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-0000000f3103", "role": "authenticated"}';
+SELECT is((SELECT note FROM public.golf_qualifier_score_corrections WHERE player_id = '00000000-0000-0000-0000-0000000f3301'), 'Card added wrong on 14', 'the player reads the note on their own correction');
+SELECT is((SELECT count(*)::int FROM public.golf_qualifier_corrected_scores(ARRAY['00000000-0000-0000-0000-0000000f3501'::uuid])), 1, 'a team player reads the corrected totals');
+SELECT is((SELECT first_name FROM public.golf_qualifier_entrant_names(ARRAY['00000000-0000-0000-0000-0000000f3501'::uuid]) WHERE player_id = '00000000-0000-0000-0000-0000000f3302'), NULL, 'a player never gets the name of an entrant who left');
+SELECT throws_ok($$
+  INSERT INTO public.golf_qualifier_score_corrections (qualifier_id, team_id, player_id, round_number, total_score, score_to_par, note)
+  VALUES ('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3411', '00000000-0000-0000-0000-0000000f3301', 1, 70, -2, 'mine')
+$$, '42501', NULL, 'a player cannot correct a score');
+SELECT throws_ok($$ SELECT public.golf_set_qualifier_entry_status('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3301', 'entered', NULL) $$, '42501', NULL, 'a player cannot change an entry');
+
+-- Team Y: player Q and coach R see nothing of team X -----------------------------------------------------------------
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-0000000f3105", "role": "authenticated"}';
+SELECT is((SELECT count(*)::int FROM public.golf_qualifier_score_corrections), 0, 'another team''s player reads no corrections');
+SELECT is((SELECT count(*)::int FROM public.golf_qualifier_corrected_scores(ARRAY['00000000-0000-0000-0000-0000000f3501'::uuid])), 0, 'nor their totals');
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-0000000f3102", "role": "authenticated"}';
+SELECT is((SELECT count(*)::int FROM public.golf_qualifier_entry_reasons), 0, 'another team''s coach reads no reasons');
+
+-- Once the squad is confirmed both writes wait for Reopen squad ------------------------------------------------------
+RESET role;
+UPDATE public.golf_qualifiers SET selection_state = 'selected' WHERE id = '00000000-0000-0000-0000-0000000f3501';
+SET LOCAL role TO authenticated;
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-0000000f3101", "role": "authenticated"}';
+SELECT throws_ok($$
+  INSERT INTO public.golf_qualifier_score_corrections (qualifier_id, team_id, player_id, round_number, total_score, score_to_par, note)
+  VALUES ('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3411', '00000000-0000-0000-0000-0000000f3301', 1, 70, -2, 'late')
+$$, '42501', NULL, 'no correction while the squad is confirmed');
+SELECT throws_ok($$ SELECT public.golf_set_qualifier_entry_status('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3301', 'entered', NULL) $$, '55000', NULL, 'no entry change while the squad is confirmed');
+
+RESET role;
+SELECT * FROM finish();
+ROLLBACK;
