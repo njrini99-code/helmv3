@@ -438,7 +438,10 @@ type HelperCtx = Awaited<ReturnType<typeof resolveCoachChatContext>>;
  * refused). Closed when the coach's context or the switch does not read, as the shell's Ask key is.
  */
 async function helperGate(sb: Sb, teamId: string): Promise<{ on: boolean; ctx: HelperCtx | null }> {
-  const ctx = await resolveCoachChatContext(sb).catch((err: unknown) => {
+  // A context read that throws, or answers nothing, is off: the switch can't be read.
+  const ctx = await Promise.resolve()
+    .then(() => resolveCoachChatContext(sb))
+    .catch((err: unknown) => {
     chLogServer('practice.builder', 'helper context', err, 'practice_plans');
     return null;
   });

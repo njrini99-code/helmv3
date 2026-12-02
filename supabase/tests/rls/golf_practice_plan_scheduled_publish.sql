@@ -2,7 +2,7 @@
 -- runs only as service_role and publishes as the coach who set the time, each schedule fires once, and any publish clears it.
 BEGIN;
 \ir _helpers.sql
-SELECT plan(33);
+SELECT plan(40);
 
 -- Fixture: Team X with head coach H, assistant A and players P1, P2. Team Y with head coach U.
 DO $$
@@ -168,6 +168,52 @@ SET LOCAL request.jwt.claims TO '{"role":"service_role"}';
 SELECT throws_ok($$SELECT * FROM public.golf_practice_plan_publish_scheduled('00000000-0000-0000-0000-000000e19701',
   (SELECT version FROM public.golf_practice_plans WHERE id = '00000000-0000-0000-0000-000000e19701'), '[]', true)$$,
   '42501', 'practice_plan_forbidden', 'a schedule set by a coach who has left the team publishes nothing');
+RESET role;
+
+-- 5. Take-down clears the schedule, and a called-off or started practice is never published (migration review 2 Dec) -----
+-- The cron's publish set request.jwt.claim.sub for the rest of this transaction (in production each tick is its own); clear it so
+--   auth.uid() reads the claims set below.
+SELECT set_config('request.jwt.claim.sub', '', true);
+UPDATE public.golf_practice_plans SET publish_at = now() + interval '1 day',
+  publish_at_set_by = '00000000-0000-0000-0000-000000e19101' WHERE id = '00000000-0000-0000-0000-000000e19701';
+SET LOCAL role TO authenticated;
+SET LOCAL request.jwt.claims TO '{"sub":"00000000-0000-0000-0000-000000e19101","role":"authenticated"}';
+SELECT lives_ok($$SELECT * FROM public.golf_practice_plan_take_down('00000000-0000-0000-0000-000000e19701',
+  (SELECT version FROM public.golf_practice_plans WHERE id = '00000000-0000-0000-0000-000000e19701'))$$,
+  'the coach takes the scheduled plan down');
+RESET role;
+SELECT ok((SELECT publish_at IS NULL AND publish_at_set_by IS NULL FROM public.golf_practice_plans
+  WHERE id = '00000000-0000-0000-0000-000000e19701'), 'taking a plan down clears its schedule');
+SET LOCAL role TO service_role;
+SET LOCAL request.jwt.claims TO '{"role":"service_role"}';
+SELECT throws_ok($$SELECT * FROM public.golf_practice_plan_publish_scheduled('00000000-0000-0000-0000-000000e19701',
+  (SELECT version FROM public.golf_practice_plans WHERE id = '00000000-0000-0000-0000-000000e19701'), '[]', true)$$,
+  'P0001', 'practice_plan_not_due', 'the cron finds nothing to publish after a take-down');
+RESET role;
+SELECT ok(NOT EXISTS (SELECT 1 FROM public.golf_practice_plan_versions WHERE plan_id = '00000000-0000-0000-0000-000000e19701' AND is_live),
+  'nothing is live again after the take-down, so no player is told twice');
+
+UPDATE public.golf_events SET cancelled_at = now() WHERE id = '00000000-0000-0000-0000-000000e19501';
+SET LOCAL role TO authenticated;
+SET LOCAL request.jwt.claims TO '{"sub":"00000000-0000-0000-0000-000000e19101","role":"authenticated"}';
+SELECT throws_ok($$SELECT public.golf_practice_plan_set_publish_at('00000000-0000-0000-0000-000000e19701', now() + interval '1 day')$$,
+  'P0001', 'practice_plan_event_cancelled', 'a practice called off by cancelled_at alone cannot be scheduled');
+RESET role;
+UPDATE public.golf_practice_plans SET publish_at = now() - interval '1 minute',
+  publish_at_set_by = '00000000-0000-0000-0000-000000e19101' WHERE id = '00000000-0000-0000-0000-000000e19701';
+SET LOCAL role TO service_role;
+SET LOCAL request.jwt.claims TO '{"role":"service_role"}';
+SELECT throws_ok($$SELECT * FROM public.golf_practice_plan_publish_scheduled('00000000-0000-0000-0000-000000e19701',
+  (SELECT version FROM public.golf_practice_plans WHERE id = '00000000-0000-0000-0000-000000e19701'), '[]', true)$$,
+  'P0001', 'practice_plan_event_cancelled', 'the cron does not publish a plan whose practice was called off since');
+RESET role;
+UPDATE public.golf_events SET cancelled_at = NULL, start_time = now() - interval '1 hour', end_time = now() + interval '1 hour'
+  WHERE id = '00000000-0000-0000-0000-000000e19501';
+SET LOCAL role TO service_role;
+SET LOCAL request.jwt.claims TO '{"role":"service_role"}';
+SELECT throws_ok($$SELECT * FROM public.golf_practice_plan_publish_scheduled('00000000-0000-0000-0000-000000e19701',
+  (SELECT version FROM public.golf_practice_plans WHERE id = '00000000-0000-0000-0000-000000e19701'), '[]', true)$$,
+  'P0001', 'practice_plan_schedule_late', 'the cron does not publish a plan whose practice has already started');
 RESET role;
 
 SELECT * FROM finish();

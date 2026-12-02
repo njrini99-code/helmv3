@@ -266,6 +266,10 @@ AS $$
     ) me
    WHERE v.is_live
      AND (p_team IS NULL OR v.team_id = p_team)
+     -- Unscoped (NULL team): only the caller's own active teams are scanned;
+     --   the membership join below decides who reads either way.
+     AND (p_team IS NOT NULL OR p_plan IS NOT NULL
+          OR v.team_id IN (SELECT public.get_current_player_team_ids()))
      AND (p_plan IS NULL OR v.plan_id = p_plan)
      AND (
        -- R20: an event plan whose practice was called off is no plan to a

@@ -84,14 +84,17 @@ $$;
 CREATE INDEX IF NOT EXISTS golf_practice_plans_publish_at_idx
 ON public.golf_practice_plans (publish_at) WHERE publish_at IS NOT NULL;
 
--- (2) Any publish clears the schedule.
+-- (2) Any publish, and any take-down, clears the schedule. Take-down never
+--   moves published_version, so it is watched too: otherwise the cron would
+--   publish a plan the coach took down and tell its players again.
 CREATE OR REPLACE FUNCTION public.golf_practice_plans_publish_at_clear()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = ''
 AS $$
 BEGIN
-  IF NEW.published_version IS DISTINCT FROM OLD.published_version THEN
+  IF NEW.published_version IS DISTINCT FROM OLD.published_version
+      OR NEW.taken_down_at IS DISTINCT FROM OLD.taken_down_at THEN
     NEW.publish_at := NULL;
     NEW.publish_at_set_by := NULL;
   END IF;
@@ -104,7 +107,8 @@ FROM public, anon, authenticated;
 DROP TRIGGER IF EXISTS golf_practice_plans_publish_at_clear
 ON public.golf_practice_plans;
 CREATE TRIGGER golf_practice_plans_publish_at_clear
-BEFORE UPDATE OF published_version ON public.golf_practice_plans
+BEFORE UPDATE OF published_version, taken_down_at
+ON public.golf_practice_plans
 FOR EACH ROW EXECUTE FUNCTION public.golf_practice_plans_publish_at_clear();
 
 -- (3) Set, change or cancel (null) the time.
@@ -146,7 +150,7 @@ BEGIN
     RAISE EXCEPTION 'practice_plan_schedule_nothing';
   END IF;
   SELECT * INTO v_event FROM public.golf_events e WHERE e.id = v_plan.event_id;
-  IF v_event.status = 'cancelled' THEN
+  IF v_event.status = 'cancelled' OR v_event.cancelled_at IS NOT NULL THEN
     RAISE EXCEPTION 'practice_plan_event_cancelled';
   END IF;
   IF COALESCE(v_event.all_day, false) THEN
@@ -184,6 +188,7 @@ SET search_path = ''
 AS $$
 DECLARE
   v_plan public.golf_practice_plans%ROWTYPE;
+  v_event public.golf_events%ROWTYPE;
 BEGIN
   SELECT * INTO v_plan
       FROM public.golf_practice_plans p
@@ -196,6 +201,17 @@ BEGIN
   END IF;
   IF p_expected_version IS DISTINCT FROM v_plan.version THEN
     RAISE EXCEPTION 'practice_plan_stale';
+  END IF;
+  -- A practice called off (either flag) or already started since the time
+  --   was set is never published: the refusal has a reason, so the cron
+  --   clears the schedule and tells the coach once.
+  SELECT * INTO v_event FROM public.golf_events e WHERE e.id = v_plan.event_id;
+  IF NOT FOUND OR v_event.status = 'cancelled'
+      OR v_event.cancelled_at IS NOT NULL THEN
+    RAISE EXCEPTION 'practice_plan_event_cancelled';
+  END IF;
+  IF v_event.start_time <= pg_catalog.now() THEN
+    RAISE EXCEPTION 'practice_plan_schedule_late';
   END IF;
   -- The publish below reads auth.uid(): for this transaction only, the
   --   request is the coach who set the time (both the claims object and the

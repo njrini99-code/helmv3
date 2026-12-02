@@ -19,7 +19,9 @@
 --
 -- Run as postgres, in one transaction.
 
-SET lock_timeout = '3s';
+BEGIN;
+
+SET LOCAL lock_timeout = '3s';
 
 DROP FUNCTION IF EXISTS public.golf_practice_plan_clear_publish_at(uuid, timestamptz);
 DROP FUNCTION IF EXISTS public.golf_practice_plan_publish_scheduled(uuid, integer, jsonb, boolean);
@@ -31,3 +33,5 @@ ALTER TABLE public.golf_practice_plans
   DROP CONSTRAINT IF EXISTS golf_practice_plans_publish_at_shape,
   DROP COLUMN IF EXISTS publish_at_set_by,
   DROP COLUMN IF EXISTS publish_at;
+
+COMMIT;

@@ -40,7 +40,7 @@ vi.mock('@/lib/coachhelm/v3/chat/context', () => ({ resolveCoachChatContext: vi.
 vi.mock('@/app/actions/messages', () => ({ sendMessage: vi.fn() }));
 
 import { deletePracticePlan, savePracticePlan } from '../practice-plans';
-import { discardPracticePlanEdits, publishPracticePlan } from '../practice-publish';
+import { discardPracticePlanEdits, publishPracticePlan, takeDownPracticePlan } from '../practice-publish';
 import { archiveTeamDrill, deletePracticeTemplate } from '../practice-library';
 
 const block = (id: string, len: number, place = 'Range') => ({ id, kind: 'team', title: id === 'w' ? 'Warm-up' : 'Chipping', len, coach: null, note: '', place, drill: null });
@@ -139,5 +139,21 @@ describe('Discard edits (RULES R13)', () => {
     set('golf_practice_plan_lines', { data: null, error: { message: 'boom' } });
     expect((await discardPracticePlanEdits({ planId: 'pl', expectedVersion: 1 })).success).toBe(false);
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('take down clears a scheduled publish (RULES F6, migration review 2 Dec)', () => {
+  it('takes the plan down, then cancels its publish time so the cron can’t put it back up', async () => {
+    rpc.mockImplementation(async (fn: string) => (fn === 'golf_practice_plan_take_down' ? { data: [{ plan_version: 5, recipients: [] }], error: null } : { data: null, error: null }));
+    const r = await takeDownPracticePlan({ planId: 'p1', expectedVersion: 4, notify: false });
+    expect(r.success).toBe(true);
+    expect(rpc.mock.calls.map((c) => c[0])).toEqual(['golf_practice_plan_take_down', 'golf_practice_plan_set_publish_at']);
+    expect(rpc).toHaveBeenLastCalledWith('golf_practice_plan_set_publish_at', { p_plan_id: 'p1', p_publish_at: null });
+  });
+  it('does not clear anything when the take down was refused', async () => {
+    rpc.mockImplementation(async () => ({ data: null, error: { message: 'practice_plan_stale' } }));
+    const r = await takeDownPracticePlan({ planId: 'p1', expectedVersion: 4, notify: false });
+    expect(r.success).toBe(false);
+    expect(rpc.mock.calls.map((c) => c[0])).toEqual(['golf_practice_plan_take_down']);
   });
 });

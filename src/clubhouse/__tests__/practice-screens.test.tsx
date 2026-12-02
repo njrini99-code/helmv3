@@ -96,7 +96,7 @@ describe('Practice in the nav', () => {
   });
 });
 
-const HOME: ChPracticeHome = { teamName: 'Demo', week: [], weekLine: null, upNext: null, drafts: [], published: [], past: [], open: [], copies: [], roster: [], firstRun: true, zone: 'America/New_York' };
+const HOME: ChPracticeHome = { teamName: 'Demo', week: [], weekLine: null, upNext: null, drafts: [], published: [], past: [], open: [], copies: [], roster: [], firstRun: true, zone: 'America/New_York', helperOn: true };
 /** The page's primary keys: the one thing each state asks the coach to do. */
 const primaries = (c: HTMLElement) => [...c.querySelectorAll('.ch-btn--primary')].map((b) => b.textContent?.trim());
 
@@ -130,6 +130,16 @@ describe('the landing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Change', hidden: true }));
     expect(screen.getByRole('group', { name: 'When', hidden: true })).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Build plan', hidden: true }) as HTMLButtonElement).disabled).toBe(false);
+  });
+  it('New plan offers CoachHelm only when CoachHelm is on for the coach and team (#2708, GAP row 18)', () => {
+    const { unmount } = render(<PracticeHome data={{ ...HOME, firstRun: false, helperOn: false }} />);
+    fireEvent.click(within(document.querySelector('[data-ch-code="CH-13396"]') as HTMLElement).getByRole('button', { name: /New plan/ }));
+    expect(screen.queryByText('Ask CoachHelm')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Create plan', hidden: true })).toBeTruthy();
+    unmount();
+    render(<PracticeHome data={{ ...HOME, firstRun: false }} />);
+    fireEvent.click(within(document.querySelector('[data-ch-code="CH-13396"]') as HTMLElement).getByRole('button', { name: /New plan/ }));
+    expect(screen.getByText('Ask CoachHelm')).toBeTruthy();
   });
   it('New plan is the one primary in every state the coach’s page has', () => {
     const open = [{ id: 'e', label: 'Thursday, Nov 5', detail: '2:00 to 5:00 PM', title: 'Practice', place: '', allDay: false }];

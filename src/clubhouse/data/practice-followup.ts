@@ -94,7 +94,11 @@ export async function loadPlanFollowUp(planId: string): Promise<ChPlanFollowUp |
     const e = lines.error ?? marks.error!;
     if (!isPracticeMissing(e.code)) chLogServer('practice.followup', 'own work', e, 'practice_plans');
   } else {
-    const r = ownWorkRollUp((lines.data ?? []) as Array<{ player_id: string; block_id: string }>, (marks.data ?? []) as Array<{ player_id: string; block_id: string }>, start ? isPracticeDayOver(new Date(start), zone) : false);
+    // Only lines on an Own work block the live version still has count (migration review 2 Dec): "x of y done" never counts a
+    // line, or a mark, on a block the coach has since removed.
+    const liveOwn = new Set((live?.variants.main.blocks ?? []).filter((b) => b.kind === 'own').map((b) => b.id));
+    const liveLines = ((lines.data ?? []) as Array<{ player_id: string; block_id: string }>).filter((l) => liveOwn.has(l.block_id));
+    const r = ownWorkRollUp(liveLines, (marks.data ?? []) as Array<{ player_id: string; block_id: string }>, start ? isPracticeDayOver(new Date(start), zone) : false);
     if (r.of > 0) ownWork = { done: r.done, of: r.of, notDone: r.notDone.map((p) => ({ name: name(p.playerId), done: p.done, of: p.of, overdue: p.state === 'overdue' })) };
   }
   if (makeups.error) chLogServer('practice.followup', 'make-ups', makeups.error, 'practice_plans');

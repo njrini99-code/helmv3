@@ -4,7 +4,7 @@
 -- Coaches read versions as before.
 BEGIN;
 \ir _helpers.sql
-SELECT plan(41);
+SELECT plan(44);
 
 -- Fixture ----------------------------------------------------------------------------------------
 -- Team X: coach H; players P1, P2 (group A), P3 (group B), P4 (group C). Team Y: player Q. N: signed in, on no team.
@@ -203,6 +203,37 @@ SELECT is((SELECT count(*)::int FROM public.golf_practice_plan_versions), 2, 'a 
 SELECT is((SELECT body FROM public.golf_practice_plan_versions WHERE plan_id = '00000000-0000-0000-0000-0000000f2701'),
   (SELECT j FROM fx WHERE k = 'live'), 'a coach reads the full body, every group included');
 SELECT is((SELECT count(*)::int FROM public.golf_practice_plan_lines), 2, 'a coach reads every own-work line');
+
+-- 6b. An inactive player, and a player in no group (migration review 2 Dec) ---------------------------
+RESET role;
+UPDATE public.golf_team_members SET status = 'inactive'
+ WHERE team_id = '00000000-0000-0000-0000-0000000f2411' AND player_id = '00000000-0000-0000-0000-0000000f2304';
+SET LOCAL role TO authenticated;
+SET LOCAL request.jwt.claims TO '{"sub":"00000000-0000-0000-0000-0000000f2105","role":"authenticated"}';
+SELECT is((SELECT count(*)::int FROM public.golf_practice_plan_player_view('00000000-0000-0000-0000-0000000f2701'))
+  + (SELECT count(*)::int FROM public.golf_practice_plan_player_live(NULL))
+  + (SELECT count(*)::int FROM public.golf_practice_plan_player_live('00000000-0000-0000-0000-0000000f2411')), 0,
+  'a player made inactive on the team reads no plan, by id, unscoped or by team');
+RESET role;
+UPDATE public.golf_team_members SET status = 'active'
+ WHERE team_id = '00000000-0000-0000-0000-0000000f2411' AND player_id = '00000000-0000-0000-0000-0000000f2304';
+INSERT INTO auth.users (id, email, role) VALUES ('00000000-0000-0000-0000-0000000f2108', 'ppv-p5@helm.test', 'authenticated')
+  ON CONFLICT DO NOTHING;
+INSERT INTO public.users (id, email, role) VALUES ('00000000-0000-0000-0000-0000000f2108', 'ppv-p5@helm.test', 'player')
+  ON CONFLICT DO NOTHING;
+INSERT INTO public.golf_players (id, user_id) VALUES ('00000000-0000-0000-0000-0000000f2306', '00000000-0000-0000-0000-0000000f2108')
+  ON CONFLICT DO NOTHING;
+INSERT INTO public.golf_team_members (team_id, player_id, status)
+  VALUES ('00000000-0000-0000-0000-0000000f2411', '00000000-0000-0000-0000-0000000f2306', 'active') ON CONFLICT DO NOTHING;
+SET LOCAL role TO authenticated;
+SET LOCAL request.jwt.claims TO '{"sub":"00000000-0000-0000-0000-0000000f2108","role":"authenticated"}';
+SELECT is((SELECT count(*)::int FROM public.golf_practice_plan_player_view('00000000-0000-0000-0000-0000000f2701')), 1,
+  'a team player in no group still reads the team plan');
+SELECT ok((SELECT bool_and(pg_catalog.jsonb_array_length(g -> 'players') = 0 AND g ->> 'name' = '')
+             FROM public.golf_practice_plan_player_view('00000000-0000-0000-0000-0000000f2701') v,
+                  pg_catalog.jsonb_array_elements(v.body -> 'groups') g),
+  'a player in no group sees every group as an empty stub: no name, no player');
+RESET role;
 
 -- 7. R20: a cancelled practice, then a plan taken down ---------------------------------------------
 RESET role;

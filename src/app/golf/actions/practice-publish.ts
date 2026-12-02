@@ -10,6 +10,7 @@ import { fanOutPracticePlan } from '@/lib/golf/practice-fanout';
 import { isPracticeMissing, practiceErrorOf } from '@/lib/golf/practice-errors';
 import { runPracticePublish, type PublishInput } from '@/lib/golf/practice-publish-core';
 import { withActiveRoster } from '@/lib/golf/practice-roster';
+import { logServerError } from '@/lib/server-error-logger';
 import type { PracticeResult } from './practice-plans';
 
 interface Recipient {
@@ -36,6 +37,10 @@ async function takeDownPracticePlanImpl(input: { planId: string; expectedVersion
     return { success: false, error: m.token ? m.message : 'Couldn’t take the plan down. Players can still see it.', code: 'CH-17004', stale: m.token === 'practice_plan_stale', unavailable: isPracticeMissing(error.code) };
   }
   const row = (Array.isArray(data) ? data[0] : data) as { plan_version: number; recipients: Recipient[] | null } | null;
+  // RULES F6: a plan taken down has no scheduled publish, or the cron would put it back up and tell its players again. The trigger
+  // clears it in the take-down's own write (20261201100000); this clears it here too. Before that migration there is nothing to clear.
+  const unscheduled = await practiceRpc(sb, 'golf_practice_plan_set_publish_at', { p_plan_id: input.planId, p_publish_at: null });
+  if (unscheduled.error && !isPracticeMissing(unscheduled.error.code)) await logServerError(`take down: clearing the schedule failed: ${unscheduled.error.message}`, { action: 'practice.takeDown', featureArea: 'practice_plans' }, 'warning');
   // Undo inside the window passes notify false: nobody was told, so nobody hears.
   if (input.notify && row?.recipients?.length) {
     const notices = [{ userIds: row.recipients.map((r) => r.user_id), title: input.title ?? 'A practice plan was taken down', body: input.body ?? 'It’s no longer on your Practice page.' }];

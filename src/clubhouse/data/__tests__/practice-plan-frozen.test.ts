@@ -28,7 +28,13 @@ function from(table: string) {
   };
   return chain;
 }
-function rpc(_fn: string, args: { p_team_ids?: string[] }) {
+function rpc(fn: string, args: { p_team_ids?: string[]; p_plan_id?: string }) {
+  // A player reads the live version through the player function (#2710), never the versions table. Its body keeps the frozen
+  // `drills` (the projection drops only why, coach_why, variants and lines), so the stand-in answers the live row as stored.
+  if (fn === 'golf_practice_plan_player_view') {
+    reads.push(`rpc:${fn}`);
+    return Promise.resolve({ data: (tables.golf_practice_plan_versions ?? []).filter((v) => v.plan_id === args.p_plan_id && v.is_live), error: null });
+  }
   const teams = args.p_team_ids ?? [];
   const ids = new Set((tables.golf_team_members ?? []).filter((m) => teams.includes(m.team_id as string)).map((m) => m.player_id));
   return Promise.resolve({ data: (tables.golf_players ?? []).filter((p) => ids.has(p.id)), error: null });
@@ -105,6 +111,8 @@ describe('R12: the player reads the drill as it was published', () => {
   it('a stop names the frozen drill, not the bank’s edit, and the notes for players come through', async () => {
     const load = await loadPlayerPractice('plan-1', 'p1');
     if (load.status !== 'ready') throw new Error(load.status);
+    expect(reads).toContain('rpc:golf_practice_plan_player_view');
+    expect(reads).not.toContain('golf_practice_plan_versions');
     expect(load.data.stops[0]!.drill).toEqual({ name: 'Ladder (as published)', goal: 'Make three in a row' });
     expect(load.data.stops[0]!.kind).toBe('team');
     expect(load.data.notes).toBe('Bring a towel.');
