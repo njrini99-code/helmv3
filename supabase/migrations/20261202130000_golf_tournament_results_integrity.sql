@@ -405,8 +405,9 @@ END $$;
 CREATE OR REPLACE FUNCTION public.golf_tournament_my_lineup(p_tournament_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
- STABLE SECURITY DEFINER -- nosemgrep: helmv3-security-definer-without-search-path (pinned on the next line; the rule's 8000-character window misses it in a long file)
- SET search_path = ''
+STABLE
+SECURITY DEFINER
+SET search_path = ''
 AS $function$
 DECLARE
   v_uid       uuid := (SELECT auth.uid());
