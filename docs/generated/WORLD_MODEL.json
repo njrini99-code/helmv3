@@ -28689,18 +28689,6 @@
     },
     {
       "source": "team_operations",
-      "target": "clubhouse",
-      "kind": "feature_relation",
-      "evidence": [
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/practice-publish.ts",
-          "anchor": "src/clubhouse/data/season"
-        }
-      ]
-    },
-    {
-      "source": "team_operations",
       "target": "coach_dashboard",
       "kind": "feature_signal",
       "evidence": [

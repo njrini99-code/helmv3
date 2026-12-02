@@ -151,7 +151,7 @@ and player screens are retired, so this is the whole of that gate now).
 | Published | the same | "Published"; "Players have this plan." | `status = 'published'`, `edited_after_publish = false` |
 | Published, with edits players do not have | the same | "Updated" on the week and row with "Edits not published"; on the plan page "Players still have the plan as you last published it." | `edited_after_publish = true` |
 | Ended | home rows, week | "Ended" | the practice's end is past |
-| Saving, saved, offline, failed, stale | builder | "Saving…", "Saved", "Offline · changes kept on this device", "Couldn't save · Try again", "Another coach changed this plan." with Load latest | `useAutosave` |
+| Saving, saved, offline, failed, stale | builder | "Saving…", "Saved", "Offline · changes kept on this device", "Couldn't save · Try again", "Another coach changed this plan." (or the coach's name, "Coach Lin saved changes.") and "Your changes are kept to re-apply." with Load latest, then Re-apply my changes (RULES R14) | `useAutosave` |
 | The drills for print did not load | print | "This plan's drills didn't load" with Try again; the rest prints | `loadPlanDrills` threw |
 
 "Edits not published" has one source,
