@@ -1063,10 +1063,7 @@ export async function loadQualifierSelection(input: { teamId: string; qualifierI
 /** The team's coaches by user id, for "corrected by" (Q1). A failed read leaves the names out. */
 async function readStaffNames(supabase: Supabase, teamId: string): Promise<Map<string, string>> {
   const { data, error } = await supabase.from('golf_team_coach_staff').select('coach:golf_coaches(user_id, full_name)').eq('team_id', teamId);
-  if (error) {
-    chLogServer('qualifiers', 'staffNames', error, 'qualifiers');
-    return new Map();
-  }
+  if (error) chLogServer('qualifiers', 'staffNames', error, 'qualifiers');
   const out = new Map<string, string>();
   for (const row of (data ?? []) as Array<{ coach: { user_id: string | null; full_name: string | null } | null }>) {
     if (row.coach?.user_id && row.coach.full_name) out.set(row.coach.user_id, row.coach.full_name);
