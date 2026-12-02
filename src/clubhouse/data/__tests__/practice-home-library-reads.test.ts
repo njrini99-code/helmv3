@@ -58,28 +58,33 @@ describe('a player’s Practice', () => {
   const old = Array.from({ length: PLAYER_PAST_CAP }, (_, i) => ({ plan_id: `p-old-${i}`, version: 1, title: `Old ${i}`, event_id: `e-old-${i}`, body: null, published_at: '2026-11-30T12:00:00Z' }));
   const reads: Filters[] = [];
 
+  const thursdayRow = { plan_id: 'p-thu', version: 2, title: 'Thursday practice', event_id: 'e-thu', body: null, published_at: '2026-11-10T12:00:00Z' };
+  const rpcArgs: unknown[] = [];
   function setTables() {
     reads.length = 0;
+    rpcArgs.length = 0;
     tables.current = {
       ...base,
+      // Players can't select the versions table once 20261201090100 applies (#2710): any read of it here is a failure.
       golf_practice_plan_versions: (f) => {
         reads.push(f);
-        if (has(f, 'in', 'event_id')) return { data: (f.find(([k]) => k === 'in')![1][1] as string[]).includes('e-thu') ? [{ plan_id: 'p-thu', version: 2, title: 'Thursday practice', event_id: 'e-thu', body: null, published_at: '2026-11-10T12:00:00Z' }] : [] };
-        return { data: old };
+        return { data: [] };
+      },
+      // The player function answers newest first, so Thursday's plan, published weeks ago, comes after the 60 newer ones.
+      'rpc:golf_practice_plan_player_live': (f) => {
+        rpcArgs.push(f.find(([k]) => k === 'args')?.[1][0]);
+        return { data: [...old, thursdayRow] };
       },
       golf_events: (f) => (has(f, 'in', 'id') ? { data: (f.find(([k]) => k === 'in')![1][1] as string[]).map((id) => event(id, '2026-11-20T19:00:00Z', '2026-11-20T21:00:00Z')) } : { data: [thursday] }),
     };
   }
 
-  it('reads only their team’s live plans', async () => {
+  it('reads only their team’s live plans, through the player function and never the versions table', async () => {
     setTables();
     const load = await loadPlayerPracticeHome('t1', 'me', NOW);
     expect(load.status).toBe('ready');
-    expect(reads.length).toBeGreaterThan(0);
-    for (const f of reads) {
-      expect(has(f, 'eq', 'team_id', 't1')).toBe(true);
-      expect(has(f, 'eq', 'is_live', true)).toBe(true);
-    }
+    expect(rpcArgs).toEqual([{ p_team_id: 't1' }]);
+    expect(reads).toEqual([]);
   });
 
   it('leads with the coming plan even when 60 newer plans were published', async () => {
