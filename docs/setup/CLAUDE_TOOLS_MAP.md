@@ -17,8 +17,8 @@ Every tool in a session comes from one of these. Only the first is in Git.
 | Plugins | `~/.claude/settings.json` `enabledPlugins` (34 on) | Yes | Skills, agents and their own MCP servers. A plugin can also ship a `settings.json`; one with `"agent": "<name>"` replaces the main agent of every session |
 | claude.ai connectors | Your claude.ai account | Yes | Vercel, Sentry, Google, NoMac, Resend, BrowserStack… Turning one off on claude.ai turns it off everywhere |
 
-Approval of the repo servers comes from `.claude/settings.local.json`
-(`enableAllProjectMcpServers`), which is untracked. Checkouts without a copy
+Approval of the repo servers comes from each checkout's untracked local
+settings file (`settings.local.json` in `.claude`, key `enableAllProjectMcpServers`). Checkouts without a copy
 still loaded every repo server in the check above.
 
 ## Why a tool is there one day and gone the next
