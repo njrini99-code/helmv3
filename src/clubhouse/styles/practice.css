@@ -1782,13 +1782,13 @@ main.ch-prc-planpage > .ch-backlink {
 /* The state, in one line: the word and Seen by, then the sentence, then who published it (R19). */
 .ch-prc-planbar__s {
   display: grid;
-  gap: 4px;
+  gap: var(--ch-space-1);
 }
 .ch-prc-planbar__w {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--ch-space-2);
   min-height: 32px;
 }
 .ch-prc-planbar__s .ch-prc-planbar__by {
@@ -1803,18 +1803,18 @@ main.ch-prc-planpage > .ch-backlink {
 .ch-prc-plangrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--ch-space-4);
   min-width: 0;
 }
 .ch-prc-planside,
 .ch-prc-alerts {
   display: grid;
-  gap: 12px;
+  gap: var(--ch-space-3);
   align-content: start;
   min-width: 0;
 }
 .ch-prc-planside {
-  gap: 16px;
+  gap: var(--ch-space-4);
 }
 .ch-prc-planmain {
   min-width: 0;
@@ -1823,8 +1823,8 @@ main.ch-prc-planpage > .ch-backlink {
 .ch-prc-alert {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
-  gap: 12px;
-  padding: 16px;
+  gap: var(--ch-space-3);
+  padding: var(--ch-space-4);
   border-radius: var(--ch-radius-lg);
   background: var(--ch-card-bg);
   box-shadow: var(--ch-elevation-card);
@@ -1834,7 +1834,7 @@ main.ch-prc-planpage > .ch-backlink {
   place-items: center;
   inline-size: 32px;
   block-size: 32px;
-  border-radius: 50%;
+  border-radius: var(--ch-radius-full);
   background: var(--ch-champagne-100);
   color: var(--ch-on-champagne-ink);
 }
@@ -1845,12 +1845,12 @@ main.ch-prc-planpage > .ch-backlink {
 .ch-prc-alert__t,
 .ch-prc-alert__b {
   display: grid;
-  gap: 4px;
+  gap: var(--ch-space-1);
   min-width: 0;
 }
 .ch-prc-alert h2 {
   margin: 0;
-  padding-top: 5px;
+  padding-top: var(--ch-space-1);
   font: var(--ch-type-headline);
   color: var(--ch-text-primary);
   text-wrap: balance;
@@ -1863,14 +1863,14 @@ main.ch-prc-planpage > .ch-backlink {
 .ch-prc-alert__a {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--ch-space-2);
+  margin-top: var(--ch-space-2);
 }
 /* Print says which plan it prints before anything else (R13): what players have, or a draft they don't. */
 .ch-prt-source {
   display: grid;
-  gap: 4px;
-  padding: 16px;
+  gap: var(--ch-space-1);
+  padding: var(--ch-space-4);
   border-radius: var(--ch-radius-lg);
   background: var(--ch-card-bg);
   box-shadow: var(--ch-elevation-card);
@@ -1878,7 +1878,7 @@ main.ch-prc-planpage > .ch-backlink {
 .ch-prt-source b {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ch-space-2);
   font: var(--ch-type-headline);
   color: var(--ch-text-primary);
 }
@@ -1887,7 +1887,7 @@ main.ch-prc-planpage > .ch-backlink {
   flex: none;
   inline-size: 8px;
   block-size: 8px;
-  border-radius: 50%;
+  border-radius: var(--ch-radius-full);
   background: var(--ch-green-600);
 }
 .ch-prt-source:is([data-source='draft'], [data-source='edits']) b::before {
@@ -1898,7 +1898,7 @@ main.ch-prc-planpage > .ch-backlink {
   color: var(--ch-text-secondary);
 }
 .ch-prt-source .ch-seg {
-  margin-top: 8px;
+  margin-top: var(--ch-space-2);
 }
 /* The desk: the sheet (the timeline) and the coach's pane side by side. Run, the banners and the state live in the pane; the
    paper keeps its reading width. */
@@ -1909,7 +1909,7 @@ main.ch-prc-planpage > .ch-backlink {
   .ch-prc-plangrid {
     grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
     align-items: start;
-    gap: 32px;
+    gap: var(--ch-space-8);
   }
   .ch-prc-planside {
     grid-column: 2;
@@ -1921,8 +1921,8 @@ main.ch-prc-planpage > .ch-backlink {
   }
   .ch-prc-planside .ch-prc-planbar {
     display: grid;
-    gap: 16px;
-    padding: 16px;
+    gap: var(--ch-space-4);
+    padding: var(--ch-space-4);
     border-radius: var(--ch-radius-lg);
     background: var(--ch-card-bg);
     box-shadow: var(--ch-elevation-card);
@@ -2025,15 +2025,15 @@ main.ch-prc-planpage > .ch-backlink {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: 8px 16px;
-  padding: 16px;
+  gap: var(--ch-space-2) var(--ch-space-4);
+  padding: var(--ch-space-4);
   border-radius: var(--ch-radius-md);
   background: var(--ch-selected-bg);
   box-shadow: inset 0 0 0 2px var(--ch-selected-pill-ring);
 }
 .ch-prc-run__what {
   display: grid;
-  gap: 4px;
+  gap: var(--ch-space-1);
   min-width: 0;
 }
 .ch-prc-run__what p,
@@ -2066,7 +2066,7 @@ main.ch-prc-planpage > .ch-backlink {
   grid-column: 1 / -1;
   display: block;
   block-size: 4px;
-  border-radius: 2px;
+  border-radius: var(--ch-radius-full);
   background: var(--ch-separator);
   overflow: hidden;
 }
@@ -2081,9 +2081,9 @@ main.ch-prc-planpage > .ch-backlink {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 8px;
+  gap: var(--ch-space-1) var(--ch-space-2);
   margin: 0;
-  padding-top: 12px;
+  padding-top: var(--ch-space-3);
   border-top: var(--ch-hairline-w) solid var(--ch-separator);
   font: var(--ch-type-callout);
   color: var(--ch-text-secondary);
@@ -2093,7 +2093,7 @@ main.ch-prc-planpage > .ch-backlink {
   color: var(--ch-text-primary);
 }
 .ch-prc-run__over {
-  gap: 4px;
+  gap: var(--ch-space-1);
 }
 .ch-prc-run[data-phase='after'] {
   grid-template-columns: minmax(0, 1fr);

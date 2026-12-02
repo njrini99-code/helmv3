@@ -1516,9 +1516,9 @@ html[data-fw-theme='dark'] .ch-cpv-vz {
 /* P017 plan page (1 Dec 2026): the drill as published (R12), whose stop it is, and the coach's notes for players. */
 .ch-cpv-ply .stop .drl {
   display: grid;
-  gap: 2px;
-  margin-top: 8px;
-  padding: 8px 12px;
+  gap: calc(var(--ch-space-1) / 2);
+  margin-top: var(--ch-space-2);
+  padding: var(--ch-space-2) var(--ch-space-3);
   border-radius: var(--ch-radius-sm);
   background: var(--ch-well-bg-flat);
   font: var(--ch-type-footnote);
@@ -1530,7 +1530,7 @@ html[data-fw-theme='dark'] .ch-cpv-vz {
 }
 .ch-cpv-ply .stop .who {
   display: inline-block;
-  margin-top: 4px;
+  margin-top: var(--ch-space-1);
   font: var(--ch-type-caption);
   font-weight: var(--ch-fw-500);
   color: var(--ch-text-secondary);
@@ -1540,8 +1540,8 @@ html[data-fw-theme='dark'] .ch-cpv-vz {
 }
 .ch-cpv-ply .notes {
   display: grid;
-  gap: 4px;
-  padding: 12px 16px;
+  gap: var(--ch-space-1);
+  padding: var(--ch-space-3) var(--ch-space-4);
   border-block-end: var(--ch-hairline-w) solid var(--ch-pl-cpv-sep);
 }
 .ch-cpv-ply .notes .t {
