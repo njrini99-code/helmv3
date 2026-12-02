@@ -47,6 +47,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | CH-1952 | 22 Analytics | An experience signal (dead click) recorded for analysis, with nothing on screen. |
 | CH-1953 | 22 Analytics | An experience signal (slow click) recorded for analysis, with nothing on screen. |
 | CH-1954 | 21 Performance | Web vitals (INP, CLS, LCP): performance. |
+| CH-1955 | 06 Server / system error | A script error nobody caught: a system error, counted as a failure of the session though nothing is drawn. |
 | CH-6503 | 12 State preservation | Closing the editor with unpublished changes: protects unsaved state. |
 | CH-09502 | 12 State preservation | Cancel or Back with unsaved changes: protects unsaved state. |
 | CH-8506 | 12 State preservation | Following a link with unsaved changes: protects unsaved state. |
@@ -157,7 +158,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 
 | Page | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P001 | 3 | 2 | 1 | 7 | — | 18 | 8 | 4 | 1 | — | — | — | 1 | 2 | — | 22 | 9 | 28 | 1 | 3 | 1 | 3 | 1 | 1 | 3 | 119 |
+| P001 | 3 | 2 | 1 | 7 | — | 19 | 8 | 4 | 1 | — | — | — | 1 | 2 | — | 22 | 9 | 28 | 1 | 3 | 1 | 3 | 1 | 1 | 3 | 120 |
 | P002 | 5 | 2 | 1 | 17 | 8 | 26 | 1 | 6 | — | — | 1 | — | — | 2 | — | 3 | 3 | 8 | 1 | — | 1 | — | 1 | 1 | 3 | 90 |
 | P003 | 4 | 3 | 3 | 9 | 4 | 27 | 4 | 6 | 3 | — | 2 | 3 | 1 | 3 | — | 4 | 4 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 98 |
 | P004 | 2 | 1 | 1 | 19 | 2 | 12 | 3 | 2 | 1 | — | — | 1 | — | 1 | — | 4 | 4 | 6 | 1 | 1 | 1 | — | 1 | 1 | 3 | 67 |
@@ -209,6 +210,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 10615 | CH-1270 | 06 Server / system error | `DELIVER_NOW_IN_THE_BELL_IS_REFUSED` | implemented | Deliver now in the bell is refused (P-10) |
 | 10616 | CH-1271 | 06 Server / system error | `A_PLAYERS_PUSHES_ARE_HELD_FOR_CLASS` | implemented | A player's pushes are held for class (P-10) |
 | 10617 | CH-1004 | 06 Server / system error | `OPENING_OR_CLEARING_A_NOTIFICATION_THE_SERVER` | implemented | Opening or clearing a notification: the server did not keep the read (it answered `success: false`, or the call failed) |
+| 10618 | CH-1955 | 06 Server / system error | `SOMETHING_ON_THE_PAGE_FAILS_AND_NOTHING` | implemented | Something on the page fails and nothing catches it (an error in a tap handler, a timer or a promise), while the page stays on screen |
 | 10690 | CH-1290 | 06 Server / system error | `A_ROUTE_FAILS_TO_LOAD_WHILE_THE` | implemented | A route fails to load (a transient or load error) while the device is offline (GAP-S-05, GAP-S-30, GAP-S-35) |
 | 10701 | CH-1901 | 07 Network / offline | `THE_DEVICE_GOES_OFFLINE` | implemented | The device goes offline |
 | 10702 | CH-1902 | 07 Network / offline | `A_SAVE_TAKES_LONGER_THAN_5_SECONDS` | implemented | A save takes longer than 5 seconds (forms, switches and CoachHelm settings) |

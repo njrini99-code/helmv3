@@ -2,13 +2,16 @@
 
 import { useReportWebVitals } from 'next/web-vitals';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { chSignal, configureSignals, flushSignals, suspendSignals } from '../lib/signal';
+import { type DeliverUncaughtError, setUncaughtErrorReporter } from '@/lib/observability/uncaught-error-signal';
+import { chSignal, chSignalReport, configureSignals, currentReportSignal, flushSignals, suspendSignals } from '../lib/signal';
 import { pageForPath } from '../lib/signal-page';
 import { routeForPath } from '../lib/signal-route';
 
 /** Three clicks on the same thing inside this window is a rage click (CH-1951). */
 export const RAGE_CLICKS = 3;
 export const RAGE_WINDOW_MS = 600;
+/** An error the page didn't catch: in a tap handler, a timer or a promise, with the page still on screen. */
+const UNCAUGHT = 'CH-1955';
 /** The vitals CH-1954 names: how slow a tap answers, how much the page shifts, how long the main content takes. */
 const VITALS = new Set(['INP', 'LCP', 'CLS']);
 /** Team switch (Bridge ID 10103, P001): the page reads again for the new team. */
@@ -228,4 +231,13 @@ export function useChSignals({ enabled, hold = false, role, teamId, userId = nul
       flushSignals();
     };
   }, [enabled]);
+
+  // While signals are on, an error the page didn't catch counts as a failure of this session (CH-1955), and the row the
+  // window handlers write for it carries the signal, so the Bridge stamps that row rather than writing another.
+  useEffect(() => (enabled ? setUncaughtErrorReporter(reportUncaught) : undefined), [enabled]);
+}
+
+/** Queues the failure signal for one uncaught error and writes its report as that signal's (chSignalReport). */
+function reportUncaught(error: Error, deliver: DeliverUncaughtError): void {
+  chSignalReport({ kind: 'crash', code: UNCAUGHT, message: error.message }, () => deliver(currentReportSignal()));
 }

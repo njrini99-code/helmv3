@@ -336,6 +336,17 @@
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
   {
+    "id": 10618,
+    "page": "P001",
+    "category": 6,
+    "item": 18,
+    "name": "SOMETHING_ON_THE_PAGE_FAILS_AND_NOTHING",
+    "chCode": "CH-1955",
+    "meaning": "Something on the page fails and nothing catches it (an error in a tap handler, a timer or a promise), while the page stays on screen",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
     "id": 10690,
     "page": "P001",
     "category": 6,
