@@ -975,7 +975,7 @@
 /* Report a problem (shell/ReportProblem.tsx, CH-1912): the one field, tall enough for a few lines before it grows (on a
    touch screen it grows with what is typed, controls.css). The phone's 17px body keeps iOS from zooming on focus. */
 .ch-report {
-  padding: 4px 4px 0;
+  padding: var(--ch-space-1) var(--ch-space-1) 0;
 }
 .ch-report .ch-report__text {
   min-height: 132px;
