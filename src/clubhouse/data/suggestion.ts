@@ -61,11 +61,14 @@ async function teamNameFor(
     if (role === 'coach' && coach) {
       const team = await resolveCoachActiveTeamForRequest(coach.organization_id ?? null, coach.id);
       if (team.status !== 'ok') return null;
-      const { data } = await supabase.from('golf_teams').select('name').eq('id', team.teamId).maybeSingle();
+      const { data, error } = await supabase.from('golf_teams').select('name').eq('id', team.teamId).maybeSingle();
+      // A read that failed says "No team" rather than lose the suggestion.
+      if (error) return null;
       return (data as { name?: string } | null)?.name ?? null;
     }
     if (role === 'player' && player) {
-      const { data } = await getActivePlayerTeamMembership(player.id);
+      const { data, error } = await getActivePlayerTeamMembership(player.id);
+      if (error) return null;
       return (data as { golf_teams?: { name?: string } | null } | null)?.golf_teams?.name ?? null;
     }
   } catch {
@@ -102,6 +105,11 @@ async function sendSuggestionImpl(input: SuggestionInput): Promise<SuggestionRes
       supabase.from('golf_coaches').select('id, full_name, organization_id, onboarding_completed').eq('user_id', user.id).maybeSingle(),
       supabase.from('golf_players').select('id, first_name, last_name, onboarding_completed').eq('user_id', user.id).maybeSingle(),
     ]);
+    // A profile read that failed is not "no profile": the sheet says it didn't send, and the reason is logged.
+    if (coachRes.error || playerRes.error) {
+      await log('profile-read-failed', null);
+      return { ok: false, reason: 'unavailable' };
+    }
     const coach = coachRes.data as { id: string; full_name: string | null; organization_id: string | null; onboarding_completed: boolean | null } | null;
     const player = playerRes.data as { id: string; first_name: string | null; last_name: string | null; onboarding_completed: boolean | null } | null;
     role = pickGolfDashboardRole({ coach, player });
