@@ -469,8 +469,7 @@
         "PreviewPracticeRun"
       ],
       "styles": [
-        "src/clubhouse/styles/coachhelm-plan.css",
-        "src/clubhouse/styles/practice.css"
+        "src/clubhouse/styles/coachhelm-plan.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -7211,6 +7210,19 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/practice/CoachPlanPage.tsx",
+      "group": "screens",
+      "exports": [
+        "CoachPlanPage"
+      ],
+      "styles": [
+        "src/clubhouse/styles/coachhelm-plan.css",
+        "src/clubhouse/styles/practice.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/practice/DayStrip.tsx",
       "group": "screens",
       "exports": [
@@ -7305,6 +7317,32 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/practice/PlanAlerts.tsx",
+      "group": "screens",
+      "exports": [
+        "PlanAlerts"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/calendar.css",
+        "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/goals.css",
+        "src/clubhouse/styles/home.css",
+        "src/clubhouse/styles/hub.css",
+        "src/clubhouse/styles/messages-details.css",
+        "src/clubhouse/styles/messages-inbox.css",
+        "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice.css",
+        "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/stats-redesign.css",
+        "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tournaments-desk.css",
+        "src/clubhouse/styles/ui.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/practice/PlanRun.tsx",
       "group": "screens",
       "exports": [
@@ -7322,6 +7360,7 @@
         "src/clubhouse/styles/messages.css",
         "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
         "src/clubhouse/styles/tournaments-desk.css",
@@ -21491,6 +21530,12 @@
         "ch-prc",
         "ch-prc--ply",
         "ch-prc-add",
+        "ch-prc-alert",
+        "ch-prc-alert__a",
+        "ch-prc-alert__b",
+        "ch-prc-alert__i",
+        "ch-prc-alert__t",
+        "ch-prc-alerts",
         "ch-prc-areas",
         "ch-prc-ask",
         "ch-prc-ask__q",
@@ -21511,6 +21556,7 @@
         "ch-prc-changed",
         "ch-prc-checks",
         "ch-prc-confirm",
+        "ch-prc-danger",
         "ch-prc-day",
         "ch-prc-day__bar",
         "ch-prc-day__ends",
@@ -21576,9 +21622,14 @@
         "ch-prc-planacts",
         "ch-prc-planbar",
         "ch-prc-planbar__a",
+        "ch-prc-planbar__by",
         "ch-prc-planbar__s",
+        "ch-prc-planbar__w",
+        "ch-prc-plangrid",
         "ch-prc-planhead",
+        "ch-prc-planmain",
         "ch-prc-planpage",
+        "ch-prc-planside",
         "ch-prc-player",
         "ch-prc-probs",
         "ch-prc-review",
@@ -21594,11 +21645,17 @@
         "ch-prc-rows",
         "ch-prc-run",
         "ch-prc-run__a",
+        "ch-prc-run__bar",
+        "ch-prc-run__big",
         "ch-prc-run__card",
+        "ch-prc-run__clock",
         "ch-prc-run__groups",
         "ch-prc-run__h",
         "ch-prc-run__now",
+        "ch-prc-run__over",
         "ch-prc-run__rest",
+        "ch-prc-run__then",
+        "ch-prc-run__what",
         "ch-prc-save",
         "ch-prc-sec",
         "ch-prc-sec__h",
@@ -21671,7 +21728,9 @@
         "ch-prt-run",
         "ch-prt-sheet",
         "ch-prt-side",
+        "ch-prt-source",
         "ch-root",
+        "ch-seg",
         "ch-seg--block",
         "ch-seg__b",
         "ch-sr-only",

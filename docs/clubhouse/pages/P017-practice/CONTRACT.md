@@ -144,6 +144,16 @@ R10 (1 Dec 2026): CH-17106 is also given per block, naming each block that ends 
 the builder marks those rows "Past 5:00". Review offers "Extend the practice to 5:10" (the plan's end rounded up to 5 minutes),
 which moves the event's end through the calendar's own `updateGolfEvent`; a new end past midnight is left to the calendar.
 
+R15 (1 Dec 2026), the practice shortened after publish: when the event now ends before the live version does, and earlier than the
+end the version was published against (`body.eventEnd`; a version without one counts as shortened), the coach's plan page says
+"This plan now runs N past the practice". Trim the last blocks shortens the draft from the last block back (5-minute steps, never
+under 5 minutes, a Stations block by its turn, never removing a block); Extend to X moves the event's end through `updateGolfEvent`.
+Neither republishes. `shortenedOverrun` and `trimToFit` in `src/lib/coachhelm/v3/practice-plan/lifecycle.ts`.
+
+R18 (1 Dec 2026), roster changes: the coach's page names active players who are not in the plan, and plan players in no group while
+the plan has Stations ("2 players aren't in this plan"). Add puts them in the draft, each in the group with the fewest players (the
+earlier group on a tie), newcomers ordered by last name, first name, id; the coach then republishes (`rosterGaps`, `addToPlan`).
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 171001 | CH-17105 | `A_PLAYER_IS_IN_NO_GROUP` | A player is in no group |
@@ -196,6 +206,14 @@ Rules from `RULES.md` and the audit of 1 Dec 2026:
   (`golf_practice_plan_versions`, `is_live`); the coach's plan page and the builder read the draft. Run's Shift is held while
   the plan has unpublished edits ("Publish or discard your edits to shift the rest of practice."), because a shift saves and
   republishes the draft.
+- R12 (1 Dec 2026), drills are frozen at publish: `golf_practice_plan_publish` writes each drill's card (name, goal, setup, scoring,
+  levels, diagram) into the version body under `drills`, keyed `src:id`. Players, Print and Run read that card; a version without
+  `drills` falls back to the bank as it is now (Print and the coach only). The coach's page and the builder say "Drill updated since
+  publish" when the bank's card changed (`drillFace`) or was archived since; a drill the read could not see claims nothing.
+- Run's phases (1 Dec 2026): "Starts in N" from 2 hours before the start, the live block with the minutes left, and "Practice is
+  over" for 2 hours after the end, all from epochs (`runPhase`), so a practice across midnight is one practice. Times are in the
+  team's zone.
+- Print says which plan it prints (`printSource`): the published plan (what players have), a draft, or the coach's edits, marked Draft.
 - R14, a stale save names the coach who saved first when the server can read it (`golf_practice_plans.updated_by`), and keeps
   this coach's changes in the tab. After Load latest the builder offers "Re-apply my changes" or "Discard them".
 - R19, the plan's state line says who published the live version: "Published by Coach Lin, Tue, Dec 1, 4:12 PM", from

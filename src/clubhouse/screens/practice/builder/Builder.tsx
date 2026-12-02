@@ -10,6 +10,7 @@ import { deletePracticePlan } from '@/app/golf/actions/practice-plans';
 import { publishPracticePlan } from '@/app/golf/actions/practice-publish';
 import { changeLines, diffVersions, extendedEnd, validatePlan, type PlanBlock, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
 import type { ChBankDrill, ChBuilderData } from '../../../data/practice-home-shape';
+import { driftLine, type DrillDrift } from '@/lib/coachhelm/v3/practice-plan/lifecycle';
 import { offsetMinutesFor } from '@/lib/golf/timezone';
 import { formatWallClock, formatWith, isoDay } from '../../../lib/dates';
 import { plural } from '../../../lib/plural';
@@ -78,7 +79,7 @@ export function publishHeldLine(status: SaveStatus): string | null {
 const zonedClock = (iso: string, zone: string) => formatWith(new Date(iso), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: zone });
 const zonedDate = (iso: string, zone: string) => isoDay(iso, zone);
 
-export function Builder({ data, autoFill = false, preview }: { data: ChBuilderData; autoFill?: boolean; preview?: BuilderPreview }) {
+export function Builder({ data, autoFill = false, preview, drift = [] }: { data: ChBuilderData; autoFill?: boolean; preview?: BuilderPreview; /** RULES R12: frozen drills the bank changed since publish. */ drift?: DrillDrift[] }) {
   const router = useRouter();
   const phone = useChPhone();
   const toast = useToast();
@@ -440,6 +441,14 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
       <Button data-ctl="CTL-P017-107" size="sm" variant="ghost" onClick={dropMineCopy}>
         Discard them
       </Button>
+    </div>
+  ) : null;
+  // RULES R12: players have each drill as it was published. A drill edited (or archived) in the bank since says so here; publishing
+  // again sends the bank's version.
+  const driftWords = driftLine(drift);
+  const driftBar = driftWords ? (
+    <div className="ch-prc-stale" data-ch="drill-drift">
+      <span>{driftWords}. Players have it as published until you publish again.</span>
     </div>
   ) : null;
   // The day to scale: a block is as wide as its minutes and takes its drill's kind; suggestions wait as outlines, and what is left of the window stays empty.
@@ -1042,6 +1051,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
         <div className="ch-prb-sticky">{stepBar}</div>
         {restored && <p className="ch-prc-note" role="status">Restored your changes</p>}
         {staleBar}
+        {driftBar}
         <div className="ch-prb-sub">
           {whenLine}
           {ribbonBar}
@@ -1073,6 +1083,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
         </Button>
       </header>
       {staleBar}
+      {driftBar}
       {restored && <p className="ch-prc-note" role="status">Restored your changes</p>}
       <div className={'ch-prb-body' + (railStep ? ' has-rail' : '')}>
         {railStep && (

@@ -1,0 +1,160 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+/**
+ * RULES R12, R15 and R18 in the plan's reads (1 Dec 2026): a published plan's drills come from the version's own freeze (players,
+ * print and Run read it), an old version without one falls back to the bank, and the coach's page gets the drift, the shortened
+ * practice and the roster gaps. A stand-in for Supabase, not a database test; synthetic ids only.
+ */
+type Row = Record<string, unknown>;
+const tables: Record<string, Row[]> = {};
+const reads: string[] = [];
+
+function from(table: string) {
+  const filters: Record<string, unknown> = {};
+  const ins: Record<string, unknown[]> = {};
+  const rows = () => (tables[table] ?? []).filter((r) => Object.entries(filters).every(([k, v]) => !(k in r) || r[k] === v) && Object.entries(ins).every(([k, vs]) => vs.includes(r[k])));
+  const answer = <T,>(data: T) => {
+    reads.push(table);
+    return { data, error: null };
+  };
+  const chain = {
+    select: () => chain,
+    eq: (k: string, v: unknown) => ((filters[k] = v), chain),
+    in: (k: string, vs: unknown[]) => ((ins[k] = vs), chain),
+    order: () => chain,
+    limit: () => chain,
+    maybeSingle: () => Promise.resolve(answer(rows()[0] ?? null)),
+    then: (done: (r: { data: Row[] | null; error: null }) => unknown) => Promise.resolve(answer(rows())).then(done),
+  };
+  return chain;
+}
+function rpc(_fn: string, args: { p_team_ids?: string[] }) {
+  const teams = args.p_team_ids ?? [];
+  const ids = new Set((tables.golf_team_members ?? []).filter((m) => teams.includes(m.team_id as string)).map((m) => m.player_id));
+  return Promise.resolve({ data: (tables.golf_players ?? []).filter((p) => ids.has(p.id)), error: null });
+}
+vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ from, rpc }) }));
+vi.mock('../../lib/track-server', () => ({ chLogServer: vi.fn() }));
+
+import { loadCoachPlan, loadPlanDrift, loadPlanDrills, loadPlayerPractice } from '../practice-plan';
+import { parseVersionBody } from '@/lib/coachhelm/v3/practice-plan/model';
+
+const draft = {
+  v: 2,
+  focus: 'Lag',
+  notes: 'Bring a towel.',
+  place: 'Lakeside',
+  arrivalBufferMin: 15,
+  bring: [],
+  players: ['p1'],
+  groups: [],
+  variants: {
+    main: {
+      blocks: [
+        { id: 'w', kind: 'team', title: 'Warm-up', len: 30, coach: null, note: '', place: 'Range', drill: { src: 'team', id: 'td-1' } },
+        { id: 'c', kind: 'team', title: 'Chipping', len: 90, coach: null, note: '', place: 'Green', drill: { src: 'lib', id: 'ld-1' } },
+      ],
+    },
+    rain: null,
+  },
+};
+/** The version as golf_practice_plan_publish writes it: flat blocks, and the drills frozen as they were (the team drill only here). */
+const frozenBody = (withDrills: boolean, eventEnd = '2026-11-05T21:00:00+00:00') => ({
+  v: 2,
+  focus: 'Lag',
+  notes: 'Bring a towel.',
+  place: 'Lakeside',
+  arrivalBufferMin: 15,
+  bring: [],
+  players: ['p1'],
+  groups: [],
+  variant: 'main',
+  blocks: draft.variants.main.blocks,
+  eventEnd,
+  ...(withDrills ? { drills: { 'team:td-1': { src: 'team', name: 'Ladder (as published)', area: 'putting', minutes: 15, setup: 'Five tees', goal: 'Make three in a row', scoring: [], levels: {}, diagram: 'auto' } } } : {}),
+});
+
+beforeEach(() => {
+  reads.length = 0;
+  for (const k of Object.keys(tables)) delete tables[k];
+  Object.assign(tables, {
+    golf_practice_plans: [{ id: 'plan-1', team_id: 't-1', event_id: 'ev-1', title: 'Thursday practice', step: 'review', body: draft, version: 3, status: 'published', published_version: 3, edited_after_publish: false, coach_why: {} }],
+    golf_practice_plan_versions: [{ plan_id: 'plan-1', version: 3, is_live: true, title: 'Thursday practice', event_id: 'ev-1', published_at: '2026-11-04T17:30:00Z', published_by: null, body: frozenBody(true) }],
+    golf_practice_plan_lines: [],
+    golf_practice_plan_opens: [],
+    golf_practice_plan_formats: [],
+    // The practice now ends at 3:00 PM New York; it was published to end at 4:00 PM, and the plan runs to 4:00.
+    golf_events: [{ id: 'ev-1', start_time: '2026-11-05T19:00:00Z', end_time: '2026-11-05T20:00:00Z', team_id: 't-1', location: 'Lakeside' }],
+    golf_teams: [{ id: 't-1', name: 'Demo Golf', organization_id: 'o-1' }],
+    golf_team_members: [
+      { team_id: 't-1', status: 'active', player_id: 'p1' },
+      { team_id: 't-1', status: 'active', player_id: 'p2' },
+    ],
+    golf_players: [
+      { id: 'p1', user_id: null, first_name: 'Maya', last_name: 'Reed' },
+      { id: 'p2', user_id: null, first_name: 'Ava', last_name: 'Ruiz' },
+    ],
+    golf_coaches: [{ organization_id: 'o-1', full_name: 'Coach Lin' }],
+    // The bank since: the team drill's goal was edited after the publish.
+    golf_team_drills: [{ id: 'td-1', name: 'Ladder', area: 'putting', minutes: 15, setup: 'Five tees', goal: 'Make five in a row', diagram: 'auto', scoring: [], levels: {}, archived_at: null }],
+    golf_drills: [{ id: 'ld-1', title: 'Up and down', category: 'short_game', duration_min: 20, description: 'Nine balls' }],
+  });
+});
+
+describe('R12: the player reads the drill as it was published', () => {
+  it('a stop names the frozen drill, not the bank’s edit, and the notes for players come through', async () => {
+    const load = await loadPlayerPractice('plan-1', 'p1');
+    if (load.status !== 'ready') throw new Error(load.status);
+    expect(load.data.stops[0]!.drill).toEqual({ name: 'Ladder (as published)', goal: 'Make three in a row' });
+    expect(load.data.stops[0]!.kind).toBe('team');
+    expect(load.data.notes).toBe('Bring a towel.');
+    expect(reads).not.toContain('golf_team_drills');
+  });
+});
+
+describe('R12: print reads the freeze, and falls back for what it lacks', () => {
+  it('a frozen drill prints as published; a drill the freeze lacks is read from the bank', async () => {
+    const live = { body: parseVersionBody(frozenBody(true))!, drills: { 'team:td-1': { src: 'team' as const, name: 'Ladder (as published)', goal: 'Make three in a row' } } };
+    const drills = await loadPlanDrills('plan-1', live);
+    expect(drills.map((d) => d.name)).toEqual(['Ladder (as published)', 'Up and down']);
+    expect(drills[0]!.goal).toBe('Make three in a row');
+    expect(reads).not.toContain('golf_team_drills');
+  });
+  it('an old version with no freeze reads every drill as it is now', async () => {
+    const drills = await loadPlanDrills('plan-1', { body: parseVersionBody(frozenBody(false))!, drills: null });
+    expect(drills.map((d) => d.name)).toEqual(['Ladder', 'Up and down']);
+    expect(drills[0]!.goal).toBe('Make five in a row');
+  });
+});
+
+describe('the coach’s page: drift (R12), the shortened practice (R15) and the roster (R18)', () => {
+  it('says the drill changed since publish, the plan now runs past the practice, and who isn’t in the plan', async () => {
+    const load = await loadCoachPlan('plan-1');
+    if (load.status !== 'ready' || !load.coach) throw new Error(load.status);
+    const c = load.coach;
+    expect(c.liveDrills?.['team:td-1']?.name).toBe('Ladder (as published)');
+    expect(c.drift).toEqual([{ key: 'team:td-1', name: 'Ladder (as published)', why: 'changed' }]);
+    expect(c.overrun?.over).toBe(60);
+    expect(c.draftOver).toBe(60);
+    expect(c.roster).toEqual({ out: [{ id: 'p2', name: 'Ava Ruiz' }], missing: 1, ungrouped: 0 });
+    expect(c.status.publishedLine).toMatch(/^Published /);
+  });
+  it('an old version without a freeze claims no drift', async () => {
+    tables.golf_practice_plan_versions![0]!.body = frozenBody(false);
+    const load = await loadCoachPlan('plan-1');
+    if (load.status !== 'ready' || !load.coach) throw new Error(load.status);
+    expect(load.coach.liveDrills).toBeNull();
+    expect(load.coach.drift).toEqual([]);
+  });
+  it('a practice published over time on purpose is not flagged again', async () => {
+    tables.golf_practice_plan_versions![0]!.body = frozenBody(true, '2026-11-05T20:00:00+00:00');
+    const load = await loadCoachPlan('plan-1');
+    if (load.status !== 'ready' || !load.coach) throw new Error(load.status);
+    expect(load.coach.overrun).toBeNull();
+  });
+  it('the builder hears about an archived drill too', async () => {
+    tables.golf_team_drills![0]!.archived_at = '2026-11-20T00:00:00Z';
+    tables.golf_team_drills![0]!.goal = 'Make three in a row';
+    expect(await loadPlanDrift('plan-1')).toEqual([{ key: 'team:td-1', name: 'Ladder (as published)', why: 'archived' }]);
+  });
+});

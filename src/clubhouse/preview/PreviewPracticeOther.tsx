@@ -1,9 +1,8 @@
 'use client';
 
-import { CoachPlanBar, type ChPlanStatus } from '../screens/practice/CoachPlanBar';
-import { PlanRun } from '../screens/practice/PlanRun';
+import type { ChPlanStatus } from '../screens/practice/CoachPlanBar';
+import { CoachPlanPage } from '../screens/practice/CoachPlanPage';
 import { PlayerPracticePlanSkeleton, PracticePlanSkeleton } from '../screens/practice/PracticeSkeletons';
-import { PlanPageActions } from '../screens/coachhelm/plan/PlanPageActions';
 import { PrintStudio, type PrintDrill } from '../screens/practice/PrintStudio';
 import { Button } from '../ui/Button';
 
@@ -48,8 +47,8 @@ export function PreviewPracticeFormat({ state }: { state?: string }) {
 }
 
 const STOPS = [
-  ['2:00', 'Range', 'Warm-up · everyone'],
-  ['2:30', 'Green, back', 'Lag ladder, 20 to 40 ft · Coach Rivera', 'now'],
+  ['2:00', 'Range', 'Warm-up · everyone', '', 'team'],
+  ['2:30', 'Green, back', 'Lag ladder, 20 to 40 ft · Coach Rivera', 'now', 'group'],
   ['2:50', 'Chipping green', 'Up and down from 20 yards', 'next'],
   ['3:10', 'Green, front', 'Clock drill, 3 to 5 ft · Coach Lin'],
   ['3:30', 'To the course', 'Water at the cart barn'],
@@ -87,7 +86,9 @@ export function PreviewPracticePlayer({ state }: { state?: string }) {
           when: '2:00 to 5:00 PM · Lakeside Golf Club',
           focus: 'Putts inside 6 feet and speed from long range. Finish under pressure.',
           group: { name: 'B', me: 'Jonah', mates: ['Eli', 'Owen'] },
-          stops: STOPS.map(([time, place, line, mark]) => ({ time: time!, place: place!, line: line!, now: mark === 'now', next: mark === 'next' })),
+          notes: 'Bring a towel and your yardage book. We finish on the green whatever the weather.',
+          // The drill as published (R12), and whose stop it is, on the first two stops.
+          stops: STOPS.map(([time, place, line, mark, kind], i) => ({ time: time!, place: place!, line: line!, now: mark === 'now', next: mark === 'next', kind: (kind || undefined) as 'team' | 'group' | undefined, drill: i === 1 ? { name: 'Lag ladder', goal: 'Leave every putt inside 3 feet.' } : undefined })),
           documents: { label: 'Team Hub › Documents › Practice plans', href: '/clubhouse-preview/hub' },
           planHref: null,
         }}
@@ -121,30 +122,53 @@ export function PreviewPracticePrint({ state }: { state?: string }) {
       drills={state === 'nodrills' || state === 'unread' ? [] : state === 'long' ? LONG_DRILLS : PRINT_DRILLS}
       drillsUnread={state === 'unread'}
       draft={state === 'draft'}
+      edits={state === 'edits' ? { plan: toSheetModel({ body: PP_PLAN_PART.draft.body, why: PP_PLAN_PART.draft.why, title: PP_PLAN_PART.title, team: 'Demo University Golf', start: PRINT_START, end: new Date('2026-11-05T22:00:00Z'), zone: 'America/New_York', coaches: PP_COACHES, names: PP_NAMES, state: 'Draft' }, 'coach'), drills: PRINT_DRILLS } : null}
+      publishedLine={state === 'draft' ? null : 'Published Tue 4:30 PM by Coach Lin'}
       startWith={state === 'long' ? { drills: true } : state === 'cards' ? { cards: true, drills: true } : undefined}
       planHref="/clubhouse-preview/coachhelm-practice-plan"
     />
   );
 }
 
-/** `coachhelm-practice-run?state=draft|edited|down|later|loading`: the coach's bar and, in its window, the Run card. `later`: a published plan for tomorrow, so no Run card. `loading`: the route's loading state. */
+/**
+ * `coachhelm-practice-run?state=draft|edited|down|later|loading|before|after|shortened|roster|drift`: the coach's plan page as the route
+ * draws it (CoachPlanPage), with Run in its window. `before`: 70 minutes to the start. `after`: ended 20 minutes ago. `later`: a published
+ * plan for tomorrow, so no Run card. `shortened` (R15), `roster` (R18) and `drift` (R12): the banners. `loading`: the route's loading state.
+ */
 export function PreviewPracticeRun({ state }: { state?: string }) {
   if (state === 'loading') return <PracticePlanSkeleton />;
-  const status: ChPlanStatus = { planId: 'preview', title: PP_PLAN_PART.title, version: 3, status: state === 'draft' ? 'draft' : 'published', edited: state === 'edited', seen: state === 'draft' ? null : { names: ['Sofia', 'Maya', 'Lena', 'Eli', 'Jonah', 'Owen'], of: 9 } };
-  // Twenty minutes in, so the first rotation is under way however long the preview has been open.
+  const draft = state === 'draft';
+  const status: ChPlanStatus = { planId: 'preview', title: PP_PLAN_PART.title, version: 3, status: draft ? 'draft' : 'published', edited: state === 'edited', seen: draft ? null : { names: ['Sofia', 'Maya', 'Lena', 'Eli', 'Jonah', 'Owen'], of: 9 }, publishedLine: draft ? null : 'Published Tue 4:30 PM by Coach Lin' };
   const now = Date.now();
-  // The plan page as its route draws it: the head, the status line, Run in its window, then the sheet.
-  const start = new Date(state === 'later' ? now + 24 * 60 * 60_000 : now - 20 * 60_000);
-  const plan = toSheetModel({ body: PP_PLAN_PART.draft.body, why: PP_PLAN_PART.draft.why, title: PP_PLAN_PART.title, team: 'Demo University Golf', start, end: new Date(start.getTime() + 180 * 60_000), zone: 'America/New_York', coaches: PP_COACHES, names: PP_NAMES, state: state === 'draft' ? 'Draft · Only coaches' : 'Published' }, 'coach');
+  // Twenty minutes in by default, so the first rotation is under way however long the preview has been open.
+  const offset = state === 'later' ? 24 * 60 : state === 'before' ? 70 : state === 'after' ? -200 : -20;
+  const start = new Date(now + offset * 60_000);
+  const body = PP_PLAN_PART.draft.body;
+  // R15: the practice now ends an hour early; the plan was published to fit the old end.
+  const end = new Date(start.getTime() + (state === 'shortened' ? 120 : 180) * 60_000);
+  const plan = toSheetModel({ body, why: PP_PLAN_PART.draft.why, title: PP_PLAN_PART.title, team: 'Demo University Golf', start, end, zone: 'America/New_York', coaches: PP_COACHES, names: PP_NAMES, state: draft ? 'Draft · Only coaches' : 'Published' }, 'coach');
   return (
-    <main className="ch-page ch-prc-planpage" data-ch="practice-plan" aria-labelledby="ch-prc-plan-title">
-      <PlanPageActions
-        plan={plan}
-        playerPlanId={null}
-        printHref="/clubhouse-preview/coachhelm-practice-print"
-        coachBar={<CoachPlanBar status={status} after={state !== 'draft' ? <PlanRun planId="preview" title={status.title} version={status.version} body={PP_PLAN_PART.draft.body} start={start} zone="America/New_York" serverNow={now} /> : null} />}
-      />
-      <PracticePlanSheet plan={plan} />
-    </main>
+    <CoachPlanPage
+      plan={plan}
+      status={status}
+      printHref="/clubhouse-preview/coachhelm-practice-print"
+      run={draft ? null : { planId: 'preview', title: status.title, version: status.version, body, start, zone: 'America/New_York', serverNow: now, edited: status.edited, draft: body }}
+      alerts={{
+        planId: 'preview',
+        title: status.title,
+        version: status.version,
+        published: !draft,
+        draft: body,
+        eventId: 'preview',
+        start,
+        end,
+        zone: 'America/New_York',
+        drift: state === 'drift' ? [{ key: 'team:d1', name: 'Lag ladder, 20 to 40 ft', why: 'changed' }] : [],
+        overrun: state === 'shortened' ? { over: 60, extendTo: new Date(start.getTime() + 180 * 60_000) } : null,
+        draftOver: state === 'shortened' ? 60 : 0,
+        roster: state === 'roster' ? { out: [{ id: 'new-1', name: 'Ava Ruiz' }, { id: 'new-2', name: 'Jade Kim' }], missing: 2, ungrouped: 0 } : { out: [], missing: 0, ungrouped: 0 },
+        preview: true,
+      }}
+    />
   );
 }

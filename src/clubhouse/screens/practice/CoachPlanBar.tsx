@@ -22,6 +22,8 @@ export interface ChPlanStatus {
   status: 'draft' | 'published';
   edited: boolean;
   seen: { names: string[]; of: number } | null;
+  /** RULES R19: "Published by Coach Lin, Tue, Dec 1, 4:12 PM" (or "Published Tue, …" when the publisher can't be read). */
+  publishedLine?: string | null;
 }
 
 /**
@@ -86,31 +88,48 @@ export function CoachPlanBar({ status, after = null }: { status: ChPlanStatus; a
     : status.edited
       ? { key: 'edited', word: 'Edits not published', tone: 'info', line: 'Players still have the plan as you last published it.' }
       : { key: 'live', word: 'Published', tone: 'positive', line: 'Players have this plan.' };
+  // Who published it, and when (R19): under the word, on every published state. A draft has no such line.
+  const by = published ? (status.publishedLine ?? null) : null;
   // Seen by belongs to the status, so it reads on the status line: "Published · Seen by 6 of 9".
   const said = (
     <div className="ch-prc-planbar__s">
-      <Badge tone={state.tone} dot>
-        {state.word}
-      </Badge>
-      {/* On a phone a published plan's line is its word and who has seen it; the sentence that repeats the word is still read aloud. */}
-      <p className={phone && state.key === 'live' ? 'ch-sr-only' : undefined}>{state.line}</p>
-      {state.key === 'edited' && (
-        <Button data-ctl="CTL-P017-103" variant="ghost" size="sm" onClick={() => setDiscardOpen(true)}>
-          Discard edits
-        </Button>
-      )}
-      {status.seen && (
-        <Button data-ctl="CTL-P017-002" variant="ghost" size="sm" className="ch-num" onClick={() => setSeenOpen(true)}>
-          Seen by {status.seen.names.length} of {status.seen.of}
-        </Button>
+      <div className="ch-prc-planbar__w">
+        <Badge tone={state.tone} dot>
+          {state.word}
+        </Badge>
+        {status.seen && (
+          <Button data-ctl="CTL-P017-002" variant="ghost" size="sm" className="ch-num" onClick={() => setSeenOpen(true)}>
+            Seen by {status.seen.names.length} of {status.seen.of}
+          </Button>
+        )}
+      </div>
+      {/* A published plan's line is who sent it; the sentence that repeats "Published" is still read aloud. */}
+      <p className={state.key === 'live' ? 'ch-sr-only' : undefined}>{state.line}</p>
+      {by && (
+        <p className="ch-prc-planbar__by ch-num" data-ch="published-by">
+          {by}
+        </p>
       )}
     </div>
   );
+  // One primary action a state (R9 and R11 live in the builder's review, so the plan page never publishes on its own): a draft and
+  // unpublished edits go to Review and publish; a published plan with nothing pending has no primary, only Edit and Share.
+  const review = `${base}/edit?step=review`;
   const keys = (
     <div className="ch-prc-planbar__a">
-      <Button data-ctl="CTL-P017-003" variant={state.key === 'live' ? 'secondary' : 'primary'} leftIcon={Pencil} href={`${base}/edit`}>
+      {state.key !== 'live' && (
+        <Button data-ctl="CTL-P017-144" variant="primary" href={review}>
+          {state.key === 'edited' ? 'Publish edits' : 'Review and publish'}
+        </Button>
+      )}
+      <Button data-ctl="CTL-P017-003" variant="secondary" leftIcon={Pencil} href={`${base}/edit`}>
         Edit
       </Button>
+      {state.key === 'edited' && (
+        <Button data-ctl="CTL-P017-103" variant="ghost" className="ch-prc-danger" onClick={() => setDiscardOpen(true)}>
+          Discard edits
+        </Button>
+      )}
       {/* Print is its own key: here on a Mac, in the top bar on a phone. A draft has nobody to share with, so it has no Share. */}
       {!phone && (
         <Button data-ctl="CTL-P017-004" leftIcon={Printer} href={`/golf/dashboard/practice/print/${status.planId}`}>
