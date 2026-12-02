@@ -21,6 +21,7 @@
   color: var(--ch-text-primary);
 }
 .ch-prc-score__who .ch-pill {
+  min-width: 44px;
   min-height: 44px;
 }
 .ch-prc-score__keys {
@@ -62,6 +63,7 @@
   justify-content: flex-end;
   gap: var(--ch-space-2);
 }
+.ch-prc-score__head .ch-btn,
 .ch-prc-score__act .ch-btn {
   min-height: 44px;
 }

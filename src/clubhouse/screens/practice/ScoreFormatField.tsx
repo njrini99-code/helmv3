@@ -98,7 +98,6 @@ export function DrillScoring({ teamId, drillId, scoring, preview = false }: { te
       <div className="ch-prc-score__head">
         <h2 id="ch-prc-score-h">Scoring</h2>
         <Button data-ctl="CTL-P017-116"
-          size="sm"
           onClick={() => {
             setDraft(draftOf(f));
             setOpen(true);
