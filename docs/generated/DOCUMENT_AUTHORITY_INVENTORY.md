@@ -260,6 +260,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/security/accepted-risks.md` | current | - | - | - | - |
 | `docs/security/auth-config.md` | current | yes | - | yes | - |
 | `docs/setup/BACKUP_AND_DISASTER_RECOVERY.md` | current | - | - | - | - |
+| `docs/setup/CLAUDE_TOOLS_MAP.md` | current | - | - | yes | - |
 | `docs/setup/DEPLOY.md` | current | - | - | yes | - |
 | `docs/setup/ENVIRONMENT_VARIABLES.md` | current | - | - | - | - |
 | `docs/setup/ERROR_MONITORING_SETUP.md` | current | - | - | - | - |
@@ -1291,6 +1292,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-11-28-presence-heartbeat.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-11-28-signals-forget-on-sign-out.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-02-keyless-keydown.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-02-lcp-landing-page.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CONTRACT.md` | current | - | - | yes | - |
