@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { useFlow, useFlowHold } from '../flow';
+import { EMPTY_DRAFT, onEntry, useFlow, useFlowHold, type FlowState } from '../flow';
 
 /**
  * The browser's Back, and the phone's back swipe, step sign-up back one question, as the Back link does. Before
@@ -186,5 +186,78 @@ describe('sign-up and the browser’s Back', () => {
     window.history.replaceState(null, '', '/golf/dashboard');
     await popBack();
     expect(window.location.pathname).toBe('/');
+  });
+
+  // A reload keeps the browser's entries but not the page that wrote them: Back or Forward onto an entry from before it
+  // loads the page again on that entry. Each `load` here is that new page (the one before it unmounted), as the browser
+  // makes it; before 2026-12-02 every one opened on the draft's latest question, so Back after a reload stayed put.
+  const load = () => renderHook(() => useFlow('intro', {}));
+  const traverse = (by: number) =>
+    act(
+      () =>
+        new Promise<void>((r) => {
+          window.addEventListener('popstate', () => r(), { once: true });
+          window.history.go(by);
+        }),
+    );
+
+  it('after a reload, each Back opens the question the entry behind was on, back to the first (2026-12-02)', async () => {
+    const first = load();
+    act(() => first.result.current.next({ intent: 'code' }));
+    act(() => first.result.current.next({ kind: 'roster', code: 'K7PQX4MN', teamName: 'Varsity Golf' }));
+    act(() => first.result.current.next({ first: 'Theo', last: 'Marchetti' }));
+    expect(first.result.current.step).toBe('grad');
+    // Reload on "When do you graduate?": the page comes back on the same question.
+    first.unmount();
+    const reloaded = load();
+    await waitFor(() => expect(reloaded.result.current.step).toBe('grad'));
+    reloaded.unmount();
+    for (const step of ['name', 'code', 'intro'] as const) {
+      await traverse(-1);
+      const page = load();
+      await waitFor(() => expect(page.result.current.step).toBe(step));
+      page.unmount();
+    }
+  });
+
+  it('after a reload and a Back, the answers are kept and the next question is numbered past the entry', async () => {
+    const first = load();
+    act(() => first.result.current.next({ intent: 'code' }));
+    act(() => first.result.current.next({ kind: 'roster', code: 'K7PQX4MN', teamName: 'Varsity Golf' }));
+    act(() => first.result.current.next({ first: 'Theo', last: 'Marchetti' }));
+    first.unmount();
+    await traverse(-1);
+    const page = load();
+    await waitFor(() => expect(page.result.current.step).toBe('name'));
+    expect(page.result.current.d.first).toBe('Theo');
+    act(() => page.result.current.next());
+    expect(page.result.current.step).toBe('grad');
+    expect(chOx()).toBe(3);
+    await popBack();
+    await waitFor(() => expect(page.result.current.step).toBe('name'));
+    page.unmount();
+  });
+
+  it('a fresh start on an entry from before a reload numbers past it, so its first Back steps back (2026-12-02)', async () => {
+    // The draft could not be kept (storage blocked, or it was from another sign-up): the page starts over on the entry.
+    window.history.pushState({ chOx: 2 }, '', '/golf/signup');
+    const { result } = renderHook(() => useFlow('intro', {}, false));
+    act(() => result.current.next({ intent: 'code' }));
+    expect(chOx()).toBe(3);
+    await popBack();
+    await waitFor(() => expect(result.current.step).toBe('intro'));
+  });
+
+  it('a page loaded onto an entry opens only a question on the draft’s own way back, never one across the account', () => {
+    const s: FlowState = { d: { ...EMPTY_DRAFT, intent: 'code', kind: 'roster', accountMade: true }, hist: ['intro', 'code', 'name', 'grad', 'account', 'game', 'photo'], dir: 'fwd', n: 0 };
+    expect(onEntry(s, ['intro', 'code', 'name', 'grad', 'account', 'game']).hist).toEqual(s.hist.slice(0, 6));
+    // Behind the account: the page stays after it.
+    expect(onEntry(s, ['intro', 'code', 'name']).hist).toEqual(s.hist);
+    // Another way through sign-up, the question the page is on, one ahead of it, or nothing this flow wrote: the draft's place.
+    expect(onEntry(s, ['intro', 'request']).hist).toEqual(s.hist);
+    expect(onEntry(s, s.hist).hist).toEqual(s.hist);
+    expect(onEntry(s, [...s.hist, 'done']).hist).toEqual(s.hist);
+    expect(onEntry(s, undefined).hist).toEqual(s.hist);
+    expect(onEntry(s, 'game').hist).toEqual(s.hist);
   });
 });

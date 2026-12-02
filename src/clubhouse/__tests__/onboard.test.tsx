@@ -413,6 +413,33 @@ describe('motion and feedback (CH-15620 to CH-15624)', () => {
     expect(await screen.findByText('You’re on staff, Coach Whitfield.')).toBeTruthy();
   });
 
+  it('CH-15620 the browser’s Back waits too: a staff account being made lands on staff access, and is never offered again (Codex review, #2679)', async () => {
+    let answer: (v: Awaited<ReturnType<OnboardWrites['createAccount']>>) => void = () => {};
+    const createAccount = vi.fn(() => new Promise<Awaited<ReturnType<OnboardWrites['createAccount']>>>((r) => (answer = r)));
+    mount(makeWrites({ createAccount }), 'code', { intent: 'code' });
+    typeCode('S4VN8QRT');
+    fireEvent.click(screen.getByRole('button', { name: /Continue/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Join the staff/ }));
+    fireEvent.change(screen.getByPlaceholderText('First'), { target: { value: 'Dana' } });
+    fireEvent.change(screen.getByPlaceholderText('Last'), { target: { value: 'Whitfield' } });
+    fireEvent.click(screen.getByRole('button', { name: /Continue/ }));
+    expect(await screen.findByText('Create your account, Dana.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'd@school.edu' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Fairway#26' } });
+    fireEvent.click(screen.getByRole('button', { name: /Create account/ }));
+    // The browser's Back, or the phone's back swipe, while the account is being made: the question stays.
+    await act(async () => {
+      window.history.back();
+      await new Promise((r) => setTimeout(r, 30));
+    });
+    // (Questions that have left stay in the page while they fade, out of the accessibility tree: the heading is the one on screen.)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Create your account, Dana.');
+    await act(async () => answer({ ok: true, redirectTo: '/golf/dashboard', staffJoined: true }));
+    expect(await screen.findByText('You’re on staff, Coach Whitfield.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Create account/ })).toBeNull();
+    expect(createAccount).toHaveBeenCalledTimes(1);
+  });
+
   it('CH-15620 Back before a choice lands keeps you where Back took you', async () => {
     mount(makeWrites(), 'grad', { ...PLAYER, grad: null });
     fireEvent.click(screen.getAllByRole('radio')[0]!);

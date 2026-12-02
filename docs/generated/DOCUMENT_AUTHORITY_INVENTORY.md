@@ -2307,6 +2307,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-front-door-glitches.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-sign-in-handoff.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-signup-back-after-finish.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P015-auth/changes/2026-12-02-signup-back-after-reload.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CONTRACT.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/DESIGN.md` | current | - | - | - | - |
