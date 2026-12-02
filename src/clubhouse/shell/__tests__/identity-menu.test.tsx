@@ -57,7 +57,7 @@ describe('the sidebar identity is the account menu (B11)', () => {
     expect(key.querySelector('.ch-identity__txt')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('keeps the identity block when closed, and opens a menu of Settings, What’s new, Help and Sign out', async () => {
+  it('keeps the identity block when closed, and opens a menu of Settings, What’s new, Help, Report a problem and Sign out', async () => {
     mount();
     const key = trigger();
     expect(key).toHaveClass('ch-identity');
@@ -66,7 +66,7 @@ describe('the sidebar identity is the account menu (B11)', () => {
     expect(key).toHaveAttribute('aria-expanded', 'false');
     open();
     expect(key).toHaveAttribute('aria-expanded', 'true');
-    expect(rows()).toEqual(['Settings', 'What’s new', 'Help', 'Sign out']);
+    expect(rows()).toEqual(['Settings', 'What’s new', 'Help', 'Report a problem', 'Sign out']);
     // GAP-R-06: a coach reaches What's new without the command palette.
     expect(within(menu()).getByRole('menuitem', { name: 'What’s new' })).toHaveAttribute('href', '/golf/dashboard/whats-new');
     expect(within(menu()).getByRole('menuitem', { name: 'Settings' })).toHaveAttribute('href', '/golf/dashboard/settings');
@@ -97,7 +97,7 @@ describe('the sidebar identity is the account menu (B11)', () => {
     setActiveTeam.mockResolvedValue({ success: true });
     mount({ activeId: 't1', choices: [{ id: 't1', label: 'Varsity' }, { id: 't2', label: 'JV' }] });
     open();
-    expect(rows()).toEqual(['Settings', 'Varsity', 'JV', 'What’s new', 'Help', 'Sign out']);
+    expect(rows()).toEqual(['Settings', 'Varsity', 'JV', 'What’s new', 'Help', 'Report a problem', 'Sign out']);
     expect(within(menu()).getByRole('menuitemradio', { name: 'Varsity' })).toHaveAttribute('aria-checked', 'true');
     act(() => void fireEvent.click(within(menu()).getByRole('menuitemradio', { name: 'JV' })));
     await waitFor(() => expect(setActiveTeam).toHaveBeenCalledWith('t2'));
@@ -117,6 +117,6 @@ describe('What’s new in the account menu is a coach’s (GAP-R-06)', () => {
       </LazyMotion>,
     );
     act(() => void fireEvent.click(screen.getByRole('button', { name: 'Jonah Kim, Player · Varsity' })));
-    expect(rows()).toEqual(['Settings', 'Help', 'Sign out']);
+    expect(rows()).toEqual(['Settings', 'Help', 'Report a problem', 'Sign out']);
   });
 });

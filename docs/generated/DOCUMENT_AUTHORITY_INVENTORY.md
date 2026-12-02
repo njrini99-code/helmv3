@@ -1111,6 +1111,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-11-29-button-replace.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-29-handoff-waits-for-page.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-29-pixel-baselines-time.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-01-report-problem.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/LOOK.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/MOTION.md` | current | - | - | - | - |
@@ -1293,6 +1294,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-11-28-presence-heartbeat.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-11-28-signals-forget-on-sign-out.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-01-report-problem.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-02-keyless-keydown.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-02-lcp-landing-page.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-02-uncaught-errors-count.md` | current | - | - | - | - |
@@ -2401,6 +2403,7 @@ them would bury everything above.
 | `docs/clubhouse/phone/push-opt-in.md` | current | yes | - | - | - |
 | `docs/clubhouse/phone/qualifiers.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/recruiting.md` | current | - | - | - | - |
+| `docs/clubhouse/phone/report-problem.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/reset-password.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/roster.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/round-card.md` | current | - | - | - | - |

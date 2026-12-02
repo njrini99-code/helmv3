@@ -5,7 +5,7 @@
 ```text
 Design package: none (Bridge tracking gap: a written error, a clean session)
 PR/commit: fix/bridge-count-uncaught-errors
-Contract IDs: 10618 (CH-1955, new)
+Contract IDs: 10619 (CH-1955, new)
 Actions: none
 Data impact: none (no migration; the route and its tables are unchanged)
 Held items: none
@@ -23,7 +23,7 @@ Held items: none
   error. Browser noise, a crawler, the same error again in the tab, a chunk
   that didn't load and a dropped request are no failure of the session.
 - Catalog: CH-1955 in the shell's 19xx rows, category 6 (Server / system
-  error), Bridge ID 10618.
+  error), Bridge ID 10619.
 
 ### Why
 

@@ -16,11 +16,11 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1803 controls in 395 files; 15 forward their caller's id.
+1804 controls in 395 files; 15 forward their caller's id.
 
 ## P001 Shell
 
-55 controls.
+56 controls.
 
 ### `src/clubhouse/screens/whats-new/WhatsNew.tsx`
 
@@ -28,10 +28,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/AccountSheet.tsx`
 
-- CTL-P001-002 86 `Link` "{name} {join}" (link, onClick, href) CH-1802
-- CTL-P001-003 99 `Link` "What’s new" (link, onClick, href) CH-1802
-- CTL-P001-004 106 `Link` "Help" (link, onClick, href) CH-1802
-- CTL-P001-005 112 `button` "{Signing out…|Sign out}" (button, onClick) CH-1802
+- CTL-P001-002 93 `Link` "{name} {join}" (link, onClick, href) CH-1802
+- CTL-P001-003 106 `Link` "What’s new" (link, onClick, href) CH-1802
+- CTL-P001-004 113 `Link` "Help" (link, onClick, href) CH-1802
+- CTL-P001-056 119 `button` "Report a problem" (button, onClick) CH-1802
+- CTL-P001-005 125 `button` "{Signing out…|Sign out}" (button, onClick) CH-1802
 
 ### `src/clubhouse/shell/Bell.tsx`
 
@@ -59,7 +60,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/ClubhouseFrame.tsx`
 
-- CTL-P001-021 201 `a` "Skip to content" (link, href) CH-1801
+- CTL-P001-021 202 `a` "Skip to content" (link, href) CH-1801
 
 ### `src/clubhouse/shell/Dock.tsx`
 
@@ -94,8 +95,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/Sidebar.tsx`
 
-- CTL-P001-035 90 `Link` "{label} {{count}|}" (link, href)
-- CTL-P001-036 177 `button` "{name}, {meta}" (button, onClick)
+- CTL-P001-035 91 `Link` "{label} {{count}|}" (link, href)
+- CTL-P001-036 180 `button` "{name}, {meta}" (button, onClick)
 
 ### `src/clubhouse/shell/TeamSwitch.tsx`
 
@@ -2964,16 +2965,16 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/ui/FormSheet.tsx`
 
-- CTL-P000-010 116 `div` "Form sheet drag handle (head) (ledge…" (onPointerDown)
-- CTL-P000-011 117 `header` "Cancel {title} {actionLabel}" (onPointerDown)
-- CTL-P000-012 118 `button` "Cancel" (button, onClick)
-- CTL-P000-013 124 `button` "{actionLabel}" (button)
-- CTL-P000-014 183 `div` "Form sheet drag handle (ledger)" (onPointerDown)
-- CTL-P000-015 184 `header` "{title} {{subtitle}|} Done" (onPointerDown)
-- CTL-P000-016 189 `button` "Done" (button, onClick)
-- CTL-P000-017 241 `dialog` "{retainContent}" (onClick)
-- CTL-P000-018 264 `button` "{label}" (button, onClick)
-- CTL-P000-019 269 `button` "{cancelLabel}" (button, onClick)
+- CTL-P000-010 118 `div` "Form sheet drag handle (head) (ledge…" (onPointerDown)
+- CTL-P000-011 119 `header` "Cancel {title} {actionLabel}" (onPointerDown)
+- CTL-P000-012 120 `button` "Cancel" (button, onClick)
+- CTL-P000-013 126 `button` "{actionLabel}" (button)
+- CTL-P000-014 185 `div` "Form sheet drag handle (ledger)" (onPointerDown)
+- CTL-P000-015 186 `header` "{title} {{subtitle}|} Done" (onPointerDown)
+- CTL-P000-016 191 `button` "Done" (button, onClick)
+- CTL-P000-017 243 `dialog` "{retainContent}" (onClick)
+- CTL-P000-018 266 `button` "{label}" (button, onClick)
+- CTL-P000-019 271 `button` "{cancelLabel}" (button, onClick)
 
 ### `src/clubhouse/ui/HeaderToolbar.tsx`
 
