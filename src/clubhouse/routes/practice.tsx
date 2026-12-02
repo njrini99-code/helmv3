@@ -204,7 +204,8 @@ export async function PracticePrintRoute({ planId }: { planId: string }) {
   if (load.status !== 'ready') notFound();
   // Another team's plan, by its address, is not found here: a coach works in their active team (audit 1 Dec 2026, P1).
   if (load.coach?.teamId !== team.teamId) notFound();
-  return <PrintStudio plan={load.plan} drills={drills.list} drillsUnread={drills.unread} draft={load.coach?.status.status === 'draft'} planHref={`/golf/dashboard/practice/plan/${planId}`} />;
+  // RULES R13: print is what players have. A published plan with edits prints its live version; a draft prints the draft.
+  return <PrintStudio plan={load.coach?.livePlan ?? load.plan} drills={drills.list} drillsUnread={drills.unread} draft={load.coach?.status.status === 'draft'} planHref={`/golf/dashboard/practice/plan/${planId}`} />;
 }
 
 /** The builder, a coach's. A player on this address gets their own plan page's address; nothing of a draft reaches them. */

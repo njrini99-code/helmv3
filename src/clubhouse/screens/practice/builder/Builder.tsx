@@ -8,7 +8,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { updateGolfEvent } from '@/app/golf/actions/calendar-events';
 import { deletePracticePlan } from '@/app/golf/actions/practice-plans';
 import { publishPracticePlan } from '@/app/golf/actions/practice-publish';
-import { changeLines, diffVersions, validatePlan, type PlanBlock, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
+import { changeLines, diffVersions, extendedEnd, validatePlan, type PlanBlock, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
 import type { ChBankDrill, ChBuilderData } from '../../../data/practice-home-shape';
 import { offsetMinutesFor } from '@/lib/golf/timezone';
 import { formatWallClock, formatWith, isoDay } from '../../../lib/dates';
@@ -36,7 +36,7 @@ import { PracticePlanSheet } from '../../coachhelm/plan/sheet/PracticePlanSheet'
 import { toSheetModel } from '../../coachhelm/plan/sheet/plan-sheet-model';
 import { addBlock, addGroup, askWords, takeAskPicks, BLOCK_KINDS, blockDaySegs, blockSub, blocksOf, clockFor, drillSlots, fmtMinutes, ghostsFrom, keepGhost, keyOfDrill, makeBlock, moveBlock, movePlayer, patchBlock, refOf, removeBlock, removeGroup, ribbon, setSlotDrill, splitGroups, STEPS, totalOf, type BuilderStep, type DayKind, type Ghost } from './builder-model';
 import { BankList, BlockFields, kindLabel, NewDrillSheet } from './Sheets';
-import { restoredDraft, useAutosave, type SaveStatus } from './useAutosave';
+import { dropMine, keptMine, restoredDraft, useAutosave, type SaveStatus } from './useAutosave';
 import { DayLegend, DayStrip, type DaySeg } from '../DayStrip';
 
 const HelperSession = lazy(() => import('./HelperSession'));
@@ -120,9 +120,12 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   const snapshot = useMemo(() => ({ title, step, body, why }), [title, step, body, why]);
   const save = useAutosave({ planId: data.planId, version: data.version, snapshot, folder: data.folder ?? undefined, preview: previewing, dirty: !!data.repaired });
 
-  // An offline tab's edits come back when it returns (S-PRC.bld-save-status).
+  // Edits this tab made that no save landed come back when it returns (S-PRC.bld-save-status): offline, a reload, Back and Forward.
+  // Edits another coach's save beat are offered to re-apply on top of their version (RULES R14), never applied unasked.
+  const [mine, setMine] = useState<ReturnType<typeof keptMine>>(null);
   useEffect(() => {
     if (previewing) return;
+    setMine(keptMine(data.planId));
     const kept = restoredDraft(data.planId, data.version);
     if (!kept) return;
     setBody(kept.body);
@@ -130,6 +133,18 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
     setTitle(kept.title);
     setRestored(true);
   }, [data.planId, data.version, previewing]);
+  const reapplyMine = () => {
+    if (!mine) return;
+    setBody(mine.body);
+    setWhy(mine.why);
+    setTitle(mine.title);
+    dropMine(data.planId);
+    setMine(null);
+  };
+  const dropMineCopy = () => {
+    dropMine(data.planId);
+    setMine(null);
+  };
 
   const blocks = blocksOf(body);
   const total = totalOf(body);
@@ -140,6 +155,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   const names = useMemo(() => new Map(data.roster.map((p) => [p.id, p.name])), [data.roster]);
   const check = useMemo(() => validatePlan(body, { eventStart: new Date(data.start), eventEnd: data.end ? new Date(data.end) : undefined, zone: data.zone, names }), [body, data.start, data.end, data.zone, names]);
   const slots = useMemo(() => drillSlots(body), [body]);
+  const lateIds = useMemo(() => new Set(check.warnings.flatMap((w) => (w.code === 'CH-17106' && w.blockId ? [w.blockId] : []))), [check]);
   const activeBlock = blocks.find((b) => b.id === selected) ?? null;
 
   const editBlock = (id: string, next: PlanBlock) => setBody((b) => patchBlock(b, id, () => next));
@@ -334,6 +350,28 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
     if (!res?.success) return toast({ tone: 'error', title: 'Couldn’t move the practice', body: 'It’s still at the old time.' });
     router.refresh();
   };
+  // RULES R10: a plan past the end is a warning; one tap moves the practice's end to hold it, through the calendar's own update.
+  const extendTo = useMemo(() => extendedEnd(body, new Date(data.start), data.end ? new Date(data.end) : null), [body, data.start, data.end]);
+  const [extending, setExtending] = useState(false);
+  const extendPractice = async () => {
+    if (!extendTo || !data.eventId || previewing) return;
+    const date = zonedDate(data.start, data.zone);
+    const endDay = zonedDate(extendTo.toISOString(), data.zone);
+    // Past midnight is a different day: the calendar's editor moves that, not this one tap.
+    if (endDay !== date) return toast({ tone: 'error', title: 'Couldn’t extend the practice', body: 'It would run past midnight. Change the time on the calendar.' });
+    setExtending(true);
+    const start = zonedClock(data.start, data.zone);
+    const res = await updateGolfEvent(data.eventId, { startDate: date, startTime: start, endTime: zonedClock(extendTo.toISOString(), data.zone), timezoneOffset: offsetMinutesFor(date, start, data.zone) ?? undefined }).catch((err: unknown) => {
+      chReport(err, { surface: 'practice.builder', action: 'practice.extend', severity: 'high' });
+      return null;
+    });
+    setExtending(false);
+    if (!res?.success) return toast({ tone: 'error', title: 'Couldn’t extend the practice', body: 'It still ends at the old time.' });
+    await save.flush();
+    router.refresh();
+  };
+  const extendLabel = extendTo ? `Extend the practice to ${formatWith(extendTo, { hour: 'numeric', minute: '2-digit', timeZone: data.zone })}` : null;
+
   const doDelete = async () => {
     if (previewing) return setAskDelete(false);
     setDeleting(true);
@@ -385,14 +423,25 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
       )}
     </span>
   );
-  const staleBar = (save.status === 'stale' || preview?.stale) && (
+  // RULES R14: say who saved first, load their version, and keep this coach's changes to re-apply (useAutosave keeps the copy).
+  const staleBar = (save.status === 'stale' || preview?.stale) ? (
     <div className="ch-prc-stale" role="alert" data-ch-code="CH-13580">
-      <span>Another coach changed this plan.</span>
+      <span>{save.staleBy ? `${save.staleBy} saved changes.` : 'Another coach changed this plan.'} Your changes are kept to re-apply.</span>
       <Button data-ctl="CTL-P017-063" size="sm" onClick={() => (previewing ? undefined : window.location.reload())}>
         Load latest
       </Button>
     </div>
-  );
+  ) : mine ? (
+    <div className="ch-prc-stale" role="status" data-ch="mine-kept">
+      <span>Your changes from before the other coach’s save are kept.</span>
+      <Button size="sm" onClick={reapplyMine}>
+        Re-apply my changes
+      </Button>
+      <Button size="sm" variant="ghost" onClick={dropMineCopy}>
+        Discard them
+      </Button>
+    </div>
+  ) : null;
   // The day to scale: a block is as wide as its minutes and takes its drill's kind; suggestions wait as outlines, and what is left of the window stays empty.
   const toneOf = (d: Parameters<typeof keyOfDrill>[0]): DayKind => (d ? (kinds.get(keyOfDrill(d)) ?? 'plain') : 'plain');
   const blockSegs = (b: PlanBlock, ghost: boolean): DaySeg[] => (ghost ? [{ id: b.id, min: b.len, tone: 'ghost' }] : blockDaySegs(b, toneOf));
@@ -616,6 +665,8 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
                     <span className="ch-num">{wholeFacts(blockSub(b))}</span>
                   </span>
                   {drillNames.length > 0 && <span className="ch-prc-block__d">{wholeFacts(drillNames.join(' · '))}</span>}
+                  {/* RULES R10: a block that runs past the end of practice says so on its row. */}
+                  {data.end && lateIds.has(b.id) && <span className="ch-prc-slot__w ch-num" data-ch-code="CH-17106">Past {formatWith(new Date(data.end), { hour: 'numeric', minute: '2-digit', timeZone: data.zone }).replace(/\s?[AP]M$/, '')}</span>}
                   {why[b.id]?.because && (
                     <span className="ch-prc-block__why">
                       <b>Because</b> {why[b.id]!.because}
@@ -791,6 +842,11 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
               <li key={i}>{p.message}</li>
             ))}
           </ul>
+        )}
+        {extendLabel && data.eventId && (
+          <Button size="sm" busy={extending} onClick={() => void extendPractice()}>
+            {extendLabel}
+          </Button>
         )}
         <div className="ch-prc-strip__a">
           <Button data-ctl="CTL-P017-085" onClick={printIt}>Print</Button>

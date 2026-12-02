@@ -4,12 +4,13 @@ import { after } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { withAdminObserved } from '@/lib/admin/observed-action';
-import { changeLines, diffVersions, parsePlanBody, parseVersionBody, pathFor, validatePlan, type PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
+import { changeLines, diffVersions, parsePlanBody, parseVersionBody, pathFor, restoreLiveBody, toSaveBody, validatePlan, type PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
 import { practiceRpc, practiceTables } from '@/lib/golf/practice-db';
 import { fanOutPracticePlan, type PracticeNotice } from '@/lib/golf/practice-fanout';
 import { isPracticeMissing, practiceErrorOf } from '@/lib/golf/practice-errors';
 import { loadTeamZone } from '@/clubhouse/data/season';
 import { getValidTimezone } from '@/lib/calendar/timezone';
+import { withActiveRoster } from '@/lib/golf/practice-roster';
 import type { PracticeResult } from './practice-plans';
 
 const when = (iso: string, zone: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...opts, timeZone: zone }).format(new Date(iso));
@@ -105,11 +106,54 @@ async function takeDownPracticePlanImpl(input: { planId: string; expectedVersion
   return { success: true };
 }
 
+/**
+ * RULES R13, Discard edits: a published plan's draft goes back to what players have. The live version's body (with its Own work
+ * lines put back) and title are saved over the draft, then published again telling nobody: an unchanged republish is what clears
+ * "Edits not published" (the save keeps that flag once set), and its What changed is empty, so no player hears anything.
+ */
+async function discardPracticePlanEditsImpl(input: { planId: string; expectedVersion: number }): Promise<PracticeResult<{ version: number }>> {
+  const sb = await createClient();
+  const db = practiceTables(sb);
+  const FAILED = 'Couldn’t discard your edits. The plan is as it was.';
+  const { data: plan, error: planError } = await db.from('golf_practice_plans').select('id, status, published_version, body, step, active_variant').eq('id', input.planId).maybeSingle();
+  if (planError) return { success: false, error: FAILED, code: 'CH-17003', unavailable: isPracticeMissing(planError.code) };
+  const row = plan as { id: string; status: string; published_version: number | null; body: unknown; step: string | null; active_variant?: string | null } | null;
+  if (!row) return { success: false, error: 'That plan is gone.', code: 'CH-17003' };
+  if (row.status !== 'published' || row.published_version == null) return { success: false, error: 'This plan isn’t published, so there are no edits to discard.', code: 'CH-17003' };
+  const draft = parsePlanBody(row.body);
+  const [{ data: version, error: versionError }, { data: lines, error: linesError }] = await Promise.all([
+    db.from('golf_practice_plan_versions').select('title, body').eq('plan_id', row.id).eq('version', row.published_version).maybeSingle(),
+    db.from('golf_practice_plan_lines').select('block_id, player_id, line').eq('plan_id', row.id).eq('version', row.published_version),
+  ]);
+  // Without the live version, or its Own work lines, a discard would save a body players don't have: nothing is written.
+  if (versionError || linesError) return { success: false, error: FAILED, code: 'CH-17003' };
+  const live = version ? parseVersionBody((version as { body: unknown }).body) : null;
+  if (!draft || !live) return { success: false, error: FAILED, code: 'CH-17201' };
+  // A player who left since the publish would make the save refuse the whole body: they come out, as on every save.
+  const body = await withActiveRoster(sb, { planId: row.id }, restoreLiveBody(draft, live, (lines ?? []) as Array<{ block_id: string; player_id: string; line: string }>, row.active_variant === 'rain' ? 'rain' : 'main'), 'practice.discardEdits');
+  const saved = await practiceRpc(sb, 'golf_practice_plan_save', { p_event_id: null, p_plan_id: row.id, p_expected_version: input.expectedVersion, p_title: (version as { title: string }).title, p_step: row.step ?? 'blocks', p_body: toSaveBody(body) });
+  if (saved.error) {
+    const m = practiceErrorOf(saved.error.message);
+    return { success: false, error: m.token === 'practice_plan_stale' ? m.message : FAILED, code: 'CH-17003', stale: m.token === 'practice_plan_stale' };
+  }
+  const savedRow = (Array.isArray(saved.data) ? saved.data[0] : saved.data) as { plan_version: number } | null;
+  if (!savedRow) return { success: false, error: FAILED, code: 'CH-17003' };
+  const published = await practiceRpc(sb, 'golf_practice_plan_publish', { p_plan_id: row.id, p_expected_version: savedRow.plan_version, p_changes: [], p_notified: false });
+  if (published.error) return { success: false, error: 'Your edits were set back, but the plan still shows as edited. Publish to finish.', code: 'CH-17003' };
+  const pubRow = (Array.isArray(published.data) ? published.data[0] : published.data) as { published_version: number } | null;
+  revalidatePath('/golf/dashboard/practice');
+  return { success: true, version: pubRow?.published_version ?? savedRow.plan_version };
+}
+
 const observedPublish = withAdminObserved('publishPracticePlan', { sport: 'golf', feature: 'practice_plans' }, publishPracticePlanImpl);
 const observedTakeDown = withAdminObserved('takeDownPracticePlan', { sport: 'golf', feature: 'practice_plans' }, takeDownPracticePlanImpl);
 
 export async function publishPracticePlan(input: Parameters<typeof publishPracticePlanImpl>[0]) {
   return observedPublish(input);
+}
+const observedDiscard = withAdminObserved('discardPracticePlanEdits', { sport: 'golf', feature: 'practice_plans' }, discardPracticePlanEditsImpl);
+export async function discardPracticePlanEdits(input: { planId: string; expectedVersion: number }) {
+  return observedDiscard(input);
 }
 export async function takeDownPracticePlan(input: Parameters<typeof takeDownPracticePlanImpl>[0]) {
   return observedTakeDown(input);

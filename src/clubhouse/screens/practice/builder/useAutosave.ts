@@ -39,6 +39,33 @@ const forget = (planId: string) => {
     /* nothing to clear */
   }
 };
+const mineKey = (planId: string) => `ch-prc-mine-${planId}`;
+/** RULES R14: this coach's edits from a save another coach beat, kept in this tab to re-apply on top of their version. */
+function keepMine(planId: string, s: Snapshot) {
+  try {
+    window.sessionStorage.setItem(mineKey(planId), JSON.stringify(s));
+  } catch {
+    /* no storage: the copy can't be kept, and the stale bar still says so */
+  }
+}
+/** The kept copy, if any. */
+export function keptMine(planId: string): Snapshot | null {
+  try {
+    const raw = window.sessionStorage.getItem(mineKey(planId));
+    return raw ? (JSON.parse(raw) as Snapshot) : null;
+  } catch {
+    return null;
+  }
+}
+/** The kept copy is used or thrown away. */
+export function dropMine(planId: string) {
+  try {
+    window.sessionStorage.removeItem(mineKey(planId));
+  } catch {
+    /* nothing to clear */
+  }
+}
+
 /**
  * The edits this tab kept for the plan, when they were made on the version the server still has. A copy made on another version is
  * dropped: a save landed since, and restoring it would overwrite that one.
@@ -68,6 +95,8 @@ export function useAutosave({ planId, version, snapshot, folder = 'Practice plan
   const [status, setStatus] = useState<SaveStatus>('saved');
   // Why the last save failed, in the action's own words ("A block names a group that isn't in this plan"), so the head can say it.
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
+  // Who saved first, when a save comes back stale and the server could name them (RULES R14).
+  const [staleBy, setStaleBy] = useState<string | null>(null);
   const latest = useRef(snapshot);
   // `dirty`: the plan as loaded is not what the server holds (the loader repaired it), so the first pass saves it.
   const saved = useRef(dirty ? '' : JSON.stringify(snapshot));
@@ -95,8 +124,13 @@ export function useAutosave({ planId, version, snapshot, folder = 'Practice plan
           ? await savePracticePlanDraft({ eventId: null, planId, version: versionRef.current, title: snap.title, draft: { body: snap.body, why: snap.why, version: versionRef.current }, folder, step: snap.step })
           : await savePracticePlan({ planId, expectedVersion: versionRef.current, title: snap.title, step: snap.step, body: snap.body });
         if (!res.success) {
-          if ('stale' in res && res.stale) return setStatus('stale');
-          if (/changed|latest|another coach/i.test(res.error)) return setStatus('stale');
+          if (('stale' in res && res.stale) || /changed|latest|another coach/i.test(res.error)) {
+            // RULES R14: another coach saved first. This coach's edits are kept as a copy to re-apply after their version loads.
+            keepMine(planId, snap);
+            forget(planId);
+            setStaleBy('staleBy' in res && typeof res.staleBy === 'string' ? res.staleBy : null);
+            return setStatus('stale');
+          }
           tries.current += 1;
           if (tries.current >= MAX_TRIES) {
             setError({ code: 'code' in res && typeof res.code === 'string' ? res.code : 'CH-13080', message: res.error });
@@ -198,5 +232,5 @@ export function useAutosave({ planId, version, snapshot, folder = 'Practice plan
   /** Whether this tab holds edits no save has landed: Back asks before it leaves them (coach audit 13 Nov: work lost silently). */
   const unsaved = useCallback(() => !preview && JSON.stringify(latest.current) !== saved.current, [preview]);
 
-  return { status: preview ? ('saved' as const) : status, error: preview ? null : error, flush, retry, unsaved };
+  return { status: preview ? ('saved' as const) : status, error: preview ? null : error, staleBy: preview ? null : staleBy, flush, retry, unsaved };
 }

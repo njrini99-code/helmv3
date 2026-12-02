@@ -193,6 +193,31 @@ export function keepActivePlayers(body: PlanBodyV2, active: ReadonlySet<string>)
   };
 }
 
+/**
+ * RULES R10: the practice's end that would hold the whole plan, rounded up to 5 minutes, for "Extend the practice to 5:10". null
+ * when the plan ends in time, or the practice has no end.
+ */
+export function extendedEnd(body: PlanBodyV2, eventStart: Date, eventEnd: Date | null): Date | null {
+  if (!eventEnd) return null;
+  const at = eventStart.getTime() + totalMinutes(body.variants.main) * 60_000;
+  if (at <= eventEnd.getTime()) return null;
+  const step = 5 * 60_000;
+  return new Date(Math.ceil(at / step) * step);
+}
+
+/**
+ * RULES R13, Discard edits: the draft set back to the live version. `live` is the version body as `parseVersionBody` reads it (Own
+ * work lines empty), `lines` the version's lines for every player, put back on their blocks. The live layout goes where it was
+ * published from (`activeVariant`); the other layout is the draft's, since a version holds only the one.
+ */
+export function restoreLiveBody(draft: PlanBodyV2, live: PlanBodyV2, lines: ReadonlyArray<{ block_id: string; player_id: string; line: string }>, activeVariant: 'main' | 'rain' = 'main'): PlanBodyV2 {
+  const byBlock = new Map<string, Record<string, string>>();
+  for (const l of lines) byBlock.set(l.block_id, { ...(byBlock.get(l.block_id) ?? {}), [l.player_id]: l.line });
+  const layout: PlanLayout = { blocks: live.variants.main.blocks.map((b): PlanBlock => (b.kind === 'own' ? { ...b, lines: byBlock.get(b.id) ?? {} } : b)) };
+  const variants = activeVariant === 'rain' ? { main: draft.variants.main, rain: layout } : { main: layout, rain: draft.variants.rain };
+  return { ...live, variants };
+}
+
 /** The automatic rotation: [turn][station] = group id or ''. Each group moves one station a turn. */
 export function autoGrid(b: Pick<StationsBlock, 'stations' | 'groupIds' | 'turns'>): string[][] {
   const n = b.stations.length;
@@ -301,10 +326,15 @@ export function validatePlan(body: PlanBodyV2, ctx: { eventStart?: Date; eventEn
     if (b.kind === 'stations') {
       if (b.stations.length > 8) errors.push({ code: 'CH-17109', message: 'A block can have up to 8 stations.', blockId: b.id });
       if (b.len !== stationsLen(b)) errors.push({ code: 'CH-17109', message: `${b.title}: the length doesn’t match its turns.`, blockId: b.id });
-      // No groups means nobody rotates: a player's copy has no stop for this block at all (audit 1 Dec 2026, B).
-      if (!b.groupIds.length) errors.push({ code: 'CH-17104', message: `${b.title}: Stations need groups. Add groups or make it a Team block.`, blockId: b.id });
+      // RULES R7: groups always cover stations. No groups means nobody rotates, and a player's copy has no stop for the block at all.
+      if (!body.groups.length) errors.push({ code: 'CH-17104', message: `${b.title}: Stations need groups. Add groups or make it a Team block.`, blockId: b.id });
       if (b.groupIds.length > b.stations.length) errors.push({ code: 'CH-17103', message: `${b.groupIds.length} groups but ${b.stations.length} stations. Add a station or take a group out of this block.`, blockId: b.id });
-      for (const id of b.groupIds) if (!body.groups.find((g) => g.id === id)?.players.length) errors.push({ code: 'CH-17104', message: `${groupName(id)} has no players.`, blockId: b.id });
+      else {
+        // Every group rotates through the block: a group left out of the rotation has no stop for it (R7).
+        const rotating = new Set(gridOf(b).flat().filter(Boolean));
+        for (const g of body.groups) if (!rotating.has(g.id)) errors.push({ code: 'CH-17103', message: `Group ${g.name} isn’t in ${b.title}. Add a station or take the group out.`, blockId: b.id });
+      }
+      for (const id of b.groupIds) if (!body.groups.some((g) => g.id === id)) errors.push({ code: 'CH-17104', message: `${groupName(id)} has no players.`, blockId: b.id });
       gridOf(b).forEach((row, t) => {
         const seen = new Set<string>();
         const s = start + t * (b.turnMin + b.moveMin) * 60_000;
@@ -325,8 +355,13 @@ export function validatePlan(body: PlanBodyV2, ctx: { eventStart?: Date; eventEn
     const drills = b.kind === 'team' ? [b.drill] : b.kind === 'stations' ? b.stations.map((s) => s.drill) : [];
     if (ctx.drillIds) for (const d of drills) if (d && !ctx.drillIds.has(`${d.src}:${d.id}`)) errors.push({ code: 'CH-17001', message: `${b.title}: that drill isn’t in the bank.`, blockId: b.id });
   }
-  if (body.groups.length) {
-    for (const p of body.players) if (!body.groups.some((g) => g.players.includes(p))) warnings.push({ code: 'CH-17105', message: `${ctx.names?.get(p) ?? 'A player'} isn’t in a group.` });
+  // R7: with a Stations block, every group has players and every plan player is in a group, or someone has no stops: errors.
+  // Without one, a player outside the groups still follows every Team block, so it stays a warning.
+  const firstStations = blocks.find((b) => b.kind === 'stations');
+  if (firstStations) for (const g of body.groups) if (!g.players.length) errors.push({ code: 'CH-17104', message: `Group ${g.name} has no players.`, blockId: firstStations.id });
+  if (body.groups.length || firstStations) {
+    for (const p of body.players)
+      if (!body.groups.some((g) => g.players.includes(p))) (firstStations ? errors : warnings).push({ code: 'CH-17105', message: `${ctx.names?.get(p) ?? 'A player'} isn’t in a group.`, ...(firstStations ? { blockId: firstStations.id } : {}) });
   }
   if (ctx.eventEnd && at > ctx.eventEnd.getTime()) warnings.push({ code: 'CH-17106', message: `${Math.round((at - ctx.eventEnd.getTime()) / 60000)} min past the end of practice (${clock(ctx.eventEnd, zone)}).` });
   return { errors, warnings };
