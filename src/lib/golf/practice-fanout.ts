@@ -10,8 +10,9 @@ export interface PracticeNotice {
 }
 
 /** Push and bell. One call of each per distinct body: the helpers take one payload for all ids. A failure is logged and never undoes the publish; `after()` doesn't retry, so nobody gets it twice (N-00 §8.15). */
-export async function fanOutPracticePlan(planId: string, version: number, action: 'published' | 'updated' | 'taken_down', notices: readonly PracticeNotice[]): Promise<void> {
-  const url = `/golf/dashboard/practice/plan/${planId}`;
+export async function fanOutPracticePlan(planId: string, version: number, action: 'published' | 'updated' | 'taken_down', notices: readonly PracticeNotice[], opts: { url?: string } = {}): Promise<void> {
+  // A make-up has no plan page of its own: its notice opens the player's Practice, where the make-up card is.
+  const url = opts.url ?? `/golf/dashboard/practice/plan/${planId}`;
   for (const n of notices) {
     if (!n.userIds.length) continue;
     try {

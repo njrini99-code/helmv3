@@ -448,6 +448,19 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/preview/PreviewPracticeFollowUp.tsx",
+      "group": "preview",
+      "exports": [
+        "PreviewPracticeFollowUp"
+      ],
+      "styles": [
+        "src/clubhouse/styles/coachhelm-plan.css",
+        "src/clubhouse/styles/practice.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/preview/PreviewPracticeHome.tsx",
       "group": "preview",
       "exports": [
@@ -7274,6 +7287,33 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/practice/MakeupCard.tsx",
+      "group": "screens",
+      "exports": [
+        "MakeupCards"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/calendar.css",
+        "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/goals.css",
+        "src/clubhouse/styles/home.css",
+        "src/clubhouse/styles/hub.css",
+        "src/clubhouse/styles/messages-details.css",
+        "src/clubhouse/styles/messages-inbox.css",
+        "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice-followup.css",
+        "src/clubhouse/styles/practice.css",
+        "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/stats-redesign.css",
+        "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tournaments-desk.css",
+        "src/clubhouse/styles/ui.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/practice/NewPlanSheet.tsx",
       "group": "screens",
       "exports": [
@@ -7296,6 +7336,58 @@
         "src/clubhouse/styles/roster.css",
         "src/clubhouse/styles/rounds.css",
         "src/clubhouse/styles/settings.css",
+        "src/clubhouse/styles/stats-redesign.css",
+        "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tournaments-desk.css",
+        "src/clubhouse/styles/ui.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/screens/practice/OwnWorkCheck.tsx",
+      "group": "screens",
+      "exports": [
+        "OwnWorkCheck"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/calendar.css",
+        "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/goals.css",
+        "src/clubhouse/styles/home.css",
+        "src/clubhouse/styles/hub.css",
+        "src/clubhouse/styles/messages-details.css",
+        "src/clubhouse/styles/messages-inbox.css",
+        "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice-followup.css",
+        "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/stats-redesign.css",
+        "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tournaments-desk.css",
+        "src/clubhouse/styles/ui.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/screens/practice/PlanFollowUp.tsx",
+      "group": "screens",
+      "exports": [
+        "PlanFollowUp"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/calendar.css",
+        "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/goals.css",
+        "src/clubhouse/styles/home.css",
+        "src/clubhouse/styles/hub.css",
+        "src/clubhouse/styles/messages-details.css",
+        "src/clubhouse/styles/messages-inbox.css",
+        "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice-followup.css",
+        "src/clubhouse/styles/qualifiers.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
         "src/clubhouse/styles/tournaments-desk.css",
@@ -13087,6 +13179,7 @@
       "styles": [
         "src/clubhouse/styles/base.css",
         "src/clubhouse/styles/controls.css",
+        "src/clubhouse/styles/practice-followup.css",
         "src/clubhouse/styles/stats.css"
       ],
       "examples": [
@@ -21457,6 +21550,25 @@
       "classes": [
         "ch-popup-lab",
         "ch-popup-lab__actions"
+      ],
+      "tokens": []
+    },
+    {
+      "file": "src/clubhouse/styles/practice-followup.css",
+      "classes": [
+        "ch-check",
+        "ch-prc-fu__lead",
+        "ch-prc-fu__list",
+        "ch-prc-fu__m",
+        "ch-prc-mk",
+        "ch-prc-mk__card",
+        "ch-prc-mk__go",
+        "ch-prc-mk__h",
+        "ch-prc-mk__k",
+        "ch-prc-mk__stops",
+        "ch-prc-own",
+        "ch-prc-own__h",
+        "ch-prc-own__list"
       ],
       "tokens": []
     },
@@ -32570,6 +32682,10 @@
     {
       "name": "coachhelm-practice-run",
       "href": "/clubhouse-preview/coachhelm-practice-run"
+    },
+    {
+      "name": "coachhelm-practice-followup",
+      "href": "/clubhouse-preview/coachhelm-practice-followup"
     },
     {
       "name": "coachhelm-practice-thread",

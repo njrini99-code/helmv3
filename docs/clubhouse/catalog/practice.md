@@ -36,6 +36,7 @@ Tests that name a code are listed in How; the other 22 codes have none yet.
 | CH-17006 | Saving or copying a drill fails | "Couldn't save the drill. It wasn't added to the plan." or "Couldn't copy the drill." | `practice-library.ts` | existing |
 | CH-17008 | Deleting a plan fails | "Couldn't delete the plan" (CH-13082) | `practice-plans.ts` | existing |
 | CH-17009 | Creating a make-up fails | "Couldn't create the make-up." | `practice-errors.ts` | existing |
+| CH-17010 | Marking own work or a make-up done fails | "Couldn't mark it done. Try again." (the check goes back) | `practice-makeups.ts` | new |
 | CH-17014 | The plan card does not post to team chat after a publish | "Published. The plan card didn't post to team chat." | `practice-errors.ts` | existing |
 | CH-17101 | A group is at two stations in one turn | "Blue is at two stations at 3:40 PM." on the block, and publish is held | `model.ts#validatePlan` | existing |
 | CH-17102 | A coach is in two places at once | "Coach Ruiz is at two places at 3:40 PM." on the block, and publish is held | `model.ts#validatePlan` | existing |

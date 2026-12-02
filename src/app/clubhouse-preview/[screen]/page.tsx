@@ -160,6 +160,7 @@ import { PreviewPracticeThread } from '@/clubhouse/preview/PreviewPracticeThread
 import { PreviewAskV2 } from '@/clubhouse/preview/PreviewAskV2';
 import { PreviewAskLook } from '@/clubhouse/preview/ask-look/AskLook';
 import { PreviewPracticeFormat, PreviewPracticePlayer, PreviewPracticePrint, PreviewPracticeRun } from '@/clubhouse/preview/PreviewPracticeOther';
+import { PreviewPracticeFollowUp } from '@/clubhouse/preview/PreviewPracticeFollowUp';
 import { PreviewCoachHelmRead } from '@/clubhouse/preview/PreviewCoachHelmRead';
 import { PreviewCoachHelmPlayerFile } from '@/clubhouse/preview/PreviewCoachHelmPlayerFile';
 import { PreviewCoachHelmTeam } from '@/clubhouse/preview/PreviewCoachHelmTeam';
@@ -202,6 +203,7 @@ import { ChClockProvider } from '@/clubhouse/lib/use-clock';
  *   /clubhouse-preview/coachhelm-player ?state=accepted | noplan | proposed | seen | declined | early | empty | failed | loading | failwrites   (a player's CoachHelm, Your week; the older player board is retired), &view=standing | deep-dive | profile for their views (states as coachhelm-views)
  *   /clubhouse-preview/coachhelm-practice-print ?state=norotation | nodrills | draft | unread | long | cards   (unread: the drills read failed; long: a 14-drill appendix switched on)
  *   /clubhouse-preview/coachhelm-practice-run ?state=draft | edited
+ *   /clubhouse-preview/coachhelm-practice-followup ?state=own | own-done | coach | coach-own | coach-none | makeup | home | home-done   (RULES F3 own work done, F4 make-ups; synthetic, nothing reaches a server)
  *   /clubhouse-preview/coachhelm-practice-library ?tab=drills | drill | groups | templates &state=empty | library | failed | off   (failed: the tab's own didn't-load page; off: Practice isn't on yet)
  *   /clubhouse-preview/coachhelm-practice-home ?state=empty | empty-new | firstrun | new | player | player-empty | failed | off | noteam   (Practice, the tab; failed, off and noteam are the route's own pages; synthetic plans, nothing reaches a server)
  *   /clubhouse-preview/coachhelm-practice-builder ?state=empty | blocks | sheet | ghosts | kept | groups | drills | review | publish | stale | failed   (failed: This plan didn't load; the builder over the design page's plan; nothing reaches a server)
@@ -649,6 +651,10 @@ export default async function ClubhousePreview({
     'coachhelm-practice-run': {
       path: '/golf/dashboard/practice/plan/preview',
       node: <PreviewPracticeRun state={state} />,
+    },
+    'coachhelm-practice-followup': {
+      path: state === 'home' || state === 'home-done' ? '/golf/dashboard/practice' : '/golf/dashboard/practice/plan/preview',
+      node: <PreviewPracticeFollowUp state={state} />,
     },
     'coachhelm-practice-thread': {
       path: '/golf/dashboard/coachhelm',

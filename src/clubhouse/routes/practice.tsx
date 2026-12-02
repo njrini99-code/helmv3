@@ -29,6 +29,10 @@ import type { PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
 import { loadDrill, loadDrills, loadGroups, loadTemplates } from '../data/practice-library';
 import { DrillPage, DrillsPage, GroupsPage, TemplatesPage } from '../screens/practice/LibraryPages';
 import { PLAN_STARTERS } from '../screens/practice/starters';
+import { loadMyMakeups, loadOwnWork, loadPlanFollowUp } from '../data/practice-followup';
+import { OwnWorkCheck } from '../screens/practice/OwnWorkCheck';
+import { PlanFollowUp } from '../screens/practice/PlanFollowUp';
+import { MakeupCards } from '../screens/practice/MakeupCard';
 import '../styles/coachhelm-plan.css';
 import '../styles/practice.css';
 
@@ -79,7 +83,7 @@ export async function PracticeHomeRoute({ newPlan, template, event }: { newPlan?
     const load = await loadPlayerPracticeHome(team.teamId, team.playerId);
     if (load.status === 'unavailable') return OFF;
     if (load.status === 'failed') return failed('Practice');
-    return <PlayerPracticeHome data={load.data} />;
+    return <PlayerPracticeHome data={load.data} makeups={<MakeupCards items={await loadMyMakeups(team.teamId, team.playerId)} />} />;
   }
   const load = await loadCoachPracticeHome(team.teamId);
   if (load.status === 'unavailable') return OFF;
@@ -244,14 +248,17 @@ export async function PracticePlanRoute({ planId }: { planId: string }) {
   if (!player && load.coach?.teamId !== team.teamId) notFound();
   if (player) {
     const practice = await loadPlayerPractice(planId, player.id);
-    if (practice.status === 'ready') return <PlayerPractice data={practice.data} planId={planId} everyone={<>{load.formatFailed && FORMAT_UNREAD}<PlanPageActions plan={load.plan} playerPlanId={null} inPage /><PracticePlanSheet plan={load.plan} /></>} />;
+    const ownWork = await loadOwnWork(planId, player.id);
+    if (practice.status === 'ready') return <PlayerPractice data={practice.data} planId={planId} ownWork={ownWork ? <OwnWorkCheck planId={planId} items={ownWork} /> : null} everyone={<>{load.formatFailed && FORMAT_UNREAD}<PlanPageActions plan={load.plan} playerPlanId={null} inPage /><PracticePlanSheet plan={load.plan} /></>} />;
   }
   // Each part fails on its own (GAP-S-10, CH-13204): the coach's bar (status, Seen by, the live run) crashing keeps the
   // sheet, and the sheet crashing keeps the head and the bar.
+  // RULES F3/F4: own work done and make-ups, beside Seen by on a published plan. Unread, it is left off.
+  const followUp = !player && load.coach?.status.status === 'published' ? await loadPlanFollowUp(planId) : null;
   const coachBar =
     !player && load.coach ? (
       <SectionBoundary surface="practice.plan.bar" label="Status and sharing" code="CH-13204">
-        <CoachPlanBar status={load.coach.status} after={load.coach.start && load.coach.status.status === 'published' ? <PlanRun planId={planId} title={load.coach.status.title} version={load.coach.status.version} body={load.coach.liveBody ?? load.coach.body} draft={load.coach.body} edited={load.coach.status.edited} start={load.coach.start} zone={load.coach.zone} serverNow={Date.now()} /> : null} />
+        <CoachPlanBar status={load.coach.status} beside={followUp ? <PlanFollowUp data={followUp} /> : null} after={load.coach.start && load.coach.status.status === 'published' ? <PlanRun planId={planId} title={load.coach.status.title} version={load.coach.status.version} body={load.coach.liveBody ?? load.coach.body} draft={load.coach.body} edited={load.coach.status.edited} start={load.coach.start} zone={load.coach.zone} serverNow={Date.now()} /> : null} />
       </SectionBoundary>
     ) : null;
   return (
@@ -278,9 +285,9 @@ export async function PlanFormatRoute() {
   const sb = await createClient();
   const [format, published, next] = await Promise.all([
     practiceTables(sb).from('golf_practice_plan_formats').select('name').eq('team_id', team.teamId).maybeSingle(),
-    practiceTables(sb).from('golf_practice_plans').select('id', { count: 'exact', head: true }).eq('team_id', team.teamId).not('published_version', 'is', null),
+    practiceTables(sb).from('golf_practice_plans').select('id', { count: 'exact', head: true }).eq('team_id', team.teamId).eq('kind', 'event').not('published_version', 'is', null),
     // S-FMT.see: the newest plan, shown in the format. A missing table reads as none, and the link stays away.
-    practiceTables(sb).from('golf_practice_plans').select('id, title').eq('team_id', team.teamId).order('updated_at', { ascending: false }).limit(1).maybeSingle(),
+    practiceTables(sb).from('golf_practice_plans').select('id, title').eq('team_id', team.teamId).eq('kind', 'event').order('updated_at', { ascending: false }).limit(1).maybeSingle(),
   ]);
   const unread = (e: { code?: string } | null) => !!e && !isPracticeMissing(e.code);
   const parts: Array<'format' | 'published'> = [];

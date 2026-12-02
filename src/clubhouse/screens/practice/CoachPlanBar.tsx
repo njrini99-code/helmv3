@@ -28,7 +28,7 @@ export interface ChPlanStatus {
  * The coach's line on the plan page (N-00 4.11, 4.15): what state the plan is in, said in words, with who has seen it, then Edit, Print and, once
  * published, Share with Take down. `after` is what the page draws under the status (Run, in its window).
  */
-export function CoachPlanBar({ status, after = null }: { status: ChPlanStatus; after?: ReactNode }) {
+export function CoachPlanBar({ status, after = null, beside = null }: { status: ChPlanStatus; after?: ReactNode; beside?: ReactNode }) {
   const router = useRouter();
   const toast = useToast();
   const phone = useChPhone();
@@ -104,6 +104,7 @@ export function CoachPlanBar({ status, after = null }: { status: ChPlanStatus; a
           Seen by {status.seen.names.length} of {status.seen.of}
         </Button>
       )}
+      {published && beside}
     </div>
   );
   const keys = (

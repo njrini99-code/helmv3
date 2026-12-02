@@ -106,6 +106,7 @@ Named from P013's block:
 | 170607 | CH-17009 | `CREATING_A_MAKE_UP_FAILS` | Creating a make-up fails |
 | 170608 | CH-17014 | `THE_PLAN_CARD_DOES_NOT_POST_TO` | The plan card does not post to team chat after a publish |
 | 170609 | CH-17201 | `A_PLAN_CANNOT_BE_READ` | A plan cannot be read |
+| 170610 | CH-17010 | `MARKING_OWN_WORK_OR_A_MAKE_UP` | Marking own work or a make-up done fails |
 
 ## 07 — Network / offline
 
@@ -124,6 +125,28 @@ Status: DEFINED
 
 A player on a coach address is redirected (PAGE.md, Addresses); no catalog row
 names it yet.
+
+Rules F3 and F4 (`RULES.md`, 1 Dec 2026), own-work completion and make-ups
+(`practice-makeups.ts`, migration `20261201100000`):
+
+- A player marks only their own Own work lines, only in the plan's live
+  version, only while its practice stands (not cancelled, not taken down).
+  `golf_practice_line_done_set` is the only write; the table
+  `golf_practice_plan_line_done` has no INSERT, UPDATE or DELETE grant. A coach
+  cannot mark a player's work.
+- Coaches of the team read every mark; a player reads only their own. Nobody
+  reads another player's lines or marks.
+- A make-up is made by a coach of the source plan's team, from its live
+  version, for one player on that plan, due from today to 60 days out in the
+  team's zone. Its body names that player only (`buildMakeupBody`): their
+  team blocks, their group's stations, a Course block they were in, and their
+  own Own work line. It is published at once and that player alone is told,
+  through the publish fan-out, linking to their Practice.
+- A player reads their make-ups through `golf_practice_my_makeups` and its
+  blocks through `golf_practice_plan_player_view` (PR #2710), never the
+  versions table. They, or a coach, mark it done
+  (`golf_practice_makeup_complete`).
+- Every action refuses with nobody signed in, before any read.
 
 From the shell (P001): 10801 CLUBHOUSE_GATE, 10802 ROLE_SCOPED_NAV,
 10803 TEAM_SWITCH_IS_A_HEAD_COACHS, 10804 CH-1911.
@@ -174,9 +197,28 @@ Status: N/A — no Practice row is minted in this category yet; see PAGE.md,
 
 ## 13 — Optimistic UI
 
-Status: N/A — no Practice row is minted in this category yet; see PAGE.md,
+Status: DEFINED
 
-"Rows the catalog does not have yet", for behaviour that has tests and no code
+- 170610 (CH-17010): a player's Own work check (`OwnWorkCheck`) ticks at
+  once; if the save fails, it goes back and says so. Mark done on a make-up
+  says so the same way.
+
+Rules F3 and F4, what each side sees:
+
+- Player plan page: "Your own work", each own-work line with a check and
+  "1 of 2 done".
+- Coach plan page, beside Seen by on a published plan: "Own work 6 of 8 done"
+  (players with own work; done is every live line done), which opens who isn't
+  done, each Not done or Overdue. Overdue begins at the end of the practice
+  day in the team's zone (`golf_team_settings.timezone`), the next local
+  midnight, so a day the clocks change is 23 or 25 hours long. A player may
+  still mark it after.
+- Coach plan page: "Make-up", or "Make-ups 1 of 3 done", opens the make-ups
+  made from this plan (Done, Not done, Overdue) and a player and due date to
+  send a new one.
+- Player Practice home: a card per make-up, "Make-up · due Fri", with its
+  blocks and Mark done; a done one stays until its due day passes. A make-up
+  has no page of its own.
 
 ## 14 — Retry / recovery
 
