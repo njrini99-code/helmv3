@@ -10,6 +10,11 @@
  * sessions, where the env files point, disk) as AVAILABLE / MISSING /
  * NOT CONNECTED / NEEDS NICK with one fix each (scripts/lib/ui-tools-check.mjs).
  * That section reports; it never changes the exit code.
+ *
+ * `npm run doctor -- --claude` adds the Claude Code setup across every worktree
+ * (scripts/lib/claude-setup-check.mjs): which agent is the main agent, missing
+ * Playwright browser builds, Claude config that drifted from main, stray
+ * instruction files, MCP status, and worktrees safe to remove. Also reports only.
  */
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -110,6 +115,13 @@ if (missing.length === 0) {
 if (process.argv.includes('--ui')) {
   const { checkUiTools, printUiTools } = await import('./lib/ui-tools-check.mjs');
   printUiTools(checkUiTools(repo));
+}
+
+// --claude: the Claude Code setup across every worktree (main agent, browser builds, config drift, stray
+// instruction files, local settings, MCP status, worktrees safe to remove). Reports; never changes the exit code.
+if (process.argv.includes('--claude')) {
+  const { defaultContext, formatFindings, fullChecks } = await import('./lib/claude-setup-check.mjs');
+  console.log(`\n${formatFindings(fullChecks(defaultContext(repo)), 'Claude setup (npm run doctor -- --claude)')}`);
 }
 
 console.log(failures === 0 ? '\nAll clear.' : `\n${failures} issue(s) — fixes above are copy-pasteable.`);

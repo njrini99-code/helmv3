@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, symlinkSync, writeFileSync, rmSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { commandRoot, nodeModulesState, ON_DEMAND_TOOLS } from '../../../.claude/hooks/deps-hygiene.mjs';
+import { commandRoot, mcpServersFrom, nodeModulesState, ON_DEMAND_TOOLS } from '../../../.claude/hooks/deps-hygiene.mjs';
 import { keyForDir, seedStore } from '../../lib/deps-store.mjs';
 
 const HOOK = resolve(process.cwd(), '.claude/hooks/deps-hygiene.mjs');
@@ -123,5 +123,23 @@ describe('commandRoot', () => {
   it('falls back to cwd, then the project dir', () => {
     expect(commandRoot('npm ci', '/w', '/p')).toBe('/w');
     expect(commandRoot('npm ci', undefined, '/p')).toBe('/p');
+  });
+});
+
+describe('mcpServersFrom', () => {
+  const ps = [
+    'node /work/a/node_modules/.bin/playwright mcp --browser webkit --device iPhone 17 Pro',
+    'node /work/a/node_modules/.bin/next-devtools-mcp',
+    'node /work/a/node_modules/.bin/next dev',
+    'node /work/b/node_modules/.bin/playwright mcp --browser webkit',
+    'node /home/.npm/_npx/53b5/node_modules/.bin/playwright-mcp',
+  ].join('\n');
+
+  it('names the MCP servers running out of this checkout only', () => {
+    expect(mcpServersFrom('/work/a', ps)).toEqual(['playwright (webkit)', 'next-devtools-mcp']);
+  });
+
+  it('is empty when none run from the checkout', () => {
+    expect(mcpServersFrom('/work/c', ps)).toEqual([]);
   });
 });
