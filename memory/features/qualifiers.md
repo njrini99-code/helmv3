@@ -1,5 +1,5 @@
 # Feature: Qualifiers
-<!-- schema-drift-absent: golf_qualifier_db_hardening, golf_qualifier_selection_reasons, golf_qualifier_score_corrections, golf_qualifier_entry_reasons, golf_qualifier_entrant_names -->
+<!-- schema-drift-absent: golf_qualifier_db_hardening, golf_qualifier_selection_reasons, golf_qualifier_score_corrections, golf_qualifier_entry_reasons, golf_qualifier_entrant_names, golf_qualifier_board_rounds, golf_teammate_reads_narrow -->
 
 ## Status
 

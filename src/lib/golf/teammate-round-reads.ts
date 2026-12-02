@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '@/lib/types/database';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 
 /**
@@ -17,8 +18,7 @@ import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
  * error is returned as an error, never as an empty board.
  */
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Client = SupabaseClient<any, any, any>;
+type Client = SupabaseClient<Database>;
 export type ReadError = { message: string; code?: string | null };
 type Page<T> = PromiseLike<{ data: T[] | null; error: ReadError | null }>;
 type Ranged<T> = { order: (column: string, opts: { ascending: boolean }) => { range: (from: number, to: number) => Page<T> } };

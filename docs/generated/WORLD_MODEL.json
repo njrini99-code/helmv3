@@ -4607,6 +4607,10 @@
         "definedIn": "supabase/migrations/20261025070200_golf_push_holds.sql"
       },
       {
+        "id": "golf_qualifier_board_rounds",
+        "definedIn": "supabase/migrations/20261202140000_golf_teammate_reads_narrow.sql"
+      },
+      {
         "id": "golf_qualifier_corrected_scores",
         "definedIn": "supabase/migrations/20261202090000_golf_qualifier_adjustments.sql"
       },
@@ -4697,6 +4701,10 @@
       {
         "id": "golf_team_timezone",
         "definedIn": "supabase/migrations/20261025040000_golf_tournament_from_calendar.sql"
+      },
+      {
+        "id": "golf_teammate_round_totals",
+        "definedIn": "supabase/migrations/20261202140000_golf_teammate_reads_narrow.sql"
       },
       {
         "id": "golf_tournament_create",
@@ -19174,6 +19182,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/lib/golf/teammate-round-reads.ts",
+          "anchor": "src/lib/supabase/fetch-all-rows"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/lib/golf/upload-course-image.ts",
           "anchor": "src/lib/supabase/client"
         }
@@ -19382,6 +19395,18 @@
     },
     {
       "source": "golf_round_lifecycle",
+      "target": "golf_qualifier_board_rounds",
+      "kind": "feature_rpc",
+      "evidence": [
+        {
+          "kind": "rpc_call",
+          "path": "src/lib/golf/teammate-round-reads.ts",
+          "anchor": "golf_qualifier_board_rounds"
+        }
+      ]
+    },
+    {
+      "source": "golf_round_lifecycle",
       "target": "golf_qualifier_corrected_scores",
       "kind": "feature_rpc",
       "evidence": [
@@ -19479,6 +19504,18 @@
         {
           "kind": "migration_schema",
           "path": "supabase/migrations/20260613160000_course_library_phase1.sql"
+        }
+      ]
+    },
+    {
+      "source": "golf_round_lifecycle",
+      "target": "golf_teammate_round_totals",
+      "kind": "feature_rpc",
+      "evidence": [
+        {
+          "kind": "rpc_call",
+          "path": "src/lib/golf/teammate-round-reads.ts",
+          "anchor": "golf_teammate_round_totals"
         }
       ]
     },

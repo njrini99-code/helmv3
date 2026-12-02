@@ -12,7 +12,7 @@
 > reference entirely is a ratchet-down — re-run
 > `node scripts/checks/check-doc-schema-drift.mjs --update` after.
 
-<!-- schema-drift-absent: golf_round_holes, golf_round_recap_locks, golf_round_recap_provenance -->
+<!-- schema-drift-absent: golf_round_holes, golf_round_recap_locks, golf_round_recap_provenance, golf_qualifier_board_rounds, golf_teammate_round_totals -->
 
 ## Status
 
