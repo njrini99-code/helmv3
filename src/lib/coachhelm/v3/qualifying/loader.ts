@@ -207,9 +207,13 @@ export async function loadQualifyingWorkspace(
     candidates,
     coach_picks_complete,
     tie_at_cut,
-    num_rounds: q.num_rounds,
-    // Q4/Q7: what the field still owes, best N when it counts; a player out of the field owes none.
-    rounds_owed: candidates.reduce((s, c) => s + roundsOwed(c.rounds_completed, q.num_rounds, rulesRes.rules.countBest, !!c.out), 0),
+    ...(typeof q.num_rounds === 'number'
+      ? {
+          num_rounds: q.num_rounds,
+          // Q4/Q7: what the field still owes, best N when it counts; a player out of the field owes none.
+          rounds_owed: candidates.reduce((s, c) => s + roundsOwed(c.rounds_completed, q.num_rounds, rulesRes.rules.countBest, !!c.out), 0),
+        }
+      : {}),
   };
 }
 

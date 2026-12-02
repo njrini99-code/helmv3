@@ -94,7 +94,7 @@ export function QualifierDetail({
     updatedAt: forcedFeed?.updatedAt,
     refresh: liveFeed.refresh,
     // P009-D3: still open after its last day reads "Waiting on n rounds" (or "Past last day"), never Live.
-    ended: endedLive({ status, endDate: data.endDate, today: data.today, entrants: data.entrants, numRounds: data.numRounds, submitted: data.board?.submitted ?? null }),
+    ended: endedLive({ status, endDate: data.endDate, today: data.today, entrants: data.entrants, numRounds: data.numRounds, submitted: data.board?.submitted ?? null, owed: data.board?.owed ?? null }),
   };
 
   // What follows a landed write is part of the action, not of the button that started it, so the toast's Retry
@@ -140,7 +140,7 @@ export function QualifierDetail({
   const phone = useChPhone();
   const reopenNow = () => reopen.run();
   // Past its last day, the question names who is a round short before the coach closes it (coach audit, 13 Nov 2026).
-  const short = feed.ended && data.board ? missingRounds(data.board.rows, data.numRounds) : [];
+  const short = feed.ended && data.board ? missingRounds(data.board.rows, data.numRounds, data.board.countBest ?? null) : [];
 
   const closeConfirm = (
     <Modal
