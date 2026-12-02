@@ -75,6 +75,13 @@ describe('suppression', () => {
     expect(interpretKey(key('g', { isComposing: true }), free, null, 1).outcome.kind).toBe('none');
   });
 
+  it('a keydown that carries no key (Chrome autofill, a password manager) does nothing and leaves a pending G', () => {
+    const keyless = key(undefined as unknown as string);
+    expect(interpretKey(keyless, free, null, 1000)).toEqual({ outcome: { kind: 'none' }, armedAt: null });
+    expect(interpretKey(keyless, free, 1000, 1200)).toEqual({ outcome: { kind: 'none' }, armedAt: 1000 });
+    expect(interpretKey({ ...keyless, metaKey: true }, free, null, 1000).outcome.kind).toBe('none');
+  });
+
   it('/ and ? are their own shortcuts', () => {
     expect(interpretKey(key('/'), free, null, 1).outcome.kind).toBe('search');
     expect(interpretKey(key('?', { shiftKey: true }), free, null, 1).outcome.kind).toBe('help');

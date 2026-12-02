@@ -70,6 +70,8 @@ beforeEach(() => {
   setMedia();
   vi.useRealTimers();
   window.sessionStorage.clear();
+  // Each test starts on a clean entry: the one an earlier test's flow stood on still says which question it showed.
+  window.history.replaceState(null, '');
   native.is = false;
   Object.values(router).forEach((f) => f.mockClear());
   hapticSpy.mockClear();

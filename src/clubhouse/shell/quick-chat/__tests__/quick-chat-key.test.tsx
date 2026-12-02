@@ -136,6 +136,30 @@ describe('opening', () => {
     expect(key()!.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('a keydown that carries no key (Chrome autofill, a password manager) is ignored, not thrown on', async () => {
+    // Production, Dec 1: a coach on the Recruiting page picked a saved entry, Chrome sent a plain Event('keydown') with no
+    // `key`, and reading `e.key.toLowerCase()` threw. A keyless keydown is not a press of J.
+    show('coach');
+    const thrown: unknown[] = [];
+    const onError = (e: ErrorEvent) => {
+      thrown.push(e.error);
+      e.preventDefault();
+    };
+    window.addEventListener('error', onError);
+    try {
+      await act(async () => {
+        window.dispatchEvent(new Event('keydown'));
+        const keyless = new Event('keydown');
+        Object.assign(keyless, { metaKey: true });
+        window.dispatchEvent(keyless);
+      });
+    } finally {
+      window.removeEventListener('error', onError);
+    }
+    expect(thrown).toEqual([]);
+    expect(key()!.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('⌘J typing in another field leaves it alone', async () => {
     render(
       <ClubhouseMarker {...{ role: 'coach' as const }}>

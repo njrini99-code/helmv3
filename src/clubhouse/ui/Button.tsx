@@ -44,9 +44,12 @@ type ButtonProps = CommonProps &
      * while the page is idle, as list rows are (A13, usePressPrefetch). Audit 2026-11-18: Home's round links were not.
      */
     ahead?: boolean;
+    /** The page it opens takes this one's place in the history, so Back skips it (a flow that is over, as sign-up's end). */
+    replace?: boolean;
     onClick?: never; type?: never; disabled?: never; busy?: never; menu?: never;
   } | {
     ahead?: never;
+    replace?: never;
     href?: undefined;
     onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
     type?: 'button' | 'submit';
@@ -114,7 +117,7 @@ export function Button(props: ButtonProps) {
   );
   if (props.href !== undefined) {
     return (
-      <Link href={props.href} className={cls} aria-keyshortcuts={kbd} aria-label={aria?.label} data-ch-code={code} data-ctl={props['data-ctl']} {...data} {...(props.ahead ? press(props.href) : {})} onClick={() => feel && haptic(feel)}>
+      <Link href={props.href} replace={props.replace} className={cls} aria-keyshortcuts={kbd} aria-label={aria?.label} data-ch-code={code} data-ctl={props['data-ctl']} {...data} {...(props.ahead ? press(props.href) : {})} onClick={() => feel && haptic(feel)}>
         {inner}
       </Link>
     );
