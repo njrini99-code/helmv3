@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, CloudRain, Flag, Pause } from 'lucide-react';
+import { ChevronRight, CloudRain, Flag, Pause, XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { enterTournamentScore, setTournamentRoundStatus } from '@/app/golf/actions/tournaments';
@@ -22,6 +22,7 @@ import { EmptyState, SkelRows, Skeleton } from '../../ui/States';
 import { TrustChip, type TrustState } from '../../ui/TrustChip';
 import { tourDay } from './format';
 import { HoleSheet, type SheetHole } from './HoleSheet';
+import { ReasonSheet, SwapSheet } from './round-actions';
 import { emptyForm, formOf, STATUS_OPTIONS, STATUS_WORDS, validateScore, type ScoreErrors, type ScoreForm } from './score-entry';
 import { TourChip, TourCrumb, TourFailed, TourHead, TourLoading, TourMain, TourPhoneTop, ToPar, tourGate, useTourPhone } from './parts';
 import { useTourPaths } from './paths';
@@ -87,7 +88,11 @@ function LivePage({ data, phone }: { data: ChTourLiveSnapshot; phone: boolean })
   const [byHole, setByHole] = useState<ChTourLivePlayer | null>(null);
   // The course's holes for this round's length: hole-by-hole scoring needs each hole's par, so it is offered only with them.
   const courseHoles = data.course.holes.filter((h) => h.n <= e.format.holes);
-  const canHole = courseHoles.length === e.format.holes && r.status !== 'official';
+  // A final or official round is closed: its scores change only after "Reopen round" (T4, T5).
+  const open = r.status !== 'final' && r.status !== 'official';
+  const canHole = courseHoles.length === e.format.holes && open;
+  const [reason, setReason] = useState<'reopen' | 'cancel' | null>(null);
+  const [swapping, setSwapping] = useState(false);
   const sheetHoles = (l: ChTourLivePlayer): SheetHole[] => courseHoles.map((h) => ({ n: h.n, par: h.par, strokes: l.holes.find((x) => x.n === h.n)?.strokes ?? null }));
   const [finishing, setFinishing] = useState(false);
   const player = (id: string) => data.players.find((p) => p.id === id);
@@ -97,16 +102,30 @@ function LivePage({ data, phone }: { data: ChTourLiveSnapshot; phone: boolean })
   // Nobody in the round yet: the empty state says so once and offers the lineup; going live has no one to score.
   const nobody = data.lanes.length === 0;
 
-  const status = useAction<[ 'live' | 'suspended_weather' | 'suspended_other' | 'final' ], unknown>(
+  const status = useAction<[ 'live' | 'suspended_weather' | 'suspended_other' | 'final' | 'cancelled', string?], unknown>(
     'tournaments.roundStatus',
-    async (to) => {
-      const res = await setTournamentRoundStatus(r.roundEventId, to, null);
-      if (res.success) router.refresh();
+    async (to, why) => {
+      const res = await setTournamentRoundStatus(r.roundEventId, to, why ?? null);
+      if (res.success) {
+        setReason(null);
+        router.refresh();
+      }
       return res;
     },
     (to) => ({
-      done: to === 'live' ? (r.status === 'upcoming' ? `Round ${r.number} is live` : `Round ${r.number} is back on`) : to === 'final' ? `Round ${r.number} is final` : `Round ${r.number} is suspended`,
-      failed: to === 'final' ? 'Couldn’t finish the round' : to === 'live' ? 'Couldn’t start the round' : 'Couldn’t suspend the round',
+      done:
+        to === 'cancelled'
+          ? `Round ${r.number} is cancelled and doesn’t count`
+          : to === 'live'
+            ? r.status === 'upcoming'
+              ? `Round ${r.number} is live`
+              : r.status === 'final' || r.status === 'official'
+                ? `Round ${r.number} is reopened`
+                : `Round ${r.number} is back on`
+            : to === 'final'
+              ? `Round ${r.number} is final`
+              : `Round ${r.number} is suspended`,
+      failed: to === 'cancelled' ? 'Couldn’t cancel the round' : to === 'final' ? 'Couldn’t finish the round' : to === 'live' ? (r.status === 'final' || r.status === 'official' ? 'Couldn’t reopen the round' : 'Couldn’t start the round') : 'Couldn’t suspend the round',
       hint: 'Nothing was changed. Try again.',
       code: 'CH-16071',
     }),
@@ -139,6 +158,7 @@ function LivePage({ data, phone }: { data: ChTourLiveSnapshot; phone: boolean })
           items={[
             { label: 'Suspend for weather', icon: CloudRain, onSelect: () => void status.run('suspended_weather') },
             { label: 'Suspend, another reason', icon: Pause, onSelect: () => void status.run('suspended_other') },
+            { label: 'Cancel round (doesn’t count)', icon: XCircle, onSelect: () => setReason('cancel') },
           ]}
           trigger={(p) => (
             <Button data-ctl="CTL-P016-076" variant={phone ? 'ghost' : 'secondary'} menu={p} disabled={status.pending}>
@@ -147,7 +167,22 @@ function LivePage({ data, phone }: { data: ChTourLiveSnapshot; phone: boolean })
           )}
         />
       )}
-      {(r.status === 'final' || r.status === 'official') && (
+      {r.status === 'suspended' && (
+        <Button variant={phone ? 'ghost' : 'secondary'} disabled={status.pending} onClick={() => setReason('cancel')}>
+          Cancel round
+        </Button>
+      )}
+      {r.status === 'upcoming' && e.lineup.status === 'locked' && lineup.length > 0 && (
+        <Button variant={phone ? 'ghost' : 'secondary'} onClick={() => setSwapping(true)}>
+          Swap player
+        </Button>
+      )}
+      {!open && (
+        <Button variant={phone ? 'ghost' : 'secondary'} disabled={status.pending} onClick={() => setReason('reopen')}>
+          Reopen round
+        </Button>
+      )}
+      {!open && (
         <Button data-ctl="CTL-P016-077" variant="secondary" href={paths.desk(e.id)}>
           Open the event
         </Button>
@@ -167,7 +202,7 @@ function LivePage({ data, phone }: { data: ChTourLiveSnapshot; phone: boolean })
         crumb={phone ? undefined : <TourCrumb data-ctl="CTL-P016-078" href={paths.desk(e.id)}>{e.name}</TourCrumb>}
         eyebrow={e.name}
         title={`Round ${r.number}`}
-        line={[course, tourDay(r.date, { weekday: 'short', month: 'short', day: 'numeric' })].filter(Boolean).join(' · ')}
+        line={[course, tourDay(r.date, { weekday: 'short', month: 'short', day: 'numeric' }), r.cancelled === 'washed_out' ? 'Cancelled, doesn’t count' : null].filter(Boolean).join(' · ')}
         meta={
           <div className="ch-tour-live-meta">
             <TrustChip state={STATE_OF[r.status]} />
@@ -204,13 +239,13 @@ function LivePage({ data, phone }: { data: ChTourLiveSnapshot; phone: boolean })
         <div className="ch-tour-live-body">
           <Section id="ch-tour-live-lineup" title="Lineup" meta={`${e.format.counting} of ${e.format.players} count`}>
             <SectionBoundary surface="tournaments.live.lineup" label="The lineup" code="CH-16294">
-              <Lanes lanes={lineup} nameOf={(id) => player(id)?.name ?? 'Player'} phone={phone} onEnter={setEntering} onHoles={canHole ? setByHole : undefined} editable={r.status !== 'official'} />
+              <Lanes lanes={lineup} nameOf={(id) => player(id)?.name ?? 'Player'} phone={phone} onEnter={setEntering} onHoles={canHole ? setByHole : undefined} editable={open} />
             </SectionBoundary>
           </Section>
           {individuals.length > 0 && (
             <Section id="ch-tour-live-ind" title="Individuals" meta="Play for themselves; never count toward the team">
               <SectionBoundary surface="tournaments.live.individuals" label="The individuals" code="CH-16294">
-                <Lanes lanes={individuals} nameOf={(id) => player(id)?.name ?? 'Player'} phone={phone} onEnter={setEntering} onHoles={canHole ? setByHole : undefined} editable={r.status !== 'official'} />
+                <Lanes lanes={individuals} nameOf={(id) => player(id)?.name ?? 'Player'} phone={phone} onEnter={setEntering} onHoles={canHole ? setByHole : undefined} editable={open} />
               </SectionBoundary>
             </Section>
           )}
@@ -218,6 +253,31 @@ function LivePage({ data, phone }: { data: ChTourLiveSnapshot; phone: boolean })
             <Field data={data} />
           </SectionBoundary>
         </div>
+      )}
+      <ReasonSheet
+        key={reason ?? 'none'}
+        open={reason != null}
+        onClose={() => setReason(null)}
+        busy={status.pending}
+        title={reason === 'cancel' ? `Cancel round ${r.number}` : `Reopen round ${r.number}`}
+        description={
+          reason === 'cancel'
+            ? 'The round won’t count toward the team score or the event, and the results can be made official without it. Scores already entered stay as a record.'
+            : 'Its scores can change again until you finish it. If the results were official, they stop being official. The reason is kept with the results.'
+        }
+        confirm={reason === 'cancel' ? 'Cancel round' : 'Reopen round'}
+        onConfirm={(why) => void status.run(reason === 'cancel' ? 'cancelled' : 'live', why)}
+      />
+      {swapping && (
+        <SwapSheet
+          open
+          onClose={() => setSwapping(false)}
+          roundEventId={r.roundEventId}
+          roundNumber={r.number}
+          lineup={lineup.map((l) => l.playerId)}
+          candidates={swapCandidates(data)}
+          nameOf={(id) => player(id)?.name ?? 'Player'}
+        />
       )}
       {byHole && (
         <HoleSheet
@@ -414,6 +474,16 @@ function Field({ data }: { data: ChTourLiveSnapshot }) {
       )}
     </Section>
   );
+}
+
+/** Who can come in for a swap: the event's alternates first, then its individuals, then the rest of the roster. */
+function swapCandidates(data: ChTourLiveSnapshot) {
+  const inLineup = new Set(data.lanes.filter((l) => l.role === 'lineup').map((l) => l.playerId));
+  const rank = (id: string) => {
+    const role = data.event.entries.find((x) => x.playerId === id)?.role;
+    return role === 'alternate' ? 0 : role === 'individual' ? 1 : 2;
+  };
+  return data.players.filter((p) => !inLineup.has(p.id)).sort((a, b) => rank(a.id) - rank(b.id) || a.name.localeCompare(b.name));
 }
 
 /** Enter score: the round total (and the nines, if the card has them), how the round ended, and a note. */

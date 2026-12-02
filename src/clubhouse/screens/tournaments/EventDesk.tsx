@@ -20,6 +20,7 @@ import { closeLabel, countLabel, finishTeams, countsEachRound, formatToPar, hole
 import { HoleEntry } from './HoleEntry';
 import { HoleGrid } from './HoleGrid';
 import { ImportResults } from './ImportResults';
+import { FieldSheet, OfficialKey } from './round-actions';
 import { Review } from './Review';
 import { TourChip, TourCrumb, TourFailed, TourHead, TourLoading, TourMain, TourPhoneTop, ToPar, tourGate, useTourPhone } from './parts';
 import { useTourPaths, type ChTourPaths } from './paths';
@@ -106,6 +107,7 @@ function DeskReady({ data, search, phone }: { data: ChTourDeskData; search: ChTo
   // results are official, nor for a calendar entry not set up as a tournament.
   const [importing, setImporting] = useState(false);
   const [entering, setEntering] = useState(false);
+  const [fielding, setFielding] = useState(false);
   const canImport = !data.track?.official && e.trust !== 'official' && !e.legacy && !e.cancelled && e.rounds.length > 0;
   const openScore = (row: DeskRow | null, pr: ChTourPlayerRound) => setEvidence(scoreEvidence(data, row, pr));
   const openHole = (r: HoleCardRow) => {
@@ -183,6 +185,9 @@ function DeskReady({ data, search, phone }: { data: ChTourDeskData; search: ChTo
             Import results
           </Button>
         )}
+        {/* T9: the other teams' totals and places by hand, when there is no results file. */}
+        {canImport && !phone && <Button onClick={() => setFielding(true)}>{e.field ? 'Edit the field' : 'Add the field'}</Button>}
+        {!e.legacy && !e.cancelled && <OfficialKey event={e} phone={phone} />}
         {e.status !== 'complete' && primary.href !== paths.lineup(e.id) && !phone && (
           <Button data-ctl="CTL-P016-013" leftIcon={Users} href={paths.lineup(e.id)}>
             Manage lineup
@@ -348,6 +353,7 @@ function DeskReady({ data, search, phone }: { data: ChTourDeskData; search: ChTo
 
       <EvidenceDrawer evidence={evidence} onClose={() => setEvidence(null)} />
       {canImport && <ImportResults open={importing} onClose={() => setImporting(false)} data={data} />}
+      {fielding && <FieldSheet open onClose={() => setFielding(false)} event={e} />}
       {canImport && !phone && <HoleEntry open={entering} onClose={() => setEntering(false)} data={data} round={holesRound} />}
     </TourMain>
   );
