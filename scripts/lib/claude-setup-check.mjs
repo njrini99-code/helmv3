@@ -170,7 +170,8 @@ export function checkConfigDrift({ root }) {
   const files = changed.split('\n');
   // Files this branch changed on purpose are its own work, not drift.
   const base = git(root, ['merge-base', 'HEAD', 'origin/main']);
-  const own = base ? new Set((git(root, ['diff', '--name-only', base, 'HEAD', '--', ...CONFIG_PATHS]) ?? '').split('\n')) : new Set();
+  // `git diff <base>` covers both the branch's commits and its uncommitted edits.
+  const own = base ? new Set((git(root, ['diff', '--name-only', base, '--', ...CONFIG_PATHS]) ?? '').split('\n')) : new Set();
   const stale = files.filter((f) => !own.has(f));
   if (!stale.length) return [];
   const behind = git(root, ['rev-list', '--count', 'HEAD..origin/main']);
