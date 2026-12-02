@@ -2402,6 +2402,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-01-practice-insights.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-01-scored-drills.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-02-completion-makeups.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-02-group-remove-undo.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-02-scheduled-publish.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/auth.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/calendar.md` | current | - | - | - | - |
