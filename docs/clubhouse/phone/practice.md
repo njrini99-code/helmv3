@@ -32,4 +32,3 @@ This week (as above, under its heading), Coming up and Past plans.
 - The blank plan is a light card: "Start with a warm-up", the five kinds as 44-point keys, CoachHelm as a quiet row.
 - A block's sheet: Cancel, its name, and Done (Add for a new block) in the bar; nothing reaches the plan before Done.
 - Evidence: ~/helm-audit-runs/2026-12-01-practice-create-redesign/ (WebKit, iPhone 13 preset at 390).
-
