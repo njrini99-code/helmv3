@@ -23577,6 +23577,17 @@
     "catalog": "docs/clubhouse/catalog/practice.md"
   },
   {
+    "id": 170612,
+    "page": "P017",
+    "category": 6,
+    "item": 12,
+    "name": "MARKING_OWN_WORK_OR_A_MAKE_UP",
+    "chCode": "CH-17010",
+    "meaning": "Marking own work or a make-up done fails",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
     "id": 171001,
     "page": "P017",
     "category": 10,

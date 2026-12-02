@@ -12,13 +12,13 @@ import { PlanRun } from './PlanRun';
  * published it, Run on the day, the banners, then the groups and stops. On a phone that is one column; on a desk the sheet (the
  * timeline) and the coach's pane sit side by side. The route and the preview draw this one markup.
  */
-export function CoachPlanPage({ plan, status, run, alerts, printHref, notice = null }: { plan: PlanSheetModel; status: ChPlanStatus; run: ComponentProps<typeof PlanRun> | null; alerts: PlanAlertsData; printHref: string; notice?: ReactNode }) {
+export function CoachPlanPage({ plan, status, run, alerts, printHref, notice = null, beside = null }: { plan: PlanSheetModel; status: ChPlanStatus; run: ComponentProps<typeof PlanRun> | null; alerts: PlanAlertsData; printHref: string; notice?: ReactNode; /** RULES F3/F4: own work done and make-ups, beside Seen by on a published plan. */ beside?: ReactNode }) {
   const page = (
     <div className="ch-prc-plangrid">
       <div className="ch-prc-planside">
         {/* Each part fails on its own (GAP-S-10, CH-13204): the bar crashing keeps the sheet, and the sheet crashing keeps the bar. */}
         <SectionBoundary surface="practice.plan.bar" label="Status and sharing" code="CH-13204">
-          <CoachPlanBar status={status} after={run ? <PlanRun {...run} /> : null} />
+          <CoachPlanBar status={status} beside={beside} after={run ? <PlanRun {...run} /> : null} />
         </SectionBoundary>
         <PlanAlerts data={alerts} />
       </div>

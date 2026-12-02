@@ -50,7 +50,7 @@ export function stopsAt(stops: readonly PlayerStop[], at: number): PlayerStop[] 
 }
 
 /** A player's Practice page (S-PLY.practice): their own stops only, with Now and Next. A player's model never carries a Why, an Aim or another group's stops, and the sheet tab is their own copy. */
-export function PlayerPractice({ data, everyone, planId = null, scores = null }: { data: PlayerPracticeData; everyone: ReactNode; planId?: string | null; /** Practice F5: the player's own score entry. */ scores?: ReactNode }) {
+export function PlayerPractice({ data, everyone, planId = null, scores = null, ownWork = null }: { data: PlayerPracticeData; everyone: ReactNode; planId?: string | null; /** Practice F5: the player's own score entry. */ scores?: ReactNode; /** Practice F3: the player's own-work checks. */ ownWork?: ReactNode }) {
   // The one open this view records, after paint (Seen by). A preview passes no plan.
   useEffect(() => {
     if (planId) void recordPracticePlanOpen({ planId });
@@ -109,6 +109,7 @@ export function PlayerPractice({ data, everyone, planId = null, scores = null }:
           </div>
         )}
       </section>
+      {ownWork}
       <Segmented
         label="Whose plan"
         block

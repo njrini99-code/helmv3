@@ -1,7 +1,7 @@
 'use client';
 
 import { ClipboardList } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { ChPlayerPracticeHome } from '../../data/practice-home-shape';
 import { useChPhone } from '../../lib/use-phone';
 import { PhoneTop } from '../../shell/phone-chrome';
@@ -21,7 +21,7 @@ const HOME_STOPS = 3;
  * Practice, the player's tab (S-PRC.ply-home): their own next practice drawn as their plan page draws it (one card, one drawing: `.ch-cpv .art`),
  * then the week's published plans and past ones. Never a draft, a Why or another group's stops: it reads live versions only.
  */
-export function PlayerPracticeHome({ data }: { data: ChPlayerPracticeHome }) {
+export function PlayerPracticeHome({ data, makeups = null }: { data: ChPlayerPracticeHome; makeups?: ReactNode }) {
   const phone = useChPhone();
   const none = !data.next && !data.upcoming.length && !data.past.length;
   const next = data.next;
@@ -88,6 +88,7 @@ export function PlayerPracticeHome({ data }: { data: ChPlayerPracticeHome }) {
         </div>
         </SectionBoundary>
       )}
+      {makeups}
       {none ? (
         // L-081: the empty box was a dead end with no date and no way on; the calendar is where the team's practices are.
         <EmptyState
