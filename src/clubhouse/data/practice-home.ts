@@ -14,7 +14,10 @@ import { chLogServer } from '../lib/track-server';
 import { editedAfterPublish, loadPlayerPractice } from './practice-plan';
 import { loadTeamZone } from './season';
 import { eventDaySpan } from '@/lib/calendar/timezone';
-import { blockDaySegs, keyOfDrill } from '../screens/practice/builder/builder-model';
+import { blockDaySegs, fmtMinutes, keyOfDrill } from '../screens/practice/builder/builder-model';
+import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/v2/gate';
+import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
+import { clockAt, clockBare, clockRange } from './practice-home-time';
 import type { ChBankDrill, ChBuilderData, ChPlayerPracticeHome, ChPracticeEvent, ChPracticeHome, ChPracticeLoad, ChPracticeRow, ChPracticeState, ChPracticeTile, ChPracticeUpNext } from './practice-home-shape';
 
 type Sb = Awaited<ReturnType<typeof createClient>>;
@@ -35,8 +38,18 @@ const isCancelled = (e: EventRow) => e.status === 'cancelled' || e.cancelled_at 
 
 const HREF = '/golf/dashboard/practice/plan/';
 const DAY = 86_400_000;
-const hhmm = (d: Date, zone: string) => formatWith(d, { hour: 'numeric', minute: '2-digit', timeZone: zone }).replace(/\s?[AP]M$/, '');
-const clock = (d: Date, zone: string) => formatWith(d, { hour: 'numeric', minute: '2-digit', timeZone: zone });
+/** The most plans Home reads at once, newest edits first. More than this is said on the page ("200 of 230"), never dropped unsaid. */
+export const HOME_PLAN_CAP = 200;
+/** Ids per `.in()` read: a long list of ids is a long URL, and PostgREST refuses past its limit (helm-supabase). */
+const IN_CHUNK = 100;
+const chunks = <T,>(list: T[], size = IN_CHUNK): T[][] => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
+/**
+ * Where a plan row opens. A practice that has ended makes its plan a record (RULES R17): it opens the plan, never the builder,
+ * draft or not. A coming draft opens the builder; a coming published plan opens its page.
+ */
+const planHref = (p: Pick<PlanRow, 'id' | 'status'>, ended: boolean) => (p.status === 'draft' && !ended ? `${HREF}${p.id}/edit` : `${HREF}${p.id}`);
+const hhmm = clockBare;
+const clock = clockAt;
 const dayShort = (d: Date, zone: string) => formatWith(d, { weekday: 'short', month: 'short', day: 'numeric', timeZone: zone });
 const dayLong = (d: Date, zone: string) => formatWith(d, { weekday: 'long', month: 'short', day: 'numeric', timeZone: zone });
 /** The team-zone date as yyyy-mm-dd. */
@@ -63,16 +76,8 @@ const isOver = (e: EventRow, now: Date, zone: string): boolean => {
 };
 /** Its minutes, for a week's hours: a timed practice's own length; an all-day practice has none to count (DF-C-09: it added 24 hours). */
 const minutesOf = (e: EventRow): number | null => (!e.all_day && e.end_time ? Math.round((Date.parse(e.end_time) - Date.parse(e.start_time)) / 60_000) : null);
-const span = (e: EventRow, zone: string) => {
-  if (e.all_day) return 'All day';
-  const s = new Date(e.start_time);
-  return e.end_time ? `${hhmm(s, zone)} to ${clock(new Date(e.end_time), zone)}` : clock(s, zone);
-};
-const hours = (min: number) => {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return h ? (m ? `${h} h ${m}` : `${h} h`) : `${m} min`;
-};
+/** "3:00 to 5:00 PM", "11:00 AM to 1:00 PM" (practice-home-time.ts), or "All day". */
+const span = (e: EventRow, zone: string) => (e.all_day ? 'All day' : clockRange(new Date(e.start_time), e.end_time ? new Date(e.end_time) : null, zone));
 
 /** The first two blocks in words, each at its time. An all-day practice has no start to time them from, so they are named only. */
 function blockLine(body: PlanBodyV2 | null, start: Date, zone: string, allDay = false): string {
@@ -101,8 +106,9 @@ async function daySegs(sb: Sb, teamId: string, body: PlanBodyV2): Promise<NonNul
   const blocks = body.variants.main.blocks;
   const named = blocks.some((b) => (b.kind === 'team' && b.drill) || (b.kind === 'stations' && b.stations.some((st) => st.drill)));
   // Only the strip's colours ride on the bank: a bank that won't read leaves the strip plain (drillBank logs it).
-  const kinds = named ? new Map((await drillBank(sb, teamId).then((b) => b.drills, () => [] as ChBankDrill[])).map((d) => [d.ref, d.kind])) : new Map<string, ChBankDrill['kind']>();
-  return blocks.flatMap((b) => blockDaySegs(b, (d) => (d ? (kinds.get(keyOfDrill(d)) ?? 'plain') : 'plain'))).map(({ min, tone }) => ({ min, tone }));
+  const kinds = named ? new Map((await drillBank(sb, teamId, body).then((b) => b.drills, () => [] as ChBankDrill[])).map((d) => [d.ref, d.kind])) : new Map<string, ChBankDrill['kind']>();
+  // Each stretch keeps its id ("block" or "block:station"), so the strip's spoken words count blocks, not a rotation's stations.
+  return blocks.flatMap((b) => blockDaySegs(b, (d) => (d ? (kinds.get(keyOfDrill(d)) ?? 'plain') : 'plain')));
 }
 
 function stateOf(p: PlanRow | undefined, ended: boolean): ChPracticeState {
@@ -177,7 +183,7 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
   // PMAC-12: the team row, the plans, the practices in the window and the roster need only the team id, so they start
   // together (they ran in three waves); their answers are read in the order they were, so every outcome is as it was.
   const teamRead = started(teamBasics(sb, teamId));
-  const plansRead = started(db.from('golf_practice_plans').select('id, title, status, event_id, version, published_version, edited_after_publish, updated_at, body, step, team_id').eq('team_id', teamId).eq('kind', 'event').order('updated_at', { ascending: false }).limit(200));
+  const plansRead = started(db.from('golf_practice_plans').select('id, title, status, event_id, version, published_version, edited_after_publish, updated_at, body, step, team_id', { count: 'exact' }).eq('team_id', teamId).eq('kind', 'event').order('updated_at', { ascending: false }).limit(HOME_PLAN_CAP));
   const windowRead = started(
     Promise.all([
       sb.from('golf_events').select(EVENT_COLUMNS).eq('team_id', teamId).eq('event_type', 'practice').is('cancelled_at', null).gte('start_time', new Date(now.getTime() - 8 * DAY).toISOString()).lte('start_time', new Date(now.getTime() + 21 * DAY).toISOString()).order('start_time').limit(120),
@@ -205,12 +211,14 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
   const calledOff = new Map<string, EventRow>();
   const missing = plans.map((p) => p.event_id).filter((id): id is string => !!id && !known.has(id));
   if (missing.length) {
-    const older = await sb.from('golf_events').select(EVENT_COLUMNS).in('id', missing.slice(0, 200));
-    if (older.error) {
-      chLogServer('practice.home', 'older practices', older.error, 'practice_plans');
+    // In chunks: every plan's practice is read, never the first 200 of them (audit 1 Dec 2026, silent caps).
+    const older = await Promise.all(chunks(missing).map((ids) => sb.from('golf_events').select(EVENT_COLUMNS).in('id', ids)));
+    const olderError = older.find((r) => r.error)?.error;
+    if (olderError) {
+      chLogServer('practice.home', 'older practices', olderError, 'practice_plans');
       return { status: 'failed' };
     }
-    for (const e of older.data ?? []) (isCancelled(e) ? calledOff : known).set(e.id, e);
+    for (const e of older.flatMap((r) => r.data ?? [])) (isCancelled(e) ? calledOff : known).set(e.id, e);
   }
   type Row = ChPracticeRow & { at: string; ended: boolean };
   const rowOf = (p: PlanRow, e: EventRow): Row => {
@@ -218,7 +226,7 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
     const ended = isOver(e, now, zone);
     const body = parsePlanBody(p.body);
     const state = stateOf(p, ended);
-    return { id: p.id, day: dayWords(e, zone, dayShort), title: p.title || e.title, time: span(e, zone), line: blockLine(body, start, zone, !!e.all_day), state, href: p.status === 'draft' ? `${HREF}${p.id}/edit` : `${HREF}${p.id}`, edits: editedAfterPublish(p), at: e.start_time, ended };
+    return { id: p.id, day: dayWords(e, zone, dayShort), title: p.title || e.title, time: span(e, zone), line: blockLine(body, start, zone, !!e.all_day), state, href: planHref(p, ended), edits: !ended && editedAfterPublish(p), at: e.start_time, ended };
   };
   const rows = plans.flatMap((p): Row[] => {
     const e = p.event_id ? known.get(p.event_id) : undefined;
@@ -240,7 +248,7 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
       const p = byEvent.get(event.id);
       const ended = isOver(event, now, zone);
       // A practice that has ended without a plan opens nothing: New plan plans what is coming, and its sheet lists only that (W15).
-      return { event, state: stateOf(p, ended), href: p ? (p.status === 'draft' ? `${HREF}${p.id}/edit` : `${HREF}${p.id}`) : null, eventId: p || ended ? null : event.id };
+      return { event, state: stateOf(p, ended), href: p ? planHref(p, ended) : null, eventId: p || ended ? null : event.id };
     }),
     now,
     zone,
@@ -260,6 +268,9 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
     const start = new Date(nextEvent.start_time);
     upNext = {
       title: p?.title || nextEvent.title,
+      // The strip's two ends: the practice's start and where the plan's last block ends (the strip draws the plan, not the calendar's window).
+      from: clock(start, zone),
+      to: body ? clock(new Date(start.getTime() + body.variants.main.blocks.reduce((n, b) => n + b.len, 0) * 60_000), zone) : undefined,
       when: [dayShort(start, zone), span(nextEvent, zone), nextEvent.location].filter(Boolean).join(' · '),
       rows: body ? scheduleRows(body, start, zone) : [],
       day: body ? await daySegs(sb, teamId, body) : undefined,
@@ -271,16 +282,27 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
   }
   return {
     status: 'ready',
-    data: { teamName, week, weekLine: weekMin ? `${hours(weekMin)} of practice this week` : null, upNext, drafts, published, past, open, copies: [...rows.filter((r) => r.state !== 'Draft' || r.ended).map((r) => ({ id: r.id, label: `${r.title} · ${r.day}` })), ...offRows.map((r) => ({ id: r.id, label: `${r.title} · ${r.day} · Cancelled` }))].slice(0, 20), roster: roster.map((r) => r.id), firstRun: plans.length === 0, zone },
+    data: { teamName, week, weekLine: weekMin ? `${fmtMinutes(weekMin)} of practice this week` : null, upNext, drafts, published, past, open, copies: [...rows.filter((r) => r.state !== 'Draft' || r.ended).map((r) => ({ id: r.id, label: `${r.title} · ${r.day}` })), ...offRows.map((r) => ({ id: r.id, label: `${r.title} · ${r.day} · Cancelled` }))].slice(0, 20), roster: roster.map((r) => r.id), firstRun: plans.length === 0, zone, plansRead: { shown: plans.length, total: plansRes.count ?? plans.length } },
   };
 }
 
-/** A player's Practice: only live versions, which RLS holds to their team. The next one is drawn as their own path. */
+/** How many of the newest live plans a player's Practice reads for Past plans. Coming plans are read in full, whatever this says. */
+export const PLAYER_PAST_CAP = 60;
+
+/**
+ * A player's Practice: only live versions of their own team's plans (RLS holds them to the player's teams too). The next one is
+ * drawn as their own path. The coming practices are read first and their plans by practice, so Thursday's plan is on the page
+ * however many plans were published since (audit 1 Dec 2026: one read of the newest 60 versions, across every team, could drop
+ * it). Past plans are the newest live versions, up to PLAYER_PAST_CAP.
+ */
 export async function loadPlayerPracticeHome(teamId: string, playerId: string, now: Date = new Date()): Promise<ChPracticeLoad<ChPlayerPracticeHome>> {
   const sb = await createClient();
-  // PMAC-12: the live versions do not need the team row, so both start at once.
+  const liveVersions = () => practiceTables(sb).from('golf_practice_plan_versions').select('plan_id, version, title, event_id, body, published_at').eq('team_id', teamId).eq('is_live', true);
+  // PMAC-12: none of these needs the team row, so all three start at once. The coming practices start a day back, so one under
+  // way today is in; the window's read drops called-off practices, as the coach's does.
   const teamRead = started(teamBasics(sb, teamId));
-  const liveRead = started(practiceTables(sb).from('golf_practice_plan_versions').select('plan_id, version, title, event_id, body, published_at').eq('is_live', true).order('published_at', { ascending: false }).limit(60));
+  const liveRead = started(liveVersions().order('published_at', { ascending: false }).limit(PLAYER_PAST_CAP));
+  const soonRead = started(sb.from('golf_events').select(EVENT_COLUMNS).eq('team_id', teamId).eq('event_type', 'practice').is('cancelled_at', null).gte('start_time', new Date(now.getTime() - DAY).toISOString()).order('start_time').limit(120));
   const team = await teamRead;
   if (!team) return { status: 'failed' };
   const { zone } = team;
@@ -290,16 +312,34 @@ export async function loadPlayerPracticeHome(teamId: string, playerId: string, n
     chLogServer('practice.home', 'live plans', error, 'practice_plans');
     return { status: 'failed' };
   }
-  const live = (data ?? []) as PracticePlanVersionRow[];
-  const ids = live.map((v) => v.event_id).filter((id): id is string => !!id);
-  const eventsRes = ids.length ? await sb.from('golf_events').select(EVENT_COLUMNS).eq('team_id', teamId).in('id', ids) : { data: [] as EventRow[], error: null };
-  if (eventsRes.error) {
-    chLogServer('practice.home', 'practices', eventsRes.error, 'practice_plans');
+  const soon = await soonRead;
+  if (soon.error) {
+    chLogServer('practice.home', 'coming practices', soon.error, 'practice_plans');
     return { status: 'failed' };
   }
+  const soonEvents = (soon.data ?? []) as EventRow[];
+  const soonLive = await Promise.all(chunks(soonEvents.map((e) => e.id)).map((ids) => liveVersions().in('event_id', ids)));
+  const soonError = soonLive.find((r) => r.error)?.error;
+  if (soonError) {
+    chLogServer('practice.home', 'coming plans', soonError, 'practice_plans');
+    return { status: 'failed' };
+  }
+  // One live version a plan: the coming practices' plans first, then the newest others for Past plans.
+  const byPlan = new Map<string, PracticePlanVersionRow>();
+  for (const v of [...soonLive.flatMap((r) => (r.data ?? []) as PracticePlanVersionRow[]), ...((data ?? []) as PracticePlanVersionRow[])]) if (!byPlan.has(v.plan_id)) byPlan.set(v.plan_id, v);
+  const live = [...byPlan.values()];
+  const inWindow = new Set(soonEvents.map((e) => e.id));
+  const ids = [...new Set(live.map((v) => v.event_id).filter((id): id is string => !!id && !inWindow.has(id)))];
+  const older = await Promise.all(chunks(ids).map((part) => sb.from('golf_events').select(EVENT_COLUMNS).eq('team_id', teamId).in('id', part)));
+  const olderError = older.find((r) => r.error)?.error;
+  if (olderError) {
+    chLogServer('practice.home', 'practices', olderError, 'practice_plans');
+    return { status: 'failed' };
+  }
+  const eventsRes = { data: [...soonEvents, ...older.flatMap((r) => (r.data ?? []) as EventRow[])] };
   // A practice the coach called off is no practice to a player (DF-P-09): its live plan stays until the coach takes it down, so the
   // read drops it here, as Home and Calendar do, and as the plan page reads it as gone.
-  const eventOf = new Map<string, EventRow>((eventsRes.data ?? []).filter((e) => !isCancelled(e)).map((e) => [e.id, e]));
+  const eventOf = new Map<string, EventRow>(eventsRes.data.filter((e) => !isCancelled(e)).map((e) => [e.id, e]));
   const rows = live.flatMap((v) => {
     const e = v.event_id ? eventOf.get(v.event_id) : undefined;
     if (!e) return [];
@@ -337,19 +377,44 @@ const AREA_LABEL: Record<string, string> = { putting: 'Putting', short_game: TER
  * Your drills, then GolfHelm's. A team bank that isn't there yet leaves the library. A read that fails leaves what did
  * read and sets `failed` (GAP-S-28), so the builder says the bank is short instead of drawing it as a short bank.
  */
-async function drillBank(sb: Sb, teamId: string): Promise<{ drills: ChBankDrill[]; failed: boolean }> {
-  const [team, lib] = await Promise.all([
-    practiceTables(sb).from('golf_team_drills').select('id, name, area, kind, minutes').eq('team_id', teamId).is('archived_at', null).order('name').limit(200),
-    sb.from('golf_drills').select('id, title, category, duration_min').order('title').limit(200),
+/** The team drills a plan names, in either layout (main and rain), by id. */
+export function teamDrillIds(body: PlanBodyV2 | null): string[] {
+  if (!body) return [];
+  const ids = new Set<string>();
+  for (const layout of [body.variants.main, body.variants.rain]) {
+    for (const b of layout?.blocks ?? []) {
+      const refs = b.kind === 'team' ? [b.drill] : b.kind === 'stations' ? b.stations.map((st) => st.drill) : [];
+      for (const r of refs) if (r?.src === 'team') ids.add(r.id);
+    }
+  }
+  return [...ids];
+}
+
+/**
+ * The bank is read whole, a page at a time (audit 1 Dec 2026: it stopped at 200 drills unsaid). A plan's archived team drills
+ * come with it as `source: 'Archived'`: the slot still names its drill (RULES R8: never "not in the bank"), and the bank's lists,
+ * which show Your bank and GolfHelm only, never offer one to pick.
+ */
+async function drillBank(sb: Sb, teamId: string, body: PlanBodyV2 | null = null): Promise<{ drills: ChBankDrill[]; failed: boolean }> {
+  type Own = Pick<TeamDrillRow, 'id' | 'name' | 'area' | 'kind' | 'minutes'>;
+  const named = teamDrillIds(body);
+  const [team, lib, archived] = await Promise.all([
+    fetchAllRowsResult<Own>((from, to) => practiceTables(sb).from('golf_team_drills').select('id, name, area, kind, minutes').eq('team_id', teamId).is('archived_at', null).order('name').order('id').range(from, to)),
+    fetchAllRowsResult<{ id: string; title: string; category: string | null; duration_min: number | null }>((from, to) => sb.from('golf_drills').select('id, title, category, duration_min').order('title').order('id').range(from, to)),
+    named.length ? Promise.all(chunks(named).map((ids) => practiceTables(sb).from('golf_team_drills').select('id, name, area, kind, minutes').eq('team_id', teamId).not('archived_at', 'is', null).in('id', ids))) : Promise.resolve([]),
   ]);
-  const teamFailed = !!team.error && !isPracticeMissing(team.error.code);
+  const teamFailed = !!team.error && !isPracticeMissing(team.error.code ?? null);
+  const archivedError = archived.find((r) => r.error)?.error;
   if (teamFailed) chLogServer('practice.home', 'team drills', team.error, 'practice_plans');
   if (lib.error) chLogServer('practice.home', 'library drills', lib.error, 'practice_plans');
-  const own = team.error ? [] : ((team.data ?? []) as Array<Pick<TeamDrillRow, 'id' | 'name' | 'area' | 'kind' | 'minutes'>>);
+  if (archivedError) chLogServer('practice.home', 'archived drills', archivedError, 'practice_plans');
+  const own = team.error ? [] : (team.data ?? []);
+  const gone = archivedError ? [] : archived.flatMap((r) => (r.data ?? []) as Own[]);
   return {
-    failed: teamFailed || !!lib.error,
+    failed: teamFailed || !!lib.error || !!archivedError,
     drills: [
       ...own.map((d): ChBankDrill => ({ ref: `team:${d.id}`, name: d.name, area: AREA_LABEL[d.area] ?? d.area, kind: d.kind, minutes: d.minutes, source: 'Your bank' })),
+      ...gone.map((d): ChBankDrill => ({ ref: `team:${d.id}`, name: `${d.name} (archived)`, area: AREA_LABEL[d.area] ?? d.area, kind: d.kind, minutes: d.minutes, source: 'Archived', archived: true })),
       ...(lib.error ? [] : (lib.data ?? [])).map((d): ChBankDrill => ({ ref: `lib:${d.id}`, name: d.title, area: LIB_AREA[d.category ?? '']?.area ?? 'Course', kind: LIB_AREA[d.category ?? '']?.kind ?? 'skill', minutes: d.duration_min ?? 15, source: 'GolfHelm' })),
     ],
   };
@@ -357,14 +422,33 @@ async function drillBank(sb: Sb, teamId: string): Promise<{ drills: ChBankDrill[
 
 const SG_NAMES: Record<string, string> = { tee: 'Off the tee', approach: 'Approach', short: TERMS.shortGame.long, putting: 'Putting' };
 
-/** What the helper's card leads with: the team's biggest loss and the next event after this practice. Only what was read; a failed read is a line left out. */
-async function helperFacts(sb: Sb, teamId: string, after: Date, zone: string): Promise<Array<{ lead: string; text: string }>> {
-  const facts: Array<{ lead: string; text: string }> = [];
-  // Best-effort lines: a failed read leaves its line out, and is reported.
+type HelperCtx = Awaited<ReturnType<typeof resolveCoachChatContext>>;
+
+/**
+ * Whether the builder's helper is on: CoachHelm's own switch, globally, for this coach and for the team, as Ask's turn route
+ * checks it (GAP row 18: it was `true` for everyone, so a team with CoachHelm off was offered a helper whose every turn was
+ * refused). Closed when the coach's context or the switch does not read, as the shell's Ask key is.
+ */
+async function helperGate(sb: Sb, teamId: string): Promise<{ on: boolean; ctx: HelperCtx | null }> {
   const ctx = await resolveCoachChatContext(sb).catch((err: unknown) => {
     chLogServer('practice.builder', 'helper context', err, 'practice_plans');
     return null;
   });
+  if (!ctx || ctx.team_id !== teamId) return { on: false, ctx: null };
+  const on = await isCoachHelmEnabledForCoach(ctx.coach_id).then(
+    (gate) => gate.effectivelyEnabled,
+    (err: unknown) => {
+      chLogServer('practice.builder', 'helper switch', err, 'practice_plans');
+      return false;
+    },
+  );
+  return { on, ctx };
+}
+
+/** What the helper's card leads with: the team's biggest loss and the next event after this practice. Only what was read; a failed read is a line left out. */
+async function helperFacts(sb: Sb, teamId: string, after: Date, zone: string, ctx: HelperCtx | null): Promise<Array<{ lead: string; text: string }>> {
+  const facts: Array<{ lead: string; text: string }> = [];
+  // Best-effort lines: a failed read leaves its line out, and is reported.
   if (ctx && ctx.team_id === teamId) {
     const sg = await getTeamStrokesGained((window) => loadTeamStrokesGained(sb, { timezone: ctx.timezone, playerIds: ctx.roster.map((p) => p.id) }, window), { id: ctx.team_id, name: ctx.team_name }, { window: 'last10' }).catch((err: unknown) => {
       chLogServer('practice.builder', 'helper strokes gained', err, 'practice_plans');
@@ -410,10 +494,11 @@ export async function loadPlanForBuilder(planId: string): Promise<{ status: 'rea
   // The team and roster reads answer for a plan that exists, so a null here is a failed read, not a removed plan.
   if (!team || !roster) return { status: 'failed' };
   const start = new Date(event.start_time);
-  const helperOn = true;
+  const helper = await helperGate(sb, row.team_id);
+  const helperOn = helper.on;
   const [bank, facts, coaches, filed] = await Promise.all([
-    drillBank(sb, row.team_id),
-    helperOn ? helperFacts(sb, row.team_id, start, team.zone) : Promise.resolve([]),
+    drillBank(sb, row.team_id, body),
+    helperOn ? helperFacts(sb, row.team_id, start, team.zone, helper.ctx) : Promise.resolve([]),
     team.org ? sb.from('golf_coaches').select('full_name').eq('organization_id', team.org) : Promise.resolve({ data: [] as Array<{ full_name: string | null }>, error: null }),
     // A read that fails leaves the default folder; `practice_plan_id` comes with the held migrations, so the column isn't in the generated types yet.
     practiceTables(sb).from('golf_documents').select('folder').eq('practice_plan_id', row.id).maybeSingle(),
