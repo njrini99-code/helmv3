@@ -93,6 +93,13 @@ describe('sendOpsDigest', () => {
       | undefined;
     expect(payload).toMatchObject({ subject: 'New demo request', text: 'someone@school.edu' });
     expect(payload).not.toHaveProperty('html');
+    // No Reply-To unless the caller asks for one: the digest and alerts never had one.
+    expect(payload).not.toHaveProperty('replyTo');
+  });
+
+  it('sendOpsAlert passes a Reply-To through when one is given (a Clubhouse suggestion replies to its sender)', async () => {
+    await sendOpsAlert({ subject: 'Suggestion', text: 't', replyTo: 'coach@school.edu' });
+    expect(mocks.send).toHaveBeenCalledWith(expect.objectContaining({ replyTo: 'coach@school.edu' }));
   });
 
   it('sendOpsAlert skips with the same fail-soft contract when unconfigured', async () => {

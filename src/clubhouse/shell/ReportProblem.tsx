@@ -12,8 +12,11 @@ import { sectionTitle } from './section-switch';
 
 type Phase = 'idle' | 'sending' | 'failed' | 'offline';
 
-/** Where focus goes when the menu or sheet that opened this one has shut: the desk's account key, else the phone's section title. */
-function backToAccount(): HTMLElement | null {
+/**
+ * Where focus goes when the menu or sheet that opened this one has shut: the desk's account key, else the phone's section
+ * title. Send a suggestion (SendSuggestion.tsx) opens from the same places and shares it.
+ */
+export function backToAccount(): HTMLElement | null {
   const key = Array.from(document.querySelectorAll<HTMLElement>('.ch-root .ch-identity')).find((el) => el.offsetParent !== null);
   return key ?? sectionTitle();
 }

@@ -1112,6 +1112,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-11-29-handoff-waits-for-page.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-29-pixel-baselines-time.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-01-report-problem.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-01-send-suggestion.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/LOOK.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/MOTION.md` | current | - | - | - | - |
@@ -1295,6 +1296,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-11-28-signals-forget-on-sign-out.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-01-report-problem.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-01-send-suggestion.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-02-keyless-keydown.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-02-lcp-landing-page.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CHANGELOG.md` | current | - | - | - | - |
@@ -2408,6 +2410,7 @@ them would bury everything above.
 | `docs/clubhouse/phone/round-card.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/rounds.md` | current | - | - | yes | - |
 | `docs/clubhouse/phone/section-strip.md` | current | - | - | - | - |
+| `docs/clubhouse/phone/send-suggestion.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/settings.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/shell-gestures.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/staff-invite.md` | current | - | - | - | - |

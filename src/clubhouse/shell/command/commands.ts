@@ -1,7 +1,8 @@
-import { ChartColumn, Flag, GraduationCap, Medal, Megaphone, MessageSquarePlus, MessageSquareWarning, CalendarPlus, Sparkles, Trophy, type LucideIcon } from 'lucide-react';
+import { ChartColumn, Flag, GraduationCap, Medal, Megaphone, Lightbulb, MessageSquarePlus, MessageSquareWarning, CalendarPlus, Sparkles, Trophy, type LucideIcon } from 'lucide-react';
 import { activeNavItem, CH_SETTINGS_ITEM, navFor, rebuiltHref, type ChNavFeatures, type ChNavItem, type ChRole } from '../nav';
 import { letterFor } from './shortcuts';
 import { openReportProblem } from '../report-open';
+import { openSendSuggestion } from '../suggestion-open';
 import { zoneFormat } from '../../lib/zone-format';
 
 export type ChCmdGroup = 'recent' | 'goto' | 'people' | 'events' | 'actions';
@@ -92,7 +93,7 @@ export function actionsFor(role: ChRole): ChCommand[] {
 
 /**
  * What the palette does in place rather than by going somewhere, for every role: Report a problem (CH-1912), which opens
- * the shell's report sheet (shell/ReportProblem.tsx). Kept out of `buildCommands`, whose rows are all addresses.
+ * the shell's report sheet (shell/ReportProblem.tsx), and Send a suggestion (CH-1913, shell/SendSuggestion.tsx). Kept out of `buildCommands`, whose rows are all addresses.
  */
 export function shellActions(): ChCommand[] {
   return [
@@ -105,6 +106,16 @@ export function shellActions(): ChCommand[] {
       icon: MessageSquareWarning,
       detail: 'Help',
       keywords: ['bug', 'broken', 'wrong', 'error', 'issue', 'feedback', 'not working', 'support'],
+    },
+    {
+      id: 'action:send-suggestion',
+      group: 'actions',
+      label: 'Send a suggestion',
+      href: '',
+      run: openSendSuggestion,
+      icon: Lightbulb,
+      detail: 'Help',
+      keywords: ['suggest', 'idea', 'feedback', 'feature', 'request', 'improve', 'wish'],
     },
   ];
 }

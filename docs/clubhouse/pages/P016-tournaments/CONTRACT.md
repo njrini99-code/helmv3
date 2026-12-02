@@ -198,8 +198,8 @@ whole of it today; the live round's outbox (5L.8.5) adds its own.
 | 160781 | CH-16981 | `LINEUP_BUILDER_THE_ROSTER_IS_OVER_ITS` | Lineup builder: the roster is over its limit (F-05) |
 
 From the shell (P001): 10701 CH-1901, 10702 CH-1902, 10703 CH-1903,
-10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10707 CH-1912, 10790 CH-1990,
-10791 CH-1991.
+10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10707 CH-1912, 10708 CH-1913,
+10790 CH-1990, 10791 CH-1991.
 
 ## 08 — Permission / authorization
 
