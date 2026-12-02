@@ -389,9 +389,16 @@ Business rules Q1-Q16: `docs/clubhouse/pages/P009-qualifiers/RULES.md`.
   required) overlay the round on the board only; `golf_rounds` is untouched.
 - All three stores come from held `20261202090000`; until it is applied every
   read returns "missing" and the board ranks as before.
-- Not changed: `golf_readable_round_ids()` still lets a teammate read another
-  player's holes and shots through RLS (audit P2 12); the narrowing plan is in
-  the PR, not in a migration.
+- Teammate reads (owner decision Q6, 2026-12-02; held `20261202140000`, apply
+  after `20261202120200`, app first): a player gets score and place only from a
+  teammate's rounds. The migration takes the teammate branch out of
+  `golf_rounds_select`, `golf_readable_round_ids()` (holes, shots) and the
+  stats cache. A player's board reads `golf_qualifier_board_rounds(uuid[])`
+  (the board's round columns, completed non-test rounds of the caller's active
+  teams, at most 200 ids) through `src/lib/golf/teammate-round-reads.ts`;
+  until the function exists (PGRST202 / 42883) it falls back to the table, and
+  any other error is a failed rounds read. Coaches read `golf_rounds` as before.
+  pgTAP: `supabase/tests/rls/golf_teammate_reads_narrow.sql`.
 
 ## Known Risk Areas
 
@@ -410,8 +417,9 @@ Business rules Q1-Q16: `docs/clubhouse/pages/P009-qualifiers/RULES.md`.
   - The remove-with-round guard runs as its owner and covers every unfinished
     round.
   - `anon` loses its grants on three qualifier tables.
-  Players can also read teammates' `golf_holes` through RLS; showing only
-  their own cards is a screen choice (D-36).
+  Players could also read teammates' `golf_holes` through RLS; showing only
+  their own cards is a screen choice (D-36). Held `20261202140000` (Q6) closes
+  that read in the database.
 - Leaderboard totals can drift if entry stats are updated outside round submission.
   The aggregate refresh must check both its source read and affected-row write;
   an error-free zero-row PostgREST update is still a failure that must be logged.

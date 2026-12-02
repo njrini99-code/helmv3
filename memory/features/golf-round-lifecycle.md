@@ -167,6 +167,12 @@ separate `recordWorkflow` calls directly in `golf.ts`.
 
 Use `memory/context/golfhelm-database.md` for exact columns.
 
+Who reads a round (owner decision Q6, 2026-12-02, held `20261202140000`): the player reads their own rounds, holes,
+shots and stats-cache row; the team's coaches read the team's. A teammate gets score and place only, through the
+column-limited readers `golf_qualifier_board_rounds(uuid[])` and `golf_teammate_round_totals(uuid[])`
+(`src/lib/golf/teammate-round-reads.ts`, which falls back to the table only while the functions are missing). Never
+add a player-session read of another player's `golf_rounds`, `golf_holes`, `golf_shots` or `golf_player_stats_cache`.
+
 ## Business Rules
 
 - Back-nine start and failed reads (2026-10-17): a 9-hole back-nine start from
