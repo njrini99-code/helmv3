@@ -19,10 +19,15 @@ interface Snapshot {
 }
 
 const storeKey = (planId: string) => `ch-prc-draft-${planId}`;
-/** Kept for a tab that goes offline; reading or writing it can throw in a private window, and the plan still works without it. */
-const remember = (planId: string, s: Snapshot) => {
+/**
+ * This tab's copy of edits no save has landed yet, with the server version they were made on. Kept on every edit, not only
+ * offline: a reload or a Back 150 ms after typing used to lose the edit before the 800 ms save ran (staging walkthrough, 1 Dec 2026).
+ * Session storage, so it stays in this tab and never outlives it on a shared device. Reading or writing it can throw in a private
+ * window, and the plan still works without it.
+ */
+const remember = (planId: string, s: Snapshot, base: number) => {
   try {
-    window.sessionStorage.setItem(storeKey(planId), JSON.stringify(s));
+    window.sessionStorage.setItem(storeKey(planId), JSON.stringify({ base, snapshot: s }));
   } catch {
     /* no storage: the edit stays in memory */
   }
@@ -34,10 +39,20 @@ const forget = (planId: string) => {
     /* nothing to clear */
   }
 };
-export function restoredDraft(planId: string): Snapshot | null {
+/**
+ * The edits this tab kept for the plan, when they were made on the version the server still has. A copy made on another version is
+ * dropped: a save landed since, and restoring it would overwrite that one.
+ */
+export function restoredDraft(planId: string, version: number): Snapshot | null {
   try {
     const raw = window.sessionStorage.getItem(storeKey(planId));
-    return raw ? (JSON.parse(raw) as Snapshot) : null;
+    if (!raw) return null;
+    const kept = JSON.parse(raw) as { base?: unknown; snapshot?: Snapshot };
+    if (kept.base !== version || !kept.snapshot) {
+      forget(planId);
+      return null;
+    }
+    return kept.snapshot;
   } catch {
     // No storage, or a kept draft that doesn't parse: the plan opens as the server has it.
     return null;
@@ -49,13 +64,14 @@ export function restoredDraft(planId: string): Snapshot | null {
  * Offline keeps the plan in this tab and saves on reconnect (CH-13084); three failures in a row ask (CH-13080). A kept suggestion's Why goes to the coach-only
  * column through the draft save, so it never reaches the body a player reads. `preview`: nothing reaches a server.
  */
-export function useAutosave({ planId, version, snapshot, folder = 'Practice plans', preview = false }: { planId: string; version: number; snapshot: Snapshot; folder?: string; preview?: boolean }) {
+export function useAutosave({ planId, version, snapshot, folder = 'Practice plans', preview = false, dirty = false }: { planId: string; version: number; snapshot: Snapshot; folder?: string; preview?: boolean; dirty?: boolean }) {
   const [status, setStatus] = useState<SaveStatus>('saved');
   // Why the last save failed, in the action's own words ("A block names a group that isn't in this plan"), so the head can say it.
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
   const latest = useRef(snapshot);
-  const saved = useRef(JSON.stringify(snapshot));
-  const savedWhy = useRef(JSON.stringify(snapshot.why));
+  // `dirty`: the plan as loaded is not what the server holds (the loader repaired it), so the first pass saves it.
+  const saved = useRef(dirty ? '' : JSON.stringify(snapshot));
+  const savedWhy = useRef(dirty ? '' : JSON.stringify(snapshot.why));
   const versionRef = useRef(version);
   const inFlight = useRef<Promise<void> | null>(null);
   const tries = useRef(0);
@@ -69,7 +85,7 @@ export function useAutosave({ planId, version, snapshot, folder = 'Practice plan
       const json = JSON.stringify(snap);
       if (json === saved.current) return setStatus('saved');
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        remember(planId, snap);
+        remember(planId, snap, versionRef.current);
         return setStatus('offline');
       }
       setStatus('saving');
@@ -118,7 +134,18 @@ export function useAutosave({ planId, version, snapshot, folder = 'Practice plan
 
   const json = JSON.stringify(snapshot);
   useEffect(() => {
-    if (preview || json === saved.current) return;
+    if (preview) return;
+    if (json === saved.current) {
+      // An edit undone before its save ran: nothing is pending, so "Saving…" must not stay (audit 1 Dec 2026, P3).
+      if (timer.current != null) window.clearTimeout(timer.current);
+      timer.current = null;
+      if (!inFlight.current) {
+        forget(planId);
+        setStatus((s) => (s === 'saving' ? 'saved' : s));
+      }
+      return;
+    }
+    remember(planId, latest.current, versionRef.current);
     setStatus('saving');
     if (timer.current != null) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void run(), DEBOUNCE_MS);
@@ -130,15 +157,37 @@ export function useAutosave({ planId, version, snapshot, folder = 'Practice plan
   useEffect(() => {
     if (preview) return;
     const online = () => void run();
+    // Leaving the page (reload, close, a switch away on a phone) starts the pending save now rather than in 800 ms. The tab's copy
+    // is already kept, so an edit the save can't finish in time comes back when the plan opens again (restoredDraft).
+    const leaving = () => {
+      if (JSON.stringify(latest.current) === saved.current) return;
+      remember(planId, latest.current, versionRef.current);
+      if (timer.current != null) window.clearTimeout(timer.current);
+      void run();
+    };
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') leaving();
+    };
     window.addEventListener('online', online);
-    return () => window.removeEventListener('online', online);
-  }, [preview, run]);
+    window.addEventListener('pagehide', leaving);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      window.removeEventListener('online', online);
+      window.removeEventListener('pagehide', leaving);
+      document.removeEventListener('visibilitychange', hidden);
+    };
+  }, [preview, run, planId]);
 
-  /** Back and Publish wait for what's pending, for up to 2 seconds. Offline, Back leaves and the tab keeps the plan. */
-  const flush = useCallback(async (): Promise<number> => {
+  /**
+   * Back and Publish wait for what's pending, for up to 2 seconds. `ok` is whether the server now has exactly what this tab shows:
+   * false after a failed, offline or stale save, or one still running when the wait ran out. Publish refuses on false, because the
+   * server would publish the last body that did save (audit 1 Dec 2026, P1). Offline, Back leaves and the tab keeps the plan.
+   */
+  const flush = useCallback(async (): Promise<{ ok: boolean; version: number }> => {
     if (timer.current != null) window.clearTimeout(timer.current);
-    if (!preview) await Promise.race([run(), new Promise((done) => window.setTimeout(done, 2000))]);
-    return versionRef.current;
+    if (preview) return { ok: true, version: versionRef.current };
+    await Promise.race([run(), new Promise((done) => window.setTimeout(done, 2000))]);
+    return { ok: !inFlight.current && JSON.stringify(latest.current) === saved.current, version: versionRef.current };
   }, [preview, run]);
 
   const retry = useCallback(() => {

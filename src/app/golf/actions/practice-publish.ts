@@ -8,6 +8,8 @@ import { changeLines, diffVersions, parsePlanBody, parseVersionBody, pathFor, va
 import { practiceRpc, practiceTables } from '@/lib/golf/practice-db';
 import { fanOutPracticePlan, type PracticeNotice } from '@/lib/golf/practice-fanout';
 import { isPracticeMissing, practiceErrorOf } from '@/lib/golf/practice-errors';
+import { loadTeamZone } from '@/clubhouse/data/season';
+import { getValidTimezone } from '@/lib/calendar/timezone';
 import type { PracticeResult } from './practice-plans';
 
 const when = (iso: string, zone: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...opts, timeZone: zone }).format(new Date(iso));
@@ -47,9 +49,12 @@ async function publishPracticePlanImpl(input: { planId: string; expectedVersion:
   if (!plan) return { success: false, error: 'That plan is gone.', code: 'CH-17002' };
   const body = parsePlanBody(plan.body);
   if (!body) return { success: false, error: 'This plan was saved in a newer form.', code: 'CH-17201' };
-  const { data: event } = plan.event_id ? await sb.from('golf_events').select('start_time, end_time, team_id').eq('id', plan.event_id).maybeSingle() : { data: null };
-  const { data: team } = event ? await sb.from('golf_teams').select('timezone').eq('id', event.team_id).maybeSingle() : { data: null };
-  const zone = team?.timezone ?? 'America/New_York';
+  const { data: event, error: eventError } = plan.event_id ? await sb.from('golf_events').select('start_time, end_time, team_id').eq('id', plan.event_id).maybeSingle() : { data: null, error: null };
+  // Without the practice there is no start to time the notices and the What changed lines from: nothing is published on a guess.
+  if (eventError) return { success: false, error: 'Couldn’t publish the plan. Nothing was sent.', code: 'CH-17002' };
+  // The team's clock is the settings zone every Practice loader reads (loadTeamZone): golf_teams.timezone is never written, so
+  // every team published as New York and a Pacific 3 PM practice went out as 6:00 PM (audit 1 Dec 2026, P1).
+  const zone = event ? await loadTeamZone(sb, event.team_id, 'practice.publish') : getValidTimezone(null);
   const eventStart = event ? new Date(event.start_time) : new Date();
   const check = validatePlan(body, { eventStart, eventEnd: event?.end_time ? new Date(event.end_time) : undefined, zone });
   if (check.errors.length) return { success: false, error: check.errors.length === 1 ? check.errors[0]!.message : `Fix ${check.errors.length} problems to publish.`, code: check.errors.some((e) => e.code === 'CH-17116') ? 'CH-17116' : 'CH-17115' };
@@ -78,7 +83,7 @@ async function publishPracticePlanImpl(input: { planId: string; expectedVersion:
     after(() => fanOutPracticePlan(plan.id, row.published_version, row.first_publish ? 'published' : 'updated', notices));
   }
   // Clubhouse addresses: the old Fairway ones only redirect now (GAP-R-14).
-  revalidatePath('/golf/dashboard/team-hub');
+  revalidatePath('/golf/dashboard/team');
   return { success: true, version: row.published_version, recipients: recipients.length, documentId: row.document_id, firstPublish: row.first_publish };
 }
 
@@ -96,7 +101,7 @@ async function takeDownPracticePlanImpl(input: { planId: string; expectedVersion
     after(() => fanOutPracticePlan(input.planId, row.plan_version, 'taken_down', notices));
   }
   // Clubhouse addresses: the old Fairway ones only redirect now (GAP-R-14).
-  revalidatePath('/golf/dashboard/team-hub');
+  revalidatePath('/golf/dashboard/team');
   return { success: true };
 }
 

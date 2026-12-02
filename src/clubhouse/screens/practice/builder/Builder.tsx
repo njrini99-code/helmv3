@@ -4,7 +4,7 @@ import { RefreshNotice } from '../../../ui/RefreshNotice';
 import { FAILURE_COPY } from '../../../ui/Notices';
 import { ArrowDown, ArrowUp, ChevronRight, Copy, Flag, Coffee, LayoutGrid, Ellipsis, Plus, Printer, ShipWheel, Trash2, User, Users, type LucideIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { updateGolfEvent } from '@/app/golf/actions/calendar-events';
 import { deletePracticePlan } from '@/app/golf/actions/practice-plans';
 import { publishPracticePlan } from '@/app/golf/actions/practice-publish';
@@ -36,7 +36,7 @@ import { PracticePlanSheet } from '../../coachhelm/plan/sheet/PracticePlanSheet'
 import { toSheetModel } from '../../coachhelm/plan/sheet/plan-sheet-model';
 import { addBlock, addGroup, askWords, takeAskPicks, BLOCK_KINDS, blockDaySegs, blockSub, blocksOf, clockFor, drillSlots, fmtMinutes, ghostsFrom, keepGhost, keyOfDrill, makeBlock, moveBlock, movePlayer, patchBlock, refOf, removeBlock, removeGroup, ribbon, setSlotDrill, splitGroups, STEPS, totalOf, type BuilderStep, type DayKind, type Ghost } from './builder-model';
 import { BankList, BlockFields, kindLabel, NewDrillSheet } from './Sheets';
-import { restoredDraft, useAutosave } from './useAutosave';
+import { restoredDraft, useAutosave, type SaveStatus } from './useAutosave';
 import { DayLegend, DayStrip, type DaySeg } from '../DayStrip';
 
 const HelperSession = lazy(() => import('./HelperSession'));
@@ -62,6 +62,18 @@ type HelperState = { k: 'idle' } | { k: 'running'; request: string } | { k: 'gho
  */
 /** A publish waits this long with an Undo before anything is written or sent: the ten seconds every Undo window gives (NP-06). */
 const PUBLISH_HOLD_MS = CH_TOAST_ACTION_MS;
+
+const PUBLISH_UNSAVED = 'Your latest changes haven’t saved yet, so nothing was published. Wait for Saved, then publish.';
+/**
+ * Why Publish is held by the save, in one line; null when the save doesn't hold it. A save still running doesn't hold it: Publish
+ * waits for it (flush), and refuses with PUBLISH_UNSAVED only if it still hasn't landed.
+ */
+export function publishHeldLine(status: SaveStatus): string | null {
+  if (status === 'failed') return 'Your latest changes didn’t save, so Publish would send an older plan. Try the save again first.';
+  if (status === 'offline') return 'You’re offline. Publish once you’re back online and the plan has saved.';
+  if (status === 'stale') return 'Another coach changed this plan. Load the latest, then publish.';
+  return null;
+}
 
 const zonedClock = (iso: string, zone: string) => formatWith(new Date(iso), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: zone });
 const zonedDate = (iso: string, zone: string) => isoDay(iso, zone);
@@ -106,18 +118,18 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   const [saidLine, setSaidLine] = useState<string | null>(null);
 
   const snapshot = useMemo(() => ({ title, step, body, why }), [title, step, body, why]);
-  const save = useAutosave({ planId: data.planId, version: data.version, snapshot, folder: data.folder ?? undefined, preview: previewing });
+  const save = useAutosave({ planId: data.planId, version: data.version, snapshot, folder: data.folder ?? undefined, preview: previewing, dirty: !!data.repaired });
 
   // An offline tab's edits come back when it returns (S-PRC.bld-save-status).
   useEffect(() => {
     if (previewing) return;
-    const kept = restoredDraft(data.planId);
+    const kept = restoredDraft(data.planId, data.version);
     if (!kept) return;
     setBody(kept.body);
     setWhy(kept.why);
     setTitle(kept.title);
     setRestored(true);
-  }, [data.planId, previewing]);
+  }, [data.planId, data.version, previewing]);
 
   const blocks = blocksOf(body);
   const total = totalOf(body);
@@ -236,31 +248,56 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   };
 
   /* Publish. */
-  const peopleLine = `${plural(body.players.length, 'player')} and ${plural(data.coaches.length, 'coach', 'coaches')}`;
+  // Only players are told: the publish writes no coach notifications, so the count never names coaches (staging walkthrough, 1 Dec 2026).
+  const peopleLine = plural(body.players.length, 'player');
   const republish = data.status === 'published';
   const publishLabel = republish ? 'Republish' : 'Publish';
   const [tell, setTell] = useState(true);
   const diff = useMemo(() => (republish && data.liveBody ? diffVersions(data.liveBody, body, new Date(data.start), data.zone) : null), [republish, data.liveBody, body, data.start, data.zone]);
   const affectedNames = useMemo(() => (diff?.affected ?? []).map((p) => data.roster.find((r) => r.id === p)?.name.split(' ')[0] ?? 'A player').join(', '), [diff, data.roster]);
+  // A save that didn't land holds Publish: the server would publish the last body that did save, not what the coach sees (audit 1 Dec 2026, P1).
+  const publishHeld = publishHeldLine(save.status);
+  // One hold at a time: a second press while one runs is ignored, so a double tap never starts two (staging walkthrough, 1 Dec 2026).
+  const holding = useRef(false);
   const doPublish = async () => {
     if (previewing) return setConfirm(false);
+    if (holding.current) return;
+    if (publishHeld) return setPublishError(publishHeld);
+    holding.current = true;
     setPublishing(true);
     setPublishError(null);
+    let held = false;
     try {
-      const expectedVersion = await save.flush();
+      const flushed = await save.flush();
+      if (!flushed.ok) {
+        setPublishError(PUBLISH_UNSAVED);
+        return;
+      }
+      const expectedVersion = flushed.version;
       setConfirm(false);
+      held = true;
       // The 8 second hold: nothing is written or sent until it runs out, so Undo, or closing the page, leaves the draft as it was.
       toast({
         title: `${publishLabel === 'Publish' ? 'Publishing' : 'Republishing'} in ${PUBLISH_HOLD_MS / 1000} seconds`,
         body: republish ? (tell && diff && !diff.wordingOnly ? `${plural(diff.affected.length, 'player')} hear when it goes.` : 'No one will be notified.') : `${peopleLine} hear when it goes.`,
         holdMs: PUBLISH_HOLD_MS,
-        action: { label: 'Undo', run: () => toast({ title: 'Not published. Nobody was told.' }) },
-        onExpire: () => void commitPublish(expectedVersion),
+        action: {
+          label: 'Undo',
+          run: () => {
+            holding.current = false;
+            toast({ title: 'Not published. Nobody was told.' });
+          },
+        },
+        onExpire: () => void commitPublish(expectedVersion).finally(() => {
+          holding.current = false;
+        }),
       });
     } catch (err) {
+      held = false;
       chReport(err, { surface: 'practice.builder', action: 'practice.publish', severity: 'high' });
       setPublishError('Couldn’t publish the plan. Nothing was sent.');
     } finally {
+      if (!held) holding.current = false;
       setPublishing(false);
     }
   };
@@ -488,7 +525,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
             </div>
             <span className="ch-prc-gb__s">Suggested</span>
             {g.why?.routine ? (
-              <p>{g.block.note || 'Routine. No claim.'}</p>
+              <p>{g.why.note || g.block.note || 'Routine. No claim.'}</p>
             ) : g.why?.because ? (
               <p>
                 <b>Because</b> {g.why.because}
@@ -819,16 +856,16 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
             <Button data-ctl="CTL-P017-088" variant="ghost" onClick={() => setConfirm(false)}>
               Not yet
             </Button>
-            <Button data-ctl="CTL-P017-089" variant="primary" busy={publishing} onClick={() => void doPublish()}>
-              {data.status === 'published' ? 'Republish' : `Publish to ${plural(body.players.length + data.coaches.length, 'person', 'people')}`}
+            <Button data-ctl="CTL-P017-089" variant="primary" busy={publishing} disabled={!!publishHeld} onClick={() => void doPublish()}>
+              {data.status === 'published' ? 'Republish' : `Publish to ${peopleLine}`}
             </Button>
           </>
         }
       >
         <div className="ch-prc-confirm">
-          {publishError && (
+          {(publishError ?? publishHeld) && (
             <p className="ch-prc-new__err" role="alert">
-              {publishError}
+              {publishError ?? publishHeld}
             </p>
           )}
           {republish && diff ? (

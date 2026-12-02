@@ -138,4 +138,9 @@ export interface ChBuilderData {
   helperOn: boolean;
   /** What the helper's card leads with, from this request's reads; only what was read. */
   facts: Array<{ lead: string; text: string }>;
+  /**
+   * The load changed the stored plan: departed players taken off, or CoachHelm's reasoning lifted out of a player-facing note
+   * (audit 1 Dec 2026). The builder saves it at once, so a publish never re-checks the stored body that the save refuses.
+   */
+  repaired?: boolean;
 }

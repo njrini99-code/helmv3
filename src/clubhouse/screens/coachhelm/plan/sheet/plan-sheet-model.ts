@@ -98,7 +98,10 @@ export function toSheetModel(input: { body: PlanBodyV2; why?: Record<string, Pla
       if (pairings.length) base.who = pairings.map((p) => ({ letter: letterOf(body.groups.find((g) => p.players.every((x) => g.players.includes(x)))?.id ?? ''), text: `Tee +${p.teeMin}` }));
     }
     if (why && !why.routine && why.because) return [{ ...base, why: why.because }];
+    // CoachHelm's reasoning for a block lives in the coach-only `why.note`, never in the note players read (audit 1 Dec 2026, P0).
+    if (why?.note) return [{ ...base, why: why.note }];
     // A routine block makes no claim, and its note is why it's there: the coach's copy draws it as the Why (S-ASK.full-plan).
+    // Drafts saved before the move still carry it in `note`; the builder lifts it into `why.note` on load (liftHelperNotes).
     if (copy === 'coach' && why?.routine && b.note && b.kind !== 'course' && b.kind !== 'stations') return [{ ...base, detail: 'place' in b ? b.place : '', why: b.note }];
     return [base];
   });

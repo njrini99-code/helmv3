@@ -123,7 +123,9 @@ export function BlockFields({ block, body, onChange, onRemove }: { block: PlanBl
         <label className="ch-field__label" htmlFor={`${id}-n`}>
           Note <span className="ch-field__opt">Optional</span>
         </label>
-        <textarea id={`${id}-n`} className="ch-textarea" rows={2} maxLength={280} value={block.note} onChange={(e) => set({ note: e.target.value })} />
+        <textarea id={`${id}-n`} className="ch-textarea" rows={2} maxLength={280} value={block.note} aria-describedby={`${id}-nh`} onChange={(e) => set({ note: e.target.value })} />
+        {/* A block's note is in every player's copy (audit 1 Dec 2026, P0). */}
+        <span id={`${id}-nh`} className="ch-field__help">Players see this.</span>
       </div>
       {onRemove && (
         <Button data-ctl="CTL-P017-099" variant="ghost" leftIcon={Trash2} onClick={onRemove}>

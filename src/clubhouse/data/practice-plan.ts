@@ -15,7 +15,11 @@ import type { PrintDrill } from '../screens/practice/PrintStudio';
 /** What a coach's plan page draws around the sheet. */
 export interface CoachPlanExtras {
   status: ChPlanStatus;
+  /** The plan's team: the route checks it is the coach's active team (audit 1 Dec 2026, P1). */
+  teamId: string;
   body: PlanBodyV2;
+  /** What players have now (the live version), for Run; null when not published or it wouldn't read. */
+  liveBody: PlanBodyV2 | null;
   start: Date | null;
   zone: string;
 }
@@ -114,13 +118,14 @@ export async function loadCoachPlan(planId: string): Promise<PlanPageLoad> {
   const zone = ctx.zone;
   const [{ format, failed: formatFailed }, live] = await Promise.all([
     readFormat(sb, ctx.event.team_id),
-    row.status === 'published' && row.published_version != null ? practiceTables(sb).from('golf_practice_plan_versions').select('published_at').eq('plan_id', planId).eq('version', row.published_version).maybeSingle() : Promise.resolve({ data: null, error: null }),
+    row.status === 'published' && row.published_version != null ? practiceTables(sb).from('golf_practice_plan_versions').select('published_at, body').eq('plan_id', planId).eq('version', row.published_version).maybeSingle() : Promise.resolve({ data: null, error: null }),
   ]);
   // When the plan went out is decoration on a plan known to be published (the plan row says so). Unread, the sheet says "Published"
   // with no time, which is still true; it never falls back to "Draft".
   if (live.error) chLogServer('practice.plan', 'published at', live.error, 'practice_plans');
-  const publishedAt = live.error ? null : ((live.data as { published_at: string } | null)?.published_at ?? null);
-  const coach: CoachPlanExtras = { body, zone, start: new Date(ctx.event.start_time), status: { planId, title: row.title ?? 'Practice plan', version: row.version, status: row.status === 'published' ? 'published' : 'draft', edited: editedAfterPublish(row), seen } };
+  const liveRow = live.error ? null : (live.data as { published_at: string; body: unknown } | null);
+  const publishedAt = liveRow?.published_at ?? null;
+  const coach: CoachPlanExtras = { teamId: row.team_id, body, liveBody: liveRow ? parseVersionBody(liveRow.body) : null, zone, start: new Date(ctx.event.start_time), status: { planId, title: row.title ?? 'Practice plan', version: row.version, status: row.status === 'published' ? 'published' : 'draft', edited: editedAfterPublish(row), seen } };
   return { status: 'ready', coach, formatFailed, plan: toSheetModel({ body, why: (row.coach_why ?? {}) as Record<string, PlanWhy>, title: row.title ?? 'Practice plan', team: ctx.team?.name ?? '', start: new Date(ctx.event.start_time), end: ctx.event.end_time ? new Date(ctx.event.end_time) : null, zone, coaches: ctx.coaches, names: ctx.names, state: stateWord(row, zone, publishedAt), format }, 'coach') };
 }
 
