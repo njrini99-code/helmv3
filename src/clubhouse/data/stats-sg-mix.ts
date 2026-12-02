@@ -49,6 +49,8 @@ export interface ChSgSourceRead {
   /** The rounds whose estimated strokes gained was taken out (only under `exclude`). */
   dropped: ReadonlySet<string>;
   error: boolean;
+  /** Holes with a usable shot, per round that has any (S3). A dropped round with an entry was tracked on too few holes. */
+  tracked?: ReadonlyMap<string, number>;
 }
 
 /** How a strokes gained figure's rounds split. Both zero when it rests on no round. */

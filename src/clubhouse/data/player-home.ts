@@ -208,7 +208,7 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
     today: wk.todayEvents.map((e) => withChange(coachOnlyOut(e), changes.byEvent)),
     weekNote: wk.weekNote,
     after: wk.after ? coachOnlyOut(wk.after) : null,
-    latest: { rounds: sgAsCounted(latest.rounds, roundsRes.rounds), error: roundsRes.error, holesError: latest.holesError },
+    latest: { rounds: sgAsCounted(latest.rounds, roundsRes.rounds, roundsRes.sgEarly), error: roundsRes.error, holesError: latest.holesError },
     scoring: { points, error: roundsRes.error },
     sgPerRound: sg?.total ?? null,
     ...(roundsRes.sgUnknown ? { sgBasisUnknown: true as const } : {}),

@@ -105,8 +105,13 @@ still use `getPlayerStatsDashboardBundle`.
   keeps its score and counts in scoring; under `exclude` its strokes gained is
   dropped, so it does not count toward the strokes gained averages or the
   three-round minimum. App layer only; the SQL function is unchanged.
-  `loadMeasuredRounds` also returns `tracked` (holes per round) for a future
-  "tracked N of 18" label (not drawn yet).
+  `loadMeasuredRounds` also returns `tracked` (holes per round). Owner
+  decision, 2 Dec 2026: a round card whose strokes gained was left out for
+  coverage shows a "Tracked N of 18" (or "of 9") chip beside its SG (Coach
+  Home's latest rounds, Player Home's latest round; `sgAsCounted` sets
+  `sgTracked`), and when the measured-rounds read failed an "SG basis
+  unknown" chip sits beside the SG figure on Coach Home's leaderboard, Roster
+  and Player Home (`sgBasisUnknown`). Both use the shared `ui/Badge`.
 - **S4, par-3 tee shot is Approach** in the SQL functions (held migrations
   `20261202120000` and recompute `20261202120100`). The owner approved the fix
   as written on 2 Dec 2026; the team is told beforehand that the Off the tee /

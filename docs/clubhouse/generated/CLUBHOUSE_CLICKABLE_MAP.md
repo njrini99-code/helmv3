@@ -157,9 +157,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/CoachLatest.tsx`
 
-- CTL-P002-004 46 `button` "Previous round" (button, onClick)
-- CTL-P002-005 52 `button` "Next round" (button, onClick)
-- CTL-P002-006 94 `Button` "{Open recap|{firstName}’s stats}" (button, href)
+- CTL-P002-004 47 `button` "Previous round" (button, onClick)
+- CTL-P002-005 53 `button` "Next round" (button, onClick)
+- CTL-P002-006 101 `Button` "{Open recap|{firstName}’s stats}" (button, href)
 
 ### `src/clubhouse/screens/home/CoachQueue.tsx`
 
@@ -212,18 +212,18 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/LatestRound.tsx`
 
-- CTL-P002-041 90 `IconButton` "Previous round" (button, onClick)
-- CTL-P002-042 91 `IconButton` "Next round" (button, onClick)
-- CTL-P002-043 176 `Button` "Open recap" (button, href)
-- CTL-P002-044 181 `Button` "My stats" (button, href)
-- CTL-P002-045 187 `Button` "{firstName}’s stats" (button, href)
-- CTL-P002-046 206 `button` "{playerName} {join} {score} {fo…" (button, onClick)
+- CTL-P002-041 91 `IconButton` "Previous round" (button, onClick)
+- CTL-P002-042 92 `IconButton` "Next round" (button, onClick)
+- CTL-P002-043 179 `Button` "Open recap" (button, href)
+- CTL-P002-044 184 `Button` "My stats" (button, href)
+- CTL-P002-045 190 `Button` "{firstName}’s stats" (button, href)
+- CTL-P002-046 209 `button` "{playerName} {join} {score} {fo…" (button, onClick)
 
 ### `src/clubhouse/screens/home/Leaderboard.tsx`
 
-- CTL-P002-047 77 `Link` "{name}" (link, href)
-- CTL-P002-048 147 `Button` "Full roster" (button, href)
-- CTL-P002-049 169 `Button` "Invite players" (button, href) CH-2304
+- CTL-P002-047 78 `Link` "{name}" (link, href)
+- CTL-P002-048 148 `Button` "Full roster" (button, href)
+- CTL-P002-049 170 `Button` "Invite players" (button, href) CH-2304
 
 ### `src/clubhouse/screens/home/LiveNowCard.tsx`
 
@@ -296,22 +296,22 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/roster/Roster.tsx`
 
-- CTL-P003-003 447 `Button` "{Keep {firstName}|Keep …" (button, onClick) CH-3501
-- CTL-P003-004 450 `Button` "{Removing…|Remove playe…" (button, onClick) CH-3501
-- CTL-P003-005 539 `Button` "Export" (button, onClick)
-- CTL-P003-006 545 `Button` "Invite players" (button, onClick)
-- CTL-P003-007 599 `Button` "Invite players" (button, onClick) CH-3301
-- CTL-P003-008 605 `Button` "Copy team code" (button, onClick) CH-3301
-- CTL-P003-009 648 `Button` "{Sort: }" (button)
-- CTL-P003-010 779 `button` "{name}" (button, onClick)
-- CTL-P003-011 853 `IconButton` "{Actions for }" (button)
-- CTL-P003-012 865 `Button` "Show everyone" (button, onClick)
-- CTL-P003-013 870 `button` "{{Active|Inactive}|{…}} {name} …" (button, onClick)
-- CTL-P003-014 1030 `Button` "Done" (button, onClick)
-- CTL-P003-015 1037 `Button` "Copy" (button, onClick)
-- CTL-P003-016 1055 `Button` "Share" (button, onClick)
-- CTL-P003-017 1059 `Button` "Copy" (button, onClick)
-- CTL-P003-018 1083 `Button` "Open team settings" (button, href) CH-3304
+- CTL-P003-003 448 `Button` "{Keep {firstName}|Keep …" (button, onClick) CH-3501
+- CTL-P003-004 451 `Button` "{Removing…|Remove playe…" (button, onClick) CH-3501
+- CTL-P003-005 540 `Button` "Export" (button, onClick)
+- CTL-P003-006 546 `Button` "Invite players" (button, onClick)
+- CTL-P003-007 600 `Button` "Invite players" (button, onClick) CH-3301
+- CTL-P003-008 606 `Button` "Copy team code" (button, onClick) CH-3301
+- CTL-P003-009 649 `Button` "{Sort: }" (button)
+- CTL-P003-010 784 `button` "{name}" (button, onClick)
+- CTL-P003-011 858 `IconButton` "{Actions for }" (button)
+- CTL-P003-012 870 `Button` "Show everyone" (button, onClick)
+- CTL-P003-013 875 `button` "{{Active|Inactive}|{…}} {name} …" (button, onClick)
+- CTL-P003-014 1035 `Button` "Done" (button, onClick)
+- CTL-P003-015 1042 `Button` "Copy" (button, onClick)
+- CTL-P003-016 1060 `Button` "Share" (button, onClick)
+- CTL-P003-017 1064 `Button` "Copy" (button, onClick)
+- CTL-P003-018 1088 `Button` "Open team settings" (button, href) CH-3304
 
 ### `src/clubhouse/screens/roster/RosterLeaders.tsx`
 

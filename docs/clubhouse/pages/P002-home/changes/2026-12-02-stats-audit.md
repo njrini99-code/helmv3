@@ -16,7 +16,7 @@ Held items: none
 - Coach Home (leaderboard, form, four parts, team grid, round cards) and Player Home draw strokes gained through the one estimate
   policy (`applySgPolicy`, `stats-common.ts`): a round whose strokes gained was estimated from the scorecard, or that has usable
   shots on fewer than 14 of 18 holes, has none on Home, as on Stats. A failed shots read leaves the figures and sets
-  `sgBasisUnknown` (not drawn yet).
+  `sgBasisUnknown`, drawn as an "SG basis unknown" chip beside the SG figure (owner decision 2 Dec 2026).
 - The shots read runs beside the holes and per-round stats reads: no extra round trip (`home-reads.test.ts`).
 - P3: Last 10's twelve-month floor ends on the team's today (Coach Home's read waits for the zone read beside the roster, same round trip; Player Home's year cut).
 

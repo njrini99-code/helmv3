@@ -14,7 +14,7 @@ Held items: none
 ### Changed
 
 - Roster's strokes gained and legs read rounds through `loadSgRounds` (`stats-common.ts`), so they follow the Stats estimate
-  policy and the 14-of-18-holes coverage rule. A failed shots read sets `sgBasisUnknown` (not drawn yet).
+  policy and the 14-of-18-holes coverage rule. A failed shots read sets `sgBasisUnknown`, drawn as an "SG basis unknown" chip beside the SG figure (owner decision 2 Dec 2026).
 - P3: a player's latest round on a day with two is the later-posted one (`newestFirst`).
 
 ### Why

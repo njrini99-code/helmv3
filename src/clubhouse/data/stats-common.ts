@@ -512,7 +512,7 @@ export async function sgPolicyAtSource<T extends ChRound>(supabase: Supabase, ro
   if (sgPolicy.estimated === 'include') return { rounds: rounds as T[], early: null };
   const measured = await loadMeasuredRounds(supabase, sgHoleRounds(rounds), surface);
   const out = sgCounted(rounds, measured);
-  return { rounds: out.rounds, early: { measured: measured.ids, dropped: out.dropped, error: measured.error } };
+  return { rounds: out.rounds, early: { measured: measured.ids, dropped: out.dropped, error: measured.error, tracked: measured.tracked } };
 }
 
 /**
@@ -530,10 +530,29 @@ export async function applySgPolicy(
   return { rounds: policy.rounds, error: false, sgEarly: policy.early, sgUnknown: !!policy.early?.error };
 }
 
-/** A round card's strokes gained, as the policy left it: a card drawn from the raw rounds never shows an estimate the figures dropped. */
-export function sgAsCounted<T extends { id: string; sg: number | null }>(rows: readonly T[], counted: readonly Pick<ChRound, 'id' | 'strokes_gained_total'>[]): T[] {
-  const byId = new Map(counted.map((r) => [r.id, r.strokes_gained_total] as const));
-  return rows.map((row) => (byId.has(row.id) ? { ...row, sg: byId.get(row.id) ?? null } : row));
+/** S3: a round whose strokes gained was left out because too few of its holes were shot-tracked ("tracked N of 18"). */
+export interface ChSgTracked {
+  n: number;
+  of: number;
+}
+
+/**
+ * A round card's strokes gained, as the policy left it: a card drawn from the raw rounds never shows an estimate the figures dropped.
+ * With the policy's read (`early`), a round dropped for coverage (some holes tracked, fewer than the floor) also carries `sgTracked`.
+ */
+export function sgAsCounted<T extends { id: string; sg: number | null; sgTracked?: ChSgTracked }>(
+  rows: readonly T[],
+  counted: readonly Pick<ChRound, 'id' | 'strokes_gained_total' | 'holes_played'>[],
+  early?: ChSgSourceRead | null,
+): T[] {
+  const byId = new Map(counted.map((r) => [r.id, r] as const));
+  return rows.map((row) => {
+    const round = byId.get(row.id);
+    if (!round) return row;
+    const n = early && !early.error && early.dropped.has(row.id) ? early.tracked?.get(row.id) : undefined;
+    const tracked = n != null && n > 0 ? { sgTracked: { n, of: round.holes_played === 9 ? 9 : 18 } } : {};
+    return { ...row, sg: round.strokes_gained_total ?? null, ...tracked };
+  });
 }
 
 /**

@@ -17,7 +17,7 @@ import { loadCoachQueue, type ChCoachQueue } from './home-queue';
 import { teamRankRows, type TeamRankMetric, type TeamRankRow } from '../screens/stats/team-rank';
 import type { ChSgTour } from '../lib/sg';
 import { holeRounds, recordedPutts, roundKindOf } from './round-scope';
-import { applySgPolicy, loadRoundCache, sgAsCounted, previousInFilter, readTourBenchmarks, roundsInFilter, seasonOnly, teamTour, TEAM_TOUR_COLUMNS, type ChRoundCache } from './stats-common';
+import { applySgPolicy, loadRoundCache, sgAsCounted, previousInFilter, readTourBenchmarks, roundsInFilter, seasonOnly, teamTour, TEAM_TOUR_COLUMNS, type ChRoundCache, type ChSgTracked } from './stats-common';
 import { filterFor } from './stats-filter';
 import { effectiveCount, weightedMean, windowChangeSe } from './stats-weight';
 import { changeSe, floorRate } from '../lib/stats-signal';
@@ -106,6 +106,8 @@ export interface ChLatestRound {
   gir: string | null;
   putts: number | null;
   sg: number | null;
+  /** S3: the round's strokes gained was left out because too few holes were shot-tracked ("tracked N of 18"). */
+  sgTracked?: ChSgTracked;
 }
 
 export interface ChLeaderRow {
@@ -484,8 +486,8 @@ export async function loadCoachHome(input: {
 
   // ── Latest rounds with hole-by-hole (read above, as soon as the rounds were in) ──
   const { holesError } = latest;
-  const latestRounds = sgAsCounted(latest.rounds, readRounds);
-  const recentRounds = latest.recent ? sgAsCounted(latest.recent, readRounds) : latest.recent;
+  const latestRounds = sgAsCounted(latest.rounds, readRounds, seasonRead.sgEarly);
+  const recentRounds = latest.recent ? sgAsCounted(latest.recent, readRounds, seasonRead.sgEarly) : latest.recent;
 
   // ── Leaderboard ──
   const byPlayer = groupByPlayer(seasonFull);
