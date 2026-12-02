@@ -11,7 +11,7 @@
 | Checklist | [screens/practice.md](../../screens/practice.md) |
 | Phone spec | [phone/practice.md](../../phone/practice.md) |
 | Design boards | [coachhelm-practice.html](../../../../design/refresh/practice-plan/redesign/coachhelm-practice.html) |
-| Code | [practice](../../../../src/clubhouse/screens/practice) · [practice-home.ts](../../../../src/clubhouse/data/practice-home.ts) · [practice.tsx](../../../../src/clubhouse/routes/practice.tsx) · [practice.css](../../../../src/clubhouse/styles/practice.css) · [practice-gate.ts](../../../../src/clubhouse/routes/practice-gate.ts) · [practice-plan.ts](../../../../src/clubhouse/data/practice-plan.ts) · [practice-library.ts](../../../../src/clubhouse/data/practice-library.ts) · [practice-home-shape.ts](../../../../src/clubhouse/data/practice-home-shape.ts) · [practice-library-shape.ts](../../../../src/clubhouse/data/practice-library-shape.ts) · [PreviewPracticeHome.tsx](../../../../src/clubhouse/preview/PreviewPracticeHome.tsx) · [PreviewPracticeOther.tsx](../../../../src/clubhouse/preview/PreviewPracticeOther.tsx) · [PreviewPracticePlan.tsx](../../../../src/clubhouse/preview/PreviewPracticePlan.tsx) · [PreviewPracticeThread.tsx](../../../../src/clubhouse/preview/PreviewPracticeThread.tsx) · [fixtures-practice-plan.ts](../../../../src/clubhouse/preview/fixtures-practice-plan.ts) · [fixtures-practice-thread.ts](../../../../src/clubhouse/preview/fixtures-practice-thread.ts) · [practice-plans.ts](../../../../src/app/golf/actions/practice-plans.ts) · [practice-publish.ts](../../../../src/app/golf/actions/practice-publish.ts) · [practice-library.ts](../../../../src/app/golf/actions/practice-library.ts) · [practice-db.ts](../../../../src/lib/golf/practice-db.ts) · [practice-errors.ts](../../../../src/lib/golf/practice-errors.ts) · [practice-fanout.ts](../../../../src/lib/golf/practice-fanout.ts) · [model.ts](../../../../src/lib/coachhelm/v3/practice-plan/model.ts) · [library-kinds.ts](../../../../src/lib/coachhelm/v3/practice-plan/library-kinds.ts) |
+| Code | [practice](../../../../src/clubhouse/screens/practice) · [practice-home.ts](../../../../src/clubhouse/data/practice-home.ts) · [practice.tsx](../../../../src/clubhouse/routes/practice.tsx) · [practice.css](../../../../src/clubhouse/styles/practice.css) · [practice-gate.ts](../../../../src/clubhouse/routes/practice-gate.ts) · [practice-plan.ts](../../../../src/clubhouse/data/practice-plan.ts) · [practice-library.ts](../../../../src/clubhouse/data/practice-library.ts) · [practice-home-shape.ts](../../../../src/clubhouse/data/practice-home-shape.ts) · [practice-library-shape.ts](../../../../src/clubhouse/data/practice-library-shape.ts) · [practice-insights.ts](../../../../src/clubhouse/data/practice-insights.ts) · [practice-insights-shape.ts](../../../../src/clubhouse/data/practice-insights-shape.ts) · [practice-insights.css](../../../../src/clubhouse/styles/practice-insights.css) · [PreviewPracticeInsights.tsx](../../../../src/clubhouse/preview/PreviewPracticeInsights.tsx) · [fixtures-practice-insights.ts](../../../../src/clubhouse/preview/fixtures-practice-insights.ts) · [PreviewPracticeHome.tsx](../../../../src/clubhouse/preview/PreviewPracticeHome.tsx) · [PreviewPracticeOther.tsx](../../../../src/clubhouse/preview/PreviewPracticeOther.tsx) · [PreviewPracticePlan.tsx](../../../../src/clubhouse/preview/PreviewPracticePlan.tsx) · [PreviewPracticeThread.tsx](../../../../src/clubhouse/preview/PreviewPracticeThread.tsx) · [fixtures-practice-plan.ts](../../../../src/clubhouse/preview/fixtures-practice-plan.ts) · [fixtures-practice-thread.ts](../../../../src/clubhouse/preview/fixtures-practice-thread.ts) · [practice-plans.ts](../../../../src/app/golf/actions/practice-plans.ts) · [practice-publish.ts](../../../../src/app/golf/actions/practice-publish.ts) · [practice-library.ts](../../../../src/app/golf/actions/practice-library.ts) · [practice-db.ts](../../../../src/lib/golf/practice-db.ts) · [practice-errors.ts](../../../../src/lib/golf/practice-errors.ts) · [practice-fanout.ts](../../../../src/lib/golf/practice-fanout.ts) · [model.ts](../../../../src/lib/coachhelm/v3/practice-plan/model.ts) · [library-kinds.ts](../../../../src/lib/coachhelm/v3/practice-plan/library-kinds.ts) |
 | Audits | [all audits](../../AUDITS.md) |
 | Tracker | [PROGRESS.md](../../PROGRESS.md), row "Practice" |
 | Screenshot log | [VERIFY.md, Screenshots](VERIFY.md#screenshots) |
@@ -119,13 +119,14 @@ next new page starts its catalog at 18.
 
 ## Addresses
 
-There are nine routes (each has a `page.tsx` under
+There are ten routes (each has a `page.tsx` under
 `src/app/golf/(dashboard)/dashboard/practice/`).
 
 | Address | Who | Screen |
 | --- | --- | --- |
 | `/golf/dashboard/practice` | coach, player | `PracticeHome`, `PlayerPracticeHome` |
 | `/golf/dashboard/practice/drills`, `/drills/<id>`, `/groups`, `/templates` | coach | `LibraryPages` (`DrillsPage`, `DrillPage`, `GroupsPage`, `TemplatesPage`) |
+| `/golf/dashboard/practice/insights` (`?view=hours`, `?weeks=2\|6`) | coach | `InsightsPage` (Insights and Hours), through `PracticeInsightsRoute` |
 | `/golf/dashboard/practice/format` | coach | `PlanFormat` (`screens/coachhelm/plan/format`, through `PlanFormatRoute`) |
 | `/golf/dashboard/practice/plan/<id>/edit` (`?fill=1`) | coach | `Builder` |
 | `/golf/dashboard/practice/plan/<id>` | coach, player | plan sheet under `CoachPlanBar` and `PlanRun`; a player gets `PlayerPractice` |
@@ -152,6 +153,9 @@ and player screens are retired, so this is the whole of that gate now).
 | Published, with edits players do not have | the same | "Updated" on the week and row with "Edits not published"; on the plan page "Players still have the plan as you last published it." | `edited_after_publish = true` |
 | Ended | home rows, week | "Ended" | the practice's end is past |
 | Saving, saved, offline, failed, stale | builder | "Saving…", "Saved", "Offline · changes kept on this device", "Couldn't save · Try again", "Another coach changed this plan." with Load latest | `useAutosave` |
+| Insights: no published practice in the weeks | insights | "No published practice in these weeks" and Go to Practice | no live version on a practice in the window |
+| Insights: a read failed | insights | "Insights didn't load" with Try again; never zero minutes | the practices, plans, drills or roster read failed |
+| Insights: strokes gained | insights | the figure and its change; "No rounds in this window"; "N rounds in this window; strokes gained needs 3 from a player"; "Strokes gained didn't load" | `sgOver` in `data/practice-insights.ts` |
 | The drills for print did not load | print | "This plan's drills didn't load" with Try again; the rest prints | `loadPlanDrills` threw |
 
 "Edits not published" has one source,
@@ -254,6 +258,57 @@ fourteen-drill appendix.
   (nothing outside the print root shows, nothing can be pressed, the type is
   right), which is not a paginated file.
 
+## Insights and hours (RULES.md E, F1 and F2)
+
+A coach's page at `/golf/dashboard/practice/insights`, linked from Practice home
+under the title ("Insights and hours"). Two tabs and one window switch (2, 4 or
+6 whole Monday-to-Sunday weeks, this week included); every window is read at
+once, so a switch never reloads, and the address keeps the choice
+(`?view=hours&weeks=2`). A player who opens it goes to their own Practice
+(`coachTeam`).
+
+**What counts.** Only published plans: the live version
+(`golf_practice_plan_versions`, `is_live`, `kind = 'event'`) of each plan on a
+practice in the window that was not cancelled. A draft on top of a live plan
+(R13) never counts; make-ups are per player and are left out. The practice's day
+and start are its event's on the team's clock (`golf_team_settings.timezone`
+through `loadTeamZone`); its minutes are its blocks', so a daylight-saving week
+or a practice past midnight cannot stretch it, and a practice that crosses
+midnight stays on the day and week it starts ("(next day)" on its end).
+
+**Where a minute goes** (`practice-insights-shape.ts`):
+
+- a Team block: its drill's area, else an area written on the block, else
+  Unassigned. A drill's area is the one frozen into the version at publish
+  (`drills`, migration 010600), else the team drill's (archived ones keep theirs)
+  or the GolfHelm library category through `LIBRARY_DRILL_KINDS`. Never guessed
+  from a title.
+- a Stations block: its minutes split evenly over its stations (whole minutes
+  that add up to the block), each share to its station's drill area, else the
+  block's, else Unassigned.
+- a Course block: Course. An Own work block: Own work, counted for each player
+  in the plan who is on the roster. A Break: left out of the mix (and said),
+  counted in Hours.
+
+**Strokes gained beside the minutes.** Team stats' figure, never recomputed:
+`teamSgRead` (`data/team-sg.ts`) over `loadSeasonRounds` and
+`sgPolicyAtSource`, the three-round floor and practice rounds left out, read for
+the window (to today) and the same number of weeks before it; the chip is
+`DeltaChip` with the change's standard error (`windowChangeSe`), so noise reads
+Level. Putting reads SG putting; short game and bunker SG around the green;
+approach SG approach; tee SG off the tee; course, fitness and mental have no
+part, so no line. Own work shows each player's own strokes gained, coach only.
+No rounds, too few rounds and a failed read are three different lines, never a
+zero.
+
+**Hours.** Each week: day, start, end, minutes and own-work minutes of every
+published practice, a planned one marked Planned, and the total against 20 h.
+Labelled "Draft for compliance, not a certified record". Export CSV
+(`ExportButton`, `hoursCsv`: one row a practice, figures as numbers, titles
+guarded) and Print (the shell's print styles plus `practice-insights.css`).
+Calendar's Hours log (attendance, division limits) is linked; the two are
+different records.
+
 ## Previews
 
 `/clubhouse-preview/coachhelm-practice-home` (`empty`, `firstrun`, `new`,
@@ -262,7 +317,8 @@ fourteen-drill appendix.
 `publish`, `stale`), `-run` (`draft`,
 `edited`), `-library` (`tab=drills|drill|groups|templates`,
 `state=empty|library`), `-print` (`norotation`, `nodrills`,
-`draft`, `unread`, `long`, `cards`, `tall`). Nothing in a preview reaches a server.
+`draft`, `unread`, `long`, `cards`, `tall`), `-insights` (`default`, `empty`, `error`,
+`hours`, `hours-empty`, `weeks2`, `weeks6`, `sgfailed`, `loading`). Nothing in a preview reaches a server.
 
 ## Rows the catalog does not have yet
 

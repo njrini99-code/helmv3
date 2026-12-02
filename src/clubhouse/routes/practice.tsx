@@ -28,8 +28,11 @@ import type { PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
 import { loadDrill, loadDrills, loadGroups, loadTemplates } from '../data/practice-library';
 import { DrillPage, DrillsPage, GroupsPage, TemplatesPage } from '../screens/practice/LibraryPages';
 import { PLAN_STARTERS } from '../screens/practice/starters';
+import { loadPracticeInsights } from '../data/practice-insights';
+import { InsightsPage, type InsightsView } from '../screens/practice/InsightsPage';
 import '../styles/coachhelm-plan.css';
 import '../styles/practice.css';
+import '../styles/practice-insights.css';
 
 const OFF = (
   <main className="ch-page" data-ch="practice">
@@ -181,6 +184,16 @@ export async function PracticeTemplatesRoute() {
   if (load.status === 'unavailable') return OFF;
   if (load.status === 'failed') return failed('Templates');
   return <TemplatesPage teamId={team.teamId} templates={load.data} />;
+}
+
+/** Practice insights and planned hours (RULES.md E, F1 and F2), a coach's: a player goes to their own Practice. */
+export async function PracticeInsightsRoute({ view, weeks }: { view?: string; weeks?: string }) {
+  const team = await coachTeam();
+  if (!team) return NO_TEAM;
+  const load = await loadPracticeInsights(team.teamId);
+  if (load.status === 'unavailable') return OFF;
+  if (load.status === 'failed') return failed('Insights');
+  return <InsightsPage data={load.data} view={(view === 'hours' ? 'hours' : 'insights') as InsightsView} weeks={weeks === '2' ? 2 : weeks === '6' ? 6 : 4} />;
 }
 
 /** The print studio, a coach's (N-00 4.14). A plan that won't load says so rather than printing nothing. */

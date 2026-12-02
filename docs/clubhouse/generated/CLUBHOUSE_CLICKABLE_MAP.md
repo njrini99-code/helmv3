@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1805 controls in 395 files; 15 forward their caller's id.
+1812 controls in 396 files; 15 forward their caller's id.
 
 ## P001 Shell
 
@@ -2790,11 +2790,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P017 Practice
 
-102 controls.
+109 controls.
 
 ### `src/clubhouse/routes/practice.tsx`
 
-- CTL-P017-001 36 `Button` "Go to Calendar" (button, href)
+- CTL-P017-001 39 `Button` "Go to Calendar" (button, href)
 
 ### `src/clubhouse/screens/practice/CoachPlanBar.tsx`
 
@@ -2804,6 +2804,15 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P017-005 105 `Button` "Share" (button)
 - CTL-P017-006 146 `Button` "Keep it up" (button, onClick)
 - CTL-P017-007 149 `Button` "Take down" (button, onClick)
+
+### `src/clubhouse/screens/practice/InsightsPage.tsx`
+
+- CTL-P017-103 119 `Button` "Go to Practice" (button, href)
+- CTL-P017-104 263 `ExportButton` "Export CSV" (button) CH-13204
+- CTL-P017-105 264 `Button` "Print" (button, onClick)
+- CTL-P017-106 267 `Button` "Hours log on Calendar" (button, href)
+- CTL-P017-107 272 `Button` "Go to Practice" (button, href)
+- CTL-P017-108 304 `BackLink` "Practice" (link, href)
 
 ### `src/clubhouse/screens/practice/LibraryPages.tsx`
 
@@ -2857,18 +2866,19 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P017-043 102 `Link` "{title} {wholeFacts} {{line}|}{Edits n…" (link, href)
 - CTL-P017-044 146 `Button` "Open the calendar" (button, href)
 - CTL-P017-045 152 `PhoneIconAction` "New plan" (onClick)
-- CTL-P017-046 160 `Button` "Plan format" (button, href)
-- CTL-P017-047 161 `Button` "New plan" (button, onClick)
-- CTL-P017-048 187 `button` "Ask CoachHelm It draft…" (button, onClick) CH-13396
-- CTL-P017-049 196 `Link` "Start from a template Six sta…" (link, href) CH-13396
-- CTL-P017-050 205 `button` "Blank Add blocks yours…" (button, onClick) CH-13396
-- CTL-P017-051 246 `Button` "Open plan" (button, href) CH-13204
-- CTL-P017-052 248 `Button` "{Edit|Keep building}" (button, href) CH-13204
-- CTL-P017-053 253 `Button` "Build plan" (button, onClick) CH-13204
-- CTL-P017-054 269 `Button` "New plan" (button, onClick) CH-13396
-- CTL-P017-055 300 `button` "Past plans ({length})" (button, onClick)
-- CTL-P017-056 309 `Button` "Show more" (button, onClick)
-- CTL-P017-057 316 `Link` "Plan format" (link, href)
+- CTL-P017-109 157 `Button` "Insights and hours" (button, href)
+- CTL-P017-046 161 `Button` "Plan format" (button, href)
+- CTL-P017-047 162 `Button` "New plan" (button, onClick)
+- CTL-P017-048 188 `button` "Ask CoachHelm It draft…" (button, onClick) CH-13396
+- CTL-P017-049 197 `Link` "Start from a template Six sta…" (link, href) CH-13396
+- CTL-P017-050 206 `button` "Blank Add blocks yours…" (button, onClick) CH-13396
+- CTL-P017-051 247 `Button` "Open plan" (button, href) CH-13204
+- CTL-P017-052 249 `Button` "{Edit|Keep building}" (button, href) CH-13204
+- CTL-P017-053 254 `Button` "Build plan" (button, onClick) CH-13204
+- CTL-P017-054 270 `Button` "New plan" (button, onClick) CH-13396
+- CTL-P017-055 301 `button` "Past plans ({length})" (button, onClick)
+- CTL-P017-056 310 `Button` "Show more" (button, onClick)
+- CTL-P017-057 317 `Link` "Plan format" (link, href)
 
 ### `src/clubhouse/screens/practice/PracticeSheet.tsx`
 

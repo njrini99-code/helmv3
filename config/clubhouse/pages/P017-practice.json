@@ -10,6 +10,7 @@
     "/golf/dashboard/practice/groups",
     "/golf/dashboard/practice/templates",
     "/golf/dashboard/practice/format",
+    "/golf/dashboard/practice/insights",
     "/golf/dashboard/practice/plan/[planId]",
     "/golf/dashboard/practice/plan/[planId]/edit",
     "/golf/dashboard/practice/print/[planId]"
@@ -49,6 +50,12 @@
       "audience": "coach",
       "name": "Templates",
       "coach": "src/clubhouse/screens/practice/LibraryPages.tsx#TemplatesPage"
+    },
+    {
+      "route": "/golf/dashboard/practice/insights",
+      "audience": "coach",
+      "name": "Insights and hours",
+      "coach": "src/clubhouse/screens/practice/InsightsPage.tsx#InsightsPage"
     },
     {
       "route": "/golf/dashboard/practice/format",
@@ -106,6 +113,11 @@
       "src/clubhouse/data/practice-library.ts",
       "src/clubhouse/data/practice-home-shape.ts",
       "src/clubhouse/data/practice-library-shape.ts",
+      "src/clubhouse/data/practice-insights.ts",
+      "src/clubhouse/data/practice-insights-shape.ts",
+      "src/clubhouse/styles/practice-insights.css",
+      "src/clubhouse/preview/PreviewPracticeInsights.tsx",
+      "src/clubhouse/preview/fixtures-practice-insights.ts",
       "src/clubhouse/preview/PreviewPracticeHome.tsx",
       "src/clubhouse/preview/PreviewPracticeOther.tsx",
       "src/clubhouse/preview/PreviewPracticePlan.tsx",
