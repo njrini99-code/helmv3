@@ -3504,6 +3504,12 @@
         ]
       },
       {
+        "id": "golf_practice_drill_results",
+        "definedIn": [
+          "supabase/migrations/20261201140000_golf_practice_drill_results.sql"
+        ]
+      },
+      {
         "id": "golf_practice_groups",
         "definedIn": [
           "supabase/migrations/20261026010200_golf_practice_groups.sql"
@@ -4491,6 +4497,10 @@
         "definedIn": "supabase/migrations/20261025070000_golf_class_awareness_tables.sql"
       },
       {
+        "id": "golf_practice_drill_result_record",
+        "definedIn": "supabase/migrations/20261201140000_golf_practice_drill_results.sql"
+      },
+      {
         "id": "golf_practice_makeup_complete",
         "definedIn": "supabase/migrations/20261026010800_golf_practice_makeups.sql"
       },
@@ -4533,6 +4543,10 @@
       {
         "id": "golf_practice_plan_save",
         "definedIn": "supabase/migrations/20261026010500_golf_practice_plan_save.sql"
+      },
+      {
+        "id": "golf_practice_plan_scored_drills",
+        "definedIn": "supabase/migrations/20261201140000_golf_practice_drill_results.sql"
       },
       {
         "id": "golf_practice_plan_set_chat_message",
@@ -28797,6 +28811,17 @@
           "kind": "rpc_call",
           "path": "src/clubhouse/data/player-home.ts",
           "anchor": "get_player_hub_events"
+        }
+      ]
+    },
+    {
+      "source": "team_operations",
+      "target": "golf_practice_drill_results",
+      "kind": "feature_table",
+      "evidence": [
+        {
+          "kind": "migration_schema",
+          "path": "supabase/migrations/20261201140000_golf_practice_drill_results.sql"
         }
       ]
     },

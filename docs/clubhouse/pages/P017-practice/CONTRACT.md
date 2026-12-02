@@ -125,6 +125,21 @@ Status: DEFINED
 A player on a coach address is redirected (PAGE.md, Addresses); no catalog row
 names it yet.
 
+Scored drills (RULES.md F5, 1 Dec 2026, kept simple by the owner; held migration `20261201140000`):
+
+- A team drill may carry a score format: makes out of N (1 to 100) or points, with an optional best note. The drill page's
+  Scoring sets it ("Score this drill" / Change) and lists the team's recent results, newest first. Library drills stay unscored.
+- A coach enters any active player's score in Run, for the block under way (team drill or station drill). A player enters
+  only their own, on their plan's "Your practice", while the plan is live and the practice is not cancelled. Entering again
+  replaces the score; a player never replaces one their coach entered ("Your coach already entered this score."). Only a coach
+  clears one.
+- A player reads only their own results ("Only you and your coaches see your scores.", their last five per drill). There is no
+  leaderboard, no trend and no team median. The database holds this (`golf_practice_drill_results` RLS, pgTAP
+  `golf_practice_drill_results.sql`), not only the app.
+- Results are practice only: they never feed round stats, strokes gained or anything recruiting-facing.
+- Refusals use the existing codes: a value out of range or a refused entry is CH-17112, a failed save CH-17006. With the
+  migration not applied, scoring reads answer nothing and every page draws without it.
+
 From the shell (P001): 10801 CLUBHOUSE_GATE, 10802 ROLE_SCOPED_NAV,
 10803 TEAM_SWITCH_IS_A_HEAD_COACHS, 10804 CH-1911.
 

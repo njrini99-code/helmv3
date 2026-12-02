@@ -27,15 +27,15 @@ export function ScoreKeypad({ format, outcomes = [], text, onText, label }: { fo
   return (
     <div className="ch-prc-score__keys">
       <div className="ch-prc-score__pad">
-        <IconButton icon={Minus} label="One less" variant="secondary" size="lg" onClick={() => step(-1)} />
+        <IconButton data-ctl="CTL-P017-109" icon={Minus} label="One less" variant="secondary" size="lg" onClick={() => step(-1)} />
         <input className="ch-input ch-num ch-prc-score__val" inputMode="numeric" pattern="-?[0-9]*" enterKeyHint="done" aria-label={label} value={text} onChange={(e) => onText(e.target.value)} onFocus={(e) => e.target.select()} />
         {format.type === 'makes' && <span className="ch-prc-score__of ch-num">of {format.attempts}</span>}
-        <IconButton icon={Plus} label="One more" variant="secondary" size="lg" onClick={() => step(1)} />
+        <IconButton data-ctl="CTL-P017-110" icon={Plus} label="One more" variant="secondary" size="lg" onClick={() => step(1)} />
       </div>
       {format.type === 'points' && outcomes.length > 0 && (
         <div className="ch-prc-score__adds" role="group" aria-label="Add points">
           {outcomes.map((o) => (
-            <Button key={o.label} size="sm" className="ch-num" onClick={() => step(o.points)}>
+            <Button data-ctl="CTL-P017-111" key={o.label} size="sm" className="ch-num" onClick={() => step(o.points)}>
               {`${o.label} ${o.points > 0 ? '+' : ''}${o.points}`}
             </Button>
           ))}
@@ -112,7 +112,7 @@ function RunDrill({ planId, drill, results, players, preview }: { planId: string
   const done = players.filter((p) => scoreOf(p.id)).length;
   const current = scoreOf(who);
   return (
-    <div className="ch-prc-score" role="group" aria-label={`Scores for ${drill.name}`} data-ch="run-scores">
+    <div className="ch-prc-score is-run" role="group" aria-label={`Scores for ${drill.name}`} data-ch="run-scores">
       <header className="ch-prc-run__h">
         <h2>Scores</h2>
         <span className="ch-num">
@@ -126,7 +126,7 @@ function RunDrill({ planId, drill, results, players, preview }: { planId: string
         {players.map((p) => {
           const s = scoreOf(p.id);
           return (
-            <button key={p.id} type="button" className="ch-pill" aria-pressed={p.id === who} onClick={() => pick(p.id)}>
+            <button data-ctl="CTL-P017-112" key={p.id} type="button" className="ch-pill" aria-pressed={p.id === who} onClick={() => pick(p.id)}>
               {p.name.split(' ')[0]}
               {s && <span className="ch-num"> · {scoreText(s)}</span>}
             </button>
@@ -136,11 +136,11 @@ function RunDrill({ planId, drill, results, players, preview }: { planId: string
       <ScoreKeypad format={drill.format} outcomes={drill.outcomes} text={text} onText={setText} label={`Score for ${players.find((p) => p.id === who)?.name ?? 'player'}`} />
       <div className="ch-prc-score__act">
         {current && (
-          <Button variant="ghost" busy={busy} onClick={() => void clear()}>
+          <Button data-ctl="CTL-P017-113" variant="ghost" busy={busy} onClick={() => void clear()}>
             Clear
           </Button>
         )}
-        <Button variant="primary" busy={busy} disabled={!!bad} onClick={() => void enter()}>
+        <Button data-ctl="CTL-P017-114" variant="primary" busy={busy} disabled={!!bad} onClick={() => void enter()}>
           {current ? 'Update' : 'Save'}
         </Button>
       </div>
@@ -188,7 +188,7 @@ function PlayerDrill({ planId, playerId, drill, results, preview }: { planId: st
       <ScoreKeypad format={drill.format} outcomes={drill.outcomes} text={text} onText={setText} label={`Your score for ${drill.name}`} />
       <div className="ch-prc-score__act">
         {savedValue !== null && savedValue === value && <span className="ch-prc-score__ok">Saved</span>}
-        <Button variant={savedValue === null ? 'primary' : 'secondary'} busy={busy} disabled={!!bad || savedValue === value} onClick={() => void enter()}>
+        <Button data-ctl="CTL-P017-115" variant={savedValue === null ? 'primary' : 'secondary'} busy={busy} disabled={!!bad || savedValue === value} onClick={() => void enter()}>
           {savedValue === null ? 'Save' : 'Update'}
         </Button>
       </div>

@@ -97,7 +97,7 @@ export function DrillScoring({ teamId, drillId, scoring, preview = false }: { te
     <section className="ch-prc-sec ch-prc-score is-drill" aria-labelledby="ch-prc-score-h" data-ch="drill-scoring">
       <div className="ch-prc-score__head">
         <h2 id="ch-prc-score-h">Scoring</h2>
-        <Button
+        <Button data-ctl="CTL-P017-116"
           size="sm"
           onClick={() => {
             setDraft(draftOf(f));
