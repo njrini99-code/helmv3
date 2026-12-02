@@ -65,9 +65,9 @@ describe('plan model', () => {
     (b.variants.main.blocks[0] as { drill: unknown }).drill = { src: 'lib', id: 'nope' };
     expect(validatePlan(b, { drillIds: new Set() }).errors).toHaveLength(1);
   });
-  it('warns on a player in no group', () => {
+  it('a player in no group is a publish error when the plan rotates stations (RULES R7: they would have no stop)', () => {
     const b = body({ players: ['p1', 'p2', 'p3'] });
-    expect(validatePlan(b).warnings.map((w) => w.code)).toContain('CH-17105');
+    expect(validatePlan(b).errors.map((w) => w.code)).toContain('CH-17105');
   });
   it('treats a wording change as telling nobody', () => {
     const next = body({ focus: 'Different words' });

@@ -325,7 +325,8 @@ describe('the builder', () => {
     expect(publish).not.toHaveBeenCalled();
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      fireEvent.click(screen.getByRole('button', { name: /Publish to 3 people/, hidden: true }));
+      // R11: only players are told, so the confirm counts players, never the coaches (audit 1 Dec 2026).
+      fireEvent.click(screen.getByRole('button', { name: /Publish to 2 players/, hidden: true }));
       await screen.findByText('Publishing in 10 seconds');
       // Nothing is written or sent until the hold runs out: ten seconds, as every Undo window (NP-06).
       await act(() => vi.advanceTimersByTimeAsync(9000));
@@ -344,7 +345,8 @@ describe('the builder', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      fireEvent.click(screen.getByRole('button', { name: /Publish to 3 people/, hidden: true }));
+      // R11: only players are told, so the confirm counts players, never the coaches (audit 1 Dec 2026).
+      fireEvent.click(screen.getByRole('button', { name: /Publish to 2 players/, hidden: true }));
       fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
       await act(() => vi.advanceTimersByTimeAsync(9000));
       expect(publish).not.toHaveBeenCalled();

@@ -5,7 +5,8 @@ import { createClient } from '@/lib/supabase/server';
 import { resolveCoachChatContext } from '@/lib/coachhelm/v3/chat/context';
 import { getTeamStrokesGained } from '@/lib/coachhelm/v3/chat/practice-reads';
 import { loadTeamStrokesGained } from './team-sg';
-import { parsePlanBody, parseVersionBody, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
+import { keepActivePlayers, liftHelperNotes, parsePlanBody, parseVersionBody, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
+import { activeMemberIds } from '@/lib/golf/practice-roster';
 import { practiceTables, type PracticePlanRow, type PracticePlanVersionRow, type TeamDrillRow } from '@/lib/golf/practice-db';
 import { isPracticeMissing } from '@/lib/golf/practice-errors';
 import { profilesById, readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
@@ -490,9 +491,16 @@ export async function loadPlanForBuilder(planId: string): Promise<{ status: 'rea
   const { data: live, error: liveError } = row.status === 'published' && row.published_version != null ? await practiceTables(sb).from('golf_practice_plan_versions').select('body').eq('plan_id', row.id).eq('version', row.published_version).maybeSingle() : { data: null, error: null };
   if (liveError) chLogServer('practice.builder', 'live version', liveError, 'practice_plans');
   const team = await teamBasics(sb, row.team_id);
-  const roster = await activeRoster(sb, row.team_id);
+  const [roster, members] = await Promise.all([activeRoster(sb, row.team_id), activeMemberIds(sb, row.team_id)]);
   // The team and roster reads answer for a plan that exists, so a null here is a failed read, not a removed plan.
-  if (!team || !roster) return { status: 'failed' };
+  if (!team || !roster || !members) {
+    if (!members) chLogServer('practice.builder', 'members', { message: 'active members read failed' }, 'practice_plans');
+    return { status: 'failed' };
+  }
+  // Players who left the team come off the plan, and CoachHelm's reasoning comes out of the note players read (audit 1 Dec 2026).
+  // Against the members list, not the roster: a member with no profile row is still on the team.
+  const kept = keepActivePlayers(body, members);
+  const lifted = liftHelperNotes(kept.body, (row.coach_why ?? {}) as Record<string, PlanWhy>);
   const start = new Date(event.start_time);
   const helper = await helperGate(sb, row.team_id);
   const helperOn = helper.on;
@@ -526,8 +534,9 @@ export async function loadPlanForBuilder(planId: string): Promise<{ status: 'rea
       team: team.name,
       coaches: (coaches.error ? [] : (coaches.data ?? [])).map((c) => c.full_name).filter((n): n is string => !!n),
       roster,
-      body,
-      why: (row.coach_why ?? {}) as Record<string, PlanWhy>,
+      body: lifted.body,
+      why: lifted.why,
+      repaired: kept.dropped > 0 || lifted.moved > 0,
       step: row.step === 'groups' || row.step === 'drills' || row.step === 'review' ? row.step : 'blocks',
       drills: bank.drills,
       drillsFailed: bank.failed,
