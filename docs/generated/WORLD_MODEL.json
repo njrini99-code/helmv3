@@ -17443,6 +17443,11 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-practice-plans.ts",
           "anchor": "src/lib/golf/practice-errors"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/app/golf/actions/coachhelm-practice-plans.ts",
+          "anchor": "src/lib/golf/practice-roster"
         }
       ]
     },
@@ -22675,6 +22680,11 @@
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/visuals/__tests__/compile.test.ts",
           "anchor": "src/clubhouse/data/coachhelm-chat-thread"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/coachhelm/v3/practice-plan/__tests__/audit-2026-12-01.test.ts",
+          "anchor": "src/clubhouse/screens/coachhelm/plan/sheet/plan-sheet-model"
         },
         {
           "kind": "import_graph",
@@ -28657,6 +28667,23 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/task-reminders.ts",
           "anchor": "src/lib/supabase/untyped"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/golf/practice-roster.ts",
+          "anchor": "src/lib/supabase/server"
+        }
+      ]
+    },
+    {
+      "source": "team_operations",
+      "target": "calendar_events",
+      "kind": "feature_relation",
+      "evidence": [
+        {
+          "kind": "import_graph",
+          "path": "src/app/golf/actions/practice-publish.ts",
+          "anchor": "src/lib/calendar/timezone"
         }
       ]
     },
@@ -28894,12 +28921,22 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/app/golf/actions/practice-library.ts",
+          "anchor": "src/lib/coachhelm/v3/practice-plan/library-kinds"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/app/golf/actions/practice-plans.ts",
           "anchor": "src/lib/coachhelm/v3/practice-plan/model"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/practice-publish.ts",
+          "anchor": "src/lib/coachhelm/v3/practice-plan/model"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/golf/practice-roster.ts",
           "anchor": "src/lib/coachhelm/v3/practice-plan/model"
         }
       ]
