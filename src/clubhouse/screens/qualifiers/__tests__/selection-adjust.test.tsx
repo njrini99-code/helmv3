@@ -108,6 +108,15 @@ describe('out of the field', () => {
     expect(within(rest).queryByText('No round yet')).toBeNull();
     expect(screen.getByText('Injured wrist')).toBeTruthy();
   });
+  it('a WD set without a reason row (a coach can set the entry status directly) still reads Withdrew, with no reason', () => {
+    draw(data({ reasons: {} }), writes());
+    const rest = screen.getByRole('region', { name: 'Rest of the field' });
+    expect(within(rest).getByText('Withdrew')).toBeTruthy();
+    expect(within(rest).queryByText('No round yet')).toBeNull();
+    const log = document.querySelector('.ch-qfs-adjust__log') as HTMLElement;
+    expect(within(log).getByText('Wes Dale')).toBeTruthy();
+    expect(log.querySelector('.ch-qf-why')).toBeNull();
+  });
   it('Adjust a player opens the sheet while selection is open, and saves a WD with its reason', async () => {
     const user = userEvent.setup();
     const w = writes();

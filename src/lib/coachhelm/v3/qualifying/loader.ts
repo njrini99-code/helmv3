@@ -28,7 +28,7 @@ import {
 import { canConfirmSelection, pickableCount } from './state-machine';
 import { countedRoundIndexes, rankStandings, roundsOwed, slottedRounds, standingsFinal, type QualifierTieRule } from './ranking';
 import { readQualifierRules } from '@/lib/golf/qualifier-rules';
-import { applyScoreCorrections, entryOutOf, readEntrantNames, readScoreCorrections, type EntryOut } from '@/lib/golf/qualifier-adjustments';
+import { applyScoreCorrections, entryOutOf, readEntrantNames, readScoreCorrections, stillMember, type EntryOut } from '@/lib/golf/qualifier-adjustments';
 import { readQualifierSelectionReasons } from '@/lib/golf/qualifier-selection-reasons';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 
@@ -157,13 +157,13 @@ export async function loadQualifyingWorkspace(
       const staff = named.get(e.player_id as string);
       const player = (staff ? { first_name: staff.first_name ?? '', last_name: staff.last_name ?? '' } : e.player) as { first_name: string; last_name: string };
       const agg = byPlayer.get(e.player_id as string);
-      const out: EntryOut | null = entryOutOf((e as { status?: string | null }).status) ?? (staff && !staff.on_team ? 'left' : null);
+      const out: EntryOut | null = entryOutOf((e as { status?: string | null }).status) ?? (staff && !stillMember(staff) ? 'left' : null);
       return {
         player_id: e.player_id as string,
         player_first_name: player.first_name,
         player_last_name: player.last_name,
         ...(out ? { out } : {}),
-        ...(staff?.on_team ? { inactive: true } : {}),
+        ...(staff && stillMember(staff) ? { inactive: true } : {}),
         rounds_completed: agg?.n ?? 0,
         ...(agg && agg.counted < agg.n ? { rounds_counted: agg.counted } : {}),
         total_score: agg ? agg.total : null,

@@ -22,8 +22,12 @@
 --   the caller coaches the team, and refuses while the squad is confirmed or
 --   while the player holds a place on it.
 --   (3) golf_qualifier_entrant_names(uuid[]): each entrant of a qualifier the
---   caller coaches or plays on, whether they are still on the team, and their
---   name for the team's coaches only (a player gets nulls).
+--   caller coaches or plays on, whether they are an active member (on_team),
+--   their membership status (inactive and pending stay in the field), and
+--   their name for the team's coaches only (a player gets nulls).
+--   Former players' names (possibly minors) reach only coaches of the team
+--   that ran the qualifier, and only for that qualifier's entrants.
+--   The id arrays are capped at 50 (p_qualifier_ids[1:50]).
 -- WHO: authenticated may SELECT both tables (RLS), INSERT corrections (RLS),
 --   and EXECUTE the three functions. anon gets nothing.
 -- ORDER: After 20261116100000 (qualifier exemptions). Independent of the
@@ -135,8 +139,12 @@ WITH CHECK (
 );
 
 REVOKE ALL ON public.golf_qualifier_score_corrections FROM anon, authenticated;
-GRANT SELECT, INSERT ON public.golf_qualifier_score_corrections
-TO authenticated;
+GRANT SELECT ON public.golf_qualifier_score_corrections TO authenticated;
+-- id and corrected_at are the server's: a writer can't pick which wins.
+GRANT INSERT (
+    qualifier_id, team_id, player_id, round_number, previous_total,
+    total_score, score_to_par, note, corrected_by
+) ON public.golf_qualifier_score_corrections TO authenticated;
 GRANT ALL ON public.golf_qualifier_score_corrections TO service_role;
 
 -- The corrected totals (no note, no author) for anyone on the team: every
@@ -155,13 +163,13 @@ RETURNS TABLE (
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = pg_catalog, public, pg_temp
+SET search_path = ''
 AS $$
   SELECT DISTINCT ON (c.qualifier_id, c.player_id, c.round_number)
     c.qualifier_id, c.player_id, c.round_number, c.total_score, c.score_to_par, c.corrected_at
   FROM public.golf_qualifier_score_corrections c
   JOIN public.golf_qualifiers q ON q.id = c.qualifier_id AND q.team_id = c.team_id
-  WHERE c.qualifier_id = ANY (p_qualifier_ids)
+  WHERE c.qualifier_id = ANY (p_qualifier_ids[1:50])
     AND (public.is_golf_team_coach(q.team_id) OR public.is_golf_team_player(q.team_id))
   ORDER BY c.qualifier_id, c.player_id, c.round_number, c.corrected_at DESC, c.id DESC
 $$;
@@ -186,9 +194,15 @@ CREATE TABLE IF NOT EXISTS public.golf_qualifier_entry_reasons (
     PRIMARY KEY (qualifier_id, player_id)
 );
 
+COMMENT ON COLUMN public.golf_qualifier_score_corrections.previous_total IS
+'Audit note only: what the board showed before, as the writer supplied it. '
+'Never trusted, never ranked on.';
+
 COMMENT ON TABLE public.golf_qualifier_entry_reasons IS
 'Qualifiers audit 2026-12-02 (Q10): why a player withdrew or was '
-'disqualified. Written only by golf_set_qualifier_entry_status.';
+'disqualified. Written only by golf_set_qualifier_entry_status. A WD or '
+'DQ status can exist without a row here (a coach may set the entry status '
+'directly); readers treat the reason as optional.';
 
 CREATE INDEX IF NOT EXISTS golf_qualifier_entry_reasons_team_idx
 ON public.golf_qualifier_entry_reasons (team_id);
@@ -222,12 +236,12 @@ CREATE OR REPLACE FUNCTION public.golf_set_qualifier_entry_status(
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = pg_catalog, public, pg_temp
+SET search_path = ''
 AS $$
 DECLARE
   v_team uuid;
   v_state text;
-  v_reason text := btrim(coalesce(p_reason, ''));
+  v_reason text := pg_catalog.btrim(coalesce(p_reason, ''));
 BEGIN
   SELECT q.team_id, q.selection_state INTO v_team, v_state FROM public.golf_qualifiers q WHERE q.id = p_qualifier_id FOR UPDATE;
   IF v_team IS NULL THEN
@@ -254,7 +268,7 @@ BEGIN
     RETURN;
   END IF;
 
-  IF char_length(v_reason) NOT BETWEEN 1 AND 300 THEN
+  IF pg_catalog.char_length(v_reason) NOT BETWEEN 1 AND 300 THEN
     RAISE EXCEPTION 'Give a reason (up to 300 characters).' USING ERRCODE = '22023';
   END IF;
   IF EXISTS (SELECT 1 FROM public.golf_qualifier_selections s WHERE s.qualifier_id = p_qualifier_id AND s.player_id = p_player_id) THEN
@@ -262,7 +276,7 @@ BEGIN
   END IF;
   UPDATE public.golf_qualifier_entries SET status = p_status WHERE qualifier_id = p_qualifier_id AND player_id = p_player_id;
   INSERT INTO public.golf_qualifier_entry_reasons (qualifier_id, player_id, team_id, status, reason, set_by, set_at)
-    VALUES (p_qualifier_id, p_player_id, v_team, p_status, v_reason, auth.uid(), now())
+    VALUES (p_qualifier_id, p_player_id, v_team, p_status, v_reason, auth.uid(), pg_catalog.now())
     ON CONFLICT (qualifier_id, player_id) DO UPDATE
       SET status = excluded.status, reason = excluded.reason, set_by = excluded.set_by, set_at = excluded.set_at;
 END;
@@ -284,12 +298,13 @@ RETURNS TABLE (
     player_id uuid,
     first_name text,
     last_name text,
-    on_team boolean
+    on_team boolean,
+    member_status text
 )
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = pg_catalog, public, pg_temp
+SET search_path = ''
 AS $$
   SELECT
     e.qualifier_id,
@@ -298,12 +313,20 @@ AS $$
     CASE WHEN public.is_golf_team_coach(q.team_id) THEN p.last_name END,
     EXISTS (
       SELECT 1 FROM public.golf_team_members m
-      WHERE m.team_id = q.team_id AND m.player_id = e.player_id AND m.status <> 'removed'
+      WHERE m.team_id = q.team_id AND m.player_id = e.player_id
+        AND m.status = 'active'::public.team_member_status
+    ),
+    (
+      SELECT m.status::text FROM public.golf_team_members m
+      WHERE m.team_id = q.team_id AND m.player_id = e.player_id
+      ORDER BY (m.status = 'active'::public.team_member_status) DESC,
+        (m.status = 'removed'::public.team_member_status) ASC
+      LIMIT 1
     )
   FROM public.golf_qualifier_entries e
   JOIN public.golf_qualifiers q ON q.id = e.qualifier_id
   JOIN public.golf_players p ON p.id = e.player_id
-  WHERE e.qualifier_id = ANY (p_qualifier_ids)
+  WHERE e.qualifier_id = ANY (p_qualifier_ids[1:50])
     AND (public.is_golf_team_coach(q.team_id) OR public.is_golf_team_player(q.team_id))
 $$;
 

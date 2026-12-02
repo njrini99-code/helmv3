@@ -124,8 +124,18 @@ export interface EntrantName {
   /** Null for a player reading it: only the team's coaches get the name. */
   first_name: string | null;
   last_name: string | null;
-  /** Still a member of the team (active or not). False: left the team. */
+  /** An active member of the team. */
   on_team: boolean;
+  /** Their team membership (`active`, `inactive`, `pending`, `removed`), or null with no membership row. */
+  member_status?: string | null;
+}
+
+/**
+ * Still on the team (Q11): active, or inactive or pending on it (injured, redshirt, awaiting approval). Only a removed
+ * member, or one with no membership left, has left the team and goes out of the field as "Left team".
+ */
+export function stillMember(n: Pick<EntrantName, 'on_team' | 'member_status'>): boolean {
+  return n.on_team || n.member_status === 'inactive' || n.member_status === 'pending';
 }
 
 /** The entrants of these qualifiers, with names for a coach and whether each is still on the team. Never throws. */
@@ -164,6 +174,7 @@ export async function readEntryReasons(sb: Sb, qualifierId: string): Promise<{ r
 export interface CorrectionRecord {
   player_id: string;
   round_number: number;
+  /** Audit note only (what the board showed before, as the writer supplied it): shown in the log, never ranked on. */
   previous_total: number | null;
   total_score: number;
   score_to_par: number;

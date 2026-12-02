@@ -14,6 +14,7 @@ import {
   readEntrantNames,
   readEntryReasons,
   readScoreCorrections,
+  stillMember,
   type CorrectionRecord,
   type EntryOut,
 } from '@/lib/golf/qualifier-adjustments';
@@ -328,9 +329,9 @@ async function readEntries(supabase: Supabase, qualifierIds: string[], teamId: s
       const player: PlayerCols =
         n.first_name || n.last_name
           ? { id: r.player_id, first_name: n.first_name, last_name: n.last_name, graduation_year: null }
-          : { id: r.player_id, first_name: n.on_team ? UNNAMED_TEAMMATE : FORMER_TEAMMATE, last_name: null, graduation_year: null };
-      const why: EntryOut | null = out ?? (n.on_team ? null : 'left');
-      return { ...r, player, ...(why ? { out: why } : {}), ...(n.on_team ? { inactive: true } : {}) };
+          : { id: r.player_id, first_name: stillMember(n) ? UNNAMED_TEAMMATE : FORMER_TEAMMATE, last_name: null, graduation_year: null };
+      const why: EntryOut | null = out ?? (stillMember(n) ? null : 'left');
+      return { ...r, player, ...(why ? { out: why } : {}), ...(stillMember(n) ? { inactive: true } : {}) };
     }),
     error: false,
   };
