@@ -44,7 +44,17 @@ function from(table: string) {
 }
 
 /** golf_player_profiles: SECURITY DEFINER, so a teammate's display columns come back whatever golf_players_select answers. */
+/**
+ * The player's plan read (20261201090000): players can't select golf_practice_plan_versions, so the live version comes through
+ * golf_practice_plan_player_view, which answers the live row of that plan or nothing. Its projection is covered by pgTAP
+ * (golf_practice_plan_player_view.sql); here it answers the stored body, so the sheet's own filtering is still tested.
+ */
+const playerViews: Array<Record<string, unknown>> = [];
 function rpc(fn: string, args: Record<string, string[]>) {
+  if (fn === 'golf_practice_plan_player_view') {
+    playerViews.push(args);
+    return Promise.resolve({ data: (tables.golf_practice_plan_versions ?? []).filter((r) => r.plan_id === (args as Record<string, unknown>).p_plan_id && r.is_live === true), error: null });
+  }
   rpcs.push({ fn, args });
   if (profilesMissing) return Promise.resolve({ data: null, error: { code: 'PGRST202', message: 'Could not find the function public.golf_player_profiles' } });
   if (profilesFail) return Promise.resolve({ data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } });
@@ -84,6 +94,7 @@ const versionBody = {
 beforeEach(() => {
   reads.length = 0;
   rpcs.length = 0;
+  playerViews.length = 0;
   ownRowOnly = null;
   profilesMissing = false;
   profilesFail = false;
@@ -122,7 +133,9 @@ describe('the player plan read', () => {
 
   it('asks only for the live version: a plan taken down is gone', async () => {
     await loadPlayerPlan('plan-1', 'me');
-    expect(reads.find((r) => r.table === 'golf_practice_plan_versions')?.filters.is_live).toBe(true);
+    // Never the versions table (a player can't select it): the player view, which answers only a live version.
+    expect(reads.some((r) => r.table === 'golf_practice_plan_versions')).toBe(false);
+    expect(playerViews).toEqual([{ p_plan_id: 'plan-1' }]);
     tables.golf_practice_plan_versions = [{ ...tables.golf_practice_plan_versions![0], is_live: false }];
     expect((await loadPlayerPlan('plan-1', 'me')).status).toBe('gone');
     expect((await loadPlayerPractice('plan-1', 'me')).status).toBe('gone');

@@ -6,7 +6,7 @@ import { resolveCoachChatContext } from '@/lib/coachhelm/v3/chat/context';
 import { getTeamStrokesGained } from '@/lib/coachhelm/v3/chat/practice-reads';
 import { loadTeamStrokesGained } from './team-sg';
 import { parsePlanBody, parseVersionBody, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
-import { practiceTables, type PracticePlanRow, type PracticePlanVersionRow, type TeamDrillRow } from '@/lib/golf/practice-db';
+import { practiceRpc, practiceTables, type PracticePlanRow, type PracticePlanVersionRow, type TeamDrillRow } from '@/lib/golf/practice-db';
 import { isPracticeMissing } from '@/lib/golf/practice-errors';
 import { profilesById, readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
 import { isoDay, formatWith } from '../lib/dates';
@@ -275,12 +275,15 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
   };
 }
 
-/** A player's Practice: only live versions, which RLS holds to their team. The next one is drawn as their own path. */
+/**
+ * A player's Practice: only live versions of the team's plans, through `golf_practice_plan_player_live` (players can't select the versions table; each body
+ * comes back cut to the caller's own group). Newest first, as before. The next one is drawn as their own path.
+ */
 export async function loadPlayerPracticeHome(teamId: string, playerId: string, now: Date = new Date()): Promise<ChPracticeLoad<ChPlayerPracticeHome>> {
   const sb = await createClient();
   // PMAC-12: the live versions do not need the team row, so both start at once.
   const teamRead = started(teamBasics(sb, teamId));
-  const liveRead = started(practiceTables(sb).from('golf_practice_plan_versions').select('plan_id, version, title, event_id, body, published_at').eq('is_live', true).order('published_at', { ascending: false }).limit(60));
+  const liveRead = started(practiceRpc(sb, 'golf_practice_plan_player_live', { p_team_id: teamId }));
   const team = await teamRead;
   if (!team) return { status: 'failed' };
   const { zone } = team;
@@ -290,7 +293,7 @@ export async function loadPlayerPracticeHome(teamId: string, playerId: string, n
     chLogServer('practice.home', 'live plans', error, 'practice_plans');
     return { status: 'failed' };
   }
-  const live = (data ?? []) as PracticePlanVersionRow[];
+  const live = (Array.isArray(data) ? data : []).slice(0, 60) as PracticePlanVersionRow[];
   const ids = live.map((v) => v.event_id).filter((id): id is string => !!id);
   const eventsRes = ids.length ? await sb.from('golf_events').select(EVENT_COLUMNS).eq('team_id', teamId).in('id', ids) : { data: [] as EventRow[], error: null };
   if (eventsRes.error) {

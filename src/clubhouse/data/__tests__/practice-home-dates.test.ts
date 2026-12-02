@@ -42,10 +42,9 @@ function setTables() {
       if (byId) return { data: EVENTS.filter((e) => (byId[1][1] as string[]).includes(e.id)) };
       return { data: EVENTS.filter((e) => e.cancelled_at == null) };
     },
-    golf_practice_plan_versions: (filters) =>
-      filters.some(([k, a]) => k === 'eq' && a[0] === 'plan_id')
-        ? { data: null }
-        : { data: [{ plan_id: 'p-off', version: 1, title: 'Lag and wedges', event_id: 'e-off', body: null, published_at: '2026-11-15T12:00:00Z' }, { plan_id: 'p-on', version: 1, title: 'Wednesday', event_id: 'e-timed', body: null, published_at: '2026-11-15T12:00:00Z' }] },
+    // The player's live plans (golf_practice_plan_player_live); the single-plan view answers nothing.
+    'rpc:golf_practice_plan_player_view': { data: [] },
+    'rpc:golf_practice_plan_player_live': { data: [{ plan_id: 'p-off', version: 1, title: 'Lag and wedges', event_id: 'e-off', body: null, published_at: '2026-11-15T12:00:00Z' }, { plan_id: 'p-on', version: 1, title: 'Wednesday', event_id: 'e-timed', body: null, published_at: '2026-11-15T12:00:00Z' }] },
   };
 }
 

@@ -194,7 +194,7 @@ Player Team Hub
 
 ## Practice plans (flag off, migrations held)
 
-<!-- schema-drift-absent: golf_practice_plans, golf_practice_plan_versions, golf_practice_plan_lines, golf_practice_plan_opens, golf_team_drills, golf_practice_groups, golf_practice_templates, golf_practice_plan_formats -->
+<!-- schema-drift-absent: golf_practice_plans, golf_practice_plan_versions, golf_practice_plan_lines, golf_practice_plan_opens, golf_team_drills, golf_practice_groups, golf_practice_templates, golf_practice_plan_formats, golf_practice_plan_player_view, golf_practice_plan_player_live -->
 The tables and functions in this section do not exist in production yet.
 
 The Clubhouse plan page and its writes are always on (the `golf_practice_plans` flag was retired
@@ -246,8 +246,20 @@ unpublished,
   is for drafts. A player's lines come from `golf_practice_plan_lines`.
 - A player cannot read `golf_practice_plans` (RLS): their title and event come
   from the live version row. `toSheetModel(..., 'player', playerId)` holds only
-  their own group. RLS still lets a player read the whole live body directly,
-  so this is a limit on what the app sends, not on what the policy allows.
+  their own group.
+- A player cannot select `golf_practice_plan_versions` either (`20261201090100`,
+  coach-only policy; it also governs Realtime). Player readers call
+  `golf_practice_plan_player_view(plan_id)` (plan page, Practice page) and
+  `golf_practice_plan_player_live(team_id)` (Practice home, Calendar), both
+  from `20261201090000`. They return the live version with the body cut for the
+  caller: their own group whole, other groups as empty stubs in place (a
+  group's letter is its position), every block kept (the clock adds them up),
+  Stations with an explicit grid holding only their group's stations and
+  cells, Course pairings that include them (others with no players), top-level
+  `players` the caller alone, no `why` and no `lines`. Nothing for a plan taken
+  down, a practice cancelled (`status` or `cancelled_at`), another player's
+  make-up, or anyone not an active player of the team. Coaches read the table
+  as before. Pinned in `supabase/tests/rls/golf_practice_plan_player_view.sql`.
 - The plan save RPC (in a held migration) wants a null expected version for a
   plan's first
   save by event, and refuses any save by event once the plan exists. The card

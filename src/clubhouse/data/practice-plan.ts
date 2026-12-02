@@ -2,7 +2,7 @@ import 'server-only';
 import { formatWith } from '../lib/dates';
 import { createClient } from '@/lib/supabase/server';
 import { parsePlanBody, parseVersionBody, toPlayerPlan, withOwnLines, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
-import { practiceTables, type PracticePlanRow, type PracticePlanVersionRow } from '@/lib/golf/practice-db';
+import { practiceRpc, practiceTables, type PracticePlanRow, type PracticePlanVersionRow } from '@/lib/golf/practice-db';
 import { isPracticeMissing } from '@/lib/golf/practice-errors';
 import { readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
 import { chLogServer } from '../lib/track-server';
@@ -125,17 +125,18 @@ export async function loadCoachPlan(planId: string): Promise<PlanPageLoad> {
 }
 
 /**
- * The live version a player may read, with their own Own work lines. RLS holds the version to the live one of their team, and `golf_practice_plans` answers coaches only,
- * so the title and event come from the version row. A draft id, or a plan taken down, gets nothing.
+ * The live version a player may read, with their own Own work lines. Players can't select `golf_practice_plan_versions` (20261201090100): `golf_practice_plan_player_view`
+ * returns the live version with the body cut to the caller's own group, stations, cells and pairings, so the database never hands a player another group's names.
+ * `golf_practice_plans` answers coaches only, so the title and event come from the version row. A draft id, or a plan taken down, gets nothing.
  */
 async function liveVersionFor(sb: Awaited<ReturnType<typeof createClient>>, planId: string, playerId: string): Promise<{ status: 'ready'; row: PracticePlanVersionRow; body: PlanBodyV2; ctx: Exclude<NonNullable<Awaited<ReturnType<typeof context>>>, typeof FAILED> } | { status: 'gone' } | { status: 'unavailable' } | { status: 'failed' }> {
-  const { data, error } = await practiceTables(sb).from('golf_practice_plan_versions').select('plan_id, version, title, event_id, body, published_at').eq('plan_id', planId).eq('is_live', true).maybeSingle();
+  const { data, error } = await practiceRpc(sb, 'golf_practice_plan_player_view', { p_plan_id: planId });
   if (error) {
     if (isPracticeMissing(error.code)) return { status: 'unavailable' };
     chLogServer('practice.plan', 'live version', error, 'practice_plans');
     return { status: 'failed' };
   }
-  const row = data as PracticePlanVersionRow | null;
+  const row = (Array.isArray(data) ? (data[0] ?? null) : null) as PracticePlanVersionRow | null;
   const parsed = row ? parseVersionBody(row.body) : null;
   if (!row || !parsed) return { status: 'gone' };
   const ctx = await context(sb, row.event_id);
