@@ -231,12 +231,37 @@ describe('notifyPlayersOfSelectionOutcome (row 55)', () => {
     expect(emailCalls.find((c) => c.userId === 'u3')?.data.outcome).toBe('not_scored');
   });
 
-  it('notifies nobody when nobody was selected', async () => {
+  it('notifies nobody when nobody was selected, and throws so the coach is told (audit 2026-12-02, P1 2)', async () => {
     const sb = buildSb();
-    await notifyPlayersOfSelectionOutcome(sb as unknown as Sb, ws([cand('p1', 'Ann'), cand('p2', 'Ben')]));
+    // Called after a confirm that wrote a squad: an empty read is a read that saw nothing, never "everyone was told".
+    await expect(notifyPlayersOfSelectionOutcome(sb as unknown as Sb, ws([cand('p1', 'Ann'), cand('p2', 'Ben')]))).rejects.toThrow(/empty/);
     expect(pushCalls).toHaveLength(0);
     expect(emailCalls).toHaveLength(0);
     expect(inAppCalls).toHaveLength(0);
+  });
+
+  it('throws on a failed selections or players read instead of returning quietly (audit 2026-12-02, P1 2)', async () => {
+    for (const table of ['golf_qualifier_selections', 'golf_players']) {
+      const sb = buildSb();
+      await sb.from('golf_qualifier_selections').insert({ qualifier_id: 'q1', player_id: 'p1', selection_type: 'top_score' });
+      const realFrom = sb.from.bind(sb);
+      (sb as unknown as { from: (t: string) => unknown }).from = (t: string) => {
+        if (t !== table) return realFrom(t);
+        const failing: Record<string, unknown> = {};
+        for (const m of ['select', 'eq', 'in']) failing[m] = () => failing;
+        failing.then = (resolve: (v: unknown) => unknown) => resolve({ data: null, error: { message: 'connection reset' } });
+        return failing;
+      };
+      await expect(notifyPlayersOfSelectionOutcome(sb as unknown as Sb, ws([cand('p1', 'Ann')]))).rejects.toThrow(/read/);
+      expect(pushCalls).toHaveLength(0);
+    }
+  });
+
+  it('never tells a player out of the field (withdrew, disqualified, left) an outcome', async () => {
+    const sb = buildSb();
+    await sb.from('golf_qualifier_selections').insert({ qualifier_id: 'q1', player_id: 'p1', selection_type: 'top_score' });
+    await notifyPlayersOfSelectionOutcome(sb as unknown as Sb, ws([cand('p1', 'Ann'), { ...cand('p2', 'Ben'), out: 'withdrawn' }]));
+    expect(inAppCalls.flatMap((c) => c.userIds)).toEqual(['u1']);
   });
 
   it('writes one in-app receipt per outcome with the outcome in data', async () => {
