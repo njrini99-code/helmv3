@@ -32,7 +32,8 @@ beforeEach(() => {
 });
 
 function openSheet() {
-  render(<ReportProblemHost role="player" pathname="/golf/dashboard/rounds" search="?view=library" />);
+  const who = 'player' as const;
+  render(<ReportProblemHost role={who} pathname="/golf/dashboard/rounds" search="?view=library" />);
   act(() => openReportProblem());
   return {
     field: () => screen.getByLabelText('What went wrong?') as HTMLTextAreaElement,

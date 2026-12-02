@@ -91,25 +91,25 @@ export async function sendProblemReport(text: string, place: ReportPlace, timeou
     const tags = reportTags(place);
     const steps = reportTrail();
     let eventId: string | undefined;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let stop: (() => void) | undefined;
+    // The clock and the listener, set once the promise below exists; `finish` clears both.
+    const wait: { timer?: ReturnType<typeof setTimeout>; stop?: () => void } = {};
     // Listening before the send, so an answer that comes back at once is not missed.
     const arrived = new Promise<boolean>((resolve) => {
       let done = false;
       finish = (ok) => {
         if (done) return;
         done = true;
-        clearTimeout(timer);
+        clearTimeout(wait.timer);
         try {
-          stop?.();
+          wait.stop?.();
         } catch {
           // Nothing to stop.
         }
         resolve(ok);
       };
     });
-    timer = setTimeout(() => finish(false), timeoutMs);
-    stop = client.on('afterSendEvent', (event, response) => {
+    wait.timer = setTimeout(() => finish(false), timeoutMs);
+    wait.stop = client.on('afterSendEvent', (event, response) => {
       if (!eventId || event.event_id !== eventId) return;
       const status = (response as { statusCode?: number } | undefined)?.statusCode;
       finish(typeof status === 'number' && status >= 200 && status < 300);
