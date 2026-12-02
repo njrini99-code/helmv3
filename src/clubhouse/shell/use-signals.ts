@@ -54,10 +54,24 @@ function linkSwitch(e: MouseEvent, el: Element | null, role: string): SwitchStar
   return to === switchKey(location.pathname, location.search, role) ? null : { at: performance.now(), to };
 }
 
-function reportVital(metric: { name: string; value: number }) {
+/** A vital as web-vitals reports it: `navigationType` says what kind of load it measured. */
+type Vital = { name: string; value: number; navigationType?: string };
+/** The page and screen a document loaded on. */
+type Landing = { page: string; route: string | null };
+
+function reportVital(metric: Vital, landing: Landing) {
   if (!VITALS.has(metric.name)) return;
   // CLS is a unitless score: kept as thousandths so it fits the duration histogram's integers.
-  chSignal({ kind: 'vital', code: 'CH-1954', act: metric.name, durationMs: metric.name === 'CLS' ? metric.value * 1000 : metric.value });
+  const input = { kind: 'vital' as const, code: 'CH-1954', act: metric.name, durationMs: metric.name === 'CLS' ? metric.value * 1000 : metric.value };
+  // LCP measures the load, but web-vitals settles it only on the first tap or key, in idle time after it: a tap on a
+  // link has moved the shell to the next page by then, which would be blamed for the load. So it goes under the page the
+  // document loaded on (Bridge Speed's "opening the page cold"). A page restored from the back/forward cache is a load
+  // of the page showing now, which is where the queue already is.
+  if (metric.name === 'LCP' && metric.navigationType !== 'back-forward-cache') {
+    chSignal(landing.route ? { ...input, page: landing.page, route: landing.route } : { ...input, page: landing.page });
+    return;
+  }
+  chSignal(input);
 }
 
 function ignoreVital(): void {}
@@ -70,14 +84,18 @@ function ignoreVital(): void {}
  */
 let vitalsTaken = false;
 
-/** The vitals reporter for this mount: the real one for the first mount in the document, else one that does nothing. */
-function useVitalsOnce(): (metric: { name: string; value: number }) => void {
-  const [report, setReport] = useState<(metric: { name: string; value: number }) => void>(() => ignoreVital);
+/**
+ * The vitals reporter for this mount: the real one for the first mount in the document, else one that does nothing. The
+ * page this mount first rendered on is the one the document loaded on.
+ */
+function useVitalsOnce(landingPage: string, landingRoute: string | null): (metric: Vital) => void {
+  const [landing] = useState<Landing>(() => ({ page: landingPage, route: landingRoute }));
+  const [report, setReport] = useState<(metric: Vital) => void>(() => ignoreVital);
   useEffect(() => {
     if (vitalsTaken) return;
     vitalsTaken = true;
-    setReport(() => reportVital);
-  }, []);
+    setReport(() => (metric: Vital) => reportVital(metric, landing));
+  }, [landing]);
   return report;
 }
 
@@ -174,7 +192,7 @@ export function useChSignals({ enabled, hold = false, role, teamId, userId = nul
     };
   }, [enabled, hold, role, teamId, userId, page, route, here]);
 
-  useReportWebVitals(useVitalsOnce());
+  useReportWebVitals(useVitalsOnce(page, route));
 
   useEffect(() => {
     if (!enabled) return undefined;

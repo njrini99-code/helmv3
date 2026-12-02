@@ -218,16 +218,13 @@ function buildFilterGroups(current: URLSearchParams, filters: ErrorsTabFilters):
   });
 
   return [
-    // Under the Clubhouse scope every row is golf, so the sport chips would only offer empty views.
-    ...(isScoped(filters.scope)
-      ? []
-      : [
-          single('sport', 'Sport', 'Which product the error belongs to. Legacy rows with no sport tag only appear under All.', [
-            ['golf', SPORT_LABEL.golf!],
-            ['baseball', SPORT_LABEL.baseball!],
-            ['shared', SPORT_LABEL.shared!, 'Platform code both sports use'],
-          ]),
-        ]),
+    // Under the Clubhouse + Bridge scope no row is baseball, so that chip would only offer an empty view; the Bridge's
+    // own rows are golf (the CRM) or shared (the rest of the admin).
+    single('sport', 'Sport', 'Which product the error belongs to. Legacy rows with no sport tag only appear under All.', [
+      ['golf', SPORT_LABEL.golf!],
+      ...(isScoped(filters.scope) ? [] : [['baseball', SPORT_LABEL.baseball!] as [string, string]]),
+      ['shared', SPORT_LABEL.shared!, 'Platform code both sports use'],
+    ]),
     single('severity', 'Severity', 'The worst severity an incident has produced.', [
       ['critical', SEVERITY_LABEL.critical!],
       ['error', SEVERITY_LABEL.error!],
@@ -532,7 +529,7 @@ export default async function ErrorsPage({
 }) {
   await requireSuperAdmin();
   const params = await searchParams;
-  // Clubhouse only (src/lib/admin/bridge-scope.ts): the queue, its counts, the trend and the Sentry list all read
+  // Clubhouse and the Bridge's own pages (src/lib/admin/bridge-scope.ts): the queue, its counts, the trend and the Sentry list all read
   // the scoped population. Never taken from the URL.
   const filters = { ...parseErrorsFilters(params), scope: BRIDGE_UI_SCOPE };
   const lens: IncidentLens = parseIncidentLens(params.lens);
@@ -920,19 +917,19 @@ export default async function ErrorsPage({
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
             {isScoped(filters.scope) ? (
               // Sentry's hourly series counts every app's events and cannot be narrowed to one UI, so the scoped
-              // trend is drawn from the app's own Clubhouse rows: the same rows the queue above lists.
+              // trend is drawn from the app's own Clubhouse and Bridge rows: the same rows the queue above lists.
               appHourly.length > 0 ? (
                 <ErrorsOverTime
                   points={appHourly}
                   deployMarkers={tab.deployMarkers}
                   source="app"
-                  note="Clubhouse app events only"
+                  note="Clubhouse and Bridge app events only"
                 />
               ) : (
                 <Surface padding="sm">
                   <PanelNoData
-                    label="No Clubhouse errors in the last 24 hours"
-                    description="The hourly shape is drawn from the Clubhouse rows the queue lists; none fell in the last 24 hours."
+                    label="No Clubhouse or Bridge errors in the last 24 hours"
+                    description="The hourly shape is drawn from the Clubhouse and Bridge rows the queue lists; none fell in the last 24 hours."
                   />
                 </Surface>
               )
@@ -1133,11 +1130,11 @@ export default async function ErrorsPage({
         <Surface as="section" padding="sm" aria-labelledby="incidents-sentry-heading">
           <div className="border-b border-warm-200 pb-2">
             <h2 id="incidents-sentry-heading" className="text-base font-semibold text-warm-900">
-              {isScoped(filters.scope) ? 'Everything Sentry still holds open for Clubhouse' : 'Everything Sentry still holds open'}
+              {isScoped(filters.scope) ? 'Everything Sentry still holds open for Clubhouse and the Bridge' : 'Everything Sentry still holds open'}
             </h2>
             <p className="mt-0.5 text-caption leading-5 text-warm-500">
               {isScoped(filters.scope)
-                ? 'Every unresolved Sentry issue tagged ui:clubhouse, not windowed. The queue above only counts Sentry issues with activity in the selected window, so this list is usually longer.'
+                ? 'Every unresolved Sentry issue tagged ui:clubhouse or ui:bridge, not windowed. The queue above only counts Sentry issues with activity in the selected window, so this list is usually longer.'
                 : 'All unresolved Sentry issues, org-wide and not windowed. The queue above only counts Sentry issues with activity in the selected window, so this list is usually longer.'}
             </p>
           </div>
