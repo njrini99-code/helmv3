@@ -48,7 +48,10 @@ export interface ChPracticeUpNext {
   /** `min`: the block's length, so the card can draw the day to scale. */
   rows: Array<{ time: string; title: string; place: string; min?: number }>;
   /** The day's strip as the builder draws it: a stretch a block (a rotation's stations each their own), in its drill's kind. Left out, the card draws a stretch a row, plain. */
-  day?: Array<{ min: number; tone: 'skill' | 'random' | 'pressure' | 'plain' }>;
+  day?: Array<{ id?: string; min: number; tone: 'skill' | 'random' | 'pressure' | 'plain' }>;
+  /** The strip's ends, "2:00 PM" and "5:00 PM": the clock under the day. */
+  from?: string;
+  to?: string;
   /** Draft, Published or Updated; left out when the practice has no plan. */
   state?: ChPracticeState;
   planHref: string | null;
@@ -75,6 +78,11 @@ export interface ChPracticeHome {
   firstRun: boolean;
   /** The team's zone: a practice New plan makes is on its wall clock (Q7). */
   zone: string;
+  /**
+   * How many of the team's plans this page read, of how many there are: Home reads the newest edits first, up to a cap, and
+   * says so when there are more (audit 1 Dec 2026: lists stopped at 200 unsaid). Left out, everything was read.
+   */
+  plansRead?: { shown: number; total: number };
 }
 
 export interface ChPlayerPracticeNext {
@@ -103,7 +111,9 @@ export interface ChBankDrill {
   area: string;
   kind: 'skill' | 'random' | 'pressure';
   minutes: number;
-  source: 'Your bank' | 'GolfHelm';
+  /** 'Archived': a team drill the plan still names after it left the bank. Its slot names it; the bank's lists never offer it (RULES R8). */
+  source: 'Your bank' | 'GolfHelm' | 'Archived';
+  archived?: boolean;
 }
 
 export interface ChBuilderData {
