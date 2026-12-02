@@ -2,6 +2,7 @@ import 'server-only';
 import { createClient } from '@/lib/supabase/server';
 import { parseVersionBody } from '@/lib/coachhelm/v3/practice-plan/model';
 import { practiceRpc, practiceTables } from '@/lib/golf/practice-db';
+import { readPlayerLive } from '@/lib/golf/practice-player-read';
 import { isPracticeMissing } from '@/lib/golf/practice-errors';
 import { readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
 import { dueWords, isMakeupOverdue, isPracticeDayOver, localDay, ownWorkRollUp } from '@/lib/golf/practice-followup';
@@ -144,7 +145,7 @@ export async function loadMyMakeups(teamId: string, playerId: string): Promise<C
 /** One make-up's blocks, read the way a player reads any plan (golf_practice_plan_player_view), with their own lines. */
 async function makeupStops(sb: Sb, planId: string, playerId: string): Promise<ChMyMakeup['stops']> {
   const [view, lines] = await Promise.all([
-    practiceRpc(sb, 'golf_practice_plan_player_view', { p_plan_id: planId }),
+    readPlayerLive(sb, { planId }, playerId),
     practiceTables(sb).from('golf_practice_plan_lines').select('block_id, line').eq('plan_id', planId).eq('player_id', playerId),
   ]);
   if (view.error || lines.error) {

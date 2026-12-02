@@ -8,6 +8,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 type Row = Record<string, unknown>;
 const tables: Record<string, Row[]> = {};
 const reads: string[] = [];
+/** The app deployed before 20261201090000: the player function is missing (staging walkthrough, 2 Dec 2026). */
+let playerFnMissing = false;
 
 function from(table: string) {
   const filters: Record<string, unknown> = {};
@@ -33,6 +35,7 @@ function rpc(fn: string, args: { p_team_ids?: string[]; p_plan_id?: string }) {
   // `drills` (the projection drops only why, coach_why, variants and lines), so the stand-in answers the live row as stored.
   if (fn === 'golf_practice_plan_player_view') {
     reads.push(`rpc:${fn}`);
+    if (playerFnMissing) return Promise.resolve({ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } });
     return Promise.resolve({ data: (tables.golf_practice_plan_versions ?? []).filter((v) => v.plan_id === args.p_plan_id && v.is_live), error: null });
   }
   const teams = args.p_team_ids ?? [];
@@ -82,6 +85,7 @@ const frozenBody = (withDrills: boolean, eventEnd = '2026-11-05T21:00:00+00:00')
 
 beforeEach(() => {
   reads.length = 0;
+  playerFnMissing = false;
   for (const k of Object.keys(tables)) delete tables[k];
   Object.assign(tables, {
     golf_practice_plans: [{ id: 'plan-1', team_id: 't-1', event_id: 'ev-1', title: 'Thursday practice', step: 'review', body: draft, version: 3, status: 'published', published_version: 3, edited_after_publish: false, coach_why: {} }],
@@ -104,6 +108,16 @@ beforeEach(() => {
     // The bank since: the team drill's goal was edited after the publish.
     golf_team_drills: [{ id: 'td-1', name: 'Ladder', area: 'putting', minutes: 15, setup: 'Five tees', goal: 'Make five in a row', diagram: 'auto', scoring: [], levels: {}, archived_at: null }],
     golf_drills: [{ id: 'ld-1', title: 'Up and down', category: 'short_game', duration_min: 20, description: 'Nine balls' }],
+  });
+});
+
+describe('the app deployed before the player function (20261201090000)', () => {
+  it('the player still gets their plan, from the live version, instead of "Practice isn’t on yet"', async () => {
+    playerFnMissing = true;
+    const load = await loadPlayerPractice('plan-1', 'p1');
+    if (load.status !== 'ready') throw new Error(load.status);
+    expect(reads).toContain('golf_practice_plan_versions');
+    expect(load.data.stops[0]!.drill).toEqual({ name: 'Ladder (as published)', goal: 'Make three in a row' });
   });
 });
 

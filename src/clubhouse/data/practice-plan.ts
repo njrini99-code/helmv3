@@ -3,7 +3,8 @@ import { formatWith } from '../lib/dates';
 import { createClient } from '@/lib/supabase/server';
 import { parsePlanBody, parseVersionBody, toPlayerPlan, withOwnLines, type DrillRef, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
 import { drillDrift, drillKey, layoutDrillRefs, rosterGaps, rosterOut, shortenedOverrun, versionDrills, versionEventEnd, type DrillCard, type DrillDrift, type DrillSnapshot, type Overrun } from '@/lib/coachhelm/v3/practice-plan/lifecycle';
-import { practiceRpc, practiceTables, type PracticePlanRow, type PracticePlanVersionRow } from '@/lib/golf/practice-db';
+import { practiceTables, type PracticePlanRow, type PracticePlanVersionRow } from '@/lib/golf/practice-db';
+import { readPlayerLive } from '@/lib/golf/practice-player-read';
 import { isPracticeMissing } from '@/lib/golf/practice-errors';
 import { readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
 import { chLogServer } from '../lib/track-server';
@@ -195,9 +196,10 @@ export async function loadCoachPlan(planId: string): Promise<PlanPageLoad> {
  * The live version a player may read, with their own Own work lines. Players can't select `golf_practice_plan_versions` (20261201090100): `golf_practice_plan_player_view`
  * returns the live version with the body cut to the caller's own group, stations, cells and pairings, so the database never hands a player another group's names.
  * `golf_practice_plans` answers coaches only, so the title and event come from the version row. A draft id, or a plan taken down, gets nothing.
+ * Deployed before 20261201090000, the function is missing and `readPlayerLive` reads the live version directly, cut the same way.
  */
 async function liveVersionFor(sb: Awaited<ReturnType<typeof createClient>>, planId: string, playerId: string): Promise<{ status: 'ready'; row: PracticePlanVersionRow; body: PlanBodyV2; ctx: Exclude<NonNullable<Awaited<ReturnType<typeof context>>>, typeof FAILED> } | { status: 'gone' } | { status: 'unavailable' } | { status: 'failed' }> {
-  const { data, error } = await practiceRpc(sb, 'golf_practice_plan_player_view', { p_plan_id: planId });
+  const { data, error } = await readPlayerLive(sb, { planId }, playerId);
   if (error) {
     if (isPracticeMissing(error.code)) return { status: 'unavailable' };
     chLogServer('practice.plan', 'live version', error, 'practice_plans');

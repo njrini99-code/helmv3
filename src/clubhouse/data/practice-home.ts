@@ -7,7 +7,8 @@ import { getTeamStrokesGained } from '@/lib/coachhelm/v3/chat/practice-reads';
 import { loadTeamStrokesGained } from './team-sg';
 import { keepActivePlayers, liftHelperNotes, parsePlanBody, parseVersionBody, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
 import { activeMemberIds } from '@/lib/golf/practice-roster';
-import { practiceRpc, practiceTables, type PracticePlanRow, type PracticePlanVersionRow, type TeamDrillRow } from '@/lib/golf/practice-db';
+import { practiceTables, type PracticePlanRow, type PracticePlanVersionRow, type TeamDrillRow } from '@/lib/golf/practice-db';
+import { readPlayerLive } from '@/lib/golf/practice-player-read';
 import { isPracticeMissing } from '@/lib/golf/practice-errors';
 import { profilesById, readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
 import { isoDay, formatWith } from '../lib/dates';
@@ -311,7 +312,7 @@ export async function loadPlayerPracticeHome(teamId: string, playerId: string, n
   // PMAC-12: none of these needs the team row, so all three start at once. The coming practices start a day back, so one under
   // way today is in; the window's read drops called-off practices, as the coach's does.
   const teamRead = started(teamBasics(sb, teamId));
-  const liveRead = started(practiceRpc(sb, 'golf_practice_plan_player_live', { p_team_id: teamId }));
+  const liveRead = started(readPlayerLive(sb, { teamId }, playerId));
   const soonRead = started(sb.from('golf_events').select(EVENT_COLUMNS).eq('team_id', teamId).eq('event_type', 'practice').is('cancelled_at', null).gte('start_time', new Date(now.getTime() - DAY).toISOString()).order('start_time').limit(120));
   const team = await teamRead;
   if (!team) return { status: 'failed' };
