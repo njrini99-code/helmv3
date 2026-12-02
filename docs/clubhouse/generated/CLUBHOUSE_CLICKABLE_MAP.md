@@ -16,11 +16,11 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1804 controls in 395 files; 15 forward their caller's id.
+1805 controls in 395 files; 15 forward their caller's id.
 
 ## P001 Shell
 
-56 controls.
+57 controls.
 
 ### `src/clubhouse/screens/whats-new/WhatsNew.tsx`
 
@@ -28,11 +28,12 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/AccountSheet.tsx`
 
-- CTL-P001-002 93 `Link` "{name} {join}" (link, onClick, href) CH-1802
-- CTL-P001-003 106 `Link` "What’s new" (link, onClick, href) CH-1802
-- CTL-P001-004 113 `Link` "Help" (link, onClick, href) CH-1802
-- CTL-P001-056 119 `button` "Report a problem" (button, onClick) CH-1802
-- CTL-P001-005 125 `button` "{Signing out…|Sign out}" (button, onClick) CH-1802
+- CTL-P001-002 100 `Link` "{name} {join}" (link, onClick, href) CH-1802
+- CTL-P001-003 113 `Link` "What’s new" (link, onClick, href) CH-1802
+- CTL-P001-004 120 `Link` "Help" (link, onClick, href) CH-1802
+- CTL-P001-056 126 `button` "Report a problem" (button, onClick) CH-1802
+- CTL-P001-057 132 `button` "Send a suggestion" (button, onClick) CH-1802
+- CTL-P001-005 138 `button` "{Signing out…|Sign out}" (button, onClick) CH-1802
 
 ### `src/clubhouse/shell/Bell.tsx`
 
@@ -60,7 +61,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/ClubhouseFrame.tsx`
 
-- CTL-P001-021 202 `a` "Skip to content" (link, href) CH-1801
+- CTL-P001-021 203 `a` "Skip to content" (link, href) CH-1801
 
 ### `src/clubhouse/shell/Dock.tsx`
 
@@ -95,8 +96,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/Sidebar.tsx`
 
-- CTL-P001-035 91 `Link` "{label} {{count}|}" (link, href)
-- CTL-P001-036 180 `button` "{name}, {meta}" (button, onClick)
+- CTL-P001-035 92 `Link` "{label} {{count}|}" (link, href)
+- CTL-P001-036 183 `button` "{name}, {meta}" (button, onClick)
 
 ### `src/clubhouse/shell/TeamSwitch.tsx`
 

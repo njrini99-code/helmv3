@@ -351,6 +351,17 @@
     "page": "P001",
     "category": 6,
     "item": 19,
+    "name": "SEND_A_SUGGESTION_DIDNT_SEND_THE_SERVER",
+    "chCode": "CH-1006",
+    "meaning": "Send a suggestion (CH-1913) didn't send: the server refused it (signed out, empty, too long), the ops mail isn't configured or Resend refused it, the request failed, the person sent five in the last hour, or the device is offline",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
+    "id": 10620,
+    "page": "P001",
+    "category": 6,
+    "item": 20,
     "name": "SOMETHING_ON_THE_PAGE_FAILS_AND_NOTHING",
     "chCode": "CH-1955",
     "meaning": "Something on the page fails and nothing catches it (an error in a tap handler, a timer or a promise), while the page stays on screen",
@@ -442,6 +453,17 @@
     "name": "SOMEONE_PICKS_REPORT_A_PROBLEM_THE_DESKS",
     "chCode": "CH-1912",
     "meaning": "Someone picks Report a problem: the desk's account menu (beside Help), the phone's account sheet (under Help) or the command palette (an action, found by \"report\", \"bug\", \"wrong\", \"broken\")",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
+    "id": 10708,
+    "page": "P001",
+    "category": 7,
+    "item": 8,
+    "name": "SOMEONE_PICKS_SEND_A_SUGGESTION_THE_DESKS",
+    "chCode": "CH-1913",
+    "meaning": "Someone picks Send a suggestion: the desk's account menu (under Report a problem), the phone's account sheet (under Report a problem) or the command palette (an action, found by \"suggest\", \"idea\", \"feedback\", \"feature\")",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
@@ -928,7 +950,7 @@
     "item": 2,
     "name": "THE_PHONE_MORE_SHEET_IS_MODAL_FOCUS",
     "chCode": "CH-1802",
-    "meaning": "The phone account sheet (the section strip's last pill; once the More sheet) is modal: focus moves in without scrolling, Tab stays inside, Esc closes it and focus returns to the section title without scrolling. It holds who you are, the coach's team switch, Help, Report a problem (CH-1912) and Sign out. The underlying page stays stationary until the full exit completes",
+    "meaning": "The phone account sheet (the section strip's last pill; once the More sheet) is modal: focus moves in without scrolling, Tab stays inside, Esc closes it and focus returns to the section title without scrolling. It holds who you are, the coach's team switch, Help, Report a problem (CH-1912), Send a suggestion (CH-1913) and Sign out. The underlying page stays stationary until the full exit completes",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/shell.md"
   },

@@ -293,8 +293,8 @@ load, with Try again (CH-11208 to CH-11210).
 | 110762 | CH-11962 | `THE_COURSE_NUDGE_THE_ROUND_HAS_NO` | The course nudge (chs-23, Slice 8b, `coachhelm_data_prompts_v2`): the round has no library course (a course typed by hand) |
 
 From the shell (P001): 10701 CH-1901, 10702 CH-1902, 10703 CH-1903,
-10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10707 CH-1912, 10790 CH-1990,
-10791 CH-1991.
+10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10707 CH-1912, 10708 CH-1913,
+10790 CH-1990, 10791 CH-1991.
 
 ## 08 — Permission / authorization
 

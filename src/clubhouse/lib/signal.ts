@@ -176,6 +176,11 @@ function platform(): ChSignal['platform'] {
   }
 }
 
+/** The platform as the signal layer classifies it (iOS app, iOS Safari, desktop, other). Send a suggestion names it. */
+export function readSignalPlatform(): ChSignal['platform'] {
+  return platform();
+}
+
 function matches(query: string): boolean {
   try {
     return typeof window.matchMedia === 'function' && window.matchMedia(query).matches;

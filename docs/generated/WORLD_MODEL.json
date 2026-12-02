@@ -1595,6 +1595,11 @@
         "id": "actions:src/app/lifting/actions/invites.ts",
         "pattern": "src/app/lifting/actions/invites.ts",
         "category": "actions"
+      },
+      {
+        "id": "actions:src/clubhouse/data/suggestion.ts",
+        "pattern": "src/clubhouse/data/suggestion.ts",
+        "category": "actions"
       }
     ],
     "services": [
@@ -2518,6 +2523,11 @@
       {
         "id": "tests:src/clubhouse/data/__tests__/stats-reads.test.ts",
         "pattern": "src/clubhouse/data/__tests__/stats-reads.test.ts",
+        "category": "tests"
+      },
+      {
+        "id": "tests:src/clubhouse/data/__tests__/suggestion.test.ts",
+        "pattern": "src/clubhouse/data/__tests__/suggestion.test.ts",
         "category": "tests"
       },
       {
@@ -17700,6 +17710,18 @@
     },
     {
       "source": "email_outbound",
+      "target": "actions:src/clubhouse/data/suggestion.ts",
+      "kind": "feature_action",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "memory/registry.yml",
+          "pattern": "src/clubhouse/data/suggestion.ts"
+        }
+      ]
+    },
+    {
+      "source": "email_outbound",
       "target": "admin_platform",
       "kind": "feature_relation",
       "evidence": [
@@ -17833,6 +17855,18 @@
           "kind": "registry_glob",
           "path": "memory/registry.yml",
           "pattern": "src/app/lifting/actions/__tests__/invites-outbound-gate.test.ts"
+        }
+      ]
+    },
+    {
+      "source": "email_outbound",
+      "target": "tests:src/clubhouse/data/__tests__/suggestion.test.ts",
+      "kind": "feature_test",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "memory/registry.yml",
+          "pattern": "src/clubhouse/data/__tests__/suggestion.test.ts"
         }
       ]
     },

@@ -980,6 +980,20 @@
 .ch-report .ch-report__text {
   min-height: 132px;
 }
+/* Send a suggestion (shell/SendSuggestion.tsx, CH-1913): the same one-field sheet as Report a problem. */
+.ch-suggest {
+  padding: var(--ch-space-1) var(--ch-space-1) 0;
+}
+/* It grows with what is typed, but stops at about half the screen, so the counter under it (from 1800 characters)
+   stays in view above the keyboard; past that the field scrolls. */
+.ch-suggest .ch-suggest__text {
+  min-height: 132px;
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+.ch-suggest .ch-field__count {
+  white-space: nowrap;
+}
 .ch-bellp__x {
   position: relative;
   display: grid;
