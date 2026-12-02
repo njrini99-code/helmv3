@@ -22,7 +22,7 @@ Held items: none
 
 ### Why
 
-- Stats audit 2026-12-02 S2/S3: one strokes gained rule on every screen (owner approval pending; default leave estimates out).
+- Stats audit 2026-12-02 S2/S3: one strokes gained rule on every screen (owner approved 2 Dec 2026: estimates left out).
 
 ### Verification
 

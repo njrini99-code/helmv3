@@ -1,7 +1,9 @@
 -- Rollback for 20261202120200_golf_coach_reads_inactive_members.sql: the coach
 -- round-stats SELECT policy and verify_coach_owns_player read active members only
 -- again (the bodies supabase/schemas carried before it, verbatim). A coach then
--- gets empty hole-level figures for an inactive member again.
+-- gets empty hole-level figures for an inactive member again, and no longer
+-- reads a member's no-team rounds (change 3: the policy is dropped and
+-- golf_readable_round_ids is put back to its three branches, verbatim).
 
 SET LOCAL lock_timeout = '3s';
 
@@ -25,4 +27,32 @@ BEGIN
       AND gc.user_id = p_user_id
   );
 END
+$$;
+
+DROP POLICY IF EXISTS "golf_rounds_select_coach_member_no_team" ON "public"."golf_rounds";
+
+CREATE OR REPLACE FUNCTION "public"."golf_readable_round_ids"() RETURNS SETOF "uuid"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
+    AS $$
+  SELECT gr.id
+  FROM public.golf_rounds gr
+  WHERE gr.player_id IN (
+          SELECT gp.id
+          FROM public.golf_players gp
+          WHERE gp.user_id = (SELECT auth.uid())
+        )
+     OR gr.team_id IN (
+          SELECT gtcs.team_id
+          FROM public.golf_team_coach_staff gtcs
+          JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
+          WHERE gc.user_id = (SELECT auth.uid())
+        )
+     OR gr.team_id IN (
+          SELECT gtm.team_id
+          FROM public.golf_team_members gtm
+          JOIN public.golf_players gp ON gp.id = gtm.player_id
+          WHERE gp.user_id = (SELECT auth.uid())
+            AND gtm.status = 'active'::public.team_member_status
+        );
 $$;

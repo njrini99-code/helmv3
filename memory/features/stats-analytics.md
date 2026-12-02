@@ -90,13 +90,13 @@ still use `getPlayerStatsDashboardBundle`.
 
 ### Stats audit 2026-12-02 (S1-S10; rules in `docs/clubhouse/pages/P004-stats-team/RULES.md`)
 
-- **S2, one estimate policy, OPEN DECISION.** Strokes gained estimated from a
+- **S2, one estimate policy. Owner approved `exclude` on 2 Dec 2026.** Strokes gained estimated from a
   scorecard (no usable shots) is left out everywhere (`sgPolicy.estimated =
   'exclude'`, `stats-sg-mix.ts`): Stats, Coach Home (leaderboard, form, parts,
   grid, round cards), Player Home, Roster, CoachHelm's season and player
   figures. Every loader gets its rounds through `loadSgRounds` or
-  `applySgPolicy` (`stats-common.ts`). Owner approval pending; `exclude` is
-  the default until the owner decides. If the shots read fails the figures
+  `applySgPolicy` (`stats-common.ts`). The owner approved leaving estimated
+  strokes gained out everywhere on 2 Dec 2026. If the shots read fails the figures
   stay as stored and the split is `SG_BASIS_UNKNOWN` ("SG basis unknown");
   the loaders carry `sgBasisUnknown: true`.
 - **S3, coverage.** A round is shot-tracked for strokes gained only with a
@@ -108,17 +108,28 @@ still use `getPlayerStatsDashboardBundle`.
   `loadMeasuredRounds` also returns `tracked` (holes per round) for a future
   "tracked N of 18" label (not drawn yet).
 - **S4, par-3 tee shot is Approach** in the SQL functions (held migrations
-  `20261202120000` and recompute `20261202120100`; owner decides, it changes
-  historical SG). The TypeScript engine already did this.
+  `20261202120000` and recompute `20261202120100`). The owner approved the fix
+  as written on 2 Dec 2026; the team is told beforehand that the Off the tee /
+  Approach split moves while SG total stays the same. Still held until applied.
+  The TypeScript engine already did this.
 - **S6, inactive players.** An inactive player keeps their own Stats page
   (route looks up their inactive membership from the session's player id).
   Coaches read an inactive member's full figures once held migration
   `20261202120200` is applied (round-stats SELECT policy and
   `verify_coach_owns_player`). Team averages read active members only.
+- **No-team rounds (owner decision, 2 Dec 2026).** A coach's figures for a
+  player count the rounds the player logged with no team (`team_id IS NULL`)
+  when the player is an active or inactive member of the coach's team; a
+  round on another team stays out. In SQL this is change 3 of held migration
+  `20261202120200` (policy `golf_rounds_select_coach_member_no_team` and a
+  branch in `golf_readable_round_ids()` for holes and shots). Clubhouse's
+  loaders read through RLS and never filter rounds by `team_id`, so they pick
+  these rounds up once it is applied (team figures too, for active members).
 - **P2-5.** `getDetailedStats` reads the caller's own rounds, or for a coach
-  only rounds on teams they staff and only for an active or inactive member
-  (`detailedStatsScope`, `stats-data.ts`). It stays on the service-role
-  client (RLS timed out for coaches), so that check is its whole scope.
+  of an active or inactive member the rounds on teams the coach staffs plus
+  the player's no-team rounds (`detailedStatsScope`, `stats-data.ts`). It
+  stays on the service-role client (RLS timed out for coaches), so that check
+  is its whole scope.
 - **S9, export.** Team Stats' CSV goes through `lib/csv.ts` / `ExportButton`
   (share sheet on the phone and in the iOS app, a download elsewhere; the
   toast only once the file is out). Columns: Player, From, To, Rounds (every

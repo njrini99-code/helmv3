@@ -921,7 +921,8 @@ async function queryDetailedStatsWithClient(
   // the viewer via verifyPlayerAccess before this query. false on the retry call
   // itself prevents recursion.
   allowAdminRetry: boolean = true,
-  // P2-5 (stats audit 2026-12-02): the teams whose rounds a coach may read, from `detailedStatsScope`. Null: the player's own
+  // P2-5 (stats audit 2026-12-02): the teams whose rounds a coach may read, from `detailedStatsScope`, plus the player's rounds
+  // with no team (owner decision 2 Dec, S2). Null: the player's own
   // rounds, every one (the viewer is the player, or a trusted server caller). On the admin client this filter is the only
   // thing that keeps a coach to their own teams' rounds, so the retry below passes it on unchanged.
   teamScope: readonly string[] | null = null,
@@ -975,7 +976,8 @@ async function queryDetailedStatsWithClient(
     query = applyRoundTypeFilter(query, conditions.roundType);
     if (conditions.courseName) query = query.eq('course_name', conditions.courseName);
     if (requestedRoundIds) query = query.in('id', requestedRoundIds);
-    if (teamScope) query = query.in('team_id', [...teamScope]);
+    // Owner decision 2026-12-02 (S2): a coach also reads the rounds the player logged with no team; a round on another team stays out.
+    if (teamScope) query = query.or(`team_id.in.(${teamScope.join(',')}),team_id.is.null`);
     return query
       .order('round_date', { ascending: false })
       .order('id', { ascending: true })
@@ -1240,7 +1242,7 @@ async function getDetailedStatsImpl(
     const { supabase, user } = await requireAuth(playerId);
 
     // P2-5 (stats audit 2026-12-02): who may read, and which rounds. The player reads all their own rounds; a coach the canonical
-    // check grants reads only the rounds on the teams they staff.
+    // check grants reads the rounds on the teams they staff and the player's no-team rounds, never another team's.
     const scope = await detailedStatsScope(supabase, user.id, playerId);
     if (scope.status !== 'self' && scope.status !== 'coach') {
       return calculateStatsFromShots([], [], []);

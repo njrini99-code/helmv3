@@ -989,6 +989,12 @@ CREATE POLICY "golf_rounds_select" ON "public"."golf_rounds" FOR SELECT TO "auth
    FROM "public"."golf_players"
   WHERE (("golf_players"."id" = "golf_rounds"."player_id") AND ("golf_players"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))) OR (("team_id" IS NOT NULL) AND "public"."is_golf_team_coach"("team_id")) OR (("team_id" IS NOT NULL) AND "public"."is_golf_team_player"("team_id"))));
 
+CREATE POLICY "golf_rounds_select_coach_member_no_team" ON "public"."golf_rounds" FOR SELECT TO "authenticated" USING ((("team_id" IS NULL) AND ("player_id" IN ( SELECT "gtm"."player_id"
+   FROM "public"."golf_team_members" "gtm"
+  WHERE (("gtm"."status" = ANY (ARRAY['active'::"public"."team_member_status", 'inactive'::"public"."team_member_status"])) AND "public"."is_golf_team_coach"("gtm"."team_id"))))));
+
+COMMENT ON POLICY "golf_rounds_select_coach_member_no_team" ON "public"."golf_rounds" IS 'A coach reads the rounds an active or inactive member of a team they staff logged with no team (team_id IS NULL). Rounds on another team stay with that team''s coaches. Owner decision 2026-12-02 (stats audit S2).';
+
 CREATE POLICY "golf_rounds_select_team" ON "public"."golf_rounds" FOR SELECT TO "authenticated" USING ((("team_id" IS NOT NULL) AND "public"."is_golf_team_coach"("team_id")));
 
 CREATE POLICY "golf_rounds_update" ON "public"."golf_rounds" FOR UPDATE TO "authenticated" USING ((EXISTS ( SELECT 1

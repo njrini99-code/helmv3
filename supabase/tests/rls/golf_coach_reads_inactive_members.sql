@@ -5,11 +5,15 @@
 --
 -- The fixture: CA coaches team TA; CB coaches team TB. On TA: P1 active, P2 inactive, P3 pending, P4 removed. P5 is
 -- active on TB. Each player has one completed round with a stats row. Ids use the 0000...0c6xxx range.
+--
+-- Change 3 (owner decision 2026-12-02): a coach reads a member's rounds logged with no team. P2 (inactive on TA) also has a
+-- no-team round (6506) and a round on team TC (6507), which neither CA nor CB coaches; P1 (active) has a no-team round
+-- (6508); P4 (removed) has a no-team round (6509). Rounds 6506 and 6507 each have one hole.
 
 BEGIN;
 \ir _helpers.sql
 
-SELECT plan(14);
+SELECT plan(23);
 
 SET LOCAL session_replication_role = replica;
 DO $$
@@ -34,10 +38,12 @@ BEGIN
   ON CONFLICT DO NOTHING;
   INSERT INTO public.organizations (id, name, type) VALUES
     ('00000000-0000-0000-0000-0000000c6101', 'C6 Org A', 'college'),
-    ('00000000-0000-0000-0000-0000000c6102', 'C6 Org B', 'college');
+    ('00000000-0000-0000-0000-0000000c6102', 'C6 Org B', 'college'),
+    ('00000000-0000-0000-0000-0000000c6103', 'C6 Org C', 'college');
   INSERT INTO public.golf_teams (id, name, join_code, gender, organization_id) VALUES
     ('00000000-0000-0000-0000-0000000c6201', 'C6 Team A', 'C6TEAMA1', 'mens', '00000000-0000-0000-0000-0000000c6101'),
-    ('00000000-0000-0000-0000-0000000c6202', 'C6 Team B', 'C6TEAMB1', 'mens', '00000000-0000-0000-0000-0000000c6102');
+    ('00000000-0000-0000-0000-0000000c6202', 'C6 Team B', 'C6TEAMB1', 'mens', '00000000-0000-0000-0000-0000000c6102'),
+    ('00000000-0000-0000-0000-0000000c6203', 'C6 Team C', 'C6TEAMC1', 'mens', '00000000-0000-0000-0000-0000000c6103');
   INSERT INTO public.golf_coaches (id, user_id, organization_id) VALUES
     ('00000000-0000-0000-0000-0000000c6301', '00000000-0000-0000-0000-0000000c6c01', '00000000-0000-0000-0000-0000000c6101'),
     ('00000000-0000-0000-0000-0000000c6302', '00000000-0000-0000-0000-0000000c6c02', '00000000-0000-0000-0000-0000000c6102')
@@ -63,7 +69,14 @@ BEGIN
     ('00000000-0000-0000-0000-0000000c6502', '00000000-0000-0000-0000-0000000c6402', '00000000-0000-0000-0000-0000000c6201', CURRENT_DATE, 'completed', 'tournament'),
     ('00000000-0000-0000-0000-0000000c6503', '00000000-0000-0000-0000-0000000c6403', '00000000-0000-0000-0000-0000000c6201', CURRENT_DATE, 'completed', 'tournament'),
     ('00000000-0000-0000-0000-0000000c6504', '00000000-0000-0000-0000-0000000c6404', '00000000-0000-0000-0000-0000000c6201', CURRENT_DATE, 'completed', 'tournament'),
-    ('00000000-0000-0000-0000-0000000c6505', '00000000-0000-0000-0000-0000000c6405', '00000000-0000-0000-0000-0000000c6202', CURRENT_DATE, 'completed', 'tournament');
+    ('00000000-0000-0000-0000-0000000c6505', '00000000-0000-0000-0000-0000000c6405', '00000000-0000-0000-0000-0000000c6202', CURRENT_DATE, 'completed', 'tournament'),
+    ('00000000-0000-0000-0000-0000000c6506', '00000000-0000-0000-0000-0000000c6402', NULL, CURRENT_DATE, 'completed', 'tournament'),
+    ('00000000-0000-0000-0000-0000000c6507', '00000000-0000-0000-0000-0000000c6402', '00000000-0000-0000-0000-0000000c6203', CURRENT_DATE, 'completed', 'tournament'),
+    ('00000000-0000-0000-0000-0000000c6508', '00000000-0000-0000-0000-0000000c6401', NULL, CURRENT_DATE, 'completed', 'tournament'),
+    ('00000000-0000-0000-0000-0000000c6509', '00000000-0000-0000-0000-0000000c6404', NULL, CURRENT_DATE, 'completed', 'tournament');
+  INSERT INTO public.golf_holes (round_id, hole_number, par, score) VALUES
+    ('00000000-0000-0000-0000-0000000c6506', 1, 4, 5),
+    ('00000000-0000-0000-0000-0000000c6507', 1, 4, 4);
   INSERT INTO public.golf_round_stats_cache (id, round_id, player_id, greens_hit, total_putts) VALUES
     ('00000000-0000-0000-0000-0000000c6601', '00000000-0000-0000-0000-0000000c6501', '00000000-0000-0000-0000-0000000c6401', 10, 31),
     ('00000000-0000-0000-0000-0000000c6602', '00000000-0000-0000-0000-0000000c6502', '00000000-0000-0000-0000-0000000c6402', 11, 30),
@@ -82,6 +95,10 @@ SELECT ok(
   EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_round_stats_cache'
     AND policyname = 'Coaches can manage round stats cache' AND cmd = 'ALL' AND position('inactive' IN qual) = 0),
   'the coach ALL policy is unchanged (active members only)');
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_rounds'
+    AND policyname = 'golf_rounds_select_coach_member_no_team' AND cmd = 'SELECT'),
+  'the coach no-team round SELECT policy exists');
 
 -- verify_coach_owns_player, as the definer function is called (the app passes the session user)
 SELECT ok(public.verify_coach_owns_player('00000000-0000-0000-0000-0000000c6401', '00000000-0000-0000-0000-0000000c6c01'), 'owns: an active member');
@@ -99,12 +116,21 @@ SELECT is((SELECT count(*)::int FROM public.golf_round_stats_cache WHERE round_i
 SELECT is((SELECT count(*)::int FROM public.golf_round_stats_cache WHERE round_id = '00000000-0000-0000-0000-0000000c6503'), 0, 'coach does not read a pending member''s stats row');
 SELECT is((SELECT count(*)::int FROM public.golf_round_stats_cache WHERE round_id = '00000000-0000-0000-0000-0000000c6504'), 0, 'coach does not read a removed member''s stats row');
 SELECT is((SELECT count(*)::int FROM public.golf_round_stats_cache WHERE round_id = '00000000-0000-0000-0000-0000000c6505'), 0, 'coach does not read another team''s stats row');
+-- Change 3: no-team rounds of members
+SELECT is((SELECT count(*)::int FROM public.golf_rounds WHERE id = '00000000-0000-0000-0000-0000000c6506'), 1, 'coach reads an inactive member''s no-team round');
+SELECT is((SELECT count(*)::int FROM public.golf_holes WHERE round_id = '00000000-0000-0000-0000-0000000c6506'), 1, 'coach reads the holes of an inactive member''s no-team round');
+SELECT is((SELECT count(*)::int FROM public.golf_rounds WHERE id = '00000000-0000-0000-0000-0000000c6508'), 1, 'coach reads an active member''s no-team round');
+SELECT is((SELECT count(*)::int FROM public.golf_rounds WHERE id = '00000000-0000-0000-0000-0000000c6507'), 0, 'coach does not read the member''s round on another team');
+SELECT is((SELECT count(*)::int FROM public.golf_holes WHERE round_id = '00000000-0000-0000-0000-0000000c6507'), 0, 'coach does not read the holes of the member''s round on another team');
+SELECT is((SELECT count(*)::int FROM public.golf_rounds WHERE id = '00000000-0000-0000-0000-0000000c6509'), 0, 'coach does not read a removed member''s no-team round');
 RESET ROLE;
 
 -- The coach of the other team does not see the inactive member's row
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-0000000c6c02", "role": "authenticated"}';
 SELECT is((SELECT count(*)::int FROM public.golf_round_stats_cache WHERE round_id = '00000000-0000-0000-0000-0000000c6502'), 0, 'another team''s coach does not read the inactive member''s row');
+SELECT is((SELECT count(*)::int FROM public.golf_rounds WHERE id IN ('00000000-0000-0000-0000-0000000c6506', '00000000-0000-0000-0000-0000000c6507')), 0, 'another team''s coach reads neither the member''s no-team round nor their round on team C');
+SELECT is((SELECT count(*)::int FROM public.golf_holes WHERE round_id IN ('00000000-0000-0000-0000-0000000c6506', '00000000-0000-0000-0000-0000000c6507')), 0, 'another team''s coach reads neither round''s holes');
 RESET ROLE;
 
 SELECT * FROM finish();

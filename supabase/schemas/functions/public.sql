@@ -5622,7 +5622,17 @@ CREATE OR REPLACE FUNCTION "public"."golf_readable_round_ids"() RETURNS SETOF "u
           JOIN public.golf_players gp ON gp.id = gtm.player_id
           WHERE gp.user_id = (SELECT auth.uid())
             AND gtm.status = 'active'::public.team_member_status
-        );
+        )
+     OR (gr.team_id IS NULL
+         AND gr.player_id IN (
+          SELECT gtm.player_id
+          FROM public.golf_team_members gtm
+          JOIN public.golf_team_coach_staff gtcs ON gtcs.team_id = gtm.team_id
+          JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
+          WHERE gc.user_id = (SELECT auth.uid())
+            AND gtm.status IN ('active'::public.team_member_status,
+                               'inactive'::public.team_member_status)
+        ));
 $$;
 
 ALTER FUNCTION "public"."golf_readable_round_ids"() OWNER TO "postgres";
