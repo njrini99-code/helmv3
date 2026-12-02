@@ -143,9 +143,8 @@ export function BlockFields({ block, body, onChange, onRemove, onSplit, fresh = 
           Note <span className="ch-field__opt">Optional</span>
         </label>
         <textarea id={`${id}-n`} className="ch-textarea" rows={2} maxLength={280} value={block.note} aria-describedby={`${id}-nh`} onChange={(e) => set({ note: e.target.value })} />
-        <span id={`${id}-nh`} className="ch-field__help">
-          Players see this on their plan.
-        </span>
+        {/* A block's note is in every player's copy (audit 1 Dec 2026, P0). */}
+        <span id={`${id}-nh`} className="ch-field__help">Players see this.</span>
       </div>
       {onRemove && (
         // Red, and last: the one thing here that takes something away (owner, 1 Dec 2026). Delete has Undo.

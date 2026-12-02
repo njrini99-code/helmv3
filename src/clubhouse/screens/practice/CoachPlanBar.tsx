@@ -4,7 +4,7 @@ import { ChevronDown, Pencil, Printer } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { postPracticePlanToChat } from '@/app/golf/actions/coachhelm-practice-plans';
-import { takeDownPracticePlan } from '@/app/golf/actions/practice-publish';
+import { discardPracticePlanEdits, takeDownPracticePlan } from '@/app/golf/actions/practice-publish';
 import { Avatar } from '../../ui/Avatar';
 import { Badge, type BadgeTone } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
@@ -36,6 +36,7 @@ export function CoachPlanBar({ status, after = null }: { status: ChPlanStatus; a
   const [downOpen, setDownOpen] = useState(false);
   const [tell, setTell] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [discardOpen, setDiscardOpen] = useState(false);
   const base = `/golf/dashboard/practice/plan/${status.planId}`;
   const published = status.status === 'published';
   const copyLink = async () => {
@@ -66,6 +67,19 @@ export function CoachPlanBar({ status, after = null }: { status: ChPlanStatus; a
     if (!r.success) return toast({ tone: 'error', title: r.error ?? 'Couldn’t take the plan down. Players can still see it.' });
     router.refresh();
   };
+  // RULES R13: edits after publishing are a draft on top of the live plan, and Discard edits sets the draft back to it.
+  const discard = async () => {
+    setBusy(true);
+    const r = await discardPracticePlanEdits({ planId: status.planId, expectedVersion: status.version }).catch((err: unknown) => {
+      chReport(err, { surface: 'practice.plan', action: 'practice.discardEdits', severity: 'high' });
+      return { success: false as const, error: 'Couldn’t discard your edits. The plan is as it was.' };
+    });
+    setBusy(false);
+    setDiscardOpen(false);
+    if (!r.success) return toast({ tone: 'error', title: r.error ?? 'Couldn’t discard your edits. The plan is as it was.' });
+    toast({ title: 'Edits discarded. The plan is what players have.' });
+    router.refresh();
+  };
   // Three states that must never be mistaken for each other: who can see the plan, and whether what they see is what the coach has now.
   const state: { key: 'draft' | 'edited' | 'live'; word: string; tone: BadgeTone; line: string } = !published
     ? { key: 'draft', word: 'Draft', tone: 'neutral', line: 'Only coaches can see this. Players get it when you publish.' }
@@ -80,6 +94,11 @@ export function CoachPlanBar({ status, after = null }: { status: ChPlanStatus; a
       </Badge>
       {/* On a phone a published plan's line is its word and who has seen it; the sentence that repeats the word is still read aloud. */}
       <p className={phone && state.key === 'live' ? 'ch-sr-only' : undefined}>{state.line}</p>
+      {state.key === 'edited' && (
+        <Button variant="ghost" size="sm" onClick={() => setDiscardOpen(true)}>
+          Discard edits
+        </Button>
+      )}
       {status.seen && (
         <Button data-ctl="CTL-P017-002" variant="ghost" size="sm" className="ch-num" onClick={() => setSeenOpen(true)}>
           Seen by {status.seen.names.length} of {status.seen.of}
@@ -135,6 +154,23 @@ export function CoachPlanBar({ status, after = null }: { status: ChPlanStatus; a
           ))}
         </ul>
       </Modal>
+      <Modal
+        open={discardOpen}
+        onClose={() => setDiscardOpen(false)}
+        title="Discard your edits?"
+        description="The plan goes back to what players have. Nobody is told."
+        width={420}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDiscardOpen(false)}>
+              Keep editing
+            </Button>
+            <Button variant="danger" busy={busy} onClick={() => void discard()}>
+              Discard edits
+            </Button>
+          </>
+        }
+      />
       <Modal
         open={downOpen}
         onClose={() => setDownOpen(false)}

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const room = vi.hoisted(() => ({ phone: false }));
 const nav = vi.hoisted(() => ({ push: vi.fn() }));
 const autosave = vi.hoisted(() => ({ state: { status: 'failed', error: { code: 'CH-17104', message: 'A block names a group that isn’t in this plan.' } as { code: string; message: string } | null, unsaved: true } }));
-vi.mock('../useAutosave', () => ({ restoredDraft: () => null, useAutosave: () => ({ status: autosave.state.status, error: autosave.state.error, flush: async () => 4, retry: vi.fn(), unsaved: () => autosave.state.unsaved }) }));
+vi.mock('../useAutosave', () => ({ restoredDraft: () => null, keptMine: () => null, dropMine: vi.fn(), useAutosave: () => ({ status: autosave.state.status, error: autosave.state.error, flush: async () => 4, retry: vi.fn(), unsaved: () => autosave.state.unsaved }) }));
 vi.mock('@/app/golf/actions/practice-plans', () => ({ savePracticePlan: vi.fn(), deletePracticePlan: vi.fn(), copyPlanBody: vi.fn(), recordPracticePlanOpen: vi.fn() }));
 vi.mock('@/app/golf/actions/coachhelm-practice-plans', () => ({ savePracticePlanDraft: vi.fn(), undoPracticePlanDraft: vi.fn(), listPlanFolders: async () => ({ folders: [] }) }));
 vi.mock('@/app/golf/actions/practice-publish', () => ({ publishPracticePlan: vi.fn() }));
