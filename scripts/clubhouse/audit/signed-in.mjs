@@ -22,6 +22,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runGuardedDev } from '../../lib/dev-memory-guard.mjs';
 import { blankedEnv } from '../../screens/sweep.mjs';
 import { STAGING_URL, stagingKeys } from './session.mjs';
 import { attachStagingGuard, STAGING_REF } from './staging-guard.mjs';
@@ -129,12 +130,15 @@ async function main() {
   }
   const env = stagingEnv(await stagingKeys());
   console.log(`Starting next dev on ${base} against staging (${STAGING_REF}); first compile takes a minute.`);
-  const server = spawn(join(ROOT, 'node_modules/.bin/next'), ['dev', '--webpack', '--hostname', '127.0.0.1', '--port', String(port)], {
+  // Restarted on the same port past HELM_DEV_MAX_GB (default 5): an audit walk compiles every route it opens.
+  const server = runGuardedDev({
+    command: join(ROOT, 'node_modules/.bin/next'),
+    args: ['dev', '--webpack', '--hostname', '127.0.0.1', '--port', String(port)],
     cwd: ROOT,
     env,
-    stdio: ['ignore', 'ignore', 'inherit'],
+    echo: false,
   });
-  const stop = () => server.exitCode === null && server.kill('SIGTERM');
+  const stop = () => server.stop('SIGTERM');
   // Ctrl-C reaches the whole terminal process group: while Claude runs it is Claude's (it interrupts a turn), so the
   // server must not die with it. Otherwise it stops the server.
   let claudeRunning = false;
@@ -154,7 +158,7 @@ async function main() {
     if (flag('--smoke')) return (await smoke()) ? 1 : 0;
     if (flag('--no-claude')) {
       console.log(`Signed in. Server running on ${base}; Ctrl-C to stop.`);
-      await new Promise((resolve) => server.on('exit', resolve));
+      await new Promise((resolve) => server.onExit(resolve));
       return 0;
     }
     console.log(`Signed in. Starting Claude in audit mode; open ${base}/golf/dashboard in the audit browsers.`);
