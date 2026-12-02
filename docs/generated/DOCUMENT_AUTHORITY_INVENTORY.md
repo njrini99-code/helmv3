@@ -408,6 +408,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/clubhouse/messages-v2/PLAN.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-11-06-practice-plan-row.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-11-15-skeleton-by-view-and-plan-failed.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P006-calendar/changes/2026-12-01-player-plan-rows.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-06-practice-plan-rows.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-12-documents-keep-plan-rows.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-15-plan-rows-file-url.md` | current | - | - | - | - |
@@ -2387,6 +2388,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-25-control-ids.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-01-player-reads-own-group.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/auth.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/classes.md` | current | - | - | - | - |
