@@ -74,6 +74,27 @@ Chromium alone measures, labelled). Every finding names its tier.
 User-scope servers on Nick's Mac (`safari`, `safari-devtools`) are not the
 standard; prefer `safari-native` for tier S.
 
+Extra tools the Playwright servers carry (`--caps vision,devtools
+--snapshot-boxes`, in both `.mcp.json` and the audit config):
+
+- Every `browser_snapshot` line has `[box=x,y,width,height]` in CSS pixels.
+  Overlap, misalignment, overflow past the 402-wide screen and tap targets
+  under 44 pt can be read from the snapshot, without a screenshot.
+- `browser_start_video` / `browser_video_chapter` / `browser_stop_video`
+  record a WebKit video with a chapter per step: motion evidence for W. Give
+  `filename` an absolute path under `~/helm-audit-runs/`; a bare name lands
+  in the repo root.
+- `browser_start_tracing` / `browser_stop_tracing` record a Playwright trace.
+- `browser_highlight` / `browser_annotate` mark an element on the page before
+  a screenshot, so a finding points at the thing it means.
+- `browser_mouse_*_xy` click, drag and scroll at coordinates, for canvas and
+  gesture surfaces that have no ref.
+
+`chrome-devtools` also carries `mock_network` / `remove_network_mock`
+(`--categoryNetworkMocks`). Answer a page's data request with an empty list
+or an error, then shoot the empty and error states without touching data.
+Tier C only.
+
 Probes (`scripts/clubhouse/audit/`, run through `browser_evaluate` /
 `evaluate_javascript`): `probe.js` (layout, overflow, text, targets,
 card-in-card, page edge), `contrast.mjs` (painted contrast against the real

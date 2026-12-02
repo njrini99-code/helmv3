@@ -21,7 +21,10 @@
         "--storage-state",
         ".auth/staging-player.json",
         "--output-dir",
-        "${HOME}/helm-audit-runs/mcp"
+        "${HOME}/helm-audit-runs/mcp",
+        "--caps",
+        "vision,devtools",
+        "--snapshot-boxes"
       ]
     },
     "playwright-webkit-coach": {
@@ -41,7 +44,10 @@
         "--storage-state",
         ".auth/staging-coach.json",
         "--output-dir",
-        "${HOME}/helm-audit-runs/mcp"
+        "${HOME}/helm-audit-runs/mcp",
+        "--caps",
+        "vision,devtools",
+        "--snapshot-boxes"
       ]
     },
     "playwright": {
@@ -61,7 +67,10 @@
         "--storage-state",
         ".auth/staging-coach-desktop.json",
         "--output-dir",
-        "${HOME}/helm-audit-runs/mcp"
+        "${HOME}/helm-audit-runs/mcp",
+        "--caps",
+        "vision,devtools",
+        "--snapshot-boxes"
       ]
     },
     "safari-native": {
@@ -79,7 +88,10 @@
         "chrome-devtools-mcp",
         "--isolated",
         "--no-usage-statistics",
-        "--no-performance-crux"
+        "--no-performance-crux",
+        "--categoryNetworkMocks",
+        "--viewport",
+        "1440x932"
       ]
     }
   }

@@ -21,7 +21,12 @@
       "command": "npx",
       "args": [
         "-y",
-        "@playwright/mcp@0.0.86"
+        "@playwright/mcp@0.0.86",
+        "--caps",
+        "vision,devtools",
+        "--snapshot-boxes",
+        "--viewport-size",
+        "1440x932"
       ]
     },
     "chrome-devtools": {
@@ -32,7 +37,10 @@
         "chrome-devtools-mcp",
         "--isolated",
         "--no-usage-statistics",
-        "--no-performance-crux"
+        "--no-performance-crux",
+        "--categoryNetworkMocks",
+        "--viewport",
+        "1440x932"
       ]
     },
     "supabase-staging-ro": {
@@ -52,7 +60,10 @@
         "iPhone 17 Pro",
         "--isolated",
         "--output-dir",
-        "${HOME}/helm-audit-runs/mcp"
+        "${HOME}/helm-audit-runs/mcp",
+        "--caps",
+        "vision,devtools",
+        "--snapshot-boxes"
       ]
     },
     "safari-native": {
