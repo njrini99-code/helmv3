@@ -1152,6 +1152,7 @@ them would bury everything above.
 | `docs/clubhouse/held/data/tournaments-calendar-sync.md` | current | - | - | - | - |
 | `docs/clubhouse/held/data/tournaments-from-calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/held/data/tournaments-player-reveal.md` | current | - | - | - | - |
+| `docs/clubhouse/held/data/tournaments-results-integrity.md` | current | - | - | - | - |
 | `docs/clubhouse/held/data/tournaments-rls.md` | current | - | - | - | - |
 | `docs/clubhouse/held/data/tournaments-round-write.md` | current | - | - | - | - |
 | `docs/clubhouse/held/data/tournaments-rpcs.md` | current | - | - | - | - |
@@ -2376,6 +2377,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-11-27-dsx-07-type-roles.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P016-tournaments/changes/2026-12-02-results-integrity.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/CONTRACT.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/DESIGN.md` | current | - | - | - | - |
