@@ -618,7 +618,7 @@ const PlanDraftModelInput = z.object({
       title: z.string(),
       len: z.number().describe('Minutes, in steps of 5.'),
       place: z.string().optional(),
-      note: z.string().optional().describe('Why this block is here, for the coach only. Players never see it.'),
+      note: z.string().optional(),
       drill: z.string().nullable().optional().describe('A ref from the drill bank, like lib:<id>.'),
       aim: z.string().optional(),
       because: z.string().nullable().optional().describe('Why this block, from a read.'),

@@ -1342,6 +1342,11 @@
         "category": "actions"
       },
       {
+        "id": "actions:src/app/golf/actions/practice-create.ts",
+        "pattern": "src/app/golf/actions/practice-create.ts",
+        "category": "actions"
+      },
+      {
         "id": "actions:src/app/golf/actions/practice-library.ts",
         "pattern": "src/app/golf/actions/practice-library.ts",
         "category": "actions"
@@ -28511,6 +28516,18 @@
     },
     {
       "source": "team_operations",
+      "target": "actions:src/app/golf/actions/practice-create.ts",
+      "kind": "feature_action",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "memory/registry.yml",
+          "pattern": "src/app/golf/actions/practice-create.ts"
+        }
+      ]
+    },
+    {
+      "source": "team_operations",
       "target": "actions:src/app/golf/actions/practice-library.ts",
       "kind": "feature_action",
       "evidence": [
@@ -28603,6 +28620,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/app/golf/actions/practice-create.ts",
+          "anchor": "src/lib/admin/observed-action"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/app/golf/actions/practice-library.ts",
           "anchor": "src/lib/admin/observed-action"
         },
@@ -28641,6 +28663,11 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/documents.ts",
+          "anchor": "src/lib/supabase/server"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/app/golf/actions/practice-create.ts",
           "anchor": "src/lib/supabase/server"
         },
         {
@@ -28684,18 +28711,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/practice-publish.ts",
           "anchor": "src/lib/calendar/timezone"
-        }
-      ]
-    },
-    {
-      "source": "team_operations",
-      "target": "clubhouse",
-      "kind": "feature_relation",
-      "evidence": [
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/practice-publish.ts",
-          "anchor": "src/clubhouse/data/season"
         }
       ]
     },
@@ -28930,6 +28945,11 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/command-palette.ts",
           "anchor": "src/lib/coachhelm/v3/insight-visibility"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/app/golf/actions/practice-create.ts",
+          "anchor": "src/lib/coachhelm/v3/practice-plan/model"
         },
         {
           "kind": "import_graph",

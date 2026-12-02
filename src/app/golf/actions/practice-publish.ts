@@ -8,8 +8,8 @@ import { changeLines, diffVersions, parsePlanBody, parseVersionBody, pathFor, re
 import { practiceRpc, practiceTables } from '@/lib/golf/practice-db';
 import { fanOutPracticePlan, type PracticeNotice } from '@/lib/golf/practice-fanout';
 import { isPracticeMissing, practiceErrorOf } from '@/lib/golf/practice-errors';
-import { loadTeamZone } from '@/clubhouse/data/season';
 import { getValidTimezone } from '@/lib/calendar/timezone';
+import { logServerError } from '@/lib/server-error-logger';
 import { withActiveRoster } from '@/lib/golf/practice-roster';
 import type { PracticeResult } from './practice-plans';
 
@@ -55,7 +55,7 @@ async function publishPracticePlanImpl(input: { planId: string; expectedVersion:
   if (eventError) return { success: false, error: 'Couldn’t publish the plan. Nothing was sent.', code: 'CH-17002' };
   // The team's clock is the settings zone every Practice loader reads (loadTeamZone): golf_teams.timezone is never written, so
   // every team published as New York and a Pacific 3 PM practice went out as 6:00 PM (audit 1 Dec 2026, P1).
-  const zone = event ? await loadTeamZone(sb, event.team_id, 'practice.publish') : getValidTimezone(null);
+  const zone = event ? await teamZone(sb, event.team_id) : getValidTimezone(null);
   const eventStart = event ? new Date(event.start_time) : new Date();
   const check = validatePlan(body, { eventStart, eventEnd: event?.end_time ? new Date(event.end_time) : undefined, zone });
   if (check.errors.length) return { success: false, error: check.errors.length === 1 ? check.errors[0]!.message : `Fix ${check.errors.length} problems to publish.`, code: check.errors.some((e) => e.code === 'CH-17116') ? 'CH-17116' : 'CH-17115' };
@@ -143,6 +143,13 @@ async function discardPracticePlanEditsImpl(input: { planId: string; expectedVer
   const pubRow = (Array.isArray(published.data) ? published.data[0] : published.data) as { published_version: number } | null;
   revalidatePath('/golf/dashboard/practice');
   return { success: true, version: pubRow?.published_version ?? savedRow.plan_version };
+}
+
+/** The team's zone from golf_team_settings, as Clubhouse's loadTeamZone reads it (actions may not import Clubhouse data). */
+async function teamZone(sb: Awaited<ReturnType<typeof createClient>>, teamId: string): Promise<string> {
+  const { data, error } = await sb.from('golf_team_settings').select('timezone').eq('team_id', teamId).maybeSingle();
+  if (error) await logServerError(`publishPracticePlan zone: ${error.message}`, { action: 'practice.publish', errorCode: 'CH-17002' }, 'warning');
+  return getValidTimezone((data as { timezone?: string | null } | null)?.timezone ?? null);
 }
 
 const observedPublish = withAdminObserved('publishPracticePlan', { sport: 'golf', feature: 'practice_plans' }, publishPracticePlanImpl);

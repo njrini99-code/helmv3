@@ -244,7 +244,7 @@ export function NewPlanSheet({ open, onClose, events, copies, roster, zone, now,
                 <b className="ch-num">{pickDay}</b>
                 <span className="ch-num">{wholeFacts(pickLine)}</span>
               </span>
-              <button data-ctl="CTL-P017-106" type="button" className="ch-prc-pick__chg" aria-expanded={changing} aria-controls={`${ids}-which`} onClick={() => setChanging((v) => !v)}>
+              <button data-ctl="CTL-P017-109" type="button" className="ch-prc-pick__chg" aria-expanded={changing} aria-controls={`${ids}-which`} onClick={() => setChanging((v) => !v)}>
                 {changing ? 'Done' : 'Change'}
               </button>
             </div>
