@@ -160,6 +160,7 @@ import { PreviewPracticeThread } from '@/clubhouse/preview/PreviewPracticeThread
 import { PreviewAskV2 } from '@/clubhouse/preview/PreviewAskV2';
 import { PreviewAskLook } from '@/clubhouse/preview/ask-look/AskLook';
 import { PreviewPracticeFormat, PreviewPracticePlayer, PreviewPracticePrint, PreviewPracticeRun } from '@/clubhouse/preview/PreviewPracticeOther';
+import { PreviewPracticeInsights } from '@/clubhouse/preview/PreviewPracticeInsights';
 import { PreviewCoachHelmRead } from '@/clubhouse/preview/PreviewCoachHelmRead';
 import { PreviewCoachHelmPlayerFile } from '@/clubhouse/preview/PreviewCoachHelmPlayerFile';
 import { PreviewCoachHelmTeam } from '@/clubhouse/preview/PreviewCoachHelmTeam';
@@ -204,6 +205,7 @@ import { ChClockProvider } from '@/clubhouse/lib/use-clock';
  *   /clubhouse-preview/coachhelm-practice-run ?state=draft | edited
  *   /clubhouse-preview/coachhelm-practice-library ?tab=drills | drill | groups | templates &state=empty | library | archived | failed | off   (archived: drills the team archived, listed apart with Restore; failed: the tab's own didn't-load page; off: Practice isn't on yet)
  *   /clubhouse-preview/coachhelm-practice-home ?state=empty | empty-new | firstrun | new | capped | player | player-empty | failed | off | noteam   (capped: more plans than Home reads, said on the page; Practice, the tab; failed, off and noteam are the route's own pages; synthetic plans, nothing reaches a server)
+ *   /clubhouse-preview/coachhelm-practice-insights ?state=default | empty | error | hours | hours-empty | weeks2 | weeks6 | sgfailed | loading   (Insights and Hours over six weeks of synthetic plans; error: Insights didn't load)
  *   /clubhouse-preview/coachhelm-practice-builder ?state=empty | blocks | sheet | add | stations | ghosts | kept | groups | drills | review | publish | stale | failed   (add: a new Team block's sheet; stations: a new Stations block in a plan with no groups, offering the split; failed: This plan didn't load; the builder over the design page's plan; nothing reaches a server)
  *   /clubhouse-preview/coachhelm-ask ?state=… &q=…   (the Ask sub-tab; states in src/clubhouse/preview/PreviewAsk.tsx)
  *   /clubhouse-preview/coachhelm-capabilities ?task=<tool> &state=proposed | confirming | held | saved | undone | cancelled | superseded | failed | expired &density=full | compact &variant=… &play=1 | undo   (every chat capability's card)
@@ -631,6 +633,10 @@ export default async function ClubhousePreview({
     'coachhelm-practice-builder': {
       path: '/golf/dashboard/practice/plan/preview/edit',
       node: state === 'failed' ? practiceFailed('This plan') : <PreviewPracticeBuilder state={state} />,
+    },
+    'coachhelm-practice-insights': {
+      path: '/golf/dashboard/practice/insights',
+      node: state === 'error' ? practiceFailed('Insights') : <PreviewPracticeInsights state={state} />,
     },
     'coachhelm-practice-format': {
       path: '/golf/dashboard/practice/format',

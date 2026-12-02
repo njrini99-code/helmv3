@@ -165,6 +165,7 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
         <div>
           <LargeTitle id="ch-prc-title">Practice</LargeTitle>
           {data.weekLine && <p className="ch-prc-h__line ch-num">{data.weekLine}</p>}
+          <Button data-ctl="CTL-P017-109" variant="ghost" size="sm" href="/golf/dashboard/practice/insights">Insights and hours</Button>
         </div>
         {!phone && (
           <div className="ch-prc-h__a">
