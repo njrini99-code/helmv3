@@ -3,7 +3,9 @@
 --
 -- golf_holes and golf_shots SELECT read round_id IN (golf_readable_round_ids()),
 -- a SECURITY DEFINER restatement of the golf_rounds SELECT predicate (own
--- player OR coached team OR active member of the team). If golf_rounds' SELECT
+-- player OR coached team OR, held 20261202120200, a coach's member's no-team
+-- round; held 20261202140000 took out "active member of the team", owner
+-- decision Q6: a teammate sees score and rank only). If golf_rounds' SELECT
 -- policies change and the function does not, holes and shots silently stop
 -- matching their rounds. This file fails in two ways when that happens:
 --   1. The golf_rounds SELECT policy text is pinned by md5 (production and
@@ -18,7 +20,30 @@
 BEGIN;
 \ir _helpers.sql
 
-SELECT plan(10);
+SELECT plan(11);
+
+-- Held 20261202120200 (PR #2719, owner decision S2), which held 20261202140000 requires to be applied first: its
+-- golf_readable_round_ids keeps 120200's coach no-team branch. Loaded here, verbatim and idempotently, so this file
+-- passes with or without #2719 merged; with it merged these statements replace identical policies.
+DROP POLICY IF EXISTS "golf_rounds_select_coach_member_no_team" ON public.golf_rounds;
+CREATE POLICY "golf_rounds_select_coach_member_no_team"
+ON public.golf_rounds
+FOR SELECT
+TO authenticated
+USING (
+    team_id IS NULL
+    AND player_id IN (
+        SELECT gtm.player_id
+        FROM public.golf_team_members AS gtm
+        WHERE
+            gtm.status IN (
+                'active'::public.team_member_status,
+                'inactive'::public.team_member_status
+            )
+            AND public.is_golf_team_coach(gtm.team_id)
+    )
+);
+
 
 -- ============================================================================
 -- 1. Pin the golf_rounds SELECT policies
@@ -27,7 +52,9 @@ SELECT is(
   (SELECT md5(string_agg(policyname || ':' || coalesce(qual, ''), '|' ORDER BY policyname))
    FROM pg_policies
    WHERE schemaname = 'public' AND tablename = 'golf_rounds' AND cmd IN ('SELECT', 'ALL')),
-  '7557a69ce5814bb10c212e186648f6a1',
+  -- Re-pinned 2026-12-02 for held 20261202120200 (policy golf_rounds_select_coach_member_no_team, loaded above) and held
+  -- 20261202140000 (golf_rounds_select without its teammate branch); before them, 7557a69ce5814bb10c212e186648f6a1.
+  'e6a02a9f7b13be5df7a870411eee2f5a',
   'golf_rounds SELECT policies changed: update golf_readable_round_ids to match, then re-pin this md5'
 );
 
@@ -175,14 +202,15 @@ SELECT is_empty(
 -- Spot checks so two equally wrong answers cannot pass.
 SELECT is((SELECT readable FROM sets WHERE persona = 'player'),
   '00000000-0000-0000-0000-00000000d151,00000000-0000-0000-0000-00000000d152,'
-  '00000000-0000-0000-0000-00000000d153,00000000-0000-0000-0000-00000000d154',
-  'owner reads their three rounds plus the team-X round of an inactive teammate (owner is active on X)');
+  '00000000-0000-0000-0000-00000000d153',
+  'owner reads their three rounds and not a teammate''s team-X round (owner decision Q6, held 20261202140000)');
 SELECT is((SELECT readable FROM sets WHERE persona = 'head'),
-  '00000000-0000-0000-0000-00000000d151,00000000-0000-0000-0000-00000000d154',
-  'team X coach reads both team-X rounds, not the personal or team-Y round');
-SELECT is((SELECT readable FROM sets WHERE persona = 'mate'),
-  '00000000-0000-0000-0000-00000000d151,00000000-0000-0000-0000-00000000d154',
-  'active member of X reads the team-X rounds');
+  '00000000-0000-0000-0000-00000000d151,00000000-0000-0000-0000-00000000d152,00000000-0000-0000-0000-00000000d154',
+  'team X coach reads both team-X rounds and the member''s no-team round, not the team-Y round (owner decision 2026-12-02)');
+SELECT is((SELECT readable FROM sets WHERE persona = 'mate'), '',
+  'an active member of X reads no teammate''s round (owner decision Q6, held 20261202140000)');
+SELECT is((SELECT visible FROM sets WHERE persona = 'mate'), '',
+  'golf_rounds RLS agrees: an active teammate sees no other player''s round');
 SELECT is((SELECT readable FROM sets WHERE persona = 'gone'),
   '00000000-0000-0000-0000-00000000d154',
   'inactive member of X reads only their own round, not a teammate''s');
