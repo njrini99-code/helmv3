@@ -630,13 +630,13 @@
     return { el: describe(el), kind: 'focus-ring', color, rgba: color ? toRGBA(color) : null, width, offset, x: r.left, y: r.top, w: r.width, h: r.height, aaNeeds: 4.5, focusVisible: el.matches(':focus-visible') };
   };
 
-  // ---- Design-system conformance: what actually paints, compared with the Clubhouse tokens it should come from.
-  // The stylesheet checks (css-quality, raw-values, the codemods) read source; this reads computed style, so it also sees
-  // inline styles, calc() results, third-party components and whatever a theme or Dynamic Type resolves to. A report,
-  // not a gate: an off-system value is a question for review (a value that skipped the system, or a token the system
-  // lacks). The tokens are the page's own `--ch-*` custom properties, resolved in place under the root, so the dark
-  // palette, the phone hairline and the type scale are honoured. Resolving them briefly adds two hidden elements to the
-  // root and removes them; nothing else changes.
+  // ---- Visual inventory: what actually paints, value by value. The type sizes and weights, colours, spacing, corner
+  // radii, border widths and shadows a screen uses, how often, where, and whether each comes from a `--ch-*` token or is
+  // custom. A map for design work (how many type sizes does this screen carry? which colours appear once?), not a rule:
+  // a custom value is neither right nor wrong here. It reads computed style, so it also sees inline styles, calc()
+  // results and third-party components. Tokens are the page's own custom properties, resolved in place under the root,
+  // so the theme, the phone hairline and the type scale are honoured; resolving them briefly adds two hidden elements to
+  // the root and removes them, and nothing else changes.
   const tokenNames = (root) => {
     const names = new Set();
     for (let i = 0; i < root.style.length; i++) if (root.style[i].startsWith('--ch-')) names.add(root.style[i]);
@@ -689,25 +689,21 @@
     } finally { pair.forEach((p) => p.wrap.remove()); }
     return out;
   };
-  const system = ({ root: rootSel = '.ch-root', limit = 5, include = null } = {}) => {
+  const inventory = ({ root: rootSel = '.ch-root', limit = 12, include = null } = {}) => {
     const root = document.querySelector(rootSel) || document.body;
     const t = resolveTokens(root);
-    const radiusOk = (r, w, h) => near(t.radii, r) || r >= Math.min(w, h) / 2 - 0.5
-      // A nested corner: the outer radius less the padding between them, never under the glyph floor (radius-steps).
-      || t.radii.some((o) => t.spaces.some((s) => o - s >= 4 && Math.abs(o - s - r) <= 0.26));
+    const have = { type: t.fonts.length, color: t.colors.size, spacing: t.spaces.length, radius: t.radii.length, border: t.borders.length, shadow: t.shadows.size };
+    // Whether a value comes from a token; null when that category's tokens did not resolve on this page.
+    const tokenOf = (cat, yes) => (have[cat] ? yes : null);
     const cats = { type: new Map(), color: new Map(), spacing: new Map(), radius: new Map(), border: new Map(), shadow: new Map() };
-    const checked = { type: 0, color: 0, spacing: 0, radius: 0, border: 0, shadow: 0 };
-    const hit = (cat, value, el) => {
-      const row = cats[cat].get(value) || { value, count: 0, examples: [] };
+    const add = (cat, value, token, el, use) => {
+      const row = cats[cat].get(value) || { value, count: 0, token, examples: [], ...(use ? { uses: [] } : {}) };
       row.count++;
-      if (row.examples.length < 3) row.examples.push(describe(el));
+      if (use && !row.uses.includes(use)) row.uses.push(use);
+      if (row.examples.length < 2) row.examples.push(describe(el));
       cats[cat].set(value, row);
     };
-    // A category whose tokens did not resolve (no type roles, say, because the font variables are missing) is skipped
-    // and named, rather than reporting every element as off-system.
-    const have = { type: t.fonts.length, color: t.colors.size, spacing: t.spaces.length, radius: t.radii.length, border: t.borders.length, shadow: t.shadows.size };
-    const unresolved = Object.keys(have).filter((cat) => !have[cat]);
-    const want = (cat) => (!include || include.includes(cat)) && have[cat] > 0;
+    const want = (cat) => !include || include.includes(cat);
     let elements = 0;
     for (const el of root.querySelectorAll('*')) {
       if (el.closest('svg') || !isVisible(el)) continue;
@@ -716,10 +712,9 @@
       const r = el.getBoundingClientRect();
       const hasText = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
       if (hasText && want('type')) {
-        checked.type++;
         const size = parseFloat(cs.fontSize);
         const weight = +cs.fontWeight;
-        if (!t.fonts.some((f) => Math.abs(f.size - size) <= 0.26 && f.weight === weight)) hit('type', `${+size.toFixed(2)}px / ${weight}`, el);
+        add('type', `${+size.toFixed(2)}px / ${weight}`, tokenOf('type', t.fonts.some((f) => Math.abs(f.size - size) <= 0.26 && f.weight === weight)), el);
       }
       if (want('color')) {
         const paints = [];
@@ -728,57 +723,50 @@
         for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
           if (parseFloat(cs[`border${side}Width`]) > 0 && cs[`border${side}Style`] !== 'none') { paints.push(['border', cs[`border${side}Color`]]); break; }
         }
-        for (const [kind, c] of paints) { checked.color++; if (!t.colors.has(c)) hit('color', `${kind} ${c}`, el); }
+        for (const [use, c] of paints) add('color', c, tokenOf('color', t.colors.has(c)), el, use);
       }
       if (want('spacing')) {
         for (const p of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'rowGap', 'columnGap']) {
           const v = parseFloat(cs[p]);
           if (!(v > 0)) continue;
           if ((p === 'rowGap' || p === 'columnGap') && !/flex|grid/.test(cs.display)) continue;
-          checked.spacing++;
-          if (!near(t.spaces, v, 0.5)) hit('spacing', `${p.replace(/[A-Z].*/, '')} ${+v.toFixed(2)}px`, el);
+          add('spacing', `${+v.toFixed(2)}px`, tokenOf('spacing', near(t.spaces, v, 0.5)), el, p.startsWith('padding') ? 'padding' : 'gap');
         }
       }
       if (want('radius')) {
-        for (const p of ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius']) {
-          const v = parseFloat(cs[p]);
-          if (!(v > 0)) continue;
-          checked.radius++;
-          if (!radiusOk(v, r.width, r.height)) hit('radius', `${+v.toFixed(2)}px`, el);
-          break; // one corner per element: the corners of one shape share a reason
+        const v = Math.max(...['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map((p) => parseFloat(cs[p]) || 0));
+        if (v > 0) {
+          if (v >= Math.min(r.width, r.height) / 2 - 0.5) add('radius', 'capsule', null, el);
+          // A nested corner (an outer radius less the padding between them) counts as from the tokens.
+          else add('radius', `${+v.toFixed(2)}px`, tokenOf('radius', near(t.radii, v) || t.radii.some((o) => t.spaces.some((sp) => o - sp >= 4 && Math.abs(o - sp - v) <= 0.26))), el);
         }
       }
       if (want('border')) {
         for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
           const v = parseFloat(cs[`border${side}Width`]);
           if (!(v > 0) || cs[`border${side}Style`] === 'none') continue;
-          checked.border++;
-          if (!near(t.borders, v, 0.01)) hit('border', `${+v.toFixed(3)}px`, el);
+          add('border', `${+v.toFixed(3)}px`, tokenOf('border', near(t.borders, v, 0.01)), el);
           break;
         }
       }
-      if (want('shadow') && cs.boxShadow && cs.boxShadow !== 'none') {
-        checked.shadow++;
-        if (!t.shadows.has(cs.boxShadow)) hit('shadow', cs.boxShadow, el);
-      }
+      if (want('shadow') && cs.boxShadow && cs.boxShadow !== 'none') add('shadow', cs.boxShadow, tokenOf('shadow', t.shadows.has(cs.boxShadow)), el);
     }
-    const findings = {};
-    const conformance = {};
+    const inUse = {};
     for (const [cat, map] of Object.entries(cats)) {
       const rows = [...map.values()].sort((x, y) => y.count - x.count);
-      const off = rows.reduce((s, x) => s + x.count, 0);
-      findings[cat] = rows.slice(0, limit);
-      conformance[cat] = checked[cat] ? +(1 - off / checked[cat]).toFixed(3) : null;
+      const uses = rows.reduce((sum, x) => sum + x.count, 0);
+      const tokened = rows.filter((x) => x.token === true).reduce((sum, x) => sum + x.count, 0);
+      inUse[cat] = { distinct: rows.length, uses, fromTokens: have[cat] && uses ? +(tokened / uses).toFixed(3) : null, values: rows.slice(0, limit) };
     }
     return {
       root: root === document.body ? 'body' : rootSel,
       tokens: { names: t.names, colors: t.colors.size, fonts: t.fonts.length, shadows: t.shadows.size, spaces: t.spaces.length, radii: t.radii.length, borders: t.borders.length },
-      elements, checked, conformance, findings, unresolved,
+      elements, inUse, unresolved: Object.keys(have).filter((cat) => !have[cat]),
     };
   };
 
   window.__chAudit = {
-    describe, runningAnimations, startFrames, stopFrames, summarize, measureRefresh, scan, textBoxes, nonTextBoxes, focusRing, toRGBA, system,
+    describe, runningAnimations, startFrames, stopFrames, summarize, measureRefresh, scan, textBoxes, nonTextBoxes, focusRing, toRGBA, inventory,
     startTrack, stopTrack, sampleEl, startCensus, stopCensus, startProgress, stopProgress, pauseAll, seekAll, finishAll, kbd, safeArea,
     startMoves: () => { moves = []; }, stopMoves: () => { const m = moves || []; moves = null; return m; },
     inputLog: () => inputs.splice(0),

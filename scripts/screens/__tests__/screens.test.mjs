@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { accessOf, areaOf, listScreens, productOf, routeFromPageFile, summarize } from '../list.mjs';
-import { blankedEnv, gallery, main, patternRegex, plan, resolveDynamic, systemScore } from '../sweep.mjs';
+import { blankedEnv, gallery, main, patternRegex, plan, resolveDynamic, paletteSummary } from '../sweep.mjs';
 import { KNOWN_PROD_PROJECT_REF } from '../../lib/prod-target-guard.mjs';
 
 describe('routeFromPageFile', () => {
@@ -111,21 +111,25 @@ describe('gallery', () => {
     expect(html).toContain('needs a golf session');
   });
 
-  it('shows a Clubhouse screen\u2019s design-system score and its off-system values, without counting them as findings', () => {
-    const system = {
-      conformance: { type: 1, color: 0.9, spacing: 0.8, radius: null, border: 1, shadow: 1 },
-      findings: { type: [], color: [{ value: 'text rgb(255, 0, 0)', count: 2, examples: ['p.note "Due"'] }], spacing: [], radius: [], border: [], shadow: [] },
-      unresolved: ['radius'],
+  it('shows a Clubhouse screen\u2019s visual inventory and its custom values, without counting them as findings', () => {
+    const v = (value, count, token) => ({ value, count, token, examples: ['p.note "Due"'] });
+    const inventory = {
+      type: { distinct: 2, uses: 5, fromTokens: 0.8, values: [v('15px / 400', 4, true), v('13px / 500', 1, false)] },
+      color: { distinct: 3, uses: 6, fromTokens: 0.67, values: [v('rgb(20, 30, 40)', 4, true), v('rgb(255, 0, 0)', 2, false)] },
+      spacing: { distinct: 0, uses: 0, fromTokens: null, values: [] },
+      radius: { distinct: 1, uses: 1, fromTokens: null, values: [v('capsule', 1, null)] },
+      border: { distinct: 0, uses: 0, fromTokens: null, values: [] },
+      shadow: { distinct: 0, uses: 0, fromTokens: null, values: [] },
     };
-    expect(systemScore(system)).toBeCloseTo(0.94, 2);
-    expect(systemScore(null)).toBeNull();
+    expect(paletteSummary(inventory)).toBe('2 type · 3 colour · 1 radius · 0 shadow');
     const html = gallery({
       base: 'http://127.0.0.1:3111', at: 'now', screens: 1,
-      results: [{ url: '/golf/dashboard', route: '/golf/dashboard', product: 'golf', access: 'fixture', session: 'coach', viewport: 'phone', tier: 'W', theme: 'light', status: 200, shot: 'shots/b.jpg', findings: { axe: [], smallTargets: [], clipped: [], sideways: false, consoleErrors: [], system } }],
+      results: [{ url: '/golf/dashboard', route: '/golf/dashboard', product: 'golf', access: 'fixture', session: 'coach', viewport: 'phone', tier: 'W', theme: 'light', status: 200, shot: 'shots/b.jpg', findings: { axe: [], smallTargets: [], clipped: [], sideways: false, consoleErrors: [], inventory } }],
       skipped: [],
     });
-    expect(html).toContain('<b class="warn">system 94%</b>');
-    expect(html).toContain('off-system color: text rgb(255, 0, 0) × 2 (p.note &quot;Due&quot;)');
+    expect(html).toContain('<b>2 type · 3 colour · 1 radius · 0 shadow</b>');
+    expect(html).toContain('custom color: rgb(255, 0, 0) × 2 (p.note &quot;Due&quot;)');
+    expect(html).not.toContain('custom radius');
     expect(html).toContain('data-n="0"');
   });
 });

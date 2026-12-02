@@ -13,7 +13,7 @@ if (visual && !process.env.CH_VISUAL_BASELINES) {
 }
 export default defineConfig({
   testDir: './e2e',
-  testMatch: ['clubhouse-quality.spec.ts', 'clubhouse-playground.spec.ts', 'clubhouse-gate.spec.ts', 'clubhouse-motion-gate.spec.ts', 'clubhouse-pixels.spec.ts', 'clubhouse-ui-check.spec.ts', 'clubhouse-probe-system.spec.ts'],
+  testMatch: ['clubhouse-quality.spec.ts', 'clubhouse-playground.spec.ts', 'clubhouse-gate.spec.ts', 'clubhouse-motion-gate.spec.ts', 'clubhouse-pixels.spec.ts', 'clubhouse-ui-check.spec.ts', 'clubhouse-probe-inventory.spec.ts'],
   // Compiles every route the suite opens before the first test (see the setup file); the server keeps them compiled.
   globalSetup: './e2e/clubhouse-quality.setup.ts',
   fullyParallel: false,
