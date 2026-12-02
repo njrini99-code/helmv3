@@ -61,7 +61,26 @@ describe('useChSignals', () => {
     signals.chSignal.mockClear();
     // web-vitals keeps every reporter it was handed: each one sees the same metric.
     for (const [report] of vi.mocked(useReportWebVitals).mock.calls) (report as (m: { name: string; value: number }) => void)({ name: 'LCP', value: 1800 });
-    expect(kinds()).toEqual([{ kind: 'vital', code: 'CH-1954', act: 'LCP', durationMs: 1800 }]);
+    expect(kinds()).toEqual([{ kind: 'vital', code: 'CH-1954', act: 'LCP', durationMs: 1800, page: 'P015', route: '/golf/login' }]);
+  });
+
+  it('files LCP under the page the document loaded on, not the page a tap has moved to since', () => {
+    const { rerender } = renderHook((p: { pathname: string }) => useChSignals({ enabled: true, role: 'coach', teamId: null, search: '', ...p }), {
+      initialProps: { pathname: '/golf/dashboard' },
+    });
+    // web-vitals settles LCP on the first tap, in idle time after it: a tap on a link has moved the shell on by then.
+    rerender({ pathname: '/golf/dashboard/roster' });
+    const report = vi.mocked(useReportWebVitals).mock.calls.at(-1)![0] as (m: { name: string; value: number; navigationType?: string }) => void;
+    signals.chSignal.mockClear();
+    report({ name: 'LCP', value: 4200, navigationType: 'navigate' });
+    report({ name: 'INP', value: 240, navigationType: 'navigate' });
+    // A page restored from the back/forward cache is a load of the page showing now.
+    report({ name: 'LCP', value: 300, navigationType: 'back-forward-cache' });
+    expect(kinds()).toEqual([
+      { kind: 'vital', code: 'CH-1954', act: 'LCP', durationMs: 4200, page: 'P002', route: '/golf/dashboard' },
+      { kind: 'vital', code: 'CH-1954', act: 'INP', durationMs: 240 },
+      { kind: 'vital', code: 'CH-1954', act: 'LCP', durationMs: 300 },
+    ]);
   });
 
   it('holds while nobody is signed in: tells the queue nothing, and a sign-in on that page does not count its view twice', () => {
