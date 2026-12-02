@@ -680,6 +680,8 @@ them would bury everything above.
 
 | Path | Lifecycle | Routed | AUTOGEN | Authority? | Dead |
 | --- | --- | --- | --- | --- | --- |
+| `.design-sync/NOTES.md` | current | - | - | - | 1 |
+| `.design-sync/conventions.md` | current | - | - | - | - |
 | `.devin/AGENTS-POINTER.md` | current | - | - | - | - |
 | `.github/PULL_REQUEST_TEMPLATE.md` | current | - | - | - | - |
 | `.github/branch-protection.md` | current | - | - | - | 1 |
@@ -1388,6 +1390,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P002-home/changes/2026-11-27-gate-green.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-11-27-ui-check-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-11-28-your-game-trend-bars.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P002-home/changes/2026-12-02-queue-task-clock.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P003-roster/DESIGN.md` | current | - | - | - | - |
@@ -1960,6 +1963,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-27-ui-check-fixes.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P010-hub/changes/2026-12-02-task-status-clock.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P011-rounds/DESIGN.md` | current | - | - | - | - |
