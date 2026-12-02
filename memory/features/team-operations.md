@@ -194,7 +194,7 @@ Player Team Hub
 
 ## Practice plans (flag off, migrations held)
 
-<!-- schema-drift-absent: golf_practice_plans, golf_practice_plan_versions, golf_practice_plan_lines, golf_practice_plan_opens, golf_team_drills, golf_practice_groups, golf_practice_templates, golf_practice_plan_formats, golf_practice_drill_results -->
+<!-- schema-drift-absent: golf_practice_plans, golf_practice_plan_versions, golf_practice_plan_lines, golf_practice_plan_opens, golf_team_drills, golf_practice_groups, golf_practice_templates, golf_practice_plan_formats, golf_practice_drill_results, golf_practice_drill_result_record, golf_practice_plan_scored_drills -->
 The tables and functions in this section do not exist in production yet.
 
 The Clubhouse plan page and its writes are always on (the `golf_practice_plans` flag was retired

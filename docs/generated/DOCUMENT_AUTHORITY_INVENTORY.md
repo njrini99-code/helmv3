@@ -2390,6 +2390,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-01-logic-fixes.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-01-scored-drills.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/auth.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/classes.md` | current | - | - | - | - |
