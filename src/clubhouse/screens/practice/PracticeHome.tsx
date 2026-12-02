@@ -345,7 +345,7 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
           <Icon icon={ChevronRight} size={16} />
         </Link>
       )}
-      <NewPlanSheet key={`${sheet?.event ?? 'new'}:${sheet?.start ?? ''}`} template={template} templateFailed={templateFailed} templates={templates} templatesFailed={templatesFailed} savedGroups={savedGroups} open={!!sheet} onClose={() => setSheet(null)} events={data.open} copies={data.copies} roster={data.roster} zone={data.zone} initialEvent={sheet?.event} initialStart={sheet?.start} preview={previewSheet} />
+      <NewPlanSheet key={`${sheet?.event ?? 'new'}:${sheet?.start ?? ''}`} template={template} templateFailed={templateFailed} templates={templates} templatesFailed={templatesFailed} savedGroups={savedGroups} open={!!sheet} onClose={() => setSheet(null)} events={data.open} copies={data.copies} roster={data.roster} zone={data.zone} helper={data.helperOn ?? false} initialEvent={sheet?.event} initialStart={sheet?.start} preview={previewSheet} />
     </main>
   );
 }

@@ -83,6 +83,11 @@ export interface ChPracticeHome {
    * says so when there are more (audit 1 Dec 2026: lists stopped at 200 unsaid). Left out, everything was read.
    */
   plansRead?: { shown: number; total: number };
+  /**
+   * CoachHelm's own switch for this coach and team, as the builder's helper reads it: New plan offers CoachHelm as a start only
+   * when it is on. Off when the switch can't be read; left out, off.
+   */
+  helperOn?: boolean;
 }
 
 export interface ChPlayerPracticeNext {

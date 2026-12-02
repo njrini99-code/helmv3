@@ -60,6 +60,7 @@ const HOME: ChPracticeHome = {
   roster: [...PP_NAMES.keys()],
   firstRun: false,
   zone: 'America/New_York',
+  helperOn: true,
 };
 
 const PLAYER: ChPlayerPracticeHome = {

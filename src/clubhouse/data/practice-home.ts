@@ -190,6 +190,8 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
   // PMAC-12: the team row, the plans, the practices in the window and the roster need only the team id, so they start
   // together (they ran in three waves); their answers are read in the order they were, so every outcome is as it was.
   const teamRead = started(teamBasics(sb, teamId));
+  // New plan offers CoachHelm only when CoachHelm is on for this coach and team, as the builder's helper does (never rejects).
+  const helperRead = started(helperGate(sb, teamId));
   const plansRead = started(db.from('golf_practice_plans').select('id, title, status, event_id, version, published_version, edited_after_publish, updated_at, body, step, team_id', { count: 'exact' }).eq('team_id', teamId).eq('kind', 'event').order('updated_at', { ascending: false }).limit(HOME_PLAN_CAP));
   const windowRead = started(
     Promise.all([
@@ -291,7 +293,7 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
   }
   return {
     status: 'ready',
-    data: { teamName, week, weekLine: weekMin ? `${fmtMinutes(weekMin)} of practice this week` : null, upNext, drafts, published, past, open, copies: [...rows.filter((r) => r.state !== 'Draft' || r.ended).sort((a, b) => b.at.localeCompare(a.at)).map((r) => ({ id: r.id, label: `${r.title} · ${r.day}`, title: r.plainTitle, weekday: r.weekday, minutes: r.minutes })), ...offRows.map((r) => ({ id: r.id, label: `${r.title} · ${r.day} · Cancelled`, title: r.plainTitle, weekday: r.weekday, minutes: r.minutes }))].slice(0, 20), roster: byLastName(roster).map((r) => r.id), firstRun: plans.length === 0, zone, plansRead: { shown: plans.length, total: plansRes.count ?? plans.length } },
+    data: { teamName, week, weekLine: weekMin ? `${fmtMinutes(weekMin)} of practice this week` : null, upNext, drafts, published, past, open, copies: [...rows.filter((r) => r.state !== 'Draft' || r.ended).sort((a, b) => b.at.localeCompare(a.at)).map((r) => ({ id: r.id, label: `${r.title} · ${r.day}`, title: r.plainTitle, weekday: r.weekday, minutes: r.minutes })), ...offRows.map((r) => ({ id: r.id, label: `${r.title} · ${r.day} · Cancelled`, title: r.plainTitle, weekday: r.weekday, minutes: r.minutes }))].slice(0, 20), roster: byLastName(roster).map((r) => r.id), firstRun: plans.length === 0, zone, plansRead: { shown: plans.length, total: plansRes.count ?? plans.length }, helperOn: (await helperRead).on },
   };
 }
 
