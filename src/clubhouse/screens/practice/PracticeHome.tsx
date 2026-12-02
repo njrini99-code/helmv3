@@ -165,7 +165,7 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
         <div>
           <LargeTitle id="ch-prc-title">Practice</LargeTitle>
           {data.weekLine && <p className="ch-prc-h__line ch-num">{data.weekLine}</p>}
-          <Button data-ctl="CTL-P017-109" variant="ghost" size="sm" href="/golf/dashboard/practice/insights">Insights and hours</Button>
+          <Button data-ctl="CTL-P017-153" variant="ghost" size="sm" href="/golf/dashboard/practice/insights">Insights and hours</Button>
         </div>
         {!phone && (
           <div className="ch-prc-h__a">
@@ -253,7 +253,7 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
                   </ol>
                   {more > 0 &&
                     (upHref ? (
-                      <Link data-ctl="CTL-P017-108" href={upHref} className="ch-prc-next__more ch-num">
+                      <Link data-ctl="CTL-P017-154" href={upHref} className="ch-prc-next__more ch-num">
                         {more} more {pluralWord(more, 'block')} in the plan
                         <Icon icon={ChevronRight} size={16} />
                       </Link>

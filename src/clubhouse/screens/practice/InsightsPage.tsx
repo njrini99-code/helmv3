@@ -69,7 +69,7 @@ function InsightsTab({ data, weeks }: { data: ChInsightsData; weeks: ChInsightWe
         shape="chart"
         title="No published practice in these weeks"
         body="Insights reads published plans. Publish a plan and its minutes show here, beside the team’s strokes gained."
-        action={<Button data-ctl="CTL-P017-103" href={HOME}>Go to Practice</Button>}
+        action={<Button data-ctl="CTL-P017-145" href={HOME}>Go to Practice</Button>}
       />
     );
   }
@@ -213,7 +213,7 @@ function HoursTab({ data, weeks }: { data: ChInsightsData; weeks: ChInsightWeeks
         <span>Planned minutes from published plans, Monday to Sunday on the team’s clock.</span>
       </div>
       <div className="ch-pin-tools">
-        <ExportButton data-ctl="CTL-P017-104" file={() => hoursCsv(list, data.teamName, { from: w.from, to: w.to })} done={(f) => `Practice hours exported · ${plural(f.rows.length, 'practice')}`} failed="Couldn’t export the practice hours" code="CH-13204" surface="practice.insights.hours" label="Export CSV" />
+        <ExportButton data-ctl="CTL-P017-146" file={() => hoursCsv(list, data.teamName, { from: w.from, to: w.to })} done={(f) => `Practice hours exported · ${plural(f.rows.length, 'practice')}`} failed="Couldn’t export the practice hours" code="CH-13204" surface="practice.insights.hours" label="Export CSV" />
       </div>
       {!any ? (
         <EmptyState size="page" shape="week" title="No published practice in these weeks" body="Planned hours read published plans. Publish a plan and its minutes show here." action={<Button data-ctl="CTL-P017-107" href={HOME}>Go to Practice</Button>} />

@@ -173,7 +173,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | P014 | 1 | 3 | 4 | 7 | 11 | 10 | 4 | 2 | 4 | — | 2 | 1 | 1 | 1 | 1 | 4 | 3 | 8 | 1 | 1 | — | — | — | — | 3 | 72 |
 | P015 | — | 7 | 2 | 3 | 12 | 22 | 27 | 2 | 2 | — | — | 3 | — | 1 | — | 17 | 7 | 6 | 2 | 1 | 1 | — | 1 | — | 3 | 119 |
 | P016 | 33 | 2 | 1 | 29 | 4 | 40 | 3 | 1 | 2 | 2 | 6 | 1 | — | — | 5 | 2 | — | 4 | — | — | — | — | — | — | 3 | 138 |
-| P017 | — | — | — | — | 12 | 11 | — | — | — | 2 | — | — | — | — | 1 | — | — | — | — | — | — | — | 1 | — | 3 | 30 |
+| P017 | — | — | — | — | 12 | 12 | — | — | — | 2 | — | — | — | — | 1 | — | — | — | — | — | — | — | 1 | — | 3 | 31 |
 
 ## P001 Shell
 
@@ -2328,6 +2328,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 170609 | CH-17201 | 06 Server / system error | `A_PLAN_CANNOT_BE_READ` | implemented | A plan cannot be read |
 | 170610 | CH-17020 | 06 Server / system error | `SETTING_CHANGING_OR_CANCELLING_A_SCHEDULED_PUBLISH` | implemented | Setting, changing or cancelling a scheduled publish fails (RULES F6) |
 | 170611 | CH-17206 | 06 Server / system error | `A_SCHEDULED_PUBLISH_DIDNT_GO_OUT` | implemented | A scheduled publish didn't go out (RULES F6) |
+| 170612 | CH-17010 | 06 Server / system error | `MARKING_OWN_WORK_OR_A_MAKE_UP` | implemented | Marking own work or a make-up done fails |
 | 171001 | CH-17105 | 10 Warning | `A_PLAYER_IS_IN_NO_GROUP` | implemented | A player is in no group |
 | 171002 | CH-17106 | 10 Warning | `THE_PLAN_RUNS_PAST_THE_END_OF` | implemented | The plan runs past the end of practice |
 | 171501 | CH-17505 | 15 Data freshness / sync | `ANOTHER_COACH_SAVED_THE_PLAN_FIRST` | implemented | Another coach saved the plan first |

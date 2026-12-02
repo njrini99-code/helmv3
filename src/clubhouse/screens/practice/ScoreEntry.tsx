@@ -27,15 +27,15 @@ export function ScoreKeypad({ format, outcomes = [], text, onText, label }: { fo
   return (
     <div className="ch-prc-score__keys">
       <div className="ch-prc-score__pad">
-        <IconButton data-ctl="CTL-P017-109" icon={Minus} label="One less" variant="secondary" size="lg" onClick={() => step(-1)} />
+        <IconButton data-ctl="CTL-P017-159" icon={Minus} label="One less" variant="secondary" size="lg" onClick={() => step(-1)} />
         <input className="ch-input ch-num ch-prc-score__val" inputMode="numeric" pattern="-?[0-9]*" enterKeyHint="done" aria-label={label} value={text} onChange={(e) => onText(e.target.value)} onFocus={(e) => e.target.select()} />
         {format.type === 'makes' && <span className="ch-prc-score__of ch-num">of {format.attempts}</span>}
-        <IconButton data-ctl="CTL-P017-110" icon={Plus} label="One more" variant="secondary" size="lg" onClick={() => step(1)} />
+        <IconButton data-ctl="CTL-P017-160" icon={Plus} label="One more" variant="secondary" size="lg" onClick={() => step(1)} />
       </div>
       {format.type === 'points' && outcomes.length > 0 && (
         <div className="ch-prc-score__adds" role="group" aria-label="Add points">
           {outcomes.map((o) => (
-            <Button data-ctl="CTL-P017-111" key={o.label} size="sm" className="ch-num" onClick={() => step(o.points)}>
+            <Button data-ctl="CTL-P017-161" key={o.label} size="sm" className="ch-num" onClick={() => step(o.points)}>
               {`${o.label} ${o.points > 0 ? '+' : ''}${o.points}`}
             </Button>
           ))}
@@ -126,7 +126,7 @@ function RunDrill({ planId, drill, results, players, preview }: { planId: string
         {players.map((p) => {
           const s = scoreOf(p.id);
           return (
-            <button data-ctl="CTL-P017-112" key={p.id} type="button" className="ch-pill" aria-pressed={p.id === who} onClick={() => pick(p.id)}>
+            <button data-ctl="CTL-P017-162" key={p.id} type="button" className="ch-pill" aria-pressed={p.id === who} onClick={() => pick(p.id)}>
               {p.name.split(' ')[0]}
               {s && <span className="ch-num"> · {scoreText(s)}</span>}
             </button>
@@ -136,7 +136,7 @@ function RunDrill({ planId, drill, results, players, preview }: { planId: string
       <ScoreKeypad format={drill.format} outcomes={drill.outcomes} text={text} onText={setText} label={`Score for ${players.find((p) => p.id === who)?.name ?? 'player'}`} />
       <div className="ch-prc-score__act">
         {current && (
-          <Button data-ctl="CTL-P017-113" variant="ghost" busy={busy} onClick={() => void clear()}>
+          <Button data-ctl="CTL-P017-163" variant="ghost" busy={busy} onClick={() => void clear()}>
             Clear
           </Button>
         )}

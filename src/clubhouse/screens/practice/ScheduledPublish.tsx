@@ -21,14 +21,20 @@ const CANCEL_FAILED = 'Couldn’t cancel the scheduled publish. It still goes at
 
 /**
  * The small "Publish at…" option beside Publish in the builder's confirm. `held` is Publish's own hold (R9): a save that didn't land
- * holds a schedule too, since the cron publishes what is saved.
+ * holds a schedule too, since the cron publishes what is saved. `open`/`onOpenChange` let the confirm know when the time picker is
+ * open: then Schedule is the one primary and the confirm hides its own Publish, so a coach meaning to schedule can't publish now.
  */
-export function PublishAtOption({ planId, start, zone, publishAt, held, onDone }: { planId: string; start: string; zone: string; publishAt: string | null; held: boolean; onDone: () => void }) {
+export function PublishAtOption({ planId, start, zone, publishAt, held, onDone, open: openProp, onOpenChange }: { planId: string; start: string; zone: string; publishAt: string | null; held: boolean; onDone: () => void; open?: boolean; onOpenChange?: (open: boolean) => void }) {
   const router = useRouter();
   const toast = useToast();
   const days = publishDays(start, zone);
   const initial = defaultPublishAt(start, zone, publishAt);
-  const [open, setOpen] = useState(false);
+  const [openOwn, setOpenOwn] = useState(false);
+  const open = openProp ?? openOwn;
+  const setOpen = (v: boolean) => {
+    setOpenOwn(v);
+    onOpenChange?.(v);
+  };
   const [date, setDate] = useState(initial?.date ?? '');
   const [time, setTime] = useState(initial?.time ?? '20:00');
   const [busy, setBusy] = useState(false);
@@ -52,7 +58,7 @@ export function PublishAtOption({ planId, start, zone, publishAt, held, onDone }
     return (
       <div className="ch-prc-schedule" data-ch="practice-publish-at">
         {publishAt && <p className="ch-prc-note ch-num">Scheduled: publishes {publishAtLine(publishAt, zone)}.</p>}
-        <Button data-ctl="CTL-P017-109" variant="ghost" size="sm" disabled={held} onClick={() => setOpen(true)}>
+        <Button data-ctl="CTL-P017-155" variant="ghost" size="sm" disabled={held} onClick={() => setOpen(true)}>
           {publishAt ? 'Change time…' : 'Publish at…'}
         </Button>
       </div>
@@ -77,10 +83,10 @@ export function PublishAtOption({ planId, start, zone, publishAt, held, onDone }
         </p>
       )}
       <div className="ch-prc-schedule__a">
-        <Button data-ctl="CTL-P017-110" variant="ghost" size="sm" onClick={() => setOpen(false)}>
+        <Button data-ctl="CTL-P017-156" variant="ghost" size="sm" onClick={() => setOpen(false)}>
           Back
         </Button>
-        <Button data-ctl="CTL-P017-111" variant="secondary" size="sm" busy={busy} disabled={held || !time} onClick={() => void schedule()}>
+        <Button data-ctl="CTL-P017-157" variant="primary" size="sm" busy={busy} disabled={held || !time} onClick={() => void schedule()}>
           Schedule
         </Button>
       </div>
@@ -107,7 +113,7 @@ export function ScheduledLine({ planId, at, zone }: { planId: string; at: string
   return (
     <p className="ch-prc-scheduled ch-num" data-ch="practice-scheduled">
       Publishes {publishAtLine(at, zone)}
-      <Button data-ctl="CTL-P017-112" variant="ghost" size="sm" busy={busy} onClick={() => void cancel()}>
+      <Button data-ctl="CTL-P017-158" variant="ghost" size="sm" busy={busy} onClick={() => void cancel()}>
         Cancel
       </Button>
     </p>

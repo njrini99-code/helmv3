@@ -50,6 +50,16 @@ describe('PublishAtOption', () => {
     expect(alert.getAttribute('data-code')).toBe('CH-17020');
   });
 
+  it('open, Schedule is the primary and the confirm is told, so it can hide Publish now', () => {
+    const openChange = vi.fn();
+    render(<PublishAtOption planId="p1" start={start} zone={LA} publishAt={null} held={false} onDone={vi.fn()} onOpenChange={openChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Publish at…' }));
+    expect(openChange).toHaveBeenLastCalledWith(true);
+    expect(screen.getByRole('button', { name: 'Schedule' }).className).toContain('ch-btn--primary');
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(openChange).toHaveBeenLastCalledWith(false);
+  });
+
   it('shows the schedule already set', () => {
     render(<PublishAtOption planId="p1" start={start} zone={LA} publishAt="2026-12-02T04:00:00Z" held={false} onDone={vi.fn()} />);
     expect(screen.getByText('Scheduled: publishes Tue 8:00 PM.')).toBeTruthy();

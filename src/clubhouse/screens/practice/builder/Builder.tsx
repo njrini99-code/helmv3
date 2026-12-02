@@ -109,6 +109,8 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
   const [splitOpen, setSplitOpen] = useState(false);
   const [splitN, setSplitN] = useState(3);
   const [confirm, setConfirm] = useState(!!preview?.publish);
+  // Publish at… is open in the confirm: Schedule is then its one primary (RULES F6).
+  const [scheduling, setScheduling] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -473,10 +475,10 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
   ) : mine ? (
     <div className="ch-prc-stale" data-ch="mine-kept">
       <span>Your changes from before the other coach’s save are kept.</span>
-      <Button data-ctl="CTL-P017-106" size="sm" onClick={reapplyMine}>
+      <Button data-ctl="CTL-P017-164" size="sm" onClick={reapplyMine}>
         Re-apply my changes
       </Button>
-      <Button data-ctl="CTL-P017-107" size="sm" variant="ghost" onClick={dropMineCopy}>
+      <Button data-ctl="CTL-P017-165" size="sm" variant="ghost" onClick={dropMineCopy}>
         Discard them
       </Button>
     </div>
@@ -535,7 +537,7 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
       <span className="ch-prc-addrow__l">{lead ?? 'Add'}</span>
       <div className="ch-prc-addrow__k">
         {BLOCK_KINDS.map((k) => (
-          <button data-ctl="CTL-P017-110" key={k.kind} type="button" className="ch-prc-kind" onClick={() => openNew(k.kind)} aria-label={`Add ${k.label.toLowerCase()} block`} title={k.line}>
+          <button data-ctl="CTL-P017-166" key={k.kind} type="button" className="ch-prc-kind" onClick={() => openNew(k.kind)} aria-label={`Add ${k.label.toLowerCase()} block`} title={k.line}>
             <Icon icon={KIND_ICON[k.kind]} size={15} />
             {k.label}
           </button>
@@ -764,7 +766,7 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
             <div className="ch-prc-empty__helper">
               <Icon icon={ShipWheel} size={16} />
               <span>Or let CoachHelm draft it from your calendar and the team’s last 10 rounds.</span>
-              <Button data-ctl="CTL-P017-111" size="sm" variant="ghost" onClick={() => startFill()}>
+              <Button data-ctl="CTL-P017-167" size="sm" variant="ghost" onClick={() => startFill()}>
                 Fill the draft
               </Button>
             </div>
@@ -915,7 +917,7 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
           </ul>
         )}
         {extendLabel && data.eventId && (
-          <Button data-ctl="CTL-P017-108" size="sm" busy={extending} onClick={() => void extendPractice()}>
+          <Button data-ctl="CTL-P017-168" size="sm" busy={extending} onClick={() => void extendPractice()}>
             {extendLabel}
           </Button>
         )}
@@ -973,7 +975,10 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
       </PracticeSheet>
       <Modal
         open={confirm}
-        onClose={() => setConfirm(false)}
+        onClose={() => {
+          setConfirm(false);
+          setScheduling(false);
+        }}
         title={`${publishLabel} ${title}?`}
         width={440}
         code="CH-13081"
@@ -982,9 +987,12 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
             <Button data-ctl="CTL-P017-088" variant="ghost" onClick={() => setConfirm(false)}>
               Not yet
             </Button>
-            <Button data-ctl="CTL-P017-089" variant="primary" busy={publishing} disabled={!!publishHeld} onClick={() => void doPublish()}>
-              {data.status === 'published' ? 'Republish' : `Publish to ${peopleLine}`}
-            </Button>
+            {/* With Publish at open, Schedule is the confirm's one primary: Publish now is hidden until Back (RULES F6). */}
+            {!scheduling && (
+              <Button data-ctl="CTL-P017-089" variant="primary" busy={publishing} disabled={!!publishHeld} onClick={() => void doPublish()}>
+                {data.status === 'published' ? 'Republish' : `Publish to ${peopleLine}`}
+              </Button>
+            )}
           </>
         }
       >
@@ -1028,7 +1036,10 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
             </dl>
           )}
           <p className="ch-prc-note">You get {PUBLISH_HOLD_MS / 1000} seconds to undo before anyone is told.</p>
-          {data.publishAt !== undefined && <PublishAtOption planId={data.planId} start={data.start} zone={data.zone} publishAt={data.publishAt} held={!!publishHeld || publishing} onDone={() => setConfirm(false)} />}
+          {data.publishAt !== undefined && <PublishAtOption planId={data.planId} start={data.start} zone={data.zone} publishAt={data.publishAt} held={!!publishHeld || publishing} open={scheduling} onOpenChange={setScheduling} onDone={() => {
+                setConfirm(false);
+                setScheduling(false);
+              }} />}
         </div>
       </Modal>
       <PracticeSheet open={!!moving} onClose={() => setMoving(null)} title="Practice time" actionLabel="Save" onAction={() => setMoveAsk(true)} actionDisabled={!moving?.start}>

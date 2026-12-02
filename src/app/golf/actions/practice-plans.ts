@@ -63,7 +63,7 @@ async function deletePracticePlanImpl(input: { planId: string }): Promise<Practi
   const { data, error } = await db.from('golf_practice_plans').delete().eq('id', input.planId).eq('status', 'draft').select('id');
   if (error) return { success: false, error: 'Couldn’t delete the plan.', code: 'CH-17008', unavailable: isPracticeMissing(error.code) };
   if (!data?.length) return { success: false, error: 'Couldn’t delete the plan. It may have just been published.', code: 'CH-17008' };
-  revalidatePath('/golf/dashboard/team');
+  revalidatePath('/golf/dashboard/team-hub');
   revalidatePath('/golf/dashboard/practice');
   return { success: true };
 }

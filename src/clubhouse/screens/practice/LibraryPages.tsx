@@ -185,11 +185,11 @@ function DrillPane({ drill, preview }: { drill: ChDrillDetail; preview: boolean 
       {hasFacts(drill) ? <DrillFacts drill={drill} /> : <p className="ch-prc-none">{drill.source === 'lib' ? 'GolfHelm hasn’t written a set-up for this one yet.' : 'No set-up or goal written yet. Open the drill to add them.'}</p>}
       <div className="ch-prc-dpane__a">
         {drill.archived && (
-          <Button data-ctl="CTL-P017-103" variant="primary" busy={restoring} onClick={() => void restore(drill.id)}>
+          <Button data-ctl="CTL-P017-147" variant="primary" busy={restoring} onClick={() => void restore(drill.id)}>
             Restore
           </Button>
         )}
-        <Button data-ctl="CTL-P017-104" href={`${DRILLS_HREF}/${drill.id}`}>
+        <Button data-ctl="CTL-P017-148" href={`${DRILLS_HREF}/${drill.id}`}>
           Open drill
         </Button>
       </div>
@@ -269,7 +269,7 @@ export function DrillsPage({ teamId, team, library, preview = false }: { teamId:
             </section>
             {archived.length > 0 && (
               <details className="ch-prc-sec ch-prc-fold" open={archived.some(isOpen) || undefined}>
-                <summary data-ctl="CTL-P017-105">
+                <summary data-ctl="CTL-P017-149">
                   Archived <span className="ch-prc-sec__n ch-num">{archived.length}</span>
                 </summary>
                 <p className="ch-prc-none">Out of your bank. Plans that use one keep it; restore one to plan with it again.</p>
@@ -361,7 +361,7 @@ export function DrillPage({ teamId, drill, preview = false, scoring = null }: { 
         <div className="ch-prc-h__a is-page">
           {archived ? (
             // Archived: out of the bank, its plans keep it. The one thing to do is put it back (RULES R8).
-            <Button data-ctl="CTL-P017-107" variant="primary" busy={restoring} onClick={() => void restore(drill.id)}>
+            <Button data-ctl="CTL-P017-150" variant="primary" busy={restoring} onClick={() => void restore(drill.id)}>
               Restore
             </Button>
           ) : team ? (

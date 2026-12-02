@@ -127,7 +127,7 @@ export function PlayerPracticeHome({ data, makeups = null }: { data: ChPlayerPra
             <PlanRows rows={data.past.slice(0, pastShown)} label="Past plans" player />
           </SectionBoundary>
           {data.past.length > pastShown && (
-            <Button data-ctl="CTL-P017-109" onClick={() => setPastShown((n) => n + 20)}>
+            <Button data-ctl="CTL-P017-152" onClick={() => setPastShown((n) => n + 20)}>
               Show more
             </Button>
           )}

@@ -42,7 +42,7 @@ async function takeDownPracticePlanImpl(input: { planId: string; expectedVersion
     after(() => fanOutPracticePlan(input.planId, row.plan_version, 'taken_down', notices));
   }
   // Clubhouse addresses: the old Fairway ones only redirect now (GAP-R-14).
-  revalidatePath('/golf/dashboard/team');
+  revalidatePath('/golf/dashboard/team-hub');
   return { success: true };
 }
 

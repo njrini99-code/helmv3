@@ -193,7 +193,7 @@ function StationsFields({ block, body, onChange, onSplit }: { block: StationsBlo
         <div className="ch-prc-split" data-ch-code="CH-13582">
           <p className="ch-num">{players ? `No groups yet. Split your ${players} players into ${splitN} groups to rotate them.` : 'No groups yet. Add players to the plan, then split them into groups.'}</p>
           {onSplit && players > 0 && (
-            <Button data-ctl="CTL-P017-112" size="sm" onClick={() => onSplit(splitN)}>
+            <Button data-ctl="CTL-P017-169" size="sm" onClick={() => onSplit(splitN)}>
               Split into {splitN} groups
             </Button>
           )}
