@@ -285,7 +285,7 @@ export default async function AdminOverviewPage({
       <header className="min-w-0 border-t border-border-subtle pt-5">
         <h2 className="text-h3 font-semibold text-warm-900">Cross-sport overview</h2>
         <p className="mt-0.5 max-w-3xl text-body-sm text-warm-600">
-          Command posture, triage and deploys across every sport. Incidents and error counts cover Clubhouse only.
+          Command posture, triage and deploys across every sport. Incidents and error counts cover Clubhouse and the Bridge.
         </p>
       </header>
 
