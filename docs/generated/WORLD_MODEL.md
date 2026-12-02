@@ -96,7 +96,7 @@ BaseballHelm (recruiting + team management + Lift Lab) · active · criticality 
 
 Calendar And Events · active · criticality high · owner product
 
-- **Relations:** 0 doc/structurally-evidenced, 8 import-graph-only (weak)
+- **Relations:** 0 doc/structurally-evidenced, 9 import-graph-only (weak)
 - **Tables:** `golf_insight_action`, `golf_insight_exposure`, `golf_insight_outcome`, `helm_debug`
 - **RPCs:** `golf_event_attendance_counts`, `golf_import_player_classes`
 - **Test surfaces:** 3
@@ -106,7 +106,7 @@ Calendar And Events · active · criticality high · owner product
 
 Clubhouse UI (the coach and player UI) · active · criticality medium · owner product
 
-- **Relations:** 1 doc/structurally-evidenced, 8 import-graph-only (weak)
+- **Relations:** 1 doc/structurally-evidenced, 9 import-graph-only (weak)
 - **Tables:** `golf_class_exceptions`, `golf_class_hold_dirty`, `golf_player_class_settings`, `golf_push_hold_heartbeat`, `golf_push_holds`, `golf_saved_comparisons`, `golf_team_seasons`, `golf_team_terms`, `golf_tournament_advice_givers`, `golf_tournament_coach_presence`, `golf_tournament_entries`, `golf_tournament_entry_notes`, `golf_tournament_field_scores`, `golf_tournament_field_teams`, `golf_tournament_link_dismissals`, `golf_tournament_player_notes`, `golf_tournament_player_rounds`, `golf_tournament_reflections`, `golf_tournament_result_marks`, `golf_tournament_reviews`, `golf_tournament_round_lineups`, `golf_tournament_rounds`, `golf_tournaments`
 - **RPCs:** `golf_coachhelm_shown_reads`, `golf_event_attendance_counts`, `golf_team_by_join_code`, `golf_tournament_link_candidates`, `golf_tournament_my_lineup`, `sg_scale_for_player`
 - **Test surfaces:** 2
@@ -316,7 +316,7 @@ Team Communications · active · criticality high · owner product
 
 Team Operations · active · criticality high · owner product
 
-- **Relations:** 0 doc/structurally-evidenced, 8 import-graph-only (weak)
+- **Relations:** 0 doc/structurally-evidenced, 10 import-graph-only (weak)
 - **Tables:** `golf_practice_groups`, `golf_practice_plan_formats`, `golf_practice_plan_lines`, `golf_practice_plan_opens`, `golf_practice_plan_versions`, `golf_practice_plans`, `golf_practice_templates`
 - **RPCs:** `get_player_hub_events`
 - **Test surfaces:** 4
@@ -530,6 +530,8 @@ Team Operations · active · criticality high · owner product
 | `team_communications` | `player_coachhelm_development` | import_graph (weak) |
 | `team_operations` | `admin_platform` | import_graph (weak) |
 | `team_operations` | `auth_onboarding_join` | import_graph (weak) |
+| `team_operations` | `calendar_events` | import_graph (weak) |
+| `team_operations` | `clubhouse` | import_graph (weak) |
 | `team_operations` | `coach_intelligence_triage` | import_graph (weak) |
 | `team_operations` | `email_outbound` | import_graph (weak) |
 | `team_operations` | `golf_round_lifecycle` | import_graph (weak) |
