@@ -3516,6 +3516,12 @@
         ]
       },
       {
+        "id": "golf_practice_plan_line_done",
+        "definedIn": [
+          "supabase/migrations/20261201100000_golf_practice_line_done.sql"
+        ]
+      },
+      {
         "id": "golf_practice_plan_lines",
         "definedIn": [
           "supabase/migrations/20261026010000_golf_practice_plans.sql"
@@ -4489,6 +4495,10 @@
       {
         "id": "golf_player_shares_class_status",
         "definedIn": "supabase/migrations/20261025070000_golf_class_awareness_tables.sql"
+      },
+      {
+        "id": "golf_practice_line_done_set",
+        "definedIn": "supabase/migrations/20261201100000_golf_practice_line_done.sql"
       },
       {
         "id": "golf_practice_makeup_complete",
@@ -19614,6 +19624,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/lib/golf/__tests__/practice-followup.test.ts",
+          "anchor": "src/lib/coachhelm/v3/practice-plan/model"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/lib/golf/demo/__tests__/generate.test.ts",
           "anchor": "src/lib/coachhelm/v3/practice-plan/model"
         },
@@ -28824,6 +28839,17 @@
     },
     {
       "source": "team_operations",
+      "target": "golf_practice_plan_line_done",
+      "kind": "feature_table",
+      "evidence": [
+        {
+          "kind": "migration_schema",
+          "path": "supabase/migrations/20261201100000_golf_practice_line_done.sql"
+        }
+      ]
+    },
+    {
+      "source": "team_operations",
       "target": "golf_practice_plan_lines",
       "kind": "feature_table",
       "evidence": [
@@ -28932,6 +28958,11 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/practice-publish.ts",
+          "anchor": "src/lib/coachhelm/v3/practice-plan/model"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/golf/practice-followup.ts",
           "anchor": "src/lib/coachhelm/v3/practice-plan/model"
         },
         {
