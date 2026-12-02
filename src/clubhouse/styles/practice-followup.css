@@ -5,6 +5,7 @@
 .ch-prc-own {
   display: grid;
   gap: var(--ch-space-1);
+  padding: var(--ch-space-3) var(--ch-space-4) var(--ch-space-1);
 }
 .ch-prc-own__h {
   display: flex;
@@ -134,6 +135,10 @@
   letter-spacing: var(--ch-track-13);
   color: var(--ch-text-secondary);
 }
+/* Full width under a thumb; on a desk it sits at the card's start at its own width. */
 .ch-prc-mk__go {
-  width: 100%;
+  justify-self: start;
+}
+.ch-prc--ply.is-phone .ch-prc-mk__go {
+  justify-self: stretch;
 }

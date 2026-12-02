@@ -51,7 +51,7 @@ function MakeupCard({ item, preview }: { item: ChMyMakeup; preview: boolean }) {
       <header className="ch-prc-mk__h">
         <div>
           <span className="ch-prc-mk__k">Make-up · {item.due}</span>
-          <h3 id={`ch-mk-${item.id}`}>{item.title}</h3>
+          <h3 id={`ch-mk-${item.id}`}>{item.title.replace(/^Make-up · /, '')}</h3>
           <span className="ch-num ch-prc-fu__m">{item.minutes} min</span>
         </div>
         {done ? <Badge tone="positive">Done</Badge> : item.overdue ? <Badge tone="warning">Overdue</Badge> : null}
@@ -70,7 +70,7 @@ function MakeupCard({ item, preview }: { item: ChMyMakeup; preview: boolean }) {
         </ol>
       )}
       {done ? (
-        <Button data-ctl="CTL-P017-109" variant="ghost" size="sm" leftIcon={RotateCcw} busy={busy} onClick={() => void mark(false)}>
+        <Button data-ctl="CTL-P017-109" variant="ghost" size="sm" leftIcon={RotateCcw} busy={busy} onClick={() => void mark(false)} className="ch-prc-mk__go">
           Not done yet
         </Button>
       ) : (

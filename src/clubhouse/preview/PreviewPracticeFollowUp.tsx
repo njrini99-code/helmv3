@@ -39,8 +39,8 @@ const MAKEUPS: ChMyMakeup[] = [
     minutes: 70,
     stops: [
       { key: 'w', title: 'Warm-up', minutes: 15, place: 'Range', line: '' },
-      { key: 's-1', title: 'Green, back', minutes: 20, place: 'Green, back', line: 'Lag ladder, 20 to 40 ft' },
-      { key: 's-2', title: 'Chipping green', minutes: 20, place: 'Chipping green', line: 'Up and down from 20 yards' },
+      { key: 's-1', title: 'Green, back', minutes: 20, place: '', line: 'Lag ladder, 20 to 40 ft' },
+      { key: 's-2', title: 'Chipping green', minutes: 20, place: '', line: 'Up and down from 20 yards' },
       { key: 'o', title: 'Own work', minutes: 15, place: 'Range', line: 'Wedges 50 to 90 yards' },
     ],
   },

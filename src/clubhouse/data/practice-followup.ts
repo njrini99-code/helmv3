@@ -152,5 +152,5 @@ async function makeupStops(sb: Sb, planId: string, playerId: string): Promise<Ch
   const body = parseVersionBody(row?.body);
   if (!body) return null;
   const own = new Map(((lines.data ?? []) as Array<{ block_id: string; line: string }>).map((l) => [l.block_id, l.line]));
-  return body.variants.main.blocks.map((b) => ({ key: b.id, title: b.title, minutes: b.len, place: 'place' in b ? b.place : '', line: (b.kind === 'own' ? own.get(b.id) : b.note) ?? '' }));
+  return body.variants.main.blocks.map((b) => ({ key: b.id, title: b.title, minutes: b.len, place: 'place' in b && b.place !== b.title ? b.place : '', line: (b.kind === 'own' ? own.get(b.id) : b.note) ?? '' }));
 }
