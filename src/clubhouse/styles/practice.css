@@ -2633,7 +2633,7 @@ button.ch-prc-row {
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
   /* A page that failed holds the whole canvas, so the canvas's paper runs to the bottom instead of stopping under the
      message (audit screenshot 07). */
-  main.ch-page[data-ch='practice']:has(> .ch-empty-page--danger) {
+  main[data-ch='practice']:has(> .ch-empty-page--danger) {
     display: grid;
     align-content: center;
     min-height: calc(100dvh - var(--ch-phone-topbar-h) - env(safe-area-inset-top));

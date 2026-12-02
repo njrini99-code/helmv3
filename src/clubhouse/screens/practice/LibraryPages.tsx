@@ -156,7 +156,7 @@ function DrillRowLink({ d, tagged = true, selected = false, onSelect, 'data-ctl'
           {inner}
         </button>
       ) : (
-        <Link data-ctl={ctl ?? 'CTL-P017-010'} href={`${DRILLS_HREF}/${d.id}`} className="ch-prc-row">
+        <Link data-ctl={ctl ?? 'CTL-P017-113'} href={`${DRILLS_HREF}/${d.id}`} className="ch-prc-row">
           {inner}
         </Link>
       )}

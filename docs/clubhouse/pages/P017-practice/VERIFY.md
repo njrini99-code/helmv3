@@ -31,6 +31,10 @@ Phase is before, after, baseline or evidence.
 
 ## Open verification gaps
 
+- 1 Dec 2026 home and library pass: before and after captures (Playwright WebKit, 390 and 1440, preview fixtures)
+  are in `~/helm-audit-runs/2026-12-01-practice-home-library/` and travel in the PR; they were not filed with
+  `clubhouse:shots`, so they have no rows above. Not done: real Safari, the iPhone, a signed-in staging pass.
+
 - The 10 to 11 Nov captures (GAP.md) were never filed with `clubhouse:shots`, so
   this log has no rows; none are invented.
 - Not captured or not done: a print from Safari to paper or its own PDF; "Save

@@ -142,6 +142,9 @@ Status: DEFINED
 - 131102 (CH-13581): a block deleted, with Undo
 - 131103 (CH-13582): Split evenly replacing groups
 
+Archive a team drill is undone by Restore (no catalog row yet): an archived drill is listed under Archived on
+Drills, marked on its page, and keeps its name in every plan that names it (RULES R8, 1 Dec 2026).
+
 ## 12 — State preservation
 
 Status: N/A — no Practice row is minted in this category yet; see PAGE.md,

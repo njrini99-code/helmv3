@@ -434,10 +434,10 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   ) : mine ? (
     <div className="ch-prc-stale" role="status" data-ch="mine-kept">
       <span>Your changes from before the other coach’s save are kept.</span>
-      <Button size="sm" onClick={reapplyMine}>
+      <Button data-ctl="CTL-P017-114" size="sm" onClick={reapplyMine}>
         Re-apply my changes
       </Button>
-      <Button size="sm" variant="ghost" onClick={dropMineCopy}>
+      <Button data-ctl="CTL-P017-115" size="sm" variant="ghost" onClick={dropMineCopy}>
         Discard them
       </Button>
     </div>
@@ -844,7 +844,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
           </ul>
         )}
         {extendLabel && data.eventId && (
-          <Button size="sm" busy={extending} onClick={() => void extendPractice()}>
+          <Button data-ctl="CTL-P017-116" size="sm" busy={extending} onClick={() => void extendPractice()}>
             {extendLabel}
           </Button>
         )}

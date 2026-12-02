@@ -36,6 +36,15 @@ Per `.claude/rules/clubhouse.md` and `design/refresh/practice-plan/07-MOTION.md`
 Reduce Motion and the largest Text Size were captured on Home, the builder and
 Run (GAP.md, round two). Contract rows: CONTRACT.md categories 11 and 18.
 
+## Home and library at both widths (1 Dec 2026)
+
+Phone first at 390, then the desk at 1440. Up next is the home's one feature card: on a phone it lists four
+blocks and a 44px row to the rest; on a desk (the card at 640 or wider, a container query) the day, its clock
+and keys sit left and every block right. Drills on a desk is a list with the picked drill held beside it in a
+sticky pane; an archived drill sits in a closed Archived fold, with Restore. The player's desk runs the week
+across the top, the next practice left and their plans right. One primary action a screen: New plan, New
+drill, or Restore on an archived drill.
+
 ## Data assumptions and existing backend
 
 `golf_practice_plans`, `_plan_versions`, `_plan_lines`, `_plan_opens`,
