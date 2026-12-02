@@ -34,7 +34,8 @@
 --   that calls it is deployed.
 -- RISK: Low. One nullable column with a NOT VALID check validated at once
 --   (every row is NULL), one new table, two functions. No data change.
--- ROLLBACK: supabase/rollbacks/20261201140000_golf_practice_drill_results.rollback.sql
+-- ROLLBACK: supabase/rollbacks/
+--   20261201140000_golf_practice_drill_results.rollback.sql
 -- VERIFY: SELECT 1 FROM pg_catalog.pg_class WHERE relnamespace =
 -- VERIFY: 'public'::regnamespace AND relname = 'golf_practice_drill_results'
 -- VERIFY: AND relrowsecurity;
@@ -57,7 +58,8 @@
 -- VERIFY: 'public.golf_practice_drill_results', 'UPDATE') AND NOT
 -- VERIFY: has_table_privilege('anon', 'public.golf_practice_drill_results',
 -- VERIFY: 'SELECT') AND NOT has_function_privilege('anon',
--- VERIFY: 'public.golf_practice_drill_result_record(uuid, text, uuid, uuid, integer)',
+-- VERIFY: 'public.golf_practice_drill_result_record(uuid, text, uuid, uuid,
+-- VERIFY: integer)',
 -- VERIFY: 'EXECUTE');
 
 SET lock_timeout = '3s';
@@ -146,9 +148,9 @@ CREATE TABLE IF NOT EXISTS public.golf_practice_drill_results (
     CONSTRAINT golf_practice_drill_results_format_check CHECK (
         format IN ('makes', 'points')
     ),
-    -- COALESCE: a NULL attempts must fail the check, not pass it.
+    -- coalesce: a NULL attempts must fail the check, not pass it.
     CONSTRAINT golf_practice_drill_results_value_shape CHECK (
-        COALESCE(
+        coalesce(
             CASE
                 WHEN format = 'makes'
                     THEN
