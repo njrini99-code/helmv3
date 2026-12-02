@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1812 controls in 396 files; 15 forward their caller's id.
+1810 controls in 396 files; 15 forward their caller's id.
 
 ## P001 Shell
 
@@ -2790,7 +2790,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P017 Practice
 
-109 controls.
+107 controls.
 
 ### `src/clubhouse/routes/practice.tsx`
 
@@ -2807,12 +2807,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/practice/InsightsPage.tsx`
 
-- CTL-P017-103 119 `Button` "Go to Practice" (button, href)
-- CTL-P017-104 263 `ExportButton` "Export CSV" (button) CH-13204
-- CTL-P017-105 264 `Button` "Print" (button, onClick)
-- CTL-P017-106 267 `Button` "Hours log on Calendar" (button, href)
-- CTL-P017-107 272 `Button` "Go to Practice" (button, href)
-- CTL-P017-108 304 `BackLink` "Practice" (link, href)
+- CTL-P017-103 72 `Button` "Go to Practice" (button, href)
+- CTL-P017-104 216 `ExportButton` "Export CSV" (button) CH-13204
+- CTL-P017-107 219 `Button` "Go to Practice" (button, href)
+- CTL-P017-108 251 `BackLink` "Practice" (link, href)
 
 ### `src/clubhouse/screens/practice/LibraryPages.tsx`
 

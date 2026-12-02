@@ -204,17 +204,6 @@ export function areaMix(practices: readonly ChInsightPractice[], from: string, t
   };
 }
 
-/** Own work, per player on the roster: each own-work block's minutes for every player in that plan. A player who left is not listed. */
-export function ownByPlayer(practices: readonly ChInsightPractice[], roster: ReadonlyArray<{ id: string; name: string }>, from: string, to: string): Array<{ id: string; name: string; minutes: number; practices: number }> {
-  const these = practices.filter((p) => !p.upcoming && inDays(p, from, to) && p.ownMinutes > 0);
-  return roster
-    .map((r) => {
-      const mine = these.filter((p) => p.players.includes(r.id));
-      return { id: r.id, name: r.name, minutes: mine.reduce((a, p) => a + p.ownMinutes, 0), practices: mine.length };
-    })
-    .sort((a, b) => b.minutes - a.minutes || a.name.localeCompare(b.name));
-}
-
 export interface ChHoursWeek {
   monday: string;
   sunday: string;
@@ -296,9 +285,8 @@ export type ChSgRead =
     };
 
 export interface ChInsightsSg {
+  /** The team's, over the active roster. */
   team: ChSgRead;
-  /** Each roster player's own, for their own work. */
-  players: Record<string, ChSgRead>;
 }
 
 export interface ChInsightsData {
@@ -307,8 +295,7 @@ export interface ChInsightsData {
   /** Today on the team's clock. */
   today: string;
   practices: ChInsightPractice[];
-  roster: Array<{ id: string; name: string }>;
-  sg: Record<ChInsightWeeks, ChInsightsSg>;
+  sg:Record<ChInsightWeeks, ChInsightsSg>;
 }
 
 export type ChInsightsLoad = { status: 'ready'; data: ChInsightsData } | { status: 'failed' } | { status: 'unavailable' };

@@ -121,7 +121,6 @@ describe('loadPracticeInsights', () => {
     expect(load.data.practices).toHaveLength(1);
     for (const w of [2, 4, 6] as const) {
       expect(load.data.sg[w].team).toEqual({ status: 'failed' });
-      expect(load.data.sg[w].players.p1).toEqual({ status: 'failed' });
     }
   });
 });

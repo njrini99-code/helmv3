@@ -9,7 +9,6 @@ import {
   hoursWeeks,
   insightWindow,
   mondayOf,
-  ownByPlayer,
   splitMinutes,
   toInsightPractice,
   wholePercents,
@@ -156,13 +155,9 @@ describe('the area mix', () => {
     expect(wholePercents([0, 0])).toEqual([0, 0]);
   });
 
-  it('own work is counted per player in the plan, and a player who left is not listed', () => {
-    const p = [practice('2026-11-09T20:00:00Z', [own(30)], { now, players: ['a', 'gone'] }), practice('2026-11-10T20:00:00Z', [own(45)], { now, players: ['a', 'b'] })];
-    const rows = ownByPlayer(p, [{ id: 'a', name: 'Ada' }, { id: 'b', name: 'Ben' }], '2026-11-09', '2026-11-15');
-    expect(rows).toEqual([
-      { id: 'a', name: 'Ada', minutes: 75, practices: 2 },
-      { id: 'b', name: 'Ben', minutes: 45, practices: 1 },
-    ]);
+  it('own work is its own row in the mix, at the block’s minutes', () => {
+    const p = [practice('2026-11-09T20:00:00Z', [own(30)], { now }), practice('2026-11-10T20:00:00Z', [own(45)], { now })];
+    expect(areaMix(p, '2026-11-09', '2026-11-15').rows).toEqual([{ bucket: 'own', minutes: 75, pct: 100 }]);
   });
 });
 

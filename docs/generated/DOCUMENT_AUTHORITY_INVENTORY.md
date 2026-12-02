@@ -1111,6 +1111,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-11-29-button-replace.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-29-handoff-waits-for-page.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-29-pixel-baselines-time.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-01-practice-insights-route.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-01-report-problem.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-01-send-suggestion.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
@@ -2387,6 +2388,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-25-control-ids.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-01-practice-insights.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/auth.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/classes.md` | current | - | - | - | - |

@@ -286,9 +286,11 @@ midnight stays on the day and week it starts ("(next day)" on its end).
 - a Stations block: its minutes split evenly over its stations (whole minutes
   that add up to the block), each share to its station's drill area, else the
   block's, else Unassigned.
-- a Course block: Course. An Own work block: Own work, counted for each player
-  in the plan who is on the roster. A Break: left out of the mix (and said),
-  counted in Hours.
+- a Course block: Course. An Own work block: one Own work row, at the block's
+  minutes. A Break: left out of the mix (and said), counted in Hours.
+
+Insights is one plain table (owner, 1 Dec 2026: no charts, no extra views):
+area, time, share, and the strokes-gained change, with a Total row.
 
 **Strokes gained beside the minutes.** Team stats' figure, never recomputed:
 `teamSgRead` (`data/team-sg.ts`) over `loadSeasonRounds` and
@@ -297,17 +299,17 @@ the window (to today) and the same number of weeks before it; the chip is
 `DeltaChip` with the change's standard error (`windowChangeSe`), so noise reads
 Level. Putting reads SG putting; short game and bunker SG around the green;
 approach SG approach; tee SG off the tee; course, fitness and mental have no
-part, so no line. Own work shows each player's own strokes gained, coach only.
-No rounds, too few rounds and a failed read are three different lines, never a
+part, so a dash; the Total row reads the team's total. No rounds, too few
+rounds and a failed read are three different lines above the table, never a
 zero.
 
 **Hours.** Each week: day, start, end, minutes and own-work minutes of every
 published practice, a planned one marked Planned, and the total against 20 h.
 Labelled "Draft for compliance, not a certified record". Export CSV
 (`ExportButton`, `hoursCsv`: one row a practice, figures as numbers, titles
-guarded) and Print (the shell's print styles plus `practice-insights.css`).
-Calendar's Hours log (attendance, division limits) is linked; the two are
-different records.
+guarded). The browser's own print uses the shell's print styles plus
+`practice-insights.css`; there is no Print button. Calendar's Hours log
+(attendance, division limits) is a different record.
 
 ## Previews
 

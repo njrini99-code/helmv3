@@ -32,9 +32,10 @@ describe('the route list', () => {
     expect([...ROUTE_KEYS].sort()).toEqual([...fromGraph].sort());
   });
 
-  it('counts every Clubhouse address that draws a screen: 56 paths and 10 query views', () => {
-    expect(ROUTE_KEYS.size).toBe(66);
-    expect([...ROUTE_KEYS].filter((k) => !k.includes('?'))).toHaveLength(56);
+  it('counts every Clubhouse address that draws a screen: 57 paths and 10 query views', () => {
+    // 57th path: Practice's Insights and hours (2026-12-01).
+    expect(ROUTE_KEYS.size).toBe(67);
+    expect([...ROUTE_KEYS].filter((k) => !k.includes('?'))).toHaveLength(57);
   });
 
   it('never carries an id', () => {

@@ -225,8 +225,7 @@ export async function loadPracticeInsights(teamId: string, now: Date = new Date(
     .filter((p) => p.day >= widest.from && p.day <= widest.to);
 
   // Strokes gained: one read of the rounds from the start of the widest window's weeks before, then each window cut from it.
-  const players = roster.roster.map((p) => ({ id: p.id, name: p.name }));
-  const ids = players.map((p) => p.id);
+  const ids = roster.roster.map((p) => p.id);
   const seasonStart = seasonStartDate(now, zone);
   const rounds = ids.length ? await loadSeasonRounds(sb, ids, { surface: SURFACE, since: widest.priorFrom }) : { rounds: [] as ChRound[], error: false };
   const policy = rounds.error ? null : await sgPolicyAtSource(sb, rounds.rounds, SURFACE).catch((err: unknown) => {
@@ -238,16 +237,9 @@ export async function loadPracticeInsights(teamId: string, now: Date = new Date(
     const w = insightWindow(today, weeks);
     // Strokes gained runs to today: a round can't be played in the rest of this week.
     const span = { from: w.from, to: today, priorFrom: w.priorFrom, priorTo: w.priorTo };
-    if (!policy) {
-      sg[weeks] = { team: { status: 'failed' }, players: Object.fromEntries(ids.map((id) => [id, { status: 'failed' } as ChSgRead])) };
-      continue;
-    }
-    sg[weeks] = {
-      team: sgOver(policy.rounds, ids, span, seasonStart),
-      players: Object.fromEntries(ids.map((id) => [id, sgOver(policy.rounds, [id], span, seasonStart)])),
-    };
+    sg[weeks] = { team: policy ? sgOver(policy.rounds, ids, span, seasonStart) : { status: 'failed' } };
   }
   if (rounds.error) log('rounds', new Error('the rounds for strokes gained did not read'));
 
-  return { status: 'ready', data: { teamName: (team.data as { name?: string | null } | null)?.name ?? null, zone, today, practices, roster: players, sg } };
+  return { status: 'ready', data: { teamName: (team.data as { name?: string | null } | null)?.name ?? null, zone, today, practices, sg } };
 }

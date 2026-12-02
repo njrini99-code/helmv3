@@ -11,15 +11,7 @@ const TODAY = '2026-11-26';
 /** 4 PM on Thursday 26 Nov in New York: today's 3 PM practice has started, Friday's has not. */
 const NOW = Date.parse('2026-11-26T21:00:00Z');
 
-export const PI_ROSTER = [
-  { id: 'p-ada', name: 'Ada Park' },
-  { id: 'p-ben', name: 'Ben Ortiz' },
-  { id: 'p-cal', name: 'Cal Reyes' },
-  { id: 'p-dev', name: 'Dev Shah' },
-  { id: 'p-eli', name: 'Eli Brooks' },
-  { id: 'p-fin', name: 'Finn Walsh' },
-];
-const IDS = PI_ROSTER.map((p) => p.id);
+const IDS = ['p-ada', 'p-ben', 'p-cal', 'p-dev', 'p-eli', 'p-fin'];
 
 let n = 0;
 const id = () => `b${++n}`;
@@ -79,14 +71,12 @@ const sg = (level: Partial<Record<string, number>>, change: Partial<Record<strin
   rounds,
   players,
 });
-const players = (reads: ChSgRead[]): Record<string, ChSgRead> => Object.fromEntries(IDS.map((pid, i) => [pid, reads[i % reads.length]!]));
-
 const SG: Record<2 | 4 | 6, ChInsightsSg> = {
-  2: { team: { status: 'thin', rounds: 4 }, players: players([{ status: 'none' }, { status: 'thin', rounds: 2 }]) },
-  4: { team: sg({ total: -1.2, tee: 0.1, approach: -0.9, around: -0.2, putting: -0.2 }, { total: 0.6, tee: -0.1, approach: 0.2, around: 0.1, putting: 0.4 }), players: players([sg({ total: 0.8 }, { total: 0.9 }, 6, 1), sg({ total: -2.1 }, { total: -0.3 }, 3, 1), { status: 'none' }]) },
-  6: { team: sg({ total: -1.5, tee: 0.2, approach: -1.1, around: -0.3, putting: -0.3 }, { total: 0.2, tee: 0.0, approach: -0.2, around: 0.1, putting: 0.3 }, 27), players: players([sg({ total: 0.5 }, { total: 0.4 }, 9, 1), sg({ total: -1.8 }, {}, 6, 1)]) },
+  2: { team: { status: 'thin', rounds: 4 } },
+  4: { team: sg({ total: -1.2, tee: 0.1, approach: -0.9, around: -0.2, putting: -0.2 }, { total: 0.6, tee: -0.1, approach: 0.2, around: 0.1, putting: 0.4 }) },
+  6: { team: sg({ total: -1.5, tee: 0.2, approach: -1.1, around: -0.3, putting: -0.3 }, { total: 0.2, tee: 0.0, approach: -0.2, around: 0.1, putting: 0.3 }, 27) },
 };
 
-export const PI_DATA: ChInsightsData = { teamName: 'Demo University Golf', zone: ZONE, today: TODAY, practices: PRACTICES, roster: PI_ROSTER, sg: SG };
-export const PI_EMPTY: ChInsightsData = { ...PI_DATA, practices: [], sg: { 2: { team: { status: 'none' }, players: {} }, 4: { team: { status: 'none' }, players: {} }, 6: { team: { status: 'none' }, players: {} } } };
-export const PI_SG_FAILED: ChInsightsData = { ...PI_DATA, sg: { 2: { team: { status: 'failed' }, players: players([{ status: 'failed' }]) }, 4: { team: { status: 'failed' }, players: players([{ status: 'failed' }]) }, 6: { team: { status: 'failed' }, players: players([{ status: 'failed' }]) } } };
+export const PI_DATA: ChInsightsData = { teamName: 'Demo University Golf', zone: ZONE, today: TODAY, practices: PRACTICES, sg: SG };
+export const PI_EMPTY: ChInsightsData = { ...PI_DATA, practices: [], sg: { 2: { team: { status: 'none' } }, 4: { team: { status: 'none' } }, 6: { team: { status: 'none' } } } };
+export const PI_SG_FAILED: ChInsightsData = { ...PI_DATA, sg: { 2: { team: { status: 'failed' } }, 4: { team: { status: 'failed' } }, 6: { team: { status: 'failed' } } } };
