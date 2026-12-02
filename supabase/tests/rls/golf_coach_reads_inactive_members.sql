@@ -13,7 +13,7 @@
 BEGIN;
 \ir _helpers.sql
 
-SELECT plan(23);
+SELECT plan(25);
 
 SET LOCAL session_replication_role = replica;
 DO $$
@@ -123,6 +123,19 @@ SELECT is((SELECT count(*)::int FROM public.golf_rounds WHERE id = '00000000-000
 SELECT is((SELECT count(*)::int FROM public.golf_rounds WHERE id = '00000000-0000-0000-0000-0000000c6507'), 0, 'coach does not read the member''s round on another team');
 SELECT is((SELECT count(*)::int FROM public.golf_holes WHERE round_id = '00000000-0000-0000-0000-0000000c6507'), 0, 'coach does not read the holes of the member''s round on another team');
 SELECT is((SELECT count(*)::int FROM public.golf_rounds WHERE id = '00000000-0000-0000-0000-0000000c6509'), 0, 'coach does not read a removed member''s no-team round');
+-- Reads only (3c): the coach updates neither the no-team round nor its holes.
+DO $$
+DECLARE n int;
+BEGIN
+  UPDATE public.golf_rounds SET team_id = '00000000-0000-0000-0000-0000000c6201' WHERE id = '00000000-0000-0000-0000-0000000c6506';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  PERFORM set_config('c6.upd_round', n::text, true);
+  UPDATE public.golf_holes SET score = 3 WHERE round_id = '00000000-0000-0000-0000-0000000c6506';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  PERFORM set_config('c6.upd_hole', n::text, true);
+END $$;
+SELECT is(current_setting('c6.upd_round'), '0', 'coach cannot update (or move onto their team) a member''s no-team round');
+SELECT is(current_setting('c6.upd_hole'), '0', 'coach cannot update the holes of a member''s no-team round');
 RESET ROLE;
 
 -- The coach of the other team does not see the inactive member's row

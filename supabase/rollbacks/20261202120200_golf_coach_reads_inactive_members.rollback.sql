@@ -30,6 +30,9 @@ END
 $$;
 
 DROP POLICY IF EXISTS "golf_rounds_select_coach_member_no_team" ON "public"."golf_rounds";
+DROP POLICY IF EXISTS "golf_rounds_update_no_team_owner_only" ON "public"."golf_rounds";
+DROP POLICY IF EXISTS "golf_holes_update_no_team_owner_only" ON "public"."golf_holes";
+DROP POLICY IF EXISTS "golf_shots_update_no_team_owner_only" ON "public"."golf_shots";
 
 CREATE OR REPLACE FUNCTION "public"."golf_readable_round_ids"() RETURNS SETOF "uuid"
     LANGUAGE "sql" STABLE SECURITY DEFINER

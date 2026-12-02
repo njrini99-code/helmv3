@@ -51,6 +51,12 @@
 --      Blast radius of 3b: every coach read of holes and shots (Stats,
 --      CoachHelm, round detail) now also returns these rounds' rows. Players'
 --      and teammates' reads are unchanged.
+--        c. reads only: three RESTRICTIVE UPDATE policies (golf_rounds,
+--           golf_holes, golf_shots, "..._update_no_team_owner_only"). The coach
+--           UPDATE branches already match a member's rounds whatever their
+--           team, and only the SELECT denial kept them off no-team rounds;
+--           without 3c, 3a/3b would let a coach edit those rounds and move
+--           them onto their team. Writes stay exactly as before this file.
 --
 -- Team figures: every team figure reads ACTIVE members only (stats-team.ts,
 -- home.ts, coachhelm-team.ts), whatever these allow. But those reads select
@@ -70,6 +76,7 @@
 -- VERIFY: select 1 from pg_policies where schemaname = 'public' and tablename = 'golf_round_stats_cache' and policyname = 'Coaches can view team round stats' and cmd = 'SELECT' and position('inactive' in qual) > 0;
 -- VERIFY: select 1 where position('inactive' in (select p.prosrc from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'verify_coach_owns_player')) > 0;
 -- VERIFY: select 1 from pg_policies where schemaname = 'public' and tablename = 'golf_rounds' and policyname = 'golf_rounds_select_coach_member_no_team' and cmd = 'SELECT';
+-- VERIFY: select 1 where (select count(*) from pg_policies where schemaname = 'public' and policyname like 'golf\_%\_update\_no\_team\_owner\_only' and permissive = 'RESTRICTIVE' and cmd = 'UPDATE') = 3;
 -- VERIFY: select 1 where position('team_id IS NULL' in (select p.prosrc from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'golf_readable_round_ids')) > 0;
 -- noqa: enable=LT05
 
@@ -136,6 +143,67 @@ USING (
 COMMENT ON POLICY "golf_rounds_select_coach_member_no_team"
 ON public.golf_rounds
 IS 'A coach reads the rounds an active or inactive member of a team they staff logged with no team (team_id IS NULL). Rounds on another team stay with that team''s coaches. Owner decision 2026-12-02 (stats audit S2).';
+
+-- 3c. Reads only. The coach branches of golf_rounds_update_team, golf_holes_update and golf_shots_update already
+-- match a member's rounds whatever their team; until 3a/3b only the SELECT denial kept a coach from updating a
+-- no-team round (and from moving it onto their team). These RESTRICTIVE policies keep that: a round with no
+-- team, its holes and its shots are updated by their own player (or an admin) only, exactly as before this file.
+CREATE POLICY "golf_rounds_update_no_team_owner_only"
+ON public.golf_rounds
+AS RESTRICTIVE
+FOR UPDATE
+TO authenticated
+USING (
+    team_id IS NOT NULL
+    OR player_id IN (
+        SELECT gp.id
+        FROM public.golf_players AS gp
+        WHERE gp.user_id = (SELECT auth.uid())
+    )
+    OR (SELECT public.is_admin())
+);
+
+CREATE POLICY "golf_holes_update_no_team_owner_only"
+ON public.golf_holes
+AS RESTRICTIVE
+FOR UPDATE
+TO authenticated
+USING (
+    NOT EXISTS (
+        SELECT 1
+        FROM public.golf_rounds AS gr
+        WHERE
+            gr.id = golf_holes.round_id
+            AND gr.team_id IS NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM public.golf_players AS gp
+                WHERE gp.id = gr.player_id AND gp.user_id = (SELECT auth.uid())
+            )
+    )
+    OR (SELECT public.is_admin())
+);
+
+CREATE POLICY "golf_shots_update_no_team_owner_only"
+ON public.golf_shots
+AS RESTRICTIVE
+FOR UPDATE
+TO authenticated
+USING (
+    NOT EXISTS (
+        SELECT 1
+        FROM public.golf_rounds AS gr
+        WHERE
+            gr.id = golf_shots.round_id
+            AND gr.team_id IS NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM public.golf_players AS gp
+                WHERE gp.id = gr.player_id AND gp.user_id = (SELECT auth.uid())
+            )
+    )
+    OR (SELECT public.is_admin())
+);
 
 -- 3b. The holes and shots of those rounds (golf_holes_select, golf_shots_select).
 -- noqa: disable=all
