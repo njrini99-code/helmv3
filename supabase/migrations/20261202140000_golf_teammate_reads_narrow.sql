@@ -62,7 +62,7 @@
 -- golf_round_live_select_team (a practice round its player chose to share
 -- with the team), putt/approach-miss details (already own or coach only).
 --
--- ROLLBACK: supabase/rollbacks/20261202140000_golf_teammate_reads_narrow.rollback.sql
+-- ROLLBACK: supabase/rollbacks/ (.rollback.sql of the same name)
 -- (the policy, function bodies and stats-cache policy as they stand after
 -- 120200, verbatim; the two new functions dropped).
 --
@@ -133,10 +133,10 @@ BEGIN
     );
 END
 $$;
--- noqa: enable=all
 
 COMMENT ON FUNCTION public.golf_qualifier_board_rounds(uuid[])
 IS 'Qualifiers board: completed, non-test rounds of the given qualifiers (at most 200 ids), score and place columns only (no notes, AI recap, strokes gained or holes). Rows: the caller''s own rounds and rounds on a team they are an active member of. Owner decision Q6 (2026-12-02): teammates see score and rank only. Coaches read golf_rounds directly.';
+-- noqa: enable=all
 
 -- 2. Teammates' round totals (a player's Tournaments event).
 -- noqa: disable=all
@@ -182,7 +182,6 @@ BEGIN
     );
 END
 $$;
--- noqa: enable=all
 
 COMMENT ON FUNCTION public.golf_teammate_round_totals(uuid[])
 IS 'Id, player, status and total of the given rounds (at most 200 ids): the caller''s own and those on a team they are an active member of. No other column. Owner decision Q6 (2026-12-02): teammates see score and rank only.';
@@ -196,6 +195,7 @@ REVOKE ALL ON FUNCTION public.golf_teammate_round_totals(uuid[]) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.golf_teammate_round_totals(uuid[]) FROM anon;
 GRANT EXECUTE ON FUNCTION public.golf_teammate_round_totals(uuid[]) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.golf_teammate_round_totals(uuid[]) TO service_role;
+-- noqa: enable=all
 
 -- 3. golf_rounds: the player keeps their own rows, coaches keep theirs.
 ALTER POLICY "golf_rounds_select"
