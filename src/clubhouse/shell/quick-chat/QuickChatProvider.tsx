@@ -62,7 +62,8 @@ export function QuickChatProvider({ plans = false, pathname, search, enabled, ch
   useEffect(() => {
     if (!on) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== 'j' || !(e.metaKey || e.ctrlKey)) return;
+      // Chrome autofill and password managers send a plain Event('keydown') with no `key`: not a press of J.
+      if (typeof e.key !== 'string' || e.key.toLowerCase() !== 'j' || !(e.metaKey || e.ctrlKey)) return;
       const t = e.target as HTMLElement | null;
       const typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
       if (typing && !t?.closest('.ch-qcs')) return;
