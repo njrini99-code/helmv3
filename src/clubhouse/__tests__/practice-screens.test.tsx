@@ -339,6 +339,25 @@ describe('the builder', () => {
     }
   });
 
+  it('a double tap on the confirm starts one hold and publishes once (staging walkthrough, 1 Dec 2026)', async () => {
+    publish.mockResolvedValue({ success: true, version: 4, recipients: 2, documentId: null, firstPublish: true });
+    const base = emptyBody('Lakeside', ROSTER.map((r) => r.id), false);
+    show(data({ body: addBlock(base, makeBlock('team', base, 't')), step: 'review' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const confirm = screen.getByRole('button', { name: /Publish to 2 players/, hidden: true });
+      fireEvent.click(confirm);
+      fireEvent.click(confirm);
+      await screen.findByText('Publishing in 10 seconds');
+      await act(() => vi.advanceTimersByTimeAsync(10500));
+      await waitFor(() => expect(publish).toHaveBeenCalledTimes(1));
+      expect(screen.getAllByText('Publishing in 10 seconds').length).toBeLessThanOrEqual(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('Undo inside the 10 second hold publishes nothing and tells nobody', async () => {
     const base = emptyBody('Lakeside', ROSTER.map((r) => r.id), false);
     show(data({ body: addBlock(base, makeBlock('team', base, 't')), step: 'review' }));

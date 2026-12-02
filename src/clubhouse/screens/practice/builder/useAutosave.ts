@@ -186,7 +186,7 @@ export function useAutosave({ planId, version, snapshot, folder = 'Practice plan
     return () => {
       if (timer.current != null) window.clearTimeout(timer.current);
     };
-  }, [json, preview, run]);
+  }, [json, preview, run, planId]);
 
   useEffect(() => {
     if (preview) return;

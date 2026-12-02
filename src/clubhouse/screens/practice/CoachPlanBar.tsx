@@ -95,7 +95,7 @@ export function CoachPlanBar({ status, after = null }: { status: ChPlanStatus; a
       {/* On a phone a published plan's line is its word and who has seen it; the sentence that repeats the word is still read aloud. */}
       <p className={phone && state.key === 'live' ? 'ch-sr-only' : undefined}>{state.line}</p>
       {state.key === 'edited' && (
-        <Button variant="ghost" size="sm" onClick={() => setDiscardOpen(true)}>
+        <Button data-ctl="CTL-P017-103" variant="ghost" size="sm" onClick={() => setDiscardOpen(true)}>
           Discard edits
         </Button>
       )}
@@ -162,10 +162,10 @@ export function CoachPlanBar({ status, after = null }: { status: ChPlanStatus; a
         width={420}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setDiscardOpen(false)}>
+            <Button data-ctl="CTL-P017-104" variant="ghost" onClick={() => setDiscardOpen(false)}>
               Keep editing
             </Button>
-            <Button variant="danger" busy={busy} onClick={() => void discard()}>
+            <Button data-ctl="CTL-P017-105" variant="danger" busy={busy} onClick={() => void discard()}>
               Discard edits
             </Button>
           </>

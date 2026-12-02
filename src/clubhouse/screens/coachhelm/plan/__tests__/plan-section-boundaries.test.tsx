@@ -25,7 +25,7 @@ vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({}) }));
 vi.mock('@/lib/auth/session', () => ({ getGolfSessionProfile: async () => ({ role: 'coach', player: null }) }));
 vi.mock('../../../../routes/team', () => ({ resolveClubhouseTeam: async () => ({ teamId: 't-1', role: 'coach', playerId: null }) }));
 vi.mock('../../../../data/practice-plan', () => ({
-  loadCoachPlan: async () => ({ status: 'ready', plan: { title: 'Thursday practice' }, formatFailed: false, coach: { status: { status: 'draft' }, start: null } }),
+  loadCoachPlan: async () => ({ status: 'ready', plan: { title: 'Thursday practice' }, formatFailed: false, coach: { teamId: 't-1', status: { status: 'draft' }, start: null } }),
   loadPlayerPlan: vi.fn(),
   loadPlayerPractice: vi.fn(),
   loadPlanDrills: vi.fn(),

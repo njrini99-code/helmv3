@@ -54,6 +54,17 @@ Status: DEFINED
 - 130503 (CH-13181): an all-day practice in New plan (the design's validation
   codes that have no row are in PAGE.md)
 
+Rules from `RULES.md` (1 Dec 2026), enforced by `validatePlan`:
+
+- R7, groups always cover stations. With a Stations block in the plan, each of these holds the publish as an error: no groups at
+  all (CH-17104), a group with no players (CH-17104), a plan player in no group (CH-17105, an error here, a warning in a plan with
+  no Stations block), and a group left out of a Stations block's rotation (CH-17103). This replaces the narrower "no groups in
+  the block" check.
+- CH-17116 is "Add a block to publish" (an empty plan) and stays an error. Time past the end is CH-17106 and was already a warning.
+- R9, Publish needs a clean save: it waits for a pending save, refuses while the last save failed, is offline or stale, and one
+  press starts one 10 second hold (a second press is ignored).
+- R11, the confirm counts the players told ("Publish to 9 players"). Coaches are not notified, so they are not counted.
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 170501 | CH-17101 | `A_GROUP_IS_AT_TWO_STATIONS_IN` | A group is at two stations in one turn |
@@ -129,6 +140,10 @@ Status: DEFINED
 
 The plan's two warnings, from `validatePlan` (`src/lib/coachhelm/v3/practice-plan/model.ts`): they show on the plan and never hold a publish.
 
+R10 (1 Dec 2026): CH-17106 is also given per block, naming each block that ends past the practice ("Rotation runs past 5:00."), and
+the builder marks those rows "Past 5:00". Review offers "Extend the practice to 5:10" (the plan's end rounded up to 5 minutes),
+which moves the event's end through the calendar's own `updateGolfEvent`; a new end past midnight is left to the calendar.
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 171001 | CH-17105 | `A_PLAYER_IS_IN_NO_GROUP` | A player is in no group |
@@ -141,6 +156,15 @@ Status: DEFINED
 - 131101 (CH-13580): another coach saved first (stale save)
 - 131102 (CH-13581): a block deleted, with Undo
 - 131103 (CH-13582): Split evenly replacing groups
+
+Rules from `RULES.md` (1 Dec 2026):
+
+- R16, a published plan is taken down before it is deleted. `deletePracticePlan` refuses a published plan ("This plan is
+  published. Take it down first, then delete it."), deletes only a draft, and fails when no row was removed. Take down tells
+  players when "Tell players" is on (`takeDownPracticePlan` with `notify`).
+- R13, Discard edits: on a published plan with edits, the plan bar offers Discard edits. `discardPracticePlanEdits` saves the
+  live version's body (with its Own work lines) and title over the draft, then republishes it with no changes and
+  `p_notified = false`, which is what clears "Edits not published". Nobody is told.
 
 ## 12 — State preservation
 
@@ -165,6 +189,23 @@ Status: N/A — no Practice row is minted in this category yet; see PAGE.md,
 Status: DEFINED
 
 Another coach saved the plan first: the save is refused as stale and the builder offers Load latest (the screen row is P013's CH-13580, same copy).
+
+Rules from `RULES.md` and the audit of 1 Dec 2026:
+
+- R13, after a publish, edits are a draft on top of the live version. Players, Run and Print read the live version
+  (`golf_practice_plan_versions`, `is_live`); the coach's plan page and the builder read the draft. Run's Shift is held while
+  the plan has unpublished edits ("Publish or discard your edits to shift the rest of practice."), because a shift saves and
+  republishes the draft.
+- R14, a stale save names the coach who saved first when the server can read it (`golf_practice_plans.updated_by`), and keeps
+  this coach's changes in the tab. After Load latest the builder offers "Re-apply my changes" or "Discard them".
+- R19, the plan's state line says who published the live version: "Published by Coach Lin, Tue, Dec 1, 4:12 PM", from
+  `golf_practice_plan_versions.published_by` (an existing column; no migration).
+- Edits in the builder are kept in the tab (session storage) on every change, with the version they were made on, and the
+  pending save starts at once on `pagehide` or a hidden page. A copy made on an older version is never put over a newer plan.
+- The builder drops players who left the team on load, and every save drops them too, so a departed player can't lock the plan.
+- The publish's clock is the team's zone from `golf_team_settings` (`loadTeamZone`), as the rest of Practice reads it.
+- CoachHelm's reasoning for a block is coach-only (`why.note` in `coach_why`); a block's Note is what players read, and the
+  Note field says so. Drafts saved before the move have it lifted out of the note on the builder's load.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
