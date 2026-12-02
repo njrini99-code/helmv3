@@ -137,12 +137,12 @@ Start an audit session with only the audit servers: `HELM_AUDIT=1 claude
 
 Or in one step, with nothing to mint by hand: `npm run clubhouse:signed-in`
 starts `next dev` on `http://127.0.0.1:3200` against staging (env files
-blanked, staging URL and publishable key only, so no server, email, push or AI
-key), mints the three session files, and opens Claude in audit mode with the
+blanked; staging's URL, publishable key and admin key only, so no production,
+email, push or AI key), mints the three session files, and opens Claude in audit mode with the
 browsers signed in. `-- --smoke` instead opens every Clubhouse tab once per
 role and writes screenshots and results to
-`~/helm-audit-runs/<date>-signed-in-smoke/`. Pages that need a server key fail
-there and are listed.
+`~/helm-audit-runs/<date>-signed-in-smoke/`. A tab that redirects instead of
+rendering counts as failed. `next dev` needs a few GB of free memory.
 
 ## 3. Pages that write when you open them
 

@@ -8,9 +8,10 @@
 //   --port <n>    default 3200
 //
 // The dev server gets a built environment, never the env files: every key from .env* is blanked (the same allowlist
-// as the screen sweep) and only staging's URL and publishable key are set. So no email, push, AI or payment key and
-// no server key reaches it, and .env.development.local (which may name production) cannot fill a gap. It refuses to
-// start unless the Supabase URL it would use is staging's. Pages that need a server key fail here; --smoke lists them.
+// as the screen sweep), then staging's URL, publishable key and admin key are set (the admin key comes from the
+// signed-in Supabase CLI via session.mjs, proved to be staging's, never printed; owner's choice, 2026-12-01). So no
+// email, push, AI or payment key and no production key reaches it, and .env.development.local (which may name
+// production) cannot fill a gap. It refuses to start unless the Supabase URL it would use is staging's.
 // Staging is refreshed from production, and signed-in pages write when opened (docs/clubhouse/audit/WRITES-ON-OPEN.md).
 //
 // Sessions: .auth/staging-player.json, .auth/staging-coach.json, .auth/staging-coach-desktop.json (one file per
@@ -38,8 +39,9 @@ export const SESSIONS = [
 ];
 
 /** The dev server's environment: env files blanked, staging only. Throws unless it names staging. */
-export function stagingEnv(pub, from = process.env, root = ROOT) {
+export function stagingEnv({ pub, secret }, from = process.env, root = ROOT) {
   const env = blankedEnv(from, root);
+  // Any server key from the shell is refused below; the only one the server gets is staging's, set after the check.
   Object.assign(env, {
     NEXT_PUBLIC_SUPABASE_URL: STAGING_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: pub,
@@ -49,6 +51,9 @@ export function stagingEnv(pub, from = process.env, root = ROOT) {
   });
   if (!String(env.NEXT_PUBLIC_SUPABASE_URL).includes(STAGING_REF)) throw new Error('refusing: the dev server would not point at staging');
   for (const [k, v] of Object.entries(env)) if (/SERVICE_ROLE|SECRET/.test(k) && v) throw new Error(`refusing: ${k} would reach the dev server`);
+  // Staging's admin key (session.mjs proved it against staging's own API): the coach and player entry checks read
+  // with the admin client, so without it a signed-in coach lands on /golf/coach/pending.
+  if (secret) env.SUPABASE_SECRET_KEY = secret;
   return env;
 }
 
@@ -122,8 +127,7 @@ async function main() {
     console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 19).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
     return 0;
   }
-  const { pub } = await stagingKeys();
-  const env = stagingEnv(pub);
+  const env = stagingEnv(await stagingKeys());
   console.log(`Starting next dev on ${base} against staging (${STAGING_REF}); first compile takes a minute.`);
   const server = spawn(join(ROOT, 'node_modules/.bin/next'), ['dev', '--webpack', '--hostname', '127.0.0.1', '--port', String(port)], {
     cwd: ROOT,

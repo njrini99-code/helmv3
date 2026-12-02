@@ -15,21 +15,23 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe('stagingEnv', () => {
-  it('points at staging and blanks every key the env files set, production URL and server keys included', () => {
+  it('points at staging, blanks every key the env files set, and sets only staging\u2019s own server key', () => {
     writeFileSync(
       join(root, '.env.development.local'),
       [`NEXT_PUBLIC_SUPABASE_URL=https://${PROD_REF}.supabase.co`, 'SUPABASE_SERVICE_ROLE_KEY=x', 'RESEND_API_KEY=x', 'ANTHROPIC_API_KEY=x'].join('\n'),
     );
-    const env = stagingEnv('sb_publishable_test', { PATH: '/bin' }, root);
+    const env = stagingEnv({ pub: 'sb_publishable_test', secret: 'sb_secret_staging' }, { PATH: '/bin' }, root);
     expect(env.NEXT_PUBLIC_SUPABASE_URL).toBe(`https://${STAGING_REF}.supabase.co`);
     expect(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY).toBe('sb_publishable_test');
     for (const k of ['SUPABASE_SERVICE_ROLE_KEY', 'RESEND_API_KEY', 'ANTHROPIC_API_KEY']) expect(env[k]).toBe('');
+    expect(env.SUPABASE_SECRET_KEY).toBe('sb_secret_staging');
     expect(JSON.stringify(env)).not.toContain(PROD_REF);
     expect(env.PATH).toBe('/bin');
   });
 
   it('refuses when a server key would reach the dev server from the shell', () => {
-    expect(() => stagingEnv('pub', { SUPABASE_SERVICE_ROLE_KEY: 'from-shell' }, root)).toThrow(/SUPABASE_SERVICE_ROLE_KEY would reach/);
+    expect(() => stagingEnv({ pub: 'pub', secret: 's' }, { SUPABASE_SERVICE_ROLE_KEY: 'from-shell' }, root)).toThrow(/SUPABASE_SERVICE_ROLE_KEY would reach/);
+    expect(() => stagingEnv({ pub: 'pub' }, { SUPABASE_SECRET_KEY: 'prod-from-shell' }, root)).toThrow(/SUPABASE_SECRET_KEY would reach/);
   });
 });
 
