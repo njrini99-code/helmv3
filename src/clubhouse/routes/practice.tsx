@@ -29,6 +29,9 @@ import type { PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
 import { loadDrill, loadDrills, loadGroups, loadTemplates } from '../data/practice-library';
 import { DrillPage, DrillsPage, GroupsPage, TemplatesPage } from '../screens/practice/LibraryPages';
 import { PLAN_STARTERS } from '../screens/practice/starters';
+import { loadDrillScoring, loadPlanScores } from '../data/practice-scores';
+import { PlayerScores } from '../screens/practice/ScoreEntry';
+import { DrillScoring } from '../screens/practice/ScoreFormatField';
 import '../styles/coachhelm-plan.css';
 import '../styles/practice.css';
 
@@ -165,12 +168,13 @@ export async function PracticeDrillRoute({ drillId }: { drillId: string }) {
   idOrNotFound(drillId);
   const team = await coachTeam();
   if (!team) return NO_TEAM;
-  const load = await drillOnce(team.teamId, drillId);
+  // Practice F5: a drill's scoring is read beside it; unread (or not on this database yet), the page goes on without it.
+  const [load, scoring] = await Promise.all([drillOnce(team.teamId, drillId), loadDrillScoring(team.teamId, drillId)]);
   if (load.status === 'unavailable') return OFF;
   if (load.status === 'failed') return failed('This drill');
   // No such drill on this team: the Practice not-found page (one not-found voice, GAP-S-24).
   if (!load.data) notFound();
-  return <DrillPage teamId={team.teamId} drill={load.data} />;
+  return <DrillPage teamId={team.teamId} drill={load.data} scoring={scoring ? <DrillScoring teamId={team.teamId} drillId={drillId} scoring={scoring} /> : null} />;
 }
 
 export async function PracticeGroupsRoute() {
@@ -243,15 +247,16 @@ export async function PracticePlanRoute({ planId }: { planId: string }) {
   // Another team's plan, by its address, is not found: a coach works in their active team (audit 1 Dec 2026, P1).
   if (!player && load.coach?.teamId !== team.teamId) notFound();
   if (player) {
-    const practice = await loadPlayerPractice(planId, player.id);
-    if (practice.status === 'ready') return <PlayerPractice data={practice.data} planId={planId} everyone={<>{load.formatFailed && FORMAT_UNREAD}<PlanPageActions plan={load.plan} playerPlanId={null} inPage /><PracticePlanSheet plan={load.plan} /></>} />;
+    const [practice, scores] = await Promise.all([loadPlayerPractice(planId, player.id), loadPlanScores(planId, { role: 'player', playerId: player.id })]);
+    if (practice.status === 'ready') return <PlayerPractice data={practice.data} planId={planId} scores={scores?.drills.length ? <PlayerScores planId={planId} playerId={player.id} drills={scores.drills} results={scores.results} /> : null} everyone={<>{load.formatFailed && FORMAT_UNREAD}<PlanPageActions plan={load.plan} playerPlanId={null} inPage /><PracticePlanSheet plan={load.plan} /></>} />;
   }
   // Each part fails on its own (GAP-S-10, CH-13204): the coach's bar (status, Seen by, the live run) crashing keeps the
   // sheet, and the sheet crashing keeps the head and the bar.
+  const runScores = !player && load.coach?.start && load.coach.status.status === 'published' ? await loadPlanScores(planId, { role: 'coach' }) : null;
   const coachBar =
     !player && load.coach ? (
       <SectionBoundary surface="practice.plan.bar" label="Status and sharing" code="CH-13204">
-        <CoachPlanBar status={load.coach.status} after={load.coach.start && load.coach.status.status === 'published' ? <PlanRun planId={planId} title={load.coach.status.title} version={load.coach.status.version} body={load.coach.liveBody ?? load.coach.body} draft={load.coach.body} edited={load.coach.status.edited} start={load.coach.start} zone={load.coach.zone} serverNow={Date.now()} /> : null} />
+        <CoachPlanBar status={load.coach.status} after={load.coach.start && load.coach.status.status === 'published' ? <PlanRun planId={planId} title={load.coach.status.title} version={load.coach.status.version} body={load.coach.liveBody ?? load.coach.body} draft={load.coach.body} edited={load.coach.status.edited} start={load.coach.start} zone={load.coach.zone} serverNow={Date.now()} scores={runScores} /> : null} />
       </SectionBoundary>
     ) : null;
   return (

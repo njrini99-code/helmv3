@@ -1,7 +1,9 @@
 'use client';
 
 import { CoachPlanBar, type ChPlanStatus } from '../screens/practice/CoachPlanBar';
-import { PlanRun } from '../screens/practice/PlanRun';
+import { PlanRun, currentBlockIndex } from '../screens/practice/PlanRun';
+import { PlayerScores } from '../screens/practice/ScoreEntry';
+import type { ScoredDrill } from '@/lib/golf/practice-scores';
 import { PlayerPracticePlanSkeleton, PracticePlanSkeleton } from '../screens/practice/PracticeSkeletons';
 import { PlanPageActions } from '../screens/coachhelm/plan/PlanPageActions';
 import { PrintStudio, type PrintDrill } from '../screens/practice/PrintStudio';
@@ -58,7 +60,7 @@ const STOPS = [
   ['4:55', 'Clubhouse patio', 'Wrap'],
 ];
 
-/** `coachhelm-practice-player?state=notify|practice|plan|docs|loading`: a push can only be drawn; the rest are the player's screens. `loading` is the route's loading state. */
+/** `coachhelm-practice-player?state=notify|practice|plan|docs|loading|scores`: a push can only be drawn; the rest are the player's screens. `loading` is the route's loading state. */
 export function PreviewPracticePlayer({ state }: { state?: string }) {
   if (state === 'loading') return <PlayerPracticePlanSkeleton />;
   const sheet = (
@@ -81,6 +83,7 @@ export function PreviewPracticePlayer({ state }: { state?: string }) {
       )}
       <PlayerPractice
         everyone={sheet}
+        scores={state === 'scores' ? <PlayerScores preview planId="preview" playerId="me" drills={[SCORE_MAKES('b-six'), SCORE_POINTS]} results={[scoreRow('r1', SCORE_MAKES('b-six'), 'me', 6, 'earlier'), scoreRow('r2', SCORE_MAKES('b-six'), 'me', 8, 'older'), scoreRow('r3', SCORE_POINTS, 'me', 14, 'earlier')]} /> : null}
         data={{
           context: 'Thursday',
           title: 'Thursday practice',
@@ -127,7 +130,12 @@ export function PreviewPracticePrint({ state }: { state?: string }) {
   );
 }
 
-/** `coachhelm-practice-run?state=draft|edited|down|later|loading`: the coach's bar and, in its window, the Run card. `later`: a published plan for tomorrow, so no Run card. `loading`: the route's loading state. */
+/** Practice F5 previews: a makes drill and a points drill with per-outcome quick adds. */
+const SCORE_MAKES = (blockId: string): ScoredDrill => ({ blockId, drillId: 'd-six', name: 'Six-footers', format: { type: 'makes', attempts: 10, best: 'Team best 9 of 10' }, outcomes: [] });
+const SCORE_POINTS: ScoredDrill = { blockId: 'b-lag', drillId: 'd-lag', name: 'Lag putting', format: { type: 'points' }, outcomes: [{ label: 'Holed', points: 3 }, { label: 'Inside 3 ft', points: 2 }, { label: 'Inside 6 ft', points: 1 }, { label: '3-putt', points: -1 }] };
+const scoreRow = (id: string, d: ScoredDrill, playerId: string, value: number, planId = 'preview') => ({ id, planId, blockId: d.blockId, drillId: d.drillId, playerId, format: d.format.type, value, attempts: d.format.type === 'makes' ? d.format.attempts : null, enteredAt: '2026-11-20T20:00:00Z' });
+
+/** `coachhelm-practice-run?state=draft|edited|down|later|loading|scores`: the coach's bar and, in its window, the Run card. `later`: a published plan for tomorrow, so no Run card. `loading`: the route's loading state. */
 export function PreviewPracticeRun({ state }: { state?: string }) {
   if (state === 'loading') return <PracticePlanSkeleton />;
   const status: ChPlanStatus = { planId: 'preview', title: PP_PLAN_PART.title, version: 3, status: state === 'draft' ? 'draft' : 'published', edited: state === 'edited', seen: state === 'draft' ? null : { names: ['Sofia', 'Maya', 'Lena', 'Eli', 'Jonah', 'Owen'], of: 9 } };
@@ -136,13 +144,18 @@ export function PreviewPracticeRun({ state }: { state?: string }) {
   // The plan page as its route draws it: the head, the status line, Run in its window, then the sheet.
   const start = new Date(state === 'later' ? now + 24 * 60 * 60_000 : now - 20 * 60_000);
   const plan = toSheetModel({ body: PP_PLAN_PART.draft.body, why: PP_PLAN_PART.draft.why, title: PP_PLAN_PART.title, team: 'Demo University Golf', start, end: new Date(start.getTime() + 180 * 60_000), zone: 'America/New_York', coaches: PP_COACHES, names: PP_NAMES, state: state === 'draft' ? 'Draft · Only coaches' : 'Published' }, 'coach');
+  // `scores`: the block under way is a scored drill, two players already in.
+  const under = PP_PLAN_PART.draft.body.variants.main.blocks[currentBlockIndex(PP_PLAN_PART.draft.body, start, now)];
+  const makes = SCORE_MAKES(under?.id ?? 'b1');
+  const players = PP_PLAN_PART.draft.body.players;
+  const scores = state === 'scores' ? { drills: [makes], results: [scoreRow('r1', makes, players[0]!, 7), scoreRow('r2', makes, players[1]!, 9)], names: Object.fromEntries(PP_NAMES) } : null;
   return (
     <main className="ch-page ch-prc-planpage" data-ch="practice-plan" aria-labelledby="ch-prc-plan-title">
       <PlanPageActions
         plan={plan}
         playerPlanId={null}
         printHref="/clubhouse-preview/coachhelm-practice-print"
-        coachBar={<CoachPlanBar status={status} after={state !== 'draft' ? <PlanRun planId="preview" title={status.title} version={status.version} body={PP_PLAN_PART.draft.body} start={start} zone="America/New_York" serverNow={now} /> : null} />}
+        coachBar={<CoachPlanBar status={status} after={state !== 'draft' ? <PlanRun planId="preview" title={status.title} version={status.version} body={PP_PLAN_PART.draft.body} start={start} zone="America/New_York" serverNow={now} scores={scores} /> : null} />}
       />
       <PracticePlanSheet plan={plan} />
     </main>

@@ -13,6 +13,8 @@ import { Switch } from '../../ui/Switch';
 import { useToast } from '../../ui/Toast';
 import { chReport } from '../../lib/track';
 import { stepLength } from './builder/builder-model';
+import type { ChPlanScores } from '../../data/practice-scores';
+import { RunScores } from './ScoreEntry';
 
 const QUARTER = 15 * 60_000;
 
@@ -96,7 +98,7 @@ export function restOfPractice(body: PlanBodyV2, start: Date, index: number, clo
  * holds edits players don't have. A shift saves a body and publishes it, and the save would replace those edits (or publish them),
  * so Shift is off until the coach publishes or discards them (audit 1 Dec 2026, P1).
  */
-export function PlanRun({ planId, title, version, body, draft, start, zone, serverNow, edited = false }: { planId: string; title: string; version: number; body: PlanBodyV2; draft?: PlanBodyV2; start: Date; zone: string; serverNow: number; edited?: boolean }) {
+export function PlanRun({ planId, title, version, body, draft, start, zone, serverNow, edited = false, scores = null }: { planId: string; title: string; version: number; body: PlanBodyV2; draft?: PlanBodyV2; start: Date; zone: string; serverNow: number; edited?: boolean; /** Practice F5: the plan's scored drills, for the block under way. */ scores?: ChPlanScores | null }) {
   const router = useRouter();
   const toast = useToast();
   const [now, setNow] = useState(serverNow);
@@ -177,6 +179,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
             </li>
           ))}
         </ul>
+        {scores && <RunScores planId={planId} blockId={blocks[index]?.id} drills={scores.drills} results={scores.results} players={body.players.flatMap((id) => (scores.names[id] ? [{ id, name: scores.names[id]! }] : []))} preview={planId === 'preview'} />}
         <div className="ch-prc-run__a" role="group" aria-label="Shift the rest of practice">
           <span>Shift the rest</span>
           <Button data-ctl="CTL-P017-035" className="ch-num" disabled={edited} onClick={() => setMoving(-5)} aria={{ label: '5 min earlier' }}>

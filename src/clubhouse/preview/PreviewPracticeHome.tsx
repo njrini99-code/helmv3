@@ -7,6 +7,7 @@ import { emptyBody } from '../screens/practice/builder/builder-model';
 import { PlayerPracticeHome } from '../screens/practice/PlayerPracticeHome';
 import { PracticeHome } from '../screens/practice/PracticeHome';
 import { DrillPage, DrillsPage, GroupsPage, TemplatesPage } from '../screens/practice/LibraryPages';
+import { DrillScoring } from '../screens/practice/ScoreFormatField';
 import { PlayerPracticeHomeSkeleton, PracticeHomeSkeleton, PracticeLibrarySkeleton } from '../screens/practice/PracticeSkeletons';
 import { PLAN_STARTERS } from '../screens/practice/starters';
 import type { ChDrillRow } from '../data/practice-library-shape';
@@ -158,7 +159,9 @@ export function PreviewPracticeLibrary({ tab, state }: { tab?: string; state?: s
   if (tab === 'drill') {
     const lib = state === 'library';
     const row = lib ? LIB_GOLFHELM[0]! : LIB_TEAM[0]!;
-    return <DrillPage preview teamId="preview" drill={{ ...row, setup: 'Eight balls in a ring at 3 feet, then 5. Go round the clock.', goal: 'Make 8 of 10', equipment: lib ? [] : [{ item: 'Tees', qty: 8 }], scoring: [], tags: lib ? [] : ['Short putts'], mediaUrl: null, usedIn: lib ? null : 4, archived: false }} />;
+    // `scored` and `unscored`: a team drill's Scoring (Practice F5), with and without a format.
+    const scoring = state === 'scored' ? { format: { type: 'makes' as const, attempts: 10, best: 'Team best 9 of 10' }, results: [{ id: 'r1', name: 'Sofia Reyes', score: '9/10', when: 'Nov 20' }, { id: 'r2', name: 'Eli Brooks', score: '7/10', when: 'Nov 20' }, { id: 'r3', name: 'Maya Chen', score: '8/10', when: 'Nov 18' }, { id: 'r4', name: 'Jonah Park', score: '6/10', when: 'Nov 18' }] } : state === 'unscored' ? { format: null, results: [] } : null;
+    return <DrillPage preview teamId="preview" scoring={scoring ? <DrillScoring preview teamId="preview" drillId={row.id} scoring={scoring} /> : null} drill={{ ...row, setup: 'Eight balls in a ring at 3 feet, then 5. Go round the clock.', goal: 'Make 8 of 10', equipment: lib ? [] : [{ item: 'Tees', qty: 8 }], scoring: [], tags: lib ? [] : ['Short putts'], mediaUrl: null, usedIn: lib ? null : 4, archived: false }} />;
   }
   if (tab === 'groups') {
     const ids = ROSTER.map((r) => r.id);
