@@ -7,6 +7,7 @@ import { parsePlanBody, toSaveBody, type PlanDraft } from '@/lib/coachhelm/v3/pr
 import { practiceRpc, practiceTables } from '@/lib/golf/practice-db';
 import { isPracticeMissing, practiceErrorOf } from '@/lib/golf/practice-errors';
 import { resolveCoachChatContext } from '@/lib/coachhelm/v3/chat/context';
+import { withActiveRoster } from '@/lib/golf/practice-roster';
 import { sendMessage } from '@/app/actions/messages';
 import { getAppBaseUrl } from '@/lib/app-base-url';
 
@@ -26,7 +27,8 @@ async function savePracticePlanDraftImpl(input: { eventId: string | null; planId
   const body = parsePlanBody(input.draft.body);
   if (!body) return { success: false, error: 'That plan couldn’t be saved.' };
   const sb = await createClient();
-  const saved = await practiceRpc(sb, 'golf_practice_plan_save', { p_event_id: input.planId ? null : input.eventId, p_plan_id: input.planId, p_expected_version: input.version, p_title: input.title, p_step: input.step ?? 'review', p_body: toSaveBody(body) });
+  const active = await withActiveRoster(sb, input.planId ? { planId: input.planId } : { eventId: input.eventId }, body, 'coachhelm.plan.save');
+  const saved = await practiceRpc(sb, 'golf_practice_plan_save', { p_event_id: input.planId ? null : input.eventId, p_plan_id: input.planId, p_expected_version: input.version, p_title: input.title, p_step: input.step ?? 'review', p_body: toSaveBody(active) });
   if (saved.error) {
     const m = practiceErrorOf(saved.error.message);
     await logServerError(`savePracticePlanDraft: ${saved.error.message}`, { action: 'coachhelm.plan.save' }, 'warning');

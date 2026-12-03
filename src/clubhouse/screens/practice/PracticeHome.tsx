@@ -39,8 +39,14 @@ export function StateChip({ state }: { state: ChPracticeState }) {
   );
 }
 
+/**
+ * The states a player's Practice draws. A player sees only published plans, so "Published" says nothing to them and is left
+ * off (audit 1 Dec 2026, screenshot 08); "Updated" and "Ended" still say something.
+ */
+const shows = (state: ChPracticeState, player: boolean) => !(player && state === 'Published');
+
 /** This week: seven tiles, Monday to Sunday in the team's zone. A tile with a plan opens it; one without starts New plan on that practice. */
-export function WeekStrip({ week, onPlan }: { week: ChPracticeTile[]; onPlan?: (eventId: string) => void }) {
+export function WeekStrip({ week, onPlan, player = false }: { week: ChPracticeTile[]; onPlan?: (eventId: string) => void; player?: boolean }) {
   const strip = useRef<HTMLDivElement>(null);
   // A phone's strip scrolls: today starts in view, on the page's edge (the strip's own padding: 16, or 20 from 414 wide), without
   // moving the page. Late in the week the strip rests at its end instead, where its last three tiles fill the width edge to edge.
@@ -71,7 +77,7 @@ export function WeekStrip({ week, onPlan }: { week: ChPracticeTile[]; onPlan?: (
             const inner = (
               <>
                 <span className="ch-num">{it.time}</span>
-                <StateChip state={it.state} />
+                {shows(it.state, player) && <StateChip state={it.state} />}
               </>
             );
             return it.href ? (
@@ -94,7 +100,7 @@ export function WeekStrip({ week, onPlan }: { week: ChPracticeTile[]; onPlan?: (
   );
 }
 
-export function PlanRows({ rows, label }: { rows: ChPracticeRow[]; label: string }) {
+export function PlanRows({ rows, label, player = false }: { rows: ChPracticeRow[]; label: string; player?: boolean }) {
   return (
     <ul className="ch-prc-rows" aria-label={label}>
       {rows.map((r) => (
@@ -103,7 +109,7 @@ export function PlanRows({ rows, label }: { rows: ChPracticeRow[]; label: string
             <span className="ch-prc-row__m">
               <span className="ch-prc-row__top">
                 <b>{r.title}</b>
-                <StateChip state={r.state} />
+                {shows(r.state, player) && <StateChip state={r.state} />}
               </span>
               <span className="ch-prc-row__w ch-num">
                 {wholeFacts(`${r.day} · ${r.time}`)}
@@ -119,6 +125,7 @@ export function PlanRows({ rows, label }: { rows: ChPracticeRow[]; label: string
   );
 }
 
+/** A phone's Up next lists the first blocks and says how many more; a desk has the room for the whole day. */
 const UP_NEXT_ROWS = 4;
 
 /**
@@ -126,7 +133,7 @@ const UP_NEXT_ROWS = 4;
  * bar's plus. With no plan ever made, one card with the ways to start (S-PRC.home-first-run), and no empty headers. New plan makes the
  * practice too when there is none to plan (Q7, owner, 12 Nov), so it is always there; the calendar stays a quiet link.
  */
-export function PracticeHome({ data, openNew = false, previewSheet = false, template = null, templateFailed = false, newEvent = null }: { newEvent?: string | null; template?: { name: string; body: PlanBodyV2 } | null; templateFailed?: boolean; data: ChPracticeHome; openNew?: boolean; previewSheet?: boolean }) {
+export function PracticeHome({ data, openNew = false, previewSheet = false, template = null, templateFailed = false, newEvent = null, templates = [], templatesFailed = false, savedGroups = [] }: { newEvent?: string | null; template?: { name: string; body: PlanBodyV2; minutes?: number | null } | null; templateFailed?: boolean; data: ChPracticeHome; openNew?: boolean; previewSheet?: boolean; /** The team's session templates, for New plan (RULES R3). */ templates?: Array<{ id: string; name: string; minutes: number | null; body: PlanBodyV2 }>; templatesFailed?: boolean; /** The team's saved groups, which fill a new plan's groups (R7). */ savedGroups?: Array<{ id: string; name: string; playerIds: string[] }> }) {
   const phone = useChPhone();
   const [sheet, setSheet] = useState<{ event: string | null; start?: NewPlanStart } | null>(openNew ? { event: newEvent } : null);
   const [pastOpen, setPastOpen] = useState(false);
@@ -135,11 +142,15 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
   const up = data.upNext;
   // The day to scale: each block as wide as its minutes. A plan read without lengths draws no strip rather than a guessed one.
   // Coloured by kind of work as the builder's is, when the plan was read with its drills; else a stretch a row, plain.
-  const segs: DaySeg[] = up?.day ? up.day.map((d, i) => ({ id: String(i), ...d })) : up && up.rows.every((r) => typeof r.min === 'number') ? up.rows.map((r, i) => ({ id: String(i), min: r.min ?? 0 })) : [];
+  // A rotation's stations keep their block's id ("block:station"), so the strip's words count it once.
+  const segs: DaySeg[] = up?.day ? up.day.map((d, i) => ({ ...d, id: d.id ?? String(i) })) : up && up.rows.every((r) => typeof r.min === 'number') ? up.rows.map((r, i) => ({ id: String(i), min: r.min ?? 0 })) : [];
   // The plan Up next draws is not listed again under Drafts: its name, day and blocks are already on the page, with the key that opens it.
   const drafts = up?.editHref ? data.drafts.filter((r) => r.href !== up.editHref) : data.drafts;
   const listed = !data.firstRun && drafts.length + data.published.length + data.past.length > 0;
-  const more = up ? Math.max(0, up.rows.length - UP_NEXT_ROWS) : 0;
+  const rowsShown = up ? (phone ? up.rows.slice(0, UP_NEXT_ROWS) : up.rows) : [];
+  const more = up ? up.rows.length - rowsShown.length : 0;
+  const upHref = up?.planHref ?? up?.editHref ?? null;
+  const capped = data.plansRead && data.plansRead.total > data.plansRead.shown ? data.plansRead : null;
   // W13, W52 then Q7 (owner, 12 Nov): with no practice on the calendar New plan's sheet asks the day and times and makes one, so
   // New plan is the page's one primary whatever the calendar holds. Every other key on the page is secondary or quieter.
   const calendar = (
@@ -154,6 +165,7 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
         <div>
           <LargeTitle id="ch-prc-title">Practice</LargeTitle>
           {data.weekLine && <p className="ch-prc-h__line ch-num">{data.weekLine}</p>}
+          <Button data-ctl="CTL-P017-153" variant="ghost" size="sm" href="/golf/dashboard/practice/insights">Insights and hours</Button>
         </div>
         {!phone && (
           <div className="ch-prc-h__a">
@@ -226,10 +238,12 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
               <p className="ch-prc-next__w ch-num">{wholeFacts(up.when)}</p>
               {up.rows.length > 0 ? (
                 <>
-                  <DayStrip segs={segs} />
-                  <DayLegend segs={segs} />
+                  <div className="ch-prc-next__day">
+                    <DayStrip segs={segs} from={up.from} to={up.to} />
+                    <DayLegend segs={segs} />
+                  </div>
                   <ol className="ch-prc-next__rows">
-                    {up.rows.slice(0, UP_NEXT_ROWS).map((r, i) => (
+                    {rowsShown.map((r, i) => (
                       <li key={i}>
                         <span className="ch-num">{r.time}</span>
                         <b>{r.title}</b>
@@ -237,7 +251,15 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
                       </li>
                     ))}
                   </ol>
-                  {more > 0 && <p className="ch-prc-next__more ch-num">and {more} more {pluralWord(more, 'block')}</p>}
+                  {more > 0 &&
+                    (upHref ? (
+                      <Link data-ctl="CTL-P017-154" href={upHref} className="ch-prc-next__more ch-num">
+                        {more} more {pluralWord(more, 'block')} in the plan
+                        <Icon icon={ChevronRight} size={16} />
+                      </Link>
+                    ) : (
+                      <p className="ch-prc-next__more ch-num">and {more} more {pluralWord(more, 'block')}</p>
+                    ))}
                 </>
               ) : (
                 <p className="ch-prc-next__none">{up.eventId ? 'No plan for this practice yet.' : 'This plan has no blocks yet.'}</p>
@@ -279,6 +301,12 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
 
       {listed && (
         <div className="ch-prc-home__plans">
+          {/* Home reads the newest edits first, up to a cap: past it, the page says so instead of stopping unsaid. */}
+          {capped && (
+            <p className="ch-prc-none ch-num" data-ch-code="CH-13204">
+              Showing the {capped.shown} most recently edited of {capped.total} plans.
+            </p>
+          )}
           {drafts.length > 0 && (
             <section className="ch-prc-sec" aria-labelledby="ch-prc-drafts">
               <h2 id="ch-prc-drafts">Drafts</h2>
@@ -318,7 +346,7 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
           <Icon icon={ChevronRight} size={16} />
         </Link>
       )}
-      <NewPlanSheet key={`${sheet?.event ?? 'new'}:${sheet?.start ?? ''}`} template={template} templateFailed={templateFailed} open={!!sheet} onClose={() => setSheet(null)} events={data.open} copies={data.copies} roster={data.roster} zone={data.zone} initialEvent={sheet?.event} initialStart={sheet?.start} preview={previewSheet} />
+      <NewPlanSheet key={`${sheet?.event ?? 'new'}:${sheet?.start ?? ''}`} template={template} templateFailed={templateFailed} templates={templates} templatesFailed={templatesFailed} savedGroups={savedGroups} open={!!sheet} onClose={() => setSheet(null)} events={data.open} copies={data.copies} roster={data.roster} zone={data.zone} helper={data.helperOn ?? false} initialEvent={sheet?.event} initialStart={sheet?.start} preview={previewSheet} />
     </main>
   );
 }

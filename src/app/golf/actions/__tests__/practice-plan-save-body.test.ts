@@ -10,6 +10,8 @@ vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn(), logServer
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/chat/context', () => ({ resolveCoachChatContext: vi.fn() }));
 vi.mock('@/app/actions/messages', () => ({ sendMessage: vi.fn() }));
+// The roster prune reads the team; these tests are about the grid, so it passes the body through.
+vi.mock('@/lib/golf/practice-roster', () => ({ withActiveRoster: async (_sb: unknown, _w: unknown, b: unknown) => b }));
 
 import { savePracticePlan } from '../practice-plans';
 import { savePracticePlanDraft } from '../coachhelm-practice-plans';
