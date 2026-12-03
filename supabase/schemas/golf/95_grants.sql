@@ -786,3 +786,14 @@ GRANT ALL ON TABLE "public"."golf_conversation_pins" TO "service_role";
 -- Ask level comparison (HELD 20261108100000): the division cohort
 GRANT SELECT ON TABLE "public"."golf_division_cohort" TO "authenticated";
 GRANT ALL ON TABLE "public"."golf_division_cohort" TO "service_role";
+
+REVOKE ALL ON TABLE "public"."golf_tournament_score_notes" FROM "anon";
+GRANT ALL ON TABLE "public"."golf_tournament_score_notes" TO "authenticated";
+GRANT ALL ON TABLE "public"."golf_tournament_score_notes" TO "service_role";
+REVOKE ALL ON TABLE "public"."golf_practice_plan_line_done" FROM "anon", "authenticated";
+GRANT SELECT ON TABLE "public"."golf_practice_plan_line_done" TO "authenticated";
+GRANT ALL ON TABLE "public"."golf_practice_plan_line_done" TO "service_role";
+
+REVOKE ALL ON TABLE "public"."golf_practice_drill_results" FROM "anon", "authenticated";
+GRANT SELECT,DELETE ON TABLE "public"."golf_practice_drill_results" TO "authenticated";
+GRANT ALL ON TABLE "public"."golf_practice_drill_results" TO "service_role";

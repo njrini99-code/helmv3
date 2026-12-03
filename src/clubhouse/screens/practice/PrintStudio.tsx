@@ -16,6 +16,7 @@ import { GroupList, GroupRow } from '../../ui/GroupList';
 import { InlineNotice } from '../../ui/Notices';
 import { LargeTitle } from '../../ui/LargeTitle';
 import { PhoneIconAction } from '../../ui/PhoneBar';
+import { Segmented } from '../../ui/Segmented';
 import { Switch } from '../../ui/Switch';
 import { DrillDiagram, diagramFor, type DrillDiagramKind } from './PrintDiagram';
 
@@ -428,10 +429,27 @@ export function printSummary(pages: ReadonlyArray<{ part: string; sheets?: numbe
   return by.size === 1 ? `${total} · ${[...by.keys()][0]}` : `${total} · ${[...by].map(([part, n]) => `${part} ${n}`).join(' · ')}`;
 }
 
+/**
+ * Which plan the studio prints, said before anything else (RULES R13): what players have, or the coach's draft, which they don't.
+ * `edited`: a published plan with edits players don't have; the studio prints the published plan and says the edits aren't in it,
+ * with a switch to print the draft instead (every sheet then says Draft).
+ */
+export function printSource(input: { draft: boolean; edited: boolean; printingEdits: boolean; publishedLine?: string | null }): { key: 'draft' | 'published' | 'edits'; title: string; body: string } {
+  if (input.draft) return { key: 'draft', title: 'Draft: not what players have', body: 'Players get this plan when you publish it. Every sheet says Draft.' };
+  if (input.printingEdits) return { key: 'edits', title: 'Your edits: not what players have', body: 'These are unpublished edits. Every sheet says Draft.' };
+  return { key: 'published', title: 'The published plan: what players have', body: input.edited ? 'Your unpublished edits aren’t in it.' : (input.publishedLine ?? 'Players have this plan.') };
+}
+
 /** Print studio (N-00 4.14): pick the pieces, see them as paper, print. Save as PDF is the print dialog's. */
-export function PrintStudio({ plan, drills, planHref, draft = false, drillsUnread = false, startWith }: { /** A preview's switches, in place of taps. */ startWith?: Partial<Record<PartKey, boolean>>; plan: PlanSheetModel; drills: PrintDrill[]; planHref: string; draft?: boolean; /** The drills read failed: the appendix and the coach copy's drill list are missing, which is not the same as a plan with no drills. */ drillsUnread?: boolean }) {
+export function PrintStudio({ plan: livePlan, drills: liveDrills, planHref, draft: draftOnly = false, drillsUnread = false, startWith, edits = null, publishedLine = null }: { /** A preview's switches, in place of taps. */ startWith?: Partial<Record<PartKey, boolean>>; plan: PlanSheetModel; drills: PrintDrill[]; planHref: string; draft?: boolean; /** The drills read failed: the appendix and the coach copy's drill list are missing, which is not the same as a plan with no drills. */ drillsUnread?: boolean; /** A published plan's unpublished edits, which the coach may print instead (as Draft). */ edits?: { plan: PlanSheetModel; drills: PrintDrill[] } | null; /** R19's "Published by Coach Lin, Tue, Dec 1, 4:12 PM". */ publishedLine?: string | null }) {
   const phone = useChPhone();
   const router = useRouter();
+  const [which, setWhich] = useState<'live' | 'edits'>('live');
+  const printingEdits = !!edits && which === 'edits';
+  const plan = printingEdits ? edits.plan : livePlan;
+  const drills = printingEdits ? edits.drills : liveDrills;
+  const source = printSource({ draft: draftOnly, edited: !!edits, printingEdits, publishedLine });
+  const draft = draftOnly || printingEdits;
   const hasRotation = plan.rows.some((r) => r.rotation);
   const [parts, setParts] = useState<Parts>({ coach: true, board: hasRotation, cards: false, drills: false, ...startWith });
   const [origin, setOrigin] = useState<string | null>(null);
@@ -488,6 +506,22 @@ export function PrintStudio({ plan, drills, planHref, draft = false, drillsUnrea
       </header>
       <div className="ch-prt-layout">
         <aside className="ch-prt-side">
+          <section className="ch-prt-source" data-source={source.key} data-ch="print-source" aria-live="polite">
+            <b>{source.title}</b>
+            <span className="ch-num">{source.body}</span>
+            {edits && (
+              <Segmented
+                label="Which plan to print"
+                block
+                value={which}
+                options={[
+                  { value: 'live', label: 'What players have' },
+                  { value: 'edits', label: 'Your edits' },
+                ]}
+                onChange={setWhich}
+              />
+            )}
+          </section>
           {drillsUnread && <InlineNotice title="This plan’s drills didn’t load" body="The coach copy prints without its drill list and there is no drills appendix. The rest of the plan is whole." onRetry={() => router.refresh()} />}
           <GroupList className="ch-prt-opts">
             {offered.map((k) => (

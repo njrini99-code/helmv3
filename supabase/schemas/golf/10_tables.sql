@@ -2506,7 +2506,7 @@ CREATE TABLE "public"."golf_tournament_result_marks" (
     "created_by" "uuid",
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     CONSTRAINT "golf_tournament_result_marks_reason_check" CHECK (("char_length"("reason") <= 280)),
-    CONSTRAINT "golf_tournament_result_marks_state_check" CHECK (("state" = ANY (ARRAY['final'::"text", 'official'::"text", 'reopened'::"text"])))
+    CONSTRAINT "golf_tournament_result_marks_state_check" CHECK (("state" = ANY (ARRAY['final'::"text", 'official'::"text", 'reopened'::"text", 'cancelled'::"text"])))
 );
 
 
@@ -2556,11 +2556,23 @@ CREATE TABLE "public"."golf_tournament_rounds" (
     "event_adopted" boolean DEFAULT false NOT NULL,
     CONSTRAINT "golf_tournament_rounds_round_number_check" CHECK ((("round_number" >= 1) AND ("round_number" <= 6))),
     CONSTRAINT "golf_tournament_rounds_start_type_check" CHECK (("start_type" = ANY (ARRAY['tee_times'::"text", 'shotgun'::"text", 'two_tees'::"text"]))),
-    CONSTRAINT "golf_tournament_rounds_status_check" CHECK (("status" = ANY (ARRAY['upcoming'::"text", 'live'::"text", 'suspended_weather'::"text", 'suspended_other'::"text", 'final'::"text"])))
+    CONSTRAINT "golf_tournament_rounds_status_check" CHECK (("status" = ANY (ARRAY['upcoming'::"text", 'live'::"text", 'suspended_weather'::"text", 'suspended_other'::"text", 'final'::"text", 'cancelled'::"text"])))
 );
 
 
 ALTER TABLE "public"."golf_tournament_rounds" OWNER TO "postgres";
+
+CREATE TABLE "public"."golf_tournament_score_notes" (
+    "round_event_id" "uuid" NOT NULL,
+    "team_id" "uuid" NOT NULL,
+    "player_id" "uuid" NOT NULL,
+    "note" "text" NOT NULL,
+    "updated_by" "uuid",
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "golf_tournament_score_notes_note_check" CHECK ((("char_length"("note") >= 1) AND ("char_length"("note") <= 280)))
+);
+
+ALTER TABLE "public"."golf_tournament_score_notes" OWNER TO "postgres";
 
 CREATE TABLE "public"."golf_tournaments" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
@@ -2579,7 +2591,7 @@ CREATE TABLE "public"."golf_tournaments" (
     "field_size" bigint,
     "line_kind" "text",
     "line_value" bigint,
-    "substitutions" boolean DEFAULT false NOT NULL,
+    "substitutions" boolean DEFAULT true NOT NULL,
     "lock_minutes" bigint DEFAULT 10 NOT NULL,
     "lineup_locked_at" timestamp with time zone,
     "lineup_published_at" timestamp with time zone,
@@ -2590,6 +2602,7 @@ CREATE TABLE "public"."golf_tournaments" (
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "version" integer DEFAULT 1 NOT NULL,
+    "lineup_published_entries" "jsonb",
     CONSTRAINT "golf_tournaments_counting_check" CHECK ((("counting" >= 1) AND ("counting" <= 9))),
     CONSTRAINT "golf_tournaments_counting_le_players" CHECK (("counting" <= "players_per_team")),
     CONSTRAINT "golf_tournaments_dates" CHECK (("end_date" >= "start_date")),
@@ -2718,3 +2731,51 @@ CREATE TABLE IF NOT EXISTS "public"."golf_division_cohort" (
 );
 
 ALTER TABLE "public"."golf_division_cohort" OWNER TO "postgres";
+
+-- Practice (HELD 20261201100000, 20261201140000): columns the held practice migrations add to golf_practice_plans and
+-- golf_team_drills. Those two tables come from the applied 20261026 practice migrations and are not in this dump yet.
+ALTER TABLE ONLY "public"."golf_practice_plans"
+    ADD COLUMN IF NOT EXISTS "publish_at" timestamp with time zone,
+    ADD COLUMN IF NOT EXISTS "publish_at_set_by" "uuid";
+
+ALTER TABLE ONLY "public"."golf_team_drills"
+    ADD COLUMN IF NOT EXISTS "score_format" "jsonb";
+
+-- Practice (HELD 20261201100500): which plan lines a player marked done.
+CREATE TABLE "public"."golf_practice_plan_line_done" (
+    "plan_id" "uuid" NOT NULL,
+    "player_id" "uuid" NOT NULL,
+    "team_id" "uuid" NOT NULL,
+    "block_id" "text" NOT NULL,
+    "version" integer NOT NULL,
+    "done_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "golf_practice_plan_line_done_block_length" CHECK ((("char_length"("block_id") >= 1) AND ("char_length"("block_id") <= 64))),
+    CONSTRAINT "golf_practice_plan_line_done_version_positive" CHECK (("version" >= 1))
+);
+
+ALTER TABLE "public"."golf_practice_plan_line_done" OWNER TO "postgres";
+
+-- Practice (HELD 20261201140000): a player's scored result on a drill in a plan.
+CREATE TABLE "public"."golf_practice_drill_results" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "team_id" "uuid" NOT NULL,
+    "plan_id" "uuid" NOT NULL,
+    "version" integer NOT NULL,
+    "block_id" "text" NOT NULL,
+    "drill_id" "uuid" NOT NULL,
+    "player_id" "uuid" NOT NULL,
+    "format" "text" NOT NULL,
+    "value" integer NOT NULL,
+    "attempts" integer,
+    "entered_by" "uuid" NOT NULL,
+    "entered_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "golf_practice_drill_results_block_length" CHECK ((("char_length"("block_id") >= 1) AND ("char_length"("block_id") <= 64))),
+    CONSTRAINT "golf_practice_drill_results_format_check" CHECK (("format" = ANY (ARRAY['makes'::"text", 'points'::"text"]))),
+    CONSTRAINT "golf_practice_drill_results_value_shape" CHECK (COALESCE(
+CASE
+    WHEN ("format" = 'makes'::"text") THEN ((("attempts" >= 1) AND ("attempts" <= 100)) AND (("value" >= 0) AND ("value" <= "attempts")))
+    ELSE (("attempts" IS NULL) AND (("value" >= '-1000'::integer) AND ("value" <= 1000)))
+END, false))
+);
+
+ALTER TABLE "public"."golf_practice_drill_results" OWNER TO "postgres";

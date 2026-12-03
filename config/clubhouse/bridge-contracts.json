@@ -19230,6 +19230,17 @@
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
   {
+    "id": 131104,
+    "page": "P013",
+    "category": 11,
+    "item": 4,
+    "name": "PRACTICE_A_GROUP_REMOVED",
+    "chCode": "CH-13583",
+    "meaning": "Practice: a group removed",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
     "id": 131201,
     "page": "P013",
     "category": 12,
@@ -23009,6 +23020,39 @@
     "catalog": "docs/clubhouse/catalog/tournaments.md"
   },
   {
+    "id": 160636,
+    "page": "P016",
+    "category": 6,
+    "item": 36,
+    "name": "EVENT_DESK_SAVING_THE_FIELD_TYPED_BY",
+    "chCode": "CH-16024",
+    "meaning": "Event desk: saving the field typed by hand fails or is refused (the results are official, more round totals than rounds, a team row that isn’t the event’s)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/tournaments.md"
+  },
+  {
+    "id": 160637,
+    "page": "P016",
+    "category": 6,
+    "item": 37,
+    "name": "LIVE_ROUND_SWAPPING_A_PLAYER_AFTER_THE",
+    "chCode": "CH-16073",
+    "meaning": "Live round: swapping a player after the lineup locked fails or is refused (the round has started, the player isn’t in its lineup or already is, substitutions off)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/tournaments.md"
+  },
+  {
+    "id": 160638,
+    "page": "P016",
+    "category": 6,
+    "item": 38,
+    "name": "EVENT_DESK_MARKING_THE_RESULTS_OFFICIAL_OR",
+    "chCode": "CH-16074",
+    "meaning": "Event desk: marking the results official, or reopening them, fails or is refused (a round that counts isn’t final, no reason given)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/tournaments.md"
+  },
+  {
     "id": 160680,
     "page": "P016",
     "category": 6,
@@ -23617,6 +23661,39 @@
     "name": "A_PLAN_CANNOT_BE_READ",
     "chCode": "CH-17201",
     "meaning": "A plan cannot be read",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170610,
+    "page": "P017",
+    "category": 6,
+    "item": 10,
+    "name": "SETTING_CHANGING_OR_CANCELLING_A_SCHEDULED_PUBLISH",
+    "chCode": "CH-17020",
+    "meaning": "Setting, changing or cancelling a scheduled publish fails (RULES F6)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170611,
+    "page": "P017",
+    "category": 6,
+    "item": 11,
+    "name": "A_SCHEDULED_PUBLISH_DIDNT_GO_OUT",
+    "chCode": "CH-17206",
+    "meaning": "A scheduled publish didn't go out (RULES F6)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170612,
+    "page": "P017",
+    "category": 6,
+    "item": 12,
+    "name": "MARKING_OWN_WORK_OR_A_MAKE_UP",
+    "chCode": "CH-17010",
+    "meaning": "Marking own work or a make-up done fails",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/practice.md"
   },

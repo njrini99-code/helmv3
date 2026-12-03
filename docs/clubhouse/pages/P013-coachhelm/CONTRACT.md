@@ -441,6 +441,7 @@ saved is never overwritten.
 | 131101 | CH-13580 | `PRACTICE_ANOTHER_COACH_SAVED_FIRST_OR_STARTED` | Practice: another coach saved first, or started this practice's plan |
 | 131102 | CH-13581 | `PRACTICE_A_BLOCK_DELETED` | Practice: a block deleted |
 | 131103 | CH-13582 | `PRACTICE_SPLIT_EVENLY` | Practice: Split evenly |
+| 131104 | CH-13583 | `PRACTICE_A_GROUP_REMOVED` | Practice: a group removed |
 
 ## 12 — State preservation
 
