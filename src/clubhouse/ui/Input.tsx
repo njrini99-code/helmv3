@@ -1,7 +1,7 @@
 'use client';
 
 import type { ComponentPropsWithRef, FocusEvent, KeyboardEvent } from 'react';
-import { chKeyboard, isPlainEnter, nextField, type ChEnterKeyHint, type ChInputKind, type ChTextareaKind } from './keyboard';
+import { chKeyboard, isPlainEnter, nextField, touchKeyboard, type ChEnterKeyHint, type ChInputKind, type ChTextareaKind } from './keyboard';
 
 /**
  * The text field and the many-line field, each opening the keyboard its `kind` names (ui/keyboard.ts). The kind is
@@ -10,14 +10,16 @@ import { chKeyboard, isPlainEnter, nextField, type ChEnterKeyHint, type ChInputK
  * `type="text"`); `inputMode` belongs to the kind alone. The class is the caller's, untouched (`ch-input`,
  * `ch-textarea`, or a page's own field).
  *
- * Return does what its label says (Article VII). "Next" moves to the next field in the form, sheet or dialog. A field
- * left on its kind's "Next" checks as it takes focus whether a field follows, and reads "Done" when none does (the
- * last box of a sheet, a field the form grew past), so its key never promises a field that isn't there. On a one-line
- * field, "Done", "Go", "Send" and "Search" submit the form the field is in, once, through `requestSubmit` and the
- * form's default button (so its validation and `onSubmit` run as that button's would, and a disabled one submits
- * nothing); outside a form "Done", "Go" and "Search" put the keyboard away. A caller's own `onKeyDown` runs first and
- * wins: one that calls `preventDefault`, or moves focus itself, is left alone. A note's Return starts a new line, and
- * a message composer owns its own Return.
+ * On a touch keyboard, Return does what its label says (Article VII). "Next" moves to the next field in the form,
+ * sheet or dialog. A field left on its kind's "Next" checks as it takes focus whether a field follows, and reads
+ * "Done" when none does (the last box of a sheet, a field the form grew past), so its key never promises a field that
+ * isn't there. On a one-line field, "Done", "Go", "Send" and "Search" submit the form the field is in, once, through
+ * `requestSubmit` and the form's default button (so its validation and `onSubmit` run as that button's would, and a
+ * disabled one submits nothing); outside a form "Done", "Go" and "Search" put the keyboard away. A caller's own
+ * `onKeyDown` runs first and wins: one that calls `preventDefault`, or moves focus itself, is left alone. A note's
+ * Return starts a new line, and a message composer owns its own Return. With a fine pointer (a desk and its hardware
+ * keyboard) Return is left to the browser, which submits the form as any desk page does (Article VIII): the labels
+ * are a touch keyboard's.
  */
 
 export type InputProps = Omit<ComponentPropsWithRef<'input'>, 'inputMode'> & { kind: ChInputKind };
@@ -48,6 +50,8 @@ function onReturn(e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>, oneL
   const el = e.currentTarget;
   const hint = (el.getAttribute('enterkeyhint') ?? undefined) as ChEnterKeyHint | undefined;
   if (e.defaultPrevented || !isPlainEnter(e) || el.ownerDocument.activeElement !== el) return;
+  // A desk's Enter is the browser's: implicit submission through the form's default button.
+  if (!touchKeyboard()) return;
   if (hint === 'next') {
     e.preventDefault();
     const to = nextField(el);

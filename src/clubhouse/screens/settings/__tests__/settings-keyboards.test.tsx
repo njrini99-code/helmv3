@@ -17,7 +17,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 import '../../../__tests__/dialog-polyfill';
 import { coachData, playerData } from '../../../preview/fixtures-settings';
 import { ToastProvider } from '../../../ui/Toast';
-import { expectDeclaredKeyboards, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { AccountSection } from '../Account';
 import type { ChResult, ChSettingsData, ChSettingsWrites } from '../model';
 import { EmailSheet, PasswordSheet, ProfileSheet } from '../phone/AccountPhone';
@@ -59,6 +59,9 @@ const wrap = (children: ReactNode) =>
     </LazyMotion>,
   );
 const field = (label: string) => screen.getByLabelText(label) as HTMLInputElement;
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('Settings › Account on the desk', () => {
   const desk = (data: ChSettingsData, writes = makeWrites()) => {

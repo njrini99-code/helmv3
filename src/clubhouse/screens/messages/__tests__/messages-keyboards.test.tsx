@@ -14,7 +14,7 @@ vi.mock('@/clubhouse/lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), c
 
 import '../../../__tests__/dialog-polyfill';
 import { ToastProvider } from '../../../ui/Toast';
-import { expectDeclaredKeyboards, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { NewMessage } from '../details/NewMessage';
 import { PhoneNewMessage } from '../details/PhoneNewMessage';
 import type { FirstMessage } from '../details/phone-types';
@@ -65,6 +65,9 @@ function showComposer(api: ChMessagesApi, phone: boolean) {
   );
   return screen.getByRole('textbox', { name: 'Message Ava' }) as HTMLTextAreaElement;
 }
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('the thread composer', () => {
   it('is a message keyboard: sentences, corrections, no autofill', () => {

@@ -111,3 +111,15 @@ export function isPlainEnter(e: { key: string; shiftKey: boolean; altKey: boolea
   if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return false;
   return !(e.nativeEvent?.isComposing || e.nativeEvent?.keyCode === 229);
 }
+
+/**
+ * The pointer that comes with a keyboard on screen: a touch screen (iPhone Safari, the app's WKWebView, a tablet held
+ * by hand). Return's labelled behaviour (Next moves, Done submits) is for that keyboard; with a fine pointer and a
+ * hardware keyboard the browser's own Enter does the work, submitting the form as on any desk web page (Article VIII).
+ */
+export const CH_TOUCH_KEYBOARD_QUERY = '(pointer: coarse)';
+
+/** Whether this device types on an on-screen keyboard (see CH_TOUCH_KEYBOARD_QUERY); false when it can't tell. */
+export function touchKeyboard(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.(CH_TOUCH_KEYBOARD_QUERY)?.matches;
+}

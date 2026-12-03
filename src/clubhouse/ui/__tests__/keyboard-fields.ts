@@ -1,4 +1,5 @@
-import { expect } from 'vitest';
+import { afterEach, beforeEach, expect } from 'vitest';
+import { CH_TOUCH_KEYBOARD_QUERY } from '../keyboard';
 
 /**
  * Layer 3 of the input-keyboards test method (2026-12-03): what a rendered form's fields tell the iPhone keyboard.
@@ -60,4 +61,24 @@ export function expectKeyboard(el: HTMLElement, want: KeyboardShape) {
 /** The digit pad: a whole number's (`[0-9]*`) or a decimal's. */
 export function expectDigitPad(el: HTMLElement, decimal = false) {
   expectKeyboard(el, decimal ? { inputMode: 'decimal' } : { inputMode: 'numeric', pattern: '[0-9]*' });
+}
+
+/**
+ * Type on a touch keyboard (`(pointer: coarse)`) for every test in the calling file: Return's labelled behaviour is a
+ * touch keyboard's, and jsdom's matchMedia answers no to everything. Wraps whatever matchMedia the file set up, so a
+ * file's own phone or desk layout answers still stand. Call at the top level, after the file's own beforeEach.
+ */
+export function onTouchKeyboard() {
+  let prev: typeof window.matchMedia;
+  beforeEach(() => {
+    prev = window.matchMedia;
+    window.matchMedia = ((query: string) => {
+      if (query !== CH_TOUCH_KEYBOARD_QUERY) return prev.call(window, query);
+      const noop = () => undefined;
+      return { matches: true, media: query, onchange: null, addEventListener: noop, removeEventListener: noop, addListener: noop, removeListener: noop, dispatchEvent: () => false };
+    }) as typeof window.matchMedia;
+  });
+  afterEach(() => {
+    window.matchMedia = prev;
+  });
 }

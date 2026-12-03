@@ -2,7 +2,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChBuilderData } from '../../../data/practice-home-shape';
-import { expectDeclaredKeyboards, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { emptyBody } from '../builder/builder-model';
 import { Builder } from '../builder/Builder';
 import { NewPlanSheet } from '../NewPlanSheet';
@@ -42,6 +42,9 @@ afterEach(() => {
   cleanup();
 });
 const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('New plan · a new practice’s place', () => {
   it('opens a text keyboard; nothing follows it, so it reads Done and puts the keyboard away without creating', async () => {

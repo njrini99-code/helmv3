@@ -3,7 +3,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tourFixture } from '../../../preview/fixtures-tournaments';
-import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { LiveRound } from '../LiveRound';
 import '../../../__tests__/dialog-polyfill';
 
@@ -40,6 +40,9 @@ async function openSheet(u: ReturnType<typeof user>) {
   const field = (name: RegExp) => within(sheet).getByLabelText(name) as HTMLInputElement;
   return { sheet, field };
 }
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('the live score sheet · keyboards', () => {
   it('opens the digit pad for the total and the nines, and text for the note', async () => {

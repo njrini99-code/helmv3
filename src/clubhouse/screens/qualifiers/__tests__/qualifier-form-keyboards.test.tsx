@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { previewCreateForm } from '../../../preview/fixtures-qualifiers';
-import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { ToastProvider } from '../../../ui/Toast';
 import { QualifierForm } from '../QualifierForm';
 import type { ChQWrites } from '../writes';
@@ -68,6 +68,9 @@ const draw = (writes = fakeWrites()) => {
   const form = (screen.getByLabelText('Qualifier name') as HTMLInputElement).form!;
   return { writes, form };
 };
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('the qualifier form · keyboards', () => {
   it('rounds, squad and picks open the digit pad; the name and course text; the notes are notes', () => {

@@ -10,7 +10,7 @@ vi.mock('@/clubhouse/lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), c
 
 import { RouteScope } from '../../../../lib/session-state';
 import { ToastProvider } from '../../../../ui/Toast';
-import { expectDeclaredKeyboards, expectKeyboard } from '../../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectKeyboard, onTouchKeyboard } from '../../../../ui/__tests__/keyboard-fields';
 import { AskComposer } from '../Composer';
 
 beforeEach(() => {
@@ -35,6 +35,9 @@ function show(onSend: (text: string) => void, phone = false) {
   );
   return screen.getByRole('textbox', { name: 'Ask CoachHelm' }) as HTMLTextAreaElement;
 }
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('the Ask box', () => {
   it('is a message keyboard whose key reads Send', () => {

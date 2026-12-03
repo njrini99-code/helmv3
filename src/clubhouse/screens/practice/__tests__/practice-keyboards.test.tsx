@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlanBlock } from '@/lib/coachhelm/v3/practice-plan/model';
 import type { ScoredDrill } from '@/lib/golf/practice-scores';
-import { expectDeclaredKeyboards, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { emptyBody } from '../builder/builder-model';
 import { BankList, BlockFields, NewDrillSheet } from '../builder/Sheets';
 import { RunScores } from '../ScoreEntry';
@@ -30,6 +30,9 @@ afterEach(() => {
   cleanup();
 });
 const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('a drill’s score (ScoreKeypad)', () => {
   const MAKES: ScoredDrill = { blockId: 'b1', drillId: 'd1', name: 'Six-footers', format: { type: 'makes', attempts: 10, best: null }, outcomes: [] };

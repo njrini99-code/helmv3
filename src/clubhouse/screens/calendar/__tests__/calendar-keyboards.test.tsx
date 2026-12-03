@@ -18,7 +18,7 @@ vi.mock('@/app/golf/actions/course-library', () => ({ listCoursesStrict: vi.fn(a
 
 import '../../../__tests__/dialog-polyfill';
 import { ToastProvider } from '../../../ui/Toast';
-import { expectDeclaredKeyboards, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { EventEditor } from '../editor';
 
 beforeEach(() => {
@@ -48,6 +48,9 @@ function show() {
     notes: within(dialog).getByRole('textbox', { name: 'Notes · optional' }) as HTMLTextAreaElement,
   };
 }
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('the event editor', () => {
   it('declares every keyboard: title and location are prose, the notes a notes box', () => {

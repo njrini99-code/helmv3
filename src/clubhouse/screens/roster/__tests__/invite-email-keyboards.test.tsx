@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { expectDeclaredKeyboards, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { ToastProvider } from '../../../ui/Toast';
 import { InviteByEmail } from '../InviteByEmail';
 
@@ -40,6 +40,9 @@ function show() {
   return { container, box: screen.getByLabelText('Or email them') as HTMLInputElement };
 }
 const chips = () => Array.from(document.querySelectorAll('.ch-rs-em__chip > span:first-child')).map((n) => n.textContent);
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('Invite by email · keyboards', () => {
   it('opens the email keyboard, with no capitals or corrections, and its key reads Send', () => {

@@ -20,7 +20,7 @@ vi.mock('@/clubhouse/lib/sign-out', () => ({ chSignOut: vi.fn(), chEndSession: v
 vi.mock('@/lib/utils/capacitor', () => ({ isNativeApp: () => false }));
 vi.mock('@/clubhouse/screens/auth/SceneMount', () => ({ SceneMount: () => null }));
 
-import { expectDeclaredKeyboards, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { DemoEntry } from '../DemoEntry';
 import type { GateWrites } from '../gate-writes';
 import { JoinCode } from '../JoinCode';
@@ -51,6 +51,9 @@ const pending = <T,>() => {
   return { promise, resolve };
 };
 const form = (name: string) => screen.getByRole('form', { name });
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('sign in', () => {
   it('declares every keyboard: email for a username, password as the current one', () => {

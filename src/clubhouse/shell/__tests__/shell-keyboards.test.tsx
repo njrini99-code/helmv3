@@ -15,7 +15,7 @@ vi.mock('@/clubhouse/lib/use-phone', () => ({ useChPhone: () => true }));
 vi.mock('@/lib/utils/capacitor', () => ({ isNativeApp: () => false }));
 
 import '../../__tests__/dialog-polyfill';
-import { expectDeclaredKeyboards, expectKeyboard } from '../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectKeyboard, onTouchKeyboard } from '../../ui/__tests__/keyboard-fields';
 import { ReportProblemHost } from '../ReportProblem';
 import { openReportProblem } from '../report-open';
 
@@ -29,6 +29,9 @@ afterEach(() => {
   vi.useRealTimers();
   cleanup();
 });
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('Report a problem', () => {
   it('is a notes box: Return is a new line and sends nothing', async () => {

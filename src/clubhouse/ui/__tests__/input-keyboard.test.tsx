@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Input, Textarea } from '../Input';
-import { CH_KEYBOARD, type ChInputKind } from '../keyboard';
-import { expectDeclaredKeyboards, expectKeyboard } from './keyboard-fields';
+import { CH_KEYBOARD, CH_TOUCH_KEYBOARD_QUERY, touchKeyboard, type ChInputKind } from '../keyboard';
+import { expectDeclaredKeyboards, expectKeyboard, onTouchKeyboard } from './keyboard-fields';
 
 // Layer 3 of the input-keyboards test method (2026-12-03): what each keyboard kind puts on the field, and that Return
 // does what its label says. Fake timers with user-event's advanceTimers, flushed after each test.
@@ -97,7 +97,14 @@ function Form({ onSubmit, submitButton = false }: { onSubmit: () => void; submit
   );
 }
 
-describe('Return', () => {
+describe('Return on a touch keyboard', () => {
+  onTouchKeyboard();
+
+  it('the touch keyboard is the coarse pointer', () => {
+    expect(CH_TOUCH_KEYBOARD_QUERY).toBe('(pointer: coarse)');
+    expect(touchKeyboard()).toBe(true);
+  });
+
   it('"next" moves down the form, and "done" on the last field submits it once', async () => {
     const onSubmit = vi.fn();
     render(<Form onSubmit={onSubmit} />);
@@ -303,5 +310,60 @@ describe('Return', () => {
   it('every field of a kit form declares its keyboard', () => {
     render(<Form onSubmit={() => {}} />);
     expect(expectDeclaredKeyboards()).toHaveLength(3);
+  });
+});
+
+describe('Return on a desk (fine pointer, hardware keyboard): the browser’s own Enter', () => {
+  it('is not a touch keyboard', () => {
+    expect(touchKeyboard()).toBe(false);
+  });
+
+  it('Enter in a field reading "next" submits a form with a submit button once, and does not move', async () => {
+    const onSubmit = vi.fn();
+    render(<Form onSubmit={onSubmit} submitButton />);
+    const u = user();
+    await u.click(screen.getByLabelText('Name'));
+    expect(screen.getByLabelText('Name').getAttribute('enterkeyhint')).toBe('next');
+    await u.keyboard('Theo{Enter}');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByLabelText('Name'));
+  });
+
+  it('Enter on a field reading "done" submits once through the browser, not twice', async () => {
+    const onSubmit = vi.fn();
+    render(<Form onSubmit={onSubmit} submitButton />);
+    const u = user();
+    await u.click(screen.getByLabelText('Note'));
+    await u.keyboard('{Enter}');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('the primitive leaves the keydown alone, so the browser’s default (implicit submission) runs', () => {
+    render(<Form onSubmit={vi.fn()} />);
+    const name = screen.getByLabelText('Name');
+    name.focus();
+    const keydown = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    name.dispatchEvent(keydown);
+    expect(keydown.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(name);
+  });
+
+  it('a note still takes a new line', async () => {
+    const onSubmit = vi.fn();
+    function Notes() {
+      const [v, setV] = useState('');
+      return (
+        <form onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
+          <Textarea kind="notes" aria-label="Notes" value={v} onChange={(e) => setV(e.target.value)} />
+          <button type="submit">Save</button>
+        </form>
+      );
+    }
+    render(<Notes />);
+    const u = user();
+    await u.click(screen.getByLabelText('Notes'));
+    await u.keyboard('Wedges{Enter}Putter');
+    expect((screen.getByLabelText('Notes') as HTMLTextAreaElement).value).toBe('Wedges\nPutter');
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

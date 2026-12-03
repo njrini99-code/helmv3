@@ -2,7 +2,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tourFixture } from '../../../preview/fixtures-tournaments';
-import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { FieldSheet } from '../round-actions';
 import '../../../__tests__/dialog-polyfill';
 
@@ -30,6 +30,9 @@ const flush = async () => {
 };
 
 const event = tourFixture('ready').home.events.find((e) => e.status === 'complete' && (e.field?.teams.length ?? 0) > 2)!;
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('the field sheet · keyboards', () => {
   it('opens the digit pad for places and round totals, text for team names', async () => {

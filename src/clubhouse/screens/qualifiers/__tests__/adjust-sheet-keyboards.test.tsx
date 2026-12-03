@@ -2,7 +2,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChQCandidate } from '../../../data/qualifiers';
-import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { ToastProvider } from '../../../ui/Toast';
 import { AdjustSheet } from '../AdjustSheet';
 import '../../../__tests__/dialog-polyfill';
@@ -31,6 +31,9 @@ function draw() {
   const sheet = screen.getByRole('dialog');
   return { sheet, writes, onDone };
 }
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('Adjust a player · keyboards', () => {
   it('strokes open the digit pad and the note is notes', () => {

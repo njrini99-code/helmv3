@@ -2,7 +2,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChClass, ChTerm, ChWeek } from '../../../data/classes-shape';
-import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { ClassForm } from '../ClassForm';
 import '../../../__tests__/dialog-polyfill';
 
@@ -31,6 +31,9 @@ function draw() {
   const field = (name: RegExp) => within(sheet).getByLabelText(name) as HTMLInputElement;
   return { sheet, field, onSave };
 }
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('the class form · keyboards', () => {
   it('names each keyboard: a code, the digit pad for credits, a name, text, and notes', () => {

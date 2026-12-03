@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import { GoalSheet } from '../GoalSheet';
 import '../../../__tests__/dialog-polyfill';
 
@@ -41,6 +41,9 @@ async function draw() {
   const target = within(sheet).getByLabelText('Target') as HTMLInputElement;
   return { sheet, target, onClose };
 }
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('Set a goal · the target', () => {
   it('opens the decimal pad and its key reads Done', async () => {

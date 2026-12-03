@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PREVIEW_SETUP_COURSES, PREVIEW_SETUP_TEES } from '../../../../preview/fixtures-setup';
-import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard } from '../../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard, onTouchKeyboard } from '../../../../ui/__tests__/keyboard-fields';
 import { ToastProvider } from '../../../../ui/Toast';
 import { AddCourseSheet } from '../AddCourseSheet';
 import { CoursePicker } from '../CoursePicker';
@@ -21,6 +21,9 @@ afterEach(() => {
   cleanup();
 });
 const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('the scorecard · hole yardages', () => {
   function Card({ count }: { count: 9 | 18 }) {

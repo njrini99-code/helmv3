@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EditFormData, ShotAction } from '@/hooks/golf/use-shot-state-machine';
 import type { RoundHole, ShotRecord } from '@/lib/types/golf';
-import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard } from '../../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectDigitPad, expectKeyboard, onTouchKeyboard } from '../../../../ui/__tests__/keyboard-fields';
 import { ToastProvider } from '../../../../ui/Toast';
 import { RoundTracking, type RoundTrackingProps } from '../RoundTracking';
 import { EditShotSheet } from '../sheets';
@@ -39,6 +39,9 @@ const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
 const HOLES: RoundHole[] = [{ number: 1, par: 4, yardage: 380, score: null }];
 const ROUND = { course: 'Finley GC', teeLabel: 'Blue', teeColor: 'blue' as const, type: 'practice' as const };
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('the shot card’s distance box', () => {
   const draw = () => {

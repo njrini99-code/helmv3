@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChTourDeskData } from '../types';
 import { COURSE, ROSTER, event } from '../import/__tests__/fixtures';
-import { expectDeclaredKeyboards, expectDigitPad } from '../../../ui/__tests__/keyboard-fields';
+import { expectDeclaredKeyboards, expectDigitPad, onTouchKeyboard } from '../../../ui/__tests__/keyboard-fields';
 import '../../../__tests__/dialog-polyfill';
 
 const save = vi.hoisted(() => vi.fn());
@@ -30,6 +30,9 @@ const desk = (): ChTourDeskData => ({ now: '2026-10-21T18:00:00Z', teamName: 'De
 const dialog = () => screen.getAllByRole('dialog').find((d) => d.hasAttribute('open')) as HTMLElement;
 const cell = (name: string, hole: number) => within(dialog()).getByLabelText(new RegExp(`^${name}, hole ${hole}, par \\d$`)) as HTMLInputElement;
 const grid = () => render(<HoleEntry open onClose={() => {}} data={desk()} round={1} />);
+
+// These forms are typed on a phone: Return's labelled behaviour is a touch keyboard's (a desk's Enter is the browser's).
+onTouchKeyboard();
 
 describe('Enter holes · keyboards', () => {
   it('every cell opens the digit pad', () => {
