@@ -556,13 +556,13 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P006-007 500 `button` "Everyone Whole team schedule" (button, onClick)
 - CTL-P006-008 515 `button` "{name} {year}" (button, onClick)
 - CTL-P006-009 529 `Button` "Done" (button, onClick)
-- CTL-P006-010 1275 `button` "{main}{ {year}|}. Jump to a da…" (button, onClick)
-- CTL-P006-011 1308 `Button` "Today" (button, onClick)
-- CTL-P006-012 1315 `IconButton` "More" (button)
-- CTL-P006-013 1318 `Button` "New event" (button, onClick)
-- CTL-P006-014 1329 `IconButton` "Previous {month|view}" (button, onClick)
-- CTL-P006-015 1330 `IconButton` "Next {month|view}" (button, onClick)
-- CTL-P006-016 1347 `Button` "{heading} · {count}" (button, onClick)
+- CTL-P006-010 1282 `button` "{main}{ {year}|}. Jump to a da…" (button, onClick)
+- CTL-P006-011 1315 `Button` "Today" (button, onClick)
+- CTL-P006-012 1322 `IconButton` "More" (button)
+- CTL-P006-013 1325 `Button` "New event" (button, onClick)
+- CTL-P006-014 1336 `IconButton` "Previous {month|view}" (button, onClick)
+- CTL-P006-015 1337 `IconButton` "Next {month|view}" (button, onClick)
+- CTL-P006-016 1354 `Button` "{heading} · {count}" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/CalendarFirstRun.tsx`
 
@@ -1240,21 +1240,21 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P009-013 230 `Button` "Edit qualifier" (button, href)
 - CTL-P009-014 234 `Button` "Close qualifier" (button, onClick)
 - CTL-P009-015 247 `Button` "{Reopening…|Reopen qualifier}" (button, onClick)
-- CTL-P009-016 525 `div` "{name}{You|}{{classYear}{·|}{{note}|}|} {{…" (onClick)
-- CTL-P009-017 577 `button` "{Hide|Show} {your|{name}’s} sco…" (button, onClick)
+- CTL-P009-016 535 `div` "{name}{You|}{{classYear}{·|}{{note}|}|} {{…" (onClick)
+- CTL-P009-017 587 `button` "{Hide|Show} {your|{name}’s} sco…" (button, onClick)
 
 ### `src/clubhouse/screens/qualifiers/QualifierDetailPhone.tsx`
 
-- CTL-P009-018 130 `PhoneIconAction` "Qualifier actions" (onClick)
-- CTL-P009-019 148 `Button` "Manage selections" (button, href)
-- CTL-P009-020 154 `Button` "Close qualifier" (button, onClick)
-- CTL-P009-021 232 `Button` "Edit details" (button, href)
-- CTL-P009-022 238 `Button` "Close qualifier" (button, onClick)
-- CTL-P009-023 250 `Button` "{Reopening…|Reopen qualifier}" (button, onClick)
-- CTL-P009-024 410 `button` "{body} . Show {your|their} roun…" (button, onClick)
-- CTL-P009-025 504 `Button` "Message" (button, href)
-- CTL-P009-026 509 `Button` "Stats" (button, href)
-- CTL-P009-027 523 `button` "R{i}{· {formatToPar}|}" (button, onClick)
+- CTL-P009-018 133 `PhoneIconAction` "Qualifier actions" (onClick)
+- CTL-P009-019 151 `Button` "Manage selections" (button, href)
+- CTL-P009-020 157 `Button` "Close qualifier" (button, onClick)
+- CTL-P009-021 243 `Button` "Edit details" (button, href)
+- CTL-P009-022 249 `Button` "Close qualifier" (button, onClick)
+- CTL-P009-023 261 `Button` "{Reopening…|Reopen qualifier}" (button, onClick)
+- CTL-P009-024 421 `button` "{body} . Show {your|their} roun…" (button, onClick)
+- CTL-P009-025 515 `Button` "Message" (button, href)
+- CTL-P009-026 520 `Button` "Stats" (button, href)
+- CTL-P009-027 534 `button` "R{i}{· {formatToPar}|}" (button, onClick)
 
 ### `src/clubhouse/screens/qualifiers/QualifierForm.tsx`
 
