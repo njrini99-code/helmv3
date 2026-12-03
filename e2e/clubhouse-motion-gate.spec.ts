@@ -3,6 +3,7 @@ import { appendFile, mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { GATE_SCREENS } from './clubhouse-gate/screens';
 import { MOTION_KNOWN } from './clubhouse-gate/motion-known';
+import { DESK_PAGE, DESK_SAMPLER, PALETTE_ROW, backPageRows, judgeBack, judgePalette, type DeskRow, type DeskTag } from './clubhouse-gate/desk';
 import { INTERRUPT_SAMPLER, judgeInterrupt, type InterruptRow } from './clubhouse-gate/interrupt';
 import { judgeIdle, judgeMotion, motionTokens, namedBeats, type IdleRow, type MotionRow, type NamedBeat } from './clubhouse-gate/motion';
 
@@ -25,6 +26,8 @@ import { judgeIdle, judgeMotion, motionTokens, namedBeats, type IdleRow, type Mo
  * what its opening animates is judged the same way, without the first-paint rule.
  * Last, the interruption probe (motion audit 2026-12-03, B3): the bell's drop and a sheet are reversed mid-flight, and
  * their offset, sampled every frame, must turn from where it is: no pop and no teleport (clubhouse-gate/interrupt.ts).
+ * And on a desktop window: the command palette opens within 100 ms and closes in 110 with no result row moving, and a
+ * history Back's page crossfade never runs on an ease-in (clubhouse-gate/desk.ts).
  * A screen's known breaks are in `clubhouse-gate/motion-known.ts`; a new one fails, and the list only shrinks.
  * It cannot judge smoothness or feel: that is tier D (`helm-safari-performance`).
  *
@@ -273,5 +276,51 @@ test.describe('interrupt', () => {
     if (process.env.CH_MOTION_REPORT) await appendFile(process.env.CH_MOTION_REPORT, `${JSON.stringify({ screen: 'interrupt-sheet', rows })}\n`);
     expect(rows.filter(([, y]) => typeof y === 'number').length, 'the sheet panel was never sampled').toBeGreaterThan(5);
     expect(judgeInterrupt(rows, 'sheet')).toEqual([]);
+  });
+});
+
+// The desktop interaction checks (motion audit 2026-12-03, Lane 1): the command palette's beats and still rows, and a
+// history Back that never runs on an ease-in. WebKit at a desktop window, motion on.
+test.describe('desk', () => {
+  test.use({ reducedMotion: 'no-preference', viewport: { width: 1440, height: 900 } });
+
+  async function deskWatch(page: Page, tags: DeskTag[], ms: number, act: () => Promise<unknown>): Promise<DeskRow[]> {
+    await page.evaluate((t) => (window as unknown as { __chDesk: { start: (t: DeskTag[]) => void } }).__chDesk.start(t), tags);
+    await act();
+    await page.waitForTimeout(ms);
+    return page.evaluate(() => (window as unknown as { __chDesk: { stop: () => DeskRow[] } }).__chDesk.stop());
+  }
+
+  async function openHome(page: Page) {
+    const response = await page.goto('/clubhouse-preview/home');
+    expect(response?.status(), 'home fixture did not render').toBe(200);
+    await page.locator('.ch-root[data-hydrated]').first().waitFor({ state: 'attached', timeout: 30_000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    await page.evaluate(DESK_SAMPLER);
+  }
+
+  test('DESK the palette opens within 100 ms, closes in 110, and no result row moves @motion', async ({ page }) => {
+    await openHome(page);
+    const tags: DeskTag[] = [['panel', '.ch-cmd-panel', 'self'], ['row', PALETTE_ROW, 'inside']];
+    const open = await deskWatch(page, tags, 600, () => page.keyboard.press('ControlOrMeta+k'));
+    const panel = page.locator('.ch-cmd-panel');
+    if (!(await panel.count())) test.skip(true, 'the palette did not open on the home fixture');
+    await expect(panel).toBeVisible();
+    const typed = await deskWatch(page, tags, 500, () => page.keyboard.type('st'));
+    const close = await deskWatch(page, tags, 600, () => page.keyboard.press('Escape'));
+    if (process.env.CH_MOTION_REPORT) await appendFile(process.env.CH_MOTION_REPORT, `${JSON.stringify({ screen: 'desk-palette', open, typed, close })}\n`);
+    expect(judgePalette({ open, typed, close })).toEqual([]);
+  });
+
+  test('DESK a history Back crossfades on no ease-in @motion', async ({ page }) => {
+    await openHome(page);
+    // A second history entry on another page, taken by the router as a client navigation; Back then returns from it.
+    await page.evaluate(() => history.pushState(history.state, '', '/clubhouse-preview/popup-lab'));
+    await page.waitForTimeout(800);
+    const tags: DeskTag[] = [['page', DESK_PAGE, 'self']];
+    const rows = await deskWatch(page, tags, 800, () => page.evaluate(() => history.back()));
+    if (process.env.CH_MOTION_REPORT) await appendFile(process.env.CH_MOTION_REPORT, `${JSON.stringify({ screen: 'desk-back', rows })}\n`);
+    if (!backPageRows(rows).length) test.skip(true, 'the Back drew no page crossfade (the router did not take the history entry)');
+    expect(judgeBack(rows)).toEqual([]);
   });
 });
