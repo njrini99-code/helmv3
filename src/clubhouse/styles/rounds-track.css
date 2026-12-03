@@ -180,7 +180,22 @@ button.ch-rt-strip__h {
 }
 .ch-rt-strip__h.is-cur {
   background: transparent;
+}
+/* MO-2: the hole you're on is lit by one plate inside its chip (TrackStrip, useSlidePlate), which slides on to the next
+   hole in play order over the base beat on the iOS curve; it rides the strip's scroll because it lives in it. On the
+   desk it is the mint ring; a finished hole looked back at keeps its own green ring inside the plate's mint. */
+.ch-rt-strip__h {
+  position: relative;
+}
+.ch-rt-strip__plate {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   box-shadow: inset 0 0 0 2px var(--ch-hero-mint);
+  pointer-events: none;
+}
+.ch-rt-strip__h.is-done > .ch-rt-strip__plate {
+  box-shadow: 0 0 0 2px var(--ch-hero-mint);
 }
 .ch-rt-strip__h.is-cur em {
   color: var(--ch-hero-mint);
@@ -189,9 +204,7 @@ button.ch-rt-strip__h {
 /* A finished hole looked back at: its card stays ivory, ringed. */
 .ch-rt-strip__h.is-cur.is-done {
   background: var(--ch-ivory-100);
-  box-shadow:
-    inset 0 0 0 2px var(--ch-green-500),
-    0 0 0 2px var(--ch-hero-mint);
+  box-shadow: inset 0 0 0 2px var(--ch-green-500);
 }
 .ch-rt-strip__h.is-cur.is-done em {
   color: var(--ch-green-700);
@@ -2649,10 +2662,20 @@ path.ch-rt-map__shot {
     background: var(--ch-on-green-ink);
     color: var(--ch-green-900);
   }
-  .ch-rt-strip__h.is-cur::before,
-  .ch-rt-strip__h.is-cur.is-done::before {
+  /* MO-2: the lit ivory is the plate (TrackStrip), drawn where the chip's own outline is, so it slides from hole to
+     hole; under it the chip keeps the look of a played or unplayed hole. */
+  .ch-rt-strip .ch-rt-strip__plate {
+    position: absolute;
+    z-index: 0;
+    inset: 2px 4px;
+    border-radius: var(--ch-radius-md);
     background: var(--ch-on-green-ink);
     box-shadow: none;
+  }
+  /* The plate comes last in the chip (its number stays the first line), so the number and the mark stand over it. */
+  .ch-rt-strip .ch-rt-strip__h > em,
+  .ch-rt-strip .ch-rt-strip__h > .ch-score {
+    z-index: 1;
   }
   .ch-rt-strip .ch-rt-strip__h.is-cur em {
     font-weight: 700;
