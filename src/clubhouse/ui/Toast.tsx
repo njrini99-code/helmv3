@@ -21,8 +21,8 @@ interface ToastItem {
   action?: { label: string; run: () => void };
   /** Catalog number (docs/clubhouse/catalog), rendered as data-ch-code. */
   code?: string;
-  /** CB-1: it holds a real Undo window (an action and a clock), so it shows the time left (ToastDrain). */
-  drain?: boolean;
+  /** CB-1: it holds a real Undo window (an action and a clock), so its key shows the time left (ToastRing). */
+  ring?: boolean;
 }
 
 export interface ToastInput {
@@ -266,7 +266,7 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
       });
       // CB-1: only a notice whose action really is held (an Undo over a clock) shows its countdown; a confirmation keeps none,
       // and an error's Retry has no clock.
-      setToasts((t) => [...t.slice(-2), { id, title, tone, body, action, code, drain: !!action && life != null }]);
+      setToasts((t) => [...t.slice(-2), { id, title, tone, body, action, code, ring: !!action && life != null }]);
     },
     [dismiss, expire, scoped, lifetimes, clocks, expiries, keys],
   );
@@ -550,6 +550,7 @@ function ToastCard({
             onAct(t.id);
           }}
         >
+          {t.ring && <ToastRing id={t.id} clockOf={clockOf} reduced={reduced} />}
           {t.action.label}
         </button>
       )}
@@ -558,45 +559,52 @@ function ToastCard({
           <Icon icon={X} size={14} />
         </button>
       </Tooltip>
-      {t.drain && <ToastDrain id={t.id} clockOf={clockOf} reduced={reduced} />}
     </m.div>
   );
 }
 
-/** Where a countdown stands `now`: `from` of the bar, drained toward nothing over `ms` since `at`. */
-export function chDrainAt(seg: { from: number; at: number; ms: number }, now: number): number {
+/** Where a countdown stands `now`: `from` of the ring, emptied toward nothing over `ms` since `at`. */
+export function chCountdownAt(seg: { from: number; at: number; ms: number }, now: number): number {
   if (seg.ms <= 0) return 0;
   return Math.max(0, Math.min(seg.from, seg.from * (1 - (now - seg.at) / seg.ms)));
 }
 
+/** The ring's arc as a dash offset on a 100-long path: 0 is full, 100 is empty. */
+function ringOffset(shown: number): string {
+  return String(Math.round((1 - shown) * 1e4) / 100);
+}
+
 /**
- * CB-1 (owner pick, 3 Dec 2026): an Undo toast's countdown, a bar along its foot that drains over the time left. It is drawn
- * from the toast's own clock (ToastClock), never a timer of its own: it stops where it stands whenever the clock stops (a
- * finger, a pointer or focus on the toast, the page hidden), says so (`data-ch-paused`, drawn stronger), and from a stop
- * drains what is left over the time the clock now has, which a let-go can lengthen (HELD_RESUME_MS), so it reaches nothing
- * as the toast goes. The travel is the compositor's (Web Animations on `transform`). With Reduce Motion it steps down once a
- * second instead of gliding. The title never changes and the bar is hidden from assistive tech: nothing ticks aloud.
+ * CB-1 (owner pick B, 3 Dec 2026): an Undo toast's countdown, a ring before the key's word that empties over the time left,
+ * so the time sits on the key that stops it. It is drawn from the toast's own clock (ToastClock), never a timer of its own:
+ * it stops where it stands whenever the clock stops (a finger, a pointer or focus on the toast, the page hidden), says so
+ * (`data-ch-paused`, drawn brighter), and from a stop empties what is left over the time the clock now has, which a let-go
+ * can lengthen (HELD_RESUME_MS), so it reaches nothing as the toast goes. The arc travels by Web Animations on
+ * `stroke-dashoffset`, linear; with Reduce Motion it steps once a second instead. The key's name stays its word ("Undo")
+ * and the ring is hidden from assistive tech: nothing ticks aloud.
  */
-function ToastDrain({ id, clockOf, reduced }: { id: number; clockOf: (id: number) => ToastClock | undefined; reduced: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
+function ToastRing({ id, clockOf, reduced }: { id: number; clockOf: (id: number) => ToastClock | undefined; reduced: boolean }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const arc = useRef<SVGCircleElement>(null);
   useLayoutEffect(() => {
-    const el = ref.current;
+    const svg = ref.current;
+    const el = arc.current;
     const clock = clockOf(id);
-    if (!el || !clock || clock.left == null || !clock.total) return;
+    if (!svg || !el || !clock || clock.left == null || !clock.total) return;
     const total = clock.total;
     let run: Animation | undefined;
-    // The stretch being drained now (null while held), and where the bar stood when it last stopped.
+    // The stretch being emptied now (null while held), and where the ring stood when it last stopped.
     let seg: { from: number; at: number; ms: number } | null = null;
     let shown = Math.min(1, clock.left / total);
     const draw = () => {
       const now = Date.now();
-      // To a ten-thousandth: finer than a pixel on any toast, and a clean value to hand the compositor.
-      if (seg) shown = Math.round(chDrainAt(seg, now) * 1e4) / 1e4;
+      // To a ten-thousandth: finer than a pixel on the ring, and a clean value to hand the animation.
+      if (seg) shown = Math.round(chCountdownAt(seg, now) * 1e4) / 1e4;
       run?.cancel();
       run = undefined;
       const held = clock.holds.size > 0;
-      el.toggleAttribute('data-ch-paused', held);
-      el.style.transform = `scaleX(${shown})`;
+      svg.toggleAttribute('data-ch-paused', held);
+      el.style.strokeDashoffset = ringOffset(shown);
       if (held || clock.left == null) {
         seg = null;
         return;
@@ -604,7 +612,7 @@ function ToastDrain({ id, clockOf, reduced }: { id: number; clockOf: (id: number
       const ms = Math.max(0, clock.left - (now - clock.since));
       seg = { from: shown, at: now, ms };
       if (typeof el.animate !== 'function' || ms <= 0) return;
-      run = el.animate([{ transform: `scaleX(${shown})` }, { transform: 'scaleX(0)' }], {
+      run = el.animate([{ strokeDashoffset: ringOffset(shown) }, { strokeDashoffset: '100' }], {
         duration: ms,
         easing: reduced ? `steps(${Math.max(1, Math.ceil(ms / 1000))}, end)` : 'linear',
         fill: 'forwards',
@@ -617,5 +625,10 @@ function ToastDrain({ id, clockOf, reduced }: { id: number; clockOf: (id: number
       run?.cancel();
     };
   }, [id, clockOf, reduced]);
-  return <span ref={ref} className="ch-toast__drain" aria-hidden="true" data-ch-drain="" />;
+  return (
+    <svg ref={ref} className="ch-toast__ring" viewBox="0 0 16 16" aria-hidden="true" focusable="false" data-ch-ring="">
+      <circle className="ch-toast__ring-bg" cx="8" cy="8" r="6.5" />
+      <circle ref={arc} className="ch-toast__ring-fg" cx="8" cy="8" r="6.5" pathLength={100} />
+    </svg>
+  );
 }

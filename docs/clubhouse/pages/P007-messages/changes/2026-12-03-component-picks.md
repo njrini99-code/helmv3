@@ -27,8 +27,9 @@ Held items: none
   only fades under Reduce Motion.
 - `styles/messages-overlays.css`: `.ch-mso-pv`, the menu's glass, up to 420px
   wide and 240px tall, the newest message kept at its foot.
-- `styles/ui.css`, `styles/messages.css`: the Undo toast's countdown (CB-1) on
-  the Messages pill.
+- The Undo toast's ring (CB-1, `ui/Toast.tsx`, `styles/ui.css`) shows on the
+  Messages pill too; it sits in the Undo key, so the pill needs no rule of its
+  own.
 
 ### Why
 

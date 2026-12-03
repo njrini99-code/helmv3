@@ -3,7 +3,7 @@
 ## 2026-12-03 — Owner picks CB-1 to CB-5: the shared components show what they are doing
 
 ```text
-Design package: ~/helm-audit-runs/2026-12-03-design-options/component-behaviour.json (option A of CB-1 to CB-5)
+Design package: ~/helm-audit-runs/2026-12-03-design-options/component-behaviour.json (CB-1 option B; CB-2 to CB-5 option A)
 PR/commit:      agent/component-picks (stacks on #2754)
 Contract IDs:   CTL-P007-153 (new: the conversation preview)
 Actions:        none
@@ -13,15 +13,18 @@ Held items:     none
 
 ### Changed
 
-- CB-1, `ui/Toast.tsx`: an Undo toast (an action and a clock) draws its
-  countdown as a 3px bar along its foot (`.ch-toast__drain`), drawn from the
+- CB-1 (option B, the owner's change from A), `ui/Toast.tsx`: an Undo key (a
+  toast with an action and a clock) carries a 14px ring before its word that
+  empties as the time runs (`ToastRing`, `.ch-toast__ring`), drawn from the
   toast's own clock (`ToastClock.total`, `onChange`), so it freezes exactly when
   the clock does (a pointer, focus, a finger, the page hidden), says it is paused
-  (`data-ch-paused`, brighter), and drains what is left over the time the clock
-  then has. Composite only: `scaleX` by a Web Animation, linear; Reduce Motion
-  steps once a second. Hidden from assistive tech; the title never ticks.
-  `chDrainAt` is the pure position rule. CSS: `styles/ui.css`, the Messages pill
-  in `styles/messages.css`.
+  (`data-ch-paused`, brighter), and empties what is left over the time the clock
+  then has. The arc is a `stroke-dashoffset` Web Animation, linear; Reduce
+  Motion steps it once a second. The ring is there from the first frame, so the
+  key's width and its name ("Undo") never change; it is hidden from assistive
+  tech and the title never ticks. `chCountdownAt` is the pure position rule.
+  CSS: `styles/ui.css`. Option A's bar was built first and replaced; it does not
+  ship.
 - CB-3, `ui/Button.tsx`: a `done` key keeps its label laid out (its width holds)
   and draws `doneLabel` with a check over it, arriving on `ch-arrive` from 0.8 on
   the base beat; `announceDone={false}` leaves the announcement to the caller.
@@ -46,8 +49,9 @@ Held items:     none
 
 ### Why
 
-- The owner picked option A of each (3 Dec 2026): "Undo toasts show their
-  countdown, and show when it is paused"; "the event editor opens at medium so
+- The owner picked option B of CB-1 and option A of CB-2 to CB-5 (3 Dec 2026):
+  "a ring around Undo empties as the 10 seconds run" (CB-1 was changed from A,
+  a bar, to B the same day); "the event editor opens at medium so
   the day it clashes with stays in view"; "the Save key turns into its own check
   when the save lands"; "holding a conversation shows a preview of it above its
   menu, without marking it read"; "holding a movable event presses it in, then

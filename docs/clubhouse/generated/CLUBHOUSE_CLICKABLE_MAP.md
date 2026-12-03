@@ -3186,7 +3186,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P000-050 514 `m.div` "{title} {{body}|} {{label}|} Dismi…" (onPointerDown)
 - CTL-P000-051 543 `button` "{label}" (button, onClick)
-- CTL-P000-052 557 `button` "Dismiss notification" (button, onClick)
+- CTL-P000-052 558 `button` "Dismiss notification" (button, onClick)
 
 ### `src/clubhouse/ui/WeekStrip.tsx`
 

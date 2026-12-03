@@ -535,30 +535,11 @@
   flex: none;
   color: #8fd1a9;
 }
-/* CB-1: an Undo toast's countdown (Toast.tsx ToastDrain), a 3px bar along its foot that drains toward its start over the
-   time left. Its width is a transform the toast's own clock drives (Web Animations), so it stops whenever the clock does;
-   held (a finger, a pointer, focus, the app in the background) it stands stronger, which is how the pause shows. Only the
-   opacity transitions, over the quick beat. Hidden from assistive tech: the title says the window, nothing ticks aloud. */
-.ch-toast {
-  position: relative;
-}
-.ch-toast__drain {
-  position: absolute;
-  right: 12px;
-  bottom: 3px;
-  left: 12px;
-  height: 3px;
-  border-radius: var(--ch-radius-full);
-  background: currentColor;
-  opacity: 0.32;
-  transform-origin: left center;
-  pointer-events: none;
-  transition: opacity var(--ch-dur-quick) var(--ch-ease-out);
-}
-.ch-toast__drain[data-ch-paused] {
-  opacity: 0.72;
-}
 .ch-toast__action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
   height: 26px;
   margin-left: auto;
   padding: 0 8px;
@@ -574,6 +555,35 @@
   .ch-toast__action:hover {
     background: rgb(255 255 255 / 0.14);
   }
+}
+/* CB-1 (owner pick B, 3 Dec 2026): an Undo key's countdown (Toast.tsx ToastRing), a 14px ring before its word that empties
+   over the time left, so the time sits on the key that stops it. There from the toast's first frame, so the key's width and
+   its name ("Undo") never change. The arc is a stroke-dashoffset the toast's own clock drives (Web Animations), so it stops
+   whenever the clock does; held (a finger, a pointer, focus, the app in the background) it stands brighter, which is how the
+   pause shows, and only that opacity transitions, over the quick beat. Hidden from assistive tech: nothing ticks aloud. */
+.ch-toast__ring {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  rotate: -90deg;
+  overflow: visible;
+}
+.ch-toast__ring circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.ch-toast__ring .ch-toast__ring-bg {
+  opacity: 0.22;
+}
+.ch-toast__ring .ch-toast__ring-fg {
+  stroke-dasharray: 100;
+  stroke-linecap: round;
+  opacity: 0.72;
+  transition: opacity var(--ch-dur-quick) var(--ch-ease-out);
+}
+.ch-toast__ring[data-ch-paused] .ch-toast__ring-fg {
+  opacity: 1;
 }
 /* A mouse can't swipe a toast away (CH-1614), so hover-capable devices get a ghost Dismiss X (Toast.tsx); touch shows it
    too (row 38), so a toast can be closed without knowing the swipe. */
