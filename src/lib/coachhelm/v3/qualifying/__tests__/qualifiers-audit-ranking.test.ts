@@ -68,8 +68,8 @@ describe('Q4: rounds owed respect best N, and nobody out of the field owes a rou
 
 describe('Q1: a coach’s correction overlays the round on the qualifier only', () => {
   const rows = [
-    { player_id: 'p', qualifier_round_number: 1, total_score: 80, score_to_par: 8 },
-    { player_id: 'p', qualifier_round_number: 2, total_score: 75, score_to_par: 3 },
+    { qualifier_id: 'q', player_id: 'p', qualifier_round_number: 1, total_score: 80, score_to_par: 8 },
+    { qualifier_id: 'q', player_id: 'p', qualifier_round_number: 2, total_score: 75, score_to_par: 3 },
   ];
   const fix = (round_number: number, total_score: number, corrected_at: string) => ({
     qualifier_id: 'q',
@@ -89,6 +89,7 @@ describe('Q1: a coach’s correction overlays the round on the qualifier only', 
   });
   it('a correction for an empty slot enters a round', () => {
     const out = applyScoreCorrections(rows, [fix(3, 74, '2026-12-01T10:00:00Z')], (c) => ({
+      qualifier_id: c.qualifier_id,
       player_id: c.player_id,
       qualifier_round_number: c.round_number,
       total_score: c.total_score,
@@ -97,8 +98,8 @@ describe('Q1: a coach’s correction overlays the round on the qualifier only', 
     expect(out).toHaveLength(3);
     expect(out[2]).toMatchObject({ qualifier_round_number: 3, total_score: 74, corrected_from: null });
   });
-  it('latestCorrections keys by player and round', () => {
-    expect([...latestCorrections([fix(1, 70, 'a'), fix(2, 71, 'a')]).keys()]).toEqual(['p:1', 'p:2']);
+  it('latestCorrections keys by qualifier, player and round', () => {
+    expect([...latestCorrections([fix(1, 70, 'a'), fix(2, 71, 'a')]).keys()]).toEqual(['q:p:1', 'q:p:2']);
   });
   it('only withdrawn and disqualified entries are out of the field', () => {
     expect(['entered', 'completed', null, 'withdrawn', 'disqualified'].map(entryOutOf)).toEqual([null, null, null, 'withdrawn', 'disqualified']);

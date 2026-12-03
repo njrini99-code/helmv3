@@ -26,7 +26,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/types/database';
 import { sendEmailNotification } from '@/lib/notifications/email';
-import { sendPushNotification } from '@/lib/notifications/push';
+import { sendPushNotification, type PushResult } from '@/lib/notifications/push';
 import { recordInAppNotification } from '@/lib/notifications/in-app';
 import type { QualifyingWorkspace, SelectionCandidate } from './types';
 import { allSettledReported } from '@/lib/settled-failures';
@@ -173,19 +173,23 @@ async function readPlayerUsers(supabase: Sb, playerIds: readonly string[]): Prom
   return new Map(data.map((p) => [p.id, p.user_id]));
 }
 
-/** A short notice to some players of a qualifier: push and the bell (no email: these follow a coach's action on the squad). */
+/**
+ * A short notice to some players of a qualifier: push and the bell (no email: these follow a coach's action on the squad).
+ * Resolves whether every player was told. Told means reached on at least one channel: the bell row was written, or a push
+ * reached a device. A player with no account, or reached on neither, makes it false, so the coach is asked to tell them.
+ * Throws when the players can't be read, or none of them has an account.
+ */
 async function noticeToPlayers(
   supabase: Sb,
   args: { qualifierId: string; qualifierName: string; playerIds: readonly string[]; title: string; body: string; kind: string; action: string },
-): Promise<void> {
-  if (!args.playerIds.length) return;
+): Promise<boolean> {
+  if (!args.playerIds.length) return true;
   const users = await readPlayerUsers(supabase, args.playerIds);
   const userIds = [...new Set([...users.values()].filter((id): id is string => Boolean(id)))];
   if (!userIds.length) throw new Error('players read: no accounts for these players');
   const data = { qualifierName: args.qualifierName, qualifierId: args.qualifierId, title: args.title, body: args.body };
-  await allSettledReported(
+  const [bell, ...pushes] = await allSettledReported(
     [
-      ...userIds.map((userId) => sendPushNotification('qualifier_updated', userId, data)),
       recordInAppNotification({
         userIds,
         type: 'event_reminder',
@@ -195,18 +199,26 @@ async function noticeToPlayers(
         data: { kind: args.kind, qualifier_id: args.qualifierId },
         context: args.action,
       }),
+      ...userIds.map((userId) => sendPushNotification('qualifier_updated', userId, data)),
     ],
     { action: args.action, featureArea: 'qualifiers', label: args.kind },
   );
+  const bellWritten = bell?.status === 'fulfilled' && bell.value === true;
+  // `delivered`, never `success`: an opted-out user, one with no device and a queued push all report success (push.ts).
+  const pushed = new Set(userIds.filter((_, i) => { const r = pushes[i]; return r?.status === 'fulfilled' && ((r.value as PushResult | undefined)?.delivered ?? 0) > 0; }));
+  return args.playerIds.every((playerId) => {
+    const userId = users.get(playerId);
+    return !!userId && (bellWritten || pushed.has(userId));
+  });
 }
 
 /**
  * Reopen squad (qualifiers audit 2026-12-02): the players who were on the confirmed squad are told it is being looked at
- * again, before anything changes for them. The confirm that follows tells everyone the outcome as usual. Throws when they
- * could not be reached, so the coach is told.
+ * again, before anything changes for them. The confirm that follows tells everyone the outcome as usual. Resolves false
+ * when any of them was not reached, and throws when they could not be read, so the coach is told either way.
  */
-export async function notifySquadReopened(supabase: Sb, args: { qualifierId: string; qualifierName: string; playerIds: readonly string[] }): Promise<void> {
-  await noticeToPlayers(supabase, {
+export async function notifySquadReopened(supabase: Sb, args: { qualifierId: string; qualifierName: string; playerIds: readonly string[] }): Promise<boolean> {
+  return noticeToPlayers(supabase, {
     ...args,
     title: 'Your coach is reviewing the squad',
     body: `${args.qualifierName}: the squad is being looked at again. You will hear when it is confirmed.`,
@@ -215,12 +227,12 @@ export async function notifySquadReopened(supabase: Sb, args: { qualifierId: str
   });
 }
 
-/** Q1: the player whose qualifier score a coach corrected is told, with the round. Throws when they could not be reached. */
+/** Q1: the player whose qualifier score a coach corrected is told, with the round. False when they were not reached. */
 export async function notifyScoreCorrected(
   supabase: Sb,
   args: { qualifierId: string; qualifierName: string; playerId: string; roundNumber: number; total: number },
-): Promise<void> {
-  await noticeToPlayers(supabase, {
+): Promise<boolean> {
+  return noticeToPlayers(supabase, {
     qualifierId: args.qualifierId,
     qualifierName: args.qualifierName,
     playerIds: [args.playerId],
