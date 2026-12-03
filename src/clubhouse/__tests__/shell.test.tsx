@@ -1251,6 +1251,49 @@ describe('Shell · phone form', () => {
   });
 });
 
+describe('Shell · demo pricing nudge', () => {
+  // DemoPricingNudge's session keys (components/demo/arm-nudge.ts).
+  const TOUR = 'golf_demo_tour';
+  const NUDGED = 'golf_demo_pricing_nudged';
+  // Eight taps, the nudge's click threshold, well inside its 30 second timer.
+  const tapEight = () =>
+    act(() => {
+      for (let i = 0; i < 8; i += 1) window.dispatchEvent(new Event('pointerdown'));
+    });
+  afterEach(() => {
+    window.sessionStorage.clear();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('a real account never gets the demo’s pricing nudge, even from a demo link, and the tab’s demo tour ends', () => {
+    // A demo visit earlier in this tab left its tour flag; now a real coach is signed in, on a link that still says demo.
+    window.sessionStorage.setItem(TOUR, '1');
+    window.history.replaceState(null, '', '/golf/dashboard?demo=1');
+    render(
+      <ClubhouseFrame userData={coach} shell={{ pendingJoinRequests: 2 }} pathname="/golf/dashboard" forceRebuilt>
+        <p>Page body</p>
+      </ClubhouseFrame>,
+    );
+    expect(window.sessionStorage.getItem(TOUR)).toBeNull();
+    tapEight();
+    expect(window.sessionStorage.getItem(NUDGED)).toBeNull();
+    expect(window.sessionStorage.getItem(TOUR)).toBeNull();
+  });
+
+  it('the shared demo coach’s session still arms it from the demo link, and eight taps fire it', () => {
+    window.history.replaceState(null, '', '/golf/dashboard?demo=1');
+    render(
+      <ClubhouseFrame userData={coach} shell={{ pendingJoinRequests: 2, demo: true }} pathname="/golf/dashboard" forceRebuilt>
+        <p>Page body</p>
+      </ClubhouseFrame>,
+    );
+    expect(window.sessionStorage.getItem(TOUR)).toBe('1');
+    expect(window.sessionStorage.getItem(NUDGED)).toBeNull();
+    tapEight();
+    expect(window.sessionStorage.getItem(NUDGED)).toBe('1');
+  });
+});
+
 describe('Shell · phone back', () => {
   it('CH-1906 the back gesture pops the top pushed screen; closing from the UI takes its entry back off', async () => {
     const start = window.history.length;

@@ -460,8 +460,9 @@ export function ImportResults({ open, onClose, data }: { open: boolean; onClose:
                       setText(ev.target.value);
                       setPasteEmpty(false);
                     }}
-                    // A table copied from a results page or a spreadsheet arrives with tabs between its columns.
-                    placeholder={'Pos\tPlayer\tTeam\tR1\tR2\tTotal\nT1\tAva Lindqvist\tDemo University\t70\t71\t141'}
+                    // A table copied from a results page or a spreadsheet arrives with tabs between its columns. The sample
+                    // row names no one: a hint is never a real or demo player's name.
+                    placeholder={'Pos\tPlayer\tTeam\tR1\tR2\tTotal\nT1\tPlayer name\tTeam name\t70\t71\t141'}
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}

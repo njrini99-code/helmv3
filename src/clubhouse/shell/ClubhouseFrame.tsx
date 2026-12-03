@@ -20,7 +20,7 @@ import type { ChShellData } from '../data/shell';
 import { useRouter } from 'next/navigation';
 import { useNavOnce } from '../lib/nav-once';
 import { DemoEnterTracker } from '@/components/demo/DemoEnterTracker';
-import { DemoPricingNudge } from '@/components/demo/DemoPricingNudge';
+import { DemoPricingNudge, endDemoTour } from '@/components/demo/DemoPricingNudge';
 import { activeNavItem, isAliased, isKnownDashboardPath, isPlayerRoundFlow, isRebuilt, isRebuiltDynamicChild, phoneFullScreen, phonePushedTop, routeLabel, withoutCoachParams } from './nav';
 import { Sidebar } from './Sidebar';
 import { RailToggle } from './RailToggle';
@@ -167,6 +167,12 @@ export function ClubhouseFrame({
   useChSignals({ enabled: shell.signals === true, role, teamId: userData.teamId ?? null, userId: userData.userId ?? null, pathname, search });
   // Arriving from the welcome or onboarding: the curtain holding the fold's last frame lifts now the frame is here.
   useEffect(() => liftHandoffCurtain(), []);
+  // The demo's pricing nudge is the shared demo coach's alone (the dashboard layout sets shell.demo). Any other account
+  // ends the tab's demo tour, so a demo visit earlier in this tab doesn't arm it for a real account signed in after.
+  const demo = shell.demo === true;
+  useEffect(() => {
+    if (!demo) endDemoTour();
+  }, [demo]);
   useReloadFromBackForwardCache();
   // A stored link to the screen already open, naming another item (the bell's `?conversation=` on Messages): the screen
   // mounts again for it, as it would arriving from elsewhere (relink.ts).
@@ -232,9 +238,10 @@ export function ClubhouseFrame({
                           <div className="ch-dock-spacer" aria-hidden="true" />
                         </div>
                       </div>
-                      {/* Nudge first: it reads ?demo=1 before the tracker strips it (DemoPricingNudge.tsx). */}
+                      {/* Nudge first: it reads ?demo=1 before the tracker strips it (DemoPricingNudge.tsx). Mounted for
+                          the demo coach's session only: ?demo=1 is a link anyone can open. */}
                       <Suspense fallback={null}>
-                        <DemoPricingNudge />
+                        {demo && <DemoPricingNudge />}
                         <DemoEnterTracker />
                       </Suspense>
                       <PhoneDock round={shell.roundInProgress ?? null} pathname={pathname} />
