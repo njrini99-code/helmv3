@@ -6332,7 +6332,7 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   opacity: 0;
   content: '';
   pointer-events: none;
-  transition: opacity var(--ch-dur-press) var(--ch-ease);
+  transition: opacity var(--ch-dur-press) var(--ch-ease-out);
 }
 .ch-hm-next.is-asking:has(> h2 .ch-hm-next__open[data-ch-pressed])::after {
   opacity: 0.38;
