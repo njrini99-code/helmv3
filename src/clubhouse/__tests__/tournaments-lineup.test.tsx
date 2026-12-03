@@ -37,10 +37,12 @@ describe('LineupBuilder', () => {
     expect(spot(1).value).toBe(fx.slots[0]!.playerId);
     expect(spot(5).value).toBe('');
     expect(c.textContent).toContain('4 of 5 set');
-    expect(c.querySelector('[data-ch-lineup-hint]')?.textContent).toBe('Fill every spot to publish (4 of 5 set).');
-    // Nothing to save yet, and Publish waits for the fifth spot.
+    // T3 (audit 2026-12-01 bug 9): four of five set covers the four who count, so a short-handed lineup publishes, with a
+    // warning, instead of waiting for the fifth spot.
+    expect(c.querySelector('[data-ch-lineup-hint]')).toBeNull();
+    expect(c.textContent).toContain('Short-handed: 4 of 5 spots set.');
     expect(screen.queryByRole('button', { name: 'Save draft' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Publish lineup' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Publish lineup' })).toBeEnabled();
   });
 
   it('shows each player’s form, a count-chance word only from six rounds, and the course record', () => {
@@ -187,7 +189,8 @@ describe.each([
     if (bar) {
       expect(bar.textContent).toContain('4 of 5 set');
       expect(within(bar as HTMLElement).getByRole('button', { name: 'Lock lineup' })).toBeEnabled();
-      expect(within(bar as HTMLElement).getByRole('button', { name: 'Publish lineup' })).toBeDisabled();
+      // T3: short-handed but every counting spot set, so Publish is on.
+      expect(within(bar as HTMLElement).getByRole('button', { name: 'Publish lineup' })).toBeEnabled();
     }
   });
 

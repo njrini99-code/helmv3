@@ -841,11 +841,56 @@ async function readPool(ctx: TourCtx, read: EventsRead, playerIds: readonly stri
       ...(link ? outStatus(link.pr.status) : {}),
     });
   }
+  // A linked card the player never submitted (the coach's hole-by-hole entry, an import): once its round is final it is the
+  // event's result, so it reaches Compare with its holes (audit 2026-12-01 bug 5). Stats still wait for the player's submit.
+  const pooled = new Set(out.map((o) => o.id));
+  const finished = (e: ChTourEvent, pr: ChTourEvent['playerRounds'][number]) => {
+    const round = e.rounds.find((x) => x.roundEventId === pr.roundEventId);
+    return !!round && !round.cancelled && (pr.trust === 'final' || pr.trust === 'official');
+  };
+  const openCards = read.events.flatMap((e) => e.playerRounds.filter((pr) => pr.roundId && !pooled.has(pr.roundId) && pr.total != null && finished(e, pr)).map((pr) => ({ e, pr })));
+  const cardHoles = openCards.length
+    ? await allIn<PoolHole>('poolHoles', openCards.map((c) => c.pr.roundId!), (chunk, from, to) =>
+        ctx.supabase.from('golf_holes').select('round_id, par, score, putts, gir, fairway_hit, penalty_strokes, sand_save').in('round_id', chunk).order('id', { ascending: true }).range(from, to),
+      )
+    : [];
+  for (const { e, pr } of openCards) {
+    const round = e.rounds.find((x) => x.roundEventId === pr.roundEventId)!;
+    if (round.date < since) continue;
+    const own = cardHoles.filter((h) => h.round_id === pr.roundId);
+    const course = read.courses[round.courseId];
+    const par = own.length === e.format.holes ? own.reduce((sum, h) => sum + h.par, 0) : round.par;
+    const fpr = fieldPerRound(e, pr.roundNumber);
+    out.push({
+      id: pr.roundId!,
+      playerId: pr.playerId,
+      date: round.date,
+      context: 'event',
+      eventId: e.id,
+      roundEventId: pr.roundEventId,
+      roundNumber: pr.roundNumber,
+      courseId: round.courseId,
+      holes: e.format.holes,
+      totalOnly: own.length === 0,
+      score: pr.total!,
+      par,
+      toPar: pr.total! - par,
+      vsRating: course?.rating != null ? Math.round(((pr.total! - (e.format.holes === 9 ? course.rating / 2 : course.rating)) / e.format.holes) * 18 * 10) / 10 : null,
+      vsField: fpr != null ? Math.round((pr.total! - fpr) * 10) / 10 : null,
+      counting: counting(e, pr),
+      individual: pr.role === 'individual',
+      sg: null,
+      stats: holeStats(own, { total_putts: null, total_penalties: null }),
+      trust: pr.trust,
+      ...outStatus(pr.status),
+    });
+  }
   // Entered tournament scores (no GolfHelm round): event rounds with totals only.
   for (const e of read.events) {
     for (const pr of e.playerRounds) {
       if (pr.roundId || pr.total == null || pr.source !== 'coach') continue;
       const round = e.rounds.find((x) => x.roundEventId === pr.roundEventId)!;
+      if (round.cancelled === 'washed_out') continue;
       const course = read.courses[round.courseId];
       const fpr = fieldPerRound(e, pr.roundNumber);
       out.push({
