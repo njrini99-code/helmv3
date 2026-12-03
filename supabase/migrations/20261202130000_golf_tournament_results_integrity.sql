@@ -41,8 +41,9 @@
 --      DELETE on golf_holes refuses the same two codes for a round linked to a
 --      final or cancelled tournament round or an official event (the app
 --      already refuses the same in tournaments-holes.ts, T4; the player's own
---      round was the one door left open). A hole written once Reopen round has
---      put the round back to live passes.
+--      round was the one door left open). The same trigger function guards
+--      golf_shots (both tables carry round_id). A hole or shot written once
+--      Reopen round has put the round back to live passes.
 --   4. Score notes are coach-only (bug 6, T13): a new table
 --      golf_tournament_score_notes (coach and admin read, coach writes) holds
 --      them; existing notes move there and golf_tournament_player_rounds.note
@@ -235,8 +236,8 @@ create trigger golf_tpr_b_note_private
 before insert or update on public.golf_tournament_player_rounds
 for each row execute function helm_private.tournament_score_note_private();
 
--- The linked GolfHelm round is the card: its holes freeze with the tournament
--- round (the same two refusals as the score freeze above).
+-- The linked GolfHelm round is the card: its holes and shots freeze with the
+-- tournament round (the same two refusals as the score freeze above).
 create or replace function helm_private.guard_tournament_linked_holes()
 returns trigger
 language plpgsql
@@ -279,6 +280,11 @@ from public, anon, authenticated;
 drop trigger if exists golf_holes_tournament_freeze on public.golf_holes;
 create trigger golf_holes_tournament_freeze
 before insert or update or delete on public.golf_holes
+for each row execute function helm_private.guard_tournament_linked_holes();
+
+drop trigger if exists golf_shots_tournament_freeze on public.golf_shots;
+create trigger golf_shots_tournament_freeze
+before insert or update or delete on public.golf_shots
 for each row execute function helm_private.guard_tournament_linked_holes();
 
 -- ── 2b. Round status: cancelled, and no lock for a cancelled round ───────────

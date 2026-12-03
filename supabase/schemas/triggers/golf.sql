@@ -271,3 +271,5 @@ CREATE CONSTRAINT TRIGGER "golf_tournaments_us_row" AFTER INSERT ON "public"."go
 
 -- P016 (HELD 20261202130000): the linked GolfHelm round is the card, so its holes freeze with a final or cancelled tournament round and with an official event.
 CREATE OR REPLACE TRIGGER "golf_holes_tournament_freeze" BEFORE INSERT OR DELETE OR UPDATE ON "public"."golf_holes" FOR EACH ROW EXECUTE FUNCTION "helm_private"."guard_tournament_linked_holes"();
+
+CREATE OR REPLACE TRIGGER "golf_shots_tournament_freeze" BEFORE INSERT OR DELETE OR UPDATE ON "public"."golf_shots" FOR EACH ROW EXECUTE FUNCTION "helm_private"."guard_tournament_linked_holes"();

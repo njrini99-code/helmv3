@@ -14,6 +14,7 @@
 
 set local lock_timeout = '3s';
 
+drop trigger if exists golf_shots_tournament_freeze on public.golf_shots;
 drop trigger if exists golf_holes_tournament_freeze on public.golf_holes;
 drop function if exists helm_private.guard_tournament_linked_holes();
 drop trigger if exists golf_tpr_a_freeze on public.golf_tournament_player_rounds;

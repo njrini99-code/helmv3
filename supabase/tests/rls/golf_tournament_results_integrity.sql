@@ -11,15 +11,15 @@
 -- are SECURITY DEFINER with search_path '' and not executable by authenticated;
 -- the player's linked GolfHelm round takes no hole write while the tournament
 -- round is final (round_closed) or the event is official (official), and takes
--- one again after Reopen round.
+-- one again after Reopen round; the same holds for its shots.
 --
 -- Plan: 2 structural + 2 create + 4 freeze and reopen + 4 cancelled/official
--- + 3 notes + 2 published snapshot + 4 linked holes = 21.
+-- + 3 notes + 2 published snapshot + 4 linked holes + 4 linked shots = 25.
 
 BEGIN;
 \ir _helpers.sql
 
-SELECT plan(21);
+SELECT plan(25);
 
 DO $$
 BEGIN
@@ -142,7 +142,7 @@ SELECT is(
 
 SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229001", "role": "authenticated"}';
 SELECT throws_ok(
-  $$UPDATE public.golf_tournament_player_rounds SET entered_total = 71 WHERE round_event_id = current_setting('tour.r1')::uuid$$,
+  $$UPDATE public.golf_tournament_player_rounds SET entered_total = 71 WHERE round_event_id = current_setting('tour.r1')::uuid AND player_id = '00000000-0000-0000-0000-000000229503'$$,
   'P0001', 'round_closed', 'a score on a final round cannot change'
 );
 -- The linked round's holes freeze with the tournament round (the player writes).
@@ -151,6 +151,11 @@ SELECT throws_ok(
   $$INSERT INTO public.golf_holes (round_id, hole_number, par, score)
     VALUES ('00000000-0000-0000-0000-000000229701', 1, 4, 5)$$,
   'P0001', 'round_closed', 'a hole on the linked round of a final tournament round is refused'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.golf_shots (round_id, hole_number, shot_number)
+    VALUES ('00000000-0000-0000-0000-000000229701', 1, 1)$$,
+  'P0001', 'round_closed', 'a shot on the linked round of a final tournament round is refused'
 );
 SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229001", "role": "authenticated"}';
 SELECT throws_ok(
@@ -162,7 +167,7 @@ SELECT lives_ok(
   'a reopen with a reason passes'
 );
 SELECT lives_ok(
-  $$UPDATE public.golf_tournament_player_rounds SET entered_total = 71 WHERE round_event_id = current_setting('tour.r1')::uuid$$,
+  $$UPDATE public.golf_tournament_player_rounds SET entered_total = 71 WHERE round_event_id = current_setting('tour.r1')::uuid AND player_id = '00000000-0000-0000-0000-000000229503'$$,
   'after the reopen the score can change'
 );
 SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229002", "role": "authenticated"}';
@@ -171,12 +176,21 @@ SELECT lives_ok(
     VALUES ('00000000-0000-0000-0000-000000229701', 1, 4, 5)$$,
   'after the reopen the linked round takes a hole again'
 );
+SELECT lives_ok(
+  $$INSERT INTO public.golf_shots (round_id, hole_number, shot_number)
+    VALUES ('00000000-0000-0000-0000-000000229701', 1, 1)$$,
+  'after the reopen the linked round takes a shot again'
+);
 SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229001", "role": "authenticated"}';
 SELECT public.golf_tournament_set_round_status(current_setting('tour.r1')::uuid, 'final', NULL);
 SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229002", "role": "authenticated"}';
 SELECT throws_ok(
   $$UPDATE public.golf_holes SET score = 4 WHERE round_id = '00000000-0000-0000-0000-000000229701'$$,
   'P0001', 'round_closed', 'a hole of the linked round cannot change once the round is final again'
+);
+SELECT throws_ok(
+  $$UPDATE public.golf_shots SET hole_number = 2 WHERE round_id = '00000000-0000-0000-0000-000000229701'$$,
+  'P0001', 'round_closed', 'a shot of the linked round cannot change once the round is final again'
 );
 SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229001", "role": "authenticated"}';
 
@@ -203,6 +217,10 @@ SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229002",
 SELECT throws_ok(
   $$DELETE FROM public.golf_holes WHERE round_id = '00000000-0000-0000-0000-000000229701'$$,
   'P0001', 'official', 'official results freeze the linked round''s holes too'
+);
+SELECT throws_ok(
+  $$DELETE FROM public.golf_shots WHERE round_id = '00000000-0000-0000-0000-000000229701'$$,
+  'P0001', 'official', 'official results freeze the linked round''s shots too'
 );
 
 SELECT * FROM finish();
