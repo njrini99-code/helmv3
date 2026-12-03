@@ -29,6 +29,9 @@ export interface ChPracticeEvent {
   allDay: boolean;
   /** The calendar's window in minutes, when the practice has an end: what "How long" offers when CoachHelm drafts it. */
   minutes?: number | null;
+  /** Its day and start on the team's wall clock (`YYYY-MM-DD`, `HH:mm`): New plan extends a practice to fit a longer plan (RULES R4). */
+  date?: string;
+  clock?: string;
 }
 
 export interface ChPracticeTile {
@@ -45,7 +48,10 @@ export interface ChPracticeUpNext {
   /** `min`: the block's length, so the card can draw the day to scale. */
   rows: Array<{ time: string; title: string; place: string; min?: number }>;
   /** The day's strip as the builder draws it: a stretch a block (a rotation's stations each their own), in its drill's kind. Left out, the card draws a stretch a row, plain. */
-  day?: Array<{ min: number; tone: 'skill' | 'random' | 'pressure' | 'plain' }>;
+  day?: Array<{ id?: string; min: number; tone: 'skill' | 'random' | 'pressure' | 'plain' }>;
+  /** The strip's ends, "2:00 PM" and "5:00 PM": the clock under the day. */
+  from?: string;
+  to?: string;
   /** Draft, Published or Updated; left out when the practice has no plan. */
   state?: ChPracticeState;
   planHref: string | null;
@@ -65,13 +71,23 @@ export interface ChPracticeHome {
   past: ChPracticeRow[];
   /** This and next week's practices without a plan, for New plan. */
   open: ChPracticeEvent[];
-  /** Plans to copy, newest first: their bodies stay on the server until picked. */
-  copies: Array<{ id: string; label: string }>;
-  /** The active roster, a new plan's players. */
+  /** Plans to copy, newest first: their bodies stay on the server until picked. Title, weekday and minutes pick and size the repeat (RULES R3 to R5). */
+  copies: Array<{ id: string; label: string; title?: string; weekday?: number; minutes?: number }>;
+  /** The active roster, a new plan's players, by last name: the order an even split deals them in (RULES R7). */
   roster: string[];
   firstRun: boolean;
   /** The team's zone: a practice New plan makes is on its wall clock (Q7). */
   zone: string;
+  /**
+   * How many of the team's plans this page read, of how many there are: Home reads the newest edits first, up to a cap, and
+   * says so when there are more (audit 1 Dec 2026: lists stopped at 200 unsaid). Left out, everything was read.
+   */
+  plansRead?: { shown: number; total: number };
+  /**
+   * CoachHelm's own switch for this coach and team, as the builder's helper reads it: New plan offers CoachHelm as a start only
+   * when it is on. Off when the switch can't be read; left out, off.
+   */
+  helperOn?: boolean;
 }
 
 export interface ChPlayerPracticeNext {
@@ -100,7 +116,9 @@ export interface ChBankDrill {
   area: string;
   kind: 'skill' | 'random' | 'pressure';
   minutes: number;
-  source: 'Your bank' | 'GolfHelm';
+  /** 'Archived': a team drill the plan still names after it left the bank. Its slot names it; the bank's lists never offer it (RULES R8). */
+  source: 'Your bank' | 'GolfHelm' | 'Archived';
+  archived?: boolean;
 }
 
 export interface ChBuilderData {
@@ -111,6 +129,8 @@ export interface ChBuilderData {
   status: 'draft' | 'published';
   /** Published with edits the players haven't got. */
   edited: boolean;
+  /** When the plan publishes itself (RULES F6); null when not scheduled, undefined when the database can't schedule yet. */
+  publishAt?: string | null;
   /** The version players have, for What changed on Republish. Null: not published, or it wouldn't read. */
   liveBody?: PlanBodyV2 | null;
   /** This practice is one of a series: moving it says only this one moves. */
@@ -138,4 +158,9 @@ export interface ChBuilderData {
   helperOn: boolean;
   /** What the helper's card leads with, from this request's reads; only what was read. */
   facts: Array<{ lead: string; text: string }>;
+  /**
+   * The load changed the stored plan: departed players taken off, or CoachHelm's reasoning lifted out of a player-facing note
+   * (audit 1 Dec 2026). The builder saves it at once, so a publish never re-checks the stored body that the save refuses.
+   */
+  repaired?: boolean;
 }

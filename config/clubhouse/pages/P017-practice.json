@@ -10,6 +10,7 @@
     "/golf/dashboard/practice/groups",
     "/golf/dashboard/practice/templates",
     "/golf/dashboard/practice/format",
+    "/golf/dashboard/practice/insights",
     "/golf/dashboard/practice/plan/[planId]",
     "/golf/dashboard/practice/plan/[planId]/edit",
     "/golf/dashboard/practice/print/[planId]"
@@ -49,6 +50,12 @@
       "audience": "coach",
       "name": "Templates",
       "coach": "src/clubhouse/screens/practice/LibraryPages.tsx#TemplatesPage"
+    },
+    {
+      "route": "/golf/dashboard/practice/insights",
+      "audience": "coach",
+      "name": "Insights and hours",
+      "coach": "src/clubhouse/screens/practice/InsightsPage.tsx#InsightsPage"
     },
     {
       "route": "/golf/dashboard/practice/format",
@@ -106,6 +113,11 @@
       "src/clubhouse/data/practice-library.ts",
       "src/clubhouse/data/practice-home-shape.ts",
       "src/clubhouse/data/practice-library-shape.ts",
+      "src/clubhouse/data/practice-insights.ts",
+      "src/clubhouse/data/practice-insights-shape.ts",
+      "src/clubhouse/styles/practice-insights.css",
+      "src/clubhouse/preview/PreviewPracticeInsights.tsx",
+      "src/clubhouse/preview/fixtures-practice-insights.ts",
       "src/clubhouse/preview/PreviewPracticeHome.tsx",
       "src/clubhouse/preview/PreviewPracticeOther.tsx",
       "src/clubhouse/preview/PreviewPracticePlan.tsx",
@@ -281,6 +293,33 @@
       ],
       "tests": [
         "src/clubhouse/screens/practice/__tests__/library-pages.test.tsx"
+      ]
+    },
+    {
+      "id": "ACT-P017-SCORE-FORMAT",
+      "label": "Set how a drill is scored",
+      "component": "src/clubhouse/screens/practice/ScoreFormatField.tsx",
+      "handler": "DrillScoring on a team drill's page",
+      "service": "src/app/golf/actions/practice-scores.ts#setDrillScoreFormat",
+      "data": [
+        "golf_team_drills"
+      ],
+      "tests": [
+        "src/app/golf/actions/__tests__/practice-scores.test.ts"
+      ]
+    },
+    {
+      "id": "ACT-P017-RECORD-SCORE",
+      "label": "Enter or clear a drill score",
+      "component": "src/clubhouse/screens/practice/ScoreEntry.tsx",
+      "handler": "RunScores in Run (coach) and PlayerScores on a player's plan",
+      "service": "src/app/golf/actions/practice-scores.ts#recordDrillScore",
+      "data": [
+        "golf_practice_drill_results"
+      ],
+      "tests": [
+        "src/clubhouse/screens/practice/__tests__/score-entry.test.tsx",
+        "src/app/golf/actions/__tests__/practice-scores.test.ts"
       ]
     },
     {

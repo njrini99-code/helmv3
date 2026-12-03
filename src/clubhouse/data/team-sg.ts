@@ -21,7 +21,7 @@ export function teamStrokesGainedOver(rounds: readonly ChRound[], playerIds: rea
 }
 
 /** The figure, and the rounds with their holes of the players it counts (what the measured-or-estimated split is taken over). */
-function teamSgRead(rounds: readonly ChRound[], playerIds: readonly string[], f: ChFilter, seasonStart: string): { figures: TeamSgFigures; counted: ChRound[] } {
+export function teamSgRead(rounds: readonly ChRound[], playerIds: readonly string[], f: ChFilter, seasonStart: string): { figures: TeamSgFigures; counted: ChRound[] } {
   const scoring = practiceCut(f) ? rounds.filter(countsForScoring) : [...rounds];
   const byPlayer = groupByPlayer(scoring);
   const window: ChRound[] = [];

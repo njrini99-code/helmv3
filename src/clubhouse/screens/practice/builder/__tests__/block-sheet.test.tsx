@@ -1,0 +1,174 @@
+import { LazyMotion, domAnimation } from 'motion/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+/**
+ * The block sheet's Cancel and Done (owner, 1 Dec 2026: "Cancel on the block sheet still saves", Builder.tsx:133 and :786). Every edit
+ * in the sheet is a draft: Done puts it in the plan, Cancel leaves the plan as it was, and a new block is in the plan only after Add.
+ */
+const room = vi.hoisted(() => ({ phone: true }));
+vi.mock('@/app/golf/actions/practice-plans', () => ({ savePracticePlan: vi.fn(), deletePracticePlan: vi.fn(), copyPlanBody: vi.fn(), recordPracticePlanOpen: vi.fn() }));
+vi.mock('@/app/golf/actions/coachhelm-practice-plans', () => ({ savePracticePlanDraft: vi.fn(), undoPracticePlanDraft: vi.fn(), listPlanFolders: async () => ({ folders: [] }) }));
+vi.mock('@/app/golf/actions/practice-publish', () => ({ publishPracticePlan: vi.fn() }));
+vi.mock('@/app/golf/actions/practice-library', () => ({ createTeamDrill: vi.fn() }));
+vi.mock('@/app/golf/actions/calendar-events', () => ({ updateGolfEvent: vi.fn() }));
+vi.mock('@/hooks/coachhelm/useCoachHelmChat', () => ({ useCoachHelmChat: () => ({ messages: [], busy: false, error: undefined, send: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn(), back: vi.fn() }), usePathname: () => '/golf/dashboard/practice', useSearchParams: () => new URLSearchParams() }));
+const haptic = vi.hoisted(() => vi.fn());
+vi.mock('../../../../lib/haptics', () => ({ haptic }));
+vi.mock('../../../../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSession: vi.fn() }));
+vi.mock('../../../../lib/use-phone', () => ({ useChPhone: () => room.phone, CH_PHONE_QUERY: '(max-width: 820px)' }));
+
+import type { ChBuilderData } from '../../../../data/practice-home-shape';
+import { ToastProvider } from '../../../../ui/Toast';
+import { Builder } from '../Builder';
+import { addBlock, emptyBody, makeBlock } from '../builder-model';
+
+const ROSTER = [
+  { id: '11111111-1111-4111-8111-111111111111', name: 'Ava Lind' },
+  { id: '22222222-2222-4222-8222-222222222222', name: 'Eli Brandt' },
+  { id: '33333333-3333-4333-8333-333333333333', name: 'Mia Cole' },
+];
+const base = emptyBody('Lakeside', ROSTER.map((r) => r.id), false);
+const data = (body = addBlock(base, makeBlock('team', base, 't'))): ChBuilderData => ({
+  planId: 'plan-1',
+  teamId: 'team-1',
+  eventId: 'event-1',
+  version: 4,
+  status: 'draft',
+  edited: false,
+  title: 'Thursday practice',
+  meta: 'Thu, Nov 5 · 2:00 to 5:00 PM',
+  dayWord: 'Thursday',
+  start: '2026-11-05T19:00:00Z',
+  end: '2026-11-05T22:00:00Z',
+  zone: 'America/New_York',
+  team: 'Demo',
+  coaches: ['Coach Lin'],
+  roster: ROSTER,
+  body,
+  why: {},
+  step: 'blocks',
+  drills: [],
+  helperOn: false,
+  facts: [],
+});
+const show = (d = data()) =>
+  render(
+    <LazyMotion features={domAnimation}>
+      <div className="ch-root" data-ui="clubhouse">
+        <ToastProvider>
+          <Builder data={d} />
+        </ToastProvider>
+      </div>
+    </LazyMotion>,
+  );
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    this.removeAttribute('open');
+  };
+});
+beforeEach(() => {
+  room.phone = true;
+  haptic.mockReset();
+  window.sessionStorage.clear();
+});
+afterEach(() => cleanup());
+
+const cards = () => within(screen.getByRole('list', { name: 'Blocks' })).queryAllByRole('listitem');
+const sheet = () => document.querySelector('dialog[open].ch-fsheet-dlg') as HTMLElement;
+const nameField = () => within(sheet()).getByRole('textbox', { name: 'Name', hidden: true }) as HTMLInputElement;
+const bar = (label: string) => within(sheet()).getByRole('button', { name: label, hidden: true });
+
+describe('the block sheet on a phone', () => {
+  it('Cancel leaves the block as it was, after asking whether to discard', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: /^2:00/ }));
+    fireEvent.change(nameField(), { target: { value: 'Lag putting' } });
+    fireEvent.click(bar('Cancel'));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes', hidden: true }));
+    expect(cards()[0]!.textContent).toContain('Warm-up');
+    expect(cards()[0]!.textContent).not.toContain('Lag putting');
+  });
+
+  it('Done puts the edit in the plan, with the success tap', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: /^2:00/ }));
+    fireEvent.change(nameField(), { target: { value: 'Lag putting' } });
+    fireEvent.click(bar('More, Length'));
+    // Nothing is in the plan while the sheet is open.
+    expect(cards()[0]!.textContent).toContain('Warm-up');
+    fireEvent.click(bar('Done'));
+    expect(cards()[0]!.textContent).toContain('Lag putting');
+    expect(cards()[0]!.textContent).toContain('20 min');
+    expect(haptic).toHaveBeenCalledWith('success');
+  });
+
+  it('a new block joins the plan only on Add, and Cancel adds nothing', () => {
+    show();
+    expect(cards()).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Add break block' }));
+    expect(within(sheet()).getByText('New break block')).toBeTruthy();
+    expect(cards()).toHaveLength(1);
+    fireEvent.click(bar('Cancel'));
+    expect(cards()).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Add break block' }));
+    fireEvent.click(bar('Add'));
+    expect(cards()).toHaveLength(2);
+    expect(cards()[1]!.textContent).toContain('Break');
+  });
+
+  it('a later Team block starts unnamed, and Add waits for a name', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Add team block' }));
+    expect(nameField().value).toBe('');
+    expect((bar('Add') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(nameField(), { target: { value: 'Film' } });
+    fireEvent.click(bar('Add'));
+    expect(cards()[1]!.textContent).toContain('Film');
+  });
+
+  it('R7: a Stations block in a plan with no groups offers the split, and it lands with Add', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Add stations block' }));
+    expect(within(sheet()).getByText(/No groups yet. Split your 3 players into 3 groups/)).toBeTruthy();
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Split into 3 groups', hidden: true }));
+    expect(within(sheet()).getByText(/3 groups rotate/)).toBeTruthy();
+    fireEvent.click(bar('Add'));
+    expect(cards()[1]!.textContent).toMatch(/3\sgroups/);
+  });
+
+  it('a Stations split that is cancelled leaves the plan with no groups', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Add stations block' }));
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Split into 3 groups', hidden: true }));
+    fireEvent.click(bar('Cancel'));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes', hidden: true }));
+    expect(cards()).toHaveLength(1);
+    fireEvent.click(screen.getByRole('radio', { name: 'Groups' }));
+    expect(screen.getByText(/No groups yet/)).toBeTruthy();
+  });
+
+  it('R8: a drill the bank no longer has is kept and said on its block', () => {
+    const team = { ...makeBlock('team', base, 't'), drill: { src: 'team' as const, id: 'gone' } };
+    show(data(addBlock(base, team)));
+    expect(cards()[0]!.textContent).toContain('Archived drill: restore or replace');
+  });
+});
+
+describe('on a desk', () => {
+  it('a new block is added through the same draft sheet, then opens in the inspector', () => {
+    room.phone = false;
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Add own work block' }));
+    const modal = document.querySelector('dialog[open]') as HTMLElement;
+    expect(cards()).toHaveLength(1);
+    fireEvent.click(within(modal).getByRole('button', { name: 'Add', hidden: true }));
+    expect(cards()).toHaveLength(2);
+    expect(within(screen.getByRole('complementary', { name: 'Inspector' })).getByRole('textbox', { name: 'Name' })).toHaveProperty('value', 'Own work');
+  });
+});
