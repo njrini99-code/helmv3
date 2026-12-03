@@ -24,7 +24,7 @@ import {
   SQUAD_FROZEN,
 } from '@/lib/coachhelm/v3/qualifying/service';
 import { notifyScoreCorrected } from '@/lib/coachhelm/v3/qualifying/player-notify';
-import { adjustmentStore, isAdjustmentStoreMissing, latestCorrections, type ScoreCorrection } from '@/lib/golf/qualifier-adjustments';
+import { adjustmentStore, correctionKey, isAdjustmentStoreMissing, latestCorrections, type ScoreCorrection } from '@/lib/golf/qualifier-adjustments';
 import type { QualifierSelectionState } from '@/lib/coachhelm/v3/qualifying/types';
 import { describeError } from '@/lib/utils/describe-error';
 
@@ -327,7 +327,10 @@ export type QualifierEntryStatus = 'entered' | 'withdrawn' | 'disqualified';
 /**
  * Q10: a player withdrew (WD) or was disqualified (DQ), with the coach's reason; or back in the field ('entered').
  * One call to `golf_set_qualifier_entry_status`, which checks the caller coaches the team, refuses while the squad is
- * confirmed or while the player holds a place on it, and writes the status and the reason together.
+ * confirmed or while the player is a coach's pick, and writes the status and the reason together. On a reopened squad a
+ * WD/DQ drops the player's stale place on score (top_score row) in the same transaction: that arrives when the held
+ * migration 20261203090200 is applied. Until then the function refuses a WD/DQ while the player holds any place on the
+ * squad (55000, its message passed through below), so this code is the same either way.
  */
 async function setQualifierEntryStatusImpl(qualifier_id: string, player_id: string, status: QualifierEntryStatus, reason: string | null): Promise<QualifyingActionResult> {
   try {
@@ -426,7 +429,7 @@ async function correctQualifierScoreImpl(input: QualifierScoreCorrectionInput): 
       return isAdjustmentStoreMissing(code) ? { ok: false, error: NOT_YET } : { ok: false, error: 'Couldn’t read the round just now. Please try again.' };
     }
     if (playedErr) return { ok: false, error: 'Couldn’t read the round just now. Please try again.' };
-    const latest = latestCorrections((prior ?? []) as ScoreCorrection[]).get(`${input.player_id}:${input.round_number}`);
+    const latest = latestCorrections((prior ?? []) as ScoreCorrection[]).get(correctionKey(input.qualifier_id, input.player_id, input.round_number));
     const previous_total = latest ? latest.total_score : (played?.[0]?.total_score ?? null);
 
     const { error: insErr } = await store.from('golf_qualifier_score_corrections').insert({
@@ -447,15 +450,17 @@ async function correctQualifierScoreImpl(input: QualifierScoreCorrectionInput): 
       return { ok: false, error: 'Internal error' };
     }
 
-    let notified = true;
+    // The correction stands either way; `notified` false asks the coach to tell the player (CH-09014).
+    let notified: boolean;
     try {
-      await notifyScoreCorrected(ctx.supabase, {
+      notified = await notifyScoreCorrected(ctx.supabase, {
         qualifierId: input.qualifier_id,
         qualifierName: q.name,
         playerId: input.player_id,
         roundNumber: input.round_number,
         total: input.total_score,
       });
+      if (!notified) await logServerError('correctQualifierScore notice reached neither the bell nor a device', { action: 'v3.qualifying.correctScore.notify', featureArea: 'qualifiers' });
     } catch (err) {
       notified = false;
       await logServerError(`correctQualifierScore notice failed: ${describeError(err)}`, { action: 'v3.qualifying.correctScore.notify', featureArea: 'qualifiers' });

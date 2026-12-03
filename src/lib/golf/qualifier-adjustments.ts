@@ -4,11 +4,13 @@ import { chunkIds } from '@/lib/supabase/chunk-ids';
 
 /**
  * What a coach changes on a qualifier's field after the players have played (qualifiers audit 2026-12-02), and the
- * staff-scoped names of entrants the roster read can't name. Three stores, all from migration 20261202090000 (held):
+ * staff-scoped names of entrants the roster read can't name. Three stores, all from migration 20261202090000 (applied
+ * to production 2026-12-03):
  *
  * - Entry status (Q10): `golf_qualifier_entries.status` is `withdrawn` (WD) or `disqualified` (DQ) for a player out of
  *   the field; anything else is in it. The status is the team's to see, as a tournament's WD is. Its reason is the
- *   coach's (`golf_qualifier_entry_reasons`), read by the team's coaches and the player it is about.
+ *   coach's (`golf_qualifier_entry_reasons`), read by the team's coaches and the player it is about. A WD/DQ on a
+ *   reopened squad that drops the player's place on score comes with the held migration 20261203090200.
  * - Score corrections (Q1): `golf_qualifier_score_corrections`, one row per correction, never edited. The latest one for
  *   a player's qualifier round replaces that round's strokes and to par on the qualifier's board (or enters a round that
  *   was never posted); the round itself is untouched, so the player's own stats and history stay as they played them.
@@ -46,16 +48,23 @@ export interface ScoreCorrection {
 
 /** A round row as the qualifier readers hold it. */
 export interface CorrectableRound {
+  /** The qualifier the round was played in: a correction lays only over its own qualifier's rounds. */
+  qualifier_id: string | null;
   player_id: string;
   qualifier_round_number: number | null;
   total_score: number | null;
   score_to_par: number | null;
 }
 
+/** One qualifier round of one player: the slot a correction replaces. Keyed by qualifier too, so a list read of many
+ * qualifiers never lays one qualifier's correction over the same player and round number in another. */
+export const correctionKey = (qualifierId: string | null, playerId: string, roundNumber: number): string => `${qualifierId}:${playerId}:${roundNumber}`;
+
 /**
- * Lay the latest correction for each player's qualifier round over the rounds read: the round in that slot takes the
- * corrected strokes and to par (`corrected_from` keeps what it had), and a slot with no round gets one made by `make`.
- * A second round in a corrected slot is left as it is (the slot rule counts the first). Pure; the input is not mutated.
+ * Lay the latest correction for each player's qualifier round over the rounds read: the round in that slot (same
+ * qualifier, player and round number) takes the corrected strokes and to par (`corrected_from` keeps what it had), and a
+ * slot with no round gets one made by `make`. A second round in a corrected slot is left as it is (the slot rule counts
+ * the first). Rounds of many qualifiers may be passed together. Pure; the input is not mutated.
  */
 export function applyScoreCorrections<R extends CorrectableRound>(
   rows: readonly R[],
@@ -67,7 +76,7 @@ export function applyScoreCorrections<R extends CorrectableRound>(
   const used = new Set<string>();
   const out: Array<R & { corrected_from?: number | null }> = rows.map((r) => {
     if (r.qualifier_round_number == null) return r;
-    const key = `${r.player_id}:${r.qualifier_round_number}`;
+    const key = correctionKey(r.qualifier_id, r.player_id, r.qualifier_round_number);
     const c = latest.get(key);
     if (!c || used.has(key)) return r;
     used.add(key);
@@ -77,11 +86,11 @@ export function applyScoreCorrections<R extends CorrectableRound>(
   return out;
 }
 
-/** The newest correction for each player and qualifier round, keyed `player:round`. */
+/** The newest correction for each qualifier, player and round, keyed by `correctionKey`. */
 export function latestCorrections(corrections: readonly ScoreCorrection[]): Map<string, ScoreCorrection> {
   const latest = new Map<string, ScoreCorrection>();
   for (const c of corrections) {
-    const key = `${c.player_id}:${c.round_number}`;
+    const key = correctionKey(c.qualifier_id, c.player_id, c.round_number);
     const had = latest.get(key);
     if (!had || had.corrected_at < c.corrected_at) latest.set(key, c);
   }

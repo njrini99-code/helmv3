@@ -5736,9 +5736,20 @@ BEGIN
   IF pg_catalog.char_length(v_reason) NOT BETWEEN 1 AND 300 THEN
     RAISE EXCEPTION 'Give a reason (up to 300 characters).' USING ERRCODE = '22023';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.golf_qualifier_selections s WHERE s.qualifier_id = p_qualifier_id AND s.player_id = p_player_id) THEN
+  -- A coach's pick is the coach's to take back first (Remove). A place on
+  -- score (top_score) is the board's: one left from a confirm the coach
+  -- reopened (the rows stay) or a tie place goes with the WD/DQ, here in the
+  -- same transaction; the next confirm writes the places from the board.
+  IF EXISTS (
+    SELECT 1 FROM public.golf_qualifier_selections s
+    WHERE s.qualifier_id = p_qualifier_id AND s.player_id = p_player_id
+      AND s.selection_type = 'coach_pick'
+  ) THEN
     RAISE EXCEPTION 'Take their place on the squad away first.' USING ERRCODE = '55000';
   END IF;
+  DELETE FROM public.golf_qualifier_selections s
+    WHERE s.qualifier_id = p_qualifier_id AND s.player_id = p_player_id
+      AND s.selection_type = 'top_score';
   UPDATE public.golf_qualifier_entries SET status = p_status WHERE qualifier_id = p_qualifier_id AND player_id = p_player_id;
   INSERT INTO public.golf_qualifier_entry_reasons (qualifier_id, player_id, team_id, status, reason, set_by, set_at)
     VALUES (p_qualifier_id, p_player_id, v_team, p_status, v_reason, auth.uid(), pg_catalog.now())
