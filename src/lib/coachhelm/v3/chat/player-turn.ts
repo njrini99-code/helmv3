@@ -9,7 +9,7 @@ import { logServerError } from '@/lib/server-error-logger';
 import { CoachContextError } from './context';
 import { turnContext } from './context/screen-context';
 import { anthropicModelClient, chatFeatures, PLAYER_MAX_STEPS, profileFor, promptTokens, turnCostUsd } from './engine/model';
-import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, type ChatErrorAction, type ChatEvent } from './engine/protocol';
+import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, type ChatEvent } from './engine/protocol';
 import { chatTurnResponse, type TurnSummary } from './engine/turn';
 import type { PlayerChatContext, ScreenLoaders } from './engine/tool';
 import { groundingCheck } from './grounding';
@@ -20,6 +20,7 @@ import { writeChatLedgerRow } from './ledger';
 import { readBucket, recordPlayerSpend } from './player-allowance';
 import { resolvePlayerChatContext } from './player-context';
 import { toolsFor } from './registry';
+import { describeTurnError } from './turn-error';
 
 /** The ledger's refusal of a player's row has been logged by this process. */
 let ledgerFaultSaid = false;
@@ -28,7 +29,6 @@ export const resetPlayerLedgerFault = (): void => {
   ledgerFaultSaid = false;
 };
 
-const describePlayerError = (): { message: string; action: ChatErrorAction } => ({ message: 'CoachHelm couldn’t finish that answer. Please try again.', action: 'retry' });
 
 /**
  * A player's turn, on the same runner as a coach's (the role comes from the session, never the request). Reads only:
@@ -125,7 +125,7 @@ export async function runPlayerTurn(
       requestSignal: signal,
       store: null,
       clientTurnId: body.clientTurnId,
-      describeError: describePlayerError,
+      describeError: describeTurnError,
       checkGrounding: groundingCheck,
       onFinished,
     },

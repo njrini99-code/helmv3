@@ -116,6 +116,7 @@ import { resetLedgerTasks } from '@/lib/coachhelm/v3/chat/ledger';
 import { recordSpend } from '@/lib/coachhelm/v3/llm/budget';
 import { CHAT_FEATURES, MissingModelKeyError, plainFeatures } from '@/lib/coachhelm/v3/chat/engine/model';
 import { cancelHeld } from '@/lib/coachhelm/v3/chat/undo-hold';
+import { TURN_ERROR_COPY } from '@/lib/coachhelm/v3/chat/turn-error';
 import { listConversations, resetSurfaceColumnCheck } from '@/lib/coachhelm/v3/chat/persistence';
 import { getRound } from '@/lib/coachhelm/v3/chat/readers-direct';
 import { turnMetaOf } from '@/lib/coachhelm/v3/chat/engine/protocol';
@@ -2103,12 +2104,33 @@ describe('a turn that does not finish', () => {
     expect(restored.at(-1)!.parts.map((p) => p.type)).toEqual(['data-turn-incomplete']);
   });
 
+  it('a fault only Helm can cure reads as unavailable with no retry, and says nothing of the provider (audit finding 3)', async () => {
+    const credit = 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing.';
+    script({ content: [], reject: Anthropic.APIError.generate(403, { type: 'error', error: { type: 'permission_error', message: credit } }, credit, new Headers()) });
+    const { events } = await ask('How is Avery scoring?');
+    const error = events.find((e) => e.type === 'error') as { message: string; action: string; kind: string };
+    expect(error).toMatchObject({ message: TURN_ERROR_COPY.unavailable, action: 'none', kind: 'model' });
+    expect(JSON.stringify(events)).not.toMatch(/credit|Anthropic|Billing/);
+    // The detail stays in the log, for the operator.
+    expect(h.logServerError.mock.calls.some((c) => /out of credit/.test(String((c as unknown[])[0])))).toBe(true);
+  });
+
+  it('every model call is given a deadline under the route cap, and one that runs out is a retryable sentence (audit finding 16)', async () => {
+    const fake = script({ content: [text('Avery is averaging')], fail: new Anthropic.APIUserAbortError() });
+    const { events } = await ask('How is Avery scoring?');
+    expect(fake.timeouts).toHaveLength(1);
+    expect(fake.timeouts[0]).toBeGreaterThan(0);
+    expect(fake.timeouts[0]).toBeLessThanOrEqual(90_000);
+    expect(events.find((e) => e.type === 'error')).toMatchObject({ message: TURN_ERROR_COPY.timeout, action: 'retry', kind: 'model' });
+    expect(done(events)?.status).toBe('failed');
+  });
+
   it('a missing API key is a clear, logged sentence, not a crash', async () => {
     h.modelFactory = () => {
       throw new MissingModelKeyError();
     };
     const { events } = await ask('How is Avery scoring?');
-    expect((events.find((e) => e.type === 'error') as { message: string }).message).toContain('not set up on this server');
+    expect((events.find((e) => e.type === 'error') as { message: string }).message).toBe(TURN_ERROR_COPY.unavailable);
     expect(done(events)?.status).toBe('failed');
     expect(h.logServerError.mock.calls.some((c) => String((c as unknown[])[0]).includes('ANTHROPIC_API_KEY'))).toBe(true);
   });

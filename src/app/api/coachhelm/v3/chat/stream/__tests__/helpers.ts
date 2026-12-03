@@ -215,14 +215,19 @@ export interface ScriptedStep {
 
 export interface FakeModel extends ModelClient {
   requests: ModelRequest[];
+  /** The `timeoutMs` each call was given, in order. */
+  timeouts: Array<number | undefined>;
 }
 
 /** Each call takes the next step. Text blocks are streamed a few characters at a time, thinking never is. */
 export function fakeModel(steps: Array<ScriptedStep | ((request: ModelRequest) => ScriptedStep)>): FakeModel {
   const requests: ModelRequest[] = [];
+  const timeouts: Array<number | undefined> = [];
   return {
     requests,
-    stream(request, { signal }): ModelStream {
+    timeouts,
+    stream(request, { signal, timeoutMs }): ModelStream {
+      timeouts.push(timeoutMs);
       requests.push(JSON.parse(JSON.stringify(request)) as ModelRequest);
       const next = steps.shift();
       if (!next) throw new Error('the scripted model was called more times than the test scripted');

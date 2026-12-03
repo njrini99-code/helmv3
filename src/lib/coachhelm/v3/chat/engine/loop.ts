@@ -17,7 +17,7 @@
 import { logServerError } from '@/lib/server-error-logger';
 import { CoachContextError } from '../context';
 import type { ToolEnvelope } from '../provenance';
-import { addUsage, buildModelRequest, groupToDrop, isModelApiError, isRejectedRequest, rejectionOf, withoutGroup, type ChatFeatures, type FeatureGroup, type ModelRejection, type ModelClient, type ModelMessage, type ModelProfile, type ModelResponse, type SearchResultBlock, type SystemPrompt, type ToolResultBlock, type ToolUseBlock, type UsageTotals } from './model';
+import { addUsage, buildModelRequest, groupToDrop, isModelApiError, isRejectedRequest, MODEL_CALL_MIN_MS, MODEL_CALL_TIMEOUT_MS, rejectionOf, withoutGroup, type ChatFeatures, type FeatureGroup, type ModelRejection, type ModelClient, type ModelMessage, type ModelProfile, type ModelResponse, type SearchResultBlock, type SystemPrompt, type ToolResultBlock, type ToolUseBlock, type UsageTotals } from './model';
 import { partialInput } from './draft';
 import { COMPUTED_PART, eventForPart, type ChatComputed, type ChatEvent, type ChatStep, type ChatStepSubject } from './protocol';
 import { countOfEnvelope, doneLabelOf, playersCovered, stepKindOf, subjectFields, subjectsDeclared, subjectsOfEnvelope, subjectsOfInput, withSubjects } from './steps';
@@ -90,6 +90,8 @@ export interface LoopDeps {
   tasks: TaskDeps | null;
   maxSteps: number;
   signal: AbortSignal;
+  /** When the turn must be over (epoch ms). Each model call is given the time left, up to `MODEL_CALL_TIMEOUT_MS`. */
+  deadlineAt?: number;
   emit: (event: ChatEvent) => void;
 }
 
@@ -268,7 +270,8 @@ async function streamOnce(deps: LoopDeps, state: LoopState, answerOnly: boolean)
     try {
       // The server's own word for the wait before the first event of a model call.
       deps.emit({ type: 'phase', phase: 'thinking' });
-      const stream = deps.model.stream(request, { signal: deps.signal });
+      const left = deps.deadlineAt === undefined ? MODEL_CALL_TIMEOUT_MS : deps.deadlineAt - Date.now();
+      const stream = deps.model.stream(request, { signal: deps.signal, timeoutMs: Math.max(MODEL_CALL_MIN_MS, Math.min(MODEL_CALL_TIMEOUT_MS, left)) });
       for await (const event of stream) {
         if (event.type === 'content_block_start') {
           // The model's own code, in Anthropic's sandbox: one progress row from the moment it starts until its result is back, with the

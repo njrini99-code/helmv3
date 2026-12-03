@@ -39,7 +39,7 @@ import { CoachContextError, resolveCoachChatContext, type CoachChatContext } fro
 import { firstTurnNotes, readStandingNotes, toneSentence } from '@/lib/coachhelm/v3/chat/context/notes';
 import { turnContext } from '@/lib/coachhelm/v3/chat/context/screen-context';
 import { CHAT_MAX_STEPS, MissingModelKeyError, anthropicModelClient, callPromptTokens, chatFeatures, onLongCard, profileFor, promptTokens, turnCostUsd, type UsageTotals } from '@/lib/coachhelm/v3/chat/engine/model';
-import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, eventsForStoredParts, pendingDecisionKeys, type ChatErrorAction, type ChatErrorKind, type ChatEvent, type ChatScreenEcho } from '@/lib/coachhelm/v3/chat/engine/protocol';
+import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, eventsForStoredParts, pendingDecisionKeys, type ChatErrorKind, type ChatEvent, type ChatScreenEcho } from '@/lib/coachhelm/v3/chat/engine/protocol';
 import { loadConversation, type LoadedConversation, type TurnRow } from '@/lib/coachhelm/v3/chat/engine/store';
 import { chatTurnResponse, type TurnInput, type TurnSummary } from '@/lib/coachhelm/v3/chat/engine/turn';
 import type { ChatSurface, ScreenLoaders } from '@/lib/coachhelm/v3/chat/engine/tool';
@@ -49,6 +49,7 @@ import { instructionBlocks } from '@/lib/coachhelm/v3/chat/instructions';
 import { createConversation, getConversation, touchConversation, upsertUserTurn } from '@/lib/coachhelm/v3/chat/persistence';
 import { runPlayerTurn } from '@/lib/coachhelm/v3/chat/player-turn';
 import { toolsFor } from '@/lib/coachhelm/v3/chat/registry';
+import { describeTurnError } from '@/lib/coachhelm/v3/chat/turn-error';
 import { sweepHeld } from '@/lib/coachhelm/v3/chat/undo-hold';
 import { checkBudget, recordSpend } from '@/lib/coachhelm/v3/llm/budget';
 import { buildChatLlmCallRow } from '@/lib/coachhelm/v3/llm/chat-call-row';
@@ -198,21 +199,6 @@ function lastUserText(messages: unknown[] | undefined): string | null {
     .join('')
     .trim();
   return text ? text.slice(0, 8000) : null;
-}
-
-const GENERIC_FAILURE = 'Something went wrong while answering. Please try again.';
-const MISSING_KEY = 'CoachHelm is not set up on this server yet. Please tell support: the AI key is missing.';
-
-/**
- * What the coach is told when a turn fails. An upstream error can carry provider internals or echo prompt text, neither
- * of which belongs in a browser, so the sentence comes from one shared classifier (the schedule importer and the Bridge
- * use the same one) or is the generic line.
- */
-function describeTurnError(error: unknown): { message: string; action: ChatErrorAction; kind: ChatErrorKind } {
-  if (error instanceof MissingModelKeyError) return { message: MISSING_KEY, action: 'none', kind: 'model' };
-  const fault = classifyProviderFault(error);
-  if (fault) return { message: fault.summary, action: 'retry', kind: 'model' };
-  return { message: GENERIC_FAILURE, action: 'retry', kind: 'model' };
 }
 
 /** A refused request: a sentence, and the kind the screen picks its notice by (`ChatErrorKind`). */
