@@ -12529,6 +12529,16 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/shell/BootPaintCue.tsx",
+      "group": "shell",
+      "exports": [
+        "BootPaintCue"
+      ],
+      "styles": [],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/shell/BootSkeleton.tsx",
       "group": "shell",
       "exports": [
