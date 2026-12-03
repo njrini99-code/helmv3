@@ -3,6 +3,8 @@ import type { ChNavItem } from './nav';
 
 // A leaf module: section-switch.tsx needs this and must not import Sidebar.tsx
 // (Sidebar > Dock > phone-chrome > section-switch would close a runtime cycle).
+// CH-1212: `badges` are NotificationBadgeProvider's counts, which hold a count whose read failed at the value it last
+// showed; this draws them as given, so a failed read never takes a badge away.
 export function badgeCount(
   item: ChNavItem,
   badges: { messages: number; announcements: number; tasks: number; travel: number },

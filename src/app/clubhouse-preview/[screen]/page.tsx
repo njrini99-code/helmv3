@@ -96,6 +96,7 @@ import { Calendar } from '@/clubhouse/screens/calendar/Calendar';
 import { CalendarSkeleton } from '@/clubhouse/screens/calendar/CalendarSkeleton';
 import {
   PREVIEW_CALENDAR,
+  PREVIEW_CALENDAR_DENSE,
   PREVIEW_CALENDAR_EMPTY,
   PREVIEW_CALENDAR_FIRST,
   PREVIEW_CALENDAR_FAILED,
@@ -130,15 +131,14 @@ import { RecruitingNoTeam } from '@/clubhouse/screens/recruiting/RecruitingNoTea
 import { RecruitingSkeleton } from '@/clubhouse/screens/recruiting/RecruitingSkeleton';
 import { PREVIEW_RECRUITING, PREVIEW_RECRUITING_EMPTY, PREVIEW_RECRUITING_FAILED } from '@/clubhouse/preview/fixtures-recruiting';
 import '@/clubhouse/styles/recruiting.css';
-import { CoachHelmSkeleton } from '@/clubhouse/screens/coachhelm/CoachHelmSkeleton';
 import { PreviewAsk } from '@/clubhouse/preview/PreviewAsk';
 import { PreviewChatCapabilities } from '@/clubhouse/preview/PreviewChatCapabilities';
 import { PreviewCoachHelmViews } from '@/clubhouse/preview/PreviewCoachHelmViews';
 import { PreviewCoachHelmCoachPlayer } from '@/clubhouse/preview/PreviewCoachHelmCoachPlayer';
 import { PREVIEW_TRACK_RECORD, PREVIEW_TRACK_RECORD_EARLY, PREVIEW_TRACK_RECORD_EMPTY, PREVIEW_TRACK_RECORD_UNAVAILABLE, trackLoad } from '@/clubhouse/preview/fixtures-coachhelm-track';
-import { TrackRecord } from '@/clubhouse/screens/coachhelm/views/TrackRecord';
+import { TrackRecord, TrackRecordSkeleton } from '@/clubhouse/screens/coachhelm/views/TrackRecord';
 import { PREVIEW_MONDAY_BRIEF, PREVIEW_MONDAY_BRIEF_EMPTY } from '@/clubhouse/preview/fixtures-coachhelm-brief';
-import { MondayBrief } from '@/clubhouse/screens/coachhelm/views/MondayBrief';
+import { MondayBrief, MondayBriefSkeleton } from '@/clubhouse/screens/coachhelm/views/MondayBrief';
 import '@/clubhouse/styles/coachhelm.css';
 import '@/clubhouse/styles/coachhelm-ask.css';
 import '@/clubhouse/styles/coachhelm-views.css';
@@ -185,13 +185,13 @@ import { ChClockProvider } from '@/clubhouse/lib/use-clock';
  *   /clubhouse-preview/team-rounds ?state=earlier | empty | failed | rosterfailed | noroster | loading   (the coach's Team rounds; earlier: rounds from before this season)
  *   /clubhouse-preview/round ?state=coach | noshots | noholes | total | holebyhole | nosg | failed | notfound | loading, &from=rounds   (a round's review; from=rounds: opened from Team rounds, so a coach's; failed: CH-11206, notfound: CH-11307)
  *   /clubhouse-preview/classes ?state=clear | empty | failed | partial | mixed | noteam | loading | failwrites | failsync | read-notschedule | read-fault | read-none | read-warn   (Jonah)
- *   /clubhouse-preview/setup ?state=failcourses | failtees | failholes | failstart | noqualifiers | qualifiersfailed   (new round)
+ *   /clubhouse-preview/setup ?state=failcourses | failtees | failholes | failstart | noqualifiers | qualifiersfailed | loading   (new round; loading: CH-11407)
  *   /clubhouse-preview/track ?state=approach | chip | putt | holed | checkpointfail | last | meters | exit | card | summary | submitting | posted | submitfail | saved | phone | saving | retrying   (the shot screen; the last four fake the round's save line, CH-11901)
  *   /clubhouse-preview/roster ?state=early | long | big | norequests | onerequest (the lane's flag on, the default here; &crh=0 for main) | empty | failed | partial | availability | helm-failed | helm-off | invite-email | loading   (helm-: the panel's CoachHelm counts didn't load, or CoachHelm is off; invite-email: email invites are on, open the sheet with &invite=1)
  *   /clubhouse-preview/roster-player ?state=empty | failed | noteam | loading   (the player's read-only roster; Theo)
  *   /clubhouse-preview/stats  ?state=empty | failed | partial | noteam | crash | loading | filtered | nomatch | earlyfilter | nines | last20 | demo | totalsonly   (the round filter: a filter on, none matching, two rounds, nine-hole rounds in; Last 20; totalsonly: every round posted as a total, no shots)
  *   /clubhouse-preview/player ?state=failed | early | self | filtered | nomatch | nines | totalsonly | loading | readsfailed | readsoff | denied | denied-self   (reads: Game detail's CoachHelm count lines; denied: a coach's link to a player not on the team, denied-self: a player off the roster)
- *   /clubhouse-preview/calendar ?state=empty | firstrun | failed | partial | planfailed | noteam | loading, &view=, &date=, &event=   (planfailed: the practices' plans didn't read, CH-6290; open &event=e3)
+ *   /clubhouse-preview/calendar ?state=empty | firstrun | failed | partial | planfailed | dense | noteam | loading, &view=, &date=, &event=   (planfailed: the practices' plans didn't read, CH-6290; open &event=e3; dense: a full roster's classes under the week's events, P1-13)
  *   /clubhouse-preview/calendar-player ?state=noteam   (Jonah's calendar; &view=, &date=, &event= as the coach's)
  *   /clubhouse-preview/messages ?state=empty | rail | failed | noteam | thread-failed | loading | loading-route | files-failed | add-failed | ann-failed | empty-ann-failed   (empty-ann-failed: no conversations and the announcements read failed; the inbox stays with its notice, GAP-S-01)
  *   /clubhouse-preview/settings ?state=player | noteam | failed | partial | assistant | failwrites | loading, &section=
@@ -517,9 +517,9 @@ export default async function ClubhousePreview({
             initialEvent={event}
             initialNew={isNew === '1'}
             data={{
-              ...(state === 'empty' ? PREVIEW_CALENDAR_EMPTY : state === 'firstrun' ? PREVIEW_CALENDAR_FIRST : state === 'failed' ? PREVIEW_CALENDAR_FAILED : state === 'partial' ? PREVIEW_CALENDAR_PARTIAL : state === 'planfailed' ? PREVIEW_CALENDAR_PLAN_FAILED : PREVIEW_CALENDAR),
+              ...(state === 'empty' ? PREVIEW_CALENDAR_EMPTY : state === 'firstrun' ? PREVIEW_CALENDAR_FIRST : state === 'failed' ? PREVIEW_CALENDAR_FAILED : state === 'partial' ? PREVIEW_CALENDAR_PARTIAL : state === 'planfailed' ? PREVIEW_CALENDAR_PLAN_FAILED : state === 'dense' ? PREVIEW_CALENDAR_DENSE : PREVIEW_CALENDAR),
               view: calView,
-              anchor: date ?? PREVIEW_CALENDAR.anchor,
+              anchor: date ?? (state === 'dense' ? PREVIEW_CALENDAR_DENSE.anchor : PREVIEW_CALENDAR.anchor),
             }}
           />
         ),
@@ -689,7 +689,7 @@ export default async function ClubhousePreview({
       path: '/golf/dashboard/coachhelm',
       node:
         state === 'loading' ? (
-          <CoachHelmSkeleton view="coach" />
+          <TrackRecordSkeleton />
         ) : state === 'failed' ? (
           <TrackRecord load={{ status: 'failed' }} />
         ) : state === 'off' ? (
@@ -702,7 +702,7 @@ export default async function ClubhousePreview({
       path: '/golf/dashboard/coachhelm',
       node:
         state === 'loading' ? (
-          <CoachHelmSkeleton view="coach" />
+          <MondayBriefSkeleton />
         ) : state === 'failed' ? (
           <MondayBrief load={{ status: 'failed' }} />
         ) : state === 'off' ? (

@@ -19,6 +19,7 @@ import { PhoneIconAction } from '../../ui/PhoneBar';
 import { Segmented } from '../../ui/Segmented';
 import { Switch } from '../../ui/Switch';
 import { DrillDiagram, diagramFor, type DrillDiagramKind } from './PrintDiagram';
+import { PAPER } from './paper';
 
 export interface PrintDrill {
   name: string;
@@ -40,8 +41,6 @@ interface PrintPage {
   node: (at: { n: number; of: number; qr: string | null }) => ReactNode;
 }
 
-/** US Letter, portrait: every piece prints on it (a landscape sheet cannot be promised in Safari; see `.ch-prt-page--tall` in practice.css). */
-const PAPER = { w: 816, h: 1056 };
 /** Two rows of two. A drill with its diagram and scoring is about 3.4in tall, so a third row ran onto a second sheet (seen in the paginated render). */
 const DRILLS_PER_PAGE = 4;
 const WORDS: Record<number, string> = { 5: 'Five', 10: 'Ten', 12: 'Twelve', 15: 'Fifteen', 20: 'Twenty', 25: 'Twenty-five', 30: 'Thirty' };

@@ -342,7 +342,7 @@
     "item": 18,
     "name": "REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED",
     "chCode": "CH-1005",
-    "meaning": "Report a problem (CH-1912) didn't send: Sentry refused it, didn't answer in 12 seconds, or isn't there, or the device is offline",
+    "meaning": "Report a problem (CH-1912) didn't send: neither Sentry nor the owners' email took it (refused, not answered in 12 seconds, or not set up), or the device is offline",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
@@ -365,6 +365,17 @@
     "name": "SOMETHING_ON_THE_PAGE_FAILS_AND_NOTHING",
     "chCode": "CH-1955",
     "meaning": "Something on the page fails and nothing catches it (an error in a tap handler, a timer or a promise), while the page stays on screen",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
+    "id": 10621,
+    "page": "P001",
+    "category": 6,
+    "item": 21,
+    "name": "A_PLAYERS_BADGE_COUNT_DOESNT_READ",
+    "chCode": "CH-1212",
+    "meaning": "A badge count doesn't read (a player's announcements, tasks, travel, messages or calendar notifications; a coach's calendar notifications)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
@@ -1574,7 +1585,7 @@
     "item": 7,
     "name": "A_COACH_WITH_NO_ACTIVE_TEAM",
     "chCode": "CH-2307",
-    "meaning": "A coach with no active team",
+    "meaning": "A coach with no active team (a team read that fails is the route's error view with Try again instead, 20802)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -1596,7 +1607,7 @@
     "item": 9,
     "name": "NOTHING_ON_THE_CALENDAR_AHEAD",
     "chCode": "CH-2309",
-    "meaning": "Nothing on the calendar ahead, this week or after it: no event and no trip (phone). A player: \"Your coach’s practices and events will show here with a countdown.\", no quick adds",
+    "meaning": "Nothing on the calendar ahead, this week or after it: no event and no trip, and every read behind that answered (the trips and the events after the week too; else CH-2223) (phone). A player: \"Your coach’s practices and events will show here with a countdown.\", no quick adds",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -1629,7 +1640,7 @@
     "item": 12,
     "name": "A_NEW_PLAYER_NO_ROUNDS_NOTHING_ON",
     "chCode": "CH-2312",
-    "meaning": "A new player: no rounds, every read answered (v2 first-run, D-71)",
+    "meaning": "A new player: no rounds, every read answered (v2 first-run, D-71). \"No rounds\" is the rounds read itself, nines included: a player with only nines has posted (CH-2317)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -1685,6 +1696,17 @@
     "name": "NOTHING_LEFT_THIS_WEEK_BUT_AN_EVENT",
     "chCode": "CH-2316",
     "meaning": "Nothing left this week, but an event or a trip after it (F-0006; a player is not told of a meeting past the loaded week)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20418,
+    "page": "P002",
+    "category": 4,
+    "item": 18,
+    "name": "THE_PLAYER_HAS_POSTED_ROUNDS_NONE_OF",
+    "chCode": "CH-2317",
+    "meaning": "The player has posted rounds, none of them 18 holes (nines; player Home)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -2061,6 +2083,61 @@
     "name": "THE_CLASS_DAY_DIDNT_LOAD_WHEN_THE",
     "chCode": "CH-2270",
     "meaning": "The class day didn't load when the In class now sheet is open (the Home line is hidden while the read is in error)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20627,
+    "page": "P002",
+    "category": 6,
+    "item": 27,
+    "name": "A_LIVE_READ_FAILS_WITH_NOTHING_ON",
+    "chCode": "CH-2222",
+    "meaning": "A live read fails with nothing on screen to keep (coach Home's Live now, the player's own round and teammates; the same card is Team rounds' Live now band and a qualifier's On the course)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20628,
+    "page": "P002",
+    "category": 6,
+    "item": 28,
+    "name": "NOTHING_LEFT_THIS_WEEK_AND_THE_TEAMS",
+    "chCode": "CH-2223",
+    "meaning": "Nothing left this week, and the team's trips or the events after the week don't load (phone, both roles)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20629,
+    "page": "P002",
+    "category": 6,
+    "item": 29,
+    "name": "THE_SCHEDULE_CHANGES_DONT_LOAD",
+    "chCode": "CH-2224",
+    "meaning": "The schedule changes don't load (\"Since you last looked\", phone, both roles)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20630,
+    "page": "P002",
+    "category": 6,
+    "item": 30,
+    "name": "WHAT_THE_COACH_IS_WAITING_ON_DOESNT",
+    "chCode": "CH-2225",
+    "meaning": "What the coach is waiting on doesn't load (player Home, \"From your coach\")",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20631,
+    "page": "P002",
+    "category": 6,
+    "item": 31,
+    "name": "THE_PLAYERS_LIVE_READ_FAILS_AND_THIS",
+    "chCode": "CH-2226",
+    "meaning": "The player's live read fails and this device holds their round in progress (round entry's own copy of unsent shots, saved in the last 12 hours, not one waiting to be submitted)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -4602,7 +4679,7 @@
     "item": 13,
     "name": "NO_TEE_SHOTS_OR_APPROACHES_WITH_A",
     "chCode": "CH-5315",
-    "meaning": "No tee shots or approaches with a finish are logged in the window",
+    "meaning": "No tee shots or approaches with a finish are logged in the window (a read that failed is CH-5212)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/stats-player.md"
   },
@@ -4934,7 +5011,7 @@
     "item": 17,
     "name": "THE_SPRAY_READ_THROWS",
     "chCode": "CH-5212",
-    "meaning": "The spray read throws",
+    "meaning": "The spray read fails: it throws, or the action answers that it failed (no access, a query error or a throw inside it)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/stats-player.md"
   },
@@ -5023,6 +5100,17 @@
     "name": "COACHHELMS_READS_DONT_LOAD_FOR_GAME_DETAIL",
     "chCode": "CH-5215",
     "meaning": "CoachHelm's reads don't load for Game detail (the gate, the visible reads, the player's dismissals or the newest rounds)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/stats-player.md"
+  },
+  {
+    "id": 50626,
+    "page": "P005",
+    "category": 6,
+    "item": 26,
+    "name": "A_COACHS_VIEW_THE_TEAMS_LIST_DOESNT",
+    "chCode": "CH-5216",
+    "meaning": "A coach's view: the team's list (`golf_team_members`) doesn't load, so the rest of the team is unknown",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/stats-player.md"
   },
@@ -6673,6 +6761,28 @@
     "name": "OPENING_A_FILE_ATTACHED_TO_AN_EVENT",
     "chCode": "CH-6024",
     "meaning": "Opening a file attached to an event fails (the signed link can't be made, or the file has no stored copy)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/calendar.md"
+  },
+  {
+    "id": 60659,
+    "page": "P006",
+    "category": 6,
+    "item": 59,
+    "name": "THE_TEAMS_TRIPS_DONT_LOAD",
+    "chCode": "CH-6214",
+    "meaning": "The team's trips don't load (the events did)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/calendar.md"
+  },
+  {
+    "id": 60660,
+    "page": "P006",
+    "category": 6,
+    "item": 60,
+    "name": "PRACTICE_HOURS_A_PLAYERS_OWN_ROW_DOESNT",
+    "chCode": "CH-6286",
+    "meaning": "Practice hours: a player's own row doesn't load (the roster read their row comes from failed)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/calendar.md"
   },
@@ -8391,6 +8501,17 @@
     "catalog": "docs/clubhouse/catalog/messages.md"
   },
   {
+    "id": 70649,
+    "page": "P007",
+    "category": 6,
+    "item": 49,
+    "name": "A_TEAM_CHATS_LAST_MESSAGE_DOESNT_LOAD",
+    "chCode": "CH-7219",
+    "meaning": "A team chat's last message doesn't load (the read of its newest message failed; the conversations did)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/messages.md"
+  },
+  {
     "id": 70701,
     "page": "P007",
     "category": 7,
@@ -9704,6 +9825,17 @@
     "catalog": "docs/clubhouse/catalog/settings.md"
   },
   {
+    "id": 80645,
+    "page": "P008",
+    "category": 6,
+    "item": 45,
+    "name": "THE_TEAM_COACHHELM_SWITCHS_ACCESS_CHECK_OR",
+    "chCode": "CH-8217",
+    "meaning": "The team CoachHelm switch's access check or team row read fails (coach)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/settings.md"
+  },
+  {
     "id": 80701,
     "page": "P008",
     "category": 7,
@@ -9784,12 +9916,13 @@
     "category": 8,
     "item": 4,
     "name": "TEAM_COACHHELM_HEAD_COACH_ONLY",
-    "meaning": "The switch that turns CoachHelm off for the whole team can be changed only by the team's head coach: an assistant sees it disabled with 'Only the head coach can change this.', the loader never creates the team row for an assistant, and the server action refuses too. When the check itself fails the loader does not guess: it logs the failure and leaves the switch out, so a head coach is never told they may not change it.",
+    "meaning": "The switch that turns CoachHelm off for the whole team can be changed only by the team's head coach: an assistant sees it disabled with 'Only the head coach can change this.', the loader never creates the team row for an assistant, and the server action refuses too. The check asks what the database's own rules gate on (the coach's staff row on the team, then the head-coach check) and reads every error: when the check or the team row read fails the loader does not guess, it logs the failure and the switch's place says \"Team settings didn’t load\" with Try again (CH-8217), so a head coach is never told they may not change it and the row never just disappears.",
     "status": "implemented",
     "where": "src/clubhouse/screens/settings/CoachHelm.tsx#PowerCard; src/clubhouse/data/settings.ts#loadCoachHelm; src/app/golf/actions/insights-coachhelm.ts#updateTeamCoachHelmSettings",
     "tests": [
       "src/clubhouse/__tests__/settings.test.tsx",
-      "src/clubhouse/__tests__/settings-server.test.tsx"
+      "src/clubhouse/__tests__/settings-server.test.tsx",
+      "src/app/golf/actions/__tests__/coachhelm-team-access.test.ts"
     ]
   },
   {
@@ -12573,6 +12706,17 @@
     "catalog": "docs/clubhouse/catalog/hub.md"
   },
   {
+    "id": 100211,
+    "page": "P010",
+    "category": 2,
+    "item": 11,
+    "name": "A_POSTS_ATTACHMENT_LIST_IS_OPENED_FOR",
+    "chCode": "CH-10411",
+    "meaning": "A post's attachment list is opened for the first time and its files are being read",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/hub.md"
+  },
+  {
     "id": 100401,
     "page": "P010",
     "category": 4,
@@ -14063,7 +14207,7 @@
     "item": 15,
     "name": "NOTHING_ON_THIS_DEVICE_TO_RECOVER",
     "chCode": "CH-11314",
-    "meaning": "Nothing on this device to recover",
+    "meaning": "Nothing on this device to recover (every store that holds rounds was read in full)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/rounds.md"
   },
@@ -14817,6 +14961,28 @@
     "name": "A_ROUNDS_COACH_NOTE_CANT_BE_CHECKED",
     "chCode": "CH-11222",
     "meaning": "A round's coach note can't be checked (the read of `golf_round_reviews.coach_notes` failed)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/rounds.md"
+  },
+  {
+    "id": 110645,
+    "page": "P011",
+    "category": 6,
+    "item": 45,
+    "name": "RECOVER_NOTHING_WAS_FOUND_BUT_THE_RECOVERY",
+    "chCode": "CH-11223",
+    "meaning": "Recover: nothing was found, but the recovery journal or the failed-submit queue couldn't be read, while some store did read (when none did, it is CH-11212)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/rounds.md"
+  },
+  {
+    "id": 110646,
+    "page": "P011",
+    "category": 6,
+    "item": 46,
+    "name": "RECOVER_ROUNDS_WERE_FOUND_BUT_THE_RECOVERY",
+    "chCode": "CH-11224",
+    "meaning": "Recover: rounds were found, but the recovery journal or the failed-submit queue couldn't be read",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/rounds.md"
   },
@@ -17781,7 +17947,7 @@
     "item": 90,
     "name": "WHATS_NEW_SOMEONE_WITH_NO_TEAM",
     "chCode": "CH-13385",
-    "meaning": "What’s new: someone with no team (no organization, or no team resolved; GAP-S-36)",
+    "meaning": "What’s new: someone with no team (no organization, or the team lookup answered none; a lookup that failed is CH-13231; GAP-S-36)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
@@ -18168,7 +18334,7 @@
     "item": 39,
     "name": "WHATS_NEW_THE_FEED_DOESNT_LOAD",
     "chCode": "CH-13231",
-    "meaning": "What’s new: the feed doesn’t load (the action fails, or every kind's read fails: insights, patterns with the roster behind them, and focus areas; GAP-S-02)",
+    "meaning": "What’s new: the feed doesn’t load (the action fails, the coach's team could not be looked up, or every kind's read fails: insights, patterns with the roster behind them, and focus areas; GAP-S-02)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
@@ -20000,7 +20166,7 @@
     "item": 6,
     "name": "A_COACH_ON_NO_TEAM_THE_PAGE",
     "chCode": "CH-14306",
-    "meaning": "A coach on no team the page can resolve",
+    "meaning": "A coach on no team (the team lookup answered: none; a lookup that failed is CH-14201)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/recruiting.md"
   },
@@ -20220,7 +20386,7 @@
     "item": 8,
     "name": "THE_PROSPECT_LIST_DOESNT_LOAD",
     "chCode": "CH-14201",
-    "meaning": "The prospect list doesn't load",
+    "meaning": "The prospect list doesn't load, or the coach's team could not be looked up (the team lookup or the coach read failed: never \"no team\")",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/recruiting.md"
   },
@@ -21141,6 +21307,28 @@
     "catalog": "docs/clubhouse/catalog/auth.md"
   },
   {
+    "id": 150622,
+    "page": "P015",
+    "category": 6,
+    "item": 22,
+    "name": "GOLF_JOIN_CODE_THE_TEAM_CODE_LOOKUP",
+    "chCode": "CH-15291",
+    "meaning": "`/golf/join/[code]`: the team code lookup fails, or the auth server could not be reached to check the session",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/auth.md"
+  },
+  {
+    "id": 150623,
+    "page": "P015",
+    "category": 6,
+    "item": 23,
+    "name": "GOLF_COACH_PENDING_THE_READ_OF_THE",
+    "chCode": "CH-15292",
+    "meaning": "`/golf/coach/pending`: the read of the coach or of their approval (the staff row) fails",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/auth.md"
+  },
+  {
     "id": 150690,
     "page": "P015",
     "category": 6,
@@ -21224,7 +21412,7 @@
     "item": 10,
     "name": "A_CODE_THAT_NAMES_NO_TEAM",
     "chCode": "CH-15935",
-    "meaning": "A code that names no team",
+    "meaning": "A code that names no team (the lookup answered; one that could not run is CH-15291)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/auth.md"
   },
@@ -21389,7 +21577,7 @@
     "item": 25,
     "name": "GOLF_COACH_PENDING",
     "chCode": "CH-15960",
-    "meaning": "`/golf/coach/pending`",
+    "meaning": "`/golf/coach/pending` (the reads answered; a read that failed is CH-15292)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/auth.md"
   },
@@ -22641,8 +22829,8 @@
     "item": 26,
     "name": "PLAYER_EVENT_THE_TEAMS_RESULT_IS_NOT",
     "chCode": "CH-16393",
-    "meaning": "Player event: the team’s result is not on the player’s page (teammates’ scores and the lineup are the coach’s until held file 4)",
-    "status": "implemented",
+    "meaning": "Retired 2026-12-03: the team’s result is the coach’s (D-85). Player event: a \"Team results\" section that only ever said the result was elsewhere, even with every round final",
+    "status": "deprecated",
     "catalog": "docs/clubhouse/catalog/tournaments.md"
   },
   {
@@ -23782,6 +23970,28 @@
     "name": "MARKING_OWN_WORK_OR_A_MAKE_UP",
     "chCode": "CH-17010",
     "meaning": "Marking own work or a make-up done fails",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170613,
+    "page": "P017",
+    "category": 6,
+    "item": 13,
+    "name": "A_PLAYERS_MAKE_UPS_DONT_LOAD_ON",
+    "chCode": "CH-17215",
+    "meaning": "A player's make-ups don't load on Practice home (the read failed; missing Practice tables are not this)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170614,
+    "page": "P017",
+    "category": 6,
+    "item": 14,
+    "name": "A_PLANS_MAKE_UPS_DONT_LOAD_ON",
+    "chCode": "CH-17216",
+    "meaning": "A plan's make-ups don't load on the coach's plan page (the read failed; missing Practice tables are not this)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/practice.md"
   },

@@ -34,6 +34,9 @@ function Probe() {
       <span data-testid="coachhelm">{b.coachhelm}</span>
       <span data-testid="unread">{b.notificationsUnread}</span>
       <span data-testid="tasks">{b.tasks}</span>
+      <span data-testid="announcements">{b.announcements}</span>
+      <span data-testid="travel">{b.travel}</span>
+      <span data-testid="calendar">{b.calendarNotifications}</span>
     </div>
   );
 }
@@ -60,6 +63,12 @@ function playerBundle(unreadMessages: number | null, extra: Record<string, unkno
     alerts: null,
     unread: { success: true, data: { unread: 4 } },
   };
+}
+
+/** A player bundle whose counts are `counts` (null: that count's read failed). */
+function playerCounts(counts: Record<string, number | null>) {
+  const b = playerBundle(3);
+  return { ...b, player: { ...b.player, data: { ...b.player.data, ...counts } } };
 }
 
 /** Past the deferred first read (no requestIdleCallback in jsdom). */
@@ -128,6 +137,58 @@ describe('NotificationBadgeProvider — one consolidated badge action', () => {
     });
     expect(bundleMock).toHaveBeenCalledTimes(2);
     expect(screen.getByTestId('messages').textContent).toBe('3');
+  });
+
+  it('CH-1212 HOLDS every player count whose read failed, and still shows a 0 that was read (placeholders #14)', async () => {
+    userRef.current = PLAYER;
+    const shown = () => ['announcements', 'tasks', 'travel', 'calendar'].map((id) => screen.getByTestId(id).textContent);
+    bundleMock
+      .mockResolvedValueOnce(playerCounts({ unreadAnnouncements: 1, pendingTasks: 2, unseenTravel: 3, calendarNotifications: 4 }))
+      .mockResolvedValueOnce(playerCounts({ unreadAnnouncements: null, pendingTasks: null, unseenTravel: null, calendarNotifications: null }))
+      .mockResolvedValueOnce(playerCounts({ unreadAnnouncements: 0, pendingTasks: 0, unseenTravel: 0, calendarNotifications: 0 }));
+    render(<NotificationBadgeProvider><Probe /></NotificationBadgeProvider>);
+    await flush();
+    expect(shown()).toEqual(['1', '2', '3', '4']);
+
+    // Every read failed: the badges keep what they showed, never 0.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(45_000);
+    });
+    expect(bundleMock).toHaveBeenCalledTimes(2);
+    expect(shown()).toEqual(['1', '2', '3', '4']);
+
+    // Read, and nothing there: 0 is shown.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(45_000);
+    });
+    expect(bundleMock).toHaveBeenCalledTimes(3);
+    expect(shown()).toEqual(['0', '0', '0', '0']);
+  });
+
+  it('CH-1212 HOLDS the coach calendar count when its read failed, and still shows a 0 that was read', async () => {
+    userRef.current = COACH;
+    const coach = (calendarNotifications: number | null) => ({
+      player: null,
+      coach: { success: true, data: { calendarNotifications, unreadMessages: 0 } },
+      alerts: null,
+      unread: { success: true, data: { unread: 0 } },
+    });
+    bundleMock.mockResolvedValueOnce(coach(3)).mockResolvedValueOnce(coach(null)).mockResolvedValueOnce(coach(0));
+    render(<NotificationBadgeProvider><Probe /></NotificationBadgeProvider>);
+    await flush();
+    expect(screen.getByTestId('calendar').textContent).toBe('3');
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(45_000);
+    });
+    expect(bundleMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId('calendar').textContent).toBe('3');
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(45_000);
+    });
+    expect(bundleMock).toHaveBeenCalledTimes(3);
+    expect(screen.getByTestId('calendar').textContent).toBe('0');
   });
 
   it('stops polling once any part reports authExpired', async () => {

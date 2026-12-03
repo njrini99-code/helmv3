@@ -1,8 +1,9 @@
 -- Practice F5, scored drills (20261201140000): the score format's shape, who records a result and for whom,
--- that a player reads only their own results (never a teammate's), and that nothing crosses teams.
+-- that a player reads only their own results (never a teammate's), and that nothing crosses teams. The record
+-- function is 20261203090100's body (replayed after 20261201140000): a coach's score is guarded in the conflict update.
 BEGIN;
 \ir _helpers.sql
-SELECT plan(38);
+SELECT plan(40);
 
 -- Fixture ----------------------------------------------------------------------------------------
 -- Team X: coach H, players P1 and P2. Team Y: coach U, player Q.
@@ -146,6 +147,20 @@ SET LOCAL request.jwt.claims TO '{"sub":"00000000-0000-0000-0000-0000f5d00103","
 SELECT throws_ok($$SELECT public.golf_practice_drill_result_record('00000000-0000-0000-0000-0000f5d00701', 'b1',
   '00000000-0000-0000-0000-0000f5d00801', '00000000-0000-0000-0000-0000f5d00301', 3)$$, 'P0001', 'practice_score_coach_entered',
   'a player cannot overwrite a result their coach entered');
+SELECT results_eq($$SELECT value, entered_by FROM public.golf_practice_drill_results
+    WHERE player_id = '00000000-0000-0000-0000-0000f5d00301' AND block_id = 'b1'$$,
+  $$VALUES (9, '00000000-0000-0000-0000-0000f5d00101'::uuid)$$, 'the coach''s score and their name on it stay');
+-- Codex review of PR #2718 (20261203090100): the refusal above is the conflict update's own WHERE (there is no read before the insert), so it
+--   also holds when the coach's first score and the player's arrive together: the player's insert waits on the coach's row,
+--   then finds it and is refused. One pgTAP session cannot race two writers, so this pins where the check lives.
+RESET role;
+SELECT ok(pg_catalog.pg_get_functiondef('public.golf_practice_drill_result_record(uuid, text, uuid, uuid, integer)'::regprocedure)
+    ~ 'DO UPDATE.*WHERE v_coach OR r\.entered_by = v_uid.*RETURNING r\.id INTO v_id'
+  AND pg_catalog.pg_get_functiondef('public.golf_practice_drill_result_record(uuid, text, uuid, uuid, integer)'::regprocedure)
+    !~ 'FOR UPDATE',
+  'who may replace a score is decided in the conflict update itself, not by a read before it');
+SET LOCAL role TO authenticated;
+SET LOCAL request.jwt.claims TO '{"sub":"00000000-0000-0000-0000-0000f5d00103","role":"authenticated"}';
 DELETE FROM public.golf_practice_drill_results;
 RESET role;
 SELECT is((SELECT count(*)::int FROM public.golf_practice_drill_results), 3, 'a player deletes nothing, their own results included');

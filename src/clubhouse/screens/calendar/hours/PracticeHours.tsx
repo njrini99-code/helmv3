@@ -249,7 +249,8 @@ export function PracticeHours({ data }: { data: ChHoursData }) {
   const thisWeek = data.days.includes(data.today);
   const go = (date: string | null) => startMove(() => router.replace(date ? `${PATH}?date=${date}` : PATH, { scroll: false }));
   const noRoster = coach && !data.membersError && data.people.length === 0;
-  const blocked = data.eventsError || (coach && data.membersError);
+  // A player's own row comes from the roster read too, so a failed one is never an empty week (CH-6286).
+  const blocked = data.eventsError || data.membersError;
   const busy = refreshing || moving;
 
   const kicker = [data.teamName, divisionLabel(limits.division), SEGMENT_LABEL[limits.segment]].filter(Boolean).join(' · ');
@@ -359,6 +360,14 @@ export function PracticeHours({ data }: { data: ChHoursData }) {
           code="CH-6282"
           title="The roster didn’t load"
           body="Hours are drafted for each player, so none are shown until it does."
+          onRetry={refresh}
+          retrying={refreshing}
+        />
+      ) : data.membersError ? (
+        <InlineNotice
+          code="CH-6286"
+          title="Your hours didn’t load"
+          body="Your week isn’t shown until they do. Nothing was changed."
           onRetry={refresh}
           retrying={refreshing}
         />

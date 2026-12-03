@@ -23,7 +23,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getGolfSessionProfile } from '@/lib/auth/session';
 import { logServerError } from '@/lib/server-error-logger';
 import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
-import { resolveCoachTeamIdWithCookie } from '@/lib/golf/resolve-team-server';
+import { resolveCoachActiveTeamForRequest } from '@/lib/golf/dashboard-request-cache';
 import { withAdminObserved } from '@/lib/admin/observed-action';
 import { describeError } from '@/lib/utils/describe-error';
 import { withoutReadsHidden } from '@/lib/coachhelm/v3/analyst/reads/visibility';
@@ -178,12 +178,21 @@ async function getWhatsNewForCoachImpl(): Promise<{
   const sinceIso = sevenDaysAgoISO();
 
   try {
-    // Resolve coach's active team (cookie-aware, multi-team safe)
-    const teamId = await resolveCoachTeamIdWithCookie(supabase, coach.organization_id, coach.id);
-
-    if (!teamId) {
+    // Resolve coach's active team (cookie-aware, multi-team safe), three ways: a lookup that failed is a failed read
+    // (the page says What's new didn't load, CH-13231), never "you aren't on a team" (CH-13385).
+    const team = await resolveCoachActiveTeamForRequest(coach.organization_id, coach.id);
+    if (team.status === 'failed') {
+      await logServerError('getWhatsNewForCoach: the coach’s team could not be resolved', {
+        action: 'getWhatsNewForCoach.team',
+        featureArea: 'whats-new',
+        extra: { coachId: coach.id },
+      });
+      return { success: false, error: 'Could not resolve the coach’s team' };
+    }
+    if (team.status === 'none') {
       return { success: true, items: [], truncated: false, noTeam: true };
     }
+    const teamId = team.teamId;
 
     // The team's zone, read alongside everything else this action already
     // fetches for `teamId`. A miss here is not a finding — the feed falls back

@@ -822,6 +822,13 @@ function assistantData(): ChSettingsData {
   return { ...d, coachhelm: ok({ ...ch, team: { enabled: true, disabledAt: null, isHeadCoach: false } }) };
 }
 
+/** CH-8217: the team switch's check or read failed, so there is no team row to draw. */
+function teamFailedData(): ChSettingsData {
+  const d = coachData();
+  const ch = (d.coachhelm as { value: ChCoachHelmSettings }).value;
+  return { ...d, coachhelm: ok({ ...ch, team: null, teamFailed: true }) };
+}
+
 /** The browser reports no network for as long as the test runs. */
 function goOffline() {
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => false });
@@ -915,6 +922,37 @@ describe('Settings · opening and permission', () => {
     expect(screen.getByText('Only the head coach can change this.')).toBeTruthy();
     await user.click(sw);
     expect(writes.setCoachHelmTeam).not.toHaveBeenCalled();
+  });
+
+  it('CH-8217 a team switch whose check failed says the team settings didn’t load, with Try again, never hides or locks it', async () => {
+    const { user, writes } = setup({ data: teamFailedData(), section: 'coachhelm' });
+    await expectCode('CH-8217', /Team settings didn’t load/);
+    expect(screen.queryByRole('switch', { name: 'CoachHelm for the whole team' })).toBeNull();
+    expect(screen.queryByText('Only the head coach can change this.')).toBeNull();
+    // The coach's own switch is still there.
+    expect(screen.getByRole('switch', { name: 'CoachHelm on your dashboards' })).toBeTruthy();
+    await user.click(within(code('CH-8217') as HTMLElement).getByRole('button', { name: 'Try again' }));
+    expect(writes.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('CH-8217 Try again that reads the team switch puts it back; a later failed read steps it aside again', async () => {
+    const { user, writes, serve } = setup({ data: teamFailedData(), section: 'coachhelm' });
+    await user.click(within(code('CH-8217') as HTMLElement).getByRole('button', { name: 'Try again' }));
+    expect(writes.refresh).toHaveBeenCalledTimes(1);
+    // router.refresh brings the page again with the team switch read.
+    serve(coachData());
+    expect(code('CH-8217')).toBeNull();
+    expect(screen.getByRole('switch', { name: 'CoachHelm for the whole team' })).toBeTruthy();
+    // A later read that fails again says so, and the switch steps aside rather than showing beside the notice.
+    serve(teamFailedData());
+    await expectCode('CH-8217', /Team settings didn’t load/);
+    expect(screen.queryByRole('switch', { name: 'CoachHelm for the whole team' })).toBeNull();
+  });
+
+  it('CH-8217 a team switch that loaded shows no team notice', () => {
+    setup({ section: 'coachhelm' });
+    expect(screen.getByRole('switch', { name: 'CoachHelm for the whole team' })).toBeTruthy();
+    expect(code('CH-8217')).toBeNull();
   });
 
   it('80805 an assistant coach still gets the team cards; a write the database refuses reads as that card failing', async () => {
@@ -2786,6 +2824,16 @@ describe('Settings · phone (docs/clubhouse/phone/settings.md)', () => {
       await expectCode('CH-8211', /CoachHelm settings didn’t load/);
       expect(screen.queryByRole('list', { name: 'Priorities, most important first' })).toBeNull();
       await user.click(within(code('CH-8211') as HTMLElement).getByRole('button', { name: 'Try again' }));
+      expect(writes.refresh).toHaveBeenCalledTimes(1);
+    });
+
+    it('CH-8217 a team switch whose check failed says so in the On and off group, with Try again', async () => {
+      const { user, writes } = phone({ data: teamFailedData() });
+      await openRow(user, /^CoachHelm/);
+      const power = await screen.findByRole('region', { name: 'On and off' });
+      expect(within(power).getByText('Team settings didn’t load')).toBeTruthy();
+      expect(within(power).queryByRole('switch', { name: 'CoachHelm for the whole team' })).toBeNull();
+      await user.click(within(code('CH-8217') as HTMLElement).getByRole('button', { name: 'Try again' }));
       expect(writes.refresh).toHaveBeenCalledTimes(1);
     });
   });

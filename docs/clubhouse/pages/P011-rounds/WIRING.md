@@ -61,8 +61,11 @@ Page:                    src/app/golf/(dashboard)/dashboard/rounds/new/page.tsx 
                          PlayersOnlyRounds; dashboard role player -> ClubhouseNewRoundRoute, else nothing)
 Clubhouse route adapter: src/clubhouse/routes/round-new.tsx ClubhouseNewRoundRoute({ playerId })
 Round screen:            src/clubhouse/screens/rounds/entry/NewRound.tsx (useNewRoundSession over setup, then RoundRuntime)
-Skeleton:                RoundEntrySkeleton (CH-11407) from rounds/new/loading.tsx
-Preview:                 /clubhouse-preview/setup -> PreviewSetup.tsx (fake ports), /clubhouse-preview/entry (the round-entry states)
+Skeleton:                src/clubhouse/screens/rounds/setup/RoundEntrySkeleton.tsx (CH-11407) from rounds/new/loading.tsx and
+                         NewRound before the device's day: the setup page itself, inert, with the tab bar hidden from the
+                         first frame (2026-12-03, PMAC-03)
+Preview:                 /clubhouse-preview/setup -> PreviewSetup.tsx (fake ports; ?state=loading draws the skeleton),
+                         /clubhouse-preview/entry (the round-entry states)
 
 CONTINUE (routed, player)
 Route:                   /golf/dashboard/rounds/continue/[id] (the brief's "/rounds/[id]/continue"; /rounds/[id] redirects here for a
@@ -283,7 +286,8 @@ the ports.
 | `screens/rounds/RoundsLibrary.tsx` | The library container: header, the two cards, more unfinished rounds, tools, the book, the discard question | 110101 · CH-11301, CH-11303 · CH-11201 · CH-11501 |
 | `screens/rounds/parts.tsx` | `UnfinishedCard`, `SeasonCard`, `Ribbon`, `RoundRow`, `TeeSwatch`, `TypePill` | CH-11202, CH-11302, CH-11304 · CH-11802, CH-11803, CH-11801 |
 | `screens/rounds/writes.ts` | The writes interface and `LIVE_ROUNDS_WRITES`; preview and tests pass their own set | (none) |
-| `screens/rounds/RoundsSkeleton.tsx` | Route skeletons: the library's, and `RoundEntrySkeleton` for round entry | CH-11401 · CH-11407 |
+| `screens/rounds/RoundsSkeleton.tsx` | Route skeletons: the library's, and `RoundRuntimeSkeleton` for a round being continued | CH-11401 · CH-11407 |
+| `screens/rounds/setup/RoundEntrySkeleton.tsx`, `SetupPhoneChrome.tsx` | New round's loading: the setup page drawn inert (`LiveShareWaiting` is the live field's own wait), and the phone chrome it hides | CH-11407 |
 | `screens/rounds/RoundReview.tsx` | The review: hero, figures, card, hole card, distribution, recap, notes | 110102 · CH-11204, CH-11205, CH-11305, CH-11306 · CH-11804 |
 | `screens/rounds/ReviewLoadFailed.tsx` | The round itself did not load | CH-11206 |
 | `routes/rounds.tsx`, `routes/round-review.tsx` | Route adapters (and the not-here page, CH-11307) | 110801 · 110802 |

@@ -11,7 +11,6 @@ import { countsForScoring, isFull18, lastTenFloor, loadSeasonRounds, mean, round
 import { spanSince, type ChSpan } from './span';
 import { legRows, type ChPlayerLeg } from './leg-rows';
 import { replyClosedAt } from '../screens/calendar/model';
-import { getPlayerHubAnnouncements } from '@/app/golf/actions/player-notifications';
 import { parsePlayerHubEvents } from '@/lib/golf/player-hub-events';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { applySgPolicy, loadRoundCache, loadTourBenchmarks, sgAsCounted, teamTour, TEAM_TOUR_COLUMNS, type ChRoundCache } from './stats-common';
@@ -65,7 +64,14 @@ export interface ChPlayerHome {
   weekNote: ChHomeWeek['weekNote'];
   /** With nothing left this week, the first event or trip after it (F-0006; no meeting past the loaded window). Optional for fixtures. */
   after?: ChHomeEvent | null;
+  /** With nothing left this week, the trips or the events after it didn't load (`ChHomeWeek.afterError`, CH-2223). Absent: they loaded. */
+  afterError?: true;
   latest: { rounds: ChLatestRound[]; error: boolean; holesError: boolean };
+  /**
+   * The rounds read (every countable round in the span, nines included) answered with at least one round. Home's "no round
+   * yet" (CH-2312) asks this, not the 18-hole lists: a player with only nines has posted. Absent (fixtures): the lists decide.
+   */
+  hasRounds?: boolean;
   /** Oldest to newest, 18-hole countable rounds, up to SCORING_MAX. */
   scoring: { points: ChScoringPoint[]; error: boolean };
   sgPerRound: number | null;
@@ -85,10 +91,14 @@ export interface ChPlayerHome {
   handicap: number | null;
   /** Null when the rounds didn't load. `cacheError`: scrambling and three-putts didn't load. */
   legs: { rows: ChPlayerLeg[]; cacheError: boolean; benchError: boolean } | null;
-  /** What the coach is waiting on, as Team Hub lists it (`loadPlayerAsks`); null when any of it didn't load (the row hides). */
+  /** What the coach is waiting on, as Team Hub lists it (`loadPlayerAsks`); null when any of it didn't load (`asksError`). */
   asks?: ChPlayerAsks | null;
+  /** Some of what the coach is waiting on didn't load: the row says so (CH-2225) rather than hiding. Absent: it loaded. */
+  asksError?: true;
   /** P-14: schedule changes the coach made in the last 72 hours, newest first, for "Since you last looked". Optional for fixtures. */
   changes?: ChHomeChange[];
+  /** The changes didn't load: "Since you last looked" says so (CH-2224) and keeps the device's last-looked stamp. Absent: they loaded. */
+  changesError?: true;
   /** Which change marks this device has seen (`s`) or cleared (`g`), from the `ch_marks` cookie. Optional for fixtures. */
   marks?: MarkEntries;
 }
@@ -177,6 +187,8 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
   ]);
   if (playerRes.error) log('player', playerRes.error);
   if (teamRes.error) log('team', teamRes.error);
+  // Settled already (the rounds read waits on it): whether the player has posted at all, nines included (CH-2312).
+  const raw = await rawRead;
 
   const full = fullOf(roundsRes);
   const window = windowOf(roundsRes, tz);
@@ -208,8 +220,10 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
     today: wk.todayEvents.map((e) => withChange(coachOnlyOut(e), changes.byEvent)),
     weekNote: wk.weekNote,
     after: wk.after ? coachOnlyOut(wk.after) : null,
+    ...(wk.afterError ? { afterError: true as const } : {}),
     latest: { rounds: sgAsCounted(latest.rounds, roundsRes.rounds, roundsRes.sgEarly), error: roundsRes.error, holesError: latest.holesError },
     scoring: { points, error: roundsRes.error },
+    hasRounds: !raw.error && raw.rounds.length > 0,
     sgPerRound: sg?.total ?? null,
     ...(roundsRes.sgUnknown ? { sgBasisUnknown: true as const } : {}),
     scoringLast10: roundsRes.error ? null : playerScoringAverage(yearOf(roundsRes, tz)),
@@ -220,7 +234,10 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
     handicap: playerRes.data?.handicap_index ?? playerRes.data?.handicap ?? null,
     legs,
     asks,
+    // loadPlayerAsks answers null only when a read failed (nothing waiting is zeros): the row says so (CH-2225).
+    ...(asks === null ? { asksError: true as const } : {}),
     changes: changes.rows,
+    ...(changes.error ? { changesError: true as const } : {}),
     marks: input.marks ?? [],
   };
 }
@@ -264,17 +281,28 @@ export function briefFor(full: ChRound[], legs: ChPlayerLeg[]): string | null {
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
+type ChAckFlags = { requires_acknowledgement?: unknown; has_player_acknowledged?: unknown };
+
+/** get_player_hub_announcements answers a JSON list (none: an empty one); anything else is a failed read, not zero posts. */
+function announcementRows(data: unknown): ChAckFlags[] | null {
+  if (data == null) return [];
+  if (!Array.isArray(data)) return null;
+  return data.filter((a): a is ChAckFlags => typeof a === 'object' && a !== null);
+}
+
 /**
  * The counts behind "From your coach" (ChPlayerAsks), from Team Hub's own player reads: the hub's events
  * (get_player_hub_events, the same window) with the reply rules respondToEvent enforces (replyClosedAt, as the hub's replyIsClosed), the hub's
  * announcements (get_player_hub_announcements), and the player's task assignments. Any read failing returns null
- * (logged): the row hides rather than undercounting.
+ * (logged): never an undercount; Home's row says it didn't load (`asksError`, CH-2225).
  */
 export async function loadPlayerAsks(supabase: Client, input: { teamId: string; playerId: string; now: Date; today: string | Promise<string> }): Promise<ChPlayerAsks | null> {
   const since = new Date(input.now.getTime() - 24 * 60 * 60 * 1000).toISOString();
   const [eventsRes, annRes, assignRes] = await Promise.all([
     supabase.rpc('get_player_hub_events', { p_team_id: input.teamId, p_player_id: input.playerId, p_since: since }),
-    getPlayerHubAnnouncements(input.teamId, input.playerId).catch((err: unknown) => ({ success: false as const, error: err instanceof Error ? err.message : 'failed' })),
+    // On Home's own client, like the events: the function checks who is asking (auth.uid()) itself, so a second
+    // client and a second sign-in check (getPlayerHubAnnouncements) would only add a round trip before it starts.
+    supabase.rpc('get_player_hub_announcements', { p_team_id: input.teamId, p_player_id: input.playerId }),
     // Open rows only: finished ones pile up over the years and would use up the cap.
     supabase.from('golf_task_assignments').select('task_id, status').eq('player_id', input.playerId).neq('status', 'completed').limit(1000),
   ]);
@@ -283,8 +311,9 @@ export async function loadPlayerAsks(supabase: Client, input: { teamId: string; 
     log('asksEvents', eventsRes.error ?? (parsed && !parsed.ok ? parsed.reason : 'no events'));
     return null;
   }
-  if (!annRes.success) {
-    log('asksAnnouncements', 'error' in annRes ? annRes.error : 'failed');
+  const anns = annRes.error ? null : announcementRows(annRes.data);
+  if (!anns) {
+    log('asksAnnouncements', annRes.error ?? 'not a list');
     return null;
   }
   if (assignRes.error) {
@@ -306,7 +335,7 @@ export async function loadPlayerAsks(supabase: Client, input: { teamId: string; 
   }
   const nowMs = input.now.getTime();
   const rsvps = rules.flatMap((r) => r.data ?? []).filter((e) => !replyClosedAt(e, nowMs)).length;
-  const acks = (annRes.data ?? []).filter((a) => a.requires_acknowledgement && !a.has_player_acknowledged).length;
+  const acks = anns.filter((a) => a.requires_acknowledgement && !a.has_player_acknowledged).length;
   const horizon = addDaysYmd(await input.today, ASK_TASK_DAYS);
   const tasksDue = tasks.flatMap((r) => r.data ?? []).filter((t) => !!t.due_date && t.due_date.slice(0, 10) <= horizon).length;
   return { rsvps, acks, tasksDue };

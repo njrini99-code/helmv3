@@ -992,6 +992,24 @@ describe('Calendar · reads that fail', () => {
     for (const c of ['CH-6202', 'CH-6203', 'CH-6212']) expect([c, code(c)]).toEqual([c, null]);
   });
 
+  it('CH-6214 the trips do not load: the page says so with Try again, and folds into CH-1209 with another failure', async () => {
+    const user = userEvent.setup();
+    const one = wrap(cal({ tripsError: true }));
+    expect(code('CH-6214')!.textContent).toMatch(/Trips didn’t load.*Team events are complete/);
+    expect(code('CH-1209')).toBeNull();
+    await user.click(within(code('CH-6214') as HTMLElement).getByRole('button', { name: 'Try again' }));
+    expect(router.refresh).toHaveBeenCalled();
+    one.unmount();
+    wrap(cal({ tripsError: true, busyError: true }));
+    expect(code('CH-1209')!.textContent).toMatch(/Your busy time and trips didn’t load/);
+    expect(code('CH-6214')).toBeNull();
+  });
+
+  it('CH-6214 a calendar whose trips loaded says nothing about them', () => {
+    wrap(cal());
+    expect(code('CH-6214')).toBeNull();
+  });
+
   it('CH-6213 the roster does not load: the page says so, and the editor never claims an empty roster or "0 of 0"', async () => {
     const user = userEvent.setup();
     wrap(cal({ people: [], membersError: true }));
@@ -1738,6 +1756,17 @@ describe('Calendar · the loader', () => {
     // Their own rows failed, and there is no count function to fall back on (before migration 20261017102000).
     serve({ ...healthy(), golf_events: rows, golf_event_attendance: { error: { message: 'boom' } } });
     expect((await load(asPlayer('p2'))).events.map((e) => e.id)).toEqual(['e1']);
+  });
+
+  it('CH-6214 a failed trips read is carried as tripsError, never as a calendar with no trips; the events still load', async () => {
+    serve(healthy());
+    expect((await load()).tripsError).toBe(false);
+    serve({ ...healthy(), golf_travel_itineraries: { error: { message: 'boom' } } });
+    const data = await load();
+    expect(data.tripsError).toBe(true);
+    expect(data.eventsError).toBe(false);
+    expect(data.events.map((e) => e.id)).toEqual(expect.arrayContaining(['e1', 'e2']));
+    expect(logServer).toHaveBeenCalledWith('calendar', 'trips', expect.anything(), 'calendar');
   });
 
   it('CH-6309 the loader counts the team’s events for a coach: none ever is the first run; any, a failed count, or a player is not', async () => {
@@ -2543,10 +2572,12 @@ describe('Calendar · this file', () => {
   it('62401 every catalog row of kinds 0 to 5 that is not marked preview is named by a test here (or in the practice hours tests), and so is every Bridge ID this page proves', () => {
     const root = process.cwd();
     const read = (file: string) => readFileSync(join(root, file), 'utf8');
-    // Practice hours (F-03) is proved in its own files, under the page's own folder and its server action.
+    // Practice hours (F-03) is proved in its own files, under the page's own folder and its server action. Its stand-in
+    // while it loads (CH-6480) is proved in hours-skeleton.test.
     const own = [
       'src/clubhouse/__tests__/calendar.test.tsx',
       'src/clubhouse/__tests__/practice-hours.test.tsx',
+      'src/clubhouse/__tests__/hours-skeleton.test.tsx',
       'src/app/golf/actions/__tests__/hours.test.ts',
     ]
       .map(read)

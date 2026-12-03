@@ -307,6 +307,24 @@ describe('Practice hours · states', () => {
     expect(screen.queryByRole('table')).toBeNull();
   });
 
+  it('CH-6286 a player’s own row didn’t load (the roster read failed): never an empty week or "No warnings this week"', () => {
+    page({ ...PREVIEW_HOURS_PLAYER, membersError: true, people: [] });
+    expect(document.querySelector('[data-ch-code="CH-6286"]')!.textContent).toMatch(/Your hours didn’t load.*Nothing was changed/);
+    expect(within(document.querySelector<HTMLElement>('[data-ch-code="CH-6286"]')!).getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText('No warnings this week')).toBeNull();
+    expect(document.querySelector('[data-ch-code="CH-6382"]')).toBeNull();
+    expect(document.querySelector('[data-ch-code="CH-6282"]')).toBeNull();
+  });
+
+  it('CH-6286 a player’s week that read in full with nothing on it is still the honest empty week', () => {
+    page({ ...PREVIEW_HOURS_PLAYER, events: [] });
+    expect(document.querySelector('[data-ch-code="CH-6286"]')).toBeNull();
+    expect(document.querySelector('[data-ch-code="CH-6382"]')!.textContent).toContain('Nothing on the calendar this week');
+    expect(screen.getByRole('status').textContent).toBe('No warnings this week');
+  });
+
   it('60688 CH-6285 the saved limits didn’t load: the week reads the defaults and nothing can be saved over them', () => {
     page({ ...PREVIEW_HOURS, settingsError: true, settingsFrom: 'default' });
     expect(document.querySelector('[data-ch-code="CH-6285"]')!.textContent).toContain('Your saved limits didn’t load');

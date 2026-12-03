@@ -957,6 +957,7 @@ function CalendarBody({
     data.busyError && 'your busy time',
     data.classesError && (coach ? 'class schedules' : 'your classes'),
     data.rsvpError && 'replies',
+    data.tripsError && 'trips',
   ].filter((part): part is string => !!part);
   const covered = failedParts.length > 1;
 
@@ -1092,6 +1093,9 @@ function CalendarBody({
           body={coach ? 'Team events are complete, but class overlaps may be missing. Try again.' : 'Team events are complete. Try again.'}
           onRetry={refresh}
         />
+      )}
+      {data.tripsError && !covered && (
+        <InlineNotice code="CH-6214" title="Trips didn’t load." body="Team events are complete, but a trip with no event of its own isn’t shown. Try again." onRetry={refresh} />
       )}
 
     </>
@@ -1372,7 +1376,7 @@ function CalendarBody({
               <Swap swapKey={view}>
                 <Swap swapKey={period.key} kind="slide" dir={period.dir}>
                   {(view === 'week' || view === 'day') && (
-                    <TimeGrid pack={view === 'day' || view === 'week'} dates={dates} events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={open} onDay={(d) => go('day', d)} legend={view === 'week' ? legend : undefined} onMove={coach ? onGridMove : undefined} onBarMove={coach ? (e, to) => onGridMove(e, to, 'bar') : undefined} daylight={daylight} coach={coach} viewerId={data.viewerPlayerId} />
+                    <TimeGrid pack={view === 'day' || view === 'week'} classesUnder={view === 'week'} dates={dates} events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={open} onDay={(d) => go('day', d)} legend={view === 'week' ? legend : undefined} onMove={coach ? onGridMove : undefined} onBarMove={coach ? (e, to) => onGridMove(e, to, 'bar') : undefined} daylight={daylight} coach={coach} viewerId={data.viewerPlayerId} />
                   )}
                   {view === 'month' && (
                     <MonthView

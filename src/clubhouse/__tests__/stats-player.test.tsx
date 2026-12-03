@@ -922,6 +922,29 @@ describe('Stats player · the page', () => {
     search.current = new URLSearchParams();
   });
 
+  it('CH-5403 CH-4401 on a desk the route waits in the bento the page lands on, never the retired profile or board', () => {
+    const at = (role: 'coach' | 'player', query: string) => {
+      cleanup();
+      search.current = new URLSearchParams(query);
+      render(
+        <ClubhouseMarker role={role}>
+          <StatsLoading />
+        </ClubhouseMarker>,
+      );
+    };
+    at('player', '');
+    expect(code('CH-5403')!.querySelector('.ch-shs--desk .ch-shs-desk__sum')).not.toBeNull();
+    expect(document.querySelector('.ch-pf-hero, .ch-pf-tabs, .ch-zns')).toBeNull();
+    at('coach', 'player=p1');
+    expect(code('CH-5403')!.querySelector('.ch-shs-dhead > .ch-st-back')).not.toBeNull();
+    at('coach', 'window=season');
+    expect(code('CH-4401')!.querySelector('.ch-shs--desk-team .ch-shs-desk__sum')).not.toBeNull();
+    expect(document.querySelector('.ch-sgt, .ch-tp')).toBeNull();
+    // The address names the window, so the switch waits on it.
+    expect(within(document.querySelector('.ch-shs-dctl') as HTMLElement).getByRole('radio', { name: 'Season' }).getAttribute('aria-checked')).toBe('true');
+    search.current = new URLSearchParams();
+  });
+
   it('52001 the section tabs are one Tab stop; a click, Enter or Space on a tab still chooses it', async () => {
     const user = userEvent.setup();
     show(player());

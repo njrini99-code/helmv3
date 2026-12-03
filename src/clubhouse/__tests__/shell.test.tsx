@@ -189,6 +189,33 @@ describe('Shell · bell', () => {
     expect(screen.getByRole('button', { name: 'Notifications, 3 unread' })).toBeTruthy();
   });
 
+  it('CH-1201 CH-1302 a refresh that fails keeps the list on screen and never says all caught up (placeholders #2)', async () => {
+    const user = userEvent.setup();
+    let fail!: (r: { success: false; error: string }) => void;
+    const load = vi
+      .fn()
+      .mockResolvedValue({ success: false, error: 'Failed to load notifications' })
+      .mockResolvedValueOnce({ success: true, data: { items: [item()] } })
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            fail = resolve;
+          }),
+      );
+    bell({ load });
+    const btn = screen.getByRole('button', { name: /Notifications/ });
+    await user.click(btn);
+    expect(await screen.findByText('Ava in Varsity team')).toBeTruthy();
+    await user.click(btn);
+    await user.click(btn);
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+    await act(async () => {
+      fail({ success: false, error: 'Failed to load notifications' });
+    });
+    expect(screen.getByText('Ava in Varsity team')).toBeTruthy();
+    expect(code('CH-1302')).toBeNull();
+  });
+
   it('A-30 the desktop panel closes when focus leaves it for the page', async () => {
     const user = userEvent.setup();
     bell({ unread: 0, load: vi.fn(() => Promise.resolve({ success: true, data: { items: [] } })) });
@@ -1221,6 +1248,49 @@ describe('Shell · phone form', () => {
       </ClubhouseFrame>,
     );
     expect(document.querySelector('.ch-root')!.hasAttribute('data-phone-notabs')).toBe(false);
+  });
+});
+
+describe('Shell · demo pricing nudge', () => {
+  // DemoPricingNudge's session keys (components/demo/arm-nudge.ts).
+  const TOUR = 'golf_demo_tour';
+  const NUDGED = 'golf_demo_pricing_nudged';
+  // Eight taps, the nudge's click threshold, well inside its 30 second timer.
+  const tapEight = () =>
+    act(() => {
+      for (let i = 0; i < 8; i += 1) window.dispatchEvent(new Event('pointerdown'));
+    });
+  afterEach(() => {
+    window.sessionStorage.clear();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('a real account never gets the demo’s pricing nudge, even from a demo link, and the tab’s demo tour ends', () => {
+    // A demo visit earlier in this tab left its tour flag; now a real coach is signed in, on a link that still says demo.
+    window.sessionStorage.setItem(TOUR, '1');
+    window.history.replaceState(null, '', '/golf/dashboard?demo=1');
+    render(
+      <ClubhouseFrame userData={coach} shell={{ pendingJoinRequests: 2 }} pathname="/golf/dashboard" forceRebuilt>
+        <p>Page body</p>
+      </ClubhouseFrame>,
+    );
+    expect(window.sessionStorage.getItem(TOUR)).toBeNull();
+    tapEight();
+    expect(window.sessionStorage.getItem(NUDGED)).toBeNull();
+    expect(window.sessionStorage.getItem(TOUR)).toBeNull();
+  });
+
+  it('the shared demo coach’s session still arms it from the demo link, and eight taps fire it', () => {
+    window.history.replaceState(null, '', '/golf/dashboard?demo=1');
+    render(
+      <ClubhouseFrame userData={coach} shell={{ pendingJoinRequests: 2, demo: true }} pathname="/golf/dashboard" forceRebuilt>
+        <p>Page body</p>
+      </ClubhouseFrame>,
+    );
+    expect(window.sessionStorage.getItem(TOUR)).toBe('1');
+    expect(window.sessionStorage.getItem(NUDGED)).toBeNull();
+    tapEight();
+    expect(window.sessionStorage.getItem(NUDGED)).toBe('1');
   });
 });
 

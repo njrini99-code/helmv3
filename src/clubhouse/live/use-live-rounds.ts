@@ -106,13 +106,24 @@ export function useLiveRounds(opts: UseLiveRoundsOptions): UseLiveRounds {
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
 
-  // A new server snapshot (router.refresh) replaces what is on screen; it is data, not news.
+  // A new server snapshot (router.refresh) replaces what is on screen; it is data, not news. One that failed is a failed
+  // read like a poll's: it keeps what is on screen and says so, even after a poll has answered (a card that has gone
+  // live would otherwise take its empty lanes for "no rounds" and draw nothing).
+  const lastInitial = useRef(opts.initial);
   useEffect(() => {
+    // The first snapshot is already on screen (and StrictMode's second run of this effect sees the same one).
+    if (lastInitial.current === opts.initial) return;
+    lastInitial.current = opts.initial;
+    if (opts.initial.error) {
+      setFeed('paused');
+      return;
+    }
     shown.current = opts.initial;
     queuedRef.current = null;
     setSnapshot(opts.initial);
     setQueued(null);
     setChanges(new Map());
+    setFeed((f) => (f === 'paused' ? 'live' : f));
   }, [opts.initial]);
 
   const commit = useCallback((next: LiveSnapshot) => {

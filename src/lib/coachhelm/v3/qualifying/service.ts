@@ -545,9 +545,15 @@ export async function reopenSelection(supabase: Sb, args: { qualifier_id: string
     .select('id');
   if (writeErr) return { ok: false, error: writeErr.message };
   if (!moved?.length) return { ok: false, error: 'illegal transition: the squad was already reopened' };
-  let notified = true;
+  let notified: boolean;
   try {
-    await notifySquadReopened(supabase, { qualifierId: args.qualifier_id, qualifierName: q.name, playerIds: (squad ?? []).map((r) => r.player_id) });
+    notified = await notifySquadReopened(supabase, { qualifierId: args.qualifier_id, qualifierName: q.name, playerIds: (squad ?? []).map((r) => r.player_id) });
+    if (!notified) {
+      await logServerError(`qualifying: reopen notice reached not every player for qualifier ${args.qualifier_id}`, {
+        action: 'v3.qualifying.reopenSelection.notifyPlayers',
+        featureArea: 'qualifiers',
+      });
+    }
   } catch (err) {
     notified = false;
     await logServerError(`qualifying: reopen notice failed for qualifier ${args.qualifier_id}: ${describeError(err)}`, {

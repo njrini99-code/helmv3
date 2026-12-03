@@ -157,17 +157,20 @@ export function NotificationBadgeProvider({ children }: { children: React.ReactN
           return;
         }
         if (result?.success && result.data) {
-          setAnnouncements(result.data.unreadAnnouncements);
-          setTasks(result.data.pendingTasks);
           // null means the count could not be read. HOLD the previous value
           // rather than dropping the badge to 0 — a confident "no unread
           // messages" during a transient fault is how a player misses a message
-          // entirely. It self-corrects on the next 45s poll.
-          const nextUnread = result.data.unreadMessages;
-          setMessages((prev) => nextUnread ?? prev);
-          setTravel(result.data.unseenTravel ?? 0);
-          setCalendarNotifications(result.data.calendarNotifications ?? 0);
-          setUnseenAnnouncements(result.data.unseenAnnouncements);
+          // entirely. It self-corrects on the next 45s poll. Every count holds
+          // the same way, not messages alone: a failed tasks or calendar read
+          // took the Team Hub and bell badges to 0 (CH-1212; placeholders
+          // audit, 3 Dec 2026, #14).
+          const next = result.data;
+          setAnnouncements((prev) => next.unreadAnnouncements ?? prev);
+          setTasks((prev) => next.pendingTasks ?? prev);
+          setMessages((prev) => next.unreadMessages ?? prev);
+          setTravel((prev) => next.unseenTravel ?? prev);
+          setCalendarNotifications((prev) => next.calendarNotifications ?? prev);
+          setUnseenAnnouncements(next.unseenAnnouncements);
         }
       } else if (isCoach) {
         const result = bundle.coach;
@@ -182,7 +185,8 @@ export function NotificationBadgeProvider({ children }: { children: React.ReactN
           // entirely. It self-corrects on the next 45s poll.
           const nextCoachUnread = result.data.unreadMessages;
           setMessages((prev) => nextCoachUnread ?? prev);
-          setCalendarNotifications(result.data.calendarNotifications);
+          const nextCoachCalendar = result.data.calendarNotifications;
+          setCalendarNotifications((prev) => nextCoachCalendar ?? prev);
           setAnnouncements(0);
           setTasks(0);
           setTravel(0);

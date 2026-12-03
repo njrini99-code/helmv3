@@ -929,7 +929,8 @@ function GameAreaDetail({ id, data, reads, onRetry }: { id: 'scoring' | 'tee' | 
     hero = (
       <DetailHero
         figure={formatFixed(data.win.avg)}
-        caption={`Scoring average${data.win.toPar == null ? '' : ` · ${formatToPar(data.win.toPar)} to par`} · ${label}${coach && data.teamAvg != null ? ` · Team ${formatAvg(data.teamAvg)}` : ''}`}
+        // CH-5216: a team list that didn't load is said, never dropped as if the team had no average.
+        caption={`Scoring average${data.win.toPar == null ? '' : ` · ${formatToPar(data.win.toPar)} to par`} · ${label}${coach && data.teamError ? ' · Team didn’t load' : coach && data.teamAvg != null ? ` · Team ${formatAvg(data.teamAvg)}` : ''}`}
         gauge={data.win.avg != null && data.win.toPar != null ? <FigureGauge gauge={{ kind: 'par', toPar: data.win.toPar }} n={data.win.avg} /> : undefined}
         chips={
           <ShsChangeChip change={change} />

@@ -64,3 +64,16 @@ only), so the masking, the query strip and the tags are applied on a scope of
 the send's own (`scrubReportEvent`). They also skip its production-only gate:
 a report from a preview or a local build reaches Sentry tagged with that
 environment (open question for the owner).
+
+The same report is also emailed to the owners, side by side with the Sentry
+send (2026-12-03, Sentry's free quota had run out and was keeping nothing):
+`emailProblemReport` (data/report-problem.ts) through the ops transport to
+`OPS_DIGEST_TO`, as Send a suggestion is. Subject "Problem report (Coach)" or
+"(Player)" then the first words; the body has the words and the last steps,
+masked the same way, then the role and opaque user id read from the session,
+the screen, platform, release and time. No name, no email, no Reply-To,
+keeping the sheet's promise. Ten an hour per person. The first send to land
+counts as sent and closes the sheet without waiting on the other, so a slow
+email never holds it after Sentry has answered. Neither landing within 12
+seconds is a failure (CH-1005); a send still under way keeps going. Neither
+stops the other, so a failed email never loses the Sentry report.

@@ -170,12 +170,16 @@ const slim = (g: SprayChartShotGroup): ChSprayGroup => ({
 
 /**
  * Where tee shots and approaches finish, by sector, over exactly these rounds (production's spray read; the dots
- * are not passed on, only the counts and averages). Production's action answers a failed read with an empty
- * response, so a failure here reads as "none logged", which is its own trap, not a Clubhouse one.
+ * are not passed on, only the counts and averages). Production's action answers a failed read with empty groups
+ * flagged `failed` (it logged the cause), and that is an error here, never "none logged" (CH-5212, not CH-5315).
  */
 export async function loadSpray(playerId: string, roundIds: string[]): Promise<{ spray: ChSpray | null; error: boolean }> {
   try {
     const r = await getSprayChartData(playerId, roundIds);
+    if (r.failed) {
+      chLogServer('stats', 'spray', new Error('the spray read answered failed'), 'stats_analytics');
+      return { spray: null, error: true };
+    }
     return { spray: { driving: slim(r.driving), approach: slim(r.approach) }, error: false };
   } catch (e) {
     chLogServer('stats', 'spray', e, 'stats_analytics');

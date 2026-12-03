@@ -256,7 +256,7 @@ export function RosterPhoneCrh({
                         <GroupList>
                           <ListPresence reorder={false}>
                           {playing.map((p) => (
-                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} classLine={classNoteFor(p, classLines.get(p.id))} hold={hold} />
+                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sgBasisUnknown={!!data.sgBasisUnknown} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} classLine={classNoteFor(p, classLines.get(p.id))} hold={hold} />
                           ))}
                           </ListPresence>
                         </GroupList>
@@ -269,7 +269,7 @@ export function RosterPhoneCrh({
                         <GroupList>
                           <ListPresence reorder={false}>
                           {injured.map((p) => (
-                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="injured" hold={hold} />
+                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sgBasisUnknown={!!data.sgBasisUnknown} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="injured" hold={hold} />
                           ))}
                           </ListPresence>
                         </GroupList>
@@ -282,7 +282,7 @@ export function RosterPhoneCrh({
                         <GroupList>
                           <ListPresence reorder={false}>
                           {inactive.map((p) => (
-                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="inactive" hold={hold} />
+                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sgBasisUnknown={!!data.sgBasisUnknown} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="inactive" hold={hold} />
                           ))}
                           </ListPresence>
                         </GroupList>
@@ -313,6 +313,7 @@ export function RosterPhoneCrh({
                   helm={data.helm}
                   clock={clock}
                   sgVs={data.sgVs ?? 'vs Tour'}
+                  sgBasisUnknown={!!data.sgBasisUnknown}
                   onNoteDirty={(d) => {
                     noteDirty.current = d;
                   }}
@@ -407,9 +408,12 @@ export function RosterRowCrh({
   kind = 'active',
   classLine = null,
   hold,
+  sgBasisUnknown = false,
 }: {
   p: ChRosterPlayer;
   statsError: boolean;
+  /** S10: the measured-rounds read failed, so the strokes gained figure's basis is unknown. */
+  sgBasisUnknown?: boolean;
   sort: PhoneSort;
   mean: number | null;
   clock: RosterClock;
@@ -431,7 +435,7 @@ export function RosterRowCrh({
     kind === 'injured' ? 'injured' : kind === 'inactive' ? 'inactive' : null,
     p.rosterExempt ? 'not counted toward the roster limit' : null,
     note?.text,
-    bySg ? (sg != null ? `strokes gained ${formatSigned(sg)} a round` : 'no strokes gained yet') : null,
+    bySg ? (sg != null ? `strokes gained ${formatSigned(sg)} a round${sgBasisUnknown ? ', SG basis unknown' : ''}` : 'no strokes gained yet') : null,
     p.avg != null ? `average ${formatFixed(p.avg)}${early ? `, early read, ${early.toLowerCase()} to rank` : ''}` : null,
     !bySg && p.handicap != null ? `handicap ${formatHcp(p.handicap).replace('+', 'plus ')}` : null,
     kind !== 'inactive' && p.trend.length >= 3 ? `last five rounds: ${shown.join(', ')}` : kind === 'active' && p.trend.length > 0 ? STUB_LABEL.toLowerCase() : null,
@@ -470,7 +474,9 @@ export function RosterRowCrh({
             <b className={`ch-num ${bySg ? (sg == null ? 'is-none' : changeTone(sg, false)) : p.avg == null ? 'is-none' : ''}`.trim()}>{bySg ? (sg == null ? <NoData /> : formatSigned(sg)) : p.avg == null ? <NoData /> : formatFixed(p.avg)}</b>
             {/* The figure says what it is (ROSTER-11), and an early read says how many more rounds rank it (ROSTER-02): the list
                 ranks by the leader cards' floor, so a player with one round no longer tops it unmarked. */}
-            <span className="ch-num">{bySg ? 'SG a round' : p.avg == null ? '' : (earlyNeed(p.rounds) ?? 'average')}</span>
+            {/* S10 (owner decision 2 Dec): with the measured-rounds read failed the caption says the basis is unknown, in the
+                short form Stats gives a row (sgMixShort). */}
+            <span className="ch-num">{bySg ? (sg != null && sgBasisUnknown ? 'SG basis unknown' : 'SG a round') : p.avg == null ? '' : (earlyNeed(p.rounds) ?? 'average')}</span>
           </span>
           <span className="ch-rsm-row__chev" aria-hidden="true">
             <Icon icon={ChevronRight} size={15} />

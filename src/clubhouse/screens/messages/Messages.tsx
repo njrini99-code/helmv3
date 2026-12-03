@@ -134,6 +134,7 @@ export function Messages({ data }: { data: ChMessagesData }) {
           // A last message with no words is an attachment sent alone.
           lastText: railText(decodeMessageContent(c.last_message?.content ?? '')) || (c.last_message ? 'Sent an attachment' : ''),
           lastIsPoll: isPollFallbackText(decodeMessageContent(c.last_message?.content ?? '')),
+          ...(c.last_message_failed && !c.last_message ? { lastFailed: true } : {}),
           creatorId: c.creator_id ?? null,
         };
       }),

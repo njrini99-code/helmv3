@@ -531,6 +531,9 @@ export function Roster({ data }: { data: ChRoster; }) {
               )}
               {/* Once for the page, not on every card: why the cards' strokes gained sit below zero (Q1, owner 12 Nov 2026). */}
               {players.some((p) => p.sgPerRound != null) && <>{(awayCount > 0 || teamAvg != null) && ' '}{sgBaseline(data.sgTour ?? null).whyNamed}</>}
+              {/* S10 (owner decision 2 Dec): the measured-rounds read failed, so the table's strokes gained basis is unknown. Said
+                  once here, as the cards say it on each card: the table's SG/rd column is too narrow for the badge. */}
+              {view === 'list' && data.sgBasisUnknown && players.some((p) => p.sgPerRound != null) && <> <Badge>SG basis unknown</Badge></>}
             </p>
           )}
           {!data.playersError && players.length > 0 && <RosterLimitLine ctl={limit} />}
@@ -689,7 +692,7 @@ export function Roster({ data }: { data: ChRoster; }) {
               </Swap>
             </SectionBoundary>
             <SectionBoundary surface="roster.peek" label="The player panel" code="CH-3206">
-              <RosterPeek p={cur} notesLocked={data.notesError} onClose={() => setSel(null)} onNoteSaved={noteSaved} availability={availability} helm={data.helm} classLine={classNoteFor(cur ?? { availability: 'available' }, cur ? classLines.get(cur.id) : undefined)} clock={data.clock} />
+              <RosterPeek p={cur} notesLocked={data.notesError} onClose={() => setSel(null)} onNoteSaved={noteSaved} availability={availability} helm={data.helm} classLine={classNoteFor(cur ?? { availability: 'available' }, cur ? classLines.get(cur.id) : undefined)} clock={data.clock} sgBasisUnknown={!!data.sgBasisUnknown} />
             </SectionBoundary>
           </div>
         </>

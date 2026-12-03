@@ -278,6 +278,14 @@ describe('Recruiting · the loader, the route and the page', () => {
     expect(await loadRecruiting()).toMatchObject({ kind: 'ready', data: { prospects: [], error: true } });
   });
 
+  it('CH-14201 CH-14306 a team lookup that failed is the failed list, never the no-team answer', async () => {
+    actions.getRecruits.mockResolvedValueOnce({ success: false, error: 'Could not check your team. Try again.' });
+    const load = await loadRecruiting();
+    expect(load).toMatchObject({ kind: 'ready', data: { prospects: [], error: true } });
+    expect(load.kind).not.toBe('noTeam');
+    expect(logServer).toHaveBeenCalledWith('recruiting', 'prospects', 'Could not check your team. Try again.', 'recruiting');
+  });
+
   it('CH-14306 a coach with no team gets the no-team answer, not a failed list', async () => {
     actions.getRecruits.mockResolvedValue({ success: false, error: 'No team found for coach', errorCode: 'no_team' });
     expect(await loadRecruiting()).toEqual({ kind: 'noTeam' });

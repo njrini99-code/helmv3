@@ -12,7 +12,8 @@ function Line({ height, children }: { height: number; children: ReactNode }) {
 }
 
 /**
- * Route loading for a player's stats, their own or a coach's `?player=` (CH-5403): the profile's hero, four figures and tabs, in place.
+ * Loading for the tabbed profile (StatsPlayer `layout="tabs"`), a player's own or a coach's `?player=` (CH-5403): the profile's hero,
+ * four figures and tabs, in place. The route lands on the bento, whose skeleton is StatsBentoSkeleton.tsx.
  * A coach's profile has the way back above the hero and three actions in it (Message, Schedule 1:1, Add focus area), so the skeleton
  * draws them for a coach (measured 2026-10-01: hero 349 px for a coach, 314 for a player).
  */
@@ -98,7 +99,7 @@ export function StatsProfileSkeleton({ coach = false }: { coach?: boolean }) {
   );
 }
 
-/** Route loading for Stats: title, window switch, the filter bar, six figure cards (strokes gained first) and the trend card, in place. */
+/** Loading for the team board (StatsTeam `layout="board"`): title, the filter bar, the trend and its tape, in place. The route lands on the bento (StatsBentoSkeleton.tsx). */
 export function StatsSkeleton() {
   return (
     <main className="ch-st" aria-busy="true" aria-label="Loading stats" data-ch-code="CH-4401" data-canopy="">

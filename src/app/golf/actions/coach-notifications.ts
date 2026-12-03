@@ -28,7 +28,8 @@ interface ActionResult<T = void> {
 }
 
 export interface CoachNotificationCounts {
-  calendarNotifications: number;
+  /** NULL means UNKNOWN — the read failed. Not the same as "no unread calendar notifications". */
+  calendarNotifications: number | null;
   /** NULL means UNKNOWN — a read failed. Not the same as "no unread messages". */
   unreadMessages: number | null;
 }
@@ -83,7 +84,9 @@ async function getCoachNotificationCountsImpl(
       readViewerParticipants(supabase, viewerId),
     ]);
 
-    const calendarNotifications = calendarResult.count || 0;
+    // A failed read leaves `count` null, and `|| 0` drew that as "nothing unread", so the coach's bell dropped to 0
+    // during an outage. Null is passed on as UNKNOWN and the badge keeps its last value, as messages below do.
+    const calendarNotifications = calendarResult.error != null ? null : (calendarResult.count ?? 0);
 
     // Count unread messages.
     //

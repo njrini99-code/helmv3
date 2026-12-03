@@ -1,21 +1,20 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { ChevronRight, Flag, Trash2, X } from 'lucide-react';
+import { ChevronRight, Flag, X } from 'lucide-react';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { ChRoundInProgress } from '../data/shell';
 import { formatToPar } from '../lib/format';
-import { haptic } from '../lib/haptics';
 import { useChPhone } from '../lib/use-phone';
 import { Icon } from '../ui/Icon';
-import { Modal } from '../ui/Modal';
-import { DiscardConfirm } from '../screens/rounds/entry/parts';
-import { failureLine } from '../screens/rounds/entry/labels';
-import { discardRoundInProgress } from './discard-round';
 import { rebuiltHref } from './nav';
 import { usePhoneChromeState } from './phone-chrome';
+import { whenIdle } from './use-prefetch-tabs';
+
+/** The X's question, in its own chunk with the scorecard's styles, so neither comes with the first paint (DiscardRoundModal.tsx). */
+const DiscardRoundModal = dynamic(() => import('./DiscardRoundModal').then((m) => m.DiscardRoundModal), { ssr: false });
 
 /**
  * The phone's dock: the band just above the tab bar, within the thumb's reach (owner, 2026-10-08).
@@ -80,9 +79,27 @@ export function PhoneDock({ round, pathname }: { round: ChRoundInProgress | null
   const { immersive, noTabs, dockKept } = usePhoneChromeState();
   const ref = useRef<HTMLDivElement>(null);
   const [discardOpen, setDiscardOpen] = useState(false);
+  // The discard question mounts once the page has loaded and the thread is idle, or on the first touch of the X, so
+  // it is in place before it is asked and never part of the first paint.
+  const [discardMounted, setDiscardMounted] = useState(false);
+  const discardable = !!round?.playerId;
   const href = round && !ROUND_SCREENS.test(pathname) ? resumeRoundHref(round) : null;
   // A push that is not immersive keeps the Resume round accessory (never an empty dock): PhoneScreen, shell-gestures.md.
   const shown = (!immersive && !noTabs && (pages > 0 || !!href)) || (dockKept && !noTabs && !!href);
+
+  useEffect(() => {
+    if (!discardable || discardMounted) return;
+    let cancelIdle = () => {};
+    const arm = () => {
+      cancelIdle = whenIdle(() => setDiscardMounted(true), 3000);
+    };
+    if (document.readyState === 'complete') arm();
+    else window.addEventListener('load', arm, { once: true });
+    return () => {
+      window.removeEventListener('load', arm);
+      cancelIdle();
+    };
+  }, [discardable, discardMounted]);
 
   // The canvas grows by the dock's height (the spacer in ClubhouseFrame reads it), so nothing ends up under it.
   useEffect(() => {
@@ -130,62 +147,23 @@ export function PhoneDock({ round, pathname }: { round: ChRoundInProgress | null
               className="ch-resume__x"
               data-ch-code="CH-1823"
               aria-label={`Discard round, ${resumeRoundLabel(round)}`}
+              onPointerDown={() => setDiscardMounted(true)}
+              onFocus={() => setDiscardMounted(true)}
               // Silent: it only asks (the haptic map, motion audit 2026-12-03, B7); the confirmed discard is what marks.
-              onClick={() => setDiscardOpen(true)}
+              onClick={() => {
+                setDiscardMounted(true);
+                setDiscardOpen(true);
+              }}
             >
               <Icon icon={X} size={16} />
             </button>
           )}
         </div>
       )}
-      {round?.playerId && <DiscardRoundModal round={round} playerId={round.playerId} open={discardOpen} onClose={() => setDiscardOpen(false)} />}
+      {round?.playerId && discardMounted && (
+        <DiscardRoundModal roundId={round.id} playerId={round.playerId} label={resumeRoundLabel(round)} open={discardOpen} onClose={() => setDiscardOpen(false)} />
+      )}
     </div>
-  );
-}
-
-/**
- * The Resume bar's discard (owner, 2026-10-31: "let me discard it"): the scorecard's own question (CH-11515), then the
- * scorecard's own steps (discard-round.ts). On success the shell reads again, so the bar goes.
- */
-function DiscardRoundModal({ round, playerId, open, onClose }: { round: ChRoundInProgress; playerId: string; open: boolean; onClose: () => void }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const close = () => {
-    if (busy) return;
-    setError(null);
-    onClose();
-  };
-  return (
-    <Modal open={open} onClose={close} title="Round in progress" icon={Trash2} width={480} code="CH-1824">
-      <DiscardConfirm
-        code="CH-11515"
-        label="Discard the round in progress"
-        title="Discard this round?"
-        body={`${resumeRoundLabel(round)}. This can’t be undone.`}
-        error={error != null ? failureLine('Couldn’t discard the round.', error || null, 'It is still saved. Try again, or resume it instead.') : null}
-        errorCode="CH-11009"
-        busy={busy}
-        onKeep={close}
-        onDiscard={async () => {
-          setBusy(true);
-          setError(null);
-          const result = await discardRoundInProgress(round.id, playerId);
-          setBusy(false);
-          if (!result.ok) {
-            haptic('error');
-            setError(result.error ?? '');
-            // A refusal can mean the round already finished or went elsewhere: read the shell again so the bar follows.
-            router.refresh();
-            return;
-          }
-          // A confirmed destructive action: the warning (the haptic map), not success.
-          haptic('warning');
-          onClose();
-          router.refresh();
-        }}
-      />
-    </Modal>
   );
 }
 

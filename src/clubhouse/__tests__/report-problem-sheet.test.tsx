@@ -3,10 +3,14 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * Report a problem's sheet (CH-1912, CH-1005): Send is off while the field is empty; a refused send keeps the words,
- * says so and offers Try again; a sent one closes with a toast.
+ * Report a problem's sheet (CH-1912, CH-1005): Send is off while the field is empty; the report goes to Sentry and to
+ * the owners' email side by side, and either landing is sent; both refused keeps the words, says so and offers Try again;
+ * a sent one closes with a toast. The email action is a fake: nothing is sent.
  */
 const send = vi.hoisted(() => ({ fn: vi.fn<(text: string, place: unknown) => Promise<boolean>>() }));
+const mail = vi.hoisted(() => ({ fn: vi.fn<(input: unknown) => Promise<{ ok: boolean; reason?: string }>>() }));
+vi.mock('../data/report-problem', () => ({ emailProblemReport: mail.fn }));
+vi.mock('../lib/signal', async (orig) => ({ ...(await orig<typeof import('../lib/signal')>()), readSignalTrail: () => ['open rounds'], readSignalPlatform: () => 'ios-app' }));
 const toast = vi.hoisted(() => vi.fn());
 vi.mock('../lib/report-problem', async (orig) => ({ ...(await orig<typeof import('../lib/report-problem')>()), sendProblemReport: send.fn }));
 vi.mock('../ui/Toast', () => ({ useToast: () => toast }));
@@ -17,6 +21,7 @@ vi.mock('@/lib/utils/capacitor', () => ({ isNativeApp: () => false }));
 
 import { ReportProblemHost } from '../shell/ReportProblem';
 import { openReportProblem } from '../shell/report-open';
+import { REPORT_TIMEOUT_MS } from '../lib/report-problem';
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function showModal() {
@@ -28,6 +33,9 @@ beforeAll(() => {
 });
 beforeEach(() => {
   send.fn.mockReset();
+  mail.fn.mockReset();
+  // Unless a test says otherwise the email doesn't land, so Sentry's answer decides, as it did before the email.
+  mail.fn.mockResolvedValue({ ok: false, reason: 'unavailable' });
   toast.mockReset();
 });
 
@@ -104,6 +112,98 @@ describe('Report a problem sheet', () => {
       expect(send.fn).not.toHaveBeenCalled();
       expect(screen.getByText(/You’re offline/)).toBeTruthy();
       expect(field().value).toBe('Stats look wrong');
+    } finally {
+      online.mockRestore();
+    }
+  });
+  it('CH-1912 sends the same report to the owners’ email beside Sentry, with the screen, platform and last steps', async () => {
+    send.fn.mockResolvedValueOnce(true);
+    mail.fn.mockResolvedValueOnce({ ok: true });
+    const { field, action } = openSheet();
+    fireEvent.change(field(), { target: { value: 'The 7th hole shows a 9' } });
+    await act(async () => {
+      fireEvent.click(action(/^Send$/));
+    });
+    expect(send.fn).toHaveBeenCalledTimes(1);
+    expect(mail.fn).toHaveBeenCalledTimes(1);
+    expect(mail.fn).toHaveBeenCalledWith({
+      text: 'The 7th hole shows a 9',
+      page: expect.stringMatching(/^P\d{3}$/),
+      route: expect.anything(),
+      platform: 'ios-app',
+      steps: ['open rounds'],
+    });
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Report sent' }));
+  });
+
+  it('CH-1912 Sentry refusing (out of quota) is still sent when the email lands', async () => {
+    send.fn.mockResolvedValueOnce(false);
+    mail.fn.mockResolvedValueOnce({ ok: true });
+    const { field, action } = openSheet();
+    fireEvent.change(field(), { target: { value: 'Stats look wrong' } });
+    await act(async () => {
+      fireEvent.click(action(/^Send$/));
+    });
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Report sent' }));
+    expect(screen.queryByLabelText('What went wrong?')).toBeNull();
+  });
+
+  it('CH-1912 the email failing or throwing never stops the Sentry send, and Sentry landing is sent', async () => {
+    send.fn.mockResolvedValueOnce(true);
+    mail.fn.mockRejectedValueOnce(new Error('network down'));
+    const { field, action } = openSheet();
+    fireEvent.change(field(), { target: { value: 'Save did nothing' } });
+    await act(async () => {
+      fireEvent.click(action(/^Send$/));
+    });
+    expect(send.fn).toHaveBeenCalledWith('Save did nothing', expect.anything());
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Report sent' }));
+  });
+
+  it('CH-1912 a hung email never holds the sheet: Sentry landing closes it at once', async () => {
+    send.fn.mockResolvedValueOnce(true);
+    mail.fn.mockReturnValueOnce(new Promise(() => undefined));
+    const { field, action } = openSheet();
+    fireEvent.change(field(), { target: { value: 'Save did nothing' } });
+    await act(async () => {
+      fireEvent.click(action(/^Send$/));
+    });
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Report sent' }));
+    expect(screen.queryByLabelText('What went wrong?')).toBeNull();
+  });
+
+  it('CH-1005 neither send answering, the sheet lets go after the 12 s wait with the words kept', async () => {
+    vi.useFakeTimers();
+    try {
+      send.fn.mockReturnValueOnce(new Promise(() => undefined));
+      mail.fn.mockReturnValueOnce(new Promise(() => undefined));
+      const { field, action } = openSheet();
+      fireEvent.change(field(), { target: { value: 'Stats look wrong' } });
+      await act(async () => {
+        fireEvent.click(action(/^Send$/));
+      });
+      expect(action(/Sending/)).toBeTruthy();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(REPORT_TIMEOUT_MS);
+      });
+      expect(screen.getByText(/didn’t send/)).toBeTruthy();
+      expect(field().value).toBe('Stats look wrong');
+      expect(action(/^Try again$/).disabled).toBe(false);
+      expect(toast).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('CH-1005 offline, the email is not tried either', async () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    try {
+      const { field, action } = openSheet();
+      fireEvent.change(field(), { target: { value: 'Stats look wrong' } });
+      await act(async () => {
+        fireEvent.click(action(/^Send$/));
+      });
+      expect(mail.fn).not.toHaveBeenCalled();
     } finally {
       online.mockRestore();
     }

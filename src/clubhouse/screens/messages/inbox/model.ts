@@ -63,9 +63,12 @@ export function titleHints(convs: readonly ChTitled[], nameOf: (userId: string) 
   return out;
 }
 
-/** A thread nobody has written in: no last message at all. The team's channel is never one (it is always listed). */
-export function hasNoMessages(c: Pick<ChConv, 'lastText' | 'lastSenderId' | 'channel'>): boolean {
-  return !c.channel && !c.lastText && c.lastSenderId === null;
+/**
+ * A thread nobody has written in: no last message at all. The team's channel is never one (it is always listed), nor is
+ * a thread whose last message didn't load (CH-7219): that is unknown, not empty.
+ */
+export function hasNoMessages(c: Pick<ChConv, 'lastText' | 'lastSenderId' | 'channel' | 'lastFailed'>): boolean {
+  return !c.channel && !c.lastFailed && !c.lastText && c.lastSenderId === null;
 }
 
 /**
@@ -73,7 +76,7 @@ export function hasNoMessages(c: Pick<ChConv, 'lastText' | 'lastSenderId' | 'cha
  * only so the viewer can write the first line). `keep` holds the ones that stay: the open thread, one made or opened this
  * session, a pinned one. They are listed with the "No messages yet" line, as the design's rail draws a new thread.
  */
-export function withoutEmptyThreads<T extends Pick<ChConv, 'id' | 'lastText' | 'lastSenderId' | 'channel'>>(convs: readonly T[], keep: (id: string) => boolean): T[] {
+export function withoutEmptyThreads<T extends Pick<ChConv, 'id' | 'lastText' | 'lastSenderId' | 'channel' | 'lastFailed'>>(convs: readonly T[], keep: (id: string) => boolean): T[] {
   return convs.filter((c) => !hasNoMessages(c) || keep(c.id));
 }
 

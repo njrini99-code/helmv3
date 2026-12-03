@@ -67,12 +67,17 @@ From the shell (P001): 10101 CH-1904, 10102 SHELL_READY,
 Status: DEFINED
 
 The route skeleton (60201) has the page's own shape: the header, the toolbar,
-the week grid and the panel; on the phone the month's opening with the view
+the view the address names and the panel (the week and the day as the time
+grid they land as, the pinned head over the hours' rail and a column per day,
+since 2026-12-03, not one tall block); on the phone the month's opening with the view
 switch, the flush week, the day's heading and its rows, in the loaded page's
 geometry so nothing moves when it lands (0px at 390, WebKit, 2026-10-08). Every
 section that loads on its own has a skeleton: calendar-app links (60202), an
 event's files (60203), the documents to attach (60204) and attendance (60205).
-v2 timing: nothing for 150ms, then a fade (the shell's motion).
+v2 timing: nothing for 150ms, then a fade (the shell's motion). Practice
+hours' route skeleton (60280) is its page's shape too: the head, the week's
+line, the week's table on a desktop or a block a player on a phone (switched in
+CSS), then What counted with its days' events.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -198,6 +203,8 @@ developer is replaced by the toast's own hint. A create whose answer is lost on
 the way back is safe to retry: a new event, a repeating series and busy time
 each send a request id that becomes the row's key, and a repeat returns the row
 that landed (C-17; busy time 2026-10-17).
+A failed trips read has its own notice too, "Trips didn’t load" (CH-6214),
+which folds into CH-1209 like the others: never a week without its trips.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -259,6 +266,8 @@ that landed (C-17; busy time 2026-10-17).
 | 60656 | CH-6044 | `A_ROUND_OR_THE_TOURNAMENT_IS_RESTORED` | A round or the tournament is restored |
 | 60657 | CH-6040 | `A_TOURNAMENT_IS_SET_UP_FROM_THE` | A tournament is set up from the editor (P-5, `golf_tournaments_v1`) |
 | 60658 | CH-6024 | `OPENING_A_FILE_ATTACHED_TO_AN_EVENT` | Opening a file attached to an event fails (the signed link can't be made, or the file has no stored copy) |
+| 60659 | CH-6214 | `THE_TEAMS_TRIPS_DONT_LOAD` | The team's trips don't load (the events did) |
+| 60660 | CH-6286 | `PRACTICE_HOURS_A_PLAYERS_OWN_ROW_DOESNT` | Practice hours: a player's own row doesn't load (the roster read their row comes from failed) |
 | 60680 | CH-6080 | `SAVING_PRACTICE_HOUR_LIMITS_FAILS_PRACTICE_HOURS` | Saving practice hour limits fails (Practice hours › Limits, coach; F-03) |
 | 60681 | CH-6081 | `CHANGING_HOW_ONE_EVENT_COUNTS_FAILS_PRACTICE` | Changing how one event counts fails (Practice hours › What counted › Change, coach; F-03) |
 | 60682 | CH-6082 | `EXPORTING_THE_PRACTICE_HOURS_FAILS_THE_BROWSER` | Exporting the practice hours fails: the browser refused the file (F-03) |
@@ -274,7 +283,7 @@ From the shell (P001): 10601 CH-1001, 10602 CH-1201, 10603 CH-1202,
 10604 CH-1203, 10605 CH-1204, 10606 CH-1205, 10607 CH-1206, 10609 CH-1208,
 10610 CH-1002, 10611 CH-1003, 10612 CH-1209, 10613 CH-1210, 10614 CH-1211,
 10615 CH-1270, 10616 CH-1271, 10617 CH-1004, 10618 CH-1005, 10619 CH-1006,
-10620 CH-1955, 10690 CH-1290.
+10620 CH-1955, 10621 CH-1212, 10690 CH-1290.
 
 ## 07 — Network / offline
 

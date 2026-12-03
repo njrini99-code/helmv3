@@ -1320,6 +1320,11 @@ html[data-fw-theme='dark'] .ch-cg__head {
 .ch-ev--under {
   z-index: 0;
 }
+/* P1-13: in the desk week a team event over a player's class steps in (laneBox peek) and is edged in the sheet's
+   ivory, as a cascaded block is, so it reads as a card lying on the class's slate. */
+.ch-ev--over {
+  outline: 1.5px solid var(--ch-sheet-bg);
+}
 /* Under about 72px a block (58px of text) keeps its title alone, cut with an ellipsis; its time and the rest are in its
    peek and its name (A26). */
 @container (max-width: 58px) {
@@ -3793,7 +3798,7 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
   }
   /* Not while it has keyboard focus: this outranks .ch-ev:focus-visible, and turned the focus ring the canvas's own
      colour on every cascaded block (cream on cream; a block on its own showed the green ring). */
-  .ch-cal[data-canopy] .ch-ev--lane:not(:focus-visible) {
+  .ch-cal[data-canopy] :is(.ch-ev--lane, .ch-ev--over):not(:focus-visible) {
     outline-color: var(--ch-workspace);
   }
 

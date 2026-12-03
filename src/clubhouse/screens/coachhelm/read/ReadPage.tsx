@@ -16,8 +16,7 @@ import { Button, IconButton } from '../../../ui/Button';
 import { Icon } from '../../../ui/Icon';
 import { Menu, type MenuItem } from '../../../ui/Menu';
 import { Segmented } from '../../../ui/Segmented';
-import { EmptyState, SkelLine, SkelRows, Skeleton } from '../../../ui/States';
-import { Surface } from '../../../ui/Surface';
+import { EmptyState } from '../../../ui/States';
 import { Swap } from '../../../ui/Swap';
 import { useToast } from '../../../ui/Toast';
 import { askAboutReadHref } from '../chat/ask-links';
@@ -50,74 +49,8 @@ export const readBarTitle = (coachName: string | null, category: string | null):
 /** "Penalty strokes: 1.1 per round" as the bar and the breadcrumb say it: the claim up to its figure. */
 const shortOf = (title: string): string => title.split(/[:(]/)[0]?.trim() || title;
 
-/**
- * The page in waiting, in the loaded page's own shape (READ-S4): the green head with its four label rows, the two actions, the tabs
- * and the first section, so nothing jumps when the words land. A route skeleton by its mark (RouteFrame): the page crossfades in.
- */
-export function ReadSkeleton() {
-  const phone = useChPhone();
-  const router = useRouter();
-  const dos = (
-    <article className="ch-hd-dos ch-hr-dos">
-      <header className="ch-hd-dos__h">
-        <SkelLine width="34%" line={18} bar={11} />
-        <SkelLine width="82%" line={38} bar={26} />
-        <SkelLine width="60%" line={38} bar={26} />
-        <SkelRows rows={4} lead />
-      </header>
-      <div className="ch-hl-cact">
-        <Skeleton width={148} height={40} radius={999} />
-        <Skeleton width={96} height={40} radius={999} />
-      </div>
-    </article>
-  );
-  const first = (title: string, block: number) => (
-    <div className="ch-hr-sec">
-      <Surface>
-        <div className="ch-hr-body">
-          <SkelLine width={title} line={24} bar={16} />
-          <Skeleton width="100%" height={block} radius={12} shape="solid" />
-        </div>
-      </Surface>
-    </div>
-  );
-  if (phone) {
-    return (
-      <main className="ch-hl ch-hv ch-hr ch-hr-page is-phone" aria-busy="true" aria-label="Loading this read" data-ch-arrive="crossfade">
-        <PhoneTop back={{ label: 'CoachHelm', onBack: () => router.back() }} title="Read" />
-        <div className="ch-hr-skel" aria-hidden="true">
-          {dos}
-          <div className="ch-hr-tabs">
-            <Skeleton width="100%" height={36} radius={999} />
-          </div>
-          {first('40%', 96)}
-        </div>
-      </main>
-    );
-  }
-  return (
-    <main className="ch-hl ch-hv ch-hr ch-hr-page is-desk" aria-busy="true" aria-label="Loading this read" data-ch-arrive="crossfade">
-      <div className="ch-hr-skel" aria-hidden="true">
-        <div className="ch-hr-skelhead">
-          <SkelLine width={90} line={18} bar={11} />
-          <SkelLine width={260} line={40} bar={28} />
-          <SkelLine width={220} line={20} bar={12} />
-        </div>
-        <div className="ch-hd">
-          <div className="ch-hd-rail">
-            <SkelRows rows={5} trail />
-          </div>
-          <div className="ch-hd-main">
-            <div className="ch-hr-stack">
-              {dos}
-              {first('30%', 120)}
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-  );
-}
+// The page in waiting lives in its own light module, so a route's loading part can draw it without this page's writes.
+export { ReadSkeleton } from './ReadSkeleton';
 
 export function ReadPage({
   load,

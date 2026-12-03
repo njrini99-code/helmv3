@@ -228,6 +228,7 @@ SectionBoundary). The route's own errors are the shell's (10603 to 10607).
 | 80642 | CH-8214 | `EVERY_READ_FAILS` | Every read fails (phone list) |
 | 80643 | CH-8030 | `HOLD_DURING_CLASS_FAILS_TO_SAVE` | Hold during class fails to save (P-10) |
 | 80644 | CH-8216 | `A_PLAYER_WITH_CLASS_STATUS_ON_OPENS` | A player with class status on opens Notifications (P-10) |
+| 80645 | CH-8217 | `THE_TEAM_COACHHELM_SWITCHS_ACCESS_CHECK_OR` | The team CoachHelm switch's access check or team row read fails (coach) |
 
 ## 07 — Network / offline
 
@@ -261,9 +262,12 @@ the old links send a signed-out visitor to sign in (80803). What each role sees:
 the rail lists the role's sections and a section it does not have opens Account
 (80801); the old coaching link opens CoachHelm for a coach and Account for a
 player (80802). What an assistant coach cannot change: the whole-team CoachHelm
-switch, disabled with the reason and refused again by the server (80804). When
-the head-coach check itself fails, the loader logs it and leaves the switch out
-instead of treating the coach as an assistant (80804). The migrations in the
+switch, disabled with the reason and refused again by the server (80804). The
+check asks what RLS gates on (the coach's staff row on the team, then
+`is_golf_team_primary_coach`) and reads every error. When the check or the team
+row read fails, the loader logs it and the switch's place says "Team settings
+didn’t load" with Try again (CH-8217), instead of leaving the row out or
+treating the coach as an assistant (80804). The migrations in the
 repo let any staff coach of the team write the team and its settings, and any
 coach of the organization write the organization, so an assistant coach gets
 every team card (80805). A save the database refuses reaches the person as that
@@ -286,7 +290,7 @@ acts on the signed-in user only; the route takes no id.
 | 80801 | — | `SECTIONS_BY_ROLE` | The rail lists only the sections the role has (coach: Account, Notifications, Team, CoachHelm, Preferences; player: Account, Golf profile, Notifications, Preferences), and a link naming a section the role does not have opens Account. |
 | 80802 | — | `COACHING_LINK_BY_ROLE` | The old /settings/coaching-intelligence link opens the CoachHelm section for a coach; a player lands on their own Settings (Account) instead of a coach-only page. |
 | 80803 | — | `NO_PROFILE_NO_PAGE` | The Settings route renders nothing, and reads nothing, for a session that has neither a coach nor a player profile, and the old notifications and coaching links send a signed-out visitor to /golf/login. |
-| 80804 | — | `TEAM_COACHHELM_HEAD_COACH_ONLY` | The switch that turns CoachHelm off for the whole team can be changed only by the team's head coach: an assistant sees it disabled with 'Only the head coach can change this.', the loader never creates the team row for an assistant, and the server action refuses too. When the check itself fails the loader does not guess: it logs the failure and leaves the switch out, so a head coach is never told they may not change it. |
+| 80804 | — | `TEAM_COACHHELM_HEAD_COACH_ONLY` | The switch that turns CoachHelm off for the whole team can be changed only by the team's head coach: an assistant sees it disabled with 'Only the head coach can change this.', the loader never creates the team row for an assistant, and the server action refuses too. The check asks what the database's own rules gate on (the coach's staff row on the team, then the head-coach check) and reads every error: when the check or the team row read fails the loader does not guess, it logs the failure and the switch's place says "Team settings didn’t load" with Try again (CH-8217), so a head coach is never told they may not change it and the row never just disappears. |
 | 80805 | — | `TEAM_CARDS_FOR_EVERY_STAFF_COACH` | Team details, the invite code, scoring and event reminders are shown to every coach on the team, assistants included; the screen does not tell head and assistant coaches apart there, so a save the database refuses arrives as that card's own failure toast (80808). |
 | 80806 | — | `WRITES_SCOPED_TO_THE_CALLER` | Every write is scoped to the signed-in person: profile rows by their own user id, golf details by their own player id, leaving by their own membership of their team, and join requests, invite codes and the team CoachHelm switch by their own player or team id, which the server actions and row policies check again. |
 | 80807 | — | `PASSWORD_NEEDS_THE_CURRENT_ONE` | A new password is set only after the current password signs in; a wrong current password changes nothing and says 'Your current password is incorrect.' |

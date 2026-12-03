@@ -158,23 +158,23 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 
 | Page | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P001 | 3 | 2 | 1 | 7 | — | 21 | 10 | 4 | 1 | — | — | — | 1 | 2 | — | 22 | 9 | 28 | 1 | 3 | 1 | 3 | 1 | 1 | 3 | 124 |
-| P002 | 5 | 2 | 1 | 17 | 8 | 26 | 1 | 6 | — | — | 1 | — | — | 2 | — | 3 | 3 | 8 | 1 | — | 1 | — | 1 | 1 | 3 | 90 |
+| P001 | 3 | 2 | 1 | 7 | — | 22 | 10 | 4 | 1 | — | — | — | 1 | 2 | — | 22 | 9 | 28 | 1 | 3 | 1 | 3 | 1 | 1 | 3 | 125 |
+| P002 | 5 | 2 | 1 | 18 | 8 | 31 | 1 | 6 | — | — | 1 | — | — | 2 | — | 3 | 3 | 8 | 1 | — | 1 | — | 1 | 1 | 3 | 96 |
 | P003 | 4 | 3 | 3 | 9 | 4 | 27 | 4 | 6 | 3 | — | 2 | 3 | 1 | 3 | — | 4 | 4 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 98 |
 | P004 | 2 | 1 | 1 | 19 | 2 | 12 | 3 | 2 | 1 | — | — | 1 | — | 1 | — | 4 | 4 | 6 | 1 | 1 | 1 | — | 1 | 1 | 3 | 67 |
-| P005 | 4 | 4 | 2 | 23 | 3 | 25 | 3 | 6 | 1 | — | 1 | 2 | — | 1 | 1 | 4 | 3 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 101 |
-| P006 | 9 | 6 | 3 | 13 | 16 | 68 | 1 | 8 | 4 | 2 | 7 | 3 | 2 | 2 | 1 | 7 | 3 | 12 | 1 | 1 | 1 | — | 1 | 1 | 3 | 175 |
-| P007 | 2 | 12 | 1 | 11 | 6 | 48 | 1 | 2 | 2 | 1 | 4 | 2 | 1 | 2 | 1 | 9 | 5 | 6 | 1 | 1 | 1 | — | 2 | 1 | 3 | 125 |
-| P008 | 2 | 1 | 3 | 6 | 15 | 44 | 3 | 10 | 3 | 3 | 8 | 6 | 2 | 2 | 1 | 9 | 8 | 7 | 1 | 1 | 1 | — | 1 | 1 | 3 | 141 |
+| P005 | 4 | 4 | 2 | 23 | 3 | 26 | 3 | 6 | 1 | — | 1 | 2 | — | 1 | 1 | 4 | 3 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 102 |
+| P006 | 9 | 6 | 3 | 13 | 16 | 70 | 1 | 8 | 4 | 2 | 7 | 3 | 2 | 2 | 1 | 7 | 3 | 12 | 1 | 1 | 1 | — | 1 | 1 | 3 | 177 |
+| P007 | 2 | 12 | 1 | 11 | 6 | 49 | 1 | 2 | 2 | 1 | 4 | 2 | 1 | 2 | 1 | 9 | 5 | 6 | 1 | 1 | 1 | — | 2 | 1 | 3 | 126 |
+| P008 | 2 | 1 | 3 | 6 | 15 | 45 | 3 | 10 | 3 | 3 | 8 | 6 | 2 | 2 | 1 | 9 | 8 | 7 | 1 | 1 | 1 | — | 1 | 1 | 3 | 142 |
 | P009 | 12 | 7 | 4 | 12 | 17 | 42 | 8 | 12 | 6 | 1 | 5 | 4 | 1 | 2 | 1 | 3 | 3 | 4 | 4 | 3 | 2 | — | 4 | 1 | 3 | 161 |
-| P010 | 3 | 10 | — | 18 | 10 | 25 | 1 | 4 | 1 | — | 4 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | — | 1 | 1 | 3 | 95 |
-| P011 | 16 | 16 | — | 28 | 11 | 47 | 22 | 5 | 3 | — | 24 | 2 | 1 | 4 | 4 | 4 | 11 | 11 | 3 | 1 | 1 | — | 1 | 2 | 3 | 220 |
+| P010 | 3 | 11 | — | 18 | 10 | 25 | 1 | 4 | 1 | — | 4 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | — | 1 | 1 | 3 | 96 |
+| P011 | 16 | 16 | — | 28 | 11 | 49 | 22 | 5 | 3 | — | 24 | 2 | 1 | 4 | 4 | 4 | 11 | 11 | 3 | 1 | 1 | — | 1 | 2 | 3 | 222 |
 | P012 | 3 | 3 | — | 8 | 19 | 22 | 3 | 3 | 2 | — | 5 | 1 | — | 4 | 4 | 2 | 5 | 7 | 1 | 1 | 1 | — | 1 | 1 | 3 | 99 |
 | P013 | 6 | 13 | — | 34 | 3 | 49 | 71 | 7 | 3 | — | 4 | 1 | — | 3 | 3 | 4 | 10 | 19 | 1 | — | 1 | — | 1 | — | 3 | 236 |
 | P014 | 1 | 3 | 4 | 7 | 11 | 10 | 4 | 2 | 4 | — | 2 | 1 | 1 | 1 | 1 | 4 | 3 | 8 | 1 | 1 | — | — | — | — | 3 | 72 |
-| P015 | — | 7 | 2 | 3 | 12 | 22 | 27 | 2 | 2 | — | — | 3 | — | 1 | — | 17 | 7 | 6 | 2 | 1 | 1 | — | 1 | — | 3 | 119 |
+| P015 | — | 7 | 2 | 3 | 12 | 24 | 27 | 2 | 2 | — | — | 3 | — | 1 | — | 17 | 7 | 6 | 2 | 1 | 1 | — | 1 | — | 3 | 121 |
 | P016 | 33 | 2 | 1 | 29 | 4 | 43 | 3 | 1 | 2 | 2 | 6 | 1 | — | — | 5 | 2 | — | 4 | — | — | — | — | — | — | 3 | 141 |
-| P017 | — | — | — | — | 12 | 12 | — | — | — | 2 | — | — | — | — | 1 | — | — | — | — | — | — | — | 1 | — | 3 | 31 |
+| P017 | — | — | — | — | 12 | 14 | — | — | — | 2 | — | — | — | — | 1 | — | — | — | — | — | — | — | 1 | — | 3 | 33 |
 
 ## P001 Shell
 
@@ -210,9 +210,10 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 10615 | CH-1270 | 06 Server / system error | `DELIVER_NOW_IN_THE_BELL_IS_REFUSED` | implemented | Deliver now in the bell is refused (P-10) |
 | 10616 | CH-1271 | 06 Server / system error | `A_PLAYERS_PUSHES_ARE_HELD_FOR_CLASS` | implemented | A player's pushes are held for class (P-10) |
 | 10617 | CH-1004 | 06 Server / system error | `OPENING_OR_CLEARING_A_NOTIFICATION_THE_SERVER` | implemented | Opening or clearing a notification: the server did not keep the read (it answered `success: false`, or the call failed) |
-| 10618 | CH-1005 | 06 Server / system error | `REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED` | implemented | Report a problem (CH-1912) didn't send: Sentry refused it, didn't answer in 12 seconds, or isn't there, or the device is offline |
+| 10618 | CH-1005 | 06 Server / system error | `REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED` | implemented | Report a problem (CH-1912) didn't send: neither Sentry nor the owners' email took it (refused, not answered in 12 seconds, or not set up), or the device is offline |
 | 10619 | CH-1006 | 06 Server / system error | `SEND_A_SUGGESTION_DIDNT_SEND_THE_SERVER` | implemented | Send a suggestion (CH-1913) didn't send: the server refused it (signed out, empty, too long), the ops mail isn't configured or Resend refused it, the request failed, the person sent five in the last hour, or the device is offline |
 | 10620 | CH-1955 | 06 Server / system error | `SOMETHING_ON_THE_PAGE_FAILS_AND_NOTHING` | implemented | Something on the page fails and nothing catches it (an error in a tap handler, a timer or a promise), while the page stays on screen |
+| 10621 | CH-1212 | 06 Server / system error | `A_PLAYERS_BADGE_COUNT_DOESNT_READ` | implemented | A badge count doesn't read (a player's announcements, tasks, travel, messages or calendar notifications; a coach's calendar notifications) |
 | 10690 | CH-1290 | 06 Server / system error | `A_ROUTE_FAILS_TO_LOAD_WHILE_THE` | implemented | A route fails to load (a transient or load error) while the device is offline (GAP-S-05, GAP-S-30, GAP-S-35) |
 | 10701 | CH-1901 | 07 Network / offline | `THE_DEVICE_GOES_OFFLINE` | implemented | The device goes offline |
 | 10702 | CH-1902 | 07 Network / offline | `A_SAVE_TAKES_LONGER_THAN_5_SECONDS` | implemented | A save takes longer than 5 seconds (forms, switches and CoachHelm settings) |
@@ -323,17 +324,18 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 20404 | CH-2304 | 04 Empty | `NO_PLAYERS_ON_THE_ROSTER` | implemented | No players on the roster |
 | 20405 | CH-2305 | 04 Empty | `PLAYERS_BUT_NO_18_HOLE_ROUNDS` | implemented | Players, but no 18-hole rounds |
 | 20406 | CH-2306 | 04 Empty | `A_PLAYER_HAS_FEWER_THAN_THREE_ROUNDS` | implemented | A player has fewer than three rounds |
-| 20407 | CH-2307 | 04 Empty | `A_COACH_WITH_NO_ACTIVE_TEAM` | implemented | A coach with no active team |
+| 20407 | CH-2307 | 04 Empty | `A_COACH_WITH_NO_ACTIVE_TEAM` | implemented | A coach with no active team (a team read that fails is the route's error view with Try again instead, 20802) |
 | 20408 | CH-2308 | 04 Empty | `A_TEAM_WITH_NOTHING_YET_NO_PLAYERS` | implemented | A team with nobody on it yet: no players, no rounds, and every read answered (events or not: it rests on the people, not the calendar) |
-| 20409 | CH-2309 | 04 Empty | `NOTHING_ON_THE_CALENDAR_AHEAD` | implemented | Nothing on the calendar ahead, this week or after it: no event and no trip (phone). A player: "Your coach’s practices and events will show here with a countdown.", no quick adds |
+| 20409 | CH-2309 | 04 Empty | `NOTHING_ON_THE_CALENDAR_AHEAD` | implemented | Nothing on the calendar ahead, this week or after it: no event and no trip, and every read behind that answered (the trips and the events after the week too; else CH-2223) (phone). A player: "Your coach’s practices and events will show here with a countdown.", no quick adds |
 | 20410 | CH-2310 | 04 Empty | `FEWER_THAN_TWO_18_HOLE_ROUNDS` | implemented | Fewer than two 18-hole rounds (player Home Scoring) |
 | 20411 | CH-2311 | 04 Empty | `NO_FAIRWAYS_GREENS_SCRAMBLING_OR_PUTTS_LOGGED` | implemented | No fairways, greens, scrambling or putts logged (player Home) |
-| 20412 | CH-2312 | 04 Empty | `A_NEW_PLAYER_NO_ROUNDS_NOTHING_ON` | implemented | A new player: no rounds, every read answered (v2 first-run, D-71) |
+| 20412 | CH-2312 | 04 Empty | `A_NEW_PLAYER_NO_ROUNDS_NOTHING_ON` | implemented | A new player: no rounds, every read answered (v2 first-run, D-71). "No rounds" is the rounds read itself, nines included: a player with only nines has posted (CH-2317) |
 | 20413 | CH-2313 | 04 Empty | `A_PLAYER_ON_NO_ACTIVE_TEAM` | implemented | A player on no active team |
 | 20414 | CH-2314 | 04 Empty | `NO_ROUND_IN_THE_TEAMS_LAST_10` | implemented | No round in the team's last 10 has hole scores (coach Home, the team's four parts) |
 | 20415 | CH-2315 | 04 Empty | `ROUNDS_WITH_HOLE_SCORES_BUT_NO_PLAYER` | implemented | Rounds with hole scores, but no player with 3 of them (coach Home, the team's four parts) |
 | 20416 | CH-2370 | 04 Empty | `NOBODY_ON_THE_TEAM_HAS_A_CLASS` | implemented | Nobody on the team has a class today (the sheet is open) |
 | 20417 | CH-2316 | 04 Empty | `NOTHING_LEFT_THIS_WEEK_BUT_AN_EVENT` | implemented | Nothing left this week, but an event or a trip after it (F-0006; a player is not told of a meeting past the loaded week) |
+| 20418 | CH-2317 | 04 Empty | `THE_PLAYER_HAS_POSTED_ROUNDS_NONE_OF` | implemented | The player has posted rounds, none of them 18 holes (nines; player Home) |
 | 20501 | CH-2170 | 05 Validation | `THE_LAST_DAY_OF_CLASSES_IS_NOT` | implemented | The last day of classes is not after the first |
 | 20502 | CH-2171 | 05 Validation | `A_TERM_SHORTER_THAN_4_WEEKS_OR` | implemented | A term shorter than 4 weeks or longer than about 6 months |
 | 20503 | CH-2172 | 05 Validation | `EXAMS_END_MORE_THAN_3_WEEKS_AFTER` | implemented | Exams end more than 3 weeks after the last class |
@@ -368,6 +370,11 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 20624 | CH-2071 | 06 Server / system error | `SAVING_A_TEAM_NO_CLASS_RANGE_FAILS` | implemented | Saving a team no-class range fails |
 | 20625 | CH-2072 | 06 Server / system error | `REMOVING_A_TEAM_NO_CLASS_RANGE_FAILS` | implemented | Removing a team no-class range fails |
 | 20626 | CH-2270 | 06 Server / system error | `THE_CLASS_DAY_DIDNT_LOAD_WHEN_THE` | implemented | The class day didn't load when the In class now sheet is open (the Home line is hidden while the read is in error) |
+| 20627 | CH-2222 | 06 Server / system error | `A_LIVE_READ_FAILS_WITH_NOTHING_ON` | implemented | A live read fails with nothing on screen to keep (coach Home's Live now, the player's own round and teammates; the same card is Team rounds' Live now band and a qualifier's On the course) |
+| 20628 | CH-2223 | 06 Server / system error | `NOTHING_LEFT_THIS_WEEK_AND_THE_TEAMS` | implemented | Nothing left this week, and the team's trips or the events after the week don't load (phone, both roles) |
+| 20629 | CH-2224 | 06 Server / system error | `THE_SCHEDULE_CHANGES_DONT_LOAD` | implemented | The schedule changes don't load ("Since you last looked", phone, both roles) |
+| 20630 | CH-2225 | 06 Server / system error | `WHAT_THE_COACH_IS_WAITING_ON_DOESNT` | implemented | What the coach is waiting on doesn't load (player Home, "From your coach") |
+| 20631 | CH-2226 | 06 Server / system error | `THE_PLAYERS_LIVE_READ_FAILS_AND_THIS` | implemented | The player's live read fails and this device holds their round in progress (round entry's own copy of unsent shots, saved in the last 12 hours, not one waiting to be submitted) |
 | 20701 | CH-2970 | 07 Network / offline | `THE_SHEET_IS_OPEN_WHILE_OFFLINE` | implemented | The sheet is open while offline |
 | 20801 | — | 08 Permission / authorization | `ROLE_PICKS_THE_HOME` | implemented | /golf/dashboard hands a coach with the Clubhouse flag on Coach Home and a player with it on Player Home, and everyone else the existing GolfHelm dashboard; a session holding both profiles is treated as a coach, no session is sent to sign in, and a session with neither profile to sign up. |
 | 20802 | — | 08 Permission / authorization | `TEAM_COMES_FROM_THE_SESSION` | implemented | The team Home reads is the coach's active team or the player's own active membership, taken from the session and never from the address; with no team nothing is read and the no-team page shows (CH-2307, CH-2313), and a player membership read that fails is the error page with Try again, never the no-team page. |
@@ -601,7 +608,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 50410 | CH-5312 | 04 Empty | `A_ROUND_TYPE_WITH_NO_ROUNDS_IN` | implemented | A round type with no rounds in the window (practice, qualifying, tournament) |
 | 50411 | CH-5313 | 04 Empty | `THE_ROUNDS_TAB_HAS_NO_EARLIER_WINDOW` | implemented | The Rounds tab has no earlier window to compare with |
 | 50412 | CH-5314 | 04 Empty | `A_PER_ROUND_LINE_HAS_FEWER_THAN` | implemented | A per-round line has fewer than two rounds with the figure (score by round, fairways, greens, putts) |
-| 50413 | CH-5315 | 04 Empty | `NO_TEE_SHOTS_OR_APPROACHES_WITH_A` | implemented | No tee shots or approaches with a finish are logged in the window |
+| 50413 | CH-5315 | 04 Empty | `NO_TEE_SHOTS_OR_APPROACHES_WITH_A` | implemented | No tee shots or approaches with a finish are logged in the window (a read that failed is CH-5212) |
 | 50414 | CH-5316 | 04 Empty | `APPROACH_PROXIMITY_AGAINST_THE_TOUR_A_RANGE` | implemented | Approach proximity against the Tour: a range under 10 shots, or no approaches with a finish distance |
 | 50415 | CH-5317 | 04 Empty | `A_MORE_DETAIL_PANEL_WITH_NO_DATA` | implemented | A More detail panel with no data behind it (outcomes by par, hole-out, toughest holes, fairways by tee type, tee miss by club, strokes to hole out, misses by distance, sand saves, up and downs, up and down by miss direction, finish after the chip, putting by distance, break tables, practice target, the Tour table) |
 | 50416 | CH-5318 | 04 Empty | `A_STANDING_TABLE_ROW_IS_UNDER_ITS` | implemented | A standing-table row is under its sample floor |
@@ -631,7 +638,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 50614 | CH-5209 | 06 Server / system error | `THE_HOLE_READ_FAILS` | implemented | The hole read fails (the window's scored holes) |
 | 50615 | CH-5210 | 06 Server / system error | `THE_APPROACH_SHOT_READ_FAILS` | implemented | The approach-shot read fails |
 | 50616 | CH-5211 | 06 Server / system error | `THE_PUTT_READ_FAILS` | implemented | The putt read fails |
-| 50617 | CH-5212 | 06 Server / system error | `THE_SPRAY_READ_THROWS` | implemented | The spray read throws |
+| 50617 | CH-5212 | 06 Server / system error | `THE_SPRAY_READ_THROWS` | implemented | The spray read fails: it throws, or the action answers that it failed (no access, a query error or a throw inside it) |
 | 50618 | CH-5213 | 06 Server / system error | `THE_ROUND_CACHE_DOESNT_LOAD` | implemented | The round cache doesn't load |
 | 50619 | CH-5005 | 06 Server / system error | `SHARING_A_PERSONAL_BEST_CARD_FAILS` | implemented | Sharing a personal-best card fails (the share sheet or the download is blocked) |
 | 50620 | CH-5006 | 06 Server / system error | `STARTING_A_GOAL_FAILS` | implemented | Starting a goal fails (Set a goal) |
@@ -640,6 +647,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 50623 | CH-5009 | 06 Server / system error | `A_COACH_PAUSES_RESUMES_OR_ABANDONS_A` | implemented | A coach pauses, resumes or abandons a goal and it fails |
 | 50624 | CH-5214 | 06 Server / system error | `THE_PLAYERS_SUGGESTED_GOALS_DONT_LOAD` | implemented | The player's suggested goals don't load (the read of `golf_goal_suggestions` failed) |
 | 50625 | CH-5215 | 06 Server / system error | `COACHHELMS_READS_DONT_LOAD_FOR_GAME_DETAIL` | implemented | CoachHelm's reads don't load for Game detail (the gate, the visible reads, the player's dismissals or the newest rounds) |
+| 50626 | CH-5216 | 06 Server / system error | `A_COACHS_VIEW_THE_TEAMS_LIST_DOESNT` | implemented | A coach's view: the team's list (`golf_team_members`) doesn't load, so the rest of the team is unknown |
 | 50701 | CH-5901 | 07 Network / offline | `CHANGING_THE_WINDOW_WHILE_OFFLINE` | implemented | Changing the window (the switch, on desktop or the phone) or the round filter while offline |
 | 50702 | CH-5902 | 07 Network / offline | `A_WINDOW_CHANGE_TAKES_LONGER_THAN_5` | implemented | A window or filter change takes longer than 5 seconds |
 | 50703 | CH-5903 | 07 Network / offline | `A_WINDOW_OR_FILTER_CHANGE_IS_IN` | implemented | A window or filter change is in flight (after a beat of 150 ms; one that lands at once never shows it) |
@@ -790,6 +798,8 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 60656 | CH-6044 | 06 Server / system error | `A_ROUND_OR_THE_TOURNAMENT_IS_RESTORED` | implemented | A round or the tournament is restored |
 | 60657 | CH-6040 | 06 Server / system error | `A_TOURNAMENT_IS_SET_UP_FROM_THE` | implemented | A tournament is set up from the editor (P-5, `golf_tournaments_v1`) |
 | 60658 | CH-6024 | 06 Server / system error | `OPENING_A_FILE_ATTACHED_TO_AN_EVENT` | implemented | Opening a file attached to an event fails (the signed link can't be made, or the file has no stored copy) |
+| 60659 | CH-6214 | 06 Server / system error | `THE_TEAMS_TRIPS_DONT_LOAD` | implemented | The team's trips don't load (the events did) |
+| 60660 | CH-6286 | 06 Server / system error | `PRACTICE_HOURS_A_PLAYERS_OWN_ROW_DOESNT` | implemented | Practice hours: a player's own row doesn't load (the roster read their row comes from failed) |
 | 60680 | CH-6080 | 06 Server / system error | `SAVING_PRACTICE_HOUR_LIMITS_FAILS_PRACTICE_HOURS` | implemented | Saving practice hour limits fails (Practice hours › Limits, coach; F-03) |
 | 60681 | CH-6081 | 06 Server / system error | `CHANGING_HOW_ONE_EVENT_COUNTS_FAILS_PRACTICE` | implemented | Changing how one event counts fails (Practice hours › What counted › Change, coach; F-03) |
 | 60682 | CH-6082 | 06 Server / system error | `EXPORTING_THE_PRACTICE_HOURS_FAILS_THE_BROWSER` | implemented | Exporting the practice hours fails: the browser refused the file (F-03) |
@@ -945,6 +955,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 70646 | CH-7271 | 06 Server / system error | `A_MESSAGE_SENT_WITH_NOTIFY_ANYWAY_ONCE` | implemented | A message sent with Notify anyway, once a push really reached a device (P-10) |
 | 70647 | CH-7272 | 06 Server / system error | `A_COACH_IN_A_GROUP_OF_THEIR` | implemented | A coach, in a group of their own team with at least one player in a class or an exam (P-10) |
 | 70648 | CH-7273 | 06 Server / system error | `A_COACH_OPENS_DETAILS_ON_A_1` | implemented | A coach opens Details on a 1:1 with a player of their team (P-10) |
+| 70649 | CH-7219 | 06 Server / system error | `A_TEAM_CHATS_LAST_MESSAGE_DOESNT_LOAD` | implemented | A team chat's last message doesn't load (the read of its newest message failed; the conversations did) |
 | 70701 | CH-7005 | 07 Network / offline | `THE_NETWORK_DROPS_MID_SEND` | implemented | The network drops mid-send (Safari's "Load failed", Chrome's "Failed to fetch", Firefox's "NetworkError…": the same test the bubble's CH-7017 uses, so the toast and the bubble agree; the browser's text is never shown) |
 | 70801 | CH-7001 | 08 Permission / authorization | `A_LINK_OPENS_A_PLAYER_WHO_ISNT` | implemented | A link opens a player (`?player=`) or a person (`?user=`, a player's Message coach) who isn't on the team |
 | 70802 | CH-7015 | 08 Permission / authorization | `AN_OPEN_CONVERSATION_DISAPPEARS` | implemented | An open conversation disappears (left, or another team's) |
@@ -1066,13 +1077,14 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 80642 | CH-8214 | 06 Server / system error | `EVERY_READ_FAILS` | implemented | Every read fails (phone list) |
 | 80643 | CH-8030 | 06 Server / system error | `HOLD_DURING_CLASS_FAILS_TO_SAVE` | implemented | Hold during class fails to save (P-10) |
 | 80644 | CH-8216 | 06 Server / system error | `A_PLAYER_WITH_CLASS_STATUS_ON_OPENS` | implemented | A player with class status on opens Notifications (P-10) |
+| 80645 | CH-8217 | 06 Server / system error | `THE_TEAM_COACHHELM_SWITCHS_ACCESS_CHECK_OR` | implemented | The team CoachHelm switch's access check or team row read fails (coach) |
 | 80701 | — | 07 Network / offline | `INSTANT_SAVE_REFUSED_OFFLINE` | implemented | While the browser is offline a switch, or a CoachHelm autosave, is refused before it changes anything: it stays where it was, nothing is sent, the error haptic fires and an error toast (CH-1903) says nothing was changed. |
 | 80702 | CH-8901 | 07 Network / offline | `CUSTOMER_EMAIL_IS_SWITCHED_OFF_FOR_EVERYONE` | implemented | Customer email is switched off for everyone (`HELM_CUSTOMER_EMAIL_ENABLED` is not `true`, `src/lib/email/outbound-gate.ts`), so no email setting can send anything |
 | 80780 | CH-8980 | 07 Network / offline | `SETTINGS_PREFERENCES_TIME_FORMAT` | implemented | Settings › Preferences › Time format (a device preference, like the distance unit) |
 | 80801 | — | 08 Permission / authorization | `SECTIONS_BY_ROLE` | implemented | The rail lists only the sections the role has (coach: Account, Notifications, Team, CoachHelm, Preferences; player: Account, Golf profile, Notifications, Preferences), and a link naming a section the role does not have opens Account. |
 | 80802 | — | 08 Permission / authorization | `COACHING_LINK_BY_ROLE` | implemented | The old /settings/coaching-intelligence link opens the CoachHelm section for a coach; a player lands on their own Settings (Account) instead of a coach-only page. |
 | 80803 | — | 08 Permission / authorization | `NO_PROFILE_NO_PAGE` | implemented | The Settings route renders nothing, and reads nothing, for a session that has neither a coach nor a player profile, and the old notifications and coaching links send a signed-out visitor to /golf/login. |
-| 80804 | — | 08 Permission / authorization | `TEAM_COACHHELM_HEAD_COACH_ONLY` | implemented | The switch that turns CoachHelm off for the whole team can be changed only by the team's head coach: an assistant sees it disabled with 'Only the head coach can change this.', the loader never creates the team row for an assistant, and the server action refuses too. When the check itself fails the loader does not guess: it logs the failure and leaves the switch out, so a head coach is never told they may not change it. |
+| 80804 | — | 08 Permission / authorization | `TEAM_COACHHELM_HEAD_COACH_ONLY` | implemented | The switch that turns CoachHelm off for the whole team can be changed only by the team's head coach: an assistant sees it disabled with 'Only the head coach can change this.', the loader never creates the team row for an assistant, and the server action refuses too. The check asks what the database's own rules gate on (the coach's staff row on the team, then the head-coach check) and reads every error: when the check or the team row read fails the loader does not guess, it logs the failure and the switch's place says "Team settings didn’t load" with Try again (CH-8217), so a head coach is never told they may not change it and the row never just disappears. |
 | 80805 | — | 08 Permission / authorization | `TEAM_CARDS_FOR_EVERY_STAFF_COACH` | implemented | Team details, the invite code, scoring and event reminders are shown to every coach on the team, assistants included; the screen does not tell head and assistant coaches apart there, so a save the database refuses arrives as that card's own failure toast (80808). |
 | 80806 | — | 08 Permission / authorization | `WRITES_SCOPED_TO_THE_CALLER` | implemented | Every write is scoped to the signed-in person: profile rows by their own user id, golf details by their own player id, leaving by their own membership of their team, and join requests, invite codes and the team CoachHelm switch by their own player or team id, which the server actions and row policies check again. |
 | 80807 | — | 08 Permission / authorization | `PASSWORD_NEEDS_THE_CURRENT_ONE` | implemented | A new password is set only after the current password signs in; a wrong current password changes nothing and says 'Your current password is incorrect.' |
@@ -1320,6 +1332,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 100208 | CH-10408 | 02 Initial loading / skeleton | `A_PLAYERS_EVENT_REPLY_IS_BEING_SENT` | implemented | A player's event reply is being sent |
 | 100209 | CH-10409 | 02 Initial loading / skeleton | `A_PLAYERS_ACKNOWLEDGMENT_IS_BEING_SENT` | implemented | A player's acknowledgment is being sent |
 | 100210 | CH-10410 | 02 Initial loading / skeleton | `A_PLAYERS_TASK_COMPLETION_OR_REOPENING_IS` | implemented | A player's task completion or reopening is being saved |
+| 100211 | CH-10411 | 02 Initial loading / skeleton | `A_POSTS_ATTACHMENT_LIST_IS_OPENED_FOR` | implemented | A post's attachment list is opened for the first time and its files are being read |
 | 100401 | CH-10301 | 04 Empty | `NO_EVENTS_NEED_A_REPLY` | implemented | No events in the next 7 days |
 | 100402 | CH-10302 | 04 Empty | `NO_UPDATES` | implemented | No updates |
 | 100403 | CH-10303 | 04 Empty | `NO_TASKS` | implemented | No tasks |
@@ -1453,7 +1466,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 110412 | CH-11312 | 04 Empty | `QUALIFIER_CHOSEN_BUT_NONE_IS_OPEN` | implemented | Qualifier chosen, but none is open |
 | 110413 | — | 04 Empty | `FIRST_RUN_ONLY_WHEN_EVERY_READ_ANSWERED` | implemented | The first-run page ("No rounds yet", CH-11301) shows only when the posted-rounds read and the in-progress read both answered and both were empty: a failed list read shows its own notice (CH-11201) and a failed in-progress check its own (CH-11202), never the first-run page. |
 | 110414 | CH-11313 | 04 Empty | `A_ROUND_WITH_NO_STROKES_GAINED` | implemented | A round with no strokes gained (posted without shots) |
-| 110415 | CH-11314 | 04 Empty | `NOTHING_ON_THIS_DEVICE_TO_RECOVER` | implemented | Nothing on this device to recover |
+| 110415 | CH-11314 | 04 Empty | `NOTHING_ON_THIS_DEVICE_TO_RECOVER` | implemented | Nothing on this device to recover (every store that holds rounds was read in full) |
 | 110416 | CH-11315 | 04 Empty | `COMPLETED_ROUNDS_WITH_NO_SCORE_AT_ALL` | implemented | Completed rounds with no score at all (no total and no nines) |
 | 110417 | CH-11316 | 04 Empty | `CHANGE_ROUND_TYPE_THE_PLAYER_IS_IN` | implemented | Change round type: there is no qualifier to choose |
 | 110418 | CH-11317 | 04 Empty | `TEAM_ROUNDS_NO_PLAYERS_ON_THE_TEAM` | implemented | Team rounds: no players on the team yet |
@@ -1522,6 +1535,8 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 110642 | CH-11220 | 06 Server / system error | `TEAM_ROUNDS_THE_ROSTER_DOESNT_LOAD` | implemented | Team rounds: the roster doesn't load |
 | 110643 | CH-11221 | 06 Server / system error | `TEAM_ROUNDS_THE_POSTED_ROUNDS_DONT_LOAD` | implemented | Team rounds: the posted rounds don't load |
 | 110644 | CH-11222 | 06 Server / system error | `A_ROUNDS_COACH_NOTE_CANT_BE_CHECKED` | implemented | A round's coach note can't be checked (the read of `golf_round_reviews.coach_notes` failed) |
+| 110645 | CH-11223 | 06 Server / system error | `RECOVER_NOTHING_WAS_FOUND_BUT_THE_RECOVERY` | implemented | Recover: nothing was found, but the recovery journal or the failed-submit queue couldn't be read, while some store did read (when none did, it is CH-11212) |
+| 110646 | CH-11224 | 06 Server / system error | `RECOVER_ROUNDS_WERE_FOUND_BUT_THE_RECOVERY` | implemented | Recover: rounds were found, but the recovery journal or the failed-submit queue couldn't be read |
 | 110680 | CH-11080 | 06 Server / system error | `EXPORT_ON_ROUNDS_OR_TEAM_ROUNDS_FAILS` | implemented | Export on Rounds or Team rounds fails: the holes didn’t load, or the browser refused the file (launch readiness F-02) |
 | 110690 | CH-11290 | 06 Server / system error | `A_ROUND_REVIEWS_HISTORY_READ_FAILS_ON` | implemented | A round review's history read fails, on the server or as a stream cut off in the browser (GAP-S-27) |
 | 110691 | CH-11291 | 06 Server / system error | `A_SECTION_OF_ROUND_TRACKING_OR_OF` | implemented | A section of round tracking or of the course page throws while drawing (GAP-S-10) |
@@ -1787,7 +1802,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 130437 | CH-13396 | 04 Empty | `PRACTICE_A_COACHS_FIRST_PLAN_OR_NO` | implemented | Practice: a coach's first plan, or no practice this week |
 | 130438 | CH-13397 | 04 Empty | `PRACTICE_A_PLAYER_WITH_NOTHING_PUBLISHED` | implemented | Practice: a player with nothing published |
 | 130439 | CH-13316 | 04 Empty | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE_2` | implemented | CoachHelm reads: the coach's Team reads page with no read saved for anyone on the roster yet |
-| 130490 | CH-13385 | 04 Empty | `WHATS_NEW_SOMEONE_WITH_NO_TEAM` | implemented | What’s new: someone with no team (no organization, or no team resolved; GAP-S-36) |
+| 130490 | CH-13385 | 04 Empty | `WHATS_NEW_SOMEONE_WITH_NO_TEAM` | implemented | What’s new: someone with no team (no organization, or the team lookup answered none; a lookup that failed is CH-13231; GAP-S-36) |
 | 130491 | CH-13386 | 04 Empty | `A_PLAYER_FILE_OR_YOUR_WEEK_FOR` | implemented | A player file or Your week for a player with no rounds (GAP-S-23) |
 | 130501 | CH-13120 | 05 Validation | `ASK_SEND_WHILE_AN_ACTION_CARD_WAITS` | implemented | Ask: Send while an action card waits for Confirm or Cancel |
 | 130502 | CH-13180 | 05 Validation | `PRACTICE_A_DRILL_RUNS_PAST_ITS_TURN` | implemented | Practice: a drill runs past its turn |
@@ -1822,7 +1837,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 130636 | CH-13272 | 06 Server / system error | `STANDING_THE_COHORT_LOOKUP_FAILED` | implemented | Standing: the cohort lookup (their team's gender, which picks the Tour) failed |
 | 130637 | CH-13261 | 06 Server / system error | `PROFILE_WHAT_COACHHELM_SEES_DOESNT_LOAD` | deprecated | (retired with the Game profile, chs-37) Profile: what CoachHelm sees doesn't load |
 | 130638 | CH-13230 | 06 Server / system error | `WHATS_NEW_A_REFRESH_FAILS_AFTER_THE` | implemented | What’s new: a refresh fails after the week loaded |
-| 130639 | CH-13231 | 06 Server / system error | `WHATS_NEW_THE_FEED_DOESNT_LOAD` | implemented | What’s new: the feed doesn’t load (the action fails, or every kind's read fails: insights, patterns with the roster behind them, and focus areas; GAP-S-02) |
+| 130639 | CH-13231 | 06 Server / system error | `WHATS_NEW_THE_FEED_DOESNT_LOAD` | implemented | What’s new: the feed doesn’t load (the action fails, the coach's team could not be looked up, or every kind's read fails: insights, patterns with the roster behind them, and focus areas; GAP-S-02) |
 | 130640 | CH-13232 | 06 Server / system error | `WHATS_NEW_THE_FEED_CRASHES_WHILE_DRAWING` | implemented | What’s new: the feed crashes while drawing |
 | 130641 | CH-13209 | 06 Server / system error | `COACH_PLAYER_PAGE_DID_NOT_LOAD_ON` | implemented | Coach player page did not load: on a coach's view of one player (`?view=…&player=`), the check that the player is on this coach's team failed (the membership, the name, the newest round, or a CoachHelm gate lookup) |
 | 130642 | CH-13007 | 06 Server / system error | `RECHECK_RATE_LIMITED` | implemented | Re-check rate-limited |
@@ -1990,7 +2005,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 140403 | CH-14303 | 04 Empty | `A_PROSPECT_WITH_NO_EMAIL_AND_NO` | implemented | A prospect with no email and no phone |
 | 140404 | CH-14304 | 04 Empty | `A_PROSPECT_WITH_NO_NOTES` | implemented | A prospect with no notes |
 | 140405 | CH-14305 | 04 Empty | `A_PROSPECT_WITH_NO_DOCUMENTS` | implemented | A prospect with no documents |
-| 140406 | CH-14306 | 04 Empty | `A_COACH_ON_NO_TEAM_THE_PAGE` | implemented | A coach on no team the page can resolve |
+| 140406 | CH-14306 | 04 Empty | `A_COACH_ON_NO_TEAM_THE_PAGE` | implemented | A coach on no team (the team lookup answered: none; a lookup that failed is CH-14201) |
 | 140407 | CH-14307 | 04 Empty | `A_PROSPECT_WITH_NO_NEXT_STEP` | implemented | A prospect with no next step (only while the next-step columns exist) |
 | 140501 | CH-14101 | 05 Validation | `SAVE_WITH_NO_FIRST_NAME` | implemented | Save with no first name |
 | 140502 | CH-14102 | 05 Validation | `A_CLASS_YEAR_THAT_IS_NOT_A` | implemented | A class year that is not a four-digit year from 2020 to 2040 |
@@ -2010,7 +2025,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 140605 | CH-14005 | 06 Server / system error | `UPLOADING_A_DOCUMENT_FAILS` | implemented | Uploading a document fails (not because Storage turned the file itself down: that is CH-14107 or CH-14108) |
 | 140606 | CH-14006 | 06 Server / system error | `REMOVING_A_DOCUMENT_FAILS` | implemented | Removing a document fails |
 | 140607 | CH-14007 | 06 Server / system error | `OPENING_A_DOCUMENT_FAILS` | implemented | Opening a document fails |
-| 140608 | CH-14201 | 06 Server / system error | `THE_PROSPECT_LIST_DOESNT_LOAD` | implemented | The prospect list doesn't load |
+| 140608 | CH-14201 | 06 Server / system error | `THE_PROSPECT_LIST_DOESNT_LOAD` | implemented | The prospect list doesn't load, or the coach's team could not be looked up (the team lookup or the coach read failed: never "no team") |
 | 140609 | CH-14202 | 06 Server / system error | `A_PROSPECTS_DOCUMENTS_DONT_LOAD` | implemented | A prospect's documents don't load |
 | 140610 | CH-14203 | 06 Server / system error | `A_SECTION_CRASHES_WHILE_DRAWING` | implemented | A section crashes while drawing |
 | 140701 | CH-14901 | 07 Network / offline | `ANY_WRITE_WHILE_OFFLINE` | implemented | Any write while offline |
@@ -2099,6 +2114,8 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 150619 | CH-15034 | 06 Server / system error | `STAFF_INVITATION_THE_SERVER_REFUSES_THE_ACCOUNT` | implemented | Staff invitation: the server refuses the account or the accept for any reason but the wrong account (CH-15944) |
 | 150620 | CH-15035 | 06 Server / system error | `NEW_COACH_THE_PROGRAM_COULD_NOT_BE` | implemented | New coach: the program could not be made (the action rolls the organization, team and coach back together) |
 | 150621 | CH-15036 | 06 Server / system error | `DEMO_ENTRY_THE_SERVER_REFUSES_OR_THE` | implemented | Demo entry: the server refuses (a rate limit, anything `enterDemo` words) or the request fails |
+| 150622 | CH-15291 | 06 Server / system error | `GOLF_JOIN_CODE_THE_TEAM_CODE_LOOKUP` | implemented | `/golf/join/[code]`: the team code lookup fails, or the auth server could not be reached to check the session |
+| 150623 | CH-15292 | 06 Server / system error | `GOLF_COACH_PENDING_THE_READ_OF_THE` | implemented | `/golf/coach/pending`: the read of the coach or of their approval (the staff row) fails |
 | 150690 | CH-15290 | 06 Server / system error | `A_NEW_PLAYERS_QUESTIONS_THE_READ_OF` | implemented | A new player's questions (/golf/player): the read of who this account is fails (the coach or player profile, or the declared role when both profiles are unfinished; GAP-S-04) |
 | 150701 | CH-15004 | 07 Network / offline | `THE_SERVER_CANNOT_BE_REACHED` | implemented | The server cannot be reached |
 | 150705 | CH-15930 | 07 Network / offline | `THE_RESET_LINK_IS_SPENT_EXPIRED_OR` | implemented | The reset link is spent, expired or has no token (or the session ran out between the check and Save) |
@@ -2106,7 +2123,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 150707 | CH-15932 | 07 Network / offline | `THE_PASSWORD_IS_SAVED` | implemented | The password is saved |
 | 150708 | CH-15933 | 07 Network / offline | `GOLF_JOIN` | implemented | `/golf/join` |
 | 150709 | CH-15934 | 07 Network / offline | `GOLF_JOIN_CODE_WITH_A_CODE_THAT` | implemented | `/golf/join/[code]` with a code that names a team |
-| 150710 | CH-15935 | 07 Network / offline | `A_CODE_THAT_NAMES_NO_TEAM` | implemented | A code that names no team |
+| 150710 | CH-15935 | 07 Network / offline | `A_CODE_THAT_NAMES_NO_TEAM` | implemented | A code that names no team (the lookup answered; one that could not run is CH-15291) |
 | 150711 | CH-15936 | 07 Network / offline | `THE_PLAYER_IS_ALREADY_ON_THIS_TEAM` | implemented | The player is already on this team |
 | 150712 | CH-15937 | 07 Network / offline | `THE_JOIN_LANDS` | implemented | The join lands |
 | 150713 | CH-15938 | 07 Network / offline | `THE_WRONG_PERSON_IS_SIGNED_IN` | implemented | The wrong person is signed in (a link opened on someone else's browser) |
@@ -2121,7 +2138,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 150722 | CH-15951 | 07 Network / offline | `THE_CODE_COULD_NOT_BE_COPIED` | implemented | The code could not be copied |
 | 150723 | CH-15952 | 07 Network / offline | `WHO_MAY_SEE_THE_NEW_PROGRAM_QUESTIONS` | implemented | Who may see the new-program questions |
 | 150724 | CH-15953 | 07 Network / offline | `THE_NEW_PROGRAM_QUESTIONS_ARE_CHECKING_THE` | implemented | The new-program questions are checking the account |
-| 150725 | CH-15960 | 07 Network / offline | `GOLF_COACH_PENDING` | implemented | `/golf/coach/pending` |
+| 150725 | CH-15960 | 07 Network / offline | `GOLF_COACH_PENDING` | implemented | `/golf/coach/pending` (the reads answered; a read that failed is CH-15292) |
 | 150726 | CH-15961 | 07 Network / offline | `CHECK_AGAIN` | implemented | Check again |
 | 150727 | CH-15962 | 07 Network / offline | `SIGN_OUT_FAILS` | implemented | Sign out fails |
 | 150728 | CH-15970 | 07 Network / offline | `GOLF_DEMO` | implemented | `/golf/demo` |
@@ -2239,7 +2256,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 160423 | CH-16390 | 04 Empty | `PLAYER_NO_TOURNAMENTS_IN_THE_SEASON` | implemented | Player: no tournaments in the season (the read worked) |
 | 160424 | CH-16391 | 04 Empty | `PLAYER_EVENT_THE_EVENT_HAS_NO_ROUNDS` | implemented | Player event: the event has no rounds yet |
 | 160425 | CH-16392 | 04 Empty | `PLAYER_EVENT_THE_COACH_HAS_SHARED_NOTHING` | implemented | Player event: the coach has shared nothing |
-| 160426 | CH-16393 | 04 Empty | `PLAYER_EVENT_THE_TEAMS_RESULT_IS_NOT` | implemented | Player event: the team’s result is not on the player’s page (teammates’ scores and the lineup are the coach’s until held file 4) |
+| 160426 | CH-16393 | 04 Empty | `PLAYER_EVENT_THE_TEAMS_RESULT_IS_NOT` | deprecated | Retired 2026-12-03: the team’s result is the coach’s (D-85). Player event: a "Team results" section that only ever said the result was elsewhere, even with every round final |
 | 160480 | CH-16380 | 04 Empty | `IMPORT_RESULTS_NONE_OF_OUR_PLAYERS_ARE` | implemented | Import results: none of our players are in the file, or the file has team scores only |
 | 160481 | CH-16381 | 04 Empty | `ENTER_HOLES_NO_GRID_FOR_THE_ROUND` | implemented | Enter holes: no grid for the round (the course has no hole pars, no one is in the round) |
 | 160482 | CH-16382 | 04 Empty | `LINEUP_BUILDER_THE_LINEUPS_LOCK_TIME_HAS` | implemented | Lineup builder: the lineup's lock time has passed and it is not locked (launch readiness F-05; nothing locks it at that time) |
@@ -2348,6 +2365,8 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 170610 | CH-17020 | 06 Server / system error | `SETTING_CHANGING_OR_CANCELLING_A_SCHEDULED_PUBLISH` | implemented | Setting, changing or cancelling a scheduled publish fails (RULES F6) |
 | 170611 | CH-17206 | 06 Server / system error | `A_SCHEDULED_PUBLISH_DIDNT_GO_OUT` | implemented | A scheduled publish didn't go out (RULES F6) |
 | 170612 | CH-17010 | 06 Server / system error | `MARKING_OWN_WORK_OR_A_MAKE_UP` | implemented | Marking own work or a make-up done fails |
+| 170613 | CH-17215 | 06 Server / system error | `A_PLAYERS_MAKE_UPS_DONT_LOAD_ON` | implemented | A player's make-ups don't load on Practice home (the read failed; missing Practice tables are not this) |
+| 170614 | CH-17216 | 06 Server / system error | `A_PLANS_MAKE_UPS_DONT_LOAD_ON` | implemented | A plan's make-ups don't load on the coach's plan page (the read failed; missing Practice tables are not this) |
 | 171001 | CH-17105 | 10 Warning | `A_PLAYER_IS_IN_NO_GROUP` | implemented | A player is in no group |
 | 171002 | CH-17106 | 10 Warning | `THE_PLAN_RUNS_PAST_THE_END_OF` | implemented | The plan runs past the end of practice |
 | 171501 | CH-17505 | 15 Data freshness / sync | `ANOTHER_COACH_SAVED_THE_PLAN_FIRST` | implemented | Another coach saved the plan first |

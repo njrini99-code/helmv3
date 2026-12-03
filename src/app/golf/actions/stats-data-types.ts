@@ -307,4 +307,9 @@ export interface SprayChartResponse {
     roundsIncluded: number;
     filterApplied: boolean;
   };
+  /**
+   * The read failed (no access, a query error, a throw): the groups are empty because nothing could be read, not because no shot
+   * was logged. Absent on every answer that was read, an empty one included.
+   */
+  failed?: true;
 }

@@ -3,16 +3,20 @@
 import { useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useGolfUserOptional } from '@/contexts/golf-user-context';
-import { playerHelmDrill } from '../../data/coachhelm-views-shape';
+import { FILE_VIEW, READ_VIEW, playerHelmDrill } from '../../data/coachhelm-views-shape';
 import { SkelLine, Skeleton } from '../../ui/States';
 import { useChPhone } from '../../lib/use-phone';
 import '../../styles/coachhelm.css';
 import { LargeTitleSkeleton } from '../../ui/LargeTitle';
 import { AskSkeleton } from './chat/AskSkeleton';
 import { CoachHelmHeldSwitch } from './SwitchStrip';
+import { FileSkeleton } from './file/FileSkeleton';
 import { YourWeekSkeleton } from './file/YourWeekSkeleton';
+import { ReadSkeleton } from './read/ReadSkeleton';
 import { TeamBoardSkeleton } from './team/TeamBoardSkeleton';
+import { MondayBriefSkeleton } from './views/MondayBrief';
 import { TeamReadsSkeleton } from './views/TeamReads';
+import { TrackRecordSkeleton } from './views/TrackRecord';
 import { TEAM_READS_VIEW } from '../../data/coachhelm-team-reads-shape';
 import { DiveSkeleton, StandingSkeleton } from './views/Skeletons';
 
@@ -265,11 +269,21 @@ export function CoachHelmRouteSkeleton() {
   if (which === 'deep-dive') return <CoachHelmHeldSwitch who="player" active="deep-dive"><DiveSkeleton /></CoachHelmHeldSwitch>;
   // The coach's Team page is the drawn hole (TeamBoard): its one skeleton is the board's own, the one the route's Suspense and the
   // switch draw, so the page shows one shape from the tap until the board lands (it drew the retired board's shape here, then
-  // swapped to this one after about 0.8 s). The coach's other views (the Track record, the briefs, Team reads) keep theirs.
-  // Team reads is a page of its own (TeamReads): its own frame and head, as the route's Suspense draws it.
-  if (which === 'coach' && view === TEAM_READS_VIEW) return <TeamReadsSkeleton />;
-  if (which === 'coach') return view ? <CoachHelmSkeleton view="coach" /> : <CoachHelmHeldSwitch who="coach" active="board"><TeamBoardSkeleton /></CoachHelmHeldSwitch>;
+  // swapped to this one after about 0.8 s). The coach's other pages draw their own, as the route's Suspense does: Team reads, the
+  // Track record and the Monday brief their own frames and heads, a read its page, and a player's file the file. Any other view
+  // is the board's address, so it draws the board's. The flagged pages draw their shape even with their flag off (this part
+  // cannot read it), and the board lands in its place.
+  if (which === 'coach') {
+    if (view === TEAM_READS_VIEW) return <TeamReadsSkeleton />;
+    if (view === 'track-record') return <TrackRecordSkeleton />;
+    if (view === 'monday-brief') return <MondayBriefSkeleton />;
+    if (view === READ_VIEW && params?.has('player')) return <ReadSkeleton />;
+    if (view === FILE_VIEW && params?.has('player')) return <FileSkeleton first={null} />;
+    return <CoachHelmHeldSwitch who="coach" active="board"><TeamBoardSkeleton /></CoachHelmHeldSwitch>;
+  }
   if (view === 'ask') return <CoachHelmHeldSwitch who="player" active="ask"><AskSkeleton player /></CoachHelmHeldSwitch>;
-  // The player's Board is "Your week" (YourWeek): its own skeleton, the one the route's Suspense and the switch draw.
-  return view && view !== 'board' ? <CoachHelmSkeleton view="player" /> : <CoachHelmHeldSwitch who="player" active="board"><YourWeekSkeleton /></CoachHelmHeldSwitch>;
+  // A player's read is its page; any other view is their Board, "Your week" (YourWeek): its own skeleton, the one the route's
+  // Suspense and the switch draw (a player's file address is their board too).
+  if (view === READ_VIEW) return <ReadSkeleton />;
+  return <CoachHelmHeldSwitch who="player" active="board"><YourWeekSkeleton /></CoachHelmHeldSwitch>;
 }

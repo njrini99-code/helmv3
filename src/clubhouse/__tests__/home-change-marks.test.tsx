@@ -20,7 +20,7 @@ vi.mock('../lib/track-server', () => ({ chLogServer: logged }));
 import type { ChPlayerHome } from '../data/player-home';
 import { loadHomeChanges, withChange, withWas } from '../data/home-changes';
 import { homeChangeRows } from '../screens/home/change-rows';
-import { SinceYouLooked, sinceChips } from '../screens/home/DayCard';
+import { SinceYouLooked, nextSeen, sinceChips } from '../screens/home/DayCard';
 import { PlayerHome } from '../screens/home/PlayerHome';
 import { ChangeMarksProvider } from '../lib/use-change-marks';
 import type { MarkEntries } from '../lib/marks-cookie';
@@ -201,10 +201,10 @@ describe('Home · Since you last looked, with schedule changes', () => {
     expect(chips[0]).toMatchObject({ big: '1:00', hm: '13:00', struck: true });
   });
 
-  function show(changes: typeof all, marks: MarkEntries = []) {
+  function show(changes: typeof all, marks: MarkEntries = [], failed: { changesError?: boolean; roundsError?: boolean } = {}) {
     return render(
       <ChangeMarksProvider marks={marks}>
-        <SinceYouLooked rounds={[]} event={null} changes={changes} onOpenRound={() => {}} />
+        <SinceYouLooked rounds={[]} event={null} changes={changes} onOpenRound={() => {}} {...failed} />
       </ChangeMarksProvider>,
     );
   }
@@ -235,6 +235,48 @@ describe('Home · Since you last looked, with schedule changes', () => {
     show(all.slice(0, 1));
     expect(screen.queryByRole('region', { name: 'Since you last looked' })).toBeNull();
     expect(JSON.parse(localStorage.getItem('ch.home.seen.v1')!).changes).toEqual([all[0]!.changeId]);
+  });
+
+  it('CH-2224 the schedule changes failing says so with Try again, and keeps this device’s last look', () => {
+    const stamp = { rounds: ['r1'], event: null, changes: [all[0]!.changeId] };
+    localStorage.setItem('ch.home.seen.v1', JSON.stringify(stamp));
+    show([], [], { changesError: true });
+    const sec = screen.getByRole('region', { name: 'Since you last looked' });
+    const notice = sec.querySelector<HTMLElement>('[data-ch-code="CH-2224"]')!;
+    expect(notice.textContent).toContain('Recent schedule changes didn’t load');
+    expect(within(notice).getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(within(sec).queryAllByRole('link')).toHaveLength(0);
+    // The empty list the failed read gave is not stored: the changes already shown stay shown, so none comes back as new.
+    expect(JSON.parse(localStorage.getItem('ch.home.seen.v1')!).changes).toEqual(stamp.changes);
+  });
+
+  it('CH-2224 under the page’s notice keeps only its title (covered)', () => {
+    localStorage.setItem('ch.home.seen.v1', JSON.stringify({ rounds: [], event: null, changes: [] }));
+    render(
+      <ChangeMarksProvider marks={[]}>
+        <SinceYouLooked rounds={[]} event={null} changes={[]} changesError covered onOpenRound={() => {}} />
+      </ChangeMarksProvider>,
+    );
+    const notice = document.querySelector<HTMLElement>('[data-ch-code="CH-2224"]')!;
+    expect(notice.textContent).toContain('Recent schedule changes didn’t load');
+    expect(within(notice).queryByRole('button', { name: 'Try again' })).toBeNull();
+  });
+
+  it('a first visit while a part has failed stores no last look, so the first one that counts is a whole one', () => {
+    show([], [], { changesError: true });
+    expect(localStorage.getItem('ch.home.seen.v1')).toBeNull();
+    cleanup();
+    show(all.slice(0, 1), [], { roundsError: true });
+    expect(localStorage.getItem('ch.home.seen.v1')).toBeNull();
+  });
+
+  it('nextSeen keeps a failed part’s ids from the last look and takes the parts that answered', () => {
+    const prev = { rounds: ['r1', 'r2'], event: null, changes: ['s-old'] };
+    expect(nextSeen(prev, [], null, all.slice(0, 1), { rounds: true })).toEqual({ rounds: ['r1', 'r2'], event: null, changes: [all[0]!.changeId] });
+    expect(nextSeen(prev, [], null, [], { changes: true })).toEqual({ rounds: [], event: null, changes: ['s-old'] });
+    expect(nextSeen({ rounds: ['r1'], event: null }, [], null, [], { changes: true })!.changes).toEqual([]);
+    expect(nextSeen(null, [], null, all.slice(0, 1), {})).toEqual({ rounds: [], event: null, changes: [all[0]!.changeId] });
+    expect(nextSeen(null, [], null, [], { rounds: true })).toBeNull();
   });
 
   it('strikes a cancelled event’s start and leaves the others plain', () => {

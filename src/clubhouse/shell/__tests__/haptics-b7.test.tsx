@@ -14,6 +14,11 @@ vi.mock('../../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSe
 vi.mock('../../lib/use-phone', () => ({ useChPhone: () => true }));
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/golf/dashboard' }));
 vi.mock('../discard-round', () => ({ discardRoundInProgress: discard }));
+// The dock loads its discard question through next/dynamic (home-first-load-css.test.ts); here it is the module itself.
+vi.mock('next/dynamic', async () => {
+  const { DiscardRoundModal } = await import('../DiscardRoundModal');
+  return { default: () => DiscardRoundModal };
+});
 
 import { DockProvider, PhoneDock } from '../Dock';
 import { PULL_MAX, PULL_TRIGGER, PullToRefresh } from '../PullToRefresh';

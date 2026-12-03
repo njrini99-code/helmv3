@@ -7,7 +7,7 @@ import { useAction } from '../../lib/use-action';
 import { Button } from '../../ui/Button';
 import { Modal } from '../../ui/Modal';
 import { Select } from '../../ui/Select';
-import type { ChTourEvent, ChTourPlayer } from './types';
+import type { ChTourEvent, ChTourFieldTeam, ChTourPlayer } from './types';
 import { ListPresence, PresenceRow } from '../../ui/ListPresence';
 
 /**
@@ -155,11 +155,24 @@ interface FieldRow {
   key: string;
   name: string;
   rounds: string[];
+  /** The host's place the coach entered; empty when none was. */
   place: string;
   tied: boolean;
+  /** Our calculated place, shown as the empty place input's placeholder and never saved. */
+  calculated: string;
 }
 
 const num = (v: string): number | null => (v.trim() === '' ? null : Number(v.trim()));
+/**
+ * A team's place inputs: only a place the coach entered (`hostPlace`) fills them. A calculated place is the placeholder,
+ * because a saved place is `final_place`, which beats the standings: saving it back would pin today's arithmetic after a
+ * score correction or another round.
+ */
+const placeInputs = (t: ChTourFieldTeam | null) => ({
+  place: t?.hostPlace ? String(t.hostPlace.n) : '',
+  tied: !!t?.hostPlace?.tied,
+  calculated: !t?.hostPlace && t?.placeN != null && t.place ? String(t.placeN) : '',
+});
 const badTotal = (v: string) => v.trim() !== '' && !(/^\d+$/.test(v.trim()) && Number(v) >= 60 && Number(v) <= 800);
 const badPlace = (v: string) => v.trim() !== '' && !(/^\d+$/.test(v.trim()) && Number(v) >= 1 && Number(v) <= 40);
 
@@ -174,11 +187,12 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
   const [rows, setRows] = useState<FieldRow[]>(() =>
     (event.field?.teams ?? [])
       .filter((t) => !t.us)
-      .map((t) => ({ id: t.id, key: t.id, name: t.name, rounds: Array.from({ length: n }, (_, i) => (t.rounds[i] != null ? String(t.rounds[i]) : '')), place: t.placeN != null && t.place ? String(t.placeN) : '', tied: !!t.place?.startsWith('T') })),
+      .map((t) => ({ id: t.id, key: t.id, name: t.name, rounds: Array.from({ length: n }, (_, i) => (t.rounds[i] != null ? String(t.rounds[i]) : '')), ...placeInputs(t) })),
   );
   const added = useRef(0);
-  const [ourPlace, setOurPlace] = useState(us?.placeN != null && us.place ? String(us.placeN) : '');
-  const [ourTied, setOurTied] = useState(!!us?.place?.startsWith('T'));
+  const ours = placeInputs(us);
+  const [ourPlace, setOurPlace] = useState(ours.place);
+  const [ourTied, setOurTied] = useState(ours.tied);
   const [touched, setTouched] = useState(false);
   const invalid = badPlace(ourPlace) || rows.some((r) => r.name.trim() === '' || badPlace(r.place) || r.rounds.some(badTotal));
   const patch = (i: number, p: Partial<FieldRow>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...p } : r)));
@@ -234,7 +248,7 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
             <span className="ch-field__label">
               Place <span className="ch-field__opt">Optional</span>
             </span>
-            <input className="ch-input" inputMode="numeric" value={ourPlace} aria-invalid={touched && badPlace(ourPlace)} onChange={(ev) => setOurPlace(ev.target.value)} />
+            <input className="ch-input" inputMode="numeric" value={ourPlace} placeholder={ours.calculated || undefined} aria-invalid={touched && badPlace(ourPlace)} onChange={(ev) => setOurPlace(ev.target.value)} />
           </label>
           <label className="ch-check">
             <input data-ctl="CTL-P016-150" type="checkbox" checked={ourTied} onChange={(ev) => setOurTied(ev.target.checked)} /> Tied
@@ -257,7 +271,7 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
             ))}
             <label className="ch-field">
               <span className="ch-field__label">Place</span>
-              <input className="ch-input" inputMode="numeric" value={r.place} aria-invalid={touched && badPlace(r.place)} onChange={(ev) => patch(i, { place: ev.target.value })} />
+              <input className="ch-input" inputMode="numeric" value={r.place} placeholder={r.calculated || undefined} aria-invalid={touched && badPlace(r.place)} onChange={(ev) => patch(i, { place: ev.target.value })} />
             </label>
             <label className="ch-check">
               <input data-ctl="CTL-P016-151" type="checkbox" checked={r.tied} onChange={(ev) => patch(i, { tied: ev.target.checked })} /> Tied
@@ -269,7 +283,7 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
         ))}
         </ListPresence>
         {touched && invalid && <p className="ch-field__help is-error">Each team needs a name; a round total is 60 to 800 and a place 1 to 40.</p>}
-        <Button data-ctl="CTL-P016-153" variant="secondary" size="sm" disabled={rows.length >= 40} onClick={() => setRows((rs) => [...rs, { id: null, key: `new-${++added.current}`, name: '', rounds: Array.from({ length: n }, () => ''), place: '', tied: false }])}>
+        <Button data-ctl="CTL-P016-153" variant="secondary" size="sm" disabled={rows.length >= 40} onClick={() => setRows((rs) => [...rs, { id: null, key: `new-${++added.current}`, name: '', rounds: Array.from({ length: n }, () => ''), place: '', tied: false, calculated: '' }])}>
           Add a team
         </Button>
         <button data-ctl="CTL-P016-154" type="submit" aria-label="Save the field" hidden />
