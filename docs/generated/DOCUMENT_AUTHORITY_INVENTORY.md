@@ -2433,6 +2433,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-02-completion-makeups.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-02-group-remove-undo.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-02-scheduled-publish.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-03-codex-review-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/auth.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/classes.md` | current | - | - | - | - |
