@@ -27,7 +27,8 @@
 --   their name for the team's coaches only (a player gets nulls).
 --   Former players' names (possibly minors) reach only coaches of the team
 --   that ran the qualifier, and only for that qualifier's entrants.
---   The id arrays are capped at 50 (p_qualifier_ids[1:50]).
+--   The id arrays are capped at 50: a call with more raises 22023 (the app
+--   asks 50 at a time), it never silently drops the rest.
 -- WHO: authenticated may SELECT both tables (RLS), INSERT corrections (RLS),
 --   and EXECUTE the three functions. anon gets nothing.
 -- ORDER: After 20261116100000 (qualifier exemptions). Independent of the
@@ -166,18 +167,29 @@ RETURNS TABLE (
     score_to_par integer,
     corrected_at timestamptz
 )
-LANGUAGE sql
+LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
+#variable_conflict use_column
+BEGIN
+  IF p_qualifier_ids IS NULL OR pg_catalog.cardinality(p_qualifier_ids) = 0 THEN
+    RETURN;
+  END IF;
+  IF pg_catalog.cardinality(p_qualifier_ids) > 50 THEN
+    RAISE EXCEPTION 'golf_qualifier_corrected_scores: at most 50 qualifier ids per call'
+      USING ERRCODE = '22023';
+  END IF;
+  RETURN QUERY
   SELECT DISTINCT ON (c.qualifier_id, c.player_id, c.round_number)
     c.qualifier_id, c.player_id, c.round_number, c.total_score, c.score_to_par, c.corrected_at
   FROM public.golf_qualifier_score_corrections c
   JOIN public.golf_qualifiers q ON q.id = c.qualifier_id AND q.team_id = c.team_id
-  WHERE c.qualifier_id = ANY (p_qualifier_ids[1:50])
+  WHERE c.qualifier_id = ANY (p_qualifier_ids)
     AND (public.is_golf_team_coach(q.team_id) OR public.is_golf_team_player(q.team_id))
-  ORDER BY c.qualifier_id, c.player_id, c.round_number, c.corrected_at DESC, c.id DESC
+  ORDER BY c.qualifier_id, c.player_id, c.round_number, c.corrected_at DESC, c.id DESC;
+END;
 $$;
 
 REVOKE ALL ON FUNCTION public.golf_qualifier_corrected_scores(uuid[])
@@ -307,11 +319,21 @@ RETURNS TABLE (
     on_team boolean,
     member_status text
 )
-LANGUAGE sql
+LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
+#variable_conflict use_column
+BEGIN
+  IF p_qualifier_ids IS NULL OR pg_catalog.cardinality(p_qualifier_ids) = 0 THEN
+    RETURN;
+  END IF;
+  IF pg_catalog.cardinality(p_qualifier_ids) > 50 THEN
+    RAISE EXCEPTION 'golf_qualifier_entrant_names: at most 50 qualifier ids per call'
+      USING ERRCODE = '22023';
+  END IF;
+  RETURN QUERY
   SELECT
     e.qualifier_id,
     e.player_id,
@@ -332,8 +354,9 @@ AS $$
   FROM public.golf_qualifier_entries e
   JOIN public.golf_qualifiers q ON q.id = e.qualifier_id
   JOIN public.golf_players p ON p.id = e.player_id
-  WHERE e.qualifier_id = ANY (p_qualifier_ids[1:50])
-    AND (public.is_golf_team_coach(q.team_id) OR public.is_golf_team_player(q.team_id))
+  WHERE e.qualifier_id = ANY (p_qualifier_ids)
+    AND (public.is_golf_team_coach(q.team_id) OR public.is_golf_team_player(q.team_id));
+END;
 $$;
 
 REVOKE ALL ON FUNCTION public.golf_qualifier_entrant_names(uuid[])
