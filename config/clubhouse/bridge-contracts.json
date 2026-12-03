@@ -369,6 +369,17 @@
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
   {
+    "id": 10621,
+    "page": "P001",
+    "category": 6,
+    "item": 21,
+    "name": "A_PLAYERS_BADGE_COUNT_DOESNT_READ",
+    "chCode": "CH-1212",
+    "meaning": "A player's badge count doesn't read (announcements, tasks, travel, messages or calendar notifications)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
     "id": 10690,
     "page": "P001",
     "category": 6,
@@ -12569,6 +12580,17 @@
     "name": "A_PLAYERS_TASK_COMPLETION_OR_REOPENING_IS",
     "chCode": "CH-10410",
     "meaning": "A player's task completion or reopening is being saved",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/hub.md"
+  },
+  {
+    "id": 100211,
+    "page": "P010",
+    "category": 2,
+    "item": 11,
+    "name": "A_POSTS_ATTACHMENT_LIST_IS_OPENED_FOR",
+    "chCode": "CH-10411",
+    "meaning": "A post's attachment list is opened for the first time and its files are being read",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/hub.md"
   },

@@ -7,7 +7,7 @@ import type { ChHubAnnouncement, ChHubFile, ChHubRsvp, ChHubTask, ChHubTrip, ChH
 import { isProvisional } from '../../data/hub-shape';
 import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
-import { EmptyState } from '../../ui/States';
+import { EmptyState, Skeleton } from '../../ui/States';
 import { FAILURE_COPY } from '../../ui/Notices';
 import { Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
@@ -236,6 +236,9 @@ export interface ChHubAttachments {
 
 type AttachmentsState = { status: 'idle' } | { status: 'loading' } | { status: 'failed' } | { status: 'ready'; rows: ChHubFile[] };
 
+/** The most file tiles drawn while a post's attachments are read: a long list's first few hold its place. */
+const ATTACHMENT_SKELETON_MAX = 4;
+
 /**
  * A post's attachments (production's FairwayPlayerAnnouncementCard lists them with the post and opens each through
  * getPreviewUrl). The count is a disclosure; the list is read the first time it opens, and a failed read says so with a
@@ -275,9 +278,16 @@ function Attachments({ a, files }: { a: ChHubAnnouncement; files: ChHubAttachmen
       {open && (
         <div id={listId}>
           {state.status === 'loading' || state.status === 'idle' ? (
-            <span className="ch-hb-muted" role="status">
-              Loading attachments…
-            </span>
+            // CH-10411: the files in waiting are their tiles, a name and a type tag in grey on each, one per file the
+            // count names (up to the first few), so the list opens in its own geometry rather than as a line of text.
+            <div role="status" aria-busy="true" aria-label="Loading attachments" className="ch-hb-ann__fskel" data-ch-code="CH-10411">
+              {Array.from({ length: Math.min(Math.max(a.documentCount, 1), ATTACHMENT_SKELETON_MAX) }, (_, i) => (
+                <span key={i} className="ch-hb-ann__fskel-t">
+                  <Skeleton width={`${54 - (i % 2) * 16}%`} height={12} />
+                  <Skeleton width={26} height={10} />
+                </span>
+              ))}
+            </div>
           ) : state.status === 'failed' ? (
             <span className="ch-hb-ann__files-err" role="alert">
               The attachments didn’t load.{' '}

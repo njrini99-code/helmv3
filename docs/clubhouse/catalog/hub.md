@@ -79,7 +79,7 @@ Logistics first.
 | # | When | They see | How | Test |
 | --- | --- | --- | --- | --- |
 | CH-10201 | RSVPs don't load | Home's week tile (Next 7 days): "The next 7 days didn’t load."; a player's queue: "Your events didn’t load." + Try again; never an empty week. With another read failed too, the page's one notice carries Try again (the shell's CH-1209: "Some of this page didn’t load" naming the parts) and each failed section keeps only its title under its heading (`covered`); this applies to CH-10201 to CH-10204, CH-10206 and CH-10207 | `WeekTile`, `QueueTile`, `RefreshNotice`, `PageRefreshNotice` in `TeamHub` | hub.test › CH-10201, CH-1209 |
-| CH-10202 | Updates don't load | "Updates didn’t load." + "Your notifications are safe; the bell may still have them. Try again." | `Updates` | hub.test › CH-10202 |
+| CH-10202 | Updates don't load | "Updates didn’t load." + "Your notifications are safe; the bell may still have them. Try again." Any read the feed rests on that fails (either table's rows or an unread count), and a missing session, is this, never CH-10302 "Nothing new" (placeholders 2026-12-03 #2) | `Updates` | hub.test › CH-10202; notification-teams.test › CH-10202 |
 | CH-10203 | Tasks don't load | "Your tasks didn’t load." (coach: "Tasks didn’t load.") | `Tasks` | hub.test › CH-10203 |
 | CH-10204 | Documents don't load | "Documents didn’t load." + "Your files are safe." | `Documents` | hub.test › CH-10204 |
 | CH-10205 | A section crashes while drawing | "RSVPs couldn't be shown." (or the section's name); the rest of the page stays | `SectionBoundary hub.*` | hub.test › CH-10205 |
@@ -128,6 +128,7 @@ Logistics first.
 | CH-10408 | A player's event reply is being sent | "Sending reply for Team dinner…" beside that event's selected reply. Its three choices remain disabled across tab changes until the answer; another event can save independently. Refusal restores the last confirmed reply and offers Retry | `ReplyChoices` → `useAction('hub.reply')` + Hub-lifetime event gate | hub.test › CH-10408 |
 | CH-10409 | A player's acknowledgment is being sent | "Acknowledging Pairings and tee times for Thursday…" on that post. Got it is unavailable in Home and Announcements, and Home keeps the same featured post until the answer. Confirmation advances to the next unread post; refusal restores Got it and offers Retry | `Acknowledgement` → `useAction('hub.acknowledge')` + Hub-lifetime post gate | hub.test › CH-10409 |
 | CH-10410 | A player's task completion or reopening is being saved | "Saving…" next to that task, read as "Saving Sign travel waiver". Only its toggle remains disabled across tab changes; another task can save independently. Refusal restores the prior state and offers Retry for the same requested state | `TaskRow` → `useAction('hub.completeTask' / 'hub.uncompleteTask')` + shared Hub-lifetime task gate | hub.test › CH-10410 |
+| CH-10411 | A post's attachment list is opened for the first time and its files are being read | One grey tile per file the post's count names (up to four), each a name bar and a type tag in the file tiles' own size and inset, read as "Loading attachments"; still, with no shimmer. Never a line of text. The files replace them when they arrive (placeholders 2026-12-03 #25) | `Attachments` in `screens/hub/parts.tsx` (`Skeleton`) | wiring-p010-hub.test › CH-10411 |
 
 ## 105xx Confirm
 

@@ -189,6 +189,33 @@ describe('Shell · bell', () => {
     expect(screen.getByRole('button', { name: 'Notifications, 3 unread' })).toBeTruthy();
   });
 
+  it('CH-1201 CH-1302 a refresh that fails keeps the list on screen and never says all caught up (placeholders #2)', async () => {
+    const user = userEvent.setup();
+    let fail!: (r: { success: false; error: string }) => void;
+    const load = vi
+      .fn()
+      .mockResolvedValue({ success: false, error: 'Failed to load notifications' })
+      .mockResolvedValueOnce({ success: true, data: { items: [item()] } })
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            fail = resolve;
+          }),
+      );
+    bell({ load });
+    const btn = screen.getByRole('button', { name: /Notifications/ });
+    await user.click(btn);
+    expect(await screen.findByText('Ava in Varsity team')).toBeTruthy();
+    await user.click(btn);
+    await user.click(btn);
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+    await act(async () => {
+      fail({ success: false, error: 'Failed to load notifications' });
+    });
+    expect(screen.getByText('Ava in Varsity team')).toBeTruthy();
+    expect(code('CH-1302')).toBeNull();
+  });
+
   it('A-30 the desktop panel closes when focus leaves it for the page', async () => {
     const user = userEvent.setup();
     bell({ unread: 0, load: vi.fn(() => Promise.resolve({ success: true, data: { items: [] } })) });
