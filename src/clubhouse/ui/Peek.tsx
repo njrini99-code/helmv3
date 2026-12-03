@@ -1,7 +1,7 @@
 'use client';
 
 import type { LucideIcon } from 'lucide-react';
-import { AnimatePresence, m, useIsPresent } from 'motion/react';
+import { AnimatePresence, m, useIsPresent, type TargetAndTransition } from 'motion/react';
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -10,7 +10,7 @@ import { chSafeAreaInsets } from '../lib/safe-area';
 import { CH_PHONE_QUERY } from '../lib/phone-query';
 import { haptic } from '../lib/haptics';
 import { CH_LONG_PRESS_MS, holdIn, type HoldIn } from '../lib/hold-in';
-import { chSpring } from '../lib/motion';
+import { CH_DUR, CH_EASE, CH_EASE_SHEET, chSpring } from '../lib/motion';
 import { chMenuMotion } from '../lib/menu-motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
 import { Icon } from './Icon';
@@ -22,8 +22,10 @@ import { Icon } from './Icon';
  *   phone    hold 450ms (the light `press` tick of a threshold crossed; the row sinks to .975 on the way, lib/hold-in.ts): the card rises over a dimmed page with the object's actions under it,
  *            the native context menu's anatomy. The tap that would have opened the row is swallowed; a scroll or a drag
  *            cancels the hold. Esc, a tap outside or an action closes it.
- *   desktop  rest the pointer on it for 400ms, or focus it from the keyboard for 600ms: a hover card beside it, with the
- *            same actions as small keys. Leaving both the target and the card, Esc or a scroll closes it.
+ *   desktop  rest a fine pointer on it for 350ms (hover intent: the wait starts again while the pointer still travels), or
+ *            focus it from the keyboard (:focus-visible) for 600ms: a hover card beside it, with the same actions as small
+ *            keys. It fades in rising 4px over the quick beat and fades out over the press beat (motion audit 2026-12-03,
+ *            Lane 5). Leaving both the target and the card, Esc or a scroll closes it.
  *
  * The target keeps its own tap or click: the peek is an addition, never the only way to an action.
  *
@@ -40,7 +42,10 @@ export interface PeekAction {
 
 /** The one long press (motion audit 2026-12-03, B7): the same 450 ms as a row's context menu. */
 export const PEEK_HOLD_MS = CH_LONG_PRESS_MS;
-export const PEEK_HOVER_MS = 400;
+/** Hover intent: how long a fine pointer rests on a name, without travelling, before its card shows. */
+export const PEEK_HOVER_MS = 350;
+/** A rest that drifts this far is still a rest (a hand on a mouse never holds perfectly still). */
+const REST_SLOP_PX = 3;
 export const PEEK_FOCUS_MS = 600;
 
 /**
@@ -50,6 +55,25 @@ export const PEEK_FOCUS_MS = 600;
  */
 function phoneLayout(): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia?.(CH_PHONE_QUERY).matches;
+}
+
+/** A hover card answers only a pointer that can hover and aim (a mouse or trackpad), never a pen or a finger. */
+function finePointer(): boolean {
+  return typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+
+/**
+ * The hover card's own motion (motion audit 2026-12-03, Lane 5): in over the quick beat on the iOS curve, fading and
+ * rising the last 4px into place; out over the press beat on ease-out, fading where it stands. No scale: it is a label
+ * beside a name, not a menu. Reduce Motion: a fade over the quick beat both ways (S3.9); Animations off: at once.
+ */
+export function chHoverCardMotion(reduced: boolean): { initial: TargetAndTransition; animate: TargetAndTransition; exit: TargetAndTransition } {
+  if (reduced) return chMenuMotion(true);
+  return {
+    initial: { opacity: 0, transform: 'translateY(4px)' },
+    animate: { opacity: 1, transform: 'translateY(0px)', transition: { duration: CH_DUR.quick, ease: [...CH_EASE_SHEET] } },
+    exit: { opacity: 0, transition: { duration: CH_DUR.press, ease: [...CH_EASE] } },
+  };
 }
 
 /** GES-1: a touch that moves this far is a scroll (before a hold) or a drag (after a lift). */
@@ -114,6 +138,8 @@ export function PeekTarget({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
+  /** Where a fine pointer last came to rest over the target, while its card waits on hover intent. */
+  const restAt = useRef<{ x: number; y: number } | null>(null);
   const swallowClick = useRef(false);
   /** From a lift to the end of its touch: `held` until a 10px move makes it `drag`. */
   const lifted = useRef<{ x: number; y: number; phase: 'held' | 'drag' } | null>(null);
@@ -230,6 +256,16 @@ export function PeekTarget({
           unscroll.current = () => window.removeEventListener('scroll', onScroll, true);
         },
         onPointerMove: (e: React.PointerEvent) => {
+          // Hover intent: while the card waits, a pointer still travelling starts the wait again from where it is now.
+          if (e.pointerType === 'mouse') {
+            const r = restAt.current;
+            if (!r || mode || !timer.current) return;
+            if (Math.hypot(e.clientX - r.x, e.clientY - r.y) <= REST_SLOP_PX) return;
+            restAt.current = { x: e.clientX, y: e.clientY };
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => open('hover'), PEEK_HOVER_MS);
+            return;
+          }
           const l = lifted.current;
           if (l) {
             if (l.phase === 'held' && Math.hypot(e.clientX - l.x, e.clientY - l.y) >= SLOP_PX) {
@@ -258,14 +294,17 @@ export function PeekTarget({
           giveUp();
         },
         onPointerEnter: (e: React.PointerEvent) => {
-          if (e.pointerType !== 'mouse' || phoneLayout()) return;
+          if (e.pointerType !== 'mouse' || phoneLayout() || !finePointer()) return;
           holdHover();
           if (mode) return;
           clear();
+          restAt.current = { x: e.clientX, y: e.clientY };
           timer.current = setTimeout(() => open('hover'), PEEK_HOVER_MS);
         },
         onPointerLeave: (e: React.PointerEvent) => {
-          if (e.pointerType === 'mouse') leaveHover();
+          if (e.pointerType !== 'mouse') return;
+          restAt.current = null;
+          leaveHover();
         },
         onFocus: (e: React.FocusEvent) => {
           const target = e.target as HTMLElement;
@@ -393,9 +432,9 @@ function HoverCard({
       role="dialog"
       aria-label={label}
       inert={!present || undefined}
-      // As a menu (S3.5, motion spec 15 Nov 3.4): 180 in from .96 at the corner nearest its anchor, 110 out.
-      style={{ left: pos?.left ?? -9999, top: pos?.top ?? 0, width: w, transformOrigin: pos && pos.top < rect.top ? 'bottom left' : 'top left' }}
-      {...chMenuMotion(reduced)}
+      // Fades in rising 4px over 180ms, out over 110ms (chHoverCardMotion).
+      style={{ left: pos?.left ?? -9999, top: pos?.top ?? 0, width: w }}
+      {...chHoverCardMotion(reduced)}
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
     >

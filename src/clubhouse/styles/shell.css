@@ -123,7 +123,9 @@
   background: none;
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease);
+  /* A pointer lights it in the first frame and it lets go over about 150ms (motion audit 2026-12-03, Lane 5; the lift's
+     out beat, ui.css .ch-lift), on ease-out. */
+  transition: background-color calc(var(--ch-dur-press) * 1.4) var(--ch-ease-out);
 }
 .ch-nav__team--switch > span {
   min-width: 0;
@@ -137,9 +139,10 @@
 .ch-nav__team--switch[aria-expanded='true'] {
   background: rgb(250 248 241 / 0.1);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-nav__team--switch:hover {
     background: rgb(250 248 241 / 0.1);
+    transition-duration: 0s;
   }
 }
 .ch-nav__team--switch:focus-visible {
@@ -196,7 +199,9 @@
   background: var(--ch-press-well);
   box-shadow: inset 0 1px 1px rgb(28 25 18 / 0.06);
 }
-@media (hover: hover) {
+/* A menu's row: lit and let go at once both ways, as a macOS menu's (and the shared .ch-menu__item), so the highlight never
+   trails the pointer or the arrow keys. */
+@media (hover: hover) and (pointer: fine) {
   .ch-tsw__opt:hover {
     outline: none;
     background: var(--ch-press-well);
@@ -335,17 +340,30 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease), box-shadow var(--ch-dur-quick) var(--ch-ease);
+  position: relative;
+  isolation: isolate;
 }
-@media (hover: hover) {
-  .ch-identity:hover {
-    background: rgb(250 248 241 / 0.07);
-    box-shadow: 0 0 0 6px rgb(250 248 241 / 0.07);
+/* The wash is a layer 6px proud of the key, faded by its opacity alone (motion audit 2026-12-03, Lane 5): it lights in
+   the first frame under a pointer and lets go over about 150ms on ease-out, the lift's out beat (ui.css .ch-lift). */
+.ch-identity::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  border-radius: calc(var(--ch-radius-md) + 6px);
+  background: rgb(250 248 241 / 0.07);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(var(--ch-dur-press) * 1.4) var(--ch-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ch-identity:hover::before {
+    opacity: 1;
+    transition-duration: 0s;
   }
 }
-.ch-identity[aria-expanded='true'] {
-  background: rgb(250 248 241 / 0.07);
-  box-shadow: 0 0 0 6px rgb(250 248 241 / 0.07);
+.ch-identity[aria-expanded='true']::before {
+  opacity: 1;
 }
 .ch-identity:focus-visible {
   outline: 2px solid var(--ch-border-focus-on-dark);
@@ -2301,15 +2319,19 @@ html[data-ch-ua-pop] .ch-pscreen::after {
 .ch-navitem svg {
   color: var(--ch-on-green-ink-muted);
 }
-@media (hover: hover) {
+/* A row lights in the first frame under a pointer and lets go over about 150ms on ease-out (motion audit 2026-12-03,
+   Lane 5; Linear's), the lift's out beat (ui.css .ch-lift). Only its wash and ink move. */
+@media (hover: hover) and (pointer: fine) {
   .ch-navitem:hover {
     background: rgb(250 248 241 / 0.07);
     color: var(--ch-on-green-ink);
+    transition-duration: 0s;
   }
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-navitem:hover svg {
     color: var(--ch-on-green-ink);
+    transition-duration: 0s;
   }
 }
 .ch-navitem[aria-current='page'],
@@ -4038,10 +4060,11 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
    fold moves on transform and opacity only (production audit 2026-11-15, S4.4, MOT-11): the sidebar's edge, the circle
    on it, the word's track and the brand panel take their new place at once, so the canvas is laid out once, not on
    every frame of the fold. The icons never move: the rail is exactly as wide as the icons' column. What moves is drawn
-   on the compositor: the circle's chevron turns over the base beat on the iOS curve, and the words fade and slide over
-   the quick beat. Opening, they arrive on the iOS curve, drifting the last 4px into place; folding, the rail clips them
-   at once and what is left fades on --ch-ease-out. Reduced motion and Animations off swap at once (the tokens go to 0).
-   Desktop only. */
+   on the compositor: the circle's chevron turns over the quick beat on the iOS curve, and the words fade and slide.
+   Opening, they arrive over the quick beat (180ms) on the iOS curve, drifting the last 4px into place; folding, the rail
+   clips them at once and what is left fades over the press beat (110ms) on --ch-ease-out, an exit quicker than its
+   entrance (motion audit 2026-12-03, Lane 5: 110 out, 180 in). Reduced motion and Animations off swap at once (the
+   tokens go to 0). Desktop only. */
 @media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) {
   .ch-app {
     position: relative;
@@ -4080,8 +4103,9 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
     box-shadow:
       var(--ch-elevation-on-frame);
     cursor: pointer;
-    /* No transition on its translate: the circle stays on the seam, which takes its place at once (MOT-11). */
-    transition: transform var(--ch-dur-quick) var(--ch-ease), box-shadow var(--ch-dur-quick) var(--ch-ease);
+    /* No transition on its translate: the circle stays on the seam, which takes its place at once (MOT-11). Its hover
+       shadow swaps at once (a hover lights in the first frame, motion audit 2026-12-03); only its scale moves. */
+    transition: transform var(--ch-dur-quick) var(--ch-ease);
   }
   /* 22px drawn, 24 x 24 to the pointer (F-0022): it sat under the desktop minimum on every page. */
   .ch-railtoggle::after {
@@ -4090,12 +4114,12 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
     content: '';
   }
   .ch-railtoggle svg {
-    transition: transform var(--ch-dur-base) var(--ch-ease-ios);
+    transition: transform var(--ch-dur-quick) var(--ch-ease-ios);
   }
   .ch-app[data-ch-rail='folded'] .ch-railtoggle svg {
     transform: rotate(180deg);
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .ch-railtoggle:hover {
       transform: scale(1.08);
       box-shadow: var(--ch-elevation-on-frame-card-hover);
@@ -4140,7 +4164,7 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
   .ch-app[data-ch-rail='folded'] .ch-brand__fold {
     grid-template-columns: 0fr;
     opacity: 0;
-    transition: opacity var(--ch-dur-quick) var(--ch-ease-out);
+    transition: opacity var(--ch-dur-press) var(--ch-ease-out);
   }
 
   /* The words. The icon keeps its size on the rail; the label gives way. */
@@ -4165,9 +4189,9 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
   .ch-app[data-ch-rail='folded'] :is(.ch-navitem__label, .ch-nav__head > *, .ch-identity__txt, .ch-sidebar__card) {
     opacity: 0;
     transform: translateX(-4px);
-    transition: opacity var(--ch-dur-quick) var(--ch-ease-out),
-      transform var(--ch-dur-quick) var(--ch-ease-out),
-      visibility 0s linear var(--ch-dur-quick);
+    transition: opacity var(--ch-dur-press) var(--ch-ease-out),
+      transform var(--ch-dur-press) var(--ch-ease-out),
+      visibility 0s linear var(--ch-dur-press);
   }
   /* The card is wide and fixed, so it never reflows while the edge passes over it; on the rail it is hidden. */
   .ch-sidebar__card {
@@ -4197,7 +4221,7 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
   }
   .ch-app[data-ch-rail='folded'] .ch-nav__head::before {
     opacity: 1;
-    transition: opacity var(--ch-dur-quick) var(--ch-ease-ios);
+    transition: opacity var(--ch-dur-press) var(--ch-ease-ios);
   }
 
   /* A count rides the icon's corner on the rail. */
@@ -4216,7 +4240,8 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
     font: 600 11px/1 var(--ch-font-sans);
     font-variant-numeric: tabular-nums;
     box-shadow: 0 0 0 1.5px var(--ch-shell);
-    animation: ch-rail-count var(--ch-dur-base) var(--ch-ease) calc(var(--ch-dur-quick) * 0.8) both;
+    /* It settles onto the icon's corner as the words finish leaving (the press beat), over the quick beat. */
+    animation: ch-rail-count var(--ch-dur-quick) var(--ch-ease-ios) var(--ch-dur-press) both;
   }
   .ch-app[data-ch-rail='folded'] .ch-navitem {
     position: relative;
@@ -4224,19 +4249,19 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
 
   /* The avatar centres on the rail; the foot's rule goes with the card. */
   .ch-identity .ch-avatar {
-    transition: translate var(--ch-dur-base) var(--ch-ease-ios);
+    transition: translate var(--ch-dur-quick) var(--ch-ease-ios);
   }
   .ch-app[data-ch-rail='folded'] .ch-identity .ch-avatar {
     translate: -5px 0;
+    transition: translate var(--ch-dur-press) var(--ch-ease-out);
   }
-  .ch-sidebar__foot {
-    transition: border-color var(--ch-dur-base) var(--ch-ease);
-  }
+  /* The foot's rule goes with the card at once: a border colour is paint, and the fold moves transform and opacity only. */
   .ch-app[data-ch-rail='folded'] .ch-sidebar__foot {
     border-top-color: transparent;
   }
 
   /* The name tip beside a row on the rail. Fixed, so the sidebar's own scroll box does not clip it. */
+  /* It comes up over the quick beat as a row is rested on and goes over the press beat on ease-out. */
   .ch-railtip {
     position: fixed;
     left: calc(env(safe-area-inset-left, 0px) + var(--ch-rail-w) + 8px);
@@ -4254,13 +4279,13 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
     opacity: 0;
     translate: 0 var(--ch-railtip-y, 0);
     transform: translate(-4px, -50%);
-    transition: opacity var(--ch-dur-quick) var(--ch-ease), transform var(--ch-dur-quick) var(--ch-ease);
+    transition: opacity var(--ch-dur-press) var(--ch-ease-out), transform var(--ch-dur-press) var(--ch-ease-out);
   }
   .ch-railtip[data-shown] {
     opacity: 1;
     transform: translate(0, -50%);
     transition: opacity var(--ch-dur-quick) var(--ch-ease), transform var(--ch-dur-quick) var(--ch-ease),
-      translate var(--ch-dur-base) var(--ch-ease-ios);
+      translate var(--ch-dur-quick) var(--ch-ease-ios);
   }
 }
 @keyframes ch-rail-count {

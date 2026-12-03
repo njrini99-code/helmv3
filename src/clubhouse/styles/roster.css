@@ -550,14 +550,17 @@
   padding: 8px 12px;
   border-bottom: var(--ch-hairline-w) solid var(--ch-border-hairline);
   border-radius: var(--ch-radius-md);
-  transition: background-color var(--ch-dur-quick) var(--ch-ease);
+  /* A desk row lights in the first frame under a pointer and lets go over about 150ms on ease-out (motion audit
+     2026-12-03, Lane 5), the lift's out beat (ui.css .ch-lift). */
+  transition: background-color calc(var(--ch-dur-press) * 1.4) var(--ch-ease-out);
 }
 .ch-rs-row:last-child {
   border-bottom: 0;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-rs-row:not(.ch-rs-row--head):hover {
     background: var(--ch-ivory-50);
+    transition-duration: 0s;
   }
 }
 .ch-rs-row.is-sel {
@@ -596,7 +599,7 @@
 .ch-rs-sorth.is-on .ch-rs-sorth__ar {
   visibility: visible;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-rs-sorth:hover {
     color: var(--ch-text-primary);
   }
@@ -2011,7 +2014,7 @@ a.ch-rs-peek__dev:focus-visible,
   grid-template-columns: minmax(200px, 1.6fr) 140px 72px;
   min-width: 0;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-rs-list--team .ch-rs-row:not(.ch-rs-row--head):hover {
     background: none;
   }
@@ -2263,7 +2266,7 @@ a.ch-rs-peek__dev:focus-visible,
     background: none;
     box-shadow: none;
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .ch-rs[data-canopy] .ch-rs-row:not(.ch-rs-row--head):hover {
       background: var(--ch-sel);
       transition-duration: 0s;
@@ -2273,7 +2276,7 @@ a.ch-rs-peek__dev:focus-visible,
     border-bottom-color: var(--ch-ledger-rule-soft);
     background: color-mix(in oklab, var(--ch-green-600) 8%, transparent);
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .ch-rs[data-canopy] .ch-rs-row.is-sel:hover {
       border-bottom-color: var(--ch-ledger-rule-soft);
       background: color-mix(in oklab, var(--ch-green-600) 8%, transparent);

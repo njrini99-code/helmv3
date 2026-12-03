@@ -1509,7 +1509,7 @@ html[data-fw-theme='dark'] .ch-scoreboard .ch-score--double {
   white-space: nowrap;
   box-shadow: var(--ch-elevation-flat), 0 0 0 var(--ch-hairline-w) var(--ch-border-subtle);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-hovercard__act:hover {
     background: var(--ch-bg-hover);
   }
