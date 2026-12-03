@@ -68,9 +68,10 @@ environment (open question for the owner).
 The same report is also emailed to the owners, side by side with the Sentry
 send (2026-12-03, Sentry's free quota had run out and was keeping nothing):
 `emailProblemReport` (data/report-problem.ts) through the ops transport to
-`OPS_DIGEST_TO`, as Send a suggestion is. Subject "Problem report (Coach|Player):
-<first words>"; the body has the words and the last steps, masked the same way,
-then the role and opaque user id read from the session, the screen, platform,
-release and time. No name, no email, no Reply-To, keeping the sheet's promise.
-Ten an hour per person. Either send landing counts as sent; neither waits on or
-stops the other, so a failed email never loses the Sentry report.
+`OPS_DIGEST_TO`, as Send a suggestion is. Subject "Problem report (Coach)" or
+"(Player)" then the first words; the body has the words and the last steps,
+masked the same way, then the role and opaque user id read from the session,
+the screen, platform, release and time. No name, no email, no Reply-To,
+keeping the sheet's promise. Ten an hour per person. Either send landing counts
+as sent; neither waits on or stops the other, so a failed email never loses the
+Sentry report.
