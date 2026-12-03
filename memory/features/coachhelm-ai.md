@@ -1447,6 +1447,11 @@ From `~/helm-audit-runs/2026-12-02-coachhelm-audit/REPORT.md`; the owner approve
 - **A failed read is not an empty answer**: a player whose team could not be read shows proposals as not loaded; a roster member whose player
   row cannot be read stays on the roster under a neutral name; own corrections that fail to read draw no corrections state; the track record
   never throws (a fault is `failed`).
+- **Show later holds the read out of the Monday brief too** (Brief tab and email): the loader reads the coaches' newest answers on the brief's reads
+  and leaves out a read whose Show later has had fewer than `SNOOZE_CHECKPOINTS` rounds since (`corrections/snooze.ts`, the one rule the read
+  page's notice also uses). A missing corrections table (held migration) is no holds; any other failure fails closed. Saving a Show later whose
+  anchor round could not be read fails (a hold with no anchor would end at once). The Board still lists a held read; only the read page's
+  notice and the brief honour the hold.
 - **Lifecycle and brief**: a patch that loses its compare-and-set leaves the player's checkpoint open (the counter does not move). "Cleared this
   week" counts a read in the week it first cleared (`cleared_at`), not every week it is rechecked.
 

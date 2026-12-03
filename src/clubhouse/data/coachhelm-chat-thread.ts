@@ -669,8 +669,23 @@ export function buildAssistantTurn(message: UIMessage, ctx: { isLast: boolean; b
   const failed = (e: ToolEnvelope) => e.coverage === 'unavailable';
   const recovered = new Set<number>();
   const retriedTools = new Map<string, number>();
+  // A later success only recovers a miss when it is about the same players: Eli's failed stats read is not made good by Cole's
+  // read of the same tool (audit sweep 2026-12-02). A miss that names no player is matched on the tool alone, as before.
+  const stepPlayers = (data: { subjects?: Array<{ kind?: string; id?: string }> } | null | undefined): Set<string> =>
+    new Set((data?.subjects ?? []).filter((s) => s?.kind === 'player' && typeof s.id === 'string').map((s) => s.id as string));
+  const progressByRef = new Map<string, Set<string>>();
+  for (const p of parts) {
+    if (p.type !== 'data-progress') continue;
+    const d = dataOf<{ evidence_ref?: string; subjects?: Array<{ kind?: string; id?: string }> }>(p);
+    if (d?.evidence_ref) progressByRef.set(d.evidence_ref, stepPlayers(d));
+  }
+  const coversPlayers = (missed: Set<string>, later: Set<string>) => [...missed].every((id) => later.has(id));
   for (const ev of evidence) {
-    if (failed(ev.envelope) && evidence.some((later) => later.i > ev.i && later.tool === ev.tool && !failed(later.envelope))) {
+    const missed = (ev.ref ? progressByRef.get(ev.ref) : null) ?? new Set<string>();
+    if (
+      failed(ev.envelope) &&
+      evidence.some((later) => later.i > ev.i && later.tool === ev.tool && !failed(later.envelope) && coversPlayers(missed, (later.ref ? progressByRef.get(later.ref) : null) ?? new Set<string>()))
+    ) {
       recovered.add(ev.i);
       retriedTools.set(ev.tool, (retriedTools.get(ev.tool) ?? 0) + 1);
     }
@@ -710,7 +725,10 @@ export function buildAssistantTurn(message: UIMessage, ctx: { isLast: boolean; b
   // twice before the visual came). The miss reads as a retry whether that try is still running or done; only a miss with
   // nothing after it is told as a failure.
   const toolOf = (p: (typeof progress)[number]) => dataOf<{ tool?: string }>(p)?.tool;
-  const triedAgain = (i: number, tool: string) => progress.slice(i + 1).some((later) => toolOf(later) === tool);
+  const triedAgain = (i: number, tool: string) => {
+    const missed = stepPlayers(dataOf<{ subjects?: Array<{ kind?: string; id?: string }> }>(progress[i]!));
+    return progress.slice(i + 1).some((later) => toolOf(later) === tool && coversPlayers(missed, stepPlayers(dataOf<{ subjects?: Array<{ kind?: string; id?: string }> }>(later))));
+  };
   const steps: AskStep[] = progress
     .map((p, i) => {
       const d = dataOf<{ label?: string; tool?: string; state?: AskStep['state'] | 'waiting'; done?: string; done_label?: string; detail?: string; picture?: ReadPictureData; kind?: AskStep['kind']; parent_id?: string; subjects?: AskStepSubject[]; count?: AskStep['count']; covers?: AskStep['covers']; evidence_ref?: string; started_at?: string; ended_at?: string }>(p);
