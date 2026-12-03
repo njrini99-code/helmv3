@@ -151,7 +151,7 @@ same way.
 | CH-6404 | Documents are loading (attach) | Two skeleton rows | `FilePicker` | calendar.test › CH-6404 |
 | CH-6405 | Attendance is loading | A skeleton row per player (up to five) | `Attendance` | calendar.test › CH-6405 |
 | CH-6406 | Changing view or week, or a save in flight | The page is marked busy while the new range loads; buttons read "Publishing…", "Saving…", "Cancelling…", "Removing…", "Attaching…" and can't be pressed twice | `useTransition`, `useAction.pending` | preview |
-| CH-6480 | Practice hours is loading | The head, the week stepper, the week's table and the first day's events as skeletons, in place | `HoursSkeleton` (route `loading.tsx`) | preview |
+| CH-6480 | Practice hours is loading | The head, the week's line, the week (the table with a row a player on a desk, a card a player on the phone, switched in CSS), then What counted with its first days' events, in the page's own classes | `HoursSkeleton` (route `loading.tsx`) | hours-skeleton.test › CH-6480 |
 
 ## 65xx Confirm
 

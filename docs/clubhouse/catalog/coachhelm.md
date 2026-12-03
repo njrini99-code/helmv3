@@ -218,7 +218,7 @@ restoring it) are inside the action, so a toast's Retry completes them.
 | CH-13480 | Deep dive: the insights are on their way | The header, the sub-navigation's place, the one-sentence summary, the read ledger and (desktop) the read beside it, at their final height, in place; `aria-busy`, "Loading your deep dive" | `DiveSkeleton` | coachhelm-dive.test › CH-13480 |
 | CH-13420 | Ask: The chat page loads | A skeleton (aria-busy) that draws the sub-tab strip, the chats and the greeting in place, with no script | `AskSkeleton` | coachhelm-ask.test › CH-13420 |
 | CH-13421 | Ask: A reply is streaming | Send becomes Stop; Stop is silent | `Composer` | coachhelm-ask.test › CH-13421 |
-| CH-13430 | What’s new is on its way | The header, the filter and a day of rows, in place; `aria-busy`, "Loading what’s new" | `WhatsNewSkeleton` via `whats-new/loading.tsx` (`useInClubhouse`) | whats-new.test › CH-13430 |
+| CH-13430 | What’s new is on its way | The header, the filter and two days as the page draws them, each a section with its day and its rows, in place; `aria-busy`, "Loading what’s new" | `WhatsNewSkeleton` via `whats-new/loading.tsx` (`useInClubhouse`) | whats-new.test › CH-13430, whats-new-skeleton.test |
 | CH-13431 | What’s new reads again (Try again, or the page refreshes) | "Updating…" beside the heading and the page `aria-busy`; the week on screen stays | `WhatsNew` (`useRefresh`) | whats-new.test › CH-13431 |
 
 ## 135xx Confirm
