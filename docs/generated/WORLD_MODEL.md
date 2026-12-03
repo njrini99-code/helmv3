@@ -237,8 +237,8 @@ Player Hub · active · criticality high · owner product
 Qualifiers · active · criticality high · owner product
 
 - **Relations:** 1 doc/structurally-evidenced, 8 import-graph-only (weak)
-- **Tables:** `golf_qualifier_exemptions`, `golf_qualifier_round_courses`, `golf_qualifier_rules`
-- **RPCs:** `golf_qualifier_selection_reasons`
+- **Tables:** `golf_qualifier_entry_reasons`, `golf_qualifier_exemptions`, `golf_qualifier_round_courses`, `golf_qualifier_rules`, `golf_qualifier_score_corrections`
+- **RPCs:** `golf_qualifier_selection_reasons`, `golf_set_qualifier_entry_status`
 - **Test surfaces:** 8
 - **Sentry/admin_events signals:** `my_qualifiers`, `qualifiers`
 
@@ -288,7 +288,7 @@ Stats And Analytics · active · criticality high · owner product
 
 - **Relations:** 0 doc/structurally-evidenced, 9 import-graph-only (weak)
 - **Tables:** `baseball_legacy_backfill_manifest`, `golf_division_cohort`, `golf_player_standing_season`, `golf_standing_refresh_queue`, `helm_private`
-- **RPCs:** `recalculate_round_strokes_gained`, `recompute_team_sg`, `refresh_player_stats_cache`, `sg_scale_for_player`
+- **RPCs:** `golf_current_coach_team_ids`, `recalculate_round_strokes_gained`, `recompute_team_sg`, `refresh_player_stats_cache`, `sg_scale_for_player`
 - **Test surfaces:** 4
 - **Sentry/admin_events signals:** `my_game_profile`, `stats_analytics`
 

@@ -132,7 +132,7 @@ CREATE POLICY "Coaches can view team player stats" ON "public"."golf_player_stat
 
 CREATE POLICY "Coaches can view team round stats" ON "public"."golf_round_stats_cache" FOR SELECT TO "authenticated" USING (("player_id" IN ( SELECT "gtm"."player_id"
    FROM "public"."golf_team_members" "gtm"
-  WHERE (("gtm"."status" = 'active'::"public"."team_member_status") AND "public"."is_golf_team_coach"("gtm"."team_id")))));
+  WHERE (("gtm"."status" = ANY (ARRAY['active'::"public"."team_member_status", 'inactive'::"public"."team_member_status"])) AND "public"."is_golf_team_coach"("gtm"."team_id")))));
 
 CREATE POLICY "Coaches can view team task reminders" ON "public"."golf_task_reminders" FOR SELECT USING ((EXISTS ( SELECT 1
    FROM (("public"."golf_tasks" "t"
@@ -745,6 +745,12 @@ CREATE POLICY "golf_holes_update" ON "public"."golf_holes" FOR UPDATE TO "authen
      JOIN "public"."golf_coaches" "gc" ON (("gc"."organization_id" = "gt"."organization_id")))
   WHERE (("gc"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("gtm"."status" = 'active'::"public"."team_member_status"))))));
 
+CREATE POLICY "golf_holes_update_no_team_owner_only" ON "public"."golf_holes" AS RESTRICTIVE FOR UPDATE TO "authenticated" USING (((NOT (EXISTS ( SELECT 1
+   FROM "public"."golf_rounds" "gr"
+  WHERE (("gr"."id" = "golf_holes"."round_id") AND ("gr"."team_id" IS NULL) AND (NOT (EXISTS ( SELECT 1
+           FROM "public"."golf_players" "gp"
+          WHERE (("gp"."id" = "gr"."player_id") AND ("gp"."user_id" = ( SELECT "auth"."uid"() AS "uid")))))))))) OR ( SELECT "public"."is_admin"() AS "is_admin")));
+
 CREATE POLICY "golf_insight_action_coach_select_team" ON "public"."golf_insight_action" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
    FROM "public"."golf_team_members" "gtm"
   WHERE (("gtm"."player_id" = "golf_insight_action"."player_id") AND ("gtm"."status" = 'active'::"public"."team_member_status") AND "public"."is_golf_team_coach"("gtm"."team_id")))));
@@ -911,6 +917,20 @@ CREATE POLICY "golf_qualifier_entries_update_coach" ON "public"."golf_qualifier_
            FROM "public"."golf_team_members" "m"
           WHERE (("m"."team_id" = "q"."team_id") AND ("m"."player_id" = "golf_qualifier_entries"."player_id") AND ("m"."status" = 'active'::"public"."team_member_status"))))))));
 
+CREATE POLICY "golf_qualifier_entry_reasons_select" ON "public"."golf_qualifier_entry_reasons" FOR SELECT TO "authenticated" USING (("public"."is_golf_team_coach"("team_id") OR (EXISTS ( SELECT 1
+   FROM "public"."golf_players" "p"
+  WHERE (("p"."id" = "golf_qualifier_entry_reasons"."player_id") AND ("p"."user_id" = ( SELECT "auth"."uid"() AS "uid")))))));
+
+CREATE POLICY "golf_qualifier_score_corrections_insert_coach" ON "public"."golf_qualifier_score_corrections" FOR INSERT TO "authenticated" WITH CHECK ((("corrected_by" = ( SELECT "auth"."uid"() AS "uid")) AND "public"."is_golf_team_coach"("team_id") AND (EXISTS ( SELECT 1
+   FROM "public"."golf_qualifiers" "q"
+  WHERE (("q"."id" = "golf_qualifier_score_corrections"."qualifier_id") AND ("q"."team_id" = "golf_qualifier_score_corrections"."team_id") AND ("q"."selection_state" IS DISTINCT FROM 'selected'::"text") AND ("golf_qualifier_score_corrections"."round_number" <= GREATEST("q"."num_rounds", 1))))) AND (EXISTS ( SELECT 1
+   FROM "public"."golf_qualifier_entries" "e"
+  WHERE (("e"."qualifier_id" = "golf_qualifier_score_corrections"."qualifier_id") AND ("e"."player_id" = "golf_qualifier_score_corrections"."player_id"))))));
+
+CREATE POLICY "golf_qualifier_score_corrections_select" ON "public"."golf_qualifier_score_corrections" FOR SELECT TO "authenticated" USING (("public"."is_golf_team_coach"("team_id") OR (EXISTS ( SELECT 1
+   FROM "public"."golf_players" "p"
+  WHERE (("p"."id" = "golf_qualifier_score_corrections"."player_id") AND ("p"."user_id" = ( SELECT "auth"."uid"() AS "uid")))))));
+
 CREATE POLICY "golf_qualifier_round_courses_delete_coach" ON "public"."golf_qualifier_round_courses" FOR DELETE USING ((EXISTS ( SELECT 1
    FROM "public"."golf_qualifiers" "q"
   WHERE (("q"."id" = "golf_qualifier_round_courses"."qualifier_id") AND "public"."is_golf_team_coach"("q"."team_id")))));
@@ -989,6 +1009,12 @@ CREATE POLICY "golf_rounds_select" ON "public"."golf_rounds" FOR SELECT TO "auth
    FROM "public"."golf_players"
   WHERE (("golf_players"."id" = "golf_rounds"."player_id") AND ("golf_players"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))) OR (("team_id" IS NOT NULL) AND "public"."is_golf_team_coach"("team_id")) OR (("team_id" IS NOT NULL) AND "public"."is_golf_team_player"("team_id"))));
 
+CREATE POLICY "golf_rounds_select_coach_member_no_team" ON "public"."golf_rounds" FOR SELECT TO "authenticated" USING ((("team_id" IS NULL) AND ("player_id" IN ( SELECT "gtm"."player_id"
+   FROM "public"."golf_team_members" "gtm"
+  WHERE (("gtm"."status" = ANY (ARRAY['active'::"public"."team_member_status", 'inactive'::"public"."team_member_status"])) AND "public"."is_golf_team_coach"("gtm"."team_id"))))));
+
+COMMENT ON POLICY "golf_rounds_select_coach_member_no_team" ON "public"."golf_rounds" IS 'A coach reads the rounds an active or inactive member of a team they staff logged with no team (team_id IS NULL). Rounds on another team stay with that team''s coaches. Owner decision 2026-12-02 (stats audit S2).';
+
 CREATE POLICY "golf_rounds_select_team" ON "public"."golf_rounds" FOR SELECT TO "authenticated" USING ((("team_id" IS NOT NULL) AND "public"."is_golf_team_coach"("team_id")));
 
 CREATE POLICY "golf_rounds_update" ON "public"."golf_rounds" FOR UPDATE TO "authenticated" USING ((EXISTS ( SELECT 1
@@ -1000,6 +1026,10 @@ CREATE POLICY "golf_rounds_update" ON "public"."golf_rounds" FOR UPDATE TO "auth
 COMMENT ON POLICY "golf_rounds_update" ON "public"."golf_rounds" IS 'Player may update their own round. WITH CHECK pins the resulting team_id to a team they actually play for. Present in production since before 2026-08-08 but absent from every migration until now.';
 
 CREATE POLICY "golf_rounds_update_coach" ON "public"."golf_rounds" FOR UPDATE USING ((("team_id" IS NOT NULL) AND "public"."is_golf_team_coach"("team_id")));
+
+CREATE POLICY "golf_rounds_update_no_team_owner_only" ON "public"."golf_rounds" AS RESTRICTIVE FOR UPDATE TO "authenticated" USING ((("team_id" IS NOT NULL) OR ("player_id" IN ( SELECT "gp"."id"
+   FROM "public"."golf_players" "gp"
+  WHERE ("gp"."user_id" = ( SELECT "auth"."uid"() AS "uid")))) OR ( SELECT "public"."is_admin"() AS "is_admin")));
 
 CREATE POLICY "golf_rounds_update_team" ON "public"."golf_rounds" FOR UPDATE TO "authenticated" USING (("player_id" IN ( SELECT "gtm"."player_id"
    FROM (("public"."golf_team_members" "gtm"
@@ -1068,6 +1098,12 @@ CREATE POLICY "golf_shots_update" ON "public"."golf_shots" FOR UPDATE TO "authen
      JOIN "public"."golf_teams" "gt" ON (("gt"."id" = "gtm"."team_id")))
      JOIN "public"."golf_coaches" "gc" ON (("gc"."organization_id" = "gt"."organization_id")))
   WHERE (("gc"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("gtm"."status" = 'active'::"public"."team_member_status"))))));
+
+CREATE POLICY "golf_shots_update_no_team_owner_only" ON "public"."golf_shots" AS RESTRICTIVE FOR UPDATE TO "authenticated" USING (((NOT (EXISTS ( SELECT 1
+   FROM "public"."golf_rounds" "gr"
+  WHERE (("gr"."id" = "golf_shots"."round_id") AND ("gr"."team_id" IS NULL) AND (NOT (EXISTS ( SELECT 1
+           FROM "public"."golf_players" "gp"
+          WHERE (("gp"."id" = "gr"."player_id") AND ("gp"."user_id" = ( SELECT "auth"."uid"() AS "uid")))))))))) OR ( SELECT "public"."is_admin"() AS "is_admin")));
 
 CREATE POLICY "golf_staff_invite_codes_select" ON "public"."golf_staff_invite_codes" FOR SELECT TO "authenticated" USING ("public"."is_golf_team_head_coach"("team_id"));
 

@@ -644,7 +644,7 @@ BEGIN
                     WHEN pen_dist_yards<=50 THEN 'around_green'
                     ELSE 'approach' END
              WHEN shot_type='putting' THEN 'putting'
-             WHEN shot_type='tee' THEN 'off_tee'
+             WHEN shot_type='tee' THEN (CASE WHEN par=3 THEN 'approach' ELSE 'off_tee' END)
              WHEN shot_type='around_green' THEN 'around_green'
              ELSE 'approach' END AS category,
       CASE WHEN is_penalty THEN 0 ELSE sg_expected_strokes(lie_before_norm,dist_before_yards,v_scale) END AS exp_before,
@@ -5599,6 +5599,151 @@ ALTER FUNCTION "public"."golf_qualifier_selection_reasons"("p_qualifier_id" "uui
 
 COMMENT ON FUNCTION "public"."golf_qualifier_selection_reasons"("p_qualifier_id" "uuid") IS 'D-35: a qualifier''s coach''s-pick reasons, for a coach of its team only (is_team_coach). Players get no rows. Signed-in users cannot select golf_qualifier_selections.coach_reasoning directly.';
 
+CREATE OR REPLACE FUNCTION "public"."golf_qualifier_corrected_scores"(
+    p_qualifier_ids uuid[]
+)
+RETURNS TABLE (
+    qualifier_id uuid,
+    player_id uuid,
+    round_number integer,
+    total_score integer,
+    score_to_par integer,
+    corrected_at timestamptz
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+#variable_conflict use_column
+BEGIN
+  IF p_qualifier_ids IS NULL OR pg_catalog.cardinality(p_qualifier_ids) = 0 THEN
+    RETURN;
+  END IF;
+  IF pg_catalog.cardinality(p_qualifier_ids) > 50 THEN
+    RAISE EXCEPTION 'golf_qualifier_corrected_scores: at most 50 qualifier ids per call'
+      USING ERRCODE = '22023';
+  END IF;
+  RETURN QUERY
+  SELECT DISTINCT ON (c.qualifier_id, c.player_id, c.round_number)
+    c.qualifier_id, c.player_id, c.round_number, c.total_score, c.score_to_par, c.corrected_at
+  FROM public.golf_qualifier_score_corrections c
+  JOIN public.golf_qualifiers q ON q.id = c.qualifier_id AND q.team_id = c.team_id
+  WHERE c.qualifier_id = ANY (p_qualifier_ids)
+    AND (public.is_golf_team_coach(q.team_id) OR public.is_golf_team_player(q.team_id))
+  ORDER BY c.qualifier_id, c.player_id, c.round_number, c.corrected_at DESC, c.id DESC;
+END;
+$$;
+
+ALTER FUNCTION "public"."golf_qualifier_corrected_scores"("p_qualifier_ids" "uuid"[]) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_set_qualifier_entry_status"(
+    p_qualifier_id uuid, p_player_id uuid, p_status text, p_reason text
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_team uuid;
+  v_state text;
+  v_reason text := pg_catalog.btrim(coalesce(p_reason, ''));
+BEGIN
+  SELECT q.team_id, q.selection_state INTO v_team, v_state FROM public.golf_qualifiers q WHERE q.id = p_qualifier_id FOR UPDATE;
+  IF v_team IS NULL THEN
+    RAISE EXCEPTION 'That qualifier wasn''t found.' USING ERRCODE = '22023';
+  END IF;
+  IF NOT public.is_golf_team_coach(v_team) THEN
+    RAISE EXCEPTION 'Only a coach of this team can change an entry.' USING ERRCODE = '42501';
+  END IF;
+  IF v_state = 'selected' THEN
+    RAISE EXCEPTION 'The squad is confirmed. Reopen the squad first.' USING ERRCODE = '55000';
+  END IF;
+  IF p_status IS NULL OR p_status NOT IN ('entered', 'withdrawn', 'disqualified') THEN
+    RAISE EXCEPTION 'Unknown entry status.' USING ERRCODE = '22023';
+  END IF;
+  PERFORM 1 FROM public.golf_qualifier_entries e WHERE e.qualifier_id = p_qualifier_id AND e.player_id = p_player_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'That player is not entered in this qualifier.' USING ERRCODE = '22023';
+  END IF;
+
+  IF p_status = 'entered' THEN
+    UPDATE public.golf_qualifier_entries SET status = 'entered'
+      WHERE qualifier_id = p_qualifier_id AND player_id = p_player_id AND status IN ('withdrawn', 'disqualified');
+    DELETE FROM public.golf_qualifier_entry_reasons WHERE qualifier_id = p_qualifier_id AND player_id = p_player_id;
+    RETURN;
+  END IF;
+
+  IF pg_catalog.char_length(v_reason) NOT BETWEEN 1 AND 300 THEN
+    RAISE EXCEPTION 'Give a reason (up to 300 characters).' USING ERRCODE = '22023';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.golf_qualifier_selections s WHERE s.qualifier_id = p_qualifier_id AND s.player_id = p_player_id) THEN
+    RAISE EXCEPTION 'Take their place on the squad away first.' USING ERRCODE = '55000';
+  END IF;
+  UPDATE public.golf_qualifier_entries SET status = p_status WHERE qualifier_id = p_qualifier_id AND player_id = p_player_id;
+  INSERT INTO public.golf_qualifier_entry_reasons (qualifier_id, player_id, team_id, status, reason, set_by, set_at)
+    VALUES (p_qualifier_id, p_player_id, v_team, p_status, v_reason, auth.uid(), pg_catalog.now())
+    ON CONFLICT (qualifier_id, player_id) DO UPDATE
+      SET status = excluded.status, reason = excluded.reason, set_by = excluded.set_by, set_at = excluded.set_at;
+END;
+$$;
+
+ALTER FUNCTION "public"."golf_set_qualifier_entry_status"("p_qualifier_id" "uuid", "p_player_id" "uuid", "p_status" "text", "p_reason" "text") OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_qualifier_entrant_names"(
+    p_qualifier_ids uuid[]
+)
+RETURNS TABLE (
+    qualifier_id uuid,
+    player_id uuid,
+    first_name text,
+    last_name text,
+    on_team boolean,
+    member_status text
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+#variable_conflict use_column
+BEGIN
+  IF p_qualifier_ids IS NULL OR pg_catalog.cardinality(p_qualifier_ids) = 0 THEN
+    RETURN;
+  END IF;
+  IF pg_catalog.cardinality(p_qualifier_ids) > 50 THEN
+    RAISE EXCEPTION 'golf_qualifier_entrant_names: at most 50 qualifier ids per call'
+      USING ERRCODE = '22023';
+  END IF;
+  RETURN QUERY
+  SELECT
+    e.qualifier_id,
+    e.player_id,
+    CASE WHEN public.is_golf_team_coach(q.team_id) THEN p.first_name END,
+    CASE WHEN public.is_golf_team_coach(q.team_id) THEN p.last_name END,
+    EXISTS (
+      SELECT 1 FROM public.golf_team_members m
+      WHERE m.team_id = q.team_id AND m.player_id = e.player_id
+        AND m.status = 'active'::public.team_member_status
+    ),
+    (
+      SELECT m.status::text FROM public.golf_team_members m
+      WHERE m.team_id = q.team_id AND m.player_id = e.player_id
+      ORDER BY (m.status = 'active'::public.team_member_status) DESC,
+        (m.status = 'removed'::public.team_member_status) ASC
+      LIMIT 1
+    )
+  FROM public.golf_qualifier_entries e
+  JOIN public.golf_qualifiers q ON q.id = e.qualifier_id
+  JOIN public.golf_players p ON p.id = e.player_id
+  WHERE e.qualifier_id = ANY (p_qualifier_ids)
+    AND (public.is_golf_team_coach(q.team_id) OR public.is_golf_team_player(q.team_id));
+END;
+$$;
+
+ALTER FUNCTION "public"."golf_qualifier_entrant_names"("p_qualifier_ids" "uuid"[]) OWNER TO "postgres";
+
 CREATE OR REPLACE FUNCTION "public"."golf_readable_round_ids"() RETURNS SETOF "uuid"
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
@@ -5622,7 +5767,17 @@ CREATE OR REPLACE FUNCTION "public"."golf_readable_round_ids"() RETURNS SETOF "u
           JOIN public.golf_players gp ON gp.id = gtm.player_id
           WHERE gp.user_id = (SELECT auth.uid())
             AND gtm.status = 'active'::public.team_member_status
-        );
+        )
+     OR (gr.team_id IS NULL
+         AND gr.player_id IN (
+          SELECT gtm.player_id
+          FROM public.golf_team_members gtm
+          JOIN public.golf_team_coach_staff gtcs ON gtcs.team_id = gtm.team_id
+          JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
+          WHERE gc.user_id = (SELECT auth.uid())
+            AND gtm.status IN ('active'::public.team_member_status,
+                               'inactive'::public.team_member_status)
+        ));
 $$;
 
 ALTER FUNCTION "public"."golf_readable_round_ids"() OWNER TO "postgres";
@@ -8128,7 +8283,7 @@ BEGIN
                       WHEN pen_dist_yards<=50 THEN 'around_green'
                       ELSE 'approach' END
                WHEN shot_type='putting' THEN 'putting'
-               WHEN shot_type='tee' THEN 'off_tee'
+               WHEN shot_type='tee' THEN (CASE WHEN par=3 THEN 'approach' ELSE 'off_tee' END)
                WHEN shot_type='around_green' THEN 'around_green'
                ELSE 'approach' END AS category,
         CASE WHEN is_penalty THEN 0 ELSE sg_expected_strokes(lie_before_norm,dist_before_yards,v_scale) END AS exp_before,
@@ -12700,7 +12855,7 @@ BEGIN
     JOIN public.golf_team_coach_staff gtcs ON gtcs.team_id = gtm.team_id
     JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
     WHERE gtm.player_id = p_player_id
-      AND gtm.status = 'active'::team_member_status
+      AND gtm.status IN ('active'::team_member_status, 'inactive'::team_member_status)
       AND gc.user_id = p_user_id
   );
 END

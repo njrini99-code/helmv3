@@ -166,6 +166,13 @@ export interface ChGoalSuggestion {
   days: number;
 }
 
+/**
+ * How many focus areas (active or proposed) and goals the profile reads, newest first (stats audit 2026-12-02, P3). It was 20, which
+ * a player with a long goal history could pass, dropping their oldest without a word; 100 is well past any real list. A list that
+ * fills it says so (`focusAreasCapped`, `goalsCapped`).
+ */
+export const DEV_LIST_CAP = 100;
+
 export interface ChPlayerProfile {
   viewer: ChViewer;
   /**
@@ -209,6 +216,9 @@ export interface ChPlayerProfile {
   /** `loop`: the focus area's target, progress and verdict (CoachHelm chs-11), only with `coachhelm_verdicts_v1` on and a prescription stamped. */
   focusAreas: Array<{ id: string; title: string; baseline: number | null; current: number | null; target: number | null; metric: string | null; status: string | null; loop?: ChFocusLoop }>;
   goals: Array<{ id: string; title: string; metric: string | null; state: string | null; current: number | null; target: number | null; baseline: number | null }>;
+  /** The focus-area or goal read filled `DEV_LIST_CAP`: older rows may be missing. Absent otherwise. */
+  focusAreasCapped?: true;
+  goalsCapped?: true;
   /** The goals CoachHelm suggests to the player, newest first (the player's own view only; none for a coach). */
   goalSuggestions?: ChGoalSuggestion[];
   /** The suggestions read failed: they are missing, not absent. */
@@ -244,6 +254,12 @@ export async function loadPlayerProfile(input: {
   window: ChWindow;
   /** The round filter; omitted, it is the window alone. */
   filter?: ChFilter;
+  /**
+   * S6 (stats audit 2026-12-02): the player's own membership, already resolved by the route from the session (`resolveOwnStatsTeam`).
+   * Given for an INACTIVE player's own page: RLS shows a player only their active memberships, so the read below would find none.
+   * Omitted: the membership is read here, as before.
+   */
+  ownMembership?: { status: 'active' | 'inactive' };
 }): Promise<ChPlayerProfile | null> {
   const f = input.filter ?? filterFor(input.window);
   // With the redesign on, the figures leave practice rounds out unless the filter asks for a type or picks rounds by hand (data/season.ts).
@@ -264,9 +280,11 @@ export async function loadPlayerProfile(input: {
     supabase.from('golf_players').select('id, first_name, last_name, graduation_year, hometown, state, handicap, handicap_index').eq('id', input.playerId).maybeSingle(),
   );
   // Active and inactive members are on the roster; a pending or removed row is not (the same rule as Roster).
-  const memberRead = Promise.resolve(
-    supabase.from('golf_team_members').select('status').eq('team_id', input.teamId).eq('player_id', input.playerId).in('status', ['active', 'inactive']).maybeSingle(),
-  );
+  const memberRead = input.ownMembership && input.viewer === 'player'
+    ? Promise.resolve({ data: { status: input.ownMembership.status as string }, error: null })
+    : Promise.resolve(
+        supabase.from('golf_team_members').select('status').eq('team_id', input.teamId).eq('player_id', input.playerId).in('status', ['active', 'inactive']).maybeSingle(),
+      );
   // Coaches compare against the active team and page through it; players see only themselves.
   const teamMembersRead = coach ? Promise.resolve(supabase.from('golf_team_members').select('player_id').eq('team_id', input.teamId).eq('status', 'active')) : null;
   // The season turns on 1 August in the team's zone (owner decision 9). The rounds don't wait for the zone: they are read from the
@@ -290,7 +308,7 @@ export async function loadPlayerProfile(input: {
       .eq('player_id', input.playerId)
       .in('status', ['active', 'proposed'])
       .order('created_at', { ascending: false })
-      .limit(20),
+      .limit(DEV_LIST_CAP),
   );
   const goalsRead = Promise.resolve(
     supabase
@@ -298,7 +316,7 @@ export async function loadPlayerProfile(input: {
       .select('id, title, metric_id, state, current_value, target_value, baseline_value')
       .eq('player_id', input.playerId)
       .order('created_at', { ascending: false })
-      .limit(20),
+      .limit(DEV_LIST_CAP),
   );
   // The player's pending suggested goals (par-19), their own view only; the table's policy shows a coach none.
   const suggestionsRead = coach
@@ -314,7 +332,8 @@ export async function loadPlayerProfile(input: {
           .limit(3),
       );
   // CH-5208: without the team's row its tour is unknown, so no benchmark is claimed (a women's team is never graded against the men's).
-  const benchRead = teamRead.then((t) => (t.error ? null : loadTourBenchmarks(supabase, teamTour(t.data), 'stats')));
+  // An unreadable team row (an inactive player's own page: RLS shows a player active teams only) is no tour either, never the men's by default.
+  const benchRead = teamRead.then((t) => (t.error || !t.data ? null : loadTourBenchmarks(supabase, teamTour(t.data), 'stats')));
   const sharedContext = statsActionContext(supabase, input.playerId);
   // The team's ids, the player first, then the list's order.
   const teamIdsRead = (teamMembersRead ?? Promise.resolve(null)).then((res) => {
@@ -343,7 +362,7 @@ export async function loadPlayerProfile(input: {
   const [teamRes, playerRes, memberRes, tz] = await Promise.all([teamRead, playerRead, memberRead, tzRead]);
   const start = seasonStartDate(now, tz);
   // What a read from the team's own start would have returned: the wide read less the days before it.
-  const since = loadSince(f, start);
+  const since = loadSince(f, start, tz);
   const trim = <T extends { rounds: ChRound[] }>(res: T): T => (since ? { ...res, rounds: res.rounds.filter((r) => r.round_date.slice(0, 10) >= since) } : res);
   if (playerRes.error) chLogServer('stats', 'player', playerRes.error);
   if (teamRes.error) chLogServer('stats', 'team', teamRes.error, 'teams');
@@ -680,6 +699,8 @@ export async function loadPlayerProfile(input: {
     statsError: detailFailed,
     cacheError: cache.error,
     bench: Object.fromEntries(bench),
+    ...((focusRes.data ?? []).length >= DEV_LIST_CAP ? { focusAreasCapped: true as const } : {}),
+    ...((goalsRes.data ?? []).length >= DEV_LIST_CAP ? { goalsCapped: true as const } : {}),
     focusAreas: (focusRes.data ?? []).map((f) => ({
       id: f.id,
       title: f.title,

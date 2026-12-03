@@ -22,6 +22,7 @@ import { isUuid } from '@/lib/utils/uuid';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { describeError } from '@/lib/utils/describe-error';
 import { profilesById, readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
+import { formatCalendarDay } from '@/lib/utils/calendar-day';
 import { dateString, getCoachTeamId } from './golf-action-shared';
 import type { ActionResult } from './golf-action-shared';
 
@@ -354,14 +355,15 @@ async function createGolfQualifierImpl(data: GolfQualifierInput): Promise<Action
           }
 
           if (userRows) {
-            const formattedDate = validatedData.startDate
-              ? new Date(validatedData.startDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
-              : validatedData.startDate;
+            // The start date is a calendar day ('YYYY-MM-DD'), the same day wherever the team is: read at midnight UTC it
+            // printed the day before in any zone west of UTC. Formatted as the day itself (qualifiers audit 2026-12-02,
+            // P2 8), with the real number of rounds (it said 1 for every qualifier).
+            const formattedDate = formatCalendarDay(validatedData.startDate);
 
             await Promise.allSettled(
               userRows.map(u =>
                 u.email
-                  ? notifyQualifierCreated(u.id, u.email, validatedData.name, formattedDate, 1, qualifier.id)
+                  ? notifyQualifierCreated(u.id, u.email, validatedData.name, formattedDate, validatedData.numRounds, qualifier.id)
                   : Promise.resolve()
               )
             );
@@ -626,6 +628,19 @@ export async function setQualifierRoundCourses(
 ): Promise<ActionResult> {
   return observedSetQualifierRoundCourses(qualifierId, numRounds, roundCourses);
 }
+
+/**
+ * Q13 (qualifiers audit 2026-12-02): which play-status moves a coach may make, given selection. Null: allowed.
+ * - Back to upcoming only from upcoming (a no-op): rounds may already be posted.
+ * - Reopening a completed qualifier (to in progress) waits while the squad is confirmed: reopen the squad first, or the
+ *   confirmed squad would sit on a board that moves under it.
+ */
+function qualifierStatusRefusal(from: string, selectionState: string, to: 'upcoming' | 'in_progress' | 'completed'): string | null {
+  if (to === 'upcoming' && from !== 'upcoming') return 'A qualifier that has started can’t go back to upcoming.';
+  if (from === 'completed' && to === 'in_progress' && selectionState === 'selected') return 'The squad is confirmed. Reopen the squad first.';
+  return null;
+}
+
 async function updateQualifierStatusImpl(
   qualifierId: string,
   status: 'upcoming' | 'in_progress' | 'completed'
@@ -655,7 +670,7 @@ async function updateQualifierStatusImpl(
 
     const { data: qualifier, error: qualifierError } = await supabase
       .from('golf_qualifiers')
-      .select('team_id')
+      .select('team_id, status, selection_state')
       .eq('id', qualifierId)
       .single();
 
@@ -670,43 +685,25 @@ async function updateQualifierStatusImpl(
 
     if (!qualifier) return { success: false, error: 'Qualifier not found' };
 
-    const { data: coach, error: coachError } = await supabase
-      .from('golf_coaches')
-      .select('organization_id')
-      .eq('user_id', user.id)
-      .single();
-
-    const { data: qualifierTeam, error: qualifierTeamError } = await supabase
-      .from('golf_teams')
-      .select('organization_id')
-      .eq('id', qualifier.team_id)
-      .single();
-
-    const gateReadFailed =
-      (coachError && coachError.code !== 'PGRST116') ||
-      (qualifierTeamError && qualifierTeamError.code !== 'PGRST116');
-
-    if (gateReadFailed) {
-      await logServerError(
-        `qualifier gate: authorization read failed for ${qualifierId}: ${describeError(coachError ?? qualifierTeamError)}`,
-        { action: 'golf.qualifierGate', featureArea: 'qualifiers' },
-        'warning',
-      );
-      return { success: false, error: QUALIFIER_UNREADABLE };
+    // The caller must coach THIS team (qualifiers audit 2026-12-02, P2 9): the old gate compared organisations, so a
+    // coach of another team in the same organisation passed it, and only RLS stood in the way.
+    const access = await verifyTeamAccess(qualifier.team_id, user.id, supabase);
+    if (!access.allowed) {
+      return access.reason === 'unavailable' ? { success: false, error: QUALIFIER_UNREADABLE } : { success: false, error: 'Unauthorized' };
     }
 
-    if (!coach || !qualifierTeam || coach.organization_id !== qualifierTeam.organization_id) {
-      return { success: false, error: 'Unauthorized' };
-    }
+    // Q13 (P2 10): the play lifecycle moves in ways that agree with selection. The same status is a no-op; nothing goes
+    // back to upcoming once play started; a confirmed squad keeps the qualifier completed until the coach reopens it.
+    const refusal = qualifierStatusRefusal(qualifier.status ?? 'upcoming', qualifier.selection_state, status);
+    if (refusal) return { success: false, error: refusal };
+    if (qualifier.status === status) return { success: true, data: undefined };
 
     // PostgREST reports an RLS-filtered UPDATE as a successful request with
     // zero returned rows. Select the id so the coach is never told a manual
-    // close worked when the qualifier was not actually changed.
-    const { data: updatedQualifiers, error } = await supabase
-      .from('golf_qualifiers')
-      .update({ status })
-      .eq('id', qualifierId)
-      .select('id');
+    // close worked when the qualifier was not actually changed. Compare-and-set on the status read above, so two coaches
+    // moving it at once can't both pass the rule.
+    const moving = supabase.from('golf_qualifiers').update({ status }).eq('id', qualifierId);
+    const { data: updatedQualifiers, error } = await (qualifier.status == null ? moving.is('status', null) : moving.eq('status', qualifier.status)).select('id');
 
     if (error) {
       return { success: false, error: 'Failed to update qualifier status. Please try again.' };
@@ -796,29 +793,22 @@ async function updateGolfQualifierDetailsImpl(
       return { success: false, error: 'You must be signed in to edit a qualifier' };
     }
 
-    // Verify coach owns this qualifier's team (same check as updateQualifierStatusImpl).
-    const { data: qualifier } = await supabase
+    // Verify the caller coaches this qualifier's team (same check as updateQualifierStatusImpl; qualifiers audit
+    // 2026-12-02, P2 9: an organisation match let another team's coach through).
+    const { data: qualifier, error: qualifierError } = await supabase
       .from('golf_qualifiers')
       .select('team_id')
       .eq('id', qualifierId)
-      .single();
+      .maybeSingle();
 
+    if (qualifierError) return { success: false, error: "Couldn't verify your access to this qualifier. Please try again." };
     if (!qualifier) return { success: false, error: 'Qualifier not found' };
 
-    const { data: coach } = await supabase
-      .from('golf_coaches')
-      .select('organization_id')
-      .eq('user_id', user.id)
-      .single();
-
-    const { data: qualifierTeam } = await supabase
-      .from('golf_teams')
-      .select('organization_id')
-      .eq('id', qualifier.team_id)
-      .single();
-
-    if (!coach || !qualifierTeam || coach.organization_id !== qualifierTeam.organization_id) {
-      return { success: false, error: 'Unauthorized' };
+    const access = await verifyTeamAccess(qualifier.team_id, user.id, supabase);
+    if (!access.allowed) {
+      return access.reason === 'unavailable'
+        ? { success: false, error: "Couldn't verify your access to this qualifier. Please try again." }
+        : { success: false, error: 'Unauthorized' };
     }
 
     // Only write fields the caller actually sent — undefined keys stay

@@ -3,6 +3,7 @@
 import { Pencil } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import type { ChPlayerHome, ChPlayerLeg, ChScoringPoint } from '../../data/player-home';
+import { Badge } from '../../ui/Badge';
 import { EmptyState } from '../../ui/States';
 import { Icon } from '../../ui/Icon';
 import { RefreshNotice } from '../../ui/RefreshNotice';
@@ -129,6 +130,8 @@ function Scoring({ data, phone, covered }: { data: ChPlayerHome; phone: boolean;
             {/* The drawing sits in the caption's dd (no text of its own), so each figure stays one dt and its value, caption dd pair. */}
             <dd className="ch-ph-figs__m ch-num">
               {viz[k]}
+              {/* S10/S3 (owner decision 2 Dec): the measured-rounds read failed, so the figure's basis is unknown. */}
+              {k === 'Strokes gained' && data.sgBasisUnknown && <Badge>SG basis unknown</Badge>}
               {m}
             </dd>
           </div>

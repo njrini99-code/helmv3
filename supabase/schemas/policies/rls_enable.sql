@@ -424,7 +424,11 @@ ALTER TABLE "public"."golf_predictions" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."golf_qualifier_entries" ENABLE ROW LEVEL SECURITY;
 
+ALTER TABLE "public"."golf_qualifier_entry_reasons" ENABLE ROW LEVEL SECURITY;
+
 ALTER TABLE "public"."golf_qualifier_round_courses" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE "public"."golf_qualifier_score_corrections" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."golf_qualifier_selections" ENABLE ROW LEVEL SECURITY;
 

@@ -3,7 +3,16 @@
 import { createGolfQualifier, setQualifierRoundCourses, updateGolfQualifierDetails, updateQualifierStatus } from '@/app/golf/actions/qualifier-actions';
 import { setQualifierEntrants, setQualifierSquadSize } from '@/app/golf/actions/qualifier-setup';
 import { getCourseDetail, getTeamSavedCourses, listCoursesStrict } from '@/app/golf/actions/course-library';
-import { advanceSelectionState, chooseQualifierTiePlace, confirmQualifierSelection, removeQualifierCoachPick, setQualifierCoachPick } from '@/app/golf/actions/v3/qualifying';
+import {
+  advanceSelectionState,
+  chooseQualifierTiePlace,
+  confirmQualifierSelection,
+  correctQualifierScore,
+  removeQualifierCoachPick,
+  reopenQualifierSelection,
+  setQualifierCoachPick,
+  setQualifierEntryStatus,
+} from '@/app/golf/actions/v3/qualifying';
 import { saveQualifierRules } from '@/app/golf/actions/qualifier-rules';
 import type { QualifierRules } from '@/lib/golf/qualifier-rules';
 import { saveQualifierExemptions } from '@/app/golf/actions/qualifier-exemptions';
@@ -181,7 +190,17 @@ export interface ChQSelectionWrites {
   chooseTie: (id: string, playerId: string, give: boolean) => Promise<ServerResult>;
   /** `data.notified` is false when the squad committed but telling the players failed (Q-116). */
   /** `squad`: the players the coach was shown above the line; the server refuses when the standings moved since. */
-  confirm: (id: string, squad?: string[]) => Promise<ServerResult<{ notified: boolean }>>;
+  /** `anyway`: the coach was told rounds are still owed and confirms regardless (Q7). */
+  confirm: (id: string, squad?: string[], anyway?: boolean) => Promise<ServerResult<{ notified: boolean }>>;
+  /** Reopen squad (qualifiers audit 2026-12-02): a confirmed squad back to the picks step; its players are told. */
+  reopen?: (id: string) => Promise<ServerResult<{ notified: boolean }>>;
+  /** Q10: withdrew or disqualified, with a reason; or back in the field. */
+  setEntryStatus?: (id: string, playerId: string, status: 'entered' | 'withdrawn' | 'disqualified', reason: string | null) => Promise<ServerResult>;
+  /** Q1: correct (or enter) a player's qualifier round, with a note. `data.notified` false when the player wasn't told. */
+  correct?: (
+    id: string,
+    input: { playerId: string; round: number; total: number; toPar: number; note: string },
+  ) => Promise<ServerResult<{ notified: boolean }>>;
 }
 
 const STEPS: ChQSelectionStep[] = ['open', 'scoring', 'closed', 'selected'];
@@ -206,6 +225,11 @@ export async function startSelecting(id: string, from: ChQSelectionStep, advance
 export function selectionReason(error: string | undefined): string | null {
   if (!error) return null;
   if (/not a coach|unauthori[sz]ed/i.test(error)) return 'Only this team’s coaches manage its squad.';
+  // Qualifiers audit 2026-12-02: the squad is frozen at confirm, and confirm asks first when rounds are owed.
+  if (/reopen the squad first/i.test(error)) return 'The squad is confirmed. Reopen the squad to change it.';
+  if (/rounds outstanding/i.test(error)) return 'Rounds are still to be played. Confirm anyway, or wait for them.';
+  if (/out of the field/i.test(error)) return 'That player withdrew or was disqualified, so they can’t be a pick.';
+  if (/isn.t available yet/i.test(error)) return error;
   if (/illegal transition/i.test(error)) return 'The squad moved on since this page loaded. Reload to see where it stands.';
   if (/picks locked/i.test(error)) return 'Picks open once you start selecting.';
   if (/places at the cut locked/i.test(error)) return 'Places at the cut are given once you start selecting.';
@@ -245,10 +269,33 @@ export const LIVE_SELECTION_WRITES: ChQSelectionWrites = {
   // The server decides the order (ranking.ts rankStandings, the board's): the tie and the squad confirmed are the ones
   // the board and Manage selections show, and the same ones Fairway confirms.
   chooseTie: async (id, playerId, give) => asResult(await chooseQualifierTiePlace(id, playerId, give)),
-  confirm: async (id, squad) => {
-    const r = await confirmQualifierSelection(id, squad);
+  confirm: async (id, squad, anyway) => {
+    const r = await confirmQualifierSelection(id, squad, anyway === true);
     if (r.ok) return { success: true, data: { notified: r.notified !== false } };
     const refused = asResult(r);
     return { success: false, error: refused.error };
+  },
+  reopen: async (id) => {
+    const r = await reopenQualifierSelection(id);
+    if (r.ok) return { success: true, data: { notified: r.notified !== false } };
+    return { success: false, error: asResult(r).error };
+  },
+  // These refusals are already written for the coach (the action's own words); a translation, when there is one, wins.
+  setEntryStatus: async (id, playerId, status, reason) => {
+    const r = await setQualifierEntryStatus(id, playerId, status, reason);
+    if (r.ok) return { success: true };
+    return { success: false, error: selectionReason(r.error) ?? r.error };
+  },
+  correct: async (id, input) => {
+    const r = await correctQualifierScore({
+      qualifier_id: id,
+      player_id: input.playerId,
+      round_number: input.round,
+      total_score: input.total,
+      score_to_par: input.toPar,
+      note: input.note,
+    });
+    if (r.ok) return { success: true, data: { notified: r.notified !== false } };
+    return { success: false, error: selectionReason(r.error) ?? r.error };
   },
 };

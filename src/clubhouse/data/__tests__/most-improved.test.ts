@@ -23,6 +23,12 @@ describe('mostImproved', () => {
     expect(mostImproved([...larsen, ...improver])).toEqual({ id: 'improver', change: -10 });
   });
 
+  it('P3 (stats audit 2026-12-02): compares to par per 18, so a move to a longer course is not read as getting worse', () => {
+    // Five rounds at 72 on a par-72, then five at 73 on a par-74: one over gross, one better against par.
+    const moved = [...series('mover', [72, 72, 72, 72, 72]), ...series('mover', [73, 73, 73, 73, 73]).map((r) => ({ ...r, score_to_par: -1 }) as ChRound)];
+    expect(mostImproved(moved)).toEqual({ id: 'mover', change: -1 });
+  });
+
   it('needs ten rounds from a player', () => {
     expect(mostImproved(series('short', [90, 90, 90, 90, 70, 70, 70, 70, 70]))).toBeNull();
   });
