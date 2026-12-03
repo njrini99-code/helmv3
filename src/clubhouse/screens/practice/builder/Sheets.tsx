@@ -13,7 +13,7 @@ import { Button } from '../../../ui/Button';
 import { PracticeSheet } from '../PracticeSheet';
 import { Icon } from '../../../ui/Icon';
 import { Select } from '../../../ui/Select';
-import { fmtMinutes, PLACES, setHoles, setStationCount, stepLength } from './builder-model';
+import { fmtMinutes, holesTitle, PLACES, setHoles, setStationCount, stepLength } from './builder-model';
 
 const KIND_LABEL = { skill: 'Skill', random: 'Random', pressure: 'Pressure' } as const;
 export const kindLabel = (k: ChBankDrill['kind']) => KIND_LABEL[k];
@@ -71,22 +71,41 @@ function PlaceField({ id, value, onChange }: { id: string; value: string; onChan
   );
 }
 
-/** A block's fields by kind (N-00 4.5): the phone's sheet and the desk's inspector draw the same ones. */
-export function BlockFields({ block, body, onChange, onRemove }: { block: PlanBlock; body: PlanBodyV2; onChange: (next: PlanBlock) => void; onRemove?: () => void }) {
+/** What a nameless block's Name field suggests: the kinds of thing a Team block is. */
+const NAME_HINT: Record<PlanBlock['kind'], string> = { team: 'e.g. Lag putting, Film, Lift', stations: 'e.g. Short game stations', course: 'e.g. Holes 1 to 6', own: 'e.g. Own work', break: 'e.g. Break' };
+
+/**
+ * A block's fields by kind (N-00 4.5): the phone's sheet, the new-block sheet and the desk's inspector draw the same ones. Every edit goes
+ * to `onChange`; whoever draws it decides whether that is live (the desk's inspector) or a draft that Done keeps (BlockSheet).
+ * `onSplit`: a Stations block in a plan with no groups offers to split the players right here (RULES R7).
+ */
+export function BlockFields({ block, body, onChange, onRemove, onSplit, fresh = false }: { block: PlanBlock; body: PlanBodyV2; onChange: (next: PlanBlock) => void; onRemove?: () => void; onSplit?: (n: number) => void; fresh?: boolean }) {
   const id = useId();
   const set = (patch: Partial<PlanBlock>) => onChange({ ...block, ...patch } as PlanBlock);
+  // A new block with no name yet says nothing until the coach has had a chance to type one; Done waits for it either way.
+  const [touched, setTouched] = useState(!fresh);
   const titleBad = !block.title.trim();
+  const holes = (from: number, to: number) => {
+    if (block.kind !== 'course') return;
+    const next = setHoles(block, from, to);
+    // The name follows the holes until the coach writes their own.
+    onChange(block.title === holesTitle(block) ? { ...next, title: holesTitle(next) } : next);
+  };
   return (
     <div className="ch-prc-fields">
       <div className="ch-field">
         <label className="ch-field__label" htmlFor={`${id}-t`}>
           Name
         </label>
-        <input id={`${id}-t`} className="ch-input" maxLength={80} value={block.title} aria-invalid={titleBad || undefined} onChange={(e) => set({ title: e.target.value })} />
-        {titleBad && <span className="ch-field__help is-error" role="alert">Name this block.</span>}
+        <input id={`${id}-t`} className="ch-input" maxLength={80} value={block.title} placeholder={NAME_HINT[block.kind]} aria-invalid={(titleBad && touched) || undefined} aria-describedby={titleBad && touched ? `${id}-te` : undefined} onBlur={() => setTouched(true)} onChange={(e) => set({ title: e.target.value })} />
+        {titleBad && touched && (
+          <span id={`${id}-te`} className="ch-field__help is-error" role="alert">
+            Name this block.
+          </span>
+        )}
       </div>
       {block.kind === 'stations' ? (
-        <StationsFields block={block} body={body} onChange={onChange} />
+        <StationsFields block={block} body={body} onChange={onChange} onSplit={onSplit} />
       ) : (
         <div className="ch-field">
           <span className="ch-field__label">Length</span>
@@ -106,11 +125,11 @@ export function BlockFields({ block, body, onChange, onRemove }: { block: PlanBl
           <div className="ch-prc-fields__two">
             <div className="ch-field">
               <span className="ch-field__label">From hole</span>
-              <Stepper label="From hole" value={String(block.holeFrom)} lessOff={block.holeFrom <= 1} moreOff={block.holeFrom >= block.holeTo} onLess={() => onChange(setHoles(block, block.holeFrom - 1, block.holeTo))} onMore={() => onChange(setHoles(block, block.holeFrom + 1, block.holeTo))} />
+              <Stepper label="From hole" value={String(block.holeFrom)} lessOff={block.holeFrom <= 1} moreOff={block.holeFrom >= block.holeTo} onLess={() => holes(block.holeFrom - 1, block.holeTo)} onMore={() => holes(block.holeFrom + 1, block.holeTo)} />
             </div>
             <div className="ch-field">
               <span className="ch-field__label">To hole</span>
-              <Stepper label="To hole" value={String(block.holeTo)} lessOff={block.holeTo <= block.holeFrom} moreOff={block.holeTo >= 18} onLess={() => onChange(setHoles(block, block.holeFrom, block.holeTo - 1))} onMore={() => onChange(setHoles(block, block.holeFrom, block.holeTo + 1))} />
+              <Stepper label="To hole" value={String(block.holeTo)} lessOff={block.holeTo <= block.holeFrom} moreOff={block.holeTo >= 18} onLess={() => holes(block.holeFrom, block.holeTo - 1)} onMore={() => holes(block.holeFrom, block.holeTo + 1)} />
             </div>
           </div>
           <div className="ch-field">
@@ -123,10 +142,13 @@ export function BlockFields({ block, body, onChange, onRemove }: { block: PlanBl
         <label className="ch-field__label" htmlFor={`${id}-n`}>
           Note <span className="ch-field__opt">Optional</span>
         </label>
-        <textarea id={`${id}-n`} className="ch-textarea" rows={2} maxLength={280} value={block.note} onChange={(e) => set({ note: e.target.value })} />
+        <textarea id={`${id}-n`} className="ch-textarea" rows={2} maxLength={280} value={block.note} aria-describedby={`${id}-nh`} onChange={(e) => set({ note: e.target.value })} />
+        {/* A block's note is in every player's copy (audit 1 Dec 2026, P0). */}
+        <span id={`${id}-nh`} className="ch-field__help">Players see this.</span>
       </div>
       {onRemove && (
-        <Button data-ctl="CTL-P017-099" variant="ghost" leftIcon={Trash2} onClick={onRemove}>
+        // Red, and last: the one thing here that takes something away (owner, 1 Dec 2026). Delete has Undo.
+        <Button data-ctl="CTL-P017-099" variant="ghost" className="ch-prc-destructive" leftIcon={Trash2} feel="warning" onClick={onRemove}>
           Delete block
         </Button>
       )}
@@ -134,19 +156,21 @@ export function BlockFields({ block, body, onChange, onRemove }: { block: PlanBl
   );
 }
 
-function StationsFields({ block, body, onChange }: { block: StationsBlock; body: PlanBodyV2; onChange: (b: PlanBlock) => void }) {
+function StationsFields({ block, body, onChange, onSplit }: { block: StationsBlock; body: PlanBodyV2; onChange: (b: PlanBlock) => void; onSplit?: (n: number) => void }) {
   const id = useId();
+  const splitN = Math.min(6, Math.max(2, block.stations.length));
+  const players = body.players.length;
   const withLen = (b: StationsBlock) => ({ ...b, len: stationsLen(b) });
   return (
     <>
       <div className="ch-prc-fields__two">
         <div className="ch-field">
           <span className="ch-field__label">Turn</span>
-          <Stepper label="Turn minutes" value={`${block.turnMin} min`} lessOff={block.turnMin <= 5} moreOff={block.turnMin >= 60} onLess={() => onChange(stepLength(block, -5))} onMore={() => onChange(stepLength(block, 5))} />
+          <Stepper label="Turn minutes" value={fmtMinutes(block.turnMin)} lessOff={block.turnMin <= 5} moreOff={block.turnMin >= 60} onLess={() => onChange(stepLength(block, -5))} onMore={() => onChange(stepLength(block, 5))} />
         </div>
         <div className="ch-field">
           <span className="ch-field__label">Move between</span>
-          <Stepper label="Move minutes" value={`${block.moveMin} min`} lessOff={block.moveMin <= 0} moreOff={block.moveMin >= 10} onLess={() => onChange(withLen({ ...block, moveMin: Math.max(0, block.moveMin - 5) }))} onMore={() => onChange(withLen({ ...block, moveMin: Math.min(10, block.moveMin + 5) }))} />
+          <Stepper label="Move minutes" value={block.moveMin ? fmtMinutes(block.moveMin) : 'None'} lessOff={block.moveMin <= 0} moreOff={block.moveMin >= 10} onLess={() => onChange(withLen({ ...block, moveMin: Math.max(0, block.moveMin - 5) }))} onMore={() => onChange(withLen({ ...block, moveMin: Math.min(10, block.moveMin + 5) }))} />
         </div>
       </div>
       <div className="ch-field">
@@ -162,8 +186,19 @@ function StationsFields({ block, body, onChange }: { block: StationsBlock; body:
         </div>
       ))}
       <p className="ch-prc-fields__len ch-num">
-        {fmtMinutes(block.len)} in all{block.groupIds.length ? ` · ${block.groupIds.length} groups rotate` : ' · set the groups next'}
+        {fmtMinutes(block.len)} in all{block.groupIds.length ? ` · ${block.groupIds.length} groups rotate` : ''}
       </p>
+      {body.groups.length === 0 && (
+        // RULES R7: a rotation with no groups sends nobody anywhere. The split is offered here, not left for the Groups step.
+        <div className="ch-prc-split" data-ch-code="CH-13582">
+          <p className="ch-num">{players ? `No groups yet. Split your ${players} players into ${splitN} groups to rotate them.` : 'No groups yet. Add players to the plan, then split them into groups.'}</p>
+          {onSplit && players > 0 && (
+            <Button data-ctl="CTL-P017-169" size="sm" onClick={() => onSplit(splitN)}>
+              Split into {splitN} groups
+            </Button>
+          )}
+        </div>
+      )}
     </>
   );
 }
@@ -184,7 +219,7 @@ export function BankList({ drills, onPick, onNew, pickLabel }: { drills: ChBankD
     <button data-ctl="CTL-P017-100" key={d.ref} type="button" className="ch-prc-drill" onClick={() => onPick(d)} aria-label={`${pickLabel} ${d.name}`}>
       <b>{d.name}</b>
       <span className="ch-num">
-        {d.area} · {KIND_LABEL[d.kind]} · {d.minutes} min · {d.source}
+        {d.area} · {KIND_LABEL[d.kind]} · {fmtMinutes(d.minutes)} · {d.source}
       </span>
     </button>
   );

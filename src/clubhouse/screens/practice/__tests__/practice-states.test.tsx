@@ -192,6 +192,8 @@ describe('Practice home', () => {
     expect(within(card).getByRole('link', { name: 'Open the calendar' }).className).toMatch(/ghost/);
     expect(screen.queryByRole('link', { name: 'Add a practice' })).toBeNull();
     fireEvent.click(within(card).getByRole('button', { name: /Blank/ }));
+    // A new practice on the next weekday (RULES R1); Change asks when.
+    fireEvent.click(screen.getByRole('button', { name: 'Change', hidden: true }));
     expect(screen.getByRole('group', { name: 'When', hidden: true })).toBeTruthy();
   });
   it('Up next says whether players have the plan, and draws the day only from real lengths', () => {

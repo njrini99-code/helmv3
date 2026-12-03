@@ -1,0 +1,292 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
+import type { PlanArea } from '@/lib/coachhelm/v3/practice-plan/model';
+import {
+  areaMix,
+  dayWords,
+  HOURS_CAP_MIN,
+  hoursCsv,
+  hoursWeeks,
+  hoursWords,
+  insightWindow,
+  INSIGHT_WEEKS,
+  LEG_OF_AREA,
+  LEG_WORDS,
+  type ChAreaRow,
+  type ChHoursWeek,
+  type ChInsightsData,
+  type ChInsightWeeks,
+  type ChSgLeg,
+  type ChSgRead,
+} from '../../data/practice-insights-shape';
+import { plural } from '../../lib/plural';
+import { useChPhone } from '../../lib/use-phone';
+import { PhoneTop } from '../../shell/phone-chrome';
+import { Badge } from '../../ui/Badge';
+import { Button } from '../../ui/Button';
+import { DeltaChip } from '../../ui/DeltaChip';
+import { ExportButton } from '../../ui/ExportButton';
+import { LargeTitle } from '../../ui/LargeTitle';
+import { BackLink } from '../../ui/Section';
+import { Segmented } from '../../ui/Segmented';
+import { EmptyState } from '../../ui/States';
+import { AREA_WORDS } from './starters';
+
+export type InsightsView = 'insights' | 'hours';
+const HOME = '/golf/dashboard/practice';
+
+const bucketWord = (b: ChAreaRow['bucket']) => (b === 'unassigned' ? 'Unassigned' : b === 'own' ? 'Own work' : AREA_WORDS[b]);
+const legOf = (b: ChAreaRow['bucket']): Exclude<ChSgLeg, 'total'> | undefined => (b === 'own' || b === 'unassigned' ? undefined : LEG_OF_AREA[b as PlanArea]);
+
+/** What the strokes-gained read says when it has no figure: never a zero. */
+function sgNone(read: ChSgRead): string | null {
+  if (read.status === 'failed') return 'Strokes gained didn’t load';
+  if (read.status === 'none') return 'No rounds in this window';
+  if (read.status === 'thin') return `${plural(read.rounds, 'round')} in this window; strokes gained needs 3 from a player`;
+  return null;
+}
+
+/** The strokes-gained change on an area's part of the game: painted only past its standard error (`DeltaChip`). */
+function SgCell({ read, leg, weeks }: { read: ChSgRead; leg: ChSgLeg | undefined; weeks: ChInsightWeeks }) {
+  if (!leg || read.status !== 'ready' || read.change[leg] == null) return <td className="ch-num is-n ch-pin-tbl__none">—</td>;
+  return (
+    <td className="ch-num is-n">
+      <DeltaChip value={read.change[leg]} se={read.se[leg]} better="higher" unit="sg" against={`than the ${weeks} weeks before`} />
+    </td>
+  );
+}
+
+function InsightsTab({ data, weeks }: { data: ChInsightsData; weeks: ChInsightWeeks }) {
+  const w = insightWindow(data.today, weeks);
+  const mix = useMemo(() => areaMix(data.practices, w.from, w.to), [data.practices, w.from, w.to]);
+  const read = data.sg[weeks].team;
+  if (mix.practices === 0) {
+    return (
+      <EmptyState
+        size="page"
+        shape="chart"
+        title="No published practice in these weeks"
+        body="Insights reads published plans. Publish a plan and its minutes show here, beside the team’s strokes gained."
+        action={<Button data-ctl="CTL-P017-145" href={HOME}>Go to Practice</Button>}
+      />
+    );
+  }
+  const none = sgNone(read);
+  return (
+    <section className="ch-prc-card ch-pin-areas" aria-labelledby="ch-pin-areas-h">
+      <h2 id="ch-pin-areas-h" className="ch-pin-h">Minutes by area</h2>
+      <p className="ch-pin-sub ch-num">
+        {plural(mix.practices, 'practice')} · {dayWords(w.from)} to {dayWords(data.today)}
+      </p>
+      {none && <p className="ch-pin-sg is-none">{none}</p>}
+      <table className="ch-pin-tbl">
+        <thead>
+          <tr>
+            <th scope="col">Area</th>
+            <th scope="col" className="is-n">
+              Time
+            </th>
+            <th scope="col" className="is-n">
+              Share
+            </th>
+            <th scope="col" className="is-n">
+              SG change
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {mix.rows.map((r) => {
+            const leg = legOf(r.bucket);
+            return (
+              <tr key={r.bucket} data-bucket={r.bucket}>
+                <th scope="row">
+                  <span className="ch-pin-tbl__d">{bucketWord(r.bucket)}</span>
+                  {leg && <span className="ch-pin-tbl__p">{LEG_WORDS[leg]}</span>}
+                </th>
+                <td className="ch-num is-n">{hoursWords(r.minutes)}</td>
+                <td className="ch-num is-n">{r.pct}%</td>
+                <SgCell read={read} leg={leg} weeks={weeks} />
+              </tr>
+            );
+          })}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Total</th>
+            <td className="ch-num is-n">{hoursWords(mix.total)}</td>
+            <td className="ch-num is-n">100%</td>
+            <SgCell read={read} leg="total" weeks={weeks} />
+          </tr>
+        </tfoot>
+      </table>
+      <p className="ch-pin-foot">
+        SG change: the team’s strokes gained a round in these {weeks} weeks against the {weeks} before, tournament and qualifying rounds only. Unassigned blocks have no drill and no area. Breaks are left out{mix.breakMinutes > 0 ? ` (${hoursWords(mix.breakMinutes)})` : ''}.
+      </p>
+    </section>
+  );
+}
+
+function WeekCard({ week, today }: { week: ChHoursWeek; today: string }) {
+  const over = week.minutes > HOURS_CAP_MIN;
+  const current = today >= week.monday && today <= week.sunday;
+  return (
+    <section className="ch-prc-card ch-pin-week" aria-label={`Week of ${dayWords(week.monday)}`}>
+      <header className="ch-pin-week__h">
+        <div>
+          <h3 className="ch-pin-h">
+            Week of {dayWords(week.monday)}
+            {current && <Badge tone="neutral">This week</Badge>}
+          </h3>
+          <p className="ch-pin-sub ch-num">
+            {dayWords(week.monday, { month: 'short', day: 'numeric' })} to {dayWords(week.sunday, { month: 'short', day: 'numeric' })}
+            {week.plannedMinutes > 0 && (
+              <>
+                {' · '}
+                <span className="ch-pin-nw">{hoursWords(week.plannedMinutes)} still planned</span>
+              </>
+            )}
+          </p>
+        </div>
+        <p className={'ch-pin-week__t ch-num' + (over ? ' is-over' : '')}>
+          <b>{hoursWords(week.minutes)}</b> of 20 h
+        </p>
+      </header>
+      {week.rows.length === 0 ? (
+        <p className="ch-pin-sg is-none">No published practice this week.</p>
+      ) : (
+        <table className="ch-pin-tbl">
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">Start</th>
+              <th scope="col">End</th>
+              <th scope="col" className="is-n">
+                Minutes
+              </th>
+              <th scope="col" className="is-n">
+                Own work
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {week.rows.map((p) => (
+              <tr key={p.planId} className={p.upcoming ? 'is-planned' : undefined}>
+                <th scope="row">
+                  <span className="ch-pin-tbl__d">{`${dayWords(p.day, { weekday: 'short' })} ${Number(p.day.slice(8))}`}</span>
+                  <span className="ch-pin-tbl__p">
+                    {p.title}
+                    {p.upcoming && ' · Planned'}
+                  </span>
+                </th>
+                <td className="ch-num">{p.allDay ? 'All day' : p.start}</td>
+                <td className="ch-num">{p.allDay ? '—' : `${p.end}${p.endsNextDay ? ' (next day)' : ''}`}</td>
+                <td className="ch-num is-n">{p.minutes}</td>
+                <td className="ch-num is-n">{p.ownMinutes || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colSpan={3}>
+                Week
+              </th>
+              <td className="ch-num is-n">{week.minutes}</td>
+              <td className="ch-num is-n">{week.ownMinutes || '—'}</td>
+            </tr>
+          </tfoot>
+        </table>
+      )}
+    </section>
+  );
+}
+
+function HoursTab({ data, weeks }: { data: ChInsightsData; weeks: ChInsightWeeks }) {
+  const w = insightWindow(data.today, weeks);
+  const list = useMemo(() => hoursWeeks(data.practices, w.from, w.to), [data.practices, w.from, w.to]);
+  const any = list.some((wk) => wk.rows.length > 0);
+  return (
+    <div className="ch-pin-hours">
+      <div className="ch-pin-draft" role="note">
+        <b>Draft for compliance, not a certified record</b>
+        <span>Planned minutes from published plans, Monday to Sunday on the team’s clock.</span>
+      </div>
+      <div className="ch-pin-tools">
+        <ExportButton data-ctl="CTL-P017-146" file={() => hoursCsv(list, data.teamName, { from: w.from, to: w.to })} done={(f) => `Practice hours exported · ${plural(f.rows.length, 'practice')}`} failed="Couldn’t export the practice hours" code="CH-13204" surface="practice.insights.hours" label="Export CSV" />
+      </div>
+      {!any ? (
+        <EmptyState size="page" shape="week" title="No published practice in these weeks" body="Planned hours read published plans. Publish a plan and its minutes show here." action={<Button data-ctl="CTL-P017-107" href={HOME}>Go to Practice</Button>} />
+      ) : (
+        list.map((wk) => <WeekCard key={wk.monday} week={wk} today={data.today} />)
+      )}
+    </div>
+  );
+}
+
+/**
+ * Practice insights (RULES.md E, F1 and F2), a coach's: where the planned minutes went with the team's strokes gained beside them,
+ * and the planned practice hours a week. The window and the tab are the address's (`?view=hours&weeks=2`), kept in place with
+ * `replaceState` so a switch never reloads the page: every window was read at once.
+ */
+export function InsightsPage({ data, view: initialView = 'insights', weeks: initialWeeks = 4 }: { data: ChInsightsData; view?: InsightsView; weeks?: ChInsightWeeks }) {
+  const phone = useChPhone();
+  const router = useRouter();
+  const [view, setView] = useState<InsightsView>(initialView);
+  const [weeks, setWeeks] = useState<ChInsightWeeks>(initialWeeks);
+  const remember = (v: InsightsView, k: ChInsightWeeks) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (v === 'hours') url.searchParams.set('view', 'hours');
+    else url.searchParams.delete('view');
+    if (k === 4) url.searchParams.delete('weeks');
+    else url.searchParams.set('weeks', String(k));
+    window.history.replaceState(window.history.state, '', url);
+  };
+  const title = view === 'hours' ? 'Practice hours' : 'Practice insights';
+  return (
+    <main className={'ch-page ch-prc ch-pin' + (phone ? ' is-phone' : '')} data-ch="practice-insights" aria-labelledby="ch-pin-title">
+      {phone && <PhoneTop heading={false} title="Insights" back={{ label: 'Practice', onBack: () => router.push(HOME) }} />}
+      {!phone && (
+        <BackLink data-ctl="CTL-P017-108" href={HOME}>
+          Practice
+        </BackLink>
+      )}
+      <header className="ch-prc-h">
+        <div>
+          <LargeTitle id="ch-pin-title">{title}</LargeTitle>
+          <p className="ch-prc-h__line">From published plans{data.teamName ? ` · ${data.teamName}` : ''}</p>
+        </div>
+      </header>
+      <div className="ch-pin-controls">
+        <Segmented<InsightsView>
+          label="Insights or hours"
+          block={phone}
+          value={view}
+          redraws
+          options={[
+            { value: 'insights', label: 'Insights' },
+            { value: 'hours', label: 'Hours' },
+          ]}
+          onChange={(v) => {
+            setView(v);
+            remember(v, weeks);
+          }}
+        />
+        <Segmented<string>
+          label="Weeks"
+          size="sm"
+          block={phone}
+          value={String(weeks)}
+          options={INSIGHT_WEEKS.map((k) => ({ value: String(k), label: `${k} weeks` }))}
+          onChange={(v) => {
+            const k = Number(v) as ChInsightWeeks;
+            setWeeks(k);
+            remember(view, k);
+          }}
+        />
+      </div>
+      {view === 'hours' ? <HoursTab data={data} weeks={weeks} /> : <InsightsTab data={data} weeks={weeks} />}
+    </main>
+  );
+}

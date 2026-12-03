@@ -408,6 +408,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/clubhouse/messages-v2/PLAN.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-11-06-practice-plan-row.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-11-15-skeleton-by-view-and-plan-failed.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P006-calendar/changes/2026-12-01-player-plan-rows.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-06-practice-plan-rows.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-12-documents-keep-plan-rows.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-15-plan-rows-file-url.md` | current | - | - | - | - |
@@ -418,6 +419,8 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-11-12-plan-names-through-profiles.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-11-12-plan-phone-large-title.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-11-12-plan-sheet-ask-no-nested-form.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-01-plan-run-print.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-01-plan-run-print.md` | current | - | - | - | - |
 | `docs/clubhouse/templates/HELD_DATA_PLAN.md` | current | - | - | - | - |
 | `docs/clubhouse/templates/HELD_FEATURE_PLAN.md` | current | - | - | - | - |
 | `docs/features/CALENDAR_COMPREHENSIVE_IMPLEMENTATION_PLAN.md` | current | yes | - | - | 4 |
@@ -681,6 +684,8 @@ them would bury everything above.
 
 | Path | Lifecycle | Routed | AUTOGEN | Authority? | Dead |
 | --- | --- | --- | --- | --- | --- |
+| `.design-sync/NOTES.md` | current | - | - | - | 1 |
+| `.design-sync/conventions.md` | current | - | - | - | - |
 | `.devin/AGENTS-POINTER.md` | current | - | - | - | - |
 | `.github/PULL_REQUEST_TEMPLATE.md` | current | - | - | - | - |
 | `.github/branch-protection.md` | current | - | - | - | 1 |
@@ -1112,6 +1117,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-11-29-button-replace.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-29-handoff-waits-for-page.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-29-pixel-baselines-time.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-01-practice-insights-route.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-01-report-problem.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-01-send-suggestion.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
@@ -1296,6 +1302,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-11-28-presence-heartbeat.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-11-28-signals-forget-on-sign-out.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-01-practice-insights-route.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-01-report-problem.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-01-send-suggestion.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-02-keyless-keydown.md` | current | - | - | - | - |
@@ -1389,6 +1396,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P002-home/changes/2026-11-27-gate-green.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-11-27-ui-check-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-11-28-your-game-trend-bars.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P002-home/changes/2026-12-02-queue-task-clock.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P003-roster/DESIGN.md` | current | - | - | - | - |
@@ -1963,6 +1971,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-27-ui-check-fixes.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P010-hub/changes/2026-12-02-task-status-clock.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P011-rounds/DESIGN.md` | current | - | - | - | - |
@@ -2238,6 +2247,8 @@ them would bury everything above.
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-11-27-huddle-and-read-gate.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-11-27-ui-check-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-01-helper-reasoning-coach-only.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-01-why-note.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P014-recruiting/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P014-recruiting/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P014-recruiting/DESIGN.md` | current | - | - | - | - |
@@ -2384,6 +2395,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/CONTRACT.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/DESIGN.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/GAP.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/RULES.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/VERIFY.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/WIRING.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-18-polish.md` | current | - | - | - | - |
@@ -2391,6 +2403,15 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-25-control-ids.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-01-creation-redesign.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-01-home-library-premium.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-01-logic-fixes.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-01-player-reads-own-group.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-01-practice-insights.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-01-scored-drills.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-02-completion-makeups.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-02-group-remove-undo.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-02-scheduled-publish.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/auth.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/classes.md` | current | - | - | - | - |

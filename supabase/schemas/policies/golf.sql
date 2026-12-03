@@ -1411,3 +1411,21 @@ CREATE POLICY "golf_conversation_pins_select_own" ON "public"."golf_conversation
 
 -- Ask level comparison (HELD 20261108100000): the division cohort
 CREATE POLICY "golf_division_cohort_read" ON "public"."golf_division_cohort" FOR SELECT TO "authenticated" USING (true);
+
+-- Practice (HELD 20261201090000, 20261201090100, 20261201100500, 20261201140000). The plan lines and versions tables
+-- come from the applied 20261026 practice migrations; their policies are written here as the held migrations leave them.
+CREATE POLICY "golf_practice_plan_lines_select" ON "public"."golf_practice_plan_lines" FOR SELECT TO "authenticated" USING (("public"."is_golf_team_coach"("team_id") OR ("public"."is_golf_team_player"("team_id") AND (EXISTS ( SELECT 1
+   FROM "public"."golf_players" "gp"
+  WHERE (("gp"."id" = "golf_practice_plan_lines"."player_id") AND ("gp"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))) AND "public"."golf_practice_plan_version_is_live"("golf_practice_plan_lines"."plan_id", "golf_practice_plan_lines"."version"))));
+
+CREATE POLICY "golf_practice_plan_versions_select" ON "public"."golf_practice_plan_versions" FOR SELECT TO "authenticated" USING ("public"."is_golf_team_coach"("team_id"));
+
+CREATE POLICY "golf_practice_plan_line_done_select" ON "public"."golf_practice_plan_line_done" FOR SELECT TO "authenticated" USING (("public"."is_golf_team_coach"("team_id") OR ("public"."is_golf_team_player"("team_id") AND (EXISTS ( SELECT 1
+   FROM "public"."golf_players" "gp"
+  WHERE (("gp"."id" = "golf_practice_plan_line_done"."player_id") AND ("gp"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))))));
+
+CREATE POLICY "golf_practice_drill_results_select" ON "public"."golf_practice_drill_results" FOR SELECT TO "authenticated" USING (("public"."is_golf_team_coach"("team_id") OR ("public"."is_golf_team_player"("team_id") AND (EXISTS ( SELECT 1
+   FROM "public"."golf_players" "gp"
+  WHERE (("gp"."id" = "golf_practice_drill_results"."player_id") AND ("gp"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))))));
+
+CREATE POLICY "golf_practice_drill_results_delete" ON "public"."golf_practice_drill_results" FOR DELETE TO "authenticated" USING ("public"."is_golf_team_coach"("team_id"));

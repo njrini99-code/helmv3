@@ -8,12 +8,14 @@ Page:                     src/app/golf/(dashboard)/dashboard/practice/**/page.ts
                           redirectUnlessClubhousePractice() first
 Clubhouse route adapter:  src/clubhouse/routes/practice.tsx (PracticeHomeRoute, PracticeDrillsRoute,
                           PracticeDrillRoute, PracticeGroupsRoute, PracticeTemplatesRoute,
-                          PracticePrintRoute, PracticeBuilderRoute, PracticePlanRoute, PlanFormatRoute)
+                          PracticePrintRoute, PracticeBuilderRoute, PracticePlanRoute, PlanFormatRoute,
+                          PracticeInsightsRoute)
 Screen:                   src/clubhouse/screens/practice/**
 Loaders:                  data/practice-home.ts (loadCoachPracticeHome, loadPlayerPracticeHome,
                           loadPlanForBuilder), data/practice-plan.ts (loadCoachPlan, loadPlayerPlan,
                           loadPlayerPractice, loadPlanDrills), data/practice-library.ts (loadDrills,
-                          loadDrill, loadGroups, loadTemplates)
+                          loadDrill, loadGroups, loadTemplates), data/practice-insights.ts
+                          (loadPracticeInsights; the sums in data/practice-insights-shape.ts)
 ```
 
 ## Actions
@@ -51,6 +53,11 @@ Tables: `golf_practice_plans`, `golf_practice_plan_versions`,
 `golf_practice_templates`, `golf_team_drills`; Documents rows for published
 plans
 (`golf_documents.practice_plan_id`). A player reads only the published version.
+
+Insights and hours read, coach only: `golf_events` (the window, paged),
+`golf_practice_plan_versions` (live, by event, 200 a request), `golf_team_drills`
+and `golf_drills` (areas a snapshot lacks), the active roster, and the rounds for
+strokes gained (`loadSeasonRounds`). Nothing is written.
 
 ## Impact notes
 
