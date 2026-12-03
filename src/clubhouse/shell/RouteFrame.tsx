@@ -17,7 +17,7 @@ import { useRouteSwipe } from './use-route-swipe';
 /**
  * The page frame. Each page mounts fresh on navigation (keyed by route) and is shown as soon as it is ready: the
  * staggered first-paint reveal is retired (owner 2026-10-01, audit F01). Resets the canvas scroll so a new page never
- * opens halfway down (CH-1904), and mounts the press.
+ * opens halfway down (CH-1904; a phone strip switch keeps its place, NA-3), and mounts the press.
  *
  * Which navigations animate, and how (production audit 2026-11-15, S4.1, S4.4, S4.8, S4.9):
  * - A desktop page change crossfades (owner decision 3, A10): React's `<ViewTransition>` keyed by route makes the old
