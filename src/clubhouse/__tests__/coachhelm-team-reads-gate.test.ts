@@ -5,7 +5,7 @@ vi.mock('server-only', () => ({}));
 vi.mock('@/lib/supabase/server', () => ({ createClient: vi.fn() }));
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn() }));
 vi.mock('../lib/track-server', () => ({ chLogServer: vi.fn() }));
-vi.mock('../data/coachhelm', () => ({ loadCoachHelmGate: m.gate }));
+vi.mock('../data/coachhelm-gate', () => ({ loadCoachHelmGate: m.gate }));
 
 import { loadCoachTeamReads } from '../data/coachhelm-analyst-read';
 
