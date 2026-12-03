@@ -478,9 +478,24 @@ GRANT ALL ON TABLE "public"."golf_qualifier_entries" TO "authenticated";
 
 GRANT ALL ON TABLE "public"."golf_qualifier_entries" TO "service_role";
 
+REVOKE ALL ON TABLE "public"."golf_qualifier_entry_reasons" FROM "anon", "authenticated";
+
+GRANT SELECT ON TABLE "public"."golf_qualifier_entry_reasons" TO "authenticated";
+
+GRANT ALL ON TABLE "public"."golf_qualifier_entry_reasons" TO "service_role";
+
 GRANT ALL ON TABLE "public"."golf_qualifier_round_courses" TO "authenticated";
 
 GRANT ALL ON TABLE "public"."golf_qualifier_round_courses" TO "service_role";
+
+REVOKE ALL ON TABLE "public"."golf_qualifier_score_corrections" FROM "anon", "authenticated";
+
+GRANT SELECT ON TABLE "public"."golf_qualifier_score_corrections" TO "authenticated";
+
+-- id and corrected_at are the server's: a writer can't pick which wins.
+GRANT INSERT ("qualifier_id", "team_id", "player_id", "round_number", "previous_total", "total_score", "score_to_par", "note", "corrected_by") ON TABLE "public"."golf_qualifier_score_corrections" TO "authenticated";
+
+GRANT ALL ON TABLE "public"."golf_qualifier_score_corrections" TO "service_role";
 
 GRANT INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, TRUNCATE ON TABLE "public"."golf_qualifier_selections" TO "authenticated";
 
