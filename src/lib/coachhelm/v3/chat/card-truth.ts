@@ -23,6 +23,7 @@ import { getMetricRenderConfig } from '@/lib/coachhelm/v3/standing/metric-config
 import { practiceTables } from '@/lib/golf/practice-db';
 import { tourTable } from '@/lib/golf/tournaments-tables';
 import { generatePushPayload } from '@/lib/notifications/push';
+import { formatCalendarDay } from '@/lib/utils/calendar-day';
 import { diffVersions, parsePlanBody, parseVersionBody, pathFor, validatePlan, type PlanBodyV2 } from '../practice-plan/model';
 import { askTables } from './ask-db';
 import type { ActionProposal } from './action-types';
@@ -129,8 +130,8 @@ export function seriesInviteDelivery(p: { title: string; start_date: string; loc
 
 /** A new qualifier (`createGolfQualifier`): push through `generatePushPayload`; the bell row is `notifyQualifierCreated`'s. */
 export function qualifierDelivery(name: string, startDate: string): CardDelivery {
-  const push = generatePushPayload('qualifier_created', { qualifierName: name, startDate: longDay(startDate) });
-  return { channels: ['push', 'in_app', 'email'], title: push.title, body: push.body, variants: [{ channel: 'in_app', title: 'New qualifier', body: `${name} starts ${longDay(startDate)}` }], note: `The email says the same. ${SETTINGS_NOTE}` };
+  const push = generatePushPayload('qualifier_created', { qualifierName: name, startDate: formatCalendarDay(startDate) });
+  return { channels: ['push', 'in_app', 'email'], title: push.title, body: push.body, variants: [{ channel: 'in_app', title: 'New qualifier', body: `${name} starts ${formatCalendarDay(startDate)}` }], note: `The email says the same. ${SETTINGS_NOTE}` };
 }
 
 /** The title a goal is saved with, and so the body of its notice. */

@@ -258,10 +258,11 @@ describe('P009-A1 standings on hand-hung plates', () => {
     expect(one.rows.map((r) => r.move)).toEqual([null, null]);
     // A player first ranked in the latest round has no movement.
     const late = buildBoard({ entrants: [e('a'), e('b')], rounds: [rd('a', 1, 0), rd('a', 2, 0), rd('b', 2, -2)], squad: 1, picks: 0, status: 'in_progress', selectionState: 'scoring', selections: null, numRounds: 3 });
-    // (B, with only round two in, is a round short, so it stands below A: owner decision 10.)
+    // (B, with only round two in, is a round short; during play it is compared on pace (Q3), so its −2 leads A's level
+    // par and A drops one from where it stood alone after round one.)
     expect(late.rows.map((r) => [r.playerId, r.move])).toEqual([
-      ['a', 0],
       ['b', null],
+      ['a', -1],
     ]);
   });
 
@@ -309,8 +310,8 @@ describe('P009-A1 standings on hand-hung plates', () => {
       expect(luca.hasAttribute('aria-label')).toBe(false);
       expect(luca.querySelector('.ch-qf-plate')!.textContent).toBe('+8');
       expect(luca.querySelector('.ch-qfm-lb__tot')!.textContent).toMatch(/^\d+$/);
-      // The same ranking sentence as desktop's caption (row 75), with decision 10's order.
-      expect(document.querySelector('.ch-qf-cap')!.textContent).toMatch(/^Complete cards rank first, by total to par, then total strokes, then more rounds played; a card a round short sits below them\. Ties: .+ Top \d+ qualify on score/);
+      // The same ranking sentence as desktop's caption (row 75): during play, the like-with-like order (Q3).
+      expect(document.querySelector('.ch-qf-cap')!.textContent).toMatch(/^While play is on, players are compared like with like: .+ Ties: .+ Top \d+ qualify on score/);
       // During play a card a round short gives its pace, not "Missed a round": it may still play the round (decision 10).
       expect(luca.querySelector('.ch-qf-thin')!.textContent).toBe('1 of 3 rounds');
     } finally {

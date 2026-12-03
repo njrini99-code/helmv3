@@ -917,6 +917,20 @@ CREATE POLICY "golf_qualifier_entries_update_coach" ON "public"."golf_qualifier_
            FROM "public"."golf_team_members" "m"
           WHERE (("m"."team_id" = "q"."team_id") AND ("m"."player_id" = "golf_qualifier_entries"."player_id") AND ("m"."status" = 'active'::"public"."team_member_status"))))))));
 
+CREATE POLICY "golf_qualifier_entry_reasons_select" ON "public"."golf_qualifier_entry_reasons" FOR SELECT TO "authenticated" USING (("public"."is_golf_team_coach"("team_id") OR (EXISTS ( SELECT 1
+   FROM "public"."golf_players" "p"
+  WHERE (("p"."id" = "golf_qualifier_entry_reasons"."player_id") AND ("p"."user_id" = ( SELECT "auth"."uid"() AS "uid")))))));
+
+CREATE POLICY "golf_qualifier_score_corrections_insert_coach" ON "public"."golf_qualifier_score_corrections" FOR INSERT TO "authenticated" WITH CHECK ((("corrected_by" = ( SELECT "auth"."uid"() AS "uid")) AND "public"."is_golf_team_coach"("team_id") AND (EXISTS ( SELECT 1
+   FROM "public"."golf_qualifiers" "q"
+  WHERE (("q"."id" = "golf_qualifier_score_corrections"."qualifier_id") AND ("q"."team_id" = "golf_qualifier_score_corrections"."team_id") AND ("q"."selection_state" IS DISTINCT FROM 'selected'::"text") AND ("golf_qualifier_score_corrections"."round_number" <= GREATEST("q"."num_rounds", 1))))) AND (EXISTS ( SELECT 1
+   FROM "public"."golf_qualifier_entries" "e"
+  WHERE (("e"."qualifier_id" = "golf_qualifier_score_corrections"."qualifier_id") AND ("e"."player_id" = "golf_qualifier_score_corrections"."player_id"))))));
+
+CREATE POLICY "golf_qualifier_score_corrections_select" ON "public"."golf_qualifier_score_corrections" FOR SELECT TO "authenticated" USING (("public"."is_golf_team_coach"("team_id") OR (EXISTS ( SELECT 1
+   FROM "public"."golf_players" "p"
+  WHERE (("p"."id" = "golf_qualifier_score_corrections"."player_id") AND ("p"."user_id" = ( SELECT "auth"."uid"() AS "uid")))))));
+
 CREATE POLICY "golf_qualifier_round_courses_delete_coach" ON "public"."golf_qualifier_round_courses" FOR DELETE USING ((EXISTS ( SELECT 1
    FROM "public"."golf_qualifiers" "q"
   WHERE (("q"."id" = "golf_qualifier_round_courses"."qualifier_id") AND "public"."is_golf_team_coach"("q"."team_id")))));

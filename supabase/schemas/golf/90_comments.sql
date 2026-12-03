@@ -193,6 +193,12 @@ COMMENT ON COLUMN "public"."golf_players"."is_test" IS 'QA/demo row: hidden from
 
 COMMENT ON TABLE "public"."golf_qualifier_round_courses" IS 'Feature G: the course (and optional tee) a coach assigns to each round of a multi-round qualifier. One row per (qualifier_id, round_number). Team-scoped through golf_qualifiers.team_id.';
 
+COMMENT ON TABLE "public"."golf_qualifier_entry_reasons" IS 'Qualifiers audit 2026-12-02 (Q10): why a player withdrew or was disqualified. Written only by golf_set_qualifier_entry_status. A WD or DQ status can exist without a row here (a coach may set the entry status directly); readers treat the reason as optional.';
+
+COMMENT ON TABLE "public"."golf_qualifier_score_corrections" IS 'Qualifiers audit 2026-12-02 (Q1): a coach''s correction of a player''s qualifier round, append-only. The latest per player and round overlays the round on the qualifier board; golf_rounds is never edited.';
+
+COMMENT ON COLUMN "public"."golf_qualifier_score_corrections"."previous_total" IS 'Audit note only: what the board showed before, as the writer supplied it. Never trusted, never ranked on.';
+
 COMMENT ON TABLE "public"."golf_qualifier_selections" IS 'v3 W29 per-player picks for a qualifier. selection_type=top_score is auto-locked from top-N position; coach_pick is discretionary (coach_reasoning expected).';
 
 COMMENT ON COLUMN "public"."golf_qualifiers"."is_test" IS 'QA/demo row: hidden from player, team and CoachHelm reads (OD-03).';

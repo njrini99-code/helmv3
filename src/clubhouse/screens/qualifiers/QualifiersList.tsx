@@ -319,7 +319,7 @@ function HeroWithNext({ item, standingsError, today, line, coach = false }: { it
 
 /** P009-D3: a live qualifier past its last day; its outstanding rounds are unknown when the standings didn't load. */
 const endedOf = (item: ChQListItem, standingsError: boolean, today: string | undefined) =>
-  endedLive({ status: item.status, endDate: item.endDate, today, entrants: item.entrants, numRounds: item.numRounds, submitted: standingsError ? null : item.submitted });
+  endedLive({ status: item.status, endDate: item.endDate, today, entrants: item.entrants, numRounds: item.numRounds, submitted: standingsError ? null : item.submitted, owed: standingsError ? null : (item.owed ?? null) });
 
 function Hero({ item, standingsError, today, line, foot = false, coach = false }: { item: ChQListItem; standingsError: boolean; today?: string; line?: ChQLiveLine; foot?: boolean; coach?: boolean }) {
   const press = usePressPrefetch();
