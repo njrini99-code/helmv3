@@ -115,8 +115,8 @@
   box-shadow: inset 0 0 0 1px var(--ch-border-subtle);
   cursor: pointer;
   touch-action: manipulation;
-  transition: color var(--ch-dur-quick) var(--ch-ease), box-shadow var(--ch-dur-quick) var(--ch-ease),
-    background-color var(--ch-dur-quick) var(--ch-ease), transform var(--ch-dur-quick) var(--ch-ease);
+  transition: color var(--ch-dur-quick) var(--ch-ease-out),
+    background-color var(--ch-dur-quick) var(--ch-ease-out), transform var(--ch-dur-quick) var(--ch-ease-out);
 }
 @media (hover: hover) {
   .ch-pill:hover {
@@ -152,7 +152,7 @@
   color: var(--ch-text-tertiary);
   box-shadow: inset 0 0 0 1px var(--ch-border-control), inset 0 1px 2px rgb(28 25 18 / 0.06);
   cursor: text;
-  transition: box-shadow var(--ch-dur-quick) var(--ch-ease);
+  /* motion audit F6: no paint-property transition */
 }
 .ch-search:focus-within {
   /* One focus language for every field (depth audit D06): the green edge and halo. */
@@ -238,7 +238,7 @@
   color: var(--ch-text-primary);
   font: var(--ch-type-body);
   box-shadow: 0 0 0 1px var(--ch-border-control), inset 0 1px 2px rgb(28 25 18 / 0.06);
-  transition: box-shadow var(--ch-dur-quick) var(--ch-ease);
+  /* motion audit F6: no paint-property transition */
 }
 .ch-input {
   height: 38px;
@@ -460,10 +460,12 @@
   border-radius: var(--ch-radius-xl);
   background: var(--ch-overlay-bg);
   box-shadow: var(--ch-elevation-overlay);
-  /* A centred dialog: 260ms from 8px down and .98, on the sheet curve (S3.2); it leaves by fading over 180ms. */
+  /* A centred dialog grows out of the key that opened it (motion audit 2026-12-03, Lane 5): 260ms from .96 and clear on the
+     sheet curve (S3.2), about the point lib/dialog-origin.ts sets under that key (its centre for a shortcut); it leaves by
+     fading over 180ms on ease-out. */
   animation: ch-pop var(--ch-dur-base) var(--ch-ease-ios);
 }
-/* The ⌘K palette comes up from .96 over the quick beat (motion spec 15 Nov 3.4) and an alert settles from 1.1 (S3.6, the iOS
+/* A quick pop comes up from .96 over the quick beat (motion spec 15 Nov 3.4) and an alert settles from 1.1 (S3.6, the iOS
    alert); both leave by fading over 110ms (lib/dialog-lifetime.ts). Low specificity, so the phone sheet's rise below wins. */
 :where(.ch-modal[data-ch-pop='quick']) .ch-modal__panel {
   --ch-pop-from: scale(0.96);
@@ -472,6 +474,13 @@
 :where(.ch-modal[role='alertdialog']) .ch-modal__panel {
   --ch-pop-from: scale(1.1);
   animation: ch-pop var(--ch-dur-quick) var(--ch-ease-ios);
+}
+/* The ⌘K palette (motion audit 2026-12-03, decision 1, Linear's): its panel alone opens within 100ms, from .98 and clear,
+   its dim with it (lib/dialog-lifetime.ts); its field and rows never move, and it leaves by fading over 110ms on ease-out.
+   Reduce Motion fades it over 180ms (base.css floors the scale); Animations off zeroes --ch-dur-palette. */
+:where(.ch-modal[data-ch-pop='palette']) .ch-modal__panel {
+  --ch-pop-from: scale(0.98);
+  animation: ch-pop var(--ch-dur-palette) var(--ch-ease-ios);
 }
 .ch-modal__panel > .ch-grab {
   display: none;
@@ -567,11 +576,12 @@
     box-shadow: 0 0 0 1px var(--ch-danger-ring), inset 0 1px 3px rgb(0 0 0 / 0.25);
   }
 }
-/* One pop for every centred dialog; the palette and the alert start it from their own scale (--ch-pop-from). */
+/* One pop for every centred dialog, a pure scale so its centre holds still and lib/dialog-origin.ts can measure it on the
+   first frame; the palette and the alert start it from their own scale (--ch-pop-from). */
 @keyframes ch-pop {
   from {
     opacity: 0;
-    transform: var(--ch-pop-from, translateY(8px) scale(0.98));
+    transform: var(--ch-pop-from, scale(0.96));
   }
 }
 @keyframes ch-fade {
@@ -907,7 +917,7 @@
   font: var(--ch-type-body);
   box-shadow: 0 0 0 1px var(--ch-border-control), inset 0 1px 2px rgb(28 25 18 / 0.06);
   cursor: pointer;
-  transition: box-shadow var(--ch-dur-quick) var(--ch-ease);
+  /* motion audit F6: no paint-property transition */
 }
 /* L-086: the prompt of an unpicked select in the placeholder ink; the list itself keeps the text ink. */
 .ch-select.is-empty select {
@@ -1043,7 +1053,7 @@
   background: var(--ch-ivory-25);
   box-shadow: inset 0 0 0 1.5px var(--ch-border-strong);
   color: var(--ch-text-on-accent);
-  transition: background-color var(--ch-dur-quick) var(--ch-ease), box-shadow var(--ch-dur-quick) var(--ch-ease);
+  transition: background-color var(--ch-dur-quick) var(--ch-ease-out);
 }
 /* GES-17: the drawn check (ui/Checkbox.tsx). The window slides in from the left while the mark counter-slides, so the
    mark stays put and is uncovered left to right over the base beat. Reduce Motion shows it at once. */
@@ -1886,8 +1896,12 @@ html[data-fw-theme='dark'] .ch-fsheet-act__card {
 }
 
 /* Swipe rows (ui/SwipeRow.tsx, C8 and owner decision 14): the row slides over one action on each side. The row keeps
-   the list's vertical scroll; the actions show only while it is moving or open, and stretch with the finger. */
+   the list's vertical scroll; the actions show only while it is moving or open. The action's plate spans the whole row
+   under the content, so the content's translate alone reveals it (motion audit 2026-12-03, F6: no width is laid out per
+   frame); its label sits in the first 74px from its edge, where the row opens to. */
 .ch-swipe {
+  /* The label zone at each edge, where the row opens to (and the open row's offset). */
+  --ch-swipe-label: 74px;
   position: relative;
   overflow: hidden;
   touch-action: pan-y;
@@ -1903,15 +1917,15 @@ html[data-fw-theme='dark'] .ch-fsheet-act__card {
 .ch-swipe__acts {
   position: absolute;
   inset-block: 0;
+  inset-inline: 0;
   display: flex;
-  width: max(var(--ch-swipe-reveal, 0px), 74px);
   visibility: hidden;
 }
-.ch-swipe__acts.is-leading {
-  left: 0;
+.ch-swipe__acts.is-leading .ch-swipe__act {
+  padding-inline: var(--ch-space-2) calc(100% - var(--ch-swipe-label) + var(--ch-space-2));
 }
-.ch-swipe__acts.is-trailing {
-  right: 0;
+.ch-swipe__acts.is-trailing .ch-swipe__act {
+  padding-inline: calc(100% - var(--ch-swipe-label) + var(--ch-space-2)) var(--ch-space-2);
 }
 .ch-swipe[data-side='leading'] .ch-swipe__acts.is-leading,
 .ch-swipe[data-side='trailing'] .ch-swipe__acts.is-trailing {
@@ -2035,6 +2049,31 @@ main[data-ch-crh='on'] .ch-modal__foot .ch-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+/* W1 (motion audit 2026-12-03): a key wired for a done state stacks its label and its done face in one cell, so it is as
+   wide as the wider face, and crossfades between them on the quick beat (opacity only). Reduce Motion keeps the fade. */
+.ch-btn__faces {
+  display: inline-grid;
+  place-items: center;
+  /* One cell, so the gap only carries the key's own spacing down to the label face. */
+  gap: inherit;
+}
+.ch-btn__faces > .ch-btn__face,
+.ch-btn__faces > .ch-btn__done {
+  grid-area: 1 / 1;
+  transition: opacity var(--ch-dur-quick) var(--ch-ease-out);
+}
+.ch-btn__face {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+.ch-btn__faces > .ch-btn__done,
+.ch-btn__faces[data-done] > .ch-btn__face {
+  opacity: 0;
+}
+.ch-btn__faces[data-done] > .ch-btn__done {
+  opacity: 1;
 }
 
 /* Field (ui/Field.tsx): label, control, then one line of help or the error, with the counter at its end. */
@@ -2162,4 +2201,31 @@ main[data-ch-crh='on'] .ch-modal__foot .ch-btn {
 .ch-choice__hint {
   font: var(--ch-type-footnote);
   color: var(--ch-text-secondary);
+}
+
+/* B5 / F2 (motion audit 2026-12-03): under a finger the shared rows, segments, pills and keys light in the first frame, by
+   `:active`, instead of after lib/press.ts's 50 ms delay; the mark it adds then holds the same look for the press beat and
+   fades it out over release. While anything scrolls, or the finger has moved past the slop, the root carries
+   `data-ch-scrolling` (lib/press.ts) and none of this applies, so a scroll never lights the row it starts on. Only a control
+   lights (`:active` also holds on every ancestor of the finger, so a plain row wrapping a switch stays still). The
+   [data-ch-pressed] twin above each pair draws the same, as every pressed look does. A key's wash is its state layer's opacity. */
+:root:not([data-ch-scrolling]) :is(.ch-group__row, .ch-lgr__row.is-link, .ch-menu__item, .ch-peek__act, .ch-seg__b:not(.is-on), .ch-pill:not([aria-pressed='true']), .ch-setm-row, .ch-rsm-row, .ch-rsx-row):is(a, button, [role='button'], [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='option'], [role='tab'], [data-ch-pressable])[data-ch-pressed] {
+  background-color: var(--ch-sel);
+  transition-duration: 0s;
+}
+@media (pointer: coarse) {
+  :root:not([data-ch-scrolling]) :is(.ch-group__row, .ch-lgr__row.is-link, .ch-menu__item, .ch-peek__act, .ch-seg__b:not(.is-on), .ch-pill:not([aria-pressed='true']), .ch-setm-row, .ch-rsm-row, .ch-rsx-row):is(a, button, [role='button'], [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='option'], [role='tab'], [data-ch-pressable]):active {
+    background-color: var(--ch-sel);
+    transition-duration: 0s;
+  }
+}
+:root:not([data-ch-scrolling]) .ch-btn[data-ch-pressed]:not(:disabled) > .ch-btn__layer {
+  opacity: 0.12;
+  transition-duration: 0s;
+}
+@media (pointer: coarse) {
+  :root:not([data-ch-scrolling]) .ch-btn:active:not(:disabled) > .ch-btn__layer {
+    opacity: 0.12;
+    transition-duration: 0s;
+  }
 }

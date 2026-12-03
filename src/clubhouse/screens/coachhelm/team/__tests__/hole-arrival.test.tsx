@@ -69,7 +69,8 @@ describe('the ball’s flight, worked out from the hole’s own line (M-TEAM-01)
 });
 
 describe('the hole is whole before anything moves', () => {
-  const draw = (arrive = true) => render(<TeamHole stations={stations} players={list} station="approach" onStation={() => {}} orientation="v" arrive={arrive} />);
+  const hole = (event = 0) => <TeamHole stations={stations} players={list} station="approach" onStation={() => {}} orientation="v" event={event} />;
+  const draw = (event = 0) => render(hole(event));
 
   it('draws every station, figure and coin at rest in the first frame, with nothing hidden for the arrival', () => {
     const { container } = draw();
@@ -89,7 +90,7 @@ describe('the hole is whole before anything moves', () => {
     expect(css).toMatch(/\.ch-htb \.holefx \{[^}]*pointer-events:none;/);
   });
 
-  it('flies once a session, when the hole is on screen: the ball, its trail and one ring a station, then the layer is empty again', async () => {
+  it('flies only for a real new event (decision 4), when the hole is on screen: the ball, its trail and one ring a station, then the layer is empty again', async () => {
     vi.useFakeTimers();
     const played: Array<{ el: Element; frames: Keyframe[]; options: KeyframeAnimationOptions; anim: { onfinish: (() => void) | null; cancel: () => void } }> = [];
     const animate = vi.fn(function (this: Element, frames: Keyframe[], options: KeyframeAnimationOptions) {
@@ -115,17 +116,25 @@ describe('the hole is whole before anything moves', () => {
       }
     } as unknown as typeof IntersectionObserver;
     try {
-      const { container, unmount } = draw();
+      const { container, unmount, rerender } = draw();
+      await act(async () => {
+        await Promise.resolve();
+        vi.advanceTimersByTime(600);
+      });
+      const fx = container.querySelector('.holefx')!;
+      // The arrival is not an event: the hole is at rest and nothing even watches for it to come on screen.
+      expect(report).toBeNull();
+      expect(fx.hasAttribute('data-ch-team-fly')).toBe(false);
+      // New rounds move the stations while the board is open: that is the event.
+      rerender(hole(1));
       await act(async () => {
         await Promise.resolve();
         vi.advanceTimersByTime(260);
       });
-      const fx = container.querySelector('.holefx')!;
-      // Below the fold, as a phone opens: nothing flies, and the session's one flight is not spent.
+      // Below the fold, as a phone opens: nothing flies yet.
       act(() => report!(0.4));
       act(() => vi.advanceTimersByTime(600));
       expect(fx.hasAttribute('data-ch-team-fly')).toBe(false);
-      expect(window.sessionStorage.getItem('ch:team:htb-flown')).toBeNull();
       // Scrolled onto the screen: a beat, then the ball leaves.
       act(() => report!(0.9));
       act(() => vi.advanceTimersByTime(260));
@@ -147,13 +156,14 @@ describe('the hole is whole before anything moves', () => {
       act(() => fade.anim.onfinish?.());
       expect(container.querySelector('.holefx')!.children).toHaveLength(0);
       unmount();
-      // The next visit in this session is still.
+      // The next visit, however the board was left, is still: a revisit is not an event either.
+      report = null;
       const again = draw();
       await act(async () => {
         await Promise.resolve();
         vi.advanceTimersByTime(600);
       });
-      act(() => report?.(1));
+      expect(report).toBeNull();
       act(() => vi.advanceTimersByTime(600));
       expect(again.container.querySelector('[data-fly]')).toBeNull();
     } finally {
@@ -166,19 +176,47 @@ describe('the hole is whole before anything moves', () => {
   it('is still under Reduce Motion and Animations off: no ball, no ring, no pulse', async () => {
     reduce = true;
     vi.useFakeTimers();
-    const { container, rerender } = render(<TeamHole stations={stations} players={list} station="approach" onStation={() => {}} orientation="v" arrive picks={0} />);
+    const { container, rerender } = render(<TeamHole stations={stations} players={list} station="approach" onStation={() => {}} orientation="v" event={1} picks={0} />);
     await act(async () => {
       await Promise.resolve();
       vi.advanceTimersByTime(600);
     });
-    rerender(<TeamHole stations={stations} players={list} station="putting" onStation={() => {}} orientation="v" arrive picks={1} />);
+    rerender(<TeamHole stations={stations} players={list} station="putting" onStation={() => {}} orientation="v" event={2} picks={1} />);
     expect(container.querySelector('.holefx')!.children).toHaveLength(0);
-    expect(window.sessionStorage.getItem('ch:team:htb-flown')).toBeNull();
+  });
+
+  it('does not fly for figures a tap brought in (Retry, pull to refresh): nothing a tap starts runs past 550 ms', async () => {
+    vi.useFakeTimers();
+    const hadSeen = window.IntersectionObserver;
+    let watched = false;
+    window.IntersectionObserver = class {
+      observe() {
+        watched = true;
+      }
+      disconnect() {}
+      unobserve() {}
+      takeRecords() {
+        return [];
+      }
+    } as unknown as typeof IntersectionObserver;
+    try {
+      const { container, rerender } = draw();
+      window.dispatchEvent(new Event('pointerdown'));
+      rerender(hole(1));
+      await act(async () => {
+        await Promise.resolve();
+        vi.advanceTimersByTime(600);
+      });
+      expect(watched).toBe(false);
+      expect(container.querySelector('[data-fly]')).toBeNull();
+    } finally {
+      window.IntersectionObserver = hadSeen;
+    }
   });
 
   it('does not fly on the empty hole or a picture of it', async () => {
     vi.useFakeTimers();
-    const { container } = draw(false);
+    const { container } = draw(0);
     await act(async () => {
       await Promise.resolve();
       vi.advanceTimersByTime(600);

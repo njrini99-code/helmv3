@@ -25,7 +25,8 @@ import { boardCaption, dayLabel, endedLive, missingRounds, plural, positionLabel
 import { Pos, qualifierPeek, StateBadge, StatusPill, ThruDots, ToPar, ToParPlate, ViewerLineCard, MixedRounds } from './parts';
 import { PlayerPeek } from '../../ui/PlayerPeek';
 import { useLiveStandings, type ChLiveFeed, type LiveFeedView } from './live';
-import { useRankSlide } from './rank-slide';
+import { RankChip } from './RankChip';
+import { useRankMovers, useRankSlide } from './rank-slide';
 import { RankSlot, useRankSlideArmed } from './RankSlot';
 import { Courses, LiveChip, Pairings, Selections, StaleStandings } from './QualifierSections';
 import { PrintHead } from './PrintHead';
@@ -41,6 +42,7 @@ import { CardBodySkeleton, ParLineSkeleton, SecondaryProvider, Streamed, fulfill
 import { useChPhone } from '../../lib/use-phone';
 import { LIVE_WRITES, type ChQWrites } from './writes';
 import '../../styles/qualifiers.css';
+import { useChangedWash } from '../tournaments/use-changed-wash';
 
 const LIST = '/golf/dashboard/qualifiers';
 
@@ -86,6 +88,7 @@ export function QualifierDetail({
   const [status, setStatus] = useState<ChQStatus>(data.status);
   const [confirmClose, setConfirmClose] = useState(false);
   useEffect(() => setStatus(data.status), [data.status]);
+  const statusWashed = useChangedWash(status);
   // A player with a round of their own under way is held back (CH-16621): their board stays as it was until the round is posted.
   const heldBack = !!onCourse?.heldBack;
   const liveFeed = useLiveStandings(data.id, live && status === 'in_progress' && !heldBack, fresh, coach && onCourse ? { teamId: onCourse.teamId } : undefined);
@@ -209,7 +212,10 @@ export function QualifierDetail({
         <header className="ch-qf-head" data-canopy-head="tight">
           <div>
             <span className="ch-qf-eyebrow">
-              <StatusPill status={status} ended={feed.ended} viewer={coach ? 'coach' : 'player'} />
+              {/* L6 (motion audit 2026-12-03): a close, reopen or the last card in lands on the status with the changed-wash. */}
+              <span className="ch-qf-wash" data-changed={statusWashed || undefined}>
+                <StatusPill status={status} ended={feed.ended} viewer={coach ? 'coach' : 'player'} />
+              </span>
               <span>Qualifier</span>
             </span>
             <h1>{data.name}</h1>
@@ -328,6 +334,8 @@ function parLine(s: ChQDetailSecondary): string {
 
 function Facts({ data, topScore }: { data: ChQDetailCore; topScore: number }) {
   const due = data.entrants * data.numRounds;
+  // L6 (motion audit 2026-12-03): a round submitted lands on this figure with the changed-wash.
+  const submittedWashed = useChangedWash(data.board?.submitted ?? null);
   const facts: Array<[string, string, ReactNode, ReactNode?]> = [
     // A date never splits from its day; the range wraps at the dash (D-33: the fact wraps, never truncates).
     ['Dates', shortRange(data.startDate, data.endDate).replace(/ (?=\d)/g, '\u00a0'), `${yearOf(data.startDate)} · ${plural(data.numRounds, 'round')}`],
@@ -363,7 +371,15 @@ function Facts({ data, topScore }: { data: ChQDetailCore; topScore: number }) {
       {facts.map(([k, v, s, viz]) => (
         <div key={k}>
           <dt>{k}</dt>
-          <dd>{v}</dd>
+          <dd>
+            {k === 'Rounds submitted' ? (
+              <span className="ch-qf-wash" data-changed={submittedWashed || undefined}>
+                {v}
+              </span>
+            ) : (
+              v
+            )}
+          </dd>
           <dd className="ch-qf-facts__sub">{typeof s === 'string' ? s || ' ' : s}</dd>
           {/* Every fact keeps the drawing's line, so the row shares one baseline (decorative). */}
           <dd className="ch-qf-facts__viz" aria-hidden="true">
@@ -409,6 +425,8 @@ function Leaderboard({
   const order = useMemo(() => (b?.rows ?? []).map((r) => r.playerId), [b]);
   // P009-B1: a refresh that changed the ranks slides the rows to their new places, unless a scorecard tray is open.
   const slide = useRankSlide(order, open !== null);
+  // W7 (motion audit 2026-12-03): only the rows the re-read moved slide, once, and each says how far it went.
+  const moved = useRankMovers(order);
   // pa-mot-02: the rows' boundaries mount after the board lands, so a push into the qualifier starts no view transition.
   const armed = useRankSlideArmed();
 
@@ -506,11 +524,12 @@ function Leaderboard({
             const openable = canOpen(r);
             const note = sampleNote(r, b, data.numRounds);
             return (
-              <div key={r.playerId}>
+              <div key={r.playerId} className="ch-qf-rankrow">
                 {i === b.topScore && b.topScore > 0 && <CutLine text={`Top-score line · ${b.topScore} qualify on score`} />}
                 {i === b.squad && b.squad !== b.topScore && <CutLine muted text={`Travel cut · top ${b.squad} make the trip`} />}
                 {/* P009-B1: the row slides to a new rank only when a refresh changed the order (`slide`); otherwise it never moves. */}
-                <RankSlot id={r.playerId} slide={slide} armed={armed}>
+                {moved.get(r.playerId) ? <RankChip by={moved.get(r.playerId)!} /> : null}
+                <RankSlot id={r.playerId} slide={slide && moved.has(r.playerId)} armed={armed}>
                   {/* The row is a mouse target too; the keyboard path is the scorecards button in its last cell (44pt on touch). */}
                   {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus */}
                   <div data-ctl="CTL-P009-016"

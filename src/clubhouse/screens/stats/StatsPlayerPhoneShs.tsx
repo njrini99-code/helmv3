@@ -1,5 +1,6 @@
 'use client';
 
+import { DigitRoll } from '../../ui/DigitRoll';
 import { roundSplit } from '../../lib/shares';
 import { Flag, MessageSquare, Plus, Share } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
@@ -637,7 +638,8 @@ function SgCard({ data, onOpen }: { data: ChPlayerProfile; onOpen: () => void })
       <div className="ch-shs-sb is-one">
         <div>
           <span className={`ch-shs-bigv${tone === 'flat' ? '' : ` ch-shs-${tone}`}${ready ? '' : ' ch-shs-none'}`}>
-            {ready ? formatSigned(data.win.sgPerRound) : <NoData />}
+            {/* W12: a player's SG total, a named hero figure, rolls its changed digits on a new window (ui/DigitRoll); another player is a new figure, keyed so it shows still. */}
+            {ready ? <DigitRoll key={data.id} value={formatSigned(data.win.sgPerRound)} /> : <NoData />}
             {est && <small>est.</small>}
           </span>
           {/* The card's one caption also says why a college player's figure sits below zero (Q1, owner 12 Nov 2026). */}
@@ -861,7 +863,7 @@ function GoalsCard({ data, onOpen }: { data: ChPlayerProfile; onOpen: () => void
                 <b>{g.title}</b>
                 <span className="ch-num">{g.centre}</span>
               </div>
-              {g.progress != null ? <GoalBar progress={g.progress} start={g.start} target={g.target} /> : <small className="ch-num">{g.line}</small>}
+              {g.progress != null ? <GoalBar id={g.id} progress={g.progress} start={g.start} target={g.target} /> : <small className="ch-num">{g.line}</small>}
             </div>
           ))}
         </div>
@@ -1257,7 +1259,7 @@ function GoalsDetail({ data, coach, onAddFocus, onRetry }: { data: ChPlayerProfi
                     <b>{devTitle(g.title)}</b>
                     <span className="ch-num">{devValue(g.current, metric)}</span>
                   </div>
-                  {progress != null ? <GoalBar progress={progress} start={devValue(g.baseline, metric)} target={devValue(g.target, metric)} /> : <span className="ch-num">{goalLine(g)}</span>}
+                  {progress != null ? <GoalBar id={g.id} progress={progress} start={devValue(g.baseline, metric)} target={devValue(g.target, metric)} /> : <span className="ch-num">{goalLine(g)}</span>}
                   <GoalStatus id={g.id} title={devTitle(g.title)} state={g.state} coach={coach} />
                 </div>
               );
@@ -1277,7 +1279,7 @@ function GoalsDetail({ data, coach, onAddFocus, onRetry }: { data: ChPlayerProfi
                 <div key={f.id}>
                   <b>{devTitle(f.title)}</b>
                   <span className="ch-num">{f.status === 'proposed' ? 'Proposed, waiting to be accepted' : devProgress(f)}</span>
-                  {progress != null && <GoalBar progress={progress} start={devValue(f.baseline, metric)} target={devValue(f.target, metric)} />}
+                  {progress != null && <GoalBar id={f.id} progress={progress} start={devValue(f.baseline, metric)} target={devValue(f.target, metric)} />}
                   {!coach && f.status === 'proposed' && <ProposalAnswer id={f.id} title={f.title} />}
                   <FocusLoop loop={f.loop} />
                 </div>

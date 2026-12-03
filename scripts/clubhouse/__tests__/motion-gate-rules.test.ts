@@ -3,9 +3,12 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { judgeIdle, judgeMotion, motionTokens, type MotionRow } from '../../../e2e/clubhouse-gate/motion';
+import { SETTLE_EASE, SETTLE_MS, isSettle, judgeIdle, judgeMotion, motionTokens, namedBeats, type MotionRow } from '../../../e2e/clubhouse-gate/motion';
+import { CH_EASE_IOS, CH_PALETTE_MS, CH_POP_BACK_MS, CH_DUR_MS, chCubicSettleMs } from '../../../src/clubhouse/lib/motion';
 
-const tokens = motionTokens(readFileSync(join(process.cwd(), 'src/clubhouse/styles/tokens.css'), 'utf8'));
+const css = readFileSync(join(process.cwd(), 'src/clubhouse/styles/tokens.css'), 'utf8');
+const tokens = motionTokens(css);
+const beats = namedBeats(css);
 const row = (over: Partial<MotionRow> = {}): MotionRow => ({
   at: 1200, kind: 'CSSTransition', name: 'opacity', props: ['opacity'], duration: 180, delay: 0, iterations: 1, target: 'div.ch-x', pseudo: null, ...over,
 });
@@ -103,5 +106,60 @@ describe('judgeMotion and scroll timelines', () => {
     expect(judgeMotion([lt], { reduced: false, tokens })).toEqual([]);
     expect(judgeMotion([lt], { reduced: true, tokens })).toEqual([]);
     expect(judgeMotion([{ ...lt, timeline: 'document' }], { reduced: true, tokens })).toHaveLength(2);
+  });
+});
+
+describe('named beats and the settle (motion audit 2026-12-03)', () => {
+  const anim = (over: Partial<MotionRow>) => row({ kind: 'CSSAnimation', props: ['transform'], ...over });
+  const judge = (rows: MotionRow[]) => judgeMotion(rows, { reduced: false, tokens, beats, phase: 'interaction' });
+
+  it('reads the tap-Back pop, the palette and the pulse beat from tokens.css, matching lib/motion.ts', () => {
+    expect(beats.map((b) => [b.token, b.ms])).toEqual([['pop-back', CH_POP_BACK_MS], ['palette', CH_PALETTE_MS], ['pulse', CH_DUR_MS.press + CH_DUR_MS.release]]);
+    expect(CH_POP_BACK_MS).toBe(312);
+    expect(CH_PALETTE_MS).toBe(100);
+    // The six-duration scale itself is unchanged: a named beat is not a token.
+    for (const ms of [312, 100, 390]) expect(tokens.has(ms), `${ms} ms`).toBe(false);
+  });
+
+  it('passes each named beat on its own element', () => {
+    expect(judge([
+      anim({ name: 'ch-vt-pop-old', target: 'html', pseudo: '::view-transition-old(root)', duration: 312 }),
+      anim({ name: 'ch-route-pop', target: 'div.ch-route-frame', duration: 312 }),
+      anim({ name: 'ch-cmd-in', target: 'dialog.ch-cmd', duration: 100 }),
+      anim({ name: 'ch-pulse', target: 'span.ch-live-dot.ch-pulse', duration: 390, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }),
+    ])).toEqual([]);
+  });
+
+  it('fails a named beat anywhere else: it is not a blanket allowance', () => {
+    expect(judge([
+      anim({ name: 'ch-fade', target: 'div.ch-card', duration: 312 }),
+      anim({ name: 'ch-fade', target: 'div.ch-menu', duration: 100 }),
+      anim({ name: 'ch-arrive', target: 'span.ch-dot', duration: 390 }),
+      anim({ name: 'ch-cmd-in', target: 'dialog.ch-cmd', duration: 312 }),
+    ])).toEqual([
+      'token: dialog.ch-cmd ch-cmd-in runs 312 ms, not a --ch-dur-* duration',
+      'token: div.ch-card ch-fade runs 312 ms, not a --ch-dur-* duration',
+      'token: div.ch-menu ch-fade runs 100 ms, not a --ch-dur-* duration',
+      'token: span.ch-dot ch-arrive runs 390 ms, not a --ch-dur-* duration',
+    ]);
+  });
+
+  it('passes a settle on the iOS curve inside the clamp, and nothing off the curve or outside it', () => {
+    const ios = 'cubic-bezier(0.32, 0.72, 0, 1)';
+    expect(judge([200, 347, 462, 520].map((ms) => anim({ name: 'settle', target: 'div.ch-sheet', duration: ms, easing: ios })))).toEqual([]);
+    expect(judge([
+      anim({ name: 'a', target: 'div.ch-sheet', duration: 347, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }),
+      anim({ name: 'b', target: 'div.ch-sheet', duration: 347 }),
+      anim({ name: 'c', target: 'div.ch-sheet', duration: 600, easing: ios }),
+      anim({ name: 'd', target: 'div.ch-sheet', duration: 150, easing: ios }),
+    ])).toHaveLength(4);
+    expect(isSettle({ easing: 'cubic-bezier(0.32,0.72,0,1)', duration: 300 })).toBe(true);
+    expect(isSettle({ easing: undefined, duration: 300 })).toBe(false);
+  });
+
+  it('the settle rule is the curve and clamp lib/motion.ts actually runs', () => {
+    expect(SETTLE_EASE).toBe(`cubic-bezier(${CH_EASE_IOS.join(',')})`);
+    expect(chCubicSettleMs(0.001, 10_000)).toBe(SETTLE_MS[1]);
+    expect(chCubicSettleMs(1_000, 462)).toBe(SETTLE_MS[0]);
   });
 });

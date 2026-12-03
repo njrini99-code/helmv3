@@ -54,6 +54,9 @@ describe('the pressed state (B6)', () => {
         let hover = false;
         for (let p: postcss.Node | undefined = rule.parent; p; p = p.parent) {
           if (p.type === 'atrule' && (p as postcss.AtRule).name === 'media' && /hover:\s*hover/.test((p as postcss.AtRule).params)) hover = true;
+          // B5 (motion audit 2026-12-03): a finger's first-frame wash reads :active under a coarse pointer, and only while
+          // nothing scrolls (lib/press.ts marks the root), so a scroll still never lights a row.
+          if (p.type === 'atrule' && (p as postcss.AtRule).name === 'media' && /pointer:\s*coarse/.test((p as postcss.AtRule).params) && rule.selectors.every((s) => s.startsWith(':root:not([data-ch-scrolling])'))) hover = true;
         }
         if (!hover) off.push(`${f}: ${rule.selector}`);
         // The touch half sits just before the hover query: the same selectors with the controller's mark, drawing the same.

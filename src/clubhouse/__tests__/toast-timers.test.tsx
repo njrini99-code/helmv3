@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, act, waitFor, fireEvent } from '@testing-library/react';
 import { useEffect, useLayoutEffect } from 'react';
-import { CH_TOAST_ACTION_MS, ToastProvider, useDelayedToast, useToast, type ToastInput } from '../ui/Toast';
+import { CH_TOAST_ACTION_MS, CH_TOAST_DONE_MS, ToastProvider, useDelayedToast, useToast, type ToastInput } from '../ui/Toast';
 
 /**
  * A toast's dismiss timer outlived its provider: on CI (#2110) a roster test's
@@ -127,11 +127,13 @@ describe('ToastProvider timers', () => {
     expect(vi.getTimerCount()).toBe(1);
   });
 
-  // The 15 Nov motion spec's 2.4 s gave way to the constitution's "at least 5 s" (Article XVII, 1 Dec 2026; audit 2026-12-03 T1).
+  // The 15 Nov motion spec's 2.4 s and the 3 Dec motion audit's 3.5 s gave way to the constitution's "at least 5 s"
+  // (Article XVII, 1 Dec 2026; audit 2026-12-03 T1).
   it('a confirmation stays 5 seconds (constitution Article XVII); an error stays until it is closed (NP-06)', () => {
     vi.useFakeTimers();
+    expect(CH_TOAST_DONE_MS).toBe(5000);
     render(<ToastProvider><Raise input={{ title: 'Confirmed' }} /><Raise input={{ title: 'Failed', tone: 'error' }} /></ToastProvider>);
-    act(() => vi.advanceTimersByTime(4999));
+    act(() => vi.advanceTimersByTime(CH_TOAST_DONE_MS - 1));
     expect(screen.getByText('Confirmed')).toBeTruthy();
     expect(screen.getByRole('alert')).toHaveTextContent('Failed');
     act(() => vi.advanceTimersByTime(1));

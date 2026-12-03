@@ -5946,17 +5946,20 @@ html[data-fw-theme='dark'] .ch-st .ch-sgt {
 /* A glide moves marks by transform (glide-transform.ts): bars and whiskers scale from their start, point marks ride a slot
    as big as the rail (visual pass 2026-10-28, R7). */
 .ch-lb__bar,
+.ch-stm-leg__v,
 .ch-sv-whisk,
 .ch-sv-pb__whisk {
   transform-origin: 0 0;
 }
 .ch-lb__slot,
+.ch-sv-tr__slot,
 .ch-sv-pb__slot {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .ch-lb__slot > *,
+.ch-sv-tr__slot > *,
 .ch-sv-pb__slot > * {
   pointer-events: auto;
 }

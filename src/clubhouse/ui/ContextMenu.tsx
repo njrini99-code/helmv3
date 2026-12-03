@@ -4,6 +4,7 @@ import { AnimatePresence, m } from 'motion/react';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { haptic } from '../lib/haptics';
+import { holdIn, type HoldIn } from '../lib/hold-in';
 import { chMenuMotion } from '../lib/menu-motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
 import { MenuItems, menuKeyDown, type MenuItem } from './Menu';
@@ -18,8 +19,9 @@ const DESKTOP = '(hover: hover) and (min-width: 821px)';
 const EDITABLE = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
 /**
- * A touch held this long without moving opens the menu under the row (C8, owner decision 14; OVL-06). It lives with the
- * other gesture numbers (lib/gesture-rules.ts); the peek and Messages keep their owner-set 450 ms there.
+ * A touch held this long without moving opens the menu under the row (C8, owner decision 14; OVL-06). One long press
+ * across Clubhouse (motion audit 2026-12-03, B7): 450 ms, as a peek's. It lives with the other gesture numbers
+ * (lib/gesture-rules.ts).
  */
 export const CTX_HOLD_MS = CH_LONG_PRESS_MS;
 /** A finger that moves further than this before then is scrolling or swiping, not holding. */
@@ -109,9 +111,12 @@ export function useContextMenu<T>({
   const closeSheet = useCallback(() => setSheetOpen(false), []);
 
   // The long press: a timer from the finger landing, the point it landed, and whether the last one fired (its tap is swallowed).
-  const hold = useRef<{ timer: number | null; x: number; y: number; fired: boolean; onScroll: (() => void) | null }>({ timer: null, x: 0, y: 0, fired: false, onScroll: null });
+  const hold = useRef<{ timer: number | null; x: number; y: number; fired: boolean; onScroll: (() => void) | null; sink: HoldIn | null }>({ timer: null, x: 0, y: 0, fired: false, onScroll: null, sink: null });
   const cancelHold = useCallback(() => {
     const h = hold.current;
+    // L4: the row the finger sank comes back, whether the hold gave up or crossed the threshold.
+    h.sink?.release();
+    h.sink = null;
     if (h.timer != null) window.clearTimeout(h.timer);
     h.timer = null;
     if (h.onScroll) document.removeEventListener('scroll', h.onScroll, true);
@@ -133,6 +138,8 @@ export function useContextMenu<T>({
               // A scroll anywhere (the list moving under the finger) is not a hold.
               hold.current.onScroll = () => cancelHold();
               document.addEventListener('scroll', hold.current.onScroll, true);
+              // L4: the row sinks toward the threshold, so the hold reads as building to the menu.
+              hold.current.sink = holdIn(rowEl);
               hold.current.timer = window.setTimeout(() => {
                 cancelHold();
                 hold.current.fired = true;

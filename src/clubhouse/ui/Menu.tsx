@@ -23,7 +23,10 @@ export type MenuItem =
       href?: string;
       danger?: boolean;
       checked?: boolean;
-      /** The haptic a pick fires (D-70): `select` by default; `warning` for a remove that asks nothing first (P-5's Remove R3). */
+      /**
+       * The haptic a pick fires (the haptic map, `CH_HAPTICS`): a choice (a row with `checked`) ticks `select`; `warning` for a
+       * remove that asks nothing first (P-5's Remove R3); any other pick is an ordinary tap and silent.
+       */
       feel?: 'select' | 'warning';
       /** A second, quieter line under the label (the row grows to fit it). */
       caption?: string;
@@ -330,7 +333,9 @@ export function MenuItems({
             className={cls}
             tabIndex={i === first ? 0 : -1}
             onClick={() => {
-              haptic(it.feel ?? 'select');
+              // The map (motion audit 2026-12-03): a choice ticks, a remove warns, every other pick is silent.
+              const feel = it.feel ?? (it.checked !== undefined ? 'select' : null);
+              if (feel) haptic(feel);
               const select = it.onSelect;
               // The menu's own Back entry comes off first, then the action runs: an action that navigates (Calendar's
               // Practice hours) is never undone by that Back landing after its push. Without an entry it runs at once.

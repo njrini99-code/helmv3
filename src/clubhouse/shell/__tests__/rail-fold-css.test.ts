@@ -41,11 +41,30 @@ describe('the desktop rail fold', () => {
     expect(toggle[0]!.props).not.toContain('translate');
   });
 
-  it('fades and slides the words over the quick beat, arriving on the iOS curve and leaving on ease-out', () => {
+  // Motion audit 2026-12-03, Lane 5: the fold leaves in 110ms and arrives in 180ms (an exit quicker than its entrance).
+  it('opening, the words fade and slide in over the quick beat (180ms) on the iOS curve', () => {
     const rules = railRules();
     const open = rules.find((r) => r.selector.startsWith('.ch-navitem__label,'));
-    const folded = rules.find((r) => r.selector.startsWith(".ch-app[data-ch-rail='folded'] :is(.ch-navitem__label"));
     expect(open?.value).toMatch(/^opacity var\(--ch-dur-quick\) var\(--ch-ease-ios\), transform var\(--ch-dur-quick\) var\(--ch-ease-ios\)/);
-    expect(folded?.value).toMatch(/^opacity var\(--ch-dur-quick\) var\(--ch-ease-out\), transform var\(--ch-dur-quick\) var\(--ch-ease-out\)/);
+  });
+
+  it('folding, everything that moves leaves over the press beat (110ms) on ease-out, and is hidden as it ends', () => {
+    const rules = railRules();
+    const folded = rules.find((r) => r.selector.startsWith(".ch-app[data-ch-rail='folded'] :is(.ch-navitem__label"));
+    expect(folded?.value).toBe('opacity var(--ch-dur-press) var(--ch-ease-out), transform var(--ch-dur-press) var(--ch-ease-out), visibility 0s linear var(--ch-dur-press)');
+    const brand = rules.find((r) => r.selector === ".ch-app[data-ch-rail='folded'] .ch-brand__fold");
+    expect(brand?.value).toBe('opacity var(--ch-dur-press) var(--ch-ease-out)');
+    const avatar = rules.find((r) => r.selector === ".ch-app[data-ch-rail='folded'] .ch-identity .ch-avatar");
+    expect(avatar?.value).toBe('translate var(--ch-dur-press) var(--ch-ease-out)');
+  });
+
+  it('nothing in the fold runs longer than the quick beat, and only transform and opacity move', () => {
+    // The fold's own pieces (the desktop block also holds the top bar, which is not the fold).
+    const rules = railRules().filter((r) => /ch-(navitem|nav__head|identity|sidebar|brand__fold|rail)/.test(r.selector));
+    expect(rules.length).toBeGreaterThan(5);
+    const slow = rules.filter((r) => /--ch-dur-(base|release|marks|reveal)/.test(r.value)).map((r) => r.selector);
+    expect(slow).toEqual([]);
+    const paint = rules.flatMap((r) => r.props.filter((p) => !/^(opacity|transform|translate|visibility)$/.test(p)).map((p) => `${r.selector}: ${p}`));
+    expect(paint).toEqual([]);
   });
 });

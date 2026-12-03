@@ -383,13 +383,13 @@ describe('Shell · network', () => {
     vi.useRealTimers();
   });
 
-  it('CH-1901 CH-1605 CH-1706 the offline banner comes and goes, with the warning pattern as the connection drops', async () => {
+  it('CH-1901 CH-1605 CH-1706 the offline banner comes and goes, and no haptic marks the network drop (the haptic map)', async () => {
     wrap(<OfflineBanner />);
     expect(code('CH-1901')).toBeNull();
     setOnline(false);
     act(() => void window.dispatchEvent(new Event('offline')));
     await expectCode('CH-1901', /You’re offline/);
-    expect(hapticSpy).toHaveBeenCalledWith('warning');
+    expect(hapticSpy).not.toHaveBeenCalled();
     setOnline(true);
     act(() => void window.dispatchEvent(new Event('online')));
     await waitFor(() => expect(code('CH-1901')).toBeNull());

@@ -277,6 +277,17 @@ export function laneSubline(lane: LiveLane): { code: 'CH-16670' | 'CH-16671'; te
   return { code: withRound ? 'CH-16670' : 'CH-16671', text: parts.join(' · ') };
 }
 
+/**
+ * How long since a lane (or the newest of several) was heard, to the minute and never in seconds: "updated just now",
+ * "updated 4 min ago", "updated 2 h ago" (motion audit 2026-12-03, W6: a live figure always says how fresh it is).
+ */
+export function updatedAgo(ms: number): string {
+  const min = Math.floor(Math.max(0, ms) / 60_000);
+  if (min < 1) return 'updated just now';
+  if (min < 60) return `updated ${min} min ago`;
+  return `updated ${Math.floor(min / 60)} h ago`;
+}
+
 /** "thru 9", or F once every planned hole is scored. */
 export function thruText(lane: Pick<LiveLane, 'thru' | 'holesPlanned' | 'phase'>): string {
   if (lane.phase === 'posted' || lane.phase === 'finished' || (lane.thru >= lane.holesPlanned && lane.thru > 0)) return 'F';

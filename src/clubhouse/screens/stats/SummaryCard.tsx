@@ -1,5 +1,6 @@
 'use client';
 
+import { Settle } from './settle';
 import type { MouseEvent, ReactNode } from 'react';
 import type { ShsChange } from './shs-figures';
 import { haptic } from '../../lib/haptics';
@@ -168,10 +169,14 @@ export function ShsPill({ tone, children }: { tone: 'gain' | 'loss' | 'flat'; ch
  * Home's, so the two screens still say the same thing (W27).
  */
 export function ShsChangeChip({ change }: { change: Pick<ShsChange, 'chip' | 'tone' | 'direction' | 'words' | 'vs'> }) {
+  // W3: the chip settles into place when what it says changes after mount (settle.tsx); first paint is still.
+  const said = `${change.chip ?? ''}|${change.direction}|${change.words}`;
   if (change.direction === 'flat' && change.chip && change.vs != null) {
     return (
       <>
-        <ShsPill tone="flat">No clear change</ShsPill>
+        <Settle className="ch-shs-pill is-flat" said={said} direction="flat">
+          No clear change
+        </Settle>
         <span>
           <span className="ch-num">{change.chip}</span> {change.vs}
         </span>
@@ -181,10 +186,10 @@ export function ShsChangeChip({ change }: { change: Pick<ShsChange, 'chip' | 'to
   return (
     <>
       {change.chip && (
-        <ShsPill tone={change.tone}>
+        <Settle className={`ch-shs-pill is-${change.tone}`} said={said} direction={change.direction}>
           {change.direction !== 'flat' && <ShsArrow direction={change.direction} />}
           {change.chip}
-        </ShsPill>
+        </Settle>
       )}
       <span>{change.words}</span>
     </>

@@ -973,9 +973,10 @@ describe('Settings · saving', () => {
     await user.click(within(card('Profile')).getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByText('Profile saved')).toBeTruthy();
     expect(hapticSpy).toHaveBeenCalledWith('success');
-    expect(await within(card('Profile')).findByText('Saved')).toBeTruthy();
-    // The bar holds only its Saved; the buttons have nothing left to do.
+    // W1: the key itself turns to its done face and says Saved; Discard has nothing left to do.
+    expect(await within(card('Profile')).findByRole('button', { name: 'Saved' })).toBeTruthy();
     expect(within(card('Profile')).queryByRole('button', { name: 'Save changes' })).toBeNull();
+    expect(within(card('Profile')).queryByRole('button', { name: 'Discard' })).toBeNull();
   });
 
   it('80902 a CoachHelm autosave that lands is silent too: no toast, no success haptic, and its row says Saved', async () => {
@@ -1408,7 +1409,7 @@ describe('Settings · what a saved value does when the person leaves the section
     const { user, serve } = setup({ section: 'team' });
     await user.click(screen.getByRole('radio', { name: 'Match play' }));
     await user.click(within(card('Scoring and format')).getByRole('button', { name: 'Save changes' }));
-    await within(card('Scoring and format')).findByText('Saved');
+    await within(card('Scoring and format')).findByRole('button', { name: 'Saved' });
     serve({ ...coachData(), teamName: 'Junior varsity' });
     expect(document.querySelector('.ch-set-head .ch-head__eyebrow')!.textContent).toContain('Junior varsity');
     await openSection(user, /^Account/);

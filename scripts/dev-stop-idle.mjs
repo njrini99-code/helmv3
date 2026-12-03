@@ -13,8 +13,10 @@
  * servers idle for an hour itself before it starts (scripts/dev.mjs).
  *
  * Why: every worktree that ran `npm run dev` and was forgotten keeps a ~1 GB
- * Node process and its file watchers for days. There is no cron on purpose;
- * run it when the machine feels slow, or from a session you trust.
+ * Node process and its file watchers for days. On the owner's Mac a launch agent
+ * (com.helm.dev-stop-idle, docs/operations/GATES.md) runs it with --apply every
+ * hour since 2026-12-03, after forgotten servers and orphaned checks pushed the
+ * 16 GB machine into watchdog kills; elsewhere, run it when the machine feels slow.
  *
  * "Idle" is measured by the checkout's own dev output, not by CPU: the newest
  * modification time under <cwd>/.next/ (the trace file and the server output

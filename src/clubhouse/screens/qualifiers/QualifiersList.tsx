@@ -273,7 +273,8 @@ function Standing({ lead, place, toPar, rest }: { lead: string; place?: string |
       <span className="ch-qf-mine__v" aria-hidden="true">
         <b>{lead}</b>
         {place && <span>{place}</span>}
-        {toPar !== undefined && <ToParPlate value={toPar} size="card" />}
+        {/* W12: the viewer's own standing is a named figure; its total rolls on a real change (DigitRoll). */}
+        {toPar !== undefined && <ToParPlate value={toPar} size="card" roll />}
         {rest && <span>{rest}</span>}
       </span>
     </span>
@@ -384,7 +385,7 @@ function Card({ item, standingsError, today, line, coach = false }: { item: ChQL
   const press = usePressPrefetch();
   const ended = endedOf(item, standingsError, today);
   return (
-    <Link data-ctl="CTL-P009-062" href={detailHref(item.id)} className="ch-qf-card" onClick={opened(item.id, 'card')} {...press(detailHref(item.id))}>
+    <Link data-ctl="CTL-P009-062" href={detailHref(item.id)} className="ch-qf-card ch-lift" onClick={opened(item.id, 'card')} {...press(detailHref(item.id))}>
       <div className="ch-qf-card__h">
         <div>
           <h3>{item.name}</h3>
