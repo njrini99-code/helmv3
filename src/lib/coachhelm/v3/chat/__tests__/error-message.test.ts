@@ -4,6 +4,7 @@ import {
   CHAT_ERROR_EMPTY,
   CHAT_ERROR_GENERIC,
   CHAT_ERROR_HELM_OFF,
+  CHAT_ERROR_IN_FLIGHT,
   CHAT_ERROR_NOT_A_COACH,
   CHAT_ERROR_RATE_LIMIT,
   CHAT_ERROR_SIGNED_OUT,
@@ -75,5 +76,17 @@ describe('chatErrorKind', () => {
     expect(chatErrorKind(new TypeError('Failed to fetch'))).toBe('lost');
     expect(chatErrorKind(undefined)).toBe('lost');
     expect(chatErrorKind(new Error('The model quota is exhausted.'))).toBe('model');
+  });
+});
+
+describe('a question that is still being answered (409, audit sweep 2026-12-02)', () => {
+  const refused409 = { statusCode: 409, responseBody: JSON.stringify({ error: 'That question is already being answered.', kind: 'rate', reason: 'turn_in_flight' }) };
+
+  it('says so, and offers no retry: the same turn would be refused the same way', () => {
+    expect(describeChatError(refused409)).toEqual({ message: CHAT_ERROR_IN_FLIGHT, recovery: 'none' });
+  });
+
+  it('is a rate kind, not a budget one, though the body carries a reason', () => {
+    expect(chatErrorKind(refused409)).toBe('rate');
   });
 });

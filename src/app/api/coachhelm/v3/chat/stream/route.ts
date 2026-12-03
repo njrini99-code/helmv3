@@ -282,7 +282,7 @@ export async function POST(req: NextRequest) {
   const earlyConversationId = parsed.success ? parsed.data.conversation_id : null;
   const admin = createAdminClient();
   const [helmGate, rl, existing, loadedOrError] = await Promise.all([
-    isCoachHelmEnabledForCoach(ctx.coach_id),
+    isCoachHelmEnabledForCoach(ctx.coach_id, undefined, ctx.team_id),
     checkRateLimit(`coachhelm:chat:${ctx.coach_id}`, RATE_LIMITS.COACHHELM_CHAT),
     earlyConversationId ? getConversation(supabase, earlyConversationId) : null,
     earlyConversationId ? loadConversation(supabase, earlyConversationId).catch((err: unknown) => (err instanceof Error ? err : new Error('history'))) : null,
