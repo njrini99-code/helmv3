@@ -130,9 +130,11 @@ CREATE POLICY "Coaches can view team player stats" ON "public"."golf_player_stat
    FROM "public"."golf_team_members" "gtm"
   WHERE (("gtm"."status" = 'active'::"public"."team_member_status") AND "public"."is_golf_team_coach"("gtm"."team_id")))));
 
-CREATE POLICY "Coaches can view team round stats" ON "public"."golf_round_stats_cache" FOR SELECT TO "authenticated" USING (("player_id" IN ( SELECT "gtm"."player_id"
+CREATE POLICY "Coaches can view team round stats" ON "public"."golf_round_stats_cache" FOR SELECT TO "authenticated" USING ((("player_id" IN ( SELECT "gtm"."player_id"
    FROM "public"."golf_team_members" "gtm"
-  WHERE (("gtm"."status" = ANY (ARRAY['active'::"public"."team_member_status", 'inactive'::"public"."team_member_status"])) AND "public"."is_golf_team_coach"("gtm"."team_id")))));
+  WHERE (("gtm"."status" = 'active'::"public"."team_member_status") AND "public"."is_golf_team_coach"("gtm"."team_id")))) OR (("player_id" IN ( SELECT "gtm"."player_id"
+   FROM "public"."golf_team_members" "gtm"
+  WHERE (("gtm"."status" = 'inactive'::"public"."team_member_status") AND "public"."is_golf_team_coach"("gtm"."team_id")))) AND ("round_id" IN ( SELECT "public"."golf_readable_round_ids"() AS "golf_readable_round_ids")))));
 
 CREATE POLICY "Coaches can view team task reminders" ON "public"."golf_task_reminders" FOR SELECT USING ((EXISTS ( SELECT 1
    FROM (("public"."golf_tasks" "t"
