@@ -174,7 +174,9 @@ export function CalendarPhone({
               </>
             )}
             {pv === 'list' &&
-              (events.some((e) => e.date >= now.date) ? (
+              // As the desktop's list: a range whose events are all past lists them, rather than saying there is nothing
+              // (calendar audit F22).
+              (events.some((e) => e.date >= now.date) || events.length ? (
                 <AgendaView events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={(id) => onOpen(id, events.find((e) => e.id === id)?.date ?? anchor)} viewerId={viewerId} movedAway={data.movedAway} onOpenAt={onOpen} />
               ) : (
                 <EmptyState code="CH-6301" icon={CalendarDays} title="Nothing on the calendar in this range" body={coach ? 'Events you publish show here, with any overlaps and replies.' : 'Events your coach invites you to will show up here.'} />

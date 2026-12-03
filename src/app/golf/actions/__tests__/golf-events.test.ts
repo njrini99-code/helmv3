@@ -296,6 +296,20 @@ describe('createGolfEvent RSVP config', () => {
     expect(sendEmailNotification).toHaveBeenCalledTimes(1);
   });
 
+  it('one writer: each invited player gets exactly one invitation row, the fan-out\u2019s, linking to the event (calendar audit F19)', async () => {
+    const tables = seedAs('u-coach', withUuidPlayers(baseTables()));
+    tables.golf_event_attendance = [];
+
+    const result = await createGolfEvent({ title: 'Practice', eventType: 'practice', startDate: '2099-07-01', attendeeIds: [P1], requiresRsvp: true });
+    expect(result.success).toBe(true);
+    await runAfterCallbacks();
+
+    const invites = (tables.golf_calendar_notifications as Array<Record<string, unknown>>).filter((n) => n.notification_type === 'event_invitation');
+    expect(invites).toHaveLength(1);
+    const eventId = (tables.golf_events[0] as { id: string }).id;
+    expect(invites[0]).toMatchObject({ user_id: 'u-p1', title: 'New event: Practice', action_url: `/golf/dashboard/calendar?event=${eventId}` });
+  });
+
   it('an event that does not ask for replies tells nobody, but still records its invitees (owner, 2026-10-08)', async () => {
     const tables = seedAs('u-coach', withUuidPlayers(baseTables()));
     tables.golf_event_attendance = [];
@@ -458,6 +472,18 @@ describe('deleteGolfEvent soft-cancel', () => {
     expect(notif.notification_type).toBe('event_cancelled');
     expect(String(notif.message)).toContain('Rain');
     expect(sendEmailNotification).toHaveBeenCalledTimes(2);
+  });
+
+  it('a player who left the team is not told of the cancel, though their attendance row remains (calendar audit F6)', async () => {
+    const tables = seedAs('u-coach', withEvent(baseTables()));
+    tables.golf_team_members = tables.golf_team_members.map((m) => (m.player_id === 'player-2' ? { ...m, status: 'inactive' } : m));
+
+    const result = await deleteGolfEvent('event-1', { reason: 'Rain' });
+    expect(result.success).toBe(true);
+    await runAfterCallbacks();
+
+    expect(tables.golf_calendar_notifications.map((n) => n.user_id)).toEqual(['u-p1']);
+    expect(sendEmailNotification).toHaveBeenCalledTimes(1);
   });
 
   it('is idempotent: cancelling an already-cancelled event does not re-notify', async () => {
