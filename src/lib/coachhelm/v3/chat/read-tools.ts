@@ -32,6 +32,7 @@ import { loadPinnedReadIds } from '@/lib/coachhelm/delivery/pinned-reads';
 import { isCoachHelmFlagEnabled } from '@/lib/coachhelm/canary';
 import { loadCoachWeightsForPlayer } from '@/lib/coachhelm/v3/ranking/score';
 import { loadActiveGoals } from '@/lib/coachhelm/v3/goals/loader';
+import { goalsVisibleToCoach } from '@/lib/coachhelm/v3/goals/visibility';
 import { type CoachChatContext, requireRosterPlayer } from './context';
 import { measuredFacts, storedInsightText } from './stored-text';
 import { getMetricSpec, statsCacheColumns } from './metrics-catalog';
@@ -392,7 +393,7 @@ export async function getPlayerInsights(
 
   const [weights, goals] = await Promise.all([
     loadCoachWeightsForPlayer(sb, player.id).catch(() => ({})),
-    loadActiveGoals(player.id).catch(() => []),
+    loadActiveGoals(player.id).then((all) => goalsVisibleToCoach(all, ctx.team_id)).catch(() => []),
   ]);
   const ranked = await rankEvidenceInsights(rankable, weights, goals, sb);
   // CoachHelm Slice 0 (flag off by default): the same fold as the coach feed

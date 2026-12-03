@@ -128,7 +128,7 @@ describe('loadFileIntent (W-LNS-9)', () => {
 
 describe('loadFilePlan (W-LNS-1, W-LNS-5)', () => {
   const focus = { id: 'f1', title: 'Approach', status: 'active', created_at: '2026-10-01T12:00:00Z', started_at: '2026-10-02T12:00:00Z', updated_at: null, from_insight_id: 'ins-1', drill_ids: null };
-  const goal = (over: Partial<Goal>) => ({ id: 'g', title: 'g', player_id: 'p1', creator_role: 'coach', shared_with_coach: false, baseline_value: 1, target_value: 2, snapshots: [], origin_insight_id: null, ...over }) as Goal;
+  const goal = (over: Partial<Goal>) => ({ id: 'g', title: 'g', player_id: 'p1', team_id: 'team-1', creator_role: 'coach', shared_with_coach: false, baseline_value: 1, target_value: 2, snapshots: [], origin_insight_id: null, ...over }) as Goal;
 
   it('Shown reads the player feed only, at or after the focus was made', async () => {
     db.tables.golf_player_focus_areas = { data: [focus], error: null };
@@ -152,6 +152,14 @@ describe('loadFilePlan (W-LNS-1, W-LNS-5)', () => {
     const plan = await loadFilePlan(scope, 'America/New_York');
     expect(plan?.goal).toBeNull();
     expect(JSON.stringify(plan)).not.toContain('private-goal');
+  });
+
+  it('another team\'s goal never reaches this team\'s coach, even when a coach set it', async () => {
+    db.tables.golf_player_focus_areas = { data: [focus], error: null };
+    goals.active.mockResolvedValue([goal({ title: 'other-team-goal', team_id: 'team-2' }), goal({ title: 'other-team-shared', team_id: 'team-2', creator_role: 'player', shared_with_coach: true })]);
+    const plan = await loadFilePlan(scope, 'America/New_York');
+    expect(plan?.goal).toBeNull();
+    expect(JSON.stringify(plan)).not.toContain('other-team');
   });
 
   it('a shared player goal and a coach goal do, and the goal made from this read wins', async () => {

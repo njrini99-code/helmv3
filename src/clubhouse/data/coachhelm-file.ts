@@ -7,6 +7,7 @@ import { loadTeamFieldRounds } from '@/lib/coachhelm/v3/field-day/loader';
 import { readAttributionForPlayer } from '@/lib/coachhelm/v3/effectiveness/attribution-read';
 import { loadFocusAreaPracticeLogData } from '@/lib/coachhelm/focus-areas/practice-log-loader';
 import { loadActiveGoals, loadRecentlyAchievedGoals } from '@/lib/coachhelm/v3/goals/loader';
+import { goalsVisibleToCoach } from '@/lib/coachhelm/v3/goals/visibility';
 import type { PlayerStanding } from '@/lib/coachhelm/v3/standing/types';
 import type { Goal } from '@/lib/coachhelm/v3/goals/types';
 import { loadPlayerHelmGate, loadProposals, playerTeam, roundsToGo, topInsights } from './coachhelm';
@@ -104,10 +105,10 @@ export async function loadFilePlan(scope: ChCoachPlayerScope, zone: string): Pro
   }
 }
 
-/** A goal the coach may see: coach-made or shared (RLS `goals_coach_view`), never a player's private one (lenses PR 0). */
+/** A goal the coach may see: this team's, coach-made or shared (RLS `goals_coach_view`), never a player's private one (lenses PR 0) or another team's. */
 async function fileGoal(scope: ChCoachPlayerScope, row: { from_insight_id: string | null } | null): Promise<Goal | null> {
   const [active, done] = await Promise.all([loadActiveGoals(scope.playerId), loadRecentlyAchievedGoals(scope.playerId)]);
-  const mine = [...active, ...done].filter((g) => g.player_id === scope.playerId && (g.creator_role === 'coach' || g.shared_with_coach));
+  const mine = goalsVisibleToCoach([...active, ...done], scope.teamId).filter((g) => g.player_id === scope.playerId);
   return mine.find((g) => row?.from_insight_id && g.origin_insight_id === row.from_insight_id) ?? mine[0] ?? null;
 }
 
