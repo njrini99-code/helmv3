@@ -1,8 +1,8 @@
 'use client';
 
 import { useLayoutEffect, useRef } from 'react';
-import { chSpringCurve } from '../lib/motion';
-import { useChReducedMotion } from '../lib/reduced-motion';
+import { CH_EASE_OUT, CH_FADE_MS, chSpringCurve } from '../lib/motion';
+import { useChMotionMode } from '../lib/reduced-motion';
 
 /**
  * The sidebar's selected plate as one object that glides (owner, 2026-10-07: "super duper premium" motion; CH-1613).
@@ -12,11 +12,14 @@ import { useChReducedMotion } from '../lib/reduced-motion';
  * it is going; toward a row too near to stop at from that speed it starts slower, so it never passes the row (the
  * spring is sampled into Web Animations keyframes, so it needs no animation library in the shell).
  * Until this has measured, and wherever script never runs, each row draws its own plate as before (`.ch-nav--plate`
- * hands the drawing over), in one frame with no fade (`data-ch-plate-first`). Reduced motion and Animations off jump.
+ * hands the drawing over), in one frame with no fade (`data-ch-plate-first`). Under Reduce Motion nothing travels: the
+ * plate is placed on the new row and fades in there over the quick beat, 180 ms (3.11; motion audit 2026-12-03, it
+ * jumped); with Animations off it is placed at once.
  */
 export function NavPlate() {
   const ref = useRef<HTMLSpanElement>(null);
-  const reduced = useChReducedMotion();
+  const mode = useChMotionMode();
+  const reduced = mode !== 'full';
 
   useLayoutEffect(() => {
     const plate = ref.current;
@@ -57,6 +60,10 @@ export function NavPlate() {
         glide = { anim: plate.animate(frames, { duration: curve.ms, easing: 'linear' }), from: now.y, to: to.y, at: performance.now(), ms: curve.ms, ease: curve.ease };
       }
       previous?.anim.cancel();
+      // Reduce Motion: no travel, a fade on the new row (opacity only), from where any fade in flight had it.
+      if (travel && placed && mode === 'fade' && typeof plate.animate === 'function' && (Math.abs(to.y - now.y) >= 0.5 || Math.abs(to.x - rest.x) >= 0.5)) {
+        plate.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CH_FADE_MS, easing: `cubic-bezier(${CH_EASE_OUT.join(', ')})` });
+      }
       plate.style.width = `${r.width}px`;
       plate.style.height = `${r.height}px`;
       plate.style.transform = at(to.y);
@@ -87,7 +94,7 @@ export function NavPlate() {
       glide?.anim.cancel();
       nav.classList.remove('ch-nav--plate');
     };
-  }, [reduced]);
+  }, [reduced, mode]);
 
   return <span ref={ref} className="ch-nav__plate" aria-hidden="true" />;
 }

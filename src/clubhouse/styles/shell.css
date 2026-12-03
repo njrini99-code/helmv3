@@ -2673,9 +2673,10 @@ html[data-ch-ua-pop] .ch-pscreen::after {
     left: 0;
     z-index: calc(var(--ch-z-sticky) - 1);
     display: block;
-    height: 180px;
+    /* PULL_MAX in PullToRefresh.tsx: the most the page ever comes down (motion audit 2026-12-03, B7). */
+    height: 120px;
     background: var(--ch-phone-bar-bg);
-    translate: 0 -180px;
+    translate: 0 -120px;
     visibility: hidden;
     pointer-events: none;
   }
