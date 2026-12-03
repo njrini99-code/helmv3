@@ -2246,7 +2246,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 160423 | CH-16390 | 04 Empty | `PLAYER_NO_TOURNAMENTS_IN_THE_SEASON` | implemented | Player: no tournaments in the season (the read worked) |
 | 160424 | CH-16391 | 04 Empty | `PLAYER_EVENT_THE_EVENT_HAS_NO_ROUNDS` | implemented | Player event: the event has no rounds yet |
 | 160425 | CH-16392 | 04 Empty | `PLAYER_EVENT_THE_COACH_HAS_SHARED_NOTHING` | implemented | Player event: the coach has shared nothing |
-| 160426 | CH-16393 | 04 Empty | `PLAYER_EVENT_THE_TEAMS_RESULT_IS_NOT` | implemented | Player event: the team’s result is not on the player’s page (teammates’ scores and the lineup are the coach’s until held file 4) |
+| 160426 | CH-16393 | 04 Empty | `PLAYER_EVENT_THE_TEAMS_RESULT_IS_NOT` | deprecated | Retired 2026-12-03: the team’s result is the coach’s (D-85). Player event: a "Team results" section that only ever said the result was elsewhere, even with every round final |
 | 160480 | CH-16380 | 04 Empty | `IMPORT_RESULTS_NONE_OF_OUR_PLAYERS_ARE` | implemented | Import results: none of our players are in the file, or the file has team scores only |
 | 160481 | CH-16381 | 04 Empty | `ENTER_HOLES_NO_GRID_FOR_THE_ROUND` | implemented | Enter holes: no grid for the round (the course has no hole pars, no one is in the round) |
 | 160482 | CH-16382 | 04 Empty | `LINEUP_BUILDER_THE_LINEUPS_LOCK_TIME_HAS` | implemented | Lineup builder: the lineup's lock time has passed and it is not locked (launch readiness F-05; nothing locks it at that time) |

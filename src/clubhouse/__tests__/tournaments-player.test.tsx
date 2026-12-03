@@ -23,8 +23,9 @@ afterEach(cleanup);
 /**
  * The player’s Tournaments (P016, 5.11). Catalog: CH-16201 and CH-16401 (page states), CH-16290 (the events didn’t load),
  * CH-16291 (the coach’s notes didn’t load), CH-16292 (the reflection didn’t load), CH-16390 (no tournaments yet), CH-16391
- * (no rounds set yet), CH-16392 (nothing shared yet), CH-16393 (the team’s result is not shown here), CH-16092 (the
- * reflection fails to save). The fixture is Jonah: the list, and Oakmont (played, a shared note, a saved reflection).
+ * (no rounds set yet), CH-16392 (nothing shared yet), CH-16092 (the reflection fails to save). CH-16393 (the team’s result
+ * promised here) is retired: the page has no Team results section. The fixture is Jonah: the list, and Oakmont (played, a
+ * shared note, a saved reflection).
  */
 const fx = tourFixture('ready').player;
 const oakmont = fx.events.e33!;
@@ -140,7 +141,21 @@ describe('PlayerEvent, an event', () => {
     const scored = oakmont.event!.event.playerRounds.find((p) => p.total != null);
     if (scored) expect(c.querySelector(`[data-ch-round="${scored.roundNumber}"]`)?.textContent).toContain(String(scored.total));
     expect(c.querySelector('.ch-tour-pl-note')?.textContent).toContain('Par 3 club selection');
-    expect(c.querySelector('[data-ch-code="CH-16393"]')).not.toBeNull();
+  });
+
+  it('has no Team results section (CH-16393 retired): the team’s result is the coach’s to read, final or not', () => {
+    // Complete (every round final, the one case the old line promised results for) and still being played.
+    for (const status of ['complete', 'live'] as const) {
+      const c = draw({ ...oakmont, event: { ...oakmont.event!, event: { ...oakmont.event!.event, status } } });
+      expect(c.querySelector('#ch-tour-pl-results')).toBeNull();
+      expect(c.querySelector('[data-ch-code="CH-16393"]')).toBeNull();
+      expect(within(c).queryByRole('heading', { name: 'Team results' })).toBeNull();
+      expect(c.textContent).not.toMatch(/Team scores show here|on your coach’s page for now/);
+      // The player's own rounds and their coach's notes are still drawn.
+      expect(c.querySelectorAll('.ch-tour-pl-round')).toHaveLength(oakmont.event!.event.rounds.length);
+      expect(c.querySelector('.ch-tour-pl-note')).not.toBeNull();
+      cleanup();
+    }
   });
 
   it('draws the reveal when it is open to the player, and a plain line when it is not', () => {

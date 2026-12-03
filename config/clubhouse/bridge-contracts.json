@@ -22718,8 +22718,8 @@
     "item": 26,
     "name": "PLAYER_EVENT_THE_TEAMS_RESULT_IS_NOT",
     "chCode": "CH-16393",
-    "meaning": "Player event: the team’s result is not on the player’s page (teammates’ scores and the lineup are the coach’s until held file 4)",
-    "status": "implemented",
+    "meaning": "Retired 2026-12-03: the team’s result is the coach’s (D-85). Player event: a \"Team results\" section that only ever said the result was elsewhere, even with every round final",
+    "status": "deprecated",
     "catalog": "docs/clubhouse/catalog/tournaments.md"
   },
   {

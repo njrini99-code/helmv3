@@ -12,11 +12,17 @@
  * this session.
  *
  * Renders null; it's a pure side-effect leaf, the same pattern as
- * DemoEnterTracker (see that file's header for why this lives in the client
- * shell rather than the server layout).
+ * DemoEnterTracker.
+ *
+ * WHO GETS IT: ClubhouseFrame mounts this only when the signed-in account is
+ * the shared demo coach (`shell.demo`, which the dashboard layout sets from
+ * `user_metadata.is_demo` or the demo email, as the middleware tells it).
+ * `?demo=1` alone is a link anyone can open, so it never arms this for a real
+ * account. For any other account the frame calls endDemoTour() instead, so a
+ * tour flag left in the tab by an earlier demo visit doesn't outlive it.
  *
  * MOUNT ORDER: this must render BEFORE <DemoEnterTracker /> in
- * FairwayDashboardShell. DemoEnterTracker strips `?demo=1` from the URL via
+ * ClubhouseFrame. DemoEnterTracker strips `?demo=1` from the URL via
  * router.replace() in its own mount effect; React fires sibling effects in
  * JSX declaration order, so mounting first here guarantees
  * `window.location.search` still contains `demo=1` when this effect reads it.
@@ -74,6 +80,19 @@ function writeSessionFlag(key: string, value: string): void {
   } catch {
     // Non-fatal: worst case the nudge can re-arm on the next render this
     // session in a browser that blocks sessionStorage entirely.
+  }
+}
+
+/**
+ * Ends this tab's demo tour: the flag a demo landing set stops re-arming the
+ * nudge. ClubhouseFrame calls it whenever the signed-in account is not the
+ * demo coach (a real account signed in after a demo visit, in the same tab).
+ */
+export function endDemoTour(): void {
+  try {
+    window.sessionStorage.removeItem(DEMO_TOUR_STORAGE_KEY);
+  } catch {
+    // Storage-disabled browsers never kept the flag.
   }
 }
 
