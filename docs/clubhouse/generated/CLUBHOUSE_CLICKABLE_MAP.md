@@ -1868,11 +1868,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/Ask.tsx`
 
-- CTL-P013-012 534 `button` "Chats" (button, onClick) CH-13820
-- CTL-P013-013 544 `PhoneIconAction` "Chat settings" (onClick) CH-13820
-- CTL-P013-014 545 `PhoneIconAction` "New chat" (onClick) CH-13820
-- CTL-P013-015 582 `button` "Show chats" (button, onClick) CH-13820
-- CTL-P013-016 588 `button` "New chat" (button, onClick) CH-13820
+- CTL-P013-012 535 `button` "Chats" (button, onClick) CH-13820
+- CTL-P013-013 545 `PhoneIconAction` "Chat settings" (onClick) CH-13820
+- CTL-P013-014 546 `PhoneIconAction` "New chat" (onClick) CH-13820
+- CTL-P013-015 583 `button` "Show chats" (button, onClick) CH-13820
+- CTL-P013-016 589 `button` "New chat" (button, onClick) CH-13820
 
 ### `src/clubhouse/screens/coachhelm/chat/Composer.tsx`
 
@@ -1898,14 +1898,14 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/History.tsx`
 
-- CTL-P013-025 105 `Button` "New chat" (button, onClick) CH-13323
-- CTL-P013-026 141 `Link` "{title}" (link, onClick, href)
-- CTL-P013-303 164 `button` "Options for {title}" (button)
-- CTL-P013-027 194 `button` "Hide chats" (button, onClick) CH-13820
-- CTL-P013-028 199 `button` "New chat" (button, onClick) CH-13820
-- CTL-P013-029 225 `dialog` "{retainContent}" (onClick) CH-13822
-- CTL-P013-030 242 `aside` "Chats" (onPointerDown) CH-13822
-- CTL-P013-031 248 `button` "New chat" (button, onClick) CH-13822
+- CTL-P013-025 127 `Button` "New chat" (button, onClick) CH-13323
+- CTL-P013-026 164 `Link` "{title}" (link, onClick, href)
+- CTL-P013-303 199 `button` "Options for {title}" (button)
+- CTL-P013-027 229 `button` "Hide chats" (button, onClick) CH-13820
+- CTL-P013-028 234 `button` "New chat" (button, onClick) CH-13820
+- CTL-P013-029 260 `dialog` "{retainContent}" (onClick) CH-13822
+- CTL-P013-030 278 `aside` "Chats New chat" (onPointerDown) CH-13822
+- CTL-P013-031 284 `button` "New chat" (button, onClick) CH-13822
 
 ### `src/clubhouse/screens/coachhelm/chat/Home.tsx`
 
@@ -2356,11 +2356,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/views/Standing.tsx`
 
-- CTL-P013-292 53 `Link` "Open the read" (link, href)
-- CTL-P013-293 152 `OpenRead` "Open the read (ledger)" (href)
-- CTL-P013-294 257 `button` "Because {length} {pluralWord}" (button, onClick)
-- CTL-P013-295 269 `a` "{title}" (link, href)
-- CTL-P013-296 396 `Button` "{label}" (button, href) CH-13370
+- CTL-P013-292 56 `Link` "Open the read" (link, href)
+- CTL-P013-293 155 `OpenRead` "Open the read (ledger)" (href)
+- CTL-P013-294 261 `button` "Because {length} {pluralWord}" (button, onClick)
+- CTL-P013-295 273 `a` "{title}" (link, href)
+- CTL-P013-296 404 `Button` "{label}" (button, href) CH-13370
 
 ### `src/clubhouse/screens/coachhelm/views/TeamReads.tsx`
 
