@@ -172,6 +172,17 @@ describe('readCorrections (the loader)', () => {
     expect((client as unknown as { from: ReturnType<typeof vi.fn> }).from).not.toHaveBeenCalled();
   });
 
+  it('says the answers did not load (onFail) when the read fails, and says nothing when the flag is off or the table is missing (S8)', async () => {
+    const failed = vi.fn();
+    expect(await readCorrections(sb({ data: null, error: { code: 'XX000', message: 'down' } }), { role: 'coach', teamIds: ['t-1'], reads, onFail: failed })).toBeNull();
+    expect(failed).toHaveBeenCalledTimes(1);
+    const quiet = vi.fn();
+    await readCorrections(sb({ data: null, error: { code: '42P01' } }), { role: 'coach', teamIds: ['t-1'], reads, onFail: quiet });
+    flagOn.value = false;
+    await readCorrections(sb({ data: [], error: null }), { role: 'coach', teamIds: ['t-1'], reads, onFail: quiet });
+    expect(quiet).not.toHaveBeenCalled();
+  });
+
   it('hides the chips when the held table is missing, without throwing', async () => {
     for (const code of ['42P01', 'PGRST205']) {
       expect(await readCorrections(sb({ data: null, error: { code } }), { role: 'coach', teamIds: ['t-1'], reads })).toBeNull();

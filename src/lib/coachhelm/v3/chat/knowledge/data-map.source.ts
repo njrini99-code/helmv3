@@ -53,7 +53,7 @@ export const THINGS: readonly MapThing[] = [
     name: 'Rounds',
     means: 'One per round a player posted: the day, the kind, 9 or 18 holes, the course and tees, score, to par, putts, greens, fairways, penalties, and strokes gained in total and by area.',
     readers: ['get_player_stats', 'get_rounds', 'get_round', 'get_season'],
-    backing: ['golf_rounds', 'golf_round_stats_cache'],
+    backing: ['golf_rounds'],
     player: { means: 'Your rounds: the day, the kind, the course, score, to par, putts, greens, fairways and strokes gained.', readers: ['get_player_stats', 'get_rounds', 'get_round', 'get_season'] },
   },
   {
@@ -80,11 +80,11 @@ export const THINGS: readonly MapThing[] = [
     backing: ['golf_courses', 'golf_course_tees', 'golf_course_tee_holes'],
   },
   {
-    id: 'career',
-    name: 'Career figures and standing',
-    means: 'Stored lifetime figures for each player over every completed round, practice included, and where the player stands against the team and their level. Not a window and not the Stats page: never quote one as a recent figure or as the team average.',
+    id: 'standing',
+    name: 'Standing',
+    means: 'Where each player stands against the team and their level, lifetime. Not a window and not the Stats page: never quote one as a recent figure or as the team average. For a recent or career figure use get_player_stats or get_team_stats.',
     readers: ['query_team_data'],
-    backing: ['golf_player_stats_cache', 'golf_player_standing'],
+    backing: ['golf_player_standing'],
   },
   {
     id: 'schedule',
@@ -171,8 +171,6 @@ export const NOT_DATA_READERS: readonly string[] = ['summarise_data', 'show_visu
 /** One line on each allowlisted table: what a row is and the caution that matters. A table added to the allowlist without a line here does not compile. */
 export const QUERY_TABLE_NOTES: Record<TeamQueryTable, string> = {
   golf_rounds: 'one row per round. round_date is a calendar day and a player can have several rounds on one day. An empty column means not recorded.',
-  golf_round_stats_cache: 'one row per round with its counted figures (birdies, three-putts, scrambles). Order by the round, never by updated_at.',
-  golf_player_stats_cache: 'one row per player: lifetime figures over every completed round, practice included. Not a window.',
   golf_player_standing: 'one row per player and metric: lifetime value, team average and level average. Not the Stats page\'s team average.',
   golf_goals: 'one row per goal; baseline, current and target are in the unit of its metric.',
   golf_player_focus_areas: 'one row per focus area.',

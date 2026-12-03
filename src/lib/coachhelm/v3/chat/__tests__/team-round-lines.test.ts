@@ -167,8 +167,14 @@ describe('query_team_data keeps its place, units and an honest cut', () => {
   });
 
   it('carries units on a typed table’s rows', async () => {
-    const { sb } = pgrst({ golf_player_stats_cache: { rows: [{ player_id: 'p1', approach_proximity_average: 15.3, gir_percentage: 61.2, trend_direction: 'stable', updated_at: '2026-11-01T00:00:00Z' }] } });
-    const e = await queryTeamData(sb, ctx, parse({ table: 'golf_player_stats_cache', columns: ['approach_proximity_average', 'gir_percentage', 'trend_direction'] }), on);
-    expect((e.detail as { units: object }).units).toEqual({ approach_proximity_average: 'feet', gir_percentage: 'percent' });
+    const { sb } = pgrst({ golf_player_standing: { rows: [{ player_id: 'p1', metric_id: 'gir_percentage', level_pct: 61, team_pct: 70, computed_at: '2026-11-01T00:00:00Z' }] } });
+    const e = await queryTeamData(sb, ctx, parse({ table: 'golf_player_standing', columns: ['level_pct', 'team_pct'] }), on);
+    expect((e.detail as { units: object }).units).toEqual({ level_pct: 'percentile', team_pct: 'percentile' });
+  });
+
+  it('does not accept the stats caches as a table: they are not on the allowlist (audit C1)', () => {
+    for (const table of ['golf_player_stats_cache', 'golf_round_stats_cache']) {
+      expect(() => parse({ table, columns: ['updated_at'] })).toThrow();
+    }
   });
 });

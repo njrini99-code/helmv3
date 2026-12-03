@@ -4356,6 +4356,14 @@
         "definedIn": "supabase/migrations/20261025070100_golf_class_blocks_functions.sql"
       },
       {
+        "id": "golf_coachhelm_adjust_budget",
+        "definedIn": "supabase/migrations/20261202150000_coachhelm_budget_atomic.sql"
+      },
+      {
+        "id": "golf_coachhelm_reserve_budget",
+        "definedIn": "supabase/migrations/20261202150000_coachhelm_budget_atomic.sql"
+      },
+      {
         "id": "golf_coachhelm_shown_reads",
         "definedIn": "supabase/migrations/20261115141500_golf_coachhelm_shown_reads_seen_only.sql"
       },
@@ -22059,6 +22067,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/lib/coachhelm/v3/chat/turn-error.ts",
+          "anchor": "src/lib/admin/provider-fault"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/visuals/miss-compass-flag.ts",
           "anchor": "src/lib/flags/is-enabled"
         },
@@ -23610,6 +23623,11 @@
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/team-reads.ts",
           "anchor": "src/lib/golf/timezone"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/coachhelm/v3/corrections/snooze.ts",
+          "anchor": "src/lib/golf/round-countable"
         },
         {
           "kind": "import_graph",

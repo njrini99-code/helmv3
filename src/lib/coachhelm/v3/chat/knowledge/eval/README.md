@@ -4,9 +4,9 @@
 reads golf figures the way a coach's analyst would. They complement the data questions in
 `scripts/coachhelm/ask-eval.mjs`, which check that figures are right; these check meaning, direction and caution.
 
-Nothing here calls a model. `index.ts` only loads and compiles the file, and `../__tests__/eval.test.ts` checks it.
+Nothing in this folder calls a model. `index.ts` only loads and compiles the file, and `../__tests__/eval.test.ts` checks it; `scripts/coachhelm/ask-eval.mjs` is what asks the questions.
 
-## Shape (the harness's own, so `ask-eval.mjs` can run it later)
+## Shape (the harness's own, which `ask-eval.mjs` runs)
 
 Each question: `id`, `area`, `viewer` (`coach` or `player`), `ask`, `readers`, `facts`, `forbid`, `note`.
 
@@ -33,13 +33,24 @@ Each question: `id`, `area`, `viewer` (`coach` or `player`), `ask`, `readers`, `
   `sentenceCount` these limits mean.
 - Placeholders `{player}`, `{player2}`, `{new_player}`, `{no_shots_player}`, `{teammate}` are filled from the staging roster.
 
-## To run it later
+## How to run it
 
-In `ask-eval.mjs`, after the roster is read: load the JSON, fill the placeholders, turn each `re` into
-`new RegExp(re, flags)` and each `forbid.pattern` into the shared pattern, and append to `QUESTIONS`. Two scoring
-rules the data questions do not have: the `tour_figure_from_memory` pattern is skipped when the turn called
-`get_reference` (the figure was read, not remembered), and `readers` is scored against the turn's tool calls.
-Run it against staging only, with the owner's approval of the spend.
+`scripts/coachhelm/ask-eval.mjs` already loads this file (`--set golf-sense`, or `all` for these and the data questions):
+it fills the placeholders from the staging roster, builds each `re` and `forbid.pattern`, and scores `readers` against the
+turn's tool calls. The two rules the data questions do not have are in `ask-eval-score.mjs`: the
+`tour_figure_from_memory` pattern is skipped when the turn called `get_reference` (the figure was read, not remembered),
+and `readers` is scored against the turn's tool calls.
+
+    node scripts/coachhelm/ask-eval.mjs --list                       # the ids, free
+    node scripts/coachhelm/ask-eval.mjs --env-file <staging env>     # dry run: the plan and a cost estimate, no model call
+    node scripts/coachhelm/ask-eval.mjs --apply --require-features \
+      --env-file <staging env> --server-log <dev server log> --out ~/helm-audit-runs/<date>-coachhelm-eval/report.md
+
+Always with `--require-features`: a turn the API only accepted after it gave up a request feature did not run as
+configured, and its score says nothing. The script refuses any project but staging (`ybmwektreyrwjscxlogv`), needs the
+dev server running on the staging env with CoachHelm on for the demo team and a daily budget that covers the run, and
+stops at `--max-usd` (default 25). `--apply` is a live spend: it needs the owner's approval, every time. The last result
+and the rule for when to run it are in `memory/features/coachhelm-ai.md`, section "Answer quality".
 
 ## Loosened after the first full run (11 Nov 2026)
 

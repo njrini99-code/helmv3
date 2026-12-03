@@ -41,9 +41,6 @@ const SG_SIGN = 'Positive gains strokes on the baseline; negative loses strokes 
 const SG_BASELINE = 'strokes gained against Tour level for the team (the men’s Tour baseline for a men’s team, the women’s baseline for a women’s team)';
 const NO_DETAIL = 'the round has no hole-by-hole detail (a total-only round), or it is not finished';
 const SG_NULL = 'the round has no hole or shot detail to compute it from (a total-only round) or is not finished';
-const WRITTEN_BY_CACHE = 'Recomputed from the player’s completed rounds.';
-/** The cache as it works in production today. The countable-round rule (migration 20260924120000, owner decision OD-01) is written but pending owner apply, so none of its filtering is live. */
-const CACHE_TODAY = 'Today the cache counts every completed round; the countable-round rule that would leave out an implausible one is pending owner apply.';
 
 type ColumnsOf<T extends TeamQueryTable> = (typeof TEAM_QUERY_TABLES)[T]['columns'][number];
 type TableDictionary = { [T in TeamQueryTable]: { [C in ColumnsOf<T>]: ColumnNote } };
@@ -77,78 +74,6 @@ export const DATA_DICTIONARY = {
     course_rating: c('rating', 'The USGA course rating of the tees played. A rating, not strokes the player took.', { null_when: 'no course was picked' }),
     course_slope: c('rating', 'The USGA slope rating of the tees played (55 to 155 on a real card).', { null_when: 'no course was picked' }),
     weather_conditions: c('text', 'A weather description, as entered. Its format is not fixed.', { null_when: 'not entered' }),
-  },
-  golf_round_stats_cache: {
-    round_id: ID,
-    total_score: c('strokes', 'Gross strokes (the round’s total, from the holes when both nines exist).', { sign: 'Lower is better.' }),
-    score_to_par: c('to_par', 'Strokes over (+) or under (-) par.', { sign: 'Negative is under par and better.' }),
-    front_nine: c('strokes', 'Strokes on holes 1 to 9 (summed from the holes when the round does not state it).'),
-    back_nine: c('strokes', 'Strokes on holes 10 to 18.'),
-    total_putts: c('count', 'Putts in the round.'),
-    one_putts: c('count', 'Holes holed with exactly one putt.'),
-    three_putts: c('count', 'Holes with three or more putts (the column is named for three; it counts three or more).', { sign: 'Fewer is better.', null_when: 'It reads 0 for a round whose holes have no putts entered. That is not recorded, not no three-putts: look at total_putts, which is 0 or empty then.' }),
-    greens_hit: c('count', 'Greens hit in regulation.'),
-    greens_total: c('count', 'Holes with a score, the most greens that could have been hit.'),
-    fairways_hit: c('count', 'Fairways hit.'),
-    fairways_total: c('count', 'Par 4 and 5 holes with a tee result.'),
-    penalty_strokes: c('count', 'Penalty strokes.'),
-    eagles: c('count', 'Holes scored two under par or better.'),
-    birdies: c('count', 'Holes scored one under par.'),
-    pars: c('count', 'Holes scored at par.'),
-    bogeys: c('count', 'Holes scored one over par.'),
-    double_bogeys: c('count', 'Holes scored two over par.'),
-    triple_plus: c('count', 'Holes scored three or more over par.'),
-    scramble_attempts: c('count', 'Holes where the green was missed in regulation or a greenside bunker was visited, each hole once.'),
-    scrambles_converted: c('count', 'Of those, the holes saved for par or better after the miss, or with a sand save at any score.'),
-    sand_attempts: c('count', 'Holes with a shot from a greenside bunker, each hole once.'),
-    sand_saves: c('count', 'Of those, the holes finished in two strokes or fewer from the bunker, whatever the score (the Tour rule).'),
-    driving_distance_avg: c('yards', 'Average tee-shot distance on par 4 and 5 holes in the round (shot distances are stored in yards).', { null_when: 'no tee shots were tracked for the round' }),
-    strokes_gained_total: c('strokes', `Total ${SG_BASELINE}.`, { sign: SG_SIGN, null_when: SG_NULL }),
-    strokes_gained_tee: c('strokes', `Off the tee: ${SG_BASELINE}.`, { sign: SG_SIGN, null_when: SG_NULL }),
-    strokes_gained_approach: c('strokes', `Approach: ${SG_BASELINE}.`, { sign: SG_SIGN, null_when: SG_NULL }),
-    strokes_gained_around_green: c('strokes', `Around the green: ${SG_BASELINE}.`, { sign: SG_SIGN, null_when: SG_NULL }),
-    strokes_gained_putting: c('strokes', `Putting: ${SG_BASELINE}.`, { sign: SG_SIGN, null_when: SG_NULL }),
-    updated_at: c('time', 'When this row was last recomputed. It is NOT the day the round was played: do not order or filter rounds by it; use golf_rounds.round_date or the round_lines source.'),
-  },
-  golf_player_stats_cache: {
-    rounds_played: c('count', `Completed rounds that have a stat line, every one of them: a total-only round and an implausible one (a 37-stroke 18-hole round) count too. ${CACHE_TODAY}`),
-    rounds_this_season: c('count', 'The same count of stat-line rounds since 1 August (the season start the cache uses).'),
-    scoring_average: c('strokes', `Average gross score over completed 18-hole rounds that have a total. Practice rounds are included (no round-type filter) and so is an implausible round. ${CACHE_TODAY}`, { sign: 'Lower is better.', null_when: 'no 18-hole round yet' }),
-    scoring_average_vs_par: c('to_par', `Average strokes over par per completed 18-hole round. ${CACHE_TODAY}`, { sign: 'Negative is under par and better.' }),
-    last_5_average: c('strokes', 'Average score of the last five completed 18-hole rounds (by date, practice included).', { sign: 'Lower is better.', null_when: 'fewer than five rounds' }),
-    last_10_average: c('strokes', 'Average score of the last ten completed 18-hole rounds (by date, practice included).', { sign: 'Lower is better.', null_when: 'fewer than ten rounds' }),
-    best_round: c('strokes', `Lowest score of any completed round, scaled to 18 holes (a 9-hole score is doubled). An implausible round can sit here. ${CACHE_TODAY}`, { sign: 'Lower is better.' }),
-    worst_round: c('strokes', `Highest score of any completed round, scaled to 18 holes (a 9-hole score is doubled). ${CACHE_TODAY}`),
-    par3_average: c('strokes', 'Average strokes on a par 3 hole (about 3, not a to-par figure).'),
-    par4_average: c('strokes', 'Average strokes on a par 4 hole (about 4, not a to-par figure).'),
-    par5_average: c('strokes', 'Average strokes on a par 5 hole (about 5, not a to-par figure).'),
-    gir_percentage: c('percent', 'Greens hit in regulation over greens possible, 0 to 100.', { sign: 'Higher is better.' }),
-    driving_accuracy_percentage: c('percent', 'Fairways hit over fairways in play, 0 to 100.', { sign: 'Higher is better.' }),
-    driving_distance_average: c('yards', 'Average tee-shot distance in yards on par 4 and 5 holes, completed rounds.', { null_when: 'no tee shots tracked' }),
-    putts_per_round: c('count', `Putts on stat-line rounds, divided by the holes of every completed round and multiplied by 18. A completed round with no stat line adds holes and no putts, so it can read low. ${CACHE_TODAY}`, { sign: 'Lower is better.' }),
-    putts_per_gir: c('count', 'Putts on holes where the green was hit in regulation. Whether this is per green or per round is not shown in the code read.', { sign: 'Lower is better.', null_when: 'unknown' }),
-    one_putt_percentage: c('percent', `One-putt holes over the holes of every completed round, 0 to 100 (the same denominator as putts per round). ${CACHE_TODAY}`, { sign: 'Higher is better.' }),
-    three_putt_percentage: c('percent', `Holes with three or more putts over the holes of every completed round, 0 to 100 (the same denominator as putts per round). ${CACHE_TODAY}`, { sign: 'Lower is better.' }),
-    scrambling_percentage: c('percent', 'Share of scramble chances (missed greens and greenside bunkers, each hole once) saved for par or better or with a sand save, 0 to 100. Sand saves count here and as their own stat.', { sign: 'Higher is better.' }),
-    sand_save_percentage: c('percent', 'Share of greenside bunker holes finished in two strokes or fewer from the bunker, whatever the score, 0 to 100.', { sign: 'Higher is better.' }),
-    penalty_strokes_per_round: c('count', `Penalty strokes on stat-line rounds over the holes of every completed round, times 18. ${CACHE_TODAY}`, { sign: 'Lower is better.' }),
-    sg_total_per_round: c('strokes', `Total ${SG_BASELINE}, per round.`, { sign: SG_SIGN }),
-    sg_tee_per_round: c('strokes', `Off the tee: ${SG_BASELINE}, per round.`, { sign: SG_SIGN }),
-    sg_approach_per_round: c('strokes', `Approach: ${SG_BASELINE}, per round.`, { sign: SG_SIGN }),
-    sg_around_green_per_round: c('strokes', `Around the green: ${SG_BASELINE}, per round.`, { sign: SG_SIGN }),
-    sg_putting_per_round: c('strokes', `Putting: ${SG_BASELINE}, per round.`, { sign: SG_SIGN }),
-    putt_make_pct_0_3ft: c('percent', 'Share of putts holed from 0 to 3 feet, 0 to 100 (putt distances are stored in feet).', { sign: 'Higher is better.', null_when: 'no putts tracked in the band' }),
-    putt_make_pct_3_5ft: c('percent', 'Share of putts holed from 3 to 5 feet, 0 to 100.', { sign: 'Higher is better.', null_when: 'no putts tracked in the band' }),
-    putt_make_pct_5_10ft: c('percent', 'Share of putts holed from 5 to 10 feet, 0 to 100.', { sign: 'Higher is better.', null_when: 'no putts tracked in the band' }),
-    putt_make_pct_10_15ft: c('percent', 'Share of putts holed from 10 to 15 feet, 0 to 100.', { sign: 'Higher is better.', null_when: 'no putts tracked in the band' }),
-    putt_make_pct_15_25ft: c('percent', 'Share of putts holed from 15 to 25 feet, 0 to 100.', { sign: 'Higher is better.', null_when: 'no putts tracked in the band' }),
-    putt_make_pct_25_plus_ft: c('percent', 'Share of putts holed from 25 feet and out, 0 to 100.', { sign: 'Higher is better.', null_when: 'no putts tracked in the band' }),
-    approach_proximity_average: c('feet', 'Average finish distance from the hole of approach shots that found the green, in feet; a holed approach counts 0 and a miss off the green is not counted.', { sign: 'Lower is better.', null_when: 'no on-green approaches tracked' }),
-    trend_direction: c('code', 'Whether scoring is moving: improving, stable or declining, from the last five rounds against the five before.', { values: 'improving, stable, declining (stable when there are too few rounds)' }),
-    improvement_trend: c('strokes', 'The five completed 18-hole rounds before the last five, average score minus the last five’s average score.', { sign: 'Positive means the last five were lower (better); negative means they were higher (worse).', null_when: 'fewer than ten rounds' }),
-    first_round_date: c('date', 'Date of the earliest completed round.'),
-    last_round_date: c('date', 'Date of the latest completed round.'),
-    updated_at: c('time', `When the cache was last recomputed. ${WRITTEN_BY_CACHE}`),
   },
   golf_player_standing: {
     metric_id: c('code', 'The metric this row ranks (the benchmark metric names, such as gir_pct or sg_putting).'),
@@ -345,7 +270,8 @@ export const ROUND_LINES_COLUMNS = [
 export type RoundLinesColumn = (typeof ROUND_LINES_COLUMNS)[number];
 
 const rounds = DATA_DICTIONARY.golf_rounds;
-const cache = DATA_DICTIONARY.golf_round_stats_cache;
+/** The per-round stat line (`golf_round_stats_cache`) is not readable through `query_team_data`; `round_lines` joins it in, and this is the one column of it that source documents. */
+const THREE_PUTTS_NOTE = c('count', 'Holes with three or more putts (the column is named for three; it counts three or more).', { sign: 'Fewer is better.', null_when: 'It reads 0 for a round whose holes have no putts entered. That is not recorded, not no three-putts: look at total_putts, which is 0 or empty then.' });
 export const ROUND_LINES_DICTIONARY: { [C in RoundLinesColumn]: ColumnNote } = {
   round_date: rounds.round_date,
   course_name: rounds.course_name,
@@ -355,7 +281,7 @@ export const ROUND_LINES_DICTIONARY: { [C in RoundLinesColumn]: ColumnNote } = {
   total_score: rounds.total_score,
   score_to_par: rounds.score_to_par,
   total_putts: { ...rounds.total_putts, means: 'Putts in the round (the round’s own figure, else the stat line’s). Empty, never 0, when no putts were recorded.', null_when: 'no putts were recorded for the round' },
-  three_putts: { ...cache.three_putts, means: 'Holes with three or more putts in the round. Empty (never 0) when the round has no putts recorded: the stat line writes 0 for it, and round_lines reads that as not recorded.', null_when: 'the round has no putts recorded, or no stat line' },
+  three_putts: { ...THREE_PUTTS_NOTE, means: 'Holes with three or more putts in the round. Empty (never 0) when the round has no putts recorded: the stat line writes 0 for it, and round_lines reads that as not recorded.', null_when: 'the round has no putts recorded, or no stat line' },
   total_gir: { ...rounds.total_gir, means: 'Greens hit in regulation (the round’s own figure, else the stat line’s).' },
   total_gir_possible: rounds.total_gir_possible,
   total_fairways_hit: rounds.total_fairways_hit,
@@ -375,10 +301,9 @@ export const DATA_QUIRKS: readonly string[] = [
   'A player can have several rounds on one day (a practice round and a tournament round, or two qualifier rounds): never treat a date as one round.',
   'round_type is practice, qualifier or tournament. Season scoring figures leave practice out; say which types a figure covers.',
   'A round posted as a total only has total_score and no holes, putts, greens or strokes gained: those columns are empty, not zero. It still counts in scoring averages.',
-  'The stats caches count every completed round as production runs today (a total-only round, a practice round and an implausible one such as a 37-stroke 18-hole round all count). The countable-round rule that would filter them is written but pending owner apply: do not describe it as live.',
   'An unfinished round has no stat line and no strokes gained; only completed rounds count in any average.',
   'A 9-hole round has about half the strokes of an 18-hole round: do not average them together; holes_played says which.',
-  'golf_round_stats_cache.updated_at and every other updated_at is when a row was last recomputed, not when anything was played; order rounds by round_date (or use round_lines).',
+  'An updated_at column is when a row was last recomputed, not when anything was played; order rounds by round_date (or use round_lines).',
   'Strokes gained is measured against Tour level for the team (the men’s Tour baseline, or the women’s baseline for a women’s team): zero is Tour level and a college player is normally negative. A round with shots logged has it measured shot by shot; a round scored hole by hole without shots has an estimate from the scorecard.',
   'Distances: shot and driving distances are yards; putt distances and approach proximity are feet. Say the unit in the answer in full ("15 feet", "281 yards"), never a bare number.',
   'Sign: negative strokes gained loses strokes to the baseline; negative score to par is under par (better). Lower is better for score, putts, three-putts, penalties and proximity; higher is better for GIR, fairways, scrambling, make rates and percentiles.',

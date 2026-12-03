@@ -93,7 +93,7 @@ async function CoachHelmView({ coachId, teamId, ask, conversationId, initialPlay
   // Ask is CoachHelm's, so it is off when CoachHelm is off for this coach, their team or GolfHelm, as the Team page is: the
   // address that led here is answered with the Team page's own "CoachHelm is off", and a lookup that failed with Ask's own
   // "did not load" notice, never with a chat that runs against a switch that is off.
-  const gate = await loadCoachHelmGate(coachId);
+  const gate = await loadCoachHelmGate(coachId, teamId);
   if (gate.status === 'off') return <CoachHelmOff off={gate.off} />;
   if (gate.status === 'failed') return <Ask load={{ status: 'failed' }} />;
   return <Ask slashFlags={{ plans: true, lineup: isFlagEnabled('golf_tournaments_v1') }} load={await loadAskCoachHelm({ conversationId })} />;
@@ -154,8 +154,8 @@ async function CoachTrackRecordView({ coachId, teamId }: { coachId: string; team
 }
 
 /** CoachHelm reads' team page (`?view=team-reads`, flag `coachhelm_reads_v1` and the team listed; the route checks both). */
-async function CoachTeamReadsView({ teamId }: { teamId: string }) {
-  return <TeamReads load={await loadCoachTeamReads({ teamId })} />;
+async function CoachTeamReadsView({ coachId, teamId }: { coachId: string; teamId: string }) {
+  return <TeamReads load={await loadCoachTeamReads({ coachId, teamId })} />;
 }
 
 /** The coach's Monday brief (`?view=monday-brief`, flag `coachhelm_monday_brief_v1`; the route checks the flag). Its loader checks the CoachHelm gate. */
@@ -273,7 +273,7 @@ export async function ClubhouseCoachHelmRoute({ view, player, c, insight, open, 
       if (!readsOnForTeam(team.teamId)) redirect(COACHHELM_BOARD_PATH);
       return (
         <Suspense fallback={<TeamReadsSkeleton chained />}>
-          <CoachTeamReadsView teamId={team.teamId} />
+          <CoachTeamReadsView coachId={team.coachId} teamId={team.teamId} />
         </Suspense>
       );
     }

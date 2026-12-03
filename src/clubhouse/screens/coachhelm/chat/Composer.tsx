@@ -464,7 +464,8 @@ export function AskComposer({ seed, scopeOf, variant, phone, players, busy, fail
         />
         <div className="ch-ask-cmp__bar" data-ch-code="CH-13821">
           {plus}
-          {hero && !phone && (
+          {/* A player's Ask has no roster to mention (finding 8, audit 2026-12-02): no Players chip. */}
+          {hero && !phone && roster && (
             <button data-ctl="CTL-P013-019" type="button" className="ch-ask-cmp__chip" onClick={() => openPlayers(true)}>
               <Icon icon={AtSign} size={15} />
               Players
@@ -492,7 +493,7 @@ export function AskComposer({ seed, scopeOf, variant, phone, players, busy, fail
               <button data-ctl="CTL-P013-021"
                 type="button"
                 className="ch-ask-cmp__round is-quiet"
-                aria-label="Mention a player or stat"
+                aria-label={pickLabel}
                 data-ch-press=""
                 // The text box keeps the focus, so a phone keyboard that is up stays up.
                 onMouseDown={(e) => e.preventDefault()}

@@ -456,7 +456,7 @@ function readRow(d: ChDeepInsight, lens: FileLens, assigned: boolean, onOpen: (i
   );
 }
 
-export function ReadsCard({ cards, lens, fa, onOpen, moreLine }: { cards: ChFileCards; lens: FileLens; fa?: ChFocusActions; onOpen: (id: string) => void; moreLine?: string }) {
+export function ReadsCard({ cards, lens, fa, onOpen, moreLine, dismissedFailed = false }: { cards: ChFileCards; lens: FileLens; fa?: ChFocusActions; onOpen: (id: string) => void; moreLine?: string; /** S8: the dismissed reads did not load, so none are listed because of that, not because there are none. */ dismissedFailed?: boolean }) {
   const mine = lens === 'coach';
   const gone = fa?.dismissed ?? {};
   const open = cards.reads.filter((d) => !gone[d.base.id]);
@@ -476,7 +476,7 @@ export function ReadsCard({ cards, lens, fa, onOpen, moreLine }: { cards: ChFile
           ) : undefined
         }
       />
-      {open.length === 0 && dismissed.length === 0 ? (
+      {open.length === 0 && dismissed.length === 0 && !(mine && dismissedFailed) ? (
         <p className="card__n ch-hf-none">No reads yet</p>
       ) : (
         <div className="rows">
@@ -505,6 +505,11 @@ export function ReadsCard({ cards, lens, fa, onOpen, moreLine }: { cards: ChFile
               </div>
             ))}
         </div>
+      )}
+      {mine && dismissedFailed && (
+        <p className="card__n" role="status" data-ch-code="CH-13948">
+          Dismissed reads didn’t load, so none are listed here to undo. Try again in a moment.
+        </p>
       )}
       {moreLine && <p className="card__n">{moreLine}</p>}
     </section>

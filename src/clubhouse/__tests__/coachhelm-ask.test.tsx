@@ -23,11 +23,12 @@ vi.mock('../lib/use-phone', () => ({ useChPhone: () => phoneState.on, CH_PHONE_Q
 // The conversation pieces are B's; here they are stand-ins that show what the frame hands them.
 const crash = vi.hoisted(() => ({ on: false }));
 vi.mock('../screens/coachhelm/chat/Thread', () => ({
-  AskThread: (p: { error: unknown; offline: boolean; phone: boolean; messages: UIMessage[]; onRetry: () => void; onNewChat: () => void; onSend: (t: string) => void; onApprove: (id: string) => void; onOpenEvidence: (f: unknown) => void }) => {
+  AskThread: (p: { error: unknown; offline: boolean; phone: boolean; messages: UIMessage[]; stoppedTurn?: string | null; stoppedRestored?: boolean; onRetry: () => void; onNewChat: () => void; onSend: (t: string) => void; onApprove: (id: string) => void; onOpenEvidence: (f: unknown) => void }) => {
     if (crash.on) throw new Error('the thread crashed');
     return (
     <div data-testid="thread">
       <pre data-testid="thread-props">{JSON.stringify({ error: p.error, offline: p.offline, phone: p.phone, count: p.messages.length })}</pre>
+      <pre data-testid="thread-stop">{JSON.stringify({ stoppedTurn: p.stoppedTurn ?? null, restored: p.stoppedRestored ?? false })}</pre>
       <button type="button" onClick={p.onRetry}>
         stub retry
       </button>
@@ -665,6 +666,15 @@ describe('History: the standing panel (desktop)', () => {
     expect(head.getByRole('button', { name: 'New chat' })).toBeInTheDocument();
   });
 
+  // Finding 8 (audit 2026-12-02): a player's Ask has no roster to mention.
+  it("a player's new chat has no Players chip; the coach's has", () => {
+    show(ready({ role: 'player' }));
+    expect(screen.queryByRole('button', { name: /^Players$/ })).toBeNull();
+    cleanup();
+    show();
+    expect(screen.getByRole('button', { name: /Players/ })).toBeInTheDocument();
+  });
+
   it('New chat starts a fresh thread at once (no server trip), clears the address and closes the evidence', async () => {
     const { chat } = show(ready({ thread: { id: 'c-putting', title: 'Putting inside 6 feet', messages: ASK_MSGS_ANSWER } }), fakeChat(), undefined);
     await userEvent.click(within(screen.getByRole('complementary', { name: 'Chats' })).getByRole('button', { name: 'New chat' }));
@@ -718,11 +728,14 @@ describe('History: the phone drawer', () => {
     await waitFor(() => expect(drawer().open).toBe(false));
   });
 
-  it('a row centres its title on the 44 line, with no padding above it, so a group heading sits midway between rows', () => {
+  it('a row centres a one-line title in its 44 (11 + 22 + 11), and a long title takes a second line rather than a cut (C2)', () => {
     const css = readFileSync(join(__dirname, '../styles/coachhelm-ask.css'), 'utf8');
     const rule = css.slice(css.indexOf('.ch-ask-drawer .ch-ask-hist__row {'), css.indexOf('}', css.indexOf('.ch-ask-drawer .ch-ask-hist__row {')));
-    expect(rule).toMatch(/line-height: 44px;/);
-    expect(rule).toMatch(/padding-block: 0;/);
+    expect(rule).toMatch(/line-height: 22px;/);
+    expect(rule).toMatch(/padding-block: var\(--ch-space-3\);/); // 12px, from the space scale
+    const row = css.slice(css.indexOf('.ch-ask-hist__row {'), css.indexOf('}', css.indexOf('.ch-ask-hist__row {')));
+    expect(row).toMatch(/-webkit-line-clamp: 2;/);
+    expect(row).not.toMatch(/white-space: nowrap/);
   });
 
   it('CH-13621 a drag to the left past 80px closes it; a nudge of a few pixels leaves it open', async () => {
@@ -795,7 +808,7 @@ describe('the container', () => {
 
   it('hands the thread the failed answer as a sentence with what to offer, by the rule of the stream route', () => {
     const cases: Array<[unknown, { message: string; recovery: string }]> = [
-      [{ statusCode: 429, responseBody: JSON.stringify({ error: 'Too many requests. Please slow down.' }) }, { message: "Too many questions in a row. Give it a few seconds and try again.", recovery: 'retry' }],
+      [{ statusCode: 429, responseBody: JSON.stringify({ error: 'Too many requests. Please slow down.' }) }, { message: "You're asking quickly. Wait a moment, then try again.", recovery: 'retry' }],
       [{ statusCode: 429, responseBody: JSON.stringify({ error: 'You have reached today’s analysis limit for your program. It resets tomorrow.', reason: 'gated' }) }, { message: 'You have reached today’s analysis limit for your program. It resets tomorrow.', recovery: 'none' }],
       [{ statusCode: 404, responseBody: JSON.stringify({ error: 'Conversation not found' }) }, { message: "That conversation isn't available. Start a new chat.", recovery: 'new-chat' }],
       [new TypeError('Failed to fetch'), { message: 'Something went wrong while answering. Try again.', recovery: 'retry' }],
@@ -926,5 +939,118 @@ describe('the states that stand in for the thread', () => {
     expect(screen.getByRole('main', { name: 'Ask CoachHelm' })).toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: 'Chats' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Conversation' })).toBeInTheDocument();
+  });
+});
+
+// Audit 2026-12-02 finding 2, decision C2: a chat can be renamed in place and deleted behind an Undo; its whole name shows.
+describe('C2 renaming and deleting a chat', () => {
+  const calls: Array<{ url: string; method: string; body: unknown }> = [];
+  let answer: (method: string) => { status: number; body: unknown } = () => ({ status: 200, body: { conversation: { title: 'x' } } });
+  beforeEach(() => {
+    calls.length = 0;
+    answer = () => ({ status: 200, body: { conversation: { title: 'x' } } });
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const method = init?.method ?? 'GET';
+      calls.push({ url: String(input), method, body: init?.body ? JSON.parse(String(init.body)) : null });
+      const a = answer(method);
+      return new Response(JSON.stringify(a.body), { status: a.status, headers: { 'content-type': 'application/json' } });
+    });
+  });
+  afterEach(() => vi.mocked(globalThis.fetch).mockRestore());
+  const panel = () => within(screen.getByRole('complementary', { name: 'Chats' }));
+
+  it('Delete takes the chat off the list at once, then offers Undo, which brings it back and restores it on the server', async () => {
+    show();
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Weekly brief, Sept 29' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    expect(panel().queryByRole('link', { name: 'Weekly brief, Sept 29' })).toBeNull();
+    await waitFor(() => expect(code('CH-13928')).not.toBeNull());
+    expect(calls[0]).toMatchObject({ url: '/api/coachhelm/v3/chat/conversations/c-brief', method: 'DELETE' });
+    await userEvent.click(within(code('CH-13928') as HTMLElement).getByRole('button', { name: 'Undo' }));
+    expect(panel().getByRole('link', { name: 'Weekly brief, Sept 29' })).toBeTruthy();
+    await waitFor(() => expect(calls[1]).toMatchObject({ method: 'PATCH', body: { archived: false } }));
+  });
+
+  it('a delete the server refuses puts the chat back and says so', async () => {
+    answer = () => ({ status: 500, body: { error: 'Internal error' } });
+    show();
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Weekly brief, Sept 29' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    await waitFor(() => expect(code('CH-13927')).not.toBeNull());
+    expect(panel().getByRole('link', { name: 'Weekly brief, Sept 29' })).toBeTruthy();
+  });
+
+  it('Rename turns the row into its name; Enter saves the new one, Esc keeps the old', async () => {
+    show();
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Weekly brief, Sept 29' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+    const field = panel().getByRole('textbox', { name: 'Chat name' });
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Cole, lag putting{Enter}');
+    expect(panel().getByRole('link', { name: 'Cole, lag putting' })).toBeTruthy();
+    await waitFor(() => expect(calls[0]).toMatchObject({ url: '/api/coachhelm/v3/chat/conversations/c-brief', method: 'PATCH', body: { title: 'Cole, lag putting' } }));
+
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Cole, lag putting' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+    await userEvent.type(panel().getByRole('textbox', { name: 'Chat name' }), 'something else{Escape}');
+    expect(panel().getByRole('link', { name: 'Cole, lag putting' })).toBeTruthy();
+    expect(calls).toHaveLength(1);
+  });
+
+  // Review of #2723, item 2: focus is never dropped on the page after either action.
+  it('after Rename, focus is back on that row’s Options', async () => {
+    show();
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Weekly brief, Sept 29' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+    const field = panel().getByRole('textbox', { name: 'Chat name' });
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Cole, lag putting{Enter}');
+    expect(panel().getByRole('button', { name: 'Options for Cole, lag putting' })).toHaveFocus();
+  });
+
+  it('after Delete, focus moves to the next chat in the list', async () => {
+    show();
+    const rows = () => panel().getAllByRole('link').filter((a) => a.classList.contains('ch-ask-hist__row'));
+    const names = rows().map((a) => a.textContent);
+    const at = names.indexOf('Weekly brief, Sept 29');
+    const next = names[at + 1] ?? names[at - 1];
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Weekly brief, Sept 29' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    expect(panel().getByRole('link', { name: next! })).toHaveFocus();
+  });
+
+  // Review of #2723, item 3: the chat that is answering cannot be deleted mid-reply, and its Delete says why instead of doing nothing.
+  it('the chat that is answering has its Delete dimmed, with the reason', async () => {
+    show(ready({ thread: { id: 'c-brief', title: 'Weekly brief, Sept 29', messages: ASK_MSGS_ANSWER } }), fakeChat({ busy: true }));
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Weekly brief, Sept 29' }));
+    const del = screen.getByRole('menuitem', { name: /Delete/ });
+    expect(del).toBeDisabled();
+    expect(del).toHaveTextContent('Stop the answer first.');
+    expect(calls).toHaveLength(0);
+  });
+});
+
+// Audit 2026-12-02 finding 4: a chat reopened on a turn cut off before it finished offers Try again, which asks the question again.
+describe('finding 4 a reopened cut-off turn', () => {
+  const cut = [
+    { id: 'u-cut', role: 'user', parts: [{ type: 'text', text: 'How is Cole putting?' }] },
+    { id: 'a-cut', role: 'assistant', parts: [{ type: 'data-turn-incomplete', id: 'turn-verdict', data: { note: 'Stopped before it finished.' } }] },
+  ] as unknown as UIMessage[];
+
+  const stop = () => JSON.parse(screen.getByTestId('thread-stop').textContent ?? '{}') as { stoppedTurn: string | null; restored: boolean };
+
+  it('hands the thread the cut-off turn as stopped-and-restored; Try again asks the hook to retry it and clears it', async () => {
+    const { calls } = (() => { const c = fakeChat(); show(ready({ thread: { id: 'c-cut', title: 'Cole putting', messages: cut } }), c); return c; })();
+    expect(stop()).toEqual({ stoppedTurn: 'a-cut', restored: true });
+    await userEvent.click(screen.getByRole('button', { name: 'stub retry' }));
+    // The hook's retry finds the stored question after a remount (useCoachHelmChat test) and replaces the cut-off answer.
+    expect(calls.retry).toHaveBeenCalledTimes(1);
+    expect(calls.send).not.toHaveBeenCalled();
+    expect(stop()).toEqual({ stoppedTurn: null, restored: false });
+  });
+
+  it('a chat whose last turn finished is not stopped', () => {
+    show(ready({ thread: { id: 'c-putting', title: 'Putting inside 6 feet', messages: ASK_MSGS_ANSWER } }));
+    expect(stop()).toEqual({ stoppedTurn: null, restored: false });
   });
 });
