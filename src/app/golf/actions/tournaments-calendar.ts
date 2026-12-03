@@ -248,7 +248,7 @@ async function createTournamentFromCalendarImpl(input: CreateFromCalendarInput):
     } catch (err) {
       await logServerError(`createTournamentFromCalendar invitation rows failed: ${describeError(err)}`, { action: 'golf.createTournamentFromCalendar.notices', featureArea: 'calendar', extra: { eventId: r1 } }, 'error');
     }
-    const fan = { eventId: r1, teamId: v.teamId, title: v.name, dateLabel: range, location: where ?? '', inviteeIds: new Set(v.attendeeIds), inAppTitle: `You’re invited: ${v.name}`, inAppMessage: message };
+    const fan = { eventId: r1, teamId: v.teamId, title: v.name, dateLabel: range, location: where ?? '', inviteeIds: new Set(v.attendeeIds), inAppTitle: `You’re invited: ${v.name}`, inAppMessage: message, bellWritten: true };
     after(() => fanOutEventInvitation(fan));
   }
 
