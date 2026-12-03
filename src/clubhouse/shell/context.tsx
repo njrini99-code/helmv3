@@ -5,6 +5,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 const InClubhouse = createContext(false);
 const Role = createContext<'coach' | 'player' | null>(null);
 const ClassAwareness = createContext(false);
+const UserId = createContext<string | null>(null);
 
 /** Which of CoachHelm's views are on: the flag registry is server-only, so the shell reads them once and hands them down. Outside the shell, none. */
 export interface ChHelmViews {
@@ -16,13 +17,28 @@ export interface ChHelmViews {
 const HelmViews = createContext<ChHelmViews>({});
 
 /** Marks a subtree as rendered inside the Clubhouse shell, for the signed-in role. */
-export function ClubhouseMarker({ children, role = null, classAwareness = false, helmViews }: { children: ReactNode; role?: 'coach' | 'player' | null; classAwareness?: boolean; helmViews?: ChHelmViews }) {
+export function ClubhouseMarker({
+  children,
+  role = null,
+  userId = null,
+  classAwareness = false,
+  helmViews,
+}: {
+  children: ReactNode;
+  role?: 'coach' | 'player' | null;
+  /** The signed-in person's auth user id: what this device's drafts are kept under (lib/use-local-draft.ts). */
+  userId?: string | null;
+  classAwareness?: boolean;
+  helmViews?: ChHelmViews;
+}) {
   return (
     <InClubhouse.Provider value>
       <Role.Provider value={role}>
-        <ClassAwareness.Provider value={classAwareness}>
-          <HelmViews.Provider value={helmViews ?? NO_VIEWS}>{children}</HelmViews.Provider>
-        </ClassAwareness.Provider>
+        <UserId.Provider value={userId}>
+          <ClassAwareness.Provider value={classAwareness}>
+            <HelmViews.Provider value={helmViews ?? NO_VIEWS}>{children}</HelmViews.Provider>
+          </ClassAwareness.Provider>
+        </UserId.Provider>
       </Role.Provider>
     </InClubhouse.Provider>
   );
@@ -47,6 +63,14 @@ export function useInClubhouse(): boolean {
 /** The shell's role, for route files (loading) that draw a role's own shape before its page loads. */
 export function useClubhouseRole(): 'coach' | 'player' | null {
   return useContext(Role);
+}
+
+/**
+ * The signed-in person's user id, for what this device keeps for them alone (a typed draft). Null outside the shell (a
+ * preview, a bare screen in a test): with no one to key it to, nothing is kept.
+ */
+export function useClubhouseUserId(): string | null {
+  return useContext(UserId);
 }
 
 /**

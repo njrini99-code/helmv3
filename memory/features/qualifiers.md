@@ -387,6 +387,12 @@ Business rules Q1-Q16: `docs/clubhouse/pages/P009-qualifiers/RULES.md`.
   (`golf_qualifier_entrant_names`). Ranked below the field, never a place.
 - Coach corrections: `golf_qualifier_score_corrections` (append-only, note
   required) overlay the round on the board only; `golf_rounds` is untouched.
+  In the Adjust sheet the to par is worked out as strokes minus the round's par
+  (KB-1, owner 2026-12-03): `loadQualifierSelection` hands down `roundPars`
+  (`adjustRoundPars` in `screens/qualifiers/model.ts`: the tee's par, else the
+  par every round in the slot agrees on, D-33), and the sheet says which. With
+  the round courses or tees unread, or no par known, the to par is typed by
+  hand with a ± key: never guessed.
 - All three stores come from held `20261202090000`; until it is applied every
   read returns "missing" and the board ranks as before.
 - Teammate reads (owner decision Q6, 2026-12-02; held `20261202140000`, apply

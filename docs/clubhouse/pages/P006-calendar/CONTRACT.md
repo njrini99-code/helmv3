@@ -439,6 +439,12 @@ Status: DEFINED
 
 A publish, save or busy-time add that fails keeps the editor or sheet open with
 everything as typed (61202). Closing the editor with changes asks first (61201).
+A New event keeps its draft on this device as it is typed (KB-4, owner
+2026-12-03), one per coach and team, and says "Draft kept · not sent to anyone
+until you publish"; the next New event offers it back (Use draft, Start fresh).
+Publishing, Start fresh and Discard forget it, and sign-out removes it. Edits of
+saved events, Duplicates, moved blocks and seeded plans keep no draft. The
+tournament details are not kept.
 Attendance marks that did not save stay Unsaved and the button offers the rest
 (61203). The view and the day live in the address (60102); the open event does
 not, so a reload keeps the week and not the panel. The people filter and the

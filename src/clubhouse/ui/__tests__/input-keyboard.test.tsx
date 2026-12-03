@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Input, Textarea } from '../Input';
 import { CH_KEYBOARD, CH_TOUCH_KEYBOARD_QUERY, touchKeyboard, type ChInputKind } from '../keyboard';
 import { expectDeclaredKeyboards, expectKeyboard, onTouchKeyboard } from './keyboard-fields';
+import { KEYBOARD_DONE_BAR_ATTR } from '@/lib/utils/keyboard-done-bar';
 
 // Layer 3 of the input-keyboards test method (2026-12-03): what each keyboard kind puts on the field, and that Return
 // does what its label says. Fake timers with user-event's advanceTimers, flushed after each test.
@@ -365,5 +366,24 @@ describe('Return on a desk (fine pointer, hardware keyboard): the browser’s ow
     await u.keyboard('Wedges{Enter}Putter');
     expect((screen.getByLabelText('Notes') as HTMLTextAreaElement).value).toBe('Wedges\nPutter');
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+// KB-5 (owner pick, 3 Dec 2026): a box whose Return adds a line opts into the app's accessory bar (its Done key).
+describe('Textarea · the app’s Done bar (KB-5)', () => {
+  it('a notes box opts in; a field whose Return does something else does not', () => {
+    const { container } = render(
+      <form>
+        <Textarea kind="notes" aria-label="Notes" />
+        <Textarea kind="message" aria-label="Message" />
+        <Textarea kind="text" aria-label="Prose" />
+        <Textarea kind="notes" enterKeyHint="send" aria-label="Sent note" />
+      </form>,
+    );
+    const attr = (name: string) => (container.querySelector(`[aria-label="${name}"]`) as HTMLTextAreaElement).hasAttribute(KEYBOARD_DONE_BAR_ATTR);
+    expect(attr('Notes')).toBe(true);
+    expect(attr('Message')).toBe(false);
+    expect(attr('Prose')).toBe(false);
+    expect(attr('Sent note')).toBe(false);
   });
 });

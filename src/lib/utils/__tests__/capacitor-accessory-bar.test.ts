@@ -14,6 +14,7 @@ vi.mock('@capacitor/status-bar', () => ({ StatusBar: {}, Style: {} }));
 vi.mock('@capacitor/splash-screen', () => ({ SplashScreen: {} }));
 
 import { installNumericAccessoryBar, pinKeyboardAccessoryBar, wantsKeyboardAccessoryBar } from '@/lib/utils/capacitor';
+import { KEYBOARD_DONE_BAR_ATTR } from '@/lib/utils/keyboard-done-bar';
 
 function input(attrs: Record<string, string>): HTMLInputElement {
   const el = document.createElement('input');
@@ -40,6 +41,70 @@ describe('wantsKeyboardAccessoryBar', () => {
     expect(wantsKeyboardAccessoryBar(input({ inputmode: 'numeric', readonly: '' }))).toBe(false);
     expect(wantsKeyboardAccessoryBar(document.createElement('textarea'))).toBe(false);
     expect(wantsKeyboardAccessoryBar(null)).toBe(false);
+  });
+});
+
+/**
+ * KB-5 (owner pick, 3 Dec 2026): a Clubhouse notes box gets the bar's Done in the app, opted in by an attribute only
+ * Clubhouse's Textarea sets. BaseballHelm shares this file; its textareas carry no such attribute, so for them nothing
+ * changes: a plain textarea still answers no (the assertion above), and the tests below pin that both ways.
+ */
+function textarea(attrs: Record<string, string> = {}): HTMLTextAreaElement {
+  const el = document.createElement('textarea');
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  document.body.appendChild(el);
+  return el;
+}
+
+describe('wantsKeyboardAccessoryBar · opted-in notes boxes (KB-5)', () => {
+  it('is true for a textarea that opts in', () => {
+    expect(wantsKeyboardAccessoryBar(textarea({ [KEYBOARD_DONE_BAR_ATTR]: '' }))).toBe(true);
+  });
+
+  it('is false for a textarea that does not opt in: BaseballHelm’s notes, its game notes, any other', () => {
+    expect(wantsKeyboardAccessoryBar(textarea())).toBe(false);
+    expect(wantsKeyboardAccessoryBar(textarea({ enterkeyhint: 'enter', inputmode: 'text' }))).toBe(false);
+    expect(wantsKeyboardAccessoryBar(textarea({ 'data-ui': 'baseball' }))).toBe(false);
+  });
+
+  it('is false for an opted-in box that is read-only or disabled', () => {
+    expect(wantsKeyboardAccessoryBar(textarea({ [KEYBOARD_DONE_BAR_ATTR]: '', readonly: '' }))).toBe(false);
+    expect(wantsKeyboardAccessoryBar(textarea({ [KEYBOARD_DONE_BAR_ATTR]: '', disabled: '' }))).toBe(false);
+  });
+
+  it('the attribute on an input changes nothing: a text input stays bar-less', () => {
+    expect(wantsKeyboardAccessoryBar(input({ type: 'text', [KEYBOARD_DONE_BAR_ATTR]: '' }))).toBe(false);
+  });
+});
+
+describe('installNumericAccessoryBar · notes boxes (KB-5)', () => {
+  it('shows the bar for an opted-in notes box, holds it into a number pad, hides it for text', () => {
+    const setAccessoryBarVisible = vi.fn(async () => {});
+    const cleanup = installNumericAccessoryBar({ setAccessoryBarVisible });
+    const note = textarea({ [KEYBOARD_DONE_BAR_ATTR]: '' });
+    const strokes = input({ inputmode: 'numeric' });
+    const title = input({ type: 'text' });
+
+    note.focus();
+    expect(setAccessoryBarVisible).toHaveBeenLastCalledWith({ isVisible: true });
+    // notes -> number pad: both want it, no flicker.
+    strokes.focus();
+    expect(setAccessoryBarVisible).toHaveBeenCalledTimes(1);
+    // -> text: hidden.
+    title.focus();
+    expect(setAccessoryBarVisible).toHaveBeenLastCalledWith({ isVisible: false });
+    expect(setAccessoryBarVisible).toHaveBeenCalledTimes(2);
+    cleanup();
+  });
+
+  it('a BaseballHelm textarea (no opt-in) never shows it', () => {
+    const setAccessoryBarVisible = vi.fn(async () => {});
+    const cleanup = installNumericAccessoryBar({ setAccessoryBarVisible });
+    const notes = textarea();
+    notes.focus();
+    notes.blur();
+    expect(setAccessoryBarVisible).not.toHaveBeenCalled();
+    cleanup();
   });
 });
 

@@ -31,11 +31,13 @@ import {
   parseStatus,
   roundOfRow,
   roundPars,
+  adjustRoundPars,
   type ChQBoard,
   type ChQEntrant,
   type ChQFormValues,
   type ChQHole,
   type ChQRound,
+  type ChQRoundPar,
   type ChQRoundRow,
   type ChQSelection,
   type ChQSelectionState,
@@ -984,6 +986,8 @@ export interface ChQSelectionData {
   corrections?: Array<Pick<CorrectionRecord, 'player_id' | 'round_number' | 'previous_total' | 'total_score' | 'note' | 'corrected_at'> & { by: string | null }>;
   /** The stores corrections and WD/DQ need are there (their migration is applied). Left out, they are. */
   adjustable?: boolean;
+  /** KB-1: each round's par and where it comes from, so a correction's to par works itself out. Left out, every par is unknown. */
+  roundPars?: ChQRoundPar[];
 }
 
 export type ChQSelectionLoad = { kind: 'ok'; data: ChQSelectionData } | { kind: 'missing' } | { kind: 'error' };
@@ -1021,8 +1025,13 @@ export async function loadQualifierSelection(input: { teamId: string; qualifierI
   }
   const state = parseSelectionState(ws.selection_state);
   // The coach's own records beside the squad: WD/DQ reasons and the corrections with their notes. Either failing leaves
-  // its part out (and is logged); neither changes who is on the squad.
-  const [reasons, fixes] = await Promise.all([readEntryReasons(supabase, ws.qualifier_id), readCorrectionRecords(supabase, ws.qualifier_id)]);
+  // its part out (and is logged); neither changes who is on the squad. The round pars (KB-1) are read beside them; any
+  // read failing leaves the pars unknown, and the correction sheet asks for the to par by hand.
+  const [reasons, fixes, pars] = await Promise.all([
+    readEntryReasons(supabase, ws.qualifier_id),
+    readCorrectionRecords(supabase, ws.qualifier_id),
+    readAdjustPars(supabase, ws.qualifier_id, ws.num_rounds ?? 1),
+  ]);
   if (reasons.error) chLogServer('qualifiers', 'entryReasons', reasons.error, 'qualifiers');
   if (fixes.error) chLogServer('qualifiers', 'corrections', fixes.error, 'qualifiers');
   const coachNames = fixes.rows.length ? await readStaffNames(supabase, input.teamId) : new Map<string, string>();
@@ -1064,8 +1073,30 @@ export async function loadQualifierSelection(input: { teamId: string; qualifierI
         by: coachNames.get(r.corrected_by) ?? null,
       })),
       adjustable: !reasons.missing && !fixes.missing,
+      roundPars: pars,
     },
   };
+}
+
+/**
+ * KB-1: each round's par for the correction sheet, as the qualifier's page works it out (D-33): the round courses with
+ * their tees, and the rounds for the par they agree on. Never throws; a failed read is logged and makes the pars unknown
+ * (or, for the rounds, leaves only the tees' pars).
+ */
+async function readAdjustPars(supabase: Supabase, qualifierId: string, numRounds: number): Promise<ChQRoundPar[]> {
+  try {
+    const [courseRes, rounds] = await Promise.all([
+      supabase.from('golf_qualifier_round_courses').select('round_number, course_name, tee_id').eq('qualifier_id', qualifierId).order('round_number', { ascending: true }),
+      readRounds(supabase, [qualifierId], 'qualifiers', 'coach'),
+    ]);
+    if (courseRes.error) chLogServer('qualifiers', 'adjustPars', courseRes.error, 'qualifiers');
+    const courses = (courseRes.data ?? []) as Array<{ round_number: number; course_name: string | null; tee_id: string | null }>;
+    const { tees, teesError } = courseRes.error ? { tees: new Map<string, TeeInfo>(), teesError: true } : await readTees(supabase, courses);
+    return adjustRoundPars({ numRounds, courses, tees, rounds: rounds.error ? [] : rounds.rows.map(roundOfRow), unread: !!courseRes.error || teesError });
+  } catch (err) {
+    chLogServer('qualifiers', 'adjustPars', err, 'qualifiers');
+    return adjustRoundPars({ numRounds, courses: [], tees: new Map(), rounds: [], unread: true });
+  }
 }
 
 /** The team's coaches by user id, for "corrected by" (Q1). A failed read leaves the names out. */

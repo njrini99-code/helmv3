@@ -677,6 +677,53 @@ export function roundPars(input: {
   return { byRound, single: known.size === 1 && !known.has(null) ? byRound[0]! : null };
 }
 
+/** A round's par for the correction sheet (KB-1), and where it came from, so the sheet can say so. */
+export interface ChQRoundPar {
+  number: number;
+  /** Null when it isn't known: no tee and the rounds don't agree, or the courses couldn't be read. */
+  par: number | null;
+  /** The assigned tee's par, or the par every submitted round in that slot agrees on (`roundPars`, D-33). */
+  from: 'tee' | 'rounds' | null;
+  course: string | null;
+  teeName: string | null;
+}
+
+/**
+ * Each round's par for Adjust a player (KB-1), through `roundPars` only: the tee's, else the rounds' agreed par, else
+ * unknown. With the round courses or their tees unread (`unread`) every par is unknown: a tee that couldn't be read is
+ * never stood in for by the rounds, so the sheet never works a to par out from a guess.
+ */
+export function adjustRoundPars(input: {
+  numRounds: number;
+  courses: ReadonlyArray<{ round_number: number; course_name: string | null; tee_id: string | null }>;
+  tees: ReadonlyMap<string, { tee_name: string; total_par: number | null }>;
+  rounds: ChQRound[];
+  unread: boolean;
+}): ChQRoundPar[] {
+  const byNumber = new Map(input.courses.map((c) => [c.round_number, c]));
+  const teeOf = (n: number) => {
+    const id = byNumber.get(n)?.tee_id;
+    return id ? (input.tees.get(id) ?? null) : null;
+  };
+  const pars = roundPars({
+    numRounds: input.numRounds,
+    teePars: new Map(Array.from({ length: input.numRounds }, (_, i) => [i + 1, teeOf(i + 1)?.total_par ?? null])),
+    rounds: input.rounds,
+  });
+  return Array.from({ length: input.numRounds }, (_, i) => {
+    const n = i + 1;
+    const tee = teeOf(n);
+    const par = input.unread ? null : (pars.byRound[i] ?? null);
+    return {
+      number: n,
+      par,
+      from: par == null ? null : tee?.total_par != null ? 'tee' : 'rounds',
+      course: byNumber.get(n)?.course_name ?? null,
+      teeName: tee?.tee_name ?? null,
+    };
+  });
+}
+
 // Built on first use, not when the module loads: the list's chunk evaluates in the first frame of a route switch (F-0010).
 const DAY = { format: (d: Date) => zoneFormat('en-US', 'UTC', 'q-day', { month: 'short', day: 'numeric' }).format(d) };
 const DAY_YEAR = { format: (d: Date) => zoneFormat('en-US', 'UTC', 'q-day-year', { month: 'short', day: 'numeric', year: 'numeric' }).format(d) };

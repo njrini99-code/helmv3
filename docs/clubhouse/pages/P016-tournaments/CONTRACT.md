@@ -266,6 +266,22 @@ warning haptic. Restore is the safe direction and doesn't ask.
 
 Status: DEFINED
 
+Typed scores keep themselves until they save (KB-3, owner 2026-12-03). Enter
+holes and the live score sheet keep what the coach types on this device, under
+the coach's user id and the event (or the round and player), and say "Draft kept
+on this device" with the time. Opening either again offers the draft back
+(Continue, Start over); a row whose card changed since the draft is set aside
+and said, never typed over it. A save that lands or Start over forgets the
+draft; Leave and Cancel keep it, since a mis-tap or a killed web view is what it
+is for. Sign-out removes every draft on the device. A draft never reaches the
+server or anyone else and notifies no one.
+
+On the live score sheet (KB-2) two of the round total and its nines fill the
+third, drawn as filled with the sum it used, and a keystroke in a filled field
+makes it the coach's. A typed total that disagrees with the nines is never
+written over: Save refuses as before. The total shows its to par as it is typed
+when every hole's par is known.
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 161201 | CH-16621 | `A_PLAYER_WITH_THEIR_OWN_ROUND_ON` | A player with their own round on this qualifier (slice 4) |

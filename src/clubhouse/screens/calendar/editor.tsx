@@ -35,6 +35,9 @@ import { LIVE_WRITES, type ChQWrites } from '../qualifiers/writes';
 import { initialTourState, receiptSentence, LOCK_NOT_SAVED, TIEBREAK_NOT_SAVED, toCreatePayload, validate, type ChTourErrors, type ChTourState } from '../tournaments/fields/rounds-model';
 import { refusalNotice, type TournamentRefusal } from '../tournaments/fields/refusals';
 import { Input, Textarea } from '../../ui/Input';
+import { DraftKept, DraftOffer } from '../../ui/DraftOffer';
+import { useLocalDraft } from '../../lib/use-local-draft';
+import { formatClock } from '../../lib/dates';
 
 const EDIT_TYPES: ChCalType[] = ['practice', 'qualifier', 'tournament', 'meeting', 'travel', 'other'];
 const FROM = 7;
@@ -228,6 +231,8 @@ function FindTime({
 }
 
 type EditorValues = { title: string; type: ChCalType; date: string; win: [number, number]; allDay: boolean; repeat: Repeat; loc: string; notes: string; invited: string[]; rsvp: boolean };
+/** A new event's draft (KB-4): the editor's values, the repeat's end and the run's length. The tournament details are not kept. */
+type EventDraft = EditorValues & { until: string; extraDays: number };
 
 /** The editor's values as one comparable string, so edits can be told from a look. */
 function snapshot(v: EditorValues): string {
@@ -562,6 +567,7 @@ export function EventEditor({
       if (tracked) {
         const r = res as { success: boolean; error?: string; code?: TournamentRefusal; data?: { tournamentId: string; version: number; replayed: boolean; rounds: { roundNumber: number; eventId: string }[]; tiebreakFailed?: boolean; lockFailed?: boolean } };
         if (r.success && r.data) {
+          forgetDraft();
           setTourNote(null);
           const name = title.trim();
           const id = r.data.tournamentId;
@@ -580,6 +586,7 @@ export function EventEditor({
         return res;
       }
       if (normalise<unknown>(res).success) {
+        forgetDraft();
         onSaved(date);
         const note = invitationsNote(res);
         if (note) {
@@ -634,7 +641,50 @@ export function EventEditor({
 
   const allOn = invited.length === people.length;
   const tourDirty = tracked && JSON.stringify(tour) !== tourBaseline;
-  const dirty = open && (snapshot({ title, type, date, win, allDay, repeat, loc, notes, invited, rsvp }) !== baseline || tourDirty);
+  const current = snapshot({ title, type, date, win, allDay, repeat, loc, notes, invited, rsvp });
+  const dirty = open && (current !== baseline || tourDirty);
+
+  // KB-4: a plain New event keeps what is typed on this device (lib/use-local-draft.ts), one draft per coach and team,
+  // and offers it back on the next New event. Never for an edit, a Duplicate, a moved block, a reopened publish or a
+  // seeded plan, so a draft can't shadow a saved event or someone's invite list. Publishing, Start fresh and Discard
+  // forget it; it notifies and invites no one.
+  const draftable = open && !base && !seed?.copyOf && !seed?.proposal && !seed?.resend && !seed?.invite && !seed?.track && !!teamId;
+  const { found: draftFound, keptAt: draftKeptAt, keep: keepDraft, clear: forgetDraft, dismiss: dismissDraft } = useLocalDraft<EventDraft>('calendar.new-event', teamId ?? '', draftable);
+  // The opening this editor has seeded for: until the seeding has run, `baseline` is the last opening's.
+  const [seededFor, setSeededFor] = useState<EditorSeed | null>(null);
+  useEffect(() => setSeededFor(seed), [seed]);
+  const offering = !!draftFound && current === baseline;
+  useEffect(() => {
+    if (!draftable || seededFor !== seed) return;
+    if (current === baseline) {
+      // Typed and then put back as it opened: nothing to keep. A draft still on offer is left alone.
+      if (!draftFound && draftKeptAt != null) forgetDraft();
+      return;
+    }
+    // Typing while a draft is offered answers it: this event is the draft now.
+    if (draftFound) dismissDraft();
+    keepDraft({ title, type, date, win, allDay, repeat, loc, notes, invited, rsvp, until, extraDays });
+    // `current` stands for the values it is made from.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, until, extraDays, baseline, draftable, seededFor, seed]);
+  const restoreDraft = () => {
+    if (!draftFound) return;
+    const d = draftFound.value;
+    dismissDraft();
+    setTitle(d.title);
+    setType(d.type);
+    setDate(d.date);
+    setWin(d.win);
+    setAllDay(d.allDay);
+    setRepeat(d.repeat);
+    setUntil(d.until);
+    setLoc(d.loc);
+    setNotes(d.notes);
+    // Invitees the Calendar no longer lists (a player who left) are dropped, as a Duplicate drops them.
+    setInvited(d.invited.filter((id) => people.some((p) => p.id === id)));
+    setRsvp(d.rsvp);
+    setExtraDays(d.extraDays);
+  };
   // Closing with edits asks first; closing untouched just closes.
   const requestClose = () => {
     // CH-6842: a tournament on its way can't be closed under it; Escape says so instead.
@@ -685,6 +735,16 @@ export function EventEditor({
         }}
       >
         <div className="ch-ed__col">
+          {offering && draftFound && (
+            <DraftOffer
+              title="Pick up your draft?"
+              body={`${draftFound.value.title.trim() || 'An event with no title yet'}, ${dowOf(draftFound.value.date)} ${dayNum(draftFound.value.date)} ${monthName(draftFound.value.date).slice(0, 3)}. Kept on this device at ${formatClock(draftFound.savedAt)}; nothing has been sent to anyone.`}
+              useLabel="Use draft"
+              freshLabel="Start fresh"
+              onUse={restoreDraft}
+              onFresh={forgetDraft}
+            />
+          )}
           <div>
             {/* Return publishes from any one-line field (the hidden submit below), as it did before keyboards: the key reads Done. */}
             <Input
@@ -828,6 +888,7 @@ export function EventEditor({
             <span className="ch-field__label">Notes · optional</span>
             <Textarea kind="notes" className="ch-textarea" rows={3} placeholder="What to bring, what you’ll work on" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={5000} />
           </label>
+          <DraftKept at={draftable ? draftKeptAt : null}>Draft kept · not sent to anyone until you publish</DraftKept>
         </div>
 
         <div className="ch-ed__col">
@@ -961,6 +1022,8 @@ export function EventEditor({
           <Button data-ctl="CTL-P006-078"
             variant="danger"
             onClick={() => {
+              // A deliberate discard: the kept draft goes too, as the question said (KB-4).
+              forgetDraft();
               setDiscarding(false);
               onClose();
             }}

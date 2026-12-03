@@ -114,6 +114,11 @@ offline page. `src/test/proxy-middleware.test.ts` pins the exemption.
   pads get a Done key. A surface can hold the bar up for every field while it
   is mounted (`pinKeyboardAccessoryBar`; Clubhouse round entry does, through
   `useRoundDoneKey`), which sets it before any focus instead of at focus time.
+  A textarea gets the bar only when it opts in with `data-keyboard-done-bar`
+  (`src/lib/utils/keyboard-done-bar.ts`; KB-5, owner 2026-12-03): Clubhouse's
+  `Textarea` sets it on a box whose Return adds a line (`kind="notes"`), so its
+  keyboard can be put away. BaseballHelm's textareas carry no such attribute
+  and keep the bar-less keyboard.
   Test: `src/lib/utils/__tests__/capacitor-accessory-bar.test.ts`.
 - Edge swipe-back (`allowsBackForwardNavigationGestures`) is on, except on
   the round-entry routes (`/golf/dashboard/rounds/new`, `/rounds/continue`)

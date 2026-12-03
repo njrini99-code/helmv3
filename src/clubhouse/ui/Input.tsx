@@ -1,6 +1,7 @@
 'use client';
 
 import type { ComponentPropsWithRef, FocusEvent, KeyboardEvent } from 'react';
+import { KEYBOARD_DONE_BAR_ATTR } from '@/lib/utils/keyboard-done-bar';
 import { chKeyboard, isPlainEnter, nextField, touchKeyboard, type ChEnterKeyHint, type ChInputKind, type ChTextareaKind } from './keyboard';
 
 /**
@@ -96,8 +97,12 @@ export function Input({ kind, onKeyDown, onFocus, ...props }: InputProps) {
 export function Textarea({ kind, onKeyDown, onFocus, ...props }: TextareaProps) {
   const p = over(chKeyboard(kind, 'textarea'), props);
   const settles = props.enterKeyHint === undefined && p.enterKeyHint === 'next';
+  // KB-5: a box whose Return adds a line has no key that puts the keyboard away, so in the app it asks for the system
+  // accessory bar's Done (src/lib/utils/capacitor.ts). Mobile Safari draws its own bar; elsewhere the attribute is inert.
+  const doneBar = p.enterKeyHint === 'enter' ? { [KEYBOARD_DONE_BAR_ATTR]: '' } : null;
   return (
     <textarea
+      {...doneBar}
       {...p}
       onFocus={(e) => {
         if (settles) settleHint(e);
