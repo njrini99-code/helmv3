@@ -376,8 +376,8 @@ export async function loadPlayerProfile(input: {
   // Not on this team (or not readable): the page shows not-found, never another team's player.
   if (!p || !memberRes.data) return null;
 
-  // CH-5208 again: the tour is the team's.
-  const tour = teamRes.error ? null : teamTour(teamRes.data);
+  // CH-5208 again: the tour is the team’s. A team row that did not come back is no tour, never the men’s default (as benchRead).
+  const tour = teamRes.error || !teamRes.data ? null : teamTour(teamRes.data);
   const [ownRead, { ids: teamIds, error: teamError }] = await Promise.all([ownRoundsRead, teamIdsRead]);
   const ownRes = trim(ownRead);
 
