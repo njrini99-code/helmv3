@@ -159,7 +159,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | Page | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | P001 | 3 | 2 | 1 | 7 | — | 21 | 10 | 4 | 1 | — | — | — | 1 | 2 | — | 22 | 9 | 28 | 1 | 3 | 1 | 3 | 1 | 1 | 3 | 124 |
-| P002 | 5 | 2 | 1 | 17 | 8 | 26 | 1 | 6 | — | — | 1 | — | — | 2 | — | 3 | 3 | 8 | 1 | — | 1 | — | 1 | 1 | 3 | 90 |
+| P002 | 5 | 2 | 1 | 18 | 8 | 31 | 1 | 6 | — | — | 1 | — | — | 2 | — | 3 | 3 | 8 | 1 | — | 1 | — | 1 | 1 | 3 | 96 |
 | P003 | 4 | 3 | 3 | 9 | 4 | 27 | 4 | 6 | 3 | — | 2 | 3 | 1 | 3 | — | 4 | 4 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 98 |
 | P004 | 2 | 1 | 1 | 19 | 2 | 12 | 3 | 2 | 1 | — | — | 1 | — | 1 | — | 4 | 4 | 6 | 1 | 1 | 1 | — | 1 | 1 | 3 | 67 |
 | P005 | 4 | 4 | 2 | 23 | 3 | 25 | 3 | 6 | 1 | — | 1 | 2 | — | 1 | 1 | 4 | 3 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 101 |
@@ -323,17 +323,18 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 20404 | CH-2304 | 04 Empty | `NO_PLAYERS_ON_THE_ROSTER` | implemented | No players on the roster |
 | 20405 | CH-2305 | 04 Empty | `PLAYERS_BUT_NO_18_HOLE_ROUNDS` | implemented | Players, but no 18-hole rounds |
 | 20406 | CH-2306 | 04 Empty | `A_PLAYER_HAS_FEWER_THAN_THREE_ROUNDS` | implemented | A player has fewer than three rounds |
-| 20407 | CH-2307 | 04 Empty | `A_COACH_WITH_NO_ACTIVE_TEAM` | implemented | A coach with no active team |
+| 20407 | CH-2307 | 04 Empty | `A_COACH_WITH_NO_ACTIVE_TEAM` | implemented | A coach with no active team (a team read that fails is the route's error view with Try again instead, 20802) |
 | 20408 | CH-2308 | 04 Empty | `A_TEAM_WITH_NOTHING_YET_NO_PLAYERS` | implemented | A team with nobody on it yet: no players, no rounds, and every read answered (events or not: it rests on the people, not the calendar) |
-| 20409 | CH-2309 | 04 Empty | `NOTHING_ON_THE_CALENDAR_AHEAD` | implemented | Nothing on the calendar ahead, this week or after it: no event and no trip (phone). A player: "Your coach’s practices and events will show here with a countdown.", no quick adds |
+| 20409 | CH-2309 | 04 Empty | `NOTHING_ON_THE_CALENDAR_AHEAD` | implemented | Nothing on the calendar ahead, this week or after it: no event and no trip, and every read behind that answered (the trips and the events after the week too; else CH-2223) (phone). A player: "Your coach’s practices and events will show here with a countdown.", no quick adds |
 | 20410 | CH-2310 | 04 Empty | `FEWER_THAN_TWO_18_HOLE_ROUNDS` | implemented | Fewer than two 18-hole rounds (player Home Scoring) |
 | 20411 | CH-2311 | 04 Empty | `NO_FAIRWAYS_GREENS_SCRAMBLING_OR_PUTTS_LOGGED` | implemented | No fairways, greens, scrambling or putts logged (player Home) |
-| 20412 | CH-2312 | 04 Empty | `A_NEW_PLAYER_NO_ROUNDS_NOTHING_ON` | implemented | A new player: no rounds, every read answered (v2 first-run, D-71) |
+| 20412 | CH-2312 | 04 Empty | `A_NEW_PLAYER_NO_ROUNDS_NOTHING_ON` | implemented | A new player: no rounds, every read answered (v2 first-run, D-71). "No rounds" is the rounds read itself, nines included: a player with only nines has posted (CH-2317) |
 | 20413 | CH-2313 | 04 Empty | `A_PLAYER_ON_NO_ACTIVE_TEAM` | implemented | A player on no active team |
 | 20414 | CH-2314 | 04 Empty | `NO_ROUND_IN_THE_TEAMS_LAST_10` | implemented | No round in the team's last 10 has hole scores (coach Home, the team's four parts) |
 | 20415 | CH-2315 | 04 Empty | `ROUNDS_WITH_HOLE_SCORES_BUT_NO_PLAYER` | implemented | Rounds with hole scores, but no player with 3 of them (coach Home, the team's four parts) |
 | 20416 | CH-2370 | 04 Empty | `NOBODY_ON_THE_TEAM_HAS_A_CLASS` | implemented | Nobody on the team has a class today (the sheet is open) |
 | 20417 | CH-2316 | 04 Empty | `NOTHING_LEFT_THIS_WEEK_BUT_AN_EVENT` | implemented | Nothing left this week, but an event or a trip after it (F-0006; a player is not told of a meeting past the loaded week) |
+| 20418 | CH-2317 | 04 Empty | `THE_PLAYER_HAS_POSTED_ROUNDS_NONE_OF` | implemented | The player has posted rounds, none of them 18 holes (nines; player Home) |
 | 20501 | CH-2170 | 05 Validation | `THE_LAST_DAY_OF_CLASSES_IS_NOT` | implemented | The last day of classes is not after the first |
 | 20502 | CH-2171 | 05 Validation | `A_TERM_SHORTER_THAN_4_WEEKS_OR` | implemented | A term shorter than 4 weeks or longer than about 6 months |
 | 20503 | CH-2172 | 05 Validation | `EXAMS_END_MORE_THAN_3_WEEKS_AFTER` | implemented | Exams end more than 3 weeks after the last class |
@@ -368,6 +369,11 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 20624 | CH-2071 | 06 Server / system error | `SAVING_A_TEAM_NO_CLASS_RANGE_FAILS` | implemented | Saving a team no-class range fails |
 | 20625 | CH-2072 | 06 Server / system error | `REMOVING_A_TEAM_NO_CLASS_RANGE_FAILS` | implemented | Removing a team no-class range fails |
 | 20626 | CH-2270 | 06 Server / system error | `THE_CLASS_DAY_DIDNT_LOAD_WHEN_THE` | implemented | The class day didn't load when the In class now sheet is open (the Home line is hidden while the read is in error) |
+| 20627 | CH-2222 | 06 Server / system error | `A_LIVE_READ_FAILS_WITH_NOTHING_ON` | implemented | A live read fails with nothing on screen to keep (coach Home's Live now, the player's own round and teammates; the same card is Team rounds' Live now band and a qualifier's On the course) |
+| 20628 | CH-2223 | 06 Server / system error | `NOTHING_LEFT_THIS_WEEK_AND_THE_TEAMS` | implemented | Nothing left this week, and the team's trips or the events after the week don't load (phone, both roles) |
+| 20629 | CH-2224 | 06 Server / system error | `THE_SCHEDULE_CHANGES_DONT_LOAD` | implemented | The schedule changes don't load ("Since you last looked", phone, both roles) |
+| 20630 | CH-2225 | 06 Server / system error | `WHAT_THE_COACH_IS_WAITING_ON_DOESNT` | implemented | What the coach is waiting on doesn't load (player Home, "From your coach") |
+| 20631 | CH-2226 | 06 Server / system error | `THE_PLAYERS_LIVE_READ_FAILS_AND_THIS` | implemented | The player's live read fails and this device holds their round in progress (round entry's own copy of unsent shots, saved in the last 12 hours, not one waiting to be submitted) |
 | 20701 | CH-2970 | 07 Network / offline | `THE_SHEET_IS_OPEN_WHILE_OFFLINE` | implemented | The sheet is open while offline |
 | 20801 | — | 08 Permission / authorization | `ROLE_PICKS_THE_HOME` | implemented | /golf/dashboard hands a coach with the Clubhouse flag on Coach Home and a player with it on Player Home, and everyone else the existing GolfHelm dashboard; a session holding both profiles is treated as a coach, no session is sent to sign in, and a session with neither profile to sign up. |
 | 20802 | — | 08 Permission / authorization | `TEAM_COMES_FROM_THE_SESSION` | implemented | The team Home reads is the coach's active team or the player's own active membership, taken from the session and never from the address; with no team nothing is read and the no-team page shows (CH-2307, CH-2313), and a player membership read that fails is the error page with Try again, never the no-team page. |

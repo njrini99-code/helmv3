@@ -149,7 +149,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/CoachAsks.tsx`
 
-- CTL-P002-002 30 `Link` "From your coach {map}" (link, href)
+- CTL-P002-002 35 `Link` "From your coach {map}" (link, href)
 
 ### `src/clubhouse/screens/home/CoachHome.tsx`
 
@@ -168,16 +168,16 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/DayCard.tsx`
 
-- CTL-P002-009 92 `Link` "{title}" (link, onClick, href)
-- CTL-P002-010 122 `Link` "{Nudge {firstName}|Nudge {len…" (link, onClick, href)
-- CTL-P002-011 128 `Link` "Message" (link, onClick, href)
-- CTL-P002-012 134 `a` "Directions" (link, href)
-- CTL-P002-013 160 `button` "{playerName} {score} {formatToP…" (button, onClick)
-- CTL-P002-014 198 `Link` "{All day|{replace}} {title} {{location…" (link, href)
-- CTL-P002-015 238 `Link` "{body}" (link, href)
-- CTL-P002-016 253 `Link` "Calendar" (link, href)
-- CTL-P002-017 418 `LedgerRow` "{label}" (onClick)
-- CTL-P002-018 420 `LedgerRow` "{label}" (href)
+- CTL-P002-009 93 `Link` "{title}" (link, onClick, href)
+- CTL-P002-010 123 `Link` "{Nudge {firstName}|Nudge {len…" (link, onClick, href)
+- CTL-P002-011 129 `Link` "Message" (link, onClick, href)
+- CTL-P002-012 135 `a` "Directions" (link, href)
+- CTL-P002-013 161 `button` "{playerName} {score} {formatToP…" (button, onClick)
+- CTL-P002-014 199 `Link` "{All day|{replace}} {title} {{location…" (link, href)
+- CTL-P002-015 239 `Link` "{body}" (link, href)
+- CTL-P002-016 254 `Link` "Calendar" (link, href)
+- CTL-P002-017 462 `LedgerRow` "{label}" (onClick)
+- CTL-P002-018 464 `LedgerRow` "{label}" (href)
 
 ### `src/clubhouse/screens/home/HomeActions.tsx`
 
@@ -198,26 +198,26 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/HomePhone.tsx`
 
-- CTL-P002-030 159 `Link` "Up next · {TYPE_LABEL} {title…" (link, onClick, href)
-- CTL-P002-031 200 `NewEventLink` "{TYPE_LABEL}" (link, href) CH-2309
-- CTL-P002-032 235 `Button` "Plan" (button, href) CH-2301
-- CTL-P002-033 246 `Link` "{All day|{replace}} {title} {{location…" (link, href)
-- CTL-P002-034 284 `Link` "Calendar" (link, href)
-- CTL-P002-035 307 `Link` "Calendar" (link, href)
-- CTL-P002-036 365 `Link` "{link}" (link, href)
-- CTL-P002-037 371 `Button` "Try again" (button, onClick)
-- CTL-P002-038 453 `Button` "Message" (button, href)
-- CTL-P002-039 459 `Button` "Round recap" (button, href)
-- CTL-P002-040 464 `Button` "Player stats" (button, href)
+- CTL-P002-030 171 `Link` "Up next · {TYPE_LABEL} {title…" (link, onClick, href)
+- CTL-P002-031 212 `NewEventLink` "{TYPE_LABEL}" (link, href) CH-2309
+- CTL-P002-032 247 `Button` "Plan" (button, href) CH-2301
+- CTL-P002-033 258 `Link` "{All day|{replace}} {title} {{location…" (link, href)
+- CTL-P002-034 296 `Link` "Calendar" (link, href)
+- CTL-P002-035 319 `Link` "Calendar" (link, href)
+- CTL-P002-036 377 `Link` "{link}" (link, href)
+- CTL-P002-037 383 `Button` "Try again" (button, onClick)
+- CTL-P002-038 465 `Button` "Message" (button, href)
+- CTL-P002-039 471 `Button` "Round recap" (button, href)
+- CTL-P002-040 476 `Button` "Player stats" (button, href)
 
 ### `src/clubhouse/screens/home/LatestRound.tsx`
 
-- CTL-P002-041 91 `IconButton` "Previous round" (button, onClick)
-- CTL-P002-042 92 `IconButton` "Next round" (button, onClick)
-- CTL-P002-043 179 `Button` "Open recap" (button, href)
-- CTL-P002-044 184 `Button` "My stats" (button, href)
-- CTL-P002-045 190 `Button` "{firstName}’s stats" (button, href)
-- CTL-P002-046 209 `button` "{playerName} {join} {score} {fo…" (button, onClick)
+- CTL-P002-041 104 `IconButton` "Previous round" (button, onClick)
+- CTL-P002-042 105 `IconButton` "Next round" (button, onClick)
+- CTL-P002-043 192 `Button` "Open recap" (button, href)
+- CTL-P002-044 197 `Button` "My stats" (button, href)
+- CTL-P002-045 203 `Button` "{firstName}’s stats" (button, href)
+- CTL-P002-046 222 `button` "{playerName} {join} {score} {fo…" (button, onClick)
 
 ### `src/clubhouse/screens/home/Leaderboard.tsx`
 
@@ -227,10 +227,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/LiveNowCard.tsx`
 
-- CTL-P002-050 97 `Link` "{openLive}" (link, href) CH-16603
-- CTL-P002-051 101 `Button` "{openLive}" (button, href) CH-16603
-- CTL-P002-052 107 `Link` "{tournamentLive}" (link, href) CH-16685
-- CTL-P002-053 121 `Link` "{seeAll}" (link, href) CH-16606
+- CTL-P002-050 120 `Link` "{openLive}" (link, href) CH-16603
+- CTL-P002-051 124 `Button` "{openLive}" (button, href) CH-16603
+- CTL-P002-052 130 `Link` "{tournamentLive}" (link, href) CH-16685
+- CTL-P002-053 144 `Link` "{seeAll}" (link, href) CH-16606
 
 ### `src/clubhouse/screens/home/NewEventLink.tsx`
 
@@ -243,24 +243,24 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/OwnLiveCard.tsx`
 
-- CTL-P002-057 100 `Button` "{resume}" (button, href)
+- CTL-P002-057 177 `Button` "{resume}" (button, href)
 
 ### `src/clubhouse/screens/home/PlayerHome.tsx`
 
 - CTL-P002-058 145 `Button` "Message coach" (button, href)
 - CTL-P002-059 149 `Button` "New round" (button, href)
 - CTL-P002-060 169 `Link` "Up next · {TYPE_LABEL} {t} {title} {jo…" (link, href)
-- CTL-P002-061 218 `Button` "New round" (button, href) CH-2312
-- CTL-P002-062 225 `Button` "Add classes" (button, href) CH-2312
+- CTL-P002-061 227 `Button` "New round" (button, href) CH-2312
+- CTL-P002-062 234 `Button` "Add classes" (button, href) CH-2312
 
 ### `src/clubhouse/screens/home/PlayerHomePhone.tsx`
 
-- CTL-P002-063 97 `Button` "Message coach" (button, href)
-- CTL-P002-064 101 `Button` "New round" (button, href)
-- CTL-P002-065 172 `Button` "Add classes" (button, href) CH-2312
-- CTL-P002-066 200 `button` "Previous round" (button, onClick)
-- CTL-P002-067 206 `button` "Next round" (button, onClick)
-- CTL-P002-068 250 `Button` "{Open recap|My stats}" (button, href)
+- CTL-P002-063 100 `Button` "Message coach" (button, href)
+- CTL-P002-064 104 `Button` "New round" (button, href)
+- CTL-P002-065 175 `Button` "Add classes" (button, href) CH-2312
+- CTL-P002-066 203 `button` "Previous round" (button, onClick)
+- CTL-P002-067 209 `button` "Next round" (button, onClick)
+- CTL-P002-068 259 `Button` "{Open recap|My stats}" (button, href)
 
 ### `src/clubhouse/screens/home/TeamLegs.tsx`
 
@@ -273,7 +273,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/TeammatesLiveCard.tsx`
 
-- CTL-P002-072 58 `button` "{seeAll}" (button, onClick) CH-16606
+- CTL-P002-072 70 `button` "{seeAll}" (button, onClick) CH-16606
 
 ### `src/clubhouse/screens/home/UpNext.tsx`
 

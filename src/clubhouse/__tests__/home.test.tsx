@@ -40,7 +40,8 @@ vi.mock('@/clubhouse/gate', () => ({ isClubhouseFor: (role: 'coach' | 'player') 
 vi.mock('@/lib/golf/dashboard-request-cache', () => ({
   // Clubhouse reads the three-way resolution (a failed read is not "no team"); the stub's team id stands for 'ok'.
   resolveCoachActiveTeamForRequest: async (...args: unknown[]) => {
-    const teamId = await (requestCache.coachTeam as (...a: unknown[]) => Promise<string | null>)(...args);
+    const teamId = await (requestCache.coachTeam as (...a: unknown[]) => Promise<string | null | { status: string }>)(...args);
+    if (teamId && typeof teamId === 'object') return teamId; // a test hands the resolution itself, e.g. { status: 'failed' }
     return teamId ? { status: 'ok', teamId } : { status: 'none' };
   },
   resolveCoachActiveTeamIdForRequest: requestCache.coachTeam,
@@ -794,6 +795,15 @@ describe('Home · which Home a viewer gets', () => {
     expect(reads).toEqual([]);
   });
 
+  it('20802 CH-2307 a coach’s team read that fails is the error page, never the no-team Home', async () => {
+    session.current = coachSession();
+    requestCache.coachTeam.mockResolvedValue({ status: 'failed' });
+    const reads = recordReads();
+    await expect(visit()).rejects.toThrow(/team resolution read failed/);
+    expect(logServer).toHaveBeenCalledWith('route', 'coachTeam', expect.anything(), 'teams');
+    expect(reads).toEqual([]);
+  });
+
   it('20802 a player’s membership read that fails is the error page, never "You aren’t on a team yet"', async () => {
     session.current = playerSession;
     requestCache.playerTeam.mockResolvedValue({ data: null, error: { message: 'boom' } });
@@ -921,6 +931,27 @@ describe('Home · after this week, and trips (audit 2026-11-13)', () => {
     wrap(<CoachHome data={emptyWeek({ after: null })} now={PREVIEW_HOME_NOW} />);
     expect(code('CH-2316')).toBeNull();
     expect(code('CH-2309')!.textContent).toMatch(/No events scheduled/);
+  });
+
+  it('CH-2223 nothing left this week and the trips or later events didn’t load: Up next says so, never "No events scheduled"', () => {
+    phone();
+    wrap(<CoachHome data={emptyWeek({ after: null, afterError: true })} now={PREVIEW_HOME_NOW} />);
+    expect(code('CH-2309')).toBeNull();
+    expect(code('CH-2316')).toBeNull();
+    const notice = code('CH-2223') as HTMLElement;
+    expect(notice.getAttribute('role')).toBe('alert');
+    expect(notice.textContent).toContain('Up next didn’t load');
+    expect(within(notice).getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  it('CH-2223 and CH-2224 on the coach phone are told once under the greeting when both fail (CH-1209)', () => {
+    phone();
+    wrap(<CoachHome data={{ ...emptyWeek({ after: null, afterError: true }), changesError: true }} now={PREVIEW_HOME_NOW} />);
+    expect(code('CH-1209')!.textContent).toContain('What’s up next and recent schedule changes didn’t load');
+    // Each part keeps only its title under the page's one Try again.
+    expect(within(code('CH-2223') as HTMLElement).queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect((code('CH-2224') as HTMLElement).textContent).toContain('Recent schedule changes didn’t load');
+    expect(screen.getAllByRole('button', { name: 'Try again' })).toHaveLength(1);
   });
 
   it('CH-2309 nothing ahead at all says so once: no "Nothing scheduled" Today under it (Nick, 20 Nov 2026)', () => {

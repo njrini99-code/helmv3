@@ -1,15 +1,29 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => '/golf/dashboard' }));
 vi.mock('../../../lib/haptics', () => ({ haptic: vi.fn() }));
 vi.mock('../../../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSession: vi.fn() }));
+// Round entry's copy on this device (emergency-save.ts), read only when the live read failed.
+const device = vi.hoisted(() => ({ copy: null as null | { playerId: string; roundId: string | null; timestamp: number; submissionIntent?: 'submit' } }));
+const loadCopy = vi.hoisted(() => vi.fn((playerId: string) => (device.copy?.playerId === playerId ? device.copy : null)));
+vi.mock('@/lib/utils/emergency-save', () => ({ loadLatestEmergencySave: loadCopy }));
 
 import { PREVIEW_LIVE_NOW, PREVIEW_OWN_PLAYER_ID, PREVIEW_OWN_STATES } from '../../../preview/fixtures-live';
-import { OwnLiveCard, lastHoles } from '../OwnLiveCard';
+import { OwnLiveCard, deviceRoundInProgress, lastHoles } from '../OwnLiveCard';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  device.copy = null;
+  loadCopy.mockClear();
+});
+
+const DEVICE_ROUND = '11111111-2222-4333-8444-555555555555';
+const failedRead = (state: keyof typeof PREVIEW_OWN_STATES) => {
+  const s = PREVIEW_OWN_STATES[state]!;
+  return render(<OwnLiveCard initial={{ ...s.snapshot, error: true }} playerId={PREVIEW_OWN_PLAYER_ID} legs={s.legs} frozen now={PREVIEW_LIVE_NOW} />);
+};
 
 const own = (state: keyof typeof PREVIEW_OWN_STATES) => {
   const s = PREVIEW_OWN_STATES[state]!;
@@ -67,6 +81,60 @@ describe('Player Home: the own live card (CH-16680, CH-16681, CH-16683)', () => 
     cleanup();
     own('stale');
     expect(document.querySelector('[data-ch-code="CH-16683"]')?.textContent).toBe('Last saved 15 min ago');
+  });
+
+  it('CH-2222 a live read that failed, with no round on this device, says so with Try again, never no card', async () => {
+    const { container } = failedRead('none');
+    const notice = container.querySelector<HTMLElement>('[data-ch-code="CH-2222"]')!;
+    expect(notice.textContent).toContain('Live rounds didn’t load');
+    expect(within(notice).getByRole('button', { name: 'Try again' })).toBeTruthy();
+    await waitFor(() => expect(loadCopy).toHaveBeenCalledWith(PREVIEW_OWN_PLAYER_ID));
+    expect(container.querySelector('[data-ch-code="CH-2222"]')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Resume round' })).toBeNull();
+  });
+
+  it('CH-2226 a live read that failed while this device holds the round in progress keeps Resume round', async () => {
+    device.copy = { playerId: PREVIEW_OWN_PLAYER_ID, roundId: DEVICE_ROUND, timestamp: Date.now() - 60_000 };
+    const { container } = failedRead('none');
+    const resume = await screen.findByRole('link', { name: 'Resume round' });
+    expect(resume.getAttribute('href')).toBe(`/golf/dashboard/rounds/continue/${DEVICE_ROUND}`);
+    expect(container.querySelector('[data-ch-code="CH-2226"]')!.textContent).toBe('Your live score didn’t load. This device still has your round.');
+    expect(screen.getByRole('heading', { name: 'Round in progress' })).toBeTruthy();
+    expect(container.querySelector('[data-ch-code="CH-2222"]')).toBeNull();
+  });
+
+  it('a failed read with teammates still on screen leaves the line to their card (CH-16604 there)', () => {
+    const { container } = failedRead('teammates');
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('a read that answered reads no device copy: no round is no card', () => {
+    device.copy = { playerId: PREVIEW_OWN_PLAYER_ID, roundId: DEVICE_ROUND, timestamp: Date.now() - 60_000 };
+    const { container } = own('none');
+    expect(container.firstChild).toBeNull();
+    expect(loadCopy).not.toHaveBeenCalled();
+  });
+
+  it('CH-16604 a failed read keeps the round on screen and says it can’t refresh', () => {
+    const { container } = failedRead('practice');
+    expect(container.querySelector('[data-ch-code="CH-16604"]')!.textContent).toBe('Can’t refresh right now');
+    expect(screen.getByRole('link', { name: 'Resume round' })).toBeTruthy();
+    expect(container.querySelector('[data-ch-code="CH-2222"]')).toBeNull();
+    expect(loadCopy).not.toHaveBeenCalled();
+  });
+
+  it('deviceRoundInProgress offers only a recent copy in progress with a round id, for this player', async () => {
+    const now = Date.now();
+    const base = { playerId: PREVIEW_OWN_PLAYER_ID, roundId: DEVICE_ROUND, timestamp: now - 60_000 };
+    device.copy = base;
+    expect(await deviceRoundInProgress(PREVIEW_OWN_PLAYER_ID, now)).toBe(DEVICE_ROUND);
+    expect(await deviceRoundInProgress('someone-else', now)).toBeNull();
+    device.copy = { ...base, submissionIntent: 'submit' };
+    expect(await deviceRoundInProgress(PREVIEW_OWN_PLAYER_ID, now)).toBeNull();
+    device.copy = { ...base, timestamp: now - 13 * 60 * 60 * 1000 };
+    expect(await deviceRoundInProgress(PREVIEW_OWN_PLAYER_ID, now)).toBeNull();
+    device.copy = { ...base, roundId: null };
+    expect(await deviceRoundInProgress(PREVIEW_OWN_PLAYER_ID, now)).toBeNull();
   });
 
   it('lastHoles keeps the last three scored holes in play order, across a shotgun start', () => {

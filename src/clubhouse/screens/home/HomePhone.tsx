@@ -24,7 +24,7 @@ import { usePhoneHero } from '../../shell/phone-chrome';
 import { useArrivalPainted } from '../../lib/use-painted';
 import { TYPE_LABEL } from '../calendar/model';
 import { TYPE_ICON } from '../calendar/views';
-import { coachFailedParts } from './model';
+import { coachFailedParts, phoneFailedParts } from './model';
 import { CoachQueue } from './CoachQueue';
 import { LiveNowCard } from './LiveNowCard';
 import type { LiveSnapshot } from '../../live/model';
@@ -67,7 +67,7 @@ export function HomePhone({ data, now: frozen, live }: { data: ChCoachHome; now?
   // Nothing on this week: no event, and no day on the road (F-0001).
   const nothingAhead = !data.week.error && !phone.next && data.week.days.every((d) => d.eventCount === 0 && !d.trip);
   // Two or more failed reads are told once under the greeting, with one Try again; each part keeps its title (CH-1209).
-  const failed = coachFailedParts(data, true);
+  const failed = [...coachFailedParts(data, true), ...phoneFailedParts({ afterError: phone.afterError, changesError: data.changesError })];
   const covered = failed.length > 1;
   const until = phone.next ? countdownTo(phone.next) : null;
   // A malformed read is CoachLatest's to contain (CH-2206); what changed since you looked reads no rounds from it.
@@ -92,6 +92,9 @@ export function HomePhone({ data, now: frozen, live }: { data: ChCoachHome; now?
               {/* A trip counts down to when it leaves (F-0001); an all-day event has no time to count to. */}
               {until && <Countdown to={until} frozen={frozen} lead={phone.next.trip ? 'Leaves in' : undefined} />}
             </UpNext>
+          ) : phone.afterError ? (
+            // Nothing left this week, and the trips or the later events didn't load: what's next is unknown (CH-2223).
+            <RefreshNotice code="CH-2223" title="Up next didn’t load" body="Your events are safe. Try again." covered={covered} />
           ) : phone.after ? (
             // Nothing left this week, but something after it (F-0006): never "No events scheduled".
             <NextBeyond e={phone.after} />
@@ -111,8 +114,17 @@ export function HomePhone({ data, now: frozen, live }: { data: ChCoachHome; now?
             <LiveNowCard initial={live} phone frozen={frozen !== undefined} now={frozen !== undefined ? Date.parse(frozen) : undefined} />
           </SectionBoundary>
         )}
-        {/* P-14: what changed since this device last looked: schedule changes, and today's rounds once the rounds loaded. */}
-        <SinceYouLooked rounds={rounds} event={null} changes={data.changes ?? []} onOpenRound={setOpen} />
+        {/* P-14: what changed since this device last looked: schedule changes, and today's rounds once the rounds loaded. A
+            part that didn't load keeps this device's last look at it, so nothing old comes back as new. */}
+        <SinceYouLooked
+          rounds={rounds}
+          event={null}
+          changes={data.changes ?? []}
+          roundsError={data.latestRounds.error}
+          changesError={!!data.changesError}
+          covered={covered}
+          onOpenRound={setOpen}
+        />
         {!data.week.error && !nothingAhead ? (
           <SectionBoundary surface="home.week" label="This week" code="CH-2205">
             {/* The player's This week: the days, then today's timeline as a small label inside the section. */}
