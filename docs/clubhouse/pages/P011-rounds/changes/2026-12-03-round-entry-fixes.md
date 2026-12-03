@@ -4,7 +4,7 @@
 
 ```text
 Design package: none (production audit 2026-11-15: PMAC-03, PMAC-04, PMAC-05)
-PR/commit: claude/round-entry-fixes
+PR/commit: #2725 (claude/round-entry-fixes)
 Contract IDs: CH-11407 (same meaning, new drawing), CH-11007 (Start's refusal, now also when the live level can't be sent), CH-16660 to CH-16664 (unchanged copy)
 Actions: setNextLiveShare is no longer called when setup opens; it is called on a change and, when needed, at Start
 Data impact: one write fewer on every New round open (golf_round_live_prefs.next_share); no new read beyond next_share in the same row
