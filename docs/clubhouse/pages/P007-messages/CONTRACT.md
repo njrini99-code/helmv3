@@ -130,7 +130,9 @@ Status: DEFINED
 Every change has its own toast (70601 to 70616, 70636) naming what failed and
 what to
 do; every section that fails to load has its own notice with Try again (70617 to
-70631). A crash stays in its section (SectionBoundary).
+70631). A team chat whose last message didn't load stays in the list and says
+"Last message didn’t load" in its row, never "No messages yet" (CH-7219). A
+crash stays in its section (SectionBoundary).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -182,6 +184,7 @@ do; every section that fails to load has its own notice with Try again (70617 to
 | 70646 | CH-7271 | `A_MESSAGE_SENT_WITH_NOTIFY_ANYWAY_ONCE` | A message sent with Notify anyway, once a push really reached a device (P-10) |
 | 70647 | CH-7272 | `A_COACH_IN_A_GROUP_OF_THEIR` | A coach, in a group of their own team with at least one player in a class or an exam (P-10) |
 | 70648 | CH-7273 | `A_COACH_OPENS_DETAILS_ON_A_1` | A coach opens Details on a 1:1 with a player of their team (P-10) |
+| 70649 | CH-7219 | `A_TEAM_CHATS_LAST_MESSAGE_DOESNT_LOAD` | A team chat's last message doesn't load (the read of its newest message failed; the conversations did) |
 
 ## 07 — Network / offline
 

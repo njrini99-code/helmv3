@@ -46,7 +46,7 @@ beforeEach(() => {
 describe('a player’s make-up cards', () => {
   it('every open card has its blocks, the fourth and fifth too', async () => {
     for (const n of [1, 2, 3, 4, 5]) makeups.push({ plan_id: `mk-${n}`, title: `Make-up · Thursday ${n}`, due_on: '2099-01-0' + n, completed_at: null, live_version: 1, minutes: 20 });
-    const cards = await loadMyMakeups('t-1', 'p1');
+    const cards = (await loadMyMakeups('t-1', 'p1')) ?? []; // null is a failed read (CH-17215): it fails the checks below
     expect(cards.map((c) => c.id)).toEqual(['mk-1', 'mk-2', 'mk-3', 'mk-4', 'mk-5']);
     for (const c of cards) expect(c.stops).toEqual([{ key: `b-${c.id}`, title: `Putting for ${c.id}`, minutes: 20, place: 'Green', line: 'Ten from six feet' }]);
   });
@@ -54,7 +54,7 @@ describe('a player’s make-up cards', () => {
   it('a done card reads no blocks: it shows none', async () => {
     makeups.push({ plan_id: 'mk-open', title: 'Make-up · Open', due_on: '2099-01-01', completed_at: null, live_version: 1, minutes: 20 });
     makeups.push({ plan_id: 'mk-done', title: 'Make-up · Done', due_on: '2099-01-02', completed_at: '2026-12-01T12:00:00Z', live_version: 1, minutes: 20 });
-    const cards = await loadMyMakeups('t-1', 'p1');
+    const cards = (await loadMyMakeups('t-1', 'p1')) ?? []; // null is a failed read (CH-17215): it fails the checks below
     expect(viewed).toEqual(['mk-open']);
     expect(cards.find((c) => c.id === 'mk-done')).toMatchObject({ done: true, stops: null });
   });

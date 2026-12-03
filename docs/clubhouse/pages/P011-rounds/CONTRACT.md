@@ -138,7 +138,7 @@ was empty (110413). A test covers 110413.
 | 110412 | CH-11312 | `QUALIFIER_CHOSEN_BUT_NONE_IS_OPEN` | Qualifier chosen, but none is open |
 | 110413 | — | `FIRST_RUN_ONLY_WHEN_EVERY_READ_ANSWERED` | The first-run page ("No rounds yet", CH-11301) shows only when the posted-rounds read and the in-progress read both answered and both were empty: a failed list read shows its own notice (CH-11201) and a failed in-progress check its own (CH-11202), never the first-run page. |
 | 110414 | CH-11313 | `A_ROUND_WITH_NO_STROKES_GAINED` | A round with no strokes gained (posted without shots) |
-| 110415 | CH-11314 | `NOTHING_ON_THIS_DEVICE_TO_RECOVER` | Nothing on this device to recover |
+| 110415 | CH-11314 | `NOTHING_ON_THIS_DEVICE_TO_RECOVER` | Nothing on this device to recover (every store that holds rounds was read in full) |
 | 110416 | CH-11315 | `COMPLETED_ROUNDS_WITH_NO_SCORE_AT_ALL` | Completed rounds with no score at all (no total and no nines) |
 | 110417 | CH-11316 | `CHANGE_ROUND_TYPE_THE_PLAYER_IS_IN` | Change round type: there is no qualifier to choose |
 | 110418 | CH-11317 | `TEAM_ROUNDS_NO_PLAYERS_ON_THE_TEAM` | Team rounds: no players on the team yet |
@@ -196,7 +196,11 @@ Exit's discard (CH-11006). Every read that fails has its own notice with Try
 again (CH-11201, CH-11202, CH-11204 to CH-11206, CH-11208 to CH-11211), a hole
 that does not exist on the shot screen says so (CH-11207), and a crash stays in
 its section (CH-11203, `SectionBoundary`). A partial read still renders the rest
-(110619). A player whose team membership read fails gets the route's error view,
+(110619). On Recover, a store on the device that couldn't be read is said: with
+nothing found, "One place on this device couldn’t be read" (CH-11223), never
+"Nothing to recover" (CH-11314); with rounds found, they are listed under a note
+that the list may be short (CH-11224). Both read the device again on Try
+again. A player whose team membership read fails gets the route's error view,
 never "no team" (shared with every page, `routes/team.ts`; not tested here).
 Neither route has a Clubhouse error view: `rounds/error.tsx` and
 `rounds/[id]/error.tsx` are the shared boundary (`src/components/errors/`), once
@@ -248,6 +252,8 @@ Fairway's too.
 | 110642 | CH-11220 | `TEAM_ROUNDS_THE_ROSTER_DOESNT_LOAD` | Team rounds: the roster doesn't load |
 | 110643 | CH-11221 | `TEAM_ROUNDS_THE_POSTED_ROUNDS_DONT_LOAD` | Team rounds: the posted rounds don't load |
 | 110644 | CH-11222 | `A_ROUNDS_COACH_NOTE_CANT_BE_CHECKED` | A round's coach note can't be checked (the read of `golf_round_reviews.coach_notes` failed) |
+| 110645 | CH-11223 | `RECOVER_NOTHING_WAS_FOUND_BUT_THE_RECOVERY` | Recover: nothing was found, but the recovery journal or the failed-submit queue couldn't be read, while some store did read (when none did, it is CH-11212) |
+| 110646 | CH-11224 | `RECOVER_ROUNDS_WERE_FOUND_BUT_THE_RECOVERY` | Recover: rounds were found, but the recovery journal or the failed-submit queue couldn't be read |
 | 110680 | CH-11080 | `EXPORT_ON_ROUNDS_OR_TEAM_ROUNDS_FAILS` | Export on Rounds or Team rounds fails: the holes didn’t load, or the browser refused the file (launch readiness F-02) |
 | 110690 | CH-11290 | `A_ROUND_REVIEWS_HISTORY_READ_FAILS_ON` | A round review's history read fails, on the server or as a stream cut off in the browser (GAP-S-27) |
 | 110691 | CH-11291 | `A_SECTION_OF_ROUND_TRACKING_OR_OF` | A section of round tracking or of the course page throws while drawing (GAP-S-10) |
