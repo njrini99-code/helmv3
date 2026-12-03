@@ -119,7 +119,9 @@ export function RoundRuntime({
 
   const exitOpen = sheet === 'exit' || session.engineExitOpen;
   const closedOpen = session.submitting && session.qualifierClosed && !session.completedRoundId;
-  const overlayOpen = session.submitting && !closedOpen;
+  // MO-1: the sheet fades as the posted round's review opens (the score travels into its hero).
+  const [opening, setOpening] = useState(false);
+  const overlayOpen = session.submitting && !closedOpen && !opening;
   // Mounted from the first submit on, so Go back fades it out instead of dropping it in one frame (audit A-18).
   const [submitShown, setSubmitShown] = useState(false);
   if (overlayOpen && !submitShown) setSubmitShown(true);
@@ -268,7 +270,6 @@ export function RoundRuntime({
   // MO-1: the review opens once, by itself or from View round review, through the same push (lib/nav-motion.ts chPushTo):
   // the sheet fades as the score travels into the review's hero over the push's 520 ms. Set while a posted round waits.
   const openReview = useRef<(() => void) | null>(null);
-  const [opening, setOpening] = useState(false);
   useEffect(() => {
     const id = session.completedRoundId;
     if (!id) return undefined;
@@ -432,7 +433,7 @@ export function RoundRuntime({
       />
       {submitShown && (
         <SubmitOverlay
-          open={overlayOpen && !opening}
+          open={overlayOpen}
           onOpenReview={() => openReview.current?.()}
           state={overlayState}
           course={course}

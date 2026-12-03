@@ -77,6 +77,10 @@
 .ch-rd-unf__layer.is-was {
   pointer-events: none;
 }
+/* With nothing leaving, the idle words stand in the card itself, as flex items of its column. */
+.ch-rd-unf__body {
+  display: contents;
+}
 .ch-rd-unf__top {
   display: flex;
   justify-content: space-between;

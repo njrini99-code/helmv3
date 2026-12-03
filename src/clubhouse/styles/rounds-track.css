@@ -1937,8 +1937,8 @@ path.ch-rt-map__shot {
    check's window slides in while its ink counter-slides, so the mark is uncovered left to right over the marks beat on
    the iOS curve, starting 80 ms after the ring (the marks beat less the release beat, POSTED_INK_DELAY_MS, which the
    success haptic waits for too). Reduce Motion shows it whole; Animations off zeroes the beats. */
-/* MO-1 (owner pick, 2026-12-03): the posted round's figure, the sheet's own, in the review hero's type at a sheet's size,
-   so the strokes carry into the review's 84 px figure as it opens (E-6). */
+/* MO-1 (owner pick, 2026-12-03): the posted round's figure, the sheet's own, on the hero figure role (tabular from .ch-num),
+   so the strokes carry into the review's hero figure as it opens (E-6). */
 .ch-rt-subm__fig {
   display: flex;
   align-items: baseline;
@@ -1946,9 +1946,8 @@ path.ch-rt-map__shot {
   gap: 8px;
 }
 .ch-rt-subm__fig b {
-  font: 500 56px/0.9 var(--ch-font-sans);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.06em;
+  font: var(--ch-type-figure-hero);
+  letter-spacing: var(--ch-track-figure-hero);
   font-variation-settings: 'wdth' 96;
   color: var(--ch-on-green-ink);
 }
@@ -1956,7 +1955,6 @@ path.ch-rt-map__shot {
   font: var(--ch-type-17-strong);
   letter-spacing: var(--ch-track-17);
   line-height: var(--ch-lead-tight);
-  font-variant-numeric: tabular-nums;
   font-style: normal;
   color: var(--ch-stage-gold);
 }

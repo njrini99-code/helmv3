@@ -129,59 +129,19 @@ export function UnfinishedCard({
     );
   }
   if (!round) {
-    const idle = <IdleBody last={last} listFailed={listFailed} startHref={startHref} />;
-    if (left) {
-      return (
-        <LeavingCard was={<LiveBody round={left} todayIso={todayIso} continueHref={continueHref} onRetry={onRetry} retrying={retrying} onDiscard={onDiscard} />}>
-          {idle}
-        </LeavingCard>
-      );
-    }
     return (
-      <div className="ch-rd-unf is-idle" data-ch-code="CH-11304">
-        {idle}
-      </div>
+      <IdleCard
+        last={last}
+        listFailed={listFailed}
+        startHref={startHref}
+        was={left ? <LiveBody round={left} todayIso={todayIso} continueHref={continueHref} onRetry={onRetry} retrying={retrying} onDiscard={onDiscard} /> : null}
+      />
     );
   }
   return (
     <div className="ch-rd-unf" {...menu}>
       <LiveBody round={round} todayIso={todayIso} continueHref={continueHref} onRetry={onRetry} retrying={retrying} onDiscard={onDiscard} sharing={sharing} />
     </div>
-  );
-}
-
-/** The idle card's words: nothing in progress, the last round posted, and New round. */
-function IdleBody({ last, listFailed, startHref }: { last: ChLibraryRound | null; listFailed: boolean; startHref: string | null }) {
-  return (
-    <>
-      <div className="ch-rd-unf__top">
-        <span className="ch-rd-unf__k is-idle">
-          <i />
-          No round in progress
-        </span>
-      </div>
-      <b className="ch-rd-unf__c">Ready when you are</b>
-      <span className="ch-rd-unf__m">Start a round and track every shot. It saves as you go, so you can pick it back up here.</span>
-      <GhostStrip holes={18} />
-      <div className="ch-rd-unf__f">
-        <span>
-          {last ? (
-            <>
-              Last round <b>{shortDay(last.date)}</b> · {last.course}
-            </>
-          ) : listFailed ? null : (
-            'No rounds posted yet'
-          )}
-        </span>
-        {startHref && (
-          // CH-11703: Start a round, Continue and Post round are primary taps (light).
-          <Link data-ctl="CTL-P011-089" href={startHref} className="ch-rd-unf__cta" onClick={() => haptic('press')}>
-            New round
-            <Icon icon={ArrowRight} size={15} />
-          </Link>
-        )}
-      </div>
-    </>
   );
 }
 
@@ -267,23 +227,27 @@ export const UNF_ARRIVE_DELAY_MS = Math.round((CH_DUR_MS.quick * 2) / 3);
 const EASE_OUT_CSS = `cubic-bezier(${CH_EASE_OUT.join(', ')})`;
 
 /**
- * MO-4 (owner pick, 2026-12-03): the last unfinished round leaves its card once the server has deleted it (nothing is
- * optimistic), and 'Ready when you are' rises in the same frame. The card keeps its frame; the round's content leaves as a
- * list row does (ListPresence's remove: fades and shrinks to 0.96 over the quick beat on ease-out), and the idle state
- * rises 8 px as it fades in over the base beat on the iOS curve, from UNF_ARRIVE_DELAY_MS. Both stand in one grid cell,
- * so the card keeps the taller state's height and no height animates; the round's copy stays there, hidden and inert,
- * so the card never snaps at the end. Reduce Motion: the two crossfade over the quick beat. Animations off: the idle
- * card at once. No haptic of its own: the 'Round discarded' toast's success is the one.
+ * The idle card: nothing in progress, the last round posted, and New round.
+ *
+ * MO-4 (owner pick, 2026-12-03): `was` is the last unfinished round, once the server has deleted it (nothing is
+ * optimistic). It leaves the card as 'Ready when you are' rises in the same frame. The card keeps its frame; the round's
+ * content leaves as a list row does (ListPresence's remove: fades and shrinks to 0.96 over the quick beat on ease-out),
+ * and the idle state rises 8 px as it fades in over the base beat on the iOS curve, from UNF_ARRIVE_DELAY_MS. Both stand
+ * in one grid cell, so the card keeps the taller state's height and no height animates; the round's copy stays there,
+ * hidden and inert, so the card never snaps at the end. Reduce Motion: the two crossfade over the quick beat. Animations
+ * off: the idle card at once. No haptic of its own: the 'Round discarded' toast's success is the one. With no `was` the
+ * idle words stand in the card as before (`.ch-rd-unf__body` is `display: contents`).
  */
-function LeavingCard({ was, children }: { was: ReactNode; children: ReactNode }) {
+function IdleCard({ last, listFailed, startHref, was }: { last: ChLibraryRound | null; listFailed: boolean; startHref: string | null; was: ReactNode }) {
   const motion = useChMotionMode();
   const [mode] = useState(motion);
   const wasRef = useRef<HTMLDivElement>(null);
   const nowRef = useRef<HTMLDivElement>(null);
+  const swap = was != null;
   useLayoutEffect(() => {
     const old = wasRef.current;
     const now = nowRef.current;
-    if (!old || !now) return;
+    if (!swap || !old || !now) return;
     const gone = () => {
       old.style.visibility = 'hidden';
     };
@@ -301,14 +265,42 @@ function LeavingCard({ was, children }: { was: ReactNode; children: ReactNode })
       fill: 'backwards',
     });
     out.finished?.then(gone, () => {});
-  }, [mode]);
+  }, [swap, mode]);
   return (
-    <div className="ch-rd-unf is-idle is-swap" data-ch-code="CH-11304">
-      <div ref={wasRef} className="ch-rd-unf__layer is-was" aria-hidden="true" inert>
-        {was}
-      </div>
-      <div ref={nowRef} className="ch-rd-unf__layer">
-        {children}
+    <div className={'ch-rd-unf is-idle' + (swap ? ' is-swap' : '')} data-ch-code="CH-11304">
+      {swap && (
+        <div ref={wasRef} className="ch-rd-unf__layer is-was" aria-hidden="true" inert>
+          {was}
+        </div>
+      )}
+      <div ref={nowRef} className={swap ? 'ch-rd-unf__layer' : 'ch-rd-unf__body'}>
+        <div className="ch-rd-unf__top">
+          <span className="ch-rd-unf__k is-idle">
+            <i />
+            No round in progress
+          </span>
+        </div>
+        <b className="ch-rd-unf__c">Ready when you are</b>
+        <span className="ch-rd-unf__m">Start a round and track every shot. It saves as you go, so you can pick it back up here.</span>
+        <GhostStrip holes={18} />
+        <div className="ch-rd-unf__f">
+          <span>
+            {last ? (
+              <>
+                Last round <b>{shortDay(last.date)}</b> · {last.course}
+              </>
+            ) : listFailed ? null : (
+              'No rounds posted yet'
+            )}
+          </span>
+          {startHref && (
+            // CH-11703: Start a round, Continue and Post round are primary taps (light).
+            <Link data-ctl="CTL-P011-089" href={startHref} className="ch-rd-unf__cta" onClick={() => haptic('press')}>
+              New round
+              <Icon icon={ArrowRight} size={15} />
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );
