@@ -1127,6 +1127,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-12-01-report-problem.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-01-send-suggestion.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-report-problem-email.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-03-report-problem-wait.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/LOOK.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/MOTION.md` | current | - | - | - | - |
@@ -1319,7 +1320,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-home-first-load-css.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-phone-sheet-fills.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-report-problem-email.md` | current | - | - | - | - |
-| `docs/clubhouse/pages/P001-shell/changes/2026-12-03-screen-reads-a-whats-new-team-lookup.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-03-report-problem-wait.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P002-home/DESIGN.md` | current | - | - | - | - |
@@ -1866,7 +1867,6 @@ them would bury everything above.
 | `docs/clubhouse/pages/P008-settings/changes/2026-11-25-control-ids.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
-| `docs/clubhouse/pages/P008-settings/changes/2026-12-03-screen-reads-a-team-coachhelm-check.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P009-qualifiers/DESIGN.md` | current | - | - | - | 1 |
@@ -2302,7 +2302,6 @@ them would bury everything above.
 | `docs/clubhouse/pages/P014-recruiting/changes/2026-11-27-dsx-07-type-roles.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P014-recruiting/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P014-recruiting/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
-| `docs/clubhouse/pages/P014-recruiting/changes/2026-12-03-screen-reads-a-team-lookup.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P015-auth/DESIGN.md` | current | - | - | - | 1 |
@@ -2349,7 +2348,6 @@ them would bury everything above.
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-sign-in-handoff.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-signup-back-after-finish.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-12-02-signup-back-after-reload.md` | current | - | - | - | - |
-| `docs/clubhouse/pages/P015-auth/changes/2026-12-03-screen-reads-a-join-and-pending-checks.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CONTRACT.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/DESIGN.md` | current | - | - | - | - |
