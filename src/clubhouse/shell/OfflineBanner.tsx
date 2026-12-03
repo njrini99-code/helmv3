@@ -33,11 +33,15 @@ const OUT = { duration: CH_DUR.quick, ease: [...CH_EASE_OUT] as [number, number,
  * page down about 35 px as the connection dropped and pulled it back up as it returned. A zero-height anchor rides
  * under the bar (sticky, so it stays inside the canvas on a desk and clear of the sidebar), and the banner hangs from
  * it: it slides down from under the bar, `translateY(-100%)` to 0, over 260 ms on the iOS curve, and goes back up over
- * 180 ms on ease-out, transform and opacity only. Under Reduce Motion it fades over the quick beat; with Animations off it
+ * 180 ms on ease-out, transform and opacity only, and only for a change after mount: a page that opens offline shows
+ * it in place. Under Reduce Motion it fades over the quick beat; with Animations off it
  * is there at once. No haptic marks a network drop (the haptic map: nothing on a network drop).
  */
 export function OfflineBanner() {
   const [offline, setOffline] = useState(false);
+  // Whether the connection has changed since the shell mounted: only then does the banner slide. A page that opens
+  // already offline shows it at once (motion gate, first paint: nothing animates as the screen opens).
+  const [changed, setChanged] = useState(false);
   const reduced = useChReducedMotion();
   const mode = useChMotionMode();
   const pending = pendingLine(useOfflineSyncStatus().pendingCount.total);
@@ -56,12 +60,16 @@ export function OfflineBanner() {
         return now;
       });
     };
+    const change = () => {
+      setChanged(true);
+      sync();
+    };
     sync();
-    window.addEventListener('online', sync);
-    window.addEventListener('offline', sync);
+    window.addEventListener('online', change);
+    window.addEventListener('offline', change);
     return () => {
-      window.removeEventListener('online', sync);
-      window.removeEventListener('offline', sync);
+      window.removeEventListener('online', change);
+      window.removeEventListener('offline', change);
     };
   }, []);
   return (
@@ -72,7 +80,7 @@ export function OfflineBanner() {
             className="ch-offline"
             role="status"
             data-ch-code="CH-1901"
-            initial={reduced ? { opacity: 0 } : { opacity: 1, transform: 'translateY(-100%)' }}
+            initial={!changed ? false : reduced ? { opacity: 0 } : { opacity: 1, transform: 'translateY(-100%)' }}
             animate={{ opacity: 1, transform: 'translateY(0%)', transition: reduced ? chFade(mode) : IN }}
             exit={reduced ? { opacity: 0, transition: chFade(mode) } : { opacity: 0, transform: 'translateY(-100%)', transition: OUT }}
           >

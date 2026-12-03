@@ -15,7 +15,7 @@ vi.mock('../../lib/haptics', () => ({ haptic: hapticSpy }));
 vi.mock('../../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSession: vi.fn() }));
 
 import { OfflineBanner } from '../OfflineBanner';
-import { PhoneChromeProvider } from '../phone-chrome';
+import { PhoneChromeProvider, underlayParts } from '../phone-chrome';
 
 const setOnline = (v: boolean) => Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => v });
 
@@ -43,6 +43,29 @@ describe('the offline banner', () => {
     // It starts under the bar and moves by transform only.
     expect(banner!.style.transform).toMatch(/translateY\(-100%\)|translateY\(0%\)|none/);
     expect(hapticSpy).not.toHaveBeenCalled();
+  });
+
+  it('a page that opens offline shows the banner in place, with no slide (first paint)', async () => {
+    setOnline(false);
+    const { container } = render(
+      <LazyMotion features={domAnimation}>
+        <PhoneChromeProvider>
+          <OfflineBanner />
+        </PhoneChromeProvider>
+      </LazyMotion>,
+    );
+    await act(async () => {});
+    const banner = container.querySelector<HTMLElement>('.ch-offline');
+    expect(banner).not.toBeNull();
+    expect(banner!.style.transform).not.toMatch(/-100%/);
+  });
+
+  it('the empty anchor is not part of the page a pushed screen draws back; with a banner in it, it is', () => {
+    document.body.innerHTML = '<div id="ch-canvas"><header class="ch-topbar"></header><div class="ch-offline-anchor"></div><div id="ch-content"></div></div>';
+    expect(underlayParts().map((p) => p.className || p.id)).toEqual(['ch-topbar', 'ch-content']);
+    document.querySelector('.ch-offline-anchor')!.innerHTML = '<div class="ch-offline"></div>';
+    expect(underlayParts().map((p) => p.className || p.id)).toEqual(['ch-topbar', 'ch-offline-anchor', 'ch-content']);
+    document.body.innerHTML = '';
   });
 
   it('is laid over the page in CSS: the anchor is sticky at zero height, the banner absolute inside it', () => {
