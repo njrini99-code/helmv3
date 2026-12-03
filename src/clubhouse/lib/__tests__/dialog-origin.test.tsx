@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const phone = vi.hoisted(() => ({ on: false }));
+const prefs = vi.hoisted(() => ({ showAnimations: true }));
 vi.mock('../use-phone', () => ({ useChPhone: () => phone.on }));
 vi.mock('../haptics', () => ({ haptic: vi.fn() }));
-vi.mock('@/hooks/golf/use-appearance-preferences', () => ({ useAppearancePreferences: () => ({ showAnimations: true, updatePreferences: vi.fn() }) }));
+vi.mock('@/hooks/golf/use-appearance-preferences', () => ({ useAppearancePreferences: () => ({ showAnimations: prefs.showAnimations, updatePreferences: vi.fn() }) }));
 
 import '../../__tests__/dialog-polyfill';
 import { Modal } from '../../ui/Modal';
@@ -102,6 +103,7 @@ describe('a desk dialog through the shared Modal', () => {
   });
   afterEach(() => {
     raf.mockRestore();
+    prefs.showAnimations = true;
     cleanup();
   });
 
@@ -158,6 +160,19 @@ describe('a desk dialog through the shared Modal', () => {
       expect(document.querySelector<HTMLElement>('.ch-modal__panel')!.style.transformOrigin).toBe('');
       cleanup();
     }
+  });
+
+  it('with Animations off the palette’s dim is up in the same frame as its panel, with no fade', () => {
+    prefs.showAnimations = false;
+    // No frame ever runs: the dim must not wait for one.
+    raf.mockImplementation(() => 0);
+    render(<Harness pop="palette" />);
+    openWith(screen.getByRole('button', { name: 'Open' }));
+    const palette = document.querySelector<HTMLElement>('dialog.ch-modal')!;
+    expect(palette.style.getPropertyValue('--ch-scrim-a')).toBe('1');
+    expect(palette.style.getPropertyValue('--ch-scrim-dur')).toBe('0ms');
+    expect(palette.querySelector('[data-ch-hold]')).toBeNull();
+    expect(palette.hasAttribute('data-ch-hold')).toBe(false);
   });
 
   it('the palette’s dim comes up with its panel within 100ms; an alert’s over the quick beat', () => {
