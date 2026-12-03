@@ -59,10 +59,18 @@ function embeddedPlayers(tables: ChFakeHandle): unknown[] {
 
 function rpc(name: string, args: unknown, tables: ChFakeHandle) {
   const a = tables.current[`rpc:${name}`];
-  if (!a && name === 'golf_player_profiles') return Promise.resolve({ data: embeddedPlayers(tables), error: null });
-  if (!a) return Promise.resolve({ data: null, error: { code: 'PGRST202', message: `Could not find the function public.${name}` } });
+  if (!a && name === 'golf_player_profiles') return paged(Promise.resolve({ data: embeddedPlayers(tables), error: null }));
+  if (!a) return paged(Promise.resolve({ data: null, error: { code: 'PGRST202', message: `Could not find the function public.${name}` } }));
   const res = typeof a === 'function' ? a([['args', [args]]]) : a;
-  return Promise.resolve({ data: null, error: null, ...res });
+  return paged(Promise.resolve({ data: null, error: null, ...res }));
+}
+
+/** A set-returning RPC can be ordered and paged as PostgREST allows (`.order().range()`); the answer is the whole set, one page. */
+function paged<T>(answer: Promise<T>): Promise<T> & { order: () => Promise<T>; range: () => Promise<T> } {
+  const out = answer as Promise<T> & { order: () => Promise<T>; range: () => Promise<T> };
+  out.order = () => out;
+  out.range = () => out;
+  return out;
 }
 
 export function fakeServer(tables: ChFakeHandle) {

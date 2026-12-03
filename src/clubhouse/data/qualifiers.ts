@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { profilesById, readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
+import { readQualifierBoardRounds } from '@/lib/golf/teammate-round-reads';
 import { readQualifierSelectionReasons } from '@/lib/golf/qualifier-selection-reasons';
 import { loadQualifyingWorkspace } from '@/lib/coachhelm/v3/qualifying/loader';
 import { NEW_QUALIFIER_RULES, readQualifierRules, readQualifierRulesMany, STORED_DEFAULT_RULES } from '@/lib/golf/qualifier-rules';
@@ -355,19 +356,26 @@ async function readEntryRows(supabase: Supabase, qualifierIds: string[], surface
   return { rows, error: false };
 }
 
-async function readRounds(supabase: Supabase, qualifierIds: string[], surface: string): Promise<{ rows: RoundRow[]; error: boolean }> {
+/**
+ * The board's rounds. A coach reads the table; a player reads through `golf_qualifier_board_rounds` (owner decision Q6, held
+ * 20261202140000): a teammate's score and place, never the rest of the row (`teammate-round-reads.ts`).
+ */
+async function readRounds(supabase: Supabase, qualifierIds: string[], surface: string, role: Role): Promise<{ rows: RoundRow[]; error: boolean }> {
   const rows: RoundRow[] = [];
   for (const chunk of chunkIds(qualifierIds)) {
-    const { data, error } = await fetchAllRowsResult<RoundRow>((from, to) =>
-      supabase
-        .from('golf_rounds')
-        .select(ROUND_SELECT)
-        .in('qualifier_id', chunk)
-        .eq('status', 'completed')
-        .eq('is_test', false)
-        .order('id', { ascending: true })
-        .range(from, to),
-    );
+    const { data, error } =
+      role === 'player'
+        ? await readQualifierBoardRounds(supabase, chunk)
+        : await fetchAllRowsResult<RoundRow>((from, to) =>
+            supabase
+              .from('golf_rounds')
+              .select(ROUND_SELECT)
+              .in('qualifier_id', chunk)
+              .eq('status', 'completed')
+              .eq('is_test', false)
+              .order('id', { ascending: true })
+              .range(from, to),
+          );
     if (error) {
       chLogServer(surface, 'rounds', error, 'qualifiers');
       return { rows, error: true };
@@ -464,7 +472,7 @@ export async function loadQualifierList(input: { role: Role; teamId: string; pla
   // A player's own squad results and the live qualifiers' round courses read beside the standings (wave 7).
   const [entries, rounds, mySquad, nextCourses, rulesRead] = await Promise.all([
     ids.length ? readEntries(supabase, ids, input.teamId, 'qualifiers', profilesRead) : { rows: [], error: false },
-    ids.length ? readRounds(supabase, ids, 'qualifiers') : { rows: [] as RoundRow[], error: false },
+    ids.length ? readRounds(supabase, ids, 'qualifiers', input.role) : { rows: [] as RoundRow[], error: false },
     playerId ? readOwnSelections(supabase, qs, playerId) : null,
     playerId ? readRoundCourses(supabase, qs.filter((q) => parseStatus(q.status) === 'in_progress').map((q) => q.id)) : null,
     // Each qualifier's tie rule (F-04): a failed read ranks on the default and is logged; the detail says so.
@@ -615,7 +623,7 @@ export async function loadQualifierDetail(input: { role: Role; teamId: string; p
   // core and the secondary both wait on some of them (a query builder would read again for every `then`); a qualifier that is not
   // shown leaves them unread.
   const entriesRead = handled(readEntries(supabase, [input.qualifierId], input.teamId, 'qualifiers'));
-  const roundsRead = handled(readRounds(supabase, [input.qualifierId], 'qualifiers'));
+  const roundsRead = handled(readRounds(supabase, [input.qualifierId], 'qualifiers', input.role));
   const coursesRead = handled(
     Promise.resolve(
       supabase.from('golf_qualifier_round_courses').select('round_number, course_name, tee_id').eq('qualifier_id', input.qualifierId).order('round_number', { ascending: true }),
