@@ -7,6 +7,7 @@ import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared
 import { fullPrefetchAllowed } from '../lib/prefetch-guard';
 import { chReturning } from '../lib/pop-mark';
 import { chAfterArrival } from '../lib/nav-motion';
+import { noteSectionsChanged } from '../lib/section-scroll';
 
 /** Whether the device asked to save data or is offline: then nothing is fetched ahead of a tap. */
 export function prefetchAllowed(nav: Navigator | undefined): boolean {
@@ -242,6 +243,9 @@ function rememberVisit(href: string): void {
 export function invalidatePrefetchTabs(): void {
   fetchedAt.clear();
   shownAt.clear();
+  // NA-3: a write that changes a section (a round posted or discarded) also makes its kept place stale, so the section
+  // opens at the top and the new row is never above the fold.
+  noteSectionsChanged();
 }
 
 /** Whether Next still holds `href` from a fetch ahead or a visit in the last 300s, as far as this tab knows. */
