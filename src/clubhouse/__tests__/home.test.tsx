@@ -1092,8 +1092,9 @@ describe('Home · the phone, the page’s own contracts', () => {
 describe('Home · this file', () => {
   it('22401 the tests name every Home catalog code of kinds 0 to 5 that is not preview, and every Bridge ID this page proves', () => {
     const root = process.cwd();
-    // class-awareness.test.tsx names the class line's codes (P-10: Term sheet, no-class days, In class now).
-    const all = ['home.test.tsx', 'player-home.test.tsx', 'class-awareness.test.tsx'].map((f) => readFileSync(join(root, 'src/clubhouse/__tests__', f), 'utf8')).join('\n');
+    // class-awareness.test.tsx names the class line's codes (P-10: Term sheet, no-class days, In class now);
+    // own-live-card.test.tsx names the own live card's failed reads (CH-2222 with no round here, CH-2226 with one).
+    const all = ['home.test.tsx', 'player-home.test.tsx', 'class-awareness.test.tsx', 'own-live-card.test.tsx'].map((f) => readFileSync(join(root, 'src/clubhouse/__tests__', f), 'utf8')).join('\n');
     const titles = all.split('\n').filter((l) => /^\s*(it|describe)(\.each\(.*\))?\(/.test(l));
     const catalog = readFileSync(join(root, 'docs/clubhouse/catalog/home.md'), 'utf8');
     const forced = [...catalog.matchAll(/^\|\s*(CH-2[0-5]\d\d)\s*\|.*$/gm)].filter((m) => !/\|\s*preview\s*\|\s*$/.test(m[0].trim()) && !/retired/i.test(m[0])).map((m) => m[1]!);
