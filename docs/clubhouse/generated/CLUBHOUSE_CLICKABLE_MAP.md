@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1876 controls in 406 files; 15 forward their caller's id.
+1879 controls in 407 files; 15 forward their caller's id.
 
 ## P001 Shell
 
@@ -1419,7 +1419,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P011 Rounds
 
-173 controls.
+176 controls.
 
 ### `src/clubhouse/live/FreshnessChip.tsx`
 
@@ -1640,15 +1640,21 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P011-111 105 `button` "{p}" (button, onClick)
 
+### `src/clubhouse/screens/rounds/setup/RoundEntrySkeleton.tsx`
+
+- CTL-P011-174 59 `Link` "Rounds" (link, href) CH-11407
+- CTL-P011-175 87 `button` "Browse courses" (button) CH-11407
+- CTL-P011-176 157 `button` "Start round" (button) CH-11407
+
 ### `src/clubhouse/screens/rounds/setup/RoundSetup.tsx`
 
-- CTL-P011-112 272 `Link` "Rounds" (link, href)
-- CTL-P011-113 319 `button` "Change course" (button, onClick)
-- CTL-P011-114 333 `button` "Browse courses" (button, onClick)
-- CTL-P011-115 352 `button` "Open qualifier {name} {join} Pl…" (button, onClick)
-- CTL-P011-116 456 `button` "{name} {Round {nextRound} of {r…" (button, onClick)
-- CTL-P011-117 551 `button` "{Starting…|Start round}" (button, onClick)
-- CTL-P011-118 612 `Link` "See hole by hole" (link, href)
+- CTL-P011-112 279 `Link` "Rounds" (link, href)
+- CTL-P011-113 326 `button` "Change course" (button, onClick)
+- CTL-P011-114 340 `button` "Browse courses" (button, onClick)
+- CTL-P011-115 359 `button` "Open qualifier {name} {join} Pl…" (button, onClick)
+- CTL-P011-116 463 `button` "{name} {Round {nextRound} of {r…" (button, onClick)
+- CTL-P011-117 558 `button` "{Starting…|Start round}" (button, onClick)
+- CTL-P011-118 619 `Link` "See hole by hole" (link, href)
 
 ### `src/clubhouse/screens/rounds/track/CourseView.tsx`
 
