@@ -29,5 +29,5 @@ Held items:     none
 ### Verification
 
 - `screens/calendar/__tests__/time-grid-skeleton.test.tsx` (CH-6401) and
-  `screens/calendar/hours/__tests__/hours-skeleton.test.tsx` (CH-6480).
+  `__tests__/hours-skeleton.test.tsx` (CH-6480).
 - Screenshots: none taken (no local build); behavior covered by unit tests.

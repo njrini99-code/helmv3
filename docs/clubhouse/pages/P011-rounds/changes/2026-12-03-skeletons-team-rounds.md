@@ -25,5 +25,5 @@ Held items:     none
 
 ### Verification
 
-- `screens/rounds/__tests__/team-rounds-skeleton.test.tsx` (CH-11413).
+- `__tests__/team-rounds-skeleton.test.tsx` (CH-11413).
 - Screenshots: none taken (no local build); behavior covered by unit tests.

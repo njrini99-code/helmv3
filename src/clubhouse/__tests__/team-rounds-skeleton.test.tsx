@@ -1,6 +1,6 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { TeamRoundsSkeleton } from '../TeamRoundsSkeleton';
+import { TeamRoundsSkeleton } from '../screens/rounds/TeamRoundsSkeleton';
 
 afterEach(cleanup);
 

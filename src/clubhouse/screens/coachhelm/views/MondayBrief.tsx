@@ -28,9 +28,10 @@ const LINE = 'Who needs a conversation before practice, and what the team works 
 function BriefFrame({ sub, children, wait }: { sub?: string; children: ReactNode; wait?: { chained: boolean } }) {
   const phone = useChPhone();
   const router = useRouter();
-  const mark = wait ? ({ 'aria-busy': true, 'aria-label': 'Loading Monday brief', 'data-skel': wait.chained ? 'chained' : undefined } as const) : ({ 'aria-labelledby': 'ch-hmb-title', 'data-ch-code': 'CH-13932' } as const);
+  // The page's code stays written on its main (the clickable map reads it there for the back link); in waiting it comes off.
+  const mark = wait ? ({ 'aria-busy': true, 'aria-label': 'Loading Monday brief', 'data-skel': wait.chained ? 'chained' : undefined, 'data-ch-code': undefined } as const) : ({ 'aria-labelledby': 'ch-hmb-title' } as const);
   return (
-    <main className={'ch-hl ch-hmb' + (phone ? ' is-phone' : '')} {...mark} data-canopy={phone ? undefined : ''}>
+    <main className={'ch-hl ch-hmb' + (phone ? ' is-phone' : '')} data-ch-code="CH-13932" {...mark} data-canopy={phone ? undefined : ''}>
       {phone && <PhoneTop back={{ label: 'CoachHelm', onBack: () => router.push(COACH_BOARD_HREF) }} title="Monday brief" titleId={wait ? undefined : 'ch-hmb-title'} />}
       {/* One title (G12): no "Coach" eyebrow over it, and on the phone, under the pushed screen's bar, no double rule
           either (the tight head, coachhelm.css). The desk keeps the coach's full head on the sheet. */}

@@ -24,9 +24,10 @@ const LINE = 'How often the reads CoachHelm showed your team held when their pla
 function TrackFrame({ children, wait }: { children: ReactNode; wait?: { chained: boolean } }) {
   const phone = useChPhone();
   const router = useRouter();
-  const mark = wait ? ({ 'aria-busy': true, 'aria-label': 'Loading Track record', 'data-skel': wait.chained ? 'chained' : undefined } as const) : ({ 'aria-labelledby': 'ch-htr-title', 'data-ch-code': 'CH-13960' } as const);
+  // The page's code stays written on its main (the clickable map reads it there for the back link); in waiting it comes off.
+  const mark = wait ? ({ 'aria-busy': true, 'aria-label': 'Loading Track record', 'data-skel': wait.chained ? 'chained' : undefined, 'data-ch-code': undefined } as const) : ({ 'aria-labelledby': 'ch-htr-title' } as const);
   return (
-    <main className={'ch-hl ch-htr' + (phone ? ' is-phone' : '')} {...mark} data-canopy={phone ? undefined : ''}>
+    <main className={'ch-hl ch-htr' + (phone ? ' is-phone' : '')} data-ch-code="CH-13960" {...mark} data-canopy={phone ? undefined : ''}>
       {phone && <PhoneTop back={{ label: 'CoachHelm', onBack: () => router.push(COACH_BOARD_HREF) }} title="Track record" titleId={wait ? undefined : 'ch-htr-title'} />}
       {/* One title (G12): no "Coach" eyebrow over it, and on the phone, under the pushed screen's bar, no double rule
           either (the tight head, coachhelm.css). The desk keeps the coach's full head on the sheet. */}

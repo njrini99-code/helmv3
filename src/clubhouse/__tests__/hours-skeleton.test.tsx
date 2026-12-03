@@ -2,7 +2,7 @@ import { cleanup, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { HoursSkeleton } from '../HoursSkeleton';
+import { HoursSkeleton } from '../screens/calendar/hours/HoursSkeleton';
 
 /**
  * Practice hours in waiting is the page's shape (P006): the head, the week's line, the week (the table on a Mac, a block a player
