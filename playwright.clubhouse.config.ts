@@ -1,9 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 import path from 'node:path';
+import { assertLocalServerAllowed } from './scripts/lib/local-browser-guard.mjs';
 
 // Presentation fixtures require development mode and never authenticate or seed data.
 // CH_BASE allows a separately started next dev server. It is not a production audit.
 const baseURL = process.env.CH_BASE ?? 'http://127.0.0.1:3100';
+// Locally it starts its own server only when asked (HELM_LOCAL_BROWSER_SUITE=1): CI, or CH_BASE, otherwise.
+if (!process.env.CH_BASE) assertLocalServerAllowed('The Clubhouse browser suite (playwright.clubhouse.config.ts)');
 const visual = process.env.CH_VISUAL === '1';
 if (process.env.CH_CAPTURE_DIR && (process.env.CI || visual)) {
   throw new Error('CH_CAPTURE_DIR is for local candidate review only; cannot be combined with CI or visual comparison.');
