@@ -9,8 +9,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 const logServer = vi.hoisted(() => vi.fn());
 vi.mock('../lib/track-server', () => ({ chLogServer: logServer }));
-const announcements = vi.hoisted(() => ({ current: { success: true, data: [] } as { success: boolean; data?: unknown[]; error?: string } }));
-vi.mock('@/app/golf/actions/player-notifications', () => ({ getPlayerHubAnnouncements: vi.fn(async () => announcements.current) }));
+// Home asks the hub's announcements function on its own client; the action (with its own client and sign-in check) is not used.
+const hubAction = vi.hoisted(() => vi.fn());
+vi.mock('@/app/golf/actions/player-notifications', () => ({ getPlayerHubAnnouncements: hubAction }));
 vi.mock('@/app/golf/actions/announcements', () => ({ getAnnouncementsWithMeta: vi.fn() }));
 vi.mock('@/app/golf/actions/documents', () => ({ getDocuments: vi.fn() }));
 vi.mock('@/app/golf/actions/player-hub-data', () => ({ getPlayerHubSummaryData: vi.fn() }));
@@ -67,14 +68,13 @@ function serve() {
         { id: 't-later', due_date: '2026-11-30' },
       ],
     },
-  };
-  announcements.current = {
-    success: true,
-    data: [
-      { id: 'a1', requires_acknowledgement: true, has_player_acknowledged: false },
-      { id: 'a2', requires_acknowledgement: true, has_player_acknowledged: true },
-      { id: 'a3', requires_acknowledgement: false, has_player_acknowledged: false },
-    ],
+    'rpc:get_player_hub_announcements': {
+      data: [
+        { id: 'a1', requires_acknowledgement: true, has_player_acknowledged: false },
+        { id: 'a2', requires_acknowledgement: true, has_player_acknowledged: true },
+        { id: 'a3', requires_acknowledgement: false, has_player_acknowledged: false },
+      ],
+    },
   };
 }
 
@@ -82,6 +82,7 @@ const load = async () => loadPlayerAsks(await createClient(), { teamId: 't1', pl
 
 beforeEach(() => {
   logServer.mockClear();
+  hubAction.mockClear();
   serve();
 });
 afterEach(() => {
@@ -97,6 +98,7 @@ describe('From your coach: what the coach is waiting on', () => {
     const failed = { error: { code: '57014', message: 'timeout' } };
     for (const [table, read] of [
       ['rpc:get_player_hub_events', 'asksEvents'],
+      ['rpc:get_player_hub_announcements', 'asksAnnouncements'],
       ['golf_events', 'asksReplyRules'],
       ['golf_task_assignments', 'asksTasks'],
       ['golf_tasks', 'asksTaskDates'],
@@ -107,10 +109,26 @@ describe('From your coach: what the coach is waiting on', () => {
       expect(await load()).toBeNull();
       expect(logServer).toHaveBeenCalledWith('home', read, expect.anything());
     }
+    // An answer that is not a list is a failed read too, not zero posts to acknowledge.
     serve();
-    announcements.current = { success: false, error: 'Failed to load announcements' };
+    tables.current = { ...tables.current, 'rpc:get_player_hub_announcements': { data: { rows: [] } } };
+    logServer.mockClear();
     expect(await load()).toBeNull();
-    expect(logServer).toHaveBeenCalledWith('home', 'asksAnnouncements', 'Failed to load announcements');
+    expect(logServer).toHaveBeenCalledWith('home', 'asksAnnouncements', 'not a list');
+  });
+
+  it('no posts yet (the function answers nothing) counts zero to acknowledge, not a failure', async () => {
+    tables.current = { ...tables.current, 'rpc:get_player_hub_announcements': { data: null } };
+    expect(await load()).toEqual({ rsvps: 1, acks: 0, tasksDue: 2 });
+  });
+
+  it('asks the announcements function on Home’s own client, for this team and player, with no second client or sign-in check', async () => {
+    const asked: unknown[] = [];
+    const rows = tables.current['rpc:get_player_hub_announcements'];
+    tables.current = { ...tables.current, 'rpc:get_player_hub_announcements': (f) => (asked.push(f[0]?.[1][0]), rows as { data: unknown }) };
+    expect(await load()).toEqual({ rsvps: 1, acks: 1, tasksDue: 2 });
+    expect(asked).toEqual([{ p_team_id: 't1', p_player_id: 'p1' }]);
+    expect(hubAction).not.toHaveBeenCalled();
   });
 
   it('a reply closes on the same rules as Team Hub’s (replyIsClosed), so the count matches what Hub offers', () => {
