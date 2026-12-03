@@ -109,7 +109,9 @@ Route: <route>   Surface tag: `<screen>` (Sentry `surface=<screen>.<section>`)
   skeleton's frame in the first frame (its blocks after 150 ms), and a drill-in
   pushes on the live page over 520 ms on the one curve
   (`--ch-ease-ios`, a 30% parallax under a 0.075 black dim) while a tapped
-  Back pops over 312 ms on the same curve (0.6 of the push), the page pushed
+  Back pops over 312 ms on the same curve (0.6 of the push), as does the
+  browser's Back, a released back swipe finishes in at most 520 × (1 − progress)
+  ms (a fast flick carries its speed in and ends sooner), the page pushed
   in taking no taps until it lands, and a figure the row marks `data-ch-share`
   travels into the same figure on that page over the push (a shared element on
   the Web Animations API, never a view transition); the desktop
