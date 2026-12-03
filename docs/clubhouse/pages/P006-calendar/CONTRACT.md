@@ -40,7 +40,12 @@ Calendar opens on the week that holds today, with the team's events on a grid
 and the day's panel beside it (60101). The address decides the view, the day and
 the open event, and anything that is not real falls back (60102). Other pages
 open New event through `?new=1` and its seeds (60103). Every time is in the
-team's zone (60104). On the phone the same data is Day, Month and List (61901).
+team's zone (60104). An end at midnight reads 12:00 AM (00:00 on the 24-hour
+clock; 12 AM among the phone Day row's bare times), never noon, and a range
+across it names both halves (10:00 PM – 12:00 AM). In a list row (the List and
+the phone's Day) a run's first day shows its start over 12:00 AM, and a later
+day shows only its part (Until 2:00 AM, All day), with no second time under it
+(Calendar tab scout, 2026-12-03). On the phone the same data is Day, Month and List (61901).
 The page opens at the top (10101). v2 also draws a whole-page first-run state
 for a team that has never scheduled anything (D-71): built, `CalendarFirstRun`
 (corrected 2026-10-17); an empty range on a team that has scheduled before still
@@ -615,7 +620,12 @@ the day's agenda, classes in their slots and the now line; Month as a compact
 grid (the arrows walk its days, Page Up and Down and a sideways swipe turn the
 month); List; an event opens in a sheet and New event is the full editor as a
 sheet. Below a 860px container the desktop reflows without a horizontal page
-scroll. The phone spec is `docs/clubhouse/phone/calendar.md` (approved, D-22);
+scroll. The phone Day row's time column grows with Dynamic Type
+(`max(44px, 44 × --ch-type-k)`). The week strip's dots and the day's count are
+the team events that are on, as the desk's count is: a cancelled event is still
+listed, struck, and the count adds "· N cancelled". A player's List row says
+Reply where a reply is still owed, as the Day row does (Calendar tab scout,
+2026-12-03). The phone spec is `docs/clubhouse/phone/calendar.md` (approved, D-22);
 its differences from the board are Q-67.
 
 | Bridge ID | Code | Name | Meaning |

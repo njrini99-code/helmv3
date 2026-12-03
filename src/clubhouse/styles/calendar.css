@@ -3282,7 +3282,8 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
   .ch-calm-ev {
     position: relative;
     display: grid;
-    grid-template-columns: 44px 12px minmax(0, 1fr) auto;
+    /* The time column grows with Dynamic Type (--ch-type-k), never narrower than 44px (Calendar tab scout, 2026-12-03). */
+    grid-template-columns: max(44px, calc(44 * var(--ch-type-k))) 12px minmax(0, 1fr) auto;
     gap: 8px;
     align-items: center;
     width: calc(100% + 24px);

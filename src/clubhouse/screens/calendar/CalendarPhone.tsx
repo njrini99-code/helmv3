@@ -26,7 +26,7 @@ import { MarkBadge, MovedAwayRow, useRowMark } from './change-note';
 import type { ChMovedAway } from './change-view';
 import { useMarkReader } from '../../lib/use-change-marks';
 import { PhoneTop } from '../../shell/phone-chrome';
-import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, rangeLabel, startLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView } from './model';
+import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, endLabel, rangeLabel, startLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView } from './model';
 import { AgendaView, eventTitle, type ChNow } from './views';
 import { roundLabel } from './round-label';
 import { MonthGrid } from './month';
@@ -243,7 +243,8 @@ function DayView({
   const week = weekDates(shown);
   const stripDays = (dates: string[]): WeekStripDay[] =>
     dates.map((d) => {
-      const n = events.filter((e) => e.date === d && e.type !== 'class' && e.type !== 'busy').length;
+      // Team events that are on, as the desk's count (Calendar.tsx): a cancelled one is no dot (Calendar tab scout, 2026-12-03).
+      const n = events.filter((e) => e.date === d && e.type !== 'class' && e.type !== 'busy' && !e.cancelled).length;
       // A player's reply still owed that day: one amber dot beside the day's own (wave 7).
       const reply = !failed && events.some((e) => e.date === d && playerReplyNeeded(e, viewerId, now));
       return {
@@ -430,8 +431,10 @@ function DayPage({
     const from = new Map([...before].map(([id, r]) => [id, new DOMRect(r.left + box.left, r.top + box.top, r.width, r.height)]));
     flipFrom(el.querySelectorAll<HTMLElement>(':scope > li[data-ev-id]'), from, false);
   });
-  const team = list.filter((e) => e.type !== 'class' && e.type !== 'busy');
-  const blocks = list.length - team.length;
+  // The day's count, as the desk's: a cancelled event is still listed (struck) but not counted (Calendar tab scout, 2026-12-03).
+  const team = list.filter((e) => e.type !== 'class' && e.type !== 'busy' && !e.cancelled);
+  const blocks = list.filter((e) => (e.type === 'class' || e.type === 'busy') && !e.cancelled).length;
+  const called = list.filter((e) => e.cancelled).length;
   const isToday = anchor === now.date;
   // The now line sits before the first timed event still to start; when the rest of the day is behind us it closes the list.
   const nowAt = isToday ? list.findIndex((e) => !e.allDay && (e.start ?? 0) > now.hour) : -1;
@@ -452,6 +455,7 @@ function DayPage({
           <span className="ch-num">
             {team.length} {pluralWord(team.length, 'event')}
             {blocks > 0 ? ` · ${blocks} ${coach ? pluralWord(blocks, 'class or busy block', 'classes or busy blocks') : pluralWord(blocks, 'class', 'classes')}` : ''}
+            {called > 0 ? ` · ${called} cancelled` : ''}
           </span>
         )}
         {/* P006 D5, B2: the week before and after without going through Month; the same reach a swipe gives, for
@@ -527,7 +531,7 @@ function DayPage({
                         badge are for the eye (aria-hidden); the hidden words say them. */}
                     <span className="ch-calm-ev__t ch-num" aria-hidden="true">
                       {startLabel(e, false, clock)}
-                      {!e.allDay && <em>{fmtHour(e.end!, false, clock)}</em>}
+                      {endLabel(e, false, clock) != null && <em>{endLabel(e, false, clock)}</em>}
                     </span>
                     {/* The day's rail, as on Home's Today: a dot in the event's colour, a ring for time that isn't free. */}
                     <span className="ch-calm-ev__rail" aria-hidden="true">
