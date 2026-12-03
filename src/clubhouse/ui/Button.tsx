@@ -46,7 +46,7 @@ type ButtonProps = CommonProps &
     ahead?: boolean;
     /** The page it opens takes this one's place in the history, so Back skips it (a flow that is over, as sign-up's end). */
     replace?: boolean;
-    onClick?: never; type?: never; disabled?: never; busy?: never; menu?: never;
+    onClick?: never; type?: never; disabled?: never; accessibleWhenDisabled?: never; busy?: never; menu?: never;
   } | {
     ahead?: never;
     replace?: never;
@@ -55,9 +55,15 @@ type ButtonProps = CommonProps &
     type?: 'button' | 'submit';
     /** Not available: unlit and not clickable. Use `busy` for an action that is on its way. */
     disabled?: boolean;
+    /** Disabled but still focusable (Ariakit): `aria-disabled` and a press that does nothing, for a key that turns off under the focus. */
+    accessibleWhenDisabled?: boolean;
     /** A menu's trigger props (ui/Menu's `trigger`): the key with words opens that menu, as IconButton's does. */
     menu?: ChMenuTrigger;
-    /** The action this button starts is in flight: aria-busy, no second press, and it stays lit (working, not unavailable). */
+    /**
+     * The action this button starts is in flight: aria-busy, no second press, and it stays lit (working, not unavailable).
+     * It stays focusable and keeps its name, as React Aria's Button does: `aria-disabled`, never the `disabled` attribute,
+     * which would drop a keyboard or VoiceOver user's focus to the page the moment they pressed it (audit 2026-12-03, B1).
+     */
     busy?: boolean;
     /**
      * GES-17 done state: the action just finished. The key shows a check and `doneLabel` (default "Saved") in the label's
@@ -137,10 +143,15 @@ export function Button(props: ButtonProps) {
       data-ch-code={code}
       data-ctl={props['data-ctl']}
       {...data}
-      disabled={props.disabled || props.busy}
+      disabled={props.disabled && !props.busy && !props.accessibleWhenDisabled}
       aria-busy={props.busy || undefined}
+      aria-disabled={props.busy || (props.disabled && props.accessibleWhenDisabled) || undefined}
       onClick={(e) => {
-        if (props.busy) return;
+        // Busy (or off but focusable): nothing runs, and a submit key sends no form (Enter in a field lands here too).
+        if (props.busy || (props.disabled && props.accessibleWhenDisabled)) {
+          e.preventDefault();
+          return;
+        }
         if (feel) haptic(feel);
         props.onClick?.(e);
         props.menu?.onClick();
@@ -172,6 +183,13 @@ interface IconButtonKey extends IconButtonBase {
   scroll?: undefined;
   onClick?: () => void;
   disabled?: boolean;
+  /**
+   * Disabled but still focusable (Ariakit's `accessibleWhenDisabled`): `aria-disabled` instead of the attribute, for a key
+   * that turns off under the focus, as a stepper's + at its maximum does, so the focus is not dropped to the page.
+   */
+  accessibleWhenDisabled?: boolean;
+  /** Its action is in flight: aria-busy, focusable, no second press (as Button's `busy`). */
+  busy?: boolean;
   /** A toggle's state, when the key is one. */
   pressed?: boolean;
   /** A menu's trigger props (ui/Menu's `trigger`): the key opens that menu (CONS-2). */
@@ -185,6 +203,8 @@ interface IconButtonLink extends IconButtonBase {
   scroll?: boolean;
   onClick?: never;
   disabled?: never;
+  accessibleWhenDisabled?: never;
+  busy?: never;
   menu?: never;
 }
 
@@ -205,7 +225,9 @@ export function IconButton(props: IconButtonKey | IconButtonLink) {
         </Link>
       </Tooltip>
     );
-  const { menu, onClick } = props;
+  const { menu, onClick, busy } = props;
+  // Off but focusable: said with aria-disabled, and the press does nothing (B9).
+  const soft = busy || (!!props.disabled && !!props.accessibleWhenDisabled);
   return (
     <Tooltip label={label} shortcut={shortcut} ariaKeys={ariaKeys}>
       <button
@@ -217,9 +239,15 @@ export function IconButton(props: IconButtonKey | IconButtonLink) {
         aria-expanded={menu?.['aria-expanded']}
         aria-haspopup={menu?.['aria-haspopup']}
         aria-controls={menu?.['aria-controls']}
-        disabled={props.disabled}
+        disabled={props.disabled && !soft}
+        aria-disabled={soft || undefined}
+        aria-busy={busy || undefined}
         className={cls}
-        onClick={() => {
+        onClick={(e) => {
+          if (soft) {
+            e.preventDefault();
+            return;
+          }
           if (feel) haptic(feel);
           onClick?.();
           menu?.onClick();

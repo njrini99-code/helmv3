@@ -5,7 +5,8 @@ import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useDialogLifetime } from '../lib/dialog-lifetime';
+import { useBackdropDismiss, useDialogLifetime } from '../lib/dialog-lifetime';
+import { CH_LONG_PRESS_MS } from '../lib/gesture-rules';
 import { chSafeAreaInsets } from '../lib/safe-area';
 import { CH_PHONE_QUERY } from '../lib/phone-query';
 import { haptic } from '../lib/haptics';
@@ -37,7 +38,8 @@ export interface PeekAction {
   onSelect?: () => void;
 }
 
-export const PEEK_HOLD_MS = 450;
+/** A held finger opens the peek after the same long press as every other hold in Clubhouse (lib/gesture-rules.ts). */
+export const PEEK_HOLD_MS = CH_LONG_PRESS_MS;
 export const PEEK_HOVER_MS = 400;
 export const PEEK_FOCUS_MS = 600;
 
@@ -459,8 +461,11 @@ function PressPeek({
     const safeTop = chSafeAreaInsets().top + 8;
     setTop(Math.max(safeTop, Math.min(rect.top, window.innerHeight - h - margin - 24)));
   }, [open, rect]);
+  // A tap on the dim, begun there, once the finger that opened it has come up; Esc arrives through onCancel.
+  const dim = useBackdropDismiss(ref, () => {
+    if (settled.current) onClose();
+  });
   return (
-    // The click is only the backdrop dismiss; Esc arrives through onCancel.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog data-ctl="CTL-P000-032"
       ref={ref}
@@ -471,9 +476,8 @@ function PressPeek({
         e.preventDefault();
         onClose();
       }}
-      onClick={(e) => {
-        if (e.target === ref.current && settled.current) onClose();
-      }}
+      onPointerDown={dim.onPointerDown}
+      onClick={dim.onClick}
       onClickCapture={(e) => {
         if (settled.current) return;
         e.preventDefault();
@@ -500,6 +504,11 @@ function PressPeek({
                 ))}
               </div>
             )}
+            {/* The dim is the finger's way out; VoiceOver and the keyboard get a Close of their own, shown when focused
+                (WCAG 2.5.7 and 2.1.1; audit 2026-12-03, D11). */}
+            <button data-ctl="CTL-P000-057" type="button" className="ch-sr-only ch-sr-only--focusable" onClick={onClose}>
+              Close
+            </button>
           </m.div>
         ),
       )}

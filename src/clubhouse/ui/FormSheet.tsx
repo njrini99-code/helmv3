@@ -1,9 +1,9 @@
 'use client';
 
 import { useSheetKeyboardFit } from './sheet-keyboard';
-import { createContext, useContext, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { haptic } from '../lib/haptics';
-import { useDialogLifetime } from '../lib/dialog-lifetime';
+import { useBackdropDismiss, useDialogLifetime } from '../lib/dialog-lifetime';
 import { useSheetDrag } from '../lib/sheet-drag';
 import { useChPhone } from '../lib/use-phone';
 
@@ -47,16 +47,17 @@ function useSheetDialog(open: boolean, onClose: () => void, guard?: { busy?: boo
     onClose();
   };
   const drag = useSheetDrag(ref, requestClose, { enabled: phone, reduced });
+  // The click is only the backdrop dismiss, and only for a press that began on the dim (useBackdropDismiss): a text
+  // selection dragged out of a field and let go over the dim leaves the sheet open. The keyboard path is Esc (onCancel).
+  const dim = useBackdropDismiss(ref, requestClose);
   const dialogProps = {
     ref,
     onCancel: (e: SyntheticEvent) => {
       e.preventDefault();
       requestClose();
     },
-    // The click is only the backdrop dismiss; the keyboard path is Esc, which <dialog> handles through onCancel.
-    onClick: (e: MouseEvent) => {
-      if (e.target === ref.current) requestClose();
-    },
+    onPointerDown: dim.onPointerDown,
+    onClick: dim.onClick,
   };
   return { dialogProps, drag, requestClose, retainContent };
 }
@@ -126,7 +127,10 @@ export function FormSheet({ open, onClose, title, actionLabel = 'Save', onAction
               <button data-ctl="CTL-P000-013"
                 type="submit"
                 className={'ch-fsheet-bar__b is-action' + (danger ? ' is-danger' : '')}
-                disabled={actionDisabled || busy}
+                // While it saves it keeps the focus (aria-disabled, not disabled) and the form's submit does nothing (B1).
+                disabled={!!actionDisabled && !busy}
+                aria-disabled={busy || undefined}
+                aria-busy={busy || undefined}
                 data-ch-code={busy ? 'CH-8402' : undefined}
               >
                 {actionLabel}
@@ -237,8 +241,9 @@ export function ActionSheet({
   const close = () => {
     if (!busy) onClose();
   };
+  const dim = useBackdropDismiss(ref, close);
   return (
-    // The click is only the backdrop dismiss; the keyboard path is Esc, which <dialog> handles through onCancel.
+    // The click is only the backdrop dismiss, for a press that began on the dim; the keyboard path is Esc (onCancel).
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog data-ctl="CTL-P000-017"
       ref={ref}
@@ -251,9 +256,8 @@ export function ActionSheet({
         e.preventDefault();
         close();
       }}
-      onClick={(e) => {
-        if (e.target === ref.current) close();
-      }}
+      onPointerDown={dim.onPointerDown}
+      onClick={dim.onClick}
     >
       {retainContent(open && (
         <>
@@ -263,12 +267,24 @@ export function ActionSheet({
               {message && <span id={messageId}>{message}</span>}
             </div>
             {actions.map((a) => (
-              <button data-ctl="CTL-P000-018" key={a.label} type="button" className="ch-fsheet-act__btn is-danger" disabled={a.disabled || busy} onClick={a.onClick}>
+              <button
+                data-ctl="CTL-P000-018"
+                key={a.label}
+                type="button"
+                className="ch-fsheet-act__btn is-danger"
+                // While its action runs the pressed choice keeps the focus: aria-disabled, and a second press does nothing (B1).
+                disabled={a.disabled && !busy}
+                aria-disabled={busy || undefined}
+                aria-busy={busy || undefined}
+                onClick={() => {
+                  if (!busy) a.onClick();
+                }}
+              >
                 {a.label}
               </button>
             ))}
           </div>
-          <button data-ctl="CTL-P000-019" type="button" className="ch-fsheet-act__cancel" disabled={busy} onClick={close}>
+          <button data-ctl="CTL-P000-019" type="button" className="ch-fsheet-act__cancel" aria-disabled={busy || undefined} onClick={close}>
             {cancelLabel}
           </button>
         </>

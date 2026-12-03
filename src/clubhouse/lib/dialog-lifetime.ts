@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { CH_DUR, CH_EASE, CH_EASE_SHEET, CH_FADE_MS, chSpringCurve } from './motion';
 import { acquireOverlayScroll } from './overlay-scroll';
 import { useChMotionMode, useChReducedMotion } from './reduced-motion';
@@ -80,6 +80,27 @@ function holdRise(dialog: HTMLElement, surface: HTMLElement | null, fade: boolea
 /** Whether focus can go back to `el`: still on the page and not inside something inert. */
 function reachable(el: Element | null): el is HTMLElement {
   return el instanceof HTMLElement && el.isConnected && !el.closest('[inert]');
+}
+
+/**
+ * A press on the dim closes a dialog only when it began there (Radix Dialog, Floating UI's useDismiss; constitution Article
+ * XVII). The browser sends a click to the <dialog> itself (its ::backdrop) for a press that went down on the dialog's words
+ * and came up over the dim, such as a text selection dragged out of a field, and for one that started on the dim; only the
+ * second is a tap outside. A press in a portaled child (a menu, a picker, a toast drawn into the dialog) starts on that
+ * child, never on the <dialog>, so it is never outside. Spread both handlers on the <dialog>; `dismiss` is its close.
+ */
+export function useBackdropDismiss(ref: RefObject<HTMLElement | null>, dismiss: () => void) {
+  const began = useRef(false);
+  return {
+    onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
+      began.current = e.target === ref.current;
+    },
+    onClick: (e: ReactMouseEvent<HTMLElement>) => {
+      const fromDim = began.current;
+      began.current = false;
+      if (fromDim && e.target === ref.current) dismiss();
+    },
+  };
 }
 
 /** Native modal lifetime shared by custom bars, action sheets and drawers. */

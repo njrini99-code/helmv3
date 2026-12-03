@@ -319,7 +319,8 @@ describe('Continue round: changing the round type mid-round (CH-11521, CH-11411,
     await user.click(save);
     expect(mocks.updateRoundType).toHaveBeenCalledWith({ roundId: 'round-9', roundType: 'tournament', qualifierId: null, qualifierRoundNumber: null });
     await waitFor(() => expect(code('CH-11411')).toHaveTextContent('Saving…'));
-    expect(code('CH-11411')!.closest('button')).toBeDisabled();
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(code('CH-11411')!.closest('button')).toHaveAttribute('aria-disabled', 'true');
     await act(async () => settle({ success: true }));
     await waitFor(() => expect(screen.getByText('This round now counts as a tournament round')).toBeTruthy());
     expect(mocks.router.refresh).toHaveBeenCalled();

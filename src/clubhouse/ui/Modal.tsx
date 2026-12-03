@@ -3,7 +3,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
-import { useDialogLifetime } from '../lib/dialog-lifetime';
+import { useBackdropDismiss, useDialogLifetime } from '../lib/dialog-lifetime';
 import { useSheetKeyboardFit } from './sheet-keyboard';
 import { useSheetDrag } from '../lib/sheet-drag';
 import { useChPhone } from '../lib/use-phone';
@@ -38,7 +38,13 @@ export function Modal({
   fallbackFocus,
   role = 'dialog',
   pop,
+  busy = false,
 }: {
+  /**
+   * Its action is running (a delete, a save): Escape, the dim, Close and a drag leave it where it is until the caller says
+   * otherwise, as Radix's AlertDialog does while its action is pending (audit 2026-12-03, D4).
+   */
+  busy?: boolean;
   /** `quick`: the ⌘K palette's beat, in from .96 over 180ms and out over 110ms (motion spec 15 Nov 3.4). An alert has it too. */
   pop?: 'quick';
   /** `alertdialog`: a question that interrupts (a delete), read out as an alert; pass `initialFocus` on its safe choice (S3.6). */
@@ -85,7 +91,11 @@ export function Modal({
     fallbackFocus,
     pop: pop === 'quick' || role === 'alertdialog' ? 'quick' : 'dialog',
   });
-  const drag = useSheetDrag(ref, onClose, { enabled: phone, reduced, variant });
+  const drag = useSheetDrag(ref, onClose, { enabled: phone && !busy, reduced, variant });
+  const close = () => {
+    if (!busy) onClose();
+  };
+  const dim = useBackdropDismiss(ref, close);
 
   return (
     // The click is only the backdrop dismiss; the keyboard path is Esc, which <dialog> handles through onCancel.
@@ -107,11 +117,11 @@ export function Modal({
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        close();
       }}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose();
-      }}
+      // Outside dismissal is decided where the press began (useBackdropDismiss).
+      onPointerDown={dim.onPointerDown}
+      onClick={dim.onClick}
     >
       {retainContent(open && (
         <div className="ch-modal__panel">
@@ -136,7 +146,7 @@ export function Modal({
             </div>
             {action && <div className="ch-modal__action">{action}</div>}
             <Tooltip label="Close" shortcut={['Esc']}>
-              <button data-ctl="CTL-P000-025" type="button" className="ch-btn ch-btn--ghost ch-iconbtn ch-btn--sm ch-modal__close" aria-label="Close" onClick={onClose}>
+              <button data-ctl="CTL-P000-025" type="button" className="ch-btn ch-btn--ghost ch-iconbtn ch-btn--sm ch-modal__close" aria-label="Close" aria-disabled={busy || undefined} onClick={close}>
                 <Icon icon={X} size={17} />
               </button>
             </Tooltip>
