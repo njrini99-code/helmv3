@@ -440,9 +440,14 @@ team's midnight reads itself again when the date turns (20301).
 
 Status: DEFINED
 
-Home's own motion is two states, both seen in the preview only: paging the
-latest round slides the card 12px out and the next in from that side, instantly
-when motion is reduced (21601), and on desktop a leaderboard row takes the
+Home's own motion: paging the latest round slides the round 12px out and the
+next in from the side tapped, inside the card's frame, and the sections under it
+glide to their new places; a 180 ms crossfade when motion is reduced, at once
+with Animations off (21601, MO-15, owner pick 2026-12-03). "Open recap" carries
+the card's score into the review's hero over the push and leaves the round's
+course, day and score for the review's skeleton (CH-2603, MO-13); a player's
+name or "stats" link opens their stats as a push (MO-7). Both are motion only:
+Player Home's design is unchanged. On desktop a leaderboard row takes the
 Ledger tint on hover as its chevron slides in, and a deeper tint on press, never
 a lift or a scale (21602). The player's countdown ticks in place (20301). The
 shell's: the page crossfade, the press on keys, sheets and skeletons (11601 to
@@ -453,6 +458,7 @@ shell's: the page crossfade, the press on keys, sheets and skeletons (11601 to
 | 21601 | CH-2601 | `PAGING_THE_LATEST_ROUND` | Paging the latest round |
 | 21602 | CH-2602 | `HOVERING_OR_PRESSING_A_LEADERBOARD_ROW` | Hovering or pressing a leaderboard row |
 | 21603 | CH-2670 | `THE_HOME_CLASS_LINE_CHANGES` | The Home class line changes (a minute tick, a refetch) |
+| 21604 | CH-2603 | `OPENING_THE_LATEST_ROUNDS_RECAP` | Opening the latest round's recap (phone) |
 
 From the shell (P001): 11601 CH-1601, 11602 CH-1602, 11603 CH-1603,
 11604 CH-1604, 11605 CH-1605, 11606 CH-1606, 11607 CH-1607, 11608 CH-1608,

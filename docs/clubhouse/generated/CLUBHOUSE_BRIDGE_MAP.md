@@ -159,9 +159,9 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | Page | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | P001 | 3 | 2 | 1 | 7 | — | 22 | 10 | 4 | 1 | — | — | — | 1 | 2 | — | 22 | 9 | 28 | 1 | 3 | 1 | 3 | 1 | 1 | 3 | 125 |
-| P002 | 5 | 2 | 1 | 18 | 8 | 31 | 1 | 6 | — | — | 1 | — | — | 2 | — | 3 | 3 | 8 | 1 | — | 1 | — | 1 | 1 | 3 | 96 |
+| P002 | 5 | 2 | 1 | 18 | 8 | 31 | 1 | 6 | — | — | 1 | — | — | 2 | — | 4 | 3 | 8 | 1 | — | 1 | — | 1 | 1 | 3 | 97 |
 | P003 | 4 | 3 | 3 | 9 | 4 | 27 | 4 | 6 | 3 | — | 2 | 3 | 1 | 3 | — | 4 | 4 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 98 |
-| P004 | 2 | 1 | 1 | 19 | 2 | 12 | 3 | 2 | 1 | — | — | 1 | — | 1 | — | 4 | 4 | 6 | 1 | 1 | 1 | — | 1 | 1 | 3 | 67 |
+| P004 | 2 | 1 | 1 | 19 | 2 | 12 | 3 | 2 | 1 | — | — | 1 | — | 1 | — | 5 | 4 | 6 | 1 | 1 | 1 | — | 1 | 1 | 3 | 68 |
 | P005 | 4 | 4 | 2 | 23 | 3 | 26 | 3 | 6 | 1 | — | 1 | 2 | — | 1 | 1 | 4 | 3 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 102 |
 | P006 | 9 | 6 | 3 | 13 | 16 | 70 | 1 | 8 | 4 | 2 | 7 | 3 | 2 | 2 | 1 | 7 | 3 | 12 | 1 | 1 | 1 | — | 1 | 1 | 3 | 177 |
 | P007 | 2 | 12 | 1 | 11 | 6 | 49 | 1 | 2 | 2 | 1 | 4 | 2 | 1 | 2 | 1 | 9 | 5 | 6 | 1 | 1 | 1 | — | 2 | 1 | 3 | 126 |
@@ -388,6 +388,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 21601 | CH-2601 | 16 Micro animation | `PAGING_THE_LATEST_ROUND` | implemented | Paging the latest round |
 | 21602 | CH-2602 | 16 Micro animation | `HOVERING_OR_PRESSING_A_LEADERBOARD_ROW` | implemented | Hovering or pressing a leaderboard row |
 | 21603 | CH-2670 | 16 Micro animation | `THE_HOME_CLASS_LINE_CHANGES` | implemented | The Home class line changes (a minute tick, a refetch) |
+| 21604 | CH-2603 | 16 Micro animation | `OPENING_THE_LATEST_ROUNDS_RECAP` | reserved | Opening the latest round's recap (phone) |
 | 21701 | CH-2701 | 17 Haptic | `PAGING_THE_LATEST_ROUND_2` | reserved | Paging the latest round |
 | 21702 | CH-2702 | 17 Haptic | `NEW_EVENT` | reserved | New event (button or the N key) |
 | 21703 | — | 17 Haptic | `TAPS_FOLLOW_THE_GRAMMAR` | implemented | Home's taps follow the haptic grammar: a selection tick for paging the latest round, opening a round's card, choosing a quick event type and choosing the Scoring window, the light tap for New event (button or N), Add event and, on the phone, Message coach, and nothing for Message team; Home makes no change, so none of its own controls fires a success or error haptic. |
@@ -563,6 +564,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 41602 | CH-4602 | 16 Micro animation | `CHOOSING_A_LEG` | implemented | Choosing a leg |
 | 41603 | CH-4603 | 16 Micro animation | `CHANGING_THE_TRENDS_MEASURE` | implemented | Changing the trend's measure |
 | 41604 | CH-4604 | 16 Micro animation | `A_NEW_WINDOWS_FIGURES_ARRIVE` | reserved | A new window's figures arrive |
+| 41605 | CH-4605 | 16 Micro animation | `PHONE_SWITCHING_PLAYERS_BETWEEN_AVG_AND_SG` | reserved | Phone: switching Players between Avg and SG |
 | 41701 | CH-4701 | 17 Haptic | `CHOOSING_A_LEG_FOCUSING_A_PLAYER_CHANGING` | reserved | Choosing a leg, focusing a player, changing the window or lens |
 | 41702 | CH-4702 | 17 Haptic | `AN_EXPORT_LANDS_FAILS` | reserved | An export lands / fails |
 | 41703 | CH-4703 | 17 Haptic | `SORTING_THE_PHONES_PLAYERS_BY_AVG_OR` | implemented | Sorting the phone's players by Avg or SG, or picking a strokes gained leg (a row of the leg list: Off the tee, Approach, Around green, Putting or Team total) |

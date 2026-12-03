@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Flag, GraduationCap, MessageSquare, Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 import type { ChPlayerHome } from '../../data/player-home';
 import type { ChPlayerLive } from '../../data/live-rounds';
 import { Button } from '../../ui/Button';
@@ -29,6 +29,9 @@ import { TeammatesLiveCard } from './TeammatesLiveCard';
 import { PlayerGame } from './PlayerGame';
 import { messageCoachHref, MY_STATS, postRoundHref, roundHref } from './player-links';
 import { GirViz, PuttsViz, SgViz } from './RoundViz';
+import { Swap } from '../../ui/Swap';
+import { carryTo } from '../../lib/carry';
+import { carriedLatestRound } from './latest-carry';
 
 /**
  * The player's phone Home (v2, design/handoff/Player - Home - Mobile.html,
@@ -187,12 +190,23 @@ const figureTone = (t: string) => (t === 'is-gain' ? 'gain' : t === 'is-loss' ? 
 /** Your latest round (board "Latest"): paged through the last three, the scorecard inline. */
 function Latest({ data, covered, nines }: { data: ChPlayerHome['latest']; covered: boolean; /** Rounds posted, none of 18 holes (CH-2317). */ nines: boolean }) {
   const [i, setI] = useState(0);
+  // MO-15: which way the last page went, so the round slides in from the side tapped.
+  const [dir, setDir] = useState<1 | -1>(1);
   const r = data.rounds[i];
   const go = (d: 1 | -1) => {
     haptic('select');
+    setDir(d);
     setI((x) => (x + d + data.rounds.length) % data.rounds.length);
   };
   const [course, ...rest] = (r?.meta ?? '').split(' · ');
+  const recap = r ? roundHref(r.id, 'player') : null;
+  // MO-13: Open recap leaves what the card shows for the review's skeleton, so its score has a hero to fly into.
+  const carry = (e: MouseEvent<HTMLDivElement>) => {
+    if (!r || !recap || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!(e.target instanceof Element) || !e.target.closest('a.ch-ph-card__more')) return;
+    const carried = carriedLatestRound(r);
+    if (carried) carryTo(recap, carried);
+  };
   return (
     <section className="ch-hm-sec ch-hm-sec--stat" aria-labelledby="ch-ph-latest">
       <div className="ch-hm-sec__h ch-ph-sec__h">
@@ -223,42 +237,47 @@ function Latest({ data, covered, nines }: { data: ChPlayerHome['latest']; covere
           body="Your newest 18-hole round appears here, hole by hole, as soon as you post it."
         />
       ) : (
-        <div className="ch-ph-card">
-          <div className="ch-ph-rd">
-            <span className="ch-h-flag" aria-hidden="true">
-              <Icon icon={Flag} size={16} />
-            </span>
-            <span className="ch-ph-rd__b">
-              <b>{course}</b>
-              <span>{rest.join(' · ')}</span>
-            </span>
-            <span className={'ch-hm-score ch-num' + (r.toPar != null && r.toPar < 0 ? ' is-under' : '')}>
-              <b>{r.score}</b>
-              <em>{formatToPar(r.toPar)}</em>
-            </span>
-          </div>
-          {r.holes ? (
-            <div className="ch-ph-nines ch-scoreboard">
-              <Nine label="Out" holes={r.holes.filter((h) => h.n <= 9)} caption="Front nine" />
-              <Nine label="In" holes={r.holes.filter((h) => h.n > 9)} caption="Back nine" />
+        // MO-13: the card is the scope Open recap takes its score from (data-ch-share-scope, lib/share-morph.ts).
+        <div className="ch-ph-card" data-ch-share-scope="" onClickCapture={carry}>
+          {/* MO-15: a page slides the round across in the direction tapped (P002 21601); motion only, the card as it was. */}
+          <Swap swapKey={r.id} kind="slide" dir={dir} glideAfter=".ch-hm-sec">
+            <div className="ch-ph-rd">
+              <span className="ch-h-flag" aria-hidden="true">
+                <Icon icon={Flag} size={16} />
+              </span>
+              <span className="ch-ph-rd__b">
+                <b>{course}</b>
+                <span>{rest.join(' · ')}</span>
+              </span>
+              <span className={'ch-hm-score ch-num' + (r.toPar != null && r.toPar < 0 ? ' is-under' : '')}>
+                {/* MO-13: the score Open recap carries into the review's hero over the push. */}
+                <b data-ch-share="round-score">{r.score}</b>
+                <em>{formatToPar(r.toPar)}</em>
+              </span>
             </div>
-          ) : (
-            <p className="ch-hm-muted" data-ch-code={data.holesError ? 'CH-2203' : 'CH-2303'}>
-              {data.holesError ? 'Hole-by-hole scores didn’t load for this round. The total is right.' : 'Posted as a total. Hole-by-hole scores weren’t recorded for this round.'}
-            </p>
-          )}
-          {/* The round's three figures between hairlines (the Ledger's FigureRow), each drawn under its value. */}
-          <FigureRow
-            items={[
-              { label: 'GIR', value: r.gir ?? <NoData />, note: <GirViz gir={r.gir} /> },
-              { label: 'Putts', value: r.putts ?? <NoData />, note: <PuttsViz putts={r.putts} /> },
-              { label: 'SG', value: formatSigned(r.sg), tone: figureTone(changeTone(r.sg, false)), note: <SgViz sg={r.sg} /> },
-            ]}
-          />
-          {/* The board's "Open recap": the round's own review; My stats when it isn't rebuilt. */}
-          <Button data-ctl="CTL-P002-068" variant="ghost" rightIcon={ArrowRight} href={roundHref(r.id, 'player') ?? MY_STATS} ahead={!!roundHref(r.id, 'player')} className="ch-ph-card__more ch-btn--flush-end">
-            {roundHref(r.id, 'player') ? 'Open recap' : 'My stats'}
-          </Button>
+            {r.holes ? (
+              <div className="ch-ph-nines ch-scoreboard">
+                <Nine label="Out" holes={r.holes.filter((h) => h.n <= 9)} caption="Front nine" />
+                <Nine label="In" holes={r.holes.filter((h) => h.n > 9)} caption="Back nine" />
+              </div>
+            ) : (
+              <p className="ch-hm-muted" data-ch-code={data.holesError ? 'CH-2203' : 'CH-2303'}>
+                {data.holesError ? 'Hole-by-hole scores didn’t load for this round. The total is right.' : 'Posted as a total. Hole-by-hole scores weren’t recorded for this round.'}
+              </p>
+            )}
+            {/* The round's three figures between hairlines (the Ledger's FigureRow), each drawn under its value. */}
+            <FigureRow
+              items={[
+                { label: 'GIR', value: r.gir ?? <NoData />, note: <GirViz gir={r.gir} /> },
+                { label: 'Putts', value: r.putts ?? <NoData />, note: <PuttsViz putts={r.putts} /> },
+                { label: 'SG', value: formatSigned(r.sg), tone: figureTone(changeTone(r.sg, false)), note: <SgViz sg={r.sg} /> },
+              ]}
+            />
+            {/* The board's "Open recap": the round's own review; My stats when it isn't rebuilt. */}
+            <Button data-ctl="CTL-P002-068" variant="ghost" rightIcon={ArrowRight} href={roundHref(r.id, 'player') ?? MY_STATS} ahead={!!roundHref(r.id, 'player')} className="ch-ph-card__more ch-btn--flush-end">
+              {roundHref(r.id, 'player') ? 'Open recap' : 'My stats'}
+            </Button>
+          </Swap>
         </div>
       )}
     </section>

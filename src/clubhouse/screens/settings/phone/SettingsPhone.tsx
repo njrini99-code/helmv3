@@ -2,15 +2,15 @@
 
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import { Bell, ChevronRight, Flag, SlidersVertical, Sparkle, UserRound, Users, type LucideIcon } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { Icon } from '../../../ui/Icon';
 import { InlineNotice } from '../../../ui/Notices';
 import { SectionBoundary } from '../../../ui/SectionBoundary';
-import { chTween } from '../../../lib/motion';
-import { useChReducedMotion } from '../../../lib/reduced-motion';
+import { chFade } from '../../../lib/motion';
+import { chMotionModeNow, useChMotionMode, type ChMotionMode } from '../../../lib/reduced-motion';
 import { initials } from '../../../lib/format';
 import { chTrail } from '../../../lib/track';
-import { PhoneTop, usePhoneStackHistory } from '../../../shell/phone-chrome';
+import { CH_POP_TWEEN, CH_PUSH_TWEEN, CH_UNDERLAY_SHIFT, PhoneTop, usePhoneStackHistory } from '../../../shell/phone-chrome';
 import { SECTIONS, shownHandicapIndex, type ChDevice, type ChSettingsData, type ChSettingsSection, type ChSettingsWrites } from '../model';
 import { useAppVersion, useReportProblem, useSignOut } from '../hooks';
 import { AccountPhone, EmailSheet, PasswordSheet, ProfileSheet } from './AccountPhone';
@@ -35,40 +35,72 @@ const ICON: Record<ChSettingsSection, LucideIcon> = {
 };
 
 /**
- * The push (CH-8609), by which way the stack moved: a section arrives from the right edge and the list fades under it; on
- * Back the section leaves the same way and the list fades back in. `0` swaps at once (reduced motion, Animations off, or
- * a pop the native back-swipe already animated).
+ * The push (CH-8609; MO-12, owner pick 2026-12-03): a section rides the shell's own drill-in, as a route push does. It
+ * comes in from the right edge over 520 ms on the iOS curve while the list draws back 30% under the push's 0.075 dim
+ * (CH_PUSH_TWEEN, CH_UNDERLAY_SHIFT, --ch-push-dim), and Back pops it off to the right over 312 ms on the same curve as
+ * the list comes back and its dim lifts (CH_POP_TWEEN). Under Reduce Motion the two pages crossfade over 180 ms; with
+ * Animations off, or for a pop the native back-swipe already drew, they swap at once. Transform and opacity only.
  */
+export type SettingsWay = 'push' | 'pop' | 'fade' | 'none';
+
+/** The move for a change of page: `dir` 1 a push, -1 Back, 0 a pop iOS already drew. */
+export function settingsWay(dir: 1 | -1 | 0, mode: ChMotionMode): SettingsWay {
+  if (mode === 'off' || dir === 0) return 'none';
+  if (mode === 'fade') return 'fade';
+  return dir === 1 ? 'push' : 'pop';
+}
+
 // Transform strings rather than framer's x, so the slide runs on the compositor and a section's first render can't
 // stall it (motion audit 2026-10-12).
 const AT = 'translateX(0%)';
 const OFF = 'translateX(100%)';
-const PUSH = {
-  enter: (d: 1 | -1 | 0) => (d === 1 ? { transform: OFF, opacity: 1 } : d === -1 ? { transform: AT, opacity: 0 } : { transform: AT, opacity: 1 }),
-  shown: { transform: AT, opacity: 1 },
-  leave: (d: 1 | -1 | 0) => (d === 1 ? { transform: AT, opacity: 0 } : d === -1 ? { transform: OFF, opacity: 1 } : { transform: AT, opacity: 0, transition: { duration: 0 } }),
+/** The list drawn back under a section, as the page beneath a route push is (UIKit's 30%). */
+const BACK = `translateX(${-CH_UNDERLAY_SHIFT * 100}%)`;
+const NOW = { duration: 0 };
+const timingOf = (w: SettingsWay) => (w === 'push' ? CH_PUSH_TWEEN : w === 'pop' ? CH_POP_TWEEN : w === 'fade' ? chFade('fade') : NOW);
+
+/** A page of the stack: the section arriving (push) or leaving (pop), the list drawn back (push) or returning (pop). */
+export const SETTINGS_PUSH = {
+  enter: (w: SettingsWay) => ({ transform: w === 'push' ? OFF : w === 'pop' ? BACK : AT, opacity: w === 'fade' ? 0 : 1 }),
+  shown: (w: SettingsWay) => ({ transform: AT, opacity: 1, transition: timingOf(w) }),
+  leave: (w: SettingsWay) => ({ transform: w === 'push' ? BACK : w === 'pop' ? OFF : AT, opacity: w === 'push' || w === 'pop' ? 1 : 0, transition: timingOf(w) }),
 };
+
+/** The dim over the list (a veil whose opacity moves, as the route push's is): in as it draws back, out as it returns. */
+export const SETTINGS_DIM = {
+  enter: (w: SettingsWay) => ({ opacity: w === 'pop' ? 1 : 0 }),
+  shown: (w: SettingsWay) => ({ opacity: 0, transition: w === 'pop' ? CH_POP_TWEEN : NOW }),
+  leave: (w: SettingsWay) => (w === 'push' ? { opacity: 1, transition: CH_PUSH_TWEEN } : { opacity: 0, transition: NOW }),
+};
+
+/**
+ * The move under way, read by every page of the stack, the one leaving included: AnimatePresence keeps the leaving page
+ * as it last rendered, so its dim would resolve its exit from a stale move; a context reaches it all the same.
+ */
+const WayContext = createContext<SettingsWay>('none');
 
 /**
  * One page of the stack (the list, or a section) in its CH-8609 move. While it leaves it is hidden from assistive tech
  * and out of the focus order, as `Swap`'s leaving copy is, so only the page arriving is read. The ref reaches the
  * element for AnimatePresence's popLayout, which lifts the leaving page out of flow.
  */
-function PushPage({ ref, sub, way, reduced, children }: { ref?: Ref<HTMLDivElement>; sub: boolean; way: 1 | -1 | 0; reduced: boolean; children: ReactNode }) {
+function PushPage({ ref, sub, onLanded, children }: { ref?: Ref<HTMLDivElement>; sub: boolean; onLanded: () => void; children: ReactNode }) {
   const present = useIsPresent();
+  const way = useContext(WayContext);
   return (
     <m.div
       ref={ref}
       className={'ch-setm-page' + (sub ? ' is-sub' : ' is-root')}
       custom={way}
-      variants={PUSH}
+      variants={SETTINGS_PUSH}
       initial="enter"
       animate="shown"
       exit="leave"
-      transition={chTween('base', reduced)}
+      onAnimationComplete={(def) => def === 'shown' && onLanded()}
       aria-hidden={present ? undefined : true}
       inert={!present}
     >
+      {!sub && <m.i className="ch-setm-dim" aria-hidden="true" custom={way} variants={SETTINGS_DIM} />}
       {children}
     </m.div>
   );
@@ -105,7 +137,6 @@ export function SettingsPhone({
   opened: boolean;
   onDeleted: () => void;
 }) {
-  const reduced = useChReducedMotion();
   const sections = SECTIONS[data.role];
   const [section, setSection] = useState<ChSettingsSection | null>(() => (opened && sections.some((x) => x.id === initialSection) ? initialSection : null));
   // A new ?section= on the same page re-renders without remounting: the pushed section follows the address. Every
@@ -125,6 +156,11 @@ export function SettingsPhone({
   // drew). Safari 18+ marks a popstate whose back gesture it animated itself; sliding the section off again would show
   // it come back and leave a second time (the shell's CH-1908, lib/ua-pop.ts, read before the stack pops).
   const [dir, setDir] = useState<1 | -1 | 0>(1);
+  // While a push or a pop moves (MO-12): the stack holds the list's height, so the list drawn back under a shorter section
+  // is still there to the left of it, and the section's ground reaches the stack's foot (settings.css data-ch-moving).
+  const mode = useChMotionMode();
+  const main = useRef<HTMLElement>(null);
+  const [moving, setMoving] = useState<{ hold: number | null } | null>(null);
 
   // CH-8509: a Back (the iOS edge swipe, the browser's back) that would pop the section while an edit sheet holds
   // unsaved edits or a save in flight is answered by that sheet instead, with the same discard question its Cancel asks.
@@ -176,7 +212,9 @@ export function SettingsPhone({
       setPasswordOpen(false);
       return;
     }
-    setDir(poppedByUA() ? 0 : -1);
+    const d = poppedByUA() ? 0 : -1;
+    setDir(d);
+    if (settingsWay(d, chMotionModeNow()) === 'pop') setMoving({ hold: null });
     setSection(null);
   }, []);
   usePhoneStackHistory(section || sheetOverList ? 1 : 0, popTo);
@@ -184,14 +222,17 @@ export function SettingsPhone({
   const open = (id: ChSettingsSection) => {
     chTrail(`settings section ${id}`);
     setDir(1);
+    if (settingsWay(1, mode) === 'push') setMoving({ hold: main.current?.offsetHeight ?? null });
     setSection(id);
     canvasScrollNow(0);
   };
   const back = () => {
     setDir(-1);
+    if (settingsWay(-1, mode) === 'pop') setMoving({ hold: null });
     setSection(null);
   };
-  const way = reduced ? 0 : dir;
+  const way = settingsWay(dir, mode);
+  const landed = useCallback(() => setMoving(null), []);
   // A screen that is pushed or popped starts VoiceOver on its title.
   const moved = useRef(false);
   useEffect(() => {
@@ -206,7 +247,13 @@ export function SettingsPhone({
 
   return (
     <HeldSheetsContext.Provider value={registerSheet}>
-      <main className="ch-setm" aria-label="Settings">
+      <main
+        ref={main}
+        className="ch-setm"
+        aria-label="Settings"
+        data-ch-moving={moving ? '' : undefined}
+        style={moving?.hold ? ({ '--ch-setm-hold': `${moving.hold}px` } as CSSProperties) : undefined}
+      >
         <PhoneTop
           back={section ? { label: 'Settings', onBack: back } : null}
           start={!section}
@@ -214,37 +261,40 @@ export function SettingsPhone({
           title={current?.label ?? 'Settings'}
           titleId="ch-setm-title"
         />
-        {/* CH-8609: a section pushes in from the right over the list, which fades under it, and Back slides it off the
-            same way; base duration, instant with reduced motion or Animations off. */}
-        <AnimatePresence mode="popLayout" initial={false} custom={way}>
-          <PushPage key={section ?? 'root'} sub={!!section} way={way} reduced={reduced}>
-            <LargeTitle as="p" hidden className="ch-setm-title">
-              {current?.label ?? 'Settings'}
-            </LargeTitle>
-            {section == null ? (
-              <Root data={data} writes={writes} onOpen={open} onProfile={() => setProfileOpen(true)} />
-            ) : (
-              <SectionBoundary surface={`settings.${section}`} label={current?.label ?? 'Settings'} code="CH-8212">
-                {section === 'account' && (
-                  <AccountPhone
-                    data={data}
-                    writes={writes}
-                    sentTo={sentTo}
-                    onProfile={() => setProfileOpen(true)}
-                    onEmail={() => setEmailOpen(true)}
-                    onPassword={() => setPasswordOpen(true)}
-                    onDeleted={onDeleted}
-                  />
-                )}
-                {section === 'notifications' && <NotificationsPhone data={data} writes={writes} device={device} />}
-                {section === 'team' && <TeamPhone data={data} writes={writes} />}
-                {section === 'golf' && <GolfPhone data={data} writes={writes} />}
-                {section === 'coachhelm' && <CoachHelmPhone data={data} writes={writes} />}
-                {section === 'preferences' && <PreferencesPhone device={device} />}
-              </SectionBoundary>
-            )}
-          </PushPage>
-        </AnimatePresence>
+        {/* CH-8609 (MO-12): a section pushes in from the right over the list, which draws back under the dim, and Back
+            pops it off the same way, on the shell's own push and pop; a 180 ms fade with Reduce Motion, at once with
+            Animations off. */}
+        <WayContext.Provider value={way}>
+          <AnimatePresence mode="popLayout" initial={false} custom={way}>
+            <PushPage key={section ?? 'root'} sub={!!section} onLanded={landed}>
+              <LargeTitle as="p" hidden className="ch-setm-title">
+                {current?.label ?? 'Settings'}
+              </LargeTitle>
+              {section == null ? (
+                <Root data={data} writes={writes} onOpen={open} onProfile={() => setProfileOpen(true)} />
+              ) : (
+                <SectionBoundary surface={`settings.${section}`} label={current?.label ?? 'Settings'} code="CH-8212">
+                  {section === 'account' && (
+                    <AccountPhone
+                      data={data}
+                      writes={writes}
+                      sentTo={sentTo}
+                      onProfile={() => setProfileOpen(true)}
+                      onEmail={() => setEmailOpen(true)}
+                      onPassword={() => setPasswordOpen(true)}
+                      onDeleted={onDeleted}
+                    />
+                  )}
+                  {section === 'notifications' && <NotificationsPhone data={data} writes={writes} device={device} />}
+                  {section === 'team' && <TeamPhone data={data} writes={writes} />}
+                  {section === 'golf' && <GolfPhone data={data} writes={writes} />}
+                  {section === 'coachhelm' && <CoachHelmPhone data={data} writes={writes} />}
+                  {section === 'preferences' && <PreferencesPhone device={device} />}
+                </SectionBoundary>
+              )}
+            </PushPage>
+          </AnimatePresence>
+        </WayContext.Provider>
 
         {/* Hosted here, because the identity row opens Profile from the list, and Change email opens over it. */}
         {profile && <ProfileSheet open={profileOpen} onClose={() => setProfileOpen(false)} data={data} profile={profile} writes={writes} onChangeEmail={() => setEmailOpen(true)} />}

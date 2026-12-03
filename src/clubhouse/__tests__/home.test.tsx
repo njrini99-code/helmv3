@@ -377,7 +377,8 @@ describe('Home · phone (v2, Coach - Home - Mobile.html)', () => {
     expect(sec.querySelector('.ch-hm-score b')!.textContent).toBe(String(first.score));
     expect(within(sec).getByText(`1 of ${PREVIEW_HOME.latestRounds.rounds.length}`)).toBeTruthy();
     await user.click(within(sec).getByRole('button', { name: 'Next round' }));
-    expect(sec.querySelector('.ch-ph-rd__b b')!.textContent).toBe(PREVIEW_HOME.latestRounds.rounds[1]!.playerName);
+    // MO-15: the round slides inside the card (ui/Swap), its leaving copy inert until it has gone; the round on show is the other.
+    expect(sec.querySelector('.ch-swap__body:not([inert]) .ch-ph-rd__b b')!.textContent).toBe(PREVIEW_HOME.latestRounds.rounds[1]!.playerName);
     expect(hapticSpy).toHaveBeenCalledWith('select');
   });
 
@@ -386,7 +387,7 @@ describe('Home · phone (v2, Coach - Home - Mobile.html)', () => {
     wrap(<CoachHome data={PREVIEW_HOME} now={PREVIEW_HOME_NOW} />);
     const sec = screen.getByRole('heading', { name: 'Latest rounds' }).closest('section') as HTMLElement;
     await user.click(within(sec).getByRole('button', { name: 'Previous round' }));
-    expect(sec.querySelector('.ch-ph-rd__b b')!.textContent).toBe('Jonah Okafor');
+    expect(sec.querySelector('.ch-swap__body:not([inert]) .ch-ph-rd__b b')!.textContent).toBe('Jonah Okafor');
     await expectCode('CH-2303', /Posted as a total/);
   });
 

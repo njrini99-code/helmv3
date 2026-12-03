@@ -44,7 +44,8 @@ import { RosterProfileCrh } from './RosterProfileCrh';
 import { RosterTeamCard } from './RosterTeamCard';
 import { RosterLimitLine, type RosterLimitControl } from './RosterLimit';
 import { useRosterSort, type PhoneSort } from './sort';
-import { useFlipRows } from './use-flip-rows';
+import { useFlipRows } from '../../lib/use-flip-rows';
+import { captureShare } from '../../lib/share-morph';
 import { useGuardedPhoneHistory } from './use-guarded-history';
 import { nameList, type ChJoinRequestsState } from './useJoinRequests';
 import { useCopyText } from './useCopyText';
@@ -298,7 +299,8 @@ export function RosterPhoneCrh({
 
       <ProfilePresence atRest={arrivedAtRest}>
         {open && (
-          <PhoneScreen key={`player-${open.id}`} keyboardAware immersive={false} labelledBy="ch-rsm-prof-title" className="ch-rsm-screen ch-rsx-screen">
+          // MO-11: a tapped row's figure rides the push into This season; a profile opened from a link shows at rest.
+          <PhoneScreen key={`player-${open.id}`} keyboardAware immersive={false} share={!arrivedAtRest} labelledBy="ch-rsm-prof-title" className="ch-rsm-screen ch-rsx-screen">
             <PhoneBar back={{ label: 'Roster', onBack: guardedClose }} title={open.name} titleId="ch-rsm-prof-title" action={<PhoneIconAction data-ctl="CTL-P003-034" icon={Ellipsis} label="Player actions" onClick={() => setActing(true)} />} />
             {/* The tab and the app switcher read the player while the profile is up, and "Roster" again as it closes (PLAYER-04). */}
             <DocumentTitle title={open.name} />
@@ -445,7 +447,20 @@ export function RosterRowCrh({
   return (
     <GroupRow twoLine className="ch-rsx-grow">
       <PlayerPeek player={rosterPeek(p)}>
-        <button data-ctl="CTL-P003-037" type="button" className="ch-rsm-row ch-rsx-row" data-ch-roster-row="" data-flip={p.id} data-ch-code="CH-3806" onClick={() => onOpen(p.id)} {...hold}>
+        <button
+          data-ctl="CTL-P003-037"
+          type="button"
+          className="ch-rsm-row ch-rsx-row"
+          data-ch-roster-row=""
+          data-flip={p.id}
+          data-ch-code="CH-3806"
+          onClick={(e) => {
+            // MO-11: the figure the row shows (the sort's) is taken as the profile is pushed, and travels into This season.
+            captureShare(e.currentTarget);
+            onOpen(p.id);
+          }}
+          {...hold}
+        >
           {/* F-0011 (WCAG 2.5.3): named by its own words, opening with the player it shows, in place of an aria-label that the
               drawn row (the coin's initials, "74.1", "3.2 hcp") never matched; the drawn text stays out of the name. */}
           <span className="ch-sr-only">{label}</span>
@@ -471,7 +486,7 @@ export function RosterRowCrh({
           </span>
           {kind === 'active' && (p.trend.length >= 3 ? <FormBars data={p.trend} mean={mean} /> : p.trend.length > 0 ? <FormStubs /> : null)}
           <span className="ch-rsm-row__v ch-rsx-row__v" data-sort={bySg ? 'sg' : undefined} aria-hidden="true">
-            <b className={`ch-num ${bySg ? (sg == null ? 'is-none' : changeTone(sg, false)) : p.avg == null ? 'is-none' : ''}`.trim()}>{bySg ? (sg == null ? <NoData /> : formatSigned(sg)) : p.avg == null ? <NoData /> : formatFixed(p.avg)}</b>
+            <b className={`ch-num ${bySg ? (sg == null ? 'is-none' : changeTone(sg, false)) : p.avg == null ? 'is-none' : ''}`.trim()} data-ch-share={bySg ? (sg == null ? undefined : 'roster-sg') : p.avg == null ? undefined : 'roster-avg'}>{bySg ? (sg == null ? <NoData /> : formatSigned(sg)) : p.avg == null ? <NoData /> : formatFixed(p.avg)}</b>
             {/* The figure says what it is (ROSTER-11), and an early read says how many more rounds rank it (ROSTER-02): the list
                 ranks by the leader cards' floor, so a player with one round no longer tops it unmarked. */}
             {/* S10 (owner decision 2 Dec): with the measured-rounds read failed the caption says the basis is unknown, in the
