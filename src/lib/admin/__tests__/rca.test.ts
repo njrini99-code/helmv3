@@ -1,17 +1,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 /**
- * Mirrors schedule-vision-transport.test.ts's mocking shape: `generateObject`
- * is the only network-shaped dependency, so it is the only thing mocked.
- * `resolveModelProvider` is left real — with no ANTHROPIC_API_KEY set it just
- * returns the bare gateway-id string, which the mocked `generateObject` never
- * actually dispatches anywhere.
+ * `generateText` is the only network-shaped dependency, so it is the only
+ * thing mocked; `Output` stays the real SDK helper, so the response format
+ * the model would receive is the real one. `resolveModelProvider` is left
+ * real — with no ANTHROPIC_API_KEY set it just returns the bare gateway-id
+ * string, which the mocked `generateText` never actually dispatches anywhere.
+ * rca-sdk.test.ts runs the real SDK end to end.
  */
-const { generateObject, recordAi } = vi.hoisted(() => ({
-  generateObject: vi.fn(),
+const { generateText, recordAi } = vi.hoisted(() => ({
+  generateText: vi.fn(),
   recordAi: vi.fn(),
 }));
-vi.mock('ai', () => ({ generateObject }));
+vi.mock('ai', async (importOriginal) => ({ ...(await importOriginal<typeof import('ai')>()), generateText }));
 vi.mock('@/lib/observability/metrics', () => ({ recordAi }));
 
 import {
@@ -78,7 +79,7 @@ describe('buildRcaContextText', () => {
 
 describe('runRcaAnalysis', () => {
   beforeEach(() => {
-    generateObject.mockReset();
+    generateText.mockReset();
     recordAi.mockClear();
   });
 
@@ -95,7 +96,7 @@ describe('runRcaAnalysis', () => {
     if (result.status === 'unconfigured') {
       expect(result.message).toContain('ANTHROPIC_API_KEY');
     }
-    expect(generateObject).not.toHaveBeenCalled();
+    expect(generateText).not.toHaveBeenCalled();
   });
 
   it('treats a blank-but-present key the same as absent (vercel env pull masking)', async () => {
@@ -104,13 +105,13 @@ describe('runRcaAnalysis', () => {
     const result = await runRcaAnalysis(baseContext);
 
     expect(result.status).toBe('unconfigured');
-    expect(generateObject).not.toHaveBeenCalled();
+    expect(generateText).not.toHaveBeenCalled();
   });
 
   it('returns ok with the model output plus a stamped model id and generatedAt', async () => {
     vi.stubEnv('ANTHROPIC_API_KEY', 'sk-test-key');
-    generateObject.mockResolvedValue({
-      object: {
+    generateText.mockResolvedValue({
+      output: {
         probableCause: 'Null pointer in the save path',
         suspectFiles: [{ path: 'src/lib/golf/foo.ts', reason: 'named in the stack trace' }],
         suggestedFix: 'Guard the null case',
@@ -142,7 +143,7 @@ describe('runRcaAnalysis', () => {
       expect('category' in result.analysis).toBe(false);
     }
 
-    const call = generateObject.mock.calls[0]?.[0];
+    const call = generateText.mock.calls[0]?.[0];
     // `instructions` + `prompt`, never `messages` — see the comment in
     // runRcaAnalysis for why: the installed AI SDK rejects a system-role
     // entry inside `messages` unless `allowSystemInMessages` is set.
@@ -163,8 +164,8 @@ describe('runRcaAnalysis', () => {
 
   it('asks the model for an explicit verdict — the category enum is on the schema it receives', async () => {
     vi.stubEnv('ANTHROPIC_API_KEY', 'sk-test-key');
-    generateObject.mockResolvedValue({
-      object: {
+    generateText.mockResolvedValue({
+      output: {
         probableCause: 'x',
         suspectFiles: [],
         suggestedFix: 'y',
@@ -178,17 +179,19 @@ describe('runRcaAnalysis', () => {
     if (result.status === 'ok') {
       expect(deriveRcaCategory(result.analysis.suggestedFix)).toBe('needs-more-evidence');
     }
-    const schema = generateObject.mock.calls[0]?.[0].schema;
-    // Zod object: the shape must carry `category` so the SDK validates the
-    // verdict (and makes the model retry) rather than trusting free prose.
-    expect(schema.shape.category).toBeDefined();
-    expect(schema.shape.category.options ?? schema.shape.category._def?.values).toContain('fix-here');
+    const output = generateText.mock.calls[0]?.[0].output;
+    // The JSON schema the model is asked to answer in must carry `category`,
+    // so the SDK validates the verdict rather than trusting free prose.
+    expect(output.name).toBe('object');
+    const format = await output.responseFormat;
+    expect(format.type).toBe('json');
+    expect(format.schema.properties.category.enum).toContain('fix-here');
   });
 
   it('records helm.ai.* success on a completed analysis', async () => {
     vi.stubEnv('ANTHROPIC_API_KEY', 'sk-test-key');
-    generateObject.mockResolvedValue({
-      object: {
+    generateText.mockResolvedValue({
+      output: {
         probableCause: 'Null pointer in the save path',
         suspectFiles: [],
         suggestedFix: 'Guard the null case',
@@ -213,7 +216,7 @@ describe('runRcaAnalysis', () => {
 
   it('returns error, never throws, when the model call fails', async () => {
     vi.stubEnv('ANTHROPIC_API_KEY', 'sk-test-key');
-    generateObject.mockRejectedValue(new Error('model unavailable'));
+    generateText.mockRejectedValue(new Error('model unavailable'));
 
     const result = await runRcaAnalysis(baseContext);
 
@@ -222,7 +225,7 @@ describe('runRcaAnalysis', () => {
 
   it('records helm.ai.* failure when the model call fails', async () => {
     vi.stubEnv('ANTHROPIC_API_KEY', 'sk-test-key');
-    generateObject.mockRejectedValue(new Error('model unavailable'));
+    generateText.mockRejectedValue(new Error('model unavailable'));
 
     await runRcaAnalysis(baseContext);
 
