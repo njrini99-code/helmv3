@@ -21,6 +21,7 @@ vi.mock('@/lib/utils/capacitor', () => ({ isNativeApp: () => false }));
 
 import { ReportProblemHost } from '../shell/ReportProblem';
 import { openReportProblem } from '../shell/report-open';
+import { REPORT_TIMEOUT_MS } from '../lib/report-problem';
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function showModal() {
@@ -157,6 +158,41 @@ describe('Report a problem sheet', () => {
     });
     expect(send.fn).toHaveBeenCalledWith('Save did nothing', expect.anything());
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Report sent' }));
+  });
+
+  it('CH-1912 a hung email never holds the sheet: Sentry landing closes it at once', async () => {
+    send.fn.mockResolvedValueOnce(true);
+    mail.fn.mockReturnValueOnce(new Promise(() => undefined));
+    const { field, action } = openSheet();
+    fireEvent.change(field(), { target: { value: 'Save did nothing' } });
+    await act(async () => {
+      fireEvent.click(action(/^Send$/));
+    });
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Report sent' }));
+    expect(screen.queryByLabelText('What went wrong?')).toBeNull();
+  });
+
+  it('CH-1005 neither send answering, the sheet lets go after the 12 s wait with the words kept', async () => {
+    vi.useFakeTimers();
+    try {
+      send.fn.mockReturnValueOnce(new Promise(() => undefined));
+      mail.fn.mockReturnValueOnce(new Promise(() => undefined));
+      const { field, action } = openSheet();
+      fireEvent.change(field(), { target: { value: 'Stats look wrong' } });
+      await act(async () => {
+        fireEvent.click(action(/^Send$/));
+      });
+      expect(action(/Sending/)).toBeTruthy();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(REPORT_TIMEOUT_MS);
+      });
+      expect(screen.getByText(/didn’t send/)).toBeTruthy();
+      expect(field().value).toBe('Stats look wrong');
+      expect(action(/^Try again$/).disabled).toBe(false);
+      expect(toast).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('CH-1005 offline, the email is not tried either', async () => {
