@@ -3,15 +3,15 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => '/golf/dashboard' }));
-vi.mock('../../../lib/haptics', () => ({ haptic: vi.fn() }));
-vi.mock('../../../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSession: vi.fn() }));
+vi.mock('../lib/haptics', () => ({ haptic: vi.fn() }));
+vi.mock('../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSession: vi.fn() }));
 // Round entry's copy on this device (emergency-save.ts), read only when the live read failed.
 const device = vi.hoisted(() => ({ copy: null as null | { playerId: string; roundId: string | null; timestamp: number; submissionIntent?: 'submit' } }));
 const loadCopy = vi.hoisted(() => vi.fn((playerId: string) => (device.copy?.playerId === playerId ? device.copy : null)));
 vi.mock('@/lib/utils/emergency-save', () => ({ loadLatestEmergencySave: loadCopy }));
 
-import { PREVIEW_LIVE_NOW, PREVIEW_OWN_PLAYER_ID, PREVIEW_OWN_STATES } from '../../../preview/fixtures-live';
-import { OwnLiveCard, deviceRoundInProgress, lastHoles } from '../OwnLiveCard';
+import { PREVIEW_LIVE_NOW, PREVIEW_OWN_PLAYER_ID, PREVIEW_OWN_STATES } from '../preview/fixtures-live';
+import { OwnLiveCard, deviceRoundInProgress, lastHoles } from '../screens/home/OwnLiveCard';
 
 afterEach(() => {
   cleanup();
@@ -103,8 +103,10 @@ describe('Player Home: the own live card (CH-16680, CH-16681, CH-16683)', () => 
     expect(container.querySelector('[data-ch-code="CH-2222"]')).toBeNull();
   });
 
-  it('a failed read with teammates still on screen leaves the line to their card (CH-16604 there)', () => {
+  it('a failed read with teammates still on screen leaves the line to their card (CH-16604 there)', async () => {
     const { container } = failedRead('teammates');
+    // It still looks for the round on this device; let that read finish inside this test.
+    await waitFor(() => expect(loadCopy).toHaveBeenCalledWith(PREVIEW_OWN_PLAYER_ID));
     expect(container.firstChild).toBeNull();
   });
 

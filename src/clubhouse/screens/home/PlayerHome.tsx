@@ -191,12 +191,14 @@ export function DeskNext({ e, frozen }: { e: ChHomeEvent; frozen?: string }) {
  */
 export function isPlayerFirstRun(data: ChPlayerHome): boolean {
   // A day on the road (F-0001) or an event after this week (F-0006) is on the schedule too. What comes after the week
-  // (trips, later events) and what the coach is waiting on must have answered too: the first run draws neither notice.
+  // (trips, later events), what the coach is waiting on and the schedule's recent changes must have answered too: the
+  // first run draws none of their notices (CH-2223, CH-2225, CH-2224).
   return (
     noRoundsYet(data) &&
     !data.week.error &&
     !data.afterError &&
     !data.asksError &&
+    !data.changesError &&
     !data.next &&
     !data.after &&
     data.week.days.every((d) => d.eventCount === 0 && !d.trip)

@@ -171,6 +171,7 @@ describe('Player Home · desktop (Player - Home.html)', () => {
     expect(isPlayerFirstRun({ ...PREVIEW_PLAYER_HOME_EMPTY, hasRounds: false })).toBe(true);
     expect(isPlayerFirstRun({ ...PREVIEW_PLAYER_HOME_EMPTY, hasRounds: false, afterError: true })).toBe(false);
     expect(isPlayerFirstRun({ ...PREVIEW_PLAYER_HOME_EMPTY, hasRounds: false, asks: null, asksError: true })).toBe(false);
+    expect(isPlayerFirstRun({ ...PREVIEW_PLAYER_HOME_EMPTY, hasRounds: false, changesError: true })).toBe(false);
     show({ ...PREVIEW_PLAYER_HOME_EMPTY, hasRounds: false });
     expect(code('CH-2312')!.textContent).toMatch(/Welcome to the team/);
   });
