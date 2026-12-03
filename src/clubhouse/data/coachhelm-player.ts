@@ -92,7 +92,7 @@ async function newestRoundDay(supabase: Supabase, playerId: string): Promise<str
 export async function loadCoachPlayerScope(input: { coachId: string; teamId: string; playerId: string }, now: Date = new Date()): Promise<ChCoachPlayerScopeResult> {
   const { coachId, teamId, playerId } = input;
   if (!isUuid(playerId)) return { status: 'not-member' };
-  const gate = await loadCoachHelmGate(coachId);
+  const gate = await loadCoachHelmGate(coachId, teamId);
   if (gate.status === 'failed') return { status: 'failed' };
   if (gate.status === 'off') return { status: 'coach-off', off: gate.off };
   try {

@@ -14,6 +14,7 @@ import type { ReadPayload } from '@/lib/coachhelm/v3/analyst/reads/types';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { chLogServer } from '../lib/track-server';
+import { loadCoachHelmGate } from './coachhelm';
 import { teamReadsPage } from '@/lib/coachhelm/v3/analyst/reads/team-page';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { toChAnalystRead, toPlayerRead, withCoachActions, type ChAnalystReadLoad } from './coachhelm-analyst-read-shape';
@@ -25,8 +26,12 @@ const log = (where: string, err: unknown) => chLogServer('coachhelm.reads', wher
  * The coach's team page (`?view=team-reads`): the active roster's saved reads, read with the coach's session (RLS), and
  * their names. A player who left the team is not on it. Before the held table is applied, or with the flag off, it is off.
  */
-export async function loadCoachTeamReads(input: { teamId: string }, deps: { client?: SupabaseClient; enabled?: boolean } = {}): Promise<ChTeamReadsLoad> {
+export async function loadCoachTeamReads(input: { teamId: string; coachId: string }, deps: { client?: SupabaseClient; enabled?: boolean } = {}): Promise<ChTeamReadsLoad> {
   if (!(deps.enabled ?? readsOnForTeam(input.teamId))) return { status: 'off' };
+  // CoachHelm switched off for the coach or this team answers nothing here, as on the Team page (audit sweep 2026-12-02: this view had no gate).
+  const gate = await loadCoachHelmGate(input.coachId, input.teamId);
+  if (gate.status === 'off') return { status: 'off' };
+  if (gate.status === 'failed') return { status: 'failed' };
   try {
     const sb = deps.client ?? ((await createClient()) as unknown as SupabaseClient);
     const members = await sb.from('golf_team_members').select('player_id').eq('team_id', input.teamId).eq('status', 'active');

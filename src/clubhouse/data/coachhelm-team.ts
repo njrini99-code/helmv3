@@ -107,7 +107,7 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
   const supabase = await createClient();
   const now = input.now ?? new Date();
 
-  const gate = await loadCoachHelmGate(input.coachId);
+  const gate = await loadCoachHelmGate(input.coachId, input.teamId);
   if (gate.status === 'failed') return { ...emptyTeamBoard(), roster: { count: 0, error: true }, pulse: pulseLater() };
   if (gate.status === 'off') return emptyTeamBoard(gate.off);
 

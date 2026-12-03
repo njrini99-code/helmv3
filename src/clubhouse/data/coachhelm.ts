@@ -470,10 +470,11 @@ export async function loadPlayerCoachHelm(input: { playerId: string }): Promise<
  */
 export type CoachHelmGate = { status: 'on' } | { status: 'off'; off: NonNullable<ChCoachHelmData['off']> } | { status: 'failed' };
 
-export async function loadCoachHelmGate(coachId: string): Promise<CoachHelmGate> {
+export async function loadCoachHelmGate(coachId: string, teamId?: string | null): Promise<CoachHelmGate> {
   let gate;
   try {
-    gate = await isCoachHelmEnabledForCoach(coachId);
+    // The team the coach is acting in decides, not "any team they staff" (audit sweep 2026-12-02).
+    gate = await isCoachHelmEnabledForCoach(coachId, undefined, teamId);
   } catch (err) {
     log('gate', err);
     return { status: 'failed' };
@@ -506,7 +507,7 @@ export async function loadCoachCoachHelm(input: { coachId: string; teamId: strin
   const supabase = await createClient();
   const none = emptyCoachHelm();
 
-  const gate = await loadCoachHelmGate(input.coachId);
+  const gate = await loadCoachHelmGate(input.coachId, input.teamId);
   // The pulse is the program's, not the gate's: it still reads, so the board never says "nothing flagged" unread.
   if (gate.status === 'failed') return { ...none, roster: { count: 0, error: true }, pulse: pulseLater() };
   if (gate.status === 'off') return emptyCoachHelm(gate.off);

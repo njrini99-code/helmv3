@@ -306,7 +306,7 @@ describe('CH13-20 the Ask address respects the CoachHelm switch, as the board do
     // The gate is read inside the boundary, after the page has been handed back, and before the chat is.
     expect(isCoachHelmEnabledForCoach).not.toHaveBeenCalled();
     await resolved(el);
-    expect(isCoachHelmEnabledForCoach).toHaveBeenCalledWith('c1');
+    expect(isCoachHelmEnabledForCoach).toHaveBeenCalledWith('c1', undefined, expect.any(String));
     expect(loadAskCoachHelm).toHaveBeenCalledTimes(1);
   });
 

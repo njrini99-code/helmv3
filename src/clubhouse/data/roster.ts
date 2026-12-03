@@ -403,7 +403,7 @@ export async function loadRoster(input: { teamId: string; coachId: string; }): P
  */
 async function loadHelm(supabase: Supabase, input: { teamId: string; coachId: string }, ids: string[]): Promise<ChRosterHelm> {
   try {
-    const gate = await loadCoachHelmGate(input.coachId);
+    const gate = await loadCoachHelmGate(input.coachId, input.teamId);
     if (gate.status === 'failed') return { status: 'failed' };
     if (gate.status === 'off') return { status: 'off' };
     if (ids.length === 0) return { status: 'on', byPlayer: {} };
