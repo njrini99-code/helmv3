@@ -326,8 +326,8 @@ export function rangeLabel(e: Pick<ChCalEvent, 'allDay' | 'start' | 'end'> & { d
     return 'All day';
   }
   if (e.allDay || e.start == null || e.end == null) return 'All day';
-  // An end at midnight (24) is in the next day's AM, not the PM it follows.
-  const sameHalf = e.start < 12 === e.end % 24 < 12;
+  // An end at midnight (24) is the next day's 12 AM, so it never shares a half with the start: both are said.
+  const sameHalf = e.end < 24 && e.start < 12 === e.end < 12;
   return `${fmtHour(e.start, !sameHalf, clock)} – ${fmtHour(e.end, true, clock)}`;
 }
 

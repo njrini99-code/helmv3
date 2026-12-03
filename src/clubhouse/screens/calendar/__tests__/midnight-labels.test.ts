@@ -16,6 +16,8 @@ describe('an event that ends at midnight', () => {
   it('its range reads 10:00 PM – 12:00 AM (both halves said), or 22:00 – 00:00', () => {
     expect(rangeLabel(toMidnight)).toBe('10:00 PM – 12:00 AM');
     expect(rangeLabel(toMidnight, '24')).toBe('22:00 – 00:00');
+    // A morning start to midnight names both halves too: midnight is the next day's, never the start's.
+    expect(rangeLabel({ allDay: false, start: 8, end: 24 })).toBe('8:00 AM – 12:00 AM');
     // A range within one half still drops the start's.
     expect(rangeLabel({ allDay: false, start: 13, end: 14.5 })).toBe('1:00 – 2:30 PM');
   });
