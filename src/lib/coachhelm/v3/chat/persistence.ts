@@ -8,6 +8,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/lib/types/database';
+import { createHash } from 'node:crypto';
 import { fromUntyped } from '@/lib/supabase/untyped';
 import type {
   ChatConversation,
@@ -196,11 +197,27 @@ export async function findAssistantTurn(
   return data ? rowToMessage(data) : null;
 }
 
+/**
+ * The conversation a NEW chat's first turn is made in, from the coach and the turn's own key: the same `client_turn_id` from the same coach always names the same chat (and another coach's cannot collide with it), so the
+ * primary key arbitrates two requests of one first turn (a retry that raced the original, a second tab): one creates it, the other finds it.
+ * A name-based UUID (sha-256, version 5 layout): opaque, and it names nobody.
+ */
+export function conversationIdForTurn(coachId: string, clientTurnId: string): string {
+  const b = createHash('sha256').update(`helm-coachhelm-chat-turn-v1:${coachId}:${clientTurnId}`).digest().subarray(0, 16);
+  b[6] = (b[6]! & 0x0f) | 0x50;
+  b[8] = (b[8]! & 0x3f) | 0x80;
+  const h = b.toString('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+/** True for Postgres's unique-violation: the row this write meant to make already exists. */
+export const isUniqueViolation = (err: unknown): boolean => typeof err === 'object' && err !== null && (err as { code?: unknown }).code === '23505';
+
 export async function createConversation(
   sb: Sb,
-  args: { coach_id: string; title?: string | null; surface?: 'ask' | 'quick_chat' | 'practice_helper' | null },
+  args: { id?: string; coach_id: string; title?: string | null; surface?: 'ask' | 'quick_chat' | 'practice_helper' | null },
 ): Promise<ChatConversation> {
-  const base = { coach_id: args.coach_id, title: args.title ?? null };
+  const base = { ...(args.id ? { id: args.id } : {}), coach_id: args.coach_id, title: args.title ?? null };
   const insert = (values: Record<string, unknown>) => fromUntyped(sb, 'golf_coachhelm_chat_conversations').insert(values as never).select(CONVERSATION_COLUMNS).single();
   const labelled = Boolean(args.surface) && askForSurface();
   let { data, error } = labelled ? await insert({ ...base, surface: args.surface }) : await insert(base);
@@ -211,7 +228,7 @@ export async function createConversation(
     stored = false;
     ({ data, error } = await insert(base));
   }
-  if (error) throw new Error(`createConversation: ${error.message}`);
+  if (error) throw Object.assign(new Error(`createConversation: ${error.message}`), { code: (error as { code?: string }).code });
   return { ...(data as unknown as ChatConversation), surface: stored ? (args.surface ?? null) : null };
 }
 
@@ -340,6 +357,19 @@ export async function appendMessage(
  * Healthy in production at the time of writing: 125 messages across 55
  * conversations, zero duplicate (conversation_id, role, client_turn_id) groups.
  */
+/**
+ * Claim a turn by storing its question: one insert on the unique (conversation, role, `client_turn_id`) key, and `true` only for the request
+ * that made the row. A second request of the same turn finds the row there and gets `false`, so two sends of one question cannot both run
+ * (audit review 2026-12-02). The caller decides what a lost claim means (the first request is still working, or it died).
+ */
+export async function claimUserTurn(sb: Sb, args: { conversation_id: string; content: string; client_turn_id: string }): Promise<boolean> {
+  const { data, error } = await fromUntyped(sb, 'golf_coachhelm_chat_messages')
+    .upsert({ conversation_id: args.conversation_id, role: 'user', content: args.content, client_turn_id: args.client_turn_id }, { onConflict: 'conversation_id,role,client_turn_id', ignoreDuplicates: true })
+    .select('id');
+  if (error) throw new Error(`claimUserTurn: ${error.message}`);
+  return (data?.length ?? 0) > 0;
+}
+
 export async function upsertUserTurn(
   sb: Sb,
   args: { conversation_id: string; content: string; client_turn_id?: string | null },

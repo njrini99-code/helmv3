@@ -123,7 +123,7 @@ import { recordSpend } from '@/lib/coachhelm/v3/llm/budget';
 import { CHAT_FEATURES, MissingModelKeyError, plainFeatures } from '@/lib/coachhelm/v3/chat/engine/model';
 import { cancelHeld } from '@/lib/coachhelm/v3/chat/undo-hold';
 import { TURN_ERROR_COPY } from '@/lib/coachhelm/v3/chat/turn-error';
-import { discardEmptyConversation, listConversations, resetSurfaceColumnCheck } from '@/lib/coachhelm/v3/chat/persistence';
+import { claimUserTurn, conversationIdForTurn, discardEmptyConversation, listConversations, resetSurfaceColumnCheck } from '@/lib/coachhelm/v3/chat/persistence';
 import { getRound } from '@/lib/coachhelm/v3/chat/readers-direct';
 import { turnMetaOf } from '@/lib/coachhelm/v3/chat/engine/protocol';
 import { proposalSeal } from '@/lib/coachhelm/v3/chat/engine/tasks';
@@ -2123,6 +2123,52 @@ describe('chats the coach renamed, deleted or double-sent (audit 2026-12-02, C2)
     expect(model.requests).toHaveLength(0);
     // The budget claim is not made for a request that is turned away.
     expect(h.reserveBudget).not.toHaveBeenCalled();
+  });
+
+  it('two sends of one turn at the same moment run the model once: the loser is refused or replayed, and gives its budget claim back (audit review 2026-12-02)', async () => {
+    db.tables.golf_coachhelm_chat_conversations = [{ id: CONV, coach_id: 'coach-1', title: 'Old', archived_at: null }];
+    h.settleSpend.mockClear();
+    h.reserveBudget.mockClear();
+    const model = script({ content: [text('71.4.')] }, { content: [text('never used')] });
+    const body = { message: 'How is Avery scoring?', conversation_id: CONV, client_turn_id: 'race-1' };
+    const [a, b] = await Promise.all([post(body), post(body)]);
+    expect(model.requests).toHaveLength(1);
+    const statuses = [a.response.status, b.response.status].sort();
+    expect(statuses[0]).toBe(200);
+    // The other was refused as in flight, or sent the stored answer: never a second run.
+    expect([200, 409]).toContain(statuses[1]);
+    expect((db.tables[MESSAGES] ?? []).filter((r) => r.role === 'user')).toHaveLength(1);
+    // Every claim made was settled exactly once.
+    expect(h.settleSpend).toHaveBeenCalledTimes(h.reserveBudget.mock.calls.length);
+  });
+
+  it('two first sends of one new chat make one chat and run the model once', async () => {
+    h.settleSpend.mockClear();
+    h.reserveBudget.mockClear();
+    const model = script({ content: [text('71.4.')] }, { content: [text('never used')] });
+    const body = { message: 'How is Avery scoring?', conversation_id: null, client_turn_id: 'race-new' };
+    const [a, b] = await Promise.all([post(body), post(body)]);
+    expect(model.requests).toHaveLength(1);
+    expect([a.response.status, b.response.status].sort()[0]).toBe(200);
+    expect(db.tables.golf_coachhelm_chat_conversations ?? []).toHaveLength(1);
+    expect((db.tables[MESSAGES] ?? []).filter((r) => r.role === 'user')).toHaveLength(1);
+    expect(h.settleSpend).toHaveBeenCalledTimes(h.reserveBudget.mock.calls.length);
+  });
+
+  it('claimUserTurn: the first caller wins the turn, the second does not', async () => {
+    db.tables.golf_coachhelm_chat_conversations = [{ id: CONV, coach_id: 'coach-1', title: 'Old', archived_at: null }];
+    const args = { conversation_id: CONV, content: 'Hi', client_turn_id: 'claim-1' };
+    expect(await claimUserTurn(db.client as never, args)).toBe(true);
+    expect(await claimUserTurn(db.client as never, args)).toBe(false);
+    expect((db.tables[MESSAGES] ?? []).filter((r) => r.client_turn_id === 'claim-1')).toHaveLength(1);
+  });
+
+  it('conversationIdForTurn is a stable UUID of the coach and the key', () => {
+    const id = conversationIdForTurn('coach-1', 'turn-x');
+    expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(conversationIdForTurn('coach-1', 'turn-x')).toBe(id);
+    expect(conversationIdForTurn('coach-1', 'turn-y')).not.toBe(id);
+    expect(conversationIdForTurn('coach-2', 'turn-x')).not.toBe(id);
   });
 
   it('a question stored long ago and never answered is a request that died: its retry runs', async () => {

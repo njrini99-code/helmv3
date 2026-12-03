@@ -26,6 +26,7 @@ export interface FakeDb {
 }
 
 const UNIQUE: Record<string, string[]> = {
+  golf_coachhelm_chat_conversations: ['id'],
   golf_coachhelm_chat_messages: ['conversation_id', 'role', 'client_turn_id'],
   golf_coachhelm_action_runs: ['coach_id', 'idempotency_key'],
 };

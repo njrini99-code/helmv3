@@ -47,7 +47,7 @@ import { groundingCheck } from '@/lib/coachhelm/v3/chat/grounding';
 import { heldCommitFor } from '@/lib/coachhelm/v3/chat/held-runner';
 import { instructionBlocks } from '@/lib/coachhelm/v3/chat/instructions';
 import { titleFromAnswer, titleFromQuestion } from '@/lib/coachhelm/v3/chat/conversation-title';
-import { createConversation, discardEmptyConversation, getConversation, retitleConversation, touchConversation, upsertUserTurn } from '@/lib/coachhelm/v3/chat/persistence';
+import { claimUserTurn, conversationIdForTurn, createConversation, isUniqueViolation, discardEmptyConversation, getConversation, retitleConversation, touchConversation } from '@/lib/coachhelm/v3/chat/persistence';
 import { runPlayerTurn } from '@/lib/coachhelm/v3/chat/player-turn';
 import { toolsFor } from '@/lib/coachhelm/v3/chat/registry';
 import { describeTurnError } from '@/lib/coachhelm/v3/chat/turn-error';
@@ -256,6 +256,22 @@ function storedTurnResponse(row: TurnRow, conversationId: string): Response {
   return new Response(events.map(encodeChatEvent).join(''), { headers: { 'content-type': CHAT_STREAM_CONTENT_TYPE, 'cache-control': 'no-cache, no-transform', 'x-conversation-id': conversationId } });
 }
 
+/**
+ * What a request for a turn that already has rows should do. An answer that is stored is sent again (no model call). A question stored a
+ * moment ago with no answer yet is the first request's, still working: this one is refused. A question stored long ago and never answered,
+ * or one whose answer failed, is a request that is over: its retry runs.
+ */
+function turnVerdict(rows: readonly TurnRow[], clientTurnId: string): { kind: 'replay'; row: TurnRow } | { kind: 'in_flight' } | { kind: 'run' } {
+  const answered = rows.find((r) => r.role === 'assistant' && r.client_turn_id === clientTurnId && r.status !== 'failed');
+  if (answered) return { kind: 'replay', row: answered };
+  const asking = rows.find((r) => r.role === 'user' && r.client_turn_id === clientTurnId);
+  const answering = rows.some((r) => r.role === 'assistant' && r.client_turn_id === clientTurnId);
+  if (asking && !answering && Date.now() - Date.parse(asking.created_at) < IN_FLIGHT_WINDOW_MS) return { kind: 'in_flight' };
+  return { kind: 'run' };
+}
+
+const IN_FLIGHT_REFUSAL = 'That question is already being answered.';
+
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
   let ctx: CoachChatContext;
@@ -307,16 +323,11 @@ export async function POST(req: NextRequest) {
     loaded = loadedOrError;
     // Idempotency: a turn that already has an answer is sent that answer again, as the same kind of stream a fresh one is.
     if (input.kind === 'message') {
-      const answered = loaded.rows.find((r) => r.role === 'assistant' && r.client_turn_id === clientTurnId && r.status !== 'failed');
-      if (answered) return storedTurnResponse(answered, conversationId);
-      // The same question sent again while the first is still being answered (a second tab, a retry by the network): it is not run a second
-      // time. The turn is the first request's, and the answer is stored when it finishes. A question that was stored long ago and never
-      // answered is a request that died, and its retry runs.
-      const asking = loaded.rows.find((r) => r.role === 'user' && r.client_turn_id === clientTurnId);
-      const answering = loaded.rows.some((r) => r.role === 'assistant' && r.client_turn_id === clientTurnId);
-      if (asking && !answering && Date.now() - Date.parse(asking.created_at) < IN_FLIGHT_WINDOW_MS) {
-        return refuse(409, 'That question is already being answered.', 'rate', { reason: 'turn_in_flight' });
-      }
+      // The same question sent again while the first is still being answered (a second tab, a retry by the network) is not run a second
+      // time; this early look only saves the claim below, which is what settles a race.
+      const verdict = turnVerdict(loaded.rows, clientTurnId);
+      if (verdict.kind === 'replay') return storedTurnResponse(verdict.row, conversationId);
+      if (verdict.kind === 'in_flight') return refuse(409, IN_FLIGHT_REFUSAL, 'rate', { reason: 'turn_in_flight' });
     }
   } else if (input.kind !== 'message') {
     return refuse(404, 'Conversation not found', 'gone');
@@ -356,14 +367,44 @@ export async function POST(req: NextRequest) {
   const placeholderTitle = input.kind === 'message' ? titleFromQuestion(input.text) : '';
   let createdHere = false;
   // The first answer this chat gets (a failed first attempt leaves only its question, so its retry is still the first answer).
-  const firstAnswer = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
+  let firstAnswer = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
+  // A request this one lost the claim to (see below), answered without running the model.
+  let turnRefusal: Response | null = null;
   try {
     if (!conversationId && input.kind === 'message') {
-      conversationId = (await createConversation(supabase, { coach_id: ctx.coach_id, title: placeholderTitle, surface: surface === 'player' ? null : surface })).id;
-      createdHere = true;
+      // A new chat is made under an id derived from the turn's own key, so the primary key arbitrates two requests of one first turn: a
+      // retry that raced the original, or a second tab. The one that does not create it finds it.
+      const wanted = conversationIdForTurn(ctx.coach_id, clientTurnId);
+      try {
+        conversationId = (await createConversation(supabase, { id: wanted, coach_id: ctx.coach_id, title: placeholderTitle, surface: surface === 'player' ? null : surface })).id;
+        createdHere = true;
+      } catch (err) {
+        if (!isUniqueViolation(err)) throw err;
+        const made = await getConversation(supabase, wanted);
+        if (!made || made.coach_id !== ctx.coach_id || made.archived_at) {
+          turnRefusal = refuse(404, 'Conversation not found', 'gone');
+        } else {
+          conversationId = wanted;
+          loaded = await loadConversation(supabase, wanted);
+          firstAnswer = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
+        }
+      }
     }
-    if (!conversationId) throw new Error('conversation id unresolved');
-    if (input.kind === 'message') await upsertUserTurn(supabase, { conversation_id: conversationId, content: input.text, client_turn_id: clientTurnId });
+    if (!turnRefusal) {
+      if (!conversationId) throw new Error('conversation id unresolved');
+      // The question is stored by an insert on a unique key, and only the request that made the row goes on: the check for "already being
+      // answered" above reads rows loaded before this, so on its own it let two sends of one turn both pass.
+      if (input.kind === 'message') {
+        const won = await claimUserTurn(supabase, { conversation_id: conversationId, content: input.text, client_turn_id: clientTurnId });
+        if (!won) {
+          loaded = await loadConversation(supabase, conversationId);
+          firstAnswer = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
+          const verdict = turnVerdict(loaded.rows, clientTurnId);
+          if (verdict.kind === 'replay') turnRefusal = storedTurnResponse(verdict.row, conversationId);
+          else if (verdict.kind === 'in_flight') turnRefusal = refuse(409, IN_FLIGHT_REFUSAL, 'rate', { reason: 'turn_in_flight' });
+        }
+      }
+    }
   } catch (err) {
     // A chat made for this question whose question was not stored would sit in History with nothing in it (audit finding 5): it is taken back.
     if (createdHere && conversationId) await discardEmptyConversation(supabase, conversationId).catch(() => undefined);
@@ -372,7 +413,16 @@ export async function POST(req: NextRequest) {
     await logServerError(`chat/stream: the question could not be stored: ${describeError(err)}`, { action: 'v3.chat.stream.conv' });
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
-  const convId = conversationId;
+  if (turnRefusal) {
+    // Another request owns this turn: nothing of this one ran, so its claim goes back.
+    await settleOnce(0);
+    return turnRefusal;
+  }
+  if (!conversationId) {
+    await settleOnce(0);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
+  }
+  const convId: string = conversationId;
   try {
 
     // Nothing that changes during a conversation's life is in the prompt: the policy block is the same for every team, the team block changes
