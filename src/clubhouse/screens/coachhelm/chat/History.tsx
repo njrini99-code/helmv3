@@ -225,7 +225,10 @@ export function HistoryDrawer(props: AskHistoryProps & { open: boolean; onClose:
     <dialog data-ctl="CTL-P013-029"
       ref={ref}
       className="ch-ask-drawer"
-      aria-label="Chats"
+      // Opened with showModal (dialog-lifetime.ts): focus is held inside and Esc closes it. Modal and named by its title,
+      // outright (audit 2026-12-02, finding 7).
+      aria-modal="true"
+      aria-labelledby="ch-ask-drawer-title"
       data-ch-code="CH-13822"
       onCancel={(e) => {
         e.preventDefault();
@@ -238,7 +241,7 @@ export function HistoryDrawer(props: AskHistoryProps & { open: boolean; onClose:
       {retainContent(open && (
         <aside data-ctl="CTL-P013-030" ref={aside} className="ch-ask-hist is-drawer" aria-label="Chats" onPointerDown={drag.onPointerDown}>
           <div className="ch-ask-hist__head">
-            <h2 className="ch-ask-hist__title" tabIndex={-1}>
+            <h2 id="ch-ask-drawer-title" className="ch-ask-hist__title" tabIndex={-1}>
               Chats
             </h2>
             <Tooltip>

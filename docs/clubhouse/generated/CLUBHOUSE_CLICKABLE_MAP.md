@@ -1868,20 +1868,20 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/Ask.tsx`
 
-- CTL-P013-012 530 `button` "Chats" (button, onClick) CH-13820
-- CTL-P013-013 540 `PhoneIconAction` "Chat settings" (onClick) CH-13820
-- CTL-P013-014 541 `PhoneIconAction` "New chat" (onClick) CH-13820
-- CTL-P013-015 578 `button` "Show chats" (button, onClick) CH-13820
-- CTL-P013-016 584 `button` "New chat" (button, onClick) CH-13820
+- CTL-P013-012 532 `button` "Chats" (button, onClick) CH-13820
+- CTL-P013-013 542 `PhoneIconAction` "Chat settings" (onClick) CH-13820
+- CTL-P013-014 543 `PhoneIconAction` "New chat" (onClick) CH-13820
+- CTL-P013-015 580 `button` "Show chats" (button, onClick) CH-13820
+- CTL-P013-016 586 `button` "New chat" (button, onClick) CH-13820
 
 ### `src/clubhouse/screens/coachhelm/chat/Composer.tsx`
 
 - CTL-P013-017 394 `button` "Add to your question" (button)
 - CTL-P013-018 406 `button` "{Stop generating|Send}" (button, onClick)
-- CTL-P013-019 468 `button` "Players" (button, onClick) CH-13821
-- CTL-P013-020 482 `button` "{{label}|Any dates}" (button) CH-13821
-- CTL-P013-021 492 `button` "Mention a player or st…" (button, onClick) CH-13821
-- CTL-P013-022 512 `button` "{command}…" (button, onClick, role=option) CH-13821
+- CTL-P013-019 469 `button` "Players" (button, onClick) CH-13821
+- CTL-P013-020 483 `button` "{{label}|Any dates}" (button) CH-13821
+- CTL-P013-021 493 `button` "{pickLabel}" (button, onClick) CH-13821
+- CTL-P013-022 513 `button` "{command}…" (button, onClick, role=option) CH-13821
 
 ### `src/clubhouse/screens/coachhelm/chat/Evidence.tsx`
 
@@ -1898,9 +1898,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P013-303 164 `button` "Options for {title}" (button)
 - CTL-P013-027 194 `button` "Hide chats" (button, onClick) CH-13820
 - CTL-P013-028 199 `button` "New chat" (button, onClick) CH-13820
-- CTL-P013-029 225 `dialog` "Chats" (onClick) CH-13822
-- CTL-P013-030 239 `aside` "Chats" (onPointerDown) CH-13822
-- CTL-P013-031 245 `button` "New chat" (button, onClick) CH-13822
+- CTL-P013-029 225 `dialog` "{retainContent}" (onClick) CH-13822
+- CTL-P013-030 242 `aside` "Chats" (onPointerDown) CH-13822
+- CTL-P013-031 248 `button` "New chat" (button, onClick) CH-13822
 
 ### `src/clubhouse/screens/coachhelm/chat/Home.tsx`
 
@@ -3002,9 +3002,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 ### `src/clubhouse/ui/Modal.tsx`
 
 - CTL-P000-022 93 `dialog` "{retainContent}" (onClick)
-- CTL-P000-023 115 `div` "Modal drag handle (ledger)" (onPointerDown)
-- CTL-P000-024 122 `header` "{title} {{description}|} {{action…" (onPointerDown)
-- CTL-P000-025 136 `button` "Close" (button, onClick)
+- CTL-P000-023 118 `div` "Modal drag handle (ledger)" (onPointerDown)
+- CTL-P000-024 125 `header` "{title} {{description}|} {{action…" (onPointerDown)
+- CTL-P000-025 139 `button` "Close" (button, onClick)
 
 ### `src/clubhouse/ui/NoTeam.tsx`
 

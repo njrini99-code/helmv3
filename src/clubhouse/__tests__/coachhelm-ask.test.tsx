@@ -665,6 +665,15 @@ describe('History: the standing panel (desktop)', () => {
     expect(head.getByRole('button', { name: 'New chat' })).toBeInTheDocument();
   });
 
+  // Finding 8 (audit 2026-12-02): a player's Ask has no roster to mention.
+  it("a player's new chat has no Players chip; the coach's has", () => {
+    show(ready({ role: 'player' }));
+    expect(screen.queryByRole('button', { name: /^Players$/ })).toBeNull();
+    cleanup();
+    show();
+    expect(screen.getByRole('button', { name: /Players/ })).toBeInTheDocument();
+  });
+
   it('New chat starts a fresh thread at once (no server trip), clears the address and closes the evidence', async () => {
     const { chat } = show(ready({ thread: { id: 'c-putting', title: 'Putting inside 6 feet', messages: ASK_MSGS_ANSWER } }), fakeChat(), undefined);
     await userEvent.click(within(screen.getByRole('complementary', { name: 'Chats' })).getByRole('button', { name: 'New chat' }));

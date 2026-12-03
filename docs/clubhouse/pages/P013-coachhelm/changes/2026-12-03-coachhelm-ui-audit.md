@@ -31,6 +31,14 @@ Held items:     none
   the question again (finding 4).
 - A note CoachHelm saves draws "Saved a note: …" with Undo, which removes it
   (C5; CH-13940 when the removal fails).
+- 44pt targets (finding 6): the composer's +, @ and send keys and the phone's
+  Team and Ask switch reach 44 through an `::after`, without changing how they look.
+- The phone Chats drawer is `aria-modal` and named by its title (finding 7). A long
+  chat name now wraps to a second line in the row instead of being cut through.
+- A player's new chat has no Players chip, and its @ key reads "Mention a stat"
+  (finding 8).
+- Preview fixtures: the `fault` error is the C3 wire shape (the approved sentence,
+  `action: 'none'`).
 
 ### Why
 

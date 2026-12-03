@@ -230,9 +230,13 @@ describe('CH-13251 a failed answer', () => {
     await userEvent.click(within(alert).getByRole('button', { name: 'Start a new chat' }));
     expect(p.onNewChat).toHaveBeenCalledTimes(1);
   });
-  it("a stream fault keeps the provider's own sentence", () => {
+  // C3 (audit 2026-12-02): an operator fault is one plain sentence and nothing to press; the stream says so with action 'none'.
+  it('an operator fault is its one sentence, with no Try again', () => {
     show({ messages: coachAsked, error: ASK_ERRORS.fault });
-    expect(screen.getByRole('alert').textContent).toContain('AI features are unavailable: the Anthropic account is out of credit.');
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain("CoachHelm can't answer right now. We've been told and are on it. Nothing was changed.");
+    expect(alert.textContent!.match(/Nothing was changed/g)).toHaveLength(1);
+    expect(within(alert).queryByRole('button')).toBeNull();
   });
   it('fires the error haptic once when it appears', () => {
     show({ messages: coachAsked, error: ASK_ERRORS.rate });

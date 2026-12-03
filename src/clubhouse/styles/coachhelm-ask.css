@@ -640,6 +640,18 @@
   color: var(--ch-text-primary);
   cursor: pointer;
 }
+/* Finding 6 (audit 2026-12-02): the + and dictate keys draw at 36px and the send key at 36 to 38px on a desk or a tablet, but
+   each answers a 44pt target. The bar's gap is 8px, so a 4px reach either side meets the next key's and never crosses it. */
+.ch-ask-cmp__round,
+.ch-ask-cmp__send {
+  position: relative;
+}
+.ch-ask-cmp__round::after,
+.ch-ask-cmp__send::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
+}
 .ch-ask-cmp__round.is-quiet {
   box-shadow: none;
   color: var(--ch-text-secondary);
@@ -1318,10 +1330,10 @@ html:not([data-fw-theme='dark']) .ch-ask {
     position: absolute;
     inset: min(0px, calc(50% - 22px));
   }
-  /* The history rows clip their own overflow, so their reach is drawn rather than borrowed. */
+  /* The history rows clip their own overflow, so their reach is drawn rather than borrowed: at least 44 tall, and a long name
+     takes its second line inside the row (C2, audit 2026-12-02) instead of a fixed 44 that cut it through the middle. */
   .ch-ask-hist__row {
-    height: 44px;
-    line-height: 44px;
+    min-height: 44px;
   }
 }
 

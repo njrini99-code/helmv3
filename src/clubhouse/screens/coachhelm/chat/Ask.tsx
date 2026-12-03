@@ -422,6 +422,8 @@ function AskChat({ data, useChatImpl, initial, slashFlags }: { data: ChAskData; 
         variant={variant}
         phone={phone}
         players={data.players}
+        // A player asks about their own game: no roster to mention, so no Players chip and no Players group (finding 8).
+        roster={!player}
         busy={chat.busy}
         failed={Boolean(chat.error)}
         blocked={false}
