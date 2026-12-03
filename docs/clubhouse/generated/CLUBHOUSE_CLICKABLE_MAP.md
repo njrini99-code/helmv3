@@ -2843,16 +2843,16 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/practice/CoachPlanBar.tsx`
 
-- CTL-P017-002 104 `Button` "Seen by {length} of {of}" (button, onClick)
-- CTL-P017-144 126 `Button` "{Publish edits|Review and publish}" (button, href)
-- CTL-P017-003 130 `Button` "Edit" (button, href)
-- CTL-P017-103 134 `Button` "Discard edits" (button, onClick)
-- CTL-P017-004 140 `Button` "Print" (button, href)
-- CTL-P017-005 148 `Button` "Share" (button)
-- CTL-P017-104 189 `Button` "Keep editing" (button, onClick)
-- CTL-P017-105 192 `Button` "Discard edits" (button, onClick)
-- CTL-P017-006 206 `Button` "Keep it up" (button, onClick)
-- CTL-P017-007 209 `Button` "Take down" (button, onClick)
+- CTL-P017-002 105 `Button` "Seen by {length} of {of}" (button, onClick)
+- CTL-P017-144 127 `Button` "{Publish edits|Review and publish}" (button, href)
+- CTL-P017-003 131 `Button` "Edit" (button, href)
+- CTL-P017-103 135 `Button` "Discard edits" (button, onClick)
+- CTL-P017-004 141 `Button` "Print" (button, href)
+- CTL-P017-005 149 `Button` "Share" (button)
+- CTL-P017-104 190 `Button` "Keep editing" (button, onClick)
+- CTL-P017-105 193 `Button` "Discard edits" (button, onClick)
+- CTL-P017-006 207 `Button` "Keep it up" (button, onClick)
+- CTL-P017-007 210 `Button` "Take down" (button, onClick)
 
 ### `src/clubhouse/screens/practice/InsightsPage.tsx`
 
