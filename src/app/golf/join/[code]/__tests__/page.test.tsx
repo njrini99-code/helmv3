@@ -12,16 +12,23 @@ class Redirected extends Error {
   }
 }
 const redirect = vi.hoisted(() => vi.fn());
-const state = vi.hoisted(() => ({ user: null as null | { id: string; email: string }, team: [] as unknown[], player: null as unknown }));
+const state = vi.hoisted(() => ({
+  user: null as null | { id: string; email: string },
+  authError: null as unknown,
+  team: [] as unknown[],
+  teamError: null as unknown,
+  player: null as unknown,
+}));
+const logServerError = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => {}));
 
 vi.mock('next/navigation', () => ({ redirect }));
-vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn(async () => {}) }));
+vi.mock('@/lib/server-error-logger', () => ({ logServerError }));
 vi.mock('@/lib/golf/coach-entry-path', () => ({ resolveGolfCoachEntry: vi.fn() }));
-vi.mock('@/clubhouse/routes/auth', () => ({ ClubhouseJoinInvalidRoute: () => 'invalid', ClubhouseJoinTeamRoute: () => 'team' }));
+vi.mock('@/clubhouse/routes/auth', () => ({ ClubhouseJoinInvalidRoute: () => 'invalid', ClubhouseJoinTeamRoute: () => 'team', ClubhouseJoinUncheckedRoute: () => 'unchecked' }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
-    auth: { getUser: async () => ({ data: { user: state.user } }) },
-    rpc: async () => ({ data: state.team, error: null }),
+    auth: { getUser: async () => ({ data: { user: state.user }, error: state.authError }) },
+    rpc: async () => (state.teamError ? { data: null, error: state.teamError } : { data: state.team, error: null }),
     from: (table: string) => {
       const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: table === 'golf_players' ? state.player : null, error: null }) };
       return chain;
@@ -37,8 +44,11 @@ beforeEach(() => {
     throw new Redirected(to);
   });
   state.user = null;
+  state.authError = null;
   state.team = [];
+  state.teamError = null;
   state.player = null;
+  logServerError.mockClear();
 });
 
 const go = async (code: string) => {
@@ -73,5 +83,52 @@ describe('a new player is sent on to onboarding with the code encoded', () => {
     state.user = { id: 'u1', email: 'a@school.test' };
     state.team = [{ id: 't1', name: 'Men’s Golf' }];
     expect(await go('k7pqx4mn')).toBe('/golf/player?joinCode=K7PQX4MN');
+  });
+});
+
+/** What the page drew: the stub routes stand for themselves by name ('invalid', 'unchecked', 'team'). */
+const drawn = async (code: string) => {
+  const el = (await Page({ params: Promise.resolve({ code }) })) as { type: () => string };
+  return el.type();
+};
+
+describe('CH-15291 a code that could not be checked is never a code that names no team', () => {
+  beforeEach(() => {
+    state.user = { id: 'u1', email: 'a@school.test' };
+  });
+
+  it('CH-15291 a lookup that failed says it couldn’t check the code, and is logged', async () => {
+    state.teamError = { code: '57014', message: 'statement timeout' };
+    expect(await drawn('k7pqx4mn')).toBe('unchecked');
+    expect(logServerError).toHaveBeenCalledWith(expect.stringContaining('team code lookup failed'), expect.objectContaining({ action: 'golf.join.lookup' }));
+  });
+
+  it('CH-15935 a lookup that answered with no team is still the wrong code', async () => {
+    state.team = [];
+    expect(await drawn('k7pqx4mn')).toBe('invalid');
+    expect(logServerError).not.toHaveBeenCalled();
+  });
+
+  it('CH-15291 an auth server that is down is a check that could not run, never a sign-up redirect', async () => {
+    state.user = null;
+    state.authError = { name: 'AuthRetryableFetchError', status: 0, message: 'fetch failed' };
+    expect(await drawn('k7pqx4mn')).toBe('unchecked');
+    expect(redirect).not.toHaveBeenCalled();
+    expect(logServerError).toHaveBeenCalledWith(expect.stringContaining('session check failed'), expect.objectContaining({ action: 'golf.join.auth' }), 'error');
+  });
+
+  it('a session the auth server ruled invalid is signed out, and logged', async () => {
+    state.user = null;
+    state.authError = { name: 'AuthApiError', status: 403, message: 'invalid JWT' };
+    expect(await go('k7pqx4mn')).toBe('/golf/signup?returnTo=%2Fgolf%2Fjoin%2FK7PQX4MN');
+    expect(logServerError).toHaveBeenCalledWith(expect.stringContaining('treated as signed out'), expect.objectContaining({ action: 'golf.join.auth' }), 'warning');
+  });
+
+  it('no session at all is a signed-out visitor, with nothing logged', async () => {
+    const { AuthSessionMissingError } = await import('@supabase/supabase-js');
+    state.user = null;
+    state.authError = new AuthSessionMissingError();
+    expect(await go('k7pqx4mn')).toBe('/golf/signup?returnTo=%2Fgolf%2Fjoin%2FK7PQX4MN');
+    expect(logServerError).not.toHaveBeenCalled();
   });
 });

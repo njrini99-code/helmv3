@@ -715,6 +715,7 @@
         "ClubhouseDemoRoute",
         "ClubhouseJoinInvalidRoute",
         "ClubhouseJoinTeamRoute",
+        "ClubhouseJoinUncheckedRoute",
         "ClubhouseResetPasswordRoute",
         "ClubhouseSignInRoute",
         "ClubhouseSignedInResetRoute",
@@ -1272,7 +1273,8 @@
       "group": "screens",
       "exports": [
         "JoinInvalid",
-        "JoinTeam"
+        "JoinTeam",
+        "JoinUnchecked"
       ],
       "styles": [
         "src/clubhouse/styles/auth.css"

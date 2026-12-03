@@ -9814,6 +9814,17 @@
     "catalog": "docs/clubhouse/catalog/settings.md"
   },
   {
+    "id": 80645,
+    "page": "P008",
+    "category": 6,
+    "item": 45,
+    "name": "THE_TEAM_COACHHELM_SWITCHS_ACCESS_CHECK_OR",
+    "chCode": "CH-8217",
+    "meaning": "The team CoachHelm switch's access check or team row read fails (coach)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/settings.md"
+  },
+  {
     "id": 80701,
     "page": "P008",
     "category": 7,
@@ -9894,12 +9905,13 @@
     "category": 8,
     "item": 4,
     "name": "TEAM_COACHHELM_HEAD_COACH_ONLY",
-    "meaning": "The switch that turns CoachHelm off for the whole team can be changed only by the team's head coach: an assistant sees it disabled with 'Only the head coach can change this.', the loader never creates the team row for an assistant, and the server action refuses too. When the check itself fails the loader does not guess: it logs the failure and leaves the switch out, so a head coach is never told they may not change it.",
+    "meaning": "The switch that turns CoachHelm off for the whole team can be changed only by the team's head coach: an assistant sees it disabled with 'Only the head coach can change this.', the loader never creates the team row for an assistant, and the server action refuses too. The check asks what the database's own rules gate on (the coach's staff row on the team, then the head-coach check) and reads every error: when the check or the team row read fails the loader does not guess, it logs the failure and the switch's place says \"Team settings didn’t load\" with Try again (CH-8217), so a head coach is never told they may not change it and the row never just disappears.",
     "status": "implemented",
     "where": "src/clubhouse/screens/settings/CoachHelm.tsx#PowerCard; src/clubhouse/data/settings.ts#loadCoachHelm; src/app/golf/actions/insights-coachhelm.ts#updateTeamCoachHelmSettings",
     "tests": [
       "src/clubhouse/__tests__/settings.test.tsx",
-      "src/clubhouse/__tests__/settings-server.test.tsx"
+      "src/clubhouse/__tests__/settings-server.test.tsx",
+      "src/app/golf/actions/__tests__/coachhelm-team-access.test.ts"
     ]
   },
   {
@@ -17924,7 +17936,7 @@
     "item": 90,
     "name": "WHATS_NEW_SOMEONE_WITH_NO_TEAM",
     "chCode": "CH-13385",
-    "meaning": "What’s new: someone with no team (no organization, or no team resolved; GAP-S-36)",
+    "meaning": "What’s new: someone with no team (no organization, or the team lookup answered none; a lookup that failed is CH-13231; GAP-S-36)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
@@ -18311,7 +18323,7 @@
     "item": 39,
     "name": "WHATS_NEW_THE_FEED_DOESNT_LOAD",
     "chCode": "CH-13231",
-    "meaning": "What’s new: the feed doesn’t load (the action fails, or every kind's read fails: insights, patterns with the roster behind them, and focus areas; GAP-S-02)",
+    "meaning": "What’s new: the feed doesn’t load (the action fails, the coach's team could not be looked up, or every kind's read fails: insights, patterns with the roster behind them, and focus areas; GAP-S-02)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
@@ -20143,7 +20155,7 @@
     "item": 6,
     "name": "A_COACH_ON_NO_TEAM_THE_PAGE",
     "chCode": "CH-14306",
-    "meaning": "A coach on no team the page can resolve",
+    "meaning": "A coach on no team (the team lookup answered: none; a lookup that failed is CH-14201)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/recruiting.md"
   },
@@ -20363,7 +20375,7 @@
     "item": 8,
     "name": "THE_PROSPECT_LIST_DOESNT_LOAD",
     "chCode": "CH-14201",
-    "meaning": "The prospect list doesn't load",
+    "meaning": "The prospect list doesn't load, or the coach's team could not be looked up (the team lookup or the coach read failed: never \"no team\")",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/recruiting.md"
   },
@@ -21284,6 +21296,28 @@
     "catalog": "docs/clubhouse/catalog/auth.md"
   },
   {
+    "id": 150622,
+    "page": "P015",
+    "category": 6,
+    "item": 22,
+    "name": "GOLF_JOIN_CODE_THE_TEAM_CODE_LOOKUP",
+    "chCode": "CH-15291",
+    "meaning": "`/golf/join/[code]`: the team code lookup fails, or the auth server could not be reached to check the session",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/auth.md"
+  },
+  {
+    "id": 150623,
+    "page": "P015",
+    "category": 6,
+    "item": 23,
+    "name": "GOLF_COACH_PENDING_THE_READ_OF_THE",
+    "chCode": "CH-15292",
+    "meaning": "`/golf/coach/pending`: the read of the coach or of their approval (the staff row) fails",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/auth.md"
+  },
+  {
     "id": 150690,
     "page": "P015",
     "category": 6,
@@ -21367,7 +21401,7 @@
     "item": 10,
     "name": "A_CODE_THAT_NAMES_NO_TEAM",
     "chCode": "CH-15935",
-    "meaning": "A code that names no team",
+    "meaning": "A code that names no team (the lookup answered; one that could not run is CH-15291)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/auth.md"
   },
@@ -21532,7 +21566,7 @@
     "item": 25,
     "name": "GOLF_COACH_PENDING",
     "chCode": "CH-15960",
-    "meaning": "`/golf/coach/pending`",
+    "meaning": "`/golf/coach/pending` (the reads answered; a read that failed is CH-15292)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/auth.md"
   },

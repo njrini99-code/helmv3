@@ -286,7 +286,7 @@ async function loadCoachHelm(
   let team: ChCoachHelmSettings['team'] = null;
   if (teamId) {
     // These team actions throw where the loader's other reads return an error; a throw here must not
-    // take the whole page down (82101), so it is logged and the team switch is left out, as a failed read is.
+    // take the whole page down (82101), so it is logged and the team row says it didn't load, as a failed read does.
     try {
       const access = await getTeamCoachHelmAccess(teamId);
       // A failed check is not "an assistant": that would tell a head coach only the head coach may change this (80804).
@@ -306,6 +306,9 @@ async function loadCoachHelm(
       log('teamCoachhelm', err, 'coachhelm_ai');
     }
   }
+  // With a team, every path that answered set `team`: still null means a check or read failed (CH-8217). Without a
+  // team there is no team row to show.
+  const teamFailed = !!teamId && team === null;
 
   const c = chCoachRes.data;
   const row = philosophyRes.data as PhilosophyDbRow | null;
@@ -340,6 +343,7 @@ async function loadCoachHelm(
       showPatterns: c?.trend_alerts ?? true,
     },
     team,
+    teamFailed,
     philosophy,
   });
 }

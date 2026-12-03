@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1879 controls in 407 files; 15 forward their caller's id.
+1880 controls in 407 files; 15 forward their caller's id.
 
 ## P001 Shell
 
@@ -1057,8 +1057,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P008-010 318 `IconButton` "Move {label} up" (button, onClick)
 - CTL-P008-011 319 `IconButton` "Move {label} down" (button, onClick)
-- CTL-P008-012 381 `Button` "Keep it on" (button, onClick) CH-8505
-- CTL-P008-013 384 `Button` "Turn off" (button, onClick) CH-8505
+- CTL-P008-012 383 `Button` "Keep it on" (button, onClick) CH-8505
+- CTL-P008-013 386 `Button` "Turn off" (button, onClick) CH-8505
 
 ### `src/clubhouse/screens/settings/Golf.tsx`
 
@@ -2455,13 +2455,13 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P015 Auth
 
-90 controls.
+91 controls.
 
 ### `src/clubhouse/screens/auth/CoachPending.tsx`
 
-- CTL-P015-001 82 `Link` "Sign up with your team code" (link, href)
-- CTL-P015-002 126 `GateKey` "Check again (ledger)" (onClick) CH-15961
-- CTL-P015-003 128 `button` "{Signing out…|Sign out}" (button, onClick) CH-15960
+- CTL-P015-001 86 `Link` "Sign up with your team code" (link, href)
+- CTL-P015-002 141 `GateKey` "Check again (ledger)" (onClick) CH-15961
+- CTL-P015-003 143 `button` "{Signing out…|Sign out}" (button, onClick)
 
 ### `src/clubhouse/screens/auth/DemoEntry.tsx`
 
@@ -2492,12 +2492,13 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/auth/JoinTeam.tsx`
 
-- CTL-P015-016 110 `button` "Not you?" (button, onClick) CH-15938
-- CTL-P015-017 129 `GateKey` "(no label)" (onClick) CH-15432
-- CTL-P015-018 131 `Link` "Not now" (link, href) CH-15934
-- CTL-P015-019 153 `GateKey` "Go to your dashboard (ledger)" (onClick)
-- CTL-P015-020 168 `GateKey` "Try another code (ledger)" (onClick) CH-15935
-- CTL-P015-021 170 `Link` "Go to dashboard" (link, href) CH-15935
+- CTL-P015-016 111 `button` "Not you?" (button, onClick) CH-15938
+- CTL-P015-017 130 `GateKey` "(no label)" (onClick) CH-15432
+- CTL-P015-018 132 `Link` "Not now" (link, href) CH-15934
+- CTL-P015-019 154 `GateKey` "Go to your dashboard (ledger)" (onClick)
+- CTL-P015-091 173 `GateKey` "Try again (ledger)" (onClick) CH-15291
+- CTL-P015-020 189 `GateKey` "Try another code (ledger)" (onClick) CH-15935
+- CTL-P015-021 191 `Link` "Go to dashboard" (link, href) CH-15935
 
 ### `src/clubhouse/screens/auth/ResetPassword.tsx`
 
