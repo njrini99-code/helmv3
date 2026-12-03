@@ -97,6 +97,31 @@ function offsetNow(el: HTMLElement, direction: ChSheetDirection): number {
   return along(getComputedStyle(el).translate, direction);
 }
 
+/** The vertical offset in a computed `transform` (a matrix in a browser; the authored string in a test DOM), in px. */
+function transformY(transform: string): number {
+  const t = transform.trim();
+  if (!t || t === 'none') return 0;
+  const nums = (s: string) => s.split(',').map((n) => parseFloat(n));
+  const fn = /^(matrix3d|matrix|translate3d|translateY|translate)\(([^)]*)\)/.exec(t);
+  if (!fn) return 0;
+  const args = nums(fn[2] ?? '');
+  const y = fn[1] === 'matrix3d' ? args[13] : fn[1] === 'matrix' ? args[5] : fn[1] === 'translateY' ? args[0] : args[1];
+  return Number.isFinite(y) ? (y as number) : 0;
+}
+
+/**
+ * Where `el` stands vertically right now, in px: its computed transform (a running animation included, so mid-flight
+ * it is where the eye sees it) plus its `translate` (a finger's offset). What a reversal starts from, so a motion caught
+ * mid-flight turns from where it is rather than from an end (motion audit 2026-12-03, B3).
+ */
+export function chLiveY(el: Element | null | undefined): number {
+  if (!el) return 0;
+  const cs = getComputedStyle(el);
+  const parts = cs.translate && cs.translate !== 'none' ? cs.translate.split(' ') : [];
+  const t = parts.length > 1 ? parseFloat(parts[1]!) : 0;
+  return transformY(cs.transform ?? '') + (Number.isFinite(t) ? t : 0);
+}
+
 /** How far a drag has carried `el` toward closing, from its inline `translate` (what an exit starts from). */
 export function sheetDragOffset(el: HTMLElement | null | undefined, direction: ChSheetDirection): number {
   return el ? along(el.style.translate, direction) : 0;

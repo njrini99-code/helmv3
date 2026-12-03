@@ -28,9 +28,9 @@ import { InlineNotice } from '../ui/Notices';
 import { Menu } from '../ui/Menu';
 import { EmptyState, Skeleton } from '../ui/States';
 import { haptic } from '../lib/haptics';
-import { sheetDragOffset, takeSheetFling, useSheetDrag } from '../lib/sheet-drag';
+import { chLiveY, takeSheetFling, useSheetDrag } from '../lib/sheet-drag';
 import { useAfterPaint } from '../lib/use-painted';
-import { CH_DUR, CH_EASE_SHEET, chFade, chSpring, chSpringCurve } from '../lib/motion';
+import { CH_DUR, CH_EASE_IOS, CH_EASE_OUT, CH_EASE_SHEET, chFade, chSpring, chSpringCurve } from '../lib/motion';
 import { chMenuMotion } from '../lib/menu-motion';
 import { useChMotionMode, useChReducedMotion } from '../lib/reduced-motion';
 import { useChPhone } from '../lib/use-phone';
@@ -70,13 +70,38 @@ const FEED_LIMIT = 30;
 
 /**
  * The drop's arrival and its tapped close, as every sheet's (motion spec 15 Nov 3.4, S3.2): in over the reveal beat, 520ms,
- * out over the release beat, 280ms, both on the iOS sheet curve (`--ch-ease-sheet`). The reveal spring it rode before
- * spent its last 300ms creeping the veil's final pixels (827ms in all, Simulator, 2026-10-14; OVL-11, MAC-16). A throw
- * still leaves on the smooth spring at the throw's speed (below).
+ * on the iOS sheet curve (`--ch-ease-sheet`), and out over the release beat, 280ms, on ease-out, the curve things leaving
+ * ride (motion audit 2026-12-03, the two curves). The reveal spring it rode before spent its last 300ms creeping the veil's
+ * final pixels (827ms in all, Simulator, 2026-10-14; OVL-11, MAC-16). A throw still leaves on the smooth spring at the
+ * throw's speed (below).
  */
 const REVEAL_IN = { duration: CH_DUR.reveal, ease: [...CH_EASE_SHEET] as [number, number, number, number] };
-const RELEASE_OUT = { duration: CH_DUR.release, ease: [...CH_EASE_SHEET] as [number, number, number, number] };
+const RELEASE_OUT = { duration: CH_DUR.release, ease: [...CH_EASE_OUT] as [number, number, number, number] };
+/** How far the drop rises out of sight under the bar as it goes, in px. */
+const DROP_TRAVEL = 140;
 const W = 380;
+
+/**
+ * The drop's way out (the `gone` variant), from where it stands now (B3, motion audit 2026-12-03): `from` is its live
+ * offset (chLiveY: a close caught mid-rise turns there, where it once restarted from fully open and popped 7 to 8 px
+ * down as it turned), `fling` the throw's speed in px/s. Already out of sight and not thrown, it goes nowhere, at once:
+ * a closed drop never animates on a page load or a re-render. A throw leaves on the smooth spring at the throw's speed,
+ * as a timed curve: the iOS curve where the engine does not run `linear()` on the compositor (chSpringCurve), handed to
+ * Motion as a cubic so it stays one; anything else leaves over the release beat on ease-out.
+ */
+export function bellDropExit(from: number, fling: number): {
+  transform: [string, string];
+  transition: { duration: number; ease: [number, number, number, number] | ((p: number) => number) };
+} {
+  const transform: [string, string] = [`translateY(${from}px)`, `translateY(${-DROP_TRAVEL}px)`];
+  const left = DROP_TRAVEL + from;
+  if (left < 0.5 && fling <= 0) return { transform, transition: { duration: 0, ease: RELEASE_OUT.ease } };
+  if (fling > 0) {
+    const out = chSpringCurve('smooth', { velocity: left > 0 ? fling / left : 0, rest: 0.5 / Math.max(left, 1) });
+    return { transform, transition: { duration: out.ms / 1000, ease: out.settle === 'cubic' ? ([...CH_EASE_IOS] as [number, number, number, number]) : out.ease } };
+  }
+  return { transform, transition: RELEASE_OUT };
+}
 
 const BellSource = createContext<ChBellApi | null>(null);
 
@@ -169,28 +194,24 @@ export function Bell() {
   // property, which composes with the `transform` the drop opens and closes on: transform strings, not framer's `y`, so
   // Motion hands them to the compositor (WAAPI) and the drop keeps moving while the page under it is busy (owner,
   // 2026-10-15: "All transitions need fixed. All popups").
-  // The drop and the veil move a painted frame after the state changes, from where they are (lib/use-painted.ts).
-  const moving = useAfterPaint(open);
+  // The drop and the veil open a painted frame after the state changes, from where they are (lib/use-painted.ts): the
+  // drop is laid out by then, so its rise starts from its first frame. A close does not wait: it starts in the commit of
+  // the tap or the release that asked for it, so a thrown drop goes on from the finger with no frame standing still.
+  const painted = useAfterPaint(open);
+  const moving = open && painted;
   const sheetMotion = {
     // The stacks drop from under the bar and land with the settle spring's slight give, a touch smaller as they come.
     // Transform and opacity only, nothing that re-rasterizes (no scale, no blur), so WebKit keeps it on the compositor.
     shown: { transform: 'translateY(0px)', opacity: 1, visibility: 'visible', transition: reduced ? chFade(mode) : { ...REVEAL_IN, opacity: chSpring('smooth') } },
     gone: () => {
       if (reduced) return { opacity: 0, transition: chFade(mode), transitionEnd: { visibility: 'hidden' } };
-      // Back up under the bar from where the finger left it, at the speed it was thrown, fading as it goes.
+      // Back up under the bar from where it stands (a rise caught mid-flight, or where the finger left it), at the speed
+      // it was thrown, fading as it goes.
       const el = panel.current;
-      const from = -sheetDragOffset(el, 'up');
+      const from = chLiveY(el);
       if (el) el.style.translate = '';
-      const travel = 140;
-      const left = travel + from;
-      const fling = takeSheetFling(el, { peek: true }) * 1000;
-      const out = fling > 0 ? chSpringCurve('smooth', { velocity: left > 0 ? fling / left : 0, rest: 0.5 / Math.max(left, 1) }) : null;
-      return {
-        transform: [`translateY(${from}px)`, `translateY(${-travel}px)`],
-        opacity: 0,
-        transition: out ? { duration: out.ms / 1000, ease: out.ease } : RELEASE_OUT,
-        transitionEnd: { visibility: 'hidden' },
-      };
+      const exit = bellDropExit(from, takeSheetFling(el, { peek: true }) * 1000);
+      return { ...exit, opacity: 0, transitionEnd: { visibility: 'hidden' } };
     },
   };
   /** The sheet follows the finger up from its header or grab (CH-1611): past a quarter of its height, or flicked, it closes. */
@@ -602,6 +623,8 @@ export function Bell() {
                 data-ui="clubhouse"
                 aria-hidden="true"
                 data-open={open || undefined}
+                // At rest with the drop: out of the render tree, so no layer stands for it on every phone page (F6).
+                data-rest={(rested && !wanted) || undefined}
                 // The veil pours down from under the bar, its feathered edge leading (a static mask on a layer taller than
                 // the screen, moved by transform alone, so the compositor carries it), and draws back up as the drop goes.
                 initial={false}

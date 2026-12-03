@@ -6,7 +6,7 @@ import { chFade } from '../lib/motion';
 import { useChMotionMode, useChReducedMotion } from '../lib/reduced-motion';
 import { usePaintedAfter } from '../lib/use-painted';
 import { poppedByUA } from '../lib/ua-pop';
-import { CH_PUSH_TWEEN, CH_UNDERLAY_SHIFT, usePhoneCover, usePhoneImmersive, usePhonePushed } from './phone-chrome';
+import { CH_POP_TWEEN, CH_PUSH_TWEEN, CH_UNDERLAY_SHIFT, usePhoneCover, usePhoneImmersive, usePhonePushed } from './phone-chrome';
 import { useEdgeSwipeBack, type EdgeExitHold } from './use-edge-swipe';
 import { useOverlayScrollLock } from '../lib/overlay-scroll';
 import { isNativeApp } from '@/lib/utils/capacitor';
@@ -135,11 +135,12 @@ export function PhoneScreen({
           ? undefined
           : drawnBack
             ? { transform: `translateX(${-CH_UNDERLAY_SHIFT * 100}%)`, opacity: 1, transition: CH_PUSH_TWEEN }
-            : { transform: 'translateX(0%)', opacity: 1, transition: wasCovered ? (reduced || poppedByUA() ? { duration: 0 } : CH_PUSH_TWEEN) : reduced ? chFade(mode) : CH_PUSH_TWEEN }
+            : { transform: 'translateX(0%)', opacity: 1, transition: wasCovered ? (reduced || poppedByUA() ? { duration: 0 } : CH_POP_TWEEN) : reduced ? chFade(mode) : CH_PUSH_TWEEN }
       }
       // Read as the pop begins, so a Back that iOS already animated doesn't play again.
       exit="pop"
-      // The pop rides the push's own timing (S4.1; native-feel audit 2026-10-08, P1-2: the base ease-out read as a 183ms jump).
+      // The pop rides the push's curve over 0.6 of its length, 312 ms (S4.1; decision 7 of the motion audit 2026-12-03, an
+      // exit shorter than its entrance; P1-2: the base ease-out at 183ms read as a jump).
       // A swipe back that is carrying the screen out itself (`holding`) leaves the exit to it: nothing here moves.
       variants={{
         pop: () =>
@@ -149,7 +150,7 @@ export function PhoneScreen({
               ? { opacity: 0, transition: { duration: 0 } }
               : reduced
               ? { opacity: 0, transition: chFade(mode) }
-              : { transform: 'translateX(100%)', transition: CH_PUSH_TWEEN },
+              : { transform: 'translateX(100%)', transition: CH_POP_TWEEN },
       }}
     >
       {body}

@@ -1692,6 +1692,8 @@ button.ch-more__row[disabled] {
   min-height: 0;
   flex: 1;
   overflow-y: auto;
+  /* A list scrolled to its end stops there: the page under the popover never takes the rest of the swipe. */
+  overscroll-behavior: contain;
   padding: 0 0 2px;
 }
 /* The notice draws no edge of its own, so it takes the rows' inset: its icon on their text edge. */
@@ -3495,14 +3497,12 @@ html[data-fw-theme='dark'] .ch-offline {
     background: linear-gradient(to bottom, var(--ch-frame) 0%, color-mix(in oklab, var(--ch-frame) 88%, #000) 76%);
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32dvh), transparent);
     mask-image: linear-gradient(to bottom, #000 calc(100% - 32dvh), transparent);
-    will-change: transform;
     /* Touches on the veil never scroll the page under it (the drop needs no body scroll lock). */
     touch-action: none;
     overscroll-behavior: contain;
   }
   .ch-bst {
     transform-origin: 50% 0;
-    will-change: transform, opacity;
     touch-action: none;
     position: fixed;
     top: calc(var(--ch-phone-topbar-h) + env(safe-area-inset-top));
@@ -3514,10 +3514,17 @@ html[data-fw-theme='dark'] .ch-offline {
     flex-direction: column;
     outline: none;
   }
-  /* Closed and done moving (Bell.tsx): out of the render tree. Hidden but laid out, its cards cost every view
-     transition's snapshot of the page, a section switch's included. */
+  /* Closed and done moving (Bell.tsx): out of the render tree, veil and drop. Hidden but laid out, its cards cost every
+     view transition's snapshot of the page, a section switch's included. Only while the drop can move (a finger on the
+     bell, open, or going) are the two promoted to layers of their own: a standing will-change kept two screen-sized
+     layers on every phone page (motion audit 2026-12-03, F6). */
+  .ch-bst-veil[data-rest],
   .ch-bst[data-rest] {
     display: none;
+  }
+  .ch-bst-veil:not([data-rest]),
+  .ch-bst:not([data-rest]) {
+    will-change: transform;
   }
   .ch-bst__head {
     display: flex;

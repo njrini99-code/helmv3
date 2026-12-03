@@ -1,7 +1,7 @@
 'use client';
 
 import { CH_PHONE_QUERY } from '@/clubhouse/lib/phone-query';
-import { CH_EASE_IOS, CH_EASE_IOS_CSS, CH_FADE_MS, CH_PUSH_MS, chBezier } from './motion';
+import { CH_EASE_IOS, CH_EASE_IOS_CSS, CH_EASE_OUT, CH_FADE_MS, CH_POP_BACK_MS, CH_PUSH_MS, chBezier } from './motion';
 import { chMotionModeNow } from './reduced-motion';
 import { markHandPop, poppedByUA } from './ua-pop';
 import { captureShare, endShare, flyShare, forgetShare } from './share-morph';
@@ -245,10 +245,19 @@ export interface ChNavCurve {
   ease: (p: number) => number;
 }
 
-/** A tapped push and its pop (S4.1): 520ms on the iOS curve, as UIKit's own push moves. A released swipe finishes on the
- *  same curve over the share of the way it has left (shell/edge-swipe.ts `swipeFinish`, MOTION-AND-VISUAL 3.3). */
+/** A tapped push (S4.1): 520ms on the iOS curve, as UIKit's own push moves. A released swipe finishes on the same curve
+ *  over the share of the way it has left (shell/edge-swipe.ts `swipeFinish`, MOTION-AND-VISUAL 3.3). */
 export function chTapTiming(): { curve: ChNavCurve; timing: KeyframeAnimationOptions } {
   return { curve: { ms: CH_PUSH_MS, ease: chBezier(CH_EASE_IOS) }, timing: { duration: CH_PUSH_MS, easing: CH_EASE_IOS_CSS } };
+}
+
+/**
+ * A tapped Back's pop (motion audit 2026-12-03, decision 7; Article IX, an exit is shorter than its entrance): 0.6 of the
+ * push, 312 ms (`CH_POP_BACK_MS`, `--ch-dur-pop-back`), on the same iOS curve. The bar's Back (use-route-swipe.ts) and the
+ * browser's (playPop) both ride it; a released swipe keeps its own finish.
+ */
+export function chPopTiming(): { curve: ChNavCurve; timing: KeyframeAnimationOptions } {
+  return { curve: { ms: CH_POP_BACK_MS, ease: chBezier(CH_EASE_IOS) }, timing: { duration: CH_POP_BACK_MS, easing: CH_EASE_IOS_CSS } };
 }
 
 /** The page beneath a push: how far it draws back (--ch-push-parallax, S4.1: UIKit's 30%), from tokens.css. */
@@ -467,9 +476,10 @@ export function chHandPop(): void {
 /**
  * Back from a pushed page (P1-2) that came by the browser's own Back, not the bar's (the bar's is drawn on live layers,
  * shell/use-route-swipe.ts). React commits a Back synchronously inside the popstate event, and a synchronous commit
- * never starts a view transition, so the pop is drawn here: a copy of the leaving page, taken before the router acts,
- * slides off to the right edge on top while the page it uncovers comes in from the parallax mark, both on the push's
- * curve. The copy is inert, hidden from assistive tech, under the bars, and gone when the slide ends. Not when iOS already
+ * never starts a view transition (the "React skips view transitions on popstate" gap, motion research 2026-12-03,
+ * section 1: closed here, not by a view transition), so the pop is drawn here: a copy of the leaving page, taken before
+ * the router acts, slides off to the right edge on top while the page it uncovers comes in from the parallax mark, both
+ * on the pop's 312 ms (chPopTiming). The copy is inert, hidden from assistive tech, under the bars, and gone when the slide ends. Not when iOS already
  * played the Back with its edge swipe (data-ch-ua-pop), with Animations off, or on desktop. Transform only; under the OS
  * Reduce Motion setting the copy fades out over the quick beat instead, in opacity only, and the page beneath stays
  * still (owner decision 2, 2026-10-24, OQ-15).
@@ -481,7 +491,7 @@ function playPop(from = 1) {
   const copy = pageLayer('ch-frame-popping');
   if (!copy) return;
   document.body.appendChild(copy);
-  const { timing } = chTapTiming();
+  const { timing } = chPopTiming();
   const { parallax } = chUnderLook();
   // The next frame, once the router's synchronous commit has put the page beneath in place.
   requestAnimationFrame(() => {
@@ -536,7 +546,7 @@ function playDeskHistory() {
   document.body.appendChild(copy);
   const css = getComputedStyle(document.documentElement);
   const fade = mode === 'fade';
-  const out = { duration: msToken(css, fade ? '--ch-dur-vt-fade' : '--ch-dur-vt-out', fade ? CH_FADE_MS : 120), easing: css.getPropertyValue('--ch-ease-vt-out').trim() || 'ease-in' };
+  const out = { duration: msToken(css, fade ? '--ch-dur-vt-fade' : '--ch-dur-vt-out', fade ? CH_FADE_MS : 120), easing: css.getPropertyValue('--ch-ease-vt-out').trim() || `cubic-bezier(${CH_EASE_OUT.join(', ')})` };
   const into = { duration: msToken(css, fade ? '--ch-dur-vt-fade' : '--ch-dur-vt-in', 180), easing: css.getPropertyValue('--ch-ease-vt-in').trim() || 'ease-out' };
   // The next frame, once the router's synchronous commit has put the page come back to in place.
   requestAnimationFrame(() => {
