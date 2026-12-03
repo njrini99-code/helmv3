@@ -302,12 +302,14 @@ html[data-fw-theme='dark'] .ch-cpv-full {
   font-weight: var(--ch-fw-600);
   font-style: normal;
 }
-.ch-cpv .g-A { background: var(--ch-pl-cpv-ga); }
-.ch-cpv .g-B { background: var(--ch-pl-cpv-gb); }
-.ch-cpv .g-C { background: var(--ch-pl-cpv-gc); }
-.ch-cpv .g-D { background: var(--ch-pl-cpv-gd); }
-.ch-cpv .g-E { background: var(--ch-pl-cpv-ge); }
-.ch-cpv .g-F { background: var(--ch-pl-cpv-gf); }
+/* The letter badges only (`.gd`). Unscoped, these painted the sheet's whole Group card on a player's page (`.pp-g g-B`): its names
+   sat on the badge's ochre at 3.27:1 (audit 1 Dec 2026). The card keeps the sheet's own tint (`.ch-cp-sheet .pp-g`). */
+.ch-cpv .gd.g-A { background: var(--ch-pl-cpv-ga); }
+.ch-cpv .gd.g-B { background: var(--ch-pl-cpv-gb); }
+.ch-cpv .gd.g-C { background: var(--ch-pl-cpv-gc); }
+.ch-cpv .gd.g-D { background: var(--ch-pl-cpv-gd); }
+.ch-cpv .gd.g-E { background: var(--ch-pl-cpv-ge); }
+.ch-cpv .gd.g-F { background: var(--ch-pl-cpv-gf); }
 .ch-cpv .why {
   display: grid;
   gap: 6px;
@@ -1510,6 +1512,49 @@ html[data-fw-theme='dark'] .ch-cpv-vz {
   font: var(--ch-type-subhead);
   letter-spacing: var(--ch-track-15);
   color: var(--ch-text-secondary);
+}
+/* P017 plan page (1 Dec 2026): the drill as published (R12), whose stop it is, and the coach's notes for players. */
+.ch-cpv-ply .stop .drl {
+  display: grid;
+  gap: calc(var(--ch-space-1) / 2);
+  margin-top: var(--ch-space-2);
+  padding: var(--ch-space-2) var(--ch-space-3);
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-well-bg-flat);
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}
+.ch-cpv-ply .stop .drl b {
+  font-weight: var(--ch-fw-600);
+  color: var(--ch-text-primary);
+}
+.ch-cpv-ply .stop .who {
+  display: inline-block;
+  margin-top: var(--ch-space-1);
+  font: var(--ch-type-caption);
+  font-weight: var(--ch-fw-500);
+  color: var(--ch-text-secondary);
+}
+.ch-cpv-ply .stop.is-own .who {
+  color: var(--ch-green-600);
+}
+.ch-cpv-ply .notes {
+  display: grid;
+  gap: var(--ch-space-1);
+  padding: var(--ch-space-3) var(--ch-space-4);
+  border-block-end: var(--ch-hairline-w) solid var(--ch-pl-cpv-sep);
+}
+.ch-cpv-ply .notes .t {
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-600);
+  color: var(--ch-text-secondary);
+}
+.ch-cpv-ply .notes p {
+  margin: 0;
+  font: var(--ch-type-subhead);
+  letter-spacing: var(--ch-track-15);
+  color: var(--ch-text-primary);
+  white-space: pre-line;
 }
 .ch-cpv-ply .now,
 .ch-cpv-ply .nx {

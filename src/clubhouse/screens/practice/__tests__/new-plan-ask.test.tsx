@@ -11,12 +11,14 @@ import { NewPlanSheet } from '../NewPlanSheet';
  */
 const push = vi.fn();
 const save = vi.fn();
+const create = vi.fn();
 const helper = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
 vi.mock('../../../lib/use-phone', () => ({ useChPhone: () => false }));
 vi.mock('../../../ui/Toast', () => ({ useToast: () => vi.fn(), CH_TOAST_ACTION_MS: 10_000 }));
 vi.mock('../../coachhelm/plan/PrintPlan', () => ({ printNode: vi.fn(), printPlan: vi.fn() }));
 vi.mock('@/app/golf/actions/practice-plans', () => ({ savePracticePlan: (...a: unknown[]) => save(...a), copyPlanBody: vi.fn(), deletePracticePlan: vi.fn() }));
+vi.mock('@/app/golf/actions/practice-create', () => ({ createPracticePlan: (...a: unknown[]) => create(...a) }));
 vi.mock('@/app/golf/actions/practice-publish', () => ({ publishPracticePlan: vi.fn() }));
 vi.mock('@/app/golf/actions/practice-library', () => ({ createTeamDrill: vi.fn() }));
 vi.mock('@/app/golf/actions/calendar-events', () => ({ updateGolfEvent: vi.fn() }));
@@ -34,6 +36,7 @@ beforeEach(() => {
   push.mockReset();
   helper.mockReset();
   save.mockReset().mockResolvedValue({ success: true, planId: 'p9', version: 1, updatedAt: null });
+  create.mockReset().mockResolvedValue({ success: true, planId: 'p9', eventId: 'e1' });
   window.sessionStorage.clear();
 });
 
@@ -41,6 +44,7 @@ const events = [
   { id: 'e1', label: 'Thursday, Nov 5', detail: '2:00 to 5:00 PM · Lakeside', title: 'Thursday practice', place: 'Lakeside', allDay: false, minutes: 180 },
   { id: 'e2', label: 'Friday, Nov 6', detail: '3:00 PM · Lakeside', title: 'Friday practice', place: 'Lakeside', allDay: false, minutes: null },
 ];
+// With no past plan, New plan opens on Ask CoachHelm (RULES R3).
 const sheet = () => render(<NewPlanSheet open onClose={vi.fn()} events={events} copies={[]} roster={['r1']} zone="America/New_York" />);
 const picked = (name: string) => (screen.getByRole('radiogroup', { name: 'How long', hidden: true }).querySelector('[aria-checked="true"]') as HTMLElement | null)?.textContent === name;
 
@@ -88,18 +92,22 @@ describe('New plan, Ask CoachHelm picked', () => {
   });
   it('a practice with no end time offers three usual lengths and picks none for the coach', () => {
     sheet();
+    // The other practice is behind Change (RULES R1).
+    fireEvent.click(screen.getByRole('button', { name: 'Change', hidden: true }));
     fireEvent.click(screen.getByRole('radio', { name: /Friday, Nov 6/, hidden: true }));
+    expect(screen.getByText('What should Friday cover?')).toBeTruthy();
     expect(screen.getByText('This practice has no end time on the calendar.')).toBeTruthy();
     expect(screen.getByRole('radiogroup', { name: 'How long', hidden: true }).querySelector('[aria-checked="true"]')).toBeNull();
   });
-  it('Build plan saves an empty draft, leaves both picks for the builder, and opens it filling', async () => {
+  it('Build plan makes an empty draft in one call (RULES R2), titled from the picks (R5), leaves both picks for the builder, and opens it filling', async () => {
     sheet();
     fireEvent.click(within(screen.getByRole('radiogroup', { name: 'How long', hidden: true })).getByRole('radio', { name: '2 h 30', hidden: true }));
     fireEvent.click(screen.getByRole('button', { name: 'Putting', hidden: true }));
     fireEvent.click(screen.getByRole('button', { name: 'Pressure', hidden: true }));
     fireEvent.click(screen.getByRole('button', { name: 'Build plan', hidden: true }));
     await waitFor(() => expect(push).toHaveBeenCalledWith('/golf/dashboard/practice/plan/p9/edit?fill=1'));
-    expect(save.mock.calls[0]![0].body.variants.main.blocks).toEqual([]);
+    expect(create.mock.calls[0]![0].body.variants.main.blocks).toEqual([]);
+    expect(create.mock.calls[0]![0]).toMatchObject({ on: { eventId: 'e1' }, title: 'Practice · Putting, Pressure' });
     expect(takeAskPicks('p9')).toEqual({ minutes: 150, areas: ['Putting', 'Pressure'] });
   });
 });

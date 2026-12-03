@@ -336,6 +336,28 @@
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
   {
+    "id": 10618,
+    "page": "P001",
+    "category": 6,
+    "item": 18,
+    "name": "REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED",
+    "chCode": "CH-1005",
+    "meaning": "Report a problem (CH-1912) didn't send: Sentry refused it, didn't answer in 12 seconds, or isn't there, or the device is offline",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
+    "id": 10619,
+    "page": "P001",
+    "category": 6,
+    "item": 19,
+    "name": "SEND_A_SUGGESTION_DIDNT_SEND_THE_SERVER",
+    "chCode": "CH-1006",
+    "meaning": "Send a suggestion (CH-1913) didn't send: the server refused it (signed out, empty, too long), the ops mail isn't configured or Resend refused it, the request failed, the person sent five in the last hour, or the device is offline",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
     "id": 10690,
     "page": "P001",
     "category": 6,
@@ -410,6 +432,28 @@
     "chCode": "CH-1910",
     "meaning": "Two notices about the same thing in a row (Conversation muted, then Notifications back on)",
     "status": "reserved",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
+    "id": 10707,
+    "page": "P001",
+    "category": 7,
+    "item": 7,
+    "name": "SOMEONE_PICKS_REPORT_A_PROBLEM_THE_DESKS",
+    "chCode": "CH-1912",
+    "meaning": "Someone picks Report a problem: the desk's account menu (beside Help), the phone's account sheet (under Help) or the command palette (an action, found by \"report\", \"bug\", \"wrong\", \"broken\")",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
+    "id": 10708,
+    "page": "P001",
+    "category": 7,
+    "item": 8,
+    "name": "SOMEONE_PICKS_SEND_A_SUGGESTION_THE_DESKS",
+    "chCode": "CH-1913",
+    "meaning": "Someone picks Send a suggestion: the desk's account menu (under Report a problem), the phone's account sheet (under Report a problem) or the command palette (an action, found by \"suggest\", \"idea\", \"feedback\", \"feature\")",
+    "status": "implemented",
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
   {
@@ -895,7 +939,7 @@
     "item": 2,
     "name": "THE_PHONE_MORE_SHEET_IS_MODAL_FOCUS",
     "chCode": "CH-1802",
-    "meaning": "The phone account sheet (the section strip's last pill; once the More sheet) is modal: focus moves in without scrolling, Tab stays inside, Esc closes it and focus returns to the section title without scrolling. It holds who you are, the coach's team switch, Help and Sign out. The underlying page stays stationary until the full exit completes",
+    "meaning": "The phone account sheet (the section strip's last pill; once the More sheet) is modal: focus moves in without scrolling, Tab stays inside, Esc closes it and focus returns to the section title without scrolling. It holds who you are, the coach's team switch, Help, Report a problem (CH-1912), Send a suggestion (CH-1913) and Sign out. The underlying page stays stationary until the full exit completes",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
@@ -19120,6 +19164,17 @@
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
   {
+    "id": 131104,
+    "page": "P013",
+    "category": 11,
+    "item": 4,
+    "name": "PRACTICE_A_GROUP_REMOVED",
+    "chCode": "CH-13583",
+    "meaning": "Practice: a group removed",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
     "id": 131201,
     "page": "P013",
     "category": 12,
@@ -23507,6 +23562,39 @@
     "name": "A_PLAN_CANNOT_BE_READ",
     "chCode": "CH-17201",
     "meaning": "A plan cannot be read",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170610,
+    "page": "P017",
+    "category": 6,
+    "item": 10,
+    "name": "SETTING_CHANGING_OR_CANCELLING_A_SCHEDULED_PUBLISH",
+    "chCode": "CH-17020",
+    "meaning": "Setting, changing or cancelling a scheduled publish fails (RULES F6)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170611,
+    "page": "P017",
+    "category": 6,
+    "item": 11,
+    "name": "A_SCHEDULED_PUBLISH_DIDNT_GO_OUT",
+    "chCode": "CH-17206",
+    "meaning": "A scheduled publish didn't go out (RULES F6)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170612,
+    "page": "P017",
+    "category": 6,
+    "item": 12,
+    "name": "MARKING_OWN_WORK_OR_A_MAKE_UP",
+    "chCode": "CH-17010",
+    "meaning": "Marking own work or a make-up done fails",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/practice.md"
   },

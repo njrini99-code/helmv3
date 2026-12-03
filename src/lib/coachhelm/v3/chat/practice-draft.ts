@@ -54,10 +54,20 @@ const refOf = (r: string | null | undefined): { src: 'team' | 'lib'; id: string 
   return (src === 'team' || src === 'lib') && id ? { src, id } : null;
 };
 
+/**
+ * The model's notes are its own reasoning ("Runs to 2:30 so Ava and Jade, in class until 2:15, make every turn"), and a block's
+ * `note` is what players read. So the body gets none of them: they go to the coach-only Why (`helperNote`), and the coach writes
+ * any note players should see (audit 1 Dec 2026, P0).
+ */
+export function helperNote(b: Pick<In['blocks'][number], 'note' | 'stations'>): string {
+  const station = (b.stations ?? []).flatMap((s) => (s.note.trim() ? [`${s.place}: ${s.note.trim()}`] : []));
+  return [b.note.trim(), ...station].filter(Boolean).join(' · ');
+}
+
 function toBlock(b: In['blocks'][number], groupIds: string[]): PlanBlock {
-  const base = { id: b.id, title: b.title, len: b.len, coach: null, note: b.note };
+  const base = { id: b.id, title: b.title, len: b.len, coach: null, note: '' };
   if (b.kind === 'stations') {
-    const stations = (b.stations ?? []).map((s) => ({ id: s.id, place: s.place, coach: null, drill: refOf(s.drill), note: s.note }));
+    const stations = (b.stations ?? []).map((s) => ({ id: s.id, place: s.place, coach: null, drill: refOf(s.drill), note: '' }));
     const turnMin = b.turn_min ?? 20;
     const moveMin = b.move_min ?? 0;
     const turns = Math.max(1, stations.length);
@@ -173,7 +183,8 @@ export async function practiceDraft(ctx: CoachChatContext, input: In, reads: Rea
     const routine = b.routine || b.kind === 'break';
     const claim = b.because ?? '';
     const lean = !routine && (!claim || !checkGrounding(claim, envelopes).grounded);
-    why[b.id] = { aim: b.aim, because: routine || lean ? null : claim, sources: [], lean, routine };
+    const note = helperNote(b);
+    why[b.id] = { aim: b.aim, because: routine || lean ? null : claim, sources: [], lean, routine, ...(note ? { note } : {}) };
   }
   const body: PlanBodyV2 = { v: 2, focus: input.focus, notes: '', place: input.place, arrivalBufferMin: 15, bring: input.bring, players: input.players, groups: input.groups.map((g) => ({ ...g, savedGroupId: null })), variants: { main: { blocks }, rain: null } };
   const version = (versions.get(reads) ?? 0) + 1;

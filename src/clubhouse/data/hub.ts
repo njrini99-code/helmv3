@@ -654,8 +654,8 @@ export function rsvpCounts(rows: ReadonlyArray<{ status: ChRsvp }>): NonNullable
 }
 
 /** A coach's task: completed when every assignee has done it, overdue when its due day has passed in the team's zone, else pending. */
-export function taskStatus(dueDate: string | null, assigned: { done: number; total: number } | undefined, tz: string): ChHubTask['status'] {
-  return assigned && assigned.total > 0 && assigned.done === assigned.total ? 'completed' : dueDate && isGolfTaskOverdueInZone(dueDate, tz) ? 'overdue' : 'pending';
+export function taskStatus(dueDate: string | null, assigned: { done: number; total: number } | undefined, tz: string, now: Date = new Date()): ChHubTask['status'] {
+  return assigned && assigned.total > 0 && assigned.done === assigned.total ? 'completed' : dueDate && isGolfTaskOverdueInZone(dueDate, tz, now) ? 'overdue' : 'pending';
 }
 
 /**

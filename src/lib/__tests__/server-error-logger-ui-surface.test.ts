@@ -135,7 +135,7 @@ describe('server-error-logger: the request UI reaches both Bridge tables', () =>
     expect(contextOf('admin_events')?.ui).toBe('clubhouse');
   });
 
-  it('leaves background info chatter, baseball, and golf raised on an admin page untagged', async () => {
+  it('leaves background info chatter and baseball untagged, and tags golf raised on an admin page as the Bridge', async () => {
     mocks.isolation = background('/api/cron/round-floor');
     await logServerEvent('below the round floor', { action: 'belowRoundFloor', sport: 'golf' });
     expect('ui' in (contextOf('admin_events') ?? {})).toBe(false);
@@ -145,9 +145,10 @@ describe('server-error-logger: the request UI reaches both Bridge tables', () =>
     expect('ui' in (contextOf('admin_events') ?? {})).toBe(false);
 
     mocks.inserts.length = 0;
+    // An admin page is not background work and not Clubhouse: it is the Bridge's own (owner, 2026-12-01).
     mocks.isolation = background('/admin/golf');
     await logServerError('admin golf read failed', { action: 'admin.golf.x', sport: 'golf' });
-    expect('ui' in (contextOf('admin_events') ?? {})).toBe(false);
+    expect((contextOf('admin_events') as { ui?: unknown } | undefined)?.ui).toBe('bridge');
   });
 
   it('keeps an explicit ui on background golf work', async () => {

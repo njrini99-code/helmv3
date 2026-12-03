@@ -14,7 +14,7 @@ vi.mock('@sentry/nextjs', () => ({
   }),
 }));
 
-import { ambientIsBackgroundWork, ambientUiSurface, isClubhousePath, uiSurfaceForPath, uiSurfaceForRequest } from '@/lib/observability/ui-surface';
+import { ambientIsBackgroundWork, ambientUiSurface, isBridgePath, isClubhousePath, uiSurfaceForPath, uiSurfaceForRequest } from '@/lib/observability/ui-surface';
 
 describe('isClubhousePath', () => {
   it.each([
@@ -48,7 +48,22 @@ describe('isClubhousePath', () => {
 
   it('maps to the tag value', () => {
     expect(uiSurfaceForPath('/golf/dashboard')).toBe('clubhouse');
-    expect(uiSurfaceForPath('/admin')).toBeNull();
+    expect(uiSurfaceForPath('/admin')).toBe('bridge');
+    expect(uiSurfaceForPath('/baseball/dashboard')).toBeNull();
+  });
+});
+
+describe('isBridgePath', () => {
+  it.each(['/admin', '/admin/errors', '/admin/spaces/reliability?w=7d', '/golf/admin', '/golf/admin/crm', 'https://helm.example/admin/golf'])(
+    "answers yes for the Bridge's own pages: %s",
+    (path) => {
+      expect(isBridgePath(path)).toBe(true);
+      expect(uiSurfaceForPath(path)).toBe('bridge');
+    },
+  );
+
+  it.each(['/administrator', '/golf/dashboard', '/golf/administer', '/api/admin/x', '/baseball/admin', '', null])('answers no for anything else: %s', (path) => {
+    expect(isBridgePath(path as string | null)).toBe(false);
   });
 });
 
@@ -69,8 +84,14 @@ describe('uiSurfaceForRequest', () => {
     expect(uiSurfaceForRequest({ url: '/api/x', referer: 'https://helm.example/baseball/dashboard' })).toBeNull();
   });
 
-  it('never reads the Referer of a page request, so an admin page opened from Clubhouse stays untagged', () => {
-    expect(uiSurfaceForRequest({ url: '/admin/errors', referer: 'https://helm.example/golf/dashboard' })).toBeNull();
+  it('tags an admin page, and an API route an admin page called, as the Bridge', () => {
+    expect(uiSurfaceForRequest({ url: 'https://helm.example/admin/spaces/today' })).toBe('bridge');
+    expect(uiSurfaceForRequest({ url: '/api/admin/notes', referer: 'https://helm.example/admin/spaces/reliability' })).toBe('bridge');
+  });
+
+  it('never reads the Referer of a page request: an admin page opened from Clubhouse is the Bridge', () => {
+    expect(uiSurfaceForRequest({ url: '/admin/errors', referer: 'https://helm.example/golf/dashboard' })).toBe('bridge');
+    expect(uiSurfaceForRequest({ url: '/golf/dashboard', referer: 'https://helm.example/admin/errors' })).toBe('clubhouse');
   });
 });
 
@@ -83,6 +104,13 @@ describe('ambientUiSurface', () => {
   it('reads the ui tag gate.ts sets on a Clubhouse render', () => {
     mocks.scopeData = { tags: { ui: 'clubhouse' } };
     expect(ambientUiSurface()).toBe('clubhouse');
+  });
+
+  it('reads a bridge tag, and ignores a tag that is neither', () => {
+    mocks.scopeData = { tags: { ui: 'bridge' } };
+    expect(ambientUiSurface()).toBe('bridge');
+    mocks.scopeData = { tags: { ui: 'fairway' } };
+    expect(ambientUiSurface()).toBeNull();
   });
 
   it("falls back to the request Sentry recorded for the isolation scope", () => {

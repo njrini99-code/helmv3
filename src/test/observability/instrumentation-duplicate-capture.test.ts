@@ -178,9 +178,17 @@ describe('onRequestError — the product UI the request was serving', () => {
     expect(loggedTags()).toEqual({ ui: 'clubhouse' });
   });
 
-  it('leaves a non-Clubhouse failure untagged', async () => {
+  it("tags an admin page failure ui=bridge by its own path, never by a Clubhouse Referer", async () => {
     const request = { path: '/admin/errors', method: 'GET', headers: { referer: 'https://helm.example/golf/dashboard' } };
     await onRequestError(new Error('admin failed'), request, baseErrorContext);
+    expect(mocks.captureRequestError).toHaveBeenCalledTimes(1);
+    expect(mocks.scopeTags).toEqual([['ui', 'bridge']]);
+    expect(loggedTags()).toEqual({ ui: 'bridge' });
+  });
+
+  it('leaves a failure outside Clubhouse and the Bridge untagged', async () => {
+    const request = { path: '/baseball/dashboard', method: 'GET', headers: {} };
+    await onRequestError(new Error('baseball failed'), request, baseErrorContext);
     expect(mocks.captureRequestError).toHaveBeenCalledTimes(1);
     expect(mocks.scopeTags).toEqual([]);
     expect(loggedTags()).toBeUndefined();

@@ -105,4 +105,19 @@ describe('PlanRun', () => {
     await waitFor(() => expect(save).toHaveBeenCalled());
     expect(publish).not.toHaveBeenCalled();
   });
+  // Audit 1 Dec 2026, P1: a shift saves and republishes, so with unpublished edits it would send them too. It is held, and says why.
+  it('holds Shift while the plan has unpublished edits, and says why', () => {
+    render(<PlanRun {...props} edited start={new Date(now - 35 * MIN)} />);
+    expect((screen.getByRole('button', { name: '5 min earlier' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Shift the rest 5 min later' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(document.querySelector('[data-ch="run-shift-held"]')?.textContent).toBe('Publish or discard your edits to shift the rest of practice.');
+  });
+  it('shifts the stored draft (it keeps Own work lines), and draws the live version', async () => {
+    const draft = { ...body, focus: 'the draft' };
+    render(<PlanRun {...props} draft={draft} start={new Date(now - 35 * MIN)} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Shift the rest 5 min later' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move', hidden: true }));
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    expect((save.mock.calls[0]![0] as { body: { focus: string } }).body.focus).toBe('the draft');
+  });
 });
