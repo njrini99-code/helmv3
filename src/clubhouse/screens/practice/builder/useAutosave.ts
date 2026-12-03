@@ -167,19 +167,25 @@ export function useAutosave({ planId, version, snapshot, folder = 'Practice plan
   }, [planId, folder]);
 
   const json = JSON.stringify(snapshot);
+  // The snapshot the last pass of the effect below saw; null before its first. The builder reads this tab's kept edits (restoredDraft)
+  // in an effect that runs after this one, so a pass that sees no new snapshot (the mount, twice under StrictMode) leaves the kept copy
+  // alone: clearing or overwriting it there lost an offline or reloaded edit before it could be read (Codex review, Dec 2026).
+  const seen = useRef<string | null>(null);
   useEffect(() => {
     if (preview) return;
+    const edited = seen.current !== null && seen.current !== json;
+    seen.current = json;
     if (json === saved.current) {
       // An edit undone before its save ran: nothing is pending, so "Saving…" must not stay (audit 1 Dec 2026, P3).
       if (timer.current != null) window.clearTimeout(timer.current);
       timer.current = null;
       if (!inFlight.current) {
-        forget(planId);
+        if (edited) forget(planId);
         setStatus((s) => (s === 'saving' ? 'saved' : s));
       }
       return;
     }
-    remember(planId, latest.current, versionRef.current);
+    if (edited) remember(planId, latest.current, versionRef.current);
     setStatus('saving');
     if (timer.current != null) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void run(), DEBOUNCE_MS);

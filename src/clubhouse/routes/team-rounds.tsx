@@ -22,7 +22,8 @@ export async function ClubhouseTeamRoundsRoute() {
       </main>
     );
   }
-  // The live band is read beside the book, never ahead of it; a failed live read is an empty snapshot, which draws no band.
+  // The live band is read beside the book, never ahead of it; a failed live read is an empty snapshot marked failed, which
+  // the band says (LiveNowCard: "Live rounds didn’t load" with Try again, CH-2222) while the book stays whole.
   const [data, live] = await Promise.all([loadTeamRounds({ teamId: team.teamId }), loadLiveRounds({ teamId: team.teamId, viewer: { role: 'coach', playerId: null } })]);
   return <TeamRounds data={data} teamId={team.teamId} live={live} />;
 }

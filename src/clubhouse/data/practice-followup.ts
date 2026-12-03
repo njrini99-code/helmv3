@@ -126,7 +126,14 @@ export interface ChMyMakeup {
   stops: Array<{ key: string; title: string; minutes: number; place: string; line: string }> | null;
 }
 
-/** The player's make-ups for Practice home: every open one, and done ones until their due day passes. */
+/** What `golf_practice_my_makeups` answers at most (its LIMIT, 20261026010800): no more cards than that, each with its blocks read. */
+const MAKEUPS_MAX = 20;
+
+/**
+ * The player's make-ups for Practice home: every open one, and done ones until their due day passes. Every open card gets its
+ * blocks: the card is the make-up's only surface, so one without them (a fourth, when only three were read) left the player a
+ * title and Mark done with nothing to do (Codex review, Dec 2026).
+ */
 export async function loadMyMakeups(teamId: string, playerId: string): Promise<ChMyMakeup[]> {
   const sb = await createClient();
   const [{ data, error }, zone] = await Promise.all([practiceRpc(sb, 'golf_practice_my_makeups', { p_team: teamId }), loadTeamZone(sb, teamId, 'practice.makeups')]);
@@ -135,8 +142,8 @@ export async function loadMyMakeups(teamId: string, playerId: string): Promise<C
   if (!data) return [];
   const now = Date.now();
   const today = localDay(now, zone);
-  const rows = ((data ?? []) as Array<{ plan_id: string; title: string; due_on: string; completed_at: string | null; minutes: number }>).filter((m) => !m.completed_at || m.due_on >= today);
-  const open = rows.filter((m) => !m.completed_at).slice(0, 3);
+  const rows = ((data ?? []) as Array<{ plan_id: string; title: string; due_on: string; completed_at: string | null; minutes: number }>).filter((m) => !m.completed_at || m.due_on >= today).slice(0, MAKEUPS_MAX);
+  const open = rows.filter((m) => !m.completed_at);
   const stops = new Map(await Promise.all(open.map(async (m) => [m.plan_id, await makeupStops(sb, m.plan_id, playerId)] as const)));
   return rows.map((m) => ({ id: m.plan_id, title: m.title, due: dueWords(m.due_on, zone, now), overdue: isMakeupOverdue({ dueOn: m.due_on, completedAt: m.completed_at }, zone, now), done: !!m.completed_at, minutes: m.minutes, stops: stops.get(m.plan_id) ?? null }));
 }

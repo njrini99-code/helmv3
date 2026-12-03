@@ -12,6 +12,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
+import { contentInMain, gitIn, prFor, workspaceIntent } from './worktree-facts.mjs';
+import { WORKTREE_POLICY_PARK_IF_REPRODUCIBLE, worktreeOwnershipGate } from './worktree-lifecycle.mjs';
 
 export const DEFAULT_CANONICAL = join(homedir(), 'Downloads', 'helmv3');
 export const DEFAULT_PLAYWRIGHT_CACHE = join(homedir(), 'Library', 'Caches', 'ms-playwright');
@@ -229,15 +231,46 @@ export function listWorktrees(canonical) {
     .map((l) => l.slice('worktree '.length));
 }
 
-/** Worktrees whose removal loses nothing: clean, no commit missing from origin/main, no process working in them. */
-export function disposableWorktrees(canonical, busyDirs = processCwds()) {
+/**
+ * Worktrees whose removal loses nothing (clean, no commit missing from origin/main, no process working in them) and whose
+ * owner has let them go: the lifecycle's ownership gates (worktreeOwnershipGate, as `npm run worktrees:park` reads them)
+ * must release each one. An idle agent has no process to see, so a checkout marked parkPolicy KEEP, an unmarked one whose
+ * PR has not merged, and one an OPEN PR holds are never offered for removal. `prLookup` is the PR read (`gh`); a failed
+ * read offers nothing.
+ */
+export function disposableWorktrees(canonical, busyDirs = processCwds(), { prLookup = (branch) => prFor(branch, canonical) } = {}) {
+  const dispositions = readJson(join(canonical, 'config', 'open-pr-dispositions.json')) ?? {};
   return listWorktrees(canonical)
     .filter((w) => resolve(w) !== resolve(canonical))
     .filter((w) => {
       if (git(w, ['status', '--porcelain']) !== '') return false;
       if (git(w, ['rev-list', '--count', 'origin/main..HEAD']) !== '0') return false;
-      return !busyDirs.some((d) => d === w || d.startsWith(`${w}/`));
+      if (busyDirs.some((d) => d === w || d.startsWith(`${w}/`))) return false;
+      return worktreeOwnershipGate(ownershipFacts(w, dispositions, prLookup)) === null;
     });
+}
+
+/** The facts worktreeOwnershipGate reads, gathered as scripts/worktree-lifecycle.mjs gathers them. */
+function ownershipFacts(w, dispositions, prLookup) {
+  const ws = workspaceIntent(w);
+  const branch = git(w, ['symbolic-ref', '--quiet', '--short', 'HEAD']);
+  const localSha = git(w, ['rev-parse', 'HEAD']);
+  // Only a release (PARK_IF_REPRODUCIBLE) or a missing marker can pass the workspace gate, so only then is the PR read.
+  const needPr = branch && (ws.parkPolicy === WORKTREE_POLICY_PARK_IF_REPRODUCIBLE || ws.marker === 'absent');
+  const pr = needPr ? prLookup(branch) : { lookup: 'OK', state: 'NONE' };
+  const disp = pr.number != null ? (dispositions[String(pr.number)] ?? null) : null;
+  return {
+    parkPolicy: ws.parkPolicy,
+    workspaceMarker: ws.marker,
+    localSha,
+    prLookup: pr.lookup,
+    prNumber: pr.number ?? null,
+    prState: pr.state ?? null,
+    prHeadSha: pr.headSha ?? null,
+    contentInMain: pr.state === 'MERGED' && pr.headSha && pr.headSha !== localSha ? contentInMain(gitIn(w), localSha) : null,
+    disposition: disp?.disposition ?? null,
+    worktreePolicy: disp?.worktree_policy ?? null,
+  };
 }
 
 export function processCwds() {

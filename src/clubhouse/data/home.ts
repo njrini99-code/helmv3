@@ -309,6 +309,11 @@ export interface ChCoachHome {
     weekNote: { weekday: string; title: string } | null;
     /** With nothing left this week (`next` null), the first event or trip after it (F-0006); null when nothing is ahead. Optional for fixtures. */
     after?: ChHomeEvent | null;
+    /**
+     * With nothing left this week, the trips or the events after it didn't load (`ChHomeWeek.afterError`): Up next says so
+     * (CH-2223), never "No events scheduled". Absent: they loaded.
+     */
+    afterError?: true;
   };
   /** The team's four parts under the form (desktop and phone); null when the rounds didn't load or there are none. Optional for fixtures. */
   legs?: ChTeamLegs | null;
@@ -316,6 +321,8 @@ export interface ChCoachHome {
   queue?: ChCoachQueue;
   /** P-14: schedule changes other people made in the last 72 hours, newest first, for "Since you last looked". Optional for fixtures. */
   changes?: ChHomeChange[];
+  /** The changes didn't load: "Since you last looked" says so (CH-2224) and keeps the device's last-looked stamp. Absent: they loaded. */
+  changesError?: true;
   /** Which change marks this device has seen (`s`) or cleared (`g`), from the `ch_marks` cookie. Optional for fixtures. */
   marks?: MarkEntries;
 }
@@ -560,11 +567,12 @@ export async function loadCoachHome(input: {
     latestRounds: { rounds: latestRounds, recent: recentRounds, error: roundsError, holesError },
     leaderboard: { rows, scorecards: seasonFull.length, rosterSize: roster.length, error: roundsError, ...(input.span === 'all' ? { span: input.span } : {}), ...(sgUnknown ? { sgBasisUnknown: true as const } : {}) },
     ...(input.span === 'all' ? { span: input.span } : {}),
-    phone: { next: withChange(wk.next, changes.byEvent), today: wk.todayEvents.map((e) => withChange(e, changes.byEvent)), form, weekNote: wk.weekNote, after: wk.after },
+    phone: { next: withChange(wk.next, changes.byEvent), today: wk.todayEvents.map((e) => withChange(e, changes.byEvent)), form, weekNote: wk.weekNote, after: wk.after, ...(wk.afterError ? { afterError: true as const } : {}) },
     legs,
     yearById: Object.fromEntries(roster.flatMap((p) => { const y = classYearKey(p.graduation_year, now, tz); return y ? [[p.id, y]] : []; })),
     queue,
     changes: changes.rows,
+    ...(changes.error ? { changesError: true as const } : {}),
     marks: input.marks ?? [],
   };
 }
@@ -649,6 +657,11 @@ export interface ChHomeWeek {
    * Next line; null when nothing is ahead at all, or when the week is. A player's meetings past the loaded window are left out.
    */
   after: ChHomeEvent | null;
+  /**
+   * With nothing left this week (`next` null), the trips or the events after the loaded window didn't load, so what comes
+   * next is unknown: `after` is null and Up next says it didn't load (CH-2223), never "No events scheduled" (CH-2309).
+   */
+  afterError: boolean;
   /** Every meeting the viewer sees in the loaded window (a player's own invited meetings, Decision B), for scoping their change marks. */
   meetingIds: Set<string>;
 }
@@ -797,6 +810,7 @@ export async function loadHomeWeek(
 
   // ── Trips (F-0001) ──
   // A failed read is logged and leaves the week as its events say (a trip is extra to them; the events are the calendar).
+  // With nothing left this week, though, it leaves what comes next unknown: `afterError` below.
   if (tripsRes.error) log('trips', tripsRes.error);
   if (afterRes.error) log('after', afterRes.error);
   const afterRows = afterRes.error ? [] : (afterRes.data ?? []);
@@ -1030,8 +1044,11 @@ export async function loadHomeWeek(
   // The events past the week's own window (some are in the events read already, the rest past the widest window), and the
   // trips that leave after it. A player's own replies reach only the loaded window, so a meeting past it can't be shown to be
   // theirs: it is left out (Decision B fails closed).
+  // A trip or an event past the window that didn't load may be the next thing: nothing is named, and Up next says the read
+  // failed (CH-2223) rather than "No events scheduled".
+  const afterError = !eventsRes.error && !upcoming && (!!tripsRes.error || !!afterRes.error);
   const after = ((): ChHomeEvent | null => {
-    if (eventsRes.error || upcoming) return null;
+    if (eventsRes.error || upcoming || afterError) return null;
     const seen = new Set<string>();
     const beyond = [...(wideRes.data ?? []), ...afterRows]
       .filter((e) => Date.parse(e.start_time) >= to && !seen.has(e.id) && !!seen.add(e.id))
@@ -1052,6 +1069,7 @@ export async function loadHomeWeek(
     todayEvents: eventsRes.error ? [] : todays.map(toPhone),
     weekNote: firstLater ? { weekday: weekdayOf(firstLater.localDate), title: firstLater.title } : null,
     after,
+    afterError,
     meetingIds: new Set(eventsRes.error ? [] : events.filter((e) => e.event_type === 'meeting').map((e) => e.id)),
   };
 
