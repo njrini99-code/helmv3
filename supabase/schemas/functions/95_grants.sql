@@ -1898,11 +1898,11 @@ REVOKE ALL ON FUNCTION "helm_private"."ensure_tournament_us_row"() FROM PUBLIC, 
 REVOKE ALL ON FUNCTION "public"."golf_practice_plan_player_body"("p_body" "jsonb", "p_player" "uuid") FROM PUBLIC, "anon", "authenticated";
 GRANT EXECUTE ON FUNCTION "public"."golf_practice_plan_player_body"("p_body" "jsonb", "p_player" "uuid") TO "service_role";
 
-REVOKE ALL ON FUNCTION "public"."golf_practice_plan_player_rows"(uuid, uuid) FROM PUBLIC, "anon", "authenticated";
-GRANT EXECUTE ON FUNCTION "public"."golf_practice_plan_player_rows"(uuid, uuid) TO "service_role";
+REVOKE ALL ON FUNCTION "public"."golf_practice_plan_player_rows"(uuid, uuid, timestamptz, timestamptz) FROM PUBLIC, "anon", "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."golf_practice_plan_player_rows"(uuid, uuid, timestamptz, timestamptz) TO "service_role";
 
-REVOKE ALL ON FUNCTION "public"."golf_practice_plan_player_live"(uuid) FROM PUBLIC, "anon";
-GRANT EXECUTE ON FUNCTION "public"."golf_practice_plan_player_live"(uuid) TO "authenticated", "service_role";
+REVOKE ALL ON FUNCTION "public"."golf_practice_plan_player_live"(uuid, timestamptz, timestamptz) FROM PUBLIC, "anon";
+GRANT EXECUTE ON FUNCTION "public"."golf_practice_plan_player_live"(uuid, timestamptz, timestamptz) TO "authenticated", "service_role";
 
 REVOKE ALL ON FUNCTION "public"."golf_practice_plan_player_view"(uuid) FROM PUBLIC, "anon";
 GRANT EXECUTE ON FUNCTION "public"."golf_practice_plan_player_view"(uuid) TO "authenticated", "service_role";

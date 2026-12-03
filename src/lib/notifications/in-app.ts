@@ -29,6 +29,9 @@ import type { Json } from '@/lib/types/database';
  *
  * Best-effort by contract: a failure is logged and swallowed. The bell is a
  * convenience surface; it must never take down the action that triggered it.
+ * Resolves `true` when the rows were written (or there was nobody to write
+ * for), `false` when the insert failed, so a caller that must say whether a
+ * player was told can tell; it never throws.
  */
 export async function recordInAppNotification(input: {
   /** auth user id — NOT a golf_players.id / golf_coaches.id domain id. */
@@ -44,9 +47,9 @@ export async function recordInAppNotification(input: {
   data?: Record<string, Json>;
   /** For the error log, so a failure names the feature that lost its signal. */
   context: string;
-}): Promise<void> {
+}): Promise<boolean> {
   const userIds = [...new Set(input.userIds.filter(Boolean))];
-  if (userIds.length === 0) return;
+  if (userIds.length === 0) return true;
 
   try {
     const { error } = await createAdminClient()
@@ -68,12 +71,15 @@ export async function recordInAppNotification(input: {
         { action: input.context, featureArea: 'notifications' },
         'warning',
       );
+      return false;
     }
+    return true;
   } catch (err) {
     await logServerError(
       `${input.context}: in-app notification insert threw: ${describeError(err)}`,
       { action: input.context, featureArea: 'notifications' },
       'warning',
     );
+    return false;
   }
 }

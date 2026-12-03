@@ -108,6 +108,53 @@ export function drillDrift(frozen: DrillSnapshot, live: ReadonlyMap<string, Dril
   return out;
 }
 
+/** A team drill's bank row: the columns `golf_practice_plan_publish` (migration 010600) freezes. */
+export interface TeamDrillFreezeRow {
+  id: string;
+  name: string;
+  area: unknown;
+  kind: unknown;
+  minutes: unknown;
+  players: unknown;
+  equipment: unknown;
+  setup: unknown;
+  goal: unknown;
+  scoring: unknown;
+  levels: unknown;
+  tags: unknown;
+  media_url: unknown;
+  diagram: unknown;
+}
+/** A library drill's row: the columns the same publish freezes. */
+export interface LibDrillFreezeRow {
+  id: string;
+  title: string;
+  category: unknown;
+  duration_min: unknown;
+  description: unknown;
+  tags: unknown;
+  video_url: unknown;
+}
+
+/**
+ * R13: the `drills` a publish would freeze now, from the bank rows the layout names. The cards are built key for key as migration
+ * 010600 builds them (null kept), so they compare equal to a frozen snapshot when the bank hasn't changed. A drill gone from the
+ * bank has no row, and is left out as it is there.
+ */
+export function freezeDrills(team: readonly TeamDrillFreezeRow[], lib: readonly LibDrillFreezeRow[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const t of team) {
+    out[`team:${t.id}`] = { src: 'team', name: t.name, area: t.area, kind: t.kind, minutes: t.minutes, players: t.players, equipment: t.equipment, setup: t.setup, goal: t.goal, scoring: t.scoring, levels: t.levels, tags: t.tags, mediaUrl: t.media_url, diagram: t.diagram };
+  }
+  for (const g of lib) out[`lib:${g.id}`] = { src: 'lib', name: g.title, category: g.category, minutes: g.duration_min, setup: g.description, tags: g.tags, mediaUrl: g.video_url, diagram: 'auto' };
+  return out;
+}
+
+/** True when two `drills` snapshots hold the same cards, key order aside. */
+export function sameDrills(a: unknown, b: unknown): boolean {
+  return stable(a) === stable(b);
+}
+
 /** "Drill updated since publish: Ladder putting." / "2 drills updated since publish: Ladder putting and Clock drill." */
 export function driftLine(drift: readonly DrillDrift[]): string | null {
   if (!drift.length) return null;

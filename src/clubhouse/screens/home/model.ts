@@ -1,5 +1,6 @@
 import type { ChCoachHome, ChLatestRound } from '../../data/home';
 import type { ChPlayerHome } from '../../data/player-home';
+import type { LiveFeed } from '../../live/use-live-rounds';
 import type { ChForm } from '../../data/season';
 import { isOut, type ChAvailability } from '../../data/availability';
 import { firstName } from '../../lib/names';
@@ -239,20 +240,49 @@ export function coachFailedParts(data: Pick<ChCoachHome, 'week' | 'latestRounds'
  */
 /**
  * A player with no round posted yet, both rounds reads answered: a failed read is never taken for "new" (CH-2312). A
- * malformed read is not "none" either; it is left to its section's boundary.
+ * malformed read is not "none" either; it is left to its section's boundary. "No round" is the rounds read itself
+ * (`hasRounds`, nines and rounds of any length included), not the 18-hole lists drawn from it: a player with only nines
+ * has posted, and gets the loaded Home with its own empty states (CH-2317), never "Welcome to the team". Without
+ * `hasRounds` (fixtures) the lists decide.
  */
-export function noRoundsYet(data: Pick<ChPlayerHome, 'latest' | 'scoring'>): boolean {
+export function noRoundsYet(data: Pick<ChPlayerHome, 'latest' | 'scoring' | 'hasRounds'>): boolean {
   const { latest, scoring } = data;
-  return !latest.error && !scoring.error && Array.isArray(scoring.points) && scoring.points.length === 0 && Array.isArray(latest.rounds) && latest.rounds.length === 0;
+  if (latest.error || scoring.error || !Array.isArray(scoring.points) || !Array.isArray(latest.rounds)) return false;
+  if (data.hasRounds !== undefined) return !data.hasRounds;
+  return scoring.points.length === 0 && latest.rounds.length === 0;
 }
 
-export function playerFailedParts(data: Pick<ChPlayerHome, 'week' | 'latest' | 'scoring' | 'legs'>): string[] {
+export function playerFailedParts(data: Pick<ChPlayerHome, 'week' | 'latest' | 'scoring' | 'legs' | 'asksError'>): string[] {
   const parts: string[] = [];
+  // "From your coach" (CH-2225), drawn on the desk and the phone alike.
+  if (data.asksError) parts.push('what your coach is waiting on');
   if (data.week.error) parts.push('this week’s schedule');
   if (data.latest.error) parts.push('your latest round');
   if (data.scoring.error) parts.push('your scoring');
   if (data.legs?.cacheError) parts.push('some of your figures');
   return parts;
+}
+
+/**
+ * The phone's own parts on top of the role's list (the desk draws neither): Up next when what comes after the week didn't
+ * load (CH-2223), and "Since you last looked" when the schedule changes didn't (CH-2224). Coach and player phones pass
+ * their own fields.
+ */
+export function phoneFailedParts(data: { afterError?: boolean; changesError?: boolean }): string[] {
+  const parts: string[] = [];
+  if (data.afterError) parts.push('what’s up next');
+  if (data.changesError) parts.push('recent schedule changes');
+  return parts;
+}
+
+/**
+ * A live card's read failed (Home's Live now, own round and teammates; Team rounds' band; a qualifier's On the course):
+ * the server's first read came back failed and no poll has answered since, or the latest poll failed. A frozen card
+ * (preview, tests) never polls, so its first read stands. A card never answers a failed read with no card at all: it says
+ * so (CH-2222), or keeps what it has with "Can’t refresh right now" (CH-16604).
+ */
+export function liveReadFailed(live: { feed: LiveFeed; snapshot: { error: boolean } }, frozen: boolean): boolean {
+  return live.feed === 'paused' || (live.snapshot.error && (frozen || live.feed !== 'live'));
 }
 
 /** One row of the desk's Latest rounds: a round, or one player's rounds of one event, folded (W4). */
