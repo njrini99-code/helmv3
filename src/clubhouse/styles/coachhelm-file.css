@@ -195,16 +195,19 @@
 .ch-hf .drill b { display: block; font: var(--ch-type-headline); font-weight: var(--ch-fw-500); letter-spacing: var(--ch-track-16); }
 .ch-hf .drill small { display: block; font: var(--ch-type-subhead);  color: var(--ch-hf-a-ink-2); letter-spacing: var(--ch-track-15); }
 .ch-hf .sg { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
-.ch-hf .sg__row { display: grid; grid-template-columns: minmax(max-content, 40%) minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+/* The figure column holds at least 48px, so a "−0.4" and a "0.0" leave every row's zero on one line (no track hides it now). */
+.ch-hf .sg__row { display: grid; grid-template-columns: minmax(max-content, 40%) minmax(0, 1fr) minmax(48px, auto); align-items: center; gap: 8px; }
 .ch-hf .sg__row span { font: var(--ch-type-subhead); font-weight: var(--ch-fw-500); letter-spacing: var(--ch-track-15); }
 .ch-hf .sg__row b { text-align: right; font: var(--ch-type-headline); letter-spacing: var(--ch-track-16); }
 .ch-hf .sg__row b.loss { color: var(--ch-hf-a-loss); } .ch-hf .sg__row b.gain { color: var(--ch-hf-a-gain); }
-.ch-hf .sg__trk { position: relative; height: 22px; border-radius: var(--ch-radius-sm); background: var(--ch-hf-c-track); box-shadow: var(--ch-chart-track-ring); }
-.ch-hf .sg__trk::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1.5px; margin-left: -1px; background: var(--ch-hf-c-zero); }
-.ch-hf .sg__bar { position: absolute; top: 3px; bottom: 3px; border-radius: var(--ch-radius-sm); transform-origin: var(--ch-hf-o) 50%; }
+/* The yardage-book bar (audit 2026-12-03 broader pass, as Standing's ladder and Ask's charts): no track behind it, the zero a dashed
+   rule through the row, the fill square and 10px tall. */
+.ch-hf .sg__trk { position: relative; height: 22px; }
+.ch-hf .sg__trk::after { content: ""; position: absolute; left: 50%; top: 2px; bottom: 2px; border-left: 1px dashed var(--ch-hf-c-zero); }
+.ch-hf .sg__bar { position: absolute; top: 6px; bottom: 6px; transform-origin: var(--ch-hf-o) 50%; }
 .ch-hf .sg__bar.loss { background: var(--ch-hf-c-loss); right: 50%; --ch-hf-o: 100%; }
 .ch-hf .sg__bar.gain { background: var(--ch-hf-c-gain); left: 50%; --ch-hf-o: 0%; }
-.ch-hf .sg__axis { display: grid; grid-template-columns: minmax(max-content, 40%) minmax(0, 1fr) auto; gap: 8px; font: var(--ch-type-footnote); font-weight: var(--ch-fw-400);  color: var(--ch-hf-a-ink-3); }
+.ch-hf .sg__axis { display: grid; grid-template-columns: minmax(max-content, 40%) minmax(0, 1fr) minmax(48px, auto); gap: 8px; font: var(--ch-type-footnote); font-weight: var(--ch-fw-400);  color: var(--ch-hf-a-ink-3); }
 .ch-hf .sg__axis div { display: flex; justify-content: space-between; }
 .ch-hf .sg__team { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; border-radius: var(--ch-radius-full); background: var(--ch-hf-a-ink); box-shadow: 0 0 0 1.5px var(--ch-hf-a-card); }
 .ch-hf .sg__key { position: relative; display: flex; align-items: center; gap: 8px; padding-left: 48px; font: var(--ch-type-footnote); font-weight: var(--ch-fw-400);  color: var(--ch-hf-a-ink-2); }

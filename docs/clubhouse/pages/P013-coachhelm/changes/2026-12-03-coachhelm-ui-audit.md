@@ -50,6 +50,12 @@ Held items:     none
   drawer's panel no longer repeats the dialog's name. A ranking is a 0 to 100 rate only
   when its measures are a share counted over a denominator, inside 0 to 100 (`isRate`),
   never because its figures end in "%": a percent change draws on a fitted axis.
+- Broader pass (WebKit, 390 and 1440): Standing's "Where strokes go" (player and coach),
+  Your week's "Where the strokes go" and the team board's track record lose the track
+  behind their bars; the zero is a dashed rule and fills are square. Standing's bars are
+  hollow, and the head says so, while the page stands on fewer than 5 rounds. Your
+  week's figure column holds 48px so every row's zero lines up. A track record level
+  with no bar is a dash only (it drew an empty pill with the dash spilling under it).
 
 ### Why
 

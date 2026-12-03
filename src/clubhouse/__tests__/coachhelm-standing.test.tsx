@@ -767,6 +767,21 @@ describe('the Standing screen', () => {
     expect(main.querySelectorAll('.ch-hs-sk__g').length).toBeGreaterThanOrEqual(3);
   });
 
+  // Audit 2026-12-02 broader pass: the ladder's bars are the yardage-book bars, hollow while the page stands on under 5 rounds.
+  it('where strokes go draws hollow bars, and says so, while the page stands on fewer than 5 rounds', () => {
+    show(standingLoad({ ...PREVIEW_STANDING, rounds: 4 }));
+    const ladder = screen.getByRole('region', { name: 'Where strokes go' });
+    const bars = [...ladder.querySelectorAll('.ch-hs-ld__bar')];
+    expect(bars.length).toBe(4);
+    for (const b of bars) expect(b.hasAttribute('data-hollow')).toBe(true);
+    expect(within(ladder).getByText(/Hollow bars stand on fewer than 5 rounds/)).toBeTruthy();
+    cleanup();
+    show(standingLoad({ ...PREVIEW_STANDING, rounds: 12 }));
+    const full = screen.getByRole('region', { name: 'Where strokes go' });
+    expect([...full.querySelectorAll('.ch-hs-ld__bar')].some((b) => b.hasAttribute('data-hollow'))).toBe(false);
+    expect(within(full).queryByText(/Hollow bars/)).toBeNull();
+  });
+
   it('where strokes go on the screen: four rows, each figure in text; "Because" opens one row at a time, its reads linking to the Deep dive', async () => {
     const user = userEvent.setup();
     show();
