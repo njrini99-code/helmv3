@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { ChResult, ChSetupPorts } from '../screens/rounds/setup/shape';
 import { RoundSetup } from '../screens/rounds/setup/RoundSetup';
+import { RoundEntrySkeleton } from '../screens/rounds/RoundsSkeleton';
+import { previewSharePorts } from './PreviewRounds';
 import { PREVIEW_SETUP_COURSES, PREVIEW_SETUP_QUALIFIERS, PREVIEW_SETUP_TEES, PREVIEW_SETUP_TODAY, previewTeeHoles } from './fixtures-setup';
 
 const wait = <T,>(v: T, ms = 450) => new Promise<T>((r) => setTimeout(() => r(v), ms));
@@ -27,6 +29,8 @@ export function PreviewSetup({ state }: { state?: string }) {
     }),
     [state],
   );
+  const liveShare = useMemo(() => previewSharePorts('team'), []);
+  if (state === 'loading') return <RoundEntrySkeleton />;
   const qualifiers = state === 'noqualifiers' ? [] : state === 'qualifiersfailed' ? null : PREVIEW_SETUP_QUALIFIERS;
-  return <RoundSetup ports={ports} qualifiers={qualifiers} today={PREVIEW_SETUP_TODAY} backHref="/clubhouse-preview/rounds" preselectQualifierId={preselect} onStarted={() => router.push('/clubhouse-preview/track')} />;
+  return <RoundSetup ports={ports} liveShare={liveShare} qualifiers={qualifiers} today={PREVIEW_SETUP_TODAY} backHref="/clubhouse-preview/rounds" preselectQualifierId={preselect} onStarted={() => router.push('/clubhouse-preview/track')} />;
 }
