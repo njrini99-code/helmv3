@@ -94,6 +94,17 @@ describe('Import results', () => {
     expect(within(dialog()).getByText('Your players')).toBeInTheDocument();
   });
 
+  it('hints the paste box with a neutral sample row in the tab-separated shape, never a person or the demo team', () => {
+    render(<ImportResults open onClose={() => {}} data={desk()} />);
+    fireEvent.click(within(dialog()).getByRole('radio', { name: 'Paste' }));
+    const hint = within(dialog()).getByLabelText('Paste the results').getAttribute('placeholder') ?? '';
+    expect(hint.split('\n').map((line) => line.split('\t'))).toEqual([
+      ['Pos', 'Player', 'Team', 'R1', 'R2', 'Total'],
+      ['T1', 'Player name', 'Team name', '70', '71', '141'],
+    ]);
+    expect(hint).not.toMatch(/Lindqvist|Demo University/);
+  });
+
   it('asks for the results when nothing is pasted (CH-16183)', () => {
     render(<ImportResults open onClose={() => {}} data={desk()} />);
     paste('  ');
