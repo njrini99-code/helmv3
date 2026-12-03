@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1880 controls in 407 files; 15 forward their caller's id.
+1882 controls in 407 files; 15 forward their caller's id.
 
 ## P001 Shell
 
@@ -543,7 +543,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P006 Calendar
 
-159 controls.
+161 controls.
 
 ### `src/clubhouse/screens/calendar/Calendar.tsx`
 
@@ -644,28 +644,30 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/calendar/editor.tsx`
 
-- CTL-P006-068 173 `div` "{map}{Event time|}" (onClick, onPointerDown)
-- CTL-P006-069 200 `span` "Event time" (onPointerDown)
-- CTL-P006-070 671 `Button` "Cancel" (button, onClick)
-- CTL-P006-071 674 `Button` "{{{Setting up…|Creating…}|{Savi…" (button, onClick)
-- CTL-P006-072 775 `input` "All day" (type=checkbox)
-- CTL-P006-073 837 `Button` "{Clear|Select all}" (button, onClick)
-- CTL-P006-074 845 `input` "{name}{Busy at this time|{{AVAILAB…" (type=checkbox)
-- CTL-P006-075 871 `input` "Require RSVP" (type=checkbox)
-- CTL-P006-076 939 `button` "Save event (Enter) (ledger)" (button)
-- CTL-P006-077 956 `Button` "Keep editing" (button, onClick) CH-6503
-- CTL-P006-078 959 `Button` "Discard" (button, onClick) CH-6503
-- CTL-P006-079 1010 `Button` "Keep event" (button, onClick) CH-6501
-- CTL-P006-080 1013 `Button` "{Cancelling…|Cancel ev…" (button, onClick) CH-6501
-- CTL-P006-081 1067 `Button` "Keep event" (button, onClick) CH-6506
-- CTL-P006-082 1070 `Button` "{Deleting…|Delete perm…" (button, onClick) CH-6506
-- CTL-P006-083 1214 `Button` "Done" (button, onClick)
-- CTL-P006-084 1235 `Button` "Copy link" (button, onClick)
-- CTL-P006-085 1239 `Button` "Create link" (button, onClick)
-- CTL-P006-086 1252 `Button` "Keep link" (button, onClick)
-- CTL-P006-087 1255 `Button` "{go}" (button, onClick)
-- CTL-P006-088 1263 `Button` "New link" (button, onClick)
-- CTL-P006-089 1266 `Button` "Remove" (button, onClick)
+- CTL-P006-068 174 `div` "{map}{Event time|}" (onClick, onPointerDown)
+- CTL-P006-069 201 `span` "Event time" (onPointerDown)
+- CTL-P006-070 672 `Button` "Cancel" (button, onClick)
+- CTL-P006-071 675 `Button` "{{{Setting up…|Creating…}|{Savi…" (button, onClick)
+- CTL-P006-072 776 `input` "All day" (type=checkbox)
+- CTL-P006-073 838 `Button` "{Clear|Select all}" (button, onClick)
+- CTL-P006-074 846 `input` "{name}{Busy at this time|{{AVAILAB…" (type=checkbox)
+- CTL-P006-075 872 `input` "Require RSVP" (type=checkbox)
+- CTL-P006-076 940 `button` "Save event (Enter) (ledger)" (button)
+- CTL-P006-077 957 `Button` "Keep editing" (button, onClick) CH-6503
+- CTL-P006-078 960 `Button` "Discard" (button, onClick) CH-6503
+- CTL-P006-079 1011 `Button` "Keep event" (button, onClick) CH-6501
+- CTL-P006-080 1014 `Button` "{Cancelling…|Cancel ev…" (button, onClick) CH-6501
+- CTL-P006-081 1068 `Button` "Keep event" (button, onClick) CH-6506
+- CTL-P006-082 1071 `Button` "{Deleting…|Delete perm…" (button, onClick) CH-6506
+- CTL-P006-083 1225 `Button` "Done" (button, onClick)
+- CTL-P006-160 1246 `Button` "Subscribe" (button, onClick)
+- CTL-P006-084 1250 `Button` "Copy link" (button, onClick)
+- CTL-P006-085 1254 `Button` "Create link" (button, onClick)
+- CTL-P006-086 1267 `Button` "Keep link" (button, onClick)
+- CTL-P006-087 1270 `Button` "{go}" (button, onClick)
+- CTL-P006-161 1279 `Button` "Copy link" (button, onClick)
+- CTL-P006-088 1283 `Button` "New link" (button, onClick)
+- CTL-P006-089 1286 `Button` "Remove" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/extras.tsx`
 
