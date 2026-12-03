@@ -79,7 +79,7 @@ export async function getPractice(sb: Sb, ctx: CoachChatContext, input: { since_
   const [events, sessions, plans] = await Promise.all([
     sb.from('golf_events').select('id, title, start_time, status').eq('team_id', ctx.team_id).eq('event_type', 'practice').gte('start_time', since.toISOString()).order('start_time', { ascending: false }).limit(60),
     fetchAllRowsResult<{ player_id: string; session_date: string }>((from, to) => sb.from('golf_practice_sessions').select('player_id, session_date').in('player_id', ctx.roster.map((p) => p.id)).gte('session_date', sinceDay).order('id', { ascending: true }).range(from, to)),
-    practiceTables(sb).from('golf_practice_plans').select('id, event_id, title, step, status, version, published_version, updated_at').eq('team_id', ctx.team_id).order('updated_at', { ascending: false }).limit(20),
+    practiceTables(sb).from('golf_practice_plans').select('id, event_id, title, step, status, version, published_version, updated_at').eq('team_id', ctx.team_id).eq('kind', 'event').order('updated_at', { ascending: false }).limit(20),
   ]);
   if (events.error || sessions.error) {
     await failed('getPractice failed', 'coachhelm.ask.practice', ctx, events.error ?? sessions.error);

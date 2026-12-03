@@ -2731,3 +2731,51 @@ CREATE TABLE IF NOT EXISTS "public"."golf_division_cohort" (
 );
 
 ALTER TABLE "public"."golf_division_cohort" OWNER TO "postgres";
+
+-- Practice (HELD 20261201100000, 20261201140000): columns the held practice migrations add to golf_practice_plans and
+-- golf_team_drills. Those two tables come from the applied 20261026 practice migrations and are not in this dump yet.
+ALTER TABLE ONLY "public"."golf_practice_plans"
+    ADD COLUMN IF NOT EXISTS "publish_at" timestamp with time zone,
+    ADD COLUMN IF NOT EXISTS "publish_at_set_by" "uuid";
+
+ALTER TABLE ONLY "public"."golf_team_drills"
+    ADD COLUMN IF NOT EXISTS "score_format" "jsonb";
+
+-- Practice (HELD 20261201100500): which plan lines a player marked done.
+CREATE TABLE "public"."golf_practice_plan_line_done" (
+    "plan_id" "uuid" NOT NULL,
+    "player_id" "uuid" NOT NULL,
+    "team_id" "uuid" NOT NULL,
+    "block_id" "text" NOT NULL,
+    "version" integer NOT NULL,
+    "done_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "golf_practice_plan_line_done_block_length" CHECK ((("char_length"("block_id") >= 1) AND ("char_length"("block_id") <= 64))),
+    CONSTRAINT "golf_practice_plan_line_done_version_positive" CHECK (("version" >= 1))
+);
+
+ALTER TABLE "public"."golf_practice_plan_line_done" OWNER TO "postgres";
+
+-- Practice (HELD 20261201140000): a player's scored result on a drill in a plan.
+CREATE TABLE "public"."golf_practice_drill_results" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "team_id" "uuid" NOT NULL,
+    "plan_id" "uuid" NOT NULL,
+    "version" integer NOT NULL,
+    "block_id" "text" NOT NULL,
+    "drill_id" "uuid" NOT NULL,
+    "player_id" "uuid" NOT NULL,
+    "format" "text" NOT NULL,
+    "value" integer NOT NULL,
+    "attempts" integer,
+    "entered_by" "uuid" NOT NULL,
+    "entered_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "golf_practice_drill_results_block_length" CHECK ((("char_length"("block_id") >= 1) AND ("char_length"("block_id") <= 64))),
+    CONSTRAINT "golf_practice_drill_results_format_check" CHECK (("format" = ANY (ARRAY['makes'::"text", 'points'::"text"]))),
+    CONSTRAINT "golf_practice_drill_results_value_shape" CHECK (COALESCE(
+CASE
+    WHEN ("format" = 'makes'::"text") THEN ((("attempts" >= 1) AND ("attempts" <= 100)) AND (("value" >= 0) AND ("value" <= "attempts")))
+    ELSE (("attempts" IS NULL) AND (("value" >= '-1000'::integer) AND ("value" <= 1000)))
+END, false))
+);
+
+ALTER TABLE "public"."golf_practice_drill_results" OWNER TO "postgres";

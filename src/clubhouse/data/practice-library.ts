@@ -1,6 +1,7 @@
 import 'server-only';
 import { LIBRARY_DRILL_KINDS } from '@/lib/coachhelm/v3/practice-plan/library-kinds';
 import { createClient } from '@/lib/supabase/server';
+import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { practiceTables } from '@/lib/golf/practice-db';
 import { isPracticeMissing } from '@/lib/golf/practice-errors';
 import { loadActiveRosterResult } from '@/lib/coachhelm/v3/chat/context';
@@ -33,11 +34,41 @@ function levelsLine(l: TeamDrillFull['levels']): string | null {
   const parts = [l?.par ? `Par ${l.par}` : null, l?.birdie ? `Birdie ${l.birdie}` : null, l?.eagle ? `Eagle ${l.eagle}` : null].filter(Boolean);
   return parts.length ? parts.join(' · ') : null;
 }
-const teamRow = (d: TeamDrillFull): ChDrillRow => ({ id: d.id, source: 'team', name: d.name, area: d.area, areaLabel: AREA_WORDS[d.area] ?? d.area, kind: d.kind, minutes: d.minutes, players: d.players, levels: levelsLine(d.levels) });
-const libRow = (d: { id: string; title: string; category: string | null; duration_min: number | null }): ChDrillRow => {
+const teamRow = (d: TeamDrillFull): ChDrillRow => ({ id: d.id, source: 'team', name: d.name, area: d.area, areaLabel: AREA_WORDS[d.area] ?? d.area, kind: d.kind, minutes: d.minutes, players: d.players, levels: levelsLine(d.levels), archived: !!d.archived_at });
+interface LibDrill {
+  id: string;
+  title: string;
+  category: string | null;
+  duration_min: number | null;
+  description?: string | null;
+}
+const libRow = (d: LibDrill): ChDrillRow => {
   const m = d.category ? LIBRARY_DRILL_KINDS[d.category] : undefined;
   return { id: d.id, source: 'lib', name: d.title, area: m?.area ?? null, areaLabel: m ? AREA_WORDS[m.area] : (d.category ?? 'Drill').replace(/_/g, ' '), kind: m?.kind ?? null, minutes: d.duration_min, players: null, levels: null };
 };
+/** A team drill with every field: the drill page, and the desk's detail beside the list. `usedIn` is read only by the drill page. */
+const teamDetail = (d: TeamDrillFull, usedIn: number | null = null): ChDrillDetail => ({ ...teamRow(d), setup: d.setup, goal: d.goal, equipment: d.equipment ?? [], scoring: d.scoring ?? [], tags: d.tags ?? [], mediaUrl: d.media_url, usedIn, archived: !!d.archived_at });
+const libDetail = (d: LibDrill): ChDrillDetail => ({ ...libRow(d), setup: d.description ?? '', goal: '', equipment: [], scoring: [], tags: [], mediaUrl: null, usedIn: null, archived: false });
+
+/**
+ * The plans that name a team drill, by id, counted by the database: each place a drill can sit (a Team block, a station, in
+ * the main or the rain layout) is one containment read of ids, and a plan that names it twice counts once. It read up to 500
+ * plan bodies before and searched their text (audit 1 Dec 2026).
+ */
+async function plansUsing(db: ReturnType<typeof practiceTables>, teamId: string, drillId: string): Promise<number | null> {
+  const drill = { drill: { src: 'team', id: drillId } };
+  const shapes = (['main', 'rain'] as const).flatMap((layout) => [
+    { variants: { [layout]: { blocks: [drill] } } },
+    { variants: { [layout]: { blocks: [{ stations: [drill] }] } } },
+  ]);
+  const reads = await Promise.all(shapes.map((shape) => fetchAllRowsResult<{ id: string }>((from, to) => db.from('golf_practice_plans').select('id').eq('team_id', teamId).contains('body', shape).order('id').range(from, to))));
+  const failed = reads.find((r) => r.error)?.error;
+  if (failed) {
+    log('drill usage', failed);
+    return null;
+  }
+  return new Set(reads.flatMap((r) => (r.data ?? []).map((p) => p.id))).size;
+}
 
 function missing(code?: string | null) {
   return isPracticeMissing(code ?? null);
@@ -48,11 +79,16 @@ function log(read: string, error: unknown) {
   chLogServer('practice.library', read, error, 'practice_plans');
 }
 
-export async function loadDrills(teamId: string): Promise<ChLibraryLoad<{ team: ChDrillRow[]; library: ChDrillRow[] }>> {
+/**
+ * Drills: the team's bank with the drills it archived (`archived`, each can be restored, RULES R8) and GolfHelm's library, each read whole a
+ * page at a time (audit 1 Dec 2026: the library stopped at 200 and the bank at PostgREST's 1,000, unsaid). Every row carries
+ * its fields, so the desk can show a drill beside the list without a second read.
+ */
+export async function loadDrills(teamId: string): Promise<ChLibraryLoad<{ team: ChDrillDetail[]; library: ChDrillDetail[] }>> {
   const sb = await createClient();
   const [team, lib] = await Promise.all([
-    practiceTables(sb).from('golf_team_drills').select(TEAM_COLUMNS).eq('team_id', teamId).is('archived_at', null).order('name'),
-    sb.from('golf_drills').select('id, title, category, duration_min').order('title').limit(200),
+    fetchAllRowsResult<TeamDrillFull>((from, to) => practiceTables(sb).from('golf_team_drills').select(TEAM_COLUMNS).eq('team_id', teamId).order('name').order('id').range(from, to) as unknown as PromiseLike<{ data: TeamDrillFull[] | null; error: { message: string; code?: string | null } | null }>),
+    fetchAllRowsResult<LibDrill>((from, to) => sb.from('golf_drills').select('id, title, category, duration_min, description').order('title').order('id').range(from, to)),
   ]);
   if (team.error) {
     if (missing(team.error.code)) return { status: 'unavailable' };
@@ -63,7 +99,9 @@ export async function loadDrills(teamId: string): Promise<ChLibraryLoad<{ team: 
     log('library drills', lib.error);
     return { status: 'failed' };
   }
-  return { status: 'ready', data: { team: ((team.data ?? []) as unknown as TeamDrillFull[]).map(teamRow), library: (lib.data ?? []).map(libRow) } };
+  const all = team.data ?? [];
+  // The archived ride in `team`, marked: the page lists them apart, under Archived.
+  return { status: 'ready', data: { team: all.map((d) => teamDetail(d)), library: (lib.data ?? []).map(libDetail) } };
 }
 
 export async function loadDrill(teamId: string, drillId: string): Promise<ChLibraryLoad<ChDrillDetail | null>> {
@@ -77,12 +115,8 @@ export async function loadDrill(teamId: string, drillId: string): Promise<ChLibr
   }
   if (team.data) {
     const d = team.data as unknown as TeamDrillFull;
-    // Counted from the plans themselves: a drill ref lives in the plan's body, and there's no index of them.
-    const used = await db.from('golf_practice_plans').select('body').eq('team_id', teamId).limit(500);
-    // "Used in" is left off when the plans don't read.
-    if (used.error) log('drill usage', used.error);
-    const usedIn = used.error ? null : ((used.data ?? []) as Array<{ body: unknown }>).filter((r) => JSON.stringify(r.body).includes(d.id)).length;
-    return { status: 'ready', data: { ...teamRow(d), setup: d.setup, goal: d.goal, equipment: d.equipment ?? [], scoring: d.scoring ?? [], tags: d.tags ?? [], mediaUrl: d.media_url, usedIn, archived: !!d.archived_at } };
+    // "Used in" is left off (null, never zero) when the plans don't read.
+    return { status: 'ready', data: teamDetail(d, await plansUsing(db, teamId, d.id)) };
   }
   const lib = await sb.from('golf_drills').select('id, title, category, duration_min, description').eq('id', drillId).maybeSingle();
   if (lib.error) {
@@ -90,7 +124,7 @@ export async function loadDrill(teamId: string, drillId: string): Promise<ChLibr
     return { status: 'failed' };
   }
   if (!lib.data) return { status: 'ready', data: null };
-  return { status: 'ready', data: { ...libRow(lib.data), setup: lib.data.description ?? '', goal: '', equipment: [], scoring: [], tags: [], mediaUrl: null, usedIn: null, archived: false } };
+  return { status: 'ready', data: libDetail(lib.data) };
 }
 
 export async function loadGroups(teamId: string): Promise<ChLibraryLoad<{ groups: ChPracticeGroup[]; roster: ChRosterRow[] }>> {

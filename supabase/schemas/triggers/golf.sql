@@ -273,3 +273,7 @@ CREATE CONSTRAINT TRIGGER "golf_tournaments_us_row" AFTER INSERT ON "public"."go
 CREATE OR REPLACE TRIGGER "golf_holes_tournament_freeze" BEFORE INSERT OR DELETE OR UPDATE ON "public"."golf_holes" FOR EACH ROW EXECUTE FUNCTION "helm_private"."guard_tournament_linked_holes"();
 
 CREATE OR REPLACE TRIGGER "golf_shots_tournament_freeze" BEFORE INSERT OR DELETE OR UPDATE ON "public"."golf_shots" FOR EACH ROW EXECUTE FUNCTION "helm_private"."guard_tournament_linked_holes"();
+||||||| 8abf37d709
+
+-- Practice (HELD 20261201100000): any publish or take-down clears a scheduled publish.
+CREATE OR REPLACE TRIGGER "golf_practice_plans_publish_at_clear" BEFORE UPDATE OF "published_version", "taken_down_at" ON "public"."golf_practice_plans" FOR EACH ROW EXECUTE FUNCTION "public"."golf_practice_plans_publish_at_clear"();
