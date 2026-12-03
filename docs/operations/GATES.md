@@ -82,6 +82,16 @@ the flags buy 10 to 20% for up to 2.5x the time. Two at once took the machine to
 critical pressure that day, which is why a type-check takes both slots. The
 same day a `next dev` server reached an 11 GB footprint: see "Dev servers".
 
+## A type-check with nothing to check
+
+`npm run typecheck:fast` (`scripts/typecheck-fast.mjs`) remembers the
+fingerprint of what tsgo reads (HEAD, every tracked change, untracked files,
+installed packages, Next's generated route types) after a clean run, and when a
+later call finds the same fingerprint it says so and exits 0 without starting
+tsgo. On 2026-12-03 one worktree ran it 80 times in a day, mostly minutes apart
+with nothing changed; each such run still loaded the whole program (2.7 GB).
+`HELM_TYPECHECK_FORCE=1` checks anyway.
+
 ## A new worktree's cache
 
 `tsconfig.tsbuildinfo` is listed in `.worktreeinclude`, so the workspace door
@@ -112,15 +122,28 @@ help, which is how one forgotten webpack server reached 11 GB. Switching one
 checkout between bundlers can fail its first compile while `.next` holds the
 other bundler's output; starting again works.
 
-`npm run dev` also lists the other `next dev` servers already running, with
-their checkouts, so an unused one can be stopped (`npm run dev:stop-idle`). It
-warns and never refuses: a Playwright run starts its own server.
+Before it starts, `npm run dev` stops this machine's dev servers that nobody
+has used for an hour (nothing under their `.next/` changed), and it does not
+start beside two dev servers in use: it names them and exits 1.
+`HELM_DEV_FORCE=1` starts it anyway. `npm run dev:stop-idle` lists idle
+servers on demand (`--apply` stops them).
 
-The Playwright suites (`playwright.clubhouse*.config.ts` and their workflows)
-still start `next dev --webpack` with `HELM_DEV_KEEP_ROUTES=1`, which keeps
-every compiled route in memory for the run; those servers are the 8 GB ones seen
-on 2026-12-03. Moving them to Turbopack is a separate change, because their
-pixel baselines come from webpack runs.
+The Clubhouse browser suites (`playwright.clubhouse*.config.ts`) and
+`scripts/screens/sweep.mjs --start-dev` start their own `next dev --webpack`
+with `HELM_DEV_KEEP_ROUTES=1`, which keeps every compiled route in memory: those
+were the 8-9 GB servers on 2026-12-03. Locally they refuse to start one
+(`scripts/lib/local-browser-guard.mjs`). Run them in CI, which has the same
+suites on `workflow_dispatch` (`gh workflow run clubhouse-quality.yml --ref
+<branch>`, `clubhouse-journeys.yml`), or point them at a server you already
+started (`CH_BASE=http://127.0.0.1:<port>`, or `--base` for the sweep).
+`HELM_LOCAL_BROWSER_SUITE=1` lets them start their own. CI is unaffected.
+
+## Stray processes
+
+A vitest, tsgo or Playwright process whose parent died keeps its memory and
+does nothing useful. `npm run dev:stop-idle` lists those that have run more than
+30 minutes with launchd as their parent (never the user's own Chrome), beside
+idle dev servers; `--apply` stops them.
 
 ## The build cache trims itself
 

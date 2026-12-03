@@ -8,6 +8,9 @@
  *   npm run dev -- -p 3100        so does an explicit -p / --port
  *   npm run dev -- -H 0.0.0.0     other next flags pass straight through
  *   npm run dev -- --webpack      webpack instead of Turbopack (the default since 2026-12-03)
+ *   HELM_DEV_FORCE=1 npm run dev  start even beside two dev servers in use (it refuses otherwise)
+ *
+ * Before it starts, it stops this machine's dev servers that nobody has used for an hour (scripts/dev-stop-idle.mjs).
  *
  * The chosen port is logged on the first line. If it is already taken (hash
  * collision with another worktree, or something else on the machine) the next
@@ -15,11 +18,12 @@
  * Playwright pins PORT=3000 itself, and `npm run ios:dev` reads the same
  * function (scripts/lib/dev-port.mjs).
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { devBundlerArgs, nextDevPids, otherServersWarning } from './lib/dev-memory.mjs';
+import { liveDevServers } from './dev-stop-idle.mjs';
+import { DEV_IDLE_MS, devBundlerArgs, otherServersWarning, planDevStart } from './lib/dev-memory.mjs';
 import { devPort, nextPort, PORT_MIN } from './lib/dev-port.mjs';
 
 const args = process.argv.slice(2);
@@ -62,17 +66,21 @@ if (!explicit) {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Other dev servers on this machine: each one can grow to several GB, so say which are already running (a warning, never
-// a refusal: a Playwright run or a second checkout may need one). Skipped in CI.
+// Other dev servers on this machine (scripts/lib/dev-memory.mjs): stop the ones idle for an hour, and do not start a third
+// beside two in use, since each is a 6-8 GB process. Skipped in CI.
 if (!process.env.CI) {
-  const ps = spawnSync('ps', ['-axo', 'pid=,etime=,command='], { encoding: 'utf8' });
-  const others = nextDevPids(ps.stdout ?? '', process.pid).map((pid) => {
-    const cwd = spawnSync('lsof', ['-a', '-p', String(pid), '-d', 'cwd', '-Fn'], { encoding: 'utf8' });
-    const line = String(cwd.stdout ?? '').split('\n').find((l) => l.startsWith('n'));
-    return { pid, cwd: line ? line.slice(1) : null };
-  });
-  const warning = otherServersWarning(others);
+  const plan = planDevStart(liveDevServers({ thresholdMs: DEV_IDLE_MS }), { force: process.env.HELM_DEV_FORCE === '1' });
+  for (const pid of plan.stop) {
+    try {
+      process.kill(pid, 'SIGTERM');
+      console.error(`[dev] stopped pid ${pid}: a dev server nobody has used for an hour`);
+    } catch {
+      /* gone already */
+    }
+  }
+  const warning = otherServersWarning(plan.busy, { refuse: plan.refuse });
   if (warning) console.error(warning);
+  if (plan.refuse) process.exit(1);
 }
 
 const child = spawn(resolve(ROOT, 'node_modules/.bin/next'), [...nextArgs, ...args], { cwd: ROOT, stdio: 'inherit', env: process.env });

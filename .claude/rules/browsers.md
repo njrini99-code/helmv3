@@ -35,7 +35,9 @@ doesn't name its tier is not evidence.
   (`playwright.clubhouse.config.ts`: Chromium and WebKit × motion on/off; the
   gate's phone project is WebKit). The motion gate (`motion-phone`) and the
   phone pixel diff (`pixels-phone`) are WebKit; the desktop pixel diff is
-  Chromium. The logged-out production lane
+  Chromium. Locally these suites do not start their own `next dev` (8-9 GB on
+  the 16 GB laptop): dispatch the workflow, or set `CH_BASE` to a server you
+  started (`docs/operations/GATES.md`, "Dev servers"). The logged-out production lane
   (`scripts/clubhouse/audit/prod-public.mjs`, nightly) is W on the iPhone 17 Pro
   preset, GET only.
 - **Claims:** "smooth", "60 fps", "native feel" and "passed on iPhone" need D
