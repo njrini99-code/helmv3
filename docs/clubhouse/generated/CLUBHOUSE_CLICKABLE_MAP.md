@@ -2227,9 +2227,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P013-221 218 `button` "More" (button)
 - CTL-P013-222 248 `Button` "{Open {first}’s reads|Ope…" (button, href) CH-13861
-- CTL-P013-223 337 `Link` "CoachHelm" (link, href)
-- CTL-P013-224 346 `IconButton` "Previous read" (button, onClick)
-- CTL-P013-225 347 `IconButton` "Next read" (button, onClick)
+- CTL-P013-223 336 `Link` "CoachHelm" (link, href)
+- CTL-P013-224 345 `IconButton` "Previous read" (button, onClick)
+- CTL-P013-225 346 `IconButton` "Next read" (button, onClick)
 
 ### `src/clubhouse/screens/coachhelm/read/actions.tsx`
 

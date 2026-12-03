@@ -59,8 +59,7 @@ Held items:     none
 - S8 failed states: the board's partial notice names verdicts and answers that did not
   load; the coach's All reads says the dismissed reads did not load (CH-13948) instead of
   "No reads yet"; a roster row whose reads did not load says so; one read says when its
-  trend cache or hole scores did not load (CH-13949, once the view carries
-  `failed.extras`).
+  trend cache or hole scores did not load (CH-13949, from `failed.extras`).
 
 ### Why
 

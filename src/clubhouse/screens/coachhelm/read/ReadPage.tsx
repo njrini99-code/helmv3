@@ -273,9 +273,8 @@ export function ReadPage({
   const measured = <Measured d={read} voice={voice} pictures={pictures} />;
   const moved = <Moved d={read} />;
   const cause = <Cause d={read} voice={voice} pictures={pictures} />;
-  // S8: the reads beside the rounds (the trend's round-by-round cache, each hole's score) that did not load. The view carries them
-  // once the loader passes them on (`failed.extras`); until then nothing is said, as before.
-  const extrasFailed = (data.failed as { extras?: ReadonlyArray<'cache' | 'holes'> }).extras ?? [];
+  // S8: the reads beside the rounds (the trend's round-by-round cache, each hole's score) that did not load (`failed.extras`).
+  const extrasFailed = data.failed.extras ?? [];
   const extrasNote =
     extrasFailed.length > 0 ? (
       <p className="ch-hr-p" role="status" data-ch-code="CH-13949">
