@@ -273,6 +273,7 @@ async function coachDiveRead(
     const shaped = shapeReadsLifecycle(drawn, flags.recheck, viewer, now);
     keep(new Map(drawn.map((i) => [i.id, i])));
     const ids = drawn.map((i) => i.id);
+    const readFailed = { verdicts: false, corrections: false };
     const [drills, assigned, declined, newest, rounds, plans, themes, focus, windowRounds] = await Promise.all([
       drillTextByInsight(supabase, drawn),
       assignedByInsight(supabase, ids),
@@ -285,6 +286,9 @@ async function coachDiveRead(
         supabase,
         shaped.kept.map((i) => i.id),
         flags.verdicts,
+        () => {
+          readFailed.verdicts = true;
+        },
       ),
       readWindowRounds(supabase, playerId, drawn.find((i) => i.id === opts.behind)?.evidence),
     ]);
@@ -326,7 +330,7 @@ async function coachDiveRead(
         }),
       );
     }
-    const missing = boardMissing({ drills: drills.error, assigned: assigned.error, declined: declined.error, newest: newest.error, tour: tour.error });
+    const missing = boardMissing({ drills: drills.error, assigned: assigned.error, declined: declined.error, newest: newest.error, tour: tour.error, verdicts: readFailed.verdicts });
     // Recorded only once the dive is sure to draw: a throw above ends in "didn't load", and nothing of it was seen.
     drew(list.map((d) => d.base.id));
     return {

@@ -982,7 +982,7 @@ describe('CoachHelm loaders', () => {
 
     it('130802 the team’s players only, each with their top insight and how many signals they have; the pulse without the signals item', async () => {
       const d = await loadCoachCoachHelm({ coachId: 'c1', teamId: 't1' });
-      expect(isCoachHelmEnabledForCoach).toHaveBeenCalledWith('c1');
+      expect(isCoachHelmEnabledForCoach).toHaveBeenCalledWith('c1', undefined, 't1');
       // Only this team's active members are asked for, and only their ids reach every insight read.
       expect(filter(seen[0]!, 'eq', 'team_id')).toBe('t1');
       expect(filter(seen[0]!, 'eq', 'status')).toBe('active');

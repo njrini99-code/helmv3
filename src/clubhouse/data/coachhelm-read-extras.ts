@@ -41,6 +41,7 @@ export async function loadReadExtras(input: { playerId: string; raw: EvidenceIns
       cache: (cache.error ? [] : (cache.data ?? [])) as unknown as ReadCacheRow[],
       holes: (holes.error ? [] : (holes.data ?? [])) as ReadHoleRow[],
       seasonSince: seasonStartDate(),
+      ...(cache.error || holes.error ? { failed: [...(cache.error ? (['cache'] as const) : []), ...(holes.error ? (['holes'] as const) : [])] } : {}),
     };
   } catch (err) {
     chLogServer('coachhelm.read', 'extras', err);

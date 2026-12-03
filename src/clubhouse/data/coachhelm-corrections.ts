@@ -28,7 +28,7 @@ export interface ChCorrectableRead {
  */
 export async function readCorrections(
   supabase: Supabase,
-  input: { role: 'coach' | 'player'; teamIds: readonly string[]; reads: readonly ChCorrectableRead[] },
+  input: { role: 'coach' | 'player'; teamIds: readonly string[]; reads: readonly ChCorrectableRead[]; /** Called when the read failed (not when it is off or the table is missing), so the board can say answers may be missing. */ onFail?: () => void },
 ): Promise<Map<string, ChCorrectionsInput> | null> {
   // HELM_COACHHELM_TEAMS canary: the flag is decided in the teams' scope, as the action decides it.
   if (!runWithCoachHelmTeams(input.teamIds, isCorrectionsEnabled) || input.reads.length === 0) return null;
@@ -47,6 +47,7 @@ export async function readCorrections(
     // vanish (audit sweep 2026-12-02). No corrections state is drawn at all instead.
     if (own.error) {
       chLogServer('coachhelm', 'corrections.read', new Error('own corrections read failed'), 'coachhelm');
+      input.onFail?.();
       return null;
     }
     // Newest first, so the first row per read is the answer that counts.
@@ -79,6 +80,7 @@ export async function readCorrections(
     return out;
   } catch (err) {
     chLogServer('coachhelm', 'corrections.read', err, 'coachhelm');
+    input.onFail?.();
     return null;
   }
 }

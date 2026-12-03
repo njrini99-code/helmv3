@@ -209,6 +209,7 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
   let patternsFailed = false;
   const newestRead = newestRounds(supabase, ids, earliestStaleFloor([...visible.rows, ...allReads]));
   const openRows = Promise.all([newestRead, tourRead]).then(([n, t]) => visible.rows.filter((r) => isOpenFinding(r, t.baseline, n.days.get(r.player_id) ?? null)));
+  const readFailed = { verdicts: false, corrections: false };
   const [drills, assigned, declined, newest, tourResult, patterns, focus, corrections, seasonRounds, sgSource, zone, team] = await Promise.all([
     drillTextByInsight(supabase, allReads),
     assignedByInsight(supabase, readIds),
@@ -218,8 +219,10 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
     teamPatternsOf(supabase, input.teamId, roster, openRows, () => {
       patternsFailed = true;
     }),
-    readFocusVerdicts(supabase, readIds, flags.verdicts),
-    readCorrections(supabase, { role: 'coach', teamIds: [input.teamId], reads: allReads.map((i) => ({ id: i.id, playerId: i.player_id })) }),
+    readFocusVerdicts(supabase, readIds, flags.verdicts, () => {
+      readFailed.verdicts = true;
+    }),
+    readCorrections(supabase, { role: 'coach', teamIds: [input.teamId], reads: allReads.map((i) => ({ id: i.id, playerId: i.player_id })), onFail: () => { readFailed.corrections = true; } }),
     roundsRead,
     sgSourceRead,
     zoneRead,
@@ -343,7 +346,7 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
     ),
   );
 
-  const missing = boardMissing({ drills: drills.error, assigned: assigned.error, declined: declined.error, newest: newest.error, tour: tourResult.error });
+  const missing = boardMissing({ drills: drills.error, assigned: assigned.error, declined: declined.error, newest: newest.error, tour: tourResult.error, verdicts: readFailed.verdicts, corrections: readFailed.corrections });
   return {
     off: null,
     team: { ...team, tourKnown: !!tour, baselineLabel: 'to Tour' },

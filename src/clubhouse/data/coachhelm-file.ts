@@ -36,6 +36,7 @@ const log = (where: string, err: unknown) => chLogServer('coachhelm.file', where
 
 /** The desktop rail: the team's active players, each with their top read, or the class year when there is none (CP-LNS-18). Only the reads the rail draws count as shown (CT0a). */
 export async function loadFileRoster(scope: ChCoachPlayerScope): Promise<ChFileRosterRow[] | null> {
+  let readsFailed = false;
   try {
     const supabase = await createClient();
     const now = new Date();
@@ -56,12 +57,20 @@ export async function loadFileRoster(scope: ChCoachPlayerScope): Promise<ChFileR
     }
     const tops = await topInsights(
       rows.map((r) => r.id),
-      { limit: 1, drawnLater: (shown) => Promise.resolve([...shown.values()].flatMap((list) => list.slice(0, 1).map((i) => i.id))) },
+      {
+        limit: 1,
+        drawnLater: (shown) => Promise.resolve([...shown.values()].flatMap((list) => list.slice(0, 1).map((i) => i.id))),
+        onFail: () => {
+          readsFailed = true;
+        },
+      },
     );
     return rows
       .map((r) => {
         const top = tops.get(r.id)?.[0];
-        return top ? { ...r, line: readTextFor(top, true).title } : r;
+        if (top) return { ...r, line: readTextFor(top, true).title };
+        // The read did not load: the line is the class year, and the row says the top read is missing, not that the player has none.
+        return readsFailed ? { ...r, readFailed: true as const } : r;
       })
       .sort((a, b) => a.name.localeCompare(b.name));
   } catch (err) {
@@ -254,7 +263,7 @@ export async function loadFileSgRounds(supabase: Supabase, input: { playerId: st
 }
 
 /** Reads the coach dismissed, for Undo on reload (S-FILE.undo 3). A player route never ships them. */
-async function loadFileDismissed(scope: ChCoachPlayerScope): Promise<ChFileCards['dismissed']> {
+async function loadFileDismissed(scope: ChCoachPlayerScope): Promise<ChFileCards['dismissed'] | null> {
   try {
     const supabase = await createClient();
     const { data, error } = await supabase.from('golf_coach_insights').select('id, title, lifecycle_state').eq('player_id', scope.playerId).eq('status', 'dismissed').order('updated_at', { ascending: false }).limit(30);
@@ -262,7 +271,8 @@ async function loadFileDismissed(scope: ChCoachPlayerScope): Promise<ChFileCards
     return (data ?? []).map((r) => ({ id: r.id, title: r.title ?? '', lifecycle: (r.lifecycle_state ?? 'detected') as ChHelmLifecycle }));
   } catch (err) {
     log('dismissed', err);
-    return [];
+    // Not an empty list: nothing was dismissed is a different thing from the dismissed reads did not load.
+    return null;
   }
 }
 
@@ -323,7 +333,7 @@ export async function loadCoachPlayerFile(input: { scope: ChCoachPlayerScope }):
     // CoachHelm reads (flag `coachhelm_reads_v1`, listed team): no "nothing found" or good-news card and no one-sentence root cause
     // here; the analyst's card above says where the strokes go. Nothing is deleted. The lens (the player's view) is unchanged.
     const coachList = readsOnForTeam(scope.teamId) ? hideForReadsTeam(load.data.list) : load.data.list;
-    const cards: ChFileCards = { ...coachCards(coachList, rows, load.data.cleared ?? []), featTeamBasis: basis, dismissed, sg: sg && st ? { ...sg, standing: st.window.label } : sg, plan, field: field ?? null, intent: intent ?? null, track: track ?? null };
+    const cards: ChFileCards = { ...coachCards(coachList, rows, load.data.cleared ?? []), featTeamBasis: basis, dismissed: dismissed ?? [], sg: sg && st ? { ...sg, standing: st.window.label } : sg, plan, field: field ?? null, intent: intent ?? null, track: track ?? null };
     const lensCards: ChFileCards | null = lens ? { ...playerCards(lens, rows), featTeamBasis: basis, sg: lensSg, plan, field: lensField ?? null } : null;
     const failed: ChPlayerFile['failed'] = {
       ...(sgRounds === null ? { sg: true as const } : {}),
@@ -331,6 +341,7 @@ export async function loadCoachPlayerFile(input: { scope: ChCoachPlayerScope }):
       ...(field === undefined ? { field: true as const } : {}),
       ...(intent === undefined ? { intent: true as const } : {}),
       ...(track === undefined ? { track: true as const } : {}),
+      ...(dismissed === null ? { dismissed: true as const } : {}),
     };
     return { status: 'ready', data: { head: scope.head, cards, lens: lensCards, failed, rounds: load.data.rounds ?? st?.rounds ?? null, roundsToGo: toGo, readOn: true, penalties } };
   } catch (err) {

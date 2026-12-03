@@ -213,6 +213,7 @@ async function playerDiveLoad(input: { playerId: string }, opts: { drawn?: (list
     const viewer = { role: 'player' } as const;
     const shaped = shapeReadsLifecycle(drawn, flags.recheck, viewer, now);
     keep(new Map(drawn.map((i) => [i.id, i])));
+    const readFailed = { verdicts: false, corrections: false };
     const [drills, assigned, newest, rounds, plans, themes, focus, corrections, windowRounds] = await Promise.all([
       drillTextByInsight(supabase, drawn),
       assignedByInsight(
@@ -228,9 +229,12 @@ async function playerDiveLoad(input: { playerId: string }, opts: { drawn?: (list
         supabase,
         shaped.kept.map((i) => i.id),
         flags.verdicts,
+        () => {
+          readFailed.verdicts = true;
+        },
       ),
       // The player's own Not this / Good read on their reads (coachhelm_corrections_v1; null with it off or the table missing).
-      readCorrections(supabase, { role: 'player', teamIds: team.teamId ? [team.teamId] : [], reads: shaped.kept.map((i) => ({ id: i.id, playerId })) }),
+      readCorrections(supabase, { role: 'player', teamIds: team.teamId ? [team.teamId] : [], reads: shaped.kept.map((i) => ({ id: i.id, playerId })), onFail: () => { readFailed.corrections = true; } }),
       readWindowRounds(supabase, playerId, drawn.find((i) => i.id === opts.behind)?.evidence),
     ]);
     const newestRound = newest.days.get(playerId) ?? null;
@@ -248,7 +252,7 @@ async function playerDiveLoad(input: { playerId: string }, opts: { drawn?: (list
       return toChDeepInsight(raw, base, { rounds: rounds ?? new Map(), ...(raw.id === opts.behind ? { windowRounds: windowRounds ?? [] } : {}), focusAreas: plans?.focusAreas ?? [], goals: plans?.goals ?? [], themes }, say, viewer.role);
     }));
     // A failed team read (or Tour read) leaves every read without its Tour comparison: the page says so, not "no comparison".
-    const missing = boardMissing({ drills: drills.error, assigned: assigned.error, newest: newest.error, tour: team.error || team.tourError });
+    const missing = boardMissing({ drills: drills.error, assigned: assigned.error, newest: newest.error, tour: team.error || team.tourError, verdicts: readFailed.verdicts, corrections: readFailed.corrections });
     return done(
       {
         status: 'ready',

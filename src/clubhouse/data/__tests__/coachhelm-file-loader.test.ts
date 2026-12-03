@@ -73,7 +73,7 @@ vi.mock('../coachhelm-player', () => ({ coachDiveCore: dive.coach, loadCoachPlay
 vi.mock('../coachhelm-standing', () => ({ loadPlayerStanding: vi.fn(async () => ({ status: 'failed' })), readStandingRows: vi.fn(async () => ({ ok: true, rows: [] })) }));
 vi.mock('../season', async (orig) => ({ ...(await orig<typeof import('../season')>()), loadTeamZone: vi.fn(async () => 'America/New_York') }));
 
-import { loadProposals, playerTeam, roundsToGo } from '../coachhelm';
+import { loadProposals, playerTeam, roundsToGo, topInsights } from '../coachhelm';
 import { loadCoachPlayerStanding } from '../coachhelm-player';
 import { loadPlayerStanding, readStandingRows } from '../coachhelm-standing';
 import { loadCoachPlayerFile, loadFileRoster, loadFileField, loadFileIntent, loadFilePlan, loadPlayerYourWeek } from '../coachhelm-file';
@@ -445,6 +445,27 @@ describe('audit sweep 2026-12-02: a failed read is not an empty answer', () => {
     if (load.status !== 'ready') throw new Error(`expected ready, got ${load.status}`);
     expect(load.data.proposals).toEqual({ list: [], error: true });
     expect(loadProposals).not.toHaveBeenCalled();
+  });
+
+  it('the file rail marks a row whose top read did not load, and leaves rows alone when it did (S8)', async () => {
+    db.tables.golf_team_members = { data: [{ player_id: 'p1', player: { id: 'p1', first_name: 'Eli', last_name: 'Stone', graduation_year: 2028 } }], error: null };
+    vi.mocked(topInsights).mockImplementationOnce(async (_ids: string[], opts?: { onFail?: () => void }) => {
+      opts?.onFail?.();
+      return new Map();
+    });
+    expect((await loadFileRoster(scope))?.[0]?.readFailed).toBe(true);
+    expect((await loadFileRoster(scope))?.[0]?.readFailed).toBeUndefined();
+  });
+
+  it('a dismissed-reads read that failed is said, not an empty Undo list (S8)', async () => {
+    db.tables.golf_coach_player_intent = { data: null, error: null };
+    db.tables.golf_player_focus_areas = { data: [], error: null };
+    db.tables.golf_coach_insights = { data: null, error: { message: 'down' } };
+    db.tables.golf_rounds = { data: [], error: null };
+    const load = await loadCoachPlayerFile({ scope });
+    if (load.status !== 'ready') throw new Error(`expected ready, got ${load.status}`);
+    expect(load.data.failed.dismissed).toBe(true);
+    expect(load.data.cards.dismissed).toEqual([]);
   });
 
   it('the file rail keeps a member whose player row could not be read, under a neutral name', async () => {

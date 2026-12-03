@@ -101,12 +101,17 @@ async function readThread(sb: Supabase, id: string): Promise<ThreadRead> {
     .eq('conversation_id', id)
     // The newest page, read newest first so a long chat keeps its latest turns under the row cap, then set oldest first.
     .order('created_at', { ascending: false })
-    .limit(MESSAGE_PAGE);
+    // One more than a page, to know whether there is anything older than the page that is drawn.
+    .limit(MESSAGE_PAGE + 1);
   if (msgs.error) {
     log('messages', msgs.error);
     return { kind: 'failed' };
   }
-  const rows = ((msgs.data ?? []) as MessageRow[]).reverse().map(
+  const newestFirst = (msgs.data ?? []) as MessageRow[];
+  const hasEarlier = newestFirst.length > MESSAGE_PAGE;
+  // The extra row is the oldest: it is not drawn, and the cursor for "Earlier messages" is the oldest row that is.
+  const page = hasEarlier ? newestFirst.slice(0, MESSAGE_PAGE) : newestFirst;
+  const rows = [...page].reverse().map(
     (row): ChatMessage => ({
       id: row.id,
       conversation_id: row.conversation_id,
@@ -121,7 +126,16 @@ async function readThread(sb: Supabase, id: string): Promise<ThreadRead> {
       ui_parts: Array.isArray(row.ui_parts) ? (row.ui_parts as unknown as Json[]) : null,
     }),
   );
-  return { kind: 'found', thread: { id: conv.data.id, title: conversationTitle(conv.data.title), messages: restoreUIMessages(rows, { steps: true }) } };
+  const oldest = rows[0];
+  return {
+    kind: 'found',
+    thread: {
+      id: conv.data.id,
+      title: conversationTitle(conv.data.title),
+      messages: restoreUIMessages(rows, { steps: true }),
+      earlier: hasEarlier && oldest ? { before: oldest.created_at } : null,
+    },
+  };
 }
 
 /**

@@ -26,7 +26,7 @@ type Params = { params: Promise<{ id: string }> };
 /** A title a coach typed: one line, trimmed, never empty, and not longer than History can show. */
 const Title = z
   .string()
-  .transform((t) => t.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim())
+  .transform((t) => Array.from(t, (c) => (c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 ? ' ' : c)).join('').replace(/\s+/g, ' ').trim())
   .pipe(z.string().min(1, 'A chat needs a name.').max(120, 'Keep the name under 120 characters.'));
 
 const PatchBody = z
