@@ -134,6 +134,16 @@ COMMENT ON INDEX "public"."golf_predictions_natural_key" IS 'Natural key for ups
 
 CREATE INDEX "golf_qualifier_round_courses_course_id_idx" ON "public"."golf_qualifier_round_courses" USING "btree" ("course_id");
 
+CREATE INDEX "golf_qualifier_entry_reasons_player_idx" ON "public"."golf_qualifier_entry_reasons" USING "btree" ("player_id");
+
+CREATE INDEX "golf_qualifier_entry_reasons_team_idx" ON "public"."golf_qualifier_entry_reasons" USING "btree" ("team_id");
+
+CREATE INDEX "golf_qualifier_score_corrections_player_idx" ON "public"."golf_qualifier_score_corrections" USING "btree" ("player_id");
+
+CREATE INDEX "golf_qualifier_score_corrections_slot_idx" ON "public"."golf_qualifier_score_corrections" USING "btree" ("qualifier_id", "player_id", "round_number", "corrected_at" DESC);
+
+CREATE INDEX "golf_qualifier_score_corrections_team_idx" ON "public"."golf_qualifier_score_corrections" USING "btree" ("team_id");
+
 CREATE INDEX "golf_qualifier_selections_player_idx" ON "public"."golf_qualifier_selections" USING "btree" ("player_id");
 
 CREATE INDEX "golf_qualifier_selections_selected_by_user_id_idx" ON "public"."golf_qualifier_selections" USING "btree" ("selected_by_user_id");

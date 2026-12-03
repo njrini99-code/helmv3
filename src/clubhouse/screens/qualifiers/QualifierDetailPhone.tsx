@@ -1,6 +1,7 @@
 'use client';
 
 import { ChartColumn, Ellipsis, Flag, Lock, LockOpen, MessageSquare, Pencil, Users } from 'lucide-react';
+import { ENTRY_OUT_LABEL } from '@/lib/golf/qualifier-adjustments';
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { ChQDetailCore, ChQDetailSecondary } from '../../data/qualifiers';
 import { Button } from '../../ui/Button';
@@ -446,6 +447,24 @@ function Board({
               </span>
               <span className="ch-qf-dash">—</span>
               <span className="ch-qfm-lb__thru ch-num">0/{data.numRounds}</span>
+            </div>
+          </li>
+        ))}
+        {/* Out of the field (Q10, Q11): below it, with their rounds and no place. */}
+        {(b.out ?? []).map((r) => (
+          <li key={r.playerId}>
+            <div className={'ch-qfm-lb__row is-static is-none' + (r.playerId === data.viewerPlayerId ? ' is-me' : '')}>
+              <Pos position={null} tied={false} move={null} />
+              <span className="ch-qfm-lb__n">
+                <b>
+                  <span className="ch-qfm-lb__nm">{r.name}</span>
+                </b>
+                <span className="ch-qfm-lb__sub">{r.out ? ENTRY_OUT_LABEL[r.out].label : ''}</span>
+              </span>
+              <span className="ch-qf-dash">—</span>
+              <span className="ch-qfm-lb__thru ch-num">
+                {r.played}/{data.numRounds}
+              </span>
             </div>
           </li>
         ))}

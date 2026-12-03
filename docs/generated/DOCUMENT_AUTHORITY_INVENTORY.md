@@ -468,6 +468,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/clubhouse/pages/P007-messages/changes/2026-11-15-phone-audit-overlays.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-11-15-phone-audit-overlays.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-11-25-chunk-audit-marker.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-02-qualifiers-audit-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-15-phone-audit-overlays.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-25-chunk-audit-marker.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-11-15-phone-audit-overlays.md` | current | - | - | - | - |
@@ -1853,6 +1854,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P009-qualifiers/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P009-qualifiers/DESIGN.md` | current | - | - | - | 1 |
+| `docs/clubhouse/pages/P009-qualifiers/RULES.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/VERIFY.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/WIRING.md` | current | - | - | - | 1 |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-10-22-look-and-feel-pass.md` | current | - | - | - | - |

@@ -1635,6 +1635,18 @@ CREATE TABLE IF NOT EXISTS "public"."golf_qualifier_entries" (
 
 ALTER TABLE "public"."golf_qualifier_entries" OWNER TO "postgres";
 
+CREATE TABLE IF NOT EXISTS "public"."golf_qualifier_entry_reasons" (
+    "qualifier_id" "uuid" NOT NULL,
+    "player_id" "uuid" NOT NULL,
+    "team_id" "uuid" NOT NULL,
+    "status" "text" NOT NULL,
+    "reason" "text" NOT NULL,
+    "set_by" "uuid",
+    "set_at" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+ALTER TABLE "public"."golf_qualifier_entry_reasons" OWNER TO "postgres";
+
 CREATE TABLE IF NOT EXISTS "public"."golf_qualifier_round_courses" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "qualifier_id" "uuid" NOT NULL,
@@ -1646,6 +1658,22 @@ CREATE TABLE IF NOT EXISTS "public"."golf_qualifier_round_courses" (
 );
 
 ALTER TABLE "public"."golf_qualifier_round_courses" OWNER TO "postgres";
+
+CREATE TABLE IF NOT EXISTS "public"."golf_qualifier_score_corrections" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "qualifier_id" "uuid" NOT NULL,
+    "team_id" "uuid" NOT NULL,
+    "player_id" "uuid" NOT NULL,
+    "round_number" integer NOT NULL,
+    "previous_total" integer,
+    "total_score" integer NOT NULL,
+    "score_to_par" integer NOT NULL,
+    "note" "text" NOT NULL,
+    "corrected_by" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "corrected_at" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+ALTER TABLE "public"."golf_qualifier_score_corrections" OWNER TO "postgres";
 
 CREATE TABLE IF NOT EXISTS "public"."golf_qualifier_selections" (
     "qualifier_id" "uuid" NOT NULL,

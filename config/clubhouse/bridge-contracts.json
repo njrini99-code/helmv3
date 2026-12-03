@@ -11513,6 +11513,50 @@
     "catalog": "docs/clubhouse/catalog/qualifiers.md"
   },
   {
+    "id": 90636,
+    "page": "P009",
+    "category": 6,
+    "item": 36,
+    "name": "REOPENING_THE_SQUAD_FAILS",
+    "chCode": "CH-09011",
+    "meaning": "Reopening the squad fails",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/qualifiers.md"
+  },
+  {
+    "id": 90637,
+    "page": "P009",
+    "category": 6,
+    "item": 37,
+    "name": "THE_SQUAD_IS_REOPENED_BUT_TELLING_THE",
+    "chCode": "CH-09012",
+    "meaning": "The squad is reopened but telling the players failed",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/qualifiers.md"
+  },
+  {
+    "id": 90638,
+    "page": "P009",
+    "category": 6,
+    "item": 38,
+    "name": "CORRECTING_A_SCORE_WITHDRAWING_OR_DISQUALIFYING_A",
+    "chCode": "CH-09013",
+    "meaning": "Correcting a score, withdrawing or disqualifying a player, or putting one back fails",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/qualifiers.md"
+  },
+  {
+    "id": 90639,
+    "page": "P009",
+    "category": 6,
+    "item": 39,
+    "name": "A_SCORE_IS_CORRECTED_BUT_THE_PLAYER",
+    "chCode": "CH-09014",
+    "meaning": "A score is corrected but the player was not told",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/qualifiers.md"
+  },
+  {
     "id": 90680,
     "page": "P009",
     "category": 6,
@@ -11930,6 +11974,17 @@
     "name": "CONFIRM_THE_SQUAD",
     "chCode": "CH-09505",
     "meaning": "Confirm the squad",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/qualifiers.md"
+  },
+  {
+    "id": 91105,
+    "page": "P009",
+    "category": 11,
+    "item": 5,
+    "name": "REOPEN_THE_SQUAD",
+    "chCode": "CH-09506",
+    "meaning": "Reopen the squad",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/qualifiers.md"
   },

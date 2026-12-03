@@ -67,7 +67,8 @@ function fakeSupabase(opts: { selections: Row[] | { error: string }; picks?: num
     };
     return q;
   };
-  return { sb: { from } as never, writes };
+  // The adjustment reads (corrections, staff names) as before their migration is applied.
+  return { sb: { from, rpc: async () => ({ data: null, error: { code: 'PGRST202', message: 'function not found (migration held)' } }) } as never, writes };
 }
 
 beforeEach(() => {

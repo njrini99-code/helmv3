@@ -18,7 +18,7 @@ export function ExportStandings({
   size = 'sm',
 }: {
   name: string;
-  board: Pick<ChQBoard, 'rows' | 'unscored'>;
+  board: Pick<ChQBoard, 'rows' | 'unscored' | 'out'>;
   numRounds: number;
   label?: string;
   variant?: 'ghost' | 'secondary';
