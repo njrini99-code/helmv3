@@ -3731,8 +3731,8 @@ describe('Qualifiers · this file', () => {
   it('92401 every catalog row of kinds 0 to 5 that is not marked preview is named by a test here, and so is every Bridge ID this page proves', () => {
     const root = process.cwd();
     const read = (file: string) => readFileSync(join(root, file), 'utf8');
-    // The exports (F-02), the tie rule (F-04) and configurable qualifying (F-06) are proved in their own files.
-    const own = ['src/clubhouse/__tests__/qualifiers.test.tsx', 'src/clubhouse/__tests__/exports.test.tsx', 'src/clubhouse/__tests__/qualifier-ties.test.tsx', 'src/clubhouse/__tests__/qualifier-f06.test.tsx']
+    // The exports (F-02), the tie rule (F-04), configurable qualifying (F-06) and reopening the squad or adjusting a player are proved in their own files.
+    const own = ['src/clubhouse/__tests__/qualifiers.test.tsx', 'src/clubhouse/__tests__/exports.test.tsx', 'src/clubhouse/__tests__/qualifier-ties.test.tsx', 'src/clubhouse/__tests__/qualifier-f06.test.tsx', 'src/clubhouse/__tests__/qualifier-adjust-outcomes.test.tsx']
       .filter((f) => existsSync(join(root, f)))
       .map(read)
       .join('\n');
