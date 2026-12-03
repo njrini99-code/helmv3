@@ -1341,8 +1341,8 @@ export async function loadPlayerTournaments(ctx: TourCtx, eventId: string | null
               // Whether this player is in the lineup is the reveal (golf_tournament_my_lineup, held 20261024100300).
               reveal,
               trip: null,
-              // Teammates' results and the team's are held file 4's too: only the player's own line is drawn.
-              results: { visible: false, reason: open.status === 'complete' ? null : 'not_final' },
+              // No team result: it needs the round lineups and the field's scores, which RLS keeps the coach's (20261024100100;
+              // held file 4 would widen them), so the page draws only the player's own line and names no team section.
               sharedNotes: shared,
               card,
               reflection: reflection?.ok ? { state: reflection.value ? 'saved' : 'unwritten', body: reflection.value?.body ?? '', updatedAt: reflection.value?.updated_at ?? null } : null,

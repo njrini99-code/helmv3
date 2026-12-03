@@ -39,6 +39,11 @@ export interface ChShellData {
   /** golf_tournaments_v1 is on (P016): the Tournaments nav entry and its routes. Set by the dashboard layout, server side. */
   tournaments?: boolean;
   /**
+   * The signed-in account is the shared golf demo coach (`user_metadata.is_demo`, which the demo gate stamps, or the demo
+   * email): the frame mounts the demo's pricing nudge for this session only. Set by the dashboard layout, server side.
+   */
+  demo?: boolean;
+  /**
    * P-10: `class_awareness_v1` is on. Read once with the shell and handed to the client by context (useClassAwareness),
    * because the flag registry is server-only. Off or absent: no class RPC is called anywhere and no column is sent.
    */

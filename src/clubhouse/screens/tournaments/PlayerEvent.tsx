@@ -423,11 +423,9 @@ function EventPage({ data, ev, phone }: { data: ChTourPlayerData; ev: ChTourPlay
           </Section>
         )}
         <Reflection ev={ev} started={started} error={!!data.errors.reflection} />
-        <Section id="ch-tour-pl-results" title="Team results" meta="Where the team finished">
-          <p className="ch-tour-pl-quiet" data-ch-code="CH-16393">
-            {ev.results.reason === 'not_final' ? 'Team scores show here once every round is final.' : 'Your own scores are above. The team’s result is on your coach’s page for now.'}
-          </p>
-        </Section>
+        {/* No "Team results" here (retired 3 Dec 2026, catalog/tournaments.md): the team's result is worked out from the
+            round lineups and the field's scores, which only a coach reads (D-85), so the player's page names no section it
+            can never fill. */}
       </div>
     </TourMain>
   );

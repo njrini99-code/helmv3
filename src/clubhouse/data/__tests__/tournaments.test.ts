@@ -94,20 +94,28 @@ describe('Tournaments loaders with the tables in place', () => {
     expect(load.data.errors).toEqual({});
   });
 
+  const playerTables: Record<string, Result> = {
+    golf_teams: team,
+    golf_team_members: { data: [{ player_id: 'me', status: 'active', availability: 'available' }], error: null },
+    golf_tournaments: { data: [{ id: 't1', team_id: 'team', name: 'Oakmont', start_date: '2026-10-05', end_date: '2026-10-07', course_id: null, format: '5c4', players_per_team: 5, counting: 4, holes_per_round: 18, rounds_count: 1, event_kind: 'regular', tiebreak: 'ties_stand', field_size: null, line_kind: null, line_value: null, substitutions: false, lock_minutes: 10, lineup_locked_at: null, lineup_published_at: null, official_at: null, results_url: null, host: null, created_by: null, created_at: '', updated_at: '', version: 1 }], error: null },
+  };
+
   it('a player’s loader never reads entries, round lineups or the field (D-85)', async () => {
     const calls: string[] = [];
-    const sb = client(
-      {
-        golf_teams: team,
-        golf_team_members: { data: [{ player_id: 'me', status: 'active', availability: 'available' }], error: null },
-        golf_tournaments: { data: [{ id: 't1', team_id: 'team', name: 'Oakmont', start_date: '2026-10-05', end_date: '2026-10-07', course_id: null, format: '5c4', players_per_team: 5, counting: 4, holes_per_round: 18, rounds_count: 1, event_kind: 'regular', tiebreak: 'ties_stand', field_size: null, line_kind: null, line_value: null, substitutions: false, lock_minutes: 10, lineup_locked_at: null, lineup_published_at: null, official_at: null, results_url: null, host: null, created_by: null, created_at: '', updated_at: '', version: 1 }], error: null },
-      },
-      calls,
-    );
+    const sb = client(playerTables, calls);
     const load = await loadPlayerTournaments(ctx(sb, 'player'), null);
     expect(load.kind).toBe('ready');
     expect(calls).not.toContain('golf_tournament_entries');
     expect(calls).not.toContain('golf_tournament_round_lineups');
     expect(calls).not.toContain('golf_tournament_field_teams');
+  });
+
+  it('a player’s event carries no team result and nothing promising one (CH-16393 retired: the page has no Team results)', async () => {
+    const load = await loadPlayerTournaments(ctx(client({ ...playerTables, 'rpc:golf_tournament_my_lineup': { data: null, error: null } }), 'player'), 't1');
+    expect(load.kind).toBe('ready');
+    if (load.kind !== 'ready') return;
+    expect(load.data.event?.event.team).toEqual({ rounds: [], result: null });
+    expect(load.data.event?.event.field).toBeNull();
+    expect(load.data.event).not.toHaveProperty('results');
   });
 });
