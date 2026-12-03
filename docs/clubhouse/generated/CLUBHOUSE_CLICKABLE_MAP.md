@@ -1900,8 +1900,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/EarlierMessages.tsx`
 
-- CTL-P013-305 41 `Button` "Try again" (button, onClick) CH-13947
-- CTL-P013-306 46 `Button` "{Loading earlier messag…" (button, onClick) CH-13947
+- CTL-P013-305 51 `Button` "Try again" (button, onClick) CH-13947
+- CTL-P013-306 56 `Button` "{Loading earlier messag…" (button, onClick) CH-13947
 
 ### `src/clubhouse/screens/coachhelm/chat/Evidence.tsx`
 
@@ -2814,15 +2814,15 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P016-145 55 `Button` "{confirm}" (button, onClick)
 - CTL-P016-146 126 `Button` "Cancel" (button, onClick)
 - CTL-P016-147 129 `Button` "Swap player" (button, onClick)
-- CTL-P016-148 210 `Button` "Cancel" (button, onClick)
-- CTL-P016-149 213 `Button` "Save the field" (button, onClick)
-- CTL-P016-150 236 `input` "Tied" (type=checkbox)
-- CTL-P016-151 257 `input` "Tied" (type=checkbox)
-- CTL-P016-152 259 `Button` "Remove" (button, onClick)
-- CTL-P016-153 265 `Button` "Add a team" (button, onClick)
-- CTL-P016-154 268 `button` "Save the field" (button)
-- CTL-P016-155 304 `Button` "Reopen results" (button, onClick)
-- CTL-P016-156 308 `Button` "Mark official" (button, onClick)
+- CTL-P016-148 224 `Button` "Cancel" (button, onClick)
+- CTL-P016-149 227 `Button` "Save the field" (button, onClick)
+- CTL-P016-150 250 `input` "Tied" (type=checkbox)
+- CTL-P016-151 271 `input` "Tied" (type=checkbox)
+- CTL-P016-152 273 `Button` "Remove" (button, onClick)
+- CTL-P016-153 279 `Button` "Add a team" (button, onClick)
+- CTL-P016-154 282 `button` "Save the field" (button)
+- CTL-P016-155 318 `Button` "Reopen results" (button, onClick)
+- CTL-P016-156 322 `Button` "Mark official" (button, onClick)
 
 ### `src/clubhouse/screens/tournaments/track-actions.tsx`
 
