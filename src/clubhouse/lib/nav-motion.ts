@@ -312,6 +312,43 @@ export interface ChUnder {
  * pointer-events (shell.css), not `inert`: focus can still move to the page's title and VoiceOver still reads it.
  */
 export const CH_ARRIVING = 'data-ch-arriving';
+
+/** Whether a tapped push or pop is still bringing a page in (CH_ARRIVING on it). */
+export function chArriving(doc: Document = document): boolean {
+  return doc.querySelector(`[${CH_ARRIVING}]`) != null;
+}
+
+/**
+ * Runs `run` once no page is arriving (motion audit 2026-12-03, S2/B4): background work a mount starts (a prefetch, a
+ * warm cache, an idle preload) waits out the push's 520 ms so the main thread is free while the page moves, instead of
+ * landing a long task in its frames. Visible work never goes through here: what the page shows renders as before. At
+ * once when nothing is arriving; otherwise when the mark clears (an attribute observer, no polling), or after two
+ * pushes' length if the arriving page went away still marked. Returns a cancel.
+ */
+export function chAfterArrival(run: () => void): () => void {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined' || !chArriving()) {
+    run();
+    return () => {};
+  }
+  let over = false;
+  const stop = () => {
+    over = true;
+    watch.disconnect();
+    window.clearTimeout(timer);
+  };
+  const go = () => {
+    if (over) return;
+    stop();
+    run();
+  };
+  const watch = new MutationObserver(() => {
+    if (!chArriving()) go();
+  });
+  watch.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: [CH_ARRIVING] });
+  const timer = window.setTimeout(go, CH_PUSH_MS * 2);
+  return stop;
+}
+
 const unders: ChUnder[] = [];
 const UNDERS_MAX = 4;
 let held: { layer: HTMLElement; from: string } | null = null;

@@ -32,6 +32,7 @@ import { chLiveY, takeSheetFling, useSheetDrag } from '../lib/sheet-drag';
 import { useAfterPaint } from '../lib/use-painted';
 import { CH_DUR, CH_EASE_IOS, CH_EASE_OUT, CH_EASE_SHEET, chFade, chSpring, chSpringCurve } from '../lib/motion';
 import { chMenuMotion } from '../lib/menu-motion';
+import { chAfterArrival } from '../lib/nav-motion';
 import { useChMotionMode, useChReducedMotion } from '../lib/reduced-motion';
 import { useChPhone } from '../lib/use-phone';
 import { useSectionSwitch } from './section-switch';
@@ -238,12 +239,18 @@ export function Bell() {
           // The open reads it again and reports a failure there.
         });
     };
+    // Never while a page is arriving (S2/B4): the feed's read waits for the push to land.
+    let after = () => {};
+    const go = () => {
+      after = chAfterArrival(run);
+    };
     const idle = typeof window.requestIdleCallback === 'function';
-    const handle = idle ? window.requestIdleCallback(run, { timeout: 3000 }) : window.setTimeout(run, 1500);
+    const handle = idle ? window.requestIdleCallback(go, { timeout: 3000 }) : window.setTimeout(go, 1500);
     return () => {
       live = false;
       if (idle) window.cancelIdleCallback(handle);
       else window.clearTimeout(handle);
+      after();
     };
   }, [phone]);
 
