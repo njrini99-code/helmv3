@@ -227,13 +227,13 @@ END $$;
 -- Catalog assertions on the MIGRATED state
 -- ============================================================================
 SELECT is(
-  (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_holes'),
+  (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_holes' AND permissive = 'PERMISSIVE'),
   4,
   'golf_holes has exactly four policies after consolidation'
 );
 
 SELECT is(
-  (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_shots'),
+  (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_shots' AND permissive = 'PERMISSIVE'),
   5,
   'golf_shots has four consolidated policies plus admin_read_all'
 );
@@ -314,7 +314,7 @@ SELECT is(
   'rows=0', 'admin has no read access to holes');
 SELECT is(
   (SELECT res FROM m_new WHERE persona = 'head' AND rnd = 'personal' AND op = 'sel_holes'),
-  'rows=0', 'a coach cannot read a personal round with no team');
+  'rows=1', 'the team''s coach reads a member''s round with no team (owner decision 2026-12-02, held 20261202120200)');
 SELECT isnt(
   (SELECT res FROM m_new WHERE persona = 'anon' AND rnd = 'team' AND op = 'sel_holes'),
   'rows=1', 'anon never sees a hole');
@@ -494,19 +494,23 @@ CREATE POLICY golf_shots_update_team ON public.golf_shots FOR UPDATE TO authenti
 CREATE TEMP TABLE m_old AS SELECT * FROM pg_temp.run_matrix();
 
 SELECT is(
-  (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_holes'),
+  (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_holes' AND permissive = 'PERMISSIVE'),
   9,
   'oracle sanity: the old golf_holes policy set (9) is back in place'
 );
 
+-- One cell changes on purpose (owner decision 2026-12-02, held 20261202120200 change 3): the team's coaches now read the
+-- holes and shots of a member's round with no team. The old policies are the oracle for everything else.
 SELECT is_empty(
-  $$SELECT * FROM m_new EXCEPT SELECT * FROM m_old$$,
-  'no cell is allowed after the migration that the old policies denied'
+  $$SELECT * FROM m_new WHERE NOT (persona IN ('head', 'assistant') AND rnd = 'personal' AND op LIKE 'sel\_%')
+    EXCEPT SELECT * FROM m_old$$,
+  'no cell is allowed after the migration that the old policies denied (but the coach''s read of a member''s no-team round)'
 );
 
 SELECT is_empty(
-  $$SELECT * FROM m_old EXCEPT SELECT * FROM m_new$$,
-  'no cell is denied after the migration that the old policies allowed'
+  $$SELECT * FROM m_old WHERE NOT (persona IN ('head', 'assistant') AND rnd = 'personal' AND op LIKE 'sel\_%')
+    EXCEPT SELECT * FROM m_new$$,
+  'no cell is denied after the migration that the old policies allowed (but the coach''s read of a member''s no-team round)'
 );
 
 SELECT * FROM finish();

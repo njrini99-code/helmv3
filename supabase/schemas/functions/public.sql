@@ -644,7 +644,7 @@ BEGIN
                     WHEN pen_dist_yards<=50 THEN 'around_green'
                     ELSE 'approach' END
              WHEN shot_type='putting' THEN 'putting'
-             WHEN shot_type='tee' THEN 'off_tee'
+             WHEN shot_type='tee' THEN (CASE WHEN par=3 THEN 'approach' ELSE 'off_tee' END)
              WHEN shot_type='around_green' THEN 'around_green'
              ELSE 'approach' END AS category,
       CASE WHEN is_penalty THEN 0 ELSE sg_expected_strokes(lie_before_norm,dist_before_yards,v_scale) END AS exp_before,
@@ -5767,7 +5767,17 @@ CREATE OR REPLACE FUNCTION "public"."golf_readable_round_ids"() RETURNS SETOF "u
           JOIN public.golf_players gp ON gp.id = gtm.player_id
           WHERE gp.user_id = (SELECT auth.uid())
             AND gtm.status = 'active'::public.team_member_status
-        );
+        )
+     OR (gr.team_id IS NULL
+         AND gr.player_id IN (
+          SELECT gtm.player_id
+          FROM public.golf_team_members gtm
+          JOIN public.golf_team_coach_staff gtcs ON gtcs.team_id = gtm.team_id
+          JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
+          WHERE gc.user_id = (SELECT auth.uid())
+            AND gtm.status IN ('active'::public.team_member_status,
+                               'inactive'::public.team_member_status)
+        ));
 $$;
 
 ALTER FUNCTION "public"."golf_readable_round_ids"() OWNER TO "postgres";
@@ -8273,7 +8283,7 @@ BEGIN
                       WHEN pen_dist_yards<=50 THEN 'around_green'
                       ELSE 'approach' END
                WHEN shot_type='putting' THEN 'putting'
-               WHEN shot_type='tee' THEN 'off_tee'
+               WHEN shot_type='tee' THEN (CASE WHEN par=3 THEN 'approach' ELSE 'off_tee' END)
                WHEN shot_type='around_green' THEN 'around_green'
                ELSE 'approach' END AS category,
         CASE WHEN is_penalty THEN 0 ELSE sg_expected_strokes(lie_before_norm,dist_before_yards,v_scale) END AS exp_before,
@@ -12845,7 +12855,7 @@ BEGIN
     JOIN public.golf_team_coach_staff gtcs ON gtcs.team_id = gtm.team_id
     JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
     WHERE gtm.player_id = p_player_id
-      AND gtm.status = 'active'::team_member_status
+      AND gtm.status IN ('active'::team_member_status, 'inactive'::team_member_status)
       AND gc.user_id = p_user_id
   );
 END
