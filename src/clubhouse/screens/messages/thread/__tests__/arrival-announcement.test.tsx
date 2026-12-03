@@ -8,7 +8,7 @@ import type { ChConv, ChMsg, ChThreadItem } from '../../model';
 
 /**
  * Bug (Messages tab scout, 2026-12-03): the whole scroller was `aria-live`, so a screen reader could read the thread aloud
- * as it loaded in place of the skeleton. Now the scroller is not live, and a polite status says only a message someone else
+ * as it loaded in place of the skeleton. Now the scroller is not live, and a polite log says only a message someone else
  * sends while the thread is open, once.
  */
 const msg = (id: string, over: Partial<ChMsg> = {}): ChMsg => ({
@@ -42,7 +42,7 @@ function Harness({ api, c = conv }: { api: ChMessagesApi; c?: ChConv }) {
   );
 }
 
-const status = (root: HTMLElement) => root.querySelector('[role="status"]') as HTMLElement;
+const status = (root: HTMLElement) => root.querySelector('.ch-sr-only[role="log"]') as HTMLElement;
 
 beforeEach(() => {
   HTMLElement.prototype.animate = (() => ({ cancel: () => {}, finish: () => {}, pause: () => {}, play: () => {}, finished: Promise.resolve(), onfinish: null })) as never;
@@ -50,12 +50,15 @@ beforeEach(() => {
 });
 
 describe('the open thread announces arrivals, not the thread', () => {
-  it('the scroller is not a live region; the polite status is there from the start, empty', () => {
+  it('the scroller is not a live region; the log (implicitly polite) is there from the start, empty', () => {
     const { container } = render(<Harness api={apiOf([], true)} />);
     const scroller = container.querySelector('.ch-ms-thread') as HTMLElement;
     expect(scroller.hasAttribute('aria-live')).toBe(false);
     expect(scroller.getAttribute('role')).toBeNull();
-    expect(status(container).getAttribute('aria-live')).toBe('polite');
+    expect(status(container)).not.toBeNull();
+    // Polite by its role: nothing makes it assertive, and it is the only live region in the thread.
+    expect(status(container).hasAttribute('aria-live')).toBe(false);
+    expect(container.querySelectorAll('[aria-live], [role="status"], [role="alert"], [role="log"]')).toHaveLength(1);
     expect(status(container).textContent).toBe('');
     // use-thread-anchor observes the scroller's first child: it stays the list.
     expect(scroller.firstElementChild?.className).toContain('ch-ms-msgs');

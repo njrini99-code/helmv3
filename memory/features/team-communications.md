@@ -917,7 +917,7 @@ keyboard review are in `docs/clubhouse/PREMIUM_AUDIT.md`.
 
 ## Messages redesign (always on)
 
-<!-- schema-drift-absent: golf_messages_redesign_v1, golf_conversation_pins, golf_pin_conversation, golf_reorder_conversation_pins -->
+<!-- schema-drift-absent: golf_messages_redesign_v1 -->
 The redesigned Clubhouse Messages is the only Messages. `MessagesScreen.tsx`
 always wraps the screen in `data-ch-ms-v2`, which scopes the redesign's rules,
 and `Messages.tsx` always runs the row mute read (`useRowMutes(…, true)`) and

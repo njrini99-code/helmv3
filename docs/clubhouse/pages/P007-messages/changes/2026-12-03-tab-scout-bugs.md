@@ -28,7 +28,7 @@ Held items: MSG-1 (an outbox or automatic resend) stays the owner's decision
   never overlap.
 - `thread/ThreadScroller.tsx`, `thread/use-arrival-announcement.ts`: the
   scroller is no longer a live region, so opening a thread or switching
-  conversations reads nothing aloud. A polite status after the list says only a
+  conversations reads nothing aloud. A polite log (`role="log"`) after the list says only a
   message someone else sends while the thread is open ("Eli Brandt: Bus at 6"),
   once (CH-7601).
 - `thread/PhoneThread.tsx`: removed the message-actions `Modal` fixed at

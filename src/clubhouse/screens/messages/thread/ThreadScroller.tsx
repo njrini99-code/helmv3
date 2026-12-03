@@ -52,7 +52,7 @@ export function ThreadScroller({
         ref={scroller}
         // CH-7601: a message that arrives or is sent eases in at the end of the thread. The scroller is not a live region:
         // made one, a screen reader could read the whole thread as it loaded in place of the skeleton, and again on a switch. Only a
-        // message someone else sends while the thread is open is said, once, by the polite status below (use-arrival-announcement.ts).
+        // message someone else sends while the thread is open is said, once, by the log below (use-arrival-announcement.ts).
       >
         <div className="ch-ms-msgs" ref={reveal}>
           {api.msgsStale && (
@@ -111,8 +111,9 @@ export function ThreadScroller({
             renderTyping()
           )}
         </div>
-        {/* After the list: use-thread-anchor observes the scroller's first child, which must stay `.ch-ms-msgs`. */}
-        <span className="ch-sr-only" role="status" aria-live="polite">
+        {/* The conversation's log (WAI-ARIA `log`, implicitly polite), holding only the latest arrival, so a screen reader says
+            each one once. After the list: use-thread-anchor observes the scroller's first child, which must stay `.ch-ms-msgs`. */}
+        <span className="ch-sr-only" role="log">
           {arrival.text && <span key={arrival.seq}>{arrival.text}</span>}
         </span>
       </div>

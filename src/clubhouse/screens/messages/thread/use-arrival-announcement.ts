@@ -50,7 +50,7 @@ export function arrivalWords(api: Pick<ChMessagesApi, 'directory' | 'members'>, 
 }
 
 /**
- * The open thread's announcement (CH-7601): the newest message someone else sent, once, for a polite live region that is
+ * The open thread's announcement (CH-7601): the newest message someone else sent, once, for the thread's polite log, which is
  * mounted with the thread and starts empty. The scroller itself is not live, so opening a thread (its skeleton giving way
  * to the messages) or switching conversations reads nothing aloud. `seq` changes with each arrival, so two arrivals with
  * the same words are each said.
