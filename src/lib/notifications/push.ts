@@ -43,6 +43,7 @@ import { holdOrPass } from './class-hold';
 function pushDeliveryKeyFor(type: NotificationType): DeliveryNotificationKey | null {
   switch (type) {
     case 'practice_plan':
+    case 'tournament_lineup':
       return 'push_events';
     case 'new_message':
       return 'push_messages';
@@ -106,7 +107,7 @@ export function generatePushPayload(
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://helmsportslabs.com';
 
   // Golf's practice plan: the caller's own words and link (N-00 Wiring gap 1).
-  if (type === 'practice_plan') {
+  if (type === 'practice_plan' || type === 'tournament_lineup') {
     return { title: String(data.title ?? 'Practice plan'), body: String(data.body ?? ''), data: { ...data, url: String(data.url ?? '/golf/dashboard') } };
   }
   // Deep-link contract (NAV-IA3): open the exact item when the sender supplies
