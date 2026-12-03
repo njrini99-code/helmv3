@@ -165,6 +165,32 @@ describe('NotificationBadgeProvider — one consolidated badge action', () => {
     expect(shown()).toEqual(['0', '0', '0', '0']);
   });
 
+  it('CH-1212 HOLDS the coach calendar count when its read failed, and still shows a 0 that was read', async () => {
+    userRef.current = COACH;
+    const coach = (calendarNotifications: number | null) => ({
+      player: null,
+      coach: { success: true, data: { calendarNotifications, unreadMessages: 0 } },
+      alerts: null,
+      unread: { success: true, data: { unread: 0 } },
+    });
+    bundleMock.mockResolvedValueOnce(coach(3)).mockResolvedValueOnce(coach(null)).mockResolvedValueOnce(coach(0));
+    render(<NotificationBadgeProvider><Probe /></NotificationBadgeProvider>);
+    await flush();
+    expect(screen.getByTestId('calendar').textContent).toBe('3');
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(45_000);
+    });
+    expect(bundleMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId('calendar').textContent).toBe('3');
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(45_000);
+    });
+    expect(bundleMock).toHaveBeenCalledTimes(3);
+    expect(screen.getByTestId('calendar').textContent).toBe('0');
+  });
+
   it('stops polling once any part reports authExpired', async () => {
     userRef.current = COACH;
     bundleMock.mockResolvedValue({

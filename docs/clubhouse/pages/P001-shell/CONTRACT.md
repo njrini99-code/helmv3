@@ -156,7 +156,7 @@ one read fails (10614, `EmptyState size="page" tone="danger"`).
 | 10618 | CH-1005 | `REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED` | Report a problem (CH-1912) didn't send: Sentry refused it, didn't answer in 12 seconds, or isn't there, or the device is offline |
 | 10619 | CH-1006 | `SEND_A_SUGGESTION_DIDNT_SEND_THE_SERVER` | Send a suggestion (CH-1913) didn't send: the server refused it (signed out, empty, too long), the ops mail isn't configured or Resend refused it, the request failed, the person sent five in the last hour, or the device is offline |
 | 10620 | CH-1955 | `SOMETHING_ON_THE_PAGE_FAILS_AND_NOTHING` | Something on the page fails and nothing catches it (an error in a tap handler, a timer or a promise), while the page stays on screen |
-| 10621 | CH-1212 | `A_PLAYERS_BADGE_COUNT_DOESNT_READ` | A player's badge count doesn't read (announcements, tasks, travel, messages or calendar notifications) |
+| 10621 | CH-1212 | `A_PLAYERS_BADGE_COUNT_DOESNT_READ` | A badge count doesn't read (a player's announcements, tasks, travel, messages or calendar notifications; a coach's calendar notifications) |
 | 10690 | CH-1290 | `A_ROUTE_FAILS_TO_LOAD_WHILE_THE` | A route fails to load (a transient or load error) while the device is offline (GAP-S-05, GAP-S-30, GAP-S-35) |
 
 ## 07 — Network / offline

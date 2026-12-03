@@ -375,7 +375,7 @@
     "item": 21,
     "name": "A_PLAYERS_BADGE_COUNT_DOESNT_READ",
     "chCode": "CH-1212",
-    "meaning": "A player's badge count doesn't read (announcements, tasks, travel, messages or calendar notifications)",
+    "meaning": "A badge count doesn't read (a player's announcements, tasks, travel, messages or calendar notifications; a coach's calendar notifications)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/shell.md"
   },

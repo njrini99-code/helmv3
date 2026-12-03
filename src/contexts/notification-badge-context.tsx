@@ -185,7 +185,8 @@ export function NotificationBadgeProvider({ children }: { children: React.ReactN
           // entirely. It self-corrects on the next 45s poll.
           const nextCoachUnread = result.data.unreadMessages;
           setMessages((prev) => nextCoachUnread ?? prev);
-          setCalendarNotifications(result.data.calendarNotifications);
+          const nextCoachCalendar = result.data.calendarNotifications;
+          setCalendarNotifications((prev) => nextCoachCalendar ?? prev);
           setAnnouncements(0);
           setTasks(0);
           setTravel(0);

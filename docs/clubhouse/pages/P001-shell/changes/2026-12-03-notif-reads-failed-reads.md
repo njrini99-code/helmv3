@@ -24,7 +24,8 @@ Held items: none
   recipients, tasks, travel and its last-seen mark, calendar notifications), as messages already
   did. `NotificationBadgeProvider` holds every count's last value on a `null`, so the Team Hub and
   Messages badges and the bell's count no longer drop to 0 on a failed poll (CH-1212). A count
-  read as 0 still clears its badge.
+  read as 0 still clears its badge. The coach's calendar count (`coach-notifications.ts`) read a
+  failed query as 0 the same way; it now answers `null` and is held too.
 
 ### Why
 
