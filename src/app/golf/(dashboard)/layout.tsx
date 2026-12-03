@@ -2,7 +2,9 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getUserResilient } from '@/lib/auth/resilient-get-user';
-import { getGolfSessionProfile } from '@/lib/auth/session';
+import { getGolfAuthUser, getGolfSessionProfile } from '@/lib/auth/session';
+import { isDemoMetadataUser } from '@/lib/demo/gate-probe';
+import { isDemoCoachEmail } from '@/lib/demo/config.server';
 import { declaredGolfRole, onboardedGolfRole, pickGolfDashboardRole } from '@/lib/auth/golf-dashboard-role';
 import { getCoachTeamSwitchContext } from '@/lib/golf/resolve-team';
 import { resolveCoachActiveTeamIdForRequest, getActivePlayerTeamMembership } from '@/lib/golf/dashboard-request-cache';
@@ -320,13 +322,17 @@ export default async function GolfDashboardLayout({
   // 4. Render the Clubhouse shell with resolved data — no loading spinner needed. Clubhouse is the only coach and
   //    player UI (Fairway retired, owner 2026-11-14). The request's server events are tagged ui=clubhouse.
   tagClubhouseRequest();
-  const [shell, phone, folded, clock] = await Promise.all([loadClubhouseShell(userData.teamId, userData.role === 'player' ? userData.playerId : null, userData.role === 'coach' ? userData.coachId : null), phoneHint(), railHint(), clockHint()]);
+  // getGolfAuthUser is the request's one auth read (getGolfSessionProfile above made it), so asking again costs nothing.
+  const [shell, phone, folded, clock, { user: shellUser }] = await Promise.all([loadClubhouseShell(userData.teamId, userData.role === 'player' ? userData.playerId : null, userData.role === 'coach' ? userData.coachId : null), phoneHint(), railHint(), clockHint(), getGolfAuthUser()]);
+  // The shared golf demo coach, as the middleware tells it (the demo gate's user_metadata.is_demo, else the demo email):
+  // only this session gets the demo's pricing nudge. A real account that opened a demo link earlier in the tab is not one.
+  const demo = isDemoMetadataUser(shellUser) || isDemoCoachEmail(shellUser?.email);
   return (
     <>
       {/* A15: the app's splash comes down on the first painted frame, not after hydration. */}
       <SplashHide />
-      {/* Tournaments (golf_tournaments_v1) and Practice (golf_practice_plans) ride in the shell's data: the nav is drawn on the client, the flags are read here. */}
-      <ClubhouseShell userData={userData} shell={{ ...shell, ...(tournamentsNavEnabled() ? { tournaments: true } : {}) }} phone={phone} folded={folded} clock={clock}>
+      {/* Tournaments (golf_tournaments_v1) and Practice (golf_practice_plans) ride in the shell's data: the nav is drawn on the client, the flags are read here. So does the demo session. */}
+      <ClubhouseShell userData={userData} shell={{ ...shell, ...(tournamentsNavEnabled() ? { tournaments: true } : {}), ...(demo ? { demo: true } : {}) }} phone={phone} folded={folded} clock={clock}>
         {children}
       </ClubhouseShell>
     </>
