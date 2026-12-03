@@ -162,7 +162,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | P002 | 5 | 2 | 1 | 17 | 8 | 26 | 1 | 6 | — | — | 1 | — | — | 2 | — | 3 | 3 | 8 | 1 | — | 1 | — | 1 | 1 | 3 | 90 |
 | P003 | 4 | 3 | 3 | 9 | 4 | 27 | 4 | 6 | 3 | — | 2 | 3 | 1 | 3 | — | 4 | 4 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 98 |
 | P004 | 2 | 1 | 1 | 19 | 2 | 12 | 3 | 2 | 1 | — | — | 1 | — | 1 | — | 4 | 4 | 6 | 1 | 1 | 1 | — | 1 | 1 | 3 | 67 |
-| P005 | 4 | 4 | 2 | 23 | 3 | 25 | 3 | 6 | 1 | — | 1 | 2 | — | 1 | 1 | 4 | 3 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 101 |
+| P005 | 4 | 4 | 2 | 23 | 3 | 26 | 3 | 6 | 1 | — | 1 | 2 | — | 1 | 1 | 4 | 3 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 102 |
 | P006 | 9 | 6 | 3 | 13 | 16 | 68 | 1 | 8 | 4 | 2 | 7 | 3 | 2 | 2 | 1 | 7 | 3 | 12 | 1 | 1 | 1 | — | 1 | 1 | 3 | 175 |
 | P007 | 2 | 12 | 1 | 11 | 6 | 48 | 1 | 2 | 2 | 1 | 4 | 2 | 1 | 2 | 1 | 9 | 5 | 6 | 1 | 1 | 1 | — | 2 | 1 | 3 | 125 |
 | P008 | 2 | 1 | 3 | 6 | 15 | 44 | 3 | 10 | 3 | 3 | 8 | 6 | 2 | 2 | 1 | 9 | 8 | 7 | 1 | 1 | 1 | — | 1 | 1 | 3 | 141 |
@@ -601,7 +601,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 50410 | CH-5312 | 04 Empty | `A_ROUND_TYPE_WITH_NO_ROUNDS_IN` | implemented | A round type with no rounds in the window (practice, qualifying, tournament) |
 | 50411 | CH-5313 | 04 Empty | `THE_ROUNDS_TAB_HAS_NO_EARLIER_WINDOW` | implemented | The Rounds tab has no earlier window to compare with |
 | 50412 | CH-5314 | 04 Empty | `A_PER_ROUND_LINE_HAS_FEWER_THAN` | implemented | A per-round line has fewer than two rounds with the figure (score by round, fairways, greens, putts) |
-| 50413 | CH-5315 | 04 Empty | `NO_TEE_SHOTS_OR_APPROACHES_WITH_A` | implemented | No tee shots or approaches with a finish are logged in the window |
+| 50413 | CH-5315 | 04 Empty | `NO_TEE_SHOTS_OR_APPROACHES_WITH_A` | implemented | No tee shots or approaches with a finish are logged in the window (a read that failed is CH-5212) |
 | 50414 | CH-5316 | 04 Empty | `APPROACH_PROXIMITY_AGAINST_THE_TOUR_A_RANGE` | implemented | Approach proximity against the Tour: a range under 10 shots, or no approaches with a finish distance |
 | 50415 | CH-5317 | 04 Empty | `A_MORE_DETAIL_PANEL_WITH_NO_DATA` | implemented | A More detail panel with no data behind it (outcomes by par, hole-out, toughest holes, fairways by tee type, tee miss by club, strokes to hole out, misses by distance, sand saves, up and downs, up and down by miss direction, finish after the chip, putting by distance, break tables, practice target, the Tour table) |
 | 50416 | CH-5318 | 04 Empty | `A_STANDING_TABLE_ROW_IS_UNDER_ITS` | implemented | A standing-table row is under its sample floor |
@@ -631,7 +631,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 50614 | CH-5209 | 06 Server / system error | `THE_HOLE_READ_FAILS` | implemented | The hole read fails (the window's scored holes) |
 | 50615 | CH-5210 | 06 Server / system error | `THE_APPROACH_SHOT_READ_FAILS` | implemented | The approach-shot read fails |
 | 50616 | CH-5211 | 06 Server / system error | `THE_PUTT_READ_FAILS` | implemented | The putt read fails |
-| 50617 | CH-5212 | 06 Server / system error | `THE_SPRAY_READ_THROWS` | implemented | The spray read throws |
+| 50617 | CH-5212 | 06 Server / system error | `THE_SPRAY_READ_THROWS` | implemented | The spray read fails: it throws, or the action answers that it failed (no access, a query error or a throw inside it) |
 | 50618 | CH-5213 | 06 Server / system error | `THE_ROUND_CACHE_DOESNT_LOAD` | implemented | The round cache doesn't load |
 | 50619 | CH-5005 | 06 Server / system error | `SHARING_A_PERSONAL_BEST_CARD_FAILS` | implemented | Sharing a personal-best card fails (the share sheet or the download is blocked) |
 | 50620 | CH-5006 | 06 Server / system error | `STARTING_A_GOAL_FAILS` | implemented | Starting a goal fails (Set a goal) |
@@ -640,6 +640,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 50623 | CH-5009 | 06 Server / system error | `A_COACH_PAUSES_RESUMES_OR_ABANDONS_A` | implemented | A coach pauses, resumes or abandons a goal and it fails |
 | 50624 | CH-5214 | 06 Server / system error | `THE_PLAYERS_SUGGESTED_GOALS_DONT_LOAD` | implemented | The player's suggested goals don't load (the read of `golf_goal_suggestions` failed) |
 | 50625 | CH-5215 | 06 Server / system error | `COACHHELMS_READS_DONT_LOAD_FOR_GAME_DETAIL` | implemented | CoachHelm's reads don't load for Game detail (the gate, the visible reads, the player's dismissals or the newest rounds) |
+| 50626 | CH-5216 | 06 Server / system error | `A_COACHS_VIEW_THE_TEAMS_LIST_DOESNT` | implemented | A coach's view: the team's list (`golf_team_members`) doesn't load, so the rest of the team is unknown |
 | 50701 | CH-5901 | 07 Network / offline | `CHANGING_THE_WINDOW_WHILE_OFFLINE` | implemented | Changing the window (the switch, on desktop or the phone) or the round filter while offline |
 | 50702 | CH-5902 | 07 Network / offline | `A_WINDOW_CHANGE_TAKES_LONGER_THAN_5` | implemented | A window or filter change takes longer than 5 seconds |
 | 50703 | CH-5903 | 07 Network / offline | `A_WINDOW_OR_FILTER_CHANGE_IS_IN` | implemented | A window or filter change is in flight (after a beat of 150 ms; one that lands at once never shows it) |
