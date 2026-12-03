@@ -1,5 +1,6 @@
 'use server';
 
+import { after } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
@@ -14,6 +15,7 @@ import { isMissingSchemaError } from '@/lib/coachhelm/v3/verdicts/schema-missing
 import { isFlagEnabled } from '@/lib/flags';
 import { resolveCoachActiveTeamForRequest } from '@/lib/golf/dashboard-request-cache';
 import { tourTable } from '@/lib/golf/tournaments-tables';
+import { fanOutTournamentLineup } from '@/lib/golf/tournament-fanout';
 import type { ActionResult } from './golf-action-shared';
 
 /**
@@ -25,7 +27,8 @@ import type { ActionResult } from './golf-action-shared';
  *   - is coach only (the player's writes, a reflection or a link of their own round, are held file 4's);
  *   - returns `{ success: false, error, code }` on a refusal, where `code` is a `TourRefusalCode`
  *     (`src/lib/golf/tournament-refusals.ts`: stale, round_order, round_started, not_set_up, …) and `error` its copy;
- *   - sends nothing to a player: publishing stamps a time, and any message is the coach's to send.
+ *   - tells a player only on publish: an immediate publish (or re-publish) of the lineup notifies the travelling squad
+ *     (bell and push, `tournament-fanout.ts`); nothing else sends anything.
  */
 
 const ROUTE = '/golf/dashboard/tournaments';
@@ -234,7 +237,7 @@ async function substituteTournamentPlayerImpl(roundEventId: string, outId: strin
   return asCoach((c) => rpc(c, 'substituteTournamentPlayer', 'golf_tournament_substitute', { p_round_event_id: roundEventId, p_out: outId, p_in: inId }, () => null));
 }
 
-const roundStatus = z.enum(['live', 'suspended_weather', 'suspended_other', 'final']);
+const roundStatus = z.enum(['live', 'suspended_weather', 'suspended_other', 'final', 'cancelled']);
 export type TourRoundStatusInput = z.infer<typeof roundStatus>;
 
 async function setTournamentRoundStatusImpl(roundEventId: string, status: TourRoundStatusInput, reason: string | null = null): Promise<ActionResult<null>> {
@@ -249,7 +252,36 @@ async function markTournamentImpl(id: string, state: 'official' | 'reopened', re
 
 async function publishTournamentLineupImpl(id: string, at: string | null = null): Promise<ActionResult<{ publishedAt: string }>> {
   if (!uuid.safeParse(id).success || (at != null && !instant.safeParse(at).success)) return refuse('invalid');
-  return asCoach((c) => rpc(c, 'publishTournamentLineup', 'golf_tournament_publish', { p_id: id, p_at: at }, (d) => ({ publishedAt: String(d) })));
+  return asCoach(async (c) => {
+    const before = await tourTable(c.supabase, 'golf_tournaments').select('name, lineup_published_at').eq('id', id).maybeSingle();
+    if (before.error) return refused('publishTournamentLineup', before.error);
+    if (!before.data) return refuse('not_found');
+    const prior = before.data as { name: string; lineup_published_at: string | null };
+    const res = await rpc(c, 'publishTournamentLineup', 'golf_tournament_publish', { p_id: id, p_at: at }, (d) => ({ publishedAt: String(d) }));
+    // A scheduled reveal (a time later than now) tells nobody now: the players can't see it yet.
+    if (res.success && (at == null || Date.parse(at) <= Date.now())) {
+      const userIds = await squadUserIds(c, id);
+      if (userIds) after(() => fanOutTournamentLineup(id, userIds, prior.name, prior.lineup_published_at == null));
+    }
+    return res;
+  });
+}
+
+/** The travelling squad's sign-in ids (every entry: lineup, alternate, individual). A failed read is logged and tells nobody. */
+async function squadUserIds(c: Coach, id: string): Promise<string[] | null> {
+  const entries = await tourTable(c.supabase, 'golf_tournament_entries').select('player_id').eq('tournament_id', id);
+  if (entries.error) {
+    await logServerError(`[tournaments] publish notice: entries read failed: ${describeError(entries.error)}`, { action: 'publishTournamentLineup', featureArea: 'calendar_events' }, 'warning');
+    return null;
+  }
+  const playerIds = ((entries.data as Array<{ player_id: string }> | null) ?? []).map((e) => e.player_id);
+  if (!playerIds.length) return [];
+  const players = await c.supabase.from('golf_players').select('user_id').in('id', playerIds);
+  if (players.error) {
+    await logServerError(`[tournaments] publish notice: players read failed: ${describeError(players.error)}`, { action: 'publishTournamentLineup', featureArea: 'calendar_events' }, 'warning');
+    return null;
+  }
+  return (players.data ?? []).map((p) => p.user_id).filter((u): u is string => !!u);
 }
 
 // ── Plain writes the 100100 policies allow a coach ──────────────────────────────────────────────────────────────
@@ -279,6 +311,11 @@ async function linkTournamentRoundImpl(roundEventId: string, playerId: string, r
   return asCoach(async (c) => {
     const plays = await playsRound(c, 'linkTournamentRound', roundEventId, playerId);
     if (plays) return plays;
+    // The GolfHelm round must be this player's own (audit 2026-12-01 bug 11).
+    const owner = await c.supabase.from('golf_rounds').select('player_id').eq('id', roundId).maybeSingle();
+    if (owner.error) return refused('linkTournamentRound', owner.error);
+    if (!owner.data) return refuse('not_found');
+    if (owner.data.player_id !== playerId) return refuse('not_their_round');
     const { error } = await tourTable(c.supabase, 'golf_tournament_player_rounds').upsert(
       { round_event_id: roundEventId, team_id: c.teamId, player_id: playerId, round_id: roundId, entered_total: null, entered_front: null, entered_back: null, link_source: 'coach' },
       { onConflict: 'round_event_id,player_id' },
@@ -322,12 +359,20 @@ async function enterTournamentScoreImpl(roundEventId: string, playerId: string, 
         status: s.status ?? 'ok',
         wd_after_hole: s.wdAfterHole ?? null,
         link_source: null,
-        note: s.note ?? null,
         updated_by: user?.id ?? null,
       },
       { onConflict: 'round_event_id,player_id' },
     );
     if (error) return refused('enterTournamentScore', error);
+    // The reason (a WD or DQ note) is coach-only: its own table, never the row teammates can read (audit bug 6).
+    // Left out (undefined), the note stays as it is; null or blank clears it.
+    const note = s.note?.trim() || null;
+    const noteWrite = s.note === undefined
+      ? { error: null }
+      : note
+      ? await tourTable(c.supabase, 'golf_tournament_score_notes').upsert({ round_event_id: roundEventId, team_id: c.teamId, player_id: playerId, note, updated_by: user?.id ?? null }, { onConflict: 'round_event_id,player_id' })
+      : await tourTable(c.supabase, 'golf_tournament_score_notes').delete().eq('round_event_id', roundEventId).eq('player_id', playerId);
+    if (noteWrite.error) return refused('enterTournamentScore', noteWrite.error);
     revalidatePath(ROUTE, 'layout');
     return { success: true, data: null };
   });
@@ -366,6 +411,86 @@ async function saveTournamentReviewImpl(id: string, review: TourReviewInput): Pr
       { onConflict: 'tournament_id' },
     );
     if (error) return refused('saveTournamentReview', error);
+    revalidatePath(ROUTE, 'layout');
+    return { success: true, data: null };
+  });
+}
+
+const fieldInput = z.object({
+  /** Our own row: the host's place for us (our totals come from our own scores). */
+  us: z.object({ place: z.number().int().min(1).max(40).nullable(), tied: z.boolean() }),
+  teams: z
+    .array(
+      z.object({
+        id: uuid.nullable(),
+        name: z.string().trim().min(1).max(80),
+        /** Team total per round, by round number order; null for a round not entered. */
+        rounds: z.array(z.number().int().min(60).max(800).nullable()).max(6),
+        place: z.number().int().min(1).max(40).nullable(),
+        tied: z.boolean(),
+      }),
+    )
+    .max(40),
+});
+export type TourFieldInput = z.infer<typeof fieldInput>;
+
+/**
+ * "Add the field" (audit 2026-12-01 bug 3, T9): the other teams, their round totals and the host's places, typed by the
+ * coach when there is no results file. The list sent is the whole field: an opponent left out is removed with its totals.
+ * Refused once the results are official.
+ */
+async function saveTournamentFieldImpl(id: string, field: TourFieldInput): Promise<ActionResult<null>> {
+  const parsed = fieldInput.safeParse(field);
+  if (!uuid.safeParse(id).success || !parsed.success) return refuse('invalid');
+  const f = parsed.data;
+  return asCoach(async (c) => {
+    const tour = await tourTable(c.supabase, 'golf_tournaments').select('team_id, official_at, rounds_count').eq('id', id).maybeSingle();
+    if (tour.error) return refused('saveTournamentField', tour.error);
+    const t = tour.data as { team_id: string; official_at: string | null; rounds_count: number } | null;
+    if (!t || t.team_id !== c.teamId) return refuse('not_found');
+    if (t.official_at) return refuse('official');
+    if (f.teams.some((x) => x.rounds.length > t.rounds_count)) return refuse('invalid');
+    const existing = await tourTable(c.supabase, 'golf_tournament_field_teams').select('id, is_us').eq('tournament_id', id);
+    if (existing.error) return refused('saveTournamentField', existing.error);
+    const rows = (existing.data as Array<{ id: string; is_us: boolean }> | null) ?? [];
+    const us = rows.find((r) => r.is_us);
+    const theirs = new Set(rows.filter((r) => !r.is_us).map((r) => r.id));
+    if (f.teams.some((x) => x.id != null && !theirs.has(x.id))) return refuse('not_found');
+
+    if (us) {
+      const u = await tourTable(c.supabase, 'golf_tournament_field_teams').update({ final_place: f.us.place, final_place_tied: f.us.place != null && f.us.tied }).eq('id', us.id);
+      if (u.error) return refused('saveTournamentField', u.error);
+    }
+    const keep = new Set(f.teams.map((x) => x.id).filter((x): x is string => !!x));
+    const gone = [...theirs].filter((x) => !keep.has(x));
+    if (gone.length) {
+      const d = await tourTable(c.supabase, 'golf_tournament_field_teams').delete().in('id', gone);
+      if (d.error) return refused('saveTournamentField', d.error);
+    }
+    for (const x of f.teams) {
+      const values = { name: x.name, final_place: x.place, final_place_tied: x.place != null && x.tied };
+      let teamRowId = x.id;
+      if (teamRowId) {
+        const u = await tourTable(c.supabase, 'golf_tournament_field_teams').update(values).eq('id', teamRowId);
+        if (u.error) return refused('saveTournamentField', u.error);
+      } else {
+        const ins = await tourTable(c.supabase, 'golf_tournament_field_teams').insert({ ...values, tournament_id: id, team_id: c.teamId, is_us: false }).select('id').single();
+        if (ins.error || !ins.data) return refused('saveTournamentField', ins.error ?? {});
+        teamRowId = (ins.data as { id: string }).id;
+      }
+      const totals = x.rounds.map((total, i) => ({ field_team_id: teamRowId!, team_id: c.teamId, round_number: i + 1, total }));
+      const set = totals.filter((r) => r.total != null);
+      const cleared = totals.filter((r) => r.total == null).map((r) => r.round_number);
+      if (set.length) {
+        const w = await tourTable(c.supabase, 'golf_tournament_field_scores').upsert(set, { onConflict: 'field_team_id,round_number' });
+        if (w.error) return refused('saveTournamentField', w.error);
+      }
+      const beyond = Array.from({ length: t.rounds_count }, (_, i) => i + 1).filter((n) => n > x.rounds.length);
+      if (cleared.length || beyond.length) {
+        const d = await tourTable(c.supabase, 'golf_tournament_field_scores').delete().eq('field_team_id', teamRowId!).in('round_number', [...cleared, ...beyond]);
+        if (d.error) return refused('saveTournamentField', d.error);
+      }
+    }
     revalidatePath(ROUTE, 'layout');
     return { success: true, data: null };
   });
@@ -424,4 +549,8 @@ export async function dismissTournamentLink(roundId: string) {
 const observedReview = withAdminObserved('saveTournamentReview', { sport: 'golf', feature: 'calendar_events', demoSafe: true, observeSoftFailures: false }, saveTournamentReviewImpl);
 export async function saveTournamentReview(id: string, review: TourReviewInput) {
   return observedReview(id, review);
+}
+const observedField = withAdminObserved('saveTournamentField', { sport: 'golf', feature: 'calendar_events', demoSafe: true, observeSoftFailures: false }, saveTournamentFieldImpl);
+export async function saveTournamentField(id: string, field: TourFieldInput) {
+  return observedField(id, field);
 }

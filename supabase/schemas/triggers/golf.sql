@@ -261,5 +261,17 @@ CREATE OR REPLACE TRIGGER "golf_demo_write_guard" BEFORE INSERT OR DELETE OR UPD
 
 CREATE OR REPLACE TRIGGER "golf_demo_write_guard" BEFORE INSERT OR DELETE OR UPDATE ON "public"."golf_travel_itineraries" FOR EACH ROW EXECUTE FUNCTION "helm_private"."golf_demo_write_guard"();
 
+-- P016 Tournaments results integrity (HELD 20261202130000): a final, cancelled or official round freezes its scores (a_ runs first), and a score note moves to the coach-only table (b_).
+CREATE OR REPLACE TRIGGER "golf_tpr_a_freeze" BEFORE INSERT OR DELETE OR UPDATE ON "public"."golf_tournament_player_rounds" FOR EACH ROW EXECUTE FUNCTION "helm_private"."guard_tournament_score_write"();
+
+CREATE OR REPLACE TRIGGER "golf_tpr_b_note_private" BEFORE INSERT OR UPDATE ON "public"."golf_tournament_player_rounds" FOR EACH ROW EXECUTE FUNCTION "helm_private"."tournament_score_note_private"();
+
+-- Our own field row: every tournament ends its transaction with the is_us golf_tournament_field_teams row.
+CREATE CONSTRAINT TRIGGER "golf_tournaments_us_row" AFTER INSERT ON "public"."golf_tournaments" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "helm_private"."ensure_tournament_us_row"();
+
+-- P016 (HELD 20261202130000): the linked GolfHelm round is the card, so its holes freeze with a final or cancelled tournament round and with an official event.
+CREATE OR REPLACE TRIGGER "golf_holes_tournament_freeze" BEFORE INSERT OR DELETE OR UPDATE ON "public"."golf_holes" FOR EACH ROW EXECUTE FUNCTION "helm_private"."guard_tournament_linked_holes"();
+
+CREATE OR REPLACE TRIGGER "golf_shots_tournament_freeze" BEFORE INSERT OR DELETE OR UPDATE ON "public"."golf_shots" FOR EACH ROW EXECUTE FUNCTION "helm_private"."guard_tournament_linked_holes"();
 -- Practice (HELD 20261201100000): any publish or take-down clears a scheduled publish.
 CREATE OR REPLACE TRIGGER "golf_practice_plans_publish_at_clear" BEFORE UPDATE OF "published_version", "taken_down_at" ON "public"."golf_practice_plans" FOR EACH ROW EXECUTE FUNCTION "public"."golf_practice_plans_publish_at_clear"();

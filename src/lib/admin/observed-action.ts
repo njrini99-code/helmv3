@@ -114,8 +114,13 @@ export function withAdminObserved<Args extends unknown[], R>(
      * acted on) gets that identity into admin_events instead of relying
      * on auth alone. Errors thrown by this callback are swallowed —
      * enrichment must never mask the real failure.
+     *
+     * On a returned soft failure the envelope is passed as `result`, for a
+     * subject the arguments don't carry but the action resolved itself —
+     * e.g. the team behind a player whose org has no coach. On a throw there
+     * is no result, so `result` is undefined.
      */
-    contextFrom?: (args: Args) => ObservedActionContext;
+    contextFrom?: (args: Args, result?: R) => ObservedActionContext;
     /**
      * Set true on a MUTATING golf action to block it for the shared demo
      * account. Mirrors `withBaseballAction`'s `demoSafe`, which golf had no
@@ -165,7 +170,7 @@ export function withAdminObserved<Args extends unknown[], R>(
         const observedUser = await resolveObservedUser();
         let extraContext: ObservedActionContext = {};
         try {
-          extraContext = opts.contextFrom?.(args) ?? {};
+          extraContext = opts.contextFrom?.(args, result) ?? {};
         } catch {
           extraContext = {};
         }

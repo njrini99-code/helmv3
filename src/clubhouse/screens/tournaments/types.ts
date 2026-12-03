@@ -162,6 +162,8 @@ export interface ChTourRound {
   par: number;
   /** Two rounds share a date: a 36-hole day. */
   thirtySix: boolean;
+  /** The round doesn't count: washed out after it started (the coach's "Cancel round", reopenable), or cancelled on the calendar. */
+  cancelled?: 'washed_out' | 'calendar';
 }
 
 export interface ChTourEntry {
@@ -262,6 +264,8 @@ export interface ChTourLineupState {
   /** Lineup slots filled and needed: "4 of 5 set". */
   set: number;
   of: number;
+  /** Saved after the last publish: players still see the published lineup until the coach publishes again (T3). */
+  unpublished?: boolean;
 }
 
 export interface ChTourEvent {

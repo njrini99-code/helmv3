@@ -164,7 +164,8 @@ describe('importTournamentResults: our players', () => {
     await expect(importTournamentResults(input({ cards: [cardRow({ holes: holes.slice(0, 9), pars: PARS.slice(0, 9) })] }))).resolves.toMatchObject({ success: false, code: 'invalid' });
     await expect(importTournamentResults(input({ cards: [cardRow({ pars: null })] }))).resolves.toMatchObject({ success: false, code: 'invalid' });
     state.tour = { ...state.tour, official_at: '2026-10-22T00:00:00Z' };
-    await expect(importTournamentResults(input())).resolves.toMatchObject({ success: false, code: 'invalid' });
+    // Its own refusal since 20261202130000 (was 'invalid' with custom words).
+    await expect(importTournamentResults(input())).resolves.toMatchObject({ success: false, code: 'official' });
     state.tour = { ...state.tour, official_at: null };
     state.role = 'player';
     await expect(importTournamentResults(input())).resolves.toMatchObject({ success: false, code: 'not_coach' });
