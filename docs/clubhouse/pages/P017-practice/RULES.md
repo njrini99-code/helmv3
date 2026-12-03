@@ -79,6 +79,7 @@ Each finding is labelled:
 - **R13. Edits after publishing are a draft on top of the live plan.**
   - Players, Run, print and "what players see" read the live version.
   - The coach sees "Edits not published", with Publish and "Discard edits". Discard edits reverts the draft to the live body.
+  - Discard edits never republishes a drill that changed in the library since the publish: the draft is set back, players keep their drills, and the plan still reads "Edits not published" until the coach publishes (Codex review of PR #2714).
   - Run's time shift is built from the live body and leaves the draft as it is (the logic worker's fix 4).
 
 - **R14. Two coaches editing at once.** Saves are version-checked, as today.

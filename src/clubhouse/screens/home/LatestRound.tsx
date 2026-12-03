@@ -66,7 +66,20 @@ const statsHref = (id: string) => rebuiltHref(`/golf/dashboard/stats?player=${id
  * `lead`: what opens the pane above the round (the player's Up next on desktop, so the two columns balance).
  * `covered`: the page's notice (CH-1209) carries the one Try again, so a failed read keeps only its notice's title.
  */
-export function LatestRound({ data, mine = false, lead, covered = false }: { data: ChCoachHome['latestRounds']; mine?: boolean; lead?: ReactNode; covered?: boolean }) {
+export function LatestRound({
+  data,
+  mine = false,
+  lead,
+  covered = false,
+  nines = false,
+}: {
+  data: ChCoachHome['latestRounds'];
+  mine?: boolean;
+  lead?: ReactNode;
+  covered?: boolean;
+  /** Rounds are posted, none of them 18 holes (a player's nines, `ChPlayerHome.hasRounds`): never "No rounds posted" (CH-2317). */
+  nines?: boolean;
+}) {
   const [i, setI] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const reduced = useChReducedMotion();
@@ -103,10 +116,10 @@ export function LatestRound({ data, mine = false, lead, covered = false }: { dat
         />
       ) : !r ? (
         <EmptyState
-          code="CH-2302"
+          code={nines ? 'CH-2317' : 'CH-2302'}
           shape="rows"
           shapeCount={2}
-          title="No rounds posted yet this season."
+          title={nines ? 'No 18-hole rounds posted yet this season.' : 'No rounds posted yet this season.'}
           body={mine ? 'Your newest 18-hole round appears here, hole by hole, as soon as you post it.' : 'The newest 18-hole round appears here as soon as a player posts it.'}
         />
       ) : (

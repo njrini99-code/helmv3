@@ -1,10 +1,11 @@
 -- Practice audit 2026-12-01, finding 2 (20261201090000, 20261201090100): a player reads a published plan only
 -- through golf_practice_plan_player_view / _player_live, which return their own group, the stations and cells
 -- their group is at and the pairings that include them; never another group's players, never the body directly.
--- Coaches read versions as before.
+-- Coaches read versions as before. Section 8: the Calendar's window on _player_live (20261203090000, replayed
+-- after 20261201090000, so every check here reads the windowed signatures).
 BEGIN;
 \ir _helpers.sql
-SELECT plan(44);
+SELECT plan(50);
 
 -- Fixture ----------------------------------------------------------------------------------------
 -- Team X: coach H; players P1, P2 (group A), P3 (group B), P4 (group C). Team Y: player Q. N: signed in, on no team.
@@ -106,19 +107,26 @@ INSERT INTO public.golf_practice_plan_lines (plan_id, version, team_id, player_i
 
 -- 1. Grants and the policy ------------------------------------------------------------------------
 SELECT ok(has_function_privilege('authenticated', 'public.golf_practice_plan_player_view(uuid)', 'EXECUTE')
-  AND has_function_privilege('authenticated', 'public.golf_practice_plan_player_live(uuid)', 'EXECUTE'),
+  AND has_function_privilege('authenticated', 'public.golf_practice_plan_player_live(uuid, timestamptz, timestamptz)', 'EXECUTE'),
   'signed-in users may call the two player reads');
 SELECT ok(NOT has_function_privilege('anon', 'public.golf_practice_plan_player_view(uuid)', 'EXECUTE')
-  AND NOT has_function_privilege('anon', 'public.golf_practice_plan_player_live(uuid)', 'EXECUTE'),
+  AND NOT has_function_privilege('anon', 'public.golf_practice_plan_player_live(uuid, timestamptz, timestamptz)', 'EXECUTE'),
   'anon may not call the player reads');
 SELECT ok(NOT has_function_privilege('authenticated', 'public.golf_practice_plan_player_body(jsonb, uuid)', 'EXECUTE')
-  AND NOT has_function_privilege('authenticated', 'public.golf_practice_plan_player_rows(uuid, uuid)', 'EXECUTE'),
+  AND NOT has_function_privilege('authenticated', 'public.golf_practice_plan_player_rows(uuid, uuid, timestamptz, timestamptz)', 'EXECUTE'),
   'the projection and row helpers are not callable by signed-in users');
 SELECT ok((SELECT qual NOT LIKE '%is_golf_team_player%' FROM pg_catalog.pg_policies WHERE schemaname = 'public'
   AND tablename = 'golf_practice_plan_versions' AND policyname = 'golf_practice_plan_versions_select'),
   'the versions SELECT policy has no player branch');
 SELECT ok((SELECT prosecdef AND proconfig @> ARRAY['search_path=""'] FROM pg_catalog.pg_proc
   WHERE oid = 'public.golf_practice_plan_player_view(uuid)'::regprocedure), 'the view is SECURITY DEFINER with search_path pinned');
+-- 20261203090000 drops the unwindowed signatures: with both present, a call naming only p_team_id (the app before the
+--   window, and Practice home today) would be ambiguous.
+SELECT ok(to_regprocedure('public.golf_practice_plan_player_live(uuid)') IS NULL
+  AND to_regprocedure('public.golf_practice_plan_player_rows(uuid, uuid)') IS NULL
+  AND (SELECT count(*) FROM pg_catalog.pg_proc WHERE pronamespace = 'public'::regnamespace
+    AND proname IN ('golf_practice_plan_player_live', 'golf_practice_plan_player_rows')) = 2,
+  'one signature each of _player_live and _player_rows: the windowed ones');
 
 -- 2. P1 (group A) ---------------------------------------------------------------------------------
 SET LOCAL role TO authenticated;
@@ -268,6 +276,54 @@ SET LOCAL role TO authenticated;
 SET LOCAL request.jwt.claims TO '{"sub":"00000000-0000-0000-0000-0000000f2102","role":"authenticated"}';
 SELECT is((SELECT count(*)::int FROM public.golf_practice_plan_player_view('00000000-0000-0000-0000-0000000f2701'))
   + (SELECT count(*)::int FROM public.golf_practice_plan_lines), 0, 'once taken down, a player reads neither the plan nor their line');
+
+-- 8. The Calendar's window counts before the cap (Codex review of PR #2710, 20261203090000) ----------
+-- 200 newer live plans on practices two months out: the team's newest 200 no longer include Tuesday's, so a read with
+-- no window leaves it out, and the Calendar (which passes the window it shows) must still mark Tuesday. The read with
+-- no window names only p_team_id, as the app did before the window: it reads what 20261201090000 returned.
+RESET role;
+UPDATE public.golf_practice_plan_versions SET is_live = true WHERE plan_id = '00000000-0000-0000-0000-0000000f2701';
+DO $$
+DECLARE
+  e uuid;
+  p uuid;
+BEGIN
+  FOR i IN 1..200 LOOP
+    e := gen_random_uuid();
+    p := gen_random_uuid();
+    INSERT INTO public.golf_events (id, team_id, created_by, title, event_type, location, start_time, end_time, all_day)
+    VALUES (e, '00000000-0000-0000-0000-0000000f2411', '00000000-0000-0000-0000-0000000f2201', 'Later practice ' || i,
+      'practice', 'Range', now() + interval '60 days' + i * interval '1 day',
+      now() + interval '60 days' + i * interval '1 day' + interval '2 hours', false);
+    INSERT INTO public.golf_practice_plans (id, team_id, kind, event_id, title, status, body, published_version, published_at,
+        first_published_at, created_by)
+    VALUES (p, '00000000-0000-0000-0000-0000000f2411', 'event', e, 'Later ' || i, 'published', '{}', 1, now(), now(),
+      '00000000-0000-0000-0000-0000000f2101');
+    INSERT INTO public.golf_practice_plan_versions (plan_id, team_id, kind, event_id, version, title, body, is_live,
+        published_by, published_at)
+    VALUES (p, '00000000-0000-0000-0000-0000000f2411', 'event', e, 1, 'Later ' || i, '{"v":2,"blocks":[]}', true,
+      '00000000-0000-0000-0000-0000000f2101', now() + interval '1 minute');
+  END LOOP;
+END;
+$$;
+SET LOCAL role TO authenticated;
+SET LOCAL request.jwt.claims TO '{"sub":"00000000-0000-0000-0000-0000000f2102","role":"authenticated"}';
+SELECT ok(NOT EXISTS (SELECT 1 FROM public.golf_practice_plan_player_live('00000000-0000-0000-0000-0000000f2411')
+    WHERE plan_id = '00000000-0000-0000-0000-0000000f2701'),
+  'with no window, 200 newer plans fill the cap and Tuesday''s is left out (why the Calendar passes its window)');
+SELECT is((SELECT array_agg(plan_id) FROM public.golf_practice_plan_player_live('00000000-0000-0000-0000-0000000f2411',
+    now(), now() + interval '14 days')), ARRAY['00000000-0000-0000-0000-0000000f2701'::uuid],
+  'the Calendar''s window reads Tuesday''s plan; the newer plans outside it do not count toward the cap');
+SELECT is((SELECT array_agg(plan_id) FROM public.golf_practice_plan_player_live('00000000-0000-0000-0000-0000000f2411',
+    now() + interval '2 days 1 hour', now() + interval '14 days')), ARRAY['00000000-0000-0000-0000-0000000f2701'::uuid],
+  'a practice already under way when the window opens overlaps it');
+SELECT is((SELECT count(*)::int FROM public.golf_practice_plan_player_live('00000000-0000-0000-0000-0000000f2411',
+    NULL, now() + interval '1 day')), 0, 'a window that closes before the practice starts reads no plan');
+SET LOCAL request.jwt.claims TO '{"sub":"00000000-0000-0000-0000-0000000f2103","role":"authenticated"}';
+SELECT is((SELECT array_agg(kind) FROM public.golf_practice_plan_player_live(NULL, now() - interval '1 day',
+    now() + interval '14 days')), ARRAY['event'::text],
+  'a windowed read is event plans only: P2 gets Tuesday''s, not their make-up');
+RESET role;
 
 SELECT * FROM finish();
 ROLLBACK;

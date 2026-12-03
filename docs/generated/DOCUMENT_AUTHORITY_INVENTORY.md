@@ -1413,6 +1413,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P002-home/changes/2026-11-28-your-game-trend-bars.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-02-queue-task-clock.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-asks-one-sign-in-check.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P002-home/changes/2026-12-03-home-reads-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P003-roster/DESIGN.md` | current | - | - | - | - |
@@ -1741,7 +1742,6 @@ them would bury everything above.
 | `docs/clubhouse/pages/P006-calendar/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-classes-under-events.md` | current | - | - | - | - |
-| `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-screen-reads-b-calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/CHANGELOG.md` | current | - | - | yes | 1 |
 | `docs/clubhouse/pages/P007-messages/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P007-messages/DESIGN.md` | current | - | - | yes | - |
@@ -1825,7 +1825,6 @@ them would bury everything above.
 | `docs/clubhouse/pages/P007-messages/changes/2026-11-27-token-refs.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
-| `docs/clubhouse/pages/P007-messages/changes/2026-12-03-screen-reads-b-messages.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P008-settings/DESIGN.md` | current | - | - | - | - |
@@ -2098,8 +2097,8 @@ them would bury everything above.
 | `docs/clubhouse/pages/P011-rounds/changes/2026-11-27-ui-check-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-11-28-coachhelm-review-and-setup-errors.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-home-reads-live-band.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-round-entry-fixes.md` | current | - | - | - | - |
-| `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-screen-reads-b-rounds.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P012-classes/DESIGN.md` | current | - | - | - | - |
@@ -2440,7 +2439,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-02-group-remove-undo.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-02-scheduled-publish.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-codex-review-fixes.md` | current | - | - | - | - |
-| `docs/clubhouse/pages/P017-practice/changes/2026-12-03-screen-reads-b-practice.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-03-discard-keeps-drills.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/auth.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/classes.md` | current | - | - | - | - |

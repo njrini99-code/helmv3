@@ -13,6 +13,7 @@ type Sb = SupabaseClient<Database>;
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn(), logServerException: vi.fn(), logServerEvent: vi.fn() }));
 const pushes: string[] = [];
 const bells: Array<{ userIds: readonly string[]; title: string }> = [];
+const bellWrites = { ok: true };
 vi.mock('@/lib/notifications/email', () => ({ sendEmailNotification: vi.fn(async () => ({ success: true })) }));
 vi.mock('@/lib/notifications/push', () => ({
   sendPushNotification: vi.fn(async (_t: string, userId: string) => {
@@ -23,6 +24,7 @@ vi.mock('@/lib/notifications/push', () => ({
 vi.mock('@/lib/notifications/in-app', () => ({
   recordInAppNotification: vi.fn(async (input: { userIds: readonly string[]; title: string }) => {
     bells.push(input);
+    return bellWrites.ok;
   }),
 }));
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => createFakeSupabase({ tables: { users: [{ id: 'u1', email: 'a@example.com' }] } }) }));
@@ -75,6 +77,7 @@ const stateOf = async (sb: ReturnType<typeof world>) => ((await sb.from('golf_qu
 beforeEach(() => {
   pushes.length = 0;
   bells.length = 0;
+  bellWrites.ok = true;
   loader.mockReset();
 });
 
@@ -120,6 +123,13 @@ describe('Reopen squad', () => {
     expect(await stateOf(sb)).toBe('closed');
     expect(pushes).toEqual(['u1']);
     expect(bells.map((b) => [b.userIds, b.title])).toEqual([[['u1'], 'Your coach is reviewing the squad']]);
+  });
+  it('stays reopened but says nobody was told when no channel reached the players', async () => {
+    // The bell insert failed and the push reached no device (it only reported success): the coach is asked to tell them.
+    bellWrites.ok = false;
+    const sb = world('selected');
+    await expect(reopenSelection(sb as unknown as Sb, { qualifier_id: 'q1' })).resolves.toEqual({ ok: true, data: { notified: false } });
+    expect(await stateOf(sb)).toBe('closed');
   });
   it('refuses a squad that is not confirmed', async () => {
     const sb = world('closed');
