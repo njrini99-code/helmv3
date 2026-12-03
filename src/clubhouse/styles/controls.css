@@ -694,6 +694,16 @@
     flex: 1;
     height: 44px;
   }
+  /* CB-2: a sheet resting at medium (lib/sheet-drag.ts, useSheetMedium) keeps its footer at the foot of the screen: the
+     sheet moves by the dialog's translate and the footer is counter-moved by its own, both composite. Above the body it
+     passes over, on its own colour reaching down over the home indicator (the panel's own padding is below the screen). */
+  .ch-modal[data-ch-medium] .ch-modal__foot[data-ch-sheet-pin] {
+    position: relative;
+    z-index: 1;
+    box-shadow:
+      0 calc(-1 * var(--ch-hairline-w)) 0 var(--ch-border-hairline),
+      0 env(safe-area-inset-bottom, 0px) 0 var(--ch-ivory-50);
+  }
   /* A 44px target around the 30px close (CH-1815). The header scrolls, so it clips: with a title alone the close is
      its tallest part and only 6px of header lie under it, so the target leans up into the 12px above instead. */
   .ch-modal__head .ch-iconbtn::before {

@@ -32,6 +32,15 @@ export const CH_SHEET_CLOSE_PX = 80;
 export const CH_SHEET_FLICK_PX_PER_MS = 0.4;
 /** …once it has moved this far, so a tap's jitter never reads as a flick. */
 export const CH_SHEET_FLICK_MIN_PX = 10;
+/**
+ * CB-2 (owner pick, 3 Dec 2026): a sheet with a medium detent (Calendar's phone event editor) rests showing this share of
+ * the screen's height, as iOS's medium detent does…
+ */
+export const CH_SHEET_MEDIUM_SHARE = 0.5;
+/** …has no medium when that would sit less than this far below its full height (it is short enough already)… */
+export const CH_SHEET_MEDIUM_MIN_PX = 120;
+/** …and dims the page behind it this much at medium (full at large), so the day reads as context, not as something to tap. */
+export const CH_SHEET_MEDIUM_DIM = 0.4;
 
 /** A toast swiped this far toward the edge its stack sits on, or flicked, is dismissed (CH-1614). */
 export const CH_TOAST_SWIPE_PX = 40;

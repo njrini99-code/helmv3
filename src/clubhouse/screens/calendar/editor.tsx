@@ -652,6 +652,8 @@ export function EventEditor({
         open={open}
         onClose={requestClose}
         width={1040}
+        // CB-2 (owner pick, 3 Dec 2026): on the phone it opens at medium, so the day the event lands on stays in view.
+        mediumDetent
         icon={base ? Pencil : CalendarPlus}
         title={base ? 'Edit event' : 'New event'}
         // A-14: a new event starts on its title, so the coach can type at once. An edit keeps the heading first, and the
