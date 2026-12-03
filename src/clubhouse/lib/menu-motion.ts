@@ -2,7 +2,7 @@ import type { TargetAndTransition, Transition } from 'motion/react';
 import { CH_DUR, CH_EASE, CH_EASE_SHEET, chTween } from './motion';
 
 /**
- * A menu, popover, picker or hover card (motion spec 15 Nov 3.4; audit S3.5): in over the quick beat, 180ms, on the sheet
+ * A menu, popover or picker (motion spec 15 Nov 3.4; audit S3.5; the desk's hover card has its own, Peek.tsx): in over the quick beat, 180ms, on the sheet
  * curve from scale .96 and clear; out over the press beat, 110ms, ease-out, to .98 and clear. It grows from the corner
  * nearest its anchor, not its centre: the caller sets `transform-origin` there. No slide. Reduce Motion (S3.9): a fade over
  * the quick beat both ways; Animations off: at once.

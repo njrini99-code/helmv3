@@ -6,6 +6,7 @@ import { acquireOverlayScroll } from './overlay-scroll';
 import { useChMotionMode, useChReducedMotion } from './reduced-motion';
 import { chSetScrim, chThrownExit, takeSheetFling } from './sheet-drag';
 import { chFocusQuietly } from './focus-quietly';
+import { chGrowFrom } from './dialog-origin';
 
 const EASE = `cubic-bezier(${CH_EASE.join(', ')})`;
 /** The iOS sheet curve (`--ch-ease-sheet`, the motion spec's `--ch-ease-ios`): every tap-initiated enter and exit (S3.1). */
@@ -51,11 +52,23 @@ export function chDialogOpener(): HTMLElement | null {
 }
 
 /**
+ * The control a pointer or a key press is opening a dialog from right now, for the dialog to grow out of
+ * (lib/dialog-origin.ts): only a press this moment (a click, a tap, or Enter or Space on a focused key, which clicks it).
+ * Unlike `chDialogOpener` it never falls back to whatever holds focus, so a dialog a shortcut opens grows from its centre,
+ * not from a row that happened to be focused.
+ */
+export function chDialogTrigger(): HTMLElement | null {
+  const press = lastPress;
+  if (!press || Date.now() - press.at >= PRESS_NOW_MS) return null;
+  return press.el.isConnected && !press.el.closest('[inert], dialog:not([open])') ? press.el : null;
+}
+
+/**
  * Pauses the opening animation on `surface`, and holds the scrim clear, until two frames have painted. With `fade` (the
  * OS Reduce Motion setting, owner decision 2, OQ-15) the surface fades in over the quick beat instead, in opacity only:
  * the CSS rise or pop is floored to 1ms there (base.css), so nothing slides or scales, and the scrim fades alongside.
  */
-function holdRise(dialog: HTMLElement, surface: HTMLElement | null, fade: boolean, direction: 'bottom' | 'left' | 'center', quick: boolean) {
+function holdRise(dialog: HTMLElement, surface: HTMLElement | null, fade: boolean, direction: 'bottom' | 'left' | 'center', quick: boolean, quickMs = CH_DUR.quick * 1000) {
   const held = surface && surface !== dialog ? [dialog, surface] : [dialog];
   for (const el of held) el.setAttribute('data-ch-hold', '');
   chSetScrim(dialog, 0, 0);
@@ -71,7 +84,7 @@ function holdRise(dialog: HTMLElement, surface: HTMLElement | null, fade: boolea
       // S3.6). Over the quick beat with `fade`.
       if (fade) chSetScrim(dialog, 1, CH_FADE_MS, EASE);
       else if (direction !== 'center') chSetScrim(dialog, 1, CH_DUR.base * 1000, 'linear');
-      else if (quick) chSetScrim(dialog, 1, CH_DUR.quick * 1000, SHEET_EASE);
+      else if (quick) chSetScrim(dialog, 1, quickMs, SHEET_EASE);
       else chSetScrim(dialog, 1);
     }),
   );
@@ -90,7 +103,13 @@ export function useDialogLifetime(open: boolean, {
   fallbackFocus,
   atRest = false,
   pop = 'dialog',
+  scrimInMs,
+  grow = false,
 }: {
+  /** A quick pop's dim comes up over this instead of the quick beat: the palette's, with its panel, within 100ms. */
+  scrimInMs?: number;
+  /** A centred dialog grows out of the control that opened it (lib/dialog-origin.ts); its CSS pop scales from 0.96. */
+  grow?: boolean;
   /** Opened by a link: no rise and no scrim fade; it is at rest on its first frame (classes-roster-home 07 M-CRH-46). */
   atRest?: boolean;
   /** A centred dialog's beat. `quick`: the ⌘K palette and an alert, in over 180ms with their dim and out over 110ms (motion
@@ -171,8 +190,11 @@ export function useDialogLifetime(open: boolean, {
         // start of the rise and it jumped up from part way (phone, owner 2026-10-15: "needs to be smoother"). Two
         // frames later it plays from the bottom, on the compositor.
         if (atRest) chSetScrim(dialog, 1, 0);
-        else holdRise(dialog, surface, mode === 'fade', direction, pop === 'quick');
+        else holdRise(dialog, surface, mode === 'fade', direction, pop === 'quick', scrimInMs);
         dialog.showModal();
+        // Laid out now and paused at its first frame: the panel's origin goes under what was pressed to open it, or back to
+        // its centre (a shortcut, Reduce Motion's fade, which scales nothing).
+        if (grow && direction === 'center' && surface && !atRest) chGrowFrom(surface, mode === 'full' ? chDialogTrigger() : null);
         // A field that asked for focus (autoFocus) keeps it; otherwise the named element (a title) takes it.
         const active = document.activeElement;
         const typing = active instanceof HTMLElement && dialog.contains(active) && active.matches('input, textarea, select, [contenteditable="true"]');

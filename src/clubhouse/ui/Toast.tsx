@@ -88,13 +88,15 @@ export function useDelayedToast() {
 }
 
 /**
- * How long a notice stays: a confirmation 2.4 seconds (motion spec 15 Nov 3.4; the audit's NP-06 asked 5, and the newer
- * spec is the owner's later word); an error until it is closed (its X, a swipe, Esc), since a phone has no hover or focus
+ * How long a notice stays: a confirmation 3.5 seconds (motion audit 2026-12-03: 3 to 4 s reads a two-line notice to its
+ * end; it was 2.4, motion spec 15 Nov 3.4); an error until it is closed (its X, a swipe, Esc), since a phone has no hover or focus
  * to hold a Retry on screen and WCAG 2.2.1 asks for no time limit on what needs an answer (NP-06). Anything with an action
  * (Undo, Retry) stays at least `CH_TOAST_ACTION_MS`, so an Undo window is the same length on every screen (NP-06). A press
  * anywhere on it pauses the clock (3.4).
  */
-const DISMISS_MS = { done: 2400, error: null } as const;
+const DISMISS_MS = { done: 3500, error: null } as const;
+/** A plain confirmation's time on screen, for tests and for callers that time a follow-up to it. */
+export const CH_TOAST_DONE_MS = DISMISS_MS.done;
 /** The shortest life of a toast with an action: Undo and Retry mean the same ten seconds everywhere (NP-06). */
 export const CH_TOAST_ACTION_MS = 10_000;
 
@@ -119,7 +121,11 @@ export function useToastPill(on: boolean): void {
     return () => setToastPill(false);
   }, [on]);
 }
-const PILL_DONE_MS = 1700;
+/**
+ * A done toast shown as the Messages pill: long enough to read the line and reach for it (motion audit 2026-12-03, lane 4:
+ * 1.7 s was gone before the eye arrived), shorter than a full card's 3.5 s because the pill says less.
+ */
+export const PILL_DONE_MS = 3000;
 /** Let go after holding one, a toast stays at least this long, so it never vanishes the moment the finger lifts. */
 const HELD_RESUME_MS = 1500;
 /** A toast swiped this far toward its edge, or flicked, is dismissed (CH-1614). */
@@ -133,6 +139,16 @@ interface ToastClock {
   since: number;
   timer: number | undefined;
   held: boolean;
+}
+
+type HoldReason = 'press' | 'hover' | 'focus' | 'hidden';
+
+/** Where a draining bar stands now (1 full, 0 empty), read from its animation's progress. */
+function barScale(a: Animation): number {
+  const timing = a.effect?.getComputedTiming?.();
+  const p = typeof timing?.progress === 'number' ? timing.progress : 0;
+  const from = Number(/scaleX\(([\d.]+)\)/.exec(String((a.effect as KeyframeEffect | null)?.getKeyframes?.()[0]?.transform ?? ''))?.[1] ?? 1);
+  return Math.max(0, from * (1 - p));
 }
 
 /** How long a notice with this tone and action stays, null for until it is closed (NP-06). */
@@ -275,6 +291,7 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
     clock.since = Date.now();
     clock.timer = window.setTimeout(() => dismiss(id), clock.left);
   }, [clocks, dismiss]);
+  const clockOf = useCallback((id: number) => clocks.get(id), [clocks]);
   const host = useToastHost(toasts.length > 0);
 
   const stack = (
@@ -282,7 +299,7 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
     <div className={'ch-toasts' + (host ? ' ch-toasts--in-dialog' : '') + (pill ? ' is-pill' : '')} aria-live="polite" data-ui="clubhouse">
       <AnimatePresence initial={false}>
         {toasts.map((t) => (
-          <ToastCard key={t.id} toast={t} reduced={reduced} onHold={hold} onLetGo={letGo} onDismiss={dismiss} onAct={acted} />
+          <ToastCard key={t.id} toast={t} reduced={reduced} onHold={hold} onLetGo={letGo} onDismiss={dismiss} onAct={acted} clockOf={clockOf} />
         ))}
       </AnimatePresence>
     </div>
@@ -310,6 +327,7 @@ function ToastCard({
   onLetGo,
   onDismiss,
   onAct,
+  clockOf,
 }: {
   toast: ToastItem;
   reduced: boolean;
@@ -317,6 +335,7 @@ function ToastCard({
   onLetGo: (id: number) => void;
   onDismiss: (id: number) => void;
   onAct: (id: number) => void;
+  clockOf: (id: number) => ToastClock | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // On its way out it takes no input: an Undo or Retry pressed twice never acts on a notice that has already gone.
@@ -337,15 +356,49 @@ function ToastCard({
   };
   // A toast holds its clock while anything keeps it in use: a finger on it, a pointer over it, or keyboard focus inside
   // it (audit A-17: an error toast's Retry expired after 8 s for keyboard and VoiceOver users, WCAG 2.2.1).
-  const holding = useRef(new Set<'press' | 'hover' | 'focus'>());
-  const holdFor = (why: 'press' | 'hover' | 'focus') => {
-    if (holding.current.size === 0) onHold(t.id);
+  // A hidden tab holds it too (motion audit 2026-12-03): an Undo never runs out while nobody can see it.
+  const holding = useRef(new Set<HoldReason>());
+  /** L3: the hairline that drains over the time left, for a toast with an action and a clock. */
+  const bar = useRef<HTMLSpanElement>(null);
+  const drain = useRef<Animation | null>(null);
+  const clocked = !!t.action && t.tone !== 'error' && !reduced;
+  /** Drains the bar from where it stands to empty over what the clock has left (the real time, the 1.5 s floor included). */
+  const runBar = () => {
+    const el = bar.current;
+    const clock = clockOf(t.id);
+    if (!clocked || !el?.animate || !clock || clock.left == null) return;
+    const from = drain.current ? barScale(drain.current) : 1;
+    drain.current?.cancel?.();
+    drain.current = el.animate([{ transform: `scaleX(${from})` }, { transform: 'scaleX(0)' }], { duration: clock.left, easing: 'linear', fill: 'forwards' });
+  };
+  useEffect(() => {
+    runBar();
+    return () => drain.current?.cancel?.();
+    // Once, as it arrives: the clock is set before the card mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const holdFor = (why: HoldReason) => {
+    if (holding.current.size === 0) {
+      onHold(t.id);
+      drain.current?.pause?.();
+    }
     holding.current.add(why);
   };
-  const releaseFor = (why: 'press' | 'hover' | 'focus') => {
+  const releaseFor = (why: HoldReason) => {
     if (!holding.current.delete(why)) return;
-    if (holding.current.size === 0) onLetGo(t.id);
+    if (holding.current.size === 0) {
+      onLetGo(t.id);
+      runBar();
+    }
   };
+  useEffect(() => {
+    const seen = () => (document.visibilityState === 'hidden' ? holdFor('hidden') : releaseFor('hidden'));
+    if (document.visibilityState === 'hidden') holdFor('hidden');
+    document.addEventListener('visibilitychange', seen);
+    return () => document.removeEventListener('visibilitychange', seen);
+    // The handlers read refs only; one listener for the card's life.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   /** Set as a swipe dismisses it: which way it was thrown and how fast (px per ms), read once its exit begins. */
   const thrown = useRef<{ edge: 1 | -1; speed: number; at: number } | null>(null);
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -442,7 +495,8 @@ function ToastCard({
       inert={!present}
       // CH-1604: it fades in here and rises 8px by CSS (`ch-toast-in`, ui.css; 260ms on the sheet curve, 3.4), on the
       // compositor; Motion keeps the stack's reflow (layout), which owns this element's transform.
-      initial={reduced ? (pillOn ? { opacity: 0 } : false) : pillOn ? { opacity: 0, y: -8, scale: 0.96 } : { opacity: 0 }}
+      // Reduce Motion: it fades in where it stands over the quick beat (180 ms), never a cut; Animations off, at once.
+      initial={reduced ? { opacity: 0 } : pillOn ? { opacity: 0, y: -8, scale: 0.96 } : { opacity: 0 }}
       animate={pillOn ? { opacity: 1, y: 0, scale: 1 } : { opacity: 1 }}
       variants={leave}
       exit="gone"
@@ -478,6 +532,7 @@ function ToastCard({
           {t.action.label}
         </button>
       )}
+      {clocked && <span ref={bar} className="ch-toast__clock" aria-hidden="true" />}
       <Tooltip label="Dismiss notification">
         <button data-ctl="CTL-P000-052" type="button" className="ch-toast__close" aria-label="Dismiss notification" onClick={close}>
           <Icon icon={X} size={14} />

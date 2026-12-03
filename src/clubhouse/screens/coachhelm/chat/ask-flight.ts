@@ -1,4 +1,5 @@
-import { CH_FADE_MS, chSpringCurve } from '../../../lib/motion';
+import { CH_DUR_MS, CH_EASE_IOS_CSS, CH_FADE_MS, chSpringCurve } from '../../../lib/motion';
+import { chMotionModeNow } from '../../../lib/reduced-motion';
 
 /** Ask's landings (ask 07, M-ASK-45, 46, 77, 78). Transform and opacity only; under Reduce Motion nothing travels. */
 
@@ -6,7 +7,7 @@ const settled = async (a: Animation | undefined) => {
   // A cancelled animation rejects its finished promise; the flight just ends.
   await a?.finished.catch(() => undefined);
 };
-/** Lifts 140 ms first, as both flights do. */
+/** The page to the folder lifts 140 ms first (the draft landing leaves at once, to finish within 520 ms of the tap). */
 const LIFT_MS = 140;
 
 function arc(dx: number, dy: number, sx: number, sy: number): Keyframe[] {
@@ -20,13 +21,23 @@ function arc(dx: number, dy: number, sx: number, sy: number): Keyframe[] {
   });
 }
 
-/** M-ASK-45 and 46: a copy of the draft flies into its home slot inside the card, and the slot pops as it lands. */
+/** The draft's landing, from the tap to the slot at rest (motion audit 2026-12-03): nothing a tap starts runs past this. */
+export const DRAFT_HOME_MS = CH_DUR_MS.reveal;
+/** The slot's pop starts as the copy arrives, so the two end together on the reveal beat. */
+export const DRAFT_POP_DELAY_MS = DRAFT_HOME_MS - CH_DUR_MS.quick;
+
+/**
+ * M-ASK-45 and 46: a copy of the draft flies into its home slot inside the card, and the slot pops as it lands. It leaves at once
+ * (no lift beat) and travels over the marks beat on the iOS curve; the slot's 0.9 to 1 pop takes the quick beat and finishes with
+ * it, 520 ms after the tap (motion audit 2026-12-03, which measured the old lift, spring and settle at about 1.1 s). Reduce Motion:
+ * the slot fades in over the quick beat and nothing travels; Animations off: it is simply there.
+ */
 export async function flyDraftHome(card: HTMLElement, draft: HTMLElement, slot: HTMLElement, reduced: boolean): Promise<void> {
+  if (!slot.animate || chMotionModeNow() === 'off') return;
   if (reduced) {
-    await settled(slot.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: CH_FADE_MS, easing: 'linear' }));
+    await settled(slot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CH_FADE_MS, easing: 'linear' }));
     return;
   }
-  if (!slot.animate) return;
   const c = card.getBoundingClientRect();
   const a = draft.getBoundingClientRect();
   const b = slot.getBoundingClientRect();
@@ -36,11 +47,11 @@ export async function flyDraftHome(card: HTMLElement, draft: HTMLElement, slot: 
   flyer.removeAttribute('id');
   card.appendChild(flyer);
   try {
-    const smooth = chSpringCurve('smooth');
     const frames = arc(b.left - a.left, b.top - a.top, b.width / Math.max(a.width, 1), b.height / Math.max(a.height, 1));
-    await settled(flyer.animate(frames, { duration: smooth.ms, delay: LIFT_MS, easing: smooth.linear, fill: 'both' }));
-    const pop = chSpringCurve('settle');
-    await settled(slot.animate([{ transform: 'scale(0.9)' }, { transform: 'none' }], { duration: pop.ms, easing: pop.linear }));
+    await Promise.all([
+      settled(flyer.animate(frames, { duration: CH_DUR_MS.marks, easing: CH_EASE_IOS_CSS, fill: 'both' })),
+      settled(slot.animate([{ transform: 'scale(0.9)' }, { transform: 'none' }], { duration: CH_DUR_MS.quick, delay: DRAFT_POP_DELAY_MS, easing: CH_EASE_IOS_CSS, fill: 'backwards' })),
+    ]);
   } finally {
     flyer.remove();
   }

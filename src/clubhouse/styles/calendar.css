@@ -251,7 +251,6 @@
   box-shadow: var(--ch-elevation-flat);
   cursor: pointer;
   transition:
-    box-shadow var(--ch-dur-quick) var(--ch-ease-out),
     transform var(--ch-dur-quick) var(--ch-ease-out);
 }
 @media (hover: hover) {
@@ -563,6 +562,25 @@
 @media (hover: hover) {
   .ch-ev.is-past:hover {
     filter: none;
+  }
+}
+/* A finger's :hover sticks after a tap on iPhone (motion audit 2026-12-03), so on a touch screen an ended event keeps
+   its stepped-back ink whether or not it was tapped: the same rules as above without the :not(:hover). */
+@media (hover: none) {
+  .ch-ev.is-past:is(.ch-ev--practice, .ch-ev--workout, .ch-ev--meeting, .ch-ev--other, .ch-ev--busy, .ch-ev--travel, .ch-ev--qualifier, .ch-ev--class:not(.ch-ev--fill-3)):not(:focus-visible):not(.is-sel) {
+    color: var(--ch-ink-500);
+  }
+  .ch-ev.is-past:is(.ch-ev--practice, .ch-ev--workout, .ch-ev--meeting, .ch-ev--other, .ch-ev--travel, .ch-ev--qualifier):not(:focus-visible):not(.is-sel) .ch-ev__m {
+    color: var(--ch-ink-500);
+  }
+  .ch-ev.is-past.ch-ev--tournament:not(:focus-visible):not(.is-sel) {
+    background-color: color-mix(in srgb, var(--ch-green-fill-700) 75%, var(--ch-bg-page));
+  }
+  .ch-ev.is-past.ch-ev--tournament:not(:focus-visible):not(.is-sel) .ch-ev__m {
+    color: var(--ch-on-fill-100);
+  }
+  html[data-fw-theme='dark'] .ch-ev.is-past.ch-ev--tournament:not(:focus-visible):not(.is-sel) {
+    background-color: color-mix(in srgb, var(--ch-green-fill-700) 50%, var(--ch-bg-page));
   }
 }
 .ch-mo__cell.is-past .ch-mo__ev {
@@ -894,8 +912,7 @@ html[data-fw-theme='dark'] .ch-ev-bar.is-held {
   container-type: inline-size;
   transition:
     transform var(--ch-dur-quick) var(--ch-ease-out),
-    opacity var(--ch-dur-quick) var(--ch-ease-out),
-    filter var(--ch-dur-quick) var(--ch-ease-out);
+    opacity var(--ch-dur-quick) var(--ch-ease-out);
 }
 /* P-4 4.1 (audit D12): the hover shadow is a layer that fades in, never a box-shadow transition on the block itself. */
 .ch-ev::before {
@@ -1447,8 +1464,7 @@ html[data-fw-theme='dark'] .ch-cg__head {
   text-overflow: ellipsis;
   cursor: pointer;
   transition:
-    transform var(--ch-dur-quick) var(--ch-ease-out),
-    box-shadow var(--ch-dur-quick) var(--ch-ease-out);
+    transform var(--ch-dur-quick) var(--ch-ease-out);
 }
 .ch-ev-bar span {
   overflow: hidden;
@@ -1487,8 +1503,40 @@ html[data-fw-theme='dark'] .ch-cg__head {
 }
 .ch-mo__gc {
   position: relative;
+  isolation: isolate;
   display: flex;
   min-width: 0;
+}
+/* L6 (motion audit 2026-12-03): the day a save landed on is washed under its cell (Calendar.tsx, data-ch-saved), at once,
+   then fades on the reveal beat. Opacity on a layer only. */
+.ch-mo__gc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ch-bg-selected);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+}
+.ch-mo__gc[data-ch-saved]::after {
+  opacity: 1;
+  transition: none;
+}
+/* The same wash in the Week and Day views: a layer at the back of the saved day's column (::before paints under the
+   column's events and its now-line shade, which are positioned after it). */
+.ch-wk__col::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ch-bg-selected);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+}
+.ch-wk__col[data-ch-saved]::before {
+  opacity: 1;
+  transition: none;
 }
 .ch-mo__cell {
   display: flex;
@@ -4194,8 +4242,7 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
     background-color: var(--ch-bg-surface);
     box-shadow: var(--ch-elevation-overlay);
     transition:
-      scale var(--ch-dur-press) var(--ch-ease-out),
-      box-shadow var(--ch-dur-press) var(--ch-ease-out);
+      scale var(--ch-dur-press) var(--ch-ease-out);
   }
   .ch-calm-ev.is-lifted .ch-calm-ev__rail {
     opacity: 0;

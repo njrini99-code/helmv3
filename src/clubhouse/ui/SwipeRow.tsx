@@ -61,8 +61,8 @@ export function SwipeRow({
   const paint = useCallback((offset: number) => {
     offsetNow.current = offset;
     const el = content.current;
+    // Only the content moves (F6): the action's plate spans the row beneath it, so nothing is laid out per frame.
     if (el) el.style.translate = offset ? `${offset}px 0` : '';
-    root.current?.style.setProperty('--ch-swipe-reveal', `${Math.abs(offset)}px`);
   }, []);
 
   /** Springs the row to `to` (px), starting at `speed` (px per ms): the smooth spring, or a snap with reduced motion. */

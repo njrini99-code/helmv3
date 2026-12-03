@@ -20,7 +20,10 @@ const keyOf = (g: ChGlideGeometry) => g.map((v) => (v == null ? '-' : Math.round
  * window), what it draws moves from where it was to where it now belongs. Never on first paint, which returns `target` and
  * schedules nothing; never for a re-render that draws the same thing (a hover, a pin). The caller passes the drawn geometry,
  * not the data, since the scale moves with the window: tweening values against the new scale would draw a wrong path in
- * flight. Digits, readouts and labels take the new figure at once (digits do not roll). A mark that comes or goes (the
+ * flight. A chart's own digits, readouts and labels take the new figure at once: the glide never rolls them. The one digit
+ * roll is `<DigitRoll>` (ui/DigitRoll.tsx; `.claude/rules/clubhouse.md`, "Earned change"), for a named hero figure only
+ * (the team scoring average, practice hours, a player's SG total, a standing), and only when it changes after mount,
+ * never on first paint or while scrubbing. A mark that comes or goes (the
  * shape changes, or `identity` does: another set of rows) snaps, as does everything under reduced motion or Animations off.
  */
 export function useGlide(target: ChGlideGeometry, identity = ''): ChGlideGeometry {

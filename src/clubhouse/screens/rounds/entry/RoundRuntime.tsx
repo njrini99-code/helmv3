@@ -4,6 +4,8 @@ import { Send } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { haptic } from '../../../lib/haptics';
+import { CH_DUR_MS } from '../../../lib/motion';
+import { chMotionModeNow } from '../../../lib/reduced-motion';
 import { chReport } from '../../../lib/track';
 import { useAction, type ActionResult, type ServerResult } from '../../../lib/use-action';
 import { Button } from '../../../ui/Button';
@@ -27,6 +29,11 @@ import { invalidatePrefetchTabs } from '../../../shell/use-prefetch-tabs';
 
 /** After a round posts, its review opens once the check has had a moment (the legacy overlay counted three seconds). */
 export const POSTED_OPEN_MS = 2500;
+/**
+ * W2: the posted check's ink starts this long after its ring, the marks beat less the release beat (80 ms), so the two read
+ * as one stroke; `rounds-track.css` delays the ink by the same calc of the tokens, and the success haptic waits for it.
+ */
+export const POSTED_INK_DELAY_MS = CH_DUR_MS.marks - CH_DUR_MS.release;
 /** The review a posted round opens carries this, so the review knows it was just posted and lets its card settle in once (card/just-submitted.ts). */
 const JUST_SUBMITTED = '?just=submitted';
 /** Submitting for this long says it is slow and names a way out (the legacy overlay's 15 second escape). CH-11909. */
@@ -248,6 +255,8 @@ export function RoundRuntime({
 
   // A round that posted: the success tick, then its review opens. The tick is once per round; the review opens from a
   // timer that only a new round (or leaving) clears, so a redraw with a new router object can't lose the navigation.
+  // W2 (motion audit 2026-12-03): the success haptic lands with the drawn check's ink, which starts POSTED_INK_DELAY_MS
+  // after the ring (round-sheets SubmitOverlay); with motion reduced or off there is no draw to wait for.
   const routerRef = useRef(router);
   routerRef.current = router;
   const routesRef = useRef(routes);
@@ -258,7 +267,9 @@ export function RoundRuntime({
     if (!id) return undefined;
     if (ticked.current !== id) {
       ticked.current = id;
-      haptic('success');
+      // Not cleared on cleanup: the tick is once per round (`ticked`), so a re-run must not swallow it.
+      if (chMotionModeNow() === 'full') window.setTimeout(() => haptic('success'), POSTED_INK_DELAY_MS);
+      else haptic('success');
       // Rounds, Stats and Roster held from before the submit would miss the new round (A21).
       invalidatePrefetchTabs();
     }

@@ -2,7 +2,7 @@
 
 import { Bus, Check, ChevronDown, ChevronRight, Download, FileSpreadsheet, FileText, FileType, Folder, Image as ImageIcon, Megaphone, Ellipsis, Pencil, Plane, Trash2, Upload } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, type CSSProperties, type DragEvent } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import type { ChHubAnnouncement, ChHubFile, ChHubRsvp, ChHubTask, ChHubTrip, ChHubUpdate, ChRsvp, ChTeamHub } from '../../data/hub';
 import { isProvisional } from '../../data/hub-shape';
 import { Avatar } from '../../ui/Avatar';
@@ -20,6 +20,7 @@ import { Tooltip } from '../../ui/Tooltip';
 import { useChClockText } from '../../lib/use-clock';
 import { useChPhone } from '../../lib/use-phone';
 import { useChReducedMotion } from '../../lib/reduced-motion';
+import { useSlidePlate } from '../../lib/slide-plate';
 import { radioKeys, rovingRadios } from './radio';
 import { HUB_UPLOAD_ACCEPT } from './upload-rules';
 import type { ChHubWrites } from './writes';
@@ -68,15 +69,27 @@ export function ReplyChoices({ r, mine, pending, onReply }: {
     failed: `Couldn’t send your reply for ${event.title}`,
     code: 'CH-10001',
   }), quietBusy);
+  // L2 (motion audit 2026-12-03): the chosen reply's plate slides from the answer it left (base beat, iOS curve); under
+  // Reduce Motion it fades in at its new place.
+  const group = useRef<HTMLSpanElement | null>(null);
+  // Stable, so the roving observer is set up once per mount, not on every render.
+  const bindGroup = useCallback((el: HTMLSpanElement | null) => {
+    group.current = el;
+    rovingRadios(el);
+  }, []);
+  useSlidePlate(group, '[aria-checked="true"] > .ch-hb-rsvp__plate', mine, { reduced: useChReducedMotion(), tween: 'thumb', ink: '.ch-hb-rsvp__a button' });
   return (
     <div className="ch-hb-rsvp__choice">
-      <span className="ch-hb-rsvp__a" role="radiogroup" tabIndex={-1} ref={rovingRadios} onKeyDown={radioKeys(false)} aria-label={`Your reply for ${r.title}`} aria-busy={pending}>
+      <span className="ch-hb-rsvp__a" role="radiogroup" tabIndex={-1} ref={bindGroup} onKeyDown={radioKeys(false)} aria-label={`Your reply for ${r.title}`} aria-busy={pending}>
         {REPLIES.map(([answer, label]) => (
           <button data-ctl="CTL-P010-007" key={answer} type="button" role="radio" aria-checked={mine === answer} disabled={pending} onClick={() => {
             if (mine === answer) return;
             haptic('select');
             void save.run(r, answer);
-          }}>{label}</button>
+          }}>
+            {mine === answer && <span className="ch-hb-rsvp__plate" aria-hidden="true" />}
+            <span className="ch-hb-rsvp__w">{label}</span>
+          </button>
         ))}
       </span>
       {pending && <span className="ch-hb-saving" role="status" data-ch-code="CH-10408">Sending reply for {r.title}…</span>}
@@ -661,7 +674,8 @@ function TaskRow({ t, coach, d, pending, onToggle, onDelete, focus = false, onFo
         </span>
       ) : (
         <button data-ctl="CTL-P010-020" type="button" className="ch-hb-check" aria-pressed={d} aria-label={`${t.title}${d ? ', done' : ''}`} disabled={pending} aria-busy={pending} onClick={() => void save.run(t, !d)}>
-          {d && <Icon icon={Check} size={13} />}
+          {/* The fill and the check come in together (opacity and scale, base beat), so a tick no longer snaps. */}
+          <Icon icon={Check} size={13} />
         </button>
       )}
       <div>

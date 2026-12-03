@@ -4842,8 +4842,6 @@ html[data-fw-theme='dark'] .ch-rv .ch-rv-yn.is-y {
   --ch-rcard-sub: 38px;
   --ch-rcard-mk: 20px;
 }
-/* CH-11924: the card opened from Post round is whole in its first frame (MOTION-AND-VISUAL 3.5, 3.12: its settle, a
-   first-paint rise, is gone; the push that brought it is the movement). */
 .ch-rcard-h {
   display: flex;
   align-items: flex-start;
@@ -5369,6 +5367,11 @@ html[data-fw-theme='dark'] .ch-rv .ch-rv-yn.is-y {
   margin: 8px 0;
   padding: 0;
   list-style: none;
+}
+/* The row held while the review's history streams (motion audit 2026-12-03, F3): one chip's height, so the hero's text
+   never drops when the records land. */
+.ch-rv-rec.is-held {
+  min-height: 28px;
 }
 .ch-rv-rec__chip {
   display: inline-flex;

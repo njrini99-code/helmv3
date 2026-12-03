@@ -30,7 +30,7 @@ export const HeldSheetsContext = createContext<((sheet: ChHeldSheet) => () => vo
 /** Opens and closes a <dialog> with `open`, follows the finger down (CH-1611), and sends Esc and the backdrop the same way. */
 function useSheetDialog(open: boolean, onClose: () => void, guard?: { busy?: boolean; dirty?: boolean; ask?: () => void }, fallbackFocus?: () => HTMLElement | null) {
   const phone = useChPhone();
-  const { ref, reduced, retainContent } = useDialogLifetime(open, { surfaceSelector: '.ch-fsheet', focusSelector: 'h2', direction: phone ? 'bottom' : 'center', fallbackFocus });
+  const { ref, reduced, retainContent } = useDialogLifetime(open, { surfaceSelector: '.ch-fsheet', focusSelector: 'h2', direction: phone ? 'bottom' : 'center', fallbackFocus, grow: true });
   // A drag that is refused (unsaved changes, a save in flight) must not leave the sheet half way down.
   const springBack = () => {
     const d = ref.current;
@@ -230,7 +230,7 @@ export function ActionSheet({
   const titleId = useId();
   const messageId = useId();
   const phone = useChPhone();
-  const { ref, retainContent } = useDialogLifetime(open, { focusSelector: '.ch-fsheet-act__cancel', direction: phone ? 'bottom' : 'center' });
+  const { ref, retainContent } = useDialogLifetime(open, { focusSelector: '.ch-fsheet-act__cancel', direction: phone ? 'bottom' : 'center', grow: true });
   useEffect(() => {
     if (open && warn) haptic('warning');
   }, [open, warn]);

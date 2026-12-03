@@ -24,7 +24,7 @@ import { poppedByUA } from '../lib/ua-pop';
 import { PhoneNav } from './phone-nav-harness';
 import { Modal } from '../ui/Modal';
 import { Slider } from '../ui/Slider';
-import { ToastProvider, useToast } from '../ui/Toast';
+import { CH_TOAST_DONE_MS, ToastProvider, useToast } from '../ui/Toast';
 import './dialog-polyfill';
 
 /** A pointer event as WebKit sends it: an id, a time and a primary flag (jsdom has no PointerEvent). Times start
@@ -353,7 +353,7 @@ describe('CH-1614 a toast swipes away and waits while held', () => {
     render(<ToastProvider><Raise /></ToastProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Raise' }));
     const el = toastEl();
-    act(() => vi.advanceTimersByTime(1500));
+    act(() => vi.advanceTimersByTime(CH_TOAST_DONE_MS - 900));
     act(() => {
       el.dispatchEvent(pointer('pointerdown', 720, 0));
     });
@@ -467,7 +467,7 @@ describe('A-17 a toast in use by keyboard or mouse keeps its clock stopped', () 
     vi.useFakeTimers();
     render(<ToastProvider><Raise /></ToastProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Raise' }));
-    act(() => vi.advanceTimersByTime(1500));
+    act(() => vi.advanceTimersByTime(CH_TOAST_DONE_MS - 900));
     fireEvent.focus(card());
     act(() => vi.advanceTimersByTime(20_000));
     expect(screen.getByText('Saved')).toBeTruthy();
@@ -489,8 +489,8 @@ describe('A-17 a toast in use by keyboard or mouse keeps its clock stopped', () 
     act(() => vi.advanceTimersByTime(20_000));
     expect(screen.getByText('Saved')).toBeTruthy();
     fireEvent.pointerOut(card(), { pointerType: 'mouse', relatedTarget: document.body });
-    // Held from its first moment, so it still has its whole 2.4 seconds (motion spec 15 Nov 3.4).
-    act(() => vi.advanceTimersByTime(2399));
+    // Held from its first moment, so it still has its whole time on screen (3.5 seconds, motion audit 2026-12-03).
+    act(() => vi.advanceTimersByTime(CH_TOAST_DONE_MS - 1));
     expect(screen.getByText('Saved')).toBeTruthy();
     act(() => vi.advanceTimersByTime(1));
     expect(screen.queryByText('Saved')).toBeNull();

@@ -935,7 +935,7 @@ describe('Stats · holes', () => {
     expect(pickRows()[1]).not.toContain('9 holes');
   });
 
-  it('Rounds tab: personal bests are listed by length, never mixed', async () => {
+  it('Rounds tab: best scores are listed by length, never mixed', async () => {
     const user = userEvent.setup();
     const best9 = { score: { value: 33, date: 'Sep 20', course: 'Finley GC' }, toPar: { value: -3, date: 'Sep 20', course: 'Finley GC' }, gir: null, putts: { value: 12, date: 'Sep 20', course: 'Finley GC' } };
     const open = async (filter: ChFilter, extra: Partial<ChPlayerProfile['extra']>) => {
@@ -944,20 +944,20 @@ describe('Stats · holes', () => {
     };
     const cards = () => ['rx-bests', 'rx-bests9'].map((id) => document.getElementById(id)?.textContent ?? null);
     await open(filt(), { bests9: null, nineRounds: 0 });
-    expect(cards()).toEqual(['Personal bests', null]);
+    expect(cards()).toEqual(['Best scores', null]);
     cleanup();
     await open(filt({ holes: 'all' }), { bests9: best9, nineRounds: 2 });
-    expect(cards()).toEqual(['Personal bests', 'Personal bests, 9 holes']);
+    expect(cards()).toEqual(['Best scores', 'Best scores, 9 holes']);
     expect(card('rx-bests9')!.textContent).toContain('33');
     expect(card('rx-bests9')!.textContent).toContain('12');
     expect(card('rx-bests')!.textContent).not.toContain('Sep 20');
     cleanup();
     await open(filt({ holes: '9' }), { bests: { score: null, toPar: null, gir: null, putts: null }, bests9: best9, nineRounds: 2 });
-    expect(cards()).toEqual([null, 'Personal bests']);
+    expect(cards()).toEqual([null, 'Best scores']);
     cleanup();
     // Both, with no 18-hole round in the window: no empty 18-hole card beside the 9-hole one.
     await open(filt({ holes: 'all' }), { bests: { score: null, toPar: null, gir: null, putts: null }, bests9: best9, nineRounds: 2 });
-    expect(cards()).toEqual([null, 'Personal bests, 9 holes']);
+    expect(cards()).toEqual([null, 'Best scores, 9 holes']);
   });
 
   it('Rounds tab: the score line says its scores are per 18 and which lengths it has; the earlier-window note counts whole rounds', async () => {

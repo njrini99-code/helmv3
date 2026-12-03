@@ -29,6 +29,7 @@ import { EmptyState } from '../../ui/States';
 import { SectionBoundary } from '../../ui/SectionBoundary';
 import { useToast } from '../../ui/Toast';
 import { chReport } from '../../lib/track';
+import { ListPresence, PresenceRow } from '../../ui/ListPresence';
 import { NewDrillSheet } from './builder/Sheets';
 import { fmtMinutes } from './builder/builder-model';
 import { PracticeTabs, type PracticeTab } from './PracticeTabs';
@@ -521,8 +522,10 @@ export function GroupsPage({ teamId, groups: fromServer, roster, preview = false
       ) : (
         <SectionBoundary surface="practice.groups" label="Groups" code="CH-13204">
         <ul className="ch-prc-cards">
+          {/* F3 / L1: a deleted group leaves in place and the cards close up; a new one rises in. */}
+          <ListPresence>
           {groups.map((g) => (
-            <li key={g.id}>
+            <PresenceRow as="li" key={g.id}>
               <button data-ctl="CTL-P017-022" type="button" className="ch-prc-gcard" data-ch-press=".97" onClick={() => open(g)}>
                 <b>{g.name}</b>
                 <span className="ch-prc-faces" aria-hidden="true">
@@ -533,8 +536,9 @@ export function GroupsPage({ teamId, groups: fromServer, roster, preview = false
                 </span>
                 <span className="ch-num">{plural(g.playerIds.length, 'player')}</span>
               </button>
-            </li>
+            </PresenceRow>
           ))}
+          </ListPresence>
         </ul>
         </SectionBoundary>
       )}

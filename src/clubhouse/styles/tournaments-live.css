@@ -236,6 +236,45 @@
 .ch-tour-live-field__p {
   color: var(--ch-text-secondary);
 }
+/* W7 (motion audit 2026-12-03): a team the re-read moved carries a small chip for a moment (RankChip): up in green, down
+   in ink, fading in on the quick beat (ch-in, opacity only). The row slides by transform (useMoverGlide). */
+.ch-tour-live-field__row {
+  position: relative;
+  /* Opaque, so a row sliding past another covers it; the list's corners stay round. */
+  background: var(--ch-bg-surface);
+}
+.ch-tour-live-field__row:first-child {
+  border-top-left-radius: var(--ch-radius-lg);
+  border-top-right-radius: var(--ch-radius-lg);
+}
+.ch-tour-live-field__row:last-child {
+  border-bottom-left-radius: var(--ch-radius-lg);
+  border-bottom-right-radius: var(--ch-radius-lg);
+}
+.ch-tour-rankchip {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px 1px 4px;
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-bg-surface);
+  box-shadow: inset 0 0 0 var(--ch-hairline-w) var(--ch-border-hairline);
+  font: var(--ch-type-caption);
+  line-height: var(--ch-lead-tight);
+  color: var(--ch-ink-600);
+  pointer-events: none;
+  animation: ch-in var(--ch-dur-quick) var(--ch-ease-out) both;
+}
+.ch-tour-rankchip.is-up {
+  color: var(--ch-green-700);
+}
+[data-motion='off'] .ch-tour-rankchip {
+  animation: none;
+}
 .ch-tour-live-field__n {
   overflow: hidden;
   text-overflow: ellipsis;
