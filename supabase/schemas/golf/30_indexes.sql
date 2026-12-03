@@ -816,8 +816,6 @@ CREATE INDEX "golf_conversation_pins_scope_idx" ON "public"."golf_conversation_p
 CREATE INDEX "golf_conversation_pins_conversation_idx" ON "public"."golf_conversation_pins" USING "btree" ("conversation_id");
 
 CREATE INDEX "golf_tournament_score_notes_team_idx" ON "public"."golf_tournament_score_notes" USING "btree" ("team_id");
-||||||| 8abf37d709
-
 -- Practice (HELD 20261201100000, 20261201100500, 20261201140000).
 CREATE INDEX "golf_practice_plans_publish_at_idx" ON "public"."golf_practice_plans" USING "btree" ("publish_at") WHERE ("publish_at" IS NOT NULL);
 

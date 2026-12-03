@@ -1462,8 +1462,6 @@ ALTER TABLE ONLY "public"."golf_tournament_score_notes"
 
 ALTER TABLE ONLY "public"."golf_tournament_score_notes"
     ADD CONSTRAINT "golf_tournament_score_notes_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
-||||||| 8abf37d709
-
 -- Practice (HELD 20261201100000, 20261201100500, 20261201140000).
 ALTER TABLE ONLY "public"."golf_practice_plans"
     ADD CONSTRAINT "golf_practice_plans_publish_at_shape" CHECK ((("publish_at" IS NULL) = ("publish_at_set_by" IS NULL)));

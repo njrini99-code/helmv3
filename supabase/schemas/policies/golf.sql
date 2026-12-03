@@ -1408,8 +1408,6 @@ CREATE POLICY "golf_division_cohort_read" ON "public"."golf_division_cohort" FOR
 CREATE POLICY "golf_tsn_select" ON "public"."golf_tournament_score_notes" FOR SELECT TO "authenticated" USING (("public"."is_golf_team_coach"("team_id") OR "public"."is_admin"()));
 
 CREATE POLICY "golf_tsn_coach_write" ON "public"."golf_tournament_score_notes" TO "authenticated" USING ("public"."is_golf_team_coach"("team_id")) WITH CHECK ("public"."is_golf_team_coach"("team_id"));
-||||||| 8abf37d709
-
 -- Practice (HELD 20261201090000, 20261201090100, 20261201100500, 20261201140000). The plan lines and versions tables
 -- come from the applied 20261026 practice migrations; their policies are written here as the held migrations leave them.
 CREATE POLICY "golf_practice_plan_lines_select" ON "public"."golf_practice_plan_lines" FOR SELECT TO "authenticated" USING (("public"."is_golf_team_coach"("team_id") OR ("public"."is_golf_team_player"("team_id") AND (EXISTS ( SELECT 1
