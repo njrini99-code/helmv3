@@ -42,6 +42,9 @@ export function chDialogOrigin(trigger: { x: number; y: number } | null, box: Ch
  * Called on every open, so an origin from an earlier opening never carries over.
  */
 export function chGrowFrom(surface: HTMLElement, trigger: Element | null): void {
+  // A dialog that stays mounted (an action sheet whose surface is the dialog) still holds the last opening's origin:
+  // dropped before measuring, so the first frame is scaled about its centre.
+  surface.style.removeProperty('transform-origin');
   let origin: string | null = null;
   if (trigger?.isConnected) {
     const t = trigger.getBoundingClientRect();
