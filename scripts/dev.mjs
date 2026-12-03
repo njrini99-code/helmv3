@@ -7,6 +7,7 @@
  *   PORT=3217 npm run dev         an explicit PORT wins
  *   npm run dev -- -p 3100        so does an explicit -p / --port
  *   npm run dev -- -H 0.0.0.0     other next flags pass straight through
+ *   npm run dev -- --webpack      webpack instead of Turbopack (the default since 2026-12-03)
  *
  * The chosen port is logged on the first line. If it is already taken (hash
  * collision with another worktree, or something else on the machine) the next
@@ -14,10 +15,11 @@
  * Playwright pins PORT=3000 itself, and `npm run ios:dev` reads the same
  * function (scripts/lib/dev-port.mjs).
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { devBundlerArgs, nextDevPids, otherServersWarning } from './lib/dev-memory.mjs';
 import { devPort, nextPort, PORT_MIN } from './lib/dev-port.mjs';
 
 const args = process.argv.slice(2);
@@ -44,7 +46,10 @@ async function choose() {
   return { port: first, note: `${first} is busy and no free port was found in range; next will pick its own` };
 }
 
-const nextArgs = ['dev', '--webpack'];
+// Turbopack, as `npm run build` and production use: measured 2026-12-03 on ten Clubhouse pages, it peaked at 3.8 GB
+// where webpack peaked at 8.1 GB, and compiled the first page in 17 s instead of 36 (scripts/lib/dev-memory.mjs).
+// `npm run dev -- --webpack` still runs webpack.
+const nextArgs = ['dev', ...devBundlerArgs(args)];
 let note = 'from your -p flag';
 if (!explicit) {
   const chosen = await choose();
@@ -56,6 +61,20 @@ if (!explicit) {
 }
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+// Other dev servers on this machine: each one can grow to several GB, so say which are already running (a warning, never
+// a refusal: a Playwright run or a second checkout may need one). Skipped in CI.
+if (!process.env.CI) {
+  const ps = spawnSync('ps', ['-axo', 'pid=,etime=,command='], { encoding: 'utf8' });
+  const others = nextDevPids(ps.stdout ?? '', process.pid).map((pid) => {
+    const cwd = spawnSync('lsof', ['-a', '-p', String(pid), '-d', 'cwd', '-Fn'], { encoding: 'utf8' });
+    const line = String(cwd.stdout ?? '').split('\n').find((l) => l.startsWith('n'));
+    return { pid, cwd: line ? line.slice(1) : null };
+  });
+  const warning = otherServersWarning(others);
+  if (warning) console.error(warning);
+}
+
 const child = spawn(resolve(ROOT, 'node_modules/.bin/next'), [...nextArgs, ...args], { cwd: ROOT, stdio: 'inherit', env: process.env });
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig));
 child.on('error', (e) => {

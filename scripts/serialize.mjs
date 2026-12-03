@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // scripts/serialize.mjs — machine-wide scheduler for the heavy gates.
 //
-// Usage:  node scripts/serialize.mjs -- <command> [args...]
+// Usage:  node scripts/serialize.mjs [--weight N] -- <command> [args...]
 //
 // Every worktree on this machine shares one lock directory (~/.helm-gates by
-// default). At most HELM_GATE_SLOTS (default 2) commands wrapped by this
-// script run at the same time; the others wait for a slot and then run. The
-// wrapped command's exit code is passed through untouched, so a gate can never
-// read as green because of the wrapper.
+// default). The machine has HELM_GATE_SLOTS (default 2) slots; a gate takes
+// `--weight` of them (default 1, at most all of them) and waits until that many
+// are free. The wrapped command's exit code is passed through untouched, so a
+// gate can never read as green because of the wrapper.
 //
 // Why this exists (measured 2026-09-05 on the owner's 16 GB laptop): one
 // `tsc --noEmit` loads ~8,700 files and costs ~2.85 GB; vitest forks up to ten
@@ -15,9 +15,28 @@
 // gates at once put the machine at 3.8 GB of a 4 GB swap and a load average of
 // 26. Nothing was slow; everything was running at the same time.
 //
-// Locks name a pid. A lock whose pid is gone is removed on the next scan, so a
-// crashed gate never blocks anyone. Set HELM_GATE_NOWAIT=1 to bypass the queue
-// for a one-off, or HELM_GATE_SLOTS=<n> to change the width on a bigger box.
+// WEIGHTS (2026-12-03). Two tsgo runs together took the laptop to critical
+// memory pressure (one tsgo peaks at 2 to 7.5 GB), so a type-check or a build
+// takes both slots (`--weight 2` in package.json): one of them at a time, and
+// nothing else beside it. A light gate (a vitest run of a few files) takes one.
+// A weight-N gate writes N lock files, so a checkout still on the older copy of
+// this script, which counts lock files, sees the gate's real size.
+//
+// FIRST COME, FIRST SERVED. A waiting gate leaves a `.wait` file. A gate starts
+// only when it fits AND no older live waiter is ahead of it, so a heavy gate is
+// not starved by light ones that keep arriving and fit in a gap.
+//
+// MEMORY PRESSURE (macOS). A gate does not start while the kernel reports
+// critical memory pressure, and a heavy gate (weight 2 or more) does not start
+// while it reports a warning either; the wait counts toward the cap below.
+// HELM_GATE_PRESSURE=0 turns this off.
+//
+// NESTING. The wrapped command runs with HELM_GATE_HELD=1, and a gate started
+// under it runs at once without queueing: a held slot never waits behind itself.
+//
+// Locks name a pid. A lock (or a waiter) whose pid is gone is removed on the
+// next scan, so a crashed gate never blocks anyone. Set HELM_GATE_NOWAIT=1 to
+// bypass the queue for a one-off, or HELM_GATE_SLOTS=<n> on a bigger box.
 //
 // QUEUE CAP (2026-10-07). A gate waits at most HELM_GATE_MAX_WAIT_MS (default
 // 8 minutes). Past that it does NOT run anyway, as it used to after 20 minutes:
@@ -26,9 +45,9 @@
 // and an agent shell cannot tell a hung gate from a queued one. Exit 75 is
 // distinct from a gate that ran and failed, so a wrapper can retry only that.
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, platform } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -54,10 +73,43 @@ const LEDGER_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 // './serialize.mjs'` never triggers them.
 const isMain = process.argv[1] && import.meta.url === `file://${process.argv[1]}`;
 
+/**
+ * The gate's weight from the arguments before `--` (`--weight N` or `--weight=N`) or HELM_GATE_WEIGHT: a whole number
+ * from 1 to `slots`. A weight larger than the machine would never start, so it is held to `slots`.
+ */
+export function parseWeight(optionArgs, envValue, slots) {
+  let raw = envValue;
+  for (let i = 0; i < optionArgs.length; i += 1) {
+    const a = optionArgs[i];
+    if (a === '--weight') raw = optionArgs[i + 1];
+    else if (a.startsWith('--weight=')) raw = a.slice('--weight='.length);
+  }
+  const n = Math.floor(Number(raw ?? 1));
+  return Math.min(Math.max(1, Number.isFinite(n) ? n : 1), slots);
+}
+
+/**
+ * Whether memory pressure holds a gate back: critical (4) holds every gate, a warning (2) holds a heavy one (weight 2
+ * or more). 1 is normal. Pure, for the test.
+ */
+export function pressureHolds(level, weight) {
+  if (level >= 4) return true;
+  return level >= 2 && weight >= 2;
+}
+
+/** The kernel's memory pressure level (1 normal, 2 warning, 4 critical); 1 off macOS, when turned off, or unreadable. */
+function readPressure() {
+  if (process.env.HELM_GATE_FAKE_PRESSURE) return Number(process.env.HELM_GATE_FAKE_PRESSURE) || 1;
+  if (process.env.HELM_GATE_PRESSURE === '0' || platform() !== 'darwin') return 1;
+  const r = spawnSync('sysctl', ['-n', 'kern.memorystatus_vm_pressure_level'], { encoding: 'utf8' });
+  return Number(String(r.stdout ?? '').trim()) || 1;
+}
+
 const sep = process.argv.indexOf('--');
 const cmd = process.argv.slice(sep >= 0 ? sep + 1 : 2);
+const WEIGHT = parseWeight(sep >= 0 ? process.argv.slice(2, sep) : [], process.env.HELM_GATE_WEIGHT, SLOTS);
 if (isMain && cmd.length === 0) {
-  console.error('usage: node scripts/serialize.mjs -- <command> [args...]');
+  console.error('usage: node scripts/serialize.mjs [--weight N] -- <command> [args...]');
   process.exit(2);
 }
 
@@ -86,7 +138,7 @@ export function queuedMessage({ holders: n, slots, waitedMs, command }) {
  * Exported for the unit test; never throws — a ledger write failure must
  * never turn a passing gate into a failing one.
  */
-export function recordGateTiming({ ts, gate, waitMs, runMs, slots, ledgerPath = LEDGER_PATH }) {
+export function recordGateTiming({ ts, gate, waitMs, runMs, slots, weight, ledgerPath = LEDGER_PATH }) {
   try {
     mkdirSync(dirname(ledgerPath), { recursive: true });
     const cutoff = ts - LEDGER_RETENTION_MS;
@@ -106,7 +158,7 @@ export function recordGateTiming({ ts, gate, waitMs, runMs, slots, ledgerPath = 
     } catch {
       /* no ledger yet */
     }
-    kept.push({ ts, gate, waitMs, runMs, slots });
+    kept.push(weight === undefined ? { ts, gate, waitMs, runMs, slots } : { ts, gate, waitMs, runMs, slots, weight });
     writeFileSync(ledgerPath, kept.map((row) => JSON.stringify(row)).join('\n') + '\n');
   } catch (e) {
     console.error(`[serialize] could not write gate timing ledger: ${e.message}`);
@@ -122,11 +174,12 @@ function alive(pid) {
   }
 }
 
-function holders() {
+/** The live files of one kind in the lock directory; a file whose pid is gone is removed. */
+function scan(ext) {
   mkdirSync(DIR, { recursive: true });
   const out = [];
   for (const f of readdirSync(DIR)) {
-    if (!f.endsWith('.lock')) continue;
+    if (!f.endsWith(ext)) continue;
     const file = join(DIR, f);
     let pid = NaN;
     try {
@@ -142,46 +195,74 @@ function holders() {
       }
       continue;
     }
-    out.push({ file, pid, mtime: statSync(file).mtimeMs });
+    let mtime;
+    try {
+      mtime = statSync(file).mtimeMs;
+    } catch {
+      continue; // removed between the listing and now
+    }
+    out.push({ file, name: f, pid, mtime });
   }
   return out;
 }
 
+/** Held lock files, oldest first. Each counts as one slot: a weight-N gate holds N of them. */
+const holders = () => scan('.lock').sort((a, b) => a.mtime - b.mtime || a.name.localeCompare(b.name));
+/** Gates waiting for a slot, oldest first (the start time is in the name: `<pid>-<startedMs>.wait`). */
+const waiters = () =>
+  scan('.wait')
+    .map((w) => ({ ...w, started: Number(w.name.split('-')[1]?.replace('.wait', '')) || w.mtime }))
+    .sort((a, b) => a.started - b.started || a.name.localeCompare(b.name));
+
+function removeAll(files) {
+  for (const f of files) {
+    try {
+      unlinkSync(f);
+    } catch {
+      /* already gone */
+    }
+  }
+}
+
 async function acquire() {
-  const mine = join(DIR, `${process.pid}-${Date.now()}.lock`);
   const started = Date.now();
-  let warned = false;
+  const stamp = `${process.pid}-${started}`;
+  const waitFile = join(DIR, `${stamp}.wait`);
+  mkdirSync(DIR, { recursive: true });
+  writeFileSync(waitFile, `${process.pid}\n${cmd.join(' ')}\n${process.cwd()}\nweight=${WEIGHT}\n`);
+  process.on('exit', () => removeAll([waitFile]));
+  let said = '';
+  const say = (why) => {
+    if (why !== said) console.error(`[serialize] ${why}`);
+    said = why;
+  };
   for (;;) {
     const running = holders();
-    if (running.length < SLOTS) {
-      writeFileSync(mine, `${process.pid}\n${cmd.join(' ')}\n${process.cwd()}\n`);
-      // Two waiters can pass the check together; the newer one yields.
-      const all = holders().sort((a, b) => a.mtime - b.mtime);
-      const idx = all.findIndex((x) => x.file === mine);
-      if (idx >= 0 && idx < SLOTS) {
-        const release = () => {
-          try {
-            unlinkSync(mine);
-          } catch {
-            /* already gone */
-          }
-        };
-        process.on('exit', release);
+    const ahead = waiters().filter((w) => w.file !== waitFile && (w.started < started || (w.started === started && w.pid < process.pid)));
+    const level = readPressure();
+    if (pressureHolds(level, WEIGHT)) {
+      say(`memory pressure is ${level === 4 ? 'critical' : 'at a warning'}; this ${WEIGHT >= 2 ? 'heavy ' : ''}gate waits for it to ease…`);
+    } else if (ahead.length > 0) {
+      say(`${ahead.length} gate(s) queued ahead of this one; waiting for them to start…`);
+    } else if (running.length + WEIGHT <= SLOTS) {
+      const mine = Array.from({ length: WEIGHT }, (_, i) => join(DIR, `${stamp}-${i}.lock`));
+      for (const f of mine) writeFileSync(f, `${process.pid}\n${cmd.join(' ')}\n${process.cwd()}\nweight=${WEIGHT}\n`);
+      // Two gates can pass the check together: each keeps its locks only if every one of them is among the first SLOTS.
+      const all = holders();
+      if (mine.every((f) => {
+        const idx = all.findIndex((x) => x.file === f);
+        return idx >= 0 && idx < SLOTS;
+      })) {
+        removeAll([waitFile]);
+        process.on('exit', () => removeAll(mine));
         return Date.now() - started;
       }
-      try {
-        unlinkSync(mine);
-      } catch {
-        /* already gone */
-      }
-    }
-    if (!warned) {
-      console.error(
-        `[serialize] ${running.length} heavy gate(s) already running on this machine; waiting for one of ${SLOTS} slot(s)…`,
-      );
-      warned = true;
+      removeAll(mine);
+    } else {
+      say(`${running.length} of ${SLOTS} slot(s) in use on this machine; this gate needs ${WEIGHT}, waiting…`);
     }
     if (Date.now() - started > MAX_WAIT_MS) {
+      removeAll([waitFile]);
       console.error(queuedMessage({ holders: running.length, slots: SLOTS, waitedMs: Date.now() - started, command: cmd }));
       process.exit(QUEUED_EXIT_CODE);
     }
@@ -191,7 +272,8 @@ async function acquire() {
 
 function run(waitMs) {
   const runStarted = Date.now();
-  const child = spawn(cmd[0], cmd.slice(1), { stdio: 'inherit', env: process.env });
+  // HELM_GATE_HELD: a gate the command starts runs inside this one's slot instead of queueing behind it.
+  const child = spawn(cmd[0], cmd.slice(1), { stdio: 'inherit', env: { ...process.env, HELM_GATE_HELD: '1' } });
   for (const sig of ['SIGINT', 'SIGTERM']) {
     process.on(sig, () => child.kill(sig));
   }
@@ -206,13 +288,14 @@ function run(waitMs) {
       waitMs,
       runMs: Date.now() - runStarted,
       slots: SLOTS,
+      weight: WEIGHT,
     });
     process.exit(code ?? (signal ? 1 : 0));
   });
 }
 
 if (isMain) {
-  if (process.env.HELM_GATE_NOWAIT === '1') {
+  if (process.env.HELM_GATE_NOWAIT === '1' || process.env.HELM_GATE_HELD === '1') {
     run(0);
   } else {
     acquire().then(run);

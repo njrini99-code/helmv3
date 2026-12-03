@@ -19,8 +19,9 @@
  *
  * Every step runs even if an earlier one failed, so one pass shows everything;
  * the exit code is non-zero when any step failed. It is NOT wrapped in
- * serialize.mjs itself: tsgo already takes a slot, and holding one here too
- * would deadlock a 2-slot queue against itself.
+ * serialize.mjs itself: each heavy step takes its own place in the machine-wide
+ * queue instead (tsgo both slots, each vitest step one), so the queue sees
+ * every step and none of them holds a slot while another step runs.
  *
  * Type-aware lint, the ratchets, the Next build and the full suite stay CI-only
  * (`npm run gates:review` previews the review gate; /gates picks the rest).
@@ -161,11 +162,13 @@ function main() {
   }
   if (!flag('--no-tests')) {
     const projects = ['--project', 'unit', '--project', 'unit-dom'];
+    // A vitest run forks up to three workers: it waits for one slot of the machine-wide queue (scripts/serialize.mjs).
+    const QUEUE = ['scripts/serialize.mjs', '--weight', '1', '--'];
     if (plan.tests.length) {
-      results.push(step('vitest (changed test files)', 'npx', ['--no-install', 'vitest', 'run', ...projects, '--passWithNoTests', ...plan.tests]));
+      results.push(step('vitest (changed test files)', 'node', [...QUEUE, 'npx', '--no-install', 'vitest', 'run', ...projects, '--passWithNoTests', ...plan.tests]));
     }
     if (plan.sources.length) {
-      results.push(step('vitest related (changed source files)', 'npx', ['--no-install', 'vitest', 'related', '--run', ...projects, '--passWithNoTests', ...plan.sources]));
+      results.push(step('vitest related (changed source files)', 'node', [...QUEUE, 'npx', '--no-install', 'vitest', 'related', '--run', ...projects, '--passWithNoTests', ...plan.sources]));
     }
   }
 
