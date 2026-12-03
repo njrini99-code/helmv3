@@ -2239,7 +2239,8 @@ describe('Calendar · what each role is given', () => {
     // The 13th has started: the reply is closed, and says so.
     view = wrap(PREVIEW_CALENDAR_PLAYER, { initialEvent: 'e3' });
     expect(reply()).toBeNull();
-    expect(screen.getByText('Replies close once an event starts.')).toBeTruthy();
+    // CAL-4: and when.
+    expect(screen.getByText(/^Replies closed (when it started, )?.+ at \d{1,2}:\d{2} [AP]M\.$/)).toBeTruthy();
     view.unmount();
     wrap(patched('e9', { cancelled: true }), { initialEvent: 'e9' });
     expect(reply()).toBeNull();

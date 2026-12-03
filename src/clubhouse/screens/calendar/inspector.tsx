@@ -59,6 +59,8 @@ import {
   rangeLabel,
   startLabel,
   replyLock,
+  replyCloseLine,
+  playerReplyNeeded,
   rsvpCounts,
   type ChCalEvent,
   type ChCalOverlap,
@@ -86,6 +88,8 @@ export interface InspCtx {
   role: 'coach' | 'player';
   viewerPlayerId: string | null;
   zoneLabel: string;
+  /** The team's IANA zone (CAL-4: when replies close is written in it). */
+  timezone: string;
   now: ChNow;
   /** The team-zone hour the server read this data: "Checked 2:40 PM". */
   loadedHour: number;
@@ -397,7 +401,8 @@ function Responses({ e }: { e: ChCalEvent }) {
   );
 }
 
-function PlayerReply({ e, playerId, now, onDone }: { e: ChCalEvent; playerId: string; now: ChNow; onDone: () => void }) {
+function PlayerReply({ e, playerId, now, timeZone, onDone }: { e: ChCalEvent; playerId: string; now: ChNow; timeZone: string; onDone: () => void }) {
+  const clock = useChClock();
   const current = e.rsvp[playerId] ?? 'pending';
   const [value, setValue] = useState<ChRsvp>(current);
   // The reply the server last confirmed. The toast's Retry runs an earlier render's action, so the way back after a
@@ -442,21 +447,31 @@ function PlayerReply({ e, playerId, now, onDone }: { e: ChCalEvent; playerId: st
   const closed = lock === 'deadline';
   if (e.cancelled) return null;
   if (lock) {
+    // CAL-4: says when replies closed, in the team's zone; the old words named no time.
+    const when = replyCloseLine(e, 'locked', now, timeZone, clock);
     return (
-      <div className="ch-in__sec">
+      <div className="ch-in__sec ch-in__reply">
         <div className="ch-in__sechead">
           <b>Your reply</b>
           <span>{current === 'pending' ? 'No reply sent' : RSVP_LABEL[current][0]}</span>
         </div>
-        <p className="ch-in__quiet">{closed ? 'Replies closed at the deadline the coach set.' : 'Replies close once an event starts.'}</p>
+        <p className="ch-in__quiet">{when ?? (closed ? 'Replies closed at the deadline the coach set.' : 'Replies close once an event starts.')}</p>
       </div>
     );
   }
+  // CAL-4: the deadline in words ("Reply by today, 12:00 PM"), the reply's own line; champagne is a due date (attention).
+  const owed = current === 'pending';
+  const when = replyCloseLine(e, owed ? 'owed' : 'answered', now, timeZone, clock);
+  const open = owed && e.openReply && !e.people.includes(playerId);
   return (
-    <div className="ch-in__sec">
+    <div className="ch-in__sec ch-in__reply">
       <div className="ch-in__sechead">
         <b>Your reply</b>
-        <span>{current === 'pending' ? (e.openReply && !e.people.includes(playerId) ? 'Open to the whole team' : 'Coach is waiting on you') : 'You can change it'}</span>
+        <span className="ch-num">
+          {open && <span>Open to the whole team</span>}
+          {open && ' · '}
+          <span className={owed && when ? 'ch-in__due' : undefined}>{when ?? (owed ? 'Coach is waiting on you' : 'You can change it')}</span>
+        </span>
       </div>
       <Segmented<ChRsvp>
         label="Your reply"
@@ -478,6 +493,9 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
   const e = find(ctx.events, id, date);
   const toast = useToast();
   const clock = useChClock();
+  // CAL-4: a reply still owed when the sheet opens is its first section; decided once, so the re-read after a tap
+  // never moves it out from under the player's finger. Answered, it sits under the facts.
+  const [replyFirst] = useState(() => !!e && ctx.role === 'player' && playerReplyNeeded(e, ctx.viewerPlayerId, ctx.now));
   if (!e) {
     return (
       <div className="ch-in">
@@ -501,6 +519,11 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
   const roundOpen = !!round && round.status === 'upcoming' && !round.tournamentCancelled;
   const desk = round ? `/golf/dashboard/tournaments/${round.tournamentId}` : null;
   const untracked = coach && !!ctx.tournamentsEnabled && !!ctx.onSetUp && e.type === 'tournament' && !round && !e.roundRefFailed && e.canEdit && !e.cancelled && !e.recurring;
+  // Owner, 2026-10-08: a player answers only an event that asks for replies; any other shows no reply control.
+  const reply =
+    !coach && e.rsvpRequired && ctx.viewerPlayerId && (e.people.includes(ctx.viewerPlayerId) || e.openReply) ? (
+      <PlayerReply e={e} playerId={ctx.viewerPlayerId} now={ctx.now} timeZone={ctx.timezone} onDone={ctx.refresh} />
+    ) : null;
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/golf/dashboard/calendar?event=${e.id}&date=${e.date}`);
@@ -546,6 +569,8 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
         {rl.name}
       </h2>
       </div>
+      {/* CAL-4: the reply the player owes leads, above what changed and the facts. */}
+      {replyFirst && reply}
       {/* P-14: what changed, who and when, between the title and the facts. */}
       <ChangeNote e={e} coach={coach && e.canEdit} />
       <div className="ch-in__facts">
@@ -614,8 +639,7 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
           {playerOverlapLine(ctx.events, overlap, clock)}.
         </Warn>
       )}
-      {/* Owner, 2026-10-08: a player answers only an event that asks for replies; any other shows no reply control. */}
-      {!coach && e.rsvpRequired && ctx.viewerPlayerId && (e.people.includes(ctx.viewerPlayerId) || e.openReply) && <PlayerReply e={e} playerId={ctx.viewerPlayerId} now={ctx.now} onDone={ctx.refresh} />}
+      {!replyFirst && reply}
       {coach && e.people.length > 0 && (
         <div className="ch-in__sec">
           <div className="ch-in__sechead">

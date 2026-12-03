@@ -302,7 +302,8 @@ describe('Calendar parity · a player’s reply locks when the server locks it (
     wrap(cal([{ ...TOUR[2]!, people: ['sofia'] }], { ...player, today: '2026-10-17', anchor: '2026-10-17' }), 'inv');
     await screen.findByRole('heading', { name: 'Fall Invitational' });
     expect(reply()).toBeNull();
-    expect(screen.getByText('Replies close once an event starts.')).toBeTruthy();
+    // CAL-4: it says when replies closed.
+    expect(screen.getByText(/^Replies closed (when it started, )?.+ at \d{1,2}:\d{2} [AP]M\.$/)).toBeTruthy();
   });
 
   it('past the reply deadline a coach set (in Fairway), the reply is closed and says why', async () => {
@@ -310,7 +311,8 @@ describe('Calendar parity · a player’s reply locks when the server locks it (
     wrap(cal([ev({ id: 'dl', title: 'Team dinner', date: '2026-10-16', startIso: '2026-10-16T23:00:00Z', people: ['sofia'], rsvpDeadline: '2026-10-14T16:00:00Z' })], player), 'dl');
     await screen.findByRole('heading', { name: 'Team dinner' });
     expect(reply()).toBeNull();
-    expect(screen.getByText('Replies closed at the deadline the coach set.')).toBeTruthy();
+    // CAL-4: the deadline the coach set, as a time in the team's zone (12:00 PM Eastern).
+    expect(screen.getByText(/^Replies closed .+ at 12:00 PM\.$/)).toBeTruthy();
   });
 
   it('Needs your reply asks only for a reply the server would still take', async () => {

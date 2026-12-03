@@ -965,6 +965,7 @@ function CalendarBody({
     role: data.role,
     viewerPlayerId: data.viewerPlayerId,
     zoneLabel: data.zoneLabel,
+    timezone: data.timezone,
     now,
     loadedHour: data.nowHour,
     people,

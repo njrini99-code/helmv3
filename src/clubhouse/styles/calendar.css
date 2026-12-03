@@ -4780,3 +4780,13 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
     outline-offset: -1px;
   }
 }
+
+/* CAL-4: the player's reply says when replies close; the line wraps under the heading rather than crowding it, and a
+   deadline still ahead reads in champagne (a due date: attention, not a warning). */
+.ch-in__reply .ch-in__sechead {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.ch-in__reply .ch-in__due {
+  color: var(--ch-champagne-ink);
+}
