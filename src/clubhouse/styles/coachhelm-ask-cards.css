@@ -163,7 +163,7 @@
 .ch-akc-link small { font: var(--ch-type-footnote); font-weight: var(--ch-fw-400); color: var(--ch-text-secondary); overflow-wrap: anywhere; }
 .ch-akc-link > svg, .ch-akc-link__ico { color: var(--ch-ask-accent); }
 
-.ch-akc-noted { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; max-width: 100%; padding: 4px 4px 4px 12px; border-radius: var(--ch-radius-md); background: var(--ch-bg-inset); }
+.ch-akc-noted { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; max-width: 100%; }
 .ch-akc-noted > svg { color: var(--ch-ask-accent); }
 .ch-akc-noted__tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 6px 0; }
 .ch-akc-noted__line { display: -webkit-box; overflow: hidden; font: var(--ch-type-detail); font-weight: var(--ch-fw-400); color: var(--ch-text-primary); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }

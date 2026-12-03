@@ -509,3 +509,16 @@ describe('CH-13951 the confirm card inside the thread', () => {
     expect(p.onApprove).not.toHaveBeenCalled();
   });
 });
+
+// Audit 2026-12-02 finding 4: the stored cut-off turn keeps its own note and, under it, the notice that says to ask again.
+describe('a reopened turn that was cut off', () => {
+  it('draws its note and the restored notice with Try again', async () => {
+    const cut = [msg('u-cut', 'user', [{ type: 'text', text: 'How is Cole putting?' }]), msg('a-cut', 'assistant', [{ type: 'data-turn-incomplete', id: 'turn-verdict', data: { note: 'Stopped before it finished.' } }])];
+    const { p } = show({ messages: cut, stoppedTurn: 'a-cut', stoppedRestored: true });
+    expect(screen.getByText('Stopped before it finished.')).toBeTruthy();
+    const notice = code('CH-13251') as HTMLElement;
+    expect(notice.textContent).toContain('Ask it again for the whole answer.');
+    await userEvent.click(within(notice).getByRole('button', { name: 'Try again' }));
+    expect(p.onRetry).toHaveBeenCalledTimes(1);
+  });
+});

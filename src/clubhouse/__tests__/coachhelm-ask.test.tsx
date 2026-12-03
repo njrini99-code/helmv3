@@ -23,11 +23,12 @@ vi.mock('../lib/use-phone', () => ({ useChPhone: () => phoneState.on, CH_PHONE_Q
 // The conversation pieces are B's; here they are stand-ins that show what the frame hands them.
 const crash = vi.hoisted(() => ({ on: false }));
 vi.mock('../screens/coachhelm/chat/Thread', () => ({
-  AskThread: (p: { error: unknown; offline: boolean; phone: boolean; messages: UIMessage[]; onRetry: () => void; onNewChat: () => void; onSend: (t: string) => void; onApprove: (id: string) => void; onOpenEvidence: (f: unknown) => void }) => {
+  AskThread: (p: { error: unknown; offline: boolean; phone: boolean; messages: UIMessage[]; stoppedTurn?: string | null; stoppedRestored?: boolean; onRetry: () => void; onNewChat: () => void; onSend: (t: string) => void; onApprove: (id: string) => void; onOpenEvidence: (f: unknown) => void }) => {
     if (crash.on) throw new Error('the thread crashed');
     return (
     <div data-testid="thread">
       <pre data-testid="thread-props">{JSON.stringify({ error: p.error, offline: p.offline, phone: p.phone, count: p.messages.length })}</pre>
+      <pre data-testid="thread-stop">{JSON.stringify({ stoppedTurn: p.stoppedTurn ?? null, restored: p.stoppedRestored ?? false })}</pre>
       <button type="button" onClick={p.onRetry}>
         stub retry
       </button>
@@ -731,7 +732,7 @@ describe('History: the phone drawer', () => {
     const css = readFileSync(join(__dirname, '../styles/coachhelm-ask.css'), 'utf8');
     const rule = css.slice(css.indexOf('.ch-ask-drawer .ch-ask-hist__row {'), css.indexOf('}', css.indexOf('.ch-ask-drawer .ch-ask-hist__row {')));
     expect(rule).toMatch(/line-height: 22px;/);
-    expect(rule).toMatch(/padding-block: 11px;/);
+    expect(rule).toMatch(/padding-block: 12px;/);
     const row = css.slice(css.indexOf('.ch-ask-hist__row {'), css.indexOf('}', css.indexOf('.ch-ask-hist__row {')));
     expect(row).toMatch(/-webkit-line-clamp: 2;/);
     expect(row).not.toMatch(/white-space: nowrap/);
@@ -994,5 +995,30 @@ describe('C2 renaming and deleting a chat', () => {
     await userEvent.type(panel().getByRole('textbox', { name: 'Chat name' }), 'something else{Escape}');
     expect(panel().getByRole('link', { name: 'Cole, lag putting' })).toBeTruthy();
     expect(calls).toHaveLength(1);
+  });
+});
+
+// Audit 2026-12-02 finding 4: a chat reopened on a turn cut off before it finished offers Try again, which asks the question again.
+describe('finding 4 a reopened cut-off turn', () => {
+  const cut = [
+    { id: 'u-cut', role: 'user', parts: [{ type: 'text', text: 'How is Cole putting?' }] },
+    { id: 'a-cut', role: 'assistant', parts: [{ type: 'data-turn-incomplete', id: 'turn-verdict', data: { note: 'Stopped before it finished.' } }] },
+  ] as unknown as UIMessage[];
+
+  const stop = () => JSON.parse(screen.getByTestId('thread-stop').textContent ?? '{}') as { stoppedTurn: string | null; restored: boolean };
+
+  it('hands the thread the cut-off turn as stopped-and-restored; Try again sends the same question and clears it', async () => {
+    const { calls } = (() => { const c = fakeChat(); show(ready({ thread: { id: 'c-cut', title: 'Cole putting', messages: cut } }), c); return c; })();
+    expect(stop()).toEqual({ stoppedTurn: 'a-cut', restored: true });
+    await userEvent.click(screen.getByRole('button', { name: 'stub retry' }));
+    expect(calls.send).toHaveBeenCalledTimes(1);
+    expect(calls.send.mock.calls[0]![0]).toBe('How is Cole putting?');
+    expect(calls.retry).not.toHaveBeenCalled();
+    expect(stop()).toEqual({ stoppedTurn: null, restored: false });
+  });
+
+  it('a chat whose last turn finished is not stopped', () => {
+    show(ready({ thread: { id: 'c-putting', title: 'Putting inside 6 feet', messages: ASK_MSGS_ANSWER } }));
+    expect(stop()).toEqual({ stoppedTurn: null, restored: false });
   });
 });

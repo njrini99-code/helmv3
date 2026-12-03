@@ -368,7 +368,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .ch-ask-hist__more:focus-visible {
-  outline-offset: -4px;
+  outline-offset: -2px;
 }
 .ch-ask-hist__more[aria-expanded='true'] {
   color: var(--ch-text-primary);
@@ -386,7 +386,7 @@
   box-sizing: border-box;
   width: 100%;
   min-height: 44px;
-  padding: 10px 8px;
+  padding: 8px;
   border: var(--ch-hairline-w) solid var(--ch-border-focus);
   border-radius: var(--ch-radius-md);
   background: var(--ch-bg-surface);
@@ -1023,16 +1023,16 @@ body.keyboard-open .ch-ask-hist.is-drawer {
 }
 .ch-ask-drawer .ch-ask-hist__row {
   min-height: 44px;
-  /* One line centres in the 44 (11 + 22 + 11), and a long name takes a second 22 line under it rather than a cut. The
+  /* One line centres in its row (12 + 22 + 12), and a long name takes a second 22 line under it rather than a cut. The
      panel's 12px padding on top of a 44 line once set every title 12px low, so a group's heading sat on the row above
      (WebKit, 390, 12 Nov): the padding here is the line's own half-leading, never added to it. */
-  padding-block: 11px;
+  padding-block: 12px;
   font-size: calc(16 * var(--ch-type-k));
   line-height: 22px;
 }
 /* A field under 16px makes iOS zoom the page as it takes focus. */
 .ch-ask-drawer .ch-ask-hist__rename {
-  font-size: max(16px, calc(16 * var(--ch-type-k)));
+  font: var(--ch-type-body);
 }
 .ch-ask-drawer .ch-ask-hist__group {
   font-size: calc(13 * var(--ch-type-k));

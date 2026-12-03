@@ -232,7 +232,7 @@
   left: var(--ch-bar-from);
   right: calc(100% - var(--ch-bar-to));
   min-width: 2px;
-  border-radius: 1px;
+  border-radius: 0;
   background: var(--ch-ink-400);
   transform-origin: var(--ch-bar-zero, 0%) 50%;
 }
@@ -1051,7 +1051,7 @@
 .ch-aks-strip__hole.is-over > b > span,
 .ch-aks-strip__hole.is-over2 > b > span {
   border: 1px solid var(--ch-ink-400);
-  border-radius: 2px;
+  border-radius: 0;
 }
 .ch-aks-strip__hole.is-over2 > b > span {
   outline: 1px solid var(--ch-ink-400);
