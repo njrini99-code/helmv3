@@ -22,6 +22,7 @@ import { isUuid } from '@/lib/utils/uuid';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { describeError } from '@/lib/utils/describe-error';
 import { profilesById, readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
+import { formatCalendarDay } from '@/lib/utils/calendar-day';
 import { dateString, getCoachTeamId } from './golf-action-shared';
 import type { ActionResult } from './golf-action-shared';
 
@@ -626,11 +627,6 @@ export async function setQualifierRoundCourses(
   roundCourses: QualifierRoundCourseInput[],
 ): Promise<ActionResult> {
   return observedSetQualifierRoundCourses(qualifierId, numRounds, roundCourses);
-}
-/** A calendar day ('YYYY-MM-DD') as words, the same day in every zone. Anything else is passed through. */
-function formatCalendarDay(day: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
 /**

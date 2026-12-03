@@ -14,6 +14,7 @@ import { BackLink } from '../../ui/Section';
 import { SectionBoundary } from '../../ui/SectionBoundary';
 import { useToast } from '../../ui/Toast';
 import { normalise, useAction, type ServerResult } from '../../lib/use-action';
+import { formatWith } from '../../lib/dates';
 import { haptic } from '../../lib/haptics';
 import { chTrail } from '../../lib/track';
 import { useChPhone } from '../../lib/use-phone';
@@ -396,11 +397,11 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
                     <li key={`fix-${r.player_id}-${r.round_number}-${r.corrected_at}`}>
                       <b>{cands.find((c) => c.playerId === r.player_id)?.name ?? 'A player'}</b> · R{r.round_number}{' '}
                       <span className="ch-num">
-                        {r.previous_total ?? '—'} → {r.total_score}
+                        {r.previous_total ?? '—'} to {r.total_score}
                       </span>
                       <span className="ch-qf-why">
                         {r.note}
-                        {r.by ? ` · ${r.by}` : ''} · {new Date(r.corrected_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        {r.by ? ` · ${r.by}` : ''} · {formatWith(new Date(r.corrected_at), { month: 'short', day: 'numeric' })}
                       </span>
                     </li>
                   ))}
