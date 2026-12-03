@@ -8,9 +8,10 @@ import { CH_SETTLE_KEY } from '../../lib/motion';
  * settle runs on this device (lib/motion chSettleMode): Auto, the sampled spring (`linear`) or the iOS curve (`cubic`). It
  * writes `localStorage['ch-motion-settle']`, which chSettleMode reads on the next gesture.
  *
- * It is a tester's switch, not a preference: hidden unless this device opted in. Open any Clubhouse page once with
- * `?chMotionLab=1` (stored under CH_MOTION_LAB_KEY; `?chMotionLab=0` hides it again), or have already picked a curve with
- * `?chSettle=linear|cubic`. Platform admins have no client-side flag (the allowlist is a server env var), so the device
+ * It is a tester's switch, not a preference: hidden unless this device opted in. The opt-in is read where the row lives,
+ * so open Settings › Preferences with it once: `/golf/dashboard/settings?section=preferences&chMotionLab=1` (stored under
+ * CH_MOTION_LAB_KEY; `&chMotionLab=0` hides it again). A device that already picked a curve with `?chSettle=linear|cubic`
+ * shows it too. Platform admins have no client-side flag (the allowlist is a server env var), so the device
  * opt-in is the gate.
  */
 export const CH_MOTION_LAB_KEY = 'ch-motion-lab';

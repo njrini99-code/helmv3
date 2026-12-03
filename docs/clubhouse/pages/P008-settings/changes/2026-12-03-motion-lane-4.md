@@ -15,7 +15,7 @@ Held items: none
 
 - `Golf.tsx`, `Staff.tsx`, `phone/GolfPhone.tsx`, `phone/StaffPhone.tsx`, `parts.tsx`: join and staff requests run through `ListPresence`; the settings `Row` is a `PresenceRow`.
 - `course-location.tsx`: a saved location shows a check and Saved on its key for 1.2 s (`Button done`, W1) in place of the routine toast; a clear and every failure still speak.
-- `motion-lab.ts`, `Preferences.tsx`, `phone/PreferencesPhone.tsx`: 'Gesture curve (testing)' (Auto, Spring, iOS curve) writes `localStorage['ch-motion-settle']` for `chSettleMode`. Hidden unless the device opts in with `?chMotionLab=1` (or already set `?chSettle=`).
+- `motion-lab.ts`, `Preferences.tsx`, `phone/PreferencesPhone.tsx`: 'Gesture curve (testing)' (Auto, Spring, iOS curve) writes `localStorage['ch-motion-settle']` for `chSettleMode`. Hidden unless the device opts in: open `/golf/dashboard/settings?section=preferences&chMotionLab=1` once (`&chMotionLab=0` hides it), or a device that already set `?chSettle=` shows it.
 - `phone/Reorder.tsx`: the priority rows travel on the iOS curve (F7).
 
 ### Why

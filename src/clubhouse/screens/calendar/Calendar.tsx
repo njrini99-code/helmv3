@@ -797,7 +797,14 @@ function CalendarBody({
   // fades on the reveal beat): information, not motion, so it holds under Reduce Motion too and only the fade goes.
   const [savedOn, setSavedOn] = useState<{ d: string; n: number } | null>(null);
   const washing = useChangedWash(savedOn ? `${savedOn.d}#${savedOn.n}` : null);
-  const markSaved = useCallback((d: string) => setSavedOn((s) => ({ d, n: (s?.n ?? 0) + 1 })), []);
+  // The wash waits for the re-read (or the move to that range) to land, so it falls on the cell once the event is there.
+  const [washDue, setWashDue] = useState<string | null>(null);
+  const markSaved = useCallback((d: string) => setWashDue(d), []);
+  useEffect(() => {
+    if (!washDue || pending) return;
+    setSavedOn((s) => ({ d: washDue, n: (s?.n ?? 0) + 1 }));
+    setWashDue(null);
+  }, [washDue, pending]);
   useEffect(() => {
     if (!washing || !savedOn) return;
     const cells = [...document.querySelectorAll<HTMLElement>(`.ch-cal [data-date="${savedOn.d}"]`)];

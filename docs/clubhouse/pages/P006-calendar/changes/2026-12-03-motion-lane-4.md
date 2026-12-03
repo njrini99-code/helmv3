@@ -13,7 +13,7 @@ Held items: none
 
 ### Changed
 
-- `Calendar.tsx`: after an event or round save, the month cell for that day takes the changed-wash (`data-ch-saved`, a layer under the cell shows at once, holds 520 ms through `useChangedWash`, then fades on the reveal beat). Information, not motion: it holds under Reduce Motion.
+- `Calendar.tsx`: after an event or round save, once the re-read (or the move to that range) lands, the month cell for that day takes the changed-wash (`data-ch-saved`, a layer under the cell shows at once, holds 520 ms through `useChangedWash`, then fades on the reveal beat). Information, not motion: it holds under Reduce Motion.
 - `change-note.tsx`, `day-timeline.tsx`: rows and the day slide travel on the iOS curve (F7).
 - `editor.tsx`: a refused form and the invitations-failed toast tick `error`, not `warning` (the close-with-changes prompt keeps `warning`).
 - `calendar.css`: the past-event `:not(:hover)` rules get `(hover: none)` twins, so a tap on iPhone no longer leaves an ended event at full ink; the `filter` transition on event bars is gone (F6).

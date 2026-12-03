@@ -34,6 +34,7 @@ import { LiveOnCourse } from './LiveOnCourse';
 import type { ChQOnCourse } from './on-course';
 import { RulesText } from './RulesText';
 import { ExportStandings } from './ExportStandings';
+import { useChangedWash } from '../tournaments/use-changed-wash';
 
 const LIST = '/golf/dashboard/qualifiers';
 
@@ -94,6 +95,8 @@ export function QualifierDetailPhone({
   // Each figure drawn (owner, 2026-10-07: no bare numbers; decorative, the figure says it): the rounds posted along the
   // rounds due, and the squad's seats, the ones won on score filled and the coach's picks open.
   const due = data.entrants * data.numRounds;
+  // L6 (motion audit 2026-12-03): a round submitted lands on "Rounds in" with the changed-wash.
+  const submittedWashed = useChangedWash(b?.submitted ?? null);
   const facts: Array<[string, string, ReactNode?]> = [
     [
       'Rounds in',
@@ -172,7 +175,15 @@ export function QualifierDetailPhone({
         {facts.map(([k, v, viz]) => (
           <div key={k}>
             <dt>{k}</dt>
-            <dd className="ch-num">{v}</dd>
+            <dd className="ch-num">
+              {k === 'Rounds in' ? (
+                <span className="ch-qf-wash" data-changed={submittedWashed || undefined}>
+                  {v}
+                </span>
+              ) : (
+                v
+              )}
+            </dd>
             <dd className="ch-qfm-facts__viz" aria-hidden="true">
               {viz}
             </dd>

@@ -334,6 +334,8 @@ function parLine(s: ChQDetailSecondary): string {
 
 function Facts({ data, topScore }: { data: ChQDetailCore; topScore: number }) {
   const due = data.entrants * data.numRounds;
+  // L6 (motion audit 2026-12-03): a round submitted lands on this figure with the changed-wash.
+  const submittedWashed = useChangedWash(data.board?.submitted ?? null);
   const facts: Array<[string, string, ReactNode, ReactNode?]> = [
     // A date never splits from its day; the range wraps at the dash (D-33: the fact wraps, never truncates).
     ['Dates', shortRange(data.startDate, data.endDate).replace(/ (?=\d)/g, '\u00a0'), `${yearOf(data.startDate)} · ${plural(data.numRounds, 'round')}`],
@@ -369,7 +371,15 @@ function Facts({ data, topScore }: { data: ChQDetailCore; topScore: number }) {
       {facts.map(([k, v, s, viz]) => (
         <div key={k}>
           <dt>{k}</dt>
-          <dd>{v}</dd>
+          <dd>
+            {k === 'Rounds submitted' ? (
+              <span className="ch-qf-wash" data-changed={submittedWashed || undefined}>
+                {v}
+              </span>
+            ) : (
+              v
+            )}
+          </dd>
           <dd className="ch-qf-facts__sub">{typeof s === 'string' ? s || ' ' : s}</dd>
           {/* Every fact keeps the drawing's line, so the row shares one baseline (decorative). */}
           <dd className="ch-qf-facts__viz" aria-hidden="true">
