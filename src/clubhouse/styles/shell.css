@@ -3935,7 +3935,7 @@ html[data-fw-theme='dark'] .ch-offline {
 }
 .ch-brand__word.is-script {
   display: inline-block;
-  /* Room for the script's swashes, which overhang the box the write mask clips to. */
+  /* Room for the script's swashes, which overhang the word's box. */
   margin: 0 -6px -4px -2px;
   padding: 2px 6px 4px 2px;
   /* The script's ink sits low in its box (long descenders): lift it so word, wheel and panel share one centre. */
@@ -3950,25 +3950,18 @@ html[data-fw-theme='dark'] .ch-offline {
   font-weight: 400;
   color: var(--ch-hero-mint);
 }
-/* The entrance after sign in (owner, 2026-10-16: "more premium. i do like the wheel turning"), about 3.5s in all:
-   the dashboard settles for about 0.55s; the word writes in left to right behind a wide feathered edge while it rises
-   the last 3px into place, over about 1.5s; the wheel spins in three quarters of a turn from small and slows to a stop
-   with a slight settle, overlapping the last of the word; then one glint of light crosses the frosted panel. The rise
-   and the glint are transforms (production audit 2026-11-15, MOT-15): no blur filter and no background-position is
-   animated, since either repaints on every frame. */
+/* The entrance after sign in (owner, 2026-10-16: "more premium. i do like the wheel turning"), once per launch and done
+   within 1.2s (motion audit 2026-12-03, decision 6; it ran about 3.5s), all on the iOS curve, nothing past its rest:
+   the word fades in as it rises the last 3px (from 120ms, over the reveal beat, 520ms); the wheel spins in three
+   quarters of a turn from small and slows to a stop with no settle past it (from about 360ms, 520ms), overlapping the
+   word; then one glint of light crosses the frosted panel (from about 700ms, about 500ms), ending by 1.2s. Only
+   opacity and transform move (MOT-15): the word's write-in mask, an animated mask-position that repainted every frame,
+   is gone, as are the wheel's overshoot and the retired in-out ease. */
 .ch-brand__word.is-write {
-  -webkit-mask-image: linear-gradient(90deg, #000 38%, transparent 62%);
-  mask-image: linear-gradient(90deg, #000 38%, transparent 62%);
-  -webkit-mask-size: 260% 100%;
-  mask-size: 260% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  animation:
-    ch-brand-write calc(var(--ch-dur-reveal) * 2.9) var(--ch-ease-io) calc(var(--ch-dur-reveal) * 1.05) both,
-    ch-brand-rise calc(var(--ch-dur-reveal) * 3.1) var(--ch-ease-io) calc(var(--ch-dur-reveal) * 1.05) both;
+  animation: ch-brand-rise var(--ch-dur-reveal) var(--ch-ease-ios) calc(var(--ch-dur-reveal) * 0.23) both;
 }
 .ch-brand__mark.is-write {
-  animation: ch-brand-wheel calc(var(--ch-dur-reveal) * 2.5) var(--ch-ease-spring-smooth) calc(var(--ch-dur-reveal) * 3) both;
+  animation: ch-brand-wheel var(--ch-dur-reveal) var(--ch-ease-ios) calc(var(--ch-dur-reveal) * 0.7) both;
 }
 .ch-brand:has(.ch-brand__line.is-write) {
   position: relative;
@@ -3985,7 +3978,7 @@ html[data-fw-theme='dark'] .ch-offline {
   mix-blend-mode: soft-light;
   pointer-events: none;
   transform: translateX(-78%);
-  animation: ch-brand-glint calc(var(--ch-dur-reveal) * 2.2) var(--ch-ease-io) calc(var(--ch-dur-reveal) * 4.6) both;
+  animation: ch-brand-glint calc(var(--ch-dur-reveal) * 0.95) var(--ch-ease-ios) calc(var(--ch-dur-reveal) * 1.35) both;
 }
 /* Arriving from the welcome, the entrance holds on its first frame while the hand-off's curtain is up (lib/handoff.ts),
    so the dashboard is seen first and the word starts writing after it. */
@@ -3994,21 +3987,13 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand__mark.is-write,
 html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-write)::after {
   animation-play-state: paused;
 }
-@keyframes ch-brand-write {
-  from {
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-  }
-  to {
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
-  }
-}
 @keyframes ch-brand-rise {
   from {
+    opacity: 0;
     transform: translateY(3px);
   }
   to {
+    opacity: 1;
     transform: none;
   }
 }
@@ -4019,9 +4004,6 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
   }
   30% {
     opacity: 1;
-  }
-  82% {
-    transform: rotate(5deg) scale(1.03);
   }
   100% {
     opacity: 1;
@@ -4041,8 +4023,6 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
   .ch-brand__mark.is-write,
   .ch-brand:has(.ch-brand__line.is-write)::after {
     animation: none;
-    -webkit-mask-image: none;
-    mask-image: none;
   }
   .ch-brand:has(.ch-brand__line.is-write)::after {
     content: none;
