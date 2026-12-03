@@ -61,7 +61,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/ClubhouseFrame.tsx`
 
-- CTL-P001-021 203 `a` "Skip to content" (link, href) CH-1801
+- CTL-P001-021 209 `a` "Skip to content" (link, href) CH-1801
 
 ### `src/clubhouse/shell/Dock.tsx`
 
@@ -2675,10 +2675,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P016-047 351 `Button` "Choose another file" (button, onClick) CH-16180
 - CTL-P016-048 360 `Button` "Paste instead" (button, onClick) CH-16180
 - CTL-P016-049 416 `button` "{Choose the results file|Drop t…" (button, onClick)
-- CTL-P016-050 474 `Button` "Read results" (button, onClick)
-- CTL-P016-051 492 `Button` "Keep checking" (button, onClick) CH-16580
-- CTL-P016-052 496 `Button` "Start over" (button, onClick) CH-16580
-- CTL-P016-053 566 `Button` "Columns" (button, onClick)
+- CTL-P016-050 475 `Button` "Read results" (button, onClick)
+- CTL-P016-051 493 `Button` "Keep checking" (button, onClick) CH-16580
+- CTL-P016-052 497 `Button` "Start over" (button, onClick) CH-16580
+- CTL-P016-053 567 `Button` "Columns" (button, onClick)
 
 ### `src/clubhouse/screens/tournaments/LineupBuilder.tsx`
 
@@ -2741,8 +2741,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P016-098 271 `Link` "{name} {{plural}|}" (link, href)
 - CTL-P016-099 319 `Link` "{name}" (link, href)
 - CTL-P016-100 360 `TourCrumb` "Tournaments (ledger)" (href)
-- CTL-P016-101 446 `Button` "{Score your round|{Check your c…" (button, onClick)
-- CTL-P016-102 543 `Button` "Save reflection" (button)
+- CTL-P016-101 444 `Button` "{Score your round|{Check your c…" (button, onClick)
+- CTL-P016-102 541 `Button` "Save reflection" (button)
 
 ### `src/clubhouse/screens/tournaments/Review.tsx`
 
