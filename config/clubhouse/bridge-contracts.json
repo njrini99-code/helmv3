@@ -369,6 +369,17 @@
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
   {
+    "id": 10621,
+    "page": "P001",
+    "category": 6,
+    "item": 21,
+    "name": "A_PLAYERS_BADGE_COUNT_DOESNT_READ",
+    "chCode": "CH-1212",
+    "meaning": "A badge count doesn't read (a player's announcements, tasks, travel, messages or calendar notifications; a coach's calendar notifications)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
     "id": 10690,
     "page": "P001",
     "category": 6,
@@ -6743,6 +6754,28 @@
     "catalog": "docs/clubhouse/catalog/calendar.md"
   },
   {
+    "id": 60659,
+    "page": "P006",
+    "category": 6,
+    "item": 59,
+    "name": "THE_TEAMS_TRIPS_DONT_LOAD",
+    "chCode": "CH-6214",
+    "meaning": "The team's trips don't load (the events did)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/calendar.md"
+  },
+  {
+    "id": 60660,
+    "page": "P006",
+    "category": 6,
+    "item": 60,
+    "name": "PRACTICE_HOURS_A_PLAYERS_OWN_ROW_DOESNT",
+    "chCode": "CH-6286",
+    "meaning": "Practice hours: a player's own row doesn't load (the roster read their row comes from failed)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/calendar.md"
+  },
+  {
     "id": 60680,
     "page": "P006",
     "category": 6,
@@ -8453,6 +8486,17 @@
     "name": "A_COACH_OPENS_DETAILS_ON_A_1",
     "chCode": "CH-7273",
     "meaning": "A coach opens Details on a 1:1 with a player of their team (P-10)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/messages.md"
+  },
+  {
+    "id": 70649,
+    "page": "P007",
+    "category": 6,
+    "item": 49,
+    "name": "A_TEAM_CHATS_LAST_MESSAGE_DOESNT_LOAD",
+    "chCode": "CH-7219",
+    "meaning": "A team chat's last message doesn't load (the read of its newest message failed; the conversations did)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/messages.md"
   },
@@ -12651,6 +12695,17 @@
     "catalog": "docs/clubhouse/catalog/hub.md"
   },
   {
+    "id": 100211,
+    "page": "P010",
+    "category": 2,
+    "item": 11,
+    "name": "A_POSTS_ATTACHMENT_LIST_IS_OPENED_FOR",
+    "chCode": "CH-10411",
+    "meaning": "A post's attachment list is opened for the first time and its files are being read",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/hub.md"
+  },
+  {
     "id": 100401,
     "page": "P010",
     "category": 4,
@@ -14141,7 +14196,7 @@
     "item": 15,
     "name": "NOTHING_ON_THIS_DEVICE_TO_RECOVER",
     "chCode": "CH-11314",
-    "meaning": "Nothing on this device to recover",
+    "meaning": "Nothing on this device to recover (every store that holds rounds was read in full)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/rounds.md"
   },
@@ -14895,6 +14950,28 @@
     "name": "A_ROUNDS_COACH_NOTE_CANT_BE_CHECKED",
     "chCode": "CH-11222",
     "meaning": "A round's coach note can't be checked (the read of `golf_round_reviews.coach_notes` failed)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/rounds.md"
+  },
+  {
+    "id": 110645,
+    "page": "P011",
+    "category": 6,
+    "item": 45,
+    "name": "RECOVER_NOTHING_WAS_FOUND_BUT_THE_RECOVERY",
+    "chCode": "CH-11223",
+    "meaning": "Recover: nothing was found, but the recovery journal or the failed-submit queue couldn't be read, while some store did read (when none did, it is CH-11212)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/rounds.md"
+  },
+  {
+    "id": 110646,
+    "page": "P011",
+    "category": 6,
+    "item": 46,
+    "name": "RECOVER_ROUNDS_WERE_FOUND_BUT_THE_RECOVERY",
+    "chCode": "CH-11224",
+    "meaning": "Recover: rounds were found, but the recovery journal or the failed-submit queue couldn't be read",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/rounds.md"
   },
@@ -23882,6 +23959,28 @@
     "name": "MARKING_OWN_WORK_OR_A_MAKE_UP",
     "chCode": "CH-17010",
     "meaning": "Marking own work or a make-up done fails",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170613,
+    "page": "P017",
+    "category": 6,
+    "item": 13,
+    "name": "A_PLAYERS_MAKE_UPS_DONT_LOAD_ON",
+    "chCode": "CH-17215",
+    "meaning": "A player's make-ups don't load on Practice home (the read failed; missing Practice tables are not this)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170614,
+    "page": "P017",
+    "category": 6,
+    "item": 14,
+    "name": "A_PLANS_MAKE_UPS_DONT_LOAD_ON",
+    "chCode": "CH-17216",
+    "meaning": "A plan's make-ups don't load on the coach's plan page (the read failed; missing Practice tables are not this)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/practice.md"
   },

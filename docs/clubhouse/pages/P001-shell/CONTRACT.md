@@ -79,7 +79,11 @@ the dock) from its first frame.
 Status: DEFINED
 
 The bell reads its list again on every open, and a list already shown stays
-while it does (10301). The Roster badge, a player's round in progress and a
+while it does (10301), and stays too when that read fails; any failed
+notifications read, or no session, is the bell's didn't-load notice (10602),
+never "You’re all caught up" (placeholders 2026-12-03 #2). A player's polled
+badge counts (Team Hub, Messages, the bell's count) hold the value they last
+showed when a count's read fails, never 0 (CH-1212, #14). The Roster badge, a player's round in progress and a
 coach's role are read on the server with each page load; a failed round or role
 read keeps what the shell last knew in this session (GAP-S-14). The sidebar's
 next event was cut on 2026-11-07, with its read. A stored link (a bell row, a
@@ -152,6 +156,7 @@ one read fails (10614, `EmptyState size="page" tone="danger"`).
 | 10618 | CH-1005 | `REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED` | Report a problem (CH-1912) didn't send: neither Sentry nor the owners' email took it (refused, not answered in 12 seconds, or not set up), or the device is offline |
 | 10619 | CH-1006 | `SEND_A_SUGGESTION_DIDNT_SEND_THE_SERVER` | Send a suggestion (CH-1913) didn't send: the server refused it (signed out, empty, too long), the ops mail isn't configured or Resend refused it, the request failed, the person sent five in the last hour, or the device is offline |
 | 10620 | CH-1955 | `SOMETHING_ON_THE_PAGE_FAILS_AND_NOTHING` | Something on the page fails and nothing catches it (an error in a tap handler, a timer or a promise), while the page stays on screen |
+| 10621 | CH-1212 | `A_PLAYERS_BADGE_COUNT_DOESNT_READ` | A badge count doesn't read (a player's announcements, tasks, travel, messages or calendar notifications; a coach's calendar notifications) |
 | 10690 | CH-1290 | `A_ROUTE_FAILS_TO_LOAD_WHILE_THE` | A route fails to load (a transient or load error) while the device is offline (GAP-S-05, GAP-S-30, GAP-S-35) |
 
 ## 07 — Network / offline

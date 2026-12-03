@@ -33,6 +33,8 @@ export interface ChConv {
   lastText: string;
   /** The last message is a poll's plain-text copy (`isPollFallbackText`): the row shows its glyph and question. */
   lastIsPoll?: boolean;
+  /** The read of the last message failed: it is unknown, so the row never says "No messages yet" (CH-7219). */
+  lastFailed?: boolean;
   creatorId: string | null;
   /** The other person of a direct message has no player or coach profile and is not on the team: "Former member", read-only. */
   former?: boolean;

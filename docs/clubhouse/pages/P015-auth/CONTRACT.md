@@ -77,7 +77,7 @@ attempt answers. The reset form's Send in flight is the same lit key reading
 
 Status: DEFINED
 
-The welcome card has three empty states, each true to what was read: nothing new since the last visit (CH-15301), a first visit (CH-15302), and a name that could not be read, where the greeting stands alone (CH-15303).
+The welcome card has three empty states, each true to what was read: nothing new since the last visit (CH-15301), a first visit (CH-15302), and a name that could not be read, where the greeting stands alone (CH-15303). Nothing new is said only when every notifications read answered: one that failed, or no session, is CH-15201, never "You’re all caught up" (placeholders 2026-12-03 #2).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
