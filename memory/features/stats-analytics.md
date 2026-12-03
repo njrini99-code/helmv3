@@ -111,7 +111,9 @@ still use `getPlayerStatsDashboardBundle`.
   Home's latest rounds, Player Home's latest round; `sgAsCounted` sets
   `sgTracked`), and when the measured-rounds read failed an "SG basis
   unknown" chip sits beside the SG figure on Coach Home's leaderboard, Roster
-  and Player Home (`sgBasisUnknown`). Both use the shared `ui/Badge`.
+  and Player Home (`sgBasisUnknown`). Both use the shared `ui/Badge`. Roster's
+  table says it once after the page caption (its column is too narrow), and
+  the panel, phone rows and phone profile say it as caption words.
 - **S4, par-3 tee shot is Approach** in the SQL functions (held migrations
   `20261202120000` and recompute `20261202120100`). The owner approved the fix
   as written on 2 Dec 2026; the team is told beforehand that the Off the tee /

@@ -1483,6 +1483,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P003-roster/changes/2026-11-27-ui-check-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/changes/2026-11-28-long-name-wraps.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/changes/2026-12-03-helm-gate-follows-acting-team.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P003-roster/changes/2026-12-03-sg-basis-unknown-everywhere.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P004-stats-team/DESIGN.md` | current | - | - | - | - |

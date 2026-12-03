@@ -38,8 +38,11 @@ export function RosterPeek({
   helm,
   classLine,
   clock,
+  sgBasisUnknown = false,
 }: {
   clock?: RosterClock;
+  /** S10: the measured-rounds read failed, so the strokes gained figure's basis is unknown. */
+  sgBasisUnknown?: boolean;
   p: ChRosterPlayer | undefined;
   notesLocked: boolean;
   onClose: () => void;
@@ -80,7 +83,7 @@ export function RosterPeek({
           exit={reduced ? { opacity: 0 } : { opacity: 0, transform: 'translateX(12px)' }}
           transition={chTween('base', reduced)}
         >
-          <PeekBody p={p} notesLocked={notesLocked} onClose={onClose} onNoteSaved={onNoteSaved} availability={availability} helm={helm} classLine={classLine} clock={clock} />
+          <PeekBody p={p} notesLocked={notesLocked} onClose={onClose} onNoteSaved={onNoteSaved} availability={availability} helm={helm} classLine={classLine} clock={clock} sgBasisUnknown={sgBasisUnknown} />
         </m.aside>
       )}
     </AnimatePresence>
@@ -96,8 +99,10 @@ function PeekBody({
   p,
   classLine,
   clock,
+  sgBasisUnknown = false,
 }: {
   clock?: RosterClock;
+  sgBasisUnknown?: boolean;
   p: ChRosterPlayer;
   notesLocked: boolean;
   onClose: () => void;
@@ -160,6 +165,9 @@ function PeekBody({
           <div key={l}>
             <dt>{l}</dt>
             <dd className={'ch-num' + (l === SG_FIGURE ? ' ' + changeTone(p.sgPerRound, false, 1) : '')}>{v}</dd>
+            {/* S10 (owner decision 2 Dec): the measured-rounds read failed, so the figure's basis is unknown. Words in the caption's
+                size, as Stats says it: a badge does not fit the panel's quarter-width column. */}
+            {l === SG_FIGURE && p.sgPerRound != null && sgBasisUnknown && <dd className="ch-rs-peek__f">SG basis unknown</dd>}
             {f && <dd className="ch-rs-peek__f ch-num">{f}</dd>}
           </div>
         ))}

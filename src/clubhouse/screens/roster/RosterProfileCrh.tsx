@@ -30,6 +30,7 @@ export function RosterProfileCrh({
   clock,
   sgVs,
   onNoteDirty,
+  sgBasisUnknown = false,
 }: {
   p: ChRosterPlayer;
   notesLocked: boolean;
@@ -41,6 +42,8 @@ export function RosterProfileCrh({
   /** The team's baseline name under SG / round ("vs Tour"). */
   sgVs: string;
   onNoteDirty: (dirty: boolean) => void;
+  /** S10: the measured-rounds read failed, so the strokes gained figure's basis is unknown. */
+  sgBasisUnknown?: boolean;
 }) {
   const note = rowNote({ ...p, availability: 'available' }, statsError);
   const messageHref = rebuiltHref(`/golf/dashboard/messages?player=${p.id}`);
@@ -104,6 +107,8 @@ export function RosterProfileCrh({
               <dd className={'ch-num ' + (sg == null ? 'is-none' : changeTone(sg, false, 1))}>{sg == null ? <NoData /> : formatSigned(sg)}</dd>
               {/* F-0005: inside "This season", the figure says its rounds: the last ten can start before the season. */}
               {sg != null && sgWindowLine(p.sgWindow) && <dd className="ch-rsx-figs__f ch-num">{sgWindowLine(p.sgWindow)}</dd>}
+              {/* S10 (owner decision 2 Dec): the measured-rounds read failed, so the figure's basis is unknown. */}
+              {sg != null && sgBasisUnknown && <dd className="ch-rsx-figs__f">SG basis unknown</dd>}
               <dd className="ch-rsx-figs__f">{sgVs}</dd>
             </div>
           </dl>
