@@ -598,8 +598,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/calendar/class-group.tsx`
 
-- CTL-P006-037 152 `button` "Class: {length} players, {fmtHo…" (button, onClick)
-- CTL-P006-038 208 `button` "{who} {{code}|}{In class|{cours…" (button, onClick)
+- CTL-P006-037 161 `button` "Class: {length} players, {fmtHo…" (button, onClick)
+- CTL-P006-038 218 `button` "{who} {{code}|}{In class|{cours…" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/day-timeline.tsx`
 
@@ -751,15 +751,15 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/calendar/views.tsx`
 
-- CTL-P006-151 284 `button` "{words}" (button, onClick, onPointerDown)
-- CTL-P006-152 336 `span` "Event start grip (week) (l…" (onClick, onPointerDown)
-- CTL-P006-153 337 `span` "Event end grip (week) (led…" (onClick, onPointerDown)
-- CTL-P006-154 454 `button` "{dowOf} {dayNum} {monthName}{, …" (button, onClick)
-- CTL-P006-155 593 `button` "{spokenRound}, {…" (button, onClick, onPointerDown)
-- CTL-P006-156 625 `span` "Event first-day grip (mont…" (onClick, onPointerDown)
-- CTL-P006-157 626 `span` "Event last-day grip (month…" (onClick, onPointerDown)
-- CTL-P006-158 773 `Button` "{Hide earlier days|Show {length…" (button, onClick)
-- CTL-P006-159 804 `button` "{startLabel}{{fmtHour}|} {{name…" (button, onClick)
+- CTL-P006-151 295 `button` "{words}" (button, onClick, onPointerDown)
+- CTL-P006-152 347 `span` "Event start grip (week) (l…" (onClick, onPointerDown)
+- CTL-P006-153 348 `span` "Event end grip (week) (led…" (onClick, onPointerDown)
+- CTL-P006-154 469 `button` "{dowOf} {dayNum} {monthName}{, …" (button, onClick)
+- CTL-P006-155 620 `button` "{spokenRound}, {…" (button, onClick, onPointerDown)
+- CTL-P006-156 652 `span` "Event first-day grip (mont…" (onClick, onPointerDown)
+- CTL-P006-157 653 `span` "Event last-day grip (month…" (onClick, onPointerDown)
+- CTL-P006-158 800 `Button` "{Hide earlier days|Show {length…" (button, onClick)
+- CTL-P006-159 831 `button` "{startLabel}{{fmtHour}|} {{name…" (button, onClick)
 
 ## P007 Messages
 
