@@ -18,12 +18,13 @@
  * Playwright pins PORT=3000 itself, and `npm run ios:dev` reads the same
  * function (scripts/lib/dev-port.mjs).
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
+import { totalmem } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { liveDevServers } from './dev-stop-idle.mjs';
-import { DEV_IDLE_MS, devBundlerArgs, otherServersWarning, planDevStart } from './lib/dev-memory.mjs';
+import { DEV_IDLE_MS, devBundlerArgs, devMaxOthers, otherServersWarning, planDevStart, pressureRefuses } from './lib/dev-memory.mjs';
 import { devPort, nextPort, PORT_MIN } from './lib/dev-port.mjs';
 
 const args = process.argv.slice(2);
@@ -66,10 +67,20 @@ if (!explicit) {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Other dev servers on this machine (scripts/lib/dev-memory.mjs): stop the ones idle for an hour, and do not start a third
-// beside two in use, since each is a 6-8 GB process. Skipped in CI.
+/** The kernel's memory pressure level (1 normal, 2 warning, 4 critical); 1 off macOS or when unreadable. */
+function pressureLevel() {
+  if (process.platform !== 'darwin') return 1;
+  const r = spawnSync('sysctl', ['-n', 'kern.memorystatus_vm_pressure_level'], { encoding: 'utf8' });
+  const n = Number(String(r.stdout ?? '').trim());
+  return r.status === 0 && Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+// Other dev servers on this machine (scripts/lib/dev-memory.mjs): stop the ones idle for an hour, and do not start beside
+// another one in use on a 16 GB machine (two on a bigger one), since each is a 6-8 GB process; nor under critical memory
+// pressure. Skipped in CI.
 if (!process.env.CI) {
-  const plan = planDevStart(liveDevServers({ thresholdMs: DEV_IDLE_MS }), { force: process.env.HELM_DEV_FORCE === '1' });
+  const force = process.env.HELM_DEV_FORCE === '1';
+  const plan = planDevStart(liveDevServers({ thresholdMs: DEV_IDLE_MS }), { maxOthers: devMaxOthers(totalmem()), force });
   for (const pid of plan.stop) {
     try {
       process.kill(pid, 'SIGTERM');
@@ -81,6 +92,13 @@ if (!process.env.CI) {
   const warning = otherServersWarning(plan.busy, { refuse: plan.refuse });
   if (warning) console.error(warning);
   if (plan.refuse) process.exit(1);
+  if (pressureRefuses(pressureLevel(), { force })) {
+    console.error(
+      '[dev] Memory pressure is critical, and a dev server adds 4-6 GB on its first page, which is how this Mac has frozen.\n' +
+        '[dev] Close something first (another dev server, a type-check, browser tabs), or HELM_DEV_FORCE=1 starts it anyway.',
+    );
+    process.exit(1);
+  }
 }
 
 const child = spawn(resolve(ROOT, 'node_modules/.bin/next'), [...nextArgs, ...args], { cwd: ROOT, stdio: 'inherit', env: process.env });
