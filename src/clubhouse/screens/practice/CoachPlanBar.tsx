@@ -82,7 +82,8 @@ export function CoachPlanBar({ status, after = null, beside = null }: { status: 
     setBusy(false);
     setDiscardOpen(false);
     if (!r.success) return toast({ tone: 'error', title: r.error ?? 'Couldn’t discard your edits. The plan is as it was.' });
-    toast({ title: 'Edits discarded. The plan is what players have.' });
+    // A drill changed in the library since the publish: the draft is set back but nothing is republished, and the note says so.
+    toast({ title: r.note ?? 'Edits discarded. The plan is what players have.' });
     router.refresh();
   };
   // Three states that must never be mistaken for each other: who can see the plan, and whether what they see is what the coach has now.
