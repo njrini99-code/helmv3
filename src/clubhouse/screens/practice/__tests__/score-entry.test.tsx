@@ -58,6 +58,7 @@ describe('Run: a coach enters scores for the block under way', () => {
   it('says a refusal and moves nobody on', async () => {
     record.mockResolvedValueOnce({ success: false, error: 'That player isn’t on the team.' });
     render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[]} players={PLAYERS} />);
+    fireEvent.click(screen.getByRole('button', { name: 'One more' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(toast).toHaveBeenCalledWith({ tone: 'error', title: 'That player isn’t on the team.' }));
     expect(screen.getByRole('button', { name: /Sofia/ }).getAttribute('aria-pressed')).toBe('true');
