@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1805 controls in 395 files; 15 forward their caller's id.
+1807 controls in 396 files; 15 forward their caller's id.
 
 ## P001 Shell
 
@@ -1838,7 +1838,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P013 CoachHelm
 
-302 controls.
+304 controls.
 
 ### `src/clubhouse/screens/coachhelm/CoachHelmOffNotice.tsx`
 
@@ -1868,11 +1868,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/Ask.tsx`
 
-- CTL-P013-012 428 `button` "Chats" (button, onClick) CH-13820
-- CTL-P013-013 438 `PhoneIconAction` "Chat settings" (onClick) CH-13820
-- CTL-P013-014 439 `PhoneIconAction` "New chat" (onClick) CH-13820
-- CTL-P013-015 476 `button` "Show chats" (button, onClick) CH-13820
-- CTL-P013-016 482 `button` "New chat" (button, onClick) CH-13820
+- CTL-P013-012 530 `button` "Chats" (button, onClick) CH-13820
+- CTL-P013-013 540 `PhoneIconAction` "Chat settings" (onClick) CH-13820
+- CTL-P013-014 541 `PhoneIconAction` "New chat" (onClick) CH-13820
+- CTL-P013-015 578 `button` "Show chats" (button, onClick) CH-13820
+- CTL-P013-016 584 `button` "New chat" (button, onClick) CH-13820
 
 ### `src/clubhouse/screens/coachhelm/chat/Composer.tsx`
 
@@ -1893,13 +1893,14 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/History.tsx`
 
-- CTL-P013-025 64 `Button` "New chat" (button, onClick) CH-13323
-- CTL-P013-026 87 `Link` "{title}" (link, onClick, href)
-- CTL-P013-027 125 `button` "Hide chats" (button, onClick) CH-13820
-- CTL-P013-028 130 `button` "New chat" (button, onClick) CH-13820
-- CTL-P013-029 156 `dialog` "Chats" (onClick) CH-13822
-- CTL-P013-030 170 `aside` "Chats" (onPointerDown) CH-13822
-- CTL-P013-031 176 `button` "New chat" (button, onClick) CH-13822
+- CTL-P013-025 105 `Button` "New chat" (button, onClick) CH-13323
+- CTL-P013-026 141 `Link` "{title}" (link, onClick, href)
+- CTL-P013-303 164 `button` "Options for {title}" (button)
+- CTL-P013-027 194 `button` "Hide chats" (button, onClick) CH-13820
+- CTL-P013-028 199 `button` "New chat" (button, onClick) CH-13820
+- CTL-P013-029 225 `dialog` "Chats" (onClick) CH-13822
+- CTL-P013-030 239 `aside` "Chats" (onPointerDown) CH-13822
+- CTL-P013-031 245 `button` "New chat" (button, onClick) CH-13822
 
 ### `src/clubhouse/screens/coachhelm/chat/Home.tsx`
 
@@ -1919,7 +1920,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/Thread.tsx`
 
-- CTL-P013-039 413 `button` "{More below. Jump to t…" (button, onClick) CH-13850
+- CTL-P013-039 415 `button` "{More below. Jump to t…" (button, onClick) CH-13850
 
 ### `src/clubhouse/screens/coachhelm/chat/cards/ApproveAll.tsx`
 
@@ -1928,8 +1929,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/cards/answers.tsx`
 
-- CTL-P013-042 26 `a` "{label} {{purpose}|}" (link, href)
-- CTL-P013-043 59 `IconButton` "Remove the note: {text}" (button, onClick)
+- CTL-P013-042 25 `a` "{label} {{purpose}|}" (link, href)
+- CTL-P013-043 61 `button` "Undo: remove the note “{text}”" (button, onClick)
 
 ### `src/clubhouse/screens/coachhelm/chat/cards/bodies-schedule.tsx`
 
@@ -1968,7 +1969,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/parts/AnswerCard.tsx`
 
-- CTL-P013-061 257 `button` "Copy" (button, onClick)
+- CTL-P013-061 260 `button` "Copy" (button, onClick)
 
 ### `src/clubhouse/screens/coachhelm/chat/parts/Artifact.tsx`
 
@@ -2053,8 +2054,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/parts/TurnNotice.tsx`
 
-- CTL-P013-110 48 `Button` "Try again" (button, onClick) CH-13251
-- CTL-P013-111 53 `Button` "Start a new chat" (button, onClick) CH-13251
+- CTL-P013-110 49 `Button` "Try again" (button, onClick) CH-13251
+- CTL-P013-111 54 `Button` "Start a new chat" (button, onClick) CH-13251
 
 ### `src/clubhouse/screens/coachhelm/chat/parts/Work.tsx`
 
@@ -2074,24 +2075,28 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/studio/components.tsx`
 
-- CTL-P013-119 83 `OpenKey` "Open {label}" (href)
-- CTL-P013-120 113 `OpenKey` "Open {label}’s stats" (href)
-- CTL-P013-121 154 `OpenKey` "Open {label}’s stats" (href)
-- CTL-P013-122 243 `OpenLine` "Open the round" (href)
-- CTL-P013-123 277 `OpenLine` "Open the round" (href)
-- CTL-P013-124 289 `a` "{label} {{purpose}|}" (link, href)
-- CTL-P013-125 301 `LinkRow` "{label}" (href)
-- CTL-P013-126 477 `OpenKey` "Open {title} on the Calendar" (href)
-- CTL-P013-127 485 `OpenLine` "Open the Calendar" (href)
-- CTL-P013-128 539 `OpenKey` "Open {name}’s rounds" (href)
-- CTL-P013-129 548 `OpenLine` "Open the board" (href)
-- CTL-P013-130 567 `LinkRow` "{label}" (href)
+- CTL-P013-119 85 `OpenKey` "Open {label}" (href)
+- CTL-P013-120 136 `OpenKey` "Open {label}’s stats" (href)
+- CTL-P013-121 178 `OpenKey` "Open {label}’s stats" (href)
+- CTL-P013-122 267 `OpenLine` "Open the round" (href)
+- CTL-P013-123 301 `OpenLine` "Open the round" (href)
+- CTL-P013-124 313 `a` "{label} {{purpose}|}" (link, href)
+- CTL-P013-125 325 `LinkRow` "{label}" (href)
+- CTL-P013-126 536 `OpenKey` "Open {title} on the Calendar" (href)
+- CTL-P013-127 544 `OpenLine` "Open the Calendar" (href)
+- CTL-P013-128 598 `OpenKey` "Open {name}’s rounds" (href)
+- CTL-P013-129 607 `OpenLine` "Open the board" (href)
+- CTL-P013-130 626 `LinkRow` "{label}" (href)
+
+### `src/clubhouse/screens/coachhelm/chat/studio/drawings.tsx`
+
+- CTL-P013-304 325 `div` "{title}: read a round" (onPointerDown)
 
 ### `src/clubhouse/screens/coachhelm/chat/visual/blocks.tsx`
 
-- CTL-P013-131 38 `g` "Ask about {said} misses, {count}" (onClick, role=button)
-- CTL-P013-132 95 `button` "{name}{{n} rounds|} {{fmt}|—}" (button, onClick)
-- CTL-P013-133 140 `button` "{hole_number} {—|{+{to_par}|{E|…" (button, onClick)
+- CTL-P013-131 42 `g` "Ask about {said} misses, {count}" (onClick, role=button)
+- CTL-P013-132 114 `button` "{name}{{n} rounds|} {{fmt}|—}" (button, onClick)
+- CTL-P013-133 171 `button` "{hole_number} {—|{+{to_par}|{E|…" (button, onClick)
 
 ### `src/clubhouse/screens/coachhelm/file/AnalystRead.tsx`
 

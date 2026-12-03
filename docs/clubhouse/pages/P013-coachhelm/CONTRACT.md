@@ -354,10 +354,15 @@ its own.
 | 130754 | CH-13944 | `RECHECK_READS` | Re-check reads (coach) |
 | 130755 | CH-13945 | `RECHECK_LANDS` | Re-check lands |
 | 130756 | CH-13996 | `DEEP_DIVE_WHERE_IT_HAPPENED` | Deep dive: where it happened (chs-38) |
+| 130757 | CH-13926 | `ASK_A_CHATS_NEW_NAME_THE_SERVER` | Ask: a chat's new name the server refused (C2) |
+| 130758 | CH-13927 | `ASK_A_DELETE_THE_SERVER_REFUSED` | Ask: a delete the server refused (C2) |
+| 130759 | CH-13928 | `ASK_A_CHAT_DELETED_FROM_THE_CHATS` | Ask: a chat deleted from the Chats list (C2) |
 | 130760 | CH-13913 | `PLAYER_COACH_GAME_PROFILES_OLD_ADDRESS` | Player, coach: Game profile's old address (`?view=profile`, and `view=profile&player=` for a coach; chs-37) |
 | 130761 | CH-13914 | `ASK_AN_ANSWER_NAMES_A_PLAYERS_READS` | Ask (coach): an answer names a player's reads (chs-39) |
 | 130762 | CH-13915 | `STANDING_HOW_YOU_PLAY` | Standing: How you play (chs-37) |
 | 130763 | CH-13916 | `PLAYER_THEIR_OWN_COURSE_PLAN_OFFERED_BY` | Player: their own Course plan (chs-21 / par-14, `coachhelm_course_plan_v1`), offered by the loader while the flag is on |
+| 130765 | CH-13929 | `ASK_UNDO_OF_A_DELETE_THE_SERVER` | Ask: Undo of a delete the server refused (C2) |
+| 130766 | CH-13940 | `ASK_UNDO_ON_A_SAVED_NOTE_THAT` | Ask: Undo on a saved note that did not remove it (C5) |
 | 130781 | CH-13984 | `BRIEF_THIS_WEEKS_OPEN_READS` | Brief: this week's open reads |
 | 130782 | CH-13985 | `BRIEF_WHAT_PLAYERS_ARE_WORKING_ON` | Brief: what players are working on |
 | 130783 | CH-13986 | `BRIEF_HOW_THE_READS_HAVE_HELD` | Brief: how the reads have held |

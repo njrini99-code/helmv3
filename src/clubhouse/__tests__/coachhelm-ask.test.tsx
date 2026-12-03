@@ -718,11 +718,14 @@ describe('History: the phone drawer', () => {
     await waitFor(() => expect(drawer().open).toBe(false));
   });
 
-  it('a row centres its title on the 44 line, with no padding above it, so a group heading sits midway between rows', () => {
+  it('a row centres a one-line title in its 44 (11 + 22 + 11), and a long title takes a second line rather than a cut (C2)', () => {
     const css = readFileSync(join(__dirname, '../styles/coachhelm-ask.css'), 'utf8');
     const rule = css.slice(css.indexOf('.ch-ask-drawer .ch-ask-hist__row {'), css.indexOf('}', css.indexOf('.ch-ask-drawer .ch-ask-hist__row {')));
-    expect(rule).toMatch(/line-height: 44px;/);
-    expect(rule).toMatch(/padding-block: 0;/);
+    expect(rule).toMatch(/line-height: 22px;/);
+    expect(rule).toMatch(/padding-block: 11px;/);
+    const row = css.slice(css.indexOf('.ch-ask-hist__row {'), css.indexOf('}', css.indexOf('.ch-ask-hist__row {')));
+    expect(row).toMatch(/-webkit-line-clamp: 2;/);
+    expect(row).not.toMatch(/white-space: nowrap/);
   });
 
   it('CH-13621 a drag to the left past 80px closes it; a nudge of a few pixels leaves it open', async () => {
@@ -926,5 +929,61 @@ describe('the states that stand in for the thread', () => {
     expect(screen.getByRole('main', { name: 'Ask CoachHelm' })).toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: 'Chats' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Conversation' })).toBeInTheDocument();
+  });
+});
+
+// Audit 2026-12-02 finding 2, decision C2: a chat can be renamed in place and deleted behind an Undo; its whole name shows.
+describe('C2 renaming and deleting a chat', () => {
+  const calls: Array<{ url: string; method: string; body: unknown }> = [];
+  let answer: (method: string) => { status: number; body: unknown } = () => ({ status: 200, body: { conversation: { title: 'x' } } });
+  beforeEach(() => {
+    calls.length = 0;
+    answer = () => ({ status: 200, body: { conversation: { title: 'x' } } });
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const method = init?.method ?? 'GET';
+      calls.push({ url: String(input), method, body: init?.body ? JSON.parse(String(init.body)) : null });
+      const a = answer(method);
+      return new Response(JSON.stringify(a.body), { status: a.status, headers: { 'content-type': 'application/json' } });
+    });
+  });
+  afterEach(() => vi.mocked(globalThis.fetch).mockRestore());
+  const panel = () => within(screen.getByRole('complementary', { name: 'Chats' }));
+
+  it('Delete takes the chat off the list at once, then offers Undo, which brings it back and restores it on the server', async () => {
+    show();
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Weekly brief, Sept 29' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    expect(panel().queryByRole('link', { name: 'Weekly brief, Sept 29' })).toBeNull();
+    await waitFor(() => expect(code('CH-13928')).not.toBeNull());
+    expect(calls[0]).toMatchObject({ url: '/api/coachhelm/v3/chat/conversations/c-brief', method: 'DELETE' });
+    await userEvent.click(within(code('CH-13928') as HTMLElement).getByRole('button', { name: 'Undo' }));
+    expect(panel().getByRole('link', { name: 'Weekly brief, Sept 29' })).toBeTruthy();
+    await waitFor(() => expect(calls[1]).toMatchObject({ method: 'PATCH', body: { archived: false } }));
+  });
+
+  it('a delete the server refuses puts the chat back and says so', async () => {
+    answer = () => ({ status: 500, body: { error: 'Internal error' } });
+    show();
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Weekly brief, Sept 29' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    await waitFor(() => expect(code('CH-13927')).not.toBeNull());
+    expect(panel().getByRole('link', { name: 'Weekly brief, Sept 29' })).toBeTruthy();
+  });
+
+  it('Rename turns the row into its name; Enter saves the new one, Esc keeps the old', async () => {
+    show();
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Weekly brief, Sept 29' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+    const field = panel().getByRole('textbox', { name: 'Chat name' });
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Cole, lag putting{Enter}');
+    expect(panel().getByRole('link', { name: 'Cole, lag putting' })).toBeTruthy();
+    await waitFor(() => expect(calls[0]).toMatchObject({ url: '/api/coachhelm/v3/chat/conversations/c-brief', method: 'PATCH', body: { title: 'Cole, lag putting' } }));
+
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Cole, lag putting' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+    await userEvent.type(panel().getByRole('textbox', { name: 'Chat name' }), 'something else{Escape}');
+    expect(panel().getByRole('link', { name: 'Cole, lag putting' })).toBeTruthy();
+    expect(calls).toHaveLength(1);
   });
 });

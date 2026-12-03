@@ -207,7 +207,9 @@ export type AskBlock =
   | { kind: 'composition'; key: string; composition: ValidatedComposition }
   | { kind: 'plan'; key: string; plan: PlanPartData }
   | { kind: 'brief'; key: string; brief: AskBriefData }
-  | { kind: 'handoff'; key: string; handoff: AskHandoffData };
+  | { kind: 'handoff'; key: string; handoff: AskHandoffData }
+  /** A standing note CoachHelm saved or removed in this turn (`data-coach-note`, context/notes.ts): the chip with its Undo (C5). */
+  | { kind: 'note'; key: string; note: { op: 'saved' | 'removed'; note_id: string; text: string } };
 
 export interface AskUserTurn {
   role: 'user';
@@ -449,6 +451,22 @@ export function answerNeverCame(messages: readonly UIMessage[]): boolean {
   if (last.role === 'user') return Boolean(userText(last));
   if (last.role !== 'assistant') return false;
   return partsOf(last).every((p) => p.type === 'data-progress' || p.type === 'step-start');
+}
+
+/**
+ * The stored turn that was cut off before it finished (the coach left mid-answer, or the stream dropped): the last message is an
+ * assistant turn kept as `failed` with its stopped note and no failure kind (engine/turn.ts stores an aborted turn so). Its id,
+ * or null. A reopened chat offers Try again on it (audit 2026-12-02, finding 4), which asks the question again.
+ */
+export function restoredStop(messages: readonly UIMessage[]): { turnId: string; question: string } | null {
+  const last = messages[messages.length - 1];
+  if (!last || last.role !== 'assistant') return null;
+  const verdict = partsOf(last).find((p) => p.type === 'data-turn-incomplete');
+  const data = (verdict as { data?: { kind?: unknown } } | undefined)?.data;
+  if (!verdict || (data && data.kind != null)) return null;
+  const asked = [...messages].reverse().find((m) => m.role === 'user');
+  const question = asked ? userText(asked).trim() : '';
+  return question ? { turnId: last.id, question } : null;
 }
 
 /** Bold markers and list markers out, for Copy. */
@@ -825,6 +843,11 @@ export function buildAssistantTurn(message: UIMessage, ctx: { isLast: boolean; b
       blocks.push({ kind: 'brief', key: `brief-${i}`, brief: p.data as AskBriefData });
     } else if (p.type === 'data-handoff') {
       blocks.push({ kind: 'handoff', key: `handoff-${i}`, handoff: p.data as AskHandoffData });
+    } else if (p.type === 'data-coach-note') {
+      const n = dataOf<{ op?: unknown; note_id?: unknown; text?: unknown }>(p);
+      if (n && (n.op === 'saved' || n.op === 'removed') && typeof n.note_id === 'string' && typeof n.text === 'string' && n.text.trim()) {
+        blocks.push({ kind: 'note', key: `note-${String(p.id ?? i)}`, note: { op: n.op, note_id: n.note_id, text: n.text.trim() } });
+      }
     } else if (p.type === 'data-visual-composition') {
       const composition = compositions.get(String(p.id ?? `c-${i}`));
       if (composition) blocks.push({ kind: 'composition', key: `c-${composition.artifactId}`, composition });

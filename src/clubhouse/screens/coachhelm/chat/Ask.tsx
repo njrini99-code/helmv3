@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useCoachHelmChat } from '@/hooks/coachhelm/useCoachHelmChat';
 import { CHAT_ERROR_DID_NOT_FINISH, describeChatError } from '../../../data/coachhelm-chat-error';
 import { titleFromQuestion, type ChAskConversation, type ChAskData, type ChAskLoad } from '../../../data/coachhelm-chat-shape';
-import { answerNeverCame, pendingApproval, type EvidenceFocus } from '../../../data/coachhelm-chat-thread';
+import { answerNeverCame, pendingApproval, restoredStop, type EvidenceFocus } from '../../../data/coachhelm-chat-thread';
 import { useChPhone } from '../../../lib/use-phone';
 import { useOnline } from '../../../lib/use-online';
 import { noteSendSource } from './send-source';
@@ -31,6 +31,7 @@ import { AskComposer, useRefuseOffline } from './Composer';
 import { askDraftKey, useAskKept, useSeedOnce } from './drafts';
 import { AskEvidencePanel } from './EvidencePanel';
 import { conversationHref, HistoryDrawer, HistoryPanel } from './History';
+import { cleanChatTitle, deleteChat, readChatTitle, renameChat, restoreChat } from '../../../data/coachhelm-chat-manage';
 import { AskHomeV2 } from './Home';
 import { AskInputsFailed, AskNoRoster, AskThreadFailed, AskUnavailable } from './States';
 import { useViewSwitch } from '../use-view-switch';
@@ -130,9 +131,18 @@ function AskChat({ data, useChatImpl, initial, slashFlags }: { data: ChAskData; 
   // The chats this visit started and the server's list does not hold yet. The list itself is the server's (`data.conversations`), read
   // each render: a copy taken once would never take a refreshed list, and History's Try again would leave "your chats didn't load" up.
   const [started, setStarted] = useState<ChAskConversation[]>([]);
+  // C2: a chat deleted on this visit leaves the list at once (back if Undo is pressed or the delete fails), and a renamed one
+  // shows its new name before the server's list catches up.
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(() => new Set());
+  const [renamed, setRenamed] = useState<Readonly<Record<string, string>>>({});
   const conversations = useMemo(
-    () => ({ ...data.conversations, list: [...started.filter((s) => !data.conversations.list.some((c) => c.id === s.id)), ...data.conversations.list] }),
-    [data.conversations, started],
+    () => ({
+      ...data.conversations,
+      list: [...started.filter((s) => !data.conversations.list.some((c) => c.id === s.id)), ...data.conversations.list]
+        .filter((c) => !removed.has(c.id))
+        .map((c) => (renamed[c.id] ? { ...c, title: renamed[c.id]! } : c)),
+    }),
+    [data.conversations, started, removed, renamed],
   );
   const [title, setTitle] = useState<string | null>(data.thread?.title ?? null);
   const [openId, setOpenId] = useState<string | null>(data.notFound ? null : (data.thread?.id ?? null));
@@ -196,7 +206,10 @@ function AskChat({ data, useChatImpl, initial, slashFlags }: { data: ChAskData; 
   // A turn whose stream ended with no error and no answer (a dev reload, a timeout, a crash) is not an idle thread: it says the answer didn't
   // finish and offers Retry, which sends the same question again (`regenerate` appends nothing).
   // CP-1, CP-3: the turn the coach stopped says so, from its own turn, until the next send. `pending`: stopped before the server opened one.
-  const [stoppedTurn, setStoppedTurn] = useState<string | null>(null);
+  // Finding 4: a chat reopened on a turn that was cut off (the coach left mid-answer) offers Try again on it, which asks the
+  // question again (the stored turn's key would only replay the cut-off answer).
+  const [restored] = useState(() => (data.thread ? restoredStop(chat.messages) : null));
+  const [stoppedTurn, setStoppedTurn] = useState<string | null>(() => restored?.turnId ?? null);
   const noAnswer = !chat.busy && !chat.error && !showHome && !gone && !data.threadFailed && !out && stoppedTurn === null && answerNeverCame(chat.messages);
   const notice = chat.error ? describeChatError(chat.error) : noAnswer ? CHAT_ERROR_DID_NOT_FINISH : null;
   // A thread covers the page, so the phone tab bar steps aside; the new-chat home keeps it.
@@ -283,6 +296,87 @@ function AskChat({ data, useChatImpl, initial, slashFlags }: { data: ChAskData; 
     });
   };
 
+  // C2: rename in place. The name shows at once; a refusal puts the old one back and says why (an empty or too long name).
+  const renameOne = (id: string, next: string) => {
+    const current = conversations.list.find((c) => c.id === id)?.title ?? '';
+    const clean = cleanChatTitle(next, current);
+    if (!clean) return;
+    setRenamed((r) => ({ ...r, [id]: clean }));
+    if (id === openId) setTitle(clean);
+    manualTitle.current.add(id);
+    void renameChat(id, clean).then((res) => {
+      if (!alive.current) return;
+      if (res.ok) return;
+      setRenamed((r) => Object.fromEntries(Object.entries(r).filter(([k]) => k !== id)));
+      if (id === openId) setTitle(current);
+      toast({ title: 'That name didn’t save', body: res.message, tone: 'error', code: 'CH-13926', reported: true });
+    });
+  };
+  // C2: delete hides first, behind an Undo (the decision page's recommendation). Deleting the open chat leaves it for a new one.
+  const deleteOne = (id: string) => {
+    if (id === openId) {
+      if (chat.busy) return;
+      undoNew.current?.abort();
+      undoNew.current = null;
+      epoch.current += 1;
+      expecting.current = null;
+      chat.newConversation();
+      setOpenId(null);
+      setTitle(null);
+      setGone(false);
+      setEvidence(null);
+      setArtifact(null);
+      window.history.replaceState(window.history.state, '', COACHHELM_HREF.ask);
+    }
+    const back = () => setRemoved((r) => {
+      const next = new Set(r);
+      next.delete(id);
+      return next;
+    });
+    setRemoved((r) => new Set(r).add(id));
+    void deleteChat(id).then((res) => {
+      if (!alive.current) return;
+      if (!res.ok) {
+        back();
+        toast({ title: 'That chat wasn’t deleted', body: res.message, tone: 'error', code: 'CH-13927', reported: true });
+        return;
+      }
+      toast({
+        title: 'Chat deleted',
+        code: 'CH-13928',
+        replace: `chat-deleted-${id}`,
+        action: {
+          label: 'Undo',
+          run: () => {
+            back();
+            void restoreChat(id).then((undone) => {
+              if (!alive.current || undone.ok) return;
+              setRemoved((r) => new Set(r).add(id));
+              toast({ title: 'That chat couldn’t be brought back', body: undone.message, tone: 'error', code: 'CH-13929', reported: true });
+            });
+          },
+        },
+      });
+    });
+  };
+  // A new chat is named from its question at once and renamed from its first answer on the server: read that name once the
+  // answer ends, unless the coach has named it themselves.
+  const manualTitle = useRef<Set<string>>(new Set());
+  const wasBusy = useRef(chat.busy);
+  useEffect(() => {
+    const ended = wasBusy.current && !chat.busy;
+    wasBusy.current = chat.busy;
+    const id = openId;
+    if (!ended || !id || !started.some((c) => c.id === id) || manualTitle.current.has(id)) return;
+    void readChatTitle(id).then((name) => {
+      if (!name || !alive.current || manualTitle.current.has(id)) return;
+      setStarted((list) => list.map((c) => (c.id === id ? { ...c, title: name } : c)));
+      setTitle((t) => (openIdRef.current === id ? name : t));
+    });
+  }, [chat.busy, openId, started]);
+  const openIdRef = useRef(openId);
+  openIdRef.current = openId;
+
   // A reply that ends on its own (not a failure) needs nothing here; a thread that finished and then closed the evidence for a
   // conversation that is no longer open must not keep it.
   useEffect(() => {
@@ -301,6 +395,8 @@ function AskChat({ data, useChatImpl, initial, slashFlags }: { data: ChAskData; 
     onNew: newChat,
     newWaits: chat.busy,
     onOpen: chatSw.go,
+    onRename: player ? undefined : renameOne,
+    onDelete: player ? undefined : deleteOne,
   };
 
   // S-ASK.scope: what the last question is about, in the same words the question used; it changes when a question is sent.
@@ -364,7 +460,13 @@ function AskChat({ data, useChatImpl, initial, slashFlags }: { data: ChAskData; 
         onSend={ask}
         onStop={stop}
         stoppedTurn={stoppedTurn}
+        stoppedRestored={restored !== null && stoppedTurn === restored.turnId}
         onRetry={() => {
+          if (restored && stoppedTurn === restored.turnId) {
+            if (chat.busy || refuseOffline()) return;
+            send(restored.question);
+            return;
+          }
           // Stopped or failed, Try again asks the same question under its own key: an answered key replays its answer, nothing is asked twice.
           setStoppedTurn(null);
           chat.retry();

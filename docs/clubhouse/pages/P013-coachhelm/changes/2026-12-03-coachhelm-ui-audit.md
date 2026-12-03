@@ -1,0 +1,38 @@
+# P013-coachhelm — Changelog
+
+## 2026-12-03 — Charts redrawn; Chats rename and delete; fault, stop and note fixes
+
+```text
+Design package: none (audit 2026-12-02, decisions C2, C3, C5; findings 4, 6, 7, 8, 12)
+PR/commit:      agent/coachhelm-fixes
+Contract IDs:   CH-13926, CH-13927, CH-13928, CH-13929, CH-13940; CTL-P013-303, CTL-P013-304
+Actions:        deleteCoachFact (Undo on a saved note); PATCH/DELETE /api/coachhelm/v3/chat/conversations/[id]
+Data impact:    none (the routes are the logic worker's; this page calls them)
+Held items:     none
+```
+
+### Changed
+
+- Charts (studio): every bar is on one fitted axis with zero marked, gains right and
+  losses left, no track behind it; under five attempts a bar is hollow and says
+  "too few to read". A ranking's bar drops under the name in a narrow column. The
+  trend draws the mean as an unlabelled dashed line, reads a round under the finger
+  or arrow keys (`role="slider"`, CTL-P013-304), and says so with one round instead
+  of drawing a dot. The hole strip rings each figure as a scorecard does; the miss
+  pattern names every count; strokes-gained rows put the total last.
+- Chats: each row shows its whole name (two lines, then clamped) and an Options
+  key (CTL-P013-303) with Rename and Delete. Rename edits in place; Delete takes
+  the row away at once with "Chat deleted" and Undo (CH-13928); refusals say so
+  (CH-13926, CH-13927, CH-13929). A player's list has no Options key.
+- Turn notice (C3): the sentence keeps the turn's full width and its key sits under
+  it. Try again shows only when the server says a retry helps; "Nothing was
+  changed." is said once.
+- A chat reopened on a turn that was cut off offers Try again on it, which asks
+  the question again (finding 4).
+- A note CoachHelm saves draws "Saved a note: …" with Undo, which removes it
+  (C5; CH-13940 when the removal fails).
+
+### Why
+
+Owner audit, 2 Dec 2026: the charts read as generic and several Ask controls
+were missing, small or misleading.

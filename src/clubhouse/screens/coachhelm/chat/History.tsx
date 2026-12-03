@@ -2,13 +2,15 @@
 
 import type { ReactNode } from 'react';
 import { Button } from '../../../ui/Button';
-import { MessagesSquare, PanelLeftClose, SquarePen } from 'lucide-react';
+import { Ellipsis, MessagesSquare, PanelLeftClose, Pencil, SquarePen, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { CHAT_TITLE_MAX } from '../../../data/coachhelm-chat-manage';
 import { filterConversations, groupConversations, type ChAskConversation } from '../../../data/coachhelm-chat-shape';
 import { useDialogLifetime } from '../../../lib/dialog-lifetime';
 import { useSheetDrag } from '../../../lib/sheet-drag';
 import { Icon } from '../../../ui/Icon';
+import { Menu } from '../../../ui/Menu';
 import { RefreshNotice } from '../../../ui/RefreshNotice';
 import { SearchField } from '../../../ui/SearchField';
 import { Tooltip } from '../../../ui/Tooltip';
@@ -34,6 +36,44 @@ export interface AskHistoryProps {
   onOpen?: (id: string) => void;
   /** Ask v2's tone and "CoachHelm knows", under the list. */
   footer?: ReactNode;
+  /** Rename a chat (C2): the row becomes its name, in place, until Enter or a tap away saves it and Esc leaves it. */
+  onRename?: (id: string, title: string) => void;
+  /** Delete a chat (C2): it leaves the list at once, behind an Undo. */
+  onDelete?: (id: string) => void;
+}
+
+/** A chat's name, edited in its own row: Enter or leaving the field saves it, Esc puts the old name back. */
+function RenameField({ title, onDone }: { title: string; onDone: (next: string | null) => void }) {
+  const done = useRef(false);
+  const finish = (next: string | null) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(next);
+  };
+  return (
+    <input
+      className="ch-ask-hist__rename"
+      aria-label="Chat name"
+      defaultValue={title}
+      maxLength={CHAT_TITLE_MAX}
+      enterKeyHint="done"
+      // Focus follows the coach's own Rename pick, so the field is where they are already looking.
+      // eslint-disable-next-line jsx-a11y/no-autofocus
+      autoFocus
+      onFocus={(e) => e.currentTarget.select()}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          finish(e.currentTarget.value);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          finish(null);
+        }
+      }}
+      onBlur={(e) => finish(e.currentTarget.value)}
+    />
+  );
 }
 
 /** The address of a saved conversation. */
@@ -45,7 +85,8 @@ export function conversationHref(id: string): string {
  * The chats: a search, then Today, This week and Earlier, each row a real link (so it opens in a new tab and the
  * open one is `aria-current`). A failed read is its own notice with Try again, never "No chats yet".
  */
-function HistoryList({ conversations, openId, nowIso, timezone, onNew, newWaits, onNavigate, onOpen }: AskHistoryProps) {
+function HistoryList({ conversations, openId, nowIso, timezone, onNew, newWaits, onNavigate, onOpen, onRename, onDelete }: AskHistoryProps) {
+  const [renaming, setRenaming] = useState<string | null>(null);
   // The search comes back when the coach returns to the page (owner rule 8), restored after mount (`drafts.ts`).
   const [q, setQ] = useAskKept<string>('askHistorySearch', '');
   const groups = useMemo(() => groupConversations(filterConversations(conversations.list, q), nowIso, timezone), [conversations.list, q, nowIso, timezone]);
@@ -82,8 +123,21 @@ function HistoryList({ conversations, openId, nowIso, timezone, onNew, newWaits,
               <ul>
                 {g.items.map((c) => {
                   const on = c.id === openId;
+                  if (renaming === c.id && onRename) {
+                    return (
+                      <li key={c.id} className="ch-ask-hist__item is-renaming">
+                        <RenameField
+                          title={c.title}
+                          onDone={(next) => {
+                            setRenaming(null);
+                            if (next !== null) onRename(c.id, next);
+                          }}
+                        />
+                      </li>
+                    );
+                  }
                   return (
-                    <li key={c.id}>
+                    <li key={c.id} className="ch-ask-hist__item">
                       <Link data-ctl="CTL-P013-026"
                         href={conversationHref(c.id)}
                         className={'ch-ask-hist__row' + (on ? ' is-on' : '')}
@@ -98,6 +152,21 @@ function HistoryList({ conversations, openId, nowIso, timezone, onNew, newWaits,
                       >
                         {c.title}
                       </Link>
+                      {(onRename || onDelete) && (
+                        <Menu
+                          label={`${c.title}: options`}
+                          width={200}
+                          items={[
+                            ...(onRename ? [{ label: 'Rename', icon: Pencil, onSelect: () => setRenaming(c.id) }] : []),
+                            ...(onDelete ? [{ label: 'Delete', icon: Trash2, danger: true, feel: 'warning' as const, onSelect: () => onDelete(c.id) }] : []),
+                          ]}
+                          trigger={(t) => (
+                            <button data-ctl="CTL-P013-303" type="button" className="ch-ask-hist__more" aria-label={`Options for ${c.title}`} {...t}>
+                              <Icon icon={Ellipsis} size={18} />
+                            </button>
+                          )}
+                        />
+                      )}
                     </li>
                   );
                 })}

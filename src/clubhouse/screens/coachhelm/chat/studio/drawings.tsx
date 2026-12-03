@@ -322,7 +322,7 @@ export function RuledTrend({ block, drawIn = false }: { block: TrendBlock; drawI
         </svg>
         {/* The touch layer over the paper: a finger or a pointer reads a round, the arrow keys step through them. A sibling
             of the drawing, not its parent, so the drawing keeps its own name (a slider's children are presentational). */}
-        <div
+        <div data-ctl="CTL-P013-304"
             className="ch-aks-ruled__touch"
           role="slider"
           tabIndex={0}

@@ -329,21 +329,70 @@
   font: var(--ch-type-caption);
   color: var(--ch-text-tertiary);
 }
-/* A block, not a flex row: an ellipsis on a flex container cuts a long title mid-letter. The line height centres it. */
+/* A chat's whole name, on up to two lines (C2: seven chats that began "How is Cole Bennett putting over the l..." could not be
+   told apart); past two it is clamped, the third line's words cut at a word. At least 44 high, one line centred by padding.
+   Its options key sits over the row's right end, so the row keeps room for it. */
+.ch-ask-hist__item {
+  position: relative;
+}
 .ch-ask-hist__row {
-  display: block;
-  height: 44px;
-  /* Centred in its 44 by padding: the row stays a block so its ellipsis holds. */
-  padding: 12px 8px;
+  display: -webkit-box;
+  min-height: 44px;
+  padding: 12px 40px 12px 8px;
   overflow: hidden;
   border-radius: var(--ch-radius-md);
   font: var(--ch-type-detail);
   font-weight: var(--ch-fw-400);
   color: var(--ch-text-primary);
   text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   transition: background-color var(--ch-dur-quick) var(--ch-ease-out);
+}
+.ch-ask-hist__more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ch-radius-md);
+  background: none;
+  color: var(--ch-text-tertiary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ch-ask-hist__more:focus-visible {
+  outline-offset: -4px;
+}
+.ch-ask-hist__more[aria-expanded='true'] {
+  color: var(--ch-text-primary);
+}
+/* With a pointer the key waits for the row: shown on hover, on focus inside the row, while its menu is open, and on the open chat. */
+@media (hover: hover) and (pointer: fine) {
+  .ch-ask-hist__item:not(:hover, :focus-within) > .ch-ask-hist__more:not([aria-expanded='true']) {
+    opacity: 0;
+  }
+  .ch-ask-hist__more:hover {
+    color: var(--ch-text-primary);
+  }
+}
+.ch-ask-hist__rename {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 8px;
+  border: var(--ch-hairline-w) solid var(--ch-border-focus);
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-bg-surface);
+  color: var(--ch-text-primary);
+  font: var(--ch-type-detail);
+  outline: none;
 }
 @media (hover: hover) {
   .ch-ask-hist__row:hover {
@@ -962,11 +1011,16 @@ body.keyboard-open .ch-ask-hist.is-drawer {
 }
 .ch-ask-drawer .ch-ask-hist__row {
   min-height: 44px;
-  /* The 44 line centres the title on its own; the panel's 12px padding on top of it set every title 12px low, so a
-     group's heading sat on the row above and far from its own (WebKit, 390, 12 Nov). */
-  padding-block: 0;
+  /* One line centres in the 44 (11 + 22 + 11), and a long name takes a second 22 line under it rather than a cut. The
+     panel's 12px padding on top of a 44 line once set every title 12px low, so a group's heading sat on the row above
+     (WebKit, 390, 12 Nov): the padding here is the line's own half-leading, never added to it. */
+  padding-block: 11px;
   font-size: calc(16 * var(--ch-type-k));
-  line-height: 44px;
+  line-height: 22px;
+}
+/* A field under 16px makes iOS zoom the page as it takes focus. */
+.ch-ask-drawer .ch-ask-hist__rename {
+  font-size: max(16px, calc(16 * var(--ch-type-k)));
 }
 .ch-ask-drawer .ch-ask-hist__group {
   font-size: calc(13 * var(--ch-type-k));
