@@ -7,6 +7,7 @@ import { Icon } from '../../ui/Icon';
 import { rebuiltHref } from '../../shell/nav';
 import { LinkPending } from '../../shell/LinkPending';
 import { plural } from '../../lib/plural';
+import { RefreshNotice } from '../../ui/RefreshNotice';
 
 /** "2 replies · 1 to acknowledge · 1 task due": only the parts that aren't zero. */
 export function asksParts(asks: ChPlayerAsks | null | undefined): string[] {
@@ -20,12 +21,16 @@ export function asksParts(asks: ChPlayerAsks | null | undefined): string[] {
 
 /**
  * The player's "From your coach" row under Home's hero: what the coach is waiting on, as Team Hub lists it, and the way
- * there. Nothing waiting, a read that failed (`asks` null) or a Hub not rebuilt for players: no row.
+ * there. Nothing waiting or a Hub not rebuilt for players: no row. A read that failed (`error`, `ChPlayerHome.asksError`)
+ * says so in the row's place with Try again (CH-2225), never no row, which would read as nothing waiting. `covered`: the
+ * page's notice (CH-1209) carries the one Try again.
  */
-export function CoachAsks({ asks }: { asks: ChPlayerAsks | null | undefined }) {
+export function CoachAsks({ asks, error = false, covered = false }: { asks: ChPlayerAsks | null | undefined; error?: boolean; covered?: boolean }) {
   const parts = asksParts(asks);
   const hub = rebuiltHref('/golf/dashboard/team-hub', 'player');
-  if (!parts.length || !hub) return null;
+  if (!hub) return null;
+  if (error) return <RefreshNotice code="CH-2225" title="What your coach is waiting on didn’t load" body="Your replies and tasks are safe. Try again." covered={covered} />;
+  if (!parts.length) return null;
   return (
     <Link data-ctl="CTL-P002-002" href={hub} className="ch-ph-asks">
       <span className="ch-ph-asks__k">From your coach</span>

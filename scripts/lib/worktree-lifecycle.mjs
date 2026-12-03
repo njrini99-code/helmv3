@@ -207,6 +207,86 @@ export function classifyRetention(branch, record, today) {
 }
 
 /**
+ * classifyWorktree's two ownership gates on their own: has this checkout released itself (.helm/workspace.json), and
+ * does an OPEN PR's recorded owner intent let it go? Null when both let it go; otherwise the KEEP or UNKNOWN verdict
+ * classifyWorktree returns. It says nothing about reproducibility: a caller still proves the checkout loses nothing.
+ * Exported so advice to remove a checkout (scripts/lib/claude-setup-check.mjs) reads the same gates as the sweep: it
+ * once advised removing a parkPolicy KEEP checkout that classifyWorktree kept (Codex on #2700).
+ *
+ * facts: parkPolicy, workspaceMarker, prLookup, prNumber, prState, prHeadSha, localSha, contentInMain, disposition,
+ * worktreePolicy, as classifyWorktree documents them below.
+ */
+export function worktreeOwnershipGate(facts) {
+  const f = facts ?? {};
+
+  // WORKSPACE GATE. First of the two ownership gates, and unconditional: a
+  // checkout that has not released itself is never parkable, whatever its PR
+  // says. This is the half that covers work BEFORE a PR exists — the residue
+  // the #1681 fix left behind, registered then as WORKTREE_PARK_NO_PR_OWNERSHIP.
+  //
+  // ONE narrow exception: a checkout with NO marker at all (it predates the
+  // marker, or the Desktop app or a hand-run `git worktree add` made it, not
+  // scripts/new-worktree.sh) whose branch's PR has MERGED, and whose tip is
+  // that PR's merged head or whose every change is proven in main. The work
+  // has landed, so no session has anything left to do there, and removing the
+  // directory loses nothing. Measured 2026-10-21: 16 of 28 checkouts were
+  // unmarked, 9 of them on merged PRs, and none could ever be parked, so the
+  // disk fell under its reserve. An explicit KEEP, an unreadable marker, and
+  // every unmarked checkout whose PR is not MERGED still stop here.
+  const landedUnmarked =
+    f.workspaceMarker === 'absent' &&
+    f.prLookup === 'OK' &&
+    f.prState === 'MERGED' &&
+    ((f.prHeadSha && f.localSha && f.prHeadSha === f.localSha) || f.contentInMain === true);
+  if (f.parkPolicy !== WORKTREE_POLICY_PARK_IF_REPRODUCIBLE && !landedUnmarked) {
+    const how =
+      f.workspaceMarker === 'absent'
+        ? 'no .helm/workspace.json — a checkout that predates the marker, or was not made by scripts/new-worktree.sh'
+        : f.workspaceMarker === 'unreadable'
+          ? '.helm/workspace.json could not be read'
+          : `.helm/workspace.json parkPolicy is ${f.parkPolicy ?? 'unset'}`;
+    return {
+      verdict: KEEP_WORKSPACE_INTENT_REQUIRED,
+      reason: `${how} — only parkPolicy: ${WORKTREE_POLICY_PARK_IF_REPRODUCIBLE} releases a checkout`,
+    };
+  }
+
+  // OWNERSHIP GATE. Runs before the reproducibility checks on purpose: when an
+  // owner has said KEEP, no amount of pushed-ness makes the checkout free, and
+  // "PR #1681 is OPEN and its disposition is ACTIVE" is the reason a reader can
+  // act on. Scoped to OPEN PRs, per the rule this implements.
+  if (f.prLookup && f.prLookup !== 'OK') {
+    // Evidence unavailable is never absence — the same conflation as #1668,
+    // here on the worktree side.
+    return { verdict: UNKNOWN, reason: 'PR lookup failed — ownership could not be established' };
+  }
+  if (f.prState === 'OPEN') {
+    const n = f.prNumber ? `#${f.prNumber}` : 'the PR';
+    if (!f.disposition) {
+      return {
+        verdict: KEEP_PR_OWNER_INTENT_REQUIRED,
+        reason: `PR ${n} is OPEN with no recorded disposition — record one in config/open-pr-dispositions.json`,
+      };
+    }
+    if (OPEN_PR_KEEP_DISPOSITIONS.has(f.disposition)) {
+      return {
+        verdict: KEEP_PR_OWNER_INTENT_REQUIRED,
+        reason: `PR ${n} is OPEN and its disposition is ${f.disposition}`,
+      };
+    }
+    if (f.worktreePolicy !== WORKTREE_POLICY_PARK_IF_REPRODUCIBLE) {
+      return {
+        verdict: KEEP_PR_OWNER_INTENT_REQUIRED,
+        reason: `PR ${n} is OPEN and its worktree_policy is ${f.worktreePolicy ?? 'unset'} — only ${WORKTREE_POLICY_PARK_IF_REPRODUCIBLE} authorises parking`,
+      };
+    }
+    // Falls through: the owner recorded, explicitly, that this checkout may go
+    // once it is reproducible. #1659 is the case this preserves.
+  }
+  return null;
+}
+
+/**
  * Classify a WORKTREE.
  *
  * facts:
@@ -282,70 +362,10 @@ export function classifyWorktree(facts) {
     return { verdict: UNKNOWN, reason: 'detached HEAD — no branch identity to park against' };
   }
 
-  // WORKSPACE GATE. First of the two ownership gates, and unconditional: a
-  // checkout that has not released itself is never parkable, whatever its PR
-  // says. This is the half that covers work BEFORE a PR exists — the residue
-  // the #1681 fix left behind, registered then as WORKTREE_PARK_NO_PR_OWNERSHIP.
-  //
-  // ONE narrow exception: a checkout with NO marker at all (it predates the
-  // marker, or the Desktop app or a hand-run `git worktree add` made it, not
-  // scripts/new-worktree.sh) whose branch's PR has MERGED, and whose tip is
-  // that PR's merged head or whose every change is proven in main. The work
-  // has landed, so no session has anything left to do there, and removing the
-  // directory loses nothing. Measured 2026-10-21: 16 of 28 checkouts were
-  // unmarked, 9 of them on merged PRs, and none could ever be parked, so the
-  // disk fell under its reserve. An explicit KEEP, an unreadable marker, and
-  // every unmarked checkout whose PR is not MERGED still stop here.
-  const landedUnmarked =
-    f.workspaceMarker === 'absent' &&
-    f.prLookup === 'OK' &&
-    f.prState === 'MERGED' &&
-    ((f.prHeadSha && f.localSha && f.prHeadSha === f.localSha) || f.contentInMain === true);
-  if (f.parkPolicy !== WORKTREE_POLICY_PARK_IF_REPRODUCIBLE && !landedUnmarked) {
-    const how =
-      f.workspaceMarker === 'absent'
-        ? 'no .helm/workspace.json — a checkout that predates the marker, or was not made by scripts/new-worktree.sh'
-        : f.workspaceMarker === 'unreadable'
-          ? '.helm/workspace.json could not be read'
-          : `.helm/workspace.json parkPolicy is ${f.parkPolicy ?? 'unset'}`;
-    return {
-      verdict: KEEP_WORKSPACE_INTENT_REQUIRED,
-      reason: `${how} — only parkPolicy: ${WORKTREE_POLICY_PARK_IF_REPRODUCIBLE} releases a checkout`,
-    };
-  }
-
-  // OWNERSHIP GATE. Runs before the reproducibility checks on purpose: when an
-  // owner has said KEEP, no amount of pushed-ness makes the checkout free, and
-  // "PR #1681 is OPEN and its disposition is ACTIVE" is the reason a reader can
-  // act on. Scoped to OPEN PRs, per the rule this implements.
-  if (f.prLookup && f.prLookup !== 'OK') {
-    // Evidence unavailable is never absence — the same conflation as #1668,
-    // here on the worktree side.
-    return { verdict: UNKNOWN, reason: 'PR lookup failed — ownership could not be established' };
-  }
-  if (f.prState === 'OPEN') {
-    const n = f.prNumber ? `#${f.prNumber}` : 'the PR';
-    if (!f.disposition) {
-      return {
-        verdict: KEEP_PR_OWNER_INTENT_REQUIRED,
-        reason: `PR ${n} is OPEN with no recorded disposition — record one in config/open-pr-dispositions.json`,
-      };
-    }
-    if (OPEN_PR_KEEP_DISPOSITIONS.has(f.disposition)) {
-      return {
-        verdict: KEEP_PR_OWNER_INTENT_REQUIRED,
-        reason: `PR ${n} is OPEN and its disposition is ${f.disposition}`,
-      };
-    }
-    if (f.worktreePolicy !== WORKTREE_POLICY_PARK_IF_REPRODUCIBLE) {
-      return {
-        verdict: KEEP_PR_OWNER_INTENT_REQUIRED,
-        reason: `PR ${n} is OPEN and its worktree_policy is ${f.worktreePolicy ?? 'unset'} — only ${WORKTREE_POLICY_PARK_IF_REPRODUCIBLE} authorises parking`,
-      };
-    }
-    // Falls through: the owner recorded, explicitly, that this checkout may go
-    // once it is reproducible. #1659 is the case this preserves.
-  }
+  // The two ownership gates (workspace identity, then an OPEN PR's recorded intent), shared with any tool that advises
+  // removing a checkout.
+  const gate = worktreeOwnershipGate(f);
+  if (gate) return gate;
 
   if (!f.localSha) return { verdict: UNKNOWN, reason: 'could not resolve the local tip' };
 

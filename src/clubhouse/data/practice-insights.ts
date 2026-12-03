@@ -228,10 +228,14 @@ export async function loadPracticeInsights(teamId: string, now: Date = new Date(
   const ids = roster.roster.map((p) => p.id);
   const seasonStart = seasonStartDate(now, zone);
   const rounds = ids.length ? await loadSeasonRounds(sb, ids, { surface: SURFACE, since: widest.priorFrom }) : { rounds: [] as ChRound[], error: false };
-  const policy = rounds.error ? null : await sgPolicyAtSource(sb, rounds.rounds, SURFACE).catch((err: unknown) => {
+  const read = rounds.error ? null : await sgPolicyAtSource(sb, rounds.rounds, SURFACE).catch((err: unknown) => {
     log('strokes gained policy', err);
     return null;
   });
+  // A measured-rounds read that fails under `exclude` doesn't throw: it hands the rounds back untouched, estimates and all, with
+  // `early.error` (logged where it failed). Strokes gained is then unread, never worked out from estimates the policy leaves out;
+  // the minutes still stand (Codex review, Dec 2026).
+  const policy = read?.early?.error ? null : read;
   const sg = {} as Record<ChInsightWeeks, ChInsightsSg>;
   for (const weeks of INSIGHT_WEEKS) {
     const w = insightWindow(today, weeks);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlanBodyV2 } from '../model';
-import { addToPlan, drillDrift, driftLine, rosterGaps, rosterOut, shortenedOverrun, trimToFit, versionDrills, versionEventEnd, type DrillCard } from '../lifecycle';
+import { addToPlan, drillDrift, driftLine, freezeDrills, rosterGaps, rosterOut, sameDrills, shortenedOverrun, trimToFit, versionDrills, versionEventEnd, type DrillCard } from '../lifecycle';
 
 const MIN = 60_000;
 const body = (over: Partial<PlanBodyV2> = {}): PlanBodyV2 => ({
@@ -123,5 +123,21 @@ describe('R18, roster changes after publishing', () => {
     const b2 = addToPlan(body(), ['p5', 'p6'], names);
     expect(a).toEqual(b2);
     expect(addToPlan(body({ groups: [] }), ['p5'], names).groups).toEqual([]);
+  });
+});
+
+describe('freezeDrills and sameDrills (R13, Codex review of PR #2714)', () => {
+  const team = { id: 'd1', name: 'Ladder', area: 'putting', kind: 'skill', minutes: 15, players: 'any', equipment: null, setup: 'Tees', goal: 'Hole 9', scoring: null, levels: null, tags: null, media_url: null, diagram: 'auto' };
+  const lib = { id: 'l1', title: 'Clock', category: 'putting', duration_min: null, description: null, tags: ['lag'], video_url: null };
+  it('builds every key migration 010600 writes, null kept, so an unchanged bank compares equal to the snapshot', () => {
+    const now = freezeDrills([team], [lib]);
+    expect(Object.keys(now['team:d1'] as object).sort()).toEqual(['area', 'diagram', 'equipment', 'goal', 'kind', 'levels', 'mediaUrl', 'minutes', 'name', 'players', 'scoring', 'setup', 'src', 'tags']);
+    expect(now['lib:l1']).toEqual({ src: 'lib', name: 'Clock', category: 'putting', minutes: null, setup: null, tags: ['lag'], mediaUrl: null, diagram: 'auto' });
+    expect(sameDrills(JSON.parse(JSON.stringify(now)), now)).toBe(true);
+  });
+  it('any field changed, or a drill gone from the bank, is not the same', () => {
+    const frozen = freezeDrills([team], [lib]);
+    expect(sameDrills(frozen, freezeDrills([{ ...team, minutes: 20 }], [lib]))).toBe(false);
+    expect(sameDrills(frozen, freezeDrills([], [lib]))).toBe(false);
   });
 });

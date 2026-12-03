@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getGolfSessionProfile } from '@/lib/auth/session';
 import { getGolfDashboardRole } from '@/lib/auth/get-golf-dashboard-role';
-import { resolveCoachActiveTeamIdForRequest } from '@/lib/golf/dashboard-request-cache';
+import { resolveCoachActiveTeamForRequest } from '@/lib/golf/dashboard-request-cache';
+import { chLogServer } from '@/clubhouse/lib/track-server';
 import { loadCoachHome } from '@/clubhouse/data/home';
 import { loadLiveRounds, loadPlayerLive } from '@/clubhouse/data/live-rounds';
 import { CoachHome, CoachHomeNoTeam } from '@/clubhouse/screens/home/CoachHome';
@@ -40,11 +41,16 @@ export default async function GolfDashboardPage({
     // ── Coach Home ──
     if (coach && role !== 'player') {
         // Request-scoped: the dashboard layout already resolved this exact team for this request
-        // (dashboard-request-cache.ts). A real outage throws to the route error.tsx (P002/P426); a coach with no team
-        // resolves to undefined without throwing.
+        // (dashboard-request-cache.ts). A failed team read throws to the route error.tsx with Try again (P002/P426); only
+        // a coach with truly no team gets the no-team Home (CH-2307).
         let teamId: string | undefined;
         if (coach.organization_id) {
-            teamId = (await resolveCoachActiveTeamIdForRequest(coach.organization_id, coach.id)) ?? undefined;
+            const team = await resolveCoachActiveTeamForRequest(coach.organization_id, coach.id);
+            if (team.status === 'failed') {
+                chLogServer('route', 'coachTeam', new Error('team resolution read failed'), 'teams');
+                throw new Error('Clubhouse: the coach team resolution read failed');
+            }
+            if (team.status === 'ok') teamId = team.teamId;
         }
         if (!teamId) return <CoachHomeNoTeam />;
         // Who is on the course rides beside Home's own reads and never fails them (loadLiveRounds catches its own).

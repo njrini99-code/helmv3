@@ -15,7 +15,9 @@ import { useChClock } from '../../lib/use-clock';
 import { useNow } from '../../lib/use-now';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
+import { InlineNotice } from '../../ui/Notices';
 import { PlayerLiveSheet } from '../live/PlayerLiveSheet';
+import { liveReadFailed } from './model';
 import '../../styles/live.css';
 
 /** Phone shows four lanes, a wide screen six (4.2). The Rounds band shows three (4.9). */
@@ -29,10 +31,27 @@ const BAND_LIMIT = 3;
 export type LiveCardVariant = 'home' | 'band' | 'qualifier';
 
 /**
+ * A live read that failed with nothing on screen to keep (CH-2222): one line and Try again, which reads again at once
+ * (`useLiveRounds().refresh`). No card at all is the empty state, so a failed read that drew nothing would read as
+ * nobody on the course. Shared by the player's own card (OwnLiveCard).
+ */
+export function LiveReadFailed({ onRetry }: { onRetry: () => Promise<void> }) {
+  const [retrying, setRetrying] = useState(false);
+  const retry = () => {
+    if (retrying) return;
+    setRetrying(true);
+    void onRetry().finally(() => setRetrying(false));
+  };
+  return <InlineNotice code="CH-2222" title="Live rounds didn’t load" body="Scores entered on the course are safe. Try again." onRetry={retry} retrying={retrying} />;
+}
+
+/**
  * Coach Home, "Live now" (4.2): who is out and how they are scoring, one quiet lane each. It exists only while someone is
  * out (or finished within the last half hour): no card at all is the empty state. Lanes sort by to-par, then thru, then
  * name. A lane opens the player's sheet; "See all" and the head open the live view. A tournament round that a tournament
- * already tracks is a row linking to that tournament's own live view (CH-16685), not a lane.
+ * already tracks is a row linking to that tournament's own live view (CH-16685), not a lane. A read that failed is never
+ * no card (liveReadFailed): with nothing to show it says so (CH-2222), and with lanes kept from before, the head says
+ * "Can’t refresh right now" (CH-16604).
  */
 export function LiveNowCard({
   initial,
@@ -60,13 +79,17 @@ export function LiveNowCard({
 
   const { live: out, finished } = homeLanes(live.lanes, now ?? Date.now());
   const events = live.snapshot.events;
-  if (variant === 'qualifier' ? !out.length : !out.length && !finished.length && !events.length) return null;
+  const failed = liveReadFailed(live, frozen);
+  if (variant === 'qualifier' ? !out.length : !out.length && !finished.length && !events.length) {
+    return failed ? <LiveReadFailed onRetry={live.refresh} /> : null;
+  }
 
   const limit = variant === 'band' ? BAND_LIMIT : phone ? LIMIT.phone : LIMIT.desk;
   const sortedLive = sortLanes(out, 'to_par');
   // The qualifier's section lists who is on the course; a finished round is on the board.
   const lanes = (variant === 'qualifier' ? sortedLive : [...sortedLive, ...sortLanes(finished, 'to_par')]).slice(0, limit);
-  const problem = feedProblem(live.feed);
+  // The server's first read failing reads as paused here too: the lanes on screen may be behind.
+  const problem = feedProblem(failed && live.feed !== 'offline' ? 'paused' : live.feed);
   const { title, titleCode } =
     variant === 'band'
       ? { title: LIVE_COPY.bandTitle, titleCode: 'CH-16630' }

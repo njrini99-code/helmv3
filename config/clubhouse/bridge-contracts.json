@@ -1585,7 +1585,7 @@
     "item": 7,
     "name": "A_COACH_WITH_NO_ACTIVE_TEAM",
     "chCode": "CH-2307",
-    "meaning": "A coach with no active team",
+    "meaning": "A coach with no active team (a team read that fails is the route's error view with Try again instead, 20802)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -1607,7 +1607,7 @@
     "item": 9,
     "name": "NOTHING_ON_THE_CALENDAR_AHEAD",
     "chCode": "CH-2309",
-    "meaning": "Nothing on the calendar ahead, this week or after it: no event and no trip (phone). A player: \"Your coach’s practices and events will show here with a countdown.\", no quick adds",
+    "meaning": "Nothing on the calendar ahead, this week or after it: no event and no trip, and every read behind that answered (the trips and the events after the week too; else CH-2223) (phone). A player: \"Your coach’s practices and events will show here with a countdown.\", no quick adds",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -1640,7 +1640,7 @@
     "item": 12,
     "name": "A_NEW_PLAYER_NO_ROUNDS_NOTHING_ON",
     "chCode": "CH-2312",
-    "meaning": "A new player: no rounds, every read answered (v2 first-run, D-71)",
+    "meaning": "A new player: no rounds, every read answered (v2 first-run, D-71). \"No rounds\" is the rounds read itself, nines included: a player with only nines has posted (CH-2317)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -1696,6 +1696,17 @@
     "name": "NOTHING_LEFT_THIS_WEEK_BUT_AN_EVENT",
     "chCode": "CH-2316",
     "meaning": "Nothing left this week, but an event or a trip after it (F-0006; a player is not told of a meeting past the loaded week)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20418,
+    "page": "P002",
+    "category": 4,
+    "item": 18,
+    "name": "THE_PLAYER_HAS_POSTED_ROUNDS_NONE_OF",
+    "chCode": "CH-2317",
+    "meaning": "The player has posted rounds, none of them 18 holes (nines; player Home)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -2072,6 +2083,61 @@
     "name": "THE_CLASS_DAY_DIDNT_LOAD_WHEN_THE",
     "chCode": "CH-2270",
     "meaning": "The class day didn't load when the In class now sheet is open (the Home line is hidden while the read is in error)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20627,
+    "page": "P002",
+    "category": 6,
+    "item": 27,
+    "name": "A_LIVE_READ_FAILS_WITH_NOTHING_ON",
+    "chCode": "CH-2222",
+    "meaning": "A live read fails with nothing on screen to keep (coach Home's Live now, the player's own round and teammates; the same card is Team rounds' Live now band and a qualifier's On the course)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20628,
+    "page": "P002",
+    "category": 6,
+    "item": 28,
+    "name": "NOTHING_LEFT_THIS_WEEK_AND_THE_TEAMS",
+    "chCode": "CH-2223",
+    "meaning": "Nothing left this week, and the team's trips or the events after the week don't load (phone, both roles)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20629,
+    "page": "P002",
+    "category": 6,
+    "item": 29,
+    "name": "THE_SCHEDULE_CHANGES_DONT_LOAD",
+    "chCode": "CH-2224",
+    "meaning": "The schedule changes don't load (\"Since you last looked\", phone, both roles)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20630,
+    "page": "P002",
+    "category": 6,
+    "item": 30,
+    "name": "WHAT_THE_COACH_IS_WAITING_ON_DOESNT",
+    "chCode": "CH-2225",
+    "meaning": "What the coach is waiting on doesn't load (player Home, \"From your coach\")",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20631,
+    "page": "P002",
+    "category": 6,
+    "item": 31,
+    "name": "THE_PLAYERS_LIVE_READ_FAILS_AND_THIS",
+    "chCode": "CH-2226",
+    "meaning": "The player's live read fails and this device holds their round in progress (round entry's own copy of unsent shots, saved in the last 12 hours, not one waiting to be submitted)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },

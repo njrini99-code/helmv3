@@ -15,7 +15,17 @@ const PAGE = 200;
  * thread that reads the page before the oldest shown and puts it above, until there is none. A read that fails says so in its
  * place, with Try again; it never claims the chat began here.
  */
-export function EarlierMessages({ conversationId, before, onLoaded }: { conversationId: string; /** The oldest shown message's time; null: the chat starts here. */ before: string | null; onLoaded: (messages: ChatUIMessage[]) => void }) {
+export function EarlierMessages({
+  conversationId,
+  before,
+  onLoaded,
+}: {
+  conversationId: string;
+  /** The oldest shown message's time; null: the chat starts here. */
+  before: string | null;
+  /** Puts the page above the thread; false when it was refused (an answer is on its way), so the page was not shown. */
+  onLoaded: (messages: ChatUIMessage[]) => boolean;
+}) {
   const [cursor, setCursor] = useState(before);
   const [state, setState] = useState<'idle' | 'loading' | 'failed'>('idle');
   if (!cursor) return null;
@@ -26,8 +36,8 @@ export function EarlierMessages({ conversationId, before, onLoaded }: { conversa
       const res = await fetch(`/api/coachhelm/v3/chat/conversations/${encodeURIComponent(conversationId)}?limit=${PAGE}&before=${encodeURIComponent(cursor)}`, { headers: { accept: 'application/json' } });
       if (!res.ok) throw new Error(`earlier ${res.status}`);
       const body = (await res.json()) as { messages?: ChatMessage[]; has_more?: boolean; next_before?: string | null };
-      onLoaded(restoreUIMessages(body.messages ?? [], { steps: true }));
-      setCursor(body.has_more && body.next_before ? body.next_before : null);
+      // A page the thread refused (an answer started meanwhile) was never shown: the cursor stays on it, so the key reads it again.
+      if (onLoaded(restoreUIMessages(body.messages ?? [], { steps: true }))) setCursor(body.has_more && body.next_before ? body.next_before : null);
       setState('idle');
     } catch {
       setState('failed');
