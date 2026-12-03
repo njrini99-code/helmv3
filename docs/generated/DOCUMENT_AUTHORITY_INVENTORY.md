@@ -2521,7 +2521,7 @@ them would bury everything above.
 | `docs/operations/BASEBALL_STATS_SOURCE_OF_TRUTH.md` | current | - | - | yes | - |
 | `docs/operations/COST_CONTROLS.md` | current | - | - | - | - |
 | `docs/operations/DECLARATIVE_SCHEMA.md` | current | - | - | yes | - |
-| `docs/operations/GATES.md` | current | - | - | - | 2 |
+| `docs/operations/GATES.md` | current | - | - | - | - |
 | `docs/operations/GITHUB_LABELS_AND_PROJECT_SETUP.md` | current | - | - | yes | - |
 | `docs/operations/GIT_ACTIVITY_TIMELINE.md` | current | - | - | - | - |
 | `docs/operations/HELM_MISSION_CONTROL_OS.md` | current | - | - | yes | 1 |
