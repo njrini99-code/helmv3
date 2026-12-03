@@ -87,6 +87,18 @@ describe('MO-14: a score that changes who counts washes the chips that flipped',
     expect(washed(container)).toHaveLength(0);
   });
 
+  it('switching to another round is navigation: no chip, value or counting line washes', () => {
+    const { container, rerender } = render(<LiveRound data={fx} load="ready" phone={false} />);
+    const r2: ChTourLiveSnapshot = {
+      ...fx,
+      round: { ...fx.round, number: fx.round.number + 1, roundEventId: `${fx.round.roundEventId}-r2` },
+      lanes: fx.lanes.map(flip),
+      team: fx.team.kind === 'live' ? { ...fx.team, counting: fx.team.counting.slice(0, -1) } : fx.team,
+    };
+    rerender(<LiveRound data={r2} load="ready" phone={false} />);
+    expect(washed(container)).toHaveLength(0);
+  });
+
   it('the team line’s "n of m counting in" washes when its count changes', () => {
     expect(fx.team.kind).toBe('live');
     const { container, rerender } = render(<LiveRound data={fx} load="ready" phone={false} />);

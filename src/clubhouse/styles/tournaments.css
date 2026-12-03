@@ -28,8 +28,8 @@
 
 /* The changed-wash (D-100, 8.5): a value that changed after first paint takes its new value in place and its cell is
    washed. `useChangedWash` holds the class for the reveal duration; when it comes off, the wash fades on the same
-   duration. Under reduced motion and Animations off the duration token is 0: the wash still shows for its hold and
-   only the fade is skipped. Put `.ch-tour-washable` on the cell and toggle `.ch-tour-changed`. */
+   duration. Under the OS Reduce Motion setting it holds and fades the same (opacity only); with Animations off the
+   duration token is 0, so the wash still shows for its hold and only the fade is skipped. Put `.ch-tour-washable` on the cell and toggle `.ch-tour-changed`. */
 .ch-tour-washable {
   border-radius: var(--ch-radius-sm);
   transition: background-color var(--ch-dur-reveal) var(--ch-ease-out);

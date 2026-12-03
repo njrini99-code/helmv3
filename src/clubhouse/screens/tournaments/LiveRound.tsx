@@ -57,7 +57,8 @@ export function LiveRound({ data, load, phone: forced }: LiveRoundProps) {
       </TourLoading>
     ),
     failed: () => <TourFailed view="live" phone={phone} id={TITLE_ID} eyebrow={data.event.name} title={`Round ${data.round.number}`} className="ch-tour-live" />,
-    ready: () => <LivePage data={data} phone={phone} />,
+    // Keyed on the round: R1 to R2 is navigation, a new page, so no lane or count washes as if a score had moved it (MO-14).
+    ready: () => <LivePage key={data.round.roundEventId} data={data} phone={phone} />,
   });
 }
 

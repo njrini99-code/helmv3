@@ -150,7 +150,8 @@ function HoursTable({ week, title }: { week: ChHoursWeek; title: string }) {
             {/* Always drawn, so a cleared last warning can leave (MO-17); hours.css hides the row once it has none. */}
             <div className="ch-hrs-tr ch-hrs-flags" role="row">
               <span role="cell" aria-colspan={cols}>
-                <Flags flags={r.flags} />
+                {/* Keyed on the week: a step to another week is a new list, so nothing leaves or arrives on navigation. */}
+                <Flags key={week.days[0]} flags={r.flags} />
               </span>
             </div>
           </div>
@@ -178,7 +179,7 @@ function HoursList({ week, self }: { week: ChHoursWeek; self: boolean }) {
               <PhoneDay key={d.date} day={d} warn={r.flags.some((f) => f.date === d.date && DAY_FLAGS.has(f.kind))} none={noHoursLogged(r)} />
             ))}
           </ol>
-          <Flags flags={r.flags} />
+          <Flags key={week.days[0]} flags={r.flags} />
         </li>
       ))}
     </ul>

@@ -85,6 +85,20 @@ describe('MO-17: a cleared warning leaves, and what changed is washed', () => {
     expect(line('Short game with Theo')).not.toHaveAttribute('data-changed');
   });
 
+  it('a step to another week is navigation: no warning leaves or arrives, and nothing is washed', () => {
+    const shift = (n: number): Data => ({ ...PREVIEW_HOURS, days: PREVIEW_HOURS.days.map((d) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)) });
+    const { container, rerender } = render(view(PREVIEW_HOURS));
+    expect(container.querySelectorAll('.ch-hrs-flags__l li').length).toBeGreaterThan(0);
+    rerender(view(shift(7)));
+    expect(container.querySelectorAll('[data-leaving]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-changed]')).toHaveLength(0);
+    rerender(view(PREVIEW_HOURS));
+    const back = Array.from(container.querySelectorAll('.ch-hrs-flags__l li'));
+    expect(back.length).toBeGreaterThan(0);
+    for (const li of back) expect(li.getAttribute('style') ?? '').not.toMatch(/opacity: 0/);
+    expect(container.querySelectorAll('[data-changed]')).toHaveLength(0);
+  });
+
   it('Animations off: the flag goes at once, and the washes still hold', () => {
     prefs.showAnimations = false;
     const { rerender } = render(view(PREVIEW_HOURS));
