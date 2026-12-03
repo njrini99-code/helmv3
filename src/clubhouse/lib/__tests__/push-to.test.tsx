@@ -65,7 +65,18 @@ describe('MO-1: the posted round’s score carries into its review', () => {
     expect(new Set(flight.flatMap((f) => f.keyframes.flatMap((k) => Object.keys(k))))).toEqual(new Set(['transform', 'opacity']));
   });
 
-  it('replaced: nothing is kept beneath for a swipe back, and a finger cannot take the push', async () => {
+  it('replaced: nothing is kept beneath for a swipe back, not even what lay beneath the round, and a finger cannot take the push', async () => {
+    // The round was itself pushed from Rounds: a copy of that library lies beneath it.
+    document.body.innerHTML = '<div class="ch-root" data-ui="clubhouse"><main id="ch-content"><a id="go" href="/golf/dashboard/rounds/new">New round</a></main></div>';
+    chNavShown('/golf/dashboard/rounds');
+    const tap = document.getElementById('go')!;
+    tap.addEventListener('click', (e) => e.preventDefault());
+    tap.click();
+    await frame();
+    document.getElementById('ch-content')!.innerHTML =
+      '<section class="ch-rt">Hole 18</section><dialog open><div class="ch-rt-subm"><b data-ch-share="round-score">74</b></div></dialog>';
+    chNavShown(ROUND);
+    expect(underFor(ROUND)).not.toBeNull();
     chPushTo(document.querySelector('.ch-rt-subm'), () => {}, { replaced: true });
     await frame();
     land();

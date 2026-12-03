@@ -610,6 +610,8 @@ describe('Round entry: a round that posts, is slow, or fails (CH-11603, CH-11005
   it('MO-1 View round review opens the review through the same one push; the timer then does nothing more', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     runtime(fakeSession({ submitting: true, completedRoundId: 'r-77' }));
+    // Fetched whole while the tick draws, so the push lands on the review's hero rather than its skeleton.
+    expect(mocks.router.prefetch).toHaveBeenCalledWith('/golf/dashboard/rounds/r-77?just=submitted', { kind: 'full' });
     const link = screen.getByRole('link', { name: /View round review/ });
     act(() => void fireEvent.click(link));
     expect(mocks.router.replace).toHaveBeenCalledTimes(1);

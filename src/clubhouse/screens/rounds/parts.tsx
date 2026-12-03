@@ -134,7 +134,7 @@ export function UnfinishedCard({
         last={last}
         listFailed={listFailed}
         startHref={startHref}
-        was={left ? <LiveBody round={left} todayIso={todayIso} continueHref={continueHref} onRetry={onRetry} retrying={retrying} onDiscard={onDiscard} /> : null}
+        was={left ? <LiveBody round={left} todayIso={todayIso} continueHref={continueHref} onRetry={onRetry} retrying={retrying} onDiscard={onDiscard} still /> : null}
       />
     );
   }
@@ -154,6 +154,7 @@ function LiveBody({
   retrying,
   onDiscard,
   sharing,
+  still = false,
 }: {
   round: ChUnfinishedRound;
   todayIso: string;
@@ -162,6 +163,8 @@ function LiveBody({
   retrying: boolean;
   onDiscard: (r: ChUnfinishedRound) => void;
   sharing?: { label: string; onChange: () => void };
+  /** MO-4's leaving copy of a discarded round: its Continue is drawn, not a link (a Link in view is prefetched). */
+  still?: boolean;
 }) {
   const started = round.date === todayIso ? 'Today' : shortDay(round.date);
   const thru = round.played.length;
@@ -210,12 +213,18 @@ function LiveBody({
               <Icon icon={Trash2} size={14} />
             </button>
           </Tooltip>
-          {continueHref && (
-            <Link data-ctl="CTL-P011-092" href={continueHref} className="ch-rd-unf__cta" onClick={() => haptic('press')}>
-              {cta}
-              <Icon icon={ArrowRight} size={15} />
-            </Link>
-          )}
+          {continueHref &&
+            (still ? (
+              <span className="ch-rd-unf__cta">
+                {cta}
+                <Icon icon={ArrowRight} size={15} />
+              </span>
+            ) : (
+              <Link data-ctl="CTL-P011-092" href={continueHref} className="ch-rd-unf__cta" onClick={() => haptic('press')}>
+                {cta}
+                <Icon icon={ArrowRight} size={15} />
+              </Link>
+            ))}
         </span>
       </div>
     </>

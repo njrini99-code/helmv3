@@ -26,7 +26,7 @@ import { cardHoles, outcomeOf, postedScore, recoveryFacts, summaryHoles, type Ch
 import { useEntryFailureToast } from './failures';
 import { SETUP_READ_PORTS } from './setup-reads';
 import '../../../styles/rounds-track.css';
-import { invalidatePrefetchTabs } from '../../../shell/use-prefetch-tabs';
+import { fetchAhead, invalidatePrefetchTabs } from '../../../shell/use-prefetch-tabs';
 
 /** After a round posts, its review opens once the check has had a moment (the legacy overlay counted three seconds). */
 export const POSTED_OPEN_MS = 2500;
@@ -283,8 +283,9 @@ export function RoundRuntime({
     }
     // J-4: replace, not push, so Back from the review does not land on a blank New round.
     const href = `${routesRef.current.review(id)}${JUST_SUBMITTED}`;
-    // Fetched ahead while the tick draws, so the push has the review to land on (its hero is the score's target).
-    routerRef.current.prefetch?.(href);
+    // Fetched whole while the tick draws, so the push lands on the review itself, not its skeleton: its hero is the
+    // score's target, and a skeleton has none (the carry then plays as a plain push).
+    fetchAhead(routerRef.current, href, Date.now());
     let gone = false;
     let stuck = 0;
     const open = () => {

@@ -450,9 +450,9 @@ function playPush(from: string, to: string, layer: HTMLElement) {
   const replaced = replacing;
   replacing = false;
   if (replaced) {
-    // The page left is gone from the history: what lay beneath it lies beneath the new one, and its copy is the slide's only.
-    if (top && top.over === from) top.over = to;
-    else dropUnders();
+    // The page left is gone from the history, so the copies beneath it are stale (a library from before the round began):
+    // they all go, as a plain replace lets them go, and this copy is the slide's only.
+    dropUnders();
   } else {
     // Pushed from a page that is itself pushed: the copies stack. From anywhere else, this is the first.
     if (!top || top.over !== from) dropUnders();

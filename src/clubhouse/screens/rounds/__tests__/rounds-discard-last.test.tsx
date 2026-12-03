@@ -84,6 +84,9 @@ describe('Rounds: the last unfinished round leaves its card', () => {
     const was = card().querySelector<HTMLElement>('.ch-rd-unf__layer.is-was')!;
     expect(was.getAttribute('aria-hidden')).toBe('true');
     expect(was.hasAttribute('inert')).toBe(true);
+    // Its Continue is drawn, not a link: a link in view would be prefetched for a round that no longer exists.
+    expect(was.querySelector('a')).toBeNull();
+    expect(was.querySelector('.ch-rd-unf__cta')).not.toBeNull();
     expect(card().querySelector('.ch-rd-unf__layer:not(.is-was) .ch-rd-unf__c')!.textContent).toBe('Ready when you are');
     const [out] = layerMoves('.is-was');
     expect(out!.keyframes).toEqual([
