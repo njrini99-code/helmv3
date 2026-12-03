@@ -41,6 +41,7 @@ import { CardBodySkeleton, ParLineSkeleton, SecondaryProvider, Streamed, fulfill
 import { useChPhone } from '../../lib/use-phone';
 import { LIVE_WRITES, type ChQWrites } from './writes';
 import '../../styles/qualifiers.css';
+import { useChangedWash } from '../tournaments/use-changed-wash';
 
 const LIST = '/golf/dashboard/qualifiers';
 
@@ -86,6 +87,7 @@ export function QualifierDetail({
   const [status, setStatus] = useState<ChQStatus>(data.status);
   const [confirmClose, setConfirmClose] = useState(false);
   useEffect(() => setStatus(data.status), [data.status]);
+  const statusWashed = useChangedWash(status);
   // A player with a round of their own under way is held back (CH-16621): their board stays as it was until the round is posted.
   const heldBack = !!onCourse?.heldBack;
   const liveFeed = useLiveStandings(data.id, live && status === 'in_progress' && !heldBack, fresh, coach && onCourse ? { teamId: onCourse.teamId } : undefined);
@@ -209,7 +211,10 @@ export function QualifierDetail({
         <header className="ch-qf-head" data-canopy-head="tight">
           <div>
             <span className="ch-qf-eyebrow">
-              <StatusPill status={status} ended={feed.ended} viewer={coach ? 'coach' : 'player'} />
+              {/* L6 (motion audit 2026-12-03): a close, reopen or the last card in lands on the status with the changed-wash. */}
+              <span className="ch-qf-wash" data-changed={statusWashed || undefined}>
+                <StatusPill status={status} ended={feed.ended} viewer={coach ? 'coach' : 'player'} />
+              </span>
               <span>Qualifier</span>
             </span>
             <h1>{data.name}</h1>

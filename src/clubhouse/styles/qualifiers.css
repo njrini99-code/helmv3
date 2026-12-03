@@ -4578,3 +4578,26 @@ button.ch-qf-prounds__r.is-open {
     }
   }
 }
+
+/* L6 (motion audit 2026-12-03): the changed-wash on a qualifier's status (QualifierDetail): a layer under it shows at once
+   when the status changes after first paint, holds 520 ms (useChangedWash), then fades on the reveal beat. Opacity only. */
+.ch-qf-wash {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+}
+.ch-qf-wash::after {
+  content: '';
+  position: absolute;
+  inset: -4px -6px;
+  z-index: -1;
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-bg-selected);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+}
+.ch-qf-wash[data-changed]::after {
+  opacity: 1;
+  transition: none;
+}

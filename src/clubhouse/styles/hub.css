@@ -254,6 +254,8 @@
   box-shadow: inset 0 1px 2px rgb(28 25 18 / 0.12);
 }
 .ch-hb-rsvp__a button {
+  position: relative;
+  isolation: isolate;
   height: 30px;
   padding: 0 12px;
   border: 0;
@@ -265,10 +267,19 @@
   touch-action: manipulation;
 }
 .ch-hb-rsvp__a button[aria-checked='true'] {
-  background: var(--ch-green-fill-700);
-  box-shadow: var(--ch-drop-green-1);
   font-weight: 600;
   color: var(--ch-on-fill-100);
+}
+/* L2 (motion audit 2026-12-03): the chosen reply's fill is a plate inside it, which slides between answers
+   (lib/slide-plate: transform and a clip only). The label sits over it. */
+.ch-hb-rsvp__plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ch-green-fill-700);
+  box-shadow: var(--ch-drop-green-1);
+  pointer-events: none;
 }
 .ch-hb-rsvp__a button:focus-visible {
   outline: 2px solid var(--ch-border-focus);
@@ -829,9 +840,37 @@
   inset: -10px;
 }
 .ch-hb-check[aria-pressed='true'] {
-  background: var(--ch-green-fill-700);
   box-shadow: none;
   cursor: default;
+}
+/* The tick (motion audit 2026-12-03, L2): the fill grows in from .6 and the check fades with it, on the base beat and the
+   iOS curve, so marking a task done no longer snaps. Opacity and scale only; Reduce Motion fades, Animations off is still. */
+.ch-hb-check::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ch-green-fill-700);
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity var(--ch-dur-quick) var(--ch-ease-out),
+    scale var(--ch-dur-base) var(--ch-ease-ios);
+}
+.ch-hb-check > svg {
+  position: relative;
+  opacity: 0;
+  transition: opacity var(--ch-dur-quick) var(--ch-ease-out);
+}
+.ch-hb-check[aria-pressed='true']::before,
+.ch-hb-check[aria-pressed='true'] > svg {
+  opacity: 1;
+  scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch-hb-check::before {
+    scale: 1;
+  }
 }
 /* Documents */
 .ch-hb-docs {

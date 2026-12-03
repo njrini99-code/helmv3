@@ -574,10 +574,29 @@
   .ch-toast__action + .ch-toast__close {
     margin-left: -4px;
   }
+}
+/* The X shows on touch too, but only a real hover lights it: under (pointer: coarse) alone the :hover stuck on after a tap
+   on iPhone (motion audit 2026-12-03). */
+@media (hover: hover) {
   .ch-toast__close:hover {
     background: rgb(255 255 255 / 0.1);
     color: #fff;
   }
+}
+/* L3 (motion audit 2026-12-03): a toast with an Undo or Retry shows its time left as a hairline along its foot that drains
+   (scaleX, Toast.tsx WAAPI) and stops while the toast is held, hovered, focused or the tab is hidden. Not under Reduce Motion. */
+.ch-toast {
+  position: relative;
+}
+.ch-toast__clock {
+  position: absolute;
+  inset: auto 12px 0;
+  height: 2px;
+  border-radius: var(--ch-radius-full);
+  background: currentColor;
+  opacity: 0.28;
+  transform-origin: left center;
+  pointer-events: none;
 }
 
 /* Form line (ui/FormLine.tsx on ui/charts/Line, B5): the tone is the line's ink. */

@@ -1484,8 +1484,25 @@ html[data-fw-theme='dark'] .ch-cg__head {
 }
 .ch-mo__gc {
   position: relative;
+  isolation: isolate;
   display: flex;
   min-width: 0;
+}
+/* L6 (motion audit 2026-12-03): the day a save landed on is washed under its cell (Calendar.tsx, data-ch-saved), at once,
+   then fades on the reveal beat. Opacity on a layer only. */
+.ch-mo__gc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ch-bg-selected);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+}
+.ch-mo__gc[data-ch-saved]::after {
+  opacity: 1;
+  transition: none;
 }
 .ch-mo__cell {
   display: flex;
