@@ -1887,7 +1887,12 @@
         "HoursSkeleton"
       ],
       "styles": [
-        "src/clubhouse/styles/hours.css"
+        "src/clubhouse/styles/hours.css",
+        "src/clubhouse/styles/shell.css",
+        "src/clubhouse/styles/tournaments-desk.css",
+        "src/clubhouse/styles/tournaments-player.css",
+        "src/clubhouse/styles/tournaments-review.css",
+        "src/clubhouse/styles/ui.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -4296,6 +4301,25 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/coachhelm/read/ReadSkeleton.tsx",
+      "group": "screens",
+      "exports": [
+        "ReadSkeleton"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/coachhelm-dive.css",
+        "src/clubhouse/styles/coachhelm-read.css",
+        "src/clubhouse/styles/coachhelm-standing.css",
+        "src/clubhouse/styles/coachhelm-views.css",
+        "src/clubhouse/styles/coachhelm.css",
+        "src/clubhouse/styles/shell.css",
+        "src/clubhouse/styles/ui.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/coachhelm/read/actions.tsx",
       "group": "screens",
       "exports": [
@@ -4779,6 +4803,7 @@
       "group": "screens",
       "exports": [
         "MondayBrief",
+        "MondayBriefSkeleton",
         "Row"
       ],
       "styles": [
@@ -4912,7 +4937,8 @@
       "file": "src/clubhouse/screens/coachhelm/views/TrackRecord.tsx",
       "group": "screens",
       "exports": [
-        "TrackRecord"
+        "TrackRecord",
+        "TrackRecordSkeleton"
       ],
       "styles": [
         "src/clubhouse/styles/base.css",
@@ -5210,10 +5236,7 @@
       "styles": [
         "src/clubhouse/styles/base.css",
         "src/clubhouse/styles/home.css",
-        "src/clubhouse/styles/qualifiers.css",
-        "src/clubhouse/styles/shell.css",
-        "src/clubhouse/styles/tournaments-player.css",
-        "src/clubhouse/styles/ui.css"
+        "src/clubhouse/styles/shell.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -5468,7 +5491,6 @@
       "file": "src/clubhouse/screens/home/SkeletonDeskHead.tsx",
       "group": "screens",
       "exports": [
-        "SkeletonDeskForm",
         "SkeletonDeskHead"
       ],
       "styles": [
@@ -7635,13 +7657,15 @@
       "file": "src/clubhouse/screens/practice/PracticeSkeletons.tsx",
       "group": "screens",
       "exports": [
+        "BuilderSkeleton",
         "PlanFormatSkeleton",
         "PlayerPracticeHomeSkeleton",
         "PlayerPracticePlanSkeleton",
         "PracticeDrillSkeleton",
         "PracticeHomeSkeleton",
         "PracticeLibrarySkeleton",
-        "PracticePlanSkeleton"
+        "PracticePlanSkeleton",
+        "PrintStudioSkeleton"
       ],
       "styles": [
         "src/clubhouse/styles/base.css",
@@ -7651,6 +7675,7 @@
         "src/clubhouse/styles/hub.css",
         "src/clubhouse/styles/practice-insights.css",
         "src/clubhouse/styles/practice.css",
+        "src/clubhouse/styles/settings.css",
         "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/ui.css"
       ],
@@ -8844,10 +8869,13 @@
         "src/clubhouse/styles/class-awareness.css",
         "src/clubhouse/styles/classes.css",
         "src/clubhouse/styles/component-playground.css",
+        "src/clubhouse/styles/home.css",
+        "src/clubhouse/styles/qualifiers.css",
         "src/clubhouse/styles/roster.css",
         "src/clubhouse/styles/settings.css",
         "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stats-redesign.css",
+        "src/clubhouse/styles/tournaments-player.css",
         "src/clubhouse/styles/ui.css"
       ],
       "examples": [],
@@ -12376,6 +12404,11 @@
       ],
       "styles": [
         "src/clubhouse/styles/rounds.css",
+        "src/clubhouse/styles/shell.css",
+        "src/clubhouse/styles/tournaments-desk.css",
+        "src/clubhouse/styles/tournaments-player.css",
+        "src/clubhouse/styles/tournaments-review.css",
+        "src/clubhouse/styles/ui.css",
         "src/clubhouse/styles/whats-new.css"
       ],
       "examples": [],
@@ -17731,6 +17764,7 @@
         "ch-hmb-row__m",
         "ch-hmb-row__main",
         "ch-hmb-row__n",
+        "ch-hmb-row__sk",
         "ch-hmb-row__t",
         "ch-hmb-row__who",
         "ch-hmb-rows",
@@ -20139,6 +20173,8 @@
         "ch-hrs-pc__n",
         "ch-hrs-pc__wk",
         "ch-hrs-pl",
+        "ch-hrs-sk-desk",
+        "ch-hrs-sk-phone",
         "ch-hrs-status",
         "ch-hrs-step",
         "ch-hrs-step__t",
@@ -22067,6 +22103,7 @@
         "ch-prb-head__t",
         "ch-prb-insp",
         "ch-prb-rail",
+        "ch-prb-sk-green",
         "ch-prb-sticky",
         "ch-prb-sub",
         "ch-prb-title",
@@ -22374,6 +22411,16 @@
           "name": "--ch-type-k",
           "value": "var(--ch-print-k)",
           "scope": ".ch-prt-paper[data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-skel-base",
+          "value": "var(--ch-feature-sep)",
+          "scope": ".ch-prb-sk-green"
+        },
+        {
+          "name": "--ch-skel-sheen",
+          "value": "var(--ch-feature-sep)",
+          "scope": ".ch-prb-sk-green"
         }
       ]
     },
