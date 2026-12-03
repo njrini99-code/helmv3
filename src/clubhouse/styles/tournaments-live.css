@@ -258,11 +258,11 @@
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 1px 6px 1px 4px;
+  gap: calc(var(--ch-space-1) / 2);
+  padding: 0 calc(1.5 * var(--ch-space-1)) 0 var(--ch-space-1);
   border-radius: var(--ch-radius-full);
   background: var(--ch-bg-surface);
-  box-shadow: inset 0 0 0 var(--ch-hairline-w) var(--ch-border-hairline);
+  box-shadow: var(--ch-ring-field);
   font: var(--ch-type-caption);
   line-height: var(--ch-lead-tight);
   color: var(--ch-ink-600);

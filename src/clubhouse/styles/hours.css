@@ -271,7 +271,7 @@
 .ch-hrs-pc__wk {
   display: inline-grid;
   justify-items: end;
-  gap: 4px;
+  gap: var(--ch-space-1);
 }
 .ch-hrs-fill {
   display: block;

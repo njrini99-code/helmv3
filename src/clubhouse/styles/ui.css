@@ -590,7 +590,7 @@
 }
 .ch-toast__clock {
   position: absolute;
-  inset: auto 12px 0;
+  inset: auto var(--ch-space-3) 0;
   height: 2px;
   border-radius: var(--ch-radius-full);
   background: currentColor;
@@ -636,12 +636,16 @@
    3.2). It comes in over the press beat and leaves a little slower (motion audit 2026-12-03, F6: 110 ms in, about 150 ms
    out). A host names its lifted shadow in --ch-lift-shadow (default the raised elevation) and is positioned. A tap never
    lights it, Reduce Motion shows no lift, and Animations off swaps at once. */
+/* The default lifted shadow, at no specificity so a host's own --ch-lift-shadow always wins. */
+:where(.ch-lift) {
+  --ch-lift-shadow: var(--ch-elevation-raised);
+}
 .ch-lift::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: var(--ch-lift-shadow, var(--ch-elevation-raised));
+  box-shadow: var(--ch-lift-shadow);
   opacity: 0;
   pointer-events: none;
   transition: opacity calc(var(--ch-dur-press) * 1.4) var(--ch-ease-out);

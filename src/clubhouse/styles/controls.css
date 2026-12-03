@@ -1896,6 +1896,8 @@ html[data-fw-theme='dark'] .ch-fsheet-act__card {
    under the content, so the content's translate alone reveals it (motion audit 2026-12-03, F6: no width is laid out per
    frame); its label sits in the first 74px from its edge, where the row opens to. */
 .ch-swipe {
+  /* The label zone at each edge, where the row opens to (and the open row's offset). */
+  --ch-swipe-label: 74px;
   position: relative;
   overflow: hidden;
   touch-action: pan-y;
@@ -1916,10 +1918,10 @@ html[data-fw-theme='dark'] .ch-fsheet-act__card {
   visibility: hidden;
 }
 .ch-swipe__acts.is-leading .ch-swipe__act {
-  padding-inline: 8px calc(100% - 74px + 8px);
+  padding-inline: var(--ch-space-2) calc(100% - var(--ch-swipe-label) + var(--ch-space-2));
 }
 .ch-swipe__acts.is-trailing .ch-swipe__act {
-  padding-inline: calc(100% - 74px + 8px) 8px;
+  padding-inline: calc(100% - var(--ch-swipe-label) + var(--ch-space-2)) var(--ch-space-2);
 }
 .ch-swipe[data-side='leading'] .ch-swipe__acts.is-leading,
 .ch-swipe[data-side='trailing'] .ch-swipe__acts.is-trailing {
