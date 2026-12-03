@@ -12211,6 +12211,31 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/tournaments/round-actions.tsx",
+      "group": "screens",
+      "exports": [
+        "FieldSheet",
+        "OfficialKey",
+        "ReasonSheet",
+        "SwapSheet"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/controls.css",
+        "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice-followup.css",
+        "src/clubhouse/styles/practice.css",
+        "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/recruiting.css",
+        "src/clubhouse/styles/roster.css",
+        "src/clubhouse/styles/rounds.css",
+        "src/clubhouse/styles/settings.css",
+        "src/clubhouse/styles/stats.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/tournaments/track-actions.tsx",
       "group": "screens",
       "exports": [
@@ -12279,6 +12304,16 @@
       "styles": [
         "src/clubhouse/styles/shell.css"
       ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/shell/AliasSkeleton.tsx",
+      "group": "shell",
+      "exports": [
+        "AliasSkeleton"
+      ],
+      "styles": [],
       "examples": [],
       "fixture": "Contextual module"
     },
@@ -12514,6 +12549,16 @@
       "group": "shell",
       "exports": [
         "DeepLinks"
+      ],
+      "styles": [],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/shell/DiscardRoundModal.tsx",
+      "group": "shell",
+      "exports": [
+        "DiscardRoundModal"
       ],
       "styles": [],
       "examples": [],

@@ -65,9 +65,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/Dock.tsx`
 
-- CTL-P001-022 109 `Link` "Resume round, {resume…" (link, onClick, href) CH-1821
-- CTL-P001-023 129 `button` "Discard round, {resumeR…" (button, onClick) CH-1823
-- CTL-P001-024 199 `Link` "Resume round, {resumeRoundLabe…" (link, href) CH-1822
+- CTL-P001-022 127 `Link` "Resume round, {resume…" (link, onClick, href) CH-1821
+- CTL-P001-023 147 `button` "Discard …" (button, onClick, onPointerDown) CH-1823
+- CTL-P001-024 177 `Link` "Resume round, {resumeRoundLabe…" (link, href) CH-1822
 
 ### `src/clubhouse/shell/NotFound.tsx`
 
@@ -76,8 +76,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/NotRebuilt.tsx`
 
-- CTL-P001-027 40 `Button` "Back to Home" (button, href) CH-1301
-- CTL-P001-028 67 `Button` "Back to Rounds" (button, href) CH-11390
+- CTL-P001-027 41 `Button` "Back to Home" (button, href) CH-1301
+- CTL-P001-028 68 `Button` "Back to Rounds" (button, href) CH-11390
 
 ### `src/clubhouse/shell/PushAsk.tsx`
 
