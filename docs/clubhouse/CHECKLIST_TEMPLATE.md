@@ -93,8 +93,11 @@ Route: <route>   Surface tag: `<screen>` (Sentry `surface=<screen>.<section>`)
 ## motion
 <!-- Rewritten for v2 motion (D-64) and v2 haptics (D-70) on 2026-09-29; earlier evidence was against the old timings, so every box starts again. -->
 - [ ] Transitions use only the vocabulary (MOTION-AND-VISUAL 3.2): press 110,
-  quick 180, base 260, release 280, marks 360, reveal 520 ms, `--ch-ease-ios`
-  and `--ch-ease-out`, no retiring token
+  quick 180, base 260, release 280, marks 360, reveal 520 ms, the two named
+  beats (a tapped Back's pop 312 ms, the palette's open 100 ms), and two
+  curves only, `--ch-ease-ios` and `--ch-ease-out` (no ease-in anywhere); no
+  retiring token, and no `linear()` written in a stylesheet (springs reach CSS
+  only from `chSpringCurve`, where the engine accelerates them)
 - [ ] Press (3.8): a press waits 50 ms and shows at least 110 ms; a button or
   chip goes to scale 0.97 over 110 ms on ease-out and back over 280 ms on the
   iOS curve with no overshoot (`useChPress`), and nothing scales twice; a row,
@@ -104,8 +107,9 @@ Route: <route>   Surface tag: `<screen>` (Sentry `surface=<screen>.<section>`)
 - [ ] A phone page change with motion on starts no view transition: a section
   switch (tab bar, sidebar) and any other swap show the new page or its
   skeleton's frame in the first frame (its blocks after 150 ms), and a drill-in
-  pushes and Back pops on the live page over 520 ms on the one curve
-  (`--ch-ease-ios`, a 30% parallax under a 0.075 black dim), the page pushed
+  pushes on the live page over 520 ms on the one curve
+  (`--ch-ease-ios`, a 30% parallax under a 0.075 black dim) while a tapped
+  Back pops over 312 ms on the same curve (0.6 of the push), the page pushed
   in taking no taps until it lands, and a figure the row marks `data-ch-share`
   travels into the same figure on that page over the push (a shared element on
   the Web Animations API, never a view transition); the desktop
@@ -113,15 +117,29 @@ Route: <route>   Surface tag: `<screen>` (Sentry `surface=<screen>.<section>`)
   Back and Forward included,
   and only a crossfade holds the route skeleton back 150 ms, so a quick load
   never shows one; Reduce Motion crossfades over 180 ms; skeletons are static,
-  with no shimmer or pulse, and the one loop is the working indicator, only
-  while work runs; a dragged sheet settles on the script smooth spring (462 ms),
+  with no shimmer or pulse, and in the app the one loop is the working
+  indicator, only while work runs; the command palette opens in at most 100 ms
+  (opacity and scale 0.98 to 1, no content motion) and closes in 110 ms; a
+  dragged sheet settles on the script smooth spring (462 ms),
   and CSS has no spring durations: a one-shot entry rides the iOS curve on a
   D-64 beat; the Stats busy dim holds off 150 ms and then holds 300 ms, as
   Ask's chat switch does (`--ch-dur-busy-delay`); a CoachHelm view switch shows
   the next view's skeleton instead, its blocks after 150 ms, held 300 ms
+- [ ] Earned motion only on a real change after mount (`lib/changed-value.ts`),
+  never on first paint: a named hero figure rolls its changed digits
+  (`ui/DigitRoll.tsx`, transform only, 280 ms on the iOS curve, never while
+  scrubbing, the final value in the text); a named goal ring fills over 360 ms
+  once per new value since the last view; a new live event pulses its dot 2 to
+  3 times (110 ms up, 280 ms down) and rests; a record shows one chip with no
+  layout shift and no second haptic; a best read from a window of rounds says
+  "Best score", not "Personal best"
+- [ ] The named exceptions only: a live Ask visual, the course view's shots,
+  the completion tick (`ch-check-ink`, 360 ms, once per earned commit), the
+  brand entrance (once per app launch, at most 1.2 s, no overshoot) and the
+  Team board's hole flight (only on a real new event)
 - [ ] Reduce Motion (3.11) turns travel into a 180 ms fade and stills the
   working indicator; Animations off removes every motion (`useChReducedMotion`)
-- [ ] Haptics follow v2 (D-70): selection for tabs, segmented controls, switches and choices; light for primary buttons; success for Post, Save, Send, Share, Assign and Got it; warning for Remove, Delete, Discard and Dismiss; medium only for a sheet settling or a shot logged; error when an import or sync fails; every other tap silent
+- [ ] Haptics follow the v2 map (D-70, `CH_HAPTICS` in `lib/haptics.ts`): selection for a picker, segment, switch, choice or scrub; light (`press`) for a primary button, a threshold crossing or a drag pick-up; medium (`commit`) for a drag-drop commit; success for Post, Save, Send, Share, Assign and Got it; warning for a confirmed Remove, Delete, Discard or Dismiss; error for a rejected or failed action; nothing on scroll, hover, navigation or a network drop; every other tap silent; a bare impact is banned
 
 ## accessibility
 
