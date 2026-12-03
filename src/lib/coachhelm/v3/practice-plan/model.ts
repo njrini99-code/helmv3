@@ -239,6 +239,8 @@ export interface PathStop {
   place: string;
   group: string | null;
   note: string;
+  /** A Stations block's stop: the station the rotation puts the group at. Its place and note need not be unique, so this says which. */
+  stationId?: string;
 }
 
 /** A player's stops: the only thing a player's copy is built from. */
@@ -261,7 +263,7 @@ export function pathFor(body: PlanBodyV2, playerId: string, eventStart: Date, la
         const station = i >= 0 ? b.stations[i] : undefined;
         if (!station) return;
         const s = start + t * (b.turnMin + b.moveMin) * 60_000;
-        out.push(stop(station.place, s, s + b.turnMin * 60_000, station.note));
+        out.push({ ...stop(station.place, s, s + b.turnMin * 60_000, station.note), stationId: station.id });
       });
     }
   }

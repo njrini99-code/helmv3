@@ -14,13 +14,16 @@ let playerFnMissing = false;
 function from(table: string) {
   const filters: Record<string, unknown> = {};
   const ins: Record<string, unknown[]> = {};
-  const rows = () => (tables[table] ?? []).filter((r) => Object.entries(filters).every(([k, v]) => !(k in r) || r[k] === v) && Object.entries(ins).every(([k, vs]) => vs.includes(r[k])));
+  // A plain column list answers only those columns, as PostgREST does: a read that forgets one gets nothing for it.
+  let cols: string[] | null = null;
+  const pick = (r: Row): Row => (cols ? Object.fromEntries(cols.filter((c) => c in r).map((c) => [c, r[c]])) : r);
+  const rows = () => (tables[table] ?? []).filter((r) => Object.entries(filters).every(([k, v]) => !(k in r) || r[k] === v) && Object.entries(ins).every(([k, vs]) => vs.includes(r[k]))).map(pick);
   const answer = <T,>(data: T) => {
     reads.push(table);
     return { data, error: null };
   };
   const chain = {
-    select: () => chain,
+    select: (list?: string) => ((cols = list && /^[\w\s,]+$/.test(list) ? list.split(',').map((c) => c.trim()) : null), chain),
     eq: (k: string, v: unknown) => ((filters[k] = v), chain),
     in: (k: string, vs: unknown[]) => ((ins[k] = vs), chain),
     order: () => chain,
@@ -178,5 +181,68 @@ describe('the coach’s page: drift (R12), the shortened practice (R15) and the 
     tables.golf_team_drills![0]!.archived_at = '2026-11-20T00:00:00Z';
     tables.golf_team_drills![0]!.goal = 'Make three in a row';
     expect(await loadPlanDrift('plan-1')).toEqual([{ key: 'team:td-1', name: 'Ladder (as published)', why: 'archived' }]);
+  });
+});
+
+/** Codex review (Dec 2026): two stations can share a place and note; each rotation stop shows the drill of the station it is at. */
+describe('R12: a rotation through two stations with the same place and note', () => {
+  const rotation = {
+    ...frozenBody(false),
+    players: ['p1', 'p2'],
+    groups: [
+      { id: 'gA', name: 'A', players: ['p1'], savedGroupId: null },
+      { id: 'gB', name: 'B', players: ['p2'], savedGroupId: null },
+    ],
+    blocks: [
+      {
+        id: 'st',
+        kind: 'stations',
+        title: 'Putting',
+        len: 30,
+        coach: null,
+        note: '',
+        place: 'Lakeside',
+        stations: [
+          { id: 'st-1', place: 'Putting green', coach: null, drill: { src: 'team', id: 'td-1' }, note: '' },
+          { id: 'st-2', place: 'Putting green', coach: null, drill: { src: 'team', id: 'td-2' }, note: '' },
+        ],
+        groupIds: ['gA', 'gB'],
+        turnMin: 15,
+        moveMin: 0,
+        turns: 2,
+        grid: null,
+      },
+    ],
+    drills: {
+      'team:td-1': { src: 'team', name: 'Ladder (as published)', goal: 'Make three in a row' },
+      'team:td-2': { src: 'team', name: 'Gate (as published)', goal: 'Ten through the gate' },
+    },
+  };
+  it.each([
+    ['the player function', false],
+    ['the fallback read', true],
+  ])('group A’s second stop names the second station’s drill (%s)', async (_, missing) => {
+    playerFnMissing = missing;
+    tables.golf_practice_plan_versions![0]!.body = rotation;
+    const load = await loadPlayerPractice('plan-1', 'p1');
+    if (load.status !== 'ready') throw new Error(load.status);
+    expect(load.data.stops.map((s) => s.place)).toEqual(['Putting green', 'Putting green']);
+    expect(load.data.stops.map((s) => s.drill)).toEqual([
+      { name: 'Ladder (as published)', goal: 'Make three in a row' },
+      { name: 'Gate (as published)', goal: 'Ten through the gate' },
+    ]);
+  });
+});
+
+/** Codex review (Dec 2026): the print's "as players have it" sheet never carries a title the coach changed without republishing. */
+describe('R13: the live sheet’s title is the published one', () => {
+  it('a title edited since publish is on the draft sheet only', async () => {
+    tables.golf_practice_plans![0]!.title = 'Thursday practice (moved inside)';
+    tables.golf_practice_plans![0]!.edited_after_publish = true;
+    const load = await loadCoachPlan('plan-1');
+    if (load.status !== 'ready' || !load.coach) throw new Error(load.status);
+    expect(load.coach.livePlan?.title).toBe('Thursday practice');
+    expect(load.plan.title).toBe('Thursday practice (moved inside)');
+    expect(load.coach.status.title).toBe('Thursday practice (moved inside)');
   });
 });
