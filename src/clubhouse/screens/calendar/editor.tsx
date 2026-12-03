@@ -764,6 +764,24 @@ export function EventEditor({
               <TimeField label="Start time" disabled={allDay} value={toHHMM(win[0])} onChange={(v) => v && setWin([snap(fromHHMM(v)), multiTimed ? win[1] : snap(fromHHMM(v)) + (win[1] - win[0])])} />
               <TimeField label="End time" disabled={allDay} min={!multiTimed && !needsEnd ? toHHMM(win[0] + 0.25) : undefined} value={toHHMM(win[1])} aria-invalid={touched && invalidTime} onChange={(v) => v && setWin([win[0], snap(fromHHMM(v))])} />
             </div>
+            {/* CB-2 (owner, 3 Dec 2026): the clash line sits right under the time it checks, so it stays inside the phone
+                sheet's medium fold with the day behind it ("Jonah is busy at this time"). */}
+            <div className={'ch-verify ' + (allDay || multiTimed || !invited.length ? 'is-quiet' : clashes.length ? 'is-warn' : 'is-ok')} role="status">
+              <span className="ch-verify__ic">
+                <Icon icon={clashes.length ? TriangleAlert : Check} size={14} />
+              </span>
+              <span>
+                {!invited.length
+                  ? 'Invite players to check their schedules.'
+                  : allDay
+                    ? 'All-day events aren’t checked against classes.'
+                    : multiTimed
+                      ? 'Events over several days aren’t checked against classes.'
+                    : clashes.length
+                      ? `${clashes.map((p) => byId.get(p)?.name.split(' ')[0]).join(', ')} ${clashes.length > 1 ? 'are' : 'is'} busy at this time.`
+                      : 'Everyone invited is free. Checked against classes and team events.'}
+              </span>
+            </div>
             {!allDay && (
               <p className={'ch-field__help' + (touched && invalidTime ? ' is-error' : '')} data-ch-code={touched && invalidTime ? 'CH-6102' : undefined}>
                 {needsEnd ? 'This event ran past midnight. Pick an end time for the new day.' : invalidTime ? 'End has to be after the start.' : multiTimed ? `Ends ${dowOf(endDate)} ${dayNum(endDate)} ${monthName(endDate).slice(0, 3)}` : `${minutes} min`}
@@ -898,22 +916,6 @@ export function EventEditor({
             </p>
           ) : (
           <>
-          <div className={'ch-verify ' + (allDay || multiTimed || !invited.length ? 'is-quiet' : clashes.length ? 'is-warn' : 'is-ok')} role="status">
-            <span className="ch-verify__ic">
-              <Icon icon={clashes.length ? TriangleAlert : Check} size={14} />
-            </span>
-            <span>
-              {!invited.length
-                ? 'Invite players to check their schedules.'
-                : allDay
-                  ? 'All-day events aren’t checked against classes.'
-                  : multiTimed
-                    ? 'Events over several days aren’t checked against classes.'
-                  : clashes.length
-                    ? `${clashes.map((p) => byId.get(p)?.name.split(' ')[0]).join(', ')} ${clashes.length > 1 ? 'are' : 'is'} busy at this time.`
-                    : 'Everyone invited is free. Checked against classes and team events.'}
-            </span>
-          </div>
           <dl className="ch-rcpt">
             <dt>What</dt>
             <dd>

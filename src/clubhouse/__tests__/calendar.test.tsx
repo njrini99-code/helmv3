@@ -2275,6 +2275,18 @@ describe('Calendar · what each role is given', () => {
     await user.click(screen.getByRole('button', { name: 'Publish event' }));
     await waitFor(() => expect(a.createGolfEvent).toHaveBeenCalledTimes(1));
   });
+
+  it('CB-2 the clash line sits right after the time fields, so it stays inside the phone sheet’s medium fold', async () => {
+    wrap(cal(), { initialNew: true, initialWith: 'jonah' });
+    await screen.findByRole('button', { name: 'Publish event' });
+    fireEvent.change(screen.getByLabelText('Start time'), { target: { value: '15:30' } });
+    const clash = screen.getByText('Jonah is busy at this time.').closest('.ch-verify')!;
+    const times = screen.getByLabelText('End time').closest('.ch-ed__row')!;
+    expect(times.nextElementSibling).toBe(clash);
+    expect(times.compareDocumentPosition(clash) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Nothing else checks it: there is one clash line in the editor.
+    expect(document.querySelectorAll('.ch-verify')).toHaveLength(1);
+  });
 });
 
 describe('Calendar · moving around', () => {

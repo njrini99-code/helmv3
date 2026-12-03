@@ -19,6 +19,11 @@ Held items: none
   notes takes it to large. A drag down from medium past a quarter of what it
   shows asks first when there are unpublished changes (CH-6503), and goes back
   to medium if the coach keeps editing.
+- `editor.tsx`: the clash line (`.ch-verify`, "Jonah is busy at this time.")
+  moves from after Find a time to right under the time fields, so it stays
+  inside the medium fold with the day behind it. Only its place changed (and an
+  8px gap above it in `styles/calendar.css`); on a desk it now sits under When
+  too.
 - `day-timeline.tsx`: `chLiftAllowed(x, width, offline)` is the one rule for
   where a hold may lift (away from the 24px edges, online); `liftFor` gives it to
   `PeekLift.canLift`.
@@ -38,5 +43,6 @@ Held items: none
   `src/clubhouse/screens/calendar/__tests__/press-in.test.tsx`,
   `src/clubhouse/__tests__/calendar-drag-touch.test.tsx`,
   `src/clubhouse/__tests__/calendar.test.tsx`.
-- Not checked on a device: whether the When fields and the clash line sit above
+- `calendar.test.tsx` › CB-2: the clash line is the time fields' next element.
+- Not checked on a device: that the When fields and the clash line sit inside
   the medium fold on a real phone, and how the sink and lift feel.

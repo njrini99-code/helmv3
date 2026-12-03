@@ -2682,6 +2682,10 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
   font: var(--ch-type-footnote);
   color: var(--ch-text-secondary);
 }
+/* CB-2: right under the time fields it checks (editor.tsx). */
+.ch-ed__row + .ch-verify {
+  margin-top: 8px;
+}
 .ch-verify__ic {
   display: grid;
   flex: none;

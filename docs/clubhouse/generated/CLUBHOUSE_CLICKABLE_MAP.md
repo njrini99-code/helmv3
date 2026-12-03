@@ -648,24 +648,24 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P006-069 200 `span` "Event time" (onPointerDown)
 - CTL-P006-070 671 `Button` "Cancel" (button, onClick)
 - CTL-P006-071 674 `Button` "{{{Setting up…|Creating…}|{Savi…" (button, onClick)
-- CTL-P006-072 775 `input` "All day" (type=checkbox)
-- CTL-P006-073 837 `Button` "{Clear|Select all}" (button, onClick)
-- CTL-P006-074 845 `input` "{name}{Busy at this time|{{AVAILAB…" (type=checkbox)
-- CTL-P006-075 871 `input` "Require RSVP" (type=checkbox)
-- CTL-P006-076 939 `button` "Save event (Enter) (ledger)" (button)
-- CTL-P006-077 956 `Button` "Keep editing" (button, onClick) CH-6503
-- CTL-P006-078 959 `Button` "Discard" (button, onClick) CH-6503
-- CTL-P006-079 1010 `Button` "Keep event" (button, onClick) CH-6501
-- CTL-P006-080 1013 `Button` "{Cancelling…|Cancel ev…" (button, onClick) CH-6501
-- CTL-P006-081 1067 `Button` "Keep event" (button, onClick) CH-6506
-- CTL-P006-082 1070 `Button` "{Deleting…|Delete perm…" (button, onClick) CH-6506
-- CTL-P006-083 1214 `Button` "Done" (button, onClick)
-- CTL-P006-084 1235 `Button` "Copy link" (button, onClick)
-- CTL-P006-085 1239 `Button` "Create link" (button, onClick)
-- CTL-P006-086 1252 `Button` "Keep link" (button, onClick)
-- CTL-P006-087 1255 `Button` "{go}" (button, onClick)
-- CTL-P006-088 1263 `Button` "New link" (button, onClick)
-- CTL-P006-089 1266 `Button` "Remove" (button, onClick)
+- CTL-P006-072 793 `input` "All day" (type=checkbox)
+- CTL-P006-073 855 `Button` "{Clear|Select all}" (button, onClick)
+- CTL-P006-074 863 `input` "{name}{Busy at this time|{{AVAILAB…" (type=checkbox)
+- CTL-P006-075 889 `input` "Require RSVP" (type=checkbox)
+- CTL-P006-076 941 `button` "Save event (Enter) (ledger)" (button)
+- CTL-P006-077 958 `Button` "Keep editing" (button, onClick) CH-6503
+- CTL-P006-078 961 `Button` "Discard" (button, onClick) CH-6503
+- CTL-P006-079 1012 `Button` "Keep event" (button, onClick) CH-6501
+- CTL-P006-080 1015 `Button` "{Cancelling…|Cancel ev…" (button, onClick) CH-6501
+- CTL-P006-081 1069 `Button` "Keep event" (button, onClick) CH-6506
+- CTL-P006-082 1072 `Button` "{Deleting…|Delete perm…" (button, onClick) CH-6506
+- CTL-P006-083 1216 `Button` "Done" (button, onClick)
+- CTL-P006-084 1237 `Button` "Copy link" (button, onClick)
+- CTL-P006-085 1241 `Button` "Create link" (button, onClick)
+- CTL-P006-086 1254 `Button` "Keep link" (button, onClick)
+- CTL-P006-087 1257 `Button` "{go}" (button, onClick)
+- CTL-P006-088 1265 `Button` "New link" (button, onClick)
+- CTL-P006-089 1268 `Button` "Remove" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/extras.tsx`
 
