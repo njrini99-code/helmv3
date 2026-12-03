@@ -183,7 +183,7 @@ function PowerGroup({ initial, writes }: { initial: ChCoachHelmSettings; writes:
       <Group title="On and off" note="The AI coaching assistant on your dashboards.">
         {/* CH-8217: the team switch's check or read failed. It says so in its place, never disappears or reads as an assistant's. */}
         {initial.teamFailed && <ReadFailed bare what="Team settings" code="CH-8217" onRetry={writes.refresh} />}
-        {team && (
+        {team && !initial.teamFailed && (
           <SwitchRow
             label="CoachHelm for the whole team"
             help={team.isHeadCoach ? (team.enabled ? 'On for every coach on this team.' : 'Paused for everyone on this team.') : 'Only the head coach can change this.'}

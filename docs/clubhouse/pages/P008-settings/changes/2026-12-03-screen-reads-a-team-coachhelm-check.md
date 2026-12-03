@@ -24,6 +24,10 @@ Held items: none
   "Team settings didn’t load" + "Nothing was changed. Reload to try again." with Try again (CH-8217, `ReadFailed bare`),
   in the CoachHelm card on desktop and the "On and off" group on the phone. A coach with no team has no team row and no
   notice.
+- `useCoachHelmPower` keeps the team switch in step with each new read: when Try again (or a refresh) reads the team row
+  after a failed read, the switch comes back with that row; when a later read fails, the switch steps aside for the
+  notice instead of showing the last row as if it were current. A switch the coach already holds is not reset by a
+  refresh that reads the same row.
 
 ### Why
 

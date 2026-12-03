@@ -935,6 +935,20 @@ describe('Settings · opening and permission', () => {
     expect(writes.refresh).toHaveBeenCalledTimes(1);
   });
 
+  it('CH-8217 Try again that reads the team switch puts it back; a later failed read steps it aside again', async () => {
+    const { user, writes, serve } = setup({ data: teamFailedData(), section: 'coachhelm' });
+    await user.click(within(code('CH-8217') as HTMLElement).getByRole('button', { name: 'Try again' }));
+    expect(writes.refresh).toHaveBeenCalledTimes(1);
+    // router.refresh brings the page again with the team switch read.
+    serve(coachData());
+    expect(code('CH-8217')).toBeNull();
+    expect(screen.getByRole('switch', { name: 'CoachHelm for the whole team' })).toBeTruthy();
+    // A later read that fails again says so, and the switch steps aside rather than showing beside the notice.
+    serve(teamFailedData());
+    await expectCode('CH-8217', /Team settings didn’t load/);
+    expect(screen.queryByRole('switch', { name: 'CoachHelm for the whole team' })).toBeNull();
+  });
+
   it('CH-8217 a team switch that loaded shows no team notice', () => {
     setup({ section: 'coachhelm' });
     expect(screen.getByRole('switch', { name: 'CoachHelm for the whole team' })).toBeTruthy();
