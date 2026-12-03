@@ -64,7 +64,14 @@ export interface ChPlayerHome {
   weekNote: ChHomeWeek['weekNote'];
   /** With nothing left this week, the first event or trip after it (F-0006; no meeting past the loaded window). Optional for fixtures. */
   after?: ChHomeEvent | null;
+  /** With nothing left this week, the trips or the events after it didn't load (`ChHomeWeek.afterError`, CH-2223). Absent: they loaded. */
+  afterError?: true;
   latest: { rounds: ChLatestRound[]; error: boolean; holesError: boolean };
+  /**
+   * The rounds read (every countable round in the span, nines included) answered with at least one round. Home's "no round
+   * yet" (CH-2312) asks this, not the 18-hole lists: a player with only nines has posted. Absent (fixtures): the lists decide.
+   */
+  hasRounds?: boolean;
   /** Oldest to newest, 18-hole countable rounds, up to SCORING_MAX. */
   scoring: { points: ChScoringPoint[]; error: boolean };
   sgPerRound: number | null;
@@ -84,10 +91,14 @@ export interface ChPlayerHome {
   handicap: number | null;
   /** Null when the rounds didn't load. `cacheError`: scrambling and three-putts didn't load. */
   legs: { rows: ChPlayerLeg[]; cacheError: boolean; benchError: boolean } | null;
-  /** What the coach is waiting on, as Team Hub lists it (`loadPlayerAsks`); null when any of it didn't load (the row hides). */
+  /** What the coach is waiting on, as Team Hub lists it (`loadPlayerAsks`); null when any of it didn't load (`asksError`). */
   asks?: ChPlayerAsks | null;
+  /** Some of what the coach is waiting on didn't load: the row says so (CH-2225) rather than hiding. Absent: it loaded. */
+  asksError?: true;
   /** P-14: schedule changes the coach made in the last 72 hours, newest first, for "Since you last looked". Optional for fixtures. */
   changes?: ChHomeChange[];
+  /** The changes didn't load: "Since you last looked" says so (CH-2224) and keeps the device's last-looked stamp. Absent: they loaded. */
+  changesError?: true;
   /** Which change marks this device has seen (`s`) or cleared (`g`), from the `ch_marks` cookie. Optional for fixtures. */
   marks?: MarkEntries;
 }
@@ -176,6 +187,8 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
   ]);
   if (playerRes.error) log('player', playerRes.error);
   if (teamRes.error) log('team', teamRes.error);
+  // Settled already (the rounds read waits on it): whether the player has posted at all, nines included (CH-2312).
+  const raw = await rawRead;
 
   const full = fullOf(roundsRes);
   const window = windowOf(roundsRes, tz);
@@ -207,8 +220,10 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
     today: wk.todayEvents.map((e) => withChange(coachOnlyOut(e), changes.byEvent)),
     weekNote: wk.weekNote,
     after: wk.after ? coachOnlyOut(wk.after) : null,
+    ...(wk.afterError ? { afterError: true as const } : {}),
     latest: { rounds: sgAsCounted(latest.rounds, roundsRes.rounds, roundsRes.sgEarly), error: roundsRes.error, holesError: latest.holesError },
     scoring: { points, error: roundsRes.error },
+    hasRounds: !raw.error && raw.rounds.length > 0,
     sgPerRound: sg?.total ?? null,
     ...(roundsRes.sgUnknown ? { sgBasisUnknown: true as const } : {}),
     scoringLast10: roundsRes.error ? null : playerScoringAverage(yearOf(roundsRes, tz)),
@@ -219,7 +234,10 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
     handicap: playerRes.data?.handicap_index ?? playerRes.data?.handicap ?? null,
     legs,
     asks,
+    // loadPlayerAsks answers null only when a read failed (nothing waiting is zeros): the row says so (CH-2225).
+    ...(asks === null ? { asksError: true as const } : {}),
     changes: changes.rows,
+    ...(changes.error ? { changesError: true as const } : {}),
     marks: input.marks ?? [],
   };
 }
@@ -276,7 +294,7 @@ function announcementRows(data: unknown): ChAckFlags[] | null {
  * The counts behind "From your coach" (ChPlayerAsks), from Team Hub's own player reads: the hub's events
  * (get_player_hub_events, the same window) with the reply rules respondToEvent enforces (replyClosedAt, as the hub's replyIsClosed), the hub's
  * announcements (get_player_hub_announcements), and the player's task assignments. Any read failing returns null
- * (logged): the row hides rather than undercounting.
+ * (logged): never an undercount; Home's row says it didn't load (`asksError`, CH-2225).
  */
 export async function loadPlayerAsks(supabase: Client, input: { teamId: string; playerId: string; now: Date; today: string | Promise<string> }): Promise<ChPlayerAsks | null> {
   const since = new Date(input.now.getTime() - 24 * 60 * 60 * 1000).toISOString();
