@@ -335,7 +335,7 @@ export function RoundsLibrary({
                         <div className="ch-rd-more__row" {...ctx.bind(r)}>
                           {body}
                           <span className="ch-sr-only ch-sr-only--focusable">
-                            <button type="button" onClick={() => ctx.openSheet(r)}>
+                            <button data-ctl="CTL-P011-177" type="button" onClick={() => ctx.openSheet(r)}>
                               Actions for the round at {r.course}
                             </button>
                           </span>
