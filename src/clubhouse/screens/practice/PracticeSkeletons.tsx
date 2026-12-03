@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { LargeTitleSkeleton } from '../../ui/LargeTitle';
 import { SkelLine, Skeleton } from '../../ui/States';
 import { PlanSheetSkeleton } from '../coachhelm/plan/sheet/PlanSheetSkeleton';
+import { PAPER } from './paper';
 import { PLAN_STARTERS } from './starters';
 
 /**
@@ -731,7 +732,7 @@ export function PrintStudioSkeleton() {
         <div className="ch-prt-pages">
           <div className="ch-prt-sheet">
             {/* The paper at US Letter's proportion, at most its real width, as the studio's frame is before it measures. */}
-            <div className="ch-prt-frame" style={{ maxWidth: 816, aspectRatio: '816 / 1056' }} />
+            <div className="ch-prt-frame" style={{ maxWidth: PAPER.w, aspectRatio: `${PAPER.w} / ${PAPER.h}` }} />
             <SkelLine line={18} bar={12} width={120} />
           </div>
         </div>

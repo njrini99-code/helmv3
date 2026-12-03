@@ -2960,8 +2960,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/practice/PrintStudio.tsx`
 
-- CTL-P017-060 496 `PhoneIconAction` "Print" (onClick)
-- CTL-P017-061 501 `Button` "Print" (button, onClick)
+- CTL-P017-060 495 `PhoneIconAction` "Print" (onClick)
+- CTL-P017-061 500 `Button` "Print" (button, onClick)
 
 ### `src/clubhouse/screens/practice/ScheduledPublish.tsx`
 
