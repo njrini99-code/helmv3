@@ -823,6 +823,12 @@
   height: 0;
   opacity: 0;
 }
+/* NA-8: in Safari the input carries `switch` for iOS's own selection haptic (ui/Switch.tsx); the drawn track stays the
+   switch, so the native one never shows. */
+.ch-switch input[switch] {
+  -webkit-appearance: none;
+  appearance: none;
+}
 .ch-switch__track {
   position: relative;
   flex: none;
