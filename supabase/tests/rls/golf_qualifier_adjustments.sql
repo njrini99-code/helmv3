@@ -1,8 +1,10 @@
 -- Qualifiers audit 2026-12-02 (20261202090000): coach score corrections (Q1), WD/DQ with a reason (Q10), and the
--- staff-scoped names of entrants the roster no longer shows (Q11).
+-- staff-scoped names of entrants the roster no longer shows (Q11). The WD/DQ on a reopened squad (Codex review of
+-- PR #2717) is 20261203090200's golf_set_qualifier_entry_status, which the replay applies after 20261202090000: the
+-- three checks on P3 below fail on 20261202090000's body alone, which refuses any selection row.
 BEGIN;
 \ir _helpers.sql
-SELECT plan(36);
+SELECT plan(42);
 
 -- Fixture: team X with coach H, players P1 (active), P2 (left: removed) and P3 (inactive); team Y with coach R
 -- and player Q. Qualifier QX on team X, entrants P1, P2 and P3.
@@ -93,12 +95,28 @@ SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-0000000f3101",
 SELECT is((SELECT total_score FROM public.golf_qualifier_corrected_scores(ARRAY['00000000-0000-0000-0000-0000000f3501'::uuid]) WHERE player_id = '00000000-0000-0000-0000-0000000f3301' AND round_number = 2), 75, 'the newest correction of a round wins');
 SELECT throws_ok($$ SELECT public.golf_set_qualifier_entry_status('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3301', 'withdrawn', 'Sick') $$, '55000', NULL, 'a WD is refused while the player holds a squad spot');
 RESET role;
+SELECT is((SELECT selection_type FROM public.golf_qualifier_selections WHERE qualifier_id = '00000000-0000-0000-0000-0000000f3501' AND player_id = '00000000-0000-0000-0000-0000000f3301'), 'coach_pick', 'the refused WD leaves the coach''s pick in place');
 DELETE FROM public.golf_qualifier_selections WHERE qualifier_id = '00000000-0000-0000-0000-0000000f3501';
 SET LOCAL role TO authenticated;
 SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-0000000f3101", "role": "authenticated"}';
 SELECT throws_ok($$ SELECT public.golf_set_qualifier_entry_status('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3301', 'withdrawn', '  ') $$, '22023', NULL, 'a WD needs a reason');
 SELECT lives_ok($$ SELECT public.golf_set_qualifier_entry_status('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3301', 'withdrawn', 'Injured wrist') $$, 'a coach withdraws an entrant with a reason');
 SELECT is((SELECT reason FROM public.golf_qualifier_entry_reasons WHERE player_id = '00000000-0000-0000-0000-0000000f3301'), 'Injured wrist', 'the coach reads the reason');
+
+-- A reopened squad (closed again; reopen keeps its rows): P3 still holds a place on score from the confirm. A DQ takes
+-- them out of the field and drops that stale place in the same call (a coach's pick must still be removed first, above).
+-- 20261203090200: before it, the DQ is refused (55000) like the coach's pick above.
+RESET role;
+UPDATE public.golf_qualifiers SET selection_state = 'closed' WHERE id = '00000000-0000-0000-0000-0000000f3501';
+INSERT INTO public.golf_qualifier_selections (qualifier_id, player_id, selection_type, selected_by_user_id)
+VALUES ('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3304', 'top_score', '00000000-0000-0000-0000-0000000f3101');
+SET LOCAL role TO authenticated;
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-0000000f3101", "role": "authenticated"}';
+SELECT lives_ok($$ SELECT public.golf_set_qualifier_entry_status('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3304', 'disqualified', 'Signed a wrong card') $$, 'on a reopened squad a coach disqualifies a player who held a place on score');
+RESET role;
+SELECT is((SELECT count(*)::int FROM public.golf_qualifier_selections WHERE qualifier_id = '00000000-0000-0000-0000-0000000f3501' AND player_id = '00000000-0000-0000-0000-0000000f3304'), 0, 'and their stale place on score goes with the DQ');
+SELECT is((SELECT status FROM public.golf_qualifier_entries WHERE qualifier_id = '00000000-0000-0000-0000-0000000f3501' AND player_id = '00000000-0000-0000-0000-0000000f3304'), 'disqualified', 'the entry is out of the field');
+SET LOCAL role TO authenticated;
 
 -- Player P1 ----------------------------------------------------------------------------------------------------------
 SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-0000000f3103", "role": "authenticated"}';
@@ -123,6 +141,9 @@ SELECT is((SELECT count(*)::int FROM public.golf_qualifier_entrant_names(ARRAY['
 -- Once the squad is confirmed both writes wait for Reopen squad ------------------------------------------------------
 RESET role;
 UPDATE public.golf_qualifiers SET selection_state = 'selected' WHERE id = '00000000-0000-0000-0000-0000000f3501';
+-- P2 holds a place on score on the confirmed squad.
+INSERT INTO public.golf_qualifier_selections (qualifier_id, player_id, selection_type, selected_by_user_id)
+VALUES ('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3302', 'top_score', '00000000-0000-0000-0000-0000000f3101');
 SET LOCAL role TO authenticated;
 SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-0000000f3101", "role": "authenticated"}';
 SELECT throws_ok($$
@@ -130,7 +151,9 @@ SELECT throws_ok($$
   VALUES ('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3411', '00000000-0000-0000-0000-0000000f3301', 1, 70, -2, 'late')
 $$, '42501', NULL, 'no correction while the squad is confirmed');
 SELECT throws_ok($$ SELECT public.golf_set_qualifier_entry_status('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3301', 'entered', NULL) $$, '55000', NULL, 'no entry change while the squad is confirmed');
+SELECT throws_ok($$ SELECT public.golf_set_qualifier_entry_status('00000000-0000-0000-0000-0000000f3501', '00000000-0000-0000-0000-0000000f3302', 'withdrawn', 'Sick') $$, '55000', NULL, 'no WD of a player on the confirmed squad');
 
 RESET role;
+SELECT is((SELECT selection_type FROM public.golf_qualifier_selections WHERE qualifier_id = '00000000-0000-0000-0000-0000000f3501' AND player_id = '00000000-0000-0000-0000-0000000f3302'), 'top_score', 'and their place on the confirmed squad stays');
 SELECT * FROM finish();
 ROLLBACK;
