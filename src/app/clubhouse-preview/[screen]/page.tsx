@@ -96,6 +96,7 @@ import { Calendar } from '@/clubhouse/screens/calendar/Calendar';
 import { CalendarSkeleton } from '@/clubhouse/screens/calendar/CalendarSkeleton';
 import {
   PREVIEW_CALENDAR,
+  PREVIEW_CALENDAR_DENSE,
   PREVIEW_CALENDAR_EMPTY,
   PREVIEW_CALENDAR_FIRST,
   PREVIEW_CALENDAR_FAILED,
@@ -191,7 +192,7 @@ import { ChClockProvider } from '@/clubhouse/lib/use-clock';
  *   /clubhouse-preview/roster-player ?state=empty | failed | noteam | loading   (the player's read-only roster; Theo)
  *   /clubhouse-preview/stats  ?state=empty | failed | partial | noteam | crash | loading | filtered | nomatch | earlyfilter | nines | last20 | demo | totalsonly   (the round filter: a filter on, none matching, two rounds, nine-hole rounds in; Last 20; totalsonly: every round posted as a total, no shots)
  *   /clubhouse-preview/player ?state=failed | early | self | filtered | nomatch | nines | totalsonly | loading | readsfailed | readsoff | denied | denied-self   (reads: Game detail's CoachHelm count lines; denied: a coach's link to a player not on the team, denied-self: a player off the roster)
- *   /clubhouse-preview/calendar ?state=empty | firstrun | failed | partial | planfailed | noteam | loading, &view=, &date=, &event=   (planfailed: the practices' plans didn't read, CH-6290; open &event=e3)
+ *   /clubhouse-preview/calendar ?state=empty | firstrun | failed | partial | planfailed | dense | noteam | loading, &view=, &date=, &event=   (planfailed: the practices' plans didn't read, CH-6290; open &event=e3; dense: a full roster's classes under the week's events, P1-13)
  *   /clubhouse-preview/calendar-player ?state=noteam   (Jonah's calendar; &view=, &date=, &event= as the coach's)
  *   /clubhouse-preview/messages ?state=empty | rail | failed | noteam | thread-failed | loading | loading-route | files-failed | add-failed | ann-failed | empty-ann-failed   (empty-ann-failed: no conversations and the announcements read failed; the inbox stays with its notice, GAP-S-01)
  *   /clubhouse-preview/settings ?state=player | noteam | failed | partial | assistant | failwrites | loading, &section=
@@ -517,9 +518,9 @@ export default async function ClubhousePreview({
             initialEvent={event}
             initialNew={isNew === '1'}
             data={{
-              ...(state === 'empty' ? PREVIEW_CALENDAR_EMPTY : state === 'firstrun' ? PREVIEW_CALENDAR_FIRST : state === 'failed' ? PREVIEW_CALENDAR_FAILED : state === 'partial' ? PREVIEW_CALENDAR_PARTIAL : state === 'planfailed' ? PREVIEW_CALENDAR_PLAN_FAILED : PREVIEW_CALENDAR),
+              ...(state === 'empty' ? PREVIEW_CALENDAR_EMPTY : state === 'firstrun' ? PREVIEW_CALENDAR_FIRST : state === 'failed' ? PREVIEW_CALENDAR_FAILED : state === 'partial' ? PREVIEW_CALENDAR_PARTIAL : state === 'planfailed' ? PREVIEW_CALENDAR_PLAN_FAILED : state === 'dense' ? PREVIEW_CALENDAR_DENSE : PREVIEW_CALENDAR),
               view: calView,
-              anchor: date ?? PREVIEW_CALENDAR.anchor,
+              anchor: date ?? (state === 'dense' ? PREVIEW_CALENDAR_DENSE.anchor : PREVIEW_CALENDAR.anchor),
             }}
           />
         ),
