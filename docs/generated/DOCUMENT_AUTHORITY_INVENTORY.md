@@ -1127,6 +1127,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-12-01-report-problem.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-01-send-suggestion.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-report-problem-email.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-03-report-problem-wait.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/LOOK.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/MOTION.md` | current | - | - | - | - |
@@ -1320,6 +1321,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-notif-reads-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-phone-sheet-fills.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-report-problem-email.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-03-report-problem-wait.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P002-home/DESIGN.md` | current | - | - | - | - |
