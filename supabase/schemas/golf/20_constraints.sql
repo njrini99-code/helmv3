@@ -328,11 +328,35 @@ ALTER TABLE ONLY "public"."golf_qualifier_entries"
 ALTER TABLE ONLY "public"."golf_qualifier_entries"
     ADD CONSTRAINT "golf_qualifier_entries_qualifier_id_player_id_key" UNIQUE ("qualifier_id", "player_id");
 
+ALTER TABLE ONLY "public"."golf_qualifier_entry_reasons"
+    ADD CONSTRAINT "golf_qualifier_entry_reasons_pkey" PRIMARY KEY ("qualifier_id", "player_id");
+
+ALTER TABLE ONLY "public"."golf_qualifier_entry_reasons"
+    ADD CONSTRAINT "golf_qualifier_entry_reasons_reason_check" CHECK (("char_length"("btrim"("reason")) >= 1) AND ("char_length"("btrim"("reason")) <= 300));
+
+ALTER TABLE ONLY "public"."golf_qualifier_entry_reasons"
+    ADD CONSTRAINT "golf_qualifier_entry_reasons_status_check" CHECK (("status" = ANY (ARRAY['withdrawn'::"text", 'disqualified'::"text"])));
+
 ALTER TABLE ONLY "public"."golf_qualifier_round_courses"
     ADD CONSTRAINT "golf_qualifier_round_courses_pkey" PRIMARY KEY ("id");
 
 ALTER TABLE ONLY "public"."golf_qualifier_round_courses"
     ADD CONSTRAINT "golf_qualifier_round_courses_qualifier_id_round_number_key" UNIQUE ("qualifier_id", "round_number");
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_pkey" PRIMARY KEY ("id");
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_note_check" CHECK (("char_length"("btrim"("note")) >= 1) AND ("char_length"("btrim"("note")) <= 500));
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_round_number_check" CHECK (("round_number" >= 1) AND ("round_number" <= 50));
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_score_to_par_check" CHECK (("score_to_par" >= '-40'::integer) AND ("score_to_par" <= 130));
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_total_score_check" CHECK (("total_score" >= 18) AND ("total_score" <= 200));
 
 ALTER TABLE ONLY "public"."golf_qualifier_selections"
     ADD CONSTRAINT "golf_qualifier_selections_pkey" PRIMARY KEY ("qualifier_id", "player_id");
@@ -915,6 +939,24 @@ ALTER TABLE ONLY "public"."golf_qualifier_round_courses"
 
 ALTER TABLE ONLY "public"."golf_qualifier_round_courses"
     ADD CONSTRAINT "golf_qualifier_round_courses_qualifier_id_fkey" FOREIGN KEY ("qualifier_id") REFERENCES "public"."golf_qualifiers"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_qualifier_entry_reasons"
+    ADD CONSTRAINT "golf_qualifier_entry_reasons_player_id_fkey" FOREIGN KEY ("player_id") REFERENCES "public"."golf_players"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_qualifier_entry_reasons"
+    ADD CONSTRAINT "golf_qualifier_entry_reasons_qualifier_id_fkey" FOREIGN KEY ("qualifier_id") REFERENCES "public"."golf_qualifiers"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_qualifier_entry_reasons"
+    ADD CONSTRAINT "golf_qualifier_entry_reasons_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "public"."golf_teams"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_player_id_fkey" FOREIGN KEY ("player_id") REFERENCES "public"."golf_players"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_qualifier_id_fkey" FOREIGN KEY ("qualifier_id") REFERENCES "public"."golf_qualifiers"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "public"."golf_teams"("id") ON DELETE CASCADE;
 
 ALTER TABLE ONLY "public"."golf_qualifier_selections"
     ADD CONSTRAINT "golf_qualifier_selections_player_id_fkey" FOREIGN KEY ("player_id") REFERENCES "public"."golf_players"("id") ON DELETE CASCADE;

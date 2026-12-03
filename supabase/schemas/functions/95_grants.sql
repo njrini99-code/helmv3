@@ -638,6 +638,18 @@ REVOKE ALL ON FUNCTION "public"."golf_qualifier_selection_reasons"("p_qualifier_
 
 GRANT EXECUTE ON FUNCTION "public"."golf_qualifier_selection_reasons"("p_qualifier_id" "uuid") TO "authenticated", "service_role";
 
+REVOKE ALL ON FUNCTION "public"."golf_qualifier_corrected_scores"("p_qualifier_ids" "uuid"[]) FROM PUBLIC, "anon";
+
+GRANT EXECUTE ON FUNCTION "public"."golf_qualifier_corrected_scores"("p_qualifier_ids" "uuid"[]) TO "authenticated", "service_role";
+
+REVOKE ALL ON FUNCTION "public"."golf_set_qualifier_entry_status"("p_qualifier_id" "uuid", "p_player_id" "uuid", "p_status" "text", "p_reason" "text") FROM PUBLIC, "anon";
+
+GRANT EXECUTE ON FUNCTION "public"."golf_set_qualifier_entry_status"("p_qualifier_id" "uuid", "p_player_id" "uuid", "p_status" "text", "p_reason" "text") TO "authenticated", "service_role";
+
+REVOKE ALL ON FUNCTION "public"."golf_qualifier_entrant_names"("p_qualifier_ids" "uuid"[]) FROM PUBLIC, "anon";
+
+GRANT EXECUTE ON FUNCTION "public"."golf_qualifier_entrant_names"("p_qualifier_ids" "uuid"[]) TO "authenticated", "service_role";
+
 REVOKE ALL ON FUNCTION "public"."golf_player_anonymize_on_unlink"() FROM PUBLIC;
 
 GRANT ALL ON FUNCTION "public"."golf_player_anonymize_on_unlink"() TO "authenticated";
