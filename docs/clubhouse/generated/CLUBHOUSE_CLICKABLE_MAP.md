@@ -1427,7 +1427,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/live/PlayerLane.tsx`
 
-- CTL-P011-002 99 `button` "{label}" (button, onClick)
+- CTL-P011-002 109 `button` "{label}" (button, onClick)
 
 ### `src/clubhouse/routes/course-history.tsx`
 

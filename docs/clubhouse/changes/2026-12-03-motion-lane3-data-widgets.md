@@ -26,6 +26,9 @@ Held items:     none
   view, with the success haptic only when a goal is reached; W5 the tape's dial arc moves over 360 ms; W8 the
   sparkline's last point scales 0.6 to 1 over 280 ms.
 - W6: Home's live dot pulses (`.ch-pulse`) when a new score posts, then rests; the card always says "Updated N min ago".
+  Each live lane (`live/PlayerLane.tsx`, Home, Live, Rounds and the qualifier) beats its player's disc twice for a new score,
+  and an on-course lane's sub line ends "· updated N min ago" beside its "thru N" column.
+- CoachHelm Ask: the draft's landing (`flyDraftHome`) finishes within 520 ms of the tap, on the iOS curve.
 - W9: the scoring chart's range morph eases on the iOS curve token, and is skipped under Animations off.
 - W11: Run says "Done · N of M scored", fading in over 180 ms with one success haptic when practice finishes on screen;
   its progress bar is `scaleX`.

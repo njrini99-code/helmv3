@@ -15,6 +15,9 @@ Held items:     none
 
 - The ball's flight plays when the stations' figures change while the board is open (new rounds in), never on
   arrival or a revisit; the once-a-session arrival is gone. A choice mid-flight still fades it on the quick beat.
+  Figures a tap brought in (Retry, pull to refresh) show at once.
+- Ask: a draft's landing in its card (M-ASK-45, 46) finishes within 520 ms of the tap: the copy leaves at once and flies over
+  360 ms on the iOS curve, and the slot's pop ends with it. Reduce Motion fades the slot; Animations off shows it at once.
 
 ### Why
 

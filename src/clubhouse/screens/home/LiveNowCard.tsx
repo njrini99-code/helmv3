@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { LIVE_COPY, LIVE_ROUTE } from '../../live/copy';
 import { feedProblem } from '../../live/FreshnessChip';
-import { homeLanes, sortLanes, type LiveLane, type LiveSnapshot } from '../../live/model';
+import { homeLanes, sortLanes, updatedAgo, type LiveLane, type LiveSnapshot } from '../../live/model';
 import type { LiveScope } from '../../live/scope';
 import { LiveAnnouncer } from '../../live/LiveAnnouncer';
 import { PlayerLane } from '../../live/PlayerLane';
@@ -142,8 +142,6 @@ export function LiveNowCard({
 
 /** "Updated just now", "Updated 4 min ago", "Updated 2 h ago": how long since the newest lane was heard, to the minute. */
 export function updatedWords(ms: number): string {
-  const min = Math.max(0, Math.floor(ms / 60_000));
-  if (min < 1) return 'Updated just now';
-  if (min < 60) return `Updated ${min} min ago`;
-  return `Updated ${Math.floor(min / 60)} h ago`;
+  const ago = updatedAgo(ms);
+  return ago[0]!.toUpperCase() + ago.slice(1);
 }
