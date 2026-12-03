@@ -153,7 +153,7 @@ one read fails (10614, `EmptyState size="page" tone="danger"`).
 | 10615 | CH-1270 | `DELIVER_NOW_IN_THE_BELL_IS_REFUSED` | Deliver now in the bell is refused (P-10) |
 | 10616 | CH-1271 | `A_PLAYERS_PUSHES_ARE_HELD_FOR_CLASS` | A player's pushes are held for class (P-10) |
 | 10617 | CH-1004 | `OPENING_OR_CLEARING_A_NOTIFICATION_THE_SERVER` | Opening or clearing a notification: the server did not keep the read (it answered `success: false`, or the call failed) |
-| 10618 | CH-1005 | `REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED` | Report a problem (CH-1912) didn't send: Sentry refused it, didn't answer in 12 seconds, or isn't there, or the device is offline |
+| 10618 | CH-1005 | `REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED` | Report a problem (CH-1912) didn't send: neither Sentry nor the owners' email took it (refused, not answered in 12 seconds, or not set up), or the device is offline |
 | 10619 | CH-1006 | `SEND_A_SUGGESTION_DIDNT_SEND_THE_SERVER` | Send a suggestion (CH-1913) didn't send: the server refused it (signed out, empty, too long), the ops mail isn't configured or Resend refused it, the request failed, the person sent five in the last hour, or the device is offline |
 | 10620 | CH-1955 | `SOMETHING_ON_THE_PAGE_FAILS_AND_NOTHING` | Something on the page fails and nothing catches it (an error in a tap handler, a timer or a promise), while the page stays on screen |
 | 10621 | CH-1212 | `A_PLAYERS_BADGE_COUNT_DOESNT_READ` | A badge count doesn't read (a player's announcements, tasks, travel, messages or calendar notifications; a coach's calendar notifications) |

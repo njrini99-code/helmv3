@@ -156,7 +156,7 @@ async function setCategoryChannelImpl(
           .from('golf_player_notification_state')
           .insert({
             player_id: player.id,
-            prefs: updatedPrefs as unknown as Json,
+            prefs: updatedPrefs as unknown as NonNullable<Json>,
             updated_at: new Date().toISOString(),
           });
         if (!insertError) {
@@ -170,7 +170,7 @@ async function setCategoryChannelImpl(
       const guarded = sb
         .from('golf_player_notification_state')
         .update({
-          prefs: updatedPrefs as unknown as Json,
+          prefs: updatedPrefs as unknown as NonNullable<Json>,
           updated_at: nextUpdatedAt(row.updated_at),
         })
         .eq('player_id', player.id);
@@ -258,7 +258,7 @@ async function setAllChannelsImpl(
       .upsert(
         {
           player_id: player.id,
-          prefs: prefs as unknown as Json,
+          prefs: prefs as unknown as NonNullable<Json>,
           updated_at: new Date().toISOString(),
         },
         { onConflict: 'player_id' },
