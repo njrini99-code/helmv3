@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CH_DUR, CH_EASE, CH_EASE_SHEET, CH_FADE_MS, chSpringCurve } from './motion';
 import { acquireOverlayScroll } from './overlay-scroll';
 import { useChMotionMode, useChReducedMotion } from './reduced-motion';
-import { chSetScrim, chSupportsLinear, chThrownExit, takeSheetFling } from './sheet-drag';
+import { chSetScrim, chThrownExit, takeSheetFling } from './sheet-drag';
 import { chFocusQuietly } from './focus-quietly';
 
 const EASE = `cubic-bezier(${CH_EASE.join(', ')})`;
@@ -157,8 +157,10 @@ export function useDialogLifetime(open: boolean, {
       // A dim that was fading out turns round from where it stood (its opacity transitions from its current value).
       if (dialog.open) chSetScrim(dialog, 1);
       if (back && surface?.animate && dialog.open && !reduced && back.transform !== 'none') {
+        // chSpringCurve hands back the settle this engine runs on the compositor (B1): the sampled spring, or the iOS
+        // curve on WebKit before 27.3.
         const curve = chSpringCurve('smooth');
-        surface.animate([back, { transform: 'none', opacity: '1' }], direction !== 'center' && chSupportsLinear()
+        surface.animate([back, { transform: 'none', opacity: '1' }], direction !== 'center'
           ? { duration: curve.ms, easing: curve.linear }
           : { duration: CH_DUR.base * 1000, easing: `cubic-bezier(${CH_EASE.join(', ')})` });
       }
@@ -205,22 +207,25 @@ export function useDialogLifetime(open: boolean, {
       };
     }
     const computed = getComputedStyle(surface);
-    // Thrown shut, a sheet or drawer leaves on the smooth spring at the throw's speed, ending as it leaves sight (CH-1611).
-    // Closed any other way (its key, Esc, the scrim) it leaves on the release beat, 280ms, on the curve it rose on, quicker
-    // than its 520ms rise (MAC-19, S3.2, motion spec 3.4). A centred dialog fades where it stands over the quick beat, 180ms,
-    // opacity only (OVL-03, S3.2); the palette and an alert over the press beat, 110ms, ease-out (3.4).
+    // Thrown shut, a sheet or drawer leaves on the smooth spring at the throw's speed, ending as it leaves sight (CH-1611),
+    // as chSpringCurve runs it here (the iOS curve at a velocity-matched length on WebKit before 27.3, B1). Closed any
+    // other way (its key, Esc, the scrim) it leaves on the release beat, 280ms, quicker than its 520ms rise (MAC-19,
+    // S3.2), on ease-out, the curve things leaving ride (the two curves, motion audit 2026-12-03: its exit had kept the
+    // rise's iOS curve). A centred dialog fades where it stands over the quick beat, 180ms, opacity only, on ease-out too
+    // (OVL-03, S3.2); the palette and an alert over the press beat, 110ms, ease-out (3.4). The dim clears on the panel's
+    // own length and curve.
     const exitTransform = direction === 'left' ? 'translateX(-100%)' : direction === 'bottom' ? 'translateY(100%)' : computed.transform;
     const fling = direction === 'center' ? 0 : takeSheetFling(dialog) || takeSheetFling(surface);
     const travel = direction === 'left' ? surface.offsetWidth : surface.offsetHeight;
-    const thrown = direction !== 'center' && fling > 0 && travel > 0 && chSupportsLinear() ? chThrownExit(fling, travel) : null;
+    const thrown = direction !== 'center' && fling > 0 && travel > 0 ? chThrownExit(fling, travel) : null;
     // From where the throw has it by the exit's first frame (when it was at rest, not mid rise).
     const lead = thrown && computed.transform === 'none' ? thrown.lead : 0;
     const from = lead ? (direction === 'left' ? `translateX(${-lead}px)` : `translateY(${lead}px)`) : computed.transform;
     const leave = thrown
       ? { ms: thrown.ms, easing: thrown.linear }
       : direction === 'center'
-        ? pop === 'quick' ? { ms: CH_DUR.press * 1000, easing: EASE } : { ms: CH_DUR.quick * 1000, easing: SHEET_EASE }
-        : { ms: CH_DUR.release * 1000, easing: SHEET_EASE };
+        ? pop === 'quick' ? { ms: CH_DUR.press * 1000, easing: EASE } : { ms: CH_DUR.quick * 1000, easing: EASE }
+        : { ms: CH_DUR.release * 1000, easing: EASE };
     const exit = surface.animate([
       { transform: from, opacity: computed.opacity },
       { transform: exitTransform, opacity: direction === 'center' ? 0 : 1 },

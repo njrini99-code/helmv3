@@ -1840,12 +1840,21 @@ button.ch-more__row[disabled] {
   background: rgb(21 90 57 / 0.08);
 }
 
-/* Offline banner (CH-1901) */
-.ch-offline {
+/* Offline banner (CH-1901). An overlay, never in the page's flow (motion audit 2026-12-03, L7 and F8: in the flow it
+   pushed the page down about 35 px). The anchor is a zero-height sticky line under the bar (on a phone, safe area
+   included, MOB-SHELL-5), just beneath the bar's layer so the banner slides out from under it; the banner hangs from it.
+   Only its transform and opacity move (OfflineBanner.tsx). */
+.ch-offline-anchor {
   position: sticky;
-  /* On a phone it rides under the bar, safe area included (MOB-SHELL-5). */
   top: var(--ch-offline-top, var(--ch-topbar-h));
-  z-index: var(--ch-z-sticky);
+  z-index: calc(var(--ch-z-sticky) - 1);
+  height: 0;
+}
+.ch-offline {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
   display: flex;
   align-items: center;
   justify-content: center;

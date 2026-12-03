@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { haptic } from './haptics';
-import { CH_DUR, chSpringCurve } from './motion';
+import { CH_DUR, CH_EASE_IOS_CSS, chSpringCurve } from './motion';
 
 /**
  * The settle a dragged sheet closes with (CONS-25: `commit` is kept for a sheet settling). A sheet that follows the finger
@@ -292,10 +292,13 @@ export function useSheetDrag(
           settle();
           return;
         }
-        if (Math.abs(dy) >= 0.5 && chSupportsLinear()) {
-          // Toward rest from wherever it is, at the speed it was moving (progress per second), cut within half a pixel.
-          // Thrown back hard, a sheet carries on past its open position as when pulled there, over its floor; a drawer
-          // stops at its open edge, so thrown back too hard to stop there it starts slower instead.
+        if (Math.abs(dy) >= 0.5) {
+          // Toward rest from wherever it is, at the speed it was moving (progress per second), cut within half a pixel,
+          // starting in this pointerup's own frame (the transition is set before the handler returns). Thrown back hard,
+          // a sheet carries on past its open position as when pulled there, over its floor; a drawer stops at its open
+          // edge, so thrown back too hard to stop there it starts slower instead. chSpringCurve picks the settle the
+          // engine runs on the compositor (the iOS curve at a velocity-matched length on WebKit before 27.3, B1), and
+          // an engine with no linear() at all gets a curve, so there is no separate fallback here.
           const curve = chSpringCurve('smooth', { velocity: (-speed * 1000) / dy, rest: 0.5 / Math.abs(dy), hold: direction !== 'down' });
           if (direction === 'down' && dy > 0 && Array.from({ length: 49 }, (_, i) => curve.ease(i / 48)).some((p) => p > 1)) floor();
           ms = curve.ms;
@@ -303,8 +306,9 @@ export function useSheetDrag(
           // The dim comes back with the panel, on its spring (A9).
           if (dialog) chSetScrim(dialog, 1, curve.ms, curve.linear);
         } else {
-          el.style.transition = 'translate var(--ch-dur-release) var(--ch-ease)';
-          if (dialog) chSetScrim(dialog, 1, CH_DUR.release * 1000);
+          // Under half a pixel out: home over the release beat on the iOS curve, the dim on the same curve (A9).
+          el.style.transition = `translate var(--ch-dur-release) ${CH_EASE_IOS_CSS}`;
+          if (dialog) chSetScrim(dialog, 1, CH_DUR.release * 1000, CH_EASE_IOS_CSS);
         }
         el.style.translate = '';
         el.addEventListener('transitionend', onEnd);
