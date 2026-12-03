@@ -27,7 +27,8 @@ SELECT is(
   (SELECT md5(string_agg(policyname || ':' || coalesce(qual, ''), '|' ORDER BY policyname))
    FROM pg_policies
    WHERE schemaname = 'public' AND tablename = 'golf_rounds' AND cmd IN ('SELECT', 'ALL')),
-  '7557a69ce5814bb10c212e186648f6a1',
+  -- Re-pinned 2026-12-02 for held 20261202120200 (policy golf_rounds_select_coach_member_no_team); before it, 7557a69ce5814bb10c212e186648f6a1.
+  '3d2b888453fcb09aed8c61a5f21a7179',
   'golf_rounds SELECT policies changed: update golf_readable_round_ids to match, then re-pin this md5'
 );
 
@@ -178,8 +179,8 @@ SELECT is((SELECT readable FROM sets WHERE persona = 'player'),
   '00000000-0000-0000-0000-00000000d153,00000000-0000-0000-0000-00000000d154',
   'owner reads their three rounds plus the team-X round of an inactive teammate (owner is active on X)');
 SELECT is((SELECT readable FROM sets WHERE persona = 'head'),
-  '00000000-0000-0000-0000-00000000d151,00000000-0000-0000-0000-00000000d154',
-  'team X coach reads both team-X rounds, not the personal or team-Y round');
+  '00000000-0000-0000-0000-00000000d151,00000000-0000-0000-0000-00000000d152,00000000-0000-0000-0000-00000000d154',
+  'team X coach reads both team-X rounds and the member''s no-team round, not the team-Y round (owner decision 2026-12-02)');
 SELECT is((SELECT readable FROM sets WHERE persona = 'mate'),
   '00000000-0000-0000-0000-00000000d151,00000000-0000-0000-0000-00000000d154',
   'active member of X reads the team-X rounds');

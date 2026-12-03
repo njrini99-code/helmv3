@@ -347,8 +347,8 @@ before, after, baseline or evidence.
   the phone.
 - Forced states against a live session.
 - LCP, layout shift on the phone, and first-load JS (the merge pass, D-27).
-- The redirect of a non-coach from /golf/dashboard/stats/team (Fairway page, not
-  tested).
+- (Retired 2026-12-02: /golf/dashboard/stats/team no longer exists; the team
+  view is /golf/dashboard/stats for a coach.)
 - Found and fixed 2026-09-30: the CSV export wrote a name that starts with = + -
   or @ as a formula. It is
   written as text now (40501), and the test fails with the fix taken out
