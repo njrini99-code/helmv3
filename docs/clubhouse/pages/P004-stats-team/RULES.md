@@ -15,7 +15,7 @@ Each rule says where it lives and whether it holds today. The feature doc
 | S7 Players who left | Drop out of team stats, and the page says so. | team loaders (active members) | Drop out: holds. "Says so": not done |
 | S8 Last N | Shows the oldest date it includes. | — | Not done in this change |
 | S9 Export | Describes itself: window dates, rounds, rounds with SG, scoring average, baseline, estimate rule. Works in the iOS app; the toast only once the file is out. | `screens/stats/team-export.ts`, `ExportButton` | Holds |
-| S10 Failed reads | A failed read stays flagged; for strokes gained "SG basis unknown". | `sgMixOf` → `SG_BASIS_UNKNOWN`; loaders' `sgBasisUnknown` | Holds; an "SG basis unknown" chip sits beside the SG figure on Coach Home (leaderboard SG column), Roster (each player's SG) and Player Home (Strokes gained), owner decision 2 Dec 2026 |
+| S10 Failed reads | A failed read stays flagged; for strokes gained "SG basis unknown". | `sgMixOf` → `SG_BASIS_UNKNOWN`; loaders' `sgBasisUnknown` | Holds; an "SG basis unknown" chip sits beside the SG figure on Coach Home (leaderboard SG column), Roster (each card's SG; once after the table's page caption; caption words in the panel, phone rows and phone profile) and Player Home (Strokes gained), owner decision 2 Dec 2026 |
 
 Constants worth knowing: `POOLED_SD` (`lib/stats-signal.ts`, SG 3.8, score 3.6)
 is the per-round spread the ranked plot uses for a player with too few rounds of
