@@ -460,8 +460,14 @@ async function triggerPlayerInsightsAfterRoundImpl(
     }
     // No organisation → no coach → no philosophy to run against. Typed as
     // not-applicable (R3): nothing to retry until the team's org is fixed.
-    if (owner.kind === 'no_org') return { success: false, error: 'Team organization not found', code: 'engine_no_coach' };
-    if (owner.kind === 'no_coach') return { success: false, error: 'Coach not found for team organization', code: 'engine_no_coach' };
+    // The team id rides in `details` so the Bridge row names the team to
+    // repair: the message alone left an operator searching every roster.
+    if (owner.kind === 'no_org') {
+      return { success: false, error: 'Team organization not found', code: 'engine_no_coach', details: { teamId: owner.teamId } };
+    }
+    if (owner.kind === 'no_coach') {
+      return { success: false, error: 'Coach not found for team organization', code: 'engine_no_coach', details: { teamId: owner.teamId } };
+    }
     if (owner.kind === 'disabled') {
       // An intentional switch-off, not a failure (R3 `disabled`): the round
       // parks until the setting changes.
@@ -910,7 +916,14 @@ async function triggerPlayerInsightsAfterRoundImpl(
 // call into an awaited path (W15 B7 batch note).
 const observedTriggerPlayerInsightsAfterRound = withAdminObserved(
   'triggerPlayerInsightsAfterRound',
-  { sport: 'golf', feature: 'coachhelm_ai_engine' },
+  {
+    sport: 'golf',
+    feature: 'coachhelm_ai_engine',
+    contextFrom: ([playerId], result) => ({
+      playerId,
+      teamId: typeof result?.details?.teamId === 'string' ? result.details.teamId : null,
+    }),
+  },
   triggerPlayerInsightsAfterRoundImpl,
 );
 // Hands the observed impl above to the server-only bridge so trusted,
