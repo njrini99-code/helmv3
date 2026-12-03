@@ -143,7 +143,7 @@ describe('Clubhouse motion durations (D-64 as built)', () => {
       expect(doc).toMatch(/tapped\s+Back pops over 312\s*ms/);
       expect(doc).toMatch(/browser's\s+Back/);
       expect(doc).toMatch(/back swipe finishes (?:from where it is )?in\s+at most 520 × \(1 − progress\)/);
-      expect(doc).toMatch(/fast flick carries its (?:release )?speed\s+(?:into the finish|in)\s+and ends sooner/);
+      expect(doc).toMatch(/fast flick\s+carries\s+its\s+(?:release\s+)?speed\s+(?:into\s+the\s+finish|in)\s+and\s+ends\s+sooner/);
       expect(doc).not.toMatch(/over 520 × \(1 − progress\)/);
       expect(doc).toMatch(/never shorter than 35% of 520\s+\(about 182\s*ms\)/);
       expect(doc).not.toMatch(/when let go slowly/);
