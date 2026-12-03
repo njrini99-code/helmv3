@@ -1207,3 +1207,101 @@ describe('createRecurringEvent', () => {
     expect(events()).toHaveLength(0);
   });
 });
+
+// ===========================================================================
+// Calendar audit 2026-12-03
+// ===========================================================================
+
+/** Fail the golf_events UPDATE whose payload moves the row with this id, once. */
+function failMoveOnce(id: string): void {
+  let tripped = false;
+  const origFrom = fake.from.bind(fake);
+  fake.from = ((table: string) => {
+    const api = origFrom(table);
+    if (table !== 'golf_events') return api;
+    return {
+      ...api,
+      update(payload: Record<string, unknown>) {
+        const w = api.update(payload) as unknown as { eq: (c: string, v: unknown) => unknown };
+        const eq = w.eq.bind(w);
+        w.eq = (c: string, v: unknown) => (!tripped && c === 'id' && v === id && 'start_time' in payload ? ((tripped = true), makeFailingBuilder('write boom')) : eq(c, v));
+        return w;
+      },
+    };
+  }) as typeof fake.from;
+}
+
+describe('editRecurringEvent — a date edit that fails part-way can be retried (audit F5)', () => {
+  const move = () =>
+    editRecurringEvent({
+      eventId: 'ev-root',
+      originalStartDate: '2026-06-01',
+      scope: 'all',
+      timezoneOffset: 0,
+      // A cross-day move: Monday 14:00 to Tuesday 16:00, so a second shift of a moved row would land a day late.
+      updates: { title: 'Practice', startDate: '2026-06-02', startTime: '16:00', endDate: '2026-06-02', endTime: '17:00' },
+    });
+
+  it('puts the rows it wrote back when one write fails, so the series is whole and the retry finishes the move', async () => {
+    failMoveOnce('ev-c3');
+    const first = await move();
+    expect(first.success).toBe(false);
+    // Nothing is left half-moved.
+    expect(Date.parse(String(eventById('ev-root')?.start_time))).toBe(Date.parse('2026-06-01T14:00:00Z'));
+    expect(Date.parse(String(eventById('ev-c2')?.start_time))).toBe(Date.parse('2026-06-08T14:00:00Z'));
+    expect(Date.parse(String(eventById('ev-c3')?.start_time))).toBe(Date.parse('2026-06-15T14:00:00Z'));
+
+    const retry = await move();
+    expect(retry.success).toBe(true);
+    for (const [id, start] of [
+      ['ev-root', '2026-06-02T16:00:00Z'],
+      ['ev-c2', '2026-06-09T16:00:00Z'],
+      ['ev-c3', '2026-06-16T16:00:00Z'],
+    ] as const) {
+      expect(Date.parse(String(eventById(id)?.start_time))).toBe(Date.parse(start));
+    }
+  });
+
+  it('writes the edited occurrence last, so a failure never leaves the anchor moved ahead of its series', async () => {
+    const order: string[] = [];
+    const origFrom = fake.from.bind(fake);
+    fake.from = ((table: string) => {
+      const api = origFrom(table);
+      if (table !== 'golf_events') return api;
+      return {
+        ...api,
+        update(payload: Record<string, unknown>) {
+          const w = api.update(payload) as unknown as { eq: (c: string, v: unknown) => unknown };
+          const eq = w.eq.bind(w);
+          w.eq = (c: string, v: unknown) => {
+            if (c === 'id' && 'start_time' in payload) order.push(String(v));
+            return eq(c, v);
+          };
+          return w;
+        },
+      };
+    }) as typeof fake.from;
+    expect((await move()).success).toBe(true);
+    expect(order[order.length - 1]).toBe('ev-root');
+  });
+});
+
+describe('editRecurringEvent — who hears about a series edit (audit F11)', () => {
+  const edit = (updates: Record<string, unknown>) =>
+    editRecurringEvent({ eventId: 'ev-root', originalStartDate: '2026-06-01', scope: 'all', timezoneOffset: 0, updates: { title: 'Practice', ...updates } });
+
+  it('a notes-only edit tells no one, as a single event’s does not', async () => {
+    expect((await edit({ description: 'Bring wedges' })).success).toBe(true);
+    expect(afterCallbacks).toHaveLength(0);
+  });
+
+  it('a reply-setting-only edit tells no one', async () => {
+    expect((await edit({ requiresRsvp: true })).success).toBe(true);
+    expect(afterCallbacks).toHaveLength(0);
+  });
+
+  it('a new place still tells the players', async () => {
+    expect((await edit({ location: 'Back nine' })).success).toBe(true);
+    expect(afterCallbacks.length).toBeGreaterThan(0);
+  });
+});
