@@ -622,7 +622,9 @@ describe('Player Home · what the loader reads, on the redesign', () => {
     await loadPlayerHome(player);
     const read = [...new Set(seen.map((s) => s.table))].sort();
     // golf_shots: which of their own rounds were shot-tracked, for the one strokes gained estimate policy (S2, stats audit 2026-12-02).
-    expect(read).toEqual(['golf_coaches', 'golf_event_attendance', 'golf_events', 'golf_holes', 'golf_pga_standards', 'golf_players', 'golf_rounds', 'golf_shots', 'golf_task_assignments', 'golf_team_settings', 'golf_teams', 'golf_travel_itineraries', 'rpc:get_player_hub_events'].sort());
+    // rpc:get_player_hub_announcements: the Asks count's posts, on Home's own client; the function itself only answers a
+    // player about their own team (it checks auth.uid()), so it is the same scope as before, one sign-in check fewer.
+    expect(read).toEqual(['golf_coaches', 'golf_event_attendance', 'golf_events', 'golf_holes', 'golf_pga_standards', 'golf_players', 'golf_rounds', 'golf_shots', 'golf_task_assignments', 'golf_team_settings', 'golf_teams', 'golf_travel_itineraries', 'rpc:get_player_hub_announcements', 'rpc:get_player_hub_events'].sort());
     expect(read).not.toContain('golf_team_members');
     const filtersOf = (table: string) => seen.filter((s) => s.table === table).flatMap((s) => s.filters);
     // Their own replies and their own tasks: never a teammate's.
@@ -631,6 +633,7 @@ describe('Player Home · what the loader reads, on the redesign', () => {
     }
     expect(filtersOf('golf_rounds')).toContainEqual(['in', ['player_id', ['p1']]]);
     expect(filtersOf('golf_players')).toContainEqual(['eq', ['id', 'p1']]);
+    expect(filtersOf('rpc:get_player_hub_announcements')).toContainEqual(['args', [{ p_team_id: player.teamId, p_player_id: 'p1' }]]);
     // The team's trips (F-0001), as Team Hub shows every member: this team's, never a test trip.
     expect(filtersOf('golf_travel_itineraries')).toContainEqual(['eq', ['team_id', player.teamId]]);
     expect(filtersOf('golf_travel_itineraries')).toContainEqual(['eq', ['is_test', false]]);

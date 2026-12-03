@@ -16,9 +16,17 @@
 --     an empty set.
 --
 -- WHAT CHANGES.
---   1. "Coaches can view team round stats" (SELECT only) reads members whose
---      status is 'active' OR 'inactive'. The ALL policy "Coaches can manage
---      round stats cache" is NOT touched (its write side is its own finding).
+--   1. "Coaches can view team round stats" (SELECT only) also reads INACTIVE
+--      members, but only their rows for rounds the coach can already read
+--      (round_id IN golf_readable_round_ids(): the coach's teams' rounds and,
+--      with change 3, the member's no-team rounds). An inactive member may
+--      have moved on: without the round scope a coach of their old team would
+--      read the cached figures (greens, fairways, putts, scrambling) of every
+--      round they play for their new team (Codex review on #2719, P1; fixed
+--      2026-12-03 before this file was applied). The active branch is kept
+--      exactly as live (see "Not changed" below). The ALL policy "Coaches can
+--      manage round stats cache" is NOT touched (its write side is its own
+--      finding).
 --   2. verify_coach_owns_player(p_player_id, p_user_id) is true for a coach
 --      staffing a team the player is an active OR inactive member of. Same
 --      signature, language, SECURITY DEFINER, search_path and owner;
@@ -64,10 +72,13 @@
 -- member's no-team rounds also count in Coach Home, Roster and Team Stats.
 -- That is the owner's rule (one rule, no team_id filter in code).
 --
--- Not changed: "Coaches can view team round stats" is keyed by player, not
--- by the round's team, so a coach could already read a member's stats-cache
--- rows for rounds on another team (before this file too). The app only asks
--- for cache rows of rounds it could read; narrowing the policy is a follow-up.
+-- Not changed (owner's call, 2026-12-03): the ACTIVE branch of "Coaches can
+-- view team round stats" is keyed by player, not by the round's team, so a
+-- coach already reads an active member's stats-cache rows for rounds on
+-- another team, e.g. a transferred player's rounds with their old team (live
+-- before this file too). The app only asks for cache rows of rounds it could
+-- read. Adding the same round scope to the active branch closes it; that
+-- changes a live read, so it waits for the owner.
 --
 -- ORDER (either works). Applied first (the intended order): everything below
 -- runs. Applied after 20261202140000 (Q6 teammate-round reads): each policy
@@ -83,6 +94,7 @@
 --
 -- noqa: disable=LT05
 -- VERIFY: select 1 from pg_policies where schemaname = 'public' and tablename = 'golf_round_stats_cache' and policyname = 'Coaches can view team round stats' and cmd = 'SELECT' and position('inactive' in qual) > 0;
+-- VERIFY: select 1 from pg_policies where schemaname = 'public' and tablename = 'golf_round_stats_cache' and policyname = 'Coaches can view team round stats' and cmd = 'SELECT' and position('golf_readable_round_ids' in qual) > 0;
 -- VERIFY: select 1 where position('inactive' in (select p.prosrc from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'verify_coach_owns_player')) > 0;
 -- VERIFY: select 1 from pg_policies where schemaname = 'public' and tablename = 'golf_rounds' and policyname = 'golf_rounds_select_coach_member_no_team' and cmd = 'SELECT';
 -- VERIFY: select 1 where (select count(*) from pg_policies where schemaname = 'public' and policyname like 'golf\_%\_update\_no\_team\_owner\_only' and permissive = 'RESTRICTIVE' and cmd = 'UPDATE') = 3;
@@ -91,6 +103,8 @@
 
 SET LOCAL lock_timeout = '3s';
 
+-- 1. Active members as live; inactive members only for rounds the coach can
+-- already read (a moved-on member's new-team rounds stay out).
 ALTER POLICY "Coaches can view team round stats"
 ON public.golf_round_stats_cache
 USING (
@@ -98,11 +112,18 @@ USING (
         SELECT gtm.player_id
         FROM public.golf_team_members AS gtm
         WHERE
-            gtm.status IN (
-                'active'::public.team_member_status,
-                'inactive'::public.team_member_status
-            )
+            gtm.status = 'active'::public.team_member_status
             AND public.is_golf_team_coach(gtm.team_id)
+    )
+    OR (
+        player_id IN (
+            SELECT gtm.player_id
+            FROM public.golf_team_members AS gtm
+            WHERE
+                gtm.status = 'inactive'::public.team_member_status
+                AND public.is_golf_team_coach(gtm.team_id)
+        )
+        AND round_id IN (SELECT public.golf_readable_round_ids())
     )
 );
 

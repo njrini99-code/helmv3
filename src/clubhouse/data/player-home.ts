@@ -11,7 +11,6 @@ import { countsForScoring, isFull18, lastTenFloor, loadSeasonRounds, mean, round
 import { spanSince, type ChSpan } from './span';
 import { legRows, type ChPlayerLeg } from './leg-rows';
 import { replyClosedAt } from '../screens/calendar/model';
-import { getPlayerHubAnnouncements } from '@/app/golf/actions/player-notifications';
 import { parsePlayerHubEvents } from '@/lib/golf/player-hub-events';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { applySgPolicy, loadRoundCache, loadTourBenchmarks, sgAsCounted, teamTour, TEAM_TOUR_COLUMNS, type ChRoundCache } from './stats-common';
@@ -282,6 +281,15 @@ export function briefFor(full: ChRound[], legs: ChPlayerLeg[]): string | null {
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
+type ChAckFlags = { requires_acknowledgement?: unknown; has_player_acknowledged?: unknown };
+
+/** get_player_hub_announcements answers a JSON list (none: an empty one); anything else is a failed read, not zero posts. */
+function announcementRows(data: unknown): ChAckFlags[] | null {
+  if (data == null) return [];
+  if (!Array.isArray(data)) return null;
+  return data.filter((a): a is ChAckFlags => typeof a === 'object' && a !== null);
+}
+
 /**
  * The counts behind "From your coach" (ChPlayerAsks), from Team Hub's own player reads: the hub's events
  * (get_player_hub_events, the same window) with the reply rules respondToEvent enforces (replyClosedAt, as the hub's replyIsClosed), the hub's
@@ -292,7 +300,9 @@ export async function loadPlayerAsks(supabase: Client, input: { teamId: string; 
   const since = new Date(input.now.getTime() - 24 * 60 * 60 * 1000).toISOString();
   const [eventsRes, annRes, assignRes] = await Promise.all([
     supabase.rpc('get_player_hub_events', { p_team_id: input.teamId, p_player_id: input.playerId, p_since: since }),
-    getPlayerHubAnnouncements(input.teamId, input.playerId).catch((err: unknown) => ({ success: false as const, error: err instanceof Error ? err.message : 'failed' })),
+    // On Home's own client, like the events: the function checks who is asking (auth.uid()) itself, so a second
+    // client and a second sign-in check (getPlayerHubAnnouncements) would only add a round trip before it starts.
+    supabase.rpc('get_player_hub_announcements', { p_team_id: input.teamId, p_player_id: input.playerId }),
     // Open rows only: finished ones pile up over the years and would use up the cap.
     supabase.from('golf_task_assignments').select('task_id, status').eq('player_id', input.playerId).neq('status', 'completed').limit(1000),
   ]);
@@ -301,8 +311,9 @@ export async function loadPlayerAsks(supabase: Client, input: { teamId: string; 
     log('asksEvents', eventsRes.error ?? (parsed && !parsed.ok ? parsed.reason : 'no events'));
     return null;
   }
-  if (!annRes.success) {
-    log('asksAnnouncements', 'error' in annRes ? annRes.error : 'failed');
+  const anns = annRes.error ? null : announcementRows(annRes.data);
+  if (!anns) {
+    log('asksAnnouncements', annRes.error ?? 'not a list');
     return null;
   }
   if (assignRes.error) {
@@ -324,7 +335,7 @@ export async function loadPlayerAsks(supabase: Client, input: { teamId: string; 
   }
   const nowMs = input.now.getTime();
   const rsvps = rules.flatMap((r) => r.data ?? []).filter((e) => !replyClosedAt(e, nowMs)).length;
-  const acks = (annRes.data ?? []).filter((a) => a.requires_acknowledgement && !a.has_player_acknowledged).length;
+  const acks = anns.filter((a) => a.requires_acknowledgement && !a.has_player_acknowledged).length;
   const horizon = addDaysYmd(await input.today, ASK_TASK_DAYS);
   const tasksDue = tasks.flatMap((r) => r.data ?? []).filter((t) => !!t.due_date && t.due_date.slice(0, 10) <= horizon).length;
   return { rsvps, acks, tasksDue };
