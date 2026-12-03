@@ -4545,7 +4545,7 @@
       },
       {
         "id": "golf_practice_drill_result_record",
-        "definedIn": "supabase/migrations/20261201140000_golf_practice_drill_results.sql"
+        "definedIn": "supabase/migrations/20261203090100_golf_practice_score_coach_guard.sql"
       },
       {
         "id": "golf_practice_line_done_set",
@@ -4585,15 +4585,15 @@
       },
       {
         "id": "golf_practice_plan_player_live",
-        "definedIn": "supabase/migrations/20261201090000_golf_practice_plan_player_view.sql"
+        "definedIn": "supabase/migrations/20261203090000_golf_practice_player_live_window.sql"
       },
       {
         "id": "golf_practice_plan_player_rows",
-        "definedIn": "supabase/migrations/20261201090000_golf_practice_plan_player_view.sql"
+        "definedIn": "supabase/migrations/20261203090000_golf_practice_player_live_window.sql"
       },
       {
         "id": "golf_practice_plan_player_view",
-        "definedIn": "supabase/migrations/20261201090000_golf_practice_plan_player_view.sql"
+        "definedIn": "supabase/migrations/20261203090000_golf_practice_player_live_window.sql"
       },
       {
         "id": "golf_practice_plan_public_body",
