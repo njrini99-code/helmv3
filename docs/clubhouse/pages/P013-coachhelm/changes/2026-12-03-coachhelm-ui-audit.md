@@ -44,6 +44,12 @@ Held items:     none
   before the oldest shown; it shows once the loader sets `thread.earlier`.
 - Preview fixtures: the `fault` error is the C3 wire shape (the approved sentence,
   `action: 'none'`).
+- Review of #2723: after Rename, focus is on that row's Options; after Delete, on the
+  next chat (the one before at the end), or the search, or New chat when none is left.
+  The chat that is answering has Delete dimmed with "Stop the answer first.". The phone
+  drawer's panel no longer repeats the dialog's name. A ranking is a 0 to 100 rate only
+  when its measures are a share counted over a denominator, inside 0 to 100 (`isRate`),
+  never because its figures end in "%": a percent change draws on a fitted axis.
 
 ### Why
 

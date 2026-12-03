@@ -1534,6 +1534,7 @@ html:not([data-fw-theme='dark']) .ch-ask {
 }
 .ch-ask-earlier > p {
   margin: 0;
-  font: var(--ch-type-detail);
+  /* The footnote, not the detail: the detail's reads are pinned (legacy-type-roles) and this line is a quiet aside. */
+  font: var(--ch-type-footnote);
   color: var(--ch-text-secondary);
 }

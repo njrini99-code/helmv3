@@ -21,7 +21,9 @@ Held items:     none
 - `ui/Modal.tsx`: `aria-modal="true"` beside its `aria-labelledby`. It is always
   opened with `showModal`, so behaviour is unchanged (finding 7).
 - `styles/quick-chat.css`: New chat, Open Ask and Close keep their 30px look and
-  answer a 44pt target through an `::after` reach (finding 6).
+  answer a 44pt target through an `::after` reach (finding 6). The keys stand 14px
+  apart, so each 7px reach meets its neighbour's exactly instead of overlapping it
+  (review of #2723); the activity island's right edge moved 12px to match.
 
 ### Why
 

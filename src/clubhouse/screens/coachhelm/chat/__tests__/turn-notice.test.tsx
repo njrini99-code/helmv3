@@ -6,6 +6,7 @@ vi.mock('../../../../lib/haptics', () => ({ haptic: vi.fn() }));
 
 import { restoredStop } from '../../../../data/coachhelm-chat-thread';
 import { TurnNotice } from '../parts/TurnNotice';
+import { TURN_ERROR_COPY } from '@/lib/coachhelm/v3/chat/turn-error';
 
 afterEach(cleanup);
 
@@ -13,7 +14,8 @@ afterEach(cleanup);
  * Audit 2026-12-02: a fault is one plain sentence with Try again only where it can help (finding 3, decision C3), and a chat
  * reopened on a turn that was cut off offers Try again on it (finding 4).
  */
-const FAULT = "CoachHelm can't answer right now. We've been told and are on it. Nothing was changed.";
+// The operator fault's own words, from the lib that sends them (C3), so this file carries no straight apostrophes of its own.
+const FAULT = TURN_ERROR_COPY.unavailable;
 const changed = { changedNothing: true, unconfirmedWrite: false };
 const noop = () => {};
 

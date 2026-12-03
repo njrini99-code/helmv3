@@ -398,6 +398,7 @@ function AskChat({ data, useChatImpl, initial, slashFlags }: { data: ChAskData; 
     onOpen: chatSw.go,
     onRename: player ? undefined : renameOne,
     onDelete: player ? undefined : deleteOne,
+    deleteWaits: chat.busy ? openId : null,
   };
 
   // S-ASK.scope: what the last question is about, in the same words the question used; it changes when a question is sent.

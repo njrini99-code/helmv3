@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Button } from '../../../ui/Button';
 import { Ellipsis, MessagesSquare, PanelLeftClose, Pencil, SquarePen, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CHAT_TITLE_MAX } from '../../../data/coachhelm-chat-manage';
 import { filterConversations, groupConversations, type ChAskConversation } from '../../../data/coachhelm-chat-shape';
 import { useDialogLifetime } from '../../../lib/dialog-lifetime';
@@ -40,7 +40,12 @@ export interface AskHistoryProps {
   onRename?: (id: string, title: string) => void;
   /** Delete a chat (C2): it leaves the list at once, behind an Undo. */
   onDelete?: (id: string) => void;
+  /** The chat that is answering right now: its Delete waits, dimmed, and says why (review of #2723, item 3). */
+  deleteWaits?: string | null;
 }
+
+/** Where focus goes once the list has changed under it: a renamed row's Options, the row after a deleted one, or the search. */
+type FocusAfter = { to: 'options' | 'row'; id: string } | { to: 'search' } | null;
 
 /** A chat's name, edited in its own row: Enter or leaving the field saves it, Esc puts the old name back. */
 function RenameField({ title, onDone }: { title: string; onDone: (next: string | null) => void }) {
@@ -85,8 +90,24 @@ export function conversationHref(id: string): string {
  * The chats: a search, then Today, This week and Earlier, each row a real link (so it opens in a new tab and the
  * open one is `aria-current`). A failed read is its own notice with Try again, never "No chats yet".
  */
-function HistoryList({ conversations, openId, nowIso, timezone, onNew, newWaits, onNavigate, onOpen, onRename, onDelete }: AskHistoryProps) {
+function HistoryList({ conversations, openId, nowIso, timezone, onNew, newWaits, onNavigate, onOpen, onRename, onDelete, deleteWaits }: AskHistoryProps) {
   const [renaming, setRenaming] = useState<string | null>(null);
+  // Focus is never dropped on the page (review of #2723, item 2): a rename hands it back to that row's Options, and a delete moves
+  // it to the next row (the one before it at the end), or to the search when no chat is left. It lands once the list has redrawn.
+  const scroll = useRef<HTMLDivElement>(null);
+  const focusAfter = useRef<FocusAfter>(null);
+  useLayoutEffect(() => {
+    const want = focusAfter.current;
+    const box = scroll.current;
+    if (!want || !box) return;
+    const el =
+      want.to === 'search'
+        ? (box.parentElement?.querySelector<HTMLElement>('.ch-ask-hist__search input') ?? box.querySelector<HTMLElement>('button'))
+        : box.querySelector<HTMLElement>(`[data-chat="${CSS.escape(want.id)}"] ${want.to === 'options' ? '.ch-ask-hist__more' : '.ch-ask-hist__row'}`);
+    if (!el) return;
+    focusAfter.current = null;
+    el.focus();
+  });
   // The search comes back when the coach returns to the page (owner rule 8), restored after mount (`drafts.ts`).
   const [q, setQ] = useAskKept<string>('askHistorySearch', '');
   const groups = useMemo(() => groupConversations(filterConversations(conversations.list, q), nowIso, timezone), [conversations.list, q, nowIso, timezone]);
@@ -95,8 +116,9 @@ function HistoryList({ conversations, openId, nowIso, timezone, onNew, newWaits,
     return <RefreshNotice code="CH-13222" title="Your chats didn’t load" body="Nothing is lost. Your past chats are still saved; try again in a moment." />;
   }
   if (conversations.list.length === 0) {
+    // The last chat went: the search went with it, so focus takes the empty state's New chat.
     return (
-      <div className="ch-ask-hist__empty" data-ch-code="CH-13323">
+      <div ref={scroll} className="ch-ask-hist__empty" data-ch-code="CH-13323">
         <span className="ch-ask-hist__emptyic" aria-hidden="true">
           <Icon icon={MessagesSquare} size={22} />
         </span>
@@ -111,7 +133,7 @@ function HistoryList({ conversations, openId, nowIso, timezone, onNew, newWaits,
   return (
     <>
       <SearchField label="Search chats" placeholder="Search chats" value={q} onChange={setQ} className="ch-ask-hist__search" />
-      <div className="ch-ask-hist__scroll">
+      <div ref={scroll} className="ch-ask-hist__scroll">
         {groups.length === 0 ? (
           <p className="ch-ask-hist__nomatch" data-ch-code="CH-13324">
             No chats match “{q.trim()}”.
@@ -129,6 +151,7 @@ function HistoryList({ conversations, openId, nowIso, timezone, onNew, newWaits,
                         <RenameField
                           title={c.title}
                           onDone={(next) => {
+                            focusAfter.current = { to: 'options', id: c.id };
                             setRenaming(null);
                             if (next !== null) onRename(c.id, next);
                           }}
@@ -137,7 +160,7 @@ function HistoryList({ conversations, openId, nowIso, timezone, onNew, newWaits,
                     );
                   }
                   return (
-                    <li key={c.id} className="ch-ask-hist__item">
+                    <li key={c.id} className="ch-ask-hist__item" data-chat={c.id}>
                       <Link data-ctl="CTL-P013-026"
                         href={conversationHref(c.id)}
                         className={'ch-ask-hist__row' + (on ? ' is-on' : '')}
@@ -158,7 +181,19 @@ function HistoryList({ conversations, openId, nowIso, timezone, onNew, newWaits,
                           width={200}
                           items={[
                             ...(onRename ? [{ label: 'Rename', icon: Pencil, onSelect: () => setRenaming(c.id) }] : []),
-                            ...(onDelete ? [{ label: 'Delete', icon: Trash2, danger: true, feel: 'warning' as const, onSelect: () => onDelete(c.id) }] : []),
+                            ...(onDelete
+                              ? [
+                                  deleteWaits === c.id
+                                    ? { label: 'Delete', icon: Trash2, disabled: true, caption: 'Stop the answer first.' }
+                                    : { label: 'Delete', icon: Trash2, danger: true, feel: 'warning' as const, onSelect: () => {
+                                        const ids = groups.flatMap((gr) => gr.items.map((it) => it.id));
+                                        const at = ids.indexOf(c.id);
+                                        const next = ids[at + 1] ?? ids[at - 1];
+                                        focusAfter.current = next ? { to: 'row', id: next } : { to: 'search' };
+                                        onDelete(c.id);
+                                      } },
+                                ]
+                              : []),
                           ]}
                           trigger={(t) => (
                             <button data-ctl="CTL-P013-303" type="button" className="ch-ask-hist__more" aria-label={`Options for ${c.title}`} {...t}>
@@ -239,7 +274,8 @@ export function HistoryDrawer(props: AskHistoryProps & { open: boolean; onClose:
       }}
     >
       {retainContent(open && (
-        <aside data-ctl="CTL-P013-030" ref={aside} className="ch-ask-hist is-drawer" aria-label="Chats" onPointerDown={drag.onPointerDown}>
+        // The dialog is named by its title; a second "Chats" on the panel inside it was said twice (review of #2723, item 5).
+        <aside data-ctl="CTL-P013-030" ref={aside} className="ch-ask-hist is-drawer" onPointerDown={drag.onPointerDown}>
           <div className="ch-ask-hist__head">
             <h2 id="ch-ask-drawer-title" className="ch-ask-hist__title" tabIndex={-1}>
               Chats

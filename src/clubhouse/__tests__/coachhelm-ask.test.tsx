@@ -996,6 +996,38 @@ describe('C2 renaming and deleting a chat', () => {
     expect(panel().getByRole('link', { name: 'Cole, lag putting' })).toBeTruthy();
     expect(calls).toHaveLength(1);
   });
+
+  // Review of #2723, item 2: focus is never dropped on the page after either action.
+  it('after Rename, focus is back on that row’s Options', async () => {
+    show();
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Weekly brief, Sept 29' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+    const field = panel().getByRole('textbox', { name: 'Chat name' });
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Cole, lag putting{Enter}');
+    expect(panel().getByRole('button', { name: 'Options for Cole, lag putting' })).toHaveFocus();
+  });
+
+  it('after Delete, focus moves to the next chat in the list', async () => {
+    show();
+    const rows = () => panel().getAllByRole('link').filter((a) => a.classList.contains('ch-ask-hist__row'));
+    const names = rows().map((a) => a.textContent);
+    const at = names.indexOf('Weekly brief, Sept 29');
+    const next = names[at + 1] ?? names[at - 1];
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Weekly brief, Sept 29' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    expect(panel().getByRole('link', { name: next! })).toHaveFocus();
+  });
+
+  // Review of #2723, item 3: the chat that is answering cannot be deleted mid-reply, and its Delete says why instead of doing nothing.
+  it('the chat that is answering has its Delete dimmed, with the reason', async () => {
+    show(ready({ thread: { id: 'c-brief', title: 'Weekly brief, Sept 29', messages: ASK_MSGS_ANSWER } }), fakeChat({ busy: true }));
+    await userEvent.click(panel().getByRole('button', { name: 'Options for Weekly brief, Sept 29' }));
+    const del = screen.getByRole('menuitem', { name: /Delete/ });
+    expect(del).toBeDisabled();
+    expect(del).toHaveTextContent('Stop the answer first.');
+    expect(calls).toHaveLength(0);
+  });
 });
 
 // Audit 2026-12-02 finding 4: a chat reopened on a turn cut off before it finished offers Try again, which asks the question again.

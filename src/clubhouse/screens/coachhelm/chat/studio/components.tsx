@@ -111,7 +111,7 @@ export function RankingList(p: StudioProps<'ranking'>) {
   const { rows, label, highlight, hrefs } = p.data;
   const values = rows.map((r) => r.value);
   // A rate runs on its whole scale, 0 to 100%; a tight set of large figures (scoring averages) is dots on a fitted axis.
-  const rate = rows.length > 0 && rows.every((r) => /%$/.test(r.display.trim()));
+  const rate = rows.length > 0 && p.data.rate === true;
   const axis = barAxis(values, rate ? 100 : null);
   const dot = dotAxis(values, { signed: p.data.signed, rate });
   const shared = sharedSample(rows.map((r) => r.of));

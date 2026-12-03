@@ -184,8 +184,8 @@ html[data-fw-theme='dark'] .ch-qck.is-desk .hkey__disc { background: rgb(107 187
 .ch-qcs .qc__full { flex: none; }
 /* The activity island's slot: the centre of the header's row. The island is one line here and opens over the body; while one
    is shown the name steps back for it (opacity only, so nothing in the row moves). */
-.ch-qcs .qc__isl { position: absolute; top: 8px; bottom: 8px; left: 48px; right: 168px; }
-.ch-qcs.is-phone .qc__isl { right: 88px; }
+.ch-qcs .qc__isl { position: absolute; top: 8px; bottom: 8px; left: 48px; right: 180px; }
+.ch-qcs.is-phone .qc__isl { right: 100px; } /* both 12px wider than before: the keys stand 6px further apart twice (finding 6) */
 .ch-qcs .qc__h { position: relative; }
 .ch-qcs :is(.qc__ttl, .qc__mark) { transition: opacity var(--ch-dur-quick) var(--ch-ease-out); }
 .ch-qcs .qc__h:has(.ch-isl):not(:has(.ch-isl.is-leaving)) :is(.qc__ttl, .qc__mark) { opacity: 0; }
@@ -194,10 +194,12 @@ html[data-fw-theme='dark'] .ch-qck.is-desk .hkey__disc { background: rgb(107 187
 .ch-qcs .qc__new { flex: none; }
 .ch-qcs .qc__x { flex: none; }
 /* Finding 6 (audit 2026-12-02): New chat, Open Ask and Close draw at 30px but answer a 44pt target. The header's 52px row has
-   8px above and below each key, and 8px between them, so a 7px reach on every side never meets a neighbour's. */
+   8px above and below each key; the keys stand 14px apart (the row's 8px gap and 6px more), so a 7px reach on every side
+   meets the neighbour's exactly and never overlaps it (review of #2723, item 1). A 30px key answers 44 by 44; Open Ask,
+   38px on the phone, answers 52 by 44. Close keeps 1px of the header's 8px right padding outside its reach. */
+.ch-qcs :is(.qc__full, .qc__x) { margin-left: 6px; }
 .ch-qcs :is(.qc__new, .qc__full, .qc__x) { position: relative; }
-.ch-qcs :is(.qc__new, .qc__x)::after { content: ''; position: absolute; inset: -7px; }
-.ch-qcs .qc__full::after { content: ''; position: absolute; inset: -7px -4px; }
+.ch-qcs :is(.qc__new, .qc__full, .qc__x)::after { content: ''; position: absolute; inset: -7px; }
 .ch-qcs.is-phone [data-qc-drag] { touch-action: none; }
 
 /* MO-1-3: the composer is the part that rides the keyboard; the sheet's frame does not move. --ch-qc-kb is how much
