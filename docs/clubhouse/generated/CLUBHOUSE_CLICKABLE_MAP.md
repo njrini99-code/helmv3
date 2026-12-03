@@ -3100,10 +3100,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/ui/Modal.tsx`
 
-- CTL-P000-022 93 `dialog` "{retainContent}" (onClick)
-- CTL-P000-023 118 `div` "Modal drag handle (ledger)" (onPointerDown)
-- CTL-P000-024 125 `header` "{title} {{description}|} {{action…" (onPointerDown)
-- CTL-P000-025 139 `button` "Close" (button, onClick)
+- CTL-P000-022 102 `dialog` "{retainContent}" (onClick)
+- CTL-P000-023 127 `div` "Modal drag handle (ledger)" (onPointerDown)
+- CTL-P000-024 134 `header` "{title} {{description}|} {{action…" (onPointerDown)
+- CTL-P000-025 148 `button` "Close" (button, onClick)
 
 ### `src/clubhouse/ui/NoTeam.tsx`
 
@@ -3117,9 +3117,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/ui/Peek.tsx`
 
-- CTL-P000-030 334 `Link` "{body}" (link, onClick, href, role=menuitem)
-- CTL-P000-031 338 `button` "{body}" (button, onClick, role=menuitem)
-- CTL-P000-032 475 `dialog` "{label}" (onClick) CH-1830
+- CTL-P000-030 373 `Link` "{body}" (link, onClick, href, role=menuitem)
+- CTL-P000-031 377 `button` "{body}" (button, onClick, role=menuitem)
+- CTL-P000-032 514 `dialog` "{label}" (onClick) CH-1830
 
 ### `src/clubhouse/ui/PhoneBar.tsx`
 
