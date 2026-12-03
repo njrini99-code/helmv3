@@ -1,6 +1,8 @@
 import { ClubhouseShellSkeleton } from '@/clubhouse/shell/ShellSkeleton';
 import { BootSkeleton } from '@/clubhouse/shell/BootSkeleton';
 import { AuthRouteLoading } from '@/clubhouse/screens/auth/AuthRouteLoading';
+import { BootPaintCue } from '@/clubhouse/shell/BootPaintCue';
+import { SplashHide } from '@/clubhouse/shell/SplashHide';
 
 /**
  * Loading UI for EVERYTHING under /golf that has no closer boundary.
@@ -28,12 +30,17 @@ export default function GolfLoading() {
   // in (SkyScript's front-door boot), so it never opens on a dashboard skeleton.
   // On the way into the front door (a tap on the landing's Log in before its prefetch landed) this boundary is the
   // first one Next meets: AuthRouteLoading draws the sign-in room there instead of the dashboard's skeleton.
+  // After the skeleton, BootPaintCue lets an iPhone paint it as it arrives (WebKit holds a page of plain boxes off
+  // screen), and SplashHide brings the app's launch splash down two frames after that first paint, so a cold open shows
+  // the skeleton while the dashboard layout resolves, not the splash until the whole page is in.
   return (
     <AuthRouteLoading>
       <div data-ch-boot-skeleton="" style={{ display: 'contents' }}>
         <ClubhouseShellSkeleton>
           <BootSkeleton />
         </ClubhouseShellSkeleton>
+        <BootPaintCue />
+        <SplashHide />
       </div>
     </AuthRouteLoading>
   );
