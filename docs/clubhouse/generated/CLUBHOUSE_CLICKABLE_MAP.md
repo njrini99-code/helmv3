@@ -2131,9 +2131,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P013-151 233 `Button` "Decline" (button)
 - CTL-P013-152 270 `Button` "Message {first}" (button, href) CH-13386
 - CTL-P013-153 365 `PhoneIconAction` "More for {first}" (onClick)
-- CTL-P013-154 378 `Link` "{name} {{line}|}" (link, href)
-- CTL-P013-155 400 `button` "More for {first}" (button, onClick)
-- CTL-P013-156 438 `button` "Try again" (button, onClick) CH-13761
+- CTL-P013-154 378 `Link` "{name} {{{line} ·|}Reads didn’t load|{…" (link, href)
+- CTL-P013-155 401 `button` "More for {first}" (button, onClick)
+- CTL-P013-156 439 `button` "Try again" (button, onClick) CH-13761
 
 ### `src/clubhouse/screens/coachhelm/file/YourWeek.tsx`
 
@@ -2148,15 +2148,15 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P013-162 428 `Link` "{Full standing, {toLowerCase}|Full sta…" (link, href)
 - CTL-P013-163 444 `button` "{word} {title} {join}" (button, onClick)
 - CTL-P013-164 493 `button` "{Undoing|Undo}" (button, onClick)
-- CTL-P013-165 524 `button` "Working {title} {meta}" (button, onClick)
-- CTL-P013-166 565 `button` "Edit plan" (button, onClick)
-- CTL-P013-167 575 `Button` "Set a plan" (button, onClick)
+- CTL-P013-165 529 `button` "Working {title} {meta}" (button, onClick)
+- CTL-P013-166 570 `button` "Edit plan" (button, onClick)
+- CTL-P013-167 580 `Button` "Set a plan" (button, onClick)
 
 ### `src/clubhouse/screens/coachhelm/parts.tsx`
 
-- CTL-P013-168 242 `Button` "{Undoing…|Undo}" (button, onClick) CH-13901
-- CTL-P013-169 276 `Button` "{Assigning…|{Propose again|Assi…" (button, onClick)
-- CTL-P013-170 280 `Button` "{Dismissing…|Dismiss}" (button, onClick)
+- CTL-P013-168 245 `Button` "{Undoing…|Undo}" (button, onClick) CH-13901
+- CTL-P013-169 279 `Button` "{Assigning…|{Propose again|Assi…" (button, onClick)
+- CTL-P013-170 283 `Button` "{Dismissing…|Dismiss}" (button, onClick)
 
 ### `src/clubhouse/screens/coachhelm/plan/PlanCard.tsx`
 
@@ -2227,9 +2227,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P013-221 218 `button` "More" (button)
 - CTL-P013-222 248 `Button` "{Open {first}’s reads|Ope…" (button, href) CH-13861
-- CTL-P013-223 323 `Link` "CoachHelm" (link, href)
-- CTL-P013-224 332 `IconButton` "Previous read" (button, onClick)
-- CTL-P013-225 333 `IconButton` "Next read" (button, onClick)
+- CTL-P013-223 337 `Link` "CoachHelm" (link, href)
+- CTL-P013-224 346 `IconButton` "Previous read" (button, onClick)
+- CTL-P013-225 347 `IconButton` "Next read" (button, onClick)
 
 ### `src/clubhouse/screens/coachhelm/read/actions.tsx`
 

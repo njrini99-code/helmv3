@@ -450,8 +450,8 @@ function AskChat({ data, useChatImpl, initial, slashFlags }: { data: ChAskData; 
   ) : (
     <SectionBoundary surface="coachhelm.ask.thread" label="The conversation" code="CH-13225">
       {/* R8: the loader names where the newest page began when the chat has more before it (`earlier.before`). */}
-      {data.thread && openId === data.thread.id && chat.prependEarlier && (data.thread as { earlier?: { before: string } | null }).earlier && (
-        <EarlierMessages key={data.thread.id} conversationId={data.thread.id} before={(data.thread as { earlier?: { before: string } | null }).earlier?.before ?? null} onLoaded={chat.prependEarlier} />
+      {data.thread && openId === data.thread.id && chat.prependEarlier && data.thread.earlier && (
+        <EarlierMessages key={data.thread.id} conversationId={data.thread.id} before={data.thread.earlier.before} onLoaded={chat.prependEarlier} />
       )}
       <AskThread
         viewer={data.role === 'player' ? 'player' : 'coach'}

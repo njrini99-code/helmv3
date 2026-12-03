@@ -18945,6 +18945,28 @@
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
   {
+    "id": 130768,
+    "page": "P013",
+    "category": 7,
+    "item": 68,
+    "name": "PLAYER_FILE_THE_DISMISSED_READS_DID_NOT",
+    "chCode": "CH-13948",
+    "meaning": "Player file: the dismissed reads did not load (S8)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130769,
+    "page": "P013",
+    "category": 7,
+    "item": 69,
+    "name": "ONE_READ_THE_TREND_CACHE_OR_THE",
+    "chCode": "CH-13949",
+    "meaning": "One read: the trend cache or the hole scores did not load (S8)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
     "id": 130780,
     "page": "P013",
     "category": 7,
