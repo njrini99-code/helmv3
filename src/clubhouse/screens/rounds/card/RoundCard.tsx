@@ -308,8 +308,8 @@ function ShareSheet({ open, onClose, model, dateIso }: { open: boolean; onClose:
   );
 }
 
-/** `just`: opened straight from Post round (the quiet line under the card). `settle`: marks that arrival (`is-just`); the card no longer moves on it (3.12). */
-export function RoundCard({ review: r, phone, just, settle }: { review: ChRoundReview; phone: boolean; just: boolean; settle: boolean }) {
+/** `just`: opened straight from Post round (the quiet line under the card). The card is whole in its first frame either way (3.12). */
+export function RoundCard({ review: r, phone, just }: { review: ChRoundReview; phone: boolean; just: boolean }) {
   // A player's own round carries no name; the signed-in player is the one it names. A coach's view carries the player's.
   const user = useGolfUserOptional();
   const name = user?.role === 'player' ? user.name : null;
@@ -320,7 +320,7 @@ export function RoundCard({ review: r, phone, just, settle }: { review: ChRoundR
   const tone = m.total.toPar == null || m.total.toPar === 0 ? '' : m.total.toPar < 0 ? ' is-under' : ' is-over';
   return (
     <section id="ch-rcard" className="ch-rcard-wrap ch-rprint-keep" aria-label="Scorecard to keep" data-ch-code="CH-11920">
-      <article className={'ch-rcard' + (settle ? ' is-just' : '') + (phone ? ' is-phone' : '')} aria-labelledby="ch-rcard-h">
+      <article className={'ch-rcard' + (phone ? ' is-phone' : '')} aria-labelledby="ch-rcard-h">
         {/* On the page the hero above already names the round and says its score, so the card's head is quiet: its name and
             its tees (W47: the total was the score's second telling; the Total column still carries it, and paper its own head). */}
         <div className="ch-rcard-h">

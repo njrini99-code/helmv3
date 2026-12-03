@@ -44,7 +44,7 @@ export function drawBestCard(canvas: HTMLCanvasElement, c: ChBestCard): void {
   g.textBaseline = 'alphabetic';
   g.fillStyle = soft;
   g.font = `500 40px ${sans}`;
-  g.fillText('Personal best', W / 2, 250);
+  g.fillText('Best score', W / 2, 250);
   g.fillStyle = ink;
   g.font = `600 300px ${sans}`;
   g.fillText(String(c.score), W / 2, 640);
@@ -74,7 +74,7 @@ function toBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
 }
 
-/** "Share" on a personal best: a preview of the card and one Share, which opens the device's share sheet with the image. */
+/** "Share" on a best score (a window's best, so not "Personal best" until it is career-scoped; `.claude/rules/clubhouse.md`): a preview of the card and one Share, which opens the device's share sheet with the image. */
 export function BestCardShare({ card }: { card: ChBestCard }) {
   const [open, setOpen] = useState(false);
   const [src, setSrc] = useState<string | null>(null);
@@ -98,7 +98,7 @@ export function BestCardShare({ card }: { card: ChBestCard }) {
       if (!blob) throw new Error('no image');
       const file = new File([blob], `personal-best-${card.score}.png`, { type: 'image/png' });
       if (typeof navigator.share === 'function' && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-        await navigator.share({ files: [file], title: `Personal best · ${card.score}` });
+        await navigator.share({ files: [file], title: `Best score · ${card.score}` });
       } else {
         // No share sheet (a desktop browser): the image downloads instead.
         const a = document.createElement('a');
@@ -128,7 +128,7 @@ export function BestCardShare({ card }: { card: ChBestCard }) {
         open={open}
         onClose={() => setOpen(false)}
         width={420}
-        title="Share a personal best"
+        title="Share a best score"
         description="A dated card of the round. It shows no school or team name."
         footer={
           <>
@@ -143,7 +143,7 @@ export function BestCardShare({ card }: { card: ChBestCard }) {
       >
         <div className="ch-bestcard">
           {src ? (
-            <img src={src} alt={`Personal best card: ${card.score} by ${card.who}, ${card.course}, ${card.date}`} />
+            <img src={src} alt={`Best score card: ${card.score} by ${card.who}, ${card.course}, ${card.date}`} />
           ) : (
             <span className="ch-bestcard__hold" aria-hidden="true" />
           )}
