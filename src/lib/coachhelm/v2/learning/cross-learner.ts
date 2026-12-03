@@ -44,15 +44,15 @@ interface GlobalPatternRow {
 interface GlobalPatternInsertRow {
   signature: string;
   pattern_type: string;
-  conditions: Json;
-  outcomes: Json;
+  conditions: NonNullable<Json>;
+  outcomes: NonNullable<Json>;
   prevalence: number;
   average_impact: number;
   confidence: number;
   instance_count: number;
   player_count: number;
-  varied_by_tier: Json;
-  varied_by_handicap: Json;
+  varied_by_tier: NonNullable<Json>;
+  varied_by_handicap: NonNullable<Json>;
   contributing_players: string[];
   updated_at: string;
 }
@@ -360,7 +360,7 @@ export class CrossLearner {
         pattern_type: pattern.patternType,
         // PatternCondition[] / PatternOutcome are typed shapes; Json union has no
         // overlap with non-index-signature objects, so a double-cast is required.
-        conditions: pattern.conditions as unknown as Json,
+        conditions: pattern.conditions as unknown as NonNullable<Json>,
         outcome: pattern.outcome as unknown as Json,
         support: pattern.support,
         confidence: pattern.confidence,
@@ -603,9 +603,9 @@ export class CrossLearner {
       signature: p.signature,
       pattern_type: p.patternType,
       // GlobalPattern.conditions is unknown[]; DB column is Json.
-      conditions: p.conditions as Json,
+      conditions: p.conditions as NonNullable<Json>,
       // DB column is plural `outcomes`; prior code wrote singular `outcome` and silently dropped the value
-      outcomes: p.outcome as Json,
+      outcomes: p.outcome as NonNullable<Json>,
       prevalence: p.prevalence,
       average_impact: p.averageImpact,
       confidence: p.confidence,
