@@ -11,6 +11,7 @@ import { LargeTitle } from '../../../ui/LargeTitle';
 import { InlineNotice } from '../../../ui/Notices';
 import { BackLink, Section } from '../../../ui/Section';
 import { SectionBoundary } from '../../../ui/SectionBoundary';
+import { ListPresence, PresenceRow } from '../../../ui/ListPresence';
 import { EmptyState } from '../../../ui/States';
 import { PhoneTop } from '../../../shell/phone-chrome';
 import { useChPhone } from '../../../lib/use-phone';
@@ -18,6 +19,7 @@ import { useChClock } from '../../../lib/use-clock';
 import { useRefresh } from '../../../lib/use-refresh';
 import { plural } from '../../../lib/plural';
 import { addDays, dayNum, dowOf, rangeLabel } from '../model';
+import { useChangedWash } from '../../tournaments/use-changed-wash';
 import { draftHours, hoursCell, hoursCsv, shortDay, weekTitle, type ChHoursFlag, type ChHoursLine, type ChHoursRow, type ChHoursWeek } from './model';
 import { fmtHours, HOURS_DIVISIONS, limitsFor, limitsLine, SEGMENT_LABEL, type ChHoursLimits } from './rules';
 import { AdjustSheet, LimitsSheet } from './sheets';
@@ -54,23 +56,48 @@ const noHoursLogged = (r: ChHoursRow) => r.total === 0 && r.days.every((d) => d.
 function DayCell({ day, flags, none }: { day: ChHoursRow['days'][number]; flags: ChHoursFlag[]; none: boolean }) {
   const warn = flags.some((f) => f.date === day.date && DAY_FLAGS.has(f.kind));
   const text = day.off && !none ? 'Off' : hoursCell(day.hours, day.unknown);
+  // MO-17 (motion 3 Dec 2026): a change that moves the day's figure or clears its warning lands on the cell with the wash.
+  const washed = useChangedWash(`${text}:${warn}`);
   return (
-    <span role="cell" className={'r ch-num ch-hrs-td' + (warn ? ' is-warn' : '') + (day.off ? ' is-off' : '') + (day.competition ? ' is-comp' : '')}>
+    <span role="cell" className={'r ch-num ch-hrs-td ch-hrs-wash' + (warn ? ' is-warn' : '') + (day.off ? ' is-off' : '') + (day.competition ? ' is-comp' : '')} data-changed={washed ? '' : undefined}>
       {text}
     </span>
   );
 }
 
-/** A player's warnings, each in words with the bylaw behind it. */
+/**
+ * Each warning's key says which warning it is, never where it sits in the list, so the one that cleared is the one that
+ * leaves (MO-17): a day's warning by its kind and day; one after a tournament by the event it names, since a day can have
+ * two. A repeat (none today) takes the next number rather than colliding.
+ */
+export function flagKeys(flags: ChHoursFlag[]): string[] {
+  const seen = new Map<string, number>();
+  return flags.map((f) => {
+    const base = `${f.kind}-${f.date ?? 'wk'}${f.kind === 'afterCompetition' ? `-${f.text}` : ''}`;
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    return n ? `${base}#${n}` : base;
+  });
+}
+
+/**
+ * A player's warnings, each in words with the bylaw behind it. MO-17: a warning that clears leaves through ListPresence
+ * (shrinks to .96 and fades over the quick beat while the ones below close up over the base beat; Reduce Motion fades it
+ * and the gap closes at once). The list stays mounted when it has none, and CSS hides it once its last warning has gone
+ * (`:not(:has(li))`, hours.css), so the last one leaves as visibly as any other.
+ */
 function Flags({ flags }: { flags: ChHoursFlag[] }) {
+  const keys = flagKeys(flags);
   return (
     <ul className="ch-hrs-flags__l">
-      {flags.map((f, i) => (
-        <li key={`${f.kind}-${f.date ?? 'wk'}-${i}`} className={f.check ? 'is-check' : undefined}>
-          <span>{f.text}</span>
-          {f.bylaw && <span className="ch-hrs-flags__by ch-num">Bylaw {f.bylaw}</span>}
-        </li>
-      ))}
+      <ListPresence>
+        {flags.map((f, i) => (
+          <PresenceRow as="li" key={keys[i]} className={f.check ? 'is-check' : undefined}>
+            <span>{f.text}</span>
+            {f.bylaw && <span className="ch-hrs-flags__by ch-num">Bylaw {f.bylaw}</span>}
+          </PresenceRow>
+        ))}
+      </ListPresence>
     </ul>
   );
 }
@@ -120,13 +147,12 @@ function HoursTable({ week, title }: { week: ChHoursWeek; title: string }) {
                 {noHoursLogged(r) ? hoursCell(0) : r.off}
               </span>
             </div>
-            {r.flags.length > 0 && (
-              <div className="ch-hrs-tr ch-hrs-flags" role="row">
-                <span role="cell" aria-colspan={cols}>
-                  <Flags flags={r.flags} />
-                </span>
-              </div>
-            )}
+            {/* Always drawn, so a cleared last warning can leave (MO-17); hours.css hides the row once it has none. */}
+            <div className="ch-hrs-tr ch-hrs-flags" role="row">
+              <span role="cell" aria-colspan={cols}>
+                <Flags flags={r.flags} />
+              </span>
+            </div>
           </div>
         );
       })}
@@ -148,25 +174,31 @@ function HoursList({ week, self }: { week: ChHoursWeek; self: boolean }) {
             </span>
           </div>
           <ol className="ch-hrs-pc__days" aria-label={`${self ? 'Your' : `${r.name}’s`} days`}>
-            {r.days.map((d) => {
-              const warn = r.flags.some((f) => f.date === d.date && DAY_FLAGS.has(f.kind));
-              return (
-                <li key={d.date} className={(warn ? 'is-warn' : '') + (d.off ? ' is-off' : '')}>
-                  <span className="ch-hrs-pc__dow" aria-hidden="true">
-                    {dowOf(d.date).slice(0, 1)}
-                  </span>
-                  <span className="ch-num">
-                    <span className="ch-sr-only">{shortDay(d.date)}: </span>
-                    {d.off && !noHoursLogged(r) ? 'Off' : hoursCell(d.hours, d.unknown)}
-                  </span>
-                </li>
-              );
-            })}
+            {r.days.map((d) => (
+              <PhoneDay key={d.date} day={d} warn={r.flags.some((f) => f.date === d.date && DAY_FLAGS.has(f.kind))} none={noHoursLogged(r)} />
+            ))}
           </ol>
-          {r.flags.length > 0 && <Flags flags={r.flags} />}
+          <Flags flags={r.flags} />
         </li>
       ))}
     </ul>
+  );
+}
+
+/** One day of a player's phone week; MO-17: washed when a change moves its figure or clears its warning. */
+function PhoneDay({ day: d, warn, none }: { day: ChHoursRow['days'][number]; warn: boolean; none: boolean }) {
+  const text = d.off && !none ? 'Off' : hoursCell(d.hours, d.unknown);
+  const washed = useChangedWash(`${text}:${warn}`);
+  return (
+    <li className={'ch-hrs-wash' + (warn ? ' is-warn' : '') + (d.off ? ' is-off' : '')} data-changed={washed ? '' : undefined}>
+      <span className="ch-hrs-pc__dow" aria-hidden="true">
+        {dowOf(d.date).slice(0, 1)}
+      </span>
+      <span className="ch-num">
+        <span className="ch-sr-only">{shortDay(d.date)}: </span>
+        {text}
+      </span>
+    </li>
   );
 }
 
@@ -183,39 +215,47 @@ function EventLines({ week, coach, onChange }: { week: ChHoursWeek; coach: boole
           </h3>
           <ul className="ch-hrs-ev__l">
             {g.lines.map((l) => (
-              <li key={l.key} className={'ch-hrs-ln' + (l.counted ? '' : ' is-out') + (l.adjustment ? ' is-changed' : '')}>
-                <span className="ch-hrs-ln__main">
-                  <span className="ch-hrs-ln__t">{l.title}</span>
-                  <span className="ch-hrs-ln__m ch-num">
-                    {rangeLabel(l.when, clock)}
-                    {coach && l.counted && ` · ${plural(l.players, 'player')}`}
-                  </span>
-                  <span className="ch-hrs-ln__why">{l.why}</span>
-                </span>
-                <span className="ch-hrs-ln__h ch-num">
-                  {l.counted && l.hours != null ? (
-                    <>
-                      {fmtHours(l.hours)}
-                      <span className="ch-sr-only"> hours</span>
-                    </>
-                  ) : (
-                    <>
-                      <span aria-hidden="true">—</span>
-                      <span className="ch-sr-only">No hours</span>
-                    </>
-                  )}
-                </span>
-                {onChange && (
-                  <Button data-ctl="CTL-P006-105" size="sm" variant="ghost" className="ch-hrs-ln__act" onClick={() => onChange(l)} aria={{ label: `Change how ${l.title} counts` }}>
-                    Change
-                  </Button>
-                )}
-              </li>
+              <EventLine key={l.key} l={l} coach={coach} clock={clock} onChange={onChange} />
             ))}
           </ul>
         </section>
       ))}
     </div>
+  );
+}
+
+/** One event's line. MO-17: a change to whether it counts, or how much, lands on the line with the changed-wash. */
+function EventLine({ l, coach, clock, onChange }: { l: ChHoursLine; coach: boolean; clock: ReturnType<typeof useChClock>; onChange: ((l: ChHoursLine) => void) | null }) {
+  const washed = useChangedWash(`${l.key}:${l.counted}:${l.hours}`);
+  return (
+    <li className={'ch-hrs-ln ch-hrs-wash' + (l.counted ? '' : ' is-out') + (l.adjustment ? ' is-changed' : '')} data-changed={washed ? '' : undefined}>
+      <span className="ch-hrs-ln__main">
+        <span className="ch-hrs-ln__t">{l.title}</span>
+        <span className="ch-hrs-ln__m ch-num">
+          {rangeLabel(l.when, clock)}
+          {coach && l.counted && ` · ${plural(l.players, 'player')}`}
+        </span>
+        <span className="ch-hrs-ln__why">{l.why}</span>
+      </span>
+      <span className="ch-hrs-ln__h ch-num">
+        {l.counted && l.hours != null ? (
+          <>
+            {fmtHours(l.hours)}
+            <span className="ch-sr-only"> hours</span>
+          </>
+        ) : (
+          <>
+            <span aria-hidden="true">—</span>
+            <span className="ch-sr-only">No hours</span>
+          </>
+        )}
+      </span>
+      {onChange && (
+        <Button data-ctl="CTL-P006-105" size="sm" variant="ghost" className="ch-hrs-ln__act" onClick={() => onChange(l)} aria={{ label: `Change how ${l.title} counts` }}>
+          Change
+        </Button>
+      )}
+    </li>
   );
 }
 
