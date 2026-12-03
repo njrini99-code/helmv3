@@ -187,21 +187,25 @@ describe('Round recovery: reading the device', () => {
     expect(rounds[0]).toMatchObject({ course: 'Unknown course', holesDone: 9, holesTotal: null });
   });
 
-  it('a store that fails is a store with nothing in it, and "unreadable" is said only when nothing at all could be read', async () => {
+  it('a store that fails holds back what is in it: the scan says it is partial, and "unreadable" only when nothing at all could be read', async () => {
     const failing: ChDeviceReaders = {
       recoveryCache: () => Promise.reject(new Error('x')),
       queue: () => Promise.reject(new Error('x')),
       legacy: () => Promise.reject(new Error('x')),
       emergencySaves: () => [],
     };
-    expect(await scanDevice('p1', failing)).toEqual({ rounds: [], unreadable: true });
-    // The emergency save needs no database: one round found is a scan that worked.
+    expect(await scanDevice('p1', failing)).toEqual({ rounds: [], unreadable: true, partial: true });
+    // The emergency save needs no database: one round found is a scan that worked, though the list may be short.
     saveLocally('p1', ROUND);
     const live = await scanDevice('p1', { ...failing, emergencySaves: () => buildRecoverRoundsCopies() });
     expect(live.unreadable).toBe(false);
+    expect(live.partial).toBe(true);
     expect(live.rounds).toHaveLength(1);
-    // One store readable and empty is "nothing to recover", not unreadable.
-    expect(await scanDevice('p1', { ...failing, recoveryCache: async () => [] })).toEqual({ rounds: [], unreadable: false });
+    // CH-11223: one store readable and empty while the other failed is not "nothing to recover", and not unreadable.
+    expect(await scanDevice('p1', { ...failing, recoveryCache: async () => [] })).toEqual({ rounds: [], unreadable: false, partial: true });
+    expect(await scanDevice('p1', { ...failing, queue: async () => [] })).toEqual({ rounds: [], unreadable: false, partial: true });
+    // CH-11314: both stores readable and empty is a full read. The old database rejects on every device that never had it, so its failure alone is not partial.
+    expect(await scanDevice('p1', { ...failing, recoveryCache: async () => [], queue: async () => [] })).toEqual({ rounds: [], unreadable: false, partial: false });
   });
 });
 

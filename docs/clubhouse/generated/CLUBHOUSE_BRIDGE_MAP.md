@@ -158,23 +158,23 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 
 | Page | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P001 | 3 | 2 | 1 | 7 | — | 22 | 10 | 4 | 1 | — | — | — | 1 | 2 | — | 22 | 9 | 28 | 1 | 3 | 1 | 3 | 1 | 1 | 3 | 125 |
+| P001 | 3 | 2 | 1 | 7 | — | 21 | 10 | 4 | 1 | — | — | — | 1 | 2 | — | 22 | 9 | 28 | 1 | 3 | 1 | 3 | 1 | 1 | 3 | 124 |
 | P002 | 5 | 2 | 1 | 18 | 8 | 31 | 1 | 6 | — | — | 1 | — | — | 2 | — | 3 | 3 | 8 | 1 | — | 1 | — | 1 | 1 | 3 | 96 |
 | P003 | 4 | 3 | 3 | 9 | 4 | 27 | 4 | 6 | 3 | — | 2 | 3 | 1 | 3 | — | 4 | 4 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 98 |
 | P004 | 2 | 1 | 1 | 19 | 2 | 12 | 3 | 2 | 1 | — | — | 1 | — | 1 | — | 4 | 4 | 6 | 1 | 1 | 1 | — | 1 | 1 | 3 | 67 |
 | P005 | 4 | 4 | 2 | 23 | 3 | 25 | 3 | 6 | 1 | — | 1 | 2 | — | 1 | 1 | 4 | 3 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 101 |
-| P006 | 9 | 6 | 3 | 13 | 16 | 68 | 1 | 8 | 4 | 2 | 7 | 3 | 2 | 2 | 1 | 7 | 3 | 12 | 1 | 1 | 1 | — | 1 | 1 | 3 | 175 |
-| P007 | 2 | 12 | 1 | 11 | 6 | 48 | 1 | 2 | 2 | 1 | 4 | 2 | 1 | 2 | 1 | 9 | 5 | 6 | 1 | 1 | 1 | — | 2 | 1 | 3 | 125 |
+| P006 | 9 | 6 | 3 | 13 | 16 | 70 | 1 | 8 | 4 | 2 | 7 | 3 | 2 | 2 | 1 | 7 | 3 | 12 | 1 | 1 | 1 | — | 1 | 1 | 3 | 177 |
+| P007 | 2 | 12 | 1 | 11 | 6 | 49 | 1 | 2 | 2 | 1 | 4 | 2 | 1 | 2 | 1 | 9 | 5 | 6 | 1 | 1 | 1 | — | 2 | 1 | 3 | 126 |
 | P008 | 2 | 1 | 3 | 6 | 15 | 44 | 3 | 10 | 3 | 3 | 8 | 6 | 2 | 2 | 1 | 9 | 8 | 7 | 1 | 1 | 1 | — | 1 | 1 | 3 | 141 |
 | P009 | 12 | 7 | 4 | 12 | 17 | 42 | 8 | 12 | 6 | 1 | 5 | 4 | 1 | 2 | 1 | 3 | 3 | 4 | 4 | 3 | 2 | — | 4 | 1 | 3 | 161 |
-| P010 | 3 | 11 | — | 18 | 10 | 25 | 1 | 4 | 1 | — | 4 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | — | 1 | 1 | 3 | 96 |
-| P011 | 16 | 16 | — | 28 | 11 | 47 | 22 | 5 | 3 | — | 24 | 2 | 1 | 4 | 4 | 4 | 11 | 11 | 3 | 1 | 1 | — | 1 | 2 | 3 | 220 |
+| P010 | 3 | 10 | — | 18 | 10 | 25 | 1 | 4 | 1 | — | 4 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | — | 1 | 1 | 3 | 95 |
+| P011 | 16 | 16 | — | 28 | 11 | 49 | 22 | 5 | 3 | — | 24 | 2 | 1 | 4 | 4 | 4 | 11 | 11 | 3 | 1 | 1 | — | 1 | 2 | 3 | 222 |
 | P012 | 3 | 3 | — | 8 | 19 | 22 | 3 | 3 | 2 | — | 5 | 1 | — | 4 | 4 | 2 | 5 | 7 | 1 | 1 | 1 | — | 1 | 1 | 3 | 99 |
 | P013 | 6 | 13 | — | 34 | 3 | 49 | 71 | 7 | 3 | — | 4 | 1 | — | 3 | 3 | 4 | 10 | 19 | 1 | — | 1 | — | 1 | — | 3 | 236 |
 | P014 | 1 | 3 | 4 | 7 | 11 | 10 | 4 | 2 | 4 | — | 2 | 1 | 1 | 1 | 1 | 4 | 3 | 8 | 1 | 1 | — | — | — | — | 3 | 72 |
 | P015 | — | 7 | 2 | 3 | 12 | 22 | 27 | 2 | 2 | — | — | 3 | — | 1 | — | 17 | 7 | 6 | 2 | 1 | 1 | — | 1 | — | 3 | 119 |
 | P016 | 33 | 2 | 1 | 29 | 4 | 43 | 3 | 1 | 2 | 2 | 6 | 1 | — | — | 5 | 2 | — | 4 | — | — | — | — | — | — | 3 | 141 |
-| P017 | — | — | — | — | 12 | 12 | — | — | — | 2 | — | — | — | — | 1 | — | — | — | — | — | — | — | 1 | — | 3 | 31 |
+| P017 | — | — | — | — | 12 | 14 | — | — | — | 2 | — | — | — | — | 1 | — | — | — | — | — | — | — | 1 | — | 3 | 33 |
 
 ## P001 Shell
 
@@ -213,7 +213,6 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 10618 | CH-1005 | 06 Server / system error | `REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED` | implemented | Report a problem (CH-1912) didn't send: neither Sentry nor the owners' email took it (refused, not answered in 12 seconds, or not set up), or the device is offline |
 | 10619 | CH-1006 | 06 Server / system error | `SEND_A_SUGGESTION_DIDNT_SEND_THE_SERVER` | implemented | Send a suggestion (CH-1913) didn't send: the server refused it (signed out, empty, too long), the ops mail isn't configured or Resend refused it, the request failed, the person sent five in the last hour, or the device is offline |
 | 10620 | CH-1955 | 06 Server / system error | `SOMETHING_ON_THE_PAGE_FAILS_AND_NOTHING` | implemented | Something on the page fails and nothing catches it (an error in a tap handler, a timer or a promise), while the page stays on screen |
-| 10621 | CH-1212 | 06 Server / system error | `A_PLAYERS_BADGE_COUNT_DOESNT_READ` | implemented | A badge count doesn't read (a player's announcements, tasks, travel, messages or calendar notifications; a coach's calendar notifications) |
 | 10690 | CH-1290 | 06 Server / system error | `A_ROUTE_FAILS_TO_LOAD_WHILE_THE` | implemented | A route fails to load (a transient or load error) while the device is offline (GAP-S-05, GAP-S-30, GAP-S-35) |
 | 10701 | CH-1901 | 07 Network / offline | `THE_DEVICE_GOES_OFFLINE` | implemented | The device goes offline |
 | 10702 | CH-1902 | 07 Network / offline | `A_SAVE_TAKES_LONGER_THAN_5_SECONDS` | implemented | A save takes longer than 5 seconds (forms, switches and CoachHelm settings) |
@@ -797,6 +796,8 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 60656 | CH-6044 | 06 Server / system error | `A_ROUND_OR_THE_TOURNAMENT_IS_RESTORED` | implemented | A round or the tournament is restored |
 | 60657 | CH-6040 | 06 Server / system error | `A_TOURNAMENT_IS_SET_UP_FROM_THE` | implemented | A tournament is set up from the editor (P-5, `golf_tournaments_v1`) |
 | 60658 | CH-6024 | 06 Server / system error | `OPENING_A_FILE_ATTACHED_TO_AN_EVENT` | implemented | Opening a file attached to an event fails (the signed link can't be made, or the file has no stored copy) |
+| 60659 | CH-6214 | 06 Server / system error | `THE_TEAMS_TRIPS_DONT_LOAD` | implemented | The team's trips don't load (the events did) |
+| 60660 | CH-6286 | 06 Server / system error | `PRACTICE_HOURS_A_PLAYERS_OWN_ROW_DOESNT` | implemented | Practice hours: a player's own row doesn't load (the roster read their row comes from failed) |
 | 60680 | CH-6080 | 06 Server / system error | `SAVING_PRACTICE_HOUR_LIMITS_FAILS_PRACTICE_HOURS` | implemented | Saving practice hour limits fails (Practice hours › Limits, coach; F-03) |
 | 60681 | CH-6081 | 06 Server / system error | `CHANGING_HOW_ONE_EVENT_COUNTS_FAILS_PRACTICE` | implemented | Changing how one event counts fails (Practice hours › What counted › Change, coach; F-03) |
 | 60682 | CH-6082 | 06 Server / system error | `EXPORTING_THE_PRACTICE_HOURS_FAILS_THE_BROWSER` | implemented | Exporting the practice hours fails: the browser refused the file (F-03) |
@@ -952,6 +953,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 70646 | CH-7271 | 06 Server / system error | `A_MESSAGE_SENT_WITH_NOTIFY_ANYWAY_ONCE` | implemented | A message sent with Notify anyway, once a push really reached a device (P-10) |
 | 70647 | CH-7272 | 06 Server / system error | `A_COACH_IN_A_GROUP_OF_THEIR` | implemented | A coach, in a group of their own team with at least one player in a class or an exam (P-10) |
 | 70648 | CH-7273 | 06 Server / system error | `A_COACH_OPENS_DETAILS_ON_A_1` | implemented | A coach opens Details on a 1:1 with a player of their team (P-10) |
+| 70649 | CH-7219 | 06 Server / system error | `A_TEAM_CHATS_LAST_MESSAGE_DOESNT_LOAD` | implemented | A team chat's last message doesn't load (the read of its newest message failed; the conversations did) |
 | 70701 | CH-7005 | 07 Network / offline | `THE_NETWORK_DROPS_MID_SEND` | implemented | The network drops mid-send (Safari's "Load failed", Chrome's "Failed to fetch", Firefox's "NetworkError…": the same test the bubble's CH-7017 uses, so the toast and the bubble agree; the browser's text is never shown) |
 | 70801 | CH-7001 | 08 Permission / authorization | `A_LINK_OPENS_A_PLAYER_WHO_ISNT` | implemented | A link opens a player (`?player=`) or a person (`?user=`, a player's Message coach) who isn't on the team |
 | 70802 | CH-7015 | 08 Permission / authorization | `AN_OPEN_CONVERSATION_DISAPPEARS` | implemented | An open conversation disappears (left, or another team's) |
@@ -1327,7 +1329,6 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 100208 | CH-10408 | 02 Initial loading / skeleton | `A_PLAYERS_EVENT_REPLY_IS_BEING_SENT` | implemented | A player's event reply is being sent |
 | 100209 | CH-10409 | 02 Initial loading / skeleton | `A_PLAYERS_ACKNOWLEDGMENT_IS_BEING_SENT` | implemented | A player's acknowledgment is being sent |
 | 100210 | CH-10410 | 02 Initial loading / skeleton | `A_PLAYERS_TASK_COMPLETION_OR_REOPENING_IS` | implemented | A player's task completion or reopening is being saved |
-| 100211 | CH-10411 | 02 Initial loading / skeleton | `A_POSTS_ATTACHMENT_LIST_IS_OPENED_FOR` | implemented | A post's attachment list is opened for the first time and its files are being read |
 | 100401 | CH-10301 | 04 Empty | `NO_EVENTS_NEED_A_REPLY` | implemented | No events in the next 7 days |
 | 100402 | CH-10302 | 04 Empty | `NO_UPDATES` | implemented | No updates |
 | 100403 | CH-10303 | 04 Empty | `NO_TASKS` | implemented | No tasks |
@@ -1461,7 +1462,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 110412 | CH-11312 | 04 Empty | `QUALIFIER_CHOSEN_BUT_NONE_IS_OPEN` | implemented | Qualifier chosen, but none is open |
 | 110413 | — | 04 Empty | `FIRST_RUN_ONLY_WHEN_EVERY_READ_ANSWERED` | implemented | The first-run page ("No rounds yet", CH-11301) shows only when the posted-rounds read and the in-progress read both answered and both were empty: a failed list read shows its own notice (CH-11201) and a failed in-progress check its own (CH-11202), never the first-run page. |
 | 110414 | CH-11313 | 04 Empty | `A_ROUND_WITH_NO_STROKES_GAINED` | implemented | A round with no strokes gained (posted without shots) |
-| 110415 | CH-11314 | 04 Empty | `NOTHING_ON_THIS_DEVICE_TO_RECOVER` | implemented | Nothing on this device to recover |
+| 110415 | CH-11314 | 04 Empty | `NOTHING_ON_THIS_DEVICE_TO_RECOVER` | implemented | Nothing on this device to recover (every store that holds rounds was read in full) |
 | 110416 | CH-11315 | 04 Empty | `COMPLETED_ROUNDS_WITH_NO_SCORE_AT_ALL` | implemented | Completed rounds with no score at all (no total and no nines) |
 | 110417 | CH-11316 | 04 Empty | `CHANGE_ROUND_TYPE_THE_PLAYER_IS_IN` | implemented | Change round type: there is no qualifier to choose |
 | 110418 | CH-11317 | 04 Empty | `TEAM_ROUNDS_NO_PLAYERS_ON_THE_TEAM` | implemented | Team rounds: no players on the team yet |
@@ -1530,6 +1531,8 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 110642 | CH-11220 | 06 Server / system error | `TEAM_ROUNDS_THE_ROSTER_DOESNT_LOAD` | implemented | Team rounds: the roster doesn't load |
 | 110643 | CH-11221 | 06 Server / system error | `TEAM_ROUNDS_THE_POSTED_ROUNDS_DONT_LOAD` | implemented | Team rounds: the posted rounds don't load |
 | 110644 | CH-11222 | 06 Server / system error | `A_ROUNDS_COACH_NOTE_CANT_BE_CHECKED` | implemented | A round's coach note can't be checked (the read of `golf_round_reviews.coach_notes` failed) |
+| 110645 | CH-11223 | 06 Server / system error | `RECOVER_NOTHING_WAS_FOUND_BUT_THE_RECOVERY` | implemented | Recover: nothing was found, but the recovery journal or the failed-submit queue couldn't be read, while some store did read (when none did, it is CH-11212) |
+| 110646 | CH-11224 | 06 Server / system error | `RECOVER_ROUNDS_WERE_FOUND_BUT_THE_RECOVERY` | implemented | Recover: rounds were found, but the recovery journal or the failed-submit queue couldn't be read |
 | 110680 | CH-11080 | 06 Server / system error | `EXPORT_ON_ROUNDS_OR_TEAM_ROUNDS_FAILS` | implemented | Export on Rounds or Team rounds fails: the holes didn’t load, or the browser refused the file (launch readiness F-02) |
 | 110690 | CH-11290 | 06 Server / system error | `A_ROUND_REVIEWS_HISTORY_READ_FAILS_ON` | implemented | A round review's history read fails, on the server or as a stream cut off in the browser (GAP-S-27) |
 | 110691 | CH-11291 | 06 Server / system error | `A_SECTION_OF_ROUND_TRACKING_OR_OF` | implemented | A section of round tracking or of the course page throws while drawing (GAP-S-10) |
@@ -2356,6 +2359,8 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 170610 | CH-17020 | 06 Server / system error | `SETTING_CHANGING_OR_CANCELLING_A_SCHEDULED_PUBLISH` | implemented | Setting, changing or cancelling a scheduled publish fails (RULES F6) |
 | 170611 | CH-17206 | 06 Server / system error | `A_SCHEDULED_PUBLISH_DIDNT_GO_OUT` | implemented | A scheduled publish didn't go out (RULES F6) |
 | 170612 | CH-17010 | 06 Server / system error | `MARKING_OWN_WORK_OR_A_MAKE_UP` | implemented | Marking own work or a make-up done fails |
+| 170613 | CH-17215 | 06 Server / system error | `A_PLAYERS_MAKE_UPS_DONT_LOAD_ON` | implemented | A player's make-ups don't load on Practice home (the read failed; missing Practice tables are not this) |
+| 170614 | CH-17216 | 06 Server / system error | `A_PLANS_MAKE_UPS_DONT_LOAD_ON` | implemented | A plan's make-ups don't load on the coach's plan page (the read failed; missing Practice tables are not this) |
 | 171001 | CH-17105 | 10 Warning | `A_PLAYER_IS_IN_NO_GROUP` | implemented | A player is in no group |
 | 171002 | CH-17106 | 10 Warning | `THE_PLAN_RUNS_PAST_THE_END_OF` | implemented | The plan runs past the end of practice |
 | 171501 | CH-17505 | 15 Data freshness / sync | `ANOTHER_COACH_SAVED_THE_PLAN_FIRST` | implemented | Another coach saved the plan first |
