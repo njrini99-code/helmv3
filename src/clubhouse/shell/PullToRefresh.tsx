@@ -4,15 +4,18 @@ import { CH_PHONE_QUERY } from '@/clubhouse/lib/phone-query';
 import { useEffect, useRef, useState } from 'react';
 import { isNativeApp } from '@/lib/utils/capacitor';
 import { haptic } from '../lib/haptics';
-import { CH_DUR, chSpringAt } from '../lib/motion';
+import { CH_DUR, CH_DUR_MS, CH_EASE_IOS_CSS, chSpringAt } from '../lib/motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
 import { useRefresh } from '../lib/use-refresh';
 import { touchClaim } from '../lib/touch-claim';
 
-/** How far the page comes down before it refreshes, where it rests while the refresh runs, and the most green drawn. */
-const PULL_TRIGGER = 64;
+/**
+ * How far the page comes down before it refreshes (60 px, iOS's own), where it rests while the refresh runs, and the most
+ * it ever comes (120 px, the rubber band's 0.55 doing the rest; motion audit 2026-12-03, B7). `.ch-ptr` is as tall.
+ */
+export const PULL_TRIGGER = 60;
 const PULL_HOLD = 52;
-const PULL_MAX = 180;
+export const PULL_MAX = 120;
 /** The spinner shows at least this long, so a refresh that lands at once still reads as one. */
 const PULL_MIN_SPIN_MS = CH_DUR.reveal * 1000;
 const SPOKES = 8;
@@ -45,7 +48,8 @@ function canPull(target: EventTarget | null): boolean {
   if (document.body.style.position === 'fixed' || document.querySelector('dialog[open]')) return false;
   const canvas = document.getElementById('ch-canvas');
   if (!(target instanceof Element) || !canvas?.contains(target)) return false;
-  if (target.closest('.ch-topbar, textarea, select, [contenteditable="true"]')) return false;
+  // Never inside a sheet or a form (B7): a drag there is the sheet's or the field's.
+  if (target.closest('.ch-topbar, form, input, textarea, select, [contenteditable="true"], dialog, [role="dialog"]')) return false;
   for (let el: Element | null = target; el && el !== canvas; el = el.parentElement) if (el.scrollTop > 0) return false;
   return true;
 }
@@ -55,11 +59,14 @@ type Mode = 'idle' | 'maybe' | 'pull' | 'hold' | 'off';
 /**
  * Pull to refresh, in the iPhone app only (CH-1909, owner-approved 2026-10-08). The app has no native refresh control
  * and WKWebView gives a page none, so the page draws its own: at the top of a phone page a downward drag pulls the
- * parchment sheet down off the green chassis, with UIKit's rubber band. Past the trigger the medium haptic fires
- * (CH-1709, D-70) and the spinner turns on the green. Let go, the page re-reads (`useRefresh`; on release, never mid-drag,
- * S4.6), the sheet settles at the spinner on the smooth spring from the finger's speed, and springs home once the read
- * has landed (CH-1622); a finger can catch it on the way. Mobile Safari keeps its own pull: nothing here runs there.
- * Reduced motion and Animations off settle at once, and the spinner holds still.
+ * parchment sheet down off the green chassis, with UIKit's rubber band (0.55), never more than 120 px. As it crosses
+ * the 60 px trigger one light haptic marks it (`press`, a threshold crossing in the haptic map; motion audit 2026-12-03,
+ * B7: it was the medium `commit`, CH-1709) and the spinner turns on the green. Let go, the page re-reads (`useRefresh`;
+ * on release, never mid-drag, S4.6), the sheet settles at the spinner on the smooth spring from the finger's speed, and
+ * goes home once the read has landed (CH-1622), over the release beat (280 ms) on the iOS curve, on the compositor, so a
+ * busy frame as the refreshed page renders cannot hold it back; a finger can catch it on the way. Never inside a sheet
+ * or a form. Mobile Safari keeps its own pull: nothing here runs there. Reduced motion and Animations off settle at
+ * once, and the spinner holds still.
  */
 export function PullToRefresh({ pathname }: { pathname: string }) {
   const reduced = useChReducedMotion();
@@ -150,6 +157,49 @@ export function PullToRefresh({ pathname }: { pathname: string }) {
       frame = requestAnimationFrame(step);
       s.stop = () => cancelAnimationFrame(frame);
     };
+    /**
+     * Home (B7): the release beat, 280 ms, on the iOS curve, from wherever it is, run by the compositor (Web Animations on
+     * `translate`) rather than frame by frame. A finger that lands mid-way takes it from where it stands (s.stop).
+     */
+    const home = (done: () => void) => {
+      s.stop();
+      const from = s.d;
+      const parts = s.parts;
+      if (live.current.reduced || from < 0.5 || typeof el.animate !== 'function') {
+        place(0);
+        done();
+        return;
+      }
+      const timing: KeyframeAnimationOptions = { duration: CH_DUR_MS.release, easing: CH_EASE_IOS_CSS, fill: 'forwards' };
+      const px = (n: number) => `${Math.round(n * 100) / 100}px`;
+      const anims: Animation[] = [el.animate([{ translate: `0 ${px(from - PULL_MAX)}` }, { translate: `0 ${-PULL_MAX}px` }], timing)];
+      if (spin?.animate) anims.push(spin.animate([{ translate: `-50% ${px(13 - from / 2)}` }, { translate: '-50% 13px' }], timing));
+      for (const part of parts) if (part.animate) anims.push(part.animate([{ translate: `0 ${px(from)}` }, { translate: '0 0px' }], timing));
+      let over = false;
+      const end = () => {
+        for (const a of anims) a.cancel();
+      };
+      s.stop = () => {
+        if (over) return;
+        over = true;
+        // Caught on its way home: where the band stands now (its translate is d − PULL_MAX).
+        const y = parseFloat((getComputedStyle(el).translate || '').split(' ')[1] ?? '');
+        const d = Number.isFinite(y) ? Math.max(0, Math.min(PULL_MAX, y + PULL_MAX)) : 0;
+        end();
+        place(d);
+      };
+      anims[0]!.finished.then(
+        () => {
+          if (over) return;
+          over = true;
+          s.stop = () => {};
+          end();
+          place(0);
+          done();
+        },
+        () => {},
+      );
+    };
     /** Home once the read has landed and the spinner has shown for its minimum. */
     const landed = () => {
       if (s.mode !== 'hold') return;
@@ -160,7 +210,7 @@ export function PullToRefresh({ pathname }: { pathname: string }) {
         return;
       }
       s.mode = 'idle';
-      settle(0, 0, rest);
+      home(rest);
     };
     const speed = () => {
       const now = performance.now();
@@ -226,7 +276,7 @@ export function PullToRefresh({ pathname }: { pathname: string }) {
           spoke.style.opacity = '';
         });
         el.dataset.state = 'spin';
-        haptic('commit');
+        haptic('press');
       }
     };
     const onEnd = () => {
@@ -247,7 +297,7 @@ export function PullToRefresh({ pathname }: { pathname: string }) {
         settle(PULL_HOLD, v, landed);
       } else {
         s.mode = 'idle';
-        settle(0, v, rest);
+        home(rest);
       }
     };
     // A blocking touchmove listener only while a pull can start or runs: below the top, scrolling never waits on it. It is
@@ -264,7 +314,7 @@ export function PullToRefresh({ pathname }: { pathname: string }) {
       // Held for a read, a scroll down the page lets the sheet go home; the read carries on.
       if (s.mode === 'hold' && window.scrollY > 4) {
         s.mode = 'idle';
-        settle(0, 0, rest);
+        home(rest);
       }
       track();
     };

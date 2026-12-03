@@ -1,4 +1,5 @@
 'use client';
+import { DigitRoll } from '../../ui/DigitRoll';
 import { HowStatsCountLink, StatTerm } from '../../ui/StatTerm';
 
 import { AlertTriangle, ChartColumn, Medal } from 'lucide-react';
@@ -333,7 +334,8 @@ function TeamScoringCard({ data, days, onOpen }: { data: ChTeamStats; days: Read
       <div className="ch-shs-tscore">
         <div className="ch-shs-figs">
           <div className="ch-shs-figline">
-            <span className="ch-shs-fig">{f ? figureValue(f) : <NoData />}</span>
+            {/* W12: the team scoring average, a named hero figure, rolls its changed digits on a new window (ui/DigitRoll). */}
+            <span className="ch-shs-fig">{f ? <DigitRoll value={figureValue(f)} /> : <NoData />}</span>
             {par && <span className="ch-shs-fig-sub">{par}</span>}
           </div>
           <div className="ch-shs-delta">

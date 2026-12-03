@@ -2,7 +2,10 @@
 
 import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Pencil, Plane, Plus } from 'lucide-react';
 import Link from 'next/link';
-import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useChangedValue } from '../../lib/changed-value';
+import { CH_DUR_MS, CH_EASE_IOS_CSS } from '../../lib/motion';
+import { chMotionModeNow, useChReducedMotion } from '../../lib/reduced-motion';
 import type { ChHubAnnouncement, ChHubFile, ChHubLedgerRow, ChHubRsvp, ChHubTask, ChHubTrip, ChRsvp, ChTeamHub } from '../../data/hub';
 import type { ChHubTab } from '../../lib/hub-tabs';
 import { initials } from '../../lib/format';
@@ -414,15 +417,44 @@ function ReplyState({ mine }: { mine: ChRsvp }) {
   );
 }
 
+/**
+ * The reply tally glides to new counts (motion audit 2026-12-03, lane 4): the segments take their new widths in layout at
+ * once, then each is drawn from where it stood (translateX and scaleX from the left edge; plain colour, so nothing
+ * stretches) to its place, over the base beat on the iOS curve. A segment that appears grows from nothing at its place.
+ * Only on a real change after mount (useChangedValue); Reduce Motion and Animations off show the new tally at once.
+ */
+function useMeterGlide(track: RefObject<HTMLSpanElement | null>, key: string) {
+  const { seq } = useChangedValue(key);
+  const reduced = useChReducedMotion();
+  const last = useRef(new Map<string, { x: number; w: number }>());
+  useLayoutEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const before = last.current;
+    const now = new Map<string, { x: number; w: number }>();
+    for (const seg of el.querySelectorAll<HTMLElement>('[data-k]')) now.set(seg.dataset.k!, { x: seg.offsetLeft, w: seg.offsetWidth });
+    last.current = now;
+    if (seq === 0 || reduced || chMotionModeNow() !== 'full') return;
+    for (const seg of el.querySelectorAll<HTMLElement>('[data-k]')) {
+      const to = now.get(seg.dataset.k!)!;
+      const from = before.get(seg.dataset.k!) ?? { x: to.x, w: 0 };
+      if (!to.w || typeof seg.animate !== 'function' || (from.x === to.x && from.w === to.w)) continue;
+      seg.animate([{ transform: `translateX(${from.x - to.x}px) scaleX(${from.w / to.w})` }, { transform: 'none' }], { duration: CH_DUR_MS.base, easing: CH_EASE_IOS_CSS });
+    }
+  }, [seq, key, reduced, track]);
+}
+
 function ReplyMeter({ c }: { c: { going: number; maybe: number; no: number; none: number } }) {
   const all = c.going + c.maybe + c.no + c.none;
   const said = all - c.none;
+  const track = useRef<HTMLSpanElement>(null);
+  useMeterGlide(track, `${c.going}|${c.maybe}|${c.no}|${c.none}`);
   return (
     <span className="ch-hw-meter" title={repliesLine(c, false)}>
       {all > 0 && (
-        <span className="ch-hw-meter__t" aria-hidden="true">
-          {(['going', 'maybe', 'no'] as const).map((k) => (c[k] ? <i key={k} className={`is-${k}`} style={{ flex: c[k] }} /> : null))}
-          {c.none > 0 && <i className="is-none" style={{ flex: c.none }} />}
+        <span ref={track} className="ch-hw-meter__t" aria-hidden="true">
+          {(['going', 'maybe', 'no'] as const).map((k) => (c[k] ? <i key={k} data-k={k} className={`is-${k}`} style={{ flex: c[k] }} /> : null))}
+          {c.none > 0 && <i data-k="none" className="is-none" style={{ flex: c.none }} />}
         </span>
       )}
       <span className={'ch-hw-meter__k ch-num' + (c.none > 0 ? ' is-warn' : '')}>

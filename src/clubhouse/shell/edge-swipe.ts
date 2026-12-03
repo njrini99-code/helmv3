@@ -47,17 +47,29 @@ export const CH_EDGE_ENTRY_SETTLE_MS = 480;
 /** The shortest a released swipe's finish runs, as a share of the reveal beat (MOTION-AND-VISUAL 3.3): 182 ms. */
 export const CH_SWIPE_FINISH_FLOOR = 0.35;
 
+/** The iOS curve's starting slope (0.72 / 0.32): it leaves at 2.25 times its average speed. */
+const IOS_START_SLOPE = CH_EASE_IOS[1] / CH_EASE_IOS[0];
+
 /**
- * A released back swipe's finish (MOTION-AND-VISUAL 3.3): from where the finger let go, over 520 ms times the share of
- * the way still to go (`left`, 0 to 1), never under 35% of it, on the iOS curve. A commit's way is what is left to the
- * right edge; a cancel's is the way home, on the same curve. The finger's speed decides commit or cancel and nothing
- * more: above the floor the finish averages the width per 520 ms (0.75 px/ms on a 390 px phone) and the iOS curve
- * leaves at 2.25 times that, about 1.7 px/ms, so a page let go at a flick's 0.7 px/ms does not slow as it is handed
- * over. Only a page let go within 35% of its end starts slower, over the floor's 182 ms.
+ * A released back swipe's finish (MOTION-AND-VISUAL 3.3): from where the finger let go, over at most 520 ms times the
+ * share of the way still to go (`left`, 0 to 1), never under 35% of 520, on the iOS curve. A commit's way is what is left
+ * to the right edge; a cancel's is the way home, on the same curve. Above the floor the finish averages the width per
+ * 520 ms (0.75 px/ms on a 390 px phone) and the iOS curve leaves at 2.25 times that, about 1.7 px/ms, so a page let go at
+ * a flick's 0.7 px/ms does not slow as it is handed over.
+ *
+ * The release speed is handed to the settle (motion audit 2026-12-03, B2; research synthesis section 1, "release keeps
+ * the finger's speed"): given `speed`, the finger's px/ms toward where the page is going, and the page's `width`, a
+ * finger faster than that start shortens the finish to 2.25 x the way left / speed, so the curve leaves at the finger's
+ * own speed rather than slower; never under the floor's 182 ms, never longer than the share's. Without them, or for a
+ * finger moving away, it is the share's length alone. Only a page let go within 35% of its end starts slower.
  */
-export function swipeFinish(left: number): { ms: number; easing: string; ease: (p: number) => number } {
+export function swipeFinish(left: number, { speed = 0, width = 0 }: { speed?: number; width?: number } = {}): { ms: number; easing: string; ease: (p: number) => number } {
   const share = Math.max(CH_SWIPE_FINISH_FLOOR, Math.min(1, Number.isFinite(left) ? left : 1));
-  return { ms: Math.round(CH_DUR_MS.reveal * share), easing: CH_EASE_IOS_CSS, ease: chBezier(CH_EASE_IOS) };
+  const most = CH_DUR_MS.reveal * share;
+  const floor = CH_DUR_MS.reveal * CH_SWIPE_FINISH_FLOOR;
+  const way = Math.max(0, Math.min(1, Number.isFinite(left) ? left : 1)) * (Number.isFinite(width) ? width : 0);
+  const matched = speed > 0 && way > 0 && Number.isFinite(speed) ? Math.max(floor, (IOS_START_SLOPE * way) / speed) : most;
+  return { ms: Math.round(Math.min(most, matched)), easing: CH_EASE_IOS_CSS, ease: chBezier(CH_EASE_IOS) };
 }
 
 export type EdgePhase = 'idle' | 'pending' | 'dragging' | 'refused';

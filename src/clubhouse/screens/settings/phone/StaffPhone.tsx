@@ -5,6 +5,7 @@ import { DECLINE_NOTE, distinctStaffTitle, pendingCoachName, staffInviteNote, st
 import { useCoachingStaff, useStaffInvite } from '../hooks';
 import { ActionSheet } from './sheets';
 import { ActionRow, Group, PickerRow } from './ui';
+import { ListPresence, PresenceRow } from '../../../ui/ListPresence';
 
 /**
  * The coaching staff on the phone's Team (coach): the staff, the assistants waiting to be approved, and invites, over
@@ -42,8 +43,10 @@ export function StaffPhone({ coachId, writes }: { coachId: string | null; writes
       ) : (
         requests.length > 0 && (
           <Group title={`Assistant coach requests · ${requests.length}`} note="These people signed up with your program and chose assistant coach. They can see nothing until you approve them.">
+            {/* F3 / L1: a request approved or declined leaves in place and the rows close up. */}
+            <ListPresence>
             {requests.map((c) => (
-              <div key={c.coachId} className={'ch-setm-row is-info' + (c.fullName?.trim() && c.email ? ' has-help' : '')}>
+              <PresenceRow as="div" key={c.coachId} className={'ch-setm-row is-info' + (c.fullName?.trim() && c.email ? ' has-help' : '')}>
                 <span className="ch-setm-row__l">{pendingCoachName(c)}</span>
                 <button data-ctl="CTL-P008-079" type="button" className="ch-setm-link is-quiet" disabled={deciding} onClick={() => setDeclining(c)}>
                   {staff.decline.pending && staff.busyId === c.coachId ? 'Declining…' : 'Decline'}
@@ -52,8 +55,9 @@ export function StaffPhone({ coachId, writes }: { coachId: string | null; writes
                   {staff.approve.pending && staff.busyId === c.coachId ? 'Approving…' : 'Approve'}
                 </button>
                 {c.fullName?.trim() && c.email && <span className="ch-setm-help">{c.email}</span>}
-              </div>
+              </PresenceRow>
             ))}
+            </ListPresence>
           </Group>
         )
       )}

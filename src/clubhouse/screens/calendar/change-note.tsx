@@ -10,7 +10,7 @@ import { WasValue } from '../../ui/WasValue';
 import { haptic } from '../../lib/haptics';
 import { restyleClock } from '../../lib/clock-format';
 import type { ChClock } from '../../lib/clock-cookie';
-import { CH_DUR, CH_EASE } from '../../lib/motion';
+import { CH_DUR, CH_EASE_IOS_CSS } from '../../lib/motion';
 import { useChReducedMotion } from '../../lib/reduced-motion';
 import { useMark, useMarkReader } from '../../lib/use-change-marks';
 import { useChClock } from '../../lib/use-clock';
@@ -189,7 +189,7 @@ export function ChangeNote({ e, coach = false }: { e: Pick<ChCalEvent, 'change' 
     below.forEach((n, i) => {
       const dy = tops[i]! - n.getBoundingClientRect().top;
       if (Math.abs(dy) < 0.5 || typeof n.animate !== 'function') return;
-      n.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: CH_DUR.base * 1000, easing: `cubic-bezier(${CH_EASE.join(',')})` });
+      n.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: CH_DUR.base * 1000, easing: CH_EASE_IOS_CSS });
     });
   };
 

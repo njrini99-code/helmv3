@@ -4,13 +4,14 @@ import { ChartColumn, Flag, MessageSquare, Radio } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { messagesPrefillHref } from '../screens/messages/prefill';
 import { firstName } from '../lib/names';
+import { useChangedValue } from '../lib/changed-value';
 import { useHydrated } from '../lib/use-hydrated';
 import { rebuiltHref } from '../shell/nav';
 import { PeekTarget, type PeekAction } from '../ui/Peek';
 import { HoleBeads, useRing } from './HoleBeads';
 import { LIVE_COPY, LIVE_ROUTE } from './copy';
 import { MomentumLine } from './MomentumLine';
-import { laneAria, laneFreshness, laneSubline, nextHole, thruText, toParText, type LaneFreshness, type LiveLane } from './model';
+import { laneAria, laneFreshness, laneSubline, nextHole, thruText, toParText, updatedAgo, type LaneFreshness, type LiveLane } from './model';
 import type { LaneChange } from './use-live-rounds';
 
 /**
@@ -38,14 +39,19 @@ export interface PlayerLaneProps {
   rowAttr?: boolean;
 }
 
-/** What the sub line says: the lane's freshness when it is not fresh, else where the player is. */
-function subFor(lane: LiveLane, f: LaneFreshness, hours: '12' | '24'): { code: string; text: string; tone: 'info' | 'warn' | 'quiet' } {
+/**
+ * What the sub line says: the lane's freshness when it is not fresh, else where the player is and, once the clock is known,
+ * how long since the lane was heard (W6: "… · updated 2 min ago"; the thru column beside it says how far they are).
+ */
+function subFor(lane: LiveLane, f: LaneFreshness, hours: '12' | '24', at: number | null): { code: string; text: string; tone: 'info' | 'warn' | 'quiet' } {
   if (f.kind === 'stopped') return { code: 'CH-16674', text: LIVE_COPY.stopped(f.thru), tone: 'quiet' };
   if (lane.phase === 'finished') return { code: 'CH-16675', text: LIVE_COPY.finishedNotPosted, tone: 'info' };
   if (f.kind === 'stale') return { code: 'CH-16672', text: LIVE_COPY.lastUpdate(f.minutes), tone: 'warn' };
   if (f.kind === 'quiet') return { code: 'CH-16673', text: LIVE_COPY.noUpdateSince(f.since, hours), tone: 'quiet' };
   const s = laneSubline(lane);
-  return { code: s.code, text: s.text, tone: 'info' };
+  const heard = Date.parse(lane.heardAt);
+  const ago = at != null && lane.phase === 'on_course' && Number.isFinite(heard) ? updatedAgo(at - heard) : null;
+  return { code: s.code, text: ago ? (s.text ? `${s.text} · ${ago}` : ago[0]!.toUpperCase() + ago.slice(1)) : s.text, tone: 'info' };
 }
 
 export function PlayerLane({ lane, density, now, hours, change, reduced, selected = false, onOpen, actions = false, rowAttr = true }: PlayerLaneProps) {
@@ -54,7 +60,7 @@ export function PlayerLane({ lane, density, now, hours, change, reduced, selecte
   const hydrated = useHydrated();
   const at = hydrated ? now : null;
   const f: LaneFreshness = at == null ? { kind: 'fresh' } : laneFreshness(lane, at);
-  const sub = subFor(lane, f, hours);
+  const sub = subFor(lane, f, hours, at);
   const ring = useRing(reduced ? change?.n : undefined);
   const under = lane.toPar != null && lane.toPar < 0;
   const posted = lane.phase === 'posted';
@@ -62,10 +68,14 @@ export function PlayerLane({ lane, density, now, hours, change, reduced, selecte
   const thru = stopped ? 'Stopped' : posted ? (lane.strokes != null ? String(lane.strokes) : 'Posted') : thruText(lane);
   const label = laneAria(lane, at ?? Date.parse(lane.heardAt), hours);
   const wash = !reduced && change?.wash ? change.wash : undefined;
+  // W6 (motion audit 2026-12-03): a new score on this lane after mount beats the player's disc twice, then it rests
+  // (`.ch-pulse`, still under Reduce Motion). A new key per score lets the next one beat again; first paint never does.
+  const { seq: beat } = useChangedValue(change?.n ?? 0, { equals: (was, next) => next <= was });
+  const pulse = beat > 0 && change != null;
 
   const body: ReactNode = (
     <>
-      <span className="ch-lv-disc" aria-hidden="true">
+      <span key={pulse ? `disc-${beat}` : 'disc'} className={'ch-lv-disc' + (pulse ? ' ch-pulse ch-pulse--twice' : '')} aria-hidden="true">
         {lane.initials}
       </span>
       <span className="ch-lv-id">

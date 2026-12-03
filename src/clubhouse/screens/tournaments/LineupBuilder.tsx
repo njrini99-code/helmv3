@@ -41,6 +41,7 @@ import { TourChip, TourCrumb, TourFailed, TourHead, TourLoading, TourMain, TourP
 import { useTourPaths } from './paths';
 import type { ChTourCandidate, ChTourLineupData, ChTourPlayer, LineupBuilderProps } from './types';
 import '../../styles/tournaments-lineup.css';
+import { useChangedWash } from './use-changed-wash';
 
 const TITLE_ID = 'ch-tour-lineup-title';
 const EMPTY = '';
@@ -160,10 +161,14 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
   const published = data.lineup.status === 'published' || data.lineup.status === 'scheduled';
   // Saved since the last publish (or changed on screen): players still see the published lineup until this goes out.
   const pending = dirty || !!data.lineup.unpublished;
+  const statusWashed = useChangedWash(data.lineup.status);
 
   const meta = (
     <div className="ch-tour-lu-meta">
-      <TourChip tone={data.lineup.status === 'published' ? 'ok' : undefined}>{STATUS_WORDS[data.lineup.status]}</TourChip>
+      {/* L6 (motion audit 2026-12-03): a publish (or lock) lands on the status chip with the changed-wash. */}
+      <span className={'ch-tour-washable' + (statusWashed ? ' ch-tour-changed' : '')}>
+        <TourChip tone={data.lineup.status === 'published' ? 'ok' : undefined}>{STATUS_WORDS[data.lineup.status]}</TourChip>
+      </span>
       <TourChip>
         <span className="ch-num">{set}</span> of <span className="ch-num">{of}</span> set
       </TourChip>

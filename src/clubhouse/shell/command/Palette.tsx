@@ -67,7 +67,9 @@ export function Palette({
   keyword: number;
 }) {
   return (
-    <Modal open={open} onClose={onClose} title="Search Clubhouse" width={580} initialFocus=".ch-cmd-input" pop="quick">
+    // Opens within 100ms, its panel from .98 and its dim with it, and closes over 110ms (`pop="palette"`); the field and
+    // rows never move, and focus stays in the field. The ch-cmd- classes name what moves for the motion gate.
+    <Modal open={open} onClose={onClose} title="Search Clubhouse" width={580} initialFocus=".ch-cmd-input" pop="palette" className="ch-cmd-dialog" panelClassName="ch-cmd-panel">
       <PaletteBody key={keyword} onClose={onClose} role={role} features={features} pathname={pathname} people={people} peopleState={peopleState} events={events} recent={recent} />
     </Modal>
   );

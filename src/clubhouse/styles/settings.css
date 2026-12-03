@@ -1423,7 +1423,6 @@
     box-shadow: var(--ch-elevation-overlay);
     cursor: grabbing;
     transition:
-      box-shadow var(--ch-dur-release) var(--ch-ease-out),
       background-color var(--ch-dur-release) var(--ch-ease-out);
   }
   .ch-setm-rank-lift .is-settling > .ch-setm-rank__i.is-lifted {

@@ -12,6 +12,7 @@ import { TrustChip } from '../../ui/TrustChip';
 import { useHScroll, useKeepInView } from '../../ui/use-hscroll';
 import { haptic } from '../../lib/haptics';
 import { useChReducedMotion } from '../../lib/reduced-motion';
+import { useSlidePlate } from '../../lib/slide-plate';
 import { tabListKeys } from '../../lib/tabs';
 import { useRefresh } from '../../lib/use-refresh';
 import { deskRows, roundSets, type DeskRow, type HoleCardRow } from './desk-model';
@@ -368,7 +369,11 @@ function DeskTabs({ tabs, tab, onPick, reviewCount }: { tabs: readonly ChTourDes
   const keys = tabListKeys(tabs, tab, onPick, (t) => `ch-tour-desk-tab-${t}`);
   const row = useRef<HTMLDivElement>(null);
   const edges = useHScroll<HTMLDivElement>(row);
-  useKeepInView(row, '[aria-selected="true"]', tab, useChReducedMotion());
+  const reduced = useChReducedMotion();
+  useKeepInView(row, '[aria-selected="true"]', tab, reduced);
+  // L2 (motion audit 2026-12-03): the underline slides from the tab it left to the one chosen (base beat, iOS curve);
+  // under Reduce Motion it fades in at its new place.
+  useSlidePlate(row, '[aria-selected="true"] > .ch-tour-desk-tabs__bar', tab, { reduced, tween: 'thumb' });
   return (
     <div ref={edges} className="ch-hscroll ch-tour-desk-tabs" role="tablist" aria-label="Event sections">
       {tabs.map((t) => (

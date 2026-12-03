@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { chAfterArrival } from '../../lib/nav-motion';
 import { chReport } from '../../lib/track';
 import { useToast } from '../../ui/Toast';
 import { PIN_LIMIT, readPinned, usePinned, withPin, writePinned, type ChPins } from './pinned';
@@ -210,7 +211,9 @@ export function useConversationPins(viewer: string, team: string, convIds: reado
     const key = `${viewer}:${team}`;
     if (!enabled || !inboxReady || server == null || probedFor.current !== key || importedFor.current === key) return;
     importedFor.current = key;
-    void runImport(server);
+    // The import writes this device's pins to the server and changes nothing on screen: it waits for the inbox to land
+    // (chAfterArrival, motion audit S2/B4). It is not cancelled with the effect: it is marked as started, so it must run.
+    chAfterArrival(() => void runImport(server));
   }, [enabled, inboxReady, runImport, server, team, viewer]);
 
   const toggle = useCallback(

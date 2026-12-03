@@ -1,16 +1,18 @@
 'use client';
 
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react';
-import { CH_EASE, CH_FADE_MS } from '../../lib/motion';
+import { CH_EASE_IOS_CSS, CH_EASE_OUT, CH_FADE_MS, CH_MARKS_MS } from '../../lib/motion';
 import { useChMotionMode } from '../../lib/reduced-motion';
 
-const EASE = `cubic-bezier(${CH_EASE.join(', ')})`;
-/** classes-roster-home 07 M-CRH-27. */
-const FLIP_MS = 360;
+/** The rows travel on the iOS curve (motion audit 2026-12-03, F7); the reduced-motion crossfade fades on ease-out. */
+const EASE = CH_EASE_IOS_CSS;
+const FADE_EASE = `cubic-bezier(${CH_EASE_OUT.join(', ')})`;
+/** classes-roster-home 07 M-CRH-27: the marks beat, from the token (was a literal 360). */
+const FLIP_MS = CH_MARKS_MS;
 
 /**
  * The sort reorder (07 M-CRH-27): `capture()` reads each row's place on screen as the sort is chosen, so a second sort mid-flight
- * starts from where the rows are, and after the commit each moved row slides from there on the ease, all together. Reduced motion: the
+ * starts from where the rows are, and after the commit each moved row slides from there on the iOS curve over the marks beat, all together. Reduced motion: the
  * list crossfades over `CH_FADE_MS`, nothing travels. Animations off: nothing. A refresh never captures, so it never moves a row.
  */
 export function useFlipRows(list: RefObject<HTMLElement | null>, order: string) {
@@ -28,7 +30,7 @@ export function useFlipRows(list: RefObject<HTMLElement | null>, order: string) 
     first.current = null;
     if (!from || mode === 'off') return;
     if (mode === 'fade') {
-      list.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: CH_FADE_MS, easing: EASE });
+      list.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: CH_FADE_MS, easing: FADE_EASE });
       return;
     }
     for (const el of rows()) {

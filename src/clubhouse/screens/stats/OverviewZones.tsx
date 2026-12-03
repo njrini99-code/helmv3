@@ -154,7 +154,8 @@ export function OverviewZones({ data, coach, ribbon, onOpenLeg }: { data: ChPlay
         }
         read={
           <>
-            <Big value={sg == null ? NO_DATA : formatSigned(sg)} tone={changeVerdict(sg)} />
+            {/* W12: the player's SG total is a named hero figure and rolls its changed digits; keyed by player, so another player shows still. */}
+            <Big key={data.id} roll={sg != null} value={sg == null ? NO_DATA : formatSigned(sg)} tone={changeVerdict(sg)} />
             <div className="ch-znlines">
               {sgTeam != null && sg != null && (
                 <span>

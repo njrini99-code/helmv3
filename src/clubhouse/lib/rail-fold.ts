@@ -11,6 +11,14 @@
  * `data-ch-rail-moving` is on `.ch-app` and `afterRailMove` holds those reads back; they run once, at the size the page
  * settles on. With no width transition the sidebar's computed duration is 0, so the fold settles on the next task.
  *
+ * No FLIP of the page (motion audit 2026-12-03, Lane 5, looked at and left): the canvas is the ivory card whose own left
+ * edge is the sidebar's, so translating only the content glides it inside a card whose edge has already jumped, and
+ * translating the card opens a gap of the fold's width at its right edge on the way in. A transform on `#ch-content`
+ * also makes it the containing block of every `position: fixed` element a page draws inside it (the Stats updating
+ * pill, the rounds compare bar, the Team board's inspector, rect-anchored popovers), which would jump for the length of
+ * the glide, and the sticky glass top bar would either disagree with the content or repaint its blur on every frame.
+ * Only a width animation makes the edge continuous, and that is the per-frame re-layout MOT-11 removed.
+ *
  * The fold ends when the sidebar's width transition ends, or when its own duration has passed (a transition that was
  * cut short, or never ran with reduced motion or Animations off, fires no transitionend). The width path stays so a
  * sidebar given a width transition again is still waited out.

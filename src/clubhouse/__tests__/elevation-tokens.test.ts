@@ -104,7 +104,8 @@ describe('elevation tokens (B4)', () => {
   /** Row 40: a surface on the green or ink casts a tinted drop from the tokens, not a hand-set one. */
   it.each([
     ['classes.css', ".ch-cl-daypick button[aria-pressed='true']", 'green-1'],
-    ['hub.css', ".ch-hb-rsvp__a button[aria-checked='true']", 'green-1'],
+    // The chosen reply's fill is a plate that slides between answers (motion audit 2026-12-03, L2); the drop is on it.
+    ['hub.css', '.ch-hb-rsvp__plate', 'green-1'],
     ['rounds-track.css', '.ch-rt-hno', 'green-3'],
     ['ui.css', '.ch-toast', 'ink'],
     ['stats.css', '.ch-st-updating', 'ink'],
@@ -141,7 +142,7 @@ const RAW_SHADOW: Record<string, number> = {
   'styles/rounds-track.css': 15,
   'styles/rounds.css': 19,
   'styles/settings.css': 3,
-  'styles/shell.css': 16,
+  'styles/shell.css': 14,
   'styles/stats.css': 30,
   'styles/ui.css': 15,
 };

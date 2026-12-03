@@ -50,7 +50,8 @@ export function DiscardRoundModal({ roundId, playerId, label, open, onClose }: {
             router.refresh();
             return;
           }
-          haptic('success');
+          // A confirmed destructive action: the warning (the haptic map), not success.
+          haptic('warning');
           onClose();
           router.refresh();
         }}

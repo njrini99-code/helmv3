@@ -16,7 +16,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { haptic, hapticScrub } from '../../lib/haptics';
-import { chSpringCurve, CH_DUR, CH_EASE } from '../../lib/motion';
+import { chSpringCurve, CH_DUR, CH_EASE_IOS_CSS } from '../../lib/motion';
 import { chSupportsLinear } from '../../lib/sheet-drag';
 import { claimTouch, releaseTouch, touchClaim } from '../../lib/touch-claim';
 import { isOffline } from '../../lib/use-action';
@@ -48,7 +48,7 @@ const SIDE_GIVE_PX = 12;
 
 const sideGive = (dx: number) => Math.sign(dx) * SIDE_GIVE_PX * (1 - 1 / (Math.abs(dx) / 40 + 1));
 
-const easingOf = (curve: { linear: string }) => (chSupportsLinear() ? curve.linear : `cubic-bezier(${CH_EASE.join(',')})`);
+const easingOf = (curve: { linear: string }) => (chSupportsLinear() ? curve.linear : CH_EASE_IOS_CSS);
 
 /** Each `[data-ev-id]` element's rect under `root`, by event id (the first one wins). */
 export function rectsOf(root: ParentNode | null | undefined, selector: string): Map<string, DOMRect> {
@@ -540,7 +540,7 @@ export function DayTimeline({
     const el = dayEl.current;
     if (!el || was === day || reduced || typeof el.animate !== 'function') return;
     const dir = day > was ? 1 : -1;
-    el.animate([{ transform: `translateX(${12 * dir}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: CH_DUR.base * 1000, easing: `cubic-bezier(${CH_EASE.join(',')})` });
+    el.animate([{ transform: `translateX(${12 * dir}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: CH_DUR.base * 1000, easing: CH_EASE_IOS_CSS });
   }, [day, reduced]);
   // M4: the landing slot springs to each new quarter on settle; a CSS transition retargets from where it is.
   const slotCurve = drag && !reduced ? chSpringCurve('settle') : null;
