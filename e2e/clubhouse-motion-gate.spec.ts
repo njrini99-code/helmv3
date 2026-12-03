@@ -4,7 +4,7 @@ import path from 'node:path';
 import { GATE_SCREENS } from './clubhouse-gate/screens';
 import { MOTION_KNOWN } from './clubhouse-gate/motion-known';
 import { INTERRUPT_SAMPLER, judgeInterrupt, type InterruptRow } from './clubhouse-gate/interrupt';
-import { judgeIdle, judgeMotion, motionTokens, type IdleRow, type MotionRow } from './clubhouse-gate/motion';
+import { judgeIdle, judgeMotion, motionTokens, namedBeats, type IdleRow, type MotionRow, type NamedBeat } from './clubhouse-gate/motion';
 
 /**
  * The motion gate: what actually animates on each gate screen in WebKit at phone width (tier W), read from the browser's
@@ -12,7 +12,9 @@ import { judgeIdle, judgeMotion, motionTokens, type IdleRow, type MotionRow } fr
  * `.claude/rules/clubhouse.md`):
  *   - layout:    nothing animates a layout property (width, height, top, margin, padding, font-size, gap, ...);
  *   - token:     every finite animation runs for one of the six vocabulary durations (3.2: press 110, quick 180, base 260,
- *                release 280, marks 360, reveal 520);
+ *                release 280, marks 360, reveal 520), a named beat on its own element (the tap-Back pop 312 on the page
+ *                transition, the palette 100 on .ch-cmd, the pulse 390 on .ch-pulse), or a settle (the iOS curve, 200 to
+ *                520 ms: chSpringCurve on WebKit before 27.3);
  *   - first-paint: a screen opening paints at once: no finite animation other than the whole-page crossfade, and no
  *                stagger (a delayed entrance) on first paint (Q-153, "no routine staggers");
  *   - reduced:   under Reduce Motion every travel is a 180 ms opacity fade (MOTION-AND-VISUAL 3.11): on first paint nothing
@@ -56,7 +58,11 @@ function recorder() {
       const named = a as Animation & { animationName?: string; transitionProperty?: string };
       let props = [...new Set(frames.flatMap((f) => Object.keys(f)))].filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p));
       if (!props.length && named.transitionProperty) props = [named.transitionProperty];
+      // A CSS keyframe animation's effect timing is linear; its curve is on the keyframes.
+      const ownEase = (effect?.getTiming?.().easing as string | undefined) ?? 'linear';
+      const easing = ownEase !== 'linear' ? ownEase : (frames.find((f) => f.easing && f.easing !== 'linear')?.easing ?? 'linear');
       w.__chMotion.push({
+        easing,
         at: Math.round(performance.now() - t0),
         kind: a.constructor.name,
         name: named.animationName || named.transitionProperty || a.id || '',
@@ -94,7 +100,10 @@ async function watch(page: Page, ms: number, act: () => Promise<void>): Promise<
         if (!props.length && named.transitionProperty) props = [named.transitionProperty];
         const el = effect?.target as Element | null;
         const cls = el ? (el.getAttribute('class') || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((c) => `.${c}`).join('') : '';
+        const ownEase = (effect?.getTiming?.().easing as string | undefined) ?? 'linear';
+        const easing = ownEase !== 'linear' ? ownEase : (frames.find((f) => f.easing && f.easing !== 'linear')?.easing ?? 'linear');
         w.__chWatch.rows.push({
+          easing,
           at: Math.round(performance.now() - w.__chWatch.t0), kind: a.constructor.name, name: named.animationName || named.transitionProperty || a.id || '',
           props: props.map((p) => p.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)),
           duration: typeof timing.duration === 'number' ? Math.round(timing.duration) : null, delay: Math.round(Number(timing.delay ?? 0)),
@@ -173,8 +182,11 @@ function expectKnown(key: string, breaks: string[]) {
 }
 
 let tokens: Set<number>;
+let beats: NamedBeat[];
 test.beforeAll(async () => {
-  tokens = motionTokens(await readFile(path.resolve('src/clubhouse/styles/tokens.css'), 'utf8'));
+  const css = await readFile(path.resolve('src/clubhouse/styles/tokens.css'), 'utf8');
+  tokens = motionTokens(css);
+  beats = namedBeats(css);
 });
 
 for (const reduced of [false, true]) {
@@ -189,7 +201,7 @@ for (const reduced of [false, true]) {
         }
         const key = `${screen.id}|${reduced ? 'reduce' : 'motion'}`;
         const idle = judgeIdle(await idleRows(page));
-        expectKnown(key, [...judgeMotion(rows, { reduced, tokens }), ...idle].sort());
+        expectKnown(key, [...judgeMotion(rows, { reduced, tokens, beats }), ...idle].sort());
       });
     }
 
@@ -201,7 +213,7 @@ for (const reduced of [false, true]) {
       if (!(await choice.count())) test.skip(true, 'the player Stats fixture has no Last 5 choice');
       const rows = await watch(page, 1200, () => choice.click());
       if (process.env.CH_MOTION_REPORT) await appendFile(process.env.CH_MOTION_REPORT, `${JSON.stringify({ screen: 'stats-window', reduced, rows })}\n`);
-      expectKnown(`stats-window|${reduced ? 'reduce' : 'motion'}`, judgeMotion(rows, { reduced, tokens, phase: 'interaction' }));
+      expectKnown(`stats-window|${reduced ? 'reduce' : 'motion'}`, judgeMotion(rows, { reduced, tokens, beats, phase: 'interaction' }));
     });
 
     // The popups, opened the way a person opens them (the button), each in a fresh lab so nothing is mid-exit.
@@ -217,7 +229,7 @@ for (const reduced of [false, true]) {
         // Opening a popup must move something when motion is allowed; an empty list would mean the recorder saw nothing.
         if (!reduced) expect(rows.length, `${kind} opened with no animation recorded`).toBeGreaterThan(0);
         const key = `popup-${kind}|${reduced ? 'reduce' : 'motion'}`;
-        expectKnown(key, judgeMotion(rows, { reduced, tokens, phase: 'interaction' }));
+        expectKnown(key, judgeMotion(rows, { reduced, tokens, beats, phase: 'interaction' }));
       });
     }
   });

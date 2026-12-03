@@ -62,6 +62,8 @@ section 8).
 - Lane 4 (lists): `Menu` select-per-row, the calendar editor's `warning` that
   should be `error`, `ScoreEntry`'s missing `success`.
 - Lane 5 (desktop): the palette over `CH_PALETTE_MS` / `--ch-dur-palette`.
-- The e2e motion judge's token set (`e2e/clubhouse-gate/motion.ts` VOCABULARY)
-  knows only the six beats: a 312 ms pop, a 100 ms palette or a 390 ms pulse
-  seen on a gate screen would read as off-token until it learns them.
+- The e2e motion judge (`e2e/clubhouse-gate/motion.ts`) now knows the named beats
+  through `namedBeats(tokens.css)`, each only on its own element: the 312 ms pop on
+  the page transition, the 100 ms palette on `.ch-cmd*`, the 390 ms pulse on
+  `ch-pulse`. A settle (the iOS curve, 200 to 520 ms) passes anywhere; the gate now
+  records each animation's easing so it can tell.
