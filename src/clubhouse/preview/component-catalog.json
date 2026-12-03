@@ -12394,6 +12394,16 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/shell/AliasSkeleton.tsx",
+      "group": "shell",
+      "exports": [
+        "AliasSkeleton"
+      ],
+      "styles": [],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/shell/AskSheet.tsx",
       "group": "shell",
       "exports": [
@@ -12625,6 +12635,16 @@
       "group": "shell",
       "exports": [
         "DeepLinks"
+      ],
+      "styles": [],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/shell/DiscardRoundModal.tsx",
+      "group": "shell",
+      "exports": [
+        "DiscardRoundModal"
       ],
       "styles": [],
       "examples": [],
