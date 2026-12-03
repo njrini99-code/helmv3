@@ -17,7 +17,7 @@ import { useConvActions } from './ConvRow';
  * because a pinned person is not listed in Recent, so this is the one place to unpin them; VoiceOver and a keyboard get the
  * same menu from the button that appears when focused.
  *
- * MO-18 (motion 3 Dec 2026): the tile is a PresenceRow in the Pinned card's ListPresence, so a pinned conversation rises
+ * MO-18 (motion 3 Dec 2026, CH-7610): the tile is a PresenceRow in the Pinned card's ListPresence, so a pinned conversation rises
  * 8 px into Pinned over the base beat on the iOS curve in the same beat as its row shrinks out of Recent, and an unpinned
  * one (or a pin the server refused, which reverts) shrinks out while the faces beside it close up. Reduce Motion: it fades
  * over the quick beat; Animations off: at once.

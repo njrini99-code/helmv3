@@ -168,7 +168,7 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
       <TourWash on={data.lineup.status} className="ch-tour-wash--chip">
         <TourChip tone={data.lineup.status === 'published' ? 'ok' : undefined}>{STATUS_WORDS[data.lineup.status]}</TourChip>
       </TourWash>
-      {/* MO-10 (motion 3 Dec 2026): a player placed or taken out lands on the count with the changed-wash. */}
+      {/* MO-10 (motion 3 Dec 2026, CH-16690): a player placed or taken out lands on the count with the changed-wash. */}
       <TourWash on={`${set}/${of}`} className="ch-tour-wash--chip">
         <TourChip>
           <span className="ch-num">{set}</span> of <span className="ch-num">{of}</span> set

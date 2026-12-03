@@ -347,7 +347,7 @@ function TeamLine({ data }: { data: ChTourLiveSnapshot }) {
   const wash = useChangedWash(t.toPar);
   const need = data.event.format.counting;
   const live = t.kind === 'live';
-  // MO-14 (motion 3 Dec 2026): a score that changes who counts lands on "n of m counting in" too, washed with the score.
+  // MO-14 (motion 3 Dec 2026, CH-16691): a score that changes who counts lands on "n of m counting in" too, washed with the score.
   const countingWash = useChangedWash(live ? t.counting.length : null);
   return (
     <section className="ch-tour-live-team" aria-label="Team score" data-ch-live-team={t.kind}>

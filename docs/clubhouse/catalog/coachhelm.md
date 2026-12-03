@@ -241,6 +241,7 @@ in place.
 | CH-13602 | Hovering an insight row or a player | On desktop the row takes the Ledger row tint (quick) and a press deepens it (press), never a scale | `.ch-hl-row`, `.ch-hl-pl`, `--ch-ledger-row-press` | preview |
 | CH-13620 | Ask: Hide chats | The panel goes at once (inert) and Show chats and New chat move into the header; Show chats brings it back, fading in with its content sliding from the edge (its column never animates) | `History` | coachhelm-ask.test › CH-13620 |
 | CH-13621 | Ask: The phone drawer is dragged | A drag left past 80px closes it; a nudge of a few pixels leaves it open | `History` | coachhelm-ask.test › CH-13621 |
+| CH-13640 | Practice: Run, a block ends while the page is open (MO-8) | Now's name and times and the Then line hand over in place: the last block's copy fades out over the quick beat while the next rises 6 px over the base beat (`ui/Swap`, settle), and that block's row leaves Up next (it shrinks to .96 and fades over 180 ms while the rows below close up over 260 ms). It lands on the minute the block ends, not at the next 30 s tick. No haptic; a shift keeps the block, so its times change in place; the score keypad is never inside a swap. Under Reduce Motion both crossfade over 180 ms with nothing rising or closing up; instant with Animations off | `PlanRun` (`Swap` keyed on the block, `ListPresence`, `nextBoundary`) | plan-run-handoff.test › MO-8 |
 
 ## 137xx Haptics
 

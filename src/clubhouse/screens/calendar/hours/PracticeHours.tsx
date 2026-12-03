@@ -56,7 +56,7 @@ const noHoursLogged = (r: ChHoursRow) => r.total === 0 && r.days.every((d) => d.
 function DayCell({ day, flags, none }: { day: ChHoursRow['days'][number]; flags: ChHoursFlag[]; none: boolean }) {
   const warn = flags.some((f) => f.date === day.date && DAY_FLAGS.has(f.kind));
   const text = day.off && !none ? 'Off' : hoursCell(day.hours, day.unknown);
-  // MO-17 (motion 3 Dec 2026): a change that moves the day's figure or clears its warning lands on the cell with the wash.
+  // MO-17 (motion 3 Dec 2026, CH-6607): a change that moves the day's figure or clears its warning lands on the cell with the wash.
   const washed = useChangedWash(`${text}:${warn}`);
   return (
     <span role="cell" className={'r ch-num ch-hrs-td ch-hrs-wash' + (warn ? ' is-warn' : '') + (day.off ? ' is-off' : '') + (day.competition ? ' is-comp' : '')} data-changed={washed ? '' : undefined}>

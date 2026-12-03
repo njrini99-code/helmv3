@@ -328,9 +328,18 @@ Rules from `RULES.md` and the audit of 1 Dec 2026:
 
 ## 16 — Micro animation
 
-Status: N/A — no Practice row is minted in this category yet; see PAGE.md,
+Status: DEFINED
 
-"Rows the catalog does not have yet", for behaviour that has tests and no code
+Run's block handoff (MO-8, 3 Dec 2026): when a block ends, Now's name and times and the Then line swap in place through
+`ui/Swap` (settle, keyed on the block: the old copy fades over the quick beat, the next rises 6 px over the base beat),
+and the block's row leaves Up next through `ListPresence` (to .96 over 180 ms while the rows below close up over
+260 ms). A timer at the next boundary (`nextBoundary`: the start, a block's end or a group's next stop) lands it, and
+W11's done line, on time instead of at the next 30 s tick. No haptic. A shift keeps the block, so its new times change
+in place. The score keypad (RunScores) is never inside a swap, so typed digits never remount. On the last block the Then
+line goes with the block (nothing follows it), and Up next's last row gives way to "This is the last block." at once.
+Reduce Motion: both crossfade over 180 ms with nothing rising or closing up; Animations off: at once.
+
+- 131605 (CH-13640): Run, a block ends while the page is open
 
 ## 17 — Haptic
 

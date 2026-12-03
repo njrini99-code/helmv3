@@ -287,7 +287,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
           <div className="ch-prc-run__now" data-ch="run-live">
             <div className="ch-prc-run__what">
               <h2 className="ch-sr-only">Now</h2>
-              {/* MO-8 (motion 3 Dec 2026): when a block ends the next one rises into Now (ui/Swap, settle, keyed on the
+              {/* MO-8 (motion 3 Dec 2026, CH-13640): when a block ends the next one rises into Now (ui/Swap, settle, keyed on the
                   block): the old copy leaves over the quick beat and the new one rises 6 px over the base beat. A shift
                   keeps the block, so its new times change in place. No haptic. */}
               <Swap swapKey={block?.id ?? 'none'} className="ch-prc-run__swap">
