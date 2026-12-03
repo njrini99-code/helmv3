@@ -133,7 +133,7 @@
   white-space: nowrap;
 }
 .ch-pin-tbl tbody th {
-  font-weight: 400;
+  font-weight: var(--ch-fw-400);
 }
 .ch-pin-tbl__d {
   display: block;

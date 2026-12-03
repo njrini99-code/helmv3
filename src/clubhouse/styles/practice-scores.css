@@ -11,12 +11,14 @@
 }
 .ch-prc-score__what {
   margin: 0;
-  font: var(--ch-type-14);
+  font: var(--ch-type-callout);
+  font-weight: var(--ch-fw-400);
   letter-spacing: var(--ch-track-14);
   color: var(--ch-text-secondary);
 }
 .ch-prc-score__what b {
-  font: var(--ch-type-15-medium);
+  font: var(--ch-type-subhead);
+  font-weight: var(--ch-fw-500);
   letter-spacing: var(--ch-track-15);
   color: var(--ch-text-primary);
 }
@@ -41,11 +43,12 @@
   width: 88px;
   min-height: 48px;
   text-align: center;
-  font: var(--ch-type-28-strong);
+  font: var(--ch-type-display);
   letter-spacing: var(--ch-track-28);
 }
 .ch-prc-score__of {
-  font: var(--ch-type-16-medium);
+  font: var(--ch-type-headline);
+  font-weight: var(--ch-fw-500);
   letter-spacing: var(--ch-track-16);
   color: var(--ch-text-secondary);
 }
@@ -68,13 +71,13 @@
   min-height: 44px;
 }
 .ch-prc-score__ok {
-  font: var(--ch-type-14-medium);
+  font: var(--ch-type-callout);
   letter-spacing: var(--ch-track-14);
   color: var(--ch-accent-ink);
 }
 .ch-prc-score__title {
   margin: 0;
-  font: var(--ch-type-17-strong);
+  font: var(--ch-type-headline);
   letter-spacing: var(--ch-track-17);
   color: var(--ch-text-primary);
 }
@@ -89,7 +92,8 @@
 .ch-prc-score__last,
 .ch-prc-score__note {
   margin: 0;
-  font: var(--ch-type-13);
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-400);
   letter-spacing: var(--ch-track-13);
   color: var(--ch-text-secondary);
 }
@@ -115,7 +119,7 @@
   align-items: baseline;
   min-height: 44px;
   padding-block: var(--ch-space-3);
-  font: var(--ch-type-15);
+  font: var(--ch-type-subhead);
   letter-spacing: var(--ch-track-15);
   color: var(--ch-text-primary);
 }
@@ -123,12 +127,14 @@
   border-top: var(--ch-hairline-w) solid var(--ch-separator);
 }
 .ch-prc-score__list b {
-  font: var(--ch-type-15-strong);
+  font: var(--ch-type-subhead);
+  font-weight: var(--ch-fw-600);
   letter-spacing: var(--ch-track-15);
 }
 .ch-prc-score__list small {
   text-align: end;
-  font: var(--ch-type-13);
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-400);
   letter-spacing: var(--ch-track-13);
   color: var(--ch-text-secondary);
 }

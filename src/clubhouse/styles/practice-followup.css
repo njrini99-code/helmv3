@@ -15,13 +15,15 @@
 }
 .ch-prc-own__h h2 {
   margin: 0;
-  font: var(--ch-type-15-strong);
+  font: var(--ch-type-subhead);
+  font-weight: var(--ch-fw-600);
   letter-spacing: var(--ch-track-15);
   color: var(--ch-text-primary);
 }
 .ch-prc-own__h span,
 .ch-prc-fu__m {
-  font: var(--ch-type-13);
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-400);
   letter-spacing: var(--ch-track-13);
   color: var(--ch-text-secondary);
 }
@@ -43,7 +45,7 @@
 .ch-prc-own__list .ch-check {
   flex: 1;
   min-height: 44px;
-  font: var(--ch-type-15);
+  font: var(--ch-type-subhead);
   letter-spacing: var(--ch-track-15);
   color: var(--ch-text-primary);
 }
@@ -65,7 +67,7 @@
   gap: var(--ch-space-2);
   min-height: 44px;
   border-top: var(--ch-hairline-w) solid var(--ch-separator);
-  font: var(--ch-type-15);
+  font: var(--ch-type-subhead);
   letter-spacing: var(--ch-track-15);
   color: var(--ch-text-primary);
 }
@@ -74,7 +76,8 @@
 }
 .ch-prc-fu__lead {
   margin: 0;
-  font: var(--ch-type-14);
+  font: var(--ch-type-callout);
+  font-weight: var(--ch-fw-400);
   letter-spacing: var(--ch-track-14);
   color: var(--ch-text-secondary);
 }
@@ -100,12 +103,14 @@
 }
 .ch-prc-mk__h h3 {
   margin: 0;
-  font: var(--ch-type-15-strong);
+  font: var(--ch-type-subhead);
+  font-weight: var(--ch-fw-600);
   letter-spacing: var(--ch-track-15);
   color: var(--ch-text-primary);
 }
 .ch-prc-mk__k {
-  font: var(--ch-type-13-strong);
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-600);
   letter-spacing: var(--ch-track-13);
   color: var(--ch-accent-ink);
 }
@@ -126,12 +131,14 @@
   border-top: var(--ch-hairline-w) solid var(--ch-separator);
 }
 .ch-prc-mk__stops .pl {
-  font: var(--ch-type-15-medium);
+  font: var(--ch-type-subhead);
+  font-weight: var(--ch-fw-500);
   letter-spacing: var(--ch-track-15);
   color: var(--ch-text-primary);
 }
 .ch-prc-mk__stops .dr {
-  font: var(--ch-type-13);
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-400);
   letter-spacing: var(--ch-track-13);
   color: var(--ch-text-secondary);
 }
@@ -141,4 +148,12 @@
 }
 .ch-prc-mk.is-phone .ch-prc-mk__go {
   justify-self: stretch;
+}
+
+/* Forced colours drop shadows: the marking card keeps a visible edge (dsx-07). */
+@media (forced-colors: active) {
+  .ch-prc-mk__card {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
 }
