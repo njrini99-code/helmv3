@@ -335,19 +335,19 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/roster/RosterPhoneCrh.tsx`
 
-- CTL-P003-030 173 `PhoneIconAction` "Invite players" (onClick)
-- CTL-P003-031 188 `Button` "Try again" (button, onClick) CH-3201
-- CTL-P003-032 196 `Button` "Invite players" (button, onClick) CH-3301
-- CTL-P003-033 200 `Button` "Copy team code" (button, onClick) CH-3301
-- CTL-P003-034 302 `PhoneIconAction` "Player actions" (onClick)
-- CTL-P003-035 362 `Button` "Keep editing" (button, onClick)
-- CTL-P003-036 363 `Button` "Discard" (button, onClick)
-- CTL-P003-037 444 `button` "{label} {{|{|{…}}}|}" (button, onClick) CH-3806
-- CTL-P003-038 492 `button` "{n} join {pluralWord}: {who}" (button, onClick)
-- CTL-P003-039 542 `Button` "{Approving…|Approve all {n}}" (button, onClick)
-- CTL-P003-040 562 `Button` "Decline" (button, onClick)
-- CTL-P003-041 565 `Button` "Approve" (button, onClick)
-- CTL-P003-042 582 `Button` "Copy" (button, onClick)
+- CTL-P003-030 183 `PhoneIconAction` "Invite players" (onClick)
+- CTL-P003-031 198 `Button` "Try again" (button, onClick) CH-3201
+- CTL-P003-032 206 `Button` "Invite players" (button, onClick) CH-3301
+- CTL-P003-033 210 `Button` "Copy team code" (button, onClick) CH-3301
+- CTL-P003-034 314 `PhoneIconAction` "Player actions" (onClick)
+- CTL-P003-035 374 `Button` "Keep editing" (button, onClick)
+- CTL-P003-036 375 `Button` "Discard" (button, onClick)
+- CTL-P003-037 456 `button` "{label} {{|{|{…}}}|}" (button, onClick) CH-3806
+- CTL-P003-038 504 `button` "{n} join {pluralWord}: {who}" (button, onClick)
+- CTL-P003-039 554 `Button` "{Approving…|Approve all {n}}" (button, onClick)
+- CTL-P003-040 574 `Button` "Decline" (button, onClick)
+- CTL-P003-041 577 `Button` "Approve" (button, onClick)
+- CTL-P003-042 594 `Button` "Copy" (button, onClick)
 
 ### `src/clubhouse/screens/roster/RosterProfileCrh.tsx`
 
@@ -1525,15 +1525,15 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/rounds/RoundsLibrary.tsx`
 
-- CTL-P011-049 89 `Link` "{name}: your history here" (link, href)
-- CTL-P011-050 220 `Button` "New round" (button, href)
-- CTL-P011-051 239 `Button` "New round" (button, href) CH-11301
-- CTL-P011-052 294 `button` "Discard the round at {course}" (button, onClick)
-- CTL-P011-053 299 `Link` "{Post|Continue}" (link, onClick, href)
-- CTL-P011-054 337 `GroupHead` "{key} {length} {pluralWord} {a…" (href) CH-11203
-- CTL-P011-055 358 `RoundRow` "(no label)" (href) CH-11203
-- CTL-P011-056 389 `Button` "Keep it" (button, onClick) CH-11501
-- CTL-P011-057 393 `Button` "{Discarding…|Discard r…" (button, onClick) CH-11501
+- CTL-P011-049 90 `Link` "{name}: your history here" (link, href)
+- CTL-P011-050 230 `Button` "New round" (button, href)
+- CTL-P011-051 249 `Button` "New round" (button, href) CH-11301
+- CTL-P011-052 310 `button` "Discard the round at {course}" (button, onClick)
+- CTL-P011-053 315 `Link` "{Post|Continue}" (link, onClick, href)
+- CTL-P011-054 354 `GroupHead` "{key} {length} {pluralWord} {a…" (href) CH-11203
+- CTL-P011-055 375 `RoundRow` "(no label)" (href) CH-11203
+- CTL-P011-056 409 `Button` "Keep it" (button, onClick) CH-11501
+- CTL-P011-057 413 `Button` "{Discarding…|Discard r…" (button, onClick) CH-11501
 
 ### `src/clubhouse/screens/rounds/TeamRounds.tsx`
 

@@ -2,7 +2,7 @@
 
 import { ChartColumn, Check, ChevronRight, CircleAlert, Copy, Ellipsis, RotateCw, UserCheck, UserMinus, UserPlus, Users, UserX } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
-import { useChReducedMotion } from '../../lib/reduced-motion';
+import { useChMotionMode, useChReducedMotion } from '../../lib/reduced-motion';
 import { DocumentTitle } from '../../lib/document-title';
 import { useRouter } from 'next/navigation';
 import { Component, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
@@ -114,6 +114,16 @@ export function RosterPhoneCrh({
   const { active, inactive } = useRosterSort(players, sortBy);
   const injured = active.filter((p) => p.availability === 'injured');
   const playing = active.filter((p) => p.availability !== 'injured');
+  // Motion audit 2026-12-03, round 2: a section whose last player is removed leaves the way a row does and the sections
+  // below slide up into its room. A section emptied by a move (injured back to active, a status change) is a move, not a
+  // leave: that render swaps at once, as do Reduce Motion and Animations off.
+  const motion = useChMotionMode();
+  const everyone = players.map((p) => p.id).sort().join('|');
+  const sawEveryone = useRef(everyone);
+  const sectionsMoved = sawEveryone.current === everyone;
+  useEffect(() => {
+    sawEveryone.current = everyone;
+  });
   const listRef = useRef<HTMLDivElement>(null);
   const capture = useFlipRows(listRef, sortBy);
   const chooseSort = useCallback(
@@ -243,52 +253,54 @@ export function RosterPhoneCrh({
               <div ref={listRef} className="ch-rsx-lists">
                 {/* B5 and R10: one range over the five rounds the bars draw, so the same height is the same score down the list. */}
                 <FormRange trends={[...playing, ...injured].map((p) => lastFive(p.trend))} earlyBelow={3}>
-                  {playing.length > 0 && (
-                    <div className="ch-rsx-sec is-tight">
-                      <Surface
-                        variant="card"
-                        level={2}
-                        padded={false}
-                        title="Active"
-                        actions={<span className="ch-rsx-meta ch-num">{plural(playing.length, 'player')}</span>}
-                        footerNote={data.statsError ? undefined : playing.some((p) => p.trend.length > 0 && p.trend.length < 3) ? 'Bars are the last five rounds this season; two grey stubs mean fewer than three. Green beats the team average.' : 'Bars are the last five rounds this season. Green beats the team average.'}
-                      >
-                        <GroupList>
-                          <ListPresence reorder={false}>
-                          {playing.map((p) => (
-                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} classLine={classNoteFor(p, classLines.get(p.id))} hold={hold} />
-                          ))}
-                          </ListPresence>
-                        </GroupList>
-                      </Surface>
-                    </div>
-                  )}
-                  {injured.length > 0 && (
-                    <div className="ch-rsx-sec">
-                      <Surface variant="card" level={2} padded={false} title="Injured" actions={<span className="ch-rsx-meta ch-num">{injured.length}</span>}>
-                        <GroupList>
-                          <ListPresence reorder={false}>
-                          {injured.map((p) => (
-                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="injured" hold={hold} />
-                          ))}
-                          </ListPresence>
-                        </GroupList>
-                      </Surface>
-                    </div>
-                  )}
-                  {inactive.length > 0 && (
-                    <div className="ch-rsx-sec">
-                      <Surface id="ch-rsm-inactive" variant="card" level={2} padded={false} title="Inactive" actions={<span className="ch-rsx-meta ch-num">{inactive.length}</span>}>
-                        <GroupList>
-                          <ListPresence reorder={false}>
-                          {inactive.map((p) => (
-                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="inactive" hold={hold} />
-                          ))}
-                          </ListPresence>
-                        </GroupList>
-                      </Surface>
-                    </div>
-                  )}
+                  <ListPresence cut={motion !== 'full' || sectionsMoved}>
+                    {playing.length > 0 && (
+                      <PresenceRow as="div" key="active" className="ch-rsx-sec is-tight">
+                        <Surface
+                          variant="card"
+                          level={2}
+                          padded={false}
+                          title="Active"
+                          actions={<span className="ch-rsx-meta ch-num">{plural(playing.length, 'player')}</span>}
+                          footerNote={data.statsError ? undefined : playing.some((p) => p.trend.length > 0 && p.trend.length < 3) ? 'Bars are the last five rounds this season; two grey stubs mean fewer than three. Green beats the team average.' : 'Bars are the last five rounds this season. Green beats the team average.'}
+                        >
+                          <GroupList>
+                            <ListPresence reorder={false}>
+                            {playing.map((p) => (
+                              <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} classLine={classNoteFor(p, classLines.get(p.id))} hold={hold} />
+                            ))}
+                            </ListPresence>
+                          </GroupList>
+                        </Surface>
+                      </PresenceRow>
+                    )}
+                    {injured.length > 0 && (
+                      <PresenceRow as="div" key="injured" className="ch-rsx-sec">
+                        <Surface variant="card" level={2} padded={false} title="Injured" actions={<span className="ch-rsx-meta ch-num">{injured.length}</span>}>
+                          <GroupList>
+                            <ListPresence reorder={false}>
+                            {injured.map((p) => (
+                              <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="injured" hold={hold} />
+                            ))}
+                            </ListPresence>
+                          </GroupList>
+                        </Surface>
+                      </PresenceRow>
+                    )}
+                    {inactive.length > 0 && (
+                      <PresenceRow as="div" key="inactive" className="ch-rsx-sec">
+                        <Surface id="ch-rsm-inactive" variant="card" level={2} padded={false} title="Inactive" actions={<span className="ch-rsx-meta ch-num">{inactive.length}</span>}>
+                          <GroupList>
+                            <ListPresence reorder={false}>
+                            {inactive.map((p) => (
+                              <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="inactive" hold={hold} />
+                            ))}
+                            </ListPresence>
+                          </GroupList>
+                        </Surface>
+                      </PresenceRow>
+                    )}
+                  </ListPresence>
                 </FormRange>
               </div>
             </SectionBoundary>

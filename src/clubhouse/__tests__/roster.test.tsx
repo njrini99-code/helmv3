@@ -772,6 +772,23 @@ describe('Roster · the redesigned screens: changes, failures and edge states', 
     expect(hapticSpy.mock.calls.filter((c) => c[0] === 'success')).toHaveLength(1);
   });
 
+  it('removing the last inactive player takes the Inactive section out through presence, not an unmount (motion round 2)', async () => {
+    window.history.replaceState(null, '', '/golf/dashboard/roster?player=mia');
+    const user = userEvent.setup();
+    actions.remove.mockResolvedValue({ success: true });
+    phone(roster());
+    const section = document.getElementById('ch-rsm-inactive-t')!.closest<HTMLElement>('.ch-rsx-sec')!;
+    expect(section.hasAttribute('data-leaving')).toBe(false);
+    await act1(user, 'Remove from team');
+    await user.click(within(removeDialog()).getByRole('button', { name: 'Remove player' }));
+    await waitFor(() => expect(actions.remove).toHaveBeenCalledWith('mia'));
+    // Still mounted, marked leaving and hidden while it goes; then gone.
+    await waitFor(() => expect(section.hasAttribute('data-leaving')).toBe(true));
+    expect(section.isConnected).toBe(true);
+    expect(section.getAttribute('aria-hidden')).toBe('true');
+    await waitFor(() => expect(document.getElementById('ch-rsm-inactive-t')).toBeNull(), { timeout: 3000 });
+  });
+
   it('CH-3001 30803 31403 32301 a removal the server refuses says so and keeps the player and the question; the failure is reported; Retry on the toast removes them and closes the question', async () => {
     const user = userEvent.setup();
     actions.remove.mockResolvedValue({ success: false, error: 'This player has a saved round in progress' });
