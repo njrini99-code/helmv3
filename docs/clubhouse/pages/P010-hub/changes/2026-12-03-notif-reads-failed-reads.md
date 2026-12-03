@@ -37,6 +37,6 @@ Held items: none
 ### Verification
 
 - Screenshots: none taken (no local build); behavior covered by unit tests.
-- `wiring-p010-hub.test` (CH-10411: the tiles while the read waits, one per file, no text, then
+- `hub.test` (CH-10411: the tiles while the read waits, one per file, no text, then
   the files), `notification-teams.test` (CH-10202), `player-badge-read-failure.test` and
   `badge-hold.test` (CH-1212).
