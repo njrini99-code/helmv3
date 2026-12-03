@@ -264,7 +264,7 @@ export function StatsPlayerPhoneShs({
               <FilterEmpty code="CH-5320" onClear={() => onFilter(clearFilters(data.filter))} />
             </section>
           )}
-          {firstRun && <FirstRunCard />}
+          {firstRun && <FirstRunCard coach={coach} first={first} />}
           {early && (
             <p className="ch-shs-few" role="note" data-ch-code="CH-5305">
               <b>From {plural(w.rounds, 'round')}.</b> Every figure shows, with its range, but nothing is coloured until a difference is clear. Strokes gained starts from the third round. Comparisons appear once there are earlier rounds to compare with.
@@ -447,17 +447,29 @@ function FailedCard({ onRetry, seen }: { onRetry: () => void; /** The page's dat
   );
 }
 
-function FirstRunCard() {
+/** A player with no rounds yet. The player reads it as theirs; a coach opening the player reads it about them (by first name). */
+function FirstRunCard({ coach = false, first }: { coach?: boolean; first?: string }) {
+  const who = coach ? first || 'This player' : null;
   return (
     <section className="ch-shs-card ch-shs-empty" suppressHydrationWarning>
       <span className="ch-shs-empty__ic">
         <Icon icon={Flag} size={22} />
       </span>
-      <h2 className="ch-shs-empty__t">Your stats start with your first round</h2>
-      <p>Finish a round with shot tracking and this page fills in: your scoring average, strokes gained, greens, scrambling and putting, each against the Tour.</p>
+      <h2 className="ch-shs-empty__t">{who ? `${who}’s stats start with their first round` : 'Your stats start with your first round'}</h2>
+      <p>
+        {who
+          ? `When ${who} finishes a round with shot tracking, this page fills in: their scoring average, strokes gained, greens, scrambling and putting, each against the Tour.`
+          : 'Finish a round with shot tracking and this page fills in: your scoring average, strokes gained, greens, scrambling and putting, each against the Tour.'}
+      </p>
     </section>
   );
 }
+
+/**
+ * A scrubbed round with no strokes gained says so, not "— SG". The page's rounds carry no "Tracked N of 18" coverage (Home's chip,
+ * `sgAsCounted`), so it cannot say how many holes were tracked; it says there is none.
+ */
+export const scrubSgWords = (sg: number | null | undefined): string => (sg == null ? 'No strokes gained for this round' : `${formatSigned(sg)} SG`);
 
 /** The one green card. A drag on its chart shows that round in the figures; release restores the average. */
 function ScoringCard({ data, onOpen }: { data: ChPlayerProfile; onOpen: () => void }) {
@@ -487,7 +499,7 @@ function ScoringCard({ data, onOpen }: { data: ChPlayerProfile; onOpen: () => vo
           <span className="ch-shs-fig-sub">
             {round ? (
               <>
-                <span className={round.toPar != null && round.toPar < 0 ? 'ch-shs-under' : undefined}>{formatToPar(round.toPar)}</span> · {formatSigned(round.sg)} SG
+                <span className={round.toPar != null && round.toPar < 0 ? 'ch-shs-under' : undefined}>{formatToPar(round.toPar)}</span> · {scrubSgWords(round.sg)}
               </>
             ) : data.win.toPar == null ? null : (
               `${formatToPar(data.win.toPar)} to par`
@@ -670,7 +682,7 @@ function SgCard({ data, onOpen }: { data: ChPlayerProfile; onOpen: () => void })
 const legValue = (data: ChPlayerProfile, leg: string): number | null => (data.win.sgLegs as Record<string, number | null>)[leg] ?? null;
 
 /** The rails each part card draws: real bands, and a Tour tick only for a loaded standard. */
-function partRails(data: ChPlayerProfile, part: string): { rows: MiniRailRow[]; caption: string } | null {
+export function partRails(data: ChPlayerProfile, part: string): { rows: MiniRailRow[]; caption: string } | null {
   const s = data.stats;
   if (!s) return null;
   if (part === 'approach')
@@ -682,7 +694,7 @@ function partRails(data: ChPlayerProfile, part: string): { rows: MiniRailRow[]; 
         { label: '125–150', value: s.girPct125_150 },
         { label: '150–175', value: s.girPct150_175 },
         { label: '175–200', value: s.girPct175_200 },
-        { label: '200+', value: s.girPct200_225 ?? s.girPct225Plus },
+        { label: '200+', value: s.girPct200Plus ?? null },
       ],
       caption: 'Greens hit by distance, in yards',
     };
