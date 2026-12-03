@@ -14,6 +14,7 @@ import { PracticeSheet } from '../PracticeSheet';
 import { Icon } from '../../../ui/Icon';
 import { Select } from '../../../ui/Select';
 import { fmtMinutes, holesTitle, PLACES, setHoles, setStationCount, stepLength } from './builder-model';
+import { Input, Textarea } from '../../../ui/Input';
 
 const KIND_LABEL = { skill: 'Skill', random: 'Random', pressure: 'Pressure' } as const;
 export const kindLabel = (k: ChBankDrill['kind']) => KIND_LABEL[k];
@@ -61,7 +62,7 @@ function PlaceField({ id, value, onChange }: { id: string; value: string; onChan
   const list = `${id}-places`;
   return (
     <>
-      <input id={id} className="ch-input" list={list} maxLength={40} value={value} placeholder="Where" onChange={(e) => onChange(e.target.value)} />
+      <Input kind="text" id={id} className="ch-input" list={list} maxLength={40} value={value} placeholder="Where" onChange={(e) => onChange(e.target.value)} />
       <datalist id={list}>
         {PLACES.map((p) => (
           <option key={p} value={p} />
@@ -97,7 +98,7 @@ export function BlockFields({ block, body, onChange, onRemove, onSplit, fresh = 
         <label className="ch-field__label" htmlFor={`${id}-t`}>
           Name
         </label>
-        <input id={`${id}-t`} className="ch-input" maxLength={80} value={block.title} placeholder={NAME_HINT[block.kind]} aria-invalid={(titleBad && touched) || undefined} aria-describedby={titleBad && touched ? `${id}-te` : undefined} onBlur={() => setTouched(true)} onChange={(e) => set({ title: e.target.value })} />
+        <Input kind="text" id={`${id}-t`} className="ch-input" maxLength={80} value={block.title} placeholder={NAME_HINT[block.kind]} aria-invalid={(titleBad && touched) || undefined} aria-describedby={titleBad && touched ? `${id}-te` : undefined} onBlur={() => setTouched(true)} onChange={(e) => set({ title: e.target.value })} />
         {titleBad && touched && (
           <span id={`${id}-te`} className="ch-field__help is-error" role="alert">
             Name this block.
@@ -142,7 +143,7 @@ export function BlockFields({ block, body, onChange, onRemove, onSplit, fresh = 
         <label className="ch-field__label" htmlFor={`${id}-n`}>
           Note <span className="ch-field__opt">Optional</span>
         </label>
-        <textarea id={`${id}-n`} className="ch-textarea" rows={2} maxLength={280} value={block.note} aria-describedby={`${id}-nh`} onChange={(e) => set({ note: e.target.value })} />
+        <Textarea kind="notes" id={`${id}-n`} className="ch-textarea" rows={2} maxLength={280} value={block.note} aria-describedby={`${id}-nh`} onChange={(e) => set({ note: e.target.value })} />
         {/* A block's note is in every player's copy (audit 1 Dec 2026, P0). */}
         <span id={`${id}-nh`} className="ch-field__help">Players see this.</span>
       </div>
@@ -227,7 +228,7 @@ export function BankList({ drills, onPick, onNew, pickLabel }: { drills: ChBankD
     <div className="ch-prc-bank">
       <label className="ch-prc-bank__q">
         <Icon icon={Search} size={15} />
-        <input className="ch-input" type="search" aria-label="Search drills" placeholder="Search drills" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input kind="search" className="ch-input" aria-label="Search drills" placeholder="Search drills" value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
       <div className="ch-pills" role="group" aria-label="Area">
         {AREAS.map((a) => (
@@ -294,7 +295,7 @@ export function NewDrillSheet({ open, onClose, teamId, onSaved, preview = false 
           <label className="ch-field__label" htmlFor={`${id}-n`}>
             Name
           </label>
-          <input id={`${id}-n`} className="ch-input" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+          <Input kind="text" id={`${id}-n`} className="ch-input" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div className="ch-prc-fields__two">
           <div className="ch-field">

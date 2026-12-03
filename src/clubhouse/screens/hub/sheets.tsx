@@ -21,6 +21,7 @@ import type { ChHubWrites, ChTripInput } from './writes';
 import { radioKeys, rovingRadios } from './radio';
 import { isoDay } from '../../lib/dates';
 import { plural } from '../../lib/plural';
+import { Input, Textarea } from '../../ui/Input';
 
 /*
  * Team Hub's forms, each a Modal (a bottom sheet on the phone). A form keeps
@@ -401,7 +402,8 @@ export function ComposeSheet({
     >
       <form className="ch-hb-form" onSubmit={submit} noValidate>
         <Field label="Headline" id={`${id}-t`} error={titleErr} errorCode="CH-10101">
-          <input
+          <Input
+            kind="text"
             id={`${id}-t`}
             className="ch-input"
             value={title}
@@ -412,7 +414,8 @@ export function ComposeSheet({
           />
         </Field>
         <Field label="Message" id={`${id}-b`} error={bodyErr} errorCode="CH-10109">
-          <textarea
+          <Textarea
+            kind="notes"
             id={`${id}-b`}
             className="ch-textarea"
             rows={4}
@@ -628,9 +631,13 @@ export function TripSheet({
     }
     void plan.run({ trip: { ...v, teamId }, travelers });
   };
+  // A date or a time opens its picker (the type wins); the text ones take the text keyboard. Return submits the step
+  // (Next on the early steps, Publish on the last), so the key reads Go rather than moving field to field.
   const input = (k: keyof ChTripInput, label: string, type = 'text', err?: string | null, code?: string, extra?: { optional?: boolean; min?: string }) => (
     <Field label={label} id={`${id}-${k}`} error={err} errorCode={code} optional={extra?.optional}>
-      <input
+      <Input
+        kind="text"
+        enterKeyHint="go"
         id={`${id}-${k}`}
         className="ch-input"
         type={type}
@@ -781,7 +788,7 @@ export function TripSheet({
         {step === 3 && (
           <>
             <Field label="Itinerary for the players" id={`${id}-notes`} optional>
-              <textarea id={`${id}-notes`} className="ch-textarea" rows={5} value={v.notes} onChange={set('notes')} />
+              <Textarea kind="notes" id={`${id}-notes`} className="ch-textarea" rows={5} value={v.notes} onChange={set('notes')} />
             </Field>
             <dl className="ch-hb-tripsum">
               <div>
@@ -909,10 +916,10 @@ export function AssignSheet({
     >
       <form className="ch-hb-form" onSubmit={submit} noValidate>
         <Field label="Task" id={`${id}-t`} error={titleErr} errorCode="CH-10107">
-          <input id={`${id}-t`} className="ch-input" value={title} maxLength={140} aria-invalid={!!titleErr} aria-describedby={titleErr ? `${id}-t-err` : undefined} onChange={(e) => setTitle(e.target.value)} />
+          <Input kind="text" enterKeyHint="done" id={`${id}-t`} className="ch-input" value={title} maxLength={140} aria-invalid={!!titleErr} aria-describedby={titleErr ? `${id}-t-err` : undefined} onChange={(e) => setTitle(e.target.value)} />
         </Field>
         <Field label="What it’s for" id={`${id}-d`} optional>
-          <input id={`${id}-d`} className="ch-input" value={detail} maxLength={200} onChange={(e) => setDetail(e.target.value)} />
+          <Input kind="text" enterKeyHint="done" id={`${id}-d`} className="ch-input" value={detail} maxLength={200} onChange={(e) => setDetail(e.target.value)} />
         </Field>
         <Field label="Due" id={`${id}-due`} optional>
           {/* The picker starts at today: a task isn't due in the past. */}

@@ -8,6 +8,7 @@ import { Button } from '../../ui/Button';
 import { Modal } from '../../ui/Modal';
 import { Select } from '../../ui/Select';
 import type { ChTourEvent, ChTourFieldTeam, ChTourPlayer } from './types';
+import { Input, Textarea } from '../../ui/Input';
 
 /**
  * The sheets behind the audit 2026-12-01 fixes (T1, T4, T5, T6, T9): a reason for reopening or cancelling, a swap after the
@@ -67,7 +68,7 @@ export function ReasonSheet({
       >
         <label className="ch-field">
           <span className="ch-field__label">Reason</span>
-          <textarea className="ch-textarea" rows={3} maxLength={280} value={reason} aria-invalid={touched && missing} onChange={(ev) => setReason(ev.target.value)} />
+          <Textarea kind="notes" className="ch-textarea" rows={3} maxLength={280} value={reason} aria-invalid={touched && missing} onChange={(ev) => setReason(ev.target.value)} />
           {touched && missing && <span className="ch-field__help is-error">Say why, in a few words. It’s kept with the results.</span>}
         </label>
       </form>
@@ -244,7 +245,7 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
             <span className="ch-field__label">
               Place <span className="ch-field__opt">Optional</span>
             </span>
-            <input className="ch-input" inputMode="numeric" value={ourPlace} placeholder={ours.calculated || undefined} aria-invalid={touched && badPlace(ourPlace)} onChange={(ev) => setOurPlace(ev.target.value)} />
+            <Input kind="numeric" enterKeyHint="done" className="ch-input" value={ourPlace} placeholder={ours.calculated || undefined} aria-invalid={touched && badPlace(ourPlace)} onChange={(ev) => setOurPlace(ev.target.value)} />
           </label>
           <label className="ch-check">
             <input data-ctl="CTL-P016-150" type="checkbox" checked={ourTied} onChange={(ev) => setOurTied(ev.target.checked)} /> Tied
@@ -255,17 +256,17 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
             <legend className="ch-field__label">Team {i + 1}</legend>
             <label className="ch-field">
               <span className="ch-field__label">Team name</span>
-              <input className="ch-input" maxLength={80} value={r.name} aria-invalid={touched && r.name.trim() === ''} onChange={(ev) => patch(i, { name: ev.target.value })} />
+              <Input kind="text" enterKeyHint="done" className="ch-input" maxLength={80} value={r.name} aria-invalid={touched && r.name.trim() === ''} onChange={(ev) => patch(i, { name: ev.target.value })} />
             </label>
             {r.rounds.map((v, k) => (
               <label key={k} className="ch-field">
                 <span className="ch-field__label">R{k + 1}</span>
-                <input className="ch-input" inputMode="numeric" value={v} aria-invalid={touched && badTotal(v)} onChange={(ev) => patch(i, { rounds: r.rounds.map((x, j) => (j === k ? ev.target.value : x)) })} />
+                <Input kind="numeric" enterKeyHint="done" className="ch-input" value={v} aria-invalid={touched && badTotal(v)} onChange={(ev) => patch(i, { rounds: r.rounds.map((x, j) => (j === k ? ev.target.value : x)) })} />
               </label>
             ))}
             <label className="ch-field">
               <span className="ch-field__label">Place</span>
-              <input className="ch-input" inputMode="numeric" value={r.place} placeholder={r.calculated || undefined} aria-invalid={touched && badPlace(r.place)} onChange={(ev) => patch(i, { place: ev.target.value })} />
+              <Input kind="numeric" enterKeyHint="done" className="ch-input" value={r.place} placeholder={r.calculated || undefined} aria-invalid={touched && badPlace(r.place)} onChange={(ev) => patch(i, { place: ev.target.value })} />
             </label>
             <label className="ch-check">
               <input data-ctl="CTL-P016-151" type="checkbox" checked={r.tied} onChange={(ev) => patch(i, { tied: ev.target.checked })} /> Tied
@@ -279,6 +280,7 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
         <Button data-ctl="CTL-P016-153" variant="secondary" size="sm" disabled={rows.length >= 40} onClick={() => setRows((rs) => [...rs, { id: null, name: '', rounds: Array.from({ length: n }, () => ''), place: '', tied: false, calculated: '' }])}>
           Add a team
         </Button>
+        {/* Return in any box saves the field, so every key reads Done. */}
         <button data-ctl="CTL-P016-154" type="submit" aria-label="Save the field" hidden />
       </form>
     </Modal>

@@ -22,6 +22,7 @@ import { TournamentSaveNotice } from './editor-tournament';
 import { roundStartAt, shortDay, teeMinutes, type ChTourStartType } from '../tournaments/fields/rounds-model';
 import { START_TYPE_LABEL } from '../tournaments/fields/RoundRow';
 import { refusalNotice, type TournamentRefusal } from '../tournaments/fields/refusals';
+import { Textarea } from '../../ui/Input';
 
 const toHHMM = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 const shiftHHMM = (t: string, minutes: number) => {
@@ -337,7 +338,7 @@ export function RoundEditor({
                   </div>
                   <label className="ch-field">
                     <span className="ch-field__label">Notes · optional</span>
-                    <textarea className="ch-textarea" rows={3} value={d.notes} onChange={(ev) => set({ notes: ev.target.value })} maxLength={5000} />
+                    <Textarea kind="notes" className="ch-textarea" rows={3} value={d.notes} onChange={(ev) => set({ notes: ev.target.value })} maxLength={5000} />
                   </label>
                 </>
               )}

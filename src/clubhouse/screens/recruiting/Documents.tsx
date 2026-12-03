@@ -34,6 +34,7 @@ import { Tooltip } from '../../ui/Tooltip';
 import { EmptyRow, SecHeading, type RecSecLevel } from './parts';
 import type { RecInitialUpload } from './ctx';
 import type { ChRecruitingWrites } from './writes';
+import { Input } from '../../ui/Input';
 
 type DocState = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; docs: ChDocument[] };
 
@@ -418,7 +419,7 @@ function UploadDialog({
             <label htmlFor={`${titleId}-t`} className="ch-field__label">
               Title
             </label>
-            <input id={`${titleId}-t`} className="ch-input" value={staged.title} maxLength={200} disabled={busy} onChange={(e) => onChange({ ...staged, title: e.target.value })} />
+            <Input kind="text" enterKeyHint="done" id={`${titleId}-t`} className="ch-input" value={staged.title} maxLength={200} disabled={busy} onChange={(e) => onChange({ ...staged, title: e.target.value })} />
           </div>
           <div className="ch-field">
             <span className="ch-field__label">Category</span>

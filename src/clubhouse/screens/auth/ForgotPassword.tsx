@@ -12,6 +12,7 @@ import { AuthKeyLabel } from './AuthKey';
 import { AuthNotice } from './AuthNotice';
 import { RESET_UNEXPECTED_MESSAGE, normalizeResetEmail, resetEmailProblem } from './forgot-state';
 import { useGlide, type Glider } from './use-glide';
+import { Input } from '../../ui/Input';
 
 const ERROR_ID = 'golf-forgot-error';
 
@@ -158,16 +159,12 @@ export function ResetForm({
             Email
           </label>
           <div className="ch-au-input" data-invalid={invalid ? 'true' : undefined}>
-            <input
+            <Input
+              kind="email"
               ref={emailRef}
               id="golf-forgot-email"
               {...guard}
-              type="email"
-              inputMode="email"
               autoComplete="username"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
               enterKeyHint="send"
               required
               aria-required="true"

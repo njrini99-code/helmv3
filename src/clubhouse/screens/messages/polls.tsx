@@ -41,6 +41,7 @@ import { TimeField } from "../../ui/TimeField";
 import { clock, untilLabel, type ChConv } from "./model";
 import type { ChMessagesApi } from "./MessagesView";
 import { FORMER_MEMBER } from '../../lib/person-fallback';
+import { Input } from '../../ui/Input';
 
 /**
  * Polls in a thread (premium features P-2, handoff §4.34.2): the card a poll message draws, the sheet that writes one,
@@ -772,14 +773,13 @@ export function PollSheet({ api, conv, open, onClose }: { api: ChMessagesApi; co
           <label className="ch-field__label" htmlFor="ch-ms-poll-q">
             Question
           </label>
-          <input
+          <Input
+            kind="text"
             id="ch-ms-poll-q"
             className="ch-input"
             value={question}
             maxLength={POLL_QUESTION_MAX}
             placeholder="Ask the team something"
-            autoComplete="off"
-            enterKeyHint="next"
             readOnly={busy}
             aria-invalid={invalid("question")}
             aria-describedby={left <= 20 ? "ch-ms-poll-q-left" : undefined}
@@ -808,21 +808,25 @@ export function PollSheet({ api, conv, open, onClose }: { api: ChMessagesApi; co
                   <span className="ch-ms-pollf__n ch-num" aria-hidden="true">
                     {i + 1}
                   </span>
-                  <input
+                  <Input
+                    kind="text"
                     className="ch-input"
                     aria-label={`Choice ${i + 1}`}
                     value={o}
                     maxLength={POLL_OPTION_MAX}
                     placeholder={placeholders?.[i] ?? (i < POLL_MIN_OPTIONS ? `Choice ${i + 1}` : "Add a choice")}
-                    autoComplete="off"
                     readOnly={busy}
                     enterKeyHint={i === options.length - 1 ? "done" : "next"}
                     onChange={(e) => setOption(i, e.target.value)}
                     onKeyDown={(e) => {
                       if (sendKey(e) || e.key !== "Enter") return;
                       e.preventDefault();
-                      // Return moves on; on an empty spare it does nothing.
-                      if (!o.trim()) return;
+                      // Return does what the key says: Next moves on, empty or not; the last row (the spare, or a filled
+                      // sixth) reads Done and puts the keyboard away.
+                      if (i === options.length - 1) {
+                        e.currentTarget.blur();
+                        return;
+                      }
                       list.current?.querySelectorAll<HTMLInputElement>("li:not([data-leaving]) input")[i + 1]?.focus();
                     }}
                   />

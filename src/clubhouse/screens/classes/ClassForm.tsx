@@ -38,6 +38,7 @@ import { Modal } from '../../ui/Modal';
 import { Select } from '../../ui/Select';
 import { addMinutes } from '../../ui/date-time';
 import { TimeField } from '../../ui/TimeField';
+import { Input, Textarea } from '../../ui/Input';
 
 /**
  * Add or edit a class (classes.jsx `AddClass`; the board's inline card form is
@@ -164,22 +165,21 @@ export function ClassForm({
             submit();
           }}
         >
-          {/* Enter in a field saves, as on every other form. */}
+          {/* Return walks the fields (Next, MOB-CRH-8) and saves from Room (Done); this is the submit it reaches. */}
           <button data-ctl="CTL-P012-008" type="submit" hidden />
           <div className="ch-cl-2">
             <div className="ch-field">
               <label htmlFor={id('code')} className="ch-field__label">
                 Course code
               </label>
-              <input enterKeyHint="next"
+              <Input
+                kind="code" enterKeyHint="next"
                 id={id('code')}
                 className="ch-input"
                 value={v.code}
                 onChange={(e) => set('code', e.target.value.toUpperCase())}
                 placeholder="e.g. GEOG 110"
                 maxLength={20}
-                autoCapitalize="characters"
-                autoComplete="off"
                 required
                 {...inv('code')}
               />
@@ -189,15 +189,14 @@ export function ClassForm({
               <label htmlFor={id('credits')} className="ch-field__label">
                 Credits <span className="ch-field__opt">Optional</span>
               </label>
-              <input enterKeyHint="next"
+              <Input
+                kind="numeric"
                 id={id('credits')}
                 className="ch-input"
                 value={v.credits}
                 onChange={(e) => set('credits', e.target.value)}
-                inputMode="numeric"
                 maxLength={2}
                 placeholder="e.g. 3"
-                autoComplete="off"
                 {...inv('credits')}
               />
               {err('credits')}
@@ -207,14 +206,14 @@ export function ClassForm({
             <label htmlFor={id('name')} className="ch-field__label">
               Course name
             </label>
-            <input enterKeyHint="next"
+            <Input
+              kind="text"
               id={id('name')}
               className="ch-input"
               value={v.name}
               onChange={(e) => set('name', e.target.value)}
               placeholder="e.g. Global Environmental Change"
               maxLength={120}
-              autoComplete="off"
               required
               {...inv('name')}
             />
@@ -224,7 +223,7 @@ export function ClassForm({
             <label htmlFor={id('prof')} className="ch-field__label">
               Instructor <span className="ch-field__opt">Optional</span>
             </label>
-            <input enterKeyHint="next" id={id('prof')} className="ch-input" value={v.instructor} onChange={(e) => set('instructor', e.target.value)} placeholder="e.g. Dr. J. Alvarez" maxLength={80} autoComplete="off" />
+            <Input kind="name" id={id('prof')} className="ch-input" value={v.instructor} onChange={(e) => set('instructor', e.target.value)} placeholder="e.g. Dr. J. Alvarez" maxLength={80} autoComplete="off" />
           </div>
           <div className="ch-field">
             <span className="ch-field__label" id={id('days-l')}>
@@ -295,13 +294,13 @@ export function ClassForm({
               <label htmlFor={id('building')} className="ch-field__label">
                 Building <span className="ch-field__opt">Optional</span>
               </label>
-              <input enterKeyHint="next" id={id('building')} className="ch-input" value={v.building} onChange={(e) => set('building', e.target.value)} placeholder="e.g. Carroll Hall" maxLength={80} autoComplete="off" />
+              <Input kind="text" id={id('building')} className="ch-input" value={v.building} onChange={(e) => set('building', e.target.value)} placeholder="e.g. Carroll Hall" maxLength={80} />
             </div>
             <div className="ch-field">
               <label htmlFor={id('room')} className="ch-field__label">
                 Room <span className="ch-field__opt">Optional</span>
               </label>
-              <input enterKeyHint="done" id={id('room')} className="ch-input" value={v.room} onChange={(e) => set('room', e.target.value)} placeholder="e.g. 111" maxLength={40} autoComplete="off" />
+              <Input kind="text" enterKeyHint="done" id={id('room')} className="ch-input" value={v.room} onChange={(e) => set('room', e.target.value)} placeholder="e.g. 111" maxLength={40} />
             </div>
           </div>
           <div className="ch-field">
@@ -315,7 +314,7 @@ export function ClassForm({
             <label htmlFor={id('notes')} className="ch-field__label">
               Notes <span className="ch-field__opt">Optional</span>
             </label>
-            <textarea id={id('notes')} className="ch-textarea" value={v.notes} onChange={(e) => set('notes', e.target.value)} rows={2} maxLength={500} />
+            <Textarea kind="notes" id={id('notes')} className="ch-textarea" value={v.notes} onChange={(e) => set('notes', e.target.value)} rows={2} maxLength={500} />
           </div>
         </form>
       </Modal>

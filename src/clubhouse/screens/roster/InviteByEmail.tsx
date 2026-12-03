@@ -9,6 +9,7 @@ import { useAction } from '../../lib/use-action';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { plural, pluralWord } from '../../lib/plural';
+import { Input } from '../../ui/Input';
 
 interface Chip {
   /** What was typed: the normalised address when it reads as one. */
@@ -73,8 +74,11 @@ export function InviteByEmail({ enabled }: { enabled: boolean }) {
       if (draft.trim()) {
         e.preventDefault();
         commit();
-      } else if (e.key !== 'Enter') {
+      } else {
         e.preventDefault();
+        // The return key reads Send: on an empty field, with addresses ready and none to fix, it sends them (once:
+        // not while a send is under way).
+        if (e.key === 'Enter' && good.length > 0 && bad === 0 && !send.pending) void submit();
       }
     } else if (e.key === 'Backspace' && !draft && chips.length) {
       haptic('select');
@@ -154,16 +158,12 @@ export function InviteByEmail({ enabled }: { enabled: boolean }) {
             </button>
           </span>
         ))}
-        <input
+        <Input
+          kind="email"
           id={id}
           ref={field}
           className="ch-rs-em__in"
-          type="email"
-          inputMode="email"
           autoComplete="off"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
           enterKeyHint="send"
           placeholder={chips.length ? '' : 'eli@school.edu, mia@school.edu'}
           value={draft}

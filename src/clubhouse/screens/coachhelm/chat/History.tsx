@@ -16,6 +16,7 @@ import { SearchField } from '../../../ui/SearchField';
 import { Tooltip } from '../../../ui/Tooltip';
 import { useAskKept } from './drafts';
 import { COACHHELM_HREF } from './SubTabs';
+import { Input } from '../../../ui/Input';
 
 export interface AskHistoryProps {
   conversations: { list: ChAskConversation[]; error: boolean };
@@ -56,7 +57,8 @@ function RenameField({ title, onDone }: { title: string; onDone: (next: string |
     onDone(next);
   };
   return (
-    <input
+    <Input
+      kind="text"
       className="ch-ask-hist__rename"
       aria-label="Chat name"
       defaultValue={title}

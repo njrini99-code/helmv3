@@ -11,6 +11,7 @@ import { Select } from '../../ui/Select';
 import { useToast } from '../../ui/Toast';
 import { normalise, useAction } from '../../lib/use-action';
 import type { ChQSelectionWrites } from './writes';
+import { Input, Textarea } from '../../ui/Input';
 
 type Mode = 'correct' | 'withdrawn' | 'disqualified' | 'entered';
 
@@ -164,17 +165,17 @@ export function AdjustSheet({
             </Field>
             <div className="ch-qfs-adjust__pair">
               <Field label="Strokes" error={tried ? errors.total : null}>
-                {(c) => <input {...c} className="ch-input ch-num" inputMode="numeric" value={total} onChange={(e) => setTotal(e.target.value.trim())} />}
+                {(c) => <Input kind="numeric" {...c} className="ch-input ch-num" value={total} onChange={(e) => setTotal(e.target.value.trim())} />}
               </Field>
               <Field label="To par" error={tried ? errors.toPar : null}>
-                {(c) => <input {...c} className="ch-input ch-num" inputMode="numeric" placeholder="e.g. 4 or -2" value={toPar} onChange={(e) => setToPar(e.target.value.trim())} />}
+                {(c) => <Input kind="numeric" {...c} className="ch-input ch-num" placeholder="e.g. 4 or -2" value={toPar} onChange={(e) => setToPar(e.target.value.trim())} />}
               </Field>
             </div>
           </>
         )}
         {mode !== 'entered' && (
           <Field label={mode === 'correct' ? 'Note' : 'Reason'} error={tried ? errors.note : null} count={note.length} max={mode === 'correct' ? 500 : 300}>
-            {(c) => <textarea {...c} className="ch-input" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />}
+            {(c) => <Textarea kind="notes" {...c} className="ch-input" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />}
           </Field>
         )}
       </div>

@@ -28,6 +28,7 @@ import { useToast } from '../../../ui/Toast';
 import { printPlan, sharePlanPdf } from './PrintPlan';
 import { toSheetModel } from './sheet/plan-sheet-model';
 import { useUndoWindow } from './useUndoWindow';
+import { Input } from '../../../ui/Input';
 
 export type DrillKind = 'skill' | 'random' | 'pressure';
 export interface PlanAlternative {
@@ -127,9 +128,8 @@ function KindChip({ kind }: { kind: DrillKind | null | undefined }) {
 export function AskIn({ label, value, onChange, onSend }: { label: string; value: string; onChange: (v: string) => void; onSend: () => void }) {
   return (
     <div className="ask-in" role="group" aria-label={label}>
-      <input
-        enterKeyHint="send"
-        autoCapitalize="sentences"
+      <Input
+        kind="message"
         aria-label={label}
         placeholder={label}
         value={value}
@@ -647,7 +647,7 @@ export function PlanCard({ plan, onSend, fresh = false }: { plan: PlanPartData; 
                         }}
                       >
                         <Icon icon={FolderClosed} size={18} className="fi" />
-                        <input ref={(el) => { el?.focus({ preventScroll: true }); }} className="inp" autoCapitalize="words" enterKeyHint="done" aria-label="Folder name" maxLength={FIELD_MAX} value={name} placeholder="Folder name" onChange={(e) => setName(e.target.value)} />
+                        <Input kind="text" ref={(el) => { el?.focus({ preventScroll: true }); }} className="inp" autoCapitalize="words" enterKeyHint="done" aria-label="Folder name" maxLength={FIELD_MAX} value={name} placeholder="Folder name" onChange={(e) => setName(e.target.value)} />
                         <Button data-ctl="CTL-P013-189" variant="secondary" size="sm" type="submit" disabled={!clean || dupe || reserved}>
                           Create
                         </Button>

@@ -5,6 +5,8 @@ import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
 import { useHydrationGuard } from '../../lib/use-hydration-guard';
 import { Icon } from '../../ui/Icon';
 import { Spinner } from '../../ui/Spinner';
+import { Input } from '../../ui/Input';
+import type { ChInputKind } from '../../ui/keyboard';
 import { Tooltip } from '../../ui/Tooltip';
 import { passwordRules, passwordScore } from '../onboard/logic';
 import { AuthKeyLabel } from './AuthKey';
@@ -15,13 +17,16 @@ import { AuthKeyLabel } from './AuthKey';
  */
 export function GateInput({
   id,
+  kind,
   label,
   invalid,
   inputRef,
   trailing,
   ...input
-}: Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> & {
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'inputMode'> & {
   id: string;
+  /** The keyboard the field opens (ui/keyboard.ts). */
+  kind: ChInputKind;
   label: ReactNode;
   invalid?: boolean;
   inputRef?: Ref<HTMLInputElement>;
@@ -35,7 +40,7 @@ export function GateInput({
         {label}
       </label>
       <div className="ch-au-input" data-invalid={invalid ? 'true' : undefined}>
-        <input ref={inputRef} id={id} aria-invalid={invalid || undefined} {...input} {...guard} />
+        <Input kind={kind} ref={inputRef} id={id} aria-invalid={invalid || undefined} {...input} {...guard} />
         {trailing}
       </div>
     </div>
@@ -47,8 +52,10 @@ export function PasswordInput({
   show,
   onToggle,
   ...props
-}: Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'type'> & {
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'type' | 'inputMode'> & {
   id: string;
+  /** Signing in, or choosing one: the password manager fills the one and offers to make the other. */
+  kind: 'password' | 'new-password';
   label: ReactNode;
   invalid?: boolean;
   inputRef?: Ref<HTMLInputElement>;
@@ -59,9 +66,6 @@ export function PasswordInput({
     <GateInput
       {...props}
       type={show ? 'text' : 'password'}
-      autoCapitalize="none"
-      autoCorrect="off"
-      spellCheck={false}
       trailing={
         <Tooltip>
           <button data-ctl="CTL-P015-044" type="button" className="ch-au-eye" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} aria-controls={props.id} onClick={onToggle}>

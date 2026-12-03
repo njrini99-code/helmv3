@@ -42,6 +42,7 @@ import { haptic } from '../../../lib/haptics';
 import { dropMine, keptMine, restoredDraft, useAutosave, type SaveStatus } from './useAutosave';
 import { DayLegend, DayStrip, type DaySeg } from '../DayStrip';
 import { PublishAtOption } from '../ScheduledPublish';
+import { Input, Textarea } from '../../../ui/Input';
 
 const HelperSession = lazy(() => import('./HelperSession'));
 
@@ -568,7 +569,7 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
         if (ask.trim()) startFill(ask);
       }}
     >
-      <input className="ch-input" aria-label="What you want" ref={(el) => el?.focus()} value={ask} maxLength={280} placeholder="More pressure, finish on the course…" onChange={(e) => setAsk(e.target.value)} />
+      <Input kind="text" enterKeyHint="send" className="ch-input" aria-label="What you want" ref={(el) => el?.focus()} value={ask} maxLength={280} placeholder="More pressure, finish on the course…" onChange={(e) => setAsk(e.target.value)} />
       <Button data-ctl="CTL-P017-066" type="submit" size="sm" disabled={!ask.trim()}>
         Send
       </Button>
@@ -1147,7 +1148,7 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
       <header className="ch-prb-head">
         <BackLink data-ctl="CTL-P017-094" onClick={() => void goBack()}>Practice</BackLink>
         <div className="ch-prb-head__t">
-          <input id="ch-prb-title" className="ch-prb-title" aria-label="Plan title" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <Input kind="text" id="ch-prb-title" className="ch-prb-title" aria-label="Plan title" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
           {/* One line under the title: when and where, Change, then whether it is saved. */}
           <div className="ch-prb-head__m">
             {whenLine}
@@ -1207,13 +1208,13 @@ function PracticeFields({ title, body, onFocus, onPlace }: { title: string; body
         <label className="ch-field__label" htmlFor="ch-prb-focus">
           Focus
         </label>
-        <textarea id="ch-prb-focus" className="ch-textarea" rows={2} maxLength={140} value={body.focus} onChange={(e) => onFocus(e.target.value)} />
+        <Textarea kind="notes" id="ch-prb-focus" className="ch-textarea" rows={2} maxLength={140} value={body.focus} onChange={(e) => onFocus(e.target.value)} />
       </div>
       <div className="ch-field">
-        <label className="ch-field__label" htmlFor="ch-prb-place">
+        <label className="ch-field__label" htmlFor="ch-prb-where">
           Place
         </label>
-        <input id="ch-prb-place" className="ch-input" maxLength={80} value={body.place} onChange={(e) => onPlace(e.target.value)} />
+        <Input kind="text" id="ch-prb-where" className="ch-input" maxLength={80} value={body.place} onChange={(e) => onPlace(e.target.value)} />
       </div>
     </div>
   );

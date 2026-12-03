@@ -13,6 +13,7 @@ import { emailProblemReport } from '../data/report-problem';
 import type { ChRole } from './nav';
 import { CH_REPORT_EVENT } from './report-open';
 import { sectionTitle } from './section-switch';
+import { Textarea } from '../ui/Input';
 
 type Phase = 'idle' | 'sending' | 'failed' | 'offline';
 
@@ -128,7 +129,8 @@ export function ReportProblemHost({ role, pathname, search }: { role: ChRole; pa
       <div className="ch-report">
         <Field label="What went wrong?" help="Sent with the screen you’re on and your last few steps. Never your name or email." error={failed ? FAILED[phase] : null}>
           {(control) => (
-            <textarea
+            <Textarea
+              kind="notes"
               {...control}
               className="ch-textarea ch-report__text"
               rows={5}
@@ -136,7 +138,6 @@ export function ReportProblemHost({ role, pathname, search }: { role: ChRole; pa
               placeholder="A number that looks wrong, a button that did nothing, a screen that was confusing"
               value={text}
               readOnly={sending}
-              autoComplete="off"
               onChange={(e) => {
                 setText(e.target.value);
                 if (failed) setPhase('idle');

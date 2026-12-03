@@ -70,6 +70,7 @@ import {
 import { useOnboardWrites } from './writes-context';
 import { codeFromEntry } from '../auth/join-state';
 import { joinReason } from './join-reason';
+import { Input, Textarea } from '../../ui/Input';
 
 export interface StepProps {
   d: Draft;
@@ -324,7 +325,8 @@ export function Code({ d, up, next, back, dir, phone }: StepProps) {
     <Q dir={dir} back={back} title={title} sub={sub} onSubmit={submit}>
       <div className="ch-ox-body">
         <label className="ch-ox-code" data-focus={focus ? '' : undefined} data-st={st}>
-          <input
+          <Input
+            kind="code"
             ref={input}
             value={d.code}
             onChange={(e) => set(e.target.value)}
@@ -334,11 +336,6 @@ export function Code({ d, up, next, back, dir, phone }: StepProps) {
             aria-describedby="ch-ox-code-foot"
             aria-invalid={st === 'error' ? true : undefined}
             autoComplete="one-time-code"
-            autoCapitalize="characters"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="go"
-            inputMode="text"
             // A pasted link is longer than a code: it is cut down to the code it carries, not to the box.
             maxLength={200}
           />
@@ -469,7 +466,8 @@ export function Name({ d, up, next, path, back, dir, phone }: StepProps) {
         <div className="ch-ox-names">
           <label className="ch-ox-big" data-invalid={bad === 'first' ? '' : undefined}>
             <span>First name</span>
-            <input
+            <Input
+              kind="name"
               value={d.first}
               onChange={(e) => {
                 up({ first: e.target.value.slice(0, 100) });
@@ -484,7 +482,8 @@ export function Name({ d, up, next, path, back, dir, phone }: StepProps) {
           </label>
           <label className="ch-ox-big" data-invalid={bad === 'last' ? '' : undefined}>
             <span>Last name</span>
-            <input
+            <Input
+              kind="name"
               value={d.last}
               onChange={(e) => {
                 up({ last: e.target.value.slice(0, 100) });
@@ -608,19 +607,14 @@ export function Account({ d, hist, up, next, path, back, dir, phone, now, signIn
           <div className="ch-ox-field">
             <label htmlFor="ch-ox-email">Email</label>
             <div className="ch-ox-input" data-invalid={emailErr ? '' : undefined}>
-              <input
+              <Input
+                kind="email"
                 id="ch-ox-email"
-                type="email"
                 value={d.email}
                 onChange={(e) => {
                   up({ email: e.target.value });
                   if (err?.field === 'email') setErr(null);
                 }}
-                autoComplete="email"
-                inputMode="email"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
                 placeholder="you@school.edu"
                 aria-invalid={emailErr ? true : undefined}
                 aria-describedby={emailErr ? 'ch-ox-email-e' : player ? undefined : 'ch-ox-email-h'}
@@ -641,7 +635,8 @@ export function Account({ d, hist, up, next, path, back, dir, phone, now, signIn
           <div className="ch-ox-field">
             <label htmlFor="ch-ox-pw">Password</label>
             <div className="ch-ox-input" data-invalid={pwErr ? '' : undefined}>
-              <input
+              <Input
+                kind="new-password"
                 id="ch-ox-pw"
                 type={show ? 'text' : 'password'}
                 value={pw}
@@ -649,7 +644,6 @@ export function Account({ d, hist, up, next, path, back, dir, phone, now, signIn
                   setPw(e.target.value);
                   if (err?.field === 'pw') setErr(null);
                 }}
-                autoComplete="new-password"
                 aria-invalid={pwErr ? true : undefined}
                 aria-describedby={pwErr ? 'ch-ox-pw-e ch-ox-pw-r' : 'ch-ox-pw-r'}
               />
@@ -819,13 +813,14 @@ export function Game({ d, up, next, path, back, dir, phone }: StepProps) {
             <div className="ch-ox-field">
               <label htmlFor="ch-ox-city">City</label>
               <div className="ch-ox-input">
-                <input id="ch-ox-city" value={d.city} onChange={(e) => up({ city: cleanCity(e.target.value) })} placeholder="Austin" autoComplete="address-level2" />
+                <Input kind="text" id="ch-ox-city" value={d.city} onChange={(e) => up({ city: cleanCity(e.target.value) })} placeholder="Austin" autoComplete="address-level2" />
               </div>
             </div>
             <div className="ch-ox-field ch-ox-state">
               <label htmlFor="ch-ox-state">State</label>
               <div className="ch-ox-input" data-invalid={stErr ? '' : undefined}>
-                <input
+                <Input
+                  kind="text"
                   id="ch-ox-state"
                   value={d.state}
                   onChange={(e) => {
@@ -833,7 +828,6 @@ export function Game({ d, up, next, path, back, dir, phone }: StepProps) {
                     setStErr(null);
                   }}
                   maxLength={2}
-                  inputMode="text"
                   autoCapitalize="characters"
                   autoComplete="address-level1"
                   pattern="[A-Za-z]{2}"
@@ -1258,36 +1252,32 @@ export function RDetails({ d, up, next, back, dir, phone }: StepProps) {
         <div className="ch-ox-fields">
           <div className="ch-ox-2">
             <Field id="ch-ox-rfirst" label="First name" error={fe('first')}>
-              <input id="ch-ox-rfirst" value={r.first} onChange={(e) => set({ first: e.target.value.slice(0, 60) })} autoComplete="given-name" {...inv('first')} />
+              <Input kind="name" id="ch-ox-rfirst" value={r.first} onChange={(e) => set({ first: e.target.value.slice(0, 60) })} autoComplete="given-name" {...inv('first')} />
             </Field>
             <Field id="ch-ox-rlast" label="Last name" error={fe('last')}>
-              <input id="ch-ox-rlast" value={r.last} onChange={(e) => set({ last: e.target.value.slice(0, 60) })} autoComplete="family-name" {...inv('last')} />
+              <Input kind="name" id="ch-ox-rlast" value={r.last} onChange={(e) => set({ last: e.target.value.slice(0, 60) })} autoComplete="family-name" {...inv('last')} />
             </Field>
           </div>
           <Field id="ch-ox-rschool" label={A ? 'School or athletic department' : 'School or program'} error={fe('school')}>
-            <input id="ch-ox-rschool" value={r.school} onChange={(e) => set({ school: e.target.value.slice(0, 160) })} autoComplete="organization" {...inv('school')} />
+            <Input kind="text" id="ch-ox-rschool" value={r.school} onChange={(e) => set({ school: e.target.value.slice(0, 160) })} autoComplete="organization" {...inv('school')} />
           </Field>
           {P && (
             <Field id="ch-ox-rcoach" label="Your coach’s name" optional>
-              <input id="ch-ox-rcoach" value={r.coach} onChange={(e) => set({ coach: e.target.value.slice(0, 120) })} />
+              <Input kind="name" id="ch-ox-rcoach" value={r.coach} onChange={(e) => set({ coach: e.target.value.slice(0, 120) })} />
             </Field>
           )}
           <Field id="ch-ox-remail" label="Email" error={fe('email')} help={P ? undefined : 'Your school email helps us verify you faster.'}>
-            <input
+            <Input
+              kind="email"
               id="ch-ox-remail"
-              type="email"
               value={r.email}
               onChange={(e) => set({ email: e.target.value })}
-              autoComplete="email"
-              inputMode="email"
-              autoCapitalize="none"
-              spellCheck={false}
               placeholder="you@school.edu"
               {...inv('email')}
             />
           </Field>
           <Field id="ch-ox-rnote" label="Anything we should know?" optional>
-            <textarea id="ch-ox-rnote" rows={3} value={r.note} onChange={(e) => set({ note: e.target.value.slice(0, 1500) })} placeholder={A ? 'Which sports, and how many teams' : 'Roster size, season start, or what you’d use first'} />
+            <Textarea kind="notes" id="ch-ox-rnote" rows={3} value={r.note} onChange={(e) => set({ note: e.target.value.slice(0, 1500) })} placeholder={A ? 'Which sports, and how many teams' : 'Roster size, season start, or what you’d use first'} />
           </Field>
         </div>
       </div>

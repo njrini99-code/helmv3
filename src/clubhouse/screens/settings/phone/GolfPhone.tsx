@@ -79,11 +79,11 @@ function GolfSheet({ open, onClose, details, writes }: { open: boolean; onClose:
       note="Your coaches and teammates see your handicap and class on the roster."
     >
       <div className="ch-setm-card">
-        <FieldRow id="set-hcp-i" label="Handicap index" inline inputMode="decimal" placeholder="4.8" value={draft.handicapIndex} onChange={set('handicapIndex')} />
-        <FieldRow id="set-grad" label="Graduation year" inline inputMode="numeric" placeholder="2028" value={draft.graduationYear} onChange={set('graduationYear')} />
-        <FieldRow id="set-phone" label="Phone" inline type="tel" autoComplete="tel" value={draft.phone} onChange={set('phone')} />
-        <FieldRow id="set-home" label="Hometown" inline autoComplete="address-level2" value={draft.hometown} onChange={set('hometown')} />
-        <FieldRow id="set-state" label="State" inline maxLength={2} placeholder="NC" value={draft.state} onChange={(e) => { const value = e.target.value.toUpperCase(); setDraft((d) => ({ ...d, state: value })); }} />
+        <FieldRow id="set-hcp-i" kind="decimal" label="Handicap index" inline placeholder="4.8" value={draft.handicapIndex} onChange={set('handicapIndex')} />
+        <FieldRow id="set-grad" kind="numeric" label="Graduation year" inline placeholder="2028" value={draft.graduationYear} onChange={set('graduationYear')} />
+        <FieldRow id="set-phone" kind="tel" label="Phone" inline value={draft.phone} onChange={set('phone')} />
+        <FieldRow id="set-home" kind="text" label="Hometown" inline autoComplete="address-level2" value={draft.hometown} onChange={set('hometown')} />
+        <FieldRow id="set-state" kind="text" label="State" inline maxLength={2} placeholder="NC" value={draft.state} onChange={(e) => { const value = e.target.value.toUpperCase(); setDraft((d) => ({ ...d, state: value })); }} />
       </div>
       {invalid && dirty && <Problem problem={invalid} />}
     </FormSheet>
@@ -162,8 +162,8 @@ function MembershipPhone({ m, writes }: { m: ChMembership; writes: ChSettingsWri
         note="Your coaches approve the request from their roster."
       >
         <div className="ch-setm-card">
-          <FieldRow id="set-join-code" label="Team code" autoComplete="off" autoCapitalize="characters" maxLength={12} placeholder="K7M2Q9XA" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
-          <FieldRow id="set-join-note" label="Note to the coaches" help="Optional." maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
+          <FieldRow id="set-join-code" kind="code" label="Team code" maxLength={12} placeholder="K7M2Q9XA" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+          <FieldRow id="set-join-note" kind="text" label="Note to the coaches" help="Optional." maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
       </FormSheet>
     </>

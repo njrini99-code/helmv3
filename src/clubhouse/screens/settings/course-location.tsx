@@ -12,6 +12,7 @@ import { useAction } from '../../lib/use-action';
 import { Card, refineSaveFailure } from './parts';
 import type { ChResult } from './model';
 import { Group } from './phone/ui';
+import { Input } from '../../ui/Input';
 
 /**
  * The team's course location (P001-A1, D3-1; owner 2026-10-08): where the Clubhouse's global light takes its sun from,
@@ -224,7 +225,8 @@ export function CourseLocationCard({ teamId }: { teamId: string }) {
           <label htmlFor={labelId} className="ch-field__label">
             Name
           </label>
-          <input
+          <Input
+            kind="text"
             id={labelId}
             className="ch-input"
             value={c.label}
@@ -267,7 +269,7 @@ export function CourseLocationPhone({ teamId }: { teamId: string }) {
       {/* The name is usable before there is a point (a denied or unavailable location); it saves with the location. */}
       <label className="ch-setm-row ch-set-course__prow" htmlFor={labelId}>
         <span className="ch-setm-row__l">Name</span>
-        <input id={labelId} className="ch-set-course__pin" value={c.label} maxLength={COURSE_LABEL_MAX} placeholder="Home course" onChange={(e) => c.setLabel(e.target.value)} />
+        <Input kind="text" id={labelId} className="ch-set-course__pin" value={c.label} maxLength={COURSE_LABEL_MAX} placeholder="Home course" onChange={(e) => c.setLabel(e.target.value)} />
       </label>
       {c.dirty && value && (
         <button data-ctl="CTL-P008-047" type="button" className="ch-setm-row is-plain" onClick={() => void c.save.run(value)} disabled={c.save.pending}>

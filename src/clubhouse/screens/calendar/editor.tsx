@@ -34,6 +34,7 @@ import { tournamentSavedToast, TournamentSaveNotice, TournamentSection, type Tra
 import { LIVE_WRITES, type ChQWrites } from '../qualifiers/writes';
 import { initialTourState, receiptSentence, LOCK_NOT_SAVED, TIEBREAK_NOT_SAVED, toCreatePayload, validate, type ChTourErrors, type ChTourState } from '../tournaments/fields/rounds-model';
 import { refusalNotice, type TournamentRefusal } from '../tournaments/fields/refusals';
+import { Input, Textarea } from '../../ui/Input';
 
 const EDIT_TYPES: ChCalType[] = ['practice', 'qualifier', 'tournament', 'meeting', 'travel', 'other'];
 const FROM = 7;
@@ -685,7 +686,10 @@ export function EventEditor({
       >
         <div className="ch-ed__col">
           <div>
-            <input
+            {/* Return publishes from any one-line field (the hidden submit below), as it did before keyboards: the key reads Done. */}
+            <Input
+              kind="text"
+              enterKeyHint="done"
               id="ch-ed-title"
               className="ch-ed__title"
               placeholder={tracked ? 'Pinehurst Invitational' : 'Event title'}
@@ -817,12 +821,12 @@ export function EventEditor({
           {!tracked && (
             <label className="ch-field">
               <span className="ch-field__label">Location</span>
-              <input className="ch-input" placeholder="Practice green, Finley GC" value={loc} onChange={(e) => setLoc(e.target.value)} maxLength={500} />
+              <Input kind="text" enterKeyHint="done" className="ch-input" placeholder="Practice green, Finley GC" value={loc} onChange={(e) => setLoc(e.target.value)} maxLength={500} />
             </label>
           )}
           <label className="ch-field">
             <span className="ch-field__label">Notes · optional</span>
-            <textarea className="ch-textarea" rows={3} placeholder="What to bring, what you’ll work on" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={5000} />
+            <Textarea kind="notes" className="ch-textarea" rows={3} placeholder="What to bring, what you’ll work on" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={5000} />
           </label>
         </div>
 
