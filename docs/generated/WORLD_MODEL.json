@@ -4757,7 +4757,7 @@
       },
       {
         "id": "golf_set_qualifier_entry_status",
-        "definedIn": "supabase/migrations/20261202090000_golf_qualifier_adjustments.sql"
+        "definedIn": "supabase/migrations/20261203090200_golf_qualifier_status_after_reopen.sql"
       },
       {
         "id": "golf_shot_detail_round_ids",
