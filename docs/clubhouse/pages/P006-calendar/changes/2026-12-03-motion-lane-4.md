@@ -17,6 +17,7 @@ Held items: none
 - `change-note.tsx`, `day-timeline.tsx`: rows and the day slide travel on the iOS curve (F7).
 - `editor.tsx`: a refused form and the invitations-failed toast tick `error`, not `warning` (the close-with-changes prompt keeps `warning`).
 - `calendar.css`: the past-event `:not(:hover)` rules get `(hover: none)` twins, so a tap on iPhone no longer leaves an ended event at full ink; the `filter` transition on event bars is gone (F6).
+- Practice hours (`hours/WeekFigure.tsx`): a player's week hours roll their changed digits (`DigitRoll`), and on the phone a hairline under the figure fills to the week's share of its limit, growing from the share this device last showed for that week (`useChangedValue` with a `persistKey`), on the marks beat, transform only. First paint, a new week and Reduce Motion show it still.
 
 ### Why
 

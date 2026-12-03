@@ -15,8 +15,9 @@ const SCROLL_QUIET_MS = 300;
 /**
  * Whether the board's rows slide to their new ranks on this render (P009-B1). Only when a re-read changed the ranked
  * order (`rankOrderChanged`, against the order last drawn), and never with reduced motion or Animations off, mid-scroll,
- * with a scorecard tray or a sheet open (`held`, or any dialog up on the page). Nothing else on the board animates: the
- * plates take their new values at once (owner 2026-10-08: no digit rolling, no count-ups).
+ * with a scorecard tray or a sheet open (`held`, or any dialog up on the page). The board's plates take their new values
+ * at once: a digit roll is kept for named figures (motion audit 2026-12-03, decision 3, W12; `.claude/rules/clubhouse.md`,
+ * "Earned change"), and on this page that is the viewer's own standing ("You vs the line", parts.tsx), never a board row.
  *
  * The answer feeds each row's `<ViewTransition update>`: the slide rides the refresh's own transition, and a refresh
  * that changed no rank gives every row `update="none"`, so no view transition is started for it.
