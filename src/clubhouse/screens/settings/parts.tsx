@@ -17,6 +17,7 @@ import { haptic } from '../../lib/haptics';
 import { useHydrationGuard } from '../../lib/use-hydration-guard';
 import { useDelayedToast, useToast } from '../../ui/Toast';
 import type { ChProblem, ChResult } from './model';
+import { PresenceRow } from '../../ui/ListPresence';
 
 /**
  * A settings card is the design system's Surface: 15px title, caption
@@ -127,7 +128,8 @@ export function SavedMark({ show }: { show: boolean }) {
  */
 export function Row({ label, help, htmlFor, children, dim, saved, code, stack }: { label: ReactNode; help?: ReactNode; htmlFor?: string; children: ReactNode; dim?: boolean; saved?: boolean; code?: string; stack?: boolean }) {
   return (
-    <div className={'ch-set-row' + (dim ? ' is-dim' : '') + (stack ? ' is-stack' : '')} data-ch-code={code}>
+    // Inside a ListPresence (a request decided) the row leaves in place; anywhere else it is a plain row (F3 / L1).
+    <PresenceRow as="div" className={'ch-set-row' + (dim ? ' is-dim' : '') + (stack ? ' is-stack' : '')} data-ch-code={code}>
       <div className="ch-set-row__txt">
         <span className="ch-set-row__top">
           {htmlFor ? (
@@ -142,7 +144,7 @@ export function Row({ label, help, htmlFor, children, dim, saved, code, stack }:
         {help && <span className="ch-set-row__h">{help}</span>}
       </div>
       <div className="ch-set-row__c">{children}</div>
-    </div>
+    </PresenceRow>
   );
 }
 
