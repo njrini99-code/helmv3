@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useChReducedMotion } from '../../lib/reduced-motion';
 import { rankOrderChanged } from './model';
 
@@ -40,3 +40,65 @@ export function useRankSlide(order: readonly string[], held: boolean): boolean {
  * rendered, inert and hidden, so opening it only moves it, and counted here it stopped every slide on the phone.
  */
 const DIALOG_UP = "[role='dialog']:not([inert], [aria-hidden='true']), dialog[open]";
+
+/**
+ * W7 (motion audit 2026-12-03): which rows a re-read actually moved, and by how many places (positive: up). A player who
+ * climbs from fifth to second moves; the three he passed only step down one to make room, so they are not movers: the
+ * rows kept in order are the longest run that kept its relative order (a longest increasing subsequence of the old
+ * places), and every other row present in both orders is a mover. Rows that arrived or left are neither.
+ */
+export function rankMovers(prev: readonly string[], next: readonly string[]): Map<string, number> {
+  const was = new Map(prev.map((id, i) => [id, i]));
+  const both = next.filter((id) => was.has(id));
+  const seq = both.map((id) => was.get(id)!);
+  // Patience sort for the LIS, keeping back-pointers to recover which entries it holds.
+  const tails: number[] = [];
+  const back: number[] = new Array(seq.length).fill(-1);
+  for (let i = 0; i < seq.length; i++) {
+    let lo = 0;
+    let hi = tails.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (seq[tails[mid]!]! < seq[i]!) lo = mid + 1;
+      else hi = mid;
+    }
+    if (lo > 0) back[i] = tails[lo - 1]!;
+    tails[lo] = i;
+  }
+  const kept = new Set<number>();
+  for (let k = tails.length ? tails[tails.length - 1]! : -1; k >= 0; k = back[k]!) kept.add(k);
+  const now = new Map(next.map((id, i) => [id, i]));
+  const movers = new Map<string, number>();
+  both.forEach((id, i) => {
+    if (!kept.has(i)) movers.set(id, was.get(id)! - now.get(id)!);
+  });
+  return movers;
+}
+
+const NO_MOVERS: ReadonlyMap<string, number> = new Map();
+/** How long a moved row's rank chip (+2, -1) stays after the slide. */
+export const RANK_CHIP_MS = 1500;
+
+/**
+ * W7: the rows the latest re-read moved (rankMovers), on the render where the order changed and for RANK_CHIP_MS after,
+ * so the board slides only those rows and gives each a chip saying how far it went. Empty on first paint.
+ */
+export function useRankMovers(order: readonly string[]): ReadonlyMap<string, number> {
+  const drawn = useRef<readonly string[] | null>(null);
+  const [shown, setShown] = useState<ReadonlyMap<string, number>>(NO_MOVERS);
+  const now = rankOrderChanged(drawn.current, order) ? rankMovers(drawn.current!, order) : null;
+  useEffect(() => {
+    drawn.current = order;
+  });
+  const key = order.join('|');
+  const fresh = useRef(now);
+  fresh.current = now;
+  useEffect(() => {
+    const found = fresh.current;
+    if (!found?.size) return;
+    setShown(found);
+    const t = window.setTimeout(() => setShown(NO_MOVERS), RANK_CHIP_MS);
+    return () => window.clearTimeout(t);
+  }, [key]);
+  return now ?? shown;
+}

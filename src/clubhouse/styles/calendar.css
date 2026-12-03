@@ -564,6 +564,25 @@
     filter: none;
   }
 }
+/* A finger's :hover sticks after a tap on iPhone (motion audit 2026-12-03), so on a touch screen an ended event keeps
+   its stepped-back ink whether or not it was tapped: the same rules as above without the :not(:hover). */
+@media (hover: none) {
+  .ch-ev.is-past:is(.ch-ev--practice, .ch-ev--workout, .ch-ev--meeting, .ch-ev--other, .ch-ev--busy, .ch-ev--travel, .ch-ev--qualifier, .ch-ev--class:not(.ch-ev--fill-3)):not(:focus-visible):not(.is-sel) {
+    color: var(--ch-ink-500);
+  }
+  .ch-ev.is-past:is(.ch-ev--practice, .ch-ev--workout, .ch-ev--meeting, .ch-ev--other, .ch-ev--travel, .ch-ev--qualifier):not(:focus-visible):not(.is-sel) .ch-ev__m {
+    color: var(--ch-ink-500);
+  }
+  .ch-ev.is-past.ch-ev--tournament:not(:focus-visible):not(.is-sel) {
+    background-color: color-mix(in srgb, var(--ch-green-fill-700) 75%, var(--ch-bg-page));
+  }
+  .ch-ev.is-past.ch-ev--tournament:not(:focus-visible):not(.is-sel) .ch-ev__m {
+    color: var(--ch-on-fill-100);
+  }
+  html[data-fw-theme='dark'] .ch-ev.is-past.ch-ev--tournament:not(:focus-visible):not(.is-sel) {
+    background-color: color-mix(in srgb, var(--ch-green-fill-700) 50%, var(--ch-bg-page));
+  }
+}
 .ch-mo__cell.is-past .ch-mo__ev {
   filter: saturate(0.55);
 }

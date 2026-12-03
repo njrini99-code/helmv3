@@ -23,7 +23,8 @@ import { PrintHead } from './PrintHead';
 import { MixedRounds, Pos, qualifierPeek, StateBadge, StatusPill, ThruDots, ToParPlate, ViewerLineCard } from './parts';
 import { PlayerPeek } from '../../ui/PlayerPeek';
 import type { LiveFeedView } from './live';
-import { useRankSlide } from './rank-slide';
+import { RankChip } from './RankChip';
+import { useRankMovers, useRankSlide } from './rank-slide';
 import { RankSlot, useRankSlideArmed } from './RankSlot';
 import { Courses, LiveChip, Pairings, Selections, StaleStandings } from './QualifierSections';
 import { NinesSkeleton, Streamed } from './streamed';
@@ -305,6 +306,8 @@ function Board({
   const order = useMemo(() => (b?.rows ?? []).map((r) => r.playerId), [b]);
   // P009-B1: rows slide to new ranks only when a refresh changed them, and never under an open sheet.
   const slide = useRankSlide(order, sheetOpen);
+  // W7 (motion audit 2026-12-03): only the rows the re-read moved slide, once, and each says how far it went.
+  const moved = useRankMovers(order);
   // pa-mot-02: the rows' boundaries mount after the board lands, so a push into the qualifier starts no view transition.
   const armed = useRankSlideArmed();
 
@@ -402,7 +405,7 @@ function Board({
           );
           const label = `${r.name}, ${positionLabel(r)}, ${formatToPar(r.toPar)}${r.total != null ? `, ${r.total} strokes` : ''}, ${r.played} of ${plural(data.numRounds, 'round')}${r.missed ? ', missed a round' : ''}`;
           const slideRow = (
-            <RankSlot id={r.playerId} slide={slide} armed={armed}>
+            <RankSlot id={r.playerId} slide={slide && moved.has(r.playerId)} armed={armed}>
               {canOpen(r) ? (
                 <button data-ctl="CTL-P009-024"
                   type="button"
@@ -426,7 +429,8 @@ function Board({
             </RankSlot>
           );
           return (
-            <li key={r.playerId}>
+            <li key={r.playerId} className="ch-qf-rankrow">
+              {moved.get(r.playerId) ? <RankChip by={moved.get(r.playerId)!} /> : null}
               {i === b.topScore && b.topScore > 0 && <div className="ch-qf-line ch-qfm-line"><span>Top-score line · {b.topScore} qualify on score</span></div>}
               {i === b.squad && b.squad !== b.topScore && <div className="ch-qf-line ch-qf-line--muted ch-qfm-line"><span>Travel cut · top {b.squad}</span></div>}
               {/* P003-C1: a coach's hold peeks at the player; a tap still opens their rounds. Outside the transition,

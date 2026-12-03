@@ -4601,3 +4601,33 @@ button.ch-qf-prounds__r.is-open {
   opacity: 1;
   transition: none;
 }
+
+/* W7 (motion audit 2026-12-03): a leaderboard row the re-read moved carries a small chip for a moment (RankChip): up in
+   green, down in ink. It fades in on the quick beat (ch-in, opacity only); Animations off, it is simply there. */
+.ch-qf-rankrow {
+  position: relative;
+}
+.ch-qf-rankchip {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px 1px 4px;
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-bg-surface);
+  box-shadow: inset 0 0 0 var(--ch-hairline-w) var(--ch-border-hairline);
+  font: var(--ch-type-caption);
+  line-height: var(--ch-lead-tight);
+  color: var(--ch-ink-600);
+  pointer-events: none;
+  animation: ch-in var(--ch-dur-quick) var(--ch-ease-out) both;
+}
+.ch-qf-rankchip.is-up {
+  color: var(--ch-green-700);
+}
+[data-motion='off'] .ch-qf-rankchip {
+  animation: none;
+}
