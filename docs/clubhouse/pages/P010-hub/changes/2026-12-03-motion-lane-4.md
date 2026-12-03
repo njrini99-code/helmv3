@@ -15,6 +15,7 @@ Held items: none
 
 - `parts.tsx`, `hub.css`: the chosen RSVP answer's fill is a plate (`.ch-hb-rsvp__plate`) that `useSlidePlate` slides between answers (base beat, iOS curve; Reduce Motion fades it in place). The roving-radio ref is now stable (one observer per mount).
 - `hub.css`: a task check's fill grows from .6 and its check fades in (opacity and scale); Reduce Motion drops the scale. The RSVP tally bar's `flex-grow` transition and a row's `box-shadow` transition are gone (F6); the selected-paint record falls 12 to 11.
+- Round 2: the RSVP reply tally (`ReplyMeter`) glides to new counts: each segment is drawn from its old box (translateX and scaleX from the left edge) over the base beat on the iOS curve, only on a real change after mount; Reduce Motion and Animations off show it at once.
 
 ### Why
 

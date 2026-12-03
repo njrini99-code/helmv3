@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CH_TOAST_ACTION_MS, ToastProvider, useToast, type ToastInput } from '../Toast';
+import { CH_TOAST_ACTION_MS, PILL_DONE_MS, ToastProvider, useToast, type ToastInput } from '../Toast';
 
 const prefs = vi.hoisted(() => ({ showAnimations: true }));
 vi.mock('@/hooks/golf/use-appearance-preferences', () => ({ useAppearancePreferences: () => prefs }));
@@ -85,5 +85,12 @@ describe('the undo countdown', () => {
     act(() => void document.dispatchEvent(new Event('visibilitychange')));
     act(() => vi.advanceTimersByTime(CH_TOAST_ACTION_MS));
     expect(screen.queryByText('Removed')).toBeNull();
+  });
+});
+
+describe('the Messages pill', () => {
+  it('holds a done line 3 to 4 seconds, long enough to read (it was 1.7 s)', () => {
+    expect(PILL_DONE_MS).toBeGreaterThanOrEqual(3000);
+    expect(PILL_DONE_MS).toBeLessThanOrEqual(4000);
   });
 });

@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { useChReducedMotion } from '../../lib/reduced-motion';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { CH_DUR_MS, CH_EASE_IOS_CSS } from '../../lib/motion';
+import { useChMotionMode, useChReducedMotion } from '../../lib/reduced-motion';
 import { rankOrderChanged } from './model';
 
 /** When the page (or any scroller in it) last scrolled. Module-level, like RouteFrame's popstate mark: one listener for the tab. */
@@ -102,4 +103,34 @@ export function useRankMovers(order: readonly string[]): ReadonlyMap<string, num
     return () => window.clearTimeout(t);
   }, [key]);
   return now ?? shown;
+}
+
+/**
+ * W7 for a list that has no view transition of its own (the tournaments field): after a re-read, each row `useRankMovers`
+ * named slides from the place it was drawn at to its new one (translateY, the base beat on the iOS curve); rows that kept
+ * their order hold still. Rows carry `data-rank-id`. Places are read from layout (offsetTop), so a scroll changes nothing.
+ * Reduce Motion and Animations off: the rows take their places at once (the chip still says who moved).
+ */
+export function useMoverGlide(list: RefObject<HTMLElement | null>, order: readonly string[], moved: ReadonlyMap<string, number>) {
+  const mode = useChMotionMode();
+  const drawn = useRef(new Map<string, number>());
+  const key = order.join('|');
+  useLayoutEffect(() => {
+    const rows = Array.from(list.current?.querySelectorAll<HTMLElement>('[data-rank-id]') ?? []);
+    const before = drawn.current;
+    const now = new Map<string, number>();
+    for (const el of rows) now.set(el.dataset.rankId!, el.offsetTop);
+    drawn.current = now;
+    if (mode !== 'full' || !moved.size) return;
+    for (const el of rows) {
+      const id = el.dataset.rankId!;
+      const was = before.get(id);
+      if (!moved.has(id) || was == null || typeof el.animate !== 'function') continue;
+      const dy = was - now.get(id)!;
+      if (Math.abs(dy) < 1) continue;
+      for (const a of el.getAnimations?.() ?? []) a.cancel();
+      el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: CH_DUR_MS.base, easing: CH_EASE_IOS_CSS });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the order changes; `moved` is read on that render
+  }, [key, mode]);
 }

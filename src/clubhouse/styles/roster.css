@@ -140,11 +140,9 @@
   box-shadow: var(--ch-elevation-control);
   cursor: pointer;
   transition: transform var(--ch-dur-quick) var(--ch-ease-out);
-}
-@media (hover: hover) {
-  .ch-rs-attn__c:hover {
-    box-shadow: var(--ch-elevation-reading-hover);
-  }
+  /* The hover lift is the shared layer (ui.css .ch-lift), never an animated box-shadow (motion audit F6). */
+  position: relative;
+  --ch-lift-shadow: var(--ch-elevation-reading-hover);
 }
 .ch-rs-attn__c b {
   font: var(--ch-type-13-strong);
@@ -2169,10 +2167,16 @@ a.ch-rs-peek__dev:focus-visible,
       transform var(--ch-dur-base) var(--ch-ease-out),
       background-color var(--ch-dur-quick) var(--ch-ease-out);
   }
+  /* The lifted shadow is the shared layer (ui.css .ch-lift), fading in under the card's rise; the open player keeps its ring. */
+  .ch-rs[data-canopy] .ch-rs-face {
+    --ch-lift-shadow: var(--ch-elevation-reading-hover);
+  }
+  .ch-rs[data-canopy] .ch-rs-face.is-sel::after {
+    opacity: 0;
+  }
   @media (hover: hover) {
     .ch-rs[data-canopy] .ch-rs-face:not(.ch-rs-face--static):hover {
       transform: translateY(-2px);
-      box-shadow: var(--ch-elevation-reading-hover);
     }
   }
   .ch-rs[data-canopy] .ch-rs-face:not(.ch-rs-face--static)[data-ch-pressed] {

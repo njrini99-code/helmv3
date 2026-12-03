@@ -17,6 +17,7 @@ Held items: none
 - `course-location.tsx`: a saved location shows a check and Saved on its key for 1.2 s (`Button done`, W1) in place of the routine toast; a clear and every failure still speak.
 - `motion-lab.ts`, `Preferences.tsx`, `phone/PreferencesPhone.tsx`: 'Gesture curve (testing)' (Auto, Spring, iOS curve) writes `localStorage['ch-motion-settle']` for `chSettleMode`. Hidden unless the device opts in: open `/golf/dashboard/settings?section=preferences&chMotionLab=1` once (`&chMotionLab=0` hides it), or a device that already set `?chSettle=` shows it.
 - `phone/Reorder.tsx`: the priority rows travel on the iOS curve (F7).
+- Round 2 (W1): the inline save bar's key turns to a check and "Saved" when the save lands (Button `done`, opacity crossfade), and holds the bar 1.8 s; Discard leaves, and the status line no longer repeats Saved. Every SaveBar card (Profile, Team, Golf, the password and email cards) gets it.
 
 ### Why
 

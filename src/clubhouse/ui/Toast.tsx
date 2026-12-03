@@ -121,7 +121,11 @@ export function useToastPill(on: boolean): void {
     return () => setToastPill(false);
   }, [on]);
 }
-const PILL_DONE_MS = 1700;
+/**
+ * A done toast shown as the Messages pill: long enough to read the line and reach for it (motion audit 2026-12-03, lane 4:
+ * 1.7 s was gone before the eye arrived), shorter than a full card's 3.5 s because the pill says less.
+ */
+export const PILL_DONE_MS = 3000;
 /** Let go after holding one, a toast stays at least this long, so it never vanishes the moment the finger lifts. */
 const HELD_RESUME_MS = 1500;
 /** A toast swiped this far toward its edge, or flicked, is dismissed (CH-1614). */

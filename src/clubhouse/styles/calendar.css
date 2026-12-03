@@ -1523,6 +1523,21 @@ html[data-fw-theme='dark'] .ch-cg__head {
   opacity: 1;
   transition: none;
 }
+/* The same wash in the Week and Day views: a layer at the back of the saved day's column (::before paints under the
+   column's events and its now-line shade, which are positioned after it). */
+.ch-wk__col::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ch-bg-selected);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+}
+.ch-wk__col[data-ch-saved]::before {
+  opacity: 1;
+  transition: none;
+}
 .ch-mo__cell {
   display: flex;
   flex: 1;

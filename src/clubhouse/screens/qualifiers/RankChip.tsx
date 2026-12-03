@@ -8,10 +8,11 @@ import { Icon } from '../../ui/Icon';
  * which way and how many places. It fades in over the quick beat and is gone when the moment ends. Hidden from VoiceOver:
  * the board's live line already says the standings changed, and each row reads its own position.
  */
-export function RankChip({ by }: { by: number }) {
+/** `className`: the chip's own look on a page that doesn't load qualifiers.css (the tournaments field). */
+export function RankChip({ by, className = 'ch-qf-rankchip' }: { by: number; className?: string }) {
   const up = by > 0;
   return (
-    <span className={'ch-qf-rankchip ch-num' + (up ? ' is-up' : ' is-down')} aria-hidden="true">
+    <span className={className + ' ch-num' + (up ? ' is-up' : ' is-down')} aria-hidden="true">
       <Icon icon={up ? ArrowUp : ArrowDown} size={11} />
       {Math.abs(by)}
     </span>

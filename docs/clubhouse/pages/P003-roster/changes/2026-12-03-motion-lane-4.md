@@ -16,6 +16,7 @@ Held items: none
 - `Roster.tsx`, `ui/DataTable.tsx`: the desk table opts into `presence` (keyed on search, filter and sort, so those are cuts).
 - `RosterPhoneCrh.tsx`: the playing, injured and inactive groups run through `ListPresence` with `reorder={false}` (the sort FLIP owns reorders).
 - `use-flip-rows.ts`: the marks token (360 ms) and the iOS curve, no literal; `roster.css` travelling translates on the iOS curve and no `box-shadow` transitions (F6, F7).
+- Round 2: the canopy roster tile's hover shadow is the shared `.ch-lift` layer (opacity, 110 ms in, about 150 ms out, fine pointers only) under its 2 px rise, never a box-shadow change; the open player keeps its ring and no lift.
 
 ### Why
 

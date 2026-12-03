@@ -385,7 +385,7 @@ function Card({ item, standingsError, today, line, coach = false }: { item: ChQL
   const press = usePressPrefetch();
   const ended = endedOf(item, standingsError, today);
   return (
-    <Link data-ctl="CTL-P009-062" href={detailHref(item.id)} className="ch-qf-card" onClick={opened(item.id, 'card')} {...press(detailHref(item.id))}>
+    <Link data-ctl="CTL-P009-062" href={detailHref(item.id)} className="ch-qf-card ch-lift" onClick={opened(item.id, 'card')} {...press(detailHref(item.id))}>
       <div className="ch-qf-card__h">
         <div>
           <h3>{item.name}</h3>

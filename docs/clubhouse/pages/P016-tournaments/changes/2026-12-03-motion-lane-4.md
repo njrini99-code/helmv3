@@ -17,6 +17,7 @@ Held items: none
 - `round-actions.tsx`: the field sheet's teams run through `ListPresence` with stable row keys (a removal takes that row, not the last index).
 - `LineupBuilder.tsx`: the status chip takes the changed-wash after a publish or lock.
 - `tournaments-import.css`: no `box-shadow` transition (F6).
+- Round 2 (W7): the live field (`LiveRound` `Field`) slides only the teams a re-read moved (`useMoverGlide`, base beat, iOS curve) and each carries the rank chip for a moment (`RankChip`, `.ch-tour-rankchip`); the rows are opaque so a slide covers what it passes.
 
 ### Why
 

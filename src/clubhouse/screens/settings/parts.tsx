@@ -196,9 +196,10 @@ export interface SaveBarProps {
 
 /**
  * The inline save bar of an edit card. It is there only while the card has something to save: "Unsaved changes" with
- * Discard and Save changes, then "Saving…" on the busy button, then a quiet "Saved" that holds the bar for 1.8s and
- * lets it go. The bar keeps one height through all three, so the check arriving moves nothing; it rises with the
- * fields' own beat and sits at the foot of the screen while the card is taller than the view.
+ * Discard and Save changes, then "Saving…" on the busy button, then the key itself turns to a check and "Saved" (W1,
+ * motion audit 2026-12-03: Button `done`, a crossfade on the quick beat) and holds the bar for 1.8s before letting it
+ * go. The bar keeps one height through all three, so the check arriving moves nothing; it rises with the fields' own
+ * beat and sits at the foot of the screen while the card is taller than the view.
  */
 export function SaveBar({ dirty, pending, invalid, onSave, onReset, label = 'Save changes', savedAt }: SaveBarProps) {
   const reduced = useChReducedMotion();
@@ -211,6 +212,8 @@ export function SaveBar({ dirty, pending, invalid, onSave, onReset, label = 'Sav
   }, [savedAt]);
   const open = dirty || pending || flash;
   const editing = dirty || pending;
+  /** The save landed and nothing new is typed: the key holds its done face (it says Saved, so the status line doesn't). */
+  const saved = flash && !editing;
   return (
     <AnimatePresence initial={false}>
       {open && (
@@ -235,21 +238,16 @@ export function SaveBar({ dirty, pending, invalid, onSave, onReset, label = 'Sav
                 <i className="ch-set-dot" aria-hidden />
                 Unsaved changes
               </span>
-            ) : flash && !pending ? (
-              <span className="is-saved">
-                <Icon icon={Check} size={14} />
-                Saved
-              </span>
             ) : null}
           </span>
-          {editing && (
+          {(editing || saved) && (
             <span className="ch-set-savebar__acts">
-              {onReset && !pending && (
+              {onReset && editing && !pending && (
                 <Button data-ctl="CTL-P008-049" variant="ghost" size="sm" feel="warning" onClick={onReset}>
                   Discard
                 </Button>
               )}
-              <Button data-ctl="CTL-P008-050" variant="primary" size="sm" busy={pending} disabled={!!invalid} onClick={onSave}>
+              <Button data-ctl="CTL-P008-050" variant="primary" size="sm" busy={pending} disabled={!!invalid} done={saved} onClick={() => editing && onSave()}>
                 {pending ? 'Saving…' : label}
               </Button>
             </span>
