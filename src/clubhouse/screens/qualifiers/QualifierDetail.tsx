@@ -633,7 +633,7 @@ function Leaderboard({
                 <Pos position={null} tied={false} move={null} />
               </span>
               <span role="rowheader" className="ch-qf-who">
-                <Avatar name={r.name} id={r.playerId} size={32} />
+                <Avatar name={r.name} id={r.playerId} size="sm" />
                 <span>
                   <b>
                     {r.name}
