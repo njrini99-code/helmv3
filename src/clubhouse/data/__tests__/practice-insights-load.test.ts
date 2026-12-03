@@ -11,6 +11,8 @@ const failing: Record<string, Failure> = {};
 const reads: Array<{ table: string; ins: Record<string, unknown[]> }> = [];
 const roster = vi.hoisted(() => ({ value: { roster: [{ id: 'p1', name: 'Ada Park' }, { id: 'p2', name: 'Ben Ortiz' }], failed: false } as { roster: Array<{ id: string; name: string }>; failed: boolean } }));
 const rounds = vi.hoisted(() => ({ value: { rounds: [] as unknown[], error: false } }));
+/** What the strokes gained policy's measured-rounds read said (`sgPolicyAtSource`'s `early`); null under `include`. */
+const sgEarly = vi.hoisted(() => ({ value: null as { measured: Set<string>; dropped: Set<string>; error: boolean } | null }));
 
 function from(table: string) {
   const filters: Record<string, unknown> = {};
@@ -40,7 +42,7 @@ vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ from }) }
 vi.mock('../../lib/track-server', () => ({ chLogServer: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/chat/context', () => ({ loadActiveRosterResult: async () => roster.value }));
 vi.mock('../season', async (orig) => ({ ...(await orig<typeof import('../season')>()), loadTeamZone: async () => 'America/New_York', loadSeasonRounds: async () => rounds.value }));
-vi.mock('../stats-common', async (orig) => ({ ...(await orig<typeof import('../stats-common')>()), sgPolicyAtSource: async (_sb: unknown, r: unknown[]) => ({ rounds: r, early: null }) }));
+vi.mock('../stats-common', async (orig) => ({ ...(await orig<typeof import('../stats-common')>()), sgPolicyAtSource: async (_sb: unknown, r: unknown[]) => ({ rounds: r, early: sgEarly.value }) }));
 
 import { loadPracticeInsights, sgOver } from '../practice-insights';
 
@@ -55,6 +57,7 @@ beforeEach(() => {
   for (const k of Object.keys(failing)) delete failing[k];
   roster.value = { roster: [{ id: 'p1', name: 'Ada Park' }, { id: 'p2', name: 'Ben Ortiz' }], failed: false };
   rounds.value = { rounds: [], error: false };
+  sgEarly.value = null;
   Object.assign(tables, {
     golf_teams: [{ id: 't1', name: 'Demo University' }],
     golf_events: [
@@ -169,6 +172,23 @@ describe('strokes gained beside the minutes (Team stats’ figure over a span of
     expect(sgOver(practiceOnly as never, ['p1'], span, '2026-08-01')).toEqual({ status: 'none' });
     const two = [round('a', 'p1', '2026-11-05', -1, 0), round('b', 'p1', '2026-11-06', -1, 0)];
     expect(sgOver(two as never, ['p1'], span, '2026-08-01')).toEqual({ status: 'thin', rounds: 2 });
+  });
+
+  // Codex review (Dec 2026): under `exclude` a failed measured read hands back the rounds untouched (early.error) instead of
+  // throwing, so the page read them as counted and drew a change worked out from scorecard estimates.
+  it('a measured-rounds read that fails marks strokes gained as not loaded, and keeps the minutes', async () => {
+    const rs = [round('n1', 'p1', '2026-11-19', -1, 0.5), round('n2', 'p1', '2026-11-20', -1, 0.5), round('n3', 'p1', '2026-11-21', -1, 0.5)];
+    rounds.value = { rounds: rs, error: false };
+    sgEarly.value = { measured: new Set(), dropped: new Set(), error: true };
+    const load = await loadPracticeInsights('t1', NOW);
+    if (load.status !== 'ready') throw new Error(load.status);
+    expect(load.data.practices).toHaveLength(1);
+    for (const w of [2, 4, 6] as const) expect(load.data.sg[w].team).toEqual({ status: 'failed' });
+    // The same rounds with the read answering are drawn.
+    sgEarly.value = { measured: new Set(['n1', 'n2', 'n3']), dropped: new Set(), error: false };
+    const read = await loadPracticeInsights('t1', NOW);
+    if (read.status !== 'ready') throw new Error(read.status);
+    expect(read.data.sg[2].team.status).toBe('ready');
   });
 
   it('with no figure in the weeks before, the change is left empty, not zero', () => {

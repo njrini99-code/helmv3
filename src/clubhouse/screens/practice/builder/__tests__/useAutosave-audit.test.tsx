@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
+import { StrictMode, useEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
 
@@ -8,8 +9,9 @@ import type { PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
  * changes to re-apply. Every case rerenders: the hook's guards are refs, and a single render can't see them.
  */
 const save = vi.fn();
+const saveDraft = vi.fn();
 vi.mock('@/app/golf/actions/practice-plans', () => ({ savePracticePlan: (...a: unknown[]) => save(...a) }));
-vi.mock('@/app/golf/actions/coachhelm-practice-plans', () => ({ savePracticePlanDraft: vi.fn() }));
+vi.mock('@/app/golf/actions/coachhelm-practice-plans', () => ({ savePracticePlanDraft: (...a: unknown[]) => saveDraft(...a) }));
 vi.mock('../../../../lib/track', () => ({ chReport: vi.fn() }));
 
 import { keptMine, restoredDraft, useAutosave } from '../useAutosave';
@@ -17,10 +19,22 @@ import { keptMine, restoredDraft, useAutosave } from '../useAutosave';
 const body = { v: 2, focus: '', notes: '', place: '', arrivalBufferMin: 15, bring: [], players: [], groups: [], variants: { main: { blocks: [] }, rain: null } } as unknown as PlanBodyV2;
 const snap = (title: string) => ({ title, step: 'blocks' as const, body, why: {} });
 const hook = (title: string, version = 1) => renderHook((p: { title: string }) => useAutosave({ planId: 'pl', version, snapshot: snap(p.title) }), { initialProps: { title } });
+/** The builder's order: its save is set up first, then its effect puts back this tab's kept edits (Builder.tsx). */
+function useBuilderLike({ version, dirty = false }: { version: number; dirty?: boolean }) {
+  const [snapshot, setSnapshot] = useState<NonNullable<ReturnType<typeof restoredDraft>>>(() => snap('Thursday'));
+  const saving = useAutosave({ planId: 'pl', version, snapshot, dirty });
+  useEffect(() => {
+    const kept = restoredDraft('pl', version);
+    if (kept) setSnapshot(kept);
+  }, [version]);
+  return { snapshot, saving };
+}
+const keepDraft = (title: string, base: number) => window.sessionStorage.setItem('ch-prc-draft-pl', JSON.stringify({ base, snapshot: snap(title) }));
 
 beforeEach(() => {
   vi.useFakeTimers();
   save.mockReset();
+  saveDraft.mockReset();
   window.sessionStorage.clear();
 });
 afterEach(() => vi.useRealTimers());
@@ -74,5 +88,36 @@ describe('the builder’s save', () => {
     expect(h.result.current.status).toBe('stale');
     expect(h.result.current.staleBy).toBe('Coach Lin');
     expect(keptMine('pl')?.title).toBe('Mine');
+  });
+
+  // Codex review (Dec 2026): the save's first pass cleared the kept copy before the builder's restore could read it, so an offline
+  // edit or one a reload interrupted was lost when the plan opened again.
+  it.each([
+    ['a plain mount', false, false],
+    ['StrictMode', true, false],
+    ['a plan the loader repaired', false, true],
+  ])('kept edits survive the mount, come back and save (%s)', async (_, strict, dirty) => {
+    save.mockResolvedValue({ success: true, version: 4 });
+    saveDraft.mockResolvedValue({ success: true, version: 4 });
+    keepDraft('Offline edit', 3);
+    const h = renderHook(() => useBuilderLike({ version: 3, dirty }), strict ? { wrapper: StrictMode } : undefined);
+    expect(h.result.current.snapshot.title).toBe('Offline edit');
+    // Kept until a save lands, so a reload before then still has it.
+    expect(restoredDraft('pl', 3)?.title).toBe('Offline edit');
+    await act(() => vi.advanceTimersByTimeAsync(900));
+    // A repaired plan's first save goes through the draft save, with its Why (useAutosave); either way, once, with the kept title.
+    const calls = [...save.mock.calls, ...saveDraft.mock.calls];
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.[0]).toMatchObject({ planId: 'pl', title: 'Offline edit' });
+    expect(h.result.current.saving.status).toBe('saved');
+    expect(restoredDraft('pl', 4)).toBeNull();
+  });
+
+  it('an undone edit still clears the kept copy', () => {
+    const h = hook('Thursday');
+    h.rerender({ title: 'Thursday!' });
+    expect(restoredDraft('pl', 1)?.title).toBe('Thursday!');
+    h.rerender({ title: 'Thursday' });
+    expect(restoredDraft('pl', 1)).toBeNull();
   });
 });
