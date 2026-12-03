@@ -10,6 +10,7 @@ import { Segmented } from '../../ui/Segmented';
 import { DECLINE_NOTE, distinctStaffTitle, pendingCoachName, staffInviteNote, staffRoleLabel, STAFF_ROLE_HELP, STAFF_ROLE_OPTIONS, type ChPendingCoach, type ChSettingsWrites } from './model';
 import { useCoachingStaff, useStaffInvite } from './hooks';
 import { Card, Row, useWarnOnOpen } from './parts';
+import { ListPresence } from '../../ui/ListPresence';
 
 /**
  * The coaching staff on Team (coach): who is on it, the assistants waiting to be approved, and invites. The reads and
@@ -50,6 +51,8 @@ export function StaffCards({ coachId, writes }: { coachId: string | null; writes
             description="These people signed up with your program and chose assistant coach. They can see nothing until you approve them."
             aside={<span className="ch-set-count ch-num">{requests.length}</span>}
           >
+            {/* F3 / L1: a request approved or declined leaves in place and the rows close up. */}
+            <ListPresence>
             {requests.map((c) => (
               <Row key={c.coachId} label={pendingCoachName(c)} help={c.fullName?.trim() ? c.email : null}>
                 <Button data-ctl="CTL-P008-029" size="sm" variant="secondary" busy={staff.decline.pending && staff.busyId === c.coachId} disabled={deciding} onClick={() => setDeclining(c)}>
@@ -60,6 +63,7 @@ export function StaffCards({ coachId, writes }: { coachId: string | null; writes
                 </Button>
               </Row>
             ))}
+            </ListPresence>
           </Card>
         )
       )}

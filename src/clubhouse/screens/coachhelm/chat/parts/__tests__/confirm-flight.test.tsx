@@ -5,7 +5,7 @@ import type { AskProposalView } from '../../../../../data/coachhelm-chat-thread'
 import type { ActionReceipt } from '@/lib/coachhelm/v3/chat/action-types';
 
 const motion = vi.hoisted(() => ({ reduced: false }));
-vi.mock('../../../../../lib/reduced-motion', () => ({ useChReducedMotion: () => motion.reduced, useChMotionMode: () => (motion.reduced ? 'fade' : 'full') }));
+vi.mock('../../../../../lib/reduced-motion', () => ({ useChReducedMotion: () => motion.reduced, useChMotionMode: () => (motion.reduced ? 'fade' : 'full'), chMotionModeNow: () => (motion.reduced ? 'fade' : 'full') }));
 
 import { ConfirmCard } from '../ConfirmCard';
 import { ArtifactView } from '../Artifact';
@@ -32,7 +32,8 @@ afterEach(() => {
   cleanup();
   delete (Element.prototype as { animate?: unknown }).animate;
 });
-const flights = () => animate.mock.calls.filter(([, o]) => (o as { delay?: number })?.delay === 140);
+/** The copy's flight: the arc of keyframes, over the marks beat (it leaves at once since the motion audit 2026-12-03). */
+const flights = () => animate.mock.calls.filter(([k, o]) => Array.isArray(k) && k.length > 2 && (o as { duration?: number })?.duration === 360);
 
 describe('the draft flying home (M-ASK-45)', () => {
   it('flies when the write answers during this visit', () => {

@@ -266,6 +266,31 @@
 .ch-hrs-pc__wk.is-warn {
   color: var(--ch-warning-600);
 }
+/* W4 (motion audit 2026-12-03): the week's share of its limit, a hairline under the figure (WeekFigure). It grows from the
+   share last shown on this device, by transform only; a week over its limit fills and turns the warning ink. */
+.ch-hrs-pc__wk {
+  display: inline-grid;
+  justify-items: end;
+  gap: var(--ch-space-1);
+}
+.ch-hrs-fill {
+  display: block;
+  width: 72px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-bg-inset);
+}
+.ch-hrs-fill > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ch-green-600);
+  transform-origin: left center;
+}
+.ch-hrs-pc__wk.is-warn .ch-hrs-fill > i {
+  background: var(--ch-warning-600);
+}
 .ch-hrs-pc__days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

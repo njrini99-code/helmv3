@@ -145,7 +145,7 @@
   background: var(--ch-ivory-25);
   color: var(--ch-text-primary);
   box-shadow: 0 0 0 2px var(--ch-rec-ring);
-  transition: transform var(--ch-dur-quick) var(--ch-ease-out), box-shadow var(--ch-dur-quick) var(--ch-ease-out);
+  transition: transform var(--ch-dur-quick) var(--ch-ease-out);
 }
 .ch-rec-pipe__stage.is-recruiting > .ch-rec-pipe__dot {
   --ch-rec-ring: color-mix(in oklab, var(--ch-green-400) 60%, var(--ch-ivory-25));
@@ -1942,7 +1942,7 @@
 /* The committed coin's gilt rim, set off from the coin by the surface's own colour. */
 .ch-rec-av.is-gilt {
   box-shadow: 0 0 0 2px var(--ch-bg-surface), 0 0 0 3.5px var(--ch-champagne-500);
-  transition: box-shadow var(--ch-dur-reveal) var(--ch-ease-out);
+  /* motion audit F6: no paint-property transition */
 }
 
 /* C1: the next step. A due step is a small dated plate on its row, ruled, not filled. */

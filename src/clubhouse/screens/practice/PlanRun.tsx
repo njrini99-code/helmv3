@@ -1,12 +1,16 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { publishPracticePlan } from '@/app/golf/actions/practice-publish';
 import { savePracticePlan } from '@/app/golf/actions/practice-plans';
 import { pathFor, type PlanBlock, type PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
 import { drillKey, type DrillSnapshot } from '@/lib/coachhelm/v3/practice-plan/lifecycle';
+import { useChangedValue } from '../../lib/changed-value';
 import { formatWith } from '../../lib/dates';
+import { haptic } from '../../lib/haptics';
+import { CH_DUR_MS, CH_EASE_OUT } from '../../lib/motion';
+import { chMotionModeNow, useChReducedMotion } from '../../lib/reduced-motion';
 import { plural } from '../../lib/plural';
 import { Button } from '../../ui/Button';
 import { Modal } from '../../ui/Modal';
@@ -116,6 +120,18 @@ function frozenDrillName(b: PlanBlock | undefined, drills: DrillSnapshot | null 
 }
 
 /**
+ * W11: a finished practice's line when it had scored drills: "Done · 6 of 8 scored", every scored drill once per player, so a
+ * coach sees at a glance what was left unscored. Null without scoring (the line says when it ended instead).
+ */
+export function doneWords(scores: ChPlanScores | null, players: number): string | null {
+  if (!scores || !scores.drills.length || !players) return null;
+  const want = scores.drills.length * players;
+  const drills = new Set(scores.drills.map((d) => `${d.blockId}|${d.drillId}`));
+  const got = new Set(scores.results.filter((r) => drills.has(`${r.blockId}|${r.drillId}`)).map((r) => `${r.blockId}|${r.drillId}|${r.playerId}`)).size;
+  return `Done · ${Math.min(got, want)} of ${want} scored`;
+}
+
+/**
  * Run (N-00 4.12), a coach's on the day. Before the start it counts down and shows where everyone begins; during practice it says
  * what is on now in type readable at arm's length, the time left in it, where each group is now and next, two buttons that move
  * the rest of practice, and the rest of the day; after the end it says practice is over. A move saves and republishes in one step;
@@ -148,18 +164,40 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
   }, []);
   const total = body.variants.main.blocks.reduce((n, b) => n + b.len, 0);
   const phase = runPhase(now, start, total);
+  // W11 (motion audit 2026-12-03): a practice that finishes on this screen says so once. Its done line fades in over the quick
+  // beat with one success haptic; a practice already over when the screen opened (or a revisit) shows it still.
+  const { from: wasPhase, seq: phaseSeq } = useChangedValue<RunPhase>(phase);
+  const finished = phase === 'after' && phaseSeq > 0 && wasPhase === 'live';
+  const doneLine = useRef<HTMLParagraphElement>(null);
+  const reduced = useChReducedMotion();
+  const finishedAt = useRef(0);
+  useLayoutEffect(() => {
+    if (!finished || finishedAt.current === phaseSeq) return undefined;
+    finishedAt.current = phaseSeq;
+    haptic('success');
+    const el = doneLine.current;
+    if (!el || reduced || chMotionModeNow() !== 'full' || typeof el.animate !== 'function') return undefined;
+    const run = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CH_DUR_MS.quick, easing: `cubic-bezier(${CH_EASE_OUT.join(', ')})` });
+    return () => run.cancel();
+  }, [finished, phaseSeq, reduced]);
   if (phase === 'none') return null;
   const clock = (d: Date) => formatWith(d, { hour: 'numeric', minute: '2-digit', timeZone: zone });
   const end = new Date(start.getTime() + total * 60_000);
   const endsAt = clock(end);
   if (phase === 'after') {
+    const done = doneWords(scores, body.players.length);
     return (
       <section className="ch-prc-run" data-phase="after" aria-label="Run practice">
         <div className="ch-prc-run__card ch-prc-run__over">
           <h2 className="ch-prc-run__big">Practice is over</h2>
-          <p className="ch-num">
+          <p ref={done ? undefined : doneLine} className="ch-num">
             Ended at {endsAt} · {runLength(total)}
           </p>
+          {done && (
+            <p ref={doneLine} className="ch-num">
+              {done}
+            </p>
+          )}
         </div>
       </section>
     );
@@ -239,7 +277,8 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
               </p>
             )}
             <span className="ch-prc-run__bar" aria-hidden="true">
-              <i style={{ inlineSize: `${Math.round(left * 1000) / 10}%` }} />
+              {/* The time left in the block, by scaleX from the leading edge (motion audit 2026-12-03, F6), never a width. */}
+              <i style={{ transform: `scaleX(${Math.round(left * 1000) / 1000})`, transformOrigin: 'left' }} />
             </span>
           </div>
         )}
@@ -271,7 +310,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
             <span>{runLength(nextBlock.len)}</span>
           </p>
         )}
-        {phase === 'live' && scores && <RunScores planId={planId} blockId={blocks[index]?.id} drills={scores.drills} results={scores.results} players={body.players.flatMap((id) => (scores.names[id] ? [{ id, name: scores.names[id]! }] : []))} preview={planId === 'preview'} />}
+        {phase === 'live' && scores && <RunScores planId={planId} blockId={blocks[index]?.id} drills={scores.drills} results={scores.results} players={body.players.flatMap((id) => (scores.names[id] ? [{ id, name: scores.names[id]! }] : []))} preview={planId === 'preview'} endsAt={end.getTime()} />}
         {shiftable && (
           <div className="ch-prc-run__a" role="group" aria-label="Shift the rest of practice">
             <span>Shift the rest</span>

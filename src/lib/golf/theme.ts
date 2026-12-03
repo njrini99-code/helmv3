@@ -150,6 +150,10 @@ export function applyTheme(theme: GolfTheme): void {
  *
  * Reduced-motion callers get the instant path: a full-screen dissolve is exactly
  * the kind of large-area motion that setting exists to suppress.
+ *
+ * So does a swap while a route transition is in flight (motion audit 2026-12-03, task 9): a second view transition
+ * would skip the one running (the page would land mid-push), and the dissolve would fight the page's own slide. A
+ * theme chosen mid-push lands at once instead; see `routeTransitionInFlight`.
  */
 export function applyThemeAnimated(theme: GolfTheme): void {
   if (typeof document === 'undefined') return;
@@ -161,7 +165,7 @@ export function applyThemeAnimated(theme: GolfTheme): void {
   type WithVT = Document & { startViewTransition?: (cb: () => void) => unknown };
   const doc = document as WithVT;
 
-  if (reduced) {
+  if (reduced || routeTransitionInFlight()) {
     applyTheme(theme);
     return;
   }
@@ -175,6 +179,21 @@ export function applyThemeAnimated(theme: GolfTheme): void {
   root.setAttribute('data-fw-theme-anim', '');
   applyTheme(theme);
   window.setTimeout(() => root.removeAttribute('data-fw-theme-anim'), 420);
+}
+
+/**
+ * Is a page transition running now? `document.activeViewTransition` (where the engine has it), else a running animation
+ * on a `::view-transition` pseudo, else Clubhouse's own hand-drawn push or pop, which marks the root
+ * `data-ch-arriving` / `data-ch-pushing` while it moves (clubhouse/lib/nav-motion.ts).
+ */
+export function routeTransitionInFlight(doc: Document = document): boolean {
+  if ((doc as Document & { activeViewTransition?: unknown }).activeViewTransition) return true;
+  if (doc.querySelector('[data-ch-arriving], [data-ch-pushing]')) return true;
+  const all = typeof doc.getAnimations === 'function' ? doc.getAnimations() : [];
+  return all.some((a) => {
+    const pseudo = (a.effect as (AnimationEffect & { pseudoElement?: string | null }) | null)?.pseudoElement;
+    return typeof pseudo === 'string' && pseudo.startsWith('::view-transition') && a.playState === 'running';
+  });
 }
 
 // ---------- External store (cross-component sync, like appearance prefs) ----------

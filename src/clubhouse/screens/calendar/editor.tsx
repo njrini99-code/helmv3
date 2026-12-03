@@ -595,7 +595,8 @@ export function EventEditor({
         onSaved(date);
         const note = invitationsNote(res);
         if (note) {
-          haptic('warning');
+          // The invitations failed: a failed action is `error` in the haptic map, not `warning`.
+          haptic('error');
           toast({
             tone: 'error',
             title: `${!base ? 'Published' : 'Saved'} · ${title.trim()} · invitations didn’t go out`,
@@ -625,7 +626,8 @@ export function EventEditor({
       // Every error shows at once; focus goes to the first (4.1.10).
       const first = tourErrors.name ? 'ch-ed-title' : tourErrors.days ? 'ch-tfx-days' : tourErrors.course ? 'ch-tfx-course' : tourErrors.rounds ? 'ch-tfx-days' : tourErrors.counting ? 'ch-tfx-counting' : tourErrors.resultsUrl ? 'ch-tfx-results' : null;
       if (first) {
-        haptic('warning');
+        // A save the form refuses is a rejected action: `error` (the haptic map).
+        haptic('error');
         document.getElementById(first)?.focus();
         return;
       }
@@ -635,8 +637,8 @@ export function EventEditor({
       return;
     }
     if (invalidTitle || invalidTime) {
-      // CH-6702: the warning pattern for a form with a problem (and when closing with changes, below).
-      haptic('warning');
+      // CH-6702: a form with a problem refuses the save, a rejected action: `error` (the haptic map, motion audit 2026-12-03).
+      haptic('error');
       if (invalidTitle) document.getElementById('ch-ed-title')?.focus();
       return;
     }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 // @ts-expect-error -- plain .mjs module, scripts/ is outside tsconfig.
-import { devBundlerArgs, otherServersWarning, planDevStart } from '../lib/dev-memory.mjs';
+import { devBundlerArgs, devMaxOthers, otherServersWarning, planDevStart, pressureRefuses } from '../lib/dev-memory.mjs';
 // @ts-expect-error -- plain .mjs module.
 import { devServers, isStray, parsePsParents } from '../dev-stop-idle.mjs';
 // @ts-expect-error -- plain .mjs module.
@@ -56,6 +56,26 @@ describe('dev-memory', () => {
     expect(planDevStart([])).toEqual({ stop: [], busy: [], refuse: false });
   });
 
+  it('allows one dev server at a time on a 16 GB machine and two others beside it on a bigger one', () => {
+    const GB = 1024 ** 3;
+    expect(devMaxOthers(16 * GB)).toBe(1);
+    expect(devMaxOthers(8 * GB)).toBe(1);
+    expect(devMaxOthers(32 * GB)).toBe(2);
+    expect(devMaxOthers(Number.NaN)).toBe(2);
+    expect(devMaxOthers(0)).toBe(2);
+    const busyB = { pid: 103, cli: true, idle: false, cwd: '/w/b' };
+    expect(planDevStart([busyB], { maxOthers: devMaxOthers(16 * GB) }).refuse).toBe(true);
+    expect(planDevStart([busyB], { maxOthers: devMaxOthers(32 * GB) }).refuse).toBe(false);
+    expect(planDevStart([busyB], { maxOthers: 1, force: true }).refuse).toBe(false);
+  });
+
+  it('refuses a new dev server only under critical memory pressure, unless forced', () => {
+    expect(pressureRefuses(1)).toBe(false);
+    expect(pressureRefuses(2)).toBe(false);
+    expect(pressureRefuses(4)).toBe(true);
+    expect(pressureRefuses(4, { force: true })).toBe(false);
+  });
+
   it('says nothing when no other server runs, names each one when some do, and says why it refuses', () => {
     expect(otherServersWarning([])).toBeNull();
     const w = otherServersWarning([{ pid: 101, cwd: '/w/a' }, { pid: 102, cwd: null }]);
@@ -63,6 +83,7 @@ describe('dev-memory', () => {
     expect(w).toContain('pid 101  /w/a');
     expect(w).toContain('kill <pid>');
     expect(otherServersWarning([{ pid: 101, cwd: '/w/a' }], { refuse: true })).toContain('HELM_DEV_FORCE=1');
+    expect(otherServersWarning([{ pid: 101, cwd: '/w/a' }], { refuse: true })).toContain('does not start beside it');
   });
 });
 

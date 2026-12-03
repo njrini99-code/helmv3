@@ -641,7 +641,7 @@
   letter-spacing: var(--ch-track-15);
   text-align: center;
   box-shadow: var(--ch-ring-field);
-  transition: box-shadow var(--ch-dur-quick) var(--ch-ease-ios);
+  /* motion audit F6: no paint-property transition */
 }
 .ch-tour-imp-g__in:focus {
   outline: none;

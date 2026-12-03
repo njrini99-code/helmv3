@@ -43,7 +43,7 @@ afterEach(() => cleanup());
 
 describe('RoundCard (page)', () => {
   it('phone: Out and In are two tables of nine holes each, named for a screen reader', () => {
-    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone just={false} settle={false} />));
+    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone just={false} />));
     const tables = screen.getAllByRole('table');
     expect(tables).toHaveLength(2);
     expect(tables[0]).toHaveAccessibleName(/Front nine/);
@@ -53,7 +53,7 @@ describe('RoundCard (page)', () => {
   });
 
   it('desktop: one wide table, Out, In and Total', () => {
-    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} settle={false} />));
+    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} />));
     const tables = screen.getAllByRole('table');
     expect(tables).toHaveLength(1);
     const heads = within(tables[0]!).getAllByRole('columnheader').map((h) => h.textContent);
@@ -63,7 +63,7 @@ describe('RoundCard (page)', () => {
   });
 
   it('marks are named: a birdie is a birdie, a bogey a bogey, a par has no mark', () => {
-    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} settle={false} />));
+    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} />));
     expect(screen.getAllByRole('img', { name: '3, birdie' })).toHaveLength(2);
     expect(screen.getAllByRole('img', { name: '6, bogey' })).toHaveLength(4);
     expect(document.querySelectorAll('.ch-rcard-mk.is-birdie')).toHaveLength(2);
@@ -71,46 +71,42 @@ describe('RoundCard (page)', () => {
   });
 
   it('shows the strokes gained by leg, gains and losses as the page does', () => {
-    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} settle={false} />));
+    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} />));
     const sg = within(document.querySelector('.ch-rcard-sg') as HTMLElement);
     expect(sg.getByText('Approach').nextElementSibling).toHaveTextContent('+1.3');
     expect(sg.getByText('Putting').nextElementSibling).toHaveTextContent('−0.9');
   });
 
   it('on a phone the legs carry short labels, each with its full name for a screen reader (A24)', () => {
-    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone just={false} settle={false} />));
+    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone just={false} />));
     const terms = [...document.querySelectorAll('.ch-rcard-sg dt')];
     expect(terms.map((t) => t.querySelector('[aria-hidden="true"]')?.textContent ?? t.textContent)).toEqual(['Strokes gained', 'Off tee', 'Approach', 'Around', 'Putting']);
     expect(terms.map((t) => t.querySelector('.ch-sr-only')?.textContent ?? t.textContent)).toEqual(['Strokes gained', 'Off the tee', 'Approach', 'Around green', 'Putting']);
   });
 
-  it('the quiet line shows only when the round was just posted; the card settles only when motion is on', () => {
-    const { rerender } = render(wrap(<RoundCard review={PREVIEW_REVIEW} phone just={false} settle={false} />));
+  it('the quiet line shows only when the round was just posted, and the card is whole either way (no arrival mark, 3.12)', () => {
+    const { rerender } = render(wrap(<RoundCard review={PREVIEW_REVIEW} phone just={false} />));
     expect(document.querySelector('[data-ch-code="CH-11924"]')).toBeNull();
-    expect(document.querySelector('.ch-rcard.is-just')).toBeNull();
-    rerender(wrap(<RoundCard review={PREVIEW_REVIEW} phone just settle />));
+    rerender(wrap(<RoundCard review={PREVIEW_REVIEW} phone just />));
     expect(document.querySelector('[data-ch-code="CH-11924"]')).toHaveTextContent(/^Best on hole 5, a birdie\./);
-    expect(document.querySelector('.ch-rcard.is-just')).not.toBeNull();
-    rerender(wrap(<RoundCard review={PREVIEW_REVIEW} phone just settle={false} />));
-    expect(document.querySelector('[data-ch-code="CH-11924"]')).not.toBeNull(); // reduced motion keeps the line, drops the movement
-    expect(document.querySelector('.ch-rcard.is-just')).toBeNull();
+    expect(document.querySelector('.ch-rcard')!.className).toBe('ch-rcard is-phone');
   });
 
   it('fires no haptic of its own on arrival (the submit path already fired the success)', () => {
-    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone just settle />));
+    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone just />));
     expect(hapticSpy).not.toHaveBeenCalled();
   });
 
   it('Print is a desktop control; a phone has Share alone', () => {
-    const { rerender } = render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} settle={false} />));
+    const { rerender } = render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} />));
     expect(screen.getByRole('button', { name: 'Print' })).toBeInTheDocument();
-    rerender(wrap(<RoundCard review={PREVIEW_REVIEW} phone just={false} settle={false} />));
+    rerender(wrap(<RoundCard review={PREVIEW_REVIEW} phone just={false} />));
     expect(screen.queryByRole('button', { name: 'Print' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Share card' })).toBeInTheDocument();
   });
 
   it('a coach’s printed head names the player', () => {
-    render(wrap(<RoundCard review={PREVIEW_REVIEW_COACH} phone={false} just={false} settle={false} />));
+    render(wrap(<RoundCard review={PREVIEW_REVIEW_COACH} phone={false} just={false} />));
     expect(document.querySelector('.ch-rcard-pr__k')?.getAttribute('data-t')).toMatch(/^Jonah Okafor · /);
   });
 });
@@ -129,7 +125,7 @@ describe('RoundCard share sheet', () => {
   it('draws the picture before the tap, offers Save image where nothing can share files, and downloads', async () => {
     vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { share: undefined }));
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} settle={false} />));
+    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} />));
     await userEvent.click(screen.getByRole('button', { name: 'Share card' }));
     expect(await screen.findByRole('img', { name: /Scorecard: Finley GC, 74, \+2/ })).toBeInTheDocument();
     expect(draw.renderCardCanvas).toHaveBeenCalledWith(expect.objectContaining({ course: 'Finley GC' }), { sg: true, tally: true });
@@ -142,7 +138,7 @@ describe('RoundCard share sheet', () => {
   it('shares the file through the share sheet when the device can', async () => {
     const share = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { share, canShare: () => true }));
-    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} settle={false} />));
+    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} />));
     await userEvent.click(screen.getByRole('button', { name: 'Share card' }));
     await screen.findByRole('img', { name: /Scorecard/ });
     await userEvent.click(screen.getByRole('button', { name: 'Share' }));
@@ -154,7 +150,7 @@ describe('RoundCard share sheet', () => {
   });
 
   it('leaving the strokes gained off the picture draws it again without them', async () => {
-    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} settle={false} />));
+    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} />));
     await userEvent.click(screen.getByRole('button', { name: 'Share card' }));
     await screen.findByRole('img', { name: /Scorecard/ });
     await userEvent.click(screen.getByRole('switch', { name: 'Strokes gained' }));
@@ -167,7 +163,7 @@ describe('RoundCard share sheet', () => {
     const as = (role: 'player' | 'coach', name: string, review: typeof PREVIEW_REVIEW) =>
       wrap(
         <GolfUserProvider userData={{ role, userId: 'u1', name, teamName: 'Varsity' }}>
-          <RoundCard review={review} phone={false} just={false} settle={false} />
+          <RoundCard review={review} phone={false} just={false} />
         </GolfUserProvider>,
       );
     const { unmount } = render(as('player', 'Jonah Okafor', PREVIEW_REVIEW));
@@ -184,7 +180,7 @@ describe('RoundCard share sheet', () => {
 
   it('a card that cannot be drawn says so and offers no Share', async () => {
     draw.renderCardCanvas.mockResolvedValue(null);
-    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} settle={false} />));
+    render(wrap(<RoundCard review={PREVIEW_REVIEW} phone={false} just={false} />));
     await userEvent.click(screen.getByRole('button', { name: 'Share card' }));
     expect(await screen.findByText(/couldn’t be drawn/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Save image|Share$/ })).toBeDisabled();

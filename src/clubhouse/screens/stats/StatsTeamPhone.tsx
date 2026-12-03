@@ -36,6 +36,7 @@ import { hasRange, isFiltered } from '../../data/stats-filter';
 import { useChSessionState } from '../../lib/session-state';
 import { useArrivalPainted } from '../../lib/use-painted';
 import { useFirstViewGrow, useGlide } from '../../lib/motion-glide';
+import { spanTransform } from './glide-transform';
 import { plural, pluralWord } from '../../lib/plural';
 import { LargeTitle } from '../../ui/LargeTitle';
 import { TeamInsight } from './StatsInsight';
@@ -338,7 +339,7 @@ function RoundFigures({ data }: { data: ChTeamStats }) {
  * of zero on the data's own scale, the total under them on the same scale. The rows are the leg picker (Base UI Tabs,
  * vertical): a wash slides to the chosen row, its figure rolls, and the players below rank by it.
  */
-function Legs({ data, leg, onLeg }: { data: ChTeamStats; leg: ChLegPick; onLeg: (leg: ChLegPick) => void }) {
+export function Legs({ data, leg, onLeg }: { data: ChTeamStats; leg: ChLegPick; onLeg: (leg: ChLegPick) => void }) {
   const baseline = sgBaseline(data.tour);
   const legs = LEGS_LIST.map((l, i) => ({ l, v: data.legTotals[i] ?? null }));
   const known = legs.filter((x): x is { l: ChLeg; v: number } => x.v != null);
@@ -350,10 +351,9 @@ function Legs({ data, leg, onLeg }: { data: ChTeamStats; leg: ChLegPick; onLeg: 
   ];
   const scale = sgScale(rows.map((r) => r.v));
   // Each bar's signed share of its half rail glides to the new window's (B9); the section is not remounted on a window change.
-  const drawn = useGlide(
-    rows.map((r) => (r.v == null ? null : (r.v >= 0 ? 1 : -1) * sgShare(r.v, scale) * 50)),
-    rows.map((r) => r.key).join('|'),
-  );
+  // Each bar is laid out at its new place at once and glides there by transform (glide-transform.ts), never by width (F1).
+  const target = rows.map((r) => (r.v == null ? null : (r.v >= 0 ? 1 : -1) * sgShare(r.v, scale) * 50));
+  const drawn = useGlide(target, rows.map((r) => r.key).join('|'));
   // 3.7: the screen's first view in a session grows each bar out from the zero line, once.
   const grow = useFirstViewGrow<HTMLDivElement>('stats-team-phone', 'x');
   const head = (
@@ -396,7 +396,8 @@ function Legs({ data, leg, onLeg }: { data: ChTeamStats; leg: ChLegPick; onLeg: 
         <div ref={grow} className="ch-stm-legs" role="tablist" aria-label="Strokes gained leg" aria-orientation="vertical">
           {rows.map(({ key, label, v, total }, i) => {
             const on = key === picked.key;
-            const bar = drawn[i];
+            const bar = target[i];
+            const nBar = drawn[i];
             return (
               <button data-ctl="CTL-P004-025"
                 key={key}
@@ -414,7 +415,7 @@ function Legs({ data, leg, onLeg }: { data: ChTeamStats; leg: ChLegPick; onLeg: 
                 <span>{label}</span>
                 <span className="ch-stm-leg__bar" aria-hidden="true">
                   <i className="ch-stm-leg__z" />
-                  {v != null && bar != null && <i className={'ch-stm-leg__v ' + changeTone(v, false, 1)} data-ch-grow={bar >= 0 ? 'left' : 'right'} style={bar >= 0 ? { left: '50%', width: `${bar}%` } : { right: '50%', width: `${-bar}%` }} />}
+                  {v != null && bar != null && <i className={'ch-stm-leg__v ' + changeTone(v, false, 1)} data-ch-grow={bar >= 0 ? 'left' : 'right'} style={{ ...(bar >= 0 ? { left: '50%', width: `${bar}%` } : { right: '50%', width: `${-bar}%` }), transform: nBar == null ? undefined : spanTransform('x', [50, 50 + bar], [50, 50 + nBar]) }} />}
                 </span>
                 <b className={'ch-num ' + changeInk(v)}>{v == null ? <NoData /> : formatSigned(v)}</b>
               </button>
