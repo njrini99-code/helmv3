@@ -81,6 +81,9 @@ BEGIN
 END;
 $$;
 
+-- CONCURRENTLY cannot run inside db:apply's transaction; golf_practice_plans is a small
+-- table and the index is partial (only scheduled plans), so the build lock is brief.
+-- squawk-ignore require-concurrent-index-creation
 CREATE INDEX IF NOT EXISTS golf_practice_plans_publish_at_idx
 ON public.golf_practice_plans (publish_at) WHERE publish_at IS NOT NULL;
 
