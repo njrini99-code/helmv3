@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { NextRequest, NextResponse } from 'next/server';
-import { getValidTimezone, DEFAULT_TIMEZONE } from '@/lib/calendar/timezone';
+import { getValidTimezone, DEFAULT_TIMEZONE, eventDaySpan } from '@/lib/calendar/timezone';
 import { escapeICalText } from '@/lib/calendar/ical';
 import { feedChangeLines } from '@/lib/calendar/change-feed';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
@@ -185,7 +185,7 @@ function formatICalDateOnlyExclusiveEnd(dateStr: string): string {
 // (CWE-93). The sibling implementation had been correct the whole time; a
 // second copy was the bug, so there is now only one.
 
-function generateVEvent(event: CalendarFeedEvent, changeLine?: string): string {
+function generateVEvent(event: CalendarFeedEvent, changeLine?: string, timezone: string = DEFAULT_TIMEZONE): string {
   const lines: string[] = [];
 
   lines.push('BEGIN:VEVENT');
@@ -203,7 +203,16 @@ function generateVEvent(event: CalendarFeedEvent, changeLine?: string): string {
       ? event.start_time
       : event.end_time;
 
-  if (event.all_day) {
+  // The app's own reading of an all-day event's days (eventDaySpan). A row written as the team's local day edges
+  // (04:00Z to 03:59Z next day in New York) has a UTC date prefix a day later than the day it ends on, and the feed
+  // added a day to that, so "Fall Invitational" ran Oct 2-3 in the app and Oct 2-4 in the feed (calendar audit F7).
+  const span = event.all_day ? eventDaySpan({ start_time: event.start_time, end_time: endTime, all_day: true }, timezone) : null;
+  if (event.all_day && span) {
+    const day = (d: Date, plus = 0) => formatICalDateOnly(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate() + plus)).toISOString());
+    lines.push(`DTSTART;VALUE=DATE:${day(span.first)}`);
+    // DTEND is exclusive: the day after the last day the event runs (see formatICalDateOnlyExclusiveEnd).
+    lines.push(`DTEND;VALUE=DATE:${day(span.last, 1)}`);
+  } else if (event.all_day) {
     // DTEND is exclusive here — see formatICalDateOnlyExclusiveEnd. Falling
     // back to start_time when end_time is absent publishes an explicit
     // one-day span instead of leaving the duration to the client's default.
@@ -230,8 +239,9 @@ function generateVEvent(event: CalendarFeedEvent, changeLine?: string): string {
   }
 
   if (event.status) {
-    const icalStatus = event.status === 'confirmed' ? 'CONFIRMED' :
-                       event.status === 'cancelled' ? 'CANCELLED' : 'TENTATIVE';
+    // Only a cancelled event is off. 'scheduled' (the column default) and 'completed' are real events that happen or
+    // happened; calling them TENTATIVE made most of the feed look unconfirmed (calendar audit F17).
+    const icalStatus = event.status === 'cancelled' ? 'CANCELLED' : 'CONFIRMED';
     lines.push(`STATUS:${icalStatus}`);
   }
 
@@ -259,7 +269,7 @@ function generateICal(events: CalendarFeedEvent[], feedName: string, timezone: s
   lines.push('X-PUBLISHED-TTL:PT60M');
 
   for (const event of events) {
-    lines.push(generateVEvent(event, changeLines.get(event.id)));
+    lines.push(generateVEvent(event, changeLines.get(event.id), timezone));
   }
 
   lines.push('END:VCALENDAR');
@@ -410,7 +420,9 @@ export async function GET(
       } else if (typedFeed.feed_type === 'practices') {
         eventsQuery = eventsQuery.eq('event_type', 'practice');
       } else if (typedFeed.feed_type === 'qualifying') {
-        eventsQuery = eventsQuery.eq('event_type', 'qualifying');
+        // The feed type is 'qualifying'; the event type is 'qualifier'. Filtering on 'qualifying' matched no event, so the
+        // feed was always empty (calendar audit F18).
+        eventsQuery = eventsQuery.eq('event_type', 'qualifier');
       }
       // 'all_events' — no additional filter needed
 

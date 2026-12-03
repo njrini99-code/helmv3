@@ -57,7 +57,9 @@ export function stripClassTag(description: string | null | undefined): string | 
   if (!description) return null;
   // Global on purpose — CLASS_TAG_PATTERN is un-flagged so it can be used for
   // capture, and a single .replace() with it would leave a second tag behind.
-  const cleaned = description.replace(/\[class:[^\]\s]+\]/g, '').replace(/\n{2,}/g, '\n').trim();
+  // `[demo-seed]` is the demo seeder's own marker, not something a coach wrote, and a player read it in an event's notes
+  // (calendar audit F27): never shown either.
+  const cleaned = description.replace(/\[class:[^\]\s]+\]/g, '').replace(/\[demo-seed\]/gi, '').replace(/\n{2,}/g, '\n').trim();
   return cleaned || null;
 }
 
