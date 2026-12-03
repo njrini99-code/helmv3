@@ -9,6 +9,7 @@ import { removePlayerFromTeam } from '@/app/golf/actions/roster';
 import { setPlayerAvailability, updatePlayerStatus } from '@/app/golf/actions/team-management';
 import type { ChAvailability, ChRoster, ChRosterPlayer } from '../../data/roster';
 import { Avatar } from '../../ui/Avatar';
+import { Badge } from '../../ui/Badge';
 import { Button, IconButton } from '../../ui/Button';
 import { EmptyState } from '../../ui/States';
 import { InlineNotice } from '../../ui/Notices';
@@ -659,6 +660,7 @@ export function Roster({ data }: { data: ChRoster; }) {
                   reduced motion. */}
               <Swap swapKey={viewTurn}>
                 <RosterList
+                  sgBasisUnknown={!!data.sgBasisUnknown}
                   rows={rows}
                   oneStatus={show !== 'all' && !rows.some((p) => p.status === 'active' && p.availability === 'injured')}
                   standings={standings}
@@ -734,7 +736,10 @@ function RosterList({
   mean = null,
   onSelect,
   selected = null,
+  sgBasisUnknown = false,
 }: {
+  /** S10: the measured-rounds read failed, so every row's strokes gained basis is unknown. */
+  sgBasisUnknown?: boolean;
   /** Filtered to one status with no exception to show: "Active" on every row says nothing, so the column goes (QA-13). */
   oneStatus?: boolean;
   clock?: RosterClock;
@@ -917,7 +922,7 @@ function RosterList({
                 <span className="ch-rs-face__form">
                   <FormLine data={p.trend} width={150} height={30} earlyBelow={3} label={`${p.name} form`} />
                 </span>
-                <FaceFigures p={p} avgs={standings.avgs} standing={standings.byId.get(p.id)} sgScale={sgScale} />
+                <FaceFigures p={p} avgs={standings.avgs} standing={standings.byId.get(p.id)} sgScale={sgScale} sgBasisUnknown={sgBasisUnknown} />
                 {/* A trip, then injured or away, then a class, take the note slot in plain ink, in place of a Needs a look
                     reason (CH-3809: a word). A class line never hides an injury (class-line.ts). */}
                 {classNoteFor(p, classLines.get(p.id)) ? (
@@ -1100,8 +1105,11 @@ function FaceFigures({
   avgs,
   standing,
   sgScale,
+  sgBasisUnknown = false,
 }: {
   p: { avg: number | null; sgPerRound: number | null; sgWindow?: ChSgWindow | null; handicap: number | null; rounds: number };
+  /** S10: the measured-rounds read failed, so the strokes gained figure's basis is unknown. */
+  sgBasisUnknown?: boolean;
   /** The ranked team's averages (active, past the early floor), for the strip. */
   avgs: number[];
   /** This player's place among them; undefined when they aren't ranked (inactive, early, no average). */
@@ -1149,6 +1157,8 @@ function FaceFigures({
         )}
         {/* F-0005: the figure reads the player's last ten rounds, which can start before the season the page names: say which. */}
         {sg != null && sgWindowLine(p.sgWindow) && <span className="ch-rs-fig__m">{sgWindowLine(p.sgWindow)}</span>}
+        {/* S10 (owner decision 2 Dec): the measured-rounds read failed, so the figure's basis is unknown. */}
+        {sg != null && sgBasisUnknown && <Badge>SG basis unknown</Badge>}
       </span>
       <span className="ch-rs-face__hcp">
         Handicap <b className="ch-num">{formatHcp(p.handicap)}</b>

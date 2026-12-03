@@ -644,7 +644,7 @@ BEGIN
                     WHEN pen_dist_yards<=50 THEN 'around_green'
                     ELSE 'approach' END
              WHEN shot_type='putting' THEN 'putting'
-             WHEN shot_type='tee' THEN 'off_tee'
+             WHEN shot_type='tee' THEN (CASE WHEN par=3 THEN 'approach' ELSE 'off_tee' END)
              WHEN shot_type='around_green' THEN 'around_green'
              ELSE 'approach' END AS category,
       CASE WHEN is_penalty THEN 0 ELSE sg_expected_strokes(lie_before_norm,dist_before_yards,v_scale) END AS exp_before,
@@ -8381,7 +8381,7 @@ BEGIN
                       WHEN pen_dist_yards<=50 THEN 'around_green'
                       ELSE 'approach' END
                WHEN shot_type='putting' THEN 'putting'
-               WHEN shot_type='tee' THEN 'off_tee'
+               WHEN shot_type='tee' THEN (CASE WHEN par=3 THEN 'approach' ELSE 'off_tee' END)
                WHEN shot_type='around_green' THEN 'around_green'
                ELSE 'approach' END AS category,
         CASE WHEN is_penalty THEN 0 ELSE sg_expected_strokes(lie_before_norm,dist_before_yards,v_scale) END AS exp_before,
@@ -12953,7 +12953,7 @@ BEGIN
     JOIN public.golf_team_coach_staff gtcs ON gtcs.team_id = gtm.team_id
     JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
     WHERE gtm.player_id = p_player_id
-      AND gtm.status = 'active'::team_member_status
+      AND gtm.status IN ('active'::team_member_status, 'inactive'::team_member_status)
       AND gc.user_id = p_user_id
   );
 END

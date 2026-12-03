@@ -542,7 +542,8 @@ describe('Player Home · what the loader reads, on the redesign', () => {
     });
     await loadPlayerHome(player);
     const read = [...new Set(seen.map((s) => s.table))].sort();
-    expect(read).toEqual(['golf_coaches', 'golf_event_attendance', 'golf_events', 'golf_holes', 'golf_pga_standards', 'golf_players', 'golf_rounds', 'golf_task_assignments', 'golf_team_settings', 'golf_teams', 'golf_travel_itineraries', 'rpc:get_player_hub_events'].sort());
+    // golf_shots: which of their own rounds were shot-tracked, for the one strokes gained estimate policy (S2, stats audit 2026-12-02).
+    expect(read).toEqual(['golf_coaches', 'golf_event_attendance', 'golf_events', 'golf_holes', 'golf_pga_standards', 'golf_players', 'golf_rounds', 'golf_shots', 'golf_task_assignments', 'golf_team_settings', 'golf_teams', 'golf_travel_itineraries', 'rpc:get_player_hub_events'].sort());
     expect(read).not.toContain('golf_team_members');
     const filtersOf = (table: string) => seen.filter((s) => s.table === table).flatMap((s) => s.filters);
     // Their own replies and their own tasks: never a teammate's.
