@@ -1131,6 +1131,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-12-03-motion-lane5-desktop.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-report-problem-email.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-report-problem-wait.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-03-swap-reduce-motion-fade.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/LOOK.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/MOTION.md` | current | - | - | - | - |
@@ -1759,6 +1760,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P006-calendar/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-classes-under-events.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-motion-coach-moments.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-screen-reads-b-calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-skeletons-calendar.md` | current | - | - | - | - |
@@ -1845,6 +1847,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P007-messages/changes/2026-11-27-token-refs.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P007-messages/changes/2026-12-03-motion-coach-moments.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-screen-reads-b-messages.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/CHANGELOG.md` | current | - | - | - | - |
@@ -2456,6 +2459,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-02-teammate-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-codex-review-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-copy-demo-player-results-copy.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-motion-coach-moments.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-rank-chip-tones.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/CHANGELOG.md` | current | - | - | - | - |
@@ -2481,6 +2485,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-02-scheduled-publish.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-codex-review-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-discard-keeps-drills.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-03-motion-coach-moments.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-motion-lane3.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-screen-reads-b-practice.md` | current | - | - | - | - |
