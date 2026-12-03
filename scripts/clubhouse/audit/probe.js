@@ -630,8 +630,143 @@
     return { el: describe(el), kind: 'focus-ring', color, rgba: color ? toRGBA(color) : null, width, offset, x: r.left, y: r.top, w: r.width, h: r.height, aaNeeds: 4.5, focusVisible: el.matches(':focus-visible') };
   };
 
+  // ---- Visual inventory: what actually paints, value by value. The type sizes and weights, colours, spacing, corner
+  // radii, border widths and shadows a screen uses, how often, where, and whether each comes from a `--ch-*` token or is
+  // custom. A map for design work (how many type sizes does this screen carry? which colours appear once?), not a rule:
+  // a custom value is neither right nor wrong here. It reads computed style, so it also sees inline styles, calc()
+  // results and third-party components. Tokens are the page's own custom properties, resolved in place under the root,
+  // so the theme, the phone hairline and the type scale are honoured; resolving them briefly adds two hidden elements to
+  // the root and removes them, and nothing else changes.
+  const tokenNames = (root) => {
+    const names = new Set();
+    for (let i = 0; i < root.style.length; i++) if (root.style[i].startsWith('--ch-')) names.add(root.style[i]);
+    const visit = (rules) => {
+      for (const r of rules) {
+        if (r.style) for (let i = 0; i < r.style.length; i++) if (r.style[i].startsWith('--ch-')) names.add(r.style[i]);
+        if (r.cssRules) visit(r.cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) { try { visit(sheet.cssRules); } catch { /* cross-origin sheet */ } }
+    return [...names].sort();
+  };
+  const near = (set, v, tol = 0.26) => set.some((s) => Math.abs(s - v) <= tol);
+  const resolveTokens = (root) => {
+    // Two hidden wrappers whose inherited color and font differ: a token is a valid color (or font) when the probe
+    // inside each resolves to the same value, and invalid when it falls back to what it inherits.
+    const pair = ['rgb(1, 2, 3)', 'rgb(4, 5, 6)'].map((color, i) => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = `position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;contain:strict;width:400px;height:400px;color:${color};font:${i ? 9 : 7}px serif;`;
+      const el = document.createElement('div');
+      wrap.appendChild(el);
+      root.appendChild(wrap);
+      return { wrap, el };
+    });
+    const [a, b] = pair.map((p) => p.el);
+    const out = { colors: new Set(), fonts: [], shadows: new Set(), spaces: [], radii: [], borders: [], names: 0 };
+    const set = (css) => { a.style.cssText = css; b.style.cssText = css; return [getComputedStyle(a), getComputedStyle(b)]; };
+    try {
+      const names = tokenNames(root);
+      out.names = names.length;
+      for (const n of names) {
+        const v = `var(${n})`;
+        let [ca, cb] = set(`color:${v}`);
+        if (ca.color === cb.color) out.colors.add(ca.color);
+        if (/^--ch-type-/.test(n)) {
+          [ca, cb] = set(`font:${v}`);
+          if (ca.fontSize === cb.fontSize) out.fonts.push({ token: n, size: parseFloat(ca.fontSize), weight: +ca.fontWeight });
+        }
+        [ca] = set(`box-shadow:${v}`);
+        if (ca.boxShadow && ca.boxShadow !== 'none') out.shadows.add(ca.boxShadow);
+        const len = () => { [ca] = set(`position:absolute;width:calc(${v} + 1px);height:1px`); const w = a.getBoundingClientRect().width; return w > 0 ? w - 1 : null; };
+        if (/^--ch-space-/.test(n)) { const w = len(); if (w !== null) out.spaces.push(w); }
+        if (/^--ch-radius-/.test(n)) { const w = len(); if (w !== null) out.radii.push(w); }
+        if (/-w$|-width$/.test(n)) {
+          [ca] = set(`border-top:${v} solid`);
+          const w = parseFloat(ca.borderTopWidth);
+          if (w > 0) out.borders.push(w);
+        }
+      }
+    } finally { pair.forEach((p) => p.wrap.remove()); }
+    return out;
+  };
+  const inventory = ({ root: rootSel = '.ch-root', limit = 12, include = null } = {}) => {
+    const root = document.querySelector(rootSel) || document.body;
+    const t = resolveTokens(root);
+    const have = { type: t.fonts.length, color: t.colors.size, spacing: t.spaces.length, radius: t.radii.length, border: t.borders.length, shadow: t.shadows.size };
+    // Whether a value comes from a token; null when that category's tokens did not resolve on this page.
+    const tokenOf = (cat, yes) => (have[cat] ? yes : null);
+    const cats = { type: new Map(), color: new Map(), spacing: new Map(), radius: new Map(), border: new Map(), shadow: new Map() };
+    const add = (cat, value, token, el, use) => {
+      const row = cats[cat].get(value) || { value, count: 0, token, examples: [], ...(use ? { uses: [] } : {}) };
+      row.count++;
+      if (use && !row.uses.includes(use)) row.uses.push(use);
+      if (row.examples.length < 2) row.examples.push(describe(el));
+      cats[cat].set(value, row);
+    };
+    const want = (cat) => !include || include.includes(cat);
+    let elements = 0;
+    for (const el of root.querySelectorAll('*')) {
+      if (el.closest('svg') || !isVisible(el)) continue;
+      elements++;
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const hasText = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+      if (hasText && want('type')) {
+        const size = parseFloat(cs.fontSize);
+        const weight = +cs.fontWeight;
+        add('type', `${+size.toFixed(2)}px / ${weight}`, tokenOf('type', t.fonts.some((f) => Math.abs(f.size - size) <= 0.26 && f.weight === weight)), el);
+      }
+      if (want('color')) {
+        const paints = [];
+        if (hasText) paints.push(['text', cs.color]);
+        if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') paints.push(['background', cs.backgroundColor]);
+        for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+          if (parseFloat(cs[`border${side}Width`]) > 0 && cs[`border${side}Style`] !== 'none') { paints.push(['border', cs[`border${side}Color`]]); break; }
+        }
+        for (const [use, c] of paints) add('color', c, tokenOf('color', t.colors.has(c)), el, use);
+      }
+      if (want('spacing')) {
+        for (const p of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'rowGap', 'columnGap']) {
+          const v = parseFloat(cs[p]);
+          if (!(v > 0)) continue;
+          if ((p === 'rowGap' || p === 'columnGap') && !/flex|grid/.test(cs.display)) continue;
+          add('spacing', `${+v.toFixed(2)}px`, tokenOf('spacing', near(t.spaces, v, 0.5)), el, p.startsWith('padding') ? 'padding' : 'gap');
+        }
+      }
+      if (want('radius')) {
+        const v = Math.max(...['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map((p) => parseFloat(cs[p]) || 0));
+        if (v > 0) {
+          if (v >= Math.min(r.width, r.height) / 2 - 0.5) add('radius', 'capsule', null, el);
+          // A nested corner (an outer radius less the padding between them) counts as from the tokens.
+          else add('radius', `${+v.toFixed(2)}px`, tokenOf('radius', near(t.radii, v) || t.radii.some((o) => t.spaces.some((sp) => o - sp >= 4 && Math.abs(o - sp - v) <= 0.26))), el);
+        }
+      }
+      if (want('border')) {
+        for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+          const v = parseFloat(cs[`border${side}Width`]);
+          if (!(v > 0) || cs[`border${side}Style`] === 'none') continue;
+          add('border', `${+v.toFixed(3)}px`, tokenOf('border', near(t.borders, v, 0.01)), el);
+          break;
+        }
+      }
+      if (want('shadow') && cs.boxShadow && cs.boxShadow !== 'none') add('shadow', cs.boxShadow, tokenOf('shadow', t.shadows.has(cs.boxShadow)), el);
+    }
+    const inUse = {};
+    for (const [cat, map] of Object.entries(cats)) {
+      const rows = [...map.values()].sort((x, y) => y.count - x.count);
+      const uses = rows.reduce((sum, x) => sum + x.count, 0);
+      const tokened = rows.filter((x) => x.token === true).reduce((sum, x) => sum + x.count, 0);
+      inUse[cat] = { distinct: rows.length, uses, fromTokens: have[cat] && uses ? +(tokened / uses).toFixed(3) : null, values: rows.slice(0, limit) };
+    }
+    return {
+      root: root === document.body ? 'body' : rootSel,
+      tokens: { names: t.names, colors: t.colors.size, fonts: t.fonts.length, shadows: t.shadows.size, spaces: t.spaces.length, radii: t.radii.length, borders: t.borders.length },
+      elements, inUse, unresolved: Object.keys(have).filter((cat) => !have[cat]),
+    };
+  };
+
   window.__chAudit = {
-    describe, runningAnimations, startFrames, stopFrames, summarize, measureRefresh, scan, textBoxes, nonTextBoxes, focusRing, toRGBA,
+    describe, runningAnimations, startFrames, stopFrames, summarize, measureRefresh, scan, textBoxes, nonTextBoxes, focusRing, toRGBA, inventory,
     startTrack, stopTrack, sampleEl, startCensus, stopCensus, startProgress, stopProgress, pauseAll, seekAll, finishAll, kbd, safeArea,
     startMoves: () => { moves = []; }, stopMoves: () => { const m = moves || []; moves = null; return m; },
     inputLog: () => inputs.splice(0),
