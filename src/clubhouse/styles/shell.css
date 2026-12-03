@@ -972,6 +972,28 @@
 .ch-acct .ch-modal__body {
   padding: 4px 16px 16px;
 }
+/* Report a problem (shell/ReportProblem.tsx, CH-1912): the one field, tall enough for a few lines before it grows (on a
+   touch screen it grows with what is typed, controls.css). The phone's 17px body keeps iOS from zooming on focus. */
+.ch-report {
+  padding: var(--ch-space-1) var(--ch-space-1) 0;
+}
+.ch-report .ch-report__text {
+  min-height: 132px;
+}
+/* Send a suggestion (shell/SendSuggestion.tsx, CH-1913): the same one-field sheet as Report a problem. */
+.ch-suggest {
+  padding: var(--ch-space-1) var(--ch-space-1) 0;
+}
+/* It grows with what is typed, but stops at about half the screen, so the counter under it (from 1800 characters)
+   stays in view above the keyboard; past that the field scrolls. */
+.ch-suggest .ch-suggest__text {
+  min-height: 132px;
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+.ch-suggest .ch-field__count {
+  white-space: nowrap;
+}
 .ch-bellp__x {
   position: relative;
   display: grid;
@@ -2549,6 +2571,10 @@ html[data-ch-ua-pop] .ch-pscreen::after {
   /* The light falls across the top of the sheet, under the chassis (P001-A1). */
   [data-ui='clubhouse'] .ch-canvas {
     background: var(--ch-page-paint);
+    /* The sheet is at least the screen's height, so its lit paper reaches the bottom edge on a short page (a player with no
+       rounds, an empty list) instead of stopping mid-screen over a band of the darker linen (audit 2026-12-02, finding 12).
+       It starts at the top, under the bar, and is border-box, so it never adds a scroll of its own. */
+    min-height: 100dvh;
   }
   [data-ui='clubhouse'] .ch-topbar {
     border-bottom: 0;

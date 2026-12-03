@@ -89,9 +89,11 @@ async function callerTeamsForPlayer(
 /**
  * The player's newest completed, non-test round: the checkpoint anchor. The
  * anchor is optional on the row, so a failed read records no anchor rather
- * than failing the correction.
+ * than failing the correction, except for Show later: a hold with no anchor
+ * counts every round the player has, so it would end the moment it was saved.
+ * `undefined` is a failed read, `null` is a player with no round.
  */
-async function newestRoundId(supabase: ServerClient, playerId: string): Promise<string | null> {
+async function newestRoundId(supabase: ServerClient, playerId: string): Promise<string | null | undefined> {
   const { data, error } = await supabase
     .from('golf_rounds')
     .select('id')
@@ -102,7 +104,7 @@ async function newestRoundId(supabase: ServerClient, playerId: string): Promise<
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (error) return null;
+  if (error) return undefined;
   return data?.id ?? null;
 }
 
@@ -189,7 +191,9 @@ async function recordCoachHelmCorrectionImpl(input: CorrectionInput): Promise<Co
     return { status: 'forbidden', error: 'Only coaches can make this correction.' };
   }
 
-  const checkpointRoundId = await newestRoundId(supabase, playerId).catch(() => null);
+  const anchor = await newestRoundId(supabase, playerId).catch(() => undefined);
+  if (anchor === undefined && value.kind === 'snooze') return failedLookup(user.id, 'checkpoint round read failed');
+  const checkpointRoundId = anchor ?? null;
 
   const row = {
     insight_id: value.insightId,

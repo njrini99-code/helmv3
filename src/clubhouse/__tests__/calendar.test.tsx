@@ -1690,6 +1690,8 @@ const healthy = (): Record<string, { data?: unknown; error?: unknown }> => ({
   golf_team_members: { data: ROSTER },
   golf_events: { data: [eventRow('e1'), eventRow('e2', { start_time: '2026-10-15T19:30:00Z', end_time: '2026-10-15T20:30:00Z' })] },
   golf_player_classes: { data: [classRow('k1', 'p1'), classRow('k2', 'p2')] },
+  // A player's live plans come through the player function (players can't select golf_practice_plan_versions).
+  'rpc:golf_practice_plan_player_live': { data: [] },
   golf_event_attendance: { data: [replyRow('e1', 'p1', 'accepted'), replyRow('e1', 'p2', 'declined'), replyRow('e1', 'p3', null), replyRow('e2', 'p2', 'tentative')] },
   golf_coach_blocked_time: { data: [blockRow] },
 });
@@ -2885,7 +2887,7 @@ describe('Calendar · a practice whose plan didn’t load (GAP-S-28)', () => {
     const practices = d.events.filter((e) => e.type === 'practice');
     expect(practices.length).toBeGreaterThan(0);
     expect(practices.every((e) => e.planFailed === true && e.plan === undefined)).toBe(true);
-    serve({ ...healthy(), golf_practice_plan_versions: { error: { code: 'XX000', message: 'boom' } } });
+    serve({ ...healthy(), 'rpc:golf_practice_plan_player_live': { error: { code: 'XX000', message: 'boom' } } });
     expect((await load(asPlayer('p2'))).plansError).toBe(true);
     serve({ ...healthy(), golf_practice_plans: { error: { code: 'PGRST205', message: 'Could not find the table' } } });
     d = await load();

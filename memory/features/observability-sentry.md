@@ -255,6 +255,13 @@ alongside (not duplicated here).
   (`withGolfBackgroundUi`, `ambientIsBackgroundWork`), because Fairway is
   retired and those failures only reach Clubhouse users. A new capture path
   that bypasses these loses the tag and drops out of the Bridge.
+- `ui:bridge` is the Bridge's own pages (`/admin/**` and `/golf/admin/**`,
+  `isBridgePath`), written by the same paths from the page address (or, for an
+  `/api` route, its Referer). The scoped views list Clubhouse and Bridge rows
+  together (owner, 2026-12-01: the Bridge was blind to its own failures);
+  Sentry is searched with one list token, `ui:[clubhouse,bridge]`, because two
+  `ui:` tokens AND to nothing. BaseballHelm and Lift Lab stay untagged and out
+  of the scoped views. E9 (`clubhouseServerHalf`) stays Clubhouse-only.
 - Server rows in `admin_events` carry `release` (`serverRelease()` in
   `server-error-logger.ts`: `NEXT_PUBLIC_SENTRY_RELEASE`, else
   `VERCEL_GIT_COMMIT_SHA`, null when neither is a safe short id), the same

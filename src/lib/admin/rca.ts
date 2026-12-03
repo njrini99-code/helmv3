@@ -14,7 +14,7 @@
  * the action thin enough to read as "assemble, call, persist".
  */
 import 'server-only';
-import { generateObject } from 'ai';
+import { generateText, Output } from 'ai';
 import { z } from 'zod';
 import { resolveModelProvider } from '@/lib/ai/model-provider';
 import { describeError } from '@/lib/utils/describe-error';
@@ -42,7 +42,7 @@ export type RcaResult =
 /**
  * Context the caller assembles before asking for an analysis. Every field is
  * plain data — no DB handles, no Supabase client — so `runRcaAnalysis` stays
- * unit-testable with nothing more than a mocked `generateObject`.
+ * unit-testable with nothing more than a mocked `generateText`.
  */
 export interface RcaSourceContext {
   fingerprint: string;
@@ -247,9 +247,17 @@ export async function runRcaAnalysis(context: RcaSourceContext): Promise<RcaResu
     // `messages` behind `allowSystemInMessages` (default `false`) and would
     // reject the shape this file used before — `instructions` is exactly the
     // field the SDK's own `Prompt` type provides for this.
-    const { object, usage } = await generateObject({
+    //
+    // `generateText` with an `output` setting, not `generateObject`: the SDK
+    // deprecates `generateObject` and logged a DeprecationWarning on every
+    // self-heal triage run. `Output.object` sends the same JSON schema as the
+    // response format and validates the reply against it; a reply that fails
+    // to parse, fails the schema, or never arrives throws inside this `try`
+    // (reading `output` throws when there is none), so every failure still
+    // lands in the catch below as before.
+    const { output: object, usage } = await generateText({
       model: resolveModelProvider(RCA_MODEL),
-      schema: rcaModelSchema,
+      output: Output.object({ schema: rcaModelSchema }),
       instructions: RCA_SYSTEM_PROMPT,
       prompt: buildRcaContextText(context),
       // Sentry AI observability opt-in (Phase A finding, §(a)): the prompt

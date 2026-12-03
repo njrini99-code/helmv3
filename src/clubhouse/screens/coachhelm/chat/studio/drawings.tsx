@@ -1,5 +1,7 @@
 'use client';
 
+import { useState, type CSSProperties } from 'react';
+import { useChartWidth } from '../../../../ui/charts/use-chart-width';
 import { changeTone, formatFixed, formatToPar } from '../../../../lib/format';
 import { formatValue, type AskEvidence } from '../../../../data/coachhelm-chat-thread';
 import { ChartTable } from '../../../../ui/charts/ChartTable';
@@ -159,12 +161,12 @@ export function HolePlan({ placed, target, baseline, highlight = null }: { place
 
 type TrendBlock = Extract<AskEvidence, { kind: 'trend' }>;
 
-const W = 318;
+/** The paper's width before it is measured (the drawing it always was); once measured it is the column's own width in pixels. */
+const DEFAULT_W = 318;
 const LEFT = 40;
-const RIGHT = 299;
-const TOP = 18;
-const PLOT_H = 90;
-const H = 148;
+const TOP = 30;
+const PLOT_H = 96;
+const H = 164;
 
 /** The finest round step that rules the span in seven lines or fewer, and the rules the span runs between. */
 export function ruledSpan(lo: number, hi: number): { step: number; from: number; to: number } {
@@ -205,15 +207,52 @@ export function trendTone(block: TrendBlock): '' | 'is-gain' | 'is-loss' {
   return (block.goodDirection === 'up' ? last > ref.value : last < ref.value) ? 'is-gain' : 'is-loss';
 }
 
+/** The round under a pointer at `px` across a plot `left` to `right` holding `n` rounds: the nearest one, clamped. */
+export function roundAt(px: number, left: number, right: number, n: number): number {
+  if (n <= 1) return 0;
+  const t = (px - left) / Math.max(1, right - left);
+  return Math.max(0, Math.min(n - 1, Math.round(t * (n - 1))));
+}
+
+/**
+ * One measure round by round, ink on ruled paper, drawn at the column's real width so every label prints at its type size
+ * (useChartWidth). The reference the head names (the average, or a benchmark the read carried) is the one dashed rule, with
+ * no words on it (DESIGN_LANGUAGE S2.2: the mean is an unlabelled dashed line named in the legend, here the head).
+ *
+ * A round is read by touching or pointing at the line: a hairline drops to the nearest round and its date and figure print
+ * at the top of the paper, the way a finger runs along a column of a yardage book. The keyboard does the same with the
+ * arrow keys (a slider over the rounds), and a screen reader still has every round in the table under it.
+ *
+ * One round is not a trend: it is said as its figure and its date, with what a line needs.
+ */
 export function RuledTrend({ block, drawIn = false }: { block: TrendBlock; drawIn?: boolean }) {
   const fmt = trendFormat(block);
   const values = block.points.map((p) => p.value);
   const n = values.length;
+  const [box, W] = useChartWidth(DEFAULT_W, { min: 240, max: 720 });
+  const [at, setAt] = useState<number | null>(null);
   if (n === 0) return null;
   const down = block.goodDirection === 'down';
-  // The paper is ruled around the figures themselves: a line is read by its position between named rules, not from a zero.
-  let lo = Math.min(...values);
-  let hi = Math.max(...values);
+  const summary = `${block.summary}${down ? ' Lower is better.' : ''}`;
+  if (n === 1) {
+    const only = block.points[0]!;
+    return (
+      <div className="ch-aks-ruled is-one">
+        <p className="ch-aks-ruled__one" role="img" aria-label={summary}>
+          <b className="ch-num">{fmt(only.value)}</b>
+          <span className="ch-num">{only.label}</span>
+        </p>
+        <p className="ch-aks-ruled__need">One round so far. A line needs at least two to draw.</p>
+        <ChartTable caption={block.table.caption} columns={block.table.columns} rows={block.table.rows} />
+      </div>
+    );
+  }
+  const right = W - 19;
+  // The paper is ruled around the figures and the reference: a line is read by its position between named rules, not from a zero.
+  const ref = block.reference;
+  const span = ref ? [...values, ref.value] : values;
+  let lo = Math.min(...span);
+  let hi = Math.max(...span);
   if (hi === lo) {
     hi += 1;
     lo -= 1;
@@ -226,52 +265,154 @@ export function RuledTrend({ block, drawIn = false }: { block: TrendBlock; drawI
   const named = (v: number) => lines.length <= 3 || Math.round(v / step) % 2 === 0;
   // A lower-is-better measure (a score, putts) is drawn with lower values higher, so better is always up.
   const y = lineY([from, to], TOP, PLOT_H, down);
-  const x = (i: number) => (n === 1 ? (LEFT + RIGHT) / 2 : LEFT + (i / (n - 1)) * (RIGHT - LEFT));
+  const x = (i: number) => LEFT + (i / (n - 1)) * (right - LEFT);
   const last = n - 1;
   const tone = trendTone(block);
   // The first figure goes under its point unless the line leaves downward; the last goes left of its point, on the side the line does not come from.
-  const firstBelow = n < 2 || y(values[1]!) <= y(values[0]!);
-  const lastAbove = n < 2 || y(values[last - 1]!) >= y(values[last]!);
-  const summary = `${block.summary}${down ? ' Lower is better.' : ''}`;
+  const firstBelow = y(values[1]!) <= y(values[0]!);
+  const lastAbove = y(values[last - 1]!) >= y(values[last]!);
+  // A middle date when the paper is wide enough to hold three without crowding.
+  const mid = W >= 440 && n >= 5 ? Math.round(last / 2) : null;
+  const point = (clientX: number, el: Element) => {
+    const r = el.getBoundingClientRect();
+    if (!(r.width > 0)) return;
+    setAt(roundAt(((clientX - r.left) / r.width) * W, LEFT, right, n));
+  };
+  const inspected = at === null ? null : block.points[at] ?? null;
   return (
-    <div className={'ch-aks-ruled' + (tone ? ` ${tone}` : '')} data-draw={drawIn ? '' : undefined}>
-      <svg className="ch-aks-ruled__svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} focusable="false">
-        {lines.map((v) => (
-          <path key={v} className={'ch-aks-ruled__rule' + (named(v) ? '' : ' is-minor')} d={`M24 ${Math.round(y(v) * 10) / 10}H${W}`} />
-        ))}
-        {lines.filter(named).map((v) => (
-          <text key={v} className="ch-num ch-aks-ruled__axis" x="0" y={y(v) + 4}>
-            {fmt(v)}
-          </text>
-        ))}
-        <path className="ch-aks-ruled__path" d={linePath(values, x, y)} {...(drawIn ? { pathLength: 1 } : {})} />
-        {block.points.map((p, i) =>
-          // A long run keeps its line and its newest round; a point for every round would be a second, dotted line.
-          n > 24 && i !== last ? null : (
-            <circle key={`${p.label}-${i}`} className={'ch-aks-ruled__pt' + (i === last ? ' is-last' : '')} cx={x(i)} cy={y(p.value)} r={i === last ? 4.5 : 3}>
-              <title>{`${p.label}: ${fmt(p.value)}`}</title>
-            </circle>
-          ),
-        )}
-        {n > 1 && (
+    <div className={'ch-aks-ruled' + (tone ? ` ${tone}` : '')} data-draw={drawIn ? '' : undefined} data-reading={inspected ? '' : undefined} ref={box}>
+      <div className="ch-aks-ruled__plate">
+        <svg className="ch-aks-ruled__svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={summary} focusable="false">
+          {lines.map((v) => (
+            <path key={v} className={'ch-aks-ruled__rule' + (named(v) ? '' : ' is-minor')} d={`M24 ${Math.round(y(v) * 10) / 10}H${W}`} />
+          ))}
+          {lines.filter(named).map((v) => (
+            <text key={v} className="ch-num ch-aks-ruled__axis" x="0" y={y(v) + 4}>
+              {fmt(v)}
+            </text>
+          ))}
+          {ref && <path className="ch-aks-ruled__mean" d={`M${LEFT - 8} ${Math.round(y(ref.value) * 10) / 10}H${right + 8}`} />}
+          {inspected && <path className="ch-aks-ruled__guide" d={`M${x(at!)} ${TOP - 6}V${TOP + PLOT_H + 6}`} />}
+          <path className="ch-aks-ruled__path" d={linePath(values, x, y)} {...(drawIn ? { pathLength: 1 } : {})} />
+          {block.points.map((p, i) =>
+            // A long run keeps its line and its newest round; a point for every round would be a second, dotted line.
+            n > 24 && i !== last && i !== at ? null : (
+              <circle key={`${p.label}-${i}`} className={'ch-aks-ruled__pt' + (i === last ? ' is-last' : '') + (i === at ? ' is-on' : '')} cx={x(i)} cy={y(p.value)} r={i === last || i === at ? 4.5 : 3}>
+                <title>{`${p.label}: ${fmt(p.value)}`}</title>
+              </circle>
+            ),
+          )}
           <text className="ch-num ch-aks-ruled__first" x={x(0)} y={firstBelow ? y(values[0]!) + 18 : y(values[0]!) - 9} textAnchor="middle">
             {fmt(values[0]!)}
           </text>
-        )}
-        <text className="ch-num ch-aks-ruled__last" x={x(last) - 10} y={lastAbove ? y(values[last]!) - 3 : y(values[last]!) + 14} textAnchor="end">
-          {fmt(values[last]!)}
-        </text>
-        <text className="ch-num ch-aks-ruled__axis" x={x(0)} y={H - 4} textAnchor="middle">
-          {block.points[0]!.label}
-        </text>
-        {n > 1 && (
+          <text className="ch-num ch-aks-ruled__last" x={x(last) - 10} y={lastAbove ? y(values[last]!) - 3 : y(values[last]!) + 14} textAnchor="end">
+            {fmt(values[last]!)}
+          </text>
+          <text className="ch-num ch-aks-ruled__axis" x={x(0)} y={H - 4} textAnchor="middle">
+            {block.points[0]!.label}
+          </text>
+          {mid !== null && (
+            <text className="ch-num ch-aks-ruled__axis" x={x(mid)} y={H - 4} textAnchor="middle">
+              {block.points[mid]!.label}
+            </text>
+          )}
           <text className="ch-num ch-aks-ruled__axis" x={W} y={H - 4} textAnchor="end">
             {block.points[last]!.label}
           </text>
-        )}
-      </svg>
+        </svg>
+        {/* The touch layer over the paper: a finger or a pointer reads a round, the arrow keys step through them. A sibling
+            of the drawing, not its parent, so the drawing keeps its own name (a slider's children are presentational). */}
+        <div data-ctl="CTL-P013-304"
+            className="ch-aks-ruled__touch"
+          role="slider"
+          tabIndex={0}
+          aria-label={`${block.title}: read a round`}
+          aria-valuemin={1}
+          aria-valuemax={n}
+          aria-valuenow={(at ?? last) + 1}
+          aria-valuetext={`${block.points[at ?? last]!.label}: ${fmt(values[at ?? last]!)}`}
+          onPointerDown={(e) => point(e.clientX, e.currentTarget)}
+          onPointerMove={(e) => {
+            if (e.pointerType === 'mouse' || e.buttons > 0) point(e.clientX, e.currentTarget);
+          }}
+          onPointerLeave={(e) => {
+            if (e.pointerType === 'mouse') setAt(null);
+          }}
+          onBlur={() => setAt(null)}
+          onKeyDown={(e) => {
+            const from = at ?? last;
+            const next = e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? from - 1 : e.key === 'ArrowRight' || e.key === 'ArrowUp' ? from + 1 : e.key === 'Home' ? 0 : e.key === 'End' ? last : e.key === 'Escape' ? null : undefined;
+            if (next === undefined) return;
+            e.preventDefault();
+            setAt(next === null ? null : Math.max(0, Math.min(last, next)));
+          }}
+        />
+        {/* The round under the finger, at the top of the paper; hidden (never removed) between reads, so nothing jumps. */}
+        <p className="ch-aks-ruled__read ch-num" aria-hidden="true">
+          {inspected && (
+            <>
+              <span>{inspected.label}</span> <b>{fmt(inspected.value)}</b>
+            </>
+          )}
+        </p>
+      </div>
       {/* Every round's figure, for a screen reader that asks for them after the summary (AX-17): the "Table" key's table, kept out of sight. */}
       <ChartTable caption={block.table.caption} columns={block.table.columns} rows={block.table.rows} />
     </div>
+  );
+}
+
+/* ---------------------------------------------------------------- a value as a bar */
+
+/**
+ * Where a set of values sits on one axis, as percents of a bar lane: zero's place, and each value's start and end. A set
+ * with a value under zero is centred on zero with the largest size either side (gain right, loss left, one scale), so
+ * a gain and a loss of the same size are the same length; a set at or over zero runs from zero at the left edge to its
+ * largest value, or to `ceiling` (100 for a rate) when one is given. Honest by construction: every bar starts at zero.
+ */
+export function barAxis(values: readonly number[], ceiling: number | null = null): { zero: number; span: (v: number) => { from: number; to: number } } {
+  const finite = values.filter((v) => Number.isFinite(v));
+  const signed = finite.some((v) => v < 0);
+  const most = Math.max(1e-9, ...finite.map((v) => Math.abs(v)));
+  const lo = signed ? -most : 0;
+  const hi = signed ? most : Math.max(most, ceiling ?? 0);
+  const at = (v: number) => Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
+  const zero = at(0);
+  return {
+    zero,
+    span: (v) => {
+      const p = at(v);
+      return { from: Math.round(Math.min(zero, p) * 10) / 10, to: Math.round(Math.max(zero, p) * 10) / 10 };
+    },
+  };
+}
+
+/**
+ * A set whose bars from zero would all be nearly the same length (scoring averages of 71 to 76, putts per round): their
+ * differences are what is read, so each is a dot on an axis fitted to the set, not a bar. A bar cut short of zero would
+ * lie about the sizes; a dot claims only a position. Null when bars read well (a signed set, a rate, a wide spread).
+ */
+export function dotAxis(values: readonly number[], { signed = false, rate = false }: { signed?: boolean; rate?: boolean } = {}): ((v: number) => number) | null {
+  const finite = values.filter((v) => Number.isFinite(v));
+  if (signed || rate || finite.length < 2) return null;
+  const lo = Math.min(...finite);
+  const hi = Math.max(...finite);
+  if (!(lo > 0) || lo / hi <= 0.5) return null;
+  const pad = Math.max((hi - lo) * 0.08, 1e-9);
+  return (v) => Math.round(Math.max(0, Math.min(100, ((v - (lo - pad)) / (hi - lo + 2 * pad)) * 100)) * 10) / 10;
+}
+
+/**
+ * One value as a bar on its rows' shared axis: ink from zero, no track behind it (LOOK.md, direction A). Gain and loss take
+ * their fills; the row the answer is about is set in the primary ink; a figure resting on too small a sample is drawn
+ * hollow (CAPABILITIES D6). `zero` draws the axis's zero where the set has values either side of it. `dot` draws the value
+ * as a dot at `to` instead (dotAxis).
+ */
+export function ValueBar({ from, to, zero = null, tone, on = false, hollow = false, dot = false }: { from: number; to: number; zero?: number | null; tone?: 'gain' | 'loss' | null; on?: boolean; hollow?: boolean; dot?: boolean }) {
+  return (
+    <span className="ch-aks-bar" aria-hidden="true" data-tone={tone ?? undefined} data-on={on ? '' : undefined} data-hollow={hollow ? '' : undefined} data-dot={dot ? '' : undefined} data-ch-grow={from >= (zero ?? 0) ? 'left' : 'right'} style={{ '--ch-bar-from': `${dot ? to : from}%`, '--ch-bar-to': `${to}%`, '--ch-bar-zero': zero === null ? undefined : `${zero}%` } as CSSProperties}>
+      <span className="ch-aks-bar__fill" />
+      {zero !== null && <span className="ch-aks-bar__axis" />}
+    </span>
   );
 }

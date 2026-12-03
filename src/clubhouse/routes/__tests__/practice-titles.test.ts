@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({
   coach: vi.fn(async (_id: string): Promise<unknown> => ({ status: 'ready', plan: { title: 'Tuesday short game' } })),
   player: vi.fn(async (_id: string, _player: string): Promise<unknown> => ({ status: 'ready', plan: { title: 'Tuesday short game' } })),
   drill: vi.fn(async (_team: string, _id: string): Promise<unknown> => ({ status: 'ready', data: { name: 'Ladder putting' } })),
-  team: { teamId: 't-1', role: 'coach' } as { teamId: string; role: string } | null,
+  team: { teamId: 't-1', role: 'coach' } as { teamId: string; role: string; playerId?: string } | null,
 }));
 
 vi.mock('server-only', () => ({}));
@@ -48,9 +48,24 @@ describe('GAP-R-08 · a plan’s or drill’s tab names it', () => {
   });
 
   it('a player’s plan tab reads their own copy of it', async () => {
+    // The role is the dashboard's, from the team resolver (pickGolfDashboardRole), not session.role (audit 1 Dec 2026, P1).
     state.session = { role: 'player', player: { id: 'pl-1' } };
+    state.team = { teamId: 't-1', role: 'player', playerId: 'pl-1' };
     expect(await practicePlanTitle('p1')).toBe('Tuesday short game');
     expect(state.player).toHaveBeenCalledWith('p1', 'pl-1');
+  });
+
+  it('an account with a coach row whose onboarded profile is the player’s reads the player copy, as Home does', async () => {
+    state.session = { role: 'coach', player: { id: 'pl-1' } };
+    state.team = { teamId: 't-1', role: 'player', playerId: 'pl-1' };
+    expect(await practicePlanTitle('p1')).toBe('Tuesday short game');
+    expect(state.player).toHaveBeenCalledWith('p1', 'pl-1');
+    expect(state.coach).not.toHaveBeenCalled();
+  });
+
+  it('a coach’s tab for another team’s plan keeps the generic title (audit 1 Dec 2026, P1)', async () => {
+    state.coach.mockResolvedValueOnce({ status: 'ready', plan: { title: 'Their plan' }, coach: { teamId: 't-2' } });
+    expect(await practicePlanTitle('p1')).toBe('Practice plan');
   });
 
   it('a plan that is gone, off, failing, untitled or signed out keeps the generic title (the print page’s own)', async () => {

@@ -9,13 +9,20 @@ export interface DaySeg {
   tone?: DayTone;
 }
 
-/** The strip in words, for a screen reader and for the test: what is drawn is what is said. */
+/** The block a stretch belongs to: a rotation's stations are drawn one stretch each ("block:station") but are one block. */
+const blockOf = (s: DaySeg) => s.id.split(':')[0];
+
+/**
+ * The strip in words, for a screen reader and for the test: what is drawn is what is said. It counts blocks, not stretches
+ * (audit 1 Dec 2026: a three-station rotation was read as three blocks), and minutes to the whole minute.
+ */
 export function dayStripLabel(segs: readonly DaySeg[]): string {
   const planned = segs.filter((s) => s.tone !== 'open' && s.tone !== 'ghost');
-  const total = planned.reduce((n, s) => n + s.min, 0);
-  const open = segs.filter((s) => s.tone === 'open').reduce((n, s) => n + s.min, 0);
-  const ghost = segs.filter((s) => s.tone === 'ghost').reduce((n, s) => n + s.min, 0);
-  return [`${plural(planned.length, 'block')}, ${fmtMinutes(total)}`, ghost ? `${fmtMinutes(ghost)} suggested` : '', open ? `${fmtMinutes(open)} open` : ''].filter(Boolean).join(', ');
+  const minutes = (list: readonly DaySeg[]) => Math.round(list.reduce((n, s) => n + s.min, 0));
+  const blocks = new Set(planned.map(blockOf)).size;
+  const open = minutes(segs.filter((s) => s.tone === 'open'));
+  const ghost = minutes(segs.filter((s) => s.tone === 'ghost'));
+  return [`${plural(blocks, 'block')}, ${fmtMinutes(minutes(planned))}`, ghost ? `${fmtMinutes(ghost)} suggested` : '', open ? `${fmtMinutes(open)} open` : ''].filter(Boolean).join(', ');
 }
 
 /**

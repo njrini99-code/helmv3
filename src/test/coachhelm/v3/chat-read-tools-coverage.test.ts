@@ -12,8 +12,14 @@ vi.mock('@/lib/coachhelm/v3/ranking/score', async (importOriginal) => {
 vi.mock('@/lib/coachhelm/v3/goals/loader', () => ({
   loadActiveGoals: vi.fn(async () => []),
 }));
+vi.mock('@/app/golf/actions/insight-delivery-ranking', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/app/golf/actions/insight-delivery-ranking')>();
+  return { ...actual, rankEvidenceInsights: vi.fn(actual.rankEvidenceInsights) };
+});
 
 import { getFocusAreas, getOpenTasks, getPlayerInsights, getTeamMetricRanking } from '@/lib/coachhelm/v3/chat/read-tools';
+import { rankEvidenceInsights } from '@/app/golf/actions/insight-delivery-ranking';
+import { loadActiveGoals } from '@/lib/coachhelm/v3/goals/loader';
 
 type QueryResult = { data: unknown; error: unknown };
 
@@ -98,6 +104,20 @@ describe('CoachHelm read tools — sourced envelope contracts', () => {
     expect(envelope.coverage).toBe('partial');
     expect(envelope.coverage_note).toContain('Casey Jones');
     expect(envelope.coverage_note).toContain('Drew Mills');
+  });
+
+  it('ranks with the goals this coach may see: not a private goal and not another team\'s (audit sweep 2026-12-02)', async () => {
+    const goal = (id: string, over: Record<string, unknown>) => ({ id, team_id: 'team-1', creator_role: 'coach', shared_with_coach: false, ...over });
+    vi.mocked(loadActiveGoals).mockResolvedValueOnce([
+      goal('coach-set', {}),
+      goal('shared', { creator_role: 'player', shared_with_coach: true }),
+      goal('private', { creator_role: 'player' }),
+      goal('other-team', { team_id: 'team-2' }),
+    ] as never);
+    vi.mocked(rankEvidenceInsights).mockClear();
+    await getPlayerInsights(sbWith({ golf_coach_insights: [{ data: [] }] }), ctx, { player_id: 'p1', limit: 5 });
+    const goalsArg = vi.mocked(rankEvidenceInsights).mock.calls[0]?.[2] as Array<{ id: string }>;
+    expect(goalsArg.map((x) => x.id)).toEqual(['coach-set', 'shared']);
   });
 
   it('returns only the evidence fields the chat may cite from an insight', async () => {

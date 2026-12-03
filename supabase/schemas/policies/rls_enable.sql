@@ -424,7 +424,11 @@ ALTER TABLE "public"."golf_predictions" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."golf_qualifier_entries" ENABLE ROW LEVEL SECURITY;
 
+ALTER TABLE "public"."golf_qualifier_entry_reasons" ENABLE ROW LEVEL SECURITY;
+
 ALTER TABLE "public"."golf_qualifier_round_courses" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE "public"."golf_qualifier_score_corrections" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."golf_qualifier_selections" ENABLE ROW LEVEL SECURITY;
 
@@ -632,3 +636,8 @@ ALTER TABLE "public"."clubhouse_session_events" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."clubhouse_sessions" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."clubhouse_signal_hourly" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE "public"."golf_tournament_score_notes" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."golf_practice_plan_line_done" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE "public"."golf_practice_drill_results" ENABLE ROW LEVEL SECURITY;

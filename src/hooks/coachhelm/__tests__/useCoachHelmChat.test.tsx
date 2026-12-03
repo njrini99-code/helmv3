@@ -420,6 +420,24 @@ describe('useCoachHelmChat', () => {
     expect(result.current.error).toBeUndefined();
   });
 
+  // S5 / audit 2026-12-02 finding 4: a chat reopened on a turn cut off on an earlier visit. Nothing was sent in this life of the
+  // hook, so Try again takes the stored thread's last question, under its stored client_turn_id when the thread carries one.
+  it('after a remount Try again asks the stored last question again and replaces the cut-off turn', async () => {
+    fetchMock.mockResolvedValueOnce(sse(answer('Cole makes 7 of 10.').map((e) => (e.type === 'message_start' ? { ...e, message_id: 'a2' } : e))));
+    const stored = [
+      { id: 'row-u1', role: 'user', parts: [{ type: 'text', text: 'How is Cole putting?' }], metadata: { client_turn_id: 'turn-1' } },
+      { id: 'row-a1', role: 'assistant', parts: [{ type: 'data-turn-incomplete', id: 'turn-verdict', data: { note: 'Stopped before it finished.' } }] },
+    ] as unknown as NonNullable<Parameters<typeof useCoachHelmChat>[0]>['initialMessages'];
+    const { result } = renderHook(() => useCoachHelmChat({ initialMessages: stored, conversationId: CONVERSATION }));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(bodyOf(0).message).toBe('How is Cole putting?');
+    expect(bodyOf(0).client_turn_id).toBe('turn-1');
+    expect(result.current.messages.map((m) => m.role)).toEqual(['user', 'assistant']);
+    expect(result.current.messages[1]!.parts.at(-1)).toEqual({ type: 'text', text: 'Cole makes 7 of 10.' });
+  });
+
   it('a stream cut off before its last event is a failure, not an answer', async () => {
     fetchMock.mockResolvedValueOnce(sse([{ type: 'message_start', conversation_id: CONVERSATION, message_id: 'a1', resumed: false }, { type: 'text_delta', delta: 'Avery is' }]));
     const { result } = renderHook(() => useCoachHelmChat());

@@ -9,6 +9,8 @@ import { hits, ratchet, ROOT, walk } from './_scan';
 const ALLOW_CREATE: Record<string, number> = {
   'screens/qualifiers/QualifierForm.tsx': 1,
   'screens/rounds/setup/RoundSetup.tsx': 1,
+  // Its loading state draws the same form commit, disabled, in the same place (PMAC-03).
+  'screens/rounds/setup/RoundEntrySkeleton.tsx': 1,
 };
 
 /** A label in quotes, between tags, or as JSX text on a line of its own (`<Button>` / `  Start a round` / `</Button>`,

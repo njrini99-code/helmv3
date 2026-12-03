@@ -4,6 +4,7 @@ import { PlanCard } from '../../plan/PlanCard';
 import { PlanIntake } from '../../plan/PlanIntake';
 import { BriefCard } from './BriefCard';
 import { HandoffCard } from './HandoffCard';
+import { NoteChip } from '../cards/NoteChip';
 import { Copy } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { stepsReceipt, type AskAssistantTurn, type AskBlock } from '../../../../data/coachhelm-chat-thread';
@@ -227,6 +228,8 @@ export function AnswerCard({ turn, fresh, showFollowUps, playersByName, players,
             <BriefCard key={b.key} title={b.brief.title} questions={b.brief.questions} onDone={(_a, line) => onSend(line || 'Skip, just build')} />
           ) : b.kind === 'handoff' ? (
             <HandoffCard key={b.key} handoff={b.handoff} tiles={b.handoff.kind === 'board' ? boardTiles : undefined} />
+          ) : b.kind === 'note' ? (
+            <NoteChip key={b.key} note={b.note} />
           ) : (
             actions(b)
           );

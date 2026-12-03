@@ -47,6 +47,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | CH-1952 | 22 Analytics | An experience signal (dead click) recorded for analysis, with nothing on screen. |
 | CH-1953 | 22 Analytics | An experience signal (slow click) recorded for analysis, with nothing on screen. |
 | CH-1954 | 21 Performance | Web vitals (INP, CLS, LCP): performance. |
+| CH-1955 | 06 Server / system error | A script error nobody caught: a system error, counted as a failure of the session though nothing is drawn. |
 | CH-6503 | 12 State preservation | Closing the editor with unpublished changes: protects unsaved state. |
 | CH-09502 | 12 State preservation | Cancel or Back with unsaved changes: protects unsaved state. |
 | CH-8506 | 12 State preservation | Following a link with unsaved changes: protects unsaved state. |
@@ -157,7 +158,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 
 | Page | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P001 | 3 | 2 | 1 | 7 | — | 18 | 8 | 4 | 1 | — | — | — | 1 | 2 | — | 22 | 9 | 28 | 1 | 3 | 1 | 3 | 1 | 1 | 3 | 119 |
+| P001 | 3 | 2 | 1 | 7 | — | 21 | 10 | 4 | 1 | — | — | — | 1 | 2 | — | 22 | 9 | 28 | 1 | 3 | 1 | 3 | 1 | 1 | 3 | 124 |
 | P002 | 5 | 2 | 1 | 17 | 8 | 26 | 1 | 6 | — | — | 1 | — | — | 2 | — | 3 | 3 | 8 | 1 | — | 1 | — | 1 | 1 | 3 | 90 |
 | P003 | 4 | 3 | 3 | 9 | 4 | 27 | 4 | 6 | 3 | — | 2 | 3 | 1 | 3 | — | 4 | 4 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 98 |
 | P004 | 2 | 1 | 1 | 19 | 2 | 12 | 3 | 2 | 1 | — | — | 1 | — | 1 | — | 4 | 4 | 6 | 1 | 1 | 1 | — | 1 | 1 | 3 | 67 |
@@ -165,15 +166,15 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | P006 | 9 | 6 | 3 | 13 | 16 | 68 | 1 | 8 | 4 | 2 | 7 | 3 | 2 | 2 | 1 | 7 | 3 | 12 | 1 | 1 | 1 | — | 1 | 1 | 3 | 175 |
 | P007 | 2 | 12 | 1 | 11 | 6 | 48 | 1 | 2 | 2 | 1 | 4 | 2 | 1 | 2 | 1 | 9 | 5 | 6 | 1 | 1 | 1 | — | 2 | 1 | 3 | 125 |
 | P008 | 2 | 1 | 3 | 6 | 15 | 44 | 3 | 10 | 3 | 3 | 8 | 6 | 2 | 2 | 1 | 9 | 8 | 7 | 1 | 1 | 1 | — | 1 | 1 | 3 | 141 |
-| P009 | 12 | 7 | 4 | 12 | 17 | 38 | 8 | 12 | 6 | 1 | 4 | 4 | 1 | 2 | 1 | 3 | 3 | 4 | 4 | 3 | 2 | — | 4 | 1 | 3 | 156 |
+| P009 | 12 | 7 | 4 | 12 | 17 | 42 | 8 | 12 | 6 | 1 | 5 | 4 | 1 | 2 | 1 | 3 | 3 | 4 | 4 | 3 | 2 | — | 4 | 1 | 3 | 161 |
 | P010 | 3 | 10 | — | 18 | 10 | 25 | 1 | 4 | 1 | — | 4 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | — | 1 | 1 | 3 | 95 |
 | P011 | 16 | 16 | — | 28 | 11 | 47 | 22 | 5 | 3 | — | 24 | 2 | 1 | 4 | 4 | 4 | 11 | 11 | 3 | 1 | 1 | — | 1 | 2 | 3 | 220 |
 | P012 | 3 | 3 | — | 8 | 19 | 22 | 3 | 3 | 2 | — | 5 | 1 | — | 4 | 4 | 2 | 5 | 7 | 1 | 1 | 1 | — | 1 | 1 | 3 | 99 |
-| P013 | 6 | 13 | — | 34 | 3 | 49 | 63 | 7 | 3 | — | 3 | 1 | — | 3 | 3 | 4 | 10 | 19 | 1 | — | 1 | — | 1 | — | 3 | 227 |
+| P013 | 6 | 13 | — | 34 | 3 | 49 | 71 | 7 | 3 | — | 4 | 1 | — | 3 | 3 | 4 | 10 | 19 | 1 | — | 1 | — | 1 | — | 3 | 236 |
 | P014 | 1 | 3 | 4 | 7 | 11 | 10 | 4 | 2 | 4 | — | 2 | 1 | 1 | 1 | 1 | 4 | 3 | 8 | 1 | 1 | — | — | — | — | 3 | 72 |
 | P015 | — | 7 | 2 | 3 | 12 | 22 | 27 | 2 | 2 | — | — | 3 | — | 1 | — | 17 | 7 | 6 | 2 | 1 | 1 | — | 1 | — | 3 | 119 |
-| P016 | 33 | 2 | 1 | 29 | 4 | 40 | 3 | 1 | 2 | 2 | 6 | 1 | — | — | 5 | 2 | — | 4 | — | — | — | — | — | — | 3 | 138 |
-| P017 | — | — | — | — | 12 | 9 | — | — | — | 2 | — | — | — | — | 1 | — | — | — | — | — | — | — | 1 | — | 3 | 28 |
+| P016 | 33 | 2 | 1 | 29 | 4 | 43 | 3 | 1 | 2 | 2 | 6 | 1 | — | — | 5 | 2 | — | 4 | — | — | — | — | — | — | 3 | 141 |
+| P017 | — | — | — | — | 12 | 12 | — | — | — | 2 | — | — | — | — | 1 | — | — | — | — | — | — | — | 1 | — | 3 | 31 |
 
 ## P001 Shell
 
@@ -209,6 +210,9 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 10615 | CH-1270 | 06 Server / system error | `DELIVER_NOW_IN_THE_BELL_IS_REFUSED` | implemented | Deliver now in the bell is refused (P-10) |
 | 10616 | CH-1271 | 06 Server / system error | `A_PLAYERS_PUSHES_ARE_HELD_FOR_CLASS` | implemented | A player's pushes are held for class (P-10) |
 | 10617 | CH-1004 | 06 Server / system error | `OPENING_OR_CLEARING_A_NOTIFICATION_THE_SERVER` | implemented | Opening or clearing a notification: the server did not keep the read (it answered `success: false`, or the call failed) |
+| 10618 | CH-1005 | 06 Server / system error | `REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED` | implemented | Report a problem (CH-1912) didn't send: Sentry refused it, didn't answer in 12 seconds, or isn't there, or the device is offline |
+| 10619 | CH-1006 | 06 Server / system error | `SEND_A_SUGGESTION_DIDNT_SEND_THE_SERVER` | implemented | Send a suggestion (CH-1913) didn't send: the server refused it (signed out, empty, too long), the ops mail isn't configured or Resend refused it, the request failed, the person sent five in the last hour, or the device is offline |
+| 10620 | CH-1955 | 06 Server / system error | `SOMETHING_ON_THE_PAGE_FAILS_AND_NOTHING` | implemented | Something on the page fails and nothing catches it (an error in a tap handler, a timer or a promise), while the page stays on screen |
 | 10690 | CH-1290 | 06 Server / system error | `A_ROUTE_FAILS_TO_LOAD_WHILE_THE` | implemented | A route fails to load (a transient or load error) while the device is offline (GAP-S-05, GAP-S-30, GAP-S-35) |
 | 10701 | CH-1901 | 07 Network / offline | `THE_DEVICE_GOES_OFFLINE` | implemented | The device goes offline |
 | 10702 | CH-1902 | 07 Network / offline | `A_SAVE_TAKES_LONGER_THAN_5_SECONDS` | implemented | A save takes longer than 5 seconds (forms, switches and CoachHelm settings) |
@@ -216,6 +220,8 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 10704 | CH-1905 | 07 Network / offline | `SOMEONE_PRESSES_TRY_AGAIN_ON_A_NOTICE` | implemented | Someone presses Try again on a notice, or on a page that didn't load, while offline |
 | 10705 | CH-1909 | 07 Network / offline | `IN_THE_IPHONE_APP_PULLING_A_PHONE` | implemented | In the iPhone app, pulling a phone page down from its top |
 | 10706 | CH-1910 | 07 Network / offline | `TWO_NOTICES_ABOUT_THE_SAME_THING_IN` | reserved | Two notices about the same thing in a row (Conversation muted, then Notifications back on) |
+| 10707 | CH-1912 | 07 Network / offline | `SOMEONE_PICKS_REPORT_A_PROBLEM_THE_DESKS` | implemented | Someone picks Report a problem: the desk's account menu (beside Help), the phone's account sheet (under Help) or the command palette (an action, found by "report", "bug", "wrong", "broken") |
+| 10708 | CH-1913 | 07 Network / offline | `SOMEONE_PICKS_SEND_A_SUGGESTION_THE_DESKS` | implemented | Someone picks Send a suggestion: the desk's account menu (under Report a problem), the phone's account sheet (under Report a problem) or the command palette (an action, found by "suggest", "idea", "feedback", "feature") |
 | 10790 | CH-1990 | 07 Network / offline | `A_SAVE_STILL_HASNT_ANSWERED_AFTER_20` | implemented | A save still hasn’t answered after 20 seconds (GAP-S-31) |
 | 10791 | CH-1991 | 07 Network / offline | `SOMEONE_PRESSED_CANCEL_ON_CH_1990_OR` | implemented | Someone pressed Cancel on CH-1990, or presses Save again while that stopped save is still out |
 | 10801 | — | 08 Permission / authorization | `CLUBHOUSE_GATE` | implemented | Clubhouse renders for a coach or a player (isClubhouseFor); it is the only coach and player UI since Fairway's retirement (owner, 2026-11-14). Anyone with no dashboard role gets no Clubhouse screen, and held server actions refuse them through the same check. |
@@ -258,7 +264,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 11708 | CH-1708 | 17 Haptic | `A_FINGER_SCRUBS_A_SLIDER` | implemented | A finger scrubs a slider |
 | 11709 | CH-1709 | 17 Haptic | `A_PULL_TO_REFRESH_PASSES_ITS_TRIGGER` | implemented | A pull to refresh passes its trigger (the iPhone app, CH-1909) |
 | 11801 | CH-1801 | 18 Accessibility | `THE_FIRST_TAB_ON_ANY_PAGE_OFFERS` | implemented | The first Tab on any page offers "Skip to content", which jumps past the navigation to the page |
-| 11802 | CH-1802 | 18 Accessibility | `THE_PHONE_MORE_SHEET_IS_MODAL_FOCUS` | implemented | The phone account sheet (the section strip's last pill; once the More sheet) is modal: focus moves in without scrolling, Tab stays inside, Esc closes it and focus returns to the section title without scrolling. It holds who you are, the coach's team switch, Help and Sign out. The underlying page stays stationary until the full exit completes |
+| 11802 | CH-1802 | 18 Accessibility | `THE_PHONE_MORE_SHEET_IS_MODAL_FOCUS` | implemented | The phone account sheet (the section strip's last pill; once the More sheet) is modal: focus moves in without scrolling, Tab stays inside, Esc closes it and focus returns to the section title without scrolling. It holds who you are, the coach's team switch, Help, Report a problem (CH-1912), Send a suggestion (CH-1913) and Sign out. The underlying page stays stationary until the full exit completes |
 | 11803 | CH-1803 | 18 Accessibility | `THE_CURRENT_PAGE_IS_MARKED_IN_THE` | reserved | The current page is marked in the sidebar and tab bar; the sidebar and its navigation are named landmarks; breadcrumbs mark the current page |
 | 11804 | CH-1804 | 18 Accessibility | `TOASTS_ARE_ANNOUNCED_CONFIRMATIONS_POLITELY_ERRORS_RIGHT` | implemented | Toasts are announced: confirmations politely, errors right away |
 | 11805 | CH-1805 | 18 Accessibility | `THE_BELL_PANEL_IS_A_DIALOG_IT` | implemented | The bell panel is a dialog: it takes focus on open, Esc closes it, and the filter menu works by keyboard |
@@ -1221,6 +1227,10 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 90633 | CH-09220 | 06 Server / system error | `A_REFRESH_OF_A_QUALIFIERS_STANDINGS_FAILS` | implemented | A refresh of a qualifier's standings fails after they were showing (a live update, a write's re-read, Try again) |
 | 90634 | CH-09223 | 06 Server / system error | `THE_PLAYERS_ROUNDS_PANEL_CRASHES` | implemented | The player's rounds panel crashes (desktop, beside the leaderboard) |
 | 90635 | CH-09224 | 06 Server / system error | `EDIT_AN_ENTRANT_WHOSE_PROFILE_CANNOT_BE` | implemented | Edit: an entrant whose profile cannot be read (injured, redshirt or inactive: the profile read admits active members only) |
+| 90636 | CH-09011 | 06 Server / system error | `REOPENING_THE_SQUAD_FAILS` | implemented | Reopening the squad fails |
+| 90637 | CH-09012 | 06 Server / system error | `THE_SQUAD_IS_REOPENED_BUT_TELLING_THE` | implemented | The squad is reopened but telling the players failed |
+| 90638 | CH-09013 | 06 Server / system error | `CORRECTING_A_SCORE_WITHDRAWING_OR_DISQUALIFYING_A` | implemented | Correcting a score, withdrawing or disqualifying a player, or putting one back fails |
+| 90639 | CH-09014 | 06 Server / system error | `A_SCORE_IS_CORRECTED_BUT_THE_PLAYER` | implemented | A score is corrected but the player was not told |
 | 90680 | CH-09080 | 06 Server / system error | `EXPORT_STANDINGS_FAILS_THE_BROWSER_REFUSED_THE` | implemented | Export standings fails: the browser refused the file (launch readiness F-02) |
 | 90681 | CH-09281 | 06 Server / system error | `QUALIFIER_TIE_RULE_DID_NOT_LOAD` | implemented | Create or edit: the qualifier's tie rule doesn't load (launch readiness F-04) |
 | 90682 | CH-09282 | 06 Server / system error | `QUALIFIER_EXEMPTIONS_DID_NOT_LOAD` | implemented | Edit: the qualifier's exemptions don't load (F-06) |
@@ -1256,6 +1266,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 91102 | CH-09503 | 11 Destructive | `START_SELECTING` | implemented | Start selecting |
 | 91103 | CH-09504 | 11 Destructive | `REMOVE_A_COACHS_PICK` | implemented | Remove a coach's pick |
 | 91104 | CH-09505 | 11 Destructive | `CONFIRM_THE_SQUAD` | implemented | Confirm the squad |
+| 91105 | CH-09506 | 11 Destructive | `REOPEN_THE_SQUAD` | implemented | Reopen the squad |
 | 91201 | CH-09502 | 12 State preservation | `CANCEL_OR_BACK_WITH_UNSAVED_CHANGES_IN` | implemented | Cancel or Back with unsaved changes in the form |
 | 91202 | — | 12 State preservation | `FORM_KEPT_ON_FAILURE` | implemented | A create or save that fails keeps every field as typed, and a save that lands only in part keeps saying what saved and what did not until the next save (CH-09902). |
 | 91203 | — | 12 State preservation | `PICK_KEPT_ON_FAILURE` | implemented | A pick the server refuses keeps the dialog open with the chosen player and the reason, so nothing has to be typed again. |
@@ -1878,10 +1889,18 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 130754 | CH-13944 | 07 Network / offline | `RECHECK_READS` | implemented | Re-check reads (coach) |
 | 130755 | CH-13945 | 07 Network / offline | `RECHECK_LANDS` | implemented | Re-check lands |
 | 130756 | CH-13996 | 07 Network / offline | `DEEP_DIVE_WHERE_IT_HAPPENED` | implemented | Deep dive: where it happened (chs-38) |
+| 130757 | CH-13926 | 07 Network / offline | `ASK_A_CHATS_NEW_NAME_THE_SERVER` | implemented | Ask: a chat's new name the server refused (C2) |
+| 130758 | CH-13927 | 07 Network / offline | `ASK_A_DELETE_THE_SERVER_REFUSED` | implemented | Ask: a delete the server refused (C2) |
+| 130759 | CH-13928 | 07 Network / offline | `ASK_A_CHAT_DELETED_FROM_THE_CHATS` | implemented | Ask: a chat deleted from the Chats list (C2) |
 | 130760 | CH-13913 | 07 Network / offline | `PLAYER_COACH_GAME_PROFILES_OLD_ADDRESS` | implemented | Player, coach: Game profile's old address (`?view=profile`, and `view=profile&player=` for a coach; chs-37) |
 | 130761 | CH-13914 | 07 Network / offline | `ASK_AN_ANSWER_NAMES_A_PLAYERS_READS` | implemented | Ask (coach): an answer names a player's reads (chs-39) |
 | 130762 | CH-13915 | 07 Network / offline | `STANDING_HOW_YOU_PLAY` | implemented | Standing: How you play (chs-37) |
 | 130763 | CH-13916 | 07 Network / offline | `PLAYER_THEIR_OWN_COURSE_PLAN_OFFERED_BY` | reserved | Player: their own Course plan (chs-21 / par-14, `coachhelm_course_plan_v1`), offered by the loader while the flag is on |
+| 130765 | CH-13929 | 07 Network / offline | `ASK_UNDO_OF_A_DELETE_THE_SERVER` | implemented | Ask: Undo of a delete the server refused (C2) |
+| 130766 | CH-13940 | 07 Network / offline | `ASK_UNDO_ON_A_SAVED_NOTE_THAT` | implemented | Ask: Undo on a saved note that did not remove it (C5) |
+| 130767 | CH-13947 | 07 Network / offline | `ASK_A_LONG_CHATS_EARLIER_MESSAGES` | implemented | Ask: a long chat's earlier messages (R8) |
+| 130768 | CH-13948 | 07 Network / offline | `PLAYER_FILE_THE_DISMISSED_READS_DID_NOT` | implemented | Player file: the dismissed reads did not load (S8) |
+| 130769 | CH-13949 | 07 Network / offline | `ONE_READ_THE_TREND_CACHE_OR_THE` | implemented | One read: the trend cache or the hole scores did not load (S8) |
 | 130780 | CH-13983 | 07 Network / offline | `COACH_THE_BRIEF_BEHIND_INTELLIGENCE` | deprecated | Retired 2026-11-07 (Dashboard cuts). Coach: the Brief behind /intelligence (`?view=brief`, flag `coachhelm_monday_brief_v1`) |
 | 130781 | CH-13984 | 07 Network / offline | `BRIEF_THIS_WEEKS_OPEN_READS` | reserved | Brief: this week's open reads |
 | 130782 | CH-13985 | 07 Network / offline | `BRIEF_WHAT_PLAYERS_ARE_WORKING_ON` | reserved | Brief: what players are working on |
@@ -1906,6 +1925,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 131101 | CH-13580 | 11 Destructive | `PRACTICE_ANOTHER_COACH_SAVED_FIRST_OR_STARTED` | implemented | Practice: another coach saved first, or started this practice's plan |
 | 131102 | CH-13581 | 11 Destructive | `PRACTICE_A_BLOCK_DELETED` | implemented | Practice: a block deleted |
 | 131103 | CH-13582 | 11 Destructive | `PRACTICE_SPLIT_EVENLY` | implemented | Practice: Split evenly |
+| 131104 | CH-13583 | 11 Destructive | `PRACTICE_A_GROUP_REMOVED` | implemented | Practice: a group removed |
 | 131201 | — | 12 State preservation | `THIS_VISITS_CHANGES_STAY_WHILE_THE_PAGE_IS_OPEN` | implemented | The Assigned chip and the dismissed notice are held in the page's own state (useFocusActions), per read: opening another read and coming back finds the chip or the notice still there. A reload reads the server again (the chip then comes from the focus-area read). Nothing of it is kept in the address. |
 | 131401 | — | 14 Retry / recovery | `RETRY_FINISHES_THE_JOB` | implemented | The error toast's Retry runs the same write again with the same arguments, and when it lands everything the button would have done follows, because the follow-ups live inside the action: Assign shows the chip, Dismiss the notice, Undo the returned action row. Every control of the row waits while any of the three is running. |
 | 131402 | — | 14 Retry / recovery | `TRY_AGAIN_REREADS_THE_PAGE` | implemented | Try again on a failed-read notice has the server read the whole page again (router.refresh, through useRefresh); no section re-reads itself and nothing retries a read on its own. |
@@ -2262,6 +2282,9 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 160633 | CH-16292 | 06 Server / system error | `PLAYER_EVENT_THE_PLAYERS_REFLECTION_READ_FAILS` | implemented | Player event: the player’s reflection read fails (`errors.reflection`) |
 | 160634 | CH-16293 | 06 Server / system error | `PLAYER_EVENT_THE_PLAYERS_OWN_SPOT_FAILS` | implemented | Player event: the player’s own spot (the lineup reveal) fails to load (`errors.reveal`) |
 | 160635 | CH-16072 | 06 Server / system error | `HOLE_BY_HOLE_SAVING_ONE_HOLE_FAILS` | implemented | Hole by hole: saving one hole fails or is refused (not in the round’s lineup, a total already entered, results official, not set up) |
+| 160636 | CH-16024 | 06 Server / system error | `EVENT_DESK_SAVING_THE_FIELD_TYPED_BY` | implemented | Event desk: saving the field typed by hand fails or is refused (the results are official, more round totals than rounds, a team row that isn’t the event’s) |
+| 160637 | CH-16073 | 06 Server / system error | `LIVE_ROUND_SWAPPING_A_PLAYER_AFTER_THE` | implemented | Live round: swapping a player after the lineup locked fails or is refused (the round has started, the player isn’t in its lineup or already is, substitutions off) |
+| 160638 | CH-16074 | 06 Server / system error | `EVENT_DESK_MARKING_THE_RESULTS_OFFICIAL_OR` | implemented | Event desk: marking the results official, or reopening them, fails or is refused (a round that counts isn’t final, no reason given) |
 | 160680 | CH-16080 | 06 Server / system error | `IMPORT_RESULTS_SAVING_FAILS_OR_IS_REFUSED` | implemented | Import results: saving fails or is refused (the results are official, not a coach, a round that isn’t the event’s, a field row that isn’t) |
 | 160681 | CH-16081 | 06 Server / system error | `ENTER_HOLES_SAVING_THE_GRID_FAILS_OR` | implemented | Enter holes: saving the grid fails or is refused |
 | 160682 | CH-16082 | 06 Server / system error | `EXPORT_RESULTS_FAILS_THE_BROWSER_REFUSED_THE` | implemented | Export results fails: the browser refused the file (launch readiness F-02) |
@@ -2322,6 +2345,9 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 170607 | CH-17009 | 06 Server / system error | `CREATING_A_MAKE_UP_FAILS` | implemented | Creating a make-up fails |
 | 170608 | CH-17014 | 06 Server / system error | `THE_PLAN_CARD_DOES_NOT_POST_TO` | implemented | The plan card does not post to team chat after a publish |
 | 170609 | CH-17201 | 06 Server / system error | `A_PLAN_CANNOT_BE_READ` | implemented | A plan cannot be read |
+| 170610 | CH-17020 | 06 Server / system error | `SETTING_CHANGING_OR_CANCELLING_A_SCHEDULED_PUBLISH` | implemented | Setting, changing or cancelling a scheduled publish fails (RULES F6) |
+| 170611 | CH-17206 | 06 Server / system error | `A_SCHEDULED_PUBLISH_DIDNT_GO_OUT` | implemented | A scheduled publish didn't go out (RULES F6) |
+| 170612 | CH-17010 | 06 Server / system error | `MARKING_OWN_WORK_OR_A_MAKE_UP` | implemented | Marking own work or a make-up done fails |
 | 171001 | CH-17105 | 10 Warning | `A_PLAYER_IS_IN_NO_GROUP` | implemented | A player is in no group |
 | 171002 | CH-17106 | 10 Warning | `THE_PLAN_RUNS_PAST_THE_END_OF` | implemented | The plan runs past the end of practice |
 | 171501 | CH-17505 | 15 Data freshness / sync | `ANOTHER_COACH_SAVED_THE_PLAN_FIRST` | implemented | Another coach saved the plan first |

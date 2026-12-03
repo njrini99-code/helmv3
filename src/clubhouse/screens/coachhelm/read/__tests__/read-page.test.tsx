@@ -541,3 +541,24 @@ describe('the lane stylesheet', () => {
     expect(rules).not.toMatch(/scaleX|stroke-dash|900ms/);
   });
 });
+
+// S8 (audit 2026-12-02): a read whose trend cache or hole scores did not load says so, above Where it happened (CH-13949).
+describe('S8 the read’s extras that did not load', () => {
+  it('names the trend and the hole scores when both failed, and says nothing when neither did', () => {
+    show('penalties', 'coach', { over: (v) => ({ ...v, failed: { ...v.failed, extras: ['cache', 'holes'] } }) });
+    const note = main().querySelector('[data-ch-code="CH-13949"]');
+    expect(note?.textContent).toContain('The round-by-round trend didn’t load, so the chart is left out.');
+    expect(note?.textContent).toContain('Each hole’s score didn’t load, so the holes are listed without it.');
+    expect(note?.getAttribute('role')).toBe('status');
+    cleanup();
+    show('penalties', 'coach');
+    expect(main().querySelector('[data-ch-code="CH-13949"]')).toBeNull();
+  });
+
+  it('names only the part that failed', () => {
+    show('putts', 'player', { over: (v) => ({ ...v, failed: { ...v.failed, extras: ['holes'] } }) });
+    const note = main().querySelector('[data-ch-code="CH-13949"]');
+    expect(note?.textContent).toContain('Each hole’s score didn’t load');
+    expect(note?.textContent).not.toContain('trend');
+  });
+});

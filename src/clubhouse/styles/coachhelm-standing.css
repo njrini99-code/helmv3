@@ -614,28 +614,31 @@
   color: var(--ch-text-tertiary);
 }
 /* Signed strokes, drawn either side of a zero line at the centre (look-09). */
+/* The yardage-book bar (audit 2026-12-02): no track behind it, the zero a dashed rule through the row, the fill square. */
 .ch-hs-ld__bar {
   position: relative;
   height: 10px;
-  border-radius: var(--ch-radius-full);
-  background: color-mix(in srgb, var(--ch-green-fill-600) 10%, transparent);
 }
 .ch-hs-ld__bar::after {
   content: '';
   position: absolute;
-  top: -3px;
-  bottom: -3px;
-  left: calc(50% - 1px);
-  width: 2px;
-  background: var(--ch-text-primary);
+  top: -4px;
+  bottom: -4px;
+  left: 50%;
+  border-left: 1px dashed var(--ch-chart-zero);
 }
 .ch-hs-ld__bar > i {
   position: absolute;
   top: 0;
   bottom: 0;
   display: block;
-  border-radius: inherit;
   background: var(--ch-hs-tone);
+}
+/* Fewer than 5 rounds behind the page: the bar is an outline in its tone, a first look rather than a figure to lean on. */
+.ch-hs-ld__bar[data-hollow] > i {
+  box-sizing: border-box;
+  border: 1px solid var(--ch-hs-tone);
+  background: none;
 }
 .ch-hs-ld__miss,
 .ch-hs-ld__none,
@@ -753,9 +756,6 @@
 }
 :where(html[data-fw-theme='dark']) .ch-hs-ld__r {
   border-top-color: var(--ch-border-hairline);
-}
-:where(html[data-fw-theme='dark']) .ch-hs-ld__bar {
-  background: rgb(237 231 216 / 0.1);
 }
 
 /* Phone text floor (high-fidelity audit F09, PROGRESS Q-141): on a phone no text in this stylesheet is drawn

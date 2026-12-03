@@ -154,6 +154,7 @@ export const CH_A11Y_PAGES = [
   ['rounds', '/clubhouse-preview/round?state=nosg'],
   ['rounds', '/clubhouse-preview/setup'],
   ['rounds', '/clubhouse-preview/setup?state=failcourses'],
+  ['rounds', '/clubhouse-preview/setup?state=loading'],
   ['rounds', '/clubhouse-preview/track'],
   ['rounds', '/clubhouse-preview/track?state=putt'],
   ['rounds', '/clubhouse-preview/track?state=holed'],

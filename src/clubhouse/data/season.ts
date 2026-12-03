@@ -27,6 +27,8 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export interface ChRound {
   id: string;
   player_id: string;
+  /** When the round was posted: orders two rounds on the same day (`newestFirst`, stats audit 2026-12-02 P3). Absent on a fixture. */
+  created_at?: string | null;
   /** The course's row, when the round has one (Team's Course tab groups by it). Optional: a fixture or an older row has none. */
   course_id?: string | null;
   course_name: string | null;
@@ -56,7 +58,7 @@ export interface ChRound {
 }
 
 const ROUND_COLUMNS =
-  'id, player_id, course_id, course_name, tees_played, round_date, round_type, total_score, score_to_par, front_nine, back_nine, holes_played, total_putts, total_gir, total_gir_possible, total_fairways_hit, total_fairways, strokes_gained_total, strokes_gained_tee, strokes_gained_approach, strokes_gained_around_green, strokes_gained_putting';
+  'id, player_id, course_id, course_name, tees_played, round_date, created_at, round_type, total_score, score_to_par, front_nine, back_nine, holes_played, total_putts, total_gir, total_gir_possible, total_fairways_hit, total_fairways, strokes_gained_total, strokes_gained_tee, strokes_gained_approach, strokes_gained_around_green, strokes_gained_putting';
 
 /**
  * Whether a round counts in averages (START_HERE's shared values table): true when `round_type` is null or names anything but
@@ -115,6 +117,23 @@ export async function loadTeamZone(supabase: Supabase, teamId: string, surface: 
 export const LAST_TEN_MONTHS = 12;
 
 /**
+ * Newest round first (stats audit 2026-12-02, P3): by day, then by when it was posted (a player's second round of a day is the newer,
+ * a round with no posting time after one with), then by id so the order never changes between reads. `oldestFirst` is its mirror
+ * on day and posting time; the id still breaks the last tie the same way.
+ */
+const postedAt = (r: { created_at?: string | null }) => r.created_at ?? '';
+export function newestFirst(a: Pick<ChRound, 'id' | 'round_date' | 'created_at'>, b: Pick<ChRound, 'id' | 'round_date' | 'created_at'>): number {
+  if (a.round_date !== b.round_date) return a.round_date < b.round_date ? 1 : -1;
+  if (postedAt(a) !== postedAt(b)) return postedAt(a) < postedAt(b) ? 1 : -1;
+  return a.id.localeCompare(b.id);
+}
+export function oldestFirst(a: Pick<ChRound, 'id' | 'round_date' | 'created_at'>, b: Pick<ChRound, 'id' | 'round_date' | 'created_at'>): number {
+  if (a.round_date !== b.round_date) return a.round_date < b.round_date ? -1 : 1;
+  if (postedAt(a) !== postedAt(b)) return postedAt(a) < postedAt(b) ? -1 : 1;
+  return a.id.localeCompare(b.id);
+}
+
+/**
  * Where a Last 10 read starts: twelve months back from `now`, a bound so the team page never loads whole histories. The ten newest
  * rounds and the ten before them are found inside it unless a player has fewer than twenty in the year (then they are all the player has had).
  * Last 5 and Last 20 read the same year: Last 20 and its previous 20 need forty rounds in it, so a thinner player gets a shorter
@@ -152,7 +171,7 @@ export async function loadSeasonRounds(
           .eq('status', 'completed')
           .not('total_score', 'is', null);
         if (since) q = q.gte('round_date', since);
-        return q.order('round_date', { ascending: false }).order('id', { ascending: true }).range(from, to);
+        return q.order('round_date', { ascending: false }).order('created_at', { ascending: false, nullsFirst: false }).order('id', { ascending: true }).range(from, to);
       },
       undefined,
       { table: 'golf_rounds', action: `clubhouse.${opts.surface}`, feature: 'coach_dashboard', sport: 'golf' },
@@ -186,7 +205,7 @@ export async function loadSeasonRounds(
     if (isCountableRound(r)) return [withCanonicalRoundTotal(r)];
     return isTotalOnlyCountable(r) ? [{ ...withCanonicalRoundTotal(r), total_only: true }] : [];
   });
-  countable.sort((a, b) => (a.round_date < b.round_date ? 1 : a.round_date > b.round_date ? -1 : a.id.localeCompare(b.id)));
+  countable.sort(newestFirst);
   return { rounds: countable, error: false };
 }
 

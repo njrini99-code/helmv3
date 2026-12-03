@@ -181,6 +181,12 @@ async function getTeamCoachHelmSettings(
 export async function isCoachHelmEnabledForCoach(
   coachId: string,
   supabaseOverride?: SupabaseClient,
+  /**
+   * The team the coach is acting in (audit sweep 2026-12-02). Without it a coach is on if ANY team they staff is on, so a coach switched to
+   * a team CoachHelm is off for could still run chat there. With it, and when the coach staffs that team, only that team's switch counts.
+   * A team the coach does not staff is ignored (the any-team rule), so a stale or foreign id can neither switch CoachHelm on nor off.
+   */
+  actingTeamId?: string | null,
 ): Promise<CoachHelmStatus> {
   if (!isCoachHelmEnabled()) {
     return {
@@ -262,9 +268,10 @@ export async function isCoachHelmEnabledForCoach(
     return settingsLookupFailed();
   }
 
-  const teamIds = (staffedTeams ?? [])
+  const staffed = (staffedTeams ?? [])
     .map((s) => s.team_id)
     .filter((id): id is string => !!id);
+  const teamIds = actingTeamId && staffed.includes(actingTeamId) ? [actingTeamId] : staffed;
 
   if (teamIds.length > 0) {
     const settingsByTeam = await getTeamCoachHelmSettings(teamIds, supabase);

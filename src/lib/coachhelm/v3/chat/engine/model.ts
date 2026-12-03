@@ -72,8 +72,20 @@ export interface ModelStream extends AsyncIterable<ModelStreamEvent> {
 }
 
 export interface ModelClient {
-  stream(request: ModelRequest, options: { signal: AbortSignal }): ModelStream;
+  /** `timeoutMs`: how long this one call may run (the whole call, a stall mid-stream included) before it is given up as a timeout. */
+  stream(request: ModelRequest, options: { signal: AbortSignal; timeoutMs?: number }): ModelStream;
 }
+
+/**
+ * How long ONE model call may run. The route's own cap is 120 seconds (`maxDuration` on the stream route); without a deadline of our
+ * own a stalled upstream ends as a function killed mid-answer, which the coach sees as a cut stream. The SDK's `timeout` covers only the
+ * wait for the first byte, so this bounds the whole call, retries and a stall mid-stream included.
+ */
+export const MODEL_CALL_TIMEOUT_MS = 90_000;
+/** The turn's deadline from its first call, under the route cap with room for the store and the closing bookkeeping. */
+export const TURN_DEADLINE_MS = 108_000;
+/** The least a call is ever given, so a turn that has spent most of its time still fails with a clear message and not instantly. */
+export const MODEL_CALL_MIN_MS = 5_000;
 
 /** Per response, thinking included. */
 export const CHAT_MAX_TOKENS = 16_000;
@@ -301,7 +313,14 @@ export function anthropicModelClient(): ModelClient {
   if (!apiKey) throw new MissingModelKeyError();
   // The loop retries nothing but a rejected feature and an unparseable tool input; the SDK's two retries cover connection resets and 429/5xx.
   const client = new Anthropic({ apiKey, maxRetries: 2 });
-  return { stream: (request, options) => client.beta.messages.stream(request, { signal: options.signal }) };
+  return {
+    stream: (request, options) => {
+      // The caller's signal (the coach going away) and the call's own deadline. A deadline is not the coach stopping: the loop's own
+      // signal is untouched, so the turn ends as an error the coach is told about and not as a quietly stopped one.
+      const deadline = AbortSignal.timeout(options.timeoutMs ?? MODEL_CALL_TIMEOUT_MS);
+      return client.beta.messages.stream(request, { signal: AbortSignal.any([options.signal, deadline]) });
+    },
+  };
 }
 
 /**
@@ -599,6 +618,12 @@ export function callCostUsd(call: CallUsage): number {
 
 /** What the turn cost: each call at the rate of the model that ran it, on its own rate card. */
 export const turnCostUsd = (usage: UsageTotals): number => usage.calls.reduce((usd, call) => usd + callCostUsd(call), 0);
+
+/**
+ * True when a call ran out of time: the SDK's own connection timeout, or its abort error where the abort came from this file's deadline.
+ * Only called for a turn that ended in an error, and a coach going away ends a turn as `aborted`, so an abort here is the deadline.
+ */
+export const isModelTimeout = (error: unknown): boolean => error instanceof Anthropic.APIConnectionTimeoutError || error instanceof Anthropic.APIUserAbortError;
 
 /** True for the SDK's own API errors (a status, a provider message): always sanitised before the coach sees one. */
 export const isModelApiError = (error: unknown): boolean => error instanceof Anthropic.APIError;

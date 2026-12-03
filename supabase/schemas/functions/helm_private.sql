@@ -2272,3 +2272,120 @@ ALTER FUNCTION "helm_private"."golf_demo_write_guard"() OWNER TO "postgres";
 
 COMMENT ON FUNCTION "helm_private"."golf_demo_team_id"() IS 'The one team the demo generator writes (src/lib/demo/config.ts DEMO_TEAM_ID).';
 COMMENT ON FUNCTION "helm_private"."golf_demo_write_guard"() IS 'DD-13: refuses a signed-in account''s writes to demo-team rows. The generator (helm.golf_demo_writer = generator), writes with no signed-in user and the owner''s logins (helm_private.golf_demo_editors) pass.';
+
+CREATE OR REPLACE FUNCTION "helm_private"."tournament_score_note_private"()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+BEGIN
+  IF NEW.note IS NOT NULL THEN
+    IF btrim(NEW.note) <> '' AND public.is_golf_team_coach(NEW.team_id) THEN
+      INSERT INTO public.golf_tournament_score_notes (round_event_id, team_id, player_id, note, updated_by, updated_at)
+      VALUES (NEW.round_event_id, NEW.team_id, NEW.player_id, left(btrim(NEW.note), 280), (SELECT auth.uid()), pg_catalog.now())
+      ON CONFLICT (round_event_id, player_id) DO UPDATE
+        SET note = excluded.note, updated_by = excluded.updated_by, updated_at = excluded.updated_at;
+    END IF;
+    NEW.note := NULL;
+  END IF;
+  RETURN NEW;
+END $$;
+
+ALTER FUNCTION "helm_private"."tournament_score_note_private"() OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "helm_private"."guard_tournament_score_write"()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+DECLARE
+  v_round uuid;
+  v_status text;
+  v_official timestamptz;
+BEGIN
+  -- A cascade (a player or GolfHelm round removed, ON DELETE SET NULL) is not
+  -- a score write: it must never be blocked by a frozen round.
+  IF pg_catalog.pg_trigger_depth() > 1 THEN
+    RETURN coalesce(NEW, OLD);
+  END IF;
+  IF TG_OP = 'DELETE' THEN v_round := OLD.round_event_id; ELSE v_round := NEW.round_event_id; END IF;
+  SELECT r.status, t.official_at INTO v_status, v_official
+  FROM public.golf_tournament_rounds r
+  JOIN public.golf_tournaments t ON t.id = r.tournament_id
+  WHERE r.round_event_id = v_round;
+  IF NOT FOUND THEN
+    RETURN coalesce(NEW, OLD);
+  END IF;
+  IF v_official IS NOT NULL THEN
+    RAISE EXCEPTION 'official' USING ERRCODE = 'P0001',
+      DETAIL = 'the results are official; reopen a round first';
+  END IF;
+  IF v_status IN ('final', 'cancelled') THEN
+    RAISE EXCEPTION 'round_closed' USING ERRCODE = 'P0001',
+      DETAIL = format('the round is %s; reopen it first', v_status);
+  END IF;
+  RETURN coalesce(NEW, OLD);
+END $$;
+
+ALTER FUNCTION "helm_private"."guard_tournament_score_write"() OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "helm_private"."guard_tournament_linked_holes"()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+DECLARE
+  v_old uuid;
+  v_new uuid;
+  v_status text;
+  v_official timestamptz;
+BEGIN
+  -- A cascade (a golf round removed, ON DELETE CASCADE) is not a score write.
+  IF pg_catalog.pg_trigger_depth() > 1 THEN
+    RETURN coalesce(NEW, OLD);
+  END IF;
+  v_old := CASE WHEN TG_OP <> 'INSERT' THEN OLD.round_id END;
+  v_new := CASE WHEN TG_OP <> 'DELETE' THEN NEW.round_id END;
+  SELECT r.status, t.official_at INTO v_status, v_official
+  FROM public.golf_tournament_player_rounds pr
+  JOIN public.golf_tournament_rounds r ON r.round_event_id = pr.round_event_id
+  JOIN public.golf_tournaments t ON t.id = r.tournament_id
+  WHERE pr.round_id IN (v_old, v_new)
+    AND (t.official_at IS NOT NULL OR r.status IN ('final', 'cancelled'))
+  ORDER BY (t.official_at IS NULL)
+  LIMIT 1;
+  IF NOT FOUND THEN
+    RETURN coalesce(NEW, OLD);
+  END IF;
+  IF v_official IS NOT NULL THEN
+    RAISE EXCEPTION 'official' USING ERRCODE = 'P0001',
+      DETAIL = 'the results are official; reopen a round first';
+  END IF;
+  RAISE EXCEPTION 'round_closed' USING ERRCODE = 'P0001',
+    DETAIL = format('the round is %s; reopen it first', v_status);
+END $$;
+
+ALTER FUNCTION "helm_private"."guard_tournament_linked_holes"() OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "helm_private"."ensure_tournament_us_row"()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+BEGIN
+  INSERT INTO public.golf_tournament_field_teams (tournament_id, team_id, name, is_us)
+  SELECT t.id, t.team_id, left(coalesce(nullif(btrim(gt.name), ''), 'Us'), 80), true
+  FROM public.golf_tournaments t
+  LEFT JOIN public.golf_teams gt ON gt.id = t.team_id
+  WHERE t.id = NEW.id
+    AND NOT EXISTS (
+      SELECT 1 FROM public.golf_tournament_field_teams f
+      WHERE f.tournament_id = t.id AND f.is_us);
+  RETURN NULL;
+END $$;
+
+ALTER FUNCTION "helm_private"."ensure_tournament_us_row"() OWNER TO "postgres";

@@ -58,6 +58,8 @@ const mount = (w: OnboardWrites, start: 'cprogram' | 'cprofile' | 'cdone' = 'cpr
 beforeEach(() => {
   setMedia();
   window.sessionStorage.clear();
+  // Each test starts on a clean entry: the one an earlier test's flow stood on still says which question it showed.
+  window.history.replaceState(null, '');
   Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(() => {

@@ -27,6 +27,89 @@ BEGIN;
 
 SELECT plan(22);
 
+-- Held 20261202120200 (PR #2719, owner decision S2), which held 20261202140000 requires to be applied first: its
+-- golf_readable_round_ids keeps 120200's coach no-team branch. Loaded here, verbatim and idempotently, so this file
+-- passes with or without #2719 merged; with it merged these statements replace identical policies.
+DROP POLICY IF EXISTS "golf_rounds_select_coach_member_no_team" ON public.golf_rounds;
+CREATE POLICY "golf_rounds_select_coach_member_no_team"
+ON public.golf_rounds
+FOR SELECT
+TO authenticated
+USING (
+    team_id IS NULL
+    AND player_id IN (
+        SELECT gtm.player_id
+        FROM public.golf_team_members AS gtm
+        WHERE
+            gtm.status IN (
+                'active'::public.team_member_status,
+                'inactive'::public.team_member_status
+            )
+            AND public.is_golf_team_coach(gtm.team_id)
+    )
+);
+
+DROP POLICY IF EXISTS "golf_rounds_update_no_team_owner_only" ON public.golf_rounds;
+CREATE POLICY "golf_rounds_update_no_team_owner_only"
+ON public.golf_rounds
+AS RESTRICTIVE
+FOR UPDATE
+TO authenticated
+USING (
+    team_id IS NOT NULL
+    OR player_id IN (
+        SELECT gp.id
+        FROM public.golf_players AS gp
+        WHERE gp.user_id = (SELECT auth.uid())
+    )
+    OR (SELECT public.is_admin())
+);
+
+DROP POLICY IF EXISTS "golf_holes_update_no_team_owner_only" ON public.golf_holes;
+CREATE POLICY "golf_holes_update_no_team_owner_only"
+ON public.golf_holes
+AS RESTRICTIVE
+FOR UPDATE
+TO authenticated
+USING (
+    NOT EXISTS (
+        SELECT 1
+        FROM public.golf_rounds AS gr
+        WHERE
+            gr.id = golf_holes.round_id
+            AND gr.team_id IS NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM public.golf_players AS gp
+                WHERE gp.id = gr.player_id AND gp.user_id = (SELECT auth.uid())
+            )
+    )
+    OR (SELECT public.is_admin())
+);
+
+DROP POLICY IF EXISTS "golf_shots_update_no_team_owner_only" ON public.golf_shots;
+CREATE POLICY "golf_shots_update_no_team_owner_only"
+ON public.golf_shots
+AS RESTRICTIVE
+FOR UPDATE
+TO authenticated
+USING (
+    NOT EXISTS (
+        SELECT 1
+        FROM public.golf_rounds AS gr
+        WHERE
+            gr.id = golf_shots.round_id
+            AND gr.team_id IS NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM public.golf_players AS gp
+                WHERE gp.id = gr.player_id AND gp.user_id = (SELECT auth.uid())
+            )
+    )
+    OR (SELECT public.is_admin())
+);
+
+
 -- ============================================================================
 -- Seed (superuser, RLS bypassed)
 -- ============================================================================
@@ -227,13 +310,13 @@ END $$;
 -- Catalog assertions on the MIGRATED state
 -- ============================================================================
 SELECT is(
-  (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_holes'),
+  (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_holes' AND permissive = 'PERMISSIVE'),
   4,
   'golf_holes has exactly four policies after consolidation'
 );
 
 SELECT is(
-  (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_shots'),
+  (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_shots' AND permissive = 'PERMISSIVE'),
   5,
   'golf_shots has four consolidated policies plus admin_read_all'
 );
@@ -296,7 +379,7 @@ SELECT is(
   'rows=1', 'assistant coach can update a team-round hole');
 SELECT is(
   (SELECT res FROM m_new WHERE persona = 'teammate' AND rnd = 'team' AND op = 'sel_shots'),
-  'rows=1', 'active teammate can read shots of a team round');
+  'rows=0', 'an active teammate cannot read shots of a team round (owner decision Q6, held 20261202140000)');
 SELECT is(
   (SELECT res FROM m_new WHERE persona = 'teammate' AND rnd = 'team' AND op = 'upd_shot'),
   'rows=0', 'active teammate cannot update shots');
@@ -314,7 +397,7 @@ SELECT is(
   'rows=0', 'admin has no read access to holes');
 SELECT is(
   (SELECT res FROM m_new WHERE persona = 'head' AND rnd = 'personal' AND op = 'sel_holes'),
-  'rows=0', 'a coach cannot read a personal round with no team');
+  'rows=1', 'the team''s coach reads a member''s round with no team (owner decision 2026-12-02, held 20261202120200)');
 SELECT isnt(
   (SELECT res FROM m_new WHERE persona = 'anon' AND rnd = 'team' AND op = 'sel_holes'),
   'rows=1', 'anon never sees a hole');
@@ -494,19 +577,25 @@ CREATE POLICY golf_shots_update_team ON public.golf_shots FOR UPDATE TO authenti
 CREATE TEMP TABLE m_old AS SELECT * FROM pg_temp.run_matrix();
 
 SELECT is(
-  (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_holes'),
+  (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_holes' AND permissive = 'PERMISSIVE'),
   9,
   'oracle sanity: the old golf_holes policy set (9) is back in place'
 );
 
+-- One cell changes on purpose (owner decision 2026-12-02, held 20261202120200 change 3): the team's coaches now read the
+-- holes and shots of a member's round with no team. The old policies are the oracle for everything else.
+-- Held 20261202140000 (owner decision Q6) needs no exclusion: the old policies read golf_rounds under its narrowed
+-- golf_rounds_select, so they deny the teammate cells too; the spot check above pins them.
 SELECT is_empty(
-  $$SELECT * FROM m_new EXCEPT SELECT * FROM m_old$$,
-  'no cell is allowed after the migration that the old policies denied'
+  $$SELECT * FROM m_new WHERE NOT (persona IN ('head', 'assistant') AND rnd = 'personal' AND op LIKE 'sel\_%')
+    EXCEPT SELECT * FROM m_old$$,
+  'no cell is allowed after the migration that the old policies denied (but the coach''s read of a member''s no-team round)'
 );
 
 SELECT is_empty(
-  $$SELECT * FROM m_old EXCEPT SELECT * FROM m_new$$,
-  'no cell is denied after the migration that the old policies allowed'
+  $$SELECT * FROM m_old WHERE NOT (persona IN ('head', 'assistant') AND rnd = 'personal' AND op LIKE 'sel\_%')
+    EXCEPT SELECT * FROM m_new$$,
+  'no cell is denied after the migration that the old policies allowed (but the coach''s read of a member''s no-team round)'
 );
 
 SELECT * FROM finish();

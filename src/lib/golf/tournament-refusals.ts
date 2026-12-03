@@ -33,6 +33,12 @@ export const TOUR_REFUSAL_CODES = [
   'event_taken',
   /** F-05: a B-team entry before held migration 20261116091000 adds the squad. */
   'b_team_unavailable',
+  /** The round is final or cancelled: reopen it first (20261202130000). */
+  'round_closed',
+  /** The results are official: reopen first (20261202130000). */
+  'official',
+  /** The GolfHelm round to link is not that player's. */
+  'not_their_round',
   /** Anything else: the error is reported, the copy is generic. */
   'failed',
 ] as const;
@@ -83,8 +89,11 @@ export const TOUR_REFUSAL_COPY: Record<TourRefusalCode, string> = {
   round_has_scores: 'A round with scores can’t be removed.',
   rounds_linked: 'GolfHelm rounds are linked to this event. Unlink them to delete it; the rounds themselves are kept.',
   bad_transition: 'A round can’t move to that state from where it is.',
-  reason_required: 'Say why the result is being reopened.',
-  not_final: 'Every round has to be final before the result is official.',
+  reason_required: 'Say why, in a few words.',
+  not_final: 'Every round that counts has to be final before the result is official.',
+  round_closed: 'This round is finished. Reopen it to change its scores.',
+  official: 'The results are official, so scores can’t change. Reopen a round first.',
+  not_their_round: 'That GolfHelm round isn’t this player’s.',
   event_taken: 'That calendar event is already a round of another tournament.',
   failed: 'It didn’t save. Try again.',
 };

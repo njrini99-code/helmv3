@@ -88,6 +88,7 @@ export const ASK_RAW_ERRORS: Record<string, unknown> = {
   rate: { statusCode: 429, responseBody: JSON.stringify({ error: 'Too many requests. Please slow down.' }) },
   budget: { statusCode: 429, responseBody: JSON.stringify({ error: 'You have reached today’s analysis limit for your program. It resets tomorrow.', reason: 'gated' }) },
   gone: { statusCode: 404, responseBody: JSON.stringify({ error: 'Conversation not found' }) },
-  fault: new Error('AI features are unavailable: the Anthropic account is out of credit. Retrying will not help until it is topped up.'),
+  // An operator fault as the stream now reports it (turn-error.ts, C3): the one plain sentence, and nothing for the coach to press.
+  fault: Object.assign(new Error("CoachHelm can't answer right now. We've been told and are on it. Nothing was changed."), { action: 'none', kind: 'model' }),
   dropped: new TypeError('Failed to fetch'),
 };

@@ -185,11 +185,46 @@ function postBash(root, command) {
       );
     }
   }
+  if (/\bplaywright\s+install\b/.test(command) && !/PLAYWRIGHT_SKIP_BROWSER_GC=1/.test(command))
+    notes.push(
+      "Playwright's installer deletes browser builds that other installed Playwright versions need, unless PLAYWRIGHT_SKIP_BROWSER_GC=1; check with: node scripts/claude-setup-check.mjs --full",
+    );
+  if ((INSTALLISH.test(command) && !LOCK_ONLY.test(command)) || DEPS_SWAP.test(command)) {
+    const servers = mcpServersFrom(root, processList());
+    if (servers.length)
+      notes.push(
+        `${servers.length} MCP server(s) (${servers.join(', ')}) run from ${root}/node_modules and keep the packages they loaded at session start; if a tool from them errors, reconnect it in /mcp`,
+      );
+  }
   for (const [tool, how] of Object.entries(ON_DEMAND_TOOLS)) {
     const bare = new RegExp(`(?:^|[;&|(]\\s*|npx\\s+(?:--yes\\s+|-y\\s+)?)${tool}(?![@\\w/.-])`);
     if (bare.test(command)) notes.push(`${tool} is not a repo dependency any more; use ${how} (a bare call only works from a stale install)`);
   }
   if (notes.length) emit('PostToolUse', `deps-hygiene: ${notes.join(' | ')}`);
+}
+
+// Commands that swap a checkout's packages or browser builds without npm: the deps-store clone and Playwright's
+// installer (which also deletes browser builds other Playwright versions need unless PLAYWRIGHT_SKIP_BROWSER_GC=1).
+const DEPS_SWAP = /ensure-worktree-deps\.mjs[^;&|]*--refresh|\bplaywright\s+install\b/;
+
+/** The MCP servers (by package bin name) running out of `root`'s node_modules, from `ps -axo command` output. */
+export function mcpServersFrom(root, psOutput) {
+  const bin = `${resolve(root)}/node_modules/.bin/`;
+  const names = new Set();
+  for (const line of String(psOutput).split('\n')) {
+    const i = line.indexOf(bin);
+    if (i < 0 || !/\bmcp\b/.test(line)) continue;
+    names.add(line.slice(i + bin.length).split(/\s/)[0] + (/\bplaywright mcp\b/.test(line) && /--browser\s+webkit/.test(line) ? ' (webkit)' : ''));
+  }
+  return [...names];
+}
+
+function processList() {
+  try {
+    return execFileSync('ps', ['-axo', 'command'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000 });
+  } catch {
+    return '';
+  }
 }
 
 /**

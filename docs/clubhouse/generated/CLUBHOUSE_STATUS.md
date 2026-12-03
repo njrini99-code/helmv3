@@ -9,7 +9,7 @@ Facts per page, from the manifests and the Bridge registry. Gate evidence lives 
 - Design: approved
 - Implementation: in_progress
 - Contract: complete; 20 of 25 categories have catalog contracts
-- Bridge: reserved; 119 IDs, 106 on an element or in code, 9 reserved
+- Bridge: reserved; 124 IDs, 111 on an element or in code, 9 reserved
 - Data: existing; 0 held plan(s)
 - Verification: partial
 - Docs: current
@@ -89,7 +89,7 @@ Facts per page, from the manifests and the Bridge registry. Gate evidence lives 
 - Design: approved
 - Implementation: in_progress
 - Contract: complete; 24 of 25 categories have catalog contracts
-- Bridge: reserved; 156 IDs, 146 on an element or in code, 10 reserved
+- Bridge: reserved; 161 IDs, 151 on an element or in code, 10 reserved
 - Data: existing; 2 held plan(s)
 - Verification: partial
 - Docs: current
@@ -129,7 +129,7 @@ Facts per page, from the manifests and the Bridge registry. Gate evidence lives 
 - Design: approved
 - Implementation: in_progress
 - Contract: complete; 19 of 25 categories have catalog contracts
-- Bridge: reserved; 227 IDs, 195 on an element or in code, 21 reserved
+- Bridge: reserved; 236 IDs, 204 on an element or in code, 21 reserved
 - Data: existing; 0 held plan(s)
 - Verification: partial
 - Docs: current
@@ -159,8 +159,8 @@ Facts per page, from the manifests and the Bridge registry. Gate evidence lives 
 - Design: approved
 - Implementation: in_progress
 - Contract: partial; 16 of 25 categories have catalog contracts
-- Bridge: reserved; 138 IDs, 131 on an element or in code, 5 reserved
-- Data: held; 5 held plan(s)
+- Bridge: reserved; 141 IDs, 134 on an element or in code, 5 reserved
+- Data: held; 6 held plan(s)
 - Verification: partial
 - Docs: current
 
@@ -169,7 +169,7 @@ Facts per page, from the manifests and the Bridge registry. Gate evidence lives 
 - Design: review
 - Implementation: in_progress
 - Contract: partial; 6 of 25 categories have catalog contracts
-- Bridge: reserved; 28 IDs, 27 on an element or in code, 1 reserved
+- Bridge: reserved; 31 IDs, 30 on an element or in code, 1 reserved
 - Data: existing; 0 held plan(s)
 - Verification: partial
 - Docs: current

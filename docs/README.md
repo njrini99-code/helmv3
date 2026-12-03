@@ -120,7 +120,7 @@ These directories are actively maintained and safe to treat as current:
 
 | Cluster | Path(s) | What's in it |
 |---|---|---|
-| **Setup** | `docs/setup/` | Environment variables, deploy, OAuth, Supabase MCP, backup/DR, integration setup guides (Resend, Gmail send, error monitoring). |
+| **Setup** | `docs/setup/` | Environment variables, deploy, OAuth, Supabase MCP, backup/DR, integration setup guides (Resend, Gmail send, error monitoring), and where Claude's tools come from (`CLAUDE_TOOLS_MAP.md`). |
 | **Business** | `docs/business/` | The model cluster: business context, personas, jobs-to-be-done, product invariants, workflow maps, revenue/packaging, competitor positioning, per-product business context. |
 | **Baseball** | `docs/baseball/` | Active BaseballHelm design docs: execution/production-readiness plans, nav proposals, "Living Annual" design system, stats architecture/migration. |
 | **Operations + Context** | `docs/operations/` (incl. `docs/operations/context/`) | Runbooks, incident/investigation logs, business contract + feature-readiness matrices, and the curated Mission Control context pack (`context/SYSTEMS_AND_DATA_MAP.md`, `context/MISSION_CONTROL_CONTEXT_INDEX.md`) that points into the deeper engineering docs. |

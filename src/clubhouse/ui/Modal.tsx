@@ -100,6 +100,9 @@ export function Modal({
       data-ch-at-rest={atRest ? '' : undefined}
       data-ch-pop={pop}
       style={{ ['--ch-modal-w' as string]: `${width}px`, ...(detent ? { ['--ch-modal-detent' as string]: `${detent * 100}dvh` } : {}) }}
+      // Always opened with showModal (dialog-lifetime.ts), which already makes it modal; said outright too, for the readers that
+      // only trust the attribute (audit 2026-12-02, finding 7).
+      aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(e) => {

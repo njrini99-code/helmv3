@@ -1,4 +1,4 @@
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 /**
@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import type { AskEvidence } from '../../../../data/coachhelm-chat-thread';
 import { Studio } from '../studio';
-import { RuledTrend } from '../studio/drawings';
+import { RuledTrend, roundAt } from '../studio/drawings';
 
 afterEach(cleanup);
 
@@ -61,11 +61,14 @@ describe('the Ask trend draws better as up (A8.1)', () => {
     for (const y of dotsY()) expect(y >= Math.min(...rules) && y <= Math.max(...rules)).toBe(true);
   });
 
-  it('the reference is said in the section’s head, never drawn across the line, and the first and last figures stand clear of the points', () => {
-    // The last rounds run along the reference, where a drawn reference's words would sit on them.
+  it('the reference is named in the section’s head and drawn as one unlabelled dashed rule, and the first and last figures stand clear of the points', () => {
+    // The last rounds run along the reference, where a drawn reference's words would sit on them: its name is in the head,
+    // and on the paper it is a bare rule (DESIGN_LANGUAGE S2.2, the mean as an unlabelled dashed line).
     const b = { ...block('down', [70, 76, 74, 74, 74]), reference: { label: 'Team', value: 74 } } as TrendBlock;
     render(<Studio part={{ kind: 'trend', data: { form: 'rounds', trend: b } }} size="compact" />);
     expect(document.querySelector('.ch-aks-title small')?.textContent).toBe('Team');
+    expect(document.querySelectorAll('.ch-aks-ruled__mean')).toHaveLength(1);
+    expect([...document.querySelectorAll('.ch-aks-ruled__svg text')].map((t) => t.textContent)).not.toContain('Team');
     expect(document.querySelector('[class*="ref"]')).toBeNull();
     const circles = dots().map((c) => ({ x: Number(c.getAttribute('cx')), y: Number(c.getAttribute('cy')) }));
     expect(circles).toHaveLength(5);
@@ -89,5 +92,32 @@ describe('the Ask trend draws better as up (A8.1)', () => {
     const table = document.querySelector('table.ch-sr-only')!;
     expect([...table.querySelectorAll('tbody tr')].map((r) => r.textContent)).toEqual(['R150', 'R255', 'R360']);
     expect(document.querySelector('button')).toBeNull();
+  });
+
+  it('one round is not a line: its figure and its date, and what a line needs', () => {
+    render(<RuledTrend block={block('down', [74])} />);
+    expect(document.querySelector('.ch-aks-ruled__svg')).toBeNull();
+    expect(document.querySelector('.ch-aks-ruled__one')?.textContent).toBe('74R1');
+    expect(document.querySelector('.ch-aks-ruled__need')?.textContent).toMatch(/at least two/);
+  });
+
+  it('a round is read by the arrow keys: the slider steps from the newest round and names it', () => {
+    render(<RuledTrend block={block('up', [50, 55, 60])} />);
+    const slider = document.querySelector<HTMLElement>('[role="slider"]')!;
+    expect(slider.getAttribute('aria-valuetext')).toBe('R3: 60');
+    fireEvent.keyDown(slider, { key: 'ArrowLeft' });
+    expect(slider.getAttribute('aria-valuetext')).toBe('R2: 55');
+    expect(document.querySelector('.ch-aks-ruled__pt.is-on')?.getAttribute('cx')).toBe(document.querySelectorAll('.ch-aks-ruled__pt')[1]!.getAttribute('cx'));
+    expect(document.querySelector('.ch-aks-ruled__read')?.textContent).toBe('R2 55');
+    fireEvent.keyDown(slider, { key: 'Escape' });
+    expect(document.querySelector('.ch-aks-ruled__pt.is-on')).toBeNull();
+  });
+
+  it('the paper under the finger is the nearest round, clamped to the first and the last', () => {
+    expect(roundAt(40, 40, 300, 5)).toBe(0);
+    expect(roundAt(300, 40, 300, 5)).toBe(4);
+    expect(roundAt(105, 40, 300, 5)).toBe(1);
+    expect(roundAt(-50, 40, 300, 5)).toBe(0);
+    expect(roundAt(999, 40, 300, 5)).toBe(4);
   });
 });

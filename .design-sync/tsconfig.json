@@ -1,0 +1,26 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "fs": [
+        "runtime/node-empty.js"
+      ],
+      "stream": [
+        "runtime/node-empty.js"
+      ],
+      "zlib": [
+        "runtime/node-empty.js"
+      ],
+      "@sentry/nextjs": [
+        "runtime/sentry-off.ts"
+      ],
+      "@/lib/error-logging": [
+        "runtime/error-logging-off.ts"
+      ],
+      "@/*": [
+        "../src/*"
+      ]
+    }
+  }
+}

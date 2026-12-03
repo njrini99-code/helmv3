@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parsePlanBody, stationsLen, validatePlan, type PlanBodyV2, type PlanDraft, type StationsBlock } from '@/lib/coachhelm/v3/practice-plan/model';
-import { addBlock, addGroup, blocksOf, copyBody, drillSlots, emptyBody, fmtMinutes, ghostsFrom, keepGhost, makeBlock, moveBlock, movePlayer, removeBlock, ribbon, setSlotDrill, splitGroups, stepLength, totalOf } from '../builder-model';
+import { addBlock, addGroup, blocksOf, copyBody, drillSlots, emptyBody, fmtMinutes, ghostsFrom, keepGhost, makeBlock, moveBlock, movePlayer, removeBlock, removeGroup, restoreGroup, ribbon, setSlotDrill, splitGroups, stepLength, totalOf } from '../builder-model';
 
 const ROSTER = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'];
 const body = (): PlanBodyV2 => emptyBody('Lakeside', ROSTER, false);
@@ -63,6 +63,33 @@ describe('the builder’s plan edits', () => {
     expect(out.groups.some((g) => g.players.includes('p1'))).toBe(false);
   });
 
+  it('Undo on a removed group brings it back exactly: id, name, place and players, and stations follow again', () => {
+    const plan = splitGroups(addBlock(body(), makeBlock('stations', body(), 's')), 3);
+    const before = plan.groups;
+    const gone = removeGroup(plan, 'g2');
+    // Removing B letters the rest again, so C is called B until Undo.
+    expect(gone.groups.map((g) => g.name)).toEqual(['A', 'B']);
+    const back = restoreGroup(gone, before, 'g2');
+    expect(back.groups).toEqual(plan.groups);
+    expect((blocksOf(back)[0] as StationsBlock).groupIds).toEqual(plan.groups.map((g) => g.id));
+    expect(back.players).toEqual(plan.players);
+  });
+
+  it('Undo on a removed group takes back its players moved meanwhile, and letters groups again when others changed', () => {
+    const plan = splitGroups(body(), 3);
+    const before = plan.groups;
+    const p = before[1]!.players[0]!;
+    const moved = movePlayer(removeGroup(plan, 'g2'), p, 'g1');
+    const back = restoreGroup(moved, before, 'g2');
+    expect(back.groups).toEqual(plan.groups);
+    // Two removes, then Undo of the first: A and C, never a gap or a repeat.
+    const twice = removeGroup(removeGroup(plan, 'g3'), 'g2');
+    expect(restoreGroup(twice, before, 'g3').groups.map((g) => [g.id, g.name])).toEqual([['g1', 'A'], ['g3', 'B']]);
+    // A player taken out of the practice meanwhile stays out.
+    const out = movePlayer(removeGroup(plan, 'g2'), p, null, true);
+    expect(restoreGroup(out, before, 'g2').groups[1]!.players).not.toContain(p);
+  });
+
   it('adding groups stops at F', () => {
     let plan = body();
     for (let i = 0; i < 9; i += 1) plan = addGroup(plan);
@@ -77,13 +104,14 @@ describe('the builder’s plan edits', () => {
     expect((blocksOf(next)[1] as StationsBlock).stations.map((s) => s.drill?.id ?? null)).toEqual([null, 'x', null]);
   });
 
-  it('a copy leaves own-work lines and pairings behind, and players who left', () => {
-    const own = { ...makeBlock('own', body(), 'o'), lines: { p1: 'Wedges' } } as PlanBodyV2['variants']['main']['blocks'][number];
+  // RULES R6 (1 Dec 2026) replaced "own-work lines stay behind": a copy keeps the lines of players still on the team and drops the rest.
+  it('a copy keeps own-work lines for players still on the team, leaves pairings behind, and drops players who left', () => {
+    const own = { ...makeBlock('own', body(), 'o'), lines: { p1: 'Wedges', gone: 'Driver' } } as PlanBodyV2['variants']['main']['blocks'][number];
     const course = { ...makeBlock('course', body(), 'c'), pairings: [{ teeMin: 0, players: ['p1'] }] } as PlanBodyV2['variants']['main']['blocks'][number];
     const source = { ...splitGroups(addBlock(addBlock(body(), own), course), 2) };
     const copy = copyBody(source, ['p1', 'p2']);
     const [o, c] = blocksOf(copy);
-    expect(o!.kind === 'own' && o!.lines).toEqual({});
+    expect(o!.kind === 'own' && o!.lines).toEqual({ p1: 'Wedges' });
     expect(c!.kind === 'course' && c!.pairings).toEqual([]);
     expect(copy.players).toEqual(['p1', 'p2']);
     expect(copy.groups.flatMap((g) => g.players).sort()).toEqual(['p1', 'p2']);
@@ -106,7 +134,8 @@ describe('suggestions', () => {
   it('nothing joins the plan until kept, and a suggestion can’t collide with a block the coach made', () => {
     const plan = addBlock(body(), makeBlock('team', body(), 'd1'));
     const ghosts = ghostsFrom(draft);
-    expect(totalOf(plan)).toBe(30);
+    // A plan's first Team block is a 15-minute Warm-up (1 Dec 2026; was a 30-minute "Team block").
+    expect(totalOf(plan)).toBe(15);
     const kept = keepGhost(plan, {}, ghosts[0]!, draftBody);
     expect(blocksOf(kept.body).map((b) => b.id)).toEqual(['d1', 'g-d1']);
     expect(kept.why['g-d1']?.aim).toBe('Warm');

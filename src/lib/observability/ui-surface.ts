@@ -16,11 +16,17 @@ import * as Sentry from '@sentry/nextjs';
  *    it failed for is a golf coach or player. Before this, the same push failure was tagged when it ran inside a
  *    Clubhouse request and hidden from the Bridge when the queue ran it.
  *
+ * The Bridge's own pages (/admin, and the golf admin pages under /golf/admin) are tagged `ui: 'bridge'` by the same
+ * writers, so a failure in the Bridge shows in the Bridge (owner, 2026-12-01). BaseballHelm and Lift Lab stay untagged.
+ *
  * Telemetry only: nothing here decides what a person sees, and every function answers null rather than throw.
  */
 
 export const CLUBHOUSE_UI = 'clubhouse' as const;
-export type UiSurface = typeof CLUBHOUSE_UI;
+export const BRIDGE_UI = 'bridge' as const;
+export type UiSurface = typeof CLUBHOUSE_UI | typeof BRIDGE_UI;
+/** Every tag value a writer records, for filters that accept any of them. */
+export const UI_SURFACES: readonly UiSurface[] = [CLUBHOUSE_UI, BRIDGE_UI];
 
 function pathnameOf(value: string | null | undefined): string | null {
   if (typeof value !== 'string' || value.length === 0) return null;
@@ -44,9 +50,17 @@ export function isClubhousePath(value: string | null | undefined): boolean {
   return !(path === '/golf/admin' || path.startsWith('/golf/admin/'));
 }
 
-/** `isClubhousePath` as a tag value: 'clubhouse' or null. */
+/** Whether a page address is one of the Bridge's own: /admin and everything under it, and /golf/admin (the CRM). */
+export function isBridgePath(value: string | null | undefined): boolean {
+  const path = pathnameOf(value);
+  if (!path) return false;
+  return ['/admin', '/golf/admin'].some((root) => path === root || path.startsWith(`${root}/`));
+}
+
+/** The tag value for a page address: 'clubhouse', 'bridge' or null. */
 export function uiSurfaceForPath(value: string | null | undefined): UiSurface | null {
-  return isClubhousePath(value) ? CLUBHOUSE_UI : null;
+  if (isClubhousePath(value)) return CLUBHOUSE_UI;
+  return isBridgePath(value) ? BRIDGE_UI : null;
 }
 
 /**
@@ -54,15 +68,16 @@ export function uiSurfaceForPath(value: string | null | undefined): UiSurface | 
  *
  * A server action posts to the page it was called from, so the request path is the Clubhouse page. An API route
  * (CoachHelm's chat stream, an upload) has its own /api address; the Referer the browser sends names the page that
- * fetched it. The Referer is read for /api requests only, so an admin page opened from a Clubhouse tab is not tagged.
- * A cron or a webhook has no Clubhouse Referer and stays untagged.
+ * fetched it. The Referer is read for /api requests only, so an admin page opened from a Clubhouse tab is tagged
+ * by its own address (bridge), never by the tab it came from. A cron or a webhook has no page Referer and stays untagged.
  */
 export function uiSurfaceForRequest(request: {
   url?: string | null;
   referer?: string | string[] | null;
 }): UiSurface | null {
   const path = pathnameOf(request.url ?? null);
-  if (path && isClubhousePath(path)) return CLUBHOUSE_UI;
+  const own = uiSurfaceForPath(path);
+  if (own) return own;
   if (path && (path === '/api' || path.startsWith('/api/'))) {
     const referer = Array.isArray(request.referer) ? request.referer[0] : request.referer;
     return uiSurfaceForPath(referer ?? null);
@@ -86,7 +101,8 @@ interface IsolationScopeDataLike {
 export function ambientUiSurface(): UiSurface | null {
   try {
     const data = Sentry.getIsolationScope().getScopeData() as IsolationScopeDataLike;
-    if (data.tags?.ui === CLUBHOUSE_UI) return CLUBHOUSE_UI;
+    const tagged = UI_SURFACES.find((ui) => ui === data.tags?.ui);
+    if (tagged) return tagged;
     const request = data.sdkProcessingMetadata?.normalizedRequest;
     if (!request) return null;
     return uiSurfaceForRequest({ url: request.url ?? null, referer: request.headers?.referer ?? null });
