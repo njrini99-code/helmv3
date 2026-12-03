@@ -139,7 +139,10 @@ BEGIN
     ('00000000-0000-0000-0000-00000000d151', p_player, t_x,  CURRENT_DATE, 'in_progress'),
     ('00000000-0000-0000-0000-00000000d152', p_player, NULL, CURRENT_DATE, 'in_progress'),
     ('00000000-0000-0000-0000-00000000d153', p_player, t_y,  CURRENT_DATE, 'in_progress'),
-    ('00000000-0000-0000-0000-00000000d154', p_gone,   t_x,  CURRENT_DATE, 'in_progress')
+    ('00000000-0000-0000-0000-00000000d154', p_gone,   t_x,  CURRENT_DATE, 'in_progress'),
+    -- A no-team round of the INACTIVE member: the coach branch added by held
+    -- 20261202120200 (inactive members count) must keep it in Q6's function.
+    ('00000000-0000-0000-0000-00000000d155', p_gone,   NULL, CURRENT_DATE, 'in_progress')
   ON CONFLICT DO NOTHING;
 END $$;
 
@@ -185,7 +188,8 @@ CREATE TEMP TABLE with_admin AS SELECT * FROM pg_temp.round_sets();
 SELECT is(
   (SELECT visible FROM with_admin WHERE persona = 'admin'),
   '00000000-0000-0000-0000-00000000d151,00000000-0000-0000-0000-00000000d152,'
-  '00000000-0000-0000-0000-00000000d153,00000000-0000-0000-0000-00000000d154',
+  '00000000-0000-0000-0000-00000000d153,00000000-0000-0000-0000-00000000d154,'
+  '00000000-0000-0000-0000-00000000d155',
   'admin sees every seeded round through admin_read_all (the rows subtracted below)');
 
 ALTER POLICY admin_read_all ON public.golf_rounds USING (false);
@@ -205,18 +209,21 @@ SELECT is((SELECT readable FROM sets WHERE persona = 'player'),
   '00000000-0000-0000-0000-00000000d153',
   'owner reads their three rounds and not a teammate''s team-X round (owner decision Q6, held 20261202140000)');
 SELECT is((SELECT readable FROM sets WHERE persona = 'head'),
-  '00000000-0000-0000-0000-00000000d151,00000000-0000-0000-0000-00000000d152,00000000-0000-0000-0000-00000000d154',
-  'team X coach reads both team-X rounds and the member''s no-team round, not the team-Y round (owner decision 2026-12-02)');
+  '00000000-0000-0000-0000-00000000d151,00000000-0000-0000-0000-00000000d152,'
+  '00000000-0000-0000-0000-00000000d154,00000000-0000-0000-0000-00000000d155',
+  'team X coach reads both team-X rounds and the no-team rounds of an '
+  'active (d152) and an inactive (d155) member, not the team-Y round '
+  '(held 20261202120200 kept under Q6)');
 SELECT is((SELECT readable FROM sets WHERE persona = 'mate'), '',
   'an active member of X reads no teammate''s round (owner decision Q6, held 20261202140000)');
 SELECT is((SELECT visible FROM sets WHERE persona = 'mate'), '',
   'golf_rounds RLS agrees: an active teammate sees no other player''s round');
 SELECT is((SELECT readable FROM sets WHERE persona = 'gone'),
-  '00000000-0000-0000-0000-00000000d154',
-  'inactive member of X reads only their own round, not a teammate''s');
+  '00000000-0000-0000-0000-00000000d154,00000000-0000-0000-0000-00000000d155',
+  'inactive member of X reads only their own two rounds, not a teammate''s');
 SELECT is((SELECT visible FROM sets WHERE persona = 'gone'),
-  '00000000-0000-0000-0000-00000000d154',
-  'golf_rounds RLS agrees: an inactive member sees only their own round');
+  '00000000-0000-0000-0000-00000000d154,00000000-0000-0000-0000-00000000d155',
+  'golf_rounds RLS agrees: an inactive member sees only their own rounds');
 SELECT is((SELECT readable FROM sets WHERE persona = 'coach_z'), '',
   'a coach in another org reads no round');
 SELECT is((SELECT readable FROM sets WHERE persona = 'admin'), '',
