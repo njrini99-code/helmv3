@@ -313,8 +313,17 @@ export async function getTeamMetricRanking(
       missing.length > 0
         ? `No ${spec.label.toLowerCase()} recorded for ${missing.join(', ')}.`
         : null,
-    as_of: nowIso(),
+    as_of: oldestCacheAsOf(measurements),
   };
+}
+
+/**
+ * `as_of` for a read that is partly or wholly the stats cache's (audit 2026-12-02, finding 15): the OLDEST cache row's own `updated_at`, so a
+ * stale cache shows as stale. A read made only of rounds read just now is "now".
+ */
+export function oldestCacheAsOf(measurements: readonly Pick<Measurement, 'source' | 'as_of' | 'value'>[]): string {
+  const stamps = measurements.filter((m) => m.source === 'stats cache' && m.value !== null && m.as_of).map((m) => m.as_of);
+  return stamps.length > 0 ? stamps.reduce((a, b) => (Date.parse(a) <= Date.parse(b) ? a : b)) : nowIso();
 }
 
 /**

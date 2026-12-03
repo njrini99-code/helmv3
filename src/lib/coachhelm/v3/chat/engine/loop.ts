@@ -151,6 +151,21 @@ export function toolResultsMessage(pending: Pick<PendingDecision, 'order' | 'res
 const READ_SOURCE = 'read:';
 const refOfSource = (source: unknown): string | null => (typeof source === 'string' && source.startsWith(READ_SOURCE) ? source.slice(READ_SOURCE.length) : null);
 
+/**
+ * The most characters of one read the model is handed (audit 2026-12-02, finding 14: a wide team read, or the JSON fallback of an envelope
+ * with a long series, had no bound, so one read could fill the model's context and the bill with it). About 10,000 tokens, far above any
+ * read the registry's tools make today; it is a guard. The cut is at a line, and the model is told so in words it can act on.
+ */
+export const TOOL_TEXT_MAX_CHARS = 40_000;
+const TOOL_TEXT_CUT = '[This read was cut here because it was too long. Say what is missing, and ask for a narrower window or fewer players for the rest.]';
+
+export function capToolText(text: string): string {
+  if (text.length <= TOOL_TEXT_MAX_CHARS) return text;
+  const room = TOOL_TEXT_MAX_CHARS - TOOL_TEXT_CUT.length - 1;
+  const atLine = text.lastIndexOf('\n', room);
+  return `${text.slice(0, atLine > room / 2 ? atLine : room).trimEnd()}\n${TOOL_TEXT_CUT}`;
+}
+
 /** A read as the model cites it: the read's ref as the source, one fact a block (a block is the smallest thing a citation can point at). */
 function searchResult(ref: string, title: string, text: string): SearchResultBlock[] {
   const lines = text
@@ -481,12 +496,13 @@ async function runRead(deps: LoopDeps, state: LoopState, tool: ReadTool<unknown>
       seq: nextSeq(state),
     });
 
-    const lines = typeof envelope.model_text === 'string' && envelope.model_text.trim() ? envelope.model_text : null;
+    const lines = typeof envelope.model_text === 'string' && envelope.model_text.trim() ? capToolText(envelope.model_text) : null;
+    const wholeEnvelope = (): string => capToolText(JSON.stringify(envelope));
     let content: StoredToolResult['content'];
-    if (!isEvidence) content = lines ?? JSON.stringify(envelope);
+    if (!isEvidence) content = lines ?? wholeEnvelope();
     // The model's code can only be handed text, and a read that failed has nothing to cite.
-    else if (state.features.citations && !programmatic && envelope.coverage !== 'unavailable') content = searchResult(ref, envelope.summary || label, lines ?? JSON.stringify(envelope));
-    else content = lines ? `[${ref}] ${lines}` : JSON.stringify({ ...envelope, evidence_ref: ref });
+    else if (state.features.citations && !programmatic && envelope.coverage !== 'unavailable') content = searchResult(ref, envelope.summary || label, lines ?? wholeEnvelope());
+    else content = lines ? `[${ref}] ${lines}` : capToolText(JSON.stringify({ ...envelope, evidence_ref: ref }));
     return { result: { content }, endTurn: end_turn === true };
   } catch (err) {
     if (deps.signal.aborted) throw err;
