@@ -71,9 +71,15 @@ CREATE TABLE IF NOT EXISTS public.golf_qualifier_score_corrections (
     REFERENCES public.golf_teams (id) ON DELETE CASCADE,
     player_id uuid NOT NULL
     REFERENCES public.golf_players (id) ON DELETE CASCADE,
+    -- The next four are golf scores and round numbers, each held to a
+    -- small range (CHECK below); int4 matches golf_rounds.
+    -- squawk-ignore prefer-bigint-over-int
     round_number integer NOT NULL CHECK (round_number BETWEEN 1 AND 50),
+    -- squawk-ignore prefer-bigint-over-int
     previous_total integer,
+    -- squawk-ignore prefer-bigint-over-int
     total_score integer NOT NULL CHECK (total_score BETWEEN 18 AND 200),
+    -- squawk-ignore prefer-bigint-over-int
     score_to_par integer NOT NULL CHECK (score_to_par BETWEEN -40 AND 130),
     note text NOT NULL CHECK (char_length(btrim(note)) BETWEEN 1 AND 500),
     corrected_by uuid NOT NULL DEFAULT auth.uid(),
