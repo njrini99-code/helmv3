@@ -28,8 +28,17 @@ Phase is before, after, baseline or evidence.
 
 | Label | Phase | Commit | What it shows |
 | --- | --- | --- | --- |
+| `P017__block-sheet__coach__1440__new-stations-split__after__c46ad91.png` | after | c46ad91 | block-sheet (coach), 1440px, new-stations-split |
+| `P017__block-sheet__coach__390__new-team-block__after__c46ad91.png` | after | c46ad91 | block-sheet (coach), 390px, new-team-block |
+| `P017__builder__coach__1440__review-delete-draft__after__c46ad91.png` | after | c46ad91 | builder (coach), 1440px, review-delete-draft |
+| `P017__builder__coach__390__blank__after__c46ad91.png` | after | c46ad91 | builder (coach), 390px, blank |
+| `P017__new-plan__coach__390__repeat-default__after__c46ad91.png` | after | c46ad91 | new-plan (coach), 390px, repeat-default |
 
 ## Open verification gaps
+
+- 1 Dec 2026 home and library pass: before and after captures (Playwright WebKit, 390 and 1440, preview fixtures)
+  are in `~/helm-audit-runs/2026-12-01-practice-home-library/` and travel in the PR; they were not filed with
+  `clubhouse:shots`, so they have no rows above. Not done: real Safari, the iPhone, a signed-in staging pass.
 
 - The 10 to 11 Nov captures (GAP.md) were never filed with `clubhouse:shots`, so
   this log has no rows; none are invented.

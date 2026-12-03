@@ -5,7 +5,7 @@ import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { eventDaySpan, getValidTimezone } from '@/lib/calendar/timezone';
 import { classIdFromDescription, isClassEvent, stripClassTag } from '@/lib/calendar/class-events';
 import { describeRecurrenceRule, parseRecurrenceRule } from '@/lib/golf/recurrence';
-import { practiceTables } from '@/lib/golf/practice-db';
+import { practiceRpc, practiceTables } from '@/lib/golf/practice-db';
 import type { ChCalPlan } from '../screens/calendar/model';
 import { chLogServer } from '../lib/track-server';
 import type { MarkEntries } from '../lib/marks-cookie';
@@ -72,8 +72,8 @@ type ClassRow = { id: string; player_id: string; instructor: string | null; days
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** A plan table that isn't there yet leaves the Plan row out; any other failed read is `plansError` (GAP-S-28). */
-const planRead = (error: { code?: string }): 'absent' | null => (error.code === '42P01' || error.code === 'PGRST205' ? 'absent' : null);
+/** A plan table or player read that isn't there yet leaves the Plan row out; any other failed read is `plansError` (GAP-S-28). */
+const planRead = (error: { code?: string }): 'absent' | null => (['42P01', 'PGRST205', '42883', 'PGRST202'].includes(error.code ?? '') ? 'absent' : null);
 
 async function readEventPlans(sb: Awaited<ReturnType<typeof createClient>>, teamId: string, coach: boolean): Promise<Map<string, ChCalPlan> | 'absent' | null> {
   const db = practiceTables(sb);
@@ -86,10 +86,10 @@ async function readEventPlans(sb: Awaited<ReturnType<typeof createClient>>, team
     }
     return out;
   }
-  // A player reads live versions only: RLS holds this to what's published for their team.
-  const { data, error } = await db.from('golf_practice_plan_versions').select('plan_id, event_id').not('event_id', 'is', null);
+  // A player reads live versions only, through golf_practice_plan_player_live: players can't select the versions table (20261201090100).
+  const { data, error } = await practiceRpc(sb, 'golf_practice_plan_player_live', { p_team_id: teamId });
   if (error) return planRead(error);
-  for (const v of (data ?? []) as Array<{ plan_id: string; event_id: string }>) out.set(v.event_id, { id: v.plan_id, state: 'published' });
+  for (const v of (Array.isArray(data) ? data : []) as Array<{ plan_id: string; event_id: string | null }>) if (v.event_id) out.set(v.event_id, { id: v.plan_id, state: 'published' });
   return out;
 }
 

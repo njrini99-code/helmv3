@@ -1,0 +1,3 @@
+/* The middle-dot face (src/clubhouse/lib/fonts.ts, L-091): U+00B7 only, two weights. */
+@font-face { font-family: 'CH Separator'; src: url('../../src/clubhouse/lib/fonts/ch-separator-400.otf') format('opentype'); font-weight: 100 549; font-style: normal; unicode-range: U+00B7; }
+@font-face { font-family: 'CH Separator'; src: url('../../src/clubhouse/lib/fonts/ch-separator-700.otf') format('opentype'); font-weight: 550 900; font-style: normal; unicode-range: U+00B7; }

@@ -12,13 +12,15 @@ import { activeNavItemFrom, CH_NAV_SECTIONS, navFor } from "./nav";
 import { NavPlate } from "./NavPlate";
 import { ResumeRoundCard } from "./Dock";
 import { badgeCount } from "./badge-count";
-import { LifeBuoy, LogOut, Settings, Sparkles, Users } from "lucide-react";
+import { Lightbulb, LifeBuoy, LogOut, MessageSquareWarning, Settings, Sparkles, Users } from "lucide-react";
 import { Menu, type MenuItem } from "../ui/Menu";
 import { useToast } from "../ui/Toast";
 import { haptic } from "../lib/haptics";
 import { chSignOut } from "../lib/sign-out";
 import { SIGN_OUT_FAILED } from "../lib/sign-out-copy";
 import { chReport } from "../lib/track";
+import { openReportProblem } from "./report-open";
+import { openSendSuggestion } from "./suggestion-open";
 import { TeamSwitch } from "./TeamSwitch";
 import { useTeamSwitch, type ChTeamSwitch } from "./team-switch";
 import { BrandLine, useBrandWrite } from './BrandWord';
@@ -144,8 +146,8 @@ function IdentityMenuWithTeams({ userData, headCoach, teamSwitch }: { userData: 
 }
 
 /**
- * Who is signed in, at the sidebar's foot (B11): a menu key with Settings, the coach's teams when they can switch, Help and
- * Sign out, the desktop's version of the phone's account sheet. Closed, it looks as the static block did; on the folded
+ * Who is signed in, at the sidebar's foot (B11): a menu key with Settings, the coach's teams when they can switch, Help,
+ * Report a problem, Send a suggestion and Sign out, the desktop's version of the phone's account sheet. Closed, it looks as the static block did; on the folded
  * rail the avatar is the key. Sign out is the one way everywhere (lib/sign-out.ts), its failure the same toast.
  */
 function IdentityMenu({ userData, headCoach, teams = [] }: { userData: GolfUserData; headCoach: boolean; teams?: MenuItem[] }) {
@@ -166,6 +168,10 @@ function IdentityMenu({ userData, headCoach, teams = [] }: { userData: GolfUserD
     // A coach's What's new (GAP-R-06): beside Help, where a secondary page is reached, not only from Cmd+K.
     ...(userData.role === "coach" ? [{ label: "What’s new", icon: Sparkles, href: WHATS_NEW_HREF }] : []),
     { label: "Help", icon: LifeBuoy, href: HELP_HREF },
+    // Report a problem (CH-1912): beside Help, the sheet the shell hosts (ReportProblem.tsx); no page of its own.
+    { label: "Report a problem", icon: MessageSquareWarning, onSelect: openReportProblem },
+    // Send a suggestion (CH-1913): beside Report a problem, emailed to the owners (SendSuggestion.tsx).
+    { label: "Send a suggestion", icon: Lightbulb, onSelect: openSendSuggestion },
     { label: "Sign out", icon: LogOut, onSelect: () => void signOut() },
   ];
   return (

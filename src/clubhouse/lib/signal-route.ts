@@ -29,6 +29,7 @@ const TEMPLATES: readonly string[] = [
   '/golf/dashboard/practice/drills/[drillId]',
   '/golf/dashboard/practice/format',
   '/golf/dashboard/practice/groups',
+  '/golf/dashboard/practice/insights',
   '/golf/dashboard/practice/plan/[planId]',
   '/golf/dashboard/practice/plan/[planId]/edit',
   '/golf/dashboard/practice/print/[planId]',

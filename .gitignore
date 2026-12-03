@@ -4,8 +4,12 @@ node_modules/
 # Git worktrees
 .worktrees/
 
-# Design-sync / marketing scratch (large, regenerable — not source)
-.design-sync/
+# Design-sync: the durable set under .design-sync/ (config, artifact.json, NOTES.md,
+# conventions.md, previews/, runtime/) is committed; its caches are not.
+.design-sync/.cache/
+.design-sync/learnings/
+.design-sync/node_modules
+# Marketing scratch (large, regenerable — not source)
 .ds-sync/
 ds-bundle/
 docs/redesign/
