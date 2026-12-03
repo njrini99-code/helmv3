@@ -28,6 +28,23 @@ describe('a cancelled (washed-out) round', () => {
     expect(shaped.rounds.find((r) => r.number === last)?.cancelled).toBe('washed_out');
     expect(shaped.status).toBe('complete');
   });
+
+  it('counts for nobody in the field: opponents drop its scores and the field par drops its par', () => {
+    const raw = rowsOf(fixture, { official: false });
+    raw.rounds = raw.rounds.map((r) => (r.round_number === 3 ? { ...r, status: 'cancelled' as const } : r));
+    const teams = shapeEvent(raw, NOW).field!.teams;
+    const harbor = teams.find((x) => x.name === 'Harbor State')!;
+    const us = teams.find((x) => x.us)!;
+    // Harbor State entered 282, 283, 286: the 286 stays in its column as a record but is no part of its total.
+    expect(harbor.rounds).toEqual([282, 283, 286]);
+    expect(harbor.total).toBe(565);
+    // Two rounds of par 72, four counting: 576.
+    expect(harbor.toPar).toBe(-11);
+    expect(us.total).toBe(573);
+    expect(us.toPar).toBe(-3);
+    // 565 Harbor State, 571 Pine Valley, then us level with Northfield on 573.
+    expect(us.place).toBe('T3');
+  });
 });
 
 describe('the field', () => {
@@ -38,6 +55,16 @@ describe('the field', () => {
     const shaped = shapeEvent(raw, NOW);
     expect(shaped.field).toBeNull();
     expect(shaped.finish).toBeNull();
+  });
+
+  it('marks only a place the coach entered as the host’s, so the field sheet never saves a calculated one', () => {
+    const raw = rowsOf(fixture);
+    const entered = raw.fieldTeams.find((f) => !f.is_us)!;
+    raw.fieldTeams = raw.fieldTeams.map((f) => (f.id === entered.id ? { ...f, final_place: 6, final_place_tied: true } : f));
+    const teams = shapeEvent(raw, NOW).field!.teams;
+    expect(teams.find((x) => x.id === entered.id)).toMatchObject({ place: 'T6', placeN: 6, hostPlace: { n: 6, tied: true } });
+    const calculated = teams.filter((x) => x.id !== entered.id);
+    expect(calculated.every((x) => x.placeN != null && x.hostPlace === null)).toBe(true);
   });
 });
 

@@ -231,6 +231,11 @@ export interface ChTourFieldTeam {
   /** "T3"; null while not placed. */
   place: string | null;
   placeN: number | null;
+  /**
+   * The place the coach entered from the host's sheet (`final_place`), which `place` then shows; null or absent when
+   * `place` is our own arithmetic, so the field sheet never saves a calculated place back as the host's.
+   */
+  hostPlace?: { n: number; tied: boolean } | null;
   /** Live: holes played by the team's last group. */
   thru: number | null;
   enteredAt: string | null;
