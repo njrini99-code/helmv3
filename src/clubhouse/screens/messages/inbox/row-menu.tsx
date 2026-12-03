@@ -5,7 +5,7 @@ import { haptic } from '../../../lib/haptics';
 import { CTX_HOLD_MS } from '../../../ui/ContextMenu';
 import type { ContextMenuBind } from '../../../ui/ContextMenu';
 import type { MenuItem } from '../../../ui/Menu';
-import { GlassMenu, type GlassAnchor } from '../overlays/GlassMenu';
+import { GlassMenu, type GlassAnchor, type GlassPreview } from '../overlays/GlassMenu';
 
 /** A right click means something where there is a hover pointer on the desktop layout; a phone's long press and a touch keep their own gestures. */
 const DESKTOP = '(hover: hover) and (min-width: 821px)';
@@ -19,22 +19,27 @@ const HOLD_SLOP_PX = 10;
  * the row on `lift` and leaving on a 160 ms fade, with a dimmed Pin as an `aria-disabled` row. The same gestures as the shared
  * context menu it replaces (`ui/ContextMenu.tsx`): a right click, Shift+F10 or the Menu key, and on the phone a 500 ms long
  * press whose tap never lands on the row. `openAt` opens it from a control of the row's own (the VoiceOver button), and
- * `cancelHold` is for a parent that takes the pointer over (a SwipeRow claiming a sideways drag).
+ * `cancelHold` is for a parent that takes the pointer over (a SwipeRow claiming a sideways drag). `preview` (CB-4) is
+ * raised above the row with the menu, for the long press only: a right click, a keyboard and the VoiceOver button open the
+ * menu alone.
  */
 export function useRowMenu<T>({
   label,
   items,
   touchHold = false,
+  preview,
 }: {
   label: (target: T) => string;
   /** The rows for a target; `anchor` is where the menu hangs, for an item that opens something beside it (Mute…). */
   items: (target: T, anchor: GlassAnchor) => MenuItem[];
   touchHold?: boolean;
+  /** CB-4: what a long press shows above the row with its menu (null for nothing). Seeing it must change nothing. */
+  preview?: (target: T) => GlassPreview | null;
 }): { bind: (target: T) => ContextMenuBind; menu: ReactNode; openAt: (target: T, anchor: GlassAnchor) => void; cancelHold: () => void } {
   // The menu stays mounted after it closes so it can fade out, with the rows of the target it opened for; nothing is drawn until
   // the first ask (a long inbox has a hook per row).
-  const [state, setState] = useState<{ target: T; anchor: GlassAnchor; open: boolean } | null>(null);
-  const show = useCallback((target: T, anchor: GlassAnchor) => setState({ target, anchor, open: true }), []);
+  const [state, setState] = useState<{ target: T; anchor: GlassAnchor; open: boolean; held?: boolean } | null>(null);
+  const show = useCallback((target: T, anchor: GlassAnchor, held = false) => setState({ target, anchor, open: true, held }), []);
   const close = useCallback(() => setState((s) => (s ? { ...s, open: false } : s)), []);
 
   const hold = useRef<{ timer: number | null; x: number; y: number; fired: boolean; onScroll: (() => void) | null }>({ timer: null, x: 0, y: 0, fired: false, onScroll: null });
@@ -65,7 +70,7 @@ export function useRowMenu<T>({
                 cancelHold();
                 hold.current.fired = true;
                 haptic('press');
-                show(target, rowEl);
+                show(target, rowEl, true);
               }, CTX_HOLD_MS);
             },
             onPointerMove: (e: ReactPointerEvent<HTMLElement>) => {
@@ -105,6 +110,6 @@ export function useRowMenu<T>({
     [show, touchHold, cancelHold],
   );
 
-  const menu = state ? <GlassMenu open={state.open} anchor={state.anchor} items={items(state.target, state.anchor)} label={label(state.target)} onClose={close} /> : null;
-  return { bind, menu, openAt: show, cancelHold };
+  const menu = state ? <GlassMenu open={state.open} anchor={state.anchor} items={items(state.target, state.anchor)} label={label(state.target)} onClose={close} preview={state.held ? preview?.(state.target) : null} /> : null;
+  return { bind, menu, openAt: (target: T, anchor: GlassAnchor) => show(target, anchor), cancelHold };
 }

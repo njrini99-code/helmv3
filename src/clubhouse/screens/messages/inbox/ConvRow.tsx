@@ -13,6 +13,7 @@ import { SwipeRow } from '../../../ui/SwipeRow';
 import { MuteMenu, muteAnchor, muteToast } from '../details-v2';
 import { useRowMenu } from './row-menu';
 import type { GlassAnchor } from '../overlays/GlassMenu';
+import { convPreview } from './ConvPreview';
 
 /** A menu anchor as a rectangle: an element's box, or a point (a right click) with no size. */
 function boxOf(a: GlassAnchor): { left: number; top: number; bottom: number } {
@@ -73,6 +74,10 @@ export function useConvActions(api: ChMessagesApi, c: ChConv, phone: boolean) {
     label: (row) => `Actions for ${row.title}`,
     items: (_row, anchor) => itemsAt(anchor),
     touchHold: phone,
+    // CB-4 (owner pick, 3 Dec 2026): on the phone the hold also shows the conversation's newest messages above the row, from
+    // what this device already holds, and it stays unread: only opening it (a tap on the preview, Open conversation) or
+    // Mark as read clears the dot. Business rule: the preview never sends a read receipt or moves last_read_at.
+    preview: phone ? (row) => convPreview(api, row, open) : undefined,
   });
   const sheets = (
     <>

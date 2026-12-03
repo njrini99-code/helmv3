@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../../../ui/Icon';
 import type { MenuItem } from '../../../ui/Menu';
 import { haptic } from '../../../lib/haptics';
+import { chSafeAreaInsets } from '../../../lib/safe-area';
 import { useChReducedMotion } from '../../../lib/reduced-motion';
 import { MS_BEATS, menuOpenCurve, msAnimate, sheetCloseCurve } from '../motion/messages-motion';
 import '../../../styles/messages-overlays.css';
@@ -15,6 +16,31 @@ const EDGE = 8;
 const GAP = 8;
 const BOTTOM_SAFE = 40;
 const TOP_ROOM = 60;
+
+/** CB-4: a preview is drawn only with at least this much room above the row (or above a menu that flipped up)… */
+const PREVIEW_MIN_PX = 96;
+/** …and never taller than this: a long last message is clipped to the card, the newest line kept. */
+const PREVIEW_MAX_PX = 240;
+
+/**
+ * CB-4: what a hold shows above a row's menu (a conversation's newest messages). Read-only: it is a key that opens what it
+ * shows (`onOpen`), named by `label` and described by its content, and it never acts on what it shows by being seen.
+ */
+export interface GlassPreview {
+  content: ReactNode;
+  label: string;
+  onOpen: () => void;
+}
+
+/**
+ * Where a preview sits (CB-4): its foot 8px above the row, or above the menu when the menu flipped up over the row, and as
+ * tall as it needs up to 240px, within the screen's safe top. Null when there is under 96px of room: no preview then.
+ */
+export function placeGlassPreview(row: { top: number }, menu: GlassPlacement, view: { h: number; safeTop: number }): { bottom: number; maxHeight: number } | null {
+  const foot = (menu.up ? menu.top : row.top) - GAP;
+  const room = foot - (view.safeTop + EDGE);
+  return room >= PREVIEW_MIN_PX ? { bottom: Math.round(view.h - foot), maxHeight: Math.min(PREVIEW_MAX_PX, Math.floor(room)) } : null;
+}
 
 /** Where a menu hangs from: an element (the trigger), a rectangle, or a point (a long press, a right click). */
 export type GlassAnchor = HTMLElement | DOMRect | { x: number; y: number };
@@ -58,10 +84,13 @@ export function GlassMenu({
   label,
   onClose,
   className,
+  preview,
 }: {
   open: boolean;
   anchor: GlassAnchor | null;
   items: MenuItem[];
+  /** CB-4: a read-only preview of what the menu acts on, above the row (a conversation held on the phone). */
+  preview?: GlassPreview | null;
   /** The menu's accessible name ("Actions for Maya"). */
   label: string;
   onClose: () => void;
@@ -71,6 +100,10 @@ export function GlassMenu({
   const menu = useRef<HTMLDivElement | null>(null);
   const [shown, setShown] = useState(open);
   const [place, setPlace] = useState<GlassPlacement | null>(null);
+  const [pvPlace, setPvPlace] = useState<{ bottom: number; maxHeight: number } | null>(null);
+  const pv = useRef<HTMLButtonElement | null>(null);
+  const pvId = useId();
+  const hasPreview = !!preview;
   const leaving = useRef<Animation | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const closeRef = useRef(onClose);
@@ -91,6 +124,7 @@ export function GlassMenu({
     const el = menu.current;
     const next = placeGlassMenu(r, { w: el.offsetWidth || GLASS_MENU_W, h: el.offsetHeight }, { w: window.innerWidth, h: window.innerHeight });
     setPlace(next);
+    setPvPlace(hasPreview ? placeGlassPreview(r, next, { h: window.innerHeight, safeTop: chSafeAreaInsets().top }) : null);
     // Unfold from the corner nearest the anchor; a reopen while it leaves picks up the live frame (interrupts never jump).
     const was = leaving.current;
     leaving.current = null;
@@ -107,14 +141,24 @@ export function GlassMenu({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- placed once per opening; the anchor is read from a ref so an inline point never replays it
   }, [open, shown]);
 
+  // CB-4: the preview rises from its foot as the menu unfolds, from 0.92 with its opacity over the quick beat, ease-out, no
+  // overshoot; under Reduce Motion it only fades in (msAnimate's reduced path).
+  useLayoutEffect(() => {
+    if (!open || !pvPlace || !pv.current) return;
+    msAnimate(pv.current, [{ transform: 'scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], null, { reduced, timing: menuOpenCurve });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per placement; a reduced-motion change mid-open never replays it
+  }, [open, pvPlace]);
+
   // Closing: a 160 ms fade from where it is, then out of the DOM.
   useEffect(() => {
     if (open || !shown || !menu.current) return;
+    if (pv.current) msAnimate(pv.current, [{ opacity: 1 }, { opacity: 0 }], null, { live: true, fill: 'forwards', reduced, timing: { ms: MS_BEATS.fillInk, easing: sheetCloseCurve.easing } });
     const el = menu.current;
     const anim = msAnimate(el, [{ opacity: 1 }, { opacity: 0 }], null, { live: true, fill: 'forwards', reduced, timing: { ms: MS_BEATS.fillInk, easing: sheetCloseCurve.easing } });
     if (!anim) {
       setShown(false);
       setPlace(null);
+      setPvPlace(null);
       return;
     }
     leaving.current = anim;
@@ -122,6 +166,7 @@ export function GlassMenu({
       if (leaving.current === anim) leaving.current = null;
       setShown(false);
       setPlace(null);
+      setPvPlace(null);
     };
   }, [open, shown, reduced]);
 
@@ -174,6 +219,27 @@ export function GlassMenu({
     <div className={'ch-mso-pop' + (open ? '' : ' is-leaving')} data-ch-ms-v2="on" data-ch-code="CH-7603">
       {/* A transparent scrim: any tap outside closes the menu and does nothing else. */}
       <div data-ctl="CTL-P007-077" className="ch-mso-pop__scrim" aria-hidden="true" onPointerDown={(e) => { e.preventDefault(); close(true); }} />
+      {/* CB-4: the held row's preview, above it. A key that opens what it shows (silent, as opening a conversation is,
+          F-0071), named by `label` and described by its content; Escape, the scrim and a pick close it with the menu. */}
+      {preview && pvPlace && (
+        <button
+          data-ctl="CTL-P007-153"
+          ref={pv}
+          type="button"
+          className="ch-mso-pv"
+          aria-label={preview.label}
+          aria-describedby={pvId}
+          style={{ bottom: pvPlace.bottom, maxHeight: pvPlace.maxHeight }}
+          onClick={() => {
+            close(false);
+            preview.onOpen();
+          }}
+        >
+          <span id={pvId} className="ch-mso-pv__in">
+            {preview.content}
+          </span>
+        </button>
+      )}
       <div
         ref={menu}
         role="menu"
