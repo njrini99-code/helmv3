@@ -7,6 +7,12 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/golf/dashboard/old',
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
 }));
+// NotRebuilt loads the destination's skeleton through next/dynamic, so its stylesheets stay off every first load
+// (home-first-load-css.test.ts holds that). Here the dynamic component is the module itself, drawn on the first render.
+vi.mock('next/dynamic', async () => {
+  const { AliasSkeleton } = await import('../AliasSkeleton');
+  return { default: () => AliasSkeleton };
+});
 
 import { AliasWait, aliasSkeletonFor, CH_ALIAS_WAIT_MS } from '../NotRebuilt';
 import { ClubhouseMarker } from '../context';

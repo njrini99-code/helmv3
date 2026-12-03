@@ -1,36 +1,62 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { SHARE_COPY } from '../../../live/copy';
 import type { LiveRoundType, LiveShare } from '../../../live/model';
 import { floorShare, shareControl, shareOptions } from '../../../live/share';
-import type { LiveSharePorts } from '../../../live/share-ports';
+import type { LivePrefs, LiveSharePorts } from '../../../live/share-ports';
 import { Segmented } from '../../../ui/Segmented';
 import { Switch } from '../../../ui/Switch';
 import { chReport } from '../../../lib/track';
+import { LiveShareWaiting } from './RoundEntrySkeleton';
 import '../../../styles/live.css';
 
 /** Tournament rounds have no control: coaches see them. No catalog code (a plain statement, not a state). */
 const TOURNAMENT_LINE = 'Coaches see tournament rounds live.';
 const REMEMBER_LABEL = 'Use this for future practice rounds';
+/**
+ * The database gives a new round a held setup choice only if it was made in the last 30 minutes (golf_round_live
+ * migration); after 20 on this device's clock, Start sends it again, with room for a clock that runs slow.
+ */
+const HELD_RESEND_MS = 20 * 60_000;
+
+/** What Start runs first: the field's level is in the database, or why it isn't. */
+export type LiveShareFlush = () => Promise<{ success: true } | { success: false; error: string }>;
 
 /**
  * "Show this round live to" (4.6), inside Round details, after the qualifier choice. The choice does not travel in the
- * setup payload (`ChSetupForm` is unchanged): the field tells the database once when it first shows a value and again on
- * every change, and the database holds it for the one round that is about to be created (`setNext`). Practice can be
- * Not live, Coaches or Coaches and team (the default is the player's own); a qualifier is always shown to coaches, so
- * the other two are unavailable and a caption says why; a tournament has no control. Not drawn at all until the live
- * table exists (`loadPrefs` answers null), so nothing is offered that cannot work.
+ * setup payload (`ChSetupForm` is unchanged): the database holds it for the one round that is about to be created
+ * (`setNext`). Opening the page writes nothing (PMAC-04): the field shows the player's practice default, which is what
+ * the database gives a new round when no setup choice is held. A change is sent as it is made. At Start (`flush`), a
+ * change still on its way lands first, and the shown level is sent only when the database holds a different choice from
+ * a setup that was left without starting. Practice can be Not live, Coaches or Coaches and team (the default is the
+ * player's own); a qualifier is always shown to coaches, so the other two are unavailable and a caption says why; a
+ * tournament has no control. While the default is read, the field holds its place with an empty well (LiveShareWaiting).
+ * Not drawn at all when the live table doesn't exist (`loadPrefs` answers null), so nothing is offered that cannot work.
  */
-export function LiveShareField({ type, ports }: { type: LiveRoundType; ports: LiveSharePorts }) {
+export function LiveShareField({ type, ports, flush }: { type: LiveRoundType; ports: LiveSharePorts; flush?: MutableRefObject<LiveShareFlush | null> }) {
   const control = shareControl(type);
-  const [prefs, setPrefs] = useState<{ practiceShare: LiveShare } | null | 'loading'>('loading');
+  const [prefs, setPrefs] = useState<LivePrefs | null | 'loading'>('loading');
   const [level, setLevel] = useState<LiveShare | null>(null);
   const [remember, setRemember] = useState(false);
   const [touched, setTouched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const good = useRef<LiveShare | null>(null);
   const sent = useRef('');
+  /** The setup choice the database holds for the next round, as far as this page knows (null: none). */
+  const held = useRef<LiveShare | null>(null);
+  /** When this page's own choice was taken (ms on this device), or null for one a setup left earlier. */
+  const heldAt = useRef<number | null>(null);
+  /**
+   * A change on its way to the database and what it came to: Start waits for it, and a refusal stops Start (the rollback
+   * to the level the database has may not have reached the screen yet, so the shown level can't be trusted until then).
+   * Null for a dropped request: the field keeps the new level, which Start then sends.
+   */
+  const inflight = useRef<Promise<Awaited<ReturnType<LiveShareFlush>> | null> | null>(null);
+  const live = useRef({ control, level });
+  useEffect(() => {
+    live.current = { control, level };
+  }, [control, level]);
 
   useEffect(() => {
     let alive = true;
@@ -39,6 +65,10 @@ export function LiveShareField({ type, ports }: { type: LiveRoundType; ports: Li
       setPrefs(p);
       if (p) {
         good.current = p.practiceShare;
+        held.current = p.pendingNext ?? null;
+        heldAt.current = null;
+        // The level as it opens is the baseline, not a change: nothing is sent for it.
+        sent.current = `${p.practiceShare}:false`;
         setLevel(p.practiceShare);
       }
     });
@@ -47,44 +77,91 @@ export function LiveShareField({ type, ports }: { type: LiveRoundType; ports: Li
     };
   }, [ports]);
 
-  // Tell the database what the field shows, once per value (and again when "remember" changes).
+  // Tell the database about a change (a new level, or "remember" switched), once per value.
   useEffect(() => {
     if (control !== 'choose' || prefs === 'loading' || !prefs || level === null) return;
     const key = `${level}:${remember}`;
     if (sent.current === key) return;
     sent.current = key;
     let alive = true;
-    void ports.setNext(level, remember).then((r) => {
-      if (!alive) return;
+    const request = ports.setNext(level, remember).then((r): { success: true } | { success: false; error: string } => {
       if (r.success) {
+        held.current = level;
+        heldAt.current = Date.now();
         good.current = level;
-        setError(null);
-        return;
+        if (alive) setError(null);
+        return { success: true };
       }
-      // The control returns to the level it had, and says so.
-      setError(r.error);
-      if (good.current) {
-        sent.current = `${good.current}:${remember}`;
-        setLevel(good.current);
+      if (alive) {
+        // The control returns to the level it had, and says so.
+        setError(r.error);
+        if (good.current) {
+          sent.current = `${good.current}:${remember}`;
+          setLevel(good.current);
+        }
       }
+      return { success: false, error: r.error };
     }, (err: unknown) => {
       // A throw (a dropped request) used to be an unhandled rejection: the field kept the level the server never took.
       chReport(err, { surface: 'rounds.setup', action: 'rounds.setNextLiveShare', severity: 'medium' });
+      return null;
+    });
+    inflight.current = request;
+    void request.finally(() => {
+      if (inflight.current === request) inflight.current = null;
     });
     return () => {
       alive = false;
     };
   }, [control, prefs, level, remember, ports]);
 
-  if (prefs === 'loading' || !prefs) return null;
-  if (control === 'none') {
-    return (
-      <div className="ch-rsu-field ch-lv-share">
-        <span>{SHARE_COPY.label}</span>
-        <span className="ch-rsu-field__hint">{TOURNAMENT_LINE}</span>
-      </div>
-    );
-  }
+  const flushNow = useCallback<LiveShareFlush>(async () => {
+    // Wait for the newest change on its way. A refusal stops Start here: its rollback may not have reached `live` yet, and
+    // reconciling against the refused level would start the round at a level the player was just told didn't take.
+    for (let pending = inflight.current; pending; ) {
+      const outcome = await pending;
+      if (inflight.current && inflight.current !== pending) {
+        pending = inflight.current;
+        continue;
+      }
+      if (outcome && !outcome.success) return outcome;
+      break;
+    }
+    const { control: c, level: shown } = live.current;
+    // A qualifier or tournament is floored by the database; with no held choice it takes the practice default shown. A
+    // choice this page made long ago is sent again: the database forgets a held choice after 30 minutes.
+    const aged = heldAt.current !== null && Date.now() - heldAt.current > HELD_RESEND_MS;
+    if (c !== 'choose' || shown === null || held.current === null || (held.current === shown && !aged)) return { success: true };
+    try {
+      const r = await ports.setNext(shown, false);
+      if (!r.success) return { success: false, error: r.error };
+      held.current = shown;
+      heldAt.current = Date.now();
+      return { success: true };
+    } catch (err) {
+      chReport(err, { surface: 'rounds.setup', action: 'rounds.setNextLiveShare', severity: 'medium' });
+      return { success: false, error: SHARE_COPY.error };
+    }
+  }, [ports]);
+
+  useEffect(() => {
+    if (!flush) return;
+    flush.current = flushNow;
+    return () => {
+      if (flush.current === flushNow) flush.current = null;
+    };
+  }, [flush, flushNow]);
+
+  const tournament = (
+    <div className="ch-rsu-field ch-lv-share">
+      <span>{SHARE_COPY.label}</span>
+      <span className="ch-rsu-field__hint">{TOURNAMENT_LINE}</span>
+    </div>
+  );
+  // While the default is read, the field holds its place (PMAC-03); a tournament's line needs nothing read.
+  if (prefs === 'loading') return control === 'none' ? tournament : <LiveShareWaiting type={type} />;
+  if (!prefs) return null;
+  if (control === 'none') return tournament;
 
   const shown = control === 'floor' ? floorShare(type, 'coaches') : (level ?? prefs.practiceShare);
   return (

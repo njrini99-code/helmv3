@@ -139,6 +139,8 @@ export interface ChCalOverlap {
 export const CAL_START = 6;
 export const CAL_END = 21;
 export const CAL_HH = 52;
+/** P1-13: how far a team event steps in over a player's class in the desk week, so the class's edge shows beside it. */
+export const CAL_PEEK = 8;
 
 /** A day's light on the grid (P006-A1), as decimal hours on the team's clock; null where the sun doesn't rise or set. */
 export interface ChDaylight {
@@ -456,13 +458,65 @@ export function layoutLanes<E extends { start: number | null; end: number | null
   return out;
 }
 
+type ChSpan = { start: number | null; end: number | null };
+const spans = (a: ChSpan, b: ChSpan) => a.start! < b.end! && a.end! > b.start!;
+
+/**
+ * P1-13 (prod audit CA-029, 15 Nov 2026): players' classes are the roster's timetable, not the team's events. A full
+ * roster's classes took lanes beside every team event, so a 30-minute individual meeting next to two class blocks had a
+ * third of the week's column and read "Ind…", a qualifier "Qualifyin…".
+ */
+export const liesUnder = (x: ChCalEvent | ChClassGroup): boolean => isClassGroup(x) || x.type === 'class';
+
+/**
+ * A desk-week day in two layers (P1-13): its classes (`back`) lie under the team's events (`front`), each layer in
+ * lanes of its own. The team's events still sit side by side when they overlap one another (A26), and busy time keeps
+ * its lane among them; a class no longer takes one. `peek` marks a front block that lies over a class.
+ */
+export function layerDay(items: Array<ChCalEvent | ChClassGroup>): {
+  back: Array<ChLaid<ChCalEvent | ChClassGroup>>;
+  front: Array<ChLaid<ChCalEvent> & { peek: boolean }>;
+} {
+  const back = layoutLanes(items.filter(liesUnder));
+  const front = layoutLanes(items.filter((x): x is ChCalEvent => !liesUnder(x))).map((l) => ({ ...l, peek: back.some((b) => spans(b.e, l.e)) }));
+  return { back, front };
+}
+
+/**
+ * Where a block under others comes out from under them: the end of the run of blocks that covers its start, when at
+ * least a row (22px drawn) of it shows from there; undefined when its start shows, or no row of it does.
+ */
+export function surfaceFrom(g: ChSpan, over: ReadonlyArray<ChSpan>, hh = CAL_HH): number | undefined {
+  const on = over.filter((x) => x !== g && spans(x, g));
+  const covering = (t: number) => on.find((x) => x.start! <= t && x.end! > t);
+  let t = g.start!;
+  for (let cover = covering(t); cover; cover = covering(t)) t = cover.end!;
+  return t > g.start! && (g.end! - t) * hh - 2 >= 22 ? t : undefined;
+}
+
+/**
+ * The hour the first block over a class starts lying over its words, which begin at `at` (its start, or where it comes
+ * out from under, surfaceFrom): its words keep to the rows above that hour.
+ */
+export function coverFrom(g: ChSpan, over: ReadonlyArray<ChSpan>, at = g.start!): number | undefined {
+  const lying = over.filter((x) => x.start! < g.end! && x.end! > at);
+  return lying.length ? Math.max(at, Math.min(...lying.map((x) => x.start!))) : undefined;
+}
+
 /**
  * Where a block sits across its day's column, as CSS. Overlapping events cascade (each later lane steps right and lies
  * over the earlier ones, to the column's right edge). In a column under 120px (the desktop week at 1440px is 100) the
  * step is halved, so the block on top keeps about 70px for its words instead of 47: the clamp is the switch, nothing
- * under 120px and the rest of the step from there up. `packed`: the lanes sit side by side instead.
+ * under 120px and the rest of the step from there up. `packed`: the lanes sit side by side instead. `peek` (packed
+ * only): the block lies over a player's class in the desk week and steps in by CAL_PEEK, so the class shows down its left.
  */
-export function laneBox(lane: number, lanes: number, packed = false): { left: string; width: string } {
+export function laneBox(lane: number, lanes: number, packed = false, peek = false): { left: string; width: string } {
+  if (packed && peek) {
+    // P1-13: the team's events share what is left of the column after the class's edge, side by side as A26 has them.
+    const x = CAL_PEEK + 3;
+    if (lanes < 2) return { left: `calc(0% + ${x}px)`, width: `calc(100% - ${x + 3}px)` };
+    return { left: `calc((100% - ${CAL_PEEK}px) * ${lane / lanes} + ${x}px)`, width: `calc((100% - ${CAL_PEEK}px) / ${lanes} - 4px)` };
+  }
   // R-5 (owner, 18 Nov 2026): a one-day column (the Day view) gives each overlapping event its own lane side by side, so
   // neither title is hidden under the other ("Confirn"). A26 (owner, 19 Nov 2026): the desk week packs too. The cascade
   // below is for a grid drawn without `pack`.

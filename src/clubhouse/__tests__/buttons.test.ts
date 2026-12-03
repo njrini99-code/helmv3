@@ -18,6 +18,9 @@ const ALLOW: Record<string, number> = {
   'screens/messages/details/group-modals.tsx': 1,
   'screens/messages/thread/Thread.tsx': 2,
   'screens/rounds/setup/AddCourseSheet.tsx': 3,
+  // New round's loading (a server component) draws setup's own Browse courses and Start round, disabled: Button is a
+  // client component whose icons are functions, which a server component can't hand it (PMAC-03).
+  'screens/rounds/setup/RoundEntrySkeleton.tsx': 2,
   'screens/rounds/setup/RoundSetup.tsx': 3,
   'screens/rounds/track/DataPrompts.tsx': 1,
   'screens/rounds/track/ShotEntry.tsx': 2,
