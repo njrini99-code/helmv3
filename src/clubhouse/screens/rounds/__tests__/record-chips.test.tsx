@@ -1,31 +1,99 @@
 // @vitest-environment jsdom
-import { cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { RecordChips } from '../RecordChips';
+import { act, cleanup, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-afterEach(cleanup);
+const motion = vi.hoisted(() => ({ reduced: false }));
+vi.mock('../../../lib/reduced-motion', () => ({
+  useChReducedMotion: () => motion.reduced,
+  chMotionModeNow: () => (motion.reduced ? 'fade' : 'full'),
+}));
+
+const { RecordChips } = await import('../RecordChips');
+
+const SEASON = { id: 'season-low', label: 'Season low', tier: 'filled', tie: false } as const;
+const COURSE = { id: 'course-best', label: 'Best at Finley', tier: 'half', tie: false } as const;
+
+let animate: ReturnType<typeof vi.fn>;
+beforeEach(() => {
+  motion.reduced = false;
+  animate = vi.fn(() => ({ cancel: vi.fn() }));
+  (Element.prototype as unknown as { animate: unknown }).animate = animate;
+});
+afterEach(() => {
+  cleanup();
+  delete (Element.prototype as unknown as { animate?: unknown }).animate;
+});
+
+/** The keyframes of the calls that play (the 1 ms hold at opacity 0 is not one). */
+const plays = () => animate.mock.calls.filter(([, o]) => (o as KeyframeAnimationOptions).duration !== 1).map(([k, o]) => ({ k, o: o as KeyframeAnimationOptions }));
 
 describe('RecordChips (P-7 4.5.1)', () => {
   it('is a labelled list of at most two plain-text chips, the glyph hidden', () => {
-    const { getByRole, container } = render(
-      <RecordChips
-        marks={[
-          { id: 'season-low', label: 'Season low', tier: 'filled', tie: false },
-          { id: 'course-best', label: 'Best at Finley', tier: 'half', tie: false },
-          { id: 'season-putts', label: 'Fewest putts this season · 27', tier: 'hollow', tie: false },
-        ]}
-      />,
-    );
+    const { getByRole, container } = render(<RecordChips marks={[SEASON, COURSE, { id: 'season-putts', label: 'Fewest putts this season · 27', tier: 'hollow', tie: false }]} />);
     const list = getByRole('list', { name: 'Records' });
     expect([...list.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Season low', 'Best at Finley']);
     expect(container.querySelector('i')!.getAttribute('aria-hidden')).toBe('true');
     expect(container.querySelector('button, a')).toBeNull();
-    expect(list.className).not.toContain('is-just');
   });
 
-  it('draws nothing without a record, and is static on first paint (owner call 9)', () => {
+  it('draws nothing without a record, and a revisit is still: no animation', () => {
     expect(render(<RecordChips marks={[]} />).container.innerHTML).toBe('');
     const { getByRole } = render(<RecordChips marks={[{ id: 'career-low', label: 'Career low', tier: 'filled', tie: false }]} />);
     expect(getByRole('list').className).toBe('ch-rv-rec');
+    expect(animate).not.toHaveBeenCalled();
+  });
+});
+
+describe('F3: the records row is reserved while the history streams', () => {
+  it('holds an empty, hidden row of the chip’s height, and the chips take its place', () => {
+    const { container, rerender, queryByRole } = render(<RecordChips marks={[]} pending />);
+    const held = container.querySelector('.ch-rv-rec.is-held')!;
+    expect(held).not.toBeNull();
+    expect(held.getAttribute('aria-hidden')).toBe('true');
+    expect(queryByRole('list')).toBeNull();
+    rerender(<RecordChips marks={[SEASON]} />);
+    expect(container.querySelector('.is-held')).toBeNull();
+    expect(container.querySelectorAll('.ch-rv-rec__chip')).toHaveLength(1);
+  });
+});
+
+describe('W13: the records moment on the round just posted', () => {
+  it('fades each chip over the quick beat and scales its glyph 0.8 to 1 over the release beat, once', () => {
+    const { rerender } = render(<RecordChips marks={[]} pending earned />);
+    expect(animate).not.toHaveBeenCalled();
+    rerender(<RecordChips marks={[SEASON, COURSE]} earned />);
+    const runs = plays();
+    expect(runs.filter((r) => r.o.duration === 180).map((r) => r.k)).toEqual([
+      [{ opacity: 0 }, { opacity: 1 }],
+      [{ opacity: 0 }, { opacity: 1 }],
+    ]);
+    expect(runs.filter((r) => r.o.duration === 280)).toHaveLength(2);
+    expect(runs.find((r) => r.o.duration === 280)!.k).toEqual([{ transform: 'scale(0.8)' }, { transform: 'none' }]);
+    expect(runs.find((r) => r.o.duration === 280)!.o.easing).toBe('cubic-bezier(0.32, 0.72, 0, 1)');
+    // A later render (a refresh) never replays it.
+    const n = animate.mock.calls.length;
+    rerender(<RecordChips marks={[SEASON, COURSE]} earned />);
+    expect(animate.mock.calls.length).toBe(n);
+  });
+
+  it('waits for the pushed review to land before it plays', () => {
+    const page = document.createElement('div');
+    page.setAttribute('data-ch-arriving', '');
+    document.body.appendChild(page);
+    render(<RecordChips marks={[SEASON]} earned />, { container: page });
+    expect(plays()).toHaveLength(0);
+    return act(async () => {
+      page.removeAttribute('data-ch-arriving');
+      await Promise.resolve();
+    }).then(() => {
+      expect(plays().length).toBeGreaterThan(0);
+      page.remove();
+    });
+  });
+
+  it('under Reduce Motion the chips are simply there', () => {
+    motion.reduced = true;
+    render(<RecordChips marks={[SEASON]} earned />);
+    expect(animate).not.toHaveBeenCalled();
   });
 });

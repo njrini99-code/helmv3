@@ -5370,6 +5370,11 @@ html[data-fw-theme='dark'] .ch-rv .ch-rv-yn.is-y {
   padding: 0;
   list-style: none;
 }
+/* The row held while the review's history streams (motion audit 2026-12-03, F3): one chip's height, so the hero's text
+   never drops when the records land. */
+.ch-rv-rec.is-held {
+  min-height: 28px;
+}
 .ch-rv-rec__chip {
   display: inline-flex;
   align-items: center;

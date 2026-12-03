@@ -485,6 +485,8 @@ export function RoundReview({
     };
   }, [historyIn]);
   const review = useMemo(() => (streamed && streamed.from === historyIn ? { ...given, history: streamed.history } : given), [given, streamed, historyIn]);
+  // The history is still on its way: the records row holds its place (F3) so the hero never drops when it lands.
+  const historyPending = !!historyIn && !(streamed && streamed.from === historyIn) && given.history == null;
   const phone = useChPhone();
   const reduced = useChReducedMotion();
   const justSubmitted = useJustSubmitted();
@@ -627,7 +629,7 @@ export function RoundReview({
           <span className="ch-rv-hero__k">{kicker}</span>
           {/* D11: one h1 per screen, the course; the phone bar's "Round" is plain text (heading={false}). */}
           <h1 id="ch-rv-title">{r.course}</h1>
-          <RecordChips marks={r.history?.records ?? []} />
+          <RecordChips marks={r.history?.records ?? []} pending={historyPending} earned={justSubmitted} />
           {insight && <p className="ch-rv-hero__h">{insight}</p>}
           {(r.tee || r.teeFacts) && (
             <span className="ch-rv-hero__m">
