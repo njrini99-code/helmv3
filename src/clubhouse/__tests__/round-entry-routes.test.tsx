@@ -1,5 +1,5 @@
 import { LazyMotion, domAnimation } from 'motion/react';
-import { act, render, renderHook, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -68,7 +68,7 @@ import { ClubhouseNewRoundRoute } from '@/clubhouse/routes/round-new';
 import { isRebuilt, rebuiltHref } from '../shell/nav';
 import { useAction, type ActionCopy } from '../lib/use-action';
 import { noticeToast, useRoundPorts } from '../screens/rounds/entry/ports';
-import { POSTED_INK_DELAY_MS, POSTED_OPEN_MS, RoundRuntime, SUBMIT_SLOW_MS } from '../screens/rounds/entry/RoundRuntime';
+import { POSTED_INK_DELAY_MS, POSTED_OPEN_MS, REVIEW_STUCK_MS, RoundRuntime, SUBMIT_SLOW_MS } from '../screens/rounds/entry/RoundRuntime';
 import { cardHoles, monthDay, outcomeOf, recoveryFacts, summaryHoles, thrownReason, trackingRound, type ChRoundSession } from '../screens/rounds/entry/session';
 import { listCoursesRead, listTeesRead, placeParts, startRefusal, teeFrom, teeHolesRead, toStartForm } from '../screens/rounds/entry/setup-reads';
 import { chReport } from '../lib/track';
@@ -595,6 +595,7 @@ describe('Round entry: a round that posts, is slow, or fails (CH-11603, CH-11005
     expect(mocks.haptic.mock.calls.filter(([k]) => k === 'success')).toHaveLength(1);
     expect(document.querySelector('.ch-rt-subm__ok[data-draw] .ch-rt-subm__tick .ch-rt-subm__ink svg')).not.toBeNull();
     expect(mocks.router.replace).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: /View round review/ }).getAttribute('href')).toBe('/golf/dashboard/rounds/r-77?just=submitted');
     // The router the page hands out is a new object (as Next's can be) when the screen redraws.
     mocks.router = { ...mocks.router };
     view.again(fakeSession({ submitting: true, completedRoundId: 'r-77' }));
@@ -602,7 +603,28 @@ describe('Round entry: a round that posts, is slow, or fails (CH-11603, CH-11005
     expect(mocks.router.replace).toHaveBeenCalledTimes(1);
     expect(mocks.router.replace).toHaveBeenCalledWith('/golf/dashboard/rounds/r-77?just=submitted');
     expect(mocks.haptic.mock.calls.filter(([k]) => k === 'success')).toHaveLength(1);
-    expect(screen.getByRole('link', { name: /View round review/ }).getAttribute('href')).toBe('/golf/dashboard/rounds/r-77?just=submitted');
+    // MO-1: the sheet fades as the review opens (its dialog closes on the lifetime's fade).
+    expect(screen.queryByRole('link', { name: /View round review/ })).toBeNull();
+  });
+
+  it('MO-1 View round review opens the review through the same one push; the timer then does nothing more', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    runtime(fakeSession({ submitting: true, completedRoundId: 'r-77' }));
+    const link = screen.getByRole('link', { name: /View round review/ });
+    act(() => void fireEvent.click(link));
+    expect(mocks.router.replace).toHaveBeenCalledTimes(1);
+    expect(mocks.router.replace).toHaveBeenCalledWith('/golf/dashboard/rounds/r-77?just=submitted');
+    act(() => void vi.advanceTimersByTime(POSTED_OPEN_MS + 10));
+    expect(mocks.router.replace).toHaveBeenCalledTimes(1);
+  });
+
+  it('MO-1 a review that never opens brings the sheet back, its button the way on', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    runtime(fakeSession({ submitting: true, completedRoundId: 'r-77' }));
+    act(() => void vi.advanceTimersByTime(POSTED_OPEN_MS + 10));
+    expect(screen.queryByRole('link', { name: /View round review/ })).toBeNull();
+    act(() => void vi.advanceTimersByTime(REVIEW_STUCK_MS + 400));
+    expect(screen.getByRole('link', { name: /View round review/ })).toBeTruthy();
   });
 
   it('CH-11909 saving for over 15 seconds says it is slow and names the way out; a quicker one says nothing', () => {

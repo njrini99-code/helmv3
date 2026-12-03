@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { haptic } from '../../../lib/haptics';
 import { CH_DUR_MS } from '../../../lib/motion';
 import { chMotionModeNow } from '../../../lib/reduced-motion';
+import { chPushTo } from '../../../lib/nav-motion';
 import { chReport } from '../../../lib/track';
 import { useAction, type ActionResult, type ServerResult } from '../../../lib/use-action';
 import { Button } from '../../../ui/Button';
@@ -29,6 +30,8 @@ import { invalidatePrefetchTabs } from '../../../shell/use-prefetch-tabs';
 
 /** After a round posts, its review opens once the check has had a moment (the legacy overlay counted three seconds). */
 export const POSTED_OPEN_MS = 2500;
+/** MO-1: the sheet fades as the review opens; a review not showing this long after (offline, a failed fetch) brings it back. */
+export const REVIEW_STUCK_MS = 4000;
 /**
  * W2: the posted check's ink starts this long after its ring, the marks beat less the release beat (80 ms), so the two read
  * as one stroke; `rounds-track.css` delays the ink by the same calc of the tokens, and the success haptic waits for it.
@@ -262,6 +265,10 @@ export function RoundRuntime({
   const routesRef = useRef(routes);
   routesRef.current = routes;
   const ticked = useRef<string | null>(null);
+  // MO-1: the review opens once, by itself or from View round review, through the same push (lib/nav-motion.ts chPushTo):
+  // the sheet fades as the score travels into the review's hero over the push's 520 ms. Set while a posted round waits.
+  const openReview = useRef<(() => void) | null>(null);
+  const [opening, setOpening] = useState(false);
   useEffect(() => {
     const id = session.completedRoundId;
     if (!id) return undefined;
@@ -274,8 +281,31 @@ export function RoundRuntime({
       invalidatePrefetchTabs();
     }
     // J-4: replace, not push, so Back from the review does not land on a blank New round.
-    const t = window.setTimeout(() => routerRef.current.replace(`${routesRef.current.review(id)}${JUST_SUBMITTED}`), POSTED_OPEN_MS);
-    return () => window.clearTimeout(t);
+    const href = `${routesRef.current.review(id)}${JUST_SUBMITTED}`;
+    // Fetched ahead while the tick draws, so the push has the review to land on (its hero is the score's target).
+    routerRef.current.prefetch?.(href);
+    let gone = false;
+    let stuck = 0;
+    const open = () => {
+      if (gone) return;
+      gone = true;
+      window.clearTimeout(t);
+      // The figure is taken while the sheet still shows it; then the sheet fades and the review pushes in.
+      chPushTo(document.querySelector('.ch-rt-subm'), () => routerRef.current.replace(href), { replaced: true });
+      setOpening(true);
+      // A review that never came (offline, a failed fetch) brings the sheet back, its button the way on.
+      stuck = window.setTimeout(() => {
+        gone = false;
+        setOpening(false);
+      }, REVIEW_STUCK_MS);
+    };
+    const t = window.setTimeout(open, POSTED_OPEN_MS);
+    openReview.current = open;
+    return () => {
+      window.clearTimeout(t);
+      window.clearTimeout(stuck);
+      openReview.current = null;
+    };
   }, [session.completedRoundId]);
 
   // Submitting for too long: say so once, with a way out (CH-11909).
@@ -402,7 +432,8 @@ export function RoundRuntime({
       />
       {submitShown && (
         <SubmitOverlay
-          open={overlayOpen}
+          open={overlayOpen && !opening}
+          onOpenReview={() => openReview.current?.()}
           state={overlayState}
           course={course}
           shots={shots}
