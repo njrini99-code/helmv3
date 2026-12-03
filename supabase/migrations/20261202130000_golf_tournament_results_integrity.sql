@@ -37,6 +37,12 @@
 --      > 1: a player or golf round removed, ON DELETE SET NULL) still pass.
 --      "Reopen round" (final -> live, reason required) is the way back; it
 --      already writes a 'reopened' mark and clears official.
+--      The player's linked GolfHelm round is the card, so BEFORE INSERT/UPDATE/
+--      DELETE on golf_holes refuses the same two codes for a round linked to a
+--      final or cancelled tournament round or an official event (the app
+--      already refuses the same in tournaments-holes.ts, T4; the player's own
+--      round was the one door left open). A hole written once Reopen round has
+--      put the round back to live passes.
 --   4. Score notes are coach-only (bug 6, T13): a new table
 --      golf_tournament_score_notes (coach and admin read, coach writes) holds
 --      them; existing notes move there and golf_tournament_player_rounds.note
@@ -67,7 +73,8 @@
 -- row, the publish snapshot and moves notes. Small tables (one row per event,
 -- round or player round).
 --
--- ROLLBACK: supabase/migrations/20261202130000_golf_tournament_results_integrity.rollback.sql
+-- ROLLBACK:
+--   supabase/rollbacks/20261202130000_golf_tournament_results_integrity.rollback.sql
 --
 -- VERIFY: select 1 where to_regclass('public.golf_tournament_score_notes') is not null;
 -- VERIFY: select 1 from pg_trigger where tgname = 'golf_tpr_a_freeze' and not tgisinternal;
@@ -227,6 +234,52 @@ on public.golf_tournament_player_rounds;
 create trigger golf_tpr_b_note_private
 before insert or update on public.golf_tournament_player_rounds
 for each row execute function helm_private.tournament_score_note_private();
+
+-- The linked GolfHelm round is the card: its holes freeze with the tournament
+-- round (the same two refusals as the score freeze above).
+create or replace function helm_private.guard_tournament_linked_holes()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+DECLARE
+  v_old uuid;
+  v_new uuid;
+  v_status text;
+  v_official timestamptz;
+BEGIN
+  -- A cascade (a golf round removed, ON DELETE CASCADE) is not a score write.
+  IF pg_catalog.pg_trigger_depth() > 1 THEN
+    RETURN coalesce(NEW, OLD);
+  END IF;
+  v_old := CASE WHEN TG_OP <> 'INSERT' THEN OLD.round_id END;
+  v_new := CASE WHEN TG_OP <> 'DELETE' THEN NEW.round_id END;
+  SELECT r.status, t.official_at INTO v_status, v_official
+  FROM public.golf_tournament_player_rounds pr
+  JOIN public.golf_tournament_rounds r ON r.round_event_id = pr.round_event_id
+  JOIN public.golf_tournaments t ON t.id = r.tournament_id
+  WHERE pr.round_id IN (v_old, v_new)
+    AND (t.official_at IS NOT NULL OR r.status IN ('final', 'cancelled'))
+  ORDER BY (t.official_at IS NULL)
+  LIMIT 1;
+  IF NOT FOUND THEN
+    RETURN coalesce(NEW, OLD);
+  END IF;
+  IF v_official IS NOT NULL THEN
+    RAISE EXCEPTION 'official' USING ERRCODE = 'P0001',
+      DETAIL = 'the results are official; reopen a round first';
+  END IF;
+  RAISE EXCEPTION 'round_closed' USING ERRCODE = 'P0001',
+    DETAIL = format('the round is %s; reopen it first', v_status);
+END $$;
+revoke all on function helm_private.guard_tournament_linked_holes()
+from public, anon, authenticated;
+
+drop trigger if exists golf_holes_tournament_freeze on public.golf_holes;
+create trigger golf_holes_tournament_freeze
+before insert or update or delete on public.golf_holes
+for each row execute function helm_private.guard_tournament_linked_holes();
 
 -- ── 2b. Round status: cancelled, and no lock for a cancelled round ───────────
 create or replace function public.golf_tournament_set_round_status(

@@ -268,3 +268,6 @@ CREATE OR REPLACE TRIGGER "golf_tpr_b_note_private" BEFORE INSERT OR UPDATE ON "
 
 -- Our own field row: every tournament ends its transaction with the is_us golf_tournament_field_teams row.
 CREATE CONSTRAINT TRIGGER "golf_tournaments_us_row" AFTER INSERT ON "public"."golf_tournaments" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "helm_private"."ensure_tournament_us_row"();
+
+-- P016 (HELD 20261202130000): the linked GolfHelm round is the card, so its holes freeze with a final or cancelled tournament round and with an official event.
+CREATE OR REPLACE TRIGGER "golf_holes_tournament_freeze" BEFORE INSERT OR DELETE OR UPDATE ON "public"."golf_holes" FOR EACH ROW EXECUTE FUNCTION "helm_private"."guard_tournament_linked_holes"();

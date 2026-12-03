@@ -2331,6 +2331,45 @@ END $$;
 
 ALTER FUNCTION "helm_private"."guard_tournament_score_write"() OWNER TO "postgres";
 
+CREATE OR REPLACE FUNCTION "helm_private"."guard_tournament_linked_holes"()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+DECLARE
+  v_old uuid;
+  v_new uuid;
+  v_status text;
+  v_official timestamptz;
+BEGIN
+  -- A cascade (a golf round removed, ON DELETE CASCADE) is not a score write.
+  IF pg_catalog.pg_trigger_depth() > 1 THEN
+    RETURN coalesce(NEW, OLD);
+  END IF;
+  v_old := CASE WHEN TG_OP <> 'INSERT' THEN OLD.round_id END;
+  v_new := CASE WHEN TG_OP <> 'DELETE' THEN NEW.round_id END;
+  SELECT r.status, t.official_at INTO v_status, v_official
+  FROM public.golf_tournament_player_rounds pr
+  JOIN public.golf_tournament_rounds r ON r.round_event_id = pr.round_event_id
+  JOIN public.golf_tournaments t ON t.id = r.tournament_id
+  WHERE pr.round_id IN (v_old, v_new)
+    AND (t.official_at IS NOT NULL OR r.status IN ('final', 'cancelled'))
+  ORDER BY (t.official_at IS NULL)
+  LIMIT 1;
+  IF NOT FOUND THEN
+    RETURN coalesce(NEW, OLD);
+  END IF;
+  IF v_official IS NOT NULL THEN
+    RAISE EXCEPTION 'official' USING ERRCODE = 'P0001',
+      DETAIL = 'the results are official; reopen a round first';
+  END IF;
+  RAISE EXCEPTION 'round_closed' USING ERRCODE = 'P0001',
+    DETAIL = format('the round is %s; reopen it first', v_status);
+END $$;
+
+ALTER FUNCTION "helm_private"."guard_tournament_linked_holes"() OWNER TO "postgres";
+
 CREATE OR REPLACE FUNCTION "helm_private"."ensure_tournament_us_row"()
 returns trigger
 language plpgsql

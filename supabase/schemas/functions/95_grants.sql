@@ -1867,4 +1867,5 @@ GRANT ALL ON FUNCTION "public"."clubhouse_signals_prune"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "helm_private"."tournament_score_note_private"() FROM PUBLIC, "anon", "authenticated";
 REVOKE ALL ON FUNCTION "helm_private"."guard_tournament_score_write"() FROM PUBLIC, "anon", "authenticated";
+REVOKE ALL ON FUNCTION "helm_private"."guard_tournament_linked_holes"() FROM PUBLIC, "anon", "authenticated";
 REVOKE ALL ON FUNCTION "helm_private"."ensure_tournament_us_row"() FROM PUBLIC, "anon", "authenticated";

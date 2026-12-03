@@ -14,7 +14,7 @@ Date: 2026-12-02
 These are the database fixes from the Tournaments audit of 2026-12-01 (`~/helm-audit-runs/2026-12-01-tournaments-audit/REPORT.md`). They cover bugs 1, 2, 3, 4, 6, 7 and 8, and business rules T1, T3, T4, T5, T6, T9, T11 and T13.
 
 1. **Swaps.** Substitutions are on by default, so a sick player can be swapped for round 2.
-2. **Finished rounds freeze.** A final, cancelled or official round refuses score writes until it is reopened, with a reason.
+2. **Finished rounds freeze.** A final, cancelled or official round refuses score writes until it is reopened, with a reason. The same holds for the holes of a player's linked GolfHelm round (peer review 2026-12-02, finding 6): its holes take no insert, update or delete while the tournament round is final or cancelled or the event is official, matching `tournaments-holes.ts`.
 3. **Cancelled rounds.** A washed-out round can be cancelled ("doesn't count"), and official ignores it.
 4. **Notes are coach-only.** WD/DQ notes are kept from teammates.
 5. **Players see what was published.** Players see the published lineup, not a draft saved after it.
@@ -41,7 +41,7 @@ These are the database fixes from the Tournaments audit of 2026-12-01 (`~/helm-a
 
 ## SQL preparation status
 
-WRITTEN — HOLD — NOT APPLIED. The migration has been applied only to the local Docker stack. The pgTAP file `supabase/tests/rls/golf_tournament_results_integrity.sql` passed 17 of 17 there.
+WRITTEN — HOLD — NOT APPLIED. The migration has been applied only to the local Docker stack. The pgTAP file `supabase/tests/rls/golf_tournament_results_integrity.sql` passed 17 of 17 there. It now has 21 checks: the 4 linked-hole cases were added afterwards and run in CI only (no local stack was started).
 
 ## Rollback
 
@@ -49,4 +49,4 @@ WRITTEN — HOLD — NOT APPLIED. The migration has been applied only to the loc
 
 ## Tests
 
-`supabase/tests/rls/golf_tournament_results_integrity.sql` covers the freeze and reopen, cancelled rounds and official, notes, the published snapshot, our own field row and the substitutions default.
+`supabase/tests/rls/golf_tournament_results_integrity.sql` covers the freeze and reopen, cancelled rounds and official, notes, the published snapshot, our own field row, the substitutions default and the linked round's holes.

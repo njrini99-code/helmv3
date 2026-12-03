@@ -8,15 +8,18 @@
 -- official ignores it; official freezes writes (official); a coach's note is
 -- moved to the coach-only table and a teammate cannot read it; the player sees
 -- the PUBLISHED lineup, not a draft saved after it; the new trigger functions
--- are SECURITY DEFINER with search_path '' and not executable by authenticated.
+-- are SECURITY DEFINER with search_path '' and not executable by authenticated;
+-- the player's linked GolfHelm round takes no hole write while the tournament
+-- round is final (round_closed) or the event is official (official), and takes
+-- one again after Reopen round.
 --
 -- Plan: 2 structural + 2 create + 4 freeze and reopen + 4 cancelled/official
--- + 3 notes + 2 published snapshot = 17.
+-- + 3 notes + 2 published snapshot + 4 linked holes = 21.
 
 BEGIN;
 \ir _helpers.sql
 
-SELECT plan(17);
+SELECT plan(21);
 
 DO $$
 BEGIN
@@ -45,6 +48,11 @@ BEGIN
     ('00000000-0000-0000-0000-000000229301', '00000000-0000-0000-0000-000000229502', 'active'),
     ('00000000-0000-0000-0000-000000229301', '00000000-0000-0000-0000-000000229503', 'active')
   ON CONFLICT DO NOTHING;
+  -- The GolfHelm round player 2 scores the tournament round on (linked below).
+  INSERT INTO public.golf_rounds (id, player_id, team_id, round_date, status) VALUES
+    ('00000000-0000-0000-0000-000000229701', '00000000-0000-0000-0000-000000229502',
+     '00000000-0000-0000-0000-000000229301', current_date, 'in_progress')
+  ON CONFLICT DO NOTHING;
 END $$;
 
 -- Structural
@@ -52,13 +60,14 @@ SELECT is(
   (SELECT count(*)::int FROM unnest(ARRAY[
       'helm_private.guard_tournament_score_write()',
       'helm_private.tournament_score_note_private()',
-      'helm_private.ensure_tournament_us_row()']) AS f(sig)
+      'helm_private.ensure_tournament_us_row()',
+      'helm_private.guard_tournament_linked_holes()']) AS f(sig)
     JOIN pg_proc p ON p.oid = to_regprocedure(f.sig)
     WHERE p.prosecdef AND p.proconfig = ARRAY['search_path=""']
       AND NOT has_function_privilege('authenticated', p.oid, 'EXECUTE')
       AND NOT has_function_privilege('anon', p.oid, 'EXECUTE')),
-  3,
-  'the three trigger functions are SECURITY DEFINER, search_path "", not executable by anon or authenticated'
+  4,
+  'the four trigger functions are SECURITY DEFINER, search_path "", not executable by anon or authenticated'
 );
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.golf_tournament_score_notes'::regclass)
@@ -111,12 +120,16 @@ SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229001",
 SELECT public.golf_tournament_set_round_status(current_setting('tour.r1')::uuid, 'live', NULL);
 INSERT INTO public.golf_tournament_player_rounds (round_event_id, team_id, player_id, entered_total, status, note)
 VALUES (current_setting('tour.r1')::uuid, '00000000-0000-0000-0000-000000229301', '00000000-0000-0000-0000-000000229503', 74, 'wd', 'Sick after nine');
+-- Player 2's card is a linked GolfHelm round (the hole by hole path).
+INSERT INTO public.golf_tournament_player_rounds (round_event_id, team_id, player_id, round_id)
+VALUES (current_setting('tour.r1')::uuid, '00000000-0000-0000-0000-000000229301',
+        '00000000-0000-0000-0000-000000229502', '00000000-0000-0000-0000-000000229701');
 SELECT is(
-  (SELECT note FROM public.golf_tournament_player_rounds WHERE round_event_id = current_setting('tour.r1')::uuid),
+  (SELECT note FROM public.golf_tournament_player_rounds WHERE round_event_id = current_setting('tour.r1')::uuid AND player_id = '00000000-0000-0000-0000-000000229503'),
   NULL, 'the note is not kept on the row teammates can read'
 );
 SELECT is(
-  (SELECT note FROM public.golf_tournament_score_notes WHERE round_event_id = current_setting('tour.r1')::uuid),
+  (SELECT note FROM public.golf_tournament_score_notes WHERE round_event_id = current_setting('tour.r1')::uuid AND player_id = '00000000-0000-0000-0000-000000229503'),
   'Sick after nine', 'the coach''s note is in the coach-only table'
 );
 SELECT public.golf_tournament_set_round_status(current_setting('tour.r1')::uuid, 'final', NULL);
@@ -132,6 +145,14 @@ SELECT throws_ok(
   $$UPDATE public.golf_tournament_player_rounds SET entered_total = 71 WHERE round_event_id = current_setting('tour.r1')::uuid$$,
   'P0001', 'round_closed', 'a score on a final round cannot change'
 );
+-- The linked round's holes freeze with the tournament round (the player writes).
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229002", "role": "authenticated"}';
+SELECT throws_ok(
+  $$INSERT INTO public.golf_holes (round_id, hole_number, par, score)
+    VALUES ('00000000-0000-0000-0000-000000229701', 1, 4, 5)$$,
+  'P0001', 'round_closed', 'a hole on the linked round of a final tournament round is refused'
+);
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229001", "role": "authenticated"}';
 SELECT throws_ok(
   $$SELECT public.golf_tournament_set_round_status(current_setting('tour.r1')::uuid, 'live', NULL)$$,
   'P0001', 'reason_required', 'reopening a final round needs a reason'
@@ -144,7 +165,20 @@ SELECT lives_ok(
   $$UPDATE public.golf_tournament_player_rounds SET entered_total = 71 WHERE round_event_id = current_setting('tour.r1')::uuid$$,
   'after the reopen the score can change'
 );
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229002", "role": "authenticated"}';
+SELECT lives_ok(
+  $$INSERT INTO public.golf_holes (round_id, hole_number, par, score)
+    VALUES ('00000000-0000-0000-0000-000000229701', 1, 4, 5)$$,
+  'after the reopen the linked round takes a hole again'
+);
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229001", "role": "authenticated"}';
 SELECT public.golf_tournament_set_round_status(current_setting('tour.r1')::uuid, 'final', NULL);
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229002", "role": "authenticated"}';
+SELECT throws_ok(
+  $$UPDATE public.golf_holes SET score = 4 WHERE round_id = '00000000-0000-0000-0000-000000229701'$$,
+  'P0001', 'round_closed', 'a hole of the linked round cannot change once the round is final again'
+);
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229001", "role": "authenticated"}';
 
 -- Round 2 washes out: cancelled needs a reason, doesn't lock writes open, and official ignores it.
 SELECT throws_ok(
@@ -164,6 +198,11 @@ SELECT lives_ok(
 SELECT throws_ok(
   $$DELETE FROM public.golf_tournament_player_rounds WHERE round_event_id = current_setting('tour.r1')::uuid$$,
   'P0001', 'official', 'official results freeze every score write'
+);
+SET LOCAL request.jwt.claims TO '{"sub": "00000000-0000-0000-0000-000000229002", "role": "authenticated"}';
+SELECT throws_ok(
+  $$DELETE FROM public.golf_holes WHERE round_id = '00000000-0000-0000-0000-000000229701'$$,
+  'P0001', 'official', 'official results freeze the linked round''s holes too'
 );
 
 SELECT * FROM finish();
