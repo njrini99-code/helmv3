@@ -219,12 +219,22 @@ export function notesOf(d: LineupDraft, players: readonly ChTourPlayer[], availa
   return out;
 }
 
-/** Why Publish is off, or null when it may go: every spot filled, nobody who has left. */
-export function publishBlock(d: LineupDraft, notes: readonly LineupNote[]): string | null {
+/**
+ * Why Publish is off, or null when it may go: nobody who has left, and every spot filled, or with `counting` at least the
+ * players who count (T3: a short-handed team still publishes, with `shortHanded`'s warning).
+ */
+export function publishBlock(d: LineupDraft, notes: readonly LineupNote[], counting?: number): string | null {
   const { set, of } = setCount(d);
-  if (set < of) return `Fill every spot to publish (${set} of ${of} set).`;
+  const need = Math.min(counting ?? of, of);
+  if (set < need) return need === of ? `Fill every spot to publish (${set} of ${of} set).` : `Set at least ${need} spots to publish: ${need} count toward the team score (${set} of ${of} set).`;
   const blocked = notes.find((n) => n.tone === 'block');
   return blocked ? blocked.text : null;
+}
+
+/** The warning beside Publish when the lineup is short-handed (fewer spots set than the format has), else null. */
+export function shortHanded(d: LineupDraft): string | null {
+  const { set, of } = setCount(d);
+  return set > 0 && set < of ? `Short-handed: ${set} of ${of} spots set. You can still publish; every score counts.` : null;
 }
 
 // ── The roster beside the lineup: form and how often a player counts ────────────────────────────────────────────
