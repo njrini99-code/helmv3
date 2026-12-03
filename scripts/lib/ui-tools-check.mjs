@@ -77,7 +77,7 @@ export function checkUiTools(repo) {
   const ibm = pkgVersion(repo, 'accessibility-checker-engine');
   add('IBM Equal Access (second rule engine)', 'W', ibm ? 'AVAILABLE' : 'MISSING', ibm ? `accessibility-checker-engine ${ibm}` : 'optional; found 2 of 5 a11y issues axe missed on 13 Nov', 'npm i -D accessibility-checker-engine@4.0.35 (free, no browser download)');
   const lh = pkgVersion(repo, 'lighthouse');
-  add('Lighthouse', 'C only, public pages', lh ? 'AVAILABLE' : 'MISSING', lh ? `lighthouse ${lh}; never lhci autorun (uploads to public storage)` : 'not installed', 'npm ci');
+  add('Lighthouse', 'C only, public pages', lh ? 'AVAILABLE' : 'MISSING', lh ? `lighthouse ${lh}; npm run lighthouse writes to ~/helm-audit-runs/<date>-lighthouse (no upload)` : 'not installed', 'npm ci');
 
   if (mac) {
     // Real Safari (tier S).

@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -60,7 +61,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     if (process.argv.includes('--setup')) {
       const target = resolve(ROOT, '.codex/config.toml');
-      const template = readFileSync(resolve(ROOT, 'config/clubhouse/codex-mcp.toml'), 'utf8');
+      // Codex does not expand ${HOME} in args the way Claude Code's .mcp.json does, so the template's paths are made absolute here.
+      const template = readFileSync(resolve(ROOT, 'config/clubhouse/codex-mcp.toml'), 'utf8').replaceAll('${HOME}', homedir());
       configureDevtools(target, template);
       console.log('Configured repository-local Next and Chrome DevTools MCP; unrelated sections retained.');
     }

@@ -1,10 +1,10 @@
 /**
  * Lighthouse CI configuration — helmv3.
  *
- * Wired into CircleCI's `lighthouse-preview` job which:
- *   1. Polls the Vercel API for the current PR's preview URL until ready
- *      (.circleci/scripts/wait-for-vercel-preview.sh)
- *   2. Runs `lhci autorun --config=config/lighthouserc.cjs`
+ * No CI job runs it (the CircleCI `lighthouse-preview` job was never built).
+ * Reports are written to ~/helm-audit-runs/<date>-lighthouse/ and never
+ * uploaded: LHCI's `temporary-public-storage` would publish every report at a
+ * public URL.
  *
  * Run locally against any URL:
  *   PREVIEW_URL=https://your-preview.vercel.app npx lhci autorun \
@@ -14,6 +14,9 @@
  * worth blocking on). Perf/best-practices/SEO are WARNINGS so a one-off
  * regression doesn't block deploy — investigate via the artifact.
  */
+
+const os = require('node:os');
+const path = require('node:path');
 
 const baseUrl = process.env.PREVIEW_URL || 'http://localhost:3000';
 
@@ -77,10 +80,10 @@ module.exports = {
       },
     },
     upload: {
-      // `temporary-public-storage` posts results to lhci's hosted
-      // viewer and prints the URL in the job log. Switch to a
-      // self-hosted @lhci/server later if we want historical trending.
-      target: 'temporary-public-storage',
+      // Local files only. `temporary-public-storage` would publish each
+      // report at a public URL; keep it off.
+      target: 'filesystem',
+      outputDir: path.join(os.homedir(), 'helm-audit-runs', `${new Date().toLocaleDateString('en-CA')}-lighthouse`),
     },
   },
 };

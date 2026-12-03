@@ -121,7 +121,7 @@ they are not part of a normal day and their output is written for CI logs.
 | Command | What it does |
 | --- | --- |
 | `npm run worktrees` | Report on worktrees and branches. Prints 20 rows by default; `--all` prints every row. `npm run worktrees:json` is machine-readable. Progress goes to stderr |
-| `npm run dev` | `next dev` on a port derived from the worktree name (3001-3099); the canonical checkout keeps 3000 |
+| `npm run dev` | `next dev` on a port derived from the worktree name (3001-3099); the canonical checkout keeps 3000. Restarts the server when it passes `HELM_DEV_MAX_GB` (default 5, `0` = off) |
 | `npm run dev:stop-idle` | Lists `next dev` servers idle for 2 hours; `-- --apply` stops them. No cron |
 | `npm run release:status` | What production serves versus `main`. `--strict` (alias `--check`) exits 1 on drift |
 | `npm run knowledge:context` | Builds a context pack for a task and prints the path of its per-run file |
