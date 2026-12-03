@@ -556,13 +556,13 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P006-007 500 `button` "Everyone Whole team schedule" (button, onClick)
 - CTL-P006-008 515 `button` "{name} {year}" (button, onClick)
 - CTL-P006-009 529 `Button` "Done" (button, onClick)
-- CTL-P006-010 1287 `button` "{main}{ {year}|}. Jump to a da…" (button, onClick)
-- CTL-P006-011 1320 `Button` "Today" (button, onClick)
-- CTL-P006-012 1327 `IconButton` "More" (button)
-- CTL-P006-013 1330 `Button` "New event" (button, onClick)
-- CTL-P006-014 1341 `IconButton` "Previous {month|view}" (button, onClick)
-- CTL-P006-015 1342 `IconButton` "Next {month|view}" (button, onClick)
-- CTL-P006-016 1359 `Button` "{heading} · {count}" (button, onClick)
+- CTL-P006-010 1294 `button` "{main}{ {year}|}. Jump to a da…" (button, onClick)
+- CTL-P006-011 1327 `Button` "Today" (button, onClick)
+- CTL-P006-012 1334 `IconButton` "More" (button)
+- CTL-P006-013 1337 `Button` "New event" (button, onClick)
+- CTL-P006-014 1348 `IconButton` "Previous {month|view}" (button, onClick)
+- CTL-P006-015 1349 `IconButton` "Next {month|view}" (button, onClick)
+- CTL-P006-016 1366 `Button` "{heading} · {count}" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/CalendarFirstRun.tsx`
 

@@ -3278,8 +3278,28 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
     padding: 0;
     list-style: none;
   }
-  /* L6 on the phone: the saved day's agenda takes the same wash as a desk cell, at once, then fades on the reveal beat.
-     Opacity on a layer behind the rows only. */
+  /* L6 on the phone (MO-9 B): the saved event's own row takes the wash a desk cell takes, at once, then it fades on the
+     reveal beat; when that row is not in the list, the day's whole agenda takes it (Calendar.tsx washTargets). Opacity on
+     a layer behind the row only; the row's top seam stays drawn. */
+  .ch-calm-agenda > li {
+    position: relative;
+    isolation: isolate;
+  }
+  .ch-calm-agenda > li::before {
+    content: '';
+    position: absolute;
+    inset: var(--ch-hairline-w) 0 0;
+    z-index: -1;
+    border-radius: var(--ch-radius-sm);
+    background: var(--ch-bg-selected);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+  }
+  .ch-calm-agenda > li[data-ch-saved]::before {
+    opacity: 1;
+    transition: none;
+  }
   .ch-calm-agenda::before {
     content: '';
     position: absolute;

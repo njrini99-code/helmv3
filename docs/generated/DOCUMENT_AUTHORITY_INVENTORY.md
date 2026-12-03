@@ -1426,6 +1426,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-home-reads-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-motion-lane3.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-skeletons-home.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P002-home/changes/2026-12-03-team-average-roll.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P003-roster/DESIGN.md` | current | - | - | - | - |
@@ -1761,6 +1762,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P006-calendar/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-classes-under-events.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-phone-saved-wash.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-screen-reads-b-calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-skeletons-calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/CHANGELOG.md` | current | - | - | yes | 1 |
