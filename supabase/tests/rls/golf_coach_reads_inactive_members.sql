@@ -9,11 +9,14 @@
 -- Change 3 (owner decision 2026-12-02): a coach reads a member's rounds logged with no team. P2 (inactive on TA) also has a
 -- no-team round (6506) and a round on team TC (6507), which neither CA nor CB coaches; P1 (active) has a no-team round
 -- (6508); P4 (removed) has a no-team round (6509). Rounds 6506 and 6507 each have one hole.
+--
+-- Round scope (Codex review on #2719, fixed 2026-12-03): P2 has moved on and is ACTIVE on TC, which CA does not coach. P2's
+-- stats rows for the no-team round (6506) and the TC round (6507) exist; CA reads the first and never the second.
 
 BEGIN;
 \ir _helpers.sql
 
-SELECT plan(25);
+SELECT plan(28);
 
 SET LOCAL session_replication_role = replica;
 DO $$
@@ -63,7 +66,8 @@ BEGIN
     ('00000000-0000-0000-0000-0000000c6402', '00000000-0000-0000-0000-0000000c6201', 'inactive'),
     ('00000000-0000-0000-0000-0000000c6403', '00000000-0000-0000-0000-0000000c6201', 'pending'),
     ('00000000-0000-0000-0000-0000000c6404', '00000000-0000-0000-0000-0000000c6201', 'removed'),
-    ('00000000-0000-0000-0000-0000000c6405', '00000000-0000-0000-0000-0000000c6202', 'active');
+    ('00000000-0000-0000-0000-0000000c6405', '00000000-0000-0000-0000-0000000c6202', 'active'),
+    ('00000000-0000-0000-0000-0000000c6402', '00000000-0000-0000-0000-0000000c6203', 'active');
   INSERT INTO public.golf_rounds (id, player_id, team_id, round_date, status, round_type) VALUES
     ('00000000-0000-0000-0000-0000000c6501', '00000000-0000-0000-0000-0000000c6401', '00000000-0000-0000-0000-0000000c6201', CURRENT_DATE, 'completed', 'tournament'),
     ('00000000-0000-0000-0000-0000000c6502', '00000000-0000-0000-0000-0000000c6402', '00000000-0000-0000-0000-0000000c6201', CURRENT_DATE, 'completed', 'tournament'),
@@ -82,7 +86,9 @@ BEGIN
     ('00000000-0000-0000-0000-0000000c6602', '00000000-0000-0000-0000-0000000c6502', '00000000-0000-0000-0000-0000000c6402', 11, 30),
     ('00000000-0000-0000-0000-0000000c6603', '00000000-0000-0000-0000-0000000c6503', '00000000-0000-0000-0000-0000000c6403', 12, 29),
     ('00000000-0000-0000-0000-0000000c6604', '00000000-0000-0000-0000-0000000c6504', '00000000-0000-0000-0000-0000000c6404', 13, 28),
-    ('00000000-0000-0000-0000-0000000c6605', '00000000-0000-0000-0000-0000000c6505', '00000000-0000-0000-0000-0000000c6405', 14, 27);
+    ('00000000-0000-0000-0000-0000000c6605', '00000000-0000-0000-0000-0000000c6505', '00000000-0000-0000-0000-0000000c6405', 14, 27),
+    ('00000000-0000-0000-0000-0000000c6606', '00000000-0000-0000-0000-0000000c6506', '00000000-0000-0000-0000-0000000c6402', 9, 33),
+    ('00000000-0000-0000-0000-0000000c6607', '00000000-0000-0000-0000-0000000c6507', '00000000-0000-0000-0000-0000000c6402', 15, 26);
 END $$;
 SET LOCAL session_replication_role = origin;
 
@@ -91,6 +97,10 @@ SELECT ok(
   EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_round_stats_cache'
     AND policyname = 'Coaches can view team round stats' AND cmd = 'SELECT' AND position('inactive' IN qual) > 0),
   'the coach round-stats SELECT policy reads inactive members');
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_round_stats_cache'
+    AND policyname = 'Coaches can view team round stats' AND cmd = 'SELECT' AND position('golf_readable_round_ids' IN qual) > 0),
+  'the inactive branch is limited to rounds the coach can read');
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'golf_round_stats_cache'
     AND policyname = 'Coaches can manage round stats cache' AND cmd = 'ALL' AND position('inactive' IN qual) = 0),
@@ -116,6 +126,8 @@ SELECT is((SELECT count(*)::int FROM public.golf_round_stats_cache WHERE round_i
 SELECT is((SELECT count(*)::int FROM public.golf_round_stats_cache WHERE round_id = '00000000-0000-0000-0000-0000000c6503'), 0, 'coach does not read a pending member''s stats row');
 SELECT is((SELECT count(*)::int FROM public.golf_round_stats_cache WHERE round_id = '00000000-0000-0000-0000-0000000c6504'), 0, 'coach does not read a removed member''s stats row');
 SELECT is((SELECT count(*)::int FROM public.golf_round_stats_cache WHERE round_id = '00000000-0000-0000-0000-0000000c6505'), 0, 'coach does not read another team''s stats row');
+SELECT is((SELECT count(*)::int FROM public.golf_round_stats_cache WHERE round_id = '00000000-0000-0000-0000-0000000c6506'), 1, 'coach reads an inactive member''s stats row for their no-team round');
+SELECT is((SELECT count(*)::int FROM public.golf_round_stats_cache WHERE round_id = '00000000-0000-0000-0000-0000000c6507'), 0, 'coach does not read a moved-on inactive member''s stats row for a round on their new team');
 -- Change 3: no-team rounds of members
 SELECT is((SELECT count(*)::int FROM public.golf_rounds WHERE id = '00000000-0000-0000-0000-0000000c6506'), 1, 'coach reads an inactive member''s no-team round');
 SELECT is((SELECT count(*)::int FROM public.golf_holes WHERE round_id = '00000000-0000-0000-0000-0000000c6506'), 1, 'coach reads the holes of an inactive member''s no-team round');

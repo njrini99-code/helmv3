@@ -11099,6 +11099,24 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/stats/StatsBentoSkeleton.tsx",
+      "group": "screens",
+      "exports": [
+        "StatsPlayerBentoSkeleton",
+        "StatsTeamBentoSkeleton"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/practice.css",
+        "src/clubhouse/styles/shell.css",
+        "src/clubhouse/styles/stats-redesign.css",
+        "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/ui.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/stats/StatsDetailScreen.tsx",
       "group": "screens",
       "exports": [
