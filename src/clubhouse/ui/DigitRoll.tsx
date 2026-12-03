@@ -63,7 +63,8 @@ export function DigitRoll({ value, still = false, className }: DigitRollProps) {
     }
   }, [seq, reduced, still]);
 
-  const cls = className ? `ch-digitroll ${className}` : 'ch-digitroll';
+  // Tabular figures from the shared primitive (CONS-39), so every column is the same width.
+  const cls = className ? `ch-digitroll ch-num ${className}` : 'ch-digitroll ch-num';
   if (!columns) {
     return (
       <span ref={root} className={cls}>

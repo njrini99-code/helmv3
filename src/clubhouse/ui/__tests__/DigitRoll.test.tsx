@@ -113,9 +113,11 @@ describe('DigitRoll', () => {
     }
   });
 
-  it('its styles live in motion.css on tabular numbers, and nothing there animates a layout property', () => {
+  it('its styles live in motion.css, its figures are tabular through .ch-num, and nothing animates a layout property', () => {
+    const { container } = render(<DigitRoll value="8" />);
+    expect(container.querySelector('.ch-digitroll')!.classList.contains('ch-num')).toBe(true);
     const css = readFileSync(join(process.cwd(), 'src/clubhouse/styles/motion.css'), 'utf8');
-    expect(css).toMatch(/\.ch-digitroll \{\s*font-variant-numeric: tabular-nums;/);
+    expect(css).toMatch(/\.ch-digitroll \{\s*white-space: nowrap;/);
     expect(css).toMatch(/\.ch-digitroll__cell \{[^}]*clip-path: inset\(0\);/);
     const src = readFileSync(join(process.cwd(), 'src/clubhouse/ui/DigitRoll.tsx'), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')

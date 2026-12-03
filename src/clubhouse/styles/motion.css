@@ -166,9 +166,8 @@
 /* A named hero figure's digit roll (ui/DigitRoll.tsx; .claude/rules/clubhouse.md, "Earned change"). Each digit that
    changed after mount is a column of ten, clipped to one line, that DigitRoll moves on transform over the release beat
    on the iOS curve. The hidden ghost digit gives the cell its width and the line its baseline, so the figure never
-   shifts. Tabular numbers keep every column the same width. */
+   shifts. Its root carries .ch-num, so tabular numbers keep every column the same width. */
 .ch-digitroll {
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .ch-digitroll__cell {

@@ -47,3 +47,21 @@ Held items:     none
 Owner, 3 Dec 2026: "Apple quality. Smooth and buttery… intentional and alive."
 Motion audit `~/helm-audit-runs/2026-12-03-motion-audit/REPORT.md` (S1, F4, B1, B3,
 section 8).
+
+### Follow-ups for the other lanes (the doctrine above now states them)
+
+- Lane 2 (shell): tap-Back pop over `CH_POP_BACK_MS` / `--ch-dur-pop-back`;
+  `lib/nav-motion.ts` desk-history fallback `'ease-in'` to ease-out; the bell's
+  reversal pop the interruption probe reports; brand entrance once per launch, at
+  most 1.2 s, off `--ch-ease-io` and the overshoot; no haptic on the offline
+  banner; pull to refresh to `press` at its trigger (that changes
+  `motion-approved.test.tsx`'s CH-1909 medium-haptic case, a Lane 1 file: assign it).
+- Lane 3 (data): HoleMotion only on a real new event; `flyDraftHome` within
+  520 ms of the tap; `BestCard` "Best score"; the widgets build on
+  `useChangedValue`, `DigitRoll`, `.ch-pulse` and `ch-check-ink`.
+- Lane 4 (lists): `Menu` select-per-row, the calendar editor's `warning` that
+  should be `error`, `ScoreEntry`'s missing `success`.
+- Lane 5 (desktop): the palette over `CH_PALETTE_MS` / `--ch-dur-palette`.
+- The e2e motion judge's token set (`e2e/clubhouse-gate/motion.ts` VOCABULARY)
+  knows only the six beats: a 312 ms pop, a 100 ms palette or a 390 ms pulse
+  seen on a gate screen would read as off-token until it learns them.
