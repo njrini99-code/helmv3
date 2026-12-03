@@ -3,6 +3,7 @@ import { appendFile, mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { GATE_SCREENS } from './clubhouse-gate/screens';
 import { MOTION_KNOWN } from './clubhouse-gate/motion-known';
+import { INTERRUPT_SAMPLER, judgeInterrupt, type InterruptRow } from './clubhouse-gate/interrupt';
 import { judgeIdle, judgeMotion, motionTokens, type IdleRow, type MotionRow } from './clubhouse-gate/motion';
 
 /**
@@ -20,6 +21,8 @@ import { judgeIdle, judgeMotion, motionTokens, type IdleRow, type MotionRow } fr
  *                the working dots run only while work runs).
  * Then every popup kind is opened on the popup lab (sheets, the modal, the action sheet: the motion people see most) and
  * what its opening animates is judged the same way, without the first-paint rule.
+ * Last, the interruption probe (motion audit 2026-12-03, B3): the bell's drop and a sheet are reversed mid-flight, and
+ * their offset, sampled every frame, must turn from where it is: no pop and no teleport (clubhouse-gate/interrupt.ts).
  * A screen's known breaks are in `clubhouse-gate/motion-known.ts`; a new one fails, and the list only shrinks.
  * It cannot judge smoothness or feel: that is tier D (`helm-safari-performance`).
  *
@@ -219,3 +222,44 @@ for (const reduced of [false, true]) {
     }
   });
 }
+
+// B3 (motion audit 2026-12-03): every motion can be caught mid-flight and sent back without a jump. The bell's drop is
+// toggled shut 150 ms into opening, and a sheet is sent back with Escape 120 ms into rising; their vertical offset is
+// sampled every frame and judged by judgeInterrupt (a pop as it turns, or a teleport, fails). Motion on only: under
+// Reduce Motion both are fades with nothing to reverse.
+test.describe('interrupt', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  async function trace(page: Page, selector: string, first: () => Promise<void>, second: () => Promise<void>, at: number): Promise<InterruptRow[]> {
+    await page.evaluate(INTERRUPT_SAMPLER);
+    const rows = page.evaluate(([sel, ms]) => (window as unknown as { __chTrace: (s: string, m: number) => Promise<InterruptRow[]> }).__chTrace(sel as string, ms as number), [selector, 1100] as const);
+    await first();
+    await page.waitForTimeout(at);
+    await second();
+    return rows;
+  }
+
+  test('INTERRUPT the bell reversed 150 ms into opening @motion', async ({ page }) => {
+    const response = await page.goto('/clubhouse-preview/home');
+    expect(response?.status(), 'home fixture did not render').toBe(200);
+    await page.locator('.ch-root[data-hydrated]').first().waitFor({ state: 'attached', timeout: 30_000 }).catch(() => {});
+    const bell = page.locator('button[aria-label^="Notifications"]').first();
+    if (!(await bell.count())) test.skip(true, 'the home fixture has no bell');
+    await page.waitForTimeout(1500);
+    const rows = await trace(page, '.ch-bst', () => bell.click(), () => bell.click(), 150);
+    if (process.env.CH_MOTION_REPORT) await appendFile(process.env.CH_MOTION_REPORT, `${JSON.stringify({ screen: 'interrupt-bell', rows })}\n`);
+    expect(rows.filter(([, y]) => typeof y === 'number').length, 'the bell drop was never sampled').toBeGreaterThan(5);
+    expect(judgeInterrupt(rows, 'bell')).toEqual([]);
+  });
+
+  test('INTERRUPT the phone modal sheet sent back 120 ms into rising @motion', async ({ page }) => {
+    const response = await page.goto('/clubhouse-preview/popup-lab');
+    expect(response?.status(), 'popup lab did not render').toBe(200);
+    await expect(page.locator('.ch-popup-lab')).toHaveAttribute('data-ready', 'true');
+    await page.waitForTimeout(300);
+    const rows = await trace(page, 'dialog[open] .ch-modal__panel', () => page.getByRole('button', { name: 'Modal', exact: true }).click(), () => page.keyboard.press('Escape'), 120);
+    if (process.env.CH_MOTION_REPORT) await appendFile(process.env.CH_MOTION_REPORT, `${JSON.stringify({ screen: 'interrupt-sheet', rows })}\n`);
+    expect(rows.filter(([, y]) => typeof y === 'number').length, 'the sheet panel was never sampled').toBeGreaterThan(5);
+    expect(judgeInterrupt(rows, 'sheet')).toEqual([]);
+  });
+});
