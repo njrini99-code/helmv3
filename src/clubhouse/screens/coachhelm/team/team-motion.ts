@@ -48,7 +48,7 @@ export function useRowFlip(root: RefObject<HTMLElement | null>, key: string): vo
   }, [key]);
 }
 
-/** M-TEAM-10, 12, 16: content rises 6pt and fades over 300ms; a fade alone under Reduce Motion. Not on first paint, and only in answer to a person's choice. */
+/** M-TEAM-10, 12, 16: content rises 6pt and fades over 280ms (the release beat); a fade alone under Reduce Motion. Not on first paint, and only in answer to a person's choice. */
 export function useContentIn(root: RefObject<HTMLElement | null>, key: string, selector: string): void {
   const reduced = useChReducedMotion();
   const first = useRef(true);

@@ -1,5 +1,6 @@
 import { roundShares } from '../../lib/shares';
 import { ArrowDownRight, ArrowUpRight, Flag } from 'lucide-react';
+import { Settle } from './settle';
 import type { ReactNode } from 'react';
 import type { ChSgChange } from '../../data/stats-common';
 import type { ChGauge } from '../../data/stats-team';
@@ -125,11 +126,12 @@ export function SgChangeChip({ change, code, subject }: { change: ChSgChange; co
   return (
     <span className="ch-sgchg">
       {d != null && (
-        <span className={`ch-delta ch-num ${deltaClass(tone)}`}>
+        // W3: the chip settles into place when the change it shows changes after mount (settle.tsx); first paint is still.
+        <Settle className={`ch-delta ch-num ${deltaClass(tone)}`} said={`${formatSigned(d)}|${tone}`} direction={tone === '' ? 'flat' : d > 0 ? 'up' : 'down'}>
           {/* No glyph for no clear change: a dash beside a signed number read as "— −1.3"; the words say it. */}
           {tone !== '' && <Icon icon={d > 0 ? ArrowUpRight : ArrowDownRight} size={12} />}
           {formatSigned(d)}
-        </span>
+        </Settle>
       )}
       {said && <span data-ch-code={d == null ? code : undefined}>{said}</span>}
     </span>

@@ -649,7 +649,7 @@ export function RoundReview({
         </div>
       </header>
 
-      {hasCard(r) && <RoundCard review={r} phone={phone} just={justSubmitted} settle={justSubmitted && !reduced} />}
+      {hasCard(r) && <RoundCard review={r} phone={phone} just={justSubmitted} />}
 
       {/* W47 (12 Nov): with the card drawn, these five were the card's own Out, In and Total cells told a third time (after
           the hero and the card's head), and what else they could say the zones below already do (the distribution, the

@@ -5016,20 +5016,6 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
     color: var(--ch-score-under);
   }
 }
-/* Both Homes' bars: drawn in place under Reduce Motion and with Animations off. */
-@media (prefers-reduced-motion: reduce) {
-  .ch-hm[data-ch-crh='on'] .ch-hm-legs__bar > i,
-  .ch-h-main[data-ch-crh='on'] .ch-hm-legs__bar > i {
-    animation: none;
-  }
-}
-[data-motion='off'] .ch-hm[data-ch-crh='on'] .ch-hm-legs__bar > i,
-[data-motion='off'] .ch-h-main[data-ch-crh='on'] .ch-hm-legs__bar > i {
-  animation: none;
-}
-[data-motion='off'] .ch-hm[data-ch-crh='on'] .ch-hm-legs__bar > i {
-  animation: none;
-}
 
 /* Coach Home, desktop (06 §11.4): a hero card over the flat canvas; desktop type is fixed. */
 @media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) {

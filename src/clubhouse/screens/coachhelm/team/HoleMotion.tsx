@@ -9,27 +9,10 @@ import { stationRadius, type HoleGeometry } from './hole-geometry';
 import { FLIGHT_MS, holeFlight, LAND_FADE_MS, LAND_HOLD_MS, RIPPLE_MS, TRAIL } from './hole-flight';
 
 const EASE = 'cubic-bezier(.22,1,.36,1)';
-const FLOWN = 'ch:team:htb-flown';
 /** How much of the hole must be on screen before the ball leaves. */
 const IN_VIEW = 0.85;
 /** The ball, r 4.2 in the drawing. */
 const BALL = 8.4;
-
-function flown(): boolean {
-  try {
-    return window.sessionStorage.getItem(FLOWN) === '1';
-  } catch {
-    // Storage blocked: the hole flies, as on a first visit.
-    return false;
-  }
-}
-function markFlown(): void {
-  try {
-    window.sessionStorage.setItem(FLOWN, '1');
-  } catch {
-    // Storage blocked: it flies again on the next visit, no worse.
-  }
-}
 
 const toneOf = (v: number | null): string => {
   const t = changeTone(v, false);
@@ -40,8 +23,11 @@ const toneOf = (v: number | null): string => {
  * What moves on the hole, kept off the drawing: a layer of plain boxes over the SVG, so every frame is a transform or an opacity
  * on its own compositor layer and the SVG is never repainted (WebKit doesn't composite SVG children).
  *
- * The arrival (M-TEAM-01 to 04), once a session, when the hole is on screen: the ball flies tee to green on the hole's own line with a short trail, each station
- * rings once as the ball passes, and the ball rests on the flag and fades. The hole under it is already complete; nothing waits on it.
+ * The flight (M-TEAM-01 to 04), the Team board's named exception (`.claude/rules/clubhouse.md`, the fifth; motion audit 2026-12-03,
+ * decision 4): it plays only on a real new event, `event` rising after mount (new rounds moving the stations' figures while the
+ * board is open), never on an arrival or a revisit. With the hole on screen, the ball flies tee to green on the hole's own line
+ * with a short trail, each station rings once as the ball passes, and the ball rests on the flag and fades. The hole under it is
+ * already complete; nothing waits on it. Nothing a tap starts runs past 550 ms: a choice mid-flight fades it out on the quick beat.
  * It never takes a tap (the layer has no pointer events): choosing a station mid-flight, a resize, or the tab going away fades it out
  * where it is. Reduce Motion and Animations off: it is never drawn.
  *
@@ -50,12 +36,13 @@ const toneOf = (v: number | null): string => {
 export function HoleMotion({
   hole,
   stations,
-  arrive,
+  event,
   picks,
 }: {
   hole: HoleGeometry;
   stations: ChTeamBoardData['stations'];
-  arrive: boolean;
+  /** 0 on first paint; each real new event after mount raises it, and the ball flies once for it. */
+  event: number;
   /** How many times the coach has chosen a station here (a station restored from the last visit is not a choice): a choice
    *  made mid-flight stops the ball. */
   picks: number;
@@ -67,7 +54,7 @@ export function HoleMotion({
 
   useEffect(() => {
     const el = box.current;
-    if (!arrive || reduced || !el || flown()) return;
+    if (!event || reduced || !el) return;
     let live = true;
     let timer = 0;
     let seen: IntersectionObserver | null = null;
@@ -76,7 +63,6 @@ export function HoleMotion({
       timer = window.setTimeout(() => {
         if (!live || document.visibilityState === 'hidden') return;
         seen?.disconnect();
-        markFlown();
         setFlying(true);
       }, 250);
     };
@@ -99,7 +85,7 @@ export function HoleMotion({
       seen?.disconnect();
       window.clearTimeout(timer);
     };
-  }, [arrive, reduced]);
+  }, [event, reduced]);
 
   const stop = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {

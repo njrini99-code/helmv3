@@ -24,8 +24,8 @@ afterEach(() => {
   delete (Element.prototype as unknown as { animate?: unknown }).animate;
 });
 
-/** The keyframes of the calls that play (the 1 ms hold at opacity 0 is not one). */
-const plays = () => animate.mock.calls.filter(([, o]) => (o as KeyframeAnimationOptions).duration !== 1).map(([k, o]) => ({ k, o: o as KeyframeAnimationOptions }));
+/** The keyframes of the calls that play. */
+const plays = () => animate.mock.calls.map(([k, o]) => ({ k, o: o as KeyframeAnimationOptions }));
 
 describe('RecordChips (P-7 4.5.1)', () => {
   it('is a labelled list of at most two plain-text chips, the glyph hidden', () => {
@@ -76,19 +76,22 @@ describe('W13: the records moment on the round just posted', () => {
     expect(animate.mock.calls.length).toBe(n);
   });
 
-  it('waits for the pushed review to land before it plays', () => {
+  it('waits for the pushed review to land before it plays', async () => {
     const page = document.createElement('div');
     page.setAttribute('data-ch-arriving', '');
     document.body.appendChild(page);
-    render(<RecordChips marks={[SEASON]} earned />, { container: page });
+    const { container } = render(<RecordChips marks={[SEASON]} earned />, { container: page });
+    const chip = container.querySelector<HTMLElement>('.ch-rv-rec__chip')!;
     expect(plays()).toHaveLength(0);
-    return act(async () => {
+    // Held hidden (an inline style, not an animation) until the page lands, then handed to the fade.
+    expect(chip.style.opacity).toBe('0');
+    await act(async () => {
       page.removeAttribute('data-ch-arriving');
       await Promise.resolve();
-    }).then(() => {
-      expect(plays().length).toBeGreaterThan(0);
-      page.remove();
     });
+    expect(plays().length).toBeGreaterThan(0);
+    expect(chip.style.opacity).toBe('');
+    page.remove();
   });
 
   it('under Reduce Motion the chips are simply there', () => {

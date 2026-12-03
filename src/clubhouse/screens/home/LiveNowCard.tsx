@@ -10,6 +10,7 @@ import type { LiveScope } from '../../live/scope';
 import { LiveAnnouncer } from '../../live/LiveAnnouncer';
 import { PlayerLane } from '../../live/PlayerLane';
 import { useLiveRounds } from '../../live/use-live-rounds';
+import { useChangedValue } from '../../lib/changed-value';
 import { useChReducedMotion } from '../../lib/reduced-motion';
 import { useChClock } from '../../lib/use-clock';
 import { useNow } from '../../lib/use-now';
@@ -57,6 +58,11 @@ export function LiveNowCard({
   const now = frozenNow ?? ticking?.getTime() ?? null;
   const hours = useChClock();
   const reduced = useChReducedMotion();
+  // W6 (motion audit 2026-12-03; `.claude/rules/clubhouse.md`, "Earned change"): a new score posting pulses the header's live
+  // dot 2 to 3 times, then it rests. Keyed on the feed's change counter, which only rises when a hole gets a new score, never
+  // on a poll that brought nothing; a lane leaving the map is no new score.
+  const beat = Math.max(0, ...[...live.changes.values()].map((c) => c.n));
+  const { seq: pulse } = useChangedValue(beat, { equals: (was, next) => next <= was });
 
   const { live: out, finished } = homeLanes(live.lanes, now ?? Date.now());
   const events = live.snapshot.events;
@@ -78,16 +84,22 @@ export function LiveNowCard({
             ? { title: LIVE_COPY.finishedTitle(finished.length), titleCode: 'CH-16602' }
             : { title: LIVE_COPY.bandTitle, titleCode: 'CH-16630' };
   const selected = live.lanes.find((l) => l.roundId === open) ?? null;
+  // How fresh the card is, in words that change once a minute (never a per-second ticker): the newest lane heard. Waits for
+  // the clock, which is null on the server and the first paint (the reader's own time).
+  const heard = out.length ? Math.max(...out.map((l) => Date.parse(l.heardAt)).filter(Number.isFinite)) : null;
+  const fresh = now != null && heard != null && Number.isFinite(heard) ? updatedWords(now - heard) : null;
   const more = variant === 'qualifier' ? out.length : out.length + finished.length;
   const href = variant === 'qualifier' && scope?.qualifierId ? `${LIVE_ROUTE}?qualifier=${scope.qualifierId}` : LIVE_ROUTE;
 
   return (
     <section className="ch-lv-card" aria-labelledby="ch-lv-home-title" data-density={phone ? 'phone' : 'desk'}>
       <header className="ch-lv-card__head">
-        {out.length > 0 && !problem && <span className="ch-lv-dot" aria-hidden="true" />}
+        {/* A new key per new score restarts the pulse; .ch-pulse stops by itself and is still under Reduce Motion. */}
+        {out.length > 0 && !problem && <span key={pulse} className={'ch-lv-dot' + (pulse > 0 ? ' ch-pulse' : '')} aria-hidden="true" />}
         <h2 id="ch-lv-home-title" data-ch-code={titleCode}>
           {title}
         </h2>
+        {fresh && !problem && <span className="ch-lv-sub ch-num">{fresh}</span>}
         {problem && (
           <span className="ch-lv-card__problem" role="status" data-ch-code={problem.code}>
             {problem.text}
@@ -126,4 +138,12 @@ export function LiveNowCard({
       <PlayerLiveSheet lane={selected} moments={live.moments} now={now} coach hours={hours} onClose={() => setOpen(null)} />
     </section>
   );
+}
+
+/** "Updated just now", "Updated 4 min ago", "Updated 2 h ago": how long since the newest lane was heard, to the minute. */
+export function updatedWords(ms: number): string {
+  const min = Math.max(0, Math.floor(ms / 60_000));
+  if (min < 1) return 'Updated just now';
+  if (min < 60) return `Updated ${min} min ago`;
+  return `Updated ${Math.floor(min / 60)} h ago`;
 }

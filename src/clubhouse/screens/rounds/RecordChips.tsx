@@ -37,13 +37,14 @@ export function RecordChips({ marks, pending = false, earned = false }: { marks:
     const runs: Animation[] = [];
     const chips = [...el.querySelectorAll<HTMLElement>('.ch-rv-rec__chip')];
     const glyphs = [...el.querySelectorAll<HTMLElement>('.ch-rv-rec__g')];
-    // Held at the start until it plays, so nothing flashes in at full strength first.
-    for (const c of chips) runs.push(c.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards' }));
+    // Held at the start until it plays (set before the first paint), so nothing flashes in at full strength first.
+    for (const c of chips) c.style.opacity = '0';
+    const release = () => chips.forEach((c) => c.style.removeProperty('opacity'));
     let started = false;
     const play = () => {
       if (started) return;
       started = true;
-      for (const r of runs.splice(0)) r.cancel();
+      release();
       for (const c of chips) runs.push(c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CH_DUR_MS.quick, easing: EASE_OUT_CSS }));
       for (const g of glyphs) runs.push(g.animate([{ transform: 'scale(0.8)' }, { transform: 'none' }], { duration: CH_DUR_MS.release, easing: CH_EASE_IOS_CSS }));
     };
@@ -68,6 +69,7 @@ export function RecordChips({ marks, pending = false, earned = false }: { marks:
     return () => {
       window.clearTimeout(backstop);
       watch.disconnect();
+      release();
       runs.forEach((r) => r.cancel());
     };
   }, [shown, earned, reduced]);
