@@ -980,8 +980,13 @@ html[data-fw-theme='dark'] .ch-ak-push .ch-btn--primary[data-ch-pressed]:not(:di
 .ch-ak-notice .t { margin: 0; font: var(--ch-type-subhead); font-weight: var(--ch-fw-500); color: var(--ch-text-primary); letter-spacing: var(--ch-track-15); }
 .ch-ak-notice .s { margin: 0; font: var(--ch-type-detail); font-weight: var(--ch-fw-400); color: var(--ch-text-secondary); }
 .ch-ak-notice > .ch-btn { flex: none; }
-.ch-ak-th.ch-th--phone .ch-ak-notice { flex-wrap: wrap; }
-.ch-ak-th.ch-th--phone .ch-ak-notice > .ch-btn { margin-left: calc(var(--ch-space-8) + var(--ch-space-1)); }
+/* C3 (audit 2026-12-02, finding 3): the sentence keeps the whole width of the turn and its one key sits under it, never beside
+   it, where a long sentence was squeezed into a column of about 150px. The key lines up with the sentence, past the mark. */
+.ch-ak-notice { flex-wrap: wrap; }
+.ch-ak-notice > .ch-btn { margin-left: calc(var(--ch-space-8) + var(--ch-space-1)); }
+.ch-ak-notice.is-stopped > .ch-btn { margin-left: 0; }
+.ch-ak-notice > .tx { flex-basis: calc(100% - var(--ch-space-8) - var(--ch-space-1)); }
+.ch-ak-notice.is-stopped > .tx { flex-basis: 100%; }
 
 /* The Latest key: over the composer, at the column's right edge, where it covers line ends and not the words being read. Its
    dot says the answer is still being written below. */

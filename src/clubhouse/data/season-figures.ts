@@ -4,9 +4,9 @@ import { getValidTimezone } from '@/lib/calendar/timezone';
 import { chLogServer } from '../lib/track-server';
 import { figureSetOver, figureWindowLabel, figureWindowRounds, type ChFigureSet } from './figure-window';
 import { holeRounds } from './round-scope';
-import { loadSeasonRounds, seasonStartDate } from './season';
+import { seasonStartDate } from './season';
 import { SEASON_FIGURE_SPEC, seasonSgByCategory, type ChSgByCategory } from './season-figures-shape';
-import { loadRoundCache } from './stats-common';
+import { loadRoundCache, loadSgRounds } from './stats-common';
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -37,7 +37,8 @@ export async function loadPlayerSeasonFigures(sb: Supabase, playerId: string, op
 
 async function readSeasonFigures(sb: Supabase, playerId: string, opts: { zone: string; surface: string; now?: Date }): Promise<ChSeasonFigures> {
   const spec = SEASON_FIGURE_SPEC(opts.zone, opts.now);
-  const loaded = await loadSeasonRounds(sb, [playerId], { surface: opts.surface, since: seasonStartDate(opts.now ?? new Date(), opts.zone) });
+  // Strokes gained follows the one estimate policy (stats-sg-mix.ts, S2), applied as the rounds load.
+  const loaded = await loadSgRounds(sb, [playerId], { surface: opts.surface, since: seasonStartDate(opts.now ?? new Date(), opts.zone) });
   if (loaded.error) return { status: 'failed' };
   const window = figureWindowRounds(
     loaded.rounds.filter((r) => r.player_id === playerId),
@@ -81,7 +82,7 @@ export async function loadPlayerSeasonSg(sb: Supabase, playerId: string, opts: {
   try {
     const now = opts.now ?? new Date();
     const floor = seasonStartDate(new Date(now.getTime() - 36 * 3_600_000), 'UTC');
-    const [zone, loaded] = await Promise.all([loadPlayerTeamZone(sb, playerId, opts.surface), loadSeasonRounds(sb, [playerId], { surface: opts.surface, since: floor })]);
+    const [zone, loaded] = await Promise.all([loadPlayerTeamZone(sb, playerId, opts.surface), loadSgRounds(sb, [playerId], { surface: opts.surface, since: floor })]);
     if (loaded.error) return null;
     return seasonSgByCategory(
       loaded.rounds.filter((r) => r.player_id === playerId),

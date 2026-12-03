@@ -644,7 +644,7 @@ BEGIN
                     WHEN pen_dist_yards<=50 THEN 'around_green'
                     ELSE 'approach' END
              WHEN shot_type='putting' THEN 'putting'
-             WHEN shot_type='tee' THEN 'off_tee'
+             WHEN shot_type='tee' THEN (CASE WHEN par=3 THEN 'approach' ELSE 'off_tee' END)
              WHEN shot_type='around_green' THEN 'around_green'
              ELSE 'approach' END AS category,
       CASE WHEN is_penalty THEN 0 ELSE sg_expected_strokes(lie_before_norm,dist_before_yards,v_scale) END AS exp_before,
@@ -4355,11 +4355,11 @@ CREATE OR REPLACE FUNCTION "public"."get_player_stats_summary"("p_player_id" "uu
     AS $$
 BEGIN
   -- Parameter is genuine (a coach reads a player's summary), so it is gated
-  -- rather than ignored (#1268).
+  -- rather than ignored (#1268). Teammates are not admitted (owner decision
+  -- Q6, 2026-12-02: a teammate sees score and rank only).
   IF NOT (
        p_player_id IN (SELECT gp.id FROM golf_players gp WHERE gp.user_id = (SELECT auth.uid()))
     OR public.user_is_coach_of_golf_player(p_player_id)
-    OR public.user_is_teammate_of_golf_player(p_player_id)
   ) THEN
     RAISE EXCEPTION 'not authorized' USING ERRCODE = '42501';
   END IF;
@@ -5584,6 +5584,64 @@ ALTER FUNCTION "public"."golf_round_is_score_countable"("p_status" "text", "p_ho
 
 COMMENT ON FUNCTION "public"."golf_round_is_score_countable"("p_status" "text", "p_holes_played" integer, "p_total_score" integer, "p_front_nine" integer, "p_back_nine" integer, "p_total_putts" integer, "p_strokes_gained_total" numeric) IS 'Q-128 (2026-10-01). The DB copy of isScoreCountable (src/lib/golf/round-score-countable.ts): golf_round_is_countable, or an 18-hole round posted as a total only (completed, plausible total, SG not above +15). Used by the SCORE figures; hole figures keep golf_round_is_countable. Keep the two in step; supabase/tests/rls/golf_round_is_countable.sql pins the shared cases.';
 
+CREATE OR REPLACE FUNCTION "public"."golf_qualifier_board_rounds"("p_qualifier_ids" "uuid"[])
+RETURNS TABLE (
+  id uuid,
+  qualifier_id uuid,
+  player_id uuid,
+  qualifier_round_number integer,
+  total_score integer,
+  score_to_par integer,
+  round_date date,
+  course_name text,
+  holes_played integer,
+  status text,
+  created_at timestamptz
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+#variable_conflict use_column
+BEGIN
+  IF p_qualifier_ids IS NULL OR cardinality(p_qualifier_ids) = 0 THEN
+    RETURN;
+  END IF;
+  IF cardinality(p_qualifier_ids) > 200 THEN
+    RAISE EXCEPTION 'golf_qualifier_board_rounds: at most 200 qualifier ids per call'
+      USING ERRCODE = '22023';
+  END IF;
+
+  RETURN QUERY
+  SELECT gr.id, gr.qualifier_id, gr.player_id, gr.qualifier_round_number,
+         gr.total_score, gr.score_to_par, gr.round_date, gr.course_name,
+         gr.holes_played, gr.status, gr.created_at
+  FROM public.golf_rounds AS gr
+  WHERE gr.qualifier_id = ANY (p_qualifier_ids)
+    AND gr.status = 'completed'
+    AND gr.is_test = false
+    AND (
+      gr.player_id IN (
+        SELECT gp.id
+        FROM public.golf_players AS gp
+        WHERE gp.user_id = (SELECT auth.uid())
+      )
+      OR gr.team_id IN (
+        SELECT gtm.team_id
+        FROM public.golf_team_members AS gtm
+        JOIN public.golf_players AS gp ON gp.id = gtm.player_id
+        WHERE gp.user_id = (SELECT auth.uid())
+          AND gtm.status = 'active'::public.team_member_status
+      )
+    );
+END
+$$;
+
+ALTER FUNCTION "public"."golf_qualifier_board_rounds"("p_qualifier_ids" "uuid"[]) OWNER TO "postgres";
+
+COMMENT ON FUNCTION "public"."golf_qualifier_board_rounds"("p_qualifier_ids" "uuid"[]) IS 'Qualifiers board: completed, non-test rounds of the given qualifiers (at most 200 ids), score and place columns only (no notes, AI recap, strokes gained or holes). Rows: the caller''s own rounds and rounds on a team they are an active member of. Owner decision Q6 (2026-12-02): teammates see score and rank only. Coaches read golf_rounds directly.';
+
 CREATE OR REPLACE FUNCTION "public"."golf_qualifier_selection_reasons"("p_qualifier_id" "uuid") RETURNS TABLE("player_id" "uuid", "coach_reasoning" "text")
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_temp'
@@ -5761,13 +5819,16 @@ CREATE OR REPLACE FUNCTION "public"."golf_readable_round_ids"() RETURNS SETOF "u
           JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
           WHERE gc.user_id = (SELECT auth.uid())
         )
-     OR gr.team_id IN (
-          SELECT gtm.team_id
+     OR (gr.team_id IS NULL
+         AND gr.player_id IN (
+          SELECT gtm.player_id
           FROM public.golf_team_members gtm
-          JOIN public.golf_players gp ON gp.id = gtm.player_id
-          WHERE gp.user_id = (SELECT auth.uid())
-            AND gtm.status = 'active'::public.team_member_status
-        );
+          JOIN public.golf_team_coach_staff gtcs ON gtcs.team_id = gtm.team_id
+          JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
+          WHERE gc.user_id = (SELECT auth.uid())
+            AND gtm.status IN ('active'::public.team_member_status,
+                               'inactive'::public.team_member_status)
+        ));
 $$;
 
 ALTER FUNCTION "public"."golf_readable_round_ids"() OWNER TO "postgres";
@@ -5874,6 +5935,53 @@ end;
 $$;
 
 ALTER FUNCTION "public"."golf_recruit_documents_touch_updated_at"() OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_teammate_round_totals"("p_round_ids" "uuid"[])
+RETURNS TABLE (
+  id uuid,
+  player_id uuid,
+  status text,
+  total_score integer
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+#variable_conflict use_column
+BEGIN
+  IF p_round_ids IS NULL OR cardinality(p_round_ids) = 0 THEN
+    RETURN;
+  END IF;
+  IF cardinality(p_round_ids) > 200 THEN
+    RAISE EXCEPTION 'golf_teammate_round_totals: at most 200 round ids per call'
+      USING ERRCODE = '22023';
+  END IF;
+
+  RETURN QUERY
+  SELECT gr.id, gr.player_id, gr.status, gr.total_score
+  FROM public.golf_rounds AS gr
+  WHERE gr.id = ANY (p_round_ids)
+    AND (
+      gr.player_id IN (
+        SELECT gp.id
+        FROM public.golf_players AS gp
+        WHERE gp.user_id = (SELECT auth.uid())
+      )
+      OR gr.team_id IN (
+        SELECT gtm.team_id
+        FROM public.golf_team_members AS gtm
+        JOIN public.golf_players AS gp ON gp.id = gtm.player_id
+        WHERE gp.user_id = (SELECT auth.uid())
+          AND gtm.status = 'active'::public.team_member_status
+      )
+    );
+END
+$$;
+
+ALTER FUNCTION "public"."golf_teammate_round_totals"("p_round_ids" "uuid"[]) OWNER TO "postgres";
+
+COMMENT ON FUNCTION "public"."golf_teammate_round_totals"("p_round_ids" "uuid"[]) IS 'Id, player, status and total of the given rounds (at most 200 ids): the caller''s own and those on a team they are an active member of. No other column. Owner decision Q6 (2026-12-02): teammates see score and rank only.';
 
 CREATE OR REPLACE FUNCTION "public"."golf_team_by_join_code"("p_code" "text") RETURNS TABLE("id" "uuid", "name" "text", "season" "text", "organization_id" "uuid", "organization_name" "text", "organization_city" "text", "organization_state" "text", "organization_logo_url" "text")
     LANGUAGE "sql" STABLE SECURITY DEFINER
@@ -8273,7 +8381,7 @@ BEGIN
                       WHEN pen_dist_yards<=50 THEN 'around_green'
                       ELSE 'approach' END
                WHEN shot_type='putting' THEN 'putting'
-               WHEN shot_type='tee' THEN 'off_tee'
+               WHEN shot_type='tee' THEN (CASE WHEN par=3 THEN 'approach' ELSE 'off_tee' END)
                WHEN shot_type='around_green' THEN 'around_green'
                ELSE 'approach' END AS category,
         CASE WHEN is_penalty THEN 0 ELSE sg_expected_strokes(lie_before_norm,dist_before_yards,v_scale) END AS exp_before,
@@ -12845,7 +12953,7 @@ BEGIN
     JOIN public.golf_team_coach_staff gtcs ON gtcs.team_id = gtm.team_id
     JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
     WHERE gtm.player_id = p_player_id
-      AND gtm.status = 'active'::team_member_status
+      AND gtm.status IN ('active'::team_member_status, 'inactive'::team_member_status)
       AND gc.user_id = p_user_id
   );
 END
@@ -14565,6 +14673,103 @@ $fn$;
 ALTER FUNCTION "public"."golf_events_change_mark"() OWNER TO "postgres";
 
 COMMENT ON FUNCTION "public"."golf_events_change_mark"() IS 'P-14 change marks: owns golf_events.metadata.change (what changed, from what, by whom, when). See build-plans/P-14-change-marks.md.';
+
+CREATE OR REPLACE FUNCTION "public"."golf_coachhelm_adjust_budget"("p_coach_id" "uuid", "p_date" "date", "p_delta" numeric, "p_task" "text", "p_task_usd" numeric, "p_budget_if_new" numeric DEFAULT NULL::numeric) RETURNS boolean
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+begin
+    update public.golf_coachhelm_llm_budget as b
+    set
+        spent_usd = greatest(0, b.spent_usd + p_delta),
+        task_class_usage = jsonb_set(
+            b.task_class_usage,
+            array[p_task],
+            to_jsonb(coalesce((b.task_class_usage ->> p_task)::numeric, 0) + p_task_usd),
+            true
+        ),
+        updated_at = now()
+    where b.coach_id = p_coach_id and b.date = p_date;
+
+    if found then
+        return true;
+    end if;
+
+    -- No row for the day and nothing to seed it with: the caller resolves the budget and calls again.
+    if p_budget_if_new is null then
+        return false;
+    end if;
+
+    insert into public.golf_coachhelm_llm_budget as b (coach_id, date, spent_usd, budget_usd, task_class_usage)
+    values (p_coach_id, p_date, greatest(0, p_delta), p_budget_if_new, jsonb_build_object(p_task, p_task_usd))
+    on conflict (coach_id, date) do update
+    set
+        spent_usd = greatest(0, b.spent_usd + p_delta),
+        task_class_usage = jsonb_set(
+            b.task_class_usage,
+            array[p_task],
+            to_jsonb(coalesce((b.task_class_usage ->> p_task)::numeric, 0) + p_task_usd),
+            true
+        ),
+        updated_at = now();
+    return true;
+end;
+$$;
+
+ALTER FUNCTION "public"."golf_coachhelm_adjust_budget"("p_coach_id" "uuid", "p_date" "date", "p_delta" numeric, "p_task" "text", "p_task_usd" numeric, "p_budget_if_new" numeric) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_coachhelm_reserve_budget"("p_coach_id" "uuid", "p_date" "date", "p_estimate" numeric, "p_budget_if_new" numeric DEFAULT NULL::numeric) RETURNS TABLE("outcome" "text", "spent" numeric, "budget" numeric)
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+declare
+    v_spent numeric;
+    v_budget numeric;
+begin
+    if p_estimate is null or p_estimate < 0 then
+        raise exception 'golf_coachhelm_reserve_budget: estimate must be zero or more'
+            using errcode = '22023';
+    end if;
+
+    -- The first claim of a day seeds its row, when the caller says what budget to seed it with. A concurrent
+    -- first claim loses this insert and goes on to the update below.
+    if p_budget_if_new is not null then
+        insert into public.golf_coachhelm_llm_budget (coach_id, date, spent_usd, budget_usd)
+        values (p_coach_id, p_date, 0, p_budget_if_new)
+        on conflict (coach_id, date) do nothing;
+    end if;
+
+    update public.golf_coachhelm_llm_budget as b
+    set
+        spent_usd = b.spent_usd + p_estimate,
+        updated_at = now()
+    where
+        b.coach_id = p_coach_id
+        and b.date = p_date
+        and b.budget_usd > 0
+        and b.spent_usd + p_estimate <= b.budget_usd
+    returning b.spent_usd, b.budget_usd into v_spent, v_budget;
+
+    if found then
+        return query select 'claimed'::text, v_spent, v_budget;
+        return;
+    end if;
+
+    select b.spent_usd, b.budget_usd
+    into v_spent, v_budget
+    from public.golf_coachhelm_llm_budget as b
+    where b.coach_id = p_coach_id and b.date = p_date;
+
+    if not found then
+        return query select 'missing'::text, 0::numeric, 0::numeric;
+        return;
+    end if;
+
+    return query select 'exhausted'::text, v_spent, v_budget;
+end;
+$$;
+
+ALTER FUNCTION "public"."golf_coachhelm_reserve_budget"("p_coach_id" "uuid", "p_date" "date", "p_estimate" numeric, "p_budget_if_new" numeric) OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."golf_change_marks_capability"()
 RETURNS TABLE (marks boolean, pushes boolean)

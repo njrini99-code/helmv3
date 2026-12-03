@@ -7,6 +7,7 @@ import { loadTeamFieldRounds } from '@/lib/coachhelm/v3/field-day/loader';
 import { readAttributionForPlayer } from '@/lib/coachhelm/v3/effectiveness/attribution-read';
 import { loadFocusAreaPracticeLogData } from '@/lib/coachhelm/focus-areas/practice-log-loader';
 import { loadActiveGoals, loadRecentlyAchievedGoals } from '@/lib/coachhelm/v3/goals/loader';
+import { goalsVisibleToCoach } from '@/lib/coachhelm/v3/goals/visibility';
 import type { PlayerStanding } from '@/lib/coachhelm/v3/standing/types';
 import type { Goal } from '@/lib/coachhelm/v3/goals/types';
 import { loadPlayerHelmGate, loadProposals, playerTeam, roundsToGo, topInsights } from './coachhelm';
@@ -35,27 +36,41 @@ const log = (where: string, err: unknown) => chLogServer('coachhelm.file', where
 
 /** The desktop rail: the team's active players, each with their top read, or the class year when there is none (CP-LNS-18). Only the reads the rail draws count as shown (CT0a). */
 export async function loadFileRoster(scope: ChCoachPlayerScope): Promise<ChFileRosterRow[] | null> {
+  let readsFailed = false;
   try {
     const supabase = await createClient();
     const now = new Date();
     const tz = await loadTeamZone(supabase, scope.teamId, 'coachhelm');
-    const { data, error } = await supabase.from('golf_team_members').select('player:golf_players(id, first_name, last_name, graduation_year)').eq('team_id', scope.teamId).eq('status', 'active');
+    const { data, error } = await supabase.from('golf_team_members').select('player_id, player:golf_players(id, first_name, last_name, graduation_year)').eq('team_id', scope.teamId).eq('status', 'active');
     if (error) throw error;
     const rows: ChFileRosterRow[] = [];
     for (const r of data ?? []) {
       const p = (r as unknown as { player: { id: string; first_name: string | null; last_name: string | null; graduation_year: number | null } | null }).player;
-      if (!p) continue;
+      const memberId = (r as unknown as { player_id: string | null }).player_id;
+      // A member whose profile cannot be read stays on the rail under a neutral name, not a smaller team (audit sweep 2026-12-02).
+      if (!p) {
+        if (memberId) rows.push({ id: memberId, name: 'Player', first: 'Player', line: '' });
+        continue;
+      }
       const name = [p.first_name, p.last_name].filter(Boolean).join(' ').trim() || 'Player';
       rows.push({ id: p.id, name, first: firstName(name), line: classYearLabel(p.graduation_year, now, tz) ?? '' });
     }
     const tops = await topInsights(
       rows.map((r) => r.id),
-      { limit: 1, drawnLater: (shown) => Promise.resolve([...shown.values()].flatMap((list) => list.slice(0, 1).map((i) => i.id))) },
+      {
+        limit: 1,
+        drawnLater: (shown) => Promise.resolve([...shown.values()].flatMap((list) => list.slice(0, 1).map((i) => i.id))),
+        onFail: () => {
+          readsFailed = true;
+        },
+      },
     );
     return rows
       .map((r) => {
         const top = tops.get(r.id)?.[0];
-        return top ? { ...r, line: readTextFor(top, true).title } : r;
+        if (top) return { ...r, line: readTextFor(top, true).title };
+        // The read did not load: the line is the class year, and the row says the top read is missing, not that the player has none.
+        return readsFailed ? { ...r, readFailed: true as const } : r;
       })
       .sort((a, b) => a.name.localeCompare(b.name));
   } catch (err) {
@@ -99,10 +114,10 @@ export async function loadFilePlan(scope: ChCoachPlayerScope, zone: string): Pro
   }
 }
 
-/** A goal the coach may see: coach-made or shared (RLS `goals_coach_view`), never a player's private one (lenses PR 0). */
+/** A goal the coach may see: this team's, coach-made or shared (RLS `goals_coach_view`), never a player's private one (lenses PR 0) or another team's. */
 async function fileGoal(scope: ChCoachPlayerScope, row: { from_insight_id: string | null } | null): Promise<Goal | null> {
   const [active, done] = await Promise.all([loadActiveGoals(scope.playerId), loadRecentlyAchievedGoals(scope.playerId)]);
-  const mine = [...active, ...done].filter((g) => g.player_id === scope.playerId && (g.creator_role === 'coach' || g.shared_with_coach));
+  const mine = goalsVisibleToCoach([...active, ...done], scope.teamId).filter((g) => g.player_id === scope.playerId);
   return mine.find((g) => row?.from_insight_id && g.origin_insight_id === row.from_insight_id) ?? mine[0] ?? null;
 }
 
@@ -248,7 +263,7 @@ export async function loadFileSgRounds(supabase: Supabase, input: { playerId: st
 }
 
 /** Reads the coach dismissed, for Undo on reload (S-FILE.undo 3). A player route never ships them. */
-async function loadFileDismissed(scope: ChCoachPlayerScope): Promise<ChFileCards['dismissed']> {
+async function loadFileDismissed(scope: ChCoachPlayerScope): Promise<ChFileCards['dismissed'] | null> {
   try {
     const supabase = await createClient();
     const { data, error } = await supabase.from('golf_coach_insights').select('id, title, lifecycle_state').eq('player_id', scope.playerId).eq('status', 'dismissed').order('updated_at', { ascending: false }).limit(30);
@@ -256,7 +271,8 @@ async function loadFileDismissed(scope: ChCoachPlayerScope): Promise<ChFileCards
     return (data ?? []).map((r) => ({ id: r.id, title: r.title ?? '', lifecycle: (r.lifecycle_state ?? 'detected') as ChHelmLifecycle }));
   } catch (err) {
     log('dismissed', err);
-    return [];
+    // Not an empty list: nothing was dismissed is a different thing from the dismissed reads did not load.
+    return null;
   }
 }
 
@@ -317,7 +333,7 @@ export async function loadCoachPlayerFile(input: { scope: ChCoachPlayerScope }):
     // CoachHelm reads (flag `coachhelm_reads_v1`, listed team): no "nothing found" or good-news card and no one-sentence root cause
     // here; the analyst's card above says where the strokes go. Nothing is deleted. The lens (the player's view) is unchanged.
     const coachList = readsOnForTeam(scope.teamId) ? hideForReadsTeam(load.data.list) : load.data.list;
-    const cards: ChFileCards = { ...coachCards(coachList, rows, load.data.cleared ?? []), featTeamBasis: basis, dismissed, sg: sg && st ? { ...sg, standing: st.window.label } : sg, plan, field: field ?? null, intent: intent ?? null, track: track ?? null };
+    const cards: ChFileCards = { ...coachCards(coachList, rows, load.data.cleared ?? []), featTeamBasis: basis, dismissed: dismissed ?? [], sg: sg && st ? { ...sg, standing: st.window.label } : sg, plan, field: field ?? null, intent: intent ?? null, track: track ?? null };
     const lensCards: ChFileCards | null = lens ? { ...playerCards(lens, rows), featTeamBasis: basis, sg: lensSg, plan, field: lensField ?? null } : null;
     const failed: ChPlayerFile['failed'] = {
       ...(sgRounds === null ? { sg: true as const } : {}),
@@ -325,6 +341,7 @@ export async function loadCoachPlayerFile(input: { scope: ChCoachPlayerScope }):
       ...(field === undefined ? { field: true as const } : {}),
       ...(intent === undefined ? { intent: true as const } : {}),
       ...(track === undefined ? { track: true as const } : {}),
+      ...(dismissed === null ? { dismissed: true as const } : {}),
     };
     return { status: 'ready', data: { head: scope.head, cards, lens: lensCards, failed, rounds: load.data.rounds ?? st?.rounds ?? null, roundsToGo: toGo, readOn: true, penalties } };
   } catch (err) {
@@ -350,9 +367,11 @@ export async function loadPlayerYourWeek(input: { playerId: string }): Promise<{
   const base = (async () => {
     const supabase = await createClient();
     const team = await playerTeam(supabase, playerId);
+    // A team read that failed is not "no team": proposals say they did not load (never "none"), and the zone falls back knowingly.
+    if (team.error) log('team', new Error('the player\'s team could not be read'));
     const teamId = team?.teamId ?? null;
     const zone = teamId ? await loadTeamZone(supabase, teamId, 'coachhelm') : 'America/New_York';
-    return { supabase, teamId, zone };
+    return { supabase, teamId, zone, teamFailed: team.error };
   })();
   const rest = base.then(async ({ supabase, teamId, zone }) => {
     const [rowsRead, standing, field, toGo, penalties, last, sgRounds] = await Promise.all([
@@ -382,9 +401,9 @@ export async function loadPlayerYourWeek(input: { playerId: string }): Promise<{
   if (load.status !== 'ready') return { load };
   try {
     const list = byFeed(load.data.list, [...raw.keys()]);
-    const { supabase, teamId, zone } = await base;
+    const { supabase, teamId, zone, teamFailed } = await base;
     const [proposals, { rowsRead, standing, field, toGo, penalties, last, sgRounds }] = await Promise.all([
-      loadProposals(supabase, playerId, teamId, list.map((d) => ({ id: d.base.id, title: d.base.title })), true),
+      teamFailed ? Promise.resolve({ list: [], error: true }) : loadProposals(supabase, playerId, teamId, list.map((d) => ({ id: d.base.id, title: d.base.title })), true),
       rest,
     ]);
     const rows = rowsRead.ok ? rowsRead.rows : [];

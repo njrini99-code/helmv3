@@ -152,6 +152,15 @@ export function dayOfIso(v: unknown): string | null {
   return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : null;
 }
 
+/** The day a read was last refreshed, on the team's clock for a timestamp (an evening in the US is already tomorrow in UTC); a bare date is a date. */
+function refreshedDay(v: unknown, tz: string | undefined): string | null {
+  if (typeof v === 'string' && tz && v.length > 10) {
+    const t = Date.parse(v);
+    if (Number.isFinite(t)) return dateOn(t, tz);
+  }
+  return dayOfIso(v);
+}
+
 function within(iso: unknown, startMs: number, endMs: number): boolean {
   if (typeof iso !== 'string') return false;
   const t = Date.parse(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
@@ -174,12 +183,15 @@ function rankStrokes(ev: Record<string, unknown>, raw: number): number {
 }
 
 /** The read's lifecycle evidence, mirrored from `metadata.coachhelm_lifecycle` when a re-emit dropped it. */
-function lifecycleOf(ev: Record<string, unknown>, meta: Record<string, unknown> | null): { recheck: Record<string, unknown> | null; conflict: Record<string, unknown> | null; underReview: boolean } {
+function lifecycleOf(ev: Record<string, unknown>, meta: Record<string, unknown> | null): { recheck: Record<string, unknown> | null; conflict: Record<string, unknown> | null; underReview: boolean; clearedAt: string | null } {
   const life = rec(meta?.coachhelm_lifecycle);
   return {
     recheck: rec(ev.recheck) ?? rec(life?.recheck),
     conflict: rec(ev.conflict) ?? rec(life?.conflict),
     underReview: !!(rec(ev.under_review) ?? rec(life?.under_review)),
+    // When the read FIRST cleared. `recheck.computed_at` is rewritten at every covering checkpoint, so it would count a read cleared long ago
+    // again in each week it is rechecked (audit sweep 2026-12-02).
+    clearedAt: str(life?.cleared_at),
   };
 }
 
@@ -233,12 +245,12 @@ export function computeMondayBrief(input: MondayBriefInput): MondayBrief {
     const ev = rec(read.evidence);
     const name = names.get(read.player_id);
     if (!ev || name === undefined) continue;
-    const { recheck, conflict, underReview } = lifecycleOf(ev, rec(read.metadata));
+    const { recheck, conflict, underReview, clearedAt } = lifecycleOf(ev, rec(read.metadata));
     const title = str(read.title);
 
     // Cleared this week: counted, listed below the fold, never an item.
     if (str(recheck?.outcome) === 'cleared') {
-      if (within(recheck?.computed_at, startMs, endMs)) {
+      if (within(clearedAt ?? recheck?.computed_at, startMs, endMs)) {
         counts.cleared += 1;
         if (title) cleared.push({ player_name: name, title });
       }
@@ -255,7 +267,7 @@ export function computeMondayBrief(input: MondayBriefInput): MondayBrief {
     const rung = rungRaw as LadderRung;
     if (within(read.created_at, startMs, endMs)) counts.new += 1;
 
-    const fresh = dayOfIso(rec(read.metadata)?.last_refreshed_at);
+    const fresh = refreshedDay(rec(read.metadata)?.last_refreshed_at, input.tz);
     if (!fresh) continue;
     const behind = roundsAfter(input.rounds, read.player_id, fresh);
     if (behind >= 1) counts.out_of_date += 1;

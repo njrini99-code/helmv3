@@ -8,6 +8,7 @@ import { isTrackRecordEnabled } from '@/lib/coachhelm/v3/track-record/flag';
 import { toCourseHistory } from '@/lib/coachhelm/v3/team-board/course-shape';
 import { loadPlayersStandingMap } from '@/lib/coachhelm/v3/standing/loader';
 import { chLogServer } from '../lib/track-server';
+import { isoDay } from '../lib/dates';
 import { isOpenFinding } from './coachhelm-classify';
 import { loadCoachBrief } from './coachhelm-coach-brief';
 import { loadCoachTrackRecord } from './coachhelm-track-record';
@@ -107,7 +108,7 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
   const supabase = await createClient();
   const now = input.now ?? new Date();
 
-  const gate = await loadCoachHelmGate(input.coachId);
+  const gate = await loadCoachHelmGate(input.coachId, input.teamId);
   if (gate.status === 'failed') return { ...emptyTeamBoard(), roster: { count: 0, error: true }, pulse: pulseLater() };
   if (gate.status === 'off') return emptyTeamBoard(gate.off);
 
@@ -133,8 +134,9 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
   );
 
   const none = emptyTeamBoard();
-  // The roster in one read: each member row carries the player it names. A player the coach cannot read comes back null and is left out,
-  // as the separate read of `golf_players` left it out.
+  // The roster in one read: each member row carries the player it names. A member whose player the coach cannot read comes back null: it
+  // stays on the roster under a neutral name (audit sweep 2026-12-02; the "seven players reported as six" bug, lib/coachhelm/v3/chat/context.ts
+  // loadActiveRoster), so the count and the board agree with the roster and the gap is visible, never a smaller team.
   const members = await supabase.from('golf_team_members').select('player_id, player:golf_players(id, first_name, last_name, graduation_year)').eq('team_id', input.teamId).eq('status', 'active');
   if (members.error) {
     log('roster', members.error);
@@ -142,7 +144,7 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
   }
   const roster = (members.data ?? []).flatMap((m) => {
     const p = m.player as { id: string; first_name: string | null; last_name: string | null; graduation_year: number | null } | null;
-    return p ? [{ id: p.id, name: [p.first_name, p.last_name].filter(Boolean).join(' ').trim() || NO_NAME, graduationYear: p.graduation_year }] : [];
+    return p ? [{ id: p.id, name: [p.first_name, p.last_name].filter(Boolean).join(' ').trim() || NO_NAME, graduationYear: p.graduation_year }] : m.player_id ? [{ id: m.player_id, name: NO_NAME, graduationYear: null }] : [];
   });
   const ids = roster.map((p) => p.id);
   if (!ids.length) return { ...none, team: await teamNamed, roster: { count: 0, error: false }, pulse };
@@ -208,6 +210,7 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
   let patternsFailed = false;
   const newestRead = newestRounds(supabase, ids, earliestStaleFloor([...visible.rows, ...allReads]));
   const openRows = Promise.all([newestRead, tourRead]).then(([n, t]) => visible.rows.filter((r) => isOpenFinding(r, t.baseline, n.days.get(r.player_id) ?? null)));
+  const readFailed = { verdicts: false, corrections: false };
   const [drills, assigned, declined, newest, tourResult, patterns, focus, corrections, seasonRounds, sgSource, zone, team] = await Promise.all([
     drillTextByInsight(supabase, allReads),
     assignedByInsight(supabase, readIds),
@@ -217,8 +220,10 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
     teamPatternsOf(supabase, input.teamId, roster, openRows, () => {
       patternsFailed = true;
     }),
-    readFocusVerdicts(supabase, readIds, flags.verdicts),
-    readCorrections(supabase, { role: 'coach', teamIds: [input.teamId], reads: allReads.map((i) => ({ id: i.id, playerId: i.player_id })) }),
+    readFocusVerdicts(supabase, readIds, flags.verdicts, () => {
+      readFailed.verdicts = true;
+    }),
+    readCorrections(supabase, { role: 'coach', teamIds: [input.teamId], reads: allReads.map((i) => ({ id: i.id, playerId: i.player_id })), onFail: () => { readFailed.corrections = true; } }),
     roundsRead,
     sgSourceRead,
     zoneRead,
@@ -302,7 +307,9 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
   });
   const storyRounds = part('storyRounds', async () => {
     // AC-TODAY-04: only a round inside the week earns the strip; a player's newest one.
-    const since = new Date(now.getTime() - 7 * 86_400_000).toISOString().slice(0, 10);
+    // The week is counted in the team's own days: round_date is the team's local day, and the UTC date is a day ahead on an evening in the US.
+    const zone = await zoneRead;
+    const since = isoDay(new Date(now.getTime() - 7 * 86_400_000), zone);
     const { data: rounds, error } = await supabase.from('golf_rounds').select('id, player_id, round_date, course_name').eq('is_test', false).eq('status', 'completed').in('player_id', [...names.keys()]).gte('round_date', since).order('round_date', { ascending: false });
     if (error) throw error;
     const newest = new Map<string, { id: string; player_id: string; round_date: string; course_name: string | null }>();
@@ -340,7 +347,7 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
     ),
   );
 
-  const missing = boardMissing({ drills: drills.error, assigned: assigned.error, declined: declined.error, newest: newest.error, tour: tourResult.error });
+  const missing = boardMissing({ drills: drills.error, assigned: assigned.error, declined: declined.error, newest: newest.error, tour: tourResult.error, verdicts: readFailed.verdicts, corrections: readFailed.corrections });
   return {
     off: null,
     team: { ...team, tourKnown: !!tour, baselineLabel: 'to Tour' },

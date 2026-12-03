@@ -210,6 +210,101 @@
   font-weight: var(--ch-fw-400);
 }
 
+/* A value as a bar (CAPABILITIES S.1, drawings.tsx ValueBar): ink from zero on the rows' one axis, no track behind it.
+   Gain right of zero in the gain fill, loss left in the loss fill, a plain measure in quiet ink and the row the answer is
+   about in the primary ink. A rate on too few attempts is drawn hollow (D6). A tight set of large figures is a dot on a
+   fitted axis instead. On a phone the bar runs under the row's name (S.3); on a wider column it takes its own lane
+   between the name and the figure. */
+.ch-aks-bar {
+  position: relative;
+  display: block;
+  grid-column: 1 / -1;
+  align-self: center;
+  height: 6px;
+  margin-block: var(--ch-space-1) var(--ch-space-0_5);
+}
+.ch-aks-rank__row > .ch-aks-bar {
+  grid-column: 2 / -1;
+}
+.ch-aks-bar__fill {
+  position: absolute;
+  inset-block: 0;
+  left: var(--ch-bar-from);
+  right: calc(100% - var(--ch-bar-to));
+  min-width: 2px;
+  border-radius: 0;
+  background: var(--ch-ink-400);
+  transform-origin: var(--ch-bar-zero, 0%) 50%;
+}
+.ch-aks-bar[data-ch-grow='left'] > .ch-aks-bar__fill {
+  transform-origin: left center;
+}
+.ch-aks-bar[data-ch-grow='right'] > .ch-aks-bar__fill {
+  transform-origin: right center;
+}
+.ch-aks-bar[data-on] > .ch-aks-bar__fill {
+  background: var(--ch-text-primary);
+}
+.ch-aks-bar[data-tone='gain'] > .ch-aks-bar__fill {
+  background: var(--ch-chart-gain-fill);
+}
+.ch-aks-bar[data-tone='loss'] > .ch-aks-bar__fill {
+  background: var(--ch-chart-loss-fill);
+}
+.ch-aks-bar[data-hollow] > .ch-aks-bar__fill {
+  box-sizing: border-box;
+  border: 1px solid var(--ch-ink-400);
+  background: none;
+}
+.ch-aks-bar[data-dot] > .ch-aks-bar__fill {
+  left: calc(var(--ch-bar-to) - 4px);
+  right: auto;
+  top: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.ch-aks-bar__axis {
+  position: absolute;
+  inset-block: calc(-1 * var(--ch-space-1));
+  left: var(--ch-bar-zero);
+  border-left: 1px dashed var(--ch-chart-zero);
+}
+/* A total is the sum of the legs above it: it stands last, under a firmer rule, its name set as a figure's. */
+.ch-aks-rows > li[data-total] {
+  margin-top: var(--ch-space-1);
+  border-top: var(--ch-hairline-w) solid var(--ch-separator-strong);
+}
+.ch-aks-rows > li[data-total] .ch-aks-sg__label {
+  font-weight: var(--ch-fw-600);
+}
+@container (min-width: 520px) {
+  .ch-aks-rank__row:has(> .ch-aks-bar) {
+    grid-template-columns: var(--ch-space-5) minmax(0, 13rem) minmax(0, 1fr) minmax(60px, auto);
+    column-gap: var(--ch-space-4);
+  }
+  .ch-aks-rank__row > .ch-aks-bar {
+    grid-area: 1 / 3 / 2 / 4;
+    margin: 0;
+  }
+  .ch-aks-rank__row:has(> .ch-aks-bar) > .ch-aks-rank__of {
+    grid-area: 2 / 2 / 3 / 3;
+    text-align: left;
+  }
+  :is(.ch-aks-dist__row, .ch-aks-sg__row):has(> .ch-aks-bar) {
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) minmax(60px, auto);
+    column-gap: var(--ch-space-4);
+  }
+  :is(.ch-aks-dist__row, .ch-aks-sg__row) > .ch-aks-bar {
+    grid-area: 1 / 2 / 2 / 3;
+    margin: 0;
+  }
+  :is(.ch-aks-dist__row, .ch-aks-sg__row):has(> .ch-aks-bar) > .ch-aks-rank__of {
+    grid-area: 2 / 1 / 3 / 2;
+    text-align: left;
+  }
+}
+
 /* figure: one number set large, its name on the figure's own baseline and its terms on the line below; several are rows. */
 .ch-aks-fig__cell {
   display: grid;
@@ -272,6 +367,75 @@
 }
 .ch-aks-fig[data-one] :is(.ch-aks-fig__sub, .ch-aks-fig__ref) {
   grid-column: 1 / -1;
+}
+
+/* Several figures as a sheet of tiles: two a row on a phone, up to four on a desk, ruled between, never boxed. Each tile
+   is its figure set large over its name, the arrow at its top corner. */
+.ch-aks-fig[data-grid] .ch-aks-fig__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 0;
+}
+.ch-aks-fig[data-grid] .ch-aks-fig__list > li {
+  position: relative;
+  border-top: 0;
+}
+.ch-aks-fig[data-grid] .ch-aks-fig__list > li:nth-child(n + 3) {
+  border-top: var(--ch-hairline-w) solid var(--ch-separator);
+}
+.ch-aks-fig[data-grid] .ch-aks-fig__list > li:nth-child(even) {
+  padding-left: var(--ch-space-4);
+  border-left: var(--ch-hairline-w) solid var(--ch-separator);
+}
+.ch-aks-fig[data-grid] .ch-aks-fig__cell {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--ch-space-1);
+  padding: var(--ch-space-3) var(--ch-space-8) var(--ch-space-4) 0;
+}
+.ch-aks-fig[data-grid] .ch-aks-fig__value {
+  grid-area: auto;
+  align-self: auto;
+  font: var(--ch-type-display);
+  letter-spacing: var(--ch-track-20);
+  text-align: left;
+}
+.ch-aks-fig[data-grid] .ch-aks-fig__label {
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-500);
+  color: var(--ch-text-primary);
+}
+.ch-aks-fig[data-grid] :is(.ch-aks-fig__sub, .ch-aks-fig__ref) {
+  font: var(--ch-type-caption);
+  font-weight: var(--ch-fw-400);
+}
+.ch-aks-fig[data-grid] .ch-aks-open {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin-right: calc(-1 * var(--ch-space-2));
+}
+@container (min-width: 520px) {
+  .ch-aks-fig[data-grid]:is([data-count='3'], [data-count='5'], [data-count='6'], [data-count='9']) .ch-aks-fig__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ch-aks-fig[data-grid]:is([data-count='4'], [data-count='7'], [data-count='8']) .ch-aks-fig__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ch-aks-fig[data-grid]:not([data-count='2']) .ch-aks-fig__list > li {
+    padding-left: var(--ch-space-4);
+    border-top: 0;
+    border-left: var(--ch-hairline-w) solid var(--ch-separator);
+  }
+  .ch-aks-fig[data-grid]:is([data-count='3'], [data-count='5'], [data-count='6'], [data-count='9']) .ch-aks-fig__list > li:nth-child(3n + 1),
+  .ch-aks-fig[data-grid]:is([data-count='4'], [data-count='7'], [data-count='8']) .ch-aks-fig__list > li:nth-child(4n + 1) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .ch-aks-fig[data-grid]:is([data-count='3'], [data-count='5'], [data-count='6'], [data-count='9']) .ch-aks-fig__list > li:nth-child(n + 4),
+  .ch-aks-fig[data-grid]:is([data-count='4'], [data-count='7'], [data-count='8']) .ch-aks-fig__list > li:nth-child(n + 5) {
+    border-top: var(--ch-hairline-w) solid var(--ch-separator);
+  }
 }
 
 /* The hole in plan, and the soundings under it. Label sizes are in drawing units (the drawing is 318 wide). */
@@ -467,6 +631,85 @@
 }
 .ch-aks-ruled.is-loss :is(.ch-aks-ruled__pt.is-last, .ch-aks-ruled__last) {
   fill: var(--ch-chart-loss);
+}
+/* The reference the head names: the one dashed rule, no words on it (DESIGN_LANGUAGE S2.2). */
+.ch-aks-ruled__mean {
+  fill: none;
+  stroke: var(--ch-chart-zero);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+/* Reading a round: the paper takes a finger or a pointer across it; a hairline drops to the round, its date and figure
+   print over the paper. A vertical drag still scrolls the page. */
+.ch-aks-ruled__plate {
+  position: relative;
+}
+.ch-aks-ruled__touch {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ch-radius-sm);
+  outline: none;
+  cursor: crosshair;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ch-aks-ruled__touch:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+.ch-aks-ruled__guide {
+  stroke: var(--ch-text-tertiary);
+  stroke-width: 1;
+}
+.ch-aks-ruled__pt.is-on {
+  fill: var(--ch-ink-900);
+  stroke: var(--ch-chart-paper);
+  stroke-width: 2;
+}
+.ch-aks-ruled__read {
+  position: absolute;
+  top: 0;
+  left: 40px;
+  margin: 0;
+  color: var(--ch-text-secondary);
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-400);
+  pointer-events: none;
+  visibility: hidden;
+}
+.ch-aks-ruled__read > b {
+  color: var(--ch-text-primary);
+  font-weight: var(--ch-fw-600);
+}
+.ch-aks-ruled[data-reading] .ch-aks-ruled__read {
+  visibility: visible;
+}
+.ch-aks-ruled[data-reading] :is(.ch-aks-ruled__first, .ch-aks-ruled__last) {
+  opacity: 0.35;
+}
+/* One round is not a line: its figure and its date, and what a line needs. */
+.ch-aks-ruled__one {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ch-space-3);
+  margin: 0;
+}
+.ch-aks-ruled__one > b {
+  font: var(--ch-type-display);
+  letter-spacing: var(--ch-track-20);
+}
+.ch-aks-ruled__one > span {
+  color: var(--ch-text-secondary);
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-400);
+}
+.ch-aks-ruled__need {
+  margin: var(--ch-space-1) 0 0;
+  color: var(--ch-text-tertiary);
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-400);
 }
 
 /* comparison: a ruled table, the best in each measure marked by a dot. */
@@ -787,6 +1030,33 @@
 .ch-aks-strip__hole.is-under > b {
   color: var(--ch-score-under);
 }
+/* A scorecard's marks around the figure: a circle under par (two for two under or better), a square over (two for a
+   double or worse). The ring is drawn on the figure's own box, so a par or a missing score carries none. */
+.ch-aks-strip__hole > b > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+}
+.ch-aks-strip__hole.is-under > b > span {
+  border: 1.5px solid var(--ch-score-under);
+  border-radius: 50%;
+}
+.ch-aks-strip__hole.is-under2 > b > span {
+  outline: 1.5px solid var(--ch-score-under);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+.ch-aks-strip__hole.is-over > b > span,
+.ch-aks-strip__hole.is-over2 > b > span {
+  border: 1px solid var(--ch-ink-400);
+  border-radius: 0;
+}
+.ch-aks-strip__hole.is-over2 > b > span {
+  outline: 1px solid var(--ch-ink-400);
+  outline-offset: 2px;
+}
 .ch-aks-strip__hole[data-ch-pressed] {
   opacity: 0.6;
 }
@@ -803,7 +1073,7 @@
   margin: 0;
 }
 .ch-aks-miss > svg {
-  width: 236px;
+  width: 260px;
   max-width: 100%;
   height: auto;
   font-family: var(--ch-font-sans);
@@ -854,6 +1124,22 @@
   font: var(--ch-type-caption);
   font-weight: var(--ch-fw-400);
   letter-spacing: var(--ch-track-11);
+}
+.ch-aks-miss__count,
+.ch-aks-miss__n {
+  fill: var(--ch-text-secondary);
+  font: var(--ch-type-caption);
+  font-weight: var(--ch-fw-600);
+}
+.ch-aks-miss__count > .is-most,
+.ch-aks-miss__n.is-most {
+  fill: var(--ch-loss);
+}
+.ch-aks-miss__key-dot {
+  display: block;
+  color: var(--ch-text-tertiary);
+  font: var(--ch-type-caption);
+  font-weight: var(--ch-fw-400);
 }
 .ch-aks-miss > figcaption {
   color: var(--ch-text-secondary);
@@ -1423,14 +1709,24 @@
   animation: ch-in var(--ch-dur-quick) var(--ch-ease-out) backwards;
   animation-delay: calc(var(--ch-b) + var(--ch-cv-lag) + var(--ch-dur-reveal));
 }
+/* A bar in a live answer grows out of its zero once its section has mostly arrived, over the reveal beat (transform only;
+   the figure beside it is already printed, never counted up). */
+.ch-aks-cv[data-live] .ch-aks-bar__fill {
+  --ch-arrive-t: scaleX(0);
+  --ch-arrive-o: 1;
+  animation: ch-arrive var(--ch-dur-reveal) var(--ch-ease-ios) backwards;
+  animation-delay: calc(var(--ch-b) + var(--ch-cv-lag));
+}
 /* The delays are not durations, so Animations off and Reduce Motion end every one here too, in case a live mark outlives
    the setting being turned on mid-answer. */
 @media (prefers-reduced-motion: reduce) {
+  .ch-aks-cv[data-live] .ch-aks-bar__fill,
   .ch-aks-cv[data-live] .ch-aks-cv__in,
   .ch-aks-cv[data-live] .ch-aks-ruled[data-draw] :is(.ch-aks-ruled__path, .ch-aks-ruled__pt, .ch-aks-ruled__first, .ch-aks-ruled__last) {
     animation: none;
   }
 }
+[data-motion='off'] .ch-aks-cv[data-live] .ch-aks-bar__fill,
 [data-motion='off'] .ch-aks-cv[data-live] .ch-aks-cv__in,
 [data-motion='off'] .ch-aks-cv[data-live] .ch-aks-ruled[data-draw] :is(.ch-aks-ruled__path, .ch-aks-ruled__pt, .ch-aks-ruled__first, .ch-aks-ruled__last) {
   animation: none;

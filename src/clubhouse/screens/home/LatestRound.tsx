@@ -5,6 +5,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { ChCoachHome, ChHoleScore } from '../../data/home';
 import { Avatar } from '../../ui/Avatar';
+import { Badge } from '../../ui/Badge';
 import { Button, IconButton } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { rebuiltHref } from '../../shell/nav';
@@ -169,6 +170,8 @@ export function LatestRound({ data, mine = false, lead, covered = false }: { dat
                     <em><Abbr k="SG" /></em>
                     <b className={changeTone(r.sg, false) || undefined}>{formatSigned(r.sg)}</b>
                     <SgViz sg={r.sg} />
+                    {/* S3 (owner decision 2 Dec): strokes gained left out, too few holes shot-tracked. */}
+                    {r.sgTracked && <Badge>Tracked {r.sgTracked.n} of {r.sgTracked.of}</Badge>}
                   </span>
                 </div>
                 {roundHref(r.id, mine ? 'player' : 'coach') ? (

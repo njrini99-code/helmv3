@@ -20,6 +20,8 @@ interface Call {
   filters: Array<[string, unknown[]]>;
 }
 
+const cas = { lost: false };
+
 function fakeClient(tables: Record<string, Row[] | { error: { code: string; message: string } }>) {
   const calls: Call[] = [];
   const client = {
@@ -45,7 +47,7 @@ function fakeClient(tables: Record<string, Row[] | { error: { code: string; mess
       builder.then = (resolve: (v: unknown) => unknown) => {
         const t = tables[table];
         if (t && !Array.isArray(t)) return Promise.resolve(resolve({ data: null, error: t.error }));
-        if (call.op === 'update') return Promise.resolve(resolve({ data: [{ id: 'x' }], error: null }));
+        if (call.op === 'update') return Promise.resolve(resolve({ data: cas.lost ? [] : [{ id: 'x' }], error: null }));
         if (call.op === 'upsert') return Promise.resolve(resolve({ data: null, error: null }));
         let rows = t ?? [];
         // Only the filters the job relies on to split live and retired reads.
@@ -185,5 +187,27 @@ describe('runCheckpointLifecycle', () => {
     const roundsCall = calls.find((c) => c.table === 'golf_rounds')!;
     expect(roundsCall.filters).toContainEqual(['eq', ['is_test', false]]);
     expect(roundsCall.filters).toContainEqual(['eq', ['status', 'completed']]);
+  });
+
+  it('a patch that lost its compare-and-set leaves the checkpoint open: the counter does not move (audit sweep 2026-12-02)', async () => {
+    flag.on = true;
+    cas.lost = true;
+    try {
+      const { client, calls } = fakeClient({
+        golf_coachhelm_player_state: [
+          { player_id: 'player-1', last_checkpoint_round_id: 'r3', last_checkpoint_at: '2026-10-01T00:00:00Z', checkpoint_count: 1, rounds_since: 2, attempts_since: {}, updated_at: '2026-10-19T00:00:00Z' },
+        ],
+        golf_coach_insights: [liveRead],
+        golf_coachhelm_corrections: { error: { code: '42P01', message: 'relation does not exist' } },
+        golf_rounds: [round(0), round(1), round(2), round(3), round(4)],
+        golf_shots: putts,
+        golf_holes: [],
+      });
+      const res = await runCheckpointLifecycle(client as never, { now: NOW });
+      expect(res).toMatchObject({ patches: 0, lost_cas: 1 });
+      expect(calls.some((c) => c.table === 'golf_coachhelm_player_state' && c.op === 'upsert')).toBe(false);
+    } finally {
+      cas.lost = false;
+    }
   });
 });

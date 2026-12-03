@@ -402,6 +402,8 @@ export interface ChFileRosterRow {
   name: string;
   first: string;
   line: string;
+  /** The rail's top reads did not load: `line` is the class year only, and a missing read is not "nothing to say". */
+  readFailed?: true;
 }
 
 export interface ChPlayerFile {
@@ -409,7 +411,7 @@ export interface ChPlayerFile {
   cards: ChFileCards;
   /** "As {first} sees it", sent with the page so the toggle needs no request. Absent when the file failed. */
   lens: ChFileCards | null;
-  failed: { reads?: true; sg?: true; plan?: true; field?: true; intent?: true; track?: true };
+  failed: { reads?: true; sg?: true; plan?: true; field?: true; intent?: true; track?: true; /** The reads the coach dismissed (Undo) did not load: `cards.dismissed` is empty because of that, not because none were. */ dismissed?: true };
   /** Rounds that count, and how many more until reads start. */
   rounds: number | null;
   roundsToGo: number | null;

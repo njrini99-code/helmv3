@@ -169,7 +169,7 @@ export async function loadClubhouseShell(teamId: string | undefined, playerId?: 
       : Promise.resolve(null),
     // The coach's Ask sheet follows CoachHelm's own switch (as the Ask page does); a lookup that fails hides the key.
     coachId
-      ? isCoachHelmEnabledForCoach(coachId).then(
+      ? isCoachHelmEnabledForCoach(coachId, undefined, teamId).then(
           (gate) => gate.effectivelyEnabled,
           (err: unknown) => {
             chLogServer('shell', 'coachHelmGate', err, 'coachhelm');

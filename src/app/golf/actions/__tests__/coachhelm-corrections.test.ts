@@ -29,6 +29,7 @@ const state = vi.hoisted(() => ({
   memberTeams: ['team-1'] as string[],
   playerRow: null as { id: string } | null,
   membersError: null as { code: string } | null,
+  roundsError: null as { code: string } | null,
   insertResult: { data: { id: 'corr-1' }, error: null } as {
     data: { id: string } | null;
     error: { code?: string; message?: string } | null;
@@ -61,7 +62,7 @@ function respond(calls: Calls): { data: unknown; error: unknown } {
     case 'golf_players':
       return { data: state.playerRow, error: null };
     case 'golf_rounds':
-      return { data: { id: ROUND }, error: null };
+      return state.roundsError ? { data: null, error: state.roundsError } : { data: { id: ROUND }, error: null };
     case 'golf_coachhelm_corrections':
       return state.insertResult;
     default:
@@ -119,6 +120,7 @@ beforeEach(() => {
   state.memberTeams = [TEAM];
   state.playerRow = null;
   state.membersError = null;
+  state.roundsError = null;
   state.insertResult = { data: { id: 'corr-1' }, error: null };
   state.inserts = [];
   state.tablesTouched = [];
@@ -307,6 +309,17 @@ describe('recordCoachHelmCorrection: who may correct', () => {
     state.playerRow = { id: 'player-2' };
     const result = await recordCoachHelmCorrection({ insightId: INSIGHT, kind: 'not_this' });
     expect(result.status).toBe('forbidden');
+  });
+
+  it('Show later with an unreadable anchor fails instead of saving a hold that ends at once; other kinds save with no anchor', async () => {
+    asCoach();
+    state.roundsError = { code: '57014' };
+    const later = await recordCoachHelmCorrection({ insightId: INSIGHT, kind: 'snooze' });
+    expect(later.status).toBe('failed');
+    expect(state.inserts).toEqual([]);
+    const other = await recordCoachHelmCorrection({ insightId: INSIGHT, kind: 'not_this' });
+    expect(other.status).toBe('recorded');
+    expect(state.inserts[0]?.payload).toMatchObject({ checkpoint_round_id: null });
   });
 
   it('an insight lookup error: failed and logged, nothing written', async () => {

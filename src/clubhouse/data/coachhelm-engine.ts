@@ -35,9 +35,10 @@ const FOCUS_STATUSES = new Set(['proposed', 'active', 'in_progress', 'paused', '
  * The focus area made from each read, with its prescription and verdict (Slice 4 columns), newest first, one per read. Read only
  * with `coachhelm_verdicts_v1` on. The columns arrive with a HELD migration (20261020120000_golf_focus_area_prescription.sql), so a
  * database without them answers "no verdicts" without a log line; any other failure is logged and also answers none, so the
- * cards draw what they drew before rather than failing.
+ * cards draw what they drew before rather than failing. `onFail` is called for that failure (and never for the missing columns), so
+ * the board can say a verdict may be missing.
  */
-export async function readFocusVerdicts(supabase: Supabase, insightIds: readonly string[], on: boolean): Promise<Map<string, ChVerdictRow>> {
+export async function readFocusVerdicts(supabase: Supabase, insightIds: readonly string[], on: boolean, onFail?: () => void): Promise<Map<string, ChVerdictRow>> {
   const out = new Map<string, ChVerdictRow>();
   if (!on || insightIds.length === 0) return out;
   try {
@@ -51,7 +52,10 @@ export async function readFocusVerdicts(supabase: Supabase, insightIds: readonly
         error: { code?: string; message?: string } | null;
       };
       if (res.error) {
-        if (!isMissingSchemaError(res.error)) chLogServer('coachhelm', 'engine.verdicts', res.error, 'coachhelm');
+        if (!isMissingSchemaError(res.error)) {
+          chLogServer('coachhelm', 'engine.verdicts', res.error, 'coachhelm');
+          onFail?.();
+        }
         return out;
       }
       rows.push(...(res.data ?? []).filter((r) => FOCUS_STATUSES.has(String(r.status ?? ''))));
@@ -60,6 +64,7 @@ export async function readFocusVerdicts(supabase: Supabase, insightIds: readonly
     for (const r of rows) if (r.from_insight_id && !out.has(r.from_insight_id)) out.set(r.from_insight_id, r);
   } catch (err) {
     chLogServer('coachhelm', 'engine.verdicts', err, 'coachhelm');
+    onFail?.();
   }
   return out;
 }

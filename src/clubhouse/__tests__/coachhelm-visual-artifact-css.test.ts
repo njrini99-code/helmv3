@@ -47,11 +47,27 @@ describe('CH-13853: what an answer shows is styled', () => {
     // The only shadows named are the shared nine's and the shared table's own, turned off where they lie flat on the paper.
     expect(css).not.toMatch(/box-shadow: (?!none;)|var\(--ch-chart-track\)|var\(--ch-well-bg/);
     expect([...css.matchAll(/([^{}]*)\{[^{}]*box-shadow: none;[^{}]*\}/g)].map((m) => m[1]!.trim())).toEqual(['.ch-aks-round__nines > .ch-nine', '.ch-aks-table .ch-th-tablewrap']);
-    // The only fills are the table's sticky first column (the paper it sits on) and the best-in-measure dot.
+    // The only fills are the table's sticky first column (the paper it sits on), the best-in-measure dot, and a value's bar
+    // itself (CAPABILITIES S.1: "a bar on one fitted axis, gain right of zero and loss left"), in its tone's fill and with no
+    // track behind it: the bar's own element is unfilled, only its fill is ink.
     const filled = [...css.matchAll(/([^{}]*)\{[^{}]*background: (?!none)[^{}]*\}/g)].map((m) => m[1]!.trim());
-    expect(filled).toEqual(['.ch-aks-cmp__table th:first-child', '.ch-aks-cmp__dot']);
-    // A rule is a hairline on one side, between two things; no rule draws a frame.
-    expect(css).not.toMatch(/(?<![-\w])border: (?!0)/);
+    expect(filled).toEqual([
+      '.ch-aks-bar__fill',
+      ".ch-aks-bar[data-on] > .ch-aks-bar__fill",
+      ".ch-aks-bar[data-tone='gain'] > .ch-aks-bar__fill",
+      ".ch-aks-bar[data-tone='loss'] > .ch-aks-bar__fill",
+      '.ch-aks-cmp__table th:first-child',
+      '.ch-aks-cmp__dot',
+    ]);
+    expect(rule('.ch-aks-bar')).not.toMatch(/background|border/);
+    // A rule is a hairline on one side, between two things; no rule draws a frame. The two outlines that are marks, not
+    // frames: a rate on too few attempts drawn hollow (CAPABILITIES D6), and a hole's figure ringed as a scorecard rings it.
+    const framed = [...css.matchAll(/([^{}]*)\{[^{}]*(?<![-\w])border: (?!0)[^{}]*\}/g)].map((m) => m[1]!.trim());
+    expect(framed).toEqual([
+      '.ch-aks-bar[data-hollow] > .ch-aks-bar__fill',
+      '.ch-aks-strip__hole.is-under > b > span',
+      '.ch-aks-strip__hole.is-over > b > span,\n.ch-aks-strip__hole.is-over2 > b > span',
+    ]);
   });
 
   it('draws in place: no transition anywhere, and an animation only on a visual that arrived in a live answer', () => {
@@ -62,7 +78,8 @@ describe('CH-13853: what an answer shows is styled', () => {
     // Opacity, transform and the line's path length only, each on a duration token: the keyframes are motion.css's shared
     // ones (MOTION-AND-VISUAL 3.12), the sections rising from 8px down through ch-arrive.
     expect(css).not.toMatch(/@keyframes/);
-    expect([...css.matchAll(/animation: (?!none)([\w-]+) /g)].map((m) => m[1]).sort()).toEqual(['ch-arrive', 'ch-draw', 'ch-in']);
+    // The sections and a bar growing from its zero both arrive through ch-arrive; the line draws; its marks come in.
+    expect([...new Set([...css.matchAll(/animation: (?!none)([\w-]+) /g)].map((m) => m[1]))].sort()).toEqual(['ch-arrive', 'ch-draw', 'ch-in']);
     expect(css).toMatch(/--ch-arrive-t: translateY\(8px\);/);
     for (const m of css.matchAll(/animation: (?!none)([^;]+);/g)) expect(m[1]).toMatch(/var\(--ch-dur-(?:base|reveal|quick)\) var\(--ch-ease-(?:ios|out)\) backwards$/);
     // Reduce Motion and Animations off end every one of them.

@@ -8,7 +8,7 @@ import { Button } from '../../../../ui/Button';
 import { OFFLINE_LINE } from '../../../../ui/Retry';
 
 /** What ended the turn early: the coach's Stop, or a failure with its sentence and the one thing to offer. */
-export type TurnEnd = { kind: 'stopped' } | { kind: 'failed'; notice: ChatErrorNotice };
+export type TurnEnd = { kind: 'stopped'; restored?: boolean } | { kind: 'failed'; notice: ChatErrorNotice };
 
 /**
  * The turn notice (SPEC Moment 10): the last thing in the turn that failed or was stopped. What arrived stays above it; the way
@@ -17,7 +17,8 @@ export type TurnEnd = { kind: 'stopped' } | { kind: 'failed'; notice: ChatErrorN
  */
 export function TurnNotice({ end, offline, changed, onRetry, onNewChat }: { end: TurnEnd; offline: boolean; changed: { changedNothing: boolean; unconfirmedWrite: boolean }; onRetry: () => void; onNewChat: () => void }) {
   const failed = end.kind === 'failed';
-  const message = failed ? end.notice.message : 'Stopped.';
+  // A turn cut off on an earlier visit already says it stopped (its own note, above): this line says what to do about it.
+  const message = failed ? end.notice.message : end.restored ? 'Ask it again for the whole answer.' : 'Stopped.';
   // One error haptic per failure. Stop is the coach's own act: it has none.
   useEffect(() => {
     if (failed) haptic('error');
@@ -36,7 +37,7 @@ export function TurnNotice({ end, offline, changed, onRetry, onNewChat }: { end:
       )}
       <div className="tx">
         <p className="t">{offline && failed ? 'You’re offline. What arrived is above.' : message}</p>
-        {changed.changedNothing && <p className="s">{failed ? 'Nothing was changed.' : 'Nothing was saved.'}</p>}
+        {changed.changedNothing && !(end.kind === 'stopped' && end.restored) && !/Nothing was changed\.\s*$/.test(message) && <p className="s">{failed ? 'Nothing was changed.' : 'Nothing was saved.'}</p>}
         {changed.unconfirmedWrite && <p className="s">You confirmed an action in this answer. Check whether it was created before you ask again.</p>}
         {offlineRetry && (
           <p className="s" data-ch-code="CH-1905">

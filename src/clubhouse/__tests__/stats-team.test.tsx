@@ -814,11 +814,16 @@ describe('Stats team · the page', () => {
       const odd = { id: 'odd', name: '=HYPERLINK("http://x","Click")', rounds: 3, legs: [0.1, -0.2, null, null], total: -0.5, change: null, avg: 73 };
       wrap(stats({ grid: [odd, ...PREVIEW_TEAM_STATS.grid, { ...odd, id: 'plus', name: '+1 555 0100' }, { ...odd, id: 'at', name: '@sum' }, { ...odd, id: 'dash', name: '-2+3' }] }));
       await user.click(screen.getByRole('button', { name: 'Export' }));
-      const lines = (await cap.seen.blob!.text()).split('\n');
-      expect(lines.find((l) => l.includes('HYPERLINK'))).toBe(`"'=HYPERLINK(""http://x"",""Click"")","3","0.10","-0.20","","","-0.50"`);
+      // S9 (stats audit 2026-12-02): the shared CSV (lib/csv.ts): a byte order mark, CRLF lines, text quoted and guarded, numbers bare.
+      await waitFor(() => expect(cap.seen.blob).toBeDefined());
+      const lines = (await cap.seen.blob!.text()).replace(/^\uFEFF/, '').split('\r\n').filter(Boolean);
+      // Player, From, To, Rounds, Scoring avg, Rounds with SG, the four legs, SG total, Baseline, Estimated SG.
+      expect(lines.find((l) => l.includes('HYPERLINK'))).toBe(`"'=HYPERLINK(""http://x"",""Click"")",,,3,73,,0.1,-0.2,,,-0.5,,`);
       for (const name of ['+1 555 0100', '@sum', '-2+3']) expect(lines.some((l) => l.startsWith(`"'${name}"`))).toBe(true);
       // An ordinary name is untouched, and a negative number stays a number.
-      expect(lines.find((l) => l.startsWith('"Eli Brandt"'))).toBe('"Eli Brandt","10","0.00","-0.40","0.00","0.00","-0.50"');
+      const eli = lines.find((l) => l.startsWith('"Eli Brandt"'))!;
+      expect(eli.startsWith('"Eli Brandt",,,10,')).toBe(true);
+      expect(eli.endsWith(',0,-0.4,0,0,-0.5,,')).toBe(true);
     } finally {
       cap.restore();
     }
@@ -830,14 +835,20 @@ describe('Stats team · the page', () => {
     try {
       wrap(stats({ window: 'season' }));
       await user.click(screen.getByRole('button', { name: 'Export' }));
-      const lines = (await cap.seen.blob!.text()).split('\n');
-      expect(lines[0]).toBe('Player,Rounds,SG Off the tee,SG Approach,SG Around green,SG Putting,SG total');
+      await waitFor(() => expect(cap.seen.blob).toBeDefined());
+      const lines = (await cap.seen.blob!.text()).replace(/^\uFEFF/, '').split('\r\n').filter(Boolean);
+      // S9 (stats audit 2026-12-02): the file says what its figures are: the window's dates, every round and the rounds with SG, the
+      // scoring average, the baseline and whether estimated strokes gained is counted.
+      expect(lines[0]).toBe('"Player","From","To","Rounds","Scoring avg","Rounds with SG","SG Off the tee","SG Approach","SG Around green","SG Putting","SG total","Baseline","Estimated SG"');
       expect(lines).toHaveLength(1 + PREVIEW_TEAM_STATS.grid.length);
-      expect(lines[1]).toBe('"Theo Marchetti","4","-0.60","-0.40","-0.30","-0.80","-2.20"');
+      expect(lines[1]!.startsWith('"Theo Marchetti",,,4,')).toBe(true);
+      expect(lines[1]!.endsWith(',-0.6,-0.4,-0.3,-0.8,-2.2,,')).toBe(true);
       // A player without three rounds has no leg values, and the cells are empty, never 0.
-      expect(lines.at(-1)).toBe('"Sam Whitfield","2","","","","",""');
+      expect(lines.at(-1)!.startsWith('"Sam Whitfield",,,2,')).toBe(true);
+      expect(lines.at(-1)!.endsWith(',,,,,,,,')).toBe(true);
       expect(cap.seen.name).toBe('varsity-stats-season.csv');
-      expect(await screen.findByText('Team stats exported')).toBeTruthy();
+      // The toast only once the file is out.
+      expect(await screen.findByText(/^Team stats exported/)).toBeTruthy();
       expect(hapticSpy).toHaveBeenCalledWith('success');
       expect(hapticSpy).not.toHaveBeenCalledWith('error');
     } finally {

@@ -121,7 +121,17 @@ async function loadTeamOff(supabase: Supabase, teamId: string): Promise<{ reason
  * leaves them out once `20261115141500_golf_coachhelm_shown_reads_seen_only.sql` (held) is applied. Apply it before the flag turns on.
  */
 export async function loadCoachTrackRecord(input: { coachId: string; teamId: string; now?: Date }): Promise<ChViewLoad<ChTrackRecord>> {
-  const gate = await loadCoachHelmGate(input.coachId);
+  // Never throws (audit sweep 2026-12-02: the gate, client and zone reads sat outside any try, and the view does not wrap this): a fault is `failed`.
+  try {
+    return await readCoachTrackRecord(input);
+  } catch (err) {
+    chLogServer('coachhelm', 'track_record', err);
+    return { status: 'failed' };
+  }
+}
+
+async function readCoachTrackRecord(input: { coachId: string; teamId: string; now?: Date }): Promise<ChViewLoad<ChTrackRecord>> {
+  const gate = await loadCoachHelmGate(input.coachId, input.teamId);
   if (gate.status === 'off') return { status: 'off', reason: gate.off.reason };
   if (gate.status === 'failed') return { status: 'failed' };
 

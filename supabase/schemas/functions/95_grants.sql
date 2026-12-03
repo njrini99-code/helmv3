@@ -630,6 +630,10 @@ GRANT ALL ON FUNCTION "public"."golf_normalize_name"("p" "text") TO "authenticat
 
 GRANT ALL ON FUNCTION "public"."golf_normalize_name"("p" "text") TO "service_role";
 
+REVOKE ALL ON FUNCTION "public"."golf_qualifier_board_rounds"("p_qualifier_ids" "uuid"[]) FROM PUBLIC, "anon";
+
+GRANT EXECUTE ON FUNCTION "public"."golf_qualifier_board_rounds"("p_qualifier_ids" "uuid"[]) TO "authenticated", "service_role";
+
 REVOKE ALL ON FUNCTION "public"."golf_qualifier_selection_reasons"("p_qualifier_id" "uuid") FROM PUBLIC, "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."golf_qualifier_selection_reasons"("p_qualifier_id" "uuid") TO "authenticated", "service_role";
@@ -699,6 +703,10 @@ GRANT ALL ON FUNCTION "public"."golf_recruit_documents_touch_updated_at"() TO "a
 GRANT ALL ON FUNCTION "public"."golf_recruit_documents_touch_updated_at"() TO "authenticated";
 
 GRANT ALL ON FUNCTION "public"."golf_recruit_documents_touch_updated_at"() TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."golf_teammate_round_totals"("p_round_ids" "uuid"[]) FROM PUBLIC, "anon";
+
+GRANT EXECUTE ON FUNCTION "public"."golf_teammate_round_totals"("p_round_ids" "uuid"[]) TO "authenticated", "service_role";
 
 REVOKE ALL ON FUNCTION "public"."golf_team_by_join_code"("p_code" "text") FROM PUBLIC;
 
@@ -1630,6 +1638,11 @@ GRANT ALL ON FUNCTION "public"."golf_record_read_mark"() TO "service_role";
 
 -- P-14 change marks (20261025080000): the trigger function and the capability probe are not callable by clients.
 REVOKE ALL ON FUNCTION "public"."golf_events_change_mark"() FROM PUBLIC, "anon", "authenticated";
+REVOKE ALL ON FUNCTION "public"."golf_coachhelm_adjust_budget"("p_coach_id" "uuid", "p_date" "date", "p_delta" numeric, "p_task" "text", "p_task_usd" numeric, "p_budget_if_new" numeric) FROM PUBLIC, "anon", "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."golf_coachhelm_adjust_budget"("p_coach_id" "uuid", "p_date" "date", "p_delta" numeric, "p_task" "text", "p_task_usd" numeric, "p_budget_if_new" numeric) TO "service_role";
+REVOKE ALL ON FUNCTION "public"."golf_coachhelm_reserve_budget"("p_coach_id" "uuid", "p_date" "date", "p_estimate" numeric, "p_budget_if_new" numeric) FROM PUBLIC, "anon", "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."golf_coachhelm_reserve_budget"("p_coach_id" "uuid", "p_date" "date", "p_estimate" numeric, "p_budget_if_new" numeric) TO "service_role";
+
 REVOKE ALL ON FUNCTION "public"."golf_change_marks_capability"() FROM PUBLIC, "anon", "authenticated";
 GRANT EXECUTE ON FUNCTION "public"."golf_change_marks_capability"() TO "service_role";
 

@@ -124,6 +124,9 @@ function isCardDecision(p: unknown, cardKeys: ReadonlySet<string>): boolean {
  */
 export function restoreUIMessages(messages: ChatMessage[], options: { steps?: boolean } = {}): UIMessage[] {
   const out: UIMessage[] = [];
+  // A restored question carries the key it was sent under, so Try again after a reload resends under it (the server then answers the
+  // stored turn, or runs the one whose answer failed) instead of storing the question twice.
+  const metaOf = (row: ChatMessage): { metadata?: { client_turn_id: string } } => (row.role === 'user' && row.client_turn_id ? { metadata: { client_turn_id: row.client_turn_id } } : {});
 
   for (const row of messages) {
     if (row.role === 'tool') continue;
@@ -147,6 +150,7 @@ export function restoreUIMessages(messages: ChatMessage[], options: { steps?: bo
         out.push({
           id: row.id,
           role: row.role === 'user' ? 'user' : 'assistant',
+          ...metaOf(row),
           parts: (row.role === 'assistant' ? withoutLeadSelfTalk(parts) : parts) as UIMessage['parts'],
         });
         continue;
@@ -161,6 +165,7 @@ export function restoreUIMessages(messages: ChatMessage[], options: { steps?: bo
     out.push({
       id: row.id,
       role: row.role === 'user' ? 'user' : 'assistant',
+      ...metaOf(row),
       parts: [{ type: 'text', text: row.role === 'assistant' ? withoutSelfTalk(row.content) : row.content }],
     });
   }

@@ -4356,6 +4356,14 @@
         "definedIn": "supabase/migrations/20261025070100_golf_class_blocks_functions.sql"
       },
       {
+        "id": "golf_coachhelm_adjust_budget",
+        "definedIn": "supabase/migrations/20261202150000_coachhelm_budget_atomic.sql"
+      },
+      {
+        "id": "golf_coachhelm_reserve_budget",
+        "definedIn": "supabase/migrations/20261202150000_coachhelm_budget_atomic.sql"
+      },
+      {
         "id": "golf_coachhelm_shown_reads",
         "definedIn": "supabase/migrations/20261115141500_golf_coachhelm_shown_reads_seen_only.sql"
       },
@@ -4688,6 +4696,10 @@
         "definedIn": "supabase/migrations/20261025070200_golf_push_holds.sql"
       },
       {
+        "id": "golf_qualifier_board_rounds",
+        "definedIn": "supabase/migrations/20261202140000_golf_teammate_reads_narrow.sql"
+      },
+      {
         "id": "golf_qualifier_corrected_scores",
         "definedIn": "supabase/migrations/20261202090000_golf_qualifier_adjustments.sql"
       },
@@ -4778,6 +4790,10 @@
       {
         "id": "golf_team_timezone",
         "definedIn": "supabase/migrations/20261025040000_golf_tournament_from_calendar.sql"
+      },
+      {
+        "id": "golf_teammate_round_totals",
+        "definedIn": "supabase/migrations/20261202140000_golf_teammate_reads_narrow.sql"
       },
       {
         "id": "golf_tournament_create",
@@ -7037,6 +7053,16 @@
           "kind": "import_graph",
           "path": "src/lib/admin/__tests__/rca-run.test.ts",
           "anchor": "src/lib/admin/rca-run"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/admin/__tests__/rca-sdk.test.ts",
+          "anchor": "src/lib/admin/rca"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/admin/__tests__/rca-sdk.test.ts",
+          "anchor": "src/lib/admin/rca-category"
         },
         {
           "kind": "import_graph",
@@ -19287,6 +19313,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/lib/golf/teammate-round-reads.ts",
+          "anchor": "src/lib/supabase/fetch-all-rows"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/lib/golf/upload-course-image.ts",
           "anchor": "src/lib/supabase/client"
         }
@@ -19495,6 +19526,18 @@
     },
     {
       "source": "golf_round_lifecycle",
+      "target": "golf_qualifier_board_rounds",
+      "kind": "feature_rpc",
+      "evidence": [
+        {
+          "kind": "rpc_call",
+          "path": "src/lib/golf/teammate-round-reads.ts",
+          "anchor": "golf_qualifier_board_rounds"
+        }
+      ]
+    },
+    {
+      "source": "golf_round_lifecycle",
       "target": "golf_round_discards",
       "kind": "feature_table",
       "evidence": [
@@ -19568,6 +19611,18 @@
         {
           "kind": "migration_schema",
           "path": "supabase/migrations/20260613160000_course_library_phase1.sql"
+        }
+      ]
+    },
+    {
+      "source": "golf_round_lifecycle",
+      "target": "golf_teammate_round_totals",
+      "kind": "feature_rpc",
+      "evidence": [
+        {
+          "kind": "rpc_call",
+          "path": "src/lib/golf/teammate-round-reads.ts",
+          "anchor": "golf_teammate_round_totals"
         }
       ]
     },
@@ -22012,6 +22067,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/lib/coachhelm/v3/chat/turn-error.ts",
+          "anchor": "src/lib/admin/provider-fault"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/visuals/miss-compass-flag.ts",
           "anchor": "src/lib/flags/is-enabled"
         },
@@ -23563,6 +23623,11 @@
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/team-reads.ts",
           "anchor": "src/lib/golf/timezone"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/coachhelm/v3/corrections/snooze.ts",
+          "anchor": "src/lib/golf/round-countable"
         },
         {
           "kind": "import_graph",
@@ -27066,6 +27131,18 @@
           "kind": "registry_glob",
           "path": "memory/registry.yml",
           "pattern": "src/clubhouse/screens/stats/**"
+        }
+      ]
+    },
+    {
+      "source": "stats_analytics",
+      "target": "golf_current_coach_team_ids",
+      "kind": "feature_rpc",
+      "evidence": [
+        {
+          "kind": "rpc_call",
+          "path": "src/app/golf/actions/stats-data.ts",
+          "anchor": "golf_current_coach_team_ids"
         }
       ]
     },

@@ -138,6 +138,11 @@ describe('loadCoachBrief', () => {
     expect(await loadCoachBrief({ coachId: 'c', teamId: 't' })).toEqual({ status: 'failed' });
   });
 
+  it('reads the goals as THIS team’s coach: the acting team is passed, so a private or another team’s goal never reaches the Brief', async () => {
+    await loadCoachBrief({ coachId: 'c', teamId: 'team-9' });
+    expect(reads.goals).toHaveBeenCalledWith(['p1', 'p2'], 'team-9');
+  });
+
   it('is failed when the roster, reads or rounds the brief is made from failed', async () => {
     reads.inputs.mockResolvedValue(null);
     expect(await loadCoachBrief({ coachId: 'c', teamId: 't' })).toEqual({ status: 'failed' });

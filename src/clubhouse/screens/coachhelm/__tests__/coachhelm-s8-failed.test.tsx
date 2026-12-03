@@ -1,0 +1,34 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ChFileCards } from '../../../data/coachhelm-file-shape';
+import { ReadsCard } from '../file/cards';
+import { BoardPartial } from '../parts';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => '/', useSearchParams: () => new URLSearchParams() }));
+
+afterEach(cleanup);
+
+// S8 (audit 2026-12-02): a part that did not load says so; it is never drawn as if there were nothing there.
+describe('S8 reads that did not load', () => {
+  it('the board names the verdicts and the answers when they did not load', () => {
+    render(<BoardPartial missing={{ verdicts: true, corrections: true }} what="board" />);
+    const notice = screen.getByText(/Part of this board didn’t load/).closest('[data-ch-code="CH-13208"]') ?? document.body;
+    expect(notice.textContent).toContain('Verdicts on focus areas didn’t load');
+    expect(notice.textContent).toContain('Answers given to reads');
+  });
+
+  const empty = { feat: null, featTeam: null, reads: [], cleared: [], dismissed: [], working: [], more: 0 } as unknown as ChFileCards;
+
+  it('the coach’s All reads says the dismissed reads did not load, not "No reads yet"', () => {
+    render(<ReadsCard cards={empty} lens="coach" onOpen={() => undefined} dismissedFailed />);
+    expect(document.querySelector('[data-ch-code="CH-13948"]')?.textContent).toContain('Dismissed reads didn’t load');
+    expect(screen.queryByText('No reads yet')).toBeNull();
+  });
+
+  it('with the dismissed reads loaded, an empty file still says "No reads yet"', () => {
+    render(<ReadsCard cards={empty} lens="coach" onOpen={() => undefined} />);
+    expect(screen.getByText('No reads yet')).toBeTruthy();
+    expect(document.querySelector('[data-ch-code="CH-13948"]')).toBeNull();
+  });
+});

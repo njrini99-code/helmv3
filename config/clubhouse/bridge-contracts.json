@@ -358,6 +358,17 @@
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
   {
+    "id": 10620,
+    "page": "P001",
+    "category": 6,
+    "item": 20,
+    "name": "SOMETHING_ON_THE_PAGE_FAILS_AND_NOTHING",
+    "chCode": "CH-1955",
+    "meaning": "Something on the page fails and nothing catches it (an error in a tap handler, a timer or a promise), while the page stays on screen",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
     "id": 10690,
     "page": "P001",
     "category": 6,
@@ -18890,6 +18901,39 @@
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
   {
+    "id": 130757,
+    "page": "P013",
+    "category": 7,
+    "item": 57,
+    "name": "ASK_A_CHATS_NEW_NAME_THE_SERVER",
+    "chCode": "CH-13926",
+    "meaning": "Ask: a chat's new name the server refused (C2)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130758,
+    "page": "P013",
+    "category": 7,
+    "item": 58,
+    "name": "ASK_A_DELETE_THE_SERVER_REFUSED",
+    "chCode": "CH-13927",
+    "meaning": "Ask: a delete the server refused (C2)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130759,
+    "page": "P013",
+    "category": 7,
+    "item": 59,
+    "name": "ASK_A_CHAT_DELETED_FROM_THE_CHATS",
+    "chCode": "CH-13928",
+    "meaning": "Ask: a chat deleted from the Chats list (C2)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
     "id": 130760,
     "page": "P013",
     "category": 7,
@@ -18931,6 +18975,61 @@
     "chCode": "CH-13916",
     "meaning": "Player: their own Course plan (chs-21 / par-14, `coachhelm_course_plan_v1`), offered by the loader while the flag is on",
     "status": "reserved",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130765,
+    "page": "P013",
+    "category": 7,
+    "item": 65,
+    "name": "ASK_UNDO_OF_A_DELETE_THE_SERVER",
+    "chCode": "CH-13929",
+    "meaning": "Ask: Undo of a delete the server refused (C2)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130766,
+    "page": "P013",
+    "category": 7,
+    "item": 66,
+    "name": "ASK_UNDO_ON_A_SAVED_NOTE_THAT",
+    "chCode": "CH-13940",
+    "meaning": "Ask: Undo on a saved note that did not remove it (C5)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130767,
+    "page": "P013",
+    "category": 7,
+    "item": 67,
+    "name": "ASK_A_LONG_CHATS_EARLIER_MESSAGES",
+    "chCode": "CH-13947",
+    "meaning": "Ask: a long chat's earlier messages (R8)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130768,
+    "page": "P013",
+    "category": 7,
+    "item": 68,
+    "name": "PLAYER_FILE_THE_DISMISSED_READS_DID_NOT",
+    "chCode": "CH-13948",
+    "meaning": "Player file: the dismissed reads did not load (S8)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130769,
+    "page": "P013",
+    "category": 7,
+    "item": 69,
+    "name": "ONE_READ_THE_TREND_CACHE_OR_THE",
+    "chCode": "CH-13949",
+    "meaning": "One read: the trend cache or the hole scores did not load (S8)",
+    "status": "implemented",
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
   {

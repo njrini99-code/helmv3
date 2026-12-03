@@ -32,6 +32,28 @@ declare module 'ai' {
     toolResults?: Array<{ toolCallId: string; toolName: string; output?: unknown }>;
     [key: string]: unknown;
   }
+  // -------------------------------------------------------------------------
+  // Output — structured output for generateText (used by lib/admin/rca.ts).
+  // The SDK deprecates generateObject in favour of generateText with an
+  // `output` setting. The schema generic infers the parsed type from any
+  // zod-like schema, so `output` comes back typed.
+  // -------------------------------------------------------------------------
+  export interface OutputSpec<T> {
+    readonly name: string;
+    /** Phantom: carries the parsed type to generateText. Never read. */
+    readonly __output?: T;
+  }
+  export namespace Output {
+    function object<T>(options: {
+      schema: { parse(input: unknown): T };
+      name?: string;
+      description?: string;
+    }): OutputSpec<T>;
+  }
+
+  export function generateText<T>(
+    options: GenerateTextOptions & { output: OutputSpec<T> },
+  ): Promise<GenerateTextResult & { output: T }>;
   export function generateText(options: GenerateTextOptions): Promise<GenerateTextResult>;
 
   // -------------------------------------------------------------------------
