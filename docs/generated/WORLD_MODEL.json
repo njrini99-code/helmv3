@@ -29309,6 +29309,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/app/golf/actions/practice-publish.ts",
+          "anchor": "src/lib/coachhelm/v3/practice-plan/lifecycle"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/lib/golf/practice-followup.ts",
           "anchor": "src/lib/coachhelm/v3/practice-plan/model"
         },
