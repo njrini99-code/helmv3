@@ -5,7 +5,7 @@ import { Field } from '../ui/Field';
 import { FormSheet } from '../ui/FormSheet';
 import { useToast } from '../ui/Toast';
 import { haptic } from '../lib/haptics';
-import { REPORT_MAX, reportTrail, sendProblemReport } from '../lib/report-problem';
+import { REPORT_MAX, firstDelivered, reportTrail, sendProblemReport } from '../lib/report-problem';
 import { pageForPath } from '../lib/signal-page';
 import { routeForPath } from '../lib/signal-route';
 import { readSignalPlatform } from '../lib/signal';
@@ -40,9 +40,9 @@ const FAILED = {
  * went wrong?, and a line saying what goes with it (the screen and the last few steps, never a name or an email).
  *
  * Send stays off while the field is empty. Sending holds the sheet (it can't be closed mid-send) while the report goes two
- * ways at once: Sentry user feedback (lib/report-problem.ts, 12 s at most) and an email to the owners
- * (data/report-problem.ts). Either landing is sent: it closes with a success tick and a toast. Both refused or unanswered,
- * it stays open with the words kept, says why, and Send becomes Try again. Cancel with words in the field asks first
+ * ways at once: Sentry user feedback (lib/report-problem.ts) and an email to the owners (data/report-problem.ts).
+ * The first to land is sent: it closes with a success tick and a toast, without waiting on the other. Both refused, or
+ * neither landing within 12 s, it stays open with the words kept, says why, and Send becomes Try again. Cancel with words in the field asks first
  * (FormSheet's discard question).
  */
 export function ReportProblemHost({ role, pathname, search }: { role: ChRole; pathname: string; search: string }) {
@@ -98,8 +98,8 @@ export function ReportProblemHost({ role, pathname, search }: { role: ChRole; pa
         return false;
       }
     })();
-    const [toSentry, toEmail] = await Promise.all([sendProblemReport(text, at), email]);
-    if (toSentry || toEmail) {
+    // The first to land closes the sheet; neither landing within REPORT_TIMEOUT_MS fails it, so a hung send can't trap it.
+    if (await firstDelivered([sendProblemReport(text, at), email])) {
       haptic('success');
       close();
       toast({ title: 'Report sent', body: 'Thank you. It helps us fix what went wrong.', code: 'CH-1912' });
