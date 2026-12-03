@@ -444,21 +444,10 @@
   opacity: 0.6;
   cursor: progress;
 }
-/* The files in waiting (CH-10411): the list's own tiles, a name bar and a type tag on each, so nothing moves when the
-   files land. Static: the shared Skeleton's bars, no shimmer. */
-.ch-hb-ann__fskel {
-  display: grid;
-  gap: 2px;
-}
+/* The files in waiting (CH-10411): the file tile's own box in the list's own ul, a name bar and a type tag on each, so
+   nothing moves when the files land. Static: the shared Skeleton's bars, no shimmer. Not a control. */
 .ch-hb-ann__fskel-t {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  padding: 8px 8px;
-  border-radius: var(--ch-radius-md);
-  background: var(--ch-bg-hover);
+  cursor: progress;
 }
 .ch-hb-ann__files-err {
   color: var(--ch-text-secondary);
@@ -2704,8 +2693,7 @@ html[data-fw-theme='dark'] .ch-hb-chip {
   .ch-hb[data-canopy] .ch-hb-ann.is-lead .ch-hb-ann__files-err {
     color: var(--ch-on-green-ink-soft);
   }
-  .ch-hb[data-canopy] .ch-hb-ann.is-lead .ch-hb-ann__file,
-  .ch-hb[data-canopy] .ch-hb-ann.is-lead .ch-hb-ann__fskel-t {
+  .ch-hb[data-canopy] .ch-hb-ann.is-lead .ch-hb-ann__file {
     background: rgb(255 255 255 / 0.1);
   }
   /* The files in waiting on the green lead: the bars in the card's light ink, not the parchment's. */

@@ -20,11 +20,14 @@ Held items: none
 - A post's attachments (`screens/hub/parts.tsx`, `Attachments`): while the list is read the first
   time it opens, it shows one grey tile per file the post's count names (up to four), each a
   name bar and a type tag in the file tiles' size, built from the shared `Skeleton` and read as
-  "Loading attachments" (CH-10411). It replaces the line "Loading attachments…". The tiles are
-  still (no shimmer, no new motion); `.ch-hb-ann__fskel` and `.ch-hb-ann__fskel-t` in
-  `styles/hub.css` give the geometry, with the lead post's dark canopy colours.
+  "Loading attachments" (CH-10411). It replaces the line "Loading attachments…". The wait goes
+  through the shared loading path (`useBusy`, `useBusyReveal`): nothing new for 150 ms, the tiles
+  held at least 300 ms, the files fading in over the quick beat. The tiles are still (no shimmer,
+  no new motion) and use the file tile's own box (`.ch-hb-ann__file`) in the list's own `ul`, so
+  no new spacing; `.ch-hb-ann__fskel-t` only sets the progress cursor, and the lead post's dark
+  canopy gives the bars its light ink.
 - The Team Hub nav badge (a player's announcements, tasks and travel) holds its last value when a
-  count's read fails, never 0 (the shell's CH-1212).
+  count's read fails, never 0 (the shell's CH-1212, drawn by `badgeCount`).
 
 ### Why
 
@@ -35,4 +38,5 @@ Held items: none
 
 - Screenshots: none taken (no local build); behavior covered by unit tests.
 - `wiring-p010-hub.test` (CH-10411: the tiles while the read waits, one per file, no text, then
-  the files), `notification-teams.test` (CH-10202), `player-badge-read-failure.test` (CH-1212).
+  the files), `notification-teams.test` (CH-10202), `player-badge-read-failure.test` and
+  `badge-hold.test` (CH-1212).

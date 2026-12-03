@@ -14,6 +14,7 @@ import { Menu } from '../../ui/Menu';
 import { RefreshNotice } from '../../ui/RefreshNotice';
 import { haptic } from '../../lib/haptics';
 import { chReport } from '../../lib/track';
+import { useBusy, useBusyReveal } from '../../lib/use-busy';
 import { normalise, useAction, type ActionCopy, type ActionResult, type ServerResult } from '../../lib/use-action';
 import { SerifText } from '../../ui/SerifText';
 import { Tooltip } from '../../ui/Tooltip';
@@ -269,6 +270,11 @@ function Attachments({ a, files }: { a: ChHubAnnouncement; files: ChHubAttachmen
     if (next && state.status === 'idle') void load();
   };
   const listId = `ch-hb-ann-files-${a.id}`;
+  // The read goes through the one loading path (use-busy.ts): nothing new for the first beat, then the tiles in waiting,
+  // held long enough not to flash, then the files fade in.
+  const reading = state.status === 'loading' || state.status === 'idle';
+  const busy = useBusy(open && reading);
+  const reveal = useBusyReveal<HTMLDivElement>(busy);
   return (
     <div className="ch-hb-ann__files">
       <button data-ctl="CTL-P010-012" type="button" className="ch-hb-ann__files-t ch-num" aria-expanded={open} aria-controls={listId} onClick={toggle}>
@@ -276,18 +282,25 @@ function Attachments({ a, files }: { a: ChHubAnnouncement; files: ChHubAttachmen
         {attachmentCount(a.documentCount)}
       </button>
       {open && (
-        <div id={listId}>
-          {state.status === 'loading' || state.status === 'idle' ? (
-            // CH-10411: the files in waiting are their tiles, a name and a type tag in grey on each, one per file the
-            // count names (up to the first few), so the list opens in its own geometry rather than as a line of text.
-            <div role="status" aria-busy="true" aria-label="Loading attachments" className="ch-hb-ann__fskel" data-ch-code="CH-10411">
-              {Array.from({ length: Math.min(Math.max(a.documentCount, 1), ATTACHMENT_SKELETON_MAX) }, (_, i) => (
-                <span key={i} className="ch-hb-ann__fskel-t">
-                  <Skeleton width={`${54 - (i % 2) * 16}%`} height={12} />
-                  <Skeleton width={26} height={10} />
-                </span>
-              ))}
-            </div>
+        <div id={listId} ref={reveal}>
+          {reading || busy !== 'ready' ? (
+            busy === 'skeleton' ? (
+              // CH-10411: the files in waiting are their tiles (the list's own ul and the file tile's box), a name and a
+              // type tag in grey on each, one per file the count names (up to the first few), so the list opens in its own
+              // geometry rather than as a line of text.
+              <div role="status" aria-busy="true" aria-label="Loading attachments" data-ch-code="CH-10411">
+                <ul aria-hidden="true">
+                  {Array.from({ length: Math.min(Math.max(a.documentCount, 1), ATTACHMENT_SKELETON_MAX) }, (_, i) => (
+                    <li key={i}>
+                      <span className="ch-hb-ann__file ch-hb-ann__fskel-t">
+                        <Skeleton width={`${54 - (i % 2) * 16}%`} height={12} />
+                        <Skeleton width={26} height={10} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null
           ) : state.status === 'failed' ? (
             <span className="ch-hb-ann__files-err" role="alert">
               The attachments didn’t load.{' '}
