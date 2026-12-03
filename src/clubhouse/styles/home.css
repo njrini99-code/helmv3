@@ -278,9 +278,12 @@
   text-decoration: none;
   border-radius: var(--ch-radius-sm);
 }
-.ch-h-agenda__open:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* Hover only where a pointer hovers: a tap on a phone would leave the underline stuck (motion audit 2026-12-03). */
+@media (hover: hover) and (pointer: fine) {
+  .ch-h-agenda__open:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 .ch-h-agenda__open:focus-visible {
   outline: 2px solid var(--ch-border-focus);

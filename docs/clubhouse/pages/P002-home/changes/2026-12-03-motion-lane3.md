@@ -17,6 +17,7 @@ Held items:     none
   or a poll that brought nothing. Beside the title, "Updated just now" / "N min ago" / "N h ago".
 - The day timeline's now-line and the countdown stay still (W10), now under test.
 - Removed a duplicate Animations-off rule for the legs bar.
+- The agenda link's hover underline sits inside `@media (hover: hover) and (pointer: fine)`, so a tap never leaves it stuck.
 
 ### Why
 

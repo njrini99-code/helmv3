@@ -18,6 +18,8 @@ Held items:     none
 - Round review holds the record-chip row while history loads (F3), and fades the chips in once the review has landed,
   glyphs scaling 0.8 to 1 (W13). No second haptic.
 - Round card: the unused `settle` prop and `is-just` class are gone.
+- Rounds: a discarded unfinished round leaves through `ListPresence` (Lane 4's remove): it fades and shrinks to .96 over
+  180 ms ease-out, and the rounds below close the gap over 260 ms on the iOS curve. Animations off: it goes at once.
 
 ### Why
 

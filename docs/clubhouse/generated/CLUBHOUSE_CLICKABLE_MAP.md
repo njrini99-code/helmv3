@@ -1525,15 +1525,15 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/rounds/RoundsLibrary.tsx`
 
-- CTL-P011-049 88 `Link` "{name}: your history here" (link, href)
-- CTL-P011-050 219 `Button` "New round" (button, href)
-- CTL-P011-051 238 `Button` "New round" (button, href) CH-11301
-- CTL-P011-052 290 `button` "Discard the round at {course}" (button, onClick)
-- CTL-P011-053 295 `Link` "{Post|Continue}" (link, onClick, href)
-- CTL-P011-054 332 `GroupHead` "{key} {length} {pluralWord} {a…" (href) CH-11203
-- CTL-P011-055 353 `RoundRow` "(no label)" (href) CH-11203
-- CTL-P011-056 384 `Button` "Keep it" (button, onClick) CH-11501
-- CTL-P011-057 388 `Button` "{Discarding…|Discard r…" (button, onClick) CH-11501
+- CTL-P011-049 89 `Link` "{name}: your history here" (link, href)
+- CTL-P011-050 220 `Button` "New round" (button, href)
+- CTL-P011-051 239 `Button` "New round" (button, href) CH-11301
+- CTL-P011-052 294 `button` "Discard the round at {course}" (button, onClick)
+- CTL-P011-053 299 `Link` "{Post|Continue}" (link, onClick, href)
+- CTL-P011-054 337 `GroupHead` "{key} {length} {pluralWord} {a…" (href) CH-11203
+- CTL-P011-055 358 `RoundRow` "(no label)" (href) CH-11203
+- CTL-P011-056 389 `Button` "Keep it" (button, onClick) CH-11501
+- CTL-P011-057 393 `Button` "{Discarding…|Discard r…" (button, onClick) CH-11501
 
 ### `src/clubhouse/screens/rounds/TeamRounds.tsx`
 
