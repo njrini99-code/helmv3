@@ -14,8 +14,8 @@ import { DataTable } from './table';
 import { Icon } from '../../../../ui/Icon';
 import { HoleStrip, MissPattern, SeasonCompare } from '../visual/blocks';
 import { AskKey, OpenKey, type AskTarget } from './ask';
-import { HolePlan, RuledTrend, onTheHole, trendReference } from './drawings';
-import type { StudioEvent, StudioHole, StudioProps } from './types';
+import { HolePlan, RuledTrend, ValueBar, barAxis, dotAxis, onTheHole, trendReference } from './drawings';
+import type { StudioEvent, StudioHole, StudioLeg, StudioProps } from './types';
 import type { MissPatternBlock } from '@/lib/coachhelm/v3/chat/visuals/composition';
 import { useMissCompassGate } from './compass-gate';
 import { MissCompass } from './MissCompass';
@@ -54,8 +54,10 @@ function Head({ title, aside }: { title: ReactNode; aside?: ReactNode }) {
 export function Figure(p: StudioProps<'figure'>) {
   const t = targetOf('figure', p);
   const one = p.data.figures.length === 1;
+  // Several figures are a sheet of tiles, read across like a scorecard's totals: two a row on a phone, up to four on a
+  // desk (the stylesheet decides by the column's width), each tile's arrow at its top corner.
   return (
-    <div className="ch-aks ch-aks-fig" data-size={p.size} data-one={one ? '' : undefined}>
+    <div className="ch-aks ch-aks-fig" data-size={p.size} data-one={one ? '' : undefined} data-grid={one ? undefined : ''} data-count={p.data.figures.length}>
       <Head title={p.data.title} />
       <ul className="ch-aks-fig__list">
         {p.data.figures.map((f) => (
@@ -92,27 +94,49 @@ export function Figure(p: StudioProps<'figure'>) {
 
 const RANK_TONE = { good: 'gain', best: 'gain', loss: 'loss', plain: undefined } as const;
 
-/** Players ranked on one measure, as ruled rows: place, name, the sample in words, the figure in its tone. A row asks about that player on that measure; its arrow opens their stats. */
+/** The one sample every row shares ("8 rounds"), said once in the head; null when the rows differ, and each row says its own. */
+export function sharedSample(ofs: ReadonlyArray<string | null | undefined>): string | null {
+  const first = ofs[0];
+  return ofs.length > 1 && first && ofs.every((o) => o === first) ? first : null;
+}
+
+/**
+ * Players ranked on one measure: place, name, the figure in its tone, and a bar on one fitted axis (CAPABILITIES S.1: gain
+ * right of zero and loss left for strokes gained, zero at the left edge for anything else). On a phone the bar drops under
+ * the name (S.3). A sample every row shares is said once in the head. A row asks about that player on that measure; its
+ * arrow opens their stats.
+ */
 export function RankingList(p: StudioProps<'ranking'>) {
   const t = targetOf('ranking', p);
   const { rows, label, highlight, hrefs } = p.data;
+  const values = rows.map((r) => r.value);
+  // A rate runs on its whole scale, 0 to 100%; a tight set of large figures (scoring averages) is dots on a fitted axis.
+  const rate = rows.length > 0 && p.data.rate === true;
+  const axis = barAxis(values, rate ? 100 : null);
+  const dot = dotAxis(values, { signed: p.data.signed, rate });
+  const shared = sharedSample(rows.map((r) => r.of));
   return (
-    <div className="ch-aks ch-aks-rank" data-size={p.size}>
-      <Head title={label} />
+    <div className="ch-aks ch-aks-rank" data-size={p.size} data-bars="">
+      <Head title={label} aside={shared ? `${shared} each` : undefined} />
       <ol className="ch-aks-rows" aria-label={label}>
-        {rows.map((r) => (
-          <li key={r.id} className="ch-aks-row" data-on={highlight === r.id ? '' : undefined}>
-            <AskKey target={t} id={r.id} className="ch-aks-rank__row" words={`Ask about this: ${r.label}, ${label} ${r.display}${r.of ? ` ${r.of}` : ''}`}>
-              <span className="ch-aks-rank__n ch-num">{r.rank}</span>
-              <span className="ch-aks-rank__who">{r.label}</span>
-              {r.of && <small className="ch-aks-rank__of ch-num">{r.of}</small>}
-              <b className="ch-aks-rank__val ch-num" data-tone={RANK_TONE[r.tone]}>
-                {r.display}
-              </b>
-            </AskKey>
-            <OpenKey data-ctl="CTL-P013-120" href={hrefs?.[r.id]} label={`Open ${r.label}’s stats`} />
-          </li>
-        ))}
+        {rows.map((r) => {
+          const { from, to } = axis.span(r.value);
+          const tone = RANK_TONE[r.tone] ?? null;
+          return (
+            <li key={r.id} className="ch-aks-row" data-on={highlight === r.id ? '' : undefined}>
+              <AskKey target={t} id={r.id} className="ch-aks-rank__row" words={`Ask about this: ${r.label}, ${label} ${r.display}${r.of ? ` ${r.of}` : ''}`}>
+                <span className="ch-aks-rank__n ch-num">{r.rank}</span>
+                <span className="ch-aks-rank__who">{r.label}</span>
+                {r.of && !shared && <small className="ch-aks-rank__of ch-num">{r.of}</small>}
+                <b className="ch-aks-rank__val ch-num" data-tone={tone ?? undefined}>
+                  {r.display}
+                </b>
+                {dot ? <ValueBar from={0} to={dot(r.value)} tone={tone} on={highlight === r.id} dot /> : <ValueBar from={from} to={to} zero={axis.zero > 0 ? axis.zero : null} tone={tone} on={highlight === r.id} />}
+              </AskKey>
+              <OpenKey data-ctl="CTL-P013-120" href={hrefs?.[r.id]} label={`Open ${r.label}’s stats`} />
+            </li>
+          );
+        })}
       </ol>
     </div>
   );
@@ -318,23 +342,49 @@ export function StrokesGained(p: StudioProps<'strokes_gained'>) {
       {placed ? (
         <HolePlan placed={placed} target={t} baseline="Baseline" highlight={p.data.highlight ?? null} />
       ) : (
-        <ul className="ch-aks-rows" aria-label="Strokes gained by part of the game">
-          {p.data.legs.map((l) => (
-            <li key={l.key} className="ch-aks-row">
-              <AskKey target={t} id={l.key} className="ch-aks-sg__row" words={`Ask about this: strokes gained ${l.label.toLowerCase()}, ${l.display}`}>
-                <span className="ch-aks-sg__label">{l.label}</span>
-                {l.sample && <small className="ch-aks-rank__of ch-num">{l.sample}</small>}
-                {/* The tone comes from the value as it prints (one decimal): a leg shown as 0.0 is neither a gain nor a loss (A2). */}
-                <b className="ch-aks-sg__val ch-num" data-tone={TONE_OF[changeTone(l.value, false, 1)]}>
-                  {l.display}
-                </b>
-              </AskKey>
-            </li>
-          ))}
-        </ul>
+        <SgRows legs={p.data.legs} target={t} highlight={p.data.highlight ?? null} />
       )}
       {p.data.takeaway && <p className="ch-aks-say">{p.data.takeaway}</p>}
     </div>
+  );
+}
+
+const isTotal = (l: StudioLeg) => /\btotal\b/i.test(`${l.key} ${l.label}`);
+
+/**
+ * Legs that are not the four parts of one game, as ruled rows with a bar either side of one zero: gain right, loss left,
+ * all on one scale. A total among them is the sum the others make, so it stands last, under a firmer rule, never as one
+ * more part. A sample every leg shares is said once, under the rows.
+ */
+function SgRows({ legs, target, highlight }: { legs: readonly StudioLeg[]; target: AskTarget; highlight: string | null }) {
+  const parts = legs.filter((l) => !isTotal(l));
+  const totals = legs.filter(isTotal);
+  const ordered = [...parts, ...totals];
+  const axis = barAxis(ordered.map((l) => l.value));
+  const shared = sharedSample(ordered.map((l) => l.sample));
+  return (
+    <>
+      <ul className="ch-aks-rows" aria-label="Strokes gained by part of the game" data-bars="">
+        {ordered.map((l) => {
+          // The tone comes from the value as it prints (one decimal): a leg shown as 0.0 is neither a gain nor a loss (A2).
+          const tone = TONE_OF[changeTone(l.value, false, 1)] ?? null;
+          const { from, to } = axis.span(tone ? l.value : 0);
+          return (
+            <li key={l.key} className="ch-aks-row" data-total={isTotal(l) && parts.length > 0 ? '' : undefined} data-on={highlight === l.key ? '' : undefined}>
+              <AskKey target={target} id={l.key} className="ch-aks-sg__row" words={`Ask about this: strokes gained ${l.label.toLowerCase()}, ${l.display}`}>
+                <span className="ch-aks-sg__label">{l.label}</span>
+                {l.sample && !shared && <small className="ch-aks-rank__of ch-num">{l.sample}</small>}
+                <b className="ch-aks-sg__val ch-num" data-tone={tone ?? undefined}>
+                  {l.display}
+                </b>
+                <ValueBar from={from} to={to} zero={axis.zero} tone={tone} on={highlight === l.key} />
+              </AskKey>
+            </li>
+          );
+        })}
+      </ul>
+      {shared && <p className="ch-aks-foot ch-num">Every part {shared}.</p>}
+    </>
   );
 }
 
@@ -342,6 +392,8 @@ export function StrokesGained(p: StudioProps<'strokes_gained'>) {
 
 const BAND_TONE = { good: 'gain', loss: 'loss', neutral: undefined } as const;
 const TONE_OF = { 'is-gain': 'gain', 'is-loss': 'loss', '': undefined } as const;
+/** Fewer putts than this in a band and its rate is drawn hollow, said as too few to read (CAPABILITIES D6). */
+const FEW_ATTEMPTS = 5;
 
 /**
  * Where the misses go. The Miss Compass where Ask's page turns it on (its team flag) and the read kept the shots behind each
@@ -371,17 +423,20 @@ export function DistanceProfile(p: StudioProps<'distance_profile'>) {
   if (p.data.form === 'putts') {
     const { buckets } = p.data.putts;
     return (
-      <div className="ch-aks ch-aks-dist" data-size={p.size}>
+      <div className="ch-aks ch-aks-dist" data-size={p.size} data-bars="">
         <Head title="Make rate by distance" aside="Made" />
         <ul className="ch-aks-rows" aria-label="Make rate by distance">
           {buckets.map((b) => {
             const rate = b.rate == null ? null : `${Math.round(b.rate)}%`;
+            // Too few putts to read a rate from: the bar is drawn hollow and the row says so (CAPABILITIES D6).
+            const few = b.rate != null && b.attempts < FEW_ATTEMPTS;
             return (
               <li key={b.id} className="ch-aks-row">
                 <AskKey target={t} id={b.id} className="ch-aks-dist__row" words={`Ask about this: putts from ${b.label}${b.rate == null ? '' : `, ${rate}`}`}>
                   <span className="ch-aks-dist__band">{b.label}</span>
-                  <b className="ch-aks-dist__val ch-num">{rate ?? <NoData />}</b>
-                  <small className="ch-aks-rank__of ch-num"> {plural(b.attempts, 'putt')}</small>
+                  <b className="ch-aks-dist__val ch-num">{rate ?? <NoData label="No putts" />}</b>
+                  <small className="ch-aks-rank__of ch-num"> {b.attempts === 0 ? 'No putts' : plural(b.attempts, 'putt')}{few ? ', too few to read' : ''}</small>
+                  {b.rate != null && <ValueBar from={0} to={Math.max(0, Math.min(100, b.rate))} hollow={few} />}
                   {/* The season's rate in words under the figure: it was a tick on a track, which had to be decoded. */}
                   {b.season_rate != null && (
                     <small className="ch-aks-dist__refs ch-num">
@@ -398,8 +453,11 @@ export function DistanceProfile(p: StudioProps<'distance_profile'>) {
   }
   if (p.data.form === 'misses') return <Misses block={p.data.misses} size={p.size} />;
   const { bands } = p.data;
+  // Bars only where no row carries references: a band read against the level, the team and the Tour says them in words
+  // under its figure instead (no tick to decode on a track), so it stays the ruled row it was.
+  const bars = bands.rows.every((r) => !r.ticks?.length);
   return (
-    <div className="ch-aks ch-aks-dist" data-size={p.size}>
+    <div className="ch-aks ch-aks-dist" data-size={p.size} data-bars={bars ? '' : undefined}>
       <Head title={bands.title} />
       <ul className="ch-aks-rows" aria-label={bands.title}>
         {bands.rows.map((r) => (
@@ -417,6 +475,7 @@ export function DistanceProfile(p: StudioProps<'distance_profile'>) {
                 {r.display}
               </b>
               {r.of && <small className="ch-aks-rank__of ch-num"> {r.of}</small>}
+              {bars && <ValueBar from={Math.min(r.zero ?? 0, r.pct)} to={Math.max(r.zero ?? 0, r.pct)} zero={r.zero && r.zero > 0 ? r.zero : null} tone={BAND_TONE[r.tone] ?? null} on={!!r.highlight} />}
               {r.ticks?.length ? (
                 // What the figure is set against, in words under it: the level, the team, the Tour. No tick to decode, no track to read it off.
                 <small className="ch-aks-dist__refs ch-num">
@@ -633,8 +692,9 @@ export function Table(p: StudioProps<'table'>) {
       <p className="ch-aks-title" id={titleId}>
         <span>{title}</span>
       </p>
-      {/* A head that already says the caption names the table; a different one leaves the caption to a screen reader. */}
-      <DataTable table={table} labelledBy={title === table.caption.trim() ? titleId : undefined} />
+      {/* A head that already says the caption names the table; a different one leaves the caption to a screen reader. A
+          table with no rows says so in a sentence, rather than standing as a row of headings over nothing. */}
+      {table.rows.length === 0 ? <p className="ch-aks-none">Nothing to list here yet.</p> : <DataTable table={table} labelledBy={title === table.caption.trim() ? titleId : undefined} />}
     </div>
   );
 }

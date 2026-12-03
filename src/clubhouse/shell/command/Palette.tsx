@@ -9,7 +9,7 @@ import type { ChNavFeatures, ChRole } from '../nav';
 import { Avatar } from '../../ui/Avatar';
 import { Icon } from '../../ui/Icon';
 import { Modal } from '../../ui/Modal';
-import { buildCommands, nearestSection, type ChCmdGroup, type ChCommand, type ChPaletteEvent, type ChPerson, type ChRecent } from './commands';
+import { buildCommands, nearestSection, shellActions, type ChCmdGroup, type ChCommand, type ChPaletteEvent, type ChPerson, type ChRecent } from './commands';
 import { rankCommands } from './rank';
 import { Keys } from './Keys';
 
@@ -38,7 +38,8 @@ const PEOPLE_LINE: Partial<Record<ChPeopleState, string>> = {
  * cmdk's list, which does the matching, the arrows, Home and End, and Enter.
  *
  * It only routes: every row is an address the role's screens already have, so nothing here writes anything and
- * nobody is offered a screen they cannot open (commands.ts).
+ * nobody is offered a screen they cannot open (commands.ts). The one exception opens a sheet rather than a page: Report
+ * a problem (`shellActions`, CH-1912), which writes nothing until the person sends it from that sheet.
  */
 export function Palette({
   open,
@@ -93,7 +94,8 @@ function PaletteBody({
 }) {
   const router = useRouter();
   const [q, setQ] = useState('');
-  const commands = buildCommands({ role, pathname, people, events, recent, features });
+  // The routes, then what the palette does in place (Report a problem).
+  const commands = [...buildCommands({ role, pathname, people, events, recent, features }), ...shellActions()];
   const searching = q.trim().length > 0;
   // Ranked here, not by cmdk, which kept groups in written order: the best match is the first row (rank.ts).
   const groups = rankCommands(commands, q, searching ? SEARCHING : IDLE);
@@ -111,11 +113,13 @@ function PaletteBody({
   // A failed seed says nothing once the Roster has published players: the list is there to search.
   const peopleLine = role === 'coach' && searching && !(peopleState === 'failed' && people.length > 0) ? PEOPLE_LINE[peopleState] : undefined;
 
-  // A pick goes somewhere, and navigation is silent (D-70, A14).
+  // A pick goes somewhere, and navigation is silent (D-70, A14). One that is done in place (Report a problem) opens its
+  // own sheet as the palette shuts.
   const go = (c: ChCommand) => {
     chTrail('command palette go', { group: c.group });
     onClose();
-    router.push(c.href, { scroll: false });
+    if (c.run) c.run();
+    else router.push(c.href, { scroll: false });
   };
 
   return (

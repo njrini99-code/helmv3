@@ -273,7 +273,20 @@ export function ReadPage({
   const measured = <Measured d={read} voice={voice} pictures={pictures} />;
   const moved = <Moved d={read} />;
   const cause = <Cause d={read} voice={voice} pictures={pictures} />;
-  const where = <Where d={read} failed={data.failed.rounds} />;
+  // S8: the reads beside the rounds (the trend's round-by-round cache, each hole's score) that did not load (`failed.extras`).
+  const extrasFailed = data.failed.extras ?? [];
+  const extrasNote =
+    extrasFailed.length > 0 ? (
+      <p className="ch-hr-p" role="status" data-ch-code="CH-13949">
+        {[extrasFailed.includes('cache') && 'The round-by-round trend didn’t load, so the chart is left out.', extrasFailed.includes('holes') && 'Each hole’s score didn’t load, so the holes are listed without it.'].filter(Boolean).join(' ')} Try again in a moment.
+      </p>
+    ) : null;
+  const where = (
+    <>
+      {extrasNote}
+      <Where d={read} failed={data.failed.rounds} />
+    </>
+  );
   const rounds = <Rounds d={read} failed={data.failed.rounds} voice={voice} />;
   const tail = (
     <>

@@ -68,6 +68,7 @@ export function chatErrorKind(error: unknown): ChatFailureKind {
 }
 
 export const CHAT_ERROR_RATE_LIMIT = "You're asking quickly. Wait a moment, then try again.";
+export const CHAT_ERROR_IN_FLIGHT = 'That question is already being answered. Give it a moment, then check the chat.';
 export const CHAT_ERROR_CONVERSATION_GONE = "That conversation isn't available. Start a new chat.";
 export const CHAT_ERROR_SIGNED_OUT = 'Your session ended. Sign in again, then retry.';
 export const CHAT_ERROR_NOT_A_COACH = 'Ask CoachHelm is for coaches.';
@@ -110,6 +111,12 @@ function describeRefusal(status: number, responseBody: unknown): ChatErrorNotice
       return { message: body.error.trim(), recovery: 'none' };
     }
     return { message: CHAT_ERROR_RATE_LIMIT, recovery: 'retry' };
+  }
+
+  if (status === 409) {
+    // The same question sent again while the first is still being answered (`reason: 'turn_in_flight'`): a second tab or a network retry. It
+    // is not run twice. A retry would send the same turn key and be refused the same way until the first finishes, so none is offered.
+    return { message: CHAT_ERROR_IN_FLIGHT, recovery: 'none' };
   }
 
   if (status === 404) {

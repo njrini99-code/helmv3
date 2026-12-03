@@ -123,7 +123,7 @@ const streamedPage = async (d: ChQDetailLoad) => {
 };
 
 /** The selection writes, all succeeding unless a test says otherwise. */
-type SelWrites = { [K in keyof ChQSelectionWrites]: Mock<ChQSelectionWrites[K]> };
+type SelWrites = { [K in keyof ChQSelectionWrites]-?: Mock<NonNullable<ChQSelectionWrites[K]>> };
 const ok = async () => ({ success: true });
 const selWrites = (over: Partial<Record<keyof ChQSelectionWrites, Mock>> = {}): SelWrites =>
   ({
@@ -333,13 +333,20 @@ describe('Qualifiers · the standings model', () => {
     expect(sampleNote(done.rows[3]!, done, 3)).toBe('Missed a round · 1 of 3 rounds');
     expect(sampleNote(done.rows[0]!, done, 3)).toBeNull();
   });
-  it('owner decision 10 during play: the same order, but a card a round short is not "Missed a round" yet, only its pace', () => {
+  it('during play (Q3, audit 2026-12-02) cards are compared like with like, and a card a round short is not "Missed a round" yet, only its pace', () => {
     const live = decision10('in_progress');
-    // Decision 10's order holds while the event is on: complete cards by to par, then strokes, then rounds; the short card below.
-    expect(live.rows.map((r) => [r.playerId, r.position, r.tied])).toEqual(decision10('completed').rows.map((r) => [r.playerId, r.position, r.tied]));
+    // Owner decision 10's "short card below" waits for the final standings; while the event is on, to par a round, then
+    // strokes a round: A's −4 in one round leads, C and D are level on both (0 and 72 a round), B's +2.5 a round is last.
+    expect(live.final).toBe(false);
+    expect(live.rows.map((r) => [r.playerId, r.position, r.tied])).toEqual([
+      ['a', 1, false],
+      ['c', 2, true],
+      ['d', 2, true],
+      ['b', 4, false],
+    ]);
     expect(live.rows.map((r) => r.missed)).toEqual([false, false, false, false]);
-    expect(sampleNote(live.rows[3]!, live, 3)).toBe('1 of 3 rounds');
-    expect(sampleNote(live.rows[0]!, live, 3)).toBeNull();
+    expect(sampleNote(live.rows[0]!, live, 3)).toBe('1 of 3 rounds');
+    expect(sampleNote(live.rows[1]!, live, 3)).toBeNull();
   });
   it('a short card and a complete card level on to par and strokes are never tied, during play or after (decision 10 groups)', () => {
     for (const status of ['in_progress', 'completed'] as const) {
@@ -3724,8 +3731,8 @@ describe('Qualifiers · this file', () => {
   it('92401 every catalog row of kinds 0 to 5 that is not marked preview is named by a test here, and so is every Bridge ID this page proves', () => {
     const root = process.cwd();
     const read = (file: string) => readFileSync(join(root, file), 'utf8');
-    // The exports (F-02), the tie rule (F-04) and configurable qualifying (F-06) are proved in their own files.
-    const own = ['src/clubhouse/__tests__/qualifiers.test.tsx', 'src/clubhouse/__tests__/exports.test.tsx', 'src/clubhouse/__tests__/qualifier-ties.test.tsx', 'src/clubhouse/__tests__/qualifier-f06.test.tsx']
+    // The exports (F-02), the tie rule (F-04), configurable qualifying (F-06) and reopening the squad or adjusting a player are proved in their own files.
+    const own = ['src/clubhouse/__tests__/qualifiers.test.tsx', 'src/clubhouse/__tests__/exports.test.tsx', 'src/clubhouse/__tests__/qualifier-ties.test.tsx', 'src/clubhouse/__tests__/qualifier-f06.test.tsx', 'src/clubhouse/__tests__/qualifier-adjust-outcomes.test.tsx']
       .filter((f) => existsSync(join(root, f)))
       .map(read)
       .join('\n');

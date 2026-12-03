@@ -1,0 +1,28 @@
+/* Design-sync: everything a Clubhouse design needs, bundled into _ds_bundle.css
+   through ClubhouseRoot.tsx. Sheets in the order the repo's component playground
+   loads them (src/app/clubhouse-preview/components/page.tsx); the families the app
+   gets from next/font (src/clubhouse/lib/fonts.ts) come from Google Fonts here. */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;600&family=Norican&display=swap');
+@import '../../dist/ds-tokens/token-pages.css';
+@import '../../src/clubhouse/styles/tokens.css';
+@import '../../src/clubhouse/styles/base.css';
+@import '../../src/clubhouse/styles/motion.css';
+@import '../../src/clubhouse/styles/ui.css';
+@import '../../src/clubhouse/styles/controls.css';
+/* The shared base rules the app's frame loads: empty states, notices, skeletons, phone bar,
+   large title (shell.css), and the tooltip and context sheet (command.css). */
+@import '../../src/clubhouse/styles/shell.css';
+@import '../../src/clubhouse/styles/command.css';
+
+[data-ui='clubhouse'] {
+  --ch-font-instrument: 'Instrument Sans';
+  --ch-font-jetbrains: 'JetBrains Mono';
+  --ch-font-script: 'Norican';
+  --ch-font-separator: 'CH Separator';
+}
+/* ClubhouseRoot's page paint: the linen and its ivory light (law 2). */
+.ch-ds-page { background: var(--ch-page-paint); color: var(--ch-text-primary); font: var(--ch-type-15); letter-spacing: var(--ch-track-15, normal); padding: 16px; box-sizing: border-box; }
+/* The app paints <body> the green frame on desktop (its sidebar lives there; tokens.css F05). A design
+   has no sidebar, so under ClubhouseRoot the document takes the linen page, and the dark page at night. */
+html:has(.ch-ds-page), html:has(.ch-ds-page) body { background: #e8e3d5; margin: 0; }
+html[data-fw-theme='dark']:has(.ch-ds-page), html[data-fw-theme='dark']:has(.ch-ds-page) body { background: #131814; }

@@ -21,7 +21,7 @@ import { CoursePicker } from './CoursePicker';
 import { clearSetupDraft, readSetupDraft, restoreSetupDraft, useSetupDraftKey, writeSetupDraft } from './draft';
 import { HoleConfig } from './HoleConfig';
 import { holesForRound, parOf, setupBlocker, startPosition, type ChSetupCourse, type ChSetupForm, type ChSetupHole, type ChSetupPick, type ChSetupPorts, type ChSetupQualifier, type ChStartFailure, type ChStartResult } from './shape';
-import { LiveShareField } from './LiveShareField';
+import { LiveShareField, type LiveShareFlush } from './LiveShareField';
 import type { LiveSharePorts } from '../../../live/share-ports';
 import { glanceFor, type ChCourseGlance } from '../../../data/course-glance';
 import { courseHref } from '../../../data/course-key';
@@ -207,9 +207,16 @@ export function RoundSetup({ ports, liveShare, qualifiers, today, backHref, onSt
 
   // CH-11007: starting fails; the toast's Retry starts it again, and what follows (opening tracking) happens inside the action, so Retry finishes the job.
   // A refusal that says what it is (`kind`, `code`, `retry`) changes the toast, or hands the outcome to the surface that owns it.
+  // The live-share field's last word before the round exists (PMAC-04: it writes nothing when the page opens).
+  const liveFlush = useRef<LiveShareFlush | null>(null);
   const start = useAction<[ChSetupForm], ChStartResult>(
     'rounds.start',
     async (f) => {
+      const shared = liveFlush.current ? await liveFlush.current() : null;
+      if (shared && !shared.success) {
+        const r: ChStartResult = { ok: false, error: shared.error, code: 'CH-11007' };
+        return { success: false, error: r.error, data: r };
+      }
       const r = await ports.start(f);
       if (r.ok) {
         clearSetupDraft(draftKey);
@@ -471,7 +478,7 @@ export function RoundSetup({ ports, liveShare, qualifiers, today, backHref, onSt
                   </span>
                 </p>
               )}
-              {liveShare && <LiveShareField type={form.type} ports={liveShare} />}
+              {liveShare && <LiveShareField type={form.type} ports={liveShare} flush={liveFlush} />}
             </div>
           </section>
         </div>

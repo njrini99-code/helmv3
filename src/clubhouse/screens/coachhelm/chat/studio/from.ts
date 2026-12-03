@@ -122,7 +122,7 @@ export function fromBlock(block: ResolvedBlock, several = false): StudioPart {
       return { kind: 'distance_profile', data: { form: 'misses', misses: block } };
     case 'ranking': {
       const { rows, signed } = rankRows(block.measurements, block.order, block.highlight);
-      return { kind: 'ranking', data: { label: block.measurements[0]!.metric_label, rows, signed, highlight: block.highlight, hrefs: playerHrefs(block.measurements) } };
+      return { kind: 'ranking', data: { label: block.measurements[0]!.metric_label, rows, signed, highlight: block.highlight, hrefs: playerHrefs(block.measurements), rate: isRate(block.measurements) } };
     }
     case 'split': {
       const legs: StudioLeg[] = block.measurements.filter((m): m is Measurement & { value: number } => m.value !== null).map((m) => ({ key: m.metric_id, label: sgPart(m.metric_label), value: m.value, display: formatValue(m.value, m.unit), sample: sampleSaid(m) }));
@@ -139,6 +139,15 @@ export function fromBlock(block: ResolvedBlock, several = false): StudioPart {
   }
 }
 
+/**
+ * Whether a set of measures is a rate: a share of something counted (unit percent over a denominator: putts made of attempts,
+ * greens hit of holes), every value inside 0 to 100. A percent change has no denominator and can pass 100 or fall below 0; it
+ * is drawn on a fitted axis like any other figure.
+ */
+export function isRate(ms: readonly Measurement[]): boolean {
+  return ms.length > 0 && ms.every((m) => m.unit === 'percent' && m.denominator != null && m.value != null && m.value >= 0 && m.value <= 100);
+}
+
 /** A read's evidence block, as the thread's data layer built it. `unavailable` and `empty` are the shell's own states, not a component. */
 export function fromEvidence(ev: AskEvidence): StudioPart | null {
   switch (ev.kind) {
@@ -150,7 +159,9 @@ export function fromEvidence(ev: AskEvidence): StudioPart | null {
     case 'bars':
       return { kind: 'distance_profile', data: { form: 'bands', bands: ev } };
     case 'ranking':
-      return { kind: 'ranking', data: { label: ev.title, rows: ev.rows, signed: ev.signed, highlight: null, hrefs: statsHrefs(ev.rows.map((r) => r.id)) } };
+      // The data layer says whether its ranking is a rate (`rate`, from the measure's unit and denominator); until it does, a read's
+      // ranking draws on a fitted axis from zero, which is right for every measure and only looser for a rate.
+      return { kind: 'ranking', data: { label: ev.title, rows: ev.rows, signed: ev.signed, highlight: null, hrefs: statsHrefs(ev.rows.map((r) => r.id)), rate: (ev as { rate?: boolean }).rate === true } };
     case 'compare':
       return { kind: 'comparison', data: { label: ev.title, team: ev.team, hrefs: statsHrefs(ev.team.players.map((pl) => pl.id)) } };
     case 'legs':

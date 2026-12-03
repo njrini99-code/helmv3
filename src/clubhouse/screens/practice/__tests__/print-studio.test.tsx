@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { PP_COACHES, PP_NAMES, PP_PLAN_PART } from '../../../preview/fixtures-practice-plan';
 import { toSheetModel } from '../../coachhelm/plan/sheet/plan-sheet-model';
-import { PrintStudio, qrSvg } from '../PrintStudio';
+import { PrintStudio, printSource, qrSvg } from '../PrintStudio';
 
 const print = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -45,6 +45,20 @@ describe('PrintStudio', () => {
   });
   it('puts Draft on a draft', () => {
     render(<PrintStudio plan={model(true)} drills={drills} planHref="/x" draft />);
+    expect(screen.getAllByText(/Draft/).length).toBeGreaterThan(0);
+  });
+  it('says which plan it prints: the published plan, a draft, or the coach’s edits (R13)', () => {
+    expect(printSource({ draft: true, edited: false, printingEdits: false, publishedLine: null }).title).toBe('Draft: not what players have');
+    expect(printSource({ draft: false, edited: true, printingEdits: true, publishedLine: null }).title).toBe('Your edits: not what players have');
+    const live = printSource({ draft: false, edited: true, printingEdits: false, publishedLine: 'Published Tue 4:30 PM by Coach Lin' });
+    expect(live.title).toBe('The published plan: what players have');
+    expect(live.body).toBe('Your unpublished edits aren’t in it.');
+  });
+  it('switches between what players have and the coach’s edits, and marks the edits Draft', () => {
+    render(<PrintStudio plan={model(true)} drills={drills} planHref="/x" edits={{ plan: model(false), drills: [] }} />);
+    expect(document.querySelector('[data-ch="print-source"]')?.getAttribute('data-source')).toBe('published');
+    fireEvent.click(screen.getByRole('radio', { name: 'Your edits' }));
+    expect(document.querySelector('[data-ch="print-source"]')?.getAttribute('data-source')).toBe('edits');
     expect(screen.getAllByText(/Draft/).length).toBeGreaterThan(0);
   });
   it('makes a code that can be scanned', () => {

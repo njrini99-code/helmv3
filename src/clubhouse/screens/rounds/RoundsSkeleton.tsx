@@ -170,21 +170,6 @@ export function RoundReviewSkeleton() {
   );
 }
 
-/** Route loading for round entry, a new round and a round to continue (CH-11407): the header, the course card, the round's details and the scorecard, in place. */
-export function RoundEntrySkeleton() {
-  return (
-    <main className="ch-rd" aria-busy="true" aria-label="Loading your round" data-ch-code="CH-11407">
-      <Skeleton width={96} height={34} radius={17} />
-      <Skeleton width="100%" height={150} radius={20} />
-      <div className="ch-rd-hero">
-        <Skeleton width="100%" height={260} radius={20} />
-        <Skeleton width="100%" height={260} radius={20} />
-      </div>
-      <Skeleton width="100%" height={64} radius={16} />
-    </main>
-  );
-}
-
 /**
  * Route loading for a round to continue (CH-11407, GAP-S-18): the tracking screen's own boxes (RoundTracking), so the round
  * opens in place instead of over the round-entry form: the top bar, the hole strip, the hole and its map, the shot card and

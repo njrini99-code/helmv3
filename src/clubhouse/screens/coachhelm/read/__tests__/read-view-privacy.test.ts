@@ -115,6 +115,17 @@ describe('the read payload', () => {
     expect(view.read).toBeNull();
     expect(view.head.playerId).toBeNull();
   });
+
+  it('the extra reads that failed reach the screen, and are absent when none did', () => {
+    const row = raw();
+    const base = toChInsight(row, { tour: PREVIEW_TOUR, viewer: { role: 'coach', first: 'Priya' }, engine: { flags: { support: true }, now: '2026-11-01T00:00:00.000Z' } as never });
+    const deep = toChDeepInsight(row, base, { rounds: new Map(), focusAreas: [], goals: [], themes: null }, (s) => s, 'coach');
+    const dive: ChDeepDive = { list: [deep], tour: 'Tour', rounds: null, themes: {}, roundsFailed: false, plansFailed: false, themesFailed: false, counts: diveCounts([deep]) };
+    const head = { playerId: null, name: 'You', first: 'You' };
+    const extras = { failed: ['holes'] } as unknown as Parameters<typeof toChReadView>[6];
+    expect(toChReadView(dive, new Map([[row.id, row]]), row.id, 'coach', head, CALLS, extras).failed.extras).toEqual(['holes']);
+    expect(toChReadView(dive, new Map([[row.id, row]]), row.id, 'coach', head, CALLS).failed).not.toHaveProperty('extras');
+  });
 });
 
 describe('readHref (W-READ-3)', () => {

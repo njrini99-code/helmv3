@@ -29,6 +29,7 @@ import {
   place,
   placedIds,
   publishBlock,
+  shortHanded,
   sameDraft,
   setCount,
   whereIs,
@@ -49,8 +50,9 @@ const EMPTY = '';
  * how often they have counted (a word, never a percentage, and only from six rounds, D-93) and a warning for anyone who
  * is injured or out. Coach only. A spot is set from its own list or by Add on the roster (a select and a button work the
  * same on a phone and a keyboard; drag is not drawn). Save draft writes `setTournamentEntries` at the event's version;
- * Publish saves what is on screen and stamps the publish time (`publishTournamentLineup`), which sends nothing to a
- * player; Lock freezes it, after which only a substitution changes a round. The projected range needs the projection
+ * Publish saves what is on screen and publishes it (`publishTournamentLineup`): the travelling squad is told, and players
+ * see that version until the coach publishes again (a later Save draft reaches nobody). A short-handed lineup publishes
+ * with a warning once the players who count are set. Lock freezes it, after which only a substitution changes a round. The projected range needs the projection
  * engine and is not drawn.
  */
 export function LineupBuilder({ data, load, phone: forced }: LineupBuilderProps) {
@@ -91,7 +93,8 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
   const player = (id: string) => data.players.find((p) => p.id === id);
   const dirty = !sameDraft(draft, saved);
   const notes = notesOf(draft, data.players, availability);
-  const block = publishBlock(draft, notes);
+  const block = publishBlock(draft, notes, e.format.kind === 'individual' ? undefined : e.format.counting);
+  const short = e.format.kind === 'individual' ? null : shortHanded(draft);
   const { set, of } = setCount(draft);
 
   const move = (playerId: string, to: LineupTarget) => {
@@ -133,7 +136,7 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
       if (res.success) router.refresh();
       return res;
     },
-    () => ({ done: 'Lineup published', failed: 'Couldn’t publish the lineup', hint: 'Nothing was published. Try again.', code: 'CH-16063' }),
+    () => ({ done: 'Lineup published. The squad is told', failed: 'Couldn’t publish the lineup', hint: 'Nothing was published. Try again.', code: 'CH-16063' }),
     (result, c) => (result.success ? c : { ...c, hint: result.error ?? c.hint }),
   );
   const lock = useAction<[], unknown>(
@@ -155,6 +158,8 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
   const overdue = editable && !!data.lineup.locksAt && Date.parse(data.now) > Date.parse(data.lineup.locksAt);
   const bSet = bCount(draft);
   const published = data.lineup.status === 'published' || data.lineup.status === 'scheduled';
+  // Saved since the last publish (or changed on screen): players still see the published lineup until this goes out.
+  const pending = dirty || !!data.lineup.unpublished;
 
   const meta = (
     <div className="ch-tour-lu-meta">
@@ -163,6 +168,8 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
         <span className="ch-num">{set}</span> of <span className="ch-num">{of}</span> set
       </TourChip>
       {data.lineup.locksAt && data.lineup.status !== 'locked' && <TourChip tone={overdue ? 'warn' : undefined}>Lock by {tourDayTime(data.lineup.locksAt)}</TourChip>}
+      {editable && short && <TourChip tone="warn">{short}</TourChip>}
+      {editable && published && data.lineup.unpublished && !dirty && <TourChip tone="warn">Saved changes aren’t published yet</TourChip>}
       {bSet && bSet.set > 0 && (
         <TourChip>
           B team <span className="ch-num">{bSet.set}</span> of <span className="ch-num">{bSet.of}</span>
@@ -184,8 +191,8 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
   );
 
   const publishKey = (size?: 'lg') => (
-    <Button data-ctl="CTL-P016-054" variant="primary" size={size} busy={publish.pending} disabled={!!block || (busy && !publish.pending) || (published && !dirty)} onClick={() => void publish.run()}>
-      {published && !dirty ? 'Published' : 'Publish lineup'}
+    <Button data-ctl="CTL-P016-054" variant="primary" size={size} busy={publish.pending} disabled={!!block || (busy && !publish.pending) || (published && !pending)} onClick={() => void publish.run()}>
+      {published && !pending ? 'Published' : published ? 'Publish changes' : 'Publish lineup'}
     </Button>
   );
   const actions = editable ? (

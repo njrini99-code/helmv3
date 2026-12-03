@@ -1,0 +1,29 @@
+# P009 Qualifiers: business rules
+
+The rules a qualifier is run by, decided with the qualifiers audit of 2026-12-01
+(`~/helm-audit-runs/2026-12-01-qualifiers-audit/REPORT.md`) and implemented on
+2026-12-02. Code is the authority where it says more; each rule names where it
+lives. One order serves every surface: `src/lib/coachhelm/v3/qualifying/ranking.ts`.
+
+| # | Rule | Where |
+| --- | --- | --- |
+| Q1 | A coach can correct (or enter) a player's qualifier round, with a required note. Each correction is a new row (who and when are kept, the time set by the server); the newest one for a round is what the board counts. What the board had before is an audit note only. The round itself is never edited, so the player's stats and history stay as played. The player is told their score was corrected. Not while the squad is confirmed. | `correctQualifierScore` (`src/app/golf/actions/v3/qualifying.ts`), `golf_qualifier_score_corrections`, `applyScoreCorrections` (`src/lib/golf/qualifier-adjustments.ts`) |
+| Q2 | One round counts per qualifier round: the first round posted in a slot stands; a second in the same slot does not count. A round needs strokes and a to par to count. | `slottedRounds` (ranking.ts) |
+| Q3 | While play is on, players are compared like with like: to par a round, then strokes a round, then the tie rule, then more rounds played. Once the standings are final (the qualifier is completed, or selection is closed or confirmed), a card a round short ranks below every full card. | `comparePace`, `standingsFinal`, `boardOrder` (ranking.ts) |
+| Q4 | With "best N of M" counting, a player owes N rounds, not M. Rounds owed, "missing rounds" and the ended-but-open count all use it. A player out of the field owes nothing. | `roundsOwed` (ranking.ts), `missingRounds`, `endedLive` (model.ts) |
+| Q5 | Ties: level on to par and strokes, players share a place. With the `last_round` rule the lower last round separates them, then the round before. A tie at the last place on score waits for the coach. List and detail use the same rule; when the rule could not be read the list says so (`rulesError`). | `rankStandings` (ranking.ts), `tieAtCut` (loader.ts) |
+| Q6 | The squad is the places on score (from the one order) plus the coach's picks, each pick with a reason. A pick goes to an entrant with a scored round (a corrected round counts), or to an exempt player; never to a player out of the field. | `setCoachPick`, `confirmSelection` (service.ts) |
+| Q7 | Confirming with rounds still owed asks first ("N rounds are still to be played"); the coach can confirm anyway. | `confirmSelection` (`allow_outstanding`), `QualifierSelection.tsx` |
+| Q8 | Only one confirm wins: the state moves `closed` → `selected` first (compare-and-set), and only then is the squad written. Should the write fail the state goes back to `closed`. | `confirmSelection` (service.ts) |
+| Q9 | Rounds posted after the squad is confirmed move the board but never the squad. The coach sees how many came in since the confirm. | `lateRounds` (`src/clubhouse/data/qualifiers.ts`), `QualifierDetail.tsx` |
+| Q10 | A player can be marked withdrawn (WD) or disqualified (DQ) with a reason (a WD/DQ set on the entry without one still counts, shown with no reason). They leave the field: they rank last (below it, with their rounds), take no place or pick, owe no round, are never "missed", and are not told a selection outcome. They can be put back in the field. Not while the squad is confirmed, and not while they hold a place on it. | `golf_set_qualifier_entry_status`, `golf_qualifier_entries.status`, `golf_qualifier_entry_reasons` |
+| Q11 | An entrant who left the team still shows, as "Left team", with their rounds, below the field. Coaches see their name; a player sees "Former teammate". An entrant still on the team but inactive or pending ranks in the field as anyone; only a removed member, or one with no membership left, has left. A former player's name reaches only coaches of the team that ran the qualifier, for its entrants. | `golf_qualifier_entrant_names`, `readEntries` (data/qualifiers.ts), loader.ts |
+| Q12 | The squad freezes at confirm: picks and places at the cut can't change until the coach reopens it. Reopen squad moves it back to the picks step and tells the players who were on it that it is being reviewed; the next confirm tells everyone the outcome. | `setCoachPick`, `removeCoachPick`, `reopenSelection` (service.ts) |
+| Q13 | The play status and selection agree: a qualifier that started never goes back to upcoming; a completed qualifier with a confirmed squad reopens only after the squad does. Only a coach of the qualifier's own team changes it. | `updateQualifierStatus` (`src/app/golf/actions/qualifier-actions.ts`) |
+| Q14 | The rules a squad is chosen by (tie rule, best N, exemptions) are fixed once selection closes. | `saveQualifierRules`, `saveQualifierExemptions` |
+| Q15 | Telling players is best effort but never silent: a failed read means the coach is told the players weren't all told. | `notifyPlayersOfSelectionOutcome` (player-notify.ts) |
+| Q16 | A round with no stored qualifier round number fills the lowest free slot, up to the number of rounds; several never all count. | `slottedRounds` (ranking.ts) |
+
+Players may be minors: names of entrants who left reach coaches only, notes on a
+correction reach the coaches and the player it is about, and nothing here widens
+what a teammate can read.

@@ -27,6 +27,17 @@ describe('Ask strokes gained legs (A2)', () => {
   it('legs that are not the four parts of one game are ruled rows, toned the same way', () => {
     render(<AskEvidenceBlock block={legs([['total', -0.04, '0.0'], ['approach', 0.3, '+0.3'], ['putting', -1.2, '−1.2']])} />);
     expect(document.querySelector('.ch-aks-hole')).toBeNull();
-    expect([...document.querySelectorAll('.ch-aks-sg__val')].map((el) => el.getAttribute('data-tone'))).toEqual([null, 'gain', 'loss']);
+    // A total is the sum the others make: it stands last, under its own rule, never as one more part.
+    expect([...document.querySelectorAll('.ch-aks-sg__label')].map((el) => el.textContent)).toEqual(['Approach', 'Putting', 'Total']);
+    expect([...document.querySelectorAll('.ch-aks-sg__val')].map((el) => el.getAttribute('data-tone'))).toEqual(['gain', 'loss', null]);
+    expect(document.querySelector('li[data-total] .ch-aks-sg__label')?.textContent).toBe('Total');
+    // Each leg's bar sits on one axis about zero: the gain right of it, the loss left, the 0.0 total a stub at zero.
+    const bars = [...document.querySelectorAll<HTMLElement>('.ch-aks-bar')];
+    expect(bars.map((b) => b.getAttribute('data-tone'))).toEqual(['gain', 'loss', null]);
+    const at = (b: HTMLElement, v: string) => parseFloat(b.style.getPropertyValue(v));
+    expect(at(bars[0]!, '--ch-bar-from')).toBe(50);
+    expect(at(bars[1]!, '--ch-bar-to')).toBe(50);
+    expect(at(bars[1]!, '--ch-bar-from')).toBe(0);
+    expect(at(bars[0]!, '--ch-bar-to') - 50).toBeCloseTo((50 - 0) * (0.3 / 1.2), 0);
   });
 });

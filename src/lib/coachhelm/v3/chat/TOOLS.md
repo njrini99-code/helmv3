@@ -44,7 +44,7 @@ written for Ask (`loadPlayersFigures`, `loadPlayerPuttBands`, `loadTeamStrokesGa
 | get_upcoming_events, get_calendar, get_class_times, get_team_travel, get_attendance_summary | schedule, replies, classes, trips, attendance | direct, own sums | none (allowed: events, tasks, documents read directly) |
 | get_practice, get_drill_bank, get_plan_format | practices, plans, drills, the plan format | direct | none |
 | get_documents, get_team_season_settings | document titles; season settings | direct | none |
-| query_team_data | the long tail: 22 allowlisted tables, 200 rows | rows | none |
+| query_team_data | the long tail: 20 allowlisted tables (the two stats caches left on 2026-12-02), 200 rows | rows | none |
 | summarise_data | arithmetic over rows already read | server arithmetic | none |
 | show_visual | a visual from reads already made | figures copied from the reads | none |
 

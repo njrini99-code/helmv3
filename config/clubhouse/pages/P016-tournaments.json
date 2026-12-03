@@ -240,13 +240,21 @@
     {
       "id": "ACT-P016-SUBSTITUTE",
       "label": "Substitute a player",
-      "handler": "none yet (no screen calls it; the view is a placeholder or read-only)",
+      "component": "src/clubhouse/screens/tournaments/round-actions.tsx#SwapSheet",
+      "handler": "SwapSheet (Swap the player), through useAction",
+      "useAction": [
+        "tournaments.swap"
+      ],
       "service": "src/app/golf/actions/tournaments.ts#substituteTournamentPlayer",
       "data": [
         "golf_tournament_round_lineups"
       ],
+      "bridge": {
+        "failure": 160637
+      },
       "tests": [
-        "src/app/golf/actions/__tests__/tournaments.test.ts"
+        "src/app/golf/actions/__tests__/tournaments.test.ts",
+        "src/clubhouse/__tests__/tournaments-round-actions.test.tsx"
       ]
     },
     {
@@ -265,14 +273,44 @@
     {
       "id": "ACT-P016-MARK",
       "label": "Mark the result official or reopen it",
-      "handler": "none yet (no screen calls it; the view is a placeholder or read-only)",
+      "component": "src/clubhouse/screens/tournaments/round-actions.tsx#OfficialKey",
+      "handler": "OfficialKey (Mark official, Reopen), through useAction",
+      "useAction": [
+        "tournaments.official"
+      ],
       "service": "src/app/golf/actions/tournaments.ts#markTournament",
       "data": [
         "golf_tournaments",
         "golf_tournament_result_marks"
       ],
+      "bridge": {
+        "failure": 160638
+      },
       "tests": [
-        "src/app/golf/actions/__tests__/tournaments.test.ts"
+        "src/app/golf/actions/__tests__/tournaments.test.ts",
+        "src/clubhouse/__tests__/tournaments-round-actions.test.tsx"
+      ]
+    },
+    {
+      "id": "ACT-P016-FIELD",
+      "label": "Save the field typed by hand",
+      "component": "src/clubhouse/screens/tournaments/round-actions.tsx#FieldSheet",
+      "handler": "FieldSheet (Save the field), through useAction",
+      "useAction": [
+        "tournaments.field"
+      ],
+      "service": "src/app/golf/actions/tournaments.ts#saveTournamentField",
+      "data": [
+        "golf_tournaments",
+        "golf_tournament_field_teams",
+        "golf_tournament_field_scores"
+      ],
+      "bridge": {
+        "failure": 160636
+      },
+      "tests": [
+        "src/app/golf/actions/__tests__/tournaments.test.ts",
+        "src/clubhouse/__tests__/tournaments-round-actions.test.tsx"
       ]
     },
     {
@@ -388,6 +426,7 @@
     "docs/clubhouse/held/data/tournaments-rls.md",
     "docs/clubhouse/held/data/tournaments-rpcs.md",
     "docs/clubhouse/held/data/tournaments-round-write.md",
-    "docs/clubhouse/held/data/tournaments-player-reveal.md"
+    "docs/clubhouse/held/data/tournaments-player-reveal.md",
+    "docs/clubhouse/held/data/tournaments-results-integrity.md"
   ]
 }

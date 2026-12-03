@@ -15,7 +15,7 @@ The golf block writes to the **Stats screen's** definition wherever two parts of
 |---|---|
 | A shot's strokes gained is the expected strokes from where it started, less the expected strokes from where it finished, less the one stroke. | `supabase/schemas/functions/public.sql:8023-8024` (`exp_before`, `exp_after`), `:8028-8031` (`exp_before-exp_after-1`) |
 | Each shot goes to a part of the game by the type it was logged as (tee, approach, around the green, putting). A penalty is charged to the part of the shot that earned it. | `public.sql:8014-8023` |
-| A tee shot on a par 3 counts as approach. | the on-course logger types it so: `src/hooks/golf/use-shot-state-machine.ts:1197-1198`; also `src/lib/coachhelm/v3/ingest/providers/arccos-mapper.ts:67-71`, `src/lib/utils/golf-stats-calculator-shots.ts:887` |
+| A tee shot on a par 3 counts as approach. | the on-course logger types it so: `src/hooks/golf/use-shot-state-machine.ts:1197-1198`; also `src/lib/coachhelm/v3/ingest/providers/arccos-mapper.ts:67-71`, `src/lib/utils/golf-stats-calculator-shots.ts:887`; the stored strokes gained agrees: both functions in `supabase/schemas/functions/public.sql` (`recalculate_round_strokes_gained`, `calculate_round_strokes_gained`) file `shot_type='tee'` under approach when `par=3` (migration `20261202120000`, held until applied) |
 | The four parts add up to the round's total. A window's total is the mean of the stored round totals. | `public.sql:8040`; `src/clubhouse/data/stats-weight.ts:127-136` |
 | The total is how many strokes more or fewer than a Tour player would be expected to take on the same holes from the same tees. | Follows from the formula: a holed shot has nothing expected after it (`public.sql:8024`, `WHEN is_holed THEN 0`), so a hole's shots sum to the expected strokes from the tee less the strokes taken. The app's own note says the same: "SG: Total tracks −(strokes over the baseline)", `src/lib/golf/round-countable.ts:46-48` |
 | The yardstick is the Tour benchmark, matched to the team: the men's Tour baseline for a men's team; for a women's team the same curve scaled. | `src/lib/golf/sg-benchmarks.ts:42-58` (the women's scale and what it is), `:94-97` (the two options), `:110-112` (default by gender); `public.sql:10554-10562` (`sg_baseline_scale`), `:10768-10783` (`sg_scale_for_player`: the setting, else the team's gender), `:10742` (`RETURN v_es * p_scale`: one curve, multiplied) |
@@ -150,8 +150,9 @@ model to say "the Tour benchmark" and to name a tour only when a read named it.
    `get_season` is the season figure and that `get_rounds` averages include practice unless a type is given.
 3. **Team average, three ways** (already in `TOOLS.md:70`): Team Stats' pooled figure; a mean of per-player cache
    values; `golf_player_standing.team_avg` (lifetime, mean of players). The readers now return only the first; the
-   allowlist still exposes `golf_player_standing.team_avg` and `golf_player_stats_cache` to `query_team_data`. The
-   data map marks both tables as lifetime figures that must not be quoted as the team average or a window figure.
+   allowlist still exposes `golf_player_standing.team_avg` to `query_team_data`. The data map marks it as a lifetime
+   figure that must not be quoted as the team average or a window figure. `golf_player_stats_cache` and
+   `golf_round_stats_cache` were taken off the allowlist on 2026-12-02 (audit C1: not team-scoped, no `is_test` guard).
 4. **Scoring average, window or lifetime.** Stats: the window's counted 18-hole rounds, practice out. The stats
    cache (`golf_player_stats_cache.scoring_average`, `last_5_average`, `last_10_average`): every completed 18-hole
    round, practice included, implausible rounds included (dictionary notes; the countable-round migration

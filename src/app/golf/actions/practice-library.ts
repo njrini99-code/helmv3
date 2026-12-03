@@ -7,6 +7,7 @@ import { isPracticeMissing } from '@/lib/golf/practice-errors';
 import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 import type { PracticeResult } from './practice-plans';
+import { libraryDrillCopy } from '@/lib/coachhelm/v3/practice-plan/library-kinds';
 
 export interface DrillInput {
   teamId: string;
@@ -22,6 +23,9 @@ export interface DrillInput {
    */
   requestId?: string;
 }
+
+/** A write RLS let through but that changed no row: the item is gone, or it isn't this coach's team's. */
+const NOT_CHANGED = 'Nothing changed. It may have been removed, or it isn’t your team’s.';
 
 const REQUEST_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -62,15 +66,19 @@ async function copyLibraryDrillImpl(input: { teamId: string; drillId: string }):
   const { data: src, error: srcError } = await sb.from('golf_drills').select('title, category, duration_min, description').eq('id', input.drillId).maybeSingle();
   if (srcError) return { success: false, error: 'Couldn’t copy the drill.', code: 'CH-17006' };
   if (!src) return { success: false, error: 'That drill is gone.', code: 'CH-17006' };
-  const { data, error } = await db.from('golf_team_drills').insert({ team_id: input.teamId, name: src.title, area: 'short_game', kind: 'skill', minutes: src.duration_min, setup: src.description, copied_from_drill_id: input.drillId, created_by: userId } as never).select('id').maybeSingle();
+  // Its area and kind come from its category, as the bank shows it, and a drill with no length gets one inside the table's 1 to 180 (audit 1 Dec 2026, P2).
+  const copy = libraryDrillCopy(src);
+  const { data, error } = await db.from('golf_team_drills').insert({ team_id: input.teamId, name: copy.name, area: copy.area, kind: copy.kind, minutes: copy.minutes, setup: copy.setup, copied_from_drill_id: input.drillId, created_by: userId } as never).select('id').maybeSingle();
   if (error || !data) return { success: false, error: 'Couldn’t copy the drill.', code: 'CH-17006', unavailable: isPracticeMissing(error?.code) };
   return { success: true, id: data.id };
 }
 
 async function archiveTeamDrillImpl(input: { drillId: string; archived: boolean }): Promise<PracticeResult<object>> {
   const { sb } = await who();
-  const { error } = await practiceTables(sb).from('golf_team_drills').update({ archived_at: input.archived ? new Date().toISOString() : null }).eq('id', input.drillId);
-  return error ? { success: false, error: 'Couldn’t save the drill.', code: 'CH-17006', unavailable: isPracticeMissing(error.code) } : { success: true };
+  const { data, error } = await practiceTables(sb).from('golf_team_drills').update({ archived_at: input.archived ? new Date().toISOString() : null }).eq('id', input.drillId).select('id');
+  if (error) return { success: false, error: 'Couldn’t save the drill.', code: 'CH-17006', unavailable: isPracticeMissing(error.code) };
+  // No row changed: no such drill, or not this coach's to change. Never a quiet success (audit 1 Dec 2026, P2).
+  return data?.length ? { success: true } : { success: false, error: NOT_CHANGED, code: 'CH-17006' };
 }
 
 /** The drill page's Edit (N-00 4.7): drafts pick up the change; published plans keep their frozen copy. */
@@ -79,9 +87,9 @@ async function updateTeamDrillImpl(input: DrillInput & { drillId: string }): Pro
   if (bad) return { success: false, error: bad, code: 'CH-17112' };
   const { sb, userId } = await who();
   if (!userId) return { success: false, error: 'Not signed in.' };
-  const { error } = await practiceTables(sb).from('golf_team_drills').update({ name: input.name.trim(), area: input.area, kind: input.kind, minutes: input.minutes, setup: input.setup ?? '', goal: input.goal ?? '', updated_by: userId }).eq('id', input.drillId).eq('team_id', input.teamId);
+  const { data, error } = await practiceTables(sb).from('golf_team_drills').update({ name: input.name.trim(), area: input.area, kind: input.kind, minutes: input.minutes, setup: input.setup ?? '', goal: input.goal ?? '', updated_by: userId }).eq('id', input.drillId).eq('team_id', input.teamId).select('id');
   if (error) return { success: false, error: 'Couldn’t save the drill.', code: 'CH-17006', unavailable: isPracticeMissing(error.code) };
-  return { success: true };
+  return data?.length ? { success: true } : { success: false, error: NOT_CHANGED, code: 'CH-17006' };
 }
 
 export interface GroupInput {
@@ -108,9 +116,9 @@ async function saveGroupImpl(input: GroupInput): Promise<PracticeResult<{ id: st
 }
 async function deleteGroupImpl(input: { teamId: string; groupId: string }): Promise<PracticeResult<object>> {
   const { sb } = await who();
-  const { error } = await practiceTables(sb).from('golf_practice_groups').delete().eq('id', input.groupId).eq('team_id', input.teamId);
+  const { data, error } = await practiceTables(sb).from('golf_practice_groups').delete().eq('id', input.groupId).eq('team_id', input.teamId).select('id');
   if (error) return { success: false, error: 'Couldn’t delete the group.', code: 'CH-17006', unavailable: isPracticeMissing(error.code) };
-  return { success: true };
+  return data?.length ? { success: true } : { success: false, error: NOT_CHANGED, code: 'CH-17006' };
 }
 
 async function duplicateTemplateImpl(input: { teamId: string; name: string; kind: 'session' | 'block'; minutes: number; body: unknown }): Promise<PracticeResult<{ id: string }>> {
@@ -124,15 +132,15 @@ async function renameTemplateImpl(input: { teamId: string; templateId: string; n
   const name = input.name.trim();
   if (!name || name.length > 60) return { success: false, error: 'Name it, up to 60 characters.', code: 'CH-17112' };
   const { sb } = await who();
-  const { error } = await practiceTables(sb).from('golf_practice_templates').update({ name }).eq('id', input.templateId).eq('team_id', input.teamId);
+  const { data, error } = await practiceTables(sb).from('golf_practice_templates').update({ name }).eq('id', input.templateId).eq('team_id', input.teamId).select('id');
   if (error) return { success: false, error: 'Couldn’t rename the template.', code: 'CH-17006', unavailable: isPracticeMissing(error.code) };
-  return { success: true };
+  return data?.length ? { success: true } : { success: false, error: NOT_CHANGED, code: 'CH-17006' };
 }
 async function deleteTemplateImpl(input: { teamId: string; templateId: string }): Promise<PracticeResult<object>> {
   const { sb } = await who();
-  const { error } = await practiceTables(sb).from('golf_practice_templates').delete().eq('id', input.templateId).eq('team_id', input.teamId);
+  const { data, error } = await practiceTables(sb).from('golf_practice_templates').delete().eq('id', input.templateId).eq('team_id', input.teamId).select('id');
   if (error) return { success: false, error: 'Couldn’t delete the template.', code: 'CH-17006', unavailable: isPracticeMissing(error.code) };
-  return { success: true };
+  return data?.length ? { success: true } : { success: false, error: NOT_CHANGED, code: 'CH-17006' };
 }
 
 const observedUpdate = withAdminObserved('updateTeamDrill', { sport: 'golf', feature: 'practice_plans' }, updateTeamDrillImpl);

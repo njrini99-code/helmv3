@@ -1393,6 +1393,73 @@ Plan storage and publishing are in `memory/features/team-operations.md`.
 - `landing-rows.ts` reads the rows a draft lands between, for the card only. A
   failed read draws the new row alone.
 
+## Answer quality
+
+The eval is the only thing that measures whether CoachHelm's answers are right and read like a coach's analyst. Unit tests use a fake
+model, so they cannot.
+
+- **Run it** (owner approval needed each time: it is a live spend, staging only):
+  `node scripts/coachhelm/ask-eval.mjs --apply --require-features --env-file <staging env> --server-log <dev server log> --out ~/helm-audit-runs/<date>-coachhelm-eval/report.md`.
+  Dry run first (no flag): it prints the plan and a cost estimate and calls no model. `--set data|golf-sense|all`, `--only <ids>`,
+  `--max-usd` (default 25) and `--list` are in `--help`. `--require-features` stops the run at the first turn that gave up a request
+  feature (`features_dropped`): such a turn did not run as configured, so its score says nothing. The two question sets and how they
+  are scored are in `src/lib/coachhelm/v3/chat/knowledge/eval/README.md`.
+- **The rule**: run it BEFORE merging any change to the prompt (`instructions.ts`, `golf.ts`, the data map or dictionary text), the tool
+  set or a tool's description or schema, the model, effort or `features` of a profile, or the grounding check; and compare the report
+  with the last result below. A drop in `correct`, any `wrong`, any `degraded`, or a new writing-rule failure is fixed or explained in
+  the PR. A change that cannot move an answer (a UI, a route's status code, a log line) does not need it.
+- **Last result**: none recorded yet. The first full run was 11 Nov 2026 (see the loosening notes in the eval README); no run has been
+  recorded since the 2 Dec 2026 audit fixes. Fill this line in at each run: date, commit, `--set`, counts of correct / wrong / missing /
+  degraded, spend, report path.
+
+### CoachHelm chat: audit fixes (2 Dec 2026)
+
+From `~/helm-audit-runs/2026-12-02-coachhelm-audit/REPORT.md`; the owner approved every recommendation.
+
+- **Stats caches off the coach's `query_team_data`** (C1): `golf_round_stats_cache` and `golf_player_stats_cache` are not on the allowlist
+  (they are not team-scoped and have no `is_test` guard; the held migrations are the proper fix). Team data comes from the screens' loaders,
+  `golf_player_standing` and `round_lines` (which reads the cache only for round ids that came from the team's own `golf_rounds`).
+  `as_of` on a team ranking is the oldest cache row's own `updated_at` (`oldestCacheAsOf`), not the time of the read.
+- **Chats** (C2): `PATCH /api/coachhelm/v3/chat/conversations/<id>` renames (`{ title }`) or restores (`{ archived: false }`);
+  `DELETE` is a soft delete (`archived_at`) and answers `undo: { method, url, body }`. Archived chats are left out of the list and a send to
+  one answers 404 `gone`. `GET` pages messages (`?limit`, `?before`; `has_more`, `next_before`). A new chat is titled from its first
+  answer (else the question, trimmed at a word), never over a rename. The first turn is created in one go: a conversation whose first turn
+  could not be stored is removed again. The same `client_turn_id` still being answered is refused 409 (`turn_in_flight`); a stored answer is
+  replayed as before. No migration: `chat_conversations_coach_only` already lets the coach update and delete their own rows.
+- **Faults** (C3): `turn-error.ts` is the one place the words a coach reads for a failed turn live. An operator-only fault (credit, plan,
+  key) says "CoachHelm can't answer right now. We've been told and are on it. Nothing was changed." (owner-approved); a busy provider, a timeout and a lost connection each say what happened and offer
+  Try again; the provider's own text stays in the log only. Each model call has its own deadline under the route's 120 s, and a turn stops
+  starting calls at 108 s.
+- **Budget and rate** (C4): the coach's $3 a day and the player's $5 a week are unchanged, but now reserved before the model runs and
+  settled for the real cost afterwards (`reserveBudget` / `settleSpend`, `reservePlayerAllowance` / `settlePlayerSpend`). The coach's day is
+  claimed in one statement in the database (a reserve function and an adjust function, held migration
+  20261202150000, exact numeric); until it is applied the app uses a compare-and-swap on the day's row (re-checking about once a minute),
+  as the player's week always does (integer micros). Every ending of a turn settles its claim exactly once (an answer, a stop, a crash that
+  reports the usage so far, a fault before the stream gives it all back). A claim that keeps losing to concurrent turns is refused as busy
+  (429, `budget_busy`; the player is told Ask is busy), never run unreserved; only a real outage of the budget's database lets a turn run
+  unreserved, logged at most once a minute. Concurrent turns cannot all spend the same last dollars. Chat is limited to 15 a minute per person
+  (`RATE_LIMITS.COACHHELM_CHAT`; was 100): a person cannot send more than about six questions a minute (the composer is shut while an answer
+  streams, a turn takes 8 to 10 seconds), so 15 leaves room for two tabs and card taps and bounds a burst. The "no configured budget, using
+  the platform default" line is logged once per coach per day.
+- **Notes** (C5): `save_note` answers with the note id and text in its `data-coach-note` part; the chip's remove is `deleteCoachFact(note_id)`,
+  scoped to the signed-in coach. It is the Undo for a save.
+- **A read's text is capped** at 40,000 characters (`capToolText`), cut at a line, and the model is told so.
+- **The coach's team decides the gate**: chat runs the CoachHelm switch of the team the coach is acting in
+  (`isCoachHelmEnabledForCoach(coachId, client, teamId)`), not "any team they staff". The tab views do the same
+  (`loadCoachHelmGate(coachId, teamId)`), and the team reads are gated too (`loadCoachTeamReads`).
+- **The Monday brief's goals** are the coach's view: `loadActiveGoalsForPlayers(ids, coachTeamId)` (the team is required) returns only the
+  team's goals that the coach set or the player shared, never another team's or a player-private one.
+- **A failed read is not an empty answer**: a player whose team could not be read shows proposals as not loaded; a roster member whose player
+  row cannot be read stays on the roster under a neutral name; own corrections that fail to read draw no corrections state; the track record
+  never throws (a fault is `failed`).
+- **Show later holds the read out of the Monday brief too** (Brief tab and email): the loader reads the coaches' newest answers on the brief's reads
+  and leaves out a read whose Show later has had fewer than `SNOOZE_CHECKPOINTS` rounds since (`corrections/snooze.ts`, the one rule the read
+  page's notice also uses). A missing corrections table (held migration) is no holds; any other failure fails closed. Saving a Show later whose
+  anchor round could not be read fails (a hold with no anchor would end at once). The Board still lists a held read; only the read page's
+  notice and the brief honour the hold.
+- **Lifecycle and brief**: a patch that loses its compare-and-set leaves the player's checkpoint open (the counter does not move). "Cleared this
+  week" counts a read in the week it first cleared (`cleared_at`), not every week it is rechecked.
+
 ## UI Contract
 
 - Coach views need fast triage: new, acknowledged, dismissed, resolved, and priority states must be visible.

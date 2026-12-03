@@ -21,7 +21,8 @@ with probe and axe findings (`--start-dev` for public pages and fixtures;
 `--session golf:coach=<state.json>` for signed-in ones on local or staging data;
 never production). In CI: dispatch `clubhouse-quality.yml` or
 `clubhouse-journeys.yml` with `screens: true`. Authority
-between connector namespaces: `docs/TOOL_AUTHORITY_MATRIX.md`.
+between connector namespaces: `docs/TOOL_AUTHORITY_MATRIX.md`. Why a tool is present in one
+session and missing in the next: `docs/setup/CLAUDE_TOOLS_MAP.md`.
 
 ## 1. Databases: which project each tool reaches
 

@@ -1226,8 +1226,11 @@ features:
         - src/app/golf/actions/dashboard-data.ts
         - src/app/golf/actions/command-palette.ts
         - src/app/golf/actions/practice-plans.ts
+        - src/app/golf/actions/practice-create.ts
         - src/app/golf/actions/practice-publish.ts
         - src/app/golf/actions/practice-library.ts
+        - src/app/golf/actions/practice-schedule.ts
+        - src/app/api/cron/practice-scheduled-publish/**
       services:
         - src/lib/supabase/**
         - src/lib/golf/nav-registry.ts
@@ -2089,6 +2092,7 @@ features:
       api: []
       actions:
         - src/app/lifting/actions/invites.ts
+        - src/clubhouse/data/suggestion.ts
       services:
         - src/lib/notifications/email.ts
         - src/lib/auth/send-password-reset.ts
@@ -2100,6 +2104,7 @@ features:
         - src/lib/email/__tests__/reply-to.test.ts
         - src/lib/coachhelm/v3/foundation/__tests__/email.test.ts
         - src/app/lifting/actions/__tests__/invites-outbound-gate.test.ts
+        - src/clubhouse/data/__tests__/suggestion.test.ts
     integrations:
       - resend
     review:

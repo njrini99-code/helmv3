@@ -33,9 +33,19 @@ export const TOUR_TABLES = [
 ] as const;
 export type TourTableName = (typeof TOUR_TABLES)[number];
 
+export interface TourScoreNoteRow {
+  round_event_id: string;
+  team_id: string;
+  player_id: string;
+  note: string;
+  updated_by: string | null;
+  updated_at: string;
+}
+
 export type TourDbFormat = '5c4' | '6c5' | '6c4' | 'custom' | 'match' | 'medal_match' | 'individual';
 export type TourDbEventKind = 'regular' | 'conference' | 'ncaa_regional' | 'ncaa_championship' | 'exhibition';
-export type TourDbRoundStatus = 'upcoming' | 'live' | 'suspended_weather' | 'suspended_other' | 'final';
+/** 'cancelled' (20261202130000): a washed-out round that doesn't count; its partial scores stay as a record. */
+export type TourDbRoundStatus = 'upcoming' | 'live' | 'suspended_weather' | 'suspended_other' | 'final' | 'cancelled';
 export type TourDbRole = 'lineup' | 'alternate' | 'individual';
 
 export interface TourRow {
@@ -88,6 +98,8 @@ export interface TourEntryRow {
   player_id: string;
   role: TourDbRole;
   slot: number | null;
+  /** Every save rewrites the entries, so this is when the lineup was last saved. */
+  created_at?: string;
 }
 
 export interface TourRoundLineupRow {
@@ -215,7 +227,7 @@ export const TOUR_COLUMNS = {
   golf_tournaments:
     'id, team_id, name, start_date, end_date, course_id, format, players_per_team, counting, holes_per_round, rounds_count, event_kind, tiebreak, field_size, line_kind, line_value, substitutions, lock_minutes, lineup_locked_at, lineup_published_at, official_at, results_url, host, created_by, created_at, updated_at, version',
   golf_tournament_rounds: 'round_event_id, tournament_id, team_id, round_number, course_id, tee_id, start_type, first_tee_at, status, status_changed_at, event_adopted',
-  golf_tournament_entries: 'tournament_id, team_id, player_id, role, slot',
+  golf_tournament_entries: 'tournament_id, team_id, player_id, role, slot, created_at',
   golf_tournament_round_lineups: 'round_event_id, team_id, player_id, role, slot, substituted_for, substituted_at',
   golf_tournament_player_rounds: 'round_event_id, team_id, player_id, round_id, entered_total, entered_front, entered_back, status, wd_after_hole, link_source, note, updated_at',
   golf_tournament_field_teams: 'id, tournament_id, team_id, name, is_us, is_b_team, same_division, seed, final_place, final_place_tied, final_total',
@@ -253,6 +265,8 @@ export type TourDatabase = {
       golf_tournament_advice_givers: HeldTable<TourAdviceGiverRow>;
       golf_team_seasons: HeldTable<TourTeamSeasonRow>;
       golf_tournament_link_dismissals: HeldTable<TourLinkDismissalRow, { dismissed_by: string | null }>;
+      /** Coach-only score notes (a WD or DQ reason), 20261202130000. */
+      golf_tournament_score_notes: HeldTable<TourScoreNoteRow>;
     };
     Views: Record<never, never>;
     Functions: Record<never, never>;

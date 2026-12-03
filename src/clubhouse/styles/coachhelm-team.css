@@ -1215,14 +1215,19 @@
 .ch-htb .lv .t {
   position:relative;
   height:10px;
-  border-radius: var(--ch-radius-sm);
-  background:var(--ch-chart-track);
-  box-shadow:var(--ch-chart-track-ring);
+}
+/* The yardage-book bar (audit 2026-12-03 broader pass): no track behind it, the zero a dashed rule at the left, the fill square. */
+.ch-htb .lv .t:not(.is-none)::before {
+  content:'';
+  position:absolute;
+  top:-4px;
+  bottom:-4px;
+  left:0;
+  border-left:1px dashed var(--ch-chart-zero);
 }
 .ch-htb .lv .t i {
   position:absolute;
   inset:0 auto 0 0;
-  border-radius: var(--ch-radius-sm);
   background:var(--ch-chart-gain-fill);
 }
 .ch-htb .lv .t i.na {
@@ -2313,7 +2318,9 @@
 }
 
 .ch-htb .rec .t.is-none {
+  height:auto;
   background:none;
+  box-shadow:none;
   color:var(--ch-ink-500);
 }
 html[data-fw-theme='dark'] .ch-htb .hudsvg .dotc,

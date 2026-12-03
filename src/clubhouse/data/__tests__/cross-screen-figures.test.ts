@@ -11,6 +11,7 @@ import { isScoreCountable } from '../round-scope';
 import { inAverages, seasonFrom, toLibraryRound, type ChLibraryRound, type ChRoundListRow } from '../rounds-shape';
 import { filterFor } from '../stats-filter';
 import { roundsInFilter } from '../stats-common';
+import { sgCounted } from '../stats-sg-mix';
 import { summarizeWindow } from '../stats-weight';
 import { countsForScoring, type ChRound } from '../season';
 import { teamSeasonFrom, toTeamRounds, type ChTeamRoundRow } from '../team-rounds-shape';
@@ -82,6 +83,20 @@ describe('each figure matches its home, for one player over one window', () => {
     for (const file of ['data/player-home.ts', 'data/home.ts', 'data/roster.ts']) expect(src(file)).toMatch(/playerStrokesGained\(/);
     expect(src('data/player-home.ts')).toMatch(/scoringLast10: [^\n]*playerScoringAverage\(/);
     expect(src('data/coachhelm-team-legs.ts')).toMatch(/lastTenRounds\(/);
+  });
+
+  it('S2 (stats audit 2026-12-02): a player whose rounds are all estimated has no strokes gained on any screen, under the one policy', () => {
+    // No round was shot-tracked: the policy every loader applies (`loadSgRounds` / `applySgPolicy` / `sgPolicyAtSource`) clears them all.
+    const counted = sgCounted(rounds, { ids: new Set(), error: false }, 'exclude').rounds;
+    const window = summarizeWindow(roundsInFilter(roundsForFigures(counted), filterFor('last10')));
+    // Stats (the home), player Home / coach Home / Roster (the shared source) and the Team view's legs agree: nothing to print.
+    expect(window.sgPerRound).toBeNull();
+    expect(playerStrokesGained(counted).total).toBeNull();
+    expect(toChTeamLegs(roundsForFigures(counted), ['p1']).get('p1')?.total ?? null).toBeNull();
+    // Scores are untouched: the scoring average is the one printed before.
+    expect(playerScoringAverage(counted).avg).toBeCloseTo(home.avg!, 6);
+    // And every one of those screens loads through the policy (the same check sg-mix.test.ts makes per loader).
+    for (const file of ['data/home.ts', 'data/player-home.ts', 'data/roster.ts']) expect(src(file)).toMatch(/(loadSgRounds|applySgPolicy)\(/);
   });
 });
 

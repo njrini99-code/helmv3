@@ -28,9 +28,9 @@ export interface ChHeldSheet {
 export const HeldSheetsContext = createContext<((sheet: ChHeldSheet) => () => void) | null>(null);
 
 /** Opens and closes a <dialog> with `open`, follows the finger down (CH-1611), and sends Esc and the backdrop the same way. */
-function useSheetDialog(open: boolean, onClose: () => void, guard?: { busy?: boolean; dirty?: boolean; ask?: () => void }) {
+function useSheetDialog(open: boolean, onClose: () => void, guard?: { busy?: boolean; dirty?: boolean; ask?: () => void }, fallbackFocus?: () => HTMLElement | null) {
   const phone = useChPhone();
-  const { ref, reduced, retainContent } = useDialogLifetime(open, { surfaceSelector: '.ch-fsheet', focusSelector: 'h2', direction: phone ? 'bottom' : 'center' });
+  const { ref, reduced, retainContent } = useDialogLifetime(open, { surfaceSelector: '.ch-fsheet', focusSelector: 'h2', direction: phone ? 'bottom' : 'center', fallbackFocus });
   // A drag that is refused (unsaved changes, a save in flight) must not leave the sheet half way down.
   const springBack = () => {
     const d = ref.current;
@@ -78,6 +78,8 @@ export interface FormSheetProps {
   full?: boolean;
   code?: string;
   note?: ReactNode;
+  /** Where focus goes on close when what opened it has gone (a menu or another sheet that shut as this one opened). */
+  fallbackFocus?: () => HTMLElement | null;
   children: ReactNode;
 }
 
@@ -86,11 +88,11 @@ export interface FormSheetProps {
  * Cancel, a drag down, Esc, the backdrop, and the browser's Back or the iOS edge swipe (through HeldSheetsContext) all
  * ask first when `dirty` (CH-8509) and do nothing while `busy`.
  */
-export function FormSheet({ open, onClose, title, actionLabel = 'Save', onAction, actionDisabled, danger, busy, dirty, full, code, note, children }: FormSheetProps) {
+export function FormSheet({ open, onClose, title, actionLabel = 'Save', onAction, actionDisabled, danger, busy, dirty, full, code, note, fallbackFocus, children }: FormSheetProps) {
   const titleId = useId();
   useSheetKeyboardFit(open);
   const [asking, setAsking] = useState(false);
-  const { dialogProps, drag, requestClose, retainContent } = useSheetDialog(open, onClose, { busy, dirty, ask: () => setAsking(true) });
+  const { dialogProps, drag, requestClose, retainContent } = useSheetDialog(open, onClose, { busy, dirty, ask: () => setAsking(true) }, fallbackFocus);
   // While open, a Back that would pop the page under this sheet asks it first, through the same close as Cancel.
   const register = useContext(HeldSheetsContext);
   const latest = useRef({ held: false, requestClose });
