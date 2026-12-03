@@ -364,19 +364,19 @@ function ToastCard({
     const clock = clockOf(t.id);
     if (!clocked || !el?.animate || !clock || clock.left == null) return;
     const from = drain.current ? barScale(drain.current) : 1;
-    drain.current?.cancel();
+    drain.current?.cancel?.();
     drain.current = el.animate([{ transform: `scaleX(${from})` }, { transform: 'scaleX(0)' }], { duration: clock.left, easing: 'linear', fill: 'forwards' });
   };
   useEffect(() => {
     runBar();
-    return () => drain.current?.cancel();
+    return () => drain.current?.cancel?.();
     // Once, as it arrives: the clock is set before the card mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const holdFor = (why: HoldReason) => {
     if (holding.current.size === 0) {
       onHold(t.id);
-      drain.current?.pause();
+      drain.current?.pause?.();
     }
     holding.current.add(why);
   };
