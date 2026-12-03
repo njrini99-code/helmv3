@@ -153,7 +153,8 @@
   {"id":"CTL-P007-149","page":"P007","file":"src/clubhouse/ui/SwipeRow.tsx","element":"PresenceRow","label":null,"labelTemplate":"{children}","description":"\"{children}\" button","role":"both","viewport":"all","actions":[],"verdict":null,"via":"onPointerDown"},
   {"id":"CTL-P007-150","page":"P007","file":"src/clubhouse/ui/SwipeRow.tsx","element":"SwipeButton","label":null,"labelTemplate":"{label} (swipe action, leading)","description":"Runs the row's leading swipe action (Read or Unread)","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button"},
   {"id":"CTL-P007-151","page":"P007","file":"src/clubhouse/ui/SwipeRow.tsx","element":"SwipeButton","label":null,"labelTemplate":"{label} (swipe action, trailing)","description":"Runs the row's trailing swipe action (Delete)","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button"},
-  {"id":"CTL-P007-152","page":"P007","file":"src/clubhouse/ui/SwipeRow.tsx","element":"button","label":null,"labelTemplate":"{label}","description":"\"{label}\" button: runs onRun","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"}
+  {"id":"CTL-P007-152","page":"P007","file":"src/clubhouse/ui/SwipeRow.tsx","element":"button","label":null,"labelTemplate":"{label}","description":"\"{label}\" button: runs onRun","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
+  {"id":"CTL-P007-153","page":"P007","file":"src/clubhouse/screens/messages/overlays/GlassMenu.tsx","element":"button","label":null,"labelTemplate":"{label}","description":"\"{label}\" button: runs close","role":"both","viewport":"all","actions":[],"verdict":null,"code":"CH-7603","via":"button, onClick"}
  ],
  "tombstones": []
 }

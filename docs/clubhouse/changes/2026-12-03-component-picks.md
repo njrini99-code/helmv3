@@ -1,0 +1,67 @@
+# Clubhouse (cross-page) — Changelog
+
+## 2026-12-03 — Owner picks CB-1 to CB-5: the shared components show what they are doing
+
+```text
+Design package: ~/helm-audit-runs/2026-12-03-design-options/component-behaviour.json (option A of CB-1 to CB-5)
+PR/commit:      agent/component-picks (stacks on #2754)
+Contract IDs:   CTL-P007-153 (new: the conversation preview)
+Actions:        none
+Data impact:    none (CB-4 writes nothing by design)
+Held items:     none
+```
+
+### Changed
+
+- CB-1, `ui/Toast.tsx`: an Undo toast (an action and a clock) draws its
+  countdown as a 3px bar along its foot (`.ch-toast__drain`), drawn from the
+  toast's own clock (`ToastClock.total`, `onChange`), so it freezes exactly when
+  the clock does (a pointer, focus, a finger, the page hidden), says it is paused
+  (`data-ch-paused`, brighter), and drains what is left over the time the clock
+  then has. Composite only: `scaleX` by a Web Animation, linear; Reduce Motion
+  steps once a second. Hidden from assistive tech; the title never ticks.
+  `chDrainAt` is the pure position rule. CSS: `styles/ui.css`, the Messages pill
+  in `styles/messages.css`.
+- CB-3, `ui/Button.tsx`: a `done` key keeps its label laid out (its width holds)
+  and draws `doneLabel` with a check over it, arriving on `ch-arrive` from 0.8 on
+  the base beat; `announceDone={false}` leaves the announcement to the caller.
+  A done key does nothing when pressed.
+- CB-2, `ui/Modal.tsx` and `lib/sheet-drag.ts`: `mediumDetent` gives a phone
+  sheet two detents and opens it at medium (half the screen, the dim at 0.4, its
+  footer `data-ch-sheet-pin` held at the foot of the screen).
+  `sheetMediumOffset`, `sheetDetentLands` and `chDetentScrimAt` are the pure
+  rules; the numbers (`CH_SHEET_MEDIUM_SHARE` 0.5, `CH_SHEET_MEDIUM_MIN_PX` 120,
+  `CH_SHEET_MEDIUM_DIM` 0.4) live in `lib/gesture-rules.ts`. `useSheetMedium`
+  sets it up; a drag up, or focus on a field that raises the keyboard, takes it
+  to large; a refused close goes back to medium. `lib/dialog-lifetime.ts`
+  raises the dim to `chScrimRest`. Every other sheet is unchanged (its inline
+  translate is still `''` at rest). CSS: `styles/controls.css`.
+- CB-5, `ui/Peek.tsx`: `PeekLift.canLift` says where a hold will lift; there a
+  still finger presses the target in (`data-ch-sinking`) after the press delay
+  (`PRESS_TOUCH_DELAY_MS`), and the lift takes over at the owner-set 450 ms.
+- CB-4, `screens/messages/overlays/GlassMenu.tsx`: an optional `preview` slot
+  (`GlassPreview`, placed by `placeGlassPreview`) above the row or a menu that
+  flipped up; none under 96px of room. `inbox/row-menu.tsx` shows it for the
+  long press only. CSS: `styles/messages-overlays.css`.
+
+### Why
+
+- The owner picked option A of each (3 Dec 2026): "Undo toasts show their
+  countdown, and show when it is paused"; "the event editor opens at medium so
+  the day it clashes with stays in view"; "the Save key turns into its own check
+  when the save lands"; "holding a conversation shows a preview of it above its
+  menu, without marking it read"; "holding a movable event presses it in, then
+  lifts it, so the hold can be seen before it fires".
+- Hold lengths are unchanged: `CH_PEEK_HOLD_MS` 450 and `CH_LONG_PRESS_MS` 500
+  stay separate (the owner's call).
+
+### Verification
+
+- `src/clubhouse/ui/__tests__/toast-countdown.test.tsx`,
+  `src/clubhouse/lib/__tests__/sheet-medium.test.tsx`,
+  `src/clubhouse/screens/calendar/__tests__/press-in.test.tsx`,
+  `src/clubhouse/screens/messages/inbox/__tests__/conv-preview.test.tsx`,
+  `src/clubhouse/__tests__/settings-save-bar.test.tsx`, and the dialog, sheet,
+  motion and calendar suites they touch, in jsdom.
+- Not seen on a device or in a browser (code-only session: no dev server,
+  browser or Simulator), so no screenshots were taken.
