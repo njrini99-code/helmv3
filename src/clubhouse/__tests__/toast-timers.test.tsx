@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, act, waitFor, fireEvent } from '@testing-library/react';
 import { useEffect, useLayoutEffect } from 'react';
-import { CH_TOAST_ACTION_MS, ToastProvider, useDelayedToast, useToast, type ToastInput } from '../ui/Toast';
+import { CH_TOAST_ACTION_MS, CH_TOAST_DONE_MS, ToastProvider, useDelayedToast, useToast, type ToastInput } from '../ui/Toast';
 
 /**
  * A toast's dismiss timer outlived its provider: on CI (#2110) a roster test's
@@ -127,10 +127,11 @@ describe('ToastProvider timers', () => {
     expect(vi.getTimerCount()).toBe(1);
   });
 
-  it('a confirmation stays 2.4 seconds (motion spec 15 Nov 3.4); an error stays until it is closed (NP-06)', () => {
+  it('a confirmation stays 3.5 seconds (motion audit 2026-12-03); an error stays until it is closed (NP-06)', () => {
     vi.useFakeTimers();
+    expect(CH_TOAST_DONE_MS).toBe(3500);
     render(<ToastProvider><Raise input={{ title: 'Confirmed' }} /><Raise input={{ title: 'Failed', tone: 'error' }} /></ToastProvider>);
-    act(() => vi.advanceTimersByTime(2399));
+    act(() => vi.advanceTimersByTime(CH_TOAST_DONE_MS - 1));
     expect(screen.getByText('Confirmed')).toBeTruthy();
     expect(screen.getByRole('alert')).toHaveTextContent('Failed');
     act(() => vi.advanceTimersByTime(1));

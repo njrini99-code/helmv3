@@ -22,7 +22,11 @@ import { useChMotionMode, type ChMotionMode } from '../lib/reduced-motion';
  * own position as rows come (a message thread: use-thread-anchor.ts, and useThreadMakeRoom moves the rows above instead):
  * FLIP would read that scroll as every row moving. `cut` (a filter or search change, which swaps the list's content rather
  * than adding to it): in that render the rows that leave go, the rows that come appear and the rest take their new places,
- * all at once (3.3: content swaps instantly).
+ * all at once (3.3: content swaps instantly). `view` does the same without the caller tracking it: pass what decides which
+ * rows show (the filter, the search, the sort), and the render where it changes is a cut. After a cut nothing closes
+ * up either: the rows a cut took away leave no room to slide into.
+ * `reorder={false}`: the rows keep their slide for a row arriving or leaving, but not for the same rows in a new order, for a
+ * list whose sort moves its rows itself (screens/roster/use-flip-rows.ts), so the two never move one row twice.
  *
  *   <ul><ListPresence>{trips.map((t) => <Trip key={t.id} …/>)}</ListPresence></ul>   // Trip's root: <PresenceRow as="li">
  */
@@ -33,29 +37,56 @@ import { useChMotionMode, type ChMotionMode } from '../lib/reduced-motion';
  */
 const ListCtx = createContext<{ keys: string; painted: RefObject<boolean>; flip: boolean; motion: ChMotionMode; cut: boolean } | null>(null);
 
-export function ListPresence({ children, flip = true, cut = false }: { children: ReactNode; flip?: boolean; /** This render swaps the list's content (a filter or search change): nothing moves. */ cut?: boolean }) {
+export function ListPresence({
+  children,
+  flip = true,
+  cut: cutProp = false,
+  view,
+  reorder = true,
+}: {
+  children: ReactNode;
+  flip?: boolean;
+  /** This render swaps the list's content (a filter or search change): nothing moves. */
+  cut?: boolean;
+  /** What decides which rows show (filter, search, sort): a render where it changes is a cut. */
+  view?: string;
+  /** False: a new order of the same rows does not slide them (the list's sort moves them itself). */
+  reorder?: boolean;
+}) {
   const motion = useChMotionMode();
   const painted = useRef(false);
   useEffect(() => {
     painted.current = true;
   }, []);
+  const shownView = useRef(view);
+  const cut = cutProp || (view !== undefined && view !== shownView.current);
+  useEffect(() => {
+    shownView.current = view;
+  });
   // Bumped in the render that unmounts the rows that left, so the rows around them measure that render and slide into
   // the room they left (S3.10: leave, then unmount, then FLIP) instead of jumping.
   const [gone, setGone] = useState(0);
-  const keys =
-    Children.toArray(children)
-      .map((c) => (isValidElement(c) ? String(c.key) : ''))
-      .join('|') + `#${gone}`;
+  const order = Children.toArray(children).map((c) => (isValidElement(c) ? String(c.key) : ''));
+  const keys = (reorder ? order : [...order].sort()).join('|') + `#${gone}`;
+  // Whether the last change to the rows was a cut: its leavers unmount with no slide after them.
+  const lastCut = useRef(false);
+  const set = [...order].sort().join('|');
+  const lastSet = useRef(set);
+  useEffect(() => {
+    if (lastSet.current === set) return;
+    lastSet.current = set;
+    lastCut.current = cut;
+  });
   return (
     <ListCtx.Provider value={{ keys, painted, flip, motion, cut }}>
-      <AnimatePresence initial={false} onExitComplete={flip && motion === 'full' ? () => setGone((n) => n + 1) : undefined}>
+      <AnimatePresence initial={false} onExitComplete={flip && motion === 'full' ? () => !lastCut.current && setGone((n) => n + 1) : undefined}>
         {children}
       </AnimatePresence>
     </ListCtx.Provider>
   );
 }
 
-type RowTag = 'li' | 'div' | 'article' | 'section' | 'button';
+type RowTag = 'li' | 'div' | 'article' | 'section' | 'button' | 'tr' | 'fieldset';
 /** A row's own attributes; a button row takes its `type`. */
 type RowProps = HTMLAttributes<HTMLElement> & { type?: 'button' };
 
@@ -118,7 +149,7 @@ function Moving({ as, keys, flip, motion, cut, arrives, rowRef, children, ...res
   );
 }
 
-const ROW = { li: m.li, div: m.div, article: m.article, section: m.section, button: m.button } as const;
+const ROW = { li: m.li, div: m.div, article: m.article, section: m.section, button: m.button, tr: m.tr, fieldset: m.fieldset } as const;
 
 /** Rows around an arrival or a leaving row slide to their new places by transform (FLIP), on the base beat (260ms), iOS curve. */
 const MOVE = { duration: CH_DUR.base, ease: CH_EASE_IOS };

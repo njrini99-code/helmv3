@@ -9,6 +9,7 @@ import { useDialogLifetime } from '../lib/dialog-lifetime';
 import { chSafeAreaInsets } from '../lib/safe-area';
 import { CH_PHONE_QUERY } from '../lib/phone-query';
 import { haptic } from '../lib/haptics';
+import { CH_LONG_PRESS_MS, holdIn, type HoldIn } from '../lib/hold-in';
 import { chSpring } from '../lib/motion';
 import { chMenuMotion } from '../lib/menu-motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
@@ -18,7 +19,7 @@ import { Icon } from './Icon';
  * Press-and-hold peek (owner, 2026-10-08; P003-C1's primitive). Anything that names an object can show a card of it
  * without leaving the page:
  *
- *   phone    hold about 450ms (a selection tick): the card rises over a dimmed page with the object's actions under it,
+ *   phone    hold 450ms (the light `press` tick of a threshold crossed; the row sinks to .975 on the way, lib/hold-in.ts): the card rises over a dimmed page with the object's actions under it,
  *            the native context menu's anatomy. The tap that would have opened the row is swallowed; a scroll or a drag
  *            cancels the hold. Esc, a tap outside or an action closes it.
  *   desktop  rest the pointer on it for 400ms, or focus it from the keyboard for 600ms: a hover card beside it, with the
@@ -37,7 +38,8 @@ export interface PeekAction {
   onSelect?: () => void;
 }
 
-export const PEEK_HOLD_MS = 450;
+/** The one long press (motion audit 2026-12-03, B7): the same 450 ms as a row's context menu. */
+export const PEEK_HOLD_MS = CH_LONG_PRESS_MS;
 export const PEEK_HOVER_MS = 400;
 export const PEEK_FOCUS_MS = 600;
 
@@ -121,7 +123,11 @@ export function PeekTarget({
   const shown = actions.filter((a) => a.href || a.onSelect);
 
   const unscroll = useRef<(() => void) | null>(null);
+  /** L4: the target sinking toward the threshold while a finger holds it. */
+  const sink = useRef<HoldIn | null>(null);
   const clear = () => {
+    sink.current?.release();
+    sink.current = null;
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     unscroll.current?.();
@@ -201,10 +207,13 @@ export function PeekTarget({
           clear();
           timer.current = setTimeout(() => {
             timer.current = null;
+            sink.current?.release();
+            sink.current = null;
             unscroll.current?.();
             unscroll.current = null;
             swallowClick.current = true;
-            haptic('select');
+            // A threshold crossed is the light `press` (the haptic map), not a selection tick.
+            haptic('press');
             const el = (wrap.current?.firstElementChild as HTMLElement | null) ?? null;
             const s = start.current;
             const l = liftRef.current;
@@ -214,6 +223,7 @@ export function PeekTarget({
             }
             open('press');
           }, PEEK_HOLD_MS);
+          sink.current = holdIn(wrap.current?.firstElementChild);
           // GES-23: a scroll before the lift is the page's (scroll wins). Removed at the lift: the drag scrolls itself.
           const onScroll = () => giveUp();
           window.addEventListener('scroll', onScroll, true);
@@ -315,8 +325,8 @@ function ActionKey({ a, onDone, className }: { a: PeekAction; onDone: () => void
       {a.icon && <Icon icon={a.icon} size={16} />}
     </>
   );
+  // A pick from the peek's actions is an ordinary tap, so it is silent (the haptic map); what it does gives its own feedback.
   const pick = () => {
-    haptic('press');
     a.onSelect?.();
     onDone();
   };

@@ -7,6 +7,7 @@ import type { ChPlayerPeek } from '../../ui/PlayerPeek';
 import { endedLabel, lineGapText, positionLabel, rangeLabel, shortRange, viewerOutcomeText, viewerVsLines, yearOf, STATE_LABEL, STATUS_LABEL, type ChQBoard, type ChQMixedRound, type ChQRow, type ChQRowState, type ChQStatus, type ChQViewerSelection } from './model';
 import { firstName } from '../../lib/names';
 import { plural, pluralWord } from '../../lib/plural';
+import { DigitRoll } from '../../ui/DigitRoll';
 
 /**
  * Live, Upcoming or Concluded (the list's own word for a finished one). Live is a static dot: no pulse (D-33). A live
@@ -46,10 +47,11 @@ export function ToPar({ value, big = false }: { value: number | null; big?: bool
  * To par on a hand-hung plate (P009-A1): a fixed-aspect ivory plate with the numeral in the condensed cell role.
  * The gain only under par; even and over par are ink. `size` is the board's (desktop, phone) or the list's live card.
  */
-export function ToParPlate({ value, size = 'board' }: { value: number | null; size?: 'board' | 'card' }) {
+export function ToParPlate({ value, size = 'board', roll = false }: { value: number | null; size?: 'board' | 'card'; roll?: boolean }) {
   return (
     <span className={'ch-qf-plate' + (size === 'card' ? ' is-card' : '') + (value != null && value < 0 ? ' is-under' : '') + (value == null ? ' is-none' : '')}>
-      {formatToPar(value)}
+      {/* `roll`: a named standing (the viewer's own line) rolls its digits on a real change; board plates never do (DigitRoll). */}
+      {roll ? <DigitRoll value={formatToPar(value)} /> : formatToPar(value)}
     </span>
   );
 }
@@ -183,8 +185,11 @@ export function ViewerLineCard({
       <h3 id="ch-qf-you-line-h">You vs the line</h3>
       <p className="ch-qf-you-line__me ch-num">
         {/* The place is named, as the board's Pos column names it, so the line never opens on a bare number (Round 3). */}
-        <b>Place {positionLabel(me)}</b>
-        <ToParPlate value={me.toPar} size="card" />
+        {/* W12 (motion audit 2026-12-03): the viewer's standing is a named figure, so its place and total roll on a real change. */}
+        <b>
+          Place <DigitRoll value={positionLabel(me)} />
+        </b>
+        <ToParPlate value={me.toPar} size="card" roll />
         <span>
           {me.played} of {plural(numRounds, 'round')}
         </span>

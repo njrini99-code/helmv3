@@ -154,7 +154,8 @@ const touchMove = (el: HTMLElement, x: number, y: number) => {
 const hold = (ms = PEEK_HOLD_MS) => act(() => vi.advanceTimersByTime(ms));
 
 describe('the hold', () => {
-  it('449ms does nothing; 450ms lifts with the peek’s one select tick and never press', () => {
+  // The threshold tick is the light `press` (the haptic map, motion audit 2026-12-03, L4), once: never a selection tick too.
+  it('449ms does nothing; 450ms lifts with the peek’s one press tick and never select', () => {
     const { row } = phone();
     down(row());
     hold(PEEK_HOLD_MS - 1);
@@ -162,8 +163,8 @@ describe('the hold', () => {
     expect(hapticSpy).not.toHaveBeenCalled();
     hold(1);
     expect(row().classList.contains('is-lifted')).toBe(true);
-    expect(hapticSpy.mock.calls.filter(([k]) => k === 'select')).toHaveLength(1);
-    expect(hapticSpy).not.toHaveBeenCalledWith('press');
+    expect(hapticSpy.mock.calls.filter(([k]) => k === 'press')).toHaveLength(1);
+    expect(hapticSpy).not.toHaveBeenCalledWith('select');
     expect(touchClaim()).toBe('lifted');
     // No peek opened: the row is in hand.
     expect(document.querySelector('dialog.ch-peek[open]')).toBeNull();

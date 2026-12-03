@@ -139,12 +139,10 @@
   background: var(--ch-ivory-25);
   box-shadow: var(--ch-elevation-control);
   cursor: pointer;
-  transition: box-shadow var(--ch-dur-quick) var(--ch-ease), transform var(--ch-dur-quick) var(--ch-ease);
-}
-@media (hover: hover) {
-  .ch-rs-attn__c:hover {
-    box-shadow: var(--ch-elevation-reading-hover);
-  }
+  transition: transform var(--ch-dur-quick) var(--ch-ease-out);
+  /* The hover lift is the shared layer (ui.css .ch-lift), never an animated box-shadow (motion audit F6). */
+  position: relative;
+  --ch-lift-shadow: var(--ch-elevation-reading-hover);
 }
 .ch-rs-attn__c b {
   font: var(--ch-type-13-strong);
@@ -1034,7 +1032,7 @@ a.ch-rs-peek__dev:focus-visible,
   border-radius: var(--ch-radius-md);
   background: var(--ch-ivory-25);
   box-shadow: 0 0 0 1px var(--ch-border-control), inset 0 1px 2px rgb(28 25 18 / 0.06);
-  transition: box-shadow var(--ch-dur-quick) var(--ch-ease);
+  /* motion audit F6: no paint-property transition */
 }
 @media (hover: hover) {
   .ch-rs-em__box:hover {
@@ -2166,14 +2164,19 @@ a.ch-rs-peek__dev:focus-visible,
     background: var(--ch-card-bg);
     box-shadow: var(--ch-card-shadow);
     transition:
-      box-shadow var(--ch-dur-base) var(--ch-ease),
-      transform var(--ch-dur-base) var(--ch-ease),
-      background-color var(--ch-dur-quick) var(--ch-ease);
+      transform var(--ch-dur-base) var(--ch-ease-out),
+      background-color var(--ch-dur-quick) var(--ch-ease-out);
+  }
+  /* The lifted shadow is the shared layer (ui.css .ch-lift), fading in under the card's rise; the open player keeps its ring. */
+  .ch-rs[data-canopy] .ch-rs-face {
+    --ch-lift-shadow: var(--ch-elevation-reading-hover);
+  }
+  .ch-rs[data-canopy] .ch-rs-face.is-sel::after {
+    opacity: 0;
   }
   @media (hover: hover) {
     .ch-rs[data-canopy] .ch-rs-face:not(.ch-rs-face--static):hover {
       transform: translateY(-2px);
-      box-shadow: var(--ch-elevation-reading-hover);
     }
   }
   .ch-rs[data-canopy] .ch-rs-face:not(.ch-rs-face--static)[data-ch-pressed] {
@@ -2490,7 +2493,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
   border-radius: 50%;
   background: var(--ch-champagne-500);
   translate: calc(var(--ch-sp-x, 0) * 1cqw) 0;
-  transition: translate var(--ch-dur-base) var(--ch-ease);
+  transition: translate var(--ch-dur-base) var(--ch-ease-ios);
 }
 .ch-rs-sp__team span {
   position: absolute;
@@ -2498,7 +2501,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
   left: 0;
   transform: translateX(-50%);
   translate: calc(var(--ch-sp-x, 0) * 1cqw) 0;
-  transition: translate var(--ch-dur-base) var(--ch-ease);
+  transition: translate var(--ch-dur-base) var(--ch-ease-ios);
   padding: 4px 8px;
   border-radius: var(--ch-radius-full);
   background: var(--ch-champagne-500);
@@ -2524,7 +2527,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
 }
 .ch-rs-sp__coins button {
   translate: calc(var(--ch-sp-x, 0) * 1cqw) 0;
-  transition: translate var(--ch-dur-reveal) var(--ch-ease);
+  transition: translate var(--ch-dur-reveal) var(--ch-ease-ios);
   pointer-events: auto;
   display: grid;
   justify-items: center;
@@ -2540,7 +2543,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
 }
 .ch-rs-sp__coins .ch-avatar {
   box-shadow: 0 0 0 3px var(--ch-ivory-25), var(--ch-elevation-mark-ink);
-  transition: transform var(--ch-dur-quick) var(--ch-ease);
+  transition: transform var(--ch-dur-quick) var(--ch-ease-ios);
 }
 @media (hover: hover) {
   .ch-rs-sp__coins button:hover .ch-avatar {
