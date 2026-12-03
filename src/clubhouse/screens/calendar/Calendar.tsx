@@ -616,8 +616,19 @@ function CalendarBody({
   const [editor, setEditor] = useState<EditorSeed | null>(() => {
     const setUpEvent = initialSetUp && coach && data.tournamentsEnabled && initialEvent ? data.events.find((x) => x.id === initialEvent && x.type === 'tournament' && !x.round) : undefined;
     if (setUpEvent) return { event: setUpEvent, track: true };
-    return initialNew && coach ? (initialWith ? { event: null, type: 'meeting', invite: [initialWith] } : { event: null, type: initialType }) : null;
+    // `?new=1&date=…`: the editor opens on the day being viewed, as the desktop's New on a day does; on the phone it opened on
+    // today (calendar audit F24). With no date the anchor is today.
+    const date = data.anchor;
+    return initialNew && coach ? (initialWith ? { event: null, type: 'meeting', invite: [initialWith], date } : { event: null, type: initialType, date }) : null;
   });
+  // `?event=<id>` for an event this viewer can't open says so, once, on arrival (calendar audit F25).
+  const notify = useToast();
+  const unavailableSaid = useRef(false);
+  useEffect(() => {
+    if (!data.eventUnavailable || unavailableSaid.current || frozen) return;
+    unavailableSaid.current = true;
+    notify({ title: 'This event isn’t available', body: 'It may have been removed, or it may not include you.' });
+  }, [data.eventUnavailable, frozen, notify]);
   useEffect(() => {
     if (!initialNew || frozen) return;
     const url = new URL(window.location.href);
