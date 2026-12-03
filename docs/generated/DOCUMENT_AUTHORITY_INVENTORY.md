@@ -1320,6 +1320,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-boot-skeleton-paints-on-iphone.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-copy-demo-demo-nudge.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-home-first-load-css.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-03-notif-reads-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-phone-sheet-fills.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-report-problem-email.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-report-problem-wait.md` | current | - | - | - | - |
@@ -1996,6 +1997,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-27-ui-check-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-12-02-task-status-clock.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P010-hub/changes/2026-12-03-notif-reads-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P011-rounds/DESIGN.md` | current | - | - | - | - |
@@ -2357,6 +2359,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-sign-in-handoff.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-signup-back-after-finish.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-12-02-signup-back-after-reload.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P015-auth/changes/2026-12-03-notif-reads-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CONTRACT.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/DESIGN.md` | current | - | - | - | - |

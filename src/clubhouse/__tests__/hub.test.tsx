@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LazyMotion, domAnimation } from 'motion/react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
@@ -2381,6 +2381,37 @@ describe('Team Hub · the live writes', () => {
     expect(createEnrichedAnnouncement).toHaveBeenCalledWith({ title: 'Waiver', body: 'Sign it', urgency: 'normal', requiresAcknowledgement: true, recipientPlayerIds: ['p1'], documentIds: ['d3', 'd2'], inlineTasks: [] });
     await LIVE_HUB_WRITES.editAnnouncement('a1', { title: ' Tee times ', body: ' Warm-up ', urgency: 'urgent', requiresAck: false });
     expect(updateAnnouncement).toHaveBeenCalledWith('a1', { title: 'Tee times', body: 'Warm-up', urgency: 'urgent', requiresAcknowledgement: false });
+  });
+});
+
+describe('Team Hub · a post’s attachments while they are read', () => {
+  it('CH-10411 while the files are read they wait as their tiles, never a line of text (placeholders #25)', async () => {
+    let land!: (r: { success: true; data: { files: Array<{ id: string; title: string; type: string }> } }) => void;
+    const announcementFiles = vi.fn().mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          land = resolve;
+        }),
+    );
+    const twoFiles: ChTeamHub = {
+      ...PREVIEW_HUB_PLAYER,
+      announcements: { ...PREVIEW_HUB_PLAYER.announcements, rows: PREVIEW_HUB_PLAYER.announcements.rows.map((a, i) => ({ ...a, documentCount: i === 0 ? 2 : 0 })) },
+    };
+    show(twoFiles, writes({ announcementFiles }), 'ann');
+    const u = userEvent.setup();
+    await u.click(screen.getAllByRole('button', { name: /2 attachments/ })[0]!);
+    const waiting = await screen.findByRole('status', { name: 'Loading attachments' });
+    expect(waiting.getAttribute('data-ch-code')).toBe('CH-10411');
+    expect(waiting.getAttribute('aria-busy')).toBe('true');
+    // One tile per file the count names, each a name bar and a type tag.
+    expect(waiting.querySelectorAll('.ch-hb-ann__fskel-t')).toHaveLength(2);
+    expect(waiting.querySelectorAll('.ch-hb-ann__fskel-t .ch-skel')).toHaveLength(4);
+    expect(screen.queryByText('Loading attachments…')).toBeNull();
+    await act(async () => {
+      land({ success: true, data: { files: [{ id: 'd1', title: 'Waiver', type: 'application/pdf' }, { id: 'd2', title: 'Itinerary', type: 'application/pdf' }] } });
+    });
+    expect(await screen.findByRole('button', { name: 'Open Waiver, PDF' })).toBeTruthy();
+    expect(screen.queryByRole('status', { name: 'Loading attachments' })).toBeNull();
   });
 });
 
