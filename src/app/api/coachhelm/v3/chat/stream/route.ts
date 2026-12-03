@@ -350,6 +350,10 @@ export async function POST(req: NextRequest) {
   if (input.kind === 'message') {
     const gate = await reserveBudget(admin, ctx.coach_id, turnCostEstimateUsd(profileFor(surface).ledgerId));
     claim = gate;
+    if (!gate.allowed && gate.fallback_reason === 'budget_busy') {
+      // Not the cap: the budget's bookkeeping could not take this turn's claim because other turns held it. Nothing was claimed; try again.
+      return refuse(429, 'CoachHelm is busy with other questions from your program. Try again in a moment.', 'rate', { reason: 'budget_busy' });
+    }
     if (!gate.allowed) {
       const message =
         gate.fallback_reason === 'budget_unresolved'

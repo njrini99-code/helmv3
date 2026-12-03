@@ -60,6 +60,8 @@ export interface AllowanceReservation {
   reserved_micros: number;
   /** The week claimed against (its Monday), so a turn that crosses the week's end settles on the week it began in. */
   week: string;
+  /** With `out`: the claim could not be made because other turns kept the row busy (the week is not used up). The turn must not run; the player is asked to try again. */
+  busy?: true;
 }
 
 /**
@@ -89,7 +91,8 @@ export async function reservePlayerAllowance(args: { playerId: string; teamId: s
     if (!seeded.error) return { bucket: bucketFor(estimate, cap), reserved_micros: estimate, week };
     if (seeded.error.code !== UNIQUE_VIOLATION) return null;
   }
-  return { bucket: 'plenty', reserved_micros: 0, week };
+  // The swap kept losing to other turns. Letting this one run unreserved would skip the cap, so it is refused as busy (peer review 2026-12-02).
+  return { bucket: 'out', reserved_micros: 0, week, busy: true };
 }
 
 /**

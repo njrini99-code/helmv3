@@ -63,6 +63,7 @@ export async function runPlayerTurn(
   if (!rl.allowed) return NextResponse.json({ error: 'Too many requests. Please slow down.', kind: 'rate' }, { status: 429 });
   const claim = await reservePlayerAllowance({ playerId: ctx.player_id, teamId: ctx.team_id, zone: ctx.timezone, usd: estimateCostUsd(profile.ledgerId, 12000, 2500) });
   if (!claim) return NextResponse.json({ error: 'Ask is off for your team.', kind: 'off' }, { status: 403 });
+  if (claim.busy) return NextResponse.json({ error: 'Ask is busy. Try again in a moment.', kind: 'rate' }, { status: 429 });
   const conversationId = `player-${ctx.player_id}`;
   if (claim.bucket === 'out') {
     const events: ChatEvent[] = [

@@ -168,7 +168,7 @@ export const RATE_LIMITS = {
   // 8 to 10 seconds (a model call plus its reads). Two tabs or the quick chat beside Ask double that, and Confirm, Edit and Approve-all
   // taps on waiting cards go through the same endpoint and add a few. So 15 is more than a legitimate person reaches and well under what a
   // script reaches. It bounds a burst: 15 turns reserve about $0.75 of the daily budget in a minute, where 100 reserved $5 (more than the
-  // $3 day). The budget itself is exact (reserve-then-settle); this limit shapes bursts and abuse.
+  // $3 day). The budget itself is a reservation (reserve-then-settle; atomic in the database once migration 20261202120000 is applied); this limit shapes bursts and abuse.
   COACHHELM_CHAT: {
     maxAttempts: 15,
     windowMs: 60 * 1000,

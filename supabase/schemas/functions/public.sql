@@ -14421,6 +14421,103 @@ ALTER FUNCTION "public"."golf_events_change_mark"() OWNER TO "postgres";
 
 COMMENT ON FUNCTION "public"."golf_events_change_mark"() IS 'P-14 change marks: owns golf_events.metadata.change (what changed, from what, by whom, when). See build-plans/P-14-change-marks.md.';
 
+CREATE OR REPLACE FUNCTION "public"."golf_coachhelm_adjust_budget"("p_coach_id" "uuid", "p_date" "date", "p_delta" numeric, "p_task" "text", "p_task_usd" numeric, "p_budget_if_new" numeric DEFAULT NULL::numeric) RETURNS boolean
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+begin
+    update public.golf_coachhelm_llm_budget as b
+    set
+        spent_usd = greatest(0, b.spent_usd + p_delta),
+        task_class_usage = jsonb_set(
+            b.task_class_usage,
+            array[p_task],
+            to_jsonb(coalesce((b.task_class_usage ->> p_task)::numeric, 0) + p_task_usd),
+            true
+        ),
+        updated_at = now()
+    where b.coach_id = p_coach_id and b.date = p_date;
+
+    if found then
+        return true;
+    end if;
+
+    -- No row for the day and nothing to seed it with: the caller resolves the budget and calls again.
+    if p_budget_if_new is null then
+        return false;
+    end if;
+
+    insert into public.golf_coachhelm_llm_budget as b (coach_id, date, spent_usd, budget_usd, task_class_usage)
+    values (p_coach_id, p_date, greatest(0, p_delta), p_budget_if_new, jsonb_build_object(p_task, p_task_usd))
+    on conflict (coach_id, date) do update
+    set
+        spent_usd = greatest(0, b.spent_usd + p_delta),
+        task_class_usage = jsonb_set(
+            b.task_class_usage,
+            array[p_task],
+            to_jsonb(coalesce((b.task_class_usage ->> p_task)::numeric, 0) + p_task_usd),
+            true
+        ),
+        updated_at = now();
+    return true;
+end;
+$$;
+
+ALTER FUNCTION "public"."golf_coachhelm_adjust_budget"("p_coach_id" "uuid", "p_date" "date", "p_delta" numeric, "p_task" "text", "p_task_usd" numeric, "p_budget_if_new" numeric) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_coachhelm_reserve_budget"("p_coach_id" "uuid", "p_date" "date", "p_estimate" numeric, "p_budget_if_new" numeric DEFAULT NULL::numeric) RETURNS TABLE("outcome" "text", "spent" numeric, "budget" numeric)
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+declare
+    v_spent numeric;
+    v_budget numeric;
+begin
+    if p_estimate is null or p_estimate < 0 then
+        raise exception 'golf_coachhelm_reserve_budget: estimate must be zero or more'
+            using errcode = '22023';
+    end if;
+
+    -- The first claim of a day seeds its row, when the caller says what budget to seed it with. A concurrent
+    -- first claim loses this insert and goes on to the update below.
+    if p_budget_if_new is not null then
+        insert into public.golf_coachhelm_llm_budget (coach_id, date, spent_usd, budget_usd)
+        values (p_coach_id, p_date, 0, p_budget_if_new)
+        on conflict (coach_id, date) do nothing;
+    end if;
+
+    update public.golf_coachhelm_llm_budget as b
+    set
+        spent_usd = b.spent_usd + p_estimate,
+        updated_at = now()
+    where
+        b.coach_id = p_coach_id
+        and b.date = p_date
+        and b.budget_usd > 0
+        and b.spent_usd + p_estimate <= b.budget_usd
+    returning b.spent_usd, b.budget_usd into v_spent, v_budget;
+
+    if found then
+        return query select 'claimed'::text, v_spent, v_budget;
+        return;
+    end if;
+
+    select b.spent_usd, b.budget_usd
+    into v_spent, v_budget
+    from public.golf_coachhelm_llm_budget as b
+    where b.coach_id = p_coach_id and b.date = p_date;
+
+    if not found then
+        return query select 'missing'::text, 0::numeric, 0::numeric;
+        return;
+    end if;
+
+    return query select 'exhausted'::text, v_spent, v_budget;
+end;
+$$;
+
+ALTER FUNCTION "public"."golf_coachhelm_reserve_budget"("p_coach_id" "uuid", "p_date" "date", "p_estimate" numeric, "p_budget_if_new" numeric) OWNER TO "postgres";
+
 CREATE OR REPLACE FUNCTION "public"."golf_change_marks_capability"()
 RETURNS TABLE (marks boolean, pushes boolean)
 LANGUAGE sql

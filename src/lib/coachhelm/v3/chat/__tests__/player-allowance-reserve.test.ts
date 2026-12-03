@@ -7,7 +7,7 @@ interface Row {
   cost_micros: number;
   cap_micros: number | null;
 }
-const world = vi.hoisted(() => ({ rows: [] as Row[], failRead: false }));
+const world = vi.hoisted(() => ({ rows: [] as Row[], failRead: false, loseSwaps: false }));
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/supabase/admin', () => ({
@@ -44,7 +44,7 @@ vi.mock('@/lib/supabase/admin', () => ({
           then: (resolve: (v: unknown) => unknown, reject?: (e: unknown) => unknown) =>
             (async () => {
               await tick();
-              const r = patch ? match() : undefined;
+              const r = patch && !world.loseSwaps ? match() : undefined;
               if (!r) return { data: [], error: null };
               Object.assign(r, patch);
               return { data: [{ cost_micros: r.cost_micros }], error: null };
@@ -84,6 +84,15 @@ describe('reservePlayerAllowance and settlePlayerSpend (audit finding 10)', () =
     world.rows = [row(4_950_000)];
     expect(await reserve(0.1)).toMatchObject({ bucket: 'out', reserved_micros: 0 });
     expect(world.rows[0]!.cost_micros).toBe(4_950_000);
+  });
+
+  it('is refused as busy, not allowed through unreserved, when the swap keeps losing', async () => {
+    world.rows = [row(1_000_000)];
+    world.loseSwaps = true;
+    const claim = await reserve(0.1);
+    world.loseSwaps = false;
+    expect(claim).toMatchObject({ bucket: 'out', reserved_micros: 0, busy: true });
+    expect(world.rows[0]!.cost_micros).toBe(1_000_000);
   });
 
   it('honours a staff raise', async () => {

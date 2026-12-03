@@ -2228,6 +2228,17 @@ describe('the budget claim of a turn (audit 2026-12-02, C4)', () => {
     expect(vi.mocked(settlePlayerSpend).mock.calls[0]?.[0]).toMatchObject({ reserved_micros: 25_000, usd: 0, week: '2026-11-09' });
   });
 
+  it('a turn the budget could not take for other turns holding it is asked to try again, not run and not told the day is used up', async () => {
+    h.settleSpend.mockClear();
+    h.reserveBudget.mockResolvedValueOnce({ allowed: false, fallback_reason: 'budget_busy', reserved_usd: 0, date: '2026-11-10' });
+    const model = script({ content: [text('never')] });
+    const { response } = await ask('Team?');
+    expect(response.status).toBe(429);
+    expect(await response.json()).toMatchObject({ kind: 'rate', reason: 'budget_busy' });
+    expect(model.requests).toHaveLength(0);
+    expect(h.settleSpend).not.toHaveBeenCalled();
+  });
+
   it('is not made at all for a request that is turned away before it', async () => {
     h.settleSpend.mockClear();
     script();

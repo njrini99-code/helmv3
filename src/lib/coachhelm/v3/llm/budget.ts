@@ -14,10 +14,15 @@
  *
  * `checkBudget` is a plain SELECT, so two concurrent billable calls can both read the pre-spend `spent_usd` and both pass. The chat route does
  * not use it for that reason: it uses `reserveBudget` (spend is claimed BEFORE the model runs, by a compare-and-swap on the day's row, so the
- * second of two concurrent turns sees the first's claim) and `settleSpend` (the claim is replaced by what the turn really cost). No RPC is
- * needed: the CAS is `UPDATE ... WHERE spent_usd = <the value just read>`, and a lost race re-reads and tries again. `recordSpend` is the same
- * CAS (it used to be read-then-upsert, which could clobber a concurrent increment). `compose.ts` still calls `checkBudget` and `recordSpend`
- * and keeps working unchanged.
+ * second of two concurrent turns sees the first's claim) and `settleSpend` (the claim is replaced by what the turn really cost). The claim is
+ * ONE statement in the database when the two functions of migration 20261202120000 exist (`golf_coachhelm_reserve_budget` and
+ * `golf_coachhelm_adjust_budget`: `UPDATE ... WHERE spent_usd + estimate <= budget_usd`, on exact numeric, no retry loop). Until they do (PostgREST
+ * PGRST202 or Postgres 42883, re-checked about once a minute) the same claim is a compare-and-swap on the day's row, `UPDATE ... WHERE spent_usd =
+ * <the value just read>`, and a lost race re-reads and tries again. `recordSpend` goes the same way. `compose.ts` still calls `checkBudget` and
+ * `recordSpend` and keeps working unchanged.
+ *
+ * Failing open is for a real outage only (the database cannot be reached or answers with a fault): the turn then runs unreserved and the fault
+ * is logged, at most once a minute. A reservation that keeps losing to concurrent turns is not an outage: the turn is refused as busy.
  */
 
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -201,6 +206,48 @@ const usd6 = (n: number): number => Math.round(n * 1_000_000) / 1_000_000;
 const CAS_ATTEMPTS = 6;
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+const RPC_RESERVE = 'golf_coachhelm_reserve_budget';
+const RPC_ADJUST = 'golf_coachhelm_adjust_budget';
+/** How long the app goes on with its compare-and-swap after finding the functions missing, before it looks for them again. */
+const RPC_RECHECK_MS = 60_000;
+let rpcMissingAt = 0;
+/** For tests: forget that the functions were found missing, and what was logged. */
+export function resetBudgetRpcState(): void {
+  rpcMissingAt = 0;
+  lastOutageLogAt.clear();
+}
+const rpcUsable = (): boolean => Date.now() - rpcMissingAt >= RPC_RECHECK_MS;
+
+interface PgError {
+  code?: string;
+  message: string;
+}
+type RpcClient = { rpc?: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: PgError | null }> };
+const isMissingRpc = (error: PgError): boolean => error.code === 'PGRST202' || error.code === '42883';
+
+/** Call a budget function. `null`: it does not exist in this database (yet), so the caller uses its compare-and-swap. Any other error is thrown. */
+async function callRpc(supabase: Sb, fn: string, args: Record<string, unknown>): Promise<{ data: unknown } | null> {
+  const rpc = (supabase as unknown as RpcClient).rpc;
+  if (typeof rpc !== 'function') return null;
+  const { data, error } = await rpc.call(supabase, fn, args);
+  if (!error) return { data };
+  if (isMissingRpc(error)) {
+    rpcMissingAt = Date.now();
+    return null;
+  }
+  throw new Error(error.message);
+}
+
+const lastOutageLogAt = new Map<string, number>();
+const OUTAGE_LOG_EVERY_MS = 60_000;
+/** A fault in the budget's bookkeeping, logged at most once a minute per kind: an outage affects every turn, and one line is enough to act on. */
+async function logOutageOnce(kind: string, message: string, extra: Record<string, unknown>): Promise<void> {
+  const now = Date.now();
+  if (now - (lastOutageLogAt.get(kind) ?? 0) < OUTAGE_LOG_EVERY_MS) return;
+  lastOutageLogAt.set(kind, now);
+  await logServerError(message, { action: kind, feature: 'coachhelm_ai_engine', extra }, 'warning');
+}
+
 interface DayRow {
   spent_usd: number;
   budget_usd: number;
@@ -245,69 +292,131 @@ export interface BudgetReservation extends BudgetCheckResult {
   date: string;
 }
 
+const verdictFor = (args: { spent_usd: number; budget_usd: number; source: BudgetSource; allowed: boolean }): BudgetCheckResult => ({
+  allowed: args.allowed,
+  remaining_usd: Math.max(0, args.budget_usd - args.spent_usd),
+  budget_usd: args.budget_usd,
+  spent_usd: args.spent_usd,
+  source: args.source,
+  fallback_reason: args.allowed ? undefined : args.source === 'unresolved' ? 'budget_unresolved' : args.budget_usd === 0 ? 'budget_disabled' : 'budget_exhausted',
+});
+
+interface ReserveRow {
+  outcome: string;
+  spent: number | string;
+  budget: number | string;
+}
+
+/** The claim as one statement in the database. `null`: the function is not there, so the caller falls back to its compare-and-swap. */
+async function reserveViaRpc(supabase: Sb, coach_id: string, date: string, estimate: number): Promise<BudgetReservation | null> {
+  const claim = async (budgetIfNew: number | null): Promise<ReserveRow | null> => {
+    const res = await callRpc(supabase, RPC_RESERVE, { p_coach_id: coach_id, p_date: date, p_estimate: estimate, p_budget_if_new: budgetIfNew });
+    if (!res) return null;
+    const row = (Array.isArray(res.data) ? res.data[0] : res.data) as ReserveRow | undefined;
+    if (!row || typeof row.outcome !== 'string') throw new Error('the budget function answered with no row');
+    return row;
+  };
+  let row = await claim(null);
+  if (!row) return null;
+  let source: BudgetSource = 'coach_configured';
+  if (row.outcome === 'missing') {
+    // The day's first claim: seed its row with the coach's own budget, or the platform default (the only place the default is resolved).
+    const resolved = await resolveDefaultBudgetForCoach(supabase, coach_id);
+    if (!(resolved.budget_usd > 0)) return { ...verdictFor({ spent_usd: 0, budget_usd: 0, source: resolved.source, allowed: false }), reserved_usd: 0, date };
+    row = await claim(resolved.budget_usd);
+    if (!row) return null;
+    if (row.outcome === 'missing') throw new Error('the day\'s row was not there after it was seeded');
+    source = resolved.source;
+  }
+  const spent_usd = Number(row.spent);
+  const budget_usd = Number(row.budget);
+  if (row.outcome === 'claimed') return { ...verdictFor({ spent_usd, budget_usd, source, allowed: true }), reserved_usd: estimate, date };
+  return { ...verdictFor({ spent_usd, budget_usd, source: budget_usd === 0 ? 'disabled' : source, allowed: false }), reserved_usd: 0, date };
+}
+
+/** The same claim as a compare-and-swap on the day's row, for a database without the function. `null`: the swap kept losing. */
+async function reserveViaCas(supabase: Sb, coach_id: string, date: string, estimate: number): Promise<BudgetReservation | null> {
+  for (let attempt = 0; attempt < CAS_ATTEMPTS; attempt += 1) {
+    if (attempt > 0) await pause(20 * attempt + Math.floor(Math.random() * 30));
+    const { row, error } = await readDayRow(supabase, coach_id, date);
+    if (error) throw new Error(error);
+
+    let budget_usd: number;
+    let spent_usd: number;
+    let source: BudgetSource;
+    if (row) {
+      budget_usd = row.budget_usd;
+      spent_usd = row.spent_usd;
+      source = 'coach_configured';
+    } else {
+      const resolved = await resolveDefaultBudgetForCoach(supabase, coach_id);
+      budget_usd = resolved.budget_usd;
+      source = resolved.source;
+      spent_usd = 0;
+    }
+    const remaining = Math.max(0, budget_usd - spent_usd);
+    const allowed = budget_usd > 0 && remaining >= estimate;
+    const verdict = verdictFor({ spent_usd, budget_usd, source, allowed });
+    if (!allowed) return { ...verdict, reserved_usd: 0, date };
+
+    const claimed = row
+      ? await swapDayRow(supabase, { coach_id, date, seen: row.spent_usd, next_spent: usd6(row.spent_usd + estimate), usage: row.task_class_usage })
+      : await seedDayRow(supabase, { coach_id, date, budget_usd, spent_usd: estimate, usage: {} });
+    if (claimed) return { ...verdict, remaining_usd: Math.max(0, remaining - estimate), spent_usd: usd6(spent_usd + estimate), reserved_usd: estimate, date };
+  }
+  return null;
+}
+
 /**
- * Claim `estimated_cost_usd` of today's budget BEFORE the model runs, or say why not. The check and the claim are one compare-and-swap on the
- * day's row, so two turns that start together cannot both pass on the same remaining dollars (audit 2026-12-02, finding 10). Settle the claim
+ * Claim `estimated_cost_usd` of today's budget BEFORE the model runs, or say why not. The check and the claim are one atomic step in the
+ * database, so two turns that start together cannot both pass on the same remaining dollars (audit 2026-12-02, finding 10). Settle the claim
  * with `settleSpend` when the turn is over, whatever it cost: a turn that never reached the model settles at zero and gives the claim back.
  *
- * If the budget row cannot be read or written (a database fault) or the swap keeps losing, the turn is allowed and the fault is logged, as
- * before: blocking every coach's chat on a bookkeeping fault is the worse failure. The turn then reserves nothing and `settleSpend` adds its
- * real cost, so the day's total still counts it.
+ * A reservation that keeps losing to concurrent turns (only the compare-and-swap path can) is refused as `budget_busy`: the coach is asked to
+ * try again, and the cap is not skipped. Only a real outage (the budget row cannot be read or written) lets the turn run unreserved: that is
+ * logged (at most once a minute), and `settleSpend` then adds the turn's real cost, so the day's total still counts it.
  */
 export async function reserveBudget(supabase: Sb, coach_id: string, estimated_cost_usd: number): Promise<BudgetReservation> {
   const date = todayUtcDate();
   const estimate = usd6(estimated_cost_usd);
-  const unreserved = (check: BudgetCheckResult): BudgetReservation => ({ ...check, reserved_usd: 0, date });
   try {
-    for (let attempt = 0; attempt < CAS_ATTEMPTS; attempt += 1) {
-      if (attempt > 0) await pause(20 * attempt + Math.floor(Math.random() * 30));
-      const { row, error } = await readDayRow(supabase, coach_id, date);
-      if (error) throw new Error(error);
-
-      let budget_usd: number;
-      let spent_usd: number;
-      let source: BudgetSource;
-      if (row) {
-        budget_usd = row.budget_usd;
-        spent_usd = row.spent_usd;
-        source = 'coach_configured';
-      } else {
-        const resolved = await resolveDefaultBudgetForCoach(supabase, coach_id);
-        budget_usd = resolved.budget_usd;
-        source = resolved.source;
-        spent_usd = 0;
-      }
-      const remaining = Math.max(0, budget_usd - spent_usd);
-      const allowed = budget_usd > 0 && remaining >= estimate;
-      const verdict: BudgetCheckResult = {
-        allowed,
-        remaining_usd: remaining,
-        budget_usd,
-        spent_usd,
-        source,
-        fallback_reason: allowed ? undefined : source === 'unresolved' ? 'budget_unresolved' : budget_usd === 0 ? 'budget_disabled' : 'budget_exhausted',
-      };
-      if (!allowed) return unreserved(verdict);
-
-      const claimed = row
-        ? await swapDayRow(supabase, { coach_id, date, seen: row.spent_usd, next_spent: usd6(row.spent_usd + estimate), usage: row.task_class_usage })
-        : await seedDayRow(supabase, { coach_id, date, budget_usd, spent_usd: estimate, usage: {} });
-      if (claimed) return { ...verdict, remaining_usd: Math.max(0, remaining - estimate), spent_usd: usd6(spent_usd + estimate), reserved_usd: estimate, date };
+    if (rpcUsable()) {
+      const viaRpc = await reserveViaRpc(supabase, coach_id, date, estimate);
+      if (viaRpc) return viaRpc;
     }
-    await logServerError('budget: a reservation kept losing to concurrent turns; the turn was allowed unreserved', { action: 'v3.llm.reserve.contention', feature: 'coachhelm_ai_engine', extra: { coach_id, date } }, 'warning');
+    const viaCas = await reserveViaCas(supabase, coach_id, date, estimate);
+    if (viaCas) return viaCas;
+    await logOutageOnce('v3.llm.reserve.contention', 'budget: a reservation kept losing to concurrent turns; the turn was refused as busy', { coach_id, date });
+    return { ...verdictFor({ spent_usd: 0, budget_usd: 0, source: 'coach_configured', allowed: false }), fallback_reason: 'budget_busy', reserved_usd: 0, date };
   } catch (err) {
-    await logServerError(`budget: a reservation could not be written; the turn was allowed unreserved: ${err instanceof Error ? err.message : 'unknown'}`, { action: 'v3.llm.reserve', feature: 'coachhelm_ai_engine', extra: { coach_id, date } }, 'warning');
+    await logOutageOnce('v3.llm.reserve', `budget: a reservation could not be written; the turn was allowed unreserved: ${err instanceof Error ? err.message : 'unknown'}`, { coach_id, date });
+    return { allowed: true, remaining_usd: 0, budget_usd: 0, spent_usd: 0, source: 'unresolved', reserved_usd: 0, date };
   }
-  return unreserved({ allowed: true, remaining_usd: 0, budget_usd: 0, spent_usd: 0, source: 'unresolved' });
+}
+
+/** The adjustment as one statement in the database. False: the function is not there, so the caller falls back. */
+async function adjustViaRpc(supabase: Sb, args: { coach_id: string; task: SpendTask; delta_usd: number; task_usd: number; date: string }): Promise<boolean> {
+  const call = (budgetIfNew: number | null) =>
+    callRpc(supabase, RPC_ADJUST, { p_coach_id: args.coach_id, p_date: args.date, p_delta: usd6(args.delta_usd), p_task: args.task, p_task_usd: usd6(args.task_usd), p_budget_if_new: budgetIfNew });
+  const first = await call(null);
+  if (!first) return false;
+  if (first.data === true) return true;
+  // The day's first spend: its row is seeded with the default budget (the only place the default is resolved, and so logged).
+  const { budget_usd } = await resolveDefaultBudgetForCoach(supabase, args.coach_id);
+  const seeded = await call(budget_usd);
+  if (!seeded) return false;
+  if (seeded.data !== true) throw new Error('the budget function did not write the day\'s row');
+  return true;
 }
 
 /**
- * Add `delta_usd` to today's spend and `task_usd` to the task's subtotal, by compare-and-swap. A day with no row yet is seeded. Fails open
- * (logged): the answer the coach already has is never withheld for a counter.
+ * Add `delta_usd` to today's spend and `task_usd` to the task's subtotal, in one statement in the database (a compare-and-swap where the
+ * functions are missing). A day with no row yet is seeded. Fails open (logged): the answer the coach already has is never withheld for a counter.
  */
 async function adjustSpend(supabase: Sb, args: { coach_id: string; task: SpendTask; delta_usd: number; task_usd: number; date?: string }): Promise<void> {
   const date = args.date ?? todayUtcDate();
   try {
+    if (rpcUsable() && (await adjustViaRpc(supabase, { ...args, date }))) return;
     for (let attempt = 0; attempt < CAS_ATTEMPTS; attempt += 1) {
       if (attempt > 0) await pause(20 * attempt + Math.floor(Math.random() * 30));
       const { row, error } = await readDayRow(supabase, args.coach_id, date);
