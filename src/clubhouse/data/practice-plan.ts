@@ -152,12 +152,12 @@ export async function loadCoachPlan(planId: string): Promise<PlanPageLoad> {
   const zone = ctx.zone;
   const [{ format, failed: formatFailed }, live] = await Promise.all([
     readFormat(sb, ctx.event.team_id),
-    row.status === 'published' && row.published_version != null ? practiceTables(sb).from('golf_practice_plan_versions').select('published_at, published_by, body').eq('plan_id', planId).eq('version', row.published_version).maybeSingle() : Promise.resolve({ data: null, error: null }),
+    row.status === 'published' && row.published_version != null ? practiceTables(sb).from('golf_practice_plan_versions').select('published_at, published_by, title, body').eq('plan_id', planId).eq('version', row.published_version).maybeSingle() : Promise.resolve({ data: null, error: null }),
   ]);
   // When the plan went out is decoration on a plan known to be published (the plan row says so). Unread, the sheet says "Published"
   // with no time, which is still true; it never falls back to "Draft".
   if (live.error) chLogServer('practice.plan', 'published at', live.error, 'practice_plans');
-  const liveRow = live.error ? null : (live.data as { published_at: string; published_by?: string | null; body: unknown } | null);
+  const liveRow = live.error ? null : (live.data as { published_at: string; published_by?: string | null; title?: string | null; body: unknown } | null);
   const publishedAt = liveRow?.published_at ?? null;
   const state = stateWord(row, zone, publishedAt, await publisherName(sb, liveRow?.published_by));
   const liveBody = liveRow ? parseVersionBody(liveRow.body) : null;
@@ -165,7 +165,8 @@ export async function loadCoachPlan(planId: string): Promise<PlanPageLoad> {
   const why = (row.coach_why ?? {}) as Record<string, PlanWhy>;
   const start = new Date(ctx.event.start_time);
   const end = ctx.event.end_time ? new Date(ctx.event.end_time) : null;
-  const sheet = (b: PlanBodyV2) => toSheetModel({ body: b, why, title: row.title ?? 'Practice plan', team: ctx.team?.name ?? '', start, end, zone, coaches: ctx.coaches, names: ctx.names, state, format }, 'coach');
+  const draftTitle = row.title ?? 'Practice plan';
+  const sheet = (b: PlanBodyV2, title: string) => toSheetModel({ body: b, why, title, team: ctx.team?.name ?? '', start, end, zone, coaches: ctx.coaches, names: ctx.names, state, format }, 'coach');
   // R12: a frozen drill the bank has changed since. A read that fails claims nothing (an empty list); it is logged where it failed.
   const drift = liveDrills && Object.keys(liveDrills).length ? await liveDrillCards(sb, Object.keys(liveDrills)).then((live) => drillDrift(liveDrills, archivedAsGone(live)), () => []) : [];
   const gaps = rosterGaps(body, ctx.active);
@@ -175,7 +176,8 @@ export async function loadCoachPlan(planId: string): Promise<PlanPageLoad> {
     teamId: row.team_id,
     body,
     liveBody,
-    livePlan: liveBody ? sheet(liveBody) : null,
+    // The title frozen with the version, as the player's copy reads it (loadPlayerPlan): a title edited since publish is the draft's.
+    livePlan: liveBody ? sheet(liveBody, liveRow?.title || 'Practice plan') : null,
     zone,
     start,
     end,
@@ -189,7 +191,7 @@ export async function loadCoachPlan(planId: string): Promise<PlanPageLoad> {
     names: ctx.names,
     status: { planId, title: row.title ?? 'Practice plan', version: row.version, status: row.status === 'published' ? 'published' : 'draft', edited: editedAfterPublish(row), seen, publishedLine: row.status === 'published' ? state : null, schedule: row.publish_at ? { at: row.publish_at, zone } : null },
   };
-  return { status: 'ready', coach, formatFailed, plan: sheet(body) };
+  return { status: 'ready', coach, formatFailed, plan: sheet(body, draftTitle) };
 }
 
 /**
@@ -381,9 +383,14 @@ function stopKind(body: PlanBodyV2, blockId: string): 'team' | 'group' | 'own' |
   return b.kind === 'stations' ? 'group' : b.kind;
 }
 
-/** The frozen drill behind one of a player's stops: the block's drill, or the station's they are at (matched by its place and note). */
-function frozenDrillFor(body: PlanBodyV2, stop: { blockId: string; place: string; note: string }, frozen: DrillSnapshot): DrillCard | null {
+/**
+ * The frozen drill behind one of a player's stops: the block's drill, or the drill of the station the rotation put them at. Two
+ * stations can share a place and note (two on the putting green, no notes), so the station is the one the stop names (Codex review,
+ * Dec 2026); place and note are only for a stop that names none.
+ */
+function frozenDrillFor(body: PlanBodyV2, stop: { blockId: string; place: string; note: string; stationId?: string }, frozen: DrillSnapshot): DrillCard | null {
   const b = body.variants.main.blocks.find((x) => x.id === stop.blockId);
-  const ref = !b ? null : b.kind === 'team' ? b.drill : b.kind === 'stations' ? (b.stations.find((s) => s.place === stop.place && s.note === stop.note)?.drill ?? null) : null;
+  const station = b?.kind === 'stations' ? (stop.stationId != null ? b.stations.find((s) => s.id === stop.stationId) : b.stations.find((s) => s.place === stop.place && s.note === stop.note)) : undefined;
+  const ref = !b ? null : b.kind === 'team' ? b.drill : b.kind === 'stations' ? (station?.drill ?? null) : null;
   return ref ? (frozen[drillKey(ref)] ?? null) : null;
 }
