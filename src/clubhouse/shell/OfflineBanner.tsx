@@ -24,6 +24,10 @@ export function pendingLine(total: number): string | null {
  * (it is held on the device and synced later), so the copy says exactly that.
  * When the offline queue holds anything, the banner counts it. The banner
  * clears itself when the connection comes back.
+ *
+ * What VoiceOver hears comes from one status line that is on the page from the start and is filled as the connection
+ * drops: a live region mounted with its words already in it is often not read at all (MDN, ARIA live regions). The drawn
+ * banner is hidden from assistive tech so the words are said once (audit 2026-12-03, L1-L2).
  */
 export function OfflineBanner() {
   const [offline, setOffline] = useState(false);
@@ -52,25 +56,32 @@ export function OfflineBanner() {
       window.removeEventListener('offline', sync);
     };
   }, []);
+  const shown = offline && !immersive;
+  const words = 'You’re offline. You can keep reading and keep scoring a round; other changes need a connection.';
   return (
-    <AnimatePresence initial={false}>
-      {offline && !immersive && (
-        <m.div
-          className="ch-offline"
-          role="status"
-          data-ch-code="CH-1901"
-          initial={reduced ? { opacity: 0 } : { opacity: 0, transform: 'translateY(-6px)' }}
-          animate={{ opacity: 1, transform: 'translateY(0px)' }}
-          exit={{ opacity: 0 }}
-          transition={chTween('base', reduced)}
-        >
-          <Icon icon={WifiOff} size={15} />
-          <span>
-            You’re offline. You can keep reading and keep scoring a round; other changes need a connection.
-            {pending && <span data-ch-offline-pending=""> {pending}</span>}
-          </span>
-        </m.div>
-      )}
-    </AnimatePresence>
+    <>
+      <p className="ch-sr-only" role="status">
+        {shown ? (pending ? `${words} ${pending}` : words) : ''}
+      </p>
+      <AnimatePresence initial={false}>
+        {shown && (
+          <m.div
+            className="ch-offline"
+            aria-hidden="true"
+            data-ch-code="CH-1901"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, transform: 'translateY(-6px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)' }}
+            exit={{ opacity: 0 }}
+            transition={chTween('base', reduced)}
+          >
+            <Icon icon={WifiOff} size={15} />
+            <span>
+              {words}
+              {pending && <span data-ch-offline-pending=""> {pending}</span>}
+            </span>
+          </m.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

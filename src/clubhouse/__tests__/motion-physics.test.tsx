@@ -352,7 +352,8 @@ describe('CH-1614 a toast swipes away and waits while held', () => {
     render(<ToastProvider><Raise /></ToastProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Raise' }));
     const el = toastEl();
-    act(() => vi.advanceTimersByTime(1500));
+    // Held with 1 second of its 5 left (constitution Article XVII; audit 2026-12-03 T1), so the 1.5 s floor is what it gets.
+    act(() => vi.advanceTimersByTime(4000));
     act(() => {
       el.dispatchEvent(pointer('pointerdown', 720, 0));
     });
@@ -466,7 +467,8 @@ describe('A-17 a toast in use by keyboard or mouse keeps its clock stopped', () 
     vi.useFakeTimers();
     render(<ToastProvider><Raise /></ToastProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Raise' }));
-    act(() => vi.advanceTimersByTime(1500));
+    // Focused with 1 second of its 5 left (audit 2026-12-03 T1), so the 1.5 s floor is what it gets.
+    act(() => vi.advanceTimersByTime(4000));
     fireEvent.focus(card());
     act(() => vi.advanceTimersByTime(20_000));
     expect(screen.getByText('Saved')).toBeTruthy();
@@ -488,8 +490,8 @@ describe('A-17 a toast in use by keyboard or mouse keeps its clock stopped', () 
     act(() => vi.advanceTimersByTime(20_000));
     expect(screen.getByText('Saved')).toBeTruthy();
     fireEvent.pointerOut(card(), { pointerType: 'mouse', relatedTarget: document.body });
-    // Held from its first moment, so it still has its whole 2.4 seconds (motion spec 15 Nov 3.4).
-    act(() => vi.advanceTimersByTime(2399));
+    // Held from its first moment, so it still has its whole 5 seconds (constitution Article XVII; audit 2026-12-03 T1).
+    act(() => vi.advanceTimersByTime(4999));
     expect(screen.getByText('Saved')).toBeTruthy();
     act(() => vi.advanceTimersByTime(1));
     expect(screen.queryByText('Saved')).toBeNull();
