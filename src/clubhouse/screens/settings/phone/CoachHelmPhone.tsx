@@ -181,6 +181,8 @@ function PowerGroup({ initial, writes }: { initial: ChCoachHelmSettings; writes:
     <>
       {/* L-087: the page is CoachHelm already; its first group says what it holds, not the page's name again. */}
       <Group title="On and off" note="The AI coaching assistant on your dashboards.">
+        {/* CH-8217: the team switch's check or read failed. It says so in its place, never disappears or reads as an assistant's. */}
+        {initial.teamFailed && <ReadFailed bare what="Team settings" code="CH-8217" onRetry={writes.refresh} />}
         {team && (
           <SwitchRow
             label="CoachHelm for the whole team"

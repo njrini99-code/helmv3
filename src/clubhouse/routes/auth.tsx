@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { loadWelcome } from '../data/welcome';
 import { CoachPending } from '../screens/auth/CoachPending';
 import { DemoEntry } from '../screens/auth/DemoEntry';
-import { JoinInvalid, JoinTeam, type JoinTeamData } from '../screens/auth/JoinTeam';
+import { JoinInvalid, JoinTeam, JoinUnchecked, type JoinTeamData } from '../screens/auth/JoinTeam';
 import type { PreviewStaffInviteResult } from '@/app/golf/actions/teams';
 import { StaffInvite } from '../screens/auth/StaffInvite';
 import { ResetPassword } from '../screens/auth/ResetPassword';
@@ -102,6 +102,15 @@ export function ClubhouseJoinInvalidRoute() {
   );
 }
 
+/** A code that could not be checked (the code lookup failed, or the auth server could not be reached): never drawn as a code that names no team. */
+export function ClubhouseJoinUncheckedRoute() {
+  return (
+    <ChPhoneHintProvider phone={false}>
+      <JoinUnchecked />
+    </ChPhoneHintProvider>
+  );
+}
+
 /** /golf/staff/join/[token] in Clubhouse: the page has already described the invitation (`previewStaffInvite`); this draws it. */
 export function ClubhouseStaffInviteRoute({ token, preview }: { token: string; preview: PreviewStaffInviteResult }) {
   return (
@@ -112,10 +121,10 @@ export function ClubhouseStaffInviteRoute({ token, preview }: { token: string; p
 }
 
 /** /golf/coach/pending in Clubhouse: the page has already read who is waiting and for whom (and redirected anyone who should not be here). */
-export function ClubhouseCoachPendingRoute({ programName }: { programName: string | null }) {
+export function ClubhouseCoachPendingRoute({ programName, failed = false }: { programName: string | null; failed?: boolean }) {
   return (
     <ChPhoneHintProvider phone={false}>
-      <CoachPending programName={programName} />
+      <CoachPending programName={programName} failed={failed} />
     </ChPhoneHintProvider>
   );
 }

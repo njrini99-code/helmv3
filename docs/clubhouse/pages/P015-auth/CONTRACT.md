@@ -120,7 +120,13 @@ email (CH-15002), too many attempts (CH-15003), a stale bundle after its one
 reload (CH-15005), anything unexpected (CH-15006) and the server's own words
 such as a lockout (CH-15007). The welcome's notifications read failing is
 CH-15201. A reset request the server refuses in its own words (CH-15020), or one
-that throws and is logged (CH-15021), says so and can be sent again.
+that throws and is logged (CH-15021), says so and can be sent again. A team code
+the page could not check (the lookup failed, or the auth server could not be
+reached) says "We couldn’t check that code" with Try again (CH-15291), never
+"That code doesn’t match a team" and never a sign-up redirect for a signed-in
+player. A waiting coach whose coach or approval read failed sees "We couldn’t
+check your approval" with Try again (CH-15292), never "Waiting for approval".
+Both are logged.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -145,6 +151,8 @@ that throws and is logged (CH-15021), says so and can be sent again.
 | 150619 | CH-15034 | `STAFF_INVITATION_THE_SERVER_REFUSES_THE_ACCOUNT` | Staff invitation: the server refuses the account or the accept for any reason but the wrong account (CH-15944) |
 | 150620 | CH-15035 | `NEW_COACH_THE_PROGRAM_COULD_NOT_BE` | New coach: the program could not be made (the action rolls the organization, team and coach back together) |
 | 150621 | CH-15036 | `DEMO_ENTRY_THE_SERVER_REFUSES_OR_THE` | Demo entry: the server refuses (a rate limit, anything `enterDemo` words) or the request fails |
+| 150622 | CH-15291 | `GOLF_JOIN_CODE_THE_TEAM_CODE_LOOKUP` | `/golf/join/[code]`: the team code lookup fails, or the auth server could not be reached to check the session |
+| 150623 | CH-15292 | `GOLF_COACH_PENDING_THE_READ_OF_THE` | `/golf/coach/pending`: the read of the coach or of their approval (the staff row) fails |
 | 150690 | CH-15290 | `A_NEW_PLAYERS_QUESTIONS_THE_READ_OF` | A new player's questions (/golf/player): the read of who this account is fails (the coach or player profile, or the declared role when both profiles are unfinished; GAP-S-04) |
 
 ## 07 — Network / offline
@@ -161,7 +169,7 @@ A sign-in that cannot reach the server says so (CH-15004).
 | 150707 | CH-15932 | `THE_PASSWORD_IS_SAVED` | The password is saved |
 | 150708 | CH-15933 | `GOLF_JOIN` | `/golf/join` |
 | 150709 | CH-15934 | `GOLF_JOIN_CODE_WITH_A_CODE_THAT` | `/golf/join/[code]` with a code that names a team |
-| 150710 | CH-15935 | `A_CODE_THAT_NAMES_NO_TEAM` | A code that names no team |
+| 150710 | CH-15935 | `A_CODE_THAT_NAMES_NO_TEAM` | A code that names no team (the lookup answered; one that could not run is CH-15291) |
 | 150711 | CH-15936 | `THE_PLAYER_IS_ALREADY_ON_THIS_TEAM` | The player is already on this team |
 | 150712 | CH-15937 | `THE_JOIN_LANDS` | The join lands |
 | 150713 | CH-15938 | `THE_WRONG_PERSON_IS_SIGNED_IN` | The wrong person is signed in (a link opened on someone else's browser) |
@@ -176,7 +184,7 @@ A sign-in that cannot reach the server says so (CH-15004).
 | 150722 | CH-15951 | `THE_CODE_COULD_NOT_BE_COPIED` | The code could not be copied |
 | 150723 | CH-15952 | `WHO_MAY_SEE_THE_NEW_PROGRAM_QUESTIONS` | Who may see the new-program questions |
 | 150724 | CH-15953 | `THE_NEW_PROGRAM_QUESTIONS_ARE_CHECKING_THE` | The new-program questions are checking the account |
-| 150725 | CH-15960 | `GOLF_COACH_PENDING` | `/golf/coach/pending` |
+| 150725 | CH-15960 | `GOLF_COACH_PENDING` | `/golf/coach/pending` (the reads answered; a read that failed is CH-15292) |
 | 150726 | CH-15961 | `CHECK_AGAIN` | Check again |
 | 150727 | CH-15962 | `SIGN_OUT_FAILS` | Sign out fails |
 | 150728 | CH-15970 | `GOLF_DEMO` | `/golf/demo` |

@@ -186,7 +186,7 @@ describe('Settings · the server loader', () => {
     expect(data.joinCode).toEqual({ value: 'K7M2Q9XA', error: false });
     expect(data.digest).toEqual({ value: true, error: false });
     expect(data.team).toMatchObject({ error: false, value: { id: 't1', name: 'Varsity', season: '2026–27', org: { name: 'UNC', state: 'NC' } } });
-    expect(data.coachhelm).toMatchObject({ error: false, value: { coach: { enabled: true, showPredictions: false }, team: { enabled: true, isHeadCoach: true } } });
+    expect(data.coachhelm).toMatchObject({ error: false, value: { coach: { enabled: true, showPredictions: false }, team: { enabled: true, isHeadCoach: true }, teamFailed: false } });
     expect(logServer).not.toHaveBeenCalled();
   });
 
@@ -270,7 +270,8 @@ describe('Settings · the server loader', () => {
     expect(data.scoring).toBeNull();
     expect(data.reminders).toBeNull();
     expect(data.profile.error).toBe(false);
-    expect(data.coachhelm).toMatchObject({ error: false, value: { team: null } });
+    // CH-8217: no team is no team row, not a team row that didn't load.
+    expect(data.coachhelm).toMatchObject({ error: false, value: { team: null, teamFailed: false } });
     expect(actions.getTeamCoachHelmAccess).not.toHaveBeenCalled();
   });
 
@@ -332,28 +333,28 @@ describe('Settings · the server loader', () => {
     expect(data.role).toBe('coach');
   });
 
-  it('82101 a coach: the team CoachHelm access check that throws is logged and the team switch is left out, instead of failing the page', async () => {
+  it('82101 CH-8217 a coach: the team CoachHelm access check that throws is logged and the team row says it didn’t load, instead of failing the page', async () => {
     tables.current = coachTables();
     actions.getTeamCoachHelmAccess.mockRejectedValue(new Error('rpc down'));
     const data = await loadSettings(coachSession, 't1');
-    expect(data.coachhelm).toMatchObject({ error: false, value: { team: null } });
+    expect(data.coachhelm).toMatchObject({ error: false, value: { team: null, teamFailed: true } });
     expect(logServer).toHaveBeenCalledWith('settings', 'teamCoachhelm', expect.anything(), 'coachhelm_ai');
   });
 
-  it('82101 80804 a coach whose head-coach check fails is not treated as an assistant: the failure is logged and the team switch is left out', async () => {
+  it('82101 80804 CH-8217 a coach whose head-coach check fails is not treated as an assistant: the failure is logged and the team row says it didn’t load', async () => {
     tables.current = coachTables();
     actions.getTeamCoachHelmAccess.mockResolvedValue({ success: false, error: 'rpc down' });
     const data = await loadSettings(coachSession, 't1');
-    expect(data.coachhelm).toMatchObject({ error: false, value: { team: null } });
+    expect(data.coachhelm).toMatchObject({ error: false, value: { team: null, teamFailed: true } });
     expect(logServer).toHaveBeenCalledWith('settings', 'teamCoachhelmAccess', 'rpc down', 'coachhelm_ai');
     expect(actions.getOrCreateTeamCoachHelmSettings).not.toHaveBeenCalled();
   });
 
-  it('82101 a coach: the team row that will not create is logged and the team switch is left out', async () => {
+  it('82101 CH-8217 a coach: the team row that will not create is logged and the team row says it didn’t load', async () => {
     tables.current = coachTables();
     actions.getOrCreateTeamCoachHelmSettings.mockRejectedValue(new Error('insert failed'));
     const data = await loadSettings(coachSession, 't1');
-    expect(data.coachhelm).toMatchObject({ error: false, value: { team: null } });
+    expect(data.coachhelm).toMatchObject({ error: false, value: { team: null, teamFailed: true } });
     expect(logServer).toHaveBeenCalledWith('settings', 'teamCoachhelm', expect.anything(), 'coachhelm_ai');
   });
 
@@ -361,8 +362,16 @@ describe('Settings · the server loader', () => {
     tables.current = coachTables();
     actions.getTeamCoachHelmAccess.mockResolvedValue({ success: true, isHeadCoach: false });
     const data = await loadSettings(coachSession, 't1');
-    expect(data.coachhelm).toMatchObject({ error: false, value: { team: { enabled: false, isHeadCoach: false } } });
+    expect(data.coachhelm).toMatchObject({ error: false, value: { team: { enabled: false, isHeadCoach: false }, teamFailed: false } });
     expect(actions.getOrCreateTeamCoachHelmSettings).not.toHaveBeenCalled();
+  });
+
+  it('CH-8217 an assistant coach whose team row read fails sees the team row didn’t load, never the assistant’s switch', async () => {
+    tables.current = coachTables({ golf_team_coachhelm_settings: boom });
+    actions.getTeamCoachHelmAccess.mockResolvedValue({ success: true, isHeadCoach: false });
+    const data = await loadSettings(coachSession, 't1');
+    expect(data.coachhelm).toMatchObject({ error: false, value: { team: null, teamFailed: true } });
+    expect(logServer).toHaveBeenCalledWith('settings', 'teamCoachhelm', boom.error, 'coachhelm_ai');
   });
 
   it('82101 a player: the rows, the pending requests only, and the team they are on', async () => {

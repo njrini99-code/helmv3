@@ -1,7 +1,9 @@
-import { ClubhouseJoinInvalidRoute, ClubhouseJoinTeamRoute } from '@/clubhouse/routes/auth';
+import { ClubhouseJoinInvalidRoute, ClubhouseJoinTeamRoute, ClubhouseJoinUncheckedRoute } from '@/clubhouse/routes/auth';
 import { createClient } from '@/lib/supabase/server';
 import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
+import { isAuthSessionMissingError } from '@supabase/supabase-js';
+import { isRefreshDiscardedError, isTransientAuthError } from '@/lib/auth/resilient-get-user';
 import { redirect } from 'next/navigation';
 import { resolveGolfCoachEntry } from '@/lib/golf/coach-entry-path';
 import { cleanCode } from '@/clubhouse/screens/onboard/logic';
@@ -31,7 +33,19 @@ export default async function GolfJoinTeamPage({ params }: PageProps) {
   const supabase = await createClient();
 
   // Check if user is authenticated
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  // No session at all is a signed-out visitor. Any other auth error is read and logged: an auth server that is down or
+  // slow is a check that could not run (CH-15291), not a sign-out that sends a signed-in player to make a new account.
+  // A session the auth server ruled invalid is signed out, as before, but no longer silently.
+  if (authError && !isAuthSessionMissingError(authError)) {
+    const outage = isTransientAuthError(authError) || isRefreshDiscardedError(authError);
+    await logServerError(
+      `[golf join] the session check failed${outage ? '' : '; treated as signed out'}: ${describeError(authError)}`,
+      { action: 'golf.join.auth', featureArea: 'auth' },
+      outage ? 'error' : 'warning',
+    );
+    if (outage) return <ClubhouseJoinUncheckedRoute />;
+  }
   if (!user) {
     // Redirect to signup with return URL
     redirect(`/golf/signup?returnTo=${encodeURIComponent(`/golf/join/${code}`)}`);
@@ -117,7 +131,18 @@ export default async function GolfJoinTeamPage({ params }: PageProps) {
     throw new Error('Failed to resolve your account');
   }
 
-  if (teamError || !team || code.length < 4) {
+  // A lookup that failed is not a code that names no team (CH-15291): "That code doesn't match a team" would send a
+  // player with a good code back to their coach. It is logged and the page says it couldn't check, with Try again.
+  // A code too short to be one is wrong whatever the lookup did.
+  if (teamError && code.length >= 4) {
+    await logServerError(`[golf join] the team code lookup failed for user ${user.id}: ${describeError(teamError)}`, {
+      action: 'golf.join.lookup',
+      featureArea: 'teams',
+    });
+    return <ClubhouseJoinUncheckedRoute />;
+  }
+
+  if (!team || code.length < 4) {
     // Everything above, and what is decided, is read before anything is drawn.
     return <ClubhouseJoinInvalidRoute />;
   }
