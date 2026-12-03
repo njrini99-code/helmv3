@@ -342,7 +342,7 @@
     "item": 18,
     "name": "REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED",
     "chCode": "CH-1005",
-    "meaning": "Report a problem (CH-1912) didn't send: Sentry refused it, didn't answer in 12 seconds, or isn't there, or the device is offline",
+    "meaning": "Report a problem (CH-1912) didn't send: neither Sentry nor the owners' email took it (refused, not answered in 12 seconds, or not set up), or the device is offline",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
