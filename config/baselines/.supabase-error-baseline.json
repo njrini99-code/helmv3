@@ -1,5 +1,5 @@
 {
-  "total": 952,
+  "total": 951,
   "byArea": {
     "app/golf/actions": 343,
     "app/baseball/actions": 217,
@@ -7,7 +7,7 @@
     "lib/admin/data": 43,
     "app/baseball/(dashboard)": 29,
     "app/api/cron": 21,
-    "lib/coachhelm/v3": 21,
+    "lib/coachhelm/v3": 20,
     "lib/baseball/coachhelm": 15,
     "test/coachhelm/v3": 12,
     "lib/coachhelm/v2": 11,

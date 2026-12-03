@@ -51,6 +51,8 @@ export interface ChReadExtras {
   holes: ReadHoleRow[];
   /** The season's first day ("2026-08-01"), on the team's calendar. */
   seasonSince: string;
+  /** The reads beside the rounds that did not load. `cache` and `holes` are then empty because of that, not because there are none. Absent when both loaded. */
+  failed?: Array<'cache' | 'holes'>;
 }
 
 export interface ReadPoint {

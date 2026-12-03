@@ -2571,6 +2571,10 @@ html[data-ch-ua-pop] .ch-pscreen::after {
   /* The light falls across the top of the sheet, under the chassis (P001-A1). */
   [data-ui='clubhouse'] .ch-canvas {
     background: var(--ch-page-paint);
+    /* The sheet is at least the screen's height, so its lit paper reaches the bottom edge on a short page (a player with no
+       rounds, an empty list) instead of stopping mid-screen over a band of the darker linen (audit 2026-12-02, finding 12).
+       It starts at the top, under the bar, and is border-box, so it never adds a scroll of its own. */
+    min-height: 100dvh;
   }
   [data-ui='clubhouse'] .ch-topbar {
     border-bottom: 0;

@@ -39,18 +39,20 @@ import { CoachContextError, resolveCoachChatContext, type CoachChatContext } fro
 import { firstTurnNotes, readStandingNotes, toneSentence } from '@/lib/coachhelm/v3/chat/context/notes';
 import { turnContext } from '@/lib/coachhelm/v3/chat/context/screen-context';
 import { CHAT_MAX_STEPS, MissingModelKeyError, anthropicModelClient, callPromptTokens, chatFeatures, onLongCard, profileFor, promptTokens, turnCostUsd, type UsageTotals } from '@/lib/coachhelm/v3/chat/engine/model';
-import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, eventsForStoredParts, pendingDecisionKeys, type ChatErrorAction, type ChatErrorKind, type ChatEvent, type ChatScreenEcho } from '@/lib/coachhelm/v3/chat/engine/protocol';
+import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, eventsForStoredParts, pendingDecisionKeys, type ChatErrorKind, type ChatEvent, type ChatScreenEcho } from '@/lib/coachhelm/v3/chat/engine/protocol';
 import { loadConversation, type LoadedConversation, type TurnRow } from '@/lib/coachhelm/v3/chat/engine/store';
 import { chatTurnResponse, type TurnInput, type TurnSummary } from '@/lib/coachhelm/v3/chat/engine/turn';
 import type { ChatSurface, ScreenLoaders } from '@/lib/coachhelm/v3/chat/engine/tool';
 import { groundingCheck } from '@/lib/coachhelm/v3/chat/grounding';
 import { heldCommitFor } from '@/lib/coachhelm/v3/chat/held-runner';
 import { instructionBlocks } from '@/lib/coachhelm/v3/chat/instructions';
-import { createConversation, getConversation, touchConversation, upsertUserTurn } from '@/lib/coachhelm/v3/chat/persistence';
+import { titleFromAnswer, titleFromQuestion } from '@/lib/coachhelm/v3/chat/conversation-title';
+import { claimUserTurn, conversationIdForTurn, createConversation, isUniqueViolation, discardEmptyConversation, getConversation, retitleConversation, touchConversation } from '@/lib/coachhelm/v3/chat/persistence';
 import { runPlayerTurn } from '@/lib/coachhelm/v3/chat/player-turn';
 import { toolsFor } from '@/lib/coachhelm/v3/chat/registry';
+import { describeTurnError } from '@/lib/coachhelm/v3/chat/turn-error';
 import { sweepHeld } from '@/lib/coachhelm/v3/chat/undo-hold';
-import { checkBudget, recordSpend } from '@/lib/coachhelm/v3/llm/budget';
+import { reserveBudget, settleSpend, recordSpend, type BudgetReservation } from '@/lib/coachhelm/v3/llm/budget';
 import { buildChatLlmCallRow } from '@/lib/coachhelm/v3/llm/chat-call-row';
 import { CHAT_SUGGESTIONS_TASK, estimateCostUsd } from '@/lib/coachhelm/v3/llm/types';
 import { writeChatLedgerRow } from '@/lib/coachhelm/v3/chat/ledger';
@@ -129,6 +131,9 @@ function playerScreenLoaders(sb: Sb, who: { team_id: string; player_id: string; 
 /** Worst-case one-turn spend at the rates of the model the surface runs on, for the pre-flight gate only. What is billed is what the API reports. */
 const turnCostEstimateUsd = (ledgerId: string): number => estimateCostUsd(ledgerId, 12000, 2500);
 
+/** A stored question with no answer yet is still being answered for this long: the turn's own deadline is 108 s and the route's cap 120 s. */
+const IN_FLIGHT_WINDOW_MS = 100_000;
+
 const Body = z
   .object({
     conversation_id: z.string().uuid().nullable().optional(),
@@ -200,21 +205,6 @@ function lastUserText(messages: unknown[] | undefined): string | null {
   return text ? text.slice(0, 8000) : null;
 }
 
-const GENERIC_FAILURE = 'Something went wrong while answering. Please try again.';
-const MISSING_KEY = 'CoachHelm is not set up on this server yet. Please tell support: the AI key is missing.';
-
-/**
- * What the coach is told when a turn fails. An upstream error can carry provider internals or echo prompt text, neither
- * of which belongs in a browser, so the sentence comes from one shared classifier (the schedule importer and the Bridge
- * use the same one) or is the generic line.
- */
-function describeTurnError(error: unknown): { message: string; action: ChatErrorAction; kind: ChatErrorKind } {
-  if (error instanceof MissingModelKeyError) return { message: MISSING_KEY, action: 'none', kind: 'model' };
-  const fault = classifyProviderFault(error);
-  if (fault) return { message: fault.summary, action: 'retry', kind: 'model' };
-  return { message: GENERIC_FAILURE, action: 'retry', kind: 'model' };
-}
-
 /** A refused request: a sentence, and the kind the screen picks its notice by (`ChatErrorKind`). */
 const refuse = (status: number, error: string, kind: ChatErrorKind | null, extra: Record<string, unknown> = {}) => NextResponse.json({ error, ...(kind ? { kind } : {}), ...extra }, { status });
 /** 401 is a session that ended; 403 and "no active team" are an account that may not use this. */
@@ -266,6 +256,22 @@ function storedTurnResponse(row: TurnRow, conversationId: string): Response {
   return new Response(events.map(encodeChatEvent).join(''), { headers: { 'content-type': CHAT_STREAM_CONTENT_TYPE, 'cache-control': 'no-cache, no-transform', 'x-conversation-id': conversationId } });
 }
 
+/**
+ * What a request for a turn that already has rows should do. An answer that is stored is sent again (no model call). A question stored a
+ * moment ago with no answer yet is the first request's, still working: this one is refused. A question stored long ago and never answered,
+ * or one whose answer failed, is a request that is over: its retry runs.
+ */
+function turnVerdict(rows: readonly TurnRow[], clientTurnId: string): { kind: 'replay'; row: TurnRow } | { kind: 'in_flight' } | { kind: 'run' } {
+  const answered = rows.find((r) => r.role === 'assistant' && r.client_turn_id === clientTurnId && r.status !== 'failed');
+  if (answered) return { kind: 'replay', row: answered };
+  const asking = rows.find((r) => r.role === 'user' && r.client_turn_id === clientTurnId);
+  const answering = rows.some((r) => r.role === 'assistant' && r.client_turn_id === clientTurnId);
+  if (asking && !answering && Date.now() - Date.parse(asking.created_at) < IN_FLIGHT_WINDOW_MS) return { kind: 'in_flight' };
+  return { kind: 'run' };
+}
+
+const IN_FLIGHT_REFUSAL = 'That question is already being answered.';
+
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
   let ctx: CoachChatContext;
@@ -284,18 +290,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 
-  // One wave of independent reads: the gate, the rate limit, the conversation and its rows, the budget. They are reads (the rate limit's own
-  // counter aside), so a request any of them turns away has changed nothing. The verdicts are applied in a fixed order, so a coach is told
-  // the same thing for the same fault.
+  // One wave of independent reads: the gate, the rate limit, the conversation and its rows. They are reads (the rate limit's own counter
+  // aside), so a request any of them turns away has changed nothing. The verdicts are applied in a fixed order, so a coach is told the same
+  // thing for the same fault. The budget is NOT read here: it is claimed (reserved) once every other check has passed, so a request that is
+  // turned away claims nothing.
   const parsed = Body.safeParse(await req.json().catch(() => null));
   const earlyConversationId = parsed.success ? parsed.data.conversation_id : null;
   const admin = createAdminClient();
-  const [helmGate, rl, existing, loadedOrError, earlyGate] = await Promise.all([
-    isCoachHelmEnabledForCoach(ctx.coach_id),
-    checkRateLimit(`coachhelm:chat:${ctx.coach_id}`, RATE_LIMITS.API_GENERAL),
+  const [helmGate, rl, existing, loadedOrError] = await Promise.all([
+    isCoachHelmEnabledForCoach(ctx.coach_id, undefined, ctx.team_id),
+    checkRateLimit(`coachhelm:chat:${ctx.coach_id}`, RATE_LIMITS.COACHHELM_CHAT),
     earlyConversationId ? getConversation(supabase, earlyConversationId) : null,
     earlyConversationId ? loadConversation(supabase, earlyConversationId).catch((err: unknown) => (err instanceof Error ? err : new Error('history'))) : null,
-    earlyConversationId ? null : checkBudget(admin, ctx.coach_id, turnCostEstimateUsd(profileFor(parsed.success ? parsed.data.surface : 'ask').ledgerId)),
   ]);
   // CoachHelm switched off (globally, for the coach or for the team) answers nothing here either; the gate fails closed on a lookup error.
   if (!helmGate.effectivelyEnabled) return refuse(403, 'CoachHelm is off for your team.', 'off');
@@ -307,7 +313,8 @@ export async function POST(req: NextRequest) {
   // A conversation with no rows yet is assumed to have the model-message columns; the first write finds out and falls back if not.
   let loaded: LoadedConversation = { mode: 'columns', rows: [] };
   if (conversationId) {
-    if (!existing || existing.coach_id !== ctx.coach_id) return refuse(404, 'Conversation not found', 'gone');
+    // A chat the coach deleted is gone: a message to it is refused, not quietly written into a chat nobody can see.
+    if (!existing || existing.coach_id !== ctx.coach_id || existing.archived_at) return refuse(404, 'Conversation not found', 'gone');
     if (loadedOrError instanceof Error || !loadedOrError) {
       // Without the stored turns the model would answer with no memory of the conversation, and a Confirm could not find its card.
       await logServerError(`chat/stream: history could not be read: ${loadedOrError instanceof Error ? loadedOrError.message : 'none'}`, { action: 'v3.chat.stream.history' });
@@ -316,17 +323,37 @@ export async function POST(req: NextRequest) {
     loaded = loadedOrError;
     // Idempotency: a turn that already has an answer is sent that answer again, as the same kind of stream a fresh one is.
     if (input.kind === 'message') {
-      const answered = loaded.rows.find((r) => r.role === 'assistant' && r.client_turn_id === clientTurnId && r.status !== 'failed');
-      if (answered) return storedTurnResponse(answered, conversationId);
+      // The same question sent again while the first is still being answered (a second tab, a retry by the network) is not run a second
+      // time; this early look only saves the claim below, which is what settles a race.
+      const verdict = turnVerdict(loaded.rows, clientTurnId);
+      if (verdict.kind === 'replay') return storedTurnResponse(verdict.row, conversationId);
+      if (verdict.kind === 'in_flight') return refuse(409, IN_FLIGHT_REFUSAL, 'rate', { reason: 'turn_in_flight' });
     }
   } else if (input.kind !== 'message') {
     return refuse(404, 'Conversation not found', 'gone');
   }
 
-  // The budget gate runs before anything is created, so an exhausted budget leaves no orphan conversation or user turn. A decision is not
-  // gated: the card was offered under the budget, and refusing its Confirm would strand an action the coach has already been shown.
+  // The budget is claimed before anything is created, so an exhausted budget leaves no orphan conversation or user turn. The claim is the
+  // check: it is one compare-and-swap on the day's row, so two turns that start together cannot both pass on the same remaining dollars. It is
+  // settled for what the turn really cost when the turn ends (`recordTurn`). A decision is not gated: the card was offered under the budget,
+  // and refusing its Confirm would strand an action the coach has already been shown.
+  let claim: BudgetReservation | null = null;
+  // The claim is settled exactly once, whichever way the request ends: an answer, a stop, a crash, or a fault before the model ran.
+  let settled = false;
+  const settleOnce = async (cost_usd: number): Promise<void> => {
+    if (settled) return;
+    settled = true;
+    const reserved = claim?.reserved_usd ?? 0;
+    if (reserved <= 0 && cost_usd <= 0) return;
+    await settleSpend(admin, { coach_id: ctx.coach_id, task: 'coach_chat', reserved_usd: reserved, cost_usd, date: claim?.date }).catch(() => undefined);
+  };
   if (input.kind === 'message') {
-    const gate = earlyGate ?? (await checkBudget(admin, ctx.coach_id, turnCostEstimateUsd(profileFor(surface).ledgerId)));
+    const gate = await reserveBudget(admin, ctx.coach_id, turnCostEstimateUsd(profileFor(surface).ledgerId));
+    claim = gate;
+    if (!gate.allowed && gate.fallback_reason === 'budget_busy') {
+      // Not the cap: the budget's bookkeeping could not take this turn's claim because other turns held it. Nothing was claimed; try again.
+      return refuse(429, 'CoachHelm is busy with other questions from your program. Try again in a moment.', 'rate', { reason: 'budget_busy' });
+    }
     if (!gate.allowed) {
       const message =
         gate.fallback_reason === 'budget_unresolved'
@@ -340,82 +367,143 @@ export async function POST(req: NextRequest) {
   }
 
   const isNewConversation = !conversationId;
+  // Until the first answer is in, a chat is called by its question, cut at a word (never mid-word); the answer then names it.
+  const placeholderTitle = input.kind === 'message' ? titleFromQuestion(input.text) : '';
+  let createdHere = false;
+  // The first answer this chat gets (a failed first attempt leaves only its question, so its retry is still the first answer).
+  let firstAnswer = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
+  // A request this one lost the claim to (see below), answered without running the model.
+  let turnRefusal: Response | null = null;
   try {
     if (!conversationId && input.kind === 'message') {
-      conversationId = (await createConversation(supabase, { coach_id: ctx.coach_id, title: input.text.slice(0, 60) || 'New conversation', surface: surface === 'player' ? null : surface })).id;
+      // A new chat is made under an id derived from the turn's own key, so the primary key arbitrates two requests of one first turn: a
+      // retry that raced the original, or a second tab. The one that does not create it finds it.
+      const wanted = conversationIdForTurn(ctx.coach_id, clientTurnId);
+      try {
+        conversationId = (await createConversation(supabase, { id: wanted, coach_id: ctx.coach_id, title: placeholderTitle, surface: surface === 'player' ? null : surface })).id;
+        createdHere = true;
+      } catch (err) {
+        if (!isUniqueViolation(err)) throw err;
+        const made = await getConversation(supabase, wanted);
+        if (!made || made.coach_id !== ctx.coach_id || made.archived_at) {
+          turnRefusal = refuse(404, 'Conversation not found', 'gone');
+        } else {
+          conversationId = wanted;
+          loaded = await loadConversation(supabase, wanted);
+          firstAnswer = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
+        }
+      }
     }
-    if (!conversationId) throw new Error('conversation id unresolved');
-    if (input.kind === 'message') await upsertUserTurn(supabase, { conversation_id: conversationId, content: input.text, client_turn_id: clientTurnId });
+    if (!turnRefusal) {
+      if (!conversationId) throw new Error('conversation id unresolved');
+      // The question is stored by an insert on a unique key, and only the request that made the row goes on: the check for "already being
+      // answered" above reads rows loaded before this, so on its own it let two sends of one turn both pass.
+      if (input.kind === 'message') {
+        const won = await claimUserTurn(supabase, { conversation_id: conversationId, content: input.text, client_turn_id: clientTurnId });
+        if (!won) {
+          loaded = await loadConversation(supabase, conversationId);
+          firstAnswer = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
+          const verdict = turnVerdict(loaded.rows, clientTurnId);
+          if (verdict.kind === 'replay') turnRefusal = storedTurnResponse(verdict.row, conversationId);
+          else if (verdict.kind === 'in_flight') turnRefusal = refuse(409, IN_FLIGHT_REFUSAL, 'rate', { reason: 'turn_in_flight' });
+        }
+      }
+    }
   } catch (err) {
+    // A chat made for this question whose question was not stored would sit in History with nothing in it (audit finding 5): it is taken back.
+    if (createdHere && conversationId) await discardEmptyConversation(supabase, conversationId).catch(() => undefined);
+    // The turn never ran: its claim goes back.
+    await settleOnce(0);
     await logServerError(`chat/stream: the question could not be stored: ${describeError(err)}`, { action: 'v3.chat.stream.conv' });
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
-  const convId = conversationId;
-
-  // Nothing that changes during a conversation's life is in the prompt: the policy block is the same for every team, the team block changes
-  // only with the roster. Today's date, the screen the chat was opened from, the conversation's tone and (on a conversation's first
-  // answered turn) the coach's standing notes go to the model as a system message after the coach's own, and are stored with the turn.
-  // A decision request sends none: its turn already has its line.
-  const blocks = instructionBlocks(surface, ctx);
-  // Clubhouse is the only coach UI (Fairway retired, 2026-11-14), so the screen the browser names is told to the model and `find_in_app`
-  // (which answers with Clubhouse addresses) is offered to every team.
-  let turnNote: string | null = null;
-  let screenEcho: ChatScreenEcho | null = null;
-  if (input.kind === 'message') {
-    // Neither read throws; without the notes migration there are simply no notes and no tone.
-    const [where, knows] = await Promise.all([turnContext(supabase, ctx, parsed.data.screen), readStandingNotes(supabase, ctx, isNewConversation ? null : convId)]);
-    screenEcho = where.screen?.place ? { screen: where.screen.screen, label: where.screen.place.name } : null;
-    // "First" is the first turn that stays in the stored history: a failed first attempt leaves only its question behind, so its retry
-    // still carries the notes.
-    const firstTurn = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
-    const line = [where.line, toneSentence(knows)].filter(Boolean).join(' ');
-    turnNote = [firstTurn ? firstTurnNotes(knows) : null, line].filter(Boolean).join('\n\n');
+  if (turnRefusal) {
+    // Another request owns this turn: nothing of this one ran, so its claim goes back.
+    await settleOnce(0);
+    return turnRefusal;
   }
-  // The model this surface runs on. A coach's three surfaces share one, so a conversation never changes model between them.
-  const profile = profileFor(surface);
-  // One tool list per surface, the same bytes on every request, so it is cached.
-  const tools = toolsFor(surface, ctx);
+  if (!conversationId) {
+    await settleOnce(0);
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
+  }
+  const convId: string = conversationId;
+  try {
 
-  // Opaque and server-generated, never derived from who the coach or their players are: safe as Sentry's conversation key.
-  Sentry.setConversationId(convId);
-  // The next chat request finishes what a cut-off function left held. It has to be a request: the writes read the coach from the session.
-  later(() => sweepHeld(supabase, { coach_id: ctx.coach_id, team_id: ctx.team_id, resolve: (row) => heldCommitFor(supabase, ctx, row, tools) }));
+    // Nothing that changes during a conversation's life is in the prompt: the policy block is the same for every team, the team block changes
+    // only with the roster. Today's date, the screen the chat was opened from, the conversation's tone and (on a conversation's first
+    // answered turn) the coach's standing notes go to the model as a system message after the coach's own, and are stored with the turn.
+    // A decision request sends none: its turn already has its line.
+    const blocks = instructionBlocks(surface, ctx);
+    // Clubhouse is the only coach UI (Fairway retired, 2026-11-14), so the screen the browser names is told to the model and `find_in_app`
+    // (which answers with Clubhouse addresses) is offered to every team.
+    let turnNote: string | null = null;
+    let screenEcho: ChatScreenEcho | null = null;
+    if (input.kind === 'message') {
+      // Neither read throws; without the notes migration there are simply no notes and no tone.
+      const [where, knows] = await Promise.all([turnContext(supabase, ctx, parsed.data.screen), readStandingNotes(supabase, ctx, isNewConversation ? null : convId)]);
+      screenEcho = where.screen?.place ? { screen: where.screen.screen, label: where.screen.place.name } : null;
+      // "First" is the first turn that stays in the stored history: a failed first attempt leaves only its question behind, so its retry
+      // still carries the notes.
+      const firstTurn = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
+      const line = [where.line, toneSentence(knows)].filter(Boolean).join(' ');
+      turnNote = [firstTurn ? firstTurnNotes(knows) : null, line].filter(Boolean).join('\n\n');
+    }
+    // The model this surface runs on. A coach's three surfaces share one, so a conversation never changes model between them.
+    const profile = profileFor(surface);
+    // One tool list per surface, the same bytes on every request, so it is cached.
+    const tools = toolsFor(surface, ctx);
 
-  const onFinished = (summary: TurnSummary) => {
-    later(async () => {
-      await touchConversation(supabase, convId).catch(() => undefined);
-      if (summary.messageId && summary.proposalKeys.length > 0) {
-        await linkProposalsToMessage(supabase, { coach_id: ctx.coach_id, message_id: summary.messageId, idempotency_keys: summary.proposalKeys }).catch(() => undefined);
-      }
-      if (summary.error) logModelError(summary.error, profile.ledgerId);
-      await recordTurn({ admin, ctx, conversationId: convId, summary, ledgerId: profile.ledgerId });
-    });
-  };
+    // Opaque and server-generated, never derived from who the coach or their players are: safe as Sentry's conversation key.
+    Sentry.setConversationId(convId);
+    // The next chat request finishes what a cut-off function left held. It has to be a request: the writes read the coach from the session.
+    later(() => sweepHeld(supabase, { coach_id: ctx.coach_id, team_id: ctx.team_id, resolve: (row) => heldCommitFor(supabase, ctx, row, tools) }));
 
-  return chatTurnResponse(
-    {
-      model: anthropicModelClient,
-      tools,
-      system: { stable: blocks.policy, team: blocks.team },
-      toolContext: { sb: supabase, who: ctx, conversationId: convId, surface, loaders: coachScreenLoaders(supabase, ctx) },
-      tasks: { coachId: ctx.coach_id, teamId: ctx.team_id, timezone: ctx.timezone, defer: later },
-      maxSteps: CHAT_MAX_STEPS,
-      profile,
-      features: chatFeatures(surface),
-      turnNote,
-      screen: screenEcho,
-      requestSignal: req.signal,
-      store: { loaded, coachId: ctx.coach_id },
-      clientTurnId,
-      describeError: describeTurnError,
-      // With the question: a number the coach typed ("under 75") is theirs to hear back, not a figure from nowhere.
-      checkGrounding: groundingCheck,
-      onFinished,
-      onSuggested: (result) => later(() => recordSuggestions({ admin, ctx, conversationId: convId, ...result })),
-    },
-    input,
-    { 'x-conversation-id': convId },
-  );
+    const onFinished = (summary: TurnSummary) => {
+      later(async () => {
+        await touchConversation(supabase, convId).catch(() => undefined);
+        // The first answer names the chat. Only for an answer (not a refusal or an error) and only while the coach has not renamed it.
+        if (firstAnswer && summary.stop === 'complete' && summary.status === 'complete' && summary.refusalCategory === null && input.kind === 'message') {
+          await retitleConversation(supabase, { conversation_id: convId, from: existing?.title ?? placeholderTitle, to: titleFromAnswer(input.text, summary.text) }).catch(() => undefined);
+        }
+        if (summary.messageId && summary.proposalKeys.length > 0) {
+          await linkProposalsToMessage(supabase, { coach_id: ctx.coach_id, message_id: summary.messageId, idempotency_keys: summary.proposalKeys }).catch(() => undefined);
+        }
+        if (summary.error) logModelError(summary.error, profile.ledgerId);
+        await recordTurn({ admin, ctx, conversationId: convId, summary, ledgerId: profile.ledgerId, settle: settleOnce });
+      });
+    };
+
+    return chatTurnResponse(
+      {
+        model: anthropicModelClient,
+        tools,
+        system: { stable: blocks.policy, team: blocks.team },
+        toolContext: { sb: supabase, who: ctx, conversationId: convId, surface, loaders: coachScreenLoaders(supabase, ctx) },
+        tasks: { coachId: ctx.coach_id, teamId: ctx.team_id, timezone: ctx.timezone, defer: later },
+        maxSteps: CHAT_MAX_STEPS,
+        profile,
+        features: chatFeatures(surface),
+        turnNote,
+        screen: screenEcho,
+        requestSignal: req.signal,
+        store: { loaded, coachId: ctx.coach_id },
+        clientTurnId,
+        describeError: describeTurnError,
+        // With the question: a number the coach typed ("under 75") is theirs to hear back, not a figure from nowhere.
+        checkGrounding: groundingCheck,
+        onFinished,
+        onSuggested: (result) => later(() => recordSuggestions({ admin, ctx, conversationId: convId, ...result })),
+      },
+      input,
+      { 'x-conversation-id': convId },
+    );
+  } catch (err) {
+    // Anything that throws between the claim and the stream leaves nothing running: the claim goes back and the coach is told, as for a store fault.
+    await settleOnce(0);
+    if (createdHere) await discardEmptyConversation(supabase, convId).catch(() => undefined);
+    await logServerError(`chat/stream: the turn could not start: ${describeError(err)}`, { action: 'v3.chat.stream.start' });
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
+  }
 }
 
 /**
@@ -438,17 +526,19 @@ async function recordSuggestions(args: { admin: ReturnType<typeof createAdminCli
  * answer several times over. Carries model, latency, cost, cache use and the grounding check's result; no player name,
  * no prompt text, no database value.
  */
-async function recordTurn(args: { admin: ReturnType<typeof createAdminClient>; ctx: CoachChatContext; conversationId: string; summary: TurnSummary; ledgerId: string }): Promise<void> {
-  const { admin, ctx, conversationId, summary, ledgerId } = args;
+async function recordTurn(args: { admin: ReturnType<typeof createAdminClient>; ctx: CoachChatContext; conversationId: string; summary: TurnSummary; ledgerId: string; settle: (cost_usd: number) => Promise<void> }): Promise<void> {
+  const { admin, ctx, conversationId, summary, ledgerId, settle } = args;
   const { usage } = summary;
-  if (usage.calls.length === 0) return;
   const input = promptTokens(usage);
+  const cost = usage.calls.length === 0 ? 0 : input + usage.output > 0 ? turnCostUsd(usage) : turnCostEstimateUsd(ledgerId);
+  // The turn's claim on the day's budget is settled for what it really cost, whatever happened: a turn that never reached the model (no
+  // calls, so cost 0) gives its whole claim back, and the ledger row below failing does not leave the claim standing.
+  await settle(cost);
+  if (usage.calls.length === 0) return;
   try {
-    const cost = input + usage.output > 0 ? turnCostUsd(usage) : turnCostEstimateUsd(ledgerId);
     await admin.from('golf_coachhelm_llm_calls').insert(
       buildChatLlmCallRow({ coachId: ctx.coach_id, conversationId, modelId: ledgerId, promptTokens: input, completionTokens: usage.output, costUsd: cost, grounded: summary.grounded, unmatchedTokens: summary.unmatched, featuresDropped: summary.featuresDropped }),
     );
-    await recordSpend(admin, { coach_id: ctx.coach_id, task: 'coach_chat', cost_usd: cost });
   } catch {
     // Never fail a coach's answer because accounting hiccuped.
   }

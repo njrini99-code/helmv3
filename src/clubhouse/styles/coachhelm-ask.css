@@ -329,21 +329,70 @@
   font: var(--ch-type-caption);
   color: var(--ch-text-tertiary);
 }
-/* A block, not a flex row: an ellipsis on a flex container cuts a long title mid-letter. The line height centres it. */
+/* A chat's whole name, on up to two lines (C2: seven chats that began "How is Cole Bennett putting over the l..." could not be
+   told apart); past two it is clamped, the third line's words cut at a word. At least 44 high, one line centred by padding.
+   Its options key sits over the row's right end, so the row keeps room for it. */
+.ch-ask-hist__item {
+  position: relative;
+}
 .ch-ask-hist__row {
-  display: block;
-  height: 44px;
-  /* Centred in its 44 by padding: the row stays a block so its ellipsis holds. */
-  padding: 12px 8px;
+  display: -webkit-box;
+  min-height: 44px;
+  padding: var(--ch-space-3) var(--ch-space-10) var(--ch-space-3) var(--ch-space-2);
   overflow: hidden;
   border-radius: var(--ch-radius-md);
   font: var(--ch-type-detail);
   font-weight: var(--ch-fw-400);
   color: var(--ch-text-primary);
   text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   transition: background-color var(--ch-dur-quick) var(--ch-ease-out);
+}
+.ch-ask-hist__more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ch-radius-md);
+  background: none;
+  color: var(--ch-text-tertiary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ch-ask-hist__more:focus-visible {
+  outline-offset: -2px;
+}
+.ch-ask-hist__more[aria-expanded='true'] {
+  color: var(--ch-text-primary);
+}
+/* With a pointer the key waits for the row: shown on hover, on focus inside the row, while its menu is open, and on the open chat. */
+@media (hover: hover) and (pointer: fine) {
+  .ch-ask-hist__item:not(:hover, :focus-within) > .ch-ask-hist__more:not([aria-expanded='true']) {
+    opacity: 0;
+  }
+  .ch-ask-hist__more:hover {
+    color: var(--ch-text-primary);
+  }
+}
+.ch-ask-hist__rename {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--ch-space-2);
+  border: var(--ch-hairline-w) solid var(--ch-border-focus);
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-bg-surface);
+  color: var(--ch-text-primary);
+  font: var(--ch-type-detail);
+  outline: none;
 }
 @media (hover: hover) {
   .ch-ask-hist__row:hover {
@@ -590,6 +639,18 @@
   box-shadow: 0 0 0 1px var(--ch-border-control);
   color: var(--ch-text-primary);
   cursor: pointer;
+}
+/* Finding 6 (audit 2026-12-02): the + and dictate keys draw at 36px and the send key at 36 to 38px on a desk or a tablet, but
+   each answers a 44pt target. The bar's gap is 8px, so a 4px reach either side meets the next key's and never crosses it. */
+.ch-ask-cmp__round,
+.ch-ask-cmp__send {
+  position: relative;
+}
+.ch-ask-cmp__round::after,
+.ch-ask-cmp__send::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - var(--ch-target-min)) / 2));
 }
 .ch-ask-cmp__round.is-quiet {
   box-shadow: none;
@@ -962,11 +1023,16 @@ body.keyboard-open .ch-ask-hist.is-drawer {
 }
 .ch-ask-drawer .ch-ask-hist__row {
   min-height: 44px;
-  /* The 44 line centres the title on its own; the panel's 12px padding on top of it set every title 12px low, so a
-     group's heading sat on the row above and far from its own (WebKit, 390, 12 Nov). */
-  padding-block: 0;
+  /* One line centres in its row (12 + 22 + 12), and a long name takes a second 22 line under it rather than a cut. The
+     panel's 12px padding on top of a 44 line once set every title 12px low, so a group's heading sat on the row above
+     (WebKit, 390, 12 Nov): the padding here is the line's own half-leading, never added to it. */
+  padding-block: var(--ch-space-3);
   font-size: calc(16 * var(--ch-type-k));
-  line-height: 44px;
+  line-height: 22px;
+}
+/* A field under 16px makes iOS zoom the page as it takes focus. */
+.ch-ask-drawer .ch-ask-hist__rename {
+  font: var(--ch-type-body);
 }
 .ch-ask-drawer .ch-ask-hist__group {
   font-size: calc(13 * var(--ch-type-k));
@@ -1264,10 +1330,10 @@ html:not([data-fw-theme='dark']) .ch-ask {
     position: absolute;
     inset: min(0px, calc(50% - 22px));
   }
-  /* The history rows clip their own overflow, so their reach is drawn rather than borrowed. */
+  /* The history rows clip their own overflow, so their reach is drawn rather than borrowed: at least 44 tall, and a long name
+     takes its second line inside the row (C2, audit 2026-12-02) instead of a fixed 44 that cut it through the middle. */
   .ch-ask-hist__row {
-    height: 44px;
-    line-height: 44px;
+    min-height: 44px;
   }
 }
 
@@ -1455,4 +1521,20 @@ html:not([data-fw-theme='dark']) .ch-ask {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
+}
+
+/* R8 (audit 2026-12-02): the way to a long chat's older messages, one quiet key at the top of the thread. */
+.ch-ask-earlier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ch-space-2);
+  padding-block: var(--ch-space-2);
+}
+.ch-ask-earlier > p {
+  margin: 0;
+  /* The footnote, not the detail: the detail's reads are pinned (legacy-type-roles) and this line is a quiet aside. */
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
 }
