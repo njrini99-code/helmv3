@@ -41,7 +41,8 @@ function fakeSupabase(opts: { entries: Row[]; rounds: Row[] | { error: string } 
     q.then = (resolve: (v: unknown) => unknown) => resolve({ data: [], error: null });
     return q;
   };
-  return { from } as never;
+  // The adjustment reads (corrections, staff names) as before their migration is applied.
+  return { from, rpc: async () => ({ data: null, error: { code: 'PGRST202', message: 'function not found (migration held)' } }) } as never;
 }
 
 const entry = (id: string, first: string, stale: { n: number; total: number; toPar: number }) => ({
