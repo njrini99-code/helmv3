@@ -133,7 +133,7 @@ function HomeReady({ data, phone, live }: { data: ChTourHomeData; phone: boolean
             // The phone board (MEvents): the card, then the ledger's own season headings. Other events on the calendar
             // are not on the board; they follow the card so none is unreachable.
             <>
-              {hero ? <NextCard event={hero} data={data} phone today={madeToday(hero)} arrived={arrived.has(hero.id)} /> : <EmptyState compact kind="first-run" code="CH-16312" title="Nothing on the calendar" body="Add an event and it shows here with its lineup and travel." />}
+              {hero ? <NextCard event={hero} data={data} phone today={madeToday(hero)} arrived={arrived.has(hero.id)} /> : <EmptyState compact kind="first-run" code="CH-16312" title="Nothing on the calendar" body="Add an event and it shows here with its lineup." />}
               {others.length > 0 && (
                 <Section id="ch-tour-home-more" title="Coming up">
                   <OtherEvents events={others} data={data} madeToday={madeToday} arrived={arrived} phone />
@@ -152,7 +152,7 @@ function HomeReady({ data, phone, live }: { data: ChTourHomeData; phone: boolean
                     {others.length > 0 && <OtherEvents events={others} data={data} madeToday={madeToday} arrived={arrived} />}
                   </div>
                 ) : (
-                  <EmptyState compact kind="first-run" code="CH-16312" title="Nothing on the calendar" body="Add an event and it shows here with its lineup and travel." />
+                  <EmptyState compact kind="first-run" code="CH-16312" title="Nothing on the calendar" body="Add an event and it shows here with its lineup." />
                 )}
               </Section>
               {setUp}
