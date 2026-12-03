@@ -89,7 +89,7 @@ export function useDelayedToast() {
 }
 
 /**
- * How long a notice stays: a confirmation at least 5 seconds, `CH_TOAST_MIN_MS` (constitution Article XVII, 1 Dec 2026,
+ * How long a notice stays: a confirmation at least 5 seconds, `CH_TOAST_MIN_MS` (TEST-METHOD 2026-12-03, read-time floor,
  * after React Aria and Sonner; it replaces the 15 Nov motion spec's 2.4 s, the motion audit's 3.5 s of 3 Dec and the
  * Messages pill's 1.7 s and 3 s); an error until it is closed (its X, a swipe, Esc), since a phone has no hover or focus to
  * hold a Retry on screen and WCAG 2.2.1 asks for no time limit on what needs an answer (NP-06). Anything with an action
@@ -125,7 +125,7 @@ export function useToastPill(on: boolean): void {
 }
 /**
  * A done toast shown as the Messages pill: long enough to read the line and reach for it (motion audit 2026-12-03, lane 4:
- * 1.7 s was gone before the eye arrived). The constitution's floor holds for the pill too (Article XVII: at least 5 s).
+ * 1.7 s was gone before the eye arrived). The read-time floor holds for the pill too (TEST-METHOD 2026-12-03: at least 5 s).
  */
 export const PILL_DONE_MS = CH_TOAST_MIN_MS;
 /** Let go after holding one, a toast stays at least this long, so it never vanishes the moment the finger lifts. */

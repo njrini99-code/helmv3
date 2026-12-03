@@ -89,7 +89,7 @@ describe('the undo countdown', () => {
 });
 
 describe('the Messages pill', () => {
-  it('holds a done line at least 5 seconds, long enough to read (it was 1.7 s; constitution Article XVII)', () => {
+  it('holds a done line at least 5 seconds, long enough to read (it was 1.7 s; TEST-METHOD 2026-12-03 read-time floor)', () => {
     expect(PILL_DONE_MS).toBeGreaterThanOrEqual(5000);
   });
 });

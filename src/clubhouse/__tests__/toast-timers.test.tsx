@@ -127,9 +127,9 @@ describe('ToastProvider timers', () => {
     expect(vi.getTimerCount()).toBe(1);
   });
 
-  // The 15 Nov motion spec's 2.4 s and the 3 Dec motion audit's 3.5 s gave way to the constitution's "at least 5 s"
-  // (Article XVII, 1 Dec 2026; audit 2026-12-03 T1).
-  it('a confirmation stays 5 seconds (constitution Article XVII); an error stays until it is closed (NP-06)', () => {
+  // The 15 Nov motion spec's 2.4 s and the 3 Dec motion audit's 3.5 s gave way to a read-time floor of "at least 5 s"
+  // (TEST-METHOD 2026-12-03; audit T1).
+  it('a confirmation stays 5 seconds (TEST-METHOD 2026-12-03 read-time floor); an error stays until it is closed (NP-06)', () => {
     vi.useFakeTimers();
     expect(CH_TOAST_DONE_MS).toBe(5000);
     render(<ToastProvider><Raise input={{ title: 'Confirmed' }} /><Raise input={{ title: 'Failed', tone: 'error' }} /></ToastProvider>);

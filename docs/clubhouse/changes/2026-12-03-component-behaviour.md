@@ -64,8 +64,8 @@ before the change, and fixed where it failed. Matrix:
   best component libraries. The audit's tests failed on the code before this
   change for each item above (29 of 79 rows; matrix).
 - The toast's 2.4 seconds came from the 15 Nov motion spec
-  (`2026-11-15-overlays-and-phone-audit.md`); the constitution's "at least 5 s"
-  replaces it, and also the motion train's 3.5 s card and 3 s Messages pill
+  (`2026-11-15-overlays-and-phone-audit.md`); the read-time floor of "at least 5 s"
+  (TEST-METHOD 2026-12-03, after React Aria) replaces it, and also the motion train's 3.5 s card and 3 s Messages pill
   (#2729), which landed first (merge of main, 3 Dec 2026). The holds were bare
   numbers in three files (500 ms on rows, 450 ms on the peek and a message);
   they now read named constants in `lib/gesture-rules.ts`. The motion audit's B7

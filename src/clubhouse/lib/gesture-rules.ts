@@ -19,8 +19,8 @@ export const CH_PEEK_HOLD_MS = CH_LONG_PRESS_MS;
 export const CH_LONG_PRESS_SLOP_PX = 10;
 
 /**
- * The shortest life of a confirmation toast (constitution Article XVII, 1 Dec 2026: "at least 5 s"; it replaces the motion
- * spec's 2.4 s of 15 Nov). Its clock waits while it is pressed, hovered, focused or the page is hidden (ui/Toast.tsx).
+ * The shortest life of a confirmation toast (TEST-METHOD 2026-12-03, read-time floor, after React Aria: "at least 5 s"; it
+ * replaces the motion spec's 2.4 s of 15 Nov). Its clock waits while it is pressed, hovered, focused or the page is hidden (ui/Toast.tsx).
  */
 export const CH_TOAST_MIN_MS = 5000;
 
