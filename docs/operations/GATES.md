@@ -123,10 +123,28 @@ checkout between bundlers can fail its first compile while `.next` holds the
 other bundler's output; starting again works.
 
 Before it starts, `npm run dev` stops this machine's dev servers that nobody
-has used for an hour (nothing under their `.next/` changed), and it does not
-start beside two dev servers in use: it names them and exits 1.
-`HELM_DEV_FORCE=1` starts it anyway. `npm run dev:stop-idle` lists idle
-servers on demand (`--apply` stops them).
+has used for an hour (nothing under their `.next/` changed). On a machine with
+16 GB (anything up to 20 GiB) it does not start beside another dev server in
+use; on a bigger one, not beside two. It names them and exits 1. It also exits 1
+while the kernel reports critical memory pressure. `HELM_DEV_FORCE=1` starts it
+anyway in both cases. `npm run dev:stop-idle` lists idle servers on demand
+(`--apply` stops them).
+
+Why one on 16 GB: measured 2026-12-03 on the owner's Mac
+(`~/helm-audit-runs/2026-12-03-computer-health/ram-and-crashes.md`), one
+Turbopack server went from 0.9 GB idle to 6.7 GB on its first Clubhouse pages,
+while a Safari or Chrome tab on them cost 0.5-1 GB. The browser only triggers
+the compile; the server holds the memory. With Claude sessions, OrbStack and a
+type-check beside it, that machine ran out of memory: a kernel panic on Nov 30
+and two WindowServer watchdog kills on Dec 3, both under memory exhaustion.
+
+On that Mac a launch agent, `~/Library/LaunchAgents/com.helm.dev-stop-idle.plist`,
+runs `node scripts/dev-stop-idle.mjs --apply` from the canonical checkout every
+hour. It stops dev servers idle for two hours, in any worktree (including ones
+still on webpack), and orphaned vitest, tsgo and Playwright processes older
+than 30 minutes. Log: `~/Library/Logs/helm/dev-stop-idle.log`. Run it now with
+`launchctl kickstart gui/$(id -u)/com.helm.dev-stop-idle`; turn it off with
+`launchctl bootout gui/$(id -u)/com.helm.dev-stop-idle`.
 
 The Clubhouse browser suites (`playwright.clubhouse*.config.ts`) and
 `scripts/screens/sweep.mjs --start-dev` start their own `next dev --webpack`
