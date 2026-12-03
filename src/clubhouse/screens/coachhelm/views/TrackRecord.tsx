@@ -7,23 +7,27 @@ import type { ChViewLoad } from '../../../data/coachhelm-views-shape';
 import { useChPhone } from '../../../lib/use-phone';
 import { PhoneTop } from '../../../shell/phone-chrome';
 import { RefreshNotice } from '../../../ui/RefreshNotice';
-import { EmptyState } from '../../../ui/States';
+import { EmptyState, SkelLine, SkelRows } from '../../../ui/States';
 import { Surface } from '../../../ui/Surface';
 import { BackLink } from '../../../ui/Section';
 import { LargeTitle } from '../../../ui/LargeTitle';
+// Its own sheet, as MondayBrief carries its own, so the page's skeleton (drawn by the route's loading.tsx) is styled on a first load.
+import '../../../styles/coachhelm-track.css';
 
 const LINE = 'How often the reads CoachHelm showed your team held when their players’ next rounds came in.';
 
 /**
  * The page the Track record is drawn in: on the phone a pushed screen's bar (back to CoachHelm, "Track record"), on desktop a back
- * link above the page's own header. The main landmark is labelled by the page's title.
+ * link above the page's own header. The main landmark is labelled by the page's title. `wait`: the same frame in waiting
+ * (TrackRecordSkeleton), its head whole (the title and the line are known before the record is).
  */
-function TrackFrame({ children }: { children: ReactNode }) {
+function TrackFrame({ children, wait }: { children: ReactNode; wait?: { chained: boolean } }) {
   const phone = useChPhone();
   const router = useRouter();
+  const mark = wait ? ({ 'aria-busy': true, 'aria-label': 'Loading Track record', 'data-skel': wait.chained ? 'chained' : undefined } as const) : ({ 'aria-labelledby': 'ch-htr-title', 'data-ch-code': 'CH-13960' } as const);
   return (
-    <main className={'ch-hl ch-htr' + (phone ? ' is-phone' : '')} aria-labelledby="ch-htr-title" data-canopy={phone ? undefined : ''} data-ch-code="CH-13960">
-      {phone && <PhoneTop back={{ label: 'CoachHelm', onBack: () => router.push(COACH_BOARD_HREF) }} title="Track record" titleId="ch-htr-title" />}
+    <main className={'ch-hl ch-htr' + (phone ? ' is-phone' : '')} {...mark} data-canopy={phone ? undefined : ''}>
+      {phone && <PhoneTop back={{ label: 'CoachHelm', onBack: () => router.push(COACH_BOARD_HREF) }} title="Track record" titleId={wait ? undefined : 'ch-htr-title'} />}
       {/* One title (G12): no "Coach" eyebrow over it, and on the phone, under the pushed screen's bar, no double rule
           either (the tight head, coachhelm.css). The desk keeps the coach's full head on the sheet. */}
       <header className="ch-hl-h ch-htr-h" data-canopy-head={phone ? 'tight' : ''}>
@@ -35,7 +39,7 @@ function TrackFrame({ children }: { children: ReactNode }) {
             Track record
           </LargeTitle>
         ) : (
-          <h1 id="ch-htr-title" className="ch-hl-h__t">
+          <h1 id={wait ? undefined : 'ch-htr-title'} className="ch-hl-h__t">
             Track record
           </h1>
         )}
@@ -125,6 +129,38 @@ function Ready({ d }: { d: Extract<ChTrackRecord, { state: 'ready' }> }) {
         </Surface>
       </div>
     </div>
+  );
+}
+
+/**
+ * The Track record in waiting (`?view=track-record`): the page's own frame and head, then its two columns of Surfaces (the season
+ * and its levels; the families and the corrections), so the page keeps its shape when the record lands. It stood in for the board's
+ * skeleton, a different page. `chained`: the route's Suspense draws it after `loading.tsx` in the same place.
+ */
+export function TrackRecordSkeleton({ chained = false }: { chained?: boolean }) {
+  return (
+    <TrackFrame wait={{ chained }}>
+      <div className="ch-htr-body" aria-hidden="true">
+        <div className="ch-htr-col">
+          <Surface title="This season">
+            <SkelLine line={40} bar={28} width={120} />
+            <SkelLine line={22} bar={13} width="82%" />
+          </Surface>
+          <Surface title="By level" subtitle="How often reads at each level held on the next rounds. The thin line is the target.">
+            <SkelRows rows={5} trail />
+          </Surface>
+        </div>
+        <div className="ch-htr-col">
+          <Surface title="By family">
+            <SkelRows rows={4} trail />
+          </Surface>
+          <Surface title="Your corrections">
+            <SkelLine line={22} bar={13} width="88%" />
+            <SkelLine line={22} bar={13} width="54%" />
+          </Surface>
+        </div>
+      </div>
+    </TrackFrame>
   );
 }
 

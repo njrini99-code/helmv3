@@ -86,7 +86,9 @@ From the shell (P001): 10101 CH-1904, 10102 SHELL_READY,
 Status: DEFINED
 
 Route skeleton (30201): the header, toolbar and six face cards in their final
-slots, and below 820px the phone's list rows, switched in CSS because the
+slots; for a player (the shell's role, since 2026-12-03) the team Roster's own
+shape instead, the head with no actions, the coaches' list, the bar and the
+team's faces, with no coach-only part; and below 820px the phone's list rows, switched in CSS because the
 skeleton renders on the server. v2 timing: nothing for 150ms, then a fade (the
 shell's 11609). The page and its data arrive together, so no section loads on
 its own; the reads that can fail have notices (category 06).

@@ -93,7 +93,7 @@ offline refusal (CH-1903), slow saves (CH-1902) and the commit/error haptics
 
 | # | When | They see | How | Test |
 | --- | --- | --- | --- | --- |
-| CH-3401 | Roster is loading | Header, toolbar and six face cards as skeletons in their final slots | `RosterSkeleton`, `aria-busy`; below 820px the phone list rows, switched in CSS | roster.test › CH-3401 |
+| CH-3401 | Roster is loading | Header, toolbar and six face cards as skeletons in their final slots; for a player, the team Roster's shape: the head with no actions, the coaches' list, the bar and the team's faces, with no Export, Invite or coach-only panel | `RosterSkeleton` (the shell's role), `aria-busy`; below 820px the phone list rows under Active (coach) or Players (player), switched in CSS | roster.test › CH-3401, roster-skeleton-role.test |
 | CH-3402 | A remove is in flight | The button reads "Removing…" and can't be pressed again | `Modal` footer | roster.test › CH-3402 |
 | CH-3403 | Approve all is in flight (phone join requests sheet, D-55) | The footer reads "Approving…" and can't be pressed again; each Approve and Decline waits too | `RequestsSheet` footer | roster.test › CH-3403 |
 | CH-3404 | A status change is in flight | The confirm button reads "Saving…" and can't be pressed again; Cancel waits and the dialog can't be dismissed | `StatusConfirm` footer | roster.test › CH-3404 |

@@ -134,6 +134,14 @@
   outline: 2px solid var(--ch-border-focus);
   outline-offset: -2px;
 }
+/* A row in waiting (MondayBriefSkeleton): the row's grid without its target. */
+.ch-hmb-row__sk {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 16px;
+  column-gap: 12px;
+  align-items: center;
+  padding: 12px 20px;
+}
 .ch-hmb-row__main {
   display: flex;
   flex-direction: column;
