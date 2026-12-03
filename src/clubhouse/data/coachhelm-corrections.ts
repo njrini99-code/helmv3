@@ -43,7 +43,12 @@ export async function readCorrections(
       input.reads.map((r) => r.id),
     );
     if (own.missing) return null;
-    if (own.error) chLogServer('coachhelm', 'corrections.read', new Error('own corrections read failed'), 'coachhelm');
+    // A read that failed is not "no answers": with empty rows every read would draw as unanswered and every Show later hold would
+    // vanish (audit sweep 2026-12-02). No corrections state is drawn at all instead.
+    if (own.error) {
+      chLogServer('coachhelm', 'corrections.read', new Error('own corrections read failed'), 'coachhelm');
+      return null;
+    }
     // Newest first, so the first row per read is the answer that counts.
     const latest = new Map<string, (typeof own.rows)[number]>();
     for (const r of own.rows) if (!latest.has(r.insight_id)) latest.set(r.insight_id, r);

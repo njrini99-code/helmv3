@@ -121,7 +121,7 @@ async function readThread(sb: Supabase, id: string): Promise<ThreadRead> {
       ui_parts: Array.isArray(row.ui_parts) ? (row.ui_parts as unknown as Json[]) : null,
     }),
   );
-  return { kind: 'found', thread: { id: conv.data.id, title: conversationTitle(conv.data.title), messages: restoreUIMessages(rows) } };
+  return { kind: 'found', thread: { id: conv.data.id, title: conversationTitle(conv.data.title), messages: restoreUIMessages(rows, { steps: true }) } };
 }
 
 /**

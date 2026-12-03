@@ -1440,7 +1440,15 @@ From `~/helm-audit-runs/2026-12-02-coachhelm-audit/REPORT.md`; the owner approve
   scoped to the signed-in coach. It is the Undo for a save.
 - **A read's text is capped** at 40,000 characters (`capToolText`), cut at a line, and the model is told so.
 - **The coach's team decides the gate**: chat runs the CoachHelm switch of the team the coach is acting in
-  (`isCoachHelmEnabledForCoach(coachId, client, teamId)`), not "any team they staff".
+  (`isCoachHelmEnabledForCoach(coachId, client, teamId)`), not "any team they staff". The tab views do the same
+  (`loadCoachHelmGate(coachId, teamId)`), and the team reads are gated too (`loadCoachTeamReads`).
+- **The Monday brief's goals** are the coach's view: `loadActiveGoalsForPlayers(ids, coachTeamId)` (the team is required) returns only the
+  team's goals that the coach set or the player shared, never another team's or a player-private one.
+- **A failed read is not an empty answer**: a player whose team could not be read shows proposals as not loaded; a roster member whose player
+  row cannot be read stays on the roster under a neutral name; own corrections that fail to read draw no corrections state; the track record
+  never throws (a fault is `failed`).
+- **Lifecycle and brief**: a patch that loses its compare-and-set leaves the player's checkpoint open (the counter does not move). "Cleared this
+  week" counts a read in the week it first cleared (`cleared_at`), not every week it is rechecked.
 
 ## UI Contract
 

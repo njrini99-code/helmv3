@@ -272,7 +272,7 @@ describe('ClubhouseCoachHelmRoute: the Ask sub-tab is the coach\'s alone', () =>
     expect(out.props.load).toEqual({ status: 'failed' });
     expect(loadCoachCoachHelm).not.toHaveBeenCalled();
     // CH13-20: Ask is read only once CoachHelm is on for this coach.
-    expect(gateSpy).toHaveBeenCalledWith('c1');
+    expect(gateSpy).toHaveBeenCalledWith('c1', expect.any(String));
   });
 
 });

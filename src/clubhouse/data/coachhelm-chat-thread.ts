@@ -1368,7 +1368,7 @@ export function goalsTable(detail: unknown, caption: string): AskTable | null {
   const columns: Array<[string, string]> = [['Player', 'player'], ['Title', 'title'], ['Category', 'category'], ['State', 'state']];
   const shown = columns.filter(([, k]) => list.some((g) => isPlain(g[k]) && g[k] !== ''));
   if (shown.length === 0) return null;
-  return fitToPhone({ caption, columns: shown.map(([name]) => name), rows: list.slice(0, 8).map((g) => shown.map(([, k]) => (isPlain(g[k]) && g[k] !== '' ? humanCell(g[k] as string | number | boolean, null) : formatValue(null, 'count')))) });
+  return fitToPhone({ caption, columns: shown.map(([name]) => name), rows: list.slice(0, TABLE_ROWS).map((g) => shown.map(([, k]) => (isPlain(g[k]) && g[k] !== '' ? humanCell(g[k] as string | number | boolean, null) : formatValue(null, 'count')))) });
 }
 
 /**
@@ -1759,8 +1759,10 @@ function summaryBlocks(envelope: ToolEnvelope, zone?: string | null): AskEvidenc
   const rows = Array.isArray(d?.rows) ? (d?.rows as unknown[]).filter((r): r is Record<string, unknown> => !!r && typeof r === 'object' && !Array.isArray(r)) : [];
   const total = typeof d?.matching_rows === 'number' ? d.matching_rows : rows.length;
   if (rows.length > 0) {
-    const table = detailTable({ rows, ...(typeof d?.timezone === 'string' ? { timezone: d.timezone } : {}) }, total > rows.length ? `${rows.length} of ${total} rows` : plural(rows.length, 'row'));
-    if (table) blocks.push({ kind: 'table', title: table.caption, source: null, note: total > rows.length ? `Showing the first ${rows.length} of ${total} rows.` : partialNote(envelope), bench: null, table });
+    // The caption and note count what the table draws (it draws at most TABLE_ROWS), never the rows it was handed (audit sweep 2026-12-02).
+    const drawn = Math.min(rows.length, TABLE_ROWS);
+    const table = detailTable({ rows, ...(typeof d?.timezone === 'string' ? { timezone: d.timezone } : {}) }, total > drawn ? `${drawn} of ${total} rows` : plural(drawn, 'row'));
+    if (table) blocks.push({ kind: 'table', title: table.caption, source: null, note: total > drawn ? `Showing the first ${drawn} of ${total} rows.` : partialNote(envelope), bench: null, table });
   }
   // The "Rows listed" count is the table's own: it is not a figure to draw again.
   const titles = (envelope.detail as { titles?: Record<string, unknown> } | undefined)?.titles;
