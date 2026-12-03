@@ -24,7 +24,11 @@ Status: N/A — no Practice row is minted in this category yet; see PAGE.md,
 Status: DEFINED
 
 Loading uses the shell's skeleton and `useBusy` contracts; Practice has
-`PracticeLoading` and `PracticeSkeletons` but no catalog row of its own.
+`PracticeLoading` and `PracticeSkeletons` but no catalog row of its own. Each
+route's loading file draws its page's shape, the plan builder and the print
+studio included (since 2026-12-03; they were eight plain rows): the builder's
+green head, Drills, the board of blocks and the Inspector on a desktop, its
+steps and blocks on a phone; the studio's head, options and first sheet.
 
 From the shell (P001): 10201 CH-1401, 10202 CH-1402.
 

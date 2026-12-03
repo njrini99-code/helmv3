@@ -125,7 +125,13 @@ The route skeleton is a Clubhouse one inside the shell and Fairway's outside it
 (until 2026-11-14; since then always the Clubhouse one), in the signed-in role's
 shape (130204); a write in flight says so on its button (Assigning, Dismissing,
 Undoing: CH-13403). CoachHelm loads no section on its own after the server
-render, so there are no section skeletons.
+render, so there are no section skeletons. The coach's other pages draw their
+own skeleton from the address, in loading.tsx and in the route's Suspense alike
+(since 2026-12-03): the Track record and the Monday brief their own frame and
+head over their cards, a read its page, and a player's file the file; the
+Suspense one is chained, so it does not fade in a second time. With a flagged
+page's flag off, loading.tsx still draws that page's shape (it cannot read the
+flag) and the board lands in its place.
 
 The view switch (the coach's Team and Ask; the player's Board, Standing, Deep
 dive and Ask) is one row the route mounts once above the view

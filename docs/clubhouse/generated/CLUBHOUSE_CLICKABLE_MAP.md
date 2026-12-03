@@ -2240,11 +2240,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/read/ReadPage.tsx`
 
-- CTL-P013-221 218 `button` "More" (button)
-- CTL-P013-222 248 `Button` "{Open {first}’s reads|Ope…" (button, href) CH-13861
-- CTL-P013-223 336 `Link` "CoachHelm" (link, href)
-- CTL-P013-224 345 `IconButton` "Previous read" (button, onClick)
-- CTL-P013-225 346 `IconButton` "Next read" (button, onClick)
+- CTL-P013-221 151 `button` "More" (button)
+- CTL-P013-222 181 `Button` "{Open {first}’s reads|Ope…" (button, href) CH-13861
+- CTL-P013-223 269 `Link` "CoachHelm" (link, href)
+- CTL-P013-224 278 `IconButton` "Previous read" (button, onClick)
+- CTL-P013-225 279 `IconButton` "Next read" (button, onClick)
 
 ### `src/clubhouse/screens/coachhelm/read/actions.tsx`
 
@@ -2359,9 +2359,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/views/MondayBrief.tsx`
 
-- CTL-P013-286 35 `BackLink` "CoachHelm" (link, href) CH-13932
-- CTL-P013-287 60 `Link` "{who} {title} {tag} {· {strokes}|} {Pra…" (link, href)
-- CTL-P013-288 99 `Button` "Open the pattern" (button, href) CH-13934
+- CTL-P013-286 40 `BackLink` "CoachHelm" (link, href) CH-13932
+- CTL-P013-287 65 `Link` "{who} {title} {tag} {· {strokes}|} {Pra…" (link, href)
+- CTL-P013-288 104 `Button` "Open the pattern" (button, href) CH-13934
 
 ### `src/clubhouse/screens/coachhelm/views/PlayerHelmTabs.tsx`
 
@@ -2387,7 +2387,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/views/TrackRecord.tsx`
 
-- CTL-P013-302 31 `BackLink` "CoachHelm" (link, href) CH-13960
+- CTL-P013-302 36 `BackLink` "CoachHelm" (link, href) CH-13960
 
 ## P014 Recruiting
 
@@ -2961,8 +2961,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/practice/PrintStudio.tsx`
 
-- CTL-P017-060 496 `PhoneIconAction` "Print" (onClick)
-- CTL-P017-061 501 `Button` "Print" (button, onClick)
+- CTL-P017-060 495 `PhoneIconAction` "Print" (onClick)
+- CTL-P017-061 500 `Button` "Print" (button, onClick)
 
 ### `src/clubhouse/screens/practice/ScheduledPublish.tsx`
 

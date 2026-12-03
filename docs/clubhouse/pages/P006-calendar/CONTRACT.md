@@ -67,12 +67,17 @@ From the shell (P001): 10101 CH-1904, 10102 SHELL_READY,
 Status: DEFINED
 
 The route skeleton (60201) has the page's own shape: the header, the toolbar,
-the week grid and the panel; on the phone the month's opening with the view
+the view the address names and the panel (the week and the day as the time
+grid they land as, the pinned head over the hours' rail and a column per day,
+since 2026-12-03, not one tall block); on the phone the month's opening with the view
 switch, the flush week, the day's heading and its rows, in the loaded page's
 geometry so nothing moves when it lands (0px at 390, WebKit, 2026-10-08). Every
 section that loads on its own has a skeleton: calendar-app links (60202), an
 event's files (60203), the documents to attach (60204) and attendance (60205).
-v2 timing: nothing for 150ms, then a fade (the shell's motion).
+v2 timing: nothing for 150ms, then a fade (the shell's motion). Practice
+hours' route skeleton (60280) is its page's shape too: the head, the week's
+line, the week's table on a desktop or a block a player on a phone (switched in
+CSS), then What counted with its days' events.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |

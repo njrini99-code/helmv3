@@ -13,7 +13,7 @@ import { Avatar } from '../../../ui/Avatar';
 import { Button } from '../../../ui/Button';
 import { Icon } from '../../../ui/Icon';
 import { RefreshNotice } from '../../../ui/RefreshNotice';
-import { EmptyState } from '../../../ui/States';
+import { EmptyState, Skeleton, SkelLine } from '../../../ui/States';
 import { Inset, Surface } from '../../../ui/Surface';
 import { BackLink } from '../../../ui/Section';
 import '../../../styles/coachhelm-brief.css';
@@ -21,13 +21,18 @@ import { LargeTitle } from '../../../ui/LargeTitle';
 
 const LINE = 'Who needs a conversation before practice, and what the team works on this week.';
 
-/** On the phone a pushed screen's bar (back to CoachHelm, "Monday brief"); on desktop a back link above the page's own header. */
-function BriefFrame({ sub, children }: { sub?: string; children: ReactNode }) {
+/**
+ * On the phone a pushed screen's bar (back to CoachHelm, "Monday brief"); on desktop a back link above the page's own header.
+ * `wait`: the same frame in waiting (MondayBriefSkeleton), its head whole (the title and the line are known before the brief is).
+ */
+function BriefFrame({ sub, children, wait }: { sub?: string; children: ReactNode; wait?: { chained: boolean } }) {
   const phone = useChPhone();
   const router = useRouter();
+  // The page's code stays written on its main (the clickable map reads it there for the back link); in waiting it comes off.
+  const mark = wait ? ({ 'aria-busy': true, 'aria-label': 'Loading Monday brief', 'data-skel': wait.chained ? 'chained' : undefined, 'data-ch-code': undefined } as const) : ({ 'aria-labelledby': 'ch-hmb-title' } as const);
   return (
-    <main className={'ch-hl ch-hmb' + (phone ? ' is-phone' : '')} aria-labelledby="ch-hmb-title" data-canopy={phone ? undefined : ''} data-ch-code="CH-13932">
-      {phone && <PhoneTop back={{ label: 'CoachHelm', onBack: () => router.push(COACH_BOARD_HREF) }} title="Monday brief" titleId="ch-hmb-title" />}
+    <main className={'ch-hl ch-hmb' + (phone ? ' is-phone' : '')} data-ch-code="CH-13932" {...mark} data-canopy={phone ? undefined : ''}>
+      {phone && <PhoneTop back={{ label: 'CoachHelm', onBack: () => router.push(COACH_BOARD_HREF) }} title="Monday brief" titleId={wait ? undefined : 'ch-hmb-title'} />}
       {/* One title (G12): no "Coach" eyebrow over it, and on the phone, under the pushed screen's bar, no double rule
           either (the tight head, coachhelm.css). The desk keeps the coach's full head on the sheet. */}
       <header className="ch-hl-h ch-hmb-h" data-canopy-head={phone ? 'tight' : ''}>
@@ -39,7 +44,7 @@ function BriefFrame({ sub, children }: { sub?: string; children: ReactNode }) {
             Monday brief
           </LargeTitle>
         ) : (
-          <h1 id="ch-hmb-title" className="ch-hl-h__t">
+          <h1 id={wait ? undefined : 'ch-hmb-title'} className="ch-hl-h__t">
             Monday brief
           </h1>
         )}
@@ -175,6 +180,47 @@ function Also({ d }: { d: ChMondayBrief }) {
       {d.outOfDate && <p className="ch-hmb-ood ch-num">{d.outOfDate}</p>}
     </Surface>
     </div>
+  );
+}
+
+/**
+ * The Monday brief in waiting (`?view=monday-brief`): the page's own frame and head, then the split it lands in (the week and its
+ * lead on the left, the players' rows on the right; one column on the phone), so the page keeps its shape when the brief lands. It
+ * stood in for the board's skeleton, a different page. `chained`: the route's Suspense draws it after `loading.tsx` in the same place.
+ */
+export function MondayBriefSkeleton({ chained = false }: { chained?: boolean }) {
+  return (
+    <BriefFrame wait={{ chained }}>
+      <div className="ch-hmb-body is-split" aria-hidden="true">
+        <Surface title={<Skeleton width={150} height={14} />} subtitle={<Skeleton width={120} height={12} />} footerNote={<Skeleton width={180} height={11} />}>
+          <div className="ch-hmb-lead">
+            <Skeleton width={90} height={11} />
+            <SkelLine line={28} bar={20} width={260} />
+            <SkelLine line={18} bar={12} width={170} />
+            <Skeleton width="100%" height={64} radius={12} shape="solid" />
+          </div>
+        </Surface>
+        <div className="ch-hmb-players">
+          <Surface title="By player" padded={false}>
+            <ol className="ch-hmb-rows">
+              {[0, 1, 2, 3].map((i) => (
+                <li key={i} className="ch-hmb-row">
+                  <span className="ch-hmb-row__sk">
+                    <Skeleton width={36} height={36} radius={18} />
+                    <span className="ch-hmb-row__main">
+                      <Skeleton width={80 + (i % 2) * 24} height={11} />
+                      <Skeleton width={`${70 - (i % 3) * 10}%`} height={14} />
+                      <Skeleton width={`${44 + (i % 2) * 8}%`} height={11} />
+                    </span>
+                    <Skeleton width={16} height={16} radius={4} />
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Surface>
+        </div>
+      </div>
+    </BriefFrame>
   );
 }
 

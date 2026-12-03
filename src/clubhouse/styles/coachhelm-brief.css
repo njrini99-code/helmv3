@@ -108,13 +108,17 @@
 .ch-hmb-row + .ch-hmb-row {
   box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-border-hairline);
 }
-/* One target a row: the coin, the words, a chevron at its end. */
-.ch-hmb-row__a {
+/* One target a row: the coin, the words, a chevron at its end. A row in waiting (MondayBriefSkeleton) takes the same
+   grid without its target. */
+.ch-hmb-row__a,
+.ch-hmb-row__sk {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) 16px;
   column-gap: 12px;
   align-items: center;
   padding: 12px 20px;
+}
+.ch-hmb-row__a {
   color: inherit;
   text-decoration: none;
   transition: background-color var(--ch-dur-quick) var(--ch-ease-out);

@@ -2889,6 +2889,12 @@ main.ch-prc-planpage > .ch-backlink {
   margin-inline-start: auto;
   padding-inline: 12px;
 }
+/* The builder's green in waiting (its head and the blocks' time stubs on a Mac): the bars in the green's own light rule, not
+   the parchment's, so the band does not flash beige bars on green before the plan lands. */
+.ch-prb-sk-green {
+  --ch-skel-base: var(--ch-feature-sep);
+  --ch-skel-sheen: var(--ch-feature-sep);
+}
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
   main[aria-busy='true'] .ch-prc-sk-desk {
     display: none;

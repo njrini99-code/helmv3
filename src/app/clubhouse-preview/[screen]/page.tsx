@@ -131,15 +131,14 @@ import { RecruitingNoTeam } from '@/clubhouse/screens/recruiting/RecruitingNoTea
 import { RecruitingSkeleton } from '@/clubhouse/screens/recruiting/RecruitingSkeleton';
 import { PREVIEW_RECRUITING, PREVIEW_RECRUITING_EMPTY, PREVIEW_RECRUITING_FAILED } from '@/clubhouse/preview/fixtures-recruiting';
 import '@/clubhouse/styles/recruiting.css';
-import { CoachHelmSkeleton } from '@/clubhouse/screens/coachhelm/CoachHelmSkeleton';
 import { PreviewAsk } from '@/clubhouse/preview/PreviewAsk';
 import { PreviewChatCapabilities } from '@/clubhouse/preview/PreviewChatCapabilities';
 import { PreviewCoachHelmViews } from '@/clubhouse/preview/PreviewCoachHelmViews';
 import { PreviewCoachHelmCoachPlayer } from '@/clubhouse/preview/PreviewCoachHelmCoachPlayer';
 import { PREVIEW_TRACK_RECORD, PREVIEW_TRACK_RECORD_EARLY, PREVIEW_TRACK_RECORD_EMPTY, PREVIEW_TRACK_RECORD_UNAVAILABLE, trackLoad } from '@/clubhouse/preview/fixtures-coachhelm-track';
-import { TrackRecord } from '@/clubhouse/screens/coachhelm/views/TrackRecord';
+import { TrackRecord, TrackRecordSkeleton } from '@/clubhouse/screens/coachhelm/views/TrackRecord';
 import { PREVIEW_MONDAY_BRIEF, PREVIEW_MONDAY_BRIEF_EMPTY } from '@/clubhouse/preview/fixtures-coachhelm-brief';
-import { MondayBrief } from '@/clubhouse/screens/coachhelm/views/MondayBrief';
+import { MondayBrief, MondayBriefSkeleton } from '@/clubhouse/screens/coachhelm/views/MondayBrief';
 import '@/clubhouse/styles/coachhelm.css';
 import '@/clubhouse/styles/coachhelm-ask.css';
 import '@/clubhouse/styles/coachhelm-views.css';
@@ -690,7 +689,7 @@ export default async function ClubhousePreview({
       path: '/golf/dashboard/coachhelm',
       node:
         state === 'loading' ? (
-          <CoachHelmSkeleton view="coach" />
+          <TrackRecordSkeleton />
         ) : state === 'failed' ? (
           <TrackRecord load={{ status: 'failed' }} />
         ) : state === 'off' ? (
@@ -703,7 +702,7 @@ export default async function ClubhousePreview({
       path: '/golf/dashboard/coachhelm',
       node:
         state === 'loading' ? (
-          <CoachHelmSkeleton view="coach" />
+          <MondayBriefSkeleton />
         ) : state === 'failed' ? (
           <MondayBrief load={{ status: 'failed' }} />
         ) : state === 'off' ? (

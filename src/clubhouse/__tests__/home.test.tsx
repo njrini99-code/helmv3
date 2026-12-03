@@ -285,10 +285,17 @@ describe('Home · empty', () => {
 describe('Home · loading, motion, haptics, accessibility', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('CH-2401 the route skeleton is busy and shaped like the page', () => {
+  it('CH-2401 the route skeleton is busy and shaped like the page: the dashboard grid, not the retired form band and leaderboard', () => {
     wrap(<HomeSkeleton />);
-    expect(code('CH-2401')!.getAttribute('aria-busy')).toBe('true');
-    expect(code('CH-2401')!.querySelectorAll('.ch-h-lb__row')).toHaveLength(5);
+    const main = code('CH-2401')!;
+    expect(main.getAttribute('aria-busy')).toBe('true');
+    // The loaded desk page's grid (CoachHome and PlayerHome): the week's card, Up next and the latest round, then two wide cards.
+    expect(main.querySelectorAll('.ch-h-dash')).toHaveLength(1);
+    expect(main.querySelectorAll('.ch-h-dash > .ch-h-dash__col')).toHaveLength(2);
+    expect(main.querySelectorAll('.ch-h-dash .ch-h-dash__card')).toHaveLength(4);
+    expect(main.querySelectorAll('.ch-h-dash > .ch-h-dash__wide')).toHaveLength(2);
+    expect(main.querySelectorAll('.ch-h-dash .ch-h-day')).toHaveLength(7);
+    expect(main.querySelector('.ch-h-lb, .ch-h-lb__row, .ch-h-form, .ch-h-legs')).toBeNull();
   });
 
   it('CH-2701 paging the latest round ticks and announces the position', async () => {

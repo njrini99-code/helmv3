@@ -2572,10 +2572,12 @@ describe('Calendar · this file', () => {
   it('62401 every catalog row of kinds 0 to 5 that is not marked preview is named by a test here (or in the practice hours tests), and so is every Bridge ID this page proves', () => {
     const root = process.cwd();
     const read = (file: string) => readFileSync(join(root, file), 'utf8');
-    // Practice hours (F-03) is proved in its own files, under the page's own folder and its server action.
+    // Practice hours (F-03) is proved in its own files, under the page's own folder and its server action. Its stand-in
+    // while it loads (CH-6480) is proved in hours-skeleton.test.
     const own = [
       'src/clubhouse/__tests__/calendar.test.tsx',
       'src/clubhouse/__tests__/practice-hours.test.tsx',
+      'src/clubhouse/__tests__/hours-skeleton.test.tsx',
       'src/app/golf/actions/__tests__/hours.test.ts',
     ]
       .map(read)

@@ -19,12 +19,15 @@ const Card = ({ title }: { title: string }) => (
   </section>
 );
 
-/** Each card keeps its head; the lens control is drawn but off; no tap opens a sheet (06 §13). */
-export function FileSkeleton({ first }: { first: string | null }) {
+/**
+ * Each card keeps its head; the lens control is drawn but off; no tap opens a sheet (06 §13). `chained`: the route's Suspense
+ * draws it after `loading.tsx` in the same place, so its bars do not wait a second time.
+ */
+export function FileSkeleton({ first, chained = false }: { first: string | null; chained?: boolean }) {
   const who = first ?? 'This player';
   const phone = useChPhone();
   return (
-    <main className={'ch-hf is-loading ' + (phone ? 'is-phone' : 'is-desk')} aria-busy="true">
+    <main className={'ch-hf is-loading ' + (phone ? 'is-phone' : 'is-desk')} aria-busy="true" data-skel={chained ? 'chained' : undefined}>
       <div className="ch-hf-flow">
         <section className="feat" aria-busy="true">
           <div className="sk">

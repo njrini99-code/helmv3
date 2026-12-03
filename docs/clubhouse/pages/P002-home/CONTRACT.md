@@ -95,9 +95,11 @@ From the shell (P001): 10101 CH-1904, 10102 SHELL_READY,
 Status: DEFINED
 
 One route skeleton (20201), `HomeSkeleton`, for both roles. On a desktop width
-it is Coach Home's shape (the header, two panes and five leaderboard rows) for
-both roles: Player Home's own desktop skeleton is not built (open gap,
-VERIFY.md). On a phone it is the phone Home's shape in the reader's role (since
+it is the dashboard both Homes draw (since 2026-12-03): the head in the reader's
+shape (the coach's brief, or the player's plain head and two keys), then the
+`.ch-h-dash` grid, the week's card with its seven days on the left, the feature
+card and the latest round on the right, and the two wide cards across both
+columns. The retired leaderboard and form bars are gone. On a phone it is the phone Home's shape in the reader's role (since
 2026-10-08, `SkeletonPhoneHero` reads the shell's role): the coach's brief lines
 above Up next, or the player's two keys under it. Nothing on either Home loads
 by itself after first paint, so there is no skeleton per section. v2 timing

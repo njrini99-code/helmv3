@@ -2,7 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { Skeleton, SkelLine, SkelRows } from '../../ui/States';
-import type { ChCalView } from './model';
+import { CAL_END, CAL_HH, CAL_START, type ChCalView } from './model';
 import '../../styles/calendar.css';
 
 /** `?view=` as the route reads it (data/calendar.ts parseView, which is server-only): day, month and agenda, else the week. */
@@ -15,17 +15,62 @@ export function CalendarRouteSkeleton() {
   return <CalendarSkeleton view={skeletonView(useSearchParams().get('view'))} />;
 }
 
+/**
+ * The week's and the day's time grid in waiting (views.tsx TimeGrid), in its own classes and at its own size: the pinned head
+ * (the week's legend, each day's name and number, the all-day row), then the hours' rail and the day columns with their hour
+ * rules, from the calendar's first hour to its last. It was one 820px block, a little taller than the grid and nothing like it.
+ */
+function TimeGridSkeleton({ cols, legend }: { cols: number; legend: boolean }) {
+  const hours = CAL_END - CAL_START;
+  return (
+    <div className="ch-wk ch-cal-surface" style={{ ['--ch-cols' as string]: cols, ['--ch-hours' as string]: hours, ['--ch-hh' as string]: `${CAL_HH}px` }} aria-hidden="true">
+      <div className="ch-wk__top">
+        {legend && (
+          <div className="ch-cal-legend">
+            <Skeleton width={333} height={18} radius={9} />
+          </div>
+        )}
+        <div className="ch-wk__head">
+          <div />
+          {Array.from({ length: cols }, (_, i) => (
+            <div key={i} className="ch-wk__day" style={{ cursor: 'default' }}>
+              <span className="ch-wk__d">
+                <Skeleton width={24} height={10} />
+              </span>
+              <span className="ch-wk__n">
+                <Skeleton width={18} height={15} radius={4} />
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="ch-wk__allday" style={{ gridTemplateRows: 'minmax(26px, auto)' }}>
+          <span>
+            <Skeleton width={40} height={10} />
+          </span>
+        </div>
+      </div>
+      <div className="ch-wk__grid">
+        <div className="ch-wk__rail">
+          {Array.from({ length: hours - 1 }, (_, i) => (
+            <span key={i} style={{ top: (i + 1) * CAL_HH }}>
+              <Skeleton width={26} height={9} />
+            </span>
+          ))}
+        </div>
+        {Array.from({ length: cols }, (_, i) => (
+          <div key={i} className="ch-wk__col" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** The desktop's day, month and list in their loaded classes, the panel beside them as those views keep it. */
 function DeskView({ view }: { view: Exclude<ChCalView, 'week'> }) {
   return (
     <div className="ch-cal-body" data-view={view}>
       <div style={{ minWidth: 0 }}>
-        {view === 'day' && (
-          <div className="ch-wk ch-cal-surface" style={{ display: 'grid', gap: 16 }}>
-            <Skeleton width="100%" height={48} radius={10} />
-            <Skeleton width="100%" height={820} radius={10} />
-          </div>
-        )}
+        {view === 'day' && <TimeGridSkeleton cols={1} legend={false} />}
         {view === 'month' && (
           <div className="ch-mo ch-cal-surface">
             <div className="ch-mo__dow" aria-hidden="true">
@@ -175,14 +220,8 @@ export function CalendarSkeleton({ view = 'week' }: { view?: ChCalView } = {}) {
           opens on the week, whose panel lies under it on the desktop (owner, 2026-11-11), so the skeleton waits that way. */}
       {view === 'week' ? (
         <div className="ch-cal-body" data-view="week">
-          <div className="ch-wk ch-cal-surface" style={{ display: 'grid', gap: 16 }}>
-            {/* The week's legend, in the week's head. */}
-            <div className="ch-cal-legend" aria-hidden="true">
-              <Skeleton width={333} height={18} radius={9} />
-            </div>
-            <Skeleton width="100%" height={48} radius={10} />
-            <Skeleton width="100%" height={820} radius={10} />
-          </div>
+          {/* The week's legend sits in the week's own head, as the loaded week draws it. */}
+          <TimeGridSkeleton cols={7} legend />
           <div className="ch-in-wrap ch-cal-surface" data-under="">
             <div className="ch-in">
               <Skeleton width={120} height={12} />
