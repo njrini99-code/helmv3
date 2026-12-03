@@ -87,7 +87,12 @@ where not substitutions and official_at is null;
 -- ── 2. The cancelled round state ─────────────────────────────────────────────
 alter table public.golf_tournament_rounds
 drop constraint if exists golf_tournament_rounds_status_check;
+-- The rewritten checks only add a value ('cancelled'), so every existing row
+-- passes; both tables hold one row per round or per result mark, so the
+-- validating scan holds the lock for milliseconds. NOT VALID would buy nothing
+-- inside this one transaction.
 alter table public.golf_tournament_rounds
+-- squawk-ignore constraint-missing-not-valid
 add constraint golf_tournament_rounds_status_check check (
     status in (
         'upcoming', 'live', 'suspended_weather', 'suspended_other', 'final',
@@ -97,6 +102,7 @@ add constraint golf_tournament_rounds_status_check check (
 alter table public.golf_tournament_result_marks
 drop constraint if exists golf_tournament_result_marks_state_check;
 alter table public.golf_tournament_result_marks
+-- squawk-ignore constraint-missing-not-valid
 add constraint golf_tournament_result_marks_state_check check (
     state in ('final', 'official', 'reopened', 'cancelled')
 );
