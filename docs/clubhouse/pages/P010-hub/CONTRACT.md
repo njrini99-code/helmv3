@@ -43,8 +43,11 @@ outside); on the phone it takes the signed-in role's shape from the shell (a
 coach's New announcement, a coach's five tabs or a player's four), so the page
 lands without moving; nothing shows for the first 150ms, then a fade (the
 shell's 11609). Team Hub loads no section on its own after the server render, so
-there are no section skeletons; a save in flight says what it is doing on its
-button (Uploading, Posting, Saving, Assigning).
+there are no section skeletons, with one exception: a post's attachment list is
+read the first time it opens, and its files wait as grey tiles in the file
+tiles' own size, never a line of text (CH-10411, placeholders 2026-12-03 #25).
+A save in flight says what it is doing on its button (Uploading, Posting,
+Saving, Assigning).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -58,6 +61,7 @@ button (Uploading, Posting, Saving, Assigning).
 | 100208 | CH-10408 | `A_PLAYERS_EVENT_REPLY_IS_BEING_SENT` | A player's event reply is being sent |
 | 100209 | CH-10409 | `A_PLAYERS_ACKNOWLEDGMENT_IS_BEING_SENT` | A player's acknowledgment is being sent |
 | 100210 | CH-10410 | `A_PLAYERS_TASK_COMPLETION_OR_REOPENING_IS` | A player's task completion or reopening is being saved |
+| 100211 | CH-10411 | `A_POSTS_ATTACHMENT_LIST_IS_OPENED_FOR` | A post's attachment list is opened for the first time and its files are being read |
 
 ## 03 — Background loading / refresh
 

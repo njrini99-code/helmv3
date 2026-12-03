@@ -1147,6 +1147,27 @@ describe('Messages · behaviour contracts (P007, docs/clubhouse/pages/P007-messa
     expect(document.querySelector('.ch-ms-rail')?.textContent).toMatch(/Eli Brandt/);
   });
 
+  it('CH-7219 a group chat whose last message didn’t load stays listed with a neutral line, never "No messages yet"', async () => {
+    const failed = { id: 'quals', title: 'Qualifier group', participant_ids: ['me', 'jonah', 'eli'], participant_count: 3, unread_count: 0, last_message: null, last_message_failed: true, creator_id: 'me' };
+    live.convs.conversations = [team, failed];
+    show();
+    await screen.findByRole('textbox', { name: /Message/ });
+    await expectCode('CH-7219', /^Last message didn’t load$/);
+    const rail = document.querySelector('.ch-ms-rail')!;
+    expect(rail.textContent).toMatch(/Qualifier group/);
+    expect(rail.textContent).not.toMatch(/No messages yet/);
+  });
+
+  it('CH-7219 a thread with truly no messages, kept by a link, still says "No messages yet"', async () => {
+    const blank = { id: 'blank', title: 'Qualifier group', participant_ids: ['me', 'jonah', 'eli'], participant_count: 3, unread_count: 0, last_message: null, creator_id: 'me' };
+    live.convs.conversations = [blank, team];
+    params.current = new URLSearchParams('conversation=blank');
+    show();
+    await screen.findByRole('textbox', { name: /Message/ });
+    await waitFor(() => expect(document.querySelector('.ch-ms-rail')?.textContent).toMatch(/No messages yet/));
+    expect(code('CH-7219')).toBeNull();
+  });
+
   it('two groups with one title are told apart in the rail by their member counts; a lone title gets nothing', async () => {
     const grp = (id: string, n: number) => ({ id, title: '26-27 Group Chat', participant_ids: ['me', 'jonah', ...Array.from({ length: n - 2 }, (_, i) => `x${i}`)], participant_count: n, unread_count: 0, last_message: { content: 'Hi', created_at: '2026-10-14T17:00:00Z', sender_id: 'jonah' }, creator_id: 'jonah' });
     live.convs.conversations = [grp('g1', 11), grp('g2', 4), team];

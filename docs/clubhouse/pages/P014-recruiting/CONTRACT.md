@@ -115,8 +115,10 @@ that matches nothing says which, and offers Clear search and Search all stages,
 or Show all stages when it is only a stage (140402, CH-14302). A prospect with
 no contact details, no notes or no documents has three different rows, each with
 its own action (140403 to 140405, CH-14303 to CH-14305). A coach on no team gets
-the page that says so and opens Team Settings (140406, CH-14306). A failed list
-is category 06 and never "your list starts here" (141501).
+the page that says so and opens Team Settings (140406, CH-14306): only when the
+team lookup answered none. A lookup that could not run is the failed list, never
+"no team" (CH-14201). A failed list is category 06 and never "your list starts
+here" (141501).
 
 CH-1304, 10405 CH-1305, 10406 CH-1306.
 
@@ -127,7 +129,7 @@ CH-1304, 10405 CH-1305, 10406 CH-1306.
 | 140403 | CH-14303 | `A_PROSPECT_WITH_NO_EMAIL_AND_NO` | A prospect with no email and no phone |
 | 140404 | CH-14304 | `A_PROSPECT_WITH_NO_NOTES` | A prospect with no notes |
 | 140405 | CH-14305 | `A_PROSPECT_WITH_NO_DOCUMENTS` | A prospect with no documents |
-| 140406 | CH-14306 | `A_COACH_ON_NO_TEAM_THE_PAGE` | A coach on no team the page can resolve |
+| 140406 | CH-14306 | `A_COACH_ON_NO_TEAM_THE_PAGE` | A coach on no team (the team lookup answered: none; a lookup that failed is CH-14201) |
 | 140407 | CH-14307 | `A_PROSPECT_WITH_NO_NEXT_STEP` | A prospect with no next step (only while the next-step columns exist) |
 
 From the shell (P001): 10401 CH-1301, 10402 CH-1302, 10403 CH-1303,
@@ -172,8 +174,9 @@ reason and a Retry: adding a prospect (140601, CH-14001), saving changes
 (140602, CH-14002), a stage change (140603, CH-14003), deleting (140604,
 CH-14004), uploading a document (140605, CH-14005), removing one (140606,
 CH-14006) and opening one (140607, CH-14007). A refused or thrown write is a
-sentence in the coach's words, never a status code. The list that does not load
-is a notice with Try again (140608, CH-14201), never the empty state; a
+sentence in the coach's words, never a status code. The list that does not load,
+or whose team could not be looked up, is a notice with Try again (140608,
+CH-14201), never the empty state or the no-team page; a
 prospect's documents that do not load are a notice inside the Documents section,
 and the rest of the prospect still works (140609, CH-14202). A section that
 crashes while drawing is contained and reported with its own Try again (140610,
@@ -188,7 +191,7 @@ CH-14203). The shell's frame errors apply too (10603 to 10606).
 | 140605 | CH-14005 | `UPLOADING_A_DOCUMENT_FAILS` | Uploading a document fails (not because Storage turned the file itself down: that is CH-14107 or CH-14108) |
 | 140606 | CH-14006 | `REMOVING_A_DOCUMENT_FAILS` | Removing a document fails |
 | 140607 | CH-14007 | `OPENING_A_DOCUMENT_FAILS` | Opening a document fails |
-| 140608 | CH-14201 | `THE_PROSPECT_LIST_DOESNT_LOAD` | The prospect list doesn't load |
+| 140608 | CH-14201 | `THE_PROSPECT_LIST_DOESNT_LOAD` | The prospect list doesn't load, or the coach's team could not be looked up (the team lookup or the coach read failed: never "no team") |
 | 140609 | CH-14202 | `A_PROSPECTS_DOCUMENTS_DONT_LOAD` | A prospect's documents don't load |
 | 140610 | CH-14203 | `A_SECTION_CRASHES_WHILE_DRAWING` | A section crashes while drawing |
 
@@ -196,7 +199,7 @@ From the shell (P001): 10601 CH-1001, 10602 CH-1201, 10603 CH-1202,
 10604 CH-1203, 10605 CH-1204, 10606 CH-1205, 10607 CH-1206, 10609 CH-1208,
 10610 CH-1002, 10611 CH-1003, 10612 CH-1209, 10613 CH-1210, 10614 CH-1211,
 10615 CH-1270, 10616 CH-1271, 10617 CH-1004, 10618 CH-1005, 10619 CH-1006,
-10620 CH-1955, 10690 CH-1290.
+10620 CH-1955, 10621 CH-1212, 10690 CH-1290.
 
 ## 07 — Network / offline
 

@@ -128,6 +128,8 @@ Scheduled publish (RULES F6, 2 Dec 2026; migration `20261201100000`, held):
 | 170610 | CH-17020 | `SETTING_CHANGING_OR_CANCELLING_A_SCHEDULED_PUBLISH` | Setting, changing or cancelling a scheduled publish fails (RULES F6) |
 | 170611 | CH-17206 | `A_SCHEDULED_PUBLISH_DIDNT_GO_OUT` | A scheduled publish didn't go out (RULES F6) |
 | 170612 | CH-17010 | `MARKING_OWN_WORK_OR_A_MAKE_UP` | Marking own work or a make-up done fails |
+| 170613 | CH-17215 | `A_PLAYERS_MAKE_UPS_DONT_LOAD_ON` | A player's make-ups don't load on Practice home (the read failed; missing Practice tables are not this) |
+| 170614 | CH-17216 | `A_PLANS_MAKE_UPS_DONT_LOAD_ON` | A plan's make-ups don't load on the coach's plan page (the read failed; missing Practice tables are not this) |
 
 ## 07 — Network / offline
 
@@ -270,10 +272,14 @@ Rules F3 and F4, what each side sees:
   still mark it after.
 - Coach plan page: "Make-up", or "Make-ups 1 of 3 done", opens the make-ups
   made from this plan (Done, Not done, Overdue) and a player and due date to
-  send a new one.
+  send a new one. When the make-ups' read fails, the button
+  reads "Make-ups" and the sheet says they didn't load, with Try again
+  (CH-17216); a new one can still be sent. It never reads as none.
 - Player Practice home: a card per make-up, "Make-up · due Fri", with its
   blocks and Mark done; a done one stays until its due day passes. A make-up
-  has no page of its own.
+  has no page of its own. When the read fails, "Make-ups" says they
+  didn't load, with Try again (CH-17215), never no section as if there were
+  none. Missing Practice tables still draw no section.
 
 ## 14 — Retry / recovery
 

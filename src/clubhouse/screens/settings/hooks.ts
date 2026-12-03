@@ -179,6 +179,13 @@ export function useRouting(initial: { prefs: PrefsByCategory; quiet: boolean }, 
 export function useCoachHelmPower(initial: ChCoachHelmSettings, writes: ChSettingsWrites) {
   const [coach, setCoach] = useState(initial.coach);
   const [team, setTeam] = useState(initial.team);
+  // A later server read (Try again on CH-8217, or any router.refresh) can bring the team switch a screen without one never
+  // had: take it. A switch already on screen keeps its own position, which may be a save still on its way.
+  const [teamRead, setTeamRead] = useState(initial.team);
+  if (initial.team !== teamRead) {
+    setTeamRead(initial.team);
+    if (team === null && initial.team) setTeam(initial.team);
+  }
   const save = useInstantSave('coachhelm');
   const setC = (patch: Partial<ChCoachHelmSettings['coach']>, failed: string) => {
     // Only the switch that failed goes back; another one flipped meanwhile keeps its position (81302).

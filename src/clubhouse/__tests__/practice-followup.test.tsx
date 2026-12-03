@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ChPlanFollowUp } from '../data/practice-followup';
+import { loadMyMakeups, loadPlanFollowUp, type ChPlanFollowUp } from '../data/practice-followup';
 import { MakeupCards } from '../screens/practice/MakeupCard';
 import { OwnWorkCheck } from '../screens/practice/OwnWorkCheck';
 import { PlanFollowUp } from '../screens/practice/PlanFollowUp';
@@ -9,7 +9,12 @@ const done = vi.fn();
 const complete = vi.fn();
 const create = vi.fn();
 const toast = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
+const logServer = vi.hoisted(() => vi.fn());
+vi.mock('../lib/track-server', () => ({ chLogServer: logServer }));
+const tables = vi.hoisted(() => ({ current: {} as import('./supabase-fake').ChFakeTables }));
+vi.mock('@/lib/supabase/server', async () => (await import('./supabase-fake')).fakeServer(tables));
 vi.mock('@/app/golf/actions/practice-makeups', () => ({
   setOwnWorkDone: (...a: unknown[]) => done(...a),
   completePracticeMakeup: (...a: unknown[]) => complete(...a),
@@ -30,6 +35,8 @@ beforeEach(() => {
   complete.mockReset();
   create.mockReset();
   toast.mockReset();
+  refresh.mockReset();
+  logServer.mockReset();
 });
 
 describe('OwnWorkCheck (RULES F3)', () => {
@@ -86,6 +93,27 @@ describe('PlanFollowUp (RULES F3, F4)', () => {
     await waitFor(() => expect(screen.getByText('Pick a due date.')).toBeTruthy());
     expect(create).not.toHaveBeenCalled();
   });
+
+  it('CH-17216 make-ups that didn’t load are never "no make-ups": the sheet says so with Try again, and a new one can still be sent', async () => {
+    render(<PlanFollowUp data={{ ...data, makeups: [], makeupsError: true }} />);
+    expect(screen.queryByRole('button', { name: 'Make-up' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Make-ups' }));
+    const notice = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-ch-code="CH-17216"]');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(notice.textContent).toMatch(/The make-ups from this plan didn’t load.*You can still send one/);
+    fireEvent.click(within(notice).getByRole('button', { name: 'Try again' }));
+    expect(refresh).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Send make-up' })).toBeTruthy();
+  });
+
+  it('CH-17216 a plan with truly no make-ups offers one, with no notice', () => {
+    render(<PlanFollowUp data={{ ...data, makeups: [] }} open="makeup" />);
+    expect(screen.getByRole('button', { name: 'Make-up' })).toBeTruthy();
+    expect(document.querySelector('[data-ch-code="CH-17216"]')).toBeNull();
+  });
 });
 
 describe('MakeupCards (RULES F4)', () => {
@@ -105,5 +133,56 @@ describe('MakeupCards (RULES F4)', () => {
     expect(screen.getByText('Overdue')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Mark done' }));
     await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ code: 'CH-17010' })));
+  });
+
+  it('CH-17215 make-ups that didn’t load say so under Make-ups with Try again, never leave the section off', () => {
+    render(<MakeupCards items={null} />);
+    const notice = document.querySelector<HTMLElement>('[data-ch-code="CH-17215"]')!;
+    expect(notice.textContent).toMatch(/Your make-ups didn’t load/);
+    expect(screen.getByRole('heading', { name: 'Make-ups' })).toBeTruthy();
+    fireEvent.click(within(notice).getByRole('button', { name: 'Try again' }));
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it('CH-17215 no make-ups at all draws nothing', () => {
+    const { container } = render(<MakeupCards items={[]} />);
+    expect(container.innerHTML).toBe('');
+  });
+});
+
+describe('make-up reads (CH-17215, CH-17216)', () => {
+  const PLAN = { id: 'pl', team_id: 't1', kind: 'event', status: 'published', event_id: 'e1', published_version: 2 };
+  const isMakeupRead = (filters: Array<[string, unknown[]]>) => filters.some(([k, a]) => k === 'eq' && a[0] === 'kind' && a[1] === 'makeup');
+  const planWith = (makeups: { data?: unknown; error?: unknown }) => {
+    tables.current = {
+      golf_practice_plans: (filters) => (isMakeupRead(filters) ? makeups : { data: PLAN }),
+      golf_events: { data: { start_time: '2026-12-01T20:00:00Z' } },
+      golf_practice_plan_versions: { data: { body: null } },
+    };
+  };
+
+  it('a player’s make-ups that fail to read are null (didn’t load) and logged; none, or Practice not set up, are an empty list', async () => {
+    tables.current = { 'rpc:golf_practice_my_makeups': { error: { code: 'XX000', message: 'boom' } } };
+    expect(await loadMyMakeups('t1', 'p1')).toBeNull();
+    expect(logServer).toHaveBeenCalledWith('practice.makeups', 'my make-ups', expect.anything(), 'practice_plans');
+    logServer.mockReset();
+    tables.current = { 'rpc:golf_practice_my_makeups': { data: [] } };
+    expect(await loadMyMakeups('t1', 'p1')).toEqual([]);
+    // No answer is the function not there (PGRST202): Practice isn't set up, which is none, not a failure.
+    tables.current = {};
+    expect(await loadMyMakeups('t1', 'p1')).toEqual([]);
+    expect(logServer).not.toHaveBeenCalledWith('practice.makeups', 'my make-ups', expect.anything(), 'practice_plans');
+  });
+
+  it('a coach’s make-ups that fail to read carry makeupsError, never an empty list that reads as none', async () => {
+    planWith({ error: { code: 'XX000', message: 'boom' } });
+    const failed = await loadPlanFollowUp('pl');
+    expect(failed?.makeupsError).toBe(true);
+    expect(failed?.makeups).toEqual([]);
+    expect(logServer).toHaveBeenCalledWith('practice.followup', 'make-ups', expect.anything(), 'practice_plans');
+    planWith({ data: [] });
+    const none = await loadPlanFollowUp('pl');
+    expect(none?.makeupsError).toBeUndefined();
+    expect(none?.makeups).toEqual([]);
   });
 });

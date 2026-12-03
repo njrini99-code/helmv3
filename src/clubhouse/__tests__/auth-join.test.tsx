@@ -22,7 +22,7 @@ import type { GateWrites } from '../screens/auth/gate-writes';
 import { JoinCode } from '../screens/auth/JoinCode';
 import { codeFromEntry, joinCodeProblem } from '../screens/auth/join-state';
 import { classLabel, joinFailure, teamPlace } from '../screens/auth/join-team-state';
-import { JoinInvalid, JoinTeam, type JoinTeamData } from '../screens/auth/JoinTeam';
+import { JoinInvalid, JoinTeam, JoinUnchecked, type JoinTeamData } from '../screens/auth/JoinTeam';
 
 beforeEach(() => {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false, onchange: null }));
@@ -220,5 +220,17 @@ describe('/golf/join/[code]', () => {
     expect(screen.getByRole('heading', { name: 'That code doesn’t match a team' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try another code' }));
     expect(router.push).toHaveBeenCalledWith('/golf/join');
+  });
+
+  it('CH-15291 a code that could not be checked says so with Try again, never that the code is wrong', async () => {
+    const user = userEvent.setup();
+    render(<JoinUnchecked />);
+    expect(document.querySelector('[data-ch-code="CH-15291"]')).not.toBeNull();
+    expect(screen.getByRole('heading', { name: 'We couldn’t check that code' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Your code may be fine. Nothing was joined. Try again in a moment.');
+    expect(screen.queryByText('That code doesn’t match a team')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Try another code' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(router.refresh).toHaveBeenCalledTimes(1);
   });
 });

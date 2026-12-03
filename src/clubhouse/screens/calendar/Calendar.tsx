@@ -936,6 +936,7 @@ function CalendarBody({
     data.busyError && 'your busy time',
     data.classesError && (coach ? 'class schedules' : 'your classes'),
     data.rsvpError && 'replies',
+    data.tripsError && 'trips',
   ].filter((part): part is string => !!part);
   const covered = failedParts.length > 1;
 
@@ -1071,6 +1072,9 @@ function CalendarBody({
           body={coach ? 'Team events are complete, but class overlaps may be missing. Try again.' : 'Team events are complete. Try again.'}
           onRetry={refresh}
         />
+      )}
+      {data.tripsError && !covered && (
+        <InlineNotice code="CH-6214" title="Trips didn’t load." body="Team events are complete, but a trip with no event of its own isn’t shown. Try again." onRetry={refresh} />
       )}
 
     </>

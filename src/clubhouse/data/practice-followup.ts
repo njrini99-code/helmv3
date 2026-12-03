@@ -55,6 +55,8 @@ export interface ChPlanFollowUp {
   planId: string;
   ownWork: { done: number; of: number; notDone: Array<{ name: string; done: number; of: number; overdue: boolean }> } | null;
   makeups: ChMakeupRow[];
+  /** The make-ups read failed (a missing table is not this): `makeups` is unknown, not none (CH-17216). */
+  makeupsError?: boolean;
   players: Array<{ id: string; name: string }>;
   /** The due date's bounds, in the team's zone (the database refuses outside them). */
   today: string;
@@ -102,12 +104,15 @@ export async function loadPlanFollowUp(planId: string): Promise<ChPlanFollowUp |
     const r = ownWorkRollUp(liveLines, (marks.data ?? []) as Array<{ player_id: string; block_id: string }>, start ? isPracticeDayOver(new Date(start), zone) : false);
     if (r.of > 0) ownWork = { done: r.done, of: r.of, notDone: r.notDone.map((p) => ({ name: name(p.playerId), done: p.done, of: p.of, overdue: p.state === 'overdue' })) };
   }
-  if (makeups.error) chLogServer('practice.followup', 'make-ups', makeups.error, 'practice_plans');
+  // A failed read is unknown, never "no make-ups" (CH-17216); missing Practice tables are the feature not there yet.
+  const makeupsError = !!makeups.error && !isPracticeMissing(makeups.error.code);
+  if (makeupsError) chLogServer('practice.followup', 'make-ups', makeups.error, 'practice_plans');
   const rows = makeups.error ? [] : ((makeups.data ?? []) as Array<{ id: string; for_player_id: string; due_on: string; completed_at: string | null }>);
   const now = Date.now();
   return {
     planId: plan.id,
     ownWork,
+    ...(makeupsError ? { makeupsError: true } : {}),
     makeups: rows.map((m) => ({ id: m.id, name: name(m.for_player_id), due: dueWords(m.due_on, zone, now), state: m.completed_at ? 'done' : isMakeupOverdue({ dueOn: m.due_on, completedAt: null }, zone, now) ? 'overdue' : 'open' })),
     players: (live?.players ?? []).map((id) => ({ id, name: name(id) })).sort((a, b) => a.name.localeCompare(b.name)),
     today: localDay(now, zone),
@@ -132,13 +137,17 @@ const MAKEUPS_MAX = 20;
 /**
  * The player's make-ups for Practice home: every open one, and done ones until their due day passes. Every open card gets its
  * blocks: the card is the make-up's only surface, so one without them (a fourth, when only three were read) left the player a
- * title and Mark done with nothing to do (Codex review, Dec 2026).
+ * title and Mark done with nothing to do (Codex review, Dec 2026). null: the read failed, so the home says the make-ups didn't
+ * load (CH-17215) rather than show none. Missing Practice tables are none.
  */
-export async function loadMyMakeups(teamId: string, playerId: string): Promise<ChMyMakeup[]> {
+export async function loadMyMakeups(teamId: string, playerId: string): Promise<ChMyMakeup[] | null> {
   const sb = await createClient();
   const [{ data, error }, zone] = await Promise.all([practiceRpc(sb, 'golf_practice_my_makeups', { p_team: teamId }), loadTeamZone(sb, teamId, 'practice.makeups')]);
-  // A failed read is logged and shows no make-up card: the list is additive on the player's own home and gates nothing.
-  if (error && !isPracticeMissing(error.code)) chLogServer('practice.makeups', 'my make-ups', error, 'practice_plans');
+  if (error) {
+    if (isPracticeMissing(error.code)) return [];
+    chLogServer('practice.makeups', 'my make-ups', error, 'practice_plans');
+    return null;
+  }
   if (!data) return [];
   const now = Date.now();
   const today = localDay(now, zone);
