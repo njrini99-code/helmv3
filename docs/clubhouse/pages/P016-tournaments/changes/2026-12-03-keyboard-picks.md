@@ -5,7 +5,7 @@
 ```text
 Design package: /Users/ricknini/helm-audit-runs/2026-12-03-design-options/input-keyboards.json (KB-2, KB-3, option A; owner picks)
 PR/commit:      agent/keyboard-picks (stacks on #2755)
-Contract IDs:   CH-16070, CH-16581 (copy); none new
+Contract IDs:   CH-16581 (copy: the Leave question names the kept draft); none new
 Actions:        none
 Data impact:    none (drafts live on the device only)
 Held items:     none

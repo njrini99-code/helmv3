@@ -113,6 +113,32 @@ describe('New event · drafts (KB-4)', () => {
     expect(JSON.parse(localStorage.getItem(drafts()[0]!)!).value.title).toBe('Travel day');
   });
 
+  it('the Calendar keeps the editor mounted: closing and reopening New event offers the draft and keeps it intact', async () => {
+    const u = user();
+    const tree = (seed: EditorSeed | null) => (
+      <LazyMotion features={domAnimation}>
+        <ToastProvider>
+          <ClubhouseMarker {...{ role: 'coach' as const }} userId="coach-1">
+            <EventEditor seed={seed} onClose={vi.fn()} onSaved={vi.fn()} events={[]} people={PEOPLE as never} teamId="team-1" timezone="America/New_York" today="2026-11-16" nowHour={9} />
+          </ClubhouseMarker>
+        </ToastProvider>
+      </LazyMotion>
+    );
+    const view = render(tree({ event: null }));
+    const dialog = () => screen.getAllByRole('dialog').find((d) => d.hasAttribute('open')) as HTMLElement;
+    await u.type(within(dialog()).getByRole('textbox', { name: 'Event title' }), 'Short game');
+    const stored = () => JSON.parse(localStorage.getItem(drafts()[0]!)!).value.title;
+    expect(stored()).toBe('Short game');
+    view.rerender(tree(null));
+    await act(async () => vi.runOnlyPendingTimers());
+    view.rerender(tree({ event: null }));
+    await act(async () => vi.runOnlyPendingTimers());
+    expect(within(dialog()).getByRole('region', { name: 'Pick up your draft?' })).toBeTruthy();
+    expect(stored()).toBe('Short game');
+    await u.click(within(dialog()).getByRole('button', { name: 'Use draft' }));
+    expect((within(dialog()).getByRole('textbox', { name: 'Event title' }) as HTMLInputElement).value).toBe('Short game');
+  });
+
   it('is never kept for an edit of a saved event, nor offered to another coach', async () => {
     const u = user();
     const first = show();

@@ -139,7 +139,7 @@ sync` mints its Bridge ID.
 | CH-16560 | Lock the lineup, from the lineup builder | "Lock the lineup?" + "3 of 5 spots are set. Once it is locked, a change is a substitution made round by round. This can’t be undone from here." Keep editing / Lock lineup. A change on screen is saved first | `LineupBuilder` (`Modal`) | tournaments-lineup.test › CH-16560 |
 | CH-16570 | Finish the round, from the live round | "Finish round 2?" + "Scores can still be corrected after this. The round counts as final and the next one can start." Keep playing / Finish round (felt: warning) | `LivePage` (`Modal`) | tournaments-live.test › CH-16570 |
 | CH-16580 | Import results: Start over once choices are made on the check step | “Start over?” + “The choices you made on this file are let go, and nothing is saved.” Keep checking / Start over (the ask is felt as a warning; the yes is silent) | `ImportResults` (`Modal`) | tournaments-import.test › CH-16580 |
-| CH-16581 | Enter holes: closing with holes typed and not saved | “Leave without saving?” + “The holes you typed for 3 players aren’t saved.” Keep typing / Leave | `HoleEntry` (`Modal`) | tournaments-import.test › CH-16581 |
+| CH-16581 | Enter holes: closing with holes typed and not saved | “Leave without saving?” + “The holes you typed for 3 players aren’t saved.” (+ “A draft stays on this device until you start over.” while a draft is kept, KB-3) Keep typing / Leave | `HoleEntry` (`Modal`) | tournaments-import.test › CH-16581 |
 
 ## 166xx Motion
 
