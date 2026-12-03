@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const logServer = vi.hoisted(() => vi.fn());
 vi.mock('../lib/track-server', () => ({ chLogServer: logServer }));
@@ -249,7 +249,14 @@ describe('Coach Home · 20104 what’s waiting on the coach (spec B §2)', () =>
     golf_announcement_recipients: { data: [] },
     golf_announcement_acknowledgements: { data: [{ announcement_id: 'n1', player_id: 'p1' }] },
   });
+  // The queue's clock is `at`, and so is the task rule's (it reads the system date): t1 is overdue on 1 Oct and t2, due 1 Dec,
+  // is not, whatever day the suite runs (it read 2 overdue once 1 Dec 2026 had passed).
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(at);
+  });
   afterEach(() => {
+    vi.useRealTimers();
     announcements.current = async () => ({ success: true, data: [] });
     logServer.mockClear();
   });

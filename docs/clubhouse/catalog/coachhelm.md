@@ -117,7 +117,7 @@ restoring it) are inside the action, so a toast's Retry completes them.
 | CH-13017 | CoachHelm reads: Wrong (with its reason) on the analyst's card fails | The read is back; "Couldn’t mark Eli’s read as wrong" + "The read is still up. Try again." + Retry (same id and reason); the reason stays in the sheet. Mark as wrong is off until a reason is typed. Done: "You marked this read of Eli wrong: {reason}. …" (no toast) | `AnalystReadCard`, `useAction('coachhelm.reads.mark')` → `markCoachHelmRead` | analyst-read-actions.test › CH-13017 |
 | CH-13050 | Ask: An action CoachHelm proposed fails after Confirm | A toast "Create focus area, not completed" with the reason; the card becomes the failed receipt | `Thread` (the receipt stream) | coachhelm-thread-ui.test › CH-13050 |
 | CH-13080 | Practice: three saves in a row failed (the design's CH-17001) | "Couldn't save · Try again" beside the title | `useAutosave` | practice-screens |
-| CH-13081 | Practice: publish went through | Publish first confirms: three facts (When, Tells, Files to), "You get 8 seconds to undo before anyone is told.", then the one press under them ("Publish to 11 people"; "Republish" with What changed and Tell players). Then an 8 second hold with Undo, and "Published" and who was told. A refusal reopens the confirm with the reason and nothing was sent | `Builder` | practice-screens |
+| CH-13081 | Practice: publish went through | Publish first confirms: three facts (When, Tells, Files to), "You get 8 seconds to undo before anyone is told.", then the one press under them, counting the players told ("Publish to 9 players"; coaches are not told, RULES R11; "Republish" with What changed and Tell players). Then an 8 second hold with Undo, and "Published" and who was told. A refusal reopens the confirm with the reason and nothing was sent | `Builder` | practice-screens |
 | CH-13082 | Practice: Delete draft refused | "Couldn't delete the plan" | `Builder` | practice-screens |
 | CH-13083 | Practice: a new drill saved | "Saved to your drill bank", and it lands in the slot | `Builder`, `NewDrillSheet` | practice-screens |
 | CH-13084 | Practice: offline while editing | "Offline · changes kept on this device"; saved on reconnect | `useAutosave` | practice-screens |
@@ -228,9 +228,10 @@ in place.
 
 | # | When | They see | How | Test |
 | --- | --- | --- | --- | --- |
-| CH-13580 | Practice: another coach saved first, or started this practice's plan | "Another coach changed this plan." Load latest; nothing is overwritten | `Builder`, `NewPlanSheet` | practice-screens |
+| CH-13580 | Practice: another coach saved first, or started this practice's plan | "Another coach changed this plan." (or "Coach Lin saved changes.") and "Your changes are kept to re-apply." Load latest; nothing is overwritten, and the builder then offers Re-apply my changes (RULES R14) | `Builder`, `NewPlanSheet` | practice-screens |
 | CH-13581 | Practice: a block deleted | "Deleted Warm-up" with Undo; it goes back at its place | `Builder` | practice-screens |
 | CH-13582 | Practice: Split evenly | How many groups; replacing groups says so | `Builder` | practice-screens |
+| CH-13583 | Practice: a group removed | "Group C removed" with Undo, no confirm; its players wait in Unassigned, and Undo puts the group back at its place with its name and players | `Builder` | practice-screens |
 
 ## 136xx Motion
 

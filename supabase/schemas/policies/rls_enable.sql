@@ -636,3 +636,7 @@ ALTER TABLE "public"."clubhouse_session_events" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."clubhouse_sessions" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "public"."clubhouse_signal_hourly" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE "public"."golf_practice_plan_line_done" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE "public"."golf_practice_drill_results" ENABLE ROW LEVEL SECURITY;

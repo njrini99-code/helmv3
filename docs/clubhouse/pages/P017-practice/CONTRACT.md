@@ -54,6 +54,17 @@ Status: DEFINED
 - 130503 (CH-13181): an all-day practice in New plan (the design's validation
   codes that have no row are in PAGE.md)
 
+Rules from `RULES.md` (1 Dec 2026), enforced by `validatePlan`:
+
+- R7, groups always cover stations. With a Stations block in the plan, each of these holds the publish as an error: no groups at
+  all (CH-17104), a group with no players (CH-17104), a plan player in no group (CH-17105, an error here, a warning in a plan with
+  no Stations block), and a group left out of a Stations block's rotation (CH-17103). This replaces the narrower "no groups in
+  the block" check.
+- CH-17116 is "Add a block to publish" (an empty plan) and stays an error. Time past the end is CH-17106 and was already a warning.
+- R9, Publish needs a clean save: it waits for a pending save, refuses while the last save failed, is offline or stale, and one
+  press starts one 10 second hold (a second press is ignored).
+- R11, the confirm counts the players told ("Publish to 9 players"). Coaches are not notified, so they are not counted.
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 170501 | CH-17101 | `A_GROUP_IS_AT_TWO_STATIONS_IN` | A group is at two stations in one turn |
@@ -84,6 +95,25 @@ Named from P013's block:
 - 130607 (CH-13204): a section crashes while drawing (Practice's boundaries
   are `practice.*`)
 
+Scheduled publish (RULES F6, 2 Dec 2026; migration `20261201100000`, held):
+
+- The publish confirm has a small "Publish at…" beside Publish: Night before or Practice day, and a time, in the team's zone
+  (`golf_team_settings.timezone`). It opens on 8:00 PM the night before, or on the time already set. It is held whenever Publish
+  is held (R9), and hidden until the plan row carries `publish_at` (the migration is applied).
+- `schedulePracticePublish` / `cancelScheduledPublish` (`practice-schedule.ts`) read the day and time in the team's zone and call
+  `golf_practice_plan_set_publish_at`, which only the team's coaches may run. It refuses a time not in the future, or at or after the
+  practice's start ("Pick a time before practice starts."), a cancelled or all-day practice, and a published plan with no edits. Setting
+  a time does not change the plan's version. A refusal is CH-17020, in the option's own words; a cancel that fails says the publish
+  still goes.
+- While a time is set the plan bar says "Publishes Tue 8:00 PM" with Cancel.
+- At that minute `/api/cron/practice-scheduled-publish` publishes the saved draft through the coach's own publish
+  (`runPracticePublish`, `src/lib/golf/practice-publish-core.ts`): the same `validatePlan`, the same notices to the same players.
+  The version records the coach who set the time as its publisher (R19).
+- If it can't publish (a problem in the plan, a cancelled practice, a coach who left the team, or 30 minutes of failures with no
+  reason), the schedule is cleared and the coach who set it is told once by push and bell: "Wednesday's plan didn't publish", with
+  the reason. A plan saved after the cron read it waits for the next minute.
+- Any publish clears the schedule: publishing by hand first, Run's shift, Discard edits and the scheduled publish itself.
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 170601 | CH-17001 | `A_PLAN_SAVE_FAILS` | A plan save fails |
@@ -95,6 +125,9 @@ Named from P013's block:
 | 170607 | CH-17009 | `CREATING_A_MAKE_UP_FAILS` | Creating a make-up fails |
 | 170608 | CH-17014 | `THE_PLAN_CARD_DOES_NOT_POST_TO` | The plan card does not post to team chat after a publish |
 | 170609 | CH-17201 | `A_PLAN_CANNOT_BE_READ` | A plan cannot be read |
+| 170610 | CH-17020 | `SETTING_CHANGING_OR_CANCELLING_A_SCHEDULED_PUBLISH` | Setting, changing or cancelling a scheduled publish fails (RULES F6) |
+| 170611 | CH-17206 | `A_SCHEDULED_PUBLISH_DIDNT_GO_OUT` | A scheduled publish didn't go out (RULES F6) |
+| 170612 | CH-17010 | `MARKING_OWN_WORK_OR_A_MAKE_UP` | Marking own work or a make-up done fails |
 
 ## 07 — Network / offline
 
@@ -114,6 +147,43 @@ Status: DEFINED
 A player on a coach address is redirected (PAGE.md, Addresses); no catalog row
 names it yet.
 
+Scored drills (RULES.md F5, 1 Dec 2026, kept simple by the owner; held migration `20261201140000`):
+
+- A team drill may carry a score format: makes out of N (1 to 100) or points, with an optional best note. The drill page's
+  Scoring sets it ("Score this drill" / Change) and lists the team's recent results, newest first. Library drills stay unscored.
+- A coach enters any active player's score in Run, for the block under way (team drill or station drill). A player enters
+  only their own, on their plan's "Your practice", while the plan is live and the practice is not cancelled. Entering again
+  replaces the score; a player never replaces one their coach entered ("Your coach already entered this score."). Only a coach
+  clears one.
+- A player reads only their own results ("Only you and your coaches see your scores.", their last five per drill). There is no
+  leaderboard, no trend and no team median. The database holds this (`golf_practice_drill_results` RLS, pgTAP
+  `golf_practice_drill_results.sql`), not only the app.
+- Results are practice only: they never feed round stats, strokes gained or anything recruiting-facing.
+- Refusals use the existing codes: a value out of range or a refused entry is CH-17112, a failed save CH-17006. With the
+  migration not applied, scoring reads answer nothing and every page draws without it.
+
+Rules F3 and F4 (`RULES.md`, 1 Dec 2026), own-work completion and make-ups
+(`practice-makeups.ts`, migration `20261201100500`):
+
+- A player marks only their own Own work lines, only in the plan's live
+  version, only while its practice stands (not cancelled, not taken down).
+  `golf_practice_line_done_set` is the only write; the table
+  `golf_practice_plan_line_done` has no INSERT, UPDATE or DELETE grant. A coach
+  cannot mark a player's work.
+- Coaches of the team read every mark; a player reads only their own. Nobody
+  reads another player's lines or marks.
+- A make-up is made by a coach of the source plan's team, from its live
+  version, for one player on that plan, due from today to 60 days out in the
+  team's zone. Its body names that player only (`buildMakeupBody`): their
+  team blocks, their group's stations, a Course block they were in, and their
+  own Own work line. It is published at once and that player alone is told,
+  through the publish fan-out, linking to their Practice.
+- A player reads their make-ups through `golf_practice_my_makeups` and its
+  blocks through `golf_practice_plan_player_view` (PR #2710), never the
+  versions table. They, or a coach, mark it done
+  (`golf_practice_makeup_complete`).
+- Every action refuses with nobody signed in, before any read.
+
 From the shell (P001): 10801 CLUBHOUSE_GATE, 10802 ROLE_SCOPED_NAV,
 10803 TEAM_SWITCH_IS_A_HEAD_COACHS, 10804 CH-1911.
 
@@ -129,6 +199,20 @@ Status: DEFINED
 
 The plan's two warnings, from `validatePlan` (`src/lib/coachhelm/v3/practice-plan/model.ts`): they show on the plan and never hold a publish.
 
+R10 (1 Dec 2026): CH-17106 is also given per block, naming each block that ends past the practice ("Rotation runs past 5:00."), and
+the builder marks those rows "Past 5:00". Review offers "Extend the practice to 5:10" (the plan's end rounded up to 5 minutes),
+which moves the event's end through the calendar's own `updateGolfEvent`; a new end past midnight is left to the calendar.
+
+R15 (1 Dec 2026), the practice shortened after publish: when the event now ends before the live version does, and earlier than the
+end the version was published against (`body.eventEnd`; a version without one counts as shortened), the coach's plan page says
+"This plan now runs N past the practice". Trim the last blocks shortens the draft from the last block back (5-minute steps, never
+under 5 minutes, a Stations block by its turn, never removing a block); Extend to X moves the event's end through `updateGolfEvent`.
+Neither republishes. `shortenedOverrun` and `trimToFit` in `src/lib/coachhelm/v3/practice-plan/lifecycle.ts`.
+
+R18 (1 Dec 2026), roster changes: the coach's page names active players who are not in the plan, and plan players in no group while
+the plan has Stations ("2 players aren't in this plan"). Add puts them in the draft, each in the group with the fewest players (the
+earlier group on a tie), newcomers ordered by last name, first name, id; the coach then republishes (`rosterGaps`, `addToPlan`).
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 171001 | CH-17105 | `A_PLAYER_IS_IN_NO_GROUP` | A player is in no group |
@@ -141,6 +225,19 @@ Status: DEFINED
 - 131101 (CH-13580): another coach saved first (stale save)
 - 131102 (CH-13581): a block deleted, with Undo
 - 131103 (CH-13582): Split evenly replacing groups
+- 131104 (CH-13583): a group removed, with Undo and no confirm (owner, 2 Dec 2026)
+
+Rules from `RULES.md` (1 Dec 2026):
+
+- R16, a published plan is taken down before it is deleted. `deletePracticePlan` refuses a published plan ("This plan is
+  published. Take it down first, then delete it."), deletes only a draft, and fails when no row was removed. Take down tells
+  players when "Tell players" is on (`takeDownPracticePlan` with `notify`).
+- R13, Discard edits: on a published plan with edits, the plan bar offers Discard edits. `discardPracticePlanEdits` saves the
+  live version's body (with its Own work lines) and title over the draft, then republishes it with no changes and
+  `p_notified = false`, which is what clears "Edits not published". Nobody is told.
+
+Archive a team drill is undone by Restore (no catalog row yet): an archived drill is listed under Archived on
+Drills, marked on its page, and keeps its name in every plan that names it (RULES R8, 1 Dec 2026).
 
 ## 12 — State preservation
 
@@ -148,11 +245,35 @@ Status: N/A — no Practice row is minted in this category yet; see PAGE.md,
 
 "Rows the catalog does not have yet", for behaviour that has tests and no code
 
+Behaviour without its own row yet (1 Dec 2026): the block sheet (CH-13895) holds a draft, and Cancel leaves the
+plan as it was; New plan (CH-13395) makes the practice and its plan together or nothing (`createPracticePlan`, RULES
+R2), so a failed Create leaves no empty practice. Proposed rows for the catalog: "Block sheet Cancel keeps the plan",
+"New plan made nothing" (no codes minted here).
+
 ## 13 — Optimistic UI
 
-Status: N/A — no Practice row is minted in this category yet; see PAGE.md,
+Status: DEFINED
 
-"Rows the catalog does not have yet", for behaviour that has tests and no code
+- 170612 (CH-17010): a player's Own work check (`OwnWorkCheck`) ticks at
+  once; if the save fails, it goes back and says so. Mark done on a make-up
+  says so the same way.
+
+Rules F3 and F4, what each side sees:
+
+- Player plan page: "Your own work", each own-work line with a check and
+  "1 of 2 done".
+- Coach plan page, beside Seen by on a published plan: "Own work 6 of 8 done"
+  (players with own work; done is every live line done), which opens who isn't
+  done, each Not done or Overdue. Overdue begins at the end of the practice
+  day in the team's zone (`golf_team_settings.timezone`), the next local
+  midnight, so a day the clocks change is 23 or 25 hours long. A player may
+  still mark it after.
+- Coach plan page: "Make-up", or "Make-ups 1 of 3 done", opens the make-ups
+  made from this plan (Done, Not done, Overdue) and a player and due date to
+  send a new one.
+- Player Practice home: a card per make-up, "Make-up · due Fri", with its
+  blocks and Mark done; a done one stays until its due day passes. A make-up
+  has no page of its own.
 
 ## 14 — Retry / recovery
 
@@ -165,6 +286,31 @@ Status: N/A — no Practice row is minted in this category yet; see PAGE.md,
 Status: DEFINED
 
 Another coach saved the plan first: the save is refused as stale and the builder offers Load latest (the screen row is P013's CH-13580, same copy).
+
+Rules from `RULES.md` and the audit of 1 Dec 2026:
+
+- R13, after a publish, edits are a draft on top of the live version. Players, Run and Print read the live version
+  (`golf_practice_plan_versions`, `is_live`); the coach's plan page and the builder read the draft. Run's Shift is held while
+  the plan has unpublished edits ("Publish or discard your edits to shift the rest of practice."), because a shift saves and
+  republishes the draft.
+- R12 (1 Dec 2026), drills are frozen at publish: `golf_practice_plan_publish` writes each drill's card (name, goal, setup, scoring,
+  levels, diagram) into the version body under `drills`, keyed `src:id`. Players, Print and Run read that card; a version without
+  `drills` falls back to the bank as it is now (Print and the coach only). The coach's page and the builder say "Drill updated since
+  publish" when the bank's card changed (`drillFace`) or was archived since; a drill the read could not see claims nothing.
+- Run's phases (1 Dec 2026): "Starts in N" from 2 hours before the start, the live block with the minutes left, and "Practice is
+  over" for 2 hours after the end, all from epochs (`runPhase`), so a practice across midnight is one practice. Times are in the
+  team's zone.
+- Print says which plan it prints (`printSource`): the published plan (what players have), a draft, or the coach's edits, marked Draft.
+- R14, a stale save names the coach who saved first when the server can read it (`golf_practice_plans.updated_by`), and keeps
+  this coach's changes in the tab. After Load latest the builder offers "Re-apply my changes" or "Discard them".
+- R19, the plan's state line says who published the live version: "Published by Coach Lin, Tue, Dec 1, 4:12 PM", from
+  `golf_practice_plan_versions.published_by` (an existing column; no migration).
+- Edits in the builder are kept in the tab (session storage) on every change, with the version they were made on, and the
+  pending save starts at once on `pagehide` or a hidden page. A copy made on an older version is never put over a newer plan.
+- The builder drops players who left the team on load, and every save drops them too, so a departed player can't lock the plan.
+- The publish's clock is the team's zone from `golf_team_settings` (`loadTeamZone`), as the rest of Practice reads it.
+- CoachHelm's reasoning for a block is coach-only (`why.note` in `coach_why`); a block's Note is what players read, and the
+  Note field says so. Drafts saved before the move have it lifted out of the note on the builder's load.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
