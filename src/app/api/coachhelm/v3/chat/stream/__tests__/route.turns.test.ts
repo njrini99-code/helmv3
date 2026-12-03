@@ -83,7 +83,7 @@ vi.mock('@/lib/coachhelm/v3/chat/context/screen-context', () => ({
 vi.mock('@/lib/coachhelm/v3/chat/player-allowance', () => ({
   readBucket: vi.fn(async () => 'ok'),
   recordPlayerSpend: vi.fn(async () => {}),
-  reservePlayerAllowance: vi.fn(async () => ({ bucket: 'plenty', reserved_micros: 25_000, week: '2026-11-09' })),
+  reservePlayerAllowance: vi.fn(async () => ({ allowed: true, bucket: 'plenty', reserved_micros: 25_000, week: '2026-11-09' })),
   settlePlayerSpend: vi.fn(async () => {}),
 }));
 vi.mock('@/lib/coachhelm/v3/chat/player-context', () => ({

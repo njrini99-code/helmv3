@@ -460,7 +460,10 @@ export function shapeField(raw: TourRawEvent, teamRounds: readonly ChTourTeamRou
   // Our own row alone (every event has one since 20261202130000) is no field: no "1st of 1".
   if (!raw.fieldTeams.some((ft) => !ft.is_us)) return null;
   const n = rounds.length;
-  const teamPar = rounds.reduce((sum, r) => sum + r.par, 0) * format.counting;
+  // A cancelled round counts for nobody: not in any team's total (an opponent's entered score stays in its column as a
+  // record) and not in the par the totals are read against.
+  const counts = (i: number) => !rounds[i]?.cancelled;
+  const teamPar = rounds.reduce((sum, r) => sum + (r.cancelled ? 0 : r.par), 0) * format.counting;
   const scores = (id: string) => raw.fieldScores.filter((s) => s.field_team_id === id);
   const rows = raw.fieldTeams.map((ft) => {
     const own = scores(ft.id);
@@ -468,9 +471,9 @@ export function shapeField(raw: TourRawEvent, teamRounds: readonly ChTourTeamRou
       if (ft.is_us) return teamRounds.find((tr) => tr.roundNumber === i + 1)?.total ?? null;
       return own.find((s) => s.round_number === i + 1)?.total ?? null;
     });
-    // A cancelled round counts for nobody, so it never holds a total open.
-    const complete = byRound.length > 0 && byRound.some((v) => v != null) && byRound.every((v, i) => v != null || !!rounds[i]?.cancelled);
-    const total = complete ? byRound.reduce<number>((a, b) => a + (b ?? 0), 0) : ft.is_us ? null : ft.final_total;
+    // A cancelled round counts for nobody, so it never holds a total open and never adds to one.
+    const complete = byRound.some((v, i) => v != null && counts(i)) && byRound.every((v, i) => v != null || !counts(i));
+    const total = complete ? byRound.reduce<number>((a, b, i) => a + (counts(i) ? (b ?? 0) : 0), 0) : ft.is_us ? null : ft.final_total;
     const enteredAt = own.map((s) => s.entered_at).sort().at(-1) ?? null;
     const thru = own.find((s) => s.round_number === n)?.thru ?? null;
     return { ft, byRound, total, enteredAt, thru };
@@ -496,6 +499,7 @@ export function shapeField(raw: TourRawEvent, teamRounds: readonly ChTourTeamRou
       toPar: r.total != null ? r.total - teamPar : null,
       place,
       placeN,
+      hostPlace: r.ft.final_place != null ? { n: r.ft.final_place, tied: r.ft.final_place_tied } : null,
       thru: r.thru,
       enteredAt: r.enteredAt,
       source: r.ft.is_us ? 'card' : 'coach',
