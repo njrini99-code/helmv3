@@ -181,9 +181,9 @@ describe('LiveRound', () => {
 
   it('changes a value in place with the wash when the team line moves (CH-16601), never on first paint', () => {
     const { rerender } = render(<LiveRound data={fx} load="ready" phone={false} />);
-    expect(document.querySelector('.ch-tour-changed')).toBeNull();
+    expect(document.querySelector('[data-changed]')).toBeNull();
     rerender(<LiveRound data={{ ...fx, team: { ...fx.team, toPar: (fx.team.toPar ?? 0) - 1 } }} load="ready" phone={false} />);
-    expect(document.querySelector('.ch-tour-live-team__v')).toHaveClass('ch-tour-changed');
+    expect(document.querySelector('.ch-tour-live-team__v')).toHaveAttribute('data-changed');
   });
 
   it('names the other rounds of the event and goes to one (R2)', () => {

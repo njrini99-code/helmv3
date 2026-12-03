@@ -38,6 +38,35 @@
   background-color: var(--ch-bg-selected);
   transition: none;
 }
+/* The same wash as a layer (TourWash; MO-10, MO-14): opacity on a layer under the cell, so a wash composites and never
+   repaints the cell's own background. It shows at once when `data-changed` is set, holds the reveal beat, then fades on it. */
+.ch-tour-wash {
+  position: relative;
+  isolation: isolate;
+}
+.ch-tour-wash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ch-bg-selected);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+}
+.ch-tour-wash[data-changed]::after {
+  opacity: 1;
+  transition: none;
+}
+/* Around a chip, whose own fill would hide a layer under it: the wash shows as a pill just outside it. */
+.ch-tour-wash--chip {
+  display: inline-flex;
+  border-radius: var(--ch-radius-full);
+}
+.ch-tour-wash--chip::after {
+  inset: calc(-1 * var(--ch-space-1)) calc(-1.5 * var(--ch-space-1));
+}
 
 /* A view's head, as the boards draw it (tour.css .tr-head): the eyebrow, the title and one line on the left, the view's
    actions on the right. Shared so every view's head lines up; a view adds its own actions inside .ch-tour-head__a. The

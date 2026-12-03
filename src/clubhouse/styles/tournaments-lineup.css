@@ -253,6 +253,24 @@
 .ch-tour-lu-r + .ch-tour-lu-r {
   box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-border-hairline);
 }
+/* MO-10 (motion 3 Dec 2026): the changed-wash on what a move changed (TourWash, the layer in tournaments.css). A spot's
+   wash sits inside the card's corners; a player's place and the alternate are washed just outside their own edges, since
+   the chip and the field that name them are opaque. */
+.ch-tour-lu-slot.ch-tour-wash::after {
+  inset: 2px 4px;
+  border-radius: var(--ch-radius-md);
+}
+.ch-tour-lu.is-phone .ch-tour-lu-slot.ch-tour-wash::after {
+  inset: 2px calc(-1 * var(--ch-space-2));
+}
+.ch-tour-lu-r__act.ch-tour-wash::after {
+  inset: calc(-1 * var(--ch-space-1)) calc(-1.5 * var(--ch-space-1));
+  border-radius: var(--ch-radius-full);
+}
+.ch-tour-lu-extra__row.ch-tour-wash::after {
+  inset: calc(-1 * var(--ch-space-1)) calc(-1 * var(--ch-space-2));
+  border-radius: var(--ch-radius-md);
+}
 .ch-tour-lu-slot__n {
   flex: none;
   width: 24px;

@@ -41,7 +41,7 @@ import { TourChip, TourCrumb, TourFailed, TourHead, TourLoading, TourMain, TourP
 import { useTourPaths } from './paths';
 import type { ChTourCandidate, ChTourLineupData, ChTourPlayer, LineupBuilderProps } from './types';
 import '../../styles/tournaments-lineup.css';
-import { useChangedWash } from './use-changed-wash';
+import { TourWash } from './TourWash';
 
 const TITLE_ID = 'ch-tour-lineup-title';
 const EMPTY = '';
@@ -161,24 +161,28 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
   const published = data.lineup.status === 'published' || data.lineup.status === 'scheduled';
   // Saved since the last publish (or changed on screen): players still see the published lineup until this goes out.
   const pending = dirty || !!data.lineup.unpublished;
-  const statusWashed = useChangedWash(data.lineup.status);
 
   const meta = (
     <div className="ch-tour-lu-meta">
       {/* L6 (motion audit 2026-12-03): a publish (or lock) lands on the status chip with the changed-wash. */}
-      <span className={'ch-tour-washable' + (statusWashed ? ' ch-tour-changed' : '')}>
+      <TourWash on={data.lineup.status} className="ch-tour-wash--chip">
         <TourChip tone={data.lineup.status === 'published' ? 'ok' : undefined}>{STATUS_WORDS[data.lineup.status]}</TourChip>
-      </span>
-      <TourChip>
-        <span className="ch-num">{set}</span> of <span className="ch-num">{of}</span> set
-      </TourChip>
+      </TourWash>
+      {/* MO-10 (motion 3 Dec 2026): a player placed or taken out lands on the count with the changed-wash. */}
+      <TourWash on={`${set}/${of}`} className="ch-tour-wash--chip">
+        <TourChip>
+          <span className="ch-num">{set}</span> of <span className="ch-num">{of}</span> set
+        </TourChip>
+      </TourWash>
       {data.lineup.locksAt && data.lineup.status !== 'locked' && <TourChip tone={overdue ? 'warn' : undefined}>Lock by {tourDayTime(data.lineup.locksAt)}</TourChip>}
       {editable && short && <TourChip tone="warn">{short}</TourChip>}
       {editable && published && data.lineup.unpublished && !dirty && <TourChip tone="warn">Saved changes aren’t published yet</TourChip>}
       {bSet && bSet.set > 0 && (
-        <TourChip>
-          B team <span className="ch-num">{bSet.set}</span> of <span className="ch-num">{bSet.of}</span>
-        </TourChip>
+        <TourWash on={`${bSet.set}/${bSet.of}`} className="ch-tour-wash--chip">
+          <TourChip>
+            B team <span className="ch-num">{bSet.set}</span> of <span className="ch-num">{bSet.of}</span>
+          </TourChip>
+        </TourWash>
       )}
       {data.rosterLimit && (
         <span data-ch-code={data.rosterLimit.over > 0 ? 'CH-16981' : undefined}>
@@ -222,9 +226,9 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
           Save draft
         </Button>
       ) : (
-        <span className="ch-tour-lu-bar__s">
+        <TourWash on={`${set}/${of}`} className="ch-tour-lu-bar__s">
           <span className="ch-num">{set}</span> of <span className="ch-num">{of}</span> set
-        </span>
+        </TourWash>
       )}
       <Button data-ctl="CTL-P016-058" variant="secondary" size="lg" leftIcon={Lock} disabled={busy || set === 0} onClick={() => setAsking(true)} aria={{ label: 'Lock lineup' }}>
         Lock
@@ -307,8 +311,9 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
               <Section id="ch-tour-lu-slots" title="Playing" meta={`${set} of ${of} spots set`}>
                 <SectionBoundary surface="tournaments.lineup.slots" label="Playing" code="CH-16294">
                   <ol className="ch-tour-lu-slots">
+                    {/* MO-10: each spot owns its wash (TourWash), so the spot a player took is the one washed; a swap washes both. */}
                     {draft.slots.map((id, i) => (
-                      <li key={i} className="ch-tour-lu-slot">
+                      <TourWash key={i} as="li" on={id} className="ch-tour-lu-slot">
                         <span className="ch-tour-lu-slot__n ch-num" aria-hidden="true">
                           {i + 1}
                         </span>
@@ -323,7 +328,7 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
                           {id && <Form candidate={stats.get(id)} />}
                         </div>
                         {editable && id && <IconButton data-ctl="CTL-P016-061" icon={X} label={`Take ${player(id)?.first ?? 'player'} out of spot ${i + 1}`} onClick={() => move(id, { kind: 'bench' })} />}
-                      </li>
+                      </TourWash>
                     ))}
                   </ol>
                 </SectionBoundary>
@@ -331,7 +336,7 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
               <Section id="ch-tour-lu-extra" title="Alternate and individuals" meta="The alternate is next in; individuals play for themselves and never count toward the team">
                 <SectionBoundary surface="tournaments.lineup.extra" label="Alternate and individuals" code="CH-16294">
                   <div className="ch-tour-lu-extra">
-                    <div className="ch-tour-lu-extra__row">
+                    <TourWash as="div" on={draft.alternate} className="ch-tour-lu-extra__row">
                       <span className="ch-tour-lu-lbl">Alternate</span>
                       <Select
                         label="Alternate"
@@ -340,7 +345,7 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
                         onChange={(v) => (v ? move(v, { kind: 'alternate' }) : draft.alternate && move(draft.alternate, { kind: 'bench' }))}
                         options={[{ value: EMPTY, label: 'None' }, ...roster.map((p) => ({ value: p.id, label: optionLabel(p, draft, availability.get(p.id) ?? p.availability) }))]}
                       />
-                    </div>
+                    </TourWash>
                     <div className="ch-tour-lu-extra__row">
                       <span className="ch-tour-lu-lbl">Individuals</span>
                       <div className="ch-tour-lu-extra__ind">
@@ -388,7 +393,8 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
                             </div>
                             <Form candidate={c} showCourse />
                           </div>
-                          <div className="ch-tour-lu-r__act">
+                          {/* MO-10: washed on where the player is (not the key's label), so a full lineup's "Full" keys stay still. */}
+                          <TourWash as="div" on={w ? whereWords(w) : null} className="ch-tour-lu-r__act">
                             {w ? (
                               <TourChip tone="ok">{whereWords(w)}</TourChip>
                             ) : (
@@ -398,7 +404,7 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
                                 </Button>
                               )
                             )}
-                          </div>
+                          </TourWash>
                         </li>
                       );
                     })}
@@ -472,7 +478,7 @@ function BTeam({
     <Section id="ch-tour-lu-b" title="B team" meta={`${set} of ${b.slots.length} spots set. The B team plays as individuals: its scores never count in the team’s record.`}>
       <ol className="ch-tour-lu-slots" data-ch-squad="B">
         {b.slots.map((id, i) => (
-          <li key={i} className="ch-tour-lu-slot">
+          <TourWash key={i} as="li" on={id} className="ch-tour-lu-slot">
             <span className="ch-tour-lu-slot__n ch-num" aria-hidden="true">
               {i + 1}
             </span>
@@ -487,11 +493,11 @@ function BTeam({
               {id && <Form candidate={stats.get(id)} />}
             </div>
             {editable && id && <IconButton data-ctl="CTL-P016-066" icon={X} label={`Take ${name(id)} out of B spot ${i + 1}`} onClick={() => move(id, { kind: 'bench' })} />}
-          </li>
+          </TourWash>
         ))}
       </ol>
       <div className="ch-tour-lu-extra">
-        <div className="ch-tour-lu-extra__row">
+        <TourWash as="div" on={b.alternate} className="ch-tour-lu-extra__row">
           <span className="ch-tour-lu-lbl">B alternate</span>
           <Select
             label="B alternate"
@@ -500,7 +506,7 @@ function BTeam({
             onChange={(v) => (v ? move(v, { kind: 'balternate' }) : b.alternate && move(b.alternate, { kind: 'bench' }))}
             options={options('None')}
           />
-        </div>
+        </TourWash>
       </div>
     </Section>
   );
