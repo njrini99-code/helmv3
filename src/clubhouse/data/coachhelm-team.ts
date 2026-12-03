@@ -133,8 +133,9 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
   );
 
   const none = emptyTeamBoard();
-  // The roster in one read: each member row carries the player it names. A player the coach cannot read comes back null and is left out,
-  // as the separate read of `golf_players` left it out.
+  // The roster in one read: each member row carries the player it names. A member whose player the coach cannot read comes back null: it
+  // stays on the roster under a neutral name (audit sweep 2026-12-02; the "seven players reported as six" bug, lib/coachhelm/v3/chat/context.ts
+  // loadActiveRoster), so the count and the board agree with the roster and the gap is visible, never a smaller team.
   const members = await supabase.from('golf_team_members').select('player_id, player:golf_players(id, first_name, last_name, graduation_year)').eq('team_id', input.teamId).eq('status', 'active');
   if (members.error) {
     log('roster', members.error);
@@ -142,7 +143,7 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
   }
   const roster = (members.data ?? []).flatMap((m) => {
     const p = m.player as { id: string; first_name: string | null; last_name: string | null; graduation_year: number | null } | null;
-    return p ? [{ id: p.id, name: [p.first_name, p.last_name].filter(Boolean).join(' ').trim() || NO_NAME, graduationYear: p.graduation_year }] : [];
+    return p ? [{ id: p.id, name: [p.first_name, p.last_name].filter(Boolean).join(' ').trim() || NO_NAME, graduationYear: p.graduation_year }] : m.player_id ? [{ id: m.player_id, name: NO_NAME, graduationYear: null }] : [];
   });
   const ids = roster.map((p) => p.id);
   if (!ids.length) return { ...none, team: await teamNamed, roster: { count: 0, error: false }, pulse };
@@ -302,7 +303,9 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
   });
   const storyRounds = part('storyRounds', async () => {
     // AC-TODAY-04: only a round inside the week earns the strip; a player's newest one.
-    const since = new Date(now.getTime() - 7 * 86_400_000).toISOString().slice(0, 10);
+    // The week is counted in the team's own days: round_date is the team's local day, and the UTC date is a day ahead on an evening in the US.
+    const zone = await zoneRead;
+    const since = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now.getTime() - 7 * 86_400_000));
     const { data: rounds, error } = await supabase.from('golf_rounds').select('id, player_id, round_date, course_name').eq('is_test', false).eq('status', 'completed').in('player_id', [...names.keys()]).gte('round_date', since).order('round_date', { ascending: false });
     if (error) throw error;
     const newest = new Map<string, { id: string; player_id: string; round_date: string; course_name: string | null }>();

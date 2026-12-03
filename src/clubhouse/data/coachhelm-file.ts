@@ -39,12 +39,17 @@ export async function loadFileRoster(scope: ChCoachPlayerScope): Promise<ChFileR
     const supabase = await createClient();
     const now = new Date();
     const tz = await loadTeamZone(supabase, scope.teamId, 'coachhelm');
-    const { data, error } = await supabase.from('golf_team_members').select('player:golf_players(id, first_name, last_name, graduation_year)').eq('team_id', scope.teamId).eq('status', 'active');
+    const { data, error } = await supabase.from('golf_team_members').select('player_id, player:golf_players(id, first_name, last_name, graduation_year)').eq('team_id', scope.teamId).eq('status', 'active');
     if (error) throw error;
     const rows: ChFileRosterRow[] = [];
     for (const r of data ?? []) {
       const p = (r as unknown as { player: { id: string; first_name: string | null; last_name: string | null; graduation_year: number | null } | null }).player;
-      if (!p) continue;
+      const memberId = (r as unknown as { player_id: string | null }).player_id;
+      // A member whose profile cannot be read stays on the rail under a neutral name, not a smaller team (audit sweep 2026-12-02).
+      if (!p) {
+        if (memberId) rows.push({ id: memberId, name: 'Player', first: 'Player', line: '' });
+        continue;
+      }
       const name = [p.first_name, p.last_name].filter(Boolean).join(' ').trim() || 'Player';
       rows.push({ id: p.id, name, first: firstName(name), line: classYearLabel(p.graduation_year, now, tz) ?? '' });
     }
@@ -350,9 +355,11 @@ export async function loadPlayerYourWeek(input: { playerId: string }): Promise<{
   const base = (async () => {
     const supabase = await createClient();
     const team = await playerTeam(supabase, playerId);
+    // A team read that failed is not "no team": proposals say they did not load (never "none"), and the zone falls back knowingly.
+    if (team.error) log('team', new Error('the player\'s team could not be read'));
     const teamId = team?.teamId ?? null;
     const zone = teamId ? await loadTeamZone(supabase, teamId, 'coachhelm') : 'America/New_York';
-    return { supabase, teamId, zone };
+    return { supabase, teamId, zone, teamFailed: team.error };
   })();
   const rest = base.then(async ({ supabase, teamId, zone }) => {
     const [rowsRead, standing, field, toGo, penalties, last, sgRounds] = await Promise.all([
@@ -382,9 +389,9 @@ export async function loadPlayerYourWeek(input: { playerId: string }): Promise<{
   if (load.status !== 'ready') return { load };
   try {
     const list = byFeed(load.data.list, [...raw.keys()]);
-    const { supabase, teamId, zone } = await base;
+    const { supabase, teamId, zone, teamFailed } = await base;
     const [proposals, { rowsRead, standing, field, toGo, penalties, last, sgRounds }] = await Promise.all([
-      loadProposals(supabase, playerId, teamId, list.map((d) => ({ id: d.base.id, title: d.base.title })), true),
+      teamFailed ? Promise.resolve({ list: [], error: true }) : loadProposals(supabase, playerId, teamId, list.map((d) => ({ id: d.base.id, title: d.base.title })), true),
       rest,
     ]);
     const rows = rowsRead.ok ? rowsRead.rows : [];

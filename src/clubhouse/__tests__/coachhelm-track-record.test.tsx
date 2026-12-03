@@ -235,6 +235,15 @@ describe('loadCoachTrackRecord', () => {
     expect(db.calls).toEqual([]);
   });
 
+  it('never throws: a gate lookup that throws is failed (audit sweep 2026-12-02)', async () => {
+    Object.defineProperty(gate, 'current', { configurable: true, get: () => { throw new Error('gate exploded'); } });
+    try {
+      expect(await loadCoachTrackRecord({ coachId: 'coach', teamId: 'team' })).toEqual({ status: 'failed' });
+    } finally {
+      Object.defineProperty(gate, 'current', { configurable: true, writable: true, value: { status: 'on' } });
+    }
+  });
+
   it('CH-13965 for the selected team: the coach gate is on (another staffed team is on) but this team is off, so nothing else is read', async () => {
     db.teamSettings = { data: { enabled: false, disabled_reason: 'Paused for the off-season' }, error: null };
     expect(await loadCoachTrackRecord({ coachId: 'coach', teamId: 'team' })).toEqual({ status: 'off', reason: 'Paused for the off-season' });
