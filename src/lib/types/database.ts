@@ -25511,7 +25511,7 @@ export type Database = {
         Returns: Json
       }
       golf_practice_plan_player_live: {
-        Args: { p_team_id?: string }
+        Args: { p_from?: string; p_team_id?: string; p_to?: string }
         Returns: {
           body: Json
           event_id: string
@@ -25524,7 +25524,7 @@ export type Database = {
         }[]
       }
       golf_practice_plan_player_rows: {
-        Args: { p_plan: string; p_team: string }
+        Args: { p_from: string; p_plan: string; p_team: string; p_to: string }
         Returns: {
           body: Json
           event_id: string
