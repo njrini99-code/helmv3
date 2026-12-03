@@ -185,10 +185,12 @@ SELECT ok(NOT has_function_privilege('authenticated', 'public.golf_practice_plan
 -- 5. What players read after publish -------------------------------------------------------------
 SET LOCAL role TO authenticated;
 SET LOCAL request.jwt.claims TO '{"sub":"00000000-0000-0000-0000-000000e17104","role":"authenticated"}';
-SELECT is((SELECT count(*)::int FROM public.golf_practice_plan_versions
-  WHERE plan_id = '00000000-0000-0000-0000-000000e17701' AND is_live), 1, 'a player reads the live version');
-SELECT ok((SELECT NOT jsonb_path_exists(body, 'lax $.**.lines') AND body -> 'drills' ? 'team:00000000-0000-0000-0000-000000e17801'
-  FROM public.golf_practice_plan_versions WHERE plan_id = '00000000-0000-0000-0000-000000e17701' AND is_live),
+-- Practice audit 2026-12-01 finding 2 (20261201090100): players no longer select versions directly; they read
+--   the live version through golf_practice_plan_player_view (golf_practice_plan_player_view.sql covers the projection).
+SELECT is((SELECT count(*)::int FROM public.golf_practice_plan_player_view('00000000-0000-0000-0000-000000e17701')), 1,
+  'a player reads the live version (through the player view)');
+SELECT ok((SELECT body -> 'blocks' -> 1 -> 'lines' = '{}'::jsonb AND body -> 'drills' ? 'team:00000000-0000-0000-0000-000000e17801'
+  FROM public.golf_practice_plan_player_view('00000000-0000-0000-0000-000000e17701')),
   'the live version has no own-work lines and carries the frozen drill card');
 SELECT is((SELECT line FROM public.golf_practice_plan_lines WHERE plan_id = '00000000-0000-0000-0000-000000e17701'),
   'Wedges 50 to 90', 'a player reads their own own-work line');

@@ -24,12 +24,18 @@ export interface PlayerStop {
   line: string;
   now?: boolean;
   next?: boolean;
+  /** Whose stop it is: the whole team's, the player's group's (a station), or their own work. */
+  kind?: 'team' | 'group' | 'own' | 'course' | 'break';
+  /** RULES R12: the drill as the coach published it (the version's frozen card), never the bank as it is today. */
+  drill?: { name: string; goal: string | null };
 }
 export interface PlayerPracticeData {
   context: string;
   title: string;
   when: string;
   focus: string;
+  /** The plan's notes, which are written for players (R20). */
+  notes?: string | null;
   group: { name: string; mates: string[]; me?: string } | null;
   stops: PlayerStop[];
   documents: { label: string; href: string } | null;
@@ -44,7 +50,7 @@ export function stopsAt(stops: readonly PlayerStop[], at: number): PlayerStop[] 
 }
 
 /** A player's Practice page (S-PLY.practice): their own stops only, with Now and Next. A player's model never carries a Why, an Aim or another group's stops, and the sheet tab is their own copy. */
-export function PlayerPractice({ data, everyone, planId = null }: { data: PlayerPracticeData; everyone: ReactNode; planId?: string | null }) {
+export function PlayerPractice({ data, everyone, planId = null, scores = null, ownWork = null }: { data: PlayerPracticeData; everyone: ReactNode; planId?: string | null; /** Practice F5: the player's own score entry. */ scores?: ReactNode; /** Practice F3: the player's own-work checks. */ ownWork?: ReactNode }) {
   // The one open this view records, after paint (Seen by). A preview passes no plan.
   useEffect(() => {
     if (planId) void recordPracticePlanOpen({ planId });
@@ -83,6 +89,12 @@ export function PlayerPractice({ data, everyone, planId = null }: { data: Player
           </div>
         </header>
         {data.focus && <div className="focus">{data.focus}</div>}
+        {data.notes && (
+          <div className="notes" data-ch="player-notes">
+            <span className="t">From your coach</span>
+            <p>{data.notes}</p>
+          </div>
+        )}
         {data.group && (
           <div className="grpl">
             <span className="avs" aria-hidden="true">
@@ -97,6 +109,7 @@ export function PlayerPractice({ data, everyone, planId = null }: { data: Player
           </div>
         )}
       </section>
+      {ownWork}
       <Segmented
         label="Whose plan"
         block
@@ -114,16 +127,25 @@ export function PlayerPractice({ data, everyone, planId = null }: { data: Player
         <SectionBoundary surface="practice.plan.stops" label="Your stops" code="CH-13204">
           <section className="art" aria-label="Your stops">
             {stops.map((s) => (
-              <div className="stop" key={s.time + s.place}>
+              <div className={'stop' + (s.kind === 'own' ? ' is-own' : '')} key={s.time + s.place} data-kind={s.kind}>
                 <span className="tm ch-num">{s.time}</span>
                 <div>
                   <div className="pl">{s.place}</div>
                   <div className="dr">{wholeFacts(s.line)}</div>
+                  {s.drill && (
+                    <div className="drl">
+                      <b>{s.drill.name}</b>
+                      {s.drill.goal && <span>{s.drill.goal}</span>}
+                    </div>
+                  )}
+                  {/* Whose stop it is, in a word: the team's together, or the player's own work. A group's station needs no word. */}
+                  {(s.kind === 'own' || s.kind === 'team') && <span className="who">{s.kind === 'own' ? 'Your own work' : 'Everyone'}</span>}
                 </div>
                 {s.now ? <span className="now">Now</span> : s.next ? <span className="nx">Next</span> : <span />}
               </div>
             ))}
           </section>
+          {scores}
         </SectionBoundary>
       ) : (
         <SectionBoundary surface="practice.plan.sheet" label="Your sheet" code="CH-13204">

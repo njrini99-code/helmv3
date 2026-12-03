@@ -18,7 +18,9 @@ describe('the Plan row on a practice (N-00 4.17)', () => {
   });
   it('shows a player no row until a plan is published', () => {
     expect(inspector).toContain("(coach || e.plan.state !== 'none')");
-    expect(data).toContain("from('golf_practice_plan_versions')");
+    // Players can't select the versions table (20261201090100): their live plans come through the player function.
+    expect(data).toContain("practiceRpc(sb, 'golf_practice_plan_player_live'");
+    expect(data).not.toContain("from('golf_practice_plan_versions')");
   });
   it('marks a practice with a live plan on the calendar', () => {
     expect(views).toContain("e.plan?.state === 'published' || e.plan?.state === 'edited'");

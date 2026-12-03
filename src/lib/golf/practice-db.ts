@@ -15,6 +15,9 @@ export interface PracticePlanRow {
   /** Kept by the save and publish functions (010500, 010600): true once a published plan's body or title changes, false again on publish. The one source for "Edits not published". */
   edited_after_publish?: boolean;
   coach_why?: unknown;
+  /** Scheduled publish (RULES F6, 20261201100000). Absent until that migration is applied, so the builder hides Publish at. */
+  publish_at?: string | null;
+  publish_at_set_by?: string | null;
   updated_at: string;
 }
 export interface PracticePlanVersionRow {

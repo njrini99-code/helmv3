@@ -260,3 +260,6 @@ CREATE OR REPLACE TRIGGER "golf_demo_write_guard" BEFORE INSERT OR DELETE OR UPD
 CREATE OR REPLACE TRIGGER "golf_demo_write_guard" BEFORE INSERT OR DELETE OR UPDATE ON "public"."golf_tournaments" FOR EACH ROW EXECUTE FUNCTION "helm_private"."golf_demo_write_guard"();
 
 CREATE OR REPLACE TRIGGER "golf_demo_write_guard" BEFORE INSERT OR DELETE OR UPDATE ON "public"."golf_travel_itineraries" FOR EACH ROW EXECUTE FUNCTION "helm_private"."golf_demo_write_guard"();
+
+-- Practice (HELD 20261201100000): any publish or take-down clears a scheduled publish.
+CREATE OR REPLACE TRIGGER "golf_practice_plans_publish_at_clear" BEFORE UPDATE OF "published_version", "taken_down_at" ON "public"."golf_practice_plans" FOR EACH ROW EXECUTE FUNCTION "public"."golf_practice_plans_publish_at_clear"();

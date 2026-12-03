@@ -13,6 +13,8 @@ export interface ChDrillRow {
   players: string | null;
   /** "Par 6 of 10 · Birdie 8 · Eagle 10", or null with no levels. */
   levels: string | null;
+  /** A team drill taken out of the bank: plans that name it keep it, and it can be restored (RULES R8). */
+  archived?: boolean;
 }
 export interface ChDrillDetail extends ChDrillRow {
   setup: string;

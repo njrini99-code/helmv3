@@ -4,12 +4,13 @@ import { RefreshNotice } from '../../../ui/RefreshNotice';
 import { FAILURE_COPY } from '../../../ui/Notices';
 import { ArrowDown, ArrowUp, ChevronRight, Copy, Flag, Coffee, LayoutGrid, Ellipsis, Plus, Printer, ShipWheel, Trash2, User, Users, type LucideIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { updateGolfEvent } from '@/app/golf/actions/calendar-events';
 import { deletePracticePlan } from '@/app/golf/actions/practice-plans';
 import { publishPracticePlan } from '@/app/golf/actions/practice-publish';
-import { changeLines, diffVersions, validatePlan, type PlanBlock, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
+import { changeLines, diffVersions, extendedEnd, validatePlan, type PlanBlock, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
 import type { ChBankDrill, ChBuilderData } from '../../../data/practice-home-shape';
+import { driftLine, type DrillDrift } from '@/lib/coachhelm/v3/practice-plan/lifecycle';
 import { offsetMinutesFor } from '@/lib/golf/timezone';
 import { formatWallClock, formatWith, isoDay } from '../../../lib/dates';
 import { plural } from '../../../lib/plural';
@@ -34,10 +35,13 @@ import type { PlanPartData } from '../../coachhelm/plan/PlanCard';
 import { printPlan } from '../../coachhelm/plan/PrintPlan';
 import { PracticePlanSheet } from '../../coachhelm/plan/sheet/PracticePlanSheet';
 import { toSheetModel } from '../../coachhelm/plan/sheet/plan-sheet-model';
-import { addBlock, addGroup, askWords, takeAskPicks, BLOCK_KINDS, blockDaySegs, blockSub, blocksOf, clockFor, drillSlots, fmtMinutes, ghostsFrom, keepGhost, keyOfDrill, makeBlock, moveBlock, movePlayer, patchBlock, refOf, removeBlock, removeGroup, ribbon, setSlotDrill, splitGroups, STEPS, totalOf, type BuilderStep, type DayKind, type Ghost } from './builder-model';
+import { addBlock, addGroup, askWords, takeAskPicks, BLOCK_KINDS, blockDaySegs, blockSub, blocksOf, clockFor, drillSlots, fmtMinutes, ghostsFrom, keepGhost, keyOfDrill, makeBlock, moveBlock, movePlayer, patchBlock, refOf, removeBlock, removeGroup, restoreGroup, ribbon, setSlotDrill, splitGroups, STEPS, totalOf, type BuilderStep, type DayKind, type Ghost } from './builder-model';
 import { BankList, BlockFields, kindLabel, NewDrillSheet } from './Sheets';
-import { restoredDraft, useAutosave } from './useAutosave';
+import { applyBlockDone, BlockSheet, type BlockDraft, type BlockDone } from './BlockSheet';
+import { haptic } from '../../../lib/haptics';
+import { dropMine, keptMine, restoredDraft, useAutosave, type SaveStatus } from './useAutosave';
 import { DayLegend, DayStrip, type DaySeg } from '../DayStrip';
+import { PublishAtOption } from '../ScheduledPublish';
 
 const HelperSession = lazy(() => import('./HelperSession'));
 
@@ -49,7 +53,8 @@ export interface BuilderPreview {
   ghosts?: PlanPartData;
   kept?: boolean;
   publish?: boolean;
-  sheet?: 'block';
+  /** `block`: the first block open in its sheet; `add`: a new Team block being added; `stations`: a new Stations block in a plan with no groups. */
+  sheet?: 'block' | 'add' | 'stations';
   stale?: boolean;
 }
 
@@ -63,10 +68,22 @@ type HelperState = { k: 'idle' } | { k: 'running'; request: string } | { k: 'gho
 /** A publish waits this long with an Undo before anything is written or sent: the ten seconds every Undo window gives (NP-06). */
 const PUBLISH_HOLD_MS = CH_TOAST_ACTION_MS;
 
+const PUBLISH_UNSAVED = 'Your latest changes haven’t saved yet, so nothing was published. Wait for Saved, then publish.';
+/**
+ * Why Publish is held by the save, in one line; null when the save doesn't hold it. A save still running doesn't hold it: Publish
+ * waits for it (flush), and refuses with PUBLISH_UNSAVED only if it still hasn't landed.
+ */
+export function publishHeldLine(status: SaveStatus): string | null {
+  if (status === 'failed') return 'Your latest changes didn’t save, so Publish would send an older plan. Try the save again first.';
+  if (status === 'offline') return 'You’re offline. Publish once you’re back online and the plan has saved.';
+  if (status === 'stale') return 'Another coach changed this plan. Load the latest, then publish.';
+  return null;
+}
+
 const zonedClock = (iso: string, zone: string) => formatWith(new Date(iso), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: zone });
 const zonedDate = (iso: string, zone: string) => isoDay(iso, zone);
 
-export function Builder({ data, autoFill = false, preview }: { data: ChBuilderData; autoFill?: boolean; preview?: BuilderPreview }) {
+export function Builder({ data, autoFill = false, preview, drift = [] }: { data: ChBuilderData; autoFill?: boolean; preview?: BuilderPreview; /** RULES R12: frozen drills the bank changed since publish. */ drift?: DrillDrift[] }) {
   const router = useRouter();
   const phone = useChPhone();
   const toast = useToast();
@@ -76,7 +93,15 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   const [body, setBody] = useState<PlanBodyV2>(data.body);
   const [why, setWhy] = useState<Record<string, PlanWhy>>(data.why);
   const [step, setStep] = useState<BuilderStep>(data.step);
-  const [selected, setSelected] = useState<string | null>(preview?.sheet === 'block' ? (blocksOf(data.body)[0]?.id ?? null) : null);
+  const [selected, setSelected] = useState<string | null>(null);
+  // The block sheet's draft (owner, 1 Dec 2026): nothing in it is in the plan until Done. A phone edits every block here; a desk adds here and
+  // edits in its inspector.
+  const [editing, setEditing] = useState<BlockDraft | null>(() => {
+    const first = blocksOf(data.body)[0];
+    if (preview?.sheet === 'block' && first) return { block: first, isNew: false };
+    if (preview?.sheet === 'add' || preview?.sheet === 'stations') return { block: makeBlock(preview.sheet === 'add' ? 'team' : 'stations', data.body, 'preview-new'), isNew: true };
+    return null;
+  });
   const [slot, setSlot] = useState<string | null>(null);
   const [drills, setDrills] = useState<ChBankDrill[]>(data.drills);
   const [bankOpen, setBankOpen] = useState(false);
@@ -84,6 +109,8 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   const [splitOpen, setSplitOpen] = useState(false);
   const [splitN, setSplitN] = useState(3);
   const [confirm, setConfirm] = useState(!!preview?.publish);
+  // Publish at… is open in the confirm: Schedule is then its one primary (RULES F6).
+  const [scheduling, setScheduling] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -106,18 +133,33 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   const [saidLine, setSaidLine] = useState<string | null>(null);
 
   const snapshot = useMemo(() => ({ title, step, body, why }), [title, step, body, why]);
-  const save = useAutosave({ planId: data.planId, version: data.version, snapshot, folder: data.folder ?? undefined, preview: previewing });
+  const save = useAutosave({ planId: data.planId, version: data.version, snapshot, folder: data.folder ?? undefined, preview: previewing, dirty: !!data.repaired });
 
-  // An offline tab's edits come back when it returns (S-PRC.bld-save-status).
+  // Edits this tab made that no save landed come back when it returns (S-PRC.bld-save-status): offline, a reload, Back and Forward.
+  // Edits another coach's save beat are offered to re-apply on top of their version (RULES R14), never applied unasked.
+  const [mine, setMine] = useState<ReturnType<typeof keptMine>>(null);
   useEffect(() => {
     if (previewing) return;
-    const kept = restoredDraft(data.planId);
+    setMine(keptMine(data.planId));
+    const kept = restoredDraft(data.planId, data.version);
     if (!kept) return;
     setBody(kept.body);
     setWhy(kept.why);
     setTitle(kept.title);
     setRestored(true);
-  }, [data.planId, previewing]);
+  }, [data.planId, data.version, previewing]);
+  const reapplyMine = () => {
+    if (!mine) return;
+    setBody(mine.body);
+    setWhy(mine.why);
+    setTitle(mine.title);
+    dropMine(data.planId);
+    setMine(null);
+  };
+  const dropMineCopy = () => {
+    dropMine(data.planId);
+    setMine(null);
+  };
 
   const blocks = blocksOf(body);
   const total = totalOf(body);
@@ -128,7 +170,33 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   const names = useMemo(() => new Map(data.roster.map((p) => [p.id, p.name])), [data.roster]);
   const check = useMemo(() => validatePlan(body, { eventStart: new Date(data.start), eventEnd: data.end ? new Date(data.end) : undefined, zone: data.zone, names }), [body, data.start, data.end, data.zone, names]);
   const slots = useMemo(() => drillSlots(body), [body]);
+  const lateIds = useMemo(() => new Set(check.warnings.flatMap((w) => (w.code === 'CH-17106' && w.blockId ? [w.blockId] : []))), [check]);
   const activeBlock = blocks.find((b) => b.id === selected) ?? null;
+  // Per block, what stops a publish or should be looked at, said on its card (the review's list points here too). Running late (CH-17106)
+  // has its own line on the row (RULES R10).
+  const problemsOf = useMemo(() => {
+    const m = new Map<string, { err: boolean; message: string }[]>();
+    for (const [list, err] of [[check.errors, true], [check.warnings, false]] as const) for (const p of list) if (p.blockId && p.code !== 'CH-17106') m.set(p.blockId, [...(m.get(p.blockId) ?? []), { err, message: p.message }]);
+    return m;
+  }, [check]);
+  /** RULES R8: a drill the bank no longer has (archived, or deleted) is kept on its block and said, never dropped. Not said when part of the bank didn't load. */
+  const missingDrill = (b: PlanBlock) => !data.drillsFailed && (b.kind === 'team' ? [b.drill] : b.kind === 'stations' ? b.stations.map((x) => x.drill) : []).some((d) => d && !drillOf.has(keyOfDrill(d)));
+  const leftMin = windowMin != null ? windowMin - total : null;
+  const openNew = (kind: PlanBlock['kind'], at?: number) => setEditing({ block: makeBlock(kind, body, undefined, leftMin), isNew: true, at });
+  const openBlock = (b: PlanBlock) => {
+    if (phone) return setEditing({ block: b, isNew: false });
+    setSelected(b.id);
+    setInspector('block');
+  };
+  const doneBlock = (draft: BlockDraft, done: BlockDone) => {
+    setBody((b) => applyBlockDone(b, draft, done));
+    haptic('success');
+    setEditing(null);
+    if (draft.isNew && !phone) {
+      setSelected(done.block.id);
+      setInspector('block');
+    }
+  };
 
   const editBlock = (id: string, next: PlanBlock) => setBody((b) => patchBlock(b, id, () => next));
 
@@ -138,7 +206,14 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
     if (!gone) return;
     setBody((b) => removeBlock(b, id));
     setSelected(null);
+    setEditing(null);
     toast({ title: `Deleted ${gone.title}`, code: 'CH-13581', action: { label: 'Undo', run: () => setBody((b) => addBlock(b, gone, at)) } });
+  };
+  /** No confirm: Undo puts the group back as it was, its name, place and players (owner, 2 Dec 2026). */
+  const dropGroup = (id: string, name: string) => {
+    const before = body.groups;
+    setBody((b) => removeGroup(b, id));
+    toast({ title: `Group ${name} removed`, code: 'CH-13583', action: { label: 'Undo', run: () => setBody((b) => restoreGroup(b, before, id)) } });
   };
   const duplicate = (b: PlanBlock) => {
     const at = blocks.findIndex((x) => x.id === b.id);
@@ -236,31 +311,56 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   };
 
   /* Publish. */
-  const peopleLine = `${plural(body.players.length, 'player')} and ${plural(data.coaches.length, 'coach', 'coaches')}`;
+  // Only players are told: the publish writes no coach notifications, so the count never names coaches (staging walkthrough, 1 Dec 2026).
+  const peopleLine = plural(body.players.length, 'player');
   const republish = data.status === 'published';
   const publishLabel = republish ? 'Republish' : 'Publish';
   const [tell, setTell] = useState(true);
   const diff = useMemo(() => (republish && data.liveBody ? diffVersions(data.liveBody, body, new Date(data.start), data.zone) : null), [republish, data.liveBody, body, data.start, data.zone]);
   const affectedNames = useMemo(() => (diff?.affected ?? []).map((p) => data.roster.find((r) => r.id === p)?.name.split(' ')[0] ?? 'A player').join(', '), [diff, data.roster]);
+  // A save that didn't land holds Publish: the server would publish the last body that did save, not what the coach sees (audit 1 Dec 2026, P1).
+  const publishHeld = publishHeldLine(save.status);
+  // One hold at a time: a second press while one runs is ignored, so a double tap never starts two (staging walkthrough, 1 Dec 2026).
+  const holding = useRef(false);
   const doPublish = async () => {
     if (previewing) return setConfirm(false);
+    if (holding.current) return;
+    if (publishHeld) return setPublishError(publishHeld);
+    holding.current = true;
     setPublishing(true);
     setPublishError(null);
+    let held = false;
     try {
-      const expectedVersion = await save.flush();
+      const flushed = await save.flush();
+      if (!flushed.ok) {
+        setPublishError(PUBLISH_UNSAVED);
+        return;
+      }
+      const expectedVersion = flushed.version;
       setConfirm(false);
+      held = true;
       // The 8 second hold: nothing is written or sent until it runs out, so Undo, or closing the page, leaves the draft as it was.
       toast({
         title: `${publishLabel === 'Publish' ? 'Publishing' : 'Republishing'} in ${PUBLISH_HOLD_MS / 1000} seconds`,
         body: republish ? (tell && diff && !diff.wordingOnly ? `${plural(diff.affected.length, 'player')} hear when it goes.` : 'No one will be notified.') : `${peopleLine} hear when it goes.`,
         holdMs: PUBLISH_HOLD_MS,
-        action: { label: 'Undo', run: () => toast({ title: 'Not published. Nobody was told.' }) },
-        onExpire: () => void commitPublish(expectedVersion),
+        action: {
+          label: 'Undo',
+          run: () => {
+            holding.current = false;
+            toast({ title: 'Not published. Nobody was told.' });
+          },
+        },
+        onExpire: () => void commitPublish(expectedVersion).finally(() => {
+          holding.current = false;
+        }),
       });
     } catch (err) {
+      held = false;
       chReport(err, { surface: 'practice.builder', action: 'practice.publish', severity: 'high' });
       setPublishError('Couldn’t publish the plan. Nothing was sent.');
     } finally {
+      if (!held) holding.current = false;
       setPublishing(false);
     }
   };
@@ -297,6 +397,28 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
     if (!res?.success) return toast({ tone: 'error', title: 'Couldn’t move the practice', body: 'It’s still at the old time.' });
     router.refresh();
   };
+  // RULES R10: a plan past the end is a warning; one tap moves the practice's end to hold it, through the calendar's own update.
+  const extendTo = useMemo(() => extendedEnd(body, new Date(data.start), data.end ? new Date(data.end) : null), [body, data.start, data.end]);
+  const [extending, setExtending] = useState(false);
+  const extendPractice = async () => {
+    if (!extendTo || !data.eventId || previewing) return;
+    const date = zonedDate(data.start, data.zone);
+    const endDay = zonedDate(extendTo.toISOString(), data.zone);
+    // Past midnight is a different day: the calendar's editor moves that, not this one tap.
+    if (endDay !== date) return toast({ tone: 'error', title: 'Couldn’t extend the practice', body: 'It would run past midnight. Change the time on the calendar.' });
+    setExtending(true);
+    const start = zonedClock(data.start, data.zone);
+    const res = await updateGolfEvent(data.eventId, { startDate: date, startTime: start, endTime: zonedClock(extendTo.toISOString(), data.zone), timezoneOffset: offsetMinutesFor(date, start, data.zone) ?? undefined }).catch((err: unknown) => {
+      chReport(err, { surface: 'practice.builder', action: 'practice.extend', severity: 'high' });
+      return null;
+    });
+    setExtending(false);
+    if (!res?.success) return toast({ tone: 'error', title: 'Couldn’t extend the practice', body: 'It still ends at the old time.' });
+    await save.flush();
+    router.refresh();
+  };
+  const extendLabel = extendTo ? `Extend the practice to ${formatWith(extendTo, { hour: 'numeric', minute: '2-digit', timeZone: data.zone })}` : null;
+
   const doDelete = async () => {
     if (previewing) return setAskDelete(false);
     setDeleting(true);
@@ -348,14 +470,33 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
       )}
     </span>
   );
-  const staleBar = (save.status === 'stale' || preview?.stale) && (
+  // RULES R14: say who saved first, load their version, and keep this coach's changes to re-apply (useAutosave keeps the copy).
+  const staleBar = (save.status === 'stale' || preview?.stale) ? (
     <div className="ch-prc-stale" role="alert" data-ch-code="CH-13580">
-      <span>Another coach changed this plan.</span>
+      <span>{save.staleBy ? `${save.staleBy} saved changes.` : 'Another coach changed this plan.'} Your changes are kept to re-apply.</span>
       <Button data-ctl="CTL-P017-063" size="sm" onClick={() => (previewing ? undefined : window.location.reload())}>
         Load latest
       </Button>
     </div>
-  );
+  ) : mine ? (
+    <div className="ch-prc-stale" data-ch="mine-kept">
+      <span>Your changes from before the other coach’s save are kept.</span>
+      <Button data-ctl="CTL-P017-164" size="sm" onClick={reapplyMine}>
+        Re-apply my changes
+      </Button>
+      <Button data-ctl="CTL-P017-165" size="sm" variant="ghost" onClick={dropMineCopy}>
+        Discard them
+      </Button>
+    </div>
+  ) : null;
+  // RULES R12: players have each drill as it was published. A drill edited (or archived) in the bank since says so here; publishing
+  // again sends the bank's version.
+  const driftWords = driftLine(drift);
+  const driftBar = driftWords ? (
+    <div className="ch-prc-stale" data-ch="drill-drift">
+      <span>{driftWords}. Players have it as published until you publish again.</span>
+    </div>
+  ) : null;
   // The day to scale: a block is as wide as its minutes and takes its drill's kind; suggestions wait as outlines, and what is left of the window stays empty.
   const toneOf = (d: Parameters<typeof keyOfDrill>[0]): DayKind => (d ? (kinds.get(keyOfDrill(d)) ?? 'plain') : 'plain');
   const blockSegs = (b: PlanBlock, ghost: boolean): DaySeg[] => (ghost ? [{ id: b.id, min: b.len, tone: 'ghost' }] : blockDaySegs(b, toneOf));
@@ -388,18 +529,27 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
       label="Add block"
       align="start"
       width={280}
-      items={BLOCK_KINDS.map((k): MenuItem => ({ label: k.label, caption: k.line, icon: KIND_ICON[k.kind], onSelect: () => {
-        const block = makeBlock(k.kind, body);
-        setBody((b) => addBlock(b, block, at));
-        setSelected(block.id);
-        setInspector('block');
-      } }))}
+      items={BLOCK_KINDS.map((k): MenuItem => ({ label: k.label, caption: k.line, icon: KIND_ICON[k.kind], onSelect: () => openNew(k.kind, at) }))}
       trigger={(p) => (
         <button data-ctl="CTL-P017-065" type="button" {...p} className={'ch-prc-add' + (inline ? ' is-between' : '')}>
           <Icon icon={Plus} size={14} /> Add block
         </button>
       )}
     />
+  );
+  /** Adding a block (owner, 1 Dec 2026: no popover over the plan): the five kinds, in a row where the next block goes. Each opens a light sheet. */
+  const addRow = (lead?: string) => (
+    <div className="ch-prc-addrow" role="group" aria-label="Add a block">
+      <span className="ch-prc-addrow__l">{lead ?? 'Add'}</span>
+      <div className="ch-prc-addrow__k">
+        {BLOCK_KINDS.map((k) => (
+          <button data-ctl="CTL-P017-166" key={k.kind} type="button" className="ch-prc-kind" onClick={() => openNew(k.kind)} aria-label={`Add ${k.label.toLowerCase()} block`} title={k.line}>
+            <Icon icon={KIND_ICON[k.kind]} size={15} />
+            {k.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
   const facts = data.facts.length > 0 && (
     <ul className="ch-prc-feat__facts">
@@ -431,7 +581,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
   const featureCard = (head: string, cta: string) => (
     <div className="ch-prc-feat" data-ch="builder-helper">
       <h2>{head}</h2>
-      <p>CoachHelm reads the calendar, the last 10 rounds and class times.</p>
+      <p>CoachHelm reads your calendar and the team’s last 10 rounds.</p>
       {facts}
       {helper.k === 'failed' && <p className="ch-prc-feat__fail" role="alert">{helper.line}</p>}
       <Button data-ctl="CTL-P017-068" className="ch-prc-feat__go" onClick={() => startFill()}>
@@ -488,7 +638,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
             </div>
             <span className="ch-prc-gb__s">Suggested</span>
             {g.why?.routine ? (
-              <p>{g.block.note || 'Routine. No claim.'}</p>
+              <p className="ch-num">{g.why.note || g.block.note || wholeFacts(blockSub(g.block))}</p>
             ) : g.why?.because ? (
               <p>
                 <b>Because</b> {g.why.because}
@@ -497,7 +647,8 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
               <p>{g.why?.aim || blockSub(g.block)}</p>
             )}
             <div className="ch-prc-gb__a">
-              <Button data-ctl="CTL-P017-073" variant="primary" size="sm" onClick={() => keep(g)} aria={{ label: `Keep ${g.block.title}` }}>
+              {/* One primary on the fold (Keep all); each row's own keep and skip are quiet (owner, 1 Dec 2026). */}
+              <Button data-ctl="CTL-P017-073" size="sm" onClick={() => keep(g)} aria={{ label: `Keep ${g.block.title}` }}>
                 Keep
               </Button>
               {alts.length > 0 && (
@@ -507,14 +658,15 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
               )}
               <Button data-ctl="CTL-P017-075"
                 size="sm"
-                aria={{ label: `Remove ${g.block.title}` }}
+                variant="ghost"
+                aria={{ label: `Skip ${g.block.title}` }}
                 onClick={() => {
                   const rest = ghosts.filter((x) => x.id !== g.id);
                   setGhosts(rest);
                   if (!rest.length) setHelper({ k: 'dismissed' });
                 }}
               >
-                Remove
+                Skip
               </Button>
             </div>
           </li>
@@ -566,10 +718,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
               <button data-ctl="CTL-P017-077"
                 type="button"
                 className="ch-prc-block__main"
-                onClick={() => {
-                  setSelected(b.id);
-                  setInspector('block');
-                }}
+                onClick={() => openBlock(b)}
               >
                 <span className="ch-prc-block__tm ch-num">{clockFor(data.start, data.zone, start)}</span>
                 <span className="ch-prc-block__t">
@@ -579,6 +728,14 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
                     <span className="ch-num">{wholeFacts(blockSub(b))}</span>
                   </span>
                   {drillNames.length > 0 && <span className="ch-prc-block__d">{wholeFacts(drillNames.join(' · '))}</span>}
+                  {(problemsOf.get(b.id) ?? []).map((p) => (
+                    <span key={p.message} className={'ch-prc-block__warn ch-num' + (p.err ? ' is-error' : '')}>
+                      {p.message}
+                    </span>
+                  ))}
+                  {missingDrill(b) && <span className="ch-prc-block__warn">Archived drill: restore or replace</span>}
+                  {/* RULES R10: a block that runs past the end of practice says so on its row. */}
+                  {data.end && lateIds.has(b.id) && <span className="ch-prc-slot__w ch-num" data-ch-code="CH-17106">Past {formatWith(new Date(data.end), { hour: 'numeric', minute: '2-digit', timeZone: data.zone }).replace(/\s?[AP]M$/, '')}</span>}
                   {why[b.id]?.because && (
                     <span className="ch-prc-block__why">
                       <b>Because</b> {why[b.id]!.because}
@@ -598,7 +755,6 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
 
   const blocksStep = (
     <>
-      {phone && data.helperOn && blocks.length === 0 && (helper.k === 'idle' || helper.k === 'failed') && featureCard(`Start ${data.dayWord} from your team’s data`, 'Fill the draft')}
       {helperFold}
       {helper.k === 'running' && (
         <Suspense fallback={null}>
@@ -607,13 +763,24 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
       )}
       {ghostList}
       {blocks.length > 0 ? blockCards : ghosts.length === 0 && helper.k !== 'running' && (
-        <div className="ch-prc-card ch-prc-empty">
-          <h2>No blocks yet</h2>
-          <p>{data.helperOn ? 'Add one, or let CoachHelm fill the draft.' : 'Add a block to start the plan.'}</p>
-          {addMenu()}
+        // The blank plan (owner, 1 Dec 2026): a light card that says what to do, the kinds right in it, and CoachHelm as the quiet other way.
+        <div className="ch-prc-card ch-prc-empty" data-ch="builder-empty">
+          <h2>Start with a warm-up</h2>
+          <p className="ch-num">{windowMin ? `${fmtMinutes(windowMin)} to fill. Add blocks in the order the day runs.` : 'Add blocks in the order the day runs.'}</p>
+          {addRow('Add a block')}
+          {data.helperOn && (phone || inspector !== 'coachhelm') && (
+            <div className="ch-prc-empty__helper">
+              <Icon icon={ShipWheel} size={16} />
+              <span>Or let CoachHelm draft it from your calendar and the team’s last 10 rounds.</span>
+              <Button data-ctl="CTL-P017-167" size="sm" variant="ghost" onClick={() => startFill()}>
+                Fill the draft
+              </Button>
+            </div>
+          )}
+          {helper.k === 'failed' && <p className="ch-prc-feat__fail" role="alert">{helper.line}</p>}
         </div>
       )}
-      {blocks.length > 0 && addMenu()}
+      {blocks.length > 0 && addRow()}
     </>
   );
 
@@ -631,7 +798,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
             <span className="ch-prc-disc" aria-hidden="true">{g.name}</span>
             <b>Group {g.name}</b>
             <span className="ch-num">{plural(g.players.length, 'player')}</span>
-            <button data-ctl="CTL-P017-080" type="button" className="ch-prc-more" aria-label={`Remove Group ${g.name}`} onClick={() => setBody((b) => removeGroup(b, g.id))}>
+            <button data-ctl="CTL-P017-080" type="button" className="ch-prc-more" aria-label={`Remove Group ${g.name}`} onClick={() => dropGroup(g.id, g.name)}>
               <Icon icon={Trash2} size={16} />
             </button>
           </header>
@@ -705,7 +872,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
               ) : s.drill ? (
                 <span className="ch-prc-slot__d">A drill that’s not in the bank</span>
               ) : null}
-              {long && <span className="ch-prc-slot__w ch-num" data-ch-code="CH-13180">Drill runs {d.minutes} min; turn is {s.minutes}.</span>}
+              {long && <span className="ch-prc-slot__w ch-num" data-ch-code="CH-13180">Drill runs {fmtMinutes(d.minutes)}; turn is {fmtMinutes(s.minutes)}.</span>}
             </div>
             {s.drill && (
               <Button data-ctl="CTL-P017-082" size="sm" variant="ghost" onClick={() => setBody((b) => setSlotDrill(b, s.id, null))} aria={{ label: `Take the drill off ${s.head}` }}>
@@ -755,13 +922,13 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
             ))}
           </ul>
         )}
+        {extendLabel && data.eventId && (
+          <Button data-ctl="CTL-P017-168" size="sm" busy={extending} onClick={() => void extendPractice()}>
+            {extendLabel}
+          </Button>
+        )}
         <div className="ch-prc-strip__a">
           <Button data-ctl="CTL-P017-085" onClick={printIt}>Print</Button>
-          {data.status === 'draft' && (
-            <Button data-ctl="CTL-P017-086" variant="ghost" onClick={() => setAskDelete(true)}>
-              Delete draft
-            </Button>
-          )}
           {/* A Mac's head already holds Publish, on every step: one key, not two. A phone has no head, so its key is here. */}
           {phone && (
             <Button data-ctl="CTL-P017-087" variant="primary" disabled={check.errors.length > 0} onClick={() => setConfirm(true)}>
@@ -771,6 +938,14 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
         </div>
       </section>
       <PracticePlanSheet plan={sheetModel} />
+      {data.status === 'draft' && (
+        // Away from Publish, at the end, and red (owner, 1 Dec 2026): the one key here that takes the plan away.
+        <div className="ch-prc-review__end">
+          <Button data-ctl="CTL-P017-086" variant="ghost" className="ch-prc-destructive" leftIcon={Trash2} feel="warning" onClick={() => setAskDelete(true)}>
+            Delete draft
+          </Button>
+        </div>
+      )}
     </div>
   );
 
@@ -781,11 +956,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
 
   const sheets = (
     <>
-      {phone && activeBlock && (
-        <PracticeSheet open onClose={() => setSelected(null)} title={activeBlock.title || 'Block'} actionLabel="Done" onAction={() => setSelected(null)} actionDisabled={!activeBlock.title.trim()} code="CH-13895" full>
-          <BlockFields block={activeBlock} body={body} onChange={(n) => editBlock(activeBlock.id, n)} onRemove={() => deleteBlock(activeBlock.id)} />
-        </PracticeSheet>
-      )}
+      {editing && <BlockSheet key={editing.block.id} draft={editing} body={body} onCancel={() => setEditing(null)} onDone={(done) => doneBlock(editing, done)} onRemove={() => deleteBlock(editing.block.id)} />}
       <Modal open={bankOpen} title="Add drill" detent={0.8} onClose={() => setBankOpen(false)}>
         {bankNotice}
         <BankList drills={drills} pickLabel="Use" onPick={pickDrill} onNew={() => setNewDrill(true)} />
@@ -810,7 +981,10 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
       </PracticeSheet>
       <Modal
         open={confirm}
-        onClose={() => setConfirm(false)}
+        onClose={() => {
+          setConfirm(false);
+          setScheduling(false);
+        }}
         title={`${publishLabel} ${title}?`}
         width={440}
         code="CH-13081"
@@ -819,16 +993,19 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
             <Button data-ctl="CTL-P017-088" variant="ghost" onClick={() => setConfirm(false)}>
               Not yet
             </Button>
-            <Button data-ctl="CTL-P017-089" variant="primary" busy={publishing} onClick={() => void doPublish()}>
-              {data.status === 'published' ? 'Republish' : `Publish to ${plural(body.players.length + data.coaches.length, 'person', 'people')}`}
-            </Button>
+            {/* With Publish at open, Schedule is the confirm's one primary: Publish now is hidden until Back (RULES F6). */}
+            {!scheduling && (
+              <Button data-ctl="CTL-P017-089" variant="primary" busy={publishing} disabled={!!publishHeld} onClick={() => void doPublish()}>
+                {data.status === 'published' ? 'Republish' : `Publish to ${peopleLine}`}
+              </Button>
+            )}
           </>
         }
       >
         <div className="ch-prc-confirm">
-          {publishError && (
+          {(publishError ?? publishHeld) && (
             <p className="ch-prc-new__err" role="alert">
-              {publishError}
+              {publishError ?? publishHeld}
             </p>
           )}
           {republish && diff ? (
@@ -865,6 +1042,10 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
             </dl>
           )}
           <p className="ch-prc-note">You get {PUBLISH_HOLD_MS / 1000} seconds to undo before anyone is told.</p>
+          {data.publishAt !== undefined && <PublishAtOption planId={data.planId} start={data.start} zone={data.zone} publishAt={data.publishAt} held={!!publishHeld || publishing} open={scheduling} onOpenChange={setScheduling} onDone={() => {
+                setConfirm(false);
+                setScheduling(false);
+              }} />}
         </div>
       </Modal>
       <PracticeSheet open={!!moving} onClose={() => setMoving(null)} title="Practice time" actionLabel="Save" onAction={() => setMoveAsk(true)} actionDisabled={!moving?.start}>
@@ -929,7 +1110,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
           {swap && altsOf(swap).map((a) => (
             <button data-ctl="CTL-P017-092" key={a.ref} type="button" className="ch-prc-drill" onClick={() => pickSwap(swap, a.ref)}>
               <b>{a.name}</b>
-              <span className="ch-num">{kindLabel(a.kind)} · {a.min} min · {a.line}</span>
+              <span className="ch-num">{kindLabel(a.kind)} · {fmtMinutes(a.min)} · {a.line}</span>
             </button>
           ))}
         </div>
@@ -949,6 +1130,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
         <div className="ch-prb-sticky">{stepBar}</div>
         {restored && <p className="ch-prc-note" role="status">Restored your changes</p>}
         {staleBar}
+        {driftBar}
         <div className="ch-prb-sub">
           {whenLine}
           {ribbonBar}
@@ -980,6 +1162,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
         </Button>
       </header>
       {staleBar}
+      {driftBar}
       {restored && <p className="ch-prc-note" role="status">Restored your changes</p>}
       <div className={'ch-prb-body' + (railStep ? ' has-rail' : '')}>
         {railStep && (
@@ -1002,7 +1185,7 @@ export function Builder({ data, autoFill = false, preview }: { data: ChBuilderDa
                 <p className="ch-prc-note">{helper.k === 'running' ? 'CoachHelm is building suggestions on the board.' : 'Kept. Groups next: split the players or use your own.'}</p>
               )
             ) : activeBlock ? (
-              <BlockFields block={activeBlock} body={body} onChange={(n) => editBlock(activeBlock.id, n)} onRemove={() => deleteBlock(activeBlock.id)} />
+              <BlockFields key={activeBlock.id} block={activeBlock} body={body} onChange={(n) => editBlock(activeBlock.id, n)} onSplit={(n) => setBody((b) => splitGroups(b, n))} onRemove={() => deleteBlock(activeBlock.id)} />
             ) : (
               <PracticeFields title={title} body={body} onFocus={(focus) => setBody((b) => ({ ...b, focus }))} onPlace={(place) => setBody((b) => ({ ...b, place }))} />
             )}
