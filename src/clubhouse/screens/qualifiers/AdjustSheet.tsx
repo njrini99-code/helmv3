@@ -86,7 +86,7 @@ export function AdjustSheet({
       const landed = normalise(res);
       if (landed.success) {
         if ((landed.data as { notified?: boolean } | undefined)?.notified === false) {
-          toast({ title: `${who.name} wasn’t told`, tone: 'error', body: 'The score is corrected. Let them know yourself.' });
+          toast({ title: `${who.name} wasn’t told`, tone: 'error', body: 'The score is corrected. Let them know yourself.', code: 'CH-09014' });
         }
         onDone();
       }
@@ -96,6 +96,7 @@ export function AdjustSheet({
       done: mode === 'correct' ? `Round ${round} corrected for ${who?.name ?? 'the player'}` : mode === 'entered' ? `${who?.name ?? 'The player'} is back in the field` : `${who?.name ?? 'The player'} marked ${mode === 'withdrawn' ? 'withdrew' : 'disqualified'}`,
       failed: 'Couldn’t save the change',
       hint: 'Nothing changed. Try again.',
+      code: 'CH-09013',
     }),
   );
 

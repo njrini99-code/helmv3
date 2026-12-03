@@ -43,11 +43,8 @@ const NOT_IN_A_CONTRACT = new Set([
   'settings.declineAssistant',
   'settings.livePrefs',
   'settings.saveCourseLocation',
-  // P009: giving a tied player a place; correcting or withdrawing a player on a confirmed squad; reopening a confirmed squad.
-  // The last two have no Bridge outcome codes minted yet.
-  'qualifiers.adjustPlayer',
+  // P009: giving a tied player a place.
   'qualifiers.chooseTie',
-  'qualifiers.reopenSquad',
   // P010.
   'hub.editTrip',
   // P011: recovering a round that did not save.

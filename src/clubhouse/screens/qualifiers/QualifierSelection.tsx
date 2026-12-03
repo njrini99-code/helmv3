@@ -224,7 +224,7 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
       const landed = normalise(res);
       if (landed.success) {
         if (landed.data?.notified === false) {
-          toast({ title: 'The squad wasn’t all told', tone: 'error', body: 'The squad is reopened. Let its players know yourself.' });
+          toast({ title: 'The squad wasn’t all told', tone: 'error', body: 'The squad is reopened. Let its players know yourself.', code: 'CH-09012' });
         }
         setState('closed');
         setReopening(false);
@@ -232,7 +232,7 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
       }
       return res;
     },
-    { done: 'Squad reopened · change it, then confirm again', failed: 'Couldn’t reopen the squad', hint: 'The squad is still confirmed. Try again.' },
+    { done: 'Squad reopened · change it, then confirm again', failed: 'Couldn’t reopen the squad', hint: 'The squad is still confirmed. Try again.', code: 'CH-09011' },
   );
   const out = cands.filter((c) => c.out);
   const canAdjust = stage < 2 && !!writes.correct && !!writes.setEntryStatus && data.adjustable !== false;
@@ -563,6 +563,7 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
         open={reopening}
         onClose={() => setReopening(false)}
         width={460}
+        code="CH-09506"
         icon={RotateCcw}
         title="Reopen the squad?"
         description="The players on it are told the squad is being reviewed. Change the picks, then confirm again: every entrant is told the outcome then."
