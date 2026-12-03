@@ -6302,3 +6302,91 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
     color: var(--ch-feature-ink);
   }
 }
+
+/* NA-7 (owner pick, 3 Dec 2026): the player replies from Up next (UpNextReply.tsx). While the reply is due the card is a
+   box, not a link: its title link stretches over the whole card (the ::before, so a tap anywhere still opens the event),
+   and the reply row sits above that. A press on the card deepens its green, as the link card's does (CH-1606). Every
+   Up next is on dark green (the hero's feature card), so the row is a recessed on-dark well with a raised on-dark plate
+   for the chosen answer, the Hub's segmented reply in the card's own material. */
+.ch-hm-next.is-asking {
+  position: relative;
+  isolation: isolate;
+}
+.ch-hm-next__open {
+  color: inherit;
+  text-decoration: none;
+}
+.ch-hm-next__open::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  content: '';
+}
+.ch-hm-next.is-asking::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ch-green-900);
+  opacity: 0;
+  content: '';
+  pointer-events: none;
+  transition: opacity var(--ch-dur-press) var(--ch-ease-out);
+}
+.ch-hm-next.is-asking:has(> h2 .ch-hm-next__open[data-ch-pressed])::after {
+  opacity: 0.38;
+}
+.ch-hm-next__open:focus-visible {
+  outline: none;
+}
+.ch-hm-next__open:focus-visible::before {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+.ch-hm-reply__row {
+  position: relative;
+  z-index: 2;
+  margin-top: 8px;
+}
+.ch-hm-reply {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-on-dark-well-bg);
+  box-shadow: var(--ch-on-dark-well-shadow);
+}
+.ch-hm-reply button {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--ch-radius-sm);
+  background: none;
+  font: var(--ch-type-callout);
+  color: var(--ch-feature-ink-2);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ch-hm-reply button[aria-checked='true'] {
+  color: var(--ch-feature-ink);
+}
+.ch-hm-reply button:disabled {
+  cursor: wait;
+}
+.ch-hm-reply button:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+.ch-hm-reply__plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ch-on-dark-control-bg);
+  box-shadow: var(--ch-on-dark-control-shadow);
+  pointer-events: none;
+}
