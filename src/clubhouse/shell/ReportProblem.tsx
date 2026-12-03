@@ -5,7 +5,11 @@ import { Field } from '../ui/Field';
 import { FormSheet } from '../ui/FormSheet';
 import { useToast } from '../ui/Toast';
 import { haptic } from '../lib/haptics';
-import { REPORT_MAX, sendProblemReport } from '../lib/report-problem';
+import { REPORT_MAX, firstDelivered, reportTrail, sendProblemReport } from '../lib/report-problem';
+import { pageForPath } from '../lib/signal-page';
+import { routeForPath } from '../lib/signal-route';
+import { readSignalPlatform } from '../lib/signal';
+import { emailProblemReport } from '../data/report-problem';
 import type { ChRole } from './nav';
 import { CH_REPORT_EVENT } from './report-open';
 import { sectionTitle } from './section-switch';
@@ -35,9 +39,11 @@ const FAILED = {
  * `openReportProblem()` from the desk's account menu, the phone's account sheet and the command palette. One field, What
  * went wrong?, and a line saying what goes with it (the screen and the last few steps, never a name or an email).
  *
- * Send stays off while the field is empty. Sending holds the sheet (it can't be closed mid-send); sent, it closes with a
- * success tick and a toast; refused or unanswered (lib/report-problem.ts, 12 s at most), it stays open with the words kept,
- * says why, and Send becomes Try again. Cancel with words in the field asks first (FormSheet's discard question).
+ * Send stays off while the field is empty. Sending holds the sheet (it can't be closed mid-send) while the report goes two
+ * ways at once: Sentry user feedback (lib/report-problem.ts) and an email to the owners (data/report-problem.ts).
+ * The first to land is sent: it closes with a success tick and a toast, without waiting on the other. Both refused, or
+ * neither landing within 12 s, it stays open with the words kept, says why, and Send becomes Try again. Cancel with words in the field asks first
+ * (FormSheet's discard question).
  */
 export function ReportProblemHost({ role, pathname, search }: { role: ChRole; pathname: string; search: string }) {
   const toast = useToast();
@@ -75,8 +81,25 @@ export function ReportProblemHost({ role, pathname, search }: { role: ChRole; pa
       return;
     }
     setPhase('sending');
-    const ok = await sendProblemReport(text, place.current);
-    if (ok) {
+    // Sentry and the owners' email side by side: either landing is a sent report, and one failing never stops the other.
+    const at = place.current;
+    const email = (async () => {
+      try {
+        const res = await emailProblemReport({
+          text,
+          page: pageForPath(at.pathname, at.search, at.role),
+          route: routeForPath(at.pathname, at.search),
+          platform: readSignalPlatform(),
+          steps: reportTrail(),
+        });
+        return res.ok;
+      } catch {
+        // The request itself failed (the network, a new deploy): the email didn't go.
+        return false;
+      }
+    })();
+    // The first to land closes the sheet; neither landing within REPORT_TIMEOUT_MS fails it, so a hung send can't trap it.
+    if (await firstDelivered([sendProblemReport(text, at), email])) {
       haptic('success');
       close();
       toast({ title: 'Report sent', body: 'Thank you. It helps us fix what went wrong.', code: 'CH-1912' });
