@@ -630,6 +630,10 @@ GRANT ALL ON FUNCTION "public"."golf_normalize_name"("p" "text") TO "authenticat
 
 GRANT ALL ON FUNCTION "public"."golf_normalize_name"("p" "text") TO "service_role";
 
+REVOKE ALL ON FUNCTION "public"."golf_qualifier_board_rounds"("p_qualifier_ids" "uuid"[]) FROM PUBLIC, "anon";
+
+GRANT EXECUTE ON FUNCTION "public"."golf_qualifier_board_rounds"("p_qualifier_ids" "uuid"[]) TO "authenticated", "service_role";
+
 REVOKE ALL ON FUNCTION "public"."golf_qualifier_selection_reasons"("p_qualifier_id" "uuid") FROM PUBLIC, "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."golf_qualifier_selection_reasons"("p_qualifier_id" "uuid") TO "authenticated", "service_role";
@@ -699,6 +703,10 @@ GRANT ALL ON FUNCTION "public"."golf_recruit_documents_touch_updated_at"() TO "a
 GRANT ALL ON FUNCTION "public"."golf_recruit_documents_touch_updated_at"() TO "authenticated";
 
 GRANT ALL ON FUNCTION "public"."golf_recruit_documents_touch_updated_at"() TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."golf_teammate_round_totals"("p_round_ids" "uuid"[]) FROM PUBLIC, "anon";
+
+GRANT EXECUTE ON FUNCTION "public"."golf_teammate_round_totals"("p_round_ids" "uuid"[]) TO "authenticated", "service_role";
 
 REVOKE ALL ON FUNCTION "public"."golf_team_by_join_code"("p_code" "text") FROM PUBLIC;
 

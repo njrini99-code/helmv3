@@ -194,12 +194,6 @@ CREATE POLICY "Players can view own stats" ON "public"."golf_player_stats_cache"
    FROM "public"."golf_players"
   WHERE ("golf_players"."user_id" = ( SELECT "auth"."uid"() AS "uid")))));
 
-CREATE POLICY "Players can view teammates stats cache" ON "public"."golf_player_stats_cache" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
-   FROM (("public"."golf_team_members" "me"
-     JOIN "public"."golf_team_members" "teammate" ON (("teammate"."team_id" = "me"."team_id")))
-     JOIN "public"."golf_players" "gp" ON (("gp"."id" = "me"."player_id")))
-  WHERE (("gp"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("me"."status" = 'active'::"public"."team_member_status") AND ("teammate"."status" = 'active'::"public"."team_member_status") AND ("teammate"."player_id" = "golf_player_stats_cache"."player_id")))));
-
 CREATE POLICY "Players can view their own attendance" ON "public"."golf_attendance_summary" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
    FROM "public"."golf_players" "p"
   WHERE (("p"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("p"."id" = "golf_attendance_summary"."player_id")))));
@@ -1007,7 +1001,7 @@ CREATE POLICY "golf_rounds_insert_coach" ON "public"."golf_rounds" FOR INSERT WI
 
 CREATE POLICY "golf_rounds_select" ON "public"."golf_rounds" FOR SELECT TO "authenticated" USING (((EXISTS ( SELECT 1
    FROM "public"."golf_players"
-  WHERE (("golf_players"."id" = "golf_rounds"."player_id") AND ("golf_players"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))) OR (("team_id" IS NOT NULL) AND "public"."is_golf_team_coach"("team_id")) OR (("team_id" IS NOT NULL) AND "public"."is_golf_team_player"("team_id"))));
+  WHERE (("golf_players"."id" = "golf_rounds"."player_id") AND ("golf_players"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))) OR (("team_id" IS NOT NULL) AND "public"."is_golf_team_coach"("team_id"))));
 
 CREATE POLICY "golf_rounds_select_coach_member_no_team" ON "public"."golf_rounds" FOR SELECT TO "authenticated" USING ((("team_id" IS NULL) AND ("player_id" IN ( SELECT "gtm"."player_id"
    FROM "public"."golf_team_members" "gtm"

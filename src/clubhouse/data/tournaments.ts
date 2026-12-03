@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
+import { readTeammateRoundTotals } from '@/lib/golf/teammate-round-reads';
 import { todayIsoInZone } from '@/lib/golf/timezone';
 import { logServerEvent } from '@/lib/server-error-logger';
 import { isTourSchemaMissing } from '@/lib/golf/tournament-refusals';
@@ -1284,9 +1285,14 @@ export async function loadPlayerTournaments(ctx: TourCtx, eventId: string | null
           tourTable(ctx.supabase, 'golf_tournament_player_rounds').select(TOUR_COLUMNS.golf_tournament_player_rounds).in('round_event_id', chunk).order('player_id').range(from, to),
         );
         const linkedIds = rows.map((r) => r.round_id).filter((x): x is string => !!x);
-        const linked = await allIn<{ id: string; status: string | null; total_score: number | null }>('finalLinked', linkedIds, (chunk, from, to) =>
-          ctx.supabase.from('golf_rounds').select('id, status, total_score').in('id', chunk).order('id').range(from, to),
-        );
+        // Teammates' rounds: their total and status only, through golf_teammate_round_totals (owner decision Q6, held
+        // 20261202140000); a player's session no longer reads a teammate's golf_rounds row.
+        const linked: Array<{ id: string; status: string | null; total_score: number | null }> = [];
+        for (const chunk of chunkIds([...new Set(linkedIds)])) {
+          const res = await readTeammateRoundTotals(ctx.supabase, chunk);
+          if (res.error) throw new ReadFailed('finalLinked', res.error);
+          linked.push(...res.data);
+        }
         return { rows, linked };
       });
       if (scored.ok) {
