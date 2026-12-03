@@ -117,9 +117,10 @@ export interface UseCoachHelmChatResult {
   restore?: (snapshot: { conversationId: string | null; messages: ChatUIMessage[] }) => void;
   /**
    * Older messages of the open thread, read a page at a time (R8, audit 2026-12-02: a long chat opens at its newest page). They go
-   * above what is shown; nothing is sent. Does nothing while an answer is on its way. Optional in the type as `restore` is.
+   * above what is shown; nothing is sent. Does nothing while an answer is on its way, and says so: false means the page was not
+   * put in, so the caller keeps its place and reads that page again. Optional in the type as `restore` is.
    */
-  prependEarlier?: (messages: ChatUIMessage[]) => void;
+  prependEarlier?: (messages: ChatUIMessage[]) => boolean;
 
   /**
    * Answer a waiting card. The argument is the card's approval id
@@ -544,11 +545,13 @@ export function useCoachHelmChat(options: UseCoachHelmChatOptions = {}): UseCoac
   const approve = React.useCallback((approvalId: string) => decide(approvalId, true), [decide]);
   const deny = React.useCallback((approvalId: string) => decide(approvalId, false), [decide]);
 
-  const prependEarlier = React.useCallback((earlier: ChatUIMessage[]) => {
-    if (inFlight.current || earlier.length === 0) return;
+  const prependEarlier = React.useCallback((earlier: ChatUIMessage[]): boolean => {
+    if (inFlight.current) return false;
+    if (earlier.length === 0) return true;
     const have = new Set(thread.current.map((m) => m.id));
     thread.current = [...earlier.filter((m) => !have.has(m.id)), ...thread.current];
     setMessages(thread.current);
+    return true;
   }, []);
 
   const busy = status === 'submitted' || status === 'streaming';

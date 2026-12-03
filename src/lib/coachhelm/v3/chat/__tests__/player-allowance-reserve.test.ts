@@ -68,7 +68,7 @@ describe('reservePlayerAllowance and settlePlayerSpend (audit finding 10)', () =
     world.rows = [];
     world.failRead = false;
     const claim = await reserve(0.1);
-    expect(claim).toMatchObject({ bucket: 'plenty', reserved_micros: 100_000, week: week() });
+    expect(claim).toMatchObject({ allowed: true, bucket: 'plenty', reserved_micros: 100_000, week: week() });
     expect(world.rows[0]!.cost_micros).toBe(100_000);
   });
 
@@ -82,8 +82,15 @@ describe('reservePlayerAllowance and settlePlayerSpend (audit finding 10)', () =
 
   it('is out when the week has less left than a turn, and claims nothing', async () => {
     world.rows = [row(4_950_000)];
-    expect(await reserve(0.1)).toMatchObject({ bucket: 'out', reserved_micros: 0 });
+    expect(await reserve(0.1)).toMatchObject({ allowed: false, bucket: 'out', reserved_micros: 0 });
     expect(world.rows[0]!.cost_micros).toBe(4_950_000);
+  });
+
+  it('allows a claim that takes exactly the week’s last dollars, though the meter after it reads out', async () => {
+    // $0.10 left of the $5 week, $0.10 a turn: the claim fits to the cent, so the turn runs and is settled later.
+    world.rows = [row(4_900_000)];
+    expect(await reserve(0.1)).toMatchObject({ allowed: true, bucket: 'out', reserved_micros: 100_000 });
+    expect(world.rows[0]!.cost_micros).toBe(5_000_000);
   });
 
   it('is refused as busy, not allowed through unreserved, when the swap keeps losing', async () => {
@@ -91,7 +98,7 @@ describe('reservePlayerAllowance and settlePlayerSpend (audit finding 10)', () =
     world.loseSwaps = true;
     const claim = await reserve(0.1);
     world.loseSwaps = false;
-    expect(claim).toMatchObject({ bucket: 'out', reserved_micros: 0, busy: true });
+    expect(claim).toMatchObject({ allowed: false, bucket: 'out', reserved_micros: 0, busy: true });
     expect(world.rows[0]!.cost_micros).toBe(1_000_000);
   });
 

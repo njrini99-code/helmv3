@@ -10,6 +10,7 @@ import {
   checkBrowsers,
   checkLocalSettings,
   checkMainAgent,
+  disposableWorktrees,
   formatFindings,
   parseMcpList,
   sessionChecks,
@@ -173,5 +174,58 @@ describe('sessionChecks and formatFindings', () => {
 
   it('formats one line and one fix per problem', () => {
     expect(formatFindings([{ id: 'x', title: 'A broke', fix: 'do B' }], 'Check')).toBe('Check: 1 problem(s)\n- A broke\n  fix: do B');
+  });
+});
+
+describe('disposableWorktrees', () => {
+  // A canonical repo with origin/main at its one commit, and linked checkouts sitting on it: clean, nothing missing from
+  // main, no process. Only the lifecycle's ownership gates (worktreeOwnershipGate) tell them apart.
+  const g = (cwd, ...args) => execFileSync('git', ['-C', cwd, '-c', 'user.email=t@t', '-c', 'user.name=t', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  let canonical;
+  beforeEach(() => {
+    canonical = join(dir, 'canonical');
+    mkdirSync(canonical);
+    g(canonical, 'init', '-q', '-b', 'main');
+    write(join(canonical, '.gitignore'), '.helm/\n');
+    g(canonical, 'add', '.gitignore');
+    g(canonical, 'commit', '-qm', 'init');
+    g(canonical, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  });
+  const checkout = (name, marker) => {
+    const w = join(dir, name);
+    g(canonical, 'worktree', 'add', '-q', '-b', `agent/${name}`, w);
+    if (marker !== undefined) write(join(w, '.helm', 'workspace.json'), marker);
+    return w;
+  };
+  const none = () => ({ lookup: 'OK', state: 'NONE' });
+
+  it('never offers a checkout whose .helm/workspace.json says parkPolicy KEEP, and reads no PR for it (Codex on #2700)', () => {
+    const keep = checkout('keep', { parkPolicy: 'KEEP' });
+    const lookups = [];
+    const out = disposableWorktrees(canonical, [], { prLookup: (b) => (lookups.push(b), none()) });
+    expect(out).not.toContain(keep);
+    expect(lookups).toEqual([]);
+  });
+
+  it('offers a released checkout (PARK_IF_REPRODUCIBLE, no PR), but not while a process works in it', () => {
+    const park = checkout('park', { parkPolicy: 'PARK_IF_REPRODUCIBLE' });
+    expect(disposableWorktrees(canonical, [], { prLookup: none })).toEqual([park]);
+    expect(disposableWorktrees(canonical, [join(park, 'src')], { prLookup: none })).toEqual([]);
+  });
+
+  it('an unmarked checkout goes only once its PR has merged at this tip; unreadable markers stay', () => {
+    const bare = checkout('bare');
+    const broken = checkout('broken', '{not json');
+    expect(disposableWorktrees(canonical, [], { prLookup: none })).toEqual([]);
+    const tip = g(bare, 'rev-parse', 'HEAD');
+    const merged = () => ({ lookup: 'OK', number: 7, state: 'MERGED', headSha: tip });
+    expect(disposableWorktrees(canonical, [], { prLookup: merged })).toEqual([bare]);
+    expect(disposableWorktrees(canonical, [], { prLookup: merged })).not.toContain(broken);
+  });
+
+  it('an OPEN PR with no recorded disposition, or a PR read that failed, holds a released checkout', () => {
+    checkout('open', { parkPolicy: 'PARK_IF_REPRODUCIBLE' });
+    expect(disposableWorktrees(canonical, [], { prLookup: () => ({ lookup: 'OK', number: 9, state: 'OPEN', headSha: null }) })).toEqual([]);
+    expect(disposableWorktrees(canonical, [], { prLookup: () => ({ lookup: 'FAILED' }) })).toEqual([]);
   });
 });

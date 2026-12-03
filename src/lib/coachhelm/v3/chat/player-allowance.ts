@@ -56,13 +56,18 @@ const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 const UNIQUE_VIOLATION = '23505';
 
 export interface AllowanceReservation {
-  /** The word for the player's meter after this claim. `out`: nothing was claimed and the turn must not run. */
+  /**
+   * The verdict: true when the claim was made and the turn runs (and must be settled). Not the bucket: a claim that takes the
+   * week's last dollars (used + estimate = cap) is allowed although the meter after it reads `out`.
+   */
+  allowed: boolean;
+  /** The word for the player's meter after this claim. When refused it is `out`: nothing was claimed. */
   bucket: AllowanceBucket;
-  /** What was claimed (zero when `out`, or when the row could not be written). Hand it to `settlePlayerSpend`. */
+  /** What was claimed (zero when refused, or when the row could not be written). Hand it to `settlePlayerSpend`. */
   reserved_micros: number;
   /** The week claimed against (its Monday), so a turn that crosses the week's end settles on the week it began in. */
   week: string;
-  /** With `out`: the claim could not be made because other turns kept the row busy (the week is not used up). The turn must not run; the player is asked to try again. */
+  /** When refused: the claim could not be made because other turns kept the row busy (the week is not used up). The turn must not run; the player is asked to try again. */
   busy?: true;
 }
 
@@ -82,19 +87,19 @@ export async function reservePlayerAllowance(args: { playerId: string; teamId: s
     if (error) return null;
     const used = Number(data?.cost_micros ?? 0);
     const cap = data?.cap_micros != null ? Number(data.cap_micros) : PLAYER_ASK_WEEKLY_CAP_USD * MICROS;
-    if (used + estimate > cap) return { bucket: OUT, reserved_micros: 0, week };
+    if (used + estimate > cap) return { allowed: false, bucket: OUT, reserved_micros: 0, week };
     if (data) {
       const swapped = await askTables(sb).from('ask_usage_weekly').update({ cost_micros: used + estimate, updated_at: new Date().toISOString() }).eq('player_id', args.playerId).eq('week_start', week).eq('cost_micros', used).select('cost_micros');
       if (swapped.error) return null;
-      if ((swapped.data?.length ?? 0) > 0) return { bucket: bucketFor(used + estimate, cap), reserved_micros: estimate, week };
+      if ((swapped.data?.length ?? 0) > 0) return { allowed: true, bucket: bucketFor(used + estimate, cap), reserved_micros: estimate, week };
       continue;
     }
     const seeded = await askTables(sb).from('ask_usage_weekly').insert({ player_id: args.playerId, team_id: args.teamId, week_start: week, cost_micros: estimate });
-    if (!seeded.error) return { bucket: bucketFor(estimate, cap), reserved_micros: estimate, week };
+    if (!seeded.error) return { allowed: true, bucket: bucketFor(estimate, cap), reserved_micros: estimate, week };
     if (seeded.error.code !== UNIQUE_VIOLATION) return null;
   }
   // The swap kept losing to other turns. Letting this one run unreserved would skip the cap, so it is refused as busy (peer review 2026-12-02).
-  return { bucket: OUT, reserved_micros: 0, week, busy: true };
+  return { allowed: false, bucket: OUT, reserved_micros: 0, week, busy: true };
 }
 
 /**
