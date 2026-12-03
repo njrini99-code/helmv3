@@ -814,3 +814,16 @@ CREATE INDEX "golf_round_live_team_date_idx" ON "public"."golf_round_live" USING
 CREATE INDEX "golf_conversation_pins_scope_idx" ON "public"."golf_conversation_pins" USING "btree" ("user_id", "team_id", "position");
 
 CREATE INDEX "golf_conversation_pins_conversation_idx" ON "public"."golf_conversation_pins" USING "btree" ("conversation_id");
+
+-- Practice (HELD 20261201100000, 20261201100500, 20261201140000).
+CREATE INDEX "golf_practice_plans_publish_at_idx" ON "public"."golf_practice_plans" USING "btree" ("publish_at") WHERE ("publish_at" IS NOT NULL);
+
+CREATE INDEX "golf_practice_plan_line_done_team_idx" ON "public"."golf_practice_plan_line_done" USING "btree" ("team_id");
+
+CREATE INDEX "golf_practice_plan_line_done_player_idx" ON "public"."golf_practice_plan_line_done" USING "btree" ("player_id");
+
+CREATE INDEX "golf_practice_drill_results_drill_idx" ON "public"."golf_practice_drill_results" USING "btree" ("drill_id", "entered_at" DESC);
+
+CREATE INDEX "golf_practice_drill_results_player_idx" ON "public"."golf_practice_drill_results" USING "btree" ("player_id", "entered_at" DESC);
+
+CREATE INDEX "golf_practice_drill_results_team_idx" ON "public"."golf_practice_drill_results" USING "btree" ("team_id");
