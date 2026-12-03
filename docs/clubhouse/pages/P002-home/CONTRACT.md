@@ -152,7 +152,9 @@ Player Home: nothing ahead in the player's wording, with no quick adds (20409),
 nothing left this week but something after it (20417, never a meeting past the
 loaded week),
 fewer than two rounds for the Scoring line (20410), nothing to break down
-(20411), a new player (20412) and a player on no team (20413). The no-team and
+(20411), a new player (20412; no round at all in the rounds read, nines
+included), a player whose rounds are all nines, told on the loaded page and
+never welcomed as new (20418), and a player on no team (20413). The no-team and
 first-run states are the v2 page empty state (D-71). Which viewer meets which is
 the route's decision (20802).
 
@@ -164,17 +166,18 @@ the route's decision (20802).
 | 20404 | CH-2304 | `NO_PLAYERS_ON_THE_ROSTER` | No players on the roster |
 | 20405 | CH-2305 | `PLAYERS_BUT_NO_18_HOLE_ROUNDS` | Players, but no 18-hole rounds |
 | 20406 | CH-2306 | `A_PLAYER_HAS_FEWER_THAN_THREE_ROUNDS` | A player has fewer than three rounds |
-| 20407 | CH-2307 | `A_COACH_WITH_NO_ACTIVE_TEAM` | A coach with no active team |
+| 20407 | CH-2307 | `A_COACH_WITH_NO_ACTIVE_TEAM` | A coach with no active team (a team read that fails is the route's error view with Try again instead, 20802) |
 | 20408 | CH-2308 | `A_TEAM_WITH_NOTHING_YET_NO_PLAYERS` | A team with nobody on it yet: no players, no rounds, and every read answered (events or not: it rests on the people, not the calendar) |
-| 20409 | CH-2309 | `NOTHING_ON_THE_CALENDAR_AHEAD` | Nothing on the calendar ahead, this week or after it: no event and no trip (phone). A player: "Your coach’s practices and events will show here with a countdown.", no quick adds |
+| 20409 | CH-2309 | `NOTHING_ON_THE_CALENDAR_AHEAD` | Nothing on the calendar ahead, this week or after it: no event and no trip, and every read behind that answered (the trips and the events after the week too; else CH-2223) (phone). A player: "Your coach’s practices and events will show here with a countdown.", no quick adds |
 | 20410 | CH-2310 | `FEWER_THAN_TWO_18_HOLE_ROUNDS` | Fewer than two 18-hole rounds (player Home Scoring) |
 | 20411 | CH-2311 | `NO_FAIRWAYS_GREENS_SCRAMBLING_OR_PUTTS_LOGGED` | No fairways, greens, scrambling or putts logged (player Home) |
-| 20412 | CH-2312 | `A_NEW_PLAYER_NO_ROUNDS_NOTHING_ON` | A new player: no rounds, every read answered (v2 first-run, D-71) |
+| 20412 | CH-2312 | `A_NEW_PLAYER_NO_ROUNDS_NOTHING_ON` | A new player: no rounds, every read answered (v2 first-run, D-71). "No rounds" is the rounds read itself, nines included: a player with only nines has posted (CH-2317) |
 | 20413 | CH-2313 | `A_PLAYER_ON_NO_ACTIVE_TEAM` | A player on no active team |
 | 20414 | CH-2314 | `NO_ROUND_IN_THE_TEAMS_LAST_10` | No round in the team's last 10 has hole scores (coach Home, the team's four parts) |
 | 20415 | CH-2315 | `ROUNDS_WITH_HOLE_SCORES_BUT_NO_PLAYER` | Rounds with hole scores, but no player with 3 of them (coach Home, the team's four parts) |
 | 20416 | CH-2370 | `NOBODY_ON_THE_TEAM_HAS_A_CLASS` | Nobody on the team has a class today (the sheet is open) |
 | 20417 | CH-2316 | `NOTHING_LEFT_THIS_WEEK_BUT_AN_EVENT` | Nothing left this week, but an event or a trip after it (F-0006; a player is not told of a meeting past the loaded week) |
+| 20418 | CH-2317 | `THE_PLAYER_HAS_POSTED_ROUNDS_NONE_OF` | The player has posted rounds, none of them 18 holes (nines; player Home) |
 
 ## 05 — Validation
 
@@ -218,8 +221,16 @@ Message team opens Messages), the event replies (20609, an agenda row drops who
 is invited and the "going" count, never "0 players") and the timezone (20610,
 Eastern). A stored timezone that is not a real zone is read the same way
 (20618), where before it failed the whole page. The route's own errors are the
-shell's (10603 to 10607); a player's membership read that fails is one of them
-(20802). A figure with no source is left out rather than invented: a part of the
+shell's (10603 to 10607); a player's membership read that fails is one of them,
+and so is a coach's team read that fails (20802). Five reads that once drew
+nothing now say they failed, because nothing there reads as an answer: the live
+rounds (20627, "Live rounds didn’t load" with Try again in place of no card;
+lanes already on screen stay, with "Can’t refresh right now"), and the player's
+round in progress when this device still holds it (20631, Resume round stays);
+what comes after the week on the phone when the trips or the later events fail
+(20628, never "No events scheduled"); the schedule changes in "Since you last
+looked" (20629, and this device's last look is kept, so nothing old shows as new
+next time); and what the coach is waiting on (20630, never no row). A figure with no source is left out rather than invented: a part of the
 game without a D1 benchmark draws no D1 mark, and a team without a known coach
 opens Messages plain (20805).
 
@@ -249,6 +260,11 @@ opens Messages plain (20805).
 | 20624 | CH-2071 | `SAVING_A_TEAM_NO_CLASS_RANGE_FAILS` | Saving a team no-class range fails |
 | 20625 | CH-2072 | `REMOVING_A_TEAM_NO_CLASS_RANGE_FAILS` | Removing a team no-class range fails |
 | 20626 | CH-2270 | `THE_CLASS_DAY_DIDNT_LOAD_WHEN_THE` | The class day didn't load when the In class now sheet is open (the Home line is hidden while the read is in error) |
+| 20627 | CH-2222 | `A_LIVE_READ_FAILS_WITH_NOTHING_ON` | A live read fails with nothing on screen to keep (coach Home's Live now, the player's own round and teammates; the same card is Team rounds' Live now band and a qualifier's On the course) |
+| 20628 | CH-2223 | `NOTHING_LEFT_THIS_WEEK_AND_THE_TEAMS` | Nothing left this week, and the team's trips or the events after the week don't load (phone, both roles) |
+| 20629 | CH-2224 | `THE_SCHEDULE_CHANGES_DONT_LOAD` | The schedule changes don't load ("Since you last looked", phone, both roles) |
+| 20630 | CH-2225 | `WHAT_THE_COACH_IS_WAITING_ON_DOESNT` | What the coach is waiting on doesn't load (player Home, "From your coach") |
+| 20631 | CH-2226 | `THE_PLAYERS_LIVE_READ_FAILS_AND_THIS` | The player's live read fails and this device holds their round in progress (round entry's own copy of unsent shots, saved in the last 12 hours, not one waiting to be submitted) |
 
 ## 07 — Network / offline
 
@@ -297,8 +313,9 @@ team yet" (20407), and a player with no active membership gets the same title
 with their own advice (20413); in both, nothing is read (20802). A player whose
 membership read fails does not get that page: the read throws to the route error
 view with its Try again (20802; the shell's 10603 to 10607), so an outage is
-never told to a player as "you have no team". A failed coach team resolution was
-not tested.
+never told to a player as "you have no team". A coach's team read that fails is
+the same: it throws to the route error view (logged `clubhouse.route.coachTeam`),
+never the no-team page (20802).
 
 What a player sees of others. Player Home reads the player's own rounds only
 (20803): rounds filtered to their player id, their own player row and the D1

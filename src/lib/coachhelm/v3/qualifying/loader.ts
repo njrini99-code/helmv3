@@ -84,10 +84,10 @@ export async function loadQualifyingWorkspace(
     // Ranked from the rounds, as the leaderboard is, not from the entry's stored aggregate: that aggregate is only
     // rewritten by some write paths and was found stale on a live qualifier (3 rounds played, 2 stored; swap audit
     // §11). Same round set as the Clubhouse board: completed, not a test, with a total.
-    fetchAllRowsResult<{ player_id: string; qualifier_round_number: number | null; total_score: number | null; score_to_par: number | null }>((from, to) =>
+    fetchAllRowsResult<{ qualifier_id: string | null; player_id: string; qualifier_round_number: number | null; total_score: number | null; score_to_par: number | null }>((from, to) =>
       supabase
         .from('golf_rounds')
-        .select('player_id, qualifier_round_number, total_score, score_to_par')
+        .select('qualifier_id, player_id, qualifier_round_number, total_score, score_to_par')
         .eq('qualifier_id', qualifier_id)
         .eq('status', 'completed')
         .eq('is_test', false)
@@ -112,6 +112,7 @@ export async function loadQualifyingWorkspace(
   // F-06: a qualifier counting each player's best N sums only those, picked by the same helper as the board.
   // One round a qualifier round, and a round with no stored number only in a free slot (Q16): the board's rule, `slottedRounds`.
   const rounds = applyScoreCorrections(roundsRes.data ?? [], fixesRes.rows, (c) => ({
+    qualifier_id: c.qualifier_id,
     player_id: c.player_id,
     qualifier_round_number: c.round_number,
     total_score: c.total_score,

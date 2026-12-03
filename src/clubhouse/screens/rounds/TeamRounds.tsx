@@ -401,7 +401,7 @@ export function TeamRounds({
 
       {stale && <InlineNotice code="CH-11219" title="The team’s rounds may be out of date" body="We couldn’t refresh them just now. This is what loaded last time." onRetry={refresh} retrying={refreshing} />}
 
-      {/* "Live now" (P-6, CH-16630): who is out, above the book. It is its own read, so a failed one leaves the band out and the page whole. */}
+      {/* "Live now" (P-6, CH-16630): who is out, above the book. It is its own read: a failed one says so in the band (CH-2222) and the page stays whole. */}
       {live && (
         <SectionBoundary surface="rounds.team.live" label="Live now" code="CH-16630">
           <LiveNowCard variant="band" initial={live} phone={phone} now={liveNow} frozen={liveNow != null} />

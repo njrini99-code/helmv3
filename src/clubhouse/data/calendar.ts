@@ -75,7 +75,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** A plan table or player read that isn't there yet leaves the Plan row out; any other failed read is `plansError` (GAP-S-28). */
 const planRead = (error: { code?: string }): 'absent' | null => (['42P01', 'PGRST205', '42883', 'PGRST202'].includes(error.code ?? '') ? 'absent' : null);
 
-async function readEventPlans(sb: Awaited<ReturnType<typeof createClient>>, teamId: string, coach: boolean): Promise<Map<string, ChCalPlan> | 'absent' | null> {
+async function readEventPlans(sb: Awaited<ReturnType<typeof createClient>>, teamId: string, coach: boolean, bounds: { from: string; to: string }): Promise<Map<string, ChCalPlan> | 'absent' | null> {
   const db = practiceTables(sb);
   const out = new Map<string, ChCalPlan>();
   if (coach) {
@@ -87,7 +87,14 @@ async function readEventPlans(sb: Awaited<ReturnType<typeof createClient>>, team
     return out;
   }
   // A player reads live versions only, through golf_practice_plan_player_live: players can't select the versions table (20261201090100).
-  const { data, error } = await practiceRpc(sb, 'golf_practice_plan_player_live', { p_team_id: teamId });
+  // The bounds are the events read's own, so the function's 200-plan cap counts the practices shown, not the team's newest plans:
+  // without it a team with over 200 live plans lost the Plan rows of an older month (Codex review of PR #2710).
+  const live = (args: Record<string, unknown>) => practiceRpc(sb, 'golf_practice_plan_player_live', args);
+  let res = await live({ p_team_id: teamId, p_from: bounds.from, p_to: bounds.to });
+  // The window arrives with migration 20261203090000. Until it is applied and PostgREST has reloaded, only the team-only
+  // signature exists and the windowed call is "function not found" (PGRST202): read the team's newest 200, as before the window.
+  if (res.error?.code === 'PGRST202') res = await live({ p_team_id: teamId });
+  const { data, error } = res;
   if (error) return planRead(error);
   for (const v of (Array.isArray(data) ? data : []) as Array<{ plan_id: string; event_id: string | null }>) if (v.event_id) out.set(v.event_id, { id: v.plan_id, state: 'published' });
   return out;
@@ -261,7 +268,7 @@ export async function loadCalendar(input: {
 
   // Practice's plan on each practice: needs only the team, so it is read beside the events, not after them. Off, or the
   // tables not there yet, it's simply absent.
-  const plansRead = readEventPlans(supabase, input.teamId, input.role === 'coach').catch(() => null);
+  const plansRead = readEventPlans(supabase, input.teamId, input.role === 'coach', { from: fromIso, to: toIso }).catch(() => null);
   // The team's trips (N13P-24): Team Hub can plan one with no calendar event, and the calendar read only events. A trip that is on
   // the calendar as an event is drawn once, as that event (calendar-trips.ts).
   const tripsRead = supabase

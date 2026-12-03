@@ -5315,7 +5315,8 @@
       "file": "src/clubhouse/screens/home/LiveNowCard.tsx",
       "group": "screens",
       "exports": [
-        "LiveNowCard"
+        "LiveNowCard",
+        "LiveReadFailed"
       ],
       "styles": [
         "src/clubhouse/styles/live.css"

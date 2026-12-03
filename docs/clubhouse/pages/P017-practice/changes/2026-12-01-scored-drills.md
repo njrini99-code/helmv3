@@ -18,6 +18,10 @@ Held items: 20261201140000 (HELD.md); until it is applied every scoring read ans
   next player without a score is picked. A points drill offers its outcomes ("Holed +3") as quick adds. A coach can clear an entry.
 - A player's "Your practice" has "Your scores": their own entry for each scored drill and their last few results for it.
 - A player sees only their own results; coaches see the team's. Results never reach round stats, SG or recruiting.
+- 2026-12-03 (Codex review of PR #2718): a player's score never replaces their coach's, even when both first scores arrive
+  together. The check moves into the record function's conflict update, in held migration
+  `20261203090100_golf_practice_score_coach_guard.sql` (`20261201140000` is applied and unchanged); no app change, and the
+  player still reads "Your coach already entered this score". pgTAP `golf_practice_drill_results.sql` is 40 checks.
 
 ### Why
 
