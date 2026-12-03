@@ -251,7 +251,6 @@
   box-shadow: var(--ch-elevation-flat);
   cursor: pointer;
   transition:
-    box-shadow var(--ch-dur-quick) var(--ch-ease-out),
     transform var(--ch-dur-quick) var(--ch-ease-out);
 }
 @media (hover: hover) {
@@ -894,8 +893,7 @@ html[data-fw-theme='dark'] .ch-ev-bar.is-held {
   container-type: inline-size;
   transition:
     transform var(--ch-dur-quick) var(--ch-ease-out),
-    opacity var(--ch-dur-quick) var(--ch-ease-out),
-    filter var(--ch-dur-quick) var(--ch-ease-out);
+    opacity var(--ch-dur-quick) var(--ch-ease-out);
 }
 /* P-4 4.1 (audit D12): the hover shadow is a layer that fades in, never a box-shadow transition on the block itself. */
 .ch-ev::before {
@@ -1447,8 +1445,7 @@ html[data-fw-theme='dark'] .ch-cg__head {
   text-overflow: ellipsis;
   cursor: pointer;
   transition:
-    transform var(--ch-dur-quick) var(--ch-ease-out),
-    box-shadow var(--ch-dur-quick) var(--ch-ease-out);
+    transform var(--ch-dur-quick) var(--ch-ease-out);
 }
 .ch-ev-bar span {
   overflow: hidden;
@@ -4194,8 +4191,7 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
     background-color: var(--ch-bg-surface);
     box-shadow: var(--ch-elevation-overlay);
     transition:
-      scale var(--ch-dur-press) var(--ch-ease-out),
-      box-shadow var(--ch-dur-press) var(--ch-ease-out);
+      scale var(--ch-dur-press) var(--ch-ease-out);
   }
   .ch-calm-ev.is-lifted .ch-calm-ev__rail {
     opacity: 0;

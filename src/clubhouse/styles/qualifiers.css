@@ -91,8 +91,8 @@
   box-shadow: inset 0 0 0 1px var(--ch-border-subtle);
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease), box-shadow var(--ch-dur-quick) var(--ch-ease),
-    transform var(--ch-dur-quick) var(--ch-ease);
+  transition: background-color var(--ch-dur-quick) var(--ch-ease-out),
+    transform var(--ch-dur-quick) var(--ch-ease-out);
 }
 .ch-qf-pill span {
   font-variant-numeric: tabular-nums;
@@ -149,8 +149,8 @@
   color: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease), box-shadow var(--ch-dur-base) var(--ch-ease),
-    transform var(--ch-dur-quick) var(--ch-ease);
+  transition: background-color var(--ch-dur-quick) var(--ch-ease-out),
+    transform var(--ch-dur-quick) var(--ch-ease-out);
 }
 .ch-qf-hero {
   display: grid;
@@ -3203,7 +3203,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rank) {
   pointer-events: auto;
   translate: calc(var(--ch-qf-x, 0) * 1cqw) 0;
   transition:
-    translate var(--ch-dur-reveal) var(--ch-ease),
+    translate var(--ch-dur-reveal) var(--ch-ease-ios),
     transform var(--ch-dur-quick) var(--ch-ease-ios);
 }
 .ch-qf-sp__plot li.is-score > span {
@@ -3508,7 +3508,7 @@ html[data-fw-theme='dark'] .ch-qf-board .ch-badge {
     box-shadow:
       inset 0 0 0 var(--ch-hairline-w) var(--ch-border-subtle),
       var(--ch-elevation-cast);
-    transition: box-shadow var(--ch-dur-quick) var(--ch-ease);
+    /* motion audit F6: no paint-property transition */
   }
   .ch-qf--list[data-canopy] .ch-qf-grid.is-ledger .ch-qf-card + .ch-qf-card {
     box-shadow:
@@ -3578,7 +3578,7 @@ html[data-fw-theme='dark'] .ch-qf-board .ch-badge {
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, var(--ch-green-fill-600) 30%, transparent),
       var(--ch-elevation-board);
-    transition: box-shadow var(--ch-dur-quick) var(--ch-ease);
+    /* motion audit F6: no paint-property transition */
   }
   @media (hover: hover) {
     .ch-qf--list[data-canopy] .ch-qf-hero:hover {
@@ -3942,7 +3942,7 @@ a.ch-qf-prounds__r.is-play:focus-visible {
   border-radius: var(--ch-radius-lg);
   background: var(--ch-sheet-bg);
   box-shadow: var(--ch-elevation-reading);
-  transition: box-shadow var(--ch-dur-quick) var(--ch-ease);
+  /* motion audit F6: no paint-property transition */
 }
 .ch-qf .ch-qf-herobox > .ch-qf-hero,
 .ch-qf--list[data-canopy] .ch-qf-herobox > .ch-qf-hero,
@@ -4093,7 +4093,7 @@ button.ch-qf-prounds__r {
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease), box-shadow var(--ch-dur-quick) var(--ch-ease);
+  transition: background-color var(--ch-dur-quick) var(--ch-ease-out);
 }
 @media (hover: hover) {
   button.ch-qf-prounds__r:hover {
