@@ -1432,7 +1432,7 @@ From `~/helm-audit-runs/2026-12-02-coachhelm-audit/REPORT.md`; the owner approve
   starting calls at 108 s.
 - **Budget and rate** (C4): the coach's $3 a day and the player's $5 a week are unchanged, but now reserved before the model runs and
   settled for the real cost afterwards (`reserveBudget` / `settleSpend`, `reservePlayerAllowance` / `settlePlayerSpend`). The coach's day is
-  claimed in one statement in the database (`golf_coachhelm_reserve_budget` / `golf_coachhelm_adjust_budget`, held migration
+  claimed in one statement in the database (a reserve function and an adjust function, held migration
   20261202120000, exact numeric); until it is applied the app uses a compare-and-swap on the day's row (re-checking about once a minute),
   as the player's week always does (integer micros). Every ending of a turn settles its claim exactly once (an answer, a stop, a crash that
   reports the usage so far, a fault before the stream gives it all back). A claim that keeps losing to concurrent turns is refused as busy

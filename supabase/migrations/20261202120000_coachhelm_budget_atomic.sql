@@ -1,42 +1,56 @@
 -- STATUS: WRITTEN, NOT APPLIED (HOLD, see HELD.md).
--- Written 2 Dec 2026 on branch agent/coachhelm-fixes (PR #2723), for the peer review of the CoachHelm budget
---   (finding 2). Not applied anywhere, not run against any shared database. Applied only on the owner's own yes
+-- Written 2 Dec 2026 on branch agent/coachhelm-fixes (PR #2723), for the peer
+-- review of the CoachHelm budget
+--   (finding 2). Not applied anywhere, not run against any shared database.
+-- Applied only on the owner's own yes
 --   for this file.
 --
 -- Apply: npm run db:apply --
 --   supabase/migrations/20261202120000_coachhelm_budget_atomic.sql
 --   after npm run test:rls passes on a local stack (pgTAP:
---   supabase/tests/rls/coachhelm_budget_atomic.sql). Either order with the app deploy works: the app calls the
---   two functions and falls back to its compare-and-swap on the table while they are missing (PostgREST
---   PGRST202 or Postgres 42883), re-checking about once a minute, so no deploy has to wait for this file.
+--   supabase/tests/rls/coachhelm_budget_atomic.sql). Either order with the app
+-- deploy works: the app calls the
+--   two functions and falls back to its compare-and-swap on the table while
+-- they are missing (PostgREST
+--   PGRST202 or Postgres 42883), re-checking about once a minute, so no deploy
+-- has to wait for this file.
 --
--- Risk: LOW. Two new functions, no table change, no data change. Nothing runs until the app calls them.
+-- Risk: LOW. Two new functions, no table change, no data change. Nothing runs
+-- until the app calls them.
 --
--- What: golf_coachhelm_reserve_budget claims an estimate of a day's budget in ONE statement:
---   UPDATE ... SET spent_usd = spent_usd + estimate WHERE spent_usd + estimate <= budget_usd AND budget_usd > 0
---   RETURNING. Postgres takes the row lock for that UPDATE, so two turns that start together cannot both pass
---   on the same remaining dollars, with no retry loop, and the arithmetic is on numeric (exact), not on a
---   float the app read and sent back to match. It reports 'claimed', 'exhausted' (nothing written) or 'missing'
+-- What: golf_coachhelm_reserve_budget claims an estimate of a day's budget in
+-- ONE statement:
+--   UPDATE ... SET spent_usd = spent_usd + estimate WHERE spent_usd + estimate
+-- <= budget_usd AND budget_usd > 0
+--   RETURNING. Postgres takes the row lock for that UPDATE, so two turns that
+-- start together cannot both pass
+--   on the same remaining dollars, with no retry loop, and the arithmetic is on
+-- numeric (exact), not on a
+--   float the app read and sent back to match. It reports 'claimed',
+-- 'exhausted' (nothing written) or 'missing'
 --   (no row for the day yet and no budget supplied to seed one with).
---   golf_coachhelm_adjust_budget adds a delta to the day's spend and a task subtotal in one statement (never
---   below zero), seeding the day's row when it is given the budget to seed it with. It is what a turn's
+--   golf_coachhelm_adjust_budget adds a delta to the day's spend and a task
+-- subtotal in one statement (never
+--   below zero), seeding the day's row when it is given the budget to seed it
+-- with. It is what a turn's
 --   settle (claim replaced by real cost) and recordSpend use.
 --
--- Access: both functions are service_role only (the app calls them with the admin client).
+-- Access: both functions are service_role only (the app calls them with the
+-- admin client).
 --
--- ROLLBACK: supabase/rollbacks/20261202120000_coachhelm_budget_atomic.rollback.sql (drops both functions; the app
--- ROLLBACK: falls back to its compare-and-swap on the table, as before this file).
+-- ROLLBACK: supabase/rollbacks/
+-- ROLLBACK: 20261202120000_coachhelm_budget_atomic.rollback.sql drops both
+-- ROLLBACK: functions; the app falls back to its compare-and-swap on the
+-- ROLLBACK: table, as before this file.
 --
--- VERIFY: select 1 where to_regprocedure(
--- VERIFY: 'public.golf_coachhelm_reserve_budget(uuid,date,numeric,numeric)') is not null;
--- VERIFY: select 1 where to_regprocedure(
--- VERIFY: 'public.golf_coachhelm_adjust_budget(uuid,date,numeric,text,numeric,numeric)') is not null;
--- VERIFY: select 1 where not has_function_privilege('anon',
--- VERIFY: 'public.golf_coachhelm_reserve_budget(uuid,date,numeric,numeric)', 'EXECUTE');
--- VERIFY: select 1 where not has_function_privilege('authenticated',
--- VERIFY: 'public.golf_coachhelm_adjust_budget(uuid,date,numeric,text,numeric,numeric)', 'EXECUTE');
--- VERIFY: select 1 where has_function_privilege('service_role',
--- VERIFY: 'public.golf_coachhelm_reserve_budget(uuid,date,numeric,numeric)', 'EXECUTE');
+-- VERIFY: select 1 from pg_proc where pronamespace = 'public'::regnamespace
+-- VERIFY: and proname = 'golf_coachhelm_reserve_budget';
+-- VERIFY: select 1 from pg_proc where pronamespace = 'public'::regnamespace
+-- VERIFY: and proname = 'golf_coachhelm_adjust_budget';
+-- VERIFY: select 1 from pg_proc where proname like 'golf_coachhelm_%_budget'
+-- VERIFY: and not has_function_privilege('anon', oid, 'EXECUTE')
+-- VERIFY: and not has_function_privilege('authenticated', oid, 'EXECUTE')
+-- VERIFY: and has_function_privilege('service_role', oid, 'EXECUTE');
 
 set local lock_timeout = '3s';
 
@@ -149,12 +163,16 @@ begin
 end;
 $$;
 
-revoke all on function public.golf_coachhelm_reserve_budget(uuid, date, numeric, numeric)
-from public, anon, authenticated;
-grant execute on function public.golf_coachhelm_reserve_budget(uuid, date, numeric, numeric)
-to service_role;
+revoke all on function public.golf_coachhelm_reserve_budget(
+    uuid, date, numeric, numeric
+) from public, anon, authenticated;
+grant execute on function public.golf_coachhelm_reserve_budget(
+    uuid, date, numeric, numeric
+) to service_role;
 
-revoke all on function public.golf_coachhelm_adjust_budget(uuid, date, numeric, text, numeric, numeric)
-from public, anon, authenticated;
-grant execute on function public.golf_coachhelm_adjust_budget(uuid, date, numeric, text, numeric, numeric)
-to service_role;
+revoke all on function public.golf_coachhelm_adjust_budget(
+    uuid, date, numeric, text, numeric, numeric
+) from public, anon, authenticated;
+grant execute on function public.golf_coachhelm_adjust_budget(
+    uuid, date, numeric, text, numeric, numeric
+) to service_role;
