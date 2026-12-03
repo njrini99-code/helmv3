@@ -52,7 +52,8 @@ export function suggestionPlace(input: { page?: unknown; route?: unknown; platfo
   return { page, route, platform };
 }
 
-const PLATFORM_LABEL: Record<SuggestionPlatform, string> = {
+/** How each platform reads in an owner's email (shared with Report a problem's, lib/report-problem-email.ts). */
+export const PLATFORM_LABEL: Record<SuggestionPlatform, string> = {
   'ios-app': 'iOS app',
   'ios-safari': 'iOS Safari',
   desktop: 'Desktop',
@@ -81,12 +82,12 @@ export function escapeHtml(value: string): string {
 }
 
 /** A header-safe one-liner: no line breaks or tabs (a name can't add a header), and not absurdly long. */
-function oneLine(value: string, max = 80): string {
+export function oneLine(value: string, max = 80): string {
   return value.replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
 /** "2026-12-01 21:44 UTC". */
-function utc(at: Date): string {
+export function sentAtUtc(at: Date): string {
   return `${at.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }
 
@@ -111,7 +112,7 @@ export function buildSuggestionEmail(input: SuggestionEmailInput): { subject: st
     ['Screen', screen],
     ['Platform', input.platform ? PLATFORM_LABEL[input.platform] : 'Unknown'],
     ['Release', input.release || 'Not set'],
-    ['Sent', utc(input.at)],
+    ['Sent', sentAtUtc(input.at)],
   ];
 
   // Reply-To is the sender's account email (data/suggestion.ts); without one, a reply would reach nobody.
