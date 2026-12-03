@@ -1,3 +1,5 @@
+'use client';
+
 import { CH_DUR_MS, CH_EASE_IOS, CH_EASE_OUT } from './motion';
 import { chMotionModeNow } from './reduced-motion';
 

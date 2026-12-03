@@ -4626,8 +4626,9 @@ button.ch-qf-prounds__r.is-open {
   transition: none;
 }
 
-/* W7 (motion audit 2026-12-03): a leaderboard row the re-read moved carries a small chip for a moment (RankChip): up in
-   green, down in ink. It fades in on the quick beat (ch-in, opacity only); Animations off, it is simply there. */
+/* W7 (motion audit 2026-12-03): a leaderboard row the re-read moved carries a small chip for a moment (RankChip): a climb
+   in the gain ink, a drop in the loss amber, as the board's own movement mark (.ch-qf-move) paints them (CONS-20). It
+   fades in on the quick beat (ch-in, opacity only); Animations off, it is simply there. */
 .ch-qf-rankrow {
   position: relative;
 }
@@ -4649,8 +4650,11 @@ button.ch-qf-prounds__r.is-open {
   pointer-events: none;
   animation: ch-in var(--ch-dur-quick) var(--ch-ease-out) both;
 }
-.ch-qf-rankchip.is-up {
-  color: var(--ch-green-700);
+.ch-qf-rankchip.is-gain {
+  color: var(--ch-chart-gain);
+}
+.ch-qf-rankchip.is-loss {
+  color: var(--ch-chart-loss);
 }
 [data-motion='off'] .ch-qf-rankchip {
   animation: none;

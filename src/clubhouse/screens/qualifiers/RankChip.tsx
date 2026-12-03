@@ -12,7 +12,7 @@ import { Icon } from '../../ui/Icon';
 export function RankChip({ by, className = 'ch-qf-rankchip' }: { by: number; className?: string }) {
   const up = by > 0;
   return (
-    <span className={className + ' ch-num' + (up ? ' is-up' : ' is-down')} aria-hidden="true">
+    <span className={className + ' ch-num' + (up ? ' is-gain' : ' is-loss')} aria-hidden="true">
       <Icon icon={up ? ArrowUp : ArrowDown} size={11} />
       {Math.abs(by)}
     </span>

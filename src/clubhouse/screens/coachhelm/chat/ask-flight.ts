@@ -1,3 +1,5 @@
+'use client';
+
 import { CH_DUR_MS, CH_EASE_IOS_CSS, CH_FADE_MS, chSpringCurve } from '../../../lib/motion';
 import { chMotionModeNow } from '../../../lib/reduced-motion';
 

@@ -236,8 +236,9 @@
 .ch-tour-live-field__p {
   color: var(--ch-text-secondary);
 }
-/* W7 (motion audit 2026-12-03): a team the re-read moved carries a small chip for a moment (RankChip): up in green, down
-   in ink, fading in on the quick beat (ch-in, opacity only). The row slides by transform (useMoverGlide). */
+/* W7 (motion audit 2026-12-03): a team the re-read moved carries a small chip for a moment (RankChip): a climb in the gain
+   ink, a drop in the loss amber (CONS-20), fading in on the quick beat (ch-in, opacity only). The row slides by
+   transform (useMoverGlide). */
 .ch-tour-live-field__row {
   position: relative;
   /* Opaque, so a row sliding past another covers it; the list's corners stay round. */
@@ -269,8 +270,11 @@
   pointer-events: none;
   animation: ch-in var(--ch-dur-quick) var(--ch-ease-out) both;
 }
-.ch-tour-rankchip.is-up {
-  color: var(--ch-green-700);
+.ch-tour-rankchip.is-gain {
+  color: var(--ch-chart-gain);
+}
+.ch-tour-rankchip.is-loss {
+  color: var(--ch-chart-loss);
 }
 [data-motion='off'] .ch-tour-rankchip {
   animation: none;
