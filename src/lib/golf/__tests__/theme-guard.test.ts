@@ -7,8 +7,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyThemeAnimated, routeTransitionInFlight } from '../theme';
 
-type Doc = Document & { startViewTransition?: (cb: () => void) => unknown; activeViewTransition?: unknown };
-const doc = document as Doc;
+/** The document's view-transition members, loosely, so the test can add and remove them. */
+const doc = document as unknown as { startViewTransition?: (cb: () => void) => unknown; activeViewTransition?: unknown; getAnimations?: () => Animation[] };
 
 beforeEach(() => {
   vi.spyOn(window, 'matchMedia').mockImplementation((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList);
@@ -48,7 +48,7 @@ describe('the theme guard', () => {
   });
 
   it('sees a running ::view-transition animation where activeViewTransition is missing', () => {
-    const d = document as Document & { getAnimations?: () => Animation[] };
+    const d = doc;
     d.getAnimations = () => [{ playState: 'running', effect: { pseudoElement: '::view-transition-old(root)' } } as unknown as Animation];
     try {
       expect(routeTransitionInFlight()).toBe(true);
