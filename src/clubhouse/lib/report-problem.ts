@@ -72,6 +72,26 @@ export function scrubReportEvent<T extends Sentry.Event>(event: T): T {
 }
 
 /**
+ * Waits on a report's sends together: true as soon as one of them lands, false once all have failed or `timeoutMs` has
+ * passed, whichever comes first. A send that throws counts as failed. Only the wait ends: a send still under way keeps
+ * going, so a slow email can't hold the sheet past Sentry's answer or the clock.
+ */
+export function firstDelivered(sends: readonly Promise<boolean>[], timeoutMs = REPORT_TIMEOUT_MS): Promise<boolean> {
+  if (sends.length === 0) return Promise.resolve(false);
+  return new Promise<boolean>((resolve) => {
+    let left = sends.length;
+    const timer = setTimeout(() => resolve(false), timeoutMs);
+    const settle = (ok: boolean) => {
+      left -= 1;
+      if (!ok && left > 0) return;
+      clearTimeout(timer);
+      resolve(ok);
+    };
+    for (const send of sends) send.then((ok) => settle(ok === true), () => settle(false));
+  });
+}
+
+/**
  * Sends one report. Resolves true once Sentry has accepted it, false when it can't be sent (no Sentry here, the send
  * refused or not answered in REPORT_TIMEOUT_MS). Session replay, when it is recording, links itself (includeReplay).
  */
