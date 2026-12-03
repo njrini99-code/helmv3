@@ -188,4 +188,3 @@ describe('F25 · ?event= for an event the viewer can’t open', () => {
     expect(screen.queryByText('This event isn’t available')).toBeNull();
   });
 });
-
