@@ -814,3 +814,5 @@ CREATE INDEX "golf_round_live_team_date_idx" ON "public"."golf_round_live" USING
 CREATE INDEX "golf_conversation_pins_scope_idx" ON "public"."golf_conversation_pins" USING "btree" ("user_id", "team_id", "position");
 
 CREATE INDEX "golf_conversation_pins_conversation_idx" ON "public"."golf_conversation_pins" USING "btree" ("conversation_id");
+
+CREATE INDEX "golf_tournament_score_notes_team_idx" ON "public"."golf_tournament_score_notes" USING "btree" ("team_id");

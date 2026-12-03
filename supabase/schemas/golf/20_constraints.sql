@@ -1450,3 +1450,15 @@ ALTER TABLE ONLY "public"."golf_division_cohort"
 
 ALTER TABLE ONLY "public"."clubhouse_sessions"
     ADD CONSTRAINT "clubhouse_sessions_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "public"."golf_teams"("id") ON DELETE SET NULL;
+
+ALTER TABLE ONLY "public"."golf_tournament_score_notes"
+    ADD CONSTRAINT "golf_tournament_score_notes_pkey" PRIMARY KEY ("round_event_id", "player_id");
+
+ALTER TABLE ONLY "public"."golf_tournament_score_notes"
+    ADD CONSTRAINT "golf_tournament_score_notes_player_id_fkey" FOREIGN KEY ("player_id") REFERENCES "public"."golf_players"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_tournament_score_notes"
+    ADD CONSTRAINT "golf_tournament_score_notes_round_event_id_team_id_fkey" FOREIGN KEY ("round_event_id", "team_id") REFERENCES "public"."golf_tournament_rounds"("round_event_id", "team_id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_tournament_score_notes"
+    ADD CONSTRAINT "golf_tournament_score_notes_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
