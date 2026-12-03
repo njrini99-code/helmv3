@@ -1561,6 +1561,11 @@ async function editRecurringEventImpl(
                 }),
               },
             );
+            // A row that couldn't be put back is still moved, and the same retry would move it a second time: say so
+            // instead of inviting a blind retry.
+            if (unrestored > 0) {
+              return { success: false, error: 'Some occurrences moved and others did not. Reload the calendar before changing this series again.' };
+            }
             return { success: false, error: failMessage };
           }
         }

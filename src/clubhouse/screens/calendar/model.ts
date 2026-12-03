@@ -558,9 +558,14 @@ export const overlaps = (a: [number, number], b: [number, number]) => a[0] < b[1
  */
 export const COACH_WHO = 'coach';
 
-/** The coach's own blocked time on a date (the `busy` rows only the coach's calendar carries), timed and not cancelled. */
+/**
+ * The coach's own blocked time on a date (the `busy` rows only the coach's calendar carries), not cancelled. An all-day
+ * block covers the whole day, so its hours read as 0 to 24.
+ */
 export function coachBlocksOn(events: ChCalEvent[], date: string, ignoreId?: string): ChCalEvent[] {
-  return events.filter((e) => e.type === 'busy' && e.date === date && !e.allDay && !e.cancelled && e.id !== ignoreId && e.start != null && e.end != null);
+  return events
+    .filter((e) => e.type === 'busy' && e.date === date && !e.cancelled && e.id !== ignoreId && (e.allDay || (e.start != null && e.end != null)))
+    .map((e) => (e.allDay ? { ...e, start: 0, end: 24 } : e));
 }
 
 /**

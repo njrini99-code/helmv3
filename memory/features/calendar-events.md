@@ -63,14 +63,16 @@ From `~/helm-audit-runs/2026-12-03-calendar-audit/REPORT.md`:
   (`notifyEventUpdate`, `notifyEventSeriesUpdate`, `fanOutEventCancelled`,
   series fan-outs in `recurring-events.ts`) and the reminder cron drop
   attendance rows of players no longer active on the event's team
-  (`src/lib/calendar/active-roster.ts`). A failed roster read keeps everyone,
-  as before.
+  (`src/lib/calendar/active-roster.ts`). In the senders a failed roster read
+  keeps everyone, as before; the reminder cron stops the run on it, as on its
+  other reads, and the next tick tries again.
 - **One invitation writer (F19).** `writeEventInvitationNotices` is the only
   writer of `event_invitation` Bell rows; `sendEventInvitations({ skipNotices })`
   and `EventInvitationFanOut.bellWritten` stop the second write.
 - **Series edits (F5, F11).** A series date edit writes the edited occurrence
   last and, if any write fails, puts the rows already written back, so the
-  coach's retry computes the same move. A series edit notifies only for a
+  coach's retry computes the same move. If a row can't be put back the coach is
+  told to reload instead of retrying blindly. A series edit notifies only for a
   title or place change (dates always), the single-event rule; notes or the
   reply setting alone tell no one.
 - **iCal feed (F7, F17, F18).** All-day DTEND comes from `eventDaySpan` (the

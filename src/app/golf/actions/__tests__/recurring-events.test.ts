@@ -1262,6 +1262,27 @@ describe('editRecurringEvent — a date edit that fails part-way can be retried 
     }
   });
 
+  it('when a written row can’t be put back, says to reload instead of inviting a retry that would move it twice', async () => {
+    let writes = 0;
+    const origFrom = fake.from.bind(fake);
+    fake.from = ((table: string) => {
+      const api = origFrom(table);
+      if (table !== 'golf_events') return api;
+      return {
+        ...api,
+        update(payload: Record<string, unknown>) {
+          const w = api.update(payload) as unknown as { eq: (c: string, v: unknown) => unknown };
+          const eq = w.eq.bind(w);
+          // The first row's move lands; every write after it (the next move, then the put-back) fails.
+          w.eq = (c: string, v: unknown) => (c === 'id' && (writes += 1) > 1 ? makeFailingBuilder('write boom') : eq(c, v));
+          return w;
+        },
+      };
+    }) as typeof fake.from;
+    const result = await move();
+    expect(result).toEqual({ success: false, error: expect.stringMatching(/Reload the calendar/) });
+  });
+
   it('writes the edited occurrence last, so a failure never leaves the anchor moved ahead of its series', async () => {
     const order: string[] = [];
     const origFrom = fake.from.bind(fake);

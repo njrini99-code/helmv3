@@ -132,6 +132,12 @@ describe('F13 · the coach’s blocked time counts', () => {
     for (const [s, e] of openTimes([block], [], '2026-10-14', 1, undefined, 9)) expect(s >= 10 || e <= 9).toBe(true);
   });
 
+  it('an all-day block covers the whole day', () => {
+    const away = ev({ id: 'away', type: 'busy', title: 'Away', start: null, end: null, allDay: true, busyOnly: true });
+    expect(findOverlaps([ev({ id: 'pr', start: 15, end: 17 }), away])).toEqual([expect.objectContaining({ eventId: 'pr', withId: 'away', who: COACH_WHO, from: 15, to: 17 })]);
+    expect(openTimes([away], [], '2026-10-14', 1)).toEqual([]);
+  });
+
   it('the editor says an event overlaps the coach’s blocked time', () => {
     wrap(cal([block]), { initialNew: true });
     fireEvent.change(screen.getByLabelText('Start time'), { target: { value: '09:00' } });
