@@ -8,7 +8,7 @@
 BEGIN;
 \ir _helpers.sql
 
-SELECT plan(36);
+SELECT plan(37);
 
 DO $$
 DECLARE
@@ -213,6 +213,21 @@ SELECT throws_ok(
   '22023', NULL, 'the board reader refuses more than 200 ids');
 SELECT is((SELECT count(*)::int FROM public.golf_teammate_round_totals(NULL)), 0, 'a null id list returns nothing');
 RESET ROLE;
+
+-- 0. The migration never leaves a coach's no-team read without 120200's
+-- three RESTRICTIVE UPDATE policies.
+SELECT is(
+    (
+        SELECT count(*)::int FROM pg_catalog.pg_policies
+        WHERE
+            schemaname = 'public'
+            AND permissive = 'RESTRICTIVE'
+            AND cmd = 'UPDATE'
+            AND policyname LIKE 'golf\_%\_update\_no\_team\_owner\_only'
+    ),
+    3,
+    'the three no-team owner-only UPDATE policies exist'
+);
 
 SELECT * FROM finish();
 ROLLBACK;

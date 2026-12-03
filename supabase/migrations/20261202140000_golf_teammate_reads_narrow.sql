@@ -11,7 +11,10 @@
 --      and falls back to the table only while they do not exist (PGRST202 or
 --      42883).
 --   2. 20261202120200_golf_coach_reads_inactive_members.sql (held, PR #2719)
---      is applied BEFORE this file. This file rewrites golf_readable_round_ids
+--      is applied BEFORE this file. (Section 0 below makes this file safe even
+--      if it is not: it installs 120200's three no-team UPDATE policies when
+--      they are missing, and 120200 then fails loudly instead of undoing
+--      this.) This file rewrites golf_readable_round_ids
 --      with 120200's coach no-team branch (owner decision S2) kept and the
 --      teammate branch removed. Applied before 120200, that branch would let a
 --      coach read AND (without 120200's restrictive UPDATE policies) edit the
@@ -77,6 +80,102 @@
 -- noqa: enable=LT05
 
 SET LOCAL lock_timeout = '3s';
+
+-- 0. The no-team coach branch below (S2) lets a coach READ a member's no-team
+-- holes and shots; what keeps them from EDITING those is 120200's three
+-- RESTRICTIVE UPDATE policies (golf_*_update_no_team_owner_only), because the
+-- coach branches of golf_holes_update and golf_shots_update match a member's
+-- rounds whatever their team. If 120200 has not been applied, install the same
+-- three policies here, verbatim, so this file is never what opens that write.
+-- With 120200 applied first (the intended order) this block does nothing. If
+-- 120200 is applied AFTER this file its CREATE POLICY fails on the name, so its
+-- transaction rolls back whole and it cannot put the teammate branch back
+-- (drop the three policies here first, then apply it, and re-apply this file).
+-- noqa: disable=all
+DO $guard$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policies
+    WHERE schemaname = 'public' AND tablename = 'golf_rounds'
+      AND policyname = 'golf_rounds_update_no_team_owner_only'
+  ) THEN
+    EXECUTE $q$
+      CREATE POLICY "golf_rounds_update_no_team_owner_only"
+      ON public.golf_rounds
+      AS RESTRICTIVE
+      FOR UPDATE
+      TO authenticated
+      USING (
+          team_id IS NOT NULL
+          OR player_id IN (
+              SELECT gp.id
+              FROM public.golf_players AS gp
+              WHERE gp.user_id = (SELECT auth.uid())
+          )
+          OR (SELECT public.is_admin())
+      )$q$;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policies
+    WHERE schemaname = 'public' AND tablename = 'golf_holes'
+      AND policyname = 'golf_holes_update_no_team_owner_only'
+  ) THEN
+    EXECUTE $q$
+      CREATE POLICY "golf_holes_update_no_team_owner_only"
+      ON public.golf_holes
+      AS RESTRICTIVE
+      FOR UPDATE
+      TO authenticated
+      USING (
+          NOT EXISTS (
+              SELECT 1
+              FROM public.golf_rounds AS gr
+              WHERE
+                  gr.id = golf_holes.round_id
+                  AND gr.team_id IS NULL
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM public.golf_players AS gp
+                      WHERE
+                          gp.id = gr.player_id
+                          AND gp.user_id = (SELECT auth.uid())
+                  )
+          )
+          OR (SELECT public.is_admin())
+      )$q$;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policies
+    WHERE schemaname = 'public' AND tablename = 'golf_shots'
+      AND policyname = 'golf_shots_update_no_team_owner_only'
+  ) THEN
+    EXECUTE $q$
+      CREATE POLICY "golf_shots_update_no_team_owner_only"
+      ON public.golf_shots
+      AS RESTRICTIVE
+      FOR UPDATE
+      TO authenticated
+      USING (
+          NOT EXISTS (
+              SELECT 1
+              FROM public.golf_rounds AS gr
+              WHERE
+                  gr.id = golf_shots.round_id
+                  AND gr.team_id IS NULL
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM public.golf_players AS gp
+                      WHERE
+                          gp.id = gr.player_id
+                          AND gp.user_id = (SELECT auth.uid())
+                  )
+          )
+          OR (SELECT public.is_admin())
+      )$q$;
+  END IF;
+END
+$guard$;
+-- noqa: enable=all
 
 -- 1. The Qualifiers board's rounds (score and place columns only).
 -- noqa: disable=all
