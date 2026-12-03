@@ -50,7 +50,7 @@ vi.mock('@sentry/nextjs', () => ({
 vi.mock('@/lib/utils/capacitor', () => ({ isNativeApp: () => false }));
 
 import { noteSignalTrail, resetSignalsForTests } from '../signal';
-import { REPORT_MAX, reportMessage, reportTags, scrubReportEvent, sendProblemReport } from '../report-problem';
+import { REPORT_MAX, firstDelivered, reportMessage, reportTags, scrubReportEvent, sendProblemReport } from '../report-problem';
 
 const place = { role: 'player' as const, pathname: '/golf/dashboard/rounds', search: '' };
 
@@ -169,5 +169,34 @@ describe('sendProblemReport', () => {
       throw new Error('sdk gone');
     });
     await expect(sendProblemReport('it broke', place)).resolves.toBe(false);
+  });
+});
+
+describe('firstDelivered', () => {
+  const never = () => new Promise<boolean>(() => undefined);
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('is true as soon as one send lands, without waiting on one still going', async () => {
+    await expect(firstDelivered([never(), Promise.resolve(true)])).resolves.toBe(true);
+    await expect(firstDelivered([Promise.resolve(false), Promise.resolve(true)])).resolves.toBe(true);
+  });
+
+  it('is false once every send has failed, a throw counting as failed', async () => {
+    await expect(firstDelivered([Promise.resolve(false), Promise.reject(new Error('network'))])).resolves.toBe(false);
+    await expect(firstDelivered([])).resolves.toBe(false);
+  });
+
+  it('gives up after the wait when nothing lands, even with a send still hanging', async () => {
+    vi.useFakeTimers();
+    let settled: boolean | undefined;
+    void firstDelivered([never(), Promise.resolve(false)], 12_000).then((ok) => {
+      settled = ok;
+    });
+    await vi.advanceTimersByTimeAsync(11_999);
+    expect(settled).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(settled).toBe(false);
   });
 });
