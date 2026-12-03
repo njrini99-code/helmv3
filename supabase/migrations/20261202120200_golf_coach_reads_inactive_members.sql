@@ -71,6 +71,8 @@
 --
 -- ROLLBACK: the file of the same name in supabase/rollbacks/ (.rollback.sql)
 -- (the active-only policy and function body, verbatim).
+-- Roll back 20261202140000 (Q6 teammate-round reads) first: the rollback
+-- refuses while golf_teammate_round_totals exists.
 --
 -- noqa: disable=LT05
 -- VERIFY: select 1 from pg_policies where schemaname = 'public' and tablename = 'golf_round_stats_cache' and policyname = 'Coaches can view team round stats' and cmd = 'SELECT' and position('inactive' in qual) > 0;

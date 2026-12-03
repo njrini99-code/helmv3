@@ -43,9 +43,12 @@
 -- The Clubhouse Stats pages read the stored per-round columns, so they follow
 -- as soon as this file has run.
 --
--- ROLLBACK: apply
---   the rollback file of 20261202120000 (supabase/rollbacks/),
--- then run this file again (it recalculates the same rounds with the old body).
+-- ROLLBACK: apply the rollback file of 20261202120000 (supabase/rollbacks/) to
+-- put the old function bodies back, then apply
+-- supabase/rollbacks/20261202120100_golf_sg_par3_recompute.rollback.sql. It
+-- recalculates the same rounds with the old body and refuses unless the old
+-- body is live. This file cannot be run again for that: its guard above
+-- requires the new body.
 --
 -- noqa: disable=LT05
 -- VERIFY: select 1 where not exists (select 1 from public.golf_shots gs join public.golf_holes gh on gh.id = gs.hole_id join public.golf_rounds gr on gr.id = gs.round_id where gs.shot_type = 'tee' and gh.par = 3 and gs.distance_to_hole_before > 0 and gr.status = 'completed' and gr.is_test is not true and gr.strokes_gained_total is null);

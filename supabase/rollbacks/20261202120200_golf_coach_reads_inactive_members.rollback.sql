@@ -4,8 +4,26 @@
 -- gets empty hole-level figures for an inactive member again, and no longer
 -- reads a member's no-team rounds (change 3: the policy is dropped and
 -- golf_readable_round_ids is put back to its three branches, verbatim).
+--
+-- ORDER: roll back 20261202140000 (the Q6 teammate-round reads) FIRST. This
+-- file puts golf_readable_round_ids back with its teammate branch, and the
+-- guard below refuses while golf_teammate_round_totals exists, so teammates'
+-- holes and shots (players may be minors) are never opened to players.
 
 SET LOCAL lock_timeout = '3s';
+
+DO $guard$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM pg_catalog.pg_proc p
+    JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public' AND p.proname = 'golf_teammate_round_totals'
+  ) THEN
+    RAISE EXCEPTION
+      'rollback 20261202120200: roll back 20261202140000 first (golf_teammate_round_totals exists); this file would reopen teammates'' holes and shots to players.';
+  END IF;
+END
+$guard$;
 
 ALTER POLICY "Coaches can view team round stats" ON "public"."golf_round_stats_cache"
   USING (("player_id" IN ( SELECT "gtm"."player_id"
