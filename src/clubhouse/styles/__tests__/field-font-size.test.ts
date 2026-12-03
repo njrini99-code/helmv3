@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import postcss, { type AtRule, type ChildNode, type Declaration, type Rule } from 'postcss';
+import postcss, { type AtRule, type ChildNode, type Container, type Declaration, type Document, type Rule } from 'postcss';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
@@ -52,7 +52,7 @@ function queryOnPhone(q: string): boolean {
   return lo <= hi;
 }
 function onPhone(node: ChildNode): boolean {
-  for (let p = node.parent; p && p.type !== 'root'; p = p.parent) {
+  for (let p: Container | Document | undefined = node.parent; p && p.type !== 'root'; p = p.parent) {
     if (p.type === 'atrule' && (p as AtRule).name === 'media' && !(p as AtRule).params.split(',').some(queryOnPhone)) return false;
   }
   return true;
@@ -86,7 +86,7 @@ function evalPx(expr: string): number | null {
   const e = expr.trim();
   if (/\b(inherit|initial|unset|revert|smaller|larger|unresolved-token)\b|%|\d(?:em|ex|ch|vw|vh|svh|dvh)\b/.test(e)) return null;
   const named: Record<string, number> = { 'xx-small': 9, 'x-small': 10, small: 13, medium: 16, large: 18, 'x-large': 24, 'xx-large': 32 };
-  if (e in named) return named[e];
+  if (e in named) return named[e] ?? null;
   let js = e
     .replace(/([\d.]+)rem\b/g, '($1*16)')
     .replace(/([\d.]+)px\b/g, '($1)')
@@ -105,10 +105,10 @@ function declaredPx(d: Declaration): number | null {
   const value = resolveVars(d.value);
   if (d.prop === 'font-size') return evalPx(value);
   // font: [style] [variant] [weight] size[/line-height] family: the size is the first length, before any slash.
-  const beforeSlash = value.split('/')[0];
+  const beforeSlash = value.split('/')[0] ?? '';
   const parts = beforeSlash.match(/(?:calc|max|min|clamp)\((?:[^()]|\([^()]*\))*\)|[\d.]+(?:px|rem|em|%)|xx-small|x-small|small|medium|large|x-large|xx-large/g);
-  if (!parts) return null;
-  return evalPx(parts[parts.length - 1]);
+  const size = parts?.at(-1);
+  return size === undefined ? null : evalPx(size);
 }
 
 // ── Fields ── The classes Clubhouse puts on a field, read from its TSX: ui/Input's two components and any raw field.
@@ -141,7 +141,7 @@ function subjectIsField(selector: string): boolean {
   const bare = subject.replace(/:(?:not|is|where|has)\((?:[^()]|\([^()]*\))*\)/g, '');
   if (/^(input|textarea|select)\b/.test(bare) || /\[contenteditable/.test(subject)) return true;
   if (/^(input|textarea|select)\b/.test(subject)) return true;
-  return [...bare.matchAll(/\.([\w-]+)/g)].some((m) => FIELD_CLASSES.has(m[1]));
+  return [...bare.matchAll(/\.([\w-]+)/g)].some((m) => FIELD_CLASSES.has(m[1] ?? ''));
 }
 
 interface FieldFont {
@@ -179,7 +179,7 @@ function findGuard(css: string, test: (selectors: string[]) => boolean) {
 }
 const coversTyping = (selectors: string[]) => {
   const input = selectors.find((s) => /(^|\s)input:not/.test(s)) ?? '';
-  const left = [...input.matchAll(/:not\(\[type=['"]?([\w-]+)['"]?\]\)/g)].map((m) => m[1]).sort();
+  const left = [...input.matchAll(/:not\(\[type=['"]?([\w-]+)['"]?\]\)/g)].map((m) => m[1] ?? '').sort();
   return {
     input: !!input,
     textarea: selectors.some((s) => /(^|\s)textarea$/.test(s.trim())),

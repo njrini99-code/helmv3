@@ -112,7 +112,7 @@ describe('the thread composer', () => {
 const group: ChConv = conv({ id: 'g1', group: true, title: 'Travel squad', memberIds: ['ana', 'ben'], memberCount: 3, creatorId: 'me' });
 
 async function openPoll() {
-  const send = vi.fn(async () => ({ ok: true as const }));
+  const send = vi.fn(async (..._args: unknown[]) => ({ ok: true as const }));
   const polls = { tally: () => null, vote: vi.fn(), pending: new Set<string>(), send } as unknown as ChPollsApi;
   const api = { polls, meId: 'me', timeZone: 'America/New_York', clock: '12', now: '2026-10-24T15:00:00.000Z', people: {} } as unknown as ChMessagesApi;
   const u = user();

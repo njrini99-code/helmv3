@@ -27,7 +27,7 @@ export type TextareaProps = Omit<ComponentPropsWithRef<'textarea'>, 'inputMode'>
 
 /** The given props over the kind's, where a given one is set (`enterKeyHint={last ? 'done' : undefined}` keeps the kind's). */
 function over<A extends object, P extends object>(attrs: A, props: P): A & P {
-  const out: Record<string, unknown> = { ...attrs };
+  const out: Record<string, unknown> = Object.fromEntries(Object.entries(attrs));
   for (const [k, v] of Object.entries(props)) if (v !== undefined || !(k in attrs)) out[k] = v;
   return out as A & P;
 }

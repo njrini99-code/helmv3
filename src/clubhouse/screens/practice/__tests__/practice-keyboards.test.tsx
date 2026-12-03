@@ -35,7 +35,7 @@ const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 onTouchKeyboard();
 
 describe('a drill’s score (ScoreKeypad)', () => {
-  const MAKES: ScoredDrill = { blockId: 'b1', drillId: 'd1', name: 'Six-footers', format: { type: 'makes', attempts: 10, best: null }, outcomes: [] };
+  const MAKES: ScoredDrill = { blockId: 'b1', drillId: 'd1', name: 'Six-footers', format: { type: 'makes', attempts: 10 }, outcomes: [] };
   const PLAYERS = [
     { id: 'p1', name: 'Sofia Reyes' },
     { id: 'p2', name: 'Eli Brooks' },
