@@ -18,7 +18,7 @@ export type TurnErrorCopy = { message: string; action: ChatErrorAction; kind: Ch
 
 export const TURN_ERROR_COPY = {
   /** The service behind CoachHelm cannot answer and only Helm can change that: a key, an account, a plan. */
-  unavailable: 'CoachHelm is not available right now. This is on our side, not yours, and Helm has been told. Please try again later.',
+  unavailable: "CoachHelm can't answer right now. We've been told and are on it. Nothing was changed.",
   /** The provider is throttling or overloaded. */
   busy: 'CoachHelm is busy right now. Give it a minute, then try again.',
   /** The call took longer than a turn may. */

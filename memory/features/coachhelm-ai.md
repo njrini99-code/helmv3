@@ -1427,7 +1427,7 @@ From `~/helm-audit-runs/2026-12-02-coachhelm-audit/REPORT.md`; the owner approve
   could not be stored is removed again. The same `client_turn_id` still being answered is refused 409 (`turn_in_flight`); a stored answer is
   replayed as before. No migration: `chat_conversations_coach_only` already lets the coach update and delete their own rows.
 - **Faults** (C3): `turn-error.ts` is the one place the words a coach reads for a failed turn live. An operator-only fault (credit, plan,
-  key) says "not available right now, this is on our side"; a busy provider, a timeout and a lost connection each say what happened and offer
+  key) says "CoachHelm can't answer right now. We've been told and are on it. Nothing was changed." (owner-approved); a busy provider, a timeout and a lost connection each say what happened and offer
   Try again; the provider's own text stays in the log only. Each model call has its own deadline under the route's 120 s, and a turn stops
   starting calls at 108 s.
 - **Budget and rate** (C4): the coach's $3 a day and the player's $5 a week are unchanged, but now reserved before the model runs and
