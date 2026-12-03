@@ -535,6 +535,29 @@
   flex: none;
   color: #8fd1a9;
 }
+/* CB-1: an Undo toast's countdown (Toast.tsx ToastDrain), a 3px bar along its foot that drains toward its start over the
+   time left. Its width is a transform the toast's own clock drives (Web Animations), so it stops whenever the clock does;
+   held (a finger, a pointer, focus, the app in the background) it stands stronger, which is how the pause shows. Only the
+   opacity transitions, over the quick beat. Hidden from assistive tech: the title says the window, nothing ticks aloud. */
+.ch-toast {
+  position: relative;
+}
+.ch-toast__drain {
+  position: absolute;
+  right: 12px;
+  bottom: 3px;
+  left: 12px;
+  height: 3px;
+  border-radius: var(--ch-radius-full);
+  background: currentColor;
+  opacity: 0.32;
+  transform-origin: left center;
+  pointer-events: none;
+  transition: opacity var(--ch-dur-quick) var(--ch-ease-out);
+}
+.ch-toast__drain[data-ch-paused] {
+  opacity: 0.72;
+}
 .ch-toast__action {
   height: 26px;
   margin-left: auto;

@@ -4298,6 +4298,13 @@ body:has([data-ch-ms-v2]) .ch-toast {
   backdrop-filter: var(--ch-glass-filter);
   pointer-events: auto;
 }
+/* An Undo pill's countdown keeps clear of its round ends (CB-1, ui.css .ch-toast__drain). */
+.ch-toasts.is-pill .ch-toast__drain {
+  right: 18px;
+  left: 18px;
+  bottom: 2px;
+  height: 2px;
+}
 /* The pill has no X, except on an error: an error has no clock, so without its X only a swipe would close it (WCAG 2.2.1,
    2.5.7; component behaviour audit 2026-12-03, T9). */
 .ch-toasts.is-pill .ch-toast__icon,

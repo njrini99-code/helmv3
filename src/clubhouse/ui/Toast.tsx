@@ -2,7 +2,7 @@
 
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { Tooltip } from './Tooltip';
@@ -21,6 +21,8 @@ interface ToastItem {
   action?: { label: string; run: () => void };
   /** Catalog number (docs/clubhouse/catalog), rendered as data-ch-code. */
   code?: string;
+  /** CB-1: it holds a real Undo window (an action and a clock), so it shows the time left (ToastDrain). */
+  drain?: boolean;
 }
 
 export interface ToastInput {
@@ -128,10 +130,14 @@ const HELD_RESUME_MS = 1500;
  * notice that stays until it is closed (an error). */
 interface ToastClock {
   left: number | null;
+  /** Its whole life, for the countdown's share of it (CB-1). */
+  total: number | null;
   since: number;
   timer: number | undefined;
   /** What is holding it: the card in use (a finger, a pointer, focus: ToastCard), or the page hidden (an app switch, a lock). */
   holds: Set<'card' | 'page'>;
+  /** Told each time the clock stops or starts again, so the countdown drawn from it stops and starts with it (CB-1). */
+  onChange?: () => void;
 }
 
 /** The page is out of sight (the app in the background, the phone locked): no notice runs out unseen (Sonner, React Aria). */
@@ -248,7 +254,7 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
       if (replace != null) keys.set(replace, id);
       const abort = () => dismiss(id);
       const life = lifeOf(tone, !!action, holdMs);
-      const clock: ToastClock = { left: life, since: Date.now(), timer: undefined, holds: new Set() };
+      const clock: ToastClock = { left: life, total: life, since: Date.now(), timer: undefined, holds: new Set() };
       // Raised while the page is hidden (a save that lands as the app goes to the background), it waits to be seen.
       if (life != null && pageHidden()) clock.holds.add('page');
       else if (life != null) clock.timer = window.setTimeout(() => dismiss(id), life);
@@ -258,7 +264,9 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
         window.clearTimeout(clock.timer);
         signal?.removeEventListener('abort', abort);
       });
-      setToasts((t) => [...t.slice(-2), { id, title, tone, body, action, code }]);
+      // CB-1: only a notice whose action really is held (an Undo over a clock) shows its countdown; a confirmation keeps none,
+      // and an error's Retry has no clock.
+      setToasts((t) => [...t.slice(-2), { id, title, tone, body, action, code, drain: !!action && life != null }]);
     },
     [dismiss, expire, scoped, lifetimes, clocks, expiries, keys],
   );
@@ -274,6 +282,7 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
       clock.left = Math.max(0, clock.left - (Date.now() - clock.since));
     }
     clock.holds.add(why);
+    clock.onChange?.();
   }, [clocks]);
   const resume = useCallback((id: number, why: 'card' | 'page') => {
     const clock = clocks.get(id);
@@ -281,7 +290,9 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
     clock.left = Math.max(clock.left, HELD_RESUME_MS);
     clock.since = Date.now();
     clock.timer = window.setTimeout(() => dismiss(id), clock.left);
+    clock.onChange?.();
   }, [clocks, dismiss]);
+  const clockOf = useCallback((id: number) => clocks.get(id), [clocks]);
   const hold = useCallback((id: number) => pause(id, 'card'), [pause]);
   const letGo = useCallback((id: number) => resume(id, 'card'), [resume]);
   useEffect(() => {
@@ -336,7 +347,7 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
     >
       <AnimatePresence initial={false}>
         {toasts.map((t) => (
-          <ToastCard key={t.id} toast={t} reduced={reduced} onHold={hold} onLetGo={letGo} onDismiss={dismiss} onAct={acted} onHandBack={handBack} />
+          <ToastCard key={t.id} toast={t} reduced={reduced} clockOf={clockOf} onHold={hold} onLetGo={letGo} onDismiss={dismiss} onAct={acted} onHandBack={handBack} />
         ))}
       </AnimatePresence>
     </div>
@@ -360,6 +371,7 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
 function ToastCard({
   toast: t,
   reduced,
+  clockOf,
   onHold,
   onLetGo,
   onDismiss,
@@ -368,6 +380,7 @@ function ToastCard({
 }: {
   toast: ToastItem;
   reduced: boolean;
+  clockOf: (id: number) => ToastClock | undefined;
   onHold: (id: number) => void;
   onLetGo: (id: number) => void;
   onDismiss: (id: number) => void;
@@ -545,6 +558,64 @@ function ToastCard({
           <Icon icon={X} size={14} />
         </button>
       </Tooltip>
+      {t.drain && <ToastDrain id={t.id} clockOf={clockOf} reduced={reduced} />}
     </m.div>
   );
+}
+
+/** Where a countdown stands `now`: `from` of the bar, drained toward nothing over `ms` since `at`. */
+export function chDrainAt(seg: { from: number; at: number; ms: number }, now: number): number {
+  if (seg.ms <= 0) return 0;
+  return Math.max(0, Math.min(seg.from, seg.from * (1 - (now - seg.at) / seg.ms)));
+}
+
+/**
+ * CB-1 (owner pick, 3 Dec 2026): an Undo toast's countdown, a bar along its foot that drains over the time left. It is drawn
+ * from the toast's own clock (ToastClock), never a timer of its own: it stops where it stands whenever the clock stops (a
+ * finger, a pointer or focus on the toast, the page hidden), says so (`data-ch-paused`, drawn stronger), and from a stop
+ * drains what is left over the time the clock now has, which a let-go can lengthen (HELD_RESUME_MS), so it reaches nothing
+ * as the toast goes. The travel is the compositor's (Web Animations on `transform`). With Reduce Motion it steps down once a
+ * second instead of gliding. The title never changes and the bar is hidden from assistive tech: nothing ticks aloud.
+ */
+function ToastDrain({ id, clockOf, reduced }: { id: number; clockOf: (id: number) => ToastClock | undefined; reduced: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const clock = clockOf(id);
+    if (!el || !clock || clock.left == null || !clock.total) return;
+    const total = clock.total;
+    let run: Animation | undefined;
+    // The stretch being drained now (null while held), and where the bar stood when it last stopped.
+    let seg: { from: number; at: number; ms: number } | null = null;
+    let shown = Math.min(1, clock.left / total);
+    const draw = () => {
+      const now = Date.now();
+      // To a ten-thousandth: finer than a pixel on any toast, and a clean value to hand the compositor.
+      if (seg) shown = Math.round(chDrainAt(seg, now) * 1e4) / 1e4;
+      run?.cancel();
+      run = undefined;
+      const held = clock.holds.size > 0;
+      el.toggleAttribute('data-ch-paused', held);
+      el.style.transform = `scaleX(${shown})`;
+      if (held || clock.left == null) {
+        seg = null;
+        return;
+      }
+      const ms = Math.max(0, clock.left - (now - clock.since));
+      seg = { from: shown, at: now, ms };
+      if (typeof el.animate !== 'function' || ms <= 0) return;
+      run = el.animate([{ transform: `scaleX(${shown})` }, { transform: 'scaleX(0)' }], {
+        duration: ms,
+        easing: reduced ? `steps(${Math.max(1, Math.ceil(ms / 1000))}, end)` : 'linear',
+        fill: 'forwards',
+      });
+    };
+    clock.onChange = draw;
+    draw();
+    return () => {
+      if (clock.onChange === draw) clock.onChange = undefined;
+      run?.cancel();
+    };
+  }, [id, clockOf, reduced]);
+  return <span ref={ref} className="ch-toast__drain" aria-hidden="true" data-ch-drain="" />;
 }
