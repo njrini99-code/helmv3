@@ -2159,3 +2159,30 @@ main[data-ch-crh='on'] .ch-modal__foot .ch-btn {
   font: var(--ch-type-footnote);
   color: var(--ch-text-secondary);
 }
+
+/* B5 / F2 (motion audit 2026-12-03): under a finger the shared rows, segments, pills and keys light in the first frame, by
+   `:active`, instead of after lib/press.ts's 50 ms delay; the mark it adds then holds the same look for the press beat and
+   fades it out over release. While anything scrolls, or the finger has moved past the slop, the root carries
+   `data-ch-scrolling` (lib/press.ts) and none of this applies, so a scroll never lights the row it starts on. Only a control
+   lights (`:active` also holds on every ancestor of the finger, so a plain row wrapping a switch stays still). The
+   [data-ch-pressed] twin above each pair draws the same, as every pressed look does. A key's wash is its state layer's opacity. */
+:root:not([data-ch-scrolling]) :is(.ch-group__row, .ch-lgr__row.is-link, .ch-menu__item, .ch-peek__act, .ch-seg__b:not(.is-on), .ch-pill:not([aria-pressed='true']), .ch-setm-row, .ch-rsm-row, .ch-rsx-row):is(a, button, [role='button'], [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='option'], [role='tab'], [data-ch-pressable])[data-ch-pressed] {
+  background-color: var(--ch-sel);
+  transition-duration: 0s;
+}
+@media (pointer: coarse) {
+  :root:not([data-ch-scrolling]) :is(.ch-group__row, .ch-lgr__row.is-link, .ch-menu__item, .ch-peek__act, .ch-seg__b:not(.is-on), .ch-pill:not([aria-pressed='true']), .ch-setm-row, .ch-rsm-row, .ch-rsx-row):is(a, button, [role='button'], [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='option'], [role='tab'], [data-ch-pressable]):active {
+    background-color: var(--ch-sel);
+    transition-duration: 0s;
+  }
+}
+:root:not([data-ch-scrolling]) .ch-btn[data-ch-pressed]:not(:disabled) > .ch-btn__layer {
+  opacity: 0.12;
+  transition-duration: 0s;
+}
+@media (pointer: coarse) {
+  :root:not([data-ch-scrolling]) .ch-btn:active:not(:disabled) > .ch-btn__layer {
+    opacity: 0.12;
+    transition-duration: 0s;
+  }
+}

@@ -201,6 +201,7 @@ export function IconButton(props: IconButtonKey | IconButtonLink) {
     return (
       <Tooltip label={label} shortcut={shortcut} ariaKeys={ariaKeys}>
         <Link href={props.href} scroll={props.scroll} className={cls} aria-label={label} data-ctl={props['data-ctl']} onClick={() => feel && haptic(feel)}>
+          <span className="ch-btn__layer" aria-hidden="true" />
           <Icon icon={icon} size={size === 'sm' ? 15 : 16} />
         </Link>
       </Tooltip>
@@ -225,6 +226,8 @@ export function IconButton(props: IconButtonKey | IconButtonLink) {
           menu?.onClick();
         }}
       >
+        {/* The state layer (B5): a finger's press lights it in the first frame (styles/base.css), as every key's does. */}
+        <span className="ch-btn__layer" aria-hidden="true" />
         <Icon icon={icon} size={size === 'sm' ? 15 : 16} />
       </button>
     </Tooltip>
