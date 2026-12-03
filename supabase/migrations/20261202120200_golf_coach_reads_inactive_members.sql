@@ -69,6 +69,13 @@
 -- rows for rounds on another team (before this file too). The app only asks
 -- for cache rows of rounds it could read; narrowing the policy is a follow-up.
 --
+-- ORDER (either works). Applied first (the intended order): everything below
+-- runs. Applied after 20261202140000 (Q6 teammate-round reads): each policy
+-- is created only if missing (Q6 installs the three no-team UPDATE policies
+-- when 120200 has not run), and golf_readable_round_ids is NOT redefined (Q6's
+-- version has the coach no-team branch and no teammate branch; redefining it
+-- would put the teammate branch back). A NOTICE says so.
+--
 -- ROLLBACK: the file of the same name in supabase/rollbacks/ (.rollback.sql)
 -- (the active-only policy and function body, verbatim).
 -- Roll back 20261202140000 (Q6 teammate-round reads) first: the rollback
@@ -124,6 +131,8 @@ $$;
 -- noqa: enable=all
 
 -- 3a. A coach reads a member's no-team rounds (owner decision, 2 Dec 2026).
+DROP POLICY IF EXISTS "golf_rounds_select_coach_member_no_team"
+ON public.golf_rounds;
 CREATE POLICY "golf_rounds_select_coach_member_no_team"
 ON public.golf_rounds
 FOR SELECT
@@ -150,70 +159,113 @@ IS 'A coach reads the rounds an active or inactive member of a team they staff l
 -- match a member's rounds whatever their team; until 3a/3b only the SELECT denial kept a coach from updating a
 -- no-team round (and from moving it onto their team). These RESTRICTIVE policies keep that: a round with no
 -- team, its holes and its shots are updated by their own player (or an admin) only, exactly as before this file.
-CREATE POLICY "golf_rounds_update_no_team_owner_only"
-ON public.golf_rounds
-AS RESTRICTIVE
-FOR UPDATE
-TO authenticated
-USING (
-    team_id IS NOT NULL
-    OR player_id IN (
-        SELECT gp.id
-        FROM public.golf_players AS gp
-        WHERE gp.user_id = (SELECT auth.uid())
-    )
-    OR (SELECT public.is_admin())
-);
-
-CREATE POLICY "golf_holes_update_no_team_owner_only"
-ON public.golf_holes
-AS RESTRICTIVE
-FOR UPDATE
-TO authenticated
-USING (
-    NOT EXISTS (
-        SELECT 1
-        FROM public.golf_rounds AS gr
-        WHERE
-            gr.id = golf_holes.round_id
-            AND gr.team_id IS NULL
-            AND NOT EXISTS (
-                SELECT 1
+DO $pol$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_catalog.pg_policies
+        WHERE schemaname = 'public' AND tablename = 'golf_rounds'
+            AND policyname = 'golf_rounds_update_no_team_owner_only'
+    ) THEN
+        CREATE POLICY "golf_rounds_update_no_team_owner_only"
+        ON public.golf_rounds
+        AS RESTRICTIVE
+        FOR UPDATE
+        TO authenticated
+        USING (
+            team_id IS NOT NULL
+            OR player_id IN (
+                SELECT gp.id
                 FROM public.golf_players AS gp
-                WHERE gp.id = gr.player_id AND gp.user_id = (SELECT auth.uid())
+                WHERE gp.user_id = (SELECT auth.uid())
             )
-    )
-    OR (SELECT public.is_admin())
-);
+            OR (SELECT public.is_admin())
+        );
+    END IF;
+END
+$pol$;
 
-CREATE POLICY "golf_shots_update_no_team_owner_only"
-ON public.golf_shots
-AS RESTRICTIVE
-FOR UPDATE
-TO authenticated
-USING (
-    NOT EXISTS (
-        SELECT 1
-        FROM public.golf_rounds AS gr
-        WHERE
-            gr.id = golf_shots.round_id
-            AND gr.team_id IS NULL
-            AND NOT EXISTS (
+DO $pol$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_catalog.pg_policies
+        WHERE schemaname = 'public' AND tablename = 'golf_holes'
+            AND policyname = 'golf_holes_update_no_team_owner_only'
+    ) THEN
+        CREATE POLICY "golf_holes_update_no_team_owner_only"
+        ON public.golf_holes
+        AS RESTRICTIVE
+        FOR UPDATE
+        TO authenticated
+        USING (
+            NOT EXISTS (
                 SELECT 1
-                FROM public.golf_players AS gp
-                WHERE gp.id = gr.player_id AND gp.user_id = (SELECT auth.uid())
+                FROM public.golf_rounds AS gr
+                WHERE
+                    gr.id = golf_holes.round_id
+                    AND gr.team_id IS NULL
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM public.golf_players AS gp
+                        WHERE gp.id = gr.player_id AND gp.user_id = (SELECT auth.uid())
+                    )
             )
-    )
-    OR (SELECT public.is_admin())
-);
+            OR (SELECT public.is_admin())
+        );
+    END IF;
+END
+$pol$;
+
+DO $pol$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_catalog.pg_policies
+        WHERE schemaname = 'public' AND tablename = 'golf_shots'
+            AND policyname = 'golf_shots_update_no_team_owner_only'
+    ) THEN
+        CREATE POLICY "golf_shots_update_no_team_owner_only"
+        ON public.golf_shots
+        AS RESTRICTIVE
+        FOR UPDATE
+        TO authenticated
+        USING (
+            NOT EXISTS (
+                SELECT 1
+                FROM public.golf_rounds AS gr
+                WHERE
+                    gr.id = golf_shots.round_id
+                    AND gr.team_id IS NULL
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM public.golf_players AS gp
+                        WHERE gp.id = gr.player_id AND gp.user_id = (SELECT auth.uid())
+                    )
+            )
+            OR (SELECT public.is_admin())
+        );
+    END IF;
+END
+$pol$;
 
 -- 3b. The holes and shots of those rounds (golf_holes_select, golf_shots_select).
+-- If 20261202140000 (Q6) is applied, its golf_readable_round_ids already has
+-- this coach no-team branch and no teammate branch: leave it alone, or this
+-- would put the teammate branch back.
 -- noqa: disable=all
+DO $fix$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM pg_catalog.pg_proc AS p
+        JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'public' AND p.proname = 'golf_teammate_round_totals'
+    ) THEN
+        RAISE NOTICE '120200: 20261202140000 is applied; golf_readable_round_ids is left as it defines it (coach no-team branch already there).';
+        RETURN;
+    END IF;
+    EXECUTE $def$
 CREATE OR REPLACE FUNCTION "public"."golf_readable_round_ids"() RETURNS SETOF "uuid"
-    -- search_path is pinned just below, as the live function has it.
-    -- nosemgrep: helmv3-security-definer-without-search-path
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
+    LANGUAGE "sql" STABLE
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
   SELECT gr.id
   FROM public.golf_rounds gr
@@ -246,4 +298,7 @@ CREATE OR REPLACE FUNCTION "public"."golf_readable_round_ids"() RETURNS SETOF "u
                                'inactive'::public.team_member_status)
         ));
 $$;
+$def$;
+END
+$fix$;
 -- noqa: enable=all
