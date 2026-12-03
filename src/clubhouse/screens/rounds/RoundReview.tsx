@@ -794,7 +794,8 @@ export function RoundReview({
           read={
             r.strokesGained?.total != null ? (
               <>
-                <ZoneBig value={formatSigned(r.strokesGained.total)} tone={changeVerdict(r.strokesGained.total)} />
+                {/* W12: the round's SG total rolls its changed digits when the round's figures change in place; keyed by round, so another round shows still. */}
+                <ZoneBig key={r.id} roll value={formatSigned(r.strokesGained.total)} tone={changeVerdict(r.strokesGained.total)} />
                 <div className="ch-znlines">
                   <span>
                     <b>Total</b> {sgBaseline(r.tour).vs}

@@ -16,6 +16,8 @@ Held items:     none
 - After the end: "Done · N of M scored" when the plan had scored drills. If practice finished while Run was open,
   the line fades in over 180 ms with one success haptic; opened afterwards, it is simply there.
 - The block's time-left bar is `scaleX` from its leading edge, never a width.
+- A saved drill score (Run, or a player's own) answers with one success haptic; a save that lands as practice ends leaves
+  the success to Run's finish, so the two never stack.
 
 ### Why
 

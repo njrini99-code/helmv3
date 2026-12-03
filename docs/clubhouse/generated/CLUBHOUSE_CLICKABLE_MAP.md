@@ -1506,7 +1506,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P011-039 447 `Link` "Why?" (link, href)
 - CTL-P011-040 614 `Link` "{label}" (link, onClick, href)
 - CTL-P011-041 640 `CourseLink` "(no label)" (link)
-- CTL-P011-042 815 `button` "{n} Hole {n} · Par {par} {{scor…" (button, onClick)
+- CTL-P011-042 816 `button` "{n} Hole {n} · Par {par} {{scor…" (button, onClick)
 
 ### `src/clubhouse/screens/rounds/RoundSays.tsx`
 
@@ -2966,13 +2966,13 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/practice/ScoreEntry.tsx`
 
-- CTL-P017-159 30 `IconButton` "One less" (button, onClick)
-- CTL-P017-160 33 `IconButton` "One more" (button, onClick)
-- CTL-P017-161 38 `Button` "{label} {+|}{points}" (button, onClick)
-- CTL-P017-162 129 `button` "{split}{· {scoreText}|}" (button, onClick)
-- CTL-P017-163 139 `Button` "Clear" (button, onClick)
-- CTL-P017-114 143 `Button` "{Update|Save}" (button, onClick)
-- CTL-P017-115 191 `Button` "{Save|Update}" (button, onClick)
+- CTL-P017-159 43 `IconButton` "One less" (button, onClick)
+- CTL-P017-160 46 `IconButton` "One more" (button, onClick)
+- CTL-P017-161 51 `Button` "{label} {+|}{points}" (button, onClick)
+- CTL-P017-162 152 `button` "{split}{· {scoreText}|}" (button, onClick)
+- CTL-P017-163 162 `Button` "Clear" (button, onClick)
+- CTL-P017-114 166 `Button` "{Update|Save}" (button, onClick)
+- CTL-P017-115 216 `Button` "{Save|Update}" (button, onClick)
 
 ### `src/clubhouse/screens/practice/ScoreFormatField.tsx`
 

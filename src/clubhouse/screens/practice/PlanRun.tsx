@@ -310,7 +310,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
             <span>{runLength(nextBlock.len)}</span>
           </p>
         )}
-        {phase === 'live' && scores && <RunScores planId={planId} blockId={blocks[index]?.id} drills={scores.drills} results={scores.results} players={body.players.flatMap((id) => (scores.names[id] ? [{ id, name: scores.names[id]! }] : []))} preview={planId === 'preview'} />}
+        {phase === 'live' && scores && <RunScores planId={planId} blockId={blocks[index]?.id} drills={scores.drills} results={scores.results} players={body.players.flatMap((id) => (scores.names[id] ? [{ id, name: scores.names[id]! }] : []))} preview={planId === 'preview'} endsAt={end.getTime()} />}
         {shiftable && (
           <div className="ch-prc-run__a" role="group" aria-label="Shift the rest of practice">
             <span>Shift the rest</span>
