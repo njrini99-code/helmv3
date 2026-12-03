@@ -2157,6 +2157,31 @@ describe('the budget claim of a turn (audit 2026-12-02, C4)', () => {
     expect(args.cost_usd).toBeCloseTo((1000 * 2 + 200 * 10) / 1e6, 9);
   });
 
+  it('is given back, once, when something throws between the claim and the stream (audit review 2026-12-02)', async () => {
+    h.settleSpend.mockClear();
+    h.toolsFor.mockImplementationOnce(() => {
+      throw new Error('tools could not be built');
+    });
+    const { response } = await ask('Team?');
+    expect(response.status).toBe(500);
+    expect(h.reserveBudget).toHaveBeenCalledTimes(1);
+    expect(h.settleSpend).toHaveBeenCalledTimes(1);
+    expect(h.settleSpend.mock.calls[0]?.[1]).toMatchObject({ coach_id: 'coach-1', reserved_usd: 0.05, cost_usd: 0, date: '2026-11-10' });
+  });
+
+  it('a player\'s claim is given back once, in full, when something throws between the claim and the stream (audit review 2026-12-02)', async () => {
+    const { settlePlayerSpend } = await import('@/lib/coachhelm/v3/chat/player-allowance');
+    vi.mocked(settlePlayerSpend).mockClear();
+    h.role = 'player';
+    h.toolsFor.mockImplementationOnce(() => {
+      throw new Error('tools could not be built');
+    });
+    const { response } = await ask('How am I scoring?');
+    expect(response.status).toBe(500);
+    expect(settlePlayerSpend).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(settlePlayerSpend).mock.calls[0]?.[0]).toMatchObject({ reserved_micros: 25_000, usd: 0, week: '2026-11-09' });
+  });
+
   it('is not made at all for a request that is turned away before it', async () => {
     h.settleSpend.mockClear();
     script();
