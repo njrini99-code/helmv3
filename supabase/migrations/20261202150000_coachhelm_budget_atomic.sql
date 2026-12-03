@@ -6,7 +6,7 @@
 --   for this file.
 --
 -- Apply: npm run db:apply --
---   supabase/migrations/20261202120000_coachhelm_budget_atomic.sql
+--   supabase/migrations/20261202150000_coachhelm_budget_atomic.sql
 --   after npm run test:rls passes on a local stack (pgTAP:
 --   supabase/tests/rls/coachhelm_budget_atomic.sql). Either order with the app
 -- deploy works: the app calls the
@@ -39,7 +39,7 @@
 -- admin client).
 --
 -- ROLLBACK: supabase/rollbacks/
--- ROLLBACK: 20261202120000_coachhelm_budget_atomic.rollback.sql drops both
+-- ROLLBACK: 20261202150000_coachhelm_budget_atomic.rollback.sql drops both
 -- ROLLBACK: functions; the app falls back to its compare-and-swap on the
 -- ROLLBACK: table, as before this file.
 --

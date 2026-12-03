@@ -77,7 +77,7 @@ function fakeDb(opts: { settingsBudget?: number | null; seed?: Partial<Row>; rpc
 
   const rpcCalls: Array<{ fn: string; args: Record<string, unknown> }> = [];
   const sb = {
-    // The functions of migration 20261202120000, which the database under test does not have: the app falls back to its compare-and-swap.
+    // The functions of migration 20261202150000, which the database under test does not have: the app falls back to its compare-and-swap.
     rpc: async (fn: string, args: Record<string, unknown>) => {
       rpcCalls.push({ fn, args });
       return opts.rpc ? opts.rpc(fn, args) : { data: null, error: { code: 'PGRST202', message: `Could not find the function public.${fn} in the schema cache` } };

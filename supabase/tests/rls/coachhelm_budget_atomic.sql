@@ -1,4 +1,4 @@
--- pgTAP contract for 20261202120000_coachhelm_budget_atomic.sql (held).
+-- pgTAP contract for 20261202150000_coachhelm_budget_atomic.sql (held).
 --
 -- Two service-role-only functions make a CoachHelm day's budget claim
 -- atomic. golf_coachhelm_reserve_budget claims an estimate in one UPDATE

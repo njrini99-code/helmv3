@@ -15,7 +15,7 @@
  * `checkBudget` is a plain SELECT, so two concurrent billable calls can both read the pre-spend `spent_usd` and both pass. The chat route does
  * not use it for that reason: it uses `reserveBudget` (spend is claimed BEFORE the model runs, by a compare-and-swap on the day's row, so the
  * second of two concurrent turns sees the first's claim) and `settleSpend` (the claim is replaced by what the turn really cost). The claim is
- * ONE statement in the database when the two functions of migration 20261202120000 exist (`golf_coachhelm_reserve_budget` and
+ * ONE statement in the database when the two functions of migration 20261202150000 exist (`golf_coachhelm_reserve_budget` and
  * `golf_coachhelm_adjust_budget`: `UPDATE ... WHERE spent_usd + estimate <= budget_usd`, on exact numeric, no retry loop). Until they do (PostgREST
  * PGRST202 or Postgres 42883, re-checked about once a minute) the same claim is a compare-and-swap on the day's row, `UPDATE ... WHERE spent_usd =
  * <the value just read>`, and a lost race re-reads and tries again. `recordSpend` goes the same way. `compose.ts` still calls `checkBudget` and

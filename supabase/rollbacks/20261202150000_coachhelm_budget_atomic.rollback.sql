@@ -1,4 +1,4 @@
--- ROLLBACK for supabase/migrations/20261202120000_coachhelm_budget_atomic.sql
+-- ROLLBACK for supabase/migrations/20261202150000_coachhelm_budget_atomic.sql
 --
 -- Forward change (held; not applied anywhere when this file was written): two
 -- new functions,

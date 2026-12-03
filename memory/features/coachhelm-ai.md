@@ -1433,7 +1433,7 @@ From `~/helm-audit-runs/2026-12-02-coachhelm-audit/REPORT.md`; the owner approve
 - **Budget and rate** (C4): the coach's $3 a day and the player's $5 a week are unchanged, but now reserved before the model runs and
   settled for the real cost afterwards (`reserveBudget` / `settleSpend`, `reservePlayerAllowance` / `settlePlayerSpend`). The coach's day is
   claimed in one statement in the database (a reserve function and an adjust function, held migration
-  20261202120000, exact numeric); until it is applied the app uses a compare-and-swap on the day's row (re-checking about once a minute),
+  20261202150000, exact numeric); until it is applied the app uses a compare-and-swap on the day's row (re-checking about once a minute),
   as the player's week always does (integer micros). Every ending of a turn settles its claim exactly once (an answer, a stop, a crash that
   reports the usage so far, a fault before the stream gives it all back). A claim that keeps losing to concurrent turns is refused as busy
   (429, `budget_busy`; the player is told Ask is busy), never run unreserved; only a real outage of the budget's database lets a turn run
