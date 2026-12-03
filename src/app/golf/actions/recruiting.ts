@@ -10,7 +10,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { logServerError } from '@/lib/server-error-logger';
-import { resolveCoachTeamIdWithCookie } from '@/lib/golf/resolve-team-server';
+import { resolveCoachActiveTeamForRequest } from '@/lib/golf/dashboard-request-cache';
 import { withAdminObserved } from '@/lib/admin/observed-action';
 import { describeError } from '@/lib/utils/describe-error';
 import { observeStorageResult } from '@/lib/observability/supabase/observe-storage';
@@ -138,6 +138,9 @@ function validateRecruitInput(input: Partial<RecruitInput>): string | null {
   return null;
 }
 
+/** A coach or team lookup that could not run: never "no team" or "no coach profile". */
+const TEAM_UNCHECKED = 'Could not check your team. Try again.';
+
 async function resolveCoachAndTeam(): Promise<
   | { ok: true; coachId: string; teamId: string; supabase: Awaited<ReturnType<typeof createClient>> }
   | { ok: false; error: string; errorCode?: 'no_team' | 'no_coach' }
@@ -146,19 +149,31 @@ async function resolveCoachAndTeam(): Promise<
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Not authenticated' };
 
-  const { data: coach } = await supabase
+  const { data: coach, error: coachError } = await supabase
     .from('golf_coaches')
     .select('id, organization_id')
     .eq('user_id', user.id)
     .maybeSingle();
+  // A failed read is not "no coach profile": it is logged and the caller says the list didn't load (CH-14201).
+  if (coachError) {
+    await logServerError(`recruiting: the coach read failed: ${coachError.message}`, {
+      action: 'recruiting.resolveCoachAndTeam',
+      featureArea: 'recruiting',
+      extra: { code: coachError.code },
+    });
+    return { ok: false, error: TEAM_UNCHECKED };
+  }
   if (!coach || !coach.organization_id) {
     return { ok: false, error: 'Coach profile required', errorCode: 'no_coach' };
   }
 
-  const teamId = await resolveCoachTeamIdWithCookie(supabase, coach.organization_id, coach.id);
-  if (!teamId) return { ok: false, error: 'No team found for coach', errorCode: 'no_team' };
+  // Three ways, not a team id or null: a lookup that failed is not "no team" (CH-14306 is for a coach with none).
+  // It carries no errorCode, so the page draws the list that didn't load (CH-14201) with Try again.
+  const team = await resolveCoachActiveTeamForRequest(coach.organization_id, coach.id);
+  if (team.status === 'failed') return { ok: false, error: TEAM_UNCHECKED };
+  if (team.status === 'none') return { ok: false, error: 'No team found for coach', errorCode: 'no_team' };
 
-  return { ok: true, coachId: coach.id, teamId, supabase };
+  return { ok: true, coachId: coach.id, teamId: team.teamId, supabase };
 }
 
 /**

@@ -220,7 +220,7 @@ filter, so it has no filtered empty state.
 | 130437 | CH-13396 | `PRACTICE_A_COACHS_FIRST_PLAN_OR_NO` | Practice: a coach's first plan, or no practice this week |
 | 130438 | CH-13397 | `PRACTICE_A_PLAYER_WITH_NOTHING_PUBLISHED` | Practice: a player with nothing published |
 | 130439 | CH-13316 | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE_2` | CoachHelm reads: the coach's Team reads page with no read saved for anyone on the roster yet |
-| 130490 | CH-13385 | `WHATS_NEW_SOMEONE_WITH_NO_TEAM` | What’s new: someone with no team (no organization, or no team resolved; GAP-S-36) |
+| 130490 | CH-13385 | `WHATS_NEW_SOMEONE_WITH_NO_TEAM` | What’s new: someone with no team (no organization, or the team lookup answered none; a lookup that failed is CH-13231; GAP-S-36) |
 | 130491 | CH-13386 | `A_PLAYER_FILE_OR_YOUR_WEEK_FOR` | A player file or Your week for a player with no rounds (GAP-S-23) |
 
 ## 05 — Validation
@@ -249,7 +249,9 @@ with Try again (CH-13201 to CH-13203), and a crash stays in its section
 (CH-13204, `SectionBoundary`). A gate that cannot be looked up is a failed read
 and not "CoachHelm is off" (130608), for a coach as for a player; see the
 contract for what the coach's board draws in that case. The toast's Retry runs
-the whole change again, follow-ups included (131401).
+the whole change again, follow-ups included (131401). What's new treats its team
+lookup the same way: one that could not run fails the feed (CH-13231), never the
+no-team state (CH-13385).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -280,7 +282,7 @@ the whole change again, follow-ups included (131401).
 | 130634 | CH-13208 | `A_READ_BESIDE_THE_CARDS_FAILED_THE` | A read beside the cards failed: the Tour's values (or the team they come from), the drills' text, which reads are Assigned (the player's board and Deep dive), or the newest round |
 | 130636 | CH-13272 | `STANDING_THE_COHORT_LOOKUP_FAILED` | Standing: the cohort lookup (their team's gender, which picks the Tour) failed |
 | 130638 | CH-13230 | `WHATS_NEW_A_REFRESH_FAILS_AFTER_THE` | What’s new: a refresh fails after the week loaded |
-| 130639 | CH-13231 | `WHATS_NEW_THE_FEED_DOESNT_LOAD` | What’s new: the feed doesn’t load (the action fails, or every kind's read fails: insights, patterns with the roster behind them, and focus areas; GAP-S-02) |
+| 130639 | CH-13231 | `WHATS_NEW_THE_FEED_DOESNT_LOAD` | What’s new: the feed doesn’t load (the action fails, the coach's team could not be looked up, or every kind's read fails: insights, patterns with the roster behind them, and focus areas; GAP-S-02) |
 | 130640 | CH-13232 | `WHATS_NEW_THE_FEED_CRASHES_WHILE_DRAWING` | What’s new: the feed crashes while drawing |
 | 130641 | CH-13209 | `COACH_PLAYER_PAGE_DID_NOT_LOAD_ON` | Coach player page did not load: on a coach's view of one player (`?view=…&player=`), the check that the player is on this coach's team failed (the membership, the name, the newest round, or a CoachHelm gate lookup) |
 | 130642 | CH-13007 | `RECHECK_RATE_LIMITED` | Re-check rate-limited |

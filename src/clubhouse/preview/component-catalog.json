@@ -715,6 +715,7 @@
         "ClubhouseDemoRoute",
         "ClubhouseJoinInvalidRoute",
         "ClubhouseJoinTeamRoute",
+        "ClubhouseJoinUncheckedRoute",
         "ClubhouseResetPasswordRoute",
         "ClubhouseSignInRoute",
         "ClubhouseSignedInResetRoute",
@@ -1272,7 +1273,8 @@
       "group": "screens",
       "exports": [
         "JoinInvalid",
-        "JoinTeam"
+        "JoinTeam",
+        "JoinUnchecked"
       ],
       "styles": [
         "src/clubhouse/styles/auth.css"
@@ -11128,6 +11130,24 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/stats/StatsBentoSkeleton.tsx",
+      "group": "screens",
+      "exports": [
+        "StatsPlayerBentoSkeleton",
+        "StatsTeamBentoSkeleton"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/practice.css",
+        "src/clubhouse/styles/shell.css",
+        "src/clubhouse/styles/stats-redesign.css",
+        "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/ui.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/stats/StatsDetailScreen.tsx",
       "group": "screens",
       "exports": [
@@ -20224,6 +20244,7 @@
         "ch-hb-ann__files-retry",
         "ch-hb-ann__files-t",
         "ch-hb-ann__fold",
+        "ch-hb-ann__fskel-t",
         "ch-hb-ann__h",
         "ch-hb-ann__margin",
         "ch-hb-ann__wait",
@@ -20388,6 +20409,11 @@
           "name": "--ch-av-ring",
           "value": "rgb(35 64 47 / 0.18)",
           "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → html[data-fw-theme='dark'] .ch-hb-ann.is-featured .ch-hb-ann__h .ch-avatar"
+        },
+        {
+          "name": "--ch-skel-base",
+          "value": "var(--ch-on-green-rule)",
+          "scope": "@media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) → .ch-hb[data-canopy] .ch-hb-ann.is-lead .ch-hb-ann__fskel-t"
         },
         {
           "name": "--ch-av-bg",

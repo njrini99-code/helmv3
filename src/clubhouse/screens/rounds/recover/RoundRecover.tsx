@@ -105,6 +105,8 @@ export function RoundRecover({ playerId, ports = LIVE_RECOVER_PORTS }: { playerI
   /** null while the device is read. */
   const [rounds, setRounds] = useState<ChRecoverRound[] | null>(null);
   const [unreadable, setUnreadable] = useState(false);
+  /** A store that holds rounds couldn't be read: what is listed may not be everything (CH-11223, CH-11224). */
+  const [partial, setPartial] = useState(false);
   const [asking, setAsking] = useState<ChRecoverRound | null>(null);
   const [resumingKey, setResumingKey] = useState<string | null>(null);
 
@@ -121,11 +123,12 @@ export function RoundRecover({ playerId, ports = LIVE_RECOVER_PORTS }: { playerI
       next = await ports.scan(playerId);
     } catch (err) {
       chReport(err, { surface: 'rounds.recover', action: 'scan' });
-      next = { rounds: [], unreadable: true };
+      next = { rounds: [], unreadable: true, partial: true };
     }
     if (!alive.current) return;
     setRounds(next.rounds);
     setUnreadable(next.unreadable);
+    setPartial(next.partial);
   }, [ports, playerId]);
   useEffect(() => {
     void load();
@@ -193,7 +196,11 @@ export function RoundRecover({ playerId, ports = LIVE_RECOVER_PORTS }: { playerI
 
   const busy = resumeRound.pending || retrySync.pending || discard.pending;
   const list = rounds ?? [];
-  const empty = rounds !== null && !unreadable && list.length === 0;
+  const empty = rounds !== null && !unreadable && !partial && list.length === 0;
+  const scanAgain = () => {
+    setRounds(null);
+    void load();
+  };
 
   return (
     <main className={'ch-rcv' + (phone ? ' is-phone' : '')} aria-labelledby="ch-rcv-title">
@@ -226,10 +233,15 @@ export function RoundRecover({ playerId, ports = LIVE_RECOVER_PORTS }: { playerI
           code="CH-11212"
           title="This device’s saved rounds couldn’t be read"
           body="Nothing is deleted. Use the same browser and device that tracked the round, then try again."
-          onRetry={() => {
-            setRounds(null);
-            void load();
-          }}
+          onRetry={scanAgain}
+        />
+      ) : list.length === 0 && partial ? (
+        // CH-11223: a store that failed may hold the round, so an empty list here is never "Nothing to recover".
+        <InlineNotice
+          code="CH-11223"
+          title="One place on this device couldn’t be read"
+          body="A round saved there can’t be shown yet. Nothing is deleted. Try again."
+          onRetry={scanAgain}
         />
       ) : list.length === 0 ? (
         <EmptyState
@@ -246,6 +258,14 @@ export function RoundRecover({ playerId, ports = LIVE_RECOVER_PORTS }: { playerI
         />
       ) : (
         <>
+          {partial && (
+            <InlineNotice
+              code="CH-11224"
+              title="This list may be short"
+              body="One place on this device couldn’t be read, so a round saved there isn’t shown. Nothing is deleted. Try again."
+              onRetry={scanAgain}
+            />
+          )}
           {fromSubmit && (
             <p className="ch-rcv-note" data-ch-code="CH-11911">
               <b>Your round is saved on this device.</b> It couldn’t reach the server, so it waits here. Restore it below without entering anything again.

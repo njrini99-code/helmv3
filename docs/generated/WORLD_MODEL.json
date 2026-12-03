@@ -25489,7 +25489,7 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/recruiting.ts",
-          "anchor": "src/lib/golf/resolve-team-server"
+          "anchor": "src/lib/golf/dashboard-request-cache"
         }
       ]
     },
@@ -26253,7 +26253,7 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/whats-new.ts",
-          "anchor": "src/lib/golf/resolve-team-server"
+          "anchor": "src/lib/golf/dashboard-request-cache"
         }
       ]
     },

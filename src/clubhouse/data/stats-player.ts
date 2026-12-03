@@ -198,6 +198,8 @@ export interface ChPlayerProfile {
   /** Window-scoped summary: per 18 holes (a nine-hole round counts as half a round), and in whole rounds for the floors. */
   win: ChWindowSeason;
   teamAvg: number | null;
+  /** A coach's view: the team's list didn't load, so the rest of the team is unknown, not empty (CH-5216). Absent on a profile built elsewhere. */
+  teamError?: boolean;
   /** What the strokes gained here is measured against; null when the team's own row didn't load. */
   tour: ChSgTour;
   /** The window's strokes gained a round against the previous 10 (the hero chip). */
@@ -335,20 +337,21 @@ export async function loadPlayerProfile(input: {
   // An unreadable team row (an inactive player's own page: RLS shows a player active teams only) is no tour either, never the men's by default.
   const benchRead = teamRead.then((t) => (t.error || !t.data ? null : loadTourBenchmarks(supabase, teamTour(t.data), 'stats')));
   const sharedContext = statsActionContext(supabase, input.playerId);
-  // The team's ids, the player first, then the list's order.
+  // The team's ids, the player first, then the list's order. A list that didn't load leaves the player alone, flagged: the rest of the
+  // team is unknown, not empty (CH-5216).
   const teamIdsRead = (teamMembersRead ?? Promise.resolve(null)).then((res) => {
-    if (!res) return [input.playerId];
+    if (!res) return { ids: [input.playerId], error: false };
     if (res.error) chLogServer('stats', 'teamMembers', res.error, 'teams');
-    return [...new Set([input.playerId, ...(res.data ?? []).map((m) => m.player_id)])];
+    return { ids: [...new Set([input.playerId, ...(res.data ?? []).map((m) => m.player_id)])], error: !!res.error };
   });
   const othersRoundsRead = withSgPolicy(
-    teamIdsRead.then((ids) => {
+    teamIdsRead.then(({ ids }) => {
       const others = ids.filter((id) => id !== input.playerId);
       return others.length ? loadSeasonRounds(supabase, others, { surface: 'stats', since: loadSince(f, wide) }) : { rounds: [] as ChRound[], error: false };
     }),
   );
   // The teammates' cache rows: the window's rounds of every other player on the team (the comparisons' team column).
-  const othersCacheRead = Promise.all([teamIdsRead, othersRoundsRead, tzRead]).then(([ids, others, tz]) => {
+  const othersCacheRead = Promise.all([teamIdsRead, othersRoundsRead, tzRead]).then(([{ ids }, others, tz]) => {
     if (!coach || others.error) return { byRound: new Map<string, ChRoundCache>(), error: false };
     const grouped = groupByPlayer(others.rounds);
     const teamHole = holeRounds(ids.filter((id) => id !== input.playerId).flatMap((id) => roundsInFilter(grouped.get(id) ?? [], f, seasonStartDate(now, tz))));
@@ -373,9 +376,9 @@ export async function loadPlayerProfile(input: {
   // Not on this team (or not readable): the page shows not-found, never another team's player.
   if (!p || !memberRes.data) return null;
 
-  // CH-5208 again: the tour is the team's.
-  const tour = teamRes.error ? null : teamTour(teamRes.data);
-  const [ownRead, teamIds] = await Promise.all([ownRoundsRead, teamIdsRead]);
+  // CH-5208 again: the tour is the team’s. A team row that did not come back is no tour, never the men’s default (as benchRead).
+  const tour = teamRes.error || !teamRes.data ? null : teamTour(teamRes.data);
+  const [ownRead, { ids: teamIds, error: teamError }] = await Promise.all([ownRoundsRead, teamIdsRead]);
   const ownRes = trim(ownRead);
 
   // The heavy reads need only the player's own rounds (the window's ids), so they start now; the teammates' rounds, the Tour's
@@ -647,6 +650,7 @@ export async function loadPlayerProfile(input: {
     season,
     win,
     teamAvg,
+    teamError,
     tour,
     sgChange: sgDelta,
     puttBands,

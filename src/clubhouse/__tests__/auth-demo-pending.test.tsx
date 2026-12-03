@@ -176,4 +176,21 @@ describe('waiting for approval', () => {
     expect(signOut).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole('alert')).toBeNull();
   });
+
+  it('CH-15292 a read that failed says it couldn’t check, with Try again, and never the waiting copy', async () => {
+    const user = userEvent.setup();
+    const refresh = vi.fn();
+    render(<CoachPending programName={null} failed refresh={refresh} signOut={vi.fn(async () => undefined)} />);
+    expect(screen.getByRole('heading', { name: 'We couldn’t check your approval' })).toBeInTheDocument();
+    expect(document.querySelector('[data-ch-code="CH-15292"]')).not.toBeNull();
+    expect(screen.getByRole('alert')).toHaveTextContent('Nothing was changed. Try again in a moment.');
+    expect(screen.queryByRole('heading', { name: 'Waiting for approval' })).toBeNull();
+    expect(screen.queryByText('Your head coach')).toBeNull();
+    expect(screen.queryByText(/request has been sent/)).toBeNull();
+    expect(document.querySelector('[data-ch-code="CH-15960"]')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(refresh).toHaveBeenCalledTimes(1);
+    // Sign out is still there.
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  });
 });

@@ -162,6 +162,11 @@ export interface GolfConversationWithMeta {
    * count alone looks like a direct thread; Clubhouse keeps a message meant for one person out of it (F-0003).
    */
   is_team_channel?: boolean;
+  /**
+   * The read of this group's latest message failed, so `last_message` is unknown, not absent: the rail must not say
+   * "No messages yet" (CH-7219). Set only on a failed read.
+   */
+  last_message_failed?: boolean;
 }
 
 // Extended message type with read receipt info
@@ -1472,6 +1477,8 @@ export interface GolfConversationRpcRow {
    * client's own (G-01), and this only stops the type from lying.
    */
   is_team_channel?: boolean;
+  /** Not an RPC column: the supplemental team-chat path's latest-message read failed (CH-7219). */
+  last_message_failed?: boolean;
 }
 
 /**
@@ -1760,6 +1767,8 @@ export async function loadGolfConversationRail(
       // chats per user are few, so per-conversation parallelism is cheap.
       const lastMsgByConv = new Map<string, { content: string | null; created_at: string | null; sender_id: string }>();
       const unreadByConv = new Map<string, number>();
+      // Chats whose latest-message read failed: their last message is unknown, never "no messages" (CH-7219).
+      const lastMsgFailed = new Set<string>();
 
       await Promise.all(
         teamChatIds.map(async (cid) => {
@@ -1787,11 +1796,27 @@ export async function loadGolfConversationRail(
             unreadQuery = unreadQuery.gt('created_at', lastReadAt);
           }
 
-          const [{ data: lastMsg }, { count: unreadCount }] = await Promise.all([
+          const [{ data: lastMsg, error: lastMsgError }, { count: unreadCount }] = await Promise.all([
             lastMsgQuery,
             unreadQuery,
           ]);
 
+          if (lastMsgError) {
+            lastMsgFailed.add(cid);
+            if (!isClientDeadlineAbort(lastMsgError) && !cutOffByLeaving(lastMsgError, left())) {
+              logError(
+                toPostgrestError(lastMsgError),
+                {
+                  component: 'useGolfConversations',
+                  action: 'fetch-team-chat-last-message',
+                  sport: 'golf',
+                  userId,
+                  ...postgrestErrorContext(lastMsgError),
+                },
+                'medium'
+              );
+            }
+          }
           if (lastMsg) {
             lastMsgByConv.set(cid, {
               content: lastMsg.content,
@@ -1836,6 +1861,7 @@ export async function loadGolfConversationRail(
           // rows only reach here when `is_team_chat` is true; whether they
           // are ALSO the team channel is a separate fact (G-15).
           is_team_channel: conv.is_team_channel ?? false,
+          ...(lastMsgFailed.has(conv.id) ? { last_message_failed: true } : {}),
         });
       }
     }
@@ -2099,6 +2125,7 @@ export async function loadGolfConversationRail(
         creator_id: conv.creator_id ?? null,
         other_participant: resolvedOther ?? resolveConversationParticipant(otherUserId, coachByUserId, playerByUserId),
         is_team_channel: conv.is_team_channel === true,
+        ...(conv.last_message_failed ? { last_message_failed: true } : {}),
       } as GolfConversationWithMeta;
     }
 

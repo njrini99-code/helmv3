@@ -50,7 +50,8 @@ export function ConvRowButton({ api, c, onOpen, bind, plain = false, 'data-ctl':
           <span>
             {/* One inline child, so the phone's two-line clamp (a vertical -webkit-box, which blockifies each child)
                 keeps the sender, the poll glyph and the text on one line (F-0052). */}
-            <span className="ch-ms-row__prev">
+            {/* CH-7219: a last message that didn't load is a neutral line, never "No messages yet". */}
+            <span className="ch-ms-row__prev" data-ch-code={!typers?.length && !c.lastText && c.lastFailed ? 'CH-7219' : undefined}>
               {typers?.length ? (
                 <TypingMini label={typingLabel(api, typers)} />
               ) : c.lastText ? (
@@ -76,7 +77,7 @@ export function ConvRowButton({ api, c, onOpen, bind, plain = false, 'data-ctl':
                     </>
                   ) : c.lastText}
                 </>
-              ) : "No messages yet"}
+              ) : c.lastFailed ? "Last message didn’t load" : "No messages yet"}
             </span>
           </span>
           {(

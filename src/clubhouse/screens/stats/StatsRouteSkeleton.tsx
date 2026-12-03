@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { ShsPlayerSkeleton, ShsTeamSkeleton } from './ShsSkeleton';
+import { StatsPlayerBentoSkeleton, StatsTeamBentoSkeleton } from './StatsBentoSkeleton';
 import { useClubhouseRole } from '../../shell/context';
 import { StatsProfileSkeleton, StatsSkeleton } from './StatsSkeleton';
 import { useChPhone } from '../../lib/use-phone';
@@ -19,13 +20,18 @@ export function StatsRouteSkeleton() {
   const filter = parseFilter(Object.fromEntries(params));
   if (phone) return profile ? <ShsPlayerSkeleton filter={filter} coach={role === 'coach'} /> : <ShsTeamSkeleton filter={filter} />;
 
-  return profile ? <StatsProfileSkeleton coach={role === 'coach'} /> : <StatsSkeleton />;
+  // The route always lands on the bento (StatsTeam's and StatsPlayer's default layout), so a desk waits in the bento's shape.
+  return profile ? <StatsPlayerBentoSkeleton filter={filter} coach={role === 'coach'} /> : <StatsTeamBentoSkeleton filter={filter} />;
 }
 
-/** The same choice for a known page (the dev preview): the phone's own skeleton on a phone (P004-D6, P005-D13). */
-export function StatsSkeletonFor({ profile, coach = true }: { profile: boolean; coach?: boolean; }) {
+/**
+ * The same choice for a known page (the dev preview, a shell alias): the phone's own skeleton on a phone (P004-D6, P005-D13); on a
+ * desk the skeleton of the layout the page draws, the bento unless it is the board or the tabbed profile (`layout`, as the page's).
+ */
+export function StatsSkeletonFor({ profile, coach = true, layout = 'bento' }: { profile: boolean; coach?: boolean; layout?: 'bento' | 'board' | 'tabs' }) {
   const phone = useChPhone();
   if (phone) return profile ? <ShsPlayerSkeleton coach={coach} /> : <ShsTeamSkeleton />;
+  if (layout === 'bento') return profile ? <StatsPlayerBentoSkeleton coach={coach} /> : <StatsTeamBentoSkeleton />;
 
   return profile ? <StatsProfileSkeleton coach={coach} /> : <StatsSkeleton />;
 }

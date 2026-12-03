@@ -7,17 +7,29 @@ import { completePracticeMakeup } from '@/app/golf/actions/practice-makeups';
 import type { ChMyMakeup } from '../../data/practice-followup';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
+import { InlineNotice } from '../../ui/Notices';
 import { useToast } from '../../ui/Toast';
 import { chReport } from '../../lib/track';
 import { useChPhone } from '../../lib/use-phone';
+import { useRefresh } from '../../lib/use-refresh';
 import '../../styles/practice-followup.css';
 
 /**
  * RULES F4, the player's side: each make-up their coach sent, on Practice home ("Make-up · due Fri"), with what to do and
- * Mark done. There is no page of its own: the card is the make-up.
+ * Mark done. There is no page of its own: the card is the make-up. `items` null: the read failed, so the section says the
+ * make-ups didn't load (CH-17215) instead of leaving them off as if there were none.
  */
-export function MakeupCards({ items, preview = false }: { items: ChMyMakeup[]; preview?: boolean }) {
+export function MakeupCards({ items, preview = false }: { items: ChMyMakeup[] | null; preview?: boolean }) {
   const phone = useChPhone();
+  const { refresh, refreshing } = useRefresh();
+  if (items === null) {
+    return (
+      <section className="ch-prc-sec" aria-labelledby="ch-prc-mk">
+        <h2 id="ch-prc-mk">Make-ups</h2>
+        <InlineNotice code="CH-17215" title="Your make-ups didn’t load" body="Any make-up your coach sent is still there. Try again." onRetry={refresh} retrying={refreshing} />
+      </section>
+    );
+  }
   if (!items.length) return null;
   return (
     <section className="ch-prc-sec" aria-labelledby="ch-prc-mk">

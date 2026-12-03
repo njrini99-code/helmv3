@@ -9,6 +9,7 @@ import { Button } from '../../ui/Button';
 import { DateField } from '../../ui/DateField';
 import { Field } from '../../ui/Field';
 import { Modal } from '../../ui/Modal';
+import { InlineNotice } from '../../ui/Notices';
 import { Select } from '../../ui/Select';
 import { useToast } from '../../ui/Toast';
 import { chReport } from '../../lib/track';
@@ -55,7 +56,7 @@ export function PlanFollowUp({ data, preview = false, open: openAt = null }: { d
         </Button>
       )}
       <Button data-ctl="CTL-P017-112" variant="ghost" size="sm" className="ch-num" onClick={() => setSheet(true)}>
-        {data.makeups.length ? `Make-ups ${doneCount} of ${data.makeups.length} done` : 'Make-up'}
+        {data.makeupsError ? 'Make-ups' : data.makeups.length ? `Make-ups ${doneCount} of ${data.makeups.length} done` : 'Make-up'}
       </Button>
       <Modal open={own} onClose={() => setOwn(false)} title="Own work" description={data.ownWork && data.ownWork.notDone.length ? 'Not done yet' : 'Everyone has done their own work.'} width={420} detent={0.62}>
         <ul className="ch-prc-fu__list">
@@ -69,6 +70,10 @@ export function PlanFollowUp({ data, preview = false, open: openAt = null }: { d
         </ul>
       </Modal>
       <PracticeSheet open={sheet} onClose={() => setSheet(false)} title="Make-ups" actionLabel="Send make-up" onAction={() => void send()} busy={busy} actionDisabled={!data.players.length} note={note}>
+        {/* CH-17216: a failed read is never "no make-ups"; a new one can still be sent. */}
+        {data.makeupsError && (
+          <InlineNotice code="CH-17216" title="The make-ups from this plan didn’t load" body="You can still send one. Try again to see the others." onRetry={() => router.refresh()} />
+        )}
         {data.makeups.length > 0 && (
           <ul className="ch-prc-fu__list" aria-label="Make-ups from this plan">
             {data.makeups.map((m) => (

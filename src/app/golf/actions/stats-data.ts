@@ -1370,12 +1370,14 @@ async function getSprayChartDataImpl(
       filterApplied: Boolean(filter),
     },
   });
+  // A read that failed answers the same empty groups, flagged, so a caller can say it didn't load instead of "none logged".
+  const failedResponse = (): SprayChartResponse => ({ ...emptyResponse(), failed: true });
 
   try {
     const { supabase, user } = await requireAuth(playerId);
 
     if (!(await verifyPlayerAccess(supabase, user.id, playerId))) {
-      return emptyResponse();
+      return failedResponse();
     }
 
     const conditions = getFilterConditions(filter);
@@ -1408,7 +1410,7 @@ async function getSprayChartDataImpl(
         `[Stats] Spray rounds query error: ${describeError(roundsError)}`,
         statsErrorContext('stats_data.getSprayChartData', roundsError),
       );
-      return emptyResponse();
+      return failedResponse();
     }
 
     const fetchedRoundRows = applyPresetLimit(fetchedRounds || [], filter);
@@ -1591,12 +1593,12 @@ async function getSprayChartDataImpl(
     // plain PostgREST-shaped objects (not Error instances), so a bare
     // `String(error)` collapsed to the useless "[object Object]" in
     // telemetry — describeError() renders `code=... msg=... details=...`
-    // instead. Degrades the same way either way: empty response, no throw.
+    // instead. Degrades the same way either way: empty groups flagged `failed`, no throw.
     await logServerError(
       `[Stats] getSprayChartData failed: ${describeError(error)}`,
       statsErrorContext('stats_data.getSprayChartData', error),
     );
-    return emptyResponse();
+    return failedResponse();
   }
 }
 

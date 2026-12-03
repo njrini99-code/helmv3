@@ -109,7 +109,7 @@ const queuedFailed = () =>
 
 function fakePorts(rounds: ChRecoverRound[], over: Partial<ChRecoverPorts> = {}) {
   const ports = {
-    scan: vi.fn(async () => ({ rounds, unreadable: false })),
+    scan: vi.fn(async () => ({ rounds, unreadable: false, partial: false })),
     resume: vi.fn(async () => ({ success: true, data: { href: `/golf/dashboard/rounds/continue/${ROUND_ID}`, done: 'Round progress restored' } })),
     retrySync: vi.fn(async () => ({ success: true, data: { synced: 1, declined: false } })),
     discard: vi.fn(async () => ({ success: true })),
@@ -184,14 +184,14 @@ describe('Round recovery: the address (swap audit F-02)', () => {
 
 describe('Round recovery: the rounds on the device', () => {
   it('CH-11409 says the device is being read, then lists what it holds', async () => {
-    type Scan = { rounds: ChRecoverRound[]; unreadable: boolean };
+    type Scan = { rounds: ChRecoverRound[]; unreadable: boolean; partial: boolean };
     let finish: (v: Scan) => void = () => {};
     const ports = fakePorts([], { scan: vi.fn(() => new Promise<Scan>((resolve) => (finish = resolve))) });
     show(ports);
     expect(screen.getByRole('heading', { level: 1, name: 'Recover a round' })).toBeTruthy();
     await expectCode('CH-11409');
     expect(screen.queryByText('Nothing to recover')).toBeNull();
-    await act(async () => finish({ rounds: [deviceOnly()], unreadable: false }));
+    await act(async () => finish({ rounds: [deviceOnly()], unreadable: false, partial: false }));
     await waitFor(() => expect(code('CH-11409')).toBeNull());
     expect(screen.getByText('Finley GC')).toBeTruthy();
   });
@@ -243,7 +243,10 @@ describe('Round recovery: the rounds on the device', () => {
   });
 
   it('CH-11212 a device that cannot be read is never "nothing to recover"; Try again reads it again', async () => {
-    const scan = vi.fn().mockResolvedValueOnce({ rounds: [], unreadable: true }).mockResolvedValueOnce({ rounds: [deviceOnly()], unreadable: false });
+    const scan = vi
+      .fn()
+      .mockResolvedValueOnce({ rounds: [], unreadable: true, partial: true })
+      .mockResolvedValueOnce({ rounds: [deviceOnly()], unreadable: false, partial: false });
     const user = userEvent.setup();
     show(fakePorts([], { scan }));
     await expectCode('CH-11212', /saved rounds couldn’t be read.*Nothing is deleted/);
@@ -256,6 +259,38 @@ describe('Round recovery: the rounds on the device', () => {
   it('CH-11212 a scan that throws is the same notice, not a blank page', async () => {
     show(fakePorts([], { scan: vi.fn().mockRejectedValue(new Error('boom')) }));
     await expectCode('CH-11212');
+  });
+
+  it('CH-11223 nothing found while one store couldn’t be read is never "Nothing to recover"; Try again reads the device again', async () => {
+    const scan = vi
+      .fn()
+      .mockResolvedValueOnce({ rounds: [], unreadable: false, partial: true })
+      .mockResolvedValueOnce({ rounds: [deviceOnly()], unreadable: false, partial: false });
+    const user = userEvent.setup();
+    show(fakePorts([], { scan }));
+    await expectCode('CH-11223', /One place on this device couldn’t be read.*Nothing is deleted/);
+    expect(screen.queryByText('Nothing to recover')).toBeNull();
+    expect(code('CH-11314')).toBeNull();
+    // Not the empty page, so the page head keeps its way back.
+    expect(screen.getByRole('link', { name: 'Back to Rounds' }).getAttribute('href')).toBe('/golf/dashboard/rounds');
+    await user.click(within(code('CH-11223')!).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Finley GC')).toBeTruthy();
+    expect(code('CH-11223')).toBeNull();
+    expect(scan).toHaveBeenCalledTimes(2);
+  });
+
+  it('CH-11224 rounds found while one store couldn’t be read are listed, with a note that the list may be short', async () => {
+    show(fakePorts([], { scan: vi.fn(async () => ({ rounds: [deviceOnly()], unreadable: false, partial: true })) }));
+    expect(await screen.findByText('Finley GC')).toBeTruthy();
+    await expectCode('CH-11224', /This list may be short.*couldn’t be read/);
+    expect(within(code('CH-11224')!).getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  it('CH-11224 a full read draws no note over the list', async () => {
+    show(fakePorts([deviceOnly()]));
+    expect(await screen.findByText('Finley GC')).toBeTruthy();
+    expect(code('CH-11224')).toBeNull();
+    expect(code('CH-11223')).toBeNull();
   });
 
   it('CH-11911 opened from a failed submit, it says the round was saved on the device', async () => {

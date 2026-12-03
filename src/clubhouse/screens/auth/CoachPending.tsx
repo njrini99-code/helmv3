@@ -23,8 +23,12 @@ export const PENDING_MIN_GAP_MS = 15_000;
  * page is in front of the person and when they come back to the tab, so they are not asked to reload.
  *
  * Sign out really signs out (the current page's link only goes to sign in, which leaves the session in place).
+ *
+ * `failed`: the page's read of the coach or of their approval failed (CH-15292). It says it couldn't check, with Try
+ * again (the same read), and never the waiting copy: a coach who has been approved is not told to wait, and nobody is
+ * told a request was sent that could not be read. It still looks again by itself, as the waiting page does.
  */
-export function CoachPending({ programName, signOut = chSignOut, refresh, initial }: { programName: string | null; signOut?: () => Promise<void>; refresh?: () => void; initial?: { checked?: boolean; signOutFailed?: boolean } }) {
+export function CoachPending({ programName, failed = false, signOut = chSignOut, refresh, initial }: { programName: string | null; failed?: boolean; signOut?: () => Promise<void>; refresh?: () => void; initial?: { checked?: boolean; signOutFailed?: boolean } }) {
   const router = useRouter();
   const { view, dir, stageRef } = useGateView('waiting');
   const [pending, start] = useTransition();
@@ -74,8 +78,8 @@ export function CoachPending({ programName, signOut = chSignOut, refresh, initia
   const program = programName ?? 'your program';
   return (
     <GateFrame
-      label="Waiting for approval"
-      say={{ title: 'Almost on the team.', line: 'Your head coach has your request' }}
+      label={failed ? 'We couldn’t check your approval' : 'Waiting for approval'}
+      say={failed ? { title: 'GolfHelm for college golf.', line: 'Rounds, stats, travel and qualifiers in one place' } : { title: 'Almost on the team.', line: 'Your head coach has your request' }}
       back={null}
       foot={
         <span>
@@ -86,36 +90,47 @@ export function CoachPending({ programName, signOut = chSignOut, refresh, initia
       dir={dir}
       stageRef={stageRef}
     >
-      <div className="ch-au-form" data-ch-code="CH-15960">
-        <h1>Waiting for approval</h1>
-        <p className="ch-au-sub">
-          {programName ? (
-            <>
-              Your request to join <b className="ch-au-who">{programName}</b> as an assistant coach has been sent.
-            </>
-          ) : (
-            'Your account is created and your request has been sent.'
-          )}
-        </p>
-        <div className="ch-au-plate">
-          <div className="ch-au-plate__row">
-            <Avatar name={program} size="lg" />
-            <div>
-              <span className="ch-au-plate__k">Who approves</span>
-              <b>Your head coach</b>
-              <span className="ch-au-plate__s">From the team’s settings in GolfHelm</span>
+      <div className="ch-au-form" data-ch-code={failed ? 'CH-15292' : 'CH-15960'}>
+        {failed ? (
+          <>
+            <h1>We couldn’t check your approval</h1>
+            <div className="ch-au-err">
+              <AuthNotice tone="danger">Nothing was changed. Try again in a moment.</AuthNotice>
             </div>
-          </div>
-          <div className="ch-au-plate__row">
-            <span className="ch-au-dot" aria-hidden="true" />
-            <div role="status" aria-live="polite">
-              <span className="ch-au-plate__k">Status</span>
-              <b>{pending ? 'Checking…' : 'Waiting'}</b>
-              <span className="ch-au-plate__s">{checkedAt ? 'Checked just now. Nothing yet.' : 'Team data appears the moment they approve.'}</span>
+          </>
+        ) : (
+          <>
+            <h1>Waiting for approval</h1>
+            <p className="ch-au-sub">
+              {programName ? (
+                <>
+                  Your request to join <b className="ch-au-who">{programName}</b> as an assistant coach has been sent.
+                </>
+              ) : (
+                'Your account is created and your request has been sent.'
+              )}
+            </p>
+            <div className="ch-au-plate">
+              <div className="ch-au-plate__row">
+                <Avatar name={program} size="lg" />
+                <div>
+                  <span className="ch-au-plate__k">Who approves</span>
+                  <b>Your head coach</b>
+                  <span className="ch-au-plate__s">From the team’s settings in GolfHelm</span>
+                </div>
+              </div>
+              <div className="ch-au-plate__row">
+                <span className="ch-au-dot" aria-hidden="true" />
+                <div role="status" aria-live="polite">
+                  <span className="ch-au-plate__k">Status</span>
+                  <b>{pending ? 'Checking…' : 'Waiting'}</b>
+                  <span className="ch-au-plate__s">{checkedAt ? 'Checked just now. Nothing yet.' : 'Team data appears the moment they approve.'}</span>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-        <p className="ch-au-body">Nothing else is needed from you. We check again when you come back to this page.</p>
+            <p className="ch-au-body">Nothing else is needed from you. We check again when you come back to this page.</p>
+          </>
+        )}
         {signOutFailed && (
           <div className="ch-au-err">
             <AuthNotice tone="danger" code="CH-15962">
@@ -123,7 +138,7 @@ export function CoachPending({ programName, signOut = chSignOut, refresh, initia
             </AuthNotice>
           </div>
         )}
-        <GateKey data-ctl="CTL-P015-002" idle="Check again" working="Checking…" busy={pending} type="button" onClick={look} code="CH-15961" />
+        <GateKey data-ctl="CTL-P015-002" idle={failed ? 'Try again' : 'Check again'} working="Checking…" busy={pending} type="button" onClick={look} code="CH-15961" />
         <p className="ch-au-alt">
           <button data-ctl="CTL-P015-003" type="button" className="ch-au-linkbtn" onClick={() => void out()} disabled={signingOut}>
             {signingOut ? 'Signing out…' : 'Sign out'}
