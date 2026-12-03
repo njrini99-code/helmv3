@@ -1317,6 +1317,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-02-keyless-keydown.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-02-lcp-landing-page.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-02-uncaught-errors-count.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-03-boot-skeleton-paints-on-iphone.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-home-first-load-css.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-phone-sheet-fills.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-report-problem-email.md` | current | - | - | - | - |
