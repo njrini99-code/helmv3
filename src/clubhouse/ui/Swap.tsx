@@ -2,8 +2,8 @@
 
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
-import { CH_DUR, CH_EASE, chSpring } from '../lib/motion';
-import { useChReducedMotion } from '../lib/reduced-motion';
+import { CH_DUR, CH_EASE, CH_EASE_OUT, chSpring } from '../lib/motion';
+import { useChMotionMode, type ChMotionMode } from '../lib/reduced-motion';
 
 /**
  * A content swap inside a fixed frame (owner, 2026-10-07: "super duper premium" motion). When `swapKey` changes the
@@ -11,8 +11,9 @@ import { useChReducedMotion } from '../lib/reduced-motion';
  * chart's mode, a window's figures); `slide` moves 12px in the direction of travel (a pager, the next hole). The
  * incoming copy fades in over base and travels on the settle spring (base, bounce 0.1; CH-1616), the outgoing fades
  * over the quick one, so the new content is always the one being read. First paint never animates
- * (`initial={false}`), reduced motion and Animations off swap instantly, and the leaving copy is hidden from assistive
- * tech and focus while it fades. The frame takes the new content's height at once: no height animates, so a swap never lays the
+ * (`initial={false}`). Under Reduce Motion the swap is a crossfade over the quick beat (180 ms, ease-out), opacity only,
+ * with nothing rising or sliding and nothing below gliding (3.11: what travels becomes the 180 ms fade; owner, 3 Dec
+ * 2026, MO-8); Animations off swaps at once. The leaving copy is hidden from assistive tech and focus while it fades. The frame takes the new content's height at once: no height animates, so a swap never lays the
  * page out per frame. What sits below the frame glides to its new place by a transform (B7, FLIP on the base beat, as
  * Calendar's change note does), so a taller or shorter swap moves the page smoothly instead of jumping.
  */
@@ -33,7 +34,7 @@ export function Swap({
   inline?: boolean;
   children: ReactNode;
 }) {
-  const reduced = useChReducedMotion();
+  const motion = useChMotionMode();
   const frame = useRef<HTMLElement | null>(null);
   const lastH = useRef<number | null>(null);
   const lastKey = useRef(swapKey);
@@ -45,14 +46,14 @@ export function Swap({
     const changed = lastKey.current !== swapKey;
     lastH.current = h;
     lastKey.current = swapKey;
-    if (!changed || was == null || reduced) return;
+    if (!changed || was == null || motion !== 'full') return;
     const dy = was - h;
     if (Math.abs(dy) < 1) return;
     for (let n = el.nextElementSibling; n; n = n.nextElementSibling) {
       if (!(n instanceof HTMLElement) || typeof n.animate !== 'function') continue;
       n.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: CH_DUR.base * 1000, easing: `cubic-bezier(${CH_EASE.join(',')})` });
     }
-  }, [swapKey, inline, reduced]);
+  }, [swapKey, inline, motion]);
   const Frame = inline ? 'span' : 'div';
   const Item = inline ? m.span : m.div;
   return (
@@ -62,7 +63,7 @@ export function Swap({
           key={swapKey}
           className="ch-swap__item"
           custom={dir}
-          variants={reduced ? INSTANT : kind === 'slide' ? SLIDE : SETTLE}
+          variants={swapVariants(motion, kind)}
           initial="enter"
           animate="shown"
           exit="leave"
@@ -102,8 +103,24 @@ const SLIDE = {
   leave: (d: 1 | -1) => ({ opacity: 0, transform: `translate(${-12 * d}px, 0px)`, transition: OUT }),
 };
 
+/** Reduce Motion: both copies crossfade over the quick beat on ease-out, opacity only (3.11). */
+const FADE_T = { duration: CH_DUR.quick, ease: CH_EASE_OUT };
+const FADE = {
+  enter: { opacity: 0 },
+  shown: { opacity: 1, transition: FADE_T },
+  leave: { opacity: 0, transition: FADE_T },
+};
+
+/** Animations off: the new copy is simply there. */
 const INSTANT = {
   enter: { opacity: 1 },
   shown: { opacity: 1, transition: { duration: 0 } },
   leave: { opacity: 0, transition: { duration: 0 } },
 };
+
+/** The variants a swap plays in each motion mode (exported for the tests that pin them). */
+export function swapVariants(mode: ChMotionMode, kind: 'settle' | 'slide' = 'settle') {
+  if (mode === 'off') return INSTANT;
+  if (mode === 'fade') return FADE;
+  return kind === 'slide' ? SLIDE : SETTLE;
+}
