@@ -1885,6 +1885,10 @@ GRANT ALL ON FUNCTION "public"."clubhouse_ingest_signals_v2"("p_batch" "jsonb") 
 REVOKE ALL ON FUNCTION "public"."clubhouse_signals_prune"() FROM PUBLIC, "anon", "authenticated";
 GRANT ALL ON FUNCTION "public"."clubhouse_signals_prune"() TO "service_role";
 
+REVOKE ALL ON FUNCTION "helm_private"."tournament_score_note_private"() FROM PUBLIC, "anon", "authenticated";
+REVOKE ALL ON FUNCTION "helm_private"."guard_tournament_score_write"() FROM PUBLIC, "anon", "authenticated";
+REVOKE ALL ON FUNCTION "helm_private"."guard_tournament_linked_holes"() FROM PUBLIC, "anon", "authenticated";
+REVOKE ALL ON FUNCTION "helm_private"."ensure_tournament_us_row"() FROM PUBLIC, "anon", "authenticated";
 -- Practice (HELD 20261201090000, 20261201100000, 20261201100500, 20261201140000).
 REVOKE ALL ON FUNCTION "public"."golf_practice_plan_player_body"("p_body" "jsonb", "p_player" "uuid") FROM PUBLIC, "anon", "authenticated";
 GRANT EXECUTE ON FUNCTION "public"."golf_practice_plan_player_body"("p_body" "jsonb", "p_player" "uuid") TO "service_role";

@@ -72,15 +72,17 @@ async function saveTournamentHoleImpl(raw: TourHoleInput): Promise<ActionResult<
 
   try {
     const supabase = await createClient();
-    const round = await tourTable(supabase, 'golf_tournament_rounds').select('tournament_id, course_id').eq('round_event_id', i.roundEventId).maybeSingle();
+    const round = await tourTable(supabase, 'golf_tournament_rounds').select('tournament_id, course_id, status').eq('round_event_id', i.roundEventId).maybeSingle();
     if (round.error) return refuse(tourRefusalOf(round.error));
-    const r = round.data as { tournament_id: string; course_id: string | null } | null;
+    const r = round.data as { tournament_id: string; course_id: string | null; status: string } | null;
     if (!r) return refuse('not_found');
+    // A finished (or cancelled) round's card changes only after "Reopen round" (T4).
+    if (r.status === 'final' || r.status === 'cancelled') return refuse('round_closed');
     const tour = await tourTable(supabase, 'golf_tournaments').select('team_id, holes_per_round, course_id, official_at').eq('id', r.tournament_id).maybeSingle();
     if (tour.error) return refuse(tourRefusalOf(tour.error));
     const t = tour.data as { team_id: string; holes_per_round: number; course_id: string | null; official_at: string | null } | null;
     if (!t || t.team_id !== teamId) return refuse('not_found');
-    if (t.official_at) return refuse('invalid', 'The results are official, so scores can’t change. Reopen the results first.');
+    if (t.official_at) return refuse('official');
     if (i.hole > t.holes_per_round) return refuse('invalid');
 
     if (coach) {
@@ -135,10 +137,15 @@ async function saveTournamentHoleImpl(raw: TourHoleInput): Promise<ActionResult<
       }
     }
 
+    // The course's own par for the hole when it is on file; the client's (3 to 6) only when it is not (audit P3).
+    const courseId = r.course_id ?? t.course_id;
+    const known = courseId ? await supabase.from('golf_course_holes').select('par').eq('course_id', courseId).eq('hole_number', i.hole).maybeSingle() : null;
+    if (known?.error) await logServerError(`[tournaments] saveTournamentHole par read failed: ${describeError(known.error)}`, { action: 'saveTournamentHole', featureArea: 'calendar_events' }, 'warning');
+    const par = known?.data?.par ?? i.par;
     const write =
       i.strokes == null
         ? await supabase.from('golf_holes').update({ score: null }).eq('round_id', roundId).eq('hole_number', i.hole)
-        : await supabase.from('golf_holes').upsert({ round_id: roundId, hole_number: i.hole, par: i.par, score: i.strokes }, { onConflict: 'round_id,hole_number' });
+        : await supabase.from('golf_holes').upsert({ round_id: roundId, hole_number: i.hole, par, score: i.strokes }, { onConflict: 'round_id,hole_number' });
     if (write.error) {
       if (created) await supabase.from('golf_tournament_player_rounds').delete().eq('round_event_id', i.roundEventId).eq('player_id', i.playerId).is('entered_total', null);
       await logServerError(`[tournaments] saveTournamentHole failed: ${describeError(write.error)}`, { action: 'saveTournamentHole', featureArea: 'calendar_events', errorCode: write.error.code ?? undefined });

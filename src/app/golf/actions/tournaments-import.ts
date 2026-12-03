@@ -117,13 +117,15 @@ async function importTournamentResultsImpl(raw: TourImportInput): Promise<Action
     if (tour.error) return refuse(tourRefusalOf(tour.error));
     const t = tour.data as { id: string; team_id: string; holes_per_round: number; course_id: string | null; official_at: string | null } | null;
     if (!t || t.team_id !== teamId) return refuse('not_found');
-    if (t.official_at) return { success: false, error: 'The results are official, so scores can’t change. Reopen the results first.', code: 'invalid' };
+    if (t.official_at) return refuse('official');
 
-    const rounds = await tourTable(supabase, 'golf_tournament_rounds').select('round_event_id, round_number, course_id').eq('tournament_id', t.id);
+    const rounds = await tourTable(supabase, 'golf_tournament_rounds').select('round_event_id, round_number, course_id, status').eq('tournament_id', t.id);
     if (rounds.error) return refuse(tourRefusalOf(rounds.error));
-    const roundRows = (rounds.data ?? []) as Array<{ round_event_id: string; round_number: number; course_id: string | null }>;
+    const roundRows = (rounds.data ?? []) as Array<{ round_event_id: string; round_number: number; course_id: string | null; status: string }>;
     const roundById = new Map(roundRows.map((r) => [r.round_event_id, r]));
     if (input.cards.some((c) => !roundById.has(c.roundEventId))) return refuse('not_found');
+    // A finished (or cancelled) round's scores change only after "Reopen round" (T4): nothing is written for any card.
+    if (input.cards.some((c) => ['final', 'cancelled'].includes(roundById.get(c.roundEventId)!.status))) return refuse('round_closed');
     if (input.cards.some((c) => c.holes && c.holes.length !== t.holes_per_round)) return refuse('invalid');
 
     const cards = await writeCards(supabase, { teamId, userId: user.id, tour: t, roundById, cards: input.cards });

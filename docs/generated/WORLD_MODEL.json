@@ -3801,6 +3801,12 @@
         ]
       },
       {
+        "id": "golf_tournament_score_notes",
+        "definedIn": [
+          "supabase/migrations/20261202130000_golf_tournament_results_integrity.sql"
+        ]
+      },
+      {
         "id": "golf_tournaments",
         "definedIn": [
           "supabase/migrations/20261024100000_golf_tournaments.sql"
@@ -4783,7 +4789,7 @@
       },
       {
         "id": "golf_tournament_create",
-        "definedIn": "supabase/migrations/20261027100000_golf_tournament_update_round_write.sql"
+        "definedIn": "supabase/migrations/20261202130000_golf_tournament_results_integrity.sql"
       },
       {
         "id": "golf_tournament_create_from_calendar",
@@ -4803,15 +4809,15 @@
       },
       {
         "id": "golf_tournament_mark",
-        "definedIn": "supabase/migrations/20261024100200_golf_tournaments_rpcs.sql"
+        "definedIn": "supabase/migrations/20261202130000_golf_tournament_results_integrity.sql"
       },
       {
         "id": "golf_tournament_my_lineup",
-        "definedIn": "supabase/migrations/20261024100300_golf_tournament_player_reveal.sql"
+        "definedIn": "supabase/migrations/20261202130000_golf_tournament_results_integrity.sql"
       },
       {
         "id": "golf_tournament_publish",
-        "definedIn": "supabase/migrations/20261024100200_golf_tournaments_rpcs.sql"
+        "definedIn": "supabase/migrations/20261202130000_golf_tournament_results_integrity.sql"
       },
       {
         "id": "golf_tournament_round_is_final",
@@ -4827,7 +4833,7 @@
       },
       {
         "id": "golf_tournament_set_round_status",
-        "definedIn": "supabase/migrations/20261024100200_golf_tournaments_rpcs.sql"
+        "definedIn": "supabase/migrations/20261202130000_golf_tournament_results_integrity.sql"
       },
       {
         "id": "golf_tournament_substitute",
@@ -4839,7 +4845,7 @@
       },
       {
         "id": "golf_tournament_update",
-        "definedIn": "supabase/migrations/20261027100000_golf_tournament_update_round_write.sql"
+        "definedIn": "supabase/migrations/20261202130000_golf_tournament_results_integrity.sql"
       },
       {
         "id": "golf_tournament_update_round",
@@ -5039,7 +5045,7 @@
       },
       {
         "id": "helm_private",
-        "definedIn": "supabase/migrations/20261025040100_golf_tournament_calendar_sync.sql"
+        "definedIn": "supabase/migrations/20261202130000_golf_tournament_results_integrity.sql"
       },
       {
         "id": "ingest_external_round_atomic",
@@ -14395,6 +14401,11 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/tournaments.ts",
           "anchor": "src/lib/golf/dashboard-request-cache"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/app/golf/actions/tournaments.ts",
+          "anchor": "src/lib/golf/tournament-fanout"
         }
       ]
     },
@@ -14618,6 +14629,17 @@
         {
           "kind": "migration_schema",
           "path": "supabase/migrations/20261024100000_golf_tournaments.sql"
+        }
+      ]
+    },
+    {
+      "source": "clubhouse",
+      "target": "golf_tournament_score_notes",
+      "kind": "feature_table",
+      "evidence": [
+        {
+          "kind": "migration_schema",
+          "path": "supabase/migrations/20261202130000_golf_tournament_results_integrity.sql"
         }
       ]
     },

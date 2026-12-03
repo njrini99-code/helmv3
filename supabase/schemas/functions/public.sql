@@ -14701,10 +14701,11 @@ COMMENT ON FUNCTION "public"."golf_change_marks_capability"() IS 'P-14: whether 
 -- Generated 2026-10-25 by pg_dump of the three files applied in order to a
 -- scratch Postgres 16 (docs/clubhouse/held/data/tournaments.md).
 
-CREATE OR REPLACE FUNCTION "public"."golf_tournament_create"("p_payload" "jsonb") RETURNS "uuid"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
+CREATE OR REPLACE FUNCTION "public"."golf_tournament_create"(p_payload jsonb)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SET search_path = ''
+AS $function$
 DECLARE
   v_team uuid := nullif(p_payload->>'team_id', '')::uuid;
   v_coach uuid;
@@ -14736,7 +14737,8 @@ BEGIN
   IF v_n < 1 OR v_n > 6 OR v_name = '' THEN
     RAISE EXCEPTION 'invalid' USING ERRCODE = 'P0001', DETAIL = 'a name and one to six rounds are required';
   END IF;
-  SELECT t.timezone, t.name INTO v_tz, v_team_name FROM public.golf_teams t WHERE t.id = v_team;
+  SELECT t.name INTO v_team_name FROM public.golf_teams t WHERE t.id = v_team;
+  v_tz := public.golf_team_timezone(v_team);
 
   INSERT INTO public.golf_tournaments (
     team_id, name, start_date, end_date, course_id, format, players_per_team,
@@ -14757,7 +14759,7 @@ BEGIN
     (p_payload->>'field_size')::smallint,
     nullif(p_payload->>'line_kind', ''),
     (p_payload->>'line_value')::smallint,
-    coalesce((p_payload->>'substitutions')::boolean, false),
+    coalesce((p_payload->>'substitutions')::boolean, true),
     coalesce((p_payload->>'lock_minutes')::smallint, 10),
     nullif(p_payload->>'results_url', ''),
     nullif(p_payload->>'host', ''),
@@ -14784,7 +14786,7 @@ BEGIN
         team_id, title, event_type, start_time, all_day, course_id, created_by)
       VALUES (
         v_team,
-        format('%s · Round %s', v_name, v_i),
+        v_name || ' · R' || v_i,
         'tournament',
         coalesce(v_tee, (v_date + time '12:00') AT TIME ZONE coalesce(v_tz, 'America/New_York')),
         v_tee IS NULL,
@@ -14820,7 +14822,7 @@ BEGIN
   FROM jsonb_array_elements_text(coalesce(p_payload->'advice_givers', '[]'::jsonb)) a;
 
   RETURN v_id;
-END $$;
+END $function$;
 
 
 ALTER FUNCTION "public"."golf_tournament_create"("p_payload" "jsonb") OWNER TO "postgres";
@@ -14921,10 +14923,14 @@ END $$;
 
 ALTER FUNCTION "public"."golf_tournament_lock_lineup"("p_id" "uuid") OWNER TO "postgres";
 
-CREATE OR REPLACE FUNCTION "public"."golf_tournament_mark"("p_id" "uuid", "p_state" "text", "p_reason" "text" DEFAULT NULL::"text") RETURNS "void"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
+CREATE OR REPLACE FUNCTION "public"."golf_tournament_mark"(
+    p_id uuid, p_state text, p_reason text default null
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
 DECLARE
   v_t public.golf_tournaments%ROWTYPE;
 BEGIN
@@ -14936,9 +14942,17 @@ BEGIN
     RAISE EXCEPTION 'not_coach' USING ERRCODE = 'P0001';
   END IF;
   IF p_state = 'official' THEN
+    -- Every round that counts is final: a cancelled round (this state, or a
+    -- round day cancelled on the calendar) does not count; one final at least.
     IF EXISTS (
       SELECT 1 FROM public.golf_tournament_rounds r
-      WHERE r.tournament_id = p_id AND r.status <> 'final') THEN
+      JOIN public.golf_events e ON e.id = r.round_event_id
+      WHERE r.tournament_id = p_id
+        AND r.status NOT IN ('final', 'cancelled')
+        AND e.status IS DISTINCT FROM 'cancelled')
+    OR NOT EXISTS (
+      SELECT 1 FROM public.golf_tournament_rounds r
+      WHERE r.tournament_id = p_id AND r.status = 'final') THEN
       RAISE EXCEPTION 'not_final' USING ERRCODE = 'P0001';
     END IF;
     UPDATE public.golf_tournaments t SET official_at = now() WHERE t.id = p_id;
@@ -14969,13 +14983,18 @@ END $$;
 
 ALTER FUNCTION "public"."golf_tournament_mark"("p_id" "uuid", "p_state" "text", "p_reason" "text") OWNER TO "postgres";
 
-CREATE OR REPLACE FUNCTION "public"."golf_tournament_publish"("p_id" "uuid", "p_at" timestamp with time zone DEFAULT NULL::timestamp with time zone) RETURNS timestamp with time zone
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
+CREATE OR REPLACE FUNCTION "public"."golf_tournament_publish"(
+    p_id uuid, p_at timestamptz default null
+)
+returns timestamptz
+language plpgsql
+security invoker
+set search_path = ''
+as $$
 DECLARE
   v_team uuid;
   v_at timestamptz := greatest(coalesce(p_at, now()), now());
+  v_entries jsonb;
 BEGIN
   SELECT t.team_id INTO v_team FROM public.golf_tournaments t WHERE t.id = p_id FOR UPDATE;
   IF NOT FOUND THEN
@@ -14984,11 +15003,15 @@ BEGIN
   IF NOT public.is_golf_team_coach(v_team) THEN
     RAISE EXCEPTION 'not_coach' USING ERRCODE = 'P0001';
   END IF;
-  IF NOT EXISTS (
-    SELECT 1 FROM public.golf_tournament_entries en WHERE en.tournament_id = p_id) THEN
+  SELECT jsonb_agg(jsonb_build_object('player_id', en.player_id, 'role', en.role, 'slot', en.slot) ORDER BY en.player_id)
+  INTO v_entries
+  FROM public.golf_tournament_entries en WHERE en.tournament_id = p_id;
+  IF v_entries IS NULL THEN
     RAISE EXCEPTION 'lineup_empty' USING ERRCODE = 'P0001';
   END IF;
-  UPDATE public.golf_tournaments t SET lineup_published_at = v_at WHERE t.id = p_id;
+  UPDATE public.golf_tournaments t
+  SET lineup_published_at = v_at, lineup_published_entries = v_entries
+  WHERE t.id = p_id;
   RETURN v_at;
 END $$;
 
@@ -15059,10 +15082,14 @@ END $$;
 
 ALTER FUNCTION "public"."golf_tournament_set_entries"("p_id" "uuid", "p_entries" "jsonb", "p_version" integer) OWNER TO "postgres";
 
-CREATE OR REPLACE FUNCTION "public"."golf_tournament_set_round_status"("p_round_event_id" "uuid", "p_status" "text", "p_reason" "text" DEFAULT NULL::"text") RETURNS "void"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
+CREATE OR REPLACE FUNCTION "public"."golf_tournament_set_round_status"(
+    p_round_event_id uuid, p_status text, p_reason text default null
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
 DECLARE
   v_round public.golf_tournament_rounds%ROWTYPE;
   v_t public.golf_tournaments%ROWTYPE;
@@ -15079,26 +15106,27 @@ BEGIN
   END IF;
   v_from := v_round.status;
   v_ok := CASE
-    WHEN v_from = 'upcoming' THEN p_status IN ('live', 'final')
-    WHEN v_from = 'live' THEN p_status IN ('suspended_weather', 'suspended_other', 'final')
-    WHEN v_from IN ('suspended_weather', 'suspended_other') THEN p_status IN ('live', 'final')
-    WHEN v_from = 'final' THEN p_status = 'live'
+    WHEN v_from = 'upcoming' THEN p_status IN ('live', 'final', 'cancelled')
+    WHEN v_from = 'live' THEN p_status IN ('suspended_weather', 'suspended_other', 'final', 'cancelled')
+    WHEN v_from IN ('suspended_weather', 'suspended_other') THEN p_status IN ('live', 'final', 'cancelled')
+    WHEN v_from IN ('final', 'cancelled') THEN p_status = 'live'
     ELSE false
   END;
   IF NOT coalesce(v_ok, false) THEN
     RAISE EXCEPTION 'bad_transition' USING ERRCODE = 'P0001',
       DETAIL = format('%s -> %s', v_from, p_status);
   END IF;
-  IF v_from = 'final' AND btrim(coalesce(p_reason, '')) = '' THEN
+  IF (v_from IN ('final', 'cancelled') OR p_status = 'cancelled')
+     AND btrim(coalesce(p_reason, '')) = '' THEN
     RAISE EXCEPTION 'reason_required' USING ERRCODE = 'P0001';
   END IF;
-  IF v_from = 'upcoming' AND EXISTS (
+  IF v_from = 'upcoming' AND p_status IN ('live', 'final') AND EXISTS (
     SELECT 1 FROM public.golf_tournament_rounds r
     WHERE r.tournament_id = v_round.tournament_id
       AND r.round_number < v_round.round_number AND r.status = 'upcoming') THEN
     RAISE EXCEPTION 'round_order' USING ERRCODE = 'P0001';
   END IF;
-  IF v_from = 'upcoming' AND v_t.lineup_locked_at IS NULL THEN
+  IF v_from = 'upcoming' AND p_status IN ('live', 'final') AND v_t.lineup_locked_at IS NULL THEN
     PERFORM public.golf_tournament_lock_lineup(v_t.id);
   END IF;
 
@@ -15106,10 +15134,10 @@ BEGIN
   SET status = p_status, status_changed_at = now()
   WHERE r.round_event_id = p_round_event_id;
 
-  IF p_status = 'final' THEN
+  IF p_status IN ('final', 'cancelled') THEN
     INSERT INTO public.golf_tournament_result_marks (
       tournament_id, team_id, round_event_id, state, reason, snapshot, created_by)
-    SELECT v_t.id, v_t.team_id, p_round_event_id, 'final', nullif(btrim(coalesce(p_reason, '')), ''),
+    SELECT v_t.id, v_t.team_id, p_round_event_id, p_status, left(nullif(btrim(coalesce(p_reason, '')), ''), 280),
       coalesce(jsonb_agg(jsonb_build_object(
         'player_id', pr.player_id, 'round_id', pr.round_id,
         'entered_total', pr.entered_total, 'status', pr.status)
@@ -15117,7 +15145,7 @@ BEGIN
       (SELECT auth.uid())
     FROM public.golf_tournament_player_rounds pr
     WHERE pr.round_event_id = p_round_event_id;
-  ELSIF v_from = 'final' THEN
+  ELSIF v_from IN ('final', 'cancelled') THEN
     INSERT INTO public.golf_tournament_result_marks (
       tournament_id, team_id, round_event_id, state, reason, created_by)
     VALUES (v_t.id, v_t.team_id, p_round_event_id, 'reopened', left(btrim(p_reason), 280), (SELECT auth.uid()));
@@ -15194,10 +15222,11 @@ END $$;
 
 ALTER FUNCTION "public"."golf_tournament_substitute"("p_round_event_id" "uuid", "p_out" "uuid", "p_in" "uuid") OWNER TO "postgres";
 
-CREATE OR REPLACE FUNCTION "public"."golf_tournament_update"("p_id" "uuid", "p_payload" "jsonb", "p_version" integer) RETURNS integer
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
+CREATE OR REPLACE FUNCTION "public"."golf_tournament_update"(p_id uuid, p_payload jsonb, p_version integer)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SET search_path = ''
+AS $function$
 DECLARE
   v_t public.golf_tournaments%ROWTYPE;
   v_coach uuid;
@@ -15275,7 +15304,13 @@ BEGIN
   WHERE t.id = p_id;
 
   IF v_rounds IS NOT NULL THEN
-    SELECT tm.timezone INTO v_tz FROM public.golf_teams tm WHERE tm.id = v_t.team_id;
+    -- P-5's guard (040000) locks a round event's title, place and course
+    -- unless the transaction marks itself as a tournament write. 040100's
+    -- sync triggers have already moved the title and course by the time the
+    -- UPDATE below runs; marking the write lets it through and keeps P-14's
+    -- change marks from calling it a rename. Cleared after the loop.
+    PERFORM set_config('helm.tournament_write', 'rounds', true);
+    v_tz := public.golf_team_timezone(v_t.team_id);
     SELECT c.id INTO v_coach
     FROM public.golf_team_coach_staff s
     JOIN public.golf_coaches c ON c.id = s.coach_id
@@ -15285,7 +15320,11 @@ BEGIN
       v_i := v_i + 1;
       v_date := (v_round->>'date')::date;
       v_tee := nullif(v_round->>'first_tee_at', '')::timestamptz;
-      v_course := coalesce(nullif(v_round->>'course_id', '')::uuid, nullif(p_payload->>'course_id', '')::uuid, v_t.course_id);
+      v_course := coalesce(
+        nullif(v_round->>'course_id', '')::uuid,
+        nullif(p_payload->>'course_id', '')::uuid,
+        v_t.course_id
+      );
       SELECT r.round_event_id INTO v_event
       FROM public.golf_tournament_rounds r
       WHERE r.tournament_id = p_id AND r.round_number = v_i;
@@ -15296,17 +15335,22 @@ BEGIN
           start_type = coalesce(nullif(v_round->>'start_type', ''), r.start_type),
           first_tee_at = v_tee
         WHERE r.round_event_id = v_event;
+        -- end_time moves with start_time and keeps the event's own length, so a calendar-made all-day
+        -- round (end = start at T00:00Z) never ends before its new noon start (golf_events_end_after_start).
         UPDATE public.golf_events e SET
           start_time = coalesce(v_tee, (v_date + time '12:00') AT TIME ZONE coalesce(v_tz, 'America/New_York')),
+          end_time = CASE WHEN e.end_time IS NULL THEN NULL
+                          ELSE coalesce(v_tee, (v_date + time '12:00') AT TIME ZONE coalesce(v_tz, 'America/New_York'))
+                               + greatest(e.end_time - e.start_time, interval '0') END,
           all_day = v_tee IS NULL,
           course_id = v_course,
-          title = CASE WHEN e.event_type = 'tournament' THEN format('%s · Round %s', v_name, v_i) ELSE e.title END
+          title = CASE WHEN e.event_type = 'tournament' THEN v_name || ' · R' || v_i ELSE e.title END
         WHERE e.id = v_event;
       ELSE
         INSERT INTO public.golf_events (
           team_id, title, event_type, start_time, all_day, course_id, created_by)
         VALUES (
-          v_t.team_id, format('%s · Round %s', v_name, v_i), 'tournament',
+          v_t.team_id, v_name || ' · R' || v_i, 'tournament',
           coalesce(v_tee, (v_date + time '12:00') AT TIME ZONE coalesce(v_tz, 'America/New_York')),
           v_tee IS NULL, v_course, v_coach)
         RETURNING id INTO v_event;
@@ -15319,10 +15363,11 @@ BEGIN
           coalesce(nullif(v_round->>'start_type', ''), 'tee_times'), v_tee);
       END IF;
     END LOOP;
+    PERFORM set_config('helm.tournament_write', '', true);
   END IF;
 
   RETURN (SELECT t.version FROM public.golf_tournaments t WHERE t.id = p_id);
-END $$;
+END $function$;
 
 
 ALTER FUNCTION "public"."golf_tournament_update"("p_id" "uuid", "p_payload" "jsonb", "p_version" integer) OWNER TO "postgres";
@@ -15944,10 +15989,13 @@ $$;
 ALTER FUNCTION "public"."golf_tournament_untrack"("p_tournament_id" "uuid", "p_expected_version" integer) OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."golf_tournament_my_lineup"("p_tournament_id" "uuid") RETURNS "jsonb"
-    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
+CREATE OR REPLACE FUNCTION "public"."golf_tournament_my_lineup"(p_tournament_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
 DECLARE
   v_uid       uuid := (SELECT auth.uid());
   v_team      uuid;
@@ -15957,19 +16005,20 @@ DECLARE
   v_role      text;
   v_slot      integer;
   v_rounds    jsonb;
+  v_pub       jsonb;
 BEGIN
   IF v_uid IS NULL OR p_tournament_id IS NULL THEN
     RETURN NULL;
   END IF;
 
-  SELECT t.team_id, t.lineup_published_at, t.lineup_locked_at
-    INTO v_team, v_published, v_locked
+  SELECT t.team_id, t.lineup_published_at, t.lineup_locked_at, t.lineup_published_entries
+    INTO v_team, v_published, v_locked, v_pub
     FROM public.golf_tournaments t
    WHERE t.id = p_tournament_id;
 
   -- Unknown tournament, or the coach has not published (or scheduled it for
   -- later): nothing to reveal.
-  IF v_team IS NULL OR v_published IS NULL OR v_published > now() THEN
+  IF v_team IS NULL OR v_published IS NULL OR v_published > pg_catalog.now() THEN
     RETURN NULL;
   END IF;
 
@@ -15987,11 +16036,22 @@ BEGIN
     RETURN NULL;
   END IF;
 
+  -- What the coach PUBLISHED, not the live draft (a draft saved after
+  -- publishing reaches nobody until the next publish). An event with no
+  -- snapshot (published before 20261202130000 and not backfilled) falls back
+  -- to the live entries, as before.
+  IF v_pub IS NULL THEN
+    SELECT jsonb_agg(jsonb_build_object('player_id', en.player_id, 'role', en.role, 'slot', en.slot))
+      INTO v_pub
+      FROM public.golf_tournament_entries en
+     WHERE en.tournament_id = p_tournament_id;
+  END IF;
+  v_pub := coalesce(v_pub, '[]'::jsonb);
+
   SELECT e.role, e.slot
     INTO v_role, v_slot
-    FROM public.golf_tournament_entries e
-   WHERE e.tournament_id = p_tournament_id
-     AND e.player_id = v_player;
+    FROM jsonb_to_recordset(v_pub) AS e(player_id uuid, role text, slot integer)
+   WHERE e.player_id = v_player;
   IF v_role IS NULL THEN
     v_role := 'not_travelling';
   END IF;
@@ -16005,8 +16065,7 @@ BEGIN
     UNION ALL
     SELECT r.round_event_id, e.player_id, e.role, e.slot
       FROM public.golf_tournament_rounds r
-      JOIN public.golf_tournament_entries e
-        ON e.tournament_id = r.tournament_id
+      CROSS JOIN jsonb_to_recordset(v_pub) AS e(player_id uuid, role text, slot integer)
      WHERE r.tournament_id = p_tournament_id
        AND NOT EXISTS (
          SELECT 1
@@ -16067,7 +16126,7 @@ BEGIN
     'rounds', v_rounds
   );
 END;
-$$;
+$function$;
 
 ALTER FUNCTION "public"."golf_tournament_my_lineup"("p_tournament_id" "uuid") OWNER TO "postgres";
 
