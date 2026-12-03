@@ -554,6 +554,7 @@ const Overview = memo(function Overview({ data, coach, onOpenLeg }: { data: ChPl
           first={first}
           coach={coach}
           teamAvg={data.teamAvg}
+          teamError={data.teamError}
           meta={`Last ${trendRounds.length} ${HOLES_ADJ[data.filter.holes]} ${pluralWord(trendRounds.length, 'round')}${trendRounds.some((r) => r.holes === 9) ? ' · 9-hole scores doubled' : ''}`}
           note={trendRounds.length ? formNote(first, trendRounds.map((r) => r.score)) : undefined}
         />

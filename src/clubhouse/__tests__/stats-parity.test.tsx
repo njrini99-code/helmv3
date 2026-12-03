@@ -448,6 +448,44 @@ describe('the profile’s extra figures', () => {
     expect(logServer).toHaveBeenCalledWith('stats', 'spray', expect.anything(), 'stats_analytics');
   });
 
+  it('CH-5212 a spray read the action answers as failed (empty groups, flagged) says it didn’t load, never CH-5315 “none logged”; an empty answer still says none', async () => {
+    const empty = { driving: emptyGroup('driving'), approach: emptyGroup('approach'), scope: { roundId: 'x', roundsIncluded: 0, filterApplied: false } };
+    tables.current = loaderTables(ten);
+    spray.mockResolvedValue({ ...empty, failed: true });
+    const failed = (await load())!;
+    expect(failed.extra.sprayError).toBe(true);
+    expect(failed.extra.spray).toBeNull();
+    expect(logServer).toHaveBeenCalledWith('stats', 'spray', expect.anything(), 'stats_analytics');
+    showPlayer(withExtra({ sprayError: failed.extra.sprayError, spray: failed.extra.spray }));
+    await openTab(/Game detail/);
+    expect(codes('CH-5212')).toHaveLength(2);
+    expect(code('CH-5315')).toBeNull();
+    cleanup();
+
+    logServer.mockClear();
+    spray.mockResolvedValue(empty);
+    const none = (await load())!;
+    expect(none.extra.sprayError).toBe(false);
+    expect(none.extra.spray!.driving.shots).toBe(0);
+    expect(logServer).not.toHaveBeenCalledWith('stats', 'spray', expect.anything(), 'stats_analytics');
+    showPlayer(withExtra({ sprayError: none.extra.sprayError, spray: none.extra.spray }));
+    await openTab(/Game detail/);
+    expect(codes('CH-5315')).toHaveLength(2);
+    expect(code('CH-5212')).toBeNull();
+  });
+
+  it('CH-5216 a coach whose team list fails is told the rest of the team didn’t load, and it is logged; a list that read is not flagged', async () => {
+    tables.current = loaderTables(ten, { golf_team_members: (f) => (isMembership(f) ? { data: { status: 'active' } } : { error: { message: 'boom' } }) });
+    const failed = (await load())!;
+    expect(failed.teamError).toBe(true);
+    expect(failed.teamAvg).toBeNull();
+    expect(logServer).toHaveBeenCalledWith('stats', 'teamMembers', expect.anything(), 'teams');
+    tables.current = loaderTables(ten);
+    expect((await load())!.teamError).toBe(false);
+    // A player's own page reads no team list, so it is never flagged.
+    expect((await load('player'))!.teamError).toBe(false);
+  });
+
   it('where shots finish is counted, not plotted: the sectors and averages pass on, the dots do not', async () => {
     spray.mockResolvedValue({
       driving: { ...emptyGroup('driving'), plottedShots: 2, averageForwardDistance: 250, playableCount: 1, penaltyCount: 1, dominantSector: 'left', points: [{ id: 'dot' }], summaryBands: [{ sector: 'left', label: 'Left', count: 2, percentage: 100, avgForwardDistance: 250, avgRemainingDistance: 160 }] },

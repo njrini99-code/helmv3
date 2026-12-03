@@ -66,12 +66,16 @@ From the shell (P001): 10101 CH-1904, 10102 SHELL_READY,
 
 Status: DEFINED
 
-The route's loading state is the Stats skeleton (40201, CH-4401), in Team stats'
-shape: title, window switch, the trend stage and the five-cell tape, sized to
-the loaded page so nothing below moves when the data lands. It shows inside the
-Clubhouse shell only. v2 timing: nothing for 150ms, then a fade (the shell's
-11609). Nothing else on this page loads on its own: every section is rendered
-with the page, so there is no per-section skeleton.
+The route's loading state is the Stats skeleton (40201, CH-4401), in the shape
+the page lands in. On a desk that is the bento (`StatsTeamBentoSkeleton`): the
+header, the window switch, then the Overview, Team game and Players cards and
+Season bests in the bento's slots and heights, so the page no longer opens as
+the old board and then jumps to the bento. On a phone it is the phone team
+skeleton. The blocks are static, with no shimmer. It shows inside the Clubhouse
+shell only. v2 timing: nothing for 150ms, then a fade (the shell's 11609).
+Nothing else on this page loads on its own: every section is rendered with the
+page, so there is no per-section skeleton. The board layout, which paper
+prints, keeps its own skeleton (`StatsSkeleton`).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |

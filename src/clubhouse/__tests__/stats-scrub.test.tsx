@@ -75,3 +75,20 @@ describe('PlayerStage scrub', () => {
     expect(screen.getByRole('status').textContent).toBe('');
   });
 });
+
+describe('PlayerStage · the rest of the team (CH-5216)', () => {
+  const restOfTeam = () => [...document.querySelectorAll('.ch-fm__facts > div')].find((d) => d.querySelector('dt')?.textContent === 'Rest of team') ?? null;
+
+  it('CH-5216 a team list that didn’t load says so in the line’s place; read, the line shows the average; a player never has the line', () => {
+    render(<PlayerStage rounds={rounds} first="Jonah" coach teamAvg={null} teamError meta="Last 3 rounds" />);
+    expect(restOfTeam()!.getAttribute('data-ch-code')).toBe('CH-5216');
+    expect(restOfTeam()!.querySelector('dd')!.textContent).toContain('Didn’t load');
+    cleanup();
+    render(<PlayerStage rounds={rounds} first="Jonah" coach teamAvg={73} meta="Last 3 rounds" />);
+    expect(restOfTeam()!.getAttribute('data-ch-code')).toBeNull();
+    expect(restOfTeam()!.querySelector('dd')!.textContent).toBe('73.0');
+    cleanup();
+    render(<PlayerStage rounds={rounds} first="Jonah" coach={false} teamAvg={null} teamError meta="Last 3 rounds" />);
+    expect(restOfTeam()).toBeNull();
+  });
+});

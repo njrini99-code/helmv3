@@ -15,6 +15,7 @@ import { PREVIEW_PLAYER_SUGGESTED, PREVIEW_TEAM_STATS } from '../../../preview/f
 import { ToastProvider } from '../../../ui/Toast';
 import { StatsPlayer } from '../StatsPlayer';
 import { StatsTeam } from '../StatsTeam';
+import { StatsPlayerBentoSkeleton, StatsTeamBentoSkeleton } from '../StatsBentoSkeleton';
 
 /**
  * Desktop My stats (stats-home, "Desktop"): the phone's rebuilt cards as a bento, and a card's drill opened across the page with Back
@@ -248,5 +249,75 @@ describe('desktop Team stats is the bento, and a card opens its drill across the
     render(shell(<StatsTeam layout="board" data={PREVIEW_TEAM_STATS} />));
     expect(document.querySelector('.ch-shs--desk')).toBeNull();
     expect(document.querySelector('.ch-st-desk')).not.toBeNull();
+  });
+});
+
+/**
+ * PLACEHOLDERS #10: the desk's loading page stood in the old board's and profile's shape, so the page jumped into the bento when it
+ * landed. The skeleton is the bento's own frame: each card in the slot the loaded card takes (across the grid, one half of it, or a
+ * column of a pair), with the loaded card's title, under the same section names.
+ */
+const sum = () => document.querySelector('.ch-shs--desk .ch-shs-desk__sum')!;
+const slots = () =>
+  [...sum().querySelectorAll<HTMLElement>('.ch-shs-card')]
+    .filter((c) => c.parentElement === sum() || c.parentElement?.classList.contains('ch-shs-duo__col'))
+    .map((c) => {
+      const col = c.parentElement!.classList.contains('ch-shs-duo__col') ? [...c.parentElement!.parentElement!.children].indexOf(c.parentElement!) + 1 : 0;
+      const where = col ? `column ${col}` : c.matches('.ch-shs-feature, [data-go="sg"], [data-ch-wide]') ? 'across' : 'half';
+      return `${where}: ${c.querySelector('.ch-shs-ah h3')!.textContent}`;
+    });
+const sections = () => [...sum().querySelectorAll('h2.ch-shs-sech')].map((h) => h.textContent);
+
+describe('the desk loads in the bento’s own slots (CH-4401, CH-5403)', () => {
+  it('CH-5403 My stats: every card the loaded bento draws, in its slot, under the same section names', async () => {
+    render(shell(<StatsPlayer data={self()} coachId={null} />));
+    await waitFor(() => expect(cards().map((c) => c.dataset.go)).toContain('goals'));
+    const loaded = { slots: slots(), sections: sections() };
+    cleanup();
+    render(shell(<StatsPlayerBentoSkeleton />));
+    expect(document.querySelector('main.ch-st.is-desk.ch-st--shs')!.getAttribute('data-ch-code')).toBe('CH-5403');
+    expect(slots()).toEqual(loaded.slots);
+    expect(sections()).toEqual(loaded.sections);
+    expect(screen.getByRole('heading', { level: 1, name: 'My stats' })).toBeTruthy();
+    // Nothing of the retired profile: no hero, no tabs, no zones.
+    expect(document.querySelector('.ch-pf-hero, .ch-pf-tabs, .ch-zns')).toBeNull();
+  });
+
+  it('CH-5403 a coach’s view waits with the way back, the actions and the name’s bar, in the same slots', async () => {
+    render(shell(<StatsPlayer data={coachView()} coachId="coach-1" />));
+    await waitFor(() => expect(cards().map((c) => c.dataset.go)).toContain('goals'));
+    const loaded = slots();
+    cleanup();
+    render(shell(<StatsPlayerBentoSkeleton coach />));
+    expect(slots()).toEqual(loaded);
+    expect(document.querySelector('.ch-shs-dhead > .ch-st-back')).not.toBeNull();
+    expect(document.querySelectorAll('.ch-shs-dhead__act .ch-skel')).toHaveLength(3);
+    // The name is not known yet: the page keeps one h1, unseen, and a bar where the name lands.
+    expect(screen.getByRole('heading', { level: 1, name: 'Player stats' }).className).toBe('ch-sr-only');
+  });
+
+  it('CH-4401 Team stats: the three cards in their slots, then Season bests, and none of the long board', async () => {
+    render(shell(<StatsTeam data={PREVIEW_TEAM_STATS} />));
+    await waitFor(() => expect(cards().map((c) => c.dataset.go)).toEqual(['tscore', 'tgame', 'tplayers']));
+    await waitFor(() => expect(sum().querySelector(':scope > section.ch-st-card')).not.toBeNull());
+    const loaded = { slots: slots(), sections: sections(), last: sum().lastElementChild!.className };
+    cleanup();
+    render(shell(<StatsTeamBentoSkeleton />));
+    expect(document.querySelector('main.ch-st.ch-st--shs')!.getAttribute('data-ch-code')).toBe('CH-4401');
+    expect(slots()).toEqual(loaded.slots);
+    expect(sections()).toEqual(loaded.sections);
+    expect(sum().lastElementChild!.className).toBe(loaded.last);
+    expect(within(sum().lastElementChild as HTMLElement).getByRole('heading', { name: 'Season bests' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Team stats' })).toBeTruthy();
+    expect(document.querySelector('.ch-sgt, .ch-tp')).toBeNull();
+  });
+
+  it('the switch is the real one, on the window the address names, held still; the skeleton draws no motion of its own', () => {
+    render(shell(<StatsTeamBentoSkeleton />));
+    const row = document.querySelector('.ch-shs-dctl')!;
+    expect(row.hasAttribute('inert')).toBe(true);
+    expect(within(row as HTMLElement).getAllByRole('radio').length).toBeGreaterThan(1);
+    const src = readFileSync(join(__dirname, '../StatsBentoSkeleton.tsx'), 'utf8');
+    expect(src).not.toMatch(/animation|transition|shimmer|motion\//);
   });
 });

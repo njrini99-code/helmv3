@@ -39,7 +39,9 @@ Screen:                  src/clubhouse/screens/stats/StatsPlayer.tsx (client; re
                          -> OverviewZones, PlayerStage, StatsInsight, GameDetail.tsx, Goals | StatsPlayerPhoneShs.tsx
                          (useChPhone, 820px; the Stats v2 phone, which replaced StatsPlayerPhone.tsx when its flag was
                          removed on 2026-11-11, #2497); a phone area's detail is StatsDetailScreen.tsx
-Skeleton:                src/clubhouse/screens/stats/StatsSkeleton.tsx (CH-4401), Team stats' shape
+Skeleton:                src/clubhouse/screens/stats/StatsBentoSkeleton.tsx (CH-5403 on a desk, in the bento's shape)
+                         and ShsSkeleton.tsx (phone), picked by StatsRouteSkeleton.tsx; StatsSkeleton.tsx's
+                         StatsProfileSkeleton is the tabs layout's
 Route error:             stats/error.tsx (RouteErrorBoundary, the shell's route error view)
 ```
 
@@ -107,7 +109,7 @@ record.
 | `screens/stats/StatsDetailScreen.tsx`, `use-stats-detail.ts`, `detail-route.ts` | A phone area's pushed detail (`?area=`) | — |
 | `screens/stats/charts.tsx` | `YardagePage`, `FigureGauge`, `SgChangeChip`, the ladders and compares (shared with Team stats; `FigureCards`, `FieldTable`, `LegRoute` and `ScoreBoardTrend` were removed 2026-10-21) | 51803 |
 | `screens/stats/StatsFilter.tsx` | The round filter: Filter button, chips, count line, the sheet (`FilterSheet`), `FilterEmpty` and `EarlyRead` (shared with Team stats; each page gives it its own codes), the per-18 note and `NineHint` | CH-5102, CH-5320 to CH-5324 |
-| `screens/stats/StatsSkeleton.tsx` | The route skeleton (shared with Team stats) | CH-4401 |
+| `screens/stats/StatsBentoSkeleton.tsx`, `StatsSkeleton.tsx` | The route skeleton on a desk, in the bento's shape (shared with Team stats); `StatsSkeleton.tsx` is the tabs and board layouts' | CH-5403, CH-4401 |
 | `routes/stats.tsx` | `ClubhouseStatsRoute`, `NotOnTeam`, `StatsNoTeam` | 50801, 50802, 50803, 50804, CH-4309 |
 
 ## Hooks
@@ -228,9 +230,9 @@ None.
   `stats-filter-data.test` asserts no other player's rounds, round figures or
   shots are asked for under any holes choice. No new table or column.
 
-- `charts.tsx`, `WindowSwitch.tsx`, `ScoreLine` (in `StatsTeamPhone.tsx`) and
-  `StatsSkeleton` are shared with Team stats (P004): a change there changes both
-  pages.
+- `charts.tsx`, `WindowSwitch.tsx`, `ScoreLine` (in `StatsTeamPhone.tsx`),
+  `StatsSkeleton` and `StatsBentoSkeleton` are shared with Team stats (P004): a
+  change there changes both pages.
 - `createFocusArea` (`src/app/golf/actions/development.ts`) also served the
   Fairway development screens until their retirement on 2026-11-14. It writes
   the signed-in coach's id (the `coach_id` the page sends is ignored) and always
