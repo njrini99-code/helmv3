@@ -66,6 +66,10 @@ describe('threads with no messages stay out of the list', () => {
     expect(hasNoMessages({ ...empty, channel: true })).toBe(false);
     expect(hasNoMessages({ lastText: 'Sent an attachment', lastSenderId: 'me' })).toBe(false);
   });
+  it('CH-7219 a thread whose last message didn’t load is unknown, not empty: it stays listed', () => {
+    expect(hasNoMessages({ ...empty, lastFailed: true })).toBe(false);
+    expect(withoutEmptyThreads([...list, { id: 'failed', ...empty, lastFailed: true }], () => false).map((c) => c.id)).toEqual(['team', 'talked', 'failed']);
+  });
   it('drops the empty one, keeps the channel and anything with a message', () => {
     expect(withoutEmptyThreads(list, () => false).map((c) => c.id)).toEqual(['team', 'talked']);
   });

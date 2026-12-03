@@ -56,6 +56,8 @@ export interface ChCalendarData {
   membersError?: boolean;
   /** Coach only: their own blocked time failed to load (shown as a notice, never as "free"). */
   busyError: boolean;
+  /** The team's trips didn't load: a trip with no event of its own is missing from `events`, so the page says so (CH-6214). */
+  tripsError?: boolean;
   /** P-5: golf_tournaments_v1 is on, so the editor offers the tournament section and rounds carry refs. */
   tournamentsEnabled?: boolean;
   /** P-5: the round refs failed to load: tournament events show their stored titles and can't be moved */
@@ -304,7 +306,7 @@ export async function loadCalendar(input: {
     input.role === 'coach' ? supabase.from('golf_events').select('id', { count: 'exact', head: true }).eq('team_id', input.teamId).neq('event_type', 'class') : null,
     tripsRead,
   ]);
-  // A failed trip read is reported and draws no trip, as on Home; the events still show.
+  // A failed trip read is reported and draws no trip; the events still show, and the page says trips are missing (CH-6214).
   if (tripsRes.error) chLogServer('calendar', 'trips', tripsRes.error, 'calendar');
   if (everRes?.error) chLogServer('calendar', 'eventCount', everRes.error, 'calendar');
   const firstRun = !!everRes && !everRes.error && everRes.count === 0;
@@ -568,6 +570,7 @@ export async function loadCalendar(input: {
     role: input.role,
     teamId: input.teamId,
     busyError,
+    tripsError: !!tripsRes.error,
     tournamentsEnabled,
     roundRefsFailed,
     viewerPlayerId: input.viewerPlayerId,
