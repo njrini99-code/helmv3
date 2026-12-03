@@ -32,8 +32,11 @@ export function WeekFigure({ r, limits, weekOf, bar = false }: { r: ChHoursRow; 
   }, [seq, from, r.total, limit, reduced]);
   return (
     <>
-      <DigitRoll value={hours} />
-      {limit != null && ` of ${fmtHours(limit)}`}
+      {/* One span for the figure, so the hours and "of 20" stay one line beside the bar's grid row. */}
+      <span>
+        <DigitRoll value={hours} />
+        {limit != null && ` of ${fmtHours(limit)}`}
+      </span>
       {bar && limit != null && (
         <span className="ch-hrs-fill" aria-hidden="true">
           <i ref={fill} style={{ transform: `scaleX(${share(r.total, limit)})` }} />

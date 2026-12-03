@@ -1303,9 +1303,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P009-057 134 `Button` "New qualifier" (button, href) CH-09301
 - CTL-P009-058 154 `button` "{label} {n}" (button, onClick)
 - CTL-P009-059 187 `Button` "Clear filters" (button, onClick) CH-09302
-- CTL-P009-060 308 `Button` "{join}" (button, href) CH-09906
-- CTL-P009-061 329 `Link` "{{description}|}{{ctaLabel}|}…" (link, onClick, href)
-- CTL-P009-062 387 `Link` "{name} {{description}|} {ctaL…" (link, onClick, href)
+- CTL-P009-060 309 `Button` "{join}" (button, href) CH-09906
+- CTL-P009-061 330 `Link` "{{description}|}{{ctaLabel}|}…" (link, onClick, href)
+- CTL-P009-062 388 `Link` "{name} {{description}|} {ctaL…" (link, onClick, href)
 
 ### `src/clubhouse/screens/qualifiers/RoundsShowcase.tsx`
 

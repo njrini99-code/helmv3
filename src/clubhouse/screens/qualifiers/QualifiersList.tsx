@@ -273,7 +273,8 @@ function Standing({ lead, place, toPar, rest }: { lead: string; place?: string |
       <span className="ch-qf-mine__v" aria-hidden="true">
         <b>{lead}</b>
         {place && <span>{place}</span>}
-        {toPar !== undefined && <ToParPlate value={toPar} size="card" />}
+        {/* W12: the viewer's own standing is a named figure; its total rolls on a real change (DigitRoll). */}
+        {toPar !== undefined && <ToParPlate value={toPar} size="card" roll />}
         {rest && <span>{rest}</span>}
       </span>
     </span>

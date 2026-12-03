@@ -16,7 +16,7 @@ Held items: none
 - `rank-slide.ts`: `rankMovers` keeps the longest run of rows that held their relative order; the rest are movers. `useRankMovers` names them on the re-read and for 1.5 s after.
 - `QualifierDetail.tsx`, `QualifierDetailPhone.tsx`: `RankSlot`'s slide goes to the movers only; each carries `RankChip` (up green, down ink; `ch-in`). The status pill and the rounds-submitted figure (desk "Rounds submitted", phone "Rounds in") take the changed-wash when they change after first paint (`.ch-qf-wash`).
 - `qualifiers.css`: travelling translates move to the iOS curve; `box-shadow` transitions are gone (F6).
-- `parts.tsx`: "You vs the line" is the viewer's standing, a named figure: its place and its to-par plate roll their changed digits once (`DigitRoll`; `ToParPlate` gains `roll`). Board plates still take new values at once. The no-roll notes in `rank-slide.ts` and `qualifiers.css` now cite the earned-change doctrine.
+- `parts.tsx`: "You vs the line" is the viewer's standing, a named figure: its place and its to-par plate roll their changed digits once (`DigitRoll`; `ToParPlate` gains `roll`). The list card's own standing (`QualifiersList.tsx`) rolls its to-par the same way. Board plates still take new values at once. The no-roll notes in `rank-slide.ts` and `qualifiers.css` now cite the earned-change doctrine.
 
 ### Why
 
