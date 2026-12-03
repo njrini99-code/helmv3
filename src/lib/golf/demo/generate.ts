@@ -1050,7 +1050,7 @@ export function generateDemoTeam(input: GenerateInput): DemoDataset {
       status: isDraft ? 'draft' : 'published',
       step: isDraft ? 'drills' : 'review',
       active_variant: 'main',
-      body: toSaveBody(body) as Json,
+      body: toSaveBody(body) as NonNullable<Json>,
       // Publishing bumps the draft's version, as golf_practice_plan_publish does.
       version: isDraft ? 1 : 2,
       edited_after_publish: false,
@@ -1260,7 +1260,7 @@ const PLAN_FOCI: readonly PlanFocus[] = [
  * golf_practice_plan_publish write it: plan fields with the active layout's
  * blocks at the top level, no variants, and the event's times.
  */
-function publicBody(body: PlanBodyV2, title: string, event: DemoRow): Json {
+function publicBody(body: PlanBodyV2, title: string, event: DemoRow): NonNullable<Json> {
   const { variants, ...fields } = body;
   return {
     ...fields,
@@ -1272,7 +1272,7 @@ function publicBody(body: PlanBodyV2, title: string, event: DemoRow): Json {
     eventEnd: event.end_time ?? null,
     eventLocation: event.location ?? null,
     dueOn: null,
-  } as unknown as Json;
+  } as unknown as NonNullable<Json>;
 }
 
 function planBody(planId: string, focus: PlanFocus, playerIds: string[]): PlanBodyV2 {

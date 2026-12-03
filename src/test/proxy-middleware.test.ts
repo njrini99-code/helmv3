@@ -120,8 +120,17 @@ describe('src/proxy.ts — native user agent: marketing redirect vs app-shell re
     expect(result.headers.get('location')).toBe('https://app.example.com/golf/login');
   });
 
-  it.each(['/sw.js', '/manifest.json', '/offline.html', '/monitoring', '/icons/icon-192.png', '/fonts/inter.woff2'])(
-    'lets the native web view load %s (a redirected service worker or manifest is dropped by WebKit)',
+  it.each(['/sw.js', '/manifest.json', '/offline.html', '/monitoring'])(
+    'lets the native web view load %s (a redirected service worker or manifest is dropped by WebKit), with no session work',
+    async (path) => {
+      const result = await proxy(nativeRequest(path));
+      expect(result.status).not.toBe(307);
+      expect(updateSession).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['/icons/icon-192.png', '/fonts/inter.woff2'])(
+    'lets the native web view load %s (an asset, not a marketing page)',
     async (path) => {
       const result = await proxy(nativeRequest(path));
       expect(result.status).not.toBe(307);
