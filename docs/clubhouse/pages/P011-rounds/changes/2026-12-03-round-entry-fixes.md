@@ -35,7 +35,10 @@ Held items: none
   (from a setup left without starting) or this page's choice is over 20 minutes
   old (the database keeps a held choice for 30). If that write fails, Start
   stops with CH-11007 and the round is not created at a level the player didn't
-  pick. `readPracticeShare` also reads `next_share` from the same row.
+  pick. A change that is refused while Start waits on it stops Start the same
+  way, rather than being retried at the refused level before the field has
+  rolled back (review finding on #2725). `readPracticeShare` also reads
+  `next_share` from the same row.
 - Preview: `/clubhouse-preview/setup?state=loading` draws the skeleton, and the
   setup preview now has its fake live ports, so the live field shows there.
 
@@ -53,7 +56,7 @@ Held items: none
 
 - Unit (vitest): `setup/__tests__/LiveShareField.test.tsx` (nothing written on
   open; each change once; Start's cases: nothing held, a different held choice,
-  a matching one, a change in flight, a failed send, a qualifier, and a choice
+  a matching one, a change in flight, a change in flight that is refused, a failed send, a qualifier, and a choice
   over 20 minutes old; the field holds its place while reading),
   `setup/__tests__/entry-skeleton-mirror.test.tsx` (new: the skeleton's outline,
   headings, field labels and choice counts equal the live page's; everything is

@@ -47,8 +47,12 @@ export function LiveShareField({ type, ports, flush }: { type: LiveRoundType; po
   const held = useRef<LiveShare | null>(null);
   /** When this page's own choice was taken (ms on this device), or null for one a setup left earlier. */
   const heldAt = useRef<number | null>(null);
-  /** A change on its way to the database: Start waits for it. */
-  const inflight = useRef<Promise<unknown> | null>(null);
+  /**
+   * A change on its way to the database and what it came to: Start waits for it, and a refusal stops Start (the rollback
+   * to the level the database has may not have reached the screen yet, so the shown level can't be trusted until then).
+   * Null for a dropped request: the field keeps the new level, which Start then sends.
+   */
+  const inflight = useRef<Promise<Awaited<ReturnType<LiveShareFlush>> | null> | null>(null);
   const live = useRef({ control, level });
   useEffect(() => {
     live.current = { control, level };
@@ -80,24 +84,27 @@ export function LiveShareField({ type, ports, flush }: { type: LiveRoundType; po
     if (sent.current === key) return;
     sent.current = key;
     let alive = true;
-    const request = ports.setNext(level, remember).then((r) => {
+    const request = ports.setNext(level, remember).then((r): { success: true } | { success: false; error: string } => {
       if (r.success) {
         held.current = level;
         heldAt.current = Date.now();
         good.current = level;
         if (alive) setError(null);
-        return;
+        return { success: true };
       }
-      if (!alive) return;
-      // The control returns to the level it had, and says so.
-      setError(r.error);
-      if (good.current) {
-        sent.current = `${good.current}:${remember}`;
-        setLevel(good.current);
+      if (alive) {
+        // The control returns to the level it had, and says so.
+        setError(r.error);
+        if (good.current) {
+          sent.current = `${good.current}:${remember}`;
+          setLevel(good.current);
+        }
       }
+      return { success: false, error: r.error };
     }, (err: unknown) => {
       // A throw (a dropped request) used to be an unhandled rejection: the field kept the level the server never took.
       chReport(err, { surface: 'rounds.setup', action: 'rounds.setNextLiveShare', severity: 'medium' });
+      return null;
     });
     inflight.current = request;
     void request.finally(() => {
@@ -109,7 +116,17 @@ export function LiveShareField({ type, ports, flush }: { type: LiveRoundType; po
   }, [control, prefs, level, remember, ports]);
 
   const flushNow = useCallback<LiveShareFlush>(async () => {
-    if (inflight.current) await inflight.current;
+    // Wait for the newest change on its way. A refusal stops Start here: its rollback may not have reached `live` yet, and
+    // reconciling against the refused level would start the round at a level the player was just told didn't take.
+    for (let pending = inflight.current; pending; ) {
+      const outcome = await pending;
+      if (inflight.current && inflight.current !== pending) {
+        pending = inflight.current;
+        continue;
+      }
+      if (outcome && !outcome.success) return outcome;
+      break;
+    }
     const { control: c, level: shown } = live.current;
     // A qualifier or tournament is floored by the database; with no held choice it takes the practice default shown. A
     // choice this page made long ago is sent again: the database forgets a held choice after 30 minutes.
