@@ -1429,7 +1429,8 @@ export function bucketBlock(s: MeasurementSeries, highlight: string | null = nul
       pct: Math.max(0, Math.min(100, (Math.abs(r.value) / max) * 100)),
       display: formatValue(r.value, s.unit, s),
       of: r.n > 0 ? `of ${r.n}` : null,
-      tone: !flagged ? 'neutral' : r.value === weak ? 'loss' : 'good',
+      // Only the weak band is marked: the rest are not a gain (a 9% band beside a 4% one is not good, only less weak).
+      tone: flagged && r.value === weak ? 'loss' : 'neutral',
       ...(highlight && r.label === highlight ? { highlight: true } : {}),
     })),
     source: sourceLine({ sample_size: rows.reduce((a, r) => a + r.n, 0), sample_unit: 'attempts', window_start: s.window_start, window_end: s.window_end, as_of: s.as_of }, zone),
