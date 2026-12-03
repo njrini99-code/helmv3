@@ -64,6 +64,7 @@
     "CH-1952": { "category": 22, "why": "An experience signal (dead click) recorded for analysis, with nothing on screen." },
     "CH-1953": { "category": 22, "why": "An experience signal (slow click) recorded for analysis, with nothing on screen." },
     "CH-1954": { "category": 21, "why": "Web vitals (INP, CLS, LCP): performance." },
+    "CH-1955": { "category": 6, "why": "A script error nobody caught: a system error, counted as a failure of the session though nothing is drawn." },
     "CH-6503": { "category": 12, "why": "Closing the editor with unpublished changes: protects unsaved state." },
     "CH-09502": { "category": 12, "why": "Cancel or Back with unsaved changes: protects unsaved state." },
     "CH-8506": { "category": 12, "why": "Following a link with unsaved changes: protects unsaved state." },
