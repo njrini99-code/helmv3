@@ -65,7 +65,8 @@ export async function runPlayerTurn(
   if (!claim) return NextResponse.json({ error: 'Ask is off for your team.', kind: 'off' }, { status: 403 });
   if (claim.busy) return NextResponse.json({ error: 'Ask is busy. Try again in a moment.', kind: 'rate' }, { status: 429 });
   const conversationId = `player-${ctx.player_id}`;
-  if (claim.bucket === 'out') {
+  // The verdict, not the meter: a claim that took the week's last dollars reads `out` and still runs (and is settled).
+  if (!claim.allowed) {
     const events: ChatEvent[] = [
       { type: 'message_start', conversation_id: conversationId, message_id: crypto.randomUUID(), resumed: false, started_at: new Date().toISOString() },
       { type: 'part', part: { type: 'data-allowance', id: 'allowance', data: { state: 'out' } } },
