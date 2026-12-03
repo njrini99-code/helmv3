@@ -4,7 +4,7 @@
 
 ```text
 Design package: motion options 2026-12-03 (~/helm-audit-runs/2026-12-03-design-options/motion.json), option A
-PR/commit:      agent/motion-picks (stacks on #2729)
+PR/commit:      agent/motion-picks (built on #2729, since landed)
 Contract IDs:   none new
 Actions:        none
 Data impact:    none

@@ -4,7 +4,7 @@
 
 ```text
 Design package: motion options 2026-12-03 (~/helm-audit-runs/2026-12-03-design-options/motion.json), option A of MO-1..MO-4
-PR/commit:      agent/motion-picks (stacks on #2729)
+PR/commit:      agent/motion-picks (built on #2729, since landed)
 Contract IDs:   none new
 Actions:        none
 Data impact:    none (localStorage only: ch-seen:rounds-counted:<player>, ch-seen:rounds-season:<player>:{avg,to-par,counted})
@@ -51,4 +51,6 @@ The owner picked option A of MO-1 to MO-6 (Rounds and Qualifiers motion, 2026-12
   `__tests__/counted-rise.test.tsx`, `track/__tests__/posted-figure.test.tsx`, `lib/__tests__/push-to.test.tsx`;
   `posted-tick.test.ts` pins the ring's close.
 - Not seen in Safari, the Simulator or on an iPhone (code-only session): the carry out of the top-layer dialog, the
-  plate's slide on the strip and the rise's sibling push need the real iPhone.
+  plate's slide on the strip and the rise's sibling push need the real iPhone. The review route has a `loading.tsx`: the
+  carry needs the review itself in the push's first frame (it is fetched whole while the tick draws); a push that lands
+  on the skeleton has no target and plays as a plain push.

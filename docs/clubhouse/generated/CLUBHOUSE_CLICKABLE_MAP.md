@@ -1577,7 +1577,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/rounds/entry/RoundRuntime.tsx`
 
-- CTL-P011-077 341 `Button` "Review and post" (button, onClick) CH-11910
+- CTL-P011-077 342 `Button` "Review and post" (button, onClick) CH-11910
 
 ### `src/clubhouse/screens/rounds/entry/RoundTypeSheet.tsx`
 
@@ -1601,11 +1601,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/rounds/parts.tsx`
 
-- CTL-P011-090 181 `button` "Sharing: {label}. Chan…" (button, onClick) CH-16631
-- CTL-P011-091 209 `button` "Discard the round at {course}" (button, onClick)
-- CTL-P011-092 214 `Link` "{cta}" (link, onClick, href)
-- CTL-P011-089 298 `Link` "New round" (link, onClick, href) CH-11304
-- CTL-P011-093 740 `Link` "{body}" (link, onClick, href)
+- CTL-P011-090 184 `button` "Sharing: {label}. Chan…" (button, onClick) CH-16631
+- CTL-P011-091 212 `button` "Discard the round at {course}" (button, onClick)
+- CTL-P011-092 223 `Link` "{cta}" (link, onClick, href)
+- CTL-P011-089 307 `Link` "New round" (link, onClick, href) CH-11304
+- CTL-P011-093 749 `Link` "{body}" (link, onClick, href)
 
 ### `src/clubhouse/screens/rounds/recover/RoundRecover.tsx`
 

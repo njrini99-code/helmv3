@@ -4,7 +4,7 @@
 
 ```text
 Design package: motion options 2026-12-03 (~/helm-audit-runs/2026-12-03-design-options/motion.json), option A of MO-5, MO-6
-PR/commit: agent/motion-picks (stacks on #2729)
+PR/commit: agent/motion-picks (built on #2729, since landed)
 Contract IDs: none
 Actions: none
 Data impact: none
@@ -33,4 +33,6 @@ The owner picked option A of MO-1 to MO-6 (2026-12-03). MO-1 to MO-4 are on P011
 
 - `__tests__/rank-crossing.test.tsx` (the words, tones, confirmed and tie cases, the wash) and
   `__tests__/standing-carry.test.tsx` (the key on both plates, nothing without a figure, the flight's 520 ms, iOS curve,
-  transform and opacity, the plate's ground). Not seen in Safari or on an iPhone.
+  transform and opacity, the plate's ground). Not seen in Safari or on an iPhone. The qualifier route has a
+  `loading.tsx`: a push that lands on the skeleton (the page not yet fetched) has no "You vs the line" and plays as a
+  plain push.
