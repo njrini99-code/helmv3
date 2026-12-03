@@ -3,15 +3,16 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const phone = vi.hoisted(() => ({ on: false }));
+const prefs = vi.hoisted(() => ({ showAnimations: true }));
 vi.mock('../use-phone', () => ({ useChPhone: () => phone.on }));
 vi.mock('../haptics', () => ({ haptic: vi.fn() }));
-vi.mock('@/hooks/golf/use-appearance-preferences', () => ({ useAppearancePreferences: () => ({ showAnimations: true, updatePreferences: vi.fn() }) }));
+vi.mock('@/hooks/golf/use-appearance-preferences', () => ({ useAppearancePreferences: () => ({ showAnimations: prefs.showAnimations, updatePreferences: vi.fn() }) }));
 
 import '../../__tests__/dialog-polyfill';
 import { Modal } from '../../ui/Modal';
 import { chDialogTrigger } from '../dialog-lifetime';
 import { chDialogOrigin, chGrowFrom } from '../dialog-origin';
-import { CH_DUR, CH_PALETTE_MS } from '../motion';
+import { CH_DUR, CH_EASE_OUT, CH_PALETTE_MS } from '../motion';
 
 /**
  * A centred dialog grows out of the control that opened it (motion audit 2026-12-03, Lane 5): its panel's
@@ -102,6 +103,7 @@ describe('a desk dialog through the shared Modal', () => {
   });
   afterEach(() => {
     raf.mockRestore();
+    prefs.showAnimations = true;
     cleanup();
   });
 
@@ -151,6 +153,32 @@ describe('a desk dialog through the shared Modal', () => {
     }
   });
 
+  it('a dialog that grew from its key leaves where it stands: a 180ms fade on ease-out, its origin kept', () => {
+    const calls: Array<{ el: Element; frames: Keyframe[]; opts: KeyframeAnimationOptions }> = [];
+    const proto = HTMLElement.prototype as unknown as { animate?: unknown };
+    const had = proto.animate;
+    proto.animate = function (this: Element, frames: Keyframe[], opts: KeyframeAnimationOptions) {
+      calls.push({ el: this, frames, opts });
+      return { onfinish: null, cancel: vi.fn(), pause: vi.fn(), play: vi.fn(), playState: 'running' } as unknown as Animation;
+    };
+    try {
+      render(<Harness />);
+      openWith(screen.getByRole('button', { name: 'Open' }));
+      const panel = document.querySelector<HTMLElement>('.ch-modal__panel')!;
+      panel.style.transformOrigin = '40px 12px';
+      act(() => void document.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true })));
+      const exit = calls.filter((c) => c.el === panel).at(-1)!;
+      expect(exit.opts.duration).toBe(CH_DUR.quick * 1000);
+      expect(exit.opts.easing).toBe(`cubic-bezier(${CH_EASE_OUT.join(', ')})`);
+      expect(exit.frames.at(-1)).toMatchObject({ opacity: 0 });
+      // It fades in place: the exit moves nothing, so the origin the entrance used neither matters nor is reset mid-fade.
+      expect(exit.frames[0]!.transform).toBe(exit.frames.at(-1)!.transform);
+      expect(panel.style.transformOrigin).toBe('40px 12px');
+    } finally {
+      proto.animate = had;
+    }
+  });
+
   it('the palette and an alert open from their centre, not from the key', () => {
     for (const props of [{ pop: 'palette' as const }, { role: 'alertdialog' as const }]) {
       render(<Harness {...props} />);
@@ -158,6 +186,19 @@ describe('a desk dialog through the shared Modal', () => {
       expect(document.querySelector<HTMLElement>('.ch-modal__panel')!.style.transformOrigin).toBe('');
       cleanup();
     }
+  });
+
+  it('with Animations off the palette’s dim is up in the same frame as its panel, with no fade', () => {
+    prefs.showAnimations = false;
+    // No frame ever runs: the dim must not wait for one.
+    raf.mockImplementation(() => 0);
+    render(<Harness pop="palette" />);
+    openWith(screen.getByRole('button', { name: 'Open' }));
+    const palette = document.querySelector<HTMLElement>('dialog.ch-modal')!;
+    expect(palette.style.getPropertyValue('--ch-scrim-a')).toBe('1');
+    expect(palette.style.getPropertyValue('--ch-scrim-dur')).toBe('0ms');
+    expect(palette.querySelector('[data-ch-hold]')).toBeNull();
+    expect(palette.hasAttribute('data-ch-hold')).toBe(false);
   });
 
   it('the palette’s dim comes up with its panel within 100ms; an alert’s over the quick beat', () => {

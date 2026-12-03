@@ -22,12 +22,15 @@ Held items:     none
   panel's `transform-origin` under the control just pressed (`chDialogTrigger`, a press under 1 s old, never a merely
   focused control), held within half the panel's size of its edges; a shortcut opens it from its centre. `ch-pop` is now a
   pure `scale(0.96)` (it was `translateY(8px) scale(0.98)`), so the panel's centre holds still for the measurement. The
-  palette and alerts open from their centre. Reduce Motion and Animations off set no origin. The 180 ms ease-out exit is
+  palette and alerts open from their centre. Reduce Motion and Animations off set no origin. With Animations off a
+  dialog's dim is up in the same frame as its panel (no two-frame hold, no inline fade). The 180 ms ease-out exit is
   Lane 2's change to the same file.
 - **Rail fold.** Folding, the words, brand word, avatar and group rule leave over the press beat (110 ms) on ease-out;
   opening, they arrive over the quick beat (180 ms) on the iOS curve. The chevron turns over the quick beat; the count
   settles after the press beat. The sidebar's width still snaps (MOT-11); only transform and opacity move. The foot's
-  rule no longer transitions its border colour.
+  rule no longer transitions its border colour. A FLIP of the page was weighed and left out (`lib/rail-fold.ts`): the
+  card's own edge would still jump, a transform on `#ch-content` would displace every fixed element a page draws inside
+  it for the length of the glide, and the sticky glass top bar would disagree with the content or repaint its blur.
 - **Hover peek.** `PeekTarget`'s hover card opens after hover intent: a fine pointer resting 350 ms (the wait restarts
   while the pointer travels more than 3 px), only under `(hover: hover) and (pointer: fine)`. It fades in rising 4 px over
   180 ms on the iOS curve and fades out over 110 ms on ease-out (`chHoverCardMotion`, no scale). Keyboard focus

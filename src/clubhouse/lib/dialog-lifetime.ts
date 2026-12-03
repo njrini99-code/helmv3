@@ -189,7 +189,9 @@ export function useDialogLifetime(open: boolean, {
         // animation's clock starts when its style lands, so the frames spent laying out a long sheet were taken off the
         // start of the rise and it jumped up from part way (phone, owner 2026-10-15: "needs to be smoother"). Two
         // frames later it plays from the bottom, on the compositor.
-        if (atRest) chSetScrim(dialog, 1, 0);
+        // With Animations off nothing rises and the dim is up in the same frame as the panel: no hold, no fade (the
+        // inline duration would outlive the zeroed tokens).
+        if (atRest || mode === 'off') chSetScrim(dialog, 1, 0);
         else holdRise(dialog, surface, mode === 'fade', direction, pop === 'quick', scrimInMs);
         dialog.showModal();
         // Laid out now and paused at its first frame: the panel's origin goes under what was pressed to open it, or back to
