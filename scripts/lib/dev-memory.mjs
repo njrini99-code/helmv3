@@ -1,8 +1,8 @@
 // Memory on a 16 GB laptop that several agent worktrees share, for `npm run dev` (scripts/dev.mjs).
 //
-// Measured 2026-12-03 (docs/operations/GATES.md, "Dev servers"): `next dev --webpack` compiling ten Clubhouse fixture
-// pages peaked at 8.1 GB, and one forgotten webpack dev server reached 11 GB; `next dev --turbopack` on the same pages
-// peaked at 3.8 GB and compiled faster. Capping webpack's heap does not work: at 4 GB the first page ran out of heap.
+// Measured 2026-12-03 (docs/operations/GATES.md, "Dev servers"): compiling ten Clubhouse fixture pages, `next dev
+// --webpack` peaked at 8.4 GB for the whole process tree and `next dev --turbopack` at 6.6 GB, compiling faster; one
+// forgotten webpack dev server reached 11 GB. Capping webpack's heap does not work: at 4 GB the first page ran out of heap.
 // So dev runs Turbopack, which `npm run build` and production already use, and says which other servers are running.
 
 import { isNextDev, parsePs } from '../dev-stop-idle.mjs';

@@ -24,7 +24,9 @@
 //
 // FIRST COME, FIRST SERVED. A waiting gate leaves a `.wait` file. A gate starts
 // only when it fits AND no older live waiter is ahead of it, so a heavy gate is
-// not starved by light ones that keep arriving and fit in a gap.
+// not starved by light ones that keep arriving and fit in a gap. A waiter that
+// memory pressure is holding back (below) does not count as ahead: at a warning
+// a queued type-check waits, and test runs behind it still start.
 //
 // MEMORY PRESSURE (macOS). A gate does not start while the kernel reports
 // critical memory pressure, and a heavy gate (weight 2 or more) does not start
@@ -182,8 +184,10 @@ function scan(ext) {
     if (!f.endsWith(ext)) continue;
     const file = join(DIR, f);
     let pid = NaN;
+    let text = '';
     try {
-      pid = Number(readFileSync(file, 'utf8').split('\n')[0]);
+      text = readFileSync(file, 'utf8');
+      pid = Number(text.split('\n')[0]);
     } catch {
       /* unreadable: treat as stale */
     }
@@ -201,17 +205,21 @@ function scan(ext) {
     } catch {
       continue; // removed between the listing and now
     }
-    out.push({ file, name: f, pid, mtime });
+    out.push({ file, name: f, pid, mtime, text });
   }
   return out;
 }
 
 /** Held lock files, oldest first. Each counts as one slot: a weight-N gate holds N of them. */
 const holders = () => scan('.lock').sort((a, b) => a.mtime - b.mtime || a.name.localeCompare(b.name));
-/** Gates waiting for a slot, oldest first (the start time is in the name: `<pid>-<startedMs>.wait`). */
+/** Gates waiting for a slot, oldest first (the start time is in the name, `<pid>-<startedMs>.wait`; the weight in the file). */
 const waiters = () =>
   scan('.wait')
-    .map((w) => ({ ...w, started: Number(w.name.split('-')[1]?.replace('.wait', '')) || w.mtime }))
+    .map((w) => ({
+      ...w,
+      started: Number(w.name.split('-')[1]?.replace('.wait', '')) || w.mtime,
+      weight: Number(/^weight=(\d+)$/m.exec(w.text)?.[1]) || 1,
+    }))
     .sort((a, b) => a.started - b.started || a.name.localeCompare(b.name));
 
 function removeAll(files) {
@@ -238,8 +246,11 @@ async function acquire() {
   };
   for (;;) {
     const running = holders();
-    const ahead = waiters().filter((w) => w.file !== waitFile && (w.started < started || (w.started === started && w.pid < process.pid)));
     const level = readPressure();
+    // Older waiters, except those memory pressure is holding back: they could not start now anyway.
+    const ahead = waiters().filter(
+      (w) => w.file !== waitFile && (w.started < started || (w.started === started && w.pid < process.pid)) && !pressureHolds(level, w.weight),
+    );
     if (pressureHolds(level, WEIGHT)) {
       say(`memory pressure is ${level === 4 ? 'critical' : 'at a warning'}; this ${WEIGHT >= 2 ? 'heavy ' : ''}gate waits for it to ease…`);
     } else if (ahead.length > 0) {

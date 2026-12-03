@@ -46,8 +46,8 @@ async function choose() {
   return { port: first, note: `${first} is busy and no free port was found in range; next will pick its own` };
 }
 
-// Turbopack, as `npm run build` and production use: measured 2026-12-03 on ten Clubhouse pages, it peaked at 3.8 GB
-// where webpack peaked at 8.1 GB, and compiled the first page in 17 s instead of 36 (scripts/lib/dev-memory.mjs).
+// Turbopack, as `npm run build` and production use: measured 2026-12-03 on ten Clubhouse pages, its process tree peaked
+// at 6.6 GB where webpack's peaked at 8.4 GB, and it compiled faster (scripts/lib/dev-memory.mjs).
 // `npm run dev -- --webpack` still runs webpack.
 const nextArgs = ['dev', ...devBundlerArgs(args)];
 let note = 'from your -p flag';

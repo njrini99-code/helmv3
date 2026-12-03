@@ -124,6 +124,18 @@ describe('serialize weights, order, pressure and nesting', () => {
     expect(r.stderr).toContain('queued ahead');
   });
 
+  it('at a memory warning, a light gate passes an older heavy waiter that the warning is holding back', () => {
+    writeFileSync(join(dir, `${process.pid}-1.wait`), `${process.pid}\nsome heavy gate\n${process.cwd()}\nweight=2\n`);
+    const r = run(['echo', 'light'], { HELM_GATE_SLOTS: '2', HELM_GATE_FAKE_PRESSURE: '2', HELM_GATE_MAX_WAIT_MS: '150' });
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('light');
+    // An older light waiter is not held at a warning, so it still counts.
+    writeFileSync(join(dir, `${process.pid}-2.wait`), `${process.pid}\nsome light gate\n${process.cwd()}\nweight=1\n`);
+    const behind = run(['echo', 'second'], { HELM_GATE_SLOTS: '2', HELM_GATE_FAKE_PRESSURE: '2', HELM_GATE_MAX_WAIT_MS: '150' });
+    expect(behind.status).toBe(75);
+    expect(behind.stderr).toContain('queued ahead');
+  });
+
   it('removes a waiter whose process is gone', () => {
     writeFileSync(join(dir, '99999999-1.wait'), '99999999\ngone\n');
     const r = run(['echo', 'ran'], { HELM_GATE_SLOTS: '2', HELM_GATE_MAX_WAIT_MS: '150' });

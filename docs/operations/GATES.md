@@ -32,7 +32,9 @@ older copy of the script, which counts lock files, sees its real size.
 
 - **First come, first served.** A waiting gate leaves a `.wait` file, and no
   gate starts while an older one is still waiting, so a type-check is not
-  starved by test runs that keep fitting into a free slot.
+  starved by test runs that keep fitting into a free slot. A waiter that memory
+  pressure is holding back does not count: at a warning, a queued type-check
+  waits and the test runs behind it still start.
 - **Memory pressure.** On macOS a gate does not start while the kernel reports
   critical memory pressure, and a weight-2 gate does not start at a warning
   either. `HELM_GATE_PRESSURE=0` turns this off.
@@ -91,17 +93,24 @@ copies it into every new worktree. It makes an unchanged tree's re-check cheap
 `npm run dev` (`scripts/dev.mjs`) runs `next dev --turbopack`, the bundler
 `npm run build` and production already use; `npm run dev -- --webpack` still
 runs webpack. Measured 2026-12-03, one server compiling the same ten Clubhouse
-fixture pages (`~/helm-audit-runs/2026-12-03-memory-guard/`):
+fixture pages (`~/helm-audit-runs/2026-12-03-memory-guard/`), peak footprint
+of the server process alone and of every process in its checkout (Turbopack
+runs its own workers):
 
-| Bundler | Peak footprint | First page | Gallery page |
+| Bundler | Server process | Whole tree | First fixture page |
 | --- | --- | --- | --- |
-| webpack | 8.1 GB | 36 s | 28 s |
-| Turbopack | 3.8 GB | 17 s | 4 s |
+| webpack | 8.1 GB | 8.4 GB | 17-36 s |
+| Turbopack | 3.8 GB | 6.6 GB | 10-17 s |
+
+So Turbopack saves about 2 GB a server and compiles faster; a dev server is
+still a 6-8 GB process either way, which is why the next paragraph matters.
 
 A smaller heap for webpack is not a way out: with `--max-old-space-size=4096`
 the first page ran out of heap and the server died. Next's own memory restart
 (at 80% of a heap it sets to half the machine, 8 GB here) comes too late to
-help, which is how one forgotten webpack server reached 11 GB.
+help, which is how one forgotten webpack server reached 11 GB. Switching one
+checkout between bundlers can fail its first compile while `.next` holds the
+other bundler's output; starting again works.
 
 `npm run dev` also lists the other `next dev` servers already running, with
 their checkouts, so an unused one can be stopped (`npm run dev:stop-idle`). It
