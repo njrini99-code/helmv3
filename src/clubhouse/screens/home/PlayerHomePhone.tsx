@@ -23,7 +23,7 @@ import { countdownTo } from './event-links';
 import { Today, UpNext, WeekStrip } from './HomePhone';
 import { NextBeyond } from './NextBeyond';
 import { SinceYouLooked } from './DayCard';
-import { noRoundsYet, playerFailedParts } from './model';
+import { noRoundsYet, phoneFailedParts, playerFailedParts } from './model';
 import { OwnLiveCard } from './OwnLiveCard';
 import { TeammatesLiveCard } from './TeammatesLiveCard';
 import { PlayerGame } from './PlayerGame';
@@ -49,7 +49,7 @@ export function PlayerHomePhone({ data, now: frozen, live, playerId }: { data: C
   const until = data.next ? countdownTo(data.next) : null;
   const post = postRoundHref();
   // Two or more failed reads are told once under the greeting, with one Try again; each part keeps its title (CH-1209).
-  const failed = playerFailedParts(data);
+  const failed = [...playerFailedParts(data), ...phoneFailedParts(data)];
   const covered = failed.length > 1;
 
   return (
@@ -68,6 +68,9 @@ export function PlayerHomePhone({ data, now: frozen, live, playerId }: { data: C
               {/* A trip counts down to when it leaves (F-0001); an all-day event has no time to count to. */}
               {until && <Countdown to={until} frozen={frozen} lead={data.next.trip ? 'Leaves in' : undefined} />}
             </UpNext>
+          ) : data.afterError ? (
+            // Nothing left this week, and the trips or the later events didn't load: what's next is unknown (CH-2223).
+            <RefreshNotice code="CH-2223" title="Up next didn’t load" body="Your events are safe. Try again." covered={covered} />
           ) : data.after ? (
             // Nothing left this week, but something after it (F-0006): never "No events scheduled".
             <NextBeyond e={data.after} />
@@ -103,7 +106,7 @@ export function PlayerHomePhone({ data, now: frozen, live, playerId }: { data: C
             </Button>
           )}
         </div>
-        <CoachAsks asks={data.asks} />
+        <CoachAsks asks={data.asks} error={!!data.asksError} covered={covered} />
       </header>
 
       <div className="ch-hm-body">
@@ -114,7 +117,7 @@ export function PlayerHomePhone({ data, now: frozen, live, playerId }: { data: C
           </SectionBoundary>
         )}
         {/* P-14: what the coach changed on the schedule since this device last looked (changes only; a player sees no teammate's rounds here). */}
-        <SinceYouLooked rounds={[]} event={null} changes={data.changes ?? []} onOpenRound={() => {}} />
+        <SinceYouLooked rounds={[]} event={null} changes={data.changes ?? []} changesError={!!data.changesError} covered={covered} onOpenRound={() => {}} />
         {!data.week.error && !nothingAhead ? (
           <SectionBoundary surface="home.week" label="This week" code="CH-2205">
             {/* The board's Today is a small label inside This week, not a section of its own. */}
@@ -136,7 +139,7 @@ export function PlayerHomePhone({ data, now: frozen, live, playerId }: { data: C
         ) : (
           <>
             <SectionBoundary surface="home.latestRound" label="Your latest round" code="CH-2206">
-              <Latest data={data.latest} covered={covered} />
+              <Latest data={data.latest} covered={covered} nines={!!data.hasRounds} />
             </SectionBoundary>
             <SectionBoundary surface="home.game" label="Your scoring" code="CH-2217">
               <PlayerGame data={data} phone covered={covered} />
@@ -182,7 +185,7 @@ export function NoRoundsYet() {
 const figureTone = (t: string) => (t === 'is-gain' ? 'gain' : t === 'is-loss' ? 'loss' : undefined);
 
 /** Your latest round (board "Latest"): paged through the last three, the scorecard inline. */
-function Latest({ data, covered }: { data: ChPlayerHome['latest']; covered: boolean }) {
+function Latest({ data, covered, nines }: { data: ChPlayerHome['latest']; covered: boolean; /** Rounds posted, none of 18 holes (CH-2317). */ nines: boolean }) {
   const [i, setI] = useState(0);
   const r = data.rounds[i];
   const go = (d: 1 | -1) => {
@@ -212,7 +215,13 @@ function Latest({ data, covered }: { data: ChPlayerHome['latest']; covered: bool
       {data.error ? (
         <RefreshNotice code="CH-2202" title="Recent rounds didn’t load" body="Posted rounds are safe. Try again." covered={covered} />
       ) : !r ? (
-        <EmptyState code="CH-2302" shape="rows" shapeCount={2} title="No rounds posted yet this season." body="Your newest 18-hole round appears here, hole by hole, as soon as you post it." />
+        <EmptyState
+          code={nines ? 'CH-2317' : 'CH-2302'}
+          shape="rows"
+          shapeCount={2}
+          title={nines ? 'No 18-hole rounds posted yet this season.' : 'No rounds posted yet this season.'}
+          body="Your newest 18-hole round appears here, hole by hole, as soon as you post it."
+        />
       ) : (
         <div className="ch-ph-card">
           <div className="ch-ph-rd">

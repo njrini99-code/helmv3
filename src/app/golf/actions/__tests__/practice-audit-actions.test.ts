@@ -142,6 +142,57 @@ describe('Discard edits (RULES R13)', () => {
   });
 });
 
+/**
+ * Codex review of PR #2714: a republish freezes each drill as the bank has it now (migration 010600), so Discard would hand players
+ * a drill edited since the publish. The cards below are what that publish froze and what it would freeze from these rows.
+ */
+describe('Discard edits never republishes a drill that changed since publish', () => {
+  const teamRow = { id: 'd1', name: 'Ladder putting', area: 'putting', kind: 'skill', minutes: 15, players: 'any', equipment: ['tees'], setup: 'Tees at 3, 6 and 9 feet', goal: 'Hole 9 of 12', scoring: [{ label: 'Make', points: 1 }], levels: { par: '6', birdie: '9' }, tags: ['lag'], media_url: null, diagram: 'auto' };
+  const libRow = { id: 'g1', title: 'Clock drill', category: 'putting', duration_min: 10, description: 'Twelve putts around the hole', tags: null, video_url: null };
+  // Key order as Postgres writes jsonb (shorter keys first), not as the rows above: the comparison must not care.
+  const frozen = {
+    'lib:g1': { src: 'lib', name: 'Clock drill', tags: null, setup: 'Twelve putts around the hole', minutes: 10, category: 'putting', diagram: 'auto', mediaUrl: null },
+    'team:d1': { src: 'team', area: 'putting', goal: 'Hole 9 of 12', kind: 'skill', name: 'Ladder putting', tags: ['lag'], setup: 'Tees at 3, 6 and 9 feet', levels: { par: '6', birdie: '9' }, diagram: 'auto', minutes: 15, players: 'any', scoring: [{ label: 'Make', points: 1 }], mediaUrl: null, equipment: ['tees'] },
+  };
+  const drillBlock = { ...block('w', 30), drill: { src: 'team', id: 'd1' } };
+  const libBlock = { ...block('c', 30), drill: { src: 'lib', id: 'g1' } };
+  const arrange = (team: Result, lib: Result = { data: [libRow], error: null }) => {
+    set('golf_practice_plans', { data: { id: 'pl', team_id: 't1', status: 'published', published_version: 3, body: body([drillBlock, libBlock]), step: 'review', active_variant: 'main' }, error: null }, { data: { team_id: 't1' }, error: null });
+    set('golf_practice_plan_versions', { data: { title: 'Thursday', body: { v: 2, focus: 'Lag', notes: '', place: 'Lakeside', arrivalBufferMin: 15, bring: [], players: ['p1', 'p2'], groups: [], blocks: [drillBlock, libBlock], drills: frozen } }, error: null });
+    set('golf_practice_plan_lines', { data: [], error: null });
+    set('golf_team_members', { data: [{ player_id: 'p1' }, { player_id: 'p2' }], error: null });
+    set('golf_team_drills', team);
+    set('golf_drills', lib);
+    rpc.mockImplementation(async (fn: string) => (fn === 'golf_practice_plan_save' ? { data: [{ plan_id: 'pl', plan_version: 8, updated_at: '' }], error: null } : fn === 'golf_practice_plan_publish' ? { data: [{ published_version: 4 }], error: null } : { data: null, error: null }));
+  };
+
+  it('a drill edited in the library: the draft is set back, nothing is republished, any schedule is cleared, and the note says why', async () => {
+    arrange({ data: [{ ...teamRow, goal: 'Hole 10 of 12' }], error: null });
+    const r = await discardPracticePlanEdits({ planId: 'pl', expectedVersion: 7 });
+    expect(r).toMatchObject({ success: true, version: 3 });
+    expect(r.success && r.note).toMatch(/changed in your library since you published/);
+    expect(rpc.mock.calls.map((c) => c[0])).toEqual(['golf_practice_plan_save', 'golf_practice_plan_set_publish_at']);
+    expect(rpc.mock.calls[1]![1]).toEqual({ p_plan_id: 'pl', p_publish_at: null });
+  });
+  it('a drill deleted from the library counts as changed too (the publish would drop its card)', async () => {
+    arrange({ data: [], error: null });
+    await discardPracticePlanEdits({ planId: 'pl', expectedVersion: 7 });
+    expect(rpc.mock.calls.map((c) => c[0])).not.toContain('golf_practice_plan_publish');
+  });
+  it('every drill as it was frozen: republished telling nobody, as before', async () => {
+    arrange({ data: [teamRow], error: null });
+    const r = await discardPracticePlanEdits({ planId: 'pl', expectedVersion: 7 });
+    expect(r).toMatchObject({ success: true, version: 4 });
+    expect(r.success && r.note).toBeFalsy();
+    expect(rpc.mock.calls.map((c) => c[0])).toEqual(['golf_practice_plan_save', 'golf_practice_plan_publish']);
+  });
+  it('writes nothing when the drills can’t be read', async () => {
+    arrange({ data: null, error: { message: 'boom' } });
+    expect(await discardPracticePlanEdits({ planId: 'pl', expectedVersion: 7 })).toMatchObject({ success: false, code: 'CH-17003' });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
 describe('take down clears a scheduled publish (RULES F6, migration review 2 Dec)', () => {
   it('takes the plan down, then cancels its publish time so the cron can’t put it back up', async () => {
     rpc.mockImplementation(async (fn: string) => (fn === 'golf_practice_plan_take_down' ? { data: [{ plan_version: 5, recipients: [] }], error: null } : { data: null, error: null }));

@@ -113,10 +113,11 @@ function Scoring({ data, phone, covered }: { data: ChPlayerHome; phone: boolean;
   const body = data.scoring.error ? (
     <RefreshNotice code="CH-2215" title="Your rounds didn’t load" body="Posted rounds are safe. Try again." covered={covered} />
   ) : shown.length < 2 ? (
+    // A player whose rounds are all nines has posted (`hasRounds`): the line says what is missing, never "no rounds" (CH-2317).
     <EmptyState
       compact
-      code="CH-2310"
-      title={shown.length ? 'One round so far.' : 'No rounds posted yet this season.'}
+      code={!shown.length && data.hasRounds ? 'CH-2317' : 'CH-2310'}
+      title={shown.length ? 'One round so far.' : data.hasRounds ? 'No 18-hole rounds posted yet this season.' : 'No rounds posted yet this season.'}
       body="Your scoring line starts with your second 18-hole round."
     />
   ) : (

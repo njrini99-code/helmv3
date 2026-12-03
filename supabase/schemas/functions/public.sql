@@ -17703,7 +17703,9 @@ ALTER FUNCTION "public"."golf_practice_plan_player_body"(jsonb, uuid) OWNER TO "
 
 CREATE OR REPLACE FUNCTION "public"."golf_practice_plan_player_rows"(
     p_team uuid,
-    p_plan uuid
+    p_plan uuid,
+    p_from timestamptz,
+    p_to timestamptz
 )
 RETURNS TABLE (
     plan_id uuid,
@@ -17743,14 +17745,18 @@ AS $$
      AND (p_plan IS NULL OR v.plan_id = p_plan)
      AND (
        -- R20: an event plan whose practice was called off is no plan to a
-       --   player (the coach's live version stays until taken down).
+       --   player (the coach's live version stays until taken down). The
+       --   window is applied here, before the cap below.
        (v.kind = 'event' AND EXISTS (
          SELECT 1 FROM public.golf_events e
           WHERE e.id = v.event_id
             AND e.status IS DISTINCT FROM 'cancelled'
             AND e.cancelled_at IS NULL
+            AND (p_to IS NULL OR e.start_time < p_to)
+            AND (p_from IS NULL OR e.end_time >= p_from
+                 OR e.start_time >= p_from)
        ))
-       OR (v.kind = 'makeup' AND EXISTS (
+       OR (v.kind = 'makeup' AND p_from IS NULL AND p_to IS NULL AND EXISTS (
          SELECT 1 FROM public.golf_players gp
           WHERE gp.id = v.for_player_id AND gp.user_id = (SELECT auth.uid())
        ))
@@ -17759,10 +17765,12 @@ AS $$
    LIMIT 200;
 $$;
 
-ALTER FUNCTION "public"."golf_practice_plan_player_rows"(uuid, uuid) OWNER TO "postgres";
+ALTER FUNCTION "public"."golf_practice_plan_player_rows"(uuid, uuid, timestamptz, timestamptz) OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."golf_practice_plan_player_live"(
-    p_team_id uuid DEFAULT NULL
+    p_team_id uuid DEFAULT NULL,
+    p_from timestamptz DEFAULT NULL,
+    p_to timestamptz DEFAULT NULL
 )
 RETURNS TABLE (
     plan_id uuid,
@@ -17779,10 +17787,11 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
-  SELECT * FROM public.golf_practice_plan_player_rows(p_team_id, NULL);
+  SELECT * FROM public.golf_practice_plan_player_rows(p_team_id, NULL, p_from,
+      p_to);
 $$;
 
-ALTER FUNCTION "public"."golf_practice_plan_player_live"(uuid) OWNER TO "postgres";
+ALTER FUNCTION "public"."golf_practice_plan_player_live"(uuid, timestamptz, timestamptz) OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."golf_practice_plan_player_view"(
     p_plan_id uuid
@@ -17802,7 +17811,8 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
-  SELECT * FROM public.golf_practice_plan_player_rows(NULL, p_plan_id)
+  SELECT * FROM public.golf_practice_plan_player_rows(NULL, p_plan_id, NULL,
+      NULL)
    WHERE p_plan_id IS NOT NULL;
 $$;
 
@@ -18131,7 +18141,6 @@ DECLARE
   v_coach boolean;
   v_version integer;
   v_attempts integer;
-  v_prev uuid;
   v_id uuid;
 BEGIN
   IF v_uid IS NULL THEN
@@ -18173,15 +18182,11 @@ BEGIN
       RAISE EXCEPTION 'practice_score_value';
     END IF;
   END IF;
-  SELECT r.entered_by INTO v_prev
-    FROM public.golf_practice_drill_results r
-   WHERE r.plan_id = p_plan AND r.block_id = p_block
-     AND r.drill_id = p_drill AND r.player_id = p_player
-   FOR UPDATE;
-  -- A player never replaces a score their coach entered.
-  IF FOUND AND NOT v_coach AND v_prev <> v_uid THEN
-    RAISE EXCEPTION 'practice_score_coach_entered';
-  END IF;
+  -- A player never replaces a score their coach entered. The check is the
+  --   conflict update's own WHERE, read against the row it locked, so it
+  --   holds when a coach's first score lands while the player's is on its
+  --   way (a read before the insert finds no row then, and locks nothing).
+  --   A refused update returns no row.
   INSERT INTO public.golf_practice_drill_results AS r
       (team_id, plan_id, version, block_id, drill_id, player_id, format,
        value, attempts, entered_by)
@@ -18195,7 +18200,11 @@ BEGIN
          attempts = excluded.attempts,
          entered_by = excluded.entered_by,
          entered_at = pg_catalog.now()
+   WHERE v_coach OR r.entered_by = v_uid
   RETURNING r.id INTO v_id;
+  IF v_id IS NULL THEN
+    RAISE EXCEPTION 'practice_score_coach_entered';
+  END IF;
   RETURN v_id;
 END;
 $$;
