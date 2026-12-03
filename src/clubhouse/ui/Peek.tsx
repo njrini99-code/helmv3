@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useBackdropDismiss, useDialogLifetime } from '../lib/dialog-lifetime';
-import { CH_LONG_PRESS_MS } from '../lib/gesture-rules';
+import { CH_PEEK_HOLD_MS } from '../lib/gesture-rules';
 import { chSafeAreaInsets } from '../lib/safe-area';
 import { CH_PHONE_QUERY } from '../lib/phone-query';
 import { haptic } from '../lib/haptics';
@@ -38,8 +38,8 @@ export interface PeekAction {
   onSelect?: () => void;
 }
 
-/** A held finger opens the peek after the same long press as every other hold in Clubhouse (lib/gesture-rules.ts). */
-export const PEEK_HOLD_MS = CH_LONG_PRESS_MS;
+/** A held finger opens the peek after the owner-set peek hold (450 ms, lib/gesture-rules.ts). */
+export const PEEK_HOLD_MS = CH_PEEK_HOLD_MS;
 export const PEEK_HOVER_MS = 400;
 export const PEEK_FOCUS_MS = 600;
 

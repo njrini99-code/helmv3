@@ -19,7 +19,9 @@ before the change, and fixed where it failed. Matrix:
 ### Changed
 
 - `lib/gesture-rules.ts` (new): the shared numbers and drag decisions in one
-  place: `CH_LONG_PRESS_MS` (500), `CH_LONG_PRESS_SLOP_PX`, `CH_TOAST_MIN_MS`
+  place: `CH_LONG_PRESS_MS` (500, a row's menu), `CH_PEEK_HOLD_MS` (the
+  owner-set 450: a peek, a message, Send, the calendar's lift),
+  `CH_LONG_PRESS_SLOP_PX`, `CH_TOAST_MIN_MS`
   (5000), the sheet close fraction and flick speed, the toast swipe and the
   switch travel, with `sheetDragCloses`, `toastSwipeDismisses` and
   `switchDragLands` as pure functions. `sheet-drag.ts`, `Toast.tsx` and
@@ -41,7 +43,7 @@ before the change, and fixed where it failed. Matrix:
 - `ui/FormSheet.tsx`: Save while saving, and an action sheet's choice while it
   runs, are `aria-disabled` (focus kept), not `disabled`.
 - `ui/Peek.tsx`: the press peek has a Close that VoiceOver and the keyboard reach
-  (shown when focused). `PEEK_HOLD_MS` is the shared long press.
+  (shown when focused). `PEEK_HOLD_MS` is `CH_PEEK_HOLD_MS` (still 450 ms).
 - `ui/Toast.tsx`: a confirmation stays at least 5 seconds (was 2.4; the Messages
   pill 1.7). Its clock also waits while the page is hidden. The stack is a
   labelled "Notifications" region, not a live region around live regions, and
@@ -49,7 +51,7 @@ before the change, and fixed where it failed. Matrix:
   to the next toast, then back to where it was.
 - `ui/Menu.tsx`: the arrows, Home and End step over disabled rows, and the Tab
   stop is the first row that can be picked.
-- `ui/ContextMenu.tsx`: `CTX_HOLD_MS` is the shared long press.
+- `ui/ContextMenu.tsx`: `CTX_HOLD_MS` is `CH_LONG_PRESS_MS` (still 500 ms).
 - `ui/Segmented.tsx`: `panel` makes a switch that swaps a view a tab list
   (`role="tab"`, `aria-selected`, `aria-controls`, Home and End). Without it,
   it is a radio group as before.
@@ -63,8 +65,9 @@ before the change, and fixed where it failed. Matrix:
   change for each item above (29 of 79 rows; matrix).
 - The toast's 2.4 seconds came from the 15 Nov motion spec
   (`2026-11-15-overlays-and-phone-audit.md`); the constitution's "at least 5 s"
-  replaces it. The long press was 500 ms on rows and 450 ms on the peek and a
-  message; it is 500 ms everywhere now.
+  replaces it. The holds were bare numbers in three files (500 ms on rows,
+  450 ms on the peek and a message); they now read named constants, with their
+  values unchanged. Making them one length is the owner's call.
 
 ### Verification
 
@@ -74,7 +77,7 @@ before the change, and fixed where it failed. Matrix:
 - Existing tests whose contract changed cite the audit: busy keys now assert
   `aria-disabled` (about 25 tests), the toast's 5 seconds (`toast-timers`,
   `motion-physics`), the stack's region (`shell.test.tsx` CH-1804, CH-1812), the
-  long press (`class-awareness-messages`), and a dim tap that begins on the dim
+  hold's constant (`class-awareness-messages`), and a dim tap that begins on the dim
   (`peek.test.tsx`).
 - Engine: jsdom only. Feel, timing and VoiceOver are unconfirmed in real Safari
   and on the iPhone.

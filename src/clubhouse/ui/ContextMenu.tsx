@@ -18,8 +18,8 @@ const DESKTOP = '(hover: hover) and (min-width: 821px)';
 const EDITABLE = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
 /**
- * A touch held this long without moving opens the menu under the row (C8, owner decision 14; OVL-06): the one long press
- * every hold in Clubhouse shares (lib/gesture-rules.ts), so a row, a peek and a message bubble answer a finger alike.
+ * A touch held this long without moving opens the menu under the row (C8, owner decision 14; OVL-06). It lives with the
+ * other gesture numbers (lib/gesture-rules.ts); the peek and Messages keep their owner-set 450 ms there.
  */
 export const CTX_HOLD_MS = CH_LONG_PRESS_MS;
 /** A finger that moves further than this before then is scrolling or swiping, not holding. */

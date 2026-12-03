@@ -5,10 +5,16 @@
  */
 
 /**
- * A finger held still this long is a long press: a row's context menu, a peek, a message's actions and a hold that lifts
- * a calendar event all wait the same time. UIKit's `UILongPressGestureRecognizer` and React Aria's `useLongPress` use 500 ms.
+ * A finger held still this long opens a row's context menu (C8, owner decision 14): UIKit's `UILongPressGestureRecognizer`
+ * and React Aria's `useLongPress` use 500 ms.
  */
 export const CH_LONG_PRESS_MS = 500;
+/**
+ * The owner-set hold for a peek (CH-1830), a message's actions (MOT-HOLD-2), Send's Notify anyway (CH-7770) and the
+ * calendar's hold-to-lift (OC-1): 450 ms. It is kept apart from `CH_LONG_PRESS_MS` on purpose; making the two one length
+ * is the owner's call (component behaviour audit 2026-12-03, M4, open question Q2).
+ */
+export const CH_PEEK_HOLD_MS = 450;
 /** A finger that moves further than this before the long press fires is scrolling or swiping, not holding. */
 export const CH_LONG_PRESS_SLOP_PX = 10;
 

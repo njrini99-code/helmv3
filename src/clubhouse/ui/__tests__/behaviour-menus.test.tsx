@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { LazyMotion, domAnimation } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,6 +21,7 @@ import { CTX_HOLD_MS } from '../ContextMenu';
 import { Menu, type MenuItem } from '../Menu';
 import { PEEK_HOLD_MS } from '../Peek';
 import { HOLD_MS as BUBBLE_HOLD_MS } from '../../screens/messages/overlays/bubble-actions';
+import { CH_LONG_PRESS_MS, CH_PEEK_HOLD_MS } from '../../lib/gesture-rules';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -83,8 +86,18 @@ describe('Menu keys and disabled rows (M1-M3, React Aria Menu)', () => {
   });
 });
 
-describe('one long press (M4, Apple context menus, React Aria useLongPress)', () => {
-  it('M4 the row menu, the peek and a message bubble wait the same time for a held finger', () => {
-    expect(new Set([CTX_HOLD_MS, PEEK_HOLD_MS, BUBBLE_HOLD_MS]).size).toBe(1);
+describe('one place for the long presses (M4, Apple context menus, React Aria useLongPress)', () => {
+  // Every hold reads its length from lib/gesture-rules.ts, none hard-coded. The row menu waits 500 ms; the peek, a message
+  // bubble and Send keep the owner-set 450 ms. Making them one length is the owner's call (open question Q2).
+  it('M4 the row menu, the peek and a message bubble take their hold from the shared constants', () => {
+    expect(CTX_HOLD_MS).toBe(CH_LONG_PRESS_MS);
+    expect(PEEK_HOLD_MS).toBe(CH_PEEK_HOLD_MS);
+    expect(BUBBLE_HOLD_MS).toBe(CH_PEEK_HOLD_MS);
+  });
+  it('M4b no hold duration is written as a bare number in the files that start one', () => {
+    for (const file of ['ui/ContextMenu.tsx', 'ui/Peek.tsx', 'screens/messages/overlays/bubble-actions.tsx', 'screens/messages/inbox/row-menu.tsx', 'screens/messages/NotifyAnyway.tsx']) {
+      const src = readFileSync(join(process.cwd(), 'src/clubhouse', file), 'utf8');
+      expect(src, file).not.toMatch(/HOLD_MS\s*=\s*\d/);
+    }
   });
 });

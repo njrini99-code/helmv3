@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   CH_LONG_PRESS_MS,
+  CH_PEEK_HOLD_MS,
   CH_SHEET_CLOSE_FRACTION,
   CH_SHEET_FLICK_PX_PER_MS,
   CH_TOAST_MIN_MS,
@@ -18,8 +19,9 @@ import {
 } from '../gesture-rules';
 
 describe('one place for the shared numbers (G1)', () => {
-  it('G1 a long press is 500 ms, a toast stays at least 5 s, a sheet closes at 25% or 0.4 px/ms', () => {
+  it('G1 a row menu waits 500 ms, a peek the owner-set 450, a toast stays at least 5 s, a sheet closes at 25% or 0.4 px/ms', () => {
     expect(CH_LONG_PRESS_MS).toBe(500);
+    expect(CH_PEEK_HOLD_MS).toBe(450);
     expect(CH_TOAST_MIN_MS).toBe(5000);
     expect(CH_SHEET_CLOSE_FRACTION).toBe(0.25);
     expect(CH_SHEET_FLICK_PX_PER_MS).toBe(0.4);
