@@ -19154,6 +19154,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/lib/golf/qualifier-adjustments.ts",
+          "anchor": "src/lib/supabase/chunk-ids"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/lib/golf/resolve-player-tour.ts",
           "anchor": "src/lib/supabase/server"
         },
@@ -19377,30 +19382,6 @@
           "kind": "rpc_call",
           "path": "src/lib/golf/player-profiles.ts",
           "anchor": "golf_player_profiles"
-        }
-      ]
-    },
-    {
-      "source": "golf_round_lifecycle",
-      "target": "golf_qualifier_corrected_scores",
-      "kind": "feature_rpc",
-      "evidence": [
-        {
-          "kind": "rpc_call",
-          "path": "src/lib/golf/qualifier-adjustments.ts",
-          "anchor": "golf_qualifier_corrected_scores"
-        }
-      ]
-    },
-    {
-      "source": "golf_round_lifecycle",
-      "target": "golf_qualifier_entrant_names",
-      "kind": "feature_rpc",
-      "evidence": [
-        {
-          "kind": "rpc_call",
-          "path": "src/lib/golf/qualifier-adjustments.ts",
-          "anchor": "golf_qualifier_entrant_names"
         }
       ]
     },

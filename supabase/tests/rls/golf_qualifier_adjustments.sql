@@ -2,7 +2,7 @@
 -- staff-scoped names of entrants the roster no longer shows (Q11).
 BEGIN;
 \ir _helpers.sql
-SELECT plan(31);
+SELECT plan(36);
 
 -- Fixture: team X with coach H, players P1 (active), P2 (left: removed) and P3 (inactive); team Y with coach R
 -- and player Q. Qualifier QX on team X, entrants P1, P2 and P3.
@@ -75,6 +75,12 @@ SELECT is((SELECT first_name FROM public.golf_qualifier_entrant_names(ARRAY['000
 SELECT is((SELECT on_team FROM public.golf_qualifier_entrant_names(ARRAY['00000000-0000-0000-0000-0000000f3501'::uuid]) WHERE player_id = '00000000-0000-0000-0000-0000000f3302'), false, 'and that they left the team');
 SELECT is((SELECT on_team FROM public.golf_qualifier_entrant_names(ARRAY['00000000-0000-0000-0000-0000000f3501'::uuid]) WHERE player_id = '00000000-0000-0000-0000-0000000f3304'), false, 'an inactive member is not on_team (active only)');
 SELECT is((SELECT member_status FROM public.golf_qualifier_entrant_names(ARRAY['00000000-0000-0000-0000-0000000f3501'::uuid]) WHERE player_id = '00000000-0000-0000-0000-0000000f3304'), 'inactive', 'but is still a member, so stays in the field');
+-- The id arrays hold at most 50: a longer list is refused, never cut short.
+SELECT lives_ok($$ SELECT * FROM public.golf_qualifier_corrected_scores((SELECT array_agg(gen_random_uuid()) FROM generate_series(1, 50))) $$, 'corrected totals: 50 ids is allowed');
+SELECT throws_ok($$ SELECT * FROM public.golf_qualifier_corrected_scores((SELECT array_agg(gen_random_uuid()) FROM generate_series(1, 51))) $$, '22023', NULL, 'corrected totals: 51 ids is refused, not truncated');
+SELECT lives_ok($$ SELECT * FROM public.golf_qualifier_entrant_names((SELECT array_agg(gen_random_uuid()) FROM generate_series(1, 50))) $$, 'entrant names: 50 ids is allowed');
+SELECT throws_ok($$ SELECT * FROM public.golf_qualifier_entrant_names((SELECT array_agg(gen_random_uuid()) FROM generate_series(1, 51))) $$, '22023', NULL, 'entrant names: 51 ids is refused, not truncated');
+SELECT is((SELECT count(*)::int FROM public.golf_qualifier_entrant_names(ARRAY[]::uuid[])), 0, 'an empty list answers nothing');
 -- A later correction of the same round wins (a second one, made later, inserted as the owner to set its time).
 RESET role;
 INSERT INTO public.golf_qualifier_score_corrections (qualifier_id, team_id, player_id, round_number, total_score, score_to_par, note, corrected_by, corrected_at)

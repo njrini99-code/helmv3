@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/types/database';
+import { chunkIds } from '@/lib/supabase/chunk-ids';
 
 /**
  * What a coach changes on a qualifier's field after the players have played (qualifiers audit 2026-12-02), and the
@@ -103,19 +104,40 @@ function failed(e: unknown): { missing: boolean; error: ReadError | null } {
   return isAdjustmentStoreMissing(code) ? { missing: true, error: null } : { missing: false, error: { code, message: messageOf(e) } };
 }
 
+/** The two id-array functions take at most this many qualifier ids in a call and raise above it (migration 20261202090000). */
+export const QUALIFIER_IDS_PER_CALL = 50;
+
+/**
+ * Calls one of the id-array functions once per slice of `QUALIFIER_IDS_PER_CALL` ids and joins the rows. A slice that
+ * is missing (the migration is not applied) or fails answers for the whole read, so a board is never ranked on part of
+ * its qualifiers' corrections. Never throws.
+ */
+async function readInSlices<R>(
+  sb: Sb,
+  fn: 'golf_qualifier_corrected_scores' | 'golf_qualifier_entrant_names',
+  qualifierIds: readonly string[],
+): Promise<{ rows: R[]; missing: boolean; error: ReadError | null }> {
+  const rows: R[] = [];
+  try {
+    for (const slice of chunkIds([...new Set(qualifierIds)], QUALIFIER_IDS_PER_CALL)) {
+      const res = await loose(sb).rpc(fn, { p_qualifier_ids: slice });
+      if (res.error) return { rows: [], ...failed(res.error) };
+      rows.push(...((res.data ?? []) as R[]));
+    }
+    return { rows, missing: false, error: null };
+  } catch (e) {
+    return { rows: [], missing: false, error: { code: null, message: messageOf(e) } };
+  }
+}
+
 /** The corrected totals of these qualifiers (no notes), for anyone on the team. Never throws. */
 export async function readScoreCorrections(
   sb: Sb,
   qualifierIds: readonly string[],
 ): Promise<{ rows: ScoreCorrection[]; missing: boolean; error: ReadError | null }> {
   if (!qualifierIds.length) return { rows: [], missing: false, error: null };
-  try {
-    const res = await loose(sb).rpc('golf_qualifier_corrected_scores', { p_qualifier_ids: [...qualifierIds] });
-    if (res.error) return { rows: [], ...failed(res.error) };
-    return { rows: ((res.data ?? []) as ScoreCorrection[]).filter((r) => r && typeof r.player_id === 'string'), missing: false, error: null };
-  } catch (e) {
-    return { rows: [], missing: false, error: { code: null, message: messageOf(e) } };
-  }
+  const read = await readInSlices<ScoreCorrection>(sb, 'golf_qualifier_corrected_scores', qualifierIds);
+  return { ...read, rows: read.rows.filter((r) => r && typeof r.player_id === 'string') };
 }
 
 export interface EntrantName {
@@ -144,13 +166,7 @@ export async function readEntrantNames(
   qualifierIds: readonly string[],
 ): Promise<{ rows: EntrantName[]; missing: boolean; error: ReadError | null }> {
   if (!qualifierIds.length) return { rows: [], missing: false, error: null };
-  try {
-    const res = await loose(sb).rpc('golf_qualifier_entrant_names', { p_qualifier_ids: [...qualifierIds] });
-    if (res.error) return { rows: [], ...failed(res.error) };
-    return { rows: (res.data ?? []) as EntrantName[], missing: false, error: null };
-  } catch (e) {
-    return { rows: [], missing: false, error: { code: null, message: messageOf(e) } };
-  }
+  return readInSlices<EntrantName>(sb, 'golf_qualifier_entrant_names', qualifierIds);
 }
 
 export interface EntryReason {
