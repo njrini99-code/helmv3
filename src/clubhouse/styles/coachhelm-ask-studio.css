@@ -1035,9 +1035,8 @@
 .ch-aks-strip__hole > b > span {
   display: grid;
   place-items: center;
-  min-width: 26px;
-  height: 26px;
-  padding-inline: 2px;
+  width: 28px;
+  height: 28px;
   box-sizing: border-box;
 }
 .ch-aks-strip__hole.is-under > b > span {

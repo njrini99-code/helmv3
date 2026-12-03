@@ -49,14 +49,21 @@ type Supabase = SupabaseClient<Database>;
 
 const log = (what: string, err: unknown) => chLogServer('coachhelm.ask', what, err, 'coachhelm');
 
+/** History lists this many chats, newest first; a thread opens with its newest this-many messages (the route pages older). */
+const CONVERSATION_LIMIT = 100;
+const MESSAGE_PAGE = 200;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function readConversations(sb: Supabase): Promise<{ list: ChAskConversation[]; error: boolean }> {
   const res = await sb
     .from('golf_coachhelm_chat_conversations')
     .select('id, title, updated_at')
+    // A deleted chat is archived (soft delete, restorable by Undo): it leaves History at once.
+    .is('archived_at', null)
     .order('pinned', { ascending: false })
-    .order('updated_at', { ascending: false });
+    .order('updated_at', { ascending: false })
+    .limit(CONVERSATION_LIMIT);
   if (res.error) {
     log('conversations', res.error);
     return { list: [], error: true };
@@ -82,7 +89,8 @@ type ThreadRead = { kind: 'found'; thread: ChAskThread } | { kind: 'missing' } |
 
 /** One conversation and its messages. A conversation that isn't there (or isn't this coach's: RLS hides it) is `missing`. */
 async function readThread(sb: Supabase, id: string): Promise<ThreadRead> {
-  const conv = await sb.from('golf_coachhelm_chat_conversations').select('id, title').eq('id', id).maybeSingle();
+  // A deleted chat is gone from here too: its link reads as missing, as a send to it is refused as gone.
+  const conv = await sb.from('golf_coachhelm_chat_conversations').select('id, title').eq('id', id).is('archived_at', null).maybeSingle();
   if (conv.error) {
     log('thread', conv.error);
     return { kind: 'failed' };
@@ -91,12 +99,14 @@ async function readThread(sb: Supabase, id: string): Promise<ThreadRead> {
   const msgs = await fromUntyped(sb, 'golf_coachhelm_chat_messages')
     .select('id, conversation_id, role, content, tool_calls, tool_results, cost_usd, created_at, client_turn_id, status, ui_parts')
     .eq('conversation_id', id)
-    .order('created_at', { ascending: true });
+    // The newest page, read newest first so a long chat keeps its latest turns under the row cap, then set oldest first.
+    .order('created_at', { ascending: false })
+    .limit(MESSAGE_PAGE);
   if (msgs.error) {
     log('messages', msgs.error);
     return { kind: 'failed' };
   }
-  const rows = ((msgs.data ?? []) as MessageRow[]).map(
+  const rows = ((msgs.data ?? []) as MessageRow[]).reverse().map(
     (row): ChatMessage => ({
       id: row.id,
       conversation_id: row.conversation_id,

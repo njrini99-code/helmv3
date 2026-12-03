@@ -1403,8 +1403,12 @@ export function trendBlock(s: MeasurementSeries, zone?: string | null): Extract<
     unit: s.unit,
     points: s.points.map((p) => ({ label: fmtDay(p.at) ?? p.at, value: p.value, n: p.sample_size })),
     // A real benchmark beats the series' own average: "vs the Tour" is a standard, "vs your own average" is a tautology.
-    reference: bench ? { label: 'Benchmark', value: bench.value } : { label: 'Average', value: mean },
-    summary: `${s.metric_label} for ${s.entity.label}: ${formatValue(first, s.unit, s)} to ${formatValue(last, s.unit, s)} across ${s.points.length} rounds.`,
+    // One round's average is the round itself: a reference only where there is a line to read against it.
+    reference: bench ? { label: 'Benchmark', value: bench.value } : values.length > 1 ? { label: 'Average', value: mean } : null,
+    summary:
+      values.length === 1
+        ? `${s.metric_label} for ${s.entity.label}: ${formatValue(first, s.unit, s)} in one round.`
+        : `${s.metric_label} for ${s.entity.label}: ${formatValue(first, s.unit, s)} to ${formatValue(last, s.unit, s)} across ${s.points.length} rounds.`,
     goodDirection: s.direction === 'higher_better' ? 'up' : s.direction === 'lower_better' ? 'down' : null,
     toPar: isToPar(s),
     source: sourceLine({ sample_size: s.points.length, sample_unit: 'rounds', window_start: s.window_start, window_end: s.window_end, as_of: s.as_of }, zone),

@@ -1,10 +1,9 @@
 /**
  * The sentences Ask CoachHelm shows when an answer fails (Clubhouse P013).
  *
- * A copy of `describeChatError` from PR #2105 (branch agent/coachhelm-chat-errors,
- * `src/lib/coachhelm/v3/chat/error-message.ts`), which is not merged. Once #2105 is on
- * main, import it from `@/lib/coachhelm/v3/chat/error-message` and delete this file:
- * the mapping and its tests must stay identical until then. Pure and client-safe.
+ * A refused request is worded by the server's mapper (`@/lib/coachhelm/v3/chat/error-message`); this file adds what
+ * only the client knows: a dropped connection, a card whose answer was lost, and a stream failure whose `action` says
+ * whether Try again can help. Pure and client-safe.
  *
  * `POST /api/coachhelm/v3/chat/stream` refuses a request with a JSON body
  * (`{"error": "..."}`) and a status code, before any stream exists. The AI SDK
@@ -21,6 +20,19 @@
  */
 
 /** What the failed answer's notice offers, so a button never promises a retry that cannot work. */
+import { CHAT_ERROR_GENERIC, describeChatError as describeRefusalLib } from '@/lib/coachhelm/v3/chat/error-message';
+
+/** One wording for each refusal, the server mapper's. */
+export {
+  CHAT_ERROR_CONVERSATION_GONE,
+  CHAT_ERROR_GENERIC,
+  CHAT_ERROR_HELM_OFF,
+  CHAT_ERROR_IN_FLIGHT,
+  CHAT_ERROR_NOT_A_COACH,
+  CHAT_ERROR_RATE_LIMIT,
+  CHAT_ERROR_SIGNED_OUT,
+} from '@/lib/coachhelm/v3/chat/error-message';
+
 export type ChatErrorRecovery =
   /** The same request may succeed: offer "Try again". */
   | 'retry'
@@ -34,64 +46,10 @@ export interface ChatErrorNotice {
   recovery: ChatErrorRecovery;
 }
 
-export const CHAT_ERROR_RATE_LIMIT = 'Too many questions in a row. Give it a few seconds and try again.';
-export const CHAT_ERROR_CONVERSATION_GONE = "That conversation isn't available. Start a new chat.";
-export const CHAT_ERROR_SIGNED_OUT = 'Your session ended. Sign in again, then retry.';
-export const CHAT_ERROR_NOT_A_COACH = 'Ask CoachHelm is for coaches.';
-export const CHAT_ERROR_GENERIC = 'Something went wrong while answering. Try again.';
 /** A stream that ended with no error and no answer: offered with Retry, which asks the same question again. */
 export const CHAT_ERROR_DID_NOT_FINISH: ChatErrorNotice = { message: "This answer didn't finish coming through.", recovery: 'retry' };
 /** The pre-existing fallback for an error that carries no text at all. */
 export const CHAT_ERROR_EMPTY = 'That answer did not come through.';
-
-/** The body text `route.ts` sends for a conversation id that is not the coach's (or not there). */
-const CONVERSATION_NOT_FOUND = 'Conversation not found';
-
-/** The refusal's JSON body, when it is one. Anything else is null, never thrown. */
-function parseRefusalBody(responseBody: unknown): { error?: string; reason?: string } | null {
-  if (typeof responseBody !== 'string') return null;
-  try {
-    const parsed: unknown = JSON.parse(responseBody);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
-    const { error, reason } = parsed as Record<string, unknown>;
-    return {
-      error: typeof error === 'string' ? error : undefined,
-      reason: typeof reason === 'string' ? reason : undefined,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function describeRefusal(status: number, responseBody: unknown): ChatErrorNotice {
-  const body = parseRefusalBody(responseBody);
-
-  if (status === 429) {
-    // Two different 429s. The daily-budget gate names WHY (`reason`) and its `error` is already a
-    // sentence written for the coach, including "Contact support: this is not something waiting
-    // will fix", which no generic line could stand in for. The per-coach rate limit sends only `error`.
-    if (body?.reason && body.error?.trim()) {
-      return { message: body.error.trim(), recovery: 'none' };
-    }
-    return { message: CHAT_ERROR_RATE_LIMIT, recovery: 'retry' };
-  }
-
-  if (status === 404) {
-    // `CoachContextError` also answers 404 ("No active team for this coach"), which a new chat does
-    // not fix. Only a lost conversation gets that advice.
-    if (body?.error === CONVERSATION_NOT_FOUND) {
-      return { message: CHAT_ERROR_CONVERSATION_GONE, recovery: 'new-chat' };
-    }
-    return { message: CHAT_ERROR_GENERIC, recovery: 'retry' };
-  }
-
-  if (status === 401) return { message: CHAT_ERROR_SIGNED_OUT, recovery: 'retry' };
-  if (status === 403) return { message: CHAT_ERROR_NOT_A_COACH, recovery: 'none' };
-
-  // 400, 500 and anything a proxy adds (a 502/504 page is HTML, never for a coach).
-  return { message: CHAT_ERROR_GENERIC, recovery: 'retry' };
-}
-
 
 /** `fetch` rejecting before any response: Chrome, Firefox and Safari each word it differently. */
 const NETWORK_FAILURE = /failed to fetch|load failed|networkerror|network request failed/i;
@@ -101,8 +59,10 @@ export const CHAT_ERROR_LOST = 'The answer stopped before it finished.';
 export const CHAT_ERROR_CARD_RETRY = 'That didn’t reach us. Your draft is still here.';
 
 export function describeChatError(error: unknown): ChatErrorNotice {
-  const { statusCode, responseBody, kind, action } = (error ?? {}) as { statusCode?: unknown; responseBody?: unknown; kind?: unknown; action?: unknown };
-  if (typeof statusCode === 'number') return describeRefusal(statusCode, responseBody);
+  const { statusCode, kind, action } = (error ?? {}) as { statusCode?: unknown; kind?: unknown; action?: unknown };
+  // A refused request is the server's own mapper's to word (lib/coachhelm/v3/chat/error-message.ts): it knows the 409 for a
+  // question already being answered and the 403 for CoachHelm turned off, which this copy did not (HANDOFF S4).
+  if (typeof statusCode === 'number') return describeRefusalLib(error);
   // The hook names what it knows itself (engine E15): a dropped connection, the device offline, a decision whose response was lost.
   if (kind === 'lost' || kind === 'offline') {
     const said = typeof (error as { message?: unknown } | null)?.message === 'string' ? (error as { message: string }).message.trim() : '';

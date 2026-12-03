@@ -75,16 +75,41 @@ beforeEach(() => {
         ],
       };
     },
-    golf_coachhelm_chat_messages: {
-      data: [
+    // As the database answers: in the order asked for (the loader reads the newest page, newest first).
+    golf_coachhelm_chat_messages: (filters) => {
+      const rows = [
         { id: 'm1', conversation_id: CONV, role: 'user', content: 'Why are we missing short putts?', tool_calls: null, tool_results: null, cost_usd: null, created_at: '2026-09-30T17:29:00Z', client_turn_id: 'k1', status: null, ui_parts: null },
         { id: 'm2', conversation_id: CONV, role: 'assistant', content: 'Mostly downhill.', tool_calls: null, tool_results: null, cost_usd: 0.02, created_at: '2026-09-30T17:29:10Z', client_turn_id: 'k1', status: 'complete', ui_parts: null },
-      ],
+      ];
+      const newestFirst = filters.some(([k, args]) => k === 'order' && (args[1] as { ascending?: boolean } | undefined)?.ascending === false);
+      return { data: newestFirst ? [...rows].reverse() : rows };
     },
   };
 });
 
 describe('loadAskCoachHelm', () => {
+  it('a deleted (archived) chat is neither listed nor opened, History is bounded, and a thread reads its newest page', async () => {
+    const seen: Record<string, Array<[string, unknown[]]>> = {};
+    const conv = tables.current.golf_coachhelm_chat_conversations as (f: Array<[string, unknown[]]>) => unknown;
+    const msgs = tables.current.golf_coachhelm_chat_messages as (f: Array<[string, unknown[]]>) => unknown;
+    tables.current.golf_coachhelm_chat_conversations = (f) => {
+      const cols = String(f.find(([k]) => k === 'select')?.[1][0] ?? '');
+      if (cols === 'id, title, updated_at') seen.list = f;
+      else if (cols === 'id, title') seen.one = f;
+      return conv(f) as never;
+    };
+    tables.current.golf_coachhelm_chat_messages = (f) => {
+      seen.msgs = f;
+      return msgs(f) as never;
+    };
+    await load({ conversationId: CONV });
+    expect(seen.list).toContainEqual(['is', ['archived_at', null]]);
+    expect(seen.list!.find(([k]) => k === 'limit')?.[1][0]).toBeGreaterThan(0);
+    expect(seen.one).toContainEqual(['is', ['archived_at', null]]);
+    expect(seen.msgs).toContainEqual(['order', ['created_at', { ascending: false }]]);
+    expect(seen.msgs!.find(([k]) => k === 'limit')?.[1][0]).toBeGreaterThan(0);
+  });
+
   it('CH-13221 a chat context that does not load is its own result (failed), logged, and never a thrown page', async () => {
     ctxState.error = new Error('No active team for this coach');
     expect(await load()).toEqual({ status: 'failed' });

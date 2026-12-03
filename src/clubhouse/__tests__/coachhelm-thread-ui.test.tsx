@@ -173,8 +173,9 @@ describe('CH-13852 the figures without a Table key', () => {
     expect(screen.queryByRole('button', { name: /View as table/ })).toBeNull();
     const rows = within(screen.getByRole('list', { name: 'Make rate from 4 to 6 feet, by slope' })).getAllByRole('listitem');
     expect(rows.map((r) => [r.querySelector('.ch-aks-dist__band')?.textContent, r.querySelector('.ch-aks-dist__val')?.textContent, r.querySelector('.ch-aks-dist__val')?.getAttribute('data-tone')])).toEqual([
-      ['Uphill', '76%', 'gain'],
-      ['Level', '81%', 'gain'],
+      // Only the weak side is marked: the others are not a gain, only less weak (a 9% band beside a 4% one is not good).
+      ['Uphill', '76%', null],
+      ['Level', '81%', null],
       ['Downhill', '58%', 'loss'],
     ]);
     // No bar on a track: the figure is type.
@@ -211,7 +212,7 @@ describe('CH-13251 a failed answer', () => {
   it('a rate limit reads as a sentence with Try again, and no raw JSON', async () => {
     const { p } = show({ messages: coachAsked, error: ASK_ERRORS.rate });
     const alert = screen.getByRole('alert');
-    expect(within(alert).getByText("Too many questions in a row. Give it a few seconds and try again.")).toBeTruthy();
+    expect(within(alert).getByText("You're asking quickly. Wait a moment, then try again.")).toBeTruthy();
     expect(alert.textContent).not.toMatch(/\{"error"/);
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
     expect(p.onRetry).toHaveBeenCalledTimes(1);
