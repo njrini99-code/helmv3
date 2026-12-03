@@ -157,3 +157,65 @@ export const PREVIEW_CALENDAR_FAILED: ChCalendarData = { ...PREVIEW_CALENDAR, ev
 export const PREVIEW_CALENDAR_PARTIAL: ChCalendarData = { ...PREVIEW_CALENDAR, rsvpError: true, classesError: true, events: events.filter((e) => e.type !== 'class').map((e) => ({ ...e, rsvp: {} })) };
 /** GAP-S-28 (CH-6290): the practices' plans didn't read. Each practice's sheet says so where its plan would be (open &event=e3). */
 export const PREVIEW_CALENDAR_PLAN_FAILED: ChCalendarData = { ...PREVIEW_CALENDAR, plansError: true, events: PREVIEW_CALENDAR.events.map((e) => (e.type === 'practice' ? { ...e, planFailed: true as const } : e)) };
+
+/**
+ * P1-13 (prod audit CA-029): a full roster's week, as Guilford's timetable has it in production. Twelve players on a
+ * Monday-Wednesday-Friday and a Tuesday-Thursday pattern, back-to-back individual meetings on Monday afternoon, a
+ * qualifier over Wednesday's classes and practice over Tuesday's last class. Mon 9 – Fri 13 November 2026, today
+ * Wednesday at 9:30 AM. `?state=dense` draws it: in the desk week the classes lie under the team's events.
+ */
+const DENSE_PEOPLE = [
+  ['ava', 'Ava Lindqvist'], ['ben', 'Ben Castillo'], ['cam', 'Cam Whitfield'], ['dev', 'Dev Raman'],
+  ['eli', 'Eli Brandt'], ['finn', 'Finn Osei'], ['gus', 'Gus Halvorsen'], ['hana', 'Hana Ito'],
+  ['ike', 'Ike Morrow'], ['jonah', 'Jonah Okafor'], ['kai', 'Kai Webber'], ['leo', 'Leo Yuen'],
+].map(([id, name]) => ({ id: id!, name: name!, year: null }));
+const DENSE_ALL = DENSE_PEOPLE.map((p) => p.id);
+const DENSE_WEEK = ['2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13'];
+const DENSE_MWF: Array<[number, number, string, number]> = [
+  [8.5, 9.75, 'ECON 101', 3], [10, 11.25, 'BIOL 110', 5], [11, 12.25, 'STAT 201', 1], [11.5, 12.75, 'ENGL 105', 6], [12.25, 13.5, 'HIST 130', 1], [13, 14.25, 'CHEM 102', 2],
+];
+const DENSE_TTH: Array<[number, number, string, number]> = [
+  [8, 9.25, 'PSYC 101', 1], [8.5, 10.25, 'MATH 152', 2], [10.5, 12.25, 'SPAN 203', 4], [12, 13.25, 'COMM 120', 1], [12.5, 14.25, 'ACCT 200', 2],
+];
+
+function denseEvent(id: string, date: string, over: Partial<ChCalEvent> & { type: ChCalType; title: string }): ChCalEvent {
+  return {
+    id, date, start: 9, end: 10, allDay: false, location: null, notes: null, recurring: null, people: [], rsvp: {}, rsvpRequired: false,
+    owner: null, busyOnly: false, instructor: null, pattern: null, canEdit: over.type !== 'class', cancelled: false, seriesId: null,
+    startIso: `${date}T14:00:00Z`, span: null, ...over,
+  };
+}
+
+const denseEvents: ChCalEvent[] = (() => {
+  const out: ChCalEvent[] = [];
+  DENSE_WEEK.forEach((date, i) => {
+    let who = 0;
+    for (const [start, end, title, count] of i % 2 === 0 ? DENSE_MWF : DENSE_TTH) {
+      for (let k = 0; k < count; k += 1) {
+        const owner = DENSE_ALL[who++ % DENSE_ALL.length]!;
+        out.push(denseEvent(`dc-${date}-${start}-${k}`, date, { type: 'class', title, start, end, owner, location: 'Duke Memorial Hall', pattern: i % 2 === 0 ? 'Mon, Wed, Fri · Fall 2026' : 'Tue, Thu · Fall 2026' }));
+      }
+    }
+  });
+  DENSE_PEOPLE.slice(0, 6).forEach((p, k) => {
+    const start = 13 + k / 2;
+    out.push(denseEvent(`dm-${p.id}`, DENSE_WEEK[0]!, { type: 'meeting', title: `1:1 with ${p.name.split(' ')[0]}`, start, end: start + 0.5, location: 'Coach’s office', people: [p.id], rsvp: { [p.id]: 'accepted' }, rsvpRequired: true }));
+  });
+  out.push(denseEvent('dm-eli-am', DENSE_WEEK[0]!, { type: 'meeting', title: '1:1 with Eli', start: 10, end: 10.5, location: 'Coach’s office', people: ['eli'], rsvp: { eli: 'accepted' }, rsvpRequired: true }));
+  out.push(denseEvent('dq-2', DENSE_WEEK[2]!, { type: 'qualifier', title: 'Qualifying round 2', start: 11, end: 16, location: 'Grandover East', people: DENSE_ALL }));
+  out.push(denseEvent('dp-tue', DENSE_WEEK[1]!, { type: 'practice', title: 'Practice @ Cardinal', start: 15, end: 17.5, location: 'The Cardinal', people: DENSE_ALL }));
+  out.push(denseEvent('dp-thu', DENSE_WEEK[3]!, { type: 'practice', title: 'Practice @ Cardinal', start: 15, end: 17.5, location: 'The Cardinal', people: DENSE_ALL }));
+  out.push(denseEvent('db-mon', DENSE_WEEK[0]!, { type: 'busy', title: 'Staff meeting', start: 9, end: 10 }));
+  return out;
+})();
+
+export const PREVIEW_CALENDAR_DENSE: ChCalendarData = {
+  ...PREVIEW_CALENDAR,
+  teamName: 'Varsity',
+  today: '2026-11-11',
+  nowHour: 9.5,
+  anchor: '2026-11-11',
+  range: { from: '2026-10-25', to: '2026-12-02' },
+  events: denseEvents,
+  people: DENSE_PEOPLE,
+};
