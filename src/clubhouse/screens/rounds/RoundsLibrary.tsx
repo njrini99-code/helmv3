@@ -130,6 +130,8 @@ export function RoundsLibrary({
   // is local (the card leaves at once), and it is a list of ids to leave out, so a refreshed page is never overwritten.
   const [discarded, setDiscarded] = useState<ReadonlySet<string>>(() => new Set());
   const [asking, setAsking] = useState<ChUnfinishedRound | null>(null);
+  // MO-4: the last unfinished round, once the server has discarded it: it leaves the card as the idle state rises.
+  const [left, setLeft] = useState<ChUnfinishedRound | null>(null);
 
   const list = data.rounds.list;
   const unfinished = useMemo(() => data.unfinished.list.filter((r) => !discarded.has(r.id)), [data.unfinished.list, discarded]);
@@ -148,6 +150,7 @@ export function RoundsLibrary({
   const discardRound = async (r: ChUnfinishedRound) => {
     const res = await writes.discard(r.id, playerId);
     if (normalise(res).success) {
+      if (unfinished.length === 1 && unfinished[0]!.id === r.id) setLeft(r);
       setDiscarded((ids) => new Set(ids).add(r.id));
       setAsking((a) => (a?.id === r.id ? null : a));
     }
@@ -252,13 +255,14 @@ export function RoundsLibrary({
                 todayIso={data.todayIso}
                 last={list[0] ?? null}
                 listFailed={data.rounds.error}
-                continueHref={current ? roundsLinks.continueRound(current.id) : null}
+                continueHref={current ? roundsLinks.continueRound(current.id) : left ? roundsLinks.continueRound(left.id) : null}
                 startHref={newHref}
                 onRetry={refresh}
                 retrying={refreshing}
                 onDiscard={askDiscard}
                 menu={current ? ctx.bind(current) : undefined}
                 sharing={sharing.row}
+                left={left}
               />
             </SectionBoundary>
             {data.rounds.error ? (

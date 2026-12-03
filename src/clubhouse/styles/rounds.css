@@ -63,6 +63,20 @@
 .ch-rd-unf .ch-notice {
   margin: auto 0;
 }
+/* MO-4: the last unfinished round leaving as the idle state rises (parts.tsx LeavingCard). The two stand in one grid cell
+   inside the card's frame, so the card keeps the taller one's height and nothing animates a height. */
+.ch-rd-unf.is-swap {
+  display: grid;
+}
+.ch-rd-unf__layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ch-rd-unf__layer.is-was {
+  pointer-events: none;
+}
 .ch-rd-unf__top {
   display: flex;
   justify-content: space-between;

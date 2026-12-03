@@ -1,12 +1,14 @@
 'use client';
 
-import { useId, useState, type CSSProperties } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, Eye, Trash2 } from 'lucide-react';
 import type { ChLibraryRound, ChRoundsSeason, ChRoundType, ChTeeColor, ChUnfinishedRound } from '../../data/rounds-shape';
 import { formatFixed, formatToPar, NO_DATA } from '../../lib/format';
 import { NoData } from '../../ui/NoData';
 import { haptic } from '../../lib/haptics';
+import { CH_DUR_MS, CH_EASE_IOS_CSS, CH_EASE_OUT } from '../../lib/motion';
+import { useChMotionMode } from '../../lib/reduced-motion';
 import { InlineNotice } from '../../ui/Notices';
 import { withPointSpan } from '../../ui/point-span';
 import type { ContextMenuBind } from '../../ui/ContextMenu';
@@ -97,6 +99,7 @@ export function UnfinishedCard({
   onDiscard,
   menu,
   sharing,
+  left = null,
 }: {
   round: ChUnfinishedRound | null;
   error: boolean;
@@ -114,6 +117,8 @@ export function UnfinishedCard({
   menu?: ContextMenuBind;
   /** The round's live-sharing level and the sheet that changes it (P-6, CH-16631); absent until the level is known or where there is nothing to choose. */
   sharing?: { label: string; onChange: () => void };
+  /** MO-4: the last unfinished round, discarded once the server said so; it leaves the card as the idle state rises. */
+  left?: ChUnfinishedRound | null;
 }) {
   if (error) {
     return (
@@ -123,43 +128,85 @@ export function UnfinishedCard({
     );
   }
   if (!round) {
+    const idle = <IdleBody last={last} listFailed={listFailed} startHref={startHref} />;
+    if (left) {
+      return (
+        <LeavingCard was={<LiveBody round={left} todayIso={todayIso} continueHref={continueHref} onRetry={onRetry} retrying={retrying} onDiscard={onDiscard} />}>
+          {idle}
+        </LeavingCard>
+      );
+    }
     return (
       <div className="ch-rd-unf is-idle" data-ch-code="CH-11304">
-        <div className="ch-rd-unf__top">
-          <span className="ch-rd-unf__k is-idle">
-            <i />
-            No round in progress
-          </span>
-        </div>
-        <b className="ch-rd-unf__c">Ready when you are</b>
-        <span className="ch-rd-unf__m">Start a round and track every shot. It saves as you go, so you can pick it back up here.</span>
-        <GhostStrip holes={18} />
-        <div className="ch-rd-unf__f">
-          <span>
-            {last ? (
-              <>
-                Last round <b>{shortDay(last.date)}</b> · {last.course}
-              </>
-            ) : listFailed ? null : (
-              'No rounds posted yet'
-            )}
-          </span>
-          {startHref && (
-            // CH-11703: Start a round, Continue and Post round are primary taps (light).
-            <Link data-ctl="CTL-P011-089" href={startHref} className="ch-rd-unf__cta" onClick={() => haptic('press')}>
-              New round
-              <Icon icon={ArrowRight} size={15} />
-            </Link>
-          )}
-        </div>
+        {idle}
       </div>
     );
   }
+  return (
+    <div className="ch-rd-unf" {...menu}>
+      <LiveBody round={round} todayIso={todayIso} continueHref={continueHref} onRetry={onRetry} retrying={retrying} onDiscard={onDiscard} sharing={sharing} />
+    </div>
+  );
+}
+
+/** The idle card's words: nothing in progress, the last round posted, and New round. */
+function IdleBody({ last, listFailed, startHref }: { last: ChLibraryRound | null; listFailed: boolean; startHref: string | null }) {
+  return (
+    <>
+      <div className="ch-rd-unf__top">
+        <span className="ch-rd-unf__k is-idle">
+          <i />
+          No round in progress
+        </span>
+      </div>
+      <b className="ch-rd-unf__c">Ready when you are</b>
+      <span className="ch-rd-unf__m">Start a round and track every shot. It saves as you go, so you can pick it back up here.</span>
+      <GhostStrip holes={18} />
+      <div className="ch-rd-unf__f">
+        <span>
+          {last ? (
+            <>
+              Last round <b>{shortDay(last.date)}</b> · {last.course}
+            </>
+          ) : listFailed ? null : (
+            'No rounds posted yet'
+          )}
+        </span>
+        {startHref && (
+          // CH-11703: Start a round, Continue and Post round are primary taps (light).
+          <Link data-ctl="CTL-P011-089" href={startHref} className="ch-rd-unf__cta" onClick={() => haptic('press')}>
+            New round
+            <Icon icon={ArrowRight} size={15} />
+          </Link>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** The round in progress: course, tee and type, the holes so far, and Continue (or Post round) beside Discard. */
+function LiveBody({
+  round,
+  todayIso,
+  continueHref,
+  onRetry,
+  retrying,
+  onDiscard,
+  sharing,
+}: {
+  round: ChUnfinishedRound;
+  todayIso: string;
+  continueHref: string | null;
+  onRetry: () => void;
+  retrying: boolean;
+  onDiscard: (r: ChUnfinishedRound) => void;
+  sharing?: { label: string; onChange: () => void };
+}) {
   const started = round.date === todayIso ? 'Today' : shortDay(round.date);
   const thru = round.played.length;
   const cta = round.readyToSubmit ? 'Post round' : round.nextHole ? `Continue at hole ${round.nextHole}` : 'Continue';
   return (
-    <div className="ch-rd-unf" {...menu}>
+    <>
       <div className="ch-rd-unf__top">
         <span className="ch-rd-unf__k">
           <i />
@@ -209,6 +256,58 @@ export function UnfinishedCard({
             </Link>
           )}
         </span>
+      </div>
+    </>
+  );
+}
+
+/** MO-4: the idle state starts rising two thirds of the way through the leave (120 ms), so the card is never empty. */
+export const UNF_ARRIVE_DELAY_MS = Math.round((CH_DUR_MS.quick * 2) / 3);
+const EASE_OUT_CSS = `cubic-bezier(${CH_EASE_OUT.join(', ')})`;
+
+/**
+ * MO-4 (owner pick, 2026-12-03): the last unfinished round leaves its card once the server has deleted it (nothing is
+ * optimistic), and 'Ready when you are' rises in the same frame. The card keeps its frame; the round's content leaves as a
+ * list row does (ListPresence's remove: fades and shrinks to 0.96 over the quick beat on ease-out), and the idle state
+ * rises 8 px as it fades in over the base beat on the iOS curve, from UNF_ARRIVE_DELAY_MS. Both stand in one grid cell,
+ * so the card keeps the taller state's height and no height animates; the round's copy stays there, hidden and inert,
+ * so the card never snaps at the end. Reduce Motion: the two crossfade over the quick beat. Animations off: the idle
+ * card at once. No haptic of its own: the 'Round discarded' toast's success is the one.
+ */
+function LeavingCard({ was, children }: { was: ReactNode; children: ReactNode }) {
+  const motion = useChMotionMode();
+  const [mode] = useState(motion);
+  const wasRef = useRef<HTMLDivElement>(null);
+  const nowRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const old = wasRef.current;
+    const now = nowRef.current;
+    if (!old || !now) return;
+    const gone = () => {
+      old.style.visibility = 'hidden';
+    };
+    if (mode === 'off' || typeof old.animate !== 'function' || typeof now.animate !== 'function') return gone();
+    const fade = mode === 'fade';
+    const out = old.animate(fade ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.96)' }], {
+      duration: CH_DUR_MS.quick,
+      easing: EASE_OUT_CSS,
+      fill: 'forwards',
+    });
+    now.animate(fade ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
+      duration: fade ? CH_DUR_MS.quick : CH_DUR_MS.base,
+      delay: fade ? 0 : UNF_ARRIVE_DELAY_MS,
+      easing: CH_EASE_IOS_CSS,
+      fill: 'backwards',
+    });
+    out.finished?.then(gone, () => {});
+  }, [mode]);
+  return (
+    <div className="ch-rd-unf is-idle is-swap" data-ch-code="CH-11304">
+      <div ref={wasRef} className="ch-rd-unf__layer is-was" aria-hidden="true" inert>
+        {was}
+      </div>
+      <div ref={nowRef} className="ch-rd-unf__layer">
+        {children}
       </div>
     </div>
   );
