@@ -14,7 +14,7 @@ import type { ReadPayload } from '@/lib/coachhelm/v3/analyst/reads/types';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { chLogServer } from '../lib/track-server';
-import { loadCoachHelmGate } from './coachhelm';
+import { loadCoachHelmGate } from './coachhelm-gate';
 import { teamReadsPage } from '@/lib/coachhelm/v3/analyst/reads/team-page';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { toChAnalystRead, toPlayerRead, withCoachActions, type ChAnalystReadLoad } from './coachhelm-analyst-read-shape';

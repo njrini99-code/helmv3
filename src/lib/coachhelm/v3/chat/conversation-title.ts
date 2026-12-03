@@ -1,4 +1,5 @@
 import { stripReadMarkers } from './read-markers';
+import { splitSentencesBefore } from '@/lib/utils/sentences';
 
 /**
  * The title of a chat in History.
@@ -61,7 +62,7 @@ function plainFirstParagraph(answer: string): string {
 export function titleFromAnswer(question: string, answer: string): string {
   const paragraph = plainFirstParagraph(answer);
   // The first sentence: up to a full stop, question mark or exclamation mark that is followed by a space and a new sentence.
-  const sentence = paragraph.split(/(?<=[.!?])\s+(?=[A-Z0-9“"'‘(])/)[0]?.trim() ?? '';
+  const sentence = splitSentencesBefore(paragraph, `A-Z0-9“"'‘(`)[0]?.trim() ?? '';
   const words = sentence.replace(/[.!?]+$/, '').trim();
   if (words.length < ANSWER_TITLE_MIN || EMPTY_OPENERS.test(words)) return titleFromQuestion(question);
   return trimAtWord(words, ANSWER_TITLE_MAX);

@@ -338,7 +338,7 @@
 .ch-ask-hist__row {
   display: -webkit-box;
   min-height: 44px;
-  padding: 12px 40px 12px 8px;
+  padding: var(--ch-space-3) var(--ch-space-10) var(--ch-space-3) var(--ch-space-2);
   overflow: hidden;
   border-radius: var(--ch-radius-md);
   font: var(--ch-type-detail);
@@ -386,7 +386,7 @@
   box-sizing: border-box;
   width: 100%;
   min-height: 44px;
-  padding: 8px;
+  padding: var(--ch-space-2);
   border: var(--ch-hairline-w) solid var(--ch-border-focus);
   border-radius: var(--ch-radius-md);
   background: var(--ch-bg-surface);
@@ -650,7 +650,7 @@
 .ch-ask-cmp__send::after {
   content: '';
   position: absolute;
-  inset: min(0px, calc((100% - 44px) / 2));
+  inset: min(0px, calc((100% - var(--ch-target-min)) / 2));
 }
 .ch-ask-cmp__round.is-quiet {
   box-shadow: none;
@@ -1026,7 +1026,7 @@ body.keyboard-open .ch-ask-hist.is-drawer {
   /* One line centres in its row (12 + 22 + 12), and a long name takes a second 22 line under it rather than a cut. The
      panel's 12px padding on top of a 44 line once set every title 12px low, so a group's heading sat on the row above
      (WebKit, 390, 12 Nov): the padding here is the line's own half-leading, never added to it. */
-  padding-block: 12px;
+  padding-block: var(--ch-space-3);
   font-size: calc(16 * var(--ch-type-k));
   line-height: 22px;
 }
@@ -1529,8 +1529,8 @@ html:not([data-fw-theme='dark']) .ch-ask {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding-block: 8px;
+  gap: var(--ch-space-2);
+  padding-block: var(--ch-space-2);
 }
 .ch-ask-earlier > p {
   margin: 0;

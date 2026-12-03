@@ -197,9 +197,9 @@ html[data-fw-theme='dark'] .ch-qck.is-desk .hkey__disc { background: rgb(107 187
    8px above and below each key; the keys stand 14px apart (the row's 8px gap and 6px more), so a 7px reach on every side
    meets the neighbour's exactly and never overlaps it (review of #2723, item 1). A 30px key answers 44 by 44; Open Ask,
    38px on the phone, answers 52 by 44. Close keeps 1px of the header's 8px right padding outside its reach. */
-.ch-qcs :is(.qc__full, .qc__x) { margin-left: 6px; }
+.ch-qcs :is(.qc__full, .qc__x) { margin-left: var(--ch-space-1_5); }
 .ch-qcs :is(.qc__new, .qc__full, .qc__x) { position: relative; }
-.ch-qcs :is(.qc__new, .qc__full, .qc__x)::after { content: ''; position: absolute; inset: -7px; }
+.ch-qcs :is(.qc__new, .qc__full, .qc__x)::after { content: ''; position: absolute; inset: calc(-1 * var(--ch-space-2)); }
 .ch-qcs.is-phone [data-qc-drag] { touch-action: none; }
 
 /* MO-1-3: the composer is the part that rides the keyboard; the sheet's frame does not move. --ch-qc-kb is how much

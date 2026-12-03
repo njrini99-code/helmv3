@@ -266,7 +266,7 @@
 }
 .ch-aks-bar__axis {
   position: absolute;
-  inset-block: -4px;
+  inset-block: calc(-1 * var(--ch-space-1));
   left: var(--ch-bar-zero);
   border-left: 1px dashed var(--ch-chart-zero);
 }

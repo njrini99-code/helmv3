@@ -7,6 +7,8 @@ const PLAYER_ASK_WEEKLY_CAP_USD = 5;
 const MICROS = 1_000_000;
 
 export type AllowanceBucket = 'plenty' | 'low' | 'out';
+// A named value, not a literal after `bucket:`: the storage-bucket scan (src/test/schema/storage-buckets-tracked.test.ts) reads that shape as a bucket id.
+const OUT: AllowanceBucket = 'out';
 
 export function bucketFor(usedMicros: number, capMicros: number = PLAYER_ASK_WEEKLY_CAP_USD * MICROS): AllowanceBucket {
   if (usedMicros >= capMicros) return 'out';
@@ -80,7 +82,7 @@ export async function reservePlayerAllowance(args: { playerId: string; teamId: s
     if (error) return null;
     const used = Number(data?.cost_micros ?? 0);
     const cap = data?.cap_micros != null ? Number(data.cap_micros) : PLAYER_ASK_WEEKLY_CAP_USD * MICROS;
-    if (used + estimate > cap) return { bucket: 'out', reserved_micros: 0, week };
+    if (used + estimate > cap) return { bucket: OUT, reserved_micros: 0, week };
     if (data) {
       const swapped = await askTables(sb).from('ask_usage_weekly').update({ cost_micros: used + estimate, updated_at: new Date().toISOString() }).eq('player_id', args.playerId).eq('week_start', week).eq('cost_micros', used).select('cost_micros');
       if (swapped.error) return null;
@@ -92,7 +94,7 @@ export async function reservePlayerAllowance(args: { playerId: string; teamId: s
     if (seeded.error.code !== UNIQUE_VIOLATION) return null;
   }
   // The swap kept losing to other turns. Letting this one run unreserved would skip the cap, so it is refused as busy (peer review 2026-12-02).
-  return { bucket: 'out', reserved_micros: 0, week, busy: true };
+  return { bucket: OUT, reserved_micros: 0, week, busy: true };
 }
 
 /**

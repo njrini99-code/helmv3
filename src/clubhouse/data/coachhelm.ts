@@ -1,11 +1,14 @@
 import 'server-only';
 import { readsOnForTeam } from './coachhelm-analyst-read';
+import { loadCoachHelmGate, LOOKUP_FAILED, type CoachHelmGate } from './coachhelm-gate';
+
+export { loadCoachHelmGate, type CoachHelmGate };
 import { isHiddenForReads } from './coachhelm-analyst-read-shape';
 import { createClient } from '@/lib/supabase/server';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { getInsightsForPlayer, getTopInsightsForPlayers, type EvidenceInsight } from '@/app/golf/actions/insight-delivery';
 import { collapseParScoring, dedupeBySubject, mapRowToRankable, type RankableEvidenceInsight, type RawInsightRowForRanking } from '@/app/golf/actions/insight-delivery-ranking';
-import { isCoachHelmEnabledForCoach, isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/v2/gate';
+import { isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/v2/gate';
 import { getCoachChatContext, getCoachProgramPulse } from '@/lib/coachhelm/v3/chat/request-cache';
 import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
 import { isCountableRound } from '@/lib/golf/round-countable';
@@ -337,7 +340,6 @@ async function coachUserIds(supabase: Supabase, coachIds: string[]): Promise<Map
 }
 
 /** The disabled gate names why; a failed lookup is a failed read, not "off". */
-const LOOKUP_FAILED = /lookup failed/i;
 
 /**
  * Whether CoachHelm is on for this player, for the board and for the Standing and Deep dive views alike
@@ -466,31 +468,6 @@ export async function loadPlayerCoachHelm(input: { playerId: string }): Promise<
   const board = partitionInsights(list);
   const shown = [board.focus, ...board.also, ...board.working].flatMap((i) => (i ? [i.id] : []));
   return done({ off: null, proposals, insights: { list, error: false }, rounds: null, ...(missing ? { missing } : {}), ...(shaped.cleared.length > 0 ? { cleared: shaped.cleared } : {}), ...plan }, shown);
-}
-
-/**
- * Whether CoachHelm is on for this coach, for the board and for Ask alike (`isCoachHelmEnabledForCoach`: the global switch, the
- * coach's own and the team's). A lookup that failed is `failed`, never "off": the page says it did not load.
- */
-export type CoachHelmGate = { status: 'on' } | { status: 'off'; off: NonNullable<ChCoachHelmData['off']> } | { status: 'failed' };
-
-export async function loadCoachHelmGate(coachId: string, teamId?: string | null): Promise<CoachHelmGate> {
-  let gate;
-  try {
-    // The team the coach is acting in decides, not "any team they staff" (audit sweep 2026-12-02).
-    gate = await isCoachHelmEnabledForCoach(coachId, undefined, teamId);
-  } catch (err) {
-    log('gate', err);
-    return { status: 'failed' };
-  }
-  if (gate.effectivelyEnabled) return { status: 'on' };
-  if (gate.disabledBy === null && gate.disabledReason && LOOKUP_FAILED.test(gate.disabledReason)) {
-    log('gate', gate.disabledReason);
-    return { status: 'failed' };
-  }
-  const by = gate.disabledBy === 'user' || gate.disabledBy === 'team' ? gate.disabledBy : 'global';
-  const reason = by !== 'global' && gate.disabledReason && !/^Disabled by (user|team)$/.test(gate.disabledReason) ? gate.disabledReason : null;
-  return { status: 'off', off: { by, reason } };
 }
 
 /** The coach's board with nothing on it; `off` is set when CoachHelm is off for them, which reads nothing else. */
