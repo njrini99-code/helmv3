@@ -1958,6 +1958,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-11-25-live-drop-reporter.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-02-teammate-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-03-rank-chip-tones.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P010-hub/DESIGN.md` | current | - | - | - | - |
@@ -2456,6 +2457,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-codex-review-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-copy-demo-player-results-copy.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-rank-chip-tones.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/CONTRACT.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/DESIGN.md` | current | - | - | - | - |
