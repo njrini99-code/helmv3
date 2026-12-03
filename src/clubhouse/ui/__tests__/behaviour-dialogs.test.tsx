@@ -196,7 +196,7 @@ describe('a portaled child is not outside (D8-D9, Floating UI useDismiss)', () =
         <WithMenu />
       </LazyMotion>,
     );
-    const dialog = screen.getByRole('dialog');
+    const dialog = screen.getByRole('dialog') as HTMLDialogElement;
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
     const item = screen.getByRole('menuitem', { name: 'Duplicate' });
     expect(dialog.contains(item)).toBe(true);
@@ -225,7 +225,7 @@ describe('a portaled child is not outside (D8-D9, Floating UI useDismiss)', () =
         </ToastProvider>
       </LazyMotion>,
     );
-    const dialog = screen.getByRole('dialog');
+    const dialog = screen.getByRole('dialog') as HTMLDialogElement;
     const toast = screen.getByText('Saved the term');
     expect(dialog.contains(toast)).toBe(true);
     fireEvent.pointerDown(toast, { button: 0 });

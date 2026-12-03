@@ -920,8 +920,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P007-080 97 `button` "{label}, {count}{, including you…" (button, onClick)
 - CTL-P007-081 146 `button` "{Take back your reaction|React …" (button, onClick)
-- CTL-P007-082 459 `button` "{Remove|React} {…" (button, onClick, role=menuitem)
-- CTL-P007-083 515 `button` "{label}" (button, onClick, role=menuitem)
+- CTL-P007-082 458 `button` "{Remove|React} {…" (button, onClick, role=menuitem)
+- CTL-P007-083 514 `button` "{label}" (button, onClick, role=menuitem)
 
 ### `src/clubhouse/screens/messages/overlays/message-modals.tsx`
 
