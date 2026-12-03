@@ -3270,11 +3270,30 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
      unlifted hatch, so time a player isn't free never reads as an event (Q-142); a row that has passed steps back by
      its ink, never by opacity (Q-152). */
   .ch-calm-agenda {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     margin: 6px 0 0;
     padding: 0;
     list-style: none;
+  }
+  /* L6 on the phone: the saved day's agenda takes the same wash as a desk cell, at once, then fades on the reveal beat.
+     Opacity on a layer behind the rows only. */
+  .ch-calm-agenda::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--ch-radius-md);
+    background: var(--ch-bg-selected);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+  }
+  .ch-calm-agenda[data-ch-saved]::before {
+    opacity: 1;
+    transition: none;
   }
   .ch-calm-agenda > li + li {
     box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule-soft);

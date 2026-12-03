@@ -82,7 +82,7 @@ import { chReport, chTrail } from '../lib/track';
 import { ClubhouseCalendarRoute } from '../routes/calendar';
 import { resolveClubhouseTeam } from '../routes/team';
 import { monthCells, type ChCalEvent, type ChCalType } from '../screens/calendar/model';
-import { Calendar } from '../screens/calendar/Calendar';
+import { Calendar, washSelector } from '../screens/calendar/Calendar';
 import { CalendarSkeleton } from '../screens/calendar/CalendarSkeleton';
 import { CalendarNoTeam } from '../screens/calendar/CalendarNoTeam';
 import { CH_TOAST_ACTION_MS, ToastProvider } from '../ui/Toast';
@@ -1216,6 +1216,20 @@ describe('Calendar · phone (v2, Coach - Calendar - Mobile.html)', () => {
       const after = mid.nextElementSibling!;
       const row = after.matches('.ch-peek-target') ? after.querySelector('button')! : after;
       expect(accessibleName(row)).toMatch(/^Short-game block/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('L6 the phone day takes the saved-day wash: its agenda carries the date the wash looks for', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-10-14T18:40:00Z'));
+      wrap(cal());
+      const agenda = live('.ch-calm-agenda')!;
+      expect(agenda.getAttribute('data-date')).toBe('2026-10-14');
+      // The scout's finding (#2729): the selector only reached the desk's `.ch-cal`, so the phone never washed.
+      expect([...document.querySelectorAll(washSelector('2026-10-14'))]).toContain(agenda);
     } finally {
       vi.useRealTimers();
     }

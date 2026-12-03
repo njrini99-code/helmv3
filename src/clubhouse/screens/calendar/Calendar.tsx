@@ -807,7 +807,8 @@ function CalendarBody({
   }, [washDue, pending]);
   useEffect(() => {
     if (!washing || !savedOn) return;
-    const cells = [...document.querySelectorAll<HTMLElement>(`.ch-cal [data-date="${savedOn.d}"]`)];
+    // The desk's Month cell or Week/Day column (`.ch-cal`), or the phone's day agenda (`.ch-calm`, CalendarPhone DayPage).
+    const cells = [...document.querySelectorAll<HTMLElement>(washSelector(savedOn.d))];
     for (const c of cells) c.setAttribute('data-ch-saved', '');
     return () => {
       for (const c of cells) c.removeAttribute('data-ch-saved');
@@ -1464,4 +1465,9 @@ export function Calendar(props: CalendarProps & { onCourse?: LiveSnapshot; liveN
       </CalendarLiveProvider>
     </ChangeMarksProvider>
   );
+}
+
+/** L6: where the saved day's wash falls, on the desk (`.ch-cal`) and on the phone (`.ch-calm`). */
+export function washSelector(date: string): string {
+  return `.ch-cal [data-date="${date}"], .ch-calm [data-date="${date}"]`;
 }

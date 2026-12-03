@@ -269,7 +269,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/TeamScoring.tsx`
 
-- CTL-P002-071 150 `Button` "Team stats" (button, href)
+- CTL-P002-071 152 `Button` "Team stats" (button, href)
 
 ### `src/clubhouse/screens/home/TeammatesLiveCard.tsx`
 
@@ -556,13 +556,13 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P006-007 500 `button` "Everyone Whole team schedule" (button, onClick)
 - CTL-P006-008 515 `button` "{name} {year}" (button, onClick)
 - CTL-P006-009 529 `Button` "Done" (button, onClick)
-- CTL-P006-010 1286 `button` "{main}{ {year}|}. Jump to a da…" (button, onClick)
-- CTL-P006-011 1319 `Button` "Today" (button, onClick)
-- CTL-P006-012 1326 `IconButton` "More" (button)
-- CTL-P006-013 1329 `Button` "New event" (button, onClick)
-- CTL-P006-014 1340 `IconButton` "Previous {month|view}" (button, onClick)
-- CTL-P006-015 1341 `IconButton` "Next {month|view}" (button, onClick)
-- CTL-P006-016 1358 `Button` "{heading} · {count}" (button, onClick)
+- CTL-P006-010 1287 `button` "{main}{ {year}|}. Jump to a da…" (button, onClick)
+- CTL-P006-011 1320 `Button` "Today" (button, onClick)
+- CTL-P006-012 1327 `IconButton` "More" (button)
+- CTL-P006-013 1330 `Button` "New event" (button, onClick)
+- CTL-P006-014 1341 `IconButton` "Previous {month|view}" (button, onClick)
+- CTL-P006-015 1342 `IconButton` "Next {month|view}" (button, onClick)
+- CTL-P006-016 1359 `Button` "{heading} · {count}" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/CalendarFirstRun.tsx`
 
@@ -580,7 +580,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P006-025 462 `IconButton` "Next week" (button, onClick)
 - CTL-P006-026 469 `IconButton` "Dismiss" (button, onClick)
 - CTL-P006-027 483 `Button` "New event" (button, onClick) CH-6308
-- CTL-P006-028 516 `button` "{title} {spokenRound}, {all day…" (button, onClick)
+- CTL-P006-028 517 `button` "{title} {spokenRound}, {all day…" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/cancel-round.tsx`
 
