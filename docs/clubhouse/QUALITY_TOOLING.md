@@ -103,6 +103,13 @@ CH_ENGINES=chromium,webkit CH_MOTION=no-preference,reduce \
   npm run clubhouse:a11y -- settings
 ```
 
+On the owner's laptop these Playwright runs do not start their own `next dev`
+(an 8-9 GB webpack server with every route kept in memory): dispatch
+`clubhouse-quality.yml` on the branch (`gh workflow run clubhouse-quality.yml
+--ref <branch>`, `-f full=true`), or run against a server you already started
+with `CH_BASE=http://127.0.0.1:<port>`. `HELM_LOCAL_BROWSER_SUITE=1` starts one
+anyway. CI is unaffected (`docs/operations/GATES.md`, "Dev servers").
+
 The dedicated Playwright suite runs Chromium and WebKit with normal and
 reduced motion. Smoke mode contains 20 popup/menu cases on a short phone
 viewport; full mode contains 132 applicable cases across four viewport sizes.
