@@ -37,16 +37,16 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/Bell.tsx`
 
-- CTL-P001-006 459 `button` "Show {all|label}" (button)
-- CTL-P001-007 467 `Button` "Mark all read" (button, onClick)
-- CTL-P001-008 504 `Button` "Show all" (button, onClick)
-- CTL-P001-009 521 `PresenceRow` "{Unread:|}{title} {ago} {{name}|}{…" (onClick)
-- CTL-P001-010 552 `button` "{Notifications, …" (button, onClick, onPointerDown)
-- CTL-P001-011 599 `m.div` "Bell sheet backdrop (ledger)" (onClick)
-- CTL-P001-012 649 `div` "Notifications {Mark all read…" (onPointerDown) CH-1811
-- CTL-P001-013 652 `button` "Mark all read" (button, onClick) CH-1811
-- CTL-P001-014 659 `div` "{olderNote}" (onClick) CH-1811
-- CTL-P001-015 669 `div` "Bell sheet drag handle (ledg…" (onPointerDown) CH-1811
+- CTL-P001-006 487 `button` "Show {all|label}" (button)
+- CTL-P001-007 495 `Button` "Mark all read" (button, onClick)
+- CTL-P001-008 532 `Button` "Show all" (button, onClick)
+- CTL-P001-009 549 `PresenceRow` "{Unread:|}{title} {ago} {{name}|}{…" (onClick)
+- CTL-P001-010 580 `button` "{Notifications, …" (button, onClick, onPointerDown)
+- CTL-P001-011 627 `m.div` "Bell sheet backdrop (ledger)" (onClick)
+- CTL-P001-012 679 `div` "Notifications {Mark all read…" (onPointerDown) CH-1811
+- CTL-P001-013 682 `button` "Mark all read" (button, onClick) CH-1811
+- CTL-P001-014 689 `div` "{olderNote}" (onClick) CH-1811
+- CTL-P001-015 699 `div` "Bell sheet drag handle (ledg…" (onPointerDown) CH-1811
 
 ### `src/clubhouse/shell/BellHeldRow.tsx`
 
@@ -54,10 +54,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/BellStacks.tsx`
 
-- CTL-P001-017 219 `button` "Show less" (button, onClick)
-- CTL-P001-018 223 `button` "Mark {label} read" (button, onClick)
-- CTL-P001-019 429 `button` "{expandLabel}" (button, onClick, onPointerDown)
-- CTL-P001-020 465 `button` "Mark read" (button, onClick)
+- CTL-P001-017 223 `button` "Show less" (button, onClick)
+- CTL-P001-018 227 `button` "Mark {label} read" (button, onClick)
+- CTL-P001-019 435 `button` "{expandLabel}" (button, onClick, onPointerDown)
+- CTL-P001-020 471 `button` "Mark read" (button, onClick)
 
 ### `src/clubhouse/shell/ClubhouseFrame.tsx`
 
@@ -65,9 +65,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/Dock.tsx`
 
-- CTL-P001-022 109 `Link` "Resume round, {resume…" (link, onClick, href) CH-1821
-- CTL-P001-023 129 `button` "Discard round, {resumeR…" (button, onClick) CH-1823
-- CTL-P001-024 199 `Link` "Resume round, {resumeRoundLabe…" (link, href) CH-1822
+- CTL-P001-022 109 `Link` "Resume round, {resumeRoundLabe…" (link, href) CH-1821
+- CTL-P001-023 128 `button` "Discard round, {resumeR…" (button, onClick) CH-1823
+- CTL-P001-024 197 `Link` "Resume round, {resumeRoundLabe…" (link, href) CH-1822
 
 ### `src/clubhouse/shell/NotFound.tsx`
 

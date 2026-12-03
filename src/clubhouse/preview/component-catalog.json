@@ -89,6 +89,7 @@
         "src/clubhouse/styles/messages-details.css",
         "src/clubhouse/styles/messages-inbox.css",
         "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/motion.css",
         "src/clubhouse/styles/qualifiers.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
@@ -1921,6 +1922,18 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/calendar/hours/WeekFigure.tsx",
+      "group": "screens",
+      "exports": [
+        "WeekFigure"
+      ],
+      "styles": [
+        "src/clubhouse/styles/hours.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/calendar/hours/sheets.tsx",
       "group": "screens",
       "exports": [
@@ -2243,6 +2256,7 @@
         "src/clubhouse/styles/calendar.css",
         "src/clubhouse/styles/class-awareness.css",
         "src/clubhouse/styles/classes.css",
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/goals.css",
         "src/clubhouse/styles/home.css",
         "src/clubhouse/styles/hub.css",
@@ -5295,7 +5309,22 @@
         "LiveNowCard"
       ],
       "styles": [
-        "src/clubhouse/styles/live.css"
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/calendar.css",
+        "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/goals.css",
+        "src/clubhouse/styles/home.css",
+        "src/clubhouse/styles/hub.css",
+        "src/clubhouse/styles/live.css",
+        "src/clubhouse/styles/messages-details.css",
+        "src/clubhouse/styles/messages-inbox.css",
+        "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/motion.css",
+        "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/stats-redesign.css",
+        "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tournaments-desk.css",
+        "src/clubhouse/styles/ui.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -8204,6 +8233,31 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/qualifiers/RankChip.tsx",
+      "group": "screens",
+      "exports": [
+        "RankChip"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/calendar.css",
+        "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/goals.css",
+        "src/clubhouse/styles/home.css",
+        "src/clubhouse/styles/hub.css",
+        "src/clubhouse/styles/messages-details.css",
+        "src/clubhouse/styles/messages-inbox.css",
+        "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/stats-redesign.css",
+        "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tournaments-desk.css",
+        "src/clubhouse/styles/ui.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/qualifiers/RankSlot.tsx",
       "group": "screens",
       "exports": [
@@ -8776,6 +8830,7 @@
         "src/clubhouse/styles/calendar.css",
         "src/clubhouse/styles/class-awareness.css",
         "src/clubhouse/styles/classes.css",
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/goals.css",
         "src/clubhouse/styles/home.css",
         "src/clubhouse/styles/hub.css",
@@ -8805,6 +8860,7 @@
         "src/clubhouse/styles/base.css",
         "src/clubhouse/styles/calendar.css",
         "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/goals.css",
         "src/clubhouse/styles/home.css",
         "src/clubhouse/styles/hub.css",
@@ -8844,6 +8900,7 @@
         "src/clubhouse/styles/class-awareness.css",
         "src/clubhouse/styles/classes.css",
         "src/clubhouse/styles/component-playground.css",
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/roster.css",
         "src/clubhouse/styles/settings.css",
         "src/clubhouse/styles/shell.css",
@@ -9514,6 +9571,7 @@
       "file": "src/clubhouse/screens/rounds/entry/RoundRuntime.tsx",
       "group": "screens",
       "exports": [
+        "POSTED_INK_DELAY_MS",
         "POSTED_OPEN_MS",
         "RecoveryHost",
         "RoundRuntime",
@@ -10185,6 +10243,7 @@
       ],
       "styles": [
         "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/settings.css",
         "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stats-redesign.css",
@@ -10337,6 +10396,7 @@
         "ProfileSheet"
       ],
       "styles": [
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/settings.css"
       ],
       "examples": [],
@@ -10375,6 +10435,7 @@
         "GolfPhone"
       ],
       "styles": [
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/settings.css"
       ],
       "examples": [],
@@ -10478,6 +10539,7 @@
         "src/clubhouse/styles/base.css",
         "src/clubhouse/styles/calendar.css",
         "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/goals.css",
         "src/clubhouse/styles/home.css",
         "src/clubhouse/styles/hub.css",
@@ -10535,6 +10597,7 @@
         "PickerSheet"
       ],
       "styles": [
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/settings.css"
       ],
       "examples": [],
@@ -10556,6 +10619,7 @@
         "SwitchRow"
       ],
       "styles": [
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/settings.css"
       ],
       "examples": [],
@@ -10655,6 +10719,31 @@
         "ScoringMore",
         "ShortMore",
         "TeeMore"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/calendar.css",
+        "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/goals.css",
+        "src/clubhouse/styles/home.css",
+        "src/clubhouse/styles/hub.css",
+        "src/clubhouse/styles/messages-details.css",
+        "src/clubhouse/styles/messages-inbox.css",
+        "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/stats-redesign.css",
+        "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tournaments-desk.css",
+        "src/clubhouse/styles/ui.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/screens/stats/GoalBar.tsx",
+      "group": "screens",
+      "exports": [
+        "GoalBar"
       ],
       "styles": [
         "src/clubhouse/styles/base.css",
@@ -11310,6 +11399,7 @@
       "file": "src/clubhouse/screens/stats/StatsTeamPhone.tsx",
       "group": "screens",
       "exports": [
+        "Legs",
         "Players",
         "Putting",
         "StatsTeamPhone"
@@ -11544,6 +11634,18 @@
         "src/clubhouse/styles/tournaments-desk.css",
         "src/clubhouse/styles/ui.css"
       ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/screens/stats/settle.tsx",
+      "group": "screens",
+      "exports": [
+        "DialArc",
+        "LastPoint",
+        "Settle"
+      ],
+      "styles": [],
       "examples": [],
       "fixture": "Contextual module"
     },
@@ -12734,6 +12836,8 @@
       "file": "src/clubhouse/shell/PullToRefresh.tsx",
       "group": "shell",
       "exports": [
+        "PULL_MAX",
+        "PULL_TRIGGER",
         "PullToRefresh"
       ],
       "styles": [
@@ -13192,6 +13296,7 @@
       "file": "src/clubhouse/shell/phone-chrome.tsx",
       "group": "shell",
       "exports": [
+        "CH_POP_TWEEN",
         "CH_PUSH_TWEEN",
         "CH_UNDERLAY_SHIFT",
         "DeskSlot",
@@ -13423,10 +13528,12 @@
       "group": "ui",
       "exports": [
         "Button",
+        "CH_DONE_HOLD_MS",
         "IconButton"
       ],
       "styles": [
         "src/clubhouse/styles/auth.css",
+        "src/clubhouse/styles/base.css",
         "src/clubhouse/styles/calendar.css",
         "src/clubhouse/styles/classes.css",
         "src/clubhouse/styles/coachhelm-ask-cards.css",
@@ -13839,6 +13946,7 @@
         "GroupRow"
       ],
       "styles": [
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/ui.css"
       ],
       "examples": [],
@@ -13963,6 +14071,7 @@
         "src/clubhouse/styles/class-awareness.css",
         "src/clubhouse/styles/coachhelm-plan.css",
         "src/clubhouse/styles/coachhelm.css",
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/goals.css",
         "src/clubhouse/styles/home.css",
         "src/clubhouse/styles/hub.css",
@@ -14855,6 +14964,8 @@
       "group": "ui",
       "exports": [
         "CH_TOAST_ACTION_MS",
+        "CH_TOAST_DONE_MS",
+        "PILL_DONE_MS",
         "ToastProvider"
       ],
       "styles": [
@@ -19348,6 +19459,9 @@
         "ch-btn--flush-end",
         "ch-btn--flush-start",
         "ch-btn__done",
+        "ch-btn__face",
+        "ch-btn__faces",
+        "ch-btn__layer",
         "ch-btn__spin",
         "ch-check",
         "ch-check__box",
@@ -19403,11 +19517,13 @@
         "ch-fsheet__note",
         "ch-grab",
         "ch-grab--hit",
+        "ch-group__row",
         "ch-hm-link",
         "ch-hs-ld__why",
         "ch-iconbtn",
         "ch-input",
         "ch-inset",
+        "ch-lgr__row",
         "ch-menu",
         "ch-menu__caption",
         "ch-menu__item",
@@ -19426,6 +19542,7 @@
         "ch-modal__titles",
         "ch-msp-link",
         "ch-num__pt",
+        "ch-peek__act",
         "ch-pill",
         "ch-pills",
         "ch-popover",
@@ -19435,6 +19552,8 @@
         "ch-pp__name",
         "ch-pp__row",
         "ch-root",
+        "ch-rsm-row",
+        "ch-rsx-row",
         "ch-search",
         "ch-search__x",
         "ch-seg",
@@ -19446,6 +19565,7 @@
         "ch-seg__l",
         "ch-seg__pill",
         "ch-select",
+        "ch-setm-row",
         "ch-slider",
         "ch-slider__d",
         "ch-slider__ends",
@@ -19491,6 +19611,11 @@
           "name": "--ch-pop-from",
           "value": "scale(1.1)",
           "scope": ":where(.ch-modal[role='alertdialog']) .ch-modal__panel"
+        },
+        {
+          "name": "--ch-pop-from",
+          "value": "scale(0.98)",
+          "scope": ":where(.ch-modal[data-ch-pop='palette']) .ch-modal__panel"
         },
         {
           "name": "--ch-modal-max-h",
@@ -20056,6 +20181,7 @@
         "ch-hrs-ev__day",
         "ch-hrs-ev__dt",
         "ch-hrs-ev__l",
+        "ch-hrs-fill",
         "ch-hrs-flags",
         "ch-hrs-flags__by",
         "ch-hrs-flags__l",
@@ -20196,6 +20322,7 @@
         "ch-hb-rsvp__choice",
         "ch-hb-rsvp__d",
         "ch-hb-rsvp__list",
+        "ch-hb-rsvp__plate",
         "ch-hb-saving",
         "ch-hb-skelm",
         "ch-hb-skelm__tab",
@@ -22436,6 +22563,8 @@
         "ch-qf-prounds__r",
         "ch-qf-prounds__s",
         "ch-qf-prow",
+        "ch-qf-rankchip",
+        "ch-qf-rankrow",
         "ch-qf-rc",
         "ch-qf-rc__act",
         "ch-qf-rcs",
@@ -22493,6 +22622,7 @@
         "ch-qf-tp",
         "ch-qf-tray",
         "ch-qf-tray__avg",
+        "ch-qf-wash",
         "ch-qf-who",
         "ch-qf-why",
         "ch-qf-you",
@@ -22553,6 +22683,26 @@
       ],
       "tokens": [
         {
+          "name": "--ch-qf-lift",
+          "value": "var(--ch-elevation-reading-hover)",
+          "scope": ".ch-qf-hero"
+        },
+        {
+          "name": "--ch-qf-lift",
+          "value": "none",
+          "scope": ".ch-qf-herobox"
+        },
+        {
+          "name": "--ch-lift-shadow",
+          "value": "var(--ch-elevation-reading-hover)",
+          "scope": ".ch-qf-card"
+        },
+        {
+          "name": "--ch-lift-shadow",
+          "value": "none",
+          "scope": ".ch-qf-grid.is-ledger .ch-qf-card"
+        },
+        {
           "name": "--ch-chart-gain",
           "value": "var(--ch-hero-mint)",
           "scope": ".ch-scoreboard .ch-qf-move"
@@ -22561,6 +22711,16 @@
           "name": "--ch-chart-loss",
           "value": "var(--ch-on-green-ink-soft)",
           "scope": ".ch-scoreboard .ch-qf-move"
+        },
+        {
+          "name": "--ch-lift-shadow",
+          "value": "inset 0 0 0 1px var(--ch-border-strong), var(--ch-elevation-overlay)",
+          "scope": "@media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) → .ch-qf--list[data-canopy] .ch-qf-grid.is-ledger .ch-qf-card"
+        },
+        {
+          "name": "--ch-qf-lift",
+          "value": "inset 0 0 0 1px color-mix(in srgb, var(--ch-green-fill-600) 45%, transparent), var(--ch-elevation-board-hover)",
+          "scope": "@media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) → .ch-qf--list[data-canopy] .ch-qf-hero"
         },
         {
           "name": "--ch-ink-700",
@@ -22651,6 +22811,11 @@
           "name": "--ch-champagne-rule",
           "value": "rgb(28 25 18 / 0.2)",
           "scope": "html:not([data-fw-theme='dark']) .ch-qf"
+        },
+        {
+          "name": "--ch-qf-lift",
+          "value": "inset 0 0 0 1px color-mix(in srgb, var(--ch-green-fill-600) 45%, transparent), var(--ch-elevation-board-hover)",
+          "scope": "@media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) → .ch-qf--list[data-canopy] .ch-qf-herobox"
         },
         {
           "name": "--ch-ledger-ink",
@@ -23296,6 +23461,16 @@
       ],
       "tokens": [
         {
+          "name": "--ch-lift-shadow",
+          "value": "var(--ch-elevation-reading-hover)",
+          "scope": ".ch-rs-attn__c"
+        },
+        {
+          "name": "--ch-lift-shadow",
+          "value": "var(--ch-elevation-reading-hover)",
+          "scope": "@media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) → .ch-rs[data-canopy] .ch-rs-face"
+        },
+        {
           "name": "--ch-text-primary",
           "value": "black",
           "scope": "@media print → .ch-rsm,\n  .ch-rs"
@@ -23721,8 +23896,10 @@
         "ch-rt-sub",
         "ch-rt-subm",
         "ch-rt-subm__bad",
+        "ch-rt-subm__ink",
         "ch-rt-subm__m",
         "ch-rt-subm__ok",
+        "ch-rt-subm__tick",
         "ch-rt-sum",
         "ch-rt-sum__f",
         "ch-rt-sum__hero",
@@ -24704,6 +24881,7 @@
         "ch-notyet",
         "ch-notyet__dev",
         "ch-offline",
+        "ch-offline-anchor",
         "ch-pbar",
         "ch-pbar__back",
         "ch-pbar__icon",
@@ -25986,6 +26164,7 @@
         "ch-sv-tr__plot",
         "ch-sv-tr__r",
         "ch-sv-tr__rank",
+        "ch-sv-tr__slot",
         "ch-sv-tr__tick",
         "ch-sv-tr__top",
         "ch-sv-tr__track",
@@ -32270,7 +32449,8 @@
         "ch-tour-live-sheet__nines",
         "ch-tour-live-team",
         "ch-tour-live-team__t",
-        "ch-tour-live-team__v"
+        "ch-tour-live-team__v",
+        "ch-tour-rankchip"
       ],
       "tokens": []
     },
@@ -32628,6 +32808,7 @@
         "ch-swap__item",
         "ch-toast",
         "ch-toast__action",
+        "ch-toast__clock",
         "ch-toast__close",
         "ch-toast__icon",
         "ch-toasts",

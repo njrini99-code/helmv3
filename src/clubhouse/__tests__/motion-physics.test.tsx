@@ -18,7 +18,7 @@ vi.mock('@/hooks/golf/use-appearance-preferences', () => ({ useAppearancePrefere
 vi.mock('@/contexts/notification-badge-context', () => ({ useNotificationBadges: () => ({ notificationsUnread: 0, calendarNotifications: 0, messages: 0, announcements: 0, tasks: 0, travel: 0, refetch: vi.fn() }) }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({}) }));
 
-import { CH_DUR, CH_EASE_SHEET, CH_SPRINGS, chSpring, chSpringAt, chSpringCurve } from '../lib/motion';
+import { CH_DUR, CH_EASE_OUT, CH_SPRINGS, chSpring, chSpringAt, chSpringCurve } from '../lib/motion';
 import { chThrownExit, rubberBand, takeSheetFling, useSheetDrag } from '../lib/sheet-drag';
 import { poppedByUA } from '../lib/ua-pop';
 import { PhoneNav } from './phone-nav-harness';
@@ -319,9 +319,10 @@ describe('CH-1611 sheet physics', () => {
       render(<Harness />);
       fireEvent.click(screen.getByRole('button', { name: 'Close' }));
       expect(exits).toHaveLength(2);
-      // Closed from rest it leaves on the release beat, 280ms, on the sheet curve it rose on over 520ms (MAC-19, S3.2,
-      // motion spec 15 Nov 3.4); the throw's exit is quicker than the spring from rest would have been.
-      expect(exits[1]).toMatchObject({ duration: CH_DUR.release * 1000, easing: `cubic-bezier(${CH_EASE_SHEET.join(', ')})` });
+      // Closed from rest it leaves on the release beat, 280ms, quicker than its 520ms rise (MAC-19, S3.2, motion spec
+      // 15 Nov 3.4), on ease-out, the curve things leaving ride (motion audit 2026-12-03: the two curves; it had kept the
+      // rise's iOS curve); the throw's exit is quicker than the spring from rest would have been.
+      expect(exits[1]).toMatchObject({ duration: CH_DUR.release * 1000, easing: `cubic-bezier(${CH_EASE_OUT.join(', ')})` });
       expect(exits[0]!.duration).toBeLessThan(chThrownExit(0, 400).ms);
     } finally {
       window.matchMedia = real;

@@ -111,7 +111,6 @@ export function PhoneDock({ round, pathname }: { round: ChRoundInProgress | null
             className="ch-resume__link"
             data-ch-code="CH-1821"
             aria-label={`Resume round, ${resumeRoundLabel(round)}`}
-            onClick={() => haptic('press')}
           >
             <span className="ch-resume__ic" aria-hidden="true">
               <Icon icon={Flag} size={15} />
@@ -131,10 +130,8 @@ export function PhoneDock({ round, pathname }: { round: ChRoundInProgress | null
               className="ch-resume__x"
               data-ch-code="CH-1823"
               aria-label={`Discard round, ${resumeRoundLabel(round)}`}
-              onClick={() => {
-                haptic('press');
-                setDiscardOpen(true);
-              }}
+              // Silent: it only asks (the haptic map, motion audit 2026-12-03, B7); the confirmed discard is what marks.
+              onClick={() => setDiscardOpen(true)}
             >
               <Icon icon={X} size={16} />
             </button>
@@ -182,7 +179,8 @@ function DiscardRoundModal({ round, playerId, open, onClose }: { round: ChRoundI
             router.refresh();
             return;
           }
-          haptic('success');
+          // A confirmed destructive action: the warning (the haptic map), not success.
+          haptic('warning');
           onClose();
           router.refresh();
         }}
