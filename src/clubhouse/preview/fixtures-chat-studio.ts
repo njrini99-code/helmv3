@@ -4,7 +4,7 @@
  * through the thread's own data layer and `fromEvidence`, the composition goes through `fromBlock`, so what the gallery
  * shows is what a real answer draws. Nothing here reaches a server.
  */
-import type { ToolEnvelope } from '@/lib/coachhelm/v3/chat/provenance';
+import type { Measurement, MeasurementSeries, ToolEnvelope } from '@/lib/coachhelm/v3/chat/provenance';
 import type { ResolvedBlock } from '@/lib/coachhelm/v3/chat/visuals/composition';
 import type { StudioKindName } from '@/lib/coachhelm/v3/chat/visuals/studio-kinds';
 import { evidenceBlocks, type AskEvidence, type AskTeamTable } from '../data/coachhelm-chat-thread';
@@ -189,7 +189,74 @@ export const STUDIO_SPECIMENS: readonly StudioSpecimen[] = [
   { id: 'unknown', kind: 'table', title: 'A kind this build does not know', read: 'r16', note: 'A newer engine sent “heat_map”. It is drawn as a table from its rows, never as nothing.', part: { kind: 'heat_map', data: { cells: [{ zone: 'Front left', shots: 14, average_feet_left: 21 }, { zone: 'Front right', shots: 9, average_feet_left: 17 }, { zone: 'Back', shots: 6, average_feet_left: 28 }] } } },
 ];
 
+/* ---------------------------------------------------------------- edge cases, through the composition's own adapter
+   The chart lab (2026-12-03): every block kind the model can compose, drawn through `fromBlock` from measurements shaped as
+   the reads emit them, in the states a real answer reaches: one round, a long run, all below zero, a long name, a band with
+   no figure. Synthetic players and figures only. */
+
+const LAB_WIN = { window_start: '2026-09-01', window_end: '2026-11-20', as_of: '2026-11-21T12:00:00.000Z' };
+const labWho = (id: string, label: string) => ({ kind: 'player' as const, id, label });
+function labM(metric_id: string, metric_label: string, entity: { kind: 'player' | 'team'; id: string; label: string }, value: number | null, over: Partial<Measurement> = {}): Measurement {
+  return { metric_id, metric_label, unit: 'strokes', value, entity, ...LAB_WIN, sample_size: 8, sample_unit: 'rounds', coverage: 'complete', coverage_note: null, source: 'stats cache', method: 'sg v1', denominator: null, benchmark: null, direction: 'higher_better', ...over };
+}
+function labS(metric_id: string, metric_label: string, points: MeasurementSeries['points'], over: Partial<MeasurementSeries> = {}): MeasurementSeries {
+  return { metric_id, metric_label, unit: 'score', entity: labWho('p-jonah', 'Jonah Okafor'), points, ...LAB_WIN, coverage: 'complete', coverage_note: null, source: 'rounds', method: 'score_to_par', benchmark: null, direction: 'lower_better', ...over };
+}
+const day = (i: number) => new Date(Date.UTC(2026, 8, 2 + i * 3)).toISOString().slice(0, 10);
+const labBlock = (id: string, title: string, block: ResolvedBlock, several = false, note?: string): StudioSpecimen => {
+  const part = fromBlock(block, several);
+  return { id, kind: part.kind, title, read: 'lab', part, note };
+};
+const LONG = 'Marcus Delacroix-Whitmore';
+const RANK_PLAYERS = TWELVE.slice(0, 7).map((label, i) => labWho(CAP_ROSTER[i]?.id ?? `p-${i}`, label));
+const RANK_SG = [0.84, 0.41, 0.12, 0.0, -0.36, -0.92, -1.48];
+
+export const STUDIO_LAB: readonly StudioSpecimen[] = [
+  labBlock('lab_headline', 'Headline: one figure', { type: 'headline', label: 'Largest loss, approach', measurement: labM('sg_approach', 'Strokes gained: approach', labWho('p-jonah', 'Jonah Okafor'), -0.92, { comparisons: undefined }) }),
+  labBlock('lab_kpis', 'KPI tiles: four from one read', {
+    type: 'kpis',
+    measurements: [
+      labM('scoring_avg', 'Scoring average', labWho('p-jonah', 'Jonah Okafor'), 73.4, { unit: 'score', direction: 'lower_better' }),
+      labM('sg_total', 'Strokes gained: total', labWho('p-jonah', 'Jonah Okafor'), -0.42),
+      labM('gir_pct', 'Greens in regulation', labWho('p-jonah', 'Jonah Okafor'), 61, { unit: 'percent', sample_size: 144, sample_unit: 'holes' }),
+      labM('putts_per_round', 'Putts per round', labWho('p-jonah', 'Jonah Okafor'), 31.8, { unit: 'count', direction: 'lower_better' }),
+    ],
+  }),
+  labBlock('lab_trend', 'Trend: score to par, ten rounds', { type: 'trend', reference: 'average', series: labS('scoring_average_vs_par', 'Score to par', [3, 5, 2, 4, 6, 1, 3, 0, 2, -1].map((v, i) => ({ at: day(i), value: v, bucket: null, sample_size: 1 }))) }),
+  labBlock('lab_trend_one', 'Trend: one round only', { type: 'trend', reference: 'average', series: labS('scoring_average_vs_par', 'Score to par', [{ at: day(0), value: 2, bucket: null, sample_size: 1 }]) }),
+  labBlock('lab_trend_long', 'Trend: a 30-round run of a rate', {
+    type: 'trend',
+    reference: 'benchmark',
+    series: labS('gir_pct', 'Greens in regulation', Array.from({ length: 30 }, (_, i) => ({ at: day(i), value: Math.round(52 + 9 * Math.sin(i / 3) + i * 0.4), bucket: null, sample_size: 18 })), { unit: 'percent', direction: 'higher_better', benchmark: { source: 'Division I average', value: 58, version: 'lab', omitted_for_cohort: false } as MeasurementSeries['benchmark'] }),
+  }),
+  labBlock('lab_bands', 'Bars: make rate by distance band, one highlighted', {
+    type: 'bands',
+    highlight: '4 to 8 ft',
+    series: labS('make_rate', 'Make rate by distance', [['Inside 4 ft', 94, 48], ['4 to 8 ft', 46, 37], ['8 to 15 ft', 22, 31], ['15 to 25 ft', 9, 34], ['Outside 25 ft', 3, 29]].map(([b, v, n]) => ({ at: '2026-11-20', value: v as number, bucket: b as string, sample_size: n as number })), { unit: 'percent', direction: 'higher_better', source: 'shots', method: 'putt make rate' }),
+  }),
+  labBlock('lab_ranking', 'Bars: players ranked on strokes gained, either side of zero', { type: 'ranking', order: 'best_first', highlight: null, measurements: RANK_PLAYERS.map((p, i) => labM('sg_total', 'Strokes gained: total', p, RANK_SG[i]!)) }, false),
+  labBlock('lab_ranking_rate', 'Bars: players ranked on a rate, a long name', { type: 'ranking', order: 'best_first', highlight: CAP_ROSTER[2]?.id ?? null, measurements: [...RANK_PLAYERS.slice(0, 4), labWho('p-long', LONG)].map((p, i) => labM('gir_pct', 'Greens in regulation', p, [68, 64, 61, 55, 49][i]!, { unit: 'percent', sample_size: 90 + i * 18, sample_unit: 'holes' })) }),
+  labBlock('lab_split', 'Split: strokes gained, tee to green', { type: 'split', measurements: (['sg_tee:off the tee:0.24', 'sg_approach:approach:-0.92', 'sg_around_green:around the green:0.08', 'sg_putting:putting:-0.31'] as const).map((s) => { const [id, label, v] = s.split(':'); return labM(id!, `Strokes gained: ${label}`, labWho('p-jonah', 'Jonah Okafor'), Number(v)); }) }),
+  labBlock('lab_split_negative', 'Split: every part below zero, total included', { type: 'split', measurements: (['sg_tee:off the tee:-0.41', 'sg_approach:approach:-1.36', 'sg_around_green:around the green:-0.22', 'sg_putting:putting:-0.58', 'sg_total:total:-2.57'] as const).map((s) => { const [id, label, v] = s.split(':'); return labM(id!, `Strokes gained: ${label}`, labWho('p-long', LONG), Number(v)); }) }, true),
+  labBlock('lab_compare_two', 'Compare: two players, five measures', {
+    type: 'compare',
+    measurements: [labWho('p-jonah', 'Jonah Okafor'), labWho('p-long', LONG)].flatMap((p, pi) => [
+      labM('sg_total', 'Strokes gained: total', p, [-0.42, 0.31][pi]!),
+      labM('sg_putting', 'Strokes gained: putting', p, [-0.81, 0.12][pi]!),
+      labM('scoring_avg', 'Scoring average', p, [73.4, 71.9][pi]!, { unit: 'score', direction: 'lower_better' }),
+      labM('gir_pct', 'Greens in regulation', p, [61, 66][pi]!, { unit: 'percent' }),
+      labM('putts_per_round', 'Putts per round', p, pi === 1 ? null : 31.8, { unit: 'count', direction: 'lower_better' }),
+    ]),
+  }),
+  labBlock('lab_putts', 'Putt profile: one band with no attempts', { type: 'putt_profile', buckets: [{ id: 'a', label: 'Inside 4 feet', attempts: 41, made: 39, rate: 95, season_rate: 96 }, { id: 'b', label: '4 to 8 feet', attempts: 34, made: 16, rate: 47, season_rate: 58 }, { id: 'c', label: '8 to 15 feet', attempts: 28, made: 6, rate: 21, season_rate: 24 }, { id: 'd', label: '15 to 25 feet', attempts: 0, made: 0, rate: null, season_rate: 11 }, { id: 'e', label: 'Outside 25 feet', attempts: 37, made: 2, rate: 5, season_rate: 6 }] }),
+  labBlock('lab_season_one', 'Season against season: no last season', { type: 'season_compare', metric: 'Scoring average to par', this_season: { mean: 2.1, lo: 0.4, hi: 3.8, n: 9 }, last_season: null, method: 'Full rounds that count, practice left out.' }),
+  labBlock('lab_strip_nine', 'Hole strip: nine holes, one with no score', { type: 'hole_strip', holes: PAR.slice(0, 9).map((par, i) => ({ hole_number: i + 1, to_par: i === 4 ? null : SHOT[i]! - par + (i === 2 ? 1 : 0) })) }),
+  labBlock('lab_miss_sparse', 'Miss pattern: three directions only', { type: 'miss_pattern', total: 9, no_direction: 0, inside_15: 3, inside_25: 6, wedges: [{ direction: 'right', count: 5, avg_left_ft: 22 }, { direction: 'short', count: 3, avg_left_ft: 18 }, { direction: 'long_left', count: 1, avg_left_ft: null }, ...['long', 'long_right', 'short_right', 'short_left', 'left'].map((direction) => ({ direction, count: 0, avg_left_ft: null }))] }),
+  make('lab_table_many', 'table', 'Table: twelve rows, a long cell', 'lab', { table: { caption: 'Every player, putts per round this fall', columns: ['Player', 'Rounds', 'Putts per round', 'Make rate, 4 to 8 feet'], rows: TWELVE.map((name, i) => [name, String(4 + (i % 6)), formatFixed(29.1 + i * 0.31, 1), i === 5 ? '—' : `${62 - i * 3}%`]) } }),
+  make('lab_table_empty', 'table', 'Table: nothing in it', 'lab', { table: { caption: 'Open tasks, by player', columns: ['Player', 'Task', 'Due'], rows: [] } }),
+];
+
 /** The composition fixture's blocks, each through `fromBlock`: what a model-designed visual draws when its blocks go to the studio. */
 export const STUDIO_COMPOSED: ReadonlyArray<{ type: ResolvedBlock['type']; part: { kind: string; data: unknown } }> = (ASK_COMPOSITION.blocks as ResolvedBlock[]).map((b) => ({ type: b.type, part: fromBlock(b) }));
 
-export const studioSpecimen = (id: string | null | undefined): StudioSpecimen | undefined => STUDIO_SPECIMENS.find((s) => s.id === id);
+export const studioSpecimen = (id: string | null | undefined): StudioSpecimen | undefined => STUDIO_SPECIMENS.find((s) => s.id === id) ?? STUDIO_LAB.find((s) => s.id === id);

@@ -211,8 +211,10 @@ describe('evidenceBlocks: the shape decides the drawing, and nothing is dropped'
     expect(b?.kind).toBe('bars');
     if (b?.kind !== 'bars') return;
     expect(b.rows.map((r) => [r.label, r.display, r.of, r.tone])).toEqual([
-      ['Uphill', '76%', 'of 51', 'good'],
-      ['Level', '81%', 'of 44', 'good'],
+      // The chart redesign (2026-12-03): green is a gain against something, and a plain rate is none; only the flagged weak side
+      // is inked, amber. The others are plain ink.
+      ['Uphill', '76%', 'of 51', 'neutral'],
+      ['Level', '81%', 'of 44', 'neutral'],
       ['Downhill', '58%', 'of 31', 'loss'],
     ]);
     expect(b.table.columns).toEqual(['Range', 'Rate', 'Sample']);

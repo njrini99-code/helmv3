@@ -115,6 +115,11 @@ export interface UseCoachHelmChatResult {
    * Nothing is sent, and it does nothing once a question in the new chat is on its way. Optional in the type as `revise` is.
    */
   restore?: (snapshot: { conversationId: string | null; messages: ChatUIMessage[] }) => void;
+  /**
+   * Older messages of the open thread, read a page at a time (R8, audit 2026-12-02: a long chat opens at its newest page). They go
+   * above what is shown; nothing is sent. Does nothing while an answer is on its way. Optional in the type as `restore` is.
+   */
+  prependEarlier?: (messages: ChatUIMessage[]) => void;
 
   /**
    * Answer a waiting card. The argument is the card's approval id
@@ -405,10 +410,26 @@ export function useCoachHelmChat(options: UseCoachHelmChatOptions = {}): UseCoac
       void run({ kind: 'decision', ...decision });
       return;
     }
-    const question = lastQuestion.current;
-    if (!question) return;
+    let question = lastQuestion.current;
+    let at = question ? thread.current.findIndex((m) => m.id === `user-${question!.key}`) : -1;
+    if (!question) {
+      // After a remount (S5, audit 2026-12-02 finding 4) nothing was sent in this life of the hook: the question is the stored
+      // thread's last one. Its own client_turn_id when the thread carries it (a failed turn never satisfies a key, so it is asked
+      // again, not replayed), else a new key.
+      for (let i = thread.current.length - 1; i >= 0; i--) {
+        const m = thread.current[i]!;
+        if (m.role !== 'user') continue;
+        const text = (m.parts ?? []).map((p) => (p.type === 'text' ? p.text : '')).join('').trim();
+        if (!text) break;
+        const stored = (m.metadata as { client_turn_id?: unknown } | undefined)?.client_turn_id;
+        question = { text, key: typeof stored === 'string' && stored ? stored : newKey() };
+        at = i;
+        break;
+      }
+      if (!question) return;
+      lastQuestion.current = question;
+    }
     // Whatever the failed attempt drew after the question is replaced by the new answer.
-    const at = thread.current.findIndex((m) => m.id === `user-${question.key}`);
     if (at !== -1) thread.current = thread.current.slice(0, at + 1);
     setMessages(thread.current);
     void run({ kind: 'message', ...question });
@@ -523,6 +544,13 @@ export function useCoachHelmChat(options: UseCoachHelmChatOptions = {}): UseCoac
   const approve = React.useCallback((approvalId: string) => decide(approvalId, true), [decide]);
   const deny = React.useCallback((approvalId: string) => decide(approvalId, false), [decide]);
 
+  const prependEarlier = React.useCallback((earlier: ChatUIMessage[]) => {
+    if (inFlight.current || earlier.length === 0) return;
+    const have = new Set(thread.current.map((m) => m.id));
+    thread.current = [...earlier.filter((m) => !have.has(m.id)), ...thread.current];
+    setMessages(thread.current);
+  }, []);
+
   const busy = status === 'submitted' || status === 'streaming';
   // The last answer's, and only while it is the last thing in the thread and nothing is being asked.
   const last = messages[messages.length - 1];
@@ -541,6 +569,7 @@ export function useCoachHelmChat(options: UseCoachHelmChatOptions = {}): UseCoac
     send,
     stop,
     retry,
+    prependEarlier,
     newConversation,
     restore,
     approve,

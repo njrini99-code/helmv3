@@ -1,7 +1,6 @@
 'use client';
 
-import { ArrowUpRight, Calculator, SearchX, StickyNote, X } from 'lucide-react';
-import { IconButton } from '../../../../ui/Button';
+import { ArrowUpRight, Calculator, SearchX, StickyNote } from 'lucide-react';
 import { Icon } from '../../../../ui/Icon';
 import { pluralWord } from '../../../../lib/plural';
 import { count } from './facts';
@@ -43,20 +42,26 @@ export interface CoachNote {
 }
 
 /**
- * C: a standing note, saved at once with no Confirm. So the proof and the undo are the same small thing: the chip says
- * what was kept, who can see it, and carries the key that removes it.
+ * C: a standing note, saved at once with no Confirm (decision C5, audit 2026-12-02 finding 11). So the proof and the undo are
+ * the same small thing: one line that says what was kept ("Saved a note: Cole works on lag putting"), who can see it, and
+ * Undo, which removes it. Undone, the line says so and keeps the words struck through.
  */
-export function CoachNoteChip({ note, onRemove }: { note: CoachNote; /** Absent: the chip is a record only (a removed note, or a restored thread whose note is gone). */ onRemove?: (noteId: string) => void }) {
+export function CoachNoteChip({ note, onRemove, busy = false }: { note: CoachNote; /** Absent: the chip is a record only (a removed note, or a restored thread whose note is gone). */ onRemove?: (noteId: string) => void; /** Undo is on its way. */ busy?: boolean }) {
   const saved = note.op === 'saved';
   return (
     <div className="ch-akc-noted" data-op={note.op} role="status">
       <Icon icon={StickyNote} size={16} />
       <span className="ch-akc-noted__tx">
-        <b>{saved ? 'Noted' : 'Removed'}</b>
-        <span>{note.text}</span>
-        {saved && <small>Only you. Players never see notes.</small>}
+        <span className="ch-akc-noted__line">
+          <b>{saved ? 'Saved a note:' : 'Note removed:'}</b> <span className="ch-akc-noted__text">{note.text}</span>
+        </span>
+        {saved && <small>Only you can see your notes. Players never do.</small>}
       </span>
-      {saved && onRemove && <IconButton data-ctl="CTL-P013-043" icon={X} label={`Remove the note: ${note.text}`} size="sm" variant="ghost" onClick={() => onRemove(note.note_id)} />}
+      {saved && onRemove && (
+        <button data-ctl="CTL-P013-043" type="button" className="ch-akc-noted__undo" aria-label={`Undo: remove the note “${note.text}”`} aria-disabled={busy || undefined} data-ch-press="" onClick={() => !busy && onRemove(note.note_id)}>
+          Undo
+        </button>
+      )}
     </div>
   );
 }

@@ -73,10 +73,10 @@ vi.mock('../coachhelm-player', () => ({ coachDiveCore: dive.coach, loadCoachPlay
 vi.mock('../coachhelm-standing', () => ({ loadPlayerStanding: vi.fn(async () => ({ status: 'failed' })), readStandingRows: vi.fn(async () => ({ ok: true, rows: [] })) }));
 vi.mock('../season', async (orig) => ({ ...(await orig<typeof import('../season')>()), loadTeamZone: vi.fn(async () => 'America/New_York') }));
 
-import { roundsToGo } from '../coachhelm';
+import { loadProposals, playerTeam, roundsToGo, topInsights } from '../coachhelm';
 import { loadCoachPlayerStanding } from '../coachhelm-player';
 import { loadPlayerStanding, readStandingRows } from '../coachhelm-standing';
-import { loadCoachPlayerFile, loadFileField, loadFileIntent, loadFilePlan, loadPlayerYourWeek } from '../coachhelm-file';
+import { loadCoachPlayerFile, loadFileRoster, loadFileField, loadFileIntent, loadFilePlan, loadPlayerYourWeek } from '../coachhelm-file';
 import type { ChCoachPlayerScope } from '../coachhelm-player';
 import { sgPolicy } from '../stats-sg-mix';
 
@@ -128,7 +128,7 @@ describe('loadFileIntent (W-LNS-9)', () => {
 
 describe('loadFilePlan (W-LNS-1, W-LNS-5)', () => {
   const focus = { id: 'f1', title: 'Approach', status: 'active', created_at: '2026-10-01T12:00:00Z', started_at: '2026-10-02T12:00:00Z', updated_at: null, from_insight_id: 'ins-1', drill_ids: null };
-  const goal = (over: Partial<Goal>) => ({ id: 'g', title: 'g', player_id: 'p1', creator_role: 'coach', shared_with_coach: false, baseline_value: 1, target_value: 2, snapshots: [], origin_insight_id: null, ...over }) as Goal;
+  const goal = (over: Partial<Goal>) => ({ id: 'g', title: 'g', player_id: 'p1', team_id: 'team-1', creator_role: 'coach', shared_with_coach: false, baseline_value: 1, target_value: 2, snapshots: [], origin_insight_id: null, ...over }) as Goal;
 
   it('Shown reads the player feed only, at or after the focus was made', async () => {
     db.tables.golf_player_focus_areas = { data: [focus], error: null };
@@ -152,6 +152,14 @@ describe('loadFilePlan (W-LNS-1, W-LNS-5)', () => {
     const plan = await loadFilePlan(scope, 'America/New_York');
     expect(plan?.goal).toBeNull();
     expect(JSON.stringify(plan)).not.toContain('private-goal');
+  });
+
+  it('another team\'s goal never reaches this team\'s coach, even when a coach set it', async () => {
+    db.tables.golf_player_focus_areas = { data: [focus], error: null };
+    goals.active.mockResolvedValue([goal({ title: 'other-team-goal', team_id: 'team-2' }), goal({ title: 'other-team-shared', team_id: 'team-2', creator_role: 'player', shared_with_coach: true })]);
+    const plan = await loadFilePlan(scope, 'America/New_York');
+    expect(plan?.goal).toBeNull();
+    expect(JSON.stringify(plan)).not.toContain('other-team');
   });
 
   it('a shared player goal and a coach goal do, and the goal made from this read wins', async () => {
@@ -427,5 +435,52 @@ describe('Your week reads only real, current data', () => {
     const { load } = await loadPlayerYourWeek({ playerId: 'p1' });
     if (load.status !== 'ready') throw new Error(`expected ready, got ${load.status}`);
     expect(load.data.failed.field).toBe(true);
+  });
+});
+
+describe('audit sweep 2026-12-02: a failed read is not an empty answer', () => {
+  it('a player whose team could not be read gets proposals that say they did not load, not "none"', async () => {
+    db.tables.golf_rounds = { data: [], error: null };
+    db.tables.golf_player_focus_areas = { data: [], error: null };
+    vi.mocked(loadProposals).mockClear();
+    vi.mocked(playerTeam).mockResolvedValueOnce({ teamId: null, tour: null, error: true, tourError: false } as never);
+    const { load } = await loadPlayerYourWeek({ playerId: 'p1' });
+    if (load.status !== 'ready') throw new Error(`expected ready, got ${load.status}`);
+    expect(load.data.proposals).toEqual({ list: [], error: true });
+    expect(loadProposals).not.toHaveBeenCalled();
+  });
+
+  it('the file rail marks a row whose top read did not load, and leaves rows alone when it did (S8)', async () => {
+    db.tables.golf_team_members = { data: [{ player_id: 'p1', player: { id: 'p1', first_name: 'Eli', last_name: 'Stone', graduation_year: 2028 } }], error: null };
+    vi.mocked(topInsights).mockImplementationOnce(async (_ids: string[], opts?: { onFail?: () => void }) => {
+      opts?.onFail?.();
+      return new Map();
+    });
+    expect((await loadFileRoster(scope))?.[0]?.readFailed).toBe(true);
+    expect((await loadFileRoster(scope))?.[0]?.readFailed).toBeUndefined();
+  });
+
+  it('a dismissed-reads read that failed is said, not an empty Undo list (S8)', async () => {
+    db.tables.golf_coach_player_intent = { data: null, error: null };
+    db.tables.golf_player_focus_areas = { data: [], error: null };
+    db.tables.golf_coach_insights = { data: null, error: { message: 'down' } };
+    db.tables.golf_rounds = { data: [], error: null };
+    const load = await loadCoachPlayerFile({ scope });
+    if (load.status !== 'ready') throw new Error(`expected ready, got ${load.status}`);
+    expect(load.data.failed.dismissed).toBe(true);
+    expect(load.data.cards.dismissed).toEqual([]);
+  });
+
+  it('the file rail keeps a member whose player row could not be read, under a neutral name', async () => {
+    db.tables.golf_team_members = {
+      data: [
+        { player_id: 'p1', player: { id: 'p1', first_name: 'Eli', last_name: 'Stone', graduation_year: 2028 } },
+        { player_id: 'p2', player: null },
+      ],
+      error: null,
+    };
+    const rail = await loadFileRoster(scope);
+    expect(rail?.map((r) => r.id).sort()).toEqual(['p1', 'p2']);
+    expect(rail?.find((r) => r.id === 'p2')).toMatchObject({ name: 'Player', first: 'Player' });
   });
 });

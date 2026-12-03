@@ -1,11 +1,14 @@
 import 'server-only';
 import { readsOnForTeam } from './coachhelm-analyst-read';
+import { loadCoachHelmGate, LOOKUP_FAILED, type CoachHelmGate } from './coachhelm-gate';
+
+export { loadCoachHelmGate, type CoachHelmGate };
 import { isHiddenForReads } from './coachhelm-analyst-read-shape';
 import { createClient } from '@/lib/supabase/server';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { getInsightsForPlayer, getTopInsightsForPlayers, type EvidenceInsight } from '@/app/golf/actions/insight-delivery';
 import { collapseParScoring, dedupeBySubject, mapRowToRankable, type RankableEvidenceInsight, type RawInsightRowForRanking } from '@/app/golf/actions/insight-delivery-ranking';
-import { isCoachHelmEnabledForCoach, isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/v2/gate';
+import { isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/v2/gate';
 import { getCoachChatContext, getCoachProgramPulse } from '@/lib/coachhelm/v3/chat/request-cache';
 import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
 import { isCountableRound } from '@/lib/golf/round-countable';
@@ -337,7 +340,6 @@ async function coachUserIds(supabase: Supabase, coachIds: string[]): Promise<Map
 }
 
 /** The disabled gate names why; a failed lookup is a failed read, not "off". */
-const LOOKUP_FAILED = /lookup failed/i;
 
 /**
  * Whether CoachHelm is on for this player, for the board and for the Standing and Deep dive views alike
@@ -430,6 +432,7 @@ export async function loadPlayerCoachHelm(input: { playerId: string }): Promise<
   const now = new Date().toISOString();
   const viewer = { role: 'player' } as const;
   const shaped = shapeReadsLifecycle(drawn, flags.recheck, viewer, now);
+  const readFailed = { verdicts: false, corrections: false };
   const [drills, proposals, assigned, newest, focus, corrections] = await Promise.all([
     drillTextByInsight(supabase, drawn),
     proposalsOf(feed),
@@ -442,9 +445,12 @@ export async function loadPlayerCoachHelm(input: { playerId: string }): Promise<
       supabase,
       shaped.kept.map((i) => i.id),
       flags.verdicts,
+      () => {
+        readFailed.verdicts = true;
+      },
     ),
     // The player's own Not this / Good read on their reads (coachhelm_corrections_v1; null with it off or the table missing).
-    readCorrections(supabase, { role: 'player', teamIds: team.teamId ? [team.teamId] : [], reads: shaped.kept.map((i) => ({ id: i.id, playerId: input.playerId })) }),
+    readCorrections(supabase, { role: 'player', teamIds: team.teamId ? [team.teamId] : [], reads: shaped.kept.map((i) => ({ id: i.id, playerId: input.playerId })), onFail: () => { readFailed.corrections = true; } }),
   ]);
   const newestRound = newest.days.get(input.playerId) ?? null;
   const list = shaped.kept.map((i) =>
@@ -458,34 +464,10 @@ export async function loadPlayerCoachHelm(input: { playerId: string }): Promise<
     }),
   );
   // A read beside the cards that failed leaves them drawn without it, and the board says so (never "not assigned", "not out of date").
-  const missing = boardMissing({ drills: drills.error, assigned: assigned.error, newest: newest.error, tour: team.error || team.tourError });
+  const missing = boardMissing({ drills: drills.error, assigned: assigned.error, newest: newest.error, tour: team.error || team.tourError, verdicts: readFailed.verdicts, corrections: readFailed.corrections });
   const board = partitionInsights(list);
   const shown = [board.focus, ...board.also, ...board.working].flatMap((i) => (i ? [i.id] : []));
   return done({ off: null, proposals, insights: { list, error: false }, rounds: null, ...(missing ? { missing } : {}), ...(shaped.cleared.length > 0 ? { cleared: shaped.cleared } : {}), ...plan }, shown);
-}
-
-/**
- * Whether CoachHelm is on for this coach, for the board and for Ask alike (`isCoachHelmEnabledForCoach`: the global switch, the
- * coach's own and the team's). A lookup that failed is `failed`, never "off": the page says it did not load.
- */
-export type CoachHelmGate = { status: 'on' } | { status: 'off'; off: NonNullable<ChCoachHelmData['off']> } | { status: 'failed' };
-
-export async function loadCoachHelmGate(coachId: string): Promise<CoachHelmGate> {
-  let gate;
-  try {
-    gate = await isCoachHelmEnabledForCoach(coachId);
-  } catch (err) {
-    log('gate', err);
-    return { status: 'failed' };
-  }
-  if (gate.effectivelyEnabled) return { status: 'on' };
-  if (gate.disabledBy === null && gate.disabledReason && LOOKUP_FAILED.test(gate.disabledReason)) {
-    log('gate', gate.disabledReason);
-    return { status: 'failed' };
-  }
-  const by = gate.disabledBy === 'user' || gate.disabledBy === 'team' ? gate.disabledBy : 'global';
-  const reason = by !== 'global' && gate.disabledReason && !/^Disabled by (user|team)$/.test(gate.disabledReason) ? gate.disabledReason : null;
-  return { status: 'off', off: { by, reason } };
 }
 
 /** The coach's board with nothing on it; `off` is set when CoachHelm is off for them, which reads nothing else. */
@@ -506,7 +488,7 @@ export async function loadCoachCoachHelm(input: { coachId: string; teamId: strin
   const supabase = await createClient();
   const none = emptyCoachHelm();
 
-  const gate = await loadCoachHelmGate(input.coachId);
+  const gate = await loadCoachHelmGate(input.coachId, input.teamId);
   // The pulse is the program's, not the gate's: it still reads, so the board never says "nothing flagged" unread.
   if (gate.status === 'failed') return { ...none, roster: { count: 0, error: true }, pulse: pulseLater() };
   if (gate.status === 'off') return emptyCoachHelm(gate.off);
@@ -588,14 +570,18 @@ export async function loadCoachCoachHelm(input: { coachId: string; teamId: strin
   // The engine's states on each player's one card, each behind its flag (surfaces A). The lifecycle shapes each player's visible
   // reads, so a Contradicted pair finds its other read and the Cleared ones are listed under the card.
   const now = new Date().toISOString();
+  const readFailed = { verdicts: false, corrections: false };
   const [focus, corrections] = await Promise.all([
     readFocusVerdicts(
       supabase,
       top.map((i) => i.id),
       flags.verdicts,
+      () => {
+        readFailed.verdicts = true;
+      },
     ),
     // The coach's chips on each player's card: their own team's players only (the route checked the staff row).
-    readCorrections(supabase, { role: 'coach', teamIds: [input.teamId], reads: top.map((i) => ({ id: i.id, playerId: i.player_id })) }),
+    readCorrections(supabase, { role: 'coach', teamIds: [input.teamId], reads: top.map((i) => ({ id: i.id, playerId: i.player_id })), onFail: () => { readFailed.corrections = true; } }),
   ]);
   // Open signals: a player's current findings. A strength, a card that states no finding and a read older than the player's
   // newest round are not signals, and a player whose top card is one of those has none (the old floor of one counted them).
@@ -627,7 +613,7 @@ export async function loadCoachCoachHelm(input: { coachId: string; teamId: strin
   }
   // A read beside the cards that failed leaves them drawn without it, and the board says so: never "not assigned", "not declined",
   // "not out of date" or "no Tour comparison", and with the focus status unknown it does not offer Assign.
-  const missing = boardMissing({ drills: drills.error, assigned: assigned.error, declined: declined.error, newest: newest.error, tour: tourResult.error });
+  const missing = boardMissing({ drills: drills.error, assigned: assigned.error, declined: declined.error, newest: newest.error, tour: tourResult.error, verdicts: readFailed.verdicts, corrections: readFailed.corrections });
   // A player all of whose reads were held back is listed as such, not as a player with no read yet.
   const allHeld = new Set(heldBack.filter((p) => !p.card).map((p) => p.id));
   const without = roster.filter((p) => !heads.get(p.id)?.[0] && !allHeld.has(p.id) && p.name !== NO_NAME);
@@ -704,13 +690,14 @@ export async function teamPatternsOf(supabase: Supabase, teamId: string, roster:
   }
 }
 
-export async function topInsights(ids: string[], opts?: { limit?: number; drawnLater?: (shown: Map<string, EvidenceInsight[]>) => Promise<readonly string[]> }): Promise<Map<string, EvidenceInsight[]>> {
+export async function topInsights(ids: string[], opts?: { limit?: number; drawnLater?: (shown: Map<string, EvidenceInsight[]>) => Promise<readonly string[]>; /** Called when the read failed (the answer is then an empty map), so a caller can say "did not load". */ onFail?: () => void }): Promise<Map<string, EvidenceInsight[]>> {
   try {
-    if (opts) return await getTopInsightsForPlayers(ids, opts);
+    if (opts) return await getTopInsightsForPlayers(ids, { limit: opts.limit, drawnLater: opts.drawnLater });
     // One insight per player: only the top of each row is drawn, so only it is counted as shown in the effectiveness ledger.
     return await getTopInsightsForPlayers(ids, { limit: 1 });
   } catch (err) {
     log('heads', err);
+    opts?.onFail?.();
     return new Map();
   }
 }

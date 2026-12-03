@@ -150,8 +150,9 @@ model to say "the Tour benchmark" and to name a tour only when a read named it.
    `get_season` is the season figure and that `get_rounds` averages include practice unless a type is given.
 3. **Team average, three ways** (already in `TOOLS.md:70`): Team Stats' pooled figure; a mean of per-player cache
    values; `golf_player_standing.team_avg` (lifetime, mean of players). The readers now return only the first; the
-   allowlist still exposes `golf_player_standing.team_avg` and `golf_player_stats_cache` to `query_team_data`. The
-   data map marks both tables as lifetime figures that must not be quoted as the team average or a window figure.
+   allowlist still exposes `golf_player_standing.team_avg` to `query_team_data`. The data map marks it as a lifetime
+   figure that must not be quoted as the team average or a window figure. `golf_player_stats_cache` and
+   `golf_round_stats_cache` were taken off the allowlist on 2026-12-02 (audit C1: not team-scoped, no `is_test` guard).
 4. **Scoring average, window or lifetime.** Stats: the window's counted 18-hole rounds, practice out. The stats
    cache (`golf_player_stats_cache.scoring_average`, `last_5_average`, `last_10_average`): every completed 18-hole
    round, practice included, implausible rounds included (dictionary notes; the countable-round migration

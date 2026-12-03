@@ -344,10 +344,14 @@ async function processPlayer(
     nowIso,
   });
 
+  let lostHere = 0;
   for (const patch of plan.patches) {
     const applied = await writePatch(supabase, patch, nowIso);
     if (applied) result.patches += 1;
-    else result.lost_cas += 1;
+    else {
+      result.lost_cas += 1;
+      lostHere += 1;
+    }
   }
   const t = result.totals;
   const c = plan.counts;
@@ -361,7 +365,12 @@ async function processPlayer(
   for (const [k, v] of Object.entries(c.archived)) t.archived[k] = (t.archived[k] ?? 0) + (v ?? 0);
 
   // State last: a failed patch above throws before the counter moves, so the
-  // checkpoint is re-evaluated tomorrow rather than lost.
+  // checkpoint is re-evaluated tomorrow rather than lost. A patch that lost its
+  // compare-and-set (the read changed under the job) does not throw, but it is the
+  // same case: moving the counter now would leave that read unrechecked until three
+  // more rounds, so the checkpoint stays open and runs again tomorrow (audit sweep
+  // 2026-12-02). The patches that did land are rewritten the same way then.
+  if (lostHere > 0) return;
   const next = decision.next;
   const { error: stateErr } = await supabase.from(STATE_TABLE).upsert(
     {

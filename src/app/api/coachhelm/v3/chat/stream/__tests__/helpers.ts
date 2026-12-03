@@ -26,6 +26,7 @@ export interface FakeDb {
 }
 
 const UNIQUE: Record<string, string[]> = {
+  golf_coachhelm_chat_conversations: ['id'],
   golf_coachhelm_chat_messages: ['conversation_id', 'role', 'client_turn_id'],
   golf_coachhelm_action_runs: ['coach_id', 'idempotency_key'],
 };
@@ -48,7 +49,7 @@ export function fakeDb(opts: { modelColumns?: boolean; holdColumn?: boolean; sur
 
   const from = (table: string) => {
     const filters: Filter[] = [];
-    let op: 'select' | 'insert' | 'update' | 'upsert' = 'select';
+    let op: 'select' | 'insert' | 'update' | 'upsert' | 'delete' = 'select';
     let payload: Row = {};
     let columns: string[] = [];
     let upsertOpts: { onConflict?: string; ignoreDuplicates?: boolean } = {};
@@ -87,6 +88,10 @@ export function fakeDb(opts: { modelColumns?: boolean; holdColumn?: boolean; sur
         return { data: [created], error: null };
       }
       const hit = match();
+      if (op === 'delete') {
+        for (const r of hit) rows.splice(rows.indexOf(r), 1);
+        return { data: hit, error: null };
+      }
       for (const r of hit) Object.assign(r, payload);
       return { data: hit, error: null };
     };
@@ -105,6 +110,10 @@ export function fakeDb(opts: { modelColumns?: boolean; holdColumn?: boolean; sur
       update(values: Row) {
         op = 'update';
         payload = { ...values };
+        return builder;
+      },
+      delete() {
+        op = 'delete';
         return builder;
       },
       upsert(values: Row, options: { onConflict?: string; ignoreDuplicates?: boolean } = {}) {
@@ -215,14 +224,19 @@ export interface ScriptedStep {
 
 export interface FakeModel extends ModelClient {
   requests: ModelRequest[];
+  /** The `timeoutMs` each call was given, in order. */
+  timeouts: Array<number | undefined>;
 }
 
 /** Each call takes the next step. Text blocks are streamed a few characters at a time, thinking never is. */
 export function fakeModel(steps: Array<ScriptedStep | ((request: ModelRequest) => ScriptedStep)>): FakeModel {
   const requests: ModelRequest[] = [];
+  const timeouts: Array<number | undefined> = [];
   return {
     requests,
-    stream(request, { signal }): ModelStream {
+    timeouts,
+    stream(request, { signal, timeoutMs }): ModelStream {
+      timeouts.push(timeoutMs);
       requests.push(JSON.parse(JSON.stringify(request)) as ModelRequest);
       const next = steps.shift();
       if (!next) throw new Error('the scripted model was called more times than the test scripted');

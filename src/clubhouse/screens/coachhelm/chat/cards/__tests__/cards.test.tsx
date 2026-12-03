@@ -183,9 +183,15 @@ describe('nothing reaches a card that the plan did not put there', () => {
   });
 
   it('says a private note is the coach’s alone, and a removed one has no key', () => {
-    render(<CoachNoteChip note={{ op: 'saved', note_id: 'n1', text: 'Qualifying is 54 holes.' }} onRemove={() => undefined} />);
-    expect(screen.getByText('Only you. Players never see notes.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Remove the note: Qualifying is 54 holes.' })).toBeTruthy();
+    // C5: "Saved a note: ..." and Undo, which removes it.
+    const removed: string[] = [];
+    render(<CoachNoteChip note={{ op: 'saved', note_id: 'n1', text: 'Qualifying is 54 holes.' }} onRemove={(id) => removed.push(id)} />);
+    expect(screen.getByRole('status').querySelector('.ch-akc-noted__line')?.textContent).toBe('Saved a note: Qualifying is 54 holes.');
+    expect(screen.getByText('Only you can see your notes. Players never do.')).toBeTruthy();
+    const undo = screen.getByRole('button', { name: 'Undo: remove the note “Qualifying is 54 holes.”' });
+    expect(undo.textContent).toBe('Undo');
+    undo.click();
+    expect(removed).toEqual(['n1']);
     cleanup();
     render(<CoachNoteChip note={{ op: 'removed', note_id: 'n1', text: 'Qualifying is 54 holes.' }} />);
     expect(screen.queryByRole('button')).toBeNull();

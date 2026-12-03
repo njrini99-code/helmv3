@@ -190,12 +190,16 @@ export interface ChBoardMissing {
   newest?: true;
   /** The Tour's values, or the team they come from: the cards have no Tour comparison, and a strength may read as a finding. */
   tour?: true;
+  /** The focus areas' verdicts: a card with a verdict is drawn without it, so a verdict that exists is not shown. */
+  verdicts?: true;
+  /** The coach's or player's own answers (Not this, Good read, Show later): the cards are drawn as unanswered, and a held read may be missing its hold. */
+  corrections?: true;
 }
 
 /** The part of a board's reads that failed, or `undefined` when none did (the shape of a board that loaded whole). */
-export function boardMissing(flags: { [K in keyof ChBoardMissing]: boolean }): ChBoardMissing | undefined {
+export function boardMissing(flags: { [K in keyof ChBoardMissing]: boolean } & { verdicts?: boolean; corrections?: boolean }): ChBoardMissing | undefined {
   const out: ChBoardMissing = {};
-  for (const k of ['drills', 'assigned', 'declined', 'newest', 'tour'] as const) if (flags[k]) out[k] = true;
+  for (const k of ['drills', 'assigned', 'declined', 'newest', 'tour', 'verdicts', 'corrections'] as const) if (flags[k]) out[k] = true;
   return Object.keys(out).length > 0 ? out : undefined;
 }
 

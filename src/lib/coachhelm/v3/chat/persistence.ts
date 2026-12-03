@@ -8,6 +8,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/lib/types/database';
+import { createHash } from 'node:crypto';
 import { fromUntyped } from '@/lib/supabase/untyped';
 import type {
   ChatConversation,
@@ -70,9 +71,21 @@ export const resetSurfaceColumnCheck = (): void => {
   surfaceMissingUntil = 0;
 };
 
-/** The coach's conversations, each with the surface it was started on (`ask`, `quick_chat`, `practice_helper`), or null where that is not recorded. */
+/** The most conversations one list returns. A coach's History is read newest first, so the oldest are the ones left off. */
+export const CONVERSATION_LIST_LIMIT = 200;
+
+/**
+ * The coach's conversations, each with the surface it was started on (`ask`, `quick_chat`, `practice_helper`), or null where that is not
+ * recorded. A chat the coach deleted (`archived_at` set: a soft delete, so Undo can bring it back) is not listed.
+ */
 export async function listConversations(sb: Sb): Promise<ChatConversation[]> {
-  const read = (columns: string) => fromUntyped(sb, 'golf_coachhelm_chat_conversations').select(columns).order('pinned', { ascending: false }).order('updated_at', { ascending: false });
+  const read = (columns: string) =>
+    fromUntyped(sb, 'golf_coachhelm_chat_conversations')
+      .select(columns)
+      .is('archived_at', null)
+      .order('pinned', { ascending: false })
+      .order('updated_at', { ascending: false })
+      .limit(CONVERSATION_LIST_LIMIT);
   if (askForSurface()) {
     const withSurface = await read(`${CONVERSATION_COLUMNS}, surface`);
     if (!withSurface.error) return ((withSurface.data ?? []) as unknown as ChatConversation[]).map((c) => ({ ...c, surface: c.surface ?? null }));
@@ -95,12 +108,38 @@ export async function getConversation(
   return (data as ChatConversation) ?? null;
 }
 
-export async function listMessages(sb: Sb, conversation_id: string): Promise<ChatMessage[]> {
-  const { data } = await fromUntyped(sb, 'golf_coachhelm_chat_messages')
-    .select(MESSAGE_COLUMNS)
-    .eq('conversation_id', conversation_id)
-    .order('created_at', { ascending: true });
-  return (data ?? []).map(rowToMessage);
+/** Messages in one page of a conversation (a turn is two: the question and its answer). */
+export const MESSAGE_PAGE_DEFAULT = 100;
+export const MESSAGE_PAGE_MAX = 200;
+
+export interface MessagePage {
+  /** Oldest first, as they are read. */
+  messages: ChatMessage[];
+  /** There are older messages than the first one returned. */
+  has_more: boolean;
+  /** Pass this as `before` to read the page of messages older than these. Null when there are none. */
+  next_before: string | null;
+}
+
+/**
+ * One page of a conversation: the newest `limit` messages (or the `limit` before `before`, a message's `created_at`), returned oldest first.
+ * It used to read the whole conversation, which PostgREST caps at 1,000 rows without saying so, from the OLDEST end: a long chat opened
+ * without its recent turns (audit 2026-12-02, finding 2). Reading newest first and reversing gets the right end however long the chat is.
+ */
+export async function listMessagesPage(sb: Sb, conversation_id: string, opts: { limit?: number; before?: string | null } = {}): Promise<MessagePage> {
+  const limit = Math.max(1, Math.min(opts.limit ?? MESSAGE_PAGE_DEFAULT, MESSAGE_PAGE_MAX));
+  let query = fromUntyped(sb, 'golf_coachhelm_chat_messages').select(MESSAGE_COLUMNS).eq('conversation_id', conversation_id);
+  if (opts.before) query = query.lt('created_at', opts.before);
+  const { data } = await query.order('created_at', { ascending: false }).limit(limit + 1);
+  const rows = data ?? [];
+  const has_more = rows.length > limit;
+  const messages = rows.slice(0, limit).map(rowToMessage).reverse();
+  return { messages, has_more, next_before: has_more ? (messages[0]?.created_at ?? null) : null };
+}
+
+/** The newest page of a conversation's messages (see `listMessagesPage`). Bounded: no caller can read a whole long conversation by accident. */
+export async function listMessages(sb: Sb, conversation_id: string, limit: number = MESSAGE_PAGE_DEFAULT): Promise<ChatMessage[]> {
+  return (await listMessagesPage(sb, conversation_id, { limit })).messages;
 }
 
 /**
@@ -158,11 +197,27 @@ export async function findAssistantTurn(
   return data ? rowToMessage(data) : null;
 }
 
+/**
+ * The conversation a NEW chat's first turn is made in, from the coach and the turn's own key: the same `client_turn_id` from the same coach always names the same chat (and another coach's cannot collide with it), so the
+ * primary key arbitrates two requests of one first turn (a retry that raced the original, a second tab): one creates it, the other finds it.
+ * A name-based UUID (sha-256, version 5 layout): opaque, and it names nobody.
+ */
+export function conversationIdForTurn(coachId: string, clientTurnId: string): string {
+  const b = createHash('sha256').update(`helm-coachhelm-chat-turn-v1:${coachId}:${clientTurnId}`).digest().subarray(0, 16);
+  b[6] = (b[6]! & 0x0f) | 0x50;
+  b[8] = (b[8]! & 0x3f) | 0x80;
+  const h = b.toString('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+/** True for Postgres's unique-violation: the row this write meant to make already exists. */
+export const isUniqueViolation = (err: unknown): boolean => typeof err === 'object' && err !== null && (err as { code?: unknown }).code === '23505';
+
 export async function createConversation(
   sb: Sb,
-  args: { coach_id: string; title?: string | null; surface?: 'ask' | 'quick_chat' | 'practice_helper' | null },
+  args: { id?: string; coach_id: string; title?: string | null; surface?: 'ask' | 'quick_chat' | 'practice_helper' | null },
 ): Promise<ChatConversation> {
-  const base = { coach_id: args.coach_id, title: args.title ?? null };
+  const base = { ...(args.id ? { id: args.id } : {}), coach_id: args.coach_id, title: args.title ?? null };
   const insert = (values: Record<string, unknown>) => fromUntyped(sb, 'golf_coachhelm_chat_conversations').insert(values as never).select(CONVERSATION_COLUMNS).single();
   const labelled = Boolean(args.surface) && askForSurface();
   let { data, error } = labelled ? await insert({ ...base, surface: args.surface }) : await insert(base);
@@ -173,8 +228,65 @@ export async function createConversation(
     stored = false;
     ({ data, error } = await insert(base));
   }
-  if (error) throw new Error(`createConversation: ${error.message}`);
+  if (error) throw Object.assign(new Error(`createConversation: ${error.message}`), { code: (error as { code?: string }).code });
   return { ...(data as unknown as ChatConversation), surface: stored ? (args.surface ?? null) : null };
+}
+
+/** What a coach may change about one of their chats. */
+export interface ConversationPatch {
+  title?: string;
+  /** True deletes the chat (soft: `archived_at` is set); false brings it back. */
+  archived?: boolean;
+  pinned?: boolean;
+}
+
+/**
+ * Change one of the coach's chats and return it as it now stands, or null when it is not theirs or does not exist. Row-level security
+ * (`chat_conversations_coach_only`: FOR ALL, the owning coach only) is the boundary; the `coach_id` filter is the second lock. A delete
+ * is soft: the messages stay, so Undo is `archived: false`. Deleting a chat that is already deleted keeps its original time.
+ */
+export async function patchConversation(sb: Sb, args: { conversation_id: string; coach_id: string; patch: ConversationPatch }): Promise<ChatConversation | null> {
+  const { patch } = args;
+  const values: Record<string, unknown> = {};
+  if (patch.title !== undefined) values.title = patch.title;
+  if (patch.pinned !== undefined) values.pinned = patch.pinned;
+  if (patch.archived === false) values.archived_at = null;
+  if (patch.archived === true) {
+    // Already deleted: nothing to change, and the first delete time stands.
+    const current = await getConversation(sb, args.conversation_id);
+    if (!current || current.coach_id !== args.coach_id) return null;
+    if (current.archived_at) return current;
+    values.archived_at = new Date().toISOString();
+  }
+  if (Object.keys(values).length === 0) {
+    const current = await getConversation(sb, args.conversation_id);
+    return current && current.coach_id === args.coach_id ? current : null;
+  }
+  const { data, error } = await fromUntyped(sb, 'golf_coachhelm_chat_conversations')
+    .update(values as never)
+    .eq('id', args.conversation_id)
+    .eq('coach_id', args.coach_id)
+    .select(CONVERSATION_COLUMNS)
+    .maybeSingle();
+  if (error) throw new Error(`patchConversation: ${error.message}`);
+  return (data as unknown as ChatConversation | null) ?? null;
+}
+
+/**
+ * Give a chat the title of its first answer. Only where the title is still the one the chat was created with (`from`): a coach who renamed
+ * it in the meantime keeps their name. Best effort; the title is a label.
+ */
+export async function retitleConversation(sb: Sb, args: { conversation_id: string; from: string; to: string }): Promise<void> {
+  if (args.to === args.from) return;
+  await fromUntyped(sb, 'golf_coachhelm_chat_conversations').update({ title: args.to } as never).eq('id', args.conversation_id).eq('title', args.from);
+}
+
+/** Remove a conversation that never got its first question stored, so History never lists an empty chat (audit finding 5). Best effort. */
+export async function discardEmptyConversation(sb: Sb, conversation_id: string): Promise<void> {
+  // Only a chat with nothing in it: a write that errored may still have landed, and its row is never taken away with the conversation.
+  const { data } = await fromUntyped(sb, 'golf_coachhelm_chat_messages').select('id').eq('conversation_id', conversation_id).limit(1);
+  if (data && data.length > 0) return;
+  await fromUntyped(sb, 'golf_coachhelm_chat_conversations').delete().eq('id', conversation_id);
 }
 
 export async function touchConversation(sb: Sb, conversation_id: string): Promise<void> {
@@ -245,6 +357,19 @@ export async function appendMessage(
  * Healthy in production at the time of writing: 125 messages across 55
  * conversations, zero duplicate (conversation_id, role, client_turn_id) groups.
  */
+/**
+ * Claim a turn by storing its question: one insert on the unique (conversation, role, `client_turn_id`) key, and `true` only for the request
+ * that made the row. A second request of the same turn finds the row there and gets `false`, so two sends of one question cannot both run
+ * (audit review 2026-12-02). The caller decides what a lost claim means (the first request is still working, or it died).
+ */
+export async function claimUserTurn(sb: Sb, args: { conversation_id: string; content: string; client_turn_id: string }): Promise<boolean> {
+  const { data, error } = await fromUntyped(sb, 'golf_coachhelm_chat_messages')
+    .upsert({ conversation_id: args.conversation_id, role: 'user', content: args.content, client_turn_id: args.client_turn_id }, { onConflict: 'conversation_id,role,client_turn_id', ignoreDuplicates: true })
+    .select('id');
+  if (error) throw new Error(`claimUserTurn: ${error.message}`);
+  return (data?.length ?? 0) > 0;
+}
+
 export async function upsertUserTurn(
   sb: Sb,
   args: { conversation_id: string; content: string; client_turn_id?: string | null },

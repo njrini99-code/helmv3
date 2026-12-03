@@ -19,6 +19,9 @@ import { HowYouPlay } from './HowYouPlay';
 import { KeepReading } from './KeepReading';
 import { plural, pluralWord } from '../../../lib/plural';
 
+/** Below this many rounds the ladder's bars are drawn hollow: a figure, but not one to lean on yet (the studio's under-5 rule). */
+const THIN_ROUNDS = 5;
+
 const LINE = 'Where you stand on every stat CoachHelm tracks, against the Tour and against your team, and how you play.';
 
 /**
@@ -232,7 +235,7 @@ function Hero({ s, voice = PLAYER_VOICE }: { s: ChStanding; voice?: ChViewVoice 
 }
 
 /** One part of the round: its strokes against the Tour on a bar either side of zero, and "Because" opening the reads behind it in place. */
-function LadderRow({ r, open, onToggle, readsFailed, voice }: { r: ChLadderRow; open: boolean; onToggle: () => void; readsFailed: boolean; voice: ChViewVoice }) {
+function LadderRow({ r, open, onToggle, readsFailed, voice, thin }: { r: ChLadderRow; open: boolean; onToggle: () => void; readsFailed: boolean; voice: ChViewVoice; thin: boolean }) {
   const id = `ch-hs-ld-${r.id}`;
   const canOpen = !readsFailed && r.causes.length > 0;
   return (
@@ -243,8 +246,9 @@ function LadderRow({ r, open, onToggle, readsFailed, voice }: { r: ChLadderRow; 
       </div>
       {r.strokes != null ? (
         // Strokes gained is signed, so the bar runs from a zero line at its centre: a gain to the right, a loss to the left
-        // (look-09: each card's chart fits what it shows). Its length is against the largest of the four.
-        <div className="ch-hs-ld__bar" aria-hidden="true">
+        // (look-09: each card's chart fits what it shows). Its length is against the largest of the four. No track behind it, the
+        // zero marked, and hollow while the page stands on fewer than 5 rounds (the yardage-book bars of Ask, audit 2026-12-02).
+        <div className="ch-hs-ld__bar" aria-hidden="true" data-hollow={thin ? '' : undefined}>
           <i style={r.sense === 'loss' ? { right: '50%', width: `${r.pct / 2}%` } : { left: '50%', width: `${r.pct / 2}%` }} />
         </div>
       ) : (
@@ -290,6 +294,7 @@ function LadderRow({ r, open, onToggle, readsFailed, voice }: { r: ChLadderRow; 
 function Ladder({ s, voice = PLAYER_VOICE }: { s: ChStanding; voice?: ChViewVoice }) {
   const [open, setOpen] = useState<string | null>(null);
   const tourName = s.tour === 'Tour' ? 'the Tour' : 'the LPGA Tour';
+  const thin = s.rounds != null && s.rounds < THIN_ROUNDS;
   return (
     // Drawn as a group of the page (its head over the rule, flush rows), so it reads as the first section, not another card.
     <section className="ch-hs-g ch-hs-ld" aria-labelledby="ch-hs-ld-t">
@@ -297,11 +302,14 @@ function Ladder({ s, voice = PLAYER_VOICE }: { s: ChStanding; voice?: ChViewVoic
         <div className="ch-hs-g__t">
           <h2 id="ch-hs-ld-t">Where strokes go</h2>
         </div>
-        <p>Strokes a round against {tourName}, from {voice.role === 'coach' ? `${voice.first}’s` : 'your'} strokes gained.</p>
+        <p>
+          Strokes a round against {tourName}, from {voice.role === 'coach' ? `${voice.first}’s` : 'your'} strokes gained.
+          {thin && ` Hollow bars stand on fewer than ${THIN_ROUNDS} rounds, so read them as a first look.`}
+        </p>
       </div>
       <ol className="ch-hs-rows">
         {s.ladder.rows.map((r) => (
-          <LadderRow key={r.id} r={r} open={open === r.id} readsFailed={s.ladder.readsFailed} voice={voice} onToggle={() => setOpen((v) => (v === r.id ? null : r.id))} />
+          <LadderRow key={r.id} r={r} open={open === r.id} readsFailed={s.ladder.readsFailed} voice={voice} thin={thin} onToggle={() => setOpen((v) => (v === r.id ? null : r.id))} />
         ))}
       </ol>
       {s.ladder.readsFailed && (

@@ -285,7 +285,7 @@ function Ready({ data, at, insight, roster, writes, saveIntent, initialLens, ana
     ),
     plan: isEmpty ? null : data.failed.plan ? <PartFailed title={`${first}’s plan`} /> : <Swap swapKey={lens}><PlanCard plan={planNow} lens={lens} first={first} /></Swap>,
     field: data.failed.field ? <PartFailed title="Last round in context" /> : shown.field ? <FieldCard field={shown.field} /> : null,
-    reads: isEmpty ? null : <Swap swapKey={lens}><ReadsCard cards={shown} lens={lens} fa={lens === 'coach' ? fa : undefined} onOpen={setOpenRead} /></Swap>,
+    reads: isEmpty ? null : <Swap swapKey={lens}><ReadsCard cards={shown} lens={lens} fa={lens === 'coach' ? fa : undefined} onOpen={setOpenRead} dismissedFailed={!!data.failed.dismissed} /></Swap>,
     sg: isEmpty ? null : data.failed.sg ? <PartFailed title="Where the strokes go" /> : shown.sg ? <Swap swapKey={lens}><SgCard sg={shown.sg} who={lens === 'coach' ? first : 'You'} standingHref={lens === 'coach' ? `${coachPlayerHref('standing', head.playerId)}&from=${FILE_BYPASS}` : null} /></Swap> : null,
     working: (
       <Fold show={lens === 'player' && (data.lens?.working.length ?? 0) > 0}>
@@ -379,7 +379,8 @@ function Ready({ data, at, insight, roster, writes, saveIntent, initialLens, ana
                     <Avatar name={r.name} size="md" />
                     <span className="r__t">
                       <b>{r.name}</b>
-                      {r.line && <small>{r.line}</small>}
+                      {/* S8: the rail's reads did not load, so the line is the class year alone; say so rather than leave it looking quiet. */}
+                      {r.readFailed ? <small>{r.line ? `${r.line} · ` : ''}Reads didn’t load</small> : r.line && <small>{r.line}</small>}
                     </span>
                   </Link>
                 ))}
