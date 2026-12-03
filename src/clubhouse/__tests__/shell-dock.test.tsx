@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../lib/haptics', () => ({ haptic: vi.fn() }));
 const phone = vi.hoisted(() => ({ on: true }));
@@ -37,6 +37,16 @@ function Harness({ pathname = '/golf/dashboard', round = ROUND as typeof ROUND |
     </PhoneChromeProvider>
   );
 }
+
+// jsdom has no modal dialog; the discard question opens through showModal (as in send-suggestion-sheet.test).
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    this.removeAttribute('open');
+  };
+});
 
 afterEach(() => {
   phone.on = true;
