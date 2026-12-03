@@ -2030,11 +2030,25 @@ main[data-ch-crh='on'] .ch-modal__foot .ch-btn {
   flex: 0 0 auto;
 }
 
-/* GES-17: a key's done state (ui/Button done): a check and "Saved" in the label's place. */
+/* GES-17, CB-3: a key's done state (ui/Button done). The check and "Saved" sit over the label, as the busy ring does, so the
+   key keeps its width and its name; the label gives way by opacity. The check comes in from 0.8 over the base beat on the
+   iOS curve, opacity and transform only, with no overshoot (motion.css ch-arrive). Under Reduce Motion the keyframe runs
+   in 1ms (base.css), so the check is simply there. */
+.ch-btn[data-ch-done] > :not(.ch-btn__done):not(.ch-btn__layer):not(.ch-sr-only) {
+  opacity: 0;
+}
 .ch-btn__done {
+  position: absolute;
+  inset: 0;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  --ch-arrive-t: scale(0.8);
+  animation: ch-arrive var(--ch-dur-base) var(--ch-ease-ios);
+}
+.ch-btn[data-ch-done] {
+  cursor: default;
 }
 
 /* Field (ui/Field.tsx): label, control, then one line of help or the error, with the counter at its end. */

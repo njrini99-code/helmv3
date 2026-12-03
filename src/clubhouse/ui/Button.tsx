@@ -46,7 +46,7 @@ type ButtonProps = CommonProps &
     ahead?: boolean;
     /** The page it opens takes this one's place in the history, so Back skips it (a flow that is over, as sign-up's end). */
     replace?: boolean;
-    onClick?: never; type?: never; disabled?: never; accessibleWhenDisabled?: never; busy?: never; menu?: never;
+    onClick?: never; type?: never; disabled?: never; accessibleWhenDisabled?: never; busy?: never; menu?: never; done?: never; doneLabel?: never; announceDone?: never;
   } | {
     ahead?: never;
     replace?: never;
@@ -66,11 +66,17 @@ type ButtonProps = CommonProps &
      */
     busy?: boolean;
     /**
-     * GES-17 done state: the action just finished. The key shows a check and `doneLabel` (default "Saved") in the label's
-     * place, keeping its width, and says it once to VoiceOver. Hold it for about 900ms (useDoneFlash).
+     * GES-17 done state: the action just finished. The key shows a check and `doneLabel` (default "Saved") over its label,
+     * which stays (it keeps the key's width and stays the key's name), and a press does nothing while it shows. Hold it for
+     * about 900ms (useDoneFlash), or as long as the caller's own confirmation holds (Settings' save bar, 1.8s).
      */
     done?: boolean;
     doneLabel?: string;
+    /**
+     * Whether the key says `doneLabel` to VoiceOver itself (a polite status), as by default. False where a status beside it
+     * already says it (Settings' save bar: "Saved" is said once, by the bar; CB-3).
+     */
+    announceDone?: boolean;
   });
 
 /** GES-17: a done state held for `ms` (900 by default): call `flash()` when the save resolves. */
@@ -103,16 +109,22 @@ export function Button(props: ButtonProps) {
       {/* The face's state layer (4.32.1, premium plan batch 5): hover and press show as this layer's opacity over the
           key's own fill, so the fill never changes colour and only opacity moves (styles/ui.css .ch-btn__layer). */}
       <span className="ch-btn__layer" aria-hidden="true" />
-      {leftIcon && !isDone && <Icon icon={leftIcon} size={iconSize} />}
-      {isDone ? (
-        <span className="ch-btn__done" role="status">
+      {leftIcon && <Icon icon={leftIcon} size={iconSize} />}
+      <span>{children}</span>
+      {rightIcon && <Icon icon={rightIcon} size={iconSize} />}
+      {/* CB-3: done, the check and its word sit over the label, as the busy ring does, so the key keeps its width and its
+          name. The face is for the eye; what VoiceOver hears is the polite status (here, or the caller's own). */}
+      {isDone && (
+        <span className="ch-btn__done" aria-hidden="true">
           <Icon icon={Check} size={iconSize} />
           {doneLabel}
         </span>
-      ) : (
-        <span>{children}</span>
       )}
-      {rightIcon && <Icon icon={rightIcon} size={iconSize} />}
+      {isDone && props.href === undefined && props.announceDone !== false && (
+        <span className="ch-sr-only" role="status">
+          {doneLabel}
+        </span>
+      )}
       {/* The hint is visual: VoiceOver read "New event, N" as the name (audit A-10); the shortcut is announced through
           aria-keyshortcuts on the control instead. */}
       {kbd && <kbd className="ch-btn__kbd" aria-hidden="true">{kbd}</kbd>}
@@ -142,13 +154,15 @@ export function Button(props: ButtonProps) {
       aria-describedby={aria?.describedby}
       data-ch-code={code}
       data-ctl={props['data-ctl']}
+      data-ch-done={isDone ? '' : undefined}
       {...data}
-      disabled={props.disabled && !props.busy && !props.accessibleWhenDisabled}
+      disabled={props.disabled && !props.busy && !props.accessibleWhenDisabled && !isDone}
       aria-busy={props.busy || undefined}
       aria-disabled={props.busy || (props.disabled && props.accessibleWhenDisabled) || undefined}
       onClick={(e) => {
-        // Busy (or off but focusable): nothing runs, and a submit key sends no form (Enter in a field lands here too).
-        if (props.busy || (props.disabled && props.accessibleWhenDisabled)) {
+        // Busy, done (the action just landed) or off but focusable: nothing runs, and a submit key sends no form (Enter in a
+        // field lands here too).
+        if (props.busy || isDone || (props.disabled && props.accessibleWhenDisabled)) {
           e.preventDefault();
           return;
         }

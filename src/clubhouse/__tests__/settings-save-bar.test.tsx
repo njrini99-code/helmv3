@@ -101,7 +101,7 @@ describe('the inline save bar', () => {
     await waitFor(() => expect(within(profile).queryByRole('button', { name: 'Save changes' })).toBeNull());
   });
 
-  it('holds the button busy while the save is out, then says Saved and lets the buttons go', async () => {
+  it('holds the button busy while the save is out, then turns the key into its own check (CB-3) and lets the bar go', async () => {
     let land!: (r: ChResult) => void;
     const saveProfile = vi.fn(() => new Promise<ChResult>((r) => (land = r)));
     const { user } = setup('account', { saveProfile });
@@ -111,14 +111,49 @@ describe('the inline save bar', () => {
 
     const busy = await within(profile).findByRole('button', { name: 'Saving…' });
     expect(busy).toHaveAttribute('aria-busy', 'true');
+    // Under the ring the face is still "Save changes", so the key keeps its width.
+    expect(busy.textContent).toContain('Save changes');
     expect(within(profile).queryByRole('button', { name: 'Discard' })).toBeNull();
 
     land({ success: true });
-    expect(await within(profile).findByText('Saved')).toBeTruthy();
+    // The same key, now a check and "Saved", still named Save changes; a press on it does nothing.
+    const key = await waitFor(() => {
+      const k = within(profile).getByRole('button', { name: 'Save changes' });
+      expect(k).toHaveAttribute('data-ch-done');
+      return k;
+    });
+    expect(key).toBe(busy);
+    expect(key.querySelector('.ch-btn__done')?.textContent).toBe('Saved');
+    expect(key.querySelector('.ch-btn__done')).toHaveAttribute('aria-hidden', 'true');
+    // "Saved" is said once, by the bar's polite status; the key has no status of its own.
+    const status = profile.querySelector('.ch-set-status[aria-live="polite"]');
+    expect(status?.textContent).toBe('Saved');
+    expect(within(profile).queryAllByRole('status')).toHaveLength(0);
+    expect(within(profile).queryByRole('button', { name: 'Discard' })).toBeNull();
+    await user.click(key);
     expect(hapticSpy).toHaveBeenCalledWith('success');
     expect(saveProfile).toHaveBeenCalledTimes(1);
-    expect(within(profile).queryByRole('button', { name: /Save changes|Saving/ })).toBeNull();
     expect(within(profile).queryByText('Unsaved changes')).toBeNull();
+    // After the bar's 1.8s it goes, key and all.
+    await waitFor(() => expect(within(profile).queryByRole('button', { name: /Save changes|Saving/ })).toBeNull(), { timeout: 3000 });
+  });
+
+  it('a failed save goes straight back to Save changes with the field as typed, never through the check (80901)', async () => {
+    let land!: (r: ChResult) => void;
+    const saveProfile = vi.fn(() => new Promise<ChResult>((r) => (land = r)));
+    const { user } = setup('account', { saveProfile });
+    const profile = card('Profile');
+    await user.type(screen.getByLabelText('Full name'), 's');
+    await user.click(within(profile).getByRole('button', { name: 'Save changes' }));
+    await within(profile).findByRole('button', { name: 'Saving…' });
+
+    land({ success: false, error: "nope" });
+    const key = await within(profile).findByRole('button', { name: 'Save changes' });
+    expect(key).not.toHaveAttribute('data-ch-done');
+    expect(key).not.toHaveAttribute('aria-busy');
+    expect(key.querySelector('.ch-btn__done')).toBeNull();
+    expect(screen.getByLabelText('Full name')).toHaveValue('Maya Reyess');
+    expect(within(profile).getByText('Unsaved changes')).toBeTruthy();
   });
 
   it('keeps Save off while the edit is not valid, and says why in the bar', async () => {
@@ -158,7 +193,8 @@ describe('the inline save bar', () => {
     await user.click(within(pw).getByRole('button', { name: 'Update password' }));
     await waitFor(() => expect(writes.changePassword).toHaveBeenCalledWith('old-password', 'New-password-1'));
     await waitFor(() => expect(screen.getByLabelText('Current password')).toHaveValue(''));
-    expect(await within(pw).findByText('Saved')).toBeTruthy();
+    await waitFor(() => expect(within(pw).getByRole('button', { name: 'Update password' })).toHaveAttribute('data-ch-done'));
+    expect(pw.querySelector('.ch-set-status')?.textContent).toBe('Saved');
   });
 });
 
