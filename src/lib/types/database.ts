@@ -16672,6 +16672,88 @@ export type Database = {
           },
         ]
       }
+      golf_practice_drill_results: {
+        Row: {
+          attempts: number | null
+          block_id: string
+          drill_id: string
+          entered_at: string
+          entered_by: string
+          format: string
+          id: string
+          plan_id: string
+          player_id: string
+          team_id: string
+          value: number
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number | null
+          block_id: string
+          drill_id: string
+          entered_at?: string
+          entered_by: string
+          format: string
+          id?: string
+          plan_id: string
+          player_id: string
+          team_id: string
+          value: number
+          version: number
+        }
+        Update: {
+          attempts?: number | null
+          block_id?: string
+          drill_id?: string
+          entered_at?: string
+          entered_by?: string
+          format?: string
+          id?: string
+          plan_id?: string
+          player_id?: string
+          team_id?: string
+          value?: number
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "golf_practice_drill_results_drill_id_fkey"
+            columns: ["drill_id"]
+            isOneToOne: false
+            referencedRelation: "golf_team_drills"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golf_practice_drill_results_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "golf_practice_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golf_practice_drill_results_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "golf_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golf_practice_drill_results_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "golf_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golf_practice_drill_results_version_fk"
+            columns: ["plan_id", "version"]
+            isOneToOne: false
+            referencedRelation: "golf_practice_plan_versions"
+            referencedColumns: ["plan_id", "version"]
+          },
+        ]
+      }
       golf_practice_groups: {
         Row: {
           created_at: string
@@ -16755,6 +16837,56 @@ export type Database = {
             foreignKeyName: "golf_practice_plan_formats_team_id_fkey"
             columns: ["team_id"]
             isOneToOne: true
+            referencedRelation: "golf_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      golf_practice_plan_line_done: {
+        Row: {
+          block_id: string
+          done_at: string
+          plan_id: string
+          player_id: string
+          team_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          block_id: string
+          done_at?: string
+          plan_id: string
+          player_id: string
+          team_id: string
+          version: number
+        }
+        Update: {
+          block_id?: string
+          done_at?: string
+          plan_id?: string
+          player_id?: string
+          team_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "golf_practice_plan_line_done_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "golf_practice_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golf_practice_plan_line_done_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "golf_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golf_practice_plan_line_done_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
             referencedRelation: "golf_teams"
             referencedColumns: ["id"]
           },
@@ -16957,6 +17089,8 @@ export type Database = {
           for_player_id: string | null
           id: string
           kind: string
+          publish_at: string | null
+          publish_at_set_by: string | null
           published_at: string | null
           published_version: number | null
           source_plan_id: string | null
@@ -16985,6 +17119,8 @@ export type Database = {
           for_player_id?: string | null
           id?: string
           kind?: string
+          publish_at?: string | null
+          publish_at_set_by?: string | null
           published_at?: string | null
           published_version?: number | null
           source_plan_id?: string | null
@@ -17012,6 +17148,8 @@ export type Database = {
           for_player_id?: string | null
           id?: string
           kind?: string
+          publish_at?: string | null
+          publish_at_set_by?: string | null
           published_at?: string | null
           published_version?: number | null
           source_plan_id?: string | null
@@ -17560,6 +17698,59 @@ export type Database = {
           },
         ]
       }
+      golf_qualifier_entry_reasons: {
+        Row: {
+          player_id: string
+          qualifier_id: string
+          reason: string
+          set_at: string
+          set_by: string | null
+          status: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          player_id: string
+          qualifier_id: string
+          reason: string
+          set_at?: string
+          set_by?: string | null
+          status: string
+          team_id: string
+        }
+        Update: {
+          player_id?: string
+          qualifier_id?: string
+          reason?: string
+          set_at?: string
+          set_by?: string | null
+          status?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "golf_qualifier_entry_reasons_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "golf_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golf_qualifier_entry_reasons_qualifier_id_fkey"
+            columns: ["qualifier_id"]
+            isOneToOne: false
+            referencedRelation: "golf_qualifiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golf_qualifier_entry_reasons_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "golf_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       golf_qualifier_exemptions: {
         Row: {
           created_at: string
@@ -17692,6 +17883,71 @@ export type Database = {
           },
           {
             foreignKeyName: "golf_qualifier_rules_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "golf_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      golf_qualifier_score_corrections: {
+        Row: {
+          corrected_at: string
+          corrected_by: string
+          id: string
+          note: string
+          player_id: string
+          previous_total: number | null
+          qualifier_id: string
+          round_number: number
+          score_to_par: number
+          team_id: string
+          total_score: number
+        }
+        ComputedFields: never
+        Insert: {
+          corrected_at?: string
+          corrected_by?: string
+          id?: string
+          note: string
+          player_id: string
+          previous_total?: number | null
+          qualifier_id: string
+          round_number: number
+          score_to_par: number
+          team_id: string
+          total_score: number
+        }
+        Update: {
+          corrected_at?: string
+          corrected_by?: string
+          id?: string
+          note?: string
+          player_id?: string
+          previous_total?: number | null
+          qualifier_id?: string
+          round_number?: number
+          score_to_par?: number
+          team_id?: string
+          total_score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "golf_qualifier_score_corrections_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "golf_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golf_qualifier_score_corrections_qualifier_id_fkey"
+            columns: ["qualifier_id"]
+            isOneToOne: false
+            referencedRelation: "golf_qualifiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golf_qualifier_score_corrections_team_id_fkey"
             columns: ["team_id"]
             isOneToOne: false
             referencedRelation: "golf_teams"
@@ -19476,6 +19732,7 @@ export type Database = {
           minutes: number
           name: string
           players: string
+          score_format: Json | null
           scoring: NonNullable<Json>
           setup: string
           tags: string[]
@@ -19500,6 +19757,7 @@ export type Database = {
           minutes: number
           name: string
           players?: string
+          score_format?: Json | null
           scoring?: NonNullable<Json>
           setup?: string
           tags?: string[]
@@ -19523,6 +19781,7 @@ export type Database = {
           minutes?: number
           name?: string
           players?: string
+          score_format?: Json | null
           scoring?: NonNullable<Json>
           setup?: string
           tags?: string[]
@@ -24987,6 +25246,30 @@ export type Database = {
         }
         Returns: boolean
       }
+      golf_coachhelm_adjust_budget: {
+        Args: {
+          p_budget_if_new?: number
+          p_coach_id: string
+          p_date: string
+          p_delta: number
+          p_task: string
+          p_task_usd: number
+        }
+        Returns: boolean
+      }
+      golf_coachhelm_reserve_budget: {
+        Args: {
+          p_budget_if_new?: number
+          p_coach_id: string
+          p_date: string
+          p_estimate: number
+        }
+        Returns: {
+          budget: number
+          outcome: string
+          spent: number
+        }[]
+      }
       golf_coachhelm_shown_reads: {
         Args: { p_since: string; p_team_id: string }
         Returns: {
@@ -25151,6 +25434,20 @@ export type Database = {
         Args: { p_player_id: string; p_team_id: string }
         Returns: boolean
       }
+      golf_practice_drill_result_record: {
+        Args: {
+          p_block: string
+          p_drill: string
+          p_plan: string
+          p_player: string
+          p_value: number
+        }
+        Returns: string
+      }
+      golf_practice_line_done_set: {
+        Args: { p_block_id: string; p_done: boolean; p_plan_id: string }
+        Returns: string
+      }
       golf_practice_makeup_complete: {
         Args: { p_done: boolean; p_plan_id: string }
         Returns: string
@@ -25193,6 +25490,10 @@ export type Database = {
         Args: { p_body: Json; p_solo: boolean; p_team: string }
         Returns: undefined
       }
+      golf_practice_plan_clear_publish_at: {
+        Args: { p_plan_id: string; p_publish_at: string }
+        Returns: string
+      }
       golf_practice_plan_file_draft: {
         Args: {
           p_folder: string
@@ -25205,11 +25506,69 @@ export type Database = {
           folder: string
         }[]
       }
+      golf_practice_plan_player_body: {
+        Args: { p_body: Json; p_player: string }
+        Returns: Json
+      }
+      golf_practice_plan_player_live: {
+        Args: { p_team_id?: string }
+        Returns: {
+          body: Json
+          event_id: string
+          kind: string
+          plan_id: string
+          published_at: string
+          team_id: string
+          title: string
+          version: number
+        }[]
+      }
+      golf_practice_plan_player_rows: {
+        Args: { p_plan: string; p_team: string }
+        Returns: {
+          body: Json
+          event_id: string
+          kind: string
+          plan_id: string
+          published_at: string
+          team_id: string
+          title: string
+          version: number
+        }[]
+      }
+      golf_practice_plan_player_view: {
+        Args: { p_plan_id: string }
+        Returns: {
+          body: Json
+          event_id: string
+          kind: string
+          plan_id: string
+          published_at: string
+          team_id: string
+          title: string
+          version: number
+        }[]
+      }
       golf_practice_plan_public_body: {
         Args: { p_body: Json; p_variant: string }
         Returns: Json
       }
       golf_practice_plan_publish: {
+        Args: {
+          p_changes: Json
+          p_expected_version: number
+          p_notified: boolean
+          p_plan_id: string
+        }
+        Returns: {
+          document_id: string
+          first_publish: boolean
+          published_at: string
+          published_version: number
+          recipients: Json
+        }[]
+      }
+      golf_practice_plan_publish_scheduled: {
         Args: {
           p_changes: Json
           p_expected_version: number
@@ -25247,9 +25606,24 @@ export type Database = {
           plan_version: number
         }[]
       }
+      golf_practice_plan_scored_drills: {
+        Args: { p_plan: string }
+        Returns: {
+          block_id: string
+          drill_id: string
+          name: string
+          score_format: Json
+          scoring: Json
+          team_id: string
+        }[]
+      }
       golf_practice_plan_set_chat_message: {
         Args: { p_message_id: string; p_plan_id: string }
         Returns: undefined
+      }
+      golf_practice_plan_set_publish_at: {
+        Args: { p_plan_id: string; p_publish_at: string }
+        Returns: string
       }
       golf_practice_plan_set_variant: {
         Args: {
@@ -25265,6 +25639,10 @@ export type Database = {
           plan_version: number
           recipients: Json
         }[]
+      }
+      golf_practice_plan_version_is_live: {
+        Args: { p_plan_id: string; p_version: number }
+        Returns: boolean
       }
       golf_practice_players_on_team: {
         Args: { p_players: string[]; p_team: string }
@@ -25409,6 +25787,28 @@ export type Database = {
         Args: { p_ids: string[]; p_token: string }
         Returns: number
       }
+      golf_qualifier_corrected_scores: {
+        Args: { p_qualifier_ids: string[] }
+        Returns: {
+          corrected_at: string
+          player_id: string
+          qualifier_id: string
+          round_number: number
+          score_to_par: number
+          total_score: number
+        }[]
+      }
+      golf_qualifier_entrant_names: {
+        Args: { p_qualifier_ids: string[] }
+        Returns: {
+          first_name: string
+          last_name: string
+          member_status: string
+          on_team: boolean
+          player_id: string
+          qualifier_id: string
+        }[]
+      }
       golf_qualifier_selection_reasons: {
         Args: { p_qualifier_id: string }
         Returns: {
@@ -25475,6 +25875,15 @@ export type Database = {
       }
       golf_set_course_image: {
         Args: { p_course_id: string; p_image_url: string }
+        Returns: undefined
+      }
+      golf_set_qualifier_entry_status: {
+        Args: {
+          p_player_id: string
+          p_qualifier_id: string
+          p_reason: string
+          p_status: string
+        }
         Returns: undefined
       }
       golf_shot_detail_round_ids: {

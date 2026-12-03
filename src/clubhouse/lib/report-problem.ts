@@ -1,7 +1,8 @@
 'use client';
 
 import * as Sentry from '@sentry/nextjs';
-import { maskEmails, redactEventPii } from '@/lib/observability/redact-pii';
+import { redactEventPii } from '@/lib/observability/redact-pii';
+import { REPORT_MAX, REPORT_TRAIL_MAX, reportMessage, reportSteps } from './report-problem-email';
 import { readSignalTrail } from './signal';
 import { pageForPath } from './signal-page';
 import { routeForPath } from './signal-route';
@@ -9,7 +10,8 @@ import { routeForPath } from './signal-route';
 /**
  * Report a problem (CH-1912): what the person says went wrong, sent to Sentry as user feedback with the screen they were
  * on and the last steps they took, for the errors telemetry can't see (a wrong number, a confusing screen, a tap that
- * "didn't work"). The sheet is shell/ReportProblem.tsx.
+ * "didn't work"). The sheet is shell/ReportProblem.tsx; it also emails the owners the same report (data/report-problem.ts),
+ * and the two sends never wait on each other.
  *
  * Players may be minors, so nothing here names the person: no name, no email, no contact field. The text is their own,
  * with any email address in it masked as the app's Sentry events are (redact-pii.ts), and capped. The opaque user id the
@@ -20,22 +22,14 @@ import { routeForPath } from './signal-route';
  * this send's own. Never throws: every way it can fail resolves `false`.
  */
 
-/** The longest report kept, after masking. The field stops at the same length. */
-export const REPORT_MAX = 2000;
-/** The last steps sent with a report, and the longest one. */
-export const REPORT_TRAIL_MAX = 12;
-const TRAIL_ITEM_MAX = 120;
+// The limits and the masking are shared with the email the sheet also sends (lib/report-problem-email.ts).
+export { REPORT_MAX, REPORT_TRAIL_MAX, reportMessage };
 /** How long a send waits for Sentry to say it arrived before the sheet says it didn't. */
 export const REPORT_TIMEOUT_MS = 12_000;
 
-/** The text that is sent: trimmed, every email address masked, then cut to REPORT_MAX (masking can lengthen it). */
-export function reportMessage(text: string): string {
-  return maskEmails(String(text).trim()).slice(0, REPORT_MAX);
-}
-
 /** The steps that are sent: the last 12, each masked and cut short. */
 export function reportTrail(steps: readonly string[] = readSignalTrail()): string[] {
-  return steps.slice(-REPORT_TRAIL_MAX).map((s) => maskEmails(String(s)).slice(0, TRAIL_ITEM_MAX));
+  return reportSteps(steps);
 }
 
 export interface ReportPlace {
@@ -75,6 +69,26 @@ export function scrubReportEvent<T extends Sentry.Event>(event: T): T {
     if (typeof feedback.url === 'string') feedback.url = feedback.url.replace(/[?#].*$/, '');
   }
   return redactEventPii(event);
+}
+
+/**
+ * Waits on a report's sends together: true as soon as one of them lands, false once all have failed or `timeoutMs` has
+ * passed, whichever comes first. A send that throws counts as failed. Only the wait ends: a send still under way keeps
+ * going, so a slow email can't hold the sheet past Sentry's answer or the clock.
+ */
+export function firstDelivered(sends: readonly Promise<boolean>[], timeoutMs = REPORT_TIMEOUT_MS): Promise<boolean> {
+  if (sends.length === 0) return Promise.resolve(false);
+  return new Promise<boolean>((resolve) => {
+    let left = sends.length;
+    const timer = setTimeout(() => resolve(false), timeoutMs);
+    const settle = (ok: boolean) => {
+      left -= 1;
+      if (!ok && left > 0) return;
+      clearTimeout(timer);
+      resolve(ok);
+    };
+    for (const send of sends) send.then((ok) => settle(ok === true), () => settle(false));
+  });
 }
 
 /**
