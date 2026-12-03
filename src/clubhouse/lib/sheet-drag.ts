@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { haptic } from './haptics';
 import { CH_DUR, chSpringCurve } from './motion';
+import { sheetDragCloses } from './gesture-rules';
 
 /**
  * The settle a dragged sheet closes with (CONS-25: `commit` is kept for a sheet settling). A sheet that follows the finger
@@ -12,12 +13,8 @@ export function sheetSettleHaptic(): void {
   haptic('commit');
 }
 
-/** A drag down past this share of the sheet's height closes it (motion spec 15 Nov 3.4, S3.3: 25%). */
-export const CH_SHEET_CLOSE_FRACTION = 0.25;
-/** Where a sheet has no measured height yet (a test page, a sheet still laying out), past this many pixels instead. */
-export const CH_SHEET_CLOSE_PX = 80;
-/** So does a flick faster than this (px per ms), once it has moved a little (3.4: 0.4 px/ms). */
-export const CH_SHEET_FLICK_PX_PER_MS = 0.4;
+// The close rule and its numbers live with every other gesture's (lib/gesture-rules.ts): 25% of the height or 0.4 px/ms.
+export { CH_SHEET_CLOSE_FRACTION, CH_SHEET_CLOSE_PX, CH_SHEET_FLICK_PX_PER_MS } from './gesture-rules';
 /** A finger that stops before it lets go is no longer flicking: its speed fades to nothing over this long. */
 const FLICK_MAX_AGE_MS = 80;
 /** The release speed is read over the last stretch of the drag, not from its last two events alone. */
@@ -290,8 +287,9 @@ export function useSheetDrag(
         if (ev.pointerId !== pointerId) return;
         stop.current?.();
         const speed = releaseSpeed(samples, ev.timeStamp);
-        const past = messages ? size * MS_CLOSE_FRACTION : size > 0 ? size * CH_SHEET_CLOSE_FRACTION : CH_SHEET_CLOSE_PX;
-        if (ev.type === 'pointerup' && (dy > past || (dy > 10 && speed > CH_SHEET_FLICK_PX_PER_MS))) {
+        // A cancel (the browser taking the touch) never closes it; a release past a quarter of the height (a third for
+        // Messages) or a flick does (lib/gesture-rules.ts).
+        if (ev.type === 'pointerup' && sheetDragCloses({ offset: dy, size, speed, fraction: messages ? MS_CLOSE_FRACTION : undefined })) {
           if (floored) el.style.boxShadow = '';
           flings.set(el, { speed: Math.max(0, speed), at: performance.now() });
           haptic('commit');

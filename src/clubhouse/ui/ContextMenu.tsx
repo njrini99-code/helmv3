@@ -8,6 +8,7 @@ import { chMenuMotion } from '../lib/menu-motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
 import { MenuItems, menuKeyDown, type MenuItem } from './Menu';
 import { Modal } from './Modal';
+import { CH_LONG_PRESS_MS, CH_LONG_PRESS_SLOP_PX } from '../lib/gesture-rules';
 
 const W = 232;
 const EDGE = 8;
@@ -16,10 +17,13 @@ const DESKTOP = '(hover: hover) and (min-width: 821px)';
 /** Text the person can edit keeps the browser's own menu (cut, paste, spelling). */
 const EDITABLE = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
-/** A touch held this long without moving opens the menu under the row (C8, owner decision 14; OVL-06). */
-export const CTX_HOLD_MS = 500;
+/**
+ * A touch held this long without moving opens the menu under the row (C8, owner decision 14; OVL-06): the one long press
+ * every hold in Clubhouse shares (lib/gesture-rules.ts), so a row, a peek and a message bubble answer a finger alike.
+ */
+export const CTX_HOLD_MS = CH_LONG_PRESS_MS;
 /** A finger that moves further than this before then is scrolling or swiping, not holding. */
-const HOLD_SLOP_PX = 10;
+const HOLD_SLOP_PX = CH_LONG_PRESS_SLOP_PX;
 
 /** The handlers a row takes to open its menu. Spread them on the row. */
 export interface ContextMenuBind {
