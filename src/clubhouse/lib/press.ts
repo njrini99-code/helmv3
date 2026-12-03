@@ -47,6 +47,17 @@ export const PRESS_TAP_SHOW_MS = CH_DUR_MS.press;
 export const PRESS_SLOP_PX = 10;
 
 /**
+ * B5 / F2 (motion audit 2026-12-03): on a finger the wash shows in the first frame, by CSS `:active` under
+ * `@media (pointer: coarse)` (`styles/base.css`), not after the 50 ms delay, so feedback never waits on the main thread
+ * running this file. A scroll must still never light a row, so while anything scrolls, or a touch has moved past the slop,
+ * the root carries this attribute and the coarse `:active` rules read `:root:not([data-ch-scrolling])`. It clears itself
+ * `PRESS_SCROLL_QUIET_MS` after the last scroll. The scale keeps the 50 ms guard above.
+ */
+export const PRESS_SCROLLING_ATTR = 'data-ch-scrolling';
+/** How long after the last scroll event a press may light again (a tap that stops a fling never washes the row it lands on). */
+export const PRESS_SCROLL_QUIET_MS = 120;
+
+/**
  * What shows a pressed look (B6): anything a finger can press. It carries `data-ch-pressed` while held. One list for every
  * control, native or drawn by hand (dsx-08): a tab, an option, a menu item, a switch, a checkbox or radio drawn as a
  * `[role]`, a disclosure's `summary` and a label wrapping its field press exactly as a button does, so a page never needs
@@ -227,7 +238,9 @@ export function useChPress(motion: boolean): void {
      * Marks or clears a control's pressed state. A control that washes runs its background from the colour it shows now
      * to the one the mark gives it; a CSS transition the mark starts on the background is cancelled, so this is the one.
      */
-    const mark = (target: HTMLElement, pressed: boolean, washes: boolean) => {
+    const mark = (target: HTMLElement, pressed: boolean, washes: boolean, instant = false) => {
+      // A finger's press goes on at once (B5): the coarse `:active` wash already showed it in the first frame, so the mark
+      // must not fade it in again from the resting colour. Letting go still fades over release.
       const tween = washes && !!target.animate && !animationsOff();
       const from = tween ? getComputedStyle(target).backgroundColor : '';
       tweens.get(target)?.cancel();
@@ -242,9 +255,10 @@ export function useChPress(motion: boolean): void {
       if (!pressed && fallbacks.has(target)) return letGo(target);
       // No sheet answered the mark (no colour changed, nothing started moving, and no pressed rule matches because of it,
       // as a `:has()` rule lighting a sibling or an ancestor's layer would): the shared look stands in (dsx-08).
-      if (probe && looks(target) === before && !moved(target, had!) && !sheetAnswersPress(target)) return stand(target);
+      if (probe && looks(target) === before && !moved(target, had!) && !sheetAnswersPress(target)) return stand(target, instant);
       if (!tween) return;
       for (const a of target.getAnimations?.() ?? []) if ((a as CSSTransition).transitionProperty === 'background-color') a.cancel();
+      if (pressed && instant) return;
       const to = getComputedStyle(target).backgroundColor;
       if (!from || !to || from === to) return;
       const wash = pressed ? target.animate([{ backgroundColor: from }, { backgroundColor: to }], PRESS_WASH_IN) : fadeBack(target, 'backgroundColor', from);
@@ -290,7 +304,7 @@ export function useChPress(motion: boolean): void {
      * its row): a fill on it would cover the very content it stands for, so it takes no shared look.
      */
     const laidOver = (t: HTMLElement, c: CSSStyleDeclaration) => (c.position === 'absolute' || c.position === 'fixed') && !t.firstElementChild && !t.textContent?.trim();
-    const stand = (t: HTMLElement) => {
+    const stand = (t: HTMLElement, instant = false) => {
       const c = getComputedStyle(t);
       const svg = t instanceof SVGElement;
       if (!svg && laidOver(t, c)) return;
@@ -298,7 +312,7 @@ export function useChPress(motion: boolean): void {
       const rest = svg ? c.opacity : c.backgroundColor;
       const to = svg ? String((Number(rest) || 1) * PRESS_FALLBACK_DIM) : pressWashColor(surface(t), c.getPropertyValue('--ch-sel'), c.color);
       if (!to) return;
-      const anim = t.animate([{ [prop]: rest }, { [prop]: to }], animationsOff() ? { duration: 0, fill: 'forwards' } : { ...PRESS_WASH_IN, fill: 'forwards' });
+      const anim = t.animate([{ [prop]: rest }, { [prop]: to }], animationsOff() || instant ? { duration: 0, fill: 'forwards' } : { ...PRESS_WASH_IN, fill: 'forwards' });
       anim.id = 'ch-press';
       fallbacks.set(t, { anim, prop });
     };
@@ -323,7 +337,7 @@ export function useChPress(motion: boolean): void {
     const press = ({ target, el, scale }: Press, origin: Origin) => {
       unmark();
       // A control that scales is a button: its fill answers at once and the scale is its motion. Everything else washes.
-      if (target) mark(target, true, !el);
+      if (target) mark(target, true, !el, origin.touch);
       const anim = el && scales ? el.animate([{ scale: '1' }, { scale: String(scale) }], { duration: CH_DUR_MS.press, easing: bezier(CH_EASE_OUT), fill: 'forwards' }) : null;
       held = { target, el, scale, anim, at: Date.now(), ...origin };
     };
@@ -366,7 +380,16 @@ export function useChPress(motion: boolean): void {
       };
     };
     const strayed = (o: Origin, e: PointerEvent) => e.pointerId === o.id && Math.hypot(e.clientX - o.x, e.clientY - o.y) > PRESS_SLOP_PX;
+    /** B5: the coarse `:active` wash stands down while anything scrolls or a finger is moving, and comes back once it is quiet. */
+    let quietTimer = 0;
+    const root = document.documentElement;
+    const scrolling = () => {
+      if (!root.hasAttribute(PRESS_SCROLLING_ATTR)) root.setAttribute(PRESS_SCROLLING_ATTR, '');
+      window.clearTimeout(quietTimer);
+      quietTimer = window.setTimeout(() => root.removeAttribute(PRESS_SCROLLING_ATTR), PRESS_SCROLL_QUIET_MS);
+    };
     const move = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' && ((pending && strayed(pending, e)) || (held?.touch && strayed(held, e)))) scrolling();
       if (pending && strayed(pending, e)) drop();
       // A touch already pressing that moves on is a scroll or a drag taking over (dsx-08): it lets go at once. A mouse
       // keeps its press while held, as a desktop button does, and loses it only if it leaves the control.
@@ -389,8 +412,11 @@ export function useChPress(motion: boolean): void {
     };
     /** Anything scrolling while a finger is down means the finger is scrolling (dsx-08); a mouse press survives a scroll. */
     const scrolled = () => {
+      scrolling();
       if (pending || held?.touch) cancel();
     };
+    /** WebKit on iOS paints `:active` for a touch only where a touch listener exists: this one does nothing else (B5). */
+    const touched = () => {};
     const hidden = () => {
       if (document.visibilityState === 'hidden') cancel();
     };
@@ -416,6 +442,7 @@ export function useChPress(motion: boolean): void {
     const idle = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(() => void pressRules(document)) : 0;
     const passive = { capture: true, passive: true } as const;
     document.addEventListener('pointerdown', down, passive);
+    document.addEventListener('touchstart', touched, passive);
     document.addEventListener('pointermove', move, passive);
     document.addEventListener('pointerup', up, passive);
     for (const t of CANCELS) document.addEventListener(t, cancel, passive);
@@ -428,6 +455,9 @@ export function useChPress(motion: boolean): void {
       cancel();
       unmark();
       document.removeEventListener('pointerdown', down, passive);
+      document.removeEventListener('touchstart', touched, passive);
+      window.clearTimeout(quietTimer);
+      root.removeAttribute(PRESS_SCROLLING_ATTR);
       document.removeEventListener('pointermove', move, passive);
       document.removeEventListener('pointerup', up, passive);
       for (const t of CANCELS) document.removeEventListener(t, cancel, passive);

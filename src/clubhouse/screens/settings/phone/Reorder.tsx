@@ -26,7 +26,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from '@dnd-kit/utilities';
 import { Icon } from '../../../ui/Icon';
 import { haptic } from '../../../lib/haptics';
-import { CH_DUR, CH_EASE } from '../../../lib/motion';
+import { CH_DUR, CH_EASE_IOS_CSS } from '../../../lib/motion';
 import { useChReducedMotion } from '../../../lib/reduced-motion';
 import { moveOrder, PRIORITY_LABEL, type PriorityKey } from '../model';
 
@@ -66,7 +66,8 @@ const SILENT: Announcements = {
   onDragCancel: () => undefined,
 };
 
-const EASE = `cubic-bezier(${CH_EASE.join(', ')})`;
+/** Rows travel on the iOS curve (motion audit 2026-12-03, F7). */
+const EASE = CH_EASE_IOS_CSS;
 const HINT = 'Touch and hold, then drag. With a keyboard, press the up or down arrow, or press space to pick the row up and again to put it down.';
 
 /**

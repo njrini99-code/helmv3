@@ -109,13 +109,14 @@ export function useEdgeSwipeBack(screen: RefObject<HTMLElement | null>, { enable
       if (page.length) placeUnderlay(page, 1);
     };
     /** Home from wherever it was let go: the way home is the share of the width it had come. */
-    const goHome = (r: Pick<EdgeRelease, 'offset'>) => {
+    const goHome = (r: Pick<EdgeRelease, 'offset'> & { speed?: number }) => {
       if (r.offset < 0.5) {
         clear(el, ...covered);
         if (page.length) placeUnderlay(page, 1);
         return;
       }
-      const curve = swipeFinish(r.offset / Math.max(1, width));
+      // Home is leftward: a finger drawing back hands its speed to the way home (B2).
+      const curve = swipeFinish(r.offset / Math.max(1, width), { speed: -(r.speed ?? 0), width });
       const moved = [el, ...covered];
       for (const n of moved) {
         n.style.transition = `translate ${curve.ms}ms ${curve.easing}`;
@@ -146,7 +147,7 @@ export function useEdgeSwipeBack(screen: RefObject<HTMLElement | null>, { enable
         return;
       }
       // What is left of the width, from where the finger let go: the page beneath takes the same timing.
-      const curve = swipeFinish(1 - r.offset / Math.max(1, width));
+      const curve = swipeFinish(1 - r.offset / Math.max(1, width), { speed: r.speed, width });
       handUnderlayTiming({ ms: curve.ms, easing: curve.easing });
       exit.current.holding = true;
       el.style.transition = `translate ${curve.ms}ms ${curve.easing}`;

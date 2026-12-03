@@ -6,6 +6,7 @@ import { useContext, useEffect, useRef } from 'react';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { fullPrefetchAllowed } from '../lib/prefetch-guard';
 import { chReturning } from '../lib/pop-mark';
+import { chAfterArrival } from '../lib/nav-motion';
 
 /** Whether the device asked to save data or is offline: then nothing is fetched ahead of a tap. */
 export function prefetchAllowed(nav: Navigator | undefined): boolean {
@@ -58,12 +59,23 @@ export function fetchAhead(router: Router, href: string, now: number): void {
 /** When the main thread is idle (iOS Safari has no requestIdleCallback, so a short timeout), cancellable. */
 export function whenIdle(run: () => void, timeout = 2000): () => void {
   const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+  // Idle and no page arriving (S2/B4): an idle moment inside a push's 520 ms still waits for it to land.
+  let after = () => {};
+  const go = () => {
+    after = chAfterArrival(run);
+  };
   if (w.requestIdleCallback) {
-    const id = w.requestIdleCallback(run, { timeout });
-    return () => w.cancelIdleCallback?.(id);
+    const id = w.requestIdleCallback(go, { timeout });
+    return () => {
+      w.cancelIdleCallback?.(id);
+      after();
+    };
   }
-  const id = window.setTimeout(run, 400);
-  return () => window.clearTimeout(id);
+  const id = window.setTimeout(go, 400);
+  return () => {
+    window.clearTimeout(id);
+    after();
+  };
 }
 
 /** Whether the document's first page is still to be seen: a hook mounted after it (a remount) did not load the page. */

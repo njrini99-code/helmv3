@@ -383,8 +383,15 @@ export function SubmitOverlay({
         )}
         {state === 'done' && (
           <>
-            <span className="ch-rt-subm__ok" aria-hidden="true">
-              <Icon icon={Check} size={26} />
+            {/* W2, the completion tick (`.claude/rules/clubhouse.md`, the third exception): the ring fades in over the
+                quick beat, then the check draws left to right over the marks beat on the iOS curve, 80 ms in, with the
+                success haptic (RoundRuntime). Once per round posted; Reduce Motion shows it whole. */}
+            <span className="ch-rt-subm__ok" data-draw="" aria-hidden="true">
+              <span className="ch-rt-subm__tick">
+                <span className="ch-rt-subm__ink">
+                  <Icon icon={Check} size={26} />
+                </span>
+              </span>
             </span>
             <h2 id="ch-rt-subm-t" ref={title} tabIndex={-1}>
               Round posted

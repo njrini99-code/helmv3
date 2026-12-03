@@ -123,7 +123,9 @@
   background: none;
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease);
+  /* A pointer lights it in the first frame and it lets go over about 150ms (motion audit 2026-12-03, Lane 5; the lift's
+     out beat, ui.css .ch-lift), on ease-out. */
+  transition: background-color calc(var(--ch-dur-press) * 1.4) var(--ch-ease-out);
 }
 .ch-nav__team--switch > span {
   min-width: 0;
@@ -137,9 +139,10 @@
 .ch-nav__team--switch[aria-expanded='true'] {
   background: rgb(250 248 241 / 0.1);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-nav__team--switch:hover {
     background: rgb(250 248 241 / 0.1);
+    transition-duration: 0s;
   }
 }
 .ch-nav__team--switch:focus-visible {
@@ -196,7 +199,9 @@
   background: var(--ch-press-well);
   box-shadow: inset 0 1px 1px rgb(28 25 18 / 0.06);
 }
-@media (hover: hover) {
+/* A menu's row: lit and let go at once both ways, as a macOS menu's (and the shared .ch-menu__item), so the highlight never
+   trails the pointer or the arrow keys. */
+@media (hover: hover) and (pointer: fine) {
   .ch-tsw__opt:hover {
     outline: none;
     background: var(--ch-press-well);
@@ -335,17 +340,30 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease), box-shadow var(--ch-dur-quick) var(--ch-ease);
+  position: relative;
+  isolation: isolate;
 }
-@media (hover: hover) {
-  .ch-identity:hover {
-    background: rgb(250 248 241 / 0.07);
-    box-shadow: 0 0 0 6px rgb(250 248 241 / 0.07);
+/* The wash is a layer 6px proud of the key, faded by its opacity alone (motion audit 2026-12-03, Lane 5): it lights in
+   the first frame under a pointer and lets go over about 150ms on ease-out, the lift's out beat (ui.css .ch-lift). */
+.ch-identity::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1.5 * var(--ch-space-1));
+  z-index: -1;
+  border-radius: var(--ch-radius-bubble); /* concentric: the key's 12 plus the 6 it stands proud */
+  background: rgb(250 248 241 / 0.07);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(var(--ch-dur-press) * 1.4) var(--ch-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ch-identity:hover::before {
+    opacity: 1;
+    transition-duration: 0s;
   }
 }
-.ch-identity[aria-expanded='true'] {
-  background: rgb(250 248 241 / 0.07);
-  box-shadow: 0 0 0 6px rgb(250 248 241 / 0.07);
+.ch-identity[aria-expanded='true']::before {
+  opacity: 1;
 }
 .ch-identity:focus-visible {
   outline: 2px solid var(--ch-border-focus-on-dark);
@@ -1692,6 +1710,8 @@ button.ch-more__row[disabled] {
   min-height: 0;
   flex: 1;
   overflow-y: auto;
+  /* A list scrolled to its end stops there: the page under the popover never takes the rest of the swipe. */
+  overscroll-behavior: contain;
   padding: 0 0 2px;
 }
 /* The notice draws no edge of its own, so it takes the rows' inset: its icon on their text edge. */
@@ -1838,12 +1858,21 @@ button.ch-more__row[disabled] {
   background: rgb(21 90 57 / 0.08);
 }
 
-/* Offline banner (CH-1901) */
-.ch-offline {
+/* Offline banner (CH-1901). An overlay, never in the page's flow (motion audit 2026-12-03, L7 and F8: in the flow it
+   pushed the page down about 35 px). The anchor is a zero-height sticky line under the bar (on a phone, safe area
+   included, MOB-SHELL-5), just beneath the bar's layer so the banner slides out from under it; the banner hangs from it.
+   Only its transform and opacity move (OfflineBanner.tsx). */
+.ch-offline-anchor {
   position: sticky;
-  /* On a phone it rides under the bar, safe area included (MOB-SHELL-5). */
   top: var(--ch-offline-top, var(--ch-topbar-h));
-  z-index: var(--ch-z-sticky);
+  z-index: calc(var(--ch-z-sticky) - 1);
+  height: 0;
+}
+.ch-offline {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2301,15 +2330,19 @@ html[data-ch-ua-pop] .ch-pscreen::after {
 .ch-navitem svg {
   color: var(--ch-on-green-ink-muted);
 }
-@media (hover: hover) {
+/* A row lights in the first frame under a pointer and lets go over about 150ms on ease-out (motion audit 2026-12-03,
+   Lane 5; Linear's), the lift's out beat (ui.css .ch-lift). Only its wash and ink move. */
+@media (hover: hover) and (pointer: fine) {
   .ch-navitem:hover {
     background: rgb(250 248 241 / 0.07);
     color: var(--ch-on-green-ink);
+    transition-duration: 0s;
   }
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-navitem:hover svg {
     color: var(--ch-on-green-ink);
+    transition-duration: 0s;
   }
 }
 .ch-navitem[aria-current='page'],
@@ -2662,9 +2695,10 @@ html[data-ch-ua-pop] .ch-pscreen::after {
     left: 0;
     z-index: calc(var(--ch-z-sticky) - 1);
     display: block;
-    height: 180px;
+    /* PULL_MAX in PullToRefresh.tsx: the most the page ever comes down (motion audit 2026-12-03, B7). */
+    height: 120px;
     background: var(--ch-phone-bar-bg);
-    translate: 0 -180px;
+    translate: 0 -120px;
     visibility: hidden;
     pointer-events: none;
   }
@@ -3495,14 +3529,12 @@ html[data-fw-theme='dark'] .ch-offline {
     background: linear-gradient(to bottom, var(--ch-frame) 0%, color-mix(in oklab, var(--ch-frame) 88%, #000) 76%);
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32dvh), transparent);
     mask-image: linear-gradient(to bottom, #000 calc(100% - 32dvh), transparent);
-    will-change: transform;
     /* Touches on the veil never scroll the page under it (the drop needs no body scroll lock). */
     touch-action: none;
     overscroll-behavior: contain;
   }
   .ch-bst {
     transform-origin: 50% 0;
-    will-change: transform, opacity;
     touch-action: none;
     position: fixed;
     top: calc(var(--ch-phone-topbar-h) + env(safe-area-inset-top));
@@ -3514,10 +3546,17 @@ html[data-fw-theme='dark'] .ch-offline {
     flex-direction: column;
     outline: none;
   }
-  /* Closed and done moving (Bell.tsx): out of the render tree. Hidden but laid out, its cards cost every view
-     transition's snapshot of the page, a section switch's included. */
+  /* Closed and done moving (Bell.tsx): out of the render tree, veil and drop. Hidden but laid out, its cards cost every
+     view transition's snapshot of the page, a section switch's included. Only while the drop can move (a finger on the
+     bell, open, or going) are the two promoted to layers of their own: a standing will-change kept two screen-sized
+     layers on every phone page (motion audit 2026-12-03, F6). */
+  .ch-bst-veil[data-rest],
   .ch-bst[data-rest] {
     display: none;
+  }
+  .ch-bst-veil:not([data-rest]),
+  .ch-bst:not([data-rest]) {
+    will-change: transform;
   }
   .ch-bst__head {
     display: flex;
@@ -3918,7 +3957,7 @@ html[data-fw-theme='dark'] .ch-offline {
 }
 .ch-brand__word.is-script {
   display: inline-block;
-  /* Room for the script's swashes, which overhang the box the write mask clips to. */
+  /* Room for the script's swashes, which overhang the word's box. */
   margin: 0 -6px -4px -2px;
   padding: 2px 6px 4px 2px;
   /* The script's ink sits low in its box (long descenders): lift it so word, wheel and panel share one centre. */
@@ -3933,25 +3972,18 @@ html[data-fw-theme='dark'] .ch-offline {
   font-weight: 400;
   color: var(--ch-hero-mint);
 }
-/* The entrance after sign in (owner, 2026-10-16: "more premium. i do like the wheel turning"), about 3.5s in all:
-   the dashboard settles for about 0.55s; the word writes in left to right behind a wide feathered edge while it rises
-   the last 3px into place, over about 1.5s; the wheel spins in three quarters of a turn from small and slows to a stop
-   with a slight settle, overlapping the last of the word; then one glint of light crosses the frosted panel. The rise
-   and the glint are transforms (production audit 2026-11-15, MOT-15): no blur filter and no background-position is
-   animated, since either repaints on every frame. */
+/* The entrance after sign in (owner, 2026-10-16: "more premium. i do like the wheel turning"), once per launch and done
+   within 1.2s (motion audit 2026-12-03, decision 6; it ran about 3.5s), all on the iOS curve, nothing past its rest:
+   the word fades in as it rises the last 3px (from 120ms, over the reveal beat, 520ms); the wheel spins in three
+   quarters of a turn from small and slows to a stop with no settle past it (from about 360ms, 520ms), overlapping the
+   word; then one glint of light crosses the frosted panel (from about 700ms, about 500ms), ending by 1.2s. Only
+   opacity and transform move (MOT-15): the word's write-in mask, an animated mask-position that repainted every frame,
+   is gone, as are the wheel's overshoot and the retired in-out ease. */
 .ch-brand__word.is-write {
-  -webkit-mask-image: linear-gradient(90deg, #000 38%, transparent 62%);
-  mask-image: linear-gradient(90deg, #000 38%, transparent 62%);
-  -webkit-mask-size: 260% 100%;
-  mask-size: 260% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  animation:
-    ch-brand-write calc(var(--ch-dur-reveal) * 2.9) var(--ch-ease-io) calc(var(--ch-dur-reveal) * 1.05) both,
-    ch-brand-rise calc(var(--ch-dur-reveal) * 3.1) var(--ch-ease-io) calc(var(--ch-dur-reveal) * 1.05) both;
+  animation: ch-brand-rise var(--ch-dur-reveal) var(--ch-ease-ios) calc(var(--ch-dur-reveal) * 0.23) both;
 }
 .ch-brand__mark.is-write {
-  animation: ch-brand-wheel calc(var(--ch-dur-reveal) * 2.5) var(--ch-ease-spring-smooth) calc(var(--ch-dur-reveal) * 3) both;
+  animation: ch-brand-wheel var(--ch-dur-reveal) var(--ch-ease-ios) calc(var(--ch-dur-reveal) * 0.7) both;
 }
 .ch-brand:has(.ch-brand__line.is-write) {
   position: relative;
@@ -3968,7 +4000,7 @@ html[data-fw-theme='dark'] .ch-offline {
   mix-blend-mode: soft-light;
   pointer-events: none;
   transform: translateX(-78%);
-  animation: ch-brand-glint calc(var(--ch-dur-reveal) * 2.2) var(--ch-ease-io) calc(var(--ch-dur-reveal) * 4.6) both;
+  animation: ch-brand-glint calc(var(--ch-dur-reveal) * 0.95) var(--ch-ease-ios) calc(var(--ch-dur-reveal) * 1.35) both;
 }
 /* Arriving from the welcome, the entrance holds on its first frame while the hand-off's curtain is up (lib/handoff.ts),
    so the dashboard is seen first and the word starts writing after it. */
@@ -3977,21 +4009,13 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand__mark.is-write,
 html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-write)::after {
   animation-play-state: paused;
 }
-@keyframes ch-brand-write {
-  from {
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-  }
-  to {
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
-  }
-}
 @keyframes ch-brand-rise {
   from {
+    opacity: 0;
     transform: translateY(3px);
   }
   to {
+    opacity: 1;
     transform: none;
   }
 }
@@ -4002,9 +4026,6 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
   }
   30% {
     opacity: 1;
-  }
-  82% {
-    transform: rotate(5deg) scale(1.03);
   }
   100% {
     opacity: 1;
@@ -4024,8 +4045,6 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
   .ch-brand__mark.is-write,
   .ch-brand:has(.ch-brand__line.is-write)::after {
     animation: none;
-    -webkit-mask-image: none;
-    mask-image: none;
   }
   .ch-brand:has(.ch-brand__line.is-write)::after {
     content: none;
@@ -4038,10 +4057,11 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
    fold moves on transform and opacity only (production audit 2026-11-15, S4.4, MOT-11): the sidebar's edge, the circle
    on it, the word's track and the brand panel take their new place at once, so the canvas is laid out once, not on
    every frame of the fold. The icons never move: the rail is exactly as wide as the icons' column. What moves is drawn
-   on the compositor: the circle's chevron turns over the base beat on the iOS curve, and the words fade and slide over
-   the quick beat. Opening, they arrive on the iOS curve, drifting the last 4px into place; folding, the rail clips them
-   at once and what is left fades on --ch-ease-out. Reduced motion and Animations off swap at once (the tokens go to 0).
-   Desktop only. */
+   on the compositor: the circle's chevron turns over the quick beat on the iOS curve, and the words fade and slide.
+   Opening, they arrive over the quick beat (180ms) on the iOS curve, drifting the last 4px into place; folding, the rail
+   clips them at once and what is left fades over the press beat (110ms) on --ch-ease-out, an exit quicker than its
+   entrance (motion audit 2026-12-03, Lane 5: 110 out, 180 in). Reduced motion and Animations off swap at once (the
+   tokens go to 0). Desktop only. */
 @media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) {
   .ch-app {
     position: relative;
@@ -4080,8 +4100,9 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
     box-shadow:
       var(--ch-elevation-on-frame);
     cursor: pointer;
-    /* No transition on its translate: the circle stays on the seam, which takes its place at once (MOT-11). */
-    transition: transform var(--ch-dur-quick) var(--ch-ease), box-shadow var(--ch-dur-quick) var(--ch-ease);
+    /* No transition on its translate: the circle stays on the seam, which takes its place at once (MOT-11). Its hover
+       shadow swaps at once (a hover lights in the first frame, motion audit 2026-12-03); only its scale moves. */
+    transition: transform var(--ch-dur-quick) var(--ch-ease);
   }
   /* 22px drawn, 24 x 24 to the pointer (F-0022): it sat under the desktop minimum on every page. */
   .ch-railtoggle::after {
@@ -4090,12 +4111,12 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
     content: '';
   }
   .ch-railtoggle svg {
-    transition: transform var(--ch-dur-base) var(--ch-ease-ios);
+    transition: transform var(--ch-dur-quick) var(--ch-ease-ios);
   }
   .ch-app[data-ch-rail='folded'] .ch-railtoggle svg {
     transform: rotate(180deg);
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .ch-railtoggle:hover {
       transform: scale(1.08);
       box-shadow: var(--ch-elevation-on-frame-card-hover);
@@ -4140,7 +4161,7 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
   .ch-app[data-ch-rail='folded'] .ch-brand__fold {
     grid-template-columns: 0fr;
     opacity: 0;
-    transition: opacity var(--ch-dur-quick) var(--ch-ease-out);
+    transition: opacity var(--ch-dur-press) var(--ch-ease-out);
   }
 
   /* The words. The icon keeps its size on the rail; the label gives way. */
@@ -4165,9 +4186,9 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
   .ch-app[data-ch-rail='folded'] :is(.ch-navitem__label, .ch-nav__head > *, .ch-identity__txt, .ch-sidebar__card) {
     opacity: 0;
     transform: translateX(-4px);
-    transition: opacity var(--ch-dur-quick) var(--ch-ease-out),
-      transform var(--ch-dur-quick) var(--ch-ease-out),
-      visibility 0s linear var(--ch-dur-quick);
+    transition: opacity var(--ch-dur-press) var(--ch-ease-out),
+      transform var(--ch-dur-press) var(--ch-ease-out),
+      visibility 0s linear var(--ch-dur-press);
   }
   /* The card is wide and fixed, so it never reflows while the edge passes over it; on the rail it is hidden. */
   .ch-sidebar__card {
@@ -4197,7 +4218,7 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
   }
   .ch-app[data-ch-rail='folded'] .ch-nav__head::before {
     opacity: 1;
-    transition: opacity var(--ch-dur-quick) var(--ch-ease-ios);
+    transition: opacity var(--ch-dur-press) var(--ch-ease-ios);
   }
 
   /* A count rides the icon's corner on the rail. */
@@ -4216,7 +4237,8 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
     font: 600 11px/1 var(--ch-font-sans);
     font-variant-numeric: tabular-nums;
     box-shadow: 0 0 0 1.5px var(--ch-shell);
-    animation: ch-rail-count var(--ch-dur-base) var(--ch-ease) calc(var(--ch-dur-quick) * 0.8) both;
+    /* It settles onto the icon's corner as the words finish leaving (the press beat), over the quick beat. */
+    animation: ch-rail-count var(--ch-dur-quick) var(--ch-ease-ios) var(--ch-dur-press) both;
   }
   .ch-app[data-ch-rail='folded'] .ch-navitem {
     position: relative;
@@ -4224,19 +4246,19 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
 
   /* The avatar centres on the rail; the foot's rule goes with the card. */
   .ch-identity .ch-avatar {
-    transition: translate var(--ch-dur-base) var(--ch-ease-ios);
+    transition: translate var(--ch-dur-quick) var(--ch-ease-ios);
   }
   .ch-app[data-ch-rail='folded'] .ch-identity .ch-avatar {
     translate: -5px 0;
+    transition: translate var(--ch-dur-press) var(--ch-ease-out);
   }
-  .ch-sidebar__foot {
-    transition: border-color var(--ch-dur-base) var(--ch-ease);
-  }
+  /* The foot's rule goes with the card at once: a border colour is paint, and the fold moves transform and opacity only. */
   .ch-app[data-ch-rail='folded'] .ch-sidebar__foot {
     border-top-color: transparent;
   }
 
   /* The name tip beside a row on the rail. Fixed, so the sidebar's own scroll box does not clip it. */
+  /* It comes up over the quick beat as a row is rested on and goes over the press beat on ease-out. */
   .ch-railtip {
     position: fixed;
     left: calc(env(safe-area-inset-left, 0px) + var(--ch-rail-w) + 8px);
@@ -4254,13 +4276,13 @@ html[data-ch-handoff] [data-ui='clubhouse'] .ch-brand:has(.ch-brand__line.is-wri
     opacity: 0;
     translate: 0 var(--ch-railtip-y, 0);
     transform: translate(-4px, -50%);
-    transition: opacity var(--ch-dur-quick) var(--ch-ease), transform var(--ch-dur-quick) var(--ch-ease);
+    transition: opacity var(--ch-dur-press) var(--ch-ease-out), transform var(--ch-dur-press) var(--ch-ease-out);
   }
   .ch-railtip[data-shown] {
     opacity: 1;
     transform: translate(0, -50%);
     transition: opacity var(--ch-dur-quick) var(--ch-ease), transform var(--ch-dur-quick) var(--ch-ease),
-      translate var(--ch-dur-base) var(--ch-ease-ios);
+      translate var(--ch-dur-quick) var(--ch-ease-ios);
   }
 }
 @keyframes ch-rail-count {

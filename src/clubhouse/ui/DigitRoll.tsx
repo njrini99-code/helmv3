@@ -1,0 +1,102 @@
+'use client';
+
+import { useLayoutEffect, useRef } from 'react';
+import { useChangedValue } from '../lib/changed-value';
+import { CH_DUR_MS, CH_EASE_IOS_CSS } from '../lib/motion';
+import { useChReducedMotion } from '../lib/reduced-motion';
+
+/**
+ * A named hero figure's digit roll (motion audit 2026-12-03, decision 3, W12; `.claude/rules/clubhouse.md`, "Earned
+ * change"): when the figure changes after mount, each changed digit travels once from the old figure to the new one in
+ * its own column, 280 ms on the iOS curve, transform only (WAAPI with a cubic, which the compositor runs; never
+ * `linear()` or `@property`, which iOS 27.2 runs on the main thread). Only for the named figures: the team scoring
+ * average, practice hours, a player's SG total, a standing.
+ *   - First paint is the figure as plain text: nothing rolls until the value changes after mount (`useChangedValue`).
+ *   - `still` holds the roll (while a person scrubs a chart): the new figure shows at once.
+ *   - Reduce Motion and Animations off show the new figure at once.
+ *   - The final figure is always the accessible text; the columns are hidden from assistive tech.
+ *   - Signs, separators, `E` and `—` never roll; a digit with no old digit in its place (a figure that grew) shows at once.
+ *   - A change mid-roll starts from where the column is, never from the old digit.
+ * Pass the figure already formatted (a true minus, `E` for even): the roll compares characters from the right.
+ */
+export interface DigitRollProps {
+  /** The figure as it should read, formatted. A number is shown with String(). */
+  value: string | number;
+  /** Hold the roll and show changes at once (while scrubbing). */
+  still?: boolean;
+  className?: string;
+}
+
+const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
+const isDigit = (c: string | undefined): c is string => c != null && c >= '0' && c <= '9';
+/** A column of ten digits stands at digit d when shifted up by d tenths of its height. */
+const at = (d: number) => `translateY(${-d * 10}%)`;
+
+export function DigitRoll({ value, still = false, className }: DigitRollProps) {
+  const text = String(value);
+  const { from, seq } = useChangedValue(text);
+  const reduced = useChReducedMotion();
+  const root = useRef<HTMLSpanElement>(null);
+  /** The last change this has rolled or skipped, so a scrub ending never replays an old one. */
+  const done = useRef(0);
+  const columns = seq > 0 && !reduced;
+
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el || seq === done.current) return;
+    done.current = seq;
+    if (reduced || still) return;
+    for (const col of el.querySelectorAll<HTMLElement>('[data-ch-roll-from]')) {
+      if (typeof col.animate !== 'function') continue;
+      const to = Number(col.dataset.chRollTo);
+      let start = at(Number(col.dataset.chRollFrom));
+      // Caught mid-roll: start from where it stands, not from the old digit.
+      const running = col.getAnimations?.() ?? [];
+      if (running.length) {
+        const shown = getComputedStyle(col).transform;
+        if (shown && shown !== 'none' && typeof DOMMatrixReadOnly === 'function' && col.offsetHeight) {
+          start = `translateY(${(new DOMMatrixReadOnly(shown).m42 / col.offsetHeight) * 100}%)`;
+        }
+        for (const a of running) a.cancel();
+      }
+      col.animate([{ transform: start }, { transform: at(to) }], { duration: CH_DUR_MS.release, easing: CH_EASE_IOS_CSS });
+    }
+  }, [seq, reduced, still]);
+
+  // Tabular figures from the shared primitive (CONS-39), so every column is the same width.
+  const cls = className ? `ch-digitroll ch-num ${className}` : 'ch-digitroll ch-num';
+  if (!columns) {
+    return (
+      <span ref={root} className={cls}>
+        {text}
+      </span>
+    );
+  }
+
+  const old = from ?? text;
+  const cells = [...text].map((c, i) => {
+    const fromRight = text.length - i;
+    const was = old[old.length - fromRight];
+    if (!isDigit(c)) return <span key={`r${fromRight}`}>{c}</span>;
+    const rolls = isDigit(was) && was !== c;
+    return (
+      <span key={`r${fromRight}`} className="ch-digitroll__cell">
+        <span className="ch-digitroll__ghost">{c}</span>
+        <span className="ch-digitroll__col" style={{ transform: at(Number(c)) }} {...(rolls ? { 'data-ch-roll-from': was, 'data-ch-roll-to': c } : {})}>
+          {DIGITS.map((d) => (
+            <span key={d}>{d}</span>
+          ))}
+        </span>
+      </span>
+    );
+  });
+
+  return (
+    <span ref={root} className={cls}>
+      <span className="ch-sr-only">{text}</span>
+      <span className="ch-digitroll__face" aria-hidden="true">
+        {cells}
+      </span>
+    </span>
+  );
+}

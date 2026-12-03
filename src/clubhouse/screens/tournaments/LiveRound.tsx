@@ -2,7 +2,7 @@
 
 import { ChevronRight, CloudRain, Flag, Pause, XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { enterTournamentScore, setTournamentRoundStatus } from '@/app/golf/actions/tournaments';
 import { formatClock } from '../../lib/dates';
 import { haptic } from '../../lib/haptics';
@@ -28,6 +28,8 @@ import { TourChip, TourCrumb, TourFailed, TourHead, TourLoading, TourMain, TourP
 import { useTourPaths } from './paths';
 import type { ChTourCount, ChTourLivePlayer, ChTourLiveSnapshot, ChTourRoundStatus, LiveRoundProps } from './types';
 import { useChangedWash } from './use-changed-wash';
+import { RankChip } from '../qualifiers/RankChip';
+import { useMoverGlide, useRankMovers } from '../qualifiers/rank-slide';
 import '../../styles/tournaments-live.css';
 import { Input } from '../../ui/Input';
 
@@ -444,11 +446,17 @@ function Lane({ lane: l, name, phone, onEnter, onHoles, editable }: { lane: ChTo
 /**
  * How the field stands: every team with a score to show, in place order, our row marked. A team mid-round has a to par
  * and no total yet, so the to par is what admits a row. With a field and no scores in, one line says so.
+ * W7 (motion audit 2026-12-03): a re-read that reorders the field slides only the teams that moved, each with a chip saying
+ * how far (useRankMovers, useMoverGlide; the qualifier board's rule).
  */
 function Field({ data }: { data: ChTourLiveSnapshot }) {
   const f = data.field;
+  const rows = (f?.teams ?? []).filter((t) => t.toPar != null).sort((a, b) => (a.placeN ?? 99) - (b.placeN ?? 99) || (a.toPar ?? 0) - (b.toPar ?? 0));
+  const order = rows.map((t) => t.id);
+  const moved = useRankMovers(order);
+  const list = useRef<HTMLOListElement>(null);
+  useMoverGlide(list, order, moved);
   if (!f) return null;
-  const rows = f.teams.filter((t) => t.toPar != null).sort((a, b) => (a.placeN ?? 99) - (b.placeN ?? 99) || (a.toPar ?? 0) - (b.toPar ?? 0));
   return (
     <Section id="ch-tour-live-field" title="The field" meta={`${f.entered} of ${f.size} teams entered${f.asOf ? ` · as of ${formatClock(f.asOf)}` : ''}`}>
       {rows.length === 0 ? (
@@ -456,9 +464,10 @@ function Field({ data }: { data: ChTourLiveSnapshot }) {
           No field scores are in yet. Teams show here as their scores are entered.
         </p>
       ) : (
-        <ol className="ch-tour-live-field" data-ch-live-field="rows">
+        <ol ref={list} className="ch-tour-live-field" data-ch-live-field="rows">
           {rows.map((t) => (
-            <li key={t.id} className={'ch-tour-live-field__row' + (t.us ? ' is-us' : '')} aria-current={t.us ? 'true' : undefined}>
+            <li key={t.id} data-rank-id={t.id} className={'ch-tour-live-field__row' + (t.us ? ' is-us' : '')} aria-current={t.us ? 'true' : undefined}>
+              {moved.get(t.id) ? <RankChip by={moved.get(t.id)!} className="ch-tour-rankchip" /> : null}
               <span className="ch-num ch-tour-live-field__p">{t.place ?? '—'}</span>
               <span className="ch-tour-live-field__n">{t.name}</span>
               <span className="ch-tour-live-field__v">

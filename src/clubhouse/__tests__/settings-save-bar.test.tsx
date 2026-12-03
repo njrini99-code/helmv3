@@ -101,7 +101,7 @@ describe('the inline save bar', () => {
     await waitFor(() => expect(within(profile).queryByRole('button', { name: 'Save changes' })).toBeNull());
   });
 
-  it('holds the button busy while the save is out, then says Saved and lets the buttons go', async () => {
+  it('holds the button busy while the save is out, then the key says Saved and Discard goes', async () => {
     let land!: (r: ChResult) => void;
     const saveProfile = vi.fn(() => new Promise<ChResult>((r) => (land = r)));
     const { user } = setup('account', { saveProfile });
@@ -114,7 +114,8 @@ describe('the inline save bar', () => {
     expect(within(profile).queryByRole('button', { name: 'Discard' })).toBeNull();
 
     land({ success: true });
-    expect(await within(profile).findByText('Saved')).toBeTruthy();
+    // W1 (motion audit 2026-12-03): the key turns to its done face and says Saved.
+    expect(await within(profile).findByRole('button', { name: 'Saved' })).toBeTruthy();
     expect(hapticSpy).toHaveBeenCalledWith('success');
     expect(saveProfile).toHaveBeenCalledTimes(1);
     expect(within(profile).queryByRole('button', { name: /Save changes|Saving/ })).toBeNull();
@@ -158,7 +159,7 @@ describe('the inline save bar', () => {
     await user.click(within(pw).getByRole('button', { name: 'Update password' }));
     await waitFor(() => expect(writes.changePassword).toHaveBeenCalledWith('old-password', 'New-password-1'));
     await waitFor(() => expect(screen.getByLabelText('Current password')).toHaveValue(''));
-    expect(await within(pw).findByText('Saved')).toBeTruthy();
+    expect(await within(pw).findByRole('button', { name: 'Saved' })).toBeTruthy();
   });
 });
 

@@ -7,6 +7,7 @@ import type { ChTeamStats } from '../../data/stats-team';
 import { basisWords, type ChFilter } from '../../data/stats-filter';
 import { changeInk, changeTone } from '../../lib/format';
 import { useGlide } from '../../lib/motion-glide';
+import { shiftTransform, spanTransform } from './glide-transform';
 import { useChSessionState } from '../../lib/session-state';
 import { useChartPin } from '../../lib/use-chart-pin';
 import { EmptyState } from '../../ui/States';
@@ -60,21 +61,21 @@ export function TeamRank({ data, phone = false }: { data: TeamRankData; phone?: 
   // moves to its new place at once, and its dot glides along the track.
   const players = rows.map((r) => r.id).sort();
   const slot = new Map(players.map((id, k) => [id, k]));
-  const drawn = useGlide(
-    players.flatMap((id) => {
-      const r = rows.find((x) => x.id === id)!;
-      const known = r.value != null && r.se != null;
-      return [known ? scale.at(r.value! - r.se!) : null, known ? scale.at(r.value! + r.se!) : null, r.value == null ? null : scale.at(r.value)];
-    }),
-    `${metric}|${players.join('|')}`,
-  );
+  // Each mark is laid out at its new place at once and glides there by transform (glide-transform.ts, F1), never by left or width.
+  const target = players.flatMap((id) => {
+    const r = rows.find((x) => x.id === id)!;
+    const known = r.value != null && r.se != null;
+    return [known ? scale.at(r.value! - r.se!) : null, known ? scale.at(r.value! + r.se!) : null, r.value == null ? null : scale.at(r.value)];
+  });
+  const drawn = useGlide(target, `${metric}|${players.join('|')}`);
 
   const row = (r: (typeof rows)[number], i: number) => {
     const item = pin.item(i);
     // A second tap on the pinned player opens them; the first pins (the row is aria-hidden: the group's keys and the grid's links reach the same).
     const press = { ...item, onClick: () => (pin.pinned === i ? router.push(href(i)) : item.onClick()) };
     const k = slot.get(r.id)! * 3;
-    const [lo, hi, dot] = drawn.slice(k, k + 3);
+    const [lo, hi, dot] = target.slice(k, k + 3);
+    const [nLo, nHi, nDot] = drawn.slice(k, k + 3);
     return (
       <div
         key={r.id}
@@ -84,8 +85,17 @@ export function TeamRank({ data, phone = false }: { data: TeamRankData; phone?: 
         <span className="ch-sv-tr__rank ch-num">{rankLabel(r)}</span>
         <span className="ch-sv-tr__who">{phone ? r.short : r.name}</span>
         <span className="ch-sv-tr__track">
-          {lo != null && hi != null && <i className="ch-sv-whisk" style={{ left: pct(Math.min(lo, hi)), width: pct(Math.abs(hi - lo)) }} />}
-          {r.value != null && dot != null && <b className={'ch-sv-tr__dot' + (r.state === 'early' ? '' : tone(r.value))} style={{ left: pct(dot) }} />}
+          {lo != null && hi != null && (
+            <i
+              className="ch-sv-whisk"
+              style={{ left: pct(Math.min(lo, hi)), width: pct(Math.abs(hi - lo)), transform: nLo == null || nHi == null ? undefined : spanTransform('x', [lo, hi], [nLo, nHi]) }}
+            />
+          )}
+          {r.value != null && dot != null && (
+            <span className="ch-sv-tr__slot" style={{ transform: nDot == null ? undefined : shiftTransform('x', dot, nDot) }}>
+              <b className={'ch-sv-tr__dot' + (r.state === 'early' ? '' : tone(r.value))} style={{ left: pct(dot) }} />
+            </span>
+          )}
           {r.value == null && <span className="ch-sv-tr__needs">{r.tag}</span>}
         </span>
         <span className={'ch-sv-tr__v ch-num ' + (r.state === 'early' || !sg ? '' : changeInk(r.value))}>{r.value == null ? <NoData /> : fmt(r.value)}</span>

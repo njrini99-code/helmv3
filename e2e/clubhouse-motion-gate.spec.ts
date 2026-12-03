@@ -3,7 +3,9 @@ import { appendFile, mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { GATE_SCREENS } from './clubhouse-gate/screens';
 import { MOTION_KNOWN } from './clubhouse-gate/motion-known';
-import { judgeIdle, judgeMotion, motionTokens, type IdleRow, type MotionRow } from './clubhouse-gate/motion';
+import { DESK_PAGE, DESK_SAMPLER, PALETTE_ROW, backPageRows, judgeBack, judgePalette, type DeskRow, type DeskTag } from './clubhouse-gate/desk';
+import { INTERRUPT_SAMPLER, judgeInterrupt, type InterruptRow } from './clubhouse-gate/interrupt';
+import { judgeIdle, judgeMotion, motionTokens, namedBeats, type IdleRow, type MotionRow, type NamedBeat } from './clubhouse-gate/motion';
 
 /**
  * The motion gate: what actually animates on each gate screen in WebKit at phone width (tier W), read from the browser's
@@ -11,7 +13,9 @@ import { judgeIdle, judgeMotion, motionTokens, type IdleRow, type MotionRow } fr
  * `.claude/rules/clubhouse.md`):
  *   - layout:    nothing animates a layout property (width, height, top, margin, padding, font-size, gap, ...);
  *   - token:     every finite animation runs for one of the six vocabulary durations (3.2: press 110, quick 180, base 260,
- *                release 280, marks 360, reveal 520);
+ *                release 280, marks 360, reveal 520), a named beat on its own element (the tap-Back pop 312 on the page
+ *                transition, the palette 100 on .ch-cmd, the pulse 390 on .ch-pulse), or a settle (the iOS curve, 200 to
+ *                520 ms: chSpringCurve on WebKit before 27.3);
  *   - first-paint: a screen opening paints at once: no finite animation other than the whole-page crossfade, and no
  *                stagger (a delayed entrance) on first paint (Q-153, "no routine staggers");
  *   - reduced:   under Reduce Motion every travel is a 180 ms opacity fade (MOTION-AND-VISUAL 3.11): on first paint nothing
@@ -20,6 +24,10 @@ import { judgeIdle, judgeMotion, motionTokens, type IdleRow, type MotionRow } fr
  *                the working dots run only while work runs).
  * Then every popup kind is opened on the popup lab (sheets, the modal, the action sheet: the motion people see most) and
  * what its opening animates is judged the same way, without the first-paint rule.
+ * Last, the interruption probe (motion audit 2026-12-03, B3): the bell's drop and a sheet are reversed mid-flight, and
+ * their offset, sampled every frame, must turn from where it is: no pop and no teleport (clubhouse-gate/interrupt.ts).
+ * And on a desktop window: the command palette opens within 100 ms and closes in 110 with no result row moving, and a
+ * history Back's page crossfade never runs on an ease-in (clubhouse-gate/desk.ts).
  * A screen's known breaks are in `clubhouse-gate/motion-known.ts`; a new one fails, and the list only shrinks.
  * It cannot judge smoothness or feel: that is tier D (`helm-safari-performance`).
  *
@@ -53,7 +61,11 @@ function recorder() {
       const named = a as Animation & { animationName?: string; transitionProperty?: string };
       let props = [...new Set(frames.flatMap((f) => Object.keys(f)))].filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p));
       if (!props.length && named.transitionProperty) props = [named.transitionProperty];
+      // A CSS keyframe animation's effect timing is linear; its curve is on the keyframes.
+      const ownEase = (effect?.getTiming?.().easing as string | undefined) ?? 'linear';
+      const easing = ownEase !== 'linear' ? ownEase : (frames.find((f) => f.easing && f.easing !== 'linear')?.easing ?? 'linear');
       w.__chMotion.push({
+        easing,
         at: Math.round(performance.now() - t0),
         kind: a.constructor.name,
         name: named.animationName || named.transitionProperty || a.id || '',
@@ -91,7 +103,10 @@ async function watch(page: Page, ms: number, act: () => Promise<void>): Promise<
         if (!props.length && named.transitionProperty) props = [named.transitionProperty];
         const el = effect?.target as Element | null;
         const cls = el ? (el.getAttribute('class') || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((c) => `.${c}`).join('') : '';
+        const ownEase = (effect?.getTiming?.().easing as string | undefined) ?? 'linear';
+        const easing = ownEase !== 'linear' ? ownEase : (frames.find((f) => f.easing && f.easing !== 'linear')?.easing ?? 'linear');
         w.__chWatch.rows.push({
+          easing,
           at: Math.round(performance.now() - w.__chWatch.t0), kind: a.constructor.name, name: named.animationName || named.transitionProperty || a.id || '',
           props: props.map((p) => p.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)),
           duration: typeof timing.duration === 'number' ? Math.round(timing.duration) : null, delay: Math.round(Number(timing.delay ?? 0)),
@@ -170,8 +185,11 @@ function expectKnown(key: string, breaks: string[]) {
 }
 
 let tokens: Set<number>;
+let beats: NamedBeat[];
 test.beforeAll(async () => {
-  tokens = motionTokens(await readFile(path.resolve('src/clubhouse/styles/tokens.css'), 'utf8'));
+  const css = await readFile(path.resolve('src/clubhouse/styles/tokens.css'), 'utf8');
+  tokens = motionTokens(css);
+  beats = namedBeats(css);
 });
 
 for (const reduced of [false, true]) {
@@ -186,7 +204,7 @@ for (const reduced of [false, true]) {
         }
         const key = `${screen.id}|${reduced ? 'reduce' : 'motion'}`;
         const idle = judgeIdle(await idleRows(page));
-        expectKnown(key, [...judgeMotion(rows, { reduced, tokens }), ...idle].sort());
+        expectKnown(key, [...judgeMotion(rows, { reduced, tokens, beats }), ...idle].sort());
       });
     }
 
@@ -198,7 +216,7 @@ for (const reduced of [false, true]) {
       if (!(await choice.count())) test.skip(true, 'the player Stats fixture has no Last 5 choice');
       const rows = await watch(page, 1200, () => choice.click());
       if (process.env.CH_MOTION_REPORT) await appendFile(process.env.CH_MOTION_REPORT, `${JSON.stringify({ screen: 'stats-window', reduced, rows })}\n`);
-      expectKnown(`stats-window|${reduced ? 'reduce' : 'motion'}`, judgeMotion(rows, { reduced, tokens, phase: 'interaction' }));
+      expectKnown(`stats-window|${reduced ? 'reduce' : 'motion'}`, judgeMotion(rows, { reduced, tokens, beats, phase: 'interaction' }));
     });
 
     // The popups, opened the way a person opens them (the button), each in a fresh lab so nothing is mid-exit.
@@ -214,8 +232,95 @@ for (const reduced of [false, true]) {
         // Opening a popup must move something when motion is allowed; an empty list would mean the recorder saw nothing.
         if (!reduced) expect(rows.length, `${kind} opened with no animation recorded`).toBeGreaterThan(0);
         const key = `popup-${kind}|${reduced ? 'reduce' : 'motion'}`;
-        expectKnown(key, judgeMotion(rows, { reduced, tokens, phase: 'interaction' }));
+        expectKnown(key, judgeMotion(rows, { reduced, tokens, beats, phase: 'interaction' }));
       });
     }
   });
 }
+
+// B3 (motion audit 2026-12-03): every motion can be caught mid-flight and sent back without a jump. The bell's drop is
+// toggled shut 150 ms into opening, and a sheet is sent back with Escape 120 ms into rising; their vertical offset is
+// sampled every frame and judged by judgeInterrupt (a pop as it turns, or a teleport, fails). Motion on only: under
+// Reduce Motion both are fades with nothing to reverse.
+test.describe('interrupt', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  async function trace(page: Page, selector: string, first: () => Promise<void>, second: () => Promise<void>, at: number): Promise<InterruptRow[]> {
+    await page.evaluate(INTERRUPT_SAMPLER);
+    const rows = page.evaluate(([sel, ms]) => (window as unknown as { __chTrace: (s: string, m: number) => Promise<InterruptRow[]> }).__chTrace(sel as string, ms as number), [selector, 1100] as const);
+    await first();
+    await page.waitForTimeout(at);
+    await second();
+    return rows;
+  }
+
+  test('INTERRUPT the bell reversed 150 ms into opening @motion', async ({ page }) => {
+    const response = await page.goto('/clubhouse-preview/home');
+    expect(response?.status(), 'home fixture did not render').toBe(200);
+    await page.locator('.ch-root[data-hydrated]').first().waitFor({ state: 'attached', timeout: 30_000 }).catch(() => {});
+    const bell = page.locator('button[aria-label^="Notifications"]').first();
+    if (!(await bell.count())) test.skip(true, 'the home fixture has no bell');
+    await page.waitForTimeout(1500);
+    const rows = await trace(page, '.ch-bst', () => bell.click(), () => bell.click(), 150);
+    if (process.env.CH_MOTION_REPORT) await appendFile(process.env.CH_MOTION_REPORT, `${JSON.stringify({ screen: 'interrupt-bell', rows })}\n`);
+    expect(rows.filter(([, y]) => typeof y === 'number').length, 'the bell drop was never sampled').toBeGreaterThan(5);
+    expect(judgeInterrupt(rows, 'bell')).toEqual([]);
+  });
+
+  test('INTERRUPT the phone modal sheet sent back 120 ms into rising @motion', async ({ page }) => {
+    const response = await page.goto('/clubhouse-preview/popup-lab');
+    expect(response?.status(), 'popup lab did not render').toBe(200);
+    await expect(page.locator('.ch-popup-lab')).toHaveAttribute('data-ready', 'true');
+    await page.waitForTimeout(300);
+    const rows = await trace(page, 'dialog[open] .ch-modal__panel', () => page.getByRole('button', { name: 'Modal', exact: true }).click(), () => page.keyboard.press('Escape'), 120);
+    if (process.env.CH_MOTION_REPORT) await appendFile(process.env.CH_MOTION_REPORT, `${JSON.stringify({ screen: 'interrupt-sheet', rows })}\n`);
+    expect(rows.filter(([, y]) => typeof y === 'number').length, 'the sheet panel was never sampled').toBeGreaterThan(5);
+    expect(judgeInterrupt(rows, 'sheet')).toEqual([]);
+  });
+});
+
+// The desktop interaction checks (motion audit 2026-12-03, Lane 1): the command palette's beats and still rows, and a
+// history Back that never runs on an ease-in. WebKit at a desktop window, motion on.
+test.describe('desk', () => {
+  test.use({ reducedMotion: 'no-preference', viewport: { width: 1440, height: 900 } });
+
+  async function deskWatch(page: Page, tags: DeskTag[], ms: number, act: () => Promise<unknown>): Promise<DeskRow[]> {
+    await page.evaluate((t) => (window as unknown as { __chDesk: { start: (t: DeskTag[]) => void } }).__chDesk.start(t), tags);
+    await act();
+    await page.waitForTimeout(ms);
+    return page.evaluate(() => (window as unknown as { __chDesk: { stop: () => DeskRow[] } }).__chDesk.stop());
+  }
+
+  async function openHome(page: Page) {
+    const response = await page.goto('/clubhouse-preview/home');
+    expect(response?.status(), 'home fixture did not render').toBe(200);
+    await page.locator('.ch-root[data-hydrated]').first().waitFor({ state: 'attached', timeout: 30_000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    await page.evaluate(DESK_SAMPLER);
+  }
+
+  test('DESK the palette opens within 100 ms, closes in 110, and no result row moves @motion', async ({ page }) => {
+    await openHome(page);
+    const tags: DeskTag[] = [['panel', '.ch-cmd-panel', 'self'], ['row', PALETTE_ROW, 'inside']];
+    const open = await deskWatch(page, tags, 600, () => page.keyboard.press('ControlOrMeta+k'));
+    const panel = page.locator('.ch-cmd-panel');
+    if (!(await panel.count())) test.skip(true, 'the palette did not open on the home fixture');
+    await expect(panel).toBeVisible();
+    const typed = await deskWatch(page, tags, 500, () => page.keyboard.type('st'));
+    const close = await deskWatch(page, tags, 600, () => page.keyboard.press('Escape'));
+    if (process.env.CH_MOTION_REPORT) await appendFile(process.env.CH_MOTION_REPORT, `${JSON.stringify({ screen: 'desk-palette', open, typed, close })}\n`);
+    expect(judgePalette({ open, typed, close })).toEqual([]);
+  });
+
+  test('DESK a history Back crossfades on no ease-in @motion', async ({ page }) => {
+    await openHome(page);
+    // A second history entry on another page, taken by the router as a client navigation; Back then returns from it.
+    await page.evaluate(() => history.pushState(history.state, '', '/clubhouse-preview/popup-lab'));
+    await page.waitForTimeout(800);
+    const tags: DeskTag[] = [['page', DESK_PAGE, 'self']];
+    const rows = await deskWatch(page, tags, 800, () => page.evaluate(() => history.back()));
+    if (process.env.CH_MOTION_REPORT) await appendFile(process.env.CH_MOTION_REPORT, `${JSON.stringify({ screen: 'desk-back', rows })}\n`);
+    if (!backPageRows(rows).length) test.skip(true, 'the Back drew no page crossfade (the router did not take the history entry)');
+    expect(judgeBack(rows)).toEqual([]);
+  });
+});

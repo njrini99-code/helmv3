@@ -55,6 +55,7 @@ import { useCalendarLive } from './live';
 import { chFocusQuietly } from '../../lib/focus-quietly';
 import { usePageKeys, type ChPageKey } from '../../shell/command/page-keys';
 import { plural, pluralWord } from '../../lib/plural';
+import { useChangedWash } from '../tournaments/use-changed-wash';
 
 /**
  * P006-B1: T or Today puts now (or the next event) about 30% down the canvas; the page itself opens at its top. A step
@@ -792,6 +793,26 @@ function CalendarBody({
   }, [go, view, now.date]);
 
   const refresh = useCallback(() => start(() => router.refresh()), [router]);
+  // L6 (motion audit 2026-12-03): the day a save landed on is washed once it shows (the changed-wash, 520 ms, then it
+  // fades on the reveal beat): information, not motion, so it holds under Reduce Motion too and only the fade goes.
+  const [savedOn, setSavedOn] = useState<{ d: string; n: number } | null>(null);
+  const washing = useChangedWash(savedOn ? `${savedOn.d}#${savedOn.n}` : null);
+  // The wash waits for the re-read (or the move to that range) to land, so it falls on the cell once the event is there.
+  const [washDue, setWashDue] = useState<string | null>(null);
+  const markSaved = useCallback((d: string) => setWashDue(d), []);
+  useEffect(() => {
+    if (!washDue || pending) return;
+    setSavedOn((s) => ({ d: washDue, n: (s?.n ?? 0) + 1 }));
+    setWashDue(null);
+  }, [washDue, pending]);
+  useEffect(() => {
+    if (!washing || !savedOn) return;
+    const cells = [...document.querySelectorAll<HTMLElement>(`.ch-cal [data-date="${savedOn.d}"]`)];
+    for (const c of cells) c.setAttribute('data-ch-saved', '');
+    return () => {
+      for (const c of cells) c.removeAttribute('data-ch-saved');
+    };
+  }, [washing, savedOn, pending]);
   // Restore event (a cancelled event, coach): back to confirmed, as Fairway's event menu does (updateGolfEvent with
   // status 'confirmed', which clears the cancellation and notifies no one). Not destructive, so not asked first; the
   // re-read that follows a landed restore is part of the action, so the toast's Retry does it too.
@@ -1090,6 +1111,7 @@ function CalendarBody({
           onSaved={(d) => {
             setEditor(null);
             setInsp(null);
+            markSaved(d);
             if (d < data.range.from || d > data.range.to) go(view, d);
             else refresh();
           }}
@@ -1121,6 +1143,7 @@ function CalendarBody({
             setInsp(null);
             // Set up from calendar is on its way to Tournaments: no move here to race it.
             if (leaving.current) return;
+            markSaved(d);
             if (d < data.range.from || d > data.range.to) go(view, d);
             else refresh();
           }}
@@ -1164,6 +1187,7 @@ function CalendarBody({
           onClose={() => setBusyOpen(false)}
           onSaved={(d) => {
             setBusyOpen(false);
+            markSaved(d);
             if (d < data.range.from || d > data.range.to) go(view, d);
             else refresh();
           }}

@@ -11,6 +11,7 @@ import { SearchField } from '../../ui/SearchField';
 import { Segmented } from '../../ui/Segmented';
 import { SectionBoundary } from '../../ui/SectionBoundary';
 import { Swap } from '../../ui/Swap';
+import { ListPresence, PresenceRow } from '../../ui/ListPresence';
 import { EmptyState } from '../../ui/States';
 import { useRovingRows } from '../../lib/roving';
 import { usePageKeys, type ChPageKey } from '../../shell/command/page-keys';
@@ -155,10 +156,13 @@ function ProspectTable({ c }: { c: RecCtx }) {
         </tr>
       </thead>
       <tbody>
+        {/* F3 / L1: a deleted prospect fades and shrinks out of the table instead of vanishing. A table row takes no slide
+            (flip off): the rows below close up as it goes. A filter, search or sort change is a cut. */}
+        <ListPresence flip={false} view={`${c.stage ?? ''}|${c.query}|${c.sort}`}>
         {c.rows.map((p) => {
           const on = c.open?.id === p.id;
           return (
-            <tr key={p.id} className={on ? 'is-on' : undefined}>
+            <PresenceRow as="tr" key={p.id} className={on ? 'is-on' : undefined}>
               <th scope="row">
                 <button data-ctl="CTL-P014-021" type="button" className="ch-rec-tb__name" aria-current={on || undefined} onClick={() => c.select(p.id)}>
                   <ProspectAvatar name={p.name} size={32} />
@@ -177,9 +181,10 @@ function ProspectTable({ c }: { c: RecCtx }) {
               </td>
               {nextCol && <NextCell p={p} c={c} />}
               <td className="is-when ch-num">{whenLabel(p.updatedAt, c.now, c.tz)}</td>
-            </tr>
+            </PresenceRow>
           );
         })}
+        </ListPresence>
       </tbody>
     </table>
   );
