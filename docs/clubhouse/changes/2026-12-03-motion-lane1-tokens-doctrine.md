@@ -41,6 +41,9 @@ Held items:     none
   the phone modal sheet mid-flight and fails a pop or a teleport
   (`e2e/clubhouse-gate/interrupt.ts`). On the audit's traces the sheet is clean and
   the bell pops 7 to 8 px open as its close starts.
+- Desktop checks in the motion gate (`e2e/clubhouse-gate/desk.ts`): the ⌘K palette's
+  panel opens within 100 ms and closes in 110 ms with no result row moving, and a
+  history Back's page crossfade never runs on an ease-in.
 
 ### Why
 
