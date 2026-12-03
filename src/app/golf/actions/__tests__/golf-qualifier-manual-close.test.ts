@@ -8,6 +8,14 @@ import { createFakeSupabase, type FakeSupabase } from '@/test/fixtures/fake-supa
 
 let fake: FakeSupabase;
 
+/** coach_id_for_team as the database answers it: the coach id for a user who staffs the team, else null. */
+const staffs = (byUser: Record<string, string>, team = 'team-1') => ({
+  coach_id_for_team: async (args: unknown) => {
+    const a = args as { p_team_id: string; p_user_id: string };
+    return { data: a.p_team_id === team ? (byUser[a.p_user_id] ?? null) : null, error: null };
+  },
+});
+
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => fake),
 }));
@@ -164,10 +172,11 @@ describe('submitGolfRoundComprehensive — manual qualifier closure', () => {
     fake = createFakeSupabase({
       user: { id: 'u-coach' },
       tables: {
-        golf_qualifiers: [{ id: QUALIFIER_ID, team_id: 'team-1', status: 'in_progress' }],
+        golf_qualifiers: [{ id: QUALIFIER_ID, team_id: 'team-1', status: 'in_progress', selection_state: 'scoring' }],
         golf_coaches: [{ id: 'coach-1', user_id: 'u-coach', organization_id: 'org-1' }],
         golf_teams: [{ id: 'team-1', organization_id: 'org-1' }],
       },
+      rpc: staffs({ 'u-coach': 'coach-1' }),
     });
 
     const originalFrom = fake.from.bind(fake);
@@ -181,10 +190,13 @@ describe('submitGolfRoundComprehensive — manual qualifier closure', () => {
         ...builder,
         update: () => ({
           eq: () => ({
-            // PostgREST represents an RLS-filtered UPDATE as an empty
-            // returned row set with no error. The action must not turn that
-            // into a successful manual close.
-            select: () => Promise.resolve({ data: [], error: null }),
+            // The id, then the status compare-and-set.
+            eq: () => ({
+              // PostgREST represents an RLS-filtered UPDATE as an empty
+              // returned row set with no error. The action must not turn that
+              // into a successful manual close.
+              select: () => Promise.resolve({ data: [], error: null }),
+            }),
           }),
         }),
       } as unknown as typeof builder;
@@ -197,19 +209,22 @@ describe('submitGolfRoundComprehensive — manual qualifier closure', () => {
   });
 
   it('90812 refuses a player and a coach from another organisation before any update; only the qualifier’s own team’s coach can close or reopen it', async () => {
-    const world = (userId: string) =>
+    const world = (userId: string, status = 'in_progress', selection_state = 'scoring') =>
       createFakeSupabase({
         user: { id: userId },
         tables: {
-          golf_qualifiers: [{ id: QUALIFIER_ID, team_id: 'team-1', status: 'in_progress' }],
+          golf_qualifiers: [{ id: QUALIFIER_ID, team_id: 'team-1', status, selection_state }],
           golf_coaches: [
             { id: 'coach-1', user_id: 'u-coach', organization_id: 'org-1' },
             { id: 'coach-2', user_id: 'u-rival', organization_id: 'org-2' },
+            // Same organisation, another team: the old organisation gate let this coach through (audit 2026-12-02, P2 9).
+            { id: 'coach-3', user_id: 'u-neighbour', organization_id: 'org-1' },
           ],
           golf_teams: [{ id: 'team-1', organization_id: 'org-1' }],
         },
+        rpc: staffs({ 'u-coach': 'coach-1' }),
       });
-    for (const userId of ['u-player', 'u-rival']) {
+    for (const userId of ['u-player', 'u-rival', 'u-neighbour']) {
       fake = world(userId);
       for (const status of ['completed', 'in_progress'] as const) {
         await expect(updateQualifierStatus(QUALIFIER_ID, status)).resolves.toEqual({ success: false, error: 'Unauthorized' });
@@ -221,5 +236,30 @@ describe('submitGolfRoundComprehensive — manual qualifier closure', () => {
     await expect(updateQualifierStatus(QUALIFIER_ID, 'completed')).resolves.toEqual({ success: true, data: undefined });
     const closed = (await fake.from('golf_qualifiers').select('status').eq('id', QUALIFIER_ID).single()).data as { status: string };
     expect(closed.status).toBe('completed');
+  });
+
+  it('Q13: a started qualifier never goes back to upcoming, and a confirmed squad keeps it completed until the squad is reopened', async () => {
+    const world = (status: string, selection_state: string) =>
+      createFakeSupabase({
+        user: { id: 'u-coach' },
+        tables: { golf_qualifiers: [{ id: QUALIFIER_ID, team_id: 'team-1', status, selection_state }] },
+        rpc: staffs({ 'u-coach': 'coach-1' }),
+      });
+    const statusNow = async () => ((await fake.from('golf_qualifiers').select('status').eq('id', QUALIFIER_ID).single()).data as { status: string }).status;
+
+    fake = world('in_progress', 'scoring');
+    await expect(updateQualifierStatus(QUALIFIER_ID, 'upcoming')).resolves.toEqual({ success: false, error: 'A qualifier that has started can’t go back to upcoming.' });
+    expect(await statusNow()).toBe('in_progress');
+
+    fake = world('completed', 'selected');
+    await expect(updateQualifierStatus(QUALIFIER_ID, 'in_progress')).resolves.toEqual({ success: false, error: 'The squad is confirmed. Reopen the squad first.' });
+    expect(await statusNow()).toBe('completed');
+
+    fake = world('completed', 'closed');
+    await expect(updateQualifierStatus(QUALIFIER_ID, 'in_progress')).resolves.toEqual({ success: true, data: undefined });
+    expect(await statusNow()).toBe('in_progress');
+
+    // The same status is a no-op that succeeds.
+    await expect(updateQualifierStatus(QUALIFIER_ID, 'in_progress')).resolves.toEqual({ success: true, data: undefined });
   });
 });

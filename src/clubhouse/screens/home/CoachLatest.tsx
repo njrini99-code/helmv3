@@ -8,6 +8,7 @@ import { changeTone, formatSigned, formatToPar } from '../../lib/format';
 import { haptic } from '../../lib/haptics';
 import { rebuiltHref } from '../../shell/nav';
 import { Avatar } from '../../ui/Avatar';
+import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { FigureRow } from '../../ui/Ledger';
@@ -86,7 +87,13 @@ export function CoachLatest({ data, covered, years }: { data: ChCoachHome['lates
             items={[
               { label: 'GIR', value: r.gir ?? <NoData />, note: <GirViz gir={r.gir} /> },
               { label: 'Putts', value: r.putts ?? <NoData />, note: <PuttsViz putts={r.putts} /> },
-              { label: 'SG', value: formatSigned(r.sg), tone: figureTone(changeTone(r.sg, false)), note: <SgViz sg={r.sg} /> },
+              {
+                label: 'SG',
+                value: formatSigned(r.sg),
+                tone: figureTone(changeTone(r.sg, false)),
+                // S3 (owner decision 2 Dec): strokes gained left out, too few holes shot-tracked.
+                note: r.sgTracked ? <Badge>Tracked {r.sgTracked.n} of {r.sgTracked.of}</Badge> : <SgViz sg={r.sg} />,
+              },
             ]}
           />
           {/* The round's own review; the player's stats where the review isn't rebuilt for coaches. */}

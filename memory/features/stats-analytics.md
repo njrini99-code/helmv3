@@ -35,9 +35,11 @@ The current architecture uses cached stats for performance. Cache invalidation m
 
 ### Components
 
-- `src/components/golf/stats/**`
-- `src/components/golf/stats/sections/**`
-- `src/app/golf/(dashboard)/dashboard/stats/page.tsx`
+- `src/app/golf/(dashboard)/dashboard/stats/page.tsx` (renders Clubhouse:
+  `src/clubhouse/routes/stats.tsx`, `src/clubhouse/screens/stats/**`).
+  The Fairway components `src/components/golf/stats/**` are retired and gone
+  (stats audit 2026-12-02); there is no `/stats/team` page, the team view is
+  `/golf/dashboard/stats` for a coach.
 
 ### Actions And Services
 
@@ -80,9 +82,76 @@ still use `getPlayerStatsDashboardBundle`.
 - Player Stats rounds Fairways, GIR, Scrambling and Sand saves once, from their
   hit and attempt counts (`withExactHeadlineRates`; 61.46% shows 61%, not 62%)
   (2026-10-17). Per-par splits, putt bands, 30-day deltas and the
-  cached stat tiles still round twice. Team strokes gained averages each
-  round's SG, so a 9-hole round counts as a full round (open; recommended: per
-  18 holes, changed in TS and the `sg_*_per_round` function together).
+  cached stat tiles still round twice. Clubhouse strokes gained figures are
+  per 18 holes (a nine-hole round weighs half, `stats-weight.ts`); the older
+  note here that a 9-hole round counted as a full round is out of date (stats
+  audit 2026-12-02). The SQL `sg_*_per_round` helpers are not used by
+  Clubhouse.
+
+### Stats audit 2026-12-02 (S1-S10; rules in `docs/clubhouse/pages/P004-stats-team/RULES.md`)
+
+- **S2, one estimate policy. Owner approved `exclude` on 2 Dec 2026.** Strokes gained estimated from a
+  scorecard (no usable shots) is left out everywhere (`sgPolicy.estimated =
+  'exclude'`, `stats-sg-mix.ts`): Stats, Coach Home (leaderboard, form, parts,
+  grid, round cards), Player Home, Roster, CoachHelm's season and player
+  figures. Every loader gets its rounds through `loadSgRounds` or
+  `applySgPolicy` (`stats-common.ts`). The owner approved leaving estimated
+  strokes gained out everywhere on 2 Dec 2026. If the shots read fails the figures
+  stay as stored and the split is `SG_BASIS_UNKNOWN` ("SG basis unknown");
+  the loaders carry `sgBasisUnknown: true`.
+- **S3, coverage.** A round is shot-tracked for strokes gained only with a
+  usable shot (the SQL function's filter: type, lie, distance before > 0, an
+  end) on at least 14 of 18 holes (7 of 9; `coverageFloor`). A partial round
+  keeps its score and counts in scoring; under `exclude` its strokes gained is
+  dropped, so it does not count toward the strokes gained averages or the
+  three-round minimum. App layer only; the SQL function is unchanged.
+  `loadMeasuredRounds` also returns `tracked` (holes per round). Owner
+  decision, 2 Dec 2026: a round card whose strokes gained was left out for
+  coverage shows a "Tracked N of 18" (or "of 9") chip beside its SG (Coach
+  Home's latest rounds, Player Home's latest round; `sgAsCounted` sets
+  `sgTracked`), and when the measured-rounds read failed an "SG basis
+  unknown" chip sits beside the SG figure on Coach Home's leaderboard, Roster
+  and Player Home (`sgBasisUnknown`). Both use the shared `ui/Badge`.
+- **S4, par-3 tee shot is Approach** in the SQL functions (held migrations
+  `20261202120000` and recompute `20261202120100`). The owner approved the fix
+  as written on 2 Dec 2026; the team is told beforehand that the Off the tee /
+  Approach split moves while SG total stays the same. Still held until applied.
+  The TypeScript engine already did this.
+- **S6, inactive players.** An inactive player keeps their own Stats page
+  (route looks up their inactive membership from the session's player id).
+  Coaches read an inactive member's full figures once held migration
+  `20261202120200` is applied (round-stats SELECT policy and
+  `verify_coach_owns_player`). Team averages read active members only.
+- **No-team rounds (owner decision, 2 Dec 2026).** A coach's figures for a
+  player count the rounds the player logged with no team (`team_id IS NULL`)
+  when the player is an active or inactive member of the coach's team; a
+  round on another team stays out. In SQL this is change 3 of held migration
+  `20261202120200` (policy `golf_rounds_select_coach_member_no_team` and a
+  branch in `golf_readable_round_ids()` for holes and shots). Clubhouse's
+  loaders read through RLS and never filter rounds by `team_id`, so they pick
+  these rounds up once it is applied (team figures too, for active members).
+- **P2-5.** `getDetailedStats` reads the caller's own rounds, or for a coach
+  of an active or inactive member the rounds on teams the coach staffs plus
+  the player's no-team rounds (`detailedStatsScope`, `stats-data.ts`). It
+  stays on the service-role client (RLS timed out for coaches), so that check
+  is its whole scope.
+- **S9, export.** Team Stats' CSV goes through `lib/csv.ts` / `ExportButton`
+  (share sheet on the phone and in the iOS app, a download elsewhere; the
+  toast only once the file is out). Columns: Player, From, To, Rounds (every
+  round in the window), Scoring avg, Rounds with SG, the four legs, SG total,
+  Baseline, Estimated SG.
+- **POOLED_SD.** Where a player has fewer than five rounds the ranked plot's
+  whiskers use the pooled per-round spread (`POOLED_SD`), not the player's
+  own.
+- **P3.** Rounds on one day are ordered by `created_at` (newest first), then
+  id (`newestFirst` / `oldestFirst`, `season.ts`; the read orders the same
+  way). "Most improved" compares to par per 18, first five rounds to latest
+  five, rounds with a to-par only. Last 10's twelve-month floor ends on
+  today in the team's zone on Stats, Coach Home and Player Home's figures
+  (Roster and CoachHelm still use the default zone for that read bound; a
+  one-day difference at the twelve-month edge). The profile reads up to 100
+  focus areas and goals (`DEV_LIST_CAP`, was 20) and flags a full list
+  (`focusAreasCapped`, `goalsCapped`).
 - Round and shot data remain the source of truth; cached stats are derived.
 - Test data (OD-03, 2026-09-27): rounds with `golf_rounds.is_test = true` are
   QA/demo rows. Every player- and coach-facing stats read in `stats-data.ts`,

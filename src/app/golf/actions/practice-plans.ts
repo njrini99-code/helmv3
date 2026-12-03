@@ -7,13 +7,26 @@ import { logServerError } from '@/lib/server-error-logger';
 import { parsePlanBody, toSaveBody, validatePlan, type PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
 import { practiceRpc, practiceTables } from '@/lib/golf/practice-db';
 import { isPracticeMissing, practiceErrorOf } from '@/lib/golf/practice-errors';
+import { withActiveRoster } from '@/lib/golf/practice-roster';
 
-export type PracticeResult<T> = ({ success: true } & T) | { success: false; error: string; code?: string; stale?: boolean; unavailable?: boolean };
+export type PracticeResult<T> = ({ success: true } & T) | { success: false; error: string; code?: string; stale?: boolean; unavailable?: boolean; staleBy?: string | null };
 
 const fail = (error: { code?: string; message: string }): { success: false; error: string; code: string; stale: boolean; unavailable: boolean } => {
   const mapped = practiceErrorOf(error.message);
   return { success: false, error: mapped.message, code: mapped.code, stale: mapped.token === 'practice_plan_stale', unavailable: isPracticeMissing(error.code) };
 };
+
+/** The coach who last saved a plan, by name; null when it can't be read (the builder then says "Another coach"). */
+async function lastSavedBy(sb: Awaited<ReturnType<typeof createClient>>, planId: string): Promise<string | null> {
+  const { data, error } = await practiceTables(sb).from('golf_practice_plans').select('updated_by, created_by').eq('id', planId).maybeSingle();
+  if (error || !data) return null;
+  const row = data as { updated_by?: string | null; created_by?: string | null };
+  const userId = row.updated_by ?? row.created_by ?? null;
+  if (!userId) return null;
+  const { data: coach, error: coachError } = await sb.from('golf_coaches').select('full_name').eq('user_id', userId).limit(1).maybeSingle();
+  if (coachError) return null;
+  return coach?.full_name?.trim() || null;
+}
 
 async function savePracticePlanImpl(input: { eventId?: string | null; planId?: string | null; expectedVersion: number | null; title?: string | null; step?: string; body: PlanBodyV2 }): Promise<PracticeResult<{ planId: string; version: number; updatedAt: string | null }>> {
 
@@ -22,22 +35,36 @@ async function savePracticePlanImpl(input: { eventId?: string | null; planId?: s
   const limit = validatePlan(parsed).errors.find((e) => e.code === 'CH-17109');
   if (limit) return { success: false, error: limit.message, code: limit.code };
   const sb = await createClient();
-  const { data, error } = await practiceRpc(sb, 'golf_practice_plan_save', { p_event_id: input.eventId ?? null, p_plan_id: input.planId ?? null, p_expected_version: input.expectedVersion, p_title: input.title ?? null, p_step: input.step ?? 'blocks', p_body: toSaveBody(parsed) });
+  const body = await withActiveRoster(sb, { planId: input.planId, eventId: input.eventId }, parsed, 'practice.save');
+  const { data, error } = await practiceRpc(sb, 'golf_practice_plan_save', { p_event_id: input.eventId ?? null, p_plan_id: input.planId ?? null, p_expected_version: input.expectedVersion, p_title: input.title ?? null, p_step: input.step ?? 'blocks', p_body: toSaveBody(body) });
   if (error) {
     await logServerError(`savePracticePlan: ${error.message}`, { action: 'practice.save', errorCode: 'CH-17001' }, 'warning');
-    return fail(error);
+    const failed = fail(error);
+    // RULES R14: a stale save says who saved first, so the builder can name them.
+    return failed.stale && input.planId ? { ...failed, staleBy: await lastSavedBy(sb, input.planId) } : failed;
   }
   const row = (Array.isArray(data) ? data[0] : data) as { plan_id: string; plan_version: number; updated_at?: string } | null;
   if (!row) return { success: false, error: 'That plan couldn’t be saved.', code: 'CH-17001' };
   return { success: true, planId: row.plan_id, version: row.plan_version, updatedAt: row.updated_at ?? null };
 }
 
+/**
+ * Delete a draft. A published plan is refused: players have it, so the coach takes it down first (audit 1 Dec 2026, P2), as the
+ * builder only ever offered Delete on a draft. A delete that removed nothing (no such plan, or not this coach's under RLS) is a
+ * failure, never a quiet success.
+ */
 async function deletePracticePlanImpl(input: { planId: string }): Promise<PracticeResult<object>> {
   const sb = await createClient();
-  const { error } = await practiceTables(sb).from('golf_practice_plans').delete().eq('id', input.planId);
+  const db = practiceTables(sb);
+  const { data: plan, error: readError } = await db.from('golf_practice_plans').select('status').eq('id', input.planId).maybeSingle();
+  if (readError) return { success: false, error: 'Couldn’t delete the plan.', code: 'CH-17008', unavailable: isPracticeMissing(readError.code) };
+  if (!plan) return { success: false, error: 'That plan is gone, or it isn’t yours to delete.', code: 'CH-17008' };
+  if ((plan as { status: string }).status === 'published') return { success: false, error: 'This plan is published. Take it down first, then delete it.', code: 'CH-17008' };
+  const { data, error } = await db.from('golf_practice_plans').delete().eq('id', input.planId).eq('status', 'draft').select('id');
   if (error) return { success: false, error: 'Couldn’t delete the plan.', code: 'CH-17008', unavailable: isPracticeMissing(error.code) };
-  // Clubhouse addresses: the old Fairway ones only redirect now (GAP-R-14).
+  if (!data?.length) return { success: false, error: 'Couldn’t delete the plan. It may have just been published.', code: 'CH-17008' };
   revalidatePath('/golf/dashboard/team-hub');
+  revalidatePath('/golf/dashboard/practice');
   return { success: true };
 }
 

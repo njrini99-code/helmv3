@@ -1,11 +1,28 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({ read: { data: null as unknown, error: null as unknown }, upsert: vi.fn(async () => ({ error: null })), adminThrows: false }));
+const db = vi.hoisted(() => ({
+  read: { data: null as unknown, error: null as unknown },
+  upsert: vi.fn(async () => ({ error: null })),
+  // `update(...)...select()` resolves to the rows the compare-and-swap matched.
+  update: vi.fn((_values: unknown) => undefined as unknown),
+  insert: vi.fn(async (_values: unknown) => ({ error: null as unknown })),
+  adminThrows: false,
+}));
 
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => {
     if (db.adminThrows) throw new Error('no service key');
-    const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => db.read, upsert: db.upsert };
+    const chain: Record<string, unknown> = {
+      select: () => chain,
+      eq: () => chain,
+      maybeSingle: async () => db.read,
+      upsert: db.upsert,
+      update: (values: unknown) => {
+        db.update(values);
+        return { eq: () => ({ eq: () => ({ eq: () => ({ select: async () => ({ data: [{ cost_micros: 1 }], error: null }) }) }) }) };
+      },
+      insert: db.insert,
+    };
     return { from: () => chain };
   },
 }));
@@ -20,6 +37,8 @@ beforeEach(() => {
   db.read = { data: null, error: null };
   db.adminThrows = false;
   db.upsert.mockClear();
+  db.update.mockClear();
+  db.insert.mockClear();
 });
 
 describe('readBucket', () => {
@@ -46,16 +65,17 @@ describe('readBucket', () => {
 });
 
 describe('recordPlayerSpend', () => {
-  it('adds to this week, in micros', async () => {
+  it('adds to this week, in micros, by compare-and-swap', async () => {
     db.read = { data: { cost_micros: 1_000_000 }, error: null };
     await recordPlayerSpend({ playerId: 'p1', teamId: 't1', zone: ZONE, usd: 0.25 });
-    expect(db.upsert).toHaveBeenCalledTimes(1);
-    expect(db.upsert).toHaveBeenCalledWith(expect.objectContaining({ player_id: 'p1', team_id: 't1', cost_micros: 1_250_000 }));
+    expect(db.update).toHaveBeenCalledWith(expect.objectContaining({ cost_micros: 1_250_000 }));
+    expect(db.upsert).not.toHaveBeenCalled();
   });
 
-  it('a failed read writes nothing: the upsert would start the week over', async () => {
+  it('a failed read writes nothing: a blind write would start the week over', async () => {
     db.read = { data: null, error: { message: 'down' } };
     await recordPlayerSpend({ playerId: 'p1', teamId: 't1', zone: ZONE, usd: 0.25 });
-    expect(db.upsert).not.toHaveBeenCalled();
+    expect(db.update).not.toHaveBeenCalled();
+    expect(db.insert).not.toHaveBeenCalled();
   });
 });

@@ -1389,6 +1389,30 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+/* Adjust a player (qualifiers audit 2026-12-02): the sheet's fields, and the log of corrections and withdrawals. */
+.ch-qfs-adjust {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-3);
+}
+.ch-qfs-adjust__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ch-space-2);
+}
+.ch-qfs-adjust__log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-2);
+  margin: 0 0 var(--ch-space-3);
+  padding: 0;
+  list-style: none;
+}
+.ch-qfs-adjust__log li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-1);
+}
 .ch-qfs-choose {
   display: flex;
   flex-direction: column;

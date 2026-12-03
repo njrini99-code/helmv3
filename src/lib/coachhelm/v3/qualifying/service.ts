@@ -20,10 +20,14 @@ import { loadQualifyingWorkspace } from './loader';
 import type { QualifierSelectionState } from './types';
 import { composeTravelBrief } from './travel-brief';
 import { pushTravelBriefToChat } from './chat-push';
-import { notifyPlayersOfSelectionOutcome } from './player-notify';
+import { notifyPlayersOfSelectionOutcome, notifySquadReopened } from './player-notify';
 import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 import { exemptPickReason, readQualifierExemptions } from '@/lib/golf/qualifier-exemptions';
+import { entryOutOf, readScoreCorrections } from '@/lib/golf/qualifier-adjustments';
+
+/** The refusal when the squad is confirmed: it is frozen until the coach reopens it (qualifiers audit 2026-12-02, P1 1). */
+export const SQUAD_FROZEN = 'the squad is confirmed: reopen the squad first';
 
 type Sb = SupabaseClient<Database>;
 
@@ -150,8 +154,8 @@ async function placeExemptPlayers(supabase: Sb, qualifier_id: string, user_id: s
  * Upsert a coach-pick selection. reasoning is required (UI enforces but
  * we double-check). Replaces any existing pick for the player.
  *
- * Allowed only when selection_state IN ('closed','selected'). The
- * 'selected' case lets a coach amend a pick post-commit (rare, audited).
+ * Allowed only while selection is closed. Once the squad is confirmed it is frozen (qualifiers audit 2026-12-02, P1 1:
+ * a pick changed after confirm reached players without a word); the coach reopens the squad to change it.
  */
 export async function setCoachPick(
   supabase: Sb,
@@ -173,7 +177,8 @@ export async function setCoachPick(
     .eq('id', args.qualifier_id)
     .maybeSingle();
   if (!q) return { ok: false, error: 'qualifier not found' };
-  if (!['closed', 'selected'].includes(q.selection_state)) {
+  if (q.selection_state === 'selected') return { ok: false, error: SQUAD_FROZEN };
+  if (q.selection_state !== 'closed') {
     return { ok: false, error: `coach picks locked in state ${q.selection_state}` };
   }
 
@@ -182,7 +187,7 @@ export async function setCoachPick(
   // entered take a place. Fails closed like the ceiling read below.
   const { data: entry, error: entryError } = await supabase
     .from('golf_qualifier_entries')
-    .select('player_id')
+    .select('player_id, status')
     .eq('qualifier_id', args.qualifier_id)
     .eq('player_id', args.player_id)
     .maybeSingle();
@@ -190,6 +195,8 @@ export async function setCoachPick(
     return { ok: false, error: 'could not verify the player is entered; please try again' };
   }
   if (!entry) return { ok: false, error: 'player is not entered in this qualifier' };
+  // Q10: a player who withdrew or was disqualified is out of the field, so never a pick.
+  if (entryOutOf(entry.status)) return { ok: false, error: 'player is out of the field (withdrew or disqualified)' };
 
   // Q-115 (owner, 2026-10-01): a pick goes to a player with a scored round, as the Clubhouse pick sheet offers it.
   // The same round set the board and the workspace rank from: completed, not a test, with a total.
@@ -204,7 +211,14 @@ export async function setCoachPick(
   if (scoredError) {
     return { ok: false, error: 'could not verify the player has a scored round; please try again' };
   }
+  // Q1: a round a coach entered by correction is a scored round too (the board counts it).
+  let corrected = false;
   if (!scored) {
+    const fixes = await readScoreCorrections(supabase, [args.qualifier_id]);
+    if (fixes.error) return { ok: false, error: 'could not verify the player has a scored round; please try again' };
+    corrected = fixes.rows.some((r) => r.player_id === args.player_id);
+  }
+  if (!scored && !corrected) {
     // F-06: a player the coach exempted before the qualifier takes a pick without playing (owner, 16 Nov 2026).
     const exempt = await readQualifierExemptions(supabase, args.qualifier_id);
     if (exempt.error) return { ok: false, error: 'could not verify the player has a scored round; please try again' };
@@ -305,6 +319,12 @@ export async function removeCoachPick(
   qualifier_id: string,
   player_id: string,
 ): Promise<ServiceResult> {
+  // Frozen once confirmed, like setCoachPick (qualifiers audit 2026-12-02, P1 1): removing a pick then took a player off
+  // a squad they had been told they were on.
+  const { data: q, error: readErr } = await supabase.from('golf_qualifiers').select('selection_state').eq('id', qualifier_id).maybeSingle();
+  if (readErr || !q) return { ok: false, error: 'qualifier not found' };
+  if (q.selection_state === 'selected') return { ok: false, error: SQUAD_FROZEN };
+  if (q.selection_state !== 'closed') return { ok: false, error: `coach picks locked in state ${q.selection_state}` };
   const { error } = await supabase
     .from('golf_qualifier_selections')
     .delete()
@@ -337,11 +357,18 @@ export async function removeCoachPick(
  */
 export async function confirmSelection(
   supabase: Sb,
-  args: { qualifier_id: string; user_id: string; expected_squad?: readonly string[] },
+  args: { qualifier_id: string; user_id: string; expected_squad?: readonly string[]; allow_outstanding?: boolean },
   opts: { briefClient?: () => Sb } = {},
 ): Promise<ServiceResult<{ notified: boolean }>> {
   const workspace = await loadQualifyingWorkspace(supabase, args.qualifier_id);
   if (!workspace) return { ok: false, error: 'workspace not loadable' };
+
+  // Q7 (qualifiers audit 2026-12-02, P1 3): with rounds still owed the squad is chosen on part of the field's golf. The
+  // coach is asked first; a confirm that says so goes ahead.
+  const owed = workspace.rounds_owed ?? 0;
+  if (owed > 0 && !args.allow_outstanding && workspace.selection_state === 'closed') {
+    return { ok: false, error: `cannot confirm: rounds outstanding (${owed})` };
+  }
 
   const coachPickSelections = workspace.candidates
     .map((c) => c.selection)
@@ -403,24 +430,9 @@ export async function confirmSelection(
     }
   }
 
-  if (topScoreRows.length > 0) {
-    const { error: insErr } = await writeSelections(supabase, topScoreRows);
-    if (insErr) return { ok: false, error: insErr.message };
-  }
-  // A place on score given earlier (a tie place) to a player no longer above the line stays a selection otherwise, and
-  // the squad comes out one over its size. Only top_score rows go; a coach's pick is never touched here.
-  {
-    const keep = topScoreRows.map((r) => r.player_id);
-    let del = supabase.from('golf_qualifier_selections').delete().eq('qualifier_id', workspace.qualifier_id).eq('selection_type', 'top_score');
-    if (keep.length) del = del.not('player_id', 'in', `(${keep.join(',')})`);
-    const { error: delErr } = await del;
-    if (delErr) return { ok: false, error: delErr.message };
-  }
-
-  // Compare-and-set: only the confirmation that moves 'closed' to
-  // 'selected' goes on to brief the coach and tell the players, so a
-  // repeated or concurrent confirm can't notify twice. The rows above are
-  // an idempotent upsert, so a losing call wrote the same squad.
+  // Compare-and-set FIRST (qualifiers audit 2026-12-02, P2 11): only the confirmation that moves 'closed' to 'selected'
+  // writes the squad, briefs the coach and tells the players. Rows written before it let a losing concurrent confirm,
+  // ranked on a later read, leave its places beside the winner's. A player reads the squad only once it is 'selected'.
   const { data: flipped, error: stateErr } = await supabase
     .from('golf_qualifiers')
     .update({ selection_state: 'selected' })
@@ -429,6 +441,21 @@ export async function confirmSelection(
     .select('id');
   if (stateErr) return { ok: false, error: stateErr.message };
   if (!flipped?.length) return { ok: false, error: 'illegal transition: the squad was already confirmed' };
+
+  // The squad's rows. Should either write fail the state goes back to 'closed', so the coach confirms again rather than
+  // players reading a squad half written.
+  const squadWrite = await writeSquadRows(supabase, workspace.qualifier_id, topScoreRows);
+  if (squadWrite) {
+    const { error: backErr } = await supabase
+      .from('golf_qualifiers')
+      .update({ selection_state: 'closed' })
+      .eq('id', args.qualifier_id)
+      .eq('selection_state', 'selected');
+    if (backErr) {
+      await logServerError(`qualifying: confirm rolled back state not restored: ${describeError(backErr)}`, { action: 'v3.qualifying.confirmSelection', featureArea: 'qualifiers' });
+    }
+    return { ok: false, error: squadWrite };
+  }
 
   // Re-read after the writes: `workspace` is the pre-confirm snapshot and
   // carries no top_score rows yet, so a brief composed from it listed no
@@ -476,5 +503,57 @@ export async function confirmSelection(
     );
   }
 
+  return { ok: true, data: { notified } };
+}
+
+/** The places on score, written; any earlier place on score no longer above the line removed. Null, or what failed. */
+async function writeSquadRows(
+  supabase: Sb,
+  qualifier_id: string,
+  topScoreRows: Parameters<typeof writeSelections>[1],
+): Promise<string | null> {
+  if (topScoreRows.length > 0) {
+    const { error: insErr } = await writeSelections(supabase, topScoreRows);
+    if (insErr) return insErr.message;
+  }
+  // A place on score given earlier (a tie place) to a player no longer above the line stays a selection otherwise, and
+  // the squad comes out one over its size. Only top_score rows go; a coach's pick is never touched here.
+  const keep = topScoreRows.map((r) => r.player_id);
+  let del = supabase.from('golf_qualifier_selections').delete().eq('qualifier_id', qualifier_id).eq('selection_type', 'top_score');
+  if (keep.length) del = del.not('player_id', 'in', `(${keep.join(',')})`);
+  const { error: delErr } = await del;
+  return delErr ? delErr.message : null;
+}
+
+/**
+ * Reopen squad (qualifiers audit 2026-12-02): a confirmed squad goes back to 'closed', so the coach can change the
+ * picks and the places at a tie and confirm again. Compare-and-set like every step. The players who were on it are told
+ * it is being reviewed (the confirm that follows tells everyone the outcome); `notified` false when that failed. The
+ * rows stay: a player reads them only while 'selected', and the next confirm rewrites the places on score.
+ */
+export async function reopenSelection(supabase: Sb, args: { qualifier_id: string }): Promise<ServiceResult<{ notified: boolean }>> {
+  const { data: q, error: readErr } = await supabase.from('golf_qualifiers').select('name, selection_state').eq('id', args.qualifier_id).maybeSingle();
+  if (readErr || !q) return { ok: false, error: 'qualifier not found' };
+  if (q.selection_state !== 'selected') return { ok: false, error: `illegal transition ${q.selection_state} → closed: only a confirmed squad reopens` };
+  const { data: squad, error: squadErr } = await supabase.from('golf_qualifier_selections').select('player_id').eq('qualifier_id', args.qualifier_id);
+  if (squadErr) return { ok: false, error: 'could not read the squad; please try again' };
+  const { data: moved, error: writeErr } = await supabase
+    .from('golf_qualifiers')
+    .update({ selection_state: 'closed' })
+    .eq('id', args.qualifier_id)
+    .eq('selection_state', 'selected')
+    .select('id');
+  if (writeErr) return { ok: false, error: writeErr.message };
+  if (!moved?.length) return { ok: false, error: 'illegal transition: the squad was already reopened' };
+  let notified = true;
+  try {
+    await notifySquadReopened(supabase, { qualifierId: args.qualifier_id, qualifierName: q.name, playerIds: (squad ?? []).map((r) => r.player_id) });
+  } catch (err) {
+    notified = false;
+    await logServerError(`qualifying: reopen notice failed for qualifier ${args.qualifier_id}: ${describeError(err)}`, {
+      action: 'v3.qualifying.reopenSelection.notifyPlayers',
+      featureArea: 'qualifiers',
+    });
+  }
   return { ok: true, data: { notified } };
 }

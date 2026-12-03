@@ -207,7 +207,9 @@ export type AskBlock =
   | { kind: 'composition'; key: string; composition: ValidatedComposition }
   | { kind: 'plan'; key: string; plan: PlanPartData }
   | { kind: 'brief'; key: string; brief: AskBriefData }
-  | { kind: 'handoff'; key: string; handoff: AskHandoffData };
+  | { kind: 'handoff'; key: string; handoff: AskHandoffData }
+  /** A standing note CoachHelm saved or removed in this turn (`data-coach-note`, context/notes.ts): the chip with its Undo (C5). */
+  | { kind: 'note'; key: string; note: { op: 'saved' | 'removed'; note_id: string; text: string } };
 
 export interface AskUserTurn {
   role: 'user';
@@ -451,6 +453,22 @@ export function answerNeverCame(messages: readonly UIMessage[]): boolean {
   return partsOf(last).every((p) => p.type === 'data-progress' || p.type === 'step-start');
 }
 
+/**
+ * The stored turn that was cut off before it finished (the coach left mid-answer, or the stream dropped): the last message is an
+ * assistant turn kept as `failed` with its stopped note and no failure kind (engine/turn.ts stores an aborted turn so). Its id,
+ * or null. A reopened chat offers Try again on it (audit 2026-12-02, finding 4), which asks the question again.
+ */
+export function restoredStop(messages: readonly UIMessage[]): { turnId: string; question: string } | null {
+  const last = messages[messages.length - 1];
+  if (!last || last.role !== 'assistant') return null;
+  const verdict = partsOf(last).find((p) => p.type === 'data-turn-incomplete');
+  const data = (verdict as { data?: { kind?: unknown } } | undefined)?.data;
+  if (!verdict || (data && data.kind != null)) return null;
+  const asked = [...messages].reverse().find((m) => m.role === 'user');
+  const question = asked ? userText(asked).trim() : '';
+  return question ? { turnId: last.id, question } : null;
+}
+
 /** Bold markers and list markers out, for Copy. */
 export function plainText(text: string): string {
   return text.replace(/\*\*(.+?)\*\*/g, '$1').trim();
@@ -651,8 +669,23 @@ export function buildAssistantTurn(message: UIMessage, ctx: { isLast: boolean; b
   const failed = (e: ToolEnvelope) => e.coverage === 'unavailable';
   const recovered = new Set<number>();
   const retriedTools = new Map<string, number>();
+  // A later success only recovers a miss when it is about the same players: Eli's failed stats read is not made good by Cole's
+  // read of the same tool (audit sweep 2026-12-02). A miss that names no player is matched on the tool alone, as before.
+  const stepPlayers = (data: { subjects?: Array<{ kind?: string; id?: string }> } | null | undefined): Set<string> =>
+    new Set((data?.subjects ?? []).filter((s) => s?.kind === 'player' && typeof s.id === 'string').map((s) => s.id as string));
+  const progressByRef = new Map<string, Set<string>>();
+  for (const p of parts) {
+    if (p.type !== 'data-progress') continue;
+    const d = dataOf<{ evidence_ref?: string; subjects?: Array<{ kind?: string; id?: string }> }>(p);
+    if (d?.evidence_ref) progressByRef.set(d.evidence_ref, stepPlayers(d));
+  }
+  const coversPlayers = (missed: Set<string>, later: Set<string>) => [...missed].every((id) => later.has(id));
   for (const ev of evidence) {
-    if (failed(ev.envelope) && evidence.some((later) => later.i > ev.i && later.tool === ev.tool && !failed(later.envelope))) {
+    const missed = (ev.ref ? progressByRef.get(ev.ref) : null) ?? new Set<string>();
+    if (
+      failed(ev.envelope) &&
+      evidence.some((later) => later.i > ev.i && later.tool === ev.tool && !failed(later.envelope) && coversPlayers(missed, (later.ref ? progressByRef.get(later.ref) : null) ?? new Set<string>()))
+    ) {
       recovered.add(ev.i);
       retriedTools.set(ev.tool, (retriedTools.get(ev.tool) ?? 0) + 1);
     }
@@ -692,7 +725,10 @@ export function buildAssistantTurn(message: UIMessage, ctx: { isLast: boolean; b
   // twice before the visual came). The miss reads as a retry whether that try is still running or done; only a miss with
   // nothing after it is told as a failure.
   const toolOf = (p: (typeof progress)[number]) => dataOf<{ tool?: string }>(p)?.tool;
-  const triedAgain = (i: number, tool: string) => progress.slice(i + 1).some((later) => toolOf(later) === tool);
+  const triedAgain = (i: number, tool: string) => {
+    const missed = stepPlayers(dataOf<{ subjects?: Array<{ kind?: string; id?: string }> }>(progress[i]!));
+    return progress.slice(i + 1).some((later) => toolOf(later) === tool && coversPlayers(missed, stepPlayers(dataOf<{ subjects?: Array<{ kind?: string; id?: string }> }>(later))));
+  };
   const steps: AskStep[] = progress
     .map((p, i) => {
       const d = dataOf<{ label?: string; tool?: string; state?: AskStep['state'] | 'waiting'; done?: string; done_label?: string; detail?: string; picture?: ReadPictureData; kind?: AskStep['kind']; parent_id?: string; subjects?: AskStepSubject[]; count?: AskStep['count']; covers?: AskStep['covers']; evidence_ref?: string; started_at?: string; ended_at?: string }>(p);
@@ -825,6 +861,11 @@ export function buildAssistantTurn(message: UIMessage, ctx: { isLast: boolean; b
       blocks.push({ kind: 'brief', key: `brief-${i}`, brief: p.data as AskBriefData });
     } else if (p.type === 'data-handoff') {
       blocks.push({ kind: 'handoff', key: `handoff-${i}`, handoff: p.data as AskHandoffData });
+    } else if (p.type === 'data-coach-note') {
+      const n = dataOf<{ op?: unknown; note_id?: unknown; text?: unknown }>(p);
+      if (n && (n.op === 'saved' || n.op === 'removed') && typeof n.note_id === 'string' && typeof n.text === 'string' && n.text.trim()) {
+        blocks.push({ kind: 'note', key: `note-${String(p.id ?? i)}`, note: { op: n.op, note_id: n.note_id, text: n.text.trim() } });
+      }
     } else if (p.type === 'data-visual-composition') {
       const composition = compositions.get(String(p.id ?? `c-${i}`));
       if (composition) blocks.push({ kind: 'composition', key: `c-${composition.artifactId}`, composition });
@@ -1058,7 +1099,7 @@ export type AskEvidence =
   | { kind: 'empty'; note: string }
   | (EvBase & { kind: 'trend'; unit: Measurement['unit']; points: Array<{ label: string; value: number; n: number }>; reference: { label: string; value: number } | null; summary: string; goodDirection: 'up' | 'down' | null; toPar?: boolean })
   | (EvBase & { kind: 'bars'; rows: Array<{ label: string; pct: number; /** Where zero sits on the track (percent from the left); a fill runs from it to `pct`. Absent: the fill starts at the left edge. */ zero?: number; display: string; of: string | null; tone: 'good' | 'loss' | 'neutral'; highlight?: boolean; /** Marks on the track: the level's average, and the Tour where it was asked for. */ ticks?: Array<{ at: number; kind: 'level' | 'team' | 'tour'; text: string; /** The tag and value printed under the track: "D1 50%", "Team 33%", "Tour 66%". */ short?: string }> }> })
-  | (EvBase & { kind: 'ranking'; rows: AskRankRow[]; signed: boolean })
+  | (EvBase & { kind: 'ranking'; rows: AskRankRow[]; signed: boolean; /** Every value is a share (unit percent, with its denominator, 0 to 100): the bar axis may start at zero and end at 100. */ rate: boolean })
   | (EvBase & { kind: 'compare'; team: AskTeamTable })
   | (EvBase & { kind: 'legs'; rows: Array<{ label: string; value: number; display: string }>; takeaway: string })
   | (EvBase & { kind: 'tiles'; tiles: EvidenceTile[] })
@@ -1345,7 +1386,7 @@ export function goalsTable(detail: unknown, caption: string): AskTable | null {
   const columns: Array<[string, string]> = [['Player', 'player'], ['Title', 'title'], ['Category', 'category'], ['State', 'state']];
   const shown = columns.filter(([, k]) => list.some((g) => isPlain(g[k]) && g[k] !== ''));
   if (shown.length === 0) return null;
-  return fitToPhone({ caption, columns: shown.map(([name]) => name), rows: list.slice(0, 8).map((g) => shown.map(([, k]) => (isPlain(g[k]) && g[k] !== '' ? humanCell(g[k] as string | number | boolean, null) : formatValue(null, 'count')))) });
+  return fitToPhone({ caption, columns: shown.map(([name]) => name), rows: list.slice(0, TABLE_ROWS).map((g) => shown.map(([, k]) => (isPlain(g[k]) && g[k] !== '' ? humanCell(g[k] as string | number | boolean, null) : formatValue(null, 'count')))) });
 }
 
 /**
@@ -1403,8 +1444,12 @@ export function trendBlock(s: MeasurementSeries, zone?: string | null): Extract<
     unit: s.unit,
     points: s.points.map((p) => ({ label: fmtDay(p.at) ?? p.at, value: p.value, n: p.sample_size })),
     // A real benchmark beats the series' own average: "vs the Tour" is a standard, "vs your own average" is a tautology.
-    reference: bench ? { label: 'Benchmark', value: bench.value } : { label: 'Average', value: mean },
-    summary: `${s.metric_label} for ${s.entity.label}: ${formatValue(first, s.unit, s)} to ${formatValue(last, s.unit, s)} across ${s.points.length} rounds.`,
+    // One round's average is the round itself: a reference only where there is a line to read against it.
+    reference: bench ? { label: 'Benchmark', value: bench.value } : values.length > 1 ? { label: 'Average', value: mean } : null,
+    summary:
+      values.length === 1
+        ? `${s.metric_label} for ${s.entity.label}: ${formatValue(first, s.unit, s)} in one round.`
+        : `${s.metric_label} for ${s.entity.label}: ${formatValue(first, s.unit, s)} to ${formatValue(last, s.unit, s)} across ${s.points.length} rounds.`,
     goodDirection: s.direction === 'higher_better' ? 'up' : s.direction === 'lower_better' ? 'down' : null,
     toPar: isToPar(s),
     source: sourceLine({ sample_size: s.points.length, sample_unit: 'rounds', window_start: s.window_start, window_end: s.window_end, as_of: s.as_of }, zone),
@@ -1429,7 +1474,8 @@ export function bucketBlock(s: MeasurementSeries, highlight: string | null = nul
       pct: Math.max(0, Math.min(100, (Math.abs(r.value) / max) * 100)),
       display: formatValue(r.value, s.unit, s),
       of: r.n > 0 ? `of ${r.n}` : null,
-      tone: !flagged ? 'neutral' : r.value === weak ? 'loss' : 'good',
+      // Only the weak band is marked: the rest are not a gain (a 9% band beside a 4% one is not good, only less weak).
+      tone: flagged && r.value === weak ? 'loss' : 'neutral',
       ...(highlight && r.label === highlight ? { highlight: true } : {}),
     })),
     source: sourceLine({ sample_size: rows.reduce((a, r) => a + r.n, 0), sample_unit: 'attempts', window_start: s.window_start, window_end: s.window_end, as_of: s.as_of }, zone),
@@ -1731,8 +1777,10 @@ function summaryBlocks(envelope: ToolEnvelope, zone?: string | null): AskEvidenc
   const rows = Array.isArray(d?.rows) ? (d?.rows as unknown[]).filter((r): r is Record<string, unknown> => !!r && typeof r === 'object' && !Array.isArray(r)) : [];
   const total = typeof d?.matching_rows === 'number' ? d.matching_rows : rows.length;
   if (rows.length > 0) {
-    const table = detailTable({ rows, ...(typeof d?.timezone === 'string' ? { timezone: d.timezone } : {}) }, total > rows.length ? `${rows.length} of ${total} rows` : plural(rows.length, 'row'));
-    if (table) blocks.push({ kind: 'table', title: table.caption, source: null, note: total > rows.length ? `Showing the first ${rows.length} of ${total} rows.` : partialNote(envelope), bench: null, table });
+    // The caption and note count what the table draws (it draws at most TABLE_ROWS), never the rows it was handed (audit sweep 2026-12-02).
+    const drawn = Math.min(rows.length, TABLE_ROWS);
+    const table = detailTable({ rows, ...(typeof d?.timezone === 'string' ? { timezone: d.timezone } : {}) }, total > drawn ? `${drawn} of ${total} rows` : plural(drawn, 'row'));
+    if (table) blocks.push({ kind: 'table', title: table.caption, source: null, note: total > drawn ? `Showing the first ${drawn} of ${total} rows.` : partialNote(envelope), bench: null, table });
   }
   // The "Rows listed" count is the table's own: it is not a figure to draw again.
   const titles = (envelope.detail as { titles?: Record<string, unknown> } | undefined)?.titles;
@@ -1811,6 +1859,7 @@ export function evidenceBlocks(envelope: ToolEnvelope, zone?: string | null): As
         source: oneUnit ? sourceLine({ ...first, sample_size: ranked.reduce((sum, m) => sum + m.sample_size, 0) }, zone) : base.source,
         note: missing > 0 ? `${missing} player${missing === 1 ? ' has' : 's have'} no recorded data for this.` : base.note,
         ...rankRows(ranked),
+        rate: ranked.length > 0 && ranked.every((m) => m.unit === 'percent' && m.denominator != null && m.value !== null && m.value >= 0 && m.value <= 100),
         table: { caption: first.metric_label, columns: ['Rank', 'Player', first.metric_label, 'Sample'], rows: ranked.map((m, i) => [String(i + 1), m.entity.label, formatValue(m.value, m.unit, m), m.sample_size > 0 ? sampleWords(m.sample_size, m.sample_unit) : NO_DATA]) },
       });
     } else if (isComparison) {

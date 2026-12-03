@@ -9,7 +9,7 @@ import { normalizeStartHole } from '@/lib/golf/round-session/play-order';
 import { browserSharePorts } from '../../../live/share-ports';
 import { haptic } from '../../../lib/haptics';
 import { useToast } from '../../../ui/Toast';
-import { RoundEntrySkeleton } from '../RoundsSkeleton';
+import { RoundEntrySkeleton } from '../setup/RoundEntrySkeleton';
 import { clearSetupDraft, useSetupDraftKey } from '../setup/draft';
 import { RoundSetup } from '../setup/RoundSetup';
 import type { ChSetupPorts, ChSetupQualifier } from '../setup/shape';

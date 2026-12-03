@@ -14,8 +14,12 @@ import { floorShare } from './share';
  * tested with a stand-in and the screens hand in the browser's.
  */
 export interface LiveSharePorts {
-  /** The practice default, or `null` when sharing is not there yet (the table is absent or the read failed): draw no control. */
-  loadPrefs: () => Promise<{ practiceShare: LiveShare } | null>;
+  /**
+   * The practice default, or `null` when sharing is not there yet (the table is absent or the read failed): draw no
+   * control. `pendingNext` is a setup choice the database still holds for the next round (one made in a setup that was
+   * left without starting); round setup sends its own level at Start only when this differs from what it shows.
+   */
+  loadPrefs: () => Promise<LivePrefs | null>;
   /** Round setup: the level for the round about to be created. */
   setNext: (share: LiveShare, remember: boolean) => Promise<LiveShareResult>;
   /** The level a round in progress is at now, or `null` when sharing is not there yet. */
@@ -26,15 +30,23 @@ export interface LiveSharePorts {
   setPrefs: (practiceShare: LiveShare) => Promise<LivePrefsResult>;
 }
 
+export interface LivePrefs {
+  practiceShare: LiveShare;
+  /** The setup choice held for the next round (`next_share`), or null when none is held. Absent means none. */
+  pendingNext?: LiveShare | null;
+}
+
+const asShare = (value: unknown): LiveShare | null => (value === 'off' || value === 'coaches' || value === 'team' ? value : null);
+
 /** The player's own preference row, through their own session (RLS shows only theirs). */
-export async function readPracticeShare(client: LiveClient): Promise<{ practiceShare: LiveShare } | null> {
-  const { data, error } = await liveTable(client, 'golf_round_live_prefs').select('practice_share').limit(1).maybeSingle();
+export async function readPracticeShare(client: LiveClient): Promise<LivePrefs | null> {
+  const { data, error } = await liveTable(client, 'golf_round_live_prefs').select('practice_share, next_share').limit(1).maybeSingle();
   if (error) {
     if (!isMissing(error)) chReport(error, { surface: 'live.prefs', severity: 'low' });
     return null;
   }
-  const value = (data as { practice_share?: string } | null)?.practice_share;
-  return { practiceShare: value === 'coaches' || value === 'team' ? value : 'off' };
+  const row = data as { practice_share?: string; next_share?: string | null } | null;
+  return { practiceShare: asShare(row?.practice_share) ?? 'off', pendingNext: asShare(row?.next_share) };
 }
 
 /** The round's own live row, or (before its first save has made one) the level it will start at. */

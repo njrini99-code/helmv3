@@ -258,7 +258,7 @@ const CH_REBUILT_CHILDREN: Record<string, RegExp> = {
   '/golf/dashboard/calendar': /^\/golf\/dashboard\/calendar\/hours$/,
 };
 
-const CH_PRACTICE_PAGES = /^\/golf\/dashboard\/practice(\/(format|drills(\/[^/]+)?|groups|templates|print\/[^/]+|plan\/[^/]+(\/edit)?))?$/;
+const CH_PRACTICE_PAGES = /^\/golf\/dashboard\/practice(\/(format|insights|drills(\/[^/]+)?|groups|templates|print\/[^/]+|plan\/[^/]+(\/edit)?))?$/;
 
 /**
  * Rebuilt addresses whose parent isn't rebuilt for that role. A player

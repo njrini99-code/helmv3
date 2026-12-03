@@ -313,6 +313,63 @@
       ]
     },
     {
+      "id": "ACT-P009-REOPEN-SQUAD",
+      "label": "Reopen the confirmed squad",
+      "component": "src/clubhouse/screens/qualifiers/QualifierSelection.tsx#QualifierSelection",
+      "handler": "reopen.run",
+      "useAction": "qualifiers.reopenSquad",
+      "service": "src/app/golf/actions/v3/qualifying.ts#reopenQualifierSelection",
+      "data": [
+        "golf_qualifiers"
+      ],
+      "bridge": {
+        "confirm": 91105,
+        "loading": 90205,
+        "success": 90901,
+        "failure": 90636,
+        "refusal": 90809,
+        "retry": 91401,
+        "refresh": 91501,
+        "permission": 90810,
+        "offline": 10703,
+        "partial": 90637
+      },
+      "tests": [
+        "src/clubhouse/__tests__/qualifier-adjust-outcomes.test.tsx",
+        "src/clubhouse/screens/qualifiers/__tests__/selection-adjust.test.tsx",
+        "src/app/golf/actions/__tests__/qualifying-coach-gate.test.ts"
+      ]
+    },
+    {
+      "id": "ACT-P009-ADJUST-PLAYER",
+      "label": "Correct a score, withdraw, disqualify or put a player back",
+      "component": "src/clubhouse/screens/qualifiers/AdjustSheet.tsx#AdjustSheet",
+      "handler": "save.run",
+      "useAction": "qualifiers.adjustPlayer",
+      "service": "src/app/golf/actions/v3/qualifying.ts#correctQualifierScore",
+      "data": [
+        "golf_qualifier_score_corrections",
+        "golf_qualifier_entries",
+        "golf_qualifier_entry_reasons (migration 20261202090000, HELD)"
+      ],
+      "bridge": {
+        "loading": 90205,
+        "success": 90901,
+        "failure": 90638,
+        "refusal": 90809,
+        "retry": 91401,
+        "refresh": 91501,
+        "permission": 90810,
+        "offline": 10703,
+        "partial": 90639
+      },
+      "tests": [
+        "src/clubhouse/__tests__/qualifier-adjust-outcomes.test.tsx",
+        "src/clubhouse/screens/qualifiers/__tests__/selection-adjust.test.tsx",
+        "src/app/golf/actions/__tests__/qualifying-coach-gate.test.ts"
+      ]
+    },
+    {
       "id": "ACT-P009-SEARCH-COURSES",
       "label": "Search the course library for a round",
       "component": "src/clubhouse/screens/qualifiers/CoursePicker.tsx#CoursePicker",

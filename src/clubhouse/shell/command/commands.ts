@@ -1,6 +1,8 @@
-import { ChartColumn, Flag, GraduationCap, Medal, Megaphone, MessageSquarePlus, CalendarPlus, Sparkles, Trophy, type LucideIcon } from 'lucide-react';
+import { ChartColumn, Flag, GraduationCap, Medal, Megaphone, Lightbulb, MessageSquarePlus, MessageSquareWarning, CalendarPlus, Sparkles, Trophy, type LucideIcon } from 'lucide-react';
 import { activeNavItem, CH_SETTINGS_ITEM, navFor, rebuiltHref, type ChNavFeatures, type ChNavItem, type ChRole } from '../nav';
 import { letterFor } from './shortcuts';
+import { openReportProblem } from '../report-open';
+import { openSendSuggestion } from '../suggestion-open';
 import { zoneFormat } from '../../lib/zone-format';
 
 export type ChCmdGroup = 'recent' | 'goto' | 'people' | 'events' | 'actions';
@@ -21,6 +23,8 @@ export interface ChCommand {
   avatarName?: string;
   /** A short line beside the label: the section a person's class year or an action's screen. */
   detail?: string;
+  /** Done in place instead of going somewhere (Report a problem opens the shell's sheet): `href` is then empty. */
+  run?: () => void;
 }
 
 /** A player on the coach's team, from a roster the coach's screen has already loaded. */
@@ -85,6 +89,35 @@ export function actionsFor(role: ChRole): ChCommand[] {
     const href = rebuiltHref(a.href, role);
     return href ? [{ id: `action:${a.id}`, group: 'actions', label: a.label, href, icon: a.icon, keywords: a.keywords, detail: a.where }] : [];
   });
+}
+
+/**
+ * What the palette does in place rather than by going somewhere, for every role: Report a problem (CH-1912), which opens
+ * the shell's report sheet (shell/ReportProblem.tsx), and Send a suggestion (CH-1913, shell/SendSuggestion.tsx). Kept out of `buildCommands`, whose rows are all addresses.
+ */
+export function shellActions(): ChCommand[] {
+  return [
+    {
+      id: 'action:report-problem',
+      group: 'actions',
+      label: 'Report a problem',
+      href: '',
+      run: openReportProblem,
+      icon: MessageSquareWarning,
+      detail: 'Help',
+      keywords: ['bug', 'broken', 'wrong', 'error', 'issue', 'feedback', 'not working', 'support'],
+    },
+    {
+      id: 'action:send-suggestion',
+      group: 'actions',
+      label: 'Send a suggestion',
+      href: '',
+      run: openSendSuggestion,
+      icon: Lightbulb,
+      detail: 'Help',
+      keywords: ['suggest', 'idea', 'feedback', 'feature', 'request', 'improve', 'wish'],
+    },
+  ];
 }
 
 /** The sections a role has: its sidebar and Settings, as the shell lists them. */

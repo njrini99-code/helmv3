@@ -79,7 +79,7 @@ export function StatsTeam({
                 </div>
                 <div className="ch-shs-dhead__act">
                   {/* Never export a half-loaded window. */}
-                  <TeamHeadActions exportOnly filter={data.filter} teamName={data.teamName} grid={data.roundsError ? null : data.grid} />
+                  <TeamHeadActions exportOnly filter={data.filter} teamName={data.teamName} grid={data.roundsError ? null : data.grid} meta={data.exportMeta} />
                 </div>
               </div>
             </header>
@@ -114,7 +114,7 @@ export function StatsTeam({
           }
           actions={
             /* Never export a half-loaded window. */
-            <TeamHeadActions filter={data.filter} teamName={data.teamName} grid={data.roundsError ? null : data.grid} />
+            <TeamHeadActions filter={data.filter} teamName={data.teamName} grid={data.roundsError ? null : data.grid} meta={data.exportMeta} />
           }
         >
           {/* The team is the eyebrow. A roster that did not load is not "0 active players". */}

@@ -1,10 +1,11 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+const archiveTeamDrill = vi.hoisted(() => vi.fn(async () => ({ success: true })));
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/golf/dashboard/practice/drills' }));
-vi.mock('@/app/golf/actions/practice-library', () => ({ createTeamDrill: vi.fn(), archiveTeamDrill: vi.fn(), copyLibraryDrill: vi.fn(), updateTeamDrill: vi.fn(), savePracticeGroup: vi.fn(), deletePracticeGroup: vi.fn(), savePracticeTemplate: vi.fn(), renamePracticeTemplate: vi.fn(), deletePracticeTemplate: vi.fn() }));
+vi.mock('@/app/golf/actions/practice-library', () => ({ createTeamDrill: vi.fn(), archiveTeamDrill, copyLibraryDrill: vi.fn(), updateTeamDrill: vi.fn(), savePracticeGroup: vi.fn(), deletePracticeGroup: vi.fn(), savePracticeTemplate: vi.fn(), renamePracticeTemplate: vi.fn(), deletePracticeTemplate: vi.fn() }));
 
 import { ToastProvider } from '../../../ui/Toast';
 import { DrillPage, DrillsPage, TemplatesPage } from '../LibraryPages';
@@ -22,17 +23,18 @@ const detail = (r: ChDrillRow): ChDrillDetail => ({ ...r, setup: '', goal: '', e
 /** FID-PRAC-1: the Practice tabs are real pages. */
 describe('Practice library', () => {
   it('Drills filters by search and by area, and says when nothing matches', async () => {
-    render(<ToastProvider><DrillsPage preview teamId="t" team={[team]} library={[lib]} /></ToastProvider>);
-    expect(screen.getByText('Clock drill')).toBeTruthy();
+    render(<ToastProvider><DrillsPage preview teamId="t" team={[detail(team)]} library={[detail(lib)]} /></ToastProvider>);
+    const lists = () => document.querySelector('.ch-prc-drills__list') as HTMLElement;
+    expect(within(lists()).getByText('Clock drill')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Short game' }));
-    expect(screen.queryByText('Clock drill')).toBeNull();
-    expect(screen.getByText('Gate drill')).toBeTruthy();
+    expect(within(lists()).queryByText('Clock drill')).toBeNull();
+    expect(within(lists()).getByText('Gate drill')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'All' }));
     await userEvent.type(screen.getByRole('searchbox'), 'zzz');
     expect(screen.getByText('No drills match “zzz”')).toBeTruthy();
   });
   it('the areas are one row that shows its clipped edge, and each list is a shelf of drills', () => {
-    render(<ToastProvider><DrillsPage preview teamId="t" team={[team]} library={[lib]} /></ToastProvider>);
+    render(<ToastProvider><DrillsPage preview teamId="t" team={[detail(team)]} library={[detail(lib)]} /></ToastProvider>);
     const areas = screen.getByRole('group', { name: 'Area' });
     expect(areas.classList.contains('ch-hscroll')).toBe(true);
     expect(areas.querySelectorAll('button').length).toBe(9);
@@ -44,8 +46,33 @@ describe('Practice library', () => {
     expect(tabsFitOneRow(86, 350, 4, 4)).toBe(false);
     // Not laid out yet (no width to read): stay on one row instead of guessing.
     expect(tabsFitOneRow(0, 0, 4, 4)).toBe(true);
-    render(<ToastProvider><DrillsPage preview teamId="t" team={[team]} library={[lib]} /></ToastProvider>);
+    render(<ToastProvider><DrillsPage preview teamId="t" team={[detail(team)]} library={[detail(lib)]} /></ToastProvider>);
     expect(document.querySelector('.ch-prc-tabs')!.classList.contains('is-two')).toBe(false);
+  });
+  it('lists archived drills apart, marked, and shows the picked drill beside the list on a Mac', async () => {
+    const gone = { ...detail({ ...team, id: 'd9', name: 'Lag ladder' }), archived: true, setup: 'Tees at 20, 30 and 40 feet.' };
+    render(<ToastProvider><DrillsPage preview teamId="t" team={[detail(team), gone]} library={[detail(lib)]} /></ToastProvider>);
+    const yours = screen.getByRole('region', { name: 'Your drills' });
+    expect(within(yours).queryByText('Lag ladder')).toBeNull();
+    const fold = document.querySelector('details.ch-prc-fold') as HTMLElement;
+    expect(within(fold).getByText('Lag ladder')).toBeTruthy();
+    expect(fold.querySelector('li .ch-badge')?.textContent).toBe('Archived');
+    // The pane opens on the first drill, and follows a pick.
+    const pane = () => document.getElementById('ch-prc-dpane') as HTMLElement;
+    expect(within(pane()).getByRole('heading', { name: 'Clock drill' })).toBeTruthy();
+    await userEvent.click(within(fold).getByRole('button', { name: /Lag ladder/ }));
+    expect(within(pane()).getByRole('heading', { name: 'Lag ladder' })).toBeTruthy();
+    expect(within(pane()).getByText('Tees at 20, 30 and 40 feet.')).toBeTruthy();
+    expect(within(pane()).getByRole('button', { name: 'Restore' })).toBeTruthy();
+  });
+  it('an archived drill offers Restore, never Edit, and says the plans that keep it (R8)', async () => {
+    render(<ToastProvider><DrillPage teamId="t" drill={{ ...detail(team), archived: true, usedIn: 2 }} /></ToastProvider>);
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Archive' })).toBeNull();
+    expect(screen.getByText('Archived. 2 plans still use it and keep it.')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Restore' }));
+    expect(archiveTeamDrill).toHaveBeenCalledWith({ drillId: 'd1', archived: false });
+    expect(router.refresh).toHaveBeenCalled();
   });
   it('a team drill edits and archives; a library drill only copies', () => {
     const { unmount } = render(<ToastProvider><DrillPage preview teamId="t" drill={detail(team)} /></ToastProvider>);

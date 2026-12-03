@@ -107,7 +107,16 @@ export interface StudioBoardRow {
 export interface StudioData {
   figure: { title: string | null; figures: StudioFigure[] };
   comparison: { label: string; team: AskTeamTable; hrefs?: Readonly<Record<string, string>> };
-  ranking: { label: string; rows: AskRankRow[]; signed: boolean; highlight: string | null; hrefs?: Readonly<Record<string, string>> };
+  ranking: {
+    label: string;
+    rows: AskRankRow[];
+    signed: boolean;
+    highlight: string | null;
+    hrefs?: Readonly<Record<string, string>>;
+    /** A share of something (made, hit, saved), drawn on its whole 0 to 100 scale. Decided from the measure's unit and domain, never
+     *  from the text a value is shown with: a percent change is a percent too, and is not a rate. Absent: not a rate. */
+    rate?: boolean;
+  };
   trend: { form: 'rounds'; trend: Extract<AskEvidence, { kind: 'trend' }> } | { form: 'seasons'; seasons: SeasonCompareBlock };
   round: { title: string | null; holes: StudioHole[]; href?: string | null } | { title: string | null; strip: HoleStripBlock; href?: string | null };
   strokes_gained: { title: string | null; legs: StudioLeg[]; takeaway: string | null; /** The leg the answer is about (its `key`): its name is set stronger. */ highlight?: string | null };

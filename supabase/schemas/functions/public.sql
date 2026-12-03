@@ -644,7 +644,7 @@ BEGIN
                     WHEN pen_dist_yards<=50 THEN 'around_green'
                     ELSE 'approach' END
              WHEN shot_type='putting' THEN 'putting'
-             WHEN shot_type='tee' THEN 'off_tee'
+             WHEN shot_type='tee' THEN (CASE WHEN par=3 THEN 'approach' ELSE 'off_tee' END)
              WHEN shot_type='around_green' THEN 'around_green'
              ELSE 'approach' END AS category,
       CASE WHEN is_penalty THEN 0 ELSE sg_expected_strokes(lie_before_norm,dist_before_yards,v_scale) END AS exp_before,
@@ -4355,11 +4355,11 @@ CREATE OR REPLACE FUNCTION "public"."get_player_stats_summary"("p_player_id" "uu
     AS $$
 BEGIN
   -- Parameter is genuine (a coach reads a player's summary), so it is gated
-  -- rather than ignored (#1268).
+  -- rather than ignored (#1268). Teammates are not admitted (owner decision
+  -- Q6, 2026-12-02: a teammate sees score and rank only).
   IF NOT (
        p_player_id IN (SELECT gp.id FROM golf_players gp WHERE gp.user_id = (SELECT auth.uid()))
     OR public.user_is_coach_of_golf_player(p_player_id)
-    OR public.user_is_teammate_of_golf_player(p_player_id)
   ) THEN
     RAISE EXCEPTION 'not authorized' USING ERRCODE = '42501';
   END IF;
@@ -5584,6 +5584,64 @@ ALTER FUNCTION "public"."golf_round_is_score_countable"("p_status" "text", "p_ho
 
 COMMENT ON FUNCTION "public"."golf_round_is_score_countable"("p_status" "text", "p_holes_played" integer, "p_total_score" integer, "p_front_nine" integer, "p_back_nine" integer, "p_total_putts" integer, "p_strokes_gained_total" numeric) IS 'Q-128 (2026-10-01). The DB copy of isScoreCountable (src/lib/golf/round-score-countable.ts): golf_round_is_countable, or an 18-hole round posted as a total only (completed, plausible total, SG not above +15). Used by the SCORE figures; hole figures keep golf_round_is_countable. Keep the two in step; supabase/tests/rls/golf_round_is_countable.sql pins the shared cases.';
 
+CREATE OR REPLACE FUNCTION "public"."golf_qualifier_board_rounds"("p_qualifier_ids" "uuid"[])
+RETURNS TABLE (
+  id uuid,
+  qualifier_id uuid,
+  player_id uuid,
+  qualifier_round_number integer,
+  total_score integer,
+  score_to_par integer,
+  round_date date,
+  course_name text,
+  holes_played integer,
+  status text,
+  created_at timestamptz
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+#variable_conflict use_column
+BEGIN
+  IF p_qualifier_ids IS NULL OR cardinality(p_qualifier_ids) = 0 THEN
+    RETURN;
+  END IF;
+  IF cardinality(p_qualifier_ids) > 200 THEN
+    RAISE EXCEPTION 'golf_qualifier_board_rounds: at most 200 qualifier ids per call'
+      USING ERRCODE = '22023';
+  END IF;
+
+  RETURN QUERY
+  SELECT gr.id, gr.qualifier_id, gr.player_id, gr.qualifier_round_number,
+         gr.total_score, gr.score_to_par, gr.round_date, gr.course_name,
+         gr.holes_played, gr.status, gr.created_at
+  FROM public.golf_rounds AS gr
+  WHERE gr.qualifier_id = ANY (p_qualifier_ids)
+    AND gr.status = 'completed'
+    AND gr.is_test = false
+    AND (
+      gr.player_id IN (
+        SELECT gp.id
+        FROM public.golf_players AS gp
+        WHERE gp.user_id = (SELECT auth.uid())
+      )
+      OR gr.team_id IN (
+        SELECT gtm.team_id
+        FROM public.golf_team_members AS gtm
+        JOIN public.golf_players AS gp ON gp.id = gtm.player_id
+        WHERE gp.user_id = (SELECT auth.uid())
+          AND gtm.status = 'active'::public.team_member_status
+      )
+    );
+END
+$$;
+
+ALTER FUNCTION "public"."golf_qualifier_board_rounds"("p_qualifier_ids" "uuid"[]) OWNER TO "postgres";
+
+COMMENT ON FUNCTION "public"."golf_qualifier_board_rounds"("p_qualifier_ids" "uuid"[]) IS 'Qualifiers board: completed, non-test rounds of the given qualifiers (at most 200 ids), score and place columns only (no notes, AI recap, strokes gained or holes). Rows: the caller''s own rounds and rounds on a team they are an active member of. Owner decision Q6 (2026-12-02): teammates see score and rank only. Coaches read golf_rounds directly.';
+
 CREATE OR REPLACE FUNCTION "public"."golf_qualifier_selection_reasons"("p_qualifier_id" "uuid") RETURNS TABLE("player_id" "uuid", "coach_reasoning" "text")
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_temp'
@@ -5598,6 +5656,151 @@ $$;
 ALTER FUNCTION "public"."golf_qualifier_selection_reasons"("p_qualifier_id" "uuid") OWNER TO "postgres";
 
 COMMENT ON FUNCTION "public"."golf_qualifier_selection_reasons"("p_qualifier_id" "uuid") IS 'D-35: a qualifier''s coach''s-pick reasons, for a coach of its team only (is_team_coach). Players get no rows. Signed-in users cannot select golf_qualifier_selections.coach_reasoning directly.';
+
+CREATE OR REPLACE FUNCTION "public"."golf_qualifier_corrected_scores"(
+    p_qualifier_ids uuid[]
+)
+RETURNS TABLE (
+    qualifier_id uuid,
+    player_id uuid,
+    round_number integer,
+    total_score integer,
+    score_to_par integer,
+    corrected_at timestamptz
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+#variable_conflict use_column
+BEGIN
+  IF p_qualifier_ids IS NULL OR pg_catalog.cardinality(p_qualifier_ids) = 0 THEN
+    RETURN;
+  END IF;
+  IF pg_catalog.cardinality(p_qualifier_ids) > 50 THEN
+    RAISE EXCEPTION 'golf_qualifier_corrected_scores: at most 50 qualifier ids per call'
+      USING ERRCODE = '22023';
+  END IF;
+  RETURN QUERY
+  SELECT DISTINCT ON (c.qualifier_id, c.player_id, c.round_number)
+    c.qualifier_id, c.player_id, c.round_number, c.total_score, c.score_to_par, c.corrected_at
+  FROM public.golf_qualifier_score_corrections c
+  JOIN public.golf_qualifiers q ON q.id = c.qualifier_id AND q.team_id = c.team_id
+  WHERE c.qualifier_id = ANY (p_qualifier_ids)
+    AND (public.is_golf_team_coach(q.team_id) OR public.is_golf_team_player(q.team_id))
+  ORDER BY c.qualifier_id, c.player_id, c.round_number, c.corrected_at DESC, c.id DESC;
+END;
+$$;
+
+ALTER FUNCTION "public"."golf_qualifier_corrected_scores"("p_qualifier_ids" "uuid"[]) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_set_qualifier_entry_status"(
+    p_qualifier_id uuid, p_player_id uuid, p_status text, p_reason text
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_team uuid;
+  v_state text;
+  v_reason text := pg_catalog.btrim(coalesce(p_reason, ''));
+BEGIN
+  SELECT q.team_id, q.selection_state INTO v_team, v_state FROM public.golf_qualifiers q WHERE q.id = p_qualifier_id FOR UPDATE;
+  IF v_team IS NULL THEN
+    RAISE EXCEPTION 'That qualifier wasn''t found.' USING ERRCODE = '22023';
+  END IF;
+  IF NOT public.is_golf_team_coach(v_team) THEN
+    RAISE EXCEPTION 'Only a coach of this team can change an entry.' USING ERRCODE = '42501';
+  END IF;
+  IF v_state = 'selected' THEN
+    RAISE EXCEPTION 'The squad is confirmed. Reopen the squad first.' USING ERRCODE = '55000';
+  END IF;
+  IF p_status IS NULL OR p_status NOT IN ('entered', 'withdrawn', 'disqualified') THEN
+    RAISE EXCEPTION 'Unknown entry status.' USING ERRCODE = '22023';
+  END IF;
+  PERFORM 1 FROM public.golf_qualifier_entries e WHERE e.qualifier_id = p_qualifier_id AND e.player_id = p_player_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'That player is not entered in this qualifier.' USING ERRCODE = '22023';
+  END IF;
+
+  IF p_status = 'entered' THEN
+    UPDATE public.golf_qualifier_entries SET status = 'entered'
+      WHERE qualifier_id = p_qualifier_id AND player_id = p_player_id AND status IN ('withdrawn', 'disqualified');
+    DELETE FROM public.golf_qualifier_entry_reasons WHERE qualifier_id = p_qualifier_id AND player_id = p_player_id;
+    RETURN;
+  END IF;
+
+  IF pg_catalog.char_length(v_reason) NOT BETWEEN 1 AND 300 THEN
+    RAISE EXCEPTION 'Give a reason (up to 300 characters).' USING ERRCODE = '22023';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.golf_qualifier_selections s WHERE s.qualifier_id = p_qualifier_id AND s.player_id = p_player_id) THEN
+    RAISE EXCEPTION 'Take their place on the squad away first.' USING ERRCODE = '55000';
+  END IF;
+  UPDATE public.golf_qualifier_entries SET status = p_status WHERE qualifier_id = p_qualifier_id AND player_id = p_player_id;
+  INSERT INTO public.golf_qualifier_entry_reasons (qualifier_id, player_id, team_id, status, reason, set_by, set_at)
+    VALUES (p_qualifier_id, p_player_id, v_team, p_status, v_reason, auth.uid(), pg_catalog.now())
+    ON CONFLICT (qualifier_id, player_id) DO UPDATE
+      SET status = excluded.status, reason = excluded.reason, set_by = excluded.set_by, set_at = excluded.set_at;
+END;
+$$;
+
+ALTER FUNCTION "public"."golf_set_qualifier_entry_status"("p_qualifier_id" "uuid", "p_player_id" "uuid", "p_status" "text", "p_reason" "text") OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_qualifier_entrant_names"(
+    p_qualifier_ids uuid[]
+)
+RETURNS TABLE (
+    qualifier_id uuid,
+    player_id uuid,
+    first_name text,
+    last_name text,
+    on_team boolean,
+    member_status text
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+#variable_conflict use_column
+BEGIN
+  IF p_qualifier_ids IS NULL OR pg_catalog.cardinality(p_qualifier_ids) = 0 THEN
+    RETURN;
+  END IF;
+  IF pg_catalog.cardinality(p_qualifier_ids) > 50 THEN
+    RAISE EXCEPTION 'golf_qualifier_entrant_names: at most 50 qualifier ids per call'
+      USING ERRCODE = '22023';
+  END IF;
+  RETURN QUERY
+  SELECT
+    e.qualifier_id,
+    e.player_id,
+    CASE WHEN public.is_golf_team_coach(q.team_id) THEN p.first_name END,
+    CASE WHEN public.is_golf_team_coach(q.team_id) THEN p.last_name END,
+    EXISTS (
+      SELECT 1 FROM public.golf_team_members m
+      WHERE m.team_id = q.team_id AND m.player_id = e.player_id
+        AND m.status = 'active'::public.team_member_status
+    ),
+    (
+      SELECT m.status::text FROM public.golf_team_members m
+      WHERE m.team_id = q.team_id AND m.player_id = e.player_id
+      ORDER BY (m.status = 'active'::public.team_member_status) DESC,
+        (m.status = 'removed'::public.team_member_status) ASC
+      LIMIT 1
+    )
+  FROM public.golf_qualifier_entries e
+  JOIN public.golf_qualifiers q ON q.id = e.qualifier_id
+  JOIN public.golf_players p ON p.id = e.player_id
+  WHERE e.qualifier_id = ANY (p_qualifier_ids)
+    AND (public.is_golf_team_coach(q.team_id) OR public.is_golf_team_player(q.team_id));
+END;
+$$;
+
+ALTER FUNCTION "public"."golf_qualifier_entrant_names"("p_qualifier_ids" "uuid"[]) OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."golf_readable_round_ids"() RETURNS SETOF "uuid"
     LANGUAGE "sql" STABLE SECURITY DEFINER
@@ -5616,13 +5819,16 @@ CREATE OR REPLACE FUNCTION "public"."golf_readable_round_ids"() RETURNS SETOF "u
           JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
           WHERE gc.user_id = (SELECT auth.uid())
         )
-     OR gr.team_id IN (
-          SELECT gtm.team_id
+     OR (gr.team_id IS NULL
+         AND gr.player_id IN (
+          SELECT gtm.player_id
           FROM public.golf_team_members gtm
-          JOIN public.golf_players gp ON gp.id = gtm.player_id
-          WHERE gp.user_id = (SELECT auth.uid())
-            AND gtm.status = 'active'::public.team_member_status
-        );
+          JOIN public.golf_team_coach_staff gtcs ON gtcs.team_id = gtm.team_id
+          JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
+          WHERE gc.user_id = (SELECT auth.uid())
+            AND gtm.status IN ('active'::public.team_member_status,
+                               'inactive'::public.team_member_status)
+        ));
 $$;
 
 ALTER FUNCTION "public"."golf_readable_round_ids"() OWNER TO "postgres";
@@ -5729,6 +5935,53 @@ end;
 $$;
 
 ALTER FUNCTION "public"."golf_recruit_documents_touch_updated_at"() OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_teammate_round_totals"("p_round_ids" "uuid"[])
+RETURNS TABLE (
+  id uuid,
+  player_id uuid,
+  status text,
+  total_score integer
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+#variable_conflict use_column
+BEGIN
+  IF p_round_ids IS NULL OR cardinality(p_round_ids) = 0 THEN
+    RETURN;
+  END IF;
+  IF cardinality(p_round_ids) > 200 THEN
+    RAISE EXCEPTION 'golf_teammate_round_totals: at most 200 round ids per call'
+      USING ERRCODE = '22023';
+  END IF;
+
+  RETURN QUERY
+  SELECT gr.id, gr.player_id, gr.status, gr.total_score
+  FROM public.golf_rounds AS gr
+  WHERE gr.id = ANY (p_round_ids)
+    AND (
+      gr.player_id IN (
+        SELECT gp.id
+        FROM public.golf_players AS gp
+        WHERE gp.user_id = (SELECT auth.uid())
+      )
+      OR gr.team_id IN (
+        SELECT gtm.team_id
+        FROM public.golf_team_members AS gtm
+        JOIN public.golf_players AS gp ON gp.id = gtm.player_id
+        WHERE gp.user_id = (SELECT auth.uid())
+          AND gtm.status = 'active'::public.team_member_status
+      )
+    );
+END
+$$;
+
+ALTER FUNCTION "public"."golf_teammate_round_totals"("p_round_ids" "uuid"[]) OWNER TO "postgres";
+
+COMMENT ON FUNCTION "public"."golf_teammate_round_totals"("p_round_ids" "uuid"[]) IS 'Id, player, status and total of the given rounds (at most 200 ids): the caller''s own and those on a team they are an active member of. No other column. Owner decision Q6 (2026-12-02): teammates see score and rank only.';
 
 CREATE OR REPLACE FUNCTION "public"."golf_team_by_join_code"("p_code" "text") RETURNS TABLE("id" "uuid", "name" "text", "season" "text", "organization_id" "uuid", "organization_name" "text", "organization_city" "text", "organization_state" "text", "organization_logo_url" "text")
     LANGUAGE "sql" STABLE SECURITY DEFINER
@@ -8128,7 +8381,7 @@ BEGIN
                       WHEN pen_dist_yards<=50 THEN 'around_green'
                       ELSE 'approach' END
                WHEN shot_type='putting' THEN 'putting'
-               WHEN shot_type='tee' THEN 'off_tee'
+               WHEN shot_type='tee' THEN (CASE WHEN par=3 THEN 'approach' ELSE 'off_tee' END)
                WHEN shot_type='around_green' THEN 'around_green'
                ELSE 'approach' END AS category,
         CASE WHEN is_penalty THEN 0 ELSE sg_expected_strokes(lie_before_norm,dist_before_yards,v_scale) END AS exp_before,
@@ -12700,7 +12953,7 @@ BEGIN
     JOIN public.golf_team_coach_staff gtcs ON gtcs.team_id = gtm.team_id
     JOIN public.golf_coaches gc ON gc.id = gtcs.coach_id
     WHERE gtm.player_id = p_player_id
-      AND gtm.status = 'active'::team_member_status
+      AND gtm.status IN ('active'::team_member_status, 'inactive'::team_member_status)
       AND gc.user_id = p_user_id
   );
 END
@@ -14421,6 +14674,103 @@ ALTER FUNCTION "public"."golf_events_change_mark"() OWNER TO "postgres";
 
 COMMENT ON FUNCTION "public"."golf_events_change_mark"() IS 'P-14 change marks: owns golf_events.metadata.change (what changed, from what, by whom, when). See build-plans/P-14-change-marks.md.';
 
+CREATE OR REPLACE FUNCTION "public"."golf_coachhelm_adjust_budget"("p_coach_id" "uuid", "p_date" "date", "p_delta" numeric, "p_task" "text", "p_task_usd" numeric, "p_budget_if_new" numeric DEFAULT NULL::numeric) RETURNS boolean
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+begin
+    update public.golf_coachhelm_llm_budget as b
+    set
+        spent_usd = greatest(0, b.spent_usd + p_delta),
+        task_class_usage = jsonb_set(
+            b.task_class_usage,
+            array[p_task],
+            to_jsonb(coalesce((b.task_class_usage ->> p_task)::numeric, 0) + p_task_usd),
+            true
+        ),
+        updated_at = now()
+    where b.coach_id = p_coach_id and b.date = p_date;
+
+    if found then
+        return true;
+    end if;
+
+    -- No row for the day and nothing to seed it with: the caller resolves the budget and calls again.
+    if p_budget_if_new is null then
+        return false;
+    end if;
+
+    insert into public.golf_coachhelm_llm_budget as b (coach_id, date, spent_usd, budget_usd, task_class_usage)
+    values (p_coach_id, p_date, greatest(0, p_delta), p_budget_if_new, jsonb_build_object(p_task, p_task_usd))
+    on conflict (coach_id, date) do update
+    set
+        spent_usd = greatest(0, b.spent_usd + p_delta),
+        task_class_usage = jsonb_set(
+            b.task_class_usage,
+            array[p_task],
+            to_jsonb(coalesce((b.task_class_usage ->> p_task)::numeric, 0) + p_task_usd),
+            true
+        ),
+        updated_at = now();
+    return true;
+end;
+$$;
+
+ALTER FUNCTION "public"."golf_coachhelm_adjust_budget"("p_coach_id" "uuid", "p_date" "date", "p_delta" numeric, "p_task" "text", "p_task_usd" numeric, "p_budget_if_new" numeric) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_coachhelm_reserve_budget"("p_coach_id" "uuid", "p_date" "date", "p_estimate" numeric, "p_budget_if_new" numeric DEFAULT NULL::numeric) RETURNS TABLE("outcome" "text", "spent" numeric, "budget" numeric)
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+declare
+    v_spent numeric;
+    v_budget numeric;
+begin
+    if p_estimate is null or p_estimate < 0 then
+        raise exception 'golf_coachhelm_reserve_budget: estimate must be zero or more'
+            using errcode = '22023';
+    end if;
+
+    -- The first claim of a day seeds its row, when the caller says what budget to seed it with. A concurrent
+    -- first claim loses this insert and goes on to the update below.
+    if p_budget_if_new is not null then
+        insert into public.golf_coachhelm_llm_budget (coach_id, date, spent_usd, budget_usd)
+        values (p_coach_id, p_date, 0, p_budget_if_new)
+        on conflict (coach_id, date) do nothing;
+    end if;
+
+    update public.golf_coachhelm_llm_budget as b
+    set
+        spent_usd = b.spent_usd + p_estimate,
+        updated_at = now()
+    where
+        b.coach_id = p_coach_id
+        and b.date = p_date
+        and b.budget_usd > 0
+        and b.spent_usd + p_estimate <= b.budget_usd
+    returning b.spent_usd, b.budget_usd into v_spent, v_budget;
+
+    if found then
+        return query select 'claimed'::text, v_spent, v_budget;
+        return;
+    end if;
+
+    select b.spent_usd, b.budget_usd
+    into v_spent, v_budget
+    from public.golf_coachhelm_llm_budget as b
+    where b.coach_id = p_coach_id and b.date = p_date;
+
+    if not found then
+        return query select 'missing'::text, 0::numeric, 0::numeric;
+        return;
+    end if;
+
+    return query select 'exhausted'::text, v_spent, v_budget;
+end;
+$$;
+
+ALTER FUNCTION "public"."golf_coachhelm_reserve_budget"("p_coach_id" "uuid", "p_date" "date", "p_estimate" numeric, "p_budget_if_new" numeric) OWNER TO "postgres";
+
 CREATE OR REPLACE FUNCTION "public"."golf_change_marks_capability"()
 RETURNS TABLE (marks boolean, pushes boolean)
 LANGUAGE sql
@@ -14448,10 +14798,11 @@ COMMENT ON FUNCTION "public"."golf_change_marks_capability"() IS 'P-14: whether 
 -- Generated 2026-10-25 by pg_dump of the three files applied in order to a
 -- scratch Postgres 16 (docs/clubhouse/held/data/tournaments.md).
 
-CREATE OR REPLACE FUNCTION "public"."golf_tournament_create"("p_payload" "jsonb") RETURNS "uuid"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
+CREATE OR REPLACE FUNCTION "public"."golf_tournament_create"(p_payload jsonb)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SET search_path = ''
+AS $function$
 DECLARE
   v_team uuid := nullif(p_payload->>'team_id', '')::uuid;
   v_coach uuid;
@@ -14483,7 +14834,8 @@ BEGIN
   IF v_n < 1 OR v_n > 6 OR v_name = '' THEN
     RAISE EXCEPTION 'invalid' USING ERRCODE = 'P0001', DETAIL = 'a name and one to six rounds are required';
   END IF;
-  SELECT t.timezone, t.name INTO v_tz, v_team_name FROM public.golf_teams t WHERE t.id = v_team;
+  SELECT t.name INTO v_team_name FROM public.golf_teams t WHERE t.id = v_team;
+  v_tz := public.golf_team_timezone(v_team);
 
   INSERT INTO public.golf_tournaments (
     team_id, name, start_date, end_date, course_id, format, players_per_team,
@@ -14504,7 +14856,7 @@ BEGIN
     (p_payload->>'field_size')::smallint,
     nullif(p_payload->>'line_kind', ''),
     (p_payload->>'line_value')::smallint,
-    coalesce((p_payload->>'substitutions')::boolean, false),
+    coalesce((p_payload->>'substitutions')::boolean, true),
     coalesce((p_payload->>'lock_minutes')::smallint, 10),
     nullif(p_payload->>'results_url', ''),
     nullif(p_payload->>'host', ''),
@@ -14531,7 +14883,7 @@ BEGIN
         team_id, title, event_type, start_time, all_day, course_id, created_by)
       VALUES (
         v_team,
-        format('%s · Round %s', v_name, v_i),
+        v_name || ' · R' || v_i,
         'tournament',
         coalesce(v_tee, (v_date + time '12:00') AT TIME ZONE coalesce(v_tz, 'America/New_York')),
         v_tee IS NULL,
@@ -14567,7 +14919,7 @@ BEGIN
   FROM jsonb_array_elements_text(coalesce(p_payload->'advice_givers', '[]'::jsonb)) a;
 
   RETURN v_id;
-END $$;
+END $function$;
 
 
 ALTER FUNCTION "public"."golf_tournament_create"("p_payload" "jsonb") OWNER TO "postgres";
@@ -14668,10 +15020,14 @@ END $$;
 
 ALTER FUNCTION "public"."golf_tournament_lock_lineup"("p_id" "uuid") OWNER TO "postgres";
 
-CREATE OR REPLACE FUNCTION "public"."golf_tournament_mark"("p_id" "uuid", "p_state" "text", "p_reason" "text" DEFAULT NULL::"text") RETURNS "void"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
+CREATE OR REPLACE FUNCTION "public"."golf_tournament_mark"(
+    p_id uuid, p_state text, p_reason text default null
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
 DECLARE
   v_t public.golf_tournaments%ROWTYPE;
 BEGIN
@@ -14683,9 +15039,17 @@ BEGIN
     RAISE EXCEPTION 'not_coach' USING ERRCODE = 'P0001';
   END IF;
   IF p_state = 'official' THEN
+    -- Every round that counts is final: a cancelled round (this state, or a
+    -- round day cancelled on the calendar) does not count; one final at least.
     IF EXISTS (
       SELECT 1 FROM public.golf_tournament_rounds r
-      WHERE r.tournament_id = p_id AND r.status <> 'final') THEN
+      JOIN public.golf_events e ON e.id = r.round_event_id
+      WHERE r.tournament_id = p_id
+        AND r.status NOT IN ('final', 'cancelled')
+        AND e.status IS DISTINCT FROM 'cancelled')
+    OR NOT EXISTS (
+      SELECT 1 FROM public.golf_tournament_rounds r
+      WHERE r.tournament_id = p_id AND r.status = 'final') THEN
       RAISE EXCEPTION 'not_final' USING ERRCODE = 'P0001';
     END IF;
     UPDATE public.golf_tournaments t SET official_at = now() WHERE t.id = p_id;
@@ -14716,13 +15080,18 @@ END $$;
 
 ALTER FUNCTION "public"."golf_tournament_mark"("p_id" "uuid", "p_state" "text", "p_reason" "text") OWNER TO "postgres";
 
-CREATE OR REPLACE FUNCTION "public"."golf_tournament_publish"("p_id" "uuid", "p_at" timestamp with time zone DEFAULT NULL::timestamp with time zone) RETURNS timestamp with time zone
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
+CREATE OR REPLACE FUNCTION "public"."golf_tournament_publish"(
+    p_id uuid, p_at timestamptz default null
+)
+returns timestamptz
+language plpgsql
+security invoker
+set search_path = ''
+as $$
 DECLARE
   v_team uuid;
   v_at timestamptz := greatest(coalesce(p_at, now()), now());
+  v_entries jsonb;
 BEGIN
   SELECT t.team_id INTO v_team FROM public.golf_tournaments t WHERE t.id = p_id FOR UPDATE;
   IF NOT FOUND THEN
@@ -14731,11 +15100,15 @@ BEGIN
   IF NOT public.is_golf_team_coach(v_team) THEN
     RAISE EXCEPTION 'not_coach' USING ERRCODE = 'P0001';
   END IF;
-  IF NOT EXISTS (
-    SELECT 1 FROM public.golf_tournament_entries en WHERE en.tournament_id = p_id) THEN
+  SELECT jsonb_agg(jsonb_build_object('player_id', en.player_id, 'role', en.role, 'slot', en.slot) ORDER BY en.player_id)
+  INTO v_entries
+  FROM public.golf_tournament_entries en WHERE en.tournament_id = p_id;
+  IF v_entries IS NULL THEN
     RAISE EXCEPTION 'lineup_empty' USING ERRCODE = 'P0001';
   END IF;
-  UPDATE public.golf_tournaments t SET lineup_published_at = v_at WHERE t.id = p_id;
+  UPDATE public.golf_tournaments t
+  SET lineup_published_at = v_at, lineup_published_entries = v_entries
+  WHERE t.id = p_id;
   RETURN v_at;
 END $$;
 
@@ -14806,10 +15179,14 @@ END $$;
 
 ALTER FUNCTION "public"."golf_tournament_set_entries"("p_id" "uuid", "p_entries" "jsonb", "p_version" integer) OWNER TO "postgres";
 
-CREATE OR REPLACE FUNCTION "public"."golf_tournament_set_round_status"("p_round_event_id" "uuid", "p_status" "text", "p_reason" "text" DEFAULT NULL::"text") RETURNS "void"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
+CREATE OR REPLACE FUNCTION "public"."golf_tournament_set_round_status"(
+    p_round_event_id uuid, p_status text, p_reason text default null
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
 DECLARE
   v_round public.golf_tournament_rounds%ROWTYPE;
   v_t public.golf_tournaments%ROWTYPE;
@@ -14826,26 +15203,27 @@ BEGIN
   END IF;
   v_from := v_round.status;
   v_ok := CASE
-    WHEN v_from = 'upcoming' THEN p_status IN ('live', 'final')
-    WHEN v_from = 'live' THEN p_status IN ('suspended_weather', 'suspended_other', 'final')
-    WHEN v_from IN ('suspended_weather', 'suspended_other') THEN p_status IN ('live', 'final')
-    WHEN v_from = 'final' THEN p_status = 'live'
+    WHEN v_from = 'upcoming' THEN p_status IN ('live', 'final', 'cancelled')
+    WHEN v_from = 'live' THEN p_status IN ('suspended_weather', 'suspended_other', 'final', 'cancelled')
+    WHEN v_from IN ('suspended_weather', 'suspended_other') THEN p_status IN ('live', 'final', 'cancelled')
+    WHEN v_from IN ('final', 'cancelled') THEN p_status = 'live'
     ELSE false
   END;
   IF NOT coalesce(v_ok, false) THEN
     RAISE EXCEPTION 'bad_transition' USING ERRCODE = 'P0001',
       DETAIL = format('%s -> %s', v_from, p_status);
   END IF;
-  IF v_from = 'final' AND btrim(coalesce(p_reason, '')) = '' THEN
+  IF (v_from IN ('final', 'cancelled') OR p_status = 'cancelled')
+     AND btrim(coalesce(p_reason, '')) = '' THEN
     RAISE EXCEPTION 'reason_required' USING ERRCODE = 'P0001';
   END IF;
-  IF v_from = 'upcoming' AND EXISTS (
+  IF v_from = 'upcoming' AND p_status IN ('live', 'final') AND EXISTS (
     SELECT 1 FROM public.golf_tournament_rounds r
     WHERE r.tournament_id = v_round.tournament_id
       AND r.round_number < v_round.round_number AND r.status = 'upcoming') THEN
     RAISE EXCEPTION 'round_order' USING ERRCODE = 'P0001';
   END IF;
-  IF v_from = 'upcoming' AND v_t.lineup_locked_at IS NULL THEN
+  IF v_from = 'upcoming' AND p_status IN ('live', 'final') AND v_t.lineup_locked_at IS NULL THEN
     PERFORM public.golf_tournament_lock_lineup(v_t.id);
   END IF;
 
@@ -14853,10 +15231,10 @@ BEGIN
   SET status = p_status, status_changed_at = now()
   WHERE r.round_event_id = p_round_event_id;
 
-  IF p_status = 'final' THEN
+  IF p_status IN ('final', 'cancelled') THEN
     INSERT INTO public.golf_tournament_result_marks (
       tournament_id, team_id, round_event_id, state, reason, snapshot, created_by)
-    SELECT v_t.id, v_t.team_id, p_round_event_id, 'final', nullif(btrim(coalesce(p_reason, '')), ''),
+    SELECT v_t.id, v_t.team_id, p_round_event_id, p_status, left(nullif(btrim(coalesce(p_reason, '')), ''), 280),
       coalesce(jsonb_agg(jsonb_build_object(
         'player_id', pr.player_id, 'round_id', pr.round_id,
         'entered_total', pr.entered_total, 'status', pr.status)
@@ -14864,7 +15242,7 @@ BEGIN
       (SELECT auth.uid())
     FROM public.golf_tournament_player_rounds pr
     WHERE pr.round_event_id = p_round_event_id;
-  ELSIF v_from = 'final' THEN
+  ELSIF v_from IN ('final', 'cancelled') THEN
     INSERT INTO public.golf_tournament_result_marks (
       tournament_id, team_id, round_event_id, state, reason, created_by)
     VALUES (v_t.id, v_t.team_id, p_round_event_id, 'reopened', left(btrim(p_reason), 280), (SELECT auth.uid()));
@@ -14941,10 +15319,11 @@ END $$;
 
 ALTER FUNCTION "public"."golf_tournament_substitute"("p_round_event_id" "uuid", "p_out" "uuid", "p_in" "uuid") OWNER TO "postgres";
 
-CREATE OR REPLACE FUNCTION "public"."golf_tournament_update"("p_id" "uuid", "p_payload" "jsonb", "p_version" integer) RETURNS integer
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
+CREATE OR REPLACE FUNCTION "public"."golf_tournament_update"(p_id uuid, p_payload jsonb, p_version integer)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SET search_path = ''
+AS $function$
 DECLARE
   v_t public.golf_tournaments%ROWTYPE;
   v_coach uuid;
@@ -15022,7 +15401,13 @@ BEGIN
   WHERE t.id = p_id;
 
   IF v_rounds IS NOT NULL THEN
-    SELECT tm.timezone INTO v_tz FROM public.golf_teams tm WHERE tm.id = v_t.team_id;
+    -- P-5's guard (040000) locks a round event's title, place and course
+    -- unless the transaction marks itself as a tournament write. 040100's
+    -- sync triggers have already moved the title and course by the time the
+    -- UPDATE below runs; marking the write lets it through and keeps P-14's
+    -- change marks from calling it a rename. Cleared after the loop.
+    PERFORM set_config('helm.tournament_write', 'rounds', true);
+    v_tz := public.golf_team_timezone(v_t.team_id);
     SELECT c.id INTO v_coach
     FROM public.golf_team_coach_staff s
     JOIN public.golf_coaches c ON c.id = s.coach_id
@@ -15032,7 +15417,11 @@ BEGIN
       v_i := v_i + 1;
       v_date := (v_round->>'date')::date;
       v_tee := nullif(v_round->>'first_tee_at', '')::timestamptz;
-      v_course := coalesce(nullif(v_round->>'course_id', '')::uuid, nullif(p_payload->>'course_id', '')::uuid, v_t.course_id);
+      v_course := coalesce(
+        nullif(v_round->>'course_id', '')::uuid,
+        nullif(p_payload->>'course_id', '')::uuid,
+        v_t.course_id
+      );
       SELECT r.round_event_id INTO v_event
       FROM public.golf_tournament_rounds r
       WHERE r.tournament_id = p_id AND r.round_number = v_i;
@@ -15043,17 +15432,22 @@ BEGIN
           start_type = coalesce(nullif(v_round->>'start_type', ''), r.start_type),
           first_tee_at = v_tee
         WHERE r.round_event_id = v_event;
+        -- end_time moves with start_time and keeps the event's own length, so a calendar-made all-day
+        -- round (end = start at T00:00Z) never ends before its new noon start (golf_events_end_after_start).
         UPDATE public.golf_events e SET
           start_time = coalesce(v_tee, (v_date + time '12:00') AT TIME ZONE coalesce(v_tz, 'America/New_York')),
+          end_time = CASE WHEN e.end_time IS NULL THEN NULL
+                          ELSE coalesce(v_tee, (v_date + time '12:00') AT TIME ZONE coalesce(v_tz, 'America/New_York'))
+                               + greatest(e.end_time - e.start_time, interval '0') END,
           all_day = v_tee IS NULL,
           course_id = v_course,
-          title = CASE WHEN e.event_type = 'tournament' THEN format('%s · Round %s', v_name, v_i) ELSE e.title END
+          title = CASE WHEN e.event_type = 'tournament' THEN v_name || ' · R' || v_i ELSE e.title END
         WHERE e.id = v_event;
       ELSE
         INSERT INTO public.golf_events (
           team_id, title, event_type, start_time, all_day, course_id, created_by)
         VALUES (
-          v_t.team_id, format('%s · Round %s', v_name, v_i), 'tournament',
+          v_t.team_id, v_name || ' · R' || v_i, 'tournament',
           coalesce(v_tee, (v_date + time '12:00') AT TIME ZONE coalesce(v_tz, 'America/New_York')),
           v_tee IS NULL, v_course, v_coach)
         RETURNING id INTO v_event;
@@ -15066,10 +15460,11 @@ BEGIN
           coalesce(nullif(v_round->>'start_type', ''), 'tee_times'), v_tee);
       END IF;
     END LOOP;
+    PERFORM set_config('helm.tournament_write', '', true);
   END IF;
 
   RETURN (SELECT t.version FROM public.golf_tournaments t WHERE t.id = p_id);
-END $$;
+END $function$;
 
 
 ALTER FUNCTION "public"."golf_tournament_update"("p_id" "uuid", "p_payload" "jsonb", "p_version" integer) OWNER TO "postgres";
@@ -15691,10 +16086,13 @@ $$;
 ALTER FUNCTION "public"."golf_tournament_untrack"("p_tournament_id" "uuid", "p_expected_version" integer) OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."golf_tournament_my_lineup"("p_tournament_id" "uuid") RETURNS "jsonb"
-    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
+CREATE OR REPLACE FUNCTION "public"."golf_tournament_my_lineup"(p_tournament_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
 DECLARE
   v_uid       uuid := (SELECT auth.uid());
   v_team      uuid;
@@ -15704,19 +16102,20 @@ DECLARE
   v_role      text;
   v_slot      integer;
   v_rounds    jsonb;
+  v_pub       jsonb;
 BEGIN
   IF v_uid IS NULL OR p_tournament_id IS NULL THEN
     RETURN NULL;
   END IF;
 
-  SELECT t.team_id, t.lineup_published_at, t.lineup_locked_at
-    INTO v_team, v_published, v_locked
+  SELECT t.team_id, t.lineup_published_at, t.lineup_locked_at, t.lineup_published_entries
+    INTO v_team, v_published, v_locked, v_pub
     FROM public.golf_tournaments t
    WHERE t.id = p_tournament_id;
 
   -- Unknown tournament, or the coach has not published (or scheduled it for
   -- later): nothing to reveal.
-  IF v_team IS NULL OR v_published IS NULL OR v_published > now() THEN
+  IF v_team IS NULL OR v_published IS NULL OR v_published > pg_catalog.now() THEN
     RETURN NULL;
   END IF;
 
@@ -15734,11 +16133,22 @@ BEGIN
     RETURN NULL;
   END IF;
 
+  -- What the coach PUBLISHED, not the live draft (a draft saved after
+  -- publishing reaches nobody until the next publish). An event with no
+  -- snapshot (published before 20261202130000 and not backfilled) falls back
+  -- to the live entries, as before.
+  IF v_pub IS NULL THEN
+    SELECT jsonb_agg(jsonb_build_object('player_id', en.player_id, 'role', en.role, 'slot', en.slot))
+      INTO v_pub
+      FROM public.golf_tournament_entries en
+     WHERE en.tournament_id = p_tournament_id;
+  END IF;
+  v_pub := coalesce(v_pub, '[]'::jsonb);
+
   SELECT e.role, e.slot
     INTO v_role, v_slot
-    FROM public.golf_tournament_entries e
-   WHERE e.tournament_id = p_tournament_id
-     AND e.player_id = v_player;
+    FROM jsonb_to_recordset(v_pub) AS e(player_id uuid, role text, slot integer)
+   WHERE e.player_id = v_player;
   IF v_role IS NULL THEN
     v_role := 'not_travelling';
   END IF;
@@ -15752,8 +16162,7 @@ BEGIN
     UNION ALL
     SELECT r.round_event_id, e.player_id, e.role, e.slot
       FROM public.golf_tournament_rounds r
-      JOIN public.golf_tournament_entries e
-        ON e.tournament_id = r.tournament_id
+      CROSS JOIN jsonb_to_recordset(v_pub) AS e(player_id uuid, role text, slot integer)
      WHERE r.tournament_id = p_tournament_id
        AND NOT EXISTS (
          SELECT 1
@@ -15814,7 +16223,7 @@ BEGIN
     'rounds', v_rounds
   );
 END;
-$$;
+$function$;
 
 ALTER FUNCTION "public"."golf_tournament_my_lineup"("p_tournament_id" "uuid") OWNER TO "postgres";
 
@@ -17108,3 +17517,676 @@ ALTER FUNCTION "public"."clubhouse_signals_prune"() OWNER TO "postgres";
 
 -- The daily pg_cron job clubhouse-signals-prune (25 4 * * *) is scheduled by
 -- the migration and is not declarative.
+
+CREATE OR REPLACE FUNCTION "public"."golf_practice_plan_player_body"(
+    p_body jsonb,
+    p_player uuid
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+IMMUTABLE
+SET search_path = ''
+AS $$
+DECLARE
+  v_me text := p_player::text;
+  v_gid text;
+  v_groups jsonb;
+  v_blocks jsonb := '[]'::jsonb;
+  b jsonb;
+  v_stations jsonb;
+  v_ids jsonb;
+  v_grid jsonb;
+  v_row jsonb;
+  v_cols int[];
+  v_n int;
+  v_turns int;
+  v_t int;
+  v_i int;
+  v_cell text;
+  v_keep jsonb;
+BEGIN
+  IF p_body IS NULL OR pg_catalog.jsonb_typeof(p_body) <> 'object' THEN
+    RETURN NULL;
+  END IF;
+
+  -- The caller's group: the first that lists them (as model.ts finds it).
+  SELECT g.value ->> 'id' INTO v_gid
+    FROM pg_catalog.jsonb_array_elements(
+        CASE WHEN pg_catalog.jsonb_typeof(p_body -> 'groups') = 'array'
+             THEN p_body -> 'groups' ELSE '[]'::jsonb END)
+        WITH ORDINALITY AS g(value, ord)
+   WHERE pg_catalog.jsonb_typeof(g.value -> 'players') = 'array'
+     AND (g.value -> 'players') ? v_me
+   ORDER BY g.ord
+   LIMIT 1;
+
+  -- Groups in their order; any group but the caller's is an empty stub.
+  SELECT COALESCE(pg_catalog.jsonb_agg(
+      CASE WHEN v_gid IS NOT NULL AND g.value ->> 'id' = v_gid THEN g.value
+           ELSE pg_catalog.jsonb_build_object('id', '_' || g.ord, 'name', '',
+               'players', '[]'::jsonb, 'savedGroupId', NULL)
+      END ORDER BY g.ord), '[]'::jsonb)
+    INTO v_groups
+    FROM pg_catalog.jsonb_array_elements(
+        CASE WHEN pg_catalog.jsonb_typeof(p_body -> 'groups') = 'array'
+             THEN p_body -> 'groups' ELSE '[]'::jsonb END)
+        WITH ORDINALITY AS g(value, ord);
+
+  FOR b IN
+    SELECT x.value
+      FROM pg_catalog.jsonb_array_elements(
+          CASE WHEN pg_catalog.jsonb_typeof(p_body -> 'blocks') = 'array'
+               THEN p_body -> 'blocks' ELSE '[]'::jsonb END)
+          WITH ORDINALITY AS x(value, ord)
+     ORDER BY x.ord
+  LOOP
+    IF pg_catalog.jsonb_typeof(b) <> 'object' THEN
+      CONTINUE;
+    END IF;
+    b := b - 'why' - 'coach_why';
+
+    IF b ->> 'kind' = 'own' THEN
+      b := pg_catalog.jsonb_set(b, '{lines}', '{}'::jsonb);
+
+    ELSIF b ->> 'kind' = 'stations' THEN
+      v_stations := CASE WHEN pg_catalog.jsonb_typeof(b -> 'stations') = 'array'
+          THEN b -> 'stations' ELSE '[]'::jsonb END;
+      v_ids := CASE WHEN pg_catalog.jsonb_typeof(b -> 'groupIds') = 'array'
+          THEN b -> 'groupIds' ELSE '[]'::jsonb END;
+      v_n := pg_catalog.jsonb_array_length(v_stations);
+
+      IF pg_catalog.jsonb_typeof(b -> 'grid') = 'array' THEN
+        v_grid := b -> 'grid';
+      ELSE
+        -- autoGrid (model.ts): [turn][station]; group i starts at station i and
+        --   moves one station a turn; a later group overwrites an earlier one.
+        v_turns := CASE WHEN pg_catalog.jsonb_typeof(b -> 'turns') = 'number'
+            THEN GREATEST(0, (b ->> 'turns')::numeric::int) ELSE 0 END;
+        v_grid := '[]'::jsonb;
+        FOR v_t IN 0 .. v_turns - 1 LOOP
+          SELECT COALESCE(pg_catalog.jsonb_agg(
+              COALESCE((
+                SELECT gi.value #>> '{}'
+                  FROM pg_catalog.jsonb_array_elements(v_ids)
+                      WITH ORDINALITY AS gi(value, ord)
+                 WHERE v_n > 0 AND ((gi.ord - 1 + v_t) % v_n) = s.i
+                 ORDER BY gi.ord DESC
+                 LIMIT 1), '') ORDER BY s.i), '[]'::jsonb)
+            INTO v_row
+            FROM pg_catalog.generate_series(0, v_n - 1) AS s(i);
+          v_grid := v_grid || pg_catalog.jsonb_build_array(v_row);
+        END LOOP;
+      END IF;
+
+      -- The station columns the caller's group is at in any turn.
+      SELECT COALESCE(pg_catalog.array_agg(DISTINCT c.ord::int - 1), '{}')
+        INTO v_cols
+        FROM pg_catalog.jsonb_array_elements(v_grid) AS r(value)
+        CROSS JOIN LATERAL pg_catalog.jsonb_array_elements(
+            CASE WHEN pg_catalog.jsonb_typeof(r.value) = 'array'
+                 THEN r.value ELSE '[]'::jsonb END)
+            WITH ORDINALITY AS c(value, ord)
+       WHERE v_gid IS NOT NULL AND c.value #>> '{}' = v_gid
+         AND c.ord <= v_n;
+
+      -- Those columns only, in order, with every other group's cell blanked.
+      SELECT COALESCE(pg_catalog.jsonb_agg((
+          SELECT COALESCE(pg_catalog.jsonb_agg(
+              CASE WHEN c.value #>> '{}' = v_gid THEN c.value
+                   ELSE '""'::jsonb END
+              ORDER BY c.ord), '[]'::jsonb)
+            FROM pg_catalog.jsonb_array_elements(
+                CASE WHEN pg_catalog.jsonb_typeof(r.value) = 'array'
+                     THEN r.value ELSE '[]'::jsonb END)
+                WITH ORDINALITY AS c(value, ord)
+           WHERE (c.ord::int - 1) = ANY (v_cols)
+        ) ORDER BY r.ord), '[]'::jsonb)
+        INTO v_grid
+        FROM pg_catalog.jsonb_array_elements(v_grid)
+            WITH ORDINALITY AS r(value, ord);
+
+      SELECT COALESCE(pg_catalog.jsonb_agg(s.value ORDER BY s.ord), '[]'::jsonb)
+        INTO v_keep
+        FROM pg_catalog.jsonb_array_elements(v_stations)
+            WITH ORDINALITY AS s(value, ord)
+       WHERE (s.ord::int - 1) = ANY (v_cols);
+
+      b := b || pg_catalog.jsonb_build_object(
+          'stations', v_keep,
+          'grid', v_grid,
+          'groupIds', CASE WHEN v_gid IS NOT NULL AND v_ids ? v_gid
+              THEN pg_catalog.jsonb_build_array(v_gid) ELSE '[]'::jsonb END);
+
+    ELSIF b ->> 'kind' = 'course'
+        AND pg_catalog.jsonb_typeof(b -> 'pairings') = 'array' THEN
+      SELECT COALESCE(pg_catalog.jsonb_agg(
+          CASE WHEN pg_catalog.jsonb_typeof(p.value -> 'players') = 'array'
+                    AND (p.value -> 'players') ? v_me
+               THEN p.value
+               ELSE pg_catalog.jsonb_build_object('teeMin', p.value -> 'teeMin',
+                   'players', '[]'::jsonb)
+          END ORDER BY p.ord), '[]'::jsonb)
+        INTO v_keep
+        FROM pg_catalog.jsonb_array_elements(b -> 'pairings')
+            WITH ORDINALITY AS p(value, ord);
+      b := pg_catalog.jsonb_set(b, '{pairings}', v_keep);
+    END IF;
+
+    v_blocks := v_blocks || pg_catalog.jsonb_build_array(b);
+  END LOOP;
+
+  RETURN (p_body - 'why' - 'coach_why' - 'variants' - 'lines')
+    || pg_catalog.jsonb_build_object(
+      'players', CASE
+          WHEN pg_catalog.jsonb_typeof(p_body -> 'players') = 'array'
+              AND (p_body -> 'players') ? v_me
+          THEN pg_catalog.jsonb_build_array(v_me)
+          ELSE '[]'::jsonb
+      END,
+      'groups', v_groups,
+      'blocks', v_blocks);
+END;
+$$;
+
+ALTER FUNCTION "public"."golf_practice_plan_player_body"(jsonb, uuid) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_practice_plan_player_rows"(
+    p_team uuid,
+    p_plan uuid
+)
+RETURNS TABLE (
+    plan_id uuid,
+    version integer,
+    title text,
+    kind text,
+    event_id uuid,
+    team_id uuid,
+    body jsonb,
+    published_at timestamptz
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT v.plan_id, v.version, v.title, v.kind, v.event_id, v.team_id,
+         public.golf_practice_plan_player_body(v.body, me.player_id),
+         v.published_at
+    FROM public.golf_practice_plan_versions v
+    CROSS JOIN LATERAL (
+      SELECT gp.id AS player_id
+        FROM public.golf_team_members m
+        JOIN public.golf_players gp ON gp.id = m.player_id
+       WHERE m.team_id = v.team_id
+         AND m.status = 'active'::public.team_member_status
+         AND gp.user_id = (SELECT auth.uid())
+       ORDER BY (gp.id = v.for_player_id) DESC NULLS LAST, gp.id
+       LIMIT 1
+    ) me
+   WHERE v.is_live
+     AND (p_team IS NULL OR v.team_id = p_team)
+     -- Unscoped (NULL team): only the caller's own active teams are scanned;
+     --   the membership join below decides who reads either way.
+     AND (p_team IS NOT NULL OR p_plan IS NOT NULL
+          OR v.team_id IN (SELECT public.get_current_player_team_ids()))
+     AND (p_plan IS NULL OR v.plan_id = p_plan)
+     AND (
+       -- R20: an event plan whose practice was called off is no plan to a
+       --   player (the coach's live version stays until taken down).
+       (v.kind = 'event' AND EXISTS (
+         SELECT 1 FROM public.golf_events e
+          WHERE e.id = v.event_id
+            AND e.status IS DISTINCT FROM 'cancelled'
+            AND e.cancelled_at IS NULL
+       ))
+       OR (v.kind = 'makeup' AND EXISTS (
+         SELECT 1 FROM public.golf_players gp
+          WHERE gp.id = v.for_player_id AND gp.user_id = (SELECT auth.uid())
+       ))
+     )
+   ORDER BY v.published_at DESC, v.plan_id
+   LIMIT 200;
+$$;
+
+ALTER FUNCTION "public"."golf_practice_plan_player_rows"(uuid, uuid) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_practice_plan_player_live"(
+    p_team_id uuid DEFAULT NULL
+)
+RETURNS TABLE (
+    plan_id uuid,
+    version integer,
+    title text,
+    kind text,
+    event_id uuid,
+    team_id uuid,
+    body jsonb,
+    published_at timestamptz
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT * FROM public.golf_practice_plan_player_rows(p_team_id, NULL);
+$$;
+
+ALTER FUNCTION "public"."golf_practice_plan_player_live"(uuid) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_practice_plan_player_view"(
+    p_plan_id uuid
+)
+RETURNS TABLE (
+    plan_id uuid,
+    version integer,
+    title text,
+    kind text,
+    event_id uuid,
+    team_id uuid,
+    body jsonb,
+    published_at timestamptz
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT * FROM public.golf_practice_plan_player_rows(NULL, p_plan_id)
+   WHERE p_plan_id IS NOT NULL;
+$$;
+
+ALTER FUNCTION "public"."golf_practice_plan_player_view"(uuid) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_practice_plan_version_is_live"(
+    p_plan_id uuid,
+    p_version integer
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.golf_practice_plan_versions v
+     WHERE v.plan_id = p_plan_id AND v.version = p_version AND v.is_live
+  );
+$$;
+
+ALTER FUNCTION "public"."golf_practice_plan_version_is_live"(uuid, integer) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_practice_plans_publish_at_clear"()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  IF NEW.published_version IS DISTINCT FROM OLD.published_version
+      OR NEW.taken_down_at IS DISTINCT FROM OLD.taken_down_at THEN
+    NEW.publish_at := NULL;
+    NEW.publish_at_set_by := NULL;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+ALTER FUNCTION "public"."golf_practice_plans_publish_at_clear"() OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_practice_plan_set_publish_at"(
+    p_plan_id uuid,
+    p_publish_at timestamptz
+)
+RETURNS timestamptz
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_uid uuid := (SELECT auth.uid());
+  v_plan public.golf_practice_plans%ROWTYPE;
+  v_event public.golf_events%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'practice_plan_forbidden' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO v_plan
+      FROM public.golf_practice_plans p WHERE p.id = p_plan_id FOR UPDATE;
+  IF NOT FOUND OR NOT public.is_golf_team_coach(v_plan.team_id) THEN
+    RAISE EXCEPTION 'practice_plan_forbidden' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_publish_at IS NULL THEN
+    UPDATE public.golf_practice_plans p
+       SET publish_at = NULL, publish_at_set_by = NULL
+     WHERE p.id = v_plan.id;
+    RETURN NULL;
+  END IF;
+
+  IF v_plan.kind <> 'event' THEN
+    RAISE EXCEPTION 'practice_plan_schedule_kind';
+  END IF;
+  IF v_plan.status = 'published' AND NOT v_plan.edited_after_publish THEN
+    RAISE EXCEPTION 'practice_plan_schedule_nothing';
+  END IF;
+  SELECT * INTO v_event FROM public.golf_events e WHERE e.id = v_plan.event_id;
+  IF v_event.status = 'cancelled' OR v_event.cancelled_at IS NOT NULL THEN
+    RAISE EXCEPTION 'practice_plan_event_cancelled';
+  END IF;
+  IF COALESCE(v_event.all_day, false) THEN
+    RAISE EXCEPTION 'practice_plan_all_day';
+  END IF;
+  IF p_publish_at <= pg_catalog.now() THEN
+    RAISE EXCEPTION 'practice_plan_schedule_past';
+  END IF;
+  IF p_publish_at >= v_event.start_time THEN
+    RAISE EXCEPTION 'practice_plan_schedule_late';
+  END IF;
+
+  UPDATE public.golf_practice_plans p
+     SET publish_at = p_publish_at, publish_at_set_by = v_uid
+   WHERE p.id = v_plan.id;
+  RETURN p_publish_at;
+END;
+$$;
+
+ALTER FUNCTION "public"."golf_practice_plan_set_publish_at"(uuid, timestamptz) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_practice_plan_publish_scheduled"(
+    p_plan_id uuid,
+    p_expected_version integer,
+    p_changes jsonb,
+    p_notified boolean
+)
+RETURNS TABLE (
+    published_version integer, published_at timestamptz,
+    document_id uuid, first_publish boolean, recipients jsonb
+)
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_plan public.golf_practice_plans%ROWTYPE;
+  v_event public.golf_events%ROWTYPE;
+BEGIN
+  SELECT * INTO v_plan
+      FROM public.golf_practice_plans p
+     WHERE p.id = p_plan_id
+       AND p.publish_at IS NOT NULL
+       AND p.publish_at <= pg_catalog.now()
+       FOR UPDATE SKIP LOCKED;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'practice_plan_not_due';
+  END IF;
+  IF p_expected_version IS DISTINCT FROM v_plan.version THEN
+    RAISE EXCEPTION 'practice_plan_stale';
+  END IF;
+  -- A practice called off (either flag) or already started since the time
+  --   was set is never published: the refusal has a reason, so the cron
+  --   clears the schedule and tells the coach once.
+  SELECT * INTO v_event FROM public.golf_events e WHERE e.id = v_plan.event_id;
+  IF NOT FOUND OR v_event.status = 'cancelled'
+      OR v_event.cancelled_at IS NOT NULL THEN
+    RAISE EXCEPTION 'practice_plan_event_cancelled';
+  END IF;
+  IF v_event.start_time <= pg_catalog.now() THEN
+    RAISE EXCEPTION 'practice_plan_schedule_late';
+  END IF;
+  -- The publish below reads auth.uid(): for this transaction only, the
+  --   request is the coach who set the time (both the claims object and the
+  --   older single-claim setting, whichever auth.uid() reads).
+  PERFORM pg_catalog.set_config('request.jwt.claims',
+      pg_catalog.jsonb_build_object('sub', v_plan.publish_at_set_by,
+          'role', 'authenticated')::text, true);
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub',
+      v_plan.publish_at_set_by::text, true);
+  RETURN QUERY
+    SELECT * FROM public.golf_practice_plan_publish(p_plan_id,
+        p_expected_version, p_changes, p_notified);
+END;
+$$;
+
+ALTER FUNCTION "public"."golf_practice_plan_publish_scheduled"(uuid, integer, jsonb, boolean) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_practice_plan_clear_publish_at"(
+    p_plan_id uuid,
+    p_publish_at timestamptz
+)
+RETURNS uuid
+LANGUAGE sql
+VOLATILE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  WITH cleared AS (
+    SELECT p.id, p.publish_at_set_by
+      FROM public.golf_practice_plans p
+     WHERE p.id = p_plan_id AND p.publish_at = p_publish_at
+       FOR UPDATE
+  ), done AS (
+    UPDATE public.golf_practice_plans p
+       SET publish_at = NULL, publish_at_set_by = NULL
+      FROM cleared c
+     WHERE p.id = c.id
+    RETURNING c.publish_at_set_by
+  )
+  SELECT publish_at_set_by FROM done;
+$$;
+
+ALTER FUNCTION "public"."golf_practice_plan_clear_publish_at"(uuid, timestamptz) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_practice_line_done_set"(
+    p_plan_id uuid, p_block_id text, p_done boolean
+)
+RETURNS timestamptz
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_uid uuid := (SELECT auth.uid());
+  v_team uuid;
+  v_player uuid;
+  v_version integer;
+  v_at timestamptz;
+BEGIN
+  IF v_uid IS NULL OR p_plan_id IS NULL OR p_block_id IS NULL
+      OR p_done IS NULL THEN
+    RAISE EXCEPTION 'practice_plan_forbidden' USING ERRCODE = '42501';
+  END IF;
+  -- The caller's own line, in the live version, of a practice not called off
+  --   (a make-up has no event and is never cancelled).
+  SELECT l.team_id, l.player_id, l.version
+    INTO v_team, v_player, v_version
+    FROM public.golf_practice_plan_lines l
+    JOIN public.golf_practice_plan_versions v
+      ON v.plan_id = l.plan_id AND v.version = l.version AND v.is_live
+    JOIN public.golf_players gp
+      ON gp.id = l.player_id AND gp.user_id = v_uid
+    LEFT JOIN public.golf_events e ON e.id = v.event_id
+   WHERE l.plan_id = p_plan_id
+     AND l.block_id = p_block_id
+     AND (v.event_id IS NULL OR (e.id IS NOT NULL
+         AND e.status IS DISTINCT FROM 'cancelled'
+         AND e.cancelled_at IS NULL))
+   LIMIT 1;
+  IF v_player IS NULL OR NOT public.is_golf_team_player(v_team) THEN
+    RAISE EXCEPTION 'practice_plan_forbidden' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_done THEN
+    -- Marking twice keeps the first time it was done.
+    INSERT INTO public.golf_practice_plan_line_done AS d
+        (plan_id, player_id, team_id, block_id, version)
+    VALUES (p_plan_id, v_player, v_team, p_block_id, v_version)
+    ON CONFLICT (plan_id, player_id, block_id)
+    DO UPDATE SET version = EXCLUDED.version
+    RETURNING d.done_at INTO v_at;
+    RETURN v_at;
+  END IF;
+  DELETE FROM public.golf_practice_plan_line_done d
+   WHERE d.plan_id = p_plan_id AND d.player_id = v_player
+     AND d.block_id = p_block_id;
+  RETURN NULL;
+END;
+$$;
+
+ALTER FUNCTION "public"."golf_practice_line_done_set"(uuid, text, boolean) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_practice_plan_scored_drills"(
+    p_plan uuid
+)
+RETURNS TABLE (
+    team_id uuid,
+    block_id text,
+    drill_id uuid,
+    name text,
+    score_format jsonb,
+    scoring jsonb
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT DISTINCT ON (b.ord, d.id)
+         v.team_id, b.value ->> 'id', d.id, d.name, d.score_format, d.scoring
+    FROM public.golf_practice_plan_versions v
+    CROSS JOIN LATERAL pg_catalog.jsonb_array_elements(
+        CASE WHEN pg_catalog.jsonb_typeof(v.body -> 'blocks') = 'array'
+             THEN v.body -> 'blocks' ELSE '[]'::jsonb END
+    ) WITH ORDINALITY AS b(value, ord)
+    CROSS JOIN LATERAL (
+      SELECT b.value -> 'drill' AS ref
+       WHERE b.value ->> 'kind' = 'team'
+      UNION ALL
+      SELECT s.value -> 'drill'
+        FROM pg_catalog.jsonb_array_elements(
+            CASE WHEN b.value ->> 'kind' = 'stations'
+                     AND pg_catalog.jsonb_typeof(b.value -> 'stations') = 'array'
+                 THEN b.value -> 'stations' ELSE '[]'::jsonb END
+        ) AS s(value)
+    ) r
+    JOIN public.golf_team_drills d
+      ON d.team_id = v.team_id
+     AND r.ref ->> 'src' = 'team'
+     AND d.id::text = r.ref ->> 'id'
+   WHERE v.plan_id = p_plan
+     AND v.is_live
+     AND d.score_format IS NOT NULL
+     AND (SELECT auth.uid()) IS NOT NULL
+     AND (
+       public.is_golf_team_coach(v.team_id)
+       OR (
+         public.is_golf_team_player(v.team_id)
+         AND (
+           (v.kind = 'event' AND EXISTS (
+              SELECT 1 FROM public.golf_events e
+               WHERE e.id = v.event_id
+                 AND COALESCE(e.status, '') <> 'cancelled'
+                 AND e.cancelled_at IS NULL))
+           OR (v.kind = 'makeup' AND EXISTS (
+              SELECT 1 FROM public.golf_players gp
+               WHERE gp.id = v.for_player_id
+                 AND gp.user_id = (SELECT auth.uid())))
+         )
+       )
+     )
+   ORDER BY b.ord, d.id;
+$$;
+
+ALTER FUNCTION "public"."golf_practice_plan_scored_drills"(uuid) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."golf_practice_drill_result_record"(
+    p_plan uuid,
+    p_block text,
+    p_drill uuid,
+    p_player uuid,
+    p_value integer
+)
+RETURNS uuid
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_uid uuid := (SELECT auth.uid());
+  v_team uuid;
+  v_format jsonb;
+  v_coach boolean;
+  v_version integer;
+  v_attempts integer;
+  v_prev uuid;
+  v_id uuid;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'practice_score_forbidden' USING ERRCODE = '42501';
+  END IF;
+  -- The access rules live in one place: the read players and coaches share.
+  SELECT s.team_id, s.score_format INTO v_team, v_format
+    FROM public.golf_practice_plan_scored_drills(p_plan) s
+   WHERE s.block_id = p_block AND s.drill_id = p_drill
+   LIMIT 1;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'practice_score_unavailable';
+  END IF;
+  v_coach := public.is_golf_team_coach(v_team);
+  IF NOT v_coach AND NOT EXISTS (
+    SELECT 1 FROM public.golf_players gp
+     WHERE gp.id = p_player AND gp.user_id = v_uid
+  ) THEN
+    RAISE EXCEPTION 'practice_score_forbidden' USING ERRCODE = '42501';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.golf_team_members m
+     WHERE m.team_id = v_team AND m.player_id = p_player
+       AND m.status = 'active'::public.team_member_status
+  ) THEN
+    RAISE EXCEPTION 'practice_score_player_not_on_team';
+  END IF;
+  SELECT v.version INTO v_version
+    FROM public.golf_practice_plan_versions v
+   WHERE v.plan_id = p_plan AND v.is_live;
+  IF v_format ->> 'type' = 'makes' THEN
+    v_attempts := (v_format ->> 'attempts')::integer;
+    IF p_value IS NULL OR p_value < 0 OR p_value > v_attempts THEN
+      RAISE EXCEPTION 'practice_score_value';
+    END IF;
+  ELSE
+    v_attempts := NULL;
+    IF p_value IS NULL OR p_value < -1000 OR p_value > 1000 THEN
+      RAISE EXCEPTION 'practice_score_value';
+    END IF;
+  END IF;
+  SELECT r.entered_by INTO v_prev
+    FROM public.golf_practice_drill_results r
+   WHERE r.plan_id = p_plan AND r.block_id = p_block
+     AND r.drill_id = p_drill AND r.player_id = p_player
+   FOR UPDATE;
+  -- A player never replaces a score their coach entered.
+  IF FOUND AND NOT v_coach AND v_prev <> v_uid THEN
+    RAISE EXCEPTION 'practice_score_coach_entered';
+  END IF;
+  INSERT INTO public.golf_practice_drill_results AS r
+      (team_id, plan_id, version, block_id, drill_id, player_id, format,
+       value, attempts, entered_by)
+  VALUES
+      (v_team, p_plan, v_version, p_block, p_drill, p_player,
+       v_format ->> 'type', p_value, v_attempts, v_uid)
+  ON CONFLICT (plan_id, block_id, drill_id, player_id) DO UPDATE
+     SET version = excluded.version,
+         format = excluded.format,
+         value = excluded.value,
+         attempts = excluded.attempts,
+         entered_by = excluded.entered_by,
+         entered_at = pg_catalog.now()
+  RETURNING r.id INTO v_id;
+  RETURN v_id;
+END;
+$$;
+
+ALTER FUNCTION "public"."golf_practice_drill_result_record"(uuid, text, uuid, uuid, integer) OWNER TO "postgres";

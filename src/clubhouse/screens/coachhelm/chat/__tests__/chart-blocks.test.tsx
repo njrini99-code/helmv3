@@ -12,7 +12,8 @@ describe('Ask chart blocks', () => {
     expect(container.querySelectorAll('circle.ch-aks-miss__dot')).toHaveLength(2);
     // The commonest direction is the one in the loss ink, and the four sides are named at the ring.
     expect(container.querySelectorAll('.ch-aks-miss__wedge.is-most')).toHaveLength(1);
-    expect([...container.querySelectorAll('.ch-aks-miss__side text')].map((t) => t.textContent)).toEqual(['Long', 'Short', 'Left', 'Right']);
+    // The four sides carry their counts beside their names; a corner's count sits just outside the ring on its bearing.
+    expect([...container.querySelectorAll('.ch-aks-miss__side text')].map((t) => t.textContent)).toEqual(['Long', 'Short 6', 'Left', 'Right 3']);
   });
   it('miss pattern is a named group whose wedge keys reach a screen reader, each the whole sector so a small share is still a target (SWP-05, SWP-08)', () => {
     const { container } = render(<MissPattern block={{ type: 'miss_pattern', total: 9, no_direction: 0, inside_15: 1, inside_25: 3, wedges: [{ direction: 'short', count: 6, avg_left_ft: 30 }, { direction: 'right', count: 1, avg_left_ft: 15 }] }} />);
@@ -31,7 +32,13 @@ describe('Ask chart blocks', () => {
     const rows = [...container.querySelectorAll('.ch-aks-dist__row')];
     expect(rows.map((r) => [r.querySelector('.ch-aks-dist__band')?.textContent, r.querySelector('.ch-aks-dist__val')?.textContent, r.querySelector('.ch-aks-rank__of')?.textContent?.trim()])).toEqual([
       ['3 to 6 ft', '75%', '20 putts'],
-      ['6 to 10 ft', '25%', '4 putts'],
+      ['6 to 10 ft', '25%', '4 putts, too few to read'],
+    ]);
+    // Each rate is a bar on 0 to 100%; one on fewer than five putts is drawn hollow and says so (CAPABILITIES D6).
+    const bars = [...container.querySelectorAll<HTMLElement>('.ch-aks-bar')];
+    expect(bars.map((b) => [b.style.getPropertyValue('--ch-bar-to'), b.hasAttribute('data-hollow')])).toEqual([
+      ['75%', false],
+      ['25%', true],
     ]);
     expect(rows.map((r) => r.querySelector('.ch-aks-dist__refs')?.textContent ?? null)).toEqual(['Season 68%', null]);
     expect(container.querySelector('.tick, [class*="track"]')).toBeNull();

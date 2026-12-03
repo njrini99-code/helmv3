@@ -339,3 +339,21 @@ describe('the reads start together and the teams are one read', () => {
     }
   });
 });
+
+describe('the team the coach is acting in (audit sweep 2026-12-02)', () => {
+  const world: World = { subject: 'ok', coachSettings: 'enabled', teams: ['t1', 't2'], team: { t1: 'enabled', t2: 'disabled' } };
+
+  it('without a team a coach is on when any staffed team is on, as before', async () => {
+    expect((await isCoachHelmEnabledForCoach('c1', fakeDb(world))).effectivelyEnabled).toBe(true);
+  });
+
+  it('with the team they are in, only that team’s switch counts', async () => {
+    const off = await isCoachHelmEnabledForCoach('c1', fakeDb(world), 't2');
+    expect(off).toMatchObject({ effectivelyEnabled: false, disabledBy: 'team' });
+    expect((await isCoachHelmEnabledForCoach('c1', fakeDb(world), 't1')).effectivelyEnabled).toBe(true);
+  });
+
+  it('a team the coach does not staff changes nothing', async () => {
+    expect((await isCoachHelmEnabledForCoach('c1', fakeDb(world), 'someone-elses')).effectivelyEnabled).toBe(true);
+  });
+});

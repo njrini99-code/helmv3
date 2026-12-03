@@ -141,7 +141,7 @@ describe('POST /api/log-error', () => {
     expect(adminEvent?.payload.source).toBe('client');
   });
 
-  it('tags a report from a Clubhouse page ui=clubhouse at the top level of both rows, and leaves others untagged', async () => {
+  it('tags a report from a Clubhouse page ui=clubhouse and from an admin page ui=bridge at the top level of both rows, and leaves others untagged', async () => {
     const run = async (body: Record<string, unknown>) => {
       mockAnonymousUser();
       const inserts: Array<{ table: string; payload: Record<string, unknown> }> = [];
@@ -169,11 +169,11 @@ describe('POST /api/log-error', () => {
     // chReport's own tag is kept.
     expect(await run({ message: 'x', context: { ui: 'clubhouse', surface: 'home.leaderboard' } }))
       .toEqual({ errorLogUi: 'clubhouse', adminUi: 'clubhouse' });
-    // A baseball page and a golf admin page are not Clubhouse.
+    // A baseball page is neither; a golf admin page is the Bridge's own (owner, 2026-12-01).
     expect(await run({ message: 'x', url: '/baseball/dashboard', context: { route: '/baseball/dashboard' } }))
       .toEqual({ errorLogUi: undefined, adminUi: undefined });
     expect(await run({ message: 'x', url: '/golf/admin/crm', context: { route: '/golf/admin/crm' } }))
-      .toEqual({ errorLogUi: undefined, adminUi: undefined });
+      .toEqual({ errorLogUi: 'bridge', adminUi: 'bridge' });
   });
 
   it('gives repeated client errors for the same route+message the same fingerprint', async () => {

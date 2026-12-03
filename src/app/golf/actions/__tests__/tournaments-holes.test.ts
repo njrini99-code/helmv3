@@ -136,7 +136,8 @@ describe('saveTournamentHole', () => {
     await expect(saveTournamentHole(base)).resolves.toMatchObject({ success: false, code: 'not_in_lineup' });
     state.field = [{ player_id: P1, role: 'lineup' }];
     state.official = '2026-11-13T00:00:00Z';
-    await expect(saveTournamentHole(base)).resolves.toMatchObject({ success: false, code: 'invalid' });
+    // Its own refusal since 20261202130000 (was 'invalid' with custom words).
+    await expect(saveTournamentHole(base)).resolves.toMatchObject({ success: false, code: 'official' });
     expect(state.calls).toEqual([]);
   });
 

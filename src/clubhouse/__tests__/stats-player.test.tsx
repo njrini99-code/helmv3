@@ -21,7 +21,7 @@ const createFocusArea = vi.hoisted(() => vi.fn());
 const answer = vi.hoisted(() => ({ accept: vi.fn(), decline: vi.fn() }));
 vi.mock('@/app/golf/actions/development', () => ({ createFocusArea, acceptFocusArea: answer.accept, declineFocusArea: answer.decline }));
 vi.mock('@/lib/auth/session', () => ({ getGolfSessionProfile: vi.fn() }));
-vi.mock('../routes/team', () => ({ resolveClubhouseTeam: vi.fn() }));
+vi.mock('../routes/team', () => ({ resolveClubhouseTeam: vi.fn(), resolveOwnStatsTeam: vi.fn(async () => null) }));
 vi.mock('../data/stats-team', () => ({ loadTeamStats: vi.fn() }));
 vi.mock('../data/stats-player', () => ({ loadPlayerProfile: vi.fn() }));
 // The loader tests below run the real loader (vi.importActual) on a fake Supabase and a fake shot-level read.

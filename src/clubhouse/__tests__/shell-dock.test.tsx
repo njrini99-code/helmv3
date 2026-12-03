@@ -1,14 +1,24 @@
 import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import './dialog-polyfill';
 
 vi.mock('../lib/haptics', () => ({ haptic: vi.fn() }));
 const phone = vi.hoisted(() => ({ on: true }));
 vi.mock('../lib/use-phone', () => ({ useChPhone: () => phone.on }));
+// The dock loads its discard question through next/dynamic, so the scorecard's styles stay off the first paint
+// (home-first-load-css.test.ts holds that). Here the dynamic component is the module itself.
+vi.mock('next/dynamic', async () => {
+  const { DiscardRoundModal } = await import('../shell/DiscardRoundModal');
+  return { default: () => DiscardRoundModal };
+});
 
 import { DockProvider, PhoneDock, ResumeRoundCard, resumeRoundLabel, ThumbDock } from '../shell/Dock';
 import { PhoneChromeProvider, usePhoneImmersive } from '../shell/phone-chrome';
 
 const ROUND = { id: '6f1c2a8e-4b5d-4c3e-9f7a-1b2c3d4e5f60', course: 'Oakmont CC', hole: 7 };
+/** The signed-in player's own round: the dock offers to discard it (CH-1823). */
+const OWN_ROUND = { ...ROUND, playerId: '0b7d3c1e-2a4f-4e6b-8c9d-5f1a2b3c4d5e' };
 const code = (c: string) => document.querySelector<HTMLElement>(`[data-ch-code="${c}"]`);
 
 function Immersive() {
@@ -94,6 +104,16 @@ describe('the phone dock (P001-C1)', () => {
     expect(resumeRoundLabel({ ...ROUND })).toBe('Oakmont CC · Hole 7');
     render(<ResumeRoundCard round={{ ...ROUND, toPar: 3 }} />);
     expect(code('CH-1822')!.textContent).toContain('Hole 7 · +3');
+  });
+
+  it('CH-1823: the X asks before it discards, and its question is not drawn until the X is touched', async () => {
+    const user = userEvent.setup();
+    render(<Harness round={OWN_ROUND} />);
+    expect(code('CH-1824')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Discard round, Oakmont CC · Hole 7' }));
+    const question = code('CH-11515');
+    expect(question).toHaveTextContent('Discard this round?');
+    expect(question).toHaveTextContent('Oakmont CC · Hole 7. This can’t be undone.');
   });
 });
 

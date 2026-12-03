@@ -179,7 +179,7 @@ is a second thing to keep true.
 **Team Operations** · active · criticality high · owner product
 
 - **Behaviour:** `memory/features/team-operations.md`
-- **Code:** `src/app/golf/(dashboard)/dashboard/team-hub/**`, `src/app/golf/(dashboard)/dashboard/practice/**`, `src/components/golf/documents/**`, `src/clubhouse/screens/home/**`, `src/clubhouse/screens/hub/**`, `src/clubhouse/screens/practice/**` … and 28 more in the registry
+- **Code:** `src/app/golf/(dashboard)/dashboard/team-hub/**`, `src/app/golf/(dashboard)/dashboard/practice/**`, `src/components/golf/documents/**`, `src/clubhouse/screens/home/**`, `src/clubhouse/screens/hub/**`, `src/clubhouse/screens/practice/**` … and 31 more in the registry
 - **Telemetry:** `task_management` (golfhelm, med), `documents` (golfhelm, low), `travel` (golfhelm, low), `coach_dashboard` (golfhelm, high), `practice_plans` (golfhelm, med)
 - **Incidents:** none recorded
 - **Repair units:** none in the queue
@@ -311,7 +311,7 @@ is a second thing to keep true.
 **Outbound Customer Email (kill switch)** · active · criticality high · owner founder
 
 - **Behaviour:** `memory/features/email_outbound.md`
-- **Code:** `src/app/api/cron/v3/weekly-coach-email/**`, `src/app/lifting/actions/invites.ts`, `src/lib/notifications/email.ts`, `src/lib/auth/send-password-reset.ts`, `src/lib/coachhelm/v3/foundation/email.ts`, `src/lib/email/**` … and 4 more in the registry
+- **Code:** `src/app/api/cron/v3/weekly-coach-email/**`, `src/app/lifting/actions/invites.ts`, `src/clubhouse/data/suggestion.ts`, `src/lib/notifications/email.ts`, `src/lib/auth/send-password-reset.ts`, `src/lib/coachhelm/v3/foundation/email.ts` … and 6 more in the registry
 - **Telemetry:** none. The gate itself is not wrapped/feature-tagged. It writes its own admin_events row (event_type email.suppressed) directly via src/lib/admin-logger.ts, not through the Bridge withFeature path.
 - **Incidents:** none recorded
 - **Repair units:** none in the queue
