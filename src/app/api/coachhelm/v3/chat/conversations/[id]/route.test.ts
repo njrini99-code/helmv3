@@ -111,6 +111,16 @@ vi.mock('@/lib/server-error-logger', () => ({
   logServerError: vi.fn().mockResolvedValue(undefined),
 }));
 
+// The gate for the acting team (the same one the stream route runs) and the acting team itself.
+const gate = vi.hoisted(() => ({ on: true, team: 'team-1' as string | null, calls: [] as unknown[][] }));
+vi.mock('@/lib/coachhelm/v2/gate', () => ({
+  isCoachHelmEnabledForCoach: vi.fn(async (...args: unknown[]) => {
+    gate.calls.push(args);
+    return { effectivelyEnabled: gate.on };
+  }),
+}));
+vi.mock('@/lib/golf/resolve-team-server', () => ({ resolveCoachTeamIdWithCookie: vi.fn(async () => gate.team) }));
+
 import { DELETE, GET, PATCH } from './route';
 
 const CONV = '00000000-0000-4000-8000-0000000000c1';
@@ -306,5 +316,39 @@ describe('PATCH and DELETE /conversations/[id]: rename, delete and Undo for the 
     expect((await PATCH(patchReq({ title: 'x' }), params(CONV))).status).toBe(401);
     supabaseFixture = makeSupabase({ golf_coaches: [], golf_coachhelm_chat_conversations: [conversation()], golf_coachhelm_chat_messages: [] });
     expect((await DELETE(new Request('http://localhost/x', { method: 'DELETE' }), params(CONV))).status).toBe(403);
+  });
+});
+
+describe('conversations/[id] is behind the CoachHelm gate for the acting team (audit sweep 2026-12-02)', () => {
+  const seeded = () =>
+    makeSupabase({
+      golf_coaches: [{ id: 'coach-1', user_id: 'user-1', organization_id: 'org-1' }],
+      golf_coachhelm_chat_conversations: [conversation()],
+      golf_coachhelm_chat_messages: [],
+    });
+
+  it('GET, PATCH and DELETE answer 403 off when the team has CoachHelm off, and read or write nothing', async () => {
+    supabaseFixture = seeded();
+    gate.on = false;
+    gate.calls = [];
+    try {
+      const res = [
+        await GET(new Request(`http://localhost/x/${CONV}`), params(CONV)),
+        await PATCH(patchReq({ title: 'New name' }), params(CONV)),
+        await DELETE(new Request('http://localhost/x', { method: 'DELETE' }), params(CONV)),
+      ];
+      expect(res.map((r) => r.status)).toEqual([403, 403, 403]);
+      expect((await res[0]!.json()).kind).toBe('off');
+      expect(supabaseFixture.calls).toEqual([]);
+      expect(gate.calls.every((c) => c[0] === 'coach-1' && c[2] === 'team-1')).toBe(true);
+    } finally {
+      gate.on = true;
+    }
+  });
+
+  it('with the gate on the coach reaches their chat as before', async () => {
+    supabaseFixture = seeded();
+    const res = await GET(new Request(`http://localhost/x/${CONV}`), params(CONV));
+    expect(res.status).toBe(200);
   });
 });

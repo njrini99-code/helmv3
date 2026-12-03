@@ -18,6 +18,8 @@ import { createClient } from '@/lib/supabase/server';
 import { logServerError } from '@/lib/server-error-logger';
 import { getConversation, listMessagesPage, MESSAGE_PAGE_DEFAULT, MESSAGE_PAGE_MAX, patchConversation } from '@/lib/coachhelm/v3/chat/persistence';
 import { describeError } from '@/lib/utils/describe-error';
+import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/v2/gate';
+import { resolveCoachTeamIdWithCookie } from '@/lib/golf/resolve-team-server';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -34,13 +36,21 @@ const PatchBody = z
 
 const UuidParam = z.string().uuid();
 
+/**
+ * The signed-in coach, for the team they are acting in, when CoachHelm is on for that team: the same gate the stream route runs, so a coach
+ * whose team has switched CoachHelm off cannot read, rename, restore or delete its chats from here either. The gate fails closed.
+ */
 async function coachOf(supabase: Awaited<ReturnType<typeof createClient>>): Promise<{ coach_id: string } | NextResponse> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized', kind: 'signed_out' }, { status: 401 });
-  const { data: coach } = await supabase.from('golf_coaches').select('id').eq('user_id', user.id).maybeSingle();
+  const { data: coach } = await supabase.from('golf_coaches').select('id, organization_id').eq('user_id', user.id).maybeSingle();
   if (!coach) return NextResponse.json({ error: 'Not a coach', kind: 'off' }, { status: 403 });
+  const teamId = await resolveCoachTeamIdWithCookie(supabase, coach.organization_id, coach.id);
+  if (!teamId) return NextResponse.json({ error: 'No active team for this coach', kind: 'gone' }, { status: 404 });
+  const gate = await isCoachHelmEnabledForCoach(coach.id, undefined, teamId);
+  if (!gate.effectivelyEnabled) return NextResponse.json({ error: 'CoachHelm is off for your team.', kind: 'off' }, { status: 403 });
   return { coach_id: coach.id };
 }
 
