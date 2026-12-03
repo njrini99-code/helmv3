@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, Flag, Plus, ScrollText, Trash2, TriangleAlert } from 'lucide-react';
 import { countsTowardAverage, type ChLibraryRound, type ChRoundsLibrary, type ChUnfinishedRound } from '../../data/rounds-shape';
@@ -28,6 +28,8 @@ import { EmptyState } from '../../ui/States';
 import { Tooltip } from '../../ui/Tooltip';
 import { monthLabel, MonthSpark, RoundRow, SeasonCard, shortDay, UnfinishedCard } from './parts';
 import { noteOpenedFromLibrary } from './return-state';
+import { COUNTED_ROLL_DELAY_MS, useCountedRise, useNewCounted } from './counted-rise';
+import { DigitRoll } from '../../ui/DigitRoll';
 import { ShowEarlier, useRoundWindow } from './round-window';
 import { LIVE_ROUNDS_WRITES, type ChRoundsWrites } from './writes';
 import { pluralWord } from '../../lib/plural';
@@ -145,6 +147,14 @@ export function RoundsLibrary({
   const win = useRoundWindow<ChLibraryRound, (typeof groups)[number]>(groups, group === 'month');
   const newHref = roundsLinks.newRound();
   const counted = data.season.rounds;
+  // MO-3: a counted round new since this device's last view rises into its month, then the season's figures roll. The
+  // counted rounds are the season card's (18 holes, counted, not practice); a list that didn't load is not compared.
+  const countedIds = useMemo(() => (data.rounds.error ? null : list.filter((r) => r.holes === 18 && r.countable !== false && countsTowardAverage(r)).map((r) => r.id)), [data.rounds.error, list]);
+  const risen = useNewCounted(playerId, countedIds);
+  const rootRef = useRef<HTMLElement>(null);
+  useCountedRise(rootRef, risen);
+  const seenKey = `rounds-season:${playerId}`;
+  const rollDelay = risen.size > 0 ? COUNTED_ROLL_DELAY_MS : 0;
 
   // The card leaves on success wherever the call came from, the toast's Retry included.
   const discardRound = async (r: ChUnfinishedRound) => {
@@ -205,11 +215,19 @@ export function RoundsLibrary({
   const sharing = useRoundSharing(current && current.type !== 'tournament' ? { roundId: current.id, type: current.type ?? 'practice', ports: sharePorts } : undefined);
 
   return (
-    <main className={'ch-rd' + (phone ? ' is-phone' : '')} aria-labelledby="ch-rd-title" aria-busy={refreshing || undefined} data-canopy={phone ? undefined : ''}>
+    <main ref={rootRef} className={'ch-rd' + (phone ? ' is-phone' : '')} aria-labelledby="ch-rd-title" aria-busy={refreshing || undefined} data-canopy={phone ? undefined : ''}>
       {phone && <PhoneTop start heading={false} title="Rounds" />}
       <header className="ch-rd-h" data-canopy-head={phone ? undefined : 'tight'}>
         <div>
-          <span className="ch-rd-k ch-num">{counted ? `Since August 1 · ${counted} counted ${pluralWord(counted, 'round')}` : 'Since August 1'}</span>
+          <span className="ch-rd-k ch-num">
+            {counted ? (
+              <>
+                Since August 1 · <DigitRoll value={counted} persistKey={`${seenKey}:counted`} delay={rollDelay} /> counted {pluralWord(counted, 'round')}
+              </>
+            ) : (
+              'Since August 1'
+            )}
+          </span>
           {/* CH-11410: a refresh with the page on screen keeps it and says it is updating (a Try again is the usual cause). */}
           <span className="ch-rd-upd" role="status" data-ch-code={refreshing ? 'CH-11410' : undefined}>
             {refreshing ? 'Updating…' : ''}
@@ -269,7 +287,7 @@ export function RoundsLibrary({
               <InlineNotice code="CH-11201" title="Your rounds didn’t load" body="Nothing is lost. Your posted rounds are still saved; try again in a moment." onRetry={refresh} retrying={refreshing} />
             ) : (
               <SectionBoundary surface="rounds.season" label="Season scoring" code="CH-11203">
-                <SeasonCard season={data.season} phone={phone} />
+                <SeasonCard season={data.season} phone={phone} seenKey={seenKey} rollDelay={rollDelay} />
               </SectionBoundary>
             )}
           </div>

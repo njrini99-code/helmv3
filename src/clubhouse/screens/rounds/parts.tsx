@@ -11,6 +11,7 @@ import { CH_DUR_MS, CH_EASE_IOS_CSS, CH_EASE_OUT } from '../../lib/motion';
 import { useChMotionMode } from '../../lib/reduced-motion';
 import { InlineNotice } from '../../ui/Notices';
 import { withPointSpan } from '../../ui/point-span';
+import { DigitRoll } from '../../ui/DigitRoll';
 import type { ContextMenuBind } from '../../ui/ContextMenu';
 import { Icon } from '../../ui/Icon';
 import { Tooltip } from '../../ui/Tooltip';
@@ -547,7 +548,13 @@ function SeasonFigures({ season, phone = false }: { season: ChRoundsSeason; phon
   );
 }
 
-export function SeasonCard({ season, phone = false }: { season: ChRoundsSeason; phone?: boolean }) {
+/**
+ * `seenKey` (MO-3, owner pick 2026-12-03): the season's scoring average and its score to par are named figures, so on the
+ * first view after a counted round they roll their changed digits from what this device last showed (DigitRoll,
+ * persisted per person), `rollDelay` after the page lands (once the new round has risen into its month). A round that
+ * doesn't count changes neither figure, so nothing here moves for it. Without a key the figures are drawn still.
+ */
+export function SeasonCard({ season, phone = false, seenKey, rollDelay = 0 }: { season: ChRoundsSeason; phone?: boolean; seenKey?: string; rollDelay?: number }) {
   if (!season.rounds) {
     return (
       <section className="ch-rd-season is-empty" aria-labelledby="ch-rd-season-k" data-ch-code="CH-11302">
@@ -568,8 +575,10 @@ export function SeasonCard({ season, phone = false }: { season: ChRoundsSeason; 
             Season scoring
           </span>
           <div className="ch-rd-season__big">
-            <b className="ch-num">{withPointSpan(formatFixed(season.avg, 1))}</b>
-            <em>avg · {formatToPar(season.toPar, 1)} to par</em>
+            <b className="ch-num">{seenKey ? <DigitRoll value={formatFixed(season.avg, 1)} point persistKey={`${seenKey}:avg`} delay={rollDelay} /> : withPointSpan(formatFixed(season.avg, 1))}</b>
+            <em>
+              avg · {seenKey ? <DigitRoll value={formatToPar(season.toPar, 1)} persistKey={`${seenKey}:to-par`} delay={rollDelay} /> : formatToPar(season.toPar, 1)} to par
+            </em>
           </div>
         </div>
         <SeasonFigures season={season} phone={phone} />
@@ -738,6 +747,7 @@ export function RoundRow({ r, href, onOpen, bind, 'data-ctl': ctl }: { 'data-ctl
     // total 75". The static card keeps its summary label: a group is not a control.
     <Link data-ctl={ctl ?? 'CTL-P011-093'}
       href={href}
+      data-round-id={r.id}
       className={'ch-rd-sc' + (under ? ' is-under' : '')}
       {...bind}
       {...press(href)}
@@ -751,7 +761,7 @@ export function RoundRow({ r, href, onOpen, bind, 'data-ctl': ctl }: { 'data-ctl
       <Icon icon={ChevronRight} size={16} className="ch-rd-sc__go" />
     </Link>
   ) : (
-    <div className={'ch-rd-sc is-static' + (under ? ' is-under' : '')} role="group" aria-label={label}>
+    <div className={'ch-rd-sc is-static' + (under ? ' is-under' : '')} data-round-id={r.id} role="group" aria-label={label}>
       {body}
     </div>
   );
