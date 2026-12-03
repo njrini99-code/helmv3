@@ -611,6 +611,14 @@
 }
 
 /* A posted round with no score at all is said, not hidden (CH-11315) */
+/* What follows the unfinished rounds, in one box so it can slide up as a unit when the "more" section leaves (motion audit
+   2026-12-03, round 2): it keeps the page's own column and gap, whatever the layout sets them to. */
+.ch-rd-below {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-width: 0;
+}
 .ch-rd-unscored {
   margin: 0;
   font: var(--ch-type-footnote);

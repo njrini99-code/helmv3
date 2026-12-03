@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, Flag, Plus, ScrollText, Trash2, TriangleAlert } from 'lucide-react';
 import { countsTowardAverage, type ChLibraryRound, type ChRoundsLibrary, type ChUnfinishedRound } from '../../data/rounds-shape';
 import { formatFixed } from '../../lib/format';
 import { haptic } from '../../lib/haptics';
 import { normalise, useAction } from '../../lib/use-action';
+import { useChMotionMode } from '../../lib/reduced-motion';
 import { useChSessionState } from '../../lib/session-state';
 import { useLastGood } from '../../lib/use-last-good';
 import { useChPhone } from '../../lib/use-phone';
@@ -198,6 +199,15 @@ export function RoundsLibrary({
   const unscored = data.rounds.error ? 0 : (data.rounds.unscored ?? 0);
   const nothing = !data.rounds.error && list.length === 0 && unscored === 0 && unfinished.length === 0 && !data.unfinished.error;
   const [current, ...more] = unfinished;
+  const motion = useChMotionMode();
+  // The hero's round changed under us (its round was discarded and the next moved up, or a refresh): the row that left "more"
+  // moved, it did not go, so that render cuts instead of playing a leave beside the same round in the hero.
+  const heroShown = useRef(current?.id);
+  const promoted = heroShown.current !== current?.id;
+  useEffect(() => {
+    heroShown.current = current?.id;
+  });
+  const below = (!data.rounds.error && list.length > 0) || unscored > 0;
   // The share chip (CH-16631) reads the round's level in the browser after the page is up, so it adds nothing to the page's reads.
   const sharing = useRoundSharing(current && current.type !== 'tournament' ? { roundId: current.id, type: current.type ?? 'practice', ports: sharePorts } : undefined);
 
@@ -270,108 +280,118 @@ export function RoundsLibrary({
             )}
           </div>
 
-          {more.length > 0 && (
-            <section className="ch-rd-more" aria-labelledby="ch-rd-more-h">
-              <h2 id="ch-rd-more-h">
-                {more.length} more unfinished {pluralWord(more.length, 'round')}
-              </h2>
-              <ul>
-                {/* A discarded round leaves in place (ui/ListPresence, Lane 4's remove): it fades and shrinks to .96 over the quick beat
-                    on ease-out, and the rounds below close the gap over the base beat on the iOS curve (motion audit 2026-12-03). */}
-                <ListPresence>
-                  {more.map((r) => {
-                    const href = roundsLinks.continueRound(r.id);
-                    return (
-                      <PresenceRow as="li" key={r.id} {...ctx.bind(r)}>
-                        <span>
-                          <b>{r.course}</b>
-                          <em className="ch-num">
-                            {shortDay(r.date)} · {r.played.length ? `through ${r.played.length}` : r.holesError ? 'scores didn’t load' : 'not started'}
-                            {r.submitUnchecked ? ' · couldn’t check if posted' : ''}
-                          </em>
-                        </span>
-                        <Tooltip>
-                          <button data-ctl="CTL-P011-052" type="button" className="ch-rd-more__discard" onClick={() => askDiscard(r)} aria-label={`Discard the round at ${r.course}`}>
-                            <Icon icon={Trash2} size={14} />
-                          </button>
-                        </Tooltip>
-                        {href && (
-                          <Link data-ctl="CTL-P011-053" prefetch={false} href={href} className="ch-rd-more__go" onClick={() => haptic('press')}>
-                            {r.readyToSubmit ? 'Post' : 'Continue'}
-                          </Link>
-                        )}
-                      </PresenceRow>
-                    );
-                  })}
-                </ListPresence>
-              </ul>
-            </section>
-          )}
-
-          {!data.rounds.error && list.length > 0 && (
-            <SectionBoundary surface="rounds.book" label="Your rounds" code="CH-11203">
-              {/* B11: on desktop, Up and Down walk the rounds that open (their links), Home and End go to the ends; one Tab stop. */}
-              {!phone && <RovingRows selector=".ch-rd-book a.ch-rd-sc" within=".ch-rd" />}
-              <div className="ch-rd-tools">
-                <SearchField value={q} onChange={setQ} placeholder={phone ? 'Search…' : 'Search course…'} label="Search rounds by course" />
-                <Segmented redraws
-                  label="Group rounds"
-                  size="sm"
-                  value={group}
-                  onChange={setGroup}
-                  options={[
-                    { value: 'month', label: 'By month' },
-                    { value: 'course', label: 'By course' },
-                  ]}
-                />
-                {shown.length > 0 && <ExportRounds rounds={shown} team={false} name={['rounds']} read={readHoles} icon={phone} />}
-              </div>
-              {groups.length === 0 ? (
-                <EmptyState code="CH-11303" kind="filtered" compact title={`No rounds at “${q.trim()}”`} body="Check the spelling, or search part of the course name." />
-              ) : (
-                win.shown.map(({ group: g, rows }) => {
-                  // The rounds the season card reads, 18 holes, counted and not practice: a round marked "Not counted" became a group's low.
-                  const full = g.rounds.filter((r) => r.holes === 18 && r.countable !== false && countsTowardAverage(r));
-                  return (
-                    <section key={g.href ?? g.key} className="ch-rd-grp" aria-label={g.key}>
-                      <GroupHead data-ctl="CTL-P011-054" href={g.href ?? null} name={g.key}>
-                        <h2>{g.key}</h2>
-                        <span className="ch-rd-grp__rule" />
-                        <MonthSpark rounds={g.rounds} />
-                        <span className="ch-num">
-                          {g.rounds.length} {pluralWord(g.rounds.length, 'round')}
-                        </span>
-                        {full.length > 0 && (
-                          <span className="ch-num">
-                            avg <b>{formatFixed(full.reduce((a, r) => a + r.score, 0) / full.length, 1)}</b>
+          {/* The rest of the page is one presence list (motion audit 2026-12-03, round 2): when the last of the "more" rounds is
+              discarded, its section leaves the way a row does (it fades and shrinks to .96 over the quick beat, ease-out) and what
+              is below slides up into its room on transform (the base beat, iOS curve): one choreography, never a second beat.
+              First paint never moves; Reduce Motion and Animations off remove it at once; a round moving up into the hero card is
+              a move, not a leave, so that render swaps at once too. */}
+          <ListPresence cut={motion !== 'full' || promoted}>
+            {more.length > 0 && (
+              <PresenceRow as="section" key="more" className="ch-rd-more" aria-labelledby="ch-rd-more-h">
+                <h2 id="ch-rd-more-h">
+                  {more.length} more unfinished {pluralWord(more.length, 'round')}
+                </h2>
+                <ul>
+                  {/* A discarded round leaves in place (ui/ListPresence, Lane 4's remove): it fades and shrinks to .96 over the quick beat
+                      on ease-out, and the rounds below close the gap over the base beat on the iOS curve (motion audit 2026-12-03). */}
+                  <ListPresence cut={promoted}>
+                    {more.map((r) => {
+                      const href = roundsLinks.continueRound(r.id);
+                      return (
+                        <PresenceRow as="li" key={r.id} {...ctx.bind(r)}>
+                          <span>
+                            <b>{r.course}</b>
+                            <em className="ch-num">
+                              {shortDay(r.date)} · {r.played.length ? `through ${r.played.length}` : r.holesError ? 'scores didn’t load' : 'not started'}
+                              {r.submitUnchecked ? ' · couldn’t check if posted' : ''}
+                            </em>
                           </span>
-                        )}
-                        {/* D2: like the average, the low is an 18-hole figure; a nine-hole 38 is not a month's low. */}
-                        {full.length > 0 && (
-                          <span className="ch-num">
-                            low <b>{Math.min(...full.map((r) => r.score))}</b>
-                          </span>
-                        )}
-                      </GroupHead>
-                      <div className="ch-rd-book">
-                        {rows.map((r) => (
-                          <RoundRow data-ctl="CTL-P011-055" key={r.id} r={r} href={roundsLinks.review(r.id)} onOpen={() => noteOpenedFromLibrary(r.id)} bind={postedCtx.bind(r)} />
-                        ))}
-                      </div>
-                    </section>
-                  );
-                })
+                          <Tooltip>
+                            <button data-ctl="CTL-P011-052" type="button" className="ch-rd-more__discard" onClick={() => askDiscard(r)} aria-label={`Discard the round at ${r.course}`}>
+                              <Icon icon={Trash2} size={14} />
+                            </button>
+                          </Tooltip>
+                          {href && (
+                            <Link data-ctl="CTL-P011-053" prefetch={false} href={href} className="ch-rd-more__go" onClick={() => haptic('press')}>
+                              {r.readyToSubmit ? 'Post' : 'Continue'}
+                            </Link>
+                          )}
+                        </PresenceRow>
+                      );
+                    })}
+                  </ListPresence>
+                </ul>
+              </PresenceRow>
+            )}
+            {below && (
+              <PresenceRow as="div" key="below" className="ch-rd-below">
+              {!data.rounds.error && list.length > 0 && (
+                <SectionBoundary surface="rounds.book" label="Your rounds" code="CH-11203">
+                  {/* B11: on desktop, Up and Down walk the rounds that open (their links), Home and End go to the ends; one Tab stop. */}
+                  {!phone && <RovingRows selector=".ch-rd-book a.ch-rd-sc" within=".ch-rd" />}
+                  <div className="ch-rd-tools">
+                    <SearchField value={q} onChange={setQ} placeholder={phone ? 'Search…' : 'Search course…'} label="Search rounds by course" />
+                    <Segmented redraws
+                      label="Group rounds"
+                      size="sm"
+                      value={group}
+                      onChange={setGroup}
+                      options={[
+                        { value: 'month', label: 'By month' },
+                        { value: 'course', label: 'By course' },
+                      ]}
+                    />
+                    {shown.length > 0 && <ExportRounds rounds={shown} team={false} name={['rounds']} read={readHoles} icon={phone} />}
+                  </div>
+                  {groups.length === 0 ? (
+                    <EmptyState code="CH-11303" kind="filtered" compact title={`No rounds at “${q.trim()}”`} body="Check the spelling, or search part of the course name." />
+                  ) : (
+                    win.shown.map(({ group: g, rows }) => {
+                      // The rounds the season card reads, 18 holes, counted and not practice: a round marked "Not counted" became a group's low.
+                      const full = g.rounds.filter((r) => r.holes === 18 && r.countable !== false && countsTowardAverage(r));
+                      return (
+                        <section key={g.href ?? g.key} className="ch-rd-grp" aria-label={g.key}>
+                          <GroupHead data-ctl="CTL-P011-054" href={g.href ?? null} name={g.key}>
+                            <h2>{g.key}</h2>
+                            <span className="ch-rd-grp__rule" />
+                            <MonthSpark rounds={g.rounds} />
+                            <span className="ch-num">
+                              {g.rounds.length} {pluralWord(g.rounds.length, 'round')}
+                            </span>
+                            {full.length > 0 && (
+                              <span className="ch-num">
+                                avg <b>{formatFixed(full.reduce((a, r) => a + r.score, 0) / full.length, 1)}</b>
+                              </span>
+                            )}
+                            {/* D2: like the average, the low is an 18-hole figure; a nine-hole 38 is not a month's low. */}
+                            {full.length > 0 && (
+                              <span className="ch-num">
+                                low <b>{Math.min(...full.map((r) => r.score))}</b>
+                              </span>
+                            )}
+                          </GroupHead>
+                          <div className="ch-rd-book">
+                            {rows.map((r) => (
+                              <RoundRow data-ctl="CTL-P011-055" key={r.id} r={r} href={roundsLinks.review(r.id)} onOpen={() => noteOpenedFromLibrary(r.id)} bind={postedCtx.bind(r)} />
+                            ))}
+                          </div>
+                        </section>
+                      );
+                    })
+                  )}
+                  {groups.length > 0 && <ShowEarlier className="ch-rd-earlier-more" hidden={win.hidden} onMore={win.more} />}
+                </SectionBoundary>
               )}
-              {groups.length > 0 && <ShowEarlier className="ch-rd-earlier-more" hidden={win.hidden} onMore={win.more} />}
-            </SectionBoundary>
-          )}
 
-          {/* CH-11315: a posted round with no score at all can't be a row; it is said, not left out silently. */}
-          {unscored > 0 && (
-            <p className="ch-rd-unscored" data-ch-code="CH-11315">
-              {unscored === 1 ? '1 posted round has no score recorded, so it isn’t listed here.' : `${unscored} posted rounds have no score recorded, so they aren’t listed here.`}
-            </p>
-          )}
+              {/* CH-11315: a posted round with no score at all can't be a row; it is said, not left out silently. */}
+              {unscored > 0 && (
+                <p className="ch-rd-unscored" data-ch-code="CH-11315">
+                  {unscored === 1 ? '1 posted round has no score recorded, so it isn’t listed here.' : `${unscored} posted rounds have no score recorded, so they aren’t listed here.`}
+                </p>
+              )}
+              </PresenceRow>
+            )}
+          </ListPresence>
         </>
       )}
 

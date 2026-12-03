@@ -1,5 +1,5 @@
 import { LazyMotion, domAnimation } from 'motion/react';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -80,6 +80,82 @@ describe('Rounds: a discarded round leaves in place', () => {
     const { first } = await discardFirst();
     await waitFor(() => expect(rows()).toHaveLength(1));
     expect(first.isConnected).toBe(false);
+  });
+});
+
+/** Rounds with one round in the hero and exactly one more: discarding that one is the "more" section's last row. */
+const ONE_MORE = { ...PREVIEW_ROUNDS_MANY, unfinished: { ...PREVIEW_ROUNDS_MANY.unfinished, list: PREVIEW_ROUNDS_MANY.unfinished.list.slice(0, 2) } };
+const oneMore = (
+  <LazyMotion features={domAnimation}>
+    <ToastProvider>
+      <div className="ch-root" data-ui="clubhouse">
+        <RoundsLibrary data={ONE_MORE} playerId="p1" writes={{ discard }} />
+      </div>
+    </ToastProvider>
+  </LazyMotion>
+);
+const section = () => document.querySelector<HTMLElement>('section.ch-rd-more');
+const reduceMotion = () =>
+  vi.mocked(window.matchMedia).mockImplementation(
+    (query: string) => ({ matches: query.includes('reduce') || query.includes('hover: hover'), media: query, onchange: null, addListener: vi.fn(), removeListener: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn() }) as unknown as MediaQueryList,
+  );
+
+async function discardLastMore() {
+  const user = userEvent.setup();
+  render(oneMore);
+  expect(rows()).toHaveLength(1);
+  const was = section()!;
+  await user.click(rows()[0]!.querySelector<HTMLButtonElement>('.ch-rd-more__discard')!);
+  await user.click(await screen.findByRole('button', { name: 'Discard round' }));
+  await waitFor(() => expect(discard).toHaveBeenCalledTimes(1));
+  return was;
+}
+
+describe('Rounds: discarding the last of the "more" rounds takes its section out with motion (round 2)', () => {
+  it('first paint is still: the section and what follows carry no list styling', () => {
+    render(oneMore);
+    for (const el of [section()!, document.querySelector<HTMLElement>('.ch-rd-below')!]) {
+      expect(el.style.opacity).toBe('');
+      expect(el.style.transform).toBe('');
+      expect(el.hasAttribute('data-leaving')).toBe(false);
+    }
+  });
+
+  it('the section leaves through presence: still mounted, marked leaving and hidden, its last row inside it; then it unmounts', async () => {
+    const was = await discardLastMore();
+    await waitFor(() => expect(was.hasAttribute('data-leaving')).toBe(true));
+    expect(was.isConnected).toBe(true);
+    expect(was.getAttribute('aria-hidden')).toBe('true');
+    expect(was.querySelectorAll('li')).toHaveLength(1);
+    // What follows is the same element throughout (it slides up into the room; it is not remounted).
+    const below = document.querySelector('.ch-rd-below');
+    await waitFor(() => expect(section()).toBeNull(), { timeout: 3000 });
+    expect(document.querySelector('.ch-rd-below')).toBe(below);
+  });
+
+  it('under Reduce Motion the section is removed at once, with no leave', async () => {
+    reduceMotion();
+    const was = await discardLastMore();
+    await waitFor(() => expect(was.isConnected).toBe(false), { timeout: 120 });
+  });
+
+  it('with Animations off the section is removed at once', async () => {
+    prefs.showAnimations = false;
+    const was = await discardLastMore();
+    await waitFor(() => expect(was.isConnected).toBe(false), { timeout: 120 });
+  });
+
+  it('discarding the hero round moves the next one up: the section goes at once, never leaving beside the same round in the hero', async () => {
+    const user = userEvent.setup();
+    render(oneMore);
+    const moving = rows()[0]!.querySelector('b')!.textContent!;
+    const was = section()!;
+    fireEvent.contextMenu(document.querySelector('.ch-rd-unf')!, { clientX: 300, clientY: 300 });
+    await user.click(screen.getByRole('menuitem', { name: 'Discard round' }));
+    await user.click(await screen.findByRole('button', { name: 'Discard round' }));
+    await waitFor(() => expect(discard).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(was.isConnected).toBe(false), { timeout: 120 });
+    expect(document.querySelector('.ch-rd-unf')!.textContent).toContain(moving);
   });
 });
 
