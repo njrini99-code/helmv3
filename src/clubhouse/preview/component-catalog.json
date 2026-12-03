@@ -2735,6 +2735,18 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/coachhelm/chat/EarlierMessages.tsx",
+      "group": "screens",
+      "exports": [
+        "EarlierMessages"
+      ],
+      "styles": [
+        "src/clubhouse/styles/coachhelm-ask.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/coachhelm/chat/Evidence.tsx",
       "group": "screens",
       "exports": [
@@ -2884,6 +2896,16 @@
       "styles": [
         "src/clubhouse/styles/coachhelm-ask-cards.css"
       ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/screens/coachhelm/chat/cards/NoteChip.tsx",
+      "group": "screens",
+      "exports": [
+        "NoteChip"
+      ],
+      "styles": [],
       "examples": [],
       "fixture": "Contextual module"
     },
@@ -3671,7 +3693,8 @@
       "group": "screens",
       "exports": [
         "HolePlan",
-        "RuledTrend"
+        "RuledTrend",
+        "ValueBar"
       ],
       "styles": [
         "src/clubhouse/styles/base.css",
@@ -12211,6 +12234,31 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/tournaments/round-actions.tsx",
+      "group": "screens",
+      "exports": [
+        "FieldSheet",
+        "OfficialKey",
+        "ReasonSheet",
+        "SwapSheet"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/controls.css",
+        "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice-followup.css",
+        "src/clubhouse/styles/practice.css",
+        "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/recruiting.css",
+        "src/clubhouse/styles/roster.css",
+        "src/clubhouse/styles/rounds.css",
+        "src/clubhouse/styles/settings.css",
+        "src/clubhouse/styles/stats.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/tournaments/track-actions.tsx",
       "group": "screens",
       "exports": [
@@ -12279,6 +12327,16 @@
       "styles": [
         "src/clubhouse/styles/shell.css"
       ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/shell/AliasSkeleton.tsx",
+      "group": "shell",
+      "exports": [
+        "AliasSkeleton"
+      ],
+      "styles": [],
       "examples": [],
       "fixture": "Contextual module"
     },
@@ -12514,6 +12572,16 @@
       "group": "shell",
       "exports": [
         "DeepLinks"
+      ],
+      "styles": [],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/shell/DiscardRoundModal.tsx",
+      "group": "shell",
+      "exports": [
+        "DiscardRoundModal"
       ],
       "styles": [],
       "examples": [],
@@ -16688,7 +16756,10 @@
         "ch-akc-missed",
         "ch-akc-more",
         "ch-akc-noted",
+        "ch-akc-noted__line",
+        "ch-akc-noted__text",
         "ch-akc-noted__tx",
+        "ch-akc-noted__undo",
         "ch-akc-notice",
         "ch-akc-people",
         "ch-akc-people__all",
@@ -16896,6 +16967,9 @@
         "ch-aks",
         "ch-aks-applink",
         "ch-aks-ask",
+        "ch-aks-bar",
+        "ch-aks-bar__axis",
+        "ch-aks-bar__fill",
         "ch-aks-board",
         "ch-aks-board__cut",
         "ch-aks-board__head",
@@ -16977,9 +17051,12 @@
         "ch-aks-link",
         "ch-aks-link__tx",
         "ch-aks-miss",
+        "ch-aks-miss__count",
         "ch-aks-miss__dot",
         "ch-aks-miss__hit",
         "ch-aks-miss__key",
+        "ch-aks-miss__key-dot",
+        "ch-aks-miss__n",
         "ch-aks-miss__pin",
         "ch-aks-miss__ring",
         "ch-aks-miss__side",
@@ -17004,11 +17081,18 @@
         "ch-aks-ruled",
         "ch-aks-ruled__axis",
         "ch-aks-ruled__first",
+        "ch-aks-ruled__guide",
         "ch-aks-ruled__last",
+        "ch-aks-ruled__mean",
+        "ch-aks-ruled__need",
+        "ch-aks-ruled__one",
         "ch-aks-ruled__path",
+        "ch-aks-ruled__plate",
         "ch-aks-ruled__pt",
+        "ch-aks-ruled__read",
         "ch-aks-ruled__rule",
         "ch-aks-ruled__svg",
+        "ch-aks-ruled__touch",
         "ch-aks-say",
         "ch-aks-sched__clash",
         "ch-aks-sched__date",
@@ -17057,6 +17141,16 @@
           "name": "--ch-arrive-t",
           "value": "translateY(8px)",
           "scope": ".ch-aks-cv[data-live] .ch-aks-cv__in"
+        },
+        {
+          "name": "--ch-arrive-t",
+          "value": "scaleX(0)",
+          "scope": ".ch-aks-cv[data-live] .ch-aks-bar__fill"
+        },
+        {
+          "name": "--ch-arrive-o",
+          "value": "1",
+          "scope": ".ch-aks-cv[data-live] .ch-aks-bar__fill"
         }
       ]
     },
@@ -17311,6 +17405,7 @@
         "ch-ask-cov",
         "ch-ask-dock",
         "ch-ask-drawer",
+        "ch-ask-earlier",
         "ch-ask-ev",
         "ch-ask-foot",
         "ch-ask-head",
@@ -17323,8 +17418,11 @@
         "ch-ask-hist__group",
         "ch-ask-hist__head",
         "ch-ask-hist__iconbtn",
+        "ch-ask-hist__item",
+        "ch-ask-hist__more",
         "ch-ask-hist__new",
         "ch-ask-hist__nomatch",
+        "ch-ask-hist__rename",
         "ch-ask-hist__row",
         "ch-ask-hist__scroll",
         "ch-ask-main",
