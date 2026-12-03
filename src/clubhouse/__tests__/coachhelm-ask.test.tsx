@@ -1007,13 +1007,13 @@ describe('finding 4 a reopened cut-off turn', () => {
 
   const stop = () => JSON.parse(screen.getByTestId('thread-stop').textContent ?? '{}') as { stoppedTurn: string | null; restored: boolean };
 
-  it('hands the thread the cut-off turn as stopped-and-restored; Try again sends the same question and clears it', async () => {
+  it('hands the thread the cut-off turn as stopped-and-restored; Try again asks the hook to retry it and clears it', async () => {
     const { calls } = (() => { const c = fakeChat(); show(ready({ thread: { id: 'c-cut', title: 'Cole putting', messages: cut } }), c); return c; })();
     expect(stop()).toEqual({ stoppedTurn: 'a-cut', restored: true });
     await userEvent.click(screen.getByRole('button', { name: 'stub retry' }));
-    expect(calls.send).toHaveBeenCalledTimes(1);
-    expect(calls.send.mock.calls[0]![0]).toBe('How is Cole putting?');
-    expect(calls.retry).not.toHaveBeenCalled();
+    // The hook's retry finds the stored question after a remount (useCoachHelmChat test) and replaces the cut-off answer.
+    expect(calls.retry).toHaveBeenCalledTimes(1);
+    expect(calls.send).not.toHaveBeenCalled();
     expect(stop()).toEqual({ stoppedTurn: null, restored: false });
   });
 

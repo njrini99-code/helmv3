@@ -363,6 +363,7 @@ its own.
 | 130763 | CH-13916 | `PLAYER_THEIR_OWN_COURSE_PLAN_OFFERED_BY` | Player: their own Course plan (chs-21 / par-14, `coachhelm_course_plan_v1`), offered by the loader while the flag is on |
 | 130765 | CH-13929 | `ASK_UNDO_OF_A_DELETE_THE_SERVER` | Ask: Undo of a delete the server refused (C2) |
 | 130766 | CH-13940 | `ASK_UNDO_ON_A_SAVED_NOTE_THAT` | Ask: Undo on a saved note that did not remove it (C5) |
+| 130767 | CH-13947 | `ASK_A_LONG_CHATS_EARLIER_MESSAGES` | Ask: a long chat's earlier messages (R8) |
 | 130781 | CH-13984 | `BRIEF_THIS_WEEKS_OPEN_READS` | Brief: this week's open reads |
 | 130782 | CH-13985 | `BRIEF_WHAT_PLAYERS_ARE_WORKING_ON` | Brief: what players are working on |
 | 130783 | CH-13986 | `BRIEF_HOW_THE_READS_HAVE_HELD` | Brief: how the reads have held |

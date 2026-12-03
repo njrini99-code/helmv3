@@ -37,6 +37,11 @@ Held items:     none
   chat name now wraps to a second line in the row instead of being cut through.
 - A player's new chat has no Players chip, and its @ key reads "Mention a stat"
   (finding 8).
+- Try again after a remount (S5): the hook's `retry()` takes the stored thread's last
+  question (under its stored `client_turn_id` when the thread carries one) and
+  replaces the cut-off answer.
+- Earlier messages (R8, CH-13947): a key at the top of a long chat reads the page
+  before the oldest shown; it shows once the loader sets `thread.earlier`.
 - Preview fixtures: the `fault` error is the C3 wire shape (the approved sentence,
   `action: 'none'`).
 

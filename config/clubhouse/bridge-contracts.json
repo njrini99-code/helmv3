@@ -18934,6 +18934,17 @@
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
   {
+    "id": 130767,
+    "page": "P013",
+    "category": 7,
+    "item": 67,
+    "name": "ASK_A_LONG_CHATS_EARLIER_MESSAGES",
+    "chCode": "CH-13947",
+    "meaning": "Ask: a long chat's earlier messages (R8)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
     "id": 130780,
     "page": "P013",
     "category": 7,

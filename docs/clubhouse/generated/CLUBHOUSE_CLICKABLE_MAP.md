@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1807 controls in 396 files; 15 forward their caller's id.
+1809 controls in 397 files; 15 forward their caller's id.
 
 ## P001 Shell
 
@@ -1838,7 +1838,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P013 CoachHelm
 
-304 controls.
+306 controls.
 
 ### `src/clubhouse/screens/coachhelm/CoachHelmOffNotice.tsx`
 
@@ -1868,11 +1868,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/Ask.tsx`
 
-- CTL-P013-012 532 `button` "Chats" (button, onClick) CH-13820
-- CTL-P013-013 542 `PhoneIconAction` "Chat settings" (onClick) CH-13820
-- CTL-P013-014 543 `PhoneIconAction` "New chat" (onClick) CH-13820
-- CTL-P013-015 580 `button` "Show chats" (button, onClick) CH-13820
-- CTL-P013-016 586 `button` "New chat" (button, onClick) CH-13820
+- CTL-P013-012 534 `button` "Chats" (button, onClick) CH-13820
+- CTL-P013-013 544 `PhoneIconAction` "Chat settings" (onClick) CH-13820
+- CTL-P013-014 545 `PhoneIconAction` "New chat" (onClick) CH-13820
+- CTL-P013-015 582 `button` "Show chats" (button, onClick) CH-13820
+- CTL-P013-016 588 `button` "New chat" (button, onClick) CH-13820
 
 ### `src/clubhouse/screens/coachhelm/chat/Composer.tsx`
 
@@ -1882,6 +1882,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P013-020 483 `button` "{{label}|Any dates}" (button) CH-13821
 - CTL-P013-021 493 `button` "{pickLabel}" (button, onClick) CH-13821
 - CTL-P013-022 513 `button` "{command}…" (button, onClick, role=option) CH-13821
+
+### `src/clubhouse/screens/coachhelm/chat/EarlierMessages.tsx`
+
+- CTL-P013-305 41 `Button` "Try again" (button, onClick) CH-13947
+- CTL-P013-306 46 `Button` "{Loading earlier messag…" (button, onClick) CH-13947
 
 ### `src/clubhouse/screens/coachhelm/chat/Evidence.tsx`
 

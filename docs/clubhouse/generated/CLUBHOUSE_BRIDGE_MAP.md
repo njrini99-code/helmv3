@@ -169,7 +169,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | P010 | 3 | 10 | — | 18 | 10 | 25 | 1 | 4 | 1 | — | 4 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | — | 1 | 1 | 3 | 95 |
 | P011 | 16 | 16 | — | 28 | 11 | 47 | 22 | 5 | 3 | — | 24 | 2 | 1 | 4 | 4 | 4 | 11 | 11 | 3 | 1 | 1 | — | 1 | 2 | 3 | 220 |
 | P012 | 3 | 3 | — | 8 | 19 | 22 | 3 | 3 | 2 | — | 5 | 1 | — | 4 | 4 | 2 | 5 | 7 | 1 | 1 | 1 | — | 1 | 1 | 3 | 99 |
-| P013 | 6 | 13 | — | 34 | 3 | 49 | 68 | 7 | 3 | — | 3 | 1 | — | 3 | 3 | 4 | 10 | 19 | 1 | — | 1 | — | 1 | — | 3 | 232 |
+| P013 | 6 | 13 | — | 34 | 3 | 49 | 69 | 7 | 3 | — | 3 | 1 | — | 3 | 3 | 4 | 10 | 19 | 1 | — | 1 | — | 1 | — | 3 | 233 |
 | P014 | 1 | 3 | 4 | 7 | 11 | 10 | 4 | 2 | 4 | — | 2 | 1 | 1 | 1 | 1 | 4 | 3 | 8 | 1 | 1 | — | — | — | — | 3 | 72 |
 | P015 | — | 7 | 2 | 3 | 12 | 22 | 27 | 2 | 2 | — | — | 3 | — | 1 | — | 17 | 7 | 6 | 2 | 1 | 1 | — | 1 | — | 3 | 119 |
 | P016 | 33 | 2 | 1 | 29 | 4 | 40 | 3 | 1 | 2 | 2 | 6 | 1 | — | — | 5 | 2 | — | 4 | — | — | — | — | — | — | 3 | 138 |
@@ -1891,6 +1891,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 130763 | CH-13916 | 07 Network / offline | `PLAYER_THEIR_OWN_COURSE_PLAN_OFFERED_BY` | reserved | Player: their own Course plan (chs-21 / par-14, `coachhelm_course_plan_v1`), offered by the loader while the flag is on |
 | 130765 | CH-13929 | 07 Network / offline | `ASK_UNDO_OF_A_DELETE_THE_SERVER` | implemented | Ask: Undo of a delete the server refused (C2) |
 | 130766 | CH-13940 | 07 Network / offline | `ASK_UNDO_ON_A_SAVED_NOTE_THAT` | implemented | Ask: Undo on a saved note that did not remove it (C5) |
+| 130767 | CH-13947 | 07 Network / offline | `ASK_A_LONG_CHATS_EARLIER_MESSAGES` | implemented | Ask: a long chat's earlier messages (R8) |
 | 130780 | CH-13983 | 07 Network / offline | `COACH_THE_BRIEF_BEHIND_INTELLIGENCE` | deprecated | Retired 2026-11-07 (Dashboard cuts). Coach: the Brief behind /intelligence (`?view=brief`, flag `coachhelm_monday_brief_v1`) |
 | 130781 | CH-13984 | 07 Network / offline | `BRIEF_THIS_WEEKS_OPEN_READS` | reserved | Brief: this week's open reads |
 | 130782 | CH-13985 | 07 Network / offline | `BRIEF_WHAT_PLAYERS_ARE_WORKING_ON` | reserved | Brief: what players are working on |

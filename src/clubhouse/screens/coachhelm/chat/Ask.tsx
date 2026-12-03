@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useCoachHelmChat } from '@/hooks/coachhelm/useCoachHelmChat';
 import { CHAT_ERROR_DID_NOT_FINISH, describeChatError } from '../../../data/coachhelm-chat-error';
 import { titleFromQuestion, type ChAskConversation, type ChAskData, type ChAskLoad } from '../../../data/coachhelm-chat-shape';
+import { EarlierMessages } from './EarlierMessages';
 import { answerNeverCame, pendingApproval, restoredStop, type EvidenceFocus } from '../../../data/coachhelm-chat-thread';
 import { useChPhone } from '../../../lib/use-phone';
 import { useOnline } from '../../../lib/use-online';
@@ -447,6 +448,10 @@ function AskChat({ data, useChatImpl, initial, slashFlags }: { data: ChAskData; 
     <AskHomeV2 data={data} phone={phone} heroComposer={composer('hero')} onAsk={ask} focus={data.focus} />
   ) : (
     <SectionBoundary surface="coachhelm.ask.thread" label="The conversation" code="CH-13225">
+      {/* R8: the loader names where the newest page began when the chat has more before it (`earlier.before`). */}
+      {data.thread && openId === data.thread.id && chat.prependEarlier && (data.thread as { earlier?: { before: string } | null }).earlier && (
+        <EarlierMessages key={data.thread.id} conversationId={data.thread.id} before={(data.thread as { earlier?: { before: string } | null }).earlier?.before ?? null} onLoaded={chat.prependEarlier} />
+      )}
       <AskThread
         viewer={data.role === 'player' ? 'player' : 'coach'}
         team={data.teamName}
@@ -464,11 +469,8 @@ function AskChat({ data, useChatImpl, initial, slashFlags }: { data: ChAskData; 
         stoppedTurn={stoppedTurn}
         stoppedRestored={restored !== null && stoppedTurn === restored.turnId}
         onRetry={() => {
-          if (restored && stoppedTurn === restored.turnId) {
-            if (chat.busy || refuseOffline()) return;
-            send(restored.question);
-            return;
-          }
+          // A turn cut off on an earlier visit: the hook's retry finds the stored question (S5) and replaces the cut-off answer.
+          if (restored && stoppedTurn === restored.turnId && (chat.busy || refuseOffline())) return;
           // Stopped or failed, Try again asks the same question under its own key: an answered key replays its answer, nothing is asked twice.
           setStoppedTurn(null);
           chat.retry();

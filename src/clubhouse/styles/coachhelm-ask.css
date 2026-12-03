@@ -1522,3 +1522,18 @@ html:not([data-fw-theme='dark']) .ch-ask {
     outline-offset: -1px;
   }
 }
+
+/* R8 (audit 2026-12-02): the way to a long chat's older messages, one quiet key at the top of the thread. */
+.ch-ask-earlier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-block: 8px;
+}
+.ch-ask-earlier > p {
+  margin: 0;
+  font: var(--ch-type-detail);
+  color: var(--ch-text-secondary);
+}
