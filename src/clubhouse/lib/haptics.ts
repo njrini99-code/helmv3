@@ -2,23 +2,33 @@ import { isNativeApp, selectionChanged, selectionEnd, selectionStart, triggerHap
 import { areHapticsEnabled } from '@/lib/utils/haptics-pref';
 
 /**
- * Clubhouse haptic grammar. Every call is fire-and-forget and a no-op on the
- * web, when the user turned haptics off, or when the bridge fails.
+ * Clubhouse haptic grammar: the one map (D-70, codified by the motion audit 2026-12-03; `.claude/rules/clubhouse.md`).
+ * Every call is fire-and-forget and a no-op on the web, when the user turned haptics off, or when the bridge fails.
  *
- * When each fires follows the v2 design (D-70); every other tap is silent.
- *   select  - v2 selection: tabs, segmented controls, switches, pickers, choices, checkboxes
- *   press   - v2 light: primary buttons (and their shortcut), a long press opening a sheet
- *   commit  - v2 medium: only a sheet settling at a stop (dragged shut), a shot logged, or the app's pull to refresh
- *             passing its trigger (CH-1709)
- *   success - Post, Save, Import, Publish, Send, Share, Assign, Got it: a write that landed
- *   warning - Remove, Delete, Discard, Dismiss, and a refused retry while offline
- *   error   - a write, import or sync that failed
- *   scrub   - a continuous scrub (a slider): selection detents with the Taptic Engine kept warm, see hapticScrub
+ * A call names a moment's kind from CH_HAPTICS, never a raw impact: this file is the only one that reaches the native
+ * bridge (`src/clubhouse/__tests__/motion-haptics.test.ts` holds that), so a bare impact() cannot be written. Nothing
+ * fires on scroll, hover, navigation or a network drop, and every other tap is silent. One haptic per moment.
  *
- * Signature (Core Haptics) patterns are not used here: they are not approved
- * for product flows until the owner's on-device pass.
+ * Signature (Core Haptics) patterns are not used here: they are not approved for product flows until the owner's
+ * on-device pass.
  */
-export type ChHaptic = 'select' | 'press' | 'commit' | 'success' | 'warning' | 'error';
+export const CH_HAPTICS = {
+  /** Selection tick: a picker, a segment, a switch, a choice, a checkbox; a scrub's detents go through hapticScrub. */
+  select: { native: 'selection', for: 'a picker, segment, switch, choice or checkbox changing' },
+  /** Light impact: a primary button (and its shortcut), a threshold crossing (a pull passing its trigger, a long press), a drag pick-up. */
+  press: { native: 'light', for: 'a primary button, a threshold crossing or a drag pick-up' },
+  /** Medium impact: a drag-drop commit (a sheet dragged shut settling at a stop, a shot logged, a dragged item dropped). */
+  commit: { native: 'medium', for: 'a drag-drop commit' },
+  /** A write that landed: Post, Save, Import, Publish, Send, Share, Assign, Got it. */
+  success: { native: 'success', for: 'saved, posted or sent' },
+  /** A confirmed destructive action: Remove, Delete, Discard, Dismiss, and a refused retry while offline. */
+  warning: { native: 'warning', for: 'a confirmed destructive action' },
+  /** A rejected or failed action: a write, import or sync that failed. */
+  error: { native: 'error', for: 'a rejected or failed action' },
+} as const satisfies Record<string, { native: 'selection' | 'light' | 'medium' | 'success' | 'warning' | 'error'; for: string }>;
+
+/** A haptic moment's kind. There is no bare impact: a light or medium tap is `press` or `commit`, chosen by the moment. */
+export type ChHaptic = keyof typeof CH_HAPTICS;
 
 let lastSelectAt = 0;
 
@@ -32,22 +42,15 @@ function selectTickDue(): boolean {
 
 export function haptic(kind: ChHaptic): void {
   if (!isNativeApp() || !areHapticsEnabled()) return;
+  const native = CH_HAPTICS[kind]?.native;
+  if (!native) return;
   const run = async () => {
-    switch (kind) {
-      case 'select': {
-        if (!selectTickDue()) return;
-        await triggerSelectionHaptic();
-        return;
-      }
-      case 'press':
-        await triggerHaptic('light');
-        return;
-      case 'commit':
-        await triggerHaptic('medium');
-        return;
-      default:
-        await triggerHaptic(kind);
+    if (native === 'selection') {
+      if (!selectTickDue()) return;
+      await triggerSelectionHaptic();
+      return;
     }
+    await triggerHaptic(native);
   };
   // A device or build without the haptics plugin: no tick, nothing to report.
   run().catch(() => {});

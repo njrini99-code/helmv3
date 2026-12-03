@@ -3,7 +3,8 @@
    work runs. A stylesheet holds no @keyframes of its own: what still needs one names it here, and everything else is a
    transition (the motion gate, src/clubhouse/__tests__/motion-gate.test.ts, counts keyframes and loops per file).
    Loaded with tokens.css and base.css wherever Clubhouse draws (ClubhouseFrame, AuthFrame, the shell's skeleton and error
-   frames, and ui/Spinner for a page with its own sheets). Opacity, transform and path length only. */
+   frames, and ui/Spinner for a page with its own sheets). Opacity, transform and path length only. The shared
+   earned-change pieces live here too, on tokens only: the live pulse (.ch-pulse) and the digit roll (.ch-digitroll). */
 
 /* Late content crossfades in, and Reduce Motion's fade (3.5, 3.11): on the quick beat. */
 @keyframes ch-in {
@@ -129,7 +130,9 @@
   }
 }
 
-/* GES-17: the drawn check's reveal (controls.css .ch-check__draw): the window slides in, the mark counter-slides. */
+/* GES-17: the drawn check's reveal (controls.css .ch-check__draw): the window slides in, the mark counter-slides. Also
+   the completion tick (.claude/rules/clubhouse.md, the third exception): a round posted or a plan finished draws its
+   tick over the marks beat on the iOS curve, once per earned commit, never on a revisit. */
 @keyframes ch-check-window {
   from {
     transform: translateX(-100%);
@@ -139,4 +142,46 @@
   from {
     transform: translateX(100%);
   }
+}
+
+/* A live event's pulse (.claude/rules/clubhouse.md, "Earned change"; motion audit 2026-12-03, W6): a small dot breathes
+   2 to 3 times, up over the press beat and back over the release beat on the iOS curve, then rests. It stops by itself:
+   never infinite. Put .ch-pulse on the dot when a new event lands; to pulse again for the next one, remount the dot (a
+   new key) or take the class off and on. --ch-pulse-count is 2 or 3 (3 by default). Transform only; nothing under
+   Reduce Motion, and under Animations off the beats are 0 so it is over before it starts. */
+@keyframes ch-pulse {
+  28% {
+    transform: scale(1.4);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ch-pulse {
+    animation: ch-pulse calc(var(--ch-dur-press) + var(--ch-dur-release)) var(--ch-ease-ios) var(--ch-pulse-count, 3);
+  }
+}
+
+/* A named hero figure's digit roll (ui/DigitRoll.tsx; .claude/rules/clubhouse.md, "Earned change"). Each digit that
+   changed after mount is a column of ten, clipped to one line, that DigitRoll moves on transform over the release beat
+   on the iOS curve. The hidden ghost digit gives the cell its width and the line its baseline, so the figure never
+   shifts. Tabular numbers keep every column the same width. */
+.ch-digitroll {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ch-digitroll__cell {
+  position: relative;
+  display: inline-block;
+  clip-path: inset(0);
+}
+.ch-digitroll__ghost {
+  visibility: hidden;
+}
+.ch-digitroll__col {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  text-align: center;
+}
+.ch-digitroll__col > span {
+  display: block;
 }
