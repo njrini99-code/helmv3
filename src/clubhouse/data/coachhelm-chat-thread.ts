@@ -1099,7 +1099,7 @@ export type AskEvidence =
   | { kind: 'empty'; note: string }
   | (EvBase & { kind: 'trend'; unit: Measurement['unit']; points: Array<{ label: string; value: number; n: number }>; reference: { label: string; value: number } | null; summary: string; goodDirection: 'up' | 'down' | null; toPar?: boolean })
   | (EvBase & { kind: 'bars'; rows: Array<{ label: string; pct: number; /** Where zero sits on the track (percent from the left); a fill runs from it to `pct`. Absent: the fill starts at the left edge. */ zero?: number; display: string; of: string | null; tone: 'good' | 'loss' | 'neutral'; highlight?: boolean; /** Marks on the track: the level's average, and the Tour where it was asked for. */ ticks?: Array<{ at: number; kind: 'level' | 'team' | 'tour'; text: string; /** The tag and value printed under the track: "D1 50%", "Team 33%", "Tour 66%". */ short?: string }> }> })
-  | (EvBase & { kind: 'ranking'; rows: AskRankRow[]; signed: boolean })
+  | (EvBase & { kind: 'ranking'; rows: AskRankRow[]; signed: boolean; /** Every value is a share (unit percent, with its denominator, 0 to 100): the bar axis may start at zero and end at 100. */ rate: boolean })
   | (EvBase & { kind: 'compare'; team: AskTeamTable })
   | (EvBase & { kind: 'legs'; rows: Array<{ label: string; value: number; display: string }>; takeaway: string })
   | (EvBase & { kind: 'tiles'; tiles: EvidenceTile[] })
@@ -1859,6 +1859,7 @@ export function evidenceBlocks(envelope: ToolEnvelope, zone?: string | null): As
         source: oneUnit ? sourceLine({ ...first, sample_size: ranked.reduce((sum, m) => sum + m.sample_size, 0) }, zone) : base.source,
         note: missing > 0 ? `${missing} player${missing === 1 ? ' has' : 's have'} no recorded data for this.` : base.note,
         ...rankRows(ranked),
+        rate: ranked.length > 0 && ranked.every((m) => m.unit === 'percent' && m.denominator != null && m.value !== null && m.value >= 0 && m.value <= 100),
         table: { caption: first.metric_label, columns: ['Rank', 'Player', first.metric_label, 'Sample'], rows: ranked.map((m, i) => [String(i + 1), m.entity.label, formatValue(m.value, m.unit, m), m.sample_size > 0 ? sampleWords(m.sample_size, m.sample_unit) : NO_DATA]) },
       });
     } else if (isComparison) {
