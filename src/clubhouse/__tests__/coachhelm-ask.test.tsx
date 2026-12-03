@@ -732,7 +732,7 @@ describe('History: the phone drawer', () => {
     const css = readFileSync(join(__dirname, '../styles/coachhelm-ask.css'), 'utf8');
     const rule = css.slice(css.indexOf('.ch-ask-drawer .ch-ask-hist__row {'), css.indexOf('}', css.indexOf('.ch-ask-drawer .ch-ask-hist__row {')));
     expect(rule).toMatch(/line-height: 22px;/);
-    expect(rule).toMatch(/padding-block: 12px;/);
+    expect(rule).toMatch(/padding-block: var\(--ch-space-3\);/); // 12px, from the space scale
     const row = css.slice(css.indexOf('.ch-ask-hist__row {'), css.indexOf('}', css.indexOf('.ch-ask-hist__row {')));
     expect(row).toMatch(/-webkit-line-clamp: 2;/);
     expect(row).not.toMatch(/white-space: nowrap/);
