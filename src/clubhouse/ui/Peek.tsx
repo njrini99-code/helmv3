@@ -7,6 +7,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { createPortal } from 'react-dom';
 import { useBackdropDismiss, useDialogLifetime } from '../lib/dialog-lifetime';
 import { CH_PEEK_HOLD_MS } from '../lib/gesture-rules';
+import { PRESS_TOUCH_DELAY_MS } from '../lib/press';
 import { chSafeAreaInsets } from '../lib/safe-area';
 import { CH_PHONE_QUERY } from '../lib/phone-query';
 import { haptic } from '../lib/haptics';
@@ -75,6 +76,12 @@ type Mode = { kind: 'press' | 'hover'; rect: DOMRect; up?: boolean } | null;
  * never opens and the tap is swallowed), and a release without moving settles it back and opens the peek.
  */
 export interface PeekLift {
+  /**
+   * As the finger lands: whether this hold would lift (the same rule `lift` applies). True, and once the finger has stayed
+   * put for the press delay the target presses in (`data-ch-sinking`, CB-5) until the hold lifts it or gives up; false,
+   * and it takes only the plain press, so the press never promises a lift that won't come. Absent: every hold presses in.
+   */
+  canLift?: (at: { x: number; y: number }) => boolean;
   /** At the hold: lift the target. Return false to fall back to the plain peek. */
   lift: (at: { x: number; y: number; pointerId: number }, rect: DOMRect) => boolean;
   /** The finger moved 10px after the lift: the drag owns the gesture from here; the peek never opens. */
@@ -83,6 +90,15 @@ export interface PeekLift {
   settle: () => void;
   /** The hold gave up before it lifted (a move past the slop, a scroll, a cancel). */
   cancel?: () => void;
+}
+
+/** CB-5: a pending press-in (its delay) and the element it pressed in. */
+type PeekSink = { timer: ReturnType<typeof setTimeout> | null; el: HTMLElement | null };
+/** Lets a press-in back out, or stops one still waiting on its delay. */
+function letOut(sink: { current: PeekSink }) {
+  if (sink.current.timer) clearTimeout(sink.current.timer);
+  sink.current.el?.removeAttribute('data-ch-sinking');
+  sink.current = { timer: null, el: null };
 }
 
 export function PeekTarget({
@@ -123,11 +139,15 @@ export function PeekTarget({
   const shown = actions.filter((a) => a.href || a.onSelect);
 
   const unscroll = useRef<(() => void) | null>(null);
+  /** CB-5: the press-in's delay, and the element pressed in. */
+  const sink = useRef<PeekSink>({ timer: null, el: null });
+  const unsink = () => letOut(sink);
   const clear = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     unscroll.current?.();
     unscroll.current = null;
+    letOut(sink);
   };
   /** The hold gave up before lifting: the target's owner hears of it. */
   const giveUp = () => {
@@ -201,10 +221,21 @@ export function PeekTarget({
           start.current = { x: e.clientX, y: e.clientY };
           const pointerId = e.pointerId;
           clear();
+          // CB-5: a hold that will lift presses its target in (calendar.css), once the finger has stayed inside the slop
+          // for the press delay, so a scroll that starts on the row never flashes it. A move past the slop, a scroll, a
+          // let-go or a cancel lets it back out (clear); the lift takes it from there.
+          const target = (wrap.current?.firstElementChild as HTMLElement | null) ?? null;
+          if (target && liftRef.current && (liftRef.current.canLift?.({ x: e.clientX, y: e.clientY }) ?? true)) {
+            sink.current.timer = setTimeout(() => {
+              sink.current = { timer: null, el: target };
+              target.setAttribute('data-ch-sinking', '');
+            }, PRESS_TOUCH_DELAY_MS);
+          }
           timer.current = setTimeout(() => {
             timer.current = null;
             unscroll.current?.();
             unscroll.current = null;
+            unsink();
             swallowClick.current = true;
             haptic('select');
             const el = (wrap.current?.firstElementChild as HTMLElement | null) ?? null;

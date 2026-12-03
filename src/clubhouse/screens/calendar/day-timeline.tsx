@@ -33,6 +33,15 @@ export const PHONE_HH = 64;
 export const PHONE_ZONE_PX = 64;
 /** A hold this close to the screen's side is the edge swipe's (GES-23); a card held here turns the day. */
 export const EDGE_PX = 24;
+
+/**
+ * Whether a hold that landed at `x` on a screen `width` wide may pick a movable event up (OC-1, OC-11): not in the edge
+ * swipe's zone (within 24px of either side) and not offline, where nothing could be written. Asked as the finger lands, so
+ * the press-in shows only on a hold that will lift (CB-5), and again at the hold itself.
+ */
+export function chLiftAllowed(x: number, width: number, offline: boolean): boolean {
+  return x >= EDGE_PX && x <= width - EDGE_PX && !offline;
+}
 /** A card over a strip day this long goes to that day. */
 export const STRIP_SPRING_MS = 500;
 /** A card at the screen's edge this long turns the day, and again every this long. */
@@ -400,9 +409,11 @@ export function usePhoneDayDrag(opts: {
     (e: ChCalEvent): PeekLift | undefined => {
       if (draggable(e, live.current.coach) !== 'timed' || e.span) return undefined;
       return {
+        // CB-5: the same rule as the lift below, asked as the finger lands, so only a hold that will lift presses in.
+        canLift: (at) => chLiftAllowed(at.x, window.innerWidth, isOffline()),
         lift: (at, rect) => {
           // The edge swipe's zone is the edge swipe's; offline, the peek opens as before (nothing could be written).
-          if (at.x < EDGE_PX || at.x > window.innerWidth - EDGE_PX || isOffline()) return false;
+          if (!chLiftAllowed(at.x, window.innerWidth, isOffline())) return false;
           window.clearTimeout(fold.current);
           foldFrom.current = null;
           stopFlips();

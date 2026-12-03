@@ -4193,14 +4193,42 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
     -webkit-user-select: none;
     user-select: none;
   }
+  /* CB-5 (owner pick, 3 Dec 2026): a hold that will lift presses the row in first, as iOS's context menu does. Once the
+     finger has stayed put for the press delay (Peek's `data-ch-sinking`, only where the hold will lift: a coach's movable
+     event, away from the screen's edges, online) the row sinks to 0.97 over the press beat, ease-out, beside the shared
+     press tint; at the hold it rises to 1.03 on the iOS curve over the base beat with the lifted shadow, and the move
+     begins. Let go short of the hold, it comes back over the release beat. Scale and opacity only; under Reduce Motion
+     the transitions narrow to opacity (base.css), so each state is simply there. */
+  .ch-calm-ev.is-movable {
+    transition:
+      background-color var(--ch-dur-press) var(--ch-ease-out),
+      scale var(--ch-dur-release) var(--ch-ease-ios);
+  }
+  .ch-calm-ev.is-movable[data-ch-sinking] {
+    scale: 0.97;
+    transition:
+      background-color var(--ch-dur-press) var(--ch-ease-out),
+      scale var(--ch-dur-press) var(--ch-ease-out);
+  }
+  /* The lifted shadow is its own layer that fades in, so lifting repaints no shadow frame by frame. */
+  .ch-calm-ev.is-movable::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--ch-elevation-overlay);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--ch-dur-base) var(--ch-ease-ios);
+  }
+  .ch-calm-ev.is-lifted::after {
+    opacity: 1;
+  }
   .ch-calm-ev.is-lifted {
-    scale: 1.02;
+    scale: 1.03;
     border-radius: var(--ch-radius-md);
     background-color: var(--ch-bg-surface);
-    box-shadow: var(--ch-elevation-overlay);
-    transition:
-      scale var(--ch-dur-press) var(--ch-ease-out),
-      box-shadow var(--ch-dur-press) var(--ch-ease-out);
+    transition: scale var(--ch-dur-base) var(--ch-ease-ios);
   }
   .ch-calm-ev.is-lifted .ch-calm-ev__rail {
     opacity: 0;
