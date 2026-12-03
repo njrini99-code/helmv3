@@ -638,8 +638,8 @@ function SgCard({ data, onOpen }: { data: ChPlayerProfile; onOpen: () => void })
       <div className="ch-shs-sb is-one">
         <div>
           <span className={`ch-shs-bigv${tone === 'flat' ? '' : ` ch-shs-${tone}`}${ready ? '' : ' ch-shs-none'}`}>
-            {/* W12: a player's SG total, a named hero figure, rolls its changed digits on a new window (ui/DigitRoll). */}
-            {ready ? <DigitRoll value={formatSigned(data.win.sgPerRound)} /> : <NoData />}
+            {/* W12: a player's SG total, a named hero figure, rolls its changed digits on a new window (ui/DigitRoll); another player is a new figure, keyed so it shows still. */}
+            {ready ? <DigitRoll key={data.id} value={formatSigned(data.win.sgPerRound)} /> : <NoData />}
             {est && <small>est.</small>}
           </span>
           {/* The card's one caption also says why a college player's figure sits below zero (Q1, owner 12 Nov 2026). */}

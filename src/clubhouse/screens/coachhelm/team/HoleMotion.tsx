@@ -7,6 +7,7 @@ import { changeTone } from '../../../lib/format';
 import { STATIONS, type ChStation, type ChTeamBoardData } from '../../../data/coachhelm-team-shape';
 import { stationRadius, type HoleGeometry } from './hole-geometry';
 import { FLIGHT_MS, holeFlight, LAND_FADE_MS, LAND_HOLD_MS, RIPPLE_MS, TRAIL } from './hole-flight';
+import { answersInput } from './team-motion';
 
 const EASE = 'cubic-bezier(.22,1,.36,1)';
 /** How much of the hole must be on screen before the ball leaves. */
@@ -54,7 +55,9 @@ export function HoleMotion({
 
   useEffect(() => {
     const el = box.current;
-    if (!event || reduced || !el) return;
+    // A refresh the coach started (Retry, pull to refresh) answers a tap: its new figures show at once, since nothing a tap starts
+    // may run past 550 ms. Only figures that arrive on their own fly.
+    if (!event || reduced || !el || answersInput()) return;
     let live = true;
     let timer = 0;
     let seen: IntersectionObserver | null = null;

@@ -185,6 +185,35 @@ describe('the hole is whole before anything moves', () => {
     expect(container.querySelector('.holefx')!.children).toHaveLength(0);
   });
 
+  it('does not fly for figures a tap brought in (Retry, pull to refresh): nothing a tap starts runs past 550 ms', async () => {
+    vi.useFakeTimers();
+    const hadSeen = window.IntersectionObserver;
+    let watched = false;
+    window.IntersectionObserver = class {
+      observe() {
+        watched = true;
+      }
+      disconnect() {}
+      unobserve() {}
+      takeRecords() {
+        return [];
+      }
+    } as unknown as typeof IntersectionObserver;
+    try {
+      const { container, rerender } = draw();
+      window.dispatchEvent(new Event('pointerdown'));
+      rerender(hole(1));
+      await act(async () => {
+        await Promise.resolve();
+        vi.advanceTimersByTime(600);
+      });
+      expect(watched).toBe(false);
+      expect(container.querySelector('[data-fly]')).toBeNull();
+    } finally {
+      window.IntersectionObserver = hadSeen;
+    }
+  });
+
   it('does not fly on the empty hole or a picture of it', async () => {
     vi.useFakeTimers();
     const { container } = draw(0);
