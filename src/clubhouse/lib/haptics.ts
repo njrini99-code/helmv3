@@ -17,7 +17,11 @@ export const CH_HAPTICS = {
   select: { native: 'selection', for: 'a picker, segment, switch, choice or checkbox changing' },
   /** Light impact: a primary button (and its shortcut), a threshold crossing (a pull passing its trigger, a long press), a drag pick-up. */
   press: { native: 'light', for: 'a primary button, a threshold crossing or a drag pick-up' },
-  /** Medium impact: a drag-drop commit (a sheet dragged shut settling at a stop, a shot logged, a dragged item dropped). */
+  /**
+   * Medium impact: a drag-drop commit (a sheet dragged shut settling at a stop, a shot logged, a dragged item dropped).
+   * The app's pull to refresh passing its trigger still rides it (CH-1709); under the map it is a threshold crossing,
+   * `press`, which the shell's pull to refresh moves to.
+   */
   commit: { native: 'medium', for: 'a drag-drop commit' },
   /** A write that landed: Post, Save, Import, Publish, Send, Share, Assign, Got it. */
   success: { native: 'success', for: 'saved, posted or sent' },

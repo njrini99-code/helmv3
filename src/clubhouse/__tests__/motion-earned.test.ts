@@ -60,7 +60,8 @@ describe('the live pulse (.ch-pulse)', () => {
 
   it('runs 2 to 3 times on the tokens, on the iOS curve, and never loops', () => {
     const animation = decl('.ch-pulse', 'animation');
-    expect(animation).toBe('ch-pulse calc(var(--ch-dur-press) + var(--ch-dur-release)) var(--ch-ease-ios) var(--ch-pulse-count, 3)');
+    expect(animation).toBe('ch-pulse calc(var(--ch-dur-press) + var(--ch-dur-release)) var(--ch-ease-ios) 3');
+    expect(decl('.ch-pulse--twice', 'animation-iteration-count')).toBe('2');
     expect(counts(css).infinite).toBe(0);
     expect(counts(css).literal).toBe(0);
   });

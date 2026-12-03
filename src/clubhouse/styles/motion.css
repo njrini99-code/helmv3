@@ -147,7 +147,7 @@
 /* A live event's pulse (.claude/rules/clubhouse.md, "Earned change"; motion audit 2026-12-03, W6): a small dot breathes
    2 to 3 times, up over the press beat and back over the release beat on the iOS curve, then rests. It stops by itself:
    never infinite. Put .ch-pulse on the dot when a new event lands; to pulse again for the next one, remount the dot (a
-   new key) or take the class off and on. --ch-pulse-count is 2 or 3 (3 by default). Transform only; nothing under
+   new key) or take the class off and on. Three beats; .ch-pulse--twice makes it two. Transform only; nothing under
    Reduce Motion, and under Animations off the beats are 0 so it is over before it starts. */
 @keyframes ch-pulse {
   28% {
@@ -156,7 +156,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .ch-pulse {
-    animation: ch-pulse calc(var(--ch-dur-press) + var(--ch-dur-release)) var(--ch-ease-ios) var(--ch-pulse-count, 3);
+    animation: ch-pulse calc(var(--ch-dur-press) + var(--ch-dur-release)) var(--ch-ease-ios) 3;
+  }
+  .ch-pulse--twice {
+    animation-iteration-count: 2;
   }
 }
 
