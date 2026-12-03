@@ -38,13 +38,81 @@ export async function readBucket(playerId: string, zone: string): Promise<Allowa
   return bucketFor(Number(data?.cost_micros ?? 0), data?.cap_micros != null ? Number(data.cap_micros) : undefined);
 }
 
+/** Add a turn's cost to this week with no claim made beforehand (the same compare-and-swap as `settlePlayerSpend`, so it cannot overwrite a concurrent write). */
 export async function recordPlayerSpend(args: { playerId: string; teamId: string; zone: string; usd: number }): Promise<void> {
+  await settlePlayerSpend({ playerId: args.playerId, teamId: args.teamId, week: weekStart(new Date(), args.zone), reserved_micros: 0, usd: args.usd });
+}
+
+// ── Reserve, then settle ─────────────────────────────────────────────────────────────────────────────────────────────
+// The old shape read the bucket before the turn and added the cost after it, so two turns that started together both saw the same
+// remaining allowance and the second write could overwrite the first's (audit 2026-12-02, finding 10). A turn now claims its estimate
+// first, by a compare-and-swap on the week's row (`UPDATE ... WHERE cost_micros = <the value just read>`; a lost race re-reads), and gives
+// the claim back for what it really cost when it ends. No RPC: `cost_micros` is a bigint, so the comparison is exact.
+
+const CAS_ATTEMPTS = 5;
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const UNIQUE_VIOLATION = '23505';
+
+export interface AllowanceReservation {
+  /** The word for the player's meter after this claim. `out`: nothing was claimed and the turn must not run. */
+  bucket: AllowanceBucket;
+  /** What was claimed (zero when `out`, or when the row could not be written). Hand it to `settlePlayerSpend`. */
+  reserved_micros: number;
+  /** The week claimed against (its Monday), so a turn that crosses the week's end settles on the week it began in. */
+  week: string;
+}
+
+/**
+ * Claim `usd` of this week's allowance before the model runs. `null` where the allowance cannot be read (no service key, the table is
+ * missing): player Ask stays off, as with `readBucket`. A week with less left than the claim is `out`. If the swap keeps losing, the turn is
+ * allowed unreserved (the settle then adds its real cost), because a bookkeeping fault must not lock a player out.
+ */
+export async function reservePlayerAllowance(args: { playerId: string; teamId: string; zone: string; usd: number }): Promise<AllowanceReservation | null> {
+  const sb = admin();
+  if (!sb) return null;
+  const week = weekStart(new Date(), args.zone);
+  const estimate = Math.max(0, Math.round(args.usd * MICROS));
+  for (let attempt = 0; attempt < CAS_ATTEMPTS; attempt += 1) {
+    if (attempt > 0) await pause(20 * attempt + Math.floor(Math.random() * 30));
+    const { data, error } = await askTables(sb).from('ask_usage_weekly').select('cost_micros, cap_micros').eq('player_id', args.playerId).eq('week_start', week).maybeSingle();
+    if (error) return null;
+    const used = Number(data?.cost_micros ?? 0);
+    const cap = data?.cap_micros != null ? Number(data.cap_micros) : PLAYER_ASK_WEEKLY_CAP_USD * MICROS;
+    if (used + estimate > cap) return { bucket: 'out', reserved_micros: 0, week };
+    if (data) {
+      const swapped = await askTables(sb).from('ask_usage_weekly').update({ cost_micros: used + estimate, updated_at: new Date().toISOString() }).eq('player_id', args.playerId).eq('week_start', week).eq('cost_micros', used).select('cost_micros');
+      if (swapped.error) return null;
+      if ((swapped.data?.length ?? 0) > 0) return { bucket: bucketFor(used + estimate, cap), reserved_micros: estimate, week };
+      continue;
+    }
+    const seeded = await askTables(sb).from('ask_usage_weekly').insert({ player_id: args.playerId, team_id: args.teamId, week_start: week, cost_micros: estimate });
+    if (!seeded.error) return { bucket: bucketFor(estimate, cap), reserved_micros: estimate, week };
+    if (seeded.error.code !== UNIQUE_VIOLATION) return null;
+  }
+  return { bucket: 'plenty', reserved_micros: 0, week };
+}
+
+/**
+ * Close a claim from `reservePlayerAllowance`: the week's cost goes up by what the turn really cost and down by what was claimed. A turn
+ * that never reached the model settles at 0 and gives all of it back. Best effort: never throws, never blocks the answer.
+ */
+export async function settlePlayerSpend(args: { playerId: string; teamId: string; week: string; reserved_micros: number; usd: number }): Promise<void> {
   const sb = admin();
   if (!sb) return;
-  const week = weekStart(new Date(), args.zone);
-  const micros = Math.round(args.usd * MICROS);
-  const { data, error } = await askTables(sb).from('ask_usage_weekly').select('cost_micros').eq('player_id', args.playerId).eq('week_start', week).maybeSingle();
-  // A failed read must not write: the upsert would start this week's count over from this one call.
-  if (error) return;
-  await askTables(sb).from('ask_usage_weekly').upsert({ player_id: args.playerId, team_id: args.teamId, week_start: week, cost_micros: Number(data?.cost_micros ?? 0) + micros });
+  const delta = Math.round(args.usd * MICROS) - args.reserved_micros;
+  if (delta === 0) return;
+  for (let attempt = 0; attempt < CAS_ATTEMPTS; attempt += 1) {
+    if (attempt > 0) await pause(20 * attempt + Math.floor(Math.random() * 30));
+    const { data, error } = await askTables(sb).from('ask_usage_weekly').select('cost_micros').eq('player_id', args.playerId).eq('week_start', args.week).maybeSingle();
+    // A failed read must not write: a blind write would start this week's count over from this one call.
+    if (error) return;
+    if (data) {
+      const used = Number(data.cost_micros ?? 0);
+      const swapped = await askTables(sb).from('ask_usage_weekly').update({ cost_micros: Math.max(0, used + delta), updated_at: new Date().toISOString() }).eq('player_id', args.playerId).eq('week_start', args.week).eq('cost_micros', used).select('cost_micros');
+      if (swapped.error || (swapped.data?.length ?? 0) > 0) return;
+      continue;
+    }
+    const seeded = await askTables(sb).from('ask_usage_weekly').insert({ player_id: args.playerId, team_id: args.teamId, week_start: args.week, cost_micros: Math.max(0, delta) });
+    if (!seeded.error || seeded.error.code !== UNIQUE_VIOLATION) return;
+  }
 }

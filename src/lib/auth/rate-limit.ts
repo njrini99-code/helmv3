@@ -163,6 +163,16 @@ export const RATE_LIMITS = {
     maxAttempts: 100,
     windowMs: 60 * 1000,
   },
+  // CoachHelm chat (coach and player, one limiter per person, shared by every surface). 15 a minute, down from the 100 of API_GENERAL.
+  // A person cannot send more than about 6 questions a minute: the composer is shut while an answer streams, and a turn takes at least
+  // 8 to 10 seconds (a model call plus its reads). Two tabs or the quick chat beside Ask double that, and Confirm, Edit and Approve-all
+  // taps on waiting cards go through the same endpoint and add a few. So 15 is more than a legitimate person reaches and well under what a
+  // script reaches. It bounds a burst: 15 turns reserve about $0.75 of the daily budget in a minute, where 100 reserved $5 (more than the
+  // $3 day). The budget itself is exact (reserve-then-settle); this limit shapes bursts and abuse.
+  COACHHELM_CHAT: {
+    maxAttempts: 15,
+    windowMs: 60 * 1000,
+  },
   WATCHLIST_MUTATION: {
     maxAttempts: 30,
     windowMs: 60 * 1000,

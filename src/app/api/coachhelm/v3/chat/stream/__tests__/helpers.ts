@@ -48,7 +48,7 @@ export function fakeDb(opts: { modelColumns?: boolean; holdColumn?: boolean; sur
 
   const from = (table: string) => {
     const filters: Filter[] = [];
-    let op: 'select' | 'insert' | 'update' | 'upsert' = 'select';
+    let op: 'select' | 'insert' | 'update' | 'upsert' | 'delete' = 'select';
     let payload: Row = {};
     let columns: string[] = [];
     let upsertOpts: { onConflict?: string; ignoreDuplicates?: boolean } = {};
@@ -87,6 +87,10 @@ export function fakeDb(opts: { modelColumns?: boolean; holdColumn?: boolean; sur
         return { data: [created], error: null };
       }
       const hit = match();
+      if (op === 'delete') {
+        for (const r of hit) rows.splice(rows.indexOf(r), 1);
+        return { data: hit, error: null };
+      }
       for (const r of hit) Object.assign(r, payload);
       return { data: hit, error: null };
     };
@@ -105,6 +109,10 @@ export function fakeDb(opts: { modelColumns?: boolean; holdColumn?: boolean; sur
       update(values: Row) {
         op = 'update';
         payload = { ...values };
+        return builder;
+      },
+      delete() {
+        op = 'delete';
         return builder;
       },
       upsert(values: Row, options: { onConflict?: string; ignoreDuplicates?: boolean } = {}) {

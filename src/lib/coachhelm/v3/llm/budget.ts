@@ -12,17 +12,12 @@
  * Both functions take an admin Supabase client — these run server-side
  * inside compose() and bypass RLS for the upsert.
  *
- * KNOWN GAP (Wave 2 / Class F): `checkBudget` is a plain SELECT and
- * `recordSpend` is a separate read-then-upsert — neither is atomic, so two
- * concurrent billable calls for the same coach can both read the pre-spend
- * `spent_usd`, both pass the gate, and the second `recordSpend` can clobber
- * the first's increment. Callers mitigate the window (re-gating a second
- * billable call before it runs, rate-limiting the request path, ordering
- * side effects after the gate) but a real fix needs a single atomic
- * reserve-then-reconcile statement — see the `golf_coachhelm_reserve_llm_budget`
- * RPC sketch in the Wave 2 remediation spec (needsMigration). Do NOT change
- * these two functions' signatures without updating every caller — both
- * `chat/stream/route.ts` and `compose.ts` call them directly.
+ * `checkBudget` is a plain SELECT, so two concurrent billable calls can both read the pre-spend `spent_usd` and both pass. The chat route does
+ * not use it for that reason: it uses `reserveBudget` (spend is claimed BEFORE the model runs, by a compare-and-swap on the day's row, so the
+ * second of two concurrent turns sees the first's claim) and `settleSpend` (the claim is replaced by what the turn really cost). No RPC is
+ * needed: the CAS is `UPDATE ... WHERE spent_usd = <the value just read>`, and a lost race re-reads and tries again. `recordSpend` is the same
+ * CAS (it used to be read-then-upsert, which could clobber a concurrent increment). `compose.ts` still calls `checkBudget` and `recordSpend`
+ * and keeps working unchanged.
  */
 
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -92,12 +87,18 @@ export const PLATFORM_DEFAULT_DAILY_BUDGET_USD = Number(
 const LOGGED_UNCONFIGURED_BUDGET_COACHES = new Set<string>();
 const LOGGED_UNCONFIGURED_BUDGET_CAP = 500;
 
+/**
+ * Once per coach per DAY (audit 2026-12-02, finding 9: it was logged on every turn). Two things make that hold across instances: the key
+ * carries the date, and the line is only reached where a day's row is being seeded (`recordSpend` and `settleSpend` no longer resolve the
+ * default when the day's row exists), so a second instance finds the row and says nothing.
+ */
 async function noteUnconfiguredBudgetOnce(coach_id: string): Promise<void> {
-  if (LOGGED_UNCONFIGURED_BUDGET_COACHES.has(coach_id)) return;
+  const key = `${coach_id}:${todayUtcDate()}`;
+  if (LOGGED_UNCONFIGURED_BUDGET_COACHES.has(key)) return;
   if (LOGGED_UNCONFIGURED_BUDGET_COACHES.size >= LOGGED_UNCONFIGURED_BUDGET_CAP) {
     LOGGED_UNCONFIGURED_BUDGET_COACHES.clear();
   }
-  LOGGED_UNCONFIGURED_BUDGET_COACHES.add(coach_id);
+  LOGGED_UNCONFIGURED_BUDGET_COACHES.add(key);
   await logServerEvent(
     `budget: coach_id=${coach_id} has no configured daily budget; using the platform default of $${PLATFORM_DEFAULT_DAILY_BUDGET_USD}`,
     {
@@ -191,65 +192,161 @@ export async function checkBudget(
   };
 }
 
+type SpendTask = ComposeTask | typeof CHAT_SUGGESTIONS_TASK;
+
+/** Dollars at the precision the column is read back at, so a value written and then compared in a CAS is the same number. */
+const usd6 = (n: number): number => Math.round(n * 1_000_000) / 1_000_000;
+
+/** Tries a compare-and-swap makes before it gives up. Contention here is two or three turns of one coach at once, so a handful is plenty. */
+const CAS_ATTEMPTS = 6;
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+interface DayRow {
+  spent_usd: number;
+  budget_usd: number;
+  task_class_usage: Record<string, number>;
+}
+
+async function readDayRow(supabase: Sb, coach_id: string, date: string): Promise<{ row: DayRow | null; error: string | null }> {
+  const { data, error } = await supabase.from('golf_coachhelm_llm_budget').select('spent_usd, budget_usd, task_class_usage').eq('coach_id', coach_id).eq('date', date).maybeSingle();
+  if (error) return { row: null, error: error.message };
+  if (!data) return { row: null, error: null };
+  return { row: { spent_usd: Number(data.spent_usd), budget_usd: Number(data.budget_usd), task_class_usage: (data.task_class_usage as Record<string, number> | null) ?? {} }, error: null };
+}
+
 /**
- * Record actual spend on (coach, today). Upserts the row, incrementing
- * spent_usd and the task_class_usage subtotal atomically. Safe to call
- * even on calls that returned errors mid-flight — caller is expected
- * to only call this on completed billable calls.
+ * Write `next` over a day's row only if `spent_usd` is still what was read. True when this write landed; false when another turn got in
+ * first (the caller re-reads and decides again). An error is thrown: the caller says what it means for it.
  */
-export async function recordSpend(
-  supabase: Sb,
-  args: {
-    coach_id: string;
-    /** The subtotal the spend is counted under (`task_class_usage`). The chat's suggestions call has its own, beside the compose tasks. */
-    task: ComposeTask | typeof CHAT_SUGGESTIONS_TASK;
-    cost_usd: number;
-  },
-): Promise<void> {
-  const date = todayUtcDate();
-  const { budget_usd } = await resolveDefaultBudgetForCoach(supabase, args.coach_id);
-
-  // Fetch current to compute new task_class_usage breakdown.
-  const { data: cur } = await supabase
+async function swapDayRow(supabase: Sb, args: { coach_id: string; date: string; seen: number; next_spent: number; usage: Record<string, number> }): Promise<boolean> {
+  const { data, error } = await supabase
     .from('golf_coachhelm_llm_budget')
-    .select('spent_usd, task_class_usage, budget_usd')
+    .update({ spent_usd: args.next_spent, task_class_usage: args.usage, updated_at: new Date().toISOString() })
     .eq('coach_id', args.coach_id)
-    .eq('date', date)
-    .maybeSingle();
+    .eq('date', args.date)
+    .eq('spent_usd', args.seen)
+    .select('spent_usd');
+  if (error) throw new Error(error.message);
+  return (data?.length ?? 0) > 0;
+}
 
-  const usage = (cur?.task_class_usage as Record<string, number> | null) ?? {};
-  usage[args.task] = (Number(usage[args.task] ?? 0)) + args.cost_usd;
+/** The first row of a day, with `spent_usd` already holding the first claim. False where a concurrent request seeded the day first. */
+async function seedDayRow(supabase: Sb, args: { coach_id: string; date: string; budget_usd: number; spent_usd: number; usage: Record<string, number> }): Promise<boolean> {
+  const { error } = await supabase.from('golf_coachhelm_llm_budget').insert({ coach_id: args.coach_id, date: args.date, spent_usd: args.spent_usd, budget_usd: args.budget_usd, task_class_usage: args.usage });
+  if (!error) return true;
+  if (error.code === '23505') return false;
+  throw new Error(error.message);
+}
 
-  const { error } = await supabase.from('golf_coachhelm_llm_budget').upsert(
-    {
-      coach_id: args.coach_id,
-      date,
-      spent_usd: Number(cur?.spent_usd ?? 0) + args.cost_usd,
-      // budget_usd is NOT NULL with no default. Even on a conflicting upsert,
-      // Postgres validates the candidate INSERT tuple's NOT NULL columns
-      // BEFORE `ON CONFLICT DO UPDATE` fires — so omitting it (undefined)
-      // threw `null value in column "budget_usd" violates not-null
-      // constraint`. Always send a value: preserve the existing row's budget,
-      // or seed the team default for a brand-new (coach, day) row.
-      budget_usd: cur?.budget_usd != null ? Number(cur.budget_usd) : budget_usd,
-      task_class_usage: usage,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'coach_id,date' },
-  );
-  if (error) {
-    // Intentionally fail-open: a failed spend-record silently disables
-    // *this* coach's daily cost cap (checkBudget will under-count spend
-    // until the next successful write), but blocking chat on a telemetry
-    // write would be a worse failure than an uncapped day of usage. Log
-    // loudly instead so the miss shows up in the admin dashboard/Sentry.
-    await logServerError(`recordSpend upsert failed: ${error.message}`, {
+export interface BudgetReservation extends BudgetCheckResult {
+  /** What was claimed against the day's budget before the model ran. Zero when nothing was (a refusal, or the budget could not be written). Hand it back to `settleSpend`. */
+  reserved_usd: number;
+  /** The UTC day the claim was made on. A turn that crosses midnight settles against this day, not the next. */
+  date: string;
+}
+
+/**
+ * Claim `estimated_cost_usd` of today's budget BEFORE the model runs, or say why not. The check and the claim are one compare-and-swap on the
+ * day's row, so two turns that start together cannot both pass on the same remaining dollars (audit 2026-12-02, finding 10). Settle the claim
+ * with `settleSpend` when the turn is over, whatever it cost: a turn that never reached the model settles at zero and gives the claim back.
+ *
+ * If the budget row cannot be read or written (a database fault) or the swap keeps losing, the turn is allowed and the fault is logged, as
+ * before: blocking every coach's chat on a bookkeeping fault is the worse failure. The turn then reserves nothing and `settleSpend` adds its
+ * real cost, so the day's total still counts it.
+ */
+export async function reserveBudget(supabase: Sb, coach_id: string, estimated_cost_usd: number): Promise<BudgetReservation> {
+  const date = todayUtcDate();
+  const estimate = usd6(estimated_cost_usd);
+  const unreserved = (check: BudgetCheckResult): BudgetReservation => ({ ...check, reserved_usd: 0, date });
+  try {
+    for (let attempt = 0; attempt < CAS_ATTEMPTS; attempt += 1) {
+      if (attempt > 0) await pause(20 * attempt + Math.floor(Math.random() * 30));
+      const { row, error } = await readDayRow(supabase, coach_id, date);
+      if (error) throw new Error(error);
+
+      let budget_usd: number;
+      let spent_usd: number;
+      let source: BudgetSource;
+      if (row) {
+        budget_usd = row.budget_usd;
+        spent_usd = row.spent_usd;
+        source = 'coach_configured';
+      } else {
+        const resolved = await resolveDefaultBudgetForCoach(supabase, coach_id);
+        budget_usd = resolved.budget_usd;
+        source = resolved.source;
+        spent_usd = 0;
+      }
+      const remaining = Math.max(0, budget_usd - spent_usd);
+      const allowed = budget_usd > 0 && remaining >= estimate;
+      const verdict: BudgetCheckResult = {
+        allowed,
+        remaining_usd: remaining,
+        budget_usd,
+        spent_usd,
+        source,
+        fallback_reason: allowed ? undefined : source === 'unresolved' ? 'budget_unresolved' : budget_usd === 0 ? 'budget_disabled' : 'budget_exhausted',
+      };
+      if (!allowed) return unreserved(verdict);
+
+      const claimed = row
+        ? await swapDayRow(supabase, { coach_id, date, seen: row.spent_usd, next_spent: usd6(row.spent_usd + estimate), usage: row.task_class_usage })
+        : await seedDayRow(supabase, { coach_id, date, budget_usd, spent_usd: estimate, usage: {} });
+      if (claimed) return { ...verdict, remaining_usd: Math.max(0, remaining - estimate), spent_usd: usd6(spent_usd + estimate), reserved_usd: estimate, date };
+    }
+    await logServerError('budget: a reservation kept losing to concurrent turns; the turn was allowed unreserved', { action: 'v3.llm.reserve.contention', feature: 'coachhelm_ai_engine', extra: { coach_id, date } }, 'warning');
+  } catch (err) {
+    await logServerError(`budget: a reservation could not be written; the turn was allowed unreserved: ${err instanceof Error ? err.message : 'unknown'}`, { action: 'v3.llm.reserve', feature: 'coachhelm_ai_engine', extra: { coach_id, date } }, 'warning');
+  }
+  return unreserved({ allowed: true, remaining_usd: 0, budget_usd: 0, spent_usd: 0, source: 'unresolved' });
+}
+
+/**
+ * Add `delta_usd` to today's spend and `task_usd` to the task's subtotal, by compare-and-swap. A day with no row yet is seeded. Fails open
+ * (logged): the answer the coach already has is never withheld for a counter.
+ */
+async function adjustSpend(supabase: Sb, args: { coach_id: string; task: SpendTask; delta_usd: number; task_usd: number; date?: string }): Promise<void> {
+  const date = args.date ?? todayUtcDate();
+  try {
+    for (let attempt = 0; attempt < CAS_ATTEMPTS; attempt += 1) {
+      if (attempt > 0) await pause(20 * attempt + Math.floor(Math.random() * 30));
+      const { row, error } = await readDayRow(supabase, args.coach_id, date);
+      if (error) throw new Error(error);
+      if (row) {
+        const usage = { ...row.task_class_usage, [args.task]: usd6(Number(row.task_class_usage[args.task] ?? 0) + args.task_usd) };
+        if (await swapDayRow(supabase, { coach_id: args.coach_id, date, seen: row.spent_usd, next_spent: Math.max(0, usd6(row.spent_usd + args.delta_usd)), usage })) return;
+        continue;
+      }
+      // The day's first spend: its row is seeded with the default budget (the only place the default is resolved, and so logged).
+      const { budget_usd } = await resolveDefaultBudgetForCoach(supabase, args.coach_id);
+      if (await seedDayRow(supabase, { coach_id: args.coach_id, date, budget_usd, spent_usd: Math.max(0, usd6(args.delta_usd)), usage: { [args.task]: usd6(args.task_usd) } })) return;
+    }
+    throw new Error('the day\'s row kept changing under the write');
+  } catch (err) {
+    // Intentionally fail-open: a failed spend-record silently under-counts *this* coach's day, but blocking chat on a telemetry write would
+    // be a worse failure than an uncapped day of usage. Log loudly instead so the miss shows up in the admin dashboard/Sentry.
+    await logServerError(`recordSpend failed: ${err instanceof Error ? err.message : 'unknown'}`, {
       action: 'v3.llm.recordSpend',
       feature: 'coachhelm_ai_engine',
-      errorCode: error.code,
-      extra: { coach_id: args.coach_id, date, cost_usd: args.cost_usd },
+      extra: { coach_id: args.coach_id, date, cost_usd: args.task_usd },
     });
   }
+}
+
+/**
+ * Record actual spend on (coach, today): `spent_usd` and the task's subtotal go up by `cost_usd`, atomically (a compare-and-swap, so a
+ * concurrent turn's write is never overwritten). Caller is expected to call this only on completed billable calls.
+ */
+export async function recordSpend(supabase: Sb, args: { coach_id: string; task: SpendTask; cost_usd: number }): Promise<void> {
+  await adjustSpend(supabase, { coach_id: args.coach_id, task: args.task, delta_usd: args.cost_usd, task_usd: args.cost_usd });
+}
+
+/**
+ * Close a `reserveBudget` claim: the day's spend goes up by what the turn really cost and down by what was claimed for it, so a short answer
+ * gives most of its claim back and a turn that failed before the model ran (`cost_usd` 0) gives all of it back.
+ */
+export async function settleSpend(supabase: Sb, args: { coach_id: string; task: SpendTask; reserved_usd: number; cost_usd: number; /** The reservation's day. */ date?: string }): Promise<void> {
+  await adjustSpend(supabase, { coach_id: args.coach_id, task: args.task, delta_usd: args.cost_usd - usd6(args.reserved_usd), task_usd: args.cost_usd, date: args.date });
 }
 
 /**

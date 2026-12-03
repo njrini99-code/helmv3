@@ -34,7 +34,8 @@ const h = vi.hoisted(() => ({
   toolsFor: vi.fn(),
   logServerError: vi.fn(async () => {}),
   logServerEvent: vi.fn(async () => {}),
-  checkBudget: vi.fn(async () => ({ allowed: true }) as { allowed: boolean; fallback_reason?: string }),
+  reserveBudget: vi.fn(async (..._args: unknown[]) => ({ allowed: true, reserved_usd: 0.05, date: '2026-11-10' }) as { allowed: boolean; fallback_reason?: string; reserved_usd: number; date: string }),
+  settleSpend: vi.fn(async (..._args: unknown[]) => {}),
   loadPlayersFigures: vi.fn(async (..._args: unknown[]) => new Map()),
   loadPlayerProfile: vi.fn(async (..._args: unknown[]) => ({ ok: true })),
   loadRoundsLibrary: vi.fn(async (..._args: unknown[]) => ({ rounds: { list: [], error: false }, unfinished: { list: [], error: false } })),
@@ -47,8 +48,8 @@ vi.mock('@/lib/coachhelm/v2/gate', () => ({
   isCoachHelmEnabledForCoach: vi.fn(async () => ({ effectivelyEnabled: true })),
   isCoachHelmEnabledForPlayer: vi.fn(async () => ({ effectivelyEnabled: true })),
 }));
-vi.mock('@/lib/auth/rate-limit', () => ({ checkRateLimit: vi.fn(async () => ({ allowed: true })), RATE_LIMITS: { API_GENERAL: {} } }));
-vi.mock('@/lib/coachhelm/v3/llm/budget', () => ({ checkBudget: h.checkBudget, recordSpend: vi.fn(async () => {}) }));
+vi.mock('@/lib/auth/rate-limit', () => ({ checkRateLimit: vi.fn(async () => ({ allowed: true })), RATE_LIMITS: { API_GENERAL: {}, COACHHELM_CHAT: {} } }));
+vi.mock('@/lib/coachhelm/v3/llm/budget', () => ({ reserveBudget: h.reserveBudget, settleSpend: h.settleSpend, recordSpend: vi.fn(async () => {}) }));
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: h.logServerError, logServerEvent: h.logServerEvent }));
 vi.mock('@/lib/observability/metrics', () => ({ recordAi: vi.fn() }));
 vi.mock('@/clubhouse/gate', () => ({ isClubhouseFor: vi.fn(async () => true) }));
@@ -79,7 +80,12 @@ vi.mock('@/lib/coachhelm/v3/chat/context/screen-context', () => ({
     screen: raw?.screen ? { screen: raw.screen.toLowerCase(), place: { name: raw.screen } } : null,
   })),
 }));
-vi.mock('@/lib/coachhelm/v3/chat/player-allowance', () => ({ readBucket: vi.fn(async () => 'ok'), recordPlayerSpend: vi.fn(async () => {}) }));
+vi.mock('@/lib/coachhelm/v3/chat/player-allowance', () => ({
+  readBucket: vi.fn(async () => 'ok'),
+  recordPlayerSpend: vi.fn(async () => {}),
+  reservePlayerAllowance: vi.fn(async () => ({ bucket: 'plenty', reserved_micros: 25_000, week: '2026-11-09' })),
+  settlePlayerSpend: vi.fn(async () => {}),
+}));
 vi.mock('@/lib/coachhelm/v3/chat/player-context', () => ({
   resolvePlayerChatContext: vi.fn(async () => ({ coach_id: '', user_id: 'user-9', team_id: 'team-1', team_name: 'Test Team', timezone: 'America/New_York', roster: [{ id: 'player-me', name: 'Eli Stone' }], player_id: 'player-me' })),
 }));
@@ -117,7 +123,7 @@ import { recordSpend } from '@/lib/coachhelm/v3/llm/budget';
 import { CHAT_FEATURES, MissingModelKeyError, plainFeatures } from '@/lib/coachhelm/v3/chat/engine/model';
 import { cancelHeld } from '@/lib/coachhelm/v3/chat/undo-hold';
 import { TURN_ERROR_COPY } from '@/lib/coachhelm/v3/chat/turn-error';
-import { listConversations, resetSurfaceColumnCheck } from '@/lib/coachhelm/v3/chat/persistence';
+import { discardEmptyConversation, listConversations, resetSurfaceColumnCheck } from '@/lib/coachhelm/v3/chat/persistence';
 import { getRound } from '@/lib/coachhelm/v3/chat/readers-direct';
 import { turnMetaOf } from '@/lib/coachhelm/v3/chat/engine/protocol';
 import { proposalSeal } from '@/lib/coachhelm/v3/chat/engine/tasks';
@@ -192,7 +198,9 @@ beforeEach(() => {
   setup();
   h.logServerError.mockClear();
   h.logServerEvent.mockClear();
-  h.checkBudget.mockResolvedValue({ allowed: true });
+  h.reserveBudget.mockClear();
+  h.settleSpend.mockClear();
+  h.reserveBudget.mockResolvedValue({ allowed: true, reserved_usd: 0.05, date: '2026-11-10' });
 });
 
 describe('a plain answer', () => {
@@ -363,7 +371,7 @@ describe('the model a surface runs on', () => {
   const turnLog = () => (h.logServerEvent.mock.calls.map((c) => c as unknown[]).filter((c) => c[0] === 'chat/stream: turn').at(-1)![1] as { extra: Record<string, unknown> }).extra;
 
   it('every coach surface is Claude Sonnet 5.5 and is billed and logged at its rates; a player’s Ask is Claude Haiku 5.5 at high with no fallbacks parameter', async () => {
-    const before = h.checkBudget.mock.calls.length;
+    const before = h.reserveBudget.mock.calls.length;
     for (const surface of ['ask', 'quick_chat', 'practice_helper']) {
       const model = script({ content: [text('74.2.')], usage: { input_tokens: 1000, output_tokens: 200, cache_read_input_tokens: 20_000, cache_creation_input_tokens: 0 } });
       await ask('Team?', null, { surface });
@@ -375,7 +383,7 @@ describe('the model a surface runs on', () => {
     expect(ledger().at(-1)!.cost_usd).toBeCloseTo((1000 * 2 + 20_000 * 0.2 + 200 * 10) / 1e6, 9);
     expect(turnLog()).toMatchObject({ model: 'anthropic/claude-sonnet-5-5', fallbackModel: null });
     // The budget gate reserves a worst-case turn at the same model's rates: 12,000 in at $2 and 2,500 out at $10, per million.
-    const reserved = (h.checkBudget.mock.calls as unknown as Array<[unknown, string, number]>).slice(before).map((call) => call[2]);
+    const reserved = (h.reserveBudget.mock.calls as unknown as Array<[unknown, string, number]>).slice(before).map((call) => call[2]);
     expect(reserved).toHaveLength(3);
     for (const usd of reserved) expect(usd).toBeCloseTo((12_000 * 2 + 2500 * 10) / 1e6, 9);
 
@@ -2071,6 +2079,95 @@ describe('a retried client_turn_id', () => {
   });
 });
 
+describe('chats the coach renamed, deleted or double-sent (audit 2026-12-02, C2)', () => {
+  const CONV = '7b0c8c5e-5d0e-4d58-9d0b-0d2d1f1f4a11';
+  const conversations = () => db.tables.golf_coachhelm_chat_conversations ?? [];
+
+  it('a new chat is titled from its first answer, not the question, once the answer is complete', async () => {
+    script({ content: [text('Avery loses 0.4 strokes a round on the greens, mostly from inside ten feet.')] });
+    const { events } = await ask('how is avery putting lately??');
+    expect(done(events)?.status).toBe('complete');
+    const title = String(conversations()[0]!.title);
+    expect(title).toMatch(/^Avery loses 0\.4 strokes/);
+    expect(title.length).toBeLessThanOrEqual(64);
+  });
+
+  it('a chat the coach renamed while the answer streamed keeps their title', async () => {
+    script({ content: [text('Avery loses 0.4 strokes a round on the greens, mostly from inside ten feet.')] });
+    const first = await ask('how is avery putting lately??');
+    const id = conversationOf(first.events);
+    // Renamed by hand, then a second question: the title is only ever set from the FIRST answer, and never over a rename.
+    conversations().find((c) => c.id === id)!.title = 'Avery putting plan';
+    script({ content: [text('Blake is steady off the tee.')] });
+    await ask('And Blake?', id);
+    expect(conversations().find((c) => c.id === id)!.title).toBe('Avery putting plan');
+  });
+
+  it('a deleted (archived) chat refuses a send as gone and writes nothing', async () => {
+    db.tables.golf_coachhelm_chat_conversations = [{ id: CONV, coach_id: 'coach-1', title: 'Old', archived_at: '2026-12-01T10:00:00Z' }];
+    const model = script();
+    const { response } = await ask('Hello again', CONV);
+    expect(response.status).toBe(404);
+    expect(await response.json()).toMatchObject({ kind: 'gone' });
+    expect(model.requests).toHaveLength(0);
+    expect(db.tables[MESSAGES] ?? []).toHaveLength(0);
+  });
+
+  it('the same question sent again while the first is still being answered is refused, not run twice', async () => {
+    db.tables.golf_coachhelm_chat_conversations = [{ id: CONV, coach_id: 'coach-1', title: 'Old', archived_at: null }];
+    db.tables[MESSAGES] = [{ id: 'u1', conversation_id: CONV, role: 'user', content: 'How is Avery scoring?', created_at: new Date().toISOString(), client_turn_id: 'dup-1', status: null, ui_parts: null }];
+    const model = script({ content: [text('71.4.')] });
+    const { response } = await post({ message: 'How is Avery scoring?', conversation_id: CONV, client_turn_id: 'dup-1' });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ kind: 'rate', reason: 'turn_in_flight' });
+    expect(model.requests).toHaveLength(0);
+    // The budget claim is not made for a request that is turned away.
+    expect(h.reserveBudget).not.toHaveBeenCalled();
+  });
+
+  it('a question stored long ago and never answered is a request that died: its retry runs', async () => {
+    db.tables.golf_coachhelm_chat_conversations = [{ id: CONV, coach_id: 'coach-1', title: 'Old', archived_at: null }];
+    db.tables[MESSAGES] = [{ id: 'u1', conversation_id: CONV, role: 'user', content: 'How is Avery scoring?', created_at: new Date(Date.now() - 10 * 60_000).toISOString(), client_turn_id: 'dup-2', status: null, ui_parts: null }];
+    script({ content: [text('71.4.')] });
+    const { events } = await post({ message: 'How is Avery scoring?', conversation_id: CONV, client_turn_id: 'dup-2' });
+    expect(done(events)?.status).toBe('complete');
+  });
+});
+
+describe('discardEmptyConversation (a chat whose first turn could not be stored)', () => {
+  it('removes a conversation with no messages, and never one that has any', async () => {
+    const empty = '7b0c8c5e-5d0e-4d58-9d0b-0d2d1f1f4a21';
+    const used = '7b0c8c5e-5d0e-4d58-9d0b-0d2d1f1f4a22';
+    db.tables.golf_coachhelm_chat_conversations = [{ id: empty, coach_id: 'coach-1' }, { id: used, coach_id: 'coach-1' }];
+    db.tables[MESSAGES] = [{ id: 'm1', conversation_id: used, role: 'user', content: 'Hi', created_at: new Date().toISOString(), client_turn_id: 't', status: null, ui_parts: null }];
+    await discardEmptyConversation(db.client as never, empty);
+    await discardEmptyConversation(db.client as never, used);
+    expect((db.tables.golf_coachhelm_chat_conversations ?? []).map((c) => c.id)).toEqual([used]);
+  });
+});
+
+describe('the budget claim of a turn (audit 2026-12-02, C4)', () => {
+  it('is settled for the real cost when the turn ends, against the day it was made on', async () => {
+    h.settleSpend.mockClear();
+    script({ content: [text('74.2.')], usage: { input_tokens: 1000, output_tokens: 200, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } });
+    await ask('Team?');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    const [, args] = h.settleSpend.mock.calls.at(-1) as unknown as [unknown, { coach_id: string; task: string; reserved_usd: number; cost_usd: number; date: string }];
+    expect(args).toMatchObject({ coach_id: 'coach-1', task: 'coach_chat', reserved_usd: 0.05, date: '2026-11-10' });
+    expect(args.cost_usd).toBeCloseTo((1000 * 2 + 200 * 10) / 1e6, 9);
+  });
+
+  it('is not made at all for a request that is turned away before it', async () => {
+    h.settleSpend.mockClear();
+    script();
+    // A conversation that is not there is refused before any claim, so there is nothing to give back.
+    const { response } = await ask('Team?', '7b0c8c5e-5d0e-4d58-9d0b-0d2d1f1f4a99');
+    expect(response.status).toBe(404);
+    expect(h.reserveBudget).not.toHaveBeenCalled();
+    expect(h.settleSpend).not.toHaveBeenCalled();
+  });
+});
+
 describe('a turn that does not finish', () => {
   it('a refusal is an answer: the half-streamed words are withdrawn, the coach gets a sentence they can act on, the turn is stored complete, and the category is logged', async () => {
     const model = script({ content: [text('I can')], stop_reason: 'refusal', category: 'general_harms' });
@@ -2172,6 +2269,7 @@ describe('what to ask next', () => {
   beforeEach(() => {
     h.suggestions = true;
     vi.mocked(recordSpend).mockClear();
+    h.settleSpend.mockClear();
   });
 
   it('follows a completed answer, after done: checked, sent as the last event, stored with the turn, and never in what the model is replayed', async () => {
@@ -2217,7 +2315,8 @@ describe('what to ask next', () => {
     expect(row.cost_usd).toBeCloseTo((900 * 0.1 + 120 * 0.5) / 1e6, 12);
     // The answer's own row is the answer's cost alone.
     expect(ledger().find((r) => r.task === 'coach_chat')!.model_id).toBe('anthropic/claude-sonnet-5-5');
-    const spends = vi.mocked(recordSpend).mock.calls.map((c) => (c as unknown as [unknown, { task: string; cost_usd: number }])[1]);
+    // The answer's cost settles the claim made before it ran; the suggestions call, made after, is a plain record.
+    const spends = [...vi.mocked(recordSpend).mock.calls, ...h.settleSpend.mock.calls].map((c) => (c as unknown as [unknown, { task: string; cost_usd: number }])[1]);
     expect(spends.map((x) => x.task).sort()).toEqual(['chat_suggestions', 'coach_chat']);
     expect(spends.find((x) => x.task === 'chat_suggestions')!.cost_usd).toBeCloseTo(row.cost_usd, 12);
     // Nothing a suggestion said is in the ledger.
@@ -2347,7 +2446,7 @@ describe('what to ask next', () => {
     // The answers' rows are there; no suggestions row, and never one written under the answers' key.
     expect(ledger().map((r) => r.task)).toEqual(['coach_chat', 'coach_chat']);
     expect(ledger().every((r) => r.model_id === 'anthropic/claude-sonnet-5-5')).toBe(true);
-    const spends = vi.mocked(recordSpend).mock.calls.map((c) => (c as unknown as [unknown, { task: string }])[1].task);
+    const spends = [...vi.mocked(recordSpend).mock.calls, ...h.settleSpend.mock.calls].map((c) => (c as unknown as [unknown, { task: string }])[1].task);
     expect(spends.filter((t) => t === 'chat_suggestions')).toHaveLength(2);
   });
 
@@ -2660,12 +2759,12 @@ describe('a failure names its kind', () => {
   });
 
   it('in a refused request’s body: the budget, a conversation that is gone', async () => {
-    h.checkBudget.mockResolvedValue({ allowed: false, fallback_reason: 'budget_gated' });
+    h.reserveBudget.mockResolvedValue({ allowed: false, fallback_reason: 'budget_gated', reserved_usd: 0, date: '2026-11-10' });
     const budget = await ask('How is Avery scoring?');
     expect(await budget.response.json()).toMatchObject({ kind: 'budget', reason: 'budget_gated' });
-    h.checkBudget.mockResolvedValue({ allowed: false, fallback_reason: 'budget_disabled' });
+    h.reserveBudget.mockResolvedValue({ allowed: false, fallback_reason: 'budget_disabled', reserved_usd: 0, date: '2026-11-10' });
     expect(await (await ask('How is Avery scoring?')).response.json()).toMatchObject({ kind: 'off' });
-    h.checkBudget.mockResolvedValue({ allowed: true });
+    h.reserveBudget.mockResolvedValue({ allowed: true, reserved_usd: 0.05, date: '2026-11-10' });
     db.tables.golf_coachhelm_chat_conversations = [{ id: '7b0c8c5e-5d0e-4d58-9d0b-0d2d1f1f4a11', coach_id: 'someone-else' }];
     expect(await (await ask('Hello', '7b0c8c5e-5d0e-4d58-9d0b-0d2d1f1f4a11')).response.json()).toMatchObject({ kind: 'gone' });
   });
@@ -2699,7 +2798,7 @@ describe('the surface a conversation was started on', () => {
 
 describe('the gates', () => {
   it('an exhausted budget answers before anything is created', async () => {
-    h.checkBudget.mockResolvedValue({ allowed: false, fallback_reason: 'budget_gated' });
+    h.reserveBudget.mockResolvedValue({ allowed: false, fallback_reason: 'budget_gated', reserved_usd: 0, date: '2026-11-10' });
     const model = script();
     const { response } = await ask('How is Avery scoring?');
     expect(response.status).toBe(429);

@@ -46,12 +46,13 @@ import type { ChatSurface, ScreenLoaders } from '@/lib/coachhelm/v3/chat/engine/
 import { groundingCheck } from '@/lib/coachhelm/v3/chat/grounding';
 import { heldCommitFor } from '@/lib/coachhelm/v3/chat/held-runner';
 import { instructionBlocks } from '@/lib/coachhelm/v3/chat/instructions';
-import { createConversation, getConversation, touchConversation, upsertUserTurn } from '@/lib/coachhelm/v3/chat/persistence';
+import { titleFromAnswer, titleFromQuestion } from '@/lib/coachhelm/v3/chat/conversation-title';
+import { createConversation, discardEmptyConversation, getConversation, retitleConversation, touchConversation, upsertUserTurn } from '@/lib/coachhelm/v3/chat/persistence';
 import { runPlayerTurn } from '@/lib/coachhelm/v3/chat/player-turn';
 import { toolsFor } from '@/lib/coachhelm/v3/chat/registry';
 import { describeTurnError } from '@/lib/coachhelm/v3/chat/turn-error';
 import { sweepHeld } from '@/lib/coachhelm/v3/chat/undo-hold';
-import { checkBudget, recordSpend } from '@/lib/coachhelm/v3/llm/budget';
+import { reserveBudget, settleSpend, recordSpend, type BudgetReservation } from '@/lib/coachhelm/v3/llm/budget';
 import { buildChatLlmCallRow } from '@/lib/coachhelm/v3/llm/chat-call-row';
 import { CHAT_SUGGESTIONS_TASK, estimateCostUsd } from '@/lib/coachhelm/v3/llm/types';
 import { writeChatLedgerRow } from '@/lib/coachhelm/v3/chat/ledger';
@@ -129,6 +130,9 @@ function playerScreenLoaders(sb: Sb, who: { team_id: string; player_id: string; 
 
 /** Worst-case one-turn spend at the rates of the model the surface runs on, for the pre-flight gate only. What is billed is what the API reports. */
 const turnCostEstimateUsd = (ledgerId: string): number => estimateCostUsd(ledgerId, 12000, 2500);
+
+/** A stored question with no answer yet is still being answered for this long: the turn's own deadline is 108 s and the route's cap 120 s. */
+const IN_FLIGHT_WINDOW_MS = 100_000;
 
 const Body = z
   .object({
@@ -270,18 +274,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 
-  // One wave of independent reads: the gate, the rate limit, the conversation and its rows, the budget. They are reads (the rate limit's own
-  // counter aside), so a request any of them turns away has changed nothing. The verdicts are applied in a fixed order, so a coach is told
-  // the same thing for the same fault.
+  // One wave of independent reads: the gate, the rate limit, the conversation and its rows. They are reads (the rate limit's own counter
+  // aside), so a request any of them turns away has changed nothing. The verdicts are applied in a fixed order, so a coach is told the same
+  // thing for the same fault. The budget is NOT read here: it is claimed (reserved) once every other check has passed, so a request that is
+  // turned away claims nothing.
   const parsed = Body.safeParse(await req.json().catch(() => null));
   const earlyConversationId = parsed.success ? parsed.data.conversation_id : null;
   const admin = createAdminClient();
-  const [helmGate, rl, existing, loadedOrError, earlyGate] = await Promise.all([
+  const [helmGate, rl, existing, loadedOrError] = await Promise.all([
     isCoachHelmEnabledForCoach(ctx.coach_id),
-    checkRateLimit(`coachhelm:chat:${ctx.coach_id}`, RATE_LIMITS.API_GENERAL),
+    checkRateLimit(`coachhelm:chat:${ctx.coach_id}`, RATE_LIMITS.COACHHELM_CHAT),
     earlyConversationId ? getConversation(supabase, earlyConversationId) : null,
     earlyConversationId ? loadConversation(supabase, earlyConversationId).catch((err: unknown) => (err instanceof Error ? err : new Error('history'))) : null,
-    earlyConversationId ? null : checkBudget(admin, ctx.coach_id, turnCostEstimateUsd(profileFor(parsed.success ? parsed.data.surface : 'ask').ledgerId)),
   ]);
   // CoachHelm switched off (globally, for the coach or for the team) answers nothing here either; the gate fails closed on a lookup error.
   if (!helmGate.effectivelyEnabled) return refuse(403, 'CoachHelm is off for your team.', 'off');
@@ -293,7 +297,8 @@ export async function POST(req: NextRequest) {
   // A conversation with no rows yet is assumed to have the model-message columns; the first write finds out and falls back if not.
   let loaded: LoadedConversation = { mode: 'columns', rows: [] };
   if (conversationId) {
-    if (!existing || existing.coach_id !== ctx.coach_id) return refuse(404, 'Conversation not found', 'gone');
+    // A chat the coach deleted is gone: a message to it is refused, not quietly written into a chat nobody can see.
+    if (!existing || existing.coach_id !== ctx.coach_id || existing.archived_at) return refuse(404, 'Conversation not found', 'gone');
     if (loadedOrError instanceof Error || !loadedOrError) {
       // Without the stored turns the model would answer with no memory of the conversation, and a Confirm could not find its card.
       await logServerError(`chat/stream: history could not be read: ${loadedOrError instanceof Error ? loadedOrError.message : 'none'}`, { action: 'v3.chat.stream.history' });
@@ -304,15 +309,27 @@ export async function POST(req: NextRequest) {
     if (input.kind === 'message') {
       const answered = loaded.rows.find((r) => r.role === 'assistant' && r.client_turn_id === clientTurnId && r.status !== 'failed');
       if (answered) return storedTurnResponse(answered, conversationId);
+      // The same question sent again while the first is still being answered (a second tab, a retry by the network): it is not run a second
+      // time. The turn is the first request's, and the answer is stored when it finishes. A question that was stored long ago and never
+      // answered is a request that died, and its retry runs.
+      const asking = loaded.rows.find((r) => r.role === 'user' && r.client_turn_id === clientTurnId);
+      const answering = loaded.rows.some((r) => r.role === 'assistant' && r.client_turn_id === clientTurnId);
+      if (asking && !answering && Date.now() - Date.parse(asking.created_at) < IN_FLIGHT_WINDOW_MS) {
+        return refuse(409, 'That question is already being answered.', 'rate', { reason: 'turn_in_flight' });
+      }
     }
   } else if (input.kind !== 'message') {
     return refuse(404, 'Conversation not found', 'gone');
   }
 
-  // The budget gate runs before anything is created, so an exhausted budget leaves no orphan conversation or user turn. A decision is not
-  // gated: the card was offered under the budget, and refusing its Confirm would strand an action the coach has already been shown.
+  // The budget is claimed before anything is created, so an exhausted budget leaves no orphan conversation or user turn. The claim is the
+  // check: it is one compare-and-swap on the day's row, so two turns that start together cannot both pass on the same remaining dollars. It is
+  // settled for what the turn really cost when the turn ends (`recordTurn`). A decision is not gated: the card was offered under the budget,
+  // and refusing its Confirm would strand an action the coach has already been shown.
+  let claim: BudgetReservation | null = null;
   if (input.kind === 'message') {
-    const gate = earlyGate ?? (await checkBudget(admin, ctx.coach_id, turnCostEstimateUsd(profileFor(surface).ledgerId)));
+    const gate = await reserveBudget(admin, ctx.coach_id, turnCostEstimateUsd(profileFor(surface).ledgerId));
+    claim = gate;
     if (!gate.allowed) {
       const message =
         gate.fallback_reason === 'budget_unresolved'
@@ -326,13 +343,23 @@ export async function POST(req: NextRequest) {
   }
 
   const isNewConversation = !conversationId;
+  // Until the first answer is in, a chat is called by its question, cut at a word (never mid-word); the answer then names it.
+  const placeholderTitle = input.kind === 'message' ? titleFromQuestion(input.text) : '';
+  let createdHere = false;
+  // The first answer this chat gets (a failed first attempt leaves only its question, so its retry is still the first answer).
+  const firstAnswer = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
   try {
     if (!conversationId && input.kind === 'message') {
-      conversationId = (await createConversation(supabase, { coach_id: ctx.coach_id, title: input.text.slice(0, 60) || 'New conversation', surface: surface === 'player' ? null : surface })).id;
+      conversationId = (await createConversation(supabase, { coach_id: ctx.coach_id, title: placeholderTitle, surface: surface === 'player' ? null : surface })).id;
+      createdHere = true;
     }
     if (!conversationId) throw new Error('conversation id unresolved');
     if (input.kind === 'message') await upsertUserTurn(supabase, { conversation_id: conversationId, content: input.text, client_turn_id: clientTurnId });
   } catch (err) {
+    // A chat made for this question whose question was not stored would sit in History with nothing in it (audit finding 5): it is taken back.
+    if (createdHere && conversationId) await discardEmptyConversation(supabase, conversationId).catch(() => undefined);
+    // The turn never ran: its claim goes back.
+    if (claim) await settleSpend(admin, { coach_id: ctx.coach_id, task: 'coach_chat', reserved_usd: claim.reserved_usd, cost_usd: 0, date: claim.date }).catch(() => undefined);
     await logServerError(`chat/stream: the question could not be stored: ${describeError(err)}`, { action: 'v3.chat.stream.conv' });
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
@@ -370,11 +397,15 @@ export async function POST(req: NextRequest) {
   const onFinished = (summary: TurnSummary) => {
     later(async () => {
       await touchConversation(supabase, convId).catch(() => undefined);
+      // The first answer names the chat. Only for an answer (not a refusal or an error) and only while the coach has not renamed it.
+      if (firstAnswer && summary.stop === 'complete' && summary.status === 'complete' && summary.refusalCategory === null && input.kind === 'message') {
+        await retitleConversation(supabase, { conversation_id: convId, from: existing?.title ?? placeholderTitle, to: titleFromAnswer(input.text, summary.text) }).catch(() => undefined);
+      }
       if (summary.messageId && summary.proposalKeys.length > 0) {
         await linkProposalsToMessage(supabase, { coach_id: ctx.coach_id, message_id: summary.messageId, idempotency_keys: summary.proposalKeys }).catch(() => undefined);
       }
       if (summary.error) logModelError(summary.error, profile.ledgerId);
-      await recordTurn({ admin, ctx, conversationId: convId, summary, ledgerId: profile.ledgerId });
+      await recordTurn({ admin, ctx, conversationId: convId, summary, ledgerId: profile.ledgerId, claim });
     });
   };
 
@@ -424,17 +455,20 @@ async function recordSuggestions(args: { admin: ReturnType<typeof createAdminCli
  * answer several times over. Carries model, latency, cost, cache use and the grounding check's result; no player name,
  * no prompt text, no database value.
  */
-async function recordTurn(args: { admin: ReturnType<typeof createAdminClient>; ctx: CoachChatContext; conversationId: string; summary: TurnSummary; ledgerId: string }): Promise<void> {
-  const { admin, ctx, conversationId, summary, ledgerId } = args;
+async function recordTurn(args: { admin: ReturnType<typeof createAdminClient>; ctx: CoachChatContext; conversationId: string; summary: TurnSummary; ledgerId: string; claim: BudgetReservation | null }): Promise<void> {
+  const { admin, ctx, conversationId, summary, ledgerId, claim } = args;
   const { usage } = summary;
-  if (usage.calls.length === 0) return;
+  const reserved = claim?.reserved_usd ?? 0;
   const input = promptTokens(usage);
+  const cost = usage.calls.length === 0 ? 0 : input + usage.output > 0 ? turnCostUsd(usage) : turnCostEstimateUsd(ledgerId);
+  // The turn's claim on the day's budget is settled for what it really cost, whatever happened: a turn that never reached the model (no
+  // calls, so cost 0) gives its whole claim back, and the ledger row below failing does not leave the claim standing.
+  if (reserved > 0 || cost > 0) await settleSpend(admin, { coach_id: ctx.coach_id, task: 'coach_chat', reserved_usd: reserved, cost_usd: cost, date: claim?.date }).catch(() => undefined);
+  if (usage.calls.length === 0) return;
   try {
-    const cost = input + usage.output > 0 ? turnCostUsd(usage) : turnCostEstimateUsd(ledgerId);
     await admin.from('golf_coachhelm_llm_calls').insert(
       buildChatLlmCallRow({ coachId: ctx.coach_id, conversationId, modelId: ledgerId, promptTokens: input, completionTokens: usage.output, costUsd: cost, grounded: summary.grounded, unmatchedTokens: summary.unmatched, featuresDropped: summary.featuresDropped }),
     );
-    await recordSpend(admin, { coach_id: ctx.coach_id, task: 'coach_chat', cost_usd: cost });
   } catch {
     // Never fail a coach's answer because accounting hiccuped.
   }
