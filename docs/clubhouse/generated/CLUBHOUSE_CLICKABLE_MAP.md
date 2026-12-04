@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1881 controls in 407 files; 15 forward their caller's id.
+1876 controls in 407 files; 15 forward their caller's id.
 
 ## P001 Shell
 
@@ -763,7 +763,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P007 Messages
 
-152 controls.
+147 controls.
 
 ### `src/clubhouse/screens/messages/ComposerPlusV2.tsx`
 
@@ -987,8 +987,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/messages/thread/BubbleReceipt.tsx`
 
-- CTL-P007-122 53 `button` "Try again" (button, onClick)
-- CTL-P007-123 62 `button` "Discard" (button, onClick)
+- CTL-P007-122 51 `button` "Try again" (button, onClick)
+- CTL-P007-123 59 `button` "Discard" (button, onClick)
 
 ### `src/clubhouse/screens/messages/thread/Composer.tsx`
 
@@ -1006,17 +1006,12 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/messages/thread/PhoneThread.tsx`
 
-- CTL-P007-132 175 `button` "Details for {title|firstName}" (button, onClick)
-- CTL-P007-133 186 `PhoneIconAction` "Details" (onClick)
-- CTL-P007-134 258 `SheetRow` "Reply" (onClick)
-- CTL-P007-135 260 `SheetRow` "{Copy poll|Copy}" (onClick)
-- CTL-P007-136 261 `SheetRow` "Edit" (onClick)
-- CTL-P007-137 264 `SheetRow` "Delete" (onClick)
-- CTL-P007-138 282 `button` "{Remove|React} {toLower…" (button, onClick) CH-7604
-- CTL-P007-139 301 `SheetRow` "Reply" (onClick) CH-7604
-- CTL-P007-140 304 `SheetRow` "{Copy poll|Copy}" (onClick) CH-7604
-- CTL-P007-141 307 `SheetRow` "Edit" (onClick) CH-7604
-- CTL-P007-142 310 `SheetRow` "Delete" (onClick) CH-7604
+- CTL-P007-132 171 `button` "Details for {title|firstName}" (button, onClick)
+- CTL-P007-133 182 `PhoneIconAction` "Details" (onClick)
+- CTL-P007-134 254 `SheetRow` "Reply" (onClick)
+- CTL-P007-135 256 `SheetRow` "{Copy poll|Copy}" (onClick)
+- CTL-P007-136 257 `SheetRow` "Edit" (onClick)
+- CTL-P007-137 260 `SheetRow` "Delete" (onClick)
 
 ### `src/clubhouse/screens/messages/thread/Thread.tsx`
 

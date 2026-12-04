@@ -139,11 +139,6 @@
   {"id":"CTL-P007-135","page":"P007","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","element":"SheetRow","label":null,"labelTemplate":"{Copy poll|Copy}","description":"Copy a message (phone)","role":"both","viewport":"phone","actions":["ACT-P007-COPY-MESSAGE"],"verdict":null,"via":"onClick"},
   {"id":"CTL-P007-136","page":"P007","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","element":"SheetRow","label":"Edit","description":"\"Edit\" button: runs pickHold","role":"both","viewport":"phone","actions":[],"verdict":null,"via":"onClick"},
   {"id":"CTL-P007-137","page":"P007","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","element":"SheetRow","label":"Delete","description":"\"Delete\" button: runs pickHold","role":"both","viewport":"phone","actions":[],"verdict":null,"via":"onClick"},
-  {"id":"CTL-P007-138","page":"P007","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","element":"button","label":null,"labelTemplate":"{Remove|React} {toLowerCase}","description":"\"{Remove|React} {toLowerCase}\" button: runs api.react","role":"both","viewport":"phone","actions":[],"verdict":null,"code":"CH-7604","via":"button, onClick"},
-  {"id":"CTL-P007-139","page":"P007","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","element":"SheetRow","label":"Reply","description":"\"Reply\" button: runs reply","role":"both","viewport":"phone","actions":[],"verdict":null,"code":"CH-7604","via":"onClick"},
-  {"id":"CTL-P007-140","page":"P007","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","element":"SheetRow","label":null,"labelTemplate":"{Copy poll|Copy}","description":"Copy a message (phone)","role":"both","viewport":"phone","actions":["ACT-P007-COPY-MESSAGE"],"verdict":null,"code":"CH-7604","via":"onClick"},
-  {"id":"CTL-P007-141","page":"P007","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","element":"SheetRow","label":"Edit","description":"\"Edit\" button","role":"both","viewport":"phone","actions":[],"verdict":null,"code":"CH-7604","via":"onClick"},
-  {"id":"CTL-P007-142","page":"P007","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","element":"SheetRow","label":"Delete","description":"\"Delete\" button","role":"both","viewport":"phone","actions":[],"verdict":null,"code":"CH-7604","via":"onClick"},
   {"id":"CTL-P007-143","page":"P007","file":"src/clubhouse/screens/messages/thread/Thread.tsx","element":"IconButton","label":"All conversations","description":"\"All conversations\" button: runs onBack","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
   {"id":"CTL-P007-144","page":"P007","file":"src/clubhouse/screens/messages/thread/Thread.tsx","element":"IconButton","label":"Search in conversation","description":"\"Search in conversation\" button: runs setSearching","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
   {"id":"CTL-P007-145","page":"P007","file":"src/clubhouse/screens/messages/thread/Thread.tsx","element":"a","label":"Schedule","description":"\"Schedule\" link: opens a page chosen at run time (calendarHref)","role":"both","viewport":"all","actions":[],"verdict":null,"via":"link, href"},
@@ -155,5 +150,11 @@
   {"id":"CTL-P007-151","page":"P007","file":"src/clubhouse/ui/SwipeRow.tsx","element":"SwipeButton","label":null,"labelTemplate":"{label} (swipe action, trailing)","description":"Runs the row's trailing swipe action (Delete)","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button"},
   {"id":"CTL-P007-152","page":"P007","file":"src/clubhouse/ui/SwipeRow.tsx","element":"button","label":null,"labelTemplate":"{label}","description":"\"{label}\" button: runs onRun","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"}
  ],
- "tombstones": []
+ "tombstones": [
+  {"id":"CTL-P007-138","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","label":"{Remove|React} {toLowerCase}","removedAt":"2026-12-03"},
+  {"id":"CTL-P007-139","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","label":"Reply","removedAt":"2026-12-03"},
+  {"id":"CTL-P007-140","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","label":"{Copy poll|Copy}","removedAt":"2026-12-03"},
+  {"id":"CTL-P007-141","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","label":"Edit","removedAt":"2026-12-03"},
+  {"id":"CTL-P007-142","file":"src/clubhouse/screens/messages/thread/PhoneThread.tsx","label":"Delete","removedAt":"2026-12-03"}
+ ]
 }

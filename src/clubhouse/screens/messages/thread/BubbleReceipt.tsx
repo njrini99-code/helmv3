@@ -3,7 +3,6 @@
 import type { ChMessagesApi } from '../api/types';
 import type { ChMsg } from '../model';
 import { DmReceipt, SeenByPill } from '../seen-by';
-import { useToast } from '../../../ui/Toast';
 import { AlertCircle } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { playReceiptFade, receiptDelayAfter } from '../motion/messages-beats';
@@ -27,7 +26,6 @@ export function BubbleReceipt({
   showTime?: boolean;
   reduced?: boolean;
 }) {
-  const toast = useToast();
   // MOT-SEND-8, 3.5: a receipt that arrives for a message you just sent crossfades in once the bubble has risen (late content).
   const rise = useRef<HTMLSpanElement | null>(null);
   const receipt = !group && carrier && m.mine && !m.failed && !m.pending && !m.deleted && !m.poll;
@@ -52,10 +50,9 @@ export function BubbleReceipt({
             : "Not delivered ·"}
           <button data-ctl="CTL-P007-122"
             type="button"
-            onClick={() => {
-              toast({ title: "Sending again" });
-              api.retry(m.id);
-            }}
+            // "Sending again" (SPEC MSG-216) is toasted by api.retry once attempt() lets the send go: toasted here it also
+            // fired offline, ahead of CH-1903's refusal, so the user read two contradicting messages.
+            onClick={() => api.retry(m.id)}
           >
             Try again
           </button>
