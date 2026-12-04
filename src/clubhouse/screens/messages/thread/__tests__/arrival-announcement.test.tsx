@@ -1,8 +1,8 @@
 import { act, render } from '@testing-library/react';
 import { createRef } from 'react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThreadScroller } from '../ThreadScroller';
-import { arrivalToAnnounce, nextSeen } from '../use-arrival-announcement';
+import { ARRIVAL_HOLD_MS, ARRIVAL_QUEUE_MAX, arrivalToAnnounce, arrivalsToAnnounce, nextSeen, queueArrivals } from '../use-arrival-announcement';
 import type { ChMessagesApi } from '../../api/types';
 import type { ChConv, ChMsg, ChThreadItem } from '../../model';
 
@@ -113,5 +113,41 @@ describe('arrivalToAnnounce', () => {
     const empty = nextSeen(null, 'c1', [], false);
     expect(arrivalToAnnounce(empty, 'c1', [msg('1')], false)?.id).toBe('1');
     expect(arrivalToAnnounce(empty, 'c1', [msg('1'), msg('2')], false)).toBeNull();
+  });
+});
+
+/** MSG-7 (owner pick, 3 Dec 2026): two arrivals in one second queue rather than overwrite. */
+describe('71808 arrivals queue (MSG-7)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('two that land together are both found, in order; your own between them is not', () => {
+    const list = [msg('1'), msg('2')];
+    const seen = nextSeen(null, 'c1', list, false);
+    expect(arrivalsToAnnounce(seen, 'c1', [...list, msg('3'), msg('mine', { mine: true }), msg('4')], false).map((m) => m.id)).toEqual(['3', '4']);
+  });
+
+  it('a second arrival a moment later is appended as its own line; the first is not overwritten', () => {
+    const first = [msg('1'), msg('2')];
+    const { container, rerender } = render(<Harness api={apiOf(first)} />);
+    act(() => rerender(<Harness api={apiOf([...first, msg('3', { text: 'Bus at 6' })])} />));
+    const firstLine = status(container).firstElementChild;
+    act(() => rerender(<Harness api={apiOf([...first, msg('3', { text: 'Bus at 6' }), msg('4', { text: 'Bring rain gear' })])} />));
+    const lines = [...status(container).children].map((n) => n.textContent);
+    expect(lines).toEqual(['Eli Brandt: Bus at 6', 'Eli Brandt: Bring rain gear']);
+    // The first line is the same node: a log announces only what was added.
+    expect(status(container).firstElementChild).toBe(firstLine);
+  });
+
+  it('holds at most a few lines, and each leaves quietly once the log has been quiet a while', () => {
+    vi.useFakeTimers();
+    const lines = queueArrivals([], [1, 2, 3, 4].map((seq) => ({ seq, text: `t${seq}` })));
+    expect(lines.map((l) => l.seq)).toEqual([2, 3, 4]);
+    expect(lines).toHaveLength(ARRIVAL_QUEUE_MAX);
+    const first = [msg('1')];
+    const { container, rerender } = render(<Harness api={apiOf(first)} />);
+    act(() => rerender(<Harness api={apiOf([...first, msg('2')])} />));
+    expect(status(container).children).toHaveLength(1);
+    act(() => vi.advanceTimersByTime(ARRIVAL_HOLD_MS));
+    expect(status(container).children).toHaveLength(0);
   });
 });

@@ -14,6 +14,7 @@ import { ReplyQuote } from './MessageText';
 import { BubbleHoverBar } from './BubbleHoverBar';
 import { BubbleReceipt } from './BubbleReceipt';
 import { FORMER_MEMBER } from '../../../lib/person-fallback';
+import { FailedMark, sendStateLabel, useSendStateMenu } from './SendState';
 
 export function Bubble({
   api,
@@ -50,7 +51,12 @@ export function Bubble({
   const who = personOf(api, m.senderId);
   // A message that arrives, yours or theirs, is an insert (3.5): the list's 8 px rise on the iOS curve (ListPresence). A deleted
   // message still closes in place.
-  const act = useBubbleActions({ api, m, group, picking, setPicking, onEdit, onDelete, onActions, onReply, onSeenBy });
+  // A message waiting for signal (MSG-1) was never sent: it takes none of a sent message's actions (react, reply, edit),
+  // only its own menu, so the shared actions treat it as unsent.
+  const unsent = !!m.failed || !!m.waiting;
+  const act = useBubbleActions({ api, m: m.waiting ? { ...m, failed: "refused" } : m, group, picking, setPicking, onEdit, onDelete, onActions, onReply, onSeenBy });
+  // MSG-3: a failed or waiting message opens Try again / Send now and Delete message from its mark or the bubble itself.
+  const sendState = useSendStateMenu(api, m);
   if (m.deleted) {
     return (
       <div
@@ -84,6 +90,7 @@ export function Bubble({
         (first ? " is-first" : "") +
         (last ? " is-last" : "") +
         (m.failed ? " is-failed" : "") +
+        (m.waiting ? " is-waiting" : "") +
         (api.foundMessageId === m.id ? " is-found" : "")
       }
     >
@@ -105,10 +112,26 @@ export function Bubble({
         {/* MSG-218: the quote is a chip above the bubble, in the column; the line below is exactly as wide as the bubble. */}
         {m.replyToId && <ReplyQuote api={api} replyToId={m.replyToId} />}
         <div className="ch-ms-msg__line">
-          <div className="ch-ms-msg__stack" {...act.press} {...act.rightClick} {...(!m.failed && !m.deleted ? { "data-ch-press-scale": ".97", onClick: act.toggleLikeOnDouble, onDoubleClick: (e: ReactMouseEvent) => e.preventDefault() } : {})}>
+          <div
+            className="ch-ms-msg__stack"
+            {...act.press}
+            {...act.rightClick}
+            {...(unsent
+              ? { onClick: (e: ReactMouseEvent<HTMLElement>) => sendState.open(e.currentTarget) }
+              : !m.deleted
+                ? { "data-ch-press-scale": ".97", onClick: act.toggleLikeOnDouble, onDoubleClick: (e: ReactMouseEvent) => e.preventDefault() }
+                : {})}
+          >
             <BubbleBody api={api} m={m} first={first} last={last} group={group} who={who} />
           </div>
-          {onActions && !m.failed && (
+          {m.mine && m.failed && <FailedMark m={m} onOpen={sendState.open} />}
+          {/* A waiting message's menu for VoiceOver and a keyboard (the bubble is not a tab stop while it waits). */}
+          {m.mine && m.waiting && (
+            <button data-ctl="CTL-P007-155" type="button" className="ch-sr-only ch-sr-only--focusable" aria-haspopup="menu" onClick={(e) => sendState.open(e.currentTarget)}>
+              {sendStateLabel(m)}. Options
+            </button>
+          )}
+          {onActions && !unsent && (
             <button data-ctl="CTL-P007-118"
               type="button"
               className="ch-sr-only ch-sr-only--focusable"
@@ -118,7 +141,7 @@ export function Bubble({
               Message actions
             </button>
           )}
-          {!m.failed && !m.deleted && !onActions && (
+          {!unsent && !m.deleted && !onActions && (
             <BubbleHoverBar
               api={api}
               m={m}
@@ -139,6 +162,7 @@ export function Bubble({
       </div>
       <span className="ch-msv-time ch-num">{clock(m.at, api.timeZone, api.clock)}</span>
       {act.lifted && <BubbleHoldLift api={api} m={m} group={group} onSeenBy={onSeenBy} act={act} />}
+      {sendState.menu}
     </PresenceRow>
   );
 }

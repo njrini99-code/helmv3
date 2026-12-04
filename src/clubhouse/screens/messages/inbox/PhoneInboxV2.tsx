@@ -18,6 +18,7 @@ import { ConvRow } from './ConvRow';
 import { PinTile } from './PinTile';
 import { InboxSkeleton } from './InboxSkeleton';
 import { AnnouncementsSection } from '../announcements';
+import { AckCard } from './AckCard';
 import { MessageHits } from '../message-hits';
 
 /* Inbox */
@@ -74,6 +75,8 @@ export function PhoneInboxV2({ api, onNew, onTeam }: { api: ChMessagesApi; onNew
         <MessagesFirstRun coach={api.viewer.role === "coach"} teamName={api.teamName ?? undefined} onNew={onNew} onTeam={api.viewer.role === "coach" ? onTeam : undefined} />
       ) : (
         <div className="ch-msp-list" ref={reveal}>
+          {/* MSG-2: what waits on the player leads, outside the pinned and recent blocks. */}
+          <AckCard api={api} q={q} />
           {pinned.length > 0 && (
             <section className="ch-msv-card" aria-label="Pinned">
               <h2 className="ch-msv-card__h">Pinned</h2>

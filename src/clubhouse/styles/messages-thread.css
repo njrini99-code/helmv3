@@ -132,44 +132,55 @@
   padding: calc(7.5 * var(--ch-type-k)) var(--ch-ms-px-13) 12px;
 }
 
-/* MSG-216 Failed send: the bubble stays as sent; a danger pill under it reads "Not delivered · Try again". */
+/* MSG-216, MSG-3 (owner pick, 3 Dec 2026): a failed send reads like iPhone Messages. Under the bubble, "Not delivered" (or
+   "Couldn’t confirm it sent") in the receipt's place and size, in the error red; beside it the red mark, a 44 px key that
+   opens Try again and Delete message. The bubble keeps its width up to the key, never wrapping the key below it. */
 [data-ch-ms-v2] .ch-ms-msg__fail {
-  gap: 6px;
+  display: block;
   min-height: 0;
-  margin: 6px 2px 0;
-  padding: var(--ch-ms-px-3) var(--ch-ms-px-9);
-  background: var(--ch-card-bg);
-  box-shadow: var(--ch-elevation-card);
-  font: var(--ch-type-footnote);
-  letter-spacing: var(--ch-track-13);
+  margin: 4px 2px 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: var(--ch-type-caption);
+  font-weight: var(--ch-fw-500);
   color: var(--ch-flag);
 }
-[data-ch-ms-v2] .ch-ms-msg__fail button {
-  position: relative;
-  border: 0;
-  background: none;
-  color: inherit;
-  font-family: inherit;
-  font-size:inherit;
-  font-weight:inherit;
-  cursor: pointer;
-  text-decoration: none;
-}
-/* Try again and Discard keep their footnote size in the pill; each takes a 44 px tall hit area around it (Clubhouse touch
-   target). Sideways it reaches only half the 6 px gap, so the two areas never overlap and a tap lands on the word it is on. */
-[data-ch-ms-v2] .ch-ms-msg__fail button::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: -3px;
-  left: -3px;
+[data-ch-ms-v2] .ch-ms-msg__fail-mark {
+  display: grid;
+  flex: none;
+  order: -1;
+  place-items: center;
+  width: 44px;
   height: 44px;
-  transform: translateY(-50%);
+  margin-inline: 2px -10px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ch-radius-full);
+  background: none;
+  color: var(--ch-flag);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-[data-ch-ms-v2] .ch-ms-msg__fail button:first-of-type {
-  font-weight:var(--ch-fw-700);
+[data-ch-ms-v2] .ch-ms-msg__fail-mark:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: -4px;
 }
-[data-ch-ms-v2] .ch-ms-msg__fail button + button {
+[data-ch-ms-v2] .ch-ms-msg.is-failed .ch-ms-msg__stack,
+[data-ch-ms-v2] .ch-ms-msg.is-waiting .ch-ms-msg__stack {
+  max-width: calc(100% - 36px);
+  cursor: pointer;
+}
+/* MSG-1: a message waiting for signal is drawn dimmed; it comes up to full strength as it sends (no motion of its own). */
+[data-ch-ms-v2] .ch-ms-msg.is-waiting .ch-ms-msg__stack {
+  opacity: 0.55;
+}
+/* MSG-1, MSG-3: "Waiting for signal · sends when you’re back" and "Sending…": the receipt's own quiet line. */
+[data-ch-ms-v2] .ch-ms-msg__state {
+  display: block;
+  margin: 4px 2px 0;
+  font: var(--ch-type-caption);
   color: var(--ch-text-tertiary);
 }
 

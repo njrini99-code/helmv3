@@ -140,14 +140,15 @@ export function HoldSeenRow({ api, m, onOpen }: { api: ChMessagesApi; m: ChMsg; 
 
 /**
  * The receipt under your latest message in a group (MSG-215): a paper pill with up to five overlapping 16 px faces and "Seen by n of
- * m" or "Seen by everyone"; a tap opens the list (a coach). Nobody has read it yet: a plain "Delivered" pill, not a button. A viewer
+ * m" or "Seen by everyone"; a tap opens the list (a coach). Nobody has read it yet: a plain "Sent" pill, not a button (MSG-5: the
+ * app knows the server kept it, not that a phone got it, so it never says "Delivered"). A viewer
  * who may not open the list (a player) sees the count and no faces.
  */
 export function SeenByPill({ api, m, onOpen }: { api: ChMessagesApi; m: ChMsg; onOpen?: (anchor: HTMLElement) => void }) {
   const seen = useSeenBy(api, m);
   if (!seen) return null;
   const n = seen.s.seen.length;
-  const words = n === 0 ? "Delivered" : n < seen.s.total ? <>Seen by <b className="ch-num">{n}</b> of {seen.s.total}</> : "Seen by everyone";
+  const words = n === 0 ? "Sent" : n < seen.s.total ? <>Seen by <b className="ch-num">{n}</b> of {seen.s.total}</> : "Seen by everyone";
   const open = n > 0 && seen.canOpen && onOpen ? onOpen : null;
   const name = seenByAccessibleName(seen.s, !!open);
   const faces = seen.canOpen ? <SeenFaces api={api} ids={seen.s.seen} size={16} max={5} /> : null;
@@ -168,7 +169,7 @@ export function SeenByPill({ api, m, onOpen }: { api: ChMessagesApi; m: ChMsg; o
 }
 
 /**
- * The receipt under your latest message in a direct thread (MSG-214, MOT-SEND-10): "Delivered", then "Seen 8:15 AM" today,
+ * The receipt under your latest message in a direct thread (MSG-214, MOT-SEND-10): "Sent", then "Seen 8:15 AM" today,
  * "Seen Yesterday", "Seen Sat" or "Seen Sep 3" later (DM-05, the inbox rail's own words), as plain text like iMessage's Read line; the words
  * crossfading over 180 ms. The time is the reader's, shown to a coach from the read marks; a player (or no mark yet) reads plain "Seen"
  * (Q-44). Renders nothing for a pending, failed, deleted or poll message.
@@ -176,7 +177,9 @@ export function SeenByPill({ api, m, onOpen }: { api: ChMessagesApi; m: ChMsg; o
 export function DmReceipt({ api, m }: { api: ChMessagesApi; m: ChMsg }) {
   const reduced = useChReducedMotion();
   if (m.pending || m.failed || m.deleted || m.poll) return null;
-  let label = "Delivered";
+  // MSG-5 (owner pick, 3 Dec 2026): "Sent", never "Delivered". A confirmed send means the server saved it; the app has
+  // no word from the other phone, and a player's push may be held through class (P-10).
+  let label = "Sent";
   if (m.seen) {
     const marks = api.receipts?.marks;
     const readAt = marks && api.viewer.role === "coach" ? (seenBy(m.at, m.senderId, marks).seen.map((id) => marks.get(id)).find((t): t is string => !!t) ?? null) : null;

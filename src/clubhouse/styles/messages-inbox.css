@@ -487,6 +487,18 @@
   border-radius: 50%;
   background: var(--ch-accent-ink);
 }
+/* MSG-6: a muted conversation's unread dot is hollow, the same size and place: it is unread, but it asks for nothing and
+   stays off the badge. */
+[data-ch-ms-v2] .ch-inb .ch-ms-row .ch-msv-dot.is-muted,
+[data-ch-ms-v2] .ch-ms-row .ch-msv-dot.is-muted {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ch-inb-ink-3, var(--ch-text-tertiary));
+}
+/* MSG-9: "4 new" leads a busy group's preview, in the unread line's ink and weight. */
+[data-ch-ms-v2] .ch-ms-row__new {
+  font-weight: var(--ch-fw-600);
+  color: var(--ch-text-primary);
+}
 /* The preview: 15k over two lines, ink-2 when read and ink when unread. */
 [data-ch-ms-v2] .ch-inb .ch-ms-row__bot {
   display: block;
@@ -809,4 +821,57 @@
   gap: var(--ch-inb-10);
   margin-bottom: var(--ch-space-1);
   padding: 0 var(--ch-page-x-phone);
+}
+
+/*
+ * MSG-2 (owner pick A, 3 Dec 2026): what waits on the player leads the inbox. One card above the conversations: the
+ * paper card with the champagne attention ring (champagne means attention; red is for errors), an eyebrow in the
+ * champagne ink, the announcement's title and two lines of it, then Acknowledge and Open. It leaves with the last
+ * announcement waiting.
+ */
+[data-ch-ms-v2] .ch-ms-ack {
+  display: grid;
+  gap: 6px;
+  margin: 0 var(--ch-page-x-phone) 12px;
+  padding: 14px 16px;
+  border-radius: var(--ch-radius-lg);
+  background: var(--ch-card-bg);
+  box-shadow: var(--ch-ring-attention-inset), var(--ch-elevation-card);
+}
+[data-ch-ms-v2] .ch-ms-rail .ch-ms-ack {
+  margin: 4px 12px 12px;
+}
+[data-ch-ms-v2] .ch-ms-ack__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--ch-type-12-strong);
+  color: var(--ch-champagne-ink);
+}
+[data-ch-ms-v2] .ch-ms-ack__title {
+  margin: 0;
+  font: var(--ch-type-headline);
+  color: var(--ch-text-primary);
+}
+[data-ch-ms-v2] .ch-ms-ack__body {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font: var(--ch-type-15);
+  color: var(--ch-text-secondary);
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+[data-ch-ms-v2] .ch-ms-ack__acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+@media (forced-colors: active) {
+  [data-ch-ms-v2] .ch-ms-ack {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
 }

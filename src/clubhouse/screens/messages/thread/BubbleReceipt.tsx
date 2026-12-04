@@ -3,13 +3,12 @@
 import type { ChMessagesApi } from '../api/types';
 import type { ChMsg } from '../model';
 import { DmReceipt, SeenByPill } from '../seen-by';
-import { AlertCircle } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { playReceiptFade, receiptDelayAfter } from '../motion/messages-beats';
 import { takeSendStamp } from './send-stamps';
-import { Icon } from '../../../ui/Icon';
+import { SendingLine } from './SendState';
 
-/** Under a bubble: Not sent / Try again, the Seen receipt on the carrier, and "Notified anyway". */
+/** Under a bubble: Not delivered, Waiting for signal or Sending…, the receipt on the carrier, and "Notified anyway". */
 export function BubbleReceipt({
   api,
   m,
@@ -28,7 +27,7 @@ export function BubbleReceipt({
 }) {
   // MOT-SEND-8, 3.5: a receipt that arrives for a message you just sent crossfades in once the bubble has risen (late content).
   const rise = useRef<HTMLSpanElement | null>(null);
-  const receipt = !group && carrier && m.mine && !m.failed && !m.pending && !m.deleted && !m.poll;
+  const receipt = !group && carrier && m.mine && !m.failed && !m.pending && !m.waiting && !m.deleted && !m.poll;
   useEffect(() => {
     if (!receipt) return;
     const at = takeSendStamp(m.id);
@@ -39,27 +38,23 @@ export function BubbleReceipt({
   return (
     <>
       {m.failed ? (
+        // MSG-3: the line under the bubble says what happened, as iPhone Messages does; the red mark beside the bubble
+        // (FailedMark) and the bubble itself open Try again and Delete message. Still an alert (CH-7016, CH-7017).
         <span
           className="ch-ms-msg__fail"
           role="alert"
           data-ch-code={m.failed === "unknown" ? "CH-7017" : "CH-7016"}
         >
-          <Icon icon={AlertCircle} size={14} />
-          {m.failed === "unknown"
-            ? "Couldn’t confirm this message sent. Check before sending again."
-            : "Not delivered ·"}
-          <button data-ctl="CTL-P007-122"
-            type="button"
-            // "Sending again" (SPEC MSG-216) is toasted by api.retry once attempt() lets the send go: toasted here it also
-            // fired offline, ahead of CH-1903's refusal, so the user read two contradicting messages.
-            onClick={() => api.retry(m.id)}
-          >
-            Try again
-          </button>
-          <button data-ctl="CTL-P007-123" type="button" onClick={() => api.discard(m.id)}>
-            Discard
-          </button>
+          {m.failed === "unknown" ? "Couldn’t confirm it sent" : "Not delivered"}
         </span>
+      ) : m.waiting ? (
+        // MSG-1: written with no signal, it waits on this device and sends itself when the signal returns.
+        <span className="ch-ms-msg__state" data-ch-send-state="waiting">
+          Waiting for signal · sends when you’re back
+        </span>
+      ) : m.mine && m.pending && !m.poll ? (
+        // MSG-3: a send the server hasn't confirmed after a second says so; the receipt takes its place when it lands.
+        <SendingLine reduced={reduced} />
       ) : (
         // The lane: times live behind the drag (S-MSG.times); only your latest message keeps its receipt, as a pill (S-MSG.seen).
         group ? (

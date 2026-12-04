@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1875 controls in 407 files; 15 forward their caller's id.
+1877 controls in 408 files; 15 forward their caller's id.
 
 ## P001 Shell
 
@@ -763,7 +763,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P007 Messages
 
-147 controls.
+149 controls.
 
 ### `src/clubhouse/screens/messages/ComposerPlusV2.tsx`
 
@@ -880,6 +880,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P007-066 260 `div` "Message actions backdrop (ledger)" (onClick) CH-7604
 - CTL-P007-067 261 `div` "Held message copy (ledger)" (onPointerDown) CH-7604
 
+### `src/clubhouse/screens/messages/inbox/AckCard.tsx`
+
+- CTL-P007-153 41 `Button` "Acknowledge" (button, onClick)
+- CTL-P007-154 59 `Button` "Open" (button, onClick)
+
 ### `src/clubhouse/screens/messages/inbox/ConvRow.tsx`
 
 - CTL-P007-068 93 `ConvRowButton` "(no label)" (button)
@@ -888,11 +893,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/messages/inbox/ConvRowButton.tsx`
 
-- CTL-P007-071 91 `button` "{body}" (button)
+- CTL-P007-071 107 `button` "{body}" (button)
 
 ### `src/clubhouse/screens/messages/inbox/PhoneInboxV2.tsx`
 
-- CTL-P007-072 62 `button` "New message" (button, onClick)
+- CTL-P007-072 63 `button` "New message" (button, onClick)
 
 ### `src/clubhouse/screens/messages/inbox/PinTile.tsx`
 
@@ -901,7 +906,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/messages/inbox/Rail.tsx`
 
-- CTL-P007-075 82 `button` "New message" (button, onClick)
+- CTL-P007-075 90 `button` "New message" (button, onClick)
 
 ### `src/clubhouse/screens/messages/message-hits.tsx`
 
@@ -961,7 +966,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P007-109 90 `button` "{name}" (button, onClick) CH-7608
 - CTL-P007-110 129 `button` "Seen by {length}…" (button, onClick, role=menuitem)
-- CTL-P007-111 156 `button` "{faces} {name}" (button, onClick) CH-7608
+- CTL-P007-111 157 `button` "{faces} {name}" (button, onClick) CH-7608
 
 ### `src/clubhouse/screens/messages/thread-v2.tsx`
 
@@ -977,7 +982,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/messages/thread/Bubble.tsx`
 
-- CTL-P007-118 112 `button` "Message actions" (button, onClick) CH-7804
+- CTL-P007-155 130 `button` "{sendStateLabel}. Options" (button, onClick)
+- CTL-P007-118 135 `button` "Message actions" (button, onClick) CH-7804
 
 ### `src/clubhouse/screens/messages/thread/BubbleHoverBar.tsx`
 
@@ -985,19 +991,14 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P007-120 47 `button` "Reply" (button, onClick)
 - CTL-P007-121 51 `button` "More actions" (button, onClick)
 
-### `src/clubhouse/screens/messages/thread/BubbleReceipt.tsx`
-
-- CTL-P007-122 51 `button` "Try again" (button, onClick)
-- CTL-P007-123 59 `button` "Discard" (button, onClick)
-
 ### `src/clubhouse/screens/messages/thread/Composer.tsx`
 
-- CTL-P007-124 344 `IconButton` "Cancel edit" (button, onClick)
-- CTL-P007-125 351 `IconButton` "Cancel reply" (button, onClick)
-- CTL-P007-126 356 `button` "Dismiss {name}" (button, onClick)
-- CTL-P007-127 365 `div` "Composer field edge (ledger)" (onClick)
-- CTL-P007-128 422 `Button` "Keep my draft" (button, onClick)
-- CTL-P007-129 425 `Button` "Replace" (button, onClick)
+- CTL-P007-124 345 `IconButton` "Cancel edit" (button, onClick)
+- CTL-P007-125 352 `IconButton` "Cancel reply" (button, onClick)
+- CTL-P007-126 357 `button` "Dismiss {name}" (button, onClick)
+- CTL-P007-127 366 `div` "Composer field edge (ledger)" (onClick)
+- CTL-P007-128 423 `Button` "Keep my draft" (button, onClick)
+- CTL-P007-129 426 `Button` "Replace" (button, onClick)
 
 ### `src/clubhouse/screens/messages/thread/MessageText.tsx`
 
@@ -1012,6 +1013,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P007-135 256 `SheetRow` "{Copy poll|Copy}" (onClick)
 - CTL-P007-136 257 `SheetRow` "Edit" (onClick)
 - CTL-P007-137 260 `SheetRow` "Delete" (onClick)
+
+### `src/clubhouse/screens/messages/thread/SendState.tsx`
+
+- CTL-P007-156 57 `button` "{sendStateLabel}. Options" (button, onClick)
 
 ### `src/clubhouse/screens/messages/thread/Thread.tsx`
 

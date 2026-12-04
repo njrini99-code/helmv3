@@ -165,7 +165,7 @@ export function Messages({ data }: { data: ChMessagesData }) {
 
   const msgs = useGolfMessages(selectedId ?? '', data.viewerUserId, { ...({ typingExpiryMs: 5000 }), deferMarkRead: !!selectedId && selectedId === autoOpened, classAwareness: awareness });
   const privateTyping = usePrivateTyping(selectedId, data.viewerUserId);
-  const liveIds = useMemo(() => msgs.messages.filter((m) => m.conversation_id === selectedId && !m.sendFailed).map((m) => m.id), [msgs.messages, selectedId]);
+  const liveIds = useMemo(() => msgs.messages.filter((m) => m.conversation_id === selectedId && !m.sendFailed && !m.waiting).map((m) => m.id), [msgs.messages, selectedId]);
   const reactions = useMessageReactions(selectedId ?? '', liveIds, data.viewerUserId);
   const { sendMessageWithAttachments, getPendingAttachmentSend, retryPendingAttachmentSend } = useMessageAttachments({ recoverable: true });
 
@@ -501,7 +501,9 @@ export function Messages({ data }: { data: ChMessagesData }) {
           ...(m.notify_anyway && m.notify_anyway_pushed_at ? { notifiedAnyway: true } : {}),
           // A poll whose payload doesn't parse draws as its plain-text copy (`content`), never as a broken card.
           poll: m.kind === 'poll' && !m.is_deleted ? parsePollPayload(m.payload) : null,
-          pending: !!m.pending,
+          // A waiting message (MSG-1) has not been sent either: no receipt, no Seen by, never the receipt's carrier.
+          pending: !!m.pending || !!m.waiting,
+          ...(m.waiting ? { waiting: true } : {}),
           ...attachmentFacts.get(m.id),
         })),
     [msgs.messages, msgs.currentUserId, selectedId, data.viewerUserId, attachmentFacts],

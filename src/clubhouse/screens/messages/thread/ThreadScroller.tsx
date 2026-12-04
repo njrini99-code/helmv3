@@ -45,7 +45,7 @@ export function ThreadScroller({
   // the moment loading ends, so the rows must be in the page then.
   const loading = api.msgsLoading && !api.msgs.length;
   const reveal = useBusyReveal<HTMLDivElement>(loading && !api.msgsError ? 'skeleton' : 'ready');
-  const arrival = useArrivalAnnouncement(api, conv);
+  const arrivals = useArrivalAnnouncement(api, conv);
   return (
       <div
         className={className}
@@ -111,10 +111,11 @@ export function ThreadScroller({
             renderTyping()
           )}
         </div>
-        {/* The conversation's log (WAI-ARIA `log`, implicitly polite), holding only the latest arrival, so a screen reader says
-            each one once. After the list: use-thread-anchor observes the scroller's first child, which must stay `.ch-ms-msgs`. */}
+        {/* The conversation's log (WAI-ARIA `log`, implicitly polite): each arrival is a line appended to it (MSG-7), so a
+            screen reader says each one once and two in a row are both said, in order. After the list: use-thread-anchor
+            observes the scroller's first child, which must stay `.ch-ms-msgs`. */}
         <span className="ch-sr-only" role="log">
-          {arrival.text && <span key={arrival.seq}>{arrival.text}</span>}
+          {arrivals.map((a) => <span key={a.seq}>{a.text}</span>)}
         </span>
       </div>
   );

@@ -1124,6 +1124,10 @@ features:
         # fills it are both new (2026-09) and both outside GOVERNED_PATTERNS.
         - src/hooks/golf/use-surface-prewarm.ts
         - src/lib/golf/client-resource-cache.ts
+        # MSG-1 (2026-12-03): the offline outbox the thread hook drains, and the
+        # Messages badge's unread count (MSG-6 mute rule).
+        - src/lib/golf/message-outbox.ts
+        - src/lib/golf/unread-message-count.ts
       db:
         - supabase/migrations/*messag*.sql
         # P-2 polls' held guards (vote guard, payload freeze).
