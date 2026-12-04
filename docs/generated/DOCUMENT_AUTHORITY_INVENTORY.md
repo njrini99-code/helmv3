@@ -346,6 +346,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/ai-system/selfheal/repair-contract.md` | current | yes | - | yes | - |
 | `docs/ai-system/selfheal/triage-contract.md` | current | yes | - | yes | - |
 | `docs/architecture/coachhelm-evidence-contract.md` | current | yes | - | yes | - |
+| `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-copy-week-contract.md` | current | - | - | - | - |
 | `memory/system/golfhelm-engineering-os.md` | current | - | - | yes | - |
 | `memory/templates/ui-contract.md` | current | - | - | - | - |
 

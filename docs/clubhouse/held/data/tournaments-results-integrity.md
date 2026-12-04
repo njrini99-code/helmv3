@@ -2,7 +2,7 @@
 
 ```text
 Plan ID: HD-tournaments-results-integrity
-Status: HELD
+Status: RELEASED
 Pages: Tournaments (P016)
 Feature: calendar_events
 Migration: supabase/migrations/20261202130000_golf_tournament_results_integrity.sql

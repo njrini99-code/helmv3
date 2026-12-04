@@ -107,6 +107,25 @@
       ]
     },
     {
+      "id": "ACT-P006-COPY-WEEK",
+      "label": "Copy a week's events to the next week",
+      "component": "src/clubhouse/screens/calendar/copy-week.tsx#CopyWeekSheet",
+      "handler": "publish (useAction calendar.copyWeek)",
+      "service": "src/app/golf/actions/calendar-events.ts#copyGolfEventsToNextWeek",
+      "data": [
+        "golf_events",
+        "golf_event_attendance"
+      ],
+      "bridge": {
+        "success": 60185,
+        "permission": 60809
+      },
+      "tests": [
+        "src/clubhouse/__tests__/calendar-copy-week.test.tsx"
+      ],
+      "useAction": "calendar.copyWeek"
+    },
+    {
       "id": "ACT-P006-EDIT-EVENT",
       "label": "Save or move an event (this event, this and following, or all in a series)",
       "component": "src/clubhouse/screens/calendar/editor.tsx#EventEditor",
