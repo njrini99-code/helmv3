@@ -31,18 +31,20 @@ export function dayLabel(count: number, competition: boolean): string {
 
 /**
  * The coach's Next row, second line (spec B §4): who is going and who hasn't replied, with one Nudge, only while the
- * event still takes a reply and someone hasn't given one. The Nudge is the phone day card's own (DayCard): Messages
- * prefilled with the same draft, never sent. Null otherwise.
+ * event still takes a reply and someone hasn't given one. The Nudge is the phone Up next's own (HOME-2, UpNextReplies):
+ * Messages prefilled with the same draft, never sent. Null otherwise.
  */
 export function nextReplies(e: ChHomeEvent | null | undefined, today: string | null): { line: string; nudge: { href: string; label: string; aria: string } | null } | null {
   const awaiting = e?.awaiting ?? [];
   if (!e || !e.replyOpen || !awaiting.length) return null;
   const people = e.invitees ?? [];
   const going = e.going != null && people.length ? `${e.going} of ${people.length} going` : people.length ? `${people.length} invited` : null;
-  const who = awaiting.length === 1 ? `${firstName(awaiting[0]!.name)} hasn’t replied` : awaiting.length === 2 ? `${firstName(awaiting[0]!.name)} and 1 other haven’t replied` : `${firstName(awaiting[0]!.name)} and ${awaiting.length - 1} others haven’t replied`;
+  // HOME-12: the loader's label tells two players with one first name apart ("Sam M."); a fixture without one says the first name.
+  const first = awaiting[0]!.label ?? firstName(awaiting[0]!.name);
+  const who = awaiting.length === 1 ? `${first} hasn’t replied` : awaiting.length === 2 ? `${first} and 1 other haven’t replied` : `${first} and ${awaiting.length - 1} others haven’t replied`;
   const href = rebuiltHref(messagesPrefillHref({ players: awaiting.map((p) => p.id), draft: nudgeDraft(e, today), title: e.title }) ?? '', 'coach');
-  const label = awaiting.length === 1 ? `Nudge ${firstName(awaiting[0]!.name)}` : `Nudge ${awaiting.length}`;
-  const aria = awaiting.length === 1 ? `Nudge ${firstName(awaiting[0]!.name)} about ${e.title}` : `Nudge ${awaiting.length} players about ${e.title}`;
+  const label = awaiting.length === 1 ? `Nudge ${first}` : `Nudge ${awaiting.length}`;
+  const aria = awaiting.length === 1 ? `Nudge ${first} about ${e.title}` : `Nudge ${awaiting.length} players about ${e.title}`;
   return { line: [going, who].filter(Boolean).join(' · '), nudge: href ? { href, label, aria } : null };
 }
 

@@ -182,7 +182,8 @@ describe('Home · reads that fail', () => {
     };
     const data = await load();
     const e = data.phone.today.find((x) => x.id === 'e1')!;
-    expect(e.awaiting).toEqual([{ id: 'p2', name: 'Eli Brandt' }]);
+    // HOME-12: each carries the words the page says for them (chipNames: the first name, unless two share it).
+    expect(e.awaiting).toEqual([{ id: 'p2', name: 'Eli Brandt', label: 'Eli' }]);
     expect(e.inviteeIds).toEqual(['p1', 'p2']);
     tables.current = { golf_events: { data: [todayEvent({ requires_rsvp: true })] }, golf_event_attendance: { error: { message: 'boom' } } };
     const failed = (await load()).phone.today.find((x) => x.id === 'e1')!;
@@ -300,11 +301,15 @@ describe('Home · loading, motion, haptics, accessibility', () => {
 
   it('CH-2701 paging the latest round ticks and announces the position', async () => {
     const user = userEvent.setup();
-    wrap(<LatestRound data={PREVIEW_HOME.latestRounds} />);
-    expect(screen.getByText('1 of 3').getAttribute('aria-live')).toBe('polite');
+    const { container } = wrap(<LatestRound data={PREVIEW_HOME.latestRounds} />);
+    // HOME-9: the visible counter is quiet; one polite live region says whose round it is, then the position.
+    expect(screen.getByText('1 of 3').getAttribute('aria-live')).toBeNull();
+    const live = container.querySelector('.ch-sr-only[aria-live="polite"]')!;
+    expect(live.textContent).toBe('');
     await user.click(screen.getByRole('button', { name: 'Next round' }));
     expect(hapticSpy).toHaveBeenCalledWith('select');
     expect(screen.getByText('2 of 3')).toBeTruthy();
+    expect(live.textContent).toMatch(/Round 2 of 3\.$/);
   });
 
   it('CH-2802 each day says how many events it has, in words', () => {
@@ -375,8 +380,11 @@ describe('Home · phone (v2, Coach - Home - Mobile.html)', () => {
     expect(sec.querySelector('.ch-ph-rd__b b')!.textContent).toBe(first.playerName);
     expect(sec.querySelector('.ch-ph-rd__b > span')!.textContent).toBe(first.meta);
     expect(sec.querySelector('.ch-hm-score b')!.textContent).toBe(String(first.score));
-    expect(within(sec).getByText(`1 of ${PREVIEW_HOME.latestRounds.rounds.length}`)).toBeTruthy();
-    await user.click(within(sec).getByRole('button', { name: 'Next round' }));
+    // HOME-8: the pager is the players' faces, the one showing pressed.
+    const faces = within(within(sec).getByRole('group', { name: 'Choose a round' })).getAllByRole('button');
+    expect(faces).toHaveLength(PREVIEW_HOME.latestRounds.rounds.length);
+    expect(faces.map((f) => f.getAttribute('aria-pressed'))).toEqual(faces.map((_, i) => String(i === 0)));
+    await user.click(faces[1]!);
     expect(sec.querySelector('.ch-ph-rd__b b')!.textContent).toBe(PREVIEW_HOME.latestRounds.rounds[1]!.playerName);
     expect(hapticSpy).toHaveBeenCalledWith('select');
   });
@@ -385,7 +393,7 @@ describe('Home · phone (v2, Coach - Home - Mobile.html)', () => {
     const user = userEvent.setup();
     wrap(<CoachHome data={PREVIEW_HOME} now={PREVIEW_HOME_NOW} />);
     const sec = screen.getByRole('heading', { name: 'Latest rounds' }).closest('section') as HTMLElement;
-    await user.click(within(sec).getByRole('button', { name: 'Previous round' }));
+    await user.click(within(sec).getByRole('button', { name: /^Jonah Okafor, / }));
     expect(sec.querySelector('.ch-ph-rd__b b')!.textContent).toBe('Jonah Okafor');
     await expectCode('CH-2303', /Posted as a total/);
   });
@@ -1020,7 +1028,7 @@ describe('Home · the phone, the page’s own contracts', () => {
     // The latest round's card links to the player's stats while its review isn't rebuilt (CH-2701, lay-01).
     const latest = screen.getByRole('heading', { name: 'Latest rounds' }).closest('section') as HTMLElement;
     expect(within(latest).getByRole('link', { name: 'Theo’s stats' }).getAttribute('href')).toBe('/golf/dashboard/stats?player=theo');
-    await user.click(within(latest).getByRole('button', { name: 'Next round' }));
+    await user.click(within(latest).getByRole('button', { name: /^Sofia Alvarez, / }));
     expect(within(latest).getByRole('link', { name: 'Sofia’s stats' }).getAttribute('href')).toBe('/golf/dashboard/stats?player=sofia');
   });
 
@@ -1041,7 +1049,7 @@ describe('Home · the phone, the page’s own contracts', () => {
     wrap(<CoachHome data={{ ...PREVIEW_HOME, latestRounds: { ...PREVIEW_HOME.latestRounds, rounds: [{ ...first!, id: '5b0c6a1e-2f4d-4c8e-9a7b-1d2e3f4a5b6c' }, ...others] } }} now={PREVIEW_HOME_NOW} />);
     const latest = screen.getByRole('heading', { name: 'Latest rounds' }).closest('section') as HTMLElement;
     expect(within(latest).getByRole('link', { name: 'Open recap' }).getAttribute('href')).toBe('/golf/dashboard/rounds/5b0c6a1e-2f4d-4c8e-9a7b-1d2e3f4a5b6c?from=home');
-    expect(within(latest).queryByRole('link', { name: /stats/ })).toBeNull();
+    expect(within(latest).queryByRole('link', { name: /’s stats/ })).toBeNull();
   });
 
   it('20103 an empty day offers Plan, which opens the editor', () => {
@@ -1075,8 +1083,9 @@ describe('Home · the phone, the page’s own contracts', () => {
     none.unmount();
     hapticSpy.mockClear();
     wrap(<CoachHome data={PREVIEW_HOME} now={PREVIEW_HOME_NOW} />);
-    // Paging the latest rounds is a selection (D-70).
-    await user.click(screen.getByRole('button', { name: 'Next round' }));
+    // Paging the latest rounds is a selection (D-70): a face (HOME-8).
+    const latest = screen.getByRole('heading', { name: 'Latest rounds' }).closest('section') as HTMLElement;
+    await user.click(within(within(latest).getByRole('group', { name: 'Choose a round' })).getAllByRole('button')[1]!);
     expect(hapticSpy.mock.calls).toEqual([['select']]);
   });
 

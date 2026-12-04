@@ -50,6 +50,8 @@ describe('latestWithHoles: the card and the count of holes recorded', () => {
     expect(full?.holesRecorded).toBeUndefined();
     expect(part?.holes).toBeNull();
     expect(part?.holesRecorded).toBe(9);
+    // HOME-11: and which holes have no score.
+    expect(part?.holesMissing).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18]);
     expect(none?.holes).toBeNull();
     expect(none?.holesRecorded).toBeUndefined();
   });

@@ -159,7 +159,7 @@ describe('Player Home week', () => {
     const res = await loadHomeWeek(await createClient(), { teamId: 't1', tz: 'America/New_York', now: new Date(), names: new Map([['p2', 'Bo Fox']]) });
     expect(asked['rpc:golf_event_attendance_counts']).toBeUndefined();
     expect(res.todayEvents[0]!.inviteeIds).toEqual(['p1', 'p2', 'p3']);
-    expect(res.todayEvents[0]!.awaiting).toEqual([{ id: 'p2', name: 'Bo Fox' }]);
+    expect(res.todayEvents[0]!.awaiting).toEqual([{ id: 'p2', name: 'Bo Fox', label: 'Bo' }]);
   });
 
   describe('Decision B on player Home: a player sees only the meetings they are invited to', () => {

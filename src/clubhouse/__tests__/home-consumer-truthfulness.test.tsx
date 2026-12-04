@@ -156,7 +156,7 @@ describe('20104 “Waiting on you” counts only what loaded', () => {
     const nav = screen.getByRole('navigation', { name: 'Waiting on you' });
     expect(within(nav).queryByText(/task/)).toBeNull();
     expect(within(nav).queryByText(/^0 /)).toBeNull();
-    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['1 join request', '3 replies missing', '1 post awaiting acknowledgement']);
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['1 join request', '3 replies missing · 2 events', '1 post awaiting acknowledgement']);
     expect(code('CH-2220')!.textContent).toBe('· some items didn’t load');
   });
 

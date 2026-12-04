@@ -3,7 +3,7 @@ import type { ChPlayerHome } from '../../data/player-home';
 import type { LiveFeed } from '../../live/use-live-rounds';
 import type { ChForm } from '../../data/season';
 import { isOut, type ChAvailability } from '../../data/availability';
-import { firstName } from '../../lib/names';
+import { chipNames, firstName } from '../../lib/names';
 import { plural } from '../../lib/plural';
 
 /**
@@ -93,6 +93,8 @@ export function confirmedLine(invitees: string[] | number | null, accepted: numb
 
 export interface ChSublineRow {
   name: string;
+  /** golf_players id: a name the brief says becomes the way to that player (HOME-7). Absent (fixtures): plain words. */
+  playerId?: string;
   status: ChForm;
   quietDays: number | null;
   /** No counted round this season or in the year before it: `quietDays` counts from the season's start or the player's joining (`quietOf`). */
@@ -101,17 +103,52 @@ export interface ChSublineRow {
   availability?: ChAvailability;
 }
 
-function reason(r: ChSublineRow): string {
-  const quiet = r.quietDays != null && r.quietDays >= QUIET_DAYS;
-  const who = firstName(r.name);
-  if (r.none && quiet) return `${who} hasn’t posted a round this season`;
-  if (r.status === 'slipping' && quiet) return `${who} is slipping and hasn’t posted a round in ${r.quietDays} days`;
-  if (r.status === 'slipping') return `${who} is slipping`;
-  return `${who} hasn’t posted a round in ${r.quietDays} days`;
+/** A player the brief names (HOME-7): the words it says for them, and who they are. */
+export interface ChBriefName {
+  playerId: string | null;
+  label: string;
+  /** Their full name, for the peek's title. */
+  name: string;
 }
 
-function list(parts: string[]): string {
-  return parts.length <= 1 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+/** The brief as words and named players, in reading order (HOME-7): the page draws each name as the way to that player. */
+export type ChBriefPart = string | ChBriefName;
+
+type Parts = ChBriefPart[];
+
+/** The brief's words alone: what `homeSubline` returns and a screen reader hears. */
+export function briefText(parts: readonly ChBriefPart[]): string {
+  return parts.map((p) => (typeof p === 'string' ? p : p.label)).join('');
+}
+
+/** Upper-cases the brief's first letter when it opens with words (a name already starts with a capital). */
+function capital(parts: Parts): Parts {
+  const [head, ...rest] = parts;
+  return typeof head === 'string' && head ? [`${head.charAt(0).toUpperCase()}${head.slice(1)}`, ...rest] : parts;
+}
+
+/** How the brief says each player (HOME-12): `chipNames` over the whole roster, so two Sams read "Sam M." and "Sam L.". */
+type Namer = (r: Pick<ChSublineRow, 'name' | 'playerId'>) => ChBriefName;
+
+function namerFor(roster: readonly string[]): Namer {
+  const labels = new Map<string, string>();
+  const said = chipNames(roster);
+  roster.forEach((full, i) => labels.set(full.trim(), said[i]!));
+  return (r) => ({ playerId: r.playerId ?? null, label: labels.get(r.name.trim()) ?? firstName(r.name), name: r.name.trim() });
+}
+
+function reason(r: ChSublineRow, who: Namer): Parts {
+  const quiet = r.quietDays != null && r.quietDays >= QUIET_DAYS;
+  const name = who(r);
+  if (r.none && quiet) return [name, ' hasn’t posted a round this season'];
+  if (r.status === 'slipping' && quiet) return [name, ` is slipping and hasn’t posted a round in ${r.quietDays} days`];
+  if (r.status === 'slipping') return [name, ' is slipping'];
+  return [name, ` hasn’t posted a round in ${r.quietDays} days`];
+}
+
+function list(items: Parts[]): Parts {
+  if (items.length <= 1) return items[0] ?? [];
+  return [...items.slice(0, -1).flatMap((x, i) => (i > 0 ? [', ', ...x] : x)), ' and ', ...items[items.length - 1]!];
 }
 
 const isQuiet = (r: ChSublineRow) => r.quietDays != null && r.quietDays >= QUIET_DAYS;
@@ -127,7 +164,7 @@ function byNeed(a: ChSublineRow, b: ChSublineRow): number {
  * Tyler" named seven of eight and said nothing). A team-wide quiet spell is one sentence about the team, with the longest named;
  * otherwise the two who need it most, with their reasons, and a count of the rest.
  */
-function manyFlagged(flagged: ChSublineRow[]): string {
+function manyFlagged(flagged: ChSublineRow[], who: Namer): Parts {
   const ranked = [...flagged].sort(byNeed);
   const since = (rows: ChSublineRow[]) => Math.min(...rows.map((r) => r.quietDays ?? Infinity));
   if (ranked.every((r) => r.status !== 'slipping')) {
@@ -135,57 +172,62 @@ function manyFlagged(flagged: ChSublineRow[]): string {
     const floor = since(ranked);
     // DF-C-04: players with no round this season are said as that, never as "the longest at" a count from the season's start.
     const none = ranked.filter((r) => r.none);
-    if (none.length === ranked.length) return `${ranked.length} players haven’t posted a round this season.`;
+    if (none.length === ranked.length) return [`${ranked.length} players haven’t posted a round this season.`];
     if (none.length) {
       // F-13 (audit 2026-11-19): the days are counted over the players who have posted; those who never have are the
       // second sentence, not inside the first ("8 players … 53+ days. Audit hasn't posted one" read as 8 + 1).
       const quiet = ranked.filter((r) => !r.none);
       const days = since(quiet);
       const same = quiet.every((r) => r.quietDays === days);
-      const head =
-        quiet.length === 1 ? `${firstName(quiet[0]!.name)} hasn’t posted a round in ${days} days` : `${quiet.length} players haven’t posted a round in ${days}${same ? '' : '+'} days`;
-      const tail = none.length === 1 ? `${firstName(none[0]!.name)} hasn’t posted one this season` : `${none.length} more haven’t posted one this season`;
+      const head: Parts = quiet.length === 1 ? [who(quiet[0]!), ` hasn’t posted a round in ${days} days`] : [`${quiet.length} players haven’t posted a round in ${days}${same ? '' : '+'} days`];
+      const tail: Parts = none.length === 1 ? [who(none[0]!), ' hasn’t posted one this season'] : [`${none.length} more haven’t posted one this season`];
       // L-067: two sentences, so a narrow line breaks at the full stop, not mid-clause on a semicolon.
-      return `${head}. ${tail}.`;
+      return [...head, '. ', ...tail, '.'];
     }
     // F-0016: a longest is named only when one player is strictly longest; all tied, the team's line says the one figure.
-    if (longest.quietDays === floor) return `${ranked.length} players haven’t posted a round in ${floor} days.`;
+    if (longest.quietDays === floor) return [`${ranked.length} players haven’t posted a round in ${floor} days.`];
     // Prod audit 2026-11-15, HOME-P-01: "Mason the longest at 50" while Roster showed four players at 50. Several at the top are
     // counted, never one of them named.
     const atTop = ranked.filter((r) => r.quietDays === longest.quietDays).length;
-    if (atTop > 1) return `${ranked.length} players haven’t posted a round in ${floor}+ days, ${atTop} of them for ${longest.quietDays}.`;
-    return `${ranked.length} players haven’t posted a round in ${floor}+ days, ${firstName(longest.name)} the longest at ${longest.quietDays}.`;
+    if (atTop > 1) return [`${ranked.length} players haven’t posted a round in ${floor}+ days, ${atTop} of them for ${longest.quietDays}.`];
+    return [`${ranked.length} players haven’t posted a round in ${floor}+ days, `, who(longest), ` the longest at ${longest.quietDays}.`];
   }
-  const lead = list(ranked.slice(0, 2).map(reason));
+  const lead = list(ranked.slice(0, 2).map((r) => reason(r, who)));
   const rest = ranked.slice(2);
   const tail = rest.every((r) => r.status === 'slipping')
     ? `${rest.length} more ${rest.length === 1 ? 'is' : 'are'} slipping.`
     : rest.every((r) => r.status !== 'slipping')
       ? `${rest.length} ${rest.length === 1 ? 'other hasn’t' : 'others haven’t'} posted a round in ${since(rest)}+ days.`
       : `${rest.length} more need a look.`;
-  return `${lead.charAt(0).toUpperCase()}${lead.slice(1)}. ${tail}`;
+  return [...capital(lead), '. ', tail];
 }
 
+type SublineOpts = {
+  roundsError: boolean;
+  nextCompetition: { title: string; when: string } | null;
+  /**
+   * Active players with no 18-hole round this season: no leaderboard row, so never "on track" either. One quiet for QUIET_DAYS or more
+   * is named like any quiet player (DF-C-04, launch readiness 2026-11-15, which revisits HOME-S5's "never a sentence of their own"):
+   * by their days since a counted round (a nine, or one before the season), or as having none this season. Without a count, as in
+   * HOME-S5's own case, they are not named.
+   */
+  unposted?: Array<Pick<ChSublineRow, 'name' | 'availability' | 'playerId'> & Partial<Pick<ChSublineRow, 'quietDays' | 'none'>>>;
+  /**
+   * Every player's full name on the roster, out players included (HOME-12): a first name two of them share is said with the
+   * last initial ("Sam M."). Absent: the rows and `unposted` stand for the roster.
+   */
+  roster?: readonly string[];
+};
+
 /**
- * The line under the greeting: who needs a look (slipping form, or no round
- * in QUIET_DAYS), then the week's next competition, then the rest. Early-read
- * players are never counted as on track. Null when the rounds read failed.
+ * The line under the greeting, in parts (HOME-7): who needs a look (slipping form, or no round in QUIET_DAYS), then the
+ * week's next competition, then the rest. Early-read players are never counted as on track. Each player it names is a
+ * part of its own, with their id, so the page can open them; `briefText` joins the parts into `homeSubline`'s words. Null
+ * when the rounds read failed.
  */
-export function homeSubline(
-  allRows: ChSublineRow[],
-  opts: {
-    roundsError: boolean;
-    nextCompetition: { title: string; when: string } | null;
-    /**
-     * Active players with no 18-hole round this season: no leaderboard row, so never "on track" either. One quiet for QUIET_DAYS or more
-     * is named like any quiet player (DF-C-04, launch readiness 2026-11-15, which revisits HOME-S5's "never a sentence of their own"):
-     * by their days since a counted round (a nine, or one before the season), or as having none this season. Without a count, as in
-     * HOME-S5's own case, they are not named.
-     */
-    unposted?: Array<Pick<ChSublineRow, 'name' | 'availability'> & Partial<Pick<ChSublineRow, 'quietDays' | 'none'>>>;
-  },
-): string | null {
+export function homeBrief(allRows: ChSublineRow[], opts: SublineOpts): ChBriefPart[] | null {
   if (opts.roundsError) return null;
+  const who = namerFor(opts.roster ?? [...allRows.map((r) => r.name), ...(opts.unposted ?? []).map((r) => r.name)]);
   // A player who is out is neither flagged for a quiet stretch nor counted on track (same rule as the roster's Needs a look).
   const rows = allRows.filter((r) => !isOut(r.availability));
   const unposted = (opts.unposted ?? []).filter((r) => !isOut(r.availability));
@@ -193,22 +235,37 @@ export function homeSubline(
   const flagged = [...rows.filter((r) => r.status === 'slipping' || (r.quietDays != null && r.quietDays >= QUIET_DAYS)), ...quietUnposted];
   const onTrack = rows.filter((r) => !flagged.includes(r) && r.status !== 'early');
   const early = rows.filter((r) => !flagged.includes(r) && r.status === 'early');
-  const out: string[] = [];
+  const out: Parts[] = [];
   // Not everyone has a read: say "with enough rounds", never "the team".
   const partial = early.length > 0 || unposted.length > 0;
 
   if (flagged.length === 0) {
-    if (onTrack.length > 0) out.push(partial ? 'Everyone with enough rounds is on track.' : 'The team is on track.');
+    if (onTrack.length > 0) out.push([partial ? 'Everyone with enough rounds is on track.' : 'The team is on track.']);
   } else if (flagged.length <= 2) {
-    const s = list(flagged.map(reason));
-    out.push(`${s.charAt(0).toUpperCase()}${s.slice(1)}.`);
+    out.push([...capital(list(flagged.map((r) => reason(r, who)))), '.']);
   } else {
-    out.push(manyFlagged(flagged));
+    out.push(manyFlagged(flagged, who));
   }
   // A no-break space ahead of a title's dot keeps "· Pinehurst No. 2" from opening a line.
-  if (opts.nextCompetition) out.push(`${opts.nextCompetition.title.replace(/ · /g, '\u00a0· ')} is ${opts.nextCompetition.when}.`);
-  if (flagged.length > 0 && onTrack.length > 0) out.push(partial ? 'The others with enough rounds are on track.' : 'The rest of the team is on track.');
-  return out.length ? out.join(' ') : null;
+  if (opts.nextCompetition) out.push([`${opts.nextCompetition.title.replace(/ · /g, '\u00a0· ')} is ${opts.nextCompetition.when}.`]);
+  if (flagged.length > 0 && onTrack.length > 0) out.push([partial ? 'The others with enough rounds are on track.' : 'The rest of the team is on track.']);
+  if (!out.length) return null;
+  // Neighbouring words join into one part, so a brief with no names is one string.
+  const parts: Parts = [];
+  out.forEach((sentence, i) => {
+    for (const p of i > 0 ? [' ', ...sentence] : sentence) {
+      const last = parts[parts.length - 1];
+      if (typeof p === 'string' && typeof last === 'string') parts[parts.length - 1] = last + p;
+      else parts.push(p);
+    }
+  });
+  return parts;
+}
+
+/** The brief as words (the desk, the tests, and the page's data before HOME-7): `homeBrief` joined. */
+export function homeSubline(allRows: ChSublineRow[], opts: SublineOpts): string | null {
+  const parts = homeBrief(allRows, opts);
+  return parts ? briefText(parts) : null;
 }
 
 /**

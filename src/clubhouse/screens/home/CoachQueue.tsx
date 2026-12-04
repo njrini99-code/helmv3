@@ -12,6 +12,11 @@ export interface ChQueuePart {
   text: string;
   href: string;
   title?: string;
+  /**
+   * HOME-10: the capsule's quiet second part, in words a finger and VoiceOver both get: how many events the replies are
+   * spread over ("3 events"), or the one event's name.
+   */
+  sub?: string;
   /** The count alone, and the words after it, for the desk's count cards (premium plan §3.1). */
   count: number;
   label: string;
@@ -42,9 +47,10 @@ export function queueParts(queue: ChCoachQueue | null | undefined): { parts: ChQ
       one: 'reply missing',
       many: 'replies missing',
       text: n(queue.replies.missing, 'reply missing', 'replies missing'),
-      // One event holds them: that event; more: the calendar, and the link's title says how many.
+      // One event holds them: that event; more: the calendar. The capsule says which, or how many (HOME-10).
       href: rebuiltHref(one ? `${CALENDAR}?date=${one.date}&event=${one.id}` : CALENDAR, 'coach'),
       title: one ? undefined : `across ${events.length} events`,
+      sub: one ? (one.title?.trim() || undefined) : events.length > 1 ? `${events.length} events` : undefined,
     });
   }
   if (queue.overdueTasks) add({ key: 'tasks', count: queue.overdueTasks, one: 'task overdue', many: 'tasks overdue', text: n(queue.overdueTasks, 'task overdue', 'tasks overdue'), href: rebuiltHref('/golf/dashboard/team-hub?tab=tasks', 'coach') });
@@ -74,8 +80,15 @@ export function CoachQueue({ queue, covered = false, phone = false }: { queue: C
                 ·
               </span>
             )}
-            <Link data-ctl="CTL-P002-007" prefetch={false} href={p.href} className={`${base}__a ch-num`} title={p.title}>
+            <Link data-ctl="CTL-P002-007" prefetch={false} href={p.href} className={`${base}__a ch-num`} aria-label={p.sub ? `${p.text}, ${p.sub}` : undefined}>
               {p.text}
+              {/* HOME-10: on the phone a quiet second part of the capsule; on the desk's line, after a dot. */}
+              {p.sub && (
+                <small className={`${base}__sub`}>
+                  {phone ? '' : ' · '}
+                  {p.sub}
+                </small>
+              )}
             </Link>
           </Fragment>
         ))}

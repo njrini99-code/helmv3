@@ -6390,3 +6390,312 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   box-shadow: var(--ch-on-dark-control-shadow);
   pointer-events: none;
 }
+
+/* HOME-2 (owner pick B, 3 Dec 2026): the coach's Up next says where the replies stand (UpNextReplies.tsx). Under the
+   card's rule, a three-part bar (going, can't, no reply; maybe only when someone said it) on the feature track, its
+   counts in words, and the Nudge. The card is the NA-7 box with a stretched title link: the bar and the words sit under
+   that link, so a tap on them still opens the event, and only the Nudge is lifted over it as its own tap. */
+.ch-hm-next__tally {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: var(--ch-hairline-w) solid var(--ch-stage-rule);
+}
+.ch-hm-next__bar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-feature-track);
+}
+.ch-hm-next__bar > i {
+  flex-basis: 0;
+  min-width: 6px;
+}
+.ch-hm-next__bar > .is-going {
+  background: var(--ch-feature-gain-fill);
+}
+.ch-hm-next__bar > .is-maybe {
+  background: var(--ch-feature-flat);
+}
+.ch-hm-next__bar > .is-declined {
+  background: var(--ch-feature-loss-fill);
+}
+/* No reply is the track itself: the part still open. */
+.ch-hm-next__bar > .is-awaiting {
+  background: none;
+}
+.ch-hm-next__tf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ch-hm-next__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  min-width: 0;
+  font: var(--ch-type-footnote);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: rgb(244 241 232 / 0.72);
+}
+.ch-hm-next__counts > span {
+  white-space: nowrap;
+}
+.ch-hm-next__counts b {
+  font-weight: 600;
+  color: var(--ch-on-fill-100);
+}
+.ch-hm-next__nudge {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 14px;
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-on-dark-control-bg);
+  box-shadow: var(--ch-on-dark-control-shadow);
+  font: var(--ch-type-callout);
+  color: var(--ch-feature-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.ch-hm-next__nudge[data-ch-pressed] {
+  box-shadow: var(--ch-on-dark-control-press-shadow);
+}
+.ch-hm-next__nudge:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+
+/* HOME-3: Up next sits in a Swap (ui/Swap) so a card that moves on crossfades; the swap's frame keeps the card's gap
+   under a page notice, as the bare card had it. */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+  .ch-hm-hero > .ch-notice + .ch-swap {
+    margin-top: 16px;
+  }
+}
+
+/* HOME-10 (owner pick A, 3 Dec 2026): the replies capsule says how many events its replies are spread over, or the lone
+   event's name, as a quiet second part in words (it lived in a tooltip a finger never sees). A long name is cut short with
+   an ellipsis; the link's label says it whole. */
+.ch-h-queue__sub,
+.ch-hm-queue__sub {
+  min-width: 0;
+  overflow: hidden;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ch-text-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ch-hm-queue__sub {
+  max-width: 16ch;
+  margin-left: 6px;
+}
+
+/* HOME-8 (owner pick A, 3 Dec 2026): the coach's Latest rounds pages by its players' faces (CoachLatest.tsx). Each face
+   is a 44pt key on the sheet; the one showing wears a green ring, the others none, so no face reads as disabled. */
+.ch-ph-faces {
+  display: flex;
+  align-items: center;
+  margin: -6px -8px -6px 0;
+}
+.ch-ph-faces__k {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ch-ph-faces__k.is-on .ch-avatar {
+  box-shadow:
+    0 0 0 2px var(--ch-sheet-bg),
+    0 0 0 4px var(--ch-green-600);
+}
+.ch-ph-faces__k:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: -2px;
+}
+/* The card's last line: how many more rounds this week than the card holds, and Team stats, which lists them. */
+.ch-ph-card__also {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: var(--ch-hairline-w) solid var(--ch-ledger-rule);
+  font: var(--ch-type-footnote);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ch-text-tertiary);
+}
+.ch-ph-card__also-a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -6px;
+  font-weight: 500;
+  color: var(--ch-green-600);
+  text-decoration: none;
+}
+.ch-ph-card__also-a:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+
+/* HOME-7 (owner pick B, 3 Dec 2026): a player the brief names is a link in the sentence, green and underlined, that opens
+   their peek (Brief.tsx). It keeps the sentence's type and line, so the brief is no taller; the tap target grows past the
+   word's own height without moving the text (::after), short of 44pt on a word in running text (the option's known cost). */
+.ch-hm-brief__who {
+  position: relative;
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ch-green-600);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ch-hm-brief__who::after {
+  position: absolute;
+  inset: -10px -4px;
+  content: '';
+}
+.ch-hm-brief__who:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+.ch-h-herocard .ch-hm-brief__who {
+  color: inherit;
+}
+.ch-hm-briefpeek {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ch-hm-briefpeek__helm {
+  align-self: flex-start;
+}
+
+/* HOME-6 (owner pick A, 3 Dec 2026): "From your coach" as a short list the player answers on Home (CoachAsks.tsx AskList),
+   in the row's own place and material (the flat well, its soft shadow): the label, up to three asks between hairlines,
+   each with its one action, and "See all in Team Hub" when there are more. */
+.ch-ph-asklist {
+  margin-top: 12px;
+  padding: 0 12px;
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-well-bg-flat);
+  box-shadow: var(--ch-well-soft-shadow);
+  color: var(--ch-text-secondary);
+}
+.ch-root .ch-ph-asklist__k {
+  margin: 0;
+  padding-top: 10px;
+  font: var(--ch-type-footnote);
+  font-weight: 600;
+  color: var(--ch-text-primary);
+}
+.ch-ph-asklist__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ch-ph-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 56px;
+  padding: 10px 0;
+}
+.ch-ph-ask + .ch-ph-ask {
+  border-top: var(--ch-hairline-w) solid var(--ch-ledger-rule);
+}
+.ch-ph-ask__tx {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ch-ph-ask__tx b {
+  font: var(--ch-type-callout);
+  font-weight: 600;
+  color: var(--ch-text-primary);
+  overflow-wrap: anywhere;
+}
+.ch-ph-ask__tx span {
+  font: var(--ch-type-footnote);
+  font-weight: 400;
+  color: var(--ch-text-tertiary);
+  overflow-wrap: anywhere;
+}
+.ch-ph-ask__go {
+  flex: none;
+}
+/* A reply takes NA-7's control on a line of its own, in the Hub's light segmented material (this well is not the green
+   card the control was drawn for). */
+.ch-ph-ask__reply {
+  flex: 1 0 100%;
+}
+.ch-ph-ask__reply .ch-hm-reply__row {
+  margin-top: 0;
+}
+.ch-ph-ask__reply .ch-hm-reply {
+  background: var(--ch-bg-inset);
+  box-shadow: var(--ch-well-shadow);
+}
+.ch-ph-ask__reply .ch-hm-reply button {
+  color: var(--ch-text-secondary);
+}
+.ch-ph-ask__reply .ch-hm-reply button[aria-checked='true'] {
+  font-weight: 600;
+  color: var(--ch-on-fill-100);
+}
+.ch-ph-ask__reply .ch-hm-reply__plate {
+  background: var(--ch-green-fill-700);
+  box-shadow: var(--ch-drop-green-1);
+}
+.ch-ph-asklist__all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  border-top: var(--ch-hairline-w) solid var(--ch-ledger-rule);
+  font: var(--ch-type-footnote);
+  color: var(--ch-green-600);
+  text-decoration: none;
+}
+.ch-ph-asklist__all:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+@media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) {
+  .ch-ph-asklist {
+    max-width: 560px;
+  }
+}

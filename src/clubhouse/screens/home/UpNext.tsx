@@ -18,12 +18,14 @@ import { MarkBadge, markSub, useRowMark } from '../calendar/change-note';
 import { MineBadge } from './CoachAsks';
 import { eventHref, whenLabel } from './event-links';
 import { asksForReply, UpNextReply, type ChReplyWrite } from './UpNextReply';
+import { UpNextReplies, type ChUpNextTally } from './UpNextReplies';
 
 /**
  * `children`: what closes the card (the player's countdown). `kicker`: the player's "Up next · Qualifier" (the coach's card
- * names the type alone). `reply`: the reply write (tests and preview pass their own).
+ * names the type alone). `reply`: the reply write (tests and preview pass their own). `tally`: the coach's replies and
+ * Nudge (HOME-2, `upNextTally`); a player's card never passes it, so it renders as before.
  */
-export function UpNext({ e, now, children, kicker, reply }: { e: ChHomeEvent; now: Date | null; children?: ReactNode; kicker?: string; reply?: ChReplyWrite }) {
+export function UpNext({ e, now, children, kicker, reply, tally }: { e: ChHomeEvent; now: Date | null; children?: ReactNode; kicker?: string; reply?: ChReplyWrite; tally?: ChUpNextTally | null }) {
   const t = useChClockText();
   const clock = useChClock();
   // P-14: a changed event wears a badge in the kicker and its old value struck under the range, until Got it.
@@ -36,6 +38,8 @@ export function UpNext({ e, now, children, kicker, reply }: { e: ChHomeEvent; no
   // and the reply row sits above that.
   const [answered, setAnswered] = useState(false);
   const asking = answered || asksForReply(e);
+  // HOME-2: the coach's Nudge is a link of its own, so the card takes the same box with a stretched title link.
+  const boxed = asking || !!tally;
   const open = () => chTrail('home open next event');
   const body = (
     <>
@@ -47,7 +51,7 @@ export function UpNext({ e, now, children, kicker, reply }: { e: ChHomeEvent; no
         </span>
         <span className={'ch-hm-next__when ch-num' + (when.soon ? ' is-soon' : '')}>{t(when.text)}</span>
       </span>
-      {asking ? (
+      {boxed ? (
         <h2>
           <Link data-ctl="CTL-P002-077" href={eventHref(e)} className="ch-hm-next__open" onClick={open}>
             {e.title}
@@ -59,7 +63,9 @@ export function UpNext({ e, now, children, kicker, reply }: { e: ChHomeEvent; no
       )}
       <p className="ch-num">{[t(e.rangeLabel), e.location].filter(Boolean).join(' · ')}</p>
       {was && <p className="ch-hm-next__was ch-num">{was}</p>}
-      {e.invitees && people.length > 0 && (
+      {tally ? (
+        <UpNextReplies tally={tally} />
+      ) : e.invitees && people.length > 0 && (
         <span className="ch-hm-next__f">
           <span className="ch-hm-stack" aria-hidden="true">
             {people.slice(0, 5).map((n) => (
@@ -81,11 +87,11 @@ export function UpNext({ e, now, children, kicker, reply }: { e: ChHomeEvent; no
       )}
     </>
   );
-  if (asking) {
+  if (boxed) {
     return (
       <div className="ch-hm-next is-asking">
         {body}
-        <UpNextReply e={e} write={reply} onAnswered={() => setAnswered(true)} />
+        {asking && <UpNextReply e={e} write={reply} onAnswered={() => setAnswered(true)} />}
         {children}
       </div>
     );

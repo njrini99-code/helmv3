@@ -15,6 +15,7 @@ import { parsePlayerHubEvents } from '@/lib/golf/player-hub-events';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { applySgPolicy, loadRoundCache, loadTourBenchmarks, sgAsCounted, teamTour, TEAM_TOUR_COLUMNS, type ChRoundCache } from './stats-common';
 import { formatFixed } from '../lib/format';
+import { formatClock, formatWith, weekdayShortUtc } from '../lib/dates';
 
 export { legRows } from './leg-rows';
 export type { ChLegKey, ChPlayerLeg } from './leg-rows';
@@ -112,7 +113,25 @@ export interface ChPlayerAsks {
   rsvps: number;
   acks: number;
   tasksDue: number;
+  /**
+   * HOME-6 (owner pick A, 3 Dec 2026): the asks themselves, by the rules the counts use, so the player answers them on Home:
+   * replies soonest first, then posts to acknowledge (newest first), then tasks (soonest due). At most `ASK_ITEMS_READ`; the
+   * page draws three. Absent (fixtures): the row of counts.
+   */
+  items?: ChAskItem[];
 }
+
+/** One thing the coach asked of the player (HOME-6), with what its row says and does. */
+export type ChAskItem =
+  /** An event to reply to; `when` on the team's clock ("Fri · 8:42 AM", "Sat · all day"). */
+  | { kind: 'reply'; id: string; title: string; when: string }
+  /** A post that asks to be acknowledged; `body`, its first line. */
+  | { kind: 'ack'; id: string; title: string; body: string | null }
+  /** An open task due within ASK_TASK_DAYS or overdue; `due` is YYYY-MM-DD. */
+  | { kind: 'task'; id: string; title: string; due: string };
+
+/** HOME-6: the asks read for the page; one more than it draws, so an event Up next already asks about can be left out. */
+export const ASK_ITEMS_READ = 4;
 
 /** A task counts as due when it is due within this many days (or is overdue). */
 export const ASK_TASK_DAYS = 7;
@@ -136,7 +155,7 @@ export async function loadPlayerHome(input: { teamId: string; playerId: string; 
   // Their own replies decide which meetings are theirs to see (Decision B) and carry "You're going" / "Reply needed".
   const weekRead = loadHomeWeek(supabase, { teamId: input.teamId, tz: clockRead.then((c) => c.tz), now, names: new Map(), viewer: 'player', playerId: input.playerId });
   // Its reads start now; only the tasks' "due this week" waits for the team's day.
-  const asksRead = loadPlayerAsks(supabase, { teamId: input.teamId, playerId: input.playerId, now, today: clockRead.then((c) => c.day) });
+  const asksRead = loadPlayerAsks(supabase, { teamId: input.teamId, playerId: input.playerId, now, today: clockRead.then((c) => c.day), tz: clockRead.then((c) => c.tz) });
   // The scoring card's Last 5 / 10 / 20, the leg figures and the brief are the player's newest rounds in any season, as Stats' Last 10 is (Q-122); the season's own figures are cut below.
   // Strokes gained follows the one estimate policy (stats-sg-mix.ts, S2), applied as the rounds load, so Home's figure is My stats'.
   // The cards' holes and the per-round stats start from the rounds as read; the policy's shots read runs beside them (same round trip).
@@ -281,7 +300,7 @@ export function briefFor(full: ChRound[], legs: ChPlayerLeg[]): string | null {
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
-type ChAckFlags = { requires_acknowledgement?: unknown; has_player_acknowledged?: unknown };
+type ChAckFlags = { id?: unknown; title?: unknown; body?: unknown; created_at?: unknown; requires_acknowledgement?: unknown; has_player_acknowledged?: unknown };
 
 /** get_player_hub_announcements answers a JSON list (none: an empty one); anything else is a failed read, not zero posts. */
 function announcementRows(data: unknown): ChAckFlags[] | null {
@@ -296,7 +315,7 @@ function announcementRows(data: unknown): ChAckFlags[] | null {
  * announcements (get_player_hub_announcements), and the player's task assignments. Any read failing returns null
  * (logged): never an undercount; Home's row says it didn't load (`asksError`, CH-2225).
  */
-export async function loadPlayerAsks(supabase: Client, input: { teamId: string; playerId: string; now: Date; today: string | Promise<string> }): Promise<ChPlayerAsks | null> {
+export async function loadPlayerAsks(supabase: Client, input: { teamId: string; playerId: string; now: Date; today: string | Promise<string>; /** HOME-6: the team's zone, for a reply's day and time. */ tz?: string | Promise<string> }): Promise<ChPlayerAsks | null> {
   const since = new Date(input.now.getTime() - 24 * 60 * 60 * 1000).toISOString();
   const [eventsRes, annRes, assignRes] = await Promise.all([
     supabase.rpc('get_player_hub_events', { p_team_id: input.teamId, p_player_id: input.playerId, p_since: since }),
@@ -325,7 +344,7 @@ export async function loadPlayerAsks(supabase: Client, input: { teamId: string; 
   const openTasks = [...new Set((assignRes.data ?? []).filter((a) => a.status !== 'completed').map((a) => a.task_id))];
   const [rules, tasks] = await Promise.all([
     Promise.all(chunkIds(waiting).map((ids) => supabase.from('golf_events').select('id, status, cancelled_at, all_day, start_time, rsvp_deadline, requires_rsvp').in('id', ids))),
-    Promise.all(chunkIds(openTasks).map((ids) => supabase.from('golf_tasks').select('id, due_date').in('id', ids).eq('team_id', input.teamId))),
+    Promise.all(chunkIds(openTasks).map((ids) => supabase.from('golf_tasks').select('id, title, due_date').in('id', ids).eq('team_id', input.teamId))),
   ]);
   const ruleErr = rules.find((r) => r.error)?.error;
   const taskErr = tasks.find((r) => r.error)?.error;
@@ -334,11 +353,42 @@ export async function loadPlayerAsks(supabase: Client, input: { teamId: string; 
     return null;
   }
   const nowMs = input.now.getTime();
-  const rsvps = rules.flatMap((r) => r.data ?? []).filter((e) => !replyClosedAt(e, nowMs)).length;
-  const acks = anns.filter((a) => a.requires_acknowledgement && !a.has_player_acknowledged).length;
+  const open = rules.flatMap((r) => r.data ?? []).filter((e) => !replyClosedAt(e, nowMs));
+  const rsvps = open.length;
+  const toAck = anns.filter((a) => a.requires_acknowledgement && !a.has_player_acknowledged);
+  const acks = toAck.length;
   const horizon = addDaysYmd(await input.today, ASK_TASK_DAYS);
-  const tasksDue = tasks.flatMap((r) => r.data ?? []).filter((t) => !!t.due_date && t.due_date.slice(0, 10) <= horizon).length;
-  return { rsvps, acks, tasksDue };
+  const due = tasks.flatMap((r) => r.data ?? []).filter((t) => !!t.due_date && t.due_date.slice(0, 10) <= horizon);
+  const tasksDue = due.length;
+
+  // HOME-6: the same asks as items, on the same rules, in the order the page lists them.
+  const tz = input.tz ? await input.tz : 'UTC';
+  const titleOf = new Map(parsed.rows.map((e) => [e.event_id, e.title]));
+  const replies: ChAskItem[] = [...open]
+    .sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time))
+    .map((e) => ({ kind: 'reply', id: e.id, title: titleOf.get(e.id) ?? 'Team event', when: askWhen(e.start_time, !!e.all_day, tz) }));
+  const posts: ChAskItem[] = toAck
+    .filter((a) => typeof a.id === 'string')
+    .sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')))
+    .map((a) => ({ kind: 'ack', id: a.id as string, title: typeof a.title === 'string' && a.title.trim() ? a.title.trim() : 'Post from your coach', body: firstLine(a.body) }));
+  const todo: ChAskItem[] = [...due]
+    .sort((a, b) => a.due_date!.localeCompare(b.due_date!))
+    .map((t) => ({ kind: 'task', id: t.id, title: t.title?.trim() || 'Task', due: t.due_date!.slice(0, 10) }));
+  return { rsvps, acks, tasksDue, items: [...replies, ...posts, ...todo].slice(0, ASK_ITEMS_READ) };
+}
+
+/** A post's first line, cut to a phone row ("Bus leaves the lot Sunday at 7:00 AM"); null with no body. */
+function firstLine(body: unknown): string | null {
+  if (typeof body !== 'string') return null;
+  const line = body.split(/\r?\n/).map((l) => l.trim()).find(Boolean);
+  return line ? (line.length > 90 ? `${line.slice(0, 89).trimEnd()}…` : line) : null;
+}
+
+/** "Fri · 8:42 AM", or "Sat · all day", on the team's clock (the client restyles the time for a 24-hour reader). */
+function askWhen(start: string, allDay: boolean, tz: string): string {
+  if (allDay) return `${weekdayShortUtc(`${start.slice(0, 10)}T12:00:00Z`)} · all day`;
+  const at = new Date(start);
+  return `${formatWith(at, { timeZone: tz, weekday: 'short' })} · ${formatClock(at, tz)}`;
 }
 
 function addDaysYmd(ymd: string, n: number): string {
