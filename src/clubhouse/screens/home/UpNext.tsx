@@ -17,13 +17,13 @@ import { TYPE_ICON } from '../calendar/views';
 import { MarkBadge, markSub, useRowMark } from '../calendar/change-note';
 import { MineBadge } from './CoachAsks';
 import { eventHref, whenLabel } from './event-links';
-import { asksForReply, UpNextReply, type ChReplyWrite } from './UpNextReply';
+import { AcceptEvent, asksToAccept, type ChAcceptWrite } from './UpNextAccept';
 
 /**
  * `children`: what closes the card (the player's countdown). `kicker`: the player's "Up next · Qualifier" (the coach's card
- * names the type alone). `reply`: the reply write (tests and preview pass their own).
+ * names the type alone). `accept`: the Accept write (tests and preview pass their own).
  */
-export function UpNext({ e, now, children, kicker, reply }: { e: ChHomeEvent; now: Date | null; children?: ReactNode; kicker?: string; reply?: ChReplyWrite }) {
+export function UpNext({ e, now, children, kicker, accept }: { e: ChHomeEvent; now: Date | null; children?: ReactNode; kicker?: string; accept?: ChAcceptWrite }) {
   const t = useChClockText();
   const clock = useChClock();
   // P-14: a changed event wears a badge in the kicker and its old value struck under the range, until Got it.
@@ -31,11 +31,11 @@ export function UpNext({ e, now, children, kicker, reply }: { e: ChHomeEvent; no
   const was = mark && !mark.change.partial ? markSub(e.location, mark.change, clock, false) : null;
   const when = whenLabel(e, now);
   const people = e.invitees ?? [];
-  // NA-7: while the player's reply is due (or once they answered here) the card carries the reply row. Buttons can't sit
-  // inside a link, so then the card is a plain box whose title link stretches over it (home.css `.ch-hm-next__open`),
-  // and the reply row sits above that.
+  // NA-7: while the player's answer is due (or once they accepted here) the card carries Accept. A button can't sit inside
+  // a link, so then the card is a plain box whose title link stretches over it (home.css `.ch-hm-next__open`), and the key
+  // sits above that.
   const [answered, setAnswered] = useState(false);
-  const asking = answered || asksForReply(e);
+  const asking = answered || asksToAccept(e);
   const open = () => chTrail('home open next event');
   const body = (
     <>
@@ -85,7 +85,7 @@ export function UpNext({ e, now, children, kicker, reply }: { e: ChHomeEvent; no
     return (
       <div className="ch-hm-next is-asking">
         {body}
-        <UpNextReply e={e} write={reply} onAnswered={() => setAnswered(true)} />
+        <AcceptEvent e={e} write={accept} onAccepted={() => setAnswered(true)} />
         {children}
       </div>
     );

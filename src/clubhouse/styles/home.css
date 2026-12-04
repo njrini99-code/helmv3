@@ -6303,11 +6303,11 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   }
 }
 
-/* NA-7 (owner pick, 3 Dec 2026): the player replies from Up next (UpNextReply.tsx). While the reply is due the card is a
-   box, not a link: its title link stretches over the whole card (the ::before, so a tap anywhere still opens the event),
-   and the reply row sits above that. A press on the card deepens its green, as the link card's does (CH-1606). Every
-   Up next is on dark green (the hero's feature card), so the row is a recessed on-dark well with a raised on-dark plate
-   for the chosen answer, the Hub's segmented reply in the card's own material. */
+/* NA-7 (owner pick, 3 Dec 2026, narrowed to one Accept): the player accepts Up next from Home (UpNextAccept.tsx). While
+   that is due the card is a box, not a link: its title link stretches over the whole card (the ::before, so a tap
+   anywhere still opens the event), and the key sits above that. A press on the card deepens its green, as the link
+   card's does (CH-1606). Every Up next is on dark green (the hero's feature card), so Accept is a raised on-dark control,
+   44pt tall, and Accepted is the same place in quiet ink with a tick. */
 .ch-hm-next.is-asking {
   position: relative;
   isolation: isolate;
@@ -6344,49 +6344,42 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   outline: 2px solid var(--ch-border-focus);
   outline-offset: 2px;
 }
-.ch-hm-reply__row {
+.ch-hm-accept__row {
   position: relative;
   z-index: 2;
+  display: flex;
   margin-top: 8px;
 }
-.ch-hm-reply {
-  display: flex;
-  gap: 2px;
-  padding: 4px;
-  border-radius: var(--ch-radius-md);
-  background: var(--ch-on-dark-well-bg);
-  box-shadow: var(--ch-on-dark-well-shadow);
-}
-.ch-hm-reply button {
-  position: relative;
-  isolation: isolate;
-  flex: 1;
+.ch-hm-accept {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 20px;
   border: 0;
-  border-radius: var(--ch-radius-sm);
-  background: none;
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-on-dark-control-bg);
+  box-shadow: var(--ch-on-dark-control-shadow);
   font: var(--ch-type-callout);
-  color: var(--ch-feature-ink-2);
+  color: var(--ch-feature-ink);
   cursor: pointer;
   touch-action: manipulation;
 }
-.ch-hm-reply button[aria-checked='true'] {
-  color: var(--ch-feature-ink);
+.ch-hm-accept[data-ch-pressed] {
+  box-shadow: var(--ch-on-dark-control-press-shadow);
 }
-.ch-hm-reply button:disabled {
+.ch-hm-accept:disabled {
   cursor: wait;
 }
-.ch-hm-reply button:focus-visible {
+.ch-hm-accept:focus-visible {
   outline: 2px solid var(--ch-border-focus);
   outline-offset: 2px;
 }
-.ch-hm-reply__plate {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--ch-on-dark-control-bg);
-  box-shadow: var(--ch-on-dark-control-shadow);
-  pointer-events: none;
+.ch-hm-accept.is-done {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ch-feature-ink-2);
+  cursor: default;
 }

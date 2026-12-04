@@ -280,9 +280,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P002-077 52 `Link` "{title}" (link, onClick, href)
 - CTL-P002-073 94 `Link` "{body}{children}" (link, onClick, href)
 
-### `src/clubhouse/screens/home/UpNextReply.tsx`
+### `src/clubhouse/screens/home/UpNextAccept.tsx`
 
-- CTL-P002-078 83 `button` "{label}" (button, onClick)
+- CTL-P002-078 69 `button` "Accept {title}" (button, onClick)
 
 ### `src/clubhouse/screens/home/Week.tsx`
 
