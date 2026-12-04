@@ -636,7 +636,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 ### `src/clubhouse/screens/calendar/copy-week.tsx`
 
 - CTL-P006-176 113 `Button` "Cancel" (button, onClick)
-- CTL-P006-177 116 `Button` "{Publishing…|{Publish {noun}|Cho…" (button, onClick)
+- CTL-P006-177 116 `Button` "{Publishing…|{Publish {noun}|Ch…" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/day-timeline.tsx`
 
