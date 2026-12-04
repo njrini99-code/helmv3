@@ -41,6 +41,8 @@ import {
   monthName,
   rangeLabel,
   startLabel,
+  endLabel,
+  playerReplyNeeded,
   addDays,
   type ChCalEvent,
   type ChCalPerson,
@@ -819,6 +821,8 @@ export function AgendaView({
           }
           if (!e) return;
           const mk = rowMark(e);
+          // A player's reply still owed: marked as the phone's Day row marks it (Calendar tab scout, 2026-12-03).
+          const reply = playerReplyNeeded(e, viewerId ?? null, now);
           if (d === now.date && !e.allDay && e.start! > now.hour && (!prev || prev.allDay || prev.start! <= now.hour)) {
             rows.push(
               <div key="now" className="ch-ag__now" role="separator" aria-label={`Now, ${fmtHour(now.hour, true, clock)}`}>
@@ -841,7 +845,7 @@ export function AgendaView({
             >
               <span className="ch-ag__t">
                 {startLabel(e, true, clock)}
-                {!e.allDay && <span>{fmtHour(e.end!, true, clock)}</span>}
+                {endLabel(e, true, clock) != null && <span>{endLabel(e, true, clock)}</span>}
               </span>
               <span className={`ch-ag__dot ch-dot-${e.type}`} aria-hidden="true" />
               <span style={{ minWidth: 0 }}>
@@ -857,7 +861,9 @@ export function AgendaView({
                   )}
                 </span>
               </span>
-              {flagged.has(e.id) ? (
+              {reply ? (
+                <Badge tone="warning">Reply</Badge>
+              ) : flagged.has(e.id) ? (
                 <Badge tone="warning">
                   <Icon icon={TriangleAlert} size={11} />
                   Overlap

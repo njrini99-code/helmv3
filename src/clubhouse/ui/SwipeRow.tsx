@@ -30,12 +30,15 @@ export interface SwipeAction {
  * itself still works, being input. The root is the row's `PresenceRow`, so a list's arrivals and departures still run.
  */
 export function SwipeRow({
+  as = 'div',
   leading,
   trailing,
   className,
   onClaim,
   children,
 }: {
+  /** The row's element: a `li` where the row is a list's item (Rounds' unfinished rounds, NA-2). */
+  as?: 'div' | 'li';
   leading?: SwipeAction | null;
   trailing?: SwipeAction | null;
   className?: string;
@@ -127,7 +130,7 @@ export function SwipeRow({
 
   return (
     <PresenceRow data-ctl="CTL-P007-149"
-      as="div"
+      as={as}
       ref={root}
       className={'ch-swipe' + (className ? ` ${className}` : '')}
       data-ch-swipe-row=""

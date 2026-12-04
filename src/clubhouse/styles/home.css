@@ -6302,3 +6302,84 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
     color: var(--ch-feature-ink);
   }
 }
+
+/* NA-7 (owner pick, 3 Dec 2026, narrowed to one Accept): the player accepts Up next from Home (UpNextAccept.tsx). While
+   that is due the card is a box, not a link: its title link stretches over the whole card (the ::before, so a tap
+   anywhere still opens the event), and the key sits above that. A press on the card deepens its green, as the link
+   card's does (CH-1606). Every Up next is on dark green (the hero's feature card), so Accept is a raised on-dark control,
+   44pt tall, and Accepted is the same place in quiet ink with a tick. */
+.ch-hm-next.is-asking {
+  position: relative;
+  isolation: isolate;
+}
+.ch-hm-next__open {
+  color: inherit;
+  text-decoration: none;
+}
+.ch-hm-next__open::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  content: '';
+}
+.ch-hm-next.is-asking::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ch-green-900);
+  opacity: 0;
+  content: '';
+  pointer-events: none;
+  transition: opacity var(--ch-dur-press) var(--ch-ease-out);
+}
+.ch-hm-next.is-asking:has(> h2 .ch-hm-next__open[data-ch-pressed])::after {
+  opacity: 0.38;
+}
+.ch-hm-next__open:focus-visible {
+  outline: none;
+}
+.ch-hm-next__open:focus-visible::before {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+.ch-hm-accept__row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  margin-top: var(--ch-space-2);
+}
+.ch-hm-accept {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ch-space-2);
+  min-height: 44px;
+  padding: 0 var(--ch-space-5);
+  border: 0;
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-on-dark-control-bg);
+  box-shadow: var(--ch-on-dark-control-shadow);
+  font: var(--ch-type-callout);
+  color: var(--ch-feature-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ch-hm-accept[data-ch-pressed] {
+  box-shadow: var(--ch-on-dark-control-press-shadow);
+}
+.ch-hm-accept:disabled {
+  cursor: wait;
+}
+.ch-hm-accept:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+.ch-hm-accept.is-done {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ch-feature-ink-2);
+  cursor: default;
+}

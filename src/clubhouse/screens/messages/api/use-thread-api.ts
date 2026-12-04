@@ -56,22 +56,32 @@ export function useThreadApi(ctx: MessagesApiCtx): Pick<ChMessagesApi, 'drafts' 
         }
       },
       send: async (text, replyToId, sendOptions) => {
-        try {
-          if (selectedId === autoOpened) select(selectedId);
-          if (sendOptions?.notifyAnyway) await msgs.sendMessage(text, replyToId ?? null, { notifyAnyway: true });
-          else if (replyToId) await msgs.sendMessage(text, replyToId);
-          else await msgs.sendMessage(text);
-          return true;
-        } catch (err) {
-          // The bubble's state comes from the hook's classifySendFailure, which is this same test: the toast and the bubble
-          // tell one story (audit A-06: WebKit's "Load failed" read "Couldn’t send" over a "Couldn’t confirm" bubble).
-          if (isTransientNetworkErrorMessage(err instanceof Error ? err.message : String(err))) {
-            fail('send', err, "Couldn’t confirm this message sent", 'It is in the thread: check it, then Retry from there if it did not arrive.', 'CH-7005', false);
-          } else {
-            fail('send', err, "Couldn’t send the message", 'It is in the thread, marked Not sent. Retry from there.', 'CH-7004');
+        if (selectedId === autoOpened) select(selectedId);
+        const deliver = () =>
+          sendOptions?.notifyAnyway
+            ? msgs.sendMessage(text, replyToId ?? null, { notifyAnyway: true })
+            : replyToId
+              ? msgs.sendMessage(text, replyToId)
+              : msgs.sendMessage(text);
+        // Offline, attempt() below refuses with the shared notice (CH-1903) and runs nothing, but the composer has already
+        // cleared this text. The hook keeps it in the thread as Not delivered (Try again / Discard) without a request, so the
+        // user reads one failed state and one toast, not "Couldn’t confirm" plus CH-7005. No outbox, no auto-resend (MSG-1).
+        if (isOffline()) await deliver().catch(() => undefined);
+        return attempt('send', { failed: "Couldn’t send the message", hint: 'It is in the thread, marked Not sent. Retry from there.', code: 'CH-7004' }, async () => {
+          try {
+            await deliver();
+            return true;
+          } catch (err) {
+            // The bubble's state comes from the hook's classifySendFailure, which is this same test: the toast and the bubble
+            // tell one story (audit A-06: WebKit's "Load failed" read "Couldn’t send" over a "Couldn’t confirm" bubble).
+            if (isTransientNetworkErrorMessage(err instanceof Error ? err.message : String(err))) {
+              fail('send', err, "Couldn’t confirm this message sent", 'It is in the thread: check it, then Retry from there if it did not arrive.', 'CH-7005', false);
+            } else {
+              fail('send', err, "Couldn’t send the message", 'It is in the thread, marked Not sent. Retry from there.', 'CH-7004');
+            }
+            return false;
           }
-          return false;
-        }
+        });
       },
       sendFiles: async (text, files, replyToId) => {
         if (!selectedId) return false;
@@ -129,6 +139,8 @@ export function useThreadApi(ctx: MessagesApiCtx): Pick<ChMessagesApi, 'drafts' 
       // retry that fails again says so; the hook clears the row's pending mark when it lands.
       retry: (id) =>
         void attempt('retry', { failed: "Couldn’t send the message", hint: 'It is still in the thread, marked Not sent. Try again.', code: 'CH-7004' }, async () => {
+          // Past the offline gate only: offline the one message is attempt()'s CH-1903 (the pill stays Not delivered).
+          toast({ title: 'Sending again' });
           const sent = await msgs.retryMessage(id);
           if (!sent) {
             haptic('error');

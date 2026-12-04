@@ -103,6 +103,8 @@ export interface ChLatestRound {
   toPar: number | null;
   /** Null when the round was posted as a total, without hole-by-hole detail. */
   holes: ChHoleScore[] | null;
+  /** With no card (`holes` null): how many of the 18 holes were scored hole by hole, when some (1 to 17) were. */
+  holesRecorded?: number;
   gir: string | null;
   putts: number | null;
   sg: number | null;
@@ -623,6 +625,8 @@ export async function latestWithHoles(
       score: r.total_score ?? 0,
       toPar: r.score_to_par,
       holes: holes && holes.length === 18 ? holes : null,
+      // Some holes scored but not all 18: the card is not drawn, and the line says how many were (not "weren't recorded").
+      ...(holes && holes.length > 0 && holes.length < 18 ? { holesRecorded: holes.length } : {}),
       gir: r.total_gir != null && r.total_gir_possible ? `${r.total_gir}/${r.total_gir_possible}` : null,
       // A round written 0 putts has none recorded (recordedPutts), as on Stats.
       putts: recordedPutts(r.total_putts),

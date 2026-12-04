@@ -58,7 +58,8 @@ export function LiveRound({ data, load, phone: forced }: LiveRoundProps) {
       </TourLoading>
     ),
     failed: () => <TourFailed view="live" phone={phone} id={TITLE_ID} eyebrow={data.event.name} title={`Round ${data.round.number}`} className="ch-tour-live" />,
-    ready: () => <LivePage data={data} phone={phone} />,
+    // Keyed on the round: R1 to R2 is navigation, a new page, so no lane or count washes as if a score had moved it (MO-14).
+    ready: () => <LivePage key={data.round.roundEventId} data={data} phone={phone} />,
   });
 }
 
@@ -348,9 +349,11 @@ function TeamLine({ data }: { data: ChTourLiveSnapshot }) {
   const wash = useChangedWash(t.toPar);
   const need = data.event.format.counting;
   const live = t.kind === 'live';
+  // MO-14 (motion 3 Dec 2026, CH-16691): a score that changes who counts lands on "n of m counting in" too, washed with the score.
+  const countingWash = useChangedWash(live ? t.counting.length : null);
   return (
     <section className="ch-tour-live-team" aria-label="Team score" data-ch-live-team={t.kind}>
-      <div className={'ch-tour-live-team__v ch-tour-washable' + (wash ? ' ch-tour-changed' : '')}>
+      <div className="ch-tour-live-team__v ch-tour-wash" data-changed={wash ? '' : undefined}>
         {t.toPar != null ? <ToPar value={t.toPar} /> : <span className="ch-num">—</span>}
       </div>
       <div className="ch-tour-live-team__t">
@@ -359,7 +362,10 @@ function TeamLine({ data }: { data: ChTourLiveSnapshot }) {
           {t.kind === 'none' && 'No scores yet. The line fills in as scores are entered or a linked round starts.'}
           {live && (
             <>
-              <span className="ch-num">{t.counting.length}</span> of <span className="ch-num">{need}</span> counting in{t.short ? ` · ${t.short} still to come` : ''}
+              <span className="ch-tour-wash" data-changed={countingWash ? '' : undefined} data-ch-live-counting="">
+                <span className="ch-num">{t.counting.length}</span> of <span className="ch-num">{need}</span> counting in
+              </span>
+              {t.short ? ` · ${t.short} still to come` : ''}
             </>
           )}
           {t.kind === 'complete' && <>{t.total} strokes · {need} count</>}
@@ -389,6 +395,9 @@ function thruWords(l: ChTourLivePlayer, holes: number): string {
 
 function Lane({ lane: l, name, phone, onEnter, onHoles, editable }: { lane: ChTourLivePlayer; name: string; phone: boolean; onEnter: (l: ChTourLivePlayer) => void; onHoles?: (l: ChTourLivePlayer) => void; editable: boolean }) {
   const wash = useChangedWash(l.toPar);
+  // MO-14: when a score changes who counts, every lane whose chip flipped is washed with it, and only those: the cause and
+  // its effects together, once (several lanes can wash on one 30 s re-read when several really changed).
+  const countWash = useChangedWash(l.count);
   const holes = 18;
   const scored = l.thru != null || l.status !== 'ok';
   const cls = 'ch-tour-live-lane' + (l.count === 'counted' ? ' is-counting' : '');
@@ -407,9 +416,13 @@ function Lane({ lane: l, name, phone, onEnter, onHoles, editable }: { lane: ChTo
       </span>
       <span className="ch-tour-live-lane__chips">
         {l.status !== 'ok' && <TourChip tone="warn">{STATUS_WORDS[l.status]}</TourChip>}
-        {COUNT_WORDS[l.count] && <TourChip tone={l.count === 'counted' ? 'ok' : undefined}>{COUNT_WORDS[l.count]}</TourChip>}
+        {COUNT_WORDS[l.count] && (
+          <span className="ch-tour-wash ch-tour-wash--chip" data-changed={countWash ? '' : undefined} data-ch-lane-count="">
+            <TourChip tone={l.count === 'counted' ? 'ok' : undefined}>{COUNT_WORDS[l.count]}</TourChip>
+          </span>
+        )}
       </span>
-      <span className={'ch-tour-live-lane__v ch-tour-washable' + (wash ? ' ch-tour-changed' : '')}>{l.toPar != null ? <ToPar value={l.toPar} /> : <span className="ch-num">—</span>}</span>
+      <span className="ch-tour-live-lane__v ch-tour-wash" data-changed={wash ? '' : undefined}>{l.toPar != null ? <ToPar value={l.toPar} /> : <span className="ch-num">—</span>}</span>
     </>
   );
   // G16: a phone's lane is one row that opens its score, as a list row opens its detail; no keys of its own.

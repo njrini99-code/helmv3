@@ -35,7 +35,8 @@ export function HomeActions({ teamChatId, phone = false }: { teamChatId: string 
   if (phone)
     return (
       <div className="ch-ph-acts">
-        <Button data-ctl="CTL-P002-019" size="lg" href={chat} leftIcon={MessageSquare} feel="press">
+        {/* No haptic: Message team is a link, not a primary key (P002 21703: only primary buttons tap). */}
+        <Button data-ctl="CTL-P002-019" size="lg" href={chat} leftIcon={MessageSquare}>
           Message team
         </Button>
         <Button data-ctl="CTL-P002-020" size="lg" href={NEW_EVENT} variant="primary" leftIcon={Plus}>

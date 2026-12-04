@@ -33,7 +33,7 @@ export function MessagesView({ api }: { api: ChMessagesApi }) {
     }
   }, [api.selectedId, api.convsLoading, api.convs.length, conv, toast]); // eslint-disable-line react-hooks/exhaustive-deps
   const screen = phone ? <MessagesPhone api={api} /> : <MessagesDesktop api={api} />;
-  // The redesign's root: every new rule is scoped under this attribute. Off, the DOM is today's, with no wrapper.
+  // The redesign's root, always set: every Messages rule is scoped under this attribute (no flag reads it any more).
   return (
     <div data-ch-ms-v2="" style={{ display: "contents" }}>
       {screen}

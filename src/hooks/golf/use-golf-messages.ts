@@ -22,6 +22,9 @@ import {
 /** Pause before the single transport-failure retry of a message send. */
 const SEND_TRANSPORT_RETRY_DELAY_MS = 750;
 
+/** What `sendMessage` throws when the device is offline: the row is already in the thread, marked Not delivered. */
+export const OFFLINE_SEND_ERROR = 'Not sent: this device is offline';
+
 /**
  * How long to coalesce read-marking after messages arrive in an open thread.
  * Long enough that a burst of four lines is one write instead of four; short
@@ -1221,6 +1224,14 @@ export function useGolfMessages(
       // Client-only until the stored row comes back: it lets a failed send be retried with the flag it was sent with.
       ...(notifyAnyway ? { notify_anyway: true } : {}),
     };
+    // Offline, nothing can leave the device, so the outcome is known before any request: the text stays in the
+    // thread as Not delivered ('refused', Try again / Discard), with no network call and no transport retry. Left to
+    // fail on the wire it read "Couldn't confirm it sent" ('unknown'), which offline is never true. No outbox and
+    // no automatic resend (owner decision MSG-1): Try again is the user's.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setMessages(prev => [...prev, { ...optimisticMessage, sendFailed: true, sendOutcome: 'refused' }]);
+      throw new Error(OFFLINE_SEND_ERROR);
+    }
     setMessages(prev => [...prev, optimisticMessage]);
 
     try {

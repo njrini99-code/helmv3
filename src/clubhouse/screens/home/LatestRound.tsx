@@ -20,6 +20,7 @@ import { changeTone, formatSigned, formatToPar } from '../../lib/format';
 import { NoData } from '../../ui/NoData';
 import { RefreshNotice } from '../../ui/RefreshNotice';
 import { GirViz, PuttsViz, SgViz } from './RoundViz';
+import { noCardNote, pageIndex, pageStep } from './latest-round-model';
 import { Abbr } from '../../ui/Abbr';
 
 function Nine({ label, holes }: { label: string; holes: ChHoleScore[] }) {
@@ -84,10 +85,12 @@ export function LatestRound({
   const [dir, setDir] = useState<1 | -1>(1);
   const reduced = useChReducedMotion();
   const { rounds } = data;
-  const r = rounds[i];
+  // A re-read can bring fewer rounds than the page held: the page and its counter stay in range.
+  const at = pageIndex(i, rounds.length);
+  const r = rounds[at];
   const step = (d: 1 | -1) => {
     setDir(d);
-    setI((x) => (x + rounds.length + d) % rounds.length);
+    setI(pageStep(at, d, rounds.length));
   };
   const swap = chSwap(dir, reduced);
 
@@ -99,7 +102,7 @@ export function LatestRound({
         {rounds.length > 1 && (
           <div className="ch-h-pager ch-well-soft">
             <span className="ch-num" aria-live="polite">
-              {i + 1} of {rounds.length}
+              {at + 1} of {rounds.length}
             </span>
             <IconButton data-ctl="CTL-P002-041" icon={ChevronLeft} label="Previous round" size="sm" feel="select" onClick={() => step(-1)} />
             <IconButton data-ctl="CTL-P002-042" icon={ChevronRight} label="Next round" size="sm" feel="select" onClick={() => step(1)} />
@@ -163,7 +166,7 @@ export function LatestRound({
                 <div className="ch-h-card ch-h-card--none ch-well-soft" data-ch-code={data.holesError ? 'CH-2203' : 'CH-2303'}>
                   {data.holesError
                     ? 'Hole-by-hole scores didn’t load for this round. The total above is correct.'
-                    : 'Posted as a total. Hole-by-hole scores weren’t recorded for this round.'}
+                    : noCardNote(r)}
                 </div>
               )}
 
@@ -221,11 +224,11 @@ export function LatestRound({
               <li key={x.id}>
                 <button data-ctl="CTL-P002-046"
                   type="button"
-                  className={'ch-h-rail__item' + (j === i ? ' is-on' : '')}
-                  aria-pressed={j === i}
+                  className={'ch-h-rail__item' + (j === at ? ' is-on' : '')}
+                  aria-pressed={j === at}
                   onClick={() => {
-                    if (j === i) return;
-                    setDir(j > i ? 1 : -1);
+                    if (j === at) return;
+                    setDir(j > at ? 1 : -1);
                     setI(j);
                   }}
                 >
