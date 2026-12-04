@@ -2,7 +2,7 @@
 
 import { plural } from '../../lib/plural';
 import { CopyPlus } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { copyGolfEventsToNextWeek, type CopyWeekResult } from '@/app/golf/actions/calendar-events';
 import { Button } from '../../ui/Button';
 import { Checkbox } from '../../ui/Checkbox';
@@ -20,6 +20,8 @@ import { copyClashes, copyRows, copyWeeksLine } from './copy-week-model';
  * words where a copy lands. One action, "Publish 3 events", through `copyGolfEventsToNextWeek`, which tells no one
  * unless the coach turns on "Tell invited players". A part that fails names what didn't publish; Retry sends the same
  * copies again, and those already made come back as made (each copy's id is fixed), so nothing is published twice.
+ * While a part has failed the sheet stays on its own week, so the page waits to go to the new week until the sheet closes:
+ * moving behind it would swap its rows for next week's, and Publish would then copy those a week further.
  */
 export function CopyWeekSheet({
   open,
@@ -57,13 +59,34 @@ export function CopyWeekSheet({
   const clashes = useMemo(() => (checked ? copyClashes(events, chosen, people) : new Map<string, string>()), [checked, events, chosen, people]);
   const n = chosen.length;
   const noun = (k: number) => plural(k, 'event');
+  // The week a partial copy made, owed to the page once the sheet closes (a whole copy goes there at once).
+  const landed = useRef<string | null>(null);
+  // A toast's Try again can run after the sheet has closed; then nothing holds the page back.
+  const isOpen = useRef(open);
+  useEffect(() => {
+    isOpen.current = open;
+  }, [open]);
+  const close = () => {
+    const week = landed.current;
+    landed.current = null;
+    onClose();
+    if (week) onDone(week);
+  };
 
   const publish = useAction(
     'calendar.copyWeek',
     async (ids: string[], tell: boolean): Promise<CopyWeekResult> => {
       const res = await copyGolfEventsToNextWeek({ fromWeek: weekStart, sourceIds: ids, notify: tell });
-      // A part that landed is real: the page reads again and goes to the new week either way.
-      if (res.data?.items.some((i) => i.status === 'published')) onDone(next);
+      // A part that landed is real, so the page goes to the new week either way: at once when the whole copy landed, and
+      // when the sheet closes when a part failed, so the open sheet keeps this week's rows for Publish to retry.
+      const made = !!res.data?.items.some((i) => i.status === 'published');
+      if (res.success || !isOpen.current) {
+        const week = made ? next : landed.current;
+        landed.current = null;
+        if (week) onDone(week);
+      } else if (made) {
+        landed.current = next;
+      }
       return res;
     },
     (ids: string[]) => ({ done: `${noun(ids.length)} published`, failed: 'Couldn’t copy the week', hint: 'Nothing was published. Try again.', code: 'CH-6025' }),
@@ -81,13 +104,13 @@ export function CopyWeekSheet({
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={close}
       icon={CopyPlus}
       title="Copy a week"
       description={copyWeeksLine(weekStart)}
       footer={
         <>
-          <Button data-ctl="CTL-P006-176" variant="ghost" onClick={onClose}>
+          <Button data-ctl="CTL-P006-176" variant="ghost" onClick={close}>
             Cancel
           </Button>
           <Button data-ctl="CTL-P006-177"

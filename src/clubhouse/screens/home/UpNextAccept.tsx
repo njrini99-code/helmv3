@@ -45,7 +45,15 @@ export function AcceptEvent({ e, onAccepted, write = LIVE_ACCEPT }: {
     'home.accept',
     async () => {
       setAccepted(true);
-      const res = await write(e.id);
+      // A write that throws (the connection dropped mid-save) is a failure too: useAction says so, and the key goes back
+      // to Accept, as it does when the server refuses.
+      let res: ServerResult;
+      try {
+        res = await write(e.id);
+      } catch (err) {
+        setAccepted(false);
+        throw err;
+      }
       if (normalise(res).success) {
         onAccepted?.();
         router.refresh();
