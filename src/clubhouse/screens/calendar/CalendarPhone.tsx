@@ -71,6 +71,8 @@ export function CalendarPhone({
   more,
   onMove,
   onAttend,
+  attention,
+  onAttention,
 }: {
   data: ChCalendarData;
   events: ChCalEvent[];
@@ -98,6 +100,9 @@ export function CalendarPhone({
   onMove?: (e: ChCalEvent, to: ChMoveTarget, kind: 'move' | 'resize') => void;
   /** CAL-5: a coach's on-deck card opens the event's Attendance panel; players get none. */
   onAttend?: (e: ChCalEvent) => void;
+  /** CAL-1: the week's "Needs attention" in one line (`attentionLine`), or null when nothing is due; and its sheet. */
+  attention?: string | null;
+  onAttention?: () => void;
 }) {
   const coach = data.role === 'coach';
   // A player's own class is titled without their name; their replies still owed are marked (P006, wave 7).
@@ -165,6 +170,14 @@ export function CalendarPhone({
             {!!more?.length && <Menu label="More" items={more} trigger={(t) => <IconButton data-ctl="CTL-P006-023" icon={Ellipsis} label="More" className="ch-calm-more" menu={t} />} />}
           </span>
         </span>
+        {/* CAL-1: what needs you this week, one line under the title (the desk's Summary, from attentionOf); gone when
+            nothing is due. Opening it is navigation, so it is silent (D-70). */}
+        {attention && onAttention && (
+          <button data-ctl="CTL-P006-173" type="button" className="ch-calm-attn ch-num" onClick={onAttention}>
+            <span>{attention}</span>
+            <Icon icon={ChevronRight} size={14} />
+          </button>
+        )}
       </header>
       {notices}
       {data.eventsError &&

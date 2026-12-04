@@ -32,7 +32,7 @@ import { whoHears, whoHearsLine } from './who-hears';
 import { RoundMoveConfirm, SeriesScopeMenu } from './drag-popovers';
 import { CH_TOAST_ACTION_MS, useToast } from '../../ui/Toast';
 import { friendlyReason, isOffline, normalise, useAction } from '../../lib/use-action';
-import { Attendance, EventDetail, Overlap, Summary, attentionOf, type ChInsp, type InspCtx } from './inspector';
+import { Attendance, EventDetail, NeedsAttention, Overlap, Summary, attentionLine, attentionOf, type ChInsp, type InspCtx } from './inspector';
 import { CancelEvent, DeleteEvent, EventEditor, SubscribeSheet, type ChTournamentSaved, type EditorSeed } from './editor';
 import { setUpLanding } from './editor-tournament';
 import { roundsOverlay } from './round-overlay';
@@ -607,6 +607,8 @@ function CalendarBody({
   const coach = data.role === 'coach';
   const [view, setView] = useState<ChCalView>(data.view);
   const [anchor, setAnchor] = useState(data.anchor);
+  // CAL-1: the phone's Needs attention sheet.
+  const [needs, setNeeds] = useState(false);
   // CAL-11: the device's zone, read after mount; the masthead says how far the team's is from it, for the day on show.
   const deviceTz = useDeviceZone();
   const zoneGap = zoneGapWords(zoneGapMin(Date.parse(`${anchor}T17:00:00Z`), data.timezone, deviceTz));
@@ -1235,7 +1237,19 @@ function CalendarBody({
           more={coach ? moreItems.filter((i) => i.icon !== Printer) : [hoursItem]}
           onMove={coach ? onGridMove : undefined}
           onAttend={coach ? (e) => setInsp({ kind: 'attendance', id: e.id, date: e.date }) : undefined}
+          attention={attentionLine(ctx)}
+          onAttention={() => setNeeds(true)}
         />
+        {/* CAL-1: the week's Needs attention, as the desk's Summary lists it; a row closes this and opens its event. */}
+        <Modal open={needs && !insp} onClose={() => setNeeds(false)} title={attention.heading}>
+          <div className="ch-calm-sheet" data-kind="attention">
+            <SectionBoundary surface="calendar.attention" label="Needs attention" code="CH-6211">
+              <div className="ch-in">
+                <NeedsAttention ctx={{ ...ctx, go: (i) => (setNeeds(false), ctx.go(i)) }} limit={Infinity} />
+              </div>
+            </SectionBoundary>
+          </div>
+        </Modal>
         {/* The desktop's detail panel, as a sheet (board: event detail). */}
         <Modal
           open={!!insp}

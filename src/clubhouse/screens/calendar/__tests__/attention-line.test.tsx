@@ -1,0 +1,115 @@
+import { LazyMotion, domAnimation } from 'motion/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../../lib/haptics', () => ({ haptic: vi.fn() }));
+vi.mock('../../../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSession: vi.fn() }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }), redirect: vi.fn() }));
+vi.mock('../../../lib/track-server', () => ({ chLogServer: vi.fn() }));
+vi.mock('@/lib/auth/session', () => ({ getGolfSessionProfile: vi.fn() }));
+vi.mock('../../../routes/team', () => ({ resolveClubhouseTeam: vi.fn() }));
+const ok = vi.hoisted(() => vi.fn(() => Promise.resolve({ success: true, data: [] })));
+vi.mock('@/app/golf/actions/calendar-events', () => ({ createGolfEvent: ok, updateGolfEvent: ok, deleteGolfEvent: ok, respondToEvent: ok }));
+vi.mock('@/app/golf/actions/calendar-blocked-time', () => ({ addCoachBlockedTime: ok, deleteCoachBlockedTime: ok }));
+vi.mock('@/app/golf/actions/recurring-events', () => ({ createRecurringEvent: ok, deleteRecurringEvent: ok, editRecurringEvent: ok }));
+vi.mock('@/app/golf/actions/calendar-feeds', () => ({ getCalendarFeeds: ok, createCalendarFeed: ok, regenerateCalendarFeed: ok, deleteCalendarFeed: ok }));
+vi.mock('@/app/golf/actions/event-documents', () => ({ getEventDocuments: ok, attachDocumentToEvent: ok, detachDocumentFromEvent: ok }));
+vi.mock('@/app/golf/actions/documents', () => ({ getDocuments: ok }));
+vi.mock('@/app/golf/actions/attendance', () => ({ getAttendanceReport: ok, markAttendance: ok }));
+vi.mock('@/app/golf/actions/travel', () => ({ getItineraryForEvent: () => Promise.resolve({ success: true, data: null }) }));
+vi.mock('../../../lib/use-phone', async (orig) => ({ ...(await orig<object>()), useChPhone: () => true }));
+
+import type { ChCalendarData } from '../../../data/calendar';
+import type { ChCalEvent } from '../model';
+import { attentionLine } from '../inspector';
+import { Calendar } from '../Calendar';
+import { ToastProvider } from '../../../ui/Toast';
+import { PREVIEW_CALENDAR, PREVIEW_CALENDAR_PLAYER } from '../../../preview/fixtures-calendar';
+import '../../../__tests__/dialog-polyfill';
+
+afterEach(cleanup);
+
+const DAY = '2026-12-03';
+const ev = (id: string, over: Partial<ChCalEvent> = {}): ChCalEvent => ({
+  id,
+  type: 'meeting',
+  title: `Meeting ${id}`,
+  date: DAY,
+  start: 18.25,
+  end: 18.75,
+  allDay: false,
+  location: 'Clubhouse',
+  notes: null,
+  recurring: null,
+  people: ['jonah', 'ava', 'cole'],
+  rsvp: { ava: 'accepted' },
+  rsvpRequired: true,
+  owner: null,
+  busyOnly: false,
+  instructor: null,
+  pattern: null,
+  canEdit: true,
+  cancelled: false,
+  seriesId: null,
+  startIso: '2026-12-03T23:15:00Z',
+  span: null,
+  ...over,
+});
+const now = { date: DAY, hour: 9 };
+const overlap = { id: 'o1', eventId: 'a', who: 'jonah', from: 18.25, to: 18.75 } as never;
+
+describe('CAL-1: the week’s Needs attention in one line', () => {
+  it('a coach: overlaps and the replies pending this week; nothing when nothing is due', () => {
+    const events = [ev('a'), ev('b', { date: '2026-12-05', startIso: '2026-12-05T23:15:00Z' })];
+    expect(attentionLine({ now, events, overlaps: [overlap], role: 'coach', viewerPlayerId: null, rsvpError: false })).toBe('1 overlap · 4 replies pending this week');
+    expect(attentionLine({ now, events: [ev('a', { rsvpRequired: false })], overlaps: [], role: 'coach', viewerPlayerId: null, rsvpError: false })).toBeNull();
+    // Cancelled events are out, and next week's too.
+    expect(attentionLine({ now, events: [ev('a', { cancelled: true }), ev('c', { date: '2026-12-11' })], overlaps: [], role: 'coach', viewerPlayerId: null, rsvpError: false })).toBeNull();
+  });
+
+  it('a player: their own owed replies only', () => {
+    const events = [ev('a'), ev('b', { date: '2026-12-05', startIso: '2026-12-05T23:15:00Z' }), ev('c', { people: ['ava', 'cole'] })];
+    expect(attentionLine({ now, events, overlaps: [], role: 'player', viewerPlayerId: 'jonah', rsvpError: false })).toBe('2 events need your reply');
+    expect(attentionLine({ now, events: [ev('a')], overlaps: [], role: 'player', viewerPlayerId: 'jonah', rsvpError: false })).toBe('1 event needs your reply');
+  });
+
+  it('a failed replies read never claims caught up', () => {
+    expect(attentionLine({ now, events: [], overlaps: [], role: 'coach', viewerPlayerId: null, rsvpError: true })).toBe('Replies didn’t load');
+    expect(attentionLine({ now, events: [ev('a')], overlaps: [overlap], role: 'coach', viewerPlayerId: null, rsvpError: true })).toBe('1 overlap · replies didn’t load');
+  });
+});
+
+function tree(data: ChCalendarData) {
+  return (
+    <LazyMotion features={domAnimation}>
+      <ToastProvider>
+        <div className="ch-root" data-ui="clubhouse">
+          <Calendar frozen data={data} />
+        </div>
+      </ToastProvider>
+    </LazyMotion>
+  );
+}
+const base = { today: DAY, nowHour: 9, anchor: DAY, view: 'day' as const, range: { from: '2026-11-29', to: '2026-12-12' } };
+
+describe('CAL-1 on the phone', () => {
+  it('the line sits under the title; a tap opens the Needs attention list, and a row opens its event', async () => {
+    const user = userEvent.setup();
+    const { container } = render(tree({ ...PREVIEW_CALENDAR, ...base, events: [ev('a')] }));
+    const line = container.querySelector('.ch-calm-attn')!;
+    expect(line.textContent).toBe('2 replies pending this week');
+    await user.click(line as HTMLElement);
+    const dialog = await screen.findByRole('dialog', { name: 'Needs attention' });
+    await user.click(within(dialog).getByRole('button', { name: /2 replies pending/ }));
+    await waitFor(() => expect(screen.getByRole('dialog', { name: 'Meeting a' })).toBeTruthy());
+  });
+
+  it('a player reads their owed replies; no line when nothing is due', () => {
+    const { container, unmount } = render(tree({ ...PREVIEW_CALENDAR_PLAYER, ...base, events: [ev('a')] }));
+    expect(container.querySelector('.ch-calm-attn')!.textContent).toBe('1 event needs your reply');
+    unmount();
+    const quiet = render(tree({ ...PREVIEW_CALENDAR_PLAYER, ...base, events: [ev('a', { rsvp: { jonah: 'accepted' } })] }));
+    expect(quiet.container.querySelector('.ch-calm-attn')).toBeNull();
+  });
+});

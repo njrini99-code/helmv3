@@ -4892,3 +4892,25 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
   font: var(--ch-type-footnote);
   color: var(--ch-text-secondary);
 }
+
+/* CAL-1: the week's "Needs attention" in one line under the phone's title, amber ink on its tint; a tap opens the list.
+   Full width, 44px tall for the finger; it wraps rather than clipping at the largest text sizes. */
+.ch-calm-attn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-warning-100);
+  color: var(--ch-warning-600);
+  font: var(--ch-type-footnote);
+  text-align: start;
+}
+.ch-calm-attn > svg {
+  flex: none;
+}

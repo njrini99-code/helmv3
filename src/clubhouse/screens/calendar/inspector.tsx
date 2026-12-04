@@ -221,13 +221,12 @@ export const attentionHeading = (role: InspCtx['role'], overlaps: number) => (ro
 
 /* Nothing selected: today, what needs attention, where the data comes from. */
 export function Summary({ ctx }: { ctx: InspCtx }) {
-  const { now, events, people, role } = ctx;
+  const { now, events, role } = ctx;
   const clock = useChClock();
   const today = events.filter((e) => e.date === now.date && e.type !== 'class' && e.type !== 'busy' && !e.cancelled).sort((a, b) => (a.start ?? -1) - (b.start ?? -1));
   const next = today.find((e) => !e.allDay && (e.start ?? 0) > now.hour);
   const mins = next ? Math.round(((next.start ?? 0) - now.hour) * 60) : 0;
   const until = mins < 60 ? `in ${mins} min` : `in ${Math.floor(mins / 60)} h ${mins % 60 ? `${mins % 60} min` : ''}`.trim();
-  const { pendingRows, weekOverlaps, heading } = attentionOf(ctx);
   const classOwners = new Set(events.filter((e) => e.type === 'class' && e.owner).map((e) => e.owner));
 
   return (
@@ -265,89 +264,7 @@ export function Summary({ ctx }: { ctx: InspCtx }) {
       )}
       </div>
 
-      <div className="ch-in__sec" data-ch-attention="">
-        <div className="ch-in__sechead">
-          <b>{heading}</b>
-          <span>Next 7 days</span>
-        </div>
-        {ctx.rsvpError && (
-          <InlineNotice code="CH-6204" title="Replies didn’t load." body="Pending replies aren’t counted until they do." onRetry={ctx.refresh} covered={ctx.covered} />
-        )}
-        {weekOverlaps.length + pendingRows.length === 0 && !ctx.rsvpError ? (
-          <p className="ch-in__quiet" data-ch-code="CH-6306">
-            {role === 'coach' ? 'No overlaps and no replies waiting.' : 'You’re all caught up.'}
-          </p>
-        ) : (
-          <div>
-            {role === 'coach' &&
-              weekOverlaps.map((o) => {
-                const e = find(events, o.eventId)!;
-                return (
-                  <button data-ctl="CTL-P006-118" key={o.id} type="button" className="ch-in__need" onClick={() => ctx.go({ kind: 'overlap', id: o.id })}>
-                    <span className="ch-in__ic">
-                      <Icon icon={TriangleAlert} size={14} />
-                    </span>
-                    <span style={{ minWidth: 0 }}>
-                      <b>{e.title}</b>
-                      <span>
-                        {first(people.get(o.who)?.name)} overlaps · {dowOf(e.date)} {fmtHour(o.from, false, clock)}–{fmtHour(o.to, true, clock)}
-                      </span>
-                    </span>
-                    <Icon icon={ChevronRight} size={14} />
-                  </button>
-                );
-              })}
-            {/* A player's own clash opens the event, where it says what to do (message the coach); it has no Overlap panel.
-                Its line is what it overlaps and the day, on one line in the 218px the panel gives it beside a view; with
-                the hours it wrapped inside them ("4:45–" / "5:00 PM · Wed"). The hours are in the event it opens. */}
-            {role === 'player' &&
-              weekOverlaps.map((o) => {
-                const e = find(events, o.eventId)!;
-                return (
-                  <button data-ctl="CTL-P006-119" key={o.id} type="button" className="ch-in__need" onClick={() => ctx.go({ kind: 'event', id: e.id, date: e.date })}>
-                    <span className="ch-in__ic">
-                      <Icon icon={TriangleAlert} size={14} />
-                    </span>
-                    <span style={{ minWidth: 0 }}>
-                      <b>{e.title}</b>
-                      <span>
-                        {playerOverlapWith(events, o)} · {dowOf(e.date)}
-                      </span>
-                    </span>
-                    <Icon icon={ChevronRight} size={14} />
-                  </button>
-                );
-              })}
-            {pendingRows.slice(0, 3).map(({ e, pending }) => (
-              <button data-ctl="CTL-P006-120" key={`${e.id}-p`} type="button" className="ch-in__need" onClick={() => ctx.go({ kind: 'event', id: e.id, date: e.date })}>
-                <span className="ch-in__ic is-ok">
-                  <Icon icon={MailQuestion} size={14} />
-                </span>
-                {/* Beside a clash the player's row says what it asks in words, as the coach's does ("1 reply pending"):
-                    the event and its time alone left the ask to the glyph. The event follows with its day and its start,
-                    on one line as the coach's is (the full range is in the event it opens). Under "Needs your reply"
-                    the heading has already said it, and the row stays the event. */}
-                <span style={{ minWidth: 0 }}>
-                  <b>{role === 'coach' ? `${plural(pending.length, 'reply', 'replies')} pending` : weekOverlaps.length ? 'Reply needed' : e.title}</b>
-                  <span>
-                    {role === 'coach'
-                      ? `${e.title} · ${pending.length <= 2 ? pending.map((p) => first(people.get(p)?.name)).join(', ') : `${dowOf(e.date)} ${dayNum(e.date)}`}`
-                      : weekOverlaps.length
-                        ? `${e.title} · ${dowOf(e.date)} ${dayNum(e.date)} · ${startLabel(e, true, clock)}`
-                        : `${dowOf(e.date)} ${dayNum(e.date)} · ${rangeLabel(e, clock)}`}
-                  </span>
-                </span>
-                <Icon icon={ChevronRight} size={14} />
-              </button>
-            ))}
-            {pendingRows.length > 3 && (
-              <p className="ch-in__quiet" style={{ paddingTop: 8 }}>
-                {pendingRows.length - 3} more {pendingRows.length - 3 === 1 ? 'event is' : 'events are'} waiting on replies this week.
-              </p>
-            )}
-          </div>
-        )}
-      </div>
+      <NeedsAttention ctx={ctx} />
 
       <div className="ch-in__sec">
         <div className="ch-in__sechead">
@@ -371,6 +288,120 @@ export function Summary({ ctx }: { ctx: InspCtx }) {
       </div>
     </div>
   );
+}
+
+/**
+ * What needs attention in the next 7 days (the Summary's list): a coach's overlaps and replies still pending, a player's
+ * own clashes and owed replies. The desk's Summary shows the first three replies; CAL-1's phone sheet shows them all.
+ */
+export function NeedsAttention({ ctx, limit = 3 }: { ctx: InspCtx; limit?: number }) {
+  const { events, people, role } = ctx;
+  const clock = useChClock();
+  const { pendingRows, weekOverlaps, heading } = attentionOf(ctx);
+  return (
+    <div className="ch-in__sec" data-ch-attention="">
+      <div className="ch-in__sechead">
+        <b>{heading}</b>
+        <span>Next 7 days</span>
+      </div>
+      {ctx.rsvpError && (
+        <InlineNotice code="CH-6204" title="Replies didn’t load." body="Pending replies aren’t counted until they do." onRetry={ctx.refresh} covered={ctx.covered} />
+      )}
+      {weekOverlaps.length + pendingRows.length === 0 && !ctx.rsvpError ? (
+        <p className="ch-in__quiet" data-ch-code="CH-6306">
+          {role === 'coach' ? 'No overlaps and no replies waiting.' : 'You’re all caught up.'}
+        </p>
+      ) : (
+        <div>
+          {role === 'coach' &&
+            weekOverlaps.map((o) => {
+              const e = find(events, o.eventId)!;
+              return (
+                <button data-ctl="CTL-P006-118" key={o.id} type="button" className="ch-in__need" onClick={() => ctx.go({ kind: 'overlap', id: o.id })}>
+                  <span className="ch-in__ic">
+                    <Icon icon={TriangleAlert} size={14} />
+                  </span>
+                  <span style={{ minWidth: 0 }}>
+                    <b>{e.title}</b>
+                    <span>
+                      {first(people.get(o.who)?.name)} overlaps · {dowOf(e.date)} {fmtHour(o.from, false, clock)}–{fmtHour(o.to, true, clock)}
+                    </span>
+                  </span>
+                  <Icon icon={ChevronRight} size={14} />
+                </button>
+              );
+            })}
+          {/* A player's own clash opens the event, where it says what to do (message the coach); it has no Overlap panel.
+              Its line is what it overlaps and the day, on one line in the 218px the panel gives it beside a view; with
+              the hours it wrapped inside them ("4:45–" / "5:00 PM · Wed"). The hours are in the event it opens. */}
+          {role === 'player' &&
+            weekOverlaps.map((o) => {
+              const e = find(events, o.eventId)!;
+              return (
+                <button data-ctl="CTL-P006-119" key={o.id} type="button" className="ch-in__need" onClick={() => ctx.go({ kind: 'event', id: e.id, date: e.date })}>
+                  <span className="ch-in__ic">
+                    <Icon icon={TriangleAlert} size={14} />
+                  </span>
+                  <span style={{ minWidth: 0 }}>
+                    <b>{e.title}</b>
+                    <span>
+                      {playerOverlapWith(events, o)} · {dowOf(e.date)}
+                    </span>
+                  </span>
+                  <Icon icon={ChevronRight} size={14} />
+                </button>
+              );
+            })}
+          {pendingRows.slice(0, limit).map(({ e, pending }) => (
+            <button data-ctl="CTL-P006-120" key={`${e.id}-p`} type="button" className="ch-in__need" onClick={() => ctx.go({ kind: 'event', id: e.id, date: e.date })}>
+              <span className="ch-in__ic is-ok">
+                <Icon icon={MailQuestion} size={14} />
+              </span>
+              {/* Beside a clash the player's row says what it asks in words, as the coach's does ("1 reply pending"):
+                  the event and its time alone left the ask to the glyph. The event follows with its day and its start,
+                  on one line as the coach's is (the full range is in the event it opens). Under "Needs your reply"
+                  the heading has already said it, and the row stays the event. */}
+              <span style={{ minWidth: 0 }}>
+                <b>{role === 'coach' ? `${plural(pending.length, 'reply', 'replies')} pending` : weekOverlaps.length ? 'Reply needed' : e.title}</b>
+                <span>
+                  {role === 'coach'
+                    ? `${e.title} · ${pending.length <= 2 ? pending.map((p) => first(people.get(p)?.name)).join(', ') : `${dowOf(e.date)} ${dayNum(e.date)}`}`
+                    : weekOverlaps.length
+                      ? `${e.title} · ${dowOf(e.date)} ${dayNum(e.date)} · ${startLabel(e, true, clock)}`
+                      : `${dowOf(e.date)} ${dayNum(e.date)} · ${rangeLabel(e, clock)}`}
+                </span>
+              </span>
+              <Icon icon={ChevronRight} size={14} />
+            </button>
+          ))}
+          {pendingRows.length > limit && (
+            <p className="ch-in__quiet" style={{ paddingTop: 8 }}>
+              {pendingRows.length - limit} more {pendingRows.length - limit === 1 ? 'event is' : 'events are'} waiting on replies this week.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * CAL-1: the phone's one line under the title, from the same source as the Summary: "2 overlaps · 9 replies pending this
+ * week" for a coach, "2 events need your reply" for a player. Null when nothing needs attention. A failed replies read
+ * never claims "caught up": it says the replies didn't load (CH-6205), beside any overlaps.
+ */
+export function attentionLine(ctx: Pick<InspCtx, 'now' | 'events' | 'overlaps' | 'role' | 'viewerPlayerId' | 'rsvpError'>): string | null {
+  const { pendingRows, weekOverlaps } = attentionOf(ctx);
+  const overlaps = weekOverlaps.length ? plural(weekOverlaps.length, 'overlap') : null;
+  if (ctx.rsvpError) return overlaps ? `${overlaps} · replies didn’t load` : 'Replies didn’t load';
+  if (ctx.role === 'coach') {
+    const replies = pendingRows.reduce((n, r) => n + r.pending.length, 0);
+    const parts = [overlaps, replies ? `${plural(replies, 'reply', 'replies')} pending` : null].filter(Boolean);
+    return parts.length ? `${parts.join(' · ')} this week` : null;
+  }
+  const owed = pendingRows.length ? `${plural(pendingRows.length, 'event')} ${pendingRows.length === 1 ? 'needs' : 'need'} your reply` : null;
+  const parts = [overlaps, owed].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
 }
 
 function dayAfter(date: string, n: number) {

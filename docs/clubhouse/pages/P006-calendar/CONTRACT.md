@@ -137,7 +137,12 @@ First-run and filtered empties are distinct, and a failed read is never shown as
 empty. An empty range still draws the grid and the panel says there is nothing
 on the team calendar today (60402). The agenda says its range is empty, and for
 the chosen players when the filter is on (60401). A coach with no overlaps and
-no replies waiting, and a player who is caught up, are told so (60406). An event
+no replies waiting, and a player who is caught up, are told so (60406); on the
+phone, where the Summary is not drawn, the week's Needs attention is one line
+under the title ("1 overlap · 9 replies pending this week"; a player's "2
+events need your reply"), a tap opens the same list in a sheet, and with
+nothing due there is no line at all, never a "caught up" line; a failed replies
+read says "Replies didn't load" (CAL-1, owner pick 2026-12-03, amends D-22). An event
 with no files (60403); a team with no documents to attach (60404); a day with
 nothing on it on the phone (60408). An opened event that has left the loaded
 range says so and offers Today (60405). Signed in with no team is the v2 page
