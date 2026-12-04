@@ -21,6 +21,7 @@ import { InlineNotice } from '../../ui/Notices';
 import { Segmented } from '../../ui/Segmented';
 import { Skeleton } from '../../ui/States';
 import { useToast } from '../../ui/Toast';
+import { forgetLiveFeed, openInCalendar, opensWebcal, webcalUrl } from './add-to-calendar';
 import { friendlyReason, normalise, useAction } from '../../lib/use-action';
 import { newRequestId } from '../../data/recruiting-shape';
 import { chReport, chTrail } from '../../lib/track';
@@ -1159,6 +1160,8 @@ export function SubscribeSheet({ open, onClose, role }: { open: boolean; onClose
           return;
         }
         setFeeds((r.data ?? []) as Feed[]);
+        // The peeks' Add to Calendar reads the links again after a change here.
+        forgetLiveFeed();
       })
       .catch((err) => {
         if (!live) return;
@@ -1213,7 +1216,10 @@ export function SubscribeSheet({ open, onClose, role }: { open: boolean; onClose
     'calendar.removeFeed',
     async (type: FeedKind) => {
       const res = await deleteCalendarFeed(type);
-      if (normalise(res).success) setFeeds((cur) => cur && cur.filter((f) => f.type !== type));
+      if (normalise(res).success) {
+        setFeeds((cur) => cur && cur.filter((f) => f.type !== type));
+        forgetLiveFeed();
+      }
       return res;
     },
     (type) => ({ done: `${FEED_NAME[type]} link removed`, failed: `Couldn’t remove the ${FEED_NAME[type]} link`, hint: 'The link is unchanged. Try again.', code: 'CH-6014' }),
@@ -1227,7 +1233,7 @@ export function SubscribeSheet({ open, onClose, role }: { open: boolean; onClose
 
   const copy = async (f: Feed) => {
     try {
-      await navigator.clipboard.writeText(f.url.replace(/^https?:/, 'webcal:'));
+      await navigator.clipboard.writeText(webcalUrl(f.url));
       haptic('success');
       toast({ title: `Link copied · ${f.type === 'team' ? 'Team schedule' : 'My schedule'}` });
     } catch (err) {
@@ -1236,6 +1242,12 @@ export function SubscribeSheet({ open, onClose, role }: { open: boolean; onClose
       toast({ tone: 'error', title: "Couldn’t copy the link", body: 'Your browser blocked the clipboard. Select the link and copy it.', code: 'CH-6004' });
     }
   };
+
+  // NA-5 (owner pick, 3 Dec 2026): where Apple's Calendar answers a webcal link (Safari on an iPhone, an iPad, a Mac; not
+  // the app yet, add-to-calendar.ts),
+  // Subscribe opens its own Subscribe prompt and Copy link steps down beside New link. Opening it is the feedback, so no
+  // haptic. Elsewhere Copy link stays the row's action.
+  const subscribes = opensWebcal();
 
   // The team link is a coach's: createCalendarFeed refuses it for a player, so a player is never offered it (60804).
   const rows: Array<{ type: 'team' | 'personal'; name: string; desc: string }> = [
@@ -1261,9 +1273,13 @@ export function SubscribeSheet({ open, onClose, role }: { open: boolean; onClose
                 <div className="ch-feed__t" style={{ minWidth: 0 }}>
                   <b>{r.name}</b>
                   <span>{r.desc}</span>
-                  {f && <code>{f.url.replace(/^https?:/, 'webcal:')}</code>}
+                  {f && <code>{webcalUrl(f.url)}</code>}
                 </div>
-                {f ? (
+                {f && subscribes ? (
+                  <Button data-ctl="CTL-P006-160" size="sm" leftIcon={CalendarPlus} onClick={() => openInCalendar(webcalUrl(f.url))}>
+                    Subscribe
+                  </Button>
+                ) : f ? (
                   <Button data-ctl="CTL-P006-084" size="sm" leftIcon={Copy} onClick={() => void copy(f)}>
                     Copy link
                   </Button>
@@ -1292,6 +1308,11 @@ export function SubscribeSheet({ open, onClose, role }: { open: boolean; onClose
                 ) : (
                   f && (
                     <div className="ch-feed__acts">
+                      {subscribes && (
+                        <Button data-ctl="CTL-P006-161" size="sm" variant="ghost" leftIcon={Copy} onClick={() => void copy(f)}>
+                          Copy link
+                        </Button>
+                      )}
                       <Button data-ctl="CTL-P006-088" size="sm" variant="ghost" leftIcon={RotateCw} disabled={busy} onClick={() => setAsking({ type: r.type, kind: 'new' })}>
                         New link
                       </Button>
