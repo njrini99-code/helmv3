@@ -26,8 +26,11 @@ with it.
 Messages keeps the live realtime hooks (D-13). Every change runs through one
 helper (`attempt` in `Messages.tsx`) with the same rules as `useAction`:
 offline, nothing is sent (CH-1903); slow, it says so once (CH-1902); a failure
-is reported and toasted with its number. A plain message that fails stays in
-the thread with Retry (CH-7016), and the draft is never lost.
+is reported and toasted with its number. The one exception offline is a plain
+text: it waits in the thread ("Waiting for signal") and sends itself when the
+signal returns (P007 70702, owner pick MSG-1, 3 Dec 2026), with no toast. A
+plain message that fails stays in the thread with a red mark that opens Try
+again and Delete message (CH-7016, 71403), and the draft is never lost.
 
 ## 70xx Error toasts
 
@@ -48,8 +51,8 @@ the thread with Retry (CH-7016), and the draft is never lost.
 | CH-7013 | Marking an announcement task done fails | "Couldn't mark the task done". Done: "Task marked done" | `attempt('completeTask')` | messages.test › CH-7013 |
 | CH-7014 | Posting an announcement fails | "Couldn't post the announcement" + "Your text is still here." Done: "Posted to Varsity · Bus times" | `attempt('createAnnouncement')` | messages.test › CH-7014 |
 | CH-7015 | An open conversation disappears (left, or another team's) | "That conversation isn't available" + "You may have left it, or it belongs to another team." | `MessagesView` | messages.test › CH-7015 |
-| CH-7016 | A message is refused | In the thread under the bubble: "Not sent." + Retry and Discard; the bubble is marked | `Msg` (`m.failed`) | messages.test › CH-7016 |
-| CH-7017 | A message's send can't be confirmed | In the thread: "Couldn't confirm this message sent. Check before sending again." + Retry | `Msg` | messages.test › CH-7017 |
+| CH-7016 | A message is refused | In the thread under the bubble, in the error red: "Not delivered"; a red mark beside the bubble opens Try again and Delete message (MSG-3) | `BubbleReceipt`, `SendState` (`m.failed`) | messages.test › CH-7016; send-state.test |
+| CH-7017 | A message's send can't be confirmed | In the thread: "Couldn't confirm it sent"; the red mark opens Check the thread, Try again and Delete message (MSG-3) | `BubbleReceipt`, `SendState` | messages.test › CH-7017; send-state.test |
 | CH-7018 | Adding someone to a group fails (the group's creator, desktop or phone Details › Add) | "Couldn't add Nora" + "Try again in a moment." Done: "Added Nora to Varsity team" | `attempt('addMember')` | messages.test › CH-7018 |
 | CH-7019 | A coach's new group is created, but a coach picked for it couldn't be added (D-45) | "Group created, but Dan wasn't added" + "Add them from Details." (warning haptic) | `createGroup` | messages.test › CH-7019 |
 | CH-7020 | Copying a message fails (phone, from the long-press sheet; desktop, from the message menu) | "Couldn't copy the message" + "Try again in a moment." Done: "Copied" | `PhoneThread`, `Bubble` menu | messages.test › CH-7020 |

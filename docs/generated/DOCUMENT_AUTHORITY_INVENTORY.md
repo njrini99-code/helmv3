@@ -1897,6 +1897,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-motion-coach-moments.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P007-messages/changes/2026-12-03-owner-picks.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-screen-reads-b-messages.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-swiperow-as-li.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-tab-scout-bugs.md` | current | - | - | - | - |

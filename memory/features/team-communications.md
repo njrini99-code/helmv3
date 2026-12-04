@@ -944,3 +944,34 @@ Pins (`src/clubhouse/screens/messages/use-conversation-pins.ts`):
 - The hook still probes for the table: where it is missing (`42P01`,
   `PGRST205`, `PGRST202`) it stays quiet for five minutes and pins stay on the
   device (`src/clubhouse/screens/messages/pinned.ts`), with no error shown.
+
+## Messages owner picks (MSG-1–3, 5–9, 3 Dec 2026)
+
+Owner picks from the Messages tab options (`P007` 70103, 70104, 70702, 71302, 71403, 71502, 71807, 71808, 72002;
+change note `docs/clubhouse/pages/P007-messages/changes/2026-12-03-owner-picks.md`). MSG-4 (reply from a
+notification) was not picked.
+
+- **Offline outbox (MSG-1, changes shell contract 10703 for message text only).** `src/lib/golf/message-outbox.ts`
+  keeps a text written offline in localStorage under `golf.outbox:v1:<user>:<conversation>`. `useGolfMessages`
+  draws it as a `waiting` row, and `drainMessageOutbox` sends the signed-in user's waiting entries oldest first,
+  each under the id it was written with. That id becomes `golf_messages.id`, and a second insert of it is the 23505
+  the action already reports as success (before any fan-out), so a message is never posted or pushed twice. The
+  drain runs when the hook mounts with a signal, on every `online` event, when the app comes back to the front,
+  before any new send, and on Send now. A send that fails on the wire stays waiting, a new send joins the queue
+  rather than overtake it, and the drain tries again after a backoff (`DRAIN_BACKOFF_MS`); only a refusal becomes
+  Not delivered. The drain runs only while Messages is open. `clearAllCachedResources` (every sign-out path) empties every outbox
+  on the device. If storage refuses the write, the message is Not delivered as before (CH-1903). Attachments, edits
+  and reactions are still refused offline.
+- **Send states (MSG-3, MSG-5).** "Sending…" appears after a second unconfirmed (`thread/SendState.tsx`). A failed
+  send reads "Not delivered" or "Couldn’t confirm it sent" under the bubble, with a red 44 px mark beside it that
+  opens Try again and Delete message (Check the thread first when unconfirmed). The receipt says "Sent", never
+  "Delivered". The held-notification line ("held until class ends") is not built: it depends on the class-hold
+  migration `20261025070200`, which is not applied.
+- **Badge and mute (MSG-6).** `countUnreadMessages` skips a conversation muted now (`isMutedParticipant`, the
+  fan-out's rule; `readViewerParticipants` also selects `notification_level, muted_until`). The row's unread dot is
+  hollow. A conversation only marked unread still does not feed the badge (device-local).
+- **Inbox (MSG-2, MSG-9, MSG-7).** A player's inbox leads with one card for the announcements still waiting on
+  their acknowledgement (`inbox/AckCard.tsx`). A busy group's preview starts "4 new". Each row has one composed
+  `aria-label`. Arrivals in an open thread queue as appended lines in its polite log.
+- **Desk keys (MSG-8).** Option-Down opens the next unread conversation in the rail's order, and Option-Up goes back
+  (`inbox/next-unread-key.ts`). In a text field, the composer included, the keys are never taken.

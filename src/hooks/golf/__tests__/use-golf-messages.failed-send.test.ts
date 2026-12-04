@@ -69,8 +69,8 @@ describe('use-golf-messages (P007 71301) — a failed send retains the message (
     expect(code).toContain('sendGolfMessage(conversationId, target.content, messageId)');
   });
 
-  it('guards discard on sendFailed so it cannot become a second delete path', () => {
-    expect(code).toContain('prev.filter(m => !(m.id === messageId && m.sendFailed))');
+  it('guards discard on sendFailed (or a message still waiting for signal, MSG-1) so it cannot become a second delete path', () => {
+    expect(code).toContain('prev.filter(m => !(m.id === messageId && (m.sendFailed || m.waiting)))');
   });
 
   it('returns both affordances from the hook', () => {

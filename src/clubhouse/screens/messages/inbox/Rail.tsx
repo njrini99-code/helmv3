@@ -22,6 +22,8 @@ import { ConvRow } from './ConvRow';
 import { InboxSkeleton } from './InboxSkeleton';
 import { AnnouncementsSection } from '../announcements';
 import { MessageHits } from '../message-hits';
+import { useNextUnreadKey } from './next-unread-key';
+import { AckCard } from './AckCard';
 
 /**
  * What ↑ and ↓ walk on the rail, in the order it draws them: the conversations, then the Announcements row, the
@@ -31,7 +33,12 @@ import { MessageHits } from '../message-hits';
 export const RAIL_ROWS = ".ch-ms-row, .ch-ms-fold, .ch-ms-more";
 
 /** B11: the rail's keys, as the shortcuts sheet lists them. */
-const RAIL_KEYS: readonly ChPageKey[] = [{ label: "Move between conversations", keys: ["Up", "Down"] }];
+const RAIL_KEYS: readonly ChPageKey[] = [
+  { label: "Move between conversations", keys: ["Up", "Down"] },
+  // MSG-8: the next unread conversation, and back to the one it left.
+  { label: "Next unread conversation", keys: ["Option", "Down"] },
+  { label: "Back to the previous conversation", keys: ["Option", "Up"] },
+];
 
 /**
  * "3 unread conversations" on the desktop rail, "7 conversations" with none unread. F-0021: it counts conversations, and says so, so it
@@ -47,6 +54,7 @@ export function Rail({ api, onNew }: { api: ChMessagesApi; onNew: () => void }) 
   // B11: ↑ and ↓ walk the conversations and the announcements under them; the rail is one Tab stop.
   useRovingRows(body, RAIL_ROWS);
   usePageKeys("Messages", RAIL_KEYS);
+  useNextUnreadKey(api);
   const [filter, setFilter] = useState<ChConvFilter>(api.designFilter ?? "all");
   const [q, setQ] = useState("");
   const unread = api.convs.filter(isUnread).length;
@@ -108,6 +116,8 @@ export function Rail({ api, onNew }: { api: ChMessagesApi; onNew: () => void }) 
           <InboxSkeleton layout="rail" labelled={!!api.pins?.ids.length} />
         ) : shown === "idle" || firstRun ? null : !api.convs.length ? (
           <>
+            {/* MSG-2: what waits on the player leads the rail. */}
+            <AckCard api={api} q={q} />
             <EmptyState
               code="CH-7301"
               kind="first-run"
@@ -121,6 +131,7 @@ export function Rail({ api, onNew }: { api: ChMessagesApi; onNew: () => void }) 
           </>
         ) : (
           <>
+            <AckCard api={api} q={q} />
             <PinnedAndRecent
                 api={api}
                 list={list}

@@ -26,7 +26,7 @@ function harness() {
     }
     return (await fn()) !== false;
   });
-  const msgs = { sendMessage: vi.fn(async () => true), retryMessage: vi.fn(async () => true), discardFailedMessage: vi.fn() };
+  const msgs = { sendMessage: vi.fn(async (): Promise<true | 'queued'> => true), retryMessage: vi.fn(async () => true), discardFailedMessage: vi.fn(), sendWaitingNow: vi.fn(async () => undefined) };
   const ctx = {
     data: { teamId: 't' }, attachmentRecovery: new Map(), attempt, autoOpened: null, chMsgs: [], classOn: false, convTeamId: null,
     drafts: new Map(), fail, getPendingAttachmentSend: vi.fn(), msgs, privateTyping: { typingUserIds: [], send: vi.fn() },
@@ -38,7 +38,18 @@ function harness() {
 const codes = (toast: ReturnType<typeof vi.fn>) => toast.mock.calls.map(([t]) => (t as { code?: string }).code ?? (t as { title: string }).title);
 
 describe('send', () => {
-  it('offline: the text is handed to the hook (which keeps it as Not delivered), and the one message is CH-1903', async () => {
+  it('MSG-1 offline: the hook keeps it waiting for signal, and nothing is said (no toast, no attempt)', async () => {
+    const h = harness();
+    h.msgs.sendMessage.mockResolvedValueOnce('queued');
+    setOnline(false);
+    expect(await h.api.send('Bus at 6')).toBe('queued');
+    expect(h.msgs.sendMessage).toHaveBeenCalledTimes(1);
+    expect(h.attempt).not.toHaveBeenCalled();
+    expect(h.toast).not.toHaveBeenCalled();
+    expect(h.fail).not.toHaveBeenCalled();
+  });
+
+  it('offline when the outbox could not keep it: the hook marks it Not delivered, and the one message is CH-1903', async () => {
     const h = harness();
     h.msgs.sendMessage.mockRejectedValueOnce(new Error('Not sent: this device is offline'));
     setOnline(false);
@@ -81,10 +92,23 @@ describe('retry', () => {
     expect(h.msgs.retryMessage).not.toHaveBeenCalled();
   });
 
-  it('online: "Sending again" once, then the hook re-sends', async () => {
+  it('online: the hook re-sends, with no "Sending again" toast (MSG-3: the bubble says Sending…)', async () => {
     const h = harness();
     h.api.retry('m1');
     await vi.waitFor(() => expect(h.msgs.retryMessage).toHaveBeenCalledWith('m1'));
-    expect(codes(h.toast)).toEqual(['Sending again']);
+    expect(h.toast).not.toHaveBeenCalled();
+  });
+});
+
+describe('send now (MSG-1)', () => {
+  it('online it drains the outbox; offline it is CH-1903 and sends nothing', async () => {
+    const h = harness();
+    h.api.sendWaiting?.();
+    await vi.waitFor(() => expect(h.msgs.sendWaitingNow).toHaveBeenCalledTimes(1));
+    setOnline(false);
+    h.api.sendWaiting?.();
+    await vi.waitFor(() => expect(h.toast).toHaveBeenCalled());
+    expect(codes(h.toast)).toEqual(['CH-1903']);
+    expect(h.msgs.sendWaitingNow).toHaveBeenCalledTimes(1);
   });
 });

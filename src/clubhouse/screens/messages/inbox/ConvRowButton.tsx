@@ -8,7 +8,7 @@ import { Flag, Users, BellOff, ListChecks } from 'lucide-react';
 import { Avatar } from '../../../ui/Avatar';
 import { convAvatarId, convAvatarName, convYear } from '../shared/conv-ui';
 import { TypingMini, typingLabel } from './TypingMini';
-import { titleHints } from './model';
+import { convRowLabel, newCountLabel, titleHints } from './model';
 import { personOf } from '../person-of';
 import { PresenceRow } from '../../../ui/ListPresence';
 import { FORMER_MEMBER } from '../../../lib/person-fallback';
@@ -18,12 +18,27 @@ export function ConvRowButton({ api, c, onOpen, bind, plain = false, 'data-ctl':
     type: "button" as const,
     className: "ch-ms-row" + (c.channel ? " is-channel" : "") + (isUnread(c) ? " is-unread" : "") + (api.selectedId === c.id ? " is-sel" : ""),
     "aria-current": api.selectedId === c.id ? ("true" as const) : undefined,
+    "aria-label": undefined as string | undefined,
     onClick: onOpen,
     ...bind,
   };
   const typers = api.typingByConv?.get(c.id);
   // Groups in the list that share this one's title say how they differ (inbox/model.ts).
   const hint = titleHints(api.convs ?? [],(id) => personOf(api, id)?.name).get(c.id);
+  const time = railTime(c.lastAt, api.now, api.timeZone, api.clock);
+  const sender = !typers?.length && c.lastText && c.lastSenderId && (c.group || c.lastSenderId === api.viewer.userId)
+    ? (c.lastSenderId === api.viewer.userId ? "You" : firstName(personOf(api, c.lastSenderId)?.name ?? FORMER_MEMBER))
+    : null;
+  const preview = typers?.length
+    ? typingLabel(api, typers)
+    : c.lastText
+      ? (c.lastIsPoll ? c.lastText.replace(/^Poll: /, "") : c.lastText)
+      : c.lastFailed ? "Last message didn’t load" : "No messages yet";
+  // MSG-9: a busy group says how many messages are new.
+  const fresh = newCountLabel(c);
+  // MSG-7: one composed name, so VoiceOver reads who, how many unread, what was said last and by whom, when, and muted.
+  // "N unread" already says what the drawn "N new" does, so the label says it once.
+  row["aria-label"] = convRowLabel(c, { hint, sender, preview, time });
   const body = (
     <>
       {c.group ? (
@@ -37,13 +52,14 @@ export function ConvRowButton({ api, c, onOpen, bind, plain = false, 'data-ctl':
         <span className="ch-ms-row__top">
           {/* The unread dot sits in the name's line, so a long name still ellipsizes after it (MSG-109, MSG-113). */}
           <b>
-            {isUnread(c) && <i className="ch-msv-dot" aria-hidden="true" />}
+            {/* MSG-6: a muted conversation's dot is hollow: still unread, asking for nothing. */}
+            {isUnread(c) && <i className={"ch-msv-dot" + (c.muted ? " is-muted" : "")} aria-hidden="true" />}
             {c.title}
             {hint && <span className="ch-ms-row__hint"> · {hint}</span>}
           </b>
           {c.muted && <Icon icon={BellOff} size={13} className="ch-ms-row__mute" aria-label="Muted" />}
           <span className="ch-num">
-            {railTime(c.lastAt, api.now, api.timeZone, api.clock)}
+            {time}
           </span>
         </span>
         <span className="ch-ms-row__bot">
@@ -52,6 +68,7 @@ export function ConvRowButton({ api, c, onOpen, bind, plain = false, 'data-ctl':
                 keeps the sender, the poll glyph and the text on one line (F-0052). */}
             {/* CH-7219: a last message that didn't load is a neutral line, never "No messages yet". */}
             <span className="ch-ms-row__prev" data-ch-code={!typers?.length && !c.lastText && c.lastFailed ? 'CH-7219' : undefined}>
+              {fresh && !typers?.length && <strong className="ch-ms-row__new ch-num">{fresh} · </strong>}
               {typers?.length ? (
                 <TypingMini label={typingLabel(api, typers)} />
               ) : c.lastText ? (

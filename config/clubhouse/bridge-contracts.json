@@ -7674,6 +7674,32 @@
     ]
   },
   {
+    "id": 70103,
+    "page": "P007",
+    "category": 1,
+    "item": 3,
+    "name": "WHAT_WAITS_ON_YOU_LEADS",
+    "meaning": "MSG-2 (owner pick A, 3 Dec 2026): a player’s inbox opens with one card for the announcements still asking for their acknowledgement: the newest one’s title and two lines, Acknowledge and Open, and how many wait when more than one. Acknowledging moves it to the next; with none left the card is gone. A coach never sees it; a search hides it.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/inbox/AckCard.tsx, src/clubhouse/screens/messages/inbox/PhoneInboxV2.tsx, src/clubhouse/screens/messages/inbox/Rail.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/inbox/__tests__/owner-picks.test.tsx"
+    ]
+  },
+  {
+    "id": 70104,
+    "page": "P007",
+    "category": 1,
+    "item": 4,
+    "name": "A_BUSY_GROUP_SAYS_HOW_MANY_ARE_NEW",
+    "meaning": "MSG-9: a group or the team channel with more than one unread message leads its preview with how many are new (\"4 new\", 99+), unless it is muted or only marked unread.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/inbox/model.ts, src/clubhouse/screens/messages/inbox/ConvRowButton.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/inbox/__tests__/owner-picks.test.tsx"
+    ]
+  },
+  {
     "id": 70201,
     "page": "P007",
     "category": 2,
@@ -8556,6 +8582,21 @@
     "catalog": "docs/clubhouse/catalog/messages.md"
   },
   {
+    "id": 70702,
+    "page": "P007",
+    "category": 7,
+    "item": 2,
+    "name": "A_MESSAGE_WAITS_FOR_SIGNAL",
+    "meaning": "MSG-1 (owner pick, 3 Dec 2026; changes 10703 for message text): a text written with no signal waits on the device, drawn in the thread as \"Waiting for signal · sends when you’re back\", and sends itself when the signal returns, oldest first and before any new send, each under the id it was written with (so never twice). Kept per signed-in user and conversation in this device’s storage, so a reload keeps it; every sign-out empties it. A send that fails on the wire stays waiting (resending its id is safe: the server answers a duplicate as the success it is, before any push), nothing overtakes it, and the drain tries again after a backoff (2, 5, 15, 30 s) and on every reconnect; only a refusal is kept as Not delivered. Send now and Delete message from its menu. If storage refuses, it is Not delivered as before (CH-1903). Attachments, edits and reactions are still refused offline.",
+    "status": "implemented",
+    "where": "src/lib/golf/message-outbox.ts, src/hooks/golf/use-golf-messages.ts, src/lib/golf/client-resource-cache.ts",
+    "tests": [
+      "src/hooks/golf/__tests__/use-golf-messages.offline-send.test.tsx",
+      "src/lib/golf/__tests__/message-outbox.test.ts",
+      "src/clubhouse/screens/messages/thread/__tests__/send-state.test.tsx"
+    ]
+  },
+  {
     "id": 70801,
     "page": "P007",
     "category": 8,
@@ -8690,11 +8731,25 @@
     "category": 13,
     "item": 1,
     "name": "OPTIMISTIC_SEND",
-    "meaning": "A sent message appears at once under its final id and is reconciled in place when the server echoes it; a refused send stays in the thread marked Not sent (CH-7016), never silently removed.",
+    "meaning": "A sent message appears at once under its final id and is reconciled in place when the server echoes it; a refused send stays in the thread marked Not delivered (CH-7016), never silently removed; one written offline waits for signal (70702).",
     "status": "implemented",
     "where": "useGolfMessages optimistic row (G-19)",
     "tests": [
       "src/hooks/golf/__tests__/use-golf-messages.failed-send.test.ts"
+    ]
+  },
+  {
+    "id": 71302,
+    "page": "P007",
+    "category": 13,
+    "item": 2,
+    "name": "SENDING_THEN_SENT",
+    "meaning": "MSG-3, MSG-5: a send still unconfirmed after a second says \"Sending…\" under it, faded in over the quick beat; once the server keeps it the receipt says \"Sent\" (never \"Delivered\": the app knows the server has it, not that a phone got it), then Seen.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/thread/SendState.tsx, src/clubhouse/screens/messages/thread/BubbleReceipt.tsx, src/clubhouse/screens/messages/seen-by.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/thread/__tests__/send-state.test.tsx",
+      "src/clubhouse/screens/messages/overlays/__tests__/receipts.test.tsx"
     ]
   },
   {
@@ -8703,9 +8758,9 @@
     "category": 14,
     "item": 1,
     "name": "RETRY_FAILED_SEND",
-    "meaning": "Retry re-sends a refused message under the same id, so pressing it twice can never post twice; Discard removes it.",
+    "meaning": "Try again re-sends a refused message under the same id, so pressing it twice can never post twice; Delete message removes it from this device (71403).",
     "status": "implemented",
-    "where": "useGolfMessages.retryMessage, discardFailedMessage",
+    "where": "src/hooks/golf/use-golf-messages.ts, src/clubhouse/screens/messages/thread/SendState.tsx",
     "tests": [
       "src/clubhouse/__tests__/messages.test.tsx"
     ]
@@ -8724,6 +8779,20 @@
     ]
   },
   {
+    "id": 71403,
+    "page": "P007",
+    "category": 14,
+    "item": 3,
+    "name": "A_FAILED_SEND_IS_FIXED_FROM_ITS_MARK",
+    "meaning": "MSG-3: a send that failed says so under the bubble in the error red (\"Not delivered\", or \"Couldn’t confirm it sent\") and carries a red mark beside it, a 44 px key; the mark or the bubble opens Try again and Delete message, with Check the thread first when the send is unconfirmed. No \"Sending again\" toast.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/thread/SendState.tsx, src/clubhouse/screens/messages/thread/Bubble.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/thread/__tests__/send-state.test.tsx",
+      "src/clubhouse/__tests__/messages.test.tsx"
+    ]
+  },
+  {
     "id": 71501,
     "page": "P007",
     "category": 15,
@@ -8733,6 +8802,20 @@
     "meaning": "A message's send can't be confirmed",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/messages.md"
+  },
+  {
+    "id": 71502,
+    "page": "P007",
+    "category": 15,
+    "item": 2,
+    "name": "A_MUTED_CONVERSATION_IS_OFF_THE_BADGE",
+    "meaning": "MSG-6: a muted conversation (muted with no end, or one still ahead) stops feeding the Messages badge, by the fan-out’s own rule, and its row’s unread dot is hollow. When the mute runs out it counts again from last_read_at.",
+    "status": "implemented",
+    "where": "src/lib/golf/unread-message-count.ts, src/clubhouse/screens/messages/inbox/ConvRowButton.tsx",
+    "tests": [
+      "src/app/golf/actions/__tests__/messages-badge-hidden-conversations.test.ts",
+      "src/clubhouse/screens/messages/inbox/__tests__/owner-picks.test.tsx"
+    ]
   },
   {
     "id": 71601,
@@ -8966,6 +9049,32 @@
     "catalog": "docs/clubhouse/catalog/messages.md"
   },
   {
+    "id": 71807,
+    "page": "P007",
+    "category": 18,
+    "item": 7,
+    "name": "A_ROW_READS_WHO_HOW_MANY_AND_WHAT",
+    "meaning": "MSG-7: each inbox row is named in one breath: who, how many unread (or marked unread), how many new in a busy group, what was said last and by whom, when, and muted.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/inbox/model.ts, src/clubhouse/screens/messages/inbox/ConvRowButton.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/inbox/__tests__/owner-picks.test.tsx"
+    ]
+  },
+  {
+    "id": 71808,
+    "page": "P007",
+    "category": 18,
+    "item": 8,
+    "name": "ARRIVALS_QUEUE",
+    "meaning": "MSG-7: messages that arrive while a thread is open are each a line appended to its polite log, so two within a second are both said, in order, never one over the other; a line leaves the log quietly a few seconds later (three at most).",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/thread/use-arrival-announcement.ts, src/clubhouse/screens/messages/thread/ThreadScroller.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/thread/__tests__/arrival-announcement.test.tsx"
+    ]
+  },
+  {
     "id": 71901,
     "page": "P007",
     "category": 19,
@@ -8989,6 +9098,19 @@
     "where": "Composer onKey",
     "tests": [
       "src/clubhouse/__tests__/messages.test.tsx"
+    ]
+  },
+  {
+    "id": 72002,
+    "page": "P007",
+    "category": 20,
+    "item": 2,
+    "name": "OPTION_DOWN_NEXT_UNREAD",
+    "meaning": "MSG-8: on the desk Option-Down opens the next unread conversation in the rail’s order (pinned first, muted ones skipped, wrapping once) and Option-Up returns to the one it left. In the composer, or any text field, the keys are always the field’s. Listed in the shortcuts sheet.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/inbox/next-unread-key.ts, src/clubhouse/screens/messages/inbox/Rail.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/inbox/__tests__/owner-picks.test.tsx"
     ]
   },
   {

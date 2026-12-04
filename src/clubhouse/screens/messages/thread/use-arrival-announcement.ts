@@ -16,21 +16,33 @@ export interface ArrivalSeen {
 }
 
 /**
- * The message to announce, or null. Only a message from someone else that lands at the END of a list the thread already
- * showed is news (CH-7601). Nothing is said for the first load, a conversation switch (or a list still holding the previous
+ * The messages to announce, oldest first. Only messages from someone else that land at the END of a list the thread already
+ * showed are news (CH-7601). Nothing is said for the first load, a conversation switch (or a list still holding the previous
  * conversation's rows), older history loading above, a refetch that brings back the same rows, or your own send and its
- * server echo. Pure, so `seen` is updated by the caller with `nextSeen`.
+ * server echo. MSG-7: when two arrive together, both are said, in order. Pure, so `seen` is updated by the caller with
+ * `nextSeen`.
  */
-export function arrivalToAnnounce(seen: ArrivalSeen | null, conv: string, msgs: readonly ChMsg[], loading: boolean): ChMsg | null {
+export function arrivalsToAnnounce(seen: ArrivalSeen | null, conv: string, msgs: readonly ChMsg[], loading: boolean): ChMsg[] {
   // Until the thread's first load has finished, whatever lands is the thread opening (a cached copy topped up by the read).
-  if (!seen || seen.conv !== conv || !seen.settled) return null;
-  const last = msgs[msgs.length - 1];
-  if (!last || last.mine || last.deleted || seen.ids.has(last.id)) return null;
-  // The list grew at its end: the row that was last is still here, above the new one. A list that no longer holds it is
-  // a different list (another conversation's rows, a reload), and saying its last message would be noise. A conversation
+  if (!seen || seen.conv !== conv || !seen.settled || !msgs.length) return [];
+  // The list grew at its end: the row that was last is still here, above the new ones. A list that no longer holds it is
+  // a different list (another conversation's rows, a reload), and saying its messages would be noise. A conversation
   // that had loaded empty grows to exactly one row when its first message arrives (a backlog loading lands as many).
-  const grew = seen.last != null ? msgs.some((m) => m.id === seen.last) : !loading && seen.ids.size === 0 && msgs.length === 1;
-  return grew ? last : null;
+  let from: number;
+  if (seen.last != null) {
+    const at = msgs.findIndex((m) => m.id === seen.last);
+    if (at < 0) return [];
+    from = at + 1;
+  } else {
+    if (loading || seen.ids.size !== 0 || msgs.length !== 1) return [];
+    from = 0;
+  }
+  return msgs.slice(from).filter((m) => !m.mine && !m.deleted && !seen.ids.has(m.id));
+}
+
+/** The newest of `arrivalsToAnnounce`, or null. */
+export function arrivalToAnnounce(seen: ArrivalSeen | null, conv: string, msgs: readonly ChMsg[], loading: boolean): ChMsg | null {
+  return arrivalsToAnnounce(seen, conv, msgs, loading).at(-1) ?? null;
 }
 
 export function nextSeen(seen: ArrivalSeen | null, conv: string, msgs: readonly ChMsg[], loading: boolean): ArrivalSeen {
@@ -49,21 +61,44 @@ export function arrivalWords(api: Pick<ChMessagesApi, 'directory' | 'members'>, 
   return `${who}: ${what}`;
 }
 
+/** MSG-7: how many arrivals the log holds at once, and how long each stays before it is taken out (unspoken). */
+export const ARRIVAL_QUEUE_MAX = 3;
+export const ARRIVAL_HOLD_MS = 5000;
+
+export interface ArrivalLine {
+  seq: number;
+  text: string;
+}
+
+/** The log's lines after `add` arrive: appended in order, never overwriting one not yet said, at most ARRIVAL_QUEUE_MAX. */
+export function queueArrivals(lines: readonly ArrivalLine[], add: readonly ArrivalLine[]): ArrivalLine[] {
+  return [...lines, ...add].slice(-ARRIVAL_QUEUE_MAX);
+}
+
 /**
- * The open thread's announcement (CH-7601): the newest message someone else sent, once, for the thread's polite log, which is
+ * The open thread's announcements (CH-7601): each message someone else sent, once, for the thread's polite log, which is
  * mounted with the thread and starts empty. The scroller itself is not live, so opening a thread (its skeleton giving way
- * to the messages) or switching conversations reads nothing aloud. `seq` changes with each arrival, so two arrivals with
- * the same words are each said.
+ * to the messages) or switching conversations reads nothing aloud. MSG-7 (owner pick, 3 Dec 2026): arrivals queue rather
+ * than overwrite. Each is a line of its own appended to the log, so two that land within a second are both said, in order;
+ * a line leaves the log a few seconds later, quietly (the log announces additions only). `seq` is unique per arrival, so
+ * two with the same words are each said.
  */
-export function useArrivalAnnouncement(api: Pick<ChMessagesApi, 'msgs' | 'msgsLoading' | 'directory' | 'members'>, conv: Pick<ChConv, 'id' | 'group' | 'title'>): { seq: number; text: string } {
-  const [said, setSaid] = useState({ seq: 0, text: '' });
+export function useArrivalAnnouncement(api: Pick<ChMessagesApi, 'msgs' | 'msgsLoading' | 'directory' | 'members'>, conv: Pick<ChConv, 'id' | 'group' | 'title'>): ArrivalLine[] {
+  const [lines, setLines] = useState<ArrivalLine[]>([]);
   const seen = useRef<ArrivalSeen | null>(null);
+  const seq = useRef(0);
   const { msgs, msgsLoading } = api;
   useEffect(() => {
-    const m = arrivalToAnnounce(seen.current, conv.id, msgs, msgsLoading);
+    const ms = arrivalsToAnnounce(seen.current, conv.id, msgs, msgsLoading);
     seen.current = nextSeen(seen.current, conv.id, msgs, msgsLoading);
-    if (m) setSaid((s) => ({ seq: s.seq + 1, text: arrivalWords(api, conv, m) }));
+    if (ms.length) setLines((l) => queueArrivals(l, ms.map((m) => ({ seq: ++seq.current, text: arrivalWords(api, conv, m) }))));
     // `api` and `conv` are read only for the words of a message that just arrived; the list and the conversation drive it.
   }, [msgs, msgsLoading, conv.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  return said;
+  // The oldest line leaves once the log has been quiet for a while; a new arrival restarts the wait.
+  useEffect(() => {
+    if (!lines.length) return;
+    const t = window.setTimeout(() => setLines((l) => l.slice(1)), ARRIVAL_HOLD_MS);
+    return () => window.clearTimeout(t);
+  }, [lines]);
+  return lines;
 }
