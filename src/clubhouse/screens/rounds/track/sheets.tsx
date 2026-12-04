@@ -15,6 +15,7 @@ import { Icon } from '../../../ui/Icon';
 import { Modal } from '../../../ui/Modal';
 import { APPROACH_GRID, BREAK_OPTIONS, cleanDistance, distanceText, isDistanceText, PENALTY_OPTIONS, PUTT_TAGS, RESULT_LABEL, SLOPE_OPTIONS, shotTitle } from './labels';
 import { Seg } from './parts';
+import { Input } from '../../../ui/Input';
 
 const STROKE_AND_DISTANCE = new Set(['ob', 'lost']);
 const LIES: LieType[] = ['tee', 'fairway', 'rough', 'sand', 'green', 'other'];
@@ -283,7 +284,7 @@ export function EditShotSheet({
           <div className="ch-rt-sub">
             <label htmlFor="ch-rt-edit-before">Distance before</label>
             <div className="ch-rt-dist">
-              <input id="ch-rt-edit-before" type="text" inputMode="numeric" autoComplete="off" value={form.distanceToHoleBefore} onChange={(e) => update({ distanceToHoleBefore: cleanDistance(e.target.value) })} />
+              <Input kind="numeric" id="ch-rt-edit-before" value={form.distanceToHoleBefore} onChange={(e) => update({ distanceToHoleBefore: cleanDistance(e.target.value) })} />
               <em>{unit(form.distanceUnitBefore)}</em>
             </div>
           </div>
@@ -301,7 +302,7 @@ export function EditShotSheet({
             <div className="ch-rt-sub">
               <label htmlFor="ch-rt-edit-after">Distance after</label>
               <div className="ch-rt-dist">
-                <input id="ch-rt-edit-after" type="text" inputMode="numeric" autoComplete="off" value={form.distanceToHoleAfter} onChange={(e) => update({ distanceToHoleAfter: cleanDistance(e.target.value) })} />
+                <Input kind="numeric" id="ch-rt-edit-after" value={form.distanceToHoleAfter} onChange={(e) => update({ distanceToHoleAfter: cleanDistance(e.target.value) })} />
                 <em>{unit(form.distanceUnitAfter)}</em>
               </div>
             </div>

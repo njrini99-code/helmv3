@@ -59,6 +59,7 @@ import '../../styles/roster.css';
 import { ROSTER_SORT_DIRECTION, sortRoster, type RosterSort } from './sort';
 import { TERMS } from '../../lib/glossary';
 import { plural } from '../../lib/plural';
+import { Input } from '../../ui/Input';
 
 type Sort = Extract<RosterSort, 'avg' | 'hcp' | 'rounds' | 'name'>;
 type Show = 'active' | 'inactive' | 'all';
@@ -1053,7 +1054,8 @@ function InviteModal({
               <span className="ch-field__label">Or send the invite link</span>
               <div className="ch-rs-inv__link">
                 {/* The scheme is left off and the field opens scrolled to its end, so the code stays in view; Copy and Share send the full URL. */}
-                <input
+                <Input
+                  kind="url"
                   className="ch-input"
                   readOnly
                   value={link.replace(/^https?:\/\//, '')}

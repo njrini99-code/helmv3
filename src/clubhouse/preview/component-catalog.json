@@ -14185,6 +14185,19 @@
       "fixture": "Shared gallery example"
     },
     {
+      "file": "src/clubhouse/ui/Input.tsx",
+      "group": "ui",
+      "exports": [
+        "Input",
+        "Textarea"
+      ],
+      "styles": [],
+      "examples": [
+        "Input"
+      ],
+      "fixture": "Shared gallery example"
+    },
+    {
       "file": "src/clubhouse/ui/LargeTitle.tsx",
       "group": "ui",
       "exports": [

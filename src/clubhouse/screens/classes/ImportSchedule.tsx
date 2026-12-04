@@ -34,6 +34,7 @@ import { EmptyState } from '../../ui/States';
 import { Tooltip } from '../../ui/Tooltip';
 import { screenFile, type ChReadFail, type ChReadResult, type ChReadSource } from './import-read';
 import { plural, pluralWord } from '../../lib/plural';
+import { Textarea } from '../../ui/Input';
 
 type Step = 'pick' | 'reading' | 'review' | 'error';
 
@@ -431,7 +432,8 @@ export function ImportSchedule({
                 </>
               ) : (
                 <div className="ch-cl-paste">
-                  <textarea
+                  <Textarea
+                    kind="code"
                     className="ch-textarea"
                     rows={8}
                     aria-label="Paste your schedule"
@@ -444,8 +446,6 @@ export function ImportSchedule({
                     // A table copied from a portal (columns separated by tabs) is the layout the reader gets right most often.
                     placeholder={'Course\tTitle\tDays\tTime\tLocation\nSTAT 201\tProbability and Statistics\tTTh\t9:00AM - 10:15AM\tHanes Hall 120'}
                     autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
                   />
                   {pasteEmpty && (
                     <span className="ch-field__help is-error" role="alert" data-ch-code="CH-12110">

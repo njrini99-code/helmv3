@@ -21,6 +21,7 @@ import { PhoneBar, PhoneTextAction } from '../../../ui/PhoneBar';
 import { InlineNotice } from '../../../ui/Notices';
 import { Avatar } from '../../../ui/Avatar';
 import { FORMER_MEMBER } from '../../../lib/person-fallback';
+import { Input, Textarea } from '../../../ui/Input';
 
 /* New message */
 
@@ -213,17 +214,16 @@ export function PhoneNewMessage({
               <Icon icon={X} size={12} />
             </button>
           ))}
-          <input
+          <Input
+            kind="search"
             className="ch-msp-to__in"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder=""
             aria-label="Search people"
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            enterKeyHint="next"
+            // Next only once someone is chosen: until then the message box is hidden and there is no next field, so the
+            // key keeps the search kind's Search and Return puts the keyboard away.
+            enterKeyHint={to.length ? "next" : undefined}
             // eslint-disable-next-line jsx-a11y/no-autofocus -- New message opens on its To field; the page was opened to type a name
             autoFocus
           />
@@ -232,7 +232,8 @@ export function PhoneNewMessage({
       {group && (
         <label className="ch-msp-to is-name">
           <span className="ch-msp-to__k">Name</span>
-          <input
+          <Input
+            kind="text"
             ref={nameInput}
             className="ch-msp-to__in"
             value={name}
@@ -301,7 +302,8 @@ export function PhoneNewMessage({
         {/* As the thread's composer: a tap on the pill's own edge puts the caret in the field (F-0021). */}
         <div data-ctl="CTL-P007-055" className="ch-ms-comp__field" role="presentation" onClick={(e) => e.target === e.currentTarget && box.current?.focus()}>
           <AttachButton data-ctl="CTL-P007-056" phone disabled={!to.length} onPick={(picked) => setFiles(addFiles(files, picked))} />
-          <textarea
+          <Textarea
+            kind="message"
             ref={box}
             rows={1}
             aria-label={to.length ? `Message ${who}` : "Choose who to message"}

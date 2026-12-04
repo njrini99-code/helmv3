@@ -22,6 +22,7 @@ import noHealthyValueOnError from "./eslint-rules/no-healthy-value-on-error.mjs"
 import noRawErrorInConsole from "./eslint-rules/no-raw-error-in-console.mjs";
 import noUncheckedPaginatedRead from "./eslint-rules/no-unchecked-paginated-read.mjs";
 import clubhouseNoRawValue from "./eslint-rules/clubhouse-no-raw-value.mjs";
+import clubhouseInputKeyboard, { FIELD_COMPONENTS as clubhouseFieldComponents } from "./eslint-rules/clubhouse-input-keyboard.mjs";
 // D8 (db-tooling-drift) — the .in() PostgREST URL-length trap
 // (.claude/rules/database.md). Ratcheted by scripts/audits/supabase-chunk-audit.mjs.
 import noUnchunkedInFilter from "./eslint-rules/no-unchunked-in-filter.mjs";
@@ -176,6 +177,7 @@ export default tseslint.config(
           "no-unchecked-paginated-read": noUncheckedPaginatedRead,
           "no-unchunked-in-filter": noUnchunkedInFilter,
           "clubhouse-no-raw-value": clubhouseNoRawValue,
+          "clubhouse-input-keyboard": clubhouseInputKeyboard,
         },
       },
     },
@@ -312,6 +314,20 @@ export default tseslint.config(
     ignores: ["src/clubhouse/**/__tests__/**", "src/clubhouse/**/*.test.{ts,tsx}", "src/clubhouse/preview/**"],
     rules: {
       "helm/clubhouse-no-raw-value": "error",
+    },
+  },
+  {
+    // Inputs the keyboard understands (UI constitution Article VII, Article II 1.3.5; input-keyboards, 2026-12-03): a
+    // Clubhouse text field is ui/Input or ui/Textarea, whose required `kind` sets the keyboard, autocomplete, capitals,
+    // corrections and the return key. A raw field left over must carry inputMode (or a semantic type) and
+    // enterKeyHint, and a field named like a number opens the digit pad. autocomplete-valid reads the wrappers too.
+    files: ["src/clubhouse/**/*.tsx"],
+    ignores: ["src/clubhouse/**/__tests__/**", "src/clubhouse/**/*.test.tsx", "src/clubhouse/ui/Input.tsx"],
+    rules: {
+      "helm/clubhouse-input-keyboard": "error",
+      "jsx-a11y/autocomplete-valid": ["error", { inputComponents: clubhouseFieldComponents }],
+      // A <label> wrapping ui/Input labels it, as it did the raw field (same severity as the recommended set above).
+      "jsx-a11y/label-has-associated-control": ["warn", { controlComponents: ["Input", "Textarea"] }],
     },
   },
   {

@@ -12,6 +12,7 @@ import { Switch } from '../../../../ui/Switch';
 import { TimeField } from '../../../../ui/TimeField';
 import { count } from './facts';
 import type { EditableField } from './types';
+import { Input, Textarea } from '../../../../ui/Input';
 
 /**
  * Edit mode of a task card (CAPABILITIES.md 0.8). Only the fields the plan declares appear, each in the app's own
@@ -52,14 +53,14 @@ function Field({ field, value, disabled, onChange }: { field: EditableField; val
       return (
         <label className="ch-field">
           {label}
-          <input className="ch-input" value={text} maxLength={field.max_length} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
+          <Input kind="text" className="ch-input" value={text} maxLength={field.max_length} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
         </label>
       );
     case 'long_text':
       return (
         <label className="ch-field">
           {label}
-          <textarea className="ch-textarea" rows={4} value={text} maxLength={field.max_length} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
+          <Textarea kind="notes" className="ch-textarea" rows={4} value={text} maxLength={field.max_length} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
           {field.max_length && (
             <span className="ch-field__help ch-num">
               {count(text.length)} of {count(field.max_length)} characters
@@ -71,7 +72,7 @@ function Field({ field, value, disabled, onChange }: { field: EditableField; val
       return (
         <label className="ch-field">
           {label}
-          <input className="ch-input ch-num" type="number" inputMode="decimal" value={text} min={field.min} max={field.max} step={field.step} disabled={disabled} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} />
+          <Input kind="decimal" className="ch-input ch-num" type="number" value={text} min={field.min} max={field.max} step={field.step} disabled={disabled} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} />
         </label>
       );
     case 'date':
@@ -151,7 +152,7 @@ function Field({ field, value, disabled, onChange }: { field: EditableField; val
           {items.map((item, i) => (
             // The row's place is its identity: two items may hold the same words.
             <div key={i} className="ch-akc-edit__item">
-              <input className="ch-input" aria-label={`${field.label}, ${i + 1}`} value={item} maxLength={field.max_length} disabled={disabled} onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))} />
+              <Input kind="text" className="ch-input" aria-label={`${field.label}, ${i + 1}`} value={item} maxLength={field.max_length} disabled={disabled} onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))} />
               <IconButton data-ctl="CTL-P013-045" icon={X} label={`Remove ${item || `item ${i + 1}`}`} size="sm" disabled={disabled} onClick={() => onChange(items.filter((_, j) => j !== i))} />
             </div>
           ))}

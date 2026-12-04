@@ -92,7 +92,7 @@ export function AccountPhone({
         note="Type delete to confirm. Your account and everything tied to it goes right away."
       >
         <div className="ch-setm-card">
-          <FieldRow id="set-delete-type" label="Type delete to confirm" autoComplete="off" autoCapitalize="none" value={typed} onChange={(e) => setTyped(e.target.value)} />
+          <FieldRow id="set-delete-type" kind="text" label="Type delete to confirm" autoCapitalize="none" value={typed} onChange={(e) => setTyped(e.target.value)} />
         </div>
       </FormSheet>
     </>
@@ -177,9 +177,10 @@ export function ProfileSheet({
       <div className="ch-setm-card">
         {coach ? (
           <>
-            <FieldRow id="set-fullname" label="Full name" inline autoComplete="name" value={draft.fullName} onChange={(e) => { const value = e.target.value; setDraft((d) => ({ ...d, fullName: value })); }} />
+            <FieldRow id="set-fullname" kind="name" label="Full name" inline value={draft.fullName} onChange={(e) => { const value = e.target.value; setDraft((d) => ({ ...d, fullName: value })); }} />
             <FieldRow
               id="set-title"
+              kind="text"
               label="Title"
               inline
               placeholder="Assistant coach"
@@ -191,8 +192,8 @@ export function ProfileSheet({
           </>
         ) : (
           <>
-            <FieldRow id="set-first" label="First name" inline autoComplete="given-name" value={draft.firstName} onChange={(e) => { const value = e.target.value; setDraft((d) => ({ ...d, firstName: value })); }} />
-            <FieldRow id="set-last" label="Last name" inline autoComplete="family-name" value={draft.lastName} onChange={(e) => { const value = e.target.value; setDraft((d) => ({ ...d, lastName: value })); }} />
+            <FieldRow id="set-first" kind="name" label="First name" inline autoComplete="given-name" value={draft.firstName} onChange={(e) => { const value = e.target.value; setDraft((d) => ({ ...d, firstName: value })); }} />
+            <FieldRow id="set-last" kind="name" label="Last name" inline autoComplete="family-name" value={draft.lastName} onChange={(e) => { const value = e.target.value; setDraft((d) => ({ ...d, lastName: value })); }} />
           </>
         )}
       </div>
@@ -246,11 +247,8 @@ export function EmailSheet({ open, onClose, email, writes, onSent }: { open: boo
       <div className="ch-setm-card">
         <FieldRow
           id="set-newemail"
+          kind="email"
           label="New email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          autoCapitalize="none"
           placeholder="name@school.edu"
           value={next}
           error={touched ? problem : null}
@@ -302,10 +300,11 @@ export function PasswordSheet({ open, onClose, hasEmail, writes }: { open: boole
       note="You’ll confirm your current password first."
     >
       <div className="ch-setm-card">
-        {/* The field the problem names is marked invalid; its words are the Problem line under the card. */}
-        <FieldRow id="set-pw-cur" label="Current password" type="password" autoComplete="current-password" aria-invalid={invalidAt('set-pw-cur')} value={cur} onChange={(e) => setCur(e.target.value)} />
-        <FieldRow id="set-pw-new" label="New password" type="password" autoComplete="new-password" help="8 or more characters, with upper and lower case, a number and a symbol." aria-invalid={invalidAt('set-pw-new')} value={next} onChange={(e) => setNext(e.target.value)} />
-        <FieldRow id="set-pw-confirm" label="Confirm new password" type="password" autoComplete="new-password" aria-invalid={invalidAt('set-pw-confirm')} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        {/* The field the problem names is marked invalid; its words are the Problem line under the card. The current
+            password's Return moves on to the new one ("go" here submitted Update with two boxes still empty). */}
+        <FieldRow id="set-pw-cur" kind="password" label="Current password" enterKeyHint="next" aria-invalid={invalidAt('set-pw-cur')} value={cur} onChange={(e) => setCur(e.target.value)} />
+        <FieldRow id="set-pw-new" kind="new-password" label="New password" help="8 or more characters, with upper and lower case, a number and a symbol." aria-invalid={invalidAt('set-pw-new')} value={next} onChange={(e) => setNext(e.target.value)} />
+        <FieldRow id="set-pw-confirm" kind="new-password" label="Confirm new password" aria-invalid={invalidAt('set-pw-confirm')} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </div>
       {tried && problem && <Problem problem={problem} />}
     </FormSheet>
