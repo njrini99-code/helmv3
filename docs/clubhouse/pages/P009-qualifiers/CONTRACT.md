@@ -157,6 +157,14 @@ back unchanged while it is on or before the start date, and cleared once a new
 start date passes it, so 90504 never fires on a field the coach can't see
 (2026-10-17). Problems are alerts tied to their fields (91804).
 
+Adjust a player's score correction (KB-1, owner 2026-12-03): the to par is
+worked out as the strokes minus the round's par (the tee's, else the par every
+card in the round agrees on, D-33), shown read-only with where the par comes
+from, and Change types it by hand with a ± key, since the digit pad has no
+minus. With the par unknown, or the round courses unread, the to par is typed by
+hand and required: it is never guessed. Strokes 18 to 200 and a to par of −40 to
+130 hold either way; a worked-out to par outside that is said under Strokes.
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 90501 | CH-09101 | `THE_NAME_IS_EMPTY` | The name is empty |

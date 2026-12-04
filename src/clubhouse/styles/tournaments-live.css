@@ -319,6 +319,41 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--ch-space-3);
 }
+/* KB-2: a score field the sheet may fill. The number keeps the field's size; what it is worked out from (the sum, or the
+   total's to par) sits at the field's end, quiet. A filled number sits in the inset well, as a read-only field does, so
+   it reads as the sheet's until the coach types in it; focused, it is a field like any other. */
+.ch-tour-live-sheet__num {
+  position: relative;
+  display: block;
+}
+.ch-tour-live-sheet__num .ch-input {
+  padding-inline-end: calc(var(--ch-space-12) * 2);
+}
+.ch-tour-live-sheet__num.is-filled .ch-input:not(:focus) {
+  background: var(--ch-bg-subtle);
+  color: var(--ch-text-secondary);
+  box-shadow: var(--ch-ring-field);
+}
+.ch-tour-live-sheet__aside {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--ch-space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-1);
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+  pointer-events: none;
+}
+.ch-tour-live-sheet__topar {
+  font: var(--ch-type-figure);
+}
+.ch-tour-live-sheet__topar:not(.ch-tour-under) {
+  color: var(--ch-text-primary);
+}
+.ch-tour-live-sheet__fillnote {
+  margin: calc(var(--ch-space-2) * -1) 0 0;
+}
 
 /* The hole-by-hole sheet (HoleSheet): a strip of holes with what is on each, the hole in hand, and the strokes to tap.
    Every key is at least 44px, so it works with a thumb on the course. */
