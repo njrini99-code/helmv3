@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { Modal } from '../../../ui/Modal';
 import { Pencil, Trash2 } from 'lucide-react';
 import { Button } from '../../../ui/Button';
+import { Textarea } from '../../../ui/Input';
 
 /** Edit your own message (desktop modal; a sheet on the phone). */
 export function EditMessageModal({ api, message, onClose }: { api: ChMessagesApi; message: ChMsg | null; onClose: () => void }) {
@@ -46,7 +47,8 @@ export function EditMessageModal({ api, message, onClose }: { api: ChMessagesApi
         </>
       }
     >
-      <textarea
+      <Textarea
+        kind="notes"
         className="ch-textarea"
         rows={4}
         aria-label="Message"

@@ -27,6 +27,7 @@ import { AdjustSheet } from './AdjustSheet';
 import { ENTRY_OUT_LABEL } from '@/lib/golf/qualifier-adjustments';
 import '../../styles/qualifiers.css';
 import { LargeTitle } from '../../ui/LargeTitle';
+import { Textarea } from '../../ui/Input';
 
 const LIST = '/golf/dashboard/qualifiers';
 
@@ -807,7 +808,8 @@ function PickDialog({
       {(fixed || options.length > 0) && (
         <label className="ch-field">
           <span className="ch-field__label">Reason</span>
-          <textarea
+          <Textarea
+            kind="notes"
             className="ch-textarea"
             rows={3}
             maxLength={1000}

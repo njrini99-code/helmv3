@@ -24,6 +24,7 @@ import { DateField } from '../../ui/DateField';
 import { TimeField } from '../../ui/TimeField';
 import { PLAN_STARTERS } from './starters';
 import { defaultNewPractice, defaultStart, lengthGap, newPracticeEvent, newPracticeMinutes, newPracticeProblem, newPracticeWords, planTitle, repeatFor, weekdayOf, withLength, withStart, type NewPractice, type PlanCopy, type StartKind } from './new-practice';
+import { Input } from '../../ui/Input';
 
 /** What to work on: the parts of the game a coach names. Nothing is picked for them; no pick leaves it to the team's numbers. */
 const WORK_ON = ['Putting', TERMS.shortGame.long, 'Approach', 'Off the tee', 'On the course', 'Pressure'];
@@ -276,10 +277,10 @@ export function NewPlanSheet({ open, onClose, events, copies, roster, zone, now,
                       {problem ?? `${fmtMinutes(newPracticeMinutes(practice) ?? 0)}. It goes on the calendar with the plan.`}
                     </p>
                     <div className="ch-field ch-prc-when__wide">
-                      <label htmlFor={`${ids}-place`} className="ch-field__label">
+                      <label htmlFor={`${ids}-where`} className="ch-field__label">
                         Place <span className="ch-field__opt">Optional</span>
                       </label>
-                      <input id={`${ids}-place`} className="ch-input" value={draft.place} maxLength={200} autoComplete="off" placeholder="e.g. Lakeside range" onChange={(e) => set({ place: e.target.value })} />
+                      <Input kind="text" id={`${ids}-where`} className="ch-input" value={draft.place} maxLength={200} placeholder="e.g. Lakeside range" onChange={(e) => set({ place: e.target.value })} />
                     </div>
                   </div>
                 )}

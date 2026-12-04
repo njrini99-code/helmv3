@@ -85,18 +85,18 @@ function TeamCard({ team, writes }: { team: ChTeamInfo; writes: ChSettingsWrites
       save={{ dirty: f.dirty, pending: save.pending, invalid, savedAt: f.savedAt, onReset: f.reset, onSave: () => void save.run(f.draft) }}
     >
       <div className="ch-set-grid">
-        <Field id="set-team-name" label="Team name" error={errorAt('set-team-name')} value={f.draft.name} onChange={(e) => { const value = e.target.value; f.setDraft((d) => ({ ...d, name: value })); }} />
-        <Field id="set-team-season" label="Season" placeholder="2026–27" value={f.draft.season} onChange={(e) => { const value = e.target.value; f.setDraft((d) => ({ ...d, season: value })); }} />
+        <Field id="set-team-name" kind="text" label="Team name" error={errorAt('set-team-name')} value={f.draft.name} onChange={(e) => { const value = e.target.value; f.setDraft((d) => ({ ...d, name: value })); }} />
+        <Field id="set-team-season" kind="text" label="Season" placeholder="2026–27" value={f.draft.season} onChange={(e) => { const value = e.target.value; f.setDraft((d) => ({ ...d, season: value })); }} />
       </div>
       {org && (
         <>
           <div className="ch-set-sub">School</div>
           <div className="ch-set-grid">
-            <Field id="set-org-name" label="Name" span={2} error={errorAt('set-org-name')} value={org.name} onChange={(e) => setOrg('name', e.target.value)} />
-            <Field id="set-org-city" label="City" value={org.city} onChange={(e) => setOrg('city', e.target.value)} />
-            <Field id="set-org-state" label="State" maxLength={2} placeholder="NC" error={errorAt('set-org-state')} value={org.state} onChange={(e) => setOrg('state', e.target.value.toUpperCase())} />
-            <Field id="set-org-div" label="Division" placeholder="NCAA D1" value={org.division} onChange={(e) => setOrg('division', e.target.value)} />
-            <Field id="set-org-conf" label="Conference" placeholder="ACC" value={org.conference} onChange={(e) => setOrg('conference', e.target.value)} />
+            <Field id="set-org-name" kind="text" label="Name" span={2} error={errorAt('set-org-name')} value={org.name} onChange={(e) => setOrg('name', e.target.value)} />
+            <Field id="set-org-city" kind="text" label="City" value={org.city} onChange={(e) => setOrg('city', e.target.value)} />
+            <Field id="set-org-state" kind="text" label="State" maxLength={2} placeholder="NC" error={errorAt('set-org-state')} value={org.state} onChange={(e) => setOrg('state', e.target.value.toUpperCase())} />
+            <Field id="set-org-div" kind="text" label="Division" placeholder="NCAA D1" value={org.division} onChange={(e) => setOrg('division', e.target.value)} />
+            <Field id="set-org-conf" kind="text" label="Conference" placeholder="ACC" value={org.conference} onChange={(e) => setOrg('conference', e.target.value)} />
           </div>
         </>
       )}

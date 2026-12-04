@@ -81,7 +81,8 @@ describe('112401 Rounds library, on screen', () => {
     expect(screen.getByText('Blue tees · Practice · 18 holes')).toBeTruthy();
     expect(document.querySelector('.ch-rd-unf__f > span')!.textContent).toBe('+1 through 3');
     // Eight 18-hole rounds since 1 August, four of them practice: the season counts the other four, as Stats does.
-    expect(screen.getByText('Since August 1 · 4 counted rounds')).toBeTruthy();
+    // MO-3: the count is a rolling figure (DigitRoll), so the line reads whole across its spans.
+    expect(document.querySelector('.ch-rd-k')!.textContent).toBe('Since August 1 · 4 counted rounds');
   });
 
   it('110105 draws a control only for a screen that is rebuilt: New round and Continue (round entry is), and every round opens its review', () => {
@@ -308,7 +309,7 @@ describe('112401 Rounds library, on screen', () => {
     // The figure's decimal point is its own span (withPointSpan), so the figure is read as one text.
     // 72, 76, 74 and 69: the qualifier and tournament rounds. The four practice rounds (71, 75, 73, 77) are listed and left out.
     expect(season.querySelector('.ch-rd-season__big b')!.textContent).toBe('72.8');
-    expect(within(season).getByText('avg · +1.3 to par')).toBeTruthy();
+    expect(season.querySelector('.ch-rd-season__big em')!.textContent).toBe('avg · +1.3 to par');
     expect(within(season).getByText('Best').nextSibling!.textContent).toBe('69');
     // P011-D16: the whole course name, not its first word.
     expect(within(season).getByText('Carolina GC').parentElement!.textContent).toBe('Carolina GC\u00a0· Aug 18');

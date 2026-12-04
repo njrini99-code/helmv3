@@ -13,6 +13,7 @@ import { MS_BEATS, msAnimate, sheetCloseCurve } from './motion/messages-motion';
 import type { ChMessagesApi } from './MessagesView';
 import { personOf } from './person-of';
 import { FORMER_MEMBER } from '../../lib/person-fallback';
+import { Input } from '../../ui/Input';
 
 /**
  * Desktop New message, in the thread column (MSG-NEW-02): a glass bar, the To card, Suggested. A name makes a green token, then the
@@ -75,7 +76,7 @@ export function NewMessagePane({ api, onCancel, onDialog }: { api: ChMessagesApi
               <Icon icon={X} size={12} />
             </button>
           )}
-          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search people" autoComplete="off" disabled={!!picked} />
+          <Input kind="search" ref={input} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search people" disabled={!!picked} />
         </div>
         {api.directoryError ? (
           <InlineNotice code="CH-7205" title="Your team list didn’t load" body="Try again." onRetry={api.retryDirectory} />

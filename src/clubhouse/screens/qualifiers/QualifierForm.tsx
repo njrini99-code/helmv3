@@ -31,6 +31,7 @@ import '../../styles/qualifiers.css';
 import { LargeTitle } from '../../ui/LargeTitle';
 import { Select } from '../../ui/Select';
 import type { QualifierTieRule } from '@/lib/coachhelm/v3/qualifying/ranking';
+import { Input, Textarea } from '../../ui/Input';
 
 const TIE_OPTIONS: ReadonlyArray<{ value: QualifierTieRule; label: string }> = [
   { value: 'last_round', label: 'Last round, then the one before' },
@@ -285,9 +286,11 @@ export function QualifierForm({ data, writes = LIVE_WRITES }: { data: ChQFormDat
       </span>
     );
   };
+  // Return in a field submits the form (92002), so the one-line fields' key reads Done, not Next.
   const inputProps = (f: ChQField, help?: string) => ({
     id: FIELD_ID[f],
     className: 'ch-input',
+    enterKeyHint: 'done' as const,
     'aria-invalid': problemOf(f) ? true : undefined,
     'aria-describedby': problemOf(f) || help ? `${FIELD_ID[f]}-h` : undefined,
   });
@@ -386,14 +389,15 @@ export function QualifierForm({ data, writes = LIVE_WRITES }: { data: ChQFormDat
                 <label htmlFor="qf-name" className="ch-field__label">
                   Qualifier name
                 </label>
-                <input {...inputProps('name')} value={v.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. Pinehurst qualifier" maxLength={200} />
+                <Input kind="text" {...inputProps('name')} value={v.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. Pinehurst qualifier" maxLength={200} />
                 {fieldHelp('name')}
               </div>
               <div className="ch-field">
                 <label htmlFor="qf-desc" className="ch-field__label">
                   Description <span className="ch-field__opt">Optional</span>
                 </label>
-                <textarea
+                <Textarea
+                  kind="notes"
                   id="qf-desc"
                   className="ch-textarea"
                   rows={3}
@@ -445,9 +449,9 @@ export function QualifierForm({ data, writes = LIVE_WRITES }: { data: ChQFormDat
                   <label htmlFor="qf-rounds" className="ch-field__label">
                     Rounds
                   </label>
-                  <input
+                  <Input
+                    kind="numeric"
                     {...inputProps('rounds', FORM_HELP.rounds)}
-                    inputMode="numeric"
                     value={v.rounds}
                     onChange={(e) => { const rounds = e.target.value.replace(/\D/g, '').slice(0, 2); setV((cur) => ({ ...cur, rounds, oneRoundAck: false })); }}
                   />
@@ -457,7 +461,7 @@ export function QualifierForm({ data, writes = LIVE_WRITES }: { data: ChQFormDat
                   <label htmlFor="qf-course" className="ch-field__label">
                     Course <span className="ch-field__opt">Optional</span>
                   </label>
-                  <input id="qf-course" className="ch-input" value={v.course} onChange={(e) => set('course', e.target.value)} placeholder="e.g. Finley GC" maxLength={200} />
+                  <Input kind="text" enterKeyHint="done" id="qf-course" className="ch-input" value={v.course} onChange={(e) => set('course', e.target.value)} placeholder="e.g. Finley GC" maxLength={200} />
                 </div>
               </div>
               {rounds === 1 && (
@@ -487,7 +491,8 @@ export function QualifierForm({ data, writes = LIVE_WRITES }: { data: ChQFormDat
                 <label htmlFor="qf-rules" className="ch-field__label">
                   Scoring rules <span className="ch-field__opt">Optional</span>
                 </label>
-                <textarea
+                <Textarea
+                  kind="notes"
                   id="qf-rules"
                   className="ch-textarea"
                   rows={3}
@@ -562,9 +567,9 @@ export function QualifierForm({ data, writes = LIVE_WRITES }: { data: ChQFormDat
                   <label htmlFor="qf-squad" className="ch-field__label">
                     Squad size
                   </label>
-                  <input
+                  <Input
+                    kind="numeric"
                     {...inputProps('squad', SQUAD_HELP)}
-                    inputMode="numeric"
                     value={v.squad}
                     readOnly={data.squadLocked}
                     onChange={(e) => set('squad', e.target.value.replace(/\D/g, '').slice(0, 2))}
@@ -575,9 +580,9 @@ export function QualifierForm({ data, writes = LIVE_WRITES }: { data: ChQFormDat
                   <label htmlFor="qf-picks" className="ch-field__label">
                     Coach’s picks
                   </label>
-                  <input
+                  <Input
+                    kind="numeric"
                     {...inputProps('picks', 'Discretionary spots.')}
-                    inputMode="numeric"
                     value={v.picks}
                     readOnly={data.squadLocked}
                     onChange={(e) => set('picks', e.target.value.replace(/\D/g, '').slice(0, 2))}
@@ -757,7 +762,8 @@ function ExemptField({
             </span>
           </Checkbox>
           {has(p.id) && (
-            <input
+            <Input
+              kind="text" enterKeyHint="done"
               className="ch-input"
               aria-label={`Why ${p.name} is exempt`}
               placeholder="Reason, e.g. won the conference last spring"

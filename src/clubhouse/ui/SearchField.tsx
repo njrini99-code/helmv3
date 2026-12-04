@@ -3,6 +3,7 @@
 import { Search, X } from 'lucide-react';
 import { Icon } from './Icon';
 import { Tooltip } from './Tooltip';
+import { Input } from './Input';
 
 /**
  * A search box: the magnifier, the field, and a clear key once there is text (Esc clears it too). On the phone it is
@@ -28,8 +29,8 @@ export function SearchField({
     <label className={'ch-search' + (className ? ` ${className}` : '')}>
       <span className="ch-sr-only">{label}</span>
       <Icon icon={Search} size={14} />
-      <input
-        type="search"
+      <Input
+        kind="search"
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
@@ -41,11 +42,6 @@ export function SearchField({
           // The Search key puts the keyboard away, so the results can be read.
           if (e.key === 'Enter') e.currentTarget.blur();
         }}
-        enterKeyHint="search"
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        autoComplete="off"
       />
       {value && (
         <Tooltip>

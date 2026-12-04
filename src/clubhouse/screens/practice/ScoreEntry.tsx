@@ -13,6 +13,7 @@ import { chReport } from '../../lib/track';
 import { Button, IconButton } from '../../ui/Button';
 import { useToast } from '../../ui/Toast';
 import '../../styles/practice-scores.css';
+import { Input } from '../../ui/Input';
 
 /**
  * Practice F5, scored drills: entering a score. A coach enters anyone's in Run, for the block under way; a player enters their own
@@ -48,7 +49,7 @@ export function ScoreKeypad({ format, outcomes = [], text, onText, label }: { fo
     <div className="ch-prc-score__keys">
       <div className="ch-prc-score__pad">
         <IconButton data-ctl="CTL-P017-159" icon={Minus} label="One less" variant="secondary" size="lg" onClick={() => step(-1)} />
-        <input className="ch-input ch-num ch-prc-score__val" inputMode="numeric" pattern="-?[0-9]*" enterKeyHint="done" aria-label={label} value={text} onChange={(e) => onText(e.target.value)} onFocus={(e) => e.target.select()} />
+        <Input kind="numeric" className="ch-input ch-num ch-prc-score__val" pattern="-?[0-9]*" enterKeyHint="done" aria-label={label} value={text} onChange={(e) => onText(e.target.value)} onFocus={(e) => e.target.select()} />
         {format.type === 'makes' && <span className="ch-prc-score__of ch-num">of {format.attempts}</span>}
         <IconButton data-ctl="CTL-P017-160" icon={Plus} label="One more" variant="secondary" size="lg" onClick={() => step(1)} />
       </div>
