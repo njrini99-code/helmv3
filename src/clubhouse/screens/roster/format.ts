@@ -355,4 +355,3 @@ export function availabilityQuiet(rows: ReadonlyArray<Pick<ChRosterPlayer, 'stat
   if (show === 'inactive') return true;
   return rows.every((p) => p.status === 'active' && !isOut(p));
 }
-
