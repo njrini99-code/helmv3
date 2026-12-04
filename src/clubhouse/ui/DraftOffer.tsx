@@ -50,7 +50,7 @@ export function DraftKept({ at, children }: { at: number | null; children?: Reac
   if (at == null) return null;
   return (
     <p className="ch-draft-kept">
-      {children ?? <>Draft kept on this device · {formatClock(at)}</>}
+      {children ?? <>Draft kept on this device · <span className="ch-num">{formatClock(at)}</span></>}
     </p>
   );
 }

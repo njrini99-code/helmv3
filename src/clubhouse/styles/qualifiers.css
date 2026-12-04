@@ -1438,12 +1438,12 @@
   display: block;
 }
 .ch-qfs-adjust__auto .ch-input {
-  padding-inline-end: 64px;
+  padding-inline-end: calc(var(--ch-space-8) * 2);
 }
 .ch-qfs-adjust__side {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: 12px;
+  inset-inline-end: var(--ch-space-3);
   display: flex;
   align-items: center;
   font: var(--ch-type-footnote);

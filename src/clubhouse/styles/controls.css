@@ -2210,26 +2210,25 @@ main[data-ch-crh='on'] .ch-modal__foot .ch-btn {
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr) auto;
   align-items: start;
-  gap: 4px 12px;
+  gap: var(--ch-space-1) var(--ch-space-3);
   padding: var(--ch-space-3);
   border-radius: var(--ch-radius-md);
   background: var(--ch-bg-subtle);
-  box-shadow: inset 0 0 0 1px var(--ch-border-hairline);
+  box-shadow: var(--ch-ring-field);
 }
 .ch-draft-offer__icon {
-  margin-top: 2px;
+  margin-top: calc(var(--ch-space-1) / 2);
   color: var(--ch-text-secondary);
 }
 .ch-draft-offer__txt {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(var(--ch-space-1) / 2);
   min-width: 0;
 }
 .ch-draft-offer__title {
   margin: 0;
-  font: var(--ch-type-callout);
-  font-weight: 600;
+  font: var(--ch-type-headline);
   color: var(--ch-text-primary);
 }
 .ch-draft-offer__body {
@@ -2250,7 +2249,7 @@ main[data-ch-crh='on'] .ch-modal__foot .ch-btn {
   .ch-draft-offer__act {
     grid-column: 2;
     justify-self: start;
-    margin-top: 6px;
+    margin-top: var(--ch-space-2);
   }
 }
 /* The quiet line that says the draft is safe: a caption, no icon, no tone. */
@@ -2258,7 +2257,6 @@ main[data-ch-crh='on'] .ch-modal__foot .ch-btn {
   margin: 0;
   font: var(--ch-type-footnote);
   color: var(--ch-text-tertiary);
-  font-variant-numeric: tabular-nums;
 }
 /* B5 / F2 (motion audit 2026-12-03): under a finger the shared rows, segments, pills and keys light in the first frame, by
    `:active`, instead of after lib/press.ts's 50 ms delay; the mark it adds then holds the same look for the press beat and

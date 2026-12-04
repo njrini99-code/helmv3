@@ -327,26 +327,26 @@
   display: block;
 }
 .ch-tour-live-sheet__num .ch-input {
-  padding-inline-end: 96px;
+  padding-inline-end: calc(var(--ch-space-12) * 2);
 }
 .ch-tour-live-sheet__num.is-filled .ch-input:not(:focus) {
   background: var(--ch-bg-subtle);
   color: var(--ch-text-secondary);
-  box-shadow: 0 0 0 1px var(--ch-border-hairline);
+  box-shadow: var(--ch-ring-field);
 }
 .ch-tour-live-sheet__aside {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: 12px;
+  inset-inline-end: var(--ch-space-3);
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--ch-space-1);
   font: var(--ch-type-footnote);
   color: var(--ch-text-secondary);
   pointer-events: none;
 }
 .ch-tour-live-sheet__topar {
-  font-weight: 600;
+  font: var(--ch-type-figure);
 }
 .ch-tour-live-sheet__topar:not(.ch-tour-under) {
   color: var(--ch-text-primary);
