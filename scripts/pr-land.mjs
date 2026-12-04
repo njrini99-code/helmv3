@@ -247,20 +247,23 @@ export function checkUnitShards({ repo, sha, run }) {
   // GitHub sometimes keeps no steps for a finished job at all (listing, single job and GraphQL alike). Then the job's log decides:
   // a job that concluded success and whose log ran the full-suite command for its shard ran that shard (a failing suite fails the
   // job). Anything else keeps the job step-less, which fails closed.
-  const stepsFromLog = (j) => {
+  const stepsFromLog = (j, fresh) => {
     const n = String(j.name).match(/\((\d+)\)/)?.[1];
-    if (j.conclusion !== 'success' || !n) return j;
+    if (j.conclusion !== 'success' || !n) return fresh ?? j;
     const r = run(['api', '--allow-escape-sequences', `repos/${repo}/actions/jobs/${j.id}/logs`]);
     const ran = r.ok && String(r.stdout).includes(`Run npm run test:run -- --shard=${n}/${UNIT_SHARDS.length}`);
-    return ran ? { ...j, steps: [{ name: `Unit tests (shard ${n}/${UNIT_SHARDS.length})`, conclusion: 'success' }] } : j;
+    return ran ? { ...j, steps: [{ name: `Unit tests (shard ${n}/${UNIT_SHARDS.length})`, conclusion: 'success' }] } : (fresh ?? j);
   };
   const withSteps = (jobs) => {
     if (!jobs) return null;
     const out = [];
     for (const j of jobs) {
-      if (/^Unit tests \(\d+\)$/.test(j.name ?? '') && j.status === 'completed' && !(j.steps ?? []).length && j.id != null) {
+      const n = String(j.name ?? '').match(/^Unit tests \((\d+)\)$/)?.[1];
+      const shardStep = (job) => (job.steps ?? []).find((st) => st.name === `Unit tests (shard ${n}/${UNIT_SHARDS.length})`);
+      // A finished, successful job whose full-suite step the API shows as missing or unfinished: GitHub's step data lagged.
+      if (n && j.status === 'completed' && j.conclusion === 'success' && j.id != null && shardStep(j)?.conclusion !== 'success') {
         const one = readJsonRetry(['api', `repos/${repo}/actions/jobs/${j.id}`]);
-        out.push(one && Array.isArray(one.steps) && one.steps.length ? one : stepsFromLog(j));
+        out.push(one && shardStep(one)?.conclusion === 'success' ? one : stepsFromLog(j, one));
       } else out.push(j);
     }
     return out;
