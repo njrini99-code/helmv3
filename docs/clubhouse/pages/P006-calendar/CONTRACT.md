@@ -43,7 +43,16 @@ still have to accept (a small "To accept" label, each row with its time and plac
 and an Accept badge, no deadline line), and a coach on the week (CAL-2, owner pick
 2026-12-03, amends D-22; accept, not RSVP, owner 2026-12-03). The address decides the view, the day and
 the open event, and anything that is not real falls back (60102); the page
-writes `?view` for any view other than the role's own, so a reload keeps it. Other pages
+writes `?view` for any view other than the role's own, so a reload keeps it.
+
+A coach's More menu has Copy a week (CAL-3, owner pick 2026-12-03): one sheet
+names the week on show and the next and lists the week's team events, practices
+ticked and meetings not, with rounds, trips and a series' days listed but not
+tickable, and says a copy's clash in words where it lands ("Overlaps Priya ·
+STAT 201 on Tue 8 Dec"). "Publish 3 events" sends them in one call; the page
+then shows the new week and reads again. A part that fails names the events that
+didn't publish and offers Try again, which publishes only what is missing
+(60185, CH-6025). Other pages
 open New event through `?new=1` and its seeds (60103). Every time is in the
 team's zone (60104). When the device is in another zone (read in the browser
 after mount, so the server render never differs), the phone's eyebrow and the
@@ -77,6 +86,7 @@ draws the grid, and the panel says there is nothing on the team calendar today
 | 60182 | — | `WHAT_COUNTED_LISTS_EVERY_EVENT_BY_DAY` | What counted lists every event of the week by day with its time, how many players it covers, whether it counted, how much and why ("Practice round the day before a qualifier counts 3"); a coach's change shows as "your change" with its note, and a player reads it as "your coach’s change". |
 | 60183 | — | `STEPS_A_WEEK_AT_A_TIME_THROUGH_THE_ADDRESS` | Previous week, Next week and This week step through ?date=YYYY-MM-DD in the address (read on the server, so a week can be linked); the week starts on the team's week-start day. |
 | 60184 | — | `A_PLAYER_SEES_THEIR_OWN_WEEK` | A player sees only their own week ("Your practice hours") and why each event counts, with no Limits and no Change; the loader reads only what RLS lets them read. |
+| 60185 | — | `COPY_A_WEEK` | A coach's More › Copy a week (CAL-3, owner pick 2026-12-03) opens one sheet naming the week on show and the next, listing the week's team events with practices ticked and meetings not; rounds, trips and a series' days are listed but can't be ticked; a copy's clash with next week's classes, busy time or events is said in words where it lands. "Publish N events" sends them in one call (copyGolfEventsToNextWeek), which tells no one unless "Tell invited players" is on, then goes to the new week and reads again. |
 
 From the shell (P001): 10101 CH-1904, 10102 SHELL_READY,
 10103 TEAM_SWITCH_READS_EVERY_SCREEN_AGAIN.
@@ -302,6 +312,7 @@ which folds into CH-1209 like the others: never a week without its trips.
 | 60687 | CH-6284 | `PRACTICE_HOURS_THE_WEEKS_TABLE_OR_LIST` | Practice hours: the week's table or list crashes |
 | 60688 | CH-6285 | `PRACTICE_HOURS_THE_TEAMS_SAVED_LIMITS_DONT` | Practice hours: the team's saved limits don't load (coach; the tables are there) |
 | 60690 | CH-6290 | `A_PRACTICES_PLAN_READ_FAILS` | A practice's plan read fails (`readEventPlans` answers an error that is not "table missing"; GAP-S-28) |
+| 60691 | CH-6025 | `COPYING_A_WEEK_FAILS_IN_PART_OR_WHOLE` | Copying a week fails, in part or whole |
 
 From the shell (P001): 10601 CH-1001, 10602 CH-1201, 10603 CH-1202,
 10604 CH-1203, 10605 CH-1204, 10606 CH-1205, 10607 CH-1206, 10609 CH-1208,
@@ -335,6 +346,17 @@ The route decides who reaches the page, the loader decides what a player's
 browser is sent, and every write is checked again by its server action and by
 row-level security. Hiding a control from a player is a courtesy and never the
 gate (60806).
+
+Copy a week (CAL-3). Its server action, `copyGolfEventsToNextWeek`, checks the
+coach and team exactly as a single publish does, reads the source events only
+on that team, and decides on the server which may be copied (plain practices,
+meetings and others of the week named; never a round, trip, class, busy time,
+cancelled event or a series' day), whatever the sheet sent. Each copy goes
+through `createGolfEvent`'s own path under an id fixed by team, source and day,
+so a repeat adds nothing. Invitees are the coach's own invitations still on the
+active roster; replies, attendance and files are not copied. Players are told
+only when the coach turns on "Tell invited players", and then only for events
+that ask for replies (60809).
 
 Who opens it. A signed-in coach or player who has a team. With no session the
 page sends the visitor to login and the route renders nothing; a coach or player
@@ -403,6 +425,7 @@ enforces.
 | 60806 | — | `SERVER_ACTIONS_ARE_THE_GATE` | Every write is checked again by its server action and by row-level security, whatever the screen shows: creating, editing and cancelling an event and adding or removing busy time are for a coach, attendance for a coach on the event's team, a team calendar link for a coach, a reply for an active member of the event's team, and attaching or detaching a file for the event's team coaches. Read in this pass, not run: no test here forces a refusal. |
 | 60807 | — | `REPLY_IS_FOR_INVITED_PLAYERS` | A player is offered one action, Accept (owner, 2026-12-03: "RSVP for an event isn't important, just put accept or acknowledge"; it writes the server's own 'accepted', and the status enum is unchanged), only on an event that requires an RSVP, whose invite list they are on or that invites no one (the team's: any player may reply, as production allows, golf_event_attendance_insert_self; told "Open to the whole team"; from the rows, an invite list is the rows the coach's invitation wrote, notified_at, so a teammate's own reply keeps it open; and once migration 20261017102000 is applied the count function's coach_invited says the same, so a teammate's reply still keeps it open), that has not started and is not cancelled, locked when the server locks it (`lib/calendar/rsvp.ts`, as Fairway's drawer reads it): a timed event at its stored start, an all-day event 24 hours after its stored UTC midnight, every day of a run with the run, and any event past its reply deadline (`rsvp_deadline`, which Fairway's editor can set). While it is owed when the event is opened, Accept is the panel's first section, above what changed and the facts, and once accepted it reads "Accepted" under the facts (decided as the panel opens, so a re-read never moves it under a finger); once locked and not accepted it reads "Not accepted". There is no Going, Maybe or Can't make it, and no line about when replies close (CAL-4, owner pick 2026-12-03, as amended by the owner's accept the same day). An older Maybe or Can't make it still lets the player Accept. An event without RSVP (requires_rsvp off or null, the default) shows no Accept, counts or badges, Needs attention row or Nudge; the coach panel lists it as Invited. The editor's Ask players to accept switch (requires_rsvp) is off for a new event and is sent on create, edit and series edit (series only when changed). |
 | 60808 | — | `BUSY_TIME_IS_THE_COACHS_OWN` | Busy time is read only for a coach and only their own rows (coach_id is the signed-in coach), and is never read for a player. |
+| 60809 | — | `COPY_A_WEEK_IS_THE_COACHS_OWN_TEAM` | Copy a week's server action (copyGolfEventsToNextWeek) checks the coach and team as a single publish does (a player is refused), reads the source events only on that team, copies only plain events (practice, meeting, other) of the week named that are not cancelled or part of a series, invites only the coach's own invitees still on the active roster, publishes each copy through createGolfEvent's path under a fixed id per team, source and day (a repeat adds nothing), and tells players only when the coach chose to and the event asks for replies. |
 
 From the shell (P001): 10801 CLUBHOUSE_GATE, 10802 ROLE_SCOPED_NAV,
 10803 TEAM_SWITCH_IS_A_HEAD_COACHS, 10804 CH-1911.

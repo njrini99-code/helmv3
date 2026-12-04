@@ -1,7 +1,7 @@
 'use client';
 
 import { usePushOnce } from '../../lib/nav-once';
-import { CalendarCheck, CalendarDays, Check, Lock, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Ellipsis, Plus, Printer, Rss, Timer, TriangleAlert, Users, X } from 'lucide-react';
+import { CalendarCheck, CalendarDays, Check, CopyPlus, Lock, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Ellipsis, Plus, Printer, Rss, Timer, TriangleAlert, Users, X } from 'lucide-react';
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type ComponentProps, type CSSProperties, type ReactNode, type RefObject } from 'react';
@@ -40,6 +40,7 @@ import { RoundEditor } from './editor-round';
 import { roundMoveQuestion, roundMoveRefusal } from './round-label';
 import { CancelRoundDialog, useHeldCancel } from './cancel-round';
 import { BusySheet } from './extras';
+import { CopyWeekSheet } from './copy-week';
 import { CalendarPhone } from './CalendarPhone';
 import { CalendarLiveProvider } from './live-events';
 import type { LiveSnapshot } from '../../live/model';
@@ -649,6 +650,8 @@ function CalendarBody({
   const [deleting, setDeleting] = useState<ChCalEvent | null>(null);
   const [subs, setSubs] = useState(false);
   const [busyOpen, setBusyOpen] = useState(false);
+  // CAL-3: More › Copy a week.
+  const [copyOpen, setCopyOpen] = useState(false);
   const [jump, setJump] = useState(false);
   const jumpBtn = useRef<HTMLButtonElement | null>(null);
   const closeJump = useCallback((returnFocus: boolean) => {
@@ -1088,6 +1091,7 @@ function CalendarBody({
     // The board's Print week: the browser's print of what is on screen; the print rules (calendar.css, shell.css) drop the chrome.
     { label: `Print ${view}`, icon: Printer, onSelect: () => window.print() },
     ...(coach ? [{ label: 'Add busy time', icon: Lock, onSelect: () => setBusyOpen(true) }] : []),
+    ...(coach ? [{ label: 'Copy a week', icon: CopyPlus, onSelect: () => setCopyOpen(true) }] : []),
     ...(coach && overlaps.length ? [{ label: `Overlaps · ${overlaps.length}`, icon: TriangleAlert, onSelect: () => setInsp({ kind: 'overlap' as const, id: overlaps[0]!.id }) }] : []),
   ];
 
@@ -1207,6 +1211,23 @@ function CalendarBody({
         />
       )}
       <SubscribeSheet open={subs} onClose={() => setSubs(false)} role={data.role} />
+      {coach && (
+        <CopyWeekSheet
+          open={copyOpen}
+          onClose={() => setCopyOpen(false)}
+          weekStart={weekDates(anchor)[0]!}
+          events={data.events}
+          people={people}
+          range={data.range}
+          onDone={(nextWeek) => {
+            // The copies are real once any lands: the page reads again on the week they made.
+            markSaved(nextWeek);
+            go(view === 'month' || view === 'agenda' ? 'week' : view, nextWeek);
+            // go() only moves within the days already read; the copies need a fresh read (outside them it navigates).
+            if (nextWeek >= data.range.from && addDays(nextWeek, 6) <= data.range.to) refresh();
+          }}
+        />
+      )}
       {coach && (
         <BusySheet
           open={busyOpen}
