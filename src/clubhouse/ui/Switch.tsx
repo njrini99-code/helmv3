@@ -1,8 +1,23 @@
 'use client';
 
-import { useId, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useId, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { isNativeApp } from '@/lib/utils/capacitor';
+import { areHapticsEnabled } from '@/lib/utils/haptics-pref';
 import { haptic } from '../lib/haptics';
 import { CH_SWITCH_TRAVEL_PX, switchDragLands } from '../lib/gesture-rules';
+
+/**
+ * NA-8 (owner pick, 3 Dec 2026; it leans on WebKit behaviour Apple ships but does not document as an API): iOS 18
+ * Safari plays the system's selection haptic when an `<input type="checkbox" switch>` changes, and every other Clubhouse
+ * haptic is app only (lib/haptics.ts). So in Safari the switch takes the attribute, and its own drawn track stays
+ * (controls.css gives it `appearance: none`, so the native switch never shows). Never in the app, where the Capacitor
+ * tick already fires (two would be felt), and never with the person's Haptics setting off. Set after mount, not in the
+ * markup: the server can't know it is Safari, and a render-time attribute would differ at hydration. Where WebKit has no
+ * such haptic (older iOS, a desktop) the attribute does nothing and the switch is as before.
+ */
+export function wantsSafariSwitchHaptic(): boolean {
+  return !isNativeApp() && areHapticsEnabled();
+}
 
 /**
  * An immediate on/off setting (takes effect without Save): the handoff's
@@ -33,6 +48,10 @@ export function Switch({
   busyCode?: string;
 }) {
   const id = useId();
+  const input = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (wantsSafariSwitchHaptic()) input.current?.setAttribute('switch', '');
+  }, []);
   const thumb = useRef<HTMLSpanElement | null>(null);
   const drag = useRef<{ x: number; at: number; moved: boolean; on: boolean } | null>(null);
   const swallow = useRef(false);
@@ -91,6 +110,7 @@ export function Switch({
       }}
       className={'ch-switch' + (disabled ? ' is-disabled' : '') + (busy ? ' is-busy' : '')} htmlFor={id} data-ch-code={busy ? busyCode : undefined}>
       <input data-ctl="CTL-P000-047"
+        ref={input}
         id={id}
         type="checkbox"
         role="switch"

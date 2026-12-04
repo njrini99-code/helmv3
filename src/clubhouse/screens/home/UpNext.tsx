@@ -5,7 +5,7 @@
 // this card was later removed from HomePhone.tsx, so it lives here now.
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { ChHomeEvent } from '../../data/home';
 import { Avatar } from '../../ui/Avatar';
 import { Icon } from '../../ui/Icon';
@@ -17,9 +17,13 @@ import { TYPE_ICON } from '../calendar/views';
 import { MarkBadge, markSub, useRowMark } from '../calendar/change-note';
 import { MineBadge } from './CoachAsks';
 import { eventHref, whenLabel } from './event-links';
+import { AcceptEvent, asksToAccept, type ChAcceptWrite } from './UpNextAccept';
 
-/** `children`: what closes the card (the player's countdown). `kicker`: the player's "Up next · Qualifier" (the coach's card names the type alone). */
-export function UpNext({ e, now, children, kicker }: { e: ChHomeEvent; now: Date | null; children?: ReactNode; kicker?: string }) {
+/**
+ * `children`: what closes the card (the player's countdown). `kicker`: the player's "Up next · Qualifier" (the coach's card
+ * names the type alone). `accept`: the Accept write (tests and preview pass their own).
+ */
+export function UpNext({ e, now, children, kicker, accept }: { e: ChHomeEvent; now: Date | null; children?: ReactNode; kicker?: string; accept?: ChAcceptWrite }) {
   const t = useChClockText();
   const clock = useChClock();
   // P-14: a changed event wears a badge in the kicker and its old value struck under the range, until Got it.
@@ -27,8 +31,14 @@ export function UpNext({ e, now, children, kicker }: { e: ChHomeEvent; now: Date
   const was = mark && !mark.change.partial ? markSub(e.location, mark.change, clock, false) : null;
   const when = whenLabel(e, now);
   const people = e.invitees ?? [];
-  return (
-    <Link data-ctl="CTL-P002-073" href={eventHref(e)} className="ch-hm-next" onClick={() => chTrail('home open next event')}>
+  // NA-7: while the player's answer is due (or once they accepted here) the card carries Accept. A button can't sit inside
+  // a link, so then the card is a plain box whose title link stretches over it (home.css `.ch-hm-next__open`), and the key
+  // sits above that.
+  const [answered, setAnswered] = useState(false);
+  const asking = answered || asksToAccept(e);
+  const open = () => chTrail('home open next event');
+  const body = (
+    <>
       <span className="ch-hm-next__k">
         <span className="ch-hm-next__type">
           <Icon icon={TYPE_ICON[e.type]} size={13} />
@@ -37,7 +47,16 @@ export function UpNext({ e, now, children, kicker }: { e: ChHomeEvent; now: Date
         </span>
         <span className={'ch-hm-next__when ch-num' + (when.soon ? ' is-soon' : '')}>{t(when.text)}</span>
       </span>
-      <h2>{e.title}</h2>
+      {asking ? (
+        <h2>
+          <Link data-ctl="CTL-P002-077" href={eventHref(e)} className="ch-hm-next__open" onClick={open}>
+            {e.title}
+            <LinkPending />
+          </Link>
+        </h2>
+      ) : (
+        <h2>{e.title}</h2>
+      )}
       <p className="ch-num">{[t(e.rangeLabel), e.location].filter(Boolean).join(' · ')}</p>
       {was && <p className="ch-hm-next__was ch-num">{was}</p>}
       {e.invitees && people.length > 0 && (
@@ -60,6 +79,20 @@ export function UpNext({ e, now, children, kicker }: { e: ChHomeEvent; now: Date
           <Icon icon={ChevronRight} size={17} />
         </span>
       )}
+    </>
+  );
+  if (asking) {
+    return (
+      <div className="ch-hm-next is-asking">
+        {body}
+        <AcceptEvent e={e} write={accept} onAccepted={() => setAnswered(true)} />
+        {children}
+      </div>
+    );
+  }
+  return (
+    <Link data-ctl="CTL-P002-073" href={eventHref(e)} className="ch-hm-next" onClick={open}>
+      {body}
       {/* A player's own reply (their Home only; a coach's card never carries `mine`). */}
       <MineBadge mine={e.mine} />
       {children}

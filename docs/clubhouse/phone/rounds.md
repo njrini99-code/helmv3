@@ -48,7 +48,14 @@ keeps the Fairway page for them.
 - **More than one unfinished round.** The live data has them: 51 rounds are in
   progress across players. The newest fills the card. The rest are listed under
   it ("2 more unfinished rounds"), each with Continue (or Submit) and Discard,
-  so an abandoned round can be cleared.
+  so an abandoned round can be cleared. On the phone (NA-2, owner pick
+  2026-12-03) those rows have no trash key: a swipe left shows Discard, and a
+  full swipe or a tap on it asks "Discard this round?" exactly as before.
+  Holding the row (NA-1) opens its menu (Continue, Discard round), and a
+  screen reader reaches the same menu through a hidden-until-focused
+  "Actions for the round at …" button. The in-progress card above keeps its
+  own Discard. A posted round never swipes; held on the phone it opens its
+  menu (Open round, Scorecard), as right-click does on the desk.
 - **Ready to post.** A round whose every hole already has a score says "Ready
   to post" and "Post round". This is legacy R8. It never says so when a
   completed round already holds that course and day.

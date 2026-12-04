@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1881 controls in 407 files; 15 forward their caller's id.
+1884 controls in 408 files; 15 forward their caller's id.
 
 ## P001 Shell
 
@@ -141,7 +141,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P002 Home
 
-76 controls.
+78 controls.
 
 ### `src/clubhouse/screens/home/ClassHomeLine.tsx`
 
@@ -277,7 +277,12 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/UpNext.tsx`
 
-- CTL-P002-073 31 `Link` "{{kicker} · {TYPE_LABEL}|{TYPE…" (link, onClick, href)
+- CTL-P002-077 52 `Link` "{title}" (link, onClick, href)
+- CTL-P002-073 94 `Link` "{body}{children}" (link, onClick, href)
+
+### `src/clubhouse/screens/home/UpNextAccept.tsx`
+
+- CTL-P002-078 70 `button` "Accept {title}" (button, onClick)
 
 ### `src/clubhouse/screens/home/Week.tsx`
 
@@ -1032,10 +1037,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/ui/SwipeRow.tsx`
 
-- CTL-P007-149 129 `PresenceRow` "{children}" (onPointerDown)
-- CTL-P007-150 216 `SwipeButton` "(no label)" (button)
-- CTL-P007-151 217 `SwipeButton` "(no label)" (button)
-- CTL-P007-152 228 `button` "{label}" (button, onClick)
+- CTL-P007-149 132 `PresenceRow` "{children}" (onPointerDown)
+- CTL-P007-150 219 `SwipeButton` "(no label)" (button)
+- CTL-P007-151 220 `SwipeButton` "(no label)" (button)
+- CTL-P007-152 231 `button` "{label}" (button, onClick)
 
 ## P008 Settings
 
@@ -1419,7 +1424,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P011 Rounds
 
-176 controls.
+177 controls.
 
 ### `src/clubhouse/live/FreshnessChip.tsx`
 
@@ -1525,15 +1530,16 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/rounds/RoundsLibrary.tsx`
 
-- CTL-P011-049 91 `Link` "{name}: your history here" (link, href)
-- CTL-P011-050 241 `Button` "New round" (button, href)
-- CTL-P011-051 260 `Button` "New round" (button, href) CH-11301
-- CTL-P011-052 316 `button` "Discard the round at {course}" (button, onClick)
-- CTL-P011-053 321 `Link` "{Post|Continue}" (link, onClick, href)
-- CTL-P011-054 359 `GroupHead` "{key} {length} {pluralWord} {a…" (href) CH-11203
-- CTL-P011-055 380 `RoundRow` "(no label)" (href) CH-11203
-- CTL-P011-056 411 `Button` "Keep it" (button, onClick) CH-11501
-- CTL-P011-057 415 `Button` "{Discarding…|Discard r…" (button, onClick) CH-11501
+- CTL-P011-049 92 `Link` "{name}: your history here" (link, href)
+- CTL-P011-050 247 `Button` "New round" (button, href)
+- CTL-P011-051 266 `Button` "New round" (button, href) CH-11301
+- CTL-P011-052 324 `button` "Discard the round at {course}" (button, onClick)
+- CTL-P011-053 330 `Link` "{Post|Continue}" (link, onClick, href)
+- CTL-P011-177 360 `button` "Actions for the round at {cours…" (button, onClick)
+- CTL-P011-054 399 `GroupHead` "{key} {length} {pluralWord} {a…" (href) CH-11203
+- CTL-P011-055 420 `RoundRow` "(no label)" (href) CH-11203
+- CTL-P011-056 451 `Button` "Keep it" (button, onClick) CH-11501
+- CTL-P011-057 455 `Button` "{Discarding…|Discard r…" (button, onClick) CH-11501
 
 ### `src/clubhouse/screens/rounds/TeamRounds.tsx`
 
@@ -1605,7 +1611,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P011-091 212 `button` "Discard the round at {course}" (button, onClick)
 - CTL-P011-092 223 `Link` "{cta}" (link, onClick, href)
 - CTL-P011-089 307 `Link` "New round" (link, onClick, href) CH-11304
-- CTL-P011-093 749 `Link` "{body}" (link, onClick, href)
+- CTL-P011-093 759 `Link` "{body}" (link, onClick, onPointerDown, href)
 
 ### `src/clubhouse/screens/rounds/recover/RoundRecover.tsx`
 
@@ -3173,8 +3179,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/ui/Switch.tsx`
 
-- CTL-P000-046 75 `label` "{label}" (onPointerDown)
-- CTL-P000-047 93 `input` "{label}" (role=switch, type=checkbox)
+- CTL-P000-046 94 `label` "{label}" (onPointerDown)
+- CTL-P000-047 112 `input` "{label}" (role=switch, type=checkbox)
 
 ### `src/clubhouse/ui/TimeField.tsx`
 
