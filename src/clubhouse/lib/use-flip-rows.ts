@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react';
-import { CH_EASE_IOS_CSS, CH_EASE_OUT, CH_FADE_MS, CH_MARKS_MS } from '../../lib/motion';
-import { useChMotionMode } from '../../lib/reduced-motion';
+import { CH_EASE_IOS_CSS, CH_EASE_OUT, CH_FADE_MS, CH_MARKS_MS } from './motion';
+import { useChMotionMode } from './reduced-motion';
 
 /** The rows travel on the iOS curve (motion audit 2026-12-03, F7); the reduced-motion crossfade fades on ease-out. */
 const EASE = CH_EASE_IOS_CSS;
@@ -14,6 +14,8 @@ const FLIP_MS = CH_MARKS_MS;
  * The sort reorder (07 M-CRH-27): `capture()` reads each row's place on screen as the sort is chosen, so a second sort mid-flight
  * starts from where the rows are, and after the commit each moved row slides from there on the iOS curve over the marks beat, all together. Reduced motion: the
  * list crossfades over `CH_FADE_MS`, nothing travels. Animations off: nothing. A refresh never captures, so it never moves a row.
+ * Shared (lib/): the roster's sort, and Team stats' Players between Avg and SG (MO-16, owner pick 2026-12-03). Each row is
+ * marked `data-flip` with its id inside `list`.
  */
 export function useFlipRows(list: RefObject<HTMLElement | null>, order: string) {
   const mode = useChMotionMode();

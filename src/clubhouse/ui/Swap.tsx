@@ -21,6 +21,7 @@ export function Swap({
   swapKey,
   kind = 'settle',
   dir = 1,
+  glideAfter,
   className,
   inline = false,
   children,
@@ -29,6 +30,8 @@ export function Swap({
   kind?: 'settle' | 'slide';
   /** `slide` only: 1 when moving forward (the next round, the next hole), -1 when moving back. */
   dir?: 1 | -1;
+  /** MO-15: a selector for the nearest ancestor whose following siblings glide too (Home's latest round moves the sections under its section). */
+  glideAfter?: string;
   className?: string;
   /** A figure inside a line of text (a stat's value): spans, laid out inline. */
   inline?: boolean;
@@ -56,6 +59,7 @@ export function Swap({
   }, [swapKey, inline, motion]);
   const Frame = inline ? 'span' : 'div';
   const Item = inline ? m.span : m.div;
+  useGlideAfter(frame, glideAfter, swapKey, inline, motion);
   return (
     <Frame ref={frame as never} className={'ch-swap' + (inline ? ' ch-swap--inline' : '') + (className ? ` ${className}` : '')}>
       <AnimatePresence mode="popLayout" initial={false} custom={dir}>
@@ -84,6 +88,32 @@ function Leaving({ inline, children }: { inline: boolean; children: ReactNode })
       {children}
     </Body>
   );
+}
+
+/**
+ * MO-15 (owner pick, 2026-12-03): with `glideAfter`, a swap that changes the frame's height also glides the siblings that
+ * follow the ancestor it names, as the frame's own siblings glide (B7, FLIP on the base beat by a transform), so a card's
+ * swap moves the sections below its section instead of making them jump. Only with motion on.
+ */
+function useGlideAfter(frame: { current: HTMLElement | null }, selector: string | undefined, swapKey: string | number, inline: boolean, motion: ReturnType<typeof useChMotionMode>) {
+  const lastH = useRef<number | null>(null);
+  const lastKey = useRef(swapKey);
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!el || inline || !selector) return;
+    const h = el.getBoundingClientRect().height;
+    const was = lastH.current;
+    const changed = lastKey.current !== swapKey;
+    lastH.current = h;
+    lastKey.current = swapKey;
+    if (!changed || was == null || motion !== 'full') return;
+    const dy = was - h;
+    if (Math.abs(dy) < 1) return;
+    for (let n = el.parentElement?.closest(selector)?.nextElementSibling; n; n = n.nextElementSibling) {
+      if (!(n instanceof HTMLElement) || typeof n.animate !== 'function') continue;
+      n.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: CH_DUR.base * 1000, easing: `cubic-bezier(${CH_EASE.join(',')})` });
+    }
+  }, [frame, selector, swapKey, inline, motion]);
 }
 
 const IN = { ...chSpring('settle'), opacity: { duration: CH_DUR.base, ease: CH_EASE } };

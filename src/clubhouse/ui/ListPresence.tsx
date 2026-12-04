@@ -26,7 +26,7 @@ import { useChMotionMode, type ChMotionMode } from '../lib/reduced-motion';
  * rows show (the filter, the search, the sort), and the render where it changes is a cut. After a cut nothing closes
  * up either: the rows a cut took away leave no room to slide into.
  * `reorder={false}`: the rows keep their slide for a row arriving or leaving, but not for the same rows in a new order, for a
- * list whose sort moves its rows itself (screens/roster/use-flip-rows.ts), so the two never move one row twice.
+ * list whose sort moves its rows itself (lib/use-flip-rows.ts), so the two never move one row twice.
  *
  *   <ul><ListPresence>{trips.map((t) => <Trip key={t.id} …/>)}</ListPresence></ul>   // Trip's root: <PresenceRow as="li">
  */

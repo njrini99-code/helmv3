@@ -390,7 +390,11 @@ screen's one feature card) darkens under a shade for the press beat (CH-3602),
 and Team view and List view settle in as the toggle moves, never when the kept
 layout returns (CH-3603). All three are checked in the preview, and roster.test
 forces the layout swap's gating (CH-3603). The shell's: the page crossfade, the
-press on keys, sheets and pushes (D-64); there is no first-paint rise.
+press on keys, sheets and pushes (D-64); there is no first-paint rise. On the
+phone a player's profile is the shell's pushed screen, and the figure the row
+shows (the average, or strokes gained when sorted by SG) rides its push into the
+same figure in This season (CH-3601, MO-11, owner pick 2026-12-03); nothing
+travels under Reduce Motion or Animations off.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |

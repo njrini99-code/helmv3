@@ -15,7 +15,7 @@ import { Surface } from '../../ui/Surface';
 import { PhoneTop } from '../../shell/phone-chrome';
 import { formatHcp } from '../../lib/format';
 import { TERMS } from '../../lib/glossary';
-import { useFlipRows } from './use-flip-rows';
+import { useFlipRows } from '../../lib/use-flip-rows';
 import { RosterTeamCard } from './RosterTeamCard';
 import { yearKeyOf, yearLineOf, type RosterClock } from './format';
 import { SORT_HCP, sortTeammates, type TeamSort } from './team';

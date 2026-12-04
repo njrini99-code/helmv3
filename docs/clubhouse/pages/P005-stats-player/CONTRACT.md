@@ -392,7 +392,11 @@ The profile's own motion is the tab underline, the tab panel's swap, a new
 window's figures and the focus-area sheet, which is the shared Modal's entrance
 (51601, 51603, 51604, 51602), and the busy dim of a window change or paging
 (50302). Everything else is the shell's: the page crossfade, the press on keys,
-sheets and pushes (11601 to 11613, D-64); there is no first-paint rise.
+sheets and pushes (11601 to 11613, D-64); there is no first-paint rise. On the
+phone a player's stats is a page of its own (`chNavPath`, MO-7 option B, owner
+pick 2026-12-03): opening one from Team stats, Home or Roster pushes it on the
+live page, and its Back ("‹ Team" or the browser's) pops it, as every drill-in
+does; a change of player, window or tab on it is no page change.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |

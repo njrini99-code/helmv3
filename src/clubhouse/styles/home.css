@@ -2289,6 +2289,17 @@
   background: var(--ch-sheet-bg);
   box-shadow: var(--ch-elevation-reading);
 }
+/* MO-15: the paged round's parts sit in a swap (ui/Swap) inside the card, which stacks them on the card's own rhythm, so
+   the card reads as it did: only its contents slide, never its frame. */
+.ch-ph-card > .ch-swap,
+.ch-ph-card > .ch-swap > .ch-swap__item {
+  gap: inherit;
+}
+.ch-ph-card > .ch-swap > .ch-swap__item > .ch-swap__body {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
 .ch-ph-rd {
   display: flex;
   align-items: center;
@@ -5931,7 +5942,8 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   .ch-hm--player[data-ch-crh='on'] .ch-hm-sec > :not(.ch-hm-sec__h, .ch-hm-form__head, .ch-hm-week, .ch-ph-card) {
     margin-inline: 16px;
   }
-  .ch-hm--player[data-ch-crh='on'] .ch-ph-card > :not(.ch-ph-nines) {
+  .ch-hm--player[data-ch-crh='on'] .ch-ph-card > :not(.ch-ph-nines, .ch-swap),
+  .ch-hm--player[data-ch-crh='on'] .ch-ph-card > .ch-swap > .ch-swap__item > .ch-swap__body > :not(.ch-ph-nines) {
     margin-inline: 16px;
   }
   /* The scorecard is the card's own band, not a card in the card. */

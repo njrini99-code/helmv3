@@ -438,9 +438,11 @@ Status: DEFINED
 Settings' own motion (81601 to 81609) on the v2 tokens (D-64), and the shell's
 press on keys, sheets and toasts (11601 to 11613); a section in the rail, a link
 row and the phone's list rows deepen their tint on press instead of scaling
-(81607). On the phone a section is pushed: it slides in from the right over the
-list, which fades under it, and Back slides it off the same way (81609); a pop
-the iOS back-swipe has already drawn swaps at once. Animations off in
+(81607). On the phone a section is pushed as every drill-in is (MO-12, owner
+pick 2026-12-03): it comes in from the right over 520 ms on the iOS curve while
+the list draws back 30% under the push's 0.075 dim, and Back pops it off to the
+right over 312 ms as the list returns (81609); a 180 ms crossfade under Reduce
+Motion; a pop the iOS back-swipe has already drawn swaps at once. Animations off in
 Preferences makes every Clubhouse transition instant (81608).
 
 | Bridge ID | Code | Name | Meaning |

@@ -63,7 +63,7 @@ const COPIED = [
 /** The tap: the first shared figure inside the tapped link, held as a ghost (not yet in the document). */
 export function captureShare(link: Element): void {
   dropSource();
-  const el = link.querySelector<HTMLElement>('[data-ch-share]');
+  const el = link.querySelector<HTMLElement>('[data-ch-share]') ?? scopedShare(link);
   const key = el?.dataset.chShare;
   if (!el || !key) return;
   const rect = el.getBoundingClientRect();
@@ -71,6 +71,17 @@ export function captureShare(link: Element): void {
   const ghost = ghostOf(el, rect);
   el.setAttribute(FROM, '');
   source = { key, rect, ghost };
+}
+
+/**
+ * MO-13 (owner pick, 2026-12-03): a control that opens what a card shows but holds no figure itself (Home's "Open recap"
+ * under its round's score) takes the card's: the first shared figure in the nearest `data-ch-share-scope` around it. A
+ * figure in an inert part (a paged card's leaving copy) is not the one on show, so it is passed over.
+ */
+function scopedShare(link: Element): HTMLElement | null {
+  const scope = link.closest('[data-ch-share-scope]');
+  if (!scope) return null;
+  return Array.from(scope.querySelectorAll<HTMLElement>('[data-ch-share]')).find((el) => !el.closest('[inert]')) ?? null;
 }
 
 /** The captured figure goes; the mark comes off the live page (a copy beneath keeps its own until its flight ends). */
@@ -88,8 +99,12 @@ export function shareHeld(): boolean {
  * The push has started (its first frame, once the new page has laid out and scrolled to the top): the ghost flies to
  * the target on `page` over `timing`. `layer` is the copy of the page beneath, whose own copy of the row's figure hides.
  * `pageShift` is how far right the page stands this frame (the push's start, its own width).
+ *
+ * MO-11 (owner pick, 2026-12-03): a pushed phone screen (shell/PhoneScreen.tsx `share`) flies the same way. The page
+ * beneath it is the live page, not a copy, so `layer` is that page and its own row figure is the one hidden, and `z`
+ * stands the ghost over the screen (a screen stands over the bars, at --ch-z-dock).
  */
-export function flyShare(page: HTMLElement, layer: HTMLElement | null, timing: KeyframeAnimationOptions, pageShift: number): void {
+export function flyShare(page: HTMLElement, layer: HTMLElement | null, timing: KeyframeAnimationOptions, pageShift: number, { z }: { z?: number } = {}): void {
   endShare();
   const from = source;
   source = null;
@@ -114,7 +129,7 @@ export function flyShare(page: HTMLElement, layer: HTMLElement | null, timing: K
   host.setAttribute('aria-hidden', 'true');
   host.inert = true;
   const sticky = parseInt(getComputedStyle(page).getPropertyValue('--ch-z-sticky'), 10);
-  Object.assign(host.style, { position: 'fixed', inset: '0', pointerEvents: 'none', zIndex: String(Number.isFinite(sticky) ? sticky - 1 : 1) });
+  Object.assign(host.style, { position: 'fixed', inset: '0', pointerEvents: 'none', zIndex: String(z ?? (Number.isFinite(sticky) ? sticky - 1 : 1)) });
   // The row's figure leaves as the page's arrives: the ghost of the one fades out as it travels and grows, a ghost of
   // the other, in the page's own type and colour, fades in over the same path, so the figure lands crisp and in its
   // final colour with no pop.
@@ -170,6 +185,11 @@ export function endShare(): void {
     run.hidden.style.visibility = '';
     run.hidden.removeAttribute(FROM);
   }
+}
+
+/** Whether a figure is flying onto `page` now (a pushed screen ends only its own flight when it leaves). */
+export function shareFlying(page: Element | null): boolean {
+  return !!page && flight?.page === page;
 }
 
 /** A tap that did not push (it swapped, it lapsed): the captured figure goes. */

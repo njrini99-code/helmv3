@@ -2300,6 +2300,17 @@
     "catalog": "docs/clubhouse/catalog/home.md"
   },
   {
+    "id": 21604,
+    "page": "P002",
+    "category": 16,
+    "item": 4,
+    "name": "OPENING_THE_LATEST_ROUNDS_RECAP",
+    "chCode": "CH-2603",
+    "meaning": "Opening the latest round's recap (phone)",
+    "status": "reserved",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
     "id": 21701,
     "page": "P002",
     "category": 17,
@@ -4207,6 +4218,17 @@
     "name": "A_NEW_WINDOWS_FIGURES_ARRIVE",
     "chCode": "CH-4604",
     "meaning": "A new window's figures arrive",
+    "status": "reserved",
+    "catalog": "docs/clubhouse/catalog/stats-team.md"
+  },
+  {
+    "id": 41605,
+    "page": "P004",
+    "category": 16,
+    "item": 5,
+    "name": "PHONE_SWITCHING_PLAYERS_BETWEEN_AVG_AND_SG",
+    "chCode": "CH-4605",
+    "meaning": "Phone: switching Players between Avg and SG",
     "status": "reserved",
     "catalog": "docs/clubhouse/catalog/stats-team.md"
   },

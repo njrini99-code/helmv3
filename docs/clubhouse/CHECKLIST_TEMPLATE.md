@@ -115,7 +115,9 @@ Route: <route>   Surface tag: `<screen>` (Sentry `surface=<screen>.<section>`)
   carries its speed in and ends sooner, the page pushed
   in taking no taps until it lands, and a figure the row marks `data-ch-share`
   travels into the same figure on that page over the push (a shared element on
-  the Web Animations API, never a view transition); the desktop
+  the Web Animations API, never a view transition; a pushed screen with `share`
+  flies it too, and a control with no figure takes its card's from the nearest
+  `data-ch-share-scope`); the desktop
   crossfades with no gap (120 ms out and 180 ms in together, owner decision 3),
   Back and Forward included,
   and only a crossfade holds the route skeleton back 150 ms, so a quick load

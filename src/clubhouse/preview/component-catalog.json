@@ -5681,10 +5681,7 @@
         "AcceptEvent"
       ],
       "styles": [
-        "src/clubhouse/styles/base.css",
-        "src/clubhouse/styles/home.css",
-        "src/clubhouse/styles/practice.css",
-        "src/clubhouse/styles/shell.css"
+        "src/clubhouse/styles/home.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -7090,22 +7087,8 @@
         "PhoneThread"
       ],
       "styles": [
-        "src/clubhouse/styles/base.css",
-        "src/clubhouse/styles/calendar.css",
-        "src/clubhouse/styles/class-awareness.css",
-        "src/clubhouse/styles/goals.css",
-        "src/clubhouse/styles/home.css",
-        "src/clubhouse/styles/hub.css",
-        "src/clubhouse/styles/messages-details.css",
-        "src/clubhouse/styles/messages-inbox.css",
-        "src/clubhouse/styles/messages-overlays.css",
         "src/clubhouse/styles/messages-thread.css",
-        "src/clubhouse/styles/messages.css",
-        "src/clubhouse/styles/qualifiers.css",
-        "src/clubhouse/styles/stats-redesign.css",
-        "src/clubhouse/styles/stats.css",
-        "src/clubhouse/styles/tournaments-desk.css",
-        "src/clubhouse/styles/ui.css"
+        "src/clubhouse/styles/messages.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -7175,7 +7158,9 @@
         "src/clubhouse/styles/messages-inbox.css",
         "src/clubhouse/styles/messages-thread.css",
         "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
         "src/clubhouse/styles/tournaments-desk.css",
@@ -8291,6 +8276,7 @@
       "file": "src/clubhouse/screens/qualifiers/RankChip.tsx",
       "group": "screens",
       "exports": [
+        "CrossWash",
         "RankChip"
       ],
       "styles": [
@@ -9633,6 +9619,7 @@
       "exports": [
         "POSTED_INK_DELAY_MS",
         "POSTED_OPEN_MS",
+        "REVIEW_STUCK_MS",
         "RecoveryHost",
         "RoundRuntime",
         "SUBMIT_SLOW_MS"
@@ -9697,6 +9684,7 @@
         "TYPE_LABEL",
         "TeeSwatch",
         "TypePill",
+        "UNF_ARRIVE_DELAY_MS",
         "UnfinishedCard"
       ],
       "styles": [
@@ -10169,6 +10157,7 @@
       "styles": [
         "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/rounds-track.css",
+        "src/clubhouse/styles/rounds.css",
         "src/clubhouse/styles/ui.css"
       ],
       "examples": [],
@@ -10631,6 +10620,8 @@
       "file": "src/clubhouse/screens/settings/phone/SettingsPhone.tsx",
       "group": "screens",
       "exports": [
+        "SETTINGS_DIM",
+        "SETTINGS_PUSH",
         "SettingsPhone"
       ],
       "styles": [
@@ -14027,6 +14018,7 @@
         "src/clubhouse/styles/base.css",
         "src/clubhouse/styles/calendar.css",
         "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/goals.css",
         "src/clubhouse/styles/home.css",
         "src/clubhouse/styles/hub.css",
@@ -15081,6 +15073,7 @@
       "styles": [
         "src/clubhouse/styles/calendar.css",
         "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/home.css",
         "src/clubhouse/styles/messages.css",
         "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/recruiting.css",
@@ -20311,6 +20304,9 @@
         "ch-sheet",
         "ch-skel",
         "ch-span",
+        "ch-swap",
+        "ch-swap__body",
+        "ch-swap__item",
         "ch-was",
         "ch-well-soft",
         "ch-wks__d"
@@ -22744,6 +22740,7 @@
         "ch-qf-card",
         "ch-qf-card__h",
         "ch-qf-col",
+        "ch-qf-crosswash",
         "ch-qf-cta",
         "ch-qf-dash",
         "ch-qf-dots",
@@ -24152,10 +24149,12 @@
         "ch-rt-slot",
         "ch-rt-strip",
         "ch-rt-strip__h",
+        "ch-rt-strip__plate",
         "ch-rt-strip__tot",
         "ch-rt-sub",
         "ch-rt-subm",
         "ch-rt-subm__bad",
+        "ch-rt-subm__fig",
         "ch-rt-subm__ink",
         "ch-rt-subm__m",
         "ch-rt-subm__ok",
@@ -24207,6 +24206,16 @@
           "name": "--ch-rm-animation",
           "value": "var(--ch-dur-base)",
           "scope": ".ch-rt-slot[data-turn] .ch-rt-face:not([inert])::after"
+        },
+        {
+          "name": "--ch-arrive-t",
+          "value": "scale(0.84)",
+          "scope": "@media (prefers-reduced-motion: no-preference) → .ch-rt-subm__ok[data-draw]"
+        },
+        {
+          "name": "--ch-arrive-t",
+          "value": "translateY(4px)",
+          "scope": "@media (prefers-reduced-motion: no-preference) → .ch-rt-subm__fig"
         },
         {
           "name": "--ch-rtcv-peek",
@@ -24417,11 +24426,13 @@
         "ch-rd-tools",
         "ch-rd-unf",
         "ch-rd-unf__acts",
+        "ch-rd-unf__body",
         "ch-rd-unf__c",
         "ch-rd-unf__cta",
         "ch-rd-unf__discard",
         "ch-rd-unf__f",
         "ch-rd-unf__k",
+        "ch-rd-unf__layer",
         "ch-rd-unf__m",
         "ch-rd-unf__t",
         "ch-rd-unf__top",
@@ -24915,6 +24926,7 @@
         "ch-setm-code",
         "ch-setm-code__v",
         "ch-setm-coin",
+        "ch-setm-dim",
         "ch-setm-field__h",
         "ch-setm-field__i",
         "ch-setm-field__l",
@@ -27894,6 +27906,16 @@
         {
           "name": "--ch-ring-drop",
           "value": "var(--ch-ring-accent-strong)",
+          "scope": "[data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-ring-hero-mint-inset",
+          "value": "inset 0 0 0 2px var(--ch-hero-mint)",
+          "scope": "[data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-ring-hero-mint",
+          "value": "0 0 0 2px var(--ch-hero-mint)",
           "scope": "[data-ui='clubhouse']"
         },
         {

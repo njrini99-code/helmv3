@@ -132,6 +132,26 @@ describe('Clubhouse motion durations (D-64 as built)', () => {
     }
   });
 
+  // MO-7, 11, 12, 13, 15 and 16 (owner picks, 2026-12-03): the drill-ins and Home's motion. Change one only together with
+  // the rules, the checklist and the code they name.
+  it('the 2026-12-03 drill-in picks: the player page, the shared figure widened, Settings, Swap and the Players sort', () => {
+    const rules = readFileSync(join(process.cwd(), '.claude/rules/clubhouse.md'), 'utf8');
+    const checklist = readFileSync(join(process.cwd(), 'docs/clubhouse/CHECKLIST_TEMPLATE.md'), 'utf8');
+    for (const doc of [rules, checklist]) {
+      expect(doc).toMatch(/pushed screen with `share`|pushed `PhoneScreen` with `share`/);
+      expect(doc).toMatch(/data-ch-share-scope/);
+    }
+    expect(rules).toMatch(/a player's stats \(`\?player=`\) is a page of its own/);
+    expect(rules).toMatch(/Settings section pushes and pops on the shell's push and pop/);
+    expect(rules).toMatch(/`ui\/Swap` under Reduce Motion crossfades over 180 ms on ease-out/);
+    expect(rules).toMatch(/slides only the players who changed place/);
+    const src = (f: string) => readFileSync(join(process.cwd(), 'src/clubhouse', f), 'utf8');
+    expect(src('ui/Swap.tsx')).toMatch(/if \(mode === 'fade'\) return FADE;/);
+    expect(src('shell/PhoneScreen.tsx')).toMatch(/duration: CH_PUSH_MS, easing: CH_EASE_IOS_CSS/);
+    expect(src('screens/settings/phone/SettingsPhone.tsx')).toMatch(/CH_PUSH_TWEEN/);
+    expect(src('screens/settings/phone/SettingsPhone.tsx')).toMatch(/CH_POP_TWEEN/);
+  });
+
   // Motion audit 2026-12-03 (section 8, doctrine edits 1 to 8, and the section 11 decisions). Change one only together with
   // the rules, the checklist and lib/motion.ts.
   it('the 2026-12-03 doctrine: two curves, the pop, the palette, earned change, the exceptions, haptics and the label', () => {
