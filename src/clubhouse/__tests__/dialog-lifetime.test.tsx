@@ -92,7 +92,8 @@ describe('Custom native dialog lifetime', () => {
     const action = render(<RecActionSheet open busy title="Delete prospect?" message="Cannot undo" actionLabel="Delete" onClose={close} onAction={() => {}} />);
     fireEvent(document.querySelector('dialog')!, new Event('cancel', { cancelable: true }));
     expect(close).not.toHaveBeenCalled();
-    expect(action.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(action.getByRole('button', { name: 'Cancel' })).toHaveAttribute('aria-disabled', 'true');
     action.unmount();
   });
 

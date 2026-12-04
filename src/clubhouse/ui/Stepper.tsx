@@ -7,7 +7,8 @@ import { haptic } from '../lib/haptics';
 /**
  * A number set by steps (premium plan batch 5): − value +, as UIStepper and Radix's number field. The value is a
  * spinbutton, so arrow keys, Page Up and Down, Home and End work and VoiceOver reads it with its range; each step is a
- * selection haptic, and a key at its end is unavailable rather than silent. The practice builder's own stepper is its
+ * selection haptic, and a key at its end is unavailable rather than silent: said with aria-disabled, so pressing + up to
+ * the maximum from the keyboard leaves the focus on it rather than dropping it to the page (audit 2026-12-03, B9). The practice builder's own stepper is its
  * first user.
  */
 export function Stepper({
@@ -38,7 +39,7 @@ export function Stepper({
   };
   return (
     <div className="ch-stepper" role="group" aria-label={label}>
-      <IconButton data-ctl="CTL-P000-044" icon={Minus} label={`Less ${label.toLowerCase()}`} size="sm" variant="secondary" disabled={value <= min} onClick={() => set(value - step)} />
+      <IconButton data-ctl="CTL-P000-044" icon={Minus} label={`Less ${label.toLowerCase()}`} size="sm" variant="secondary" disabled={value <= min} accessibleWhenDisabled onClick={() => set(value - step)} />
       <span
         className="ch-stepper__v ch-num"
         role="spinbutton"
@@ -65,7 +66,7 @@ export function Stepper({
         {format(value)}
         {unit && <span className="ch-stepper__u"> {unit}</span>}
       </span>
-      <IconButton data-ctl="CTL-P000-045" icon={Plus} label={`More ${label.toLowerCase()}`} size="sm" variant="secondary" disabled={value >= max} onClick={() => set(value + step)} />
+      <IconButton data-ctl="CTL-P000-045" icon={Plus} label={`More ${label.toLowerCase()}`} size="sm" variant="secondary" disabled={value >= max} accessibleWhenDisabled onClick={() => set(value + step)} />
     </div>
   );
 }
