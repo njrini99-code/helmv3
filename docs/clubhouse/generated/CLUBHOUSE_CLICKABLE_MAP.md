@@ -292,7 +292,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/UpNextAccept.tsx`
 
-- CTL-P002-078 70 `button` "Accept {title}" (button, onClick)
+- CTL-P002-078 78 `button` "Accept {title}" (button, onClick)
 
 ### `src/clubhouse/screens/home/UpNextUnaccepted.tsx`
 
@@ -635,8 +635,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/calendar/copy-week.tsx`
 
-- CTL-P006-176 90 `Button` "Cancel" (button, onClick)
-- CTL-P006-177 93 `Button` "{Publishing…|{Publish {noun}|Cho…" (button, onClick)
+- CTL-P006-176 113 `Button` "Cancel" (button, onClick)
+- CTL-P006-177 116 `Button` "{Publishing…|{Publish {noun}|Cho…" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/day-timeline.tsx`
 
