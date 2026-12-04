@@ -664,6 +664,10 @@ CREATE POLICY "golf_event_attendance_update_coach_or_player" ON "public"."golf_e
    FROM "public"."golf_events" "e"
   WHERE (("e"."id" = "golf_event_attendance"."event_id") AND ("public"."is_golf_team_coach"("e"."team_id") OR ("public"."is_golf_team_player"("e"."team_id") AND ("golf_event_attendance"."player_id" IN ( SELECT "gp"."id"
            FROM "public"."golf_players" "gp"
+          WHERE ("gp"."user_id" = ( SELECT "auth"."uid"() AS "uid")))))))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM "public"."golf_events" "e"
+  WHERE (("e"."id" = "golf_event_attendance"."event_id") AND ("public"."is_golf_team_coach"("e"."team_id") OR ("public"."is_golf_team_player"("e"."team_id") AND ("golf_event_attendance"."player_id" IN ( SELECT "gp"."id"
+           FROM "public"."golf_players" "gp"
           WHERE ("gp"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))))))));
 
 CREATE POLICY "golf_event_documents_delete_coach" ON "public"."golf_event_documents" FOR DELETE USING ((EXISTS ( SELECT 1

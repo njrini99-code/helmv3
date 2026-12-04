@@ -568,12 +568,39 @@ export function busyFor(events: ChCalEvent[], playerId: string, date: string, ig
 
 export const overlaps = (a: [number, number], b: [number, number]) => a[0] < b[1] && a[1] > b[0];
 
-/** Every player whose schedule collides with a timed team event (class or another invited event). */
+/**
+ * `ChCalOverlap.who` for a clash with the coach's own blocked time rather than a player's schedule. Only a coach's
+ * calendar carries blocked time (a player never reads any), so only a coach ever sees one.
+ */
+export const COACH_WHO = 'coach';
+
+/**
+ * The coach's own blocked time on a date (the `busy` rows only the coach's calendar carries), not cancelled. An all-day
+ * block covers the whole day, so its hours read as 0 to 24.
+ */
+export function coachBlocksOn(events: ChCalEvent[], date: string, ignoreId?: string): ChCalEvent[] {
+  return events
+    .filter((e) => e.type === 'busy' && e.date === date && !e.cancelled && e.id !== ignoreId && (e.allDay || (e.start != null && e.end != null)))
+    .map((e) => (e.allDay ? { ...e, start: 0, end: 24 } : e));
+}
+
+/**
+ * Every player whose schedule collides with a timed team event (class or another invited event), and every timed team
+ * event the coach put over their own blocked time (`who` is COACH_WHO). Blocked time used to be left out of every check,
+ * so an event could be published over it with no word (calendar audit F13).
+ */
 export function findOverlaps(events: ChCalEvent[]): ChCalOverlap[] {
   const out: ChCalOverlap[] = [];
   const seen = new Set<string>();
   for (const e of events) {
-    if (e.type === 'class' || e.allDay || e.cancelled || e.start == null || e.end == null) continue;
+    if (e.type === 'class' || e.type === 'busy' || e.allDay || e.cancelled || e.start == null || e.end == null) continue;
+    for (const b of coachBlocksOn(events, e.date, e.id)) {
+      if (!overlaps([e.start, e.end], [b.start!, b.end!])) continue;
+      const key = `${e.id}:${b.id}:${COACH_WHO}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ id: key, eventId: e.id, withId: b.id, who: COACH_WHO, from: Math.max(e.start, b.start!), to: Math.min(e.end, b.end!) });
+    }
     for (const pid of e.people) {
       if (e.rsvp[pid] === 'declined') continue;
       for (const b of busyFor(events, pid, e.date, e.id)) {
@@ -617,7 +644,8 @@ export function overlapLines(overlaps: ChCalOverlap[], events: ChCalEvent[], nam
  * event's current start), so a suggestion moves the event as little as possible.
  */
 export function openTimes(events: ChCalEvent[], people: string[], date: string, len: number, ignoreId?: string, near = 15, max = 3): Array<[number, number]> {
-  const busy = people.flatMap((p) => busyFor(events, p, date, ignoreId)).map((b) => [b.start!, b.end!] as [number, number]);
+  // The coach's own blocked time is not an open time either (audit F13).
+  const busy = [...people.flatMap((p) => busyFor(events, p, date, ignoreId)), ...coachBlocksOn(events, date, ignoreId)].map((b) => [b.start!, b.end!] as [number, number]);
   const free: Array<[number, number]> = [];
   for (let s = 7; s + len <= 20; s += 0.25) {
     const w: [number, number] = [s, s + len];
@@ -640,7 +668,7 @@ export function openTimes(events: ChCalEvent[], people: string[], date: string, 
  */
 export function seedWindow(events: ChCalEvent[], people: string[], date: string, now: { date: string; hour: number }): [number, number] {
   const len = 2;
-  const busy = people.flatMap((p) => busyFor(events, p, date)).map((b) => [b.start!, b.end!] as [number, number]);
+  const busy = [...people.flatMap((p) => busyFor(events, p, date)), ...coachBlocksOn(events, date)].map((b) => [b.start!, b.end!] as [number, number]);
   const firstFree = (from: number): [number, number] | null => {
     for (let s = Math.max(7, Math.ceil(from * 4) / 4); s + len <= 20; s += 0.25) {
       if (!busy.some((b) => overlaps([s, s + len], b))) return [s, s + len];
