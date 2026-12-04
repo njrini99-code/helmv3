@@ -538,7 +538,7 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 6px;
+  gap: var(--ch-space-1);
   height: 26px;
   margin-left: auto;
   padding: 0 8px;

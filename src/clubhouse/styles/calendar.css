@@ -2732,10 +2732,10 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
 }
 /* CB-2: right under the time fields it checks (editor.tsx). */
 .ch-ed__row + .ch-verify {
-  margin-top: 8px;
+  margin-top: var(--ch-space-2);
 }
 .ch-ed__row ~ .ch-verify + .ch-verify {
-  margin-top: 8px;
+  margin-top: var(--ch-space-2);
 }
 .ch-verify__ic {
   display: grid;
