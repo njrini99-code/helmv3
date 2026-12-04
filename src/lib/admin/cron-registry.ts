@@ -37,6 +37,8 @@ export const CRON_REGISTRY: readonly CronRegistryEntry[] = [
   // Practice RULES F6: publishes plans whose coach picked "Publish at", or tells the coach why it couldn't. A 200 no-op until
   // 20261201100000 (held) is applied.
   { jobType: 'practice-scheduled-publish', path: '/api/cron/practice-scheduled-publish', cadenceMinutes: 1, schedule: '*/1 * * * *' },
+  // Keeps the page function (every page, Clubhouse Home among them) booted: src/app/api/cron/warm-pages/route.ts.
+  { jobType: 'warm-pages', path: '/api/cron/warm-pages', cadenceMinutes: 2, schedule: '*/2 * * * *' },
   { jobType: 'v3-standing-refresh', path: '/api/cron/v3/standing-refresh', cadenceMinutes: DAILY, schedule: '20 2 * * *' },
   // Clubhouse A+ rows 105/121: refreshes the season Standing of teams a saved round marked dirty. An idle tick is one read; a 200
   // no-op until 20261024150000 / 20261024151000 (held) are applied.

@@ -164,7 +164,7 @@ function isNativeUserAgent(request: NextRequest): boolean {
 // broke the iOS app's SW/manifest/offline page from 2026-07-01 through
 // 2026-09-17. Kept in sync with src/proxy.ts's APP_SHELL_FILES (the proxy now
 // skips these before updateSession, and its matcher leaves them out).
-const NATIVE_SHELL_RESOURCES = ['/sw.js', '/manifest.json', '/offline.html', '/monitoring'];
+const NATIVE_SHELL_RESOURCES = ['/sw.js', '/manifest.json', '/offline.html', '/monitoring', '/warm'];
 
 function isMarketingRoute(pathname: string): boolean {
   if (pathname === '/') return true;

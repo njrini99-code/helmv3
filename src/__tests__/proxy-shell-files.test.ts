@@ -24,7 +24,7 @@ describe('src/proxy.ts — app-shell files skip the proxy', () => {
     updateSession.mockResolvedValue(NextResponse.next());
   });
 
-  it.each(['/sw.js', '/manifest.json', '/offline.html', '/monitoring', '/monitoring?o=1&p=2', '/monitoring/envelope'])(
+  it.each(['/sw.js', '/manifest.json', '/offline.html', '/monitoring', '/monitoring?o=1&p=2', '/monitoring/envelope', '/warm'])(
     'the matcher leaves out %s',
     (path) => {
       expect(runs(path)).toBe(false);
@@ -40,6 +40,8 @@ describe('src/proxy.ts — app-shell files skip the proxy', () => {
     '/offline',
     '/monitoring-help',
     '/monitoringx',
+    '/warmup',
+    '/golf/warm',
     '/sw.jsx',
     '/manifest.json.bak',
     '/golf/sw.js',
@@ -48,7 +50,7 @@ describe('src/proxy.ts — app-shell files skip the proxy', () => {
     expect(runs(path)).toBe(true);
   });
 
-  it.each(['/sw.js', '/manifest.json', '/offline.html', '/monitoring', '/monitoring/envelope'])(
+  it.each(['/sw.js', '/manifest.json', '/offline.html', '/monitoring', '/monitoring/envelope', '/warm'])(
     'the proxy passes %s through with no session work if it is reached',
     async (path) => {
       const result = await proxy(new NextRequest(`https://app.example.com${path}`));

@@ -1929,6 +1929,16 @@
         "category": "services"
       },
       {
+        "id": "services:src/app/api/cron/warm-pages/route.ts",
+        "pattern": "src/app/api/cron/warm-pages/route.ts",
+        "category": "services"
+      },
+      {
+        "id": "services:src/app/warm/page.tsx",
+        "pattern": "src/app/warm/page.tsx",
+        "category": "services"
+      },
+      {
         "id": "services:src/clubhouse/data/home.ts",
         "pattern": "src/clubhouse/data/home.ts",
         "category": "services"
@@ -2164,6 +2174,11 @@
         "category": "services"
       },
       {
+        "id": "services:src/lib/cron/warm-pages.ts",
+        "pattern": "src/lib/cron/warm-pages.ts",
+        "category": "services"
+      },
+      {
         "id": "services:src/lib/email/**",
         "pattern": "src/lib/email/**",
         "category": "services"
@@ -2373,6 +2388,11 @@
       {
         "id": "tests:scripts/golf/__tests__/send-coach-welcome.test.mjs",
         "pattern": "scripts/golf/__tests__/send-coach-welcome.test.mjs",
+        "category": "tests"
+      },
+      {
+        "id": "tests:src/__tests__/proxy-shell-files.test.ts",
+        "pattern": "src/__tests__/proxy-shell-files.test.ts",
         "category": "tests"
       },
       {
@@ -2623,6 +2643,11 @@
       {
         "id": "tests:src/lib/coachhelm/v3/foundation/__tests__/email.test.ts",
         "pattern": "src/lib/coachhelm/v3/foundation/__tests__/email.test.ts",
+        "category": "tests"
+      },
+      {
+        "id": "tests:src/lib/cron/__tests__/warm-pages.test.ts",
+        "pattern": "src/lib/cron/__tests__/warm-pages.test.ts",
         "category": "tests"
       },
       {
@@ -5496,6 +5521,12 @@
         "kind": "vercel_cron",
         "path": "/api/cron/v3/standing-refresh-dirty",
         "schedule": "*/5 * * * *"
+      },
+      {
+        "id": "vercel_cron:/api/cron/warm-pages",
+        "kind": "vercel_cron",
+        "path": "/api/cron/warm-pages",
+        "schedule": "*/2 * * * *"
       },
       {
         "id": "vercel_cron:/api/jobs/consume",
@@ -20207,6 +20238,42 @@
     },
     {
       "source": "ios_native_shell",
+      "target": "services:src/app/api/cron/warm-pages/route.ts",
+      "kind": "feature_service",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "memory/registry.yml",
+          "pattern": "src/app/api/cron/warm-pages/route.ts"
+        }
+      ]
+    },
+    {
+      "source": "ios_native_shell",
+      "target": "services:src/app/warm/page.tsx",
+      "kind": "feature_service",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "memory/registry.yml",
+          "pattern": "src/app/warm/page.tsx"
+        }
+      ]
+    },
+    {
+      "source": "ios_native_shell",
+      "target": "services:src/lib/cron/warm-pages.ts",
+      "kind": "feature_service",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "memory/registry.yml",
+          "pattern": "src/lib/cron/warm-pages.ts"
+        }
+      ]
+    },
+    {
+      "source": "ios_native_shell",
       "target": "services:src/lib/fairway/haptics.ts",
       "kind": "feature_service",
       "evidence": [
@@ -20286,6 +20353,30 @@
           "kind": "registry_glob",
           "path": "memory/registry.yml",
           "pattern": "src/proxy.ts"
+        }
+      ]
+    },
+    {
+      "source": "ios_native_shell",
+      "target": "tests:src/__tests__/proxy-shell-files.test.ts",
+      "kind": "feature_test",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "memory/registry.yml",
+          "pattern": "src/__tests__/proxy-shell-files.test.ts"
+        }
+      ]
+    },
+    {
+      "source": "ios_native_shell",
+      "target": "tests:src/lib/cron/__tests__/warm-pages.test.ts",
+      "kind": "feature_test",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "memory/registry.yml",
+          "pattern": "src/lib/cron/__tests__/warm-pages.test.ts"
         }
       ]
     },
@@ -29779,6 +29870,17 @@
         {
           "kind": "registry_glob",
           "path": "src/app/api/cron/v3/standing-refresh-dirty/route.ts"
+        }
+      ]
+    },
+    {
+      "source": "vercel_cron:/api/cron/warm-pages",
+      "target": "ios_native_shell",
+      "kind": "job_feature",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "src/app/api/cron/warm-pages/route.ts"
         }
       ]
     }
