@@ -1058,7 +1058,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/messages/thread/SendState.tsx`
 
-- CTL-P007-157 57 `button` "{sendStateLabel}. Options" (button, onClick)
+- CTL-P007-157 58 `button` "{sendStateLabel}. Options" (button, onClick)
 
 ### `src/clubhouse/screens/messages/thread/Thread.tsx`
 

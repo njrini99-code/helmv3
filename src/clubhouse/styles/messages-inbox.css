@@ -845,7 +845,7 @@
   display: flex;
   align-items: center;
   gap: var(--ch-space-1_5);
-  font: var(--ch-type-12-strong);
+  font: var(--ch-type-footnote);
   color: var(--ch-champagne-ink);
 }
 [data-ch-ms-v2] .ch-ms-ack__title {
@@ -857,7 +857,7 @@
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  font: var(--ch-type-15);
+  font: var(--ch-type-subhead);
   color: var(--ch-text-secondary);
   white-space: pre-line;
   -webkit-box-orient: vertical;

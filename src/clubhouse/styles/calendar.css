@@ -4936,7 +4936,14 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
   padding: var(--ch-space-3) var(--ch-space-4);
   border-radius: var(--ch-radius-lg);
   background: var(--ch-card-bg);
-  box-shadow: var(--ch-card-shadow);
+  box-shadow: var(--ch-elevation-card);
+}
+@media (forced-colors: active) {
+  .ch-calm-deck,
+  .ch-calm-ev.is-movable::after,
+  .ch-mo__lift {
+    outline: 1px solid CanvasText;
+  }
 }
 .ch-calm-deck__when {
   font: var(--ch-type-footnote);

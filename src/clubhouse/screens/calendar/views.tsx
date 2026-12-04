@@ -865,7 +865,7 @@ export function AgendaView({
                 {times.top}
                 {times.end != null && (
                   <span>
-                    {times.through && <span aria-hidden="true">→ </span>}
+                    {times.through && <span aria-hidden="true">– </span>}
                     {times.through && <span className="ch-sr-only">until </span>}
                     {times.end}
                   </span>

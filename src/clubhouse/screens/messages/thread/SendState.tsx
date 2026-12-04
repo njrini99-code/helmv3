@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { m as M } from 'motion/react';
+import { useChReducedMotion } from '@/clubhouse/lib/reduced-motion';
 import { AlertCircle, ArrowUp, Eye, RotateCw, Trash2 } from 'lucide-react';
 import type { ChMessagesApi } from '../api/types';
 import type { ChMsg } from '../model';
@@ -74,7 +75,9 @@ export function FailedMark({ m, onOpen }: { m: ChMsg; onOpen: (anchor: HTMLEleme
  * in over the quick beat; under Reduce Motion or Animations off it is simply there. Not announced: your own send is not
  * news (CH-7601), and the composer clearing says enough.
  */
-export function SendingLine({ reduced }: { reduced?: boolean }) {
+export function SendingLine({ reduced: forced }: { reduced?: boolean }) {
+  // Reduce Motion or Animations off (either one), or the thread's own say: the line appears without a fade.
+  const reduced = useChReducedMotion() || !!forced;
   const [late, setLate] = useState(false);
   useEffect(() => {
     const t = window.setTimeout(() => setLate(true), SENDING_AFTER_MS);

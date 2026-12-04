@@ -1088,7 +1088,7 @@
   .ch-hm-next > p {
     font: var(--ch-type-14);
     font-variant-numeric: tabular-nums;
-    color: rgb(244 241 232 / 0.72);
+    color: var(--ch-on-green-3);
   }
   .ch-hm-next__f {
     display: flex;
@@ -1118,7 +1118,7 @@
     font: var(--ch-type-13);
     line-height: var(--ch-lead-tight);
     font-variant-numeric: tabular-nums;
-    color: rgb(244 241 232 / 0.72);
+    color: var(--ch-on-green-3);
   }
   .ch-hm-next__rsvp b {
     font-weight: 600;
@@ -1704,7 +1704,7 @@
   margin-top: 4px;
   font: var(--ch-type-13);
   font-variant-numeric: tabular-nums;
-  color: rgb(244 241 232 / 0.72);
+  color: var(--ch-on-green-3);
 }
 /* One recessed instrument well holding the two figures (Countdown.tsx), divided by a faint line: not two boxes inside
    the card. */
@@ -6410,9 +6410,9 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
 .ch-hm-next__counts {
   min-width: 0;
   font: var(--ch-type-footnote);
-  font-weight: 400;
+  font-weight: var(--ch-fw-400);
   font-variant-numeric: tabular-nums;
-  color: rgb(244 241 232 / 0.72);
+  color: var(--ch-on-green-3);
 }
 .ch-hm-next__nudge {
   position: relative;
@@ -6456,8 +6456,9 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
 .ch-hm-queue__sub {
   min-width: 0;
   overflow: hidden;
-  font: inherit;
-  font-weight: 400;
+  /* A <small>: back to the capsule's own size, in the quiet weight. */
+  font-size: inherit;
+  font-weight: var(--ch-fw-400);
   color: var(--ch-text-tertiary);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -6505,8 +6506,7 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   padding-top: var(--ch-space-2);
   border-top: var(--ch-hairline-w) solid var(--ch-ledger-rule);
   font: var(--ch-type-footnote);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
+  font-weight: var(--ch-fw-400);
   color: var(--ch-text-tertiary);
 }
 .ch-ph-card__also-a {
@@ -6514,7 +6514,7 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   align-items: center;
   min-height: 44px;
   margin-block: calc(-1.5 * var(--ch-space-1));
-  font-weight: 500;
+  font-weight: var(--ch-fw-500);
   color: var(--ch-green-600);
   text-decoration: none;
 }
@@ -6527,13 +6527,13 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
    their peek (Brief.tsx). It keeps the sentence's type and line, so the brief is no taller; the tap target grows past the
    word's own height without moving the text (::after), short of 44pt on a word in running text (the option's known cost). */
 .ch-hm-brief__who {
+  /* Every property back to inherit or initial: the button reads in the sentence's own type and tracking. */
+  all: unset;
   position: relative;
   display: inline;
   padding: 0;
   border: 0;
   background: none;
-  font: inherit;
-  letter-spacing: inherit;
   color: var(--ch-green-600);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -6579,7 +6579,7 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   margin: 0;
   padding-top: var(--ch-space-3);
   font: var(--ch-type-footnote);
-  font-weight: 600;
+  font-weight: var(--ch-fw-600);
   color: var(--ch-text-primary);
 }
 .ch-ph-asklist__list {
@@ -6607,13 +6607,13 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
 }
 .ch-ph-ask__tx b {
   font: var(--ch-type-callout);
-  font-weight: 600;
+  font-weight: var(--ch-fw-600);
   color: var(--ch-text-primary);
   overflow-wrap: anywhere;
 }
 .ch-ph-ask__tx span {
   font: var(--ch-type-footnote);
-  font-weight: 400;
+  font-weight: var(--ch-fw-400);
   color: var(--ch-text-tertiary);
   overflow-wrap: anywhere;
 }

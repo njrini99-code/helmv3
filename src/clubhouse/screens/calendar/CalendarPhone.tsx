@@ -641,10 +641,10 @@ function DayPage({
                         time and state. An aria-label named it in other words than its face ("6:30 7:30 Strength Weight
                         room"), which axe and Voice Control could not match. The time, the line under the title and the
                         badge are for the eye (aria-hidden); the hidden words say them. */}
-                    {/* CAL-10: the start over the end with its half; an overnight run names its part ("→ 2:00 AM", "Until"). */}
+                    {/* CAL-10: the start over the end with its half; an overnight run names its part ("– 2:00 AM", "Until"). */}
                     <span className="ch-calm-ev__t ch-num" aria-hidden="true">
                       {times.top}
-                      {times.end != null && <em>{times.through ? `→ ${times.end}` : times.end}</em>}
+                      {times.end != null && <em>{times.through ? `– ${times.end}` : times.end}</em>}
                     </span>
                     {/* The day's rail, as on Home's Today: a dot in the event's colour, a ring for time that isn't free. */}
                     <span className="ch-calm-ev__rail" aria-hidden="true">
