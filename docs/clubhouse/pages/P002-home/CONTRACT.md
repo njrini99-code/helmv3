@@ -380,10 +380,10 @@ program has more than 50 coaches; that edge was not tested end to end.
 | --- | --- | --- | --- |
 | 20801 | — | `ROLE_PICKS_THE_HOME` | /golf/dashboard hands a coach with the Clubhouse flag on Coach Home and a player with it on Player Home, and everyone else the existing GolfHelm dashboard; a session holding both profiles is treated as a coach, no session is sent to sign in, and a session with neither profile to sign up. |
 | 20802 | — | `TEAM_COMES_FROM_THE_SESSION` | The team Home reads is the coach's active team or the player's own active membership, taken from the session and never from the address; with no team nothing is read and the no-team page shows (CH-2307, CH-2313), and a player membership read that fails is the error page with Try again, never the no-team page. |
-| 20803 | — | `PLAYER_READS_ONLY_OWN_ROUNDS` | Player Home asks only for the signed-in player's own rounds (golf_rounds filtered to their player id) and their own player row, reads no roster or teammate's figures, and sets the player against D1 benchmarks, never against teammates. |
+| 20803 | — | `PLAYER_READS_ONLY_OWN_ROUNDS` | Player Home asks only for the signed-in player's own rounds (golf_rounds filtered to their player id) and their own player row, reads no roster or teammate's figures, and sets the player against D1 benchmarks, never against teammates; the asks in "From your coach" are the player's own, read through Team Hub's player functions for the signed-in player (HOME-6). |
 | 20804 | — | `PLAYER_WEEK_NAMES_NO_ONE` | A player's week never names another player: loadHomeWeek is given no names, so an event reads at most a count (Green 2 · 2 players, First tee 8:42 · 1 of 2 going), and no teammate's name or id is in what the page receives. |
 | 20805 | — | `MESSAGE_COACH_FINDS_THE_TEAMS_COACH` | Message coach opens Messages on ?user=<the coach's user id>: the coach who created the team (golf_teams.created_by is a golf_coaches.id) if they have an account, else a coach of the organisation who has one (the query sets no order, so which one is not fixed), else plain Messages; Messages itself opens the thread only for someone in the team directory (CH-7001, 70801). |
-| 20806 | — | `CONTROLS_STAY_WITH_THEIR_ROLE` | Home draws its own role's controls only: Player Home has no Message team, New event or N shortcut, no Plan, Add event or quick event types, no leaderboard and no link to another player's stats or thread, and Coach Home has no Message coach, New round or countdown; Player Home's "From your coach" lists only the signed-in player's own asks (HOME-6), and the reply tally and Nudge on Up next are the coach's (HOME-2). |
+| 20806 | — | `CONTROLS_STAY_WITH_THEIR_ROLE` | Home draws its own role's controls only: Player Home has no Message team, New event or N shortcut, no Plan, Add event or quick event types, no leaderboard and no link to another player's stats or thread, and Coach Home has no Message coach, New round or countdown; the reply tally and Nudge on Up next are the coach's (HOME-2). |
 
 From the shell (P001): 10801 CLUBHOUSE_GATE, 10802 ROLE_SCOPED_NAV,
 10803 TEAM_SWITCH_IS_A_HEAD_COACHS, 10804 CH-1911.
@@ -613,7 +613,10 @@ the timezone, then the week, the player's rounds, their player row and their
 team together, then the holes, the round cache, the D1 benchmarks and the coach
 together. A failed read is logged and flagged on its own section and never
 throws (22101, proved for both loaders). Layout shift, LCP and first-load JS
-were not measured (the shell's web vitals are 12101).
+were not measured (the shell's web vitals are 12101). A re-read (the day's turn,
+an ended Up next with nothing left today, or a return after ten minutes away,
+HOME-3 and HOME-4) is the same server read again, three round trips, at most
+once per five seconds however many of them fire together.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |

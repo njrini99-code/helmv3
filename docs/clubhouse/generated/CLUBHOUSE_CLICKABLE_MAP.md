@@ -157,9 +157,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 ### `src/clubhouse/screens/home/CoachAsks.tsx`
 
 - CTL-P002-002 65 `Link` "From your coach {map}" (link, href)
-- CTL-P002-085 185 `Link` "See all in Team Hub" (link, href)
-- CTL-P002-086 209 `Button` "Got it" (button, onClick)
-- CTL-P002-087 213 `Button` "Open {title}" (button, href)
+- CTL-P002-085 192 `Link` "See all in Team Hub" (link, href)
+- CTL-P002-086 216 `Button` "Got it" (button, onClick)
+- CTL-P002-087 220 `Button` "Open {title}" (button, href)
 
 ### `src/clubhouse/screens/home/CoachHome.tsx`
 

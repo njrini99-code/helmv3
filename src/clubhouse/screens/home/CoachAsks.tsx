@@ -154,7 +154,14 @@ function AskList({ asks, items, hub, upNext, today, writes }: { asks: ChPlayerAs
     'home.acknowledge',
     async (x: Extract<ChAskItem, { kind: 'ack' }>) => {
       finish(keyOf(x), true);
-      const res = await (writes?.acknowledge ?? LIVE_ACK)(x.id);
+      let res: ServerResult;
+      try {
+        res = await (writes?.acknowledge ?? LIVE_ACK)(x.id);
+      } catch (err) {
+        // A write that never answered (offline mid-flight, a server crash) brings the row back too; useAction says so.
+        finish(keyOf(x), false);
+        throw err;
+      }
       if (normalise(res).success) router.refresh();
       else finish(keyOf(x), false);
       return res;

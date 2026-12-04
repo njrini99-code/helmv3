@@ -97,6 +97,16 @@ describe('From your coach, answered on Home (HOME-6)', () => {
     expect(await screen.findByText(/Couldn’t acknowledge “Pairings”/)).toBeTruthy();
   });
 
+  it('a write that throws brings the row back as well', async () => {
+    const acknowledge = vi.fn(async () => {
+      throw new Error('network');
+    });
+    const { container } = mount(asks([ack('a1', 'Pairings')]), { writes: { acknowledge } });
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Got it' })));
+    expect(rows(container)).toContain('Pairings');
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
   it('a reply goes through NA-7’s control on the Hub’s write; once the server takes it, the row leaves', async () => {
     const write = vi.fn(async () => ({ success: true }));
     const { container } = mount(asks([reply('q1', 'Qualifier'), ack('a1', 'Pairings')]), { writes: { reply: write } });

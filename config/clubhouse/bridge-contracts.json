@@ -2184,7 +2184,7 @@
     "category": 8,
     "item": 3,
     "name": "PLAYER_READS_ONLY_OWN_ROUNDS",
-    "meaning": "Player Home asks only for the signed-in player's own rounds (golf_rounds filtered to their player id) and their own player row, reads no roster or teammate's figures, and sets the player against D1 benchmarks, never against teammates.",
+    "meaning": "Player Home asks only for the signed-in player's own rounds (golf_rounds filtered to their player id) and their own player row, reads no roster or teammate's figures, and sets the player against D1 benchmarks, never against teammates; the asks in \"From your coach\" are the player's own, read through Team Hub's player functions for the signed-in player (HOME-6).",
     "status": "implemented",
     "where": "src/clubhouse/data/player-home.ts#loadPlayerHome",
     "tests": [
@@ -2223,7 +2223,7 @@
     "category": 8,
     "item": 6,
     "name": "CONTROLS_STAY_WITH_THEIR_ROLE",
-    "meaning": "Home draws its own role's controls only: Player Home has no Message team, New event or N shortcut, no Plan, Add event or quick event types, no leaderboard and no link to another player's stats or thread, and Coach Home has no Message coach, New round or countdown; Player Home's \"From your coach\" lists only the signed-in player's own asks (HOME-6), and the reply tally and Nudge on Up next are the coach's (HOME-2).",
+    "meaning": "Home draws its own role's controls only: Player Home has no Message team, New event or N shortcut, no Plan, Add event or quick event types, no leaderboard and no link to another player's stats or thread, and Coach Home has no Message coach, New round or countdown; the reply tally and Nudge on Up next are the coach's (HOME-2).",
     "status": "implemented",
     "where": "src/clubhouse/screens/home/PlayerHome.tsx#PlayerHome; src/clubhouse/screens/home/PlayerHomePhone.tsx#PlayerHomePhone; src/clubhouse/screens/home/CoachHome.tsx#CoachHome",
     "tests": [

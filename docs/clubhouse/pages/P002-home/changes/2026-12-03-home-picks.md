@@ -6,7 +6,7 @@
 Design package: tab-p002-home options (owner picks, 2026-12-03): HOME-2 B, HOME-3 A, HOME-4 A, HOME-6 A,
                 HOME-7 B, HOME-8 A, HOME-9 A, HOME-10 A, HOME-11 B, HOME-12 A
 PR/commit:      agent/home-picks (stacks on #2759; carries NA-7 from #2761 and chipNames from #2760 verbatim)
-Contract IDs:   20103, 20301, 20806 (meanings widened), 21804 / CH-2804 and 20403 / CH-2303 (catalog rows widened);
+Contract IDs:   20103, 20301, 20803, 20806 (meanings widened), 21804 / CH-2804 and 20403 / CH-2303 (catalog rows widened);
                 CTL-P002-079 to CTL-P002-088 (new); CTL-P002-004 and CTL-P002-005 tombstoned (the coach card's
                 Previous and Next round)
 Actions:        none new. Existing observed server actions only: respondToEvent (a reply, as NA-7 and Team Hub),
