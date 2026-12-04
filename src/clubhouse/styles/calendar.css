@@ -4790,3 +4790,18 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
 .ch-in__reply .ch-in__due {
   color: var(--ch-champagne-ink);
 }
+
+/* CAL-6: a coach's Day and List row says how many replies are still out ("4 to reply"), a quiet figure at the row's end
+   in tertiary ink, amber on the event's own day, when replies matter most. Tabular figures (.ch-num); it never wraps. */
+.ch-calm-ev__out,
+.ch-ag__out {
+  flex: none;
+  font: var(--ch-type-footnote);
+  line-height: var(--ch-lead-caption);
+  color: var(--ch-text-tertiary);
+  white-space: nowrap;
+}
+.ch-calm-ev__out.is-due,
+.ch-ag__out.is-due {
+  color: var(--ch-warning-600);
+}

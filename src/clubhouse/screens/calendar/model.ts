@@ -591,6 +591,20 @@ export function laneBox(lane: number, lanes: number, packed = false, peek = fals
   return { left: `calc(${x} + 3px)`, width: `calc(100% - (${x}) - 6px)` };
 }
 
+/**
+ * CAL-6: how many invited players haven't answered an event a coach is collecting replies for, while the server would
+ * still take one (not cancelled, not started, not past its deadline: `replyLock`). 0 when none are out or it asks for no
+ * replies. Over `e.people`, which already leaves out players who have left. The caller shows nothing when the replies
+ * read failed (CH-6205: unknown, not zero).
+ */
+export function repliesOut(
+  e: Pick<ChCalEvent, 'people' | 'rsvp' | 'rsvpRequired' | 'cancelled' | 'startIso' | 'allDay' | 'date' | 'start' | 'span' | 'rsvpDeadline' | 'type'>,
+  now: { date: string; hour: number; ms?: number },
+): number {
+  if (!e.rsvpRequired || e.cancelled || e.type === 'class' || e.type === 'busy' || replyLock(e, now)) return 0;
+  return rsvpCounts(e).pending;
+}
+
 export function rsvpCounts(e: Pick<ChCalEvent, 'people' | 'rsvp'>): Record<ChRsvp, number> {
   const c: Record<ChRsvp, number> = { accepted: 0, maybe: 0, declined: 0, pending: 0 };
   for (const p of e.people) c[e.rsvp[p] ?? 'pending']++;

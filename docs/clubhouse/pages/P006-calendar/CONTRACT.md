@@ -625,7 +625,11 @@ scroll. The phone Day row's time column grows with Dynamic Type
 the team events that are on, as the desk's count is: a cancelled event is still
 listed, struck, and the count adds "· N cancelled". A player's List row says
 Reply where a reply is still owed, as the Day row does (Calendar tab scout,
-2026-12-03). The phone spec is `docs/clubhouse/phone/calendar.md` (approved, D-22);
+2026-12-03). A coach's Day and List rows end with the replies still out ("4 to
+reply", amber on the event's own day, tertiary before it; hidden words "4 replies
+still out") on an event that asks for replies and would still take one; it gives
+way to a Reply, Cancelled, change or Now badge, and is not shown when the replies
+read failed (CAL-6, owner pick 2026-12-03). The phone spec is `docs/clubhouse/phone/calendar.md` (approved, D-22);
 its differences from the board are Q-67.
 
 | Bridge ID | Code | Name | Meaning |

@@ -26,7 +26,7 @@ import { MarkBadge, MovedAwayRow, useRowMark } from './change-note';
 import type { ChMovedAway } from './change-view';
 import { useMarkReader } from '../../lib/use-change-marks';
 import { PhoneTop } from '../../shell/phone-chrome';
-import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, endLabel, rangeLabel, startLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView } from './model';
+import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, endLabel, rangeLabel, startLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView } from './model';
 import { AgendaView, eventTitle, type ChNow } from './views';
 import { roundLabel } from './round-label';
 import { MonthGrid } from './month';
@@ -95,6 +95,8 @@ export function CalendarPhone({
   const coach = data.role === 'coach';
   // A player's own class is titled without their name; their replies still owed are marked (P006, wave 7).
   const viewerId = coach ? null : data.viewerPlayerId;
+  // CAL-6: a coach's rows count the replies still out; never when the replies read failed (CH-6205: unknown, not zero).
+  const countReplies = coach && !data.rsvpError;
   const pv = phoneViewOf(view);
   // The other event is named from everything loaded, not only the players on show, as the page titles it.
   const clashOf = useMemo(() => overlapLines(overlaps ?? [], data.events, (e) => eventTitle(e, people, viewerId)), [overlaps, data.events, people, viewerId]);
@@ -162,20 +164,20 @@ export function CalendarPhone({
         <SectionBoundary surface={`calendar.phone.${pv}`} label="The calendar" code="CH-6210">
           {/* CH-6604: Day, Month and List settle in as the switch moves (base in, quick out); instant with reduced motion. */}
           <Swap swapKey={pv}>
-            {pv === 'day' && <DayView anchor={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onDay={(d) => onView('day', d)} onOpen={onOpen} coach={coach} viewerId={viewerId} range={data.range} onNew={onNew} onMove={coach ? onMove : undefined} movedAway={data.movedAway} />}
+            {pv === 'day' && <DayView anchor={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onDay={(d) => onView('day', d)} onOpen={onOpen} coach={coach} viewerId={viewerId} range={data.range} onNew={onNew} onMove={coach ? onMove : undefined} movedAway={data.movedAway} countReplies={countReplies} />}
             {pv === 'month' && (
               <>
                 <MonthGrid anchor={anchor} events={events} now={now} onPick={(d) => onView('day', d)} onStep={onStep} onMonth={(d) => onView('month', d)} />
                 {/* The chosen day's events under the grid, as Day lists them: the grid ended at two thirds of the screen
                     and the rest stood empty, with a tap needed to learn what the ringed day holds. */}
                 <div className="ch-calm-monthday">
-                  <DayPage date={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onOpen={onOpen} coach={coach} viewerId={viewerId} onNew={onNew} movedAway={data.movedAway} />
+                  <DayPage date={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onOpen={onOpen} coach={coach} viewerId={viewerId} onNew={onNew} movedAway={data.movedAway} countReplies={countReplies} />
                 </div>
               </>
             )}
             {pv === 'list' &&
               (events.some((e) => e.date >= now.date) ? (
-                <AgendaView events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={(id) => onOpen(id, events.find((e) => e.id === id)?.date ?? anchor)} viewerId={viewerId} movedAway={data.movedAway} onOpenAt={onOpen} />
+                <AgendaView events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={(id) => onOpen(id, events.find((e) => e.id === id)?.date ?? anchor)} viewerId={viewerId} movedAway={data.movedAway} onOpenAt={onOpen} countReplies={countReplies} />
               ) : (
                 <EmptyState code="CH-6301" icon={CalendarDays} title="Nothing on the calendar in this range" body={coach ? 'Events you publish show here, with any overlaps and replies.' : 'Events your coach invites you to will show up here.'} />
               ))}
@@ -208,6 +210,7 @@ function DayView({
   onNew,
   movedAway,
   onMove,
+  countReplies = false,
 }: {
   anchor: string;
   events: ChCalEvent[];
@@ -231,6 +234,8 @@ function DayView({
   /** P-14: events that left a day for another; each is a quiet row on the day it left. */
   movedAway?: ChMovedAway[];
   onMove?: (e: ChCalEvent, to: ChMoveTarget, kind: 'move' | 'resize') => void;
+  /** CAL-6: a coach's rows say how many replies are still out (off for a player, and when the replies read failed). */
+  countReplies?: boolean;
 }) {
   const root = useRef<HTMLDivElement | null>(null);
   const reduced = useChReducedMotion();
@@ -288,6 +293,7 @@ function DayView({
         liftedId={live ? (engine.lifted?.id ?? null) : null}
         hint={live && onMove && hint.show ? hint.dismiss : undefined}
         movedAway={movedAway}
+        countReplies={countReplies}
       />
     );
   return (
@@ -376,6 +382,7 @@ function DayPage({
   onAdjust,
   liftedId = null,
   hint,
+  countReplies = false,
 }: {
   date: string;
   events: ChCalEvent[];
@@ -403,6 +410,8 @@ function DayPage({
   liftedId?: string | null;
   /** The first-run hint is due: its close. */
   hint?: () => void;
+  /** CAL-6: say how many replies are still out on a coach's row. */
+  countReplies?: boolean;
 }) {
   const clock = useChClock();
   const rowMark = useRowMark();
@@ -505,6 +514,8 @@ function DayPage({
             const lift = liftFor?.(e);
             // An overlap is said in words under the row, naming what it overlaps; it was a bare amber triangle.
             const clash = flagged.has(e.id) ? (clashOf?.get(e.id) ?? 'Overlaps another event') : null;
+            // CAL-6: replies still out on a coach's row, after every other badge (they give way to it).
+            const out = countReplies ? repliesOut(e, now) : 0;
             return (
               <Fragment key={`${e.id}${e.date}`}>
                 {before.map((g) => (
@@ -539,7 +550,7 @@ function DayPage({
                     </span>
                     <span className="ch-calm-ev__b">
                       <b>{title}</b>
-                      <span className="ch-sr-only">{`${roundLabel(e, title).spokenRound}, ${e.allDay ? 'all day' : e.span?.start != null ? rangeLabel(e, clock) : `${fmtHour(e.start!, true, clock)} to ${fmtHour(e.end!, true, clock)}`}${past ? ', ended' : ''}${clash ? `, ${clash.charAt(0).toLowerCase()}${clash.slice(1)}` : ''}${reply ? ', needs your reply' : ''}${e.cancelled ? ', cancelled' : ''}${mark?.aria ?? ''}`}</span>
+                      <span className="ch-sr-only">{`${roundLabel(e, title).spokenRound}, ${e.allDay ? 'all day' : e.span?.start != null ? rangeLabel(e, clock) : `${fmtHour(e.start!, true, clock)} to ${fmtHour(e.end!, true, clock)}`}${past ? ', ended' : ''}${clash ? `, ${clash.charAt(0).toLowerCase()}${clash.slice(1)}` : ''}${reply ? ', needs your reply' : ''}${e.cancelled ? ', cancelled' : ''}${mark?.aria ?? ''}${out ? `, ${plural(out, 'reply', 'replies')} still out` : ''}`}</span>
                       {/* A class's code is already in its title ("Priya · STAT 201"), so its line names only the room. */}
                       <span className={mark?.sub ? 'ch-calm-ev__sub' : undefined} aria-hidden="true">
                         {mark?.sub ?? (block && e.busyOnly ? 'Busy' : e.type === 'busy' ? 'Your busy time' : [roundLabel(e, title).caption, e.location].filter(Boolean).join(' · '))}
@@ -567,6 +578,11 @@ function DayPage({
                       <Badge tone="accent" decorative>
                         Now
                       </Badge>
+                    ) : out ? (
+                      // CAL-6: a quiet figure, amber on the event's own day (when replies matter most), tertiary before it.
+                      <span className={'ch-calm-ev__out ch-num' + (e.date === now.date ? ' is-due' : '')} aria-hidden="true">
+                        {out} to reply
+                      </span>
                     ) : null}
                   </button>
                 </EventPeek>

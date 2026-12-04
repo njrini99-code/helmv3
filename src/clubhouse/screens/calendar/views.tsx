@@ -43,6 +43,7 @@ import {
   startLabel,
   endLabel,
   playerReplyNeeded,
+  repliesOut,
   addDays,
   type ChCalEvent,
   type ChCalPerson,
@@ -54,7 +55,7 @@ import {
 import { TYPE_ICON } from './type-icon';
 import { useChTypeK } from './type-k';
 import { roundLabel, RoundTitle, ROUND_PILL_MIN_PX } from './round-label';
-import { pluralWord } from '../../lib/plural';
+import { plural, pluralWord } from '../../lib/plural';
 export { TYPE_ICON };
 
 export interface ChNow {
@@ -769,6 +770,7 @@ export function AgendaView({
   viewerId,
   movedAway,
   onOpenAt,
+  countReplies = false,
 }: {
   events: ChCalEvent[];
   people: Map<string, ChCalPerson>;
@@ -776,6 +778,8 @@ export function AgendaView({
   selId: string | null;
   flagged: Set<string>;
   onSelect: (id: string) => void;
+  /** CAL-6: a coach's rows say how many replies are still out (off for a player, and when the replies read failed). */
+  countReplies?: boolean;
   /** The signed-in player: their own class is titled without their name. */
   viewerId?: string | null;
   /** P-14: events that left a day for another; each is a quiet row on the day it left. */
@@ -823,6 +827,8 @@ export function AgendaView({
           const mk = rowMark(e);
           // A player's reply still owed: marked as the phone's Day row marks it (Calendar tab scout, 2026-12-03).
           const reply = playerReplyNeeded(e, viewerId ?? null, now);
+          // CAL-6: the replies a coach is still waiting on, after every other badge.
+          const out = countReplies ? repliesOut(e, now) : 0;
           if (d === now.date && !e.allDay && e.start! > now.hour && (!prev || prev.allDay || prev.start! <= now.hour)) {
             rows.push(
               <div key="now" className="ch-ag__now" role="separator" aria-label={`Now, ${fmtHour(now.hour, true, clock)}`}>
@@ -872,6 +878,11 @@ export function AgendaView({
                 <Badge tone="warning">Cancelled</Badge>
               ) : mk ? (
                 <MarkBadge change={mk.change} />
+              ) : out ? (
+                <span className={'ch-ag__out ch-num' + (d === now.date ? ' is-due' : '')}>
+                  <span aria-hidden="true">{out} to reply</span>
+                  <span className="ch-sr-only">{plural(out, 'reply', 'replies')} still out</span>
+                </span>
               ) : e.round ? (
                 // P-5 4.9: the title stays whole; the round is a trailing caption.
                 <span className="ch-ag__round ch-num">{roundLabel(e, e.title).caption}</span>
