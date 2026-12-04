@@ -349,6 +349,20 @@ export function generateCoachCalendar(
 
 
 /**
+ * One event as a calendar file, for "Add to Calendar" (NA-6, owner pick 2026-12-03): iOS opens a `text/calendar`
+ * response as its own event preview with an Add button. No refresh interval (it is not a subscription), and the event
+ * carries only what the event view already shows: title, time, place. The `ICalEvent` handed in decides that.
+ */
+export function generateSingleEventCalendar(event: ICalEvent, timezone?: string): string {
+  return generateICalendar({
+    name: event.title,
+    timezone: getValidTimezone(timezone),
+    events: [event],
+    productId: 'EVENT',
+  });
+}
+
+/**
  * Convert database event to ICalEvent
  */
 export function convertToICalEvent(dbEvent: CalendarEventRow): ICalEvent {

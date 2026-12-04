@@ -341,7 +341,9 @@ visit opens), and on the phone another inbox filter: the chosen chip's tint and
 ink cross over the quick beat and the list settles in under it. A row's press is
 a tint on the press beat, never a scale. The shell's: the page crossfade, the
 press on keys, sheets and pushes (11601 to 11613, D-64); there is no first-paint
-rise. Reduced motion and Animations off make every swap instant.
+rise. Under Reduce Motion every swap is a 180 ms crossfade with nothing moving, and Animations off makes it
+instant (MO-8, 3 Dec 2026). Pinning a conversation on the phone lifts its tile into Pinned in the same beat its row
+leaves Recent, and an unpin lets the tile leave the same way (MO-18, CH-7610).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -354,6 +356,7 @@ rise. Reduced motion and Animations off make every swap instant.
 | 71607 | CH-7607 | `MUTING_A_CONVERSATION_FROM_ITS_ROW` | Muting a conversation from its row (owner decision 14) |
 | 71608 | CH-7608 | `A_GROUP_MESSAGES_RECEIPT_CHANGES` | A group message's receipt changes ("Sent" → "Seen by 4 of 11" → "Seen by everyone") |
 | 71609 | CH-7609 | `THE_SEEN_BY_SHEET_OR_POPOVER_OPENS` | The Seen by sheet (phone) or popover (desktop) opens and updates live |
+| 71610 | CH-7610 | `PINNING_OR_UNPINNING_A_CONVERSATION_ON_THE` | Pinning or unpinning a conversation on the phone (MO-18) |
 
 From the shell (P001): 11601 CH-1601, 11602 CH-1602, 11603 CH-1603,
 11604 CH-1604, 11605 CH-1605, 11606 CH-1606, 11607 CH-1607, 11608 CH-1608,

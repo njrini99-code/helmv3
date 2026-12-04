@@ -23,8 +23,9 @@ describe('text on a 1x screen (W1)', () => {
     const narrow =
       css.match(/@media \(max-resolution: 1\.5dppx\) and \(max-width: 820px\)[^{]*\{\s*\[data-ui='clubhouse'\] \{([^}]*)\}\s*\}/)?.[1] ?? '';
     expect(css.indexOf('@media (max-resolution: 1.5dppx) and (max-width: 820px)')).toBeGreaterThan(css.indexOf('@media (max-resolution: 1.5dppx) {'));
-    expect(decl(narrow, '--ch-type-body')).toMatch(/^450 calc\(17 \* var\(--ch-type-k\)\)\/calc\(24 /);
-    expect(decl(narrow, '--ch-type-callout')).toMatch(/^560 calc\(15 \* var\(--ch-type-k\)\)\/calc\(20 /);
+    // Body and callout are reading roles, so they scale on the AX3-capped reading factor (NA-9).
+    expect(decl(narrow, '--ch-type-body')).toMatch(/^450 calc\(17 \* var\(--ch-type-k-read\)\)\/calc\(24 /);
+    expect(decl(narrow, '--ch-type-callout')).toMatch(/^560 calc\(15 \* var\(--ch-type-k-read\)\)\/calc\(20 /);
   });
   it('Retina keeps the designed weights (the base tokens are untouched)', () => {
     const base = css.slice(0, css.indexOf('@media (max-resolution: 1.5dppx)'));

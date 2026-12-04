@@ -225,6 +225,35 @@
 .ch-hrs-tr:not(.ch-hrs-tr--head) + .ch-hrs-flags {
   padding-left: calc(var(--ch-space-5) + 32px + var(--ch-space-3));
 }
+/* MO-17 (motion 3 Dec 2026): the warnings stay mounted, so a cleared last warning can leave like any other
+   (ListPresence keeps it in the list while it fades); once none is left, the row and the list take no room. */
+.ch-hrs-flags:not(:has(li)),
+.ch-hrs-flags__l:not(:has(li)) {
+  display: none;
+}
+/* MO-17: the changed-wash on a day and on an event's line when a change to how an event counts moves them (PracticeHours,
+   useChangedWash): a layer under the cell shows at once, holds the reveal beat (520 ms), then fades on it. Opacity on a
+   layer only, so a wash composites. Reduce Motion: the same, since the fade carries no travel; Animations off: it holds,
+   then goes at once. */
+.ch-hrs-wash {
+  position: relative;
+  isolation: isolate;
+}
+.ch-hrs-wash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ch-bg-selected);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+}
+.ch-hrs-wash[data-changed]::after {
+  opacity: 1;
+  transition: none;
+}
 
 /* The phone week: a player a block on the card, the days in a row of seven. */
 .ch-hrs-pl {

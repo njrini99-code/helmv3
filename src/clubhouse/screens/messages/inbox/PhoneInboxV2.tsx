@@ -13,7 +13,7 @@ import { MessageSquare, SquarePen } from 'lucide-react';
 import { Segmented } from '../../../ui/Segmented';
 import { InlineNotice } from '../../../ui/Notices';
 import { EmptyState } from '../../../ui/States';
-import { ListPresence } from '../../../ui/ListPresence';
+import { ListPresence, PresenceRow } from '../../../ui/ListPresence';
 import { ConvRow } from './ConvRow';
 import { PinTile } from './PinTile';
 import { InboxSkeleton } from './InboxSkeleton';
@@ -77,28 +77,35 @@ export function PhoneInboxV2({ api, onNew, onTeam }: { api: ChMessagesApi; onNew
         <div className="ch-msp-list" ref={reveal}>
           {/* MSG-2: what waits on the player leads, outside the pinned and recent blocks. */}
           <AckCard api={api} q={q} />
-          {pinned.length > 0 && (
-            <section className="ch-msv-card" aria-label="Pinned">
-              <h2 className="ch-msv-card__h">Pinned</h2>
-              <div className="ch-msv-pins">
-                {pinned.map((c, i) => (
-                  <PinTile key={c.id} api={api} c={c} place={i} />
-                ))}
-              </div>
-            </section>
-          )}
-          {recent.length > 0 && (
-            <section className="ch-msv-card" aria-label={recentTitle}>
-              <h2 className="ch-msv-card__h">
-                {recentTitle} <small className="ch-num">{recent.length}</small>
-              </h2>
-              <ListPresence cut={changedScope}>
-                {recent.map((c) => (
-                  <ConvRow key={c.id} api={api} c={c} phone />
-                ))}
-              </ListPresence>
-            </section>
-          )}
+          {/* MO-18 (motion 3 Dec 2026): pinning lifts the tile into Pinned (PinTile is a PresenceRow) in the same beat as its
+              row leaves Recent. The two cards are rows of their own, so a first pin's Pinned card rises in while Recent
+              slides down to make room, and a last unpin's card leaves before Recent closes up, instead of either jumping. */}
+          <ListPresence cut={changedScope}>
+            {pinned.length > 0 && (
+              <PresenceRow as="section" key="pinned" className="ch-msv-card" aria-label="Pinned">
+                <h2 className="ch-msv-card__h">Pinned</h2>
+                <div className="ch-msv-pins">
+                  <ListPresence>
+                    {pinned.map((c, i) => (
+                      <PinTile key={c.id} api={api} c={c} place={i} />
+                    ))}
+                  </ListPresence>
+                </div>
+              </PresenceRow>
+            )}
+            {recent.length > 0 && (
+              <PresenceRow as="section" key="recent" className="ch-msv-card" aria-label={recentTitle}>
+                <h2 className="ch-msv-card__h">
+                  {recentTitle} <small className="ch-num">{recent.length}</small>
+                </h2>
+                <ListPresence cut={changedScope}>
+                  {recent.map((c) => (
+                    <ConvRow key={c.id} api={api} c={c} phone />
+                  ))}
+                </ListPresence>
+              </PresenceRow>
+            )}
+          </ListPresence>
           {nothing && <RailEmpty filter={filter} layout="card" />}
           {/* No conversations but the inbox is not a first run (announcements to show, or their read failed, GAP-S-01):
               the empty list says so in one line above the announcements. */}

@@ -35,6 +35,11 @@ class GolfBridgeViewController: CAPBridgeViewController {
     private static let reduceTransparencyMarker = "/* helm:reduceTransparency */"
     private var installedReduceTransparency: Bool?
     private var reduceTransparencyObserver: NSObjectProtocol?
+    /// NA-9: iOS Bold Text, mirrored the same way as `html[data-bold-text]`, so Clubhouse steps its text weights up
+    /// (src/clubhouse/styles/tokens.css). WebKit exposes no Bold Text signal to the page.
+    private static let boldTextMarker = "/* helm:boldText */"
+    private var installedBoldText: Bool?
+    private var boldTextObserver: NSObjectProtocol?
 
     /// UserDefaults key holding the CFBundleVersion that last cleared the web cache.
     private static let cacheClearedBuildKey = "HelmWebCacheClearedForBuild"
@@ -63,6 +68,10 @@ class GolfBridgeViewController: CAPBridgeViewController {
         reduceTransparencyObserver = NotificationCenter.default.addObserver(
             forName: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in self?.applyReduceTransparency() }
+        applyBoldText()
+        boldTextObserver = NotificationCenter.default.addObserver(
+            forName: UIAccessibility.boldTextStatusDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.applyBoldText() }
     }
 
     /// Tells the page now, and installs the value for the next page load (a document-start script).
@@ -77,6 +86,20 @@ class GolfBridgeViewController: CAPBridgeViewController {
     private static func reduceTransparencySource(_ on: Bool) -> String {
         let set = on ? "setAttribute('data-reduce-transparency', '')" : "removeAttribute('data-reduce-transparency')"
         return "\(reduceTransparencyMarker) document.documentElement && document.documentElement.\(set);"
+    }
+
+    /// NA-9: as applyReduceTransparency, for Bold Text.
+    private func applyBoldText() {
+        let on = UIAccessibility.isBoldTextEnabled
+        webView?.evaluateJavaScript(Self.boldTextSource(on), completionHandler: nil)
+        guard installedBoldText != on else { return }
+        replaceUserScript(marker: Self.boldTextMarker, source: Self.boldTextSource(on))
+        installedBoldText = on
+    }
+
+    private static func boldTextSource(_ on: Bool) -> String {
+        let set = on ? "setAttribute('data-bold-text', '')" : "removeAttribute('data-bold-text')"
+        return "\(boldTextMarker) document.documentElement && document.documentElement.\(set);"
     }
 
     fileprivate func setOverlayOpen(_ open: Bool) {
@@ -261,6 +284,7 @@ class GolfBridgeViewController: CAPBridgeViewController {
 
     deinit {
         if let observer = reduceTransparencyObserver { NotificationCenter.default.removeObserver(observer) }
+        if let observer = boldTextObserver { NotificationCenter.default.removeObserver(observer) }
         urlObservation?.invalidate()
         loadingObservation?.invalidate()
         webView?.configuration.userContentController.removeScriptMessageHandler(forName: Self.navMessageName)

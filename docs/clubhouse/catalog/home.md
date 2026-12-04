@@ -126,7 +126,7 @@ events follow Calendar's date-span rules. Owner decision: Safari review,
 | --- | --- | --- | --- | --- |
 | CH-2601 | Paging the latest round | The round slides 12px out and the next slides in from that side (260ms); instant when motion is reduced | `chSwap`, `AnimatePresence popLayout` | preview |
 | CH-2602 | Hovering or pressing a leaderboard row | On desktop the row takes the Ledger row tint (180ms) as its chevron slides in from the left (260ms); a press deepens the tint and nudges the chevron 2px on (110ms), easing back over 180ms. No lift and no scale (the shell's CH-1606) | `.ch-h-lb__row.is-link`, `--ch-ledger-row-press` | preview |
-| CH-2670 | The Home class line changes (a minute tick, a refetch) | The two lines crossfade in place on `--ch-dur-quick`; instant with reduced motion; first paint never animates. No digit rolls | `Swap` in `ClassHomeLine` | preview |
+| CH-2670 | The Home class line changes (a minute tick, a refetch) | The two lines crossfade in place on `--ch-dur-quick`; a 180 ms crossfade under Reduce Motion, instant with Animations off; first paint never animates. No digit rolls | `Swap` in `ClassHomeLine` | preview |
 
 ## 27xx Haptics
 

@@ -47,6 +47,7 @@ import { plural } from '../../lib/plural';
 import { ClassHomeLine } from './ClassHomeLine';
 import { NextBeyond } from './NextBeyond';
 import { NewEventLink } from './NewEventLink';
+import { noCardNote } from './latest-round-model';
 import { Abbr } from '../../ui/Abbr';
 const newEventHref = (type?: ChHomeEvent['type']) => `${CALENDAR}?new=1${type ? `&type=${type}` : ''}`;
 
@@ -512,7 +513,7 @@ function RoundSheet({ round, holesError, onClose }: { round: ChLatestRound | nul
             <CrhScorecard holes={round.holes} />
           ) : (
             <p className="ch-hm-muted" data-ch-code="CH-2303">
-              Posted as a total. Hole-by-hole scores weren’t recorded for this round.
+              {noCardNote(round)}
             </p>
           )}
         </div>

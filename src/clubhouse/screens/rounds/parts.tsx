@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, Eye, Trash2 } from 'lucide-react';
 import type { ChLibraryRound, ChRoundsSeason, ChRoundType, ChTeeColor, ChUnfinishedRound } from '../../data/rounds-shape';
@@ -743,6 +743,16 @@ export function RoundRow({ r, href, onOpen, bind, 'data-ctl': ctl }: { 'data-ctl
     </>
   );
   const label = `${shortDay(r.date)}, ${r.course}, ${r.score}${r.toPar != null ? ` (${formatToPar(r.toPar)})` : ''}`;
+  // NA-1: the press's fetch ahead and the menu's long press both start as the finger lands, so neither replaces the other.
+  const ahead = press(href);
+  const down = bind?.onPointerDown;
+  const onPointerDown =
+    down && ahead.onPointerDown
+      ? (e: ReactPointerEvent<HTMLElement>) => {
+          down(e);
+          ahead.onPointerDown?.();
+        }
+      : (down ?? ahead.onPointerDown);
   return href ? (
     // Named by what it shows, in the order it is drawn (MAC-09, PMAC-07: Voice Control); its score grid reads "Out 38, in 37,
     // total 75". The static card keeps its summary label: a group is not a control.
@@ -751,7 +761,8 @@ export function RoundRow({ r, href, onOpen, bind, 'data-ctl': ctl }: { 'data-ctl
       data-round-id={r.id}
       className={'ch-rd-sc' + (under ? ' is-under' : '')}
       {...bind}
-      {...press(href)}
+      {...ahead}
+      onPointerDown={onPointerDown}
       onClick={(e) => {
         // Silent, as navigation is (D-70, A14). A plain left click only: a new-tab click may copy this tab's storage into a tab with no history behind it.
         if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) onOpen?.();

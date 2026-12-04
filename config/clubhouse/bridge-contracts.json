@@ -7348,6 +7348,17 @@
     "catalog": "docs/clubhouse/catalog/calendar.md"
   },
   {
+    "id": 61608,
+    "page": "P006",
+    "category": 16,
+    "item": 8,
+    "name": "PRACTICE_HOURS_A_CHANGE_TO_HOW_AN",
+    "chCode": "CH-6607",
+    "meaning": "Practice hours: a change to how an event counts clears or moves a warning (MO-17)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/calendar.md"
+  },
+  {
     "id": 61701,
     "page": "P006",
     "category": 17,
@@ -8880,6 +8891,17 @@
     "name": "THE_SEEN_BY_SHEET_OR_POPOVER_OPENS",
     "chCode": "CH-7609",
     "meaning": "The Seen by sheet (phone) or popover (desktop) opens and updates live",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/messages.md"
+  },
+  {
+    "id": 71610,
+    "page": "P007",
+    "category": 16,
+    "item": 10,
+    "name": "PINNING_OR_UNPINNING_A_CONVERSATION_ON_THE",
+    "chCode": "CH-7610",
+    "meaning": "Pinning or unpinning a conversation on the phone (MO-18)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/messages.md"
   },
@@ -19746,6 +19768,17 @@
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
   {
+    "id": 131605,
+    "page": "P013",
+    "category": 16,
+    "item": 5,
+    "name": "PRACTICE_RUN_A_BLOCK_ENDS_WHILE_THE",
+    "chCode": "CH-13640",
+    "meaning": "Practice: Run, a block ends while the page is open (MO-8)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
     "id": 131702,
     "page": "P013",
     "category": 17,
@@ -23748,6 +23781,28 @@
     "name": "HOME_A_TOURNAMENT_ARRIVES_WHILE_THE_PAGE",
     "chCode": "CH-16650",
     "meaning": "Home: a tournament arrives while the page is open (another tab or coach set it up; P-5 M9)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/tournaments.md"
+  },
+  {
+    "id": 161603,
+    "page": "P016",
+    "category": 16,
+    "item": 3,
+    "name": "LINEUP_A_PLAYER_IS_ADDED_MOVED_OR",
+    "chCode": "CH-16690",
+    "meaning": "Lineup: a player is added, moved or taken out (MO-10)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/tournaments.md"
+  },
+  {
+    "id": 161604,
+    "page": "P016",
+    "category": 16,
+    "item": 4,
+    "name": "LIVE_ROUND_A_SCORE_CHANGES_WHO_COUNTS",
+    "chCode": "CH-16691",
+    "meaning": "Live round: a score changes who counts (MO-14)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/tournaments.md"
   },
