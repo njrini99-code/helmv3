@@ -5,6 +5,7 @@ import { ComponentCatalog } from './ComponentCatalog';
 import { clubhouseFontVariables } from '../lib/fonts';
 import { Button } from '../ui/Button';
 import { PLAYGROUND_CHANNEL, TUNERS, exportCSS, type Draft } from './playground-tokens';
+import { Textarea } from '../ui/Input';
 
 export function ComponentPlayground() {
   const original = useRef<HTMLIFrameElement>(null);
@@ -75,7 +76,7 @@ export function ComponentPlayground() {
           catch { setStatus('Clipboard unavailable. Select the CSS below or download it.'); }
         }}>Copy CSS</Button>
         <p role="status">{status}</p>
-        <label className="ch-playground__field">CSS proposal<textarea className="ch-input" readOnly value={css} rows={9} /></label>
+        <label className="ch-playground__field">CSS proposal<Textarea kind="code" className="ch-input" readOnly value={css} rows={9} /></label>
       </aside>
       <section className="ch-playground__previews" aria-label="Component comparisons">
         {compare && <section className="ch-playground__pane"><h2>Original</h2><p>Current shared components · {width} × {height}</p>

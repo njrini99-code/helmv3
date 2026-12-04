@@ -13,6 +13,7 @@ import { GateChecking, GateKey, PasswordInput, PasswordRules } from './gate-fiel
 import { isPlainClick, ResetForm, ResetSent, type ResetWords } from './ForgotPassword';
 import { RESET_LINK_EXPIRED, resetFieldProblem, type ResetFieldProblem } from './reset-state';
 import { resetWrites, type ResetWrites } from './reset-writes';
+import { Input } from '../../ui/Input';
 
 export type ResetStage = 'checking' | 'form' | 'expired' | 'sent' | 'saved';
 
@@ -260,15 +261,14 @@ function NewPassword({
         </div>
       )}
       {/* Lets iCloud Keychain and other password managers file the new password under the right account. */}
-      {email && <input type="email" name="username" autoComplete="username" value={email} readOnly tabIndex={-1} aria-hidden="true" className="ch-au-sr" />}
+      {email && <Input kind="email" name="username" autoComplete="username" value={email} readOnly tabIndex={-1} aria-hidden="true" className="ch-au-sr" />}
       <div className="ch-au-fields" data-shake={shake} data-ch-code={shake ? 'CH-15609' : undefined}>
         <PasswordInput
           id={`${ids}-new`}
           label="New password"
           inputRef={passwordRef}
+          kind="new-password"
           name="new-password"
-          autoComplete="new-password"
-          enterKeyHint="next"
           show={show}
           onToggle={() => setShow((v) => !v)}
           invalid={field === 'password'}
@@ -287,8 +287,8 @@ function NewPassword({
           id={`${ids}-confirm`}
           label="Confirm new password"
           inputRef={confirmRef}
+          kind="new-password"
           name="confirm-password"
-          autoComplete="new-password"
           enterKeyHint="go"
           show={show}
           onToggle={() => setShow((v) => !v)}

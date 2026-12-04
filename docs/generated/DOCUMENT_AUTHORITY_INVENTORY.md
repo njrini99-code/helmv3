@@ -1129,6 +1129,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-12-01-send-suggestion.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-chip-names.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-component-behaviour.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-motion-lane1-tokens-doctrine.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-motion-lane3-data-widgets.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-motion-lane5-desktop.md` | current | - | - | - | - |
@@ -1328,6 +1329,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-component-behaviour.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-copy-demo-demo-nudge.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-home-first-load-css.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-motion-lane2-shell.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-motion-lane5-desktop.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-notif-reads-failed-reads.md` | current | - | - | - | - |
@@ -1501,6 +1503,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P003-roster/changes/2026-11-27-ui-check-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/changes/2026-11-28-long-name-wraps.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/changes/2026-12-03-helm-gate-follows-acting-team.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P003-roster/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/changes/2026-12-03-sg-basis-unknown-everywhere.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/changes/2026-12-03-skeletons-roster.md` | current | - | - | - | - |
@@ -1596,6 +1599,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-11-27-scoring-average-bars.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-11-27-scoring-average-preview.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-11-27-token-refs.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P004-stats-team/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-12-03-motion-lane3.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-12-03-stats-standins-desk-skeleton.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-12-03-stats-tab-scout-bugs.md` | current | - | - | - | - |
@@ -1688,6 +1692,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-11-27-team-chart-shared-file.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-11-27-token-refs.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P005-stats-player/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-03-motion-lane3.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-03-stats-standins-desk-skeleton-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-03-stats-tab-scout-bugs.md` | current | - | - | - | - |
@@ -1767,6 +1772,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P006-calendar/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-classes-under-events.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-phone-saved-wash.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-screen-reads-b-calendar.md` | current | - | - | - | - |
@@ -1855,6 +1861,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P007-messages/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-component-behaviour.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P007-messages/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-screen-reads-b-messages.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/CHANGELOG.md` | current | - | - | - | - |
@@ -1902,6 +1909,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P008-settings/changes/2026-11-25-control-ids.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P008-settings/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/changes/2026-12-03-screen-reads-a-team-coachhelm-check.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/CHANGELOG.md` | current | - | - | - | - |
@@ -1967,6 +1975,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-11-25-control-ids.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-11-25-live-drop-reporter.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-02-teammate-reads.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-03-motion-picks.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-03-rank-chip-tones.md` | current | - | - | - | - |
@@ -2030,6 +2039,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-27-ui-check-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-12-02-task-status-clock.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P010-hub/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-12-03-notif-reads-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/CHANGELOG.md` | current | - | - | - | - |
@@ -2137,6 +2147,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P011-rounds/changes/2026-11-28-coachhelm-review-and-setup-errors.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-home-reads-live-band.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-motion-lane3.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-motion-picks.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-round-entry-fixes.md` | current | - | - | - | - |
@@ -2176,6 +2187,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P012-classes/changes/2026-11-27-dsx-07-tokens.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/changes/2026-11-27-dsx-07-type-roles.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P012-classes/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/CHANGELOG.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P013-coachhelm/CONTRACT.md` | current | - | - | yes | - |
@@ -2317,6 +2329,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-01-helper-reasoning-coach-only.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-01-why-note.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-03-codex-review-fixes.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-03-motion-lane3.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-03-skeletons-coachhelm.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P014-recruiting/CHANGELOG.md` | current | - | - | - | - |
@@ -2353,6 +2366,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P014-recruiting/changes/2026-11-27-dsx-07-type-roles.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P014-recruiting/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P014-recruiting/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P014-recruiting/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P014-recruiting/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P014-recruiting/changes/2026-12-03-screen-reads-a-team-lookup.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/CHANGELOG.md` | current | - | - | - | - |
@@ -2401,6 +2415,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-sign-in-handoff.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-11-29-signup-back-after-finish.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-12-02-signup-back-after-reload.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P015-auth/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-12-03-notif-reads-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-12-03-screen-reads-a-join-and-pending-checks.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CHANGELOG.md` | current | - | - | - | - |
@@ -2468,6 +2483,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-02-teammate-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-codex-review-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-copy-demo-player-results-copy.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-rank-chip-tones.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/CHANGELOG.md` | current | - | - | - | - |
@@ -2493,6 +2509,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-02-scheduled-publish.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-codex-review-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-discard-keeps-drills.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-motion-lane3.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-practice-tab-scout-bugs.md` | current | - | - | - | - |

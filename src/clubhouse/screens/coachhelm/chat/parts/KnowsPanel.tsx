@@ -7,6 +7,7 @@ import type { ChAskData } from '../../../../data/coachhelm-chat-shape';
 import { Modal } from '../../../../ui/Modal';
 import { Segmented } from '../../../../ui/Segmented';
 import { haptic } from '../../../../lib/haptics';
+import { Input } from '../../../../ui/Input';
 
 const TONES = [
   { id: 'straight', label: 'Straight' },
@@ -115,7 +116,7 @@ export function AskKnowsPanel({ knows, conversationId }: { knows: NonNullable<Ch
           }}
         >
           {/* eslint-disable-next-line jsx-a11y/no-autofocus -- the coach just pressed to add a line */}
-          <input autoFocus className="ch-input" aria-label="What CoachHelm should know" placeholder="We practice on Tuesdays" maxLength={280} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setAdding(false)} />
+          <Input kind="text" enterKeyHint="done" autoFocus className="ch-input" aria-label="What CoachHelm should know" placeholder="We practice on Tuesdays" maxLength={280} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setAdding(false)} />
           <span className="acts">
             <Button data-ctl="CTL-P013-088" type="submit" variant="primary" size="sm" disabled={!text.trim()}>
               Save

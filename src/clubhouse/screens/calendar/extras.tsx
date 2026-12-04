@@ -27,6 +27,7 @@ import { useChClock } from '../../lib/use-clock';
 import { addDays, dayLabel, dayNum, dowOf, monthName, rangeLabel, type ChCalEvent } from './model';
 import type { ChNow } from './views';
 import { BackLink } from '../../ui/Section';
+import { Input } from '../../ui/Input';
 
 const toHHMM = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 const fromHHMM = (v: string) => {
@@ -265,7 +266,7 @@ export function BusySheet({ open, onClose, onSaved, today }: { open: boolean; on
       <div style={{ display: 'grid', gap: 16 }}>
         <label className="ch-field">
           <span className="ch-field__label">What</span>
-          <input className="ch-input" placeholder="Recruiting call" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} aria-invalid={touched && !title.trim()} />
+          <Input kind="text" enterKeyHint="done" className="ch-input" placeholder="Recruiting call" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} aria-invalid={touched && !title.trim()} />
           {touched && !title.trim() && (
             <span className="ch-field__help is-error" data-ch-code="CH-6103">
               Name the block so you know what it was.

@@ -4,6 +4,7 @@ import { ArrowUp, ChevronDown, ChevronUp, Plus, Square } from 'lucide-react';
 import { Button, IconButton } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { LOOK } from './content';
+import { Textarea } from '../../ui/Input';
 
 /* The pieces of the look preview: the golf ball mark, the activity panel's rows, the sent question, the hold ring and
    the composer. Static: each state is drawn at rest, the motion is written in docs/clubhouse/coachhelm-chat-v3/LOOK.md. */
@@ -124,7 +125,7 @@ export function Composer({ working, phone }: { working: boolean; phone: boolean 
     <div className="ch-look-dock">
       <form className={'ch-look-cmp' + (working ? ' is-working' : '')} onSubmit={(e) => e.preventDefault()}>
         <IconButton icon={Plus} label="Add a player, a round or a file" />
-        <textarea rows={1} readOnly aria-label="Message CoachHelm" placeholder={working ? 'Add to this while it works' : 'Ask a follow-up'} />
+        <Textarea kind="message" rows={1} readOnly aria-label="Message CoachHelm" placeholder={working ? 'Add to this while it works' : 'Ask a follow-up'} />
         {/* A filled key: IconButton is ghost or secondary only, so this is Button with the icon key's class and its name. */}
         {working ? (
           <Button variant="ink" className="ch-iconbtn ch-look-cmp__go" aria={{ label: 'Stop' }}>

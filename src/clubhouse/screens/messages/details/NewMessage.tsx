@@ -15,6 +15,7 @@ import { Tooltip } from '../../../ui/Tooltip';
 import { Icon } from '../../../ui/Icon';
 import { InlineNotice } from '../../../ui/Notices';
 import { FORMER_MEMBER } from '../../../lib/person-fallback';
+import { Input, Textarea } from '../../../ui/Input';
 
 /* New message */
 
@@ -158,7 +159,8 @@ export function NewMessage({
           <>
             <label className="ch-field">
               <span className="ch-field__label">Title</span>
-              <input
+              <Input
+                kind="text"
                 className="ch-input"
                 placeholder="Bus time moved to 6:00"
                 value={annTitle}
@@ -174,7 +176,8 @@ export function NewMessage({
             </label>
             <label className="ch-field">
               <span className="ch-field__label">Message</span>
-              <textarea
+              <Textarea
+                kind="notes"
                 className="ch-textarea"
                 rows={4}
                 placeholder="What the team needs to know, and by when"
@@ -218,7 +221,8 @@ export function NewMessage({
             {coachGroup && (
               <label className="ch-field">
                 <span className="ch-field__label">Group name</span>
-                <input
+                <Input
+                  kind="text"
                   className="ch-input"
                   placeholder="Pinehurst travel"
                   value={title}

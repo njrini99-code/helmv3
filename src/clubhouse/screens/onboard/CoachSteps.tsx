@@ -10,6 +10,7 @@ import { AuthNotice } from '../auth/AuthNotice';
 import { Act, Field, Q, focusField, type StepProps } from './Steps';
 import { COACH_INVITE_PATH, DIVISIONS, cleanCity, cleanState, coachNameProblem, photoProblem, programProblem, slotCount, teamNameFor, type ProgramDetails } from './logic';
 import { useOnboardWrites } from './writes-context';
+import { Input } from '../../ui/Input';
 
 /** The words under each division's tile (today's list is the abbreviations alone). */
 const DIVISION_NAME: Record<(typeof DIVISIONS)[number], string> = { D1: 'Division I', D2: 'Division II', D3: 'Division III', NAIA: 'Intercollegiate', NJCAA: 'Junior college', Club: 'Club golf' };
@@ -42,7 +43,8 @@ export function CProgram({ d, up, next, back, dir, phone }: StepProps) {
       <div className="ch-ox-body">
         <div className="ch-ox-fields">
           <Field id="ch-ox-corg" label="School or organization" error={err?.field === 'org' ? err.message : null}>
-            <input
+            <Input
+              kind="text"
               id="ch-ox-corg"
               value={p.org}
               onChange={(e) => set({ org: e.target.value.slice(0, 200) })}
@@ -79,7 +81,7 @@ export function CProgram({ d, up, next, back, dir, phone }: StepProps) {
             </div>
           </div>
           <Field id="ch-ox-cconf" label="Conference" optional>
-            <input id="ch-ox-cconf" value={p.conference} onChange={(e) => set({ conference: e.target.value.slice(0, 100) })} placeholder="SEC" />
+            <Input kind="text" id="ch-ox-cconf" value={p.conference} onChange={(e) => set({ conference: e.target.value.slice(0, 100) })} placeholder="SEC" />
           </Field>
           <div>
             <div className="ch-ox-lbl">
@@ -89,13 +91,14 @@ export function CProgram({ d, up, next, back, dir, phone }: StepProps) {
               <div className="ch-ox-field">
                 <label htmlFor="ch-ox-ccity">City</label>
                 <div className="ch-ox-input">
-                  <input id="ch-ox-ccity" value={p.city} onChange={(e) => set({ city: cleanCity(e.target.value) })} placeholder="College Station" autoComplete="address-level2" />
+                  <Input kind="text" id="ch-ox-ccity" value={p.city} onChange={(e) => set({ city: cleanCity(e.target.value) })} placeholder="College Station" autoComplete="address-level2" />
                 </div>
               </div>
               <div className="ch-ox-field ch-ox-state">
                 <label htmlFor="ch-ox-cstate">State</label>
                 <div className="ch-ox-input" data-invalid={err?.field === 'state' ? '' : undefined}>
-                  <input
+                  <Input
+                    kind="text"
                     id="ch-ox-cstate"
                     value={p.state}
                     onChange={(e) => set({ state: cleanState(e.target.value) })}
@@ -139,7 +142,7 @@ export function CProgram({ d, up, next, back, dir, phone }: StepProps) {
             </div>
           </div>
           <Field id="ch-ox-cteam" label="Team name" optional help={p.org.trim() ? `Left blank, it’s called “${teamNameFor(p)}”.` : 'For example, Men’s Golf or Women’s Golf.'}>
-            <input id="ch-ox-cteam" value={p.team} onChange={(e) => set({ team: e.target.value.slice(0, 200) })} placeholder={p.gender === 'mens' ? 'Men’s Golf' : 'Women’s Golf'} />
+            <Input kind="text" id="ch-ox-cteam" value={p.team} onChange={(e) => set({ team: e.target.value.slice(0, 200) })} placeholder={p.gender === 'mens' ? 'Men’s Golf' : 'Women’s Golf'} />
           </Field>
         </div>
       </div>
@@ -214,7 +217,8 @@ export function CProfile({ d, up, next, back, dir, phone }: StepProps) {
         <div className="ch-ox-names">
           <label className="ch-ox-big" data-invalid={bad === 'first' ? '' : undefined}>
             <span>First name</span>
-            <input
+            <Input
+              kind="name"
               value={d.first}
               onChange={(e) => {
                 up({ first: e.target.value.slice(0, 100) });
@@ -229,7 +233,8 @@ export function CProfile({ d, up, next, back, dir, phone }: StepProps) {
           </label>
           <label className="ch-ox-big" data-invalid={bad === 'last' ? '' : undefined}>
             <span>Last name</span>
-            <input
+            <Input
+              kind="name"
               value={d.last}
               onChange={(e) => {
                 up({ last: e.target.value.slice(0, 100) });
@@ -246,7 +251,7 @@ export function CProfile({ d, up, next, back, dir, phone }: StepProps) {
         </div>
         <div className="ch-ox-fields">
           <Field id="ch-ox-ctitle" label="Title" optional>
-            <input id="ch-ox-ctitle" value={d.title} onChange={(e) => up({ title: e.target.value.slice(0, 100) })} placeholder="Head coach" autoComplete="organization-title" />
+            <Input kind="text" id="ch-ox-ctitle" value={d.title} onChange={(e) => up({ title: e.target.value.slice(0, 100) })} placeholder="Head coach" autoComplete="organization-title" />
           </Field>
           <div className="ch-ox-avrow">
             {d.photoUrl ? <img className="ch-ox-av" src={d.photoUrl} alt="" /> : <Avatar name={name || 'Coach'} size={44} />}
