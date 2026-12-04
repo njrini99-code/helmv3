@@ -95,7 +95,7 @@ describe('CAL-6 on the phone: Day and List', () => {
     const out = row.querySelector('.ch-calm-ev__out')!;
     expect(out.textContent).toBe('4 to reply');
     expect(out.classList.contains('is-due')).toBe(true);
-    expect(row.querySelector('.ch-sr-only')!.textContent).toMatch(/, 4 replies still out$/);
+    expect(row.querySelector('.ch-sr-only')!.textContent).toMatch(/, 4 replies still out/);
     expect(screen.getByText('No replies asked').closest('button')!.querySelector('.ch-calm-ev__out')).toBeNull();
     expect(container.querySelectorAll('.ch-calm-ev__out')).toHaveLength(1);
   });

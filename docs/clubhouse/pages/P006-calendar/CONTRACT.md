@@ -664,7 +664,12 @@ Attendance panel's own read and saves ("12 invited · 3 marked"; "12 invited"
 before the panel has read the event); once every mark is saved it quiets to
 "12 marked · 11 here" with a plain Attendance key, and after the event it
 leaves. The rows below keep theirs; players get no card (CAL-5, owner pick
-2026-12-03). The phone spec is `docs/clubhouse/phone/calendar.md` (approved, D-22);
+2026-12-03). The phone Day sets all-day items, and a timed run's whole middle
+days, in a band above the times, as iOS Calendar does: one 44px row each with
+its type dot, title and "Day 2 of 3" (the run's team days; "All day" for one
+day), the same tap to the sheet, not draggable; the timed list below starts at
+the first time, and the heading's counts are unchanged (CAL-9, owner pick
+2026-12-03, amends D-22). The phone spec is `docs/clubhouse/phone/calendar.md` (approved, D-22);
 its differences from the board are Q-67.
 
 | Bridge ID | Code | Name | Meaning |

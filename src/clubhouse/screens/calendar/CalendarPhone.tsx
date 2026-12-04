@@ -27,7 +27,7 @@ import { MarkBadge, MovedAwayRow, useRowMark } from './change-note';
 import type { ChMovedAway } from './change-view';
 import { useMarkReader } from '../../lib/use-change-marks';
 import { PhoneTop } from '../../shell/phone-chrome';
-import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, onDeck, yourTimeLine, zoneGapMin, zoneGapWords, rangeLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView, type ChRsvp } from './model';
+import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, onDeck, inBand, runDay, yourTimeLine, zoneGapMin, zoneGapWords, rangeLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView, type ChRsvp } from './model';
 import { AgendaView, eventTitle, type ChNow } from './views';
 import { roundLabel } from './round-label';
 import { useDeviceZone } from './device-zone';
@@ -459,6 +459,9 @@ function DayPage({
   const read = useMarkReader();
   const anchor = date;
   const list = events.filter((e) => e.date === anchor).sort(byStart);
+  // CAL-9: all-day items and a run's whole middle days sit in a band above the times; the list below starts at the first time.
+  const band = list.filter(inBand);
+  const timed = list.filter((e) => !inBand(e));
   // The rows of events that left this day, at the time they started; not counted in the day's total, not part of the now line.
   const gone = (movedAway ?? []).filter((m) => m.fromDate === anchor && !read(m.changeId).got);
   // P-4 M12, M13: Undo, a refused or stale write, or another coach's move puts a row somewhere else in the
@@ -497,8 +500,8 @@ function DayPage({
   const called = list.filter((e) => e.cancelled).length;
   const isToday = anchor === now.date;
   // The now line sits before the first timed event still to start; when the rest of the day is behind us it closes the list.
-  const nowAt = isToday ? list.findIndex((e) => !e.allDay && (e.start ?? 0) > now.hour) : -1;
-  const nowLast = isToday && nowAt === -1 && list.some((e) => !e.allDay && (e.end ?? 0) <= now.hour);
+  const nowAt = isToday ? timed.findIndex((e) => (e.start ?? 0) > now.hour) : -1;
+  const nowLast = isToday && nowAt === -1 && timed.some((e) => (e.end ?? 0) <= now.hour);
   const nowLine = (
     <div className="ch-calm-now" role="separator" aria-label={`Now, ${fmtHour(now.hour, true, clock)}`}>
       <span className="ch-num">{fmtHour(now.hour, true, clock)}</span>
@@ -552,10 +555,46 @@ function DayPage({
           }
         />
       ) : (
+        <>
+        {band.length > 0 && (
+          <ul className="ch-calm-band" aria-label="All day">
+            {band.map((e) => {
+              const title = eventTitle(e, people, viewerId);
+              const run = runDay(e);
+              const reply = playerReplyNeeded(e, viewerId, now);
+              const tail = run ? `Day ${run.n} of ${run.of}` : 'All day';
+              return (
+                <li key={`${e.id}${e.date}`} data-ev-id={e.id}>
+                  <EventPeek e={e} coach={coach} people={people} onOpen={() => onOpen(e.id, e.date)}>
+                    <button data-ctl="CTL-P006-174" type="button" className={`ch-calm-band__row is-${e.type}` + (selId === e.id ? ' is-sel' : '') + (e.cancelled ? ' is-cancelled' : '')} onClick={() => onOpen(e.id, e.date)}>
+                      <i className={`ch-calm-band__dot ch-dot-${e.type}`} aria-hidden="true" />
+                      <b>{title}</b>
+                      <span className="ch-sr-only">{`, ${run ? `day ${run.n} of ${run.of}` : 'all day'}${reply ? ', needs your reply' : ''}${e.cancelled ? ', cancelled' : ''}`}</span>
+                      {reply ? (
+                        <Badge tone="warning" decorative>
+                          Reply
+                        </Badge>
+                      ) : e.cancelled ? (
+                        <Badge tone="warning" decorative>
+                          Cancelled
+                        </Badge>
+                      ) : (
+                        <span className="ch-calm-band__day ch-num" aria-hidden="true">
+                          {tail}
+                        </span>
+                      )}
+                    </button>
+                  </EventPeek>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {(timed.length > 0 || gone.length > 0) && (
         <ol ref={agenda} className="ch-calm-agenda">
-          {list.map((e, i) => {
+          {timed.map((e, i) => {
             // The rows of events that left this day come before the first event that starts after them.
-            const before = gone.filter((g) => (g.fromStart ?? -1) <= (e.allDay ? -1 : (e.start ?? 0)) && !list.slice(0, i).some((x) => (g.fromStart ?? -1) <= (x.allDay ? -1 : (x.start ?? 0))));
+            const before = gone.filter((g) => (g.fromStart ?? -1) <= (e.allDay ? -1 : (e.start ?? 0)) && !timed.slice(0, i).some((x) => (g.fromStart ?? -1) <= (x.allDay ? -1 : (x.start ?? 0))));
             const past = isToday && !e.allDay && (e.end ?? 0) <= now.hour;
             const live = isToday && !e.allDay && (e.start ?? 0) <= now.hour && (e.end ?? 0) > now.hour;
             const block = e.type === 'class' || e.type === 'busy';
@@ -608,7 +647,7 @@ function DayPage({
                     </span>
                     <span className="ch-calm-ev__b">
                       <b>{title}</b>
-                      <span className="ch-sr-only">{`${roundLabel(e, title).spokenRound}, ${e.allDay ? 'all day' : e.span?.start != null ? rangeLabel(e, clock) : `${fmtHour(e.start!, true, clock)} to ${fmtHour(e.end!, true, clock)}`}${past ? ', ended' : ''}${clash ? `, ${clash.charAt(0).toLowerCase()}${clash.slice(1)}` : ''}${reply ? ', needs your reply' : ''}${e.cancelled ? ', cancelled' : ''}${mark?.aria ?? ''}${out ? `, ${plural(out, 'reply', 'replies')} still out` : ''}${yours ? `, ${yours}` : ''}${mine && mine !== 'pending' && !reply ? `, ${ANSWER_WORD[mine].toLowerCase()}` : ''}`}</span>
+                      <span className="ch-sr-only">{`${roundLabel(e, title).spokenRound}, ${e.allDay ? 'all day' : e.span?.start != null ? rangeLabel(e, clock) : `${fmtHour(e.start!, true, clock)} to ${fmtHour(e.end!, true, clock)}`}${yours ? `, ${yours}` : ''}${past ? ', ended' : ''}${clash ? `, ${clash.charAt(0).toLowerCase()}${clash.slice(1)}` : ''}${reply ? ', needs your reply' : ''}${e.cancelled ? ', cancelled' : ''}${out ? `, ${plural(out, 'reply', 'replies')} still out` : ''}${mine && mine !== 'pending' && !reply ? `, ${ANSWER_WORD[mine].toLowerCase()}` : ''}${mark?.aria ?? ''}`}</span>
                       {/* A class's code is already in its title ("Priya · STAT 201"), so its line names only the room. */}
                       <span className={mark?.sub ? 'ch-calm-ev__sub' : undefined} aria-hidden="true">
                         {mark?.sub ?? (block && e.busyOnly ? 'Busy' : e.type === 'busy' ? 'Your busy time' : [roundLabel(e, title).caption, e.location].filter(Boolean).join(' · '))}
@@ -652,19 +691,21 @@ function DayPage({
                     ) : null}
                   </button>
                 </EventPeek>
-                {nowLast && i === list.length - 1 && nowLine}
+                {nowLast && i === timed.length - 1 && nowLine}
               </li>
               </Fragment>
             );
           })}
           {gone
-            .filter((g) => !list.some((x) => (g.fromStart ?? -1) <= (x.allDay ? -1 : (x.start ?? 0))))
+            .filter((g) => !timed.some((x) => (g.fromStart ?? -1) <= (x.allDay ? -1 : (x.start ?? 0))))
             .map((g) => (
               <li key={`away-${g.id}`}>
                 <MovedAwayRow g={g} variant="phone" onOpen={() => (haptic('select'), onOpen(g.id, g.toDate))} />
               </li>
             ))}
         </ol>
+        )}
+        </>
       )}
     </>
   );

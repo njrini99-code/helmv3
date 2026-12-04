@@ -487,6 +487,23 @@ export function onDeck(
   return ended ? { id: ended.id, date: ended.date, phase: 'ended' } : null;
 }
 
+/**
+ * CAL-9: an event that sits in the phone Day's all-day band, above the times: an all-day event, or a middle day of a
+ * timed run (a whole day of it). A run's first day ("From 10:00 PM") and last ("Until 2:00 AM") keep their times.
+ */
+export function inBand(e: Pick<ChCalEvent, 'allDay' | 'date' | 'span'>): boolean {
+  if (e.allDay) return true;
+  return e.span?.start != null && e.date !== e.span.from && e.date !== e.span.to;
+}
+
+/** CAL-9: which day of a run over several team days this entry is, "Day 2 of 3"; null for one day. */
+export function runDay(e: Pick<ChCalEvent, 'date' | 'span'>): { n: number; of: number } | null {
+  const s = e.span;
+  if (!s || s.from === s.to) return null;
+  const days = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
+  return { n: days(s.from, e.date) + 1, of: days(s.from, s.to) + 1 };
+}
+
 export function dayLabel(date: string, today: string): string {
   return `${date === today ? 'Today · ' : ''}${dowOf(date)}, ${dayNum(date)} ${monthName(date)}`;
 }

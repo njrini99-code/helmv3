@@ -111,7 +111,7 @@ describe('CAL-11 on the page', () => {
     expect(container.querySelector('.ch-zone-gap')).not.toBeNull();
     const row = screen.getByText('Desert Classic R1').closest('button')!;
     expect(row.querySelector('.ch-calm-ev__yours')!.textContent).toBe('6:10 AM your time');
-    expect(row.querySelector('.ch-sr-only')!.textContent).toMatch(/, 6:10 AM your time$/);
+    expect(row.querySelector('.ch-sr-only')!.textContent).toMatch(/ to 1:30 PM, 6:10 AM your time/);
   });
 
   it('the sheet’s time fact adds it under the team’s time', () => {
