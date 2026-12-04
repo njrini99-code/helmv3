@@ -12559,7 +12559,7 @@
     "category": 1,
     "item": 1,
     "name": "HUB_READY",
-    "meaning": "Team Hub opens on Home for a coach and for a player in the same frame: the role pill, the title, the team and season, and the tabs (Home, Announcements, Travel, Documents and Tasks, for a coach and a player; Announcements and Tasks carry a small count when a post waits to be acknowledged or a task is late). Under the title one line says what the team is waiting on (a coach: players, replies due, posts awaiting acknowledgement, days to the next trip, open tasks; a player: replies due, posts to acknowledge, days to their trip, open tasks), each figure opening the tab it counts; a figure that is zero, or whose read failed, is left out. Home is a set of widgets (twelve columns on desktop, one in rank order on a phone): the next trip as the one dark tile (days to go, the plan as a rail, who is traveling, a pager to the next trip, Edit trip for a coach; with no trip ahead, the week's next event); this week as seven days to step through, the chosen day's events with replies as a count for a coach and the reply choices for a player, and what follows later this week; for a coach, Waiting on (each player's replies owed, posts not acknowledged, open tasks with late ones in amber and rounds in 30 days, sortable, a name opening the items), the latest post with its acknowledged count and a disc for each player not yet acknowledged, and the tasks' done, left and overdue with the three soonest; for a player, their queue (replies, posts and tasks answered in place, an answered row staying put), the latest post with Got it, and the newest files. Updates sits on both. A coach also gets New announcement.",
+    "meaning": "Team Hub opens on Home for a coach and for a player in the same frame: the role pill, the title, the team and season, and the tabs (Home, Announcements, Travel, Documents and Tasks, for a coach and a player; Announcements and Tasks carry a small count when a post waits to be acknowledged or a task is late). Under the title one line says what the team is waiting on (a coach: players, \"N not accepted\", posts awaiting acknowledgement, days to the next trip, open tasks; a player: \"N to accept\", posts to acknowledge, days to their trip, open tasks), each figure opening the tab it counts; a figure that is zero, or whose read failed, is left out. Home is a set of widgets (twelve columns on desktop, one in rank order on a phone): the next trip as the one dark tile (days to go, the plan as a rail, who is traveling, a pager to the next trip, Edit trip for a coach; with no trip ahead, the week's next event); this week as seven days to step through, the chosen day's events with \"N not accepted\" for a coach and where the player stands (Accepted or Not accepted yet) for a player, and what follows later this week; for a coach, Waiting on (each player's events to accept, posts not acknowledged, open tasks with late ones in amber and rounds in 30 days, sortable, a name opening the items), the latest post with its acknowledged count and a disc for each player not yet acknowledged, and the tasks' done, left and overdue with the three soonest; for a player, their queue (events to accept, posts and tasks answered in place, an answered row staying put), the latest post with Got it, and the newest files. Updates sits on both. A coach also gets New announcement.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#TeamHub; src/clubhouse/routes/hub.tsx#ClubhouseHubRoute; src/app/golf/(dashboard)/dashboard/team-hub/page.tsx",
     "tests": [
@@ -12679,7 +12679,7 @@
     "item": 8,
     "name": "A_PLAYERS_EVENT_REPLY_IS_BEING_SENT",
     "chCode": "CH-10408",
-    "meaning": "A player's event reply is being sent",
+    "meaning": "A player's accept is being sent",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/hub.md"
   },
@@ -13033,7 +13033,7 @@
     "item": 1,
     "name": "A_PLAYERS_RSVP_REPLY_FAILS",
     "chCode": "CH-10001",
-    "meaning": "A player's RSVP reply fails",
+    "meaning": "A player's accept fails",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/hub.md"
   },
@@ -13307,7 +13307,7 @@
     "category": 7,
     "item": 1,
     "name": "WRITES_REFUSE_OFFLINE",
-    "meaning": "Every write on the page (a reply, Got it, checking off a task, opening a file, posting an announcement, saving a trip, assigning a task, uploading a file, deleting a post, task or file) is refused while the browser is offline: nothing is sent, the shell's toast names what did not happen (CH-1903), the error haptic fires and nothing moves on; opening a file opens no blank tab.",
+    "meaning": "Every write on the page (an accept, Got it, checking off a task, opening a file, posting an announcement, saving a trip, assigning a task, uploading a file, deleting a post, task or file) is refused while the browser is offline: nothing is sent, the shell's toast names what did not happen (CH-1903), the error haptic fires and nothing moves on; opening a file opens no blank tab.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#TeamHub (every useAction); src/clubhouse/screens/hub/sheets.tsx#ComposeSheet, TripSheet, AssignSheet; src/clubhouse/lib/use-action.ts#useAction",
     "tests": [
@@ -13320,7 +13320,7 @@
     "category": 8,
     "item": 1,
     "name": "CONTROLS_FOLLOW_THE_ROLE",
-    "meaning": "The role from the session decides the controls: a player is never drawn New announcement, Plan a trip, Assign, the drop zone or a delete menu, and a coach is never drawn a reply button, Got it or a task box.",
+    "meaning": "The role from the session decides the controls: a player is never drawn New announcement, Plan a trip, Assign, the drop zone or a delete menu, and a coach is never drawn Accept, Got it or a task box.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#TeamHub (coach); src/clubhouse/screens/hub/parts.tsx#Rsvps, Announcement, Tasks, Documents",
     "tests": [
@@ -13346,7 +13346,7 @@
     "category": 8,
     "item": 3,
     "name": "REPLY_ONLY_WHERE_IT_IS_OPEN",
-    "meaning": "A player is offered Going, Maybe and Can't only on an event they are invited to that still takes a reply: an event they have no place on the invite list of (the aggregate gives it no reply status, and a reply would add them to the list), one that has started (an all-day event, a day after its stored start), one that was cancelled and one past its RSVP deadline are left off the list, by the rules respondToEvent enforces; a rules read that fails leaves the rows in place for the server to decide.",
+    "meaning": "A player is offered one Accept key (owner, 2026-12-03: \"RSVP for an event isn't important, just put accept or acknowledge\"; it writes the existing 'accepted', then reads \"Accepted\"; no Going, Maybe or Can't, and the status enum is unchanged) only on an event they are invited to that still takes an answer: an event they have no place on the invite list of (the aggregate gives it no reply status, and a reply would add them to the list), one that has started (an all-day event, a day after its stored start), one that was cancelled and one past its RSVP deadline are left off the list, by the rules respondToEvent enforces; a rules read that fails leaves the rows in place for the server to decide.",
     "status": "implemented",
     "where": "src/clubhouse/data/hub.ts#replyIsClosed, closedReplies, loadTeamHub",
     "tests": [
@@ -13369,7 +13369,7 @@
     "category": 9,
     "item": 1,
     "name": "CHANGE_LANDED",
-    "meaning": "A change that lands names itself in a toast with the success haptic (Posted, Seahawk is on Travel, Book physicals assigned to the team, Local rules.pdf shared with the team, Deleted, You're going to Team dinner, Sign travel waiver done); Got it and opening a file land without a toast, since the button turning to Acknowledged and the file opening are the confirmation.",
+    "meaning": "A change that lands names itself in a toast with the success haptic (Posted, Seahawk is on Travel, Book physicals assigned to the team, Local rules.pdf shared with the team, Deleted, Sign travel waiver done); Accept, Got it and opening a file land without a toast, since the key turning to Accepted or Acknowledged and the file opening are the confirmation.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#TeamHub (useAction copy); src/clubhouse/screens/hub/sheets.tsx",
     "tests": [
@@ -13439,7 +13439,7 @@
     "category": 13,
     "item": 1,
     "name": "CHANGES_SHOW_AT_ONCE",
-    "meaning": "A reply, Got it and a task check show at once and go back to the last answer the server confirmed if the write is refused or throws; posting, planning a trip, assigning, uploading and deleting are not optimistic: they wait for the write, and a refusal leaves everything as it was.",
+    "meaning": "An accept, Got it and a task check show at once and go back if the write is refused or throws; posting, planning a trip, assigning, uploading and deleting are not optimistic: they wait for the write, and a refusal leaves everything as it was.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#optimistic, TeamHub",
     "tests": [
@@ -13452,7 +13452,7 @@
     "category": 14,
     "item": 1,
     "name": "RETRY_FINISHES_THE_JOB",
-    "meaning": "The error toast's Retry runs the same write again with the same arguments, and when it lands everything the button would have done follows: the reply, Got it or task tick shows, the file opens in a tab of its own, the sheet closes and clears, the page reads again, the deleted row leaves and its dialog closes, and the drop zone reads Uploading. This holds for all nine writes: a reply, Got it, a task check, opening a file, posting, planning a trip, assigning a task, uploading, and deleting a post, a task or a file.",
+    "meaning": "The error toast's Retry runs the same write again with the same arguments, and when it lands everything the button would have done follows: Accepted, Got it or task tick shows, the file opens in a tab of its own, the sheet closes and clears, the page reads again, the deleted row leaves and its dialog closes, and the drop zone reads Uploading. This holds for all nine writes: an accept, Got it, a task check, opening a file, posting, planning a trip, assigning a task, uploading, and deleting a post, a task or a file.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#TeamHub (the useAction actions); src/clubhouse/screens/hub/sheets.tsx#ComposeSheet, TripSheet, AssignSheet",
     "tests": [
@@ -13514,7 +13514,7 @@
     "item": 1,
     "name": "A_TAB_AN_RSVP_REPLY_AN_AUDIENCE",
     "chCode": "CH-10701",
-    "meaning": "A tab, an RSVP reply, an audience or transport choice, a player chip, a file to attach or take off",
+    "meaning": "A tab, an Accept, an audience or transport choice, a player chip, a file to attach or take off",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/hub.md"
   },
@@ -13536,7 +13536,7 @@
     "item": 1,
     "name": "THE_SECTIONS_ARE_REAL_TABS_AN_RSVP",
     "chCode": "CH-10801",
-    "meaning": "The sections are real tabs (selected state, each controls its panel); an RSVP is a radio group named for its event; a task's box names the task and says when it's done",
+    "meaning": "The sections are real tabs (selected state, each controls its panel); Accept is a button named for its event (\"Accept Team dinner\"); a task's box names the task and says when it's done",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/hub.md"
   },
@@ -13570,7 +13570,7 @@
     "category": 20,
     "item": 1,
     "name": "TABS_AND_REPLIES_WORK_FROM_THE_KEYBOARD",
-    "meaning": "The tabs are one stop in the tab order: left and right arrows (wrapping), Home and End move between them and select, and Tab goes on to the panel. The reply buttons are native buttons: Enter or Space presses them. Esc closes a sheet and focus goes back to the button that opened it.",
+    "meaning": "The tabs are one stop in the tab order: left and right arrows (wrapping), Home and End move between them and select, and Tab goes on to the panel. Accept is a native button: Enter or Space presses it. Esc closes a sheet and focus goes back to the button that opened it.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#TeamHub (tabs); src/clubhouse/screens/hub/parts.tsx#Rsvps; src/clubhouse/screens/hub/sheets.tsx#ComposeSheet; src/clubhouse/ui/Modal.tsx#Modal",
     "tests": [

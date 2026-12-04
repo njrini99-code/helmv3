@@ -241,49 +241,8 @@
   color: var(--ch-text-secondary);
   overflow-wrap: anywhere;
 }
-.ch-hb-rsvp__a button:disabled,
 .ch-hb-check:disabled {
   cursor: wait;
-}
-.ch-hb-rsvp__a {
-  display: flex;
-  gap: 2px;
-  padding: 4px;
-  border-radius: var(--ch-radius-md);
-  background: var(--ch-bg-inset);
-  box-shadow: inset 0 1px 2px rgb(28 25 18 / 0.12);
-}
-.ch-hb-rsvp__a button {
-  position: relative;
-  isolation: isolate;
-  height: 30px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--ch-radius-sm);
-  background: none;
-  font: var(--ch-type-footnote);
-  color: var(--ch-text-secondary);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.ch-hb-rsvp__a button[aria-checked='true'] {
-  font-weight: 600;
-  color: var(--ch-on-fill-100);
-}
-/* L2 (motion audit 2026-12-03): the chosen reply's fill is a plate inside it, which slides between answers
-   (lib/slide-plate: transform and a clip only). The label sits over it. */
-.ch-hb-rsvp__plate {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--ch-green-fill-700);
-  box-shadow: var(--ch-drop-green-1);
-  pointer-events: none;
-}
-.ch-hb-rsvp__a button:focus-visible {
-  outline: 2px solid var(--ch-border-focus);
-  outline-offset: 2px;
 }
 .ch-hb-rsvp__c {
   display: flex;
@@ -1250,11 +1209,6 @@
   .ch-hb-rsvp__c {
     grid-column: 1 / -1;
   }
-  .ch-hb-rsvp__a button {
-    flex: 1;
-    height: 36px;
-    text-align: center;
-  }
   .ch-hb-rsvp__c {
     align-items: stretch;
   }
@@ -1912,13 +1866,11 @@
     min-height: 44px;
     justify-content: center;
   }
-  .ch-hb-rsvp__a button,
   .ch-hb-iconbtn,
   .ch-hb-check,
   .ch-hb-reads--open {
     position: relative;
   }
-  .ch-hb-rsvp__a button::after,
   .ch-hb-iconbtn::after,
   .ch-hb-check::after,
   .ch-hb-reads--open::after {
@@ -2197,10 +2149,6 @@ html[data-fw-theme='dark'] .ch-hb-pass__f {
 html[data-fw-theme='dark'] .ch-hb-rsvp__d {
   box-shadow: inset 0 0 0 var(--ch-hairline-w) var(--ch-border-hairline);
 }
-html[data-fw-theme='dark'] .ch-hb-rsvp__a {
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.4);
-}
-html[data-fw-theme='dark'] .ch-hb-rsvp__a button[aria-checked='true'],
 html[data-fw-theme='dark'] .ch-hb-check,
 html[data-fw-theme='dark'] .ch-hb-drop > span,
 html[data-fw-theme='dark'] .ch-hb-aud button[aria-checked='true'],
@@ -3443,7 +3391,7 @@ html[data-fw-theme='dark'] .ch-hb-prog i::after {
 .ch-hw-agenda .ch-hb-req {
   margin-left: 8px;
 }
-/* A player's reply takes its own line under the event: three choices beside a title squeeze both. */
+/* A player's Accept takes its own line under the event, under the title rather than squeezing it. */
 .ch-hw-agenda li.has-reply > .ch-hb-rsvp__choice {
   grid-column: 2 / -1;
 }
@@ -3484,9 +3432,6 @@ html[data-fw-theme='dark'] .ch-hb-prog i::after {
 }
 .ch-hw-meter__t .is-going {
   background: var(--ch-green-fill-600);
-}
-.ch-hw-meter__t .is-maybe {
-  background: var(--ch-champagne-300);
 }
 .ch-hw-meter__t .is-no {
   background: var(--ch-text-tertiary);
@@ -4165,11 +4110,6 @@ html[data-fw-theme='dark'] .ch-hw--dark {
   .ch-hw-q li > .ch-hb-rsvp__choice {
     grid-column: 1 / -1;
     justify-items: stretch;
-  }
-  .ch-hb-rsvp__a button {
-    flex: 1;
-    height: 36px;
-    text-align: center;
   }
   .ch-hw-q__k,
   .ch-hw-meter__k,
