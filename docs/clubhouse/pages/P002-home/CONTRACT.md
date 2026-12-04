@@ -32,9 +32,10 @@ namespace 1) apply here too and are named where they carry a category.
 
 Home is two pages under one address, `/golf/dashboard`: Coach Home and Player
 Home. Where a contract belongs to one of them the note says which. Home reads,
-apart from three writes, all on existing server actions: a player's reply to
-Up next (NA-7) and to the asks in "From your coach" (HOME-6, `respondToEvent`),
-a player's Got it on a post (HOME-6, `acknowledgeAnnouncement`), and the coach's class line (P-10, behind the
+apart from three writes, all on existing server actions: a player's Accept on
+Up next (NA-7) and on an event in "From your coach" (HOME-6; the existing
+`accepted` status through `respondToEvent`), a player's Got it on a post (HOME-6,
+`acknowledgeAnnouncement`), and the coach's class line (P-10, behind the
 `class_awareness_v1` flag): the Term sheet and the no-class days sheet it opens
 save a term and a team break and delete a break, which is why validation,
 destructive actions and the class day's freshness are defined below. Everything
@@ -77,9 +78,11 @@ no round gets it with nothing on the calendar (20412, D-71); with the team's
 events, that player's loaded page keeps the week and shows the welcome in place
 of the rounds. Owner picks of 3 Dec 2026: the coach's brief names its players
 as links that open their peek (HOME-7; two players who share a first name are
-told apart, "Sam M.", HOME-12); the coach's Up next, while it takes replies and
-someone hasn't answered, draws a bar of going, can't and no reply with the
-counts in words and a Nudge (HOME-2, phone); the coach's Latest rounds pages by
+told apart, "Sam M.", HOME-12); the coach's Up next, while the event still takes
+an answer and someone hasn't given one, says "3 not accepted" (or "Eli hasn't
+accepted") with a Nudge (HOME-2, phone). By the owner's word the same day
+("just put accept or acknowledge"), Home never says "reply" or "RSVP" for an
+event: an event is accepted or not; the coach's Latest rounds pages by
 the players' faces and ends with "N more rounds this week · Team stats"
 (HOME-8); a player's "From your coach" lists up to three asks, each answered in
 place (HOME-6). The coach first run's Invite players opens Roster with its invite
@@ -92,8 +95,8 @@ an item on Home.
 | --- | --- | --- | --- |
 | 20101 | — | `COACH_HOME_READY` | Coach Home opens with the date, the greeting and the brief, Up next beside the hero, Today and the team's scoring form, the team's four parts and the latest round, all read on the server for the first paint; a team with nothing yet gets the first-run page. The leaderboard and the week are not on Home (Roster, Stats and Calendar). |
 | 20102 | — | `PLAYER_HOME_READY` | Player Home opens with the date and the greeting (no brief line: owner, 2026-10-06), Message coach, the week beside Up next and Your latest round in one sheet, then Scoring and the four parts of the game, all read on the server for the first paint; a new player gets the first-run page (CH-2312), and on a phone the same data is drawn as the phone Home (21901). |
-| 20103 | — | `LINKS_OPEN_WHAT_THEY_NAME` | Every link out of Home opens the thing it names: Message team the team chat (?conversation=) or Messages when the chat did not load, Up next and a Today row that event in Calendar (?date=&event=), or a trip with no event of its own that trip on Team Hub's Travel (/golf/dashboard/team-hub?tab=travel&trip=), and Up next's "Nothing else this week" card the next event or trip it names, a week day Calendar's day view (?view=day&date=), New event, Plan, Add event and the quick event types the editor (?new=1, with &type=), a leaderboard row and a latest round's stats link that player's stats (?player=), My stats the player's own stats, Message coach the coach's thread (?user=), the first run's Invite players Roster with its invite sheet open (/golf/dashboard/roster?invite=1), each part of the coach's "Waiting on you" the screen that holds it (join requests Roster, replies that event in Calendar when one event holds them and Calendar when more do, the capsule naming that event or how many (HOME-10), overdue tasks Team Hub's Tasks ?tab=tasks, posts awaiting acknowledgement its Announcements ?tab=ann), a name in the team's four parts that player's Game tab on Stats on the same Last 10 (?player=&tab=game) and Team stats Stats, the coach's Next row Nudge and the phone's Up next Nudge (HOME-2) Messages prefilled for who hasn't replied (never sent), a name in the coach's brief that player's peek (HOME-7) with Message, Player stats and CoachHelm, the coach's Latest rounds "Team stats" (HOME-8) Stats, a player's ask on Home (HOME-6) that task on Team Hub's Tasks (?tab=tasks&task=) and "See all in Team Hub" Team Hub, and CoachHelm in the player peek and the phone's round sheet that player's deep dive (/golf/dashboard/coachhelm?view=deep-dive&player=); a link to a screen not yet rebuilt for the viewer's role is not drawn. |
-| 20104 | — | `COACH_QUEUE_COUNTS_AS_ITS_SCREEN` | Coach Home's "Waiting on you" (under the head on desktop, in the phone's hero, and on the first run) counts each part with the read and rule of the screen that holds it, so the two show one number: pending join requests as the sidebar's Roster badge counts them, replies missing on this week's events that still take one as Team Hub's RSVPs count "no reply" (rsvpQueue), overdue tasks as Team Hub's Tasks (taskStatus, overdueTaskCount) and posts awaiting an acknowledgement as its Announcements (unackedPostCount). Only parts above zero are drawn, in that order; with nothing waiting the row is not drawn. Each part reads on its own: one that fails is null, logged and left out, never 0 (CH-2220). |
+| 20103 | — | `LINKS_OPEN_WHAT_THEY_NAME` | Every link out of Home opens the thing it names: Message team the team chat (?conversation=) or Messages when the chat did not load, Up next and a Today row that event in Calendar (?date=&event=), or a trip with no event of its own that trip on Team Hub's Travel (/golf/dashboard/team-hub?tab=travel&trip=), and Up next's "Nothing else this week" card the next event or trip it names, a week day Calendar's day view (?view=day&date=), New event, Plan, Add event and the quick event types the editor (?new=1, with &type=), a leaderboard row and a latest round's stats link that player's stats (?player=), My stats the player's own stats, Message coach the coach's thread (?user=), the first run's Invite players Roster with its invite sheet open (/golf/dashboard/roster?invite=1), each part of the coach's "Waiting on you" the screen that holds it (join requests Roster, events not accepted that event in Calendar when one event holds them and Calendar when more do, the capsule naming that event or how many (HOME-10), overdue tasks Team Hub's Tasks ?tab=tasks, posts awaiting acknowledgement its Announcements ?tab=ann), a name in the team's four parts that player's Game tab on Stats on the same Last 10 (?player=&tab=game) and Team stats Stats, the coach's Next row Nudge and the phone's Up next Nudge (HOME-2) Messages prefilled for who hasn't accepted (never sent), a name in the coach's brief that player's peek (HOME-7) with Message, Player stats and CoachHelm, the coach's Latest rounds "Team stats" (HOME-8) Stats, a player's ask on Home (HOME-6) that task on Team Hub's Tasks (?tab=tasks&task=) and "See all in Team Hub" Team Hub, and CoachHelm in the player peek and the phone's round sheet that player's deep dive (/golf/dashboard/coachhelm?view=deep-dive&player=); a link to a screen not yet rebuilt for the viewer's role is not drawn. |
+| 20104 | — | `COACH_QUEUE_COUNTS_AS_ITS_SCREEN` | Coach Home's "Waiting on you" (under the head on desktop, in the phone's hero, and on the first run) counts each part with the read and rule of the screen that holds it, so the two show one number: pending join requests as the sidebar's Roster badge counts them, players who haven't accepted this week's events that still take an answer as Team Hub counts them (rsvpQueue; the words say "not accepted", HOME-10), overdue tasks as Team Hub's Tasks (taskStatus, overdueTaskCount) and posts awaiting an acknowledgement as its Announcements (unackedPostCount). Only parts above zero are drawn, in that order; with nothing waiting the row is not drawn. Each part reads on its own: one that fails is null, logged and left out, never 0 (CH-2220). |
 | 20105 | — | `TEAM_PARTS_ON_THE_FORMS_LAST_10` | Coach Home's four parts (The team's game; under the team's form on desktop, after Team scoring on the phone) read the form's own Last 10 rounds of the active roster, hole-level only (Q-123): strokes gained per round in each part is Team Stats' own team figure (teamStrokesGained): the rounds of the players who have 3 rounds with strokes gained in that window, so a player's first round or two moves it neither here nor on Stats (no player at that floor: none), its change against the same players' previous ten (Q-112) coloured only when it clears its standard error, the part's plain stat (Fairways, Greens, Up and down, Putts) with the Tour's mark from the team's tour, and who gains and loses most from Team Stats' ranking (ties share a place and are named together; one ranked player, or everyone in one place, loses nothing). No other player's round reaches the figures. |
 
 From the shell (P001): 10101 CH-1904, 10102 SHELL_READY,
@@ -217,8 +220,8 @@ time zone) and the no-class days sheet (two dates and a name), both opened from
 the class line (P-10). They say what is wrong in a sentence before anything is
 sent, and the database refuses the same limits. Everything else on Home takes no
 input: its controls are links, the latest-round pager, the Scoring window (a
-choice of three), the N shortcut, and a player's reply (Going, Maybe, Can't) and
-Got it (NA-7, HOME-6), none of which can be invalid.
+choice of three), the N shortcut, and a player's Accept and Got it (NA-7,
+HOME-6), none of which can be invalid.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -353,7 +356,7 @@ benchmarks. It reads no roster, no teammate's rounds and no leaderboard, and the
 strokes gained and the parts of the game are set against D1, never against
 teammates. The team's week comes through the loader Coach Home uses, but a
 player's copy is given no names (20804): an agenda row reads at most a count
-("Green 2 · 2 players", "First tee 8:42 · 1 of 2 going"), and no teammate's name
+("Green 2 · 2 players", "First tee 8:42 · 1 of 2 accepted"), and no teammate's name
 or id is in what the page receives. Whether the policies on
 `golf_event_attendance` would hand a player the other players' replies was not
 checked; the screen never has a name to draw.
@@ -381,9 +384,9 @@ program has more than 50 coaches; that edge was not tested end to end.
 | 20801 | — | `ROLE_PICKS_THE_HOME` | /golf/dashboard hands a coach with the Clubhouse flag on Coach Home and a player with it on Player Home, and everyone else the existing GolfHelm dashboard; a session holding both profiles is treated as a coach, no session is sent to sign in, and a session with neither profile to sign up. |
 | 20802 | — | `TEAM_COMES_FROM_THE_SESSION` | The team Home reads is the coach's active team or the player's own active membership, taken from the session and never from the address; with no team nothing is read and the no-team page shows (CH-2307, CH-2313), and a player membership read that fails is the error page with Try again, never the no-team page. |
 | 20803 | — | `PLAYER_READS_ONLY_OWN_ROUNDS` | Player Home asks only for the signed-in player's own rounds (golf_rounds filtered to their player id) and their own player row, reads no roster or teammate's figures, and sets the player against D1 benchmarks, never against teammates; the asks in "From your coach" are the player's own, read through Team Hub's player functions for the signed-in player (HOME-6). |
-| 20804 | — | `PLAYER_WEEK_NAMES_NO_ONE` | A player's week never names another player: loadHomeWeek is given no names, so an event reads at most a count (Green 2 · 2 players, First tee 8:42 · 1 of 2 going), and no teammate's name or id is in what the page receives. |
+| 20804 | — | `PLAYER_WEEK_NAMES_NO_ONE` | A player's week never names another player: loadHomeWeek is given no names, so an event reads at most a count (Green 2 · 2 players, First tee 8:42 · 1 of 2 accepted), and no teammate's name or id is in what the page receives. |
 | 20805 | — | `MESSAGE_COACH_FINDS_THE_TEAMS_COACH` | Message coach opens Messages on ?user=<the coach's user id>: the coach who created the team (golf_teams.created_by is a golf_coaches.id) if they have an account, else a coach of the organisation who has one (the query sets no order, so which one is not fixed), else plain Messages; Messages itself opens the thread only for someone in the team directory (CH-7001, 70801). |
-| 20806 | — | `CONTROLS_STAY_WITH_THEIR_ROLE` | Home draws its own role's controls only: Player Home has no Message team, New event or N shortcut, no Plan, Add event or quick event types, no leaderboard and no link to another player's stats or thread, and Coach Home has no Message coach, New round or countdown; the reply tally and Nudge on Up next are the coach's (HOME-2). |
+| 20806 | — | `CONTROLS_STAY_WITH_THEIR_ROLE` | Home draws its own role's controls only: Player Home has no Message team, New event or N shortcut, no Plan, Add event or quick event types, no leaderboard and no link to another player's stats or thread, and Coach Home has no Message coach, New round or countdown; the "not accepted" line and Nudge on Up next are the coach's (HOME-2). |
 
 From the shell (P001): 10801 CLUBHOUSE_GATE, 10802 ROLE_SCOPED_NAV,
 10803 TEAM_SWITCH_IS_A_HEAD_COACHS, 10804 CH-1911.
@@ -392,10 +395,10 @@ From the shell (P001): 10801 CLUBHOUSE_GATE, 10802 ROLE_SCOPED_NAV,
 
 Status: N/A — a save from the class sheets closes the sheet with the success
 
-haptic and no toast (`useAction` with an empty `done`). A player's reply (Up
-next, NA-7, and "From your coach", HOME-6) takes the success haptic with the
-Hub's own words ("You're going to Pinehurst qualifier"), and Got it the success
-haptic with no toast: the row leaving is the confirmation. All three go through
+haptic and no toast (`useAction` with an empty `done`). A player's Accept (Up
+next, NA-7, and "From your coach", HOME-6) and Got it take the success haptic
+with no toast: the key reading Accepted, or the row leaving, is the
+confirmation. All three go through
 `useAction`, so they are the shell's 10901 and carry no Home ID of their own.
 
 The shell's 10901 (a change made through `useAction`) is triggered from Home
@@ -413,9 +416,9 @@ A section that loads in part is a failed read, told in category 06 (for example
 Status: DEFINED
 
 Removing a team no-class range from the no-class days sheet asks first. Nothing
-else on Home deletes, removes or discards anything: a player's reply can be
-changed on Team Hub, and Got it records an acknowledgement (HOME-6), so neither
-asks first.
+else on Home deletes, removes or discards anything: Accept records the existing
+`accepted` status (it can be changed on Team Hub) and Got it records an
+acknowledgement (HOME-6), so neither asks first.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -435,12 +438,12 @@ visit.
 
 Status: N/A — Home holds no Bridge ID of its own for it; the player's writes
 
-use the shell's pattern. A reply shows at once and goes back to the answer the
-server last took if refused (NA-7, CH-10001); a Got it or an answered ask in
-"From your coach" leaves its row at once through ListPresence and comes back if
-the server refuses, with the Hub's toast (HOME-6, CH-10002, CH-10001). Offline
-the write is refused before it starts (`useAction`, 10703). Tested in
-`up-next-reply.test` and `coach-asks-list.test`.
+use the shell's pattern. Accept reads Accepted at once and goes back to Accept
+if refused (NA-7, CH-10001); in "From your coach" an accepted event's row leaves
+through ListPresence once the page reads the answer back, and a Got it's row
+leaves at once and comes back if the write is refused or fails, with the Hub's
+toast (HOME-6, CH-10002). Offline the write is refused before it starts
+(`useAction`, 10703). Tested in `up-next-accept.test` and `coach-asks-list.test`.
 
 ## 14 — Retry / recovery
 
@@ -536,8 +539,8 @@ are tables, the round pager announces whose round it is and its position in one
 polite live region (HOME-9: "Sofia Alvarez, 70, 2 under par, Oakmont CC,
 Tuesday 1 December. Round 1 of 3."; the name on a coach's card only), the coach's
 pager faces are 44pt buttons named for the player, score and day (HOME-8), the
-brief's names are buttons that open a dialog (HOME-7), the replies capsule's
-link says how many events or which one (HOME-10), the phone's scorecard
+brief's names are buttons that open a dialog (HOME-7), the "not accepted"
+capsule's link says how many events or which one (HOME-10), the phone's scorecard
 scrolls as a named, focusable region, and axe finds nothing in any preview state
 at 1280 and 390 (`clubhouse:a11y`, not run for this pass). The player's
 countdown is a timer named "Starts in 1 day, 18 hours and 2 minutes" whose

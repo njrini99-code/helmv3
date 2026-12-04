@@ -4983,6 +4983,18 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/home/Brief.tsx",
+      "group": "screens",
+      "exports": [
+        "Brief"
+      ],
+      "styles": [
+        "src/clubhouse/styles/home.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/home/ClassHomeLine.tsx",
       "group": "screens",
       "exports": [
@@ -5002,6 +5014,7 @@
       "file": "src/clubhouse/screens/home/CoachAsks.tsx",
       "group": "screens",
       "exports": [
+        "ASKS_SHOWN",
         "CoachAsks",
         "MineBadge"
       ],
@@ -5062,7 +5075,9 @@
         "src/clubhouse/styles/messages-details.css",
         "src/clubhouse/styles/messages-inbox.css",
         "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
         "src/clubhouse/styles/tournaments-desk.css",
@@ -5495,6 +5510,7 @@
         "src/clubhouse/styles/messages-details.css",
         "src/clubhouse/styles/messages-inbox.css",
         "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/qualifiers.css",
         "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stats-redesign.css",
@@ -5670,6 +5686,33 @@
         "src/clubhouse/styles/stats.css",
         "src/clubhouse/styles/tournaments-desk.css",
         "src/clubhouse/styles/ui.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/screens/home/UpNextAccept.tsx",
+      "group": "screens",
+      "exports": [
+        "AcceptEvent"
+      ],
+      "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/home.css",
+        "src/clubhouse/styles/practice.css",
+        "src/clubhouse/styles/shell.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/screens/home/UpNextUnaccepted.tsx",
+      "group": "screens",
+      "exports": [
+        "UpNextUnaccepted"
+      ],
+      "styles": [
+        "src/clubhouse/styles/home.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -15010,6 +15053,7 @@
       "styles": [
         "src/clubhouse/styles/calendar.css",
         "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/home.css",
         "src/clubhouse/styles/messages.css",
         "src/clubhouse/styles/recruiting.css",
         "src/clubhouse/styles/rounds-track.css",
@@ -20009,6 +20053,7 @@
         "ch-h-queue__a",
         "ch-h-queue__fail",
         "ch-h-queue__k",
+        "ch-h-queue__sub",
         "ch-h-queue__v",
         "ch-h-rail",
         "ch-h-rail__item",
@@ -20034,8 +20079,13 @@
         "ch-hm",
         "ch-hm--coach",
         "ch-hm--player",
+        "ch-hm-accept",
+        "ch-hm-accept__row",
         "ch-hm-bell",
         "ch-hm-body",
+        "ch-hm-brief__who",
+        "ch-hm-briefpeek",
+        "ch-hm-briefpeek__helm",
         "ch-hm-card",
         "ch-hm-card__g",
         "ch-hm-card__r",
@@ -20093,9 +20143,13 @@
         "ch-hm-need",
         "ch-hm-need__a",
         "ch-hm-next",
+        "ch-hm-next__counts",
         "ch-hm-next__f",
         "ch-hm-next__k",
+        "ch-hm-next__nudge",
+        "ch-hm-next__open",
         "ch-hm-next__rsvp",
+        "ch-hm-next__tf",
         "ch-hm-next__type",
         "ch-hm-next__when",
         "ch-hm-nextrow",
@@ -20113,6 +20167,7 @@
         "ch-hm-queue__fail",
         "ch-hm-queue__k",
         "ch-hm-queue__sep",
+        "ch-hm-queue__sub",
         "ch-hm-queue__v",
         "ch-hm-rail",
         "ch-hm-rd",
@@ -20165,6 +20220,14 @@
         "ch-notice",
         "ch-num",
         "ch-ph-acts",
+        "ch-ph-ask",
+        "ch-ph-ask__accept",
+        "ch-ph-ask__go",
+        "ch-ph-ask__tx",
+        "ch-ph-asklist",
+        "ch-ph-asklist__all",
+        "ch-ph-asklist__k",
+        "ch-ph-asklist__list",
         "ch-ph-asks",
         "ch-ph-asks__dot",
         "ch-ph-asks__k",
@@ -20174,6 +20237,8 @@
         "ch-ph-bench__k",
         "ch-ph-bench__t",
         "ch-ph-card",
+        "ch-ph-card__also",
+        "ch-ph-card__also-a",
         "ch-ph-card__more",
         "ch-ph-chart",
         "ch-ph-chart__ann",
@@ -20189,6 +20254,8 @@
         "ch-ph-chart__val",
         "ch-ph-desk",
         "ch-ph-desk__side",
+        "ch-ph-faces",
+        "ch-ph-faces__k",
         "ch-ph-figs",
         "ch-ph-figs__m",
         "ch-ph-game",
@@ -20236,6 +20303,7 @@
         "ch-sheet",
         "ch-skel",
         "ch-span",
+        "ch-swap",
         "ch-was",
         "ch-well-soft",
         "ch-wks__d"

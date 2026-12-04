@@ -123,8 +123,8 @@ export interface ChPlayerAsks {
 
 /** One thing the coach asked of the player (HOME-6), with what its row says and does. */
 export type ChAskItem =
-  /** An event to reply to; `when` on the team's clock ("Fri · 8:42 AM", "Sat · all day"). */
-  | { kind: 'reply'; id: string; title: string; when: string }
+  /** An event to accept; `when` on the team's clock ("Fri · 8:42 AM", "Sat · all day"). */
+  | { kind: 'event'; id: string; title: string; when: string }
   /** A post that asks to be acknowledged; `body`, its first line. */
   | { kind: 'ack'; id: string; title: string; body: string | null }
   /** An open task due within ASK_TASK_DAYS or overdue; `due` is YYYY-MM-DD. */
@@ -366,7 +366,7 @@ export async function loadPlayerAsks(supabase: Client, input: { teamId: string; 
   const titleOf = new Map(parsed.rows.map((e) => [e.event_id, e.title]));
   const replies: ChAskItem[] = [...open]
     .sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time))
-    .map((e) => ({ kind: 'reply', id: e.id, title: titleOf.get(e.id) ?? 'Team event', when: askWhen(e.start_time, !!e.all_day, tz) }));
+    .map((e) => ({ kind: 'event', id: e.id, title: titleOf.get(e.id) ?? 'Team event', when: askWhen(e.start_time, !!e.all_day, tz) }));
   const posts: ChAskItem[] = toAck
     .filter((a) => typeof a.id === 'string')
     .sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')))

@@ -18,13 +18,13 @@ import { useChClockText } from '../../lib/use-clock';
 import { weekdayMonthDay } from '../../lib/dates';
 import { normalise, useAction, type ActionCopy, type ActionResult, type ServerResult } from '../../lib/use-action';
 import { RefreshNotice } from '../../ui/RefreshNotice';
-import { UpNextReply, type ChReplyWrite } from './UpNextReply';
+import { AcceptEvent, type ChAcceptWrite } from './UpNextAccept';
 
-/** "2 replies · 1 to acknowledge · 1 task due": only the parts that aren't zero. */
+/** "2 to accept · 1 to acknowledge · 1 task due": only the parts that aren't zero (owner: accept or acknowledge, never "reply"). */
 export function asksParts(asks: ChPlayerAsks | null | undefined): string[] {
   if (!asks) return [];
   return [
-    asks.rsvps ? `${plural(asks.rsvps, 'reply', 'replies')}` : null,
+    asks.rsvps ? `${asks.rsvps} to accept` : null,
     asks.acks ? `${asks.acks} to acknowledge` : null,
     asks.tasksDue ? `${plural(asks.tasksDue, 'task')} due` : null,
   ].filter((p): p is string => !!p);
@@ -47,7 +47,7 @@ export function CoachAsks({
   asks: ChPlayerAsks | null | undefined;
   error?: boolean;
   covered?: boolean;
-  /** HOME-6: the event Up next already asks the player to reply to (NA-7): not listed twice. */
+  /** HOME-6: the event Up next already asks the player to accept (NA-7): not listed twice. */
   upNext?: string | null;
   /** The team's date (YYYY-MM-DD), so a task due before it reads overdue. */
   today?: string | null;
@@ -57,7 +57,7 @@ export function CoachAsks({
   const parts = asksParts(asks);
   const hub = rebuiltHref('/golf/dashboard/team-hub', 'player');
   if (!hub) return null;
-  if (error) return <RefreshNotice code="CH-2225" title="What your coach is waiting on didn’t load" body="Your replies and tasks are safe. Try again." covered={covered} />;
+  if (error) return <RefreshNotice code="CH-2225" title="What your coach is waiting on didn’t load" body="Your events, posts and tasks are safe. Try again." covered={covered} />;
   if (!parts.length) return null;
   // HOME-6: with the asks themselves loaded, the player answers them here.
   if (asks?.items) return <AskList asks={asks} items={asks.items} hub={hub} upNext={upNext} today={today} writes={writes} />;
@@ -84,16 +84,16 @@ export function CoachAsks({
   );
 }
 
-/** The player's own reply on Up next (`ChHomeEvent.mine`): a positive "You're going", a warning "Reply needed". */
+/** The player's own answer on Up next (`ChHomeEvent.mine`): a positive "Accepted", a warning "To accept" (owner, 3 Dec 2026). */
 export function MineBadge({ mine }: { mine: 'going' | 'needed' | null | undefined }) {
-  if (mine === 'going') return <Badge tone="positive">You’re going</Badge>;
-  if (mine === 'needed') return <Badge tone="warning">Reply needed</Badge>;
+  if (mine === 'going') return <Badge tone="positive">Accepted</Badge>;
+  if (mine === 'needed') return <Badge tone="warning">To accept</Badge>;
   return null;
 }
 
 /** HOME-6: Home's writes for the asks, the ones Team Hub makes (one write path per behaviour). */
 export interface ChAskWrites {
-  reply?: ChReplyWrite;
+  accept?: ChAcceptWrite;
   acknowledge?: (announcementId: string) => Promise<ServerResult>;
 }
 
@@ -109,8 +109,8 @@ function quietBusy(result: ActionResult, copy: ActionCopy): ActionCopy {
 
 const keyOf = (x: ChAskItem) => `${x.kind}:${x.id}`;
 
-/** What NA-7's reply control reads of an event: its id and title. */
-const asEvent = (x: Extract<ChAskItem, { kind: 'reply' }>): ChHomeEvent => ({
+/** What NA-7's Accept key reads of an event: its id and title. */
+const asEvent = (x: Extract<ChAskItem, { kind: 'event' }>): ChHomeEvent => ({
   id: x.id,
   title: x.title,
   type: 'other',
@@ -134,11 +134,13 @@ export function taskLine(due: string, today: string | null): string {
 
 /**
  * HOME-6 (owner pick A, 3 Dec 2026; the owner approved Home's first writes on the permanent Player Home): "From your coach"
- * lists up to three of the asks, each with its one action, in the row's place and look. A reply takes NA-7's control
- * (Going, Maybe, Can't; respondToEvent, the one RSVP path), a post Got it (acknowledgeAnnouncement), a task Open (its row
- * on Team Hub). An answer shows at once: a done row leaves through ListPresence, and comes back if the server refuses,
- * with the failure toast (CH-10001, CH-10002); offline the write is refused before it starts (useAction, 10703). The
- * event Up next already asks about is not listed twice. More than three: "See all in Team Hub".
+ * lists up to three of the asks, each with its one action, in the row's place and look (owner, the same day: "just put
+ * accept or acknowledge"). An event takes NA-7's Accept key (AcceptEvent: the existing `accepted` status through
+ * respondToEvent), which reads Accepted at once and the row leaves once the page has read the answer back; a post takes
+ * Got it (acknowledgeAnnouncement), whose row leaves at once; a task takes Open (its row on Team Hub). A refused write
+ * puts it back, with the failure toast (CH-10001, CH-10002); offline the write is refused before it starts (useAction,
+ * 10703). Rows leave through ListPresence. The event Up next already asks about is not listed twice. More than three:
+ * "See all in Team Hub".
  */
 function AskList({ asks, items, hub, upNext, today, writes }: { asks: ChPlayerAsks; items: ChAskItem[]; hub: string; upNext: string | null; today: string | null; writes?: ChAskWrites }) {
   const router = useRouter();
@@ -169,7 +171,7 @@ function AskList({ asks, items, hub, upNext, today, writes }: { asks: ChPlayerAs
     (x) => ({ done: '', failed: `Couldn’t acknowledge “${x.title}”`, code: 'CH-10002' }),
     quietBusy,
   );
-  const listed = items.filter((x) => !(x.kind === 'reply' && x.id === upNext));
+  const listed = items.filter((x) => !(x.kind === 'event' && x.id === upNext));
   const shown = listed.filter((x) => !done.has(keyOf(x))).slice(0, ASKS_SHOWN);
   // Every ask the counts hold, less the one Up next carries and the ones answered here (until the page reads again, when
   // the counts already leave them out and so do the items).
@@ -184,7 +186,7 @@ function AskList({ asks, items, hub, upNext, today, writes }: { asks: ChPlayerAs
       <ul className="ch-ph-asklist__list">
         <ListPresence>
           {shown.map((x) => (
-            <AskRow key={keyOf(x)} x={x} today={today} writes={writes} onAck={() => void ack.run(x as Extract<ChAskItem, { kind: 'ack' }>)} onReplied={() => finish(keyOf(x), true)} />
+            <AskRow key={keyOf(x)} x={x} today={today} writes={writes} onAck={() => void ack.run(x as Extract<ChAskItem, { kind: 'ack' }>)} />
           ))}
         </ListPresence>
       </ul>
@@ -199,18 +201,19 @@ function AskList({ asks, items, hub, upNext, today, writes }: { asks: ChPlayerAs
   );
 }
 
-function AskRow({ x, today, writes, onAck, onReplied }: { x: ChAskItem; today: string | null; writes?: ChAskWrites; onAck: () => void; onReplied: () => void }) {
+function AskRow({ x, today, writes, onAck }: { x: ChAskItem; today: string | null; writes?: ChAskWrites; onAck: () => void }) {
   const t = useChClockText();
   const task = x.kind === 'task' ? rebuiltHref(`/golf/dashboard/team-hub?tab=tasks&task=${encodeURIComponent(x.id)}`, 'player') : null;
   return (
     <PresenceRow as="li" className={`ch-ph-ask is-${x.kind}`}>
       <span className="ch-ph-ask__tx">
         <b>{x.title}</b>
-        <span className="ch-num">{x.kind === 'reply' ? `Reply · ${t(x.when)}` : x.kind === 'ack' ? (x.body ?? 'Asks you to acknowledge it') : taskLine(x.due, today)}</span>
+        <span className="ch-num">{x.kind === 'event' ? t(x.when) : x.kind === 'ack' ? (x.body ?? 'Asks you to acknowledge it') : taskLine(x.due, today)}</span>
       </span>
-      {x.kind === 'reply' ? (
-        <span className="ch-ph-ask__reply">
-          <UpNextReply e={asEvent(x)} write={writes?.reply} onAnswered={onReplied} />
+      {x.kind === 'event' ? (
+        <span className="ch-ph-ask__accept">
+          {/* Accepted stays on the row until the page reads the answer back and the row leaves (ListPresence). */}
+          <AcceptEvent e={asEvent(x)} write={writes?.accept} />
         </span>
       ) : x.kind === 'ack' ? (
         <Button data-ctl="CTL-P002-086" size="sm" variant="secondary" onClick={onAck} className="ch-ph-ask__go">

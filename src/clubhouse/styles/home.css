@@ -6303,11 +6303,11 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   }
 }
 
-/* NA-7 (owner pick, 3 Dec 2026): the player replies from Up next (UpNextReply.tsx). While the reply is due the card is a
-   box, not a link: its title link stretches over the whole card (the ::before, so a tap anywhere still opens the event),
-   and the reply row sits above that. A press on the card deepens its green, as the link card's does (CH-1606). Every
-   Up next is on dark green (the hero's feature card), so the row is a recessed on-dark well with a raised on-dark plate
-   for the chosen answer, the Hub's segmented reply in the card's own material. */
+/* NA-7 (owner pick, 3 Dec 2026, narrowed to one Accept): the player accepts Up next from Home (UpNextAccept.tsx). While
+   that is due the card is a box, not a link: its title link stretches over the whole card (the ::before, so a tap
+   anywhere still opens the event), and the key sits above that. A press on the card deepens its green, as the link
+   card's does (CH-1606). Every Up next is on dark green (the hero's feature card), so Accept is a raised on-dark control,
+   44pt tall, and Accepted is the same place in quiet ink with a tick. */
 .ch-hm-next.is-asking {
   position: relative;
   isolation: isolate;
@@ -6344,111 +6344,63 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   outline: 2px solid var(--ch-border-focus);
   outline-offset: 2px;
 }
-.ch-hm-reply__row {
+.ch-hm-accept__row {
   position: relative;
   z-index: 2;
-  margin-top: 8px;
-}
-.ch-hm-reply {
   display: flex;
-  gap: 2px;
-  padding: 4px;
-  border-radius: var(--ch-radius-md);
-  background: var(--ch-on-dark-well-bg);
-  box-shadow: var(--ch-on-dark-well-shadow);
+  margin-top: var(--ch-space-2);
 }
-.ch-hm-reply button {
-  position: relative;
-  isolation: isolate;
-  flex: 1;
+.ch-hm-accept {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ch-space-2);
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 var(--ch-space-5);
   border: 0;
-  border-radius: var(--ch-radius-sm);
-  background: none;
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-on-dark-control-bg);
+  box-shadow: var(--ch-on-dark-control-shadow);
   font: var(--ch-type-callout);
-  color: var(--ch-feature-ink-2);
+  color: var(--ch-feature-ink);
   cursor: pointer;
   touch-action: manipulation;
 }
-.ch-hm-reply button[aria-checked='true'] {
-  color: var(--ch-feature-ink);
+.ch-hm-accept[data-ch-pressed] {
+  box-shadow: var(--ch-on-dark-control-press-shadow);
 }
-.ch-hm-reply button:disabled {
+.ch-hm-accept:disabled {
   cursor: wait;
 }
-.ch-hm-reply button:focus-visible {
+.ch-hm-accept:focus-visible {
   outline: 2px solid var(--ch-border-focus);
   outline-offset: 2px;
 }
-.ch-hm-reply__plate {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--ch-on-dark-control-bg);
-  box-shadow: var(--ch-on-dark-control-shadow);
-  pointer-events: none;
+.ch-hm-accept.is-done {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ch-feature-ink-2);
+  cursor: default;
 }
 
-/* HOME-2 (owner pick B, 3 Dec 2026): the coach's Up next says where the replies stand (UpNextReplies.tsx). Under the
-   card's rule, a three-part bar (going, can't, no reply; maybe only when someone said it) on the feature track, its
-   counts in words, and the Nudge. The card is the NA-7 box with a stretched title link: the bar and the words sit under
-   that link, so a tap on them still opens the event, and only the Nudge is lifted over it as its own tap. */
-.ch-hm-next__tally {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 8px;
-  padding-top: 12px;
-  border-top: var(--ch-hairline-w) solid var(--ch-stage-rule);
-}
-.ch-hm-next__bar {
-  display: flex;
-  gap: 2px;
-  height: 6px;
-  overflow: hidden;
-  border-radius: var(--ch-radius-full);
-  background: var(--ch-feature-track);
-}
-.ch-hm-next__bar > i {
-  flex-basis: 0;
-  min-width: 6px;
-}
-.ch-hm-next__bar > .is-going {
-  background: var(--ch-feature-gain-fill);
-}
-.ch-hm-next__bar > .is-maybe {
-  background: var(--ch-feature-flat);
-}
-.ch-hm-next__bar > .is-declined {
-  background: var(--ch-feature-loss-fill);
-}
-/* No reply is the track itself: the part still open. */
-.ch-hm-next__bar > .is-awaiting {
-  background: none;
-}
+/* HOME-2 (owner pick B, 3 Dec 2026, kept light the same day): the coach's Up next says how many haven't accepted, in
+   words, with a Nudge (UpNextUnaccepted.tsx), under the card's rule. The card is the NA-7 box with a stretched title
+   link: the words sit under that link, so a tap on them still opens the event; only the Nudge is lifted over it. */
 .ch-hm-next__tf {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--ch-space-3);
+  margin-top: var(--ch-space-2);
+  padding-top: var(--ch-space-3);
+  border-top: var(--ch-hairline-w) solid var(--ch-stage-rule);
 }
 .ch-hm-next__counts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
   min-width: 0;
   font: var(--ch-type-footnote);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: rgb(244 241 232 / 0.72);
-}
-.ch-hm-next__counts > span {
-  white-space: nowrap;
-}
-.ch-hm-next__counts b {
-  font-weight: 600;
-  color: var(--ch-on-fill-100);
 }
 .ch-hm-next__nudge {
   position: relative;
@@ -6459,7 +6411,7 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   gap: 6px;
   min-height: 44px;
   margin-left: auto;
-  padding: 0 14px;
+  padding: 0 var(--ch-space-4);
   border-radius: var(--ch-radius-full);
   background: var(--ch-on-dark-control-bg);
   box-shadow: var(--ch-on-dark-control-shadow);
@@ -6614,7 +6566,7 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
 }
 .ch-root .ch-ph-asklist__k {
   margin: 0;
-  padding-top: 10px;
+  padding-top: var(--ch-space-3);
   font: var(--ch-type-footnote);
   font-weight: 600;
   color: var(--ch-text-primary);
@@ -6630,7 +6582,7 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   align-items: center;
   gap: 8px 12px;
   min-height: 56px;
-  padding: 10px 0;
+  padding: var(--ch-space-3) 0;
 }
 .ch-ph-ask + .ch-ph-ask {
   border-top: var(--ch-hairline-w) solid var(--ch-ledger-rule);
@@ -6657,28 +6609,25 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
 .ch-ph-ask__go {
   flex: none;
 }
-/* A reply takes NA-7's control on a line of its own, in the Hub's light segmented material (this well is not the green
-   card the control was drawn for). */
-.ch-ph-ask__reply {
-  flex: 1 0 100%;
+/* An event takes NA-7's Accept key (drawn for the green card) at the row's end, as Got it and Open sit, in the well's
+   light material (the green fill a primary key wears on a light surface). */
+.ch-ph-ask__accept {
+  flex: none;
 }
-.ch-ph-ask__reply .ch-hm-reply__row {
+.ch-ph-ask__accept .ch-hm-accept__row {
   margin-top: 0;
 }
-.ch-ph-ask__reply .ch-hm-reply {
-  background: var(--ch-bg-inset);
-  box-shadow: var(--ch-well-shadow);
-}
-.ch-ph-ask__reply .ch-hm-reply button {
-  color: var(--ch-text-secondary);
-}
-.ch-ph-ask__reply .ch-hm-reply button[aria-checked='true'] {
-  font-weight: 600;
-  color: var(--ch-on-fill-100);
-}
-.ch-ph-ask__reply .ch-hm-reply__plate {
+.ch-ph-ask__accept .ch-hm-accept {
+  padding: 0 var(--ch-space-4);
   background: var(--ch-green-fill-700);
   box-shadow: var(--ch-drop-green-1);
+  color: var(--ch-on-fill-100);
+}
+.ch-ph-ask__accept .ch-hm-accept.is-done {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ch-green-600);
 }
 .ch-ph-asklist__all {
   display: flex;

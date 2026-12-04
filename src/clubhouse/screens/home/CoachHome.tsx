@@ -172,7 +172,7 @@ function HomeFirstRun({ data, phone, now }: { data: ChCoachHome; phone: boolean;
   // Opens Roster's invite sheet, not only the page (Roster reads `?invite=1` once).
   const roster = rebuiltHref('/golf/dashboard/roster?invite=1');
   const events = data.week.days.some((d) => d.eventCount > 0);
-  const brief = events ? 'Add your players and this week fills in with who’s going.' : 'Set up your team and your first week shows here.';
+  const brief = events ? 'Add your players and this week fills in with who’s accepted.' : 'Set up your team and your first week shows here.';
   const setup = (
     <section className="ch-hm-setup" aria-labelledby="ch-hm-setup-t" data-ch-code="CH-2308">
       <h2 id="ch-hm-setup-t">Get your team set up</h2>

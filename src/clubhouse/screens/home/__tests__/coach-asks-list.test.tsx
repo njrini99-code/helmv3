@@ -19,15 +19,15 @@ import { ToastProvider } from '../../../ui/Toast';
 import { CoachAsks, taskLine, type ChAskWrites } from '../CoachAsks';
 
 /**
- * HOME-6 (owner pick A, 3 Dec 2026): a player answers their coach's asks on Home: a reply (NA-7's Going, Maybe, Can't),
- * a post's Got it, a task's Open. Up to three rows; an answered row leaves, and comes back if the server refuses; the
+ * HOME-6 (owner pick A, 3 Dec 2026; narrowed the same day to "accept or acknowledge"): a player answers their coach's
+ * asks on Home: an event's Accept (NA-7's key), a post's Got it, a task's Open. Up to three rows; an answered row leaves, and comes back if the server refuses; the
  * event Up next already asks about is not listed twice; more than three: See all in Team Hub. Nothing asked: no section.
  */
-const reply = (id: string, title = id): ChAskItem => ({ kind: 'reply', id, title, when: 'Fri · 7:00 PM' });
+const event = (id: string, title = id): ChAskItem => ({ kind: 'event', id, title, when: 'Fri · 7:00 PM' });
 const ack = (id: string, title = id): ChAskItem => ({ kind: 'ack', id, title, body: 'Bus leaves at 7' });
 const task = (id: string, due = '2026-12-05'): ChAskItem => ({ kind: 'task', id, title: `Task ${id}`, due });
 const asks = (items: ChAskItem[], counts: Partial<ChPlayerAsks> = {}): ChPlayerAsks => ({
-  rsvps: items.filter((x) => x.kind === 'reply').length,
+  rsvps: items.filter((x) => x.kind === 'event').length,
   acks: items.filter((x) => x.kind === 'ack').length,
   tasksDue: items.filter((x) => x.kind === 'task').length,
   items,
@@ -49,9 +49,12 @@ afterEach(cleanup);
 
 describe('From your coach, answered on Home (HOME-6)', () => {
   it('lists up to three asks, each with its one action, and See all when there are more', () => {
-    const { container } = mount(asks([reply('Qualifier'), ack('Pairings'), task('t1'), task('t2')]));
+    const { container } = mount(asks([event('Qualifier'), ack('Pairings'), task('t1'), task('t2')]));
     expect(rows(container)).toEqual(['Qualifier', 'Pairings', 'Task t1']);
-    expect(screen.getByRole('radiogroup', { name: 'Your reply for Qualifier' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Accept\s*Qualifier$/ })).toBeTruthy();
+    // Never Going, Maybe or Can't, and no reply wording (owner, 3 Dec 2026).
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/reply|RSVP/i);
     expect(screen.getByRole('button', { name: 'Got it' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Open Task t1' }).getAttribute('href')).toContain('tab=tasks&task=t1');
     expect(screen.getByRole('link', { name: /See all in Team Hub/ })).toBeTruthy();
@@ -71,9 +74,9 @@ describe('From your coach, answered on Home (HOME-6)', () => {
   });
 
   it('the event Up next already asks about is not listed twice', () => {
-    const { container } = mount(asks([reply('dinner', 'Team dinner'), ack('Pairings')]), { upNext: 'dinner' });
+    const { container } = mount(asks([event('dinner', 'Team dinner'), ack('Pairings')]), { upNext: 'dinner' });
     expect(rows(container)).toEqual(['Pairings']);
-    expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Accept/ })).toBeNull();
   });
 
   it('Got it hides the row at once on the acknowledge write, then reads the page again', async () => {
@@ -107,12 +110,25 @@ describe('From your coach, answered on Home (HOME-6)', () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
-  it('a reply goes through NA-7’s control on the Hub’s write; once the server takes it, the row leaves', async () => {
-    const write = vi.fn(async () => ({ success: true }));
-    const { container } = mount(asks([reply('q1', 'Qualifier'), ack('a1', 'Pairings')]), { writes: { reply: write } });
-    await act(async () => fireEvent.click(screen.getByRole('radio', { name: 'Going' })));
-    expect(write).toHaveBeenCalledWith('q1', 'accepted');
-    expect(rows(container)).toEqual(['Pairings']);
+  it('an event takes NA-7’s Accept on the Hub’s write: Accepted at once, and the page reads the answer back', async () => {
+    let settle!: (v: { success: boolean }) => void;
+    const write = vi.fn(() => new Promise<{ success: boolean }>((r) => (settle = r)));
+    const { container } = mount(asks([event('q1', 'Qualifier'), ack('a1', 'Pairings')]), { writes: { accept: write } });
+    fireEvent.click(screen.getByRole('button', { name: /^Accept\s*Qualifier$/ }));
+    expect(write).toHaveBeenCalledWith('q1');
+    expect(screen.getByRole('status').textContent).toBe('Accepted');
+    await act(async () => settle({ success: true }));
+    // The row keeps Accepted until the refreshed page no longer lists it.
+    expect(rows(container)).toEqual(['Qualifier', 'Pairings']);
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('a refused Accept goes back to Accept and says so (CH-10001)', async () => {
+    const write = vi.fn(async () => ({ success: false, error: 'nope' }));
+    mount(asks([event('q1', 'Qualifier')]), { writes: { accept: write } });
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /^Accept\s*Qualifier$/ })));
+    expect(screen.getByRole('button', { name: /^Accept\s*Qualifier$/ })).toBeTruthy();
+    expect(await screen.findByText(/Couldn’t accept Qualifier/)).toBeTruthy();
   });
 
   it('a task reads due or overdue on the team’s date', () => {

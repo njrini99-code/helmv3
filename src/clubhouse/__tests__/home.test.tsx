@@ -499,7 +499,7 @@ describe('Home · first run (v2 page empty state, D-71)', () => {
     expect(screen.getByRole('list', { name: 'Days this week' })).toBeTruthy();
     expect(code('CH-2308')).not.toBeNull();
     expect(screen.queryByText('Nothing on the calendar today')).toBeNull();
-    expect(screen.getByText('Add your players and this week fills in with who’s going.')).toBeTruthy();
+    expect(screen.getByText('Add your players and this week fills in with who’s accepted.')).toBeTruthy();
   });
 
   it('a failed read is never taken for a first run', () => {
@@ -1092,7 +1092,7 @@ describe('Home · the phone, the page’s own contracts', () => {
   it('22301 a phone section that crashes is reported under its own surface; opening Up next leaves a breadcrumb', async () => {
     const user = userEvent.setup();
     const view = wrap(<CoachHome data={PREVIEW_HOME} now={PREVIEW_HOME_NOW} />);
-    await user.click(document.querySelector('.ch-hm-hero a.ch-hm-next')!);
+    await user.click(document.querySelector('.ch-hm-hero a.ch-hm-next, .ch-hm-hero a.ch-hm-next__open')!);
     expect(chTrail).toHaveBeenCalledWith('home open next event');
     view.unmount();
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -1182,7 +1182,7 @@ describe('Home · the team’s game and what’s waiting on the coach (spec B)',
     ]);
     expect(links.map((a) => [a.getAttribute('aria-label'), a.getAttribute('href')])).toEqual([
       ['1 join request, Review', '/golf/dashboard/roster?tab=requests'],
-      ['3 replies missing, See who', '/golf/dashboard/calendar'],
+      ['3 not accepted, See who', '/golf/dashboard/calendar'],
       ['2 tasks overdue, Review', '/golf/dashboard/team-hub?tab=tasks'],
       ['1 post awaiting acknowledgement, See who', '/golf/dashboard/team-hub?tab=ann'],
     ]);

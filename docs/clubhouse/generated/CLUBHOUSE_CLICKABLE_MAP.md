@@ -157,9 +157,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 ### `src/clubhouse/screens/home/CoachAsks.tsx`
 
 - CTL-P002-002 65 `Link` "From your coach {map}" (link, href)
-- CTL-P002-085 192 `Link` "See all in Team Hub" (link, href)
-- CTL-P002-086 216 `Button` "Got it" (button, onClick)
-- CTL-P002-087 220 `Button` "Open {title}" (button, href)
+- CTL-P002-085 194 `Link` "See all in Team Hub" (link, href)
+- CTL-P002-086 219 `Button` "Got it" (button, onClick)
+- CTL-P002-087 223 `Button` "Open {title}" (button, href)
 
 ### `src/clubhouse/screens/home/CoachHome.tsx`
 
@@ -173,8 +173,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/CoachQueue.tsx`
 
-- CTL-P002-007 83 `Link` "{{text}, {sub}|undefined}" (link, href)
-- CTL-P002-008 128 `Link` "{text}, {VERB}" (link, href)
+- CTL-P002-007 84 `Link` "{{text}, {sub}|undefined}" (link, href)
+- CTL-P002-008 129 `Link` "{text}, {VERB}" (link, href)
 
 ### `src/clubhouse/screens/home/DayCard.tsx`
 
@@ -290,19 +290,19 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P002-077 56 `Link` "{title}" (link, onClick, href)
 - CTL-P002-073 100 `Link` "{body}{children}" (link, onClick, href)
 
-### `src/clubhouse/screens/home/UpNextReplies.tsx`
+### `src/clubhouse/screens/home/UpNextAccept.tsx`
 
-- CTL-P002-079 55 `Link` "{aria}" (link, onClick, href)
+- CTL-P002-078 69 `button` "Accept {title}" (button, onClick)
 
-### `src/clubhouse/screens/home/UpNextReply.tsx`
+### `src/clubhouse/screens/home/UpNextUnaccepted.tsx`
 
-- CTL-P002-078 83 `button` "{label}" (button, onClick)
+- CTL-P002-079 39 `Link` "{aria}" (link, onClick, href)
 
 ### `src/clubhouse/screens/home/Week.tsx`
 
-- CTL-P002-074 107 `AgendaRow` "(no label)" (href)
-- CTL-P002-075 131 `Link` "{title}" (link, href)
-- CTL-P002-076 148 `Button` "{aria}" (button, href)
+- CTL-P002-074 108 `AgendaRow` "(no label)" (href)
+- CTL-P002-075 132 `Link` "{title}" (link, href)
+- CTL-P002-076 149 `Button` "{aria}" (button, href)
 
 ## P003 Roster
 

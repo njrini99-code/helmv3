@@ -160,10 +160,6 @@ export interface ChHomeEvent {
    * doesn't ask for replies (`requires_rsvp` off, the default).
    */
   going: number | null;
-  /** Coach only (HOME-2): invitees who said they can't come, on the same terms as `going`; null when it isn't drawn. */
-  declined?: number | null;
-  /** Coach only (HOME-2): invitees who said maybe, on the same terms as `going`; null when it isn't drawn. */
-  maybe?: number | null;
   /**
    * Invitees who haven't replied (golf_players id and name), for the coach's Nudge; null when replies didn't load. `label`:
    * how Home says them, the first name with the last initial where two on the roster share it (HOME-12).
@@ -907,9 +903,6 @@ export async function loadHomeWeek(
   const invited = new Map<string, string[]>();
   const accepted = new Map<string, number>();
   const unanswered = new Map<string, string[]>();
-  // HOME-2: who said they can't, and who said maybe, so the coach's Up next tells "can't" apart from "hasn't replied".
-  const declined = new Map<string, number>();
-  const maybe = new Map<string, number>();
   /** Rows the coach's invitation wrote (`notified_at`): none means the event is open to the whole team. */
   const coachInvited = new Map<string, number>();
   let attendanceError = false;
@@ -946,8 +939,6 @@ export async function loadHomeWeek(
         invited.set(a.event_id, [...(invited.get(a.event_id) ?? []), a.player_id]);
         if (rsvpOf(a.status) === 'accepted') accepted.set(a.event_id, (accepted.get(a.event_id) ?? 0) + 1);
         if (rsvpOf(a.status) === 'pending') unanswered.set(a.event_id, [...(unanswered.get(a.event_id) ?? []), a.player_id]);
-        if (rsvpOf(a.status) === 'declined') declined.set(a.event_id, (declined.get(a.event_id) ?? 0) + 1);
-        if (rsvpOf(a.status) === 'maybe') maybe.set(a.event_id, (maybe.get(a.event_id) ?? 0) + 1);
       }
     }
   }
@@ -1068,7 +1059,6 @@ export async function loadHomeWeek(
       // identities cannot turn "3 of 4" actual replies into "3 of 2 going".
       going: asks && ids && invitees?.length === ids.length ? (accepted.get(e.id) ?? 0) : null,
       // On the same terms as `going`, so the three parts of the coach's reply bar add up to the names it draws (HOME-2).
-      ...(input.viewer !== 'player' ? { declined: asks && ids && invitees?.length === ids.length ? (declined.get(e.id) ?? 0) : null, maybe: asks && ids && invitees?.length === ids.length ? (maybe.get(e.id) ?? 0) : null } : {}),
       awaiting: asks && ids ? (unanswered.get(e.id) ?? []).flatMap((id) => (names.has(id) ? [{ id, name: names.get(id)!, label: said.get(id) }] : [])) : null,
       inviteeIds: ids,
       invitedCount,

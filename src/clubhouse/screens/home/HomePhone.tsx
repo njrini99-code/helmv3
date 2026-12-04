@@ -36,7 +36,7 @@ import { SinceYouLooked } from './DayCard';
 import { Countdown } from './Countdown';
 import { countdownTo, eventEnd, liveNext } from './event-links';
 import { useHomeNextEnded } from './use-day-rollover';
-import { upNextTally } from './UpNextReplies';
+import { upNextUnaccepted } from './UpNextUnaccepted';
 import { HomeActions } from './HomeActions';
 import { CoachLatest } from './CoachLatest';
 import { TeamScoring, TeamScoringFailed } from './TeamScoring';
@@ -79,7 +79,7 @@ export function HomePhone({ data, now: frozen, live }: { data: ChCoachHome; now?
   useHomeNextEnded(ask ? (next?.id ?? null) : null, frozen !== undefined);
   const until = next ? countdownTo(next) : null;
   // HOME-2: where the replies stand, and the Nudge, while the event takes a reply and someone hasn't given one.
-  const tally = next ? upNextTally(next, data.clock?.day ?? data.week.days.find((d) => d.isToday)?.date ?? null) : null;
+  const unaccepted = next ? upNextUnaccepted(next, data.clock?.day ?? data.week.days.find((d) => d.isToday)?.date ?? null) : null;
   // A malformed read is CoachLatest's to contain (CH-2206); what changed since you looked reads no rounds from it.
   const rounds = (data.latestRounds.error ? null : data.latestRounds.rounds) ?? [];
   // HOME-8: the week's rounds past the ones Latest rounds pages through, on This week's own count (HOME-P-14).
@@ -104,7 +104,7 @@ export function HomePhone({ data, now: frozen, live }: { data: ChCoachHome; now?
           ) : next ? (
             // Keyed by the event, so a card that moves on (HOME-3) starts fresh, and the swap crossfades (ui/Swap).
             <Swap swapKey={next.id}>
-              <UpNext key={next.id} e={next} now={now} kicker="Up next" tally={tally}>
+              <UpNext key={next.id} e={next} now={now} kicker="Up next" unaccepted={unaccepted}>
                 {/* A trip counts down to when it leaves (F-0001); an all-day event has no time to count to. */}
                 {until && <Countdown to={until} frozen={frozen} lead={next.trip ? 'Leaves in' : undefined} />}
               </UpNext>

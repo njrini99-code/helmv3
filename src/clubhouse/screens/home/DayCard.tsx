@@ -107,13 +107,13 @@ function EventCard({ e, live, now, today, years }: { e: ChHomeEvent; live: boole
           <span className="ch-hm-next__rsvp ch-num">
             {e.going != null ? (
               <>
-                <b>{e.going}</b> of {people.length} going
+                <b>{e.going}</b> of {people.length} accepted
               </>
             ) : (
               `${people.length} invited`
             )}
-            {awaiting.length === 1 && ` · ${firstName(awaiting[0]!.name)} hasn’t replied`}
-            {awaiting.length > 1 && ` · ${awaiting.length} haven’t replied`}
+            {awaiting.length === 1 && ` · ${awaiting[0]!.label ?? firstName(awaiting[0]!.name)} hasn’t accepted`}
+            {awaiting.length > 1 && ` · ${awaiting.length} not accepted`}
           </span>
         </span>
       )}
@@ -361,7 +361,7 @@ export function sinceChips(prev: Seen | null, rounds: ChLatestRound[], event: Ch
     .map((r) => ({ key: `r-${r.id}`, big: String(r.score), toPar: r.toPar != null ? { text: formatToPar(r.toPar), under: r.toPar < 0 } : undefined, label: `${firstName(r.playerName)} posted`, round: r })));
   if (event && event.going != null && prev.event?.id === event.id && event.going > prev.event.going) {
     const more = event.going - prev.event.going;
-    chips.push({ key: `e-${event.id}`, big: `+${more}`, label: `${pluralWord(more, 'Reply', 'Replies')} · ${event.title}`, href: eventHref(event) });
+    chips.push({ key: `e-${event.id}`, big: `+${more}`, label: `Accepted · ${event.title}`, href: eventHref(event) });
   }
   return chips;
 }

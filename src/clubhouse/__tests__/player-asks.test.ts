@@ -91,13 +91,13 @@ afterEach(() => {
 
 describe('From your coach: what the coach is waiting on', () => {
   it('counts the replies the server would still take, the posts to acknowledge, and the open tasks due within a week', async () => {
-    // HOME-6: and the asks themselves, on the same rules: replies first, then posts, then tasks by due date.
+    // HOME-6: and the asks themselves, on the same rules: events to accept first, then posts, then tasks by due date.
     expect(await load()).toEqual({
       rsvps: 1,
       acks: 1,
       tasksDue: 2,
       items: [
-        { kind: 'reply', id: 'open', title: 'open', when: 'Fri · 7:00 PM' },
+        { kind: 'event', id: 'open', title: 'open', when: 'Fri · 7:00 PM' },
         { kind: 'ack', id: 'a1', title: 'Post from your coach', body: null },
         { kind: 'task', id: 't-overdue', title: 'Task', due: '2026-10-01' },
         { kind: 'task', id: 't-soon', title: 'Task', due: '2026-10-17' },

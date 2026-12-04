@@ -101,7 +101,7 @@ describe('paging a round tells VoiceOver whose it is (HOME-9)', () => {
   });
 });
 
-describe('the replies capsule says how many events (HOME-10)', () => {
+describe('the capsule says how many events are not accepted, in words (HOME-10)', () => {
   const queue = (events: Array<{ id: string; date: string; missing: number; title?: string }>) => ({
     joinRequests: 0,
     replies: { missing: events.reduce((n, e) => n + e.missing, 0), events },
@@ -117,15 +117,15 @@ describe('the replies capsule says how many events (HOME-10)', () => {
     ]);
     expect(queueParts(q).parts[0]!.sub).toBe('3 events');
     render(<CoachQueue queue={q} phone />);
-    const a = screen.getByRole('link', { name: '5 replies missing, 3 events' });
-    expect(a.textContent).toBe('5 replies missing3 events');
+    const a = screen.getByRole('link', { name: '5 not accepted, 3 events' });
+    expect(a.textContent).toBe('5 not accepted3 events');
     expect(a.getAttribute('title')).toBeNull();
   });
 
   it('one event: its name; on the desk line after a dot', () => {
     const q = queue([{ id: 'e1', date: '2026-12-04', missing: 2, title: 'Pinehurst qualifier' }]);
     render(<CoachQueue queue={q} />);
-    const a = screen.getByRole('link', { name: '2 replies missing, Pinehurst qualifier' });
-    expect(a.textContent).toBe('2 replies missing · Pinehurst qualifier');
+    const a = screen.getByRole('link', { name: '2 not accepted, Pinehurst qualifier' });
+    expect(a.textContent).toBe('2 not accepted · Pinehurst qualifier');
   });
 });

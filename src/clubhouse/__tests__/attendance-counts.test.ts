@@ -137,7 +137,7 @@ describe('Player Home week', () => {
     // p1 said yes to the practice; nobody answered for them on the qualifier, which the coach invited others to.
     expect([mine.todayEvents[0]!.mine, mine.next!.mine]).toEqual(['going', 'going']);
     expect(after.week.agenda).toEqual(before.week.agenda);
-    expect(after.week.agenda.map((r) => r.detail)).toEqual(['Range · 3 players', 'First tee 9:00 · 1 of 2 going']);
+    expect(after.week.agenda.map((r) => r.detail)).toEqual(['Range · 3 players', 'First tee 9:00 · 1 of 2 accepted']);
     const phone = after.todayEvents[0]!;
     expect(phone).toMatchObject({ invitees: [], going: null, awaiting: [], inviteeIds: null, invitedCount: 3 });
     expect(JSON.stringify(after)).not.toMatch(/"p[23]"/);

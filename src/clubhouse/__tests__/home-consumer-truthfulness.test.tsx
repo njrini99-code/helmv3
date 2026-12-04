@@ -43,7 +43,7 @@ describe('Home event labels use the team clock', () => {
 
   it('omits the paired attendance claim when identities cannot supply the complete denominator', () => {
     render(<UpNextRow e={event({ invitees: ['Ada Lin', 'Bo Fox'], going: null })} now={new Date('2026-10-01T16:00:00Z')} />);
-    expect(screen.queryByText(/of 2 going/)).toBeNull();
+    expect(screen.queryByText(/of 2 accepted/)).toBeNull();
     expect(screen.getByRole('link', { name: /Tournament/ })).toBeTruthy();
   });
 });
@@ -156,7 +156,7 @@ describe('20104 “Waiting on you” counts only what loaded', () => {
     const nav = screen.getByRole('navigation', { name: 'Waiting on you' });
     expect(within(nav).queryByText(/task/)).toBeNull();
     expect(within(nav).queryByText(/^0 /)).toBeNull();
-    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['1 join request', '3 replies missing · 2 events', '1 post awaiting acknowledgement']);
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['1 join request', '3 not accepted · 2 events', '1 post awaiting acknowledgement']);
     expect(code('CH-2220')!.textContent).toBe('· some items didn’t load');
   });
 

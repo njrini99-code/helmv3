@@ -18,7 +18,7 @@ import { useNow } from '../../lib/use-now';
 import { usePhoneHero } from '../../shell/phone-chrome';
 import { rebuiltHref } from '../../shell/nav';
 import { CoachAsks } from './CoachAsks';
-import { asksForReply } from './UpNextReply';
+import { asksToAccept } from './UpNextAccept';
 import { Countdown } from './Countdown';
 import { countdownTo, liveNext } from './event-links';
 import { useHomeNextEnded } from './use-day-rollover';
@@ -117,7 +117,7 @@ export function PlayerHomePhone({ data, now: frozen, live, playerId }: { data: C
           )}
         </div>
         {/* HOME-6: the asks themselves, answered here; the event Up next asks about is not listed twice (NA-7). */}
-        <CoachAsks asks={data.asks} error={!!data.asksError} covered={covered} upNext={next && asksForReply(next) ? next.id : null} today={data.clock?.day ?? null} />
+        <CoachAsks asks={data.asks} error={!!data.asksError} covered={covered} upNext={next && asksToAccept(next) ? next.id : null} today={data.clock?.day ?? null} />
       </header>
 
       <div className="ch-hm-body">

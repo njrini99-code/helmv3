@@ -44,9 +44,10 @@ export function queueParts(queue: ChCoachQueue | null | undefined): { parts: ChQ
     add({
       key: 'replies',
       count: queue.replies.missing,
-      one: 'reply missing',
-      many: 'replies missing',
-      text: n(queue.replies.missing, 'reply missing', 'replies missing'),
+      // Owner, 3 Dec 2026: an event is accepted or not; never "reply" or "RSVP" on Home.
+      one: 'not accepted',
+      many: 'not accepted',
+      text: `${queue.replies.missing} not accepted`,
       // One event holds them: that event; more: the calendar. The capsule says which, or how many (HOME-10).
       href: rebuiltHref(one ? `${CALENDAR}?date=${one.date}&event=${one.id}` : CALENDAR, 'coach'),
       title: one ? undefined : `across ${events.length} events`,
