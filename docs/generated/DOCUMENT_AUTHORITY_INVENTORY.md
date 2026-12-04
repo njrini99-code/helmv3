@@ -2030,6 +2030,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-11-27-ui-check-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-12-02-task-status-clock.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P010-hub/changes/2026-12-03-accept-not-rsvp.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/changes/2026-12-03-notif-reads-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/CHANGELOG.md` | current | - | - | - | - |
