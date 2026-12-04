@@ -659,15 +659,15 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P006-080 1014 `Button` "{Cancelling…|Cancel ev…" (button, onClick) CH-6501
 - CTL-P006-081 1068 `Button` "Keep event" (button, onClick) CH-6506
 - CTL-P006-082 1071 `Button` "{Deleting…|Delete perm…" (button, onClick) CH-6506
-- CTL-P006-083 1225 `Button` "Done" (button, onClick)
-- CTL-P006-160 1246 `Button` "Subscribe" (button, onClick)
-- CTL-P006-084 1250 `Button` "Copy link" (button, onClick)
-- CTL-P006-085 1254 `Button` "Create link" (button, onClick)
-- CTL-P006-086 1267 `Button` "Keep link" (button, onClick)
-- CTL-P006-087 1270 `Button` "{go}" (button, onClick)
-- CTL-P006-161 1279 `Button` "Copy link" (button, onClick)
-- CTL-P006-088 1283 `Button` "New link" (button, onClick)
-- CTL-P006-089 1286 `Button` "Remove" (button, onClick)
+- CTL-P006-083 1226 `Button` "Done" (button, onClick)
+- CTL-P006-160 1247 `Button` "Subscribe" (button, onClick)
+- CTL-P006-084 1251 `Button` "Copy link" (button, onClick)
+- CTL-P006-085 1255 `Button` "Create link" (button, onClick)
+- CTL-P006-086 1268 `Button` "Keep link" (button, onClick)
+- CTL-P006-087 1271 `Button` "{go}" (button, onClick)
+- CTL-P006-161 1280 `Button` "Copy link" (button, onClick)
+- CTL-P006-088 1284 `Button` "New link" (button, onClick)
+- CTL-P006-089 1287 `Button` "Remove" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/extras.tsx`
 
