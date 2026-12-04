@@ -29,7 +29,7 @@ Team Hub opens on Home, or on the tab in `?tab=`, for a coach and for a player. 
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 100101 | — | `HUB_READY` | Team Hub opens on Home for a coach and for a player in the same frame: the role pill, the title, the team and season, and the tabs (Home, Announcements, Travel, Documents and Tasks, for a coach and a player; Announcements and Tasks carry a small count when a post waits to be acknowledged or a task is late). Under the title one line says what the team is waiting on (a coach: players, replies due, posts awaiting acknowledgement, days to the next trip, open tasks; a player: replies due, posts to acknowledge, days to their trip, open tasks), each figure opening the tab it counts; a figure that is zero, or whose read failed, is left out. Home is a set of widgets (twelve columns on desktop, one in rank order on a phone): the next trip as the one dark tile (days to go, the plan as a rail, who is traveling, a pager to the next trip, Edit trip for a coach; with no trip ahead, the week's next event); this week as seven days to step through, the chosen day's events with replies as a count for a coach and the reply choices for a player, and what follows later this week; for a coach, Waiting on (each player's replies owed, posts not acknowledged, open tasks with late ones in amber and rounds in 30 days, sortable, a name opening the items), the latest post with its acknowledged count and a disc for each player not yet acknowledged, and the tasks' done, left and overdue with the three soonest; for a player, their queue (replies, posts and tasks answered in place, an answered row staying put), the latest post with Got it, and the newest files. Updates sits on both. A coach also gets New announcement. |
+| 100101 | — | `HUB_READY` | Team Hub opens on Home for a coach and for a player in the same frame: the role pill, the title, the team and season, and the tabs (Home, Announcements, Travel, Documents and Tasks, for a coach and a player; Announcements and Tasks carry a small count when a post waits to be acknowledged or a task is late). Under the title one line says what the team is waiting on (a coach: players, "N not accepted", posts awaiting acknowledgement, days to the next trip, open tasks; a player: "N to accept", posts to acknowledge, days to their trip, open tasks), each figure opening the tab it counts; a figure that is zero, or whose read failed, is left out. Home is a set of widgets (twelve columns on desktop, one in rank order on a phone): the next trip as the one dark tile (days to go, the plan as a rail, who is traveling, a pager to the next trip, Edit trip for a coach; with no trip ahead, the week's next event); this week as seven days to step through, the chosen day's events with "N not accepted" for a coach and where the player stands (Accepted or Not accepted yet) for a player, and what follows later this week; for a coach, Waiting on (each player's events to accept, posts not acknowledged, open tasks with late ones in amber and rounds in 30 days, sortable, a name opening the items), the latest post with its acknowledged count and a disc for each player not yet acknowledged, and the tasks' done, left and overdue with the three soonest; for a player, their queue (events to accept, posts and tasks answered in place, an answered row staying put), the latest post with Got it, and the newest files. Updates sits on both. A coach also gets New announcement. |
 | 100102 | — | `TAB_LINK_OPENS_A_TAB` | ?tab=home\|ann\|travel\|docs\|tasks opens that tab; a value that is not a tab opens Home. A player's Tasks tab lists their own tasks; the coach's Tasks tab also opens with a board of the team's done, left and overdue. |
 | 100103 | — | `TASK_LINK_OPENS_THE_TASK` | ?task={id} (a task notification, carried through the old /tasks address, a next.config.mjs redirect) scrolls that task's row into view on the coach's Tasks tab or the player's Your tasks and lights it with a still wash until the row is used (first paint is still, MOTION-AND-VISUAL 3.5; the fade it once played is gone). A task that is not in the shown rows, or a value that is not an id, is ignored; completing the task or a later render never scrolls back to it. |
 
@@ -58,7 +58,7 @@ Saving, Assigning).
 | 100205 | CH-10405 | `TEAM_HUB_IS_LOADING` | Team Hub is loading |
 | 100206 | CH-10406 | `AN_EDIT_IS_BEING_SAVED` | An edit is being saved |
 | 100207 | CH-10407 | `PLAN_A_TRIP_THE_TRAVELERS_CLASSES_ARE` | Plan a trip: the travelers' classes are being checked |
-| 100208 | CH-10408 | `A_PLAYERS_EVENT_REPLY_IS_BEING_SENT` | A player's event reply is being sent |
+| 100208 | CH-10408 | `A_PLAYERS_EVENT_REPLY_IS_BEING_SENT` | A player's accept is being sent |
 | 100209 | CH-10409 | `A_PLAYERS_ACKNOWLEDGMENT_IS_BEING_SENT` | A player's acknowledgment is being sent |
 | 100210 | CH-10410 | `A_PLAYERS_TASK_COMPLETION_OR_REOPENING_IS` | A player's task completion or reopening is being saved |
 | 100211 | CH-10411 | `A_POSTS_ATTACHMENT_LIST_IS_OPENED_FOR` | A post's attachment list is opened for the first time and its files are being read |
@@ -140,7 +140,7 @@ included (101401).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 100601 | CH-10001 | `A_PLAYERS_RSVP_REPLY_FAILS` | A player's RSVP reply fails |
+| 100601 | CH-10001 | `A_PLAYERS_RSVP_REPLY_FAILS` | A player's accept fails |
 | 100602 | CH-10002 | `ACKNOWLEDGING_A_POST_FAILS` | Acknowledging a post fails |
 | 100603 | CH-10003 | `CHECKING_OFF_A_TASK_FAILS` | Checking off a task fails |
 | 100604 | CH-10004 | `A_FILE_WONT_OPEN` | A file won't open |
@@ -174,7 +174,7 @@ Every write refuses while offline before anything is sent, with the shell's toas
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 100701 | — | `WRITES_REFUSE_OFFLINE` | Every write on the page (a reply, Got it, checking off a task, opening a file, posting an announcement, saving a trip, assigning a task, uploading a file, deleting a post, task or file) is refused while the browser is offline: nothing is sent, the shell's toast names what did not happen (CH-1903), the error haptic fires and nothing moves on; opening a file opens no blank tab. |
+| 100701 | — | `WRITES_REFUSE_OFFLINE` | Every write on the page (an accept, Got it, checking off a task, opening a file, posting an announcement, saving a trip, assigning a task, uploading a file, deleting a post, task or file) is refused while the browser is offline: nothing is sent, the shell's toast names what did not happen (CH-1903), the error haptic fires and nothing moves on; opening a file opens no blank tab. |
 
 From the shell (P001): 10701 CH-1901, 10702 CH-1902, 10703 CH-1903,
 10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10707 CH-1912, 10708 CH-1913,
@@ -190,7 +190,9 @@ role (the shell's gate); anyone else gets the Fairway Team Hub. (Since
 and the dashboard layout sends a session with neither role to onboarding.) The
 role decides the view: a player is never drawn a coach's controls and a coach
 never a player's (100801). A player's data carries only what is theirs (100802)
-and only the events they are invited to that still take a reply (100803). Off
+and only the events they are invited to that still take an answer (100803),
+which since the owner's change (2026-12-03, "just put accept or acknowledge") is
+one Accept key, then "Accepted"; no Going, Maybe or Can't. Off
 any team, a coach or a player gets the no-team page (CH-10309, category 04); a
 player whose team membership can't be read gets the route's error view and is
 never told they have no team (shared with every page, `routes/team.ts`; not
@@ -202,9 +204,9 @@ reported, not changed here.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 100801 | — | `CONTROLS_FOLLOW_THE_ROLE` | The role from the session decides the controls: a player is never drawn New announcement, Plan a trip, Assign, the drop zone or a delete menu, and a coach is never drawn a reply button, Got it or a task box. |
+| 100801 | — | `CONTROLS_FOLLOW_THE_ROLE` | The role from the session decides the controls: a player is never drawn New announcement, Plan a trip, Assign, the drop zone or a delete menu, and a coach is never drawn Accept, Got it or a task box. |
 | 100802 | — | `PLAYER_GETS_ONLY_WHAT_IS_THEIRS` | A player's data carries none of their teammates' read receipts (an announcement's acknowledged and recipient counts), replies, task completions, traveler lists or names, and no roster; those are in a coach's data only, where the same post reads 5 of 6. |
-| 100803 | — | `REPLY_ONLY_WHERE_IT_IS_OPEN` | A player is offered Going, Maybe and Can't only on an event they are invited to that still takes a reply: an event they have no place on the invite list of (the aggregate gives it no reply status, and a reply would add them to the list), one that has started (an all-day event, a day after its stored start), one that was cancelled and one past its RSVP deadline are left off the list, by the rules respondToEvent enforces; a rules read that fails leaves the rows in place for the server to decide. |
+| 100803 | — | `REPLY_ONLY_WHERE_IT_IS_OPEN` | A player is offered one Accept key (owner, 2026-12-03: "RSVP for an event isn't important, just put accept or acknowledge"; it writes the existing 'accepted', then reads "Accepted"; no Going, Maybe or Can't, and the status enum is unchanged) only on an event they are invited to that still takes an answer: an event they have no place on the invite list of (the aggregate gives it no reply status, and a reply would add them to the list), one that has started (an all-day event, a day after its stored start), one that was cancelled and one past its RSVP deadline are left off the list, by the rules respondToEvent enforces; a rules read that fails leaves the rows in place for the server to decide. |
 | 100804 | — | `SERVER_ACTIONS_ARE_THE_GATE` | Every write is checked again by its server action, whatever the screen shows: createEnrichedAnnouncement, createGolfTravelItinerary, createTask, createGolfDocument, deleteAnnouncement and deleteTask refuse a caller who is not a coach of the team, and respondToEvent, acknowledgeAnnouncement and completeTask refuse a caller with no player profile or team membership; every document write (upload, create, edit, delete, version delete, restore) is coach-only since Q-74. Forced refusals so far: documents (src/app/golf/actions/__tests__/documents-coach-only.test.ts), travel (travel.test.ts: another team's coach), tasks (src/test/golf/actions/task-authz-failure-vs-refusal.test.ts), posting an announcement (src/test/golf/actions/announcement-attachments.test.ts). Not yet forced: deleteAnnouncement, respondToEvent, acknowledgeAnnouncement and completeTask. |
 
 From the shell (P001): 10801 CLUBHOUSE_GATE, 10802 ROLE_SCOPED_NAV,
@@ -218,7 +220,7 @@ A change that lands names itself in a toast with the success haptic (100901); Go
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 100901 | — | `CHANGE_LANDED` | A change that lands names itself in a toast with the success haptic (Posted, Seahawk is on Travel, Book physicals assigned to the team, Local rules.pdf shared with the team, Deleted, You're going to Team dinner, Sign travel waiver done); Got it and opening a file land without a toast, since the button turning to Acknowledged and the file opening are the confirmation. |
+| 100901 | — | `CHANGE_LANDED` | A change that lands names itself in a toast with the success haptic (Posted, Seahawk is on Travel, Book physicals assigned to the team, Local rules.pdf shared with the team, Deleted, Sign travel waiver done); Accept, Got it and opening a file land without a toast, since the key turning to Accepted or Acknowledged and the file opening are the confirmation. |
 
 From the shell (P001): 10901 CHANGE_LANDED.
 
@@ -253,9 +255,9 @@ A post, trip or task that fails keeps every field as typed and the sheet open; C
 
 Status: DEFINED
 
-A reply and a task check show at once with object-specific pending feedback, and
-go back to the last answer the server confirmed when the write is refused or
-throws (101301, CH-10001 to CH-10003). Got it says Acknowledging until its write
+An accept and a task check show at once with object-specific pending feedback
+("Accepting Team dinner…" in place of the key), and go back when the write is
+refused or throws (101301, CH-10001 to CH-10003). Got it says Acknowledging until its write
 confirms; Home retains that post while pending and a refusal restores the last
 confirmed acknowledgment. The Hub owns per-object pending state and ref gates
 for its whole mounted lifetime: tab changes and older toast Retries cannot
@@ -269,7 +271,7 @@ shows the change again.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 101301 | — | `CHANGES_SHOW_AT_ONCE` | A reply, Got it and a task check show at once and go back to the last answer the server confirmed if the write is refused or throws; posting, planning a trip, assigning, uploading and deleting are not optimistic: they wait for the write, and a refusal leaves everything as it was. |
+| 101301 | — | `CHANGES_SHOW_AT_ONCE` | An accept, Got it and a task check show at once and go back if the write is refused or throws; posting, planning a trip, assigning, uploading and deleting are not optimistic: they wait for the write, and a refusal leaves everything as it was. |
 
 ## 14 — Retry / recovery
 
@@ -279,7 +281,7 @@ The error toast's Retry runs the same write with the same arguments, and when it
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 101401 | — | `RETRY_FINISHES_THE_JOB` | The error toast's Retry runs the same write again with the same arguments, and when it lands everything the button would have done follows: the reply, Got it or task tick shows, the file opens in a tab of its own, the sheet closes and clears, the page reads again, the deleted row leaves and its dialog closes, and the drop zone reads Uploading. This holds for all nine writes: a reply, Got it, a task check, opening a file, posting, planning a trip, assigning a task, uploading, and deleting a post, a task or a file. |
+| 101401 | — | `RETRY_FINISHES_THE_JOB` | The error toast's Retry runs the same write again with the same arguments, and when it lands everything the button would have done follows: Accepted, Got it or task tick shows, the file opens in a tab of its own, the sheet closes and clears, the page reads again, the deleted row leaves and its dialog closes, and the drop zone reads Uploading. This holds for all nine writes: an accept, Got it, a task check, opening a file, posting, planning a trip, assigning a task, uploading, and deleting a post, a task or a file. |
 | 101402 | — | `TRY_AGAIN_REREADS_THE_PAGE` | Try again on a failed-read notice has the server read the whole page again; none re-reads a section on its own. |
 
 From the shell (P001): 11401 ROUTE_TRY_AGAIN, 11402 TOAST_RETRY.
@@ -326,11 +328,11 @@ From the shell (P001): 11601 CH-1601, 11602 CH-1602, 11603 CH-1603,
 
 Status: DEFINED
 
-Team Hub's own (CH-10701, CH-10702) on the v2 grammar (D-70): a tick for a tab, a reply, an audience or transport choice and a player chip, a light tap on the Write an announcement line, a warning before Delete and on a form sent with a mistake; success and error come from the shell for every save.
+Team Hub's own (CH-10701, CH-10702) on the v2 grammar (D-70): a tick for a tab, an Accept, an audience or transport choice and a player chip, a light tap on the Write an announcement line, a warning before Delete and on a form sent with a mistake; success and error come from the shell for every save.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 101701 | CH-10701 | `A_TAB_AN_RSVP_REPLY_AN_AUDIENCE` | A tab, an RSVP reply, an audience or transport choice, a player chip, a file to attach or take off |
+| 101701 | CH-10701 | `A_TAB_AN_RSVP_REPLY_AN_AUDIENCE` | A tab, an Accept, an audience or transport choice, a player chip, a file to attach or take off |
 | 101702 | CH-10702 | `DELETE_A_FORM_SENT_WITH_A_MISTAKE` | Delete (before the question), a form sent with a mistake |
 
 From the shell (P001): 11701 CH-1701, 11702 CH-1702, 11703 CH-1703,
@@ -341,7 +343,7 @@ From the shell (P001): 11701 CH-1701, 11702 CH-1702, 11703 CH-1703,
 
 Status: DEFINED
 
-The tabs are a real tablist, each controlling its panel; a reply is a radio group named for its event; a task's box names the task and says when it is done; each card is a section named by its heading, and a failed-read or crash notice is an alert (101801). Toasts are announced by the shell. Axe over every preview state at 1280 and 390 is reserved: it was not run in this pass (101802). The tabs are one stop: the arrows, Home and End move between them (102001).
+The tabs are a real tablist, each controlling its panel; Accept is a button named for its event ("Accept Team dinner"); a task's box names the task and says when it is done; each card is a section named by its heading, and a failed-read or crash notice is an alert (101801). Toasts are announced by the shell. Axe over every preview state at 1280 and 390 is reserved: it was not run in this pass (101802). The tabs are one stop: the arrows, Home and End move between them (102001).
 
 CH-1804, 11805 CH-1805, 11806 CH-1806, 11807 CH-1807, 11808 CH-1808, 11809
 CH-1809, 11810 CH-1810, 11811 CH-1811, 11812 CH-1812, 11813 CH-1813, 11814
@@ -351,7 +353,7 @@ CH-1842, 11825 CH-1816.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 101801 | CH-10801 | `THE_SECTIONS_ARE_REAL_TABS_AN_RSVP` | The sections are real tabs (selected state, each controls its panel); an RSVP is a radio group named for its event; a task's box names the task and says when it's done |
+| 101801 | CH-10801 | `THE_SECTIONS_ARE_REAL_TABS_AN_RSVP` | The sections are real tabs (selected state, each controls its panel); Accept is a button named for its event ("Accept Team dinner"); a task's box names the task and says when it's done |
 | 101802 | CH-10802 | `NO_AXE_VIOLATIONS_IN_ANY_PREVIEW_STATE` | No axe violations in any preview state, 1280px and 390px |
 
 From the shell (P001): 11801 CH-1801, 11802 CH-1802, 11803 CH-1803,
@@ -377,11 +379,11 @@ From the shell (P001): 11901 PHONE_CHROME.
 
 Status: DEFINED
 
-The tabs are one stop in the tab order: left and right arrows (wrapping), Home and End move between them and select, and Tab goes on to the panel (102001). The reply buttons and every other control on the page are native buttons in the tab order. Esc closes a sheet and focus returns to the button that opened it (102001). No shortcuts of its own.
+The tabs are one stop in the tab order: left and right arrows (wrapping), Home and End move between them and select, and Tab goes on to the panel (102001). Accept and every other control on the page are native buttons in the tab order. Esc closes a sheet and focus returns to the button that opened it (102001). No shortcuts of its own.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 102001 | — | `TABS_AND_REPLIES_WORK_FROM_THE_KEYBOARD` | The tabs are one stop in the tab order: left and right arrows (wrapping), Home and End move between them and select, and Tab goes on to the panel. The reply buttons are native buttons: Enter or Space presses them. Esc closes a sheet and focus goes back to the button that opened it. |
+| 102001 | — | `TABS_AND_REPLIES_WORK_FROM_THE_KEYBOARD` | The tabs are one stop in the tab order: left and right arrows (wrapping), Home and End move between them and select, and Tab goes on to the panel. Accept is a native button: Enter or Space presses it. Esc closes a sheet and focus goes back to the button that opened it. |
 
 ## 21 — Performance
 

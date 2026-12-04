@@ -2,7 +2,7 @@
 
 import { Bus, Check, ChevronDown, ChevronRight, Download, FileSpreadsheet, FileText, FileType, Folder, Image as ImageIcon, Megaphone, Ellipsis, Pencil, Plane, Trash2, Upload } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type DragEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import type { ChHubAnnouncement, ChHubFile, ChHubRsvp, ChHubTask, ChHubTrip, ChHubUpdate, ChRsvp, ChTeamHub } from '../../data/hub';
 import { isProvisional } from '../../data/hub-shape';
 import { Avatar } from '../../ui/Avatar';
@@ -21,8 +21,6 @@ import { Tooltip } from '../../ui/Tooltip';
 import { useChClockText } from '../../lib/use-clock';
 import { useChPhone } from '../../lib/use-phone';
 import { useChReducedMotion } from '../../lib/reduced-motion';
-import { useSlidePlate } from '../../lib/slide-plate';
-import { radioKeys, rovingRadios } from './radio';
 import { HUB_UPLOAD_ACCEPT } from './upload-rules';
 import type { ChHubWrites } from './writes';
 import { ListPresence, PresenceRow } from '../../ui/ListPresence';
@@ -39,61 +37,57 @@ function quietBusy(result: ActionResult, copy: ActionCopy): ActionCopy {
   return !result.success && result.error === 'busy' ? { ...copy, quiet: true } : copy;
 }
 
-const REPLIES: Array<[Exclude<ChRsvp, 'pending'>, string]> = [
-  ['accepted', 'Going'],
-  ['tentative', 'Maybe'],
-  ['declined', 'Can’t'],
-];
-
-/** The phone's reply line names only what is there ("4 going · 1 no reply", the board's); desktop spells out every count. */
+/**
+ * Owner, 2026-12-03: "RSVP for an event isn't important, just put accept or acknowledge." The coach's figure is who has
+ * accepted and who hasn't, with no going / maybe / can't breakdown. An older Maybe or Can't make it (written before the
+ * change) counts apart, plainly, as "answered before", and only when there is one.
+ */
 export function repliesLine(c: { going: number; maybe: number; no: number; none: number }, compact: boolean): string {
-  if (!compact) return `${c.going} going · ${c.maybe} maybe · ${c.no} can’t · ${c.none} no reply`;
+  const before = c.maybe + c.no;
   const terms = [
-    [c.going, 'going'],
-    [c.maybe, 'maybe'],
-    [c.no, 'can’t'],
-    [c.none, 'no reply'],
+    [c.going, 'accepted'],
+    [c.none, 'not accepted'],
+    [before, 'answered before'],
   ] as const;
-  const said = terms.filter(([n]) => n > 0).map(([n, label]) => `${n} ${label}`);
+  // The phone names only what is there; desktop always says both halves.
+  const said = terms.filter(([n], i) => n > 0 || (!compact && i < 2)).map(([n, label]) => `${n} ${label}`);
   return said.length ? said.join(' · ') : 'No one invited yet';
 }
 
-/** The optimistic selection remains visible but is explicitly pending until this event's write answers. */
+/**
+ * A player's answer to an event, as the owner put it (2026-12-03): one Accept key, which writes the existing 'accepted'
+ * (respondToEvent, lib/calendar/rsvp.ts) and then reads "Accepted"; no Going / Maybe / Can't and no deadline. It matches
+ * Home's AcceptEvent (UpNextAccept.tsx) and the Hub's own Got it: a row's secondary key, never a filled primary (GAP-H-04).
+ * TeamHub holds the optimistic answer, so Accepted shows at once and goes back if the server refuses (CH-10001).
+ */
 export function ReplyChoices({ r, mine, pending, onReply }: {
   r: ChHubRsvp;
   mine: ChRsvp;
   pending: boolean;
-  onReply: (r: ChHubRsvp, status: Exclude<ChRsvp, 'pending'>) => Promise<ServerResult>;
+  onReply: (r: ChHubRsvp, status: 'accepted') => Promise<ServerResult>;
 }) {
-  const save = useAction('hub.reply', onReply, (event, answer) => ({
-    done: answer === 'accepted' ? `You’re going to ${event.title}` : answer === 'tentative' ? `Marked maybe for ${event.title}` : `Your coach knows you can’t make ${event.title}`,
-    failed: `Couldn’t send your reply for ${event.title}`,
-    code: 'CH-10001',
-  }), quietBusy);
-  // L2 (motion audit 2026-12-03): the chosen reply's plate slides from the answer it left (base beat, iOS curve); under
-  // Reduce Motion it fades in at its new place.
-  const group = useRef<HTMLSpanElement | null>(null);
-  // Stable, so the roving observer is set up once per mount, not on every render.
-  const bindGroup = useCallback((el: HTMLSpanElement | null) => {
-    group.current = el;
-    rovingRadios(el);
-  }, []);
-  useSlidePlate(group, '[aria-checked="true"] > .ch-hb-rsvp__plate', mine, { reduced: useChReducedMotion(), tween: 'thumb', ink: '.ch-hb-rsvp__a button' });
+  // The key's own change to Accepted is the confirmation, so success says nothing more.
+  const save = useAction('hub.reply', onReply, (event) => ({ done: '', failed: `Couldn’t accept ${event.title}`, code: 'CH-10001' }), quietBusy);
   return (
     <div className="ch-hb-rsvp__choice">
-      <span className="ch-hb-rsvp__a" role="radiogroup" tabIndex={-1} ref={bindGroup} onKeyDown={radioKeys(false)} aria-label={`Your reply for ${r.title}`} aria-busy={pending}>
-        {REPLIES.map(([answer, label]) => (
-          <button data-ctl="CTL-P010-007" key={answer} type="button" role="radio" aria-checked={mine === answer} disabled={pending} onClick={() => {
-            if (mine === answer) return;
-            haptic('select');
-            void save.run(r, answer);
-          }}>
-            {mine === answer && <span className="ch-hb-rsvp__plate" aria-hidden="true" />}
-            <span className="ch-hb-rsvp__w">{label}</span>
-          </button>
-        ))}
-      </span>
-      {pending && <span className="ch-hb-saving" role="status" data-ch-code="CH-10408">Sending reply for {r.title}…</span>}
+      {pending ? (
+        <span className="ch-hb-saving" role="status" data-ch-code="CH-10408">
+          Accepting {r.title}…
+        </span>
+      ) : mine === 'accepted' ? (
+        <span className="ch-hb-acked" role="status">
+          <Icon icon={Check} size={13} />
+          Accepted
+        </span>
+      ) : (
+        // An explicit name, so VoiceOver says which event (a sr-only span's leading space is dropped).
+        <Button data-ctl="CTL-P010-007" size="sm" variant="secondary" aria={{ label: `Accept ${r.title}` }} onClick={() => {
+          haptic('select');
+          void save.run(r, 'accepted');
+        }}>
+          Accept
+        </Button>
+      )}
     </div>
   );
 }
