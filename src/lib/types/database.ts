@@ -20989,6 +20989,49 @@ export type Database = {
           },
         ]
       }
+      golf_tournament_score_notes: {
+        Row: {
+          note: string
+          player_id: string
+          round_event_id: string
+          team_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          note: string
+          player_id: string
+          round_event_id: string
+          team_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          note?: string
+          player_id?: string
+          round_event_id?: string
+          team_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "golf_tournament_score_notes_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "golf_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golf_tournament_score_notes_round_event_id_team_id_fkey"
+            columns: ["round_event_id", "team_id"]
+            isOneToOne: false
+            referencedRelation: "golf_tournament_rounds"
+            referencedColumns: ["round_event_id", "team_id"]
+          },
+        ]
+      }
       golf_tournaments: {
         Row: {
           counting: number
@@ -21006,6 +21049,7 @@ export type Database = {
           line_value: number | null
           lineup_locked_at: string | null
           lineup_published_at: string | null
+          lineup_published_entries: Json | null
           lock_minutes: number
           name: string
           official_at: string | null
@@ -21037,6 +21081,7 @@ export type Database = {
           line_value?: number | null
           lineup_locked_at?: string | null
           lineup_published_at?: string | null
+          lineup_published_entries?: Json | null
           lock_minutes?: number
           name: string
           official_at?: string | null
@@ -21067,6 +21112,7 @@ export type Database = {
           line_value?: number | null
           lineup_locked_at?: string | null
           lineup_published_at?: string | null
+          lineup_published_entries?: Json | null
           lock_minutes?: number
           name?: string
           official_at?: string | null
@@ -25787,6 +25833,22 @@ export type Database = {
         Args: { p_ids: string[]; p_token: string }
         Returns: number
       }
+      golf_qualifier_board_rounds: {
+        Args: { p_qualifier_ids: string[] }
+        Returns: {
+          course_name: string
+          created_at: string
+          holes_played: number
+          id: string
+          player_id: string
+          qualifier_id: string
+          qualifier_round_number: number
+          round_date: string
+          score_to_par: number
+          status: string
+          total_score: number
+        }[]
+      }
       golf_qualifier_corrected_scores: {
         Args: { p_qualifier_ids: string[] }
         Returns: {
@@ -25908,6 +25970,15 @@ export type Database = {
         Returns: Json
       }
       golf_team_timezone: { Args: { p_team_id: string }; Returns: string }
+      golf_teammate_round_totals: {
+        Args: { p_round_ids: string[] }
+        Returns: {
+          id: string
+          player_id: string
+          status: string
+          total_score: number
+        }[]
+      }
       golf_tournament_create: { Args: { p_payload: Json }; Returns: string }
       golf_tournament_create_from_calendar: { Args: { p: Json }; Returns: Json }
       golf_tournament_delete: {
