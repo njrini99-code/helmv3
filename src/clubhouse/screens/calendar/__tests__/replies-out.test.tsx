@@ -88,14 +88,14 @@ function mount(data: ChCalendarData) {
 const coachData = (events: ChCalEvent[], over: Partial<ChCalendarData> = {}): ChCalendarData => ({ ...PREVIEW_CALENDAR, today: DAY, nowHour: 9, anchor: DAY, view: 'day', range: { from: '2026-11-29', to: '2026-12-12' }, events, ...over });
 
 describe('CAL-6 on the phone: Day and List', () => {
-  it('the Day row ends with “4 to reply” in amber on its day, and says it in words for VoiceOver', () => {
+  it('the Day row ends with “4 not accepted” in amber on its day, and says it in words for VoiceOver', () => {
     phone.on = true;
     const { container } = mount(coachData([ev('m'), ev('n', { title: 'No replies asked', rsvpRequired: false, start: 15, end: 16 })]));
     const row = screen.getByText('Meeting m').closest('button')!;
     const out = row.querySelector('.ch-calm-ev__out')!;
-    expect(out.textContent).toBe('4 to reply');
+    expect(out.textContent).toBe('4 not accepted');
     expect(out.classList.contains('is-due')).toBe(true);
-    expect(row.querySelector('.ch-sr-only')!.textContent).toMatch(/, 4 replies still out/);
+    expect(row.querySelector('.ch-sr-only')!.textContent).toMatch(/, 4 not accepted/);
     expect(screen.getByText('No replies asked').closest('button')!.querySelector('.ch-calm-ev__out')).toBeNull();
     expect(container.querySelectorAll('.ch-calm-ev__out')).toHaveLength(1);
   });
@@ -111,7 +111,7 @@ describe('CAL-6 on the phone: Day and List', () => {
     phone.on = true;
     mount(coachData([ev('m')], { view: 'agenda' }));
     const row = screen.getByText('Meeting m').closest('button')!;
-    expect(row.querySelector('.ch-ag__out')!.textContent).toBe('4 to reply4 replies still out');
+    expect(row.querySelector('.ch-ag__out')!.textContent).toBe('4 not accepted');
   });
 
   it('a failed replies read shows no figure (CH-6205: unknown, not zero)', () => {

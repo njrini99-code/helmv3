@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Flag,
   CalendarCheck,
+  Check,
   ChevronRight,
   CircleX,
   ClipboardCheck,
@@ -30,7 +31,7 @@ import {
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getAttendanceReport, markAttendance, type AttendanceMark } from '@/app/golf/actions/attendance';
 import { respondToEvent } from '@/app/golf/actions/calendar-events';
-import { readRsvpLockCode, rsvpLockMessage } from '@/hooks/useRSVP';
+import { readRsvpLockCode } from '@/hooks/useRSVP';
 import { Avatar } from '../../ui/Avatar';
 import { AVAILABILITY_WORD } from '../roster/format';
 import { PlayerPeek } from '../../ui/PlayerPeek';
@@ -61,7 +62,6 @@ import {
   rangeLabel,
   startLabel,
   replyLock,
-  replyCloseLine,
   yourTimeLine,
   playerReplyNeeded,
   rsvpCounts,
@@ -218,7 +218,7 @@ export function attentionOf(ctx: Pick<InspCtx, 'now' | 'events' | 'overlaps' | '
 }
 
 /** The list's heading, which the week's toolbar button repeats so it names the list it goes to. */
-export const attentionHeading = (role: InspCtx['role'], overlaps: number) => (role === 'coach' ? 'Needs attention' : overlaps ? 'Needs your attention' : 'Needs your reply');
+export const attentionHeading = (role: InspCtx['role'], overlaps: number) => (role === 'coach' ? 'Needs attention' : overlaps ? 'Needs your attention' : 'To accept');
 
 /* Nothing selected: today, what needs attention, where the data comes from. */
 export function Summary({ ctx }: { ctx: InspCtx }) {
@@ -310,7 +310,7 @@ export function NeedsAttention({ ctx, limit = 3 }: { ctx: InspCtx; limit?: numbe
       )}
       {weekOverlaps.length + pendingRows.length === 0 && !ctx.rsvpError ? (
         <p className="ch-in__quiet" data-ch-code="CH-6306">
-          {role === 'coach' ? 'No overlaps and no replies waiting.' : 'You’re all caught up.'}
+          {role === 'coach' ? 'No overlaps, and nothing waiting to be accepted.' : 'You’re all caught up.'}
         </p>
       ) : (
         <div>
@@ -363,7 +363,7 @@ export function NeedsAttention({ ctx, limit = 3 }: { ctx: InspCtx; limit?: numbe
                   on one line as the coach's is (the full range is in the event it opens). Under "Needs your reply"
                   the heading has already said it, and the row stays the event. */}
               <span style={{ minWidth: 0 }}>
-                <b>{role === 'coach' ? `${plural(pending.length, 'reply', 'replies')} pending` : weekOverlaps.length ? 'Reply needed' : e.title}</b>
+                <b>{role === 'coach' ? `${pending.length} not accepted` : weekOverlaps.length ? 'To accept' : e.title}</b>
                 <span>
                   {role === 'coach'
                     ? `${e.title} · ${pending.length <= 2 ? pending.map((p) => first(people.get(p)?.name)).join(', ') : `${dowOf(e.date)} ${dayNum(e.date)}`}`
@@ -376,8 +376,8 @@ export function NeedsAttention({ ctx, limit = 3 }: { ctx: InspCtx; limit?: numbe
             </button>
           ))}
           {pendingRows.length > limit && (
-            <p className="ch-in__quiet" style={{ paddingTop: 8 }}>
-              {pendingRows.length - limit} more {pendingRows.length - limit === 1 ? 'event is' : 'events are'} waiting on replies this week.
+            <p className="ch-in__quiet ch-in__more">
+              {pendingRows.length - limit} more {pendingRows.length - limit === 1 ? 'event is' : 'events are'} waiting to be accepted this week.
             </p>
           )}
         </div>
@@ -387,8 +387,8 @@ export function NeedsAttention({ ctx, limit = 3 }: { ctx: InspCtx; limit?: numbe
 }
 
 /**
- * CAL-1: the phone's one line under the title, from the same source as the Summary: "2 overlaps · 9 replies pending this
- * week" for a coach, "2 events need your reply" for a player. Null when nothing needs attention. A failed replies read
+ * CAL-1: the phone's one line under the title, from the same source as the Summary: "2 overlaps · 9 not accepted this
+ * week" for a coach, "2 events to accept" for a player (owner, 2026-12-03: accept, not RSVP). Null when nothing needs attention. A failed replies read
  * never claims "caught up": it says the replies didn't load (CH-6205), beside any overlaps.
  */
 export function attentionLine(ctx: Pick<InspCtx, 'now' | 'events' | 'overlaps' | 'role' | 'viewerPlayerId' | 'rsvpError'>): string | null {
@@ -397,10 +397,10 @@ export function attentionLine(ctx: Pick<InspCtx, 'now' | 'events' | 'overlaps' |
   if (ctx.rsvpError) return overlaps ? `${overlaps} · replies didn’t load` : 'Replies didn’t load';
   if (ctx.role === 'coach') {
     const replies = pendingRows.reduce((n, r) => n + r.pending.length, 0);
-    const parts = [overlaps, replies ? `${plural(replies, 'reply', 'replies')} pending` : null].filter(Boolean);
+    const parts = [overlaps, replies ? `${replies} not accepted` : null].filter(Boolean);
     return parts.length ? `${parts.join(' · ')} this week` : null;
   }
-  const owed = pendingRows.length ? `${plural(pendingRows.length, 'event')} ${pendingRows.length === 1 ? 'needs' : 'need'} your reply` : null;
+  const owed = pendingRows.length ? `${plural(pendingRows.length, 'event')} to accept` : null;
   const parts = [overlaps, owed].filter(Boolean);
   return parts.length ? parts.join(' · ') : null;
 }
@@ -411,20 +411,27 @@ function dayAfter(date: string, n: number) {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * Owner, 2026-12-03: "RSVP for an event isn't important, just put accept or acknowledge." A player accepts; the coach
+ * reads accepted or not. An older Maybe or Can't make it (written before the change) is still shown to the coach,
+ * plainly, and counts as not accepted. The server's statuses are unchanged.
+ */
 const RSVP_LABEL: Record<ChRsvp, [string, BadgeTone]> = {
-  accepted: ['Going', 'accent'],
-  maybe: ['Maybe', 'warning'],
+  accepted: ['Accepted', 'accent'],
+  maybe: ['Maybe', 'neutral'],
   declined: ['Can’t make it', 'neutral'],
-  pending: ['No reply', 'neutral'],
+  pending: ['Not accepted', 'neutral'],
 };
 
 function Responses({ e }: { e: ChCalEvent }) {
   const c = rsvpCounts(e);
+  // Not accepted is who hasn't answered (the players Nudge reaches); an older Maybe or Can't make it is counted apart,
+  // plainly, and only when there is one, never as a going / maybe / can't breakdown.
+  const before = c.maybe + c.declined;
   const cells: Array<[string, number]> = [
-    ['Going', c.accepted],
-    ['Maybe', c.maybe],
-    ['Can’t', c.declined],
-    ['No reply', c.pending],
+    ['Accepted', c.accepted],
+    ['Not accepted', c.pending],
+    ...(before ? ([['Answered before', before]] as Array<[string, number]>) : []),
   ];
   return (
     <dl className="ch-in__resp">
@@ -438,18 +445,21 @@ function Responses({ e }: { e: ChCalEvent }) {
   );
 }
 
-/** CAL-7: the order a coach acts on replies: the players to chase first, then the maybes, the can'ts and who's going. */
-const REPLY_GROUPS: Array<[ChRsvp, string]> = [
-  ['pending', 'No reply'],
-  ['maybe', 'Maybe'],
-  ['declined', 'Can’t make it'],
-  ['accepted', 'Going'],
+/**
+ * CAL-7, kept light (owner, 2026-12-03): who hasn't accepted, with Nudge, then who has; an older Maybe or Can't make it
+ * (written before the change) is listed last, plainly, with its word on the row.
+ */
+const REPLY_GROUPS: Array<[(r: ChRsvp) => boolean, 'open' | 'accepted' | 'before', string]> = [
+  [(r) => r === 'pending', 'open', 'Not accepted'],
+  [(r) => r === 'accepted', 'accepted', 'Accepted'],
+  [(r) => r === 'maybe' || r === 'declined', 'before', 'Answered before'],
 ];
 
 /**
- * The invite list under Responses. An event that asks for replies groups it as a coach acts on it (CAL-7): No reply with
- * Nudge at its head, then Maybe, Can't make it and Going, each with a small heading and its count, names alphabetical
- * inside each. An invite list without replies stays one alphabetical list. A player who has left reads "Former member" and
+ * The invite list under Responses. An event that asks players to accept groups it as a coach acts on it (CAL-7, kept
+ * light by the owner's accept, 2026-12-03): Not accepted with Nudge at its head, then Accepted, each with a small heading
+ * and its count, names alphabetical inside each; an older Maybe or Can't make it is listed last, plainly, its word on
+ * its row. An invite list without replies stays one alphabetical list. A player who has left reads "Former member" and
  * isn't nudged; a player on the roster still peeks (P003-C1).
  */
 function InviteList({ e, ctx, coach }: { e: ChCalEvent; ctx: InspCtx; coach: boolean }) {
@@ -467,7 +477,7 @@ function InviteList({ e, ctx, coach }: { e: ChCalEvent; ctx: InspCtx; coach: boo
           {who}
           {person?.availability && person.availability !== 'available' && <span className="ch-in__out"> &middot; {AVAILABILITY_WORD[person.availability]}</span>}
         </span>
-        {e.rsvpRequired && (
+        {e.rsvpRequired && (e.rsvp[pid] === 'maybe' || e.rsvp[pid] === 'declined') && (
           <Badge tone={t} dot>
             {l}
           </Badge>
@@ -487,8 +497,8 @@ function InviteList({ e, ctx, coach }: { e: ChCalEvent; ctx: InspCtx; coach: boo
   const nudge = coach ? nudgeLink(e, nudgeTargets(e, ctx.people), ctx.people) : null;
   return (
     <div>
-      {REPLY_GROUPS.map(([key, label]) => {
-        const ids = sorted.filter((pid) => (e.rsvp[pid] ?? 'pending') === key);
+      {REPLY_GROUPS.map(([is, key, label]) => {
+        const ids = sorted.filter((pid) => is(e.rsvp[pid] ?? 'pending'));
         if (!ids.length) return null;
         return (
           <section key={key} className="ch-in__grp" aria-label={`${label}, ${ids.length}`}>
@@ -496,7 +506,7 @@ function InviteList({ e, ctx, coach }: { e: ChCalEvent; ctx: InspCtx; coach: boo
               <h3 className="ch-num">
                 {label} · {ids.length}
               </h3>
-              {key === 'pending' && nudge && (
+              {key === 'open' && nudge && (
                 <Button data-ctl="CTL-P006-171" size="sm" variant="ghost" leftIcon={MessageSquare} href={nudge.href}>
                   {nudge.label}
                 </Button>
@@ -510,88 +520,61 @@ function InviteList({ e, ctx, coach }: { e: ChCalEvent; ctx: InspCtx; coach: boo
   );
 }
 
-function PlayerReply({ e, playerId, now, timeZone, onDone }: { e: ChCalEvent; playerId: string; now: ChNow; timeZone: string; onDone: () => void }) {
-  const clock = useChClock();
+/** Why the server refused an accept, from its lock codes (lib/calendar/rsvp.ts), said as an accept rather than an RSVP. */
+const ACCEPT_LOCKED: Record<string, string> = {
+  rsvp_deadline_passed: 'It can’t be accepted now. The deadline has passed.',
+  event_started: 'It can’t be accepted now. It has already started.',
+  event_cancelled: 'This event has been cancelled.',
+  rsvp_locked: 'It can’t be accepted now.',
+};
+
+function PlayerReply({ e, playerId, now, onDone }: { e: ChCalEvent; playerId: string; now: ChNow; onDone: () => void }) {
   const current = e.rsvp[playerId] ?? 'pending';
-  const [value, setValue] = useState<ChRsvp>(current);
-  // The reply the server last confirmed. The toast's Retry runs an earlier render's action, so the way back after a
-  // refusal is read from here and never from that render's closure.
-  const confirmed = useRef<ChRsvp>(current);
-  // The choice shows at once (optimistic), goes back if the server refuses, and the page re-reads when it lands. All
-  // three live in the action, so the toast's Retry that lands also shows the choice and re-reads.
-  const reply = useAction(
+  const [accepted, setAccepted] = useState(current === 'accepted');
+  // Owner, 2026-12-03: "RSVP for an event isn't important, just put accept or acknowledge." One action, Accept, which
+  // writes the server's own 'accepted'; once accepted it reads Accepted. No Going, Maybe or Can't make it, and no deadline
+  // line. The tap shows Accepted at once and goes back if the server refuses; the page re-reads when it lands. All of it
+  // lives in the action, so the toast's Retry that lands does the same.
+  const accept = useAction(
     'calendar.rsvp',
-    async (status: 'accepted' | 'tentative' | 'declined') => {
-      const chosen: ChRsvp = status === 'accepted' ? 'accepted' : status === 'tentative' ? 'maybe' : 'declined';
-      setValue(chosen);
+    async () => {
+      setAccepted(true);
       let r: Awaited<ReturnType<typeof respondToEvent>>;
       try {
-        r = await respondToEvent(e.id, status);
+        r = await respondToEvent(e.id, 'accepted');
       } catch (err) {
-        // A reply that never reached the server (a dropped connection) goes back too, never left showing as sent.
-        setValue(confirmed.current);
+        // An accept that never reached the server (a dropped connection) goes back too, never left showing as sent.
+        setAccepted(false);
         throw err;
       }
-      // Lock reasons (deadline, started, cancelled) come back as codes; say which one.
-      const res = r.success ? r : { success: false, error: rsvpLockMessage(readRsvpLockCode(r), r.error).replace(' — ', '. ').replace(/^RSVPs/, 'Replies') };
-      if (normalise(res).success) {
-        confirmed.current = chosen;
-        onDone();
-      } else setValue(confirmed.current);
+      // Lock reasons (deadline, started, cancelled) come back as codes; say which one, in the accept's own words.
+      const res = r.success ? r : { success: false, error: ACCEPT_LOCKED[readRsvpLockCode(r) ?? ''] ?? r.error };
+      if (normalise(res).success) onDone();
+      else setAccepted(false);
       return res;
     },
-    (status) => ({
-      done: status === 'accepted' ? `You’re going to ${e.title}` : status === 'tentative' ? `Marked maybe for ${e.title}` : `Coach knows you can’t make ${e.title}`,
-      failed: `Couldn’t send your reply for ${e.title}`,
-      hint: 'Replies lock at the deadline or once the event starts.',
-      code: 'CH-6010',
-    }),
+    () => ({ done: `Accepted · ${e.title}`, failed: `Couldn’t accept ${e.title}`, hint: 'It can’t be accepted once it has started.', code: 'CH-6010' }),
   );
-  const pick = (v: ChRsvp) => {
-    if (v === 'pending' || v === value) return;
-    void reply.run(v === 'accepted' ? 'accepted' : v === 'maybe' ? 'tentative' : 'declined');
-  };
-  // Locked when the server locks it (`replyLock`): at the start, a day after an all-day event's, or past the deadline.
-  const lock = replyLock(e, now);
-  const closed = lock === 'deadline';
   if (e.cancelled) return null;
-  if (lock) {
-    // CAL-4: says when replies closed, in the team's zone; the old words named no time.
-    const when = replyCloseLine(e, 'locked', now, timeZone, clock);
-    return (
-      <div className="ch-in__sec ch-in__reply">
-        <div className="ch-in__sechead">
-          <b>Your reply</b>
-          <span>{current === 'pending' ? 'No reply sent' : RSVP_LABEL[current][0]}</span>
-        </div>
-        <p className="ch-in__quiet">{when ?? (closed ? 'Replies closed at the deadline the coach set.' : 'Replies close once an event starts.')}</p>
-      </div>
-    );
-  }
-  // CAL-4: the deadline in words ("Reply by today, 12:00 PM"), the reply's own line; champagne is a due date (attention).
-  const owed = current === 'pending';
-  const when = replyCloseLine(e, owed ? 'owed' : 'answered', now, timeZone, clock);
-  const open = owed && e.openReply && !e.people.includes(playerId);
+  // Locked when the server locks it (`replyLock`): at the start, a day after an all-day event's, or past a deadline.
+  const lock = replyLock(e, now);
+  const open = !accepted && e.openReply && !e.people.includes(playerId);
+  // Owed, the button is the whole section (a heading saying "Accept" over it would say it twice); once answered or closed
+  // it is one plain word.
   return (
     <div className="ch-in__sec ch-in__reply">
-      <div className="ch-in__sechead">
-        <b>Your reply</b>
-        <span className="ch-num">
-          {open && <span>Open to the whole team</span>}
-          {open && ' · '}
-          <span className={owed && when ? 'ch-in__due' : undefined}>{when ?? (owed ? 'Coach is waiting on you' : 'You can change it')}</span>
-        </span>
-      </div>
-      <Segmented<ChRsvp>
-        label="Your reply"
-        value={value}
-        onChange={pick}
-        options={[
-          { value: 'accepted', label: 'Going' },
-          { value: 'maybe', label: 'Maybe' },
-          { value: 'declined', label: 'Can’t make it' },
-        ]}
-      />
+      {accepted || lock ? (
+        <div className="ch-in__sechead">
+          <b>{accepted ? 'Accepted' : 'Not accepted'}</b>
+        </div>
+      ) : (
+        <>
+          {open && <p className="ch-in__quiet">Open to the whole team</p>}
+          <Button data-ctl="CTL-P006-178" variant="primary" leftIcon={Check} busy={accept.pending} onClick={() => void accept.run()}>
+            Accept
+          </Button>
+        </>
+      )}
     </div>
   );
 }
@@ -634,7 +617,7 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
   // Owner, 2026-10-08: a player answers only an event that asks for replies; any other shows no reply control.
   const reply =
     !coach && e.rsvpRequired && ctx.viewerPlayerId && (e.people.includes(ctx.viewerPlayerId) || e.openReply) ? (
-      <PlayerReply e={e} playerId={ctx.viewerPlayerId} now={ctx.now} timeZone={ctx.timezone} onDone={ctx.refresh} />
+      <PlayerReply e={e} playerId={ctx.viewerPlayerId} now={ctx.now} onDone={ctx.refresh} />
     ) : null;
   const copyLink = async () => {
     try {

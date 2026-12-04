@@ -27,7 +27,7 @@ import { MarkBadge, MovedAwayRow, useRowMark } from './change-note';
 import type { ChMovedAway } from './change-view';
 import { useMarkReader } from '../../lib/use-change-marks';
 import { PhoneTop } from '../../shell/phone-chrome';
-import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, onDeck, inBand, runDay, yourTimeLine, zoneGapMin, zoneGapWords, rangeLabel, replyCloseLine, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView, type ChRsvp } from './model';
+import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, onDeck, inBand, runDay, yourTimeLine, zoneGapMin, zoneGapWords, rangeLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView, type ChRsvp } from './model';
 import { AgendaView, eventTitle, type ChNow } from './views';
 import { roundLabel } from './round-label';
 import { useDeviceZone } from './device-zone';
@@ -201,15 +201,15 @@ export function CalendarPhone({
                 </div>
               </>
             )}
-            {/* CAL-2: a player's List (their home view) opens with the replies they owe, each with when replies close. */}
-            {pv === 'list' && !coach && !data.rsvpError && <OwedReplies events={events} viewerId={viewerId} now={now} timeZone={data.timezone} onOpen={onOpen} />}
+            {/* CAL-2: a player's List (their home view) opens, quietly, with the events they still have to accept. */}
+            {pv === 'list' && !coach && !data.rsvpError && <OwedReplies events={events} viewerId={viewerId} now={now} onOpen={onOpen} />}
             {pv === 'list' &&
               // As the desktop's list: a range whose events are all past lists them, rather than saying there is nothing
               // (calendar audit F22).
               (events.some((e) => e.date >= now.date) || events.length ? (
                 <AgendaView events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={(id) => onOpen(id, events.find((e) => e.id === id)?.date ?? anchor)} viewerId={viewerId} movedAway={data.movedAway} onOpenAt={onOpen} countReplies={countReplies} />
               ) : (
-                <EmptyState code="CH-6301" icon={CalendarDays} title="Nothing on the calendar in this range" body={coach ? 'Events you publish show here, with any overlaps and replies.' : 'Events your coach invites you to will show up here.'} />
+                <EmptyState code="CH-6301" icon={CalendarDays} title="Nothing on the calendar in this range" body={coach ? 'Events you publish show here, with any overlaps and who has accepted.' : 'Events your coach invites you to will show up here.'} />
               ))}
           </Swap>
         </SectionBoundary>
@@ -295,7 +295,7 @@ function DayView({
         isToday: d === now.date,
         dots: failed ? 0 : n,
         flag: reply ? 'reply' : undefined,
-        label: `${dowOf(d)} ${dayNum(d)}${d === now.date ? ', today' : ''}${failed ? '' : `, ${plural(n, 'event')}`}${reply ? ', needs your reply' : ''}`,
+        label: `${dowOf(d)} ${dayNum(d)}${d === now.date ? ', today' : ''}${failed ? '' : `, ${plural(n, 'event')}`}${reply ? ', to accept' : ''}`,
       };
     });
   // The day on show and the way it went: a later day comes in from the right, an earlier one from the left. A swipe has
@@ -573,10 +573,10 @@ function DayPage({
                     <button data-ctl="CTL-P006-174" type="button" className={`ch-calm-band__row is-${e.type}` + (selId === e.id ? ' is-sel' : '') + (e.cancelled ? ' is-cancelled' : '')} onClick={() => onOpen(e.id, e.date)}>
                       <i className={`ch-calm-band__dot ch-dot-${e.type}`} aria-hidden="true" />
                       <b>{title}</b>
-                      <span className="ch-sr-only">{`, ${run ? `day ${run.n} of ${run.of}` : 'all day'}${reply ? ', needs your reply' : ''}${e.cancelled ? ', cancelled' : ''}`}</span>
+                      <span className="ch-sr-only">{`, ${run ? `day ${run.n} of ${run.of}` : 'all day'}${reply ? ', to accept' : ''}${e.cancelled ? ', cancelled' : ''}`}</span>
                       {reply ? (
                         <Badge tone="warning" decorative>
-                          Reply
+                          Accept
                         </Badge>
                       ) : e.cancelled ? (
                         <Badge tone="warning" decorative>
@@ -651,7 +651,7 @@ function DayPage({
                     </span>
                     <span className="ch-calm-ev__b">
                       <b>{title}</b>
-                      <span className="ch-sr-only">{`${roundLabel(e, title).spokenRound}, ${e.allDay ? 'all day' : e.span?.start != null ? rangeLabel(e, clock) : `${fmtHour(e.start!, true, clock)} to ${fmtHour(e.end!, true, clock)}`}${yours ? `, ${yours}` : ''}${past ? ', ended' : ''}${clash ? `, ${clash.charAt(0).toLowerCase()}${clash.slice(1)}` : ''}${reply ? ', needs your reply' : ''}${e.cancelled ? ', cancelled' : ''}${out ? `, ${plural(out, 'reply', 'replies')} still out` : ''}${mine && mine !== 'pending' && !reply ? `, ${ANSWER_WORD[mine].toLowerCase()}` : ''}${mark?.aria ?? ''}`}</span>
+                      <span className="ch-sr-only">{`${roundLabel(e, title).spokenRound}, ${e.allDay ? 'all day' : e.span?.start != null ? rangeLabel(e, clock) : `${fmtHour(e.start!, true, clock)} to ${fmtHour(e.end!, true, clock)}`}${yours ? `, ${yours}` : ''}${past ? ', ended' : ''}${clash ? `, ${clash.charAt(0).toLowerCase()}${clash.slice(1)}` : ''}${reply ? ', to accept' : ''}${e.cancelled ? ', cancelled' : ''}${out ? `, ${out} not accepted` : ''}${mine === 'accepted' && !reply ? ', accepted' : ''}${mark?.aria ?? ''}`}</span>
                       {/* A class's code is already in its title ("Priya · STAT 201"), so its line names only the room. */}
                       <span className={mark?.sub ? 'ch-calm-ev__sub' : undefined} aria-hidden="true">
                         {mark?.sub ?? (block && e.busyOnly ? 'Busy' : e.type === 'busy' ? 'Your busy time' : [roundLabel(e, title).caption, e.location].filter(Boolean).join(' · '))}
@@ -670,9 +670,9 @@ function DayPage({
                       )}
                     </span>
                     {reply ? (
-                      // The reply is the action on this row; an overlap reads on its own line under the place.
+                      // Accept is the action on this row; an overlap reads on its own line under the place.
                       <Badge tone="warning" decorative>
-                        Reply
+                        Accept
                       </Badge>
                     ) : e.cancelled ? (
                       <Badge tone="warning" decorative>
@@ -688,10 +688,10 @@ function DayPage({
                     ) : out ? (
                       // CAL-6: a quiet figure, amber on the event's own day (when replies matter most), tertiary before it.
                       <span className={'ch-calm-ev__out ch-num' + (e.date === now.date ? ' is-due' : '')} aria-hidden="true">
-                        {out} to reply
+                        {out} not accepted
                       </span>
-                    ) : mine && mine !== 'pending' ? (
-                      <AnswerMark answer={mine} from={landedFrom} />
+                    ) : mine === 'accepted' ? (
+                      <AnswerMark from={landedFrom} />
                     ) : null}
                   </button>
                 </EventPeek>
@@ -715,31 +715,28 @@ function DayPage({
   );
 }
 
-/** CAL-12: the player's own answer as a row's mark: Going in green, Maybe and Can't make it neutral. */
-const ANSWER_WORD: Record<Exclude<ChRsvp, 'pending'>, string> = { accepted: 'Going', maybe: 'Maybe', declined: 'Can’t make it' };
-const ANSWER_TONE: Record<Exclude<ChRsvp, 'pending'>, 'positive' | 'neutral'> = { accepted: 'positive', maybe: 'neutral', declined: 'neutral' };
-
 /**
- * CAL-12: the mark, and its landing. When the re-read has just confirmed a new answer (`from`), the old badge (Reply, or
- * the previous answer) and the new one share the slot and crossfade on the quick beat on the iOS curve; Reduce Motion
- * keeps the fade (no scale anywhere), Animations off makes it instant (the tokens go to 0).
+ * CAL-12, with the owner's accept (2026-12-03: "just put accept or acknowledge"): a player's accepted event reads
+ * "Accepted" on its row. When the re-read has just confirmed it (`from`), the Accept badge and Accepted share the slot and
+ * crossfade on the quick beat on the iOS curve; Reduce Motion keeps the fade (no scale anywhere), Animations off makes
+ * it instant (the tokens go to 0). An older Maybe or Can't make it shows no mark (the player UI has no such choice now).
  */
-function AnswerMark({ answer, from }: { answer: Exclude<ChRsvp, 'pending'>; from?: ChRsvp }) {
-  const badge = (a: ChRsvp) =>
-    a === 'pending' ? (
-      <Badge tone="warning" decorative>
-        Reply
+function AnswerMark({ from }: { from?: ChRsvp }) {
+  const badge = (accepted: boolean) =>
+    accepted ? (
+      <Badge tone="positive" decorative>
+        Accepted
       </Badge>
     ) : (
-      <Badge tone={ANSWER_TONE[a]} decorative>
-        {ANSWER_WORD[a]}
+      <Badge tone="warning" decorative>
+        Accept
       </Badge>
     );
-  if (from === undefined || from === answer) return <span className="ch-calm-ev__mine">{badge(answer)}</span>;
+  if (from === undefined || from === 'accepted') return <span className="ch-calm-ev__mine">{badge(true)}</span>;
   return (
     <span className="ch-calm-ev__mine is-landing">
-      <span className="ch-calm-ev__mine-out">{badge(from)}</span>
-      <span className="ch-calm-ev__mine-in">{badge(answer)}</span>
+      <span className="ch-calm-ev__mine-out">{badge(false)}</span>
+      <span className="ch-calm-ev__mine-in">{badge(true)}</span>
     </span>
   );
 }
@@ -773,12 +770,12 @@ function OnDeck({ e, phase, tally, clock, onAttend }: { e: ChCalEvent; phase: 'n
 }
 
 /**
- * CAL-2: "Needs your reply" at the head of a player's List: each event they still owe a reply on (`playerReplyNeeded`:
- * their own, the server's locks, cancelled left out), soonest first, with its time and place and when replies close; a
- * tap opens it with the reply first (CAL-4). Nothing when none is owed; the caller hides it when replies didn't load, so
- * it never says nothing is owed when it can't know.
+ * CAL-2, with the owner's accept (2026-12-03): the events a player still has to accept, quietly at the head of their
+ * List (`playerReplyNeeded`: their own, the server's locks, cancelled left out), soonest first, with time and place; a
+ * tap opens it with Accept first. A small "To accept" label, not a header, and no deadline line. Nothing when none is
+ * owed; the caller hides it when replies didn't load, so it never says nothing is owed when it can't know.
  */
-function OwedReplies({ events, viewerId, now, timeZone, onOpen }: { events: ChCalEvent[]; viewerId: string | null; now: ChNow; timeZone: string; onOpen: (id: string, date: string) => void }) {
+function OwedReplies({ events, viewerId, now, onOpen }: { events: ChCalEvent[]; viewerId: string | null; now: ChNow; onOpen: (id: string, date: string) => void }) {
   const clock = useChClock();
   const seen = new Set<string>();
   const owed = events
@@ -789,29 +786,25 @@ function OwedReplies({ events, viewerId, now, timeZone, onOpen }: { events: ChCa
   return (
     <section className="ch-calm-owed" aria-labelledby="ch-calm-owed-h">
       <h3 id="ch-calm-owed-h" className="ch-calm-owed__h">
-        Needs your reply <span className="ch-num">{owed.length}</span>
+        To accept <span className="ch-num">{owed.length}</span>
       </h3>
       <ul>
-        {owed.map((e) => {
-          const close = replyCloseLine(e, 'owed', now, timeZone, clock);
-          return (
-            <li key={e.id}>
-              <button data-ctl="CTL-P006-175" type="button" className="ch-calm-owed__row" onClick={() => onOpen(e.id, e.date)}>
-                <span className="ch-calm-owed__b">
-                  <b>{e.title}</b>
-                  <span className="ch-num">
-                    {dowOf(e.date)} {dayNum(e.date)} {monthName(e.date).slice(0, 3)}, {e.allDay ? 'all day' : fmtHour(e.start!, true, clock)}
-                    {e.location ? ` · ${e.location}` : ''}
-                  </span>
-                  {close && <span className="ch-num ch-calm-owed__due">{close}</span>}
+        {owed.map((e) => (
+          <li key={e.id}>
+            <button data-ctl="CTL-P006-175" type="button" className="ch-calm-owed__row" onClick={() => onOpen(e.id, e.date)}>
+              <span className="ch-calm-owed__b">
+                <b>{e.title}</b>
+                <span className="ch-num">
+                  {dowOf(e.date)} {dayNum(e.date)} {monthName(e.date).slice(0, 3)}, {e.allDay ? 'all day' : fmtHour(e.start!, true, clock)}
+                  {e.location ? ` · ${e.location}` : ''}
                 </span>
-                <Badge tone="warning" decorative>
-                  Reply
-                </Badge>
-              </button>
-            </li>
-          );
-        })}
+              </span>
+              <Badge tone="warning" decorative>
+                Accept
+              </Badge>
+            </button>
+          </li>
+        ))}
       </ul>
     </section>
   );

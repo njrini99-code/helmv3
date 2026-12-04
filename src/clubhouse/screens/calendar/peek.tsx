@@ -39,7 +39,7 @@ export function nudgeLink(e: ChCalEvent, waiting: string[], people: Map<string, 
   if (!waiting.length) return null;
   // The nudge is a message to the players, so its time is written in the app's own voice (12 hours), not this device's clock.
   const when = e.allDay ? `${dowOf(e.date)} ${dayNum(e.date)} ${monthName(e.date)}` : `${dowOf(e.date)} ${dayNum(e.date)} ${monthName(e.date)} at ${fmtHour(e.start!)}`;
-  const href = messagesPrefillHref({ players: waiting, draft: `Can you let me know if you’re coming to ${e.title} (${when})? You can reply on the event in Calendar.`, title: e.title });
+  const href = messagesPrefillHref({ players: waiting, draft: `Can you accept ${e.title} (${when})? It’s on the event in Calendar.`, title: e.title });
   const nudge = href ? rebuiltHref(href) : null;
   if (!nudge) return null;
   const first = waiting.length === 1 ? (people.get(waiting[0]!)?.name.split(' ')[0] ?? 'them') : null;
@@ -90,9 +90,9 @@ export function EventPeekCard({ e, coach, people }: { e: ChCalEvent; coach: bool
       )}
       {coach && e.people.length > 0 && e.rsvpRequired && (
         <span className="ch-evpeek__r ch-num">
-          <b>{counts.accepted}</b> of {e.people.length} going
-          {counts.declined ? ` · ${counts.declined} can’t` : ''}
-          {waiting.length ? ` · no reply: ${waiting.slice(0, 3).join(', ')}${waiting.length > 3 ? ` and ${waiting.length - 3} more` : ''}` : ''}
+          {/* Owner, 2026-12-03: accepted or not, no going / maybe / can't breakdown. */}
+          <b>{counts.accepted}</b> of {e.people.length} accepted
+          {waiting.length ? ` · not accepted: ${waiting.slice(0, 3).join(', ')}${waiting.length > 3 ? ` and ${waiting.length - 3} more` : ''}` : ''}
         </span>
       )}
     </div>

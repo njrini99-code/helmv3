@@ -1437,7 +1437,7 @@ function CalendarBody({
                           code="CH-6301"
                           icon={CalendarDays}
                           title={sel.length ? 'Nothing on these players’ schedules in this range.' : 'Nothing on the calendar in this range.'}
-                          body={coach ? 'Events you publish show here, with any overlaps and replies.' : 'Events your coach invites you to will show up here.'}
+                          body={coach ? 'Events you publish show here, with any overlaps and who has accepted.' : 'Events your coach invites you to will show up here.'}
                         />
                       </div>
                     ))}

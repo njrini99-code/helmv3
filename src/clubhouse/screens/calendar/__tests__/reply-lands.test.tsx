@@ -86,30 +86,31 @@ function tree(events: ChCalEvent[]) {
 }
 const row = (id: string) => screen.getByText(`Meeting ${id}`).closest('li')!;
 
-describe('CAL-12: a confirmed reply lands on its row', () => {
-  it('first paint shows the mark with no landing; Maybe and Can’t make it are neutral, Going green', () => {
+describe('CAL-12 with the owner’s accept: a confirmed accept lands on its row', () => {
+  it('first paint shows Accepted in green with no landing; an older Maybe or Can’t make it shows no mark', () => {
     render(tree([ev('a', { rsvp: { jonah: 'accepted' } }), ev('b', { rsvp: { jonah: 'maybe' }, start: 15 }), ev('c', { rsvp: { jonah: 'declined' }, start: 16 })]));
-    expect(row('a').querySelector('.ch-calm-ev__mine .ch-badge--positive')!.textContent).toBe('Going');
-    expect(row('b').querySelector('.ch-calm-ev__mine .ch-badge--neutral')!.textContent).toBe('Maybe');
-    expect(row('c').querySelector('.ch-calm-ev__mine .ch-badge--neutral')!.textContent).toBe('Can’t make it');
+    expect(row('a').querySelector('.ch-calm-ev__mine .ch-badge--positive')!.textContent).toBe('Accepted');
+    expect(row('b').querySelector('.ch-calm-ev__mine')).toBeNull();
+    expect(row('c').querySelector('.ch-calm-ev__mine')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Going|Can’t make it/);
     expect(document.querySelector('.is-landing')).toBeNull();
     expect(document.querySelector('li[data-ch-saved]')).toBeNull();
   });
 
-  it('the re-read that confirms Going: Reply crossfades to Going and the row takes the wash for 520 ms', () => {
+  it('the re-read that confirms the accept: Accept crossfades to Accepted and the row takes the wash for 520 ms', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const view = render(tree([ev('a'), ev('b', { start: 15 })]));
-    expect(row('a').querySelector('.ch-badge--warning')!.textContent).toBe('Reply');
-    // Another player's reply arrives on the same read: only the viewer's row lands.
+    expect(row('a').querySelector('.ch-badge--warning')!.textContent).toBe('Accept');
+    // Another player's accept arrives on the same read: only the viewer's row lands.
     view.rerender(tree([ev('a', { rsvp: { jonah: 'accepted' } }), ev('b', { start: 15, rsvp: { ava: 'accepted' } })]));
     const mine = row('a').querySelector('.ch-calm-ev__mine.is-landing')!;
-    expect(mine.querySelector('.ch-calm-ev__mine-out')!.textContent).toBe('Reply');
-    expect(mine.querySelector('.ch-calm-ev__mine-in')!.textContent).toBe('Going');
+    expect(mine.querySelector('.ch-calm-ev__mine-out')!.textContent).toBe('Accept');
+    expect(mine.querySelector('.ch-calm-ev__mine-in')!.textContent).toBe('Accepted');
     expect(row('a').hasAttribute('data-ch-saved')).toBe(true);
     expect(row('b').hasAttribute('data-ch-saved')).toBe(false);
     act(() => void vi.advanceTimersByTime(520));
     expect(row('a').hasAttribute('data-ch-saved')).toBe(false);
     expect(row('a').querySelector('.is-landing')).toBeNull();
-    expect(row('a').querySelector('.ch-calm-ev__mine')!.textContent).toBe('Going');
+    expect(row('a').querySelector('.ch-calm-ev__mine')!.textContent).toBe('Accepted');
   });
 });

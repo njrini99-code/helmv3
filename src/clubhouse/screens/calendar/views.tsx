@@ -55,7 +55,7 @@ import {
 import { TYPE_ICON } from './type-icon';
 import { useChTypeK } from './type-k';
 import { roundLabel, RoundTitle, ROUND_PILL_MIN_PX } from './round-label';
-import { plural, pluralWord } from '../../lib/plural';
+import { pluralWord } from '../../lib/plural';
 export { TYPE_ICON };
 
 export interface ChNow {
@@ -886,7 +886,7 @@ export function AgendaView({
                 </span>
               </span>
               {reply ? (
-                <Badge tone="warning">Reply</Badge>
+                <Badge tone="warning">Accept</Badge>
               ) : flagged.has(e.id) ? (
                 <Badge tone="warning">
                   <Icon icon={TriangleAlert} size={11} />
@@ -898,8 +898,8 @@ export function AgendaView({
                 <MarkBadge change={mk.change} />
               ) : out ? (
                 <span className={'ch-ag__out ch-num' + (d === now.date ? ' is-due' : '')}>
-                  <span aria-hidden="true">{out} to reply</span>
-                  <span className="ch-sr-only">{plural(out, 'reply', 'replies')} still out</span>
+                  {/* Owner, 2026-12-03: accept, not RSVP. "4 not accepted", no going, maybe or can't breakdown. */}
+                  {out} not accepted
                 </span>
               ) : e.round ? (
                 // P-5 4.9: the title stays whole; the round is a trailing caption.

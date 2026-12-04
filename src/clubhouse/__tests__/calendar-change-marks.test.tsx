@@ -245,7 +245,7 @@ describe('on the phone', () => {
     }
   });
 
-  it('Reply beats Moved: a player who still owes a reply sees Reply, with the change in the name', () => {
+  it('Accept beats Moved: a player who hasn’t accepted sees Accept, with the change in the name', () => {
     const data = withMarks([row({ id: 'e13', title: 'Round review', event_type: 'meeting', location: 'Team room', start_time: '2026-10-17T17:00:00Z', end_time: '2026-10-17T18:00:00Z', change: stored({ from: { ...base, title: 'Round review', event_type: 'meeting', location: 'Team room', start_time: '2026-10-17T16:00:00Z', end_time: '2026-10-17T17:00:00Z' } }) })], {
       anchor: '2026-10-17',
       role: 'player',
@@ -254,9 +254,9 @@ describe('on the phone', () => {
     const player = { ...data, events: data.events.map((e) => (e.id === 'e13' ? { ...e, rsvp: { jonah: 'pending' as const }, people: ['jonah'], canEdit: false } : e)) };
     wrap(player);
     const r = screen.getByRole('button', { name: /^Round review/ });
-    expect(within(r).getByText('Reply')).toBeTruthy();
+    expect(within(r).getByText('Accept')).toBeTruthy();
     expect(within(r).queryByText('Moved')).toBeNull();
-    expect(accessibleName(r)).toMatch(/needs your reply, moved, was 12:00 PM$/);
+    expect(accessibleName(r)).toMatch(/to accept, moved, was 12:00 PM$/);
   });
 
   it('a cancelled event shows a Cancelled badge, its title struck, and no struck time', () => {

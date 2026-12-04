@@ -199,49 +199,6 @@ export function replyLock(
 }
 
 /**
- * CAL-4: the instant the server stops taking a reply, and why: the earlier of the lock at the start (an all-day event a
- * day after its stored UTC midnight, as `replyLock` and lib/calendar/rsvp.ts have it) and the coach's reply deadline.
- * Null when neither can be read.
- */
-export function replyClosesAt(e: Pick<ChCalEvent, 'startIso' | 'allDay' | 'rsvpDeadline'>): { at: number; by: 'deadline' | 'start' } | null {
-  const lockAt = Date.parse(e.startIso) + (e.allDay ? 86_400_000 : 0);
-  const deadline = e.rsvpDeadline ? Date.parse(e.rsvpDeadline) : NaN;
-  if (Number.isFinite(deadline) && (!Number.isFinite(lockAt) || deadline < lockAt)) return { at: deadline, by: 'deadline' };
-  return Number.isFinite(lockAt) ? { at: lockAt, by: 'start' } : null;
-}
-
-/** An instant as the team's day in words and its time: "today", "tomorrow", "yesterday" or "Fri 4 Dec", and "12:00 PM". */
-export function zonedWhen(at: number, timeZone: string, today: string, clock: ChClock = '12'): { day: string; time: string } {
-  const w = zonedWallTime(at, timeZone);
-  const day = w.date === today ? 'today' : w.date === addDays(today, 1) ? 'tomorrow' : w.date === addDays(today, -1) ? 'yesterday' : `${dowOf(w.date)} ${dayNum(w.date)} ${monthName(w.date).slice(0, 3)}`;
-  return { day, time: fmtHour(w.hour, true, clock) };
-}
-
-/**
- * CAL-4: when a player's replies close, in words, in the team's zone (no ticking countdown). Owed: "Reply by today,
- * 12:00 PM" with a deadline, otherwise "Replies close when it starts, 3:30 PM" ("… tomorrow at 3:30 PM" on another day; an
- * all-day event "Replies close Sat 5 Dec at 7:00 PM"). Answered: "You can change it until 12:00 PM today". Locked:
- * "Replies closed today at 12:00 PM." or "Replies closed when it started, today at 3:30 PM.". Null when the close can't
- * be read (no start and no deadline).
- */
-export function replyCloseLine(
-  e: Pick<ChCalEvent, 'startIso' | 'allDay' | 'rsvpDeadline' | 'date' | 'start' | 'span'>,
-  state: 'owed' | 'answered' | 'locked',
-  now: { date: string; hour: number; ms?: number },
-  timeZone: string,
-  clock: ChClock = '12',
-): string | null {
-  const c = replyClosesAt(e);
-  if (!c) return null;
-  const { day, time } = zonedWhen(c.at, timeZone, now.date, clock);
-  if (state === 'locked') return c.by === 'start' && !e.allDay ? `Replies closed when it started, ${day} at ${time}.` : `Replies closed ${day} at ${time}.`;
-  if (state === 'answered') return `You can change it until ${time}${day === 'today' ? ' today' : ` ${day}`}`;
-  if (c.by === 'deadline') return `Reply by ${day}, ${time}`;
-  if (e.allDay) return `Replies close ${day} at ${time}`;
-  return day === 'today' ? `Replies close when it starts, ${time}` : `Replies close when it starts, ${day} at ${time}`;
-}
-
-/**
  * Decision B (owner, wave 7): a player sees a meeting only when they are on its invite list, which is their own attendance
  * row (`own`; a player reads it before and after migration 20261017102000). Only when that read failed (`own` null) does
  * D2-8 decide: a meeting nobody is invited to is the coach's own. When the count failed too (`invitedCount` null) the

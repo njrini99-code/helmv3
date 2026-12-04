@@ -285,9 +285,9 @@ describe('Calendar parity · a timed event over several days is on every day it 
   });
 });
 
-describe('Calendar parity · a player’s reply locks when the server locks it (lib/calendar/rsvp.ts)', () => {
+describe('Calendar parity · a player’s Accept locks when the server locks it (lib/calendar/rsvp.ts)', () => {
   const player = { role: 'player' as const, viewerPlayerId: 'sofia' };
-  const reply = () => screen.queryByRole('radiogroup', { name: 'Your reply' });
+  const reply = () => screen.queryByRole('button', { name: 'Accept' });
 
   it('an all-day event stays open to replies through its day (the server gives it 24 hours from UTC midnight)', async () => {
     freezeClock();
@@ -302,20 +302,19 @@ describe('Calendar parity · a player’s reply locks when the server locks it (
     wrap(cal([{ ...TOUR[2]!, people: ['sofia'] }], { ...player, today: '2026-10-17', anchor: '2026-10-17' }), 'inv');
     await screen.findByRole('heading', { name: 'Fall Invitational' });
     expect(reply()).toBeNull();
-    // CAL-4: it says when replies closed.
-    expect(screen.getByText(/^Replies closed (when it started, )?.+ at \d{1,2}:\d{2} [AP]M\.$/)).toBeTruthy();
+    // Owner, 2026-12-03: plainly not accepted, with no line about when replies closed.
+    expect(document.querySelector('.ch-in__reply')!.textContent).toBe('Not accepted');
   });
 
-  it('past the reply deadline a coach set (in Fairway), the reply is closed and says why', async () => {
+  it('past the reply deadline a coach set (in Fairway), Accept is closed and it says Not accepted', async () => {
     freezeClock();
     wrap(cal([ev({ id: 'dl', title: 'Team dinner', date: '2026-10-16', startIso: '2026-10-16T23:00:00Z', people: ['sofia'], rsvpDeadline: '2026-10-14T16:00:00Z' })], player), 'dl');
     await screen.findByRole('heading', { name: 'Team dinner' });
     expect(reply()).toBeNull();
-    // CAL-4: the deadline the coach set, as a time in the team's zone (12:00 PM Eastern).
-    expect(screen.getByText(/^Replies closed .+ at 12:00 PM\.$/)).toBeTruthy();
+    expect(document.querySelector('.ch-in__reply')!.textContent).toBe('Not accepted');
   });
 
-  it('Needs your reply asks only for a reply the server would still take', async () => {
+  it('To accept asks only for an accept the server would still take', async () => {
     freezeClock();
     const open = ev({ id: 'op', title: 'Team dinner', date: '2026-10-16', startIso: '2026-10-16T23:00:00Z', people: ['sofia'] });
     const late = ev({ id: 'lt', title: 'Film session', date: '2026-10-16', startIso: '2026-10-16T21:00:00Z', people: ['sofia'], rsvpDeadline: '2026-10-14T16:00:00Z' });
@@ -326,7 +325,7 @@ describe('Calendar parity · a player’s reply locks when the server locks it (
     const rows = within(sec).getAllByRole('button').map((b) => b.textContent ?? '');
     // Beside a clash the reply row says its ask in words, as the coach's does, then the event, its day and its start.
     const replies = rows.filter((t) => !t.includes('Overlaps'));
-    expect(replies).toEqual([expect.stringMatching(/^Reply neededTeam dinner · Fri 16 · \d{1,2}:\d{2} [AP]M$/)]);
+    expect(replies).toEqual([expect.stringMatching(/^To acceptTeam dinner · Fri 16 · \d{1,2}:\d{2} [AP]M$/)]);
     expect(replies.some((t) => t.includes('Film session'))).toBe(false);
     expect(rows.some((t) => t.startsWith('Film session'))).toBe(false);
   });
@@ -416,20 +415,20 @@ describe('Calendar parity · an event that asks for replies and invites no one i
   const player = { role: 'player' as const, viewerPlayerId: 'sofia' };
   const open = (o: Partial<ChCalEvent> = {}) => ev({ id: 'tm', title: 'Team dinner', date: '2026-10-16', startIso: '2026-10-16T23:00:00Z', people: [], openReply: true, ...o });
 
-  it('a player not on any list gets the reply, sends it with respondToEvent, and is asked for it in Needs your reply', async () => {
+  it('a player not on any list gets Accept, sends it with respondToEvent, and is asked for it in To accept', async () => {
     freezeClock();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     a.respondToEvent.mockResolvedValue({ success: true });
     const view = wrap(cal([open()], player));
-    const sec = (await screen.findByText('Needs your reply')).closest('.ch-in__sec') as HTMLElement;
+    const sec = (await screen.findByText('To accept')).closest('.ch-in__sec') as HTMLElement;
     expect(within(sec).getByText(/Team dinner/)).toBeTruthy();
-    // The heading has said the ask: the row is the event and its time, not "Reply needed" again.
+    // The heading has said the ask: the row is the event and its time, not "To accept" again.
     expect(within(sec).getByRole('button').textContent).toMatch(/^Team dinnerFri 16 · /);
-    expect(within(sec).queryByText('Reply needed')).toBeNull();
+    expect(within(sec).getAllByText('To accept')).toHaveLength(1);
     view.unmount();
     wrap(cal([open()], player), 'tm');
     expect(await screen.findByText('Open to the whole team')).toBeTruthy();
-    await user.click(screen.getByRole('radio', { name: 'Going' }));
+    await user.click(screen.getByRole('button', { name: 'Accept' }));
     await waitFor(() => expect(a.respondToEvent).toHaveBeenCalledWith('tm', 'accepted'));
   });
 
@@ -437,7 +436,7 @@ describe('Calendar parity · an event that asks for replies and invites no one i
     freezeClock();
     wrap(cal([open({ openReply: false, people: [] })], player), 'tm');
     await screen.findByRole('heading', { name: 'Team dinner' });
-    expect(screen.queryByRole('radiogroup', { name: 'Your reply' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
   });
 
   it('the loader: no row the coach’s invitation wrote (notified_at) means open, so a teammate’s own reply keeps it open; a coach never gets the flag', async () => {

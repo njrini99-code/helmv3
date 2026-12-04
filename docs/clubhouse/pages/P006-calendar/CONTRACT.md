@@ -38,9 +38,10 @@ Status: DEFINED
 
 Calendar opens on the week that holds today, with the team's events on a grid
 and the day's panel beside it (60101); with no view, day or event in the
-address a player opens on the List from today, headed by Needs your reply (each
-owed event with when replies close), and a coach on the week (CAL-2, owner pick
-2026-12-03, amends D-22). The address decides the view, the day and
+address a player opens on the List from today, headed quietly by the events they
+still have to accept (a small "To accept" label, each row with its time and place
+and an Accept badge, no deadline line), and a coach on the week (CAL-2, owner pick
+2026-12-03, amends D-22; accept, not RSVP, owner 2026-12-03). The address decides the view, the day and
 the open event, and anything that is not real falls back (60102); the page
 writes `?view` for any view other than the role's own, so a reload keeps it. Other pages
 open New event through `?new=1` and its seeds (60103). Every time is in the
@@ -67,7 +68,7 @@ draws the grid, and the panel says there is nothing on the team calendar today
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 60101 | — | `CALENDAR_READY` | Calendar opens on the week that holds today for a coach, and on the List from today for a player (CAL-2, owner 2026-12-03): the month, the count of team events this week and the team's zone, the week grid, and beside it the day's panel (today's events, what needs attention, where the data comes from); a coach also gets New event. On the phone the week opens as Day; a player's List opens with Needs your reply. |
+| 60101 | — | `CALENDAR_READY` | Calendar opens on the week that holds today for a coach, and on the List from today for a player (CAL-2, owner 2026-12-03): the month, the count of team events this week and the team's zone, the week grid, and beside it the day's panel (today's events, what needs attention, where the data comes from); a coach also gets New event. On the phone the week opens as Day; a player's List opens with the events they still have to accept, under a quiet To accept label (owner, 2026-12-03: accept, not RSVP). |
 | 60102 | — | `ADDRESS_HOLDS_VIEW_DAY_AND_EVENT` | The address decides what is shown: ?view=day\|week\|month\|agenda, ?date=YYYY-MM-DD and ?event=<id> are read on the server, so the right window and the open panel are there on first paint and a state can be linked. A value that is not real (an unknown view, an impossible date such as 2026-02-30) falls back to the week and to today, an event that is no longer in the loaded range says so (CH-6305), and changing the view or the day rewrites the address. |
 | 60103 | — | `SEEDS_FROM_OTHER_PAGES` | ?new=1 opens New event once for a coach and drops itself from the address; &with=<player> makes it a meeting with only that player invited (a player the Calendar does not list invites nobody, never the team); &type= picks the new event's type from those a coach can create and ignores anything else. |
 | 60104 | — | `TIMES_ARE_THE_TEAMS_ZONE` | The loader reads every event that overlaps its window (it starts before the window ends and ends on or after its start), not only those that start in it, so a trip that began before the window fills the window's first days. Every time is resolved on the server in the team's timezone (Eastern time until the team sets one, and the page says so): a timed event is filed under its local day and hour; one that runs past midnight is on every day it covers, as production's calendar places it (its start to midnight, whole days, midnight to its end; one that ends at midnight exactly holds nothing of the next day), each day naming its part (From 7:00 AM, All day, Until 4:30 PM) and the panel the run's start and end; editing, Duplicate and a series edit from any of its days send the run's first day, start, last day and end, and in the week it is one bar in the all-day lane that drags by whole days with its times kept (P-4 4.5); an all-day event keeps its stored dates, one entry for each day of a span. The team's trips are read beside the events (golf_travel_itineraries, by team, never a test trip): a trip planned in Team Hub with no calendar event is a read-only all-day Travel row on each day it covers, its detail giving its departure and return times, its place and View itinerary to Team Hub's Travel; a trip linked to an event shows once, as that event (prod audit 2026-11-15, N13P-24). |
@@ -141,10 +142,10 @@ First-run and filtered empties are distinct, and a failed read is never shown as
 empty. An empty range still draws the grid and the panel says there is nothing
 on the team calendar today (60402). The agenda says its range is empty, and for
 the chosen players when the filter is on (60401). A coach with no overlaps and
-no replies waiting, and a player who is caught up, are told so (60406); on the
+nothing waiting to be accepted, and a player who is caught up, are told so (60406); on the
 phone, where the Summary is not drawn, the week's Needs attention is one line
-under the title ("1 overlap · 9 replies pending this week"; a player's "2
-events need your reply"), a tap opens the same list in a sheet, and with
+under the title ("1 overlap · 9 not accepted this week"; a player's "2
+events to accept"), a tap opens the same list in a sheet, and with
 nothing due there is no line at all, never a "caught up" line; a failed replies
 read says "Replies didn't load" (CAL-1, owner pick 2026-12-03, amends D-22). An event
 with no files (60403); a team with no documents to attach (60404); a day with
@@ -240,7 +241,7 @@ which folds into CH-1209 like the others: never a week without its trips.
 | 60607 | CH-6007 | `ATTACHING_A_FILE_FAILS` | Attaching a file fails |
 | 60608 | CH-6008 | `REMOVING_A_FILE_FAILS` | Removing a file fails |
 | 60609 | CH-6009 | `UNDO_ON_A_REMOVED_FILE_FAILS` | Undo on a removed file fails (refused, or the call throws) |
-| 60610 | CH-6010 | `A_PLAYERS_REPLY_FAILS` | A player's reply fails (or is locked) |
+| 60610 | CH-6010 | `A_PLAYERS_REPLY_FAILS` | A player's accept fails (or is locked) |
 | 60611 | CH-6011 | `SAVING_ATTENDANCE_FAILS` | Saving attendance fails |
 | 60612 | CH-6012 | `COPYING_AN_EVENT_LINK_FAILS` | Copying an event link fails |
 | 60613 | CH-6201 | `TEAM_EVENTS_DONT_LOAD` | Team events don't load |
@@ -346,16 +347,19 @@ retirement on 2026-11-14 every coach and player gets this page.
 What a coach has. Everything: New event, the N key and `?new=1` with its seeds,
 editing, moving and cancelling any event of the team (a series by scope),
 attendance, the people filter, overlaps, attaching and removing files, busy
-time, and both calendar-app links. On an event that asks for replies the
-Responses list is grouped as the coach acts on it: No reply first, with Nudge
-at its head (the peek's Messages link, prefilled; the coach presses Send, so
-nothing is sent from the Calendar, and a player who has left is not nudged),
-then Maybe, Can't make it and Going, each with its count and alphabetical
-inside; an invite list without replies stays one alphabetical list (CAL-7,
-owner pick 2026-12-03).
+time, and both calendar-app links. On an event that asks players to accept, the
+Responses list is grouped as the coach acts on it, kept light: Not accepted first,
+with Nudge at its head (the peek's Messages link, prefilled; the coach presses
+Send, so nothing is sent from the Calendar, and a player who has left is not
+nudged), then Accepted, each with its count and alphabetical inside. There is no
+going / maybe / can't breakdown: an older Maybe or Can't make it (written before
+the change) is listed last under "Answered before", plainly, its word on the row,
+and the tiles are Accepted, Not accepted and, only when there is one, Answered
+before. An invite list that asks for nothing stays one alphabetical list (CAL-7,
+owner pick 2026-12-03; accept, not RSVP, owner 2026-12-03).
 
 What a player has. The team's events with their times, places, notes and files;
-the reply on an event they are invited to (60807); their own classes and nothing
+Accept on an event they are invited to (60807); their own classes and nothing
 of a teammate's (60802); and the calendar-app sheet with their own schedule link
 (60804). A player never has a planning tool (60801), never a teammate's reply,
 because the browser is sent only the player's own place on each invite list and
@@ -397,7 +401,7 @@ enforces.
 | 60804 | — | `PLAYER_IS_NOT_OFFERED_THE_TEAM_LINK` | In Add to calendar app a player is offered only My schedule; the team link is a coach's, because createCalendarFeed refuses it to anyone else. |
 | 60805 | — | `ROUTE_STOPS_WITHOUT_A_SESSION_OR_TEAM` | With no session the route renders nothing (the page sends the visitor to login); a coach or player with no team gets the no-team page (CH-6307) and nothing is read; a coach is loaded as a coach with their own id and a player as that player with no coach id; a player whose team membership cannot be read throws to the route error view and is never told they have no team. |
 | 60806 | — | `SERVER_ACTIONS_ARE_THE_GATE` | Every write is checked again by its server action and by row-level security, whatever the screen shows: creating, editing and cancelling an event and adding or removing busy time are for a coach, attendance for a coach on the event's team, a team calendar link for a coach, a reply for an active member of the event's team, and attaching or detaching a file for the event's team coaches. Read in this pass, not run: no test here forces a refusal. |
-| 60807 | — | `REPLY_IS_FOR_INVITED_PLAYERS` | A player is offered the reply (Going, Maybe, Can't make it) only on an event that requires an RSVP, whose invite list they are on or that invites no one (the team's: any player may reply, as production allows, golf_event_attendance_insert_self; told "Open to the whole team"; from the rows, an invite list is the rows the coach's invitation wrote, notified_at, so a teammate's own reply keeps it open; and once migration 20261017102000 is applied the count function's coach_invited says the same, so a teammate's reply still keeps it open), that has not started and is not cancelled, locked when the server locks it (`lib/calendar/rsvp.ts`, as Fairway's drawer reads it): a timed event at its stored start, an all-day event 24 hours after its stored UTC midnight, every day of a run with the run, and any event past its reply deadline (`rsvp_deadline`, which Fairway's editor can set). While the reply is owed when the event is opened it is the panel's first section, above what changed and the facts, and once answered it sits under the facts (decided as the panel opens, so a re-read never moves it under a finger); it says when replies close, in the team's zone and the device's clock, the earlier of the start and the deadline: "Reply by today, 12:00 PM", "Replies close when it starts, 3:30 PM", "You can change it until 12:00 PM today", and once locked "Replies closed today at 12:00 PM." or "Replies closed when it started, today at 3:30 PM." (CAL-4, owner pick 2026-12-03; no countdown). An event without RSVP (requires_rsvp off or null, the default) shows no reply control, reply counts or badges, Needs attention row or Nudge; the coach panel lists it as Invited. The editor Require RSVP switch is off for a new event and is sent on create, edit and series edit (series only when changed). |
+| 60807 | — | `REPLY_IS_FOR_INVITED_PLAYERS` | A player is offered one action, Accept (owner, 2026-12-03: "RSVP for an event isn't important, just put accept or acknowledge"; it writes the server's own 'accepted', and the status enum is unchanged), only on an event that requires an RSVP, whose invite list they are on or that invites no one (the team's: any player may reply, as production allows, golf_event_attendance_insert_self; told "Open to the whole team"; from the rows, an invite list is the rows the coach's invitation wrote, notified_at, so a teammate's own reply keeps it open; and once migration 20261017102000 is applied the count function's coach_invited says the same, so a teammate's reply still keeps it open), that has not started and is not cancelled, locked when the server locks it (`lib/calendar/rsvp.ts`, as Fairway's drawer reads it): a timed event at its stored start, an all-day event 24 hours after its stored UTC midnight, every day of a run with the run, and any event past its reply deadline (`rsvp_deadline`, which Fairway's editor can set). While it is owed when the event is opened, Accept is the panel's first section, above what changed and the facts, and once accepted it reads "Accepted" under the facts (decided as the panel opens, so a re-read never moves it under a finger); once locked and not accepted it reads "Not accepted". There is no Going, Maybe or Can't make it, and no line about when replies close (CAL-4, owner pick 2026-12-03, as amended by the owner's accept the same day). An older Maybe or Can't make it still lets the player Accept. An event without RSVP (requires_rsvp off or null, the default) shows no Accept, counts or badges, Needs attention row or Nudge; the coach panel lists it as Invited. The editor's Ask players to accept switch (requires_rsvp) is off for a new event and is sent on create, edit and series edit (series only when changed). |
 | 60808 | — | `BUSY_TIME_IS_THE_COACHS_OWN` | Busy time is read only for a coach and only their own rows (coach_id is the signed-in coach), and is never read for a player. |
 
 From the shell (P001): 10801 CLUBHOUSE_GATE, 10802 ROLE_SCOPED_NAV,
@@ -416,7 +420,7 @@ Undo (61302).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 60901 | — | `CHANGE_LANDED` | A change that goes through the shell's useAction and lands names itself in a toast with the success haptic: Published, Moved or Saved, Cancelled, link ready, Busy time added, Removed, Attached, the player's reply, and the attendance marks saved. |
+| 60901 | — | `CHANGE_LANDED` | A change that goes through the shell's useAction and lands names itself in a toast with the success haptic: Published, Moved or Saved, Cancelled, link ready, Busy time added, Removed, Attached, the player's accept, and the attendance marks saved. |
 | 60980 | — | `LIMITS_SAVED` | Saving limits that pass the check says "Limits saved" with the success haptic, closes the sheet and reads the week again against them. |
 | 60981 | — | `CHANGE_TO_HOW_AN_EVENT_COUNTS_SAVED` | Saving how one event counts says so ("Practice round counts 3 hours", "Travel briefing doesn’t count", "… counts as drafted") with the success haptic, closes the sheet and reads the week again; As drafted removes the change. |
 | 60982 | — | `PRACTICE_HOURS_EXPORT_LANDED` | An export of the week that lands says so ("Practice hours exported · 5 players") with the success haptic: a download on a computer, the share sheet on a phone. |
@@ -495,7 +499,7 @@ lands, and attendance marks are local until Save.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 61301 | — | `REPLY_SHOWS_AT_ONCE` | A player's reply shows as chosen the moment they tap it and goes back to the last answer the server confirmed if the write is refused (CH-6010); the page reads again when it lands. |
+| 61301 | — | `REPLY_SHOWS_AT_ONCE` | A player's Accept shows as Accepted the moment they tap it and goes back to Accept if the write is refused or never reaches the server (CH-6010); the page reads again when it lands. |
 | 61302 | — | `FILE_REMOVAL_SHOWS_AT_ONCE_WITH_UNDO` | Removing a file from an event takes it off the list at once and offers Undo. A refusal brings the file back (CH-6008); Undo attaches it again and reads the list again; an Undo that is refused or throws is reported and told to attach the file again from Documents (CH-6009). |
 
 ## 14 — Retry / recovery
@@ -648,15 +652,15 @@ scroll. The phone Day row's time column grows with Dynamic Type
 (`60 × --ch-type-k`) and never wraps a time (CAL-10). The week strip's dots and the day's count are
 the team events that are on, as the desk's count is: a cancelled event is still
 listed, struck, and the count adds "· N cancelled". A player's List row says
-Reply where a reply is still owed, as the Day row does (Calendar tab scout,
-2026-12-03). A coach's Day and List rows end with the replies still out ("4 to
-reply", amber on the event's own day, tertiary before it; hidden words "4 replies
-still out") on an event that asks for replies and would still take one; it gives
-way to a Reply, Cancelled, change or Now badge, and is not shown when the replies
-read failed (CAL-6, owner pick 2026-12-03). A player's Day row keeps their own
-answer as its mark until the event starts (Going in green; Maybe and Can't
-make it neutral), last in the same order; when the re-read confirms a new
-reply, the old badge and the new crossfade on the quick beat (iOS curve) and
+Accept where they still have to accept, as the Day row does (Calendar tab scout,
+2026-12-03; Reply until the owner's accept). A coach's Day and List rows end with
+how many haven't accepted ("4 not accepted", amber on the event's own day,
+tertiary before it) on an event that asks players to accept and would still take
+it; it gives way to an Accept, Cancelled, change or Now badge, and is not shown
+when the replies read failed (CAL-6, owner pick 2026-12-03). A player's Day row
+shows "Accepted" in green as its mark until the event starts, last in the same
+order (an older Maybe or Can't make it shows no mark); when the re-read confirms
+the accept, Accept and Accepted crossfade on the quick beat (iOS curve) and
 the row takes L6's changed wash (`data-ch-saved`, 520 ms), on the viewer's own
 row only (CAL-12, owner pick 2026-12-03). On today, a coach's phone Day leads
 with a card for the event that is on (else the one starting within 30 minutes,
