@@ -297,7 +297,7 @@ export async function PracticePlanRoute({ planId }: { planId: string }) {
   if (coach) {
     // The coach's page (RULES R12, R15, R18): the state line with its one primary action and who published it, Run on the day, the
     // banners, then the groups and stops. On a desk the sheet (the timeline) and this pane sit side by side.
-    const run = coach.start && coach.status.status === 'published' ? { planId, title: coach.status.title, version: coach.status.version, body: coach.liveBody ?? coach.body, draft: coach.body, edited: coach.status.edited, start: coach.start, zone: coach.zone, serverNow: Date.now(), drills: coach.liveDrills, scores: runScores } : null;
+    const run = coach.start && coach.status.status === 'published' ? { planId, title: coach.status.title, version: coach.status.version, body: coach.liveBody ?? coach.body, draft: coach.body, edited: coach.status.edited, start: coach.start, zone: coach.zone, serverNow: Date.now(), drills: coach.liveDrills, scores: runScores, eventEnd: coach.end ?? null, userId: session.userId } : null;
     return (
       <CoachPlanPage
         plan={load.plan}

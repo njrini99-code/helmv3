@@ -31,7 +31,7 @@ describe('a saved drill score', () => {
     render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[]} players={PLAYERS} endsAt={Date.now() + 30 * 60_000} />);
     // A score starts blank and Save waits for one (tab scout 2026-12-03): enter a 1 first.
     fireEvent.click(screen.getByRole('button', { name: 'One more' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save( |$)/ }));
     await waitFor(() => expect(record).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(successes()).toBe(1));
   });
@@ -43,7 +43,7 @@ describe('a saved drill score', () => {
     render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[]} players={PLAYERS} endsAt={endsAt} />);
     // A score starts blank and Save waits for one (tab scout 2026-12-03): enter a 1 first.
     fireEvent.click(screen.getByRole('button', { name: 'One more' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save( |$)/ }));
     await waitFor(() => expect(record).toHaveBeenCalledTimes(1));
     await new Promise((r) => setTimeout(r, 80));
     land({ success: true, id: 'late' });
@@ -57,7 +57,7 @@ describe('a saved drill score', () => {
     const { unmount } = render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[]} players={PLAYERS} endsAt={Date.now() + 30 * 60_000} />);
     // A score starts blank and Save waits for one (tab scout 2026-12-03): enter a 1 first.
     fireEvent.click(screen.getByRole('button', { name: 'One more' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save( |$)/ }));
     await waitFor(() => expect(record).toHaveBeenCalledTimes(1));
     unmount();
     land({ success: true, id: 'gone' });
@@ -70,7 +70,7 @@ describe('a saved drill score', () => {
     render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[]} players={PLAYERS} endsAt={Date.now() + 30 * 60_000} />);
     // A score starts blank and Save waits for one (tab scout 2026-12-03): enter a 1 first.
     fireEvent.click(screen.getByRole('button', { name: 'One more' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save( |$)/ }));
     await waitFor(() => expect(record).toHaveBeenCalledTimes(1));
     await new Promise((r) => setTimeout(r, 0));
     expect(successes()).toBe(0);
@@ -80,7 +80,7 @@ describe('a saved drill score', () => {
     render(<PlayerScores planId="plan" playerId="me" drills={[MAKES]} results={[]} />);
     // A score starts blank and Save waits for one (tab scout 2026-12-03): enter a 1 first.
     fireEvent.click(screen.getByRole('button', { name: 'One more' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save( |$)/ }));
     await waitFor(() => expect(successes()).toBe(1));
   });
 

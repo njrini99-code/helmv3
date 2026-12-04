@@ -10,7 +10,8 @@ import { useChReducedMotion } from '../lib/reduced-motion';
  * change"): when the figure changes after mount, each changed digit travels once from the old figure to the new one in
  * its own column, 280 ms on the iOS curve, transform only (WAAPI with a cubic, which the compositor runs; never
  * `linear()` or `@property`, which iOS 27.2 runs on the main thread). Only for the named figures: the team scoring
- * average, practice hours, a player's SG total, a standing.
+ * average, practice hours, a player's SG total, a standing, and Run's times a move of the rest of practice changed (PRAC-9,
+ * `screens/practice/RunTime.tsx`). `ui/__tests__/DigitRoll.test.tsx` pins who may import it.
  *   - First paint is the figure as plain text: nothing rolls until the value changes after mount (`useChangedValue`).
  *   - `still` holds the roll (while a person scrubs a chart): the new figure shows at once.
  *   - Reduce Motion and Animations off show the new figure at once.
