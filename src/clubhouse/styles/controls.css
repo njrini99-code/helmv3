@@ -1951,6 +1951,32 @@ html[data-fw-theme='dark'] .ch-fsheet-act__card {
   outline: 2px solid var(--ch-border-focus);
   outline-offset: -2px;
 }
+/* A row that only opens (ROS-2, Roster): its actions side by side at the edge, each its own width (SwipeRow sets it) and
+   the row's full height. The plate is the colour of the action nearest the middle, so a drag into the rubber band shows
+   more of that action, never a blank strip. Amber for Injured and ink for Away flip with the theme, as their text does. */
+.ch-swipe__acts.is-many.is-leading {
+  justify-content: flex-start;
+}
+.ch-swipe__acts.is-many.is-trailing {
+  justify-content: flex-end;
+}
+.ch-swipe__acts.is-many .ch-swipe__act {
+  flex: none;
+  padding-inline: var(--ch-space-2);
+}
+.ch-swipe__act.is-warn,
+.ch-swipe__acts.is-plate-warn {
+  background: var(--ch-warn-ink);
+  color: var(--ch-bg-page);
+}
+.ch-swipe__act.is-plain,
+.ch-swipe__acts.is-plate-plain {
+  background: var(--ch-crh-ink2);
+  color: var(--ch-bg-page);
+}
+.ch-swipe__acts.is-plate-accent {
+  background: var(--ch-green-fill-600);
+}
 
 /* The lane's sheets (classes-roster-home 05 "the standard rule", 06 1.3): only inside a flagged screen's main, so every other Modal is as today. */
 main[data-ch-crh='on'] .ch-modal[data-ch-at-rest] .ch-modal__panel {

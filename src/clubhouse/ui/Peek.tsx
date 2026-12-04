@@ -13,6 +13,7 @@ import { CH_LONG_PRESS_MS, holdIn, type HoldIn } from '../lib/hold-in';
 import { CH_DUR, CH_EASE, CH_EASE_SHEET, chSpring } from '../lib/motion';
 import { chMenuMotion } from '../lib/menu-motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
+import { SWIPE_CLAIM_EVENT } from '../lib/swipe-row';
 import { Icon } from './Icon';
 
 /**
@@ -200,6 +201,17 @@ export function PeekTarget({
     },
     [],
   );
+
+  // A swipe row around this target claimed the finger (ROS-2): the hold gives up, since its moves no longer reach it.
+  const giveUpRef = useRef(giveUp);
+  giveUpRef.current = giveUp;
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const onClaim = () => giveUpRef.current();
+    el.addEventListener(SWIPE_CLAIM_EVENT, onClaim);
+    return () => el.removeEventListener(SWIPE_CLAIM_EVENT, onClaim);
+  }, []);
 
   // A hover card belongs to where the target was: Esc, or a scroll that moves the target, puts it away.
   const openedAt = mode?.kind === 'hover' ? mode.rect.top : null;

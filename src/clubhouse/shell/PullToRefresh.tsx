@@ -37,15 +37,18 @@ function inIOSApp(): boolean {
 }
 
 /**
- * Whether a touch can start a pull: a phone page at its top, with no screen pushed, no full-screen flow, no sheet and
- * no scroll lock, landing on the page itself (not its bar), outside a text area and outside any inner scroller that
- * is not at its own top.
+ * Whether a touch can start a pull: a phone page at its top, with no screen pushed, no full-screen flow, no sheet, no
+ * scroll lock and no write the page holds the pull off for (`data-ch-pull-hold`), landing on the page itself (not its
+ * bar), outside a text area and outside any inner scroller that is not at its own top.
  */
 function canPull(target: EventTarget | null): boolean {
   if (!window.matchMedia(PHONE).matches || window.scrollY > 0) return false;
   const root = document.querySelector('.ch-root');
   if (!root || root.hasAttribute('data-phone-immersive') || root.hasAttribute('data-phone-notabs')) return false;
   if (document.body.style.position === 'fixed' || document.querySelector('dialog[open]')) return false;
+  // A page holds the pull off while a write of its own is in flight (ROS-7: Roster's availability, a request, a removal), so
+  // a read never lands under an optimistic change and puts the old value back before the write answers.
+  if (document.querySelector('[data-ch-pull-hold]')) return false;
   const canvas = document.getElementById('ch-canvas');
   if (!(target instanceof Element) || !canvas?.contains(target)) return false;
   // Never inside a sheet or a form (B7): a drag there is the sheet's or the field's.

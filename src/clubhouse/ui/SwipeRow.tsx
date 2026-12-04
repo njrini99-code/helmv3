@@ -6,7 +6,8 @@ import { haptic } from '../lib/haptics';
 import { CH_DUR, CH_EASE, chSpringCurve } from '../lib/motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
 import { chSupportsLinear, releaseSpeed } from '../lib/sheet-drag';
-import { SWIPE_ACTION_PX, swipeArmed, swipeAxis, swipeLanding, swipeOffset, type SwipeSide } from '../lib/swipe-row';
+import { SWIPE_ACTION_PX, SWIPE_CLAIM_EVENT, swipeArmed, swipeAxis, swipeLanding, swipeOffset, swipeShape, type SwipeSide } from '../lib/swipe-row';
+import { claimTouch } from '../lib/touch-claim';
 import { Icon } from './Icon';
 import { PresenceRow } from './ListPresence';
 
@@ -14,8 +15,11 @@ export interface SwipeAction {
   label: string;
   icon: LucideIcon;
   /** Danger reads red and gives the warning tick when a full swipe runs it (D-70); accent is the green fill. */
-  tone: 'accent' | 'danger';
+  /** `warn` (amber) and `plain` (ink) are for a row that only opens: Roster's Injured and Away (ROS-2). */
+  tone: 'accent' | 'danger' | 'warn' | 'plain';
   run: () => void;
+  /** The control's id on a row that only opens (ROS-2); a full-swipe row's buttons keep the shared ids. */
+  ctl?: string;
 }
 
 /**
@@ -34,15 +38,37 @@ export function SwipeRow({
   trailing,
   className,
   onClaim,
+  full = true,
+  actionWidth = SWIPE_ACTION_PX,
+  as = 'div',
+  'data-ctl': ctl,
   children,
 }: {
-  leading?: SwipeAction | null;
-  trailing?: SwipeAction | null;
+  /** One action, or (with `full={false}`) several side by side, the first nearest the row's edge. */
+  leading?: SwipeAction | readonly SwipeAction[] | null;
+  trailing?: SwipeAction | readonly SwipeAction[] | null;
   className?: string;
   /** Runs once a drag is claimed as a swipe, e.g. to cancel the row's long press (its events stop reaching it). */
   onClaim?: () => void;
+  /**
+   * False (ROS-2, Roster): no full-swipe commit. A side opens to all its actions and letting go never runs one, so a pick is
+   * always a tap; the light `press` marks the drag passing its actions' width. True (the default): one action a side, run
+   * by a swipe past the full mark, with the selection tick there.
+   */
+  full?: boolean;
+  /** Each action's width in px (Roster's are 84, the full row height). */
+  actionWidth?: number;
+  /** `li` for a row inside a list (`GroupList`'s `<ul>`). */
+  as?: 'div' | 'li';
+  'data-ctl'?: string;
   children: ReactNode;
 }) {
+  const leadingActs = toList(leading);
+  const trailingActs = toList(trailing);
+  // A full swipe runs one action, so it takes the side's first; several are for a row that only opens.
+  const leadFirst = leadingActs[0] ?? null;
+  const trailFirst = trailingActs[0] ?? null;
+  const shape = swipeShape({ leading: full ? 1 : leadingActs.length, trailing: full ? 1 : trailingActs.length }, full ? SWIPE_ACTION_PX : actionWidth, full);
   const reduced = useChReducedMotion();
   const root = useRef<HTMLElement | null>(null);
   const content = useRef<HTMLDivElement | null>(null);
@@ -56,7 +82,7 @@ export function SwipeRow({
   const hideAfter = useRef(0);
   /** The tap a drag ends in (or one that shuts an open row) never lands on the row. */
   const swallow = useRef(false);
-  const sides = { leading: !!leading, trailing: !!trailing };
+  const sides = { leading: leadingActs.length > 0, trailing: trailingActs.length > 0 };
 
   const paint = useCallback((offset: number) => {
     offsetNow.current = offset;
@@ -115,8 +141,8 @@ export function SwipeRow({
     return () => document.removeEventListener('pointerdown', away, true);
   }, [open, shut]);
 
-  const runSide = (side: SwipeSide, speed: number) => {
-    const action = side === 'leading' ? leading : trailing;
+  const runSide = (side: SwipeSide, speed: number, picked?: SwipeAction) => {
+    const action = picked ?? (side === 'leading' ? leadFirst : trailFirst);
     setOpen(null);
     settle(0, speed);
     if (!action) return;
@@ -126,8 +152,8 @@ export function SwipeRow({
   };
 
   return (
-    <PresenceRow data-ctl="CTL-P007-149"
-      as="div"
+    <PresenceRow data-ctl={ctl ?? 'CTL-P007-149'}
+      as={as}
       ref={root}
       className={'ch-swipe' + (className ? ` ${className}` : '')}
       data-ch-swipe-row=""
@@ -158,7 +184,15 @@ export function SwipeRow({
         if (d.axis == null) {
           d.axis = swipeAxis(dx, e.clientY - d.y0);
           if (d.axis !== 'x') return;
-          // Claimed: the row is the finger's now, not the list's scroll or the tap underneath.
+          // A pull to refresh the page already took (the shell's, CH-1909) keeps the finger: the row stays put.
+          if (document.querySelector('.ch-ptr[data-state="pull"], .ch-ptr[data-state="spin"]')) {
+            d.axis = 'y';
+            return;
+          }
+          // Claimed: the row is the finger's now, not the list's scroll or the tap underneath. A hold under the finger
+          // (a peek) gives up, and a pull to refresh that hasn't started stays off (lib/touch-claim.ts).
+          e.target?.dispatchEvent(new Event(SWIPE_CLAIM_EVENT, { bubbles: true }));
+          if (e.pointerType === 'touch') claimTouch('lifted');
           (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
           onClaim?.();
           swallow.current = true;
@@ -167,11 +201,14 @@ export function SwipeRow({
         d.samples.push([e.timeStamp, e.clientX]);
         if (d.samples.length > 12) d.samples.shift();
         const width = root.current?.offsetWidth || 390;
-        d.offset = swipeOffset(d.base + dx, width, sides);
-        const armed = swipeArmed(d.offset, width);
+        d.offset = swipeOffset(d.base + dx, width, sides, shape);
+        const armed = swipeArmed(d.offset, width, shape);
         if (armed !== d.armed) {
           d.armed = armed;
-          haptic('select');
+          // A full swipe ticks each way across its mark; a row that only opens marks its threshold once, going out, with
+          // the light `press` (a threshold crossing in the haptic map), and nothing else on the drag.
+          if (full) haptic('select');
+          else if (armed) haptic('press');
         }
         paint(d.offset);
         setShowing(d.offset > 0 ? 'leading' : d.offset < 0 ? 'trailing' : null);
@@ -190,7 +227,7 @@ export function SwipeRow({
         }
         const width = root.current?.offsetWidth || 390;
         const speed = releaseSpeed(d.samples, e.timeStamp);
-        const landing = swipeLanding(d.offset, speed, width);
+        const landing = swipeLanding(d.offset, speed, width, shape);
         if (landing.kind === 'full') runSide(landing.side, speed);
         else if (landing.kind === 'open') {
           setOpen(landing.side);
@@ -213,12 +250,43 @@ export function SwipeRow({
         e.stopPropagation();
       }}
     >
-      {leading && <SwipeButton data-ctl="CTL-P007-150" side="leading" action={leading} open={open === 'leading'} onRun={() => runSide('leading', 0)} />}
-      {trailing && <SwipeButton data-ctl="CTL-P007-151" side="trailing" action={trailing} open={open === 'trailing'} onRun={() => runSide('trailing', 0)} />}
+      {full ? (
+        <>
+          {leadFirst && <SwipeButton data-ctl="CTL-P007-150" side="leading" action={leadFirst} open={open === 'leading'} onRun={() => runSide('leading', 0)} />}
+          {trailFirst && <SwipeButton data-ctl="CTL-P007-151" side="trailing" action={trailFirst} open={open === 'trailing'} onRun={() => runSide('trailing', 0)} />}
+        </>
+      ) : (
+        <>
+          {leadingActs.length > 0 && <SwipeButtons side="leading" actions={leadingActs} width={actionWidth} open={open === 'leading'} onRun={(a) => runSide('leading', 0, a)} />}
+          {trailingActs.length > 0 && <SwipeButtons side="trailing" actions={trailingActs} width={actionWidth} open={open === 'trailing'} onRun={(a) => runSide('trailing', 0, a)} />}
+        </>
+      )}
       <div ref={content} className="ch-swipe__c">
         {children}
       </div>
     </PresenceRow>
+  );
+}
+
+const toList = (a: SwipeAction | readonly SwipeAction[] | null | undefined): readonly SwipeAction[] => (!a ? [] : Array.isArray(a) ? a : [a as SwipeAction]);
+
+/**
+ * A side of a row that only opens (ROS-2): its actions side by side in the order given, left to right, packed against the
+ * row's edge, each `width` px and the row's full height. Each is a real button, inert while the side is shut. The plate
+ * under them spans the row in the colour of the action nearest the row's middle, so a drag past the actions' width (the
+ * rubber band) shows more of that action, never a blank strip, and the content's translate alone reveals them (F6).
+ */
+function SwipeButtons({ side, actions, width, open, onRun }: { side: SwipeSide; actions: readonly SwipeAction[]; width: number; open: boolean; onRun: (a: SwipeAction) => void }) {
+  const inner = side === 'leading' ? actions[actions.length - 1] : actions[0];
+  return (
+    <div className={`ch-swipe__acts is-${side} is-many is-plate-${inner?.tone ?? 'accent'}`} inert={!open} aria-hidden={!open || undefined}>
+      {actions.map((a) => (
+        <button key={a.label} data-ctl={a.ctl} type="button" className={`ch-swipe__act is-${a.tone}`} style={{ width, minWidth: width }} onClick={() => onRun(a)}>
+          <Icon icon={a.icon} size={18} />
+          <span>{a.label}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
