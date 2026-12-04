@@ -524,6 +524,7 @@ only). Everything else is the shell's (D-64).
 | 131602 | CH-13602 | `HOVERING_AN_INSIGHT_ROW_OR_A_PLAYER` | Hovering an insight row or a player |
 | 131603 | CH-13620 | `ASK_HIDE_CHATS` | Ask: Hide chats |
 | 131604 | CH-13621 | `ASK_THE_PHONE_DRAWER_IS_DRAGGED` | Ask: The phone drawer is dragged |
+| 131605 | CH-13640 | `PRACTICE_RUN_A_BLOCK_ENDS_WHILE_THE` | Practice: Run, a block ends while the page is open (MO-8) |
 
 From the shell (P001): 11601 CH-1601, 11602 CH-1602, 11603 CH-1603,
 11604 CH-1604, 11605 CH-1605, 11606 CH-1606, 11607 CH-1607, 11608 CH-1608,

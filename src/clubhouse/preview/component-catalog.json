@@ -12105,6 +12105,7 @@
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
         "src/clubhouse/styles/tournaments-desk.css",
+        "src/clubhouse/styles/tournaments-lineup.css",
         "src/clubhouse/styles/tournaments-live.css",
         "src/clubhouse/styles/tournaments.css",
         "src/clubhouse/styles/ui.css"
@@ -12219,6 +12220,19 @@
         "TourNotice"
       ],
       "styles": [
+        "src/clubhouse/styles/tournaments.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/screens/tournaments/TourWash.tsx",
+      "group": "screens",
+      "exports": [
+        "TourWash"
+      ],
+      "styles": [
+        "src/clubhouse/styles/tournaments-lineup.css",
         "src/clubhouse/styles/tournaments.css"
       ],
       "examples": [],
@@ -15056,6 +15070,7 @@
         "src/clubhouse/styles/calendar.css",
         "src/clubhouse/styles/class-awareness.css",
         "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/recruiting.css",
         "src/clubhouse/styles/rounds-track.css",
         "src/clubhouse/styles/ui.css"
@@ -20423,6 +20438,7 @@
         "ch-hrs-tools__act",
         "ch-hrs-tr",
         "ch-hrs-tr--head",
+        "ch-hrs-wash",
         "ch-hrs-who",
         "ch-hrs-who__n",
         "ch-hrs-who__t",
@@ -22517,6 +22533,7 @@
         "ch-prc-run__now",
         "ch-prc-run__over",
         "ch-prc-run__rest",
+        "ch-prc-run__swap",
         "ch-prc-run__then",
         "ch-prc-run__what",
         "ch-prc-save",
@@ -22602,6 +22619,8 @@
         "ch-seg--block",
         "ch-seg__b",
         "ch-sr-only",
+        "ch-swap__body",
+        "ch-swap__item",
         "ch-switch"
       ],
       "tokens": [
@@ -32950,7 +32969,8 @@
         "ch-tour-lu-slot__n",
         "ch-tour-lu-slot__who",
         "ch-tour-lu-slots",
-        "ch-tour-lu-strip"
+        "ch-tour-lu-strip",
+        "ch-tour-wash"
       ],
       "tokens": [
         {
@@ -33143,6 +33163,8 @@
         "ch-tour-ph",
         "ch-tour-under",
         "ch-tour-views",
+        "ch-tour-wash",
+        "ch-tour-wash--chip",
         "ch-tour-washable"
       ],
       "tokens": []
