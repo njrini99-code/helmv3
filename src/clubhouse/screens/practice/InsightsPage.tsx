@@ -232,7 +232,7 @@ function HoursTab({ data, weeks }: { data: ChInsightsData; weeks: ChInsightWeeks
       {assumed && (
         <p className="ch-pin-assumed" role="note" data-ch="limits-assumed">
           {assumed}{' '}
-          <Button variant="ghost" size="sm" href={HOURS_SETTINGS}>
+          <Button data-ctl="CTL-P017-170" variant="ghost" size="sm" href={HOURS_SETTINGS}>
             Set your division and season in Calendar › Practice hours
           </Button>
         </p>

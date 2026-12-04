@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PP_PLAN_PART } from '../../../preview/fixtures-practice-plan';
+import { PP_PLAN_PART } from '../preview/fixtures-practice-plan';
 
 const save = vi.fn();
 const publish = vi.fn();
@@ -10,12 +10,12 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: 
 vi.mock('@/app/golf/actions/practice-plans', () => ({ savePracticePlan: (...a: unknown[]) => save(...a) }));
 vi.mock('@/app/golf/actions/practice-publish', () => ({ publishPracticePlan: (...a: unknown[]) => publish(...a) }));
 vi.mock('@/app/golf/actions/practice-schedule', () => ({ movePracticeStart: (...a: unknown[]) => moveStart(...a) }));
-vi.mock('../../../ui/Toast', () => ({ useToast: () => toast }));
-vi.mock('../../../lib/haptics', () => ({ haptic: vi.fn(), hapticScrub: vi.fn() }));
+vi.mock('../ui/Toast', () => ({ useToast: () => toast }));
+vi.mock('../lib/haptics', () => ({ haptic: vi.fn(), hapticScrub: vi.fn() }));
 
-import { lateBlock, lateBody, lateKey, latePreview, overBy, startPreview, startSteps, stepLabel } from '../run-late';
-import { RunningLate } from '../RunningLate';
-import { PlanRun, shiftOffered } from '../PlanRun';
+import { lateBlock, lateBody, lateKey, latePreview, overBy, startPreview, startSteps, stepLabel } from '../screens/practice/run-late';
+import { RunningLate } from '../screens/practice/RunningLate';
+import { PlanRun, shiftOffered } from '../screens/practice/PlanRun';
 
 /** PRAC-2 (owner pick A, 3 Dec 2026): Running late, one sheet that shows the new times before it moves anything. */
 const body = PP_PLAN_PART.draft.body; // Warm-up 30, Putting rotation 3 × 20, Move 10, Holes 60, Pressure finish 15, Wrap 5
@@ -117,7 +117,7 @@ describe('Running late', () => {
     expect(save).not.toHaveBeenCalled();
     expect(publish).not.toHaveBeenCalled();
   });
-  it('says why when the start could not move', async () => {
+  it('CH-17021: says why when the start could not move', async () => {
     moveStart.mockResolvedValue({ success: false, error: 'The start changed since you opened Run. Nothing moved.', code: 'CH-17021' });
     render(<RunningLate {...base} mode="start" index={0} now={start.getTime() - 60 * MIN} />);
     fireEvent.click(screen.getByRole('button', { name: /^Start at /, hidden: true }));

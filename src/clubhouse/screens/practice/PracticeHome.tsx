@@ -302,12 +302,12 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
                   Review and publish and Publish edits go to the builder's Review: Home never publishes (R9, R11). */}
               <div className="ch-prc-next__a" data-lead={keys.lead ?? undefined}>
                 {keys.lead === 'review' && up.editHref && (
-                  <Button variant="primary" href={reviewHref(up.editHref)}>
+                  <Button data-ctl="CTL-P017-172" variant="primary" href={reviewHref(up.editHref)}>
                     Review and publish
                   </Button>
                 )}
                 {keys.lead === 'publishEdits' && up.editHref && (
-                  <Button variant="primary" href={reviewHref(up.editHref)}>
+                  <Button data-ctl="CTL-P017-173" variant="primary" href={reviewHref(up.editHref)}>
                     Publish edits
                   </Button>
                 )}

@@ -134,6 +134,7 @@ Scheduled publish (RULES F6, 2 Dec 2026; migration `20261201100000`, held):
 | 170612 | CH-17010 | `MARKING_OWN_WORK_OR_A_MAKE_UP` | Marking own work or a make-up done fails |
 | 170613 | CH-17215 | `A_PLAYERS_MAKE_UPS_DONT_LOAD_ON` | A player's make-ups don't load on Practice home (the read failed; missing Practice tables are not this) |
 | 170614 | CH-17216 | `A_PLANS_MAKE_UPS_DONT_LOAD_ON` | A plan's make-ups don't load on the coach's plan page (the read failed; missing Practice tables are not this) |
+| 170615 | CH-17021 | `MOVING_A_PRACTICES_START_FROM_RUN_FAILS` | Moving a practice's start from Run fails (PRAC-2) |
 
 ## 07 — Network / offline
 
@@ -141,6 +142,12 @@ Status: DEFINED
 
 Offline and slow saves are the shell's; the builder's own offline line is the
 row named under 06.
+
+A score saved in Run with no signal (PRAC-5, owner pick A, 3 Dec 2026) is kept on this phone (`lib/kept-scores.ts`, local
+storage keyed by user and plan) and sent when the signal returns: on the next open of the plan, on `online` and when the page
+is back in view (`useKeptScoreSender`). Its chip carries a champagne dot (", kept on this phone" to a reader) and Run says
+"N scores kept on this phone. They send when you have signal." A score the server refuses once sent is shown in words and
+dropped. Kept scores are cleared when they send and on sign-out (`clearAllKeptScores` in `sign-out.ts`).
 
 From the shell (P001): 10701 CH-1901, 10702 CH-1902, 10703 CH-1903,
 10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10707 CH-1912, 10708 CH-1913,
@@ -220,6 +227,10 @@ Neither republishes. `shortenedOverrun` and `trimToFit` in `src/lib/coachhelm/v3
 R18 (1 Dec 2026), roster changes: the coach's page names active players who are not in the plan, and plan players in no group while
 the plan has Stations ("2 players aren't in this plan"). Add puts them in the draft, each in the group with the fewest players (the
 earlier group on a tie), newcomers ordered by last name, first name, id; the coach then republishes (`rosterGaps`, `addToPlan`).
+
+Running late (PRAC-2): when a move would end the plan past the practice's end, the sheet says so in amber ("Ends 5:20, 10 min
+past the practice. Extend the practice in Calendar if you need to.") and the move still goes. Practice Insights (PRAC-3): a week over the team's weekly limit says by how much
+in amber ("3 h 10 over the week, with Saturday still planned"), and a finished week short of its days off says so.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -302,8 +313,8 @@ Another coach saved the plan first: the save is refused as stale and the builder
 Rules from `RULES.md` and the audit of 1 Dec 2026:
 
 - R13, after a publish, edits are a draft on top of the live version. Players, Run and Print read the live version
-  (`golf_practice_plan_versions`, `is_live`); the coach's plan page and the builder read the draft. Run's Shift is held while
-  the plan has unpublished edits ("Publish or discard your edits to shift the rest of practice."), because a shift saves and
+  (`golf_practice_plan_versions`, `is_live`); the coach's plan page and the builder read the draft. Run's Move the rest is held
+  while the plan has unpublished edits ("Publish or discard your edits to move the rest of practice."), because a move saves and
   republishes the draft.
 - R12 (1 Dec 2026), drills are frozen at publish: `golf_practice_plan_publish` writes each drill's card (name, goal, setup, scoring,
   levels, diagram) into the version body under `drills`, keyed `src:id`. Players, Print and Run read that card; a version without
@@ -311,11 +322,39 @@ Rules from `RULES.md` and the audit of 1 Dec 2026:
   publish" when the bank's card changed (`drillFace`) or was archived since; a drill the read could not see claims nothing.
 - Run's phases (1 Dec 2026): "Starts in N" from 2 hours before the start, the live block with the minutes left, and "Practice is
   over" for 2 hours after the end, all from epochs (`runPhase`), so a practice across midnight is one practice. Times are in the
-  team's zone. Shift ("Shift the rest 5 min earlier" / "later") is offered only while practice is live (`shiftOffered`): it
-  grows or shrinks the block under way when the button was pressed. Before the start Run offers no Shift, because the start
-  is the calendar event's time, which Run does not write (tab scout 3 Dec 2026: a shift before the start stretched Warm-up).
-- The player's Practice tab works out Now and Next on the phone, once a minute (`useNow`, `stopsAt`), as their plan page
-  does; the loader's flags stand until the first tick.
+  team's zone.
+- Running late (PRAC-2, owner pick A, 3 Dec 2026): while practice is live Run offers Move the rest (`shiftOffered` is `rest`);
+  before the start it says "Starts 2:00" and offers Move the start (`start`). Both open one sheet (`RunningLate.tsx`): a step
+  (5 min earlier, 5, 10 or 15 min later), the times that move before and after (`latePreview`), the new end, an amber note when
+  the rest would run past the practice's end, and Tell players (off by default). Move the rest grows or shrinks the block that
+  was under way when the button was pressed (a Stations block by its turn, 5 to 60 minutes) and saves then publishes the draft
+  (`notify` now or none). Move the start writes the calendar event's start and end through `movePracticeStart`
+  (`practice-schedule.ts`, wrapped by `withAdminObserved`): only before the start, only by 5 to 15 minutes, refused as stale when
+  the start changed since Run read it, and it tells players only when Tell players is on (CH-17021). The plan is untouched.
+- Run keeps the screen awake while practice is live (PRAC-4: `lib/use-wake-lock.ts`, released when the phase ends or the page
+  hides, taken again when it returns), and says "Screen stays on during practice". A browser without the Wake Lock API says
+  nothing.
+- Practice home on the day (PRAC-1): inside Run's window Up next becomes On now (`OnNowCard.tsx`), drawn from the live version
+  the loader reads (`readLiveBody`, R13) once `now` is within 2 hours of the start. Before the start it counts down; during
+  practice it shows the block, the minutes left, a bar, each group's stop and the Then line, with one key, Open Run, to the plan
+  page at `#run`; after the plan it is Up next again. It ticks every 30 seconds and when the page is back in view, and never
+  refetches.
+- Up next's keys (PRAC-7): the lead is the step the plan waits for (`up-next.ts`): Review and publish (a draft), Publish edits
+  (edits not published), Build plan (no plan), Open plan (published). Review and publish and Publish edits go to the builder's
+  Review (`?step=review`); Home never publishes. The lead is filled on the phone and the desk (owner, 3 Dec 2026), so a desk has
+  two filled keys, New plan and the lead.
+- Plan rows (PRAC-8): a coach row has one quiet line, `data-ch="row-follow"`: "Seen by N of M" on a coming published plan, and
+  own work done and open make-ups on the newest 20 past plans (`practice-home-follow.ts`, four batched reads for the team). A
+  count whose read failed is left off, never shown as zero, and Home never fails for it. Champagne marks what still needs
+  someone. A player's rows never carry it (R20). The scored count is not on the row yet.
+- The player's Practice tab works out Now and Next on the phone every 30 seconds and when the page is back in view (`useNow`
+  with `onVisible`, `stopsAt`), as their plan page does; the loader's flags stand until the first tick. During practice the card
+  leads with the stop on now (PRAC-6, `NowStop`): Now, until when and the minutes left, the drill (else the place) large, a
+  quiet bar, then the next stops. The player's own work for that plan sits on the card (`OwnWorkCheck`, F3).
+- Practice Insights' Hours tab (PRAC-3) reads each week against the team's own limits, Calendar's `limitsFor` on the saved
+  Practice hours settings (`data/hours-settings.ts`), never a flat 20 hours: "of 8 h" or "No weekly limit", the rule in words,
+  days off so far, and an amber line when a week is over. A team with no saved settings is read against NCAA Division I in
+  season and told so, with a link to Calendar › Practice hours; a settings read that failed says so the same way.
 - Print says which plan it prints (`printSource`): the published plan (what players have), a draft, or the coach's edits, marked Draft.
 - R14, a stale save names the coach who saved first when the server can read it (`golf_practice_plans.updated_by`), and keeps
   this coach's changes in the tab. After Load latest the builder offers "Re-apply my changes" or "Discard them".
@@ -338,11 +377,21 @@ Status: N/A — no Practice row is minted in this category yet; see PAGE.md,
 
 "Rows the catalog does not have yet", for behaviour that has tests and no code
 
+Run's moved times (PRAC-9, owner pick A, 3 Dec 2026): after Move the rest, each Up next time that changed rolls its changed
+digits through `ui/DigitRoll` (280 ms, the iOS curve; `RunTime.tsx`), and "Ends" takes the linen wash (`--ch-sel`) in and out
+over the reveal beat (`RunEnds`). Earned change only: never on first paint or a revisit, and unchanged times stay still. Reduce
+Motion: a changed time crossfades over 180 ms and there is no wash; Animations off: at once. No haptic (the publish's toast is
+the feedback). The Running late sheet opens and closes as the shared Modal does. DigitRoll's named figures include these
+times (`.claude/rules/clubhouse.md`, pinned by `ui/__tests__/DigitRoll.test.tsx`).
+
 ## 17 — Haptic
 
 Status: N/A — no Practice row is minted in this category yet; see PAGE.md,
 
 "Rows the catalog does not have yet", for behaviour that has tests and no code
+
+Kept scores (PRAC-5): when scores kept on the phone send, the success haptic plays once for the batch, and only while the page is
+in view. A score saved with signal keeps its own success haptic as before.
 
 ## 18 — Accessibility
 

@@ -174,7 +174,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | P014 | 1 | 3 | 4 | 7 | 11 | 10 | 4 | 2 | 4 | — | 2 | 1 | 1 | 1 | 1 | 4 | 3 | 8 | 1 | 1 | — | — | — | — | 3 | 72 |
 | P015 | — | 7 | 2 | 3 | 12 | 24 | 27 | 2 | 2 | — | — | 3 | — | 1 | — | 17 | 7 | 6 | 2 | 1 | 1 | — | 1 | — | 3 | 121 |
 | P016 | 33 | 2 | 1 | 29 | 4 | 43 | 3 | 1 | 2 | 2 | 6 | 1 | — | — | 5 | 2 | — | 4 | — | — | — | — | — | — | 3 | 141 |
-| P017 | — | — | — | — | 12 | 14 | — | — | — | 2 | — | — | — | — | 1 | — | — | — | — | — | — | — | 1 | — | 3 | 33 |
+| P017 | — | — | — | — | 12 | 15 | — | — | — | 2 | — | — | — | — | 1 | — | — | — | — | — | — | — | 1 | — | 3 | 34 |
 
 ## P001 Shell
 
@@ -2367,6 +2367,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 170612 | CH-17010 | 06 Server / system error | `MARKING_OWN_WORK_OR_A_MAKE_UP` | implemented | Marking own work or a make-up done fails |
 | 170613 | CH-17215 | 06 Server / system error | `A_PLAYERS_MAKE_UPS_DONT_LOAD_ON` | implemented | A player's make-ups don't load on Practice home (the read failed; missing Practice tables are not this) |
 | 170614 | CH-17216 | 06 Server / system error | `A_PLANS_MAKE_UPS_DONT_LOAD_ON` | implemented | A plan's make-ups don't load on the coach's plan page (the read failed; missing Practice tables are not this) |
+| 170615 | CH-17021 | 06 Server / system error | `MOVING_A_PRACTICES_START_FROM_RUN_FAILS` | implemented | Moving a practice's start from Run fails (PRAC-2) |
 | 171001 | CH-17105 | 10 Warning | `A_PLAYER_IS_IN_NO_GROUP` | implemented | A player is in no group |
 | 171002 | CH-17106 | 10 Warning | `THE_PLAN_RUNS_PAST_THE_END_OF` | implemented | The plan runs past the end of practice |
 | 171501 | CH-17505 | 15 Data freshness / sync | `ANOTHER_COACH_SAVED_THE_PLAN_FIRST` | implemented | Another coach saved the plan first |

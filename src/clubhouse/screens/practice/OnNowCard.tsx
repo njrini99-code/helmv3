@@ -136,7 +136,7 @@ export function OnNowCard({ up, fallback }: { up: ChPracticeUpNext & { run: NonN
       )}
       {href && (
         <div className="ch-prc-next__a">
-          <Button variant="primary" href={href}>
+          <Button data-ctl="CTL-P017-171" variant="primary" href={href}>
             Open Run
           </Button>
         </div>

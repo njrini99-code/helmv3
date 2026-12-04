@@ -155,6 +155,6 @@
   font: var(--ch-type-footnote);
   color: var(--ch-champagne-ink);
 }
-.ch-prc-score__refused {
+.ch-prc-score__error {
   color: var(--ch-danger-600);
 }

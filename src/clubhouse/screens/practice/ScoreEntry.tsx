@@ -264,7 +264,7 @@ function RunDrill({ planId, drill, results, players, preview, endsAt, keptKey }:
         </p>
       )}
       {refused.map((r) => (
-        <p key={r.playerId} className="ch-prc-note ch-prc-score__refused" role="alert">
+        <p key={r.playerId} className="ch-prc-note ch-prc-score__error" role="alert">
           {nameOf(r.playerId)}’s {scoreText({ format: drill.format.type, value: r.value, attempts: drill.format.type === 'makes' ? drill.format.attempts : null })} wasn’t saved. {r.error}
         </p>
       ))}

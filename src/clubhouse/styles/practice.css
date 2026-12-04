@@ -386,7 +386,8 @@ span.ch-prc-tile__it {
 }
 .ch-prc-row__w,
 .ch-prc-row__l,
-.ch-prc-row__e {
+.ch-prc-row__e,
+.ch-prc-row__f {
   font: var(--ch-type-13);
   letter-spacing: var(--ch-track-13);
 }
@@ -3206,8 +3207,6 @@ button.ch-prc-row {
 /* PRAC-8 (owner pick A, 3 Dec 2026): a coach row's follow-up line, quiet like the row's other lines; what still needs someone is the
    champagne ink (attention), never red. */
 .ch-prc-row__f {
-  font: var(--ch-type-13);
-  letter-spacing: var(--ch-track-13);
   color: var(--ch-text-secondary);
 }
 .ch-prc-row__f .is-attention {

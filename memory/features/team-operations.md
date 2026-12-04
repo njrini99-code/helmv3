@@ -239,6 +239,17 @@ unpublished,
   `src/lib/golf/practice-fanout.ts`.
 - `src/app/golf/actions/practice-library.ts`: `createTeamDrill`,
   `copyLibraryDrill`, `archiveTeamDrill`.
+- `src/app/golf/actions/practice-schedule.ts`: the scheduled publish, and
+  `movePracticeStart` (PRAC-2, 3 Dec 2026), Run's Move the start: it moves the
+  practice's `golf_events` start and end by 5 to 15 minutes, only before the
+  start, refuses a stale start, and tells players only when asked (CH-17021).
+- Practice home reads Seen by, own work and make-ups for its rows in batches
+  (`src/clubhouse/data/practice-home-follow.ts`, PRAC-8), and on the day the
+  live version for On now (PRAC-1). Insights reads the team's Practice hours
+  settings (`src/clubhouse/data/hours-settings.ts`, PRAC-3), never a flat cap.
+- Run keeps scores saved with no signal on the phone
+  (`src/clubhouse/lib/kept-scores.ts`, keyed by user and plan, cleared on send
+  and on sign-out) and holds a screen wake lock while practice is live.
 - A version body is flat, as the plan's public-body SQL function (in a held
   migration) writes it: the
   published layout's blocks at the top level, no `variants`, and Own work
