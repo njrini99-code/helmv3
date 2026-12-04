@@ -14,6 +14,9 @@ vi.mock('../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSessi
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('../lib/track-server', () => ({ chLogServer: vi.fn() }));
+// The device reads as in the team's zone, so CAL-11's "your time" stays out of these labels whatever zone the
+// machine running the suite is in (CI runs in UTC); zone-gap.test.tsx covers CAL-11 itself.
+vi.mock('../screens/calendar/device-zone', () => ({ useDeviceZone: () => null, readDeviceZone: () => null }));
 const tables = vi.hoisted(() => ({ current: {} as import('./supabase-fake').ChFakeTables }));
 vi.mock('@/lib/supabase/server', async () => (await import('./supabase-fake')).fakeServer(tables));
 const a = vi.hoisted(() => ({
