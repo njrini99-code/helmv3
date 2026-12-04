@@ -1,4 +1,6 @@
 import { useId } from 'react';
+import { DialArc, LastPoint, Settle } from './settle';
+import { DigitRoll } from '../../ui/DigitRoll';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { Icon } from '../../ui/Icon';
 import { StatTerm } from '../../ui/StatTerm';
@@ -136,10 +138,12 @@ function TapeCell({ it, against, starts }: { it: TapeItem; against: string; star
         <StatTerm label={it.label} />
       </span>
       <b className="ch-tp__v ch-num">
-        {it.value}
+        {/* W12: the scoring average (the par gauge's figure) is a named hero figure and rolls its changed digits (ui/DigitRoll). */}
+        {it.gauge?.kind === 'par' && !none ? <DigitRoll value={it.value} /> : it.value}
         {it.unit && !none && <small>{it.unit}</small>}
       </b>
-      <span className={`ch-tp__d ch-num ${tone}`}>
+      {/* W3: the change settles into place when it changes after mount (settle.tsx); glyph and words say which way. */}
+      <Settle className={`ch-tp__d ch-num ${tone}`} said={`${d == null ? '' : formatSigned(d, it.deltaDigits)}|${words ?? ''}`} direction={d == null || signal === '' ? 'flat' : d > 0 ? 'up' : 'down'}>
         {d != null ? (
           <>
             {signal !== '' && <Icon icon={d > 0 ? ArrowUpRight : ArrowDownRight} size={13} />}
@@ -147,7 +151,7 @@ function TapeCell({ it, against, starts }: { it: TapeItem; against: string; star
           </>
         ) : null}
         {!none && <em>{words}</em>}
-      </span>
+      </Settle>
       <span className={`ch-tp__plot ${tone}`} aria-hidden="true">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={`ch-tp__svg ${tone}`} aria-hidden="true">
           <defs>
@@ -167,7 +171,8 @@ function TapeCell({ it, against, starts }: { it: TapeItem; against: string; star
         {lone.map((i) => (
           <i key={i} className="ch-tp__pt" style={{ left: `${pct(x(i) / W)}%`, top: `${pct(y(it.series[i]!) / H)}%` }} />
         ))}
-        {end && <i className="ch-tp__dot" style={{ left: `${pct(x(end.i) / W)}%`, top: `${pct(y(end.v) / H)}%` }} />}
+        {/* W8: the last point scales 0.6 to 1 once when the data under it changes (settle.tsx); never on first paint. */}
+        {end && <LastPoint at={`${it.series.length}:${end.i}:${end.v}`} className="ch-tp__dot" style={{ left: `${pct(x(end.i) / W)}%`, top: `${pct(y(end.v) / H)}%` }} />}
       </span>
       {note && !none && <span className="ch-tp__n">{note}</span>}
     </li>
@@ -197,7 +202,6 @@ function Dial({ it, tone }: { it: TapeItem; tone: string }) {
   const mark = g.kind === 'rate' ? g.ref : g.kind === 'putts' ? (TWO_PUTT / PUTT_SCALE) * 100 : null;
   const pct = Math.max(0, Math.min(100, (n / full) * 100));
   const R = 17;
-  const C = 2 * Math.PI * R;
   const at = (p: number) => {
     const a = (p / 100) * 2 * Math.PI - Math.PI / 2;
     return { x1: 22 + (R - 5) * Math.cos(a), y1: 22 + (R - 5) * Math.sin(a), x2: 22 + (R + 5) * Math.cos(a), y2: 22 + (R + 5) * Math.sin(a) };
@@ -206,7 +210,8 @@ function Dial({ it, tone }: { it: TapeItem; tone: string }) {
   return (
     <svg viewBox="0 0 44 44" className={`ch-tp__dial ${tone}`} aria-hidden="true">
       <circle cx={22} cy={22} r={R} className="ch-tp__ring" />
-      <circle cx={22} cy={22} r={R} className="ch-tp__arc" strokeDasharray={`${(pct / 100) * C} ${C}`} transform="rotate(-90 22 22)" />
+      {/* W5: the arc moves to a new value over the marks beat when it changes after mount (settle.tsx). */}
+      <DialArc pct={pct} r={R} c={22} className="ch-tp__arc" />
       {m && <line {...m} className="ch-tp__tick" />}
     </svg>
   );

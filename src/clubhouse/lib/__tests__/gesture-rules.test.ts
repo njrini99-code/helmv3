@@ -19,8 +19,8 @@ import {
 } from '../gesture-rules';
 
 describe('one place for the shared numbers (G1)', () => {
-  it('G1 a row menu waits 500 ms, a peek the owner-set 450, a toast stays at least 5 s, a sheet closes at 25% or 0.4 px/ms', () => {
-    expect(CH_LONG_PRESS_MS).toBe(500);
+  it('G1 a row menu and a peek wait the one long press, 450 ms (B7), a toast stays at least 5 s, a sheet closes at 25% or 0.4 px/ms', () => {
+    expect(CH_LONG_PRESS_MS).toBe(450);
     expect(CH_PEEK_HOLD_MS).toBe(450);
     expect(CH_TOAST_MIN_MS).toBe(5000);
     expect(CH_SHEET_CLOSE_FRACTION).toBe(0.25);

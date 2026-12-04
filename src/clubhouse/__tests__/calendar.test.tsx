@@ -1820,7 +1820,9 @@ describe('Calendar · the loader', () => {
     const owners = (d: ChCalendarData) => d.events.filter((e) => e.type === 'class').map((e) => [e.id, e.owner]);
     const asCoach = serve({ ...healthy(), golf_events: events });
     const coach = await load();
-    expect(owners(coach)).toEqual([['c1', 'p1'], ['c2', 'p2'], ['c3', null]]);
+    // A class block whose class no one here owns (k-gone) is not drawn for the coach either: a block with no owner
+    // overlapped no one and named no one (calendar audit F9). The classes read succeeded, so it is not a load failure.
+    expect(owners(coach)).toEqual([['c1', 'p1'], ['c2', 'p2']]);
     expect(coach.events.filter((e) => e.type === 'busy').map((e) => e.title)).toEqual(['Recruiting call']);
     expect(asCoach.asked.golf_coach_blocked_time).toHaveLength(1);
     expect(asCoach.asked.golf_coach_blocked_time![0]).toContainEqual(['eq', ['coach_id', 'c1']]);
@@ -2284,8 +2286,8 @@ describe('Calendar · what each role is given', () => {
     const times = screen.getByLabelText('End time').closest('.ch-ed__row')!;
     expect(times.nextElementSibling).toBe(clash);
     expect(times.compareDocumentPosition(clash) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // Nothing else checks it: there is one clash line in the editor.
-    expect(document.querySelectorAll('.ch-verify')).toHaveLength(1);
+    // Said once: the clash line moved, it was not copied.
+    expect(screen.getAllByText('Jonah is busy at this time.')).toHaveLength(1);
   });
 });
 

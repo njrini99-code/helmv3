@@ -151,7 +151,8 @@ describe('the inline save bar', () => {
     const key = await within(profile).findByRole('button', { name: 'Save changes' });
     expect(key).not.toHaveAttribute('data-ch-done');
     expect(key).not.toHaveAttribute('aria-busy');
-    expect(key.querySelector('.ch-btn__done')).toBeNull();
+    // The done face stays mounted under the label (W1's one cell), never shown: the faces carry no done state.
+    expect(key.querySelector('.ch-btn__faces')).not.toHaveAttribute('data-done');
     expect(screen.getByLabelText('Full name')).toHaveValue('Maya Reyess');
     expect(within(profile).getByText('Unsaved changes')).toBeTruthy();
   });

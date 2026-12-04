@@ -972,6 +972,8 @@ function RosterList({
               sortArrow: 'ch-rs-sorth__ar',
             }}
             rowProps={(p) => ({ 'data-ch-player': p.id, ...bind(p), ...hold })}
+            // F3 / L1: a removed player leaves in place and the rows close up; a search, filter or sort is a cut.
+            presence={`${q}|${show}|${sortBy}`}
           />
           </>
         )}

@@ -5,22 +5,22 @@
  */
 
 /**
- * A finger held still this long opens a row's context menu (C8, owner decision 14): UIKit's `UILongPressGestureRecognizer`
- * and React Aria's `useLongPress` use 500 ms.
+ * A finger held still this long opens a row's context menu (C8, owner decision 14) or a peek: one long press across
+ * Clubhouse (motion audit 2026-12-03, B7, which settled the component behaviour audit's open question Q2 at 450 ms).
+ * `lib/hold-in.ts` sinks the row toward it.
  */
-export const CH_LONG_PRESS_MS = 500;
+export const CH_LONG_PRESS_MS = 450;
 /**
  * The owner-set hold for a peek (CH-1830), a message's actions (MOT-HOLD-2), Send's Notify anyway (CH-7770) and the
- * calendar's hold-to-lift (OC-1): 450 ms. It is kept apart from `CH_LONG_PRESS_MS` on purpose; making the two one length
- * is the owner's call (component behaviour audit 2026-12-03, M4, open question Q2).
+ * calendar's hold-to-lift (OC-1): the one long press, 450 ms.
  */
-export const CH_PEEK_HOLD_MS = 450;
+export const CH_PEEK_HOLD_MS = CH_LONG_PRESS_MS;
 /** A finger that moves further than this before the long press fires is scrolling or swiping, not holding. */
 export const CH_LONG_PRESS_SLOP_PX = 10;
 
 /**
- * The shortest life of a confirmation toast (constitution Article XVII, 1 Dec 2026: "at least 5 s"; it replaces the motion
- * spec's 2.4 s of 15 Nov). Its clock waits while it is pressed, hovered, focused or the page is hidden (ui/Toast.tsx).
+ * The shortest life of a confirmation toast (TEST-METHOD 2026-12-03, read-time floor, after React Aria: "at least 5 s"; it
+ * replaces the motion spec's 2.4 s of 15 Nov). Its clock waits while it is pressed, hovered, focused or the page is hidden (ui/Toast.tsx).
  */
 export const CH_TOAST_MIN_MS = 5000;
 

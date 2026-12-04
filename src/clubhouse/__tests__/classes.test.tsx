@@ -177,7 +177,8 @@ function show(data: ChClassesPage = PREVIEW_CLASSES, over: Partial<ChClassesWrit
   return writes;
 }
 const card = (name: RegExp | string) => screen.getByRole('button', { name });
-const names = () => [...document.querySelectorAll('.ch-cl-card .ch-cl-card__name')].map((n) => n.textContent);
+// A card on its way out (ListPresence, motion audit 2026-12-03) is inert and hidden: it is no longer on the deck.
+const names = () => [...document.querySelectorAll('.ch-cl-card:not([data-leaving]) .ch-cl-card__name')].map((n) => n.textContent);
 
 beforeEach(() => {
   hapticSpy.mockClear();

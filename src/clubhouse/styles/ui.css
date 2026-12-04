@@ -21,8 +21,7 @@
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease-out),
-    box-shadow var(--ch-dur-quick) var(--ch-ease-out), color var(--ch-dur-quick) var(--ch-ease-out);
+  transition: background-color var(--ch-dur-quick) var(--ch-ease-out), color var(--ch-dur-quick) var(--ch-ease-out);
 }
 .ch-root .ch-btn:focus-visible {
   /* A real outline, not a box-shadow ring (premium plan batch 5, CC-6): it survives forced colours, where shadows are
@@ -609,12 +608,15 @@
   .ch-toast__action + .ch-toast__close {
     margin-left: -4px;
   }
+}
+/* The X shows on touch too, but only a real hover lights it: under (pointer: coarse) alone the :hover stuck on after a tap
+   on iPhone (motion audit 2026-12-03). */
+@media (hover: hover) {
   .ch-toast__close:hover {
     background: rgb(255 255 255 / 0.1);
     color: #fff;
   }
 }
-
 /* Form line (ui/FormLine.tsx on ui/charts/Line, B5): the tone is the line's ink. */
 .ch-form {
   display: block;
@@ -648,22 +650,28 @@
 }
 
 /* S8, the hover lift (GES-19 / OQ-23, owner default yes): a card that opens something lifts while a fine pointer rests
-   on it. Its raised shadow is a layer of its own that fades in over the quick beat on the iOS curve: opacity only, no
-   animated box-shadow and no scale (MOTION-AND-VISUAL 3.2). A tap never lights it, Reduce Motion shows no lift, and
-   Animations off swaps at once. */
+   on it. Its raised shadow is a layer of its own: opacity only, no animated box-shadow and no scale (MOTION-AND-VISUAL
+   3.2). It comes in over the press beat and leaves a little slower (motion audit 2026-12-03, F6: 110 ms in, about 150 ms
+   out). A host names its lifted shadow in --ch-lift-shadow (default the raised elevation) and is positioned. A tap never
+   lights it, Reduce Motion shows no lift, and Animations off swaps at once. */
+/* The default lifted shadow, at no specificity so a host's own --ch-lift-shadow always wins. */
+:where(.ch-lift) {
+  --ch-lift-shadow: var(--ch-elevation-raised);
+}
 .ch-lift::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: var(--ch-elevation-raised);
+  box-shadow: var(--ch-lift-shadow);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--ch-dur-quick) var(--ch-ease-ios);
+  transition: opacity calc(var(--ch-dur-press) * 1.4) var(--ch-ease-out);
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .ch-lift:hover::after {
     opacity: 1;
+    transition-duration: var(--ch-dur-press);
   }
 }
 [data-motion='off'] .ch-lift::after {
@@ -1523,7 +1531,7 @@ html[data-fw-theme='dark'] .ch-scoreboard .ch-score--double {
   white-space: nowrap;
   box-shadow: var(--ch-elevation-flat), 0 0 0 var(--ch-hairline-w) var(--ch-border-subtle);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-hovercard__act:hover {
     background: var(--ch-bg-hover);
   }

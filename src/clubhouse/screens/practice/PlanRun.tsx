@@ -1,12 +1,16 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { publishPracticePlan } from '@/app/golf/actions/practice-publish';
 import { savePracticePlan } from '@/app/golf/actions/practice-plans';
 import { pathFor, type PlanBlock, type PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
 import { drillKey, type DrillSnapshot } from '@/lib/coachhelm/v3/practice-plan/lifecycle';
+import { useChangedValue } from '../../lib/changed-value';
 import { formatWith } from '../../lib/dates';
+import { haptic } from '../../lib/haptics';
+import { CH_DUR_MS, CH_EASE_OUT } from '../../lib/motion';
+import { chMotionModeNow, useChReducedMotion } from '../../lib/reduced-motion';
 import { plural } from '../../lib/plural';
 import { Button } from '../../ui/Button';
 import { Modal } from '../../ui/Modal';
@@ -19,7 +23,7 @@ import { RunScores } from './ScoreEntry';
 
 const QUARTER = 15 * 60_000;
 
-/** From 15 minutes before the start until the end. */
+/** From 15 minutes before the start until the end. Shift itself is offered only once practice is live (see `shiftOffered`). */
 export function runWindowOpen(now: number, start: Date, totalMin: number): boolean {
   return now >= start.getTime() - QUARTER && now <= start.getTime() + totalMin * 60_000;
 }
@@ -33,6 +37,15 @@ export function currentBlockIndex(body: PlanBodyV2, start: Date, now: number): n
     if (now < at) return i;
   }
   return Math.max(0, blocks.length - 1);
+}
+
+/**
+ * Whether Run offers Shift: only while practice is live. Before the start the block "under way" is the first one, so a shift
+ * stretched or cut Warm-up instead of moving the start (tab scout 2026-12-03). Moving the start is the calendar event's time,
+ * which Run does not write.
+ */
+export function shiftOffered(phase: RunPhase, now: number, start: Date, totalMin: number): boolean {
+  return phase === 'live' && runWindowOpen(now, start, totalMin);
 }
 
 /** The shift itself: the block under way grows or shrinks by 5, which moves everything after it. */
@@ -116,6 +129,18 @@ function frozenDrillName(b: PlanBlock | undefined, drills: DrillSnapshot | null 
 }
 
 /**
+ * W11: a finished practice's line when it had scored drills: "Done · 6 of 8 scored", every scored drill once per player, so a
+ * coach sees at a glance what was left unscored. Null without scoring (the line says when it ended instead).
+ */
+export function doneWords(scores: ChPlanScores | null, players: number): string | null {
+  if (!scores || !scores.drills.length || !players) return null;
+  const want = scores.drills.length * players;
+  const drills = new Set(scores.drills.map((d) => `${d.blockId}|${d.drillId}`));
+  const got = new Set(scores.results.filter((r) => drills.has(`${r.blockId}|${r.drillId}`)).map((r) => `${r.blockId}|${r.drillId}|${r.playerId}`)).size;
+  return `Done · ${Math.min(got, want)} of ${want} scored`;
+}
+
+/**
  * Run (N-00 4.12), a coach's on the day. Before the start it counts down and shows where everyone begins; during practice it says
  * what is on now in type readable at arm's length, the time left in it, where each group is now and next, two buttons that move
  * the rest of practice, and the rest of the day; after the end it says practice is over. A move saves and republishes in one step;
@@ -129,7 +154,8 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
   const router = useRouter();
   const toast = useToast();
   const [now, setNow] = useState(serverNow);
-  const [moving, setMoving] = useState<-5 | 5 | null>(null);
+  // The shift asked for, with the block under way when its button was pressed: a confirm a minute later shifts that block.
+  const [moving, setMoving] = useState<{ by: -5 | 5; index: number } | null>(null);
   const [tell, setTell] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -148,18 +174,40 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
   }, []);
   const total = body.variants.main.blocks.reduce((n, b) => n + b.len, 0);
   const phase = runPhase(now, start, total);
+  // W11 (motion audit 2026-12-03): a practice that finishes on this screen says so once. Its done line fades in over the quick
+  // beat with one success haptic; a practice already over when the screen opened (or a revisit) shows it still.
+  const { from: wasPhase, seq: phaseSeq } = useChangedValue<RunPhase>(phase);
+  const finished = phase === 'after' && phaseSeq > 0 && wasPhase === 'live';
+  const doneLine = useRef<HTMLParagraphElement>(null);
+  const reduced = useChReducedMotion();
+  const finishedAt = useRef(0);
+  useLayoutEffect(() => {
+    if (!finished || finishedAt.current === phaseSeq) return undefined;
+    finishedAt.current = phaseSeq;
+    haptic('success');
+    const el = doneLine.current;
+    if (!el || reduced || chMotionModeNow() !== 'full' || typeof el.animate !== 'function') return undefined;
+    const run = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CH_DUR_MS.quick, easing: `cubic-bezier(${CH_EASE_OUT.join(', ')})` });
+    return () => run.cancel();
+  }, [finished, phaseSeq, reduced]);
   if (phase === 'none') return null;
   const clock = (d: Date) => formatWith(d, { hour: 'numeric', minute: '2-digit', timeZone: zone });
   const end = new Date(start.getTime() + total * 60_000);
   const endsAt = clock(end);
   if (phase === 'after') {
+    const done = doneWords(scores, body.players.length);
     return (
       <section className="ch-prc-run" data-phase="after" aria-label="Run practice">
         <div className="ch-prc-run__card ch-prc-run__over">
           <h2 className="ch-prc-run__big">Practice is over</h2>
-          <p className="ch-num">
+          <p ref={done ? undefined : doneLine} className="ch-num">
             Ended at {endsAt} · {runLength(total)}
           </p>
+          {done && (
+            <p ref={doneLine} className="ch-num">
+              {done}
+            </p>
+          )}
         </div>
       </section>
     );
@@ -173,7 +221,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
   const nextEnd = Math.min(...rows.flatMap((r) => (r.now ? [r.now.end.getTime()] : [])));
   const inMin = Number.isFinite(nextEnd) ? Math.max(1, Math.ceil((nextEnd - now) / 60_000)) : null;
   const rotating = block?.kind === 'stations';
-  const shiftable = runWindowOpen(now, start, total);
+  const shiftable = shiftOffered(phase, now, start, total);
   const drill = frozenDrillName(block, drills);
   const nextBlock = blocks[index + 1];
   // The column's clock, as the sheet prints it: no AM or PM. The end of practice says the period once.
@@ -184,7 +232,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
     if (!moving || edited) return;
     setBusy(true);
     // The stored draft is shifted, not the live copy: with no edits pending they are the same plan, and only the draft keeps Own work lines.
-    const next = shiftBody(draft ?? body, currentBlockIndex(body, start, now), moving);
+    const next = shiftBody(draft ?? body, moving.index, moving.by);
     const saved = await savePracticePlan({ planId, expectedVersion: version, title, step: 'blocks', body: next }).catch((err: unknown) => {
       chReport(err, { surface: 'practice.run', action: 'practice.moveBlocks', severity: 'high' });
       return { success: false as const, error: 'That didn’t move.' };
@@ -239,7 +287,8 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
               </p>
             )}
             <span className="ch-prc-run__bar" aria-hidden="true">
-              <i style={{ inlineSize: `${Math.round(left * 1000) / 10}%` }} />
+              {/* The time left in the block, by scaleX from the leading edge (motion audit 2026-12-03, F6), never a width. */}
+              <i style={{ transform: `scaleX(${Math.round(left * 1000) / 1000})`, transformOrigin: 'left' }} />
             </span>
           </div>
         )}
@@ -271,14 +320,14 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
             <span>{runLength(nextBlock.len)}</span>
           </p>
         )}
-        {phase === 'live' && scores && <RunScores planId={planId} blockId={blocks[index]?.id} drills={scores.drills} results={scores.results} players={body.players.flatMap((id) => (scores.names[id] ? [{ id, name: scores.names[id]! }] : []))} preview={planId === 'preview'} />}
+        {phase === 'live' && scores && <RunScores planId={planId} blockId={blocks[index]?.id} drills={scores.drills} results={scores.results} players={body.players.flatMap((id) => (scores.names[id] ? [{ id, name: scores.names[id]! }] : []))} preview={planId === 'preview'} endsAt={end.getTime()} />}
         {shiftable && (
           <div className="ch-prc-run__a" role="group" aria-label="Shift the rest of practice">
             <span>Shift the rest</span>
-            <Button data-ctl="CTL-P017-035" className="ch-num" disabled={edited} onClick={() => setMoving(-5)} aria={{ label: '5 min earlier' }}>
+            <Button data-ctl="CTL-P017-035" className="ch-num" disabled={edited} onClick={() => setMoving({ by: -5, index })} aria={{ label: 'Shift the rest 5 min earlier' }}>
               5 min earlier
             </Button>
-            <Button data-ctl="CTL-P017-036" className="ch-num" disabled={edited} onClick={() => setMoving(5)} aria={{ label: 'Shift the rest 5 min later' }}>
+            <Button data-ctl="CTL-P017-036" className="ch-num" disabled={edited} onClick={() => setMoving({ by: 5, index })} aria={{ label: 'Shift the rest 5 min later' }}>
               5 min later
             </Button>
           </div>
@@ -307,7 +356,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
       <Modal
         open={moving !== null}
         onClose={() => setMoving(null)}
-        title={`Move the rest of practice 5 min ${moving === -5 ? 'earlier' : 'later'}?`}
+        title={`Move the rest of practice 5 min ${moving?.by === -5 ? 'earlier' : 'later'}?`}
         width={420}
         footer={
           <>

@@ -27,10 +27,13 @@ Held items: none
 - `day-timeline.tsx`: `chLiftAllowed(x, width, offline)` is the one rule for
   where a hold may lift (away from the 24px edges, online); `liftFor` gives it to
   `PeekLift.canLift`.
-- `styles/calendar.css` (phone): a movable event sinks to 0.97 on the press beat
-  once a still finger has held for the press delay, rises to 1.03 on the iOS
-  curve at 450 ms, and its lifted shadow is a layer that fades in (composite)
-  instead of a repainted `box-shadow`.
+- `peek.tsx` and `styles/calendar.css` (phone): a movable event sinks on the
+  shared hold-in (L4, to 0.975 from 150 ms), only where the hold will lift
+  (`pressIn="lift-only"`), rises to 1.03 on the iOS curve at 450 ms, and its
+  lifted shadow is a layer that fades in (composite) instead of a repainted
+  `box-shadow`.
+- `editor.tsx`: the blocked-time warning that came with #2753 sits with the
+  clash line, under the time fields.
 
 ### Why
 

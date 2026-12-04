@@ -278,9 +278,12 @@
   text-decoration: none;
   border-radius: var(--ch-radius-sm);
 }
-.ch-h-agenda__open:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* Hover only where a pointer hovers: a tap on a phone would leave the underline stuck (motion audit 2026-12-03). */
+@media (hover: hover) and (pointer: fine) {
+  .ch-h-agenda__open:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 .ch-h-agenda__open:focus-visible {
   outline: 2px solid var(--ch-border-focus);
@@ -5015,20 +5018,6 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   .ch-hm[data-ch-crh='on'] .ch-hm-score.is-under em {
     color: var(--ch-score-under);
   }
-}
-/* Both Homes' bars: drawn in place under Reduce Motion and with Animations off. */
-@media (prefers-reduced-motion: reduce) {
-  .ch-hm[data-ch-crh='on'] .ch-hm-legs__bar > i,
-  .ch-h-main[data-ch-crh='on'] .ch-hm-legs__bar > i {
-    animation: none;
-  }
-}
-[data-motion='off'] .ch-hm[data-ch-crh='on'] .ch-hm-legs__bar > i,
-[data-motion='off'] .ch-h-main[data-ch-crh='on'] .ch-hm-legs__bar > i {
-  animation: none;
-}
-[data-motion='off'] .ch-hm[data-ch-crh='on'] .ch-hm-legs__bar > i {
-  animation: none;
 }
 
 /* Coach Home, desktop (06 §11.4): a hero card over the flat canvas; desktop type is fixed. */

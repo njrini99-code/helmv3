@@ -254,9 +254,11 @@ export function RosterPhoneCrh({
                         footerNote={data.statsError ? undefined : playing.some((p) => p.trend.length > 0 && p.trend.length < 3) ? 'Bars are the last five rounds this season; two grey stubs mean fewer than three. Green beats the team average.' : 'Bars are the last five rounds this season. Green beats the team average.'}
                       >
                         <GroupList>
+                          <ListPresence reorder={false}>
                           {playing.map((p) => (
                             <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sgBasisUnknown={!!data.sgBasisUnknown} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} classLine={classNoteFor(p, classLines.get(p.id))} hold={hold} />
                           ))}
+                          </ListPresence>
                         </GroupList>
                       </Surface>
                     </div>
@@ -265,9 +267,11 @@ export function RosterPhoneCrh({
                     <div className="ch-rsx-sec">
                       <Surface variant="card" level={2} padded={false} title="Injured" actions={<span className="ch-rsx-meta ch-num">{injured.length}</span>}>
                         <GroupList>
+                          <ListPresence reorder={false}>
                           {injured.map((p) => (
                             <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sgBasisUnknown={!!data.sgBasisUnknown} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="injured" hold={hold} />
                           ))}
+                          </ListPresence>
                         </GroupList>
                       </Surface>
                     </div>
@@ -276,9 +280,11 @@ export function RosterPhoneCrh({
                     <div className="ch-rsx-sec">
                       <Surface id="ch-rsm-inactive" variant="card" level={2} padded={false} title="Inactive" actions={<span className="ch-rsx-meta ch-num">{inactive.length}</span>}>
                         <GroupList>
+                          <ListPresence reorder={false}>
                           {inactive.map((p) => (
                             <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sgBasisUnknown={!!data.sgBasisUnknown} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="inactive" hold={hold} />
                           ))}
+                          </ListPresence>
                         </GroupList>
                       </Surface>
                     </div>

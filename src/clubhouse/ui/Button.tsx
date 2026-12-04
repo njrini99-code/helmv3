@@ -10,6 +10,9 @@ import { Spinner } from './Spinner';
 import { Tooltip } from './Tooltip';
 import { usePressPrefetch } from '../shell/use-prefetch-tabs';
 
+/** W1 (motion audit 2026-12-03): how long a key holds its done face before it returns to its label. */
+export const CH_DONE_HOLD_MS = 1200;
+
 type Variant = 'primary' | 'secondary' | 'ghost' | 'ink' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
@@ -66,9 +69,11 @@ type ButtonProps = CommonProps &
      */
     busy?: boolean;
     /**
-     * GES-17 done state: the action just finished. The key shows a check and `doneLabel` (default "Saved") over its label,
-     * which stays (it keeps the key's width and stays the key's name), and a press does nothing while it shows. Hold it for
-     * about 900ms (useDoneFlash), or as long as the caller's own confirmation holds (Settings' save bar, 1.8s).
+     * GES-17 / W1 done state: the action just finished. The label crossfades to a check and `doneLabel` (default
+     * "Saved") over the quick beat, holds, and crossfades back (useDoneFlash, 1200 ms, or as long as the caller's own
+     * confirmation holds: Settings' save bar, CB-3); VoiceOver hears it once. Passing `done` at all (false included) stacks
+     * both faces in one cell, so the key is as wide as its wider face and never jumps. The label stays the key's name, and
+     * a press does nothing while the check shows.
      */
     done?: boolean;
     doneLabel?: string;
@@ -79,8 +84,8 @@ type ButtonProps = CommonProps &
     announceDone?: boolean;
   });
 
-/** GES-17: a done state held for `ms` (900 by default): call `flash()` when the save resolves. */
-export function useDoneFlash(ms = 900): [boolean, () => void] {
+/** GES-17 / W1: a done state held for `ms` (1200 by default): call `flash()` when the save resolves. */
+export function useDoneFlash(ms = CH_DONE_HOLD_MS): [boolean, () => void] {
   const [done, setDone] = useState(false);
   const t = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(t.current), []);
@@ -104,27 +109,41 @@ export function Button(props: ButtonProps) {
   const press = usePressPrefetch();
   const isDone = props.href === undefined && !!props.done && !props.busy;
   const doneLabel = (props.href === undefined && props.doneLabel) || 'Saved';
+  // W1: a key wired for a done state keeps both faces mounted and crossfades between them (opacity only).
+  const crossfade = props.href === undefined && props.done !== undefined;
   const inner = (
     <>
       {/* The face's state layer (4.32.1, premium plan batch 5): hover and press show as this layer's opacity over the
           key's own fill, so the fill never changes colour and only opacity moves (styles/ui.css .ch-btn__layer). */}
       <span className="ch-btn__layer" aria-hidden="true" />
-      {leftIcon && <Icon icon={leftIcon} size={iconSize} />}
-      <span>{children}</span>
-      {rightIcon && <Icon icon={rightIcon} size={iconSize} />}
-      {/* CB-3: done, the check and its word sit over the label, as the busy ring does, so the key keeps its width and its
-          name. The face is for the eye; what VoiceOver hears is the polite status (here, or the caller's own). */}
-      {isDone && (
-        <span className="ch-btn__done" aria-hidden="true">
+      {crossfade ? (
+        <span className="ch-btn__faces" data-done={isDone || undefined}>
+          {/* CB-3: the label stays in the tree under the check, so the key keeps its name ("Save changes"). */}
+          <span className="ch-btn__face">
+            {leftIcon && <Icon icon={leftIcon} size={iconSize} />}
+            <span>{children}</span>
+          </span>
+          <span className="ch-btn__done" aria-hidden="true">
+            <Icon icon={Check} size={iconSize} />
+            {doneLabel}
+          </span>
+          {props.href === undefined && props.announceDone !== false && (
+            <span className="ch-sr-only" role="status">
+              {isDone ? doneLabel : ''}
+            </span>
+          )}
+        </span>
+      ) : null}
+      {!crossfade && leftIcon && !isDone && <Icon icon={leftIcon} size={iconSize} />}
+      {crossfade ? null : isDone ? (
+        <span className="ch-btn__done" role="status">
           <Icon icon={Check} size={iconSize} />
           {doneLabel}
         </span>
+      ) : (
+        <span>{children}</span>
       )}
-      {isDone && props.href === undefined && props.announceDone !== false && (
-        <span className="ch-sr-only" role="status">
-          {doneLabel}
-        </span>
-      )}
+      {rightIcon && <Icon icon={rightIcon} size={iconSize} />}
       {/* The hint is visual: VoiceOver read "New event, N" as the name (audit A-10); the shortcut is announced through
           aria-keyshortcuts on the control instead. */}
       {kbd && <kbd className="ch-btn__kbd" aria-hidden="true">{kbd}</kbd>}
@@ -235,6 +254,7 @@ export function IconButton(props: IconButtonKey | IconButtonLink) {
     return (
       <Tooltip label={label} shortcut={shortcut} ariaKeys={ariaKeys}>
         <Link href={props.href} scroll={props.scroll} className={cls} aria-label={label} data-ctl={props['data-ctl']} onClick={() => feel && haptic(feel)}>
+          <span className="ch-btn__layer" aria-hidden="true" />
           <Icon icon={icon} size={size === 'sm' ? 15 : 16} />
         </Link>
       </Tooltip>
@@ -267,6 +287,8 @@ export function IconButton(props: IconButtonKey | IconButtonLink) {
           menu?.onClick();
         }}
       >
+        {/* The state layer (B5): a finger's press lights it in the first frame (styles/base.css), as every key's does. */}
+        <span className="ch-btn__layer" aria-hidden="true" />
         <Icon icon={icon} size={size === 'sm' ? 15 : 16} />
       </button>
     </Tooltip>

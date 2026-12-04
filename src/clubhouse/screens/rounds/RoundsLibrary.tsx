@@ -18,6 +18,7 @@ import { rebuiltHref } from '../../shell/nav';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { useContextMenu } from '../../ui/ContextMenu';
+import { ListPresence, PresenceRow } from '../../ui/ListPresence';
 import { Modal } from '../../ui/Modal';
 import { InlineNotice } from '../../ui/Notices';
 import { SearchField } from '../../ui/SearchField';
@@ -275,30 +276,34 @@ export function RoundsLibrary({
                 {more.length} more unfinished {pluralWord(more.length, 'round')}
               </h2>
               <ul>
-                {more.map((r) => {
-                  const href = roundsLinks.continueRound(r.id);
-                  return (
-                    <li key={r.id} {...ctx.bind(r)}>
-                      <span>
-                        <b>{r.course}</b>
-                        <em className="ch-num">
-                          {shortDay(r.date)} · {r.played.length ? `through ${r.played.length}` : r.holesError ? 'scores didn’t load' : 'not started'}
-                          {r.submitUnchecked ? ' · couldn’t check if posted' : ''}
-                        </em>
-                      </span>
-                      <Tooltip>
-                        <button data-ctl="CTL-P011-052" type="button" className="ch-rd-more__discard" onClick={() => askDiscard(r)} aria-label={`Discard the round at ${r.course}`}>
-                          <Icon icon={Trash2} size={14} />
-                        </button>
-                      </Tooltip>
-                      {href && (
-                        <Link data-ctl="CTL-P011-053" prefetch={false} href={href} className="ch-rd-more__go" onClick={() => haptic('press')}>
-                          {r.readyToSubmit ? 'Post' : 'Continue'}
-                        </Link>
-                      )}
-                    </li>
-                  );
-                })}
+                {/* A discarded round leaves in place (ui/ListPresence, Lane 4's remove): it fades and shrinks to .96 over the quick beat
+                    on ease-out, and the rounds below close the gap over the base beat on the iOS curve (motion audit 2026-12-03). */}
+                <ListPresence>
+                  {more.map((r) => {
+                    const href = roundsLinks.continueRound(r.id);
+                    return (
+                      <PresenceRow as="li" key={r.id} {...ctx.bind(r)}>
+                        <span>
+                          <b>{r.course}</b>
+                          <em className="ch-num">
+                            {shortDay(r.date)} · {r.played.length ? `through ${r.played.length}` : r.holesError ? 'scores didn’t load' : 'not started'}
+                            {r.submitUnchecked ? ' · couldn’t check if posted' : ''}
+                          </em>
+                        </span>
+                        <Tooltip>
+                          <button data-ctl="CTL-P011-052" type="button" className="ch-rd-more__discard" onClick={() => askDiscard(r)} aria-label={`Discard the round at ${r.course}`}>
+                            <Icon icon={Trash2} size={14} />
+                          </button>
+                        </Tooltip>
+                        {href && (
+                          <Link data-ctl="CTL-P011-053" prefetch={false} href={href} className="ch-rd-more__go" onClick={() => haptic('press')}>
+                            {r.readyToSubmit ? 'Post' : 'Continue'}
+                          </Link>
+                        )}
+                      </PresenceRow>
+                    );
+                  })}
+                </ListPresence>
               </ul>
             </section>
           )}

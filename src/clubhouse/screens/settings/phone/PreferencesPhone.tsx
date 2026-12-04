@@ -5,15 +5,18 @@ import { CLOCK_OPTIONS, DISTANCE_OPTIONS, THEME_OPTIONS, type ChDevice } from '.
 import { useDevicePrefs } from '../hooks';
 import { haptic } from '../../../lib/haptics';
 import { ActionRow, Group, InfoRow, PickerRow, SwitchRow } from './ui';
+import { SETTLE_OPTIONS, useMotionLab } from '../motion-lab';
 
 /** Preferences on the phone: what is kept on this device (appearance, animations, the distance unit, the clock and, in the app, haptics). */
 export function PreferencesPhone({ device }: { device: ChDevice }) {
   const { animations, setAnimations, distance, setDistance, clock, setClock, haptics, setHaptics } = useDevicePrefs();
   const { theme, setTheme } = useGolfTheme();
+  const lab = useMotionLab();
   return (
     <Group title="This device" note="Saved on this device only. Changes apply right away.">
       <PickerRow label="Appearance" value={theme} options={THEME_OPTIONS} onPick={setTheme} />
       <SwitchRow label="Animations" help="Transitions when pages, panels and sheets open. Off makes every change instant." checked={animations} onChange={setAnimations} />
+      {lab.shown && <PickerRow label="Gesture curve (testing)" value={lab.pick} options={SETTLE_OPTIONS} onPick={lab.setPick} />}
       <PickerRow label="Distance units" value={distance} options={DISTANCE_OPTIONS} onPick={setDistance} />
       <PickerRow label="Time format" value={clock} options={CLOCK_OPTIONS} onPick={setClock} />
       {device.native && <SwitchRow label="Haptics" help="Taps you feel on buttons, switches and saves." checked={haptics} onChange={setHaptics} />}

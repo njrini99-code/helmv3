@@ -400,8 +400,35 @@ async function dispatchReminders(
     attendanceRows.push(...((attendance ?? []) as AttendanceRow[]));
   }
 
-  // Skip declined; remind everyone else (pending, accepted, tentative).
-  const eligible = attendanceRows.filter((a) => a.status !== 'declined');
+  // Only players still on the event's team: an attendance row outlives the player's place on the roster, so a player
+  // who left or was made inactive kept getting reminders (calendar audit F6).
+  const activeByTeam = new Set<string>();
+  const reminderTeamIds = Array.from(new Set(eventRows.map((e) => e.team_id).filter(Boolean)));
+  for (const ids of chunk(reminderTeamIds, ID_CHUNK_SIZE)) {
+    const { data: members, error: membersErr } = await fetchAllRowsResult((from, to) =>
+      supabase
+        .from('golf_team_members')
+        .select('team_id, player_id')
+        .in('team_id', ids)
+        .eq('status', 'active')
+        .order('id', { ascending: true })
+        .range(from, to),
+      undefined,
+      { table: 'golf_team_members', action: 'dispatchReminders', feature: 'calendar_events', sport: 'golf' },
+    );
+    if (membersErr) {
+      throw new Error(`fetch roster: ${membersErr.message}`);
+    }
+    for (const m of (members ?? []) as Array<{ team_id: string; player_id: string | null }>) {
+      if (m.player_id) activeByTeam.add(`${m.team_id}:${m.player_id}`);
+    }
+  }
+  const teamOfEvent = new Map(eventRows.map((e) => [e.id, e.team_id]));
+
+  // Skip declined and anyone no longer on the active roster; remind everyone else (pending, accepted, tentative).
+  const eligible = attendanceRows.filter(
+    (a) => a.status !== 'declined' && activeByTeam.has(`${teamOfEvent.get(a.event_id)}:${a.player_id}`),
+  );
   if (eligible.length === 0) return { sent: 0, failed: 0, skipped: 0, failureReasons: [] };
 
   const playerIds = Array.from(new Set(eligible.map((a) => a.player_id)));

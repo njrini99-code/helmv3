@@ -6,9 +6,9 @@ import '../../../__tests__/dialog-polyfill';
 
 /**
  * CB-5 (owner pick, 3 Dec 2026): holding a movable event presses it in, then lifts it, so the hold can be seen before it
- * fires. The press-in shows only where the hold will lift (a coach's movable event, away from the screen's edges,
- * online), only once the finger has stayed inside the 10px slop for the press delay (a scroll that starts on the row
- * never flashes it), and gives way to the lift at the owner-set 450 ms (CH_PEEK_HOLD_MS, unchanged).
+ * fires. The press-in is the shared hold-in (lib/hold-in.ts, L4): it shows only where the hold will lift (a coach's
+ * movable event, away from the screen's edges, online), waits out a tap or the start of a scroll before it moves, lets go
+ * on a move past the 10px slop, a scroll or a let-go, and gives way to the lift at the owner-set 450 ms (CH_PEEK_HOLD_MS).
  */
 
 vi.mock('../../../lib/haptics', () => ({ haptic: vi.fn(), hapticScrub: vi.fn() }));
@@ -17,7 +17,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 
 import type { ChCalendarData } from '../../../data/calendar';
 import { CH_PEEK_HOLD_MS } from '../../../lib/gesture-rules';
-import { PRESS_TOUCH_DELAY_MS } from '../../../lib/press';
+import { CH_HOLD_IN_DELAY_MS, CH_HOLD_IN_SCALE } from '../../../lib/hold-in';
 import { CalendarPhone } from '../CalendarPhone';
 import { chLiftAllowed, EDGE_PX } from '../day-timeline';
 import type { ChCalEvent } from '../model';
@@ -96,79 +96,87 @@ const down = (el: HTMLElement, x = 200, y = 320) => {
   fireEvent.pointerDown(el, { pointerType: 'touch', isPrimary: true, pointerId: 1, clientX: x, clientY: y });
 };
 const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
-const sinking = (el: HTMLElement) => el.hasAttribute('data-ch-sinking');
 
-describe('the press-in before the lift (CB-5)', () => {
-  it('a still finger on a movable row presses it in after the press delay, and the lift takes over at 450 ms', () => {
+/** The hold-in (lib/hold-in.ts) is a Web Animation on `scale`: recorded here, by the element it ran on. */
+type Run = { el: Element; frames: Keyframe[]; opts: KeyframeAnimationOptions; cancel: ReturnType<typeof vi.fn> };
+let runs: Run[] = [];
+const original = Element.prototype.animate;
+beforeEach(() => {
+  runs = [];
+  Element.prototype.animate = function (this: Element, frames: Keyframe[], opts: KeyframeAnimationOptions) {
+    const run: Run = { el: this, frames, opts, cancel: vi.fn() };
+    runs.push(run);
+    return { cancel: run.cancel, finished: new Promise(() => {}) } as unknown as Animation;
+  } as Element['animate'];
+});
+afterEach(() => {
+  Element.prototype.animate = original;
+});
+/** The press-in on this row: the sink from 1 toward CH_HOLD_IN_SCALE, still running. */
+const sinking = (el: HTMLElement) => runs.some((r) => r.el === el && String(r.frames[1]?.scale) === String(CH_HOLD_IN_SCALE) && r.cancel.mock.calls.length === 0);
+
+describe('the press-in before the lift (CB-5, on the shared hold-in, L4)', () => {
+  it('a finger on a movable row sinks it toward the hold after the hold-in wait, and the lift takes over at 450 ms', () => {
     const { row } = phone();
     down(row());
-    wait(PRESS_TOUCH_DELAY_MS - 1);
-    expect(sinking(row())).toBe(false);
-    wait(1);
     expect(sinking(row())).toBe(true);
-    wait(CH_PEEK_HOLD_MS - PRESS_TOUCH_DELAY_MS - 1);
-    expect(sinking(row())).toBe(true);
+    const sink = runs.find((r) => r.el === row())!;
+    // It waits out a tap or the start of a scroll before it moves, and reaches its depth at the hold.
+    expect(sink.opts.delay).toBe(CH_HOLD_IN_DELAY_MS);
+    expect(sink.opts.duration).toBe(CH_PEEK_HOLD_MS - CH_HOLD_IN_DELAY_MS);
+    expect(Object.keys(sink.frames[0]!)).toEqual(['scale']);
+    wait(CH_PEEK_HOLD_MS - 1);
     expect(row().classList.contains('is-lifted')).toBe(false);
     wait(1);
     expect(row().classList.contains('is-lifted')).toBe(true);
     expect(sinking(row())).toBe(false);
   });
 
-  it('a move past the slop before the press delay never shows it; one after it lets it back out', () => {
+  it('a move past the slop, a scroll, or a let-go short of the hold lets it back out, and nothing lifts', () => {
     const a = phone();
     down(a.row());
     fireEvent.pointerMove(a.row(), { pointerType: 'touch', pointerId: 1, clientX: 200, clientY: 332 });
-    wait(CH_PEEK_HOLD_MS);
     expect(sinking(a.row())).toBe(false);
+    wait(CH_PEEK_HOLD_MS);
     expect(a.row().classList.contains('is-lifted')).toBe(false);
     cleanup();
     const b = phone();
     down(b.row());
-    wait(PRESS_TOUCH_DELAY_MS + 40);
-    expect(sinking(b.row())).toBe(true);
-    fireEvent.pointerMove(b.row(), { pointerType: 'touch', pointerId: 1, clientX: 200, clientY: 332 });
-    expect(sinking(b.row())).toBe(false);
-  });
-
-  it('a scroll, or a let-go short of the hold, lets it back out', () => {
-    const a = phone();
-    down(a.row());
-    wait(PRESS_TOUCH_DELAY_MS);
+    wait(CH_HOLD_IN_DELAY_MS);
     act(() => void window.dispatchEvent(new Event('scroll')));
-    expect(sinking(a.row())).toBe(false);
-    cleanup();
-    const b = phone();
-    down(b.row());
-    wait(PRESS_TOUCH_DELAY_MS + 100);
-    fireEvent.pointerUp(b.row(), { pointerType: 'touch', pointerId: 1 });
     expect(sinking(b.row())).toBe(false);
+    cleanup();
+    const c = phone();
+    down(c.row());
+    wait(CH_HOLD_IN_DELAY_MS + 100);
+    fireEvent.pointerUp(c.row(), { pointerType: 'touch', pointerId: 1 });
+    expect(sinking(c.row())).toBe(false);
   });
 
-  it('never promises a lift that won’t come: the edge zone, offline, a player’s row and a cancelled event keep the plain press', () => {
+  it('never promises a lift that won’t come: the edge zone, offline, a player’s row and a cancelled event keep the plain peek', () => {
     const edge = phone();
     down(edge.row(), EDGE_PX - 4);
-    wait(PRESS_TOUCH_DELAY_MS + 50);
     expect(sinking(edge.row())).toBe(false);
     cleanup();
 
     Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
     const offline = phone();
     down(offline.row());
-    wait(PRESS_TOUCH_DELAY_MS + 50);
     expect(sinking(offline.row())).toBe(false);
     cleanup();
     Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
 
     const player = phone('player');
     down(player.row());
-    wait(PRESS_TOUCH_DELAY_MS + 50);
     expect(sinking(player.row())).toBe(false);
     cleanup();
 
     const coach = phone();
     down(coach.row('Rained off'));
-    wait(PRESS_TOUCH_DELAY_MS + 50);
     expect(sinking(coach.row('Rained off'))).toBe(false);
+    // The movable row beside it still sinks: the rule is per hold, not per page.
+    down(coach.row());
+    expect(sinking(coach.row())).toBe(true);
   });
 });
 

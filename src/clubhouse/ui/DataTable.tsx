@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useCallback, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { useRovingRows } from '../lib/roving';
 import { Icon } from './Icon';
+import { ListPresence, PresenceRow } from './ListPresence';
 
 /**
  * One column of a DataTable. `cell` draws the row’s value; `sortKey` makes the header a button that sorts by it, in the
@@ -55,6 +56,7 @@ export function DataTable<T, K extends string = string>({
   rowProps,
   classNames = {},
   rootRef,
+  presence,
 }: {
   /** Names the table (“Roster”). */
   label: string;
@@ -72,6 +74,12 @@ export function DataTable<T, K extends string = string>({
   classNames?: { table?: string; head?: string; row?: (row: T) => string; sort?: string; sortArrow?: string };
   /** The table element, for a caller that also tracks it (a sideways scroller’s edge fade, ui/use-hscroll.ts). */
   rootRef?: (el: HTMLDivElement | null) => void;
+  /**
+   * F3 / L1: rows arrive and leave in place (ui/ListPresence), for a table whose rows the person adds or removes (the
+   * roster). The value is what decides which rows show (the filter, search and sort): a render where it changes is a cut.
+   * Absent, rows come and go at once, as a table of figures should.
+   */
+  presence?: string;
 }) {
   const root = useRef<HTMLDivElement | null>(null);
   const setRoot = useCallback(
@@ -110,19 +118,21 @@ export function DataTable<T, K extends string = string>({
           );
         })}
       </div>
+      <Rows presence={presence}>
       {rows.map((row) => {
         const key = rowKey(row);
         const own = rowProps?.(row) ?? {};
         const isSel = selected === key;
         return (
-          <div
+          <PresenceRow
+            as="div"
             key={key}
             role="row"
             aria-current={isSel ? 'true' : undefined}
             {...own}
             className={join('ch-dt__row', classNames.row?.(row), own.className)}
             onFocus={(e) => {
-              own.onFocus?.(e);
+              own.onFocus?.(e as Parameters<NonNullable<typeof own.onFocus>>[0]);
               // Only a move the keyboard made: a click selects through the control’s own handler.
               const t = e.target as HTMLElement;
               if (onSelect && !isSel && t.matches(primary) && t.matches(':focus-visible')) onSelect(key);
@@ -133,9 +143,15 @@ export function DataTable<T, K extends string = string>({
                 {c.cell(row)}
               </span>
             ))}
-          </div>
+          </PresenceRow>
         );
       })}
+      </Rows>
     </div>
   );
+}
+
+/** With `presence`, the rows are a ListPresence; without, plain rows (a PresenceRow outside one is a plain element). */
+function Rows({ presence, children }: { presence: string | undefined; children: ReactNode }) {
+  return presence === undefined ? <>{children}</> : <ListPresence view={presence}>{children}</ListPresence>;
 }

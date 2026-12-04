@@ -14,7 +14,7 @@ vi.mock('../../lib/haptics', () => ({ haptic: vi.fn() }));
 const motion = vi.hoisted(() => ({ reduced: false }));
 vi.mock('../../lib/reduced-motion', async (orig) => ({ ...(await orig<object>()), useChReducedMotion: () => motion.reduced }));
 
-import { CH_TOAST_ACTION_MS, ToastProvider, chCountdownAt, useToast, type ToastInput } from '../Toast';
+import { CH_TOAST_ACTION_MS, PILL_DONE_MS, ToastProvider, chCountdownAt, useToast, type ToastInput } from '../Toast';
 
 let show!: (t: ToastInput) => void;
 function Capture() {
@@ -148,7 +148,11 @@ describe('the ring is the toast’s own clock', () => {
     undo();
     expect(ring()).toHaveAttribute('data-ch-paused');
     expect(scale()).toBe(1);
-    expect(runs).toHaveLength(0);
+    // Nothing runs on while it waits: whatever started as it mounted was stopped at once.
+    expect(runs.every((r) => r.cancel.mock.calls.length > 0)).toBe(true);
+    act(() => void vi.advanceTimersByTime(60_000));
+    expect(screen.getByText('Publishing in 10 seconds')).toBeTruthy();
+    expect(scale()).toBe(1);
   });
 });
 
@@ -171,5 +175,11 @@ describe('chCountdownAt', () => {
     [0.4, 10, 0, 0],
   ])('from %f, %i ms into %i ms: %f', (from, elapsed, ms, at) => {
     expect(chCountdownAt({ from, at: 1000, ms }, 1000 + elapsed)).toBeCloseTo(at, 5);
+  });
+});
+
+describe('the Messages pill', () => {
+  it('holds a done line at least 5 seconds, long enough to read (it was 1.7 s; TEST-METHOD 2026-12-03 read-time floor)', () => {
+    expect(PILL_DONE_MS).toBeGreaterThanOrEqual(5000);
   });
 });

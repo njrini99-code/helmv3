@@ -24,11 +24,13 @@ Held items:     none
   key's width and its name ("Undo") never change; it is hidden from assistive
   tech and the title never ticks. `chCountdownAt` is the pure position rule.
   CSS: `styles/ui.css`. Option A's bar was built first and replaced; it does not
-  ship.
-- CB-3, `ui/Button.tsx`: a `done` key keeps its label laid out (its width holds)
-  and draws `doneLabel` with a check over it, arriving on `ch-arrive` from 0.8 on
-  the base beat; `announceDone={false}` leaves the announcement to the caller.
-  A done key does nothing when pressed.
+  ship. The motion train's L3 draining hairline along the toast's foot (#2729)
+  is removed with it: the ring is the one countdown.
+- CB-3, `ui/Button.tsx`: on W1's done faces (#2729: label and check stacked in
+  one cell, crossfading on the quick beat, so the width holds) the label stays
+  in the accessibility tree, so the key keeps its name; `announceDone={false}`
+  leaves the announcement to the caller. A done key does nothing when pressed
+  (`data-ch-done`).
 - CB-2, `ui/Modal.tsx` and `lib/sheet-drag.ts`: `mediumDetent` gives a phone
   sheet two detents and opens it at medium (half the screen, the dim at 0.4, its
   footer `data-ch-sheet-pin` held at the foot of the screen).
@@ -39,9 +41,12 @@ Held items:     none
   to large; a refused close goes back to medium. `lib/dialog-lifetime.ts`
   raises the dim to `chScrimRest`. Every other sheet is unchanged (its inline
   translate is still `''` at rest). CSS: `styles/controls.css`.
-- CB-5, `ui/Peek.tsx`: `PeekLift.canLift` says where a hold will lift; there a
-  still finger presses the target in (`data-ch-sinking`) after the press delay
-  (`PRESS_TOUCH_DELAY_MS`), and the lift takes over at the owner-set 450 ms.
+- CB-5, `ui/Peek.tsx`: the press-in is the motion train's shared hold-in (L4,
+  `lib/hold-in.ts`: a sink to 0.975 from 150 ms toward the 450 ms hold).
+  `PeekLift.canLift` says where a hold will lift, and `pressIn="lift-only"`
+  (Calendar's `EventPeek`) runs the hold-in only there, so a player's row, a
+  cancelled event, a hold offline or in the edge zone keep the plain peek. Every
+  other peek still sinks on every hold.
 - CB-4, `screens/messages/overlays/GlassMenu.tsx`: an optional `preview` slot
   (`GlassPreview`, placed by `placeGlassPreview`) above the row or a menu that
   flipped up; none under 96px of room. `inbox/row-menu.tsx` shows it for the

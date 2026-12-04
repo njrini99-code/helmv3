@@ -44,6 +44,7 @@ import { onRoster, seedThreadFiles, takePrefill } from './prefill';
 import { seedPollDraft } from './polls';
 import { attachmentKindOf, useAttachmentFacts } from './attachment-facts';
 import { useAnnouncementsRead } from './use-announcements-read';
+import { chAfterArrival } from '../../lib/nav-motion';
 import { directWith, firstName, FORMER_MEMBER, groupLacksPlayer, isDirect, isFormerMember, isGroupRow, isNamedForOneOfTwo, shownAnnouncements, type ChAnnouncementDetail, type ChConv, type ChFile, type ChMember, type ChMsg, type ChMute, type ChReaction, type ChReactionKey } from './model';
 
 const isGroup = isGroupRow;
@@ -169,16 +170,20 @@ export function Messages({ data }: { data: ChMessagesData }) {
   const { sendMessageWithAttachments, getPendingAttachmentSend, retryPendingAttachmentSend } = useMessageAttachments({ recoverable: true });
 
   // "Delete conversation" is offered only once the database has the per-person hide (a held migration, HELD.md).
+  // Nothing on screen waits for it (a row's menu reads it), so it starts once the page has landed (chAfterArrival, S2/B4).
   const [canHide, setCanHide] = useState(data.canHide ?? false);
   useEffect(() => {
     if (data.canHide !== undefined) return;
     let live = true;
-    void canHideGolfConversations().then(
-      (ok) => live && setCanHide(ok),
-      () => undefined,
-    );
+    const cancel = chAfterArrival(() => {
+      void canHideGolfConversations().then(
+        (ok) => live && setCanHide(ok),
+        () => undefined,
+      );
+    });
     return () => {
       live = false;
+      cancel();
     };
   }, [data.canHide]);
 
@@ -444,26 +449,31 @@ export function Messages({ data }: { data: ChMessagesData }) {
     setMembersError(false);
     if (!selected?.group) return;
     let live = true;
-    getGolfConversationParticipantIdentities([selected.id])
-      .then((res) => {
-        if (!live) return;
-        if (res.error) {
-          chReport(new Error(res.error), { surface: 'messages.members', severity: 'low' });
-          setMembersError(true);
-          return;
-        }
-        setMembers(
-          res.participants
-            .map((p) => ({ userId: p.userId, name: people.get(p.userId)?.name ?? p.name, subtitle: people.get(p.userId)?.subtitle ?? p.subtitle, role: p.type }))
-            .sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name) : a.role === 'coach' ? -1 : 1)),
-        );
-      })
-      .catch((err) => {
-        chReport(err, { surface: 'messages.members' });
-        if (live) setMembersError(true);
-      });
+    // The members show only in the thread's Details: their read starts once the pushed thread has landed (chAfterArrival,
+    // motion audit S2/B4: its reply and re-render never land a long task in the push's frames). Desktop has no push: at once.
+    const cancel = chAfterArrival(() => {
+      void getGolfConversationParticipantIdentities([selected.id])
+        .then((res) => {
+          if (!live) return;
+          if (res.error) {
+            chReport(new Error(res.error), { surface: 'messages.members', severity: 'low' });
+            setMembersError(true);
+            return;
+          }
+          setMembers(
+            res.participants
+              .map((p) => ({ userId: p.userId, name: people.get(p.userId)?.name ?? p.name, subtitle: people.get(p.userId)?.subtitle ?? p.subtitle, role: p.type }))
+              .sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name) : a.role === 'coach' ? -1 : 1)),
+          );
+        })
+        .catch((err) => {
+          chReport(err, { surface: 'messages.members' });
+          if (live) setMembersError(true);
+        });
+    });
     return () => {
       live = false;
+      cancel();
     };
   }, [selected?.id, selected?.group, people, membersAttempt]);
 
@@ -602,21 +612,25 @@ export function Messages({ data }: { data: ChMessagesData }) {
     setMuteError(false);
     if (!selectedId) return;
     let live = true;
-    getGolfConversationMute(selectedId)
-      .then((r) => {
-        if (!live) return;
-        if (r.success) setMuteState(r.data);
-        else {
-          chReport(new Error(r.error), { surface: 'messages.mute', severity: 'low' });
-          setMuteError(true);
-        }
-      })
-      .catch((err) => {
-        chReport(err, { surface: 'messages.mute' });
-        if (live) setMuteError(true);
-      });
+    // Mute shows only in Details: its read starts once the pushed thread has landed (chAfterArrival, S2/B4).
+    const cancel = chAfterArrival(() => {
+      void getGolfConversationMute(selectedId)
+        .then((r) => {
+          if (!live) return;
+          if (r.success) setMuteState(r.data);
+          else {
+            chReport(new Error(r.error), { surface: 'messages.mute', severity: 'low' });
+            setMuteError(true);
+          }
+        })
+        .catch((err) => {
+          chReport(err, { surface: 'messages.mute' });
+          if (live) setMuteError(true);
+        });
+    });
     return () => {
       live = false;
+      cancel();
     };
   }, [selectedId, muteAttempt]);
 

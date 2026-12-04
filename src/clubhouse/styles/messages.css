@@ -1903,7 +1903,7 @@
     color: var(--ch-green-700);
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--ch-dur-quick) var(--ch-ease-out), box-shadow var(--ch-dur-quick) var(--ch-ease-out);
+    transition: background-color var(--ch-dur-quick) var(--ch-ease-out);
   }
   .ch-msp-tile[data-ch-pressed]:not(:disabled) {
     background: var(--ch-sel);

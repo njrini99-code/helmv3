@@ -21,6 +21,7 @@ import { addDays, dayNum, dowOf, rangeLabel } from '../model';
 import { draftHours, hoursCell, hoursCsv, shortDay, weekTitle, type ChHoursFlag, type ChHoursLine, type ChHoursRow, type ChHoursWeek } from './model';
 import { fmtHours, HOURS_DIVISIONS, limitsFor, limitsLine, SEGMENT_LABEL, type ChHoursLimits } from './rules';
 import { AdjustSheet, LimitsSheet } from './sheets';
+import { WeekFigure } from './WeekFigure';
 
 /**
  * Launch readiness F-03: Practice hours, under Calendar. The team's week of countable athletically related activity,
@@ -74,11 +75,6 @@ function Flags({ flags }: { flags: ChHoursFlag[] }) {
   );
 }
 
-function weekCellText(r: ChHoursRow, limits: ChHoursLimits) {
-  const unknown = r.days.some((d) => d.unknown);
-  return limits.week != null ? `${hoursCell(r.total, unknown)} of ${fmtHours(limits.week)}` : hoursCell(r.total, unknown);
-}
-
 /** The desktop week: a row a player, a column a day, the week and the days off; a flagged player's warnings under the row. */
 function HoursTable({ week, title }: { week: ChHoursWeek; title: string }) {
   const cols = week.days.length + 3;
@@ -118,7 +114,7 @@ function HoursTable({ week, title }: { week: ChHoursWeek; title: string }) {
                 <DayCell key={d.date} day={d} flags={r.flags} none={noHoursLogged(r)} />
               ))}
               <span role="cell" className={'r ch-num ch-hrs-td ch-hrs-td--wk' + (weekWarn ? ' is-warn' : '')}>
-                {weekCellText(r, week.limits)}
+                <WeekFigure key={week.days[0]} r={r} limits={week.limits} weekOf={week.days[0] ?? ''} />
               </span>
               <span role="cell" className={'r ch-num ch-hrs-td' + (offWarn ? ' is-warn' : '')}>
                 {noHoursLogged(r) ? hoursCell(0) : r.off}
@@ -147,7 +143,9 @@ function HoursList({ week, self }: { week: ChHoursWeek; self: boolean }) {
           <div className="ch-hrs-pc__h">
             {!self && <Avatar name={r.name} id={r.id} size="sm" />}
             <span className="ch-hrs-pc__n">{self ? 'Your week' : r.name}</span>
-            <span className={'ch-hrs-pc__wk ch-num' + (r.flags.some((f) => f.kind === 'week') ? ' is-warn' : '')}>{weekCellText(r, week.limits)}</span>
+            <span className={'ch-hrs-pc__wk ch-num' + (r.flags.some((f) => f.kind === 'week') ? ' is-warn' : '')}>
+              <WeekFigure key={week.days[0]} r={r} limits={week.limits} weekOf={week.days[0] ?? ''} bar />
+            </span>
           </div>
           <ol className="ch-hrs-pc__days" aria-label={`${self ? 'Your' : `${r.name}’s`} days`}>
             {r.days.map((d) => {

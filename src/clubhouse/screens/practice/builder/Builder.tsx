@@ -42,6 +42,7 @@ import { haptic } from '../../../lib/haptics';
 import { dropMine, keptMine, restoredDraft, useAutosave, type SaveStatus } from './useAutosave';
 import { DayLegend, DayStrip, type DaySeg } from '../DayStrip';
 import { PublishAtOption } from '../ScheduledPublish';
+import { ListPresence, PresenceRow } from '../../../ui/ListPresence';
 
 const HelperSession = lazy(() => import('./HelperSession'));
 
@@ -626,11 +627,13 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
   );
   const ghostList = ghosts.length > 0 && (
     <ul className="ch-prc-ghosts" aria-label="Suggestions">
+      {/* F3 / L1: a skipped suggestion leaves in place and the rest close up. */}
+      <ListPresence>
       {ghosts.map((g, i) => {
         const before = ghosts.slice(0, i).reduce((s, x) => s + x.block.len, total);
         const alts = altsOf(g);
         return (
-          <li key={g.id} className={'ch-prc-gb' + (reduced ? '' : ' is-arriving')} data-ch="ghost-block" style={phone ? undefined : { minHeight: Math.max(56, g.block.len * 1.2) }}>
+          <PresenceRow as="li" key={g.id} className={'ch-prc-gb' + (reduced ? '' : ' is-arriving')} data-ch="ghost-block" style={phone ? undefined : { minHeight: Math.max(56, g.block.len * 1.2) }}>
             <div className="ch-prc-gb__top">
               <span className="ch-num ch-prc-gb__tm">{clockFor(data.start, data.zone, before)}</span>
               <b>{g.block.title}</b>
@@ -669,9 +672,10 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
                 Skip
               </Button>
             </div>
-          </li>
+          </PresenceRow>
         );
       })}
+      </ListPresence>
     </ul>
   );
 
@@ -696,12 +700,15 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
   let minuteAt = 0;
   const blockCards = (
     <ol className="ch-prc-blocks" aria-label="Blocks">
+      {/* F3 / L1: a block deleted leaves in place and the plan closes up; Move up or down slides the two blocks that swap
+          (FLIP, base beat, iOS curve); a duplicate rises in. */}
+      <ListPresence>
       {blocks.map((b, i) => {
         const start = minuteAt;
         minuteAt += b.len;
         const drillNames = (b.kind === 'team' ? [b.drill] : b.kind === 'stations' ? b.stations.map((s) => s.drill) : []).flatMap((d) => (d ? [drillOf.get(keyOfDrill(d))?.name ?? ''] : [])).filter(Boolean);
         return (
-          <li key={b.id}>
+          <PresenceRow as="li" key={b.id}>
             {/* The card's own keys are its buttons; these only add Alt+Arrow to reorder from anywhere in it. */}
             {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
             <div
@@ -747,9 +754,10 @@ export function Builder({ data, autoFill = false, preview, drift = [] }: { data:
               {blockMenu(b, i)}
             </div>
             {!phone && i < blocks.length - 1 && addMenu(i + 1, true)}
-          </li>
+          </PresenceRow>
         );
       })}
+      </ListPresence>
     </ol>
   );
 
