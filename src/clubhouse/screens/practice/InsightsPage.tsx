@@ -6,7 +6,6 @@ import type { PlanArea } from '@/lib/coachhelm/v3/practice-plan/model';
 import {
   areaMix,
   dayWords,
-  HOURS_CAP_MIN,
   hoursCsv,
   hoursWeeks,
   hoursWords,
@@ -17,11 +16,13 @@ import {
   type ChAreaRow,
   type ChHoursWeek,
   type ChInsightsData,
+  type ChInsightsLimits,
   type ChInsightWeeks,
   type ChSgLeg,
   type ChSgRead,
 } from '../../data/practice-insights-shape';
 import { plural } from '../../lib/plural';
+import { limitsAssumed, weekLimit, weekStartNote } from './insights-limits';
 import { useChPhone } from '../../lib/use-phone';
 import { PhoneTop } from '../../shell/phone-chrome';
 import { Badge } from '../../ui/Badge';
@@ -128,8 +129,13 @@ function InsightsTab({ data, weeks }: { data: ChInsightsData; weeks: ChInsightWe
   );
 }
 
-function WeekCard({ week, today }: { week: ChHoursWeek; today: string }) {
-  const over = week.minutes > HOURS_CAP_MIN;
+/** Where a team's division and season are set (PRAC-3): Calendar's Practice hours. */
+const HOURS_SETTINGS = '/golf/dashboard/calendar/hours';
+
+function WeekCard({ week, today, limits }: { week: ChHoursWeek; today: string; limits: ChInsightsLimits }) {
+  // PRAC-3: the week against the team's own limit for the part of the season its Monday is in, never a flat 20 h.
+  const read = weekLimit(limits, week, today);
+  const over = read.overMin != null;
   const current = today >= week.monday && today <= week.sunday;
   return (
     <section className="ch-prc-card ch-pin-week" aria-label={`Week of ${dayWords(week.monday)}`}>
@@ -149,10 +155,19 @@ function WeekCard({ week, today }: { week: ChHoursWeek; today: string }) {
             )}
           </p>
         </div>
-        <p className={'ch-pin-week__t ch-num' + (over ? ' is-over' : '')}>
-          <b>{hoursWords(week.minutes)}</b> of 20 h
+        <p className={'ch-pin-week__t ch-num' + (over ? ' is-over' : '')} data-ch="week-limit">
+          <b>{hoursWords(week.minutes)}</b> {read.figure}
         </p>
       </header>
+      {read.warn && (
+        <p className="ch-pin-warn ch-num" data-ch="week-over">
+          {read.warn}
+        </p>
+      )}
+      <p className="ch-pin-sub ch-num" data-ch="week-rule">
+        {read.rule}
+        {read.daysOff && <span className={read.shortOfDaysOff ? 'ch-pin-short' : undefined}> {read.daysOff}</span>}
+      </p>
       {week.rows.length === 0 ? (
         <p className="ch-pin-sg is-none">No published practice this week.</p>
       ) : (
@@ -206,19 +221,29 @@ function HoursTab({ data, weeks }: { data: ChInsightsData; weeks: ChInsightWeeks
   const w = insightWindow(data.today, weeks);
   const list = useMemo(() => hoursWeeks(data.practices, w.from, w.to), [data.practices, w.from, w.to]);
   const any = list.some((wk) => wk.rows.length > 0);
+  const assumed = limitsAssumed(data.limits, list);
+  const note = weekStartNote(data.limits);
   return (
     <div className="ch-pin-hours">
       <div className="ch-pin-draft" role="note">
         <b>Draft for compliance, not a certified record</b>
-        <span>Planned minutes from published plans, Monday to Sunday on the team’s clock.</span>
+        <span>Planned minutes from published plans, Monday to Sunday on the team’s clock, read against the limits in Calendar › Practice hours. Planned practice, not attendance.{note ? ` ${note}` : ''}</span>
       </div>
+      {assumed && (
+        <p className="ch-pin-assumed" role="note" data-ch="limits-assumed">
+          {assumed}{' '}
+          <Button variant="ghost" size="sm" href={HOURS_SETTINGS}>
+            Set your division and season in Calendar › Practice hours
+          </Button>
+        </p>
+      )}
       <div className="ch-pin-tools">
         <ExportButton data-ctl="CTL-P017-146" file={() => hoursCsv(list, data.teamName, { from: w.from, to: w.to })} done={(f) => `Practice hours exported · ${plural(f.rows.length, 'practice')}`} failed="Couldn’t export the practice hours" code="CH-13204" surface="practice.insights.hours" label="Export CSV" />
       </div>
       {!any ? (
         <EmptyState size="page" shape="week" title="No published practice in these weeks" body="Planned hours read published plans. Publish a plan and its minutes show here." action={<Button data-ctl="CTL-P017-107" href={HOME}>Go to Practice</Button>} />
       ) : (
-        list.map((wk) => <WeekCard key={wk.monday} week={wk} today={data.today} />)
+        list.map((wk) => <WeekCard key={wk.monday} week={wk} today={data.today} limits={data.limits} />)
       )}
     </div>
   );
