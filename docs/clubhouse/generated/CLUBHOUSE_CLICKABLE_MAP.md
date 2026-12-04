@@ -2921,16 +2921,16 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/practice/PlanRun.tsx`
 
-- CTL-P017-035 317 `Button` "5 min earlier" (button, onClick)
-- CTL-P017-036 320 `Button` "Shift the rest 5 min later" (button, onClick)
-- CTL-P017-037 353 `Button` "Cancel" (button, onClick)
-- CTL-P017-038 356 `Button` "Move" (button, onClick)
+- CTL-P017-035 327 `Button` "Shift the rest 5 min earlier" (button, onClick)
+- CTL-P017-036 330 `Button` "Shift the rest 5 min later" (button, onClick)
+- CTL-P017-037 363 `Button` "Cancel" (button, onClick)
+- CTL-P017-038 366 `Button` "Move" (button, onClick)
 
 ### `src/clubhouse/screens/practice/PlayerPracticeHome.tsx`
 
-- CTL-P017-039 85 `Button` "{Open plan · {length} stop…" (button, href) CH-13204
-- CTL-P017-040 101 `Button` "See calendar" (button, href) CH-13397
-- CTL-P017-152 130 `Button` "Show more" (button, onClick)
+- CTL-P017-039 91 `Button` "{Open plan · {length} stop…" (button, href) CH-13204
+- CTL-P017-040 107 `Button` "See calendar" (button, href) CH-13397
+- CTL-P017-152 136 `Button` "Show more" (button, onClick)
 
 ### `src/clubhouse/screens/practice/PracticeHome.tsx`
 
@@ -2973,13 +2973,13 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/practice/ScoreEntry.tsx`
 
-- CTL-P017-159 43 `IconButton` "One less" (button, onClick)
-- CTL-P017-160 46 `IconButton` "One more" (button, onClick)
-- CTL-P017-161 51 `Button` "{label} {+|}{points}" (button, onClick)
-- CTL-P017-162 152 `button` "{split}{· {scoreText}|}" (button, onClick)
-- CTL-P017-163 162 `Button` "Clear" (button, onClick)
-- CTL-P017-114 166 `Button` "{Update|Save}" (button, onClick)
-- CTL-P017-115 216 `Button` "{Save|Update}" (button, onClick)
+- CTL-P017-159 47 `IconButton` "One less" (button, onClick)
+- CTL-P017-160 50 `IconButton` "One more" (button, onClick)
+- CTL-P017-161 55 `Button` "{label} {+|}{points}" (button, onClick)
+- CTL-P017-162 157 `button` "{chips}{· {scoreText}|}" (button, onClick)
+- CTL-P017-163 167 `Button` "Clear" (button, onClick)
+- CTL-P017-114 171 `Button` "{Update|Save}" (button, onClick)
+- CTL-P017-115 221 `Button` "{Save|Update}" (button, onClick)
 
 ### `src/clubhouse/screens/practice/ScoreFormatField.tsx`
 
