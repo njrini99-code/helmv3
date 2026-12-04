@@ -22,8 +22,11 @@ Held items: MSG-5's held-notification line (needs class-hold migration 202610250
     posted twice. It sends no toast and fires no haptic.
   - The outbox is per user and conversation in localStorage, so it survives a
     reload, and every sign-out empties it.
-  - A send whose outcome is unknown stops the drain and is never resent by
-    itself.
+  - A send that fails on the wire stays waiting: resending its id is safe,
+    because the action answers a duplicate as success before any fan-out.
+    Nothing overtakes it, and a new send joins the queue. The drain tries
+    again after 2, 5, 15 and 30 s, and on every reconnect or return to the
+    front. Only a refusal becomes Not delivered.
   - Where storage refuses the write, the old Not delivered (CH-1903) path
     stands.
 - MSG-3 (`thread/SendState.tsx` (new), `thread/BubbleReceipt.tsx`,

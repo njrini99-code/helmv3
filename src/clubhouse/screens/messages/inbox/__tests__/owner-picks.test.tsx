@@ -56,6 +56,14 @@ describe('71807 MSG-7 each row reads who, how many unread, and what was last sai
     expect(row.getAttribute('aria-label')).toMatch(/^Travel squad, 3 unread, Eli: Bus at 6, .+, muted$/);
   });
 
+  it('a busy group that is not muted says its count once, as unread, never as part of what was said', () => {
+    cleanup();
+    const row = rowOf(conv({ group: true, title: 'Travel squad', unread: 4, lastText: 'Bus at 6', lastSenderId: 'eli' }));
+    const label = row.getAttribute('aria-label')!;
+    expect(label).toMatch(/^Travel squad, 4 unread, Eli: Bus at 6, [^,]+$/);
+    expect(label).not.toMatch(/new/);
+  });
+
   it('marked unread, your own last message, and a poll read in words', () => {
     expect(convRowLabel(conv({ markedUnread: true }), { sender: 'You', preview: 'See you there', time: '2:00 PM' })).toBe('Maya Reyes, marked unread, You: See you there, 2:00 PM');
     expect(convRowLabel(conv({ lastIsPoll: true }), { preview: 'Which tee time?' })).toBe('Maya Reyes, Poll: Which tee time?');
@@ -102,6 +110,12 @@ describe('72002 MSG-8 Option-Down', () => {
     field.setSelectionRange(2, 2);
     fireEvent.keyDown(field, { key: 'ArrowDown', altKey: true });
     expect(a.select).not.toHaveBeenCalled();
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    const item = document.body.appendChild(menu).appendChild(document.createElement('button'));
+    fireEvent.keyDown(item, { key: 'ArrowDown', altKey: true });
+    expect(a.select).not.toHaveBeenCalled();
+    menu.remove();
     fireEvent.keyDown(window, { key: 'ArrowDown', altKey: true });
     expect(a.select).toHaveBeenLastCalledWith('c');
     (a as { selectedId: string }).selectedId = 'c';

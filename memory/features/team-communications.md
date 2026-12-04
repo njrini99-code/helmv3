@@ -946,9 +946,11 @@ notification) was not picked.
   keeps a text written offline in localStorage under `golf.outbox:v1:<user>:<conversation>`. `useGolfMessages`
   draws it as a `waiting` row, and `drainMessageOutbox` sends the signed-in user's waiting entries oldest first,
   each under the id it was written with. That id becomes `golf_messages.id`, and a second insert of it is the 23505
-  the action already reports as success, so a message is never posted twice. The drain runs when the hook mounts
-  with a signal, on every `online` event, before any new send, and on Send now. It stops at a send whose outcome is
-  unknown and never resends that one by itself. `clearAllCachedResources` (every sign-out path) empties every outbox
+  the action already reports as success (before any fan-out), so a message is never posted or pushed twice. The
+  drain runs when the hook mounts with a signal, on every `online` event, when the app comes back to the front,
+  before any new send, and on Send now. A send that fails on the wire stays waiting, a new send joins the queue
+  rather than overtake it, and the drain tries again after a backoff (`DRAIN_BACKOFF_MS`); only a refusal becomes
+  Not delivered. The drain runs only while Messages is open. `clearAllCachedResources` (every sign-out path) empties every outbox
   on the device. If storage refuses the write, the message is Not delivered as before (CH-1903). Attachments, edits
   and reactions are still refused offline.
 - **Send states (MSG-3, MSG-5).** "Sending…" appears after a second unconfirmed (`thread/SendState.tsx`). A failed

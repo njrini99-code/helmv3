@@ -34,6 +34,8 @@ export function useNextUnreadKey(api: Pick<ChMessagesApi, 'convs' | 'pins' | 'se
       if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return;
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
       if (!mayTakeOptionArrow(e.target)) return;
+      // A menu, sheet or dialog open over the page keeps its keys.
+      if (e.target instanceof Element && e.target.closest('[role="dialog"], [role="menu"], [role="listbox"]')) return;
       const a = live.current;
       if (e.key === 'ArrowDown') {
         const id = nextUnreadId(a.convs, a.pins?.ids, a.selectedId);

@@ -11,10 +11,11 @@
  * - **What:** message text only. Attachments, edits, reactions, deletes and group changes are refused offline as before
  *   (CH-1903).
  * - **Never twice:** an entry keeps the id the message was given when it was written, which becomes `golf_messages.id`;
- *   a second send of the same id collides on the primary key and the action reports it as the success it is (71401).
- * - **State:** an entry without `state` is waiting. A drained entry the server refused, or whose send could not be
- *   confirmed, stays as `refused` / `unknown`, so a thread that was not open when it drained still shows it, marked,
- *   with Try again, when it opens. Only a waiting entry is ever sent by itself (71501: an unknown outcome is not).
+ *   a second send of the same id collides on the primary key and the action reports it as the success it is, before
+ *   any fan-out (71401). So a send that failed on the wire simply stays waiting and is tried again.
+ * - **State:** an entry without `state` is waiting. A drained entry the server refused stays as `refused`, so a thread
+ *   that was not open when it drained still shows it, marked, with Try again, when it opens. Only a waiting entry is
+ *   ever sent by itself. (`unknown` is kept in the type for a list written by an earlier build; it is never resent.)
  * - **Failures:** private mode, a full quota or bad JSON read as "nothing waiting"; a refused write returns false, and
  *   the caller then keeps the message as Not delivered instead (it never pretends to have queued it).
  */

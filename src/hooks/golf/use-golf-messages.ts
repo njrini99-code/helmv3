@@ -533,11 +533,21 @@ export function withOutbox(rows: MessageWithReadStatus[], userId: string | null 
   return [...kept, ...add].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
 }
 
-/** What a drain did with one outbox entry, for the open thread to draw. */
-export type OutboxPhase = 'sending' | 'sent' | 'refused' | 'unknown';
+/** What a drain did with one outbox entry, for the open thread to draw. `waiting`: the wire failed, so it waits again. */
+export type OutboxPhase = 'sending' | 'sent' | 'refused' | 'waiting';
+
+/**
+ * How a drain ended: `done` (nothing left waiting it could send), `offline` (the device says so; the next `online` event
+ * drains), or `stalled` (a send failed on the wire with the device saying it is online, as WKWebView's "Load failed"
+ * does while the radio comes back; the caller drains again after DRAIN_BACKOFF_MS).
+ */
+export type DrainOutcome = 'done' | 'offline' | 'stalled';
+
+/** MSG-1: the waits before draining again after a stalled drain; the last repeats. An `online` event starts over. */
+export const DRAIN_BACKOFF_MS = [2_000, 5_000, 15_000, 30_000] as const;
 
 /** One drain at a time on this page: a second call (signal back, Send now, a new send) waits behind the one running. */
-let drainChain: Promise<void> = Promise.resolve();
+let drainChain: Promise<unknown> = Promise.resolve();
 
 function sendOutboxEntry(e: OutboxEntry) {
   // The same three call shapes as a send from the composer (sendMessage below).
@@ -549,20 +559,23 @@ function sendOutboxEntry(e: OutboxEntry) {
 }
 
 /**
- * MSG-1: send the signed-in user's waiting messages, oldest first, each under the id it was written with (so a second
- * try can never post twice, 71401). Runs while the device says it is online; stops at the first send whose outcome is
- * unknown (the connection is in doubt, and an unknown send is never resent by itself, 71501), leaving the rest waiting
- * for the next time the signal returns. A refusal is kept as refused for its thread to show. `onPhase` lets the open
- * thread redraw each one. Only `userId`'s own outbox is read: a list another person left on this device never sends.
+ * MSG-1: send the signed-in user's waiting messages, oldest first, each under the id it was written with. Running one
+ * again is safe: a second insert of the same id collides on the primary key, and the action confirms it is this sender's
+ * own row and answers success before any fan-out (sendMessage's 23505 path), so nothing is posted or pushed twice. That
+ * is why a send that fails on the wire stays WAITING here (unlike a composer send, which reads "Couldn't confirm" and
+ * leaves the retry to the person, 71501): the drain stops there, so nothing overtakes it, and the caller tries again
+ * after a backoff. Only a refusal (the server answered no) is kept as Not delivered for its thread to show. `onPhase`
+ * lets the open thread redraw each one. Only `userId`'s own outbox is read: a list another person left on this device
+ * never sends.
  */
-export function drainMessageOutbox(userId: string | null | undefined, onPhase?: (entry: OutboxEntry, phase: OutboxPhase) => void): Promise<void> {
-  if (!userId) return Promise.resolve();
-  const run = drainChain.then(async () => {
+export function drainMessageOutbox(userId: string | null | undefined, onPhase?: (entry: OutboxEntry, phase: OutboxPhase) => void): Promise<DrainOutcome> {
+  if (!userId) return Promise.resolve('done');
+  const run = drainChain.then(async (): Promise<DrainOutcome> => {
     const tried = new Set<string>();
     for (;;) {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
       const next = waitingEntries(userId).find((e) => !tried.has(e.id));
-      if (!next) return;
+      if (!next) return 'done';
       tried.add(next.id);
       onPhase?.(next, 'sending');
       let phase: OutboxPhase;
@@ -570,17 +583,20 @@ export function drainMessageOutbox(userId: string | null | undefined, onPhase?: 
         const result = await withOneTransportRetry(() => sendOutboxEntry(next), SEND_TRANSPORT_RETRY_DELAY_MS);
         phase = result && result.success && !('error' in result && result.error) ? 'sent' : 'refused';
       } catch (error) {
-        phase = isTransientNetworkErrorMessage(error instanceof Error ? error.message : String(error)) ? 'unknown' : 'refused';
-        logError(
-          error instanceof Error ? error : new Error(String(error)),
-          { component: 'useGolfMessages', action: 'send-outbox-message', sport: 'golf', conversationId: next.conversationId },
-          'high',
-        );
+        const onWire = isTransientNetworkErrorMessage(error instanceof Error ? error.message : String(error));
+        phase = onWire ? 'waiting' : 'refused';
+        if (!onWire) {
+          logError(
+            error instanceof Error ? error : new Error(String(error)),
+            { component: 'useGolfMessages', action: 'send-outbox-message', sport: 'golf', conversationId: next.conversationId },
+            'high',
+          );
+        }
       }
       if (phase === 'sent') removeFromOutbox(userId, next.conversationId, next.id);
-      else markOutboxEntry(userId, next.conversationId, next.id, phase);
+      else if (phase === 'refused') markOutboxEntry(userId, next.conversationId, next.id, 'refused');
       onPhase?.(next, phase);
-      if (phase === 'unknown') return;
+      if (phase === 'waiting') return navigator.onLine === false ? 'offline' : 'stalled';
     }
   });
   drainChain = run.catch(() => undefined);
@@ -1320,25 +1336,57 @@ export function useGolfMessages(
         if (m.id !== e.id) return m;
         if (phase === 'sending') return { ...m, waiting: false, sendFailed: false, sendOutcome: undefined, pending: true };
         if (phase === 'sent') return { ...m, waiting: false, pending: false };
+        if (phase === 'waiting') return { ...m, waiting: true, pending: false };
         return { ...m, waiting: false, pending: false, sendFailed: true, sendOutcome: phase };
       }),
     );
   };
   const onOutboxPhaseRef = useRef(onOutboxPhase);
   onOutboxPhaseRef.current = onOutboxPhase;
+  // MSG-1: a drain that stalled on the wire (online, but the request failed) is tried again after a backoff.
+  const drainRetryRef = useRef<{ timer: ReturnType<typeof setTimeout> | null; step: number }>({ timer: null, step: 0 });
+  const sendWaitingNowRef = useRef<() => Promise<DrainOutcome>>(async () => 'done');
   /** Send whatever waits in the signed-in user's outbox, in order (MSG-1). Resolves once the drain has run. */
-  const sendWaitingNow = useCallback(
-    () => drainMessageOutbox(currentUserIdRef.current, (e, phase) => onOutboxPhaseRef.current(e, phase)),
-    [],
-  );
-  // MSG-1: the outbox drains when the hook mounts with a signal (a reload after the signal came back) and each time the
-  // signal returns while Messages is open, every thread of the viewer's, not only the open one.
+  const sendWaitingNow = useCallback(async (): Promise<DrainOutcome> => {
+    const retry = drainRetryRef.current;
+    if (retry.timer) clearTimeout(retry.timer);
+    retry.timer = null;
+    const outcome = await drainMessageOutbox(currentUserIdRef.current, (e, phase) => onOutboxPhaseRef.current(e, phase));
+    if (outcome === 'stalled' && retry.timer === null) {
+      const wait = DRAIN_BACKOFF_MS[Math.min(retry.step, DRAIN_BACKOFF_MS.length - 1)];
+      retry.step += 1;
+      retry.timer = setTimeout(() => {
+        retry.timer = null;
+        void sendWaitingNowRef.current();
+      }, wait);
+    } else if (outcome === 'done') {
+      retry.step = 0;
+    }
+    return outcome;
+  }, []);
+  sendWaitingNowRef.current = sendWaitingNow;
+  // MSG-1: the outbox drains when the hook mounts with a signal (a reload after the signal came back), each time the
+  // signal returns or the app comes back to the front while Messages is open, every thread of the viewer's, not only
+  // the open one. Leaving Messages stops the backoff; the next visit drains.
   useEffect(() => {
     if (!currentUserId) return;
+    const retry = drainRetryRef.current;
     void sendWaitingNow();
-    const back = () => void sendWaitingNow();
+    const back = () => {
+      retry.step = 0;
+      void sendWaitingNow();
+    };
+    const shown = () => {
+      if (document.visibilityState === 'visible') void sendWaitingNow();
+    };
     window.addEventListener('online', back);
-    return () => window.removeEventListener('online', back);
+    document.addEventListener('visibilitychange', shown);
+    return () => {
+      window.removeEventListener('online', back);
+      document.removeEventListener('visibilitychange', shown);
+      if (retry.timer) clearTimeout(retry.timer);
+      retry.timer = null;
+    };
   }, [currentUserId, sendWaitingNow]);
 
   const sendMessage = async (content: string, replyToId?: string | null, sendOptions?: { notifyAnyway?: boolean }): Promise<true | typeof QUEUED> => {
@@ -1400,8 +1448,22 @@ export function useGolfMessages(
     }
     setMessages(prev => [...prev, optimisticMessage]);
     // MSG-1: whatever waits from before goes first, so the thread arrives in the order it was written. The new bubble is
-    // drawn at once all the same; it stays Sending… until its turn.
-    if (waitingEntries(currentUserIdRef.current).length) await sendWaitingNow();
+    // drawn at once all the same; it stays Sending… until its turn. If the earlier ones still can't go (the drain
+    // stalled on the wire), this one joins them in the outbox rather than overtake them.
+    if (waitingEntries(currentUserIdRef.current).length) {
+      await sendWaitingNow();
+      if (waitingEntries(currentUserIdRef.current).length && addToOutbox(currentUserIdRef.current, {
+        id: optimisticId,
+        conversationId,
+        content,
+        replyToId: replyToId ?? null,
+        ...(notifyAnyway ? { notifyAnyway: true } : {}),
+        createdAt: optimisticMessage.created_at ?? new Date().toISOString(),
+      })) {
+        setMessages(prev => prev.map(m => (m.id === optimisticId ? { ...m, pending: false, waiting: true } : m)));
+        return QUEUED;
+      }
+    }
 
     try {
       // The action POST can die on the wire in WKWebView ("Load failed") with

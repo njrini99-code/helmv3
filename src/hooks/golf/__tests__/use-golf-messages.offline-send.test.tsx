@@ -49,7 +49,7 @@ vi.mock('@/lib/observability/supabase/realtime', () => ({ observeRealtimeChannel
 vi.mock('@/lib/error-logging', () => ({ logError: vi.fn() }));
 vi.mock('@/lib/storage/attachments', () => ({ uploadAttachment: mock.upload, STORAGE_BUCKET: 'golf-attachments' }));
 
-import { OFFLINE_SEND_ERROR, QUEUED, useGolfMessages } from '../use-golf-messages';
+import { DRAIN_BACKOFF_MS, OFFLINE_SEND_ERROR, QUEUED, useGolfMessages } from '../use-golf-messages';
 import { __resetCachedResourcesForTests, clearAllCachedResources } from '@/lib/golf/client-resource-cache';
 import { addToOutbox, outboxKey, readOutbox } from '@/lib/golf/message-outbox';
 
@@ -149,23 +149,30 @@ describe('70702 an offline send (MSG-1)', () => {
     online.unmount();
   });
 
-  it('a send whose outcome is unknown stops the drain, is marked, and is never resent by itself', async () => {
+  it('a send that fails on the wire stays waiting, nothing overtakes it, and the drain tries again after a backoff', async () => {
     const { result } = await loadedHook();
     setOnline(false);
     await act(async () => { await result.current.sendMessage('First'); });
     await act(async () => { await result.current.sendMessage('Second'); });
-    mock.send.mockRejectedValue(new TypeError('Failed to fetch'));
+    // Online by the browser's flag, but the radio isn't up yet (WKWebView's "Load failed").
+    mock.send.mockRejectedValue(new TypeError('Load failed'));
     await signalBack();
-    // One message, tried twice by the transport retry; the second message waits.
-    await waitFor(() => expect(result.current.messages[0]).toMatchObject({ sendFailed: true, sendOutcome: 'unknown' }), { timeout: 3000 });
+    await waitFor(() => expect(mock.send).toHaveBeenCalledTimes(2), { timeout: 3000 });
+    await waitFor(() => expect(result.current.messages[0]).toMatchObject({ waiting: true, pending: false }));
+    expect(result.current.messages[0]?.sendFailed).toBeFalsy();
     expect(new Set(mock.send.mock.calls.map((c) => c[1]))).toEqual(new Set(['First']));
-    expect(result.current.messages[1]).toMatchObject({ waiting: true });
-    expect(readOutbox('viewer', CONVERSATION)[0]).toMatchObject({ state: 'unknown' });
+    expect(readOutbox('viewer', CONVERSATION).map((e) => e.state)).toEqual([undefined, undefined]);
+    // A new send while they wait joins them rather than overtake them.
+    let out: unknown;
+    await act(async () => { out = await result.current.sendMessage('Third'); });
+    expect(out).toBe(QUEUED);
+    expect(readOutbox('viewer', CONVERSATION).map((e) => e.content)).toEqual(['First', 'Second', 'Third']);
+    // The radio comes up: the backoff's drain sends all three, in order, under their own ids.
     mock.send.mockReset().mockResolvedValue({ success: true });
-    await signalBack();
-    await waitFor(() => expect(mock.send).toHaveBeenCalledTimes(1));
-    expect(mock.send.mock.calls[0]![1]).toBe('Second');
-  });
+    await waitFor(() => expect(mock.send).toHaveBeenCalledTimes(3), { timeout: DRAIN_BACKOFF_MS[1] + 3000 });
+    expect(mock.send.mock.calls.map((c) => c[1])).toEqual(['First', 'Second', 'Third']);
+    await waitFor(() => expect(result.current.messages.every((m) => !m.waiting && !m.pending && !m.sendFailed)).toBe(true));
+  }, 15_000);
 
   it('a refusal is kept as Not delivered, and Try again sends it by hand', async () => {
     const { result } = await loadedHook();

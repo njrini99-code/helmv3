@@ -37,7 +37,8 @@ export function ConvRowButton({ api, c, onOpen, bind, plain = false, 'data-ctl':
   // MSG-9: a busy group says how many messages are new.
   const fresh = newCountLabel(c);
   // MSG-7: one composed name, so VoiceOver reads who, how many unread, what was said last and by whom, when, and muted.
-  row["aria-label"] = convRowLabel(c, { hint, sender, preview: fresh ? `${fresh}, ${preview}` : preview, time });
+  // "N unread" already says what the drawn "N new" does, so the label says it once.
+  row["aria-label"] = convRowLabel(c, { hint, sender, preview, time });
   const body = (
     <>
       {c.group ? (
