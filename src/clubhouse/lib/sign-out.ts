@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/client';
 import { clearAllCachedResources } from '@/lib/golf/client-resource-cache';
 import { clearPrivateServiceWorkerCaches } from '@/lib/offline/private-caches';
 import { teardownDeviceTokenOnSignOut } from '@/lib/utils/push-registration';
+import { clearAllKeptScores } from './kept-scores';
 import { chReport } from './track';
 import { clearAllLocalDrafts } from './use-local-draft';
 
@@ -16,11 +17,13 @@ export const CH_SIGN_OUT_ROUTE = '/api/golf/auth/sign-out';
  * page: signing out refreshed the dashboard and the jump to login cut that refresh short (2026-10-14). If the request
  * fails, the browser client signs out instead, so the person is never left signed in. The service worker's cached
  * pages go at the same time (private-caches.ts), so offline the next person on this phone sees none of them, and so
- * do the typed drafts this device kept (use-local-draft.ts), whoever's they were.
+ * do the typed drafts this device kept (use-local-draft.ts), whoever's they were, and the Practice scores kept on the phone
+ * for want of signal (PRAC-5), so the next person never sends them.
  */
 export async function chEndSession(surface: string): Promise<void> {
   clearAllCachedResources();
   clearAllLocalDrafts();
+  clearAllKeptScores();
   const [ok] = await Promise.all([
     fetch(CH_SIGN_OUT_ROUTE, { method: 'POST', credentials: 'same-origin' })
       .then((r) => r.ok)

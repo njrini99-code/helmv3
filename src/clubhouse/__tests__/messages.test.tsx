@@ -312,7 +312,7 @@ describe('Messages · actions that fail', () => {
   it('70702 MSG-1 a send while offline waits for signal: no toast, no error haptic, the field clears', async () => {
     const user = userEvent.setup();
     // The hook keeps it in the outbox and resolves 'queued' (use-golf-messages.offline-send.test.tsx).
-    live.msgs.sendMessage.mockResolvedValueOnce('queued');
+    live.msgs.sendMessage.mockResolvedValueOnce('queued' as never);
     show();
     const box = await screen.findByRole('textbox', { name: /Message Varsity team/ });
     setOnline(false);

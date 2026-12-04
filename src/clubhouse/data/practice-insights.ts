@@ -10,6 +10,8 @@ import { practiceTables, type PracticePlanVersionRow } from '@/lib/golf/practice
 import { isPracticeMissing } from '@/lib/golf/practice-errors';
 import { isoDay } from '../lib/dates';
 import { chLogServer } from '../lib/track-server';
+import { DEFAULT_HOURS_SETTINGS } from '../screens/calendar/hours/rules';
+import { loadHoursSettings } from './hours-settings';
 import { holeRounds } from './round-scope';
 import { countsForScoring, loadSeasonRounds, loadTeamZone, seasonStartDate, type ChRound } from './season';
 import { roundsInFilter, sgPolicyAtSource } from './stats-common';
@@ -24,6 +26,7 @@ import {
   isPlanArea,
   toInsightPractice,
   type ChInsightPractice,
+  type ChInsightsLimits,
   type ChInsightsLoad,
   type ChInsightsSg,
   type ChInsightWeeks,
@@ -163,11 +166,16 @@ export function sgOver(rounds: readonly ChRound[], playerIds: readonly string[],
 
 export async function loadPracticeInsights(teamId: string, now: Date = new Date()): Promise<ChInsightsLoad> {
   const sb = await createClient();
-  const [zone, team, roster] = await Promise.all([
+  const [zone, team, roster, hours] = await Promise.all([
     loadTeamZone(sb, teamId, SURFACE),
     sb.from('golf_teams').select('name').eq('id', teamId).maybeSingle(),
     loadActiveRosterResult(sb, teamId).catch((err: unknown) => {
       log('roster', err);
+      return null;
+    }),
+    // PRAC-3: the limits Calendar's Practice hours reads. Unread, the defaults stand in and the page says so.
+    loadHoursSettings(sb, teamId).catch((err: unknown) => {
+      log('hour limits', err);
       return null;
     }),
   ]);
@@ -245,5 +253,6 @@ export async function loadPracticeInsights(teamId: string, now: Date = new Date(
   }
   if (rounds.error) log('rounds', new Error('the rounds for strokes gained did not read'));
 
-  return { status: 'ready', data: { teamName: (team.data as { name?: string | null } | null)?.name ?? null, zone, today, practices, sg } };
+  const limits: ChInsightsLimits = hours ? { settings: hours.settings, from: hours.settingsFrom, failed: hours.settingsError } : { settings: DEFAULT_HOURS_SETTINGS, from: 'default', failed: true };
+  return { status: 'ready', data: { teamName: (team.data as { name?: string | null } | null)?.name ?? null, zone, today, practices, sg, limits } };
 }

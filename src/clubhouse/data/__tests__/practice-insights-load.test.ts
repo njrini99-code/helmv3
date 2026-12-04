@@ -91,6 +91,20 @@ describe('loadPracticeInsights', () => {
     expect(load.data.sg[4].team).toEqual({ status: 'none' });
   });
 
+  // PRAC-3 (owner, 3 Dec 2026): the Hours tab reads the team's own limits, Calendar's, never a flat 20 hours.
+  it('reads the team’s hour limits as Calendar does: saved, else the division on Settings, else the default, and says when unread', async () => {
+    tables.golf_team_hours_settings = [{ team_id: 't1', division: 'd2', autonomy: false, week_starts_on: 1, fall_from: null, fall_to: null, spring_from: null, spring_to: null, custom_day_hours: null, custom_week_hours: null, custom_days_off: 1, untimed_hours: null }];
+    const saved = await loadPracticeInsights('t1', NOW);
+    expect(saved.status === 'ready' && saved.data.limits).toMatchObject({ from: 'saved', failed: false, settings: { division: 'd2' } });
+    delete tables.golf_team_hours_settings;
+    const none = await loadPracticeInsights('t1', NOW);
+    expect(none.status === 'ready' && none.data.limits).toMatchObject({ from: 'default', failed: false, settings: { division: 'd1' } });
+    failing.golf_team_hours_settings = TIMEOUT;
+    const unread = await loadPracticeInsights('t1', NOW);
+    // The week still draws: the defaults stand in, and the page says the saved limits didn't load.
+    expect(unread.status === 'ready' && unread.data.limits).toMatchObject({ from: 'default', failed: true });
+  });
+
   it('a failed practices read is the page’s failure, never an empty window', async () => {
     failing.golf_events = TIMEOUT;
     expect(await loadPracticeInsights('t1', NOW)).toEqual({ status: 'failed' });

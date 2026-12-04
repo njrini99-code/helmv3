@@ -3,6 +3,7 @@
 import { ClipboardList } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { ChPlayerPracticeHome } from '../../data/practice-home-shape';
+import { formatWith } from '../../lib/dates';
 import { useNow } from '../../lib/use-now';
 import { useChPhone } from '../../lib/use-phone';
 import { PhoneTop } from '../../shell/phone-chrome';
@@ -11,7 +12,7 @@ import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { LargeTitle } from '../../ui/LargeTitle';
 import { EmptyState } from '../../ui/States';
-import { stopsAt } from '../coachhelm/plan/player/PlayerPractice';
+import { stopsAt, type PlayerStop } from '../coachhelm/plan/player/PlayerPractice';
 import { SectionBoundary } from '../../ui/SectionBoundary';
 import { wholeFacts } from './facts';
 import { PlanRows, WeekStrip } from './PracticeHome';
@@ -23,13 +24,39 @@ const HOME_STOPS = 3;
  * Practice, the player's tab (S-PRC.ply-home): their own next practice drawn as their plan page draws it (one card, one drawing: `.ch-cpv .art`),
  * then the week's published plans and past ones. Never a draft, a Why or another group's stops: it reads live versions only.
  */
-export function PlayerPracticeHome({ data, makeups = null }: { data: ChPlayerPracticeHome; makeups?: ReactNode }) {
+/**
+ * PRAC-6 (owner pick A, 3 Dec 2026): during practice the card leads with the stop on now, the way Run reads for a coach: Now, until
+ * when and the minutes left, the drill as published (else the place) large, a quiet bar of what is left of it. Worked out on this
+ * phone from the stop's own times, every 30 seconds and the moment the page is back in view.
+ */
+export function NowStop({ stop, now, zone, nextTime }: { stop: PlayerStop; now: number; zone?: string; nextTime?: string }) {
+  if (stop.startsAt == null || stop.endsAt == null) return null;
+  const minLeft = Math.max(1, Math.ceil((stop.endsAt - now) / 60_000));
+  const until = zone ? formatWith(new Date(stop.endsAt), { hour: 'numeric', minute: '2-digit', timeZone: zone }).replace(/\s?[AP]M$/, '') : nextTime;
+  const left = Math.max(0, Math.min(1, (stop.endsAt - now) / Math.max(60_000, stop.endsAt - stop.startsAt)));
+  return (
+    <div className="ch-prc-plynow" data-ch="player-now">
+      <p className="ch-prc-plynow__k ch-num">
+        <span className="now">Now</span>
+        {until ? `until ${until} · ${minLeft} min` : `${minLeft} min left`}
+      </p>
+      <b className="ch-prc-plynow__big">{stop.drill?.name ?? stop.place}</b>
+      {(stop.drill ? stop.place : stop.line) && <p className="ch-prc-plynow__l">{stop.drill ? stop.place : wholeFacts(stop.line)}</p>}
+      <span className="ch-prc-run__bar" aria-hidden="true">
+        <i style={{ transform: `scaleX(${Math.round(left * 1000) / 1000})`, transformOrigin: 'left' }} />
+      </span>
+    </div>
+  );
+}
+
+export function PlayerPracticeHome({ data, makeups = null, ownWork = null }: { data: ChPlayerPracticeHome; makeups?: ReactNode; /** PRAC-6: the next practice's own work, checked off on the card (F3). */ ownWork?: ReactNode }) {
   const phone = useChPhone();
   const none = !data.next && !data.upcoming.length && !data.past.length;
   const next = data.next;
-  // Now and Next by this phone's clock, once a minute (tab scout 2026-12-03: they stayed as the page loaded). Until the first
-  // tick (and on the server), or for stops without clock times, the loader's own flags stand, so hydration never disagrees.
-  const ticking = useNow();
+  // Now and Next by this phone's clock, every 30 seconds and on a return to the page, as Run keeps time (PRAC-6; tab scout
+  // 2026-12-03: they stayed as the page loaded). Until the first tick (and on the server), or for stops without clock times, the
+  // loader's own flags stand, so hydration never disagrees.
+  const ticking = useNow(30_000, { onVisible: true });
   const all = next ? (ticking && next.stops.some((s) => s.startsAt != null) ? stopsAt(next.stops, ticking.getTime()) : next.stops) : [];
   // Start at the stop that is on now (or next), so the card is about this minute, not 2:00.
   const at = Math.max(0, all.findIndex((s) => s.now || s.next));
@@ -74,9 +101,17 @@ export function PlayerPracticeHome({ data, makeups = null }: { data: ChPlayerPra
               </div>
             )}
           </section>
+          {/* PRAC-6: during practice the stop on now leads, then the rest from the next one. */}
+          {ticking && stops[0]?.now && stops[0].endsAt != null && (
+            <section className="art" aria-label="Now">
+              <NowStop stop={stops[0]} now={ticking.getTime()} zone={next.zone} nextTime={stops[1]?.time} />
+            </section>
+          )}
+          {/* F3's own check (OwnWorkCheck draws its own card), here so the player ticks it off without opening the plan. */}
+          {ownWork}
           {stops.length > 0 && (
             <section className="art" aria-label="Your stops">
-              {stops.map((s) => (
+              {(ticking && stops[0]?.now && stops[0].endsAt != null ? stops.slice(1) : stops).map((s) => (
                 <div className="stop" key={s.time + s.place} aria-current={s.now ? 'step' : undefined}>
                   <span className="tm ch-num">{s.time}</span>
                   <div>

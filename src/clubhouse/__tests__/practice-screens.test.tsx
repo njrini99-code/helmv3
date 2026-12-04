@@ -141,29 +141,31 @@ describe('the landing', () => {
     fireEvent.click(within(document.querySelector('[data-ch-code="CH-13396"]') as HTMLElement).getByRole('button', { name: /New plan/ }));
     expect(screen.getByText('Ask CoachHelm')).toBeTruthy();
   });
-  it('New plan is the one primary in every state the coach’s page has', () => {
+  it('New plan is the page’s primary, and Up next fills only the step its plan is waiting for (PRAC-7)', () => {
     const open = [{ id: 'e', label: 'Thursday, Nov 5', detail: '2:00 to 5:00 PM', title: 'Practice', place: '', allDay: false }];
     const up = { title: 'Thursday practice', when: 'Thu, Nov 5', rows: [], planHref: null, editHref: null, eventId: 'e' };
-    const states: Array<[string, ChPracticeHome]> = [
-      ['first run, a practice to plan', { ...HOME, open }],
-      ['first run, nothing on the calendar', HOME],
-      ['nothing coming', { ...HOME, firstRun: false }],
-      ['up next without a plan', { ...HOME, firstRun: false, open, upNext: up }],
-      ['up next, a draft', { ...HOME, firstRun: false, upNext: { ...up, state: 'Draft', editHref: '/e', eventId: null } }],
-      ['up next, published', { ...HOME, firstRun: false, upNext: { ...up, state: 'Published', planHref: '/p', editHref: '/e', eventId: null } }],
+    // PRAC-7 (owner, 3 Dec 2026): Up next's lead key is filled on the phone and the desk. On a desk that is a second filled key
+    // beside New plan, by the owner's decision; on a phone New plan is the bar's plus, so the card's lead is the page's only one.
+    const states: Array<[string, ChPracticeHome, string[]]> = [
+      ['first run, a practice to plan', { ...HOME, open }, []],
+      ['first run, nothing on the calendar', HOME, []],
+      ['nothing coming', { ...HOME, firstRun: false }, []],
+      ['up next without a plan', { ...HOME, firstRun: false, open, upNext: up }, ['Build plan']],
+      ['up next, a draft', { ...HOME, firstRun: false, upNext: { ...up, state: 'Draft', editHref: '/e', eventId: null } }, ['Review and publish']],
+      ['up next, published', { ...HOME, firstRun: false, upNext: { ...up, state: 'Published', planHref: '/p', editHref: '/e', eventId: null } }, ['Open plan']],
     ];
-    for (const [name, d] of states) {
+    for (const [name, d, lead] of states) {
       const { container, unmount } = render(<PracticeHome data={d} />);
-      expect(primaries(container), name).toEqual(['New plan']);
+      expect(primaries(container).sort(), name).toEqual(['New plan', ...lead].sort());
       unmount();
     }
-    // On a phone New plan is the bar's plus (PhoneTop portals it into the shell's bar, which this harness has none of), and
-    // nothing in the page is a primary beside it.
+    // On a phone New plan is the bar's plus (PhoneTop portals it into the shell's bar, which this harness has none of): the card's
+    // lead key is the one filled key in the page, and a page with no plan waiting has none.
     device.phone = true;
     try {
-      for (const [name, d] of states) {
+      for (const [name, d, lead] of states) {
         const { unmount } = render(<PracticeHome data={d} />);
-        expect(primaries(document.body), `phone: ${name}`).toEqual([]);
+        expect(primaries(document.body), `phone: ${name}`).toEqual(lead);
         unmount();
       }
     } finally {

@@ -1,5 +1,6 @@
 'use client';
 
+import { plural } from '../../lib/plural';
 import { CopyPlus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { copyGolfEventsToNextWeek, type CopyWeekResult } from '@/app/golf/actions/calendar-events';
@@ -55,7 +56,7 @@ export function CopyWeekSheet({
   const checked = range.from <= next && range.to >= addDays(next, 6);
   const clashes = useMemo(() => (checked ? copyClashes(events, chosen, people) : new Map<string, string>()), [checked, events, chosen, people]);
   const n = chosen.length;
-  const noun = (k: number) => `${k} event${k === 1 ? '' : 's'}`;
+  const noun = (k: number) => plural(k, 'event');
 
   const publish = useAction(
     'calendar.copyWeek',

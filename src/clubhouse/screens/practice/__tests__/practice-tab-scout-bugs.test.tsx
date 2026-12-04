@@ -49,23 +49,23 @@ describe('1. a score starts blank, and nothing entered never saves as a zero', (
     render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[]} players={players} />);
     const input = () => screen.getByRole('textbox', { name: /Score for/ }) as HTMLInputElement;
     expect(input().value).toBe('');
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save( |$)/ }));
     expect(record).not.toHaveBeenCalled();
-    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /^Save( |$)/ }) as HTMLButtonElement).disabled).toBe(true);
     // A real zero, typed, still saves.
     fireEvent.change(input(), { target: { value: '0' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save( |$)/ }));
     await waitFor(() => expect(record).toHaveBeenCalledWith(expect.objectContaining({ playerId: 'p1', value: 0 })));
     // The next player is picked, and their score starts blank too, not at 0.
-    await waitFor(() => expect(screen.getByRole('button', { name: /Eli/ }).getAttribute('aria-pressed')).toBe('true'));
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Eli/ }).getAttribute('aria-pressed')).toBe('true'));
     expect(input().value).toBe('');
-    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /^Save( |$)/ }) as HTMLButtonElement).disabled).toBe(true);
   });
   it('Run: picking a player without a score shows blank; one with a score shows it', () => {
     render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[{ id: 'r1', planId: 'plan', blockId: 'b1', drillId: 'd1', playerId: 'p2', format: 'makes', value: 7, attempts: 10, enteredAt: '2026-12-03T20:00:00Z' }]} players={players} />);
-    fireEvent.click(screen.getByRole('button', { name: /Eli/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Eli/ }));
     expect((screen.getByRole('textbox', { name: /Score for Eli/ }) as HTMLInputElement).value).toBe('7');
-    fireEvent.click(screen.getByRole('button', { name: /Sofia/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sofia/ }));
     expect((screen.getByRole('textbox', { name: /Score for Sofia/ }) as HTMLInputElement).value).toBe('');
   });
   it('+ from blank is 1', () => {
@@ -77,8 +77,8 @@ describe('1. a score starts blank, and nothing entered never saves as a zero', (
   it('a player’s own score starts blank, with Save held until they enter one', () => {
     render(<PlayerScores planId="plan" playerId="me" drills={[MAKES]} results={[]} />);
     expect((screen.getByRole('textbox', { name: 'Your score for Six-footers' }) as HTMLInputElement).value).toBe('');
-    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect((screen.getByRole('button', { name: /^Save( |$)/ }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /^Save( |$)/ }));
     expect(record).not.toHaveBeenCalled();
   });
   it('the rule itself', () => {
@@ -100,34 +100,39 @@ describe('2. two players with the same first name are told apart on the chips', 
   });
 });
 
-describe('3 and 4. Shift: labels say what it does, and it is never offered before the start', () => {
+// PRAC-2 (owner, 3 Dec 2026) replaced the two 5-minute buttons with Running late, one sheet, and made "before the start" move the
+// start instead of offering nothing. The bug these pinned (a shift before the start stretching Warm-up) stays pinned.
+describe('3 and 4. Moving practice: the key says what it does, and before the start it moves the start, never Warm-up', () => {
   const body = PP_PLAN_PART.draft.body;
   const total = body.variants.main.blocks.reduce((n, b) => n + b.len, 0);
   const now = Date.now();
   const props = { planId: 'p1', title: 'Plan', version: 3, body, zone: 'America/New_York', serverNow: now };
 
-  it('both buttons are labelled for the shift they make', () => {
+  it('the key opens the sheet, whose key says the minutes it moves', () => {
     render(<PlanRun {...props} start={new Date(now - 35 * MIN)} />);
-    const group = screen.getByRole('group', { name: 'Shift the rest of practice' });
-    expect([...group.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))).toEqual(['Shift the rest 5 min earlier', 'Shift the rest 5 min later']);
+    const group = screen.getByRole('group', { name: 'Move the rest of practice' });
+    expect([...group.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Move the rest']);
+    fireEvent.click(screen.getByRole('button', { name: 'Move the rest' }));
+    expect(screen.getByRole('button', { name: /^Move the rest \d+ min later$/, hidden: true })).toBeTruthy();
   });
-  it('before the start, the block "under way" would be the first one, so Shift is not offered', () => {
+  it('before the start, the block "under way" would be the first one, so Run moves the start instead', () => {
     const start = new Date(now + 10 * MIN);
     // The trap: 10 minutes before the start the block a shift would grow is Warm-up.
     expect(currentBlockIndex(body, start, now)).toBe(0);
-    expect(shiftOffered('before', now, start, total)).toBe(false);
+    expect(shiftOffered('before', now, start, total)).toBe('start');
     render(<PlanRun {...props} start={start} />);
     expect(document.querySelector('[data-ch="run-before"]')).toBeTruthy();
-    expect(screen.queryByRole('group', { name: 'Shift the rest of practice' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Shift the rest/ })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Move the rest of practice' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Move the rest' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Move the start' })).toBeTruthy();
   });
   it('live, it is offered, and shifts the block that was under way when its button was pressed', async () => {
     const start = new Date(now - 35 * MIN);
-    expect(shiftOffered('live', now, start, total)).toBe(true);
+    expect(shiftOffered('live', now, start, total)).toBe('rest');
     render(<PlanRun {...props} start={start} />);
     const index = currentBlockIndex(body, start, now);
-    fireEvent.click(screen.getByRole('button', { name: 'Shift the rest 5 min later' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Move', hidden: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move the rest' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Move the rest \d+ min later$/, hidden: true }));
     await waitFor(() => expect(save).toHaveBeenCalled());
     const blocks = (save.mock.calls[0]![0] as { body: typeof body }).body.variants.main.blocks;
     expect(index).toBeGreaterThan(0);
@@ -150,15 +155,16 @@ describe('5. the player’s Now and Next move with the clock', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     vi.setSystemTime(at + 5 * MIN);
     render(<PlayerPracticeHome data={data} />);
-    const current = () => document.querySelector('[aria-label="Your stops"] [aria-current="step"] .pl')?.textContent;
+    // PRAC-6 (owner, 3 Dec 2026): the stop on now leads the card on its own; the list goes on from the next one.
+    const current = () => document.querySelector('[data-ch="player-now"] .ch-prc-plynow__big')?.textContent;
     expect(current()).toBe('Range');
     act(() => {
       vi.setSystemTime(at + 21 * MIN);
-      vi.advanceTimersByTime(60_000);
+      vi.advanceTimersByTime(30_000);
     });
     expect(current()).toBe('Green');
     const stops = [...document.querySelectorAll('[aria-label="Your stops"] .stop')];
-    expect(stops[0]!.querySelector('.pl')?.textContent).toBe('Green');
-    expect(stops[1]!.querySelector('.nx')?.textContent).toBe('Next');
+    expect(stops[0]!.querySelector('.pl')?.textContent).toBe('Bunker');
+    expect(stops[0]!.querySelector('.nx')?.textContent).toBe('Next');
   });
 });

@@ -24344,6 +24344,17 @@
     "catalog": "docs/clubhouse/catalog/practice.md"
   },
   {
+    "id": 170615,
+    "page": "P017",
+    "category": 6,
+    "item": 15,
+    "name": "MOVING_A_PRACTICES_START_FROM_RUN_FAILS",
+    "chCode": "CH-17021",
+    "meaning": "Moving a practice's start from Run fails (PRAC-2)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
     "id": 171001,
     "page": "P017",
     "category": 10,

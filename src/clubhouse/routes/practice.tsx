@@ -88,7 +88,10 @@ export async function PracticeHomeRoute({ newPlan, template, event }: { newPlan?
     const load = await loadPlayerPracticeHome(team.teamId, team.playerId);
     if (load.status === 'unavailable') return OFF;
     if (load.status === 'failed') return failed('Practice');
-    return <PlayerPracticeHome data={load.data} makeups={<MakeupCards items={await loadMyMakeups(team.teamId, team.playerId)} />} />;
+    // PRAC-6: the next practice's own work sits on the card, checked off there (F3). Unread or none, the card has none.
+    const nextPlan = load.data.next?.planId ?? null;
+    const [makeups, ownWork] = await Promise.all([loadMyMakeups(team.teamId, team.playerId), nextPlan ? loadOwnWork(nextPlan, team.playerId) : Promise.resolve(null)]);
+    return <PlayerPracticeHome data={load.data} makeups={<MakeupCards items={makeups} />} ownWork={nextPlan && ownWork ? <OwnWorkCheck planId={nextPlan} items={ownWork} /> : null} />;
   }
   // New plan starts from the team's templates and fills groups from its saved ones (RULES R3, R7): both are read with the page, and
   // either failing only takes its own starts away (the sheet says so for templates), never the page.
@@ -297,7 +300,7 @@ export async function PracticePlanRoute({ planId }: { planId: string }) {
   if (coach) {
     // The coach's page (RULES R12, R15, R18): the state line with its one primary action and who published it, Run on the day, the
     // banners, then the groups and stops. On a desk the sheet (the timeline) and this pane sit side by side.
-    const run = coach.start && coach.status.status === 'published' ? { planId, title: coach.status.title, version: coach.status.version, body: coach.liveBody ?? coach.body, draft: coach.body, edited: coach.status.edited, start: coach.start, zone: coach.zone, serverNow: Date.now(), drills: coach.liveDrills, scores: runScores } : null;
+    const run = coach.start && coach.status.status === 'published' ? { planId, title: coach.status.title, version: coach.status.version, body: coach.liveBody ?? coach.body, draft: coach.body, edited: coach.status.edited, start: coach.start, zone: coach.zone, serverNow: Date.now(), drills: coach.liveDrills, scores: runScores, eventEnd: coach.end ?? null, userId: session.userId } : null;
     return (
       <CoachPlanPage
         plan={load.plan}

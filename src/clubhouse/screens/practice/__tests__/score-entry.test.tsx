@@ -38,12 +38,12 @@ describe('Run: a coach enters scores for the block under way', () => {
   it('starts on the first player without a score, saves, and moves to the next one', async () => {
     render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[result('p1', 9)]} players={PLAYERS} />);
     expect(screen.getByText('1 of 3 in')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Eli/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /^Eli/ }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'One more' }));
     fireEvent.click(screen.getByRole('button', { name: 'One more' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save( |$)/ }));
     await waitFor(() => expect(record).toHaveBeenCalledWith({ planId: 'plan', blockId: 'b1', drillId: 'd1', playerId: 'p2', value: 2 }));
-    await waitFor(() => expect(screen.getByRole('button', { name: /Maya/ }).getAttribute('aria-pressed')).toBe('true'));
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Maya/ }).getAttribute('aria-pressed')).toBe('true'));
     expect(screen.getByText('2 of 3 in')).toBeTruthy();
   });
   it('keeps the value inside the format and holds Save on a value out of range', () => {
@@ -53,15 +53,15 @@ describe('Run: a coach enters scores for the block under way', () => {
     expect(input.value).toBe('0');
     fireEvent.change(input, { target: { value: '12' } });
     expect(screen.getByText('Makes are 0 to 10.')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /^Save( |$)/ }) as HTMLButtonElement).disabled).toBe(true);
   });
   it('says a refusal and moves nobody on', async () => {
     record.mockResolvedValueOnce({ success: false, error: 'That player isn’t on the team.' });
     render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[]} players={PLAYERS} />);
     fireEvent.click(screen.getByRole('button', { name: 'One more' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save( |$)/ }));
     await waitFor(() => expect(toast).toHaveBeenCalledWith({ tone: 'error', title: 'That player isn’t on the team.' }));
-    expect(screen.getByRole('button', { name: /Sofia/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /^Sofia/ }).getAttribute('aria-pressed')).toBe('true');
   });
   it('a points drill offers its outcomes as quick adds', () => {
     render(<RunScores planId="plan" blockId="b2" drills={[POINTS]} results={[]} players={PLAYERS} />);
@@ -78,7 +78,7 @@ describe('a player’s own scores', () => {
     expect(screen.getByText('Last: 6/10 · 8/10')).toBeTruthy();
     expect(screen.getByText('Only you and your coaches see your scores.')).toBeTruthy();
     fireEvent.change(screen.getByRole('textbox', { name: 'Your score for Six-footers' }), { target: { value: '7' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save( |$)/ }));
     await waitFor(() => expect(record).toHaveBeenCalledWith({ planId: 'plan', blockId: 'b1', drillId: 'd1', playerId: 'me', value: 7 }));
     await waitFor(() => expect(screen.getByText('Saved')).toBeTruthy());
   });

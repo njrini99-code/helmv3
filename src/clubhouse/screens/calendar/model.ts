@@ -1,4 +1,5 @@
 import { sunTimes, type LatLng } from '../../lib/sun';
+import { plural } from '../../lib/plural';
 import { zoneFormat } from '../../lib/zone-format';
 import { zonedWallTime } from '../../lib/dates';
 import type { ChNow } from './views';
@@ -398,7 +399,7 @@ export function zoneGapWords(min: number): string | null {
   const a = Math.abs(min);
   const h = Math.floor(a / 60);
   const m = a % 60;
-  const amount = [h ? `${h} ${h === 1 ? 'hour' : 'hours'}` : null, m ? `${m} ${m === 1 ? 'minute' : 'minutes'}` : null].filter(Boolean).join(' ');
+  const amount = [h ? plural(h, 'hour') : null, m ? plural(m, 'minute') : null].filter(Boolean).join(' ');
   return `${amount} ${min > 0 ? 'ahead of' : 'behind'} you`;
 }
 

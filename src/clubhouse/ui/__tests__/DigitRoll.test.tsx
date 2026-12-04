@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, sep } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const motion = vi.hoisted(() => ({ reduced: false }));
@@ -123,5 +123,31 @@ describe('DigitRoll', () => {
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\/\/.*$/gm, '');
     expect(src).not.toMatch(/linear\(|@property|requestAnimationFrame/);
+  });
+
+  // PRAC-9 (owner, 3 Dec 2026): the roll is only for the named figures in `.claude/rules/clubhouse.md`. A new importer is a new
+  // named figure: add it to the rules' list and here together, or not at all.
+  it('only the named figures import it, and the rules name Run’s changed times among them', () => {
+    const root = join(process.cwd(), 'src/clubhouse');
+    const importers = (readdirSync(root, { recursive: true }) as string[])
+      .filter((f) => /\.tsx?$/.test(f) && !f.includes('__tests__'))
+      .filter((f) => /from '[^']*\/DigitRoll'/.test(readFileSync(join(root, f), 'utf8')))
+      .map((f) => `src/clubhouse/${f.split(sep).join('/')}`)
+      .sort();
+    expect(importers).toEqual([
+      'src/clubhouse/screens/calendar/hours/WeekFigure.tsx', // practice hours
+      'src/clubhouse/screens/home/TeamScoring.tsx', // the team scoring average (Home)
+      'src/clubhouse/screens/practice/RunTime.tsx', // Run's changed times (PRAC-9)
+      'src/clubhouse/screens/qualifiers/parts.tsx', // a standing
+      'src/clubhouse/screens/rounds/RoundsLibrary.tsx', // the counted rounds (MO-3)
+      'src/clubhouse/screens/rounds/parts.tsx', // a player's season average and score to par (MO-3)
+      'src/clubhouse/screens/stats/StatsPlayerPhoneShs.tsx', // a player's SG total
+      'src/clubhouse/screens/stats/StatsTeamPhoneShs.tsx', // the team scoring average
+      'src/clubhouse/screens/stats/TeamTape.tsx', // the team scoring average
+      'src/clubhouse/ui/Zone.tsx', // the shared hero figure the named figures draw through
+    ]);
+    const rules = readFileSync(join(process.cwd(), '.claude/rules/clubhouse.md'), 'utf8');
+    expect(rules).toContain("A named hero figure (the team scoring average, practice hours, a player's SG total, a standing, and a player's season figures on Rounds");
+    expect(rules).toContain("and Run's times that a move of the rest of practice changed, PRAC-9");
   });
 });

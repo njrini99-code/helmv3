@@ -4,6 +4,10 @@ import type { ChMessagesApi } from '../../api/types';
 import type { ChMsg } from '../../model';
 import { BubbleReceipt } from '../BubbleReceipt';
 import { SENDING_AFTER_MS, sendStateItems, sendStateLabel } from '../SendState';
+import type { MenuItem } from '../../../../ui/Menu';
+
+/** The menu's rows here are all items, never separators. */
+type Item = Extract<MenuItem, { label: string }>;
 
 /**
  * MSG-3 (owner pick, 3 Dec 2026): "Sending…" while a send is unconfirmed; a failed send says so under the bubble and the
@@ -51,26 +55,26 @@ describe('71302 70702 under the bubble', () => {
 
 describe('71403 the mark’s menu', () => {
   it('Not delivered: Try again, Delete message', () => {
-    const items = sendStateItems(api, m({ failed: 'refused' }));
+    const items = sendStateItems(api, m({ failed: 'refused' })) as Item[];
     expect(items.map((i) => i.label)).toEqual(['Try again', 'Delete message']);
-    items[0]!.onSelect();
+    items[0]!.onSelect!();
     expect(api.retry).toHaveBeenCalledWith('m1');
-    items[1]!.onSelect();
+    items[1]!.onSelect!();
     expect(api.discard).toHaveBeenCalledWith('m1');
     expect(items[1]!.danger).toBe(true);
   });
 
   it('Couldn’t confirm: Check the thread leads, since it may have arrived', () => {
-    const items = sendStateItems(api, m({ failed: 'unknown' }));
+    const items = sendStateItems(api, m({ failed: 'unknown' })) as Item[];
     expect(items.map((i) => i.label)).toEqual(['Check the thread', 'Try again', 'Delete message']);
-    items[0]!.onSelect();
+    items[0]!.onSelect!();
     expect(api.refetchMsgs).toHaveBeenCalled();
   });
 
   it('Waiting for signal: Send now, Delete message', () => {
-    const items = sendStateItems(api, m({ waiting: true }));
+    const items = sendStateItems(api, m({ waiting: true })) as Item[];
     expect(items.map((i) => i.label)).toEqual(['Send now', 'Delete message']);
-    items[0]!.onSelect();
+    items[0]!.onSelect!();
     expect(api.sendWaiting).toHaveBeenCalled();
     expect(sendStateLabel(m({ waiting: true }))).toBe('This message is waiting for signal');
   });
