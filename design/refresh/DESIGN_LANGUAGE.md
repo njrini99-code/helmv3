@@ -172,11 +172,11 @@ The page paint, once for every page, pushed screen and page copy: `var(--ch-ligh
 |---|---|---|---|
 | Large title: the page title | `--ch-type-large-title` | 700, 40 / 46 | 700, 34 / 41 |
 | Title: card hero titles, a hole number | `--ch-type-title` | 600, 22 / 28 | same |
-| Headline: card heads, bar titles, row titles that lead | `--ch-type-headline` | 600, 16 / 22 | 600, 17 / 22 |
-| Body: prose, CoachHelm answers | `--ch-type-body` | 400, 15 / 22 | 400, 17 / 24 |
-| Callout: row titles, controls, secondary prose | `--ch-type-callout` | 500, 14 / 20 | 500, 15 / 20 |
-| Footnote: row meta, eyebrows, captions under figures | `--ch-type-footnote` | 500, 13 / 18 | same |
-| Caption: axis labels, legends, chips | `--ch-type-caption` | 500, 12 / 16 | same |
+| Headline: card heads, bar titles, row titles that lead | `--ch-type-headline` | — | — |
+| Body: prose, CoachHelm answers | `--ch-type-body` | — | — |
+| Callout: row titles, controls, secondary prose | `--ch-type-callout` | — | — |
+| Footnote: row meta, eyebrows, captions under figures | `--ch-type-footnote` | — | same |
+| Caption: axis labels, legends, chips | `--ch-type-caption` | — | same |
 | Hero figure, tabular: the one number a screen leads with | `--ch-type-figure-hero` | 600, 56 / 1 | 600, 44 / 1 |
 | Row figure, tabular: scores and averages in rows | `--ch-type-figure` | 600, 15 / 20 | 600, 17 / 22 |
 | Display (Title 1): a heading or big figure inside a card, at 28 | `--ch-type-display` | 600, 28 / 34 | same |

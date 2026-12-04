@@ -203,7 +203,30 @@ minutes whatever a refresh dropped, so a refresh
 only in production builds, so this shows in
 a production build.
 
+## 5. A section keeps its place; a status-bar tap goes to the top (NA-3, NA-4)
+
+Owner picks, 2026-12-03. On the phone a section keeps its scroll when you
+switch away by the strip and back, as an iOS tab does (`lib/section-scroll.ts`
+notes the strip tap; `shell/RouteFrame.tsx` puts the section back in its first
+frame, with no animation). This reverses CH-1904 for a strip switch only: a
+drill-in, a link or a pushed screen still opens at the top, retapping the open
+section still scrolls it to the top (CH-1907), and the desk is unchanged. A
+kept place is dropped when a write changes the sections
+(`invalidatePrefetchTabs`, a round posted or discarded) or the team changes, so
+a new row is never hidden above the fold. A strip tap counts for 10 seconds.
+
+In the app, a tap on the status bar scrolls the open sheet, or else the top
+pushed screen that is not covered, to its top (`shell/status-tap.ts`, mounted
+by `ClubhouseShell`). It listens for `@capacitor/status-bar`'s window
+`statusTap`, already in the app, so it needs no native change. The page itself
+is left to the WebView's own scroll to top. Never on a tracked round or with
+the keyboard up; smooth with motion on, at once under Reduce Motion or
+Animations off; no haptic.
+
 ## Open
+
+- NA-3 and NA-4: check on an iPhone (the app for the status-bar tap). Neither
+  has been seen on a device yet.
 
 - Native: the Swift compiles (2026-10-21, Simulator SDK). Check the `webSwipe`
   contract on an iPhone or in the Simulator

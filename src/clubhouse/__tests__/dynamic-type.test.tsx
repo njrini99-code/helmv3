@@ -11,7 +11,9 @@ describe('real Dynamic Type (P008-C1)', () => {
     expect(tokens).toMatch(/--ch-type-k: calc\(var\(--ch-type-scale, 1\) \* 1rem \/ 16\);/);
     const steps = [...tokens.matchAll(/--ch-type-[a-z-]+: [^;]+;/g)].map((m) => m[0]).filter((t) => !t.startsWith('--ch-type-k'));
     expect(steps.length).toBeGreaterThan(20);
-    for (const t of steps) expect(t).toMatch(/calc\([\d.]+ \* var\(--ch-type-k\)\)/);
+    // NA-9 (owner pick, 3 Dec 2026): the reading roles take the second scalable pixel, which grows on past XXL to AX3.
+    expect(tokens).toMatch(/--ch-type-k-read: calc\(var\(--ch-type-scale-read, var\(--ch-type-scale, 1\)\) \* 1rem \/ 16\);/);
+    for (const t of steps) expect(t).toMatch(/calc\([\d.]+ \* var\(--ch-type-k(?:-read)?\)\)/);
   });
 
   it('reads nothing where the browser has no -apple-system-body font', () => {

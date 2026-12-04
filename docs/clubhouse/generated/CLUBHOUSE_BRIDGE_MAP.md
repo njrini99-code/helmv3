@@ -163,17 +163,17 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | P003 | 4 | 3 | 3 | 9 | 4 | 27 | 4 | 6 | 3 | — | 2 | 3 | 1 | 3 | — | 4 | 4 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 98 |
 | P004 | 2 | 1 | 1 | 19 | 2 | 12 | 3 | 2 | 1 | — | — | 1 | — | 1 | — | 4 | 4 | 6 | 1 | 1 | 1 | — | 1 | 1 | 3 | 67 |
 | P005 | 4 | 4 | 2 | 23 | 3 | 26 | 3 | 6 | 1 | — | 1 | 2 | — | 1 | 1 | 4 | 3 | 10 | 1 | 1 | 1 | — | 1 | 1 | 3 | 102 |
-| P006 | 9 | 6 | 3 | 13 | 16 | 70 | 1 | 8 | 4 | 2 | 7 | 3 | 2 | 2 | 1 | 7 | 3 | 12 | 1 | 1 | 1 | — | 1 | 1 | 3 | 177 |
-| P007 | 2 | 12 | 1 | 11 | 6 | 49 | 1 | 2 | 2 | 1 | 4 | 2 | 1 | 2 | 1 | 9 | 5 | 6 | 1 | 1 | 1 | — | 2 | 1 | 3 | 126 |
+| P006 | 9 | 6 | 3 | 13 | 16 | 70 | 1 | 8 | 4 | 2 | 7 | 3 | 2 | 2 | 1 | 8 | 3 | 12 | 1 | 1 | 1 | — | 1 | 1 | 3 | 178 |
+| P007 | 2 | 12 | 1 | 11 | 6 | 49 | 1 | 2 | 2 | 1 | 4 | 2 | 1 | 2 | 1 | 10 | 5 | 6 | 1 | 1 | 1 | — | 2 | 1 | 3 | 127 |
 | P008 | 2 | 1 | 3 | 6 | 15 | 45 | 3 | 10 | 3 | 3 | 8 | 6 | 2 | 2 | 1 | 9 | 8 | 7 | 1 | 1 | 1 | — | 1 | 1 | 3 | 142 |
 | P009 | 12 | 7 | 4 | 12 | 17 | 42 | 8 | 12 | 6 | 1 | 5 | 4 | 1 | 2 | 1 | 3 | 3 | 4 | 4 | 3 | 2 | — | 4 | 1 | 3 | 161 |
 | P010 | 3 | 11 | — | 18 | 10 | 25 | 1 | 4 | 1 | — | 4 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | — | 1 | 1 | 3 | 96 |
 | P011 | 16 | 16 | — | 28 | 11 | 49 | 22 | 5 | 3 | — | 24 | 2 | 1 | 4 | 4 | 4 | 11 | 11 | 3 | 1 | 1 | — | 1 | 2 | 3 | 222 |
 | P012 | 3 | 3 | — | 8 | 19 | 22 | 3 | 3 | 2 | — | 5 | 1 | — | 4 | 4 | 2 | 5 | 7 | 1 | 1 | 1 | — | 1 | 1 | 3 | 99 |
-| P013 | 6 | 13 | — | 34 | 3 | 49 | 71 | 7 | 3 | — | 4 | 1 | — | 3 | 3 | 4 | 10 | 19 | 1 | — | 1 | — | 1 | — | 3 | 236 |
+| P013 | 6 | 13 | — | 34 | 3 | 49 | 71 | 7 | 3 | — | 4 | 1 | — | 3 | 3 | 5 | 10 | 19 | 1 | — | 1 | — | 1 | — | 3 | 237 |
 | P014 | 1 | 3 | 4 | 7 | 11 | 10 | 4 | 2 | 4 | — | 2 | 1 | 1 | 1 | 1 | 4 | 3 | 8 | 1 | 1 | — | — | — | — | 3 | 72 |
 | P015 | — | 7 | 2 | 3 | 12 | 24 | 27 | 2 | 2 | — | — | 3 | — | 1 | — | 17 | 7 | 6 | 2 | 1 | 1 | — | 1 | — | 3 | 121 |
-| P016 | 33 | 2 | 1 | 29 | 4 | 43 | 3 | 1 | 2 | 2 | 6 | 1 | — | — | 5 | 2 | — | 4 | — | — | — | — | — | — | 3 | 141 |
+| P016 | 33 | 2 | 1 | 29 | 4 | 43 | 3 | 1 | 2 | 2 | 6 | 1 | — | — | 5 | 4 | — | 4 | — | — | — | — | — | — | 3 | 143 |
 | P017 | — | — | — | — | 12 | 14 | — | — | — | 2 | — | — | — | — | 1 | — | — | — | — | — | — | — | 1 | — | 3 | 33 |
 
 ## P001 Shell
@@ -847,6 +847,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 61605 | CH-6605 | 16 Micro animation | `STEPPING_TO_ANOTHER_DAY_WEEK_OR_MONTH` | implemented | Stepping to another day, week or month (the arrows, the arrow keys, Today or a date) |
 | 61606 | CH-6606 | 16 Micro animation | `CHOOSING_ANOTHER_DAY_IN_THE_PHONES_WEEK` | implemented | Choosing another day in the phone's week strip |
 | 61607 | CH-6640 | 16 Micro animation | `TOURNAMENT_CHOSEN_TRACK_TURNED_ON_OR_OFF` | implemented | Tournament chosen (Track on), Track turned on or off, More details opened |
+| 61608 | CH-6607 | 16 Micro animation | `PRACTICE_HOURS_A_CHANGE_TO_HOW_AN` | implemented | Practice hours: a change to how an event counts clears or moves a warning (MO-17) |
 | 61701 | CH-6701 | 17 Haptic | `OPENING_AN_EVENT_A_DAY_OR_A` | implemented | Opening a day from the week header or choosing a List row; changing view, week or players; each Find a time step (opening an event is a plain navigation tap and is silent, D-70) |
 | 61702 | CH-6702 | 17 Haptic | `A_FORM_WITH_A_PROBLEM_OR_CLOSING` | implemented | A form with a problem, or closing the editor with changes |
 | 61703 | CH-6703 | 17 Haptic | `A_LINK_IS_COPIED` | implemented | A link is copied |
@@ -981,11 +982,12 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 71607 | CH-7607 | 16 Micro animation | `MUTING_A_CONVERSATION_FROM_ITS_ROW` | reserved | Muting a conversation from its row (owner decision 14) |
 | 71608 | CH-7608 | 16 Micro animation | `A_GROUP_MESSAGES_RECEIPT_CHANGES` | implemented | A group message's receipt changes ("Sent" → "Seen by 4 of 11" → "Seen by everyone") |
 | 71609 | CH-7609 | 16 Micro animation | `THE_SEEN_BY_SHEET_OR_POPOVER_OPENS` | implemented | The Seen by sheet (phone) or popover (desktop) opens and updates live |
+| 71610 | CH-7610 | 16 Micro animation | `PINNING_OR_UNPINNING_A_CONVERSATION_ON_THE` | implemented | Pinning or unpinning a conversation on the phone (MO-18) |
 | 71701 | CH-7701 | 17 Haptic | `A_CHANGE_FAILS` | implemented | A change fails |
 | 71702 | CH-7702 | 17 Haptic | `A_CHANGE_LANDS` | implemented | A change lands (edited, deleted, muted, group created; acknowledging uses the success pattern) |
 | 71703 | CH-7703 | 17 Haptic | `PICKING_A_REACTION_A_FILTER_OR_A` | implemented | Picking a reaction or a filter (opening a conversation or a search hit is a plain navigation tap and is silent, D-70) |
 | 71704 | CH-7704 | 17 Haptic | `A_LONG_PRESS_ON_A_MESSAGE_2` | implemented | A long press on a message (phone) |
-| 71705 | CH-7770 | 17 Haptic | `THE_HOLD_ON_SEND_REACHES_450_MS` | reserved | The hold on Send reaches 450 ms (phone, Notify anyway offered) |
+| 71705 | CH-7770 | 17 Haptic | `THE_HOLD_ON_SEND_REACHES_450_MS` | implemented | The hold on Send reaches 450 ms (phone, Notify anyway offered) |
 | 71801 | CH-7801 | 18 Accessibility | `THE_COMPOSER_IS_NAMED_FOR_THE_CONVERSATION` | reserved | The composer is named for the conversation ("Message Varsity team"); a message that didn't send is an alert |
 | 71802 | CH-7802 | 18 Accessibility | `SEARCH_RESULTS_ARE_ANNOUNCED_AS_THEY_ARRIVE` | implemented | Search results are announced as they arrive; desktop Enter sends and Shift+Enter adds a line; phone Return adds a line and Send sends. Desktop React: the reaction bar takes focus on its first reaction, ← → Home End move along it, Esc or a pick returns focus to React, Tab moves on |
 | 71803 | CH-7803 | 18 Accessibility | `NO_AXE_VIOLATIONS_IN_ANY_PREVIEW_STATE` | reserved | No axe violations in any preview state, 1280px and 390px |
@@ -1952,6 +1954,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 131602 | CH-13602 | 16 Micro animation | `HOVERING_AN_INSIGHT_ROW_OR_A_PLAYER` | implemented | Hovering an insight row or a player |
 | 131603 | CH-13620 | 16 Micro animation | `ASK_HIDE_CHATS` | implemented | Ask: Hide chats |
 | 131604 | CH-13621 | 16 Micro animation | `ASK_THE_PHONE_DRAWER_IS_DRAGGED` | implemented | Ask: The phone drawer is dragged |
+| 131605 | CH-13640 | 16 Micro animation | `PRACTICE_RUN_A_BLOCK_ENDS_WHILE_THE` | implemented | Practice: Run, a block ends while the page is open (MO-8) |
 | 131702 | CH-13702 | 17 Haptic | `ASSIGN_AS_FOCUS_IS_TAPPED` | implemented | Assign as focus is tapped |
 | 131703 | CH-13703 | 17 Haptic | `DISMISS_IS_TAPPED` | implemented | Dismiss is tapped |
 | 131704 | CH-13704 | 17 Haptic | `ACCEPT_OR_DECLINE_IS_TAPPED` | reserved | Accept or Decline is tapped |
@@ -2329,6 +2332,8 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 161505 | CH-16683 | 15 Data freshness / sync | `THE_PLAYERS_OWN_LIVE_CARD_NOT_SAVED` | implemented | The player's own live card, not saved for 10 minutes (slice 1) |
 | 161601 | CH-16601 | 16 Micro animation | `A_VALUE_CHANGES_AFTER_FIRST_PAINT` | reserved | A value changes after first paint (a live score, a team total, a place) |
 | 161602 | CH-16650 | 16 Micro animation | `HOME_A_TOURNAMENT_ARRIVES_WHILE_THE_PAGE` | implemented | Home: a tournament arrives while the page is open (another tab or coach set it up; P-5 M9) |
+| 161603 | CH-16690 | 16 Micro animation | `LINEUP_A_PLAYER_IS_ADDED_MOVED_OR` | implemented | Lineup: a player is added, moved or taken out (MO-10) |
+| 161604 | CH-16691 | 16 Micro animation | `LIVE_ROUND_A_SCORE_CHANGES_WHO_COUNTS` | implemented | Live round: a score changes who counts (MO-14) |
 | 161801 | CH-16801 | 18 Accessibility | `A_SIGNED_DIFFERENCE_OR_A_TRUST_STATE` | reserved | A signed difference or a trust state is read |
 | 161802 | CH-16641 | 18 Accessibility | `CALENDAR_GRID_BLOCK` | implemented | Calendar grid block (slice 4) |
 | 161803 | CH-16850 | 18 Accessibility | `HOME_A_TOURNAMENT_ARRIVES_WHILE_THE_PAGE_2` | implemented | Home: a tournament arrives while the page is open |

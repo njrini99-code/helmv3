@@ -17,6 +17,7 @@ import { advancesAfter, CELL_ERROR_WORDS, cellKey, gridCards, gridErrors, gridFo
 import { ToPar, TourChip } from './parts';
 import type { ChTourDeskData } from './types';
 import '../../styles/tournaments-import.css';
+import { Input } from '../../ui/Input';
 
 const NO_GRID = {
   no_round: {
@@ -139,7 +140,9 @@ export function HoleEntry({ open, onClose, data, round: initial }: { open: boole
     };
     if (ev.key === 'ArrowRight') move(0, 1);
     else if (ev.key === 'ArrowLeft') move(0, -1);
-    else if (ev.key === 'ArrowDown' || ev.key === 'Enter') move(1, 0);
+    else if (ev.key === 'ArrowDown') move(1, 0);
+    // Return goes one row down; on the last row it is the field's own key: Next to the next hole, Done on the last cell.
+    else if (ev.key === 'Enter' && r + 1 < rows) move(1, 0);
     else if (ev.key === 'ArrowUp') move(-1, 0);
   };
 
@@ -317,13 +320,11 @@ function Grid({
                         const strokes = holes[h - 1];
                         return (
                           <td key={h} className={strokes != null && strokes < par ? 'is-under' : undefined}>
-                            <input
+                            <Input
+                              kind="numeric"
                               className="ch-tour-imp-g__in ch-num"
                               data-cell={`${ri}:${h}`}
-                              inputMode="numeric"
-                              pattern="[0-9]*"
                               maxLength={2}
-                              autoComplete="off"
                               readOnly={!!row.locked}
                               aria-label={`${row.name}, hole ${h}, par ${par}`}
                               aria-invalid={err ? true : undefined}

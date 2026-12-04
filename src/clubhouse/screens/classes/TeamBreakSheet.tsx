@@ -13,6 +13,7 @@ import { haptic } from '../../lib/haptics';
 import { useAction } from '../../lib/use-action';
 import { breakLine, validateBreak } from './term-form';
 import '../../styles/class-awareness.css';
+import { Input } from '../../ui/Input';
 
 /**
  * P-10 class awareness: "Mark a day with no classes". A team-wide range (at most 21 days) with an optional name
@@ -113,7 +114,7 @@ export function TeamBreakSheet({ open, onClose, teamId, today }: { open: boolean
             <label htmlFor={`${id}-label`} className="ch-field__label">
               Name <span className="ch-field__opt">Optional</span>
             </label>
-            <input id={`${id}-label`} className="ch-input" value={label} maxLength={60} autoComplete="off" placeholder="e.g. Fall break" onChange={(e) => setLabel(e.target.value)} />
+            <Input kind="text" enterKeyHint="done" id={`${id}-label`} className="ch-input" value={label} maxLength={60} placeholder="e.g. Fall break" onChange={(e) => setLabel(e.target.value)} />
           </div>
           {bad && (
             <span id={`${id}-err`} className="ch-field__help is-error" role="alert" data-ch-code={bad.code}>

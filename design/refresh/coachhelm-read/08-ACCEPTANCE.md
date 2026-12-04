@@ -232,7 +232,7 @@ Design: `#read-approach-coach-phone-light-more-shot`, `#read-approach-player-pho
 7. Focus moves into the sheet on open and back to ⋯ on close; Esc closes it on a keyboard. [06 §11]
 
 ### S-READ.copied
-Design: not drawn. Build rule: today's Clubhouse toast "Link copied" for 2.4s (M-READ-25).
+Design: not drawn. Build rule: today's Clubhouse toast "Link copied" for 5s (at least 5 s since the component behaviour audit, 2026-12-03, constitution Article XVII; was 2.4s) (M-READ-25).
 1. Copies the read's link (`readHref` with the flag's on value). Clipboard spy test.
 
 ### S-READ.cleared, .contradicted, .underreview (gallery states)
@@ -379,7 +379,7 @@ One pass or fail criterion for each state that had none or only a group line, an
 11. CP-READ-11 (821 to 1179) [CR3]. At 1024 × 768: rail 250 and middle column, right-column cards under the middle ones, no horizontal scroll; at 1180 three columns.
 12. CP-READ-12 (S-READ.partfail) [CR2]. The banner (CH-13208) sits 12 under the headline as a §12 notice; the Rounds card shows CH-13281; Try again reloads only that part (M-READ-33).
 13. CP-READ-13 (S-READ.dismissed) [CR2]. The notice (CH-13901) is a §12 notice at the top with Undo at 44 hit height; the stance chip reads "Dismissed".
-14. CP-READ-14 (S-READ.copied) [CR2]. Copy puts `readHref` on the clipboard and today's toast reads "Link copied" for 2.4s; no new toast component ships.
+14. CP-READ-14 (S-READ.copied) [CR2]. Copy puts `readHref` on the clipboard and today's toast reads "Link copied" for 5s (at least 5 s since the component behaviour audit, 2026-12-03, constitution Article XVII; was 2.4s); no new toast component ships.
 15. CP-READ-15 (S-READ.nopool) [CR1]. With no team pool line, with `READ_CALLS.teamPoolOnLadder` off, or with fewer than 5 in the pool, the Team row is absent and no line explains it. The Team and Lenses sheets follow the same rule (their CP-TEAM-19, CP-LNS-6).
 16. CP-READ-16 (S-READ.long) [CR5]. With the longest fixture name at k 1.36 nothing clips; the bar title ellipsizes only where it would meet the back label.
 17. CP-READ-17 (moved, countdown, gap, stale, cleared, contradicted, underreview, nopool) [CR5]. Each draws at rest: the first and last frames of a 1s clip match (M-READ-29, 31, 32, 36).

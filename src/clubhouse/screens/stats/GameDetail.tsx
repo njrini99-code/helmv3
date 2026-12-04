@@ -466,7 +466,7 @@ export function GameDetail({
     ['125–150', s.girPct125_150],
     ['150–175', s.girPct150_175],
     ['175–200', s.girPct175_200],
-    ['200+', s.girPct200_225 ?? s.girPct225Plus],
+    ['200+', s.girPct200Plus ?? null],
   ];
   // Finish when the green is hit, by the calculator's bands. It counts only greens found, which is not the Tour's basis (every approach),
   // so these carry no Tour tick; the comparison is the three bands below, which count every approach as the Tour does.
@@ -477,7 +477,7 @@ export function GameDetail({
     ['125–150', s.approachProx125_150],
     ['150–175', s.approachProx150_175],
     ['175–200', s.approachProx175_200],
-    ['200+', s.approachProx200_225 ?? s.approachProx225Plus],
+    ['200+', s.approachProx200Plus ?? null],
   ];
   const tourProx = (x.approach ?? []).map((b) => ({ band: b.label.replace('-', '–').replace(' yd', ''), value: b.value, bench: b.bench, n: b.shots, floor: b.floor }));
   const worstProx = tourProx.filter((b) => b.value != null && b.bench != null).sort((a, b) => b.value! - b.bench! - (a.value! - a.bench!))[0];

@@ -12,6 +12,7 @@ import { TeeSwatch } from '../parts';
 import { groupCourses, type ChResult, type ChSetupCourse, type ChSetupPorts, type ChSetupTee } from './shape';
 import { BackLink } from '../../../ui/Section';
 import { plural } from '../../../lib/plural';
+import { Input } from '../../../ui/Input';
 
 type Load<T> = { state: 'loading' } | { state: 'ok'; data: T } | { state: 'failed'; error: string };
 
@@ -129,7 +130,7 @@ function CourseList({
     <div className="ch-rsu-pick">
       <label className="ch-rsu-search">
         <Icon icon={Search} size={16} />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses" aria-label="Search courses" type="search" autoComplete="off" />
+        <Input kind="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses" aria-label="Search courses" />
       </label>
       {load.state === 'loading' && (
         // CH-11403: the list is on its way, in the shape of its cards.

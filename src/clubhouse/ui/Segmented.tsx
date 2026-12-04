@@ -34,6 +34,11 @@ export interface SegOption<V extends string> {
  * One toggle (Nick, 15 Nov 2026, audit SYS-10 and spec S4.5): the Practice style everywhere, for a mode, a filter, a
  * sort or a form field's choice alike. A recessed linen well and a raised green chip with ivory words and a soft shadow.
  * The 11 Nov light `filter` weight is gone, and no page draws its own selected state (ui/__tests__/segmented-weight-css).
+ *
+ * What it says to VoiceOver follows what it does (Apple's and Material's segmented controls; WAI-ARIA APG): a choice that
+ * sets a value (a sort, a filter, a form field) is a radio group; one that swaps a panel under it (Week | Day | List) is a
+ * tab list when the caller names that panel with `panel`, each tab selected and pointing at it, with Home and End as well
+ * as the arrows. Either way it is one Tab stop (audit 2026-12-03, S1-S3).
  */
 export function Segmented<V extends string>({
   label,
@@ -44,7 +49,13 @@ export function Segmented<V extends string>({
   redraws = false,
   block = false,
   hook,
+  panel,
 }: {
+  /**
+   * The id of the panel each option shows, when the switch swaps a view rather than setting a value: it is then a tab list
+   * (role="tab", aria-selected, aria-controls). The caller gives the shown panel that id and role="tabpanel".
+   */
+  panel?: (value: V) => string;
   label: string;
   value: V;
   options: ReadonlyArray<SegOption<V>>;
@@ -99,14 +110,18 @@ export function Segmented<V extends string>({
   const onDragEnd = (e: PointerEvent) => {
     if (dragging.current === e.pointerId) dragging.current = null;
   };
+  const tabs = !!panel;
   const onKey = (e: KeyboardEvent, i: number) => {
-    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    // As tabs, Home and End go to the first and last available option (APG tabs); a radio group keeps to the arrows.
+    const edge = tabs && (e.key === 'Home' || e.key === 'End');
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' || (edge && e.key === 'Home') ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' || (edge && e.key === 'End') ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    // The next option that is available: an unavailable one is stepped over, not stopped on.
-    let n = i;
+    // The next option that is available: an unavailable one is stepped over, not stopped on. Home starts from before
+    // the first, End from after the last.
+    let n = !edge ? i : e.key === 'Home' ? -1 : options.length;
     for (let step = 0; step < options.length; step++) {
-      n = (n + d + options.length) % options.length;
+      n = (((n + d) % options.length) + options.length) % options.length;
       if (!options[n]?.disabled) break;
     }
     const next = options[n];
@@ -115,7 +130,7 @@ export function Segmented<V extends string>({
     refs.current[n]?.focus();
   };
   return (
-    <div data-ctl="CTL-P000-039" ref={well} className={`ch-seg ch-well ch-seg--${size}${block ? ' ch-seg--block' : ''}`} role="radiogroup" aria-label={label} onPointerDown={onDragStart} onPointerMove={onDragMove} onPointerUp={onDragEnd} onPointerCancel={onDragEnd}>
+    <div data-ctl="CTL-P000-039" ref={well} className={`ch-seg ch-well ch-seg--${size}${block ? ' ch-seg--block' : ''}`} role={tabs ? 'tablist' : 'radiogroup'} aria-label={label} onPointerDown={onDragStart} onPointerMove={onDragMove} onPointerUp={onDragEnd} onPointerCancel={onDragEnd}>
       {options.map((o, i) => {
         const on = o.value === shown;
         return (
@@ -125,8 +140,10 @@ export function Segmented<V extends string>({
               refs.current[i] = el;
             }}
             type="button"
-            role="radio"
-            aria-checked={on}
+            role={tabs ? 'tab' : 'radio'}
+            aria-checked={tabs ? undefined : on}
+            aria-selected={tabs ? on : undefined}
+            aria-controls={panel?.(o.value)}
             aria-label={o.aria}
             tabIndex={on ? 0 : -1}
             disabled={o.disabled}

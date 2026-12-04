@@ -3271,11 +3271,50 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
      unlifted hatch, so time a player isn't free never reads as an event (Q-142); a row that has passed steps back by
      its ink, never by opacity (Q-152). */
   .ch-calm-agenda {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     margin: 6px 0 0;
     padding: 0;
     list-style: none;
+  }
+  /* L6 on the phone (MO-9 B): the saved event's own row takes the wash a desk cell takes, at once, then it fades on the
+     reveal beat; when that row is not in the list, the day's whole agenda takes it (Calendar.tsx washTargets). Opacity on
+     a layer behind the row only; the row's top seam stays drawn. */
+  .ch-calm-agenda > li {
+    position: relative;
+    isolation: isolate;
+  }
+  .ch-calm-agenda > li::before {
+    content: '';
+    position: absolute;
+    inset: var(--ch-hairline-w) 0 0;
+    z-index: -1;
+    border-radius: var(--ch-radius-sm);
+    background: var(--ch-bg-selected);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+  }
+  .ch-calm-agenda > li[data-ch-saved]::before {
+    opacity: 1;
+    transition: none;
+  }
+  .ch-calm-agenda::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--ch-radius-md);
+    background: var(--ch-bg-selected);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+  }
+  .ch-calm-agenda[data-ch-saved]::before {
+    opacity: 1;
+    transition: none;
   }
   .ch-calm-agenda > li + li {
     box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule-soft);
@@ -4791,7 +4830,7 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
 }
 .ch-in__reply .ch-in__sechead {
   flex-wrap: wrap;
-  row-gap: 2px;
+  row-gap: var(--ch-space-0_5);
 }
 
 /* CAL-6: a coach's Day and List row says how many invited players haven't accepted ("4 not accepted"), a quiet figure at the row's end
@@ -4812,13 +4851,13 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
 /* CAL-7: a coach's Responses in groups, in the order they act on them (No reply first, with Nudge at its head). Each
    group has a small heading with its count; a group after the first is set off by a little air, not a rule. */
 .ch-in__grp + .ch-in__grp {
-  margin-top: 8px;
+  margin-top: var(--ch-space-2);
 }
 .ch-in__grphead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--ch-space-2);
   min-height: 32px;
 }
 .ch-in__grphead h3 {
@@ -4863,9 +4902,9 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
 .ch-calm-deck {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 8px 0 4px;
-  padding: 12px 16px;
+  gap: var(--ch-space-1);
+  margin: var(--ch-space-2) 0 var(--ch-space-1);
+  padding: var(--ch-space-3) var(--ch-space-4);
   border-radius: var(--ch-radius-lg);
   background: var(--ch-card-bg);
   box-shadow: var(--ch-card-shadow);
@@ -4887,8 +4926,8 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
+  gap: var(--ch-space-2);
+  margin-top: var(--ch-space-1);
   font: var(--ch-type-footnote);
   color: var(--ch-text-secondary);
 }
@@ -4899,11 +4938,11 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--ch-space-2);
   width: 100%;
   min-height: 44px;
-  margin-top: 4px;
-  padding: 8px 12px;
+  margin-top: var(--ch-space-1);
+  padding: var(--ch-space-2) var(--ch-space-3);
   border: 0;
   border-radius: var(--ch-radius-md);
   background: var(--ch-warning-100);
@@ -4921,20 +4960,20 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
 .ch-calm-band {
   display: flex;
   flex-direction: column;
-  margin: 6px 0 0;
-  padding: 0 0 4px;
+  margin: var(--ch-space-1_5) 0 0;
+  padding: 0 0 var(--ch-space-1);
   list-style: none;
-  box-shadow: inset 0 calc(-1 * var(--ch-hairline-w)) 0 var(--ch-ledger-rule-soft);
+  border-bottom: var(--ch-hairline-w) solid var(--ch-ledger-rule-soft);
 }
 .ch-calm-band__row {
   display: grid;
   grid-template-columns: 9px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: var(--ch-space-3);
   width: calc(100% + 24px);
   min-height: 44px;
-  margin: 0 -12px;
-  padding: 4px 12px;
+  margin: 0 calc(-1 * var(--ch-space-3));
+  padding: var(--ch-space-1) var(--ch-space-3);
   border: 0;
   border-radius: var(--ch-radius-md);
   background: none;
@@ -4968,16 +5007,16 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
 /* CAL-2: "Needs your reply" at the head of a player's List: each owed event with its time, its place and when replies
    close (champagne: a due date), the Reply badge at the end. A hairline sets it off from the coming days below. */
 .ch-calm-owed {
-  margin: 8px 0 4px;
-  padding-bottom: 8px;
-  box-shadow: inset 0 calc(-1 * var(--ch-hairline-w)) 0 var(--ch-ledger-rule-soft);
+  margin: var(--ch-space-2) 0 var(--ch-space-1);
+  padding-bottom: var(--ch-space-2);
+  border-bottom: var(--ch-hairline-w) solid var(--ch-ledger-rule-soft);
 }
 /* Owner, 2026-12-03 (accept, not RSVP): a quiet label over the rows, not a header. */
 .ch-calm-owed__h {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin: 0 0 4px;
+  gap: var(--ch-space-2);
+  margin: 0 0 var(--ch-space-1);
   font: var(--ch-type-footnote);
   color: var(--ch-text-secondary);
 }
@@ -4994,11 +5033,11 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--ch-space-3);
   width: calc(100% + 24px);
   min-height: 44px;
-  margin: 0 -12px;
-  padding: 8px 12px;
+  margin: 0 calc(-1 * var(--ch-space-3));
+  padding: var(--ch-space-2) var(--ch-space-3);
   border: 0;
   border-radius: var(--ch-radius-md);
   background: none;
@@ -5008,7 +5047,7 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
 .ch-calm-owed__b {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--ch-space-0_5);
   min-width: 0;
 }
 .ch-calm-owed__b b {
@@ -5024,9 +5063,9 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
    times at the top in tabular figures. Pointer only; it never catches a click (the column does). */
 .ch-wk__draw {
   position: absolute;
-  inset-inline: 4px;
+  inset-inline: var(--ch-space-1);
   z-index: 3;
-  padding: 4px 8px;
+  padding: var(--ch-space-1) var(--ch-space-2);
   border: 1.5px dashed var(--ch-green-600);
   border-radius: var(--ch-radius-sm);
   background: var(--ch-bg-selected);
@@ -5037,5 +5076,5 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
 
 /* The Summary's "N more events are waiting to be accepted this week" under its rows. */
 .ch-in__more {
-  padding-top: 8px;
+  padding-top: var(--ch-space-2);
 }

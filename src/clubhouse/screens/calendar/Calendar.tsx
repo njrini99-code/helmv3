@@ -813,24 +813,32 @@ function CalendarBody({
   const refresh = useCallback(() => start(() => router.refresh()), [router]);
   // L6 (motion audit 2026-12-03): the day a save landed on is washed once it shows (the changed-wash, 520 ms, then it
   // fades on the reveal beat): information, not motion, so it holds under Reduce Motion too and only the fade goes.
-  const [savedOn, setSavedOn] = useState<{ d: string; n: number } | null>(null);
+  // MO-9 B (owner pick, motion options 2026-12-03): on the phone the wash falls on the saved event's own row, so it says
+  // which event changed; the edited event's id, or for a new one the ids that were not on that day before the save.
+  const [savedOn, setSavedOn] = useState<{ d: string; n: number; id: string | null; before: ReadonlySet<string> } | null>(null);
   const washing = useChangedWash(savedOn ? `${savedOn.d}#${savedOn.n}` : null);
   // The wash waits for the re-read (or the move to that range) to land, so it falls on the cell once the event is there.
-  const [washDue, setWashDue] = useState<string | null>(null);
-  const markSaved = useCallback((d: string) => setWashDue(d), []);
+  const [washDue, setWashDue] = useState<{ d: string; id: string | null; before: ReadonlySet<string> } | null>(null);
+  const serverEvents = useRef(data.events);
+  serverEvents.current = data.events;
+  const markSaved = useCallback(
+    (d: string, id?: string | null) => setWashDue({ d, id: id ?? null, before: new Set(serverEvents.current.filter((e) => e.date === d).map((e) => e.id)) }),
+    [],
+  );
   useEffect(() => {
     if (!washDue || pending) return;
-    setSavedOn((s) => ({ d: washDue, n: (s?.n ?? 0) + 1 }));
+    setSavedOn((s) => ({ ...washDue, n: (s?.n ?? 0) + 1 }));
     setWashDue(null);
   }, [washDue, pending]);
   useEffect(() => {
     if (!washing || !savedOn) return;
-    const cells = [...document.querySelectorAll<HTMLElement>(`.ch-cal [data-date="${savedOn.d}"]`)];
+    const ids = savedOn.id ? [savedOn.id] : data.events.filter((e) => e.date === savedOn.d && !savedOn.before.has(e.id)).map((e) => e.id);
+    const cells = washTargets(document, savedOn.d, ids);
     for (const c of cells) c.setAttribute('data-ch-saved', '');
     return () => {
       for (const c of cells) c.removeAttribute('data-ch-saved');
     };
-  }, [washing, savedOn, pending]);
+  }, [washing, savedOn, pending, data.events]);
   // Restore event (a cancelled event, coach): back to confirmed, as Fairway's event menu does (updateGolfEvent with
   // status 'confirmed', which clears the cancellation and notifies no one). Not destructive, so not asked first; the
   // re-read that follows a landed restore is part of the action, so the toast's Retry does it too.
@@ -1130,7 +1138,7 @@ function CalendarBody({
           onSaved={(d) => {
             setEditor(null);
             setInsp(null);
-            markSaved(d);
+            markSaved(d, editor?.event?.id);
             if (d < data.range.from || d > data.range.to) go(view, d);
             else refresh();
           }}
@@ -1162,7 +1170,7 @@ function CalendarBody({
             setInsp(null);
             // Set up from calendar is on its way to Tournaments: no move here to race it.
             if (leaving.current) return;
-            markSaved(d);
+            markSaved(d, editor?.event?.id);
             if (d < data.range.from || d > data.range.to) go(view, d);
             else refresh();
           }}
@@ -1497,4 +1505,20 @@ export function Calendar(props: CalendarProps & { onCourse?: LiveSnapshot; liveN
       </CalendarLiveProvider>
     </ChangeMarksProvider>
   );
+}
+
+/**
+ * L6 and MO-9 B: what the saved day's wash falls on. The desk washes the day's Month cell or Week/Day column (`.ch-cal`).
+ * The phone (`.ch-calm`) washes the saved event's own row in each list showing that day (Day, and the agenda under
+ * Month), so the wash says which event changed; a list without that row (a save that added nothing to it, a busy
+ * block, a re-read still on its way) washes the day's whole agenda instead.
+ */
+export function washTargets(root: ParentNode, date: string, ids: readonly string[]): HTMLElement[] {
+  const d = CSS.escape(date);
+  const out = [...root.querySelectorAll<HTMLElement>(`.ch-cal [data-date="${d}"]`)];
+  for (const list of root.querySelectorAll<HTMLElement>(`.ch-calm .ch-calm-agenda[data-date="${d}"]`)) {
+    const rows = ids.flatMap((id) => [...list.querySelectorAll<HTMLElement>(`:scope > li[data-ev-id="${CSS.escape(id)}"]`)]);
+    out.push(...(rows.length ? rows : [list]));
+  }
+  return out;
 }

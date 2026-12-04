@@ -13,6 +13,7 @@ import { sendSuggestion } from '../data/suggestion';
 import type { ChRole } from './nav';
 import { CH_SUGGEST_EVENT } from './suggestion-open';
 import { backToAccount } from './ReportProblem';
+import { Textarea } from '../ui/Input';
 
 type Phase = 'idle' | 'sending' | 'failed' | 'offline' | 'limited';
 
@@ -115,7 +116,8 @@ export function SendSuggestionHost({ role, pathname, search }: { role: ChRole; p
           max={nearLimit ? SUGGESTION_MAX : undefined}
         >
           {(control) => (
-            <textarea
+            <Textarea
+              kind="notes"
               {...control}
               className="ch-textarea ch-suggest__text"
               rows={5}
@@ -123,7 +125,6 @@ export function SendSuggestionHost({ role, pathname, search }: { role: ChRole; p
               placeholder="A screen you wish existed, a step that takes too long, something you’d change"
               value={text}
               readOnly={sending}
-              autoComplete="off"
               onChange={(e) => {
                 setText(e.target.value);
                 if (failed) setPhase('idle');

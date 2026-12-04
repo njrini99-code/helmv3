@@ -7,6 +7,7 @@ import { useAction } from '../../lib/use-action';
 import { Button } from '../../ui/Button';
 import { InlineNotice } from '../../ui/Notices';
 import { useRefresh } from '../../lib/use-refresh';
+import { Textarea } from '../../ui/Input';
 
 const NOTE_MAX = 2000;
 
@@ -75,7 +76,8 @@ export function CoachNote({ roundId, note, error, canWrite, playerFirst }: { rou
         >
           <label className="ch-field" htmlFor="ch-rv-cn-text">
             <span className="ch-sr-only">Note for {playerFirst ?? 'the player'}</span>
-            <textarea
+            <Textarea
+              kind="notes"
               id="ch-rv-cn-text"
               className="ch-textarea"
               rows={4}

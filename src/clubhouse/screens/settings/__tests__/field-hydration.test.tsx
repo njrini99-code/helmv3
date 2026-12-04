@@ -15,8 +15,8 @@ import { FieldRow } from '../phone/ui';
  */
 describe('Settings fields do not take text before they hydrate', () => {
   const cases: [string, () => React.ReactElement, string][] = [
-    ['Field', () => <Field id="a" label="First name" value="Theo" onChange={() => {}} />, '#a'],
-    ['FieldRow', () => <FieldRow id="b" label="First name" value="Theo" onChange={() => {}} />, '#b'],
+    ['Field', () => <Field id="a" kind="name" label="First name" value="Theo" onChange={() => {}} />, '#a'],
+    ['FieldRow', () => <FieldRow id="b" kind="name" label="First name" value="Theo" onChange={() => {}} />, '#b'],
   ];
   for (const [name, make, sel] of cases) {
     it(`${name}: read-only in the server markup, editable once hydrated, and a read-only prop stays read-only`, async () => {
