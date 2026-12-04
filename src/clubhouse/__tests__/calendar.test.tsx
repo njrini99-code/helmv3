@@ -2632,6 +2632,8 @@ describe('Calendar · this file', () => {
       'src/clubhouse/__tests__/practice-hours.test.tsx',
       'src/clubhouse/__tests__/hours-skeleton.test.tsx',
       'src/app/golf/actions/__tests__/hours.test.ts',
+      // Copy a week (CAL-3) is proved in its own file (CH-6025).
+      'src/clubhouse/__tests__/calendar-copy-week.test.tsx',
     ]
       .map(read)
       .join('\n');

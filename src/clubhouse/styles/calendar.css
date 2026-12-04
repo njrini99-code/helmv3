@@ -5103,6 +5103,59 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
   pointer-events: none;
 }
 
+/* CAL-3: Copy a week. One list of the week's events, each a full-width tickable row; a clash in warning ink under its
+   row, a reason a row can't be ticked in the quiet ink. */
+.ch-copy {
+  display: grid;
+  gap: var(--ch-space-4);
+}
+.ch-copy__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ch-copy__row + .ch-copy__row {
+  border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
+}
+.ch-copy__row .ch-check {
+  min-height: 44px;
+  padding-block: var(--ch-space-2);
+  align-items: flex-start;
+}
+.ch-copy__what {
+  display: grid;
+  gap: var(--ch-space-1);
+  min-width: 0;
+}
+.ch-copy__title {
+  font: var(--ch-type-headline);
+  color: var(--ch-text-primary);
+}
+.ch-copy__when,
+.ch-copy__foot,
+.ch-copy__empty {
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}
+.ch-copy__foot,
+.ch-copy__empty {
+  margin: 0;
+}
+.ch-copy__note {
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-tertiary);
+}
+.ch-copy__note.is-clash {
+  color: var(--ch-warning-600);
+}
+.ch-copy__tell {
+  display: grid;
+  gap: var(--ch-space-2);
+  padding-top: var(--ch-space-4);
+  border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
+}
+
 /* The Summary's "N more events are waiting to be accepted this week" under its rows. */
 .ch-in__more {
   padding-top: var(--ch-space-2);

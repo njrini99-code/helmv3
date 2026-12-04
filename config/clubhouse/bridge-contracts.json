@@ -5837,6 +5837,20 @@
     ]
   },
   {
+    "id": 60185,
+    "page": "P006",
+    "category": 1,
+    "item": 85,
+    "name": "COPY_A_WEEK",
+    "meaning": "A coach's More › Copy a week (CAL-3, owner pick 2026-12-03) opens one sheet naming the week on show and the next, listing the week's team events with practices ticked and meetings not; rounds, trips and a series' days are listed but can't be ticked; a copy's clash with next week's classes, busy time or events is said in words where it lands. \"Publish N events\" sends them in one call (copyGolfEventsToNextWeek), which tells no one unless \"Tell invited players\" is on, then goes to the new week and reads again.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/calendar/copy-week.tsx#CopyWeekSheet; src/clubhouse/screens/calendar/copy-week-model.ts#copyRows; src/app/golf/actions/calendar-events.ts#copyGolfEventsToNextWeek",
+    "tests": [
+      "src/clubhouse/__tests__/calendar-copy-week.test.tsx",
+      "src/app/golf/actions/__tests__/copy-week.test.ts"
+    ]
+  },
+  {
     "id": 60201,
     "page": "P006",
     "category": 2,
@@ -7029,6 +7043,17 @@
     "catalog": "docs/clubhouse/catalog/calendar.md"
   },
   {
+    "id": 60691,
+    "page": "P006",
+    "category": 6,
+    "item": 91,
+    "name": "COPYING_A_WEEK_FAILS_IN_PART_OR_WHOLE",
+    "chCode": "CH-6025",
+    "meaning": "Copying a week fails, in part or whole",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/calendar.md"
+  },
+  {
     "id": 60701,
     "page": "P006",
     "category": 7,
@@ -7141,6 +7166,20 @@
     "where": "src/clubhouse/data/calendar.ts#loadCalendar",
     "tests": [
       "src/clubhouse/__tests__/calendar.test.tsx"
+    ]
+  },
+  {
+    "id": 60809,
+    "page": "P006",
+    "category": 8,
+    "item": 9,
+    "name": "COPY_A_WEEK_IS_THE_COACHS_OWN_TEAM",
+    "meaning": "Copy a week's server action (copyGolfEventsToNextWeek) checks the coach and team as a single publish does (a player is refused), reads the source events only on that team, copies only plain events (practice, meeting, other) of the week named that are not cancelled or part of a series, invites only the coach's own invitees still on the active roster, publishes each copy through createGolfEvent's path under a fixed id per team, source and day (a repeat adds nothing), and tells players only when the coach chose to and the event asks for replies.",
+    "status": "implemented",
+    "where": "src/app/golf/actions/calendar-events.ts#copyGolfEventsToNextWeek; src/lib/calendar/copy-week.ts#copySkipReason",
+    "tests": [
+      "src/app/golf/actions/__tests__/copy-week.test.ts",
+      "src/lib/calendar/__tests__/copy-week.test.ts"
     ]
   },
   {
