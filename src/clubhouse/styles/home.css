@@ -6348,15 +6348,15 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   position: relative;
   z-index: 2;
   display: flex;
-  margin-top: 8px;
+  margin-top: var(--ch-space-2);
 }
 .ch-hm-accept {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--ch-space-2);
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 var(--ch-space-5);
   border: 0;
   border-radius: var(--ch-radius-md);
   background: var(--ch-on-dark-control-bg);
