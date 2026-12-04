@@ -646,7 +646,8 @@ async function copyGolfEventsToNextWeekImpl(input: CopyWeekInput): Promise<CopyW
         items.push({ sourceId: id, status: 'failed', title: r.title, error: 'Its time could not be read.' });
         continue;
       }
-      const deadline = r.rsvp_deadline ? (allDay ? new Date(Date.parse(r.rsvp_deadline) + 7 * 86_400_000).toISOString() : shiftZoned(r.rsvp_deadline, 7, timeZone)?.iso) : undefined;
+      // A deadline is an instant on the team's clock, all-day event or not: it moves 7 days there, so DST keeps its time.
+      const deadline = r.rsvp_deadline ? shiftZoned(r.rsvp_deadline, 7, timeZone)?.iso : undefined;
       const res = await createGolfEventImpl(
         {
           title: r.title,

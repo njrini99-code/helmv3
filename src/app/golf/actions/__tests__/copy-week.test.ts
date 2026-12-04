@@ -154,7 +154,8 @@ describe('copyGolfEventsToNextWeek (CAL-3, 60185)', () => {
     expect(practice).toMatchObject({ event_type: 'practice', location: 'Range', description: 'Wedges', status: 'confirmed', team_id: 'team-1', created_by: 'coach-1' });
     const film = made.find((e) => e.title === 'Film day')!;
     expect(film).toMatchObject({ all_day: true, start_time: '2026-11-05T00:00:00+00:00', requires_rsvp: true });
-    expect(Date.parse(String(film.rsvp_deadline))).toBe(Date.parse('2026-11-04T22:00:00Z'));
+    // 6 PM EDT on Wed 28 Oct moves to 6 PM EST on Wed 4 Nov (23:00Z): the deadline keeps its wall-clock time too.
+    expect(Date.parse(String(film.rsvp_deadline))).toBe(Date.parse('2026-11-04T23:00:00Z'));
     // Invitees: the coach's invitations on today's roster. Replies are not copied: every row starts pending.
     const att = t.golf_event_attendance!.filter((a) => a.event_id === practice.id);
     expect(att.map((a) => a.player_id).sort()).toEqual([P1, P2].sort());

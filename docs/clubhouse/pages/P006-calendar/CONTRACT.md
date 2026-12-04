@@ -42,7 +42,16 @@ address a player opens on the List from today, headed by Needs your reply (each
 owed event with when replies close), and a coach on the week (CAL-2, owner pick
 2026-12-03, amends D-22). The address decides the view, the day and
 the open event, and anything that is not real falls back (60102); the page
-writes `?view` for any view other than the role's own, so a reload keeps it. Other pages
+writes `?view` for any view other than the role's own, so a reload keeps it.
+
+A coach's More menu has Copy a week (CAL-3, owner pick 2026-12-03): one sheet
+names the week on show and the next and lists the week's team events, practices
+ticked and meetings not, with rounds, trips and a series' days listed but not
+tickable, and says a copy's clash in words where it lands ("Overlaps Priya ·
+STAT 201 on Tue 8 Dec"). "Publish 3 events" sends them in one call; the page
+then shows the new week and reads again. A part that fails names the events that
+didn't publish and offers Try again, which publishes only what is missing
+(60185, CH-6025). Other pages
 open New event through `?new=1` and its seeds (60103). Every time is in the
 team's zone (60104). When the device is in another zone (read in the browser
 after mount, so the server render never differs), the phone's eyebrow and the
@@ -699,15 +708,6 @@ From the shell (P001): 11901 PHONE_CHROME.
 ## 20 — Keyboard / input
 
 Status: DEFINED
-
-A coach's More menu has Copy a week (CAL-3, owner pick 2026-12-03): one sheet
-names the week on show and the next and lists the week's team events, practices
-ticked and meetings not, with rounds, trips and a series' days listed but not
-tickable, and says a copy's clash in words where it lands ("Overlaps Priya ·
-STAT 201 on Tue 8 Dec"). "Publish 3 events" sends them in one call; the page
-then shows the new week and reads again. A part that fails names the events that
-didn't publish and offers Try again, which publishes only what is missing
-(60185, CH-6025).
 
 On the desktop N opens New event (coach), T goes to today, the arrows step a
 day, week or month, and Esc closes the panel; none fires while typing or with a
