@@ -535,6 +535,10 @@
   color: #8fd1a9;
 }
 .ch-toast__action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ch-space-1);
   height: 26px;
   margin-left: auto;
   padding: 0 8px;
@@ -550,6 +554,35 @@
   .ch-toast__action:hover {
     background: rgb(255 255 255 / 0.14);
   }
+}
+/* CB-1 (owner pick B, 3 Dec 2026): an Undo key's countdown (Toast.tsx ToastRing), a 14px ring before its word that empties
+   over the time left, so the time sits on the key that stops it. There from the toast's first frame, so the key's width and
+   its name ("Undo") never change. The arc is a stroke-dashoffset the toast's own clock drives (Web Animations), so it stops
+   whenever the clock does; held (a finger, a pointer, focus, the app in the background) it stands brighter, which is how the
+   pause shows, and only that opacity transitions, over the quick beat. Hidden from assistive tech: nothing ticks aloud. */
+.ch-toast__ring {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  rotate: -90deg;
+  overflow: visible;
+}
+.ch-toast__ring circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.ch-toast__ring .ch-toast__ring-bg {
+  opacity: 0.22;
+}
+.ch-toast__ring .ch-toast__ring-fg {
+  stroke-dasharray: 100;
+  stroke-linecap: round;
+  opacity: 0.72;
+  transition: opacity var(--ch-dur-quick) var(--ch-ease-out);
+}
+.ch-toast__ring[data-ch-paused] .ch-toast__ring-fg {
+  opacity: 1;
 }
 /* A mouse can't swipe a toast away (CH-1614), so hover-capable devices get a ghost Dismiss X (Toast.tsx); touch shows it
    too (row 38), so a toast can be closed without knowing the swipe. */
@@ -584,22 +617,6 @@
     color: #fff;
   }
 }
-/* L3 (motion audit 2026-12-03): a toast with an Undo or Retry shows its time left as a hairline along its foot that drains
-   (scaleX, Toast.tsx WAAPI) and stops while the toast is held, hovered, focused or the tab is hidden. Not under Reduce Motion. */
-.ch-toast {
-  position: relative;
-}
-.ch-toast__clock {
-  position: absolute;
-  inset: auto var(--ch-space-3) 0;
-  height: 2px;
-  border-radius: var(--ch-radius-full);
-  background: currentColor;
-  opacity: 0.28;
-  transform-origin: left center;
-  pointer-events: none;
-}
-
 /* Form line (ui/FormLine.tsx on ui/charts/Line, B5): the tone is the line's ink. */
 .ch-form {
   display: block;

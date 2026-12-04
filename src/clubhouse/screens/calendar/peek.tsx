@@ -109,7 +109,7 @@ export function EventPeek({
   const live = useLiveFeed();
   if (e.type === 'class' || e.type === 'busy') return <>{children}</>;
   return (
-    <PeekTarget label={e.title} disabled={disabled} lift={lift} card={() => <EventPeekCard e={e} coach={coach} people={people} />} actions={eventPeekActions(e, coach, people, onOpen, onAdjust, offersAddToCalendar(e, live))}>
+    <PeekTarget label={e.title} disabled={disabled} lift={lift} pressIn="lift-only" card={() => <EventPeekCard e={e} coach={coach} people={people} />} actions={eventPeekActions(e, coach, people, onOpen, onAdjust, offersAddToCalendar(e, live))}>
       {children}
     </PeekTarget>
   );

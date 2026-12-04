@@ -100,6 +100,12 @@ type Mode = { kind: 'press' | 'hover'; rect: DOMRect; up?: boolean } | null;
  * never opens and the tap is swallowed), and a release without moving settles it back and opens the peek.
  */
 export interface PeekLift {
+  /**
+   * As the finger lands: whether this hold would lift (the same rule `lift` applies). With `pressIn="lift-only"` the target
+   * sinks toward the hold (lib/hold-in.ts) only when this says yes, so the press never promises a lift that won't come
+   * (CB-5). Absent: the hold may lift.
+   */
+  canLift?: (at: { x: number; y: number }) => boolean;
   /** At the hold: lift the target. Return false to fall back to the plain peek. */
   lift: (at: { x: number; y: number; pointerId: number }, rect: DOMRect) => boolean;
   /** The finger moved 10px after the lift: the drag owns the gesture from here; the peek never opens. */
@@ -117,6 +123,7 @@ export function PeekTarget({
   disabled = false,
   within,
   lift,
+  pressIn = 'all',
   children,
 }: {
   /** Names the card for VoiceOver ("Theo Marchetti"). */
@@ -132,6 +139,12 @@ export function PeekTarget({
   disabled?: boolean;
   /** P-4: the hold picks the target up instead of opening the peek (a coach's movable event). */
   lift?: PeekLift;
+  /**
+   * Which holds sink the target toward the threshold (L4, lib/hold-in.ts): every hold, as everywhere else, or only one that
+   * will lift (`lift` given and its `canLift` yes). Calendar's events are lift-only (CB-5, owner pick 2026-12-03): a
+   * player's row, a class, a cancelled event, a hold offline or in the edge zone keep the plain peek.
+   */
+  pressIn?: 'all' | 'lift-only';
   children: ReactNode;
 }) {
   const wrap = useRef<HTMLSpanElement>(null);
@@ -250,7 +263,8 @@ export function PeekTarget({
             }
             open('press');
           }, PEEK_HOLD_MS);
-          sink.current = holdIn(wrap.current?.firstElementChild);
+          const will = liftRef.current;
+          if (pressIn === 'all' || (will && (will.canLift?.({ x: e.clientX, y: e.clientY }) ?? true))) sink.current = holdIn(wrap.current?.firstElementChild);
           // GES-23: a scroll before the lift is the page's (scroll wins). Removed at the lift: the drag scrolls itself.
           const onScroll = () => giveUp();
           window.addEventListener('scroll', onScroll, true);

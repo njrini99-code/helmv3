@@ -811,6 +811,15 @@ A test that renders with `loading: false` from the start cannot see either half.
   FairwayMessages calls it on the first pointerdown or focus inside the thread
   pane, or when the user picks that thread in the rail. A thread the user
   chose marks read as before. Test: `use-golf-messages.defer-mark-read.test.tsx`.
+- **CB-4 (owner pick, 2026-12-03).** Holding a conversation row on the phone
+  shows a preview of it above the row's menu, without marking it read. Business
+  rule: the preview never sends a read receipt, never moves `last_read_at` and
+  never changes this device's own unread mark; only opening the thread (a tap on
+  the preview, Open conversation) or Mark as read does. It reads only what the
+  device holds: the thread's cached page (`messagesCacheKey`) when it is as new
+  as the row, else the row's last message alone, never the network
+  (`src/clubhouse/screens/messages/inbox/ConvPreview.tsx`). Test:
+  `src/clubhouse/screens/messages/inbox/__tests__/conv-preview.test.tsx`.
 
 ## Known Risk Areas
 

@@ -704,6 +704,23 @@
     flex: 1;
     height: 44px;
   }
+  /* CB-2: a sheet resting at medium (lib/sheet-drag.ts, useSheetMedium) keeps its footer at the foot of the screen: the
+     sheet moves by the dialog's translate and the footer is counter-moved by its own, both composite. Above the body it
+     passes over, under a hairline, its own colour reaching down over the home indicator (::after; the panel's own padding
+     is below the screen). */
+  .ch-modal[data-ch-medium] .ch-modal__foot[data-ch-sheet-pin] {
+    position: relative;
+    z-index: 1;
+    border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
+  }
+  .ch-modal[data-ch-medium] .ch-modal__foot[data-ch-sheet-pin]::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: env(safe-area-inset-bottom, 0px);
+    background: var(--ch-ivory-50);
+    pointer-events: none;
+  }
   /* A 44px target around the 30px close (CH-1815). The header scrolls, so it clips: with a title alone the close is
      its tallest part and only 6px of header lie under it, so the target leans up into the 12px above instead. */
   .ch-modal__head .ch-iconbtn::before {
@@ -2050,14 +2067,12 @@ main[data-ch-crh='on'] .ch-modal__foot .ch-btn {
   flex: 0 0 auto;
 }
 
-/* GES-17: a key's done state (ui/Button done): a check and "Saved" in the label's place. */
-.ch-btn__done {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.ch-btn[data-ch-done] {
+  cursor: default;
 }
-/* W1 (motion audit 2026-12-03): a key wired for a done state stacks its label and its done face in one cell, so it is as
-   wide as the wider face, and crossfades between them on the quick beat (opacity only). Reduce Motion keeps the fade. */
+/* W1 (motion audit 2026-12-03), GES-17, CB-3: a key wired for a done state stacks its label and its done face in one cell,
+   so it is as wide as the wider face, and crossfades between them on the quick beat (opacity only). Reduce Motion keeps the
+   fade. Done, a press does nothing (ui/Button), so the key drops its pointer cursor. */
 .ch-btn__faces {
   display: inline-grid;
   place-items: center;

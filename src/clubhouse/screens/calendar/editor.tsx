@@ -719,6 +719,8 @@ export function EventEditor({
         open={open}
         onClose={requestClose}
         width={1040}
+        // CB-2 (owner pick, 3 Dec 2026): on the phone it opens at medium, so the day the event lands on stays in view.
+        mediumDetent
         icon={base ? Pencil : CalendarPlus}
         title={base ? 'Edit event' : 'New event'}
         // A-14: a new event starts on its title, so the coach can type at once. An edit keeps the heading first, and the
@@ -844,6 +846,35 @@ export function EventEditor({
               <TimeField label="Start time" disabled={allDay} value={toHHMM(win[0])} onChange={(v) => v && setWin([snap(fromHHMM(v)), multiTimed ? win[1] : overnight ? snap(fromHHMM(v)) + (win[1] - win[0]) : Math.min(snap(fromHHMM(v)) + (win[1] - win[0]), DAY_END)])} />
               <TimeField label="End time" disabled={allDay} min={!multiTimed && !needsEnd ? toHHMM(Math.min(win[0] + 0.25, DAY_END)) : undefined} value={toHHMM(win[1])} aria-invalid={timeError} onChange={(v) => v && setWin([win[0], multiTimed ? snap(fromHHMM(v)) : Math.min(snap(fromHHMM(v)), DAY_END)])} />
             </div>
+            {/* CB-2 (owner, 3 Dec 2026): the clash line sits right under the time it checks, so it stays inside the phone
+                sheet's medium fold with the day behind it ("Jonah is busy at this time"). */}
+            <div className={'ch-verify ' + (allDay || multiTimed || !invited.length ? 'is-quiet' : clashes.length ? 'is-warn' : 'is-ok')} role="status">
+              <span className="ch-verify__ic">
+                <Icon icon={clashes.length ? TriangleAlert : Check} size={14} />
+              </span>
+              <span>
+                {!invited.length
+                  ? 'Invite players to check their schedules.'
+                  : allDay
+                    ? 'All-day events aren’t checked against classes.'
+                    : multiTimed
+                      ? 'Events over several days aren’t checked against classes.'
+                    : clashes.length
+                      ? `${clashes.map((p) => byId.get(p)?.name.split(' ')[0]).join(', ')} ${clashes.length > 1 ? 'are' : 'is'} busy at this time.`
+                      : 'Everyone invited is free. Checked against classes and team events.'}
+              </span>
+            </div>
+            {blockedAt.length > 0 && (
+              <div className="ch-verify is-warn" role="status">
+                <span className="ch-verify__ic">
+                  <Icon icon={TriangleAlert} size={14} />
+                </span>
+                <span>
+                  This overlaps your blocked time{blockedAt[0]?.title ? `, ${blockedAt[0].title}` : ''}
+                  {blockedAt.length > 1 ? `, and ${blockedAt.length - 1} more` : ''}.
+                </span>
+              </div>
+            )}
             {!allDay && (
               <p className={'ch-field__help' + (timeError ? ' is-error' : '')} data-ch-code={timeError ? 'CH-6102' : undefined}>
                 {needsEnd ? 'This event ran past midnight. Pick an end time for the new day.' : pastDayEnd ? restyleClock('Ends after midnight. Pick an end time by 11:59 PM.', clock) : invalidTime ? 'End has to be after the start.' : multiTimed ? `Ends ${dowOf(endDate)} ${dayNum(endDate)} ${monthName(endDate).slice(0, 3)}` : `${minutes} min`}
@@ -979,33 +1010,6 @@ export function EventEditor({
             </p>
           ) : (
           <>
-          <div className={'ch-verify ' + (allDay || multiTimed || !invited.length ? 'is-quiet' : clashes.length ? 'is-warn' : 'is-ok')} role="status">
-            <span className="ch-verify__ic">
-              <Icon icon={clashes.length ? TriangleAlert : Check} size={14} />
-            </span>
-            <span>
-              {!invited.length
-                ? 'Invite players to check their schedules.'
-                : allDay
-                  ? 'All-day events aren’t checked against classes.'
-                  : multiTimed
-                    ? 'Events over several days aren’t checked against classes.'
-                  : clashes.length
-                    ? `${clashes.map((p) => byId.get(p)?.name.split(' ')[0]).join(', ')} ${clashes.length > 1 ? 'are' : 'is'} busy at this time.`
-                    : 'Everyone invited is free. Checked against classes and team events.'}
-            </span>
-          </div>
-          {blockedAt.length > 0 && (
-            <div className="ch-verify is-warn" role="status">
-              <span className="ch-verify__ic">
-                <Icon icon={TriangleAlert} size={14} />
-              </span>
-              <span>
-                This overlaps your blocked time{blockedAt[0]?.title ? `, ${blockedAt[0].title}` : ''}
-                {blockedAt.length > 1 ? `, and ${blockedAt.length - 1} more` : ''}.
-              </span>
-            </div>
-          )}
           <dl className="ch-rcpt">
             <dt>What</dt>
             <dd>
