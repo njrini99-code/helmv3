@@ -87,12 +87,12 @@ describe('Subscribe (NA-5)', () => {
     expect(within(r).getAllByRole('button', { name: 'Copy link' })).toHaveLength(1);
   });
 
-  it('Apple devices and the app open webcal; others don’t', () => {
+  it('Apple devices open webcal; others don’t, nor the app yet (Capacitor keeps an allowed host’s link in the WebView)', () => {
     expect(opensWebcal({ userAgent: MAC })).toBe(true);
     expect(opensWebcal({ userAgent: IPHONE })).toBe(true);
     expect(opensWebcal({ userAgent: WINDOWS })).toBe(false);
     native = true;
-    expect(opensWebcal({ userAgent: WINDOWS })).toBe(true);
+    expect(opensWebcal({ userAgent: IPHONE })).toBe(false);
   });
 });
 

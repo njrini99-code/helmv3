@@ -11,8 +11,13 @@ import type { ChCalEvent } from './model';
  *
  * NA-5, Subscribe: a feed link opened as `webcal://` is Calendar's own Subscribe prompt on an iPhone, an iPad or a Mac,
  * so Subscribe opens it instead of copying the link. Elsewhere (Windows, Android) a webcal link may open nothing, so the
- * sheet keeps Copy link and offers Subscribe only where Apple's Calendar answers. In the app a top-level navigation to a
- * scheme the WebView doesn't load is handed to iOS (the `app-settings:` pattern), which opens Calendar the same way.
+ * sheet keeps Copy link and offers Subscribe only where Apple's Calendar answers.
+ *
+ * Not in the app yet. Capacitor hands a top-level navigation to iOS only when its host is not in `allowNavigation`
+ * (WebViewDelegationHandler.decidePolicyFor): `app-settings:` has no host and goes out, but a feed's webcal link carries
+ * helmsportslabs.com, which is allowed, so the WebView would try to load it itself and nothing would open. The app keeps
+ * Copy link until a native piece opens webcal links with `UIApplication.shared.open` (a plugin's `shouldOverrideLoad`),
+ * which needs an App Store build.
  *
  * NA-6, Add to Calendar: one event as a calendar file (/api/calendar/events/<id>/ics, the calendar page's access). In
  * Safari a `text/calendar` answer opens iOS's event preview, with Add. Not in the app yet: WKWebView shows the file as
@@ -30,9 +35,9 @@ export function webcalUrl(url: string): string {
   return url.replace(/^https?:/, 'webcal:');
 }
 
-/** Whether a webcal link opens Calendar's Subscribe prompt here: an Apple device (an iPad reports itself as a Mac), or the app. */
+/** Whether a webcal link opens Calendar's Subscribe prompt here: Safari on an Apple device (an iPad reports itself as a Mac); not the app (above). */
 export function opensWebcal(nav: Pick<Navigator, 'userAgent'> | undefined = typeof navigator === 'undefined' ? undefined : navigator): boolean {
-  if (isNativeApp()) return true;
+  if (isNativeApp()) return false;
   return !!nav && /iPhone|iPad|iPod|Macintosh/.test(nav.userAgent);
 }
 
@@ -88,8 +93,10 @@ export function useLiveFeed(): boolean | null {
   useEffect(() => {
     if (isNativeApp()) return;
     let on = true;
-    feedsRead ??= getCalendarFeeds()
-      .then((r) => (r.success ? hasLiveFeed(r.data ?? []) : false))
+    // Through a resolved promise, so a call that throws at once lands in the catch like one that rejects.
+    feedsRead ??= Promise.resolve()
+      .then(() => getCalendarFeeds())
+      .then((r) => (r?.success ? hasLiveFeed(r.data ?? []) : false))
       .catch((err) => {
         chReport(err, { surface: 'calendar.addToCalendar', severity: 'low' });
         return false;

@@ -1211,7 +1211,8 @@ export function SubscribeSheet({ open, onClose, role }: { open: boolean; onClose
     }
   };
 
-  // NA-5 (owner pick, 3 Dec 2026): where Apple's Calendar answers a webcal link (an iPhone, an iPad, a Mac, the app),
+  // NA-5 (owner pick, 3 Dec 2026): where Apple's Calendar answers a webcal link (Safari on an iPhone, an iPad, a Mac; not
+  // the app yet, add-to-calendar.ts),
   // Subscribe opens its own Subscribe prompt and Copy link steps down beside New link. Opening it is the feedback, so no
   // haptic. Elsewhere Copy link stays the row's action.
   const subscribes = opensWebcal();

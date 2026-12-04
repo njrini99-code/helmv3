@@ -156,9 +156,10 @@ next-event card (`?event=<id>`) was removed on 2026-11-07.
 ### Exits to
 
 The files attached to an event, which open in a new tab from Documents; a
-calendar app, through the `webcal:` link Add to calendar app hands out (on an
-Apple device or in the app its Subscribe opens Calendar's own Subscribe prompt,
-NA-5; Copy link stays beside it, and is the action elsewhere); iOS's event
+calendar app, through the `webcal:` link Add to calendar app hands out (in
+Safari on an Apple device its Subscribe opens Calendar's own Subscribe prompt,
+NA-5; Copy link stays beside it, and is the action elsewhere and in the app
+until a native build); iOS's event
 preview, through a peek's Add to Calendar, which opens one event as a calendar
 file (`/api/calendar/events/<id>/ics`, NA-6: on the web, for an event still
 ahead that no live feed already carries; not in the app until a native build).

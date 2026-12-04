@@ -8,16 +8,17 @@ PR/commit:      agent/native-calendar
 Contract IDs:   CTL-P006-160 (Subscribe), CTL-P006-161 (Copy link beside New link); CTL-P006-084 kept
 Actions:        GET /api/calendar/events/<id>/ics (new, read-only); getCalendarFeeds (existing, read once a session)
 Data impact:    none (reads only)
-Held items:     Add to Calendar in the app needs a native piece and an App Store build (calendarEventV1)
+Held items:     in the app, Subscribe and Add to Calendar need native pieces and an App Store build
 ```
 
 ### Changed
 
 - `screens/calendar/editor.tsx` (`SubscribeSheet`): where Apple's Calendar
-  answers a webcal link (an iPhone, an iPad, a Mac, the app), each link's row
+  answers a webcal link (Safari on an iPhone, an iPad, a Mac), each link's row
   leads with Subscribe, a full navigation to the `webcal:` link, with no
   haptic. Copy link moves beside New link and Remove. Elsewhere the row is as
-  it was.
+  it was, and so is the app's: Capacitor keeps a webcal link on an allowed host
+  (helmsportslabs.com) inside the WebView, so the app needs a native piece.
 - `screens/calendar/add-to-calendar.ts` (new): the webcal and calendar-file
   helpers, the live-feed reading (a feed a calendar app read in the last seven
   days), and `offersAddToCalendar`.
