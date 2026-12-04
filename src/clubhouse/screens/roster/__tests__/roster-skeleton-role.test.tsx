@@ -41,6 +41,6 @@ describe('RosterSkeleton by role', () => {
     expect(container.querySelectorAll('.ch-rs-head__act > .ch-skel')).toHaveLength(2);
     expect(container.querySelector('.ch-rs-top')).not.toBeNull();
     expect(container.querySelector('.ch-rs-coaches, .ch-rs-faces--team')).toBeNull();
-    expect(container.querySelector('.ch-surface__title')!.textContent).toBe('Active');
+    expect(container.querySelector('.ch-surface__title')!.textContent).toBe('Can play');
   });
 });

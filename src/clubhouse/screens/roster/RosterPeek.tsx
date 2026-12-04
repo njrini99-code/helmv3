@@ -20,7 +20,7 @@ import { useChReducedMotion } from '../../lib/reduced-motion';
 import { changeTone, formatFixed, formatHcp, formatSigned, NO_DATA } from '../../lib/format';
 import { sgWindowLine } from '../../lib/sg-window-line';
 import { rebuiltHref } from '../../shell/nav';
-import { AVAILABILITY_WORD, relativeAgo, roundsPlayed, yearKeyOf, yearLineOf, type RosterClock } from './format';
+import { AVAILABILITY_WORD, daysSince, isStaleInjury, relativeAgo, roundsPlayed, yearKeyOf, yearLineOf, type RosterClock } from './format';
 import { usePressPrefetch } from '../../shell/use-prefetch-tabs';
 import { plural } from '../../lib/plural';
 import { ClassStatusLine } from '../../ui/ClassStatusLine';
@@ -380,15 +380,32 @@ const AVAILABILITY_OPTIONS: ReadonlyArray<{ value: ChAvailability; label: string
  * teammates can read every column of their team's rows, so a reason has nowhere coach-only to live yet
  * (docs/clubhouse/held/data/roster-availability.md).
  */
-export function AvailabilityPanel({ p, control, block = false }: { p: ChRosterPlayer; control: AvailabilityControl; block?: boolean }) {
+export function AvailabilityPanel({ p, control, block = false, tz }: { p: ChRosterPlayer; control: AvailabilityControl; block?: boolean; tz?: string }) {
   const id = `avail-${p.id}`;
   const [now] = useState(() => new Date());
+  // ROS-6: an injury marked STALE_INJURY_DAYS ago or more asks whether it still holds. Still injured writes Injured again, which
+  // moves its date (the server stamps every write), so the question goes until the next three weeks pass.
+  const stale = isStaleInjury(p, now, tz);
   return (
     <div className="ch-rs-peek__sec ch-rs-avail">
       <div className="ch-rs-peek__l">
         <b id={`${id}-l`}>Availability</b>
-        {p.availabilityUpdated && <span>Updated {relativeAgo(p.availabilityUpdated, now)}</span>}
+        {p.availabilityUpdated && !stale && <span>Updated {relativeAgo(p.availabilityUpdated, now)}</span>}
       </div>
+      {stale && p.availabilityUpdated && (
+        <div className="ch-rs-avail__ask" role="group" aria-labelledby={`${id}-ask`}>
+          <b id={`${id}-ask`}>Is {p.firstName} still injured?</b>
+          <p className="ch-num">Marked injured {daysSince(p.availabilityUpdated, now, tz)} days ago.</p>
+          <div className="ch-rs-avail__keys" aria-busy={control.pending || undefined}>
+            <Button data-ctl="CTL-P003-054" size="sm" busy={control.pending} onClick={() => !control.pending && control.set(p, 'injured')}>
+              Still injured
+            </Button>
+            <Button data-ctl="CTL-P003-055" size="sm" variant="primary" busy={control.pending} onClick={() => !control.pending && control.set(p, 'available')}>
+              {p.firstName}’s available
+            </Button>
+          </div>
+        </div>
+      )}
       {/* CH-3405: while a change is in flight the control says so and refuses another for this player. */}
       <div className="ch-rs-avail__seg" aria-busy={control.pending || undefined} data-ch-code={control.pending ? 'CH-3405' : undefined}>
         <Segmented<ChAvailability>

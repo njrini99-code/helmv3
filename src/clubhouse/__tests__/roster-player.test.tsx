@@ -106,7 +106,7 @@ describe('Player roster · what the loader reads (30805)', () => {
       },
       golf_team_coach_staff: answer('golf_team_coach_staff', [
         { role: 'assistant', is_primary: false, coach: { id: 'c2', full_name: 'Dan Whitfield', title: 'Assistant coach', email: 'dan@school.edu' } },
-        { role: 'head_coach', is_primary: true, coach: { id: 'c1', full_name: 'Maya Reyes', title: null } },
+        { role: 'head_coach', is_primary: true, coach: { id: 'c1', user_id: 'u-maya', full_name: 'Maya Reyes', title: null } },
         { role: 'assistant', is_primary: false, coach: { id: 'c3', full_name: 'Ben Ortiz', title: null } },
         { role: 'assistant', is_primary: false, coach: { id: 'c4', full_name: ' ', title: null } },
       ]),
@@ -114,12 +114,13 @@ describe('Player roster · what the loader reads (30805)', () => {
     const data = await loadPlayerRoster({ teamId: 't1', playerId: 'p1' });
     expect([...new Set(asked)].sort()).toEqual(['golf_team_coach_staff', 'golf_team_members', 'golf_teams']);
     // Wave 7 (decision D): the staff of this team, by name and role, head coach first; a coach with no name is left out.
-    expect(String(filters['golf_team_coach_staff']!.find(([k]) => k === 'select')![1][0])).toBe('role, is_primary, coach:golf_coaches(id, full_name, title)');
+    expect(String(filters['golf_team_coach_staff']!.find(([k]) => k === 'select')![1][0])).toBe('role, is_primary, coach:golf_coaches(id, user_id, full_name, title)');
     expect(filters['golf_team_coach_staff']).toContainEqual(['eq', ['team_id', 't1']]);
+    // ROS-9: each coach's account id, so a player's Message opens a conversation with them (null when the row has none).
     expect(data.coaches).toEqual([
-      { id: 'c1', name: 'Maya Reyes', role: 'Head coach' },
-      { id: 'c3', name: 'Ben Ortiz', role: 'Coach' },
-      { id: 'c2', name: 'Dan Whitfield', role: 'Assistant coach' },
+      { id: 'c1', name: 'Maya Reyes', role: 'Head coach', userId: 'u-maya' },
+      { id: 'c3', name: 'Ben Ortiz', role: 'Coach', userId: null },
+      { id: 'c2', name: 'Dan Whitfield', role: 'Assistant coach', userId: null },
     ]);
     expect(JSON.stringify(data)).not.toContain('dan@school.edu');
     expect(teamActions.requests).not.toHaveBeenCalled();
@@ -307,7 +308,9 @@ describe('Player roster · desktop', () => {
   it('CH-3307 a team with nobody on it says so, with no action to take', () => {
     wrap({ ...TEAM, players: [] });
     expect(code('CH-3307')!.textContent).toMatch(/No one on the roster yet/);
-    expect(code('CH-3307')!.textContent).toMatch(/Teammates show up here as they join with the team code\./);
+    // ROS-10: players join themselves with the code their coach shares (CH-3307 said the coach adds them).
+    expect(code('CH-3307')!.textContent).toMatch(/Teammates show here once they join with your team’s code\. Your coach can share it with them\./);
+    expect(code('CH-3307')!.textContent).not.toMatch(/adds players/);
     expect(code('CH-3307')!.querySelectorAll(CONTROLS)).toHaveLength(0);
     // Wave 10 (B): no "0 players on the roster."; the team and season stay.
     expect(document.querySelector('.ch-rs-head p')).toBeNull();

@@ -180,7 +180,7 @@ export function RosterProfileCrh({
       </div>
 
       <div className="ch-rsx-sec is-tight ch-rsx-panel">
-        <AvailabilityPanel key={`avail-${p.id}`} p={p} control={availability} block />
+        <AvailabilityPanel key={`avail-${p.id}`} p={p} control={availability} block tz={clock?.tz} />
       </div>
       <div className="ch-rsx-sec is-tight ch-rsx-panel">
         <CoachNote key={p.id} p={p} locked={notesLocked} onSaved={onNoteSaved} onDirty={onNoteDirty} />

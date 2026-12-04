@@ -169,8 +169,9 @@ export const PREVIEW_PLAYER_ROSTER: ChPlayerRoster = {
   players: PREVIEW_ROSTER.players.filter((p) => p.status === 'active').map((p) => ({ id: p.id, name: p.name, classYear: p.classYear, gradYear: p.gradYear, handicap: p.handicap, isYou: p.id === 'theo' })),
   // The staff over the players (wave 7), head coach first, as the loader orders them.
   coaches: [
-    { id: 'c-maya', name: 'Maya Reyes', role: 'Head coach' },
-    { id: 'c-dan', name: 'Dan Whitfield', role: 'Assistant coach' },
+    // ROS-9: a coach with an account id has Message; Dan's row stands for one whose id didn't come back (no Message).
+    { id: 'c-maya', name: 'Maya Reyes', role: 'Head coach', userId: 'u-maya' },
+    { id: 'c-dan', name: 'Dan Whitfield', role: 'Assistant coach', userId: null },
   ],
 };
 export const PREVIEW_PLAYER_ROSTER_EMPTY: ChPlayerRoster = { ...PREVIEW_PLAYER_ROSTER, players: [] };

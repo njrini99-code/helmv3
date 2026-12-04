@@ -206,23 +206,31 @@ describe('Roster · reads that fail', () => {
 });
 
 describe('Roster · empty', () => {
-  it('CH-3301 no players yet: the v2 page empty state, invite first and copy the team code second', () => {
-    wrap(roster({ players: [], requests: [] }));
+  it('CH-3301 ROS-4 no players yet: the code leads, then Share, Copy code, the three steps and Email players instead', () => {
+    wrap(roster({ players: [], requests: [], joinCode: 'JOINME' }));
     const el = code('CH-3301') as HTMLElement;
-    expect(el.classList.contains('ch-es--page')).toBe(true);
-    expect(el.getAttribute('data-ch-state')).toBe('first-run');
-    expect(el.querySelector('.ch-es-shape--people')).not.toBeNull();
-    expect(within(el).getByRole('heading', { level: 2, name: 'No players yet' })).toBeTruthy();
+    expect(within(el).getByText('Your team code')).toBeTruthy();
+    expect(within(el).getByText('JOINME')).toBeTruthy();
+    // No share sheet in this browser: the invite link is copied instead (the iOS app and Safari show Share invite link).
     const buttons = within(el).getAllByRole('button').map((b) => b.textContent);
-    expect(buttons).toEqual(['Invite players', 'Copy team code']);
-    // One primary per screen: the header's Invite players steps aside.
-    expect(screen.getAllByRole('button', { name: 'Invite players' })).toHaveLength(1);
-    // Wave 10 (A): a code or link join is instant, so the coach is not told they approve it.
-    expect(el.textContent).toMatch(/Players fill this list themselves: they join with your team code or invite link, and you can remove anyone here\./);
-    expect(el.textContent).not.toMatch(/approve/);
+    expect(buttons).toEqual(['Copy invite link', 'Copy code', 'Email players instead']);
+    const steps = within(el).getAllByRole('listitem').map((li) => li.querySelector('b')!.textContent);
+    expect(steps).toEqual(['Players open the link or enter the code', 'Players already on GolfHelm ask to join', 'They show on this list']);
+    // One primary per screen: the header's Invite players steps aside while the card carries Share.
+    expect(screen.queryByRole('button', { name: 'Invite players' })).toBeNull();
     // Wave 10 (B): with nobody on the roster the head drops its 0 counts; the team and season stay.
     expect(document.querySelector('.ch-rs-head p')).toBeNull();
     expect(document.querySelector('.ch-rs-team__name')!.textContent).toBeTruthy();
+  });
+
+  it('CH-3301 a new team with no code yet keeps the page empty state, with Invite players only', () => {
+    wrap(roster({ players: [], requests: [], joinCode: null }));
+    const el = code('CH-3301') as HTMLElement;
+    expect(el.classList.contains('ch-es--page')).toBe(true);
+    expect(within(el).getByRole('heading', { level: 2, name: 'No players yet' })).toBeTruthy();
+    expect(within(el).getAllByRole('button').map((b) => b.textContent)).toEqual(['Invite players']);
+    expect(el.textContent).toMatch(/Players fill this list themselves, with your team code or invite link\./);
+    expect(el.textContent).not.toMatch(/approve/);
   });
 
   it('wave 10 the invite sheet names the team code and invite link, and says which joins are instant', async () => {
