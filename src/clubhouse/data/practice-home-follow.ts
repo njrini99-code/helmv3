@@ -6,22 +6,34 @@ import { chLogServer } from '../lib/track-server';
 import type { ChPracticeFollow } from './practice-home-shape';
 
 type Sb = Parameters<typeof practiceTables>[0];
-type Answer<T> = { data: T[] | null; error: { code?: string; message: string } | null };
+type Answer<T> = { data: T[] | null; error: { code?: string; message: string } | null; count?: number | null };
 
-/** How many plans an `.in()` read names at once (the URL's length, helm-supabase). */
-const CHUNK = 100;
+/**
+ * How many plans one read names. Small enough that a chunk's rows stay under PostgREST's 1,000-row cap (a plan has at most a
+ * roster's opens, and a roster's own-work lines for every version it published), and each read also asks for its exact count:
+ * a chunk the cap cut short is a failed read, never a smaller figure (helm-supabase).
+ */
+const OPENS_CHUNK = 20;
+const LINES_CHUNK = 5;
 /** Past plans whose own work and make-ups Home reads: the newest, as the list shows them. */
 export const FOLLOW_PAST_CAP = 20;
 
-const chunked = <T,>(list: T[]): T[][] => Array.from({ length: Math.ceil(list.length / CHUNK) }, (_, i) => list.slice(i * CHUNK, (i + 1) * CHUNK));
+const chunked = <T,>(list: T[], size: number): T[][] => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
 
-/** Every chunk's rows, or the first error (a missing table is not one: it leaves the line off without a log). */
-async function readAll<T>(ids: string[], read: (part: string[]) => PromiseLike<Answer<T>>, what: string): Promise<T[] | null> {
+/**
+ * Every chunk's rows, or null: the first error (a missing table is not one: it leaves the line off without a log), or a chunk
+ * whose exact count is more than the rows that came back (the row cap cut it short).
+ */
+export async function readAll<T>(ids: string[], size: number, read: (part: string[]) => PromiseLike<Answer<T>>, what: string): Promise<T[] | null> {
   if (!ids.length) return [];
-  const answers = await Promise.all(chunked(ids).map((part) => read(part)));
+  const answers = await Promise.all(chunked(ids, size).map((part) => read(part)));
   const failed = answers.find((a) => a.error)?.error;
   if (failed) {
     if (!isPracticeMissing(failed.code ?? null)) chLogServer('practice.home', what, failed, 'practice_plans');
+    return null;
+  }
+  if (answers.some((a) => a.count != null && a.count > (a.data ?? []).length)) {
+    chLogServer('practice.home', what, { message: 'a read came back short of its count (row cap)' }, 'practice_plans');
     return null;
   }
   return answers.flatMap((a) => a.data ?? []);
@@ -79,10 +91,10 @@ export async function loadRowFollow(sb: Sb, input: { seen: Array<{ id: string }>
     const past = input.past.filter((p) => p.liveVersion != null).slice(0, FOLLOW_PAST_CAP);
     const pastIds = past.map((p) => p.id);
     const [opens, lines, marks, makeups] = await Promise.all([
-      readAll<{ plan_id: string; player_id: string }>(seenIds, (part) => db.from('golf_practice_plan_opens').select('plan_id, player_id').in('plan_id', part) as unknown as PromiseLike<Answer<{ plan_id: string; player_id: string }>>, 'seen by'),
-      readAll<{ plan_id: string; player_id: string; block_id: string; version: number }>(pastIds, (part) => db.from('golf_practice_plan_lines').select('plan_id, player_id, block_id, version').in('plan_id', part) as unknown as PromiseLike<Answer<{ plan_id: string; player_id: string; block_id: string; version: number }>>, 'own work'),
-      readAll<{ plan_id: string; player_id: string; block_id: string }>(pastIds, (part) => db.from('golf_practice_plan_line_done').select('plan_id, player_id, block_id').in('plan_id', part) as unknown as PromiseLike<Answer<{ plan_id: string; player_id: string; block_id: string }>>, 'own work done'),
-      readAll<{ source_plan_id: string; completed_at: string | null }>(pastIds, (part) => db.from('golf_practice_plans').select('source_plan_id, completed_at').in('source_plan_id', part).eq('kind', 'makeup').eq('status', 'published') as unknown as PromiseLike<Answer<{ source_plan_id: string; completed_at: string | null }>>, 'make-ups'),
+      readAll<{ plan_id: string; player_id: string }>(seenIds, OPENS_CHUNK, (part) => db.from('golf_practice_plan_opens').select('plan_id, player_id', { count: 'exact' }).in('plan_id', part) as unknown as PromiseLike<Answer<{ plan_id: string; player_id: string }>>, 'seen by'),
+      readAll<{ plan_id: string; player_id: string; block_id: string; version: number }>(pastIds, LINES_CHUNK, (part) => db.from('golf_practice_plan_lines').select('plan_id, player_id, block_id, version', { count: 'exact' }).in('plan_id', part) as unknown as PromiseLike<Answer<{ plan_id: string; player_id: string; block_id: string; version: number }>>, 'own work'),
+      readAll<{ plan_id: string; player_id: string; block_id: string }>(pastIds, LINES_CHUNK, (part) => db.from('golf_practice_plan_line_done').select('plan_id, player_id, block_id', { count: 'exact' }).in('plan_id', part) as unknown as PromiseLike<Answer<{ plan_id: string; player_id: string; block_id: string }>>, 'own work done'),
+      readAll<{ source_plan_id: string; completed_at: string | null }>(pastIds, OPENS_CHUNK, (part) => db.from('golf_practice_plans').select('source_plan_id, completed_at', { count: 'exact' }).in('source_plan_id', part).eq('kind', 'makeup').eq('status', 'published') as unknown as PromiseLike<Answer<{ source_plan_id: string; completed_at: string | null }>>, 'make-ups'),
     ]);
     return rollFollow({ seenIds, pastIds, roster: input.roster, opens, lines, marks, makeups, liveVersion: new Map(past.map((p) => [p.id, p.liveVersion!])) });
   } catch (err: unknown) {

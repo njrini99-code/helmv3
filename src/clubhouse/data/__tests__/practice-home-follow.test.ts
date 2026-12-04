@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 vi.mock('../../lib/track-server', () => ({ chLogServer: vi.fn() }));
 
-import { loadRowFollow, rollFollow } from '../practice-home-follow';
+import { loadRowFollow, readAll, rollFollow } from '../practice-home-follow';
 import { followParts } from '../../screens/practice/PracticeHome';
 
 /** PRAC-8 (owner, 3 Dec 2026): a coach row's follow-up line, batched for the team; a count that didn't read is left off. */
@@ -63,7 +63,33 @@ describe('loadRowFollow', () => {
     };
     const seen = Array.from({ length: 150 }, (_, i) => ({ id: `p${i}` }));
     const f = await loadRowFollow({ from } as never, { seen, past: [{ id: 'old', liveVersion: 2 }], roster });
-    expect(calls.filter((c) => c.startsWith('golf_practice_plan_opens'))).toEqual(['golf_practice_plan_opens:100', 'golf_practice_plan_opens:50']);
+    expect(calls.filter((c) => c.startsWith('golf_practice_plan_opens'))).toEqual(['golf_practice_plan_opens:20', 'golf_practice_plan_opens:20', 'golf_practice_plan_opens:20', 'golf_practice_plan_opens:20', 'golf_practice_plan_opens:20', 'golf_practice_plan_opens:20', 'golf_practice_plan_opens:20', 'golf_practice_plan_opens:10']);
     expect([...f.values()].some((v) => v.seen)).toBe(false);
+  });
+});
+
+describe('readAll', () => {
+  it('a chunk the row cap cut short is a failed read, so its count is left off rather than drawn too small', async () => {
+    const rows = Array.from({ length: 1000 }, (_, i) => ({ plan_id: 'old', player_id: `p${i}` }));
+    expect(await readAll(['old'], 5, () => Promise.resolve({ data: rows, error: null, count: 1400 }), 'own work')).toBeNull();
+    expect(await readAll(['old'], 5, () => Promise.resolve({ data: rows, error: null, count: 1000 }), 'own work')).toHaveLength(1000);
+  });
+  it('a past plan whose own-work read came back short shows no own-work figure', async () => {
+    const from = (table: string) => {
+      const chain = {
+        select: () => chain,
+        eq: () => chain,
+        in: () => chain,
+        then: (done: (r: unknown) => unknown) =>
+          Promise.resolve(
+            table === 'golf_practice_plan_lines'
+              ? { data: [{ plan_id: 'old', player_id: 'a', block_id: 'o', version: 2 }], error: null, count: 1200 }
+              : { data: [], error: null, count: 0 },
+          ).then(done),
+      };
+      return chain;
+    };
+    const f = await loadRowFollow({ from } as never, { seen: [], past: [{ id: 'old', liveVersion: 2 }], roster });
+    expect(f.get('old')?.ownWork).toBeUndefined();
   });
 });
