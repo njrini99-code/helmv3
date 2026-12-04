@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import catalog from './component-catalog.json';
+import { Input } from '../ui/Input';
 
 /** Native summary stays keyboard-operable; closed inventories do not mount their tables. */
 function CatalogDetails({ summary, children }: { summary: ReactNode; children: () => ReactNode }) {
@@ -23,7 +24,7 @@ export function ComponentCatalog() {
       <p>{catalog.components.length} component modules · {catalog.styles.length} stylesheets · {catalog.previews.length} preview routes</p>
       <p>Every non-test Clubhouse TSX module and stylesheet is indexed. Source class/import matches suggest stylesheet relationships; they do not prove that every state was rendered or audited.</p></header>
     <div className="ch-catalog__filters">
-      <label className="ch-playground__field">Search components or styles<input className="ch-input" value={query} onChange={event => setQuery(event.target.value)} /></label>
+      <label className="ch-playground__field">Search components or styles<Input kind="search" className="ch-input" value={query} onChange={event => setQuery(event.target.value)} /></label>
       <label className="ch-playground__field">Component family<select className="ch-input" value={group} onChange={event => setGroup(event.target.value)}>
         <option value="all">All families</option>{groups.map(name => <option key={name} value={name}>{name}</option>)}
       </select></label>

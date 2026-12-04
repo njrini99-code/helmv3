@@ -22,6 +22,7 @@ import { carriedLatestRound } from './latest-carry';
 import { firstName } from './model';
 import { roundHref } from './player-links';
 import { GirViz, PuttsViz, SgViz } from './RoundViz';
+import { noCardNote, pageIndex, pageStep } from './latest-round-model';
 
 /** `changeTone`'s class as FigureRow's tone: a strokes gained that rounds to zero stays plain. */
 const figureTone = (t: string) => (t === 'is-gain' ? 'gain' : t === 'is-loss' ? 'loss' : undefined);
@@ -36,11 +37,13 @@ export function CoachLatest({ data, covered, years }: { data: ChCoachHome['lates
   // MO-15: which way the last page went, so the round slides in from the side tapped (‹ from the left, › from the right).
   const [dir, setDir] = useState<1 | -1>(1);
   const rounds = data.error ? [] : data.rounds;
-  const r = rounds[Math.min(i, Math.max(0, rounds.length - 1))];
+  // A re-read (pull to refresh, the day's rollover) can bring fewer rounds than the page held: the page and its counter stay in range.
+  const at = pageIndex(i, rounds.length);
+  const r = rounds[at];
   const go = (d: 1 | -1) => {
     haptic('select');
     setDir(d);
-    setI((x) => (x + d + rounds.length) % rounds.length);
+    setI(pageStep(at, d, rounds.length));
   };
   const recap = r ? roundHref(r.id, 'coach') : null;
   // MO-13: Open recap leaves what the card shows for the review's skeleton, so its score has a hero to fly into.
@@ -61,7 +64,7 @@ export function CoachLatest({ data, covered, years }: { data: ChCoachHome['lates
               <Icon icon={ChevronLeft} size={18} />
             </button>
             <span className="ch-num" aria-live="polite">
-              {i + 1} of {rounds.length}
+              {at + 1} of {rounds.length}
             </span>
             <button data-ctl="CTL-P002-005" type="button" aria-label="Next round" onClick={() => go(1)} data-ch-press="">
               <Icon icon={ChevronRight} size={18} />
@@ -98,7 +101,7 @@ export function CoachLatest({ data, covered, years }: { data: ChCoachHome['lates
               </div>
             ) : (
               <p className="ch-hm-muted" data-ch-code={data.holesError ? 'CH-2203' : 'CH-2303'}>
-                {data.holesError ? 'Hole-by-hole scores didn’t load for this round. The total is right.' : 'Posted as a total. Hole-by-hole scores weren’t recorded for this round.'}
+                {data.holesError ? 'Hole-by-hole scores didn’t load for this round. The total is right.' : noCardNote(r)}
               </p>
             )}
             <FigureRow

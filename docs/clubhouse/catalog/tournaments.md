@@ -145,8 +145,10 @@ sync` mints its Bridge ID.
 
 | # | When | They see | How | Test |
 | --- | --- | --- | --- | --- |
-| CH-16601 | A value changes after first paint (a live score, a team total, a place) | It takes its new value in place (no rolling, D-100) and its cell is washed in `--ch-bg-selected` for 520 ms, then fades on `--ch-dur-reveal`. Never on first paint. Under reduced motion and Animations off the wash still shows; only its fade is skipped | `useChangedWash` + `.ch-tour-washable` / `.ch-tour-changed` (`styles/tournaments.css`) | tournaments/use-changed-wash.test |
+| CH-16601 | A value changes after first paint (a live score, a team total, a place) | It takes its new value in place (no rolling, D-100) and its cell is washed in `--ch-bg-selected` for 520 ms, then fades on `--ch-dur-reveal`. Never on first paint. Information, not travel: under Reduce Motion it holds and fades the same, and with Animations off it holds, then goes at once | `useChangedWash` + the layer `.ch-tour-wash` (`TourWash`, opacity only) or `.ch-tour-washable` / `.ch-tour-changed` (`styles/tournaments.css`) | tournaments/use-changed-wash.test |
 | CH-16650 | Home: a tournament arrives while the page is open (another tab or coach set it up; P-5 M9) | Its row (or the next-event card) takes the changed wash for the reveal duration, then fades; nothing moves, and never on first paint. On a fresh load the row instead carries "Set up today" | `useArrivals`, `.ch-tour-washable` | tournaments-p5.test |
+| CH-16690 | Lineup: a player is added, moved or taken out (MO-10) | The spot they took (both spots on a swap), their roster place, the alternate when that is where they went, and the "n of m set" chips take the changed wash (CH-16601) in place: at once, held 520 ms, then faded on the reveal beat; around a chip the wash is a halo just outside it. Only what changed: a full lineup's Full keys stay still. Never on first paint. The select haptic and the spoken move are unchanged | `TourWash` (`.ch-tour-wash`, `styles/tournaments.css`) in `LineupBuilder` | coach-moments-wash.test › MO-10 |
+| CH-16691 | Live round: a score changes who counts (MO-14) | Beside the score's own wash (CH-16601), every lane whose Counting chip flipped takes the same wash, and so does the team line's "n of m counting in" when its count moves. Lanes whose chip did not change stay still, a 30 s re-read washes only what really changed, and switching rounds washes nothing (the page is keyed on the round) | `useChangedWash(l.count)` and `.ch-tour-wash` in `LiveRound` | coach-moments-wash.test › MO-14 |
 
 ## 167xx Haptics
 
@@ -159,7 +161,7 @@ sync` mints its Bridge ID.
 | --- | --- | --- | --- | --- |
 | CH-16801 | A signed difference or a trust state is read | A delta says "Better by 1.4 strokes than his season average", "Worse by …" or "Level: … no clear change"; the triangle is hidden and points by better or worse, not by sign, so hue never carries the meaning alone. A trust chip says its state in words; the live dot and the check are hidden | `ui/DeltaChip.tsx`, `ui/TrustChip.tsx` | delta-chip.test, trust-chip.test |
 | CH-16850 | Home: a tournament arrives while the page is open | One polite line: "Pinehurst Invitational added to your season." | `useArrivals`, the home's status region | tournaments-p5.test |
-| CH-16880 | Enter holes: the grid by keyboard and screen reader | Each cell is named “Ava Lindqvist, hole 7, par 4”; the arrows move between cells, Enter moves down, and a whole score (2 to 9, or 10 to 15) moves on to the next hole, a 1 waits for its second digit. An invalid cell is described by its line under the grid | `HoleEntry` | tournaments-import.test › CH-16880 |
+| CH-16880 | Enter holes: the grid by keyboard and screen reader | Each cell is named “Ava Lindqvist, hole 7, par 4”; the arrows move between cells, Enter moves down (on the last row it is the cell’s own key: Next to the next hole, Done on the last cell), and a whole score (2 to 9, or 10 to 15) moves on to the next hole, a 1 waits for its second digit. An invalid cell is described by its line under the grid | `HoleEntry` | tournaments-import.test › CH-16880 |
 
 ## 169xx Network and UX
 

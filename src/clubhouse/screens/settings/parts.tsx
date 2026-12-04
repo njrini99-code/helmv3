@@ -15,6 +15,8 @@ import { CH_SLOW_SAVE_AFTER, friendlyReason, isOffline, useAction, type ActionCo
 import { isRawBrowserFailure } from '../../lib/friendly-reason';
 import { haptic } from '../../lib/haptics';
 import { useHydrationGuard } from '../../lib/use-hydration-guard';
+import { Input } from '../../ui/Input';
+import type { ChInputKind } from '../../ui/keyboard';
 import { useDelayedToast, useToast } from '../../ui/Toast';
 import type { ChProblem, ChResult } from './model';
 import { PresenceRow } from '../../ui/ListPresence';
@@ -151,6 +153,7 @@ export function Row({ label, help, htmlFor, children, dim, saved, code, stack }:
 /** A labelled text field on the form grid. */
 export function Field({
   id,
+  kind,
   label,
   help,
   error,
@@ -158,11 +161,13 @@ export function Field({
   ...input
 }: {
   id: string;
+  /** The keyboard the field opens (ui/keyboard.ts). */
+  kind: ChInputKind;
   label: string;
   help?: string;
   error?: ChProblem | null;
   span?: 1 | 2;
-} & React.InputHTMLAttributes<HTMLInputElement>) {
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'inputMode'>) {
   // Read-only until hydrated, so text typed into the server markup is never wiped (the first name lost in WebKit).
   const guard = useHydrationGuard(input.readOnly);
   return (
@@ -171,7 +176,7 @@ export function Field({
       <label htmlFor={id} className="ch-field__label">
         {label}
       </label>
-      <input id={id} className="ch-input" aria-invalid={error ? true : undefined} aria-describedby={help || error ? `${id}-h` : undefined} {...input} {...guard} />
+      <Input kind={kind} id={id} className="ch-input" aria-invalid={error ? true : undefined} aria-describedby={help || error ? `${id}-h` : undefined} {...input} {...guard} />
       {(error || help) && (
         <span id={`${id}-h`} className={'ch-field__help' + (error ? ' is-error' : '')} role={error ? 'alert' : undefined} data-ch-code={error?.code}>
           {error?.text || help}

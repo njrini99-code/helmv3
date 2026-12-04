@@ -89,10 +89,11 @@ function ProfileCard({ data, profile, writes }: { data: ChSettingsData; profile:
       <div className="ch-set-grid">
         {coach ? (
           <>
-            <Field id="set-fullname" label="Full name" autoComplete="name" value={f.draft.fullName} onChange={(e) => { const value = e.target.value; f.setDraft((d) => ({ ...d, fullName: value })); }} />
+            <Field id="set-fullname" kind="name" label="Full name" value={f.draft.fullName} onChange={(e) => { const value = e.target.value; f.setDraft((d) => ({ ...d, fullName: value })); }} />
             {/* golf_coaches.title: read with the name in Messages, Hub announcements and Team › Coaching staff (P008). */}
             <Field
               id="set-title"
+              kind="text"
               label="Title"
               placeholder="Assistant coach"
               maxLength={100}
@@ -104,8 +105,8 @@ function ProfileCard({ data, profile, writes }: { data: ChSettingsData; profile:
           </>
         ) : (
           <>
-            <Field id="set-first" label="First name" autoComplete="given-name" value={f.draft.firstName} onChange={(e) => { const value = e.target.value; f.setDraft((d) => ({ ...d, firstName: value })); }} />
-            <Field id="set-last" label="Last name" autoComplete="family-name" value={f.draft.lastName} onChange={(e) => { const value = e.target.value; f.setDraft((d) => ({ ...d, lastName: value })); }} />
+            <Field id="set-first" kind="name" label="First name" autoComplete="given-name" value={f.draft.firstName} onChange={(e) => { const value = e.target.value; f.setDraft((d) => ({ ...d, firstName: value })); }} />
+            <Field id="set-last" kind="name" label="Last name" autoComplete="family-name" value={f.draft.lastName} onChange={(e) => { const value = e.target.value; f.setDraft((d) => ({ ...d, lastName: value })); }} />
           </>
         )}
       </div>
@@ -166,11 +167,12 @@ function EmailCard({ email, writes }: { email: string | null; writes: ChSettings
       <div className="ch-set-grid">
         <Field
           id="set-newemail"
+          kind="email"
           label="New email"
-          type="email"
-          autoComplete="email"
           placeholder="name@school.edu"
           span={2}
+          // The card's Return sends the confirmation (enterSaves), so the key says so rather than "next".
+          enterKeyHint="send"
           value={next}
           error={touched ? problem : null}
           onChange={(e) => setNext(e.target.value)}
@@ -225,10 +227,11 @@ function PasswordCard({ writes, hasEmail }: { writes: ChSettingsWrites; hasEmail
       }}
     >
       <div className="ch-set-grid">
-        {/* The field a refused save's problem names says it too, as the save bar does (as Team's fields do). */}
-        <Field id="set-pw-cur" label="Current password" type="password" autoComplete="current-password" span={2} error={pwErrorAt('set-pw-cur')} value={cur} onChange={(e) => setCur(e.target.value)} />
-        <Field id="set-pw-new" label="New password" type="password" autoComplete="new-password" help="8 or more characters, with upper and lower case, a number and a symbol." error={pwErrorAt('set-pw-new')} value={next} onChange={(e) => setNext(e.target.value)} />
-        <Field id="set-pw-confirm" label="Confirm new password" type="password" autoComplete="new-password" error={pwErrorAt('set-pw-confirm')} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        {/* The field a refused save's problem names says it too, as the save bar does (as Team's fields do). The current
+            password is the first of three here, so its Return moves on (the password kind's "go" is for a sign-in's last box). */}
+        <Field id="set-pw-cur" kind="password" label="Current password" span={2} enterKeyHint="next" error={pwErrorAt('set-pw-cur')} value={cur} onChange={(e) => setCur(e.target.value)} />
+        <Field id="set-pw-new" kind="new-password" label="New password" help="8 or more characters, with upper and lower case, a number and a symbol." error={pwErrorAt('set-pw-new')} value={next} onChange={(e) => setNext(e.target.value)} />
+        <Field id="set-pw-confirm" kind="new-password" label="Confirm new password" error={pwErrorAt('set-pw-confirm')} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </div>
     </Card>
   );
@@ -332,7 +335,7 @@ function DangerCard({ writes, onDeleted }: { writes: ChSettingsWrites; onDeleted
           </>
         }
       >
-        <Field id="set-delete-type" label="Type delete to confirm" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
+        <Field id="set-delete-type" kind="text" label="Type delete to confirm" value={typed} onChange={(e) => setTyped(e.target.value)} />
       </Modal>
     </>
   );

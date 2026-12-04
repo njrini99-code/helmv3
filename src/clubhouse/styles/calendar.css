@@ -3270,11 +3270,50 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
      unlifted hatch, so time a player isn't free never reads as an event (Q-142); a row that has passed steps back by
      its ink, never by opacity (Q-152). */
   .ch-calm-agenda {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     margin: 6px 0 0;
     padding: 0;
     list-style: none;
+  }
+  /* L6 on the phone (MO-9 B): the saved event's own row takes the wash a desk cell takes, at once, then it fades on the
+     reveal beat; when that row is not in the list, the day's whole agenda takes it (Calendar.tsx washTargets). Opacity on
+     a layer behind the row only; the row's top seam stays drawn. */
+  .ch-calm-agenda > li {
+    position: relative;
+    isolation: isolate;
+  }
+  .ch-calm-agenda > li::before {
+    content: '';
+    position: absolute;
+    inset: var(--ch-hairline-w) 0 0;
+    z-index: -1;
+    border-radius: var(--ch-radius-sm);
+    background: var(--ch-bg-selected);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+  }
+  .ch-calm-agenda > li[data-ch-saved]::before {
+    opacity: 1;
+    transition: none;
+  }
+  .ch-calm-agenda::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--ch-radius-md);
+    background: var(--ch-bg-selected);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+  }
+  .ch-calm-agenda[data-ch-saved]::before {
+    opacity: 1;
+    transition: none;
   }
   .ch-calm-agenda > li + li {
     box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule-soft);
@@ -3282,7 +3321,8 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
   .ch-calm-ev {
     position: relative;
     display: grid;
-    grid-template-columns: 44px 12px minmax(0, 1fr) auto;
+    /* The time column grows with Dynamic Type (--ch-type-k), never narrower than 44px (Calendar tab scout, 2026-12-03). */
+    grid-template-columns: max(44px, calc(44 * var(--ch-type-k))) 12px minmax(0, 1fr) auto;
     gap: 8px;
     align-items: center;
     width: calc(100% + 24px);

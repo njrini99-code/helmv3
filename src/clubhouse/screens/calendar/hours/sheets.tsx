@@ -25,6 +25,7 @@ import {
   type ChHoursProblem,
   type ChHoursSettings,
 } from './rules';
+import { Input, Textarea } from '../../../ui/Input';
 
 /**
  * Launch readiness F-03: the Practice hours page's two sheets, a coach's only. Limits: the association, the team's week,
@@ -289,10 +290,10 @@ export function LimitsSheet({
         {custom && (
           <div className="ch-hrs-form__row ch-hrs-form__row--3">
             <Field id={`${ids}-day`} label="Hours a day" problem={problem} field="day">
-              <input
+              <Input
+                kind="decimal"
                 id={`${ids}-day`}
                 className="ch-input ch-num"
-                inputMode="decimal"
                 placeholder="None"
                 value={draft.day}
                 onChange={(e) => set({ day: e.target.value })}
@@ -301,10 +302,10 @@ export function LimitsSheet({
               />
             </Field>
             <Field id={`${ids}-week`} label="Hours a week" problem={problem} field="week">
-              <input
+              <Input
+                kind="decimal"
                 id={`${ids}-week`}
                 className="ch-input ch-num"
-                inputMode="decimal"
                 placeholder="None"
                 value={draft.week}
                 onChange={(e) => set({ week: e.target.value })}
@@ -325,10 +326,10 @@ export function LimitsSheet({
           problem={problem}
           field="untimed"
         >
-          <input
+          <Input
+            kind="decimal"
             id={`${ids}-unt`}
             className="ch-input ch-num"
-            inputMode="decimal"
             placeholder="None"
             value={draft.untimed}
             onChange={(e) => set({ untimed: e.target.value })}
@@ -441,10 +442,10 @@ export function AdjustSheet({ line, onClose, teamId, onSaved }: { line: ChHoursL
         />
         {draft.mode === 'hours' && (
           <Field id={`${ids}-h`} label={span ? 'Hours for each player, each day it runs' : 'Hours for each player on it'} problem={problem} field="hours">
-            <input
+            <Input
+              kind="decimal"
               id={`${ids}-h`}
               className="ch-input ch-num"
-              inputMode="decimal"
               value={draft.hours}
               onChange={(e) => set({ hours: e.target.value })}
               aria-invalid={problem?.field === 'hours' || undefined}
@@ -454,7 +455,8 @@ export function AdjustSheet({ line, onClose, teamId, onSaved }: { line: ChHoursL
         )}
         {draft.mode !== 'draft' && (
           <Field id={`${ids}-n`} label="Note" help="Optional. Your players see it beside the event." problem={problem} field="note">
-            <textarea
+            <Textarea
+              kind="notes"
               id={`${ids}-n`}
               className="ch-textarea"
               rows={2}

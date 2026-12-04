@@ -171,6 +171,8 @@ describe('Clubhouse motion durations (D-64 as built)', () => {
       expect(doc).toMatch(/closes in 110\s*ms/);
       expect(doc).toMatch(/280\s*ms on the iOS curve/);
       expect(doc).toMatch(/once per new value since the last view/);
+      // MO-3 (owner pick, 2026-12-03): the Rounds season figures are named figures and roll after the new round rises.
+      expect(doc).toMatch(/season figures (?:on Rounds|roll once)/);
       expect(doc).toMatch(/2 to\s+3 times \(110\s*ms up, 280\s*ms down/);
       expect(doc).toMatch(/one chip with no\s+layout shift and no second haptic/);
       expect(doc).toMatch(/once per app launch/);

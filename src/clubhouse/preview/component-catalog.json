@@ -5675,6 +5675,18 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/home/UpNextAccept.tsx",
+      "group": "screens",
+      "exports": [
+        "AcceptEvent"
+      ],
+      "styles": [
+        "src/clubhouse/styles/home.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/home/Week.tsx",
       "group": "screens",
       "exports": [
@@ -7063,22 +7075,8 @@
         "PhoneThread"
       ],
       "styles": [
-        "src/clubhouse/styles/base.css",
-        "src/clubhouse/styles/calendar.css",
-        "src/clubhouse/styles/class-awareness.css",
-        "src/clubhouse/styles/goals.css",
-        "src/clubhouse/styles/home.css",
-        "src/clubhouse/styles/hub.css",
-        "src/clubhouse/styles/messages-details.css",
-        "src/clubhouse/styles/messages-inbox.css",
-        "src/clubhouse/styles/messages-overlays.css",
         "src/clubhouse/styles/messages-thread.css",
-        "src/clubhouse/styles/messages.css",
-        "src/clubhouse/styles/qualifiers.css",
-        "src/clubhouse/styles/stats-redesign.css",
-        "src/clubhouse/styles/stats.css",
-        "src/clubhouse/styles/tournaments-desk.css",
-        "src/clubhouse/styles/ui.css"
+        "src/clubhouse/styles/messages.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -7148,7 +7146,9 @@
         "src/clubhouse/styles/messages-inbox.css",
         "src/clubhouse/styles/messages-thread.css",
         "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/qualifiers.css",
+        "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
         "src/clubhouse/styles/tournaments-desk.css",
@@ -8264,6 +8264,7 @@
       "file": "src/clubhouse/screens/qualifiers/RankChip.tsx",
       "group": "screens",
       "exports": [
+        "CrossWash",
         "RankChip"
       ],
       "styles": [
@@ -9393,8 +9394,11 @@
         "src/clubhouse/styles/messages-details.css",
         "src/clubhouse/styles/messages-inbox.css",
         "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/qualifiers.css",
         "src/clubhouse/styles/rounds.css",
+        "src/clubhouse/styles/settings.css",
+        "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
         "src/clubhouse/styles/tournaments-desk.css",
@@ -9603,6 +9607,7 @@
       "exports": [
         "POSTED_INK_DELAY_MS",
         "POSTED_OPEN_MS",
+        "REVIEW_STUCK_MS",
         "RecoveryHost",
         "RoundRuntime",
         "SUBMIT_SLOW_MS"
@@ -9667,6 +9672,7 @@
         "TYPE_LABEL",
         "TeeSwatch",
         "TypePill",
+        "UNF_ARRIVE_DELAY_MS",
         "UnfinishedCard"
       ],
       "styles": [
@@ -10139,6 +10145,7 @@
       "styles": [
         "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/rounds-track.css",
+        "src/clubhouse/styles/rounds.css",
         "src/clubhouse/styles/ui.css"
       ],
       "examples": [],
@@ -10601,6 +10608,8 @@
       "file": "src/clubhouse/screens/settings/phone/SettingsPhone.tsx",
       "group": "screens",
       "exports": [
+        "SETTINGS_DIM",
+        "SETTINGS_PUSH",
         "SettingsPhone"
       ],
       "styles": [
@@ -12087,6 +12096,7 @@
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
         "src/clubhouse/styles/tournaments-desk.css",
+        "src/clubhouse/styles/tournaments-lineup.css",
         "src/clubhouse/styles/tournaments-live.css",
         "src/clubhouse/styles/tournaments.css",
         "src/clubhouse/styles/ui.css"
@@ -12201,6 +12211,19 @@
         "TourNotice"
       ],
       "styles": [
+        "src/clubhouse/styles/tournaments.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
+      "file": "src/clubhouse/screens/tournaments/TourWash.tsx",
+      "group": "screens",
+      "exports": [
+        "TourWash"
+      ],
+      "styles": [
+        "src/clubhouse/styles/tournaments-lineup.css",
         "src/clubhouse/styles/tournaments.css"
       ],
       "examples": [],
@@ -12851,6 +12874,7 @@
         "src/clubhouse/styles/stat-terms.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tokens.css",
         "src/clubhouse/styles/tournaments-desk.css",
         "src/clubhouse/styles/tournaments-home.css",
         "src/clubhouse/styles/ui.css"
@@ -12931,6 +12955,8 @@
         "OfflineBanner"
       ],
       "styles": [
+        "src/clubhouse/styles/base.css",
+        "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/shell.css"
       ],
       "examples": [],
@@ -12973,6 +12999,7 @@
         "src/clubhouse/styles/stat-terms.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tokens.css",
         "src/clubhouse/styles/tournaments-home.css",
         "src/clubhouse/styles/ui.css"
       ],
@@ -13006,6 +13033,7 @@
         "src/clubhouse/styles/stat-terms.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tokens.css",
         "src/clubhouse/styles/tournaments-home.css",
         "src/clubhouse/styles/ui.css"
       ],
@@ -13043,7 +13071,8 @@
       ],
       "styles": [
         "src/clubhouse/styles/base.css",
-        "src/clubhouse/styles/shell.css"
+        "src/clubhouse/styles/shell.css",
+        "src/clubhouse/styles/tokens.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -13122,6 +13151,7 @@
         "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tokens.css",
         "src/clubhouse/styles/tournaments-desk.css",
         "src/clubhouse/styles/ui.css"
       ],
@@ -13200,6 +13230,7 @@
         "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tokens.css",
         "src/clubhouse/styles/tournaments-desk.css",
         "src/clubhouse/styles/ui.css"
       ],
@@ -13285,6 +13316,7 @@
         "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tokens.css",
         "src/clubhouse/styles/tournaments-home.css",
         "src/clubhouse/styles/tournaments-import.css",
         "src/clubhouse/styles/tournaments-lineup.css",
@@ -13424,7 +13456,8 @@
         "src/clubhouse/styles/rounds-track.css",
         "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stats-redesign.css",
-        "src/clubhouse/styles/stats.css"
+        "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tokens.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -13596,6 +13629,7 @@
         "src/clubhouse/styles/stat-terms.css",
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
+        "src/clubhouse/styles/tokens.css",
         "src/clubhouse/styles/tournaments-home.css",
         "src/clubhouse/styles/ui.css"
       ],
@@ -13972,6 +14006,7 @@
         "src/clubhouse/styles/base.css",
         "src/clubhouse/styles/calendar.css",
         "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/goals.css",
         "src/clubhouse/styles/home.css",
         "src/clubhouse/styles/hub.css",
@@ -14179,6 +14214,19 @@
       "styles": [],
       "examples": [
         "Icon"
+      ],
+      "fixture": "Shared gallery example"
+    },
+    {
+      "file": "src/clubhouse/ui/Input.tsx",
+      "group": "ui",
+      "exports": [
+        "Input",
+        "Textarea"
+      ],
+      "styles": [],
+      "examples": [
+        "Input"
       ],
       "fixture": "Shared gallery example"
     },
@@ -14483,12 +14531,14 @@
         "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/home.css",
         "src/clubhouse/styles/messages-overlays.css",
+        "src/clubhouse/styles/messages.css",
         "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/qualifiers.css",
         "src/clubhouse/styles/quick-chat.css",
         "src/clubhouse/styles/roster.css",
         "src/clubhouse/styles/rounds-setup.css",
         "src/clubhouse/styles/rounds-track.css",
+        "src/clubhouse/styles/settings.css",
         "src/clubhouse/styles/shell.css",
         "src/clubhouse/styles/stat-terms.css",
         "src/clubhouse/styles/stats-redesign.css",
@@ -14516,7 +14566,8 @@
         "src/clubhouse/styles/rounds-setup.css",
         "src/clubhouse/styles/rounds-track.css",
         "src/clubhouse/styles/shell.css",
-        "src/clubhouse/styles/stats-redesign.css"
+        "src/clubhouse/styles/stats-redesign.css",
+        "src/clubhouse/styles/tokens.css"
       ],
       "examples": [
         "PhoneBar",
@@ -15010,7 +15061,9 @@
       "styles": [
         "src/clubhouse/styles/calendar.css",
         "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/home.css",
         "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/recruiting.css",
         "src/clubhouse/styles/rounds-track.css",
         "src/clubhouse/styles/ui.css"
@@ -20034,6 +20087,8 @@
         "ch-hm",
         "ch-hm--coach",
         "ch-hm--player",
+        "ch-hm-accept",
+        "ch-hm-accept__row",
         "ch-hm-bell",
         "ch-hm-body",
         "ch-hm-card",
@@ -20095,6 +20150,7 @@
         "ch-hm-next",
         "ch-hm-next__f",
         "ch-hm-next__k",
+        "ch-hm-next__open",
         "ch-hm-next__rsvp",
         "ch-hm-next__type",
         "ch-hm-next__when",
@@ -20236,6 +20292,9 @@
         "ch-sheet",
         "ch-skel",
         "ch-span",
+        "ch-swap",
+        "ch-swap__body",
+        "ch-swap__item",
         "ch-was",
         "ch-well-soft",
         "ch-wks__d"
@@ -20375,6 +20434,7 @@
         "ch-hrs-tools__act",
         "ch-hrs-tr",
         "ch-hrs-tr--head",
+        "ch-hrs-wash",
         "ch-hrs-who",
         "ch-hrs-who__n",
         "ch-hrs-who__t",
@@ -21369,6 +21429,7 @@
         "ch-swap__item",
         "ch-switch",
         "ch-toast",
+        "ch-toast--error",
         "ch-toast__close",
         "ch-toast__icon",
         "ch-toasts"
@@ -22468,6 +22529,7 @@
         "ch-prc-run__now",
         "ch-prc-run__over",
         "ch-prc-run__rest",
+        "ch-prc-run__swap",
         "ch-prc-run__then",
         "ch-prc-run__what",
         "ch-prc-save",
@@ -22553,6 +22615,8 @@
         "ch-seg--block",
         "ch-seg__b",
         "ch-sr-only",
+        "ch-swap__body",
+        "ch-swap__item",
         "ch-switch"
       ],
       "tokens": [
@@ -22657,6 +22721,7 @@
         "ch-qf-card",
         "ch-qf-card__h",
         "ch-qf-col",
+        "ch-qf-crosswash",
         "ch-qf-cta",
         "ch-qf-dash",
         "ch-qf-dots",
@@ -24065,10 +24130,12 @@
         "ch-rt-slot",
         "ch-rt-strip",
         "ch-rt-strip__h",
+        "ch-rt-strip__plate",
         "ch-rt-strip__tot",
         "ch-rt-sub",
         "ch-rt-subm",
         "ch-rt-subm__bad",
+        "ch-rt-subm__fig",
         "ch-rt-subm__ink",
         "ch-rt-subm__m",
         "ch-rt-subm__ok",
@@ -24120,6 +24187,16 @@
           "name": "--ch-rm-animation",
           "value": "var(--ch-dur-base)",
           "scope": ".ch-rt-slot[data-turn] .ch-rt-face:not([inert])::after"
+        },
+        {
+          "name": "--ch-arrive-t",
+          "value": "scale(0.84)",
+          "scope": "@media (prefers-reduced-motion: no-preference) → .ch-rt-subm__ok[data-draw]"
+        },
+        {
+          "name": "--ch-arrive-t",
+          "value": "translateY(4px)",
+          "scope": "@media (prefers-reduced-motion: no-preference) → .ch-rt-subm__fig"
         },
         {
           "name": "--ch-rtcv-peek",
@@ -24268,6 +24345,8 @@
         "ch-rd-more",
         "ch-rd-more__discard",
         "ch-rd-more__go",
+        "ch-rd-more__row",
+        "ch-rd-more__swipe",
         "ch-rd-pill",
         "ch-rd-putts",
         "ch-rd-range",
@@ -24328,11 +24407,13 @@
         "ch-rd-tools",
         "ch-rd-unf",
         "ch-rd-unf__acts",
+        "ch-rd-unf__body",
         "ch-rd-unf__c",
         "ch-rd-unf__cta",
         "ch-rd-unf__discard",
         "ch-rd-unf__f",
         "ch-rd-unf__k",
+        "ch-rd-unf__layer",
         "ch-rd-unf__m",
         "ch-rd-unf__t",
         "ch-rd-unf__top",
@@ -24826,6 +24907,7 @@
         "ch-setm-code",
         "ch-setm-code__v",
         "ch-setm-coin",
+        "ch-setm-dim",
         "ch-setm-field__h",
         "ch-setm-field__i",
         "ch-setm-field__l",
@@ -26883,7 +26965,13 @@
       "file": "src/clubhouse/styles/tokens.css",
       "classes": [
         "ch-au",
-        "ch-ox"
+        "ch-dock",
+        "ch-nav",
+        "ch-ox",
+        "ch-pbar",
+        "ch-sidebar",
+        "ch-strip",
+        "ch-topbar"
       ],
       "tokens": [
         {
@@ -27802,6 +27890,16 @@
           "scope": "[data-ui='clubhouse']"
         },
         {
+          "name": "--ch-ring-hero-mint-inset",
+          "value": "inset 0 0 0 2px var(--ch-hero-mint)",
+          "scope": "[data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-ring-hero-mint",
+          "value": "0 0 0 2px var(--ch-hero-mint)",
+          "scope": "[data-ui='clubhouse']"
+        },
+        {
           "name": "--ch-ev-sheen",
           "value": "inset 0 1px 0 rgb(255 255 255 / 0.08)",
           "scope": "[data-ui='clubhouse']"
@@ -27969,6 +28067,11 @@
         {
           "name": "--ch-type-k",
           "value": "calc(var(--ch-type-scale, 1) * 1rem / 16)",
+          "scope": "[data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-k-read",
+          "value": "calc(var(--ch-type-scale-read, var(--ch-type-scale, 1)) * 1rem / 16)",
           "scope": "[data-ui='clubhouse']"
         },
         {
@@ -28288,27 +28391,27 @@
         },
         {
           "name": "--ch-type-headline",
-          "value": "600 calc(16 * var(--ch-type-k))/calc(22 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "600 calc(16 * var(--ch-type-k-read))/calc(22 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "[data-ui='clubhouse']"
         },
         {
           "name": "--ch-type-body",
-          "value": "400 calc(15 * var(--ch-type-k))/calc(22 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "400 calc(15 * var(--ch-type-k-read))/calc(22 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "[data-ui='clubhouse']"
         },
         {
           "name": "--ch-type-callout",
-          "value": "500 calc(14 * var(--ch-type-k))/calc(20 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "500 calc(14 * var(--ch-type-k-read))/calc(20 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "[data-ui='clubhouse']"
         },
         {
           "name": "--ch-type-footnote",
-          "value": "500 calc(13 * var(--ch-type-k))/calc(18 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "500 calc(13 * var(--ch-type-k-read))/calc(18 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "[data-ui='clubhouse']"
         },
         {
           "name": "--ch-type-caption",
-          "value": "500 calc(12 * var(--ch-type-k))/calc(16 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "500 calc(12 * var(--ch-type-k-read))/calc(16 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "[data-ui='clubhouse']"
         },
         {
@@ -31753,17 +31856,17 @@
         },
         {
           "name": "--ch-type-headline",
-          "value": "600 calc(17 * var(--ch-type-k))/calc(22 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "600 calc(17 * var(--ch-type-k-read))/calc(22 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → [data-ui='clubhouse']"
         },
         {
           "name": "--ch-type-body",
-          "value": "400 calc(17 * var(--ch-type-k))/calc(24 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "400 calc(17 * var(--ch-type-k-read))/calc(24 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → [data-ui='clubhouse']"
         },
         {
           "name": "--ch-type-callout",
-          "value": "500 calc(15 * var(--ch-type-k))/calc(20 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "500 calc(15 * var(--ch-type-k-read))/calc(20 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → [data-ui='clubhouse']"
         },
         {
@@ -32153,22 +32256,22 @@
         },
         {
           "name": "--ch-type-footnote",
-          "value": "560 calc(13 * var(--ch-type-k))/calc(18 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "560 calc(13 * var(--ch-type-k-read))/calc(18 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "@media (max-resolution: 1.5dppx) → [data-ui='clubhouse']"
         },
         {
           "name": "--ch-type-caption",
-          "value": "560 calc(13 * var(--ch-type-k))/calc(17 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "560 calc(13 * var(--ch-type-k-read))/calc(17 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "@media (max-resolution: 1.5dppx) → [data-ui='clubhouse']"
         },
         {
           "name": "--ch-type-callout",
-          "value": "560 calc(14 * var(--ch-type-k))/calc(20 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "560 calc(14 * var(--ch-type-k-read))/calc(20 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "@media (max-resolution: 1.5dppx) → [data-ui='clubhouse']"
         },
         {
           "name": "--ch-type-body",
-          "value": "450 calc(15 * var(--ch-type-k))/calc(22 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "450 calc(15 * var(--ch-type-k-read))/calc(22 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "@media (max-resolution: 1.5dppx) → [data-ui='clubhouse']"
         },
         {
@@ -32193,13 +32296,328 @@
         },
         {
           "name": "--ch-type-body",
-          "value": "450 calc(17 * var(--ch-type-k))/calc(24 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "450 calc(17 * var(--ch-type-k-read))/calc(24 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "@media (max-resolution: 1.5dppx) and (max-width: 820px), (max-resolution: 1.5dppx) and (max-height: 500px) and (pointer: coarse) → [data-ui='clubhouse']"
         },
         {
           "name": "--ch-type-callout",
-          "value": "560 calc(15 * var(--ch-type-k))/calc(20 * var(--ch-type-k)) var(--ch-font-sans)",
+          "value": "560 calc(15 * var(--ch-type-k-read))/calc(20 * var(--ch-type-k-read)) var(--ch-font-sans)",
           "scope": "@media (max-resolution: 1.5dppx) and (max-width: 820px), (max-resolution: 1.5dppx) and (max-height: 500px) and (pointer: coarse) → [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-headline",
+          "value": "600 calc(16 * var(--ch-type-k))/calc(22 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "[data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-body",
+          "value": "400 calc(15 * var(--ch-type-k))/calc(22 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "[data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-callout",
+          "value": "500 calc(14 * var(--ch-type-k))/calc(20 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "[data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-footnote",
+          "value": "500 calc(13 * var(--ch-type-k))/calc(18 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "[data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-caption",
+          "value": "500 calc(12 * var(--ch-type-k))/calc(16 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "[data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-headline",
+          "value": "600 calc(17 * var(--ch-type-k))/calc(22 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → [data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-body",
+          "value": "400 calc(17 * var(--ch-type-k))/calc(24 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → [data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-callout",
+          "value": "500 calc(15 * var(--ch-type-k))/calc(20 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → [data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-footnote",
+          "value": "500 calc(13 * var(--ch-type-k))/calc(18 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → [data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-caption",
+          "value": "500 calc(12 * var(--ch-type-k))/calc(16 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → [data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-11",
+          "value": "600 calc(11 * var(--ch-type-k))/calc(13 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-11-medium",
+          "value": "600 calc(11 * var(--ch-type-k))/calc(13 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-11-strong",
+          "value": "700 calc(11 * var(--ch-type-k))/calc(13 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-12",
+          "value": "600 calc(12 * var(--ch-type-k))/calc(16 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-12-medium",
+          "value": "600 calc(12 * var(--ch-type-k))/calc(16 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-12-strong",
+          "value": "700 calc(12 * var(--ch-type-k))/calc(16 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-13",
+          "value": "600 calc(13 * var(--ch-type-k))/calc(18 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-13-medium",
+          "value": "600 calc(13 * var(--ch-type-k))/calc(18 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-13-strong",
+          "value": "700 calc(13 * var(--ch-type-k))/calc(18 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-14",
+          "value": "600 calc(14 * var(--ch-type-k))/calc(19 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-14-medium",
+          "value": "600 calc(14 * var(--ch-type-k))/calc(19 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-14-strong",
+          "value": "700 calc(14 * var(--ch-type-k))/calc(19 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-15",
+          "value": "600 calc(15 * var(--ch-type-k))/calc(20 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-15-medium",
+          "value": "600 calc(15 * var(--ch-type-k))/calc(20 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-15-strong",
+          "value": "700 calc(15 * var(--ch-type-k))/calc(20 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-16",
+          "value": "600 calc(16 * var(--ch-type-k))/calc(21 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-16-medium",
+          "value": "600 calc(16 * var(--ch-type-k))/calc(21 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-16-strong",
+          "value": "700 calc(16 * var(--ch-type-k))/calc(21 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-17",
+          "value": "600 calc(17 * var(--ch-type-k))/calc(22 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-17-medium",
+          "value": "600 calc(17 * var(--ch-type-k))/calc(22 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-17-strong",
+          "value": "700 calc(17 * var(--ch-type-k))/calc(22 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-20",
+          "value": "600 calc(20 * var(--ch-type-k))/calc(25 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-20-medium",
+          "value": "600 calc(20 * var(--ch-type-k))/calc(25 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-20-strong",
+          "value": "700 calc(20 * var(--ch-type-k))/calc(25 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-22",
+          "value": "600 calc(22 * var(--ch-type-k))/calc(28 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-22-medium",
+          "value": "600 calc(22 * var(--ch-type-k))/calc(28 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-22-strong",
+          "value": "700 calc(22 * var(--ch-type-k))/calc(28 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-28",
+          "value": "600 calc(28 * var(--ch-type-k))/calc(34 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-28-medium",
+          "value": "600 calc(28 * var(--ch-type-k))/calc(34 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-28-strong",
+          "value": "700 calc(28 * var(--ch-type-k))/calc(34 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-34",
+          "value": "600 calc(34 * var(--ch-type-k))/calc(41 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-34-medium",
+          "value": "600 calc(34 * var(--ch-type-k))/calc(41 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-34-strong",
+          "value": "700 calc(34 * var(--ch-type-k))/calc(41 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-large-title",
+          "value": "700 calc(34 * var(--ch-type-k))/calc(41 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-title",
+          "value": "700 calc(22 * var(--ch-type-k))/calc(28 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-headline",
+          "value": "700 calc(17 * var(--ch-type-k-read))/calc(22 * var(--ch-type-k-read)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-body",
+          "value": "600 calc(17 * var(--ch-type-k-read))/calc(24 * var(--ch-type-k-read)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-callout",
+          "value": "600 calc(15 * var(--ch-type-k-read))/calc(20 * var(--ch-type-k-read)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-footnote",
+          "value": "600 calc(13 * var(--ch-type-k-read))/calc(18 * var(--ch-type-k-read)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-caption",
+          "value": "600 calc(12 * var(--ch-type-k-read))/calc(16 * var(--ch-type-k-read)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-subhead",
+          "value": "600 calc(15 * var(--ch-type-k))/calc(20 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-detail",
+          "value": "600 calc(14 * var(--ch-type-k))/calc(20 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-msg-bubble",
+          "value": "600 calc(16 * var(--ch-type-k))/1.32 var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-msg-bubble-desk",
+          "value": "600 calc(15 * var(--ch-type-k))/1.32 var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-msg-emoji",
+          "value": "600 calc(40 * var(--ch-type-k))/1.1 var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-fw-400",
+          "value": "600",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-fw-500",
+          "value": "600",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-fw-600",
+          "value": "700",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-type-headline",
+          "value": "700 calc(17 * var(--ch-type-k))/calc(22 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-body",
+          "value": "600 calc(17 * var(--ch-type-k))/calc(24 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-callout",
+          "value": "600 calc(15 * var(--ch-type-k))/calc(20 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-footnote",
+          "value": "600 calc(13 * var(--ch-type-k))/calc(18 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
+        },
+        {
+          "name": "--ch-type-caption",
+          "value": "600 calc(12 * var(--ch-type-k))/calc(16 * var(--ch-type-k)) var(--ch-font-sans)",
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → :root[data-bold-text] [data-ui='clubhouse'] :is(.ch-pbar, .ch-topbar, .ch-dock, .ch-strip, .ch-sidebar, .ch-nav)"
         }
       ]
     },
@@ -32573,7 +32991,8 @@
         "ch-tour-lu-slot__n",
         "ch-tour-lu-slot__who",
         "ch-tour-lu-slots",
-        "ch-tour-lu-strip"
+        "ch-tour-lu-strip",
+        "ch-tour-wash"
       ],
       "tokens": [
         {
@@ -32766,6 +33185,8 @@
         "ch-tour-ph",
         "ch-tour-under",
         "ch-tour-views",
+        "ch-tour-wash",
+        "ch-tour-wash--chip",
         "ch-tour-washable"
       ],
       "tokens": []

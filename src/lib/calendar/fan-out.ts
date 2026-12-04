@@ -3,6 +3,8 @@ import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 import { resolveTeamTimeZone } from './availability';
 import { formatNoticeWhen } from './timezone';
+import { activeRosterPlayerIds, onRoster } from './active-roster';
+import { writeEventInvitationNotices } from './rsvp';
 
 /**
  * The post-response notification fan-outs a calendar write starts in `after()`, extracted from createGolfEvent and
@@ -26,6 +28,11 @@ export interface EventInvitationFanOut {
   inAppTitle?: string;
   /** In-app message; the create path's own is `<date> at <location>`. */
   inAppMessage?: string;
+  /**
+   * The caller already wrote the Bell rows through `writeEventInvitationNotices` (a tournament made from the calendar,
+   * which may refresh R1's row): the fan-out sends email and push only, so one writer owns the row (calendar audit F19).
+   */
+  bellWritten?: boolean;
 }
 
 /** Notify a new event's invited players: in-app, email and push (createGolfEvent's fan-out, unchanged). */
@@ -79,23 +86,20 @@ export async function fanOutEventInvitation(p: EventInvitationFanOut): Promise<v
       .filter((id): id is string => Boolean(id));
     if (userIds.length === 0) return;
 
-    // 1. In-app notifications (golf_calendar_notifications)
+    // 1. In-app notifications (golf_calendar_notifications), through the one writer of an invitation's Bell row
+    // (calendar audit F19). It links to the event itself, as the other writers' rows did.
     const inAppPromise = (async () => {
-      const notifications = userIds.map((uid) => ({
-        user_id: uid,
-        event_id: p.eventId,
-        notification_type: 'event_invitation',
+      if (p.bellWritten) return;
+      const { error: notifError } = await writeEventInvitationNotices({
+        eventId: p.eventId,
+        userIds,
         title: p.inAppTitle ?? `New event: ${p.title}`,
         message: p.inAppMessage ?? `${p.dateLabel}${p.location ? ` at ${p.location}` : ''}`,
-        action_url: `/golf/dashboard/calendar`,
-      }));
-      const { error: notifError } = await adminClient.from('golf_calendar_notifications')
-        .upsert(notifications, { onConflict: 'event_id,user_id,notification_type', ignoreDuplicates: true });
+      });
       if (notifError) {
-        await logServerError(`createGolfEvent notification insert failed: ${notifError.message}`, {
+        await logServerError(`createGolfEvent notification insert failed: ${notifError}`, {
           action: 'createGolfEvent.insertNotifications',
           featureArea: 'events',
-          extra: { errorCode: notifError.code },
         });
       }
     })();
@@ -191,7 +195,7 @@ export async function fanOutEventCancelled(p: EventCancelledFanOut): Promise<voi
     const adminClient = createAdminClient();
     const { data: attendances, error: attendancesError } = await adminClient
       .from('golf_event_attendance')
-      .select('notified_at, player:golf_players(user_id)')
+      .select('notified_at, player_id, player:golf_players(user_id)')
       .eq('event_id', eventId);
 
     if (attendancesError) throw attendancesError;
@@ -203,7 +207,10 @@ export async function fanOutEventCancelled(p: EventCancelledFanOut): Promise<voi
     if (evError) throw evError;
     const invitedList = (attendances ?? []).some((row) => (row as { notified_at: string | null }).notified_at != null);
     const inviteesOnly = (evRow as { event_type?: string } | null)?.event_type === 'meeting' || invitedList;
-    const attendanceUserIds = (attendances ?? [])
+    // Only players still on the active roster: an attendance row outlives the player's place on the team (calendar
+    // audit F6). A failed roster read keeps every invitee rather than telling no one.
+    const roster = await activeRosterPlayerIds(adminClient, p.teamId);
+    const attendanceUserIds = onRoster((attendances ?? []) as Array<{ player_id?: string | null }>, roster)
       .map((row) => {
         const playerRef = (row as { player: { user_id: string | null } | Array<{ user_id: string | null }> | null }).player;
         const playerRow = Array.isArray(playerRef) ? playerRef[0] ?? null : playerRef;

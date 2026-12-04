@@ -2303,6 +2303,11 @@ main.ch-prc-planpage > .ch-backlink {
   gap: var(--ch-space-1);
   min-width: 0;
 }
+/* MO-8: the block's name and times swap together inside Now (ui/Swap); inside the frame they keep the panel's spacing. */
+.ch-prc-run__swap > .ch-swap__item > .ch-swap__body {
+  display: grid;
+  gap: var(--ch-space-1);
+}
 .ch-prc-run__what p,
 .ch-prc-run__over p {
   margin: 0;

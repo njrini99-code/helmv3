@@ -133,7 +133,8 @@ Route: <route>   Surface tag: `<screen>` (Sentry `surface=<screen>.<section>`)
 - [ ] Earned motion only on a real change after mount (`lib/changed-value.ts`),
   never on first paint: a named hero figure rolls its changed digits
   (`ui/DigitRoll.tsx`, transform only, 280 ms on the iOS curve, never while
-  scrubbing, the final value in the text); a named goal ring fills over 360 ms
+  scrubbing, the final value in the text; the Rounds season figures roll once
+  per new value since the last view, after the new counted round rises); a named goal ring fills over 360 ms
   once per new value since the last view; a new live event pulses its dot 2 to
   3 times (110 ms up, 280 ms down) and rests; a record shows one chip with no
   layout shift and no second haptic; a best read from a window of rounds says

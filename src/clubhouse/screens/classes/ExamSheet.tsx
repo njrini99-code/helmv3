@@ -8,6 +8,7 @@ import { Modal } from '../../ui/Modal';
 import { TimeField } from '../../ui/TimeField';
 import { defaultExamLabel, examComplete, validateExam, type ExamValues } from './exam-form';
 import '../../styles/class-awareness.css';
+import { Input } from '../../ui/Input';
 
 /**
  * P-10 class awareness: "Add an exam". A one-off block for a class: a date inside the confirmed term (or its exam
@@ -92,7 +93,7 @@ export function ExamSheet({
           <label htmlFor={`${id}-label`} className="ch-field__label">
             Name
           </label>
-          <input id={`${id}-label`} className="ch-input" value={v.label} maxLength={60} autoComplete="off" onChange={(e) => {
+          <Input kind="text" enterKeyHint="done" id={`${id}-label`} className="ch-input" value={v.label} maxLength={60} onChange={(e) => {
               const label = e.target.value;
               setV((x) => ({ ...x, label }));
             }} />

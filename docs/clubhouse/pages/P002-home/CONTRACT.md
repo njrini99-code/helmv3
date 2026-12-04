@@ -114,10 +114,13 @@ by itself after first paint, so there is no skeleton per section. v2 timing
 
 Status: DEFINED
 
-Home does not poll, has no realtime and no pull to refresh: the page is
-`force-dynamic`, so a new visit reads afresh (going back or forward may show
-Next's client cache; not tested). What moves on its own is the clock (20301):
-the phone's Up next line (In 50 min, Happening now) is recomputed every minute,
+Home does not poll and has no realtime: the page is `force-dynamic`, so a new
+visit reads afresh (going back or forward may show Next's client cache; not
+tested). In the iPhone app (and added to the home screen) the shell's pull to
+refresh reads it again, as on every phone page (P001 10705 and 11622, CH-1909,
+owner-approved 2026-10-08); Mobile Safari keeps its own pull. Home adds no pull
+of its own. What moves on its own is the clock (20301):
+the phone's Up next line (In 50 min, In 2 h, Happening now) is recomputed every minute,
 and the player's countdown every second, from the device's clock. The phone's
 Today marks (Now, past, and for a player Next) follow the same clock; the
 player's are tested (`player-home-phone.test`), the coach's are read from the
@@ -128,7 +131,12 @@ team-local date with the team-local date now, both on the team's clock
 itself again (`router.refresh`) when the team-local date turns: at the team's
 next midnight, and when the page comes back into view (visibilitychange, focus,
 pageshow), at most three times for one new day if the server still answers with
-the old one (`useHomeDayRollover`, home-day-rollover.test).
+the old one (`useHomeDayRollover`, home-day-rollover.test). An event with no
+end saved is Happening now for an hour from its start, as Calendar draws it; one
+that has ended while the page stayed open reads as when it was ("Today · 3:30
+PM"), never a countdown; a countdown on the hour reads "In 2 h", never "2 h 0
+min" (`whenLabel`, when-label-ends.test). A re-read that brings fewer latest
+rounds keeps the round pager and its "N of M" in range.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -142,7 +150,9 @@ First-run states and section empties. Home has no filter or search, so there is
 no filtered empty. A failed read is never drawn as empty: it is a notice with
 Try again (category 06), and the first-run page is refused while any section
 failed. Both roles: nothing on the calendar today (20401), no rounds this season
-(20402), and the newest round posted as a total (20403). Coach Home: no players
+(20402), and the newest round posted as a total (20403; when only some of its
+18 holes were scored hole by hole, the line says how many, "recorded for 9 of
+18 holes", rather than that none were). Coach Home: no players
 (20404), players but no 18-hole rounds (20405), a player with fewer than three
 rounds reads Early read (20406), nothing ahead on the phone, with quick adds
 (20409), nothing left this week but an event or trip after it, named in Up next

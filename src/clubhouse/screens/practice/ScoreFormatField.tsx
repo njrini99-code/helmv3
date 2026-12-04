@@ -11,6 +11,7 @@ import { Segmented } from '../../ui/Segmented';
 import { useToast } from '../../ui/Toast';
 import { PracticeSheet } from './PracticeSheet';
 import '../../styles/practice-scores.css';
+import { Input } from '../../ui/Input';
 
 /** The draft a coach edits: the type, attempts as typed, and the best note. */
 export interface ScoreFormatDraft {
@@ -54,7 +55,7 @@ export function ScoreFormatField({ value, onChange }: { value: ScoreFormatDraft;
           <label className="ch-field__label" htmlFor="ch-prc-sf-n">
             Out of
           </label>
-          <input id="ch-prc-sf-n" className="ch-input ch-num" type="number" inputMode="numeric" min={1} max={MAX_ATTEMPTS} value={value.attempts} onChange={(e) => onChange({ ...value, attempts: e.target.value })} />
+          <Input kind="numeric" id="ch-prc-sf-n" className="ch-input ch-num" min={1} max={MAX_ATTEMPTS} value={value.attempts} onChange={(e) => onChange({ ...value, attempts: e.target.value })} />
         </div>
       )}
       {value.type !== 'none' && (
@@ -62,7 +63,7 @@ export function ScoreFormatField({ value, onChange }: { value: ScoreFormatDraft;
           <label className="ch-field__label" htmlFor="ch-prc-sf-b">
             Best (optional)
           </label>
-          <input id="ch-prc-sf-b" className="ch-input" maxLength={BEST_MAX} placeholder="Team best 9 of 10" value={value.best} onChange={(e) => onChange({ ...value, best: e.target.value })} />
+          <Input kind="text" id="ch-prc-sf-b" className="ch-input" maxLength={BEST_MAX} placeholder="Team best 9 of 10" value={value.best} onChange={(e) => onChange({ ...value, best: e.target.value })} />
         </div>
       )}
       {'error' in checked && <p className="ch-prc-note">{checked.error}</p>}

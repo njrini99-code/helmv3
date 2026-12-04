@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, Clock, MessageSquare, Navigation } from 'lucide-react';
+import { CalendarDays, CalendarPlus, Clock, MessageSquare, Navigation } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Icon } from '../../ui/Icon';
 import { useChClock } from '../../lib/use-clock';
@@ -13,6 +13,7 @@ import { dayNum, dowOf, fmtHour, monthName, rangeLabel, TYPE_LABEL, type ChCalEv
 import { TYPE_ICON } from './type-icon';
 import { EventLiveRow } from './live-events';
 import { useRowMark } from './change-note';
+import { eventIcsHref, offersAddToCalendar, openInCalendar, useLiveFeed } from './add-to-calendar';
 
 /**
  * P006-C3: an event peeks where it is listed: a hold on the phone's agenda row, a rest of the pointer on a week block.
@@ -21,7 +22,8 @@ import { useRowMark } from './change-note';
  */
 const OFF_SITE = new Set(['qualifier', 'tournament', 'travel']);
 
-export function eventPeekActions(e: ChCalEvent, coach: boolean, people: Map<string, ChCalPerson>, onOpen: () => void, onAdjust?: () => void): PeekAction[] {
+/** `addToCalendar`: offer NA-6's Add to Calendar (offersAddToCalendar decides; it needs the person's live-feed reading). */
+export function eventPeekActions(e: ChCalEvent, coach: boolean, people: Map<string, ChCalPerson>, onOpen: () => void, onAdjust?: () => void, addToCalendar = false): PeekAction[] {
   // An event that doesn't ask for replies has no one to nudge (owner, 2026-10-08).
   const waiting = coach && e.rsvpRequired ? e.people.filter((p) => (e.rsvp[p] ?? 'pending') === 'pending') : [];
   // The nudge is a message to the players, so its time is written in the app's own voice (12 hours), not this device's clock.
@@ -35,6 +37,8 @@ export function eventPeekActions(e: ChCalEvent, coach: boolean, people: Map<stri
     ...(onAdjust && draggable(e, coach) === 'timed' && !e.span ? [{ label: 'Adjust time', icon: Clock, onSelect: onAdjust }] : []),
     ...(nudge ? [{ label: first ? `Nudge ${first}` : `Nudge ${waiting.length}`, icon: MessageSquare, href: nudge }] : []),
     ...(e.location && OFF_SITE.has(e.type) ? [{ label: 'Directions', icon: Navigation, href: `https://maps.apple.com/?q=${encodeURIComponent(e.location)}` }] : []),
+    // NA-6: iOS's own event preview, with Add (a full navigation to the event's calendar file, not a page).
+    ...(addToCalendar ? [{ label: 'Add to Calendar', icon: CalendarPlus, onSelect: () => openInCalendar(eventIcsHref(e.id)) }] : []),
   ];
 }
 
@@ -102,9 +106,10 @@ export function EventPeek({
   disabled?: boolean;
   children: ReactNode;
 }) {
+  const live = useLiveFeed();
   if (e.type === 'class' || e.type === 'busy') return <>{children}</>;
   return (
-    <PeekTarget label={e.title} disabled={disabled} lift={lift} card={() => <EventPeekCard e={e} coach={coach} people={people} />} actions={eventPeekActions(e, coach, people, onOpen, onAdjust)}>
+    <PeekTarget label={e.title} disabled={disabled} lift={lift} card={() => <EventPeekCard e={e} coach={coach} people={people} />} actions={eventPeekActions(e, coach, people, onOpen, onAdjust, offersAddToCalendar(e, live))}>
       {children}
     </PeekTarget>
   );

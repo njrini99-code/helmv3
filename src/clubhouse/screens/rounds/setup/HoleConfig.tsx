@@ -5,6 +5,7 @@ import { Segmented } from '../../../ui/Segmented';
 import { roving } from '../../../ui/use-roving';
 import { editedCount, holesForRound, MAX_HOLE_YARDS, parOf, PARS, yardsOf, type ChSetupHole } from './shape';
 import { plural } from '../../../lib/plural';
+import { Input } from '../../../ui/Input';
 
 /**
  * The round's scorecard (board `HoleConfig`): par and yardage per hole, from
@@ -118,9 +119,8 @@ export function HoleConfig({
                       ))}
                     </div>
                     <label className="ch-rsu-yds">
-                      <input
-                        inputMode="numeric"
-                        autoComplete="off"
+                      <Input
+                        kind="numeric"
                         value={h.yards}
                         aria-label={`Hole ${h.n} yardage`}
                         aria-invalid={bad || undefined}

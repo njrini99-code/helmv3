@@ -13,7 +13,9 @@ import { CH_DUR_MS, CH_EASE_OUT } from '../../lib/motion';
 import { chMotionModeNow, useChReducedMotion } from '../../lib/reduced-motion';
 import { plural } from '../../lib/plural';
 import { Button } from '../../ui/Button';
+import { ListPresence, PresenceRow } from '../../ui/ListPresence';
 import { Modal } from '../../ui/Modal';
+import { Swap } from '../../ui/Swap';
 import { Switch } from '../../ui/Switch';
 import { useToast } from '../../ui/Toast';
 import { chReport } from '../../lib/track';
@@ -23,7 +25,7 @@ import { RunScores } from './ScoreEntry';
 
 const QUARTER = 15 * 60_000;
 
-/** From 15 minutes before the start until the end. */
+/** From 15 minutes before the start until the end. Shift itself is offered only once practice is live (see `shiftOffered`). */
 export function runWindowOpen(now: number, start: Date, totalMin: number): boolean {
   return now >= start.getTime() - QUARTER && now <= start.getTime() + totalMin * 60_000;
 }
@@ -37,6 +39,15 @@ export function currentBlockIndex(body: PlanBodyV2, start: Date, now: number): n
     if (now < at) return i;
   }
   return Math.max(0, blocks.length - 1);
+}
+
+/**
+ * Whether Run offers Shift: only while practice is live. Before the start the block "under way" is the first one, so a shift
+ * stretched or cut Warm-up instead of moving the start (tab scout 2026-12-03). Moving the start is the calendar event's time,
+ * which Run does not write.
+ */
+export function shiftOffered(phase: RunPhase, now: number, start: Date, totalMin: number): boolean {
+  return phase === 'live' && runWindowOpen(now, start, totalMin);
 }
 
 /** The shift itself: the block under way grows or shrinks by 5, which moves everything after it. */
@@ -93,6 +104,23 @@ export function restOfPractice(body: PlanBodyV2, start: Date, index: number, clo
   });
 }
 
+/**
+ * MO-8: the next moment Run changes on its own: the start, the end of a block, or a group's next stop, whichever comes
+ * first after `now` (null once practice is over). Run sets a timer for it, so a block hands over on time rather than at
+ * the next 30-second tick.
+ */
+export function nextBoundary(body: PlanBodyV2, start: Date, now: number): number | null {
+  let at = start.getTime();
+  const marks = [at];
+  for (const b of body.variants.main.blocks) marks.push((at += b.len * 60_000));
+  for (const r of runRows(body, start, now)) {
+    if (r.now) marks.push(r.now.end.getTime());
+    if (r.next) marks.push(r.next.start.getTime());
+  }
+  const ahead = marks.filter((t) => t > now);
+  return ahead.length ? Math.min(...ahead) : null;
+}
+
 /** How long before the start Run shows "Starts in", and how long after the end it says practice is over. */
 const LEAD = 2 * 60 * 60_000;
 
@@ -145,7 +173,8 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
   const router = useRouter();
   const toast = useToast();
   const [now, setNow] = useState(serverNow);
-  const [moving, setMoving] = useState<-5 | 5 | null>(null);
+  // The shift asked for, with the block under way when its button was pressed: a confirm a minute later shifts that block.
+  const [moving, setMoving] = useState<{ by: -5 | 5; index: number } | null>(null);
   const [tell, setTell] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -164,6 +193,16 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
   }, []);
   const total = body.variants.main.blocks.reduce((n, b) => n + b.len, 0);
   const phase = runPhase(now, start, total);
+  // MO-8: the clock also ticks at the next boundary, so the handoff into the next block (and W11's done line) lands on
+  // the minute it happens. A boundary hours away is left to the 30-second tick.
+  const boundary = phase === 'none' ? null : nextBoundary(body, start, now);
+  useEffect(() => {
+    if (boundary == null) return undefined;
+    const wait = boundary - Date.now() + 50;
+    if (wait > LEAD) return undefined;
+    const t = setTimeout(() => setNow(Date.now()), Math.max(0, wait));
+    return () => clearTimeout(t);
+  }, [boundary]);
   // W11 (motion audit 2026-12-03): a practice that finishes on this screen says so once. Its done line fades in over the quick
   // beat with one success haptic; a practice already over when the screen opened (or a revisit) shows it still.
   const { from: wasPhase, seq: phaseSeq } = useChangedValue<RunPhase>(phase);
@@ -211,7 +250,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
   const nextEnd = Math.min(...rows.flatMap((r) => (r.now ? [r.now.end.getTime()] : [])));
   const inMin = Number.isFinite(nextEnd) ? Math.max(1, Math.ceil((nextEnd - now) / 60_000)) : null;
   const rotating = block?.kind === 'stations';
-  const shiftable = runWindowOpen(now, start, total);
+  const shiftable = shiftOffered(phase, now, start, total);
   const drill = frozenDrillName(block, drills);
   const nextBlock = blocks[index + 1];
   // The column's clock, as the sheet prints it: no AM or PM. The end of practice says the period once.
@@ -222,7 +261,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
     if (!moving || edited) return;
     setBusy(true);
     // The stored draft is shifted, not the live copy: with no edits pending they are the same plan, and only the draft keeps Own work lines.
-    const next = shiftBody(draft ?? body, currentBlockIndex(body, start, now), moving);
+    const next = shiftBody(draft ?? body, moving.index, moving.by);
     const saved = await savePracticePlan({ planId, expectedVersion: version, title, step: 'blocks', body: next }).catch((err: unknown) => {
       chReport(err, { surface: 'practice.run', action: 'practice.moveBlocks', severity: 'high' });
       return { success: false as const, error: 'That didn’t move.' };
@@ -258,11 +297,16 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
           <div className="ch-prc-run__now" data-ch="run-live">
             <div className="ch-prc-run__what">
               <h2 className="ch-sr-only">Now</h2>
-              <b className="ch-prc-run__big">{block?.title}</b>
-              <p className="ch-num">
-                {clock(new Date(startsAt))} to {clock(new Date(blockEnd))}
-                {drill ? ` · ${drill}` : ''}
-              </p>
+              {/* MO-8 (motion 3 Dec 2026, CH-13640): when a block ends the next one rises into Now (ui/Swap, settle, keyed on the
+                  block): the old copy leaves over the quick beat and the new one rises 6 px over the base beat. A shift
+                  keeps the block, so its new times change in place. No haptic. */}
+              <Swap swapKey={block?.id ?? 'none'} className="ch-prc-run__swap">
+                <b className="ch-prc-run__big">{block?.title}</b>
+                <p className="ch-num">
+                  {clock(new Date(startsAt))} to {clock(new Date(blockEnd))}
+                  {drill ? ` · ${drill}` : ''}
+                </p>
+              </Swap>
             </div>
             {inMin !== null && (
               <p className="ch-prc-run__clock">
@@ -304,20 +348,22 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
           ))}
         </ul>
         {phase === 'live' && nextBlock && (
-          <p className="ch-prc-run__then ch-num">
-            <span>Then {clock(new Date(blockEnd))}</span>
-            <b>{nextBlock.title}</b>
-            <span>{runLength(nextBlock.len)}</span>
-          </p>
+          <Swap swapKey={nextBlock.id}>
+            <p className="ch-prc-run__then ch-num">
+              <span>Then {clock(new Date(blockEnd))}</span>
+              <b>{nextBlock.title}</b>
+              <span>{runLength(nextBlock.len)}</span>
+            </p>
+          </Swap>
         )}
         {phase === 'live' && scores && <RunScores planId={planId} blockId={blocks[index]?.id} drills={scores.drills} results={scores.results} players={body.players.flatMap((id) => (scores.names[id] ? [{ id, name: scores.names[id]! }] : []))} preview={planId === 'preview'} endsAt={end.getTime()} />}
         {shiftable && (
           <div className="ch-prc-run__a" role="group" aria-label="Shift the rest of practice">
             <span>Shift the rest</span>
-            <Button data-ctl="CTL-P017-035" className="ch-num" disabled={edited} onClick={() => setMoving(-5)} aria={{ label: '5 min earlier' }}>
+            <Button data-ctl="CTL-P017-035" className="ch-num" disabled={edited} onClick={() => setMoving({ by: -5, index })} aria={{ label: 'Shift the rest 5 min earlier' }}>
               5 min earlier
             </Button>
-            <Button data-ctl="CTL-P017-036" className="ch-num" disabled={edited} onClick={() => setMoving(5)} aria={{ label: 'Shift the rest 5 min later' }}>
+            <Button data-ctl="CTL-P017-036" className="ch-num" disabled={edited} onClick={() => setMoving({ by: 5, index })} aria={{ label: 'Shift the rest 5 min later' }}>
               5 min later
             </Button>
           </div>
@@ -331,13 +377,17 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
         </header>
         {rest.length > 0 ? (
           <ol className="ch-prc-next__rows">
-            {rest.map((r) => (
-              <li key={r.id}>
-                <span className="ch-num">{r.time}</span>
-                <b>{r.title}</b>
-                <span className="ch-num">{r.line}</span>
-              </li>
-            ))}
+            {/* MO-8: the block that moved into Now leaves Up next (ListPresence: it shrinks to .96 and fades over the quick
+                beat while the rows below close up over the base beat), so the row that left is the one now in Now. */}
+            <ListPresence>
+              {rest.map((r) => (
+                <PresenceRow as="li" key={r.id}>
+                  <span className="ch-num">{r.time}</span>
+                  <b>{r.title}</b>
+                  <span className="ch-num">{r.line}</span>
+                </PresenceRow>
+              ))}
+            </ListPresence>
           </ol>
         ) : (
           <p className="ch-prc-none">This is the last block.</p>
@@ -346,7 +396,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
       <Modal
         open={moving !== null}
         onClose={() => setMoving(null)}
-        title={`Move the rest of practice 5 min ${moving === -5 ? 'earlier' : 'later'}?`}
+        title={`Move the rest of practice 5 min ${moving?.by === -5 ? 'earlier' : 'later'}?`}
         width={420}
         footer={
           <>

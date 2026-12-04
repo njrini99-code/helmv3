@@ -1,14 +1,17 @@
 'use client';
 
-import { useId, useState, type CSSProperties } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, Eye, Trash2 } from 'lucide-react';
 import type { ChLibraryRound, ChRoundsSeason, ChRoundType, ChTeeColor, ChUnfinishedRound } from '../../data/rounds-shape';
 import { formatFixed, formatToPar, NO_DATA } from '../../lib/format';
 import { NoData } from '../../ui/NoData';
 import { haptic } from '../../lib/haptics';
+import { CH_DUR_MS, CH_EASE_IOS_CSS, CH_EASE_OUT } from '../../lib/motion';
+import { useChMotionMode } from '../../lib/reduced-motion';
 import { InlineNotice } from '../../ui/Notices';
 import { withPointSpan } from '../../ui/point-span';
+import { DigitRoll } from '../../ui/DigitRoll';
 import type { ContextMenuBind } from '../../ui/ContextMenu';
 import { Icon } from '../../ui/Icon';
 import { Tooltip } from '../../ui/Tooltip';
@@ -97,6 +100,7 @@ export function UnfinishedCard({
   onDiscard,
   menu,
   sharing,
+  left = null,
 }: {
   round: ChUnfinishedRound | null;
   error: boolean;
@@ -114,6 +118,8 @@ export function UnfinishedCard({
   menu?: ContextMenuBind;
   /** The round's live-sharing level and the sheet that changes it (P-6, CH-16631); absent until the level is known or where there is nothing to choose. */
   sharing?: { label: string; onChange: () => void };
+  /** MO-4: the last unfinished round, discarded once the server said so; it leaves the card as the idle state rises. */
+  left?: ChUnfinishedRound | null;
 }) {
   if (error) {
     return (
@@ -124,42 +130,47 @@ export function UnfinishedCard({
   }
   if (!round) {
     return (
-      <div className="ch-rd-unf is-idle" data-ch-code="CH-11304">
-        <div className="ch-rd-unf__top">
-          <span className="ch-rd-unf__k is-idle">
-            <i />
-            No round in progress
-          </span>
-        </div>
-        <b className="ch-rd-unf__c">Ready when you are</b>
-        <span className="ch-rd-unf__m">Start a round and track every shot. It saves as you go, so you can pick it back up here.</span>
-        <GhostStrip holes={18} />
-        <div className="ch-rd-unf__f">
-          <span>
-            {last ? (
-              <>
-                Last round <b>{shortDay(last.date)}</b> · {last.course}
-              </>
-            ) : listFailed ? null : (
-              'No rounds posted yet'
-            )}
-          </span>
-          {startHref && (
-            // CH-11703: Start a round, Continue and Post round are primary taps (light).
-            <Link data-ctl="CTL-P011-089" href={startHref} className="ch-rd-unf__cta" onClick={() => haptic('press')}>
-              New round
-              <Icon icon={ArrowRight} size={15} />
-            </Link>
-          )}
-        </div>
-      </div>
+      <IdleCard
+        last={last}
+        listFailed={listFailed}
+        startHref={startHref}
+        was={left ? <LiveBody round={left} todayIso={todayIso} continueHref={continueHref} onRetry={onRetry} retrying={retrying} onDiscard={onDiscard} still /> : null}
+      />
     );
   }
+  return (
+    <div className="ch-rd-unf" {...menu}>
+      <LiveBody round={round} todayIso={todayIso} continueHref={continueHref} onRetry={onRetry} retrying={retrying} onDiscard={onDiscard} sharing={sharing} />
+    </div>
+  );
+}
+
+/** The round in progress: course, tee and type, the holes so far, and Continue (or Post round) beside Discard. */
+function LiveBody({
+  round,
+  todayIso,
+  continueHref,
+  onRetry,
+  retrying,
+  onDiscard,
+  sharing,
+  still = false,
+}: {
+  round: ChUnfinishedRound;
+  todayIso: string;
+  continueHref: string | null;
+  onRetry: () => void;
+  retrying: boolean;
+  onDiscard: (r: ChUnfinishedRound) => void;
+  sharing?: { label: string; onChange: () => void };
+  /** MO-4's leaving copy of a discarded round: its Continue is drawn, not a link (a Link in view is prefetched). */
+  still?: boolean;
+}) {
   const started = round.date === todayIso ? 'Today' : shortDay(round.date);
   const thru = round.played.length;
   const cta = round.readyToSubmit ? 'Post round' : round.nextHole ? `Continue at hole ${round.nextHole}` : 'Continue';
   return (
-    <div className="ch-rd-unf" {...menu}>
+    <>
       <div className="ch-rd-unf__top">
         <span className="ch-rd-unf__k">
           <i />
@@ -202,13 +213,103 @@ export function UnfinishedCard({
               <Icon icon={Trash2} size={14} />
             </button>
           </Tooltip>
-          {continueHref && (
-            <Link data-ctl="CTL-P011-092" href={continueHref} className="ch-rd-unf__cta" onClick={() => haptic('press')}>
-              {cta}
+          {continueHref &&
+            (still ? (
+              <span className="ch-rd-unf__cta">
+                {cta}
+                <Icon icon={ArrowRight} size={15} />
+              </span>
+            ) : (
+              <Link data-ctl="CTL-P011-092" href={continueHref} className="ch-rd-unf__cta" onClick={() => haptic('press')}>
+                {cta}
+                <Icon icon={ArrowRight} size={15} />
+              </Link>
+            ))}
+        </span>
+      </div>
+    </>
+  );
+}
+
+/** MO-4: the idle state starts rising two thirds of the way through the leave (120 ms), so the card is never empty. */
+export const UNF_ARRIVE_DELAY_MS = Math.round((CH_DUR_MS.quick * 2) / 3);
+const EASE_OUT_CSS = `cubic-bezier(${CH_EASE_OUT.join(', ')})`;
+
+/**
+ * The idle card: nothing in progress, the last round posted, and New round.
+ *
+ * MO-4 (owner pick, 2026-12-03): `was` is the last unfinished round, once the server has deleted it (nothing is
+ * optimistic). It leaves the card as 'Ready when you are' rises in the same frame. The card keeps its frame; the round's
+ * content leaves as a list row does (ListPresence's remove: fades and shrinks to 0.96 over the quick beat on ease-out),
+ * and the idle state rises 8 px as it fades in over the base beat on the iOS curve, from UNF_ARRIVE_DELAY_MS. Both stand
+ * in one grid cell, so the card keeps the taller state's height and no height animates; the round's copy stays there,
+ * hidden and inert, so the card never snaps at the end. Reduce Motion: the two crossfade over the quick beat. Animations
+ * off: the idle card at once. No haptic of its own: the 'Round discarded' toast's success is the one. With no `was` the
+ * idle words stand in the card as before (`.ch-rd-unf__body` is `display: contents`).
+ */
+function IdleCard({ last, listFailed, startHref, was }: { last: ChLibraryRound | null; listFailed: boolean; startHref: string | null; was: ReactNode }) {
+  const motion = useChMotionMode();
+  const [mode] = useState(motion);
+  const wasRef = useRef<HTMLDivElement>(null);
+  const nowRef = useRef<HTMLDivElement>(null);
+  const swap = was != null;
+  useLayoutEffect(() => {
+    const old = wasRef.current;
+    const now = nowRef.current;
+    if (!swap || !old || !now) return;
+    const gone = () => {
+      old.style.visibility = 'hidden';
+    };
+    if (mode === 'off' || typeof old.animate !== 'function' || typeof now.animate !== 'function') return gone();
+    const fade = mode === 'fade';
+    const out = old.animate(fade ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.96)' }], {
+      duration: CH_DUR_MS.quick,
+      easing: EASE_OUT_CSS,
+      fill: 'forwards',
+    });
+    now.animate(fade ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
+      duration: fade ? CH_DUR_MS.quick : CH_DUR_MS.base,
+      delay: fade ? 0 : UNF_ARRIVE_DELAY_MS,
+      easing: CH_EASE_IOS_CSS,
+      fill: 'backwards',
+    });
+    out.finished?.then(gone, () => {});
+  }, [swap, mode]);
+  return (
+    <div className={'ch-rd-unf is-idle' + (swap ? ' is-swap' : '')} data-ch-code="CH-11304">
+      {swap && (
+        <div ref={wasRef} className="ch-rd-unf__layer is-was" aria-hidden="true" inert>
+          {was}
+        </div>
+      )}
+      <div ref={nowRef} className={swap ? 'ch-rd-unf__layer' : 'ch-rd-unf__body'}>
+        <div className="ch-rd-unf__top">
+          <span className="ch-rd-unf__k is-idle">
+            <i />
+            No round in progress
+          </span>
+        </div>
+        <b className="ch-rd-unf__c">Ready when you are</b>
+        <span className="ch-rd-unf__m">Start a round and track every shot. It saves as you go, so you can pick it back up here.</span>
+        <GhostStrip holes={18} />
+        <div className="ch-rd-unf__f">
+          <span>
+            {last ? (
+              <>
+                Last round <b>{shortDay(last.date)}</b> · {last.course}
+              </>
+            ) : listFailed ? null : (
+              'No rounds posted yet'
+            )}
+          </span>
+          {startHref && (
+            // CH-11703: Start a round, Continue and Post round are primary taps (light).
+            <Link data-ctl="CTL-P011-089" href={startHref} className="ch-rd-unf__cta" onClick={() => haptic('press')}>
+              New round
               <Icon icon={ArrowRight} size={15} />
             </Link>
           )}
-        </span>
+        </div>
       </div>
     </div>
   );
@@ -448,7 +549,13 @@ function SeasonFigures({ season, phone = false }: { season: ChRoundsSeason; phon
   );
 }
 
-export function SeasonCard({ season, phone = false }: { season: ChRoundsSeason; phone?: boolean }) {
+/**
+ * `seenKey` (MO-3, owner pick 2026-12-03): the season's scoring average and its score to par are named figures, so on the
+ * first view after a counted round they roll their changed digits from what this device last showed (DigitRoll,
+ * persisted per person), `rollDelay` after the page lands (once the new round has risen into its month). A round that
+ * doesn't count changes neither figure, so nothing here moves for it. Without a key the figures are drawn still.
+ */
+export function SeasonCard({ season, phone = false, seenKey, rollDelay = 0 }: { season: ChRoundsSeason; phone?: boolean; seenKey?: string; rollDelay?: number }) {
   if (!season.rounds) {
     return (
       <section className="ch-rd-season is-empty" aria-labelledby="ch-rd-season-k" data-ch-code="CH-11302">
@@ -469,8 +576,10 @@ export function SeasonCard({ season, phone = false }: { season: ChRoundsSeason; 
             Season scoring
           </span>
           <div className="ch-rd-season__big">
-            <b className="ch-num">{withPointSpan(formatFixed(season.avg, 1))}</b>
-            <em>avg · {formatToPar(season.toPar, 1)} to par</em>
+            <b className="ch-num">{seenKey ? <DigitRoll value={formatFixed(season.avg, 1)} point persistKey={`${seenKey}:avg`} delay={rollDelay} /> : withPointSpan(formatFixed(season.avg, 1))}</b>
+            <em>
+              avg · {seenKey ? <DigitRoll value={formatToPar(season.toPar, 1)} persistKey={`${seenKey}:to-par`} delay={rollDelay} /> : formatToPar(season.toPar, 1)} to par
+            </em>
           </div>
         </div>
         <SeasonFigures season={season} phone={phone} />
@@ -634,14 +743,26 @@ export function RoundRow({ r, href, onOpen, bind, 'data-ctl': ctl }: { 'data-ctl
     </>
   );
   const label = `${shortDay(r.date)}, ${r.course}, ${r.score}${r.toPar != null ? ` (${formatToPar(r.toPar)})` : ''}`;
+  // NA-1: the press's fetch ahead and the menu's long press both start as the finger lands, so neither replaces the other.
+  const ahead = press(href);
+  const down = bind?.onPointerDown;
+  const onPointerDown =
+    down && ahead.onPointerDown
+      ? (e: ReactPointerEvent<HTMLElement>) => {
+          down(e);
+          ahead.onPointerDown?.();
+        }
+      : (down ?? ahead.onPointerDown);
   return href ? (
     // Named by what it shows, in the order it is drawn (MAC-09, PMAC-07: Voice Control); its score grid reads "Out 38, in 37,
     // total 75". The static card keeps its summary label: a group is not a control.
     <Link data-ctl={ctl ?? 'CTL-P011-093'}
       href={href}
+      data-round-id={r.id}
       className={'ch-rd-sc' + (under ? ' is-under' : '')}
       {...bind}
-      {...press(href)}
+      {...ahead}
+      onPointerDown={onPointerDown}
       onClick={(e) => {
         // Silent, as navigation is (D-70, A14). A plain left click only: a new-tab click may copy this tab's storage into a tab with no history behind it.
         if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) onOpen?.();
@@ -652,7 +773,7 @@ export function RoundRow({ r, href, onOpen, bind, 'data-ctl': ctl }: { 'data-ctl
       <Icon icon={ChevronRight} size={16} className="ch-rd-sc__go" />
     </Link>
   ) : (
-    <div className={'ch-rd-sc is-static' + (under ? ' is-under' : '')} role="group" aria-label={label}>
+    <div className={'ch-rd-sc is-static' + (under ? ' is-under' : '')} data-round-id={r.id} role="group" aria-label={label}>
       {body}
     </div>
   );

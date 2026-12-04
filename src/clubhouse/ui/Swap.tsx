@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatePresence, m, useIsPresent } from 'motion/react';
+import { AnimatePresence, m, useIsPresent, type Variants } from 'motion/react';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { CH_DUR, CH_EASE, CH_EASE_OUT, chSpring } from '../lib/motion';
 import { useChMotionMode, type ChMotionMode } from '../lib/reduced-motion';
@@ -149,7 +149,7 @@ const INSTANT = {
 };
 
 /** The variants a swap plays in each motion mode (exported for the tests that pin them). */
-export function swapVariants(mode: ChMotionMode, kind: 'settle' | 'slide' = 'settle') {
+export function swapVariants(mode: ChMotionMode, kind: 'settle' | 'slide' = 'settle'): Variants {
   if (mode === 'off') return INSTANT;
   if (mode === 'fade') return FADE;
   return kind === 'slide' ? SLIDE : SETTLE;

@@ -29,6 +29,7 @@ import { TeammatesLiveCard } from './TeammatesLiveCard';
 import { PlayerGame } from './PlayerGame';
 import { messageCoachHref, MY_STATS, postRoundHref, roundHref } from './player-links';
 import { GirViz, PuttsViz, SgViz } from './RoundViz';
+import { noCardNote, pageIndex, pageStep } from './latest-round-model';
 import { Swap } from '../../ui/Swap';
 import { carryTo } from '../../lib/carry';
 import { carriedLatestRound } from './latest-carry';
@@ -192,11 +193,13 @@ function Latest({ data, covered, nines }: { data: ChPlayerHome['latest']; covere
   const [i, setI] = useState(0);
   // MO-15: which way the last page went, so the round slides in from the side tapped.
   const [dir, setDir] = useState<1 | -1>(1);
-  const r = data.rounds[i];
+  // A re-read (pull to refresh, the day's rollover) can bring fewer rounds than the page held: the page stays in range.
+  const at = pageIndex(i, data.rounds.length);
+  const r = data.rounds[at];
   const go = (d: 1 | -1) => {
     haptic('select');
     setDir(d);
-    setI((x) => (x + d + data.rounds.length) % data.rounds.length);
+    setI(pageStep(at, d, data.rounds.length));
   };
   const [course, ...rest] = (r?.meta ?? '').split(' · ');
   const recap = r ? roundHref(r.id, 'player') : null;
@@ -218,7 +221,7 @@ function Latest({ data, covered, nines }: { data: ChPlayerHome['latest']; covere
               <Icon icon={ChevronLeft} size={18} />
             </button>
             <span className="ch-num" aria-live="polite">
-              {i + 1} of {data.rounds.length}
+              {at + 1} of {data.rounds.length}
             </span>
             <button data-ctl="CTL-P002-067" type="button" aria-label="Next round" onClick={() => go(1)} data-ch-press="">
               <Icon icon={ChevronRight} size={18} />
@@ -262,7 +265,7 @@ function Latest({ data, covered, nines }: { data: ChPlayerHome['latest']; covere
               </div>
             ) : (
               <p className="ch-hm-muted" data-ch-code={data.holesError ? 'CH-2203' : 'CH-2303'}>
-                {data.holesError ? 'Hole-by-hole scores didn’t load for this round. The total is right.' : 'Posted as a total. Hole-by-hole scores weren’t recorded for this round.'}
+                {data.holesError ? 'Hole-by-hole scores didn’t load for this round. The total is right.' : noCardNote(r)}
               </p>
             )}
             {/* The round's three figures between hairlines (the Ledger's FigureRow), each drawn under its value. */}

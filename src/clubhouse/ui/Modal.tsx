@@ -3,7 +3,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
-import { useDialogLifetime } from '../lib/dialog-lifetime';
+import { useBackdropDismiss, useDialogLifetime } from '../lib/dialog-lifetime';
 import { CH_PALETTE_MS } from '../lib/motion';
 import { useSheetKeyboardFit } from './sheet-keyboard';
 import { useSheetDrag } from '../lib/sheet-drag';
@@ -39,8 +39,14 @@ export function Modal({
   fallbackFocus,
   role = 'dialog',
   pop,
+  busy = false,
   panelClassName,
 }: {
+  /**
+   * Its action is running (a delete, a save): Escape, the dim, Close and a drag leave it where it is until the caller says
+   * otherwise, as Radix's AlertDialog does while its action is pending (audit 2026-12-03, D4).
+   */
+  busy?: boolean;
   /** `quick`: in from .96 over 180ms and out over 110ms (motion spec 15 Nov 3.4), as an alert. `palette`: the ⌘K palette's
    * own beat, in from .98 within 100ms with its dim (`--ch-dur-palette`, CH_PALETTE_MS) and out over 110ms on ease-out
    * (motion audit 2026-12-03, decision 1); its panel alone moves, never its rows. */
@@ -94,7 +100,11 @@ export function Modal({
     // A desk dialog grows out of the key that opened it (lib/dialog-origin.ts); the palette and an alert open from centre.
     grow: !pop && role !== 'alertdialog',
   });
-  const drag = useSheetDrag(ref, onClose, { enabled: phone, reduced, variant });
+  const drag = useSheetDrag(ref, onClose, { enabled: phone && !busy, reduced, variant });
+  const close = () => {
+    if (!busy) onClose();
+  };
+  const dim = useBackdropDismiss(ref, close);
 
   return (
     // The click is only the backdrop dismiss; the keyboard path is Esc, which <dialog> handles through onCancel.
@@ -116,11 +126,11 @@ export function Modal({
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        close();
       }}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose();
-      }}
+      // Outside dismissal is decided where the press began (useBackdropDismiss).
+      onPointerDown={dim.onPointerDown}
+      onClick={dim.onClick}
     >
       {retainContent(open && (
         <div className={'ch-modal__panel' + (panelClassName ? ` ${panelClassName}` : '')}>
@@ -145,7 +155,7 @@ export function Modal({
             </div>
             {action && <div className="ch-modal__action">{action}</div>}
             <Tooltip label="Close" shortcut={['Esc']}>
-              <button data-ctl="CTL-P000-025" type="button" className="ch-btn ch-btn--ghost ch-iconbtn ch-btn--sm ch-modal__close" aria-label="Close" onClick={onClose}>
+              <button data-ctl="CTL-P000-025" type="button" className="ch-btn ch-btn--ghost ch-iconbtn ch-btn--sm ch-modal__close" aria-label="Close" aria-disabled={busy || undefined} onClick={close}>
                 <Icon icon={X} size={17} />
               </button>
             </Tooltip>

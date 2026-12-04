@@ -34,6 +34,7 @@ import { NewDrillSheet } from './builder/Sheets';
 import { fmtMinutes } from './builder/builder-model';
 import { PracticeTabs, type PracticeTab } from './PracticeTabs';
 import { AREA_WORDS, PLAN_STARTERS } from './starters';
+import { Input, Textarea } from '../../ui/Input';
 
 const AREAS = Object.entries(AREA_WORDS) as Array<[PlanArea, string]>;
 const KIND_WORD: Record<DrillKind, string> = { skill: 'Skill', random: 'Random', pressure: 'Pressure' };
@@ -392,7 +393,7 @@ export function DrillPage({ teamId, drill, preview = false, scoring = null }: { 
             <label className="ch-field__label" htmlFor="ch-prc-d-n">
               Name
             </label>
-            <input id="ch-prc-d-n" className="ch-input" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+            <Input kind="text" id="ch-prc-d-n" className="ch-input" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="ch-prc-fields__two">
             <div className="ch-field">
@@ -408,19 +409,19 @@ export function DrillPage({ teamId, drill, preview = false, scoring = null }: { 
             <label className="ch-field__label" htmlFor="ch-prc-d-m">
               Minutes
             </label>
-            <input id="ch-prc-d-m" className="ch-input" type="number" inputMode="numeric" min={1} max={180} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
+            <Input kind="numeric" id="ch-prc-d-m" className="ch-input" maxLength={3} value={minutes} onChange={(e) => setMinutes(Number(e.target.value.replace(/\D/g, '')))} />
           </div>
           <div className="ch-field">
             <label className="ch-field__label" htmlFor="ch-prc-d-s">
               Set-up
             </label>
-            <textarea id="ch-prc-d-s" className="ch-textarea" rows={3} maxLength={1000} value={setup} onChange={(e) => setSetup(e.target.value)} />
+            <Textarea kind="notes" id="ch-prc-d-s" className="ch-textarea" rows={3} maxLength={1000} value={setup} onChange={(e) => setSetup(e.target.value)} />
           </div>
           <div className="ch-field">
             <label className="ch-field__label" htmlFor="ch-prc-d-g">
               Goal
             </label>
-            <input id="ch-prc-d-g" className="ch-input" maxLength={200} value={goal} onChange={(e) => setGoal(e.target.value)} />
+            <Input kind="text" id="ch-prc-d-g" className="ch-input" maxLength={200} value={goal} onChange={(e) => setGoal(e.target.value)} />
           </div>
         </div>
       </PracticeSheet>
@@ -553,7 +554,7 @@ export function GroupsPage({ teamId, groups: fromServer, roster, preview = false
             <label className="ch-field__label" htmlFor="ch-prc-g-n">
               Name
             </label>
-            <input id="ch-prc-g-n" className="ch-input" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
+            <Input kind="text" id="ch-prc-g-n" className="ch-input" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <ul className="ch-prc-checks" aria-label="Players">
             {roster.map((p) => (
@@ -742,7 +743,7 @@ export function TemplatesPage({ teamId, templates, preview = false }: { teamId: 
             <label className="ch-field__label" htmlFor="ch-prc-t-n">
               Name
             </label>
-            <input id="ch-prc-t-n" className="ch-input" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+            <Input kind="text" id="ch-prc-t-n" className="ch-input" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
         </div>
       </PracticeSheet>

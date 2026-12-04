@@ -15,6 +15,7 @@ import { haptic } from '../../lib/haptics';
 import { devValue } from './dev-format';
 import { goalMetricLabel } from './goal-words';
 import '../../styles/goals.css';
+import { Input } from '../../ui/Input';
 
 /**
  * Set a goal (par-18): the player picks a stat the goal is measured by and how long it runs, and the target fills in from
@@ -204,11 +205,11 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
               {'\u2212'}
             </Button>
           )}
-          <input
+          <Input
+            kind="decimal"
             id="gs-target"
             className="ch-input ch-num"
             type="number"
-            inputMode="decimal"
             step="0.1"
             value={target}
             enterKeyHint="done"

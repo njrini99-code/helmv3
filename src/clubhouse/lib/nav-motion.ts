@@ -77,6 +77,8 @@ let navKind: ChNavKind = 'fade';
  * skeleton: the route's skeleton is there in the first frame, whole.
  */
 let navTab = false;
+/** The push under way replaces the history entry (chPushTo `replaced`): nothing is kept beneath it for a swipe back. */
+let replacing = false;
 
 function tabRoots(): string[] {
   return Array.from(document.querySelectorAll<HTMLAnchorElement>('.ch-strip a[href]')).map((a) => new URL(a.href, location.href).pathname);
@@ -85,6 +87,7 @@ function tabRoots(): string[] {
 function clear() {
   navKind = 'fade';
   navTab = false;
+  replacing = false;
   dropHeld();
   forgetShare();
 }
@@ -171,6 +174,23 @@ function onClick(e: MouseEvent) {
 }
 
 /**
+ * MO-1 (owner pick, 2026-12-03): a drill-in the code makes rather than a tap (Round posted opening its review, by itself or
+ * from its button), played as a tap on a row would be: a push on a phone with motion on, a crossfade otherwise. The
+ * shared figure (E-6) is taken from inside `source` (Round posted's score, which travels into the review's hero), a copy
+ * of the page is held, then `go` navigates. `replaced`: `go` replaces the history entry (J-4), so the copy beneath is
+ * only the slide's, never kept for a swipe back, and a finger cannot take the push (there is no page to go back to).
+ */
+export function chPushTo(source: Element | null, go: () => void, { replaced = false }: { replaced?: boolean } = {}): void {
+  const from = shownPath || location.pathname;
+  mark('push');
+  replacing = replaced && navKind === 'push';
+  if (navKind === 'push' && source) captureShare(source);
+  else forgetShare();
+  holdForPush(from);
+  go();
+}
+
+/**
  * A copy of `el` for the pop's slide without what lies below the window: a block wholly under it can't move anything in
  * view, so it is left out, and the page is cloned and laid out only as far down as the screen reaches. Cloning a long
  * page whole was most of the pop's late start (motion audit 2026-10-12). Blocks are split `depth` levels down; a block
@@ -237,6 +257,8 @@ export function pageLayer(className: string): HTMLElement | null {
   const page = cloneInView(frame, window.innerHeight, 4);
   page.removeAttribute('id');
   for (const el of Array.from(page.querySelectorAll('[id]'))) el.removeAttribute('id');
+  // A dialog stands on the top layer, not in the page: a copy would draw it inline, so the copy is the page alone.
+  for (const el of Array.from(page.querySelectorAll('dialog'))) el.remove();
   page.removeAttribute('data-ch-pushing');
   page.style.translate = '';
   page.style.transform = '';
@@ -365,7 +387,7 @@ export function chAfterArrival(run: () => void): () => void {
 const unders: ChUnder[] = [];
 const UNDERS_MAX = 4;
 let held: { layer: HTMLElement; from: string } | null = null;
-let pushing: { page: HTMLElement; anims: Animation[]; entry: ChUnder; curve: ChNavCurve } | null = null;
+let pushing: { page: HTMLElement; anims: Animation[]; entry: ChUnder; curve: ChNavCurve; replaced?: boolean } | null = null;
 
 let holdFrame = 0;
 
@@ -438,10 +460,18 @@ function playPush(from: string, to: string, layer: HTMLElement) {
   }
   const entry: ChUnder = { over: to, under: from, layer };
   const top = unders[unders.length - 1];
-  // Pushed from a page that is itself pushed: the copies stack. From anywhere else, this is the first.
-  if (!top || top.over !== from) dropUnders();
-  unders.push(entry);
-  while (unders.length > UNDERS_MAX) unders.shift()?.layer.remove();
+  const replaced = replacing;
+  replacing = false;
+  if (replaced) {
+    // The page left is gone from the history, so the copies beneath it are stale (a library from before the round began):
+    // they all go, as a plain replace lets them go, and this copy is the slide's only.
+    dropUnders();
+  } else {
+    // Pushed from a page that is itself pushed: the copies stack. From anywhere else, this is the first.
+    if (!top || top.over !== from) dropUnders();
+    unders.push(entry);
+    while (unders.length > UNDERS_MAX) unders.shift()?.layer.remove();
+  }
   if (!layer.isConnected) document.body.appendChild(layer);
   layer.style.visibility = '';
   const { curve, timing } = chTapTiming();
@@ -456,7 +486,7 @@ function playPush(from: string, to: string, layer: HTMLElement) {
     underVeil(layer).animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, fill: 'both' }),
   ];
   for (const a of anims) a.pause();
-  const run = { page, anims, entry, curve };
+  const run = { page, anims, entry, curve, replaced };
   pushing = run;
   requestAnimationFrame(() => {
     if (pushing !== run) return forgetShare();
@@ -489,7 +519,8 @@ export function cssNum(n: number, places = 2): string {
  */
 export function grabPush(): { entry: ChUnder; offset: number; share: number } | null {
   const run = pushing;
-  if (!run) return null;
+  // A push that replaced its history entry has no page beneath to go back to: it finishes on its own.
+  if (!run || run.replaced) return null;
   pushing = null;
   endShare();
   const share = pushShare(run);
