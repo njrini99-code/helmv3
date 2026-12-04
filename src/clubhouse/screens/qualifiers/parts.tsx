@@ -47,9 +47,17 @@ export function ToPar({ value, big = false }: { value: number | null; big?: bool
  * To par on a hand-hung plate (P009-A1): a fixed-aspect ivory plate with the numeral in the condensed cell role.
  * The gain only under par; even and over par are ink. `size` is the board's (desktop, phone) or the list's live card.
  */
-export function ToParPlate({ value, size = 'board', roll = false }: { value: number | null; size?: 'board' | 'card'; roll?: boolean }) {
+/** MO-6: the shared-figure key (lib/share-morph.ts) of the viewer's own to-par plate on one qualifier: the list card's and 'You vs the line'. */
+export const viewerStandingShare = (qualifierId: string): string => `qf-standing-${qualifierId}`;
+
+/**
+ * `share`: a key that carries this plate into the same plate on the page a tap pushes (lib/share-morph.ts, E-6); the ghost
+ * reads the figure from `data-ch-share-text`, never a digit roll's columns. A plate with no figure carries nothing.
+ */
+export function ToParPlate({ value, size = 'board', roll = false, share = null }: { value: number | null; size?: 'board' | 'card'; roll?: boolean; share?: string | null }) {
+  const carried = share && value != null ? { 'data-ch-share': share, 'data-ch-share-text': formatToPar(value) } : {};
   return (
-    <span className={'ch-qf-plate' + (size === 'card' ? ' is-card' : '') + (value != null && value < 0 ? ' is-under' : '') + (value == null ? ' is-none' : '')}>
+    <span className={'ch-qf-plate' + (size === 'card' ? ' is-card' : '') + (value != null && value < 0 ? ' is-under' : '') + (value == null ? ' is-none' : '')} {...carried}>
       {/* `roll`: a named standing (the viewer's own line) rolls its digits on a real change; board plates never do (DigitRoll). */}
       {roll ? <DigitRoll value={formatToPar(value)} /> : formatToPar(value)}
     </span>
@@ -170,11 +178,14 @@ export function ViewerLineCard({
   viewerId,
   numRounds,
   selection,
+  share = null,
 }: {
   board: Pick<ChQBoard, 'rows' | 'topScore' | 'squad'>;
   viewerId: string | null | undefined;
   numRounds: number;
   selection: ChQViewerSelection;
+  /** MO-6: the key the list card's plate carries in on (viewerStandingShare); null when the tie rule didn't load. */
+  share?: string | null;
 }) {
   const v = viewerVsLines(board, viewerId, selection);
   if (!v) return null;
@@ -189,7 +200,8 @@ export function ViewerLineCard({
         <b>
           Place <DigitRoll value={positionLabel(me)} />
         </b>
-        <ToParPlate value={me.toPar} size="card" roll />
+        {/* MO-6: the plate the list card carried in lands here; a re-read during the push lands the new figure, which then rolls. */}
+        <ToParPlate value={me.toPar} size="card" roll share={share} />
         <span>
           {me.played} of {plural(numRounds, 'round')}
         </span>

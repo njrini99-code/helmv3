@@ -82,7 +82,7 @@ import { chReport, chTrail } from '../lib/track';
 import { ClubhouseCalendarRoute } from '../routes/calendar';
 import { resolveClubhouseTeam } from '../routes/team';
 import { monthCells, type ChCalEvent, type ChCalType } from '../screens/calendar/model';
-import { Calendar } from '../screens/calendar/Calendar';
+import { Calendar, washTargets } from '../screens/calendar/Calendar';
 import { CalendarSkeleton } from '../screens/calendar/CalendarSkeleton';
 import { CalendarNoTeam } from '../screens/calendar/CalendarNoTeam';
 import { CH_TOAST_ACTION_MS, ToastProvider } from '../ui/Toast';
@@ -1216,6 +1216,40 @@ describe('Calendar · phone (v2, Coach - Calendar - Mobile.html)', () => {
       const after = mid.nextElementSibling!;
       const row = after.matches('.ch-peek-target') ? after.querySelector('button')! : after;
       expect(accessibleName(row)).toMatch(/^Short-game block/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('L6 MO-9 B a save on the phone washes the saved event’s own row, not the whole day', async () => {
+    const user = userEvent.setup();
+    a.updateGolfEvent.mockResolvedValue({ success: true });
+    // Travel briefing (e9).
+    wrap(cal(), { initialEvent: 'e9' });
+    await user.click(await screen.findByRole('button', { name: 'Edit event' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(a.updateGolfEvent).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(document.querySelector('.ch-calm-agenda > li[data-ch-saved]')).not.toBeNull());
+    const washed = [...document.querySelectorAll('[data-ch-saved]')];
+    expect(washed.length).toBeGreaterThan(0);
+    for (const el of washed) expect(el.getAttribute('data-ev-id')).toBe('e9');
+    expect(document.querySelector('.ch-calm-agenda[data-ch-saved]')).toBeNull();
+  });
+
+  it('L6 MO-9 B the phone falls back to the day’s agenda only when the saved row is not in it', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-10-14T18:40:00Z'));
+      wrap(cal());
+      const agenda = live('.ch-calm-agenda')!;
+      expect(agenda.getAttribute('data-date')).toBe('2026-10-14');
+      const row = agenda.querySelector<HTMLElement>(':scope > li[data-ev-id]')!;
+      const id = row.getAttribute('data-ev-id')!;
+      // The scout's finding (#2729): the wash only looked inside the desk's `.ch-cal`, so the phone never washed.
+      expect(washTargets(document, '2026-10-14', [id])).toContain(row);
+      expect(washTargets(document, '2026-10-14', [id])).not.toContain(agenda);
+      expect(washTargets(document, '2026-10-14', ['not-on-this-day'])).toContain(agenda);
+      expect(washTargets(document, '2026-10-14', [])).toContain(agenda);
     } finally {
       vi.useRealTimers();
     }

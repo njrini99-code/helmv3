@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type PointerEvent as ReactPointerEvent } from
 import { isNativeApp } from '@/lib/utils/capacitor';
 import { areHapticsEnabled } from '@/lib/utils/haptics-pref';
 import { haptic } from '../lib/haptics';
+import { CH_SWITCH_TRAVEL_PX, switchDragLands } from '../lib/gesture-rules';
 
 /**
  * NA-8 (owner pick, 3 Dec 2026; it leans on WebKit behaviour Apple ships but does not document as an API): iOS 18
@@ -26,7 +27,7 @@ export function wantsSafariSwitchHaptic(): boolean {
  * it follows the finger along its 17px travel, a selection haptic marks crossing the middle, and letting go decides by
  * where it stands. A drag never also counts as the tap that flips it.
  */
-const TRAVEL = 17;
+const TRAVEL = CH_SWITCH_TRAVEL_PX;
 export function Switch({
   checked,
   onChange,
@@ -64,11 +65,11 @@ export function Switch({
     const d = drag.current;
     const el = thumb.current;
     if (!d || !el) return;
-    const dx = e.clientX - d.x;
-    if (!d.moved && Math.abs(dx) < 4) return;
+    // Where the thumb stands and which side it is nearer (lib/gesture-rules.ts): under the slop it is still a tap.
+    const lands = switchDragLands(checked, e.clientX - d.x, TRAVEL);
+    if (!d.moved && !lands.moved) return;
     d.moved = true;
-    const at = Math.min(TRAVEL, Math.max(0, (checked ? TRAVEL : 0) + dx));
-    const on = at > TRAVEL / 2;
+    const { at, on } = lands;
     if (on !== d.on) {
       d.on = on;
       haptic('select');

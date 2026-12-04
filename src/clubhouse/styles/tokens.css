@@ -286,6 +286,10 @@
   --ch-ring-warn-inset: inset 0 0 0 1.5px var(--ch-warning-600);
   --ch-ring-attention-inset: inset 0 0 0 1.5px var(--ch-champagne-500);
   --ch-ring-drop: var(--ch-ring-accent-strong);
+  /* MO-2: the hole you're on in the round strip, a mint ring on the green: inside the plate's edge, or just outside it on
+     a finished hole, whose own green ring keeps the inside. */
+  --ch-ring-hero-mint-inset: inset 0 0 0 2px var(--ch-hero-mint);
+  --ch-ring-hero-mint: 0 0 0 2px var(--ch-hero-mint);
   /* P-4 4.1: the tournament fill's top sheen, and a class block's ring when a pointer rests on it. */
   --ch-ev-sheen: inset 0 1px 0 rgb(255 255 255 / 0.08);
   --ch-ev-class-ring-hover: inset 0 0 0 1px rgb(45 92 119 / 0.28);

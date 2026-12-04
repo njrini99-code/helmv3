@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { useChangedValue } from '../lib/changed-value';
 import { CH_DUR_MS, CH_EASE_IOS_CSS } from '../lib/motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
+import { withPointSpan } from './point-span';
 
 /**
  * A named hero figure's digit roll (motion audit 2026-12-03, decision 3, W12; `.claude/rules/clubhouse.md`, "Earned
@@ -25,6 +26,16 @@ export interface DigitRollProps {
   /** Hold the roll and show changes at once (while scrubbing). */
   still?: boolean;
   className?: string;
+  /**
+   * Once per new value since the last view (MO-3, the season figures): the last figure this device showed is kept under
+   * this key (lib/changed-value.ts), so a client mount that finds a different one rolls from it. A hydrating mount never
+   * does. Key it per person.
+   */
+  persistKey?: string;
+  /** Wait this long before rolling (MO-3: the digits roll once the new round has risen into its month). */
+  delay?: number;
+  /** Set the first decimal point in `.ch-num__pt`, as withPointSpan does for a hero figure. */
+  point?: boolean;
 }
 
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
@@ -32,9 +43,9 @@ const isDigit = (c: string | undefined): c is string => c != null && c >= '0' &&
 /** A column of ten digits stands at digit d when shifted up by d tenths of its height. */
 const at = (d: number) => `translateY(${-d * 10}%)`;
 
-export function DigitRoll({ value, still = false, className }: DigitRollProps) {
+export function DigitRoll({ value, still = false, className, persistKey, delay = 0, point = false }: DigitRollProps) {
   const text = String(value);
-  const { from, seq } = useChangedValue(text);
+  const { from, seq } = useChangedValue(text, persistKey ? { persistKey } : undefined);
   const reduced = useChReducedMotion();
   const root = useRef<HTMLSpanElement>(null);
   /** The last change this has rolled or skipped, so a scrub ending never replays an old one. */
@@ -59,16 +70,18 @@ export function DigitRoll({ value, still = false, className }: DigitRollProps) {
         }
         for (const a of running) a.cancel();
       }
-      col.animate([{ transform: start }, { transform: at(to) }], { duration: CH_DUR_MS.release, easing: CH_EASE_IOS_CSS });
+      col.animate([{ transform: start }, { transform: at(to) }], { duration: CH_DUR_MS.release, easing: CH_EASE_IOS_CSS, ...(delay > 0 && !running.length ? { delay, fill: 'backwards' as const } : {}) });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a roll is per change; `delay` is read when it happens
   }, [seq, reduced, still]);
 
   // Tabular figures from the shared primitive (CONS-39), so every column is the same width.
   const cls = className ? `ch-digitroll ch-num ${className}` : 'ch-digitroll ch-num';
+  const pointAt = point ? text.indexOf('.') : -1;
   if (!columns) {
     return (
       <span ref={root} className={cls}>
-        {text}
+        {pointAt >= 0 ? withPointSpan(text) : text}
       </span>
     );
   }
@@ -77,7 +90,7 @@ export function DigitRoll({ value, still = false, className }: DigitRollProps) {
   const cells = [...text].map((c, i) => {
     const fromRight = text.length - i;
     const was = old[old.length - fromRight];
-    if (!isDigit(c)) return <span key={`r${fromRight}`}>{c}</span>;
+    if (!isDigit(c)) return <span key={`r${fromRight}`} className={i === pointAt ? 'ch-num__pt' : undefined}>{c}</span>;
     const rolls = isDigit(was) && was !== c;
     return (
       <span key={`r${fromRight}`} className="ch-digitroll__cell">

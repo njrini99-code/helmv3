@@ -82,6 +82,13 @@ const lineOf = (title: string, day: RegExp) =>
     .getByText(title)
     .closest('li') as HTMLElement;
 
+
+/**
+ * The page's warning line. The Export key on the page has a status of its own, empty until it works (component behaviour
+ * audit 2026-12-03, B6), so the line is the status that says something.
+ */
+const warningLine = () => screen.getAllByRole('status').find((s) => s.textContent !== '')!;
+
 describe('Practice hours · the coach’s week', () => {
   it('60180 drafts each player’s week from the calendar and attendance: a day a column, the week against its limit, the days off', () => {
     page();
@@ -101,8 +108,8 @@ describe('Practice hours · the coach’s week', () => {
 
   it('CH-6881 60181 says who has a warning, each in words with the bylaw behind it, and marks the cell it is about', () => {
     page();
-    expect(screen.getByRole('status').textContent).toBe('2 players with a warning');
-    expect(screen.getByRole('status').getAttribute('data-ch-code')).toBe('CH-6881');
+    expect(warningLine().textContent).toBe('2 players with a warning');
+    expect(warningLine().getAttribute('data-ch-code')).toBe('CH-6881');
     const theo = rowOf('Theo Marchetti').parentElement!;
     expect(within(theo).getByText('Mon 9 Nov: 6 hours, over the 4-hour day')).toBeTruthy();
     expect(within(theo).getByText('22.5 hours this week, over 20')).toBeTruthy();
@@ -322,7 +329,7 @@ describe('Practice hours · states', () => {
     page({ ...PREVIEW_HOURS_PLAYER, events: [] });
     expect(document.querySelector('[data-ch-code="CH-6286"]')).toBeNull();
     expect(document.querySelector('[data-ch-code="CH-6382"]')!.textContent).toContain('Nothing on the calendar this week');
-    expect(screen.getByRole('status').textContent).toBe('No warnings this week');
+    expect(warningLine().textContent).toBe('No warnings this week');
   });
 
   it('60688 CH-6285 the saved limits didn’t load: the week reads the defaults and nothing can be saved over them', () => {
@@ -347,6 +354,6 @@ describe('Practice hours · states', () => {
   it('CH-6382 nothing on the calendar this week', () => {
     page({ ...PREVIEW_HOURS, events: [] });
     expect(document.querySelector('[data-ch-code="CH-6382"]')!.textContent).toContain('Nothing on the calendar this week');
-    expect(screen.getByRole('status').textContent).toBe('No warnings this week');
+    expect(warningLine().textContent).toBe('No warnings this week');
   });
 });

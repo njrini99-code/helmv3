@@ -415,7 +415,11 @@ describe('CoachHelm proposals, answered by the player', () => {
     expect(w.accept).toHaveBeenCalledWith('fa-ladder');
     await expectCode('CH-13404', /Accepting…/);
     const pair = within(row('Downhill putts inside 6 ft')).getAllByRole('button') as HTMLButtonElement[];
-    expect(pair.map((b) => b.disabled)).toEqual([true, true]);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    // Accept is the busy key (focusable, aria-disabled); Decline is off while it runs (disabled).
+    expect(pair.map((b) => b.getAttribute('aria-disabled') === 'true' || b.disabled)).toEqual([true, true]);
+    expect(pair[0]).toHaveAttribute('aria-busy', 'true');
+    expect(pair[0]).not.toBeDisabled();
     // The other proposal is its own: it is not waiting.
     expect(within(row('Lag putting from 30 ft')).getAllByRole('button').every((b) => !(b as HTMLButtonElement).disabled)).toBe(true);
     done({ success: true });

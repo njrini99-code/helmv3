@@ -121,7 +121,8 @@ describe('Send a suggestion sheet', () => {
     const { field, action } = openSheet();
     fireEvent.change(field(), { target: { value: 'Show the course name on each round' } });
     await press(action(/^Send$/));
-    expect(action(/Sending/).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(action(/Sending/).getAttribute('aria-disabled')).toBe('true');
     expect(field().readOnly).toBe(true);
     fireEvent.click(action(/Sending/));
     expect(send.fn).toHaveBeenCalledTimes(1);

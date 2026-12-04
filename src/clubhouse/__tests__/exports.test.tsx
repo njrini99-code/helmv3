@@ -76,9 +76,10 @@ describe('Export rounds', () => {
     );
     render(shell(<ExportRounds rounds={ROUNDS} team={false} name={['rounds']} read={read} />));
     fireEvent.click(screen.getByRole('button', { name: 'Export' }));
-    const key = await screen.findByRole('button', { name: /Exporting/ });
-    expect(key).toHaveAttribute('aria-busy', 'true');
-    expect(key.querySelector('[data-ch-code="CH-11480"]')).not.toBeNull();
+    // The key keeps its name while it works; "Exporting…" is a status beside it (component behaviour audit 2026-12-03, B6).
+    const key = screen.getByRole('button', { name: 'Export' });
+    await waitFor(() => expect(key).toHaveAttribute('aria-busy', 'true'));
+    expect(document.querySelector('[data-ch-code="CH-11480"]')?.textContent).toBe('Exporting…');
     // A round posted as a total only has no holes to read.
     expect(read.mock.calls[0]![0]).toEqual(ROUNDS.filter((r) => !r.totalOnly).map((r) => r.id));
     await act(async () => land(await ok(read.mock.calls[0]![0])));
