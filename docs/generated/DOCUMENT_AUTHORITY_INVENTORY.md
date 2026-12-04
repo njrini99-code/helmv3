@@ -1128,6 +1128,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-12-01-report-problem.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-01-send-suggestion.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-chip-names.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-03-component-behaviour.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-motion-lane1-tokens-doctrine.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-motion-lane3-data-widgets.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-motion-lane5-desktop.md` | current | - | - | - | - |
@@ -1323,6 +1324,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-02-lcp-landing-page.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-02-uncaught-errors-count.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-boot-skeleton-paints-on-iphone.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-03-component-behaviour.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-copy-demo-demo-nudge.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-home-first-load-css.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-motion-lane2-shell.md` | current | - | - | - | - |
@@ -1847,6 +1849,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P007-messages/changes/2026-11-27-token-refs.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P007-messages/changes/2026-12-03-component-behaviour.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-screen-reads-b-messages.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/CHANGELOG.md` | current | - | - | - | - |

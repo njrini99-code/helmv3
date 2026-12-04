@@ -21,7 +21,9 @@ describe('Button busy', () => {
     );
     const b = screen.getByRole('button', { name: 'Save' });
     expect(b).toHaveAttribute('aria-busy', 'true');
-    expect(b).toBeDisabled();
+    // Focusable while busy (React Aria's Button; audit 2026-12-03, B1): aria-disabled, not the disabled attribute.
+    expect(b).not.toBeDisabled();
+    expect(b).toHaveAttribute('aria-disabled', 'true');
     expect(b.querySelectorAll('.ch-spinner')).toHaveLength(1);
     fireEvent.click(b);
     expect(onClick).not.toHaveBeenCalled();

@@ -1,14 +1,16 @@
 'use client';
 
 import { CH_DUR_MS, CH_EASE_IOS, CH_EASE_OUT } from './motion';
+import { CH_LONG_PRESS_MS } from './gesture-rules';
 import { chMotionModeNow } from './reduced-motion';
 
 /**
  * The long press (motion audit 2026-12-03, B7 and L4): one threshold for every hold in Clubhouse, a row's context menu
  * (ui/ContextMenu) and a peek (ui/Peek) alike, and the light `press` tick when it is crossed (the haptic map's threshold
  * crossing; the caller fires it, once).
+ * The number itself lives with every other gesture's (lib/gesture-rules.ts).
  */
-export const CH_LONG_PRESS_MS = 450;
+export { CH_LONG_PRESS_MS };
 /** The hold-in waits this long, so a tap or the start of a scroll never dips the row. */
 export const CH_HOLD_IN_DELAY_MS = 150;
 /** Where the row has sunk to as the threshold is crossed. */

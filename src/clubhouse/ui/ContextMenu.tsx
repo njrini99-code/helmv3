@@ -4,11 +4,12 @@ import { AnimatePresence, m } from 'motion/react';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { haptic } from '../lib/haptics';
-import { CH_LONG_PRESS_MS, holdIn, type HoldIn } from '../lib/hold-in';
+import { holdIn, type HoldIn } from '../lib/hold-in';
 import { chMenuMotion } from '../lib/menu-motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
 import { MenuItems, menuKeyDown, type MenuItem } from './Menu';
 import { Modal } from './Modal';
+import { CH_LONG_PRESS_MS, CH_LONG_PRESS_SLOP_PX } from '../lib/gesture-rules';
 
 const W = 232;
 const EDGE = 8;
@@ -19,11 +20,12 @@ const EDITABLE = 'input, textarea, select, [contenteditable]:not([contenteditabl
 
 /**
  * A touch held this long without moving opens the menu under the row (C8, owner decision 14; OVL-06). One long press
- * across Clubhouse (motion audit 2026-12-03, B7): 450 ms, as a peek's (lib/hold-in.ts).
+ * across Clubhouse (motion audit 2026-12-03, B7): 450 ms, as a peek's. It lives with the other gesture numbers
+ * (lib/gesture-rules.ts).
  */
 export const CTX_HOLD_MS = CH_LONG_PRESS_MS;
 /** A finger that moves further than this before then is scrolling or swiping, not holding. */
-const HOLD_SLOP_PX = 10;
+const HOLD_SLOP_PX = CH_LONG_PRESS_SLOP_PX;
 
 /** The handlers a row takes to open its menu. Spread them on the row. */
 export interface ContextMenuBind {
