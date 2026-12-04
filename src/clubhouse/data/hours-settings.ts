@@ -58,4 +58,3 @@ export async function loadHoursSettings(sb: SupabaseClient<Database>, teamId: st
   }
   return { settings, untimedHours, settingsFrom, storeMissing, settingsError };
 }
-
