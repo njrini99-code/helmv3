@@ -30,7 +30,9 @@ describe('W2: Round posted draws its check', () => {
 
   it('ring on the quick beat; window and ink on the marks beat, iOS curve, the same 80 ms in; none under Reduce Motion', () => {
     const a = animations();
-    expect(a.get('.ch-rt-subm__ok[data-draw]')).toEqual({ value: 'ch-in var(--ch-dur-quick) var(--ch-ease-out) both', reduceGuard: true });
+    // MO-1: the spinner's arc closes into the ring (scale and opacity) over the quick beat on the iOS curve.
+    expect(a.get('.ch-rt-subm__ok[data-draw]')).toEqual({ value: 'ch-arrive var(--ch-dur-quick) var(--ch-ease-ios) both', reduceGuard: true });
+    expect(css).toMatch(/\.ch-rt-subm__ok\[data-draw\] \{\s*--ch-arrive-t: scale\(0\.84\);/);
     const delay = 'calc(var(--ch-dur-marks) - var(--ch-dur-release))';
     expect(a.get('.ch-rt-subm__ok[data-draw] .ch-rt-subm__tick')).toEqual({ value: `ch-check-window var(--ch-dur-marks) var(--ch-ease-ios) ${delay} both`, reduceGuard: true });
     expect(a.get('.ch-rt-subm__ok[data-draw] .ch-rt-subm__ink')).toEqual({ value: `ch-check-ink var(--ch-dur-marks) var(--ch-ease-ios) ${delay} both`, reduceGuard: true });

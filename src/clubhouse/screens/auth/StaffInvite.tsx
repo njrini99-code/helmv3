@@ -330,9 +330,9 @@ function Create({ preview, program, token, writes, returnTo, focusOnMount, probl
       <p className="ch-au-sub">You’ve been invited to coach. Make your account to get access.</p>
       <Offer preview={preview} program={program} compact />
       <div className="ch-au-fields" data-shake={shake} data-ch-code={shake ? 'CH-15609' : undefined}>
-        <GateInput id={`${ids}-name`} label="Full name" inputRef={refs.name} autoComplete="name" autoCapitalize="words" enterKeyHint="next" invalid={problem?.field === 'name'} aria-describedby={problem ? `${ids}-err` : undefined} value={name} onChange={(e) => (setName(e.target.value), clear())} />
-        <GateInput id={`${ids}-email`} label="Email" inputRef={refs.email} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" placeholder="you@school.edu" invalid={problem?.field === 'email'} aria-describedby={problem ? `${ids}-err` : undefined} value={email} onChange={(e) => (setEmail(e.target.value), clear())} />
-        <PasswordInput id={`${ids}-pw`} label="Password" inputRef={refs.password} autoComplete="new-password" enterKeyHint="go" show={show} onToggle={() => setShow((v) => !v)} invalid={problem?.field === 'password'} aria-describedby={`${ids}-rules${problem ? ` ${ids}-err` : ''}`} value={password} onChange={(e) => (setPassword(e.target.value), clear())} />
+        <GateInput id={`${ids}-name`} kind="name" label="Full name" inputRef={refs.name} invalid={problem?.field === 'name'} aria-describedby={problem ? `${ids}-err` : undefined} value={name} onChange={(e) => (setName(e.target.value), clear())} />
+        <GateInput id={`${ids}-email`} kind="email" label="Email" inputRef={refs.email} placeholder="you@school.edu" invalid={problem?.field === 'email'} aria-describedby={problem ? `${ids}-err` : undefined} value={email} onChange={(e) => (setEmail(e.target.value), clear())} />
+        <PasswordInput id={`${ids}-pw`} kind="new-password" label="Password" inputRef={refs.password} enterKeyHint="go" show={show} onToggle={() => setShow((v) => !v)} invalid={problem?.field === 'password'} aria-describedby={`${ids}-rules${problem ? ` ${ids}-err` : ''}`} value={password} onChange={(e) => (setPassword(e.target.value), clear())} />
         <PasswordRules id={`${ids}-rules`} password={password} />
       </div>
       {problem && (

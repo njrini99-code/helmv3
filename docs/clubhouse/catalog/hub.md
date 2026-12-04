@@ -41,7 +41,7 @@ action, so a toast's Retry that lands does it too.
 
 | # | When | They see | How | Test |
 | --- | --- | --- | --- | --- |
-| CH-10001 | A player's RSVP reply fails | "Couldn't send your reply for Team dinner" + Retry; the reply goes back to what it was. Done: "You're going to Team dinner" (maybe: "Marked maybe for …"; can't: "Your coach knows you can't make …") | `useAction('hub.reply')` → `respondToEvent` | hub.test › CH-10001 |
+| CH-10001 | A player's RSVP reply fails | "Couldn't send your reply for Team dinner" + Retry; the reply goes back to what it was. Done: "You're going to Team dinner" (maybe: "Marked maybe for …"; can't: "Your coach knows you can't make …") | `useAction('hub.reply')`; Home's Up next Accept uses the code (`useAction('home.accept')`, NA-7: "Couldn't accept Team dinner"; the key goes back to Accept) → `respondToEvent` | hub.test › CH-10001 |
 | CH-10002 | Acknowledging a post fails | "Couldn’t acknowledge "Pairings and tee times for Thursday"" + Retry; Got it comes back | `useAction('hub.acknowledge')` → `acknowledgeAnnouncement` | hub.test › CH-10002 |
 | CH-10003 | Checking off a task fails | "Couldn't mark Sign travel waiver done" + Retry; the box unchecks. Done: "Sign travel waiver done" | `useAction('hub.completeTask')` → `completeTask` | hub.test › CH-10003 |
 | CH-10004 | A file won't open | "Couldn't open Travel waiver" + "The file may have been removed. Try again, or ask your coach to share it again." The blank tab closes | `useAction('hub.openDocument')` → `getPreviewUrl` | hub.test › CH-10004 |
@@ -144,7 +144,7 @@ Logistics first.
 | # | When | They see | How | Test |
 | --- | --- | --- | --- | --- |
 | CH-10602 | Changing tabs | The underline slides to the new tab on the press (quick), as on a player's profile | `layoutId` on `.ch-hb-tabs__bar` | preview |
-| CH-10603 | The tab's panel swaps | The panel renders just behind the underline (`useDeferredValue`) and fades in with a 6px rise (base) while the old one fades out (quick), hidden from assistive tech. Instant with reduced motion; never on first paint | `Swap` (`ui/Swap.tsx`) | hub.test › CH-10409 |
+| CH-10603 | The tab's panel swaps | The panel renders just behind the underline (`useDeferredValue`) and fades in with a 6px rise (base) while the old one fades out (quick), hidden from assistive tech. Under Reduce Motion a 180 ms crossfade with nothing moving; instant with Animations off; never on first paint | `Swap` (`ui/Swap.tsx`) | hub.test › CH-10409 |
 
 ## 107xx Haptics
 

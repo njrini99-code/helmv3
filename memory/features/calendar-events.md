@@ -160,6 +160,13 @@ The route is shared by coaches and players, but permissions and actions differ. 
 - `src/app/golf/actions/calendar-events.ts` — event lifecycle CRUD (createGolfEvent / updateGolfEvent / deleteGolfEvent), RSVP, conflicts and availability; the separate `event-lifecycle.ts` no longer exists. Coach busy time lives in `calendar-blocked-time.ts` and the notification feed in `calendar-notifications.ts` (all three were split out of the former `golf.ts`, see `src/app/golf/actions/ACTIONS.md`)
 - `src/app/golf/actions/recurring-events.ts`
 - `src/lib/calendar/**`
+- `src/app/api/calendar/events/[id]/ics/route.ts` — one event as a calendar
+  file for Clubhouse's Add to Calendar (NA-6, owner pick 2026-12-03). Session
+  client, so `golf_events` RLS decides first; then the viewer must coach the
+  event's team (`is_team_coach`) or be on its active roster. Class meetings are
+  never exported; a player gets a meeting only when invited. Every refusal is
+  one 404; signed out is 401. The file holds title, time, all-day and location
+  only, `Cache-Control: private, no-store`. Tests beside it.
 
 ## Core Data
 
@@ -315,7 +322,8 @@ legacy `is_recurring` flag in sync for older consumers.
   (`src/lib/calendar/meeting-visibility.ts` + `meeting-invites.ts`) on every
   player read that carries titles: the calendar page and its client range
   fetch (in the query, not after), player Home, the player hub, Travel's
-  "Linked to" title, `GET /api/calendar/events`, the iCal team feed (admin
+  "Linked to" title, `GET /api/calendar/events`, the single-event calendar
+  file `GET /api/calendar/events/<id>/ics` (NA-6), the iCal team feed (admin
   client: owner not a coach of the team ⇒ player view), and busy periods
   (`getUserBusyPeriodsWithStatus`: a meeting is busy time only for its
   invitees). `respondToEvent` refuses a reply to a meeting the player is not

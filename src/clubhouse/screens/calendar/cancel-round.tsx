@@ -11,6 +11,7 @@ import { haptic } from '../../lib/haptics';
 import { isOffline } from '../../lib/use-action';
 import type { ChCalEvent } from './model';
 import { refusalNotice, type TournamentRefusal } from '../tournaments/fields/refusals';
+import { Input } from '../../ui/Input';
 
 export type ChCancelScope = 'round' | 'tournament';
 
@@ -202,7 +203,7 @@ export function CancelRoundDialog({ event, onClose, onConfirm }: { event: ChCalE
     >
       <label className="ch-field">
         <span className="ch-field__label">Reason · optional</span>
-        <input className="ch-input" placeholder="Rain, frost, course closed" maxLength={120} value={reason} onChange={(ev) => setReason(ev.target.value)} />
+        <Input kind="text" enterKeyHint="done" className="ch-input" placeholder="Rain, frost, course closed" maxLength={120} value={reason} onChange={(ev) => setReason(ev.target.value)} />
       </label>
       {round && r.roundsCount > 1 && (
         <Button data-ctl="CTL-P006-031" variant="ghost" size="sm" onClick={() => setScope('tournament')}>

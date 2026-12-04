@@ -17,6 +17,7 @@ import { useWarmStyles } from "./use-warm-styles";
 import { useLastKnownShell } from "./shell-memory";
 import { OfflineSync } from "./OfflineSync";
 import { DeepLinks } from "./DeepLinks";
+import { StatusTapToTop } from "./status-tap";
 import { ChPhoneHintProvider } from "../lib/use-phone";
 import { ChClockProvider } from "../lib/use-clock";
 import type { ChClock } from "../lib/clock-cookie";
@@ -53,6 +54,8 @@ export function ClubhouseShell({
       <ChClockProvider clock={clock}>
         <SessionActivityProvider>
           <NativeSwipeBackBridge />
+          {/* NA-4: in the app, a status-bar tap takes the open sheet or pushed screen to its top. */}
+          <StatusTapToTop />
           <ThemeApplier />
           <OfflineSync />
           <DeepLinks />

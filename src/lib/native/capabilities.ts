@@ -36,7 +36,13 @@ export type NativeCapability =
   | 'coreHapticsV1'
   | 'badgeV1'
   | 'liveActivityV1'
-  | 'notificationActionsV1';
+  | 'notificationActionsV1'
+  /**
+   * NA-6 (owner pick 2026-12-03): add one event to iOS Calendar with EventKitUI's preview. No native code yet and so no
+   * map entry: until a build ships the plugin, Clubhouse hides Add to Calendar in the app
+   * (src/clubhouse/screens/calendar/add-to-calendar.ts). Its hand-off point is that module's `offersAddToCalendar`.
+   */
+  | 'calendarEventV1';
 
 /**
  * Minimum iOS build (CFBundleVersion) that ships each capability.

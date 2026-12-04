@@ -113,7 +113,8 @@ describe('Rounds library: a refresh in flight (rule 2)', () => {
     refreshing.now = true;
     rerender(lib(PREVIEW_ROUNDS_FAILED));
     const btn = within(code('CH-11213')!).getByRole('button', { name: 'Trying again…' }) as HTMLButtonElement;
-    expect(btn.disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(btn.getAttribute('aria-disabled')).toBe('true');
     await user.click(btn);
     expect(refreshing.refresh).not.toHaveBeenCalled();
   });

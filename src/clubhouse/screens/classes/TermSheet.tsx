@@ -13,6 +13,7 @@ import { useAction } from '../../lib/use-action';
 import { TIMEZONE_OPTIONS } from '../settings/model';
 import { termComplete, termDefaults, validateTerm, type OtherTerm, type TermValues } from './term-form';
 import '../../styles/class-awareness.css';
+import { Input } from '../../ui/Input';
 
 /**
  * P-10 class awareness: "Fall 2026 term". The coach confirms the dates class status uses; outside them no one shows as
@@ -117,7 +118,7 @@ export function TermSheet({
           <label htmlFor={`${id}-label`} className="ch-field__label">
             Term name
           </label>
-          <input id={`${id}-label`} className="ch-input" value={v.label} maxLength={40} autoComplete="off" onChange={(e) => set('label', e.target.value)} placeholder="e.g. Fall 2026" {...field('label')} />
+          <Input kind="text" enterKeyHint="done" id={`${id}-label`} className="ch-input" value={v.label} maxLength={40} onChange={(e) => set('label', e.target.value)} placeholder="e.g. Fall 2026" {...field('label')} />
         </div>
         <div className="ch-field">
           <span className="ch-field__label" id={`${id}-start-l`}>

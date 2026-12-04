@@ -9,6 +9,7 @@ import { Button } from '../../../../ui/Button';
 import { Icon } from '../../../../ui/Icon';
 import { useUndoWindow } from '../../plan/useUndoWindow';
 import { flyPageToFolder, squashFolder } from '../ask-flight';
+import { Input } from '../../../../ui/Input';
 
 const FIELD_MAX = 60;
 /** The row for "no folder": the document sits in Documents itself. */
@@ -170,7 +171,8 @@ export function SaveCard({ title, body, onClose }: { title: string; body: string
                   }}
                 >
                   <Icon icon={FolderClosed} size={18} />
-                  <input
+                  <Input
+                    kind="text"
                     ref={(el) => {
                       el?.focus({ preventScroll: true });
                     }}

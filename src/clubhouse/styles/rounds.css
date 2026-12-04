@@ -63,6 +63,24 @@
 .ch-rd-unf .ch-notice {
   margin: auto 0;
 }
+/* MO-4: the last unfinished round leaving as the idle state rises (parts.tsx LeavingCard). The two stand in one grid cell
+   inside the card's frame, so the card keeps the taller one's height and nothing animates a height. */
+.ch-rd-unf.is-swap {
+  display: grid;
+}
+.ch-rd-unf__layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ch-rd-unf__layer.is-was {
+  pointer-events: none;
+}
+/* With nothing leaving, the idle words stand in the card itself, as flex items of its column. */
+.ch-rd-unf__body {
+  display: contents;
+}
 .ch-rd-unf__top {
   display: flex;
   justify-content: space-between;
@@ -2282,6 +2300,26 @@ a.ch-trd-open:focus-visible {
     gap: 12px;
     min-height: 58px;
     border-top-color: var(--ch-ledger-rule-soft);
+  }
+  /* NA-2: on the phone each unfinished round is a swipe row (ui/SwipeRow.tsx). The li is the swipe's frame, keeping its
+     rule; the row's layout moves to the content that slides, so the course and Continue travel together over Discard. */
+  .ch-rd.is-phone .ch-rd-more li.ch-rd-more__swipe {
+    display: block;
+    padding: 0;
+  }
+  .ch-rd.is-phone .ch-rd-more__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ch-space-3);
+    min-height: 58px;
+    padding: var(--ch-space-2) 0;
+  }
+  .ch-rd.is-phone .ch-rd-more__row > span:first-child {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ch-space-1);
   }
 
   /* The book: each month a section under the double rule; each round a row. */

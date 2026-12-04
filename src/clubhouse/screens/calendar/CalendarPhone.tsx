@@ -595,7 +595,8 @@ function DayPage({
           </ul>
         )}
         {(timed.length > 0 || gone.length > 0) && (
-        <ol ref={agenda} className="ch-calm-agenda">
+        // L6, MO-9 B: the saved event's row (`li[data-ev-id]`), or this agenda without it, takes the wash (Calendar.tsx washTargets).
+        <ol ref={agenda} className="ch-calm-agenda" data-date={anchor}>
           {timed.map((e, i) => {
             // The rows of events that left this day come before the first event that starts after them.
             const before = gone.filter((g) => (g.fromStart ?? -1) <= (e.allDay ? -1 : (e.start ?? 0)) && !timed.slice(0, i).some((x) => (g.fromStart ?? -1) <= (x.allDay ? -1 : (x.start ?? 0))));

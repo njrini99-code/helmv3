@@ -26,6 +26,7 @@ import { TourChip, TourCrumb, TourFailed, TourHead, TourLoading, TourMain, TourP
 import { useTourPaths } from './paths';
 import type { ChTourPlayerData, ChTourPlayerEvent, ChTourReveal, PlayerEventProps } from './types';
 import '../../styles/tournaments-player.css';
+import { Textarea } from '../../ui/Input';
 
 const TITLE_ID = 'ch-tour-pl-title';
 const REFLECTION_MAX = 4000;
@@ -534,7 +535,7 @@ function Reflection({ ev, started, error }: { ev: ChTourPlayerEvent; started: bo
         >
           <label className="ch-field">
             <span className="ch-field__label">What went well, what cost strokes, what you will work on</span>
-            <textarea className="ch-input ch-tour-pl-reflect__box" rows={5} maxLength={REFLECTION_MAX} value={text} onChange={(x) => setText(x.target.value)} />
+            <Textarea kind="notes" className="ch-input ch-tour-pl-reflect__box" rows={5} maxLength={REFLECTION_MAX} value={text} onChange={(x) => setText(x.target.value)} />
           </label>
           <div className="ch-tour-pl-reflect__a">
             <span className="ch-tour-pl-muted">{ev.reflection?.updatedAt && !dirty ? 'Saved' : dirty ? 'Not saved yet' : ''}</span>

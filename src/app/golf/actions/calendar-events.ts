@@ -589,7 +589,12 @@ async function copyGolfEventsToNextWeekImpl(input: CopyWeekInput): Promise<CopyW
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { success: false, error: 'You must be signed in to copy events' };
-    const { data: coach } = await supabase.from('golf_coaches').select('id, organization_id').eq('user_id', user.id).maybeSingle();
+    const { data: coach, error: coachError } = await supabase.from('golf_coaches').select('id, organization_id').eq('user_id', user.id).maybeSingle();
+    if (coachError) {
+      // A failed read is not "not a coach": say the copy didn't happen, and log it.
+      await logServerError(`copyGolfEventsToNextWeek coach read failed: ${describeError(coachError)}`, { action: 'golf.copyGolfEventsToNextWeek.coach', featureArea: 'calendar' }, 'error');
+      return { success: false, error: 'Couldn’t check your coach account. Nothing was copied.' };
+    }
     if (!coach) return { success: false, error: 'Only coaches can create team events' };
     const teamId = await getCoachTeamId(supabase, coach.organization_id, coach.id);
     if (!teamId) return { success: false, error: 'Coach not assigned to a team' };

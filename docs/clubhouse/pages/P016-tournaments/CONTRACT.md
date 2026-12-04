@@ -304,10 +304,19 @@ A value that changes after first paint takes its new value in place and gets the
 520 ms changed-wash (CH-16601, D-100); nothing rolls and nothing draws in on
 first paint.
 
+The wash is opacity on a layer under the cell (`TourWash`, `.ch-tour-wash`), so it composites; around an opaque chip
+it shows as a halo just outside it. It is information, not travel: under Reduce Motion it holds and fades the same,
+and with Animations off it holds 520 ms, then goes at once. On the lineup (MO-10, 3 Dec 2026) a move washes the spot a
+player took (both spots on a swap), their roster place, the alternate when that is where they went, and the "n of m
+set" chips; a full lineup's Full keys stay still. On the live round (MO-14) a score that changes who counts washes the
+lanes whose Counting chip flipped and the team line's "n of m counting in", and only those.
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 161601 | CH-16601 | `A_VALUE_CHANGES_AFTER_FIRST_PAINT` | A value changes after first paint (a live score, a team total, a place) |
 | 161602 | CH-16650 | `HOME_A_TOURNAMENT_ARRIVES_WHILE_THE_PAGE` | Home: a tournament arrives while the page is open (another tab or coach set it up; P-5 M9) |
+| 161603 | CH-16690 | `LINEUP_A_PLAYER_IS_ADDED_MOVED_OR` | Lineup: a player is added, moved or taken out (MO-10) |
+| 161604 | CH-16691 | `LIVE_ROUND_A_SCORE_CHANGES_WHO_COUNTS` | Live round: a score changes who counts (MO-14) |
 
 From the shell (P001): 11601 CH-1601, 11602 CH-1602, 11603 CH-1603,
 11604 CH-1604, 11605 CH-1605, 11606 CH-1606, 11607 CH-1607, 11608 CH-1608,

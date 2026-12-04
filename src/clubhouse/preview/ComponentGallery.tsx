@@ -26,6 +26,7 @@ import { Inset, Surface } from '../ui/Surface';
 import { Switch } from '../ui/Switch';
 import { useToast } from '../ui/Toast';
 import { PLAYGROUND_CHANNEL, draftCSS, validDraft, type Draft } from './playground-tokens';
+import { Input } from '../ui/Input';
 
 export function ComponentGallery() {
   const [draft, setDraft] = useState<Draft>({});
@@ -65,9 +66,9 @@ export function ComponentGallery() {
         <IconButton icon={Ellipsis} label="Unavailable actions" disabled /></div>
     </section>
     <section className="ch-gallery__section" aria-labelledby="gallery-fields"><h2 id="gallery-fields">Fields and selection</h2>
-      <label className="ch-gallery__field">Event name<input className="ch-input" value={name} onChange={event => setName(event.target.value)} /></label>
-      <label className="ch-gallery__field">Unavailable field<input className="ch-input" disabled defaultValue="Pending permission" /></label>
-      <label className="ch-gallery__field">Invalid field<input className="ch-input" aria-invalid="true" aria-describedby="gallery-validation" defaultValue="" /></label>
+      <label className="ch-gallery__field">Event name<Input kind="text" className="ch-input" value={name} onChange={event => setName(event.target.value)} /></label>
+      <label className="ch-gallery__field">Unavailable field<Input kind="text" className="ch-input" disabled defaultValue="Pending permission" /></label>
+      <label className="ch-gallery__field">Invalid field<Input kind="text" className="ch-input" aria-invalid="true" aria-describedby="gallery-validation" defaultValue="" /></label>
       <p id="gallery-validation">Enter an event name before continuing.</p>
       <SearchField label="Search players" placeholder="Search players" value={search} onChange={setSearch} />
       <Select label="View selection" value={selected} options={[{ value: 'team', label: 'Team' }, { value: 'player', label: 'Player' }]} onChange={setSelected} />
@@ -96,7 +97,7 @@ export function ComponentGallery() {
       <Modal open={open} onClose={() => setOpen(false)} title={title} description="Changes in this example stay local."
         footer={<><Button onClick={() => setOpen(false)}>Cancel</Button><Button variant="primary" onClick={() => setOpen(false)}>Done</Button></>}>
         {menu}{Array.from({ length: stress ? 16 : 2 }, (_, index) => <label className="ch-gallery__field" key={index}>
-          Note {index + 1}<input className="ch-input" defaultValue={stress ? title : 'Practice round'} /></label>)}
+          Note {index + 1}<Input kind="text" className="ch-input" defaultValue={stress ? title : 'Practice round'} /></label>)}
       </Modal>
     </section>
     <section className="ch-gallery__section" aria-labelledby="gallery-data"><h2 id="gallery-data">Identity and golf data</h2>

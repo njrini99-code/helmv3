@@ -585,7 +585,15 @@ tint and never scales. The shell's: the page crossfade, the press on keys,
 sheets and pushes (11601 to 11613, D-64); there is no first-paint rise. All six
 are checked in the browser preview; calendar.test also forces the view, period
 and day swaps (CH-6604, CH-6605, CH-6606), and the phone's were frame-sampled in
-WebKit at 390 (instant with reduced motion).
+WebKit at 390 (instant with reduced motion). Since MO-8 (3 Dec 2026) every `Swap` crossfades over 180 ms under
+Reduce Motion with nothing moving, and is instant with Animations off.
+
+Practice hours (MO-17, 3 Dec 2026, 61608): changing how an event counts clears its warning visibly. The warning that
+cleared leaves through `ListPresence` (keyed by which warning it is, never its place: `flagKeys`), shrinking to .96 over
+180 ms while the ones below close up over 260 ms; the list stays mounted and CSS hides it once empty, so the last one
+leaves the same way. The day's cell and the event's line take the 520 ms changed-wash (`.ch-hrs-wash`, opacity on a
+layer). Reduce Motion: the warning fades and the gap closes at once, the washes the same; Animations off: the warning
+goes at once and the washes hold, then go.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -596,6 +604,7 @@ WebKit at 390 (instant with reduced motion).
 | 61605 | CH-6605 | `STEPPING_TO_ANOTHER_DAY_WEEK_OR_MONTH` | Stepping to another day, week or month (the arrows, the arrow keys, Today or a date) |
 | 61606 | CH-6606 | `CHOOSING_ANOTHER_DAY_IN_THE_PHONES_WEEK` | Choosing another day in the phone's week strip |
 | 61607 | CH-6640 | `TOURNAMENT_CHOSEN_TRACK_TURNED_ON_OR_OFF` | Tournament chosen (Track on), Track turned on or off, More details opened |
+| 61608 | CH-6607 | `PRACTICE_HOURS_A_CHANGE_TO_HOW_AN` | Practice hours: a change to how an event counts clears or moves a warning (MO-17) |
 
 From the shell (P001): 11601 CH-1601, 11602 CH-1602, 11603 CH-1603,
 11604 CH-1604, 11605 CH-1605, 11606 CH-1606, 11607 CH-1607, 11608 CH-1608,

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { CH_KEYBOARD, type ChKeyboardKind } from '../../../ui/keyboard';
 
 const src = (file: string) => readFileSync(join(process.cwd(), 'src/clubhouse', file), 'utf8');
 const css = (name: string) => src(`styles/${name}.css`);
@@ -88,8 +89,11 @@ describe('Home, Classes and Roster lane', () => {
   it('one binder wrapper (CRH-33); Return moves to the next field (MOB-CRH-8)', () => {
     expect(src('screens/classes/ClassesView.tsx')).not.toContain('<div className="ch-cl-deck">{deck}</div>');
     const form = src('screens/classes/ClassForm.tsx');
-    expect(form.match(/enterKeyHint="next"/g)).toHaveLength(5);
-    expect(form.match(/enterKeyHint="done"/g)).toHaveLength(1);
+    // The six one-line fields are ui/Input: each return key is the one written, or its kind's (input-keyboards, 3 Dec).
+    const fields = form.match(/<Input\b[\s\S]*?\/>/g) ?? [];
+    expect(fields).toHaveLength(6);
+    const hints = fields.map((f) => f.match(/enterKeyHint="(\w+)"/)?.[1] ?? CH_KEYBOARD[f.match(/kind="([\w-]+)"/)![1] as ChKeyboardKind].enterKeyHint);
+    expect(hints).toEqual(['next', 'next', 'next', 'next', 'next', 'done']);
   });
 
   const roster = css('roster');

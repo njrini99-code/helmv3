@@ -23,6 +23,7 @@ import { Menu } from '../../../ui/Menu';
 import { useToast } from '../../../ui/Toast';
 import { Tooltip } from '../../../ui/Tooltip';
 import { useAskDraft } from './drafts';
+import { Textarea } from '../../../ui/Input';
 
 /** The text box grows with its text and stops here; past it the box scrolls (a taller one hides the answer it is about). */
 const MAX_HEIGHT = 168;
@@ -441,7 +442,8 @@ export function AskComposer({ seed, scopeOf, variant, phone, players, busy, fail
         <label className="ch-ask-cmp__label" htmlFor={`${listId}-ta`}>
           {first ? 'Ask CoachHelm' : 'Reply to CoachHelm'}
         </label>
-        <textarea
+        <Textarea
+          kind="message"
           id={`${listId}-ta`}
           ref={box}
           className="ch-ask-cmp__ta"
@@ -449,8 +451,6 @@ export function AskComposer({ seed, scopeOf, variant, phone, players, busy, fail
           value={value}
           disabled={!!paused}
           placeholder={placeholder}
-          enterKeyHint="send"
-          autoComplete="off"
           aria-describedby={blocked ? `${listId}-blocked` : undefined}
           aria-autocomplete="list"
           aria-controls={pickerOpen ? pickIds.list : undefined}

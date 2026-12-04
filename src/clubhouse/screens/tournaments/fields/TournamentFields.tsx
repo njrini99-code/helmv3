@@ -39,6 +39,7 @@ import {
   type ChTourErrors,
   type ChTourState,
 } from './rounds-model';
+import { Input } from '../../../ui/Input';
 
 type Picking = { kind: 'main' } | { kind: 'round'; id: string } | null;
 
@@ -369,10 +370,10 @@ export function TournamentFields({
             <label className="ch-tfx__lbl" htmlFor={`${idPrefix}-field`}>
               Teams in the field
             </label>
-            <input
+            <Input
+              kind="numeric"
               id={`${idPrefix}-field`}
               className="ch-input ch-tfx__num"
-              inputMode="numeric"
               placeholder="Not set"
               value={s.fieldSize ?? ''}
               onChange={(e) => {
@@ -385,17 +386,17 @@ export function TournamentFields({
             <label className="ch-tfx__lbl" htmlFor={`${idPrefix}-host`}>
               Host
             </label>
-            <input id={`${idPrefix}-host`} className="ch-input" maxLength={120} placeholder="Host school or club" value={s.host} onChange={(e) => set({ host: e.target.value })} />
+            <Input kind="text" id={`${idPrefix}-host`} className="ch-input" maxLength={120} placeholder="Host school or club" value={s.host} onChange={(e) => set({ host: e.target.value })} />
           </div>
           <div className="ch-tfx__row">
             <label className="ch-tfx__lbl" htmlFor={`${idPrefix}-results`}>
               Results link
             </label>
             <div>
-              <input
+              <Input
+                kind="url"
                 id={`${idPrefix}-results`}
                 className="ch-input"
-                inputMode="url"
                 placeholder="Paste the results page link"
                 value={s.resultsUrl}
                 aria-invalid={!!err('resultsUrl')}

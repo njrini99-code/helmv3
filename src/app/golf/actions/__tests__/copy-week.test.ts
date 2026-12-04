@@ -201,6 +201,22 @@ describe('copyGolfEventsToNextWeek (CAL-3, 60185)', () => {
     expect(copies(t2)).toHaveLength(0);
   });
 
+  it('a failed read of the coach is not "not a coach": it says nothing was copied and logs the failure', async () => {
+    const t = install('u-coach', tables());
+    const ok = fake as { from: (table: string) => unknown };
+    const failing = () => {
+      const q: Record<string, unknown> = {};
+      Object.assign(q, { select: () => q, eq: () => q, maybeSingle: async () => ({ data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } }) });
+      return q;
+    };
+    fake = { ...ok, from: (table: string) => (table === 'golf_coaches' ? failing() : ok.from(table)) };
+    const r = await copyGolfEventsToNextWeek({ fromWeek: WEEK, sourceIds: [ID.practice] });
+    expect(r).toMatchObject({ success: false, error: 'Couldn’t check your coach account. Nothing was copied.' });
+    const { logServerError } = await import('@/lib/server-error-logger');
+    expect(logServerError).toHaveBeenCalledWith(expect.stringContaining('coach read failed'), expect.objectContaining({ action: 'golf.copyGolfEventsToNextWeek.coach' }), 'error');
+    expect(copies(t)).toHaveLength(0);
+  });
+
   it('60691: a part that fails says which events didn’t publish and keeps the rest', async () => {
     const t = install('u-coach', tables());
     const r = await copyGolfEventsToNextWeek({ fromWeek: WEEK, sourceIds: [ID.practice, ID.broken] });

@@ -423,6 +423,23 @@
       ]
     },
     {
+      "id": "ACT-P002-ACCEPT-EVENT",
+      "label": "Accept the Up next event (player, phone)",
+      "component": "src/clubhouse/screens/home/UpNextAccept.tsx#AcceptEvent",
+      "handler": "the Accept key on Up next: writes 'accepted', optimistic with rollback",
+      "useAction": "home.accept",
+      "service": "src/app/golf/actions/calendar-events.ts#respondToEvent",
+      "data": [
+        "golf_event_attendance"
+      ],
+      "bridge": {
+        "offline": 10703
+      },
+      "tests": [
+        "src/clubhouse/screens/home/__tests__/up-next-accept.test.tsx"
+      ]
+    },
+    {
       "id": "ACT-P002-OPEN-LEG-PLAYER",
       "label": "Open a player’s Game tab from the team’s four parts (coach)",
       "component": "src/clubhouse/screens/home/TeamLegs.tsx#TeamLegs",

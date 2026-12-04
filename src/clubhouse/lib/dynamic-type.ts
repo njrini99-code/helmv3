@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect } from 'react';
-import { typeScaleFor, typeScaleValue } from './type-scale';
+import { readScaleFor, typeScaleFor, typeScaleValue } from './type-scale';
 
 /**
  * The iPhone's text size as a scale (P008-C1): more than 1 above the default, capped at XXL; null at and under it (F-0014:
@@ -10,6 +10,18 @@ import { typeScaleFor, typeScaleValue } from './type-scale';
  * such font (every other platform, where rem and the browser's own text size do the work).
  */
 export function readDynamicTypeScale(doc: Document = document): number | null {
+  const size = readDynamicTypeBody(doc);
+  return size === null ? null : typeScaleFor(size);
+}
+
+/** The reading roles' scale (NA-9): the same reading, capped at AX3 instead of XXL. */
+export function readDynamicTypeReadScale(doc: Document = document): number | null {
+  const size = readDynamicTypeBody(doc);
+  return size === null ? null : readScaleFor(size);
+}
+
+/** `-apple-system-body`'s size in px on a touch screen, or null where it says nothing about Text Size. */
+function readDynamicTypeBody(doc: Document): number | null {
   // A Mac's -apple-system-body is 13px whatever the setting, so only a touch screen's says anything about Text Size.
   if (!doc.defaultView?.matchMedia?.('(pointer: coarse)').matches) return null;
   const probe = doc.createElement('span');
@@ -18,7 +30,7 @@ export function readDynamicTypeScale(doc: Document = document): number | null {
   doc.documentElement.appendChild(probe);
   const size = parseFloat(getComputedStyle(probe).fontSize);
   probe.remove();
-  return typeScaleFor(size);
+  return size;
 }
 
 /**
@@ -35,6 +47,10 @@ export function useChDynamicType(): void {
       const scale = readDynamicTypeScale();
       if (scale === null) html.style.removeProperty('--ch-type-scale');
       else html.style.setProperty('--ch-type-scale', typeScaleValue(scale));
+      // NA-9: reading text keeps growing past XXL, to AX3.
+      const reading = readDynamicTypeReadScale();
+      if (reading === null) html.style.removeProperty('--ch-type-scale-read');
+      else html.style.setProperty('--ch-type-scale-read', typeScaleValue(reading));
     };
     read();
     document.addEventListener('visibilitychange', read);
@@ -43,6 +59,7 @@ export function useChDynamicType(): void {
       document.removeEventListener('visibilitychange', read);
       window.removeEventListener('resize', read);
       html.style.removeProperty('--ch-type-scale');
+      html.style.removeProperty('--ch-type-scale-read');
     };
   }, []);
 }
