@@ -81,7 +81,8 @@ describe('Calendar on the phone: the List’s Reply and the counts', () => {
     const owed = ev('owed', { title: 'Team dinner', type: 'meeting', rsvpRequired: true, rsvp: { jonah: 'pending' } });
     const answered = ev('answered', { title: 'Film session', type: 'meeting', start: 18, end: 19, rsvpRequired: true, rsvp: { jonah: 'accepted' } });
     mount({ ...PREVIEW_CALENDAR_PLAYER, view: 'agenda', anchor: DAY, events: [owed, answered] });
-    const row = (title: string) => screen.getByText(title).closest('button')!;
+    // The List's own rows (CAL-2's Needs your reply above them names the owed event too).
+    const row = (title: string) => screen.getAllByText(title).map((t) => t.closest('button')!).find((b) => b.classList.contains('ch-ag__row'))!;
     expect(within(row('Team dinner')).getByText('Reply')).toBeTruthy();
     expect(within(row('Film session')).queryByText('Reply')).toBeNull();
   });

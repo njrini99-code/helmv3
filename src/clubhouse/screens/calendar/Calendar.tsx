@@ -21,7 +21,7 @@ import { Swap } from '../../ui/Swap';
 import { useNow } from '../../lib/use-now';
 import { haptic } from '../../lib/haptics';
 import { chReport, chTrail } from '../../lib/track';
-import { addDays, addMonths, CAL_HH, daylightOn, zonedNow, dayNum, dowOf, fmtHour, type ChDaylight, findOverlaps, focusHour, monthCells, monthKey, monthName, viewTitle, weekDates, yearOf, zoneGapMin, zoneGapWords, type ChCalEvent, type ChCalPerson, type ChCalType, type ChCalView } from './model';
+import { addDays, addMonths, CAL_HH, daylightOn, zonedNow, dayNum, dowOf, fmtHour, type ChDaylight, findOverlaps, focusHour, monthCells, monthKey, monthName, viewTitle, weekDates, yearOf, zoneGapMin, zoneGapWords, homeView, type ChCalEvent, type ChCalPerson, type ChCalType, type ChCalView } from './model';
 import { useDeviceZone } from './device-zone';
 import { AgendaView, MonthView, TimeGrid, type ChMoveTarget, type ChNow } from './views';
 import { barPill, barSpan, daysBetween, respan, type ChBarTarget } from './drag-model';
@@ -565,9 +565,10 @@ function ChangeAnnouncer({ events }: { events: ChCalEvent[] }) {
   );
 }
 
-const buildUrl = (view: ChCalView, date: string, today: string, event?: string) => {
+const buildUrl = (view: ChCalView, date: string, today: string, event?: string, home: ChCalView = 'week') => {
   const q = new URLSearchParams();
-  if (view !== 'week') q.set('view', view);
+  // CAL-2: the role's home view needs no `?view`; any other is written, so a player's Week survives a reload.
+  if (view !== home) q.set('view', view);
   if (date !== today) q.set('date', date);
   if (event) q.set('event', event);
   const s = q.toString();
@@ -765,7 +766,7 @@ function CalendarBody({
 
   const go = useCallback(
     (nextView: ChCalView, nextAnchor: string) => {
-      const url = buildUrl(nextView, nextAnchor, data.today);
+      const url = buildUrl(nextView, nextAnchor, data.today, undefined, homeView(data.role));
       chTrail(`calendar ${nextView} ${nextAnchor}`);
       if (nextAnchor >= data.range.from && nextAnchor <= data.range.to && (nextView !== 'month' || monthKey(nextAnchor) === monthKey(data.anchor) || (monthCells(nextAnchor)[0]!.date >= data.range.from && monthCells(nextAnchor).at(-1)!.date <= data.range.to))) {
         target.current = null;
@@ -777,7 +778,7 @@ function CalendarBody({
       target.current = nextAnchor;
       start(() => router.push(url, { scroll: false }));
     },
-    [data.today, data.range, data.anchor, router],
+    [data.today, data.range, data.anchor, data.role, router],
   );
 
   const step = useCallback(
@@ -936,7 +937,7 @@ function CalendarBody({
     const e = data.events.find((x) => x.id === id && (!date || x.date === date)) ?? data.events.find((x) => x.id === id);
     if (!e) {
       // P-14: a moved-away row can link to a day outside the loaded window; the address carries the event, and its own day opens.
-      if (date && !data.eventsError) window.location.assign(buildUrl(view, date, data.today, id));
+      if (date && !data.eventsError) window.location.assign(buildUrl(view, date, data.today, id, homeView(data.role)));
       return;
     }
     // A-25: an event opened from the keyboard (Enter or Space on its block, bar or agenda row) takes focus into its
@@ -1407,7 +1408,7 @@ function CalendarBody({
                       selDate={anchor}
                       onPick={(d) => {
                         setAnchor(d);
-                        window.history.replaceState(null, '', buildUrl('month', d, data.today));
+                        window.history.replaceState(null, '', buildUrl('month', d, data.today, undefined, homeView(data.role)));
                         const firstEv = events.filter((e) => e.date === d && e.type !== 'class').sort((a, b) => (a.start ?? -1) - (b.start ?? -1))[0];
                         if (firstEv) open(firstEv.id, d);
                         else if (monthKey(d) !== monthKey(anchor)) go('month', d);

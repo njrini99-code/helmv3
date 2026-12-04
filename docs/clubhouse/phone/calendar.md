@@ -48,3 +48,22 @@ The failed-read notices are the desktop's (CH-6201 to CH-6203, CH-6212). A day w
 ## Gestures and haptics
 
 Selection on a day, a view change and opening an event; the sheet drags shut (the shell's CH-1611). Reduced motion turns the press and reveal off.
+
+## Owner amendments, 2026-12-03 (Calendar design options, D-22)
+
+The owner picked these over the approved board; each is built and tested on `agent/calendar-picks`:
+
+- **What needs you this week (CAL-1).** One line under the month, from the desk Summary's source (`attentionOf`):
+  "1 overlap · 9 replies pending this week" for a coach, "2 events need your reply" for a player; a tap opens the
+  Summary's Needs attention list as a sheet. No line when nothing is due; a failed replies read says so (CH-6205).
+- **A player opens on Up next (CAL-2).** With no `?view`, `?date` or `?event`, a player lands on List from today, with
+  "Needs your reply" (each owed event and when replies close) at its head. Any address still wins; a coach keeps Day.
+  The page writes `?view` for any other view, so a player's choice survives a reload.
+- **All-day band (CAL-9).** All-day items, and a timed run's whole middle days, sit in a band above the day's times,
+  one 44px row each with "Day 2 of 3"; the timed list starts at the first time.
+
+The same pass adds, without changing the board's layout: the reply leading the sheet (CAL-4), replies still out on a
+coach's rows (CAL-6), grouped Responses with Nudge (CAL-7), the time column's overnight and AM/PM lines (CAL-10), the
+device's own time when it is in another zone (CAL-11), a reply landing on its row (CAL-12) and the on-deck card with
+Take attendance (CAL-5). `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-cal-*.md` has each.
+

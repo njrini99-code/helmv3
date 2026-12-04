@@ -37,8 +37,12 @@ proved.
 Status: DEFINED
 
 Calendar opens on the week that holds today, with the team's events on a grid
-and the day's panel beside it (60101). The address decides the view, the day and
-the open event, and anything that is not real falls back (60102). Other pages
+and the day's panel beside it (60101); with no view, day or event in the
+address a player opens on the List from today, headed by Needs your reply (each
+owed event with when replies close), and a coach on the week (CAL-2, owner pick
+2026-12-03, amends D-22). The address decides the view, the day and
+the open event, and anything that is not real falls back (60102); the page
+writes `?view` for any view other than the role's own, so a reload keeps it. Other pages
 open New event through `?new=1` and its seeds (60103). Every time is in the
 team's zone (60104). When the device is in another zone (read in the browser
 after mount, so the server render never differs), the phone's eyebrow and the
@@ -63,7 +67,7 @@ draws the grid, and the panel says there is nothing on the team calendar today
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 60101 | — | `CALENDAR_READY` | Calendar opens on the week that holds today, for a coach and for a player: the month, the count of team events this week and the team's zone, the week grid, and beside it the day's panel (today's events, what needs attention, where the data comes from); a coach also gets New event. On the phone the week opens as Day. |
+| 60101 | — | `CALENDAR_READY` | Calendar opens on the week that holds today for a coach, and on the List from today for a player (CAL-2, owner 2026-12-03): the month, the count of team events this week and the team's zone, the week grid, and beside it the day's panel (today's events, what needs attention, where the data comes from); a coach also gets New event. On the phone the week opens as Day; a player's List opens with Needs your reply. |
 | 60102 | — | `ADDRESS_HOLDS_VIEW_DAY_AND_EVENT` | The address decides what is shown: ?view=day\|week\|month\|agenda, ?date=YYYY-MM-DD and ?event=<id> are read on the server, so the right window and the open panel are there on first paint and a state can be linked. A value that is not real (an unknown view, an impossible date such as 2026-02-30) falls back to the week and to today, an event that is no longer in the loaded range says so (CH-6305), and changing the view or the day rewrites the address. |
 | 60103 | — | `SEEDS_FROM_OTHER_PAGES` | ?new=1 opens New event once for a coach and drops itself from the address; &with=<player> makes it a meeting with only that player invited (a player the Calendar does not list invites nobody, never the team); &type= picks the new event's type from those a coach can create and ignores anything else. |
 | 60104 | — | `TIMES_ARE_THE_TEAMS_ZONE` | The loader reads every event that overlaps its window (it starts before the window ends and ends on or after its start), not only those that start in it, so a trip that began before the window fills the window's first days. Every time is resolved on the server in the team's timezone (Eastern time until the team sets one, and the page says so): a timed event is filed under its local day and hour; one that runs past midnight is on every day it covers, as production's calendar places it (its start to midnight, whole days, midnight to its end; one that ends at midnight exactly holds nothing of the next day), each day naming its part (From 7:00 AM, All day, Until 4:30 PM) and the panel the run's start and end; editing, Duplicate and a series edit from any of its days send the run's first day, start, last day and end, and in the week it is one bar in the all-day lane that drags by whole days with its times kept (P-4 4.5); an all-day event keeps its stored dates, one entry for each day of a span. The team's trips are read beside the events (golf_travel_itineraries, by team, never a test trip): a trip planned in Team Hub with no calendar event is a read-only all-day Travel row on each day it covers, its detail giving its departure and return times, its place and View itinerary to Team Hub's Travel; a trip linked to an event shows once, as that event (prod audit 2026-11-15, N13P-24). |

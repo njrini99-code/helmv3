@@ -27,7 +27,7 @@ import { MarkBadge, MovedAwayRow, useRowMark } from './change-note';
 import type { ChMovedAway } from './change-view';
 import { useMarkReader } from '../../lib/use-change-marks';
 import { PhoneTop } from '../../shell/phone-chrome';
-import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, onDeck, inBand, runDay, yourTimeLine, zoneGapMin, zoneGapWords, rangeLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView, type ChRsvp } from './model';
+import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, onDeck, inBand, runDay, yourTimeLine, zoneGapMin, zoneGapWords, rangeLabel, replyCloseLine, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView, type ChRsvp } from './model';
 import { AgendaView, eventTitle, type ChNow } from './views';
 import { roundLabel } from './round-label';
 import { useDeviceZone } from './device-zone';
@@ -201,6 +201,8 @@ export function CalendarPhone({
                 </div>
               </>
             )}
+            {/* CAL-2: a player's List (their home view) opens with the replies they owe, each with when replies close. */}
+            {pv === 'list' && !coach && !data.rsvpError && <OwedReplies events={events} viewerId={viewerId} now={now} timeZone={data.timezone} onOpen={onOpen} />}
             {pv === 'list' &&
               (events.some((e) => e.date >= now.date) ? (
                 <AgendaView events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={(id) => onOpen(id, events.find((e) => e.id === id)?.date ?? anchor)} viewerId={viewerId} movedAway={data.movedAway} onOpenAt={onOpen} countReplies={countReplies} />
@@ -764,6 +766,51 @@ function OnDeck({ e, phase, tally, clock, onAttend }: { e: ChCalEvent; phase: 'n
           {settled ? 'Attendance' : 'Take attendance'}
         </Button>
       </div>
+    </section>
+  );
+}
+
+/**
+ * CAL-2: "Needs your reply" at the head of a player's List: each event they still owe a reply on (`playerReplyNeeded`:
+ * their own, the server's locks, cancelled left out), soonest first, with its time and place and when replies close; a
+ * tap opens it with the reply first (CAL-4). Nothing when none is owed; the caller hides it when replies didn't load, so
+ * it never says nothing is owed when it can't know.
+ */
+function OwedReplies({ events, viewerId, now, timeZone, onOpen }: { events: ChCalEvent[]; viewerId: string | null; now: ChNow; timeZone: string; onOpen: (id: string, date: string) => void }) {
+  const clock = useChClock();
+  const seen = new Set<string>();
+  const owed = events
+    .filter((e) => e.type !== 'class' && e.type !== 'busy' && playerReplyNeeded(e, viewerId, now))
+    .sort((a, b) => (a.date + String(a.start ?? 0).padStart(5, '0')).localeCompare(b.date + String(b.start ?? 0).padStart(5, '0')))
+    .filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
+  if (!owed.length) return null;
+  return (
+    <section className="ch-calm-owed" aria-labelledby="ch-calm-owed-h">
+      <h3 id="ch-calm-owed-h" className="ch-calm-owed__h">
+        Needs your reply <span className="ch-num">{owed.length}</span>
+      </h3>
+      <ul>
+        {owed.map((e) => {
+          const close = replyCloseLine(e, 'owed', now, timeZone, clock);
+          return (
+            <li key={e.id}>
+              <button data-ctl="CTL-P006-175" type="button" className="ch-calm-owed__row" onClick={() => onOpen(e.id, e.date)}>
+                <span className="ch-calm-owed__b">
+                  <b>{e.title}</b>
+                  <span className="ch-num">
+                    {dowOf(e.date)} {dayNum(e.date)} {monthName(e.date).slice(0, 3)}, {e.allDay ? 'all day' : fmtHour(e.start!, true, clock)}
+                    {e.location ? ` · ${e.location}` : ''}
+                  </span>
+                  {close && <span className="ch-num ch-calm-owed__due">{close}</span>}
+                </span>
+                <Badge tone="warning" decorative>
+                  Reply
+                </Badge>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

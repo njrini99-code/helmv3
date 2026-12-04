@@ -5591,7 +5591,7 @@
     "category": 1,
     "item": 1,
     "name": "CALENDAR_READY",
-    "meaning": "Calendar opens on the week that holds today, for a coach and for a player: the month, the count of team events this week and the team's zone, the week grid, and beside it the day's panel (today's events, what needs attention, where the data comes from); a coach also gets New event. On the phone the week opens as Day.",
+    "meaning": "Calendar opens on the week that holds today for a coach, and on the List from today for a player (CAL-2, owner 2026-12-03): the month, the count of team events this week and the team's zone, the week grid, and beside it the day's panel (today's events, what needs attention, where the data comes from); a coach also gets New event. On the phone the week opens as Day; a player's List opens with Needs your reply.",
     "status": "implemented",
     "where": "src/clubhouse/screens/calendar/Calendar.tsx#Calendar; src/clubhouse/screens/calendar/inspector.tsx#Summary; src/clubhouse/screens/calendar/CalendarPhone.tsx#CalendarPhone",
     "tests": [

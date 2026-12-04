@@ -504,6 +504,16 @@ export function runDay(e: Pick<ChCalEvent, 'date' | 'span'>): { n: number; of: n
   return { n: days(s.from, e.date) + 1, of: days(s.from, s.to) + 1 };
 }
 
+/**
+ * CAL-2 (owner pick 2026-12-03, amends D-22): the view the Calendar opens on when the address names none. A player
+ * lands on the List from today (Up next, with Needs your reply first); a coach keeps the week, which the phone draws as
+ * Day. Only the default: any `?view`, `?date` or `?event` decides as before (60102), and the page writes `?view` for any
+ * other view so a reload keeps it.
+ */
+export function homeView(role: 'coach' | 'player'): ChCalView {
+  return role === 'player' ? 'agenda' : 'week';
+}
+
 export function dayLabel(date: string, today: string): string {
   return `${date === today ? 'Today · ' : ''}${dowOf(date)}, ${dayNum(date)} ${monthName(date)}`;
 }
