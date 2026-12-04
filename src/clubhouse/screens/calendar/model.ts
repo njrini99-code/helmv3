@@ -395,6 +395,27 @@ export function endLabel(e: Pick<ChCalEvent, 'allDay' | 'start' | 'end' | 'date'
   return fmtHour(e.end, meridiem, clock);
 }
 
+/**
+ * CAL-10: a row's time column, two lines that each fit it without wrapping. The start (bare on the phone's Day row, where
+ * the end line says the half) over the end with its half ("6:30" over "7:30 AM"). A timed run over several days names its
+ * part: the first day's end is where the run ends ("10:00" over "→ 2:00 AM", `through`), the last day reads "Until" over
+ * "2:00 AM", and a middle day "All day" on one line. All-day events read "All day". In the team's zone and the device's clock.
+ */
+export function rowTimes(
+  e: Pick<ChCalEvent, 'allDay' | 'start' | 'end' | 'date' | 'span'>,
+  meridiem = true,
+  clock: ChClock = '12',
+): { top: string; end: string | null; through: boolean } {
+  if (e.allDay || e.start == null) return { top: 'All day', end: null, through: false };
+  const s = e.span;
+  if (s?.start != null && s.end != null) {
+    if (e.date === s.from) return { top: fmtHour(e.start, meridiem, clock), end: fmtHour(s.end, true, clock), through: true };
+    if (e.date === s.to) return { top: 'Until', end: fmtHour(s.end, true, clock), through: false };
+    return { top: 'All day', end: null, through: false };
+  }
+  return { top: fmtHour(e.start, meridiem, clock), end: e.end == null ? null : fmtHour(e.end, true, clock), through: false };
+}
+
 export function dayLabel(date: string, today: string): string {
   return `${date === today ? 'Today · ' : ''}${dowOf(date)}, ${dayNum(date)} ${monthName(date)}`;
 }

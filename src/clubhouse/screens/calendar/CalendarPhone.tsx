@@ -26,7 +26,7 @@ import { MarkBadge, MovedAwayRow, useRowMark } from './change-note';
 import type { ChMovedAway } from './change-view';
 import { useMarkReader } from '../../lib/use-change-marks';
 import { PhoneTop } from '../../shell/phone-chrome';
-import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, endLabel, rangeLabel, startLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView } from './model';
+import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, rangeLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView } from './model';
 import { AgendaView, eventTitle, type ChNow } from './views';
 import { roundLabel } from './round-label';
 import { MonthGrid } from './month';
@@ -516,6 +516,7 @@ function DayPage({
             const clash = flagged.has(e.id) ? (clashOf?.get(e.id) ?? 'Overlaps another event') : null;
             // CAL-6: replies still out on a coach's row, after every other badge (they give way to it).
             const out = countReplies ? repliesOut(e, now) : 0;
+            const times = rowTimes(e, false, clock);
             return (
               <Fragment key={`${e.id}${e.date}`}>
                 {before.map((g) => (
@@ -540,9 +541,10 @@ function DayPage({
                         time and state. An aria-label named it in other words than its face ("6:30 7:30 Strength Weight
                         room"), which axe and Voice Control could not match. The time, the line under the title and the
                         badge are for the eye (aria-hidden); the hidden words say them. */}
+                    {/* CAL-10: the start over the end with its half; an overnight run names its part ("→ 2:00 AM", "Until"). */}
                     <span className="ch-calm-ev__t ch-num" aria-hidden="true">
-                      {startLabel(e, false, clock)}
-                      {endLabel(e, false, clock) != null && <em>{endLabel(e, false, clock)}</em>}
+                      {times.top}
+                      {times.end != null && <em>{times.through ? `→ ${times.end}` : times.end}</em>}
                     </span>
                     {/* The day's rail, as on Home's Today: a dot in the event's colour, a ring for time that isn't free. */}
                     <span className="ch-calm-ev__rail" aria-hidden="true">

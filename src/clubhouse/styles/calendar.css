@@ -1872,6 +1872,7 @@ html[data-fw-theme='dark'] .ch-mo__ribbon.is-held {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  white-space: nowrap;
   font: var(--ch-type-13-strong);
   font-variant-numeric: tabular-nums;
   color: var(--ch-forest-800);
@@ -3282,8 +3283,9 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
   .ch-calm-ev {
     position: relative;
     display: grid;
-    /* The time column grows with Dynamic Type (--ch-type-k), never narrower than 44px (Calendar tab scout, 2026-12-03). */
-    grid-template-columns: max(44px, calc(44 * var(--ch-type-k))) 12px minmax(0, 1fr) auto;
+    /* CAL-10: the time column is 60 type units, so it grows with Dynamic Type (--ch-type-k) and holds "→ 12:00 AM" on
+       one line; it never wraps a time (white-space on .ch-calm-ev__t). */
+    grid-template-columns: calc(60 * var(--ch-type-k)) 12px minmax(0, 1fr) auto;
     gap: 8px;
     align-items: center;
     width: calc(100% + 24px);
@@ -3339,6 +3341,7 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    white-space: nowrap;
     font: var(--ch-type-14-strong);
     line-height: var(--ch-lead-tight);
     font-variant-numeric: tabular-nums;

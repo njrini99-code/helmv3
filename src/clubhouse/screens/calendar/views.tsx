@@ -40,10 +40,9 @@ import {
   surfaceFrom,
   monthName,
   rangeLabel,
-  startLabel,
-  endLabel,
   playerReplyNeeded,
   repliesOut,
+  rowTimes,
   addDays,
   type ChCalEvent,
   type ChCalPerson,
@@ -829,6 +828,8 @@ export function AgendaView({
           const reply = playerReplyNeeded(e, viewerId ?? null, now);
           // CAL-6: the replies a coach is still waiting on, after every other badge.
           const out = countReplies ? repliesOut(e, now) : 0;
+          // CAL-10: the same two lines as the phone's Day row, each with its half.
+          const times = rowTimes(e, true, clock);
           if (d === now.date && !e.allDay && e.start! > now.hour && (!prev || prev.allDay || prev.start! <= now.hour)) {
             rows.push(
               <div key="now" className="ch-ag__now" role="separator" aria-label={`Now, ${fmtHour(now.hour, true, clock)}`}>
@@ -850,8 +851,14 @@ export function AgendaView({
               }}
             >
               <span className="ch-ag__t">
-                {startLabel(e, true, clock)}
-                {endLabel(e, true, clock) != null && <span>{endLabel(e, true, clock)}</span>}
+                {times.top}
+                {times.end != null && (
+                  <span>
+                    {times.through && <span aria-hidden="true">→ </span>}
+                    {times.through && <span className="ch-sr-only">until </span>}
+                    {times.end}
+                  </span>
+                )}
               </span>
               <span className={`ch-ag__dot ch-dot-${e.type}`} aria-hidden="true" />
               <span style={{ minWidth: 0 }}>
