@@ -434,7 +434,8 @@ describe('Roster · phone (docs/clubhouse/phone/roster.md)', () => {
     const sheet = await screen.findByRole('dialog', { name: 'Join requests' });
     await user.click(within(sheet).getByRole('button', { name: 'Approve all 2' }));
     await expectCode('CH-3403', /Approving…/);
-    expect((code('CH-3403')!.closest('button') as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((code('CH-3403')!.closest('button') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
     act(() => finish());
     await waitFor(() => expect(actions.accept).toHaveBeenCalledTimes(2));
     act(() => finish());

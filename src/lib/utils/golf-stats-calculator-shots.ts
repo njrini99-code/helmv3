@@ -210,6 +210,8 @@ export interface GolfStats {
   girPct175_200: number | null;
   girPct200_225: number | null;
   girPct225Plus: number | null;
+  /** 200 yards and out, the two bands above as one (made and attempts summed): what a "200+" row shows. */
+  girPct200Plus: number | null;
 
   // GIR by lie
   girPctFromFairway: number | null;
@@ -368,6 +370,8 @@ export interface GolfStats {
   approachProx175_200: number | null;
   approachProx200_225: number | null;
   approachProx225Plus: number | null;
+  /** 200 yards and out, both bands' green-hit finishes averaged together: what a "200+" row shows. */
+  approachProx200Plus: number | null;
 
   // Approach efficiency (strokes to hole out from approach distance)
   approachEff30_75: { fairway: number | null; rough: number | null; sand: number | null };
@@ -1580,6 +1584,7 @@ function aggregateRoundStats(rounds: Array<{
     girPct175_200: null,
     girPct200_225: null,
     girPct225Plus: null,
+    girPct200Plus: null,
     girPctFromFairway: null,
     girPctFromRough: null,
     girPctFromSand: null,
@@ -1759,6 +1764,7 @@ function aggregateRoundStats(rounds: Array<{
     approachProx175_200: null,
     approachProx200_225: null,
     approachProx225Plus: null,
+    approachProx200Plus: null,
     approachEff30_75: { fairway: null, rough: null, sand: null },
     approachEff75_100: { fairway: null, rough: null, sand: null },
     approachEff100_125: { fairway: null, rough: null, sand: null },
@@ -2952,6 +2958,10 @@ function aggregateRoundStats(rounds: Array<{
   stats.girPct175_200 = safePercent(girByDistance['175_200']?.made || 0, girByDistance['175_200']?.total || 0);
   stats.girPct200_225 = safePercent(girByDistance['200_225']?.made || 0, girByDistance['200_225']?.total || 0);
   stats.girPct225Plus = safePercent(girByDistance['225_plus']?.made || 0, girByDistance['225_plus']?.total || 0);
+  stats.girPct200Plus = safePercent(
+    (girByDistance['200_225']?.made || 0) + (girByDistance['225_plus']?.made || 0),
+    (girByDistance['200_225']?.total || 0) + (girByDistance['225_plus']?.total || 0)
+  );
 
   // GIR by lie
   stats.girPctFromFairway = safePercent(girByLie.fairway.made, girByLie.fairway.total);
@@ -3134,6 +3144,8 @@ function aggregateRoundStats(rounds: Array<{
     (approachProxByDistance['225_plus'] || []).reduce((a, b) => a + b, 0),
     (approachProxByDistance['225_plus'] || []).length
   );
+  const prox200Plus = [...(approachProxByDistance['200_225'] || []), ...(approachProxByDistance['225_plus'] || [])];
+  stats.approachProx200Plus = safeAverage(prox200Plus.reduce((a, b) => a + b, 0), prox200Plus.length);
 
   // Approach efficiency by distance and lie
   // Map bucket names to stats property names

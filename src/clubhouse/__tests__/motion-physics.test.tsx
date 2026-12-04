@@ -353,6 +353,7 @@ describe('CH-1614 a toast swipes away and waits while held', () => {
     render(<ToastProvider><Raise /></ToastProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Raise' }));
     const el = toastEl();
+    // Held with 900 ms of its time left (TEST-METHOD 2026-12-03 read-time floor; audit T1), so the 1.5 s floor is what it gets.
     act(() => vi.advanceTimersByTime(CH_TOAST_DONE_MS - 900));
     act(() => {
       el.dispatchEvent(pointer('pointerdown', 720, 0));
@@ -467,6 +468,7 @@ describe('A-17 a toast in use by keyboard or mouse keeps its clock stopped', () 
     vi.useFakeTimers();
     render(<ToastProvider><Raise /></ToastProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Raise' }));
+    // Focused with 900 ms of its time left (audit 2026-12-03 T1), so the 1.5 s floor is what it gets.
     act(() => vi.advanceTimersByTime(CH_TOAST_DONE_MS - 900));
     fireEvent.focus(card());
     act(() => vi.advanceTimersByTime(20_000));
@@ -489,7 +491,7 @@ describe('A-17 a toast in use by keyboard or mouse keeps its clock stopped', () 
     act(() => vi.advanceTimersByTime(20_000));
     expect(screen.getByText('Saved')).toBeTruthy();
     fireEvent.pointerOut(card(), { pointerType: 'mouse', relatedTarget: document.body });
-    // Held from its first moment, so it still has its whole time on screen (3.5 seconds, motion audit 2026-12-03).
+    // Held from its first moment, so it still has its whole time on screen (at least 5 s, TEST-METHOD 2026-12-03 read-time floor).
     act(() => vi.advanceTimersByTime(CH_TOAST_DONE_MS - 1));
     expect(screen.getByText('Saved')).toBeTruthy();
     act(() => vi.advanceTimersByTime(1));

@@ -4659,3 +4659,34 @@ button.ch-qf-prounds__r.is-open {
 [data-motion='off'] .ch-qf-rankchip {
   animation: none;
 }
+/* MO-5 (owner pick, 2026-12-03): a mover that crossed a line says what it means beside its places ('▲2 · In on score').
+   One line, never wrapped over the row; a tie the coach decides keeps the plain ink. */
+.ch-qf-rankchip {
+  white-space: nowrap;
+}
+.ch-qf-rankchip.is-tie {
+  color: var(--ch-ink-600);
+}
+/* MO-5: the crossing row's tint, inside the row so it rides the slide. It shows at once, holds the reveal beat, then
+   fades on the reveal beat (motion.css ch-out with `both`: the delay holds it whole). Opacity only; Animations off zeroes
+   both beats, so only the chip says it. */
+.ch-qf-lbrow[data-cross],
+.ch-qfm-lb__row[data-cross] {
+  position: relative;
+  isolation: isolate;
+}
+.ch-qf-crosswash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ch-chart-gain-tint);
+  pointer-events: none;
+  animation: ch-out var(--ch-dur-reveal) var(--ch-ease-out) var(--ch-dur-reveal) both;
+}
+.ch-qf-crosswash.is-loss {
+  background: var(--ch-chart-loss-tint);
+}
+.ch-qf-crosswash.is-tie {
+  background: var(--ch-bg-selected);
+}
