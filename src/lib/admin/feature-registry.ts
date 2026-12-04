@@ -257,6 +257,7 @@ export const FEATURE_REGISTRY: readonly FeatureDef[] = [
       'src/app/golf/actions/calendar-events.ts': [
         'createGolfEvent',
         'updateGolfEvent',
+        'copyGolfEventsToNextWeek',
         'deleteGolfEvent',
         'deleteGolfEventPermanently',
         'respondToEvent',
