@@ -1903,7 +1903,7 @@
     color: var(--ch-green-700);
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--ch-dur-quick) var(--ch-ease-out), box-shadow var(--ch-dur-quick) var(--ch-ease-out);
+    transition: background-color var(--ch-dur-quick) var(--ch-ease-out);
   }
   .ch-msp-tile[data-ch-pressed]:not(:disabled) {
     background: var(--ch-sel);
@@ -4298,8 +4298,10 @@ body:has([data-ch-ms-v2]) .ch-toast {
   backdrop-filter: var(--ch-glass-filter);
   pointer-events: auto;
 }
+/* The pill has no X, except on an error: an error has no clock, so without its X only a swipe would close it (WCAG 2.2.1,
+   2.5.7; component behaviour audit 2026-12-03, T9). */
 .ch-toasts.is-pill .ch-toast__icon,
-.ch-toasts.is-pill .ch-toast__close {
+.ch-toasts.is-pill .ch-toast:not(.ch-toast--error) .ch-toast__close {
   display: none;
 }
 [data-ui='clubhouse'] {

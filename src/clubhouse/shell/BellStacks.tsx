@@ -145,15 +145,19 @@ function BellStacksView({
   }
   return (
     <div ref={feedRef} className="ch-bst-feed">
-      {feed.fresh.length === 0 && (
-        <m.div className="ch-bst-empty" data-ch-code="CH-1302" initial={reduced ? false : { opacity: 0, transform: 'translate(0px, -8px)' }} animate={{ opacity: 1, transform: 'translate(0px, 0px)' }} transition={chSpring('settle', reduced)}>
-          <span className="ch-bst-empty__ic">
-            <Icon icon={BellOff} size={20} />
-          </span>
-          <b>You’re all caught up</b>
-          <span>Messages, events, reminders and CoachHelm updates show up here.</span>
-        </m.div>
-      )}
+      {/* Drawn in place with the feed (the drop pre-loads it, hidden, so an entrance here played unseen on every page
+          load); it settles in only when the last card is cleared with the drop open. */}
+      <AnimatePresence initial={false}>
+        {feed.fresh.length === 0 && (
+          <m.div key="empty" className="ch-bst-empty" data-ch-code="CH-1302" initial={reduced ? false : { opacity: 0, transform: 'translate(0px, -8px)' }} animate={{ opacity: 1, transform: 'translate(0px, 0px)' }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={chSpring('settle', reduced)}>
+            <span className="ch-bst-empty__ic">
+              <Icon icon={BellOff} size={20} />
+            </span>
+            <b>You’re all caught up</b>
+            <span>Messages, events, reminders and CoachHelm updates show up here.</span>
+          </m.div>
+        )}
+      </AnimatePresence>
       {/* A stack cleared to nothing fades where it was, out of the flow, and the stacks under it rise into its place. */}
       <AnimatePresence initial={false} mode="popLayout">
         {feed.fresh.map((s) => (
@@ -252,9 +256,11 @@ function Stack({
             />
           </m.div>
         </AnimatePresence>
-        {/* The folded cards' edges: glass under the top card, each a little lower and narrower. They spread out from
-            behind it as the drop lands, on the same spring, and tuck back in as the stack fans open. */}
-        <AnimatePresence>
+        {/* The folded cards' edges: glass under the top card, each a little lower and narrower. Drawn in place with the
+            stack (the drop pre-loads its feed, hidden, so a spread here ran unseen on every page load: the player's
+            500 ms `.ch-bst-shell` census entries, motion audit 2026-12-03, 3.4); they tuck in as the stack fans open and
+            spread back out from behind the top card as it folds, on the same spring. */}
+        <AnimatePresence initial={false}>
           {folded &&
             rest.slice(0, 2).map((_, i) => (
               <m.span

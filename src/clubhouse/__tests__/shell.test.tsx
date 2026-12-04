@@ -126,14 +126,17 @@ describe('Shell · bell', () => {
     await expectCode('CH-1001', /mark your notifications read/);
   });
 
-  it('CH-1804 an error toast is an alert inside a polite live region', async () => {
+  // The stack was a polite live region with each toast a status or alert inside it, so a toast was announced twice; each
+  // toast now speaks for itself and the stack is a labelled region (component behaviour audit 2026-12-03, T5-T6).
+  it('CH-1804 an error toast is an alert, in the labelled Notifications region, which is not a live region itself', async () => {
     const user = userEvent.setup();
     bell({ markAll: vi.fn(() => Promise.resolve({ success: false, error: 'nope' })) });
     await user.click(screen.getByRole('button', { name: /Notifications/ }));
     await user.click(await screen.findByRole('button', { name: 'Mark all read' }));
     await expectCode('CH-1001');
     expect(code('CH-1001')!.closest('[role="alert"]')).not.toBeNull();
-    expect(document.querySelector('.ch-toasts')!.getAttribute('aria-live')).toBe('polite');
+    expect(document.querySelector('.ch-toasts')!.getAttribute('aria-live')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Notifications' })).toBe(document.querySelector('.ch-toasts'));
   });
 
   it('CH-1812 a toast raised while a dialog is open shows inside it, so Retry works; it moves back out when the dialog closes', async () => {
@@ -160,7 +163,7 @@ describe('Shell · bell', () => {
     const dialog = document.querySelector('dialog')!;
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(dialog.contains(code('CH-9999'))).toBe(true));
-    expect(dialog.querySelector('.ch-toasts')!.getAttribute('aria-live')).toBe('polite');
+    expect(dialog.querySelector('.ch-toasts')!.getAttribute('role')).toBe('region');
     await user.click(within(dialog).getByRole('button', { name: 'Try again' }));
     expect(retry).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole('button', { name: 'Save' }));
@@ -380,13 +383,13 @@ describe('Shell · network', () => {
     vi.useRealTimers();
   });
 
-  it('CH-1901 CH-1605 CH-1706 the offline banner comes and goes, with the warning pattern as the connection drops', async () => {
+  it('CH-1901 CH-1605 CH-1706 the offline banner comes and goes, and no haptic marks the network drop (the haptic map)', async () => {
     wrap(<OfflineBanner />);
     expect(code('CH-1901')).toBeNull();
     setOnline(false);
     act(() => void window.dispatchEvent(new Event('offline')));
     await expectCode('CH-1901', /You’re offline/);
-    expect(hapticSpy).toHaveBeenCalledWith('warning');
+    expect(hapticSpy).not.toHaveBeenCalled();
     setOnline(true);
     act(() => void window.dispatchEvent(new Event('online')));
     await waitFor(() => expect(code('CH-1901')).toBeNull());
@@ -1544,7 +1547,8 @@ describe('Shell · behaviour contracts (P001)', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('link', { name: 'Back to Home' }).getAttribute('href')).toBe('/golf/dashboard');
     rerender(view({ kind: 'unknown', isRetrying: true, retryCount: 1 }));
-    expect((screen.getByRole('button', { name: 'Trying again…' }) as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((screen.getByRole('button', { name: 'Trying again…' }) as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
     rerender(view({ kind: 'chunk', isRetrying: false, retryCount: 2 }));
     expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
     expect(screen.getByText('Tried again 2 times.')).toBeTruthy();

@@ -1072,6 +1072,11 @@
   --ch-dur-reveal: 520ms;
   --ch-ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
   --ch-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Two named beats off the scale (motion audit 2026-12-03, decisions 7 and 1), mirrored in lib/motion.ts: a tapped Back
+     pops over 0.6 of the push (CH_POP_BACK_MS; exits shorter than entrances), and the command palette opens over at
+     most 100 (CH_PALETTE_MS), opacity and scale 0.98 to 1 only. Nothing else reads them. */
+  --ch-dur-pop-back: 312ms;
+  --ch-dur-palette: 100ms;
   /* Loading (3.9): draw nothing new for busy-delay; once a skeleton shows, hold it busy-min so it never flashes
      (lib/use-busy.ts). A wait, not motion: kept with reduced motion and Animations off. */
   --ch-dur-busy-delay: 150ms;
@@ -1487,6 +1492,8 @@ html[data-fw-theme='dark'] [data-ui='clubhouse'] {
   --ch-dur-base: 0ms;
   --ch-dur-release: 0ms;
   --ch-dur-reveal: 0ms;
+  --ch-dur-pop-back: 0ms;
+  --ch-dur-palette: 0ms;
   --ch-dur-spring-smooth: 0ms;
   --ch-dur-spring-settle: 0ms;
   --ch-dur-spring-send: 0ms;
@@ -1530,7 +1537,10 @@ html:has([data-ui='clubhouse']) {
      on never crossfades: it swaps, pushes or pops on the live page (S4.4, S4.8), so the phone's fade-through is gone. */
   --ch-dur-vt-out: 120ms;
   --ch-dur-vt-in: 180ms;
-  --ch-ease-vt-out: cubic-bezier(0.4, 0, 1, 1);
+  /* Both sides of the crossfade ride ease-out, the leaving curve (motion audit 2026-12-03, F4: the old page's ease-in,
+     (0.4, 0, 1, 1), was a third curve and Article IX bans ease-in). Written out, not var(--ch-ease-out): the
+     view-transition pseudo-elements read these from <html>, above [data-ui='clubhouse']. */
+  --ch-ease-vt-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ch-ease-vt-in: cubic-bezier(0.22, 1, 0.36, 1);
   /* Under the OS Reduce Motion setting a page change is a plain crossfade over the quick beat, old and new together, in
      opacity only: no push, no pop, no parallax (owner decision 2, 2026-10-24, OQ-15; CH_FADE_MS in lib/motion.ts). */

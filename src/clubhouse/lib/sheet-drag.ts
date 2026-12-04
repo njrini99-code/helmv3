@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { haptic } from './haptics';
-import { CH_DUR, chSpringCurve } from './motion';
+import { CH_DUR, CH_EASE_IOS_CSS, chSpringCurve } from './motion';
+import { sheetDragCloses } from './gesture-rules';
 
 /**
  * The settle a dragged sheet closes with (CONS-25: `commit` is kept for a sheet settling). A sheet that follows the finger
@@ -12,12 +13,8 @@ export function sheetSettleHaptic(): void {
   haptic('commit');
 }
 
-/** A drag down past this share of the sheet's height closes it (motion spec 15 Nov 3.4, S3.3: 25%). */
-export const CH_SHEET_CLOSE_FRACTION = 0.25;
-/** Where a sheet has no measured height yet (a test page, a sheet still laying out), past this many pixels instead. */
-export const CH_SHEET_CLOSE_PX = 80;
-/** So does a flick faster than this (px per ms), once it has moved a little (3.4: 0.4 px/ms). */
-export const CH_SHEET_FLICK_PX_PER_MS = 0.4;
+// The close rule and its numbers live with every other gesture's (lib/gesture-rules.ts): 25% of the height or 0.4 px/ms.
+export { CH_SHEET_CLOSE_FRACTION, CH_SHEET_CLOSE_PX, CH_SHEET_FLICK_PX_PER_MS } from './gesture-rules';
 /** A finger that stops before it lets go is no longer flicking: its speed fades to nothing over this long. */
 const FLICK_MAX_AGE_MS = 80;
 /** The release speed is read over the last stretch of the drag, not from its last two events alone. */
@@ -95,6 +92,31 @@ function along(translate: string, direction: ChSheetDirection): number {
 /** The sheet's offset now, mid spring-back included, so a new drag takes it from where it is. */
 function offsetNow(el: HTMLElement, direction: ChSheetDirection): number {
   return along(getComputedStyle(el).translate, direction);
+}
+
+/** The vertical offset in a computed `transform` (a matrix in a browser; the authored string in a test DOM), in px. */
+function transformY(transform: string): number {
+  const t = transform.trim();
+  if (!t || t === 'none') return 0;
+  const nums = (s: string) => s.split(',').map((n) => parseFloat(n));
+  const fn = /^(matrix3d|matrix|translate3d|translateY|translate)\(([^)]*)\)/.exec(t);
+  if (!fn) return 0;
+  const args = nums(fn[2] ?? '');
+  const y = fn[1] === 'matrix3d' ? args[13] : fn[1] === 'matrix' ? args[5] : fn[1] === 'translateY' ? args[0] : args[1];
+  return Number.isFinite(y) ? (y as number) : 0;
+}
+
+/**
+ * Where `el` stands vertically right now, in px: its computed transform (a running animation included, so mid-flight
+ * it is where the eye sees it) plus its `translate` (a finger's offset). What a reversal starts from, so a motion caught
+ * mid-flight turns from where it is rather than from an end (motion audit 2026-12-03, B3).
+ */
+export function chLiveY(el: Element | null | undefined): number {
+  if (!el) return 0;
+  const cs = getComputedStyle(el);
+  const parts = cs.translate && cs.translate !== 'none' ? cs.translate.split(' ') : [];
+  const t = parts.length > 1 ? parseFloat(parts[1]!) : 0;
+  return transformY(cs.transform ?? '') + (Number.isFinite(t) ? t : 0);
 }
 
 /** How far a drag has carried `el` toward closing, from its inline `translate` (what an exit starts from). */
@@ -267,10 +289,13 @@ export function useSheetDrag(
           settle();
           return;
         }
-        if (Math.abs(dy) >= 0.5 && chSupportsLinear()) {
-          // Toward rest from wherever it is, at the speed it was moving (progress per second), cut within half a pixel.
-          // Thrown back hard, a sheet carries on past its open position as when pulled there, over its floor; a drawer
-          // stops at its open edge, so thrown back too hard to stop there it starts slower instead.
+        if (Math.abs(dy) >= 0.5) {
+          // Toward rest from wherever it is, at the speed it was moving (progress per second), cut within half a pixel,
+          // starting in this pointerup's own frame (the transition is set before the handler returns). Thrown back hard,
+          // a sheet carries on past its open position as when pulled there, over its floor; a drawer stops at its open
+          // edge, so thrown back too hard to stop there it starts slower instead. chSpringCurve picks the settle the
+          // engine runs on the compositor (the iOS curve at a velocity-matched length on WebKit before 27.3, B1), and
+          // an engine with no linear() at all gets a curve, so there is no separate fallback here.
           const curve = chSpringCurve('smooth', { velocity: (-speed * 1000) / dy, rest: 0.5 / Math.abs(dy), hold: direction !== 'down' });
           if (direction === 'down' && dy > 0 && Array.from({ length: 49 }, (_, i) => curve.ease(i / 48)).some((p) => p > 1)) floor();
           ms = curve.ms;
@@ -278,8 +303,9 @@ export function useSheetDrag(
           // The dim comes back with the panel, on its spring (A9).
           if (dialog) chSetScrim(dialog, 1, curve.ms, curve.linear);
         } else {
-          el.style.transition = 'translate var(--ch-dur-release) var(--ch-ease)';
-          if (dialog) chSetScrim(dialog, 1, CH_DUR.release * 1000);
+          // Under half a pixel out: home over the release beat on the iOS curve, the dim on the same curve (A9).
+          el.style.transition = `translate var(--ch-dur-release) ${CH_EASE_IOS_CSS}`;
+          if (dialog) chSetScrim(dialog, 1, CH_DUR.release * 1000, CH_EASE_IOS_CSS);
         }
         el.style.translate = '';
         el.addEventListener('transitionend', onEnd);
@@ -290,8 +316,9 @@ export function useSheetDrag(
         if (ev.pointerId !== pointerId) return;
         stop.current?.();
         const speed = releaseSpeed(samples, ev.timeStamp);
-        const past = messages ? size * MS_CLOSE_FRACTION : size > 0 ? size * CH_SHEET_CLOSE_FRACTION : CH_SHEET_CLOSE_PX;
-        if (ev.type === 'pointerup' && (dy > past || (dy > 10 && speed > CH_SHEET_FLICK_PX_PER_MS))) {
+        // A cancel (the browser taking the touch) never closes it; a release past a quarter of the height (a third for
+        // Messages) or a flick does (lib/gesture-rules.ts).
+        if (ev.type === 'pointerup' && sheetDragCloses({ offset: dy, size, speed, fraction: messages ? MS_CLOSE_FRACTION : undefined })) {
           if (floored) el.style.boxShadow = '';
           flings.set(el, { speed: Math.max(0, speed), at: performance.now() });
           haptic('commit');

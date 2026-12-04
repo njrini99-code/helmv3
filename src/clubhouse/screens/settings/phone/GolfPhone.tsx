@@ -8,6 +8,7 @@ import { golfReadsFailed } from '../Golf';
 import { LiveRoundsGroup } from '../LiveRounds';
 import { ActionSheet, FormSheet, useSheetDraft } from './sheets';
 import { FieldRow, Group, NavRow, Problem } from './ui';
+import { ListPresence, PresenceRow } from '../../../ui/ListPresence';
 
 /** Golf profile on the phone (player): golf details in an edit sheet, and the team: leave it, or ask to join one. */
 export function GolfPhone({ data, writes }: { data: ChSettingsData; writes: ChSettingsWrites }) {
@@ -139,15 +140,18 @@ function MembershipPhone({ m, writes }: { m: ChMembership; writes: ChSettingsWri
   return (
     <>
       <Group title="Join a team" code="CH-8302" note="Ask your coach for the team code. They approve your request from their roster.">
+        {/* F3 / L1: a cancelled request leaves in place. */}
+        <ListPresence>
         {requests.map((r) => (
-          <div key={r.id} className="ch-setm-row is-info has-help" data-ch-code="CH-8303">
+          <PresenceRow as="div" key={r.id} className="ch-setm-row is-info has-help" data-ch-code="CH-8303">
             <span className="ch-setm-row__l">Waiting on {r.teamName}</span>
             <button data-ctl="CTL-P008-062" type="button" className="ch-setm-link" disabled={cancel.pending} onClick={() => void cancel.run(r.id)}>
               Cancel
             </button>
             <span className="ch-setm-help">Sent {new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
-          </div>
+          </PresenceRow>
         ))}
+        </ListPresence>
         {requests.length === 0 && <NavRow data-ctl="CTL-P008-063" label="Team code" value="Enter" onClick={() => setJoining(true)} />}
       </Group>
       <FormSheet

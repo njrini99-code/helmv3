@@ -17,6 +17,11 @@ export type MotionRow = {
    * person scrolls: it is never motion on its own, so neither rule below judges it.
    */
   timeline?: string;
+  /**
+   * The curve it runs on: the effect's own easing, or for a CSS keyframe animation (whose effect timing is linear) the
+   * first keyframe's. Recorded by the gate since 2026-12-03; absent in older rows.
+   */
+  easing?: string;
 };
 
 /** Whether an animation runs on time. A scroll or view timeline is driven by the person's own scroll, never by the clock. */
@@ -50,6 +55,59 @@ export function motionTokens(css: string): Set<number> {
   return values;
 }
 
+/**
+ * The named beats off the scale (MOTION-AND-VISUAL 3.2 as amended by the motion audit 2026-12-03; `.claude/rules/clubhouse.md`):
+ * each is a duration that passes the token rule only on its own element, never anywhere else.
+ *   - `pop-back` (`--ch-dur-pop-back`, 312): a tapped Back pops over 0.6 of the push, on the page transition (a view
+ *     transition's pseudo-elements or the route frame).
+ *   - `palette` (`--ch-dur-palette`, 100): the command palette opens (`.ch-cmd*`).
+ *   - `pulse` (press + release, 390): one beat of the live pulse (`.ch-pulse`, motion.css), named by its keyframes.
+ */
+export type NamedBeat = { token: string; ms: number; where: RegExp };
+
+/** The whole-page crossfade (shell/RouteFrame.tsx, styles/shell.css) is the one finite animation a screen may open with. */
+const ROUTE_FRAME = /ch-(route|rf|vt|page)|route-?frame|view-transition/i;
+const BEAT_PLACES: Record<string, RegExp> = { 'pop-back': ROUTE_FRAME, palette: /\.ch-cmd\b|\.ch-cmd-/ };
+
+/** The named beats read from tokens.css: every declared value of each (0 is already on the scale), and the pulse beat. */
+export function namedBeats(css: string): NamedBeat[] {
+  const out: NamedBeat[] = [];
+  const ms = (v: string, unit: string) => Math.round(Number(v) * (unit === 's' ? 1000 : 1));
+  for (const [token, where] of Object.entries(BEAT_PLACES)) {
+    const seen = new Set<number>();
+    for (const m of css.matchAll(new RegExp(`--ch-dur-${token}\\s*:\\s*([\\d.]+)(ms|s)\\s*;`, 'g'))) {
+      const v = ms(m[1]!, m[2]!);
+      if (v > 0 && !seen.has(v)) {
+        seen.add(v);
+        out.push({ token, ms: v, where });
+      }
+    }
+  }
+  // The pulse beat is up over the press beat and back over the release beat: the root declarations of each (the first).
+  const first = (name: string) => {
+    const m = css.match(new RegExp(`--ch-dur-${name}\\s*:\\s*([\\d.]+)(ms|s)\\s*;`));
+    return m ? ms(m[1]!, m[2]!) : null;
+  };
+  const press = first('press');
+  const release = first('release');
+  if (press != null && release != null) out.push({ token: 'pulse', ms: press + release, where: /(^|\s)ch-pulse$/ });
+  return out;
+}
+
+/**
+ * A settle from `chSpringCurve` on WebKit before 27.3 (lib/motion.ts, `chCubicSettleMs`): the iOS curve over 2.25 / v
+ * seconds, clamped to 200 to 520 ms, so its length depends on the release speed and is never a token. The curve and the
+ * clamp are pinned against lib/motion.ts by scripts/clubhouse/__tests__/motion-gate-rules.test.ts.
+ */
+export const SETTLE_EASE = 'cubic-bezier(0.32,0.72,0,1)';
+export const SETTLE_MS: readonly [number, number] = [200, 520];
+
+/** Whether a row is a settle: on the iOS curve and inside the clamp. */
+export function isSettle(r: Pick<MotionRow, 'easing' | 'duration'>): boolean {
+  const ease = (r.easing ?? '').replace(/\s+/g, '');
+  return ease === SETTLE_EASE && r.duration != null && r.duration >= SETTLE_MS[0] && r.duration <= SETTLE_MS[1];
+}
+
 /** Reduce Motion is a quick fade (3.11, `CH_FADE_MS`): the one animation it allows, opacity only, on an interaction. */
 export const REDUCED_FADE_MS = 180;
 
@@ -58,13 +116,11 @@ const DEV_CHROME = /^nextjs-portal/;
 /** At or under this, a run is an instant swap. */
 const INSTANT_MS = 1;
 
-/** The whole-page crossfade (shell/RouteFrame.tsx, styles/shell.css) is the one finite animation a screen may open with. */
-const ROUTE_FRAME = /ch-(route|rf|vt|page)|route-?frame|view-transition/i;
 
 /** One sentence per break, sorted and deduplicated so the known list compares exactly. */
 export function judgeMotion(
   rows: MotionRow[],
-  { reduced, tokens, phase = 'open' }: { reduced: boolean; tokens: Set<number>; phase?: 'open' | 'interaction' },
+  { reduced, tokens, beats = [], phase = 'open' }: { reduced: boolean; tokens: Set<number>; beats?: NamedBeat[]; phase?: 'open' | 'interaction' },
 ): string[] {
   const out = new Set<string>();
   for (const r of rows) {
@@ -83,7 +139,11 @@ export function judgeMotion(
     // from lib/motion.ts) runs as long as its physics takes (CH_SPRINGS, pinned by its own tests), and a CSS transition
     // that is interrupted and reversed (a hover, a press) is shortened by the browser to the distance left, so its length
     // depends on timing. Transition durations are held to the tokens statically, by the CSS ratchet and lint.
-    if (finite && moves && r.kind === 'CSSAnimation' && !tokens.has(r.duration!)) out.add(`token: ${where} runs ${r.duration} ms, not a --ch-dur-* duration`);
+    // A named beat passes only on its own element; a settle passes on the iOS curve inside its clamp.
+    const onBeat = beats.some((b) => b.ms === r.duration && b.where.test(where));
+    if (finite && moves && r.kind === 'CSSAnimation' && !tokens.has(r.duration!) && !onBeat && !isSettle(r)) {
+      out.add(`token: ${where} runs ${r.duration} ms, not a --ch-dur-* duration`);
+    }
     // Under Reduce Motion every travel becomes a 180 ms opacity fade (3.11): a fade on an interaction, or the whole-page
     // crossfade, is the change still reading; anything else that moves is a break.
     const fade = finite && r.props.length > 0 && r.props.every((p) => p === 'opacity') && r.duration === REDUCED_FADE_MS;

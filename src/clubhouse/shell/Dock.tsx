@@ -7,7 +7,6 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { createPortal } from 'react-dom';
 import type { ChRoundInProgress } from '../data/shell';
 import { formatToPar } from '../lib/format';
-import { haptic } from '../lib/haptics';
 import { useChPhone } from '../lib/use-phone';
 import { Icon } from '../ui/Icon';
 import { rebuiltHref } from './nav';
@@ -129,7 +128,6 @@ export function PhoneDock({ round, pathname }: { round: ChRoundInProgress | null
             className="ch-resume__link"
             data-ch-code="CH-1821"
             aria-label={`Resume round, ${resumeRoundLabel(round)}`}
-            onClick={() => haptic('press')}
           >
             <span className="ch-resume__ic" aria-hidden="true">
               <Icon icon={Flag} size={15} />
@@ -151,8 +149,8 @@ export function PhoneDock({ round, pathname }: { round: ChRoundInProgress | null
               aria-label={`Discard round, ${resumeRoundLabel(round)}`}
               onPointerDown={() => setDiscardMounted(true)}
               onFocus={() => setDiscardMounted(true)}
+              // Silent: it only asks (the haptic map, motion audit 2026-12-03, B7); the confirmed discard is what marks.
               onClick={() => {
-                haptic('press');
                 setDiscardMounted(true);
                 setDiscardOpen(true);
               }}

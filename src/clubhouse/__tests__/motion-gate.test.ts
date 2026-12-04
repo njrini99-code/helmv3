@@ -14,7 +14,8 @@ import { describe, expect, it } from 'vitest';
  *   line (stroke-dashoffset, stroke-dasharray). A keyframe of filter, background-position, colour, clip-path, a mask or a
  *   shadow repaints every frame.
  * - Durations come from the tokens: a transition or animation names `--ch-dur-*` (or a calc of one), never a literal.
- * - The vocabulary is twelve tokens (MOTION-AND-VISUAL 3.2): six durations, two curves, two loading beats. A use of a
+ * - The vocabulary is twelve tokens (MOTION-AND-VISUAL 3.2): six durations, two named beats off the scale (the tap-Back
+ *   pop and the palette), two curves and two loading beats. A use of a
  *   retiring motion token (RETIRED below) counts against its file, in stylesheets and scripts alike.
  * - The delete list (3.12): first paint is still and the working dots are the one loop, so each file's `@keyframes`
  *   and `infinite` animations are counted too.

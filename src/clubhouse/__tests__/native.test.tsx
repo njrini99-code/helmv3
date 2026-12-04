@@ -115,7 +115,8 @@ describe('Clubhouse in the iOS app', () => {
     try {
       expect(drag(page()).every((m) => m.defaultPrevented)).toBe(true);
       expect(pulled.refresh).toHaveBeenCalledTimes(1);
-      expect(haptic).toHaveBeenCalledWith('commit');
+      // B7: crossing the trigger is the light `press`, not the medium `commit`.
+      expect(haptic).toHaveBeenCalledWith('press');
     } finally {
       document.body.className = '';
       vi.restoreAllMocks();

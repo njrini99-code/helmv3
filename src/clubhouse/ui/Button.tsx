@@ -10,6 +10,9 @@ import { Spinner } from './Spinner';
 import { Tooltip } from './Tooltip';
 import { usePressPrefetch } from '../shell/use-prefetch-tabs';
 
+/** W1 (motion audit 2026-12-03): how long a key holds its done face before it returns to its label. */
+export const CH_DONE_HOLD_MS = 1200;
+
 type Variant = 'primary' | 'secondary' | 'ghost' | 'ink' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
@@ -46,7 +49,7 @@ type ButtonProps = CommonProps &
     ahead?: boolean;
     /** The page it opens takes this one's place in the history, so Back skips it (a flow that is over, as sign-up's end). */
     replace?: boolean;
-    onClick?: never; type?: never; disabled?: never; busy?: never; menu?: never;
+    onClick?: never; type?: never; disabled?: never; accessibleWhenDisabled?: never; busy?: never; menu?: never;
   } | {
     ahead?: never;
     replace?: never;
@@ -55,20 +58,27 @@ type ButtonProps = CommonProps &
     type?: 'button' | 'submit';
     /** Not available: unlit and not clickable. Use `busy` for an action that is on its way. */
     disabled?: boolean;
+    /** Disabled but still focusable (Ariakit): `aria-disabled` and a press that does nothing, for a key that turns off under the focus. */
+    accessibleWhenDisabled?: boolean;
     /** A menu's trigger props (ui/Menu's `trigger`): the key with words opens that menu, as IconButton's does. */
     menu?: ChMenuTrigger;
-    /** The action this button starts is in flight: aria-busy, no second press, and it stays lit (working, not unavailable). */
+    /**
+     * The action this button starts is in flight: aria-busy, no second press, and it stays lit (working, not unavailable).
+     * It stays focusable and keeps its name, as React Aria's Button does: `aria-disabled`, never the `disabled` attribute,
+     * which would drop a keyboard or VoiceOver user's focus to the page the moment they pressed it (audit 2026-12-03, B1).
+     */
     busy?: boolean;
     /**
-     * GES-17 done state: the action just finished. The key shows a check and `doneLabel` (default "Saved") in the label's
-     * place, keeping its width, and says it once to VoiceOver. Hold it for about 900ms (useDoneFlash).
+     * GES-17 / W1 done state: the action just finished. The label crossfades to a check and `doneLabel` (default
+     * "Saved") over the quick beat, holds, and crossfades back (useDoneFlash, 1200 ms); VoiceOver hears it once. Passing
+     * `done` at all (false included) stacks both faces in one cell, so the key is as wide as its wider face and never jumps.
      */
     done?: boolean;
     doneLabel?: string;
   });
 
-/** GES-17: a done state held for `ms` (900 by default): call `flash()` when the save resolves. */
-export function useDoneFlash(ms = 900): [boolean, () => void] {
+/** GES-17 / W1: a done state held for `ms` (1200 by default): call `flash()` when the save resolves. */
+export function useDoneFlash(ms = CH_DONE_HOLD_MS): [boolean, () => void] {
   const [done, setDone] = useState(false);
   const t = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(t.current), []);
@@ -92,13 +102,30 @@ export function Button(props: ButtonProps) {
   const press = usePressPrefetch();
   const isDone = props.href === undefined && !!props.done && !props.busy;
   const doneLabel = (props.href === undefined && props.doneLabel) || 'Saved';
+  // W1: a key wired for a done state keeps both faces mounted and crossfades between them (opacity only).
+  const crossfade = props.href === undefined && props.done !== undefined;
   const inner = (
     <>
       {/* The face's state layer (4.32.1, premium plan batch 5): hover and press show as this layer's opacity over the
           key's own fill, so the fill never changes colour and only opacity moves (styles/ui.css .ch-btn__layer). */}
       <span className="ch-btn__layer" aria-hidden="true" />
-      {leftIcon && !isDone && <Icon icon={leftIcon} size={iconSize} />}
-      {isDone ? (
+      {crossfade ? (
+        <span className="ch-btn__faces" data-done={isDone || undefined}>
+          <span className="ch-btn__face" aria-hidden={isDone || undefined}>
+            {leftIcon && <Icon icon={leftIcon} size={iconSize} />}
+            <span>{children}</span>
+          </span>
+          <span className="ch-btn__done" aria-hidden="true">
+            <Icon icon={Check} size={iconSize} />
+            {doneLabel}
+          </span>
+          <span className="ch-sr-only" role="status">
+            {isDone ? doneLabel : ''}
+          </span>
+        </span>
+      ) : null}
+      {!crossfade && leftIcon && !isDone && <Icon icon={leftIcon} size={iconSize} />}
+      {crossfade ? null : isDone ? (
         <span className="ch-btn__done" role="status">
           <Icon icon={Check} size={iconSize} />
           {doneLabel}
@@ -137,10 +164,15 @@ export function Button(props: ButtonProps) {
       data-ch-code={code}
       data-ctl={props['data-ctl']}
       {...data}
-      disabled={props.disabled || props.busy}
+      disabled={props.disabled && !props.busy && !props.accessibleWhenDisabled}
       aria-busy={props.busy || undefined}
+      aria-disabled={props.busy || (props.disabled && props.accessibleWhenDisabled) || undefined}
       onClick={(e) => {
-        if (props.busy) return;
+        // Busy (or off but focusable): nothing runs, and a submit key sends no form (Enter in a field lands here too).
+        if (props.busy || (props.disabled && props.accessibleWhenDisabled)) {
+          e.preventDefault();
+          return;
+        }
         if (feel) haptic(feel);
         props.onClick?.(e);
         props.menu?.onClick();
@@ -172,6 +204,13 @@ interface IconButtonKey extends IconButtonBase {
   scroll?: undefined;
   onClick?: () => void;
   disabled?: boolean;
+  /**
+   * Disabled but still focusable (Ariakit's `accessibleWhenDisabled`): `aria-disabled` instead of the attribute, for a key
+   * that turns off under the focus, as a stepper's + at its maximum does, so the focus is not dropped to the page.
+   */
+  accessibleWhenDisabled?: boolean;
+  /** Its action is in flight: aria-busy, focusable, no second press (as Button's `busy`). */
+  busy?: boolean;
   /** A toggle's state, when the key is one. */
   pressed?: boolean;
   /** A menu's trigger props (ui/Menu's `trigger`): the key opens that menu (CONS-2). */
@@ -185,6 +224,8 @@ interface IconButtonLink extends IconButtonBase {
   scroll?: boolean;
   onClick?: never;
   disabled?: never;
+  accessibleWhenDisabled?: never;
+  busy?: never;
   menu?: never;
 }
 
@@ -201,11 +242,14 @@ export function IconButton(props: IconButtonKey | IconButtonLink) {
     return (
       <Tooltip label={label} shortcut={shortcut} ariaKeys={ariaKeys}>
         <Link href={props.href} scroll={props.scroll} className={cls} aria-label={label} data-ctl={props['data-ctl']} onClick={() => feel && haptic(feel)}>
+          <span className="ch-btn__layer" aria-hidden="true" />
           <Icon icon={icon} size={size === 'sm' ? 15 : 16} />
         </Link>
       </Tooltip>
     );
-  const { menu, onClick } = props;
+  const { menu, onClick, busy } = props;
+  // Off but focusable: said with aria-disabled, and the press does nothing (B9).
+  const soft = busy || (!!props.disabled && !!props.accessibleWhenDisabled);
   return (
     <Tooltip label={label} shortcut={shortcut} ariaKeys={ariaKeys}>
       <button
@@ -217,14 +261,22 @@ export function IconButton(props: IconButtonKey | IconButtonLink) {
         aria-expanded={menu?.['aria-expanded']}
         aria-haspopup={menu?.['aria-haspopup']}
         aria-controls={menu?.['aria-controls']}
-        disabled={props.disabled}
+        disabled={props.disabled && !soft}
+        aria-disabled={soft || undefined}
+        aria-busy={busy || undefined}
         className={cls}
-        onClick={() => {
+        onClick={(e) => {
+          if (soft) {
+            e.preventDefault();
+            return;
+          }
           if (feel) haptic(feel);
           onClick?.();
           menu?.onClick();
         }}
       >
+        {/* The state layer (B5): a finger's press lights it in the first frame (styles/base.css), as every key's does. */}
+        <span className="ch-btn__layer" aria-hidden="true" />
         <Icon icon={icon} size={size === 'sm' ? 15 : 16} />
       </button>
     </Tooltip>

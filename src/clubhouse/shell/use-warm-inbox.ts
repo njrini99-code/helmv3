@@ -6,6 +6,7 @@ import { conversationsCacheKey, loadGolfConversationRail } from '@/hooks/golf/us
 import { getCacheEpoch, readCachedResource, writeCachedResourceIfCurrent } from '@/lib/golf/client-resource-cache';
 import { prefetchAllowed } from './use-prefetch-tabs';
 import { chReport } from '../lib/track';
+import { chAfterArrival } from '../lib/nav-motion';
 
 /**
  * Fills the inbox's session cache once the shell is idle, so the first visit to Messages paints its list at once
@@ -30,17 +31,24 @@ export function useWarmInbox(userId: string | undefined, teamId: string | undefi
     };
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     // After the tabs' prefetch (use-prefetch-tabs), so the first page's own work goes first.
+    // Never while a page is arriving (S2/B4): the read and its cache write wait for the push to land.
+    let after = () => {};
+    const go = () => {
+      after = chAfterArrival(() => void run());
+    };
     if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => void run(), { timeout: 3000 });
+      const id = w.requestIdleCallback(go, { timeout: 3000 });
       return () => {
         cancelled = true;
         w.cancelIdleCallback?.(id);
+        after();
       };
     }
-    const id = window.setTimeout(() => void run(), 1200);
+    const id = window.setTimeout(go, 1200);
     return () => {
       cancelled = true;
       window.clearTimeout(id);
+      after();
     };
   }, [userId, teamId]);
 }

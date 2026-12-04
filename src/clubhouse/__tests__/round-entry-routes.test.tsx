@@ -68,7 +68,7 @@ import { ClubhouseNewRoundRoute } from '@/clubhouse/routes/round-new';
 import { isRebuilt, rebuiltHref } from '../shell/nav';
 import { useAction, type ActionCopy } from '../lib/use-action';
 import { noticeToast, useRoundPorts } from '../screens/rounds/entry/ports';
-import { POSTED_OPEN_MS, RoundRuntime, SUBMIT_SLOW_MS } from '../screens/rounds/entry/RoundRuntime';
+import { POSTED_INK_DELAY_MS, POSTED_OPEN_MS, RoundRuntime, SUBMIT_SLOW_MS } from '../screens/rounds/entry/RoundRuntime';
 import { cardHoles, monthDay, outcomeOf, recoveryFacts, summaryHoles, thrownReason, trackingRound, type ChRoundSession } from '../screens/rounds/entry/session';
 import { listCoursesRead, listTeesRead, placeParts, startRefusal, teeFrom, teeHolesRead, toStartForm } from '../screens/rounds/entry/setup-reads';
 import { chReport } from '../lib/track';
@@ -589,7 +589,11 @@ describe('Round entry: a round that posts, is slow, or fails (CH-11603, CH-11005
   it('110902 CH-11603 a posted round ticks once and opens its review after a beat, once, however often the screen redraws', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const view = runtime(fakeSession({ submitting: true, completedRoundId: 'r-77' }));
+    // W2: the success tick lands with the drawn check's ink, POSTED_INK_DELAY_MS after the ring.
+    expect(mocks.haptic.mock.calls.filter(([k]) => k === 'success')).toHaveLength(0);
+    act(() => void vi.advanceTimersByTime(POSTED_INK_DELAY_MS));
     expect(mocks.haptic.mock.calls.filter(([k]) => k === 'success')).toHaveLength(1);
+    expect(document.querySelector('.ch-rt-subm__ok[data-draw] .ch-rt-subm__tick .ch-rt-subm__ink svg')).not.toBeNull();
     expect(mocks.router.replace).not.toHaveBeenCalled();
     // The router the page hands out is a new object (as Next's can be) when the screen redraws.
     mocks.router = { ...mocks.router };

@@ -4,7 +4,7 @@ import { CH_PHONE_QUERY } from '@/clubhouse/lib/phone-query';
 import { useEffect } from 'react';
 import { isNativeApp } from '@/lib/utils/capacitor';
 import { CH_SWIPE } from '../lib/motion';
-import { chHandPop, chTapTiming, cssNum, chShownPath, chUnderLook, grabPush, underFor, underVeil, type ChUnder } from '../lib/nav-motion';
+import { chHandPop, chPopTiming, cssNum, chShownPath, chUnderLook, grabPush, underFor, underVeil, type ChUnder } from '../lib/nav-motion';
 import { claimWebSwipe, createEdgeSwipe, edgeSwipeAllowed, findScreenBack, overlayIsOpen, swipeFinish, type EdgeFrame, type EdgeRelease } from './edge-swipe';
 
 const PHONE = CH_PHONE_QUERY;
@@ -28,7 +28,8 @@ function routeBack(): HTMLButtonElement | null {
  * marks any of it, as on iOS. It also takes a push still sliding in, where it stands (`grabPush`): there is no wait for
  * the push to settle. The bars never move; only the page and the copy beneath it do.
  *
- * A tap on the bar's Back pops the same way (S4.1, MOT-13), at the tap's pace: 520ms on the iOS curve. Neither takes a
+ * A tap on the bar's Back pops the same way (S4.1, MOT-13), at a Back's pace: 312ms on the iOS curve, 0.6 of the push
+ * (chPopTiming, motion audit 2026-12-03, decision 7). Neither takes a
  * copy of the page that leaves: the live page slides off, and Back is pressed once it is off, so the page the router
  * brings back takes the place of the copy beneath in one commit. A push still sliding in reverses from where it stands.
  *
@@ -101,11 +102,12 @@ export function useRouteSwipe(on: boolean, routeKey: string): void {
     };
 
     /** Home from where it was let go: the way home is the share of the width it had come, on the finish's curve. */
-    const goHome = (r: Pick<EdgeRelease, 'offset'>) => {
+    const goHome = (r: Pick<EdgeRelease, 'offset'> & { speed?: number }) => {
       const p = page;
       const u = entry;
       if (!p || !u || r.offset < 0.5 || typeof p.animate !== 'function') return rest();
-      const curve = swipeFinish(r.offset / Math.max(1, width));
+      // Home is leftward: a finger drawing back hands its speed to the way home (B2).
+      const curve = swipeFinish(r.offset / Math.max(1, width), { speed: -(r.speed ?? 0), width });
       const timing = { duration: curve.ms, easing: curve.easing };
       p.style.translate = '';
       const anims = [
@@ -194,11 +196,12 @@ export function useRouteSwipe(on: boolean, routeKey: string): void {
     const commit = (r: EdgeRelease) => {
       const back = routeBack();
       if (!page || !entry || !back || typeof page.animate !== 'function') return goHome(r);
-      const finish = swipeFinish(1 - r.offset / Math.max(1, width));
+      // The finger's speed goes on into the finish (B2): a fast flick is not slowed as it is handed over.
+      const finish = swipeFinish(1 - r.offset / Math.max(1, width), { speed: r.speed, width });
       popOff(back, r.offset, { duration: finish.ms, easing: finish.easing }, finish.ms);
     };
 
-    /** A tap on the bar's Back while the page beneath is kept: the same pop, on the tap's 520ms iOS curve. */
+    /** A tap on the bar's Back while the page beneath is kept: the same pop, over a Back's 312ms on the iOS curve. */
     const onBackTap = (e: MouseEvent) => {
       if (pressing || machine || ending || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const back = routeBack();
@@ -220,7 +223,7 @@ export function useRouteSwipe(on: boolean, routeKey: string): void {
       offset = taken?.offset ?? 0;
       lift();
       place({ offset, progress: offset / width });
-      const { curve, timing } = chTapTiming();
+      const { curve, timing } = chPopTiming();
       popOff(back, offset, timing, curve.ms);
     };
 

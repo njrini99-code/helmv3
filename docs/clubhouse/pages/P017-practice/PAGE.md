@@ -189,7 +189,9 @@ publish function clears (`editedAfterPublish` in `data/practice-plan.ts`).
 - **Run** (`PlanRun`). From 15 minutes before the start until the end, on a
   published plan: the block under way, each
   group's stop now and next (one clock a row), and two shifts of five minutes
-  that save and republish.
+  that save and republish. The shifts are offered only while practice is live:
+  before the start they would stretch the first block, and the start itself is
+  the calendar event's time (tab scout 2026-12-03).
 - **Print** (`PrintStudio`). Four pieces, each a portrait sheet of US Letter:
   the coach copy (the schedule, then
   drills, what to bring and notes), the range board (a sheet a rotation), pocket

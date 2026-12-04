@@ -34,10 +34,10 @@ export function DraftOffer({
         <p className="ch-draft-offer__body">{body}</p>
       </div>
       <div className="ch-draft-offer__act">
-        <Button data-ctl="CTL-P000-057" variant="ghost" size="sm" onClick={onFresh}>
+        <Button data-ctl="CTL-P000-058" variant="ghost" size="sm" onClick={onFresh}>
           {freshLabel}
         </Button>
-        <Button data-ctl="CTL-P000-058" variant="secondary" size="sm" feel="select" onClick={onUse}>
+        <Button data-ctl="CTL-P000-059" variant="secondary" size="sm" feel="select" onClick={onUse}>
           {useLabel}
         </Button>
       </div>

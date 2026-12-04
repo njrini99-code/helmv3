@@ -586,7 +586,8 @@ describe('Settings · 84xx loading', () => {
     await user.type(screen.getByLabelText('Full name'), 's');
     await user.click(within(card('Profile')).getByRole('button', { name: 'Save changes' }));
     const busy = within(card('Profile')).getByRole('button', { name: 'Saving…' });
-    expect(busy).toBeDisabled();
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(busy).toHaveAttribute('aria-disabled', 'true');
     expect(code('CH-8402')).not.toBeNull();
     await act(async () => resolve({ success: true }));
     expect(saveProfile).toHaveBeenCalledTimes(1);
@@ -972,9 +973,10 @@ describe('Settings · saving', () => {
     await user.click(within(card('Profile')).getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByText('Profile saved')).toBeTruthy();
     expect(hapticSpy).toHaveBeenCalledWith('success');
-    expect(await within(card('Profile')).findByText('Saved')).toBeTruthy();
-    // The bar holds only its Saved; the buttons have nothing left to do.
+    // W1: the key itself turns to its done face and says Saved; Discard has nothing left to do.
+    expect(await within(card('Profile')).findByRole('button', { name: 'Saved' })).toBeTruthy();
     expect(within(card('Profile')).queryByRole('button', { name: 'Save changes' })).toBeNull();
+    expect(within(card('Profile')).queryByRole('button', { name: 'Discard' })).toBeNull();
   });
 
   it('80902 a CoachHelm autosave that lands is silent too: no toast, no success haptic, and its row says Saved', async () => {
@@ -1407,7 +1409,7 @@ describe('Settings · what a saved value does when the person leaves the section
     const { user, serve } = setup({ section: 'team' });
     await user.click(screen.getByRole('radio', { name: 'Match play' }));
     await user.click(within(card('Scoring and format')).getByRole('button', { name: 'Save changes' }));
-    await within(card('Scoring and format')).findByText('Saved');
+    await within(card('Scoring and format')).findByRole('button', { name: 'Saved' });
     serve({ ...coachData(), teamName: 'Junior varsity' });
     expect(document.querySelector('.ch-set-head .ch-head__eyebrow')!.textContent).toContain('Junior varsity');
     await openSection(user, /^Account/);
@@ -2244,7 +2246,8 @@ describe('Settings · phone (docs/clubhouse/phone/settings.md)', () => {
       const sheet = await openProfile(user);
       await user.type(within(sheet).getByLabelText('Full name'), ' Jr');
       await user.click(within(sheet).getByRole('button', { name: 'Save' }));
-      expect(within(sheet).getByRole('button', { name: 'Saving…' })).toBeDisabled();
+      // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+      expect(within(sheet).getByRole('button', { name: 'Saving…' })).toHaveAttribute('aria-disabled', 'true');
       expect(code('CH-8402')).not.toBeNull();
       // Nothing closes it meanwhile: not Cancel, not a swipe (which springs back), and no discard question.
       await user.click(within(sheet).getByRole('button', { name: 'Cancel' }));

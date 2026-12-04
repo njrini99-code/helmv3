@@ -30,6 +30,7 @@ import { haptic } from '../../lib/haptics';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { Spinner } from '../../ui/Spinner';
+import { PresenceRow } from '../../ui/ListPresence';
 import { plural } from '../../lib/plural';
 
 /** "3 credits · 5 classes". */
@@ -82,9 +83,10 @@ export function ClassCard({
   const when = flexible ? (noTime ? `${daysLabel(c.days)}, no time set` : 'no fixed meeting') : `${daysLabel(c.days)} ${range}`;
   const overlap = conflictFlag(overlaps);
   return (
+    // F3 / L1: inside the deck's ListPresence a removed class leaves in place and the deck closes up.
     // Named by its face, in the order it is drawn (PMAC-07, MAC-09: Voice Control); the week strip is drawn for the eye only, so
     // its days and time are said in words after the instructor. No aria-label to disagree with what it shows.
-    <button data-ctl="CTL-P012-065"
+    <PresenceRow as="button" data-ctl="CTL-P012-065"
       type="button"
       className={`ch-cl-card ch-cl-t-${c.tone}`}
       onClick={() => {
@@ -156,7 +158,7 @@ export function ClassCard({
         )}
         {!inTerm(c, term) && <span className="ch-cl-card__term">{c.semester}</span>}
       </span>
-    </button>
+    </PresenceRow>
   );
 }
 

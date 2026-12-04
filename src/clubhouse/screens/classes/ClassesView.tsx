@@ -30,6 +30,7 @@ import { useHomeDayRollover } from '../home/use-day-rollover';
 import { Surface } from '../../ui/Surface';
 import { CrhStateBlock } from '../../ui/CrhStateBlock';
 import { OverlapsCardCrh, TermCard, TodayCard } from './ClassesCrh';
+import { ListPresence } from '../../ui/ListPresence';
 
 const label = (c: { code: string; name: string }) => c.code || c.name;
 
@@ -337,6 +338,7 @@ export function ClassesView({ data, writes, statusWrites }: { data: ChClassesPag
       </div>
       {/* CH-12801: the page is labelled by "Classes"; each binder is one button. */}
       <div className="ch-cl-deck">
+        <ListPresence>
         {classes.map((c) => (
           <ClassCard
             key={c.id}
@@ -353,6 +355,7 @@ export function ClassesView({ data, writes, statusWrites }: { data: ChClassesPag
             }}
           />
         ))}
+        </ListPresence>
       </div>
     </section>
   );

@@ -1,9 +1,11 @@
 'use client';
 
 import { Minus, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { clearDrillScore, recordDrillScore } from '@/app/golf/actions/practice-scores';
 import { checkScore, clampScore, formatWords, scoreText, type DrillResult, type ScoredDrill, type ScoreFormat } from '@/lib/golf/practice-scores';
+import { haptic } from '../../lib/haptics';
+import { chipNames } from '../../lib/names';
 import { chReport } from '../../lib/track';
 import { Button, IconButton } from '../../ui/Button';
 import { useToast } from '../../ui/Toast';
@@ -18,8 +20,23 @@ import { Input } from '../../ui/Input';
 
 const key = (blockId: string, drillId: string, playerId: string) => `${blockId}:${drillId}:${playerId}`;
 
-/** Parse what was typed; NaN when it isn't a whole number yet. */
+/** Whether the entry is still on screen when its save comes back (a haptic for a row that has gone answers nothing). */
+function useAlive() {
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  return alive;
+}
+
+/** Parse what was typed; NaN when it isn't a whole number yet (blank included, so nothing entered never saves as a zero). */
 const typed = (s: string): number => (/^-?\d{1,4}$/.test(s.trim()) ? Number(s.trim()) : Number.NaN);
+
+/** What the value field shows for a score: the saved value, or blank when there is none yet (never a 0 that Save would record). */
+export const shown = (r: { value: number } | undefined): string => (r ? String(r.value) : '');
 
 /** The value keys: −, the number, + ("of 10" for makes), and quick adds for a points drill's outcomes. */
 export function ScoreKeypad({ format, outcomes = [], text, onText, label }: { format: ScoreFormat; outcomes?: ScoredDrill['outcomes']; text: string; onText: (s: string) => void; label: string }) {
@@ -55,29 +72,38 @@ async function save(input: { planId: string; blockId: string; drillId: string; p
   return r.success ? { ok: true, id: r.id } : { ok: false, error: r.error ?? 'Couldn’t save the score.' };
 }
 
+/**
+ * Whether a score that just saved earns its own success haptic (motion audit 2026-12-03): yes, unless the save landed as practice
+ * ended (Run has gone, or the clock is past the end), because PlanRun's finish says success for that moment, once.
+ */
+export function savedFeelsSuccess(alive: boolean, endsAt: number | undefined, now: number = Date.now()): boolean {
+  return alive && !(endsAt != null && now >= endsAt);
+}
+
 /** Run's scores for the block under way: pick a player, enter, save; the next player without a score is picked for you. */
-export function RunScores({ planId, blockId, drills, results, players, preview = false }: { planId: string; blockId: string | undefined; drills: ScoredDrill[]; results: DrillResult[]; players: Array<{ id: string; name: string }>; preview?: boolean }) {
+export function RunScores({ planId, blockId, drills, results, players, preview = false, endsAt }: { planId: string; blockId: string | undefined; drills: ScoredDrill[]; results: DrillResult[]; players: Array<{ id: string; name: string }>; preview?: boolean; /** When practice ends (epoch ms): a save that lands at or after it leaves the success to PlanRun. */ endsAt?: number }) {
   const here = drills.filter((d) => d.blockId === blockId);
   if (!blockId || !here.length || !players.length) return null;
   return (
     <>
       {here.map((d) => (
-        <RunDrill key={d.drillId} planId={planId} drill={d} results={results} players={players} preview={preview} />
+        <RunDrill key={d.drillId} planId={planId} drill={d} results={results} players={players} preview={preview} endsAt={endsAt} />
       ))}
     </>
   );
 }
 
-function RunDrill({ planId, drill, results, players, preview }: { planId: string; drill: ScoredDrill; results: DrillResult[]; players: Array<{ id: string; name: string }>; preview: boolean }) {
+function RunDrill({ planId, drill, results, players, preview, endsAt }: { planId: string; drill: ScoredDrill; results: DrillResult[]; players: Array<{ id: string; name: string }>; preview: boolean; endsAt?: number }) {
   const toast = useToast();
+  const alive = useAlive();
   const [saved, setSaved] = useState<Map<string, DrillResult>>(() => new Map(results.filter((r) => r.blockId === drill.blockId && r.drillId === drill.drillId).map((r) => [key(r.blockId, r.drillId, r.playerId), r])));
   const scoreOf = (playerId: string) => saved.get(key(drill.blockId, drill.drillId, playerId));
   const [who, setWho] = useState<string>(() => players.find((p) => !scoreOf(p.id))?.id ?? players[0]!.id);
-  const [text, setText] = useState(() => String(scoreOf(who)?.value ?? 0));
+  const [text, setText] = useState(() => shown(scoreOf(who)));
   const [busy, setBusy] = useState(false);
   const pick = (id: string) => {
     setWho(id);
-    setText(String(scoreOf(id)?.value ?? 0));
+    setText(shown(scoreOf(id)));
   };
   const value = typed(text);
   const bad = Number.isNaN(value) ? 'Enter a whole number.' : checkScore(drill.format, value);
@@ -87,12 +113,13 @@ function RunDrill({ planId, drill, results, players, preview }: { planId: string
     const r = preview ? { ok: true as const, id: `preview-${who}` } : await save({ planId, blockId: drill.blockId, drillId: drill.drillId, playerId: who, value });
     setBusy(false);
     if (!r.ok) return toast({ tone: 'error', title: r.error });
+    if (savedFeelsSuccess(alive.current, endsAt)) haptic('success');
     const next = new Map(saved).set(key(drill.blockId, drill.drillId, who), { id: r.id, planId, blockId: drill.blockId, drillId: drill.drillId, playerId: who, format: drill.format.type, value, attempts: drill.format.type === 'makes' ? drill.format.attempts : null, enteredAt: new Date().toISOString() });
     setSaved(next);
     const after = players.find((p) => p.id !== who && !next.has(key(drill.blockId, drill.drillId, p.id)));
     if (after) {
       setWho(after.id);
-      setText('0');
+      setText('');
     }
   };
   const clear = async () => {
@@ -108,9 +135,10 @@ function RunDrill({ planId, drill, results, players, preview }: { planId: string
     const next = new Map(saved);
     next.delete(key(drill.blockId, drill.drillId, who));
     setSaved(next);
-    setText('0');
+    setText('');
   };
   const done = players.filter((p) => scoreOf(p.id)).length;
+  const chips = chipNames(players.map((p) => p.name));
   const current = scoreOf(who);
   return (
     <div className="ch-prc-score is-run" role="group" aria-label={`Scores for ${drill.name}`} data-ch="run-scores">
@@ -124,11 +152,11 @@ function RunDrill({ planId, drill, results, players, preview }: { planId: string
         <b>{drill.name}</b> <span>{[formatWords(drill.format), drill.format.best].filter(Boolean).join(' · ')}</span>
       </p>
       <div className="ch-hscroll ch-pills ch-prc-score__who" role="group" aria-label="Player">
-        {players.map((p) => {
+        {players.map((p, i) => {
           const s = scoreOf(p.id);
           return (
             <button data-ctl="CTL-P017-162" key={p.id} type="button" className="ch-pill" aria-pressed={p.id === who} onClick={() => pick(p.id)}>
-              {p.name.split(' ')[0]}
+              {chips[i]}
               {s && <span className="ch-num"> · {scoreText(s)}</span>}
             </button>
           );
@@ -166,8 +194,9 @@ export function PlayerScores({ planId, playerId, drills, results, preview = fals
 
 function PlayerDrill({ planId, playerId, drill, results, preview }: { planId: string; playerId: string; drill: ScoredDrill; results: DrillResult[]; preview: boolean }) {
   const toast = useToast();
+  const alive = useAlive();
   const today = results.find((r) => r.planId === planId && r.blockId === drill.blockId);
-  const [text, setText] = useState(String(today?.value ?? 0));
+  const [text, setText] = useState(() => shown(today));
   const [savedValue, setSavedValue] = useState<number | null>(today?.value ?? null);
   const [busy, setBusy] = useState(false);
   const value = typed(text);
@@ -179,6 +208,7 @@ function PlayerDrill({ planId, playerId, drill, results, preview }: { planId: st
     const r = preview ? { ok: true as const, id: 'preview' } : await save({ planId, blockId: drill.blockId, drillId: drill.drillId, playerId, value });
     setBusy(false);
     if (!r.ok) return toast({ tone: 'error', title: r.error });
+    if (alive.current) haptic('success');
     setSavedValue(value);
   };
   return (

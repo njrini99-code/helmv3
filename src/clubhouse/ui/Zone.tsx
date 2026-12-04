@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { DigitRoll } from './DigitRoll';
 
 /**
  * A zone: one area of a page set off by a gold rule. On the left what the area is, in a sentence, and one reading; on the right
@@ -57,11 +58,16 @@ export function ZoneBlock({ title, note, id, region = true, children }: { title:
   );
 }
 
-/** The zone's one big reading. `tone` colours it: good is green, bad is gold (D-42: losses are amber, never red). A new value shows at once (MOTION-AND-VISUAL 3.6). */
-export function ZoneBig({ value, unit, tone }: { value: string; unit?: string; tone?: 'good' | 'bad' }) {
+/**
+ * The zone's one big reading. `tone` colours it: good is green, bad is gold (D-42: losses are amber, never red). A new value
+ * shows at once (MOTION-AND-VISUAL 3.6), unless `roll`: a named hero figure (a player's SG total, the team scoring average;
+ * motion audit 2026-12-03, decision 3, W12, "Earned change") rolls its changed digits once (DigitRoll). Key the zone by the
+ * subject (the player) so another subject is a new figure, not a change.
+ */
+export function ZoneBig({ value, unit, tone, roll = false }: { value: string; unit?: string; tone?: 'good' | 'bad'; roll?: boolean }) {
   return (
     <span className={'ch-znbig ch-num' + (tone ? ` is-${tone === 'good' ? 'gain' : 'loss'}` : '')}>
-      {value}
+      {roll ? <DigitRoll value={value} /> : value}
       {/* A dash has no unit: "— %" read as a figure that had lost its number. */}
       {unit && /\d/.test(value) && <small>{unit}</small>}
     </span>

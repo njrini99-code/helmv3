@@ -23,7 +23,10 @@ export type MenuItem =
       href?: string;
       danger?: boolean;
       checked?: boolean;
-      /** The haptic a pick fires (D-70): `select` by default; `warning` for a remove that asks nothing first (P-5's Remove R3). */
+      /**
+       * The haptic a pick fires (the haptic map, `CH_HAPTICS`): a choice (a row with `checked`) ticks `select`; `warning` for a
+       * remove that asks nothing first (P-5's Remove R3); any other pick is an ordinary tap and silent.
+       */
       feel?: 'select' | 'warning';
       /** A second, quieter line under the label (the row grows to fit it). */
       caption?: string;
@@ -209,17 +212,21 @@ export function Menu({
 export function menuKeyDown(e: React.KeyboardEvent, list: HTMLElement | null, on: { onEscape: () => void; onTab: () => void }): void {
   const els = Array.from(list?.querySelectorAll<HTMLElement>('[role="menuitem"],[role="menuitemradio"]') ?? []);
   const i = els.indexOf(document.activeElement as HTMLElement);
+  // A disabled row is read (its caption says why) but the keys step over it, as React Aria's menu and type-ahead do: a
+  // disabled <button> cannot take focus, so landing on one left the arrows stuck (audit 2026-12-03, M1-M3).
+  const live = els.filter(canPick);
+  const j = live.indexOf(document.activeElement as HTMLElement);
   if (e.key === 'Escape') {
     e.preventDefault();
     on.onEscape();
   } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     // From the menu itself (it takes focus as it opens, MENU-01), down is the first row and up the last.
-    const at = i < 0 ? (e.key === 'ArrowDown' ? -1 : 0) : i;
-    els[(at + (e.key === 'ArrowDown' ? 1 : -1) + els.length) % els.length]?.focus();
+    const at = j < 0 ? (e.key === 'ArrowDown' ? -1 : 0) : j;
+    live[(at + (e.key === 'ArrowDown' ? 1 : -1) + live.length) % live.length]?.focus();
   } else if (e.key === 'Home' || e.key === 'End') {
     e.preventDefault();
-    els[e.key === 'Home' ? 0 : els.length - 1]?.focus();
+    live[e.key === 'Home' ? 0 : live.length - 1]?.focus();
   } else if (e.key === 'Tab') {
     on.onTab();
   } else if (e.key.length === 1 && e.key !== ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && list) {
@@ -232,6 +239,9 @@ export function menuKeyDown(e: React.KeyboardEvent, list: HTMLElement | null, on
     }
   }
 }
+
+/** A row the keys can land on: not disabled, by the attribute or by aria-disabled. */
+const canPick = (el: HTMLElement) => !(el as HTMLButtonElement).disabled && el.getAttribute('aria-disabled') !== 'true';
 
 const TYPE_AHEAD_MS = 500;
 const typed = new WeakMap<HTMLElement, { text: string; at: number }>();
@@ -249,7 +259,7 @@ export function typeAhead(list: HTMLElement, els: HTMLElement[], at: number, key
   const k = key.toLowerCase();
   const text = fresh && last.text !== k ? last.text + k : k;
   typed.set(list, { text, at: now });
-  const live = els.filter((el) => !(el as HTMLButtonElement).disabled && el.getAttribute('aria-disabled') !== 'true');
+  const live = els.filter(canPick);
   // From the menu itself (nothing lit yet) the search starts at the top.
   const cur = at >= 0 ? live.indexOf(els[at] as HTMLElement) : -1;
   const from = Math.max(0, cur);
@@ -278,7 +288,9 @@ export function MenuItems({
   /** Runs a picked action once the menu's own history entry is off the stack (useBackCloses().release). */
   run?: (fn: () => void) => void;
 }) {
-  const first = items.findIndex((item) => item.kind !== 'separator');
+  // The one Tab stop is the first row that can be picked (a disabled first row cannot hold focus).
+  const pickable = items.findIndex((item) => item.kind !== 'separator' && !item.disabled);
+  const first = pickable >= 0 ? pickable : items.findIndex((item) => item.kind !== 'separator');
   return (
     <>
       {items.map((it, i) => {
@@ -321,7 +333,9 @@ export function MenuItems({
             className={cls}
             tabIndex={i === first ? 0 : -1}
             onClick={() => {
-              haptic(it.feel ?? 'select');
+              // The map (motion audit 2026-12-03): a choice ticks, a remove warns, every other pick is silent.
+              const feel = it.feel ?? (it.checked !== undefined ? 'select' : null);
+              if (feel) haptic(feel);
               const select = it.onSelect;
               // The menu's own Back entry comes off first, then the action runs: an action that navigates (Calendar's
               // Practice hours) is never undone by that Back landing after its push. Without an entry it runs at once.

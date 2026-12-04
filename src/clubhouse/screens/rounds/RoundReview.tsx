@@ -485,6 +485,8 @@ export function RoundReview({
     };
   }, [historyIn]);
   const review = useMemo(() => (streamed && streamed.from === historyIn ? { ...given, history: streamed.history } : given), [given, streamed, historyIn]);
+  // The history is still on its way: the records row holds its place (F3) so the hero never drops when it lands.
+  const historyPending = !!historyIn && !(streamed && streamed.from === historyIn) && given.history == null;
   const phone = useChPhone();
   const reduced = useChReducedMotion();
   const justSubmitted = useJustSubmitted();
@@ -627,7 +629,7 @@ export function RoundReview({
           <span className="ch-rv-hero__k">{kicker}</span>
           {/* D11: one h1 per screen, the course; the phone bar's "Round" is plain text (heading={false}). */}
           <h1 id="ch-rv-title">{r.course}</h1>
-          <RecordChips marks={r.history?.records ?? []} />
+          <RecordChips marks={r.history?.records ?? []} pending={historyPending} earned={justSubmitted} />
           {insight && <p className="ch-rv-hero__h">{insight}</p>}
           {(r.tee || r.teeFacts) && (
             <span className="ch-rv-hero__m">
@@ -647,7 +649,7 @@ export function RoundReview({
         </div>
       </header>
 
-      {hasCard(r) && <RoundCard review={r} phone={phone} just={justSubmitted} settle={justSubmitted && !reduced} />}
+      {hasCard(r) && <RoundCard review={r} phone={phone} just={justSubmitted} />}
 
       {/* W47 (12 Nov): with the card drawn, these five were the card's own Out, In and Total cells told a third time (after
           the hero and the card's head), and what else they could say the zones below already do (the distribution, the
@@ -792,7 +794,8 @@ export function RoundReview({
           read={
             r.strokesGained?.total != null ? (
               <>
-                <ZoneBig value={formatSigned(r.strokesGained.total)} tone={changeVerdict(r.strokesGained.total)} />
+                {/* W12: the round's SG total rolls its changed digits when the round's figures change in place; keyed by round, so another round shows still. */}
+                <ZoneBig key={r.id} roll value={formatSigned(r.strokesGained.total)} tone={changeVerdict(r.strokesGained.total)} />
                 <div className="ch-znlines">
                   <span>
                     <b>Total</b> {sgBaseline(r.tour).vs}

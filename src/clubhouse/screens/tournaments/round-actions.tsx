@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { markTournament, saveTournamentField, substituteTournamentPlayer } from '@/app/golf/actions/tournaments';
 import { useAction } from '../../lib/use-action';
 import { Button } from '../../ui/Button';
@@ -9,6 +9,7 @@ import { Modal } from '../../ui/Modal';
 import { Select } from '../../ui/Select';
 import type { ChTourEvent, ChTourFieldTeam, ChTourPlayer } from './types';
 import { Input, Textarea } from '../../ui/Input';
+import { ListPresence, PresenceRow } from '../../ui/ListPresence';
 
 /**
  * The sheets behind the audit 2026-12-01 fixes (T1, T4, T5, T6, T9): a reason for reopening or cancelling, a swap after the
@@ -151,6 +152,8 @@ export function SwapSheet({
 
 interface FieldRow {
   id: string | null;
+  /** The row's own key on this sheet (a saved team's id, or one made when the row was added), so a removal takes that row. */
+  key: string;
   name: string;
   rounds: string[];
   /** The host's place the coach entered; empty when none was. */
@@ -185,8 +188,9 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
   const [rows, setRows] = useState<FieldRow[]>(() =>
     (event.field?.teams ?? [])
       .filter((t) => !t.us)
-      .map((t) => ({ id: t.id, name: t.name, rounds: Array.from({ length: n }, (_, i) => (t.rounds[i] != null ? String(t.rounds[i]) : '')), ...placeInputs(t) })),
+      .map((t) => ({ id: t.id, key: t.id, name: t.name, rounds: Array.from({ length: n }, (_, i) => (t.rounds[i] != null ? String(t.rounds[i]) : '')), ...placeInputs(t) })),
   );
+  const added = useRef(0);
   const ours = placeInputs(us);
   const [ourPlace, setOurPlace] = useState(ours.place);
   const [ourTied, setOurTied] = useState(ours.tied);
@@ -251,8 +255,10 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
             <input data-ctl="CTL-P016-150" type="checkbox" checked={ourTied} onChange={(ev) => setOurTied(ev.target.checked)} /> Tied
           </label>
         </fieldset>
+        {/* F3 / L1: a team removed leaves in place and the rows close up; one added rises in. */}
+        <ListPresence>
         {rows.map((r, i) => (
-          <fieldset key={r.id ?? `new-${i}`} className="ch-tour-field-sheet__row">
+          <PresenceRow as="fieldset" key={r.key} className="ch-tour-field-sheet__row">
             <legend className="ch-field__label">Team {i + 1}</legend>
             <label className="ch-field">
               <span className="ch-field__label">Team name</span>
@@ -274,10 +280,11 @@ export function FieldSheet({ open, onClose, event }: { open: boolean; onClose: (
             <Button data-ctl="CTL-P016-152" variant="ghost" size="sm" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}>
               Remove
             </Button>
-          </fieldset>
+          </PresenceRow>
         ))}
+        </ListPresence>
         {touched && invalid && <p className="ch-field__help is-error">Each team needs a name; a round total is 60 to 800 and a place 1 to 40.</p>}
-        <Button data-ctl="CTL-P016-153" variant="secondary" size="sm" disabled={rows.length >= 40} onClick={() => setRows((rs) => [...rs, { id: null, name: '', rounds: Array.from({ length: n }, () => ''), place: '', tied: false, calculated: '' }])}>
+        <Button data-ctl="CTL-P016-153" variant="secondary" size="sm" disabled={rows.length >= 40} onClick={() => setRows((rs) => [...rs, { id: null, key: `new-${++added.current}`, name: '', rounds: Array.from({ length: n }, () => ''), place: '', tied: false, calculated: '' }])}>
           Add a team
         </Button>
         {/* Return in any box saves the field, so every key reads Done. */}

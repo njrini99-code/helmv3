@@ -9,6 +9,13 @@ vi.mock('../lib/haptics', () => ({ haptic: hapticSpy }));
 import { PEEK_HOLD_MS, PEEK_HOVER_MS, PeekTarget } from '../ui/Peek';
 import { PlayerPeek, PlayerPeekCard, playerPeekActions } from '../ui/PlayerPeek';
 
+/** A desk with a mouse: the hover card answers only (hover: hover) and (pointer: fine) (motion audit 2026-12-03, Lane 5). */
+function finePointer() {
+  vi.mocked(window.matchMedia).mockImplementation(
+    (query: string) => ({ matches: query === '(hover: hover) and (pointer: fine)', media: query, onchange: null, addListener: vi.fn(), removeListener: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn() }) as unknown as MediaQueryList,
+  );
+}
+
 // jsdom has no PointerEvent: a MouseEvent carrying pointerType stands in, so the handlers can tell touch from mouse.
 beforeAll(() => {
   if (typeof window.PointerEvent === 'undefined') {
@@ -52,7 +59,8 @@ describe('press-and-hold peek (P003-C1 primitive)', () => {
     render(<Harness onRow={onRow} />);
     fireEvent.pointerDown(row(), { pointerType: 'touch', isPrimary: true, clientX: 10, clientY: 10 });
     act(() => vi.advanceTimersByTime(PEEK_HOLD_MS + 10));
-    expect(hapticSpy).toHaveBeenCalledWith('select');
+    // A threshold crossing ticks `press` (motion audit 2026-12-03, L4).
+    expect(hapticSpy).toHaveBeenCalledWith('press');
     const dialog = document.querySelector('dialog.ch-peek')!;
     expect(dialog.hasAttribute('open')).toBe(true);
     expect(screen.getByRole('menu', { name: 'Theo Marchetti actions' })).toBeTruthy();
@@ -79,7 +87,8 @@ describe('press-and-hold peek (P003-C1 primitive)', () => {
       window.dispatchEvent(new Event('pointerup'));
       vi.advanceTimersByTime(1);
     });
-    // Now a tap outside closes it.
+    // Now a tap outside closes it: one that begins on the dim (component behaviour audit 2026-12-03, D1).
+    fireEvent.pointerDown(dialog);
     fireEvent.click(dialog);
     act(() => vi.advanceTimersByTime(500));
     expect(dialog.hasAttribute('open')).toBe(false);
@@ -104,6 +113,7 @@ describe('press-and-hold peek (P003-C1 primitive)', () => {
   });
 
   it('CH-1831: resting the mouse opens the hover card after its delay; Esc puts it away', () => {
+    finePointer();
     render(<Harness />);
     fireEvent.pointerOver(row(), { pointerType: 'mouse' });
     fireEvent.pointerEnter(row(), { pointerType: 'mouse' });
