@@ -24,7 +24,7 @@ import { RunScores } from '../ScoreEntry';
 
 const body = PP_PLAN_PART.draft.body;
 const MIN = 60_000;
-const MAKES: ScoredDrill = { blockId: 'b1', drillId: 'd1', name: 'Six-footers', format: { type: 'makes', attempts: 10, best: null }, outcomes: [] } as ScoredDrill;
+const MAKES: ScoredDrill = { blockId: 'b1', drillId: 'd1', name: 'Six-footers', format: { type: 'makes', attempts: 10, best: null }, outcomes: [] } as unknown as ScoredDrill;
 const PLAYERS = [
   { id: 'p1', name: 'Sofia Reyes' },
   { id: 'p2', name: 'Eli Brooks' },
