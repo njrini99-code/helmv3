@@ -26,9 +26,10 @@ import { MarkBadge, MovedAwayRow, useRowMark } from './change-note';
 import type { ChMovedAway } from './change-view';
 import { useMarkReader } from '../../lib/use-change-marks';
 import { PhoneTop } from '../../shell/phone-chrome';
-import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, rangeLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView } from './model';
+import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, yourTimeLine, zoneGapMin, zoneGapWords, rangeLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView } from './model';
 import { AgendaView, eventTitle, type ChNow } from './views';
 import { roundLabel } from './round-label';
+import { useDeviceZone } from './device-zone';
 import { MonthGrid } from './month';
 import { plural, pluralWord } from '../../lib/plural';
 
@@ -97,6 +98,8 @@ export function CalendarPhone({
   const viewerId = coach ? null : data.viewerPlayerId;
   // CAL-6: a coach's rows count the replies still out; never when the replies read failed (CH-6205: unknown, not zero).
   const countReplies = coach && !data.rsvpError;
+  const deviceTz = useDeviceZone();
+  const zoneGap = zoneGapWords(zoneGapMin(Date.parse(`${anchor}T17:00:00Z`), data.timezone, deviceTz));
   const pv = phoneViewOf(view);
   // The other event is named from everything loaded, not only the players on show, as the page titles it.
   const clashOf = useMemo(() => overlapLines(overlaps ?? [], data.events, (e) => eventTitle(e, people, viewerId)), [overlaps, data.events, people, viewerId]);
@@ -118,7 +121,11 @@ export function CalendarPhone({
       {/* The page's opening (the Ledger kit's PageIntro, as an h2: the bar holds the page's h1): the team's timezone engraved
           over the month and its year (L-069: month then year, as the desk reads), and the view switch beside it. */}
       <header className="ch-intro ch-calm-head">
-        <span className="ch-intro__eyebrow">{data.zoneLabel}</span>
+        <span className="ch-intro__eyebrow">
+          {data.zoneLabel}
+          {/* CAL-11: the device is in another zone; worked out for the day on show, so a DST change is right. */}
+          {zoneGap && <span className="ch-zone-gap"> · {zoneGap}</span>}
+        </span>
         {/* On the eyebrow's line at the right, so it takes no room when it comes and goes. */}
         {away && (
           <Button data-ctl="CTL-P006-020" size="sm" variant="ghost" className="ch-calm-today" leftIcon={CalendarCheck} onClick={goToday} feel={null}>
@@ -164,14 +171,14 @@ export function CalendarPhone({
         <SectionBoundary surface={`calendar.phone.${pv}`} label="The calendar" code="CH-6210">
           {/* CH-6604: Day, Month and List settle in as the switch moves (base in, quick out); instant with reduced motion. */}
           <Swap swapKey={pv}>
-            {pv === 'day' && <DayView anchor={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onDay={(d) => onView('day', d)} onOpen={onOpen} coach={coach} viewerId={viewerId} range={data.range} onNew={onNew} onMove={coach ? onMove : undefined} movedAway={data.movedAway} countReplies={countReplies} />}
+            {pv === 'day' && <DayView anchor={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onDay={(d) => onView('day', d)} onOpen={onOpen} coach={coach} viewerId={viewerId} range={data.range} onNew={onNew} onMove={coach ? onMove : undefined} movedAway={data.movedAway} countReplies={countReplies} teamTz={data.timezone} />}
             {pv === 'month' && (
               <>
                 <MonthGrid anchor={anchor} events={events} now={now} onPick={(d) => onView('day', d)} onStep={onStep} onMonth={(d) => onView('month', d)} />
                 {/* The chosen day's events under the grid, as Day lists them: the grid ended at two thirds of the screen
                     and the rest stood empty, with a tap needed to learn what the ringed day holds. */}
                 <div className="ch-calm-monthday">
-                  <DayPage date={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onOpen={onOpen} coach={coach} viewerId={viewerId} onNew={onNew} movedAway={data.movedAway} countReplies={countReplies} />
+                  <DayPage date={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onOpen={onOpen} coach={coach} viewerId={viewerId} onNew={onNew} movedAway={data.movedAway} countReplies={countReplies} teamTz={data.timezone} />
                 </div>
               </>
             )}
@@ -211,6 +218,7 @@ function DayView({
   movedAway,
   onMove,
   countReplies = false,
+  teamTz,
 }: {
   anchor: string;
   events: ChCalEvent[];
@@ -236,6 +244,8 @@ function DayView({
   onMove?: (e: ChCalEvent, to: ChMoveTarget, kind: 'move' | 'resize') => void;
   /** CAL-6: a coach's rows say how many replies are still out (off for a player, and when the replies read failed). */
   countReplies?: boolean;
+  /** CAL-11: the team's zone, to add the device's reading when it differs. */
+  teamTz?: string;
 }) {
   const root = useRef<HTMLDivElement | null>(null);
   const reduced = useChReducedMotion();
@@ -294,6 +304,7 @@ function DayView({
         hint={live && onMove && hint.show ? hint.dismiss : undefined}
         movedAway={movedAway}
         countReplies={countReplies}
+        teamTz={teamTz}
       />
     );
   return (
@@ -383,6 +394,7 @@ function DayPage({
   liftedId = null,
   hint,
   countReplies = false,
+  teamTz,
 }: {
   date: string;
   events: ChCalEvent[];
@@ -412,7 +424,10 @@ function DayPage({
   hint?: () => void;
   /** CAL-6: say how many replies are still out on a coach's row. */
   countReplies?: boolean;
+  /** CAL-11: the team's zone; a row adds "6:10 AM your time" when the device is in another. */
+  teamTz?: string;
 }) {
+  const deviceTz = useDeviceZone();
   const clock = useChClock();
   const rowMark = useRowMark();
   const read = useMarkReader();
@@ -517,6 +532,7 @@ function DayPage({
             // CAL-6: replies still out on a coach's row, after every other badge (they give way to it).
             const out = countReplies ? repliesOut(e, now) : 0;
             const times = rowTimes(e, false, clock);
+            const yours = teamTz ? yourTimeLine(e, teamTz, deviceTz, clock) : null;
             return (
               <Fragment key={`${e.id}${e.date}`}>
                 {before.map((g) => (
@@ -552,11 +568,17 @@ function DayPage({
                     </span>
                     <span className="ch-calm-ev__b">
                       <b>{title}</b>
-                      <span className="ch-sr-only">{`${roundLabel(e, title).spokenRound}, ${e.allDay ? 'all day' : e.span?.start != null ? rangeLabel(e, clock) : `${fmtHour(e.start!, true, clock)} to ${fmtHour(e.end!, true, clock)}`}${past ? ', ended' : ''}${clash ? `, ${clash.charAt(0).toLowerCase()}${clash.slice(1)}` : ''}${reply ? ', needs your reply' : ''}${e.cancelled ? ', cancelled' : ''}${mark?.aria ?? ''}${out ? `, ${plural(out, 'reply', 'replies')} still out` : ''}`}</span>
+                      <span className="ch-sr-only">{`${roundLabel(e, title).spokenRound}, ${e.allDay ? 'all day' : e.span?.start != null ? rangeLabel(e, clock) : `${fmtHour(e.start!, true, clock)} to ${fmtHour(e.end!, true, clock)}`}${past ? ', ended' : ''}${clash ? `, ${clash.charAt(0).toLowerCase()}${clash.slice(1)}` : ''}${reply ? ', needs your reply' : ''}${e.cancelled ? ', cancelled' : ''}${mark?.aria ?? ''}${out ? `, ${plural(out, 'reply', 'replies')} still out` : ''}${yours ? `, ${yours}` : ''}`}</span>
                       {/* A class's code is already in its title ("Priya · STAT 201"), so its line names only the room. */}
                       <span className={mark?.sub ? 'ch-calm-ev__sub' : undefined} aria-hidden="true">
                         {mark?.sub ?? (block && e.busyOnly ? 'Busy' : e.type === 'busy' ? 'Your busy time' : [roundLabel(e, title).caption, e.location].filter(Boolean).join(' · '))}
                       </span>
+                      {/* CAL-11: the device is in another zone: its reading of the start, under the place. */}
+                      {yours && (
+                        <span className="ch-calm-ev__yours ch-num" aria-hidden="true">
+                          {yours}
+                        </span>
+                      )}
                       {clash && (
                         <span className="ch-calm-ev__clash" aria-hidden="true">
                           <Icon icon={TriangleAlert} size={13} />

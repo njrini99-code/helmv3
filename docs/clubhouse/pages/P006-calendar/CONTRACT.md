@@ -40,7 +40,14 @@ Calendar opens on the week that holds today, with the team's events on a grid
 and the day's panel beside it (60101). The address decides the view, the day and
 the open event, and anything that is not real falls back (60102). Other pages
 open New event through `?new=1` and its seeds (60103). Every time is in the
-team's zone (60104). An end at midnight reads 12:00 AM (00:00 on the 24-hour
+team's zone (60104). When the device is in another zone (read in the browser
+after mount, so the server render never differs), the phone's eyebrow and the
+desk's masthead add how far the team's zone is from it, worked out for the day
+on show ("Eastern time · 2 hours ahead of you", champagne ink), and a phone Day
+row and the sheet's time fact add the start on the device's clock ("6:10 AM
+your time", worked out at the event's own instant, so DST on either side is
+right); nothing moves, and it is silent when the zones agree (CAL-11, owner
+pick 2026-12-03). An end at midnight reads 12:00 AM (00:00 on the 24-hour
 clock; 12 AM among the phone Day row's bare times), never noon, and a range
 across it names both halves (10:00 PM – 12:00 AM). In a list row (the List and
 the phone's Day) the start sits over the end, and the end always says its half

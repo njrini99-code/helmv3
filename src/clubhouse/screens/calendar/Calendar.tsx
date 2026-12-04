@@ -21,7 +21,8 @@ import { Swap } from '../../ui/Swap';
 import { useNow } from '../../lib/use-now';
 import { haptic } from '../../lib/haptics';
 import { chReport, chTrail } from '../../lib/track';
-import { addDays, addMonths, CAL_HH, daylightOn, zonedNow, dayNum, dowOf, fmtHour, type ChDaylight, findOverlaps, focusHour, monthCells, monthKey, monthName, viewTitle, weekDates, yearOf, type ChCalEvent, type ChCalPerson, type ChCalType, type ChCalView } from './model';
+import { addDays, addMonths, CAL_HH, daylightOn, zonedNow, dayNum, dowOf, fmtHour, type ChDaylight, findOverlaps, focusHour, monthCells, monthKey, monthName, viewTitle, weekDates, yearOf, zoneGapMin, zoneGapWords, type ChCalEvent, type ChCalPerson, type ChCalType, type ChCalView } from './model';
+import { useDeviceZone } from './device-zone';
 import { AgendaView, MonthView, TimeGrid, type ChMoveTarget, type ChNow } from './views';
 import { barPill, barSpan, daysBetween, respan, type ChBarTarget } from './drag-model';
 import { updateGolfEvent } from '@/app/golf/actions/calendar-events';
@@ -606,6 +607,9 @@ function CalendarBody({
   const coach = data.role === 'coach';
   const [view, setView] = useState<ChCalView>(data.view);
   const [anchor, setAnchor] = useState(data.anchor);
+  // CAL-11: the device's zone, read after mount; the masthead says how far the team's is from it, for the day on show.
+  const deviceTz = useDeviceZone();
+  const zoneGap = zoneGapWords(zoneGapMin(Date.parse(`${anchor}T17:00:00Z`), data.timezone, deviceTz));
   // The player filter comes back with the page; view and date already live in the URL (PAGE_PERFORMANCE.md rule 1).
   const [sel, setSel] = useChSessionState<string[]>('players', []);
   const [insp, setInsp] = useState<ChInsp>(() => {
@@ -1297,6 +1301,7 @@ function CalendarBody({
           </button>
           <div className="ch-cal-sub">
             {data.eventsError ? "Events didn’t load" : (count === 0 && view !== 'day' ? `Nothing scheduled this ${view === 'week' ? 'week' : 'month'}` : `${count} team ${pluralWord(count, 'event')}${view === 'week' ? ' this week' : view === 'day' ? '' : ' this month'}`)} · {data.zoneLabel}
+            {zoneGap && <span className="ch-zone-gap"> · {zoneGap}</span>}
           </div>
           <AnimatePresence>
             {jump && (

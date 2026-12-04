@@ -61,6 +61,7 @@ import {
   startLabel,
   replyLock,
   replyCloseLine,
+  yourTimeLine,
   playerReplyNeeded,
   rsvpCounts,
   type ChCalEvent,
@@ -79,6 +80,7 @@ import { roundLabel } from './round-label';
 import { EventLiveRow } from './live-events';
 import { FORMER_MEMBER } from '../../lib/person-fallback';
 import { nudgeLink, nudgeTargets } from './peek';
+import { useDeviceZone } from './device-zone';
 
 export type ChInsp =
   | { kind: 'event'; id: string; date: string }
@@ -570,6 +572,7 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
   // CAL-4: a reply still owed when the sheet opens is its first section; decided once, so the re-read after a tap
   // never moves it out from under the player's finger. Answered, it sits under the facts.
   const [replyFirst] = useState(() => !!e && ctx.role === 'player' && playerReplyNeeded(e, ctx.viewerPlayerId, ctx.now));
+  const deviceTz = useDeviceZone();
   if (!e) {
     return (
       <div className="ch-in">
@@ -585,6 +588,8 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
   if (e.trip) return <TripDetail ctx={ctx} e={e} trip={e.trip} />;
   const overlap = ctx.overlaps.find((o) => o.eventId === e.id);
   const coach = ctx.role === 'coach';
+  // CAL-11: the start on the device's clock when it is in another zone; a later day of a run reads its first day's.
+  const yours = yourTimeLine(e.span && e.date !== e.span.from ? { ...e, date: e.span.from } : e, ctx.timezone, deviceTz, clock);
   // P-5 4.9: a tracked round reads as its tournament's; it is cancelled, restored and deleted through Tournaments.
   const round = e.round ?? null;
   // A round whose ref didn't load is still a round: it never gets the plain event's Duplicate, Cancel or Delete.
@@ -654,6 +659,13 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
           {/* A timed run over several days: when it starts on its first day and ends on its last, not this day's part of it. */}
           <span className="ch-num">{!e.allDay && e.span?.start != null && e.span.end != null ? `Starts ${fmtHour(e.span.start, true, clock)} · ends ${fmtHour(e.span.end, true, clock)}` : rangeLabel(e, clock)}</span>
           {!e.allDay && ` · ${ctx.zoneLabel}`}
+          {/* CAL-11: the device is in another zone: its reading of the start too. Nothing moved. */}
+          {yours && (
+            <>
+              <br />
+              <span className="ch-num ch-in__yours">{yours}</span>
+            </>
+          )}
         </Fact>
         {round ? (
           <>

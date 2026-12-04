@@ -4827,3 +4827,15 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
   line-height: var(--ch-lead-label);
   color: var(--ch-text-tertiary);
 }
+
+/* CAL-11: the device is in another zone. The masthead's and eyebrow's gap ("2 hours ahead of you") is champagne ink:
+   attention, not a warning, and nothing moved. A row's and the sheet's "6:10 AM your time" is a quiet extra line. */
+.ch-zone-gap {
+  color: var(--ch-champagne-ink);
+}
+.ch-calm-ev__b span.ch-calm-ev__yours,
+.ch-in__yours {
+  font: var(--ch-type-footnote);
+  line-height: var(--ch-lead-caption);
+  color: var(--ch-text-tertiary);
+}

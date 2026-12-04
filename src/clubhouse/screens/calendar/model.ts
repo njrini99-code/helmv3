@@ -416,6 +416,55 @@ export function rowTimes(
   return { top: fmtHour(e.start, meridiem, clock), end: e.end == null ? null : fmtHour(e.end, true, clock), through: false };
 }
 
+/** Minutes `timeZone` is ahead of UTC at the instant `at` (DST included). */
+export function zoneOffsetMin(at: number, timeZone: string): number {
+  const w = zonedWallTime(at, timeZone);
+  return Math.round((Date.parse(`${w.date}T00:00:00Z`) + w.hour * 3_600_000 - at) / 60_000);
+}
+
+/**
+ * CAL-11: minutes the team's zone is ahead of the device's at `at` (negative: behind), worked out at that instant so a DST
+ * change on either side is right. 0 when the zones agree, or the device's is unknown.
+ */
+export function zoneGapMin(at: number, teamTz: string, deviceTz: string | null): number {
+  if (!deviceTz || deviceTz === teamTz || !Number.isFinite(at)) return 0;
+  try {
+    return zoneOffsetMin(at, teamTz) - zoneOffsetMin(at, deviceTz);
+  } catch {
+    return 0;
+  }
+}
+
+/** "2 hours ahead of you", "1 hour behind you", "5 hours 30 minutes ahead of you"; null when there is no gap. */
+export function zoneGapWords(min: number): string | null {
+  if (!min) return null;
+  const a = Math.abs(min);
+  const h = Math.floor(a / 60);
+  const m = a % 60;
+  const amount = [h ? `${h} ${h === 1 ? 'hour' : 'hours'}` : null, m ? `${m} ${m === 1 ? 'minute' : 'minutes'}` : null].filter(Boolean).join(' ');
+  return `${amount} ${min > 0 ? 'ahead of' : 'behind'} you`;
+}
+
+/**
+ * CAL-11: a timed event's start on the device's clock, "6:10 AM your time" (with the day, "11:10 PM Wed your time", when
+ * it falls on another), or null when the zones agree, it is all day, or it is a later day of a run. The event itself stays
+ * in the team's zone (60104); this only adds the local reading.
+ */
+export function yourTimeLine(
+  e: Pick<ChCalEvent, 'allDay' | 'start' | 'startIso' | 'date' | 'span'>,
+  teamTz: string,
+  deviceTz: string | null,
+  clock: ChClock = '12',
+): string | null {
+  if (e.allDay || e.start == null || !deviceTz) return null;
+  if (e.span?.start != null && e.date !== e.span.from) return null;
+  const at = Date.parse(e.startIso);
+  if (!zoneGapMin(at, teamTz, deviceTz)) return null;
+  const w = zonedWallTime(at, deviceTz);
+  const time = clockFromHour(w.hour, clock, true);
+  return w.date === e.date ? `${time} your time` : `${time} ${dowOf(w.date)} your time`;
+}
+
 export function dayLabel(date: string, today: string): string {
   return `${date === today ? 'Today · ' : ''}${dowOf(date)}, ${dayNum(date)} ${monthName(date)}`;
 }
