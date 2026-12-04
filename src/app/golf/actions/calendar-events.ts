@@ -480,8 +480,9 @@ async function createGolfEventImpl(data: GolfEventInput): Promise<ActionResult<{
     if (validatedData.attendeeIds && validatedData.attendeeIds.length > 0) {
       try {
         const { sendEventInvitations } = await import('@/lib/calendar/rsvp');
-        // The Bell rows go after the response (F-0029); the attendance rows, whose failure the coach hears about, stay inline.
-        await sendEventInvitations(event.id, validatedData.attendeeIds, supabase, { deferNotices: (task) => after(task) });
+        // Attendance only: the Bell rows are the fan-out's below, after the response (F-0029). Both used to write the same
+        // `event_invitation` row with different copy and links, and whichever came first stuck (calendar audit F19).
+        await sendEventInvitations(event.id, validatedData.attendeeIds, supabase, { skipNotices: true });
       } catch (inviteErr) {
         invitationsError = EVENT_INVITATIONS_FAILED;
         await logServerError(

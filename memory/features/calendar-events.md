@@ -50,6 +50,44 @@ occurrence that has not happened yet. Class rows no longer end the first-run
 empty state, and an all-day row written as the team's own day edges is read with
 `eventDaySpan` in the Clubhouse loader.
 
+## Calendar audit fixes (2026-12-03)
+
+From `~/helm-audit-runs/2026-12-03-calendar-audit/REPORT.md`:
+
+- **Player attendance writes (F1, held).** Migration
+  `20261203120000_golf_event_attendance_player_guard` adds a trigger so a
+  player may write only `status` and `rsvp_at` on their own row (`notes` stays
+  coach-only, its one writer is coach-gated), and not after the event started,
+  was cancelled or passed `rsvp_deadline`. It is HELD (`supabase/migrations/HELD.md`).
+- **Recipients are the active roster (F6).** Every event-message sender
+  (`notifyEventUpdate`, `notifyEventSeriesUpdate`, `fanOutEventCancelled`,
+  series fan-outs in `recurring-events.ts`) and the reminder cron drop
+  attendance rows of players no longer active on the event's team
+  (`src/lib/calendar/active-roster.ts`). In the senders a failed roster read
+  keeps everyone, as before; the reminder cron stops the run on it, as on its
+  other reads, and the next tick tries again.
+- **One invitation writer (F19).** `writeEventInvitationNotices` is the only
+  writer of `event_invitation` Bell rows; `sendEventInvitations({ skipNotices })`
+  and `EventInvitationFanOut.bellWritten` stop the second write.
+- **Series edits (F5, F11).** A series date edit writes the edited occurrence
+  last and, if any write fails, puts the rows already written back, so the
+  coach's retry computes the same move. If a row can't be put back the coach is
+  told to reload instead of retrying blindly. A series edit notifies only for a
+  title or place change (dates always), the single-event rule; notes or the
+  reply setting alone tell no one.
+- **iCal feed (F7, F17, F18).** All-day DTEND comes from `eventDaySpan` (the
+  team's own day edges); STATUS is CONFIRMED unless cancelled; the qualifier
+  feed filters `event_type = 'qualifier'`.
+- **Clubhouse (F4, F9, F13, F15, F22-F25, F27).** A start change keeps the
+  event's length only to 11:59 PM; the coach's own blocked time counts in the
+  editor's check, `findOverlaps` (`who: COACH_WHO`) and open times; a class
+  block whose class no one here owns is not drawn; the roster, blocked time and
+  Practice hours' marks are paged, not capped; the phone List lists a range of
+  past events; one occurrence of a series edited alone reads "Repeats (editing
+  this event)"; `?new=1` opens on the viewed day; `?event=<id>` that the viewer
+  can't open toasts "This event isn't available" (`ChCalendarData.eventUnavailable`);
+  the `[demo-seed]` marker never shows in notes.
+
 ## Current State
 
 Calendar and Events provide team scheduling, RSVP, attendance tracking,

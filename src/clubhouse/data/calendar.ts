@@ -58,6 +58,12 @@ export interface ChCalendarData {
   busyError: boolean;
   /** The team's trips didn't load: a trip with no event of its own is missing from `events`, so the page says so (CH-6214). */
   tripsError?: boolean;
+  /**
+   * `?event=<id>` named an event this viewer can't open: deleted, another team's, or a meeting they aren't invited to. The
+   * window was placed on the event's own day, so it would be in `events` if it were theirs; the page says so instead of
+   * landing on the week with no word (calendar audit F25). False when the events read failed or a date was also given.
+   */
+  eventUnavailable?: boolean;
   /** P-5: golf_tournaments_v1 is on, so the editor offers the tournament section and rounds carry refs. */
   tournamentsEnabled?: boolean;
   /** P-5: the round refs failed to load: tournament events show their stored titles and can't be moved */
@@ -223,14 +229,18 @@ export async function loadCalendar(input: {
   const [settingsRes, teamRes, membersRes] = await Promise.all([
     supabase.from('golf_team_settings').select('timezone').eq('team_id', input.teamId).maybeSingle(),
     supabase.from('golf_teams').select('name').eq('id', input.teamId).maybeSingle(),
-    supabase
-      .from('golf_team_members')
-      // A coach also sees who is injured or away beside a name; a player's page never carries it (availability, v1).
-      // `is_test`: a QA account is never offered as an invitee (prod audit 2026-11-15, PV-41), as Ask's roster leaves it out.
-      .select(input.role === 'coach' ? 'availability, player:golf_players(id, first_name, last_name, graduation_year, is_test)' : 'player:golf_players(id, first_name, last_name, graduation_year, is_test)')
-      .eq('team_id', input.teamId)
-      .eq('status', 'active')
-      .limit(200),
+    // Paged, not capped at 200: a roster past it lost its tail from the invitee list with no error (calendar audit F15).
+    fetchAllRowsResult((from, to) =>
+      supabase
+        .from('golf_team_members')
+        // A coach also sees who is injured or away beside a name; a player's page never carries it (availability, v1).
+        // `is_test`: a QA account is never offered as an invitee (prod audit 2026-11-15, PV-41), as Ask's roster leaves it out.
+        .select(input.role === 'coach' ? 'availability, player:golf_players(id, first_name, last_name, graduation_year, is_test)' : 'player:golf_players(id, first_name, last_name, graduation_year, is_test)')
+        .eq('team_id', input.teamId)
+        .eq('status', 'active')
+        .order('id', { ascending: true })
+        .range(from, to),
+    ),
   ]);
   if (settingsRes.error) chLogServer('calendar', 'teamSettings', settingsRes.error, 'calendar');
   if (teamRes.error) chLogServer('calendar', 'team', teamRes.error, 'teams');
@@ -240,9 +250,11 @@ export async function loadCalendar(input: {
   const nowZ = zoned(new Date().toISOString(), timezone);
   const today = nowZ.date;
   let eventDate: string | undefined;
+  let targetReadFailed = false;
   if (targetRead) {
     const { data: target, error } = await targetRead;
     if (error) chLogServer('calendar', 'deepLinkEvent', error, 'calendar');
+    targetReadFailed = !!error;
     if (target?.start_time) eventDate = target.all_day ? target.start_time.slice(0, 10) : zoned(target.start_time, timezone).date;
   }
   const anchor = parseDate(input.date ?? eventDate, today);
@@ -301,12 +313,18 @@ export async function loadCalendar(input: {
     // The coach's own blocked time is read with the events, not after them. Only a coach's, and only their own
     // (`coach_id`): a player never reads any (60802).
     input.role === 'coach' && input.coachId
-      ? supabase
-          .from('golf_coach_blocked_time')
-          .select('id, title, reason, description, start_date, end_date, start_time, end_time, all_day, recurrence_rule')
-          .eq('coach_id', input.coachId)
-          .lte('start_date', range.to)
-          .limit(500)
+      ? // Ordered and paged: an unordered `.limit(500)` kept an arbitrary 500 of a long history, so a block in the window
+        // could be the one left out (calendar audit F15).
+        fetchAllRowsResult((from, to) =>
+          supabase
+            .from('golf_coach_blocked_time')
+            .select('id, title, reason, description, start_date, end_date, start_time, end_time, all_day, recurrence_rule')
+            .eq('coach_id', input.coachId!)
+            .lte('start_date', range.to)
+            .order('start_date', { ascending: true })
+            .order('id', { ascending: true })
+            .range(from, to),
+        )
       : null,
     // CH-6309: has this team ever scheduled anything? A count, no rows; a coach's question only. Class meetings synced
     // from players' schedules are not the coach scheduling anything, so they do not end the first-run state (audit L7).
@@ -322,6 +340,22 @@ export async function loadCalendar(input: {
 
   const classById = new Map<string, ClassRow>((classesRes.data ?? []).map((c) => [c.id, c]));
   const rows = eventsRes.data ?? [];
+  // A class event names its class in its description, and its owner is that class's player. The team read above misses a
+  // class filed under another team id (1,446 "Test Copy" class events on staging), which then drew as a block with no
+  // owner. Read those classes by id; RLS returns only the ones this viewer may read (calendar audit F9).
+  const unreadClassIds = [
+    ...new Set(rows.filter((r) => isClassEvent(r)).map((r) => classIdFromDescription(r.description)).filter((id): id is string => !!id && !classById.has(id))),
+  ];
+  let classesByIdFailed = false;
+  for (const chunk of chunkIds(unreadClassIds)) {
+    const { data, error } = await supabase.from('golf_player_classes').select('id, player_id, instructor, days, semester, building, room').in('id', chunk);
+    if (error) {
+      classesByIdFailed = true;
+      chLogServer('calendar', 'classesById', error, 'calendar');
+    }
+    for (const c of (data ?? []) as ClassRow[]) classById.set(c.id, c);
+  }
+  const classesRead = !classesRes.error && !classesByIdFailed;
   const ids = rows.filter((r) => !isClassEvent(r)).map((r) => r.id);
 
   const rsvp = new Map<string, Record<string, ChRsvp>>();
@@ -405,8 +439,11 @@ export async function loadCalendar(input: {
       const classId = classIdFromDescription(r.description);
       klass = classId ? classById.get(classId) : undefined;
       owner = klass?.player_id ?? null;
-      // A player sees only their own classes, and an unresolved owner is never shown to a player.
+      // A player sees only their own classes, and an unresolved owner is never shown to a player. A coach no longer sees a
+      // block with no owner either, once the classes were read: it is a class of no one on this roster (audit F9). A failed
+      // read keeps them, so the page's own "classes couldn't load" is not also a calendar with its classes gone.
       if (input.role === 'player' && (!owner || owner !== input.viewerPlayerId)) continue;
+      if (!owner && classesRead) continue;
     }
     const type: ChCalType = cls ? 'class' : TYPES.has(r.event_type) ? (r.event_type as ChCalType) : 'other';
     const cancelled = r.status === 'cancelled';
@@ -601,5 +638,7 @@ export async function loadCalendar(input: {
     marks: input.marks ?? [],
     // Only for rows the viewer is shown (a meeting a player is not on is dropped from `events` above).
     movedAway: movedAway.filter((m) => events.some((e) => e.id === m.id)),
+    // Only when the event's own read answered: a failed read left the window on today, where a real event may simply not be.
+    eventUnavailable: !!targetRead && !targetReadFailed && !eventsRes.error && !events.some((e) => e.id === input.event),
   };
 }
