@@ -291,11 +291,27 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
       editHref: p ? `${HREF}${p.id}/edit` : null,
       eventId: p ? null : nextEvent.id,
     };
+    // PRAC-1: on the day, Up next becomes On now. Read only inside Run's window, and only the live version (R13).
+    const live = p && p.status === 'published' && p.published_version != null && now.getTime() >= start.getTime() - RUN_LEAD_MS ? await readLiveBody(sb, p.id, p.published_version) : null;
+    if (live) upNext.run = { body: live, start: start.toISOString(), zone, serverNow: now.getTime() };
   }
   return {
     status: 'ready',
     data: { teamName, week, weekLine: weekMin ? `${fmtMinutes(weekMin)} of practice this week` : null, upNext, drafts, published, past, open, copies: [...rows.filter((r) => r.state !== 'Draft' || r.ended).sort((a, b) => b.at.localeCompare(a.at)).map((r) => ({ id: r.id, label: `${r.title} · ${r.day}`, title: r.plainTitle, weekday: r.weekday, minutes: r.minutes })), ...offRows.map((r) => ({ id: r.id, label: `${r.title} · ${r.day} · Cancelled`, title: r.plainTitle, weekday: r.weekday, minutes: r.minutes }))].slice(0, 20), roster: byLastName(roster).map((r) => r.id), firstRun: plans.length === 0, zone, plansRead: { shown: plans.length, total: plansRes.count ?? plans.length }, helperOn: (await helperRead).on },
   };
+}
+
+/** Run's window opens this long before the start (PlanRun's runPhase): from then Home's Up next is On now. */
+const RUN_LEAD_MS = 2 * 60 * 60_000;
+
+/** A plan's live version body, as Run reads it; null when it didn't read (logged) or isn't a plan body. */
+async function readLiveBody(sb: Awaited<ReturnType<typeof createClient>>, planId: string, version: number): Promise<PlanBodyV2 | null> {
+  const { data, error } = await practiceTables(sb).from('golf_practice_plan_versions').select('body').eq('plan_id', planId).eq('version', version).maybeSingle();
+  if (error) {
+    chLogServer('practice.home', 'on now', error, 'practice_plans');
+    return null;
+  }
+  return data ? parseVersionBody((data as { body: unknown }).body) : null;
 }
 
 /** How many of the newest live plans a player's Practice keeps for Past plans. Coming plans are kept in full, whatever this says. */
@@ -365,7 +381,7 @@ export async function loadPlayerPracticeHome(teamId: string, playerId: string, n
     const mine = await loadPlayerPractice(first.row.id, playerId, now);
     // The next practice is the page's lead: a read of it that failed fails the page, never "no practice coming up".
     if (mine.status === 'failed') return { status: 'failed' };
-    if (mine.status === 'ready') next = { planHref: first.row.href, title: mine.data.title, when: mine.data.when, context: mine.data.context, focus: mine.data.focus, group: mine.data.group, stops: mine.data.stops };
+    if (mine.status === 'ready') next = { planHref: first.row.href, planId: first.row.id, zone, title: mine.data.title, when: mine.data.when, context: mine.data.context, focus: mine.data.focus, group: mine.data.group, stops: mine.data.stops };
   }
   const week = weekTiles(rows.map((r) => ({ event: r.event, state: r.row.state, href: r.row.href, eventId: null })), now, zone);
   return { status: 'ready', data: { next, week, upcoming: upcoming.slice(1).map((r) => r.row), past: past.map((r) => r.row) } };

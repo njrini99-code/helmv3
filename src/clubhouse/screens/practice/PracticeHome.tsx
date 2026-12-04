@@ -20,6 +20,8 @@ import { Badge, type BadgeTone } from '../../ui/Badge';
 import { DayLegend, DayStrip, type DaySeg } from './DayStrip';
 import { wholeFacts } from './facts';
 import { NewPlanSheet, type NewPlanStart } from './NewPlanSheet';
+import { OnNowCard } from './OnNowCard';
+import { reviewHref, upNextKeys } from './up-next';
 
 /** The state's word and tone. A past plan reads "Ended" (05 S-PRC.past); the tone never carries the meaning alone. */
 const STATE: Record<ChPracticeState, { word: string; tone: BadgeTone; dot?: boolean }> = {
@@ -229,6 +231,9 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
         <>
           {up ? (
             <SectionBoundary surface="practice.next" label="Up next" code="CH-13204">
+            {(() => {
+              const keys = upNextKeys(up);
+              const card = (
             <section className="ch-prc-card ch-prc-next" aria-labelledby="ch-prc-next">
               <div className="ch-prc-next__k">
                 <span>Up next</span>
@@ -264,20 +269,40 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
               ) : (
                 <p className="ch-prc-next__none">{up.eventId ? 'No plan for this practice yet.' : 'This plan has no blocks yet.'}</p>
               )}
-              <div className="ch-prc-next__a">
-                {up.planHref && <Button data-ctl="CTL-P017-051" href={up.planHref}>Open plan</Button>}
-                {up.editHref && (
-                  <Button data-ctl="CTL-P017-052" href={up.editHref}>
-                    {up.planHref ? 'Edit' : 'Keep building'}
+              {/* PRAC-7: the lead key is the step the plan is waiting for, in the plan page's words, filled; the rest are text keys.
+                  Review and publish and Publish edits go to the builder's Review: Home never publishes (R9, R11). */}
+              <div className="ch-prc-next__a" data-lead={keys.lead ?? undefined}>
+                {keys.lead === 'review' && up.editHref && (
+                  <Button variant="primary" href={reviewHref(up.editHref)}>
+                    Review and publish
                   </Button>
                 )}
-                {up.eventId && (
-                  <Button data-ctl="CTL-P017-053" onClick={() => setSheet({ event: up.eventId })}>
+                {keys.lead === 'publishEdits' && up.editHref && (
+                  <Button variant="primary" href={reviewHref(up.editHref)}>
+                    Publish edits
+                  </Button>
+                )}
+                {keys.lead === 'build' && (
+                  <Button data-ctl="CTL-P017-053" variant="primary" onClick={() => setSheet({ event: up.eventId })}>
                     Build plan
+                  </Button>
+                )}
+                {(keys.lead === 'open' || keys.open) && up.planHref && (
+                  <Button data-ctl="CTL-P017-051" variant={keys.lead === 'open' ? 'primary' : 'ghost'} href={up.planHref}>
+                    Open plan
+                  </Button>
+                )}
+                {keys.edit && up.editHref && (
+                  <Button data-ctl="CTL-P017-052" variant="ghost" href={up.editHref}>
+                    {up.planHref ? 'Edit' : 'Keep building'}
                   </Button>
                 )}
               </div>
             </section>
+              );
+              // PRAC-1: on the day, the card is On now (Run's window), and Up next again once the plan is over.
+              return up.run ? <OnNowCard up={{ ...up, run: up.run }} fallback={card} /> : card;
+            })()}
             </SectionBoundary>
           ) : (
             // The week's tiles already say there is no practice on each day: this says only what to do about it.

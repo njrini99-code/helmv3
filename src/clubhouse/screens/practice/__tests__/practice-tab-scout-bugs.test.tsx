@@ -155,15 +155,16 @@ describe('5. the player’s Now and Next move with the clock', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     vi.setSystemTime(at + 5 * MIN);
     render(<PlayerPracticeHome data={data} />);
-    const current = () => document.querySelector('[aria-label="Your stops"] [aria-current="step"] .pl')?.textContent;
+    // PRAC-6 (owner, 3 Dec 2026): the stop on now leads the card on its own; the list goes on from the next one.
+    const current = () => document.querySelector('[data-ch="player-now"] .ch-prc-plynow__big')?.textContent;
     expect(current()).toBe('Range');
     act(() => {
       vi.setSystemTime(at + 21 * MIN);
-      vi.advanceTimersByTime(60_000);
+      vi.advanceTimersByTime(30_000);
     });
     expect(current()).toBe('Green');
     const stops = [...document.querySelectorAll('[aria-label="Your stops"] .stop')];
-    expect(stops[0]!.querySelector('.pl')?.textContent).toBe('Green');
-    expect(stops[1]!.querySelector('.nx')?.textContent).toBe('Next');
+    expect(stops[0]!.querySelector('.pl')?.textContent).toBe('Bunker');
+    expect(stops[0]!.querySelector('.nx')?.textContent).toBe('Next');
   });
 });

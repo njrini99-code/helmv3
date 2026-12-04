@@ -88,7 +88,10 @@ export async function PracticeHomeRoute({ newPlan, template, event }: { newPlan?
     const load = await loadPlayerPracticeHome(team.teamId, team.playerId);
     if (load.status === 'unavailable') return OFF;
     if (load.status === 'failed') return failed('Practice');
-    return <PlayerPracticeHome data={load.data} makeups={<MakeupCards items={await loadMyMakeups(team.teamId, team.playerId)} />} />;
+    // PRAC-6: the next practice's own work sits on the card, checked off there (F3). Unread or none, the card has none.
+    const nextPlan = load.data.next?.planId ?? null;
+    const [makeups, ownWork] = await Promise.all([loadMyMakeups(team.teamId, team.playerId), nextPlan ? loadOwnWork(nextPlan, team.playerId) : Promise.resolve(null)]);
+    return <PlayerPracticeHome data={load.data} makeups={<MakeupCards items={makeups} />} ownWork={nextPlan && ownWork ? <OwnWorkCheck planId={nextPlan} items={ownWork} /> : null} />;
   }
   // New plan starts from the team's templates and fills groups from its saved ones (RULES R3, R7): both are read with the page, and
   // either failing only takes its own starts away (the sheet says so for templates), never the page.

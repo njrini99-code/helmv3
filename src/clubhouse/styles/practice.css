@@ -3162,3 +3162,43 @@ button.ch-prc-row {
     transition: none;
   }
 }
+
+/* PRAC-1 (owner pick A, 3 Dec 2026): On now, Up next on the day. It draws with Run's own parts (the block, the hero minutes, the
+   bar, the groups), so the coach reads the same card on Home and in Run; each group here is the disc and one line. */
+.ch-prc-onnow {
+  gap: var(--ch-space-3);
+}
+.ch-prc-onnow .ch-prc-next__k > .ch-num {
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}
+.ch-prc-onnow__groups li {
+  grid-template-columns: 28px minmax(0, 1fr);
+}
+
+/* PRAC-6 (owner pick A, 3 Dec 2026): a player's card during practice leads with the stop on now, read at arm's length: Now and until
+   when, the drill (else the place) in the title role, a quiet bar of what is left of it. */
+.ch-prc-plynow {
+  display: grid;
+  gap: var(--ch-space-2);
+}
+.ch-prc-plynow__k {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-2);
+  margin: 0;
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-600);
+  color: var(--ch-text-secondary);
+}
+.ch-prc-plynow__big {
+  font: var(--ch-type-title);
+  color: var(--ch-text-primary);
+  text-wrap: balance;
+}
+.ch-prc-plynow__l {
+  margin: 0;
+  font: var(--ch-type-callout);
+  color: var(--ch-text-secondary);
+}
