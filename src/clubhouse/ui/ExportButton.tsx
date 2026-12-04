@@ -1,7 +1,7 @@
 'use client';
 
 import { Download } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button, IconButton } from './Button';
 import { useToast } from './Toast';
 import { haptic } from '../lib/haptics';
@@ -57,8 +57,12 @@ export function ExportButton({
   const phone = useChPhone();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  // Two presses in one moment (before React has drawn the busy key) still build and save one file (audit 2026-12-03, B7).
+  const running = useRef(false);
 
   const run = async () => {
+    if (running.current) return;
+    running.current = true;
     setBusy(true);
     try {
       const f = await file();
@@ -80,22 +84,31 @@ export function ExportButton({
         replace: 'ch-export',
       });
     } finally {
+      running.current = false;
       setBusy(false);
     }
   };
+  // The key keeps its name while it works (React Aria's Button): "Exporting…" is said by a status beside it, not by
+  // renaming the key under a VoiceOver user's finger (audit 2026-12-03, B6).
+  const status = (
+    <span className="ch-sr-only" role="status" data-ch-code={busy ? busyCode : undefined}>
+      {busy ? 'Exporting…' : ''}
+    </span>
+  );
 
   if (icon)
     return (
       <>
-        <IconButton data-ctl={ctl} icon={Download} label={icon} variant={variant} size={size} disabled={busy} onClick={() => void run()} className={className} />
-        <span className="ch-sr-only" role="status" data-ch-code={busy ? busyCode : undefined}>
-          {busy ? 'Exporting…' : ''}
-        </span>
+        <IconButton data-ctl={ctl} icon={Download} label={icon} variant={variant} size={size} busy={busy} onClick={() => void run()} className={className} />
+        {status}
       </>
     );
   return (
-    <Button data-ctl={ctl} variant={variant} size={size} leftIcon={Download} busy={busy} onClick={() => void run()} className={className}>
-      {busy && busyCode ? <span data-ch-code={busyCode}>Exporting…</span> : label}
-    </Button>
+    <>
+      <Button data-ctl={ctl} variant={variant} size={size} leftIcon={Download} busy={busy} onClick={() => void run()} className={className}>
+        {label}
+      </Button>
+      {status}
+    </>
   );
 }

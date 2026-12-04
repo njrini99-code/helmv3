@@ -4,6 +4,7 @@ import { ClipboardList } from 'lucide-react';
 import { Button } from '../../../../ui/Button';
 import { useRef, useState } from 'react';
 import { Icon } from '../../../../ui/Icon';
+import { Input } from '../../../../ui/Input';
 
 export interface BriefQuestion {
   id: string;
@@ -96,7 +97,7 @@ export function BriefCard({ title, questions, onDone }: { title: string; questio
         {at === questions.length - 1 &&
           (freeOpen ? (
             // eslint-disable-next-line jsx-a11y/no-autofocus -- the coach just asked for this field
-            <input autoFocus className="free" aria-label="Anything else?" placeholder="Anything else?" value={free} maxLength={280} onChange={(e) => setFree(e.target.value)} />
+            <Input kind="text" enterKeyHint="done" autoFocus className="free" aria-label="Anything else?" placeholder="Anything else?" value={free} maxLength={280} onChange={(e) => setFree(e.target.value)} />
           ) : (
             <button data-ctl="CTL-P013-071" type="button" className="free is-closed" onClick={() => setFreeOpen(true)}>
               Anything else?

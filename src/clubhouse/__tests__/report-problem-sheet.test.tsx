@@ -93,7 +93,8 @@ describe('Report a problem sheet', () => {
     await act(async () => {
       fireEvent.click(action(/^Send$/));
     });
-    expect(action(/Sending/).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(action(/Sending/).getAttribute('aria-disabled')).toBe('true');
     expect(field().readOnly).toBe(true);
     fireEvent.click(action(/Sending/));
     expect(send.fn).toHaveBeenCalledTimes(1);

@@ -12,6 +12,7 @@ import { Modal } from '../../../ui/Modal';
 import { Segmented } from '../../../ui/Segmented';
 import { HoleConfig } from './HoleConfig';
 import { blankHoles, holeIssue, parOf, yardsOf, type ChSetupHole, type ChSetupPick } from './shape';
+import { Input } from '../../../ui/Input';
 
 const STEPS = ['Course', 'Tee', 'Holes', 'Review'] as const;
 const LEADS = ['Name it and say where it is', 'The tees you’re playing', 'Par and yardage, hole by hole', 'Check it over'] as const;
@@ -157,22 +158,22 @@ export function AddCourseSheet({
             <div className="ch-rsu-form">
               <label className="ch-rsu-field">
                 <span>Course name</span>
-                <input
+                <Input
+                  kind="text"
                   className="ch-rsu-in ch-rsu-in--big"
                   value={f.name}
                   onChange={(e) => setF({ ...f, name: e.target.value })}
                       placeholder="Chapel Ridge Golf Club"
-                  autoComplete="off"
                 />
               </label>
               <div className="ch-rsu-2">
                 <label className="ch-rsu-field">
                   <span>City</span>
-                  <input className="ch-rsu-in" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} autoComplete="off" />
+                  <Input kind="text" className="ch-rsu-in" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} />
                 </label>
                 <label className="ch-rsu-field">
                   <span>State</span>
-                  <input className="ch-rsu-in" value={f.state} maxLength={2} onChange={(e) => setF({ ...f, state: e.target.value })} autoComplete="off" />
+                  <Input kind="text" className="ch-rsu-in" value={f.state} maxLength={2} onChange={(e) => setF({ ...f, state: e.target.value })} />
                 </label>
               </div>
               <div className="ch-rsu-field">
@@ -214,16 +215,16 @@ export function AddCourseSheet({
               </div>
               <label className="ch-rsu-field">
                 <span>Tee name</span>
-                <input className="ch-rsu-in" value={f.teeName} onChange={(e) => setF({ ...f, teeName: e.target.value })} placeholder="Blue" autoComplete="off" />
+                <Input kind="text" className="ch-rsu-in" value={f.teeName} onChange={(e) => setF({ ...f, teeName: e.target.value })} placeholder="Blue" />
               </label>
               <div className="ch-rsu-2">
                 <label className="ch-rsu-field">
                   <span>Course rating (optional)</span>
-                  <input className="ch-rsu-in" inputMode="decimal" value={f.rating} onChange={(e) => setF({ ...f, rating: e.target.value })} placeholder="72.8" autoComplete="off" />
+                  <Input kind="decimal" className="ch-rsu-in" value={f.rating} onChange={(e) => setF({ ...f, rating: e.target.value })} placeholder="72.8" />
                 </label>
                 <label className="ch-rsu-field">
                   <span>Slope (optional)</span>
-                  <input className="ch-rsu-in" inputMode="numeric" value={f.slope} onChange={(e) => setF({ ...f, slope: e.target.value })} placeholder="134" autoComplete="off" />
+                  <Input kind="numeric" className="ch-rsu-in" value={f.slope} onChange={(e) => setF({ ...f, slope: e.target.value })} placeholder="134" />
                 </label>
               </div>
               <p className="ch-rsu-note">

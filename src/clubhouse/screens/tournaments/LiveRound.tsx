@@ -31,6 +31,7 @@ import { useChangedWash } from './use-changed-wash';
 import { RankChip } from '../qualifiers/RankChip';
 import { useMoverGlide, useRankMovers } from '../qualifiers/rank-slide';
 import '../../styles/tournaments-live.css';
+import { Input } from '../../ui/Input';
 
 const TITLE_ID = 'ch-tour-live-title';
 /** How often the screen re-reads while a round is in play: the tournament tables are not in the realtime publication. */
@@ -565,7 +566,7 @@ function ScoreSheet({ data, lane, name, onClose, onHoles }: { data: ChTourLiveSn
         )}
         <label className="ch-field">
           <span className="ch-field__label">Round total</span>
-          <input className="ch-input" inputMode="numeric" autoComplete="off" value={form.total} aria-invalid={touched && !!errors.total} onChange={(ev) => set({ total: ev.target.value })} placeholder="72" />
+          <Input kind="numeric" enterKeyHint="done" className="ch-input" value={form.total} aria-invalid={touched && !!errors.total} onChange={(ev) => set({ total: ev.target.value })} placeholder="72" />
           {touched && errors.total && <span className="ch-field__help is-error">{errors.total}</span>}
         </label>
         <div className="ch-tour-live-sheet__nines">
@@ -573,14 +574,14 @@ function ScoreSheet({ data, lane, name, onClose, onHoles }: { data: ChTourLiveSn
             <span className="ch-field__label">
               Front nine <span className="ch-field__opt">Optional</span>
             </span>
-            <input className="ch-input" inputMode="numeric" autoComplete="off" value={form.front} aria-invalid={touched && !!errors.front} onChange={(ev) => set({ front: ev.target.value })} />
+            <Input kind="numeric" enterKeyHint="done" className="ch-input" value={form.front} aria-invalid={touched && !!errors.front} onChange={(ev) => set({ front: ev.target.value })} />
             {touched && errors.front && <span className="ch-field__help is-error">{errors.front}</span>}
           </label>
           <label className="ch-field">
             <span className="ch-field__label">
               Back nine <span className="ch-field__opt">Optional</span>
             </span>
-            <input className="ch-input" inputMode="numeric" autoComplete="off" value={form.back} aria-invalid={touched && !!errors.back} onChange={(ev) => set({ back: ev.target.value })} />
+            <Input kind="numeric" enterKeyHint="done" className="ch-input" value={form.back} aria-invalid={touched && !!errors.back} onChange={(ev) => set({ back: ev.target.value })} />
             {touched && errors.back && <span className="ch-field__help is-error">{errors.back}</span>}
           </label>
         </div>
@@ -595,7 +596,7 @@ function ScoreSheet({ data, lane, name, onClose, onHoles }: { data: ChTourLiveSn
             <span className="ch-field__label">
               Withdrew after hole <span className="ch-field__opt">Optional</span>
             </span>
-            <input className="ch-input" inputMode="numeric" autoComplete="off" value={form.wdAfterHole} aria-invalid={touched && !!errors.wdAfterHole} onChange={(ev) => set({ wdAfterHole: ev.target.value })} />
+            <Input kind="numeric" enterKeyHint="done" className="ch-input" value={form.wdAfterHole} aria-invalid={touched && !!errors.wdAfterHole} onChange={(ev) => set({ wdAfterHole: ev.target.value })} />
             {touched && errors.wdAfterHole && <span className="ch-field__help is-error">{errors.wdAfterHole}</span>}
           </label>
         )}
@@ -603,8 +604,9 @@ function ScoreSheet({ data, lane, name, onClose, onHoles }: { data: ChTourLiveSn
           <span className="ch-field__label">
             Note <span className="ch-field__opt">Optional</span>
           </span>
-          <input className="ch-input" maxLength={280} value={form.note} onChange={(ev) => set({ note: ev.target.value })} />
+          <Input kind="text" enterKeyHint="done" className="ch-input" maxLength={280} value={form.note} onChange={(ev) => set({ note: ev.target.value })} />
         </label>
+        {/* Return in any field saves the score, so every key reads Done. */}
         <button data-ctl="CTL-P016-089" type="submit" hidden />
       </form>
     </Modal>

@@ -26,6 +26,7 @@ import { GroupClassLine } from '../GroupClassLine';
 import { ComposerPlusV2 } from '../ComposerPlusV2';
 import { SendCluster } from '../NotifyAnyway';
 import { Modal } from '../../../ui/Modal';
+import { Textarea } from '../../../ui/Input';
 
 /** Redesign: the send key's place. Empty field, nothing there at all (computed `display: none`, MSG-ALL-09); otherwise it pops in and out. */
 function SendKeyHolder({ ready, children }: { ready: boolean; children: ReactNode }) {
@@ -370,7 +371,8 @@ export function Composer({
             disabled={unconfirmed || checking || checkFailed || closed}
             onPick={(picked) => { setFiles(addFiles(filesRef.current, picked)); setMissingFiles((names) => names.filter((name) => !picked.some((file) => file.name === name))); }}
           />
-        <textarea
+        <Textarea
+          kind="message"
           ref={ta}
           rows={1}
           // CH-7802: desktop Enter sends; phone Return adds a line and the Send button sends.

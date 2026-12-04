@@ -159,7 +159,7 @@ sync` mints its Bridge ID.
 | --- | --- | --- | --- | --- |
 | CH-16801 | A signed difference or a trust state is read | A delta says "Better by 1.4 strokes than his season average", "Worse by …" or "Level: … no clear change"; the triangle is hidden and points by better or worse, not by sign, so hue never carries the meaning alone. A trust chip says its state in words; the live dot and the check are hidden | `ui/DeltaChip.tsx`, `ui/TrustChip.tsx` | delta-chip.test, trust-chip.test |
 | CH-16850 | Home: a tournament arrives while the page is open | One polite line: "Pinehurst Invitational added to your season." | `useArrivals`, the home's status region | tournaments-p5.test |
-| CH-16880 | Enter holes: the grid by keyboard and screen reader | Each cell is named “Ava Lindqvist, hole 7, par 4”; the arrows move between cells, Enter moves down, and a whole score (2 to 9, or 10 to 15) moves on to the next hole, a 1 waits for its second digit. An invalid cell is described by its line under the grid | `HoleEntry` | tournaments-import.test › CH-16880 |
+| CH-16880 | Enter holes: the grid by keyboard and screen reader | Each cell is named “Ava Lindqvist, hole 7, par 4”; the arrows move between cells, Enter moves down (on the last row it is the cell’s own key: Next to the next hole, Done on the last cell), and a whole score (2 to 9, or 10 to 15) moves on to the next hole, a 1 waits for its second digit. An invalid cell is described by its line under the grid | `HoleEntry` | tournaments-import.test › CH-16880 |
 
 ## 169xx Network and UX
 

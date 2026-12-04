@@ -334,7 +334,7 @@ Every matrix has the same 14 rows. "Drawn" names the anchor; "not drawn" gives t
 
 | State | Drawn? (anchor) | Capture state id | Rule |
 |---|---|---|---|
-| default | Drawn `#toast-phone-light` | `toast-phone` | Glass pill "Copied" centred near the top (drawn 62, `env(safe-area-inset-top) + 8`). Auto-fades at 1700 ms. |
+| default | Drawn `#toast-phone-light` | `toast-phone` | Glass pill "Copied" centred near the top (drawn 62, `env(safe-area-inset-top) + 8`). Auto-fades at 5000 ms (constitution Article XVII: at least 5 s; was 1.7 s until the component behaviour audit, 2026-12-03). |
 | loading | n/a | n/a | |
 | empty | n/a | n/a | |
 | error/failed | Not drawn | add | Pin failed copy (see Not drawn). |

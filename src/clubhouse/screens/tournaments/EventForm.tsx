@@ -23,6 +23,7 @@ import { needsReload, refusalText } from './tour-write';
 import type { ChTourFormData, EventFormProps } from './types';
 import '../../styles/tournament-fields.css';
 import '../../styles/tournaments-lineup.css';
+import { Input } from '../../ui/Input';
 
 const TITLE_ID = 'ch-tour-form-title';
 const NO_QUALIFIER = '';
@@ -206,7 +207,9 @@ function NewEvent({ data, phone }: { data: ChTourFormData; phone: boolean }) {
                 <label htmlFor="ch-tour-form-name" className="ch-tour-lu-form__lbl">
                   Name
                 </label>
-                <input
+                <Input
+                  kind="text"
+                  enterKeyHint="done"
                   id="ch-tour-form-name"
                   className="ch-input ch-tour-lu-form__input"
                   placeholder="Pinehurst Invitational"

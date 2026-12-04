@@ -280,7 +280,8 @@ unpublished,
   `golf_practice_plan_scored_drills`. Results are practice only: never round
   stats, SG or recruiting. Reads (`src/clubhouse/data/practice-scores.ts`)
   answer null when scoring is not on the database, and the page goes on
-  without it.
+  without it. Entry (`src/clubhouse/screens/practice/ScoreEntry.tsx`) starts
+  blank, never at 0, so Save never records a zero nobody entered.
 - Save, delete and the drill writes report a missing table as unavailable
   (`src/lib/golf/practice-errors.ts`).
 - Precondition: `20261026010400` and `20261026010600` change what
