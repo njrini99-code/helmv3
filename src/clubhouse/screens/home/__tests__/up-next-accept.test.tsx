@@ -66,7 +66,9 @@ describe('Up next Accept (NA-7)', () => {
     const card = container.querySelector('.ch-hm-next')!;
     expect(card.tagName).toBe('DIV');
     expect(screen.getByRole('link', { name: /Team dinner/ }).getAttribute('href')).toBeTruthy();
-    expect(screen.getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Accept Team dinner']);
+    expect(screen.getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Accept']);
+    // VoiceOver hears the word and the event with a space between them, not "AcceptTeam dinner".
+    expect(screen.getByRole('button', { name: 'Accept Team dinner' }).getAttribute('aria-label')).toBe('Accept Team dinner');
     expect(container.textContent).not.toMatch(/Going|Maybe|Can’t|Reply|RSVP/);
     expect(container.querySelector('a button')).toBeNull();
   });

@@ -27,6 +27,7 @@ import { ClassStatusLine } from '../../ui/ClassStatusLine';
 import { FAILURE_COPY } from '../../ui/Notices';
 import { RefreshNotice } from '../../ui/RefreshNotice';
 import type { RosterClassLine } from './class-line';
+import { Textarea } from '../../ui/Input';
 
 /** The player drawer. Esc closes it; the coach's note saves when the field loses focus. */
 export function RosterPeek({
@@ -305,7 +306,8 @@ export function CoachNote({ p, locked, onSaved, onDirty }: { p: ChRosterPlayer; 
         <b>Coach&rsquo;s note</b>
         <span>Only you see this</span>
       </label>
-      <textarea
+      <Textarea
+        kind="notes"
         id={`note-${p.id}`}
         className="ch-textarea ch-rs-peek__memo"
         rows={2}
@@ -444,7 +446,8 @@ function AvailabilityNote({ p, onSaved }: { p: ChRosterPlayer; onSaved: (id: str
         <b>Why</b>
         <span>Only coaches on this team see this</span>
       </label>
-      <textarea
+      <Textarea
+        kind="notes"
         id={`avail-note-${p.id}`}
         className="ch-textarea ch-rs-peek__memo"
         rows={2}

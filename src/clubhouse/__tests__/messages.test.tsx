@@ -309,6 +309,22 @@ describe('Messages · actions that fail', () => {
     await expectCode('CH-7005', /Couldn’t confirm this message sent/);
   });
 
+  it('CH-1903 a send while offline is handed to the hook to keep as Not delivered, under one offline notice and no CH-7005', async () => {
+    const user = userEvent.setup();
+    // The hook keeps the row Not delivered and throws without a request (use-golf-messages.offline-send.test.tsx).
+    live.msgs.sendMessage.mockRejectedValueOnce(new Error('Not sent: this device is offline'));
+    show();
+    const box = await screen.findByRole('textbox', { name: /Message Varsity team/ });
+    setOnline(false);
+    await user.type(box, 'Bus at 6{Enter}');
+    await expectCode('CH-1903', /Couldn’t send the message: you’re offline/);
+    expect(live.msgs.sendMessage).toHaveBeenCalledTimes(1);
+    expect(live.msgs.sendMessage).toHaveBeenCalledWith('Bus at 6');
+    expect(code('CH-7005')).toBeNull();
+    expect(code('CH-7004')).toBeNull();
+    expect(document.querySelectorAll('[data-ch-code="CH-1903"]')).toHaveLength(1);
+  });
+
   it('CH-7503 CH-7025 deleting a conversation asks first, hides it for you only, and a failed delete says so', async () => {
     const user = userEvent.setup();
     a.canHideGolfConversations.mockResolvedValue(true);
@@ -573,6 +589,8 @@ describe('Messages · validation, haptics, accessibility', () => {
     await user.click(within(code('CH-7016') as HTMLElement).getByRole('button', { name: 'Try again' }));
     await expectCode('CH-1903', /offline/);
     expect(live.msgs.retryMessage).not.toHaveBeenCalled();
+    // One message, not "Sending again" ahead of the refusal (tab scout, 2026-12-03).
+    expect(screen.queryByText('Sending again')).toBeNull();
   });
 
   it('CH-7004 Try again that fails again says so', async () => {

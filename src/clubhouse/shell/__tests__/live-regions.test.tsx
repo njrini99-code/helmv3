@@ -62,9 +62,11 @@ describe('the offline banner (L1-L2)', () => {
 });
 
 describe('conversations and other regions (L3-L5)', () => {
-  it('L3 a Messages thread is a log (a conversation), not a bare polite region', () => {
+  it('L3 a Messages thread announces arrivals through one hidden log, and the scroller itself is not live', () => {
     const scroller = source('screens/messages/thread/ThreadScroller.tsx');
-    expect(scroller).toMatch(/role="log"/);
+    expect(scroller.match(/role="log"/g)).toHaveLength(1);
+    expect(scroller).toMatch(/className="ch-sr-only" role="log"/);
+    expect(scroller).not.toMatch(/aria-live=/);
   });
 
   it('L4 the quick chat says a landed answer through one status line, not every streamed word', () => {

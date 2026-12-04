@@ -11,6 +11,7 @@ import { Icon } from '../../../ui/Icon';
 import { Modal } from '../../../ui/Modal';
 import { LIVE_ANALYST_READ_WRITES, type ChAnalystReadWrites } from '../writes';
 import { CardHead } from './cards';
+import { Textarea } from '../../../ui/Input';
 
 /** The longest reason a "Wrong" keeps (the table's check). */
 export const WRONG_REASON_MAX = 500;
@@ -294,7 +295,7 @@ function ReadCard({ read: r, first, writes }: { read: ChAnalystRead; first: stri
           >
             <label className="ch-field">
               Reason
-              <textarea className="ch-textarea" rows={4} maxLength={WRONG_REASON_MAX} value={reason} onChange={(e) => setReason(e.target.value)} data-ch-an-reason="" />
+              <Textarea kind="notes" className="ch-textarea" rows={4} maxLength={WRONG_REASON_MAX} value={reason} onChange={(e) => setReason(e.target.value)} data-ch-an-reason="" />
             </label>
             <div className="ch-hf-an__wrong-foot">
               <Button data-ctl="CTL-P013-139" variant="secondary" onClick={() => setWrongOpen(false)}>

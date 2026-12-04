@@ -1,7 +1,7 @@
 'use client';
 
 import type { ChMessagesApi } from '../api/types';
-import { type ChConv, type ChMsg, threadItems, firstName, clock } from '../model';
+import { type ChConv, type ChMsg, threadItems, firstName } from '../model';
 import type { FirstMessage } from '../details/phone-types';
 import { useToast } from '../../../ui/Toast';
 import { useChReducedMotion } from '../../../lib/reduced-motion';
@@ -30,12 +30,8 @@ import { TypingRows } from './TypingRows';
 import { useThreadLayers } from './use-thread-layers';
 import { HoldLift } from '../hold-lift';
 import { HoldReactKeys } from '../overlays/HoldKeys';
-import { REACTIONS } from '../overlays/reactions';
-import { Icon } from '../../../ui/Icon';
-import { PollSheetRows, SheetRow, SeenSheetRow, ActingSeenMeta } from '../overlays/sheet-rows';
-import { Modal } from '../../../ui/Modal';
-import { EditMessageModal, DeleteMessageModal } from '../overlays/message-modals';
-import { FORMER_MEMBER } from '../../../lib/person-fallback';
+import { PollSheetRows, SheetRow, SeenSheetRow } from '../overlays/sheet-rows';
+import { DeleteMessageModal } from '../overlays/message-modals';
 
 /**
  * A conversation on the phone: the pushed screen, and the thread inside it. The screen's content renders a frame after
@@ -264,56 +260,6 @@ function PhoneThreadContent({
           {acting.mine && <SheetRow data-ctl="CTL-P007-137" hold icon={Trash2} label="Delete" danger onClick={() => pickHold(() => setDeleting(acting))} />}
         </HoldLift>
       )}
-      <Modal code="CH-7604" open={false} onClose={() => setActing(null)} title="Message">
-        {acting && (
-          <div className="ch-msp-acts">
-            <div role="group" className="ch-msp-acts__preview" aria-label="Selected message">
-              {/* Whose it is, then when (wave 5 #20): in a group the time alone doesn't say. */}
-              <span className="ch-ms-msg__t ch-num">
-                {acting.mine ? "You" : (personOf(api, acting.senderId)?.name ? firstName(personOf(api, acting.senderId)!.name) : FORMER_MEMBER)} · {clock(acting.at, api.timeZone, api.clock)}
-                {conv.group && <ActingSeenMeta api={api} m={acting} />}
-              </span>
-              <p>{acting.text || (acting.hasAttachments ? "Attachment" : "Message")}</p>
-            </div>
-            <div className="ch-msp-acts__react" role="group" aria-label="Reactions">
-              {REACTIONS.map((r) => {
-                const on = (api.reactions.get(acting.id) ?? []).some((x) => x.key === r.key && x.mine);
-                return (
-                  <button data-ctl="CTL-P007-138"
-                    key={r.key}
-                    type="button"
-                    className={"ch-ms-reactbar__b" + (on ? " is-on" : "")}
-                    aria-label={`${on ? "Remove" : "React"} ${r.key.toLowerCase()}`}
-                    aria-pressed={on}
-                    onClick={() => {
-                      haptic("select");
-                      api.react(acting.id, r.key, !on);
-                      setActing(null);
-                    }}
-                  >
-                    <Icon icon={r.icon} size={18} />
-                  </button>
-                );
-              })}
-            </div>
-            <div className="ch-msp-panel">
-              {acting.poll && <PollSheetRows id={acting.id} done={() => setActing(null)} />}
-              <SheetRow data-ctl="CTL-P007-139" icon={Reply} label="Reply" disabled={replySending} onClick={() => reply(acting)} />
-              {conv.group && <SeenSheetRow api={api} m={acting} open={() => (setActing(null), seenList.open(acting, null))} />}
-              {acting.text && (
-                <SheetRow data-ctl="CTL-P007-140" icon={Copy} label={acting.poll ? "Copy poll" : "Copy"} onClick={() => (setActing(null), void copy(acting))} />
-              )}
-              {acting.mine && acting.text && !acting.poll && (
-                <SheetRow data-ctl="CTL-P007-141" icon={Pencil} label="Edit" onClick={() => (setActing(null), setEditing(acting))} />
-              )}
-              {acting.mine && (
-                <SheetRow data-ctl="CTL-P007-142" icon={Trash2} label="Delete" danger onClick={() => (setActing(null), setDeleting(acting))} />
-              )}
-            </div>
-          </div>
-        )}
-      </Modal>
-      <EditMessageModal api={api} message={null} onClose={() => setEditing(null)} />
       <DeleteMessageModal api={api} message={deleting} onClose={() => setDeleting(null)} />
       {seenList.render(api, true)}
     </PollThreadContext.Provider>

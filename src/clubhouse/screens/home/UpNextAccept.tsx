@@ -66,12 +66,12 @@ export function AcceptEvent({ e, onAccepted, write = LIVE_ACCEPT }: {
           Accepted
         </span>
       ) : (
-        <button data-ctl="CTL-P002-078" type="button" className="ch-hm-accept" disabled={save.pending} onClick={() => {
+        // An explicit name: a sr-only span's leading space is dropped, so VoiceOver read "AcceptTeam dinner".
+        <button data-ctl="CTL-P002-078" type="button" className="ch-hm-accept" aria-label={`Accept ${e.title}`} disabled={save.pending} onClick={() => {
           haptic('select');
           void save.run();
         }}>
           Accept
-          <span className="ch-sr-only"> {e.title}</span>
         </button>
       )}
     </div>

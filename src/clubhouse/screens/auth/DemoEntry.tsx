@@ -151,9 +151,9 @@ export function DemoEntry({ writes = defaultWrites, initial, navigate }: { write
             </div>
           )}
           <div className="ch-au-fields" data-shake={shake} data-ch-code={shake ? 'CH-15609' : undefined}>
-            <GateInput id={`${ids}-name`} label="Your name" inputRef={refs.name} autoComplete="name" autoCapitalize="words" enterKeyHint="next" placeholder="Coach Alex Rivera" invalid={problem?.field === 'name'} aria-describedby={problem ? errId : undefined} value={name} onChange={(e) => (setName(e.target.value), clear())} />
-            <GateInput id={`${ids}-email`} label="Work email" inputRef={refs.email} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" placeholder="coach@university.edu" invalid={problem?.field === 'email'} aria-describedby={problem ? errId : undefined} value={email} onChange={(e) => (setEmail(e.target.value), clear())} />
-            <GateInput id={`${ids}-school`} label="School / Program" inputRef={refs.school} autoComplete="organization" autoCapitalize="words" enterKeyHint="go" placeholder="State University Golf" invalid={problem?.field === 'school'} aria-describedby={problem ? errId : undefined} value={school} onChange={(e) => (setSchool(e.target.value), clear())} />
+            <GateInput id={`${ids}-name`} kind="name" label="Your name" inputRef={refs.name} placeholder="Coach Alex Rivera" invalid={problem?.field === 'name'} aria-describedby={problem ? errId : undefined} value={name} onChange={(e) => (setName(e.target.value), clear())} />
+            <GateInput id={`${ids}-email`} kind="email" label="Work email" inputRef={refs.email} placeholder="coach@university.edu" invalid={problem?.field === 'email'} aria-describedby={problem ? errId : undefined} value={email} onChange={(e) => (setEmail(e.target.value), clear())} />
+            <GateInput id={`${ids}-school`} kind="text" label="School / Program" inputRef={refs.school} autoComplete="organization" autoCapitalize="words" enterKeyHint="go" placeholder="State University Golf" invalid={problem?.field === 'school'} aria-describedby={problem ? errId : undefined} value={school} onChange={(e) => (setSchool(e.target.value), clear())} />
           </div>
           {problem && (
             <div className="ch-au-err" key={nonce}>

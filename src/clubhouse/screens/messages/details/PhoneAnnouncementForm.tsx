@@ -7,6 +7,7 @@ import { haptic } from '../../../lib/haptics';
 import { PhoneScreen } from '../../../shell/PhoneScreen';
 import { PhoneBar, PhoneTextAction } from '../../../ui/PhoneBar';
 import { Switch } from '../../../ui/Switch';
+import { Input, Textarea } from '../../../ui/Input';
 
 /* New announcement (a coach's, from New message: D-44) */
 
@@ -49,7 +50,7 @@ export function PhoneAnnouncementForm({ api, onCancel, draft, onDraft }: { api: 
           <p className="ch-msp-hint">Goes to everyone on {api.teamName ?? "the team"}. Players can acknowledge it.</p>
           <label className="ch-field">
             <span className="ch-field__label">Title</span>
-            <input className="ch-input" placeholder="Bus time moved to 6:00" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} aria-invalid={touched && needsTitle} />
+            <Input kind="text" className="ch-input" placeholder="Bus time moved to 6:00" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} aria-invalid={touched && needsTitle} />
             {touched && needsTitle && (
               <span className="ch-field__help is-error" data-ch-code="CH-7102">
                 Give the announcement a title.
@@ -58,7 +59,7 @@ export function PhoneAnnouncementForm({ api, onCancel, draft, onDraft }: { api: 
           </label>
           <label className="ch-field">
             <span className="ch-field__label">Message</span>
-            <textarea className="ch-textarea" rows={5} placeholder="What the team needs to know, and by when" value={body} onChange={(e) => setBody(e.target.value)} maxLength={5000} aria-invalid={touched && needsBody} />
+            <Textarea kind="notes" className="ch-textarea" rows={5} placeholder="What the team needs to know, and by when" value={body} onChange={(e) => setBody(e.target.value)} maxLength={5000} aria-invalid={touched && needsBody} />
             {touched && needsBody && (
               <span className="ch-field__help is-error" data-ch-code="CH-7103">
                 Write what the team needs to know.

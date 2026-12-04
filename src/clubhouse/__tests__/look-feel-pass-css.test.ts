@@ -169,8 +169,8 @@ describe('type roles (B1)', () => {
   it('the bar title is the headline role, pushed or at a tab’s root, and the shell’s stand-in matches it', () => {
     const shell = read('shell.css');
     const rule = (sel: string) => shell.slice(shell.indexOf(sel), shell.indexOf('}', shell.indexOf(sel)));
-    expect(tokens).toMatch(/--ch-type-headline: 600 calc\(16 \* var\(--ch-type-k\)\)\/calc\(22 \* var\(--ch-type-k\)\)/);
-    expect(tokens).toMatch(/--ch-type-headline: 600 calc\(17 \* var\(--ch-type-k\)\)\/calc\(22 \* var\(--ch-type-k\)\)/);
+    expect(tokens).toMatch(/--ch-type-headline: 600 calc\(16 \* var\(--ch-type-k-read\)\)\/calc\(22 \* var\(--ch-type-k-read\)\)/);
+    expect(tokens).toMatch(/--ch-type-headline: 600 calc\(17 \* var\(--ch-type-k-read\)\)\/calc\(22 \* var\(--ch-type-k-read\)\)/);
     expect(rule('  .ch-pbar__title {')).toMatch(/font: var\(--ch-type-headline\);/);
     expect(rule('  .ch-pbar__title.is-start {')).not.toMatch(/font(-size)?:|letter-spacing:/);
     expect(rule('  .ch-topbar__ptitle {')).toMatch(/font: var\(--ch-type-headline\);/);
@@ -324,7 +324,7 @@ describe('section and card titles (row 32)', () => {
 
 describe('eyebrows (CONS-30)', () => {
   it('every eyebrow and kicker is the one role, 13/500 with no tracking, or sets no type at all', () => {
-    expect(tokens).toMatch(/--ch-type-footnote: 500 calc\(13 \* var\(--ch-type-k\)\)\/calc\(18 \* var\(--ch-type-k\)\)/);
+    expect(tokens).toMatch(/--ch-type-footnote: 500 calc\(13 \* var\(--ch-type-k-read\)\)\/calc\(18 \* var\(--ch-type-k-read\)\)/);
     const off: string[] = [];
     for (const f of readdirSync(dir).filter((x) => x.endsWith('.css') && x !== 'auth.css')) {
       const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '');

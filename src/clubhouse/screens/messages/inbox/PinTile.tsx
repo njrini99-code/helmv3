@@ -5,6 +5,7 @@ import type { ChConv } from '../model';
 import { Flag, Users } from 'lucide-react';
 import { Avatar } from '../../../ui/Avatar';
 import { Icon } from '../../../ui/Icon';
+import { PresenceRow } from '../../../ui/ListPresence';
 import { convAvatarId, convAvatarName, convYear } from '../shared/conv-ui';
 import { TypingMini, typingLabel } from './TypingMini';
 import { bubbletLine, pinLabel } from './model';
@@ -15,6 +16,11 @@ import { useConvActions } from './ConvRow';
  * bubblet (three dots while someone is typing). A tap opens the conversation. A long press opens the row's menu (Q-39),
  * because a pinned person is not listed in Recent, so this is the one place to unpin them; VoiceOver and a keyboard get the
  * same menu from the button that appears when focused.
+ *
+ * MO-18 (motion 3 Dec 2026, CH-7610): the tile is a PresenceRow in the Pinned card's ListPresence, so a pinned conversation rises
+ * 8 px into Pinned over the base beat on the iOS curve in the same beat as its row shrinks out of Recent, and an unpinned
+ * one (or a pin the server refused, which reverts) shrinks out while the faces beside it close up. Reduce Motion: it fades
+ * over the quick beat; Animations off: at once.
  */
 export function PinTile({ api, c, place }: { api: ChMessagesApi; c: ChConv; place: number }) {
   const { ctx, sheets, open } = useConvActions(api, c, true);
@@ -22,7 +28,7 @@ export function PinTile({ api, c, place }: { api: ChMessagesApi; c: ChConv; plac
   const said = typers?.length ? null : bubbletLine(c, api.viewer.userId);
   return (
     <>
-      <div className="ch-msv-pinw" data-place={place}>
+      <PresenceRow as="div" className="ch-msv-pinw" data-place={place}>
         <button data-ctl="CTL-P007-073" type="button" className="ch-msv-pin" onClick={open} {...ctx.bind(c)}>
           {typers?.length ? (
             <span className="ch-msv-bubblet">
@@ -45,7 +51,7 @@ export function PinTile({ api, c, place }: { api: ChMessagesApi; c: ChConv; plac
             Actions for {c.title}
           </button>
         </span>
-      </div>
+      </PresenceRow>
       {sheets}
     </>
   );
