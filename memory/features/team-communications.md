@@ -965,4 +965,4 @@ notification) was not picked.
   their acknowledgement (`inbox/AckCard.tsx`). A busy group's preview starts "4 new". Each row has one composed
   `aria-label`. Arrivals in an open thread queue as appended lines in its polite log.
 - **Desk keys (MSG-8).** Option-Down opens the next unread conversation in the rail's order, and Option-Up goes back
-  (`inbox/next-unread-key.ts`). In a text field the keys are taken only when it is empty or the caret is at its end.
+  (`inbox/next-unread-key.ts`). In a text field, the composer included, the keys are never taken.

@@ -5,19 +5,12 @@ import type { ChMessagesApi } from '../api/types';
 import { nextUnreadId } from './model';
 
 /**
- * Whether Option-Down / Option-Up may move between conversations while focus is in `target`. In a text field the keys
- * belong to the field (Option-Down moves the caret to the paragraph's end on a Mac), so they are taken only when the field
- * is empty or the caret already sits at its very end with nothing selected, where the field has nowhere left to go.
+ * Whether Option-Down / Option-Up may move between conversations while focus is in `target`. Never in a text field (the
+ * composer, search): there the keys are the field's (Option-Down moves the caret to the paragraph's end on a Mac).
  */
 export function mayTakeOptionArrow(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return true;
-  if (target.isContentEditable) return false;
-  if (target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && /^(text|search|email|url|tel|)$/.test(target.type))) {
-    const { value, selectionStart, selectionEnd } = target;
-    if (!value) return true;
-    return selectionStart === value.length && selectionEnd === value.length;
-  }
-  return true;
+  return !(target.isContentEditable || target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement);
 }
 
 /**

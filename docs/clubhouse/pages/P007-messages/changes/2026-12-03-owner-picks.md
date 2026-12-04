@@ -53,8 +53,8 @@ Held items: MSG-5's held-notification line (needs class-hold migration 202610250
     said.
 - MSG-8 (`inbox/next-unread-key.ts` (new), `inbox/Rail.tsx`): on the desk,
   Option-Down opens the next unread conversation and Option-Up goes back. In
-  the composer the keys are taken only when it is empty or the caret is at its
-  end. Both keys are listed in the shortcuts sheet.
+  the composer, or any text field, the keys are never taken. Both keys are
+  listed in the shortcuts sheet.
 - MSG-9 (`inbox/model.ts`, `ConvRowButton.tsx`): a busy group or the channel
   leads its preview with "N new" (99+).
 - MSG-2 (`inbox/AckCard.tsx` (new), `PhoneInboxV2.tsx`, `Rail.tsx`): a player's

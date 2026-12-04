@@ -443,7 +443,7 @@ back pop a pushed screen (12001).
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 72001 | — | `ENTER_TO_SEND` | In the composer Enter sends, Shift+Enter adds a line, and Enter while an IME is composing is left to the IME. |
-| 72002 | — | `OPTION_DOWN_NEXT_UNREAD` | MSG-8: on the desk Option-Down opens the next unread conversation in the rail’s order (pinned first, muted ones skipped, wrapping once) and Option-Up returns to the one it left. In the composer the keys stay the field’s unless it is empty or the caret is at its end with nothing selected. Listed in the shortcuts sheet. |
+| 72002 | — | `OPTION_DOWN_NEXT_UNREAD` | MSG-8: on the desk Option-Down opens the next unread conversation in the rail’s order (pinned first, muted ones skipped, wrapping once) and Option-Up returns to the one it left. In the composer, or any text field, the keys are always the field’s. Listed in the shortcuts sheet. |
 
 From the shell (P001): 12001 CH-1906, 12002 CH-1907, 12003 CH-1908.
 

@@ -85,16 +85,14 @@ describe('72002 MSG-8 Option-Down', () => {
     expect(nextUnreadId([conv({ id: 'a' })], [], 'a')).toBeNull();
   });
 
-  it('takes the keys in a text field only when it is empty or the caret is at its end', () => {
+  it('never takes the keys in a text field, empty or not, wherever the caret is', () => {
     const field = document.createElement('textarea');
-    expect(mayTakeOptionArrow(field)).toBe(true);
+    expect(mayTakeOptionArrow(field)).toBe(false);
     field.value = 'Running late';
-    field.setSelectionRange(3, 3);
-    expect(mayTakeOptionArrow(field)).toBe(false);
-    field.setSelectionRange(0, field.value.length);
-    expect(mayTakeOptionArrow(field)).toBe(false);
     field.setSelectionRange(field.value.length, field.value.length);
-    expect(mayTakeOptionArrow(field)).toBe(true);
+    expect(mayTakeOptionArrow(field)).toBe(false);
+    expect(mayTakeOptionArrow(document.createElement('input'))).toBe(false);
+    expect(mayTakeOptionArrow(document.createElement('button'))).toBe(true);
   });
 
   it('opens the next unread, and Option-Up goes back; a plain arrow or a busy field is left alone', () => {
@@ -107,7 +105,7 @@ describe('72002 MSG-8 Option-Down', () => {
     fireEvent.keyDown(window, { key: 'ArrowDown' });
     expect(a.select).not.toHaveBeenCalled();
     const field = screen.getByRole('textbox') as HTMLTextAreaElement;
-    field.setSelectionRange(2, 2);
+    field.setSelectionRange(field.value.length, field.value.length);
     fireEvent.keyDown(field, { key: 'ArrowDown', altKey: true });
     expect(a.select).not.toHaveBeenCalled();
     const menu = document.createElement('div');
