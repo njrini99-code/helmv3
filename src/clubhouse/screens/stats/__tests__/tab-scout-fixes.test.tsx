@@ -98,4 +98,11 @@ describe('5. a scrubbed round with no strokes gained says so', () => {
     expect(scrubSgWords(undefined)).toBe('No strokes gained for this round');
     expect(scrubSgWords(1.2)).toMatch(/^\+1\.2 SG$/);
   });
+
+  it('a round the coverage policy left out says how much was tracked, in Home’s words', () => {
+    expect(scrubSgWords(null, { n: 11, of: 18 })).toBe('Tracked 11 of 18');
+    expect(scrubSgWords(null, { n: 5, of: 9 })).toBe('Tracked 5 of 9');
+    // A round with strokes gained shows it; the chip is only for one without.
+    expect(scrubSgWords(-0.4, { n: 11, of: 18 })).toMatch(/SG$/);
+  });
 });

@@ -466,10 +466,11 @@ function FirstRunCard({ coach = false, first }: { coach?: boolean; first?: strin
 }
 
 /**
- * A scrubbed round with no strokes gained says so, not "— SG". The page's rounds carry no "Tracked N of 18" coverage (Home's chip,
- * `sgAsCounted`), so it cannot say how many holes were tracked; it says there is none.
+ * A scrubbed round's strokes gained, never "— SG". A round the coverage policy left out says how much was tracked, in Home's words
+ * ("Tracked 11 of 18"); any other round without it says there is none.
  */
-export const scrubSgWords = (sg: number | null | undefined): string => (sg == null ? 'No strokes gained for this round' : `${formatSigned(sg)} SG`);
+export const scrubSgWords = (sg: number | null | undefined, tracked?: { n: number; of: number }): string =>
+  sg != null ? `${formatSigned(sg)} SG` : tracked ? `Tracked ${tracked.n} of ${tracked.of}` : 'No strokes gained for this round';
 
 /** The one green card. A drag on its chart shows that round in the figures; release restores the average. */
 function ScoringCard({ data, onOpen }: { data: ChPlayerProfile; onOpen: () => void }) {
@@ -499,7 +500,7 @@ function ScoringCard({ data, onOpen }: { data: ChPlayerProfile; onOpen: () => vo
           <span className="ch-shs-fig-sub">
             {round ? (
               <>
-                <span className={round.toPar != null && round.toPar < 0 ? 'ch-shs-under' : undefined}>{formatToPar(round.toPar)}</span> · {scrubSgWords(round.sg)}
+                <span className={round.toPar != null && round.toPar < 0 ? 'ch-shs-under' : undefined}>{formatToPar(round.toPar)}</span> · {scrubSgWords(round.sg, round.sgTracked)}
               </>
             ) : data.win.toPar == null ? null : (
               `${formatToPar(data.win.toPar)} to par`

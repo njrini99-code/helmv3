@@ -529,12 +529,12 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P005-043 249 `Button` "Add focus area" (button, onClick) CH-5207
 - CTL-P005-044 368 `PhoneIconAction` "Share {first}’s stats" (onClick)
 - CTL-P005-045 401 `Link` "Message {first}" (link, href)
-- CTL-P005-046 614 `button` "{label} {value}{{unit}|} {meta}…" (button, onClick)
-- CTL-P005-047 1120 `button` "{{label}: {tag}|{label}: {form…" (button, onClick)
-- CTL-P005-048 1150 `button` "{name} {label} {|{value}{unit}…" (button, onClick)
-- CTL-P005-049 1222 `Link` "{course}, {date}: {join}. Open the ro…" (link, href)
-- CTL-P005-050 1257 `GoalSetButton` "Set a goal (ledger)" (button)
-- CTL-P005-051 1304 `Button` "Add focus area" (button, onClick)
+- CTL-P005-046 615 `button` "{label} {value}{{unit}|} {meta}…" (button, onClick)
+- CTL-P005-047 1121 `button` "{{label}: {tag}|{label}: {form…" (button, onClick)
+- CTL-P005-048 1151 `button` "{name} {label} {|{value}{unit}…" (button, onClick)
+- CTL-P005-049 1223 `Link` "{course}, {date}: {join}. Open the ro…" (link, href)
+- CTL-P005-050 1258 `GoalSetButton` "Set a goal (ledger)" (button)
+- CTL-P005-051 1305 `Button` "Add focus area" (button, onClick)
 
 ### `src/clubhouse/screens/stats/detail.tsx`
 
