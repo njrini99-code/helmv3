@@ -157,9 +157,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/CoachLatest.tsx`
 
-- CTL-P002-004 47 `button` "Previous round" (button, onClick)
-- CTL-P002-005 53 `button` "Next round" (button, onClick)
-- CTL-P002-006 101 `Button` "{Open recap|{firstName}’s stats}" (button, href)
+- CTL-P002-004 50 `button` "Previous round" (button, onClick)
+- CTL-P002-005 56 `button` "Next round" (button, onClick)
+- CTL-P002-006 104 `Button` "{Open recap|{firstName}’s stats}" (button, href)
 
 ### `src/clubhouse/screens/home/CoachQueue.tsx`
 
@@ -181,10 +181,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/HomeActions.tsx`
 
-- CTL-P002-019 38 `Button` "Message team" (button, href)
-- CTL-P002-020 41 `Button` "New event" (button, href)
-- CTL-P002-021 48 `Button` "Message team" (button, href)
-- CTL-P002-022 51 `Button` "New event" (button, href)
+- CTL-P002-019 39 `Button` "Message team" (button, href)
+- CTL-P002-020 42 `Button` "New event" (button, href)
+- CTL-P002-021 49 `Button` "Message team" (button, href)
+- CTL-P002-022 52 `Button` "New event" (button, href)
 
 ### `src/clubhouse/screens/home/HomeDeskCrh.tsx`
 
@@ -198,26 +198,26 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/HomePhone.tsx`
 
-- CTL-P002-030 171 `Link` "Up next · {TYPE_LABEL} {title…" (link, onClick, href)
-- CTL-P002-031 212 `NewEventLink` "{TYPE_LABEL}" (link, href) CH-2309
-- CTL-P002-032 247 `Button` "Plan" (button, href) CH-2301
-- CTL-P002-033 258 `Link` "{All day|{replace}} {title} {{location…" (link, href)
-- CTL-P002-034 296 `Link` "Calendar" (link, href)
-- CTL-P002-035 319 `Link` "Calendar" (link, href)
-- CTL-P002-036 377 `Link` "{link}" (link, href)
-- CTL-P002-037 383 `Button` "Try again" (button, onClick)
-- CTL-P002-038 465 `Button` "Message" (button, href)
-- CTL-P002-039 471 `Button` "Round recap" (button, href)
-- CTL-P002-040 476 `Button` "Player stats" (button, href)
+- CTL-P002-030 172 `Link` "Up next · {TYPE_LABEL} {title…" (link, onClick, href)
+- CTL-P002-031 213 `NewEventLink` "{TYPE_LABEL}" (link, href) CH-2309
+- CTL-P002-032 248 `Button` "Plan" (button, href) CH-2301
+- CTL-P002-033 259 `Link` "{All day|{replace}} {title} {{location…" (link, href)
+- CTL-P002-034 297 `Link` "Calendar" (link, href)
+- CTL-P002-035 320 `Link` "Calendar" (link, href)
+- CTL-P002-036 378 `Link` "{link}" (link, href)
+- CTL-P002-037 384 `Button` "Try again" (button, onClick)
+- CTL-P002-038 466 `Button` "Message" (button, href)
+- CTL-P002-039 472 `Button` "Round recap" (button, href)
+- CTL-P002-040 477 `Button` "Player stats" (button, href)
 
 ### `src/clubhouse/screens/home/LatestRound.tsx`
 
-- CTL-P002-041 104 `IconButton` "Previous round" (button, onClick)
-- CTL-P002-042 105 `IconButton` "Next round" (button, onClick)
-- CTL-P002-043 192 `Button` "Open recap" (button, href)
-- CTL-P002-044 197 `Button` "My stats" (button, href)
-- CTL-P002-045 203 `Button` "{firstName}’s stats" (button, href)
-- CTL-P002-046 222 `button` "{playerName} {join} {score} {fo…" (button, onClick)
+- CTL-P002-041 107 `IconButton` "Previous round" (button, onClick)
+- CTL-P002-042 108 `IconButton` "Next round" (button, onClick)
+- CTL-P002-043 195 `Button` "Open recap" (button, href)
+- CTL-P002-044 200 `Button` "My stats" (button, href)
+- CTL-P002-045 206 `Button` "{firstName}’s stats" (button, href)
+- CTL-P002-046 225 `button` "{playerName} {join} {score} {fo…" (button, onClick)
 
 ### `src/clubhouse/screens/home/Leaderboard.tsx`
 
@@ -255,12 +255,12 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/PlayerHomePhone.tsx`
 
-- CTL-P002-063 100 `Button` "Message coach" (button, href)
-- CTL-P002-064 104 `Button` "New round" (button, href)
-- CTL-P002-065 175 `Button` "Add classes" (button, href) CH-2312
-- CTL-P002-066 203 `button` "Previous round" (button, onClick)
-- CTL-P002-067 209 `button` "Next round" (button, onClick)
-- CTL-P002-068 259 `Button` "{Open recap|My stats}" (button, href)
+- CTL-P002-063 101 `Button` "Message coach" (button, href)
+- CTL-P002-064 105 `Button` "New round" (button, href)
+- CTL-P002-065 176 `Button` "Add classes" (button, href) CH-2312
+- CTL-P002-066 206 `button` "Previous round" (button, onClick)
+- CTL-P002-067 212 `button` "Next round" (button, onClick)
+- CTL-P002-068 262 `Button` "{Open recap|My stats}" (button, href)
 
 ### `src/clubhouse/screens/home/TeamLegs.tsx`
 
@@ -576,11 +576,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P006-021 132 `IconButton` "Previous month" (button, onClick)
 - CTL-P006-022 133 `IconButton` "Next month" (button, onClick)
 - CTL-P006-023 150 `IconButton` "More" (button)
-- CTL-P006-024 463 `IconButton` "Previous week" (button, onClick)
-- CTL-P006-025 464 `IconButton` "Next week" (button, onClick)
-- CTL-P006-026 471 `IconButton` "Dismiss" (button, onClick)
-- CTL-P006-027 485 `Button` "New event" (button, onClick) CH-6308
-- CTL-P006-028 519 `button` "{title} {spokenRound}, {all day…" (button, onClick)
+- CTL-P006-024 467 `IconButton` "Previous week" (button, onClick)
+- CTL-P006-025 468 `IconButton` "Next week" (button, onClick)
+- CTL-P006-026 475 `IconButton` "Dismiss" (button, onClick)
+- CTL-P006-027 489 `Button` "New event" (button, onClick) CH-6308
+- CTL-P006-028 523 `button` "{title} {spokenRound}, {all day…" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/cancel-round.tsx`
 
@@ -751,15 +751,15 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/calendar/views.tsx`
 
-- CTL-P006-151 295 `button` "{words}" (button, onClick, onPointerDown)
-- CTL-P006-152 347 `span` "Event start grip (week) (l…" (onClick, onPointerDown)
-- CTL-P006-153 348 `span` "Event end grip (week) (led…" (onClick, onPointerDown)
-- CTL-P006-154 469 `button` "{dowOf} {dayNum} {monthName}{, …" (button, onClick)
-- CTL-P006-155 620 `button` "{spokenRound}, {…" (button, onClick, onPointerDown)
-- CTL-P006-156 652 `span` "Event first-day grip (mont…" (onClick, onPointerDown)
-- CTL-P006-157 653 `span` "Event last-day grip (month…" (onClick, onPointerDown)
-- CTL-P006-158 800 `Button` "{Hide earlier days|Show {length…" (button, onClick)
-- CTL-P006-159 831 `button` "{startLabel}{{fmtHour}|} {{name…" (button, onClick)
+- CTL-P006-151 297 `button` "{words}" (button, onClick, onPointerDown)
+- CTL-P006-152 349 `span` "Event start grip (week) (l…" (onClick, onPointerDown)
+- CTL-P006-153 350 `span` "Event end grip (week) (led…" (onClick, onPointerDown)
+- CTL-P006-154 471 `button` "{dowOf} {dayNum} {monthName}{, …" (button, onClick)
+- CTL-P006-155 622 `button` "{spokenRound}, {…" (button, onClick, onPointerDown)
+- CTL-P006-156 654 `span` "Event first-day grip (mont…" (onClick, onPointerDown)
+- CTL-P006-157 655 `span` "Event last-day grip (month…" (onClick, onPointerDown)
+- CTL-P006-158 802 `Button` "{Hide earlier days|Show {length…" (button, onClick)
+- CTL-P006-159 835 `button` "{startLabel}{{endLabel}|} {{nam…" (button, onClick)
 
 ## P007 Messages
 
