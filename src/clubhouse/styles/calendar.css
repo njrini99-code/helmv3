@@ -4805,3 +4805,22 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
 .ch-ag__out.is-due {
   color: var(--ch-warning-600);
 }
+
+/* CAL-7: a coach's Responses in groups, in the order they act on them (No reply first, with Nudge at its head). Each
+   group has a small heading with its count; a group after the first is set off by a little air, not a rule. */
+.ch-in__grp + .ch-in__grp {
+  margin-top: 8px;
+}
+.ch-in__grphead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+}
+.ch-in__grphead h3 {
+  margin: 0;
+  font: var(--ch-type-footnote);
+  line-height: var(--ch-lead-label);
+  color: var(--ch-text-tertiary);
+}

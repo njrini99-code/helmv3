@@ -21,19 +21,38 @@ import { useRowMark } from './change-note';
  */
 const OFF_SITE = new Set(['qualifier', 'tournament', 'travel']);
 
-export function eventPeekActions(e: ChCalEvent, coach: boolean, people: Map<string, ChCalPerson>, onOpen: () => void, onAdjust?: () => void): PeekAction[] {
-  // An event that doesn't ask for replies has no one to nudge (owner, 2026-10-08).
-  const waiting = coach && e.rsvpRequired ? e.people.filter((p) => (e.rsvp[p] ?? 'pending') === 'pending') : [];
+/**
+ * The players a coach can nudge on an event: those still to reply on an event that asks for replies (one that doesn't has
+ * no one to nudge, owner 2026-10-08), and only those still on the team: a player who has left reads "Former member" and
+ * isn't nudged (CAL-7).
+ */
+export function nudgeTargets(e: Pick<ChCalEvent, 'rsvpRequired' | 'people' | 'rsvp'>, people: Map<string, ChCalPerson>): string[] {
+  return e.rsvpRequired ? e.people.filter((p) => (e.rsvp[p] ?? 'pending') === 'pending' && people.has(p)) : [];
+}
+
+/**
+ * Nudge: a message to the players still to reply (Messages, prefilled; the coach presses Send, so nothing is sent from
+ * the Calendar). One source for the peek's action and the Responses panel's (CAL-7). Null with no one to nudge, or where
+ * Messages isn't built for the coach.
+ */
+export function nudgeLink(e: ChCalEvent, waiting: string[], people: Map<string, ChCalPerson>): { href: string; label: string } | null {
+  if (!waiting.length) return null;
   // The nudge is a message to the players, so its time is written in the app's own voice (12 hours), not this device's clock.
   const when = e.allDay ? `${dowOf(e.date)} ${dayNum(e.date)} ${monthName(e.date)}` : `${dowOf(e.date)} ${dayNum(e.date)} ${monthName(e.date)} at ${fmtHour(e.start!)}`;
-  const href = waiting.length ? messagesPrefillHref({ players: waiting, draft: `Can you let me know if you’re coming to ${e.title} (${when})? You can reply on the event in Calendar.`, title: e.title }) : null;
+  const href = messagesPrefillHref({ players: waiting, draft: `Can you let me know if you’re coming to ${e.title} (${when})? You can reply on the event in Calendar.`, title: e.title });
   const nudge = href ? rebuiltHref(href) : null;
+  if (!nudge) return null;
   const first = waiting.length === 1 ? (people.get(waiting[0]!)?.name.split(' ')[0] ?? 'them') : null;
+  return { href: nudge, label: first ? `Nudge ${first}` : `Nudge ${waiting.length}` };
+}
+
+export function eventPeekActions(e: ChCalEvent, coach: boolean, people: Map<string, ChCalPerson>, onOpen: () => void, onAdjust?: () => void): PeekAction[] {
+  const nudge = coach ? nudgeLink(e, nudgeTargets(e, people), people) : null;
   return [
     { label: 'Open', icon: CalendarDays, onSelect: onOpen },
     // P-4 4.7.6: resize and fine moves on touch, where grips are no finger targets.
     ...(onAdjust && draggable(e, coach) === 'timed' && !e.span ? [{ label: 'Adjust time', icon: Clock, onSelect: onAdjust }] : []),
-    ...(nudge ? [{ label: first ? `Nudge ${first}` : `Nudge ${waiting.length}`, icon: MessageSquare, href: nudge }] : []),
+    ...(nudge ? [{ label: nudge.label, icon: MessageSquare, href: nudge.href }] : []),
     ...(e.location && OFF_SITE.has(e.type) ? [{ label: 'Directions', icon: Navigation, href: `https://maps.apple.com/?q=${encodeURIComponent(e.location)}` }] : []),
   ];
 }

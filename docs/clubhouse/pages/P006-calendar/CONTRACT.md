@@ -328,7 +328,13 @@ retirement on 2026-11-14 every coach and player gets this page.
 What a coach has. Everything: New event, the N key and `?new=1` with its seeds,
 editing, moving and cancelling any event of the team (a series by scope),
 attendance, the people filter, overlaps, attaching and removing files, busy
-time, and both calendar-app links.
+time, and both calendar-app links. On an event that asks for replies the
+Responses list is grouped as the coach acts on it: No reply first, with Nudge
+at its head (the peek's Messages link, prefilled; the coach presses Send, so
+nothing is sent from the Calendar, and a player who has left is not nudged),
+then Maybe, Can't make it and Going, each with its count and alphabetical
+inside; an invite list without replies stays one alphabetical list (CAL-7,
+owner pick 2026-12-03).
 
 What a player has. The team's events with their times, places, notes and files;
 the reply on an event they are invited to (60807); their own classes and nothing

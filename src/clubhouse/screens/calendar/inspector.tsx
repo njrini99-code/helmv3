@@ -15,6 +15,7 @@ import {
   Lock,
   MailQuestion,
   MapPin,
+  MessageSquare,
   Pencil,
   Repeat,
   RotateCcw,
@@ -77,6 +78,7 @@ import { plural, pluralWord } from '../../lib/plural';
 import { roundLabel } from './round-label';
 import { EventLiveRow } from './live-events';
 import { FORMER_MEMBER } from '../../lib/person-fallback';
+import { nudgeLink, nudgeTargets } from './peek';
 
 export type ChInsp =
   | { kind: 'event'; id: string; date: string }
@@ -401,6 +403,78 @@ function Responses({ e }: { e: ChCalEvent }) {
   );
 }
 
+/** CAL-7: the order a coach acts on replies: the players to chase first, then the maybes, the can'ts and who's going. */
+const REPLY_GROUPS: Array<[ChRsvp, string]> = [
+  ['pending', 'No reply'],
+  ['maybe', 'Maybe'],
+  ['declined', 'Can’t make it'],
+  ['accepted', 'Going'],
+];
+
+/**
+ * The invite list under Responses. An event that asks for replies groups it as a coach acts on it (CAL-7): No reply with
+ * Nudge at its head, then Maybe, Can't make it and Going, each with a small heading and its count, names alphabetical
+ * inside each. An invite list without replies stays one alphabetical list. A player who has left reads "Former member" and
+ * isn't nudged; a player on the roster still peeks (P003-C1).
+ */
+function InviteList({ e, ctx, coach }: { e: ChCalEvent; ctx: InspCtx; coach: boolean }) {
+  const name = (pid: string) => ctx.people.get(pid)?.name ?? FORMER_MEMBER;
+  // Alphabetical, with a player who has left after the team's names.
+  const sorted = [...e.people].sort((a, b) => Number(!ctx.people.has(a)) - Number(!ctx.people.has(b)) || (ctx.people.get(a)?.name ?? '').localeCompare(ctx.people.get(b)?.name ?? ''));
+  const row = (pid: string) => {
+    const [l, t] = RSVP_LABEL[e.rsvp[pid] ?? 'pending'];
+    const person = ctx.people.get(pid);
+    const who = name(pid);
+    const el = (
+      <div key={pid} className="ch-in__person">
+        <Avatar name={who} size={26} />
+        <span>
+          {who}
+          {person?.availability && person.availability !== 'available' && <span className="ch-in__out"> &middot; {AVAILABILITY_WORD[person.availability]}</span>}
+        </span>
+        {e.rsvpRequired && (
+          <Badge tone={t} dot>
+            {l}
+          </Badge>
+        )}
+      </div>
+    );
+    // P003-C1: for the coach, a player on the roster peeks (a hold on the phone, a rest of the pointer on desktop).
+    return coach && person ? (
+      <PlayerPeek key={pid} player={{ id: pid, name: who, sub: person.year }}>
+        {el}
+      </PlayerPeek>
+    ) : (
+      el
+    );
+  };
+  if (!e.rsvpRequired) return <div>{sorted.map(row)}</div>;
+  const nudge = coach ? nudgeLink(e, nudgeTargets(e, ctx.people), ctx.people) : null;
+  return (
+    <div>
+      {REPLY_GROUPS.map(([key, label]) => {
+        const ids = sorted.filter((pid) => (e.rsvp[pid] ?? 'pending') === key);
+        if (!ids.length) return null;
+        return (
+          <section key={key} className="ch-in__grp" aria-label={`${label}, ${ids.length}`}>
+            <div className="ch-in__grphead">
+              <h3 className="ch-num">
+                {label} · {ids.length}
+              </h3>
+              {key === 'pending' && nudge && (
+                <Button data-ctl="CTL-P006-171" size="sm" variant="ghost" leftIcon={MessageSquare} href={nudge.href}>
+                  {nudge.label}
+                </Button>
+              )}
+            </div>
+            {ids.map(row)}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 function PlayerReply({ e, playerId, now, timeZone, onDone }: { e: ChCalEvent; playerId: string; now: ChNow; timeZone: string; onDone: () => void }) {
   const clock = useChClock();
   const current = e.rsvp[playerId] ?? 'pending';
@@ -658,37 +732,7 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
           ) : (
             <>
               {e.rsvpRequired && <Responses e={e} />}
-              <div>
-                {[...e.people]
-                  .sort((a, b) => (ctx.people.get(a)?.name ?? '').localeCompare(ctx.people.get(b)?.name ?? ''))
-                  .map((pid) => {
-                    const [l, t] = RSVP_LABEL[e.rsvp[pid] ?? 'pending'];
-                    const person = ctx.people.get(pid);
-                    const name = person?.name ?? FORMER_MEMBER;
-                    const row = (
-                      <div key={pid} className="ch-in__person">
-                        <Avatar name={name} size={26} />
-                        <span>
-                          {name}
-                          {person?.availability && person.availability !== 'available' && <span className="ch-in__out"> &middot; {AVAILABILITY_WORD[person.availability]}</span>}
-                        </span>
-                        {e.rsvpRequired && (
-                          <Badge tone={t} dot>
-                            {l}
-                          </Badge>
-                        )}
-                      </div>
-                    );
-                    // P003-C1: for the coach, a player on the roster peeks (a hold on the phone, a rest of the pointer on desktop).
-                    return coach && person ? (
-                      <PlayerPeek key={pid} player={{ id: pid, name, sub: person.year }}>
-                        {row}
-                      </PlayerPeek>
-                    ) : (
-                      row
-                    );
-                  })}
-              </div>
+              <InviteList e={e} ctx={ctx} coach={coach} />
             </>
           )}
         </div>
