@@ -20,7 +20,7 @@ import { changeTone, formatSigned, formatToPar } from '../../lib/format';
 import { NoData } from '../../ui/NoData';
 import { RefreshNotice } from '../../ui/RefreshNotice';
 import { GirViz, PuttsViz, SgViz } from './RoundViz';
-import { noCardNote, pageIndex, pageStep } from './latest-round-model';
+import { noCardNote, pageIndex, pageStep, roundSaid } from './latest-round-model';
 import { Abbr } from '../../ui/Abbr';
 
 function Nine({ label, holes }: { label: string; holes: ChHoleScore[] }) {
@@ -88,9 +88,16 @@ export function LatestRound({
   // A re-read can bring fewer rounds than the page held: the page and its counter stay in range.
   const at = pageIndex(i, rounds.length);
   const r = rounds[at];
+  // HOME-9: what the one live region says after a page (empty until then); the player's own card leaves their name out.
+  const [said, setSaid] = useState('');
+  const show = (to: number) => {
+    setI(to);
+    const next = rounds[to];
+    if (next) setSaid(roundSaid(next, to, rounds.length, !mine));
+  };
   const step = (d: 1 | -1) => {
     setDir(d);
-    setI(pageStep(at, d, rounds.length));
+    show(pageStep(at, d, rounds.length));
   };
   const swap = chSwap(dir, reduced);
 
@@ -101,13 +108,16 @@ export function LatestRound({
         <h2 id="ch-round-title">{mine ? 'Your latest round' : 'Latest round'}</h2>
         {rounds.length > 1 && (
           <div className="ch-h-pager ch-well-soft">
-            <span className="ch-num" aria-live="polite">
+            <span className="ch-num">
               {at + 1} of {rounds.length}
             </span>
             <IconButton data-ctl="CTL-P002-041" icon={ChevronLeft} label="Previous round" size="sm" feel="select" onClick={() => step(-1)} />
             <IconButton data-ctl="CTL-P002-042" icon={ChevronRight} label="Next round" size="sm" feel="select" onClick={() => step(1)} />
           </div>
         )}
+        <span className="ch-sr-only" aria-live="polite">
+          {said}
+        </span>
       </div>
 
       {data.error ? (
@@ -166,7 +176,7 @@ export function LatestRound({
                 <div className="ch-h-card ch-h-card--none ch-well-soft" data-ch-code={data.holesError ? 'CH-2203' : 'CH-2303'}>
                   {data.holesError
                     ? 'Hole-by-hole scores didn’t load for this round. The total above is correct.'
-                    : noCardNote(r)}
+                    : noCardNote(r, roundHref(r.id, mine ? 'player' : 'coach') ? 'Open recap' : null)}
                 </div>
               )}
 
@@ -229,7 +239,7 @@ export function LatestRound({
                   onClick={() => {
                     if (j === at) return;
                     setDir(j > at ? 1 : -1);
-                    setI(j);
+                    show(j);
                   }}
                 >
                   <Avatar name={x.playerName} id={x.playerId} size={26} />

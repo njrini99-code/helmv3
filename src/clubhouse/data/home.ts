@@ -25,8 +25,8 @@ import { rsvpOf } from './calendar';
 import { parseAvailability, type ChAvailability } from './availability';
 import { playerMine, playerSeesMeeting, replyClosedAt, type ChRsvp } from '../screens/calendar/model';
 import { loadAttendanceCounts, loadInvitedCounts, type ChAttendanceCounts } from './attendance-counts';
-import { compareLeaderRows, confirmedLine, homeSubline, inviteDetail, quietOf } from '../screens/home/model';
-import { firstName } from '../lib/names';
+import { briefText, compareLeaderRows, confirmedLine, homeBrief, inviteDetail, quietOf, type ChBriefPart } from '../screens/home/model';
+import { chipNames, firstName } from '../lib/names';
 import { weekdayMonthDay } from '../lib/dates';
 import type { MarkEntries } from '../lib/marks-cookie';
 import type { ChCalChange } from '../screens/calendar/change-view';
@@ -105,6 +105,8 @@ export interface ChLatestRound {
   holes: ChHoleScore[] | null;
   /** With no card (`holes` null): how many of the 18 holes were scored hole by hole, when some (1 to 17) were. */
   holesRecorded?: number;
+  /** With `holesRecorded`: the hole numbers that have no score, in order (HOME-11: the line says which are missing). */
+  holesMissing?: number[];
   gir: string | null;
   putts: number | null;
   sg: number | null;
@@ -158,8 +160,11 @@ export interface ChHomeEvent {
    * doesn't ask for replies (`requires_rsvp` off, the default).
    */
   going: number | null;
-  /** Invitees who haven't replied (golf_players id and name), for the coach's Nudge; null when replies didn't load. */
-  awaiting?: Array<{ id: string; name: string }> | null;
+  /**
+   * Invitees who haven't replied (golf_players id and name), for the coach's Nudge; null when replies didn't load. `label`:
+   * how Home says them, the first name with the last initial where two on the roster share it (HOME-12).
+   */
+  awaiting?: Array<{ id: string; name: string; label?: string }> | null;
   /** Every invitee's golf_players id, for the coach's Message (prefilled, never sent); null when replies didn't load. */
   inviteeIds?: string[] | null;
   /**
@@ -276,6 +281,11 @@ export interface ChCoachHome {
   teamChatId: string | null;
   /** Who needs a look and what's next, from the leaderboard and the week. Null when that read failed. */
   subline: string | null;
+  /**
+   * The same brief in parts (HOME-7): its words, and each player it names with their id, so the page draws the name as the
+   * way to that player. `subline` is these parts' words. Absent (fixtures): the page draws `subline` as plain words.
+   */
+  brief?: ChBriefPart[] | null;
   todayLabel: string;
   /**
    * The team clock this page was read on: its zone and its date then (YYYY-MM-DD). The client compares the team-local
@@ -554,15 +564,21 @@ export async function loadCoachHome(input: {
   const partsFull = partsRounds(readRounds, now);
   const legs = form ? teamLegs({ full: partsFull, players: roster, cache, bench, tour: teamRes.error || !teamRes.data ? null : teamTour(teamRes.data) }) : null;
 
+  // The brief names players by first name, with the last initial where two on the roster share one (HOME-12), and each name
+  // carries its player, so the page can open them (HOME-7).
+  const brief = homeBrief(rows, {
+    roundsError,
+    nextCompetition: wk.nextCompetition,
+    unposted: roster.filter((p) => !byPlayer.get(p.id)?.length).map((p) => ({ name: nameOf(p), playerId: p.id, availability: availabilityById.get(p.id) ?? 'available', quietDays: quiet(p.id).days, none: quiet(p.id).none })),
+    roster: roster.map(nameOf),
+  });
+
   return {
     teamId: input.teamId,
     greeting: `${greeting}, ${coachFirst}`,
     teamChatId: chatRes.error ? null : (chatRes.data?.[0]?.id ?? null),
-    subline: homeSubline(rows, {
-      roundsError,
-      nextCompetition: wk.nextCompetition,
-      unposted: roster.filter((p) => !byPlayer.get(p.id)?.length).map((p) => ({ name: nameOf(p), availability: availabilityById.get(p.id) ?? 'available', quietDays: quiet(p.id).days, none: quiet(p.id).none })),
-    }),
+    subline: brief ? briefText(brief) : null,
+    brief,
     todayLabel,
     clock: { tz, day },
     week: { ...wk.week, agenda: withWas(wk.week.agenda, changes.byEvent) },
@@ -626,7 +642,9 @@ export async function latestWithHoles(
       toPar: r.score_to_par,
       holes: holes && holes.length === 18 ? holes : null,
       // Some holes scored but not all 18: the card is not drawn, and the line says how many were (not "weren't recorded").
-      ...(holes && holes.length > 0 && holes.length < 18 ? { holesRecorded: holes.length } : {}),
+      ...(holes && holes.length > 0 && holes.length < 18
+        ? { holesRecorded: holes.length, holesMissing: Array.from({ length: 18 }, (_, i) => i + 1).filter((n) => !holes.some((h) => h.n === n)) }
+        : {}),
       gir: r.total_gir != null && r.total_gir_possible ? `${r.total_gir}/${r.total_gir_possible}` : null,
       // A round written 0 putts has none recorded (recordedPutts), as on Stats.
       putts: recordedPutts(r.total_putts),
@@ -930,6 +948,13 @@ export async function loadHomeWeek(
   const invitedOf = (id: string): string[] | number | null =>
     attendanceError ? null : countsByEvent ? (countsByEvent.get(id)?.invited ?? 0) : (invited.get(id) ?? []);
   const names = await input.names;
+  // How Home says each invitee (HOME-12): the first name, with the last initial where two on the roster share it ("Sam M.").
+  const said = new Map<string, string>();
+  {
+    const ids = [...names.keys()];
+    const labels = chipNames(ids.map((id) => names.get(id)!));
+    ids.forEach((id, i) => said.set(id, labels[i]!));
+  }
 
   const agenda: ChAgendaRow[] = [
     ...todays.map((e) => ({
@@ -1033,7 +1058,8 @@ export async function loadHomeWeek(
       // The card pairs this number with the rendered names' count. Partial
       // identities cannot turn "3 of 4" actual replies into "3 of 2 going".
       going: asks && ids && invitees?.length === ids.length ? (accepted.get(e.id) ?? 0) : null,
-      awaiting: asks && ids ? (unanswered.get(e.id) ?? []).flatMap((id) => (names.has(id) ? [{ id, name: names.get(id)! }] : [])) : null,
+      // On the same terms as `going`, so the three parts of the coach's reply bar add up to the names it draws (HOME-2).
+      awaiting: asks && ids ? (unanswered.get(e.id) ?? []).flatMap((id) => (names.has(id) ? [{ id, name: names.get(id)!, label: said.get(id) }] : [])) : null,
       inviteeIds: ids,
       invitedCount,
       // The coach's: whether the event still takes a reply (the server's rule), for the desktop Next row's Nudge.

@@ -381,7 +381,7 @@ describe('Player Home · what the loader reads and whom it names', () => {
       golf_rounds: { data: [] },
     };
     const data = await loadPlayerHome(player);
-    expect(data.week.agenda.map((r) => r.detail)).toEqual(['Green 2 · 2 players', 'First tee 8:42 · 1 of 2 going']);
+    expect(data.week.agenda.map((r) => r.detail)).toEqual(['Green 2 · 2 players', 'First tee 8:42 · 1 of 2 accepted']);
     expect(data.today[0]!.invitees).toEqual([]);
     expect(data.next!.invitees).toEqual([]);
     expect(JSON.stringify(data)).not.toMatch(/p-priya|p-ava|priya|natarajan/i);
@@ -511,7 +511,7 @@ describe('Player Home · what the coach is waiting on, and the player’s own re
   it('item 1: one quiet row under the head, From your coach and the counts, opening Team Hub; none when nothing waits', () => {
     const view = show();
     const row = screen.getByRole('link', { name: /^From your coach/ });
-    expect(row.textContent).toMatch(/From your coach2 replies · 1 to acknowledge · 2 tasks due/);
+    expect(row.textContent).toMatch(/From your coach2 to accept · 1 to acknowledge · 2 tasks due/);
     expect(row.getAttribute('href')).toBe('/golf/dashboard/team-hub');
     view.unmount();
     for (const asks of [null, { rsvps: 0, acks: 0, tasksDue: 0 }]) {
@@ -520,7 +520,7 @@ describe('Player Home · what the coach is waiting on, and the player’s own re
       again.unmount();
     }
     show(home({ asks: { rsvps: 1, acks: 0, tasksDue: 1 } }));
-    expect(screen.getByRole('link', { name: /^From your coach/ }).textContent).toMatch(/1 reply · 1 task due$/);
+    expect(screen.getByRole('link', { name: /^From your coach/ }).textContent).toMatch(/1 to accept · 1 task due$/);
   });
 
   it('CH-2225 what the coach is waiting on didn’t load: the row’s place says so with Try again, never no row', () => {
@@ -539,15 +539,15 @@ describe('Player Home · what the coach is waiting on, and the player’s own re
 
   it('item 8: Up next says You’re going, or Reply needed, from the player’s own reply; nothing when unknown', () => {
     const view = show();
-    expect(within(screen.getByRole('link', { name: /Up next · Qualifier/ })).getByText('You’re going')).toBeTruthy();
+    expect(within(screen.getByRole('link', { name: /Up next · Qualifier/ })).getByText('Accepted')).toBeTruthy();
     view.unmount();
     const needed = show(home({ next: { ...PREVIEW_PLAYER_HOME.next!, mine: 'needed' } }));
-    expect(within(screen.getByRole('link', { name: /Up next · Qualifier/ })).getByText('Reply needed')).toBeTruthy();
+    expect(within(screen.getByRole('link', { name: /Up next · Qualifier/ })).getByText('To accept')).toBeTruthy();
     needed.unmount();
     show(home({ next: { ...PREVIEW_PLAYER_HOME.next!, mine: null } }));
     const next = screen.getByRole('link', { name: /Up next · Qualifier/ });
-    expect(within(next).queryByText('You’re going')).toBeNull();
-    expect(within(next).queryByText('Reply needed')).toBeNull();
+    expect(within(next).queryByText('Accepted')).toBeNull();
+    expect(within(next).queryByText('To accept')).toBeNull();
   });
 
   it('item 22a: the preview week’s weekdays are their dates’ own (14 October 2026 is a Wednesday)', () => {

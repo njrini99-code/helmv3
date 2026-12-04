@@ -18,7 +18,7 @@ export interface ChCoachQueue {
   /** Pending requests to join the team; null when the read failed. */
   joinRequests: number | null;
   /** Players who haven't replied to this week's events that still take a reply, and on which events; null when it failed. */
-  replies: { missing: number; events: Array<{ id: string; date: string; missing: number }> } | null;
+  replies: { missing: number; events: Array<{ id: string; date: string; missing: number; /** HOME-10: the capsule names a lone event. */ title?: string }> } | null;
   /** Tasks past their due day that not everyone has done; null when it failed. */
   overdueTasks: number | null;
   /** Posts asking for an acknowledgement someone hasn't given; null when it failed. */
@@ -60,7 +60,7 @@ export async function loadCoachQueue(
     const wideEnd = addDays(ymd(now, 'UTC'), 8);
     const read = supabase
       .from('golf_events')
-      .select('id, start_time, end_time, all_day, status, cancelled_at, rsvp_deadline, requires_rsvp')
+      .select('id, title, start_time, end_time, all_day, status, cancelled_at, rsvp_deadline, requires_rsvp')
       .eq('team_id', teamId)
       .neq('event_type', CLASS_EVENT_TYPE)
       .eq('requires_rsvp', true)
@@ -88,7 +88,7 @@ export async function loadCoachQueue(
       events: queue.events.map((q) => {
         const e = byId.get(q.eventId)!;
         const span = eventDaySpan(e, tz);
-        return { id: q.eventId, date: span ? calendarDate(span.first) : ymd(new Date(e.start_time), tz), missing: q.missing };
+        return { id: q.eventId, date: span ? calendarDate(span.first) : ymd(new Date(e.start_time), tz), missing: q.missing, title: e.title };
       }),
     };
   })();

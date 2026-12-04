@@ -6395,3 +6395,267 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   color: var(--ch-feature-ink-2);
   cursor: default;
 }
+
+/* HOME-2 (owner pick B, 3 Dec 2026, kept light the same day): the coach's Up next says how many haven't accepted, in
+   words, with a Nudge (UpNextUnaccepted.tsx), under the card's rule. The card is the NA-7 box with a stretched title
+   link: the words sit under that link, so a tap on them still opens the event; only the Nudge is lifted over it. */
+.ch-hm-next__tf {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-3);
+  margin-top: var(--ch-space-2);
+  padding-top: var(--ch-space-3);
+  border-top: var(--ch-hairline-w) solid var(--ch-stage-rule);
+}
+.ch-hm-next__counts {
+  min-width: 0;
+  font: var(--ch-type-footnote);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: rgb(244 241 232 / 0.72);
+}
+.ch-hm-next__nudge {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(1.5 * var(--ch-space-1));
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 var(--ch-space-4);
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-on-dark-control-bg);
+  box-shadow: var(--ch-on-dark-control-shadow);
+  font: var(--ch-type-callout);
+  color: var(--ch-feature-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.ch-hm-next__nudge[data-ch-pressed] {
+  box-shadow: var(--ch-on-dark-control-press-shadow);
+}
+.ch-hm-next__nudge:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+
+/* HOME-3: Up next sits in a Swap (ui/Swap) so a card that moves on crossfades; the swap's frame keeps the card's gap
+   under a page notice, as the bare card had it. */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+  .ch-hm-hero > .ch-notice + .ch-swap {
+    margin-top: var(--ch-space-4);
+  }
+}
+
+/* HOME-10 (owner pick A, 3 Dec 2026): the replies capsule says how many events its replies are spread over, or the lone
+   event's name, as a quiet second part in words (it lived in a tooltip a finger never sees). A long name is cut short with
+   an ellipsis; the link's label says it whole. */
+.ch-h-queue__sub,
+.ch-hm-queue__sub {
+  min-width: 0;
+  overflow: hidden;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ch-text-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ch-hm-queue__sub {
+  max-width: 16ch;
+  margin-left: calc(1.5 * var(--ch-space-1));
+}
+
+/* HOME-8 (owner pick A, 3 Dec 2026): the coach's Latest rounds pages by its players' faces (CoachLatest.tsx). Each face
+   is a 44pt key on the sheet; the one showing wears a green ring, the others none, so no face reads as disabled. */
+.ch-ph-faces {
+  display: flex;
+  align-items: center;
+  margin: calc(-1.5 * var(--ch-space-1)) calc(-1 * var(--ch-space-2)) calc(-1.5 * var(--ch-space-1)) 0;
+}
+.ch-ph-faces__k {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ch-ph-faces__k.is-on .ch-avatar {
+  outline: 2px solid var(--ch-green-600);
+  outline-offset: 2px;
+}
+.ch-ph-faces__k:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: -2px;
+}
+/* The card's last line: how many more rounds this week than the card holds, and Team stats, which lists them. */
+.ch-ph-card__also {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ch-space-3);
+  margin: 0;
+  padding-top: var(--ch-space-2);
+  border-top: var(--ch-hairline-w) solid var(--ch-ledger-rule);
+  font: var(--ch-type-footnote);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ch-text-tertiary);
+}
+.ch-ph-card__also-a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: calc(-1.5 * var(--ch-space-1));
+  font-weight: 500;
+  color: var(--ch-green-600);
+  text-decoration: none;
+}
+.ch-ph-card__also-a:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+
+/* HOME-7 (owner pick B, 3 Dec 2026): a player the brief names is a link in the sentence, green and underlined, that opens
+   their peek (Brief.tsx). It keeps the sentence's type and line, so the brief is no taller; the tap target grows past the
+   word's own height without moving the text (::after), short of 44pt on a word in running text (the option's known cost). */
+.ch-hm-brief__who {
+  position: relative;
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ch-green-600);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ch-hm-brief__who::after {
+  position: absolute;
+  inset: calc(-2.5 * var(--ch-space-1)) calc(-1 * var(--ch-space-1));
+  content: '';
+}
+.ch-hm-brief__who:focus-visible {
+  border-radius: var(--ch-radius-xs);
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+.ch-h-herocard .ch-hm-brief__who {
+  color: inherit;
+}
+.ch-hm-briefpeek {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-3);
+}
+.ch-hm-briefpeek__helm {
+  align-self: flex-start;
+}
+
+/* HOME-6 (owner pick A, 3 Dec 2026): "From your coach" as a short list the player answers on Home (CoachAsks.tsx AskList),
+   in the row's own place and material (the flat well, its soft shadow): the label, up to three asks between hairlines,
+   each with its one action, and "See all in Team Hub" when there are more. */
+.ch-ph-asklist {
+  margin-top: var(--ch-space-3);
+  padding: 0 var(--ch-space-3);
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-well-bg-flat);
+  box-shadow: var(--ch-well-soft-shadow);
+  color: var(--ch-text-secondary);
+}
+.ch-root .ch-ph-asklist__k {
+  margin: 0;
+  padding-top: var(--ch-space-3);
+  font: var(--ch-type-footnote);
+  font-weight: 600;
+  color: var(--ch-text-primary);
+}
+.ch-ph-asklist__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ch-ph-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-2) var(--ch-space-3);
+  min-height: 56px;
+  padding: var(--ch-space-3) 0;
+}
+.ch-ph-ask + .ch-ph-ask {
+  border-top: var(--ch-hairline-w) solid var(--ch-ledger-rule);
+}
+.ch-ph-ask__tx {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: calc(var(--ch-space-1) / 2);
+  min-width: 0;
+}
+.ch-ph-ask__tx b {
+  font: var(--ch-type-callout);
+  font-weight: 600;
+  color: var(--ch-text-primary);
+  overflow-wrap: anywhere;
+}
+.ch-ph-ask__tx span {
+  font: var(--ch-type-footnote);
+  font-weight: 400;
+  color: var(--ch-text-tertiary);
+  overflow-wrap: anywhere;
+}
+.ch-ph-ask__go {
+  flex: none;
+}
+/* An event takes NA-7's Accept key (drawn for the green card) at the row's end, as Got it and Open sit, in the well's
+   light material (the green fill a primary key wears on a light surface). */
+.ch-ph-ask__accept {
+  flex: none;
+}
+.ch-ph-ask__accept .ch-hm-accept__row {
+  margin-top: 0;
+}
+.ch-ph-ask__accept .ch-hm-accept {
+  padding: 0 var(--ch-space-4);
+  background: var(--ch-green-fill-700);
+  box-shadow: var(--ch-drop-green-1);
+  color: var(--ch-on-fill-100);
+}
+.ch-ph-ask__accept .ch-hm-accept.is-done {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ch-green-600);
+}
+.ch-ph-asklist__all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  border-top: var(--ch-hairline-w) solid var(--ch-ledger-rule);
+  font: var(--ch-type-footnote);
+  color: var(--ch-green-600);
+  text-decoration: none;
+}
+.ch-ph-asklist__all:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+@media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) {
+  .ch-ph-asklist {
+    max-width: 560px;
+  }
+}

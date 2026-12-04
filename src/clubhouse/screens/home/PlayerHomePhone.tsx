@@ -18,8 +18,11 @@ import { useNow } from '../../lib/use-now';
 import { usePhoneHero } from '../../shell/phone-chrome';
 import { rebuiltHref } from '../../shell/nav';
 import { CoachAsks } from './CoachAsks';
+import { asksToAccept } from './UpNextAccept';
 import { Countdown } from './Countdown';
-import { countdownTo } from './event-links';
+import { countdownTo, liveNext } from './event-links';
+import { useHomeNextEnded } from './use-day-rollover';
+import { Swap } from '../../ui/Swap';
 import { Today, UpNext, WeekStrip } from './HomePhone';
 import { NextBeyond } from './NextBeyond';
 import { SinceYouLooked } from './DayCard';
@@ -29,8 +32,7 @@ import { TeammatesLiveCard } from './TeammatesLiveCard';
 import { PlayerGame } from './PlayerGame';
 import { messageCoachHref, MY_STATS, postRoundHref, roundHref } from './player-links';
 import { GirViz, PuttsViz, SgViz } from './RoundViz';
-import { noCardNote, pageIndex, pageStep } from './latest-round-model';
-import { Swap } from '../../ui/Swap';
+import { noCardNote, pageIndex, pageStep, roundSaid } from './latest-round-model';
 import { carryTo } from '../../lib/carry';
 import { carriedLatestRound } from './latest-carry';
 
@@ -50,7 +52,10 @@ export function PlayerHomePhone({ data, now: frozen, live, playerId }: { data: C
   const now = useMemo(() => (frozen ? new Date(frozen) : ticking), [frozen, ticking]);
   // Nothing on this week: no event, and no day on the road (F-0001).
   const nothingAhead = !data.week.error && !data.next && data.week.days.every((d) => d.eventCount === 0 && !d.trip);
-  const until = data.next ? countdownTo(data.next) : null;
+  // HOME-3: once the event in Up next ends, the card moves on to the next timed one today; with none, the page asks once.
+  const { e: next, ask } = liveNext(data.next, data.today, now);
+  useHomeNextEnded(ask ? (next?.id ?? null) : null, frozen !== undefined);
+  const until = next ? countdownTo(next) : null;
   const post = postRoundHref();
   // Two or more failed reads are told once under the greeting, with one Try again; each part keeps its title (CH-1209).
   const failed = [...playerFailedParts(data), ...phoneFailedParts(data)];
@@ -67,11 +72,14 @@ export function PlayerHomePhone({ data, now: frozen, live, playerId }: { data: C
           {data.week.error ? (
             // On the sheet, not in the green card: inside it the notice took the card's ivory ink and its words vanished.
             <RefreshNotice code="CH-2201" title="This week’s schedule didn’t load" body="Your events are safe. Try again." covered={covered} />
-          ) : data.next ? (
-            <UpNext e={data.next} now={now} kicker="Up next">
-              {/* A trip counts down to when it leaves (F-0001); an all-day event has no time to count to. */}
-              {until && <Countdown to={until} frozen={frozen} lead={data.next.trip ? 'Leaves in' : undefined} />}
-            </UpNext>
+          ) : next ? (
+            // Keyed by the event, so a card that moves on (HOME-3) starts fresh (NA-7's reply state included) and crossfades.
+            <Swap swapKey={next.id}>
+              <UpNext key={next.id} e={next} now={now} kicker="Up next">
+                {/* A trip counts down to when it leaves (F-0001); an all-day event has no time to count to. */}
+                {until && <Countdown to={until} frozen={frozen} lead={next.trip ? 'Leaves in' : undefined} />}
+              </UpNext>
+            </Swap>
           ) : data.afterError ? (
             // Nothing left this week, and the trips or the later events didn't load: what's next is unknown (CH-2223).
             <RefreshNotice code="CH-2223" title="Up next didn’t load" body="Your events are safe. Try again." covered={covered} />
@@ -110,7 +118,8 @@ export function PlayerHomePhone({ data, now: frozen, live, playerId }: { data: C
             </Button>
           )}
         </div>
-        <CoachAsks asks={data.asks} error={!!data.asksError} covered={covered} />
+        {/* HOME-6: the asks themselves, answered here; the event Up next asks about is not listed twice (NA-7). */}
+        <CoachAsks asks={data.asks} error={!!data.asksError} covered={covered} upNext={next && asksToAccept(next) ? next.id : null} today={data.clock?.day ?? null} />
       </header>
 
       <div className="ch-hm-body">
@@ -191,6 +200,8 @@ const figureTone = (t: string) => (t === 'is-gain' ? 'gain' : t === 'is-loss' ? 
 /** Your latest round (board "Latest"): paged through the last three, the scorecard inline. */
 function Latest({ data, covered, nines }: { data: ChPlayerHome['latest']; covered: boolean; /** Rounds posted, none of 18 holes (CH-2317). */ nines: boolean }) {
   const [i, setI] = useState(0);
+  // HOME-9: what the one live region says after a page (empty until then, so the first paint says nothing).
+  const [said, setSaid] = useState('');
   // MO-15: which way the last page went, so the round slides in from the side tapped.
   const [dir, setDir] = useState<1 | -1>(1);
   // A re-read (pull to refresh, the day's rollover) can bring fewer rounds than the page held: the page stays in range.
@@ -199,7 +210,10 @@ function Latest({ data, covered, nines }: { data: ChPlayerHome['latest']; covere
   const go = (d: 1 | -1) => {
     haptic('select');
     setDir(d);
-    setI(pageStep(at, d, data.rounds.length));
+    const to = pageStep(at, d, data.rounds.length);
+    setI(to);
+    const next = data.rounds[to];
+    if (next) setSaid(roundSaid(next, to, data.rounds.length, false));
   };
   const [course, ...rest] = (r?.meta ?? '').split(' · ');
   const recap = r ? roundHref(r.id, 'player') : null;
@@ -220,7 +234,7 @@ function Latest({ data, covered, nines }: { data: ChPlayerHome['latest']; covere
             <button data-ctl="CTL-P002-066" type="button" aria-label="Previous round" onClick={() => go(-1)} data-ch-press="">
               <Icon icon={ChevronLeft} size={18} />
             </button>
-            <span className="ch-num" aria-live="polite">
+            <span className="ch-num">
               {at + 1} of {data.rounds.length}
             </span>
             <button data-ctl="CTL-P002-067" type="button" aria-label="Next round" onClick={() => go(1)} data-ch-press="">
@@ -228,6 +242,10 @@ function Latest({ data, covered, nines }: { data: ChPlayerHome['latest']; covere
             </button>
           </span>
         )}
+        {/* HOME-9: the pager's one live region says which round is showing, not only "2 of 3". */}
+        <span className="ch-sr-only" aria-live="polite">
+          {said}
+        </span>
       </div>
       {data.error ? (
         <RefreshNotice code="CH-2202" title="Recent rounds didn’t load" body="Posted rounds are safe. Try again." covered={covered} />
@@ -265,7 +283,7 @@ function Latest({ data, covered, nines }: { data: ChPlayerHome['latest']; covere
               </div>
             ) : (
               <p className="ch-hm-muted" data-ch-code={data.holesError ? 'CH-2203' : 'CH-2303'}>
-                {data.holesError ? 'Hole-by-hole scores didn’t load for this round. The total is right.' : noCardNote(r)}
+                {data.holesError ? 'Hole-by-hole scores didn’t load for this round. The total is right.' : noCardNote(r, recap ? 'Open recap' : null)}
               </p>
             )}
             {/* The round's three figures between hairlines (the Ledger's FigureRow), each drawn under its value. */}

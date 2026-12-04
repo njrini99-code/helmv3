@@ -1,5 +1,5 @@
 import { LazyMotion, domMax } from 'motion/react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -68,11 +68,13 @@ describe('paging the latest round (MO-15)', () => {
     const frame = container.querySelector('.ch-ph-card')!;
     expect(frame.firstElementChild?.classList.contains('ch-swap')).toBe(true);
     expect(frame.querySelector('.ch-swap .ch-ph-rd')).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Next round' }));
-    // The new round is the one on show; the counter changes in place, outside the swap.
+    // HOME-8: the pager is the players' faces; picking the second slides its round in.
+    const faces = within(screen.getByRole('group', { name: 'Choose a round' })).getAllByRole('button');
+    fireEvent.click(faces[1]!);
+    // The new round is the one on show; the faces change in place, outside the swap.
     expect(screen.getAllByText('Jonah Park').some((el) => !el.closest('[inert]'))).toBe(true);
-    expect(container.querySelector('.ch-ph-pg .ch-num')!.textContent).toBe('2 of 2');
-    expect(container.querySelector('.ch-ph-pg')!.closest('.ch-swap')).toBeNull();
+    expect(faces[1]!.getAttribute('aria-pressed')).toBe('true');
+    expect(faces[1]!.closest('.ch-swap')).toBeNull();
   });
 
   it('keeps the card’s layout: its parts stack on the card’s own gap, and the player card’s inset rules see through the swap', () => {

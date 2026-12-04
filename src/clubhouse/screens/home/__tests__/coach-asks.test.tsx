@@ -8,7 +8,7 @@ describe('From your coach', () => {
     const { container } = render(<CoachAsks asks={{ rsvps: 2, acks: 1, tasksDue: 4 } as never} />);
     const v = container.querySelector('.ch-ph-asks__v')!;
     const parts = [...v.querySelectorAll('.ch-ph-asks__p')].map((p) => p.textContent);
-    expect(parts).toEqual(['2 replies', '· 1 to acknowledge', '· 4 tasks due']);
+    expect(parts).toEqual(['2 to accept', '· 1 to acknowledge', '· 4 tasks due']);
     const loose = [...v.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent);
     expect(loose.every((t) => !t!.includes('·'))).toBe(true);
   });

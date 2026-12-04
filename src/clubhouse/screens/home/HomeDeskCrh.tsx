@@ -117,7 +117,7 @@ export function DeskTodayFirst() {
         kind="first-run"
         code="CH-2301"
         title="Nothing on the calendar today"
-        body="New events show here with who’s going."
+        body="New events show here with who’s accepted."
         action={
           <Button data-ctl="CTL-P002-028" size="sm" leftIcon={CalendarPlus} href="/golf/dashboard/calendar?new=1">
             New event

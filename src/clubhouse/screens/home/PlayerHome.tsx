@@ -30,7 +30,7 @@ import { PlayerGame } from './PlayerGame';
 import { NoRoundsYet, PlayerHomePhone } from './PlayerHomePhone';
 import { Week } from './Week';
 import { messageCoachHref, postRoundHref } from './player-links';
-import { useHomeDayRollover } from './use-day-rollover';
+import { HOME_STALE_AFTER_MS, useHomeDayRollover } from './use-day-rollover';
 import { ChangeMarksProvider } from '../../lib/use-change-marks';
 import { MarkBadge, markSub, useRowMark } from '../calendar/change-note';
 import { NoTeam } from '../../ui/NoTeam';
@@ -53,8 +53,9 @@ export function PlayerHome(props: { data: ChPlayerHome; /** Preview and tests: a
 
 function PlayerHomeBody({ data, now, live, playerId }: { data: ChPlayerHome; now?: string; live?: ChPlayerLive; playerId?: string }) {
   const phone = useChPhone();
-  // A page left open past the team's midnight reads itself again, so "today" is today (desktop and phone).
-  useHomeDayRollover(data.clock, now !== undefined);
+  // A page left open past the team's midnight reads itself again, so "today" is today (desktop and phone); so does one back
+  // in view after ten minutes or more out of it (HOME-4).
+  useHomeDayRollover(data.clock, now !== undefined, { staleAfterMs: HOME_STALE_AFTER_MS });
   const own =
     live && playerId ? (
       <SectionBoundary surface="home.live" label="Round in progress">
@@ -75,7 +76,7 @@ function PlayerHomeBody({ data, now, live, playerId }: { data: ChPlayerHome; now
     return (
       <main className="ch-h-main ch-h-main--desk ch-h-main--dash" data-canopy="">
         <DeskHead data={data} post={post} />
-        <CoachAsks asks={data.asks} error={!!data.asksError} covered={covered} />
+        <CoachAsks asks={data.asks} error={!!data.asksError} covered={covered} today={data.clock?.day ?? null} />
         <PageRefreshNotice parts={failed} />
         {own}
         {/* Two columns on a desk (owner, 19 Nov 2026; premium plan §3.2), the coach's grid (lay-01): the week and today on
@@ -99,7 +100,7 @@ function PlayerHomeBody({ data, now, live, playerId }: { data: ChPlayerHome; now
   return (
     <main className="ch-h-main ch-h-main--desk ch-h-main--dash" data-canopy="">
       <DeskHead data={data} post={post} />
-      <CoachAsks asks={data.asks} error={!!data.asksError} covered={covered} />
+      <CoachAsks asks={data.asks} error={!!data.asksError} covered={covered} today={data.clock?.day ?? null} />
       <PageRefreshNotice parts={failed} />
       {own}
       {/* Two columns on a desk (owner, 19 Nov 2026; premium plan §3.2), the coach's grid (lay-01): the week and today on
