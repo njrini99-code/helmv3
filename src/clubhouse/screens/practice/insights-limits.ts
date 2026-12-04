@@ -1,5 +1,6 @@
 import type { ChHoursWeek, ChInsightsLimits } from '../../data/practice-insights-shape';
 import { addDays, dayWords, hoursWords } from '../../data/practice-insights-shape';
+import { pluralWord } from '../../lib/plural';
 import { fmtHours, HOURS_DIVISIONS, limitsFor, weekdayName, type ChHoursLimits, type ChHoursSegment } from '../calendar/hours/rules';
 
 /**
@@ -33,7 +34,7 @@ const SEGMENT_WORDS: Record<ChHoursSegment, string> = {
   outside: 'outside the playing season',
 };
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
-const daysOffWords = (n: number) => `${COUNT[n] ?? n} ${n === 1 ? 'day' : 'days'} off`;
+const daysOffWords = (n: number) => `${COUNT[n] ?? n} ${pluralWord(n, 'day')} off`;
 const divisionLabel = (l: ChHoursLimits) => HOURS_DIVISIONS.find((d) => d.value === l.division)?.label ?? 'Your limits';
 
 function listWords(parts: string[]): string {
@@ -44,8 +45,8 @@ function listWords(parts: string[]): string {
 /** The rule a week is read against, in one line with its bylaws. */
 export function ruleLine(l: ChHoursLimits): string {
   const parts: string[] = [];
-  if (l.day != null) parts.push(`${fmtHours(l.day)} ${l.day === 1 ? 'hour' : 'hours'} a day`);
-  if (l.week != null) parts.push(`${fmtHours(l.week)} ${l.week === 1 ? 'hour' : 'hours'} a week`);
+  if (l.day != null) parts.push(`${fmtHours(l.day)} ${pluralWord(l.day, 'hour')} a day`);
+  if (l.week != null) parts.push(`${fmtHours(l.week)} ${pluralWord(l.week, 'hour')} a week`);
   if (l.daysOff > 0) parts.push(daysOffWords(l.daysOff));
   const what = parts.length ? listWords(parts) : 'no hour limits';
   const bylaws = [...new Set([l.bylaws.day, l.bylaws.week, l.bylaws.dayOff].filter((b): b is string => !!b))];
