@@ -270,6 +270,19 @@ describe('30193 ROS-6 · an old injury asks whether it still holds', () => {
     expect(set).toHaveBeenLastCalledWith(ava, 'available');
   });
 
+  it('the desk’s panel asks too, beside the table', async () => {
+    show(OUT, false);
+    const who = within(screen.getByRole('table', { name: 'Roster' })).getByText('Ava Lindqvist').closest('button')!;
+    await act(async () => {
+      fireEvent.click(who);
+    });
+    const ask = await screen.findByRole('group', { name: 'Is Ava still injured?' });
+    await act(async () => {
+      fireEvent.click(within(ask).getByRole('button', { name: 'Still injured' }));
+    });
+    expect(setPlayerAvailability).toHaveBeenCalledWith({ playerId: 'ava', availability: 'injured' });
+  });
+
   it('a recent injury is not asked about', () => {
     const ava = { ...OUT.players.find((x) => x.id === 'ava')!, availabilityUpdated: ago(3) };
     render(<AvailabilityPanel p={ava} control={{ set: vi.fn(), pending: false }} tz="America/New_York" />);

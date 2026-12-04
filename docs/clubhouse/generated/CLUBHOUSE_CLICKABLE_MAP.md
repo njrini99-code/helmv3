@@ -327,12 +327,12 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/roster/RosterPeek.tsx`
 
-- CTL-P003-026 150 `Button` "Message" (button, href)
-- CTL-P003-027 155 `Button` "Schedule 1:1" (button, href)
-- CTL-P003-028 184 `Button` "Open full profile" (button, href)
-- CTL-P003-029 218 `Link` "View insights" (link, href)
-- CTL-P003-054 400 `Button` "Still injured" (button, onClick)
-- CTL-P003-055 403 `Button` "{firstName}’s available" (button, onClick)
+- CTL-P003-026 152 `Button` "Message" (button, href)
+- CTL-P003-027 157 `Button` "Schedule 1:1" (button, href)
+- CTL-P003-028 189 `Button` "Open full profile" (button, href)
+- CTL-P003-029 223 `Link` "View insights" (link, href)
+- CTL-P003-054 433 `Button` "Still injured" (button, onClick)
+- CTL-P003-055 436 `Button` "{firstName}’s available" (button, onClick)
 
 ### `src/clubhouse/screens/roster/RosterPhoneCrh.tsx`
 

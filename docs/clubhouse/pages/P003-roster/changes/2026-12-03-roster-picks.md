@@ -23,8 +23,8 @@ Held items:     ROS-3 (contact details) deferred by the owner pending a security
 - ROS-4: a new team's roster with a code leads with it: Share invite link (or Copy invite link), Copy code, three
   steps, Email players instead. Phone and desk. `useInviteShare` is shared with Invite players.
 - ROS-5: a join request reads "Freshman · Handicap 4.2" and "Asked 2 days ago"; one request is decided on the row.
-- ROS-6: an injury marked `STALE_INJURY_DAYS` (21) days ago or more asks "Is <first> still injured?" in the
-  profile's Availability, and its since date turns amber.
+- ROS-6: an injury marked `STALE_INJURY_DAYS` (21) days ago or more asks "Is <first> still injured?" in the phone
+  profile's Availability and at the top of the desk's player panel (`StaleInjuryAsk`), and its since date turns amber.
 - ROS-7: the phone says "Updated 4:52 PM" under the team; the shell's pull to refresh is held off while a roster
   write is in flight (`data-ch-pull-hold`).
 - ROS-8: the desk's second column is Availability (a dash, Injured, Away, Inactive, with since when); the filter

@@ -2614,7 +2614,7 @@
     "category": 1,
     "item": 93,
     "name": "AN_OLD_INJURY_ASKS_WHETHER_IT_STILL_HOLDS",
-    "meaning": "ROS-6: an injury marked STALE_INJURY_DAYS (21) calendar days ago or more, on the team's clock, asks in the profile's Availability section 'Is <first> still injured?' with 'Marked injured N days ago.', and two keys: Still injured (writes Injured again, which moves its date) and '<first>’s available'. Its since date on the Out row and in the desk's column turns amber. Away is never asked about.",
+    "meaning": "ROS-6: an injury marked STALE_INJURY_DAYS (21) calendar days ago or more, on the team's clock, asks in the phone profile's Availability section and at the top of the desk's player panel 'Is <first> still injured?' with 'Marked injured N days ago.', and two keys: Still injured (writes Injured again, which moves its date) and '<first>’s available'. Its since date on the Out row and in the desk's column turns amber. Away is never asked about.",
     "status": "implemented",
     "where": "src/clubhouse/screens/roster/RosterPeek.tsx#AvailabilityPanel; src/clubhouse/screens/roster/format.ts#isStaleInjury",
     "tests": [
