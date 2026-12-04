@@ -3962,7 +3962,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
 
 /* ROS-7: when the roster was read, under the team's name. Quiet: it answers "is this current", nothing more. */
 [data-ch-crh='on'] .ch-rsx-updated {
-  margin: 2px 0 0;
+  margin: calc(var(--ch-space-1) / 2) 0 0;
   font: var(--ch-type-footnote);
   color: var(--ch-crh-ink2);
 }
@@ -3980,11 +3980,11 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
   background: var(--ch-card-bg);
 }
 [data-ch-crh='on'] .ch-rsx-swipe .ch-swipe__act {
-  font: var(--ch-type-13-strong);
+  font: var(--ch-type-caption);
 }
 /* What a row does besides a tap, said once under the lists. */
 [data-ch-crh='on'] .ch-rsx-hint {
-  margin: 12px 16px 0;
+  margin: var(--ch-space-3) var(--ch-space-4) 0;
   font: var(--ch-type-footnote);
   color: var(--ch-crh-ink2);
   text-align: center;
@@ -3997,7 +3997,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: var(--ch-space-1) var(--ch-space-2);
 }
 [data-ch-crh='on'] .ch-rsx-inj.is-away {
   background: color-mix(in srgb, var(--ch-crh-ink2) 12%, transparent);
@@ -4008,7 +4008,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
   color: var(--ch-crh-ink2);
 }
 [data-ch-crh='on'] .ch-rsx-since.is-stale {
-  font: var(--ch-type-13-strong);
+  font: var(--ch-type-footnote);
   color: var(--ch-warn-ink);
 }
 
@@ -4022,7 +4022,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
 [data-ch-crh='on'] .ch-rsx-rq__keys {
   display: flex;
   flex: none;
-  gap: 8px;
+  gap: var(--ch-space-2);
   margin-left: auto;
 }
 [data-ch-crh='on'] .ch-rsx-req.is-one {
@@ -4033,39 +4033,38 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
   position: relative;
   flex: none;
   height: 36px;
-  padding: 0 12px;
+  padding: 0 var(--ch-space-3);
 }
 
 /* ROS-4: a new team's first run. The code leads, large and tabular; the two keys; the three steps; Email players instead. */
 [data-ch-crh='on'] .ch-rsx-first {
   display: grid;
-  gap: 16px;
-  padding: 4px 16px 16px;
+  gap: var(--ch-space-4);
+  padding: var(--ch-space-1) var(--ch-space-4) var(--ch-space-4);
 }
 [data-ch-crh='on'] .ch-rsx-first__code {
   display: grid;
   justify-items: center;
-  gap: 4px;
+  gap: var(--ch-space-1);
   margin: 0;
-  padding-top: 12px;
+  padding-top: var(--ch-space-3);
 }
 [data-ch-crh='on'] .ch-rsx-first__code span {
   font: var(--ch-type-footnote);
   color: var(--ch-crh-ink2);
 }
 [data-ch-crh='on'] .ch-rsx-first__code b {
-  font: var(--ch-type-34-strong);
-  letter-spacing: 0.08em;
+  font: var(--ch-type-display-xl);
+  letter-spacing: var(--ch-track-34);
   color: var(--ch-text-primary);
-  font-variant-numeric: tabular-nums;
 }
 [data-ch-crh='on'] .ch-rsx-first__keys {
   display: grid;
-  gap: 8px;
+  gap: var(--ch-space-2);
 }
 [data-ch-crh='on'] .ch-rsx-first__steps {
   display: grid;
-  gap: 12px;
+  gap: var(--ch-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -4074,8 +4073,8 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
 [data-ch-crh='on'] .ch-rsx-first__steps li {
   display: grid;
   grid-template-columns: 24px 1fr;
-  column-gap: 12px;
-  row-gap: 2px;
+  column-gap: var(--ch-space-3);
+  row-gap: calc(var(--ch-space-1) / 2);
   counter-increment: ch-rsx-step;
 }
 [data-ch-crh='on'] .ch-rsx-first__steps li::before {
@@ -4087,11 +4086,12 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
   border-radius: 50%;
   background: var(--ch-accent-tint);
   color: var(--ch-accent-ink);
-  font: var(--ch-type-13-strong);
+  font: var(--ch-type-caption);
   content: counter(ch-rsx-step);
 }
 [data-ch-crh='on'] .ch-rsx-first__steps b {
-  font: var(--ch-type-15-medium);
+  font: var(--ch-type-callout);
+  letter-spacing: var(--ch-track-15);
   color: var(--ch-text-primary);
 }
 [data-ch-crh='on'] .ch-rsx-first__steps span {
@@ -4105,14 +4105,15 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
 /* ROS-6: the profile asks whether an old injury still holds, in amber (a warning, not an error), above the control. */
 .ch-rs-avail__ask {
   display: grid;
-  gap: 8px;
-  margin: 4px 0 12px;
-  padding: 12px;
+  gap: var(--ch-space-2);
+  margin: var(--ch-space-1) 0 var(--ch-space-3);
+  padding: var(--ch-space-3);
   border-radius: var(--ch-radius-md);
   background: var(--ch-warn-bg);
 }
 .ch-rs-avail__ask b {
-  font: var(--ch-type-15-strong);
+  font: var(--ch-type-callout);
+  letter-spacing: var(--ch-track-15);
   color: var(--ch-warn-ink);
 }
 .ch-rs-avail__ask p {
@@ -4123,7 +4124,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
 .ch-rs-avail__keys {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--ch-space-2);
 }
 .ch-rs-avail__keys .ch-btn {
   flex: 1 1 0;
@@ -4138,19 +4139,19 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
 .ch-rs-availc {
   display: grid;
   justify-items: start;
-  gap: 2px;
+  gap: calc(var(--ch-space-1) / 2);
   min-width: 0;
 }
 .ch-rs-availc.is-none {
   color: var(--ch-text-tertiary);
 }
 .ch-rs-availc small {
-  font: var(--ch-type-12);
+  font: var(--ch-type-caption);
   color: var(--ch-crh-ink2);
   white-space: nowrap;
 }
 .ch-rs-availc small.is-stale {
-  font: var(--ch-type-12-strong);
+  font: var(--ch-type-caption);
   color: var(--ch-warn-ink);
 }
 @media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) {

@@ -8264,6 +8264,7 @@
       "file": "src/clubhouse/screens/qualifiers/RankChip.tsx",
       "group": "screens",
       "exports": [
+        "CrossWash",
         "RankChip"
       ],
       "styles": [
@@ -8817,7 +8818,8 @@
         "CoachNote",
         "HelmPanel",
         "NOTE_MAX",
-        "RosterPeek"
+        "RosterPeek",
+        "StaleInjuryAsk"
       ],
       "styles": [
         "src/clubhouse/styles/base.css",
@@ -8847,6 +8849,7 @@
       "file": "src/clubhouse/screens/roster/RosterPhoneCrh.tsx",
       "group": "screens",
       "exports": [
+        "FirstRunCard",
         "FormStubs",
         "RequestsRow",
         "RequestsSheetCrh",
@@ -8995,6 +8998,7 @@
         "src/clubhouse/styles/messages-details.css",
         "src/clubhouse/styles/messages-inbox.css",
         "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/qualifiers.css",
         "src/clubhouse/styles/roster.css",
         "src/clubhouse/styles/shell.css",
@@ -9011,6 +9015,7 @@
       "file": "src/clubhouse/screens/roster/TeamRosterPhoneCrh.tsx",
       "group": "screens",
       "exports": [
+        "TEAMMATES_ARRIVE",
         "TeamRosterPhoneCrh"
       ],
       "styles": [
@@ -9603,6 +9608,7 @@
       "exports": [
         "POSTED_INK_DELAY_MS",
         "POSTED_OPEN_MS",
+        "REVIEW_STUCK_MS",
         "RecoveryHost",
         "RoundRuntime",
         "SUBMIT_SLOW_MS"
@@ -9667,6 +9673,7 @@
         "TYPE_LABEL",
         "TeeSwatch",
         "TypePill",
+        "UNF_ARRIVE_DELAY_MS",
         "UnfinishedCard"
       ],
       "styles": [
@@ -10139,6 +10146,7 @@
       "styles": [
         "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/rounds-track.css",
+        "src/clubhouse/styles/rounds.css",
         "src/clubhouse/styles/ui.css"
       ],
       "examples": [],
@@ -13974,6 +13982,7 @@
         "src/clubhouse/styles/base.css",
         "src/clubhouse/styles/calendar.css",
         "src/clubhouse/styles/class-awareness.css",
+        "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/goals.css",
         "src/clubhouse/styles/home.css",
         "src/clubhouse/styles/hub.css",
@@ -15030,7 +15039,9 @@
       ],
       "styles": [
         "src/clubhouse/styles/controls.css",
-        "src/clubhouse/styles/messages-inbox.css"
+        "src/clubhouse/styles/messages-inbox.css",
+        "src/clubhouse/styles/roster.css",
+        "src/clubhouse/styles/shell.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -22662,6 +22673,7 @@
         "ch-qf-card",
         "ch-qf-card__h",
         "ch-qf-col",
+        "ch-qf-crosswash",
         "ch-qf-cta",
         "ch-qf-dash",
         "ch-qf-dots",
@@ -23423,12 +23435,17 @@
         "ch-rs-attn__c",
         "ch-rs-attn__l",
         "ch-rs-attn__n",
+        "ch-rs-avail__ask",
         "ch-rs-avail__cap",
+        "ch-rs-avail__keys",
         "ch-rs-avail__note",
         "ch-rs-avail__seg",
+        "ch-rs-availc",
         "ch-rs-bar",
         "ch-rs-bar__r",
         "ch-rs-body",
+        "ch-rs-coach__msg",
+        "ch-rs-coaches",
         "ch-rs-em",
         "ch-rs-em__box",
         "ch-rs-em__chip",
@@ -23549,6 +23566,7 @@
         "ch-rs-who__m",
         "ch-rs-ychip",
         "ch-rsd",
+        "ch-rsd-first",
         "ch-rsd-reqs",
         "ch-rsm",
         "ch-rsm-about",
@@ -23610,16 +23628,23 @@
         "ch-rsx-facts",
         "ch-rsx-figs",
         "ch-rsx-figs__f",
+        "ch-rsx-first",
+        "ch-rsx-first__code",
+        "ch-rsx-first__keys",
+        "ch-rsx-first__steps",
         "ch-rsx-grow",
         "ch-rsx-head",
         "ch-rsx-head__btns",
+        "ch-rsx-hint",
         "ch-rsx-inj",
         "ch-rsx-link",
         "ch-rsx-lists",
         "ch-rsx-meta",
         "ch-rsx-none",
+        "ch-rsx-out",
         "ch-rsx-panel",
         "ch-rsx-prof",
+        "ch-rsx-prow",
         "ch-rsx-prow__in",
         "ch-rsx-req",
         "ch-rsx-req__coins",
@@ -23630,12 +23655,19 @@
         "ch-rsx-row__b",
         "ch-rsx-row__v",
         "ch-rsx-rq",
+        "ch-rsx-rq__b",
+        "ch-rsx-rq__keys",
         "ch-rsx-screen",
         "ch-rsx-sec",
+        "ch-rsx-since",
         "ch-rsx-sort",
+        "ch-rsx-swipe",
+        "ch-rsx-updated",
         "ch-rsx-well",
         "ch-seg__b",
-        "ch-skel"
+        "ch-skel",
+        "ch-swipe__act",
+        "ch-swipe__c"
       ],
       "tokens": [
         {
@@ -24070,10 +24102,12 @@
         "ch-rt-slot",
         "ch-rt-strip",
         "ch-rt-strip__h",
+        "ch-rt-strip__plate",
         "ch-rt-strip__tot",
         "ch-rt-sub",
         "ch-rt-subm",
         "ch-rt-subm__bad",
+        "ch-rt-subm__fig",
         "ch-rt-subm__ink",
         "ch-rt-subm__m",
         "ch-rt-subm__ok",
@@ -24125,6 +24159,16 @@
           "name": "--ch-rm-animation",
           "value": "var(--ch-dur-base)",
           "scope": ".ch-rt-slot[data-turn] .ch-rt-face:not([inert])::after"
+        },
+        {
+          "name": "--ch-arrive-t",
+          "value": "scale(0.84)",
+          "scope": "@media (prefers-reduced-motion: no-preference) → .ch-rt-subm__ok[data-draw]"
+        },
+        {
+          "name": "--ch-arrive-t",
+          "value": "translateY(4px)",
+          "scope": "@media (prefers-reduced-motion: no-preference) → .ch-rt-subm__fig"
         },
         {
           "name": "--ch-rtcv-peek",
@@ -24333,11 +24377,13 @@
         "ch-rd-tools",
         "ch-rd-unf",
         "ch-rd-unf__acts",
+        "ch-rd-unf__body",
         "ch-rd-unf__c",
         "ch-rd-unf__cta",
         "ch-rd-unf__discard",
         "ch-rd-unf__f",
         "ch-rd-unf__k",
+        "ch-rd-unf__layer",
         "ch-rd-unf__m",
         "ch-rd-unf__t",
         "ch-rd-unf__top",
@@ -27804,6 +27850,16 @@
         {
           "name": "--ch-ring-drop",
           "value": "var(--ch-ring-accent-strong)",
+          "scope": "[data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-ring-hero-mint-inset",
+          "value": "inset 0 0 0 2px var(--ch-hero-mint)",
+          "scope": "[data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-ring-hero-mint",
+          "value": "0 0 0 2px var(--ch-hero-mint)",
           "scope": "[data-ui='clubhouse']"
         },
         {
