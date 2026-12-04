@@ -66,4 +66,3 @@ The same pass adds, without changing the board's layout: the reply leading the s
 coach's rows (CAL-6), grouped Responses with Nudge (CAL-7), the time column's overnight and AM/PM lines (CAL-10), the
 device's own time when it is in another zone (CAL-11), a reply landing on its row (CAL-12) and the on-deck card with
 Take attendance (CAL-5). `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-cal-*.md` has each.
-
