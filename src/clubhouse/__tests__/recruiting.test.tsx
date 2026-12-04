@@ -746,7 +746,8 @@ describe('Recruiting · desktop', () => {
     await askDelete(user, 'Mason Reilly');
     await user.click(within(dlg()).getByRole('button', { name: 'Delete prospect' }));
     expect(code('CH-14406')?.textContent).toBe('Deleting…');
-    expect((within(dlg()).getByRole('button', { name: 'Deleting…' }) as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((within(dlg()).getByRole('button', { name: 'Deleting…' }) as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
     await act(async () => slow.resolve({ success: true }));
     await waitFor(() => expect(rowNames()).toHaveLength(7));
     expect(w.remove).toHaveBeenCalledTimes(1);
@@ -858,7 +859,8 @@ describe('Recruiting · desktop', () => {
     await user.type(within(dlg()).getByRole('textbox', { name: 'Hometown' }), 'Wilmington');
     await user.click(within(dlg()).getByRole('button', { name: 'Add' }));
     expect(code('CH-14403')?.textContent).toBe('Saving…');
-    expect((within(dlg()).getByRole('button', { name: 'Saving…' }) as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((within(dlg()).getByRole('button', { name: 'Saving…' }) as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
     await act(async () => answer.resolve({ success: false, error: 'Failed to add recruit' }));
     await expectCode('CH-14001', /Couldn’t add Ellie.*Failed to add recruit\./);
     expect((within(dlg()).getByRole('textbox', { name: 'First name' }) as HTMLInputElement).value).toBe('Ellie');

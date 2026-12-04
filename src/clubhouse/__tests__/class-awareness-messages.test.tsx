@@ -24,6 +24,7 @@ import { ThreadClassSection } from '../screens/messages/ThreadClassSection';
 import { Composer, type ChMessagesApi } from '../screens/messages/MessagesView';
 import { ToastProvider } from '../ui/Toast';
 import type { ChConv, ChPerson } from '../screens/messages/model';
+import { CH_PEEK_HOLD_MS } from '../lib/gesture-rules';
 
 const z = (hhmm: string) => `2026-10-26T${hhmm}:00.000Z`;
 const at = (hhmm: string) => Date.parse(z(hhmm));
@@ -177,13 +178,13 @@ describe('SendCluster', () => {
       expect(hapticSpy).not.toHaveBeenCalledWith('press');
     });
 
-    it('a 450 ms hold opens the menu with the press tick, and the click it ends in never sends', async () => {
+    it('a 450 ms hold (CH_PEEK_HOLD_MS) opens the menu with the press tick, and the click it ends in never sends', async () => {
       vi.useFakeTimers();
       layout.phone = true;
       const { onSend } = view({ phone: true });
       const send = screen.getByRole('button', { name: 'Send' });
       press(send);
-      await act(async () => { vi.advanceTimersByTime(449); });
+      await act(async () => { vi.advanceTimersByTime(CH_PEEK_HOLD_MS - 1); });
       expect(screen.queryByRole('menu')).toBeNull();
       await act(async () => { vi.advanceTimersByTime(2); });
       expect(hapticSpy).toHaveBeenCalledWith('press');
@@ -212,7 +213,7 @@ describe('SendCluster', () => {
       layout.phone = true;
       const { onSend } = view({ phone: true });
       press(screen.getByRole('button', { name: 'Send' }));
-      await act(async () => { vi.advanceTimersByTime(460); });
+      await act(async () => { vi.advanceTimersByTime(CH_PEEK_HOLD_MS + 10); });
       const item = screen.getByRole('menuitem', { name: /Notify anyway/ });
       expect(item.textContent).toContain('skips the class hold');
       expect(item.textContent).not.toContain('Cmd Shift');

@@ -36,6 +36,10 @@ const OUT = { duration: CH_DUR.quick, ease: [...CH_EASE_OUT] as [number, number,
  * 180 ms on ease-out, transform and opacity only, and only for a change after mount: a page that opens offline shows
  * it in place. Under Reduce Motion it fades over the quick beat; with Animations off it
  * is there at once. No haptic marks a network drop (the haptic map: nothing on a network drop).
+ *
+ * What VoiceOver hears comes from one status line that is on the page from the start and is filled as the connection
+ * drops: a live region mounted with its words already in it is often not read at all (MDN, ARIA live regions). The drawn
+ * banner is hidden from assistive tech so the words are said once (audit 2026-12-03, L1-L2).
  */
 export function OfflineBanner() {
   const [offline, setOffline] = useState(false);
@@ -72,26 +76,33 @@ export function OfflineBanner() {
       window.removeEventListener('offline', change);
     };
   }, []);
+  const shown = offline && !immersive;
+  const words = 'You’re offline. You can keep reading and keep scoring a round; other changes need a connection.';
   return (
-    <div className="ch-offline-anchor">
-      <AnimatePresence initial={false}>
-        {offline && !immersive && (
-          <m.div
-            className="ch-offline"
-            role="status"
-            data-ch-code="CH-1901"
-            initial={!changed ? false : reduced ? { opacity: 0 } : { opacity: 1, transform: 'translateY(-100%)' }}
-            animate={{ opacity: 1, transform: 'translateY(0%)', transition: reduced ? chFade(mode) : IN }}
-            exit={reduced ? { opacity: 0, transition: chFade(mode) } : { opacity: 0, transform: 'translateY(-100%)', transition: OUT }}
-          >
-            <Icon icon={WifiOff} size={15} />
-            <span>
-              You’re offline. You can keep reading and keep scoring a round; other changes need a connection.
-              {pending && <span data-ch-offline-pending=""> {pending}</span>}
-            </span>
-          </m.div>
-        )}
-      </AnimatePresence>
-    </div>
+    <>
+      <p className="ch-sr-only" role="status">
+        {shown ? (pending ? `${words} ${pending}` : words) : ''}
+      </p>
+      <div className="ch-offline-anchor">
+        <AnimatePresence initial={false}>
+          {shown && (
+            <m.div
+              className="ch-offline"
+              aria-hidden="true"
+              data-ch-code="CH-1901"
+              initial={!changed ? false : reduced ? { opacity: 0 } : { opacity: 1, transform: 'translateY(-100%)' }}
+              animate={{ opacity: 1, transform: 'translateY(0%)', transition: reduced ? chFade(mode) : IN }}
+              exit={reduced ? { opacity: 0, transition: chFade(mode) } : { opacity: 0, transform: 'translateY(-100%)', transition: OUT }}
+            >
+              <Icon icon={WifiOff} size={15} />
+              <span>
+                {words}
+                {pending && <span data-ch-offline-pending=""> {pending}</span>}
+              </span>
+            </m.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
   );
 }

@@ -101,7 +101,8 @@ describe('My stats failed', () => {
     fireEvent.click(retry);
     fireEvent.click(retry);
     expect(router.refresh).toHaveBeenCalledTimes(1);
-    expect(retry).toHaveProperty('disabled', true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
   });
 });
 

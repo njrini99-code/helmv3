@@ -1524,7 +1524,8 @@ describe('Classes, delete all', () => {
     await user.click(deleteAll());
     await confirm(user);
     await waitFor(() => expect(within(question()).getByRole('button', { name: 'Deleting…' })).toBeTruthy());
-    expect((within(question()).getByRole('button', { name: 'Deleting…' }) as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((within(question()).getByRole('button', { name: 'Deleting…' }) as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
     expect((within(question()).getByRole('button', { name: 'Keep them' }) as HTMLButtonElement).disabled).toBe(true);
     expect((more() as HTMLButtonElement).disabled).toBe(true);
     // Esc and the Close button leave it open: closing would hide a delete that is still going.
