@@ -2567,6 +2567,74 @@
     ]
   },
   {
+    "id": 30190,
+    "page": "P003",
+    "category": 1,
+    "item": 90,
+    "name": "CAN_PLAY_LEADS_THE_PHONE_ROSTER",
+    "meaning": "ROS-1 (owner pick, 2026-12-03): the phone roster's first list is Can play (active players who are available), then Out (active players injured or away, together, each with its word and since when), then Inactive. Injured and away players stay active: the leaders, the top five and the team average count them. The team card counts who can play first and then each reason: '5 can play · 1 injured · 1 away · 2 waiting' (it used to count injured and never away, and an away player sat in Active).",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/roster/RosterPhoneCrh.tsx#RosterPhoneCrh; src/clubhouse/screens/roster/RosterTeamCard.tsx#RosterTeamCard; src/clubhouse/screens/roster/format.ts#teamCardFigures",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx",
+      "src/clubhouse/screens/roster/__tests__/roster-crh.test.tsx"
+    ]
+  },
+  {
+    "id": 30191,
+    "page": "P003",
+    "category": 1,
+    "item": 91,
+    "name": "A_ROW_SWIPES_TO_MESSAGE_OR_AVAILABILITY",
+    "meaning": "ROS-2: on the coach's phone roster a row swiped right shows Message (a conversation with the player) and swiped left the two availability states the player is not in (Injured amber, Away plain, Available green; an inactive player has Message only). A side opens to its actions and stops; letting go never runs one, so a pick is always a tap, and the write is Roster's availability action (CH-3009 on failure, CH-3405 in flight), whose server checks the coach. The swipe yields to the edge swipe Back (a touch from the left 24 px), to vertical scroll (claimed at 10 px, sideways only) and to a pull to refresh already under way, and cancels a peek's hold under the finger. Each row has a focusable 'Actions for <name>' button (VoiceOver, a keyboard) that opens the same actions as a sheet, Player actions in the profile has them too, and the list says once 'Swipe a player for Message or availability. Hold for a peek.' Remove and Mark inactive are never on a swipe.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/roster/RosterPhoneCrh.tsx#rowSwipeActions; src/clubhouse/screens/roster/RosterPhoneCrh.tsx#rowMenu; src/clubhouse/ui/SwipeRow.tsx#SwipeRow; src/clubhouse/lib/swipe-row.ts#swipeLanding",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx",
+      "src/clubhouse/ui/__tests__/swipe-row-many.test.tsx",
+      "src/clubhouse/lib/__tests__/swipe-row-open.test.ts"
+    ]
+  },
+  {
+    "id": 30192,
+    "page": "P003",
+    "category": 1,
+    "item": 92,
+    "name": "A_JOIN_REQUEST_SAYS_WHO_IS_ASKING",
+    "meaning": "ROS-5: a join request says who is asking: class and handicap ('Freshman · Handicap 4.2', either left out when unknown) and when they asked ('Asked 2 days ago'), in the requests sheet and on the page. With exactly one request waiting it is decided on the page's requests row (Decline and Approve, named for the player), the same approval and feedback as the sheet; two or more keep the summary row that opens the sheet.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/roster/RosterPhoneCrh.tsx#RequestsRow; src/clubhouse/screens/roster/format.ts#requestFacts",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx"
+    ]
+  },
+  {
+    "id": 30193,
+    "page": "P003",
+    "category": 1,
+    "item": 93,
+    "name": "AN_OLD_INJURY_ASKS_WHETHER_IT_STILL_HOLDS",
+    "meaning": "ROS-6: an injury marked STALE_INJURY_DAYS (21) calendar days ago or more, on the team's clock, asks in the profile's Availability section 'Is <first> still injured?' with 'Marked injured N days ago.', and two keys: Still injured (writes Injured again, which moves its date) and '<first>’s available'. Its since date on the Out row and in the desk's column turns amber. Away is never asked about.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/roster/RosterPeek.tsx#AvailabilityPanel; src/clubhouse/screens/roster/format.ts#isStaleInjury",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx"
+    ]
+  },
+  {
+    "id": 30194,
+    "page": "P003",
+    "category": 1,
+    "item": 94,
+    "name": "THE_DESK_SAYS_AVAILABILITY_IN_ITS_OWN_COLUMN",
+    "meaning": "ROS-8 (D-58): the desk table's second column is Availability, not Status: a quiet dash for an available player, Injured (amber) or Away (plain) with since when, and Inactive for an inactive player; the line under the name no longer repeats the word. The filter is Active · N, Out · N (the active players injured or away), Inactive · N and All. The column goes when it would say one thing on every row (everyone in view available, or Inactive).",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/roster/Roster.tsx#AvailabilityCell; src/clubhouse/screens/roster/format.ts#inShow; src/clubhouse/screens/roster/format.ts#availabilityQuiet",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx"
+    ]
+  },
+  {
     "id": 30201,
     "page": "P003",
     "category": 2,
@@ -2632,6 +2700,20 @@
     "where": "src/clubhouse/screens/roster/Roster.tsx#Roster; src/clubhouse/screens/roster/useJoinRequests.ts#useJoinRequests",
     "tests": [
       "src/clubhouse/__tests__/roster.test.tsx"
+    ]
+  },
+  {
+    "id": 30390,
+    "page": "P003",
+    "category": 3,
+    "item": 90,
+    "name": "THE_PHONE_ROSTER_PULLS_TO_REFRESH",
+    "meaning": "ROS-7 (the design D-43 waited for): the coach's and the player's phone rosters refresh with the shell's pull to refresh (CH-1909, in the iOS app and the home-screen app; Mobile Safari keeps its own), which reads the page again (30303). While one of Roster's writes is in flight (availability, a request, a remove, a status change) the page holds the pull off (data-ch-pull-hold), so a read never lands under an optimistic change; a pushed profile and an open sheet hold it off as well.",
+    "status": "implemented",
+    "where": "src/clubhouse/shell/PullToRefresh.tsx#PullToRefresh; src/clubhouse/screens/roster/RosterPhoneCrh.tsx#RosterPhoneCrh",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx",
+      "src/clubhouse/shell/__tests__/pull-hold.test.tsx"
     ]
   },
   {
@@ -3167,11 +3249,12 @@
     "category": 8,
     "item": 4,
     "name": "PLAYER_ROSTER_IS_READ_ONLY",
-    "meaning": "A player on this address gets their own team's roster as plain text: name, class year and handicap of the active members. No card or row is a link or a button (none takes focus), and nothing on the screen leads to a teammate's profile, stats or notes, or invites, exports, approves, removes or messages anyone.",
+    "meaning": "A player on this address gets their own team's roster: name, class year and handicap of the active members, as plain text. No teammate's card or row is a link or a button (none takes focus), and nothing on the screen leads to a teammate's profile, stats or notes, or invites, exports, approves or removes anyone. A coach's row has Message (ROS-9, owner pick 2026-12-03), a conversation with that coach; it is the one control, and a teammate is never messaged from here.",
     "status": "implemented",
     "where": "src/clubhouse/routes/roster.tsx#ClubhouseRosterRoute; src/clubhouse/screens/roster/TeamRoster.tsx#TeamRoster; src/clubhouse/screens/roster/TeamRosterPhoneCrh.tsx#TeamRosterPhoneCrh",
     "tests": [
-      "src/clubhouse/__tests__/roster-player.test.tsx"
+      "src/clubhouse/__tests__/roster-player.test.tsx",
+      "src/clubhouse/screens/roster/__tests__/team-roster-picks.test.tsx"
     ]
   },
   {
@@ -3180,7 +3263,7 @@
     "category": 8,
     "item": 5,
     "name": "PLAYER_ROSTER_READS_NO_COACH_DATA",
-    "meaning": "The player's loader reads the team's name and season and the active members' name, graduation year and handicap, scoped by the player's own team (RLS). It never reads the join code, the join requests, a coach's notes, a teammate's email, phone, rounds, scores, focus areas or goals, and it sends the browser nothing outside that projection.",
+    "meaning": "The player's loader reads the team's name and season, the active members' name, graduation year and handicap, and the team's coaches' name, title and account id (ROS-9: for Message), scoped by the player's own team (RLS). It never reads the join code, the join requests, a coach's notes, anyone's email or phone, a teammate's rounds, scores, focus areas or goals, and it sends the browser nothing outside that projection.",
     "status": "implemented",
     "where": "src/clubhouse/data/roster-player.ts#loadPlayerRoster",
     "tests": [
@@ -3355,6 +3438,20 @@
     ]
   },
   {
+    "id": 31590,
+    "page": "P003",
+    "category": 15,
+    "item": 90,
+    "name": "THE_PHONE_ROSTER_SAYS_WHEN_IT_WAS_READ",
+    "meaning": "ROS-7: under the team's name the phone roster (coach and player) says when the server read it, 'Updated 4:52 PM', on the team's clock and the device's 12- or 24-hour setting; a pull to refresh or Try again moves it.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/roster/format.ts#updatedAtLabel; src/clubhouse/data/roster.ts#loadRoster; src/clubhouse/data/roster-player.ts#loadPlayerRoster",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx",
+      "src/clubhouse/screens/roster/__tests__/team-roster-picks.test.tsx"
+    ]
+  },
+  {
     "id": 31601,
     "page": "P003",
     "category": 16,
@@ -3445,6 +3542,19 @@
     ]
   },
   {
+    "id": 31790,
+    "page": "P003",
+    "category": 17,
+    "item": 90,
+    "name": "A_ROW_SWIPE_MARKS_ITS_THRESHOLD",
+    "meaning": "ROS-2: a roster row's swipe marks the drag passing its actions' width once with the light press (a threshold crossing in the haptic map), and nothing else on the drag; the write's own success or error follows a pick.",
+    "status": "implemented",
+    "where": "src/clubhouse/ui/SwipeRow.tsx#SwipeRow",
+    "tests": [
+      "src/clubhouse/ui/__tests__/swipe-row-many.test.tsx"
+    ]
+  },
+  {
     "id": 31801,
     "page": "P003",
     "category": 18,
@@ -3517,7 +3627,7 @@
     "item": 7,
     "name": "THE_PLAYERS_ROSTER_A_TEAMMATE_IS_TEXT",
     "chCode": "CH-3807",
-    "meaning": "The player's roster is read-only: a teammate is text, not a control. The desktop cards and table rows and the phone rows are not links or buttons, so none takes focus or a press, and nothing on the screen opens a profile, stats or notes or does anything to a teammate. Search, layout and sort only change what is listed",
+    "meaning": "The player's roster is read-only: a teammate is text, not a control. The desktop cards and table rows and the phone rows are not links or buttons, so none takes focus or a press, and nothing on the screen opens a profile, stats or notes or does anything to a teammate. Search, layout and sort only change what is listed. A coach's row has Message (CH-3808, ROS-9); a teammate's never does",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/roster.md"
   },
@@ -3528,7 +3638,7 @@
     "item": 8,
     "name": "THE_PLAYERS_ROSTER_NAMES_THE_COACHES",
     "chCode": "CH-3808",
-    "meaning": "The player's roster names the coaches (wave 7, decision D): a \"Coaches\" group above the players: name and role (\"Head coach\" first, else their title, else \"Coach\"), plain text like every row. Desktop: a Coach and Role table; phone: a list under its heading, then \"Players\". Left out when the staff read failed (logged `playerCoaches`) or none is on record",
+    "meaning": "The player's roster names the coaches (wave 7, decision D): a \"Coaches\" group above the players: name and role (\"Head coach\" first, else their title, else \"Coach\"). Each coach whose account id came back has Message (ROS-9, owner pick 2026-12-03), a link named \"Message <coach>\" to a conversation with them (`/golf/dashboard/messages?user=<id>`, as Home's Message your coach); without the id the row is text. Desktop: a Coach and Role table with Message in a third cell; phone: a list under its heading, after \"Players\". Left out when the staff read failed (logged `playerCoaches`) or none is on record",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/roster.md"
   },
@@ -3539,7 +3649,7 @@
     "item": 9,
     "name": "AVAILABILITY_IS_SAID_IN_WORDS_NEVER_A",
     "chCode": "CH-3809",
-    "meaning": "Availability is said in words, never a colour: \"Injured\" or \"Away\" (the word only, no note) in the list's line under the name, a face's note slot and the phone row, in plain ink (red is under par, amber a slide, green a gain). A face's name and a phone row's name append \"injured\" or \"away\"; the Availability control is a radio group named for the player; the head counts \"· 1 injured · 1 away\" among the active",
+    "meaning": "Availability is said in words, never a colour alone: \"Injured\" (amber chip) or \"Away\" (plain chip), the word only, no note. The phone lists them under Out with since when (\"since today\", \"since Mon\", \"since Nov 12\"; the date amber once an injury is 21 days old, ROS-6); the desk's Availability column says the word and since when, a quiet dash for available and \"Inactive\" for an inactive player (ROS-8, D-58: never status beside availability); a face's note slot keeps the word. A face's name and a phone row's name append \"injured\" or \"away\" and since when; the Availability control is a radio group named for the player; the team card counts \"5 can play · 1 injured · 1 away\" (ROS-1)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/roster.md"
   },

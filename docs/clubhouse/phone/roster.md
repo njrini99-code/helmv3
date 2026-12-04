@@ -44,8 +44,10 @@ answers and does not ask them again:
   red button.
 - **Chrome and avatars:** the Safari bar is dropped. Phone avatars use one
   neutral colour, which the foundation adds as tokens.
-- **Not yet:** pull to refresh waits for a design, so Roster doesn't build
-  it.
+- **Pull to refresh (2026-12-03, ROS-7):** the owner's pick ends D-43's wait.
+  The shell's pull (CH-1909) refreshes Roster in the iOS app and the
+  home-screen app, held off while a roster write is in flight, and the head
+  says "Updated 4:52 PM" (P003 30390, 31590).
 
 ## Sources and captures
 
@@ -142,7 +144,7 @@ Open, each with its owner:
 | The 430px check and toasts never covering content | Merge pass (D-27) | Not yet checked; the shell pads toasts above the tab bar |
 | Sheets drag to dismiss | Foundation (Messages phone work) | Built in b4b1b6a6b (CH-1611) on `agent/clubhouse-messages-mobile`; it reaches Roster's sheets when that is merged here |
 | The iPhone pass through `npm run ios:dev` (safe areas, haptics, edge swipe) | Owner | Not run |
-| Pull to refresh | Design (D-43) | Waits for a drawing; not built |
+| Pull to refresh | ROS-7 (owner pick, 2026-12-03) | Built: the shell's pull, and "Updated h:mm" under the team |
 
 ## Screen 1: Roster list
 
@@ -160,7 +162,7 @@ Open, each with its owner:
 | Row sparkline, 48 × 20 | `FormLine` (`earlyBelow={3}`) | `trend` (up to 7 18-hole scores, oldest first) | It is drawn at 3 or more rounds, which matches the design's `trend.length > 2` and every other page (D-57). Below 3 there is no line, and the subline says "Early read". The design's spark has no mean line and no fill, so the build adds a bare option to `FormLine` for row size. |
 | Row figures "70.9" / "+0.8 hcp" | row | `formatFixed(avg)`; `formatHcp(handicap)` + " hcp" | "—" when null (for example when `statsError` is set, CH-3202). |
 | "Inactive" heading and panel | `RosterPhone` | `players` where `status === 'inactive'` | Hidden when there are none. In the database, `inactive` means the member has lost team access (Q-1), not that they are injured (D-58). |
-| Pull to refresh | none | none | Not built: it waits for a design (owner, foundation). Each notice's Try again still refreshes the page. |
+| Pull to refresh | the shell's `PullToRefresh` (CH-1909) | `router.refresh` | Built (ROS-7, 2026-12-03): held off while a roster write is in flight (`data-ch-pull-hold`); the head says "Updated h:mm". Each notice's Try again still refreshes the page. |
 
 The phone list also carries these states from the page:
 
@@ -221,7 +223,8 @@ Haptics go only through `haptic()`. Outcome haptics come from `useAction`.
 | Share the invite link | Native share sheet | none (OS) |
 | ⋯, then Remove from team | Confirm sheet (CH-3501). The Remove button is red, since red is allowed for destructive actions (owner, foundation). Decline on a join request stays neutral, as drawn: the player can ask again | `warning` on the destructive button, then `commit` or `error` from `useAction` (CH-3001), as in the foundation's grammar |
 | Message, Plan 1:1 | Navigate | `press` (secondary buttons pass `feel="press"`) |
-| Pull to refresh | Not built: it waits for a design (owner, foundation) | none |
+| Pull to refresh | Read the page again (the shell's, ROS-7); it settles at once under Reduce Motion | `press` at the trigger |
+| Swipe a player row right or left (ROS-2) | Message on the right, the two availability states the player is not in on the left; the row rests open and a tap picks (Reduce Motion: it follows the finger and snaps, with no spring) | `press` as the actions show whole |
 
 There is no long press. The row menu that desktop hides behind ⋯ is reached from
 the profile's ⋯ on the phone, so every desktop affordance still has a tap path.

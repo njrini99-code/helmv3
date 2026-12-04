@@ -70,6 +70,15 @@ Team page
   self-report. There is no note: teammates can read every column of their team's rows (select_v5), so
   `availability_note` is not read or written anywhere (the action refuses a note) until a coach-only store exists,
   which needs a held migration (docs/clubhouse/held/data/roster-availability.md).
+- Owner picks, 2026-12-03 (P003 ROS-1 to ROS-10, option A; ROS-3 contact details deferred for a security review):
+  the coach's phone roster lists Can play, then Out (injured and away together, each with since when), then Inactive;
+  a row swipes right to Message and left to the two availability states the player is not in, through the same
+  `setPlayerAvailability` (coach of the player's team only), with an "Actions for <name>" button as the visible way;
+  an injury marked `STALE_INJURY_DAYS` (21) or more days ago asks whether it still holds; the desk shows availability
+  in its own column with an Out filter; one waiting join request is approved or declined on the page (the same
+  `acceptJoinRequest` / `rejectJoinRequest`); the phone pulls to refresh (the shell's, held off while a roster write is
+  in flight) and says "Updated h:mm". A player can message a coach from the Coaches card (`?user=<coach user id>`):
+  the player's loader reads `golf_coaches.user_id` for it, and a teammate is still never messaged from the roster.
 - Roster/player profile data must be team-scoped.
 - Held, not applied (2026-11-10, `supabase/migrations/HELD.md` rows `20261110090200` to `20261110090700`): once
   applied, a roster or staff write also keeps Messages in step. A player who becomes `active` or a coach who is
