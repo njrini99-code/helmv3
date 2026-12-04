@@ -97,6 +97,36 @@ describe('Up next Accept (NA-7)', () => {
     expect(document.body.textContent).toMatch(/Couldn’t accept Team dinner/);
   });
 
+  it('a write that throws (the connection dropped) goes back to Accept and says so', async () => {
+    const accept = vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    mount(ev(), accept);
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: /Accept/ })));
+    expect(screen.getByRole('button', { name: /Accept/ })).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(document.body.textContent).toMatch(/Couldn’t accept Team dinner/);
+  });
+
+  it('a new event in Up next starts at Accept, not the last one’s Accepted', async () => {
+    const accept = vi.fn(async () => ({ success: true }));
+    const { rerender } = mount(ev(), accept);
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: /Accept/ })));
+    expect(screen.getByRole('status').textContent).toBe('Accepted');
+    // Player Home keys the card by event id (PlayerHomePhone.tsx), so a refresh that brings another event remounts it.
+    const next = ev({ id: 'e2', title: 'Range session' });
+    rerender(
+      <LazyMotion features={domAnimation}>
+        <ToastProvider>
+          <UpNext key={next.id} e={next} now={new Date('2026-12-04T12:00:00.000Z')} kicker="Up next" accept={accept} />
+        </ToastProvider>
+      </LazyMotion>,
+    );
+    expect(screen.getByRole('button', { name: 'Accept Range session' })).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
   it('the live write is the Hub’s, with the existing accepted status', async () => {
     respondToEvent.mockResolvedValue({ success: true });
     mount(ev());
