@@ -8852,7 +8852,7 @@
     "name": "THE_HOLD_ON_SEND_REACHES_450_MS",
     "chCode": "CH-7770",
     "meaning": "The hold on Send reaches 450 ms (phone, Notify anyway offered)",
-    "status": "reserved",
+    "status": "implemented",
     "catalog": "docs/clubhouse/catalog/messages.md"
   },
   {

@@ -28,8 +28,8 @@ import { chReport, chTrail } from '../../lib/track';
 import { haptic } from '../../lib/haptics';
 import { useChPhone } from '../../lib/use-phone';
 import { useChClock } from '../../lib/use-clock';
-import { clockAxisLabel } from '../../lib/clock-format';
-import { TYPE_LABEL, addDays, busyFor, dayNum, dowOf, fmtHour, monthName, overlaps, listedCount, seedWindow, type ChCalEvent, type ChCalPerson, type ChCalType } from './model';
+import { clockAxisLabel, restyleClock } from '../../lib/clock-format';
+import { TYPE_LABEL, addDays, busyFor, coachBlocksOn, dayNum, dowOf, fmtHour, monthName, overlaps, listedCount, seedWindow, type ChCalEvent, type ChCalPerson, type ChCalType } from './model';
 import { TYPE_ICON } from './views';
 import { tournamentSavedToast, TournamentSaveNotice, TournamentSection, type TrackBlock } from './editor-tournament';
 import { LIVE_WRITES, type ChQWrites } from '../qualifiers/writes';
@@ -46,6 +46,12 @@ const fromHHMM = (v: string) => {
   return (h ?? 0) + (m ?? 0) / 60;
 };
 const snap = (h: number) => Math.round(h * 4) / 4;
+/**
+ * The last minute of a day (11:59 PM). A time of day is sent as HH:MM, so an end of 24:00 or later is refused by the
+ * server as "Time must be HH:MM": a 10 PM start keeping its two hours ended at 24:00, showed "Pick a time" with "120 min"
+ * beside it, and failed only at Publish (calendar audit F4).
+ */
+const DAY_END = 23 + 59 / 60;
 /** A wall-clock date and HH:MM moved by `minutes`, across midnight when it has to be. */
 function shiftWall(date: string, time: string, minutes: number): { date: string; time: string } {
   if (!minutes) return { date, time };
@@ -410,6 +416,9 @@ export function EventEditor({
   const runKept = multiTimed && !!baseRun && date === baseRun.date && win[0] === baseRun.win[0] && win[1] === baseRun.win[1] && extraDays === baseRun.extra;
   // A run over several days isn't checked against one day's classes, as an all-day event isn't.
   const clashes = allDay || multiTimed ? [] : invited.filter((pid) => busyFor(events, pid, date, base?.id).some((b) => overlaps(win, [b.start!, b.end!])));
+  // The coach's own blocked time is part of the check too (only a coach's calendar carries it): it was left out, so an
+  // event could be published over a block the coach had set with no word (calendar audit F13).
+  const blockedAt = allDay || multiTimed ? [] : coachBlocksOn(events, date, base?.id).filter((b) => overlaps(win, [b.start!, b.end!]));
   // P-5: the tournament section (4.1). Track off, or the flag off, leaves every field below as it was.
   const tourOn = tournamentsEnabled && type === 'tournament';
   const legacyTour = !!base && base.type === 'tournament';
@@ -420,7 +429,11 @@ export function EventEditor({
   const orphanRound = tracked && legacyTour ? /\s·\sR(\d)$/.exec(base!.title)?.[1] : undefined;
   const primary = tracked ? (base ? 'Set up tournament' : 'Create tournament') : !base ? 'Publish event' : moved ? 'Move event' : 'Save changes';
   const invalidTitle = !tracked && !title.trim();
-  const invalidTime = !tracked && ((!allDay && !multiTimed && win[1] <= win[0]) || needsEnd);
+  // An end past the day's last minute can't be sent as a time of day (F4). An overnight event left as it was keeps its
+  // stored end and sends none (keepEnd), and one moved to another day already asks for a new end (needsEnd).
+  const pastDayEnd = !tracked && !allDay && !multiTimed && !keepEnd && !needsEnd && win[1] > DAY_END;
+  const invalidTime = !tracked && ((!allDay && !multiTimed && win[1] <= win[0]) || needsEnd || pastDayEnd);
+  const timeError = (touched && invalidTime) || pastDayEnd;
   const minutes = Math.round((win[1] - win[0]) * 60);
   const whenLabel = multiTimed
     ? `${dowOf(date)} ${dayNum(date)} ${monthName(date).slice(0, 3)} ${fmtHour(win[0], true, clock)} – ${dowOf(endDate)} ${dayNum(endDate)} ${monthName(endDate).slice(0, 3)} ${fmtHour(win[1], true, clock)}`
@@ -762,12 +775,14 @@ export function EventEditor({
             <span className="ch-ed__lbl">When</span>
             <div className="ch-ed__row">
               <DateField label="Date" row value={date} onChange={(v) => v && setDate(v)} />
-              <TimeField label="Start time" disabled={allDay} value={toHHMM(win[0])} onChange={(v) => v && setWin([snap(fromHHMM(v)), multiTimed ? win[1] : snap(fromHHMM(v)) + (win[1] - win[0])])} />
-              <TimeField label="End time" disabled={allDay} min={!multiTimed && !needsEnd ? toHHMM(win[0] + 0.25) : undefined} value={toHHMM(win[1])} aria-invalid={touched && invalidTime} onChange={(v) => v && setWin([win[0], snap(fromHHMM(v))])} />
+              {/* A new start keeps the event's length, but never past the day's last minute (F4); an overnight event's end is
+                  its own (see `overnight`) and is left as it was. */}
+              <TimeField label="Start time" disabled={allDay} value={toHHMM(win[0])} onChange={(v) => v && setWin([snap(fromHHMM(v)), multiTimed ? win[1] : overnight ? snap(fromHHMM(v)) + (win[1] - win[0]) : Math.min(snap(fromHHMM(v)) + (win[1] - win[0]), DAY_END)])} />
+              <TimeField label="End time" disabled={allDay} min={!multiTimed && !needsEnd ? toHHMM(Math.min(win[0] + 0.25, DAY_END)) : undefined} value={toHHMM(win[1])} aria-invalid={timeError} onChange={(v) => v && setWin([win[0], multiTimed ? snap(fromHHMM(v)) : Math.min(snap(fromHHMM(v)), DAY_END)])} />
             </div>
             {!allDay && (
-              <p className={'ch-field__help' + (touched && invalidTime ? ' is-error' : '')} data-ch-code={touched && invalidTime ? 'CH-6102' : undefined}>
-                {needsEnd ? 'This event ran past midnight. Pick an end time for the new day.' : invalidTime ? 'End has to be after the start.' : multiTimed ? `Ends ${dowOf(endDate)} ${dayNum(endDate)} ${monthName(endDate).slice(0, 3)}` : `${minutes} min`}
+              <p className={'ch-field__help' + (timeError ? ' is-error' : '')} data-ch-code={timeError ? 'CH-6102' : undefined}>
+                {needsEnd ? 'This event ran past midnight. Pick an end time for the new day.' : pastDayEnd ? restyleClock('Ends after midnight. Pick an end time by 11:59 PM.', clock) : invalidTime ? 'End has to be after the start.' : multiTimed ? `Ends ${dowOf(endDate)} ${dayNum(endDate)} ${monthName(endDate).slice(0, 3)}` : `${minutes} min`}
               </p>
             )}
             <div className="ch-ed__opts">
@@ -915,6 +930,17 @@ export function EventEditor({
                     : 'Everyone invited is free. Checked against classes and team events.'}
             </span>
           </div>
+          {blockedAt.length > 0 && (
+            <div className="ch-verify is-warn" role="status">
+              <span className="ch-verify__ic">
+                <Icon icon={TriangleAlert} size={14} />
+              </span>
+              <span>
+                This overlaps your blocked time{blockedAt[0]?.title ? `, ${blockedAt[0].title}` : ''}
+                {blockedAt.length > 1 ? `, and ${blockedAt.length - 1} more` : ''}.
+              </span>
+            </div>
+          )}
           <dl className="ch-rcpt">
             <dt>What</dt>
             <dd>
@@ -932,7 +958,9 @@ export function EventEditor({
             <dt>RSVP</dt>
             <dd>{rsvp ? 'Required' : 'Not asked'}</dd>
             <dt>Repeats</dt>
-            <dd>{base ? (base.recurring ?? 'Does not repeat') : repeat === 'none' ? 'Does not repeat' : repeat === 'weekly' ? `Weekly on ${dowOf(date)} until ${dayNum(until)} ${monthName(until).slice(0, 3)}` : `Every weekday until ${dayNum(until)} ${monthName(until).slice(0, 3)}`}</dd>
+            {/* An occurrence of a series still repeats when it is edited on its own; only the series' first row carries the
+                rule, so the others read "Does not repeat" (calendar audit F23). */}
+            <dd>{base ? (series ? `${base.recurring ?? 'Repeats'}${scope === 'this' ? ' (editing this event)' : ''}` : (base.recurring ?? 'Does not repeat')) : repeat === 'none' ? 'Does not repeat' : repeat === 'weekly' ? `Weekly on ${dowOf(date)} until ${dayNum(until)} ${monthName(until).slice(0, 3)}` : `Every weekday until ${dayNum(until)} ${monthName(until).slice(0, 3)}`}</dd>
           </dl>
           </>
           )}

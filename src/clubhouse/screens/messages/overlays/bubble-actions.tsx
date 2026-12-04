@@ -26,6 +26,7 @@ import { HoldLift } from '../hold-lift';
 import { HoldReactKeys } from './HoldKeys';
 import '../../../styles/messages-overlays.css';
 import { FORMER_MEMBER } from '../../../lib/person-fallback';
+import { CH_PEEK_HOLD_MS } from '../../../lib/gesture-rules';
 
 /* Thread */
 
@@ -171,11 +172,10 @@ export function ReactionChip({ api, messageId, r, arriving = false }: { api: ChM
 }
 
 /**
- * Long press (the phone's stand-in for desktop's hover tools): 450ms without
- * moving opens the message's actions, with a press tick (CH-7704). A right
- * click or the context-menu key does the same.
+ * Long press (the phone's stand-in for desktop's hover tools): the owner-set peek hold (CH_PEEK_HOLD_MS, 450 ms) without
+ * moving opens the message's actions, with a press tick (CH-7704). A right click or the context-menu key does the same.
  */
-export const HOLD_MS = 450;
+export const HOLD_MS = CH_PEEK_HOLD_MS;
 /** MOT-HOLD-1: a finger that moves more than this many px before the hold lets the bubble go (the press returns in 280 ms). */
 export const HOLD_SLOP_PX = 8;
 

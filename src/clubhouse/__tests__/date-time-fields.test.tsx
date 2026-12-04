@@ -337,7 +337,8 @@ describe('Button busy', () => {
     rerender(<Button variant="primary" busy onClick={go}>Save</Button>);
     const b = screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
     expect(b.getAttribute('aria-busy')).toBe('true');
-    expect(b.disabled).toBe(true); // the lit look is [aria-busy]:disabled in ui.css
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(b.getAttribute('aria-disabled')).toBe('true'); // the lit look is [aria-busy]:disabled in ui.css
     await user.click(b);
     fireEvent.click(b);
     expect(go).toHaveBeenCalledTimes(1);

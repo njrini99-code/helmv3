@@ -562,16 +562,16 @@
 }
 /* CONS-1: lighter under the pointer, deeper while pressed (the press controller scales it); disabled is the shared .42. */
 @media (hover: hover) {
-  .ch-btn--danger:hover:not(:disabled) {
+  .ch-btn--danger:hover:not(:disabled):not([aria-disabled='true']) {
     background: linear-gradient(180deg, var(--ch-danger-hover), var(--ch-danger-fill-bottom));
   }
 }
-.ch-btn--danger[data-ch-pressed]:not(:disabled) {
+.ch-btn--danger[data-ch-pressed]:not(:disabled):not([aria-disabled='true']) {
   background: var(--ch-danger-press);
   box-shadow: 0 0 0 1px var(--ch-danger-ring), inset 0 1px 3px rgb(0 0 0 / 0.25);
 }
 @media (hover: hover) {
-  .ch-btn--danger:active:not(:disabled) {
+  .ch-btn--danger:active:not(:disabled):not([aria-disabled='true']) {
     background: var(--ch-danger-press);
     box-shadow: 0 0 0 1px var(--ch-danger-ring), inset 0 1px 3px rgb(0 0 0 / 0.25);
   }
@@ -1430,8 +1430,9 @@
   cursor: not-allowed;
 }
 
-/* An action in flight keeps its colour and takes no second press (Button's busy): working, not unavailable. */
-.ch-btn[aria-busy='true']:disabled {
+/* An action in flight keeps its colour and takes no second press (Button's busy): working, not unavailable. It is
+   aria-disabled, not disabled, so it keeps the focus (audit 2026-12-03, B1). */
+.ch-btn[aria-busy='true'] {
   opacity: 1;
   filter: none;
   cursor: progress;
@@ -1720,7 +1721,8 @@ body.keyboard-open .ch-fsheet__body > * {
 .ch-fsheet-bar__b.is-action.is-danger {
   color: var(--ch-danger-600);
 }
-.ch-fsheet-bar__b:disabled {
+.ch-fsheet-bar__b:disabled,
+.ch-fsheet-bar__b[aria-disabled='true'] {
   color: var(--ch-text-disabled);
   cursor: default;
 }
@@ -1809,7 +1811,9 @@ body.keyboard-open .ch-fsheet__body > * {
 .ch-fsheet-act__btn.is-danger {
   color: var(--ch-danger-600);
 }
-.ch-fsheet-act__btn:disabled {
+.ch-fsheet-act__btn:disabled,
+.ch-fsheet-act__btn[aria-disabled='true'],
+.ch-fsheet-act__cancel[aria-disabled='true'] {
   opacity: 0.5;
   cursor: default;
 }

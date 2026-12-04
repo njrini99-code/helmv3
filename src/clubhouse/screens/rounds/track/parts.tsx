@@ -7,12 +7,13 @@ import { frontierIndex, playedBefore } from '@/lib/golf/round-session/play-order
 import type { RoundHole, ShotRecord } from '@/lib/types/golf';
 import { formatToPar, toParWords } from '../../../lib/format';
 import { haptic } from '../../../lib/haptics';
-import { useChReducedMotion } from '../../../lib/reduced-motion';
+import { useChMotionMode, useChReducedMotion } from '../../../lib/reduced-motion';
 import { Icon } from '../../../ui/Icon';
 import { ScoreMark } from '../../../ui/ScoreMark';
 import { Swap } from '../../../ui/Swap';
 import { centerLine, holeShape, plotShots, pointAlong, ringRadius, shotPath, type ChHoleFrame } from './hole-geometry';
-import { CH_DUR } from '../../../lib/motion';
+import { CH_DUR, CH_DUR_MS, CH_EASE_IOS_CSS, CH_FADE_MS } from '../../../lib/motion';
+import { useSlidePlate } from '../../../lib/slide-plate';
 import { distanceText, roundSoFar, shotFinish, shotLine, shotTitle } from './labels';
 import { useHScroll } from '../../../ui/use-hscroll';
 import { plural, pluralWord } from '../../../lib/plural';
@@ -123,6 +124,37 @@ export function TrackStrip({ holes, current, onJump, startHole = 1 }: { holes: R
     if (typeof strip.scrollTo === 'function') strip.scrollTo({ left, behavior: instant ? 'instant' : 'smooth' });
     else strip.scrollLeft = left;
   }, [current, reduced]);
+  // MO-2 (owner pick, 2026-12-03): the lit plate is one piece that slides on to the next hole in play order over the base
+  // beat on the iOS curve (useSlidePlate's thumb tween), inside the scroller so it rides the strip's own smooth scroll. A
+  // wrap in play order (18 to 1 on a shotgun start, the end of a nine) or a tap back to an earlier hole never sweeps it
+  // backwards across the strip: it fades in where it lands, as Reduce Motion does everywhere. Animations off: it is there.
+  const shownCur = useRef(current);
+  const ahead = current > shownCur.current && playedBefore(shownCur.current, current, holes.length, startHole);
+  useLayoutEffect(() => {
+    shownCur.current = current;
+  }, [current]);
+  useSlidePlate(stripRef, '.ch-rt-strip__plate', String(current), { reduced: reduced || !ahead, tween: 'thumb' });
+  // MO-2: a hole's score settles into its cell when it lands (no score, then one, after first paint): its mark scales
+  // 0.8 to 1 and fades in over the release beat on the iOS curve. Under Reduce Motion it fades in over the quick beat;
+  // with Animations off it is simply there. A round resumed with its scores in place moves nothing.
+  const motion = useChMotionMode();
+  const shownScores = useRef<ReadonlyArray<number | null> | null>(null);
+  const scores = holes.map((h) => h.score);
+  const scoresKey = scores.join(',');
+  useLayoutEffect(() => {
+    const before = shownScores.current;
+    shownScores.current = scores;
+    const strip = stripRef.current;
+    if (!before || !strip || motion === 'off') return;
+    scores.forEach((score, i) => {
+      if (score == null || before[i] != null) return;
+      const mark = (strip.children[i] as HTMLElement | undefined)?.querySelector<HTMLElement>('.ch-score');
+      if (typeof mark?.animate !== 'function') return;
+      if (motion === 'fade') mark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CH_FADE_MS, easing: CH_EASE_IOS_CSS });
+      else mark.animate([{ opacity: 0, transform: 'scale(0.8)' }, { opacity: 1, transform: 'none' }], { duration: CH_DUR_MS.release, easing: CH_EASE_IOS_CSS });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when a score changes; `scores` is that render's
+  }, [scoresKey, motion]);
   return (
     <div ref={stripEdges} className="ch-hscroll ch-rt-strip" style={{ ['--ch-rt-holes' as string]: holes.length }}>
       {holes.map((h, i) => {
@@ -133,6 +165,7 @@ export function TrackStrip({ holes, current, onJump, startHole = 1 }: { holes: R
           <>
             <em>{h.number}</em>
             {score != null ? <ScoreMark score={score} par={h.par} size="sm" /> : <b aria-hidden="true">{i === current ? '•' : ''}</b>}
+            {i === current && <i className="ch-rt-strip__plate" aria-hidden="true" />}
           </>
         );
         const canGo = !!onJump && i !== current && (playedBefore(i, current, holes.length, startHole) || score != null || i === frontier);
