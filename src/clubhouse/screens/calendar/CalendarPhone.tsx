@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarCheck, CalendarDays, ChevronLeft, ChevronRight, Ellipsis, Plus, Rss, TriangleAlert, X } from 'lucide-react';
+import { CalendarCheck, CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, Ellipsis, Plus, Rss, TriangleAlert, X } from 'lucide-react';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ChCalendarData } from '../../data/calendar';
 import { Badge } from '../../ui/Badge';
@@ -16,6 +16,7 @@ import { Swap } from '../../ui/Swap';
 import { WeekStrip, type WeekStripDay } from '../../ui/WeekStrip';
 import { haptic } from '../../lib/haptics';
 import { useChClock } from '../../lib/use-clock';
+import type { ChClock } from '../../lib/clock-cookie';
 import { useChReducedMotion } from '../../lib/reduced-motion';
 import { claimTouch } from '../../lib/touch-claim';
 import type { PeekLift } from '../../ui/Peek';
@@ -26,11 +27,12 @@ import { MarkBadge, MovedAwayRow, useRowMark } from './change-note';
 import type { ChMovedAway } from './change-view';
 import { useMarkReader } from '../../lib/use-change-marks';
 import { PhoneTop } from '../../shell/phone-chrome';
-import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, yourTimeLine, zoneGapMin, zoneGapWords, rangeLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView, type ChRsvp } from './model';
+import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, onDeck, yourTimeLine, zoneGapMin, zoneGapWords, rangeLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView, type ChRsvp } from './model';
 import { AgendaView, eventTitle, type ChNow } from './views';
 import { roundLabel } from './round-label';
 import { useDeviceZone } from './device-zone';
 import { myAnswer, useAnswerLandings } from './reply-landing';
+import { tallyKey, useAttendanceTallies, type ChAttendanceTally } from './attendance-tally';
 import { MonthGrid } from './month';
 import { plural, pluralWord } from '../../lib/plural';
 
@@ -68,6 +70,7 @@ export function CalendarPhone({
   onSubscribe,
   more,
   onMove,
+  onAttend,
 }: {
   data: ChCalendarData;
   events: ChCalEvent[];
@@ -93,6 +96,8 @@ export function CalendarPhone({
   more?: MenuItem[];
   /** P-4 4.7: a coach's held move from the phone Day (Calendar's `useHeldMoves`); players get none. */
   onMove?: (e: ChCalEvent, to: ChMoveTarget, kind: 'move' | 'resize') => void;
+  /** CAL-5: a coach's on-deck card opens the event's Attendance panel; players get none. */
+  onAttend?: (e: ChCalEvent) => void;
 }) {
   const coach = data.role === 'coach';
   // A player's own class is titled without their name; their replies still owed are marked (P006, wave 7).
@@ -172,14 +177,14 @@ export function CalendarPhone({
         <SectionBoundary surface={`calendar.phone.${pv}`} label="The calendar" code="CH-6210">
           {/* CH-6604: Day, Month and List settle in as the switch moves (base in, quick out); instant with reduced motion. */}
           <Swap swapKey={pv}>
-            {pv === 'day' && <DayView anchor={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onDay={(d) => onView('day', d)} onOpen={onOpen} coach={coach} viewerId={viewerId} range={data.range} onNew={onNew} onMove={coach ? onMove : undefined} movedAway={data.movedAway} countReplies={countReplies} teamTz={data.timezone} />}
+            {pv === 'day' && <DayView anchor={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onDay={(d) => onView('day', d)} onOpen={onOpen} coach={coach} viewerId={viewerId} range={data.range} onNew={onNew} onMove={coach ? onMove : undefined} movedAway={data.movedAway} countReplies={countReplies} teamTz={data.timezone} onAttend={coach ? onAttend : undefined} />}
             {pv === 'month' && (
               <>
                 <MonthGrid anchor={anchor} events={events} now={now} onPick={(d) => onView('day', d)} onStep={onStep} onMonth={(d) => onView('month', d)} />
                 {/* The chosen day's events under the grid, as Day lists them: the grid ended at two thirds of the screen
                     and the rest stood empty, with a tap needed to learn what the ringed day holds. */}
                 <div className="ch-calm-monthday">
-                  <DayPage date={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onOpen={onOpen} coach={coach} viewerId={viewerId} onNew={onNew} movedAway={data.movedAway} countReplies={countReplies} teamTz={data.timezone} />
+                  <DayPage date={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onOpen={onOpen} coach={coach} viewerId={viewerId} onNew={onNew} movedAway={data.movedAway} countReplies={countReplies} teamTz={data.timezone} onAttend={coach ? onAttend : undefined} />
                 </div>
               </>
             )}
@@ -220,6 +225,7 @@ function DayView({
   onMove,
   countReplies = false,
   teamTz,
+  onAttend,
 }: {
   anchor: string;
   events: ChCalEvent[];
@@ -247,6 +253,8 @@ function DayView({
   countReplies?: boolean;
   /** CAL-11: the team's zone, to add the device's reading when it differs. */
   teamTz?: string;
+  /** CAL-5: the on-deck card's Take attendance. */
+  onAttend?: (e: ChCalEvent) => void;
 }) {
   const root = useRef<HTMLDivElement | null>(null);
   const reduced = useChReducedMotion();
@@ -306,6 +314,7 @@ function DayView({
         movedAway={movedAway}
         countReplies={countReplies}
         teamTz={teamTz}
+        onAttend={onAttend}
       />
     );
   return (
@@ -396,6 +405,7 @@ function DayPage({
   hint,
   countReplies = false,
   teamTz,
+  onAttend,
 }: {
   date: string;
   events: ChCalEvent[];
@@ -427,6 +437,8 @@ function DayPage({
   countReplies?: boolean;
   /** CAL-11: the team's zone; a row adds "6:10 AM your time" when the device is in another. */
   teamTz?: string;
+  /** CAL-5: today, a coach's card for the event that is on, with Take attendance (opens the Attendance panel). */
+  onAttend?: (e: ChCalEvent) => void;
 }) {
   const deviceTz = useDeviceZone();
   const clock = useChClock();
@@ -462,6 +474,10 @@ function DayPage({
     return a ? [[`${e.id}${e.date}`, a] as const] : [];
   }));
   const landings = useAnswerLandings(answers);
+  // CAL-5: the event that is on (or about to be, or just ended with marks unsaved) leads a coach's today.
+  const tallies = useAttendanceTallies();
+  const deckAt = onAttend && !failed ? onDeck(list, now, (e) => { const t = tallies?.get(tallyKey(e.id, e.date)); return !!t && t.marked >= t.invited; }) : null;
+  const deck = deckAt ? (list.find((e) => e.id === deckAt.id && e.date === deckAt.date) ?? null) : null;
   // The day's count, as the desk's: a cancelled event is still listed (struck) but not counted (Calendar tab scout, 2026-12-03).
   const team = list.filter((e) => e.type !== 'class' && e.type !== 'busy' && !e.cancelled);
   const blocks = list.filter((e) => (e.type === 'class' || e.type === 'busy') && !e.cancelled).length;
@@ -504,6 +520,7 @@ function DayPage({
           <IconButton data-ctl="CTL-P006-026" icon={X} label="Dismiss" size="sm" className="ch-calm-hint__x" onClick={hint} />
         </p>
       )}
+      {deck && deckAt && onAttend && <OnDeck e={deck} phase={deckAt.phase} tally={tallies?.get(tallyKey(deck.id, deck.date)) ?? null} clock={clock} onAttend={onAttend} />}
       {failed ? (
         failed
       ) : !list.length && !gone.length ? (
@@ -666,5 +683,33 @@ function AnswerMark({ answer, from }: { answer: Exclude<ChRsvp, 'pending'>; from
       <span className="ch-calm-ev__mine-out">{badge(from)}</span>
       <span className="ch-calm-ev__mine-in">{badge(answer)}</span>
     </span>
+  );
+}
+
+/**
+ * CAL-5: today's on-deck card, above the day's rows (they keep theirs): the event that is on, its time and place, the
+ * attendance so far, and Take attendance, which opens the Attendance panel. The counts are the panel's own read; before
+ * it has read this event the card says who is invited. Once every mark is saved it quiets ("12 marked · 11 here") and its
+ * key steps down; after the event it leaves. Opening it is navigation, so it is silent.
+ */
+function OnDeck({ e, phase, tally, clock, onAttend }: { e: ChCalEvent; phase: 'now' | 'next' | 'ended'; tally: ChAttendanceTally | null; clock: ChClock; onAttend: (e: ChCalEvent) => void }) {
+  const invited = e.people.length;
+  const settled = !!tally && tally.marked >= tally.invited;
+  const word = phase === 'now' ? 'Now' : phase === 'next' ? 'Next' : 'Just ended';
+  const counts = settled ? `${tally.marked} marked · ${tally.here} here` : tally ? `${invited} invited · ${tally.marked} marked` : `${invited} invited`;
+  return (
+    <section className={'ch-calm-deck' + (settled ? ' is-settled' : '')} aria-label={`${word}: ${e.title}`}>
+      <div className="ch-calm-deck__when ch-num">
+        <span className="ch-calm-deck__phase">{word}</span> · {rangeLabel(e, clock)}
+        {e.location ? ` · ${e.location}` : ''}
+      </div>
+      <b className="ch-calm-deck__title">{e.title}</b>
+      <div className="ch-calm-deck__foot">
+        <span className="ch-num">{counts}</span>
+        <Button data-ctl="CTL-P006-172" size="sm" variant={settled ? 'ghost' : 'primary'} leftIcon={ClipboardCheck} feel={null} onClick={() => onAttend(e)}>
+          {settled ? 'Attendance' : 'Take attendance'}
+        </Button>
+      </div>
+    </section>
   );
 }

@@ -4857,3 +4857,38 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
 .ch-calm-ev__mine-in {
   animation: ch-in var(--ch-dur-quick) var(--ch-ease-ios) both;
 }
+
+/* CAL-5: today's on-deck card, a coach's start-of-practice key above the day's rows: an ivory card on the page's linen,
+   the phase in green, the attendance so far and Take attendance. Settled, its key steps down to a ghost. */
+.ch-calm-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 4px;
+  padding: 12px 16px;
+  border-radius: var(--ch-radius-lg);
+  background: var(--ch-card-bg);
+  box-shadow: var(--ch-card-shadow);
+}
+.ch-calm-deck__when {
+  font: var(--ch-type-footnote);
+  line-height: var(--ch-lead-caption);
+  color: var(--ch-text-secondary);
+}
+.ch-calm-deck__phase {
+  color: var(--ch-green-600);
+}
+.ch-calm-deck__title {
+  font: var(--ch-type-headline);
+  color: var(--ch-text-primary);
+}
+.ch-calm-deck__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}

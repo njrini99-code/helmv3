@@ -81,6 +81,7 @@ import { EventLiveRow } from './live-events';
 import { FORMER_MEMBER } from '../../lib/person-fallback';
 import { nudgeLink, nudgeTargets } from './peek';
 import { useDeviceZone } from './device-zone';
+import { reportTally, tallyKey } from './attendance-tally';
 
 export type ChInsp =
   | { kind: 'event'; id: string; date: string }
@@ -964,6 +965,15 @@ export function Attendance({ ctx, id, date }: { ctx: InspCtx; id: string; date: 
       code: 'CH-6011',
     }),
   );
+
+  // CAL-5: what this read and each save hold, for the Day page's on-deck card (it makes no read of its own).
+  const people = e?.people;
+  useEffect(() => {
+    if (!saved || !people) return;
+    const marked = people.filter((p) => saved[p]).length;
+    const here = people.filter((p) => saved[p] === 'present' || saved[p] === 'late').length;
+    reportTally(tallyKey(id, date), { invited: people.length, marked, here });
+  }, [saved, people, id, date]);
 
   if (!e) return null;
   const present = e.people.filter((p) => (marks[p] ?? saved?.[p]) === 'present' || (marks[p] ?? saved?.[p]) === 'late').length;

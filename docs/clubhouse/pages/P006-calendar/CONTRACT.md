@@ -649,7 +649,17 @@ answer as its mark until the event starts (Going in green; Maybe and Can't
 make it neutral), last in the same order; when the re-read confirms a new
 reply, the old badge and the new crossfade on the quick beat (iOS curve) and
 the row takes L6's changed wash (`data-ch-saved`, 520 ms), on the viewer's own
-row only (CAL-12, owner pick 2026-12-03). The phone spec is `docs/clubhouse/phone/calendar.md` (approved, D-22);
+row only (CAL-12, owner pick 2026-12-03). On today, a coach's phone Day leads
+with a card for the event that is on (else the one starting within 30 minutes,
+else one that ended within 2 hours with marks not all saved): its phase, time
+and place, the attendance so far and Take attendance, which opens the existing
+Attendance panel, silently. It is never for a cancelled event, a class, busy
+time, a trip, an all-day event or one with no invitees. Its counts are the
+Attendance panel's own read and saves ("12 invited · 3 marked"; "12 invited"
+before the panel has read the event); once every mark is saved it quiets to
+"12 marked · 11 here" with a plain Attendance key, and after the event it
+leaves. The rows below keep theirs; players get no card (CAL-5, owner pick
+2026-12-03). The phone spec is `docs/clubhouse/phone/calendar.md` (approved, D-22);
 its differences from the board are Q-67.
 
 | Bridge ID | Code | Name | Meaning |

@@ -465,6 +465,28 @@ export function yourTimeLine(
   return w.date === e.date ? `${time} your time` : `${time} ${dowOf(w.date)} your time`;
 }
 
+/**
+ * CAL-5: the event that leads a coach's phone on the day, with Take attendance one tap away: a team event with invitees
+ * (never cancelled, a class, busy time or a trip) that is on now, starts within 30 minutes, or ended within 2 hours and
+ * isn't settled (every invitee's mark saved, as far as the Attendance panel has read). On now wins, then the next to
+ * start, then the latest to end. Timed events of today only.
+ */
+export function onDeck(
+  events: ReadonlyArray<Pick<ChCalEvent, 'id' | 'date' | 'type' | 'cancelled' | 'allDay' | 'start' | 'end' | 'people' | 'trip' | 'span'>>,
+  now: { date: string; hour: number },
+  settled: (e: { id: string; date: string }) => boolean = () => false,
+): { id: string; date: string; phase: 'now' | 'next' | 'ended' } | null {
+  const team = events.filter(
+    (e) => e.date === now.date && !e.cancelled && !e.allDay && e.start != null && e.end != null && e.type !== 'class' && e.type !== 'busy' && !e.trip && !e.span && e.people.length > 0,
+  );
+  const live = team.find((e) => e.start! <= now.hour && e.end! > now.hour);
+  if (live) return { id: live.id, date: live.date, phase: 'now' };
+  const next = team.filter((e) => e.start! > now.hour && e.start! - now.hour <= 0.5).sort((a, b) => a.start! - b.start!)[0];
+  if (next) return { id: next.id, date: next.date, phase: 'next' };
+  const ended = team.filter((e) => e.end! <= now.hour && now.hour - e.end! <= 2 && !settled(e)).sort((a, b) => b.end! - a.end!)[0];
+  return ended ? { id: ended.id, date: ended.date, phase: 'ended' } : null;
+}
+
 export function dayLabel(date: string, today: string): string {
   return `${date === today ? 'Today · ' : ''}${dowOf(date)}, ${dayNum(date)} ${monthName(date)}`;
 }

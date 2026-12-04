@@ -1234,6 +1234,7 @@ function CalendarBody({
           onSubscribe={() => setSubs(true)}
           more={coach ? moreItems.filter((i) => i.icon !== Printer) : [hoursItem]}
           onMove={coach ? onGridMove : undefined}
+          onAttend={coach ? (e) => setInsp({ kind: 'attendance', id: e.id, date: e.date }) : undefined}
         />
         {/* The desktop's detail panel, as a sheet (board: event detail). */}
         <Modal
