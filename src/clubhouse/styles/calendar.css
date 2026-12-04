@@ -4784,17 +4784,17 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
   }
 }
 
-/* CAL-4: the player's reply says when replies close; the line wraps under the heading rather than crowding it, and a
-   deadline still ahead reads in champagne (a due date: attention, not a warning). */
+/* CAL-4 with the owner's accept (2026-12-03): the player's Accept section leads the sheet while owed; its heading wraps
+   under a long "Open to the whole team" rather than crowding it, and the one button sits under it. */
+.ch-in__reply > button {
+  align-self: flex-start;
+}
 .ch-in__reply .ch-in__sechead {
   flex-wrap: wrap;
   row-gap: 2px;
 }
-.ch-in__reply .ch-in__due {
-  color: var(--ch-champagne-ink);
-}
 
-/* CAL-6: a coach's Day and List row says how many replies are still out ("4 to reply"), a quiet figure at the row's end
+/* CAL-6: a coach's Day and List row says how many invited players haven't accepted ("4 not accepted"), a quiet figure at the row's end
    in tertiary ink, amber on the event's own day, when replies matter most. Tabular figures (.ch-num); it never wraps. */
 .ch-calm-ev__out,
 .ch-ag__out {
@@ -4972,13 +4972,14 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
   padding-bottom: 8px;
   box-shadow: inset 0 calc(-1 * var(--ch-hairline-w)) 0 var(--ch-ledger-rule-soft);
 }
+/* Owner, 2026-12-03 (accept, not RSVP): a quiet label over the rows, not a header. */
 .ch-calm-owed__h {
   display: flex;
   align-items: baseline;
   gap: 8px;
   margin: 0 0 4px;
-  font: var(--ch-type-headline);
-  color: var(--ch-text-primary);
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
 }
 .ch-calm-owed__h span {
   font: var(--ch-type-footnote);
@@ -5017,9 +5018,6 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
 .ch-calm-owed__b span {
   font: var(--ch-type-footnote);
   color: var(--ch-text-tertiary);
-}
-.ch-calm-owed__b span.ch-calm-owed__due {
-  color: var(--ch-champagne-ink);
 }
 
 /* CAL-8: the window a coach draws on empty time, before the editor opens: a dashed green outline over a pale wash, its
@@ -5088,4 +5086,9 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
   gap: 8px;
   padding-top: 16px;
   border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
+}
+
+/* The Summary's "N more events are waiting to be accepted this week" under its rows. */
+.ch-in__more {
+  padding-top: 8px;
 }

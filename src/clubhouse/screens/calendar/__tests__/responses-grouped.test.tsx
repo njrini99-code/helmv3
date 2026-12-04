@@ -80,18 +80,21 @@ function mount(e: ChCalEvent) {
 
 const names = (sec: Element) => [...sec.querySelectorAll('.ch-in__person > span:nth-child(2)')].map((n) => n.textContent);
 
-describe('CAL-7: Responses list who hasn’t answered first, with Nudge', () => {
-  it('groups No reply, Maybe, Can’t make it, Going, alphabetical inside each, with counts', () => {
+describe('CAL-7 with the owner’s accept: Responses list who hasn’t accepted first, with Nudge, and no breakdown', () => {
+  it('groups Not accepted, Accepted, and an older Maybe plainly last, alphabetical inside each, with counts', () => {
     const { container } = mount(ev());
     const groups = [...container.querySelectorAll('.ch-in__grp')];
-    expect(groups.map((g) => g.querySelector('h3')!.textContent)).toEqual(['No reply · 3', 'Maybe · 1', 'Going · 2']);
+    expect(groups.map((g) => g.querySelector('h3')!.textContent)).toEqual(['Not accepted · 3', 'Accepted · 2', 'Answered before · 1']);
     expect(names(groups[0]!)).toEqual(['Cole Bennett', 'Lena Ortiz', 'Former member']);
-    expect(names(groups[2]!)).toEqual(['Ava Brooks', 'Ella Park']);
-    // The four count tiles stay.
-    expect(container.querySelector('.ch-in__resp')).not.toBeNull();
+    expect(names(groups[1]!)).toEqual(['Ava Brooks', 'Ella Park']);
+    // The older answer keeps its own word on its row; nobody else carries a badge.
+    expect(groups[2]!.querySelector('.ch-in__person')!.textContent).toMatch(/Maybe$/);
+    expect(groups[0]!.querySelector('.ch-badge')).toBeNull();
+    // The tiles: Accepted, Not accepted, and the older answers apart; no Going / Maybe / Can't tiles.
+    expect([...container.querySelectorAll('.ch-in__resp dt')].map((d) => d.textContent)).toEqual(['Accepted', 'Not accepted', 'Answered before']);
   });
 
-  it('Nudge sits at the head of No reply, for the players still on the team only', () => {
+  it('Nudge sits at the head of Not accepted, for the players still on the team only', () => {
     const { container } = mount(ev());
     const first = container.querySelector('.ch-in__grp')!;
     const link = within(first as HTMLElement).getByRole('link', { name: 'Nudge 2' });

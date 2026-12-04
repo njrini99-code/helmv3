@@ -60,9 +60,9 @@ const now = { date: DAY, hour: 9 };
 const overlap = { id: 'o1', eventId: 'a', who: 'jonah', from: 18.25, to: 18.75 } as never;
 
 describe('CAL-1: the week’s Needs attention in one line', () => {
-  it('a coach: overlaps and the replies pending this week; nothing when nothing is due', () => {
+  it('a coach: overlaps and the players who haven’t accepted this week; nothing when nothing is due', () => {
     const events = [ev('a'), ev('b', { date: '2026-12-05', startIso: '2026-12-05T23:15:00Z' })];
-    expect(attentionLine({ now, events, overlaps: [overlap], role: 'coach', viewerPlayerId: null, rsvpError: false })).toBe('1 overlap · 4 replies pending this week');
+    expect(attentionLine({ now, events, overlaps: [overlap], role: 'coach', viewerPlayerId: null, rsvpError: false })).toBe('1 overlap · 4 not accepted this week');
     expect(attentionLine({ now, events: [ev('a', { rsvpRequired: false })], overlaps: [], role: 'coach', viewerPlayerId: null, rsvpError: false })).toBeNull();
     // Cancelled events are out, and next week's too.
     expect(attentionLine({ now, events: [ev('a', { cancelled: true }), ev('c', { date: '2026-12-11' })], overlaps: [], role: 'coach', viewerPlayerId: null, rsvpError: false })).toBeNull();
@@ -70,8 +70,8 @@ describe('CAL-1: the week’s Needs attention in one line', () => {
 
   it('a player: their own owed replies only', () => {
     const events = [ev('a'), ev('b', { date: '2026-12-05', startIso: '2026-12-05T23:15:00Z' }), ev('c', { people: ['ava', 'cole'] })];
-    expect(attentionLine({ now, events, overlaps: [], role: 'player', viewerPlayerId: 'jonah', rsvpError: false })).toBe('2 events need your reply');
-    expect(attentionLine({ now, events: [ev('a')], overlaps: [], role: 'player', viewerPlayerId: 'jonah', rsvpError: false })).toBe('1 event needs your reply');
+    expect(attentionLine({ now, events, overlaps: [], role: 'player', viewerPlayerId: 'jonah', rsvpError: false })).toBe('2 events to accept');
+    expect(attentionLine({ now, events: [ev('a')], overlaps: [], role: 'player', viewerPlayerId: 'jonah', rsvpError: false })).toBe('1 event to accept');
   });
 
   it('a failed replies read never claims caught up', () => {
@@ -98,16 +98,16 @@ describe('CAL-1 on the phone', () => {
     const user = userEvent.setup();
     const { container } = render(tree({ ...PREVIEW_CALENDAR, ...base, events: [ev('a')] }));
     const line = container.querySelector('.ch-calm-attn')!;
-    expect(line.textContent).toBe('2 replies pending this week');
+    expect(line.textContent).toBe('2 not accepted this week');
     await user.click(line as HTMLElement);
     const dialog = await screen.findByRole('dialog', { name: 'Needs attention' });
-    await user.click(within(dialog).getByRole('button', { name: /2 replies pending/ }));
+    await user.click(within(dialog).getByRole('button', { name: /2 not accepted/ }));
     await waitFor(() => expect(screen.getByRole('dialog', { name: 'Meeting a' })).toBeTruthy());
   });
 
   it('a player reads their owed replies; no line when nothing is due', () => {
     const { container, unmount } = render(tree({ ...PREVIEW_CALENDAR_PLAYER, ...base, events: [ev('a')] }));
-    expect(container.querySelector('.ch-calm-attn')!.textContent).toBe('1 event needs your reply');
+    expect(container.querySelector('.ch-calm-attn')!.textContent).toBe('1 event to accept');
     unmount();
     const quiet = render(tree({ ...PREVIEW_CALENDAR_PLAYER, ...base, events: [ev('a', { rsvp: { jonah: 'accepted' } })] }));
     expect(quiet.container.querySelector('.ch-calm-attn')).toBeNull();

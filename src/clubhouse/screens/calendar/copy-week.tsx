@@ -148,7 +148,7 @@ export function CopyWeekSheet({
         {!checked && rows.length > 0 && <p className="ch-copy__foot">Next week isn’t loaded here, so clashes aren’t checked. Each event’s editor checks them.</p>}
         <div className="ch-copy__tell">
           <Switch checked={notify} onChange={setNotify} label="Tell invited players" />
-          <p className="ch-copy__foot">Only events that ask for replies send invitations. Off, the copies appear on players’ calendars without a notice.</p>
+          <p className="ch-copy__foot">Only events that ask players to accept send invitations. Off, the copies appear on players’ calendars without a notice.</p>
         </div>
       </div>
     </Modal>

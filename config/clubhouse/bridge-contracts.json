@@ -5591,7 +5591,7 @@
     "category": 1,
     "item": 1,
     "name": "CALENDAR_READY",
-    "meaning": "Calendar opens on the week that holds today for a coach, and on the List from today for a player (CAL-2, owner 2026-12-03): the month, the count of team events this week and the team's zone, the week grid, and beside it the day's panel (today's events, what needs attention, where the data comes from); a coach also gets New event. On the phone the week opens as Day; a player's List opens with Needs your reply.",
+    "meaning": "Calendar opens on the week that holds today for a coach, and on the List from today for a player (CAL-2, owner 2026-12-03): the month, the count of team events this week and the team's zone, the week grid, and beside it the day's panel (today's events, what needs attention, where the data comes from); a coach also gets New event. On the phone the week opens as Day; a player's List opens with the events they still have to accept, under a quiet To accept label (owner, 2026-12-03: accept, not RSVP).",
     "status": "implemented",
     "where": "src/clubhouse/screens/calendar/Calendar.tsx#Calendar; src/clubhouse/screens/calendar/inspector.tsx#Summary; src/clubhouse/screens/calendar/CalendarPhone.tsx#CalendarPhone",
     "tests": [
@@ -6246,7 +6246,7 @@
     "item": 10,
     "name": "A_PLAYERS_REPLY_FAILS",
     "chCode": "CH-6010",
-    "meaning": "A player's reply fails (or is locked)",
+    "meaning": "A player's accept fails (or is locked)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/calendar.md"
   },
@@ -7015,7 +7015,7 @@
     "category": 8,
     "item": 7,
     "name": "REPLY_IS_FOR_INVITED_PLAYERS",
-    "meaning": "A player is offered the reply (Going, Maybe, Can't make it) only on an event that requires an RSVP, whose invite list they are on or that invites no one (the team's: any player may reply, as production allows, golf_event_attendance_insert_self; told \"Open to the whole team\"; from the rows, an invite list is the rows the coach's invitation wrote, notified_at, so a teammate's own reply keeps it open; and once migration 20261017102000 is applied the count function's coach_invited says the same, so a teammate's reply still keeps it open), that has not started and is not cancelled, locked when the server locks it (`lib/calendar/rsvp.ts`, as Fairway's drawer reads it): a timed event at its stored start, an all-day event 24 hours after its stored UTC midnight, every day of a run with the run, and any event past its reply deadline (`rsvp_deadline`, which Fairway's editor can set). While the reply is owed when the event is opened it is the panel's first section, above what changed and the facts, and once answered it sits under the facts (decided as the panel opens, so a re-read never moves it under a finger); it says when replies close, in the team's zone and the device's clock, the earlier of the start and the deadline: \"Reply by today, 12:00 PM\", \"Replies close when it starts, 3:30 PM\", \"You can change it until 12:00 PM today\", and once locked \"Replies closed today at 12:00 PM.\" or \"Replies closed when it started, today at 3:30 PM.\" (CAL-4, owner pick 2026-12-03; no countdown). An event without RSVP (requires_rsvp off or null, the default) shows no reply control, reply counts or badges, Needs attention row or Nudge; the coach panel lists it as Invited. The editor Require RSVP switch is off for a new event and is sent on create, edit and series edit (series only when changed).",
+    "meaning": "A player is offered one action, Accept (owner, 2026-12-03: \"RSVP for an event isn't important, just put accept or acknowledge\"; it writes the server's own 'accepted', and the status enum is unchanged), only on an event that requires an RSVP, whose invite list they are on or that invites no one (the team's: any player may reply, as production allows, golf_event_attendance_insert_self; told \"Open to the whole team\"; from the rows, an invite list is the rows the coach's invitation wrote, notified_at, so a teammate's own reply keeps it open; and once migration 20261017102000 is applied the count function's coach_invited says the same, so a teammate's reply still keeps it open), that has not started and is not cancelled, locked when the server locks it (`lib/calendar/rsvp.ts`, as Fairway's drawer reads it): a timed event at its stored start, an all-day event 24 hours after its stored UTC midnight, every day of a run with the run, and any event past its reply deadline (`rsvp_deadline`, which Fairway's editor can set). While it is owed when the event is opened, Accept is the panel's first section, above what changed and the facts, and once accepted it reads \"Accepted\" under the facts (decided as the panel opens, so a re-read never moves it under a finger); once locked and not accepted it reads \"Not accepted\". There is no Going, Maybe or Can't make it, and no line about when replies close (CAL-4, owner pick 2026-12-03, as amended by the owner's accept the same day). An older Maybe or Can't make it still lets the player Accept. An event without RSVP (requires_rsvp off or null, the default) shows no Accept, counts or badges, Needs attention row or Nudge; the coach panel lists it as Invited. The editor's Ask players to accept switch (requires_rsvp) is off for a new event and is sent on create, edit and series edit (series only when changed).",
     "status": "implemented",
     "where": "src/clubhouse/screens/calendar/inspector.tsx#EventDetail, PlayerReply",
     "tests": [
@@ -7056,7 +7056,7 @@
     "category": 9,
     "item": 1,
     "name": "CHANGE_LANDED",
-    "meaning": "A change that goes through the shell's useAction and lands names itself in a toast with the success haptic: Published, Moved or Saved, Cancelled, link ready, Busy time added, Removed, Attached, the player's reply, and the attendance marks saved.",
+    "meaning": "A change that goes through the shell's useAction and lands names itself in a toast with the success haptic: Published, Moved or Saved, Cancelled, link ready, Busy time added, Removed, Attached, the player's accept, and the attendance marks saved.",
     "status": "implemented",
     "where": "src/clubhouse/screens/calendar/editor.tsx; src/clubhouse/screens/calendar/extras.tsx; src/clubhouse/screens/calendar/inspector.tsx (useAction copy)",
     "tests": [
@@ -7250,7 +7250,7 @@
     "category": 13,
     "item": 1,
     "name": "REPLY_SHOWS_AT_ONCE",
-    "meaning": "A player's reply shows as chosen the moment they tap it and goes back to the last answer the server confirmed if the write is refused (CH-6010); the page reads again when it lands.",
+    "meaning": "A player's Accept shows as Accepted the moment they tap it and goes back to Accept if the write is refused or never reaches the server (CH-6010); the page reads again when it lands.",
     "status": "implemented",
     "where": "src/clubhouse/screens/calendar/inspector.tsx#PlayerReply",
     "tests": [

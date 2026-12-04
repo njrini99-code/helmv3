@@ -86,8 +86,8 @@ function mount(over: Partial<ChCalendarData>) {
   );
 }
 
-describe('CAL-2: Needs your reply heads a player’s List', () => {
-  it('each owed event, soonest first, with when replies close; answered and cancelled ones are left out', () => {
+describe('CAL-2 with the owner’s accept: To accept heads a player’s List, quietly', () => {
+  it('each event still to accept, soonest first, with no deadline line; accepted and cancelled ones are left out', () => {
     const { container } = mount({
       events: [
         ev('late', { date: '2026-12-08', startIso: '2026-12-08T23:15:00Z' }),
@@ -97,14 +97,15 @@ describe('CAL-2: Needs your reply heads a player’s List', () => {
       ],
     });
     const sec = container.querySelector('.ch-calm-owed') as HTMLElement;
-    expect(within(sec).getByRole('heading').textContent).toBe('Needs your reply 2');
+    expect(within(sec).getByRole('heading').textContent).toBe('To accept 2');
     expect([...sec.querySelectorAll('b')].map((b) => b.textContent)).toEqual(['Meeting soon', 'Meeting late']);
-    expect(within(sec).getByText('Reply by tomorrow, 12:00 PM')).toBeTruthy();
+    expect(sec.textContent).not.toMatch(/Reply by|Replies close/);
+    expect(within(sec).getAllByText('Accept')).toHaveLength(2);
     // It sits above the coming days.
     expect(sec.compareDocumentPosition(container.querySelector('.ch-ag, .ch-ag__row')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('a tap opens the event with the reply first', async () => {
+  it('a tap opens the event with Accept first', async () => {
     const { container } = mount({ events: [ev('soon')] });
     (container.querySelector('.ch-calm-owed__row') as HTMLButtonElement).click();
     const dialog = await screen.findByRole('dialog', { name: 'Meeting soon' });
