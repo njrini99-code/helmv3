@@ -146,7 +146,7 @@ describe('Clubhouse motion durations (D-64 as built)', () => {
     expect(rules).toMatch(/`ui\/Swap` under Reduce Motion crossfades over 180 ms on ease-out/);
     expect(rules).toMatch(/slides only the players who changed place/);
     const src = (f: string) => readFileSync(join(process.cwd(), 'src/clubhouse', f), 'utf8');
-    expect(src('ui/Swap.tsx')).toMatch(/mode === 'fade' \? FADE/);
+    expect(src('ui/Swap.tsx')).toMatch(/if \(mode === 'fade'\) return FADE;/);
     expect(src('shell/PhoneScreen.tsx')).toMatch(/duration: CH_PUSH_MS, easing: CH_EASE_IOS_CSS/);
     expect(src('screens/settings/phone/SettingsPhone.tsx')).toMatch(/CH_PUSH_TWEEN/);
     expect(src('screens/settings/phone/SettingsPhone.tsx')).toMatch(/CH_POP_TWEEN/);

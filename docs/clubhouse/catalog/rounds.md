@@ -240,7 +240,7 @@ same the Fairway entry runs, so the hint can never disagree with the button.
 | --- | --- | --- | --- | --- |
 | CH-11601 | Hovering a round that opens its review | On desktop the row takes the Ledger row tint (quick) and a deeper one on press (press), with no lift and no scale | `a.ch-rd-sc`, `--ch-ledger-row-press` | preview |
 | CH-11602 | The shot log opens | Its chevron turns (base); the rows show at once. No turn with reduced motion | `ShotLog`, `.ch-rt-log__chev` | preview |
-| CH-11604 | Stepping through a round's holes | The hole's shots slide 12px in the direction of travel (base in, quick out) while the hole's head and the arrows stay put. A 180 ms crossfade with reduced motion (CH-1616, MO-15) | `Swap kind="slide"` in `HoleCard` | preview |
+| CH-11604 | Stepping through a round's holes | The hole's shots slide 12px in the direction of travel (base in, quick out) while the hole's head and the arrows stay put. Under Reduce Motion a 180 ms crossfade with nothing moving; instant with Animations off | `Swap kind="slide"` in `HoleCard` | preview |
 | CH-11603 | Submitting the round | A spinner (still with reduced motion) and what is really happening: "Saving 71 shots, updating your stats and writing the round recap." No timed fake steps (Q-72d). Posted: a tick (the success haptic, once), "Round posted", "Your 74 (+2) at Finley GC is posted.", View round review, which opens on its own after two and a half seconds | `SubmitOverlay` | round-tracking.test › CH-11603 |
 
 ## 117xx Haptics

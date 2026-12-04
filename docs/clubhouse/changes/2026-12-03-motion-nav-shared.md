@@ -23,11 +23,10 @@ Held items:     none
   iOS curve, transform and opacity only). The page beneath is the live page, so its row figure is the one hidden
   (`.ch-pscreen[data-ch-sharing] [data-ch-share]` hides the target in `styles/shell.css`). A finger, the screen leaving,
   or Reduce Motion / Animations off ends or skips the flight.
-- `ui/Swap.tsx` (MO-15): under Reduce Motion a swap now crossfades over 180 ms on ease-out in place (`swapVariants`),
-  following the written rule (MOTION-AND-VISUAL 3.11: anything that travels becomes a 180 ms fade); it was instant.
-  Animations off is still instant. New opt-in `glideAfter` selector also glides the next siblings of the frame's
-  enclosing section when the frame's height changes. Every `Swap` caller gets the new Reduce Motion behaviour; the
-  catalog rows that said "instant with reduced motion" for a `Swap` now say so (14 rows across 10 catalogs).
+- `ui/Swap.tsx` (MO-15): its Reduce Motion fade and `swapVariants` are #2762's (agent/motion-coach), taken byte for
+  byte with its `swap-reduce-motion.test.tsx`, so the two merge cleanly; the catalog rows both PRs reword read as
+  #2762's. This change adds only the opt-in `glideAfter` selector (`useGlideAfter`): when the frame's height changes,
+  the siblings after the ancestor it names glide too, so Home's card moves the sections below its section.
 - `lib/use-flip-rows.ts`: moved from `screens/roster/` (git mv, unchanged behaviour) so Team stats' Players can use it
   (MO-16).
 - `.claude/rules/clubhouse.md` gains one line naming these picks; `CHECKLIST_TEMPLATE.md` widens the shared-figure
@@ -36,10 +35,10 @@ Held items:     none
 ### Why
 
 - Owner picks on 2026-12-03 from the motion options (motion-2.json). MO-11 and MO-13 widen share-morph and its pinned
-  text, approved as one change. Reduce Motion for `ui/Swap`: the owner asked to follow the written rule, a 180 ms fade.
+  text, approved as one change. Reduce Motion for `ui/Swap`: the owner asked to follow the written rule, a 180 ms fade (built in #2762).
 
 ### Verification
 
 - New tests: `lib/__tests__/nav-motion-stats-player.test.ts`, `lib/__tests__/share-morph-scope.test.ts`,
-  `shell/__tests__/phone-screen-share.test.tsx`, `ui/__tests__/Swap-reduced-glide.test.tsx`; the pinned motion test.
+  `shell/__tests__/phone-screen-share.test.tsx`, `ui/__tests__/Swap-glide-after.test.tsx`; the pinned motion test.
 - Not checked on a device (code-only session: no browser, no Simulator). See the PR for the list.

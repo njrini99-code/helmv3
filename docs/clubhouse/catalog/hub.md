@@ -144,7 +144,7 @@ Logistics first.
 | # | When | They see | How | Test |
 | --- | --- | --- | --- | --- |
 | CH-10602 | Changing tabs | The underline slides to the new tab on the press (quick), as on a player's profile | `layoutId` on `.ch-hb-tabs__bar` | preview |
-| CH-10603 | The tab's panel swaps | The panel renders just behind the underline (`useDeferredValue`) and fades in with a 6px rise (base) while the old one fades out (quick), hidden from assistive tech. A 180 ms crossfade with reduced motion (CH-1616, MO-15); never on first paint | `Swap` (`ui/Swap.tsx`) | hub.test › CH-10409 |
+| CH-10603 | The tab's panel swaps | The panel renders just behind the underline (`useDeferredValue`) and fades in with a 6px rise (base) while the old one fades out (quick), hidden from assistive tech. Under Reduce Motion a 180 ms crossfade with nothing moving; instant with Animations off; never on first paint | `Swap` (`ui/Swap.tsx`) | hub.test › CH-10409 |
 
 ## 107xx Haptics
 
