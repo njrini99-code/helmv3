@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { clearDrillScore, recordDrillScore } from '@/app/golf/actions/practice-scores';
 import { checkScore, clampScore, formatWords, scoreText, type DrillResult, type ScoredDrill, type ScoreFormat } from '@/lib/golf/practice-scores';
 import { haptic } from '../../lib/haptics';
+import { chipNames } from '../../lib/names';
 import { chReport } from '../../lib/track';
 import { Button, IconButton } from '../../ui/Button';
 import { useToast } from '../../ui/Toast';
@@ -31,8 +32,11 @@ function useAlive() {
   return alive;
 }
 
-/** Parse what was typed; NaN when it isn't a whole number yet. */
+/** Parse what was typed; NaN when it isn't a whole number yet (blank included, so nothing entered never saves as a zero). */
 const typed = (s: string): number => (/^-?\d{1,4}$/.test(s.trim()) ? Number(s.trim()) : Number.NaN);
+
+/** What the value field shows for a score: the saved value, or blank when there is none yet (never a 0 that Save would record). */
+export const shown = (r: { value: number } | undefined): string => (r ? String(r.value) : '');
 
 /** The value keys: −, the number, + ("of 10" for makes), and quick adds for a points drill's outcomes. */
 export function ScoreKeypad({ format, outcomes = [], text, onText, label }: { format: ScoreFormat; outcomes?: ScoredDrill['outcomes']; text: string; onText: (s: string) => void; label: string }) {
@@ -95,11 +99,11 @@ function RunDrill({ planId, drill, results, players, preview, endsAt }: { planId
   const [saved, setSaved] = useState<Map<string, DrillResult>>(() => new Map(results.filter((r) => r.blockId === drill.blockId && r.drillId === drill.drillId).map((r) => [key(r.blockId, r.drillId, r.playerId), r])));
   const scoreOf = (playerId: string) => saved.get(key(drill.blockId, drill.drillId, playerId));
   const [who, setWho] = useState<string>(() => players.find((p) => !scoreOf(p.id))?.id ?? players[0]!.id);
-  const [text, setText] = useState(() => String(scoreOf(who)?.value ?? 0));
+  const [text, setText] = useState(() => shown(scoreOf(who)));
   const [busy, setBusy] = useState(false);
   const pick = (id: string) => {
     setWho(id);
-    setText(String(scoreOf(id)?.value ?? 0));
+    setText(shown(scoreOf(id)));
   };
   const value = typed(text);
   const bad = Number.isNaN(value) ? 'Enter a whole number.' : checkScore(drill.format, value);
@@ -115,7 +119,7 @@ function RunDrill({ planId, drill, results, players, preview, endsAt }: { planId
     const after = players.find((p) => p.id !== who && !next.has(key(drill.blockId, drill.drillId, p.id)));
     if (after) {
       setWho(after.id);
-      setText('0');
+      setText('');
     }
   };
   const clear = async () => {
@@ -131,9 +135,10 @@ function RunDrill({ planId, drill, results, players, preview, endsAt }: { planId
     const next = new Map(saved);
     next.delete(key(drill.blockId, drill.drillId, who));
     setSaved(next);
-    setText('0');
+    setText('');
   };
   const done = players.filter((p) => scoreOf(p.id)).length;
+  const chips = chipNames(players.map((p) => p.name));
   const current = scoreOf(who);
   return (
     <div className="ch-prc-score is-run" role="group" aria-label={`Scores for ${drill.name}`} data-ch="run-scores">
@@ -147,11 +152,11 @@ function RunDrill({ planId, drill, results, players, preview, endsAt }: { planId
         <b>{drill.name}</b> <span>{[formatWords(drill.format), drill.format.best].filter(Boolean).join(' · ')}</span>
       </p>
       <div className="ch-hscroll ch-pills ch-prc-score__who" role="group" aria-label="Player">
-        {players.map((p) => {
+        {players.map((p, i) => {
           const s = scoreOf(p.id);
           return (
             <button data-ctl="CTL-P017-162" key={p.id} type="button" className="ch-pill" aria-pressed={p.id === who} onClick={() => pick(p.id)}>
-              {p.name.split(' ')[0]}
+              {chips[i]}
               {s && <span className="ch-num"> · {scoreText(s)}</span>}
             </button>
           );
@@ -191,7 +196,7 @@ function PlayerDrill({ planId, playerId, drill, results, preview }: { planId: st
   const toast = useToast();
   const alive = useAlive();
   const today = results.find((r) => r.planId === planId && r.blockId === drill.blockId);
-  const [text, setText] = useState(String(today?.value ?? 0));
+  const [text, setText] = useState(() => shown(today));
   const [savedValue, setSavedValue] = useState<number | null>(today?.value ?? null);
   const [busy, setBusy] = useState(false);
   const value = typed(text);

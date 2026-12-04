@@ -586,7 +586,8 @@ describe('Settings · 84xx loading', () => {
     await user.type(screen.getByLabelText('Full name'), 's');
     await user.click(within(card('Profile')).getByRole('button', { name: 'Save changes' }));
     const busy = within(card('Profile')).getByRole('button', { name: 'Saving…' });
-    expect(busy).toBeDisabled();
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(busy).toHaveAttribute('aria-disabled', 'true');
     expect(code('CH-8402')).not.toBeNull();
     await act(async () => resolve({ success: true }));
     expect(saveProfile).toHaveBeenCalledTimes(1);
@@ -2245,7 +2246,8 @@ describe('Settings · phone (docs/clubhouse/phone/settings.md)', () => {
       const sheet = await openProfile(user);
       await user.type(within(sheet).getByLabelText('Full name'), ' Jr');
       await user.click(within(sheet).getByRole('button', { name: 'Save' }));
-      expect(within(sheet).getByRole('button', { name: 'Saving…' })).toBeDisabled();
+      // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+      expect(within(sheet).getByRole('button', { name: 'Saving…' })).toHaveAttribute('aria-disabled', 'true');
       expect(code('CH-8402')).not.toBeNull();
       // Nothing closes it meanwhile: not Cancel, not a swipe (which springs back), and no discard question.
       await user.click(within(sheet).getByRole('button', { name: 'Cancel' }));

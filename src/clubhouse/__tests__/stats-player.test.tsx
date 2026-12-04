@@ -129,7 +129,8 @@ describe('Stats player · saves', () => {
     await user.type(screen.getByRole('textbox', { name: 'What to work on' }), 'Lag putting');
     await user.click(screen.getByRole('button', { name: 'Propose focus area' }));
     await expectCode('CH-5401', /Adding…/);
-    expect((code('CH-5401')!.closest('button') as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((code('CH-5401')!.closest('button') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
   });
 });
 
