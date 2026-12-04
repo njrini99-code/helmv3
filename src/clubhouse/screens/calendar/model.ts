@@ -352,6 +352,125 @@ export function endLabel(e: Pick<ChCalEvent, 'allDay' | 'start' | 'end' | 'date'
   return fmtHour(e.end, meridiem, clock);
 }
 
+/**
+ * CAL-10: a row's time column, two lines that each fit it without wrapping. The start (bare on the phone's Day row, where
+ * the end line says the half) over the end with its half ("6:30" over "7:30 AM"). A timed run over several days names its
+ * part: the first day's end is where the run ends ("10:00" over "→ 2:00 AM", `through`), the last day reads "Until" over
+ * "2:00 AM", and a middle day "All day" on one line. All-day events read "All day". In the team's zone and the device's clock.
+ */
+export function rowTimes(
+  e: Pick<ChCalEvent, 'allDay' | 'start' | 'end' | 'date' | 'span'>,
+  meridiem = true,
+  clock: ChClock = '12',
+): { top: string; end: string | null; through: boolean } {
+  if (e.allDay || e.start == null) return { top: 'All day', end: null, through: false };
+  const s = e.span;
+  if (s?.start != null && s.end != null) {
+    if (e.date === s.from) return { top: fmtHour(e.start, meridiem, clock), end: fmtHour(s.end, true, clock), through: true };
+    if (e.date === s.to) return { top: 'Until', end: fmtHour(s.end, true, clock), through: false };
+    return { top: 'All day', end: null, through: false };
+  }
+  return { top: fmtHour(e.start, meridiem, clock), end: e.end == null ? null : fmtHour(e.end, true, clock), through: false };
+}
+
+/** Minutes `timeZone` is ahead of UTC at the instant `at` (DST included). */
+export function zoneOffsetMin(at: number, timeZone: string): number {
+  const w = zonedWallTime(at, timeZone);
+  return Math.round((Date.parse(`${w.date}T00:00:00Z`) + w.hour * 3_600_000 - at) / 60_000);
+}
+
+/**
+ * CAL-11: minutes the team's zone is ahead of the device's at `at` (negative: behind), worked out at that instant so a DST
+ * change on either side is right. 0 when the zones agree, or the device's is unknown.
+ */
+export function zoneGapMin(at: number, teamTz: string, deviceTz: string | null): number {
+  if (!deviceTz || deviceTz === teamTz || !Number.isFinite(at)) return 0;
+  try {
+    return zoneOffsetMin(at, teamTz) - zoneOffsetMin(at, deviceTz);
+  } catch {
+    return 0;
+  }
+}
+
+/** "2 hours ahead of you", "1 hour behind you", "5 hours 30 minutes ahead of you"; null when there is no gap. */
+export function zoneGapWords(min: number): string | null {
+  if (!min) return null;
+  const a = Math.abs(min);
+  const h = Math.floor(a / 60);
+  const m = a % 60;
+  const amount = [h ? `${h} ${h === 1 ? 'hour' : 'hours'}` : null, m ? `${m} ${m === 1 ? 'minute' : 'minutes'}` : null].filter(Boolean).join(' ');
+  return `${amount} ${min > 0 ? 'ahead of' : 'behind'} you`;
+}
+
+/**
+ * CAL-11: a timed event's start on the device's clock, "6:10 AM your time" (with the day, "11:10 PM Wed your time", when
+ * it falls on another), or null when the zones agree, it is all day, or it is a later day of a run. The event itself stays
+ * in the team's zone (60104); this only adds the local reading.
+ */
+export function yourTimeLine(
+  e: Pick<ChCalEvent, 'allDay' | 'start' | 'startIso' | 'date' | 'span'>,
+  teamTz: string,
+  deviceTz: string | null,
+  clock: ChClock = '12',
+): string | null {
+  if (e.allDay || e.start == null || !deviceTz) return null;
+  if (e.span?.start != null && e.date !== e.span.from) return null;
+  const at = Date.parse(e.startIso);
+  if (!zoneGapMin(at, teamTz, deviceTz)) return null;
+  const w = zonedWallTime(at, deviceTz);
+  const time = clockFromHour(w.hour, clock, true);
+  return w.date === e.date ? `${time} your time` : `${time} ${dowOf(w.date)} your time`;
+}
+
+/**
+ * CAL-5: the event that leads a coach's phone on the day, with Take attendance one tap away: a team event with invitees
+ * (never cancelled, a class, busy time or a trip) that is on now, starts within 30 minutes, or ended within 2 hours and
+ * isn't settled (every invitee's mark saved, as far as the Attendance panel has read). On now wins, then the next to
+ * start, then the latest to end. Timed events of today only.
+ */
+export function onDeck(
+  events: ReadonlyArray<Pick<ChCalEvent, 'id' | 'date' | 'type' | 'cancelled' | 'allDay' | 'start' | 'end' | 'people' | 'trip' | 'span'>>,
+  now: { date: string; hour: number },
+  settled: (e: { id: string; date: string }) => boolean = () => false,
+): { id: string; date: string; phase: 'now' | 'next' | 'ended' } | null {
+  const team = events.filter(
+    (e) => e.date === now.date && !e.cancelled && !e.allDay && e.start != null && e.end != null && e.type !== 'class' && e.type !== 'busy' && !e.trip && !e.span && e.people.length > 0,
+  );
+  const live = team.find((e) => e.start! <= now.hour && e.end! > now.hour);
+  if (live) return { id: live.id, date: live.date, phase: 'now' };
+  const next = team.filter((e) => e.start! > now.hour && e.start! - now.hour <= 0.5).sort((a, b) => a.start! - b.start!)[0];
+  if (next) return { id: next.id, date: next.date, phase: 'next' };
+  const ended = team.filter((e) => e.end! <= now.hour && now.hour - e.end! <= 2 && !settled(e)).sort((a, b) => b.end! - a.end!)[0];
+  return ended ? { id: ended.id, date: ended.date, phase: 'ended' } : null;
+}
+
+/**
+ * CAL-9: an event that sits in the phone Day's all-day band, above the times: an all-day event, or a middle day of a
+ * timed run (a whole day of it). A run's first day ("From 10:00 PM") and last ("Until 2:00 AM") keep their times.
+ */
+export function inBand(e: Pick<ChCalEvent, 'allDay' | 'date' | 'span'>): boolean {
+  if (e.allDay) return true;
+  return e.span?.start != null && e.date !== e.span.from && e.date !== e.span.to;
+}
+
+/** CAL-9: which day of a run over several team days this entry is, "Day 2 of 3"; null for one day. */
+export function runDay(e: Pick<ChCalEvent, 'date' | 'span'>): { n: number; of: number } | null {
+  const s = e.span;
+  if (!s || s.from === s.to) return null;
+  const days = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
+  return { n: days(s.from, e.date) + 1, of: days(s.from, s.to) + 1 };
+}
+
+/**
+ * CAL-2 (owner pick 2026-12-03, amends D-22): the view the Calendar opens on when the address names none. A player
+ * lands on the List from today (Up next, with Needs your reply first); a coach keeps the week, which the phone draws as
+ * Day. Only the default: any `?view`, `?date` or `?event` decides as before (60102), and the page writes `?view` for any
+ * other view so a reload keeps it.
+ */
+export function homeView(role: 'coach' | 'player'): ChCalView {
+  return role === 'player' ? 'agenda' : 'week';
+}
+
 export function dayLabel(date: string, today: string): string {
   return `${date === today ? 'Today · ' : ''}${dowOf(date)}, ${dayNum(date)} ${monthName(date)}`;
 }
@@ -546,6 +665,20 @@ export function laneBox(lane: number, lanes: number, packed = false, peek = fals
   const pair = lanes === 2 ? ' + clamp(0px, (100% - 140px) * 999, 4%)' : '';
   const x = `${step / 2}% + clamp(0px, (100% - 120px) * 999, ${step / 2}%)${pair}`;
   return { left: `calc(${x} + 3px)`, width: `calc(100% - (${x}) - 6px)` };
+}
+
+/**
+ * CAL-6: how many invited players haven't answered an event a coach is collecting replies for, while the server would
+ * still take one (not cancelled, not started, not past its deadline: `replyLock`). 0 when none are out or it asks for no
+ * replies. Over `e.people`, which already leaves out players who have left. The caller shows nothing when the replies
+ * read failed (CH-6205: unknown, not zero).
+ */
+export function repliesOut(
+  e: Pick<ChCalEvent, 'people' | 'rsvp' | 'rsvpRequired' | 'cancelled' | 'startIso' | 'allDay' | 'date' | 'start' | 'span' | 'rsvpDeadline' | 'type'>,
+  now: { date: string; hour: number; ms?: number },
+): number {
+  if (!e.rsvpRequired || e.cancelled || e.type === 'class' || e.type === 'busy' || replyLock(e, now)) return 0;
+  return rsvpCounts(e).pending;
 }
 
 export function rsvpCounts(e: Pick<ChCalEvent, 'people' | 'rsvp'>): Record<ChRsvp, number> {

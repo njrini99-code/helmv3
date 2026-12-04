@@ -816,6 +816,10 @@ check). The turn-on steps and rollback are in [STATUS.md](STATUS.md).
   Clubhouse sign-out. The push soft ask and pull to refresh wait for the
   foundation design.
   Light only is superseded by the dark theme (owner, 2026-10-08; see D-2).
+  Amended for the Calendar (owner, 2026-12-03, Calendar design options CAL-1, CAL-2, CAL-9): the phone says what
+  needs you this week under the month, a player opens on List from today with Needs your reply first (a coach keeps
+  Day; any address still wins), and all-day and multi-day items sit in a band above the day's times
+  (`docs/clubhouse/phone/calendar.md`, "Owner amendments").
 - D-23 (2026-09-29): The old Team stats address `/stats/team` renders the
   rebuilt Team stats in place, never a redirect (a `redirect()` from a
   conditional branch crashed `/stats` in production, #310), with the Clubhouse

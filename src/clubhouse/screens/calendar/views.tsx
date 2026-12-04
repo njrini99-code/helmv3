@@ -12,6 +12,7 @@ import { useMarkReader } from '../../lib/use-change-marks';
 import { useChClock } from '../../lib/use-clock';
 import { clockHourLabel, meridiemOfHour } from '../../lib/clock-format';
 import { ClassGroupBlock } from './class-group';
+import { useDrawCreate, type ChDraw } from './use-draw-create';
 import { barPill, clashSummary, daysBetween, draggable, isBar, laneBars, movePill, resizePill, type ChBarTarget, type ChLaneBar, type ChMoveTarget } from './drag-model';
 import { useBarDrag } from './use-bar-drag';
 import { DndMonth } from './month-dnd';
@@ -40,9 +41,9 @@ import {
   surfaceFrom,
   monthName,
   rangeLabel,
-  startLabel,
-  endLabel,
   playerReplyNeeded,
+  repliesOut,
+  rowTimes,
   addDays,
   type ChCalEvent,
   type ChCalPerson,
@@ -371,7 +372,10 @@ export function TimeGrid({
   legend,
   pack = false,
   classesUnder = false,
+  onDraw,
 }: {
+  /** CAL-8, the coach's desk: a window drawn on empty time, for the New event editor. Absent, an empty drag does nothing. */
+  onDraw?: (d: ChDraw) => void;
   /** R-5 (owner, 18 Nov 2026) and A26 (owner, 19 Nov 2026): set overlapping events side by side, in lanes; the Day view and
    *  the desk week pass it. */
   pack?: boolean;
@@ -413,6 +417,7 @@ export function TimeGrid({
   const nowVisible = now.hour >= from && now.hour <= to;
   const grid = useRef<HTMLDivElement | null>(null);
   const refocus = useRef<string | null>(null);
+  const drawer = useDrawCreate({ hourPx: CAL_HH, bounds: { from, to }, onDraw });
   const engine = useTimeDrag({
     grid,
     dates,
@@ -533,8 +538,14 @@ export function TimeGrid({
           const tops = layers ? layers.front.map((l) => l.e) : [];
           const blocks = layers ? [...layers.back.map((l) => ({ ...l, back: true, peek: false })), ...layers.front.map((l) => ({ ...l, back: false }))] : laid.map((l) => ({ ...l, back: false, peek: false }));
           return (
-            <div key={d} data-date={d} className={'ch-wk__col' + (d === now.date ? ' is-today' : d < now.date ? ' is-past' : '') + (drag?.kind === 'move' && drag.to.date === d ? ' is-target' : '')}>
+            <div key={d} data-date={d} className={'ch-wk__col' + (d === now.date ? ' is-today' : d < now.date ? ' is-past' : '') + (drag?.kind === 'move' && drag.to.date === d ? ' is-target' : '')} {...(onDraw ? drawer.bind(d) : {})}>
               {daylight && <Daylight dl={daylight(d)} from={from} to={to} label={d === dates[dates.length - 1]} />}
+              {/* CAL-8: the window being drawn, dashed, in 15-minute steps, with its times. */}
+              {drawer.draw?.date === d && (
+                <div className="ch-wk__draw" aria-hidden="true" style={{ top: (drawer.draw.start - from) * CAL_HH, height: (drawer.draw.end - drawer.draw.start) * CAL_HH }}>
+                  <span className="ch-num">{`${fmtHour(drawer.draw.start, false, clock)} – ${fmtHour(drawer.draw.end, true, clock)}`}</span>
+                </div>
+              )}
               {/* Today's hours behind the now line take the past days' wash, so the day reads from the line down. */}
               {d === now.date && nowVisible && <span className="ch-wk__gone" aria-hidden="true" style={{ height: (now.hour - from) * CAL_HH }} />}
               {blocks.map((l) => {
@@ -769,6 +780,7 @@ export function AgendaView({
   viewerId,
   movedAway,
   onOpenAt,
+  countReplies = false,
 }: {
   events: ChCalEvent[];
   people: Map<string, ChCalPerson>;
@@ -776,6 +788,8 @@ export function AgendaView({
   selId: string | null;
   flagged: Set<string>;
   onSelect: (id: string) => void;
+  /** CAL-6: a coach's rows say how many replies are still out (off for a player, and when the replies read failed). */
+  countReplies?: boolean;
   /** The signed-in player: their own class is titled without their name. */
   viewerId?: string | null;
   /** P-14: events that left a day for another; each is a quiet row on the day it left. */
@@ -823,6 +837,10 @@ export function AgendaView({
           const mk = rowMark(e);
           // A player's reply still owed: marked as the phone's Day row marks it (Calendar tab scout, 2026-12-03).
           const reply = playerReplyNeeded(e, viewerId ?? null, now);
+          // CAL-6: the replies a coach is still waiting on, after every other badge.
+          const out = countReplies ? repliesOut(e, now) : 0;
+          // CAL-10: the same two lines as the phone's Day row, each with its half.
+          const times = rowTimes(e, true, clock);
           if (d === now.date && !e.allDay && e.start! > now.hour && (!prev || prev.allDay || prev.start! <= now.hour)) {
             rows.push(
               <div key="now" className="ch-ag__now" role="separator" aria-label={`Now, ${fmtHour(now.hour, true, clock)}`}>
@@ -844,8 +862,14 @@ export function AgendaView({
               }}
             >
               <span className="ch-ag__t">
-                {startLabel(e, true, clock)}
-                {endLabel(e, true, clock) != null && <span>{endLabel(e, true, clock)}</span>}
+                {times.top}
+                {times.end != null && (
+                  <span>
+                    {times.through && <span aria-hidden="true">→ </span>}
+                    {times.through && <span className="ch-sr-only">until </span>}
+                    {times.end}
+                  </span>
+                )}
               </span>
               <span className={`ch-ag__dot ch-dot-${e.type}`} aria-hidden="true" />
               <span style={{ minWidth: 0 }}>
@@ -862,7 +886,7 @@ export function AgendaView({
                 </span>
               </span>
               {reply ? (
-                <Badge tone="warning">Reply</Badge>
+                <Badge tone="warning">Accept</Badge>
               ) : flagged.has(e.id) ? (
                 <Badge tone="warning">
                   <Icon icon={TriangleAlert} size={11} />
@@ -872,6 +896,11 @@ export function AgendaView({
                 <Badge tone="warning">Cancelled</Badge>
               ) : mk ? (
                 <MarkBadge change={mk.change} />
+              ) : out ? (
+                <span className={'ch-ag__out ch-num' + (d === now.date ? ' is-due' : '')}>
+                  {/* Owner, 2026-12-03: accept, not RSVP. "4 not accepted", no going, maybe or can't breakdown. */}
+                  {out} not accepted
+                </span>
               ) : e.round ? (
                 // P-5 4.9: the title stays whole; the round is a trailing caption.
                 <span className="ch-ag__round ch-num">{roundLabel(e, e.title).caption}</span>

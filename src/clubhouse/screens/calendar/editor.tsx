@@ -369,7 +369,8 @@ export function EventEditor({
               title: '',
               type: seed.type ?? ('practice' as ChCalType),
               date,
-              win: seedWindow(events, invited, date, { date: today, hour: nowHour ?? 0 }),
+              // CAL-8: a window drawn on the week is the new event's; otherwise the first free one.
+              win: seed.proposal ?? seedWindow(events, invited, date, { date: today, hour: nowHour ?? 0 }),
               allDay: false,
               loc: '',
               notes: '',
@@ -388,7 +389,8 @@ export function EventEditor({
     setRsvp(init.rsvp);
     // A drag-to-move proposal is already a change worth keeping.
     // A reopened publish (F-0029) is unsaved work: closing it asks first, as before it was sent.
-    setBaseline(seed.proposal || seed.resend ? '' : snapshot({ ...init, repeat: 'none' }));
+    // A window drawn for a new event (CAL-8) is only where it goes: closing it untouched asks nothing.
+    setBaseline((seed.proposal && e) || seed.resend ? '' : snapshot({ ...init, repeat: 'none' }));
     setDiscarding(false);
     setRepeat('none');
     setUntil(addDays(init.date, 56));
@@ -728,7 +730,7 @@ export function EventEditor({
         initialFocus={!base && !phone ? '#ch-ed-title' : undefined}
         description={
           // Only an event that asks for replies notifies anyone (owner, 2026-10-08).
-          rsvp ? (base ? 'Changes notify everyone invited.' : 'Invited players get a notification and can reply.') : 'Invited players see it on their calendar.'
+          rsvp ? (base ? 'Changes notify everyone invited.' : 'Invited players get a notification and can accept.') : 'Invited players see it on their calendar.'
         }
         footer={
           <>
@@ -982,10 +984,10 @@ export function EventEditor({
             <label className="ch-switch">
               <input data-ctl="CTL-P006-075" type="checkbox" checked={rsvp} onChange={(e) => (haptic('select'), setRsvp(e.target.checked))} aria-describedby="ch-ed-rsvp-help" />
               <span className="ch-switch__t" aria-hidden="true" />
-              Require RSVP
+              Ask players to accept
             </label>
             <p id="ch-ed-rsvp-help" className="ch-field__help">
-              {rsvp ? 'Invited players are notified and reply Going, Maybe or Can’t.' : 'Off: no replies asked and no notification. It still shows on their calendars.'}
+              {rsvp ? 'Invited players are notified and tap Accept.' : 'Off: nothing to accept and no notification. It still shows on their calendars.'}
             </p>
           </div>
           {/* Always here on a desk, the same height: the block coming and going moved the whole dialog under the pointer. */}
@@ -1024,8 +1026,8 @@ export function EventEditor({
             <dd>{loc.trim() || '—'}</dd>
             <dt>Who</dt>
             <dd>{allOn && people.length ? `Whole team · ${people.length} players` : invited.length ? invited.map((p) => byId.get(p)?.name.split(' ')[0]).join(', ') : '—'}</dd>
-            <dt>RSVP</dt>
-            <dd>{rsvp ? 'Required' : 'Not asked'}</dd>
+            <dt>Accept</dt>
+            <dd>{rsvp ? 'Asked' : 'Not asked'}</dd>
             <dt>Repeats</dt>
             {/* An occurrence of a series still repeats when it is edited on its own; only the series' first row carries the
                 rule, so the others read "Does not repeat" (calendar audit F23). */}
@@ -1102,8 +1104,8 @@ export function CancelEvent({ event, onClose, onDone }: { event: ChCalEvent | nu
             ? 'Everyone invited is notified. These events are removed from the calendar, and their replies and attendance with them.'
             : 'Everyone invited is notified. Replies and attendance are kept, and the event stays on the calendar marked cancelled.'
           : event?.seriesId && scope !== 'this'
-            ? 'No one is notified, since these events don’t ask for replies. They are removed from the calendar, and their attendance with them.'
-            : 'No one is notified, since this event doesn’t ask for replies. Attendance is kept, and the event stays on the calendar marked cancelled.'
+            ? 'No one is notified, since these events don’t ask players to accept. They are removed from the calendar, and their attendance with them.'
+            : 'No one is notified, since this event doesn’t ask players to accept. Attendance is kept, and the event stays on the calendar marked cancelled.'
       }
       footer={
         <>

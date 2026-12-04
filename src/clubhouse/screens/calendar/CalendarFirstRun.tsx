@@ -20,7 +20,7 @@ export function CalendarFirstRun({ onNew }: { onNew: () => void }) {
         code="CH-6309"
         icon={CalendarDays}
         title="Nothing on the calendar"
-        body="Add practices, qualifiers and trips. Players see them on their calendar, and reply when you require an RSVP."
+        body="Add practices, qualifiers and trips. Players see them on their calendar, and accept when you ask them to."
         action={
           <Button data-ctl="CTL-P006-017" variant="primary" leftIcon={Plus} onClick={onNew}>
             New event
