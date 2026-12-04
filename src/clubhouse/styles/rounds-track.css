@@ -191,11 +191,11 @@ button.ch-rt-strip__h {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 2px var(--ch-hero-mint);
+  box-shadow: var(--ch-ring-hero-mint-inset);
   pointer-events: none;
 }
 .ch-rt-strip__h.is-done > .ch-rt-strip__plate {
-  box-shadow: 0 0 0 2px var(--ch-hero-mint);
+  box-shadow: var(--ch-ring-hero-mint);
 }
 .ch-rt-strip__h.is-cur em {
   color: var(--ch-hero-mint);
@@ -1943,7 +1943,7 @@ path.ch-rt-map__shot {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 8px;
+  gap: var(--ch-space-2);
 }
 .ch-rt-subm__fig b {
   font: var(--ch-type-figure-hero);
@@ -1952,8 +1952,7 @@ path.ch-rt-map__shot {
   color: var(--ch-on-green-ink);
 }
 .ch-rt-subm__fig em {
-  font: var(--ch-type-17-strong);
-  letter-spacing: var(--ch-track-17);
+  font: var(--ch-type-headline);
   line-height: var(--ch-lead-tight);
   font-style: normal;
   color: var(--ch-stage-gold);
@@ -2702,7 +2701,7 @@ path.ch-rt-map__shot {
   .ch-rt-strip .ch-rt-strip__plate {
     position: absolute;
     z-index: 0;
-    inset: 2px 4px;
+    inset: var(--ch-space-0_5) var(--ch-space-1);
     border-radius: var(--ch-radius-md);
     background: var(--ch-on-green-ink);
     box-shadow: none;
