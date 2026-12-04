@@ -257,11 +257,11 @@
    wash sits inside the card's corners; a player's place and the alternate are washed just outside their own edges, since
    the chip and the field that name them are opaque. */
 .ch-tour-lu-slot.ch-tour-wash::after {
-  inset: 2px 4px;
+  inset: var(--ch-space-0_5) var(--ch-space-1);
   border-radius: var(--ch-radius-md);
 }
 .ch-tour-lu.is-phone .ch-tour-lu-slot.ch-tour-wash::after {
-  inset: 2px calc(-1 * var(--ch-space-2));
+  inset: var(--ch-space-0_5) calc(-1 * var(--ch-space-2));
 }
 .ch-tour-lu-r__act.ch-tour-wash::after {
   inset: calc(-1 * var(--ch-space-1)) calc(-1.5 * var(--ch-space-1));
