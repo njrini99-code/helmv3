@@ -256,7 +256,8 @@ describe('Round already in progress', () => {
     const { rerender } = render(<InProgressConflictDialog {...p} />);
     await user.click(button(/^Discard/));
     rerender(<InProgressConflictDialog {...p} busy />);
-    expect(button('Discarding…')).toBeDisabled();
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(button('Discarding…')).toHaveAttribute('aria-disabled', 'true');
     expect(button('Keep it')).toBeDisabled();
   });
 
@@ -291,7 +292,8 @@ describe('The reload banner', () => {
 
   it('CH-11902 once Reload is tapped the button says so and waits', () => {
     render(<ReloadBanner reloading onReload={vi.fn()} />);
-    expect(button('Reloading…')).toBeDisabled();
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(button('Reloading…')).toHaveAttribute('aria-disabled', 'true');
   });
 });
 

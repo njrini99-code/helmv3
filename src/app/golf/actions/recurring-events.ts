@@ -99,6 +99,7 @@ import { format, parseISO } from 'date-fns';
 import { offsetMinutesFor } from '@/lib/golf/timezone';
 import { resolveTeamTimeZone } from '@/lib/calendar/availability';
 import { formatNoticeWhen } from '@/lib/calendar/timezone';
+import { activeRosterPlayerIds, onRoster } from '@/lib/calendar/active-roster';
 import {
   generateOccurrences,
   parseRecurrenceRule,
@@ -283,6 +284,9 @@ function chunkArray<T>(items: T[], size: number): T[][] {
 const ID_CHUNK_SIZE = 200;
 const ROW_UPDATE_CONCURRENCY = 20;
 
+/** The columns a series edit writes the same to every row (title, notes, place, reply setting). */
+const EDIT_LITERAL_COLUMNS = ['title', 'description', 'location', 'requires_rsvp'] as const;
+
 /**
  * Fetch the members of a series, paginated past the PostgREST 1000-row cap.
  * (Generation is capped at MAX_SERIES_OCCURRENCES, but extensions and legacy
@@ -300,11 +304,13 @@ async function fetchSeriesRows(
     fromStart?: string;
     /** Only children (excludes the root row itself). */
     childrenOfRootOnly?: boolean;
+    /** Also read the fields a series edit writes literally, so a failed edit can put them back (audit F5). */
+    withEditFields?: boolean;
   },
 ): Promise<{ data: SeriesRowLite[] | null; error: { message: string } | null }> {
   return fetchAllRowsResult<SeriesRowLite>((from, to) => {
     let query = fromUntyped(supabase, 'golf_events')
-      .select('id, start_time, end_time')
+      .select(opts.withEditFields ? `id, start_time, end_time, ${EDIT_LITERAL_COLUMNS.join(', ')}` : 'id, start_time, end_time')
       .eq('team_id', opts.teamId);
     if (opts.rootId && opts.childrenOfRootOnly) {
       query = query.eq('parent_event_id', opts.rootId);
@@ -321,6 +327,7 @@ async function fetchSeriesRows(
 /** Lightweight attendance row used only to resolve attendee user_ids. */
 interface AttendanceRowLite {
   id: string;
+  player_id?: string | null;
   player: { user_id: string | null } | Array<{ user_id: string | null }> | null;
 }
 
@@ -340,15 +347,18 @@ interface AttendanceRowLite {
 async function fetchSeriesAttendeeUserIds(
   supabase: Awaited<ReturnType<typeof createClient>>,
   eventIds: string[],
+  /** The series' team: only players still on its active roster are told (calendar audit F6). */
+  teamId: string | null = null,
 ): Promise<string[]> {
   const userIds = new Set<string>();
+  const roster = await activeRosterPlayerIds(supabase as never, teamId);
   for (const ids of chunkArray(eventIds, ID_CHUNK_SIZE)) {
     if (ids.length === 0) continue;
     const { data: attendances, error } = await fetchAllRowsResult<AttendanceRowLite>(
       (from, to) =>
         supabase
           .from('golf_event_attendance')
-          .select('id, player:golf_players(user_id)')
+          .select('id, player_id, player:golf_players(user_id)')
           .in('event_id', ids)
           .order('id', { ascending: true })
           .range(from, to),
@@ -367,7 +377,7 @@ async function fetchSeriesAttendeeUserIds(
       });
       continue;
     }
-    for (const row of (attendances ?? []) as unknown as AttendanceRowLite[]) {
+    for (const row of onRoster((attendances ?? []) as unknown as AttendanceRowLite[], roster)) {
       const playerRef = row.player;
       const playerRow = Array.isArray(playerRef) ? playerRef[0] ?? null : playerRef;
       if (playerRow?.user_id) userIds.add(playerRow.user_id);
@@ -1067,21 +1077,18 @@ async function createRecurringEventImpl(
           .filter((id): id is string => Boolean(id));
         if (userIds.length === 0) return;
 
+        // Through the one writer of an invitation's Bell row (calendar audit F19), linking to the series' first event.
         const inAppPromise = (async () => {
-          const notifications = userIds.map((uid) => ({
-            user_id: uid,
-            event_id: rootId,
-            notification_type: 'event_invitation',
+          const { writeEventInvitationNotices } = await import('@/lib/calendar/rsvp');
+          const { error: notifError } = await writeEventInvitationNotices({
+            eventId: rootId,
+            userIds,
             title: `New event: ${fanOutTitle}`,
             message: `${fanOutStartDate}${fanOutLocation ? ` at ${fanOutLocation}` : ''}`,
-            action_url: `/golf/dashboard/calendar`,
-          }));
-          const { error: notifError } = await fromUntyped(adminClient, 'golf_calendar_notifications')
-            .upsert(notifications, { onConflict: 'event_id,user_id,notification_type', ignoreDuplicates: true });
+          });
           if (notifError) {
-            await logServerError(`createRecurringEvent notification insert failed: ${notifError.message}`, {
+            await logServerError(`createRecurringEvent notification insert failed: ${notifError}`, {
               action: 'recurring_events.createRecurringEvent.notifications',
-              extra: { errorCode: notifError.code },
             });
           }
         })();
@@ -1393,6 +1400,14 @@ async function editRecurringEventImpl(
           // fields apply uniformly, date columns are never touched.
           if (Object.keys(literalUpdates).length === 0) break; // nothing to change
 
+          // The single-event rule (calendar-events.ts `meaningfulChange`): a title, place, type or time change tells the
+          // players; notes or the reply setting alone tell no one. A series notes-only edit used to notify every row
+          // (calendar audit F11). The edited occurrence's stored values are the "before", as on a single save,
+          // read before the write.
+          const seriesMeaningful =
+            (literalUpdates.title !== undefined && literalUpdates.title !== targetEvent.title) ||
+            (literalUpdates.location !== undefined && literalUpdates.location !== (targetEvent.location ?? null));
+
           let query = fromUntyped(supabase, 'golf_events').update(literalUpdates);
           if (rootId) {
             // Walk by parent_event_id, but ALSO scope by team_id as
@@ -1436,7 +1451,7 @@ async function editRecurringEventImpl(
             });
             return { success: false, error: zeroMessage };
           }
-          notifiedIds = affected.map((row: { id: string }) => row.id);
+          if (seriesMeaningful) notifiedIds = affected.map((row: { id: string }) => row.id);
           break;
         }
 
@@ -1448,6 +1463,7 @@ async function editRecurringEventImpl(
           rootId,
           legacy: rootId ? undefined : { title: targetEvent.title, eventType: targetEvent.event_type },
           fromStart,
+          withEditFields: true,
         });
 
         if (matchError) {
@@ -1480,7 +1496,16 @@ async function editRecurringEventImpl(
         const newDurationMs =
           endChanged && newEndMs !== null && Number.isFinite(anchorStartMs) ? newEndMs - anchorStartMs : null;
 
-        for (const rows of chunkArray(matchedRows, ROW_UPDATE_CONCURRENCY)) {
+        // RETRY-SAFE (calendar audit F5). Each row's new time is a delta from the edited occurrence's stored start, so a
+        // batch that failed part-way used to leave the series split, and the retry measured a zero delta from a moved
+        // anchor (or shifted the moved rows twice): the series could not be finished. Now the edited occurrence is written
+        // last, and when any write fails the rows already written are put back to their stored times, so the series is
+        // whole again and the coach's retry computes the same move from the same starting point.
+        const before = new Map(matchedRows.map((r) => [r.id, { ...r }]));
+        const anchorRows = matchedRows.filter((r) => r.id === input.eventId);
+        const batches = [...chunkArray(matchedRows.filter((r) => r.id !== input.eventId), ROW_UPDATE_CONCURRENCY), ...(anchorRows.length ? [anchorRows] : [])];
+        const written: typeof matchedRows = [];
+        for (const rows of batches) {
           const results: { error: { message?: string } | null }[] = await Promise.all(
             rows.map((row) => {
               const rowStartMs = row.start_time ? Date.parse(row.start_time) : NaN;
@@ -1505,10 +1530,26 @@ async function editRecurringEventImpl(
             }),
           );
 
+          rows.forEach((row, i) => {
+            if (!results[i]?.error) written.push(row);
+          });
           const failed = results.find((result) => result.error);
           if (failed?.error) {
+            const restore = await Promise.all(
+              written.map((done) => before.get(done.id)!).map((row) =>
+                fromUntyped(supabase, 'golf_events')
+                  .update({
+                    ...Object.fromEntries(Object.keys(literalUpdates).map((k) => [k, (row as unknown as Record<string, unknown>)[k] ?? null])),
+                    start_time: row.start_time,
+                    end_time: row.end_time,
+                  })
+                  .eq('id', row.id)
+                  .select('id'),
+              ),
+            );
+            const unrestored = restore.filter((r: { error: unknown }) => r.error).length;
             await logServerError(
-              `[editRecurringEvent perRow Error]: ${describeError(failed.error)} (series update may be partially applied)`,
+              `[editRecurringEvent perRow Error]: ${describeError(failed.error)} (${written.length} written, ${written.length - unrestored} restored, ${unrestored} left moved)`,
               {
                 action: 'recurring_events.editRecurringEvent.perRow',
                 featureArea: 'calendar_events',
@@ -1520,6 +1561,11 @@ async function editRecurringEventImpl(
                 }),
               },
             );
+            // A row that couldn't be put back is still moved, and the same retry would move it a second time: say so
+            // instead of inviting a blind retry.
+            if (unrestored > 0) {
+              return { success: false, error: 'Some occurrences moved and others did not. Reload the calendar before changing this series again.' };
+            }
             return { success: false, error: failMessage };
           }
         }
@@ -1751,7 +1797,7 @@ async function deleteRecurringEventImpl(
           // MUST run before any DELETE below: golf_event_attendance cascades
           // off golf_events, so attendee ids are unreadable once the rows are
           // gone (2026-07-10 calendar-travel audit, P1).
-          const attendeeUserIds = await fetchSeriesAttendeeUserIds(supabase, [...deleteIds]);
+          const attendeeUserIds = await fetchSeriesAttendeeUserIds(supabase, [...deleteIds], targetEvent.team_id);
 
           if (deleteIds.has(rootId)) {
             // Need the root's rule to transfer onto the promoted child.
@@ -1864,7 +1910,7 @@ async function deleteRecurringEventImpl(
           return { success: false, error: 'Failed to delete future event occurrences. Please try again.' };
         }
         const legacyIds = (legacyMatchedRows ?? []).map((row) => row.id);
-        const legacyAttendeeUserIds = await fetchSeriesAttendeeUserIds(supabase, legacyIds);
+        const legacyAttendeeUserIds = await fetchSeriesAttendeeUserIds(supabase, legacyIds, targetEvent.team_id);
 
         const { data: affected, error: deleteError } = await supabase
           .from('golf_events')
@@ -1915,7 +1961,7 @@ async function deleteRecurringEventImpl(
           return { success: false, error: 'Failed to delete event series. Please try again.' };
         }
         const allIds = (allMatchedRows ?? []).map((row) => row.id);
-        const allAttendeeUserIds = await fetchSeriesAttendeeUserIds(supabase, allIds);
+        const allAttendeeUserIds = await fetchSeriesAttendeeUserIds(supabase, allIds, targetEvent.team_id);
 
         let query = supabase.from('golf_events').delete();
         if (rootId) {

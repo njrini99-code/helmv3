@@ -8,7 +8,8 @@ import { Modal } from './Modal';
  * A question before an action that can't be undone (premium plan batch 5), as iOS's destructive alert and Radix's
  * AlertDialog: an alert dialog, Cancel first and focused as it opens (the safe choice), the action named by its verb
  * ("Delete round", never "OK"), and a warning haptic as the destructive key is pressed (Button's danger feel). The
- * dialog stays up while the action runs (`busy`) and closes when the caller says so.
+ * dialog stays up while the action runs (`busy`): Escape, the dim and Close leave it there, and Cancel stays focusable
+ * but does nothing, so focus is never dropped mid-delete. It closes when the caller says so.
  */
 export function ConfirmAction({
   open,
@@ -34,12 +35,13 @@ export function ConfirmAction({
     <Modal
       open={open}
       onClose={onClose}
+      busy={busy}
       role="alertdialog"
       title={title}
       initialFocus="[data-ch-confirm-cancel]"
       footer={
         <>
-          <Button data-ctl="CTL-P000-003" variant="secondary" onClick={onClose} data={{ 'data-ch-confirm-cancel': '' }} disabled={busy}>
+          <Button data-ctl="CTL-P000-003" variant="secondary" onClick={onClose} data={{ 'data-ch-confirm-cancel': '' }} disabled={busy} accessibleWhenDisabled>
             Cancel
           </Button>
           <Button data-ctl="CTL-P000-004" variant={destructive ? 'danger' : 'primary'} onClick={onConfirm} busy={busy}>

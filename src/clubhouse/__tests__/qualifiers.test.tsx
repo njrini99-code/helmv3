@@ -2021,7 +2021,8 @@ describe('Qualifiers · create and edit', () => {
     wrap(<QualifierForm data={form({ initial: { ...form().initial, name: 'Q', startDate: '2026-10-19' } })} writes={writes} />);
     await user.click(screen.getByRole('button', { name: 'Create qualifier' }));
     await expectCode('CH-09404', /Creating…/);
-    expect((code('CH-09404')!.closest('button') as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((code('CH-09404')!.closest('button') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
     expect(writes.create).toHaveBeenCalledTimes(1);
   });
 
@@ -2379,7 +2380,8 @@ describe('Qualifiers · races and pending scope (owner rules 2 and 4, 2026-10-01
     const calRow = screen.getByText('Cal', { selector: 'b' }).closest('li') as HTMLElement;
     expect(within(calRow).getByText('Saving…').getAttribute('data-ch-code')).toBe('CH-09408');
     expect(document.querySelectorAll('li [data-ch-code="CH-09408"]')).toHaveLength(1);
-    expect((within(calRow).getByRole('button') as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((within(calRow).getByRole('button') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
     expect((screen.getByRole('button', { name: 'Give the place Ben' }) as HTMLButtonElement).disabled).toBe(false);
     // A second give goes through while the first is in flight; with both counted the places are spoken for.
     await user.click(screen.getByRole('button', { name: 'Give the place Ben' }));
@@ -2425,7 +2427,8 @@ describe('Qualifiers · races and pending scope (owner rules 2 and 4, 2026-10-01
       // In flight: the sheet is still there and its button says what it is doing.
       const busy = within(sheet()).getByText('Reopening…');
       expect(busy.getAttribute('data-ch-code')).toBe('CH-09406');
-      expect((busy.closest('button') as HTMLButtonElement).disabled).toBe(true);
+      // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+      expect((busy.closest('button') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
       // Refused: the sheet stays, the button is back, the toast says so.
       await act(async () => answer.resolve({ success: false, error: 'nope' }));
       await expectCode('CH-09004', /Couldn’t reopen/);

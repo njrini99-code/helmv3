@@ -34,7 +34,8 @@ describe('Stepper', () => {
     fireEvent.keyDown(spin, { key: 'End' });
     expect(onChange).toHaveBeenLastCalledWith(10);
     rerender(<Stepper label="Minutes" value={10} onChange={onChange} min={0} max={10} />);
-    expect((screen.getByRole('button', { name: 'More minutes' }) as HTMLButtonElement).disabled).toBe(true);
+    // Off at the maximum but still focusable, so a keyboard press up to it keeps the focus (audit 2026-12-03, B9).
+    expect(screen.getByRole('button', { name: 'More minutes' })).toHaveAttribute('aria-disabled', 'true');
   });
 });
 
