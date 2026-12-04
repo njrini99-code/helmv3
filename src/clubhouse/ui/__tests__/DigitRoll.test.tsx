@@ -136,14 +136,18 @@ describe('DigitRoll', () => {
       .sort();
     expect(importers).toEqual([
       'src/clubhouse/screens/calendar/hours/WeekFigure.tsx', // practice hours
+      'src/clubhouse/screens/home/TeamScoring.tsx', // the team scoring average (Home)
       'src/clubhouse/screens/practice/RunTime.tsx', // Run's changed times (PRAC-9)
       'src/clubhouse/screens/qualifiers/parts.tsx', // a standing
+      'src/clubhouse/screens/rounds/RoundsLibrary.tsx', // the counted rounds (MO-3)
+      'src/clubhouse/screens/rounds/parts.tsx', // a player's season average and score to par (MO-3)
       'src/clubhouse/screens/stats/StatsPlayerPhoneShs.tsx', // a player's SG total
       'src/clubhouse/screens/stats/StatsTeamPhoneShs.tsx', // the team scoring average
       'src/clubhouse/screens/stats/TeamTape.tsx', // the team scoring average
       'src/clubhouse/ui/Zone.tsx', // the shared hero figure the named figures draw through
     ]);
     const rules = readFileSync(join(process.cwd(), '.claude/rules/clubhouse.md'), 'utf8');
-    expect(rules).toContain("A named hero figure (the team scoring average, practice hours, a player's SG total, a standing, and Run's times that a move of the rest of practice changed");
+    expect(rules).toContain("A named hero figure (the team scoring average, practice hours, a player's SG total, a standing, and a player's season figures on Rounds");
+    expect(rules).toContain("and Run's times that a move of the rest of practice changed, PRAC-9");
   });
 });
