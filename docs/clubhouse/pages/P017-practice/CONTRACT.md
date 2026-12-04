@@ -160,7 +160,9 @@ Scored drills (RULES.md F5, 1 Dec 2026, kept simple by the owner; held migration
 - A coach enters any active player's score in Run, for the block under way (team drill or station drill). A player enters
   only their own, on their plan's "Your practice", while the plan is live and the practice is not cancelled. Entering again
   replaces the score; a player never replaces one their coach entered ("Your coach already entered this score."). Only a coach
-  clears one.
+  clears one. A score starts blank, never at 0, and Save waits until one is entered: nothing entered never saves as a zero
+  (a 0 typed or stepped to is a real score). Run's player chips say first names, with a last initial where two first names
+  are the same ("Jake M.", "Jake T."; the full name if those match too, `chipNames`).
 - A player reads only their own results ("Only you and your coaches see your scores.", their last five per drill). There is no
   leaderboard, no trend and no team median. The database holds this (`golf_practice_drill_results` RLS, pgTAP
   `golf_practice_drill_results.sql`), not only the app.
@@ -309,7 +311,11 @@ Rules from `RULES.md` and the audit of 1 Dec 2026:
   publish" when the bank's card changed (`drillFace`) or was archived since; a drill the read could not see claims nothing.
 - Run's phases (1 Dec 2026): "Starts in N" from 2 hours before the start, the live block with the minutes left, and "Practice is
   over" for 2 hours after the end, all from epochs (`runPhase`), so a practice across midnight is one practice. Times are in the
-  team's zone.
+  team's zone. Shift ("Shift the rest 5 min earlier" / "later") is offered only while practice is live (`shiftOffered`): it
+  grows or shrinks the block under way when the button was pressed. Before the start Run offers no Shift, because the start
+  is the calendar event's time, which Run does not write (tab scout 3 Dec 2026: a shift before the start stretched Warm-up).
+- The player's Practice tab works out Now and Next on the phone, once a minute (`useNow`, `stopsAt`), as their plan page
+  does; the loader's flags stand until the first tick.
 - Print says which plan it prints (`printSource`): the published plan (what players have), a draft, or the coach's edits, marked Draft.
 - R14, a stale save names the coach who saved first when the server can read it (`golf_practice_plans.updated_by`), and keeps
   this coach's changes in the tab. After Load latest the builder offers "Re-apply my changes" or "Discard them".

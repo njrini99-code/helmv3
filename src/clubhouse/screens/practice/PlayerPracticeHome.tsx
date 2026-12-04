@@ -3,6 +3,7 @@
 import { ClipboardList } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { ChPlayerPracticeHome } from '../../data/practice-home-shape';
+import { useNow } from '../../lib/use-now';
 import { useChPhone } from '../../lib/use-phone';
 import { PhoneTop } from '../../shell/phone-chrome';
 import { Avatar } from '../../ui/Avatar';
@@ -10,6 +11,7 @@ import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { LargeTitle } from '../../ui/LargeTitle';
 import { EmptyState } from '../../ui/States';
+import { stopsAt } from '../coachhelm/plan/player/PlayerPractice';
 import { SectionBoundary } from '../../ui/SectionBoundary';
 import { wholeFacts } from './facts';
 import { PlanRows, WeekStrip } from './PracticeHome';
@@ -25,9 +27,13 @@ export function PlayerPracticeHome({ data, makeups = null }: { data: ChPlayerPra
   const phone = useChPhone();
   const none = !data.next && !data.upcoming.length && !data.past.length;
   const next = data.next;
+  // Now and Next by this phone's clock, once a minute (tab scout 2026-12-03: they stayed as the page loaded). Until the first
+  // tick (and on the server), or for stops without clock times, the loader's own flags stand, so hydration never disagrees.
+  const ticking = useNow();
+  const all = next ? (ticking && next.stops.some((s) => s.startsAt != null) ? stopsAt(next.stops, ticking.getTime()) : next.stops) : [];
   // Start at the stop that is on now (or next), so the card is about this minute, not 2:00.
-  const at = next ? Math.max(0, next.stops.findIndex((s) => s.now || s.next)) : 0;
-  const stops = next ? next.stops.slice(at, at + HOME_STOPS) : [];
+  const at = Math.max(0, all.findIndex((s) => s.now || s.next));
+  const stops = all.slice(at, at + HOME_STOPS);
   const [pastShown, setPastShown] = useState(20);
   // On a desk the week runs across the top and the next practice leads the left, its plans listed beside it.
   return (

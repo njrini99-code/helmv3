@@ -127,9 +127,11 @@ describe('ToastProvider timers', () => {
     expect(vi.getTimerCount()).toBe(1);
   });
 
-  it('a confirmation stays 3.5 seconds (motion audit 2026-12-03); an error stays until it is closed (NP-06)', () => {
+  // The 15 Nov motion spec's 2.4 s and the 3 Dec motion audit's 3.5 s gave way to a read-time floor of "at least 5 s"
+  // (TEST-METHOD 2026-12-03; audit T1).
+  it('a confirmation stays 5 seconds (TEST-METHOD 2026-12-03 read-time floor); an error stays until it is closed (NP-06)', () => {
     vi.useFakeTimers();
-    expect(CH_TOAST_DONE_MS).toBe(3500);
+    expect(CH_TOAST_DONE_MS).toBe(5000);
     render(<ToastProvider><Raise input={{ title: 'Confirmed' }} /><Raise input={{ title: 'Failed', tone: 'error' }} /></ToastProvider>);
     act(() => vi.advanceTimersByTime(CH_TOAST_DONE_MS - 1));
     expect(screen.getByText('Confirmed')).toBeTruthy();
@@ -357,7 +359,7 @@ describe('Toast onExpire, replace and dismiss (wave 5)', () => {
     expect(screen.queryByText('First')).toBeNull();
     expect(vi.getTimerCount()).toBe(3);
     // Once the keyed notice has gone, the key names nothing: a later one with it stacks normally.
-    act(() => vi.advanceTimersByTime(4000));
+    act(() => vi.advanceTimersByTime(5000));
     act(() => show({ title: 'Conversation muted', replace: 'mute' }));
     expect(screen.getByText('Conversation muted')).toBeTruthy();
   });

@@ -32,6 +32,7 @@ interface SeedTables extends Record<string, Row[]> {
   golf_players: Row[];
   golf_event_attendance: Row[];
   golf_calendar_notifications: Row[];
+  golf_team_members: Row[];
 }
 
 const FUTURE = '2099-07-01T14:00:00+00:00';
@@ -64,6 +65,8 @@ function seed(eventOverrides: Row = {}): { tables: SeedTables; supabase: Supabas
       { id: 'att-1', event_id: 'event-1', player_id: 'player-1', status: 'pending', player: { user_id: 'u-p1' } },
     ],
     golf_calendar_notifications: [],
+    // Only players still on the active roster are told (calendar audit F6).
+    golf_team_members: [{ id: 'tm-1', team_id: 'team-1', player_id: 'player-1', status: 'active' }],
   };
   const fake = createFakeSupabase({ user: { id: 'u-p1' }, tables });
   adminFake = createFakeSupabase({ user: null, tables });
@@ -205,6 +208,17 @@ describe('notifyEventUpdate reschedule re-notification', () => {
     const notif = tables.golf_calendar_notifications[0]!;
     expect(notif.user_id).toBe('u-p1');
     expect(notif.message).toBe('Moved to the back nine');
+  });
+
+  it('a player who left the team is not told, though their attendance row remains (calendar audit F6)', async () => {
+    const { tables, supabase } = seed({ requires_rsvp: true });
+    tables.golf_players.push({ id: 'player-2', user_id: 'u-p2', first_name: 'Gone', last_name: 'Player' });
+    tables.golf_event_attendance.push({ id: 'att-2', event_id: 'event-1', player_id: 'player-2', status: 'accepted', player: { user_id: 'u-p2' } });
+    tables.golf_team_members.push({ id: 'tm-2', team_id: 'team-1', player_id: 'player-2', status: 'inactive' });
+
+    await notifyEventUpdate('event-1', supabase, 'Moved to the back nine');
+
+    expect(tables.golf_calendar_notifications.map((n) => n.user_id)).toEqual(['u-p1']);
   });
 
   it('an event that does not ask for replies notifies nobody (owner, 2026-10-08)', async () => {

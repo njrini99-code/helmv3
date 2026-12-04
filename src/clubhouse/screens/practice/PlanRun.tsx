@@ -25,7 +25,7 @@ import { RunScores } from './ScoreEntry';
 
 const QUARTER = 15 * 60_000;
 
-/** From 15 minutes before the start until the end. */
+/** From 15 minutes before the start until the end. Shift itself is offered only once practice is live (see `shiftOffered`). */
 export function runWindowOpen(now: number, start: Date, totalMin: number): boolean {
   return now >= start.getTime() - QUARTER && now <= start.getTime() + totalMin * 60_000;
 }
@@ -39,6 +39,15 @@ export function currentBlockIndex(body: PlanBodyV2, start: Date, now: number): n
     if (now < at) return i;
   }
   return Math.max(0, blocks.length - 1);
+}
+
+/**
+ * Whether Run offers Shift: only while practice is live. Before the start the block "under way" is the first one, so a shift
+ * stretched or cut Warm-up instead of moving the start (tab scout 2026-12-03). Moving the start is the calendar event's time,
+ * which Run does not write.
+ */
+export function shiftOffered(phase: RunPhase, now: number, start: Date, totalMin: number): boolean {
+  return phase === 'live' && runWindowOpen(now, start, totalMin);
 }
 
 /** The shift itself: the block under way grows or shrinks by 5, which moves everything after it. */
@@ -164,7 +173,8 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
   const router = useRouter();
   const toast = useToast();
   const [now, setNow] = useState(serverNow);
-  const [moving, setMoving] = useState<-5 | 5 | null>(null);
+  // The shift asked for, with the block under way when its button was pressed: a confirm a minute later shifts that block.
+  const [moving, setMoving] = useState<{ by: -5 | 5; index: number } | null>(null);
   const [tell, setTell] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -240,7 +250,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
   const nextEnd = Math.min(...rows.flatMap((r) => (r.now ? [r.now.end.getTime()] : [])));
   const inMin = Number.isFinite(nextEnd) ? Math.max(1, Math.ceil((nextEnd - now) / 60_000)) : null;
   const rotating = block?.kind === 'stations';
-  const shiftable = runWindowOpen(now, start, total);
+  const shiftable = shiftOffered(phase, now, start, total);
   const drill = frozenDrillName(block, drills);
   const nextBlock = blocks[index + 1];
   // The column's clock, as the sheet prints it: no AM or PM. The end of practice says the period once.
@@ -251,7 +261,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
     if (!moving || edited) return;
     setBusy(true);
     // The stored draft is shifted, not the live copy: with no edits pending they are the same plan, and only the draft keeps Own work lines.
-    const next = shiftBody(draft ?? body, currentBlockIndex(body, start, now), moving);
+    const next = shiftBody(draft ?? body, moving.index, moving.by);
     const saved = await savePracticePlan({ planId, expectedVersion: version, title, step: 'blocks', body: next }).catch((err: unknown) => {
       chReport(err, { surface: 'practice.run', action: 'practice.moveBlocks', severity: 'high' });
       return { success: false as const, error: 'That didn’t move.' };
@@ -350,10 +360,10 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
         {shiftable && (
           <div className="ch-prc-run__a" role="group" aria-label="Shift the rest of practice">
             <span>Shift the rest</span>
-            <Button data-ctl="CTL-P017-035" className="ch-num" disabled={edited} onClick={() => setMoving(-5)} aria={{ label: '5 min earlier' }}>
+            <Button data-ctl="CTL-P017-035" className="ch-num" disabled={edited} onClick={() => setMoving({ by: -5, index })} aria={{ label: 'Shift the rest 5 min earlier' }}>
               5 min earlier
             </Button>
-            <Button data-ctl="CTL-P017-036" className="ch-num" disabled={edited} onClick={() => setMoving(5)} aria={{ label: 'Shift the rest 5 min later' }}>
+            <Button data-ctl="CTL-P017-036" className="ch-num" disabled={edited} onClick={() => setMoving({ by: 5, index })} aria={{ label: 'Shift the rest 5 min later' }}>
               5 min later
             </Button>
           </div>
@@ -386,7 +396,7 @@ export function PlanRun({ planId, title, version, body, draft, start, zone, serv
       <Modal
         open={moving !== null}
         onClose={() => setMoving(null)}
-        title={`Move the rest of practice 5 min ${moving === -5 ? 'earlier' : 'later'}?`}
+        title={`Move the rest of practice 5 min ${moving?.by === -5 ? 'earlier' : 'later'}?`}
         width={420}
         footer={
           <>

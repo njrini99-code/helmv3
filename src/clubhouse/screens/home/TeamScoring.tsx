@@ -6,6 +6,7 @@ import type { ChTeamForm } from '../../data/home';
 import type { ChScoringPoint } from '../../data/player-home';
 import type { ChFormWindow } from '../../data/span';
 import { Button } from '../../ui/Button';
+import { DigitRoll } from '../../ui/DigitRoll';
 import { Icon } from '../../ui/Icon';
 import { NoData } from '../../ui/NoData';
 import { RefreshNotice } from '../../ui/RefreshNotice';
@@ -92,7 +93,8 @@ export function TeamScoring({ form, phone }: { form: ChTeamForm; phone: boolean 
   const figs: Array<{ k: string; v: ReactNode; m: string; tone: string; viz?: ReactNode }> = [
     {
       k: 'Average',
-      v: formatFixed(form.avg),
+      // W12: the team scoring average is a named hero figure: a window switch (or a re-read) rolls its changed digits.
+      v: <DigitRoll value={formatFixed(form.avg)} />,
       m: changeLine(form.delta, avgTone, (d) => formatSigned(d), against) ?? '',
       tone: avgTone,
       viz: avgViz,
