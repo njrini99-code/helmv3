@@ -33,7 +33,32 @@ interface Source {
 let source: Source | null = null;
 let flight: { ghost: HTMLElement; page: HTMLElement; anims: Animation[]; hidden: HTMLElement | null } | null = null;
 
-const COPIED = ['font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'color', 'font-variant-numeric', 'font-feature-settings', 'font-variation-settings', 'white-space'] as const;
+/**
+ * The figure's type and colour, and its plate when it has one (MO-6: a to-par plate travels whole, its ground, corners and
+ * padding with it). A bare figure (a round's score) has no ground, no corners and no padding, so it travels as text.
+ */
+const COPIED = [
+  'font-family',
+  'font-size',
+  'font-weight',
+  'font-style',
+  'line-height',
+  'letter-spacing',
+  'color',
+  'font-variant-numeric',
+  'font-feature-settings',
+  'font-variation-settings',
+  'white-space',
+  'background-color',
+  'border-radius',
+  'box-shadow',
+  'padding',
+  'display',
+  'align-items',
+  'justify-items',
+  'justify-content',
+  'text-align',
+] as const;
 
 /** The tap: the first shared figure inside the tapped link, held as a ghost (not yet in the document). */
 export function captureShare(link: Element): void {
@@ -124,10 +149,12 @@ export function flyShare(page: HTMLElement, layer: HTMLElement | null, timing: K
 /** A figure's ghost: its text in its own computed type and colour, fixed at `box`, scaled from its top left. */
 function ghostOf(el: HTMLElement, box: { left: number; top: number; width: number; height: number }): HTMLElement {
   const ghost = document.createElement('span');
-  ghost.textContent = el.textContent;
+  // The figure as it reads: `data-ch-share-text` where the element draws more than its figure (a digit roll's columns).
+  ghost.textContent = el.dataset.chShareText ?? el.textContent;
   const css = getComputedStyle(el);
   for (const p of COPIED) ghost.style.setProperty(p, css.getPropertyValue(p));
-  Object.assign(ghost.style, { position: 'fixed', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, margin: '0', transformOrigin: '0 0' });
+  // The box measured is the border box, so the ghost is sized as one, its padding inside.
+  Object.assign(ghost.style, { position: 'fixed', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, margin: '0', boxSizing: 'border-box', transformOrigin: '0 0' });
   return ghost;
 }
 

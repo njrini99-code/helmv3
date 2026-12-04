@@ -22,11 +22,11 @@ import { chTrail } from '../../lib/track';
 import { formatFixed } from '../../lib/format';
 import { ENTRY_OUT_LABEL } from '@/lib/golf/qualifier-adjustments';
 import { boardCaption, dayLabel, endedLive, missingRounds, plural, positionLabel, sampleNote, shortRange, viewerSelection, yearOf, type ChQBoard, type ChQHole, type ChQRound, type ChQRow, type ChQStatus } from './model';
-import { Pos, qualifierPeek, StateBadge, StatusPill, ThruDots, ToPar, ToParPlate, ViewerLineCard, MixedRounds } from './parts';
+import { Pos, qualifierPeek, StateBadge, StatusPill, ThruDots, ToPar, ToParPlate, ViewerLineCard, viewerStandingShare, MixedRounds } from './parts';
 import { PlayerPeek } from '../../ui/PlayerPeek';
 import { useLiveStandings, type ChLiveFeed, type LiveFeedView } from './live';
-import { RankChip } from './RankChip';
-import { useRankMovers, useRankSlide } from './rank-slide';
+import { CrossWash, RankChip } from './RankChip';
+import { lineCrossing, useRankMovers, useRankSlide } from './rank-slide';
 import { RankSlot, useRankSlideArmed } from './RankSlot';
 import { Courses, LiveChip, Pairings, Selections, StaleStandings } from './QualifierSections';
 import { PrintHead } from './PrintHead';
@@ -489,7 +489,7 @@ function Leaderboard({
       <p className="ch-sr-only" aria-live="polite" data-ch-code="CH-09803">
         {announce}
       </p>
-      <ViewerLineCard board={b} viewerId={data.viewerPlayerId} numRounds={data.numRounds} selection={viewerSelection(data.selectionState, data.selections)} />
+      <ViewerLineCard board={b} viewerId={data.viewerPlayerId} numRounds={data.numRounds} selection={viewerSelection(data.selectionState, data.selections)} share={data.rulesError ? null : viewerStandingShare(data.id)} />
       {coach && b.mixed && <MixedRounds mixed={b.mixed} />}
       <StandingsSpread rows={b.rows} topScore={b.topScore} viewerId={data.viewerPlayerId} />
       <div className="ch-qf-table" role="table" aria-labelledby="ch-qf-lb">
@@ -523,21 +523,26 @@ function Leaderboard({
             const me = r.playerId === data.viewerPlayerId;
             const openable = canOpen(r);
             const note = sampleNote(r, b, data.numRounds);
+            const by = moved.get(r.playerId) ?? 0;
+            // MO-5: a mover across a line says what it means; a player reads the words on their own row only.
+            const crossing = by && (coach || me) ? lineCrossing({ index: i, by, topScore: b.topScore, squad: b.squad, state: r.state, confirmed: data.selectionState === 'selected' }) : null;
             return (
               <div key={r.playerId} className="ch-qf-rankrow">
                 {i === b.topScore && b.topScore > 0 && <CutLine text={`Top-score line · ${b.topScore} qualify on score`} />}
                 {i === b.squad && b.squad !== b.topScore && <CutLine muted text={`Travel cut · top ${b.squad} make the trip`} />}
                 {/* P009-B1: the row slides to a new rank only when a refresh changed the order (`slide`); otherwise it never moves. */}
-                {moved.get(r.playerId) ? <RankChip by={moved.get(r.playerId)!} /> : null}
+                {by ? <RankChip by={by} crossing={crossing} /> : null}
                 <RankSlot id={r.playerId} slide={slide && moved.has(r.playerId)} armed={armed}>
                   {/* The row is a mouse target too; the keyboard path is the scorecards button in its last cell (44pt on touch). */}
                   {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus */}
                   <div data-ctl="CTL-P009-016"
                     className={'ch-qf-row ch-qf-lbrow' + (openable ? ' ch-qf-rowbtn' : '') + (isOpen ? ' is-open' : '') + (me ? ' is-me' : '') + (r.position === 1 && r.played > 0 ? ' is-lead' : '')}
                     data-state={r.state ?? undefined}
+                    data-cross={crossing?.tone}
                     role="row"
                     onClick={openable ? () => toggle(r) : undefined}
                   >
+                    {crossing && <CrossWash tone={crossing.tone} />}
                     <span role="cell">
                       <Pos position={r.position} tied={r.tied} move={r.move} />
                     </span>
