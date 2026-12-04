@@ -157,6 +157,11 @@ export interface ChRoster {
   helm: ChRosterHelm;
   /** Behind `clubhouse_classes_roster_home_v1`: the team's zone and day, for the year coins and the day and 1 August rollover. */
   clock?: { tz: string; day: string };
+  /**
+   * ROS-7: when the server read this roster (an ISO instant), for the phone's "Updated 4:52 PM" under the title. A pull to
+   * refresh or Try again renders the page again, so it moves with every read. Absent in fixtures: no line is drawn.
+   */
+  renderedAt?: string;
   /** Behind the same flag: the team's baseline name for SG / round ("vs Tour"), never "vs D1". */
   sgVs?: string;
   /** The tour that baseline is, so the page can say once why a college team's strokes gained sits below zero (lib/sg.ts `whyNamed`). */
@@ -396,6 +401,7 @@ export async function loadRoster(input: { teamId: string; coachId: string; }): P
     requestsError: !requestsRes.success,
     helm,
     clock: { tz, day: isoDay(now, tz) },
+    renderedAt: now.toISOString(),
     sgVs: sgBaseline(teamTour(teamRes.data)).vs,
     sgTour: teamTour(teamRes.data),
     rosterLimit: { limit: limitRead.limit, from: limitRead.from, missing: limitRead.missing, error: limitRead.error },

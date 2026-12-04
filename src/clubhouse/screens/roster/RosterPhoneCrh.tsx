@@ -1,6 +1,6 @@
 'use client';
 
-import { ChartColumn, Check, ChevronRight, CircleAlert, Copy, Ellipsis, RotateCw, UserCheck, UserMinus, UserPlus, Users, UserX } from 'lucide-react';
+import { Bandage, ChartColumn, Check, ChevronRight, CircleAlert, CircleCheck, Copy, Ellipsis, Mail, MessageSquare, Plane, RotateCw, Share, UserCheck, UserMinus, UserPlus, Users, UserX } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useChReducedMotion } from '../../lib/reduced-motion';
 import { DocumentTitle } from '../../lib/document-title';
@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { Component, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { chReport } from '../../lib/track';
 import { useChSessionState } from '../../lib/session-state';
-import type { ChRoster, ChRosterPlayer } from '../../data/roster';
+import type { ChAvailability, ChRoster, ChRosterPlayer } from '../../data/roster';
 import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
 import { CrhStateBlock } from '../../ui/CrhStateBlock';
@@ -36,8 +36,11 @@ import { rebuiltHref } from '../../shell/nav';
 import { PhoneScreen } from '../../shell/PhoneScreen';
 import { PhoneTop } from '../../shell/phone-chrome';
 import { useDeepLinkSheet } from '../../shell/use-deep-link-sheet';
+import { SwipeRow, type SwipeAction } from '../../ui/SwipeRow';
+import { SWIPE_ACTION_WIDE_PX } from '../../lib/swipe-row';
+import { useChClock } from '../../lib/use-clock';
 import { classNoteFor, NO_CLASS_LINES, type RosterClassLine, type RosterClassLines } from './class-line';
-import { earlyNeed, lastFive, rosterFailedParts, rosterPeek, rowNote, yearKeyOf, yearLineOf, type RosterClock } from './format';
+import { AVAILABILITY_WORD, availabilitySince, earlyNeed, isOut, isStaleInjury, lastFive, requestAsked, requestFacts, rosterFailedParts, rosterPeek, rowNote, updatedAtLabel, yearKeyOf, type RosterClock } from './format';
 import type { AvailabilityControl, NoteSaved } from './RosterPeek';
 import { RosterLeaders } from './RosterLeaders';
 import { RosterProfileCrh } from './RosterProfileCrh';
@@ -48,15 +51,16 @@ import { useFlipRows } from '../../lib/use-flip-rows';
 import { captureShare } from '../../lib/share-morph';
 import { useGuardedPhoneHistory } from './use-guarded-history';
 import { nameList, type ChJoinRequestsState } from './useJoinRequests';
-import { useCopyText } from './useCopyText';
+import { useCopyText, useInviteShare } from './useCopyText';
 
 /** Bars and coins hold one size at XXL, so rows stay on the row; 06 7.6. */
 const STUB_LABEL = 'Not enough rounds';
 
 /**
- * The phone Roster behind `clubhouse_classes_roster_home_v1` (design/refresh/classes-roster-home 05, 06 7): large title, the team
- * card, leaders, the join requests row, a sticky sort, then Active, Injured and Inactive cards, with the profile pushed over it. Today's
- * RosterPhone stays for flag off and this replaces it whole, so nothing here reaches a flag-off screen.
+ * The phone Roster behind `clubhouse_classes_roster_home_v1` (design/refresh/classes-roster-home 05, 06 7): large title and when it
+ * was read (ROS-7), the team card, leaders, the join requests row, a sticky sort, then Can play, Out (injured and away together,
+ * ROS-1) and Inactive cards, with the profile pushed over it. A row swipes right to Message and left to the availability it is not
+ * in (ROS-2). Today's RosterPhone stays for flag off and this replaces it whole, so nothing here reaches a flag-off screen.
  */
 export function RosterPhoneCrh({
   data,
@@ -75,6 +79,7 @@ export function RosterPhoneCrh({
   hold,
   onRetry,
   limit,
+  pullHold = false,
   children,
 }: {
   data: ChRoster;
@@ -95,11 +100,14 @@ export function RosterPhoneCrh({
   onRetry: () => void;
   /** F-05: the roster limit's line and the row items (Roster owns its state). Absent: nothing drawn. */
   limit?: RosterLimitControl;
+  /** ROS-7: a write of Roster's is in flight, so the shell's pull to refresh holds off until it answers. */
+  pullHold?: boolean;
   children?: ReactNode;
 }) {
-  const copy = useCopyText();
   const router = useRouter();
   const clock = data.clock;
+  const clockPref = useChClock();
+  const updated = updatedAtLabel(data.renderedAt, clock?.tz, clockPref);
   const [sort, setSort] = useChSessionState<PhoneSort>('phoneSort', 'avg');
   // `?tab=requests` opens the sheet at rest; a tap opens it with its rise (CP-5).
   const link = useDeepLinkSheet('tab', { value: 'requests' });
@@ -113,8 +121,25 @@ export function RosterPhoneCrh({
   const open = openId ? players.find((p) => p.id === openId) : undefined;
   const sortBy: PhoneSort = data.statsError ? 'name' : sort;
   const { active, inactive } = useRosterSort(players, sortBy);
-  const injured = active.filter((p) => p.availability === 'injured');
-  const playing = active.filter((p) => p.availability !== 'injured');
+  // ROS-1: who can play leads; everyone injured or away sits together under Out, each saying which and since when. They stay
+  // active players: the leaders, the top five and the team average count them as before.
+  const out = active.filter(isOut);
+  const playing = active.filter((p) => !isOut(p));
+  // ROS-2: a row's swipe and its VoiceOver menu share one sheet (the actions of the row it was opened from).
+  const [rowActing, setRowActing] = useState<ChRosterPlayer | null>(null);
+  const [now] = useState(() => new Date());
+  const messageHref = (p: ChRosterPlayer) => rebuiltHref(`/golf/dashboard/messages?player=${encodeURIComponent(p.id)}`);
+  const swipe: RowSwipe = {
+    message: (p) => {
+      const href = messageHref(p);
+      if (href) router.push(href);
+    },
+    mark: (p, to) => {
+      if (availability.pending) return;
+      availability.set(p, to);
+    },
+    actions: setRowActing,
+  };
   const listRef = useRef<HTMLDivElement>(null);
   const capture = useFlipRows(listRef, sortBy);
   const chooseSort = useCallback(
@@ -170,7 +195,7 @@ export function RosterPhoneCrh({
   const empty = !data.playersError && players.length === 0;
 
   return (
-    <main className="ch-rsm ch-rsx" data-ch-crh="on" aria-label="Roster">
+    <main className="ch-rsm ch-rsx" data-ch-crh="on" aria-label="Roster" data-ch-pull-hold={pullHold || availability.pending || jr.busy != null || undefined}>
       <PhoneTop title="Roster" start action={!empty ? <PhoneIconAction data-ctl="CTL-P003-030" icon={UserPlus} label="Invite players" onClick={onInvite} /> : undefined} />
       <div className="ch-rsm-page" inert={open ? true : undefined}>
         <header className="ch-rsm-head">
@@ -178,6 +203,8 @@ export function RosterPhoneCrh({
             Roster
           </LargeTitle>
           {!data.teamError && <LargeTitleContext>{data.teamName}</LargeTitleContext>}
+          {/* ROS-7: when this read was taken; a pull to refresh (the shell's, CH-1909) or Try again moves it. */}
+          {updated && <p className="ch-rsx-updated ch-num">{updated}</p>}
         </header>
 
         {/* When the roster itself didn't load, its card is the whole page and says so once, with the one Try again. */}
@@ -192,18 +219,17 @@ export function RosterPhoneCrh({
             </CrhStateBlock>
           </Surface>
         ) : empty ? (
-          <Surface variant="card" level={2} padded={false} title="Players">
-            <CrhStateBlock code="CH-3301" icon={Users} title="No players yet" body="Share your team code or invite by email. Players show here once you approve them.">
-              <Button data-ctl="CTL-P003-032" variant="primary" leftIcon={UserPlus} onClick={onInvite}>
-                Invite players
-              </Button>
-              {data.joinCode && (
-                <Button data-ctl="CTL-P003-033" leftIcon={Copy} onClick={() => void copy(data.joinCode!, 'Team code')}>
-                  Copy team code
+          data.joinCode ? (
+            <FirstRunCard teamName={data.teamName} code={data.joinCode} onEmail={onInvite} />
+          ) : (
+            <Surface variant="card" level={2} padded={false} title="Players">
+              <CrhStateBlock code="CH-3301" icon={Users} title="No players yet" body="Players fill this list themselves, with your team code or invite link. Invite players shows how.">
+                <Button data-ctl="CTL-P003-032" variant="primary" leftIcon={UserPlus} onClick={onInvite}>
+                  Invite players
                 </Button>
-              )}
-            </CrhStateBlock>
-          </Surface>
+              </CrhStateBlock>
+            </Surface>
+          )
         ) : (
           <>
             <RosterTeamCard viewer="coach" season={data.season} players={players} waiting={data.requestsError ? null : jr.reqs.length} statsError={data.statsError} clock={clock} />
@@ -243,34 +269,34 @@ export function RosterPhoneCrh({
             <SectionBoundary surface="roster.list" label="The roster" code="CH-3205">
               <div ref={listRef} className="ch-rsx-lists">
                 {/* B5 and R10: one range over the five rounds the bars draw, so the same height is the same score down the list. */}
-                <FormRange trends={[...playing, ...injured].map((p) => lastFive(p.trend))} earlyBelow={3}>
+                <FormRange trends={[...playing, ...out].map((p) => lastFive(p.trend))} earlyBelow={3}>
                   {playing.length > 0 && (
                     <div className="ch-rsx-sec is-tight">
                       <Surface
                         variant="card"
                         level={2}
                         padded={false}
-                        title="Active"
+                        title="Can play"
                         actions={<span className="ch-rsx-meta ch-num">{plural(playing.length, 'player')}</span>}
                         footerNote={data.statsError ? undefined : playing.some((p) => p.trend.length > 0 && p.trend.length < 3) ? 'Bars are the last five rounds this season; two grey stubs mean fewer than three. Green beats the team average.' : 'Bars are the last five rounds this season. Green beats the team average.'}
                       >
                         <GroupList>
                           <ListPresence reorder={false}>
                           {playing.map((p) => (
-                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sgBasisUnknown={!!data.sgBasisUnknown} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} classLine={classNoteFor(p, classLines.get(p.id))} hold={hold} />
+                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sgBasisUnknown={!!data.sgBasisUnknown} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} classLine={classNoteFor(p, classLines.get(p.id))} hold={hold} swipe={swipe} />
                           ))}
                           </ListPresence>
                         </GroupList>
                       </Surface>
                     </div>
                   )}
-                  {injured.length > 0 && (
+                  {out.length > 0 && (
                     <div className="ch-rsx-sec">
-                      <Surface variant="card" level={2} padded={false} title="Injured" actions={<span className="ch-rsx-meta ch-num">{injured.length}</span>}>
+                      <Surface variant="card" level={2} padded={false} title="Out" actions={<span className="ch-rsx-meta ch-num">{out.length}</span>}>
                         <GroupList>
                           <ListPresence reorder={false}>
-                          {injured.map((p) => (
-                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sgBasisUnknown={!!data.sgBasisUnknown} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="injured" hold={hold} />
+                          {out.map((p) => (
+                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sgBasisUnknown={!!data.sgBasisUnknown} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="out" hold={hold} swipe={swipe} now={now} />
                           ))}
                           </ListPresence>
                         </GroupList>
@@ -283,7 +309,7 @@ export function RosterPhoneCrh({
                         <GroupList>
                           <ListPresence reorder={false}>
                           {inactive.map((p) => (
-                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sgBasisUnknown={!!data.sgBasisUnknown} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="inactive" hold={hold} />
+                            <RosterRowCrh key={p.id} p={p} statsError={data.statsError} sgBasisUnknown={!!data.sgBasisUnknown} sort={sortBy} mean={data.teamAvg} clock={clock} onOpen={onOpen} kind="inactive" hold={hold} swipe={swipe} />
                           ))}
                           </ListPresence>
                         </GroupList>
@@ -291,6 +317,8 @@ export function RosterPhoneCrh({
                     </div>
                   )}
                 </FormRange>
+                {/* ROS-2: what a row does besides a tap, said once under the list (VoiceOver has each row's Actions). */}
+                <p className="ch-rsx-hint">Swipe a player for Message or availability. Hold for a peek.</p>
               </div>
             </SectionBoundary>
           </>
@@ -328,6 +356,11 @@ export function RosterPhoneCrh({
 
       <PlayerActionsCrh
         p={acting ? open : undefined}
+        messageHref={messageHref}
+        onMark={(p, to) => {
+          setActing(false);
+          swipe.mark(p, to);
+        }}
         onClose={() => setActing(false)}
         onRemove={(p) => {
           setActing(false);
@@ -351,6 +384,15 @@ export function RosterPhoneCrh({
           )
         }
       />
+      {/* ROS-2: a row's Actions (VoiceOver and a keyboard, which can't swipe): the same Message and availability. */}
+      <MenuSheet open={!!rowActing} title={rowActing?.name ?? 'Player'} label={rowActing ? `Actions for ${rowActing.name}` : 'Player actions'} items={
+          rowActing
+            ? rowMenu(rowActing, messageHref(rowActing), (to) => {
+                setRowActing(null);
+                swipe.mark(rowActing, to);
+              })
+            : []
+        } onClose={() => setRowActing(null)} />
       <SheetGuard>
         <RequestsSheetCrh open={requestsOpen} atRest={link.atRest} onClose={closeRequests} data={data} jr={jr} clock={clock} />
       </SheetGuard>
@@ -396,9 +438,72 @@ export function FormStubs() {
   );
 }
 
+/** ROS-2: what a coach's row does besides a tap: Message, the availability write, and its Actions sheet for VoiceOver. */
+export interface RowSwipe {
+  message: (p: ChRosterPlayer) => void;
+  mark: (p: ChRosterPlayer, to: ChAvailability) => void;
+  actions: (p: ChRosterPlayer) => void;
+}
+
+/** The availability states a player is not in, in the desk menu's order (Roster.tsx menuFor): what a left swipe offers. */
+export function otherAvailability(now: ChAvailability | undefined): ChAvailability[] {
+  const at = now ?? 'available';
+  return at === 'available' ? ['injured', 'away'] : at === 'injured' ? ['available', 'away'] : ['available', 'injured'];
+}
+
+const AVAILABILITY_ICON = { available: CircleCheck, injured: Bandage, away: Plane } as const;
+const AVAILABILITY_TONE = { available: 'accent', injured: 'warn', away: 'plain' } as const;
+
+/**
+ * ROS-2: a row's swipe actions. Right (leading) is Message; left (trailing) is the two availability states the player is not
+ * in, for an active player only (an inactive player's availability isn't read: they are off the roster's week). Remove and
+ * Mark inactive are never on a swipe; they stay in Player actions, Remove with its confirm.
+ */
+export function rowSwipeActions(p: ChRosterPlayer, swipe: RowSwipe): { leading: SwipeAction; trailing: SwipeAction[] } {
+  return {
+    leading: { label: 'Message', icon: MessageSquare, tone: 'accent', run: () => swipe.message(p) },
+    trailing: p.status === 'active' ? otherAvailability(p.availability).map((to) => ({ label: AVAILABILITY_WORD[to], icon: AVAILABILITY_ICON[to], tone: AVAILABILITY_TONE[to], run: () => swipe.mark(p, to) })) : [],
+  };
+}
+
+/** The same actions as a menu (a row's Actions sheet): Message, then Mark … for the two states the player is not in. */
+export function rowMenu(p: ChRosterPlayer, messageHref: string | null, mark: (to: ChAvailability) => void): MenuItem[] {
+  return [
+    ...(messageHref ? [{ label: 'Message', icon: MessageSquare, href: messageHref } satisfies MenuItem] : []),
+    ...(p.status === 'active' ? otherAvailability(p.availability).map((to) => ({ label: `Mark ${AVAILABILITY_WORD[to].toLowerCase()}`, icon: AVAILABILITY_ICON[to], onSelect: () => mark(to) }) satisfies MenuItem) : []),
+  ];
+}
+
+/**
+ * A row's shell: the list row, or with `swipe` (a coach's roster, ROS-2) a swipe row that opens Message on the right and the
+ * availability states on the left, with no full-swipe commit, plus a focusable Actions button for VoiceOver and a keyboard
+ * (the web has no custom actions rotor), shown only when focused.
+ */
+function RowShell({ p, swipe, children }: { p: ChRosterPlayer; swipe?: RowSwipe; children: ReactNode }) {
+  if (!swipe) {
+    return (
+      <GroupRow twoLine className="ch-rsx-grow">
+        {children}
+      </GroupRow>
+    );
+  }
+  const acts = rowSwipeActions(p, swipe);
+  return (
+    <SwipeRow as="li" className="ch-group__row ch-rsx-grow ch-rsx-swipe" full={false} actionWidth={SWIPE_ACTION_WIDE_PX} leading={acts.leading} trailing={acts.trailing}>
+      {children}
+      <span className="ch-sr-only ch-sr-only--focusable">
+        <button data-ctl="CTL-P003-056" type="button" onClick={() => swipe.actions(p)}>
+          Actions for {p.name}
+        </button>
+      </span>
+    </SwipeRow>
+  );
+}
+
 /**
  * One player (06 7.6, 7.7): year coin, name, note, form bars, the figure the list sorts by, chevron. A tap pushes the profile; a hold
- * peeks (M-CRH-41). `injured` swaps the note for the amber chip; `inactive` has no bars.
+ * peeks (M-CRH-41); with `swipe`, a sideways drag opens Message or availability (ROS-2). `out` (injured or away, ROS-1) swaps the note
+ * for the word and since when, the date amber once an injury is `STALE_INJURY_DAYS` old (ROS-6), and has no bars; `inactive` has no bars.
  */
 export function RosterRowCrh({
   p,
@@ -411,6 +516,8 @@ export function RosterRowCrh({
   classLine = null,
   hold,
   sgBasisUnknown = false,
+  swipe,
+  now,
 }: {
   p: ChRosterPlayer;
   statsError: boolean;
@@ -420,11 +527,19 @@ export function RosterRowCrh({
   mean: number | null;
   clock: RosterClock;
   onOpen: (id: string) => void;
-  kind?: 'active' | 'injured' | 'inactive';
+  kind?: 'active' | 'out' | 'inactive';
   classLine?: RosterClassLine | null;
   hold?: { onPointerDownCapture: () => void };
+  /** ROS-2: a coach's row swipes; absent, the row is a plain list row. */
+  swipe?: RowSwipe;
+  /** The day an out row's "since" is read against (the page's, so the rows agree). */
+  now?: Date;
 }) {
-  const note = kind === 'injured' ? null : classLine ? { text: classLine.text, tone: null } : rowNote(p, statsError);
+  const at = now ?? new Date();
+  const since = kind === 'out' ? availabilitySince(p.availabilityUpdated, at, clock?.tz) : null;
+  const stale = kind === 'out' && isStaleInjury(p, at, clock?.tz);
+  const outWord = kind === 'out' ? AVAILABILITY_WORD[p.availability] : null;
+  const note = kind === 'out' ? null : classLine ? { text: classLine.text, tone: null } : rowNote(p, statsError);
   const bySg = sort === 'sg';
   const sg = p.sgPerRound;
   const shown = lastFive(p.trend);
@@ -434,7 +549,7 @@ export function RosterRowCrh({
   const label = [
     p.name,
     p.classYear,
-    kind === 'injured' ? 'injured' : kind === 'inactive' ? 'inactive' : null,
+    kind === 'out' ? [outWord?.toLowerCase(), since].filter(Boolean).join(' ') : kind === 'inactive' ? 'inactive' : null,
     p.rosterExempt ? 'not counted toward the roster limit' : null,
     note?.text,
     bySg ? (sg != null ? `strokes gained ${formatSigned(sg)} a round${sgBasisUnknown ? ', SG basis unknown' : ''}` : 'no strokes gained yet') : null,
@@ -445,7 +560,7 @@ export function RosterRowCrh({
     .filter(Boolean)
     .join(', ');
   return (
-    <GroupRow twoLine className="ch-rsx-grow">
+    <RowShell p={p} swipe={swipe}>
       <PlayerPeek player={rosterPeek(p)}>
         <button
           data-ctl="CTL-P003-037"
@@ -464,15 +579,18 @@ export function RosterRowCrh({
           {/* F-0011 (WCAG 2.5.3): named by its own words, opening with the player it shows, in place of an aria-label that the
               drawn row (the coin's initials, "74.1", "3.2 hcp") never matched; the drawn text stays out of the name. */}
           <span className="ch-sr-only">{label}</span>
-          <span className={kind === 'injured' ? 'ch-rsx-coin is-dim' : 'ch-rsx-coin'}>
+          <span className={kind === 'out' ? 'ch-rsx-coin is-dim' : 'ch-rsx-coin'}>
             <Avatar name={p.name} id={p.id} size="md" year={yearKeyOf(p.gradYear, clock)} dim={kind !== 'active'} />
           </span>
           <span className="ch-rsx-row__b" aria-hidden="true">
             <b>{p.name}</b>
-            {kind === 'injured' ? (
-              <span className="ch-rsx-inj">
-                <Icon icon={CircleAlert} size={12} />
-                Injured
+            {kind === 'out' ? (
+              <span className="ch-rsx-out">
+                <span className={p.availability === 'injured' ? 'ch-rsx-inj' : 'ch-rsx-inj is-away'}>
+                  {p.availability === 'injured' && <Icon icon={CircleAlert} size={12} />}
+                  {outWord}
+                </span>
+                {since && <span className={stale ? 'ch-rsx-since ch-num is-stale' : 'ch-rsx-since ch-num'}>{since}</span>}
               </span>
             ) : (
               <>
@@ -498,15 +616,29 @@ export function RosterRowCrh({
           </span>
         </button>
       </PlayerPeek>
-    </GroupRow>
+    </RowShell>
   );
 }
 
-/** The Join requests row (06 7.4): up to three coins, a "+n" coin past that, the names, a badge and a chevron. Absent with no request. */
+/**
+ * The Join requests row (06 7.4): up to three coins, a "+n" coin past that, the names, a badge and a chevron. Absent with no request.
+ * With one request (ROS-5) it is decided here: who is asking (class, handicap, when) and its own Decline and Approve, as the sheet's
+ * row does, so one decision is one step.
+ */
 export function RequestsRow({ jr, error, covered, clock, onRetry, onOpen }: { jr: ChJoinRequestsState; error: boolean; covered: boolean; clock: RosterClock; onRetry: () => void; onOpen: () => void }) {
   if (error) return <InlineNotice code="CH-3203" title="Join requests didn’t load" body="Pending requests are safe. Try again." onRetry={onRetry} covered={covered} />;
   const n = jr.reqs.length;
   if (!n) return null;
+  // Approve all runs from the sheet; while it does, the row keeps its summary rather than deciding one on its own.
+  if (n === 1 && !jr.approvingAll) {
+    const r = jr.reqs[0]!;
+    return (
+      <div className="ch-rsx-req is-one" role="group" aria-label={`Join request from ${r.name}`}>
+        <RequestBody r={r} clock={clock} />
+        <RequestKeys r={r} jr={jr} />
+      </div>
+    );
+  }
   const names = jr.reqs.slice(0, 2).map((r) => r.name);
   const who = n > 2 ? `${names.join(', ')} and ${n - 2} more` : nameList(names);
   return (
@@ -575,17 +707,15 @@ export function RequestsSheetCrh({ open, atRest, onClose, data, jr, clock }: { o
               <ListPresence>
                 {jr.reqs.map((r) => (
                   <PresenceRow as="div" key={r.id} className="ch-group__row ch-rsx-rq" data-two-line="">
-                    <Avatar name={r.name} id={r.id} size="md" year={yearKeyOf(r.gradYear, clock)} />
-                    <span className="ch-rsx-row__b">
-                      <b>{r.name}</b>
-                      <span>{yearLineOf(r.gradYear, clock) ?? ' '}</span>
+                    <RequestBody r={r} clock={clock} />
+                    <span className="ch-rsx-rq__keys">
+                      <Button data-ctl="CTL-P003-040" size="sm" busy={jr.busy === r.id} disabled={jr.busy != null && jr.busy !== r.id} onClick={() => void jr.decide(r, false)}>
+                        Decline
+                      </Button>
+                      <Button data-ctl="CTL-P003-041" size="sm" variant="primary" busy={jr.busy === r.id} disabled={jr.busy != null && jr.busy !== r.id} feel={null} onClick={() => void jr.decide(r, true)}>
+                        Approve
+                      </Button>
                     </span>
-                    <Button data-ctl="CTL-P003-040" size="sm" busy={jr.busy === r.id} disabled={jr.busy != null && jr.busy !== r.id} onClick={() => void jr.decide(r, false)}>
-                      Decline
-                    </Button>
-                    <Button data-ctl="CTL-P003-041" size="sm" variant="primary" busy={jr.busy === r.id} disabled={jr.busy != null && jr.busy !== r.id} feel={null} onClick={() => void jr.decide(r, true)}>
-                      Approve
-                    </Button>
                   </PresenceRow>
                 ))}
               </ListPresence>
@@ -611,7 +741,91 @@ export function RequestsSheetCrh({ open, atRest, onClose, data, jr, clock }: { o
   );
 }
 
-/** The profile's more button (05 S-ROSTER.profile-actions): today's rows in a restyled sheet. */
+/**
+ * ROS-5: who is asking, as a request reads in the sheet and on the one-request row: coin, name, "Freshman · Handicap 4.2" and
+ * "Asked 2 days ago". The name wraps rather than squeezing; the keys beside it drop under the facts when it is long (CSS).
+ */
+function RequestBody({ r, clock }: { r: ChJoinRequestsState['reqs'][number]; clock: RosterClock }) {
+  const facts = requestFacts(r);
+  return (
+    <>
+      <Avatar name={r.name} id={r.id} size="md" year={yearKeyOf(r.gradYear, clock)} />
+      <span className="ch-rsx-row__b ch-rsx-rq__b">
+        <b>{r.name}</b>
+        {facts && <span className="ch-num">{facts}</span>}
+        <span>{requestAsked(r)}</span>
+      </span>
+    </>
+  );
+}
+
+/** The one request's Decline and Approve on the page (ROS-5): the sheet's keys, the same write and the same feedback (CH-3002, CH-3003). */
+function RequestKeys({ r, jr }: { r: ChJoinRequestsState['reqs'][number]; jr: ChJoinRequestsState }) {
+  return (
+    <span className="ch-rsx-rq__keys">
+      <Button data-ctl="CTL-P003-057" size="sm" busy={jr.busy === r.id} disabled={jr.busy != null && jr.busy !== r.id} onClick={() => void jr.decide(r, false)} aria={{ label: `Decline ${r.name}` }}>
+        Decline
+      </Button>
+      <Button data-ctl="CTL-P003-058" size="sm" variant="primary" busy={jr.busy === r.id} disabled={jr.busy != null && jr.busy !== r.id} feel={null} onClick={() => void jr.decide(r, true)} aria={{ label: `Approve ${r.name}` }}>
+        Approve
+      </Button>
+    </span>
+  );
+}
+
+/**
+ * ROS-4: a new team's roster, with a code (CH-3301). The code is the onboarding, so it leads, large and tabular, with Share invite
+ * link (the iOS share sheet; Copy link where there is none) and Copy code, then the three steps a player goes through, and Email
+ * players instead (Invite players, with its Email them). A team with no code keeps the plain first run (CH-3304 is in Invite).
+ */
+export function FirstRunCard({ teamName, code, onEmail }: { teamName: string; code: string; onEmail: () => void }) {
+  const copy = useCopyText();
+  const invite = useInviteShare(teamName, code);
+  return (
+    <Surface variant="card" level={2} padded={false} title="Get your team on" actions={<span className="ch-rsx-meta">No players yet</span>}>
+      <div className="ch-rsx-first" data-ch-code="CH-3301">
+        <p className="ch-rsx-first__code">
+          <span id="ch-rsx-first-code">Your team code</span>
+          <b className="ch-num" aria-labelledby="ch-rsx-first-code">
+            {code}
+          </b>
+        </p>
+        <div className="ch-rsx-first__keys">
+          {invite.canShare ? (
+            <Button data-ctl="CTL-P003-059" variant="primary" size="lg" leftIcon={Share} onClick={() => void invite.share()}>
+              Share invite link
+            </Button>
+          ) : (
+            <Button data-ctl="CTL-P003-060" variant="primary" size="lg" leftIcon={Copy} disabled={!invite.link} onClick={() => invite.link && void copy(invite.link, 'Invite link')}>
+              Copy invite link
+            </Button>
+          )}
+          <Button data-ctl="CTL-P003-061" size="lg" leftIcon={Copy} onClick={() => void copy(code, 'Team code')}>
+            Copy code
+          </Button>
+        </div>
+        <ol className="ch-rsx-first__steps">
+          <li>
+            <b>Players open the link or enter the code</b>
+            <span>New to GolfHelm: they make an account and join at once.</span>
+          </li>
+          <li>
+            <b>Players already on GolfHelm ask to join</b>
+            <span>Their requests wait here for you.</span>
+          </li>
+          <li>
+            <b>They show on this list</b>
+            <span>With their rounds, as they post them.</span>
+          </li>
+        </ol>
+        <Button data-ctl="CTL-P003-062" variant="ghost" leftIcon={Mail} onClick={onEmail}>
+          Email players instead
+        </Button>
+      </div>
+    </Surface>
+  );
+}
+
 /**
  * The requests sheet draws the same requests as the row on the page, but outside that row's section. A request that cannot be
  * drawn is told once, by the row's own boundary (CH-3204); this keeps the sheet's crash from taking the whole page down with
@@ -630,14 +844,22 @@ class SheetGuard extends Component<{ children: ReactNode }, { failed: boolean }>
   }
 }
 
+/**
+ * The profile's more button (05 S-ROSTER.profile-actions): today's rows in a restyled sheet, and (ROS-2) Message and the two
+ * availability states the player is not in, as the desk's row menu has them: the visible way to do what a row's swipe does.
+ */
 function PlayerActionsCrh({
   p,
+  messageHref,
+  onMark,
   onClose,
   onRemove,
   onStatus,
   extra,
 }: {
   p: ChRosterPlayer | undefined;
+  messageHref: (p: ChRosterPlayer) => string | null;
+  onMark: (p: ChRosterPlayer, to: ChAvailability) => void;
   onClose: () => void;
   onRemove: (p: ChRosterPlayer) => void;
   onStatus: (p: ChRosterPlayer) => void;
@@ -650,6 +872,7 @@ function PlayerActionsCrh({
     ? []
     : [
         ...(statsHref ? [{ label: 'View stats', icon: ChartColumn, href: statsHref } satisfies MenuItem] : []),
+        ...rowMenu(p, messageHref(p), (to) => onMark(p, to)),
         ...(extra?.(p) ?? []),
         { label: p.status === 'active' ? 'Mark inactive' : 'Mark active', icon: p.status === 'active' ? UserX : UserCheck, onSelect: () => onStatus(p) },
         { label: 'Remove from team', icon: UserMinus, danger: true, onSelect: () => onRemove(p) },

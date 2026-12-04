@@ -19,7 +19,7 @@ export function RosterSkeleton() {
     <main className={'ch-rs' + ' ch-rsx' + (coachCrh ? ' ch-rsd' : '')} data-canopy={coachCrh ? undefined : ''} aria-busy="true" aria-label="Loading roster" data-ch-code="CH-3401" data-ch-crh="on">
       {coachCrh ? <RosterDeskSkeletonCrh /> : <TeamRosterDeskSkeleton />}
       {/* The phone page's own classes, so the eyebrow, the title, the sort and each row land where the loaded page puts them. */}
-      <RosterPhoneSkeletonCrh title={coachCrh ? 'Active' : 'Players'} />
+      <RosterPhoneSkeletonCrh title={coachCrh ? 'Can play' : 'Players'} />
     </main>
   );
 }

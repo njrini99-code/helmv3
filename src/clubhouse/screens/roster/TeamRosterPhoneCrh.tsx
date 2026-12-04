@@ -1,6 +1,6 @@
 'use client';
 
-import { RotateCw, Users } from 'lucide-react';
+import { MessageSquare, RotateCw, Users } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { ChPlayerRoster, ChTeammate } from '../../data/roster-player';
 import { Avatar } from '../../ui/Avatar';
@@ -13,20 +13,25 @@ import { SectionBoundary } from '../../ui/SectionBoundary';
 import { Segmented } from '../../ui/Segmented';
 import { Surface } from '../../ui/Surface';
 import { PhoneTop } from '../../shell/phone-chrome';
+import { rebuiltHref } from '../../shell/nav';
+import { useChClock } from '../../lib/use-clock';
+import { messageCoachHref } from '../home/player-links';
 import { formatHcp } from '../../lib/format';
 import { TERMS } from '../../lib/glossary';
 import { useFlipRows } from '../../lib/use-flip-rows';
 import { RosterTeamCard } from './RosterTeamCard';
-import { yearKeyOf, yearLineOf, type RosterClock } from './format';
+import { updatedAtLabel, yearKeyOf, yearLineOf, type RosterClock } from './format';
 import { SORT_HCP, sortTeammates, type TeamSort } from './team';
 
 /**
  * The player's phone Roster behind the lane's flag (06 10): the team card with active and class mix only, a sticky sort, then Coaches and
- * Players. Rows are plain text. The player's loader selects no score, average, strokes gained, form, availability or request, so none of
- * those can reach this tree (SHARED-11).
+ * Players. Teammates' rows are plain text; a coach's row has Message (ROS-9), the one way a player starts a conversation with a
+ * coach from here. The player's loader selects no score, average, strokes gained, form, availability or request, so none of those
+ * can reach this tree (SHARED-11).
  */
 export function TeamRosterPhoneCrh({ data, onRetry }: { data: ChPlayerRoster; onRetry: () => void }) {
   const clock = data.clock;
+  const updated = updatedAtLabel(data.renderedAt, clock?.tz, useChClock());
   const [sort, setSort] = useState<TeamSort>('name');
   const rows = useMemo(() => sortTeammates(data.players, sort), [data.players, sort]);
   const solo = data.players.length === 1 && data.players[0]!.isYou;
@@ -48,6 +53,8 @@ export function TeamRosterPhoneCrh({ data, onRetry }: { data: ChPlayerRoster; on
             Roster
           </LargeTitle>
           {!data.teamError && <LargeTitleContext>{data.teamName}</LargeTitleContext>}
+          {/* ROS-7: when this read was taken; a pull to refresh (the shell's, CH-1909) moves it. */}
+          {updated && <p className="ch-rsx-updated ch-num">{updated}</p>}
         </header>
 
         {data.playersError ? (
@@ -60,7 +67,8 @@ export function TeamRosterPhoneCrh({ data, onRetry }: { data: ChPlayerRoster; on
           </Surface>
         ) : data.players.length === 0 ? (
           <Surface variant="card" level={2} padded={false} title="Teammates">
-            <CrhStateBlock code="CH-3307" icon={Users} title="No teammates yet" body="Your coach adds players to the team. They’ll show here." />
+            {/* ROS-10 (CH-3307): players join themselves with the team's code; the coach shares it, and adds no one. */}
+            <CrhStateBlock code="CH-3307" icon={Users} title="No teammates yet" body={TEAMMATES_ARRIVE} />
           </Surface>
         ) : (
           <>
@@ -104,15 +112,23 @@ export function TeamRosterPhoneCrh({ data, onRetry }: { data: ChPlayerRoster; on
               <div className="ch-rsx-sec is-tight">
                 <Surface variant="card" level={2} padded={false} title="Coaches" actions={<span className="ch-rsx-meta ch-num">{data.coaches.length}</span>}>
                   <GroupList>
-                    {data.coaches.map((c) => (
-                      <GroupRow key={c.id} className="ch-rsx-prow">
-                        <Avatar name={c.name} size="md" />
-                        <span className="ch-rsx-row__b">
-                          <b>{c.name}</b>
-                          <span>{c.role}</span>
-                        </span>
-                      </GroupRow>
-                    ))}
+                    {data.coaches.map((c) => {
+                      const href = coachMessageHref(c.userId);
+                      return (
+                        <GroupRow key={c.id} className="ch-rsx-prow">
+                          <Avatar name={c.name} size="md" />
+                          <span className="ch-rsx-row__b">
+                            <b>{c.name}</b>
+                            <span>{c.role}</span>
+                          </span>
+                          {href && (
+                            <Button data-ctl="CTL-P003-064" size="sm" variant="ghost" leftIcon={MessageSquare} href={href} aria={{ label: `Message ${c.name}` }}>
+                              Message
+                            </Button>
+                          )}
+                        </GroupRow>
+                      );
+                    })}
                   </GroupList>
                 </Surface>
               </div>
@@ -122,6 +138,17 @@ export function TeamRosterPhoneCrh({ data, onRetry }: { data: ChPlayerRoster; on
       </div>
     </main>
   );
+}
+
+/** ROS-10 (CH-3307): how teammates arrive, on the player's empty roster (phone and desk). */
+export const TEAMMATES_ARRIVE = 'Teammates show here once they join with your team’s code. Your coach can share it with them.';
+
+/**
+ * ROS-9: where a coach's Message goes for a player: a conversation with that coach (`?user=`, as Home's Message your coach).
+ * Null without the coach's account id, or where Messages isn't rebuilt for players: then the row has no Message.
+ */
+export function coachMessageHref(userId: string | null | undefined): string | null {
+  return userId ? rebuiltHref(messageCoachHref(userId), 'player') : null;
 }
 
 /** One teammate: year coin, name, year line, a You chip on the viewer's own row, handicap. Text, not a button (06 CP-6.10). */

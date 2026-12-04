@@ -5,7 +5,7 @@ import type { ChRosterPlayer } from '../../data/roster';
 import { classMix, classPast, classUnset, teamCardFigures, yearKeyOf, type RosterClock } from './format';
 import { plural, pluralWord } from '../../lib/plural';
 
-/** Coach or player, the same card; a player's holds neither injured, waiting nor the top five, in the DOM or in the props. */
+/** Coach or player, the same card; a player's holds neither availability, waiting nor the top five, in the DOM or in the props. */
 type Props =
   | { viewer: 'coach'; season: string | null; players: ChRosterPlayer[]; waiting: number | null; statsError: boolean; clock: RosterClock }
   | { viewer: 'player'; season: string | null; players: ReadonlyArray<{ gradYear: number | null }>; clock: RosterClock };
@@ -18,11 +18,17 @@ export function RosterTeamCard(props: Props) {
   const { season, players, clock } = props;
   const coach = props.viewer === 'coach' ? teamCardFigures(props.players, props.statsError) : null;
   const total = players.length;
-  const active = coach ? coach.active : total;
-  const injured = coach?.injured ?? 0;
   const waiting = props.viewer === 'coach' ? props.waiting : null;
   const mix = classMix(players, clock);
-  const counts = [`${active} active`, injured > 0 ? `${injured} injured` : null, waiting ? `${waiting} waiting` : null].filter(Boolean).join(' · ');
+  // ROS-1: a coach's card leads with who can play this week, then who is out, injured and away apart ("9 can play · 1 injured
+  // · 1 away"); it counted injured but never away, which sat inside "active". A player's card holds no availability (30805).
+  const counts = (
+    coach
+      ? [`${coach.canPlay} can play`, coach.injured > 0 ? `${coach.injured} injured` : null, coach.away > 0 ? `${coach.away} away` : null, waiting ? `${waiting} waiting` : null]
+      : [`${total} active`]
+  )
+    .filter(Boolean)
+    .join(' · ');
   const title = season ? `${season} season` : null;
   // W23: players with no class year are counted too ("1 not set"), so the split adds up to the roster. F-0022: a past year is a year,
   // named as one ("2 Class of 2026"), on the neutral tone the coins keep for it.

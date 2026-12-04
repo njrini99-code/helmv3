@@ -1,6 +1,6 @@
 'use client';
 
-import { LayoutGrid, List } from 'lucide-react';
+import { LayoutGrid, List, MessageSquare } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import type { ChPlayerRoster, ChTeammate } from '../../data/roster-player';
@@ -18,7 +18,7 @@ import { formatHcp } from '../../lib/format';
 import { NoData } from '../../ui/NoData';
 import { TERMS } from '../../lib/glossary';
 import { useChPhone } from '../../lib/use-phone';
-import { TeamRosterPhoneCrh } from './TeamRosterPhoneCrh';
+import { coachMessageHref, TEAMMATES_ARRIVE, TeamRosterPhoneCrh } from './TeamRosterPhoneCrh';
 import { useHomeDayRollover } from '../home/use-day-rollover';
 import { yearKeyOf, yearLineOf, type RosterClock } from './format';
 import { sortTeammates, type TeamSort } from './team';
@@ -113,7 +113,8 @@ export function TeamRoster({ data }: { data: ChPlayerRoster; }) {
           onRetry={() => router.refresh()}
         />
       ) : players.length === 0 ? (
-        <EmptyState size="page" code="CH-3307" shape="people" title="No one on the roster yet" body="Teammates show up here as they join with the team code." />
+        // ROS-10 (CH-3307): players join themselves with the team's code, which their coach shares.
+        <EmptyState size="page" code="CH-3307" shape="people" title="No one on the roster yet" body={TEAMMATES_ARRIVE} />
       ) : solo ? (
         <>
           {/* Nothing to search, sort or lay out for one row. */}
@@ -176,8 +177,9 @@ export function TeamRoster({ data }: { data: ChPlayerRoster; }) {
 }
 
 /**
- * The team's coaches above the players (wave 7): name and role in the roster's own Ledger, plain text like every row here
- * (CH-3808). Left out when the staff didn't load (logged) or the team has none on record.
+ * The team's coaches above the players (wave 7): name and role in the roster's own Ledger (CH-3808), and Message (ROS-9: a
+ * player starts a conversation with a coach from here; teammates' rows stay plain text). Left out when the staff didn't load
+ * (logged) or the team has none on record.
  */
 function TeamCoaches({ coaches }: { coaches: ChPlayerRoster['coaches'] }) {
   if (!coaches?.length) return null;
@@ -186,6 +188,9 @@ function TeamCoaches({ coaches }: { coaches: ChPlayerRoster['coaches'] }) {
       <div className="ch-rs-row ch-rs-row--head ch-well-soft" role="row">
         <span role="columnheader">Coach</span>
         <span role="columnheader">Role</span>
+        <span role="columnheader">
+          <span className="ch-sr-only">Message</span>
+        </span>
       </div>
       {coaches.map((c) => (
         <div key={c.id} role="row" className="ch-rs-row">
@@ -199,6 +204,13 @@ function TeamCoaches({ coaches }: { coaches: ChPlayerRoster['coaches'] }) {
           </span>
           <span role="cell" className="ch-rs-num2">
             {c.role}
+          </span>
+          <span role="cell" className="ch-rs-coach__msg">
+            {coachMessageHref(c.userId) && (
+              <Button data-ctl="CTL-P003-063" size="sm" variant="ghost" leftIcon={MessageSquare} href={coachMessageHref(c.userId)!} aria={{ label: `Message ${c.name}` }}>
+                Message
+              </Button>
+            )}
           </span>
         </div>
       ))}

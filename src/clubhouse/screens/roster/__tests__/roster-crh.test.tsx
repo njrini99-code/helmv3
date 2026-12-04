@@ -53,10 +53,15 @@ describe('years on the team card', () => {
 });
 
 describe('RosterTeamCard', () => {
-  it('a coach sees injured, waiting and the top five', () => {
-    render(<RosterTeamCard viewer="coach" season="2026–27" players={[...FIVE, player('f', { availability: 'injured' })]} waiting={2} statsError={false} clock={CLOCK} />);
-    expect(screen.getByText('6 active · 1 injured · 2 waiting')).toBeTruthy();
+  it('30190 ROS-1 a coach sees who can play first, then injured, away and waiting, and the top five', () => {
+    render(<RosterTeamCard viewer="coach" season="2026–27" players={[...FIVE, player('f', { availability: 'injured' }), player('g', { availability: 'away' })]} waiting={2} statsError={false} clock={CLOCK} />);
+    // Bug (BUGS.md, RosterTeamCard.tsx:22): the counts left away players out and kept them in "active".
+    expect(screen.getByText('5 can play · 1 injured · 1 away · 2 waiting')).toBeTruthy();
     expect(screen.getByText('Top five')).toBeTruthy();
+  });
+  it('ROS-1 a team with nobody out says only who can play', () => {
+    render(<RosterTeamCard viewer="coach" season="2026–27" players={FIVE} waiting={0} statsError={false} clock={CLOCK} />);
+    expect(screen.getByText('5 can play')).toBeTruthy();
   });
   it('a player’s card has no injured, waiting or top five, in the DOM', () => {
     const { container } = render(<RosterTeamCard viewer="player" season="2026–27" players={[{ gradYear: 2027 }, { gradYear: 2028 }]} clock={CLOCK} />);

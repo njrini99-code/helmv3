@@ -8830,7 +8830,8 @@
         "CoachNote",
         "HelmPanel",
         "NOTE_MAX",
-        "RosterPeek"
+        "RosterPeek",
+        "StaleInjuryAsk"
       ],
       "styles": [
         "src/clubhouse/styles/base.css",
@@ -8860,6 +8861,7 @@
       "file": "src/clubhouse/screens/roster/RosterPhoneCrh.tsx",
       "group": "screens",
       "exports": [
+        "FirstRunCard",
         "FormStubs",
         "RequestsRow",
         "RequestsSheetCrh",
@@ -9008,6 +9010,7 @@
         "src/clubhouse/styles/messages-details.css",
         "src/clubhouse/styles/messages-inbox.css",
         "src/clubhouse/styles/messages.css",
+        "src/clubhouse/styles/practice.css",
         "src/clubhouse/styles/qualifiers.css",
         "src/clubhouse/styles/roster.css",
         "src/clubhouse/styles/shell.css",
@@ -9024,6 +9027,7 @@
       "file": "src/clubhouse/screens/roster/TeamRosterPhoneCrh.tsx",
       "group": "screens",
       "exports": [
+        "TEAMMATES_ARRIVE",
         "TeamRosterPhoneCrh"
       ],
       "styles": [
@@ -15091,7 +15095,9 @@
       ],
       "styles": [
         "src/clubhouse/styles/controls.css",
-        "src/clubhouse/styles/messages-inbox.css"
+        "src/clubhouse/styles/messages-inbox.css",
+        "src/clubhouse/styles/roster.css",
+        "src/clubhouse/styles/shell.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -23502,12 +23508,17 @@
         "ch-rs-attn__c",
         "ch-rs-attn__l",
         "ch-rs-attn__n",
+        "ch-rs-avail__ask",
         "ch-rs-avail__cap",
+        "ch-rs-avail__keys",
         "ch-rs-avail__note",
         "ch-rs-avail__seg",
+        "ch-rs-availc",
         "ch-rs-bar",
         "ch-rs-bar__r",
         "ch-rs-body",
+        "ch-rs-coach__msg",
+        "ch-rs-coaches",
         "ch-rs-em",
         "ch-rs-em__box",
         "ch-rs-em__chip",
@@ -23628,6 +23639,7 @@
         "ch-rs-who__m",
         "ch-rs-ychip",
         "ch-rsd",
+        "ch-rsd-first",
         "ch-rsd-reqs",
         "ch-rsm",
         "ch-rsm-about",
@@ -23689,16 +23701,23 @@
         "ch-rsx-facts",
         "ch-rsx-figs",
         "ch-rsx-figs__f",
+        "ch-rsx-first",
+        "ch-rsx-first__code",
+        "ch-rsx-first__keys",
+        "ch-rsx-first__steps",
         "ch-rsx-grow",
         "ch-rsx-head",
         "ch-rsx-head__btns",
+        "ch-rsx-hint",
         "ch-rsx-inj",
         "ch-rsx-link",
         "ch-rsx-lists",
         "ch-rsx-meta",
         "ch-rsx-none",
+        "ch-rsx-out",
         "ch-rsx-panel",
         "ch-rsx-prof",
+        "ch-rsx-prow",
         "ch-rsx-prow__in",
         "ch-rsx-req",
         "ch-rsx-req__coins",
@@ -23709,12 +23728,19 @@
         "ch-rsx-row__b",
         "ch-rsx-row__v",
         "ch-rsx-rq",
+        "ch-rsx-rq__b",
+        "ch-rsx-rq__keys",
         "ch-rsx-screen",
         "ch-rsx-sec",
+        "ch-rsx-since",
         "ch-rsx-sort",
+        "ch-rsx-swipe",
+        "ch-rsx-updated",
         "ch-rsx-well",
         "ch-seg__b",
-        "ch-skel"
+        "ch-skel",
+        "ch-swipe__act",
+        "ch-swipe__c"
       ],
       "tokens": [
         {
