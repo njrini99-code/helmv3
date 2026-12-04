@@ -145,7 +145,7 @@
   display: inline-block;
   inline-size: 7px;
   block-size: 7px;
-  margin-inline-end: 6px;
+  margin-inline-end: var(--ch-space-1_5);
   border-radius: var(--ch-radius-full);
   background: var(--ch-champagne-500);
   vertical-align: middle;

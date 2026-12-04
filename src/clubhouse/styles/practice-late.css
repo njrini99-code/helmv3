@@ -63,8 +63,8 @@
 /* PRAC-9: the end's wash runs on this span (RunTime.tsx); the corner keeps it a highlight, not a box. */
 .ch-prl-ends {
   border-radius: var(--ch-radius-sm);
-  padding-inline: 4px;
-  margin-inline: -4px;
+  padding-inline: var(--ch-space-1);
+  margin-inline: calc(-1 * var(--ch-space-1));
 }
 
 /* PRAC-4: one quiet line on the live card while the screen is held on, so the battery cost is not a surprise. */
@@ -77,7 +77,7 @@
 
 /* PRAC-1: Open Run lands on Run below the plan's bar and title. */
 .ch-prl-run {
-  scroll-margin-block-start: calc(72px + env(safe-area-inset-top, 0px));
+  scroll-margin-block-start: calc(var(--ch-topbar-h) + var(--ch-space-4) + env(safe-area-inset-top, 0px));
 }
 
 /* PRAC-10: Run's card is a size container measured in its own text size (15 points at the phone's text size), so the layout
