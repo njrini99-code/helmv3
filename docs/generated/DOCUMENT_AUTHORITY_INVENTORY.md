@@ -1132,6 +1132,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-12-03-motion-lane1-tokens-doctrine.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-motion-lane3-data-widgets.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-motion-lane5-desktop.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-03-motion-picks-shared.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-report-problem-email.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-report-problem-wait.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
@@ -1429,6 +1430,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-home-reads-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-motion-lane3.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-skeletons-home.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P002-home/changes/2026-12-03-team-average-roll.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P003-roster/DESIGN.md` | current | - | - | - | - |
@@ -1766,6 +1768,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P006-calendar/changes/2026-11-27-touch-feedback.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-classes-under-events.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-phone-saved-wash.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-screen-reads-b-calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-skeletons-calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/CHANGELOG.md` | current | - | - | yes | 1 |
@@ -1965,6 +1968,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-11-25-live-drop-reporter.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-02-teammate-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-03-motion-picks.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P009-qualifiers/changes/2026-12-03-rank-chip-tones.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P010-hub/CONTRACT.md` | current | - | - | yes | - |
@@ -2134,6 +2138,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P011-rounds/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-home-reads-live-band.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-motion-lane3.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-motion-picks.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-round-entry-fixes.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-screen-reads-b-rounds.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-skeletons-team-rounds.md` | current | - | - | - | - |
