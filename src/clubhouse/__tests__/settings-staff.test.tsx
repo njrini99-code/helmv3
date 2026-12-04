@@ -201,7 +201,8 @@ describe('Settings · Team · CH-8026 CH-8027 approving and declining (D1)', () 
     const { user } = show(staffWrites({ approve: vi.fn(() => new Promise<ChResult>((r) => (finish = r))) }));
     const requests = await card('Assistant coach requests');
     await user.click(within(requests).getByRole('button', { name: 'Approve' }));
-    await waitFor(() => expect(within(requests).getByRole('button', { name: 'Approving…' })).toBeDisabled());
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    await waitFor(() => expect(within(requests).getByRole('button', { name: 'Approving…' })).toHaveAttribute('aria-disabled', 'true'));
     expect(within(requests).getByRole('button', { name: 'Decline' })).toBeDisabled();
     finish({ success: true });
     await waitFor(() => noCard('Assistant coach requests'));

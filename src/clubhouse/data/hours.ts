@@ -5,6 +5,8 @@ import type { Database } from '@/lib/types/database';
 import { chLogServer } from '../lib/track-server';
 import { loadCalendar } from './calendar';
 import { loadAttendanceCounts } from './attendance-counts';
+import { chunkIds } from '@/lib/supabase/chunk-ids';
+import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { addDays, type ChCalPerson } from '../screens/calendar/model';
 import { hoursWeek, type ChHoursAdjustment, type ChHoursEventIn, type ChHoursMark } from '../screens/calendar/hours/model';
 import { DEFAULT_HOURS_SETTINGS, divisionFromText, type ChHoursDivision, type ChHoursSettings } from '../screens/calendar/hours/rules';
@@ -26,6 +28,21 @@ import {
  * A player gets their own row only: the calendar already leaves out a meeting they are not on and every teammate's reply,
  * and the marks read returns their own rows.
  */
+
+type MarkRow = { event_id: string; player_id: string; attendance_status: string | null; checked_in: boolean | null; checked_in_at: string | null };
+type ReadResult<T> = { data: T[] | null; error: { message: string; code?: string | null } | null };
+
+/**
+ * Every row of a per-event read: the ids in chunks (the URL), each chunk paged (PostgREST's 1,000-row cap). It used to read
+ * the first 200 events once, unpaged, so a long week or a full roster dropped marks with no error (calendar audit F15). A
+ * failed chunk fails the whole read, so a half-read week never shows as "no marks".
+ */
+async function readByEvents<T>(ids: string[], run: (chunk: string[], from: number, to: number) => PromiseLike<ReadResult<T>>): Promise<ReadResult<T>> {
+  const parts = await Promise.all(chunkIds(ids).map((chunk) => fetchAllRowsResult<T>((from, to) => run(chunk, from, to))));
+  const failed = parts.find((p) => p.error);
+  if (failed) return { data: null, error: failed.error };
+  return { data: parts.flatMap((p) => p.data ?? []), error: null };
+}
 
 export interface ChHoursData {
   role: 'coach' | 'player';
@@ -127,20 +144,15 @@ export async function loadHours(input: {
 
   const [marksRes, counts, adjRes] = await Promise.all([
     ids.length
-      ? sb.from('golf_event_attendance').select('event_id, player_id, attendance_status, checked_in, checked_in_at').in('event_id', ids.slice(0, 200))
-      : Promise.resolve({
-          data: [] as Array<{
-            event_id: string;
-            player_id: string;
-            attendance_status: string | null;
-            checked_in: boolean | null;
-            checked_in_at: string | null;
-          }>,
-          error: null,
-        }),
+      ? readByEvents<MarkRow>(ids, (chunk, from, to) =>
+          sb.from('golf_event_attendance').select('event_id, player_id, attendance_status, checked_in, checked_in_at').in('event_id', chunk).order('id', { ascending: true }).range(from, to),
+        )
+      : Promise.resolve({ data: [] as MarkRow[], error: null }),
     ids.length ? loadAttendanceCounts(sb, ids) : Promise.resolve(null),
     ids.length && !storeMissing
-      ? db.from('golf_hours_adjustments').select('event_id, counted, hours, note').eq('team_id', input.teamId).in('event_id', ids.slice(0, 200))
+      ? readByEvents<HoursAdjustmentRow>(ids, (chunk, from, to) =>
+          db.from('golf_hours_adjustments').select('event_id, counted, hours, note').eq('team_id', input.teamId).in('event_id', chunk).order('event_id', { ascending: true }).range(from, to),
+        )
       : Promise.resolve({ data: [] as HoursAdjustmentRow[], error: null }),
   ]);
 

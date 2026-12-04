@@ -134,3 +134,55 @@ export function useMoverGlide(list: RefObject<HTMLElement | null>, order: readon
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the order changes; `moved` is read on that render
   }, [key, mode]);
 }
+
+/** What a crossing means, in the chip's words (MO-5), and the tone it is said in. */
+export interface ChLineCrossing {
+  words: string;
+  tone: 'gain' | 'loss' | 'tie';
+}
+
+const SQUAD_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'] as const;
+/** A travel squad's size as the chip says it ("the travel five"); past twelve, the figure. */
+export const squadWord = (n: number): string => SQUAD_WORDS[n] ?? String(n);
+
+/**
+ * MO-5 (owner pick, 2026-12-03): a mover whose re-read took it across a line says what that means. `index` is the row's
+ * place in the board's order now and `by` how far it moved (rankMovers: positive is up), so it stood at `index + by`.
+ *   - Across the top-score line (squad minus picks): up is 'In on score' in the gain tone, down 'Below the top-score line'
+ *     in the loss amber.
+ *   - Across the travel cut (the squad), when it is a line of its own: up is 'In the travel five', down 'Below the travel cut'.
+ *     A climb over both names the higher line; a drop under both names the lower one, the one that costs the trip.
+ *   - A mover held in a tie at the cut (state 'tie', Q5: the coach decides it) is 'Tied at the line', never 'In'.
+ *   - Once the squad is confirmed (Q9) rounds move the board but never the squad: no words, the bare chip.
+ * Null for a row that moved without crossing anything (the bare '▲1' stays).
+ */
+export function lineCrossing({
+  index,
+  by,
+  topScore,
+  squad,
+  state,
+  confirmed,
+}: {
+  index: number;
+  by: number;
+  topScore: number;
+  squad: number;
+  state: string | null | undefined;
+  confirmed: boolean;
+}): ChLineCrossing | null {
+  if (confirmed || !by) return null;
+  const was = index + by;
+  const over = (line: number) => line > 0 && was >= line && index < line;
+  const under = (line: number) => line > 0 && was < line && index >= line;
+  const travel = squad !== topScore ? squad : 0;
+  if (state === 'tie' && topScore > 0) return { words: 'Tied at the line', tone: 'tie' };
+  if (by > 0) {
+    if (over(topScore)) return { words: 'In on score', tone: 'gain' };
+    if (over(travel)) return { words: `In the travel ${squadWord(travel)}`, tone: 'gain' };
+    return null;
+  }
+  if (under(travel)) return { words: 'Below the travel cut', tone: 'loss' };
+  if (under(topScore)) return { words: 'Below the top-score line', tone: 'loss' };
+  return null;
+}

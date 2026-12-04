@@ -29,6 +29,8 @@ beforeEach(() => {
 describe('a saved drill score', () => {
   it('in Run, during practice: one success haptic', async () => {
     render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[]} players={PLAYERS} endsAt={Date.now() + 30 * 60_000} />);
+    // A score starts blank and Save waits for one (tab scout 2026-12-03): enter a 1 first.
+    fireEvent.click(screen.getByRole('button', { name: 'One more' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(record).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(successes()).toBe(1));
@@ -39,6 +41,8 @@ describe('a saved drill score', () => {
     record.mockReturnValue(new Promise((r) => (land = r)));
     const endsAt = Date.now() + 50;
     render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[]} players={PLAYERS} endsAt={endsAt} />);
+    // A score starts blank and Save waits for one (tab scout 2026-12-03): enter a 1 first.
+    fireEvent.click(screen.getByRole('button', { name: 'One more' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(record).toHaveBeenCalledTimes(1));
     await new Promise((r) => setTimeout(r, 80));
@@ -51,6 +55,8 @@ describe('a saved drill score', () => {
     let land: (v: unknown) => void = () => {};
     record.mockReturnValue(new Promise((r) => (land = r)));
     const { unmount } = render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[]} players={PLAYERS} endsAt={Date.now() + 30 * 60_000} />);
+    // A score starts blank and Save waits for one (tab scout 2026-12-03): enter a 1 first.
+    fireEvent.click(screen.getByRole('button', { name: 'One more' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(record).toHaveBeenCalledTimes(1));
     unmount();
@@ -62,6 +68,8 @@ describe('a saved drill score', () => {
   it('a failed save is not a success', async () => {
     record.mockResolvedValue({ success: false, error: 'No' });
     render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[]} players={PLAYERS} endsAt={Date.now() + 30 * 60_000} />);
+    // A score starts blank and Save waits for one (tab scout 2026-12-03): enter a 1 first.
+    fireEvent.click(screen.getByRole('button', { name: 'One more' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(record).toHaveBeenCalledTimes(1));
     await new Promise((r) => setTimeout(r, 0));
@@ -70,6 +78,8 @@ describe('a saved drill score', () => {
 
   it('a player saving their own: one success haptic', async () => {
     render(<PlayerScores planId="plan" playerId="me" drills={[MAKES]} results={[]} />);
+    // A score starts blank and Save waits for one (tab scout 2026-12-03): enter a 1 first.
+    fireEvent.click(screen.getByRole('button', { name: 'One more' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(successes()).toBe(1));
   });

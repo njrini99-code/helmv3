@@ -174,7 +174,9 @@ export function CalendarPhone({
               </>
             )}
             {pv === 'list' &&
-              (events.some((e) => e.date >= now.date) ? (
+              // As the desktop's list: a range whose events are all past lists them, rather than saying there is nothing
+              // (calendar audit F22).
+              (events.some((e) => e.date >= now.date) || events.length ? (
                 <AgendaView events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={(id) => onOpen(id, events.find((e) => e.id === id)?.date ?? anchor)} viewerId={viewerId} movedAway={data.movedAway} onOpenAt={onOpen} />
               ) : (
                 <EmptyState code="CH-6301" icon={CalendarDays} title="Nothing on the calendar in this range" body={coach ? 'Events you publish show here, with any overlaps and replies.' : 'Events your coach invites you to will show up here.'} />
@@ -491,7 +493,8 @@ function DayPage({
           }
         />
       ) : (
-        <ol ref={agenda} className="ch-calm-agenda">
+        // L6, MO-9 B: the saved event's row (`li[data-ev-id]`), or this agenda without it, takes the wash (Calendar.tsx washTargets).
+        <ol ref={agenda} className="ch-calm-agenda" data-date={anchor}>
           {list.map((e, i) => {
             // The rows of events that left this day come before the first event that starts after them.
             const before = gone.filter((g) => (g.fromStart ?? -1) <= (e.allDay ? -1 : (e.start ?? 0)) && !list.slice(0, i).some((x) => (g.fromStart ?? -1) <= (x.allDay ? -1 : (x.start ?? 0))));

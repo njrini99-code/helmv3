@@ -30,8 +30,10 @@ import {
   type ChRoundCache,
   type ChSgChange,
   type ChWindow,
+  sgAsCounted,
   sgPolicyAtSource,
   sgSourceFor,
+  type ChSgTracked,
 } from './stats-common';
 import { sgMixOf, type ChSgMix } from './stats-sg-mix';
 import { holeRounds } from './round-scope';
@@ -96,6 +98,8 @@ export interface ChProfileRound {
   scramblePct: number | null;
   putts: number | null;
   sg: number | null;
+  /** S3: the round's strokes gained was left out because too few holes were shot-tracked ("Tracked N of 18", as on Home). */
+  sgTracked?: ChSgTracked;
   /** Off the tee, approach, around the green, putting; null where the round has none. */
   sgLegs: [number | null, number | null, number | null, number | null];
 }
@@ -675,7 +679,8 @@ export async function loadPlayerProfile(input: {
       holeRounds: holeWin.length,
       triplePlus: holes.error ? null : triplePlusCount(holes.rows),
     },
-    rounds: winRounds.map((r) => {
+    // A round whose strokes gained the coverage policy dropped carries how many holes were tracked (sgAsCounted, as Home's cards).
+    rounds: sgAsCounted(winRounds.map((r): ChProfileRound => {
       const c = cache.byRound.get(r.id);
       // A round posted as a total only has no greens or putts to show, whatever its row holds (Q-123).
       const total = !!r.total_only;
@@ -697,7 +702,7 @@ export async function loadPlayerProfile(input: {
         sg: r.strokes_gained_total,
         sgLegs: [r.strokes_gained_tee, r.strokes_gained_approach, r.strokes_gained_around_green, r.strokes_gained_putting],
       };
-    }),
+    }), winRounds, ownRes.sgEarly),
     comparisons,
     stats: s,
     statsError: detailFailed,

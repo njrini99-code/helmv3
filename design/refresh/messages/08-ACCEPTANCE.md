@@ -287,7 +287,7 @@ Motion: M-MSG-24, M-MSG-33.
 Route `toast` (new in v12).
 
 - MSG-TOAST-01. There is one toast style, the page's: today's toast is restyled to it, and no second toast component exists. The "Copied" toast: glass pill 72.4 × 31, padding 9 14, radius 999, 13/600 primary (16.50 / 14.28), top `env(safe-area-inset-top) + 8`, `role="status"`. Check: S `toast-phone`, `toast-desk`, D.
-- MSG-TOAST-02. It enters from translateY(−8) scale 0.96 → 1 on `pop`, fades out over 200ms at 1700ms; a replaced toast fades over 120ms. Under Reduce Motion it fades only. Check: C by hand `--motion M-MSG-25`, D (fake timers).
+- MSG-TOAST-02. It enters from translateY(−8) scale 0.96 → 1 on `pop`, fades out over 200ms at 5000ms (constitution Article XVII: at least 5 s; was 1.7 s until the component behaviour audit, 2026-12-03); a replaced toast fades over 120ms. Under Reduce Motion it fades only. Check: C by hand `--motion M-MSG-25`, D (fake timers).
 - MSG-TOAST-03. Toast lines, all in this one style, and no others in Messages: PR 11e "Copied" and "Deleted for everyone"; PR 11f the mute lines with today's labels, and "Unmuted"; PR 11h the two pin lines from PIN-SYNC §5, "You already have 3 pinned." and "You're not in this conversation anymore." No "Couldn't pin. Try again." or other pin toast exists. Default S5. (fixed 4 Nov: plus the three lines in MSG-CP-60; today's error toasts keep their copy and take this style.) Check: D (string list per PR; grep finds no other toast copy).
 
 States: XXL (the pill grows; text one line), dark, 430, desktop as common.

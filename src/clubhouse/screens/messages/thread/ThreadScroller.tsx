@@ -48,7 +48,9 @@ export function ThreadScroller({
       <div
         className={className}
         ref={scroller}
-        // CH-7601: a message that arrives or is sent eases in at the end of the thread, and is announced.
+        // CH-7601: a message that arrives or is sent eases in at the end of the thread, and is announced. A conversation
+        // is a log (WAI-ARIA): polite, read as it grows, and named as one by VoiceOver (audit 2026-12-03, L3).
+        role="log"
         aria-live="polite"
         aria-relevant="additions"
       >

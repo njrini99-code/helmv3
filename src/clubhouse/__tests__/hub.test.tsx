@@ -2358,7 +2358,8 @@ describe('Team Hub · Edit an announcement', () => {
     expect((dialog.getByRole('switch', { name: 'Ask players to acknowledge' }) as HTMLInputElement).checked).toBe(false);
     await user.click(dialog.getByRole('button', { name: 'Save changes' }));
     await expectCode('CH-10406', /Saving…/);
-    expect((code('CH-10406')!.closest('button') as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((code('CH-10406')!.closest('button') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
     expect(code('CH-10402')).toBeNull();
     release({ success: true });
     await waitFor(() => expect(dialogOpen()).toBe(false));

@@ -87,7 +87,8 @@ describe('press-and-hold peek (P003-C1 primitive)', () => {
       window.dispatchEvent(new Event('pointerup'));
       vi.advanceTimersByTime(1);
     });
-    // Now a tap outside closes it.
+    // Now a tap outside closes it: one that begins on the dim (component behaviour audit 2026-12-03, D1).
+    fireEvent.pointerDown(dialog);
     fireEvent.click(dialog);
     act(() => vi.advanceTimersByTime(500));
     expect(dialog.hasAttribute('open')).toBe(false);

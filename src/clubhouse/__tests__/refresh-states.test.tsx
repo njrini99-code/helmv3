@@ -23,7 +23,8 @@ describe('InlineNotice retrying', () => {
     const onRetry = vi.fn();
     render(<InlineNotice title="Did not load" onRetry={onRetry} retrying />);
     const btn = screen.getByRole('button', { name: 'Trying again…' }) as HTMLButtonElement;
-    expect(btn.disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(btn.getAttribute('aria-disabled')).toBe('true');
     expect(screen.getByRole('alert').getAttribute('aria-busy')).toBe('true');
     await userEvent.click(btn);
     expect(onRetry).not.toHaveBeenCalled();

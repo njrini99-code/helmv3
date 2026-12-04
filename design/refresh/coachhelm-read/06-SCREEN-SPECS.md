@@ -284,7 +284,7 @@ Specs for the states 05 lists that had no element spec here, and for the states 
 | Under review line (player) | §12 Notice under the headline | 14.5 × k / 1.42 | on well 15.66 / 15.20 | none | "Your coach is checking this read. It stays visible but is not on your focus." |
 | Part failed banner | §12 Notice, margin 12 16 0 under the headline, icon alert | 14.5 × k / 1.42; `b` 600 | on well 15.66 / 15.20 | Try again ghost 36 + 4 extension | CH-13208 wording (§12); the Rounds card holds its own notice (CH-13281) |
 | Dismissed notice | §12 Notice at the top of the page, icon archive | 14.5 × k / 1.42 | on well | Undo ghost 36 + 4 extension | CH-13901; stance chip reads "Dismissed" |
-| Copied toast | today's Clubhouse toast, unchanged | today's | today's | none | "Link copied", 2.4s |
+| Copied toast | today's Clubhouse toast, unchanged | today's | today's | none | "Link copied", 5s (at least 5 s since the component behaviour audit, 2026-12-03, constitution Article XVII; was 2.4s) |
 | No pool ladder (S-READ.nopool) | ladder rows as §4 with the Team row left out; the band keeps its place | as §4 | as §4 | none | player and Tour only; no line says why |
 | Not yours card | §12 Error card, gone variant | as §12 | as §12 | Back ghost 46 | player words of CH-13861 (05 Completeness pass) |
 | Long (S-READ.long) | titles wrap with no cap; the bar title is one line, centred, ellipsis only where it meets the back label; rail names ellipsize after one line on desktop | | | | longest real name in the fixture |
