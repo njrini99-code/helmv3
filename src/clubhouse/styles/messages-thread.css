@@ -165,7 +165,7 @@
 }
 [data-ch-ms-v2] .ch-ms-msg__fail-mark:focus-visible {
   outline: 2px solid var(--ch-border-focus);
-  outline-offset: -4px;
+  outline-offset: -2px;
 }
 [data-ch-ms-v2] .ch-ms-msg.is-failed .ch-ms-msg__stack,
 [data-ch-ms-v2] .ch-ms-msg.is-waiting .ch-ms-msg__stack {

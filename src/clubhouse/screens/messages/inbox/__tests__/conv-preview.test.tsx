@@ -179,7 +179,7 @@ describe('previewMessages', () => {
       { ...msg('p', 'me', 'sending', '2026-10-13T12:30:00Z'), pending: true },
       msg('d', 'me', 'four', '2026-10-13T18:05:00Z'),
     ] as MessageWithReadStatus[];
-    expect(previewMessages({ ...sam, lastText: 'four' }, 'me', rows).map((m) => m.text)).toEqual(['two', "it's three", 'four']);
+    expect(previewMessages({ ...sam, lastText: 'four' }, 'me', rows).map((m) => m.text)).toEqual(['two', 'it\u0027s three', 'four']);
   });
 });
 

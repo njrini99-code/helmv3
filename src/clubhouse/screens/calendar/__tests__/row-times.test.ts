@@ -15,7 +15,7 @@ describe('CAL-10: the Day row’s time column', () => {
     expect(rowTimes(row(), true).top).toBe('6:30 AM');
   });
 
-  it('an overnight run: first day ends “→ 2:00 AM”, the last reads “Until” over “2:00 AM”, a middle day “All day”', () => {
+  it('an overnight run: first day ends “– 2:00 AM”, the last reads “Until” over “2:00 AM”, a middle day “All day”', () => {
     expect(rowTimes(row({ date: '2026-12-03', start: 22, end: 24, span }), false)).toEqual({ top: '10:00', end: '2:00 AM', through: true });
     expect(rowTimes(row({ date: '2026-12-04', start: 0, end: 24, span }), false)).toEqual({ top: 'All day', end: null, through: false });
     expect(rowTimes(row({ date: '2026-12-05', start: 0, end: 2, span }), false)).toEqual({ top: 'Until', end: '2:00 AM', through: false });
