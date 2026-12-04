@@ -12,6 +12,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { requireWriteSuccess } from './write-integrity';
 import { resolveTeamTimeZone } from './availability';
 import { formatNoticeWhen } from './timezone';
+import { activeRosterPlayerIds, onRoster } from './active-roster';
 import { profilesById, readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
 
 // ============================================================================
@@ -181,7 +182,15 @@ export async function sendEventInvitations(
    * `deferNotices`: hand the Bell rows to the caller (its `after()`), so a publish answers once attendance is written
    * (F-0029). Attendance stays inline: its failure is what the caller reports as invitations not sent.
    */
-  opts: { deferNotices?: (task: () => Promise<void>) => void } = {},
+  opts: {
+    deferNotices?: (task: () => Promise<void>) => void;
+    /**
+     * The caller writes the invitation's Bell rows itself (createGolfEvent's fan-out, `fanOutEventInvitation`), so this
+     * writes attendance only. Two writers raced to the same `event_invitation` key with different copy and links, and
+     * whichever landed first stuck (calendar audit F19).
+     */
+    skipNotices?: boolean;
+  } = {},
 ): Promise<void> {
   if (playerIds.length === 0) return;
 
@@ -266,7 +275,7 @@ export async function sendEventInvitations(
 
   // Owner, 2026-10-08: RSVPs are off unless the coach turns them on, and players get no notification for an event
   // that doesn't ask for replies. The attendance rows above still record who is on the event.
-  if (!event.requires_rsvp) return;
+  if (!event.requires_rsvp || opts.skipNotices) return;
 
   // The notices say the time in the team's zone (F-0001); the zone read goes with them, after the response when deferred (F-0029).
   const notices = async () => {
@@ -284,7 +293,9 @@ export async function sendEventInvitations(
 
 /**
  * The Bell rows of an invitation (`golf_calendar_notifications`, `event_invitation`), and nothing else: it never
- * touches attendance. sendEventInvitations writes its rows through it; P-5's tournament made from the calendar calls it
+ * touches attendance. It is the one writer of that row (calendar audit F19): sendEventInvitations, the create fan-out
+ * (`fanOutEventInvitation`), a series create and a tournament made from the calendar all write through it, and each
+ * create path calls it once. Resolves with the write's error message, or null; it never throws. sendEventInvitations writes its rows through it; P-5's tournament made from the calendar calls it
  * on its own, so a converted R1 keeps every player's reply (sendEventInvitations would upsert them back to pending).
  *
  * Without `refresh` an existing row is left as it is (ignoreDuplicates, today's behaviour). With `refresh: true` the
@@ -297,7 +308,7 @@ export async function writeEventInvitationNotices(input: {
   title: string;
   message: string;
   refresh?: boolean;
-}): Promise<void> {
+}): Promise<{ error: string | null }> {
   const notifications = input.userIds.map((userId) => ({
     user_id: userId,
     event_id: input.eventId,
@@ -307,7 +318,7 @@ export async function writeEventInvitationNotices(input: {
     action_url: `/golf/dashboard/calendar?event=${input.eventId}`,
     ...(input.refresh ? { read_at: null, created_at: new Date().toISOString() } : {}),
   }));
-  if (notifications.length === 0) return;
+  if (notifications.length === 0) return { error: null };
   // Use admin client to bypass RLS — inserting notifications for other users
   const adminClient = createAdminClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -317,7 +328,9 @@ export async function writeEventInvitationNotices(input: {
 
   if (notifError) {
     console.error('[sendEventInvitations] Failed to insert notifications:', notifError.message);
+    return { error: notifError.message };
   }
+  return { error: null };
 }
 
 /**
@@ -356,13 +369,15 @@ export async function notifyEventUpdate(
   // Get all attendees
   const { data: attendances } = await supabase
     .from('golf_event_attendance')
-    .select('player:golf_players(user_id)')
+    .select('player_id, player:golf_players(user_id)')
     .eq('event_id', eventId);
 
   if (!attendances || attendances.length === 0) return;
 
-  // Create update notifications
-  const attendanceRows = (attendances || []) as unknown as AttendanceWithUser[];
+  // Create update notifications. Only players still on the active roster: an attendance row outlives the player's
+  // place on the team (calendar audit F6).
+  const roster = await activeRosterPlayerIds(supabase, event.team_id);
+  const attendanceRows = onRoster(attendances as unknown as Array<AttendanceWithUser & { player_id?: string | null }>, roster);
   const userIds = attendanceRows
     .map(attendance => firstOrNull(attendance.player)?.user_id)
     .filter((userId): userId is string => Boolean(userId));
@@ -429,15 +444,19 @@ export async function notifyEventSeriesUpdate(rootId: string, eventIds: string[]
 
   const { data: attendances, error: attendanceError } = await supabase
     .from('golf_event_attendance')
-    .select('player:golf_players(user_id)')
+    .select('player_id, player:golf_players(user_id)')
     .in('event_id', asking.map((e) => e.id));
   if (attendanceError) {
     console.error('[notifyEventSeriesUpdate] Failed to read attendance:', attendanceError.message);
     return;
   }
+  // Only players still on the active roster (calendar audit F6).
+  const roster = await activeRosterPlayerIds(supabase, first.team_id);
   const userIds = [
     ...new Set(
-      ((attendances || []) as unknown as AttendanceWithUser[]).map((a) => firstOrNull(a.player)?.user_id).filter((id): id is string => Boolean(id)),
+      onRoster((attendances || []) as unknown as Array<AttendanceWithUser & { player_id?: string | null }>, roster)
+        .map((a) => firstOrNull(a.player)?.user_id)
+        .filter((id): id is string => Boolean(id)),
     ),
   ];
   if (userIds.length === 0) return;

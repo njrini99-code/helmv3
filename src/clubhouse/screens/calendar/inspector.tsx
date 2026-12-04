@@ -57,6 +57,7 @@ import {
   fmtHour,
   isMajor,
   openTimes,
+  COACH_WHO,
   rangeLabel,
   startLabel,
   replyLock,
@@ -324,7 +325,7 @@ export function NeedsAttention({ ctx, limit = 3 }: { ctx: InspCtx; limit?: numbe
                   <span style={{ minWidth: 0 }}>
                     <b>{e.title}</b>
                     <span>
-                      {first(people.get(o.who)?.name)} overlaps · {dowOf(e.date)} {fmtHour(o.from, false, clock)}–{fmtHour(o.to, true, clock)}
+                      {o.who === COACH_WHO ? 'Your blocked time' : first(people.get(o.who)?.name)} overlaps · {dowOf(e.date)} {fmtHour(o.from, false, clock)}–{fmtHour(o.to, true, clock)}
                     </span>
                   </span>
                   <Icon icon={ChevronRight} size={14} />
@@ -741,7 +742,9 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
             </Button>
           }
         >
-          {first(ctx.people.get(overlap.who)?.name)} is busy {fmtHour(overlap.from, false, clock)}–{fmtHour(overlap.to, true, clock)}.
+          {overlap.who === COACH_WHO
+            ? `It overlaps your blocked time, ${fmtHour(overlap.from, false, clock)}–${fmtHour(overlap.to, true, clock)}.`
+            : `${first(ctx.people.get(overlap.who)?.name)} is busy ${fmtHour(overlap.from, false, clock)}–${fmtHour(overlap.to, true, clock)}.`}
         </Warn>
       )}
       {/* A player's own clash: told plainly, with the way to raise it. Moving or keeping the event is the coach's. */}
@@ -1135,11 +1138,13 @@ export function Overlap({ ctx, id }: { ctx: InspCtx; id: string }) {
       </div>
     );
   }
-  const who = first(ctx.people.get(o.who)?.name) || 'A player';
+  // The coach's own blocked time (audit F13): the panel speaks to the coach about their own day.
+  const mine = o.who === COACH_WHO;
+  const who = mine ? 'You' : first(ctx.people.get(o.who)?.name) || 'A player';
   const prop = sugg[pick];
   const from = Math.max(6, Math.floor(Math.min(e.start!, w.start!, prop?.[0] ?? 24)) - 1);
   const to = Math.min(22, Math.ceil(Math.max(e.end!, w.end!, prop?.[1] ?? 0)) + 1);
-  const withLabel = w.type === 'class' ? 'Class' : w.title;
+  const withLabel = w.type === 'class' ? 'Class' : mine ? 'Blocked' : w.title;
   return (
     <div className="ch-in">
       <Back data-ctl="CTL-P006-142" label="Today" onClick={() => ctx.go(null)} />
@@ -1155,12 +1160,16 @@ export function Overlap({ ctx, id }: { ctx: InspCtx; id: string }) {
         </div>
       </div>
       <p className="ch-in__note">
-        {who} {w.type === 'class' ? `has ${w.title} until ${fmtHour(w.end!, true, clock)}` : `is invited to ${w.title}, which runs until ${fmtHour(w.end!, true, clock)}`}.{' '}
-        {who} would miss {Math.round((o.to - o.from) * 60)} minutes.
+        {mine
+          ? `You blocked this time${w.title ? ` (${w.title})` : ''} until ${fmtHour(w.end!, true, clock)}. The event overlaps it by ${Math.round((o.to - o.from) * 60)} minutes.`
+          : <>
+              {who} {w.type === 'class' ? `has ${w.title} until ${fmtHour(w.end!, true, clock)}` : `is invited to ${w.title}, which runs until ${fmtHour(w.end!, true, clock)}`}.{' '}
+              {who} would miss {Math.round((o.to - o.from) * 60)} minutes.
+            </>}
       </p>
       <div className="ch-in__sec">
         <div className="ch-in__sechead">
-          <b>{who}’s day</b>
+          <b>{mine ? 'Your day' : `${who}’s day`}</b>
           <span>Current time and proposal</span>
         </div>
         <Lanes
@@ -1169,7 +1178,7 @@ export function Overlap({ ctx, id }: { ctx: InspCtx; id: string }) {
           prop={prop}
           rows={[
             { who: 'Current', blocks: [{ kind: 'is-ev', s: e.start!, e: e.end!, label: e.title }] },
-            { who: withLabel, blocks: [{ kind: w.type === 'class' ? 'is-busy' : 'is-ev', s: w.start!, e: w.end!, label: w.type === 'class' ? w.title : '' }, { kind: 'is-overlap', s: o.from, e: o.to, label: '' }] },
+            { who: withLabel, blocks: [{ kind: w.type === 'class' || mine ? 'is-busy' : 'is-ev', s: w.start!, e: w.end!, label: w.type === 'class' || mine ? w.title : '' }, { kind: 'is-overlap', s: o.from, e: o.to, label: '' }] },
           ]}
         />
       </div>
@@ -1198,7 +1207,7 @@ export function Overlap({ ctx, id }: { ctx: InspCtx; id: string }) {
           onClick={() => {
             haptic('select');
             chTrail('calendar overlap kept');
-            toast({ title: 'Kept as is', body: `${who} still overlaps. Nothing was changed or sent.` });
+            toast({ title: 'Kept as is', body: `${mine ? 'It still overlaps your blocked time' : `${who} still overlaps`}. Nothing was changed or sent.` });
             ctx.go(null);
           }}
         >

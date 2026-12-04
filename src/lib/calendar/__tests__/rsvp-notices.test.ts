@@ -72,7 +72,8 @@ function fakeClient(event: FakeEvent | FakeEvent[], zone: string | null = 'Ameri
       case 'golf_team_members':
         return [{ player_id: 'p1' }];
       case 'golf_event_attendance':
-        return [{ player: { user_id: 'u1' } }];
+        // `player_id`: the senders keep only players on the active roster (calendar audit F6), which the case above returns.
+        return [{ player_id: 'p1', player: { user_id: 'u1' } }];
       case 'golf_team_settings':
         return zone ? [{ team_id: 't1', timezone: zone }] : [];
       default:
