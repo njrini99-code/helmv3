@@ -50,6 +50,23 @@ occurrence that has not happened yet. Class rows no longer end the first-run
 empty state, and an all-day row written as the team's own day edges is read with
 `eventDaySpan` in the Clubhouse loader.
 
+## Copy a week (CAL-3, 2026-12-03, needs security review)
+
+- `copyGolfEventsToNextWeek({ fromWeek, sourceIds, notify })` in `calendar-events.ts` (observed as
+  `copyGolfEventsToNextWeek`) publishes next week's copies of chosen events, each through `createGolfEventImpl`, so the
+  coach-only rule, team scoping, validation and invitations are a single publish's. The server re-decides what may be
+  copied (`src/lib/calendar/copy-week.ts`: practice, meeting, other of that week, not cancelled, not a series' day),
+  reads the sources only on the coach's team, and invites the coach's own invitees (`notified_at`) still on the active
+  roster.
+- Each copy moves 7 days on the team's wall clock (`shiftZoned`: the target day's own offset, so a DST week keeps its
+  times; a reply deadline moves with it) and is published under `copyKey(team, source, day)`, a fixed id, so a retry or a
+  second press lands on the copy already made (createGolfEvent's request-id readback).
+- `createGolfEventImpl(data, { notify })`: `notify: false` skips the post-response fan-out only; every other caller keeps
+  the default. Copies tell no one unless the coach turns on "Tell invited players", and then only events with replies on.
+- The answer lists each source as published, skipped (with why) or failed; any failure makes it `success: false` with
+  the failed titles named, and each failure is logged (`golf.copyGolfEventsToNextWeek.item`).
+- UI: Clubhouse More › Copy a week (`src/clubhouse/screens/calendar/copy-week.tsx`, P006 60185, 60691 / CH-6025, 60809).
+
 ## Calendar audit fixes (2026-12-03)
 
 From `~/helm-audit-runs/2026-12-03-calendar-audit/REPORT.md`:

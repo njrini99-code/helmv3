@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1885 controls in 407 files; 15 forward their caller's id.
+1887 controls in 408 files; 15 forward their caller's id.
 
 ## P001 Shell
 
@@ -543,26 +543,26 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P006 Calendar
 
-164 controls.
+166 controls.
 
 ### `src/clubhouse/screens/calendar/Calendar.tsx`
 
-- CTL-P006-001 404 `IconButton` "Previous month" (button, onClick)
-- CTL-P006-002 405 `IconButton` "Next month" (button, onClick)
-- CTL-P006-003 406 `IconButton` "Close" (button, onClick)
-- CTL-P006-004 416 `button` "{dayNum} {monthName}{, today|}" (button, onClick)
-- CTL-P006-005 478 `button` "{label} {detail} , choose people" (button, onClick)
-- CTL-P006-006 493 `Button` "Clear" (button, onClick)
-- CTL-P006-007 501 `button` "Everyone Whole team schedule" (button, onClick)
-- CTL-P006-008 516 `button` "{name} {year}" (button, onClick)
-- CTL-P006-009 530 `Button` "Done" (button, onClick)
-- CTL-P006-010 1318 `button` "{main}{ {year}|}. Jump to a da…" (button, onClick)
-- CTL-P006-011 1352 `Button` "Today" (button, onClick)
-- CTL-P006-012 1359 `IconButton` "More" (button)
-- CTL-P006-013 1362 `Button` "New event" (button, onClick)
-- CTL-P006-014 1373 `IconButton` "Previous {month|view}" (button, onClick)
-- CTL-P006-015 1374 `IconButton` "Next {month|view}" (button, onClick)
-- CTL-P006-016 1391 `Button` "{heading} · {count}" (button, onClick)
+- CTL-P006-001 405 `IconButton` "Previous month" (button, onClick)
+- CTL-P006-002 406 `IconButton` "Next month" (button, onClick)
+- CTL-P006-003 407 `IconButton` "Close" (button, onClick)
+- CTL-P006-004 417 `button` "{dayNum} {monthName}{, today|}" (button, onClick)
+- CTL-P006-005 479 `button` "{label} {detail} , choose people" (button, onClick)
+- CTL-P006-006 494 `Button` "Clear" (button, onClick)
+- CTL-P006-007 502 `button` "Everyone Whole team schedule" (button, onClick)
+- CTL-P006-008 517 `button` "{name} {year}" (button, onClick)
+- CTL-P006-009 531 `Button` "Done" (button, onClick)
+- CTL-P006-010 1339 `button` "{main}{ {year}|}. Jump to a da…" (button, onClick)
+- CTL-P006-011 1373 `Button` "Today" (button, onClick)
+- CTL-P006-012 1380 `IconButton` "More" (button)
+- CTL-P006-013 1383 `Button` "New event" (button, onClick)
+- CTL-P006-014 1394 `IconButton` "Previous {month|view}" (button, onClick)
+- CTL-P006-015 1395 `IconButton` "Next {month|view}" (button, onClick)
+- CTL-P006-016 1412 `Button` "{heading} · {count}" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/CalendarFirstRun.tsx`
 
@@ -604,6 +604,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P006-037 161 `button` "Class: {length} players, {fmtHo…" (button, onClick)
 - CTL-P006-038 218 `button` "{who} {{code}|}{In class|{cours…" (button, onClick)
+
+### `src/clubhouse/screens/calendar/copy-week.tsx`
+
+- CTL-P006-176 89 `Button` "Cancel" (button, onClick)
+- CTL-P006-177 92 `Button` "{Publishing…|{Publish {noun}|Cho…" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/day-timeline.tsx`
 

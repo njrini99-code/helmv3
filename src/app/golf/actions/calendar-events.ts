@@ -20,6 +20,7 @@ import { fanOutEventCancelled, fanOutEventInvitation } from '@/lib/calendar/fan-
 import { resolveTeamTimeZone } from '@/lib/calendar/availability';
 import { formatNoticeWhen } from '@/lib/calendar/timezone';
 import { dateString, getCoachTeamId } from './golf-action-shared';
+import { addDayString, copyKey, copySkipReason, COPY_WEEK_MAX, shiftZoned, type CopySkip, type CopySourceRow } from '@/lib/calendar/copy-week';
 import type { ActionResult } from './golf-action-shared';
 
 // ============================================================================
@@ -329,7 +330,11 @@ type GolfEventUpdateData = {
 
 /** The create's own words for an invitation failure: the event is real, the invitations are not. */
 const EVENT_INVITATIONS_FAILED = "The event was created, but its invitations didn't all go out.";
-async function createGolfEventImpl(data: GolfEventInput): Promise<ActionResult<{ eventId: string; invitationsError?: string }>> {
+async function createGolfEventImpl(
+  data: GolfEventInput,
+  /** CAL-3: `notify: false` writes the attendance rows but tells no one (copy a week, where telling is the coach's choice). */
+  opts: { notify?: boolean } = {},
+): Promise<ActionResult<{ eventId: string; invitationsError?: string }>> {
   try {
     // Validate input
     const validatedData = golfEventSchema.parse(data);
@@ -513,7 +518,7 @@ async function createGolfEventImpl(data: GolfEventInput): Promise<ActionResult<{
       location: validatedData.location || '',
       inviteeIds: new Set(validatedData.requiresRsvp ? (validatedData.attendeeIds ?? []) : []),
     };
-    after(() => fanOutEventInvitation(fanOut));
+    if (opts.notify !== false) after(() => fanOutEventInvitation(fanOut));
 
     revalidatePath('/golf/dashboard');
     revalidatePath('/golf/dashboard/calendar');
@@ -537,6 +542,161 @@ const observedCreateGolfEvent = withAdminObserved(
 );
 export async function createGolfEvent(data: GolfEventInput): Promise<ActionResult<{ eventId: string; invitationsError?: string }>> {
   return observedCreateGolfEvent(data);
+}
+
+// ============================================================================
+// CAL-3: COPY A WEEK
+// ============================================================================
+
+const copyWeekSchema = z.object({
+  /** The source week's first day, in the team's zone. */
+  fromWeek: dateString,
+  sourceIds: z.array(z.string().uuid()).min(1).max(COPY_WEEK_MAX),
+  /** Tell the invited players. Off unless the coach turns it on; only events that ask for replies ever tell anyone. */
+  notify: z.boolean().optional(),
+});
+export type CopyWeekInput = z.input<typeof copyWeekSchema>;
+export type CopyWeekItem =
+  | { sourceId: string; status: 'published'; eventId: string; invitationsFailed?: boolean }
+  | { sourceId: string; status: 'skipped'; reason: CopySkip }
+  | { sourceId: string; status: 'failed'; title: string; error: string };
+export type CopyWeekResult =
+  | { success: true; data: { items: CopyWeekItem[] } }
+  | { success: false; error: string; data?: { items: CopyWeekItem[] } };
+
+const COPY_SOURCE_COLUMNS =
+  'id, team_id, title, event_type, start_time, end_time, all_day, location, course_id, description, requires_rsvp, rsvp_deadline, max_attendees, status, recurrence_rule, parent_event_id';
+
+/**
+ * CAL-3 (owner pick, 2026-12-03): publish next week's copies of chosen events from one week. Each copy goes through
+ * createGolfEvent's own path (its validation, its coach-only rule and team, its insert and invitations), one by one, so
+ * nothing here writes that a single publish could not. The coach and team are checked here as single publish checks
+ * them, and the sources are read only on that team; the client sends ids, never event contents.
+ *
+ * - Only plain events copy (practice, meeting, other): never a round, a trip, a class, busy time, a cancelled event or
+ *   one of a series, and only events of the week named. The server decides, whatever the sheet sent.
+ * - Each copy moves exactly 7 days on the team's wall clock, so a DST week keeps its times; a reply deadline moves with it.
+ * - Invitees are the players the coach invited (attendance rows with `notified_at`) still on the active roster; replies,
+ *   attendance and files are not copied.
+ * - Safe to repeat: each copy's id is `copyKey(team, source, day)`, so a retry lands on the copy already made.
+ * - Nobody is told unless `notify` is set, and then only on events that ask for replies (the new-event rule).
+ * - A part that fails names the events that didn't publish and keeps the rest.
+ */
+async function copyGolfEventsToNextWeekImpl(input: CopyWeekInput): Promise<CopyWeekResult> {
+  try {
+    const parsed = copyWeekSchema.parse(input);
+    const ids = [...new Set(parsed.sourceIds)];
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { success: false, error: 'You must be signed in to copy events' };
+    const { data: coach } = await supabase.from('golf_coaches').select('id, organization_id').eq('user_id', user.id).maybeSingle();
+    if (!coach) return { success: false, error: 'Only coaches can create team events' };
+    const teamId = await getCoachTeamId(supabase, coach.organization_id, coach.id);
+    if (!teamId) return { success: false, error: 'Coach not assigned to a team' };
+    const timeZone = await resolveTeamTimeZone([teamId], supabase, 'golf.copyGolfEventsToNextWeek');
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: rows, error: rowsError } = await (supabase as any).from('golf_events').select(COPY_SOURCE_COLUMNS).in('id', ids).eq('team_id', teamId);
+    if (rowsError) {
+      await logServerError(`copyGolfEventsToNextWeek source read failed: ${describeError(rowsError)}`, { action: 'golf.copyGolfEventsToNextWeek.read', featureArea: 'calendar', extra: { teamId, count: ids.length } }, 'error');
+      return { success: false, error: "Couldn't read this week's events. Nothing was copied." };
+    }
+    type Src = CopySourceRow & { id: string; title: string; end_time: string | null; location: string | null; course_id: string | null; requires_rsvp: boolean | null; rsvp_deadline: string | null; max_attendees: number | null };
+    const byId = new Map<string, Src>(((rows ?? []) as Src[]).map((r) => [r.id, r]));
+    const skip = new Map<string, CopySkip>();
+    for (const id of ids) {
+      const r = byId.get(id);
+      const why = r ? copySkipReason(r, parsed.fromWeek, timeZone) : 'not-found';
+      if (why) skip.set(id, why);
+    }
+    const copyIds = ids.filter((id) => !skip.has(id));
+
+    // Who each copy invites: the coach's own invitations (not a player's reply to an open event), on today's roster. A
+    // failed read stops the copy: publishing without the invitees would make every copy open to the whole team.
+    const invited = new Map<string, string[]>();
+    if (copyIds.length) {
+      const [att, roster] = await Promise.all([
+        supabase.from('golf_event_attendance').select('event_id, player_id, notified_at').in('event_id', copyIds),
+        supabase.from('golf_team_members').select('player_id').eq('team_id', teamId).eq('status', 'active'),
+      ]);
+      if (att.error || roster.error) {
+        await logServerError(`copyGolfEventsToNextWeek invitee read failed: ${describeError(att.error ?? roster.error)}`, { action: 'golf.copyGolfEventsToNextWeek.invitees', featureArea: 'calendar', extra: { teamId } }, 'error');
+        return { success: false, error: "Couldn't read who was invited. Nothing was copied." };
+      }
+      const onRoster = new Set((roster.data ?? []).map((m) => m.player_id as string));
+      for (const a of att.data ?? []) {
+        if (!a.notified_at || !onRoster.has(a.player_id)) continue;
+        invited.set(a.event_id, [...(invited.get(a.event_id) ?? []), a.player_id]);
+      }
+    }
+
+    const items: CopyWeekItem[] = [];
+    for (const id of ids) {
+      const why = skip.get(id);
+      if (why) {
+        items.push({ sourceId: id, status: 'skipped', reason: why });
+        continue;
+      }
+      const r = byId.get(id)!;
+      const allDay = !!r.all_day;
+      const start = allDay ? null : shiftZoned(r.start_time, 7, timeZone);
+      const end = allDay || !r.end_time ? null : shiftZoned(r.end_time, 7, timeZone);
+      const targetDay = allDay ? addDayString(r.start_time.slice(0, 10), 7) : start?.date;
+      if (!targetDay || (!allDay && !start)) {
+        items.push({ sourceId: id, status: 'failed', title: r.title, error: 'Its time could not be read.' });
+        continue;
+      }
+      const deadline = r.rsvp_deadline ? (allDay ? new Date(Date.parse(r.rsvp_deadline) + 7 * 86_400_000).toISOString() : shiftZoned(r.rsvp_deadline, 7, timeZone)?.iso) : undefined;
+      const res = await createGolfEventImpl(
+        {
+          title: r.title,
+          eventType: r.event_type as GolfEventInput['eventType'],
+          startDate: targetDay,
+          endDate: allDay ? (r.end_time ? addDayString(r.end_time.slice(0, 10), 7) : targetDay) : end?.date,
+          startTime: start?.time,
+          endTime: end?.time,
+          allDay,
+          location: r.location ?? undefined,
+          courseId: r.course_id ?? undefined,
+          description: r.description ?? undefined,
+          requiresRsvp: !!r.requires_rsvp,
+          rsvpDeadline: deadline ?? undefined,
+          maxAttendees: r.max_attendees ?? undefined,
+          attendeeIds: invited.get(id) ?? [],
+          timezoneOffset: start?.offset,
+          requestId: copyKey(teamId, id, targetDay),
+        },
+        { notify: parsed.notify === true },
+      );
+      if (res.success) {
+        items.push({ sourceId: id, status: 'published', eventId: res.data.eventId, ...(res.data.invitationsError ? { invitationsFailed: true } : {}) });
+      } else {
+        items.push({ sourceId: id, status: 'failed', title: r.title, error: res.error });
+        await logServerError(`copyGolfEventsToNextWeek: ${id} didn't publish: ${res.error}`, { action: 'golf.copyGolfEventsToNextWeek.item', featureArea: 'calendar', extra: { teamId, sourceId: id } }, 'warning');
+      }
+    }
+
+    const failed = items.filter((i): i is Extract<CopyWeekItem, { status: 'failed' }> => i.status === 'failed');
+    if (failed.length) {
+      const names = failed.map((f) => f.title);
+      const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+      return { success: false, error: `${list} didn’t publish. The rest did.`, data: { items } };
+    }
+    return { success: true, data: { items } };
+  } catch (error) {
+    if (error instanceof z.ZodError) return { success: false, error: error.issues[0]?.message || 'Choose the events to copy.' };
+    void logServerException(error, { action: 'golf.copyGolfEventsToNextWeek.unexpected', featureArea: 'calendar' }, 'error');
+    return formatSafeErrorResponse(error);
+  }
+}
+const observedCopyGolfEventsToNextWeek = withAdminObserved(
+  'copyGolfEventsToNextWeek',
+  { demoSafe: true, sport: 'golf', feature: 'calendar_events' },
+  copyGolfEventsToNextWeekImpl,
+);
+/** CAL-3: publish next week's copies of chosen events (see copyGolfEventsToNextWeekImpl). Needs security review. */
+export async function copyGolfEventsToNextWeek(input: CopyWeekInput): Promise<CopyWeekResult> {
+  return observedCopyGolfEventsToNextWeek(input);
 }
 // Validation schema for golf event updates
 const golfEventUpdateSchema = z.object({
