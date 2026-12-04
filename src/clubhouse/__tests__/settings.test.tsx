@@ -973,9 +973,9 @@ describe('Settings · saving', () => {
     await user.click(within(card('Profile')).getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByText('Profile saved')).toBeTruthy();
     expect(hapticSpy).toHaveBeenCalledWith('success');
-    // W1: the key itself turns to its done face and says Saved; Discard has nothing left to do.
-    expect(await within(card('Profile')).findByRole('button', { name: 'Saved' })).toBeTruthy();
-    expect(within(card('Profile')).queryByRole('button', { name: 'Save changes' })).toBeNull();
+    // CB-3: the Save key itself turns into the check, and the bar's status says Saved once; Discard has gone.
+    await waitFor(() => expect(within(card('Profile')).getByRole('button', { name: 'Save changes' })).toHaveAttribute('data-ch-done'));
+    expect(card('Profile').querySelector('.ch-set-status')?.textContent).toBe('Saved');
     expect(within(card('Profile')).queryByRole('button', { name: 'Discard' })).toBeNull();
   });
 
@@ -1045,7 +1045,8 @@ describe('Settings · saving', () => {
     await expectCode('CH-8001');
     await user.click(within(code('CH-8001') as HTMLElement).getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(within(card('Profile')).queryByText('Unsaved changes')).toBeNull());
-    expect(within(card('Profile')).queryByRole('button', { name: 'Save changes' })).toBeNull();
+    // Clean: the only key left is the landed save's check (CB-3), which saves nothing.
+    expect(within(card('Profile')).getByRole('button', { name: 'Save changes' })).toHaveAttribute('data-ch-done');
     expect(writes.refresh).toHaveBeenCalledTimes(1);
 
     await openSection(user, /^Team/);
@@ -1208,7 +1209,9 @@ describe('Settings · Golf profile shows one handicap, "Handicap index", the num
     await user.type(f, '+1.2');
     await user.click(within(card('Golf details')).getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(writes.saveGolf).toHaveBeenCalledWith(expect.objectContaining({ handicap: '2.4', handicapIndex: '+1.2' })));
-    await waitFor(() => expect(within(card('Golf details')).queryByRole('button', { name: 'Save changes' })).toBeNull());
+    // Clean: the key is the landed save's check (CB-3), not a key with something left to save.
+    await waitFor(() => expect(within(card('Golf details')).getByRole('button', { name: 'Save changes' })).toHaveAttribute('data-ch-done'));
+    expect(within(card('Golf details')).queryByText('Unsaved changes')).toBeNull();
     expect(f).toHaveValue('+1.2');
   });
 
@@ -1409,7 +1412,7 @@ describe('Settings · what a saved value does when the person leaves the section
     const { user, serve } = setup({ section: 'team' });
     await user.click(screen.getByRole('radio', { name: 'Match play' }));
     await user.click(within(card('Scoring and format')).getByRole('button', { name: 'Save changes' }));
-    await within(card('Scoring and format')).findByRole('button', { name: 'Saved' });
+    await waitFor(() => expect(card('Scoring and format').querySelector('.ch-set-status')?.textContent).toBe('Saved'));
     serve({ ...coachData(), teamName: 'Junior varsity' });
     expect(document.querySelector('.ch-set-head .ch-head__eyebrow')!.textContent).toContain('Junior varsity');
     await openSection(user, /^Account/);

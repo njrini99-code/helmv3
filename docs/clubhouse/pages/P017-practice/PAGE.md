@@ -337,6 +337,10 @@ coordinator instead of added here.
 | Practice: print, the sheet count | "4 sheets · Coach copy 3 · Range board 1", with "Coach copy runs past one sheet…" and the breaks marked on the paper | practice-states › counts the sheets before the press; › a piece that runs past one sheet; page-cuts |
 | Practice: New plan, Ask CoachHelm | "What should Friday cover?" with How long and Work on; the action reads Build plan | new-plan-ask |
 | Practice: not on this database | "Practice isn't on yet" on the plan page and print | routes › practice-unavailable |
+| Practice: Run, scores kept with no signal (PRAC-5) | A champagne dot on the chip and "N scores kept on this phone. They send when you have signal." | run-picks › PRAC-5 |
+| Practice: Run, moved times roll (PRAC-9) | Changed times roll their digits; "Ends" takes the linen wash; Reduce Motion crossfades | run-picks › PRAC-9 |
+| Practice: home, On now (PRAC-1) | On the day Up next becomes On now, with Open Run | practice-home-picks › PRAC-1 |
+| Practice: home, a row's follow-up (PRAC-8) | "Seen by 6 of 9 · Own work 2 of 9 done" under a coach row | practice-home-picks › PRAC-8, practice-home-follow |
 
 ## Other code that touches Practice
 

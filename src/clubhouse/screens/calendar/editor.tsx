@@ -36,6 +36,9 @@ import { LIVE_WRITES, type ChQWrites } from '../qualifiers/writes';
 import { initialTourState, receiptSentence, LOCK_NOT_SAVED, TIEBREAK_NOT_SAVED, toCreatePayload, validate, type ChTourErrors, type ChTourState } from '../tournaments/fields/rounds-model';
 import { refusalNotice, type TournamentRefusal } from '../tournaments/fields/refusals';
 import { Input, Textarea } from '../../ui/Input';
+import { DraftKept, DraftOffer } from '../../ui/DraftOffer';
+import { useLocalDraft } from '../../lib/use-local-draft';
+import { formatClock } from '../../lib/dates';
 
 const EDIT_TYPES: ChCalType[] = ['practice', 'qualifier', 'tournament', 'meeting', 'travel', 'other'];
 const FROM = 7;
@@ -235,6 +238,8 @@ function FindTime({
 }
 
 type EditorValues = { title: string; type: ChCalType; date: string; win: [number, number]; allDay: boolean; repeat: Repeat; loc: string; notes: string; invited: string[]; rsvp: boolean };
+/** A new event's draft (KB-4): the editor's values, the repeat's end and the run's length. The tournament details are not kept. */
+type EventDraft = EditorValues & { until: string; extraDays: number };
 
 /** The editor's values as one comparable string, so edits can be told from a look. */
 function snapshot(v: EditorValues): string {
@@ -364,7 +369,8 @@ export function EventEditor({
               title: '',
               type: seed.type ?? ('practice' as ChCalType),
               date,
-              win: seedWindow(events, invited, date, { date: today, hour: nowHour ?? 0 }),
+              // CAL-8: a window drawn on the week is the new event's; otherwise the first free one.
+              win: seed.proposal ?? seedWindow(events, invited, date, { date: today, hour: nowHour ?? 0 }),
               allDay: false,
               loc: '',
               notes: '',
@@ -383,7 +389,8 @@ export function EventEditor({
     setRsvp(init.rsvp);
     // A drag-to-move proposal is already a change worth keeping.
     // A reopened publish (F-0029) is unsaved work: closing it asks first, as before it was sent.
-    setBaseline(seed.proposal || seed.resend ? '' : snapshot({ ...init, repeat: 'none' }));
+    // A window drawn for a new event (CAL-8) is only where it goes: closing it untouched asks nothing.
+    setBaseline((seed.proposal && e) || seed.resend ? '' : snapshot({ ...init, repeat: 'none' }));
     setDiscarding(false);
     setRepeat('none');
     setUntil(addDays(init.date, 56));
@@ -576,6 +583,7 @@ export function EventEditor({
       if (tracked) {
         const r = res as { success: boolean; error?: string; code?: TournamentRefusal; data?: { tournamentId: string; version: number; replayed: boolean; rounds: { roundNumber: number; eventId: string }[]; tiebreakFailed?: boolean; lockFailed?: boolean } };
         if (r.success && r.data) {
+          forgetDraft();
           setTourNote(null);
           const name = title.trim();
           const id = r.data.tournamentId;
@@ -594,6 +602,7 @@ export function EventEditor({
         return res;
       }
       if (normalise<unknown>(res).success) {
+        forgetDraft();
         onSaved(date);
         const note = invitationsNote(res);
         if (note) {
@@ -650,7 +659,50 @@ export function EventEditor({
 
   const allOn = invited.length === people.length;
   const tourDirty = tracked && JSON.stringify(tour) !== tourBaseline;
-  const dirty = open && (snapshot({ title, type, date, win, allDay, repeat, loc, notes, invited, rsvp }) !== baseline || tourDirty);
+  const current = snapshot({ title, type, date, win, allDay, repeat, loc, notes, invited, rsvp });
+  const dirty = open && (current !== baseline || tourDirty);
+
+  // KB-4: a plain New event keeps what is typed on this device (lib/use-local-draft.ts), one draft per coach and team,
+  // and offers it back on the next New event. Never for an edit, a Duplicate, a moved block, a reopened publish or a
+  // seeded plan, so a draft can't shadow a saved event or someone's invite list. Publishing, Start fresh and Discard
+  // forget it; it notifies and invites no one.
+  const draftable = open && !base && !seed?.copyOf && !seed?.proposal && !seed?.resend && !seed?.invite && !seed?.track && !!teamId;
+  const { found: draftFound, keptAt: draftKeptAt, keep: keepDraft, clear: forgetDraft, dismiss: dismissDraft } = useLocalDraft<EventDraft>('calendar.new-event', teamId ?? '', draftable);
+  // The opening this editor has seeded for: until the seeding has run, `baseline` is the last opening's.
+  const [seededFor, setSeededFor] = useState<EditorSeed | null>(null);
+  useEffect(() => setSeededFor(seed), [seed]);
+  const offering = !!draftFound && current === baseline;
+  useEffect(() => {
+    if (!draftable || seededFor !== seed) return;
+    if (current === baseline) {
+      // Typed and then put back as it opened: nothing to keep. A draft still on offer is left alone.
+      if (!draftFound && draftKeptAt != null) forgetDraft();
+      return;
+    }
+    // Typing while a draft is offered answers it: this event is the draft now.
+    if (draftFound) dismissDraft();
+    keepDraft({ title, type, date, win, allDay, repeat, loc, notes, invited, rsvp, until, extraDays });
+    // `current` stands for the values it is made from.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, until, extraDays, baseline, draftable, seededFor, seed]);
+  const restoreDraft = () => {
+    if (!draftFound) return;
+    const d = draftFound.value;
+    dismissDraft();
+    setTitle(d.title);
+    setType(d.type);
+    setDate(d.date);
+    setWin(d.win);
+    setAllDay(d.allDay);
+    setRepeat(d.repeat);
+    setUntil(d.until);
+    setLoc(d.loc);
+    setNotes(d.notes);
+    // Invitees the Calendar no longer lists (a player who left) are dropped, as a Duplicate drops them.
+    setInvited(d.invited.filter((id) => people.some((p) => p.id === id)));
+    setRsvp(d.rsvp);
+    setExtraDays(d.extraDays);
+  };
   // Closing with edits asks first; closing untouched just closes.
   const requestClose = () => {
     // CH-6842: a tournament on its way can't be closed under it; Escape says so instead.
@@ -669,6 +721,8 @@ export function EventEditor({
         open={open}
         onClose={requestClose}
         width={1040}
+        // CB-2 (owner pick, 3 Dec 2026): on the phone it opens at medium, so the day the event lands on stays in view.
+        mediumDetent
         icon={base ? Pencil : CalendarPlus}
         title={base ? 'Edit event' : 'New event'}
         // A-14: a new event starts on its title, so the coach can type at once. An edit keeps the heading first, and the
@@ -676,7 +730,7 @@ export function EventEditor({
         initialFocus={!base && !phone ? '#ch-ed-title' : undefined}
         description={
           // Only an event that asks for replies notifies anyone (owner, 2026-10-08).
-          rsvp ? (base ? 'Changes notify everyone invited.' : 'Invited players get a notification and can reply.') : 'Invited players see it on their calendar.'
+          rsvp ? (base ? 'Changes notify everyone invited.' : 'Invited players get a notification and can accept.') : 'Invited players see it on their calendar.'
         }
         footer={
           <>
@@ -701,6 +755,16 @@ export function EventEditor({
         }}
       >
         <div className="ch-ed__col">
+          {offering && draftFound && (
+            <DraftOffer
+              title="Pick up your draft?"
+              body={`${draftFound.value.title.trim() || 'An event with no title yet'}, ${dowOf(draftFound.value.date)} ${dayNum(draftFound.value.date)} ${monthName(draftFound.value.date).slice(0, 3)}. Kept on this device at ${formatClock(draftFound.savedAt)}; nothing has been sent to anyone.`}
+              useLabel="Use draft"
+              freshLabel="Start fresh"
+              onUse={restoreDraft}
+              onFresh={forgetDraft}
+            />
+          )}
           <div>
             {/* Return publishes from any one-line field (the hidden submit below), as it did before keyboards: the key reads Done. */}
             <Input
@@ -784,6 +848,35 @@ export function EventEditor({
               <TimeField label="Start time" disabled={allDay} value={toHHMM(win[0])} onChange={(v) => v && setWin([snap(fromHHMM(v)), multiTimed ? win[1] : overnight ? snap(fromHHMM(v)) + (win[1] - win[0]) : Math.min(snap(fromHHMM(v)) + (win[1] - win[0]), DAY_END)])} />
               <TimeField label="End time" disabled={allDay} min={!multiTimed && !needsEnd ? toHHMM(Math.min(win[0] + 0.25, DAY_END)) : undefined} value={toHHMM(win[1])} aria-invalid={timeError} onChange={(v) => v && setWin([win[0], multiTimed ? snap(fromHHMM(v)) : Math.min(snap(fromHHMM(v)), DAY_END)])} />
             </div>
+            {/* CB-2 (owner, 3 Dec 2026): the clash line sits right under the time it checks, so it stays inside the phone
+                sheet's medium fold with the day behind it ("Jonah is busy at this time"). */}
+            <div className={'ch-verify ' + (allDay || multiTimed || !invited.length ? 'is-quiet' : clashes.length ? 'is-warn' : 'is-ok')} role="status">
+              <span className="ch-verify__ic">
+                <Icon icon={clashes.length ? TriangleAlert : Check} size={14} />
+              </span>
+              <span>
+                {!invited.length
+                  ? 'Invite players to check their schedules.'
+                  : allDay
+                    ? 'All-day events aren’t checked against classes.'
+                    : multiTimed
+                      ? 'Events over several days aren’t checked against classes.'
+                    : clashes.length
+                      ? `${clashes.map((p) => byId.get(p)?.name.split(' ')[0]).join(', ')} ${clashes.length > 1 ? 'are' : 'is'} busy at this time.`
+                      : 'Everyone invited is free. Checked against classes and team events.'}
+              </span>
+            </div>
+            {blockedAt.length > 0 && (
+              <div className="ch-verify is-warn" role="status">
+                <span className="ch-verify__ic">
+                  <Icon icon={TriangleAlert} size={14} />
+                </span>
+                <span>
+                  This overlaps your blocked time{blockedAt[0]?.title ? `, ${blockedAt[0].title}` : ''}
+                  {blockedAt.length > 1 ? `, and ${blockedAt.length - 1} more` : ''}.
+                </span>
+              </div>
+            )}
             {!allDay && (
               <p className={'ch-field__help' + (timeError ? ' is-error' : '')} data-ch-code={timeError ? 'CH-6102' : undefined}>
                 {needsEnd ? 'This event ran past midnight. Pick an end time for the new day.' : pastDayEnd ? restyleClock('Ends after midnight. Pick an end time by 11:59 PM.', clock) : invalidTime ? 'End has to be after the start.' : multiTimed ? `Ends ${dowOf(endDate)} ${dayNum(endDate)} ${monthName(endDate).slice(0, 3)}` : `${minutes} min`}
@@ -846,6 +939,7 @@ export function EventEditor({
             <span className="ch-field__label">Notes · optional</span>
             <Textarea kind="notes" className="ch-textarea" rows={3} placeholder="What to bring, what you’ll work on" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={5000} />
           </label>
+          <DraftKept at={draftable ? draftKeptAt : null}>Draft kept · not sent to anyone until you publish</DraftKept>
         </div>
 
         <div className="ch-ed__col">
@@ -890,10 +984,10 @@ export function EventEditor({
             <label className="ch-switch">
               <input data-ctl="CTL-P006-075" type="checkbox" checked={rsvp} onChange={(e) => (haptic('select'), setRsvp(e.target.checked))} aria-describedby="ch-ed-rsvp-help" />
               <span className="ch-switch__t" aria-hidden="true" />
-              Require RSVP
+              Ask players to accept
             </label>
             <p id="ch-ed-rsvp-help" className="ch-field__help">
-              {rsvp ? 'Invited players are notified and reply Going, Maybe or Can’t.' : 'Off: no replies asked and no notification. It still shows on their calendars.'}
+              {rsvp ? 'Invited players are notified and tap Accept.' : 'Off: nothing to accept and no notification. It still shows on their calendars.'}
             </p>
           </div>
           {/* Always here on a desk, the same height: the block coming and going moved the whole dialog under the pointer. */}
@@ -918,33 +1012,6 @@ export function EventEditor({
             </p>
           ) : (
           <>
-          <div className={'ch-verify ' + (allDay || multiTimed || !invited.length ? 'is-quiet' : clashes.length ? 'is-warn' : 'is-ok')} role="status">
-            <span className="ch-verify__ic">
-              <Icon icon={clashes.length ? TriangleAlert : Check} size={14} />
-            </span>
-            <span>
-              {!invited.length
-                ? 'Invite players to check their schedules.'
-                : allDay
-                  ? 'All-day events aren’t checked against classes.'
-                  : multiTimed
-                    ? 'Events over several days aren’t checked against classes.'
-                  : clashes.length
-                    ? `${clashes.map((p) => byId.get(p)?.name.split(' ')[0]).join(', ')} ${clashes.length > 1 ? 'are' : 'is'} busy at this time.`
-                    : 'Everyone invited is free. Checked against classes and team events.'}
-            </span>
-          </div>
-          {blockedAt.length > 0 && (
-            <div className="ch-verify is-warn" role="status">
-              <span className="ch-verify__ic">
-                <Icon icon={TriangleAlert} size={14} />
-              </span>
-              <span>
-                This overlaps your blocked time{blockedAt[0]?.title ? `, ${blockedAt[0].title}` : ''}
-                {blockedAt.length > 1 ? `, and ${blockedAt.length - 1} more` : ''}.
-              </span>
-            </div>
-          )}
           <dl className="ch-rcpt">
             <dt>What</dt>
             <dd>
@@ -959,8 +1026,8 @@ export function EventEditor({
             <dd>{loc.trim() || '—'}</dd>
             <dt>Who</dt>
             <dd>{allOn && people.length ? `Whole team · ${people.length} players` : invited.length ? invited.map((p) => byId.get(p)?.name.split(' ')[0]).join(', ') : '—'}</dd>
-            <dt>RSVP</dt>
-            <dd>{rsvp ? 'Required' : 'Not asked'}</dd>
+            <dt>Accept</dt>
+            <dd>{rsvp ? 'Asked' : 'Not asked'}</dd>
             <dt>Repeats</dt>
             {/* An occurrence of a series still repeats when it is edited on its own; only the series' first row carries the
                 rule, so the others read "Does not repeat" (calendar audit F23). */}
@@ -992,6 +1059,8 @@ export function EventEditor({
           <Button data-ctl="CTL-P006-078"
             variant="danger"
             onClick={() => {
+              // A deliberate discard: the kept draft goes too, as the question said (KB-4).
+              forgetDraft();
               setDiscarding(false);
               onClose();
             }}
@@ -1035,8 +1104,8 @@ export function CancelEvent({ event, onClose, onDone }: { event: ChCalEvent | nu
             ? 'Everyone invited is notified. These events are removed from the calendar, and their replies and attendance with them.'
             : 'Everyone invited is notified. Replies and attendance are kept, and the event stays on the calendar marked cancelled.'
           : event?.seriesId && scope !== 'this'
-            ? 'No one is notified, since these events don’t ask for replies. They are removed from the calendar, and their attendance with them.'
-            : 'No one is notified, since this event doesn’t ask for replies. Attendance is kept, and the event stays on the calendar marked cancelled.'
+            ? 'No one is notified, since these events don’t ask players to accept. They are removed from the calendar, and their attendance with them.'
+            : 'No one is notified, since this event doesn’t ask players to accept. Attendance is kept, and the event stays on the calendar marked cancelled.'
       }
       footer={
         <>

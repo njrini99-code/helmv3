@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, 
 import { CH_DUR, CH_EASE, CH_EASE_SHEET, CH_FADE_MS, chSpringCurve } from './motion';
 import { acquireOverlayScroll } from './overlay-scroll';
 import { useChMotionMode, useChReducedMotion } from './reduced-motion';
-import { chSetScrim, chThrownExit, takeSheetFling } from './sheet-drag';
+import { chScrimRest, chSetScrim, chThrownExit, takeSheetFling } from './sheet-drag';
 import { chFocusQuietly } from './focus-quietly';
 import { chGrowFrom } from './dialog-origin';
 
@@ -82,10 +82,12 @@ function holdRise(dialog: HTMLElement, surface: HTMLElement | null, fade: boolea
       // spec 15 Nov 3.4, which settles OVL-01's mismatch: the dim is the quicker of the two on purpose); a centred dialog's
       // dim is the CSS's own base-beat transition, or the quick beat with its panel for the palette and an alert (3.4,
       // S3.6). Over the quick beat with `fade`.
-      if (fade) chSetScrim(dialog, 1, CH_FADE_MS, EASE);
-      else if (direction !== 'center') chSetScrim(dialog, 1, CH_DUR.base * 1000, 'linear');
-      else if (quick) chSetScrim(dialog, 1, quickMs, SHEET_EASE);
-      else chSetScrim(dialog, 1);
+      // To the dim it rests at: full, or lighter for a sheet that opened at medium (CB-2, lib/sheet-drag.ts).
+      const dim = chScrimRest(dialog);
+      if (fade) chSetScrim(dialog, dim, CH_FADE_MS, EASE);
+      else if (direction !== 'center') chSetScrim(dialog, dim, CH_DUR.base * 1000, 'linear');
+      else if (quick) chSetScrim(dialog, dim, quickMs, SHEET_EASE);
+      else chSetScrim(dialog, dim);
     }),
   );
 }

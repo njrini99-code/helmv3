@@ -1,5 +1,8 @@
-import type { ChAvailability, ChRoster, ChRosterPlayer } from '../../data/roster';
+import type { ChAvailability, ChJoinRequest, ChRoster, ChRosterPlayer } from '../../data/roster';
 import { classYearKey, classYearLineFor, type ChYearKey } from '../../lib/class-year';
+import { clockFromMinutes } from '../../lib/clock-format';
+import type { ChClock } from '../../lib/clock-cookie';
+import { isoDay, zoneWallParts } from '../../lib/dates';
 import { formatHcp, MINUS } from '../../lib/format';
 import { TERMS } from '../../lib/glossary';
 import type { ChPlayerPeek } from '../../ui/PlayerPeek';
@@ -40,6 +43,70 @@ export function availabilityLine(p: Pick<ChRosterPlayer, 'availability'>): strin
   const a = p.availability ?? 'available';
   return a === 'available' ? null : AVAILABILITY_WORD[a];
 }
+
+/** A player who is out this week: injured or away. Inactive is team access, not availability, and is never out (D-58). */
+export const isOut = (p: Pick<ChRosterPlayer, 'availability'>): boolean => (p.availability ?? 'available') !== 'available';
+
+/**
+ * ROS-6: an injury marked this many days ago or more asks the coach whether it still holds (the profile's Availability
+ * card, and the Out row's date in amber). The owner's number to change; 21 days is the option the owner picked.
+ */
+export const STALE_INJURY_DAYS = 21;
+
+const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+/** Whole calendar days from `iso` to `now` in the team's zone (the product default when there is none); 0 for today. */
+export function daysSince(iso: string, now: Date, tz?: string): number {
+  const a = Date.parse(`${isoDay(iso, tz)}T12:00:00Z`);
+  const b = Date.parse(`${isoDay(now, tz)}T12:00:00Z`);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 0;
+  return Math.max(0, Math.round((b - a) / 86_400_000));
+}
+
+/**
+ * ROS-1: when an out player's availability was set, as their Out row says it: "since today", "since Mon" inside the week,
+ * then "since Nov 12" (the app's en-US date, as round dates read). Null when the date isn't known.
+ */
+export function availabilitySince(iso: string | null | undefined, now: Date, tz?: string): string | null {
+  if (!iso || !Number.isFinite(Date.parse(iso))) return null;
+  const days = daysSince(iso, now, tz);
+  if (days === 0) return 'since today';
+  const day = isoDay(iso, tz);
+  const [y, m, d] = day.split('-').map(Number) as [number, number, number];
+  if (days < 7) return `since ${WEEKDAY[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}`;
+  return `since ${MONTH[m - 1]} ${d}`;
+}
+
+/** ROS-6: an injury marked `STALE_INJURY_DAYS` or more ago, whose coach is asked whether it still holds. Away is never asked. */
+export function isStaleInjury(p: Pick<ChRosterPlayer, 'availability' | 'availabilityUpdated'>, now: Date, tz?: string): boolean {
+  if (p.availability !== 'injured' || !p.availabilityUpdated) return false;
+  return daysSince(p.availabilityUpdated, now, tz) >= STALE_INJURY_DAYS;
+}
+
+/**
+ * ROS-7: "Updated 4:52 PM", when the server read the roster, on the team's clock and the device's time format. Built from the
+ * zone's wall parts, not a locale string, so the server and Safari draw the same text (ICU's narrow space differs). Null
+ * without a read time or a zone that resolves.
+ */
+export function updatedAtLabel(iso: string | null | undefined, tz: string | undefined, clock: ChClock = '12'): string | null {
+  const at = iso ? Date.parse(iso) : NaN;
+  if (!Number.isFinite(at)) return null;
+  const wall = zoneWallParts(at, tz ?? 'America/New_York');
+  return wall ? `Updated ${clockFromMinutes(wall.hour * 60 + wall.minute, clock)}` : null;
+}
+
+/**
+ * ROS-5: who is asking to join, from their own request: "Freshman · Handicap 4.2" (either part left out when unknown), so a
+ * coach can tell a name they don't know before deciding. Null with neither.
+ */
+export function requestFacts(r: Pick<ChJoinRequest, 'classYear' | 'handicap'>): string | null {
+  const parts = [r.classYear, r.handicap != null ? `${TERMS.handicap.long} ${formatHcp(r.handicap)}` : null].filter(Boolean);
+  return parts.length ? parts.join(' \u00b7 ') : null;
+}
+
+/** ROS-5: when they asked, from the request's own age ("today", "2 days ago"): "Asked 2 days ago". */
+export const requestAsked = (r: Pick<ChJoinRequest, 'requested'>): string => `Asked ${r.requested}`;
 
 const FORM_WORD: Record<ChRosterPlayer['form'], string> = {
   improving: 'Improving',
@@ -181,13 +248,21 @@ export function classMix(players: ReadonlyArray<{ gradYear: number | null }>, cl
 export interface RosterTeamFigures {
   total: number;
   active: number;
+  /** ROS-1: active players who are neither injured nor away. */
+  canPlay: number;
   injured: number;
+  /** ROS-1: active players marked away (the head counted injured but never away). */
+  away: number;
   /** The five lowest averages among active players with 3+ counting rounds; null until five qualify (or stats failed). */
   topFive: ChRosterPlayer[] | null;
   topFiveMean: number | null;
 }
 
-/** The team card's figures. Injured count as active (DECISIONS); the top five needs five players with three counting rounds. */
+/**
+ * The team card's figures. Injured and away count as active (DECISIONS): they stay among the active players for the top five,
+ * as for the leaders and the team average; `canPlay` is the active players who are neither (ROS-1). The top five needs five
+ * players with three counting rounds.
+ */
 export function teamCardFigures(players: ChRosterPlayer[], statsError = false): RosterTeamFigures {
   const active = players.filter((p) => p.status === 'active');
   const ranked = statsError ? [] : active.filter((p) => p.avg != null && p.rounds >= ROSTER_EARLY_FLOOR).sort((a, b) => a.avg! - b.avg!);
@@ -195,7 +270,9 @@ export function teamCardFigures(players: ChRosterPlayer[], statsError = false): 
   return {
     total: players.length,
     active: active.length,
+    canPlay: active.filter((p) => !isOut(p)).length,
     injured: active.filter((p) => p.availability === 'injured').length,
+    away: active.filter((p) => p.availability === 'away').length,
     topFive,
     topFiveMean: topFive ? topFive.reduce((a, p) => a + p.avg!, 0) / topFive.length : null,
   };
@@ -258,4 +335,23 @@ export function sgBarWidth(sg: number | null, scale: number): number {
 /** "2.4 HCP", "+1.2 HCP"; null when the handicap isn't known, so a row never reads "— HCP" (coach audit 13 Nov 2026, §8). */
 export function hcpWords(handicap: number | null): string | null {
   return handicap == null ? null : `${formatHcp(handicap)} ${TERMS.handicap.short}`;
+}
+
+/** The desk's filter (ROS-8): Out is the active players who are injured or away, so it sits between Active and Inactive. */
+export type RosterShow = 'active' | 'out' | 'inactive' | 'all';
+
+/** ROS-8: whether a player is in the desk filter's view. Out is the active players injured or away. */
+export function inShow(p: Pick<ChRosterPlayer, 'status' | 'availability'>, show: RosterShow): boolean {
+  if (show === 'all') return true;
+  if (show === 'out') return p.status === 'active' && isOut(p);
+  return p.status === show;
+}
+
+/**
+ * ROS-8: the Availability column says nothing a row doesn't already: everyone in view is available and active, or (under
+ * Inactive) every row would read Inactive. Then the column goes, as the old Status column did under one status (QA-13).
+ */
+export function availabilityQuiet(rows: ReadonlyArray<Pick<ChRosterPlayer, 'status' | 'availability'>>, show: RosterShow): boolean {
+  if (show === 'inactive') return true;
+  return rows.every((p) => p.status === 'active' && !isOut(p));
 }

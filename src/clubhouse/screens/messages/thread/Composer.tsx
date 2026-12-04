@@ -289,7 +289,8 @@ export function Composer({
       // The text was delivered; recover only the unsaved files, never duplicate that text.
       haptic("warning");
       setFiles((now) => [...pending, ...now]);
-    } else {
+    } else if (ok !== "queued") {
+      // MSG-1: "queued" is a text waiting in the thread for signal: nothing was sent and nothing failed, so no haptic.
       haptic("error");
       // A failed text stays in the thread as its own bubble, marked, with Retry (same id, so never a duplicate) and
       // Discard: putting it back in the box as well made a second send under a new id easy (owner 2026-10-01). A failed

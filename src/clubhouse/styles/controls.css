@@ -704,6 +704,23 @@
     flex: 1;
     height: 44px;
   }
+  /* CB-2: a sheet resting at medium (lib/sheet-drag.ts, useSheetMedium) keeps its footer at the foot of the screen: the
+     sheet moves by the dialog's translate and the footer is counter-moved by its own, both composite. Above the body it
+     passes over, under a hairline, its own colour reaching down over the home indicator (::after; the panel's own padding
+     is below the screen). */
+  .ch-modal[data-ch-medium] .ch-modal__foot[data-ch-sheet-pin] {
+    position: relative;
+    z-index: 1;
+    border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
+  }
+  .ch-modal[data-ch-medium] .ch-modal__foot[data-ch-sheet-pin]::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: env(safe-area-inset-bottom, 0px);
+    background: var(--ch-ivory-50);
+    pointer-events: none;
+  }
   /* A 44px target around the 30px close (CH-1815). The header scrolls, so it clips: with a title alone the close is
      its tallest part and only 6px of header lie under it, so the target leans up into the 12px above instead. */
   .ch-modal__head .ch-iconbtn::before {
@@ -1961,6 +1978,32 @@ html[data-fw-theme='dark'] .ch-fsheet-act__card {
   outline: 2px solid var(--ch-border-focus);
   outline-offset: -2px;
 }
+/* A row that only opens (ROS-2, Roster): its actions side by side at the edge, each its own width (SwipeRow sets it) and
+   the row's full height. The plate is the colour of the action nearest the middle, so a drag into the rubber band shows
+   more of that action, never a blank strip. Amber for Injured and ink for Away flip with the theme, as their text does. */
+.ch-swipe__acts.is-many.is-leading {
+  justify-content: flex-start;
+}
+.ch-swipe__acts.is-many.is-trailing {
+  justify-content: flex-end;
+}
+.ch-swipe__acts.is-many .ch-swipe__act {
+  flex: none;
+  padding-inline: var(--ch-space-2);
+}
+.ch-swipe__act.is-warn,
+.ch-swipe__acts.is-plate-warn {
+  background: var(--ch-warn-ink);
+  color: var(--ch-bg-page);
+}
+.ch-swipe__act.is-plain,
+.ch-swipe__acts.is-plate-plain {
+  background: var(--ch-crh-ink2);
+  color: var(--ch-bg-page);
+}
+.ch-swipe__acts.is-plate-accent {
+  background: var(--ch-green-fill-600);
+}
 
 /* The lane's sheets (classes-roster-home 05 "the standard rule", 06 1.3): only inside a flagged screen's main, so every other Modal is as today. */
 main[data-ch-crh='on'] .ch-modal[data-ch-at-rest] .ch-modal__panel {
@@ -2050,14 +2093,12 @@ main[data-ch-crh='on'] .ch-modal__foot .ch-btn {
   flex: 0 0 auto;
 }
 
-/* GES-17: a key's done state (ui/Button done): a check and "Saved" in the label's place. */
-.ch-btn__done {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.ch-btn[data-ch-done] {
+  cursor: default;
 }
-/* W1 (motion audit 2026-12-03): a key wired for a done state stacks its label and its done face in one cell, so it is as
-   wide as the wider face, and crossfades between them on the quick beat (opacity only). Reduce Motion keeps the fade. */
+/* W1 (motion audit 2026-12-03), GES-17, CB-3: a key wired for a done state stacks its label and its done face in one cell,
+   so it is as wide as the wider face, and crossfades between them on the quick beat (opacity only). Reduce Motion keeps the
+   fade. Done, a press does nothing (ui/Button), so the key drops its pointer cursor. */
 .ch-btn__faces {
   display: inline-grid;
   place-items: center;
@@ -2209,6 +2250,61 @@ main[data-ch-crh='on'] .ch-modal__foot .ch-btn {
   color: var(--ch-text-secondary);
 }
 
+/* A kept draft offered back (ui/DraftOffer.tsx, KB-3 and KB-4): the inset well at the top of its form, the words beside a
+   history mark and the two answers at the end; on the phone the answers go under the words. Not a notice: nothing went
+   wrong, so no tone. */
+.ch-draft-offer {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--ch-space-1) var(--ch-space-3);
+  padding: var(--ch-space-3);
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-bg-subtle);
+  box-shadow: var(--ch-ring-field);
+}
+.ch-draft-offer__icon {
+  margin-top: calc(var(--ch-space-1) / 2);
+  color: var(--ch-text-secondary);
+}
+.ch-draft-offer__txt {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ch-space-1) / 2);
+  min-width: 0;
+}
+.ch-draft-offer__title {
+  margin: 0;
+  font: var(--ch-type-headline);
+  color: var(--ch-text-primary);
+}
+.ch-draft-offer__body {
+  margin: 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+  text-wrap: pretty;
+}
+.ch-draft-offer__act {
+  display: flex;
+  gap: var(--ch-space-2);
+  align-self: center;
+}
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+  .ch-draft-offer {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+  .ch-draft-offer__act {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: var(--ch-space-2);
+  }
+}
+/* The quiet line that says the draft is safe: a caption, no icon, no tone. */
+.ch-draft-kept {
+  margin: 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-tertiary);
+}
 /* B5 / F2 (motion audit 2026-12-03): under a finger the shared rows, segments, pills and keys light in the first frame, by
    `:active`, instead of after lib/press.ts's 50 ms delay; the mark it adds then holds the same look for the press beat and
    fades it out over release. While anything scrolls, or the finger has moved past the slop, the root carries

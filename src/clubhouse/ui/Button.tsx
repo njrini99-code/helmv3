@@ -49,7 +49,7 @@ type ButtonProps = CommonProps &
     ahead?: boolean;
     /** The page it opens takes this one's place in the history, so Back skips it (a flow that is over, as sign-up's end). */
     replace?: boolean;
-    onClick?: never; type?: never; disabled?: never; accessibleWhenDisabled?: never; busy?: never; menu?: never;
+    onClick?: never; type?: never; disabled?: never; accessibleWhenDisabled?: never; busy?: never; menu?: never; done?: never; doneLabel?: never; announceDone?: never;
   } | {
     ahead?: never;
     replace?: never;
@@ -70,11 +70,18 @@ type ButtonProps = CommonProps &
     busy?: boolean;
     /**
      * GES-17 / W1 done state: the action just finished. The label crossfades to a check and `doneLabel` (default
-     * "Saved") over the quick beat, holds, and crossfades back (useDoneFlash, 1200 ms); VoiceOver hears it once. Passing
-     * `done` at all (false included) stacks both faces in one cell, so the key is as wide as its wider face and never jumps.
+     * "Saved") over the quick beat, holds, and crossfades back (useDoneFlash, 1200 ms, or as long as the caller's own
+     * confirmation holds: Settings' save bar, CB-3); VoiceOver hears it once. Passing `done` at all (false included) stacks
+     * both faces in one cell, so the key is as wide as its wider face and never jumps. The label stays the key's name, and
+     * a press does nothing while the check shows.
      */
     done?: boolean;
     doneLabel?: string;
+    /**
+     * Whether the key says `doneLabel` to VoiceOver itself (a polite status), as by default. False where a status beside it
+     * already says it (Settings' save bar: "Saved" is said once, by the bar; CB-3).
+     */
+    announceDone?: boolean;
   });
 
 /** GES-17 / W1: a done state held for `ms` (1200 by default): call `flash()` when the save resolves. */
@@ -111,7 +118,8 @@ export function Button(props: ButtonProps) {
       <span className="ch-btn__layer" aria-hidden="true" />
       {crossfade ? (
         <span className="ch-btn__faces" data-done={isDone || undefined}>
-          <span className="ch-btn__face" aria-hidden={isDone || undefined}>
+          {/* CB-3: the label stays in the tree under the check, so the key keeps its name ("Save changes"). */}
+          <span className="ch-btn__face">
             {leftIcon && <Icon icon={leftIcon} size={iconSize} />}
             <span>{children}</span>
           </span>
@@ -119,9 +127,11 @@ export function Button(props: ButtonProps) {
             <Icon icon={Check} size={iconSize} />
             {doneLabel}
           </span>
-          <span className="ch-sr-only" role="status">
-            {isDone ? doneLabel : ''}
-          </span>
+          {props.href === undefined && props.announceDone !== false && (
+            <span className="ch-sr-only" role="status">
+              {isDone ? doneLabel : ''}
+            </span>
+          )}
         </span>
       ) : null}
       {!crossfade && leftIcon && !isDone && <Icon icon={leftIcon} size={iconSize} />}
@@ -163,13 +173,15 @@ export function Button(props: ButtonProps) {
       aria-describedby={aria?.describedby}
       data-ch-code={code}
       data-ctl={props['data-ctl']}
+      data-ch-done={isDone ? '' : undefined}
       {...data}
-      disabled={props.disabled && !props.busy && !props.accessibleWhenDisabled}
+      disabled={props.disabled && !props.busy && !props.accessibleWhenDisabled && !isDone}
       aria-busy={props.busy || undefined}
       aria-disabled={props.busy || (props.disabled && props.accessibleWhenDisabled) || undefined}
       onClick={(e) => {
-        // Busy (or off but focusable): nothing runs, and a submit key sends no form (Enter in a field lands here too).
-        if (props.busy || (props.disabled && props.accessibleWhenDisabled)) {
+        // Busy, done (the action just landed) or off but focusable: nothing runs, and a submit key sends no form (Enter in a
+        // field lands here too).
+        if (props.busy || isDone || (props.disabled && props.accessibleWhenDisabled)) {
           e.preventDefault();
           return;
         }

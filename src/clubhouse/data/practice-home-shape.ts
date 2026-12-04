@@ -15,6 +15,18 @@ export interface ChPracticeRow {
   href: string;
   /** A published plan with edits not published yet. */
   edits?: boolean;
+  /** PRAC-8: a coach row's quiet follow-up line. Coach rows only; a player's rows never carry it (R20). */
+  follow?: ChPracticeFollow;
+}
+
+/**
+ * PRAC-8 (owner pick A, 3 Dec 2026): who has seen a coming published plan, and on a plan that is over who did their own work and how
+ * many make-ups are still open. Each count is left out when it didn't read, never drawn as a zero.
+ */
+export interface ChPracticeFollow {
+  seen?: { n: number; of: number };
+  ownWork?: { done: number; of: number };
+  makeups?: number;
 }
 
 export interface ChPracticeEvent {
@@ -57,6 +69,13 @@ export interface ChPracticeUpNext {
   planHref: string | null;
   editHref: string | null;
   eventId: string | null;
+  /**
+   * PRAC-1 (owner pick A, 3 Dec 2026): a published plan inside Run's window (from 2 hours before its start) carries what Run reads,
+   * so Up next becomes On now on the day. The live version only (R13), never the draft; left out otherwise, or when the live
+   * version didn't read (the card is then the Up next it always was). `serverNow` is the instant this was read, so the first
+   * client paint matches the server's.
+   */
+  run?: { body: PlanBodyV2; start: string; zone: string; serverNow: number };
 }
 
 export interface ChPracticeHome {
@@ -92,6 +111,9 @@ export interface ChPracticeHome {
 
 export interface ChPlayerPracticeNext {
   planHref: string;
+  /** PRAC-6: the plan, for the player's own work under the card; and the team's clock, for the stop's end. */
+  planId?: string;
+  zone?: string;
   title: string;
   when: string;
   context: string;

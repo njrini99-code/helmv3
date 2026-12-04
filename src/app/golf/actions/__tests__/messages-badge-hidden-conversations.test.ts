@@ -169,6 +169,34 @@ describe.each(counters)('$name: a deleted conversation', ({ unread }) => {
     db.noHiddenAtColumn = true;
     seed([part('a', at(0)), part('b', null)], [msg('a', 5), msg('b', 6), msg('b', 7)]);
     expect(await unread()).toBe(3);
-    expect(db.participantSelects).toEqual(['conversation_id, last_read_at, hidden_at', 'conversation_id, last_read_at']);
+    expect(db.participantSelects).toEqual([
+      'conversation_id, last_read_at, hidden_at, notification_level, muted_until',
+      'conversation_id, last_read_at, notification_level, muted_until',
+    ]);
+  });
+});
+
+// MSG-6 (owner pick, 3 Dec 2026): a muted conversation stops feeding the badge, by the fan-out's own rule.
+describe.each(counters)('71502 $name: a muted conversation', ({ unread }) => {
+  const muted = (id: string, until: string | null = null): Row => ({ ...part(id, at(0)), notification_level: 'muted', muted_until: until });
+
+  it('drops off the badge while muted; an unmuted conversation still counts', async () => {
+    seed([muted('a'), part('b', at(0))], [msg('a', 5), msg('a', 6), msg('b', 7)]);
+    expect(await unread()).toBe(1);
+  });
+
+  it('counts again once a timed mute has run out', async () => {
+    seed([muted('a', '2000-01-01T00:00:00.000Z')], [msg('a', 5), msg('a', 6)]);
+    expect(await unread()).toBe(2);
+  });
+
+  it('stays off the badge while a timed mute is still ahead', async () => {
+    seed([muted('a', '2999-01-01T00:00:00.000Z')], [msg('a', 5)]);
+    expect(await unread()).toBe(0);
+  });
+
+  it('a conversation set to all or mentions counts as before', async () => {
+    seed([{ ...part('a', at(0)), notification_level: 'all' }], [msg('a', 5)]);
+    expect(await unread()).toBe(1);
   });
 });

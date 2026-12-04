@@ -28,6 +28,8 @@
  * before starting an async fetch and skips the write if it has since moved.
  */
 
+import { clearAllOutboxes } from './message-outbox';
+
 interface Entry<T> {
   data: T;
   /** `Date.now()` at write. */
@@ -124,6 +126,9 @@ export function clearAllCachedResources(): void {
   epoch += 1;
   memory.clear();
   if (typeof window === 'undefined') return;
+  // Messages written offline and still waiting on this device (MSG-1) go with the session, so the next person on the
+  // phone never sees them, and none can send under their session.
+  clearAllOutboxes();
   try {
     const doomed: string[] = [];
     for (let i = 0; i < window.sessionStorage.length; i += 1) {

@@ -2011,6 +2011,11 @@ html[data-ch-vt-hold]:has([data-ui='clubhouse'])::view-transition-old(ch-page) {
   [data-ui='clubhouse'] .ch-frame-route[data-ch-sharing] [data-ch-share] {
     visibility: hidden;
   }
+  /* A pushed screen's figure waits the same way (MO-11, shell/PhoneScreen.tsx `share`): a roster row's figure flies into
+     the profile's This season. */
+  [data-ui='clubhouse'] .ch-pscreen[data-ch-sharing] [data-ch-share] {
+    visibility: hidden;
+  }
 }
 /* Back and Forward on the desk (E-8; lib/nav-motion.ts playDeskHistory): the copy of the page left, fading out over the
    page come back to, under the sidebar and the bar. It takes no taps and is gone when its fade ends. */

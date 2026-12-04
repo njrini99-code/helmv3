@@ -41,16 +41,16 @@ import { usePressPrefetch } from '../../shell/use-prefetch-tabs';
 import { InviteByEmail } from './InviteByEmail';
 import { RosterRequests } from './RosterRequests';
 import { useJoinRequests } from './useJoinRequests';
-import { useCopyText } from './useCopyText';
+import { useCopyText, useInviteShare } from './useCopyText';
 import { availabilityCopy, RosterPeek, type AvailabilityControl } from './RosterPeek';
-import { RequestsRow, RequestsSheetCrh, RosterPhoneCrh } from './RosterPhoneCrh';
+import { FirstRunCard, RequestsRow, RequestsSheetCrh, RosterPhoneCrh } from './RosterPhoneCrh';
 import { RosterLeaders } from './RosterLeaders';
 import { RosterTeamCard } from './RosterTeamCard';
 import { RosterLimitLine, useRosterLimit } from './RosterLimit';
 import { useDeepLinkSheet } from '../../shell/use-deep-link-sheet';
 import { useHomeDayRollover } from '../home/use-day-rollover';
 import { Tooltip } from '../../ui/Tooltip';
-import { AVAILABILITY_WORD, availabilityLine, lastFive, rosterFailedParts, rosterStandings, roundsPlayed, sgBarScale, sgBarWidth, teamInSentence, yearKeyOf, type RosterClock, type RosterStanding } from './format';
+import { AVAILABILITY_WORD, availabilityLine, availabilityQuiet, availabilitySince, inShow, isOut, isStaleInjury, lastFive, rosterFailedParts, rosterStandings, roundsPlayed, sgBarScale, sgBarWidth, teamInSentence, yearKeyOf, type RosterClock, type RosterShow as Show, type RosterStanding } from './format';
 import { StatusConfirm, statusCopy } from './RosterStatus';
 import { classNoteFor, type RosterClassLines } from './class-line';
 import { useRosterClassLines } from './useClassLines';
@@ -62,7 +62,7 @@ import { plural } from '../../lib/plural';
 import { Input } from '../../ui/Input';
 
 type Sort = Extract<RosterSort, 'avg' | 'hcp' | 'rounds' | 'name'>;
-type Show = 'active' | 'inactive' | 'all';
+
 type View = 'faces' | 'list';
 const VIEW_KEY = 'ch-roster-view';
 
@@ -79,7 +79,6 @@ function RosterDayRollover({ clock }: { clock: RosterClock }) {
 }
 
 export function Roster({ data }: { data: ChRoster; }) {
-  const copy = useCopyText();
   const toast = useToast();
   const router = useRouter();
   const pushOnce = usePushOnce(router);
@@ -232,6 +231,7 @@ export function Roster({ data }: { data: ChRoster; }) {
   const inactiveCount = players.length - active.length;
   // Injured and away are counted among the active players: availability never changes who is on the active roster.
   const awayCount = active.filter((p) => p.availability === 'away').length;
+  const outCount = active.filter(isOut).length;
   // Pooled per round on the server (A3), never a mean of the players' means.
   const teamAvg = data.teamAvg;
 
@@ -251,7 +251,7 @@ export function Roster({ data }: { data: ChRoster; }) {
 
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    const list = players.filter((p) => (show === 'all' || p.status === show) && p.name.toLowerCase().includes(needle));
+    const list = players.filter((p) => inShow(p, show) && p.name.toLowerCase().includes(needle));
     return sortRoster(list, sortBy);
   }, [players, q, show, sortBy]);
   // Behind the flag the first row by the current sort is selected until the coach picks one (06 7.12).
@@ -495,6 +495,7 @@ export function Roster({ data }: { data: ChRoster; }) {
           hold={hold}
           onRetry={() => router.refresh()}
           limit={limit}
+          pullHold={remove.pending || changeStatus.pending}
         >
           {dialogs}
         </RosterPhoneCrh>
@@ -592,6 +593,11 @@ export function Roster({ data }: { data: ChRoster; }) {
           onRetry={() => router.refresh()}
           covered={covered}
         />
+      ) : players.length === 0 && data.joinCode ? (
+        // ROS-4: a new team's roster leads with its code, how players join, and Share (the phone's card, at a reading width).
+        <div className="ch-rsd-first">
+          <FirstRunCard teamName={teamRef} code={data.joinCode} onEmail={() => setInvite(true)} />
+        </div>
       ) : players.length === 0 ? (
         <EmptyState
           size="page"
@@ -599,18 +605,11 @@ export function Roster({ data }: { data: ChRoster; }) {
           shape="people"
           icon={Users}
           title="No players yet"
-          body="Players fill this list themselves: they join with your team code or invite link, and you can remove anyone here."
+          body="Players fill this list themselves, with your team code or invite link. Invite players shows how."
           action={
             <Button data-ctl="CTL-P003-007" variant="primary" leftIcon={UserPlus} onClick={() => setInvite(true)}>
               Invite players
             </Button>
-          }
-          secondaryAction={
-            data.joinCode ? (
-              <Button data-ctl="CTL-P003-008" leftIcon={Copy} onClick={() => void copy(data.joinCode!, 'Team code')}>
-                Copy team code
-              </Button>
-            ) : undefined
           }
         />
       ) : (
@@ -627,6 +626,8 @@ export function Roster({ data }: { data: ChRoster; }) {
                     onChange={setShow}
                     options={[
                       { value: 'active', label: `Active · ${active.length}` },
+                      // ROS-8: who is injured or away, in one click; they stay in Active too (availability never changes status).
+                      { value: 'out', label: `Out · ${outCount}` },
                       { value: 'inactive', label: `Inactive · ${inactiveCount}` },
                       { value: 'all', label: 'All' },
                     ]}
@@ -666,7 +667,7 @@ export function Roster({ data }: { data: ChRoster; }) {
                 <RosterList
                   sgBasisUnknown={!!data.sgBasisUnknown}
                   rows={rows}
-                  oneStatus={show !== 'all' && !rows.some((p) => p.status === 'active' && p.availability === 'injured')}
+                  oneStatus={availabilityQuiet(rows, show)}
                   standings={standings}
                   sgScale={sgScale}
                   view={view}
@@ -702,6 +703,35 @@ export function Roster({ data }: { data: ChRoster; }) {
       {dialogs}
       {ctx.menu}
     </main>
+  );
+}
+
+const SHOW_NONE: Record<Show, string> = {
+  active: 'No active players.',
+  out: 'No one is out.',
+  inactive: 'No inactive players.',
+  all: 'No players.',
+};
+
+/** ROS-8: one row's availability on the desk: a dash, Injured (amber) or Away (plain) with since when, or Inactive. */
+function AvailabilityCell({ p, clock }: { p: ChRosterPlayer; clock?: RosterClock }) {
+  const [now] = useState(() => new Date());
+  if (p.status !== 'active') return <span className="ch-rsx-chip is-plain">Inactive</span>;
+  if (!isOut(p)) {
+    return (
+      <span className="ch-rs-availc is-none">
+        <span aria-hidden="true">—</span>
+        <span className="ch-sr-only">Available</span>
+      </span>
+    );
+  }
+  const since = availabilitySince(p.availabilityUpdated, now, clock?.tz);
+  const stale = isStaleInjury(p, now, clock?.tz);
+  return (
+    <span className="ch-rs-availc">
+      <span className={p.availability === 'injured' ? 'ch-rsx-chip is-amber' : 'ch-rsx-chip is-plain'}>{AVAILABILITY_WORD[p.availability]}</span>
+      {since && <small className={stale ? 'ch-num is-stale' : 'ch-num'}>{since}</small>}
+    </span>
   );
 }
 
@@ -744,7 +774,7 @@ function RosterList({
 }: {
   /** S10: the measured-rounds read failed, so every row's strokes gained basis is unknown. */
   sgBasisUnknown?: boolean;
-  /** Filtered to one status with no exception to show: "Active" on every row says nothing, so the column goes (QA-13). */
+  /** The Availability column would say one thing on every row (all available, or all Inactive), so it goes (QA-13, ROS-8). */
   oneStatus?: boolean;
   clock?: RosterClock;
   mean?: number | null;
@@ -809,13 +839,11 @@ function RosterList({
       ),
     },
     {
+      // ROS-8 (D-58): can they play, apart from whether they are on the team. Available is a quiet dash; Injured is amber and
+      // Away plain, each with since when; an inactive player reads Inactive (their availability isn't read off the roster).
       id: 'status',
-      header: 'Status',
-      cell: (p) => {
-        const injured = p.status === 'active' && p.availability === 'injured';
-        if (injured) return <span className="ch-rsx-chip is-amber">Injured</span>;
-        return <span className="ch-rsx-chip">{p.status === 'active' ? 'Active' : 'Inactive'}</span>;
-      },
+      header: 'Availability',
+      cell: (p) => <AvailabilityCell p={p} clock={clock} />,
     },
     {
       // The lines share one range (B5), and the header says its ends (row 102).
@@ -869,8 +897,8 @@ function RosterList({
           <EmptyState
             kind="filtered"
             code={q.trim() ? 'CH-3302' : 'CH-3303'}
-            title={q.trim() ? `No players match “${q.trim()}”` : show === 'inactive' ? 'No inactive players.' : 'No active players.'}
-            body={show === 'all' ? 'Search matches player names.' : `Only ${show} players are in view.`}
+            title={q.trim() ? `No players match “${q.trim()}”` : SHOW_NONE[show]}
+            body={show === 'all' ? 'Search matches player names.' : show === 'out' ? 'Nobody is marked injured or away.' : `Only ${show} players are in view.`}
             action={<Button data-ctl="CTL-P003-012" onClick={onShowEveryone}>Show everyone</Button>}
           />
         ) : view === 'faces' ? (
@@ -1003,15 +1031,8 @@ function InviteModal({
   onRetry: () => void;
 }) {
   const copy = useCopyText();
-  // Read in an effect so render stays free of window and navigator. The sheet never renders on the server (it starts
-  // closed, and Modal draws its content only while open), so this is tidiness, not a hydration fix.
-  const [origin, setOrigin] = useState<string | null>(null);
-  const [canShare, setCanShare] = useState(false);
-  useEffect(() => {
-    setOrigin(window.location.origin);
-    setCanShare(typeof navigator.share === 'function');
-  }, []);
-  const link = code && origin ? `${origin}/golf/join/${encodeURIComponent(code)}` : null;
+  // The link and the share sheet, shared with the first-run card (ROS-4).
+  const { link, canShare, share } = useInviteShare(teamName, code);
   // A long link opens scrolled to its end, so the team code stays in view. A layout effect, not a callback ref: the ref
   // would run before Modal's own layout effect calls showModal(), while the dialog is still display: none and the field
   // has no scroll width. This effect runs after Modal's (a parent's layout effects follow its children's).
@@ -1020,16 +1041,6 @@ function InviteModal({
     const el = linkField.current;
     if (open && el) el.scrollLeft = el.scrollWidth;
   }, [open, link]);
-  const share = async () => {
-    if (!link) return;
-    try {
-      await navigator.share({ title: `Join ${teamName} on GolfHelm`, text: `Join ${teamName} on GolfHelm with code ${code}.`, url: link });
-    } catch (e) {
-      // Closing the share sheet is not a failure; any other refusal falls back to copying the link.
-      if (e instanceof Error && e.name === 'AbortError') return;
-      void copy(link, 'Invite link');
-    }
-  };
   return (
     <Modal
       open={open}
@@ -1182,10 +1193,9 @@ function FaceFigures({
 const WHO_HINT_ID = 'ch-rs-who-hint';
 
 function RowMeta({ p, line: classLine }: { p: ChRosterPlayer; line?: ReturnType<typeof classNoteFor> }) {
-  const line = availabilityLine(p);
   // F-05: a player marked as not counting toward the roster limit says so first in the line.
   const rest = [p.rosterExempt ? 'Not counted' : null, p.classYear, p.hometown].filter(Boolean).join(' · ');
-  // P-10: a trip or a class leads the line, as the availability word does ("In class until 11:50 AM · Sophomore · Charlotte, NC").
+  // P-10: a trip or a class leads the line. Availability is its own column now (ROS-8, D-58), so it is not repeated here.
   if (classLine) {
     const all = [classLine.text, rest || null].filter(Boolean).join(' · ');
     return (
@@ -1197,15 +1207,5 @@ function RowMeta({ p, line: classLine }: { p: ChRosterPlayer; line?: ReturnType<
       </span>
     );
   }
-  const full = [line, rest || null].filter(Boolean).join(' · ');
-  return (
-    <span className="ch-rs-who__m" title={line ? full : undefined}>
-      {line ? (
-        <>
-          <span className="ch-rs-who__avail">{AVAILABILITY_WORD[p.availability]}</span>
-          {full.slice(AVAILABILITY_WORD[p.availability].length)}
-        </>
-      ) : rest}
-    </span>
-  );
+  return <span className="ch-rs-who__m">{rest}</span>;
 }

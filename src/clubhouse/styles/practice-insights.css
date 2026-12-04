@@ -192,3 +192,30 @@
     outline-offset: -1px;
   }
 }
+
+/* PRAC-3 (owner pick A, 3 Dec 2026): a week over the team's own limit says by how much, in amber (a loss, never red); the rule and
+   its bylaws in one quiet line; a finished week short of its days off marks the count; an assumed limit says so once, with
+   where to set it. */
+.ch-pin .ch-pin-warn {
+  justify-self: start;
+  margin: 0;
+  padding: var(--ch-space-1) var(--ch-space-3);
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-warning-100);
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-600);
+  color: var(--ch-warning-600);
+}
+.ch-pin .ch-pin-short {
+  color: var(--ch-warning-600);
+  font-weight: var(--ch-fw-600);
+}
+.ch-pin-assumed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-1) var(--ch-space-2);
+  margin: 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}

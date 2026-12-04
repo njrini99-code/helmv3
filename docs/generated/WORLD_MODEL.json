@@ -2199,6 +2199,11 @@
         "category": "services"
       },
       {
+        "id": "services:src/lib/golf/message-outbox.ts",
+        "pattern": "src/lib/golf/message-outbox.ts",
+        "category": "services"
+      },
+      {
         "id": "services:src/lib/golf/message-replies.ts",
         "pattern": "src/lib/golf/message-replies.ts",
         "category": "services"
@@ -2231,6 +2236,11 @@
       {
         "id": "services:src/lib/golf/round-session/**",
         "pattern": "src/lib/golf/round-session/**",
+        "category": "services"
+      },
+      {
+        "id": "services:src/lib/golf/unread-message-count.ts",
+        "pattern": "src/lib/golf/unread-message-count.ts",
         "category": "services"
       },
       {
@@ -28314,11 +28324,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/actions/messages.ts",
-          "anchor": "src/lib/golf/unread-message-count"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/announcements.ts",
           "anchor": "src/lib/golf/resolve-team-server"
         },
@@ -28334,11 +28339,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/coach-notifications.ts",
-          "anchor": "src/lib/golf/unread-message-count"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/communication.ts",
           "anchor": "src/lib/golf/resolve-team"
         },
@@ -28346,11 +28346,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/messages.ts",
           "anchor": "src/lib/golf/with-golf-action"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/player-notifications.ts",
-          "anchor": "src/lib/golf/unread-message-count"
         }
       ]
     },
@@ -28515,6 +28510,18 @@
     },
     {
       "source": "team_communications",
+      "target": "services:src/lib/golf/message-outbox.ts",
+      "kind": "feature_service",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "memory/registry.yml",
+          "pattern": "src/lib/golf/message-outbox.ts"
+        }
+      ]
+    },
+    {
+      "source": "team_communications",
       "target": "services:src/lib/golf/message-replies.ts",
       "kind": "feature_service",
       "evidence": [
@@ -28522,6 +28529,18 @@
           "kind": "registry_glob",
           "path": "memory/registry.yml",
           "pattern": "src/lib/golf/message-replies.ts"
+        }
+      ]
+    },
+    {
+      "source": "team_communications",
+      "target": "services:src/lib/golf/unread-message-count.ts",
+      "kind": "feature_service",
+      "evidence": [
+        {
+          "kind": "registry_glob",
+          "path": "memory/registry.yml",
+          "pattern": "src/lib/golf/unread-message-count.ts"
         }
       ]
     },

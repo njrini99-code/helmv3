@@ -6,5 +6,5 @@ const WEEKDAY = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'lo
 export function nudgeDraft(e: ChHomeEvent, today: string | null): string {
   const day = e.date === today ? 'today' : WEEKDAY.format(new Date(`${e.date}T12:00:00Z`));
   const at = e.allDay ? day : `${day} at ${e.startLabel}`;
-  return `Can you let me know if you’re coming to ${e.title} (${at})? You can reply on the event in Calendar.`;
+  return `Can you let me know if you’re coming to ${e.title} (${at})? You can accept it on the event in Calendar.`;
 }

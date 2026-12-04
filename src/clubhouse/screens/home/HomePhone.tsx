@@ -12,6 +12,7 @@ import { Modal } from '../../ui/Modal';
 import { PageRefreshNotice, RefreshNotice } from '../../ui/RefreshNotice';
 import { coachHelmPlayerHref, type ChPlayerPeek } from '../../ui/PlayerPeek';
 import { SectionBoundary } from '../../ui/SectionBoundary';
+import { Swap } from '../../ui/Swap';
 import { WeekStrip as DayStrip } from '../../ui/WeekStrip';
 import { formatSigned, changeInk, formatToPar } from '../../lib/format';
 import { NoData } from '../../ui/NoData';
@@ -33,12 +34,15 @@ import { leaderPeek } from './Leaderboard';
 import { MineBadge } from './CoachAsks';
 import { SinceYouLooked } from './DayCard';
 import { Countdown } from './Countdown';
-import { countdownTo } from './event-links';
+import { countdownTo, eventEnd, liveNext } from './event-links';
+import { useHomeNextEnded } from './use-day-rollover';
+import { upNextUnaccepted } from './UpNextUnaccepted';
 import { HomeActions } from './HomeActions';
 import { CoachLatest } from './CoachLatest';
 import { TeamScoring, TeamScoringFailed } from './TeamScoring';
 import { TeamGame } from './TeamGame';
 import { UpNext } from './UpNext';
+import { Brief } from './Brief';
 
 export { CALENDAR, eventHref, whenLabel } from './event-links';
 export { UpNext } from './UpNext';
@@ -47,7 +51,7 @@ import { plural } from '../../lib/plural';
 import { ClassHomeLine } from './ClassHomeLine';
 import { NextBeyond } from './NextBeyond';
 import { NewEventLink } from './NewEventLink';
-import { noCardNote } from './latest-round-model';
+import { moreThisWeek, noCardNote } from './latest-round-model';
 import { Abbr } from '../../ui/Abbr';
 const newEventHref = (type?: ChHomeEvent['type']) => `${CALENDAR}?new=1${type ? `&type=${type}` : ''}`;
 
@@ -70,9 +74,17 @@ export function HomePhone({ data, now: frozen, live }: { data: ChCoachHome; now?
   // Two or more failed reads are told once under the greeting, with one Try again; each part keeps its title (CH-1209).
   const failed = [...coachFailedParts(data, true), ...phoneFailedParts({ afterError: phone.afterError, changesError: data.changesError })];
   const covered = failed.length > 1;
-  const until = phone.next ? countdownTo(phone.next) : null;
+  // HOME-3: once the event in Up next ends, the card moves on to the next timed one today; with none, the page asks once.
+  const { e: next, ask } = liveNext(phone.next, phone.today, now);
+  useHomeNextEnded(ask ? (next?.id ?? null) : null, frozen !== undefined);
+  const until = next ? countdownTo(next) : null;
+  // HOME-2: where the replies stand, and the Nudge, while the event takes a reply and someone hasn't given one.
+  const unaccepted = next ? upNextUnaccepted(next, data.clock?.day ?? data.week.days.find((d) => d.isToday)?.date ?? null) : null;
   // A malformed read is CoachLatest's to contain (CH-2206); what changed since you looked reads no rounds from it.
   const rounds = (data.latestRounds.error ? null : data.latestRounds.rounds) ?? [];
+  // HOME-8: the week's rounds past the ones Latest rounds pages through, on This week's own count (HOME-P-14).
+  const days = data.week.error ? [] : data.week.days;
+  const moreRounds = moreThisWeek(phone.form?.roundsThisWeek, rounds, days.length ? { from: days[0]!.date, to: days[days.length - 1]!.date } : null);
   // Team scoring and the team's game end the page, well below its first screen: a switch to Home draws them a frame after
   // that frame is on screen (F-23, verify after merge 2026-11-19). Hydration and a return by Back draw them at once.
   const below = useArrivalPainted();
@@ -83,16 +95,20 @@ export function HomePhone({ data, now: frozen, live }: { data: ChCoachHome; now?
         <span className="ch-hm-hero__date">{data.todayLabel}</span>
         <h1>{data.greeting}</h1>
         {/* Who needs a look and what's next, from the rounds: a count, not AI output, so no glyph (HOME-P-02). */}
-        {data.subline && <p className="ch-hm-hero__brief">{data.subline}</p>}
+        {/* HOME-7: each player it names opens their peek. */}
+        {data.subline && <Brief text={data.subline} parts={data.brief} data={data} className="ch-hm-hero__brief" />}
         <PageRefreshNotice parts={failed} />
         <SectionBoundary surface="home.upNext" label="Up next" code="CH-2213">
           {data.week.error ? (
             <RefreshNotice code="CH-2201" title="This week’s schedule didn’t load" body="Your events are safe. Try again." covered={covered} />
-          ) : phone.next ? (
-            <UpNext e={phone.next} now={now} kicker="Up next">
-              {/* A trip counts down to when it leaves (F-0001); an all-day event has no time to count to. */}
-              {until && <Countdown to={until} frozen={frozen} lead={phone.next.trip ? 'Leaves in' : undefined} />}
-            </UpNext>
+          ) : next ? (
+            // Keyed by the event, so a card that moves on (HOME-3) starts fresh, and the swap crossfades (ui/Swap).
+            <Swap swapKey={next.id}>
+              <UpNext key={next.id} e={next} now={now} kicker="Up next" unaccepted={unaccepted}>
+                {/* A trip counts down to when it leaves (F-0001); an all-day event has no time to count to. */}
+                {until && <Countdown to={until} frozen={frozen} lead={next.trip ? 'Leaves in' : undefined} />}
+              </UpNext>
+            </Swap>
           ) : phone.afterError ? (
             // Nothing left this week, and the trips or the later events didn't load: what's next is unknown (CH-2223).
             <RefreshNotice code="CH-2223" title="Up next didn’t load" body="Your events are safe. Try again." covered={covered} />
@@ -143,7 +159,7 @@ export function HomePhone({ data, now: frozen, live }: { data: ChCoachHome; now?
           </SectionBoundary>
         )}
         <SectionBoundary surface="home.latestRound" label="Latest rounds" code="CH-2206">
-          <CoachLatest data={data.latestRounds} covered={covered} years={data.yearById} />
+          <CoachLatest data={data.latestRounds} covered={covered} years={data.yearById} moreRounds={moreRounds} />
         </SectionBoundary>
         {!below ? null : phone.form ? (
           <SectionBoundary surface="home.form" label="Team scoring" code="CH-2212">
@@ -233,7 +249,8 @@ export function Today({ list, now, failed, quiet, canPlan = true, inline = false
   if (failed) return null;
   const t = now?.getTime();
   const rows = list.map((e) => {
-    const end = e.endIso ? Date.parse(e.endIso) : Date.parse(e.startIso);
+    // One rule for "over" with Up next (HOME-3): the saved end, or an hour from the start when none is saved.
+    const end = eventEnd(e);
     return { e, past: !e.allDay && t != null && end <= t, live: !e.allDay && t != null && Date.parse(e.startIso) <= t && end > t };
   });
   const next = (inline || card) && t != null && !rows.some((r) => r.live) ? rows.find((r) => !r.past && !r.e.allDay)?.e.id : undefined;
@@ -513,7 +530,7 @@ function RoundSheet({ round, holesError, onClose }: { round: ChLatestRound | nul
             <CrhScorecard holes={round.holes} />
           ) : (
             <p className="ch-hm-muted" data-ch-code="CH-2303">
-              {noCardNote(round)}
+              {noCardNote(round, recap ? 'Open the round recap' : null)}
             </p>
           )}
         </div>

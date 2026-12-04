@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { areHapticsEnabled } from './haptics-pref';
+import { KEYBOARD_DONE_BAR_ATTR } from './keyboard-done-bar';
 // NOTE: `@capacitor/keyboard` is intentionally NOT statically imported.
 // Importing it on web triggers Capacitor's plugin-proxy registration and
 // surfaces "Keyboard plugin is not implemented on web" as an unhandled
@@ -21,13 +22,21 @@ export function isNativeApp(): boolean {
 }
 
 /**
- * Does this element bring up iOS's number/decimal pad? Those pads have no
- * return or Done key, so with the accessory bar hidden the only way to put the
- * keyboard away is tapping elsewhere — and in round entry the pad covers the
- * sticky "Next shot" bar (round-entry audit, P1: ~50 extra taps a round).
+ * Does this element want the accessory bar (with its Done key)? iOS's
+ * number/decimal pad does: those pads have no return or Done key, so with the
+ * accessory bar hidden the only way to put the keyboard away is tapping
+ * elsewhere — and in round entry the pad covers the sticky "Next shot" bar
+ * (round-entry audit, P1: ~50 extra taps a round). So does an editable
+ * textarea that opts in (`KEYBOARD_DONE_BAR_ATTR`): its Return adds a line,
+ * so its keyboard has no key that puts it away either.
  */
 export function wantsKeyboardAccessoryBar(el: Element | null | undefined): boolean {
-  if (!el || el.tagName !== 'INPUT') return false;
+  if (!el) return false;
+  if (el.tagName === 'TEXTAREA') {
+    const area = el as HTMLTextAreaElement;
+    return area.hasAttribute(KEYBOARD_DONE_BAR_ATTR) && !area.readOnly && !area.disabled;
+  }
+  if (el.tagName !== 'INPUT') return false;
   const input = el as HTMLInputElement;
   if (input.readOnly || input.disabled) return false;
   const mode = (input.getAttribute('inputmode') || '').toLowerCase();
@@ -47,7 +56,7 @@ let accessoryRecheck: (() => void) | null = null;
 
 /**
  * Keep the accessory bar (with its Done key) hidden everywhere EXCEPT while a
- * numeric/decimal input has focus, or while a surface pins it
+ * numeric/decimal input or an opted-in notes box has focus, or while a surface pins it
  * (`pinKeyboardAccessoryBar`). Text inputs keep the clean bar-less keyboard;
  * number pads get Done back. Focus moving between two numeric fields keeps the
  * bar up instead of flickering it off and on.

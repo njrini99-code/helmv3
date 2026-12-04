@@ -73,7 +73,10 @@ describe('PlanRun', () => {
     // One clock a row: the next stop starts as this one ends, so Next carries no time of its own unless there is a gap.
     expect(screen.getAllByText('Next').length).toBeGreaterThan(0);
     for (const row of document.querySelectorAll('.ch-prc-run li')) {
-      const clocks = row.textContent?.match(/\d{1,2}:\d{2}/g) ?? [];
+      // What is drawn at the usual sizes: not VoiceOver's sentence, not the largest text sizes' line (PRAC-10).
+      const drawn = row.cloneNode(true) as HTMLElement;
+      for (const el of drawn.querySelectorAll('.ch-sr-only, .ch-prl-line')) el.remove();
+      const clocks = drawn.textContent?.match(/\d{1,2}:\d{2}/g) ?? [];
       expect(new Set(clocks).size).toBe(clocks.length);
     }
     expect(screen.getByText(/^Rotate in \d+ min$/)).toBeTruthy(); // 35 minutes in: the putting rotation
@@ -91,32 +94,32 @@ describe('PlanRun', () => {
   });
   it('saves and republishes in one step, quietly unless the coach says to tell players', async () => {
     render(<PlanRun {...props} start={new Date(now - 35 * MIN)} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Shift the rest 5 min later' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move the rest' }));
     expect(screen.getByRole('switch', { name: 'Tell players', hidden: true })).toHaveProperty('checked', false);
-    fireEvent.click(screen.getByRole('button', { name: 'Move', hidden: true }));
+    fireEvent.click(screen.getByRole('button', { name: /^Move the rest \d+ min later$/, hidden: true }));
     await waitFor(() => expect(publish).toHaveBeenCalledWith({ planId: 'p1', expectedVersion: 4, notify: 'none' }));
     expect(save.mock.calls[0]![0]).toMatchObject({ planId: 'p1', expectedVersion: 3, step: 'blocks' });
   });
   it('leaves the published plan alone when the save fails', async () => {
     save.mockResolvedValue({ success: false, error: 'Someone else changed this plan.' });
     render(<PlanRun {...props} start={new Date(now - 35 * MIN)} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Shift the rest 5 min earlier' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Move', hidden: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move the rest' }));
+    fireEvent.click(screen.getByRole('radio', { name: '\u22125', hidden: true }));
+    fireEvent.click(screen.getByRole('button', { name: /^Move the rest \d+ min earlier$/, hidden: true }));
     await waitFor(() => expect(save).toHaveBeenCalled());
     expect(publish).not.toHaveBeenCalled();
   });
   // Audit 1 Dec 2026, P1: a shift saves and republishes, so with unpublished edits it would send them too. It is held, and says why.
-  it('holds Shift while the plan has unpublished edits, and says why', () => {
+  it('holds Move the rest while the plan has unpublished edits, and says why', () => {
     render(<PlanRun {...props} edited start={new Date(now - 35 * MIN)} />);
-    expect((screen.getByRole('button', { name: 'Shift the rest 5 min earlier' }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('button', { name: 'Shift the rest 5 min later' }) as HTMLButtonElement).disabled).toBe(true);
-    expect(document.querySelector('[data-ch="run-shift-held"]')?.textContent).toBe('Publish or discard your edits to shift the rest of practice.');
+    expect((screen.getByRole('button', { name: 'Move the rest' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(document.querySelector('[data-ch="run-shift-held"]')?.textContent).toBe('Publish or discard your edits to move the rest of practice.');
   });
   it('shifts the stored draft (it keeps Own work lines), and draws the live version', async () => {
     const draft = { ...body, focus: 'the draft' };
     render(<PlanRun {...props} draft={draft} start={new Date(now - 35 * MIN)} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Shift the rest 5 min later' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Move', hidden: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move the rest' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Move the rest \d+ min later$/, hidden: true }));
     await waitFor(() => expect(save).toHaveBeenCalled());
     expect((save.mock.calls[0]![0] as { body: { focus: string } }).body.focus).toBe('the draft');
   });

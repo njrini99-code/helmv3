@@ -95,7 +95,10 @@ export function RosterProfileCrh({
           <dl className="ch-rsx-figs">
             <div>
               <dt>Scoring avg</dt>
-              <dd className="ch-num">{formatFixed(p.avg)}</dd>
+              {/* MO-11: where a roster row's average lands over the push (lib/share-morph.ts). */}
+              <dd className="ch-num" data-ch-share={p.avg == null ? undefined : 'roster-avg'}>
+                {formatFixed(p.avg)}
+              </dd>
             </div>
             <div>
               <dt>Handicap</dt>
@@ -104,7 +107,9 @@ export function RosterProfileCrh({
             </div>
             <div>
               <dt>SG / round</dt>
-              <dd className={'ch-num ' + (sg == null ? 'is-none' : changeTone(sg, false, 1))}>{sg == null ? <NoData /> : formatSigned(sg)}</dd>
+              <dd className={'ch-num ' + (sg == null ? 'is-none' : changeTone(sg, false, 1))} data-ch-share={sg == null ? undefined : 'roster-sg'}>
+                {sg == null ? <NoData /> : formatSigned(sg)}
+              </dd>
               {/* F-0005: inside "This season", the figure says its rounds: the last ten can start before the season. */}
               {sg != null && sgWindowLine(p.sgWindow) && <dd className="ch-rsx-figs__f ch-num">{sgWindowLine(p.sgWindow)}</dd>}
               {/* S10 (owner decision 2 Dec): the measured-rounds read failed, so the figure's basis is unknown. */}
@@ -180,7 +185,7 @@ export function RosterProfileCrh({
       </div>
 
       <div className="ch-rsx-sec is-tight ch-rsx-panel">
-        <AvailabilityPanel key={`avail-${p.id}`} p={p} control={availability} block />
+        <AvailabilityPanel key={`avail-${p.id}`} p={p} control={availability} block tz={clock?.tz} />
       </div>
       <div className="ch-rsx-sec is-tight ch-rsx-panel">
         <CoachNote key={p.id} p={p} locked={notesLocked} onSaved={onNoteSaved} onDirty={onNoteDirty} />

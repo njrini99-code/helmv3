@@ -68,7 +68,7 @@ describe('100101 Team Hub · the strip under the title', () => {
   // head now draws what the team owes as figures, a number over its words, and each still opens its tab.
   it('a coach’s figures say what the team owes, and a figure opens the tab it counts', async () => {
     const { user } = show(PREVIEW_HUB_COACH);
-    expect(stripText()).toEqual(['3 replies due', '1 post unacknowledged', '1 task overdue']);
+    expect(stripText()).toEqual(['3 not accepted', '1 post unacknowledged', '1 task overdue']);
     const figures = screen.getByRole('list', { name: 'Team at a glance' });
     for (const b of figures.querySelectorAll('button')) {
       expect(b.querySelector(':scope > b.ch-num')).not.toBeNull();
@@ -80,9 +80,9 @@ describe('100101 Team Hub · the strip under the title', () => {
     expect(await screen.findByRole('region', { name: 'Task progress' })).toBeTruthy();
   });
 
-  it('a player’s figures are theirs: replies owed, posts to acknowledge, tasks overdue', () => {
+  it('a player’s figures are theirs: events to accept, posts to acknowledge, tasks overdue', () => {
     show(PREVIEW_HUB_PLAYER);
-    expect(stripText()).toEqual(['2 replies due', '1 post to acknowledge', '1 task overdue']);
+    expect(stripText()).toEqual(['2 to accept', '1 post to acknowledge', '1 task overdue']);
   });
 
   it('a read that failed leaves its figure out instead of saying zero', () => {
@@ -127,8 +127,8 @@ describe('100101 Team Hub · Home’s widgets', () => {
     expect(within(next).getByRole('button', { name: 'Plan a trip' })).toBeTruthy();
   });
 
-  // GAP-H-04 (15 Nov 2026): the week offered Going / Maybe / Can’t for the same event the queue asks about. The queue owns
-  // the reply; the week says where it stands.
+  // GAP-H-04 (15 Nov 2026): the week offered the answer again for the same event the queue asks about. The queue owns
+  // the Accept (owner, 2026-12-03: accept, not RSVP); the week says where it stands.
   it('the week steps by day with the arrow keys, and an event that takes replies shows the player’s answer, given in the queue', async () => {
     const { user, w } = show(PREVIEW_HUB_PLAYER);
     const week = screen.getByRole('region', { name: 'Next 7 days' });
@@ -141,15 +141,14 @@ describe('100101 Team Hub · Home’s widgets', () => {
     expect(thu.getAttribute('aria-pressed')).toBe('true');
     expect(document.activeElement).toBe(thu);
     expect(within(week).getByText('Fall qualifier · round 1')).toBeTruthy();
-    expect(within(week).queryByRole('radiogroup', { name: 'Your reply for Team dinner' })).toBeNull();
+    expect(within(week).queryByRole('button', { name: 'Accept Team dinner' })).toBeNull();
     const dinnerRow = within(week).getByRole('link', { name: /Team dinner/ }).closest('li')!;
-    expect(dinnerRow.textContent).toContain('Your reply: No reply yet');
+    expect(dinnerRow.textContent).toContain('You: Not accepted yet');
     const queue = screen.getByRole('region', { name: 'Your queue' });
-    const dinner = within(queue).getByRole('radiogroup', { name: 'Your reply for Team dinner' });
-    await user.click(within(dinner).getByRole('radio', { name: 'Going' }));
+    await user.click(within(queue).getByRole('button', { name: 'Accept Team dinner' }));
     expect(w.reply).toHaveBeenCalledWith('r2', 'accepted');
     // The week follows the answer given in the queue.
-    expect(dinnerRow.textContent).toContain('Your reply: Going');
+    expect(dinnerRow.textContent).toContain('You: Accepted');
     // Coming up opens its day.
     await user.click(within(week).getByRole('button', { name: /Recovery nine/ }));
     expect(within(week).getByRole('button', { name: 'Fri 17: 1 event' }).getAttribute('aria-pressed')).toBe('true');

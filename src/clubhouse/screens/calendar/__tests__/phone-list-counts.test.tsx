@@ -72,18 +72,19 @@ const ev = (id: string, over: Partial<ChCalEvent> = {}): ChCalEvent => ({
 });
 
 /**
- * Calendar tab scout (2026-12-03): on the phone, the List had no Reply badge for a player where the Day row has one, and
+ * Calendar tab scout (2026-12-03): on the phone, the List had no Reply badge (Accept since the owner's change, 2026-12-03) for a player where the Day row has one, and
  * the week strip's dots and the day's count counted cancelled events, which the desk's count leaves out.
  */
-describe('Calendar on the phone: the List’s Reply and the counts', () => {
-  it('a player’s List row says Reply when their reply is still owed, as the Day row does', () => {
+describe('Calendar on the phone: the List’s Accept and the counts', () => {
+  it('a player’s List row says Accept while they haven’t accepted, as the Day row does', () => {
     phone.on = true;
     const owed = ev('owed', { title: 'Team dinner', type: 'meeting', rsvpRequired: true, rsvp: { jonah: 'pending' } });
     const answered = ev('answered', { title: 'Film session', type: 'meeting', start: 18, end: 19, rsvpRequired: true, rsvp: { jonah: 'accepted' } });
     mount({ ...PREVIEW_CALENDAR_PLAYER, view: 'agenda', anchor: DAY, events: [owed, answered] });
-    const row = (title: string) => screen.getByText(title).closest('button')!;
-    expect(within(row('Team dinner')).getByText('Reply')).toBeTruthy();
-    expect(within(row('Film session')).queryByText('Reply')).toBeNull();
+    // The List's own rows (CAL-2's To accept above them names the owed event too).
+    const row = (title: string) => screen.getAllByText(title).map((t) => t.closest('button')!).find((b) => b.classList.contains('ch-ag__row'))!;
+    expect(within(row('Team dinner')).getByText('Accept')).toBeTruthy();
+    expect(within(row('Film session')).queryByText('Accept')).toBeNull();
   });
 
   it('a cancelled event is no dot on the strip and is not in the day’s event count', () => {

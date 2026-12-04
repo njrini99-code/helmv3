@@ -138,3 +138,23 @@
   letter-spacing: var(--ch-track-13);
   color: var(--ch-text-secondary);
 }
+
+/* PRAC-5 (owner pick A, 3 Dec 2026): a score kept on this phone with no signal. A champagne dot on the player's chip (attention,
+   not an error), one quiet line under the keys, and a refused send as that player's own error line. */
+.ch-prc-score__kept {
+  display: inline-block;
+  inline-size: 7px;
+  block-size: 7px;
+  margin-inline-end: var(--ch-space-1_5);
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-champagne-500);
+  vertical-align: middle;
+}
+.ch-prc-score__keptline {
+  margin: 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-champagne-ink);
+}
+.ch-prc-score__error {
+  color: var(--ch-danger-600);
+}

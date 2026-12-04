@@ -25,7 +25,8 @@ describe('the latest round’s pager stays in range', () => {
 
 describe('the no-card line (CH-2303)', () => {
   it('says how many holes were recorded when some were, and "weren’t recorded" only when none were', () => {
-    expect(noCardNote({ holesRecorded: 9 })).toBe('Posted as a total. Hole-by-hole scores were recorded for 9 of 18 holes.');
+    // HOME-11 (owner pick B) rewords #2759's line: "9 of 18 holes recorded." (home-11-partial-card.test.ts covers the rest).
+    expect(noCardNote({ holesRecorded: 9 })).toBe('9 of 18 holes recorded.');
     expect(noCardNote({})).toBe('Posted as a total. Hole-by-hole scores weren’t recorded for this round.');
   });
 });

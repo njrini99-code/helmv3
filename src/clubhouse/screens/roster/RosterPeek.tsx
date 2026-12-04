@@ -20,7 +20,7 @@ import { useChReducedMotion } from '../../lib/reduced-motion';
 import { changeTone, formatFixed, formatHcp, formatSigned, NO_DATA } from '../../lib/format';
 import { sgWindowLine } from '../../lib/sg-window-line';
 import { rebuiltHref } from '../../shell/nav';
-import { AVAILABILITY_WORD, relativeAgo, roundsPlayed, yearKeyOf, yearLineOf, type RosterClock } from './format';
+import { AVAILABILITY_WORD, daysSince, isStaleInjury, relativeAgo, roundsPlayed, yearKeyOf, yearLineOf, type RosterClock } from './format';
 import { usePressPrefetch } from '../../shell/use-prefetch-tabs';
 import { plural } from '../../lib/plural';
 import { ClassStatusLine } from '../../ui/ClassStatusLine';
@@ -98,6 +98,7 @@ const PEEK_LINE_FLOOR = 3;
 
 function PeekBody({
   p,
+  availability,
   classLine,
   clock,
   sgBasisUnknown = false,
@@ -120,6 +121,7 @@ function PeekBody({
     [SG_FIGURE, p.sgPerRound == null ? NO_DATA : formatSigned(p.sgPerRound), p.sgPerRound == null ? null : sgWindowLine(p.sgWindow)],
     ['Rounds', String(roundsPlayed(p))],
   ];
+  const [peekNow] = useState(() => new Date());
   const messageHref = rebuiltHref(`/golf/dashboard/messages?player=${encodeURIComponent(p.id)}`);
   // The board's Schedule 1:1: Calendar's editor with only this player invited (D-52), as the phone's Plan 1:1.
   const planHref = rebuiltHref(`/golf/dashboard/calendar?new=1&with=${p.id}`);
@@ -160,6 +162,9 @@ function PeekBody({
           </div>
         )}
       </div>
+
+      {/* ROS-6: the desk asks about an old injury here, as the phone profile's Availability does. */}
+      <StaleInjuryAsk p={p} control={availability} now={peekNow} tz={clock?.tz} />
 
       <dl className="ch-rs-peek__figs">
         {figs.map(([l, v, f]) => (
@@ -382,15 +387,18 @@ const AVAILABILITY_OPTIONS: ReadonlyArray<{ value: ChAvailability; label: string
  * teammates can read every column of their team's rows, so a reason has nowhere coach-only to live yet
  * (docs/clubhouse/held/data/roster-availability.md).
  */
-export function AvailabilityPanel({ p, control, block = false }: { p: ChRosterPlayer; control: AvailabilityControl; block?: boolean }) {
+export function AvailabilityPanel({ p, control, block = false, tz }: { p: ChRosterPlayer; control: AvailabilityControl; block?: boolean; tz?: string }) {
   const id = `avail-${p.id}`;
   const [now] = useState(() => new Date());
+  // ROS-6: an injury old enough to ask about trades the "Updated" line for the question (StaleInjuryAsk).
+  const stale = isStaleInjury(p, now, tz);
   return (
     <div className="ch-rs-peek__sec ch-rs-avail">
       <div className="ch-rs-peek__l">
         <b id={`${id}-l`}>Availability</b>
-        {p.availabilityUpdated && <span>Updated {relativeAgo(p.availabilityUpdated, now)}</span>}
+        {p.availabilityUpdated && !stale && <span>Updated {relativeAgo(p.availabilityUpdated, now)}</span>}
       </div>
+      {stale && <StaleInjuryAsk p={p} control={control} now={now} tz={tz} />}
       {/* CH-3405: while a change is in flight the control says so and refuses another for this player. */}
       <div className="ch-rs-avail__seg" aria-busy={control.pending || undefined} data-ch-code={control.pending ? 'CH-3405' : undefined}>
         <Segmented<ChAvailability>
@@ -407,6 +415,30 @@ export function AvailabilityPanel({ p, control, block = false }: { p: ChRosterPl
       </div>
       {control.note && p.availability !== 'available' && <AvailabilityNote key={`avail-note-${p.id}`} p={p} onSaved={control.note.onSaved} />}
       <p className="ch-rs-avail__cap">Shows on your roster only. It never changes their team access; Mark inactive does.</p>
+    </div>
+  );
+}
+
+/**
+ * ROS-6: an injury marked `STALE_INJURY_DAYS` ago or more asks whether it still holds, on the phone profile's Availability
+ * and in the desk's panel. Still injured writes Injured again, which moves its date (the server stamps every write), so the
+ * question goes until three more weeks pass; the other key marks them available. Both are Roster's availability write.
+ */
+export function StaleInjuryAsk({ p, control, now, tz }: { p: ChRosterPlayer; control: AvailabilityControl; now: Date; tz?: string }) {
+  if (!p.availabilityUpdated || !isStaleInjury(p, now, tz)) return null;
+  const id = `stale-${p.id}`;
+  return (
+    <div className="ch-rs-avail__ask" role="group" aria-labelledby={id}>
+      <b id={id}>Is {p.firstName} still injured?</b>
+      <p className="ch-num">Marked injured {daysSince(p.availabilityUpdated, now, tz)} days ago.</p>
+      <div className="ch-rs-avail__keys" aria-busy={control.pending || undefined}>
+        <Button data-ctl="CTL-P003-054" size="sm" busy={control.pending} onClick={() => !control.pending && control.set(p, 'injured')}>
+          Still injured
+        </Button>
+        <Button data-ctl="CTL-P003-055" size="sm" variant="primary" busy={control.pending} onClick={() => !control.pending && control.set(p, 'available')}>
+          {p.firstName}’s available
+        </Button>
+      </div>
     </div>
   );
 }

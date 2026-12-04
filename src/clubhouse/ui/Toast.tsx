@@ -2,7 +2,7 @@
 
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { Tooltip } from './Tooltip';
@@ -21,6 +21,8 @@ interface ToastItem {
   action?: { label: string; run: () => void };
   /** Catalog number (docs/clubhouse/catalog), rendered as data-ch-code. */
   code?: string;
+  /** CB-1: it holds a real Undo window (an action and a clock), so its key shows the time left (ToastRing). */
+  ring?: boolean;
 }
 
 export interface ToastInput {
@@ -135,24 +137,20 @@ const HELD_RESUME_MS = 1500;
  * notice that stays until it is closed (an error). */
 interface ToastClock {
   left: number | null;
+  /** Its whole life, for the countdown's share of it (CB-1). */
+  total: number | null;
   since: number;
   timer: number | undefined;
   /**
    * What is holding it: the card in use (a finger, a pointer, focus, or the page hidden, an app switch or a lock: ToastCard
-   * keeps those reasons and drains its bar with them).
+   * keeps those reasons, and the Undo ring stops and starts with them).
    */
   holds: Set<'card'>;
+  /** Told each time the clock stops or starts again, so the countdown drawn from it stops and starts with it (CB-1). */
+  onChange?: () => void;
 }
 
 type HoldReason = 'press' | 'hover' | 'focus' | 'hidden';
-
-/** Where a draining bar stands now (1 full, 0 empty), read from its animation's progress. */
-function barScale(a: Animation): number {
-  const timing = a.effect?.getComputedTiming?.();
-  const p = typeof timing?.progress === 'number' ? timing.progress : 0;
-  const from = Number(/scaleX\(([\d.]+)\)/.exec(String((a.effect as KeyframeEffect | null)?.getKeyframes?.()[0]?.transform ?? ''))?.[1] ?? 1);
-  return Math.max(0, from * (1 - p));
-}
 
 /** How long a notice with this tone and action stays, null for until it is closed (NP-06). */
 function lifeOf(tone: ToastItem['tone'], action: boolean, holdMs: number | undefined): number | null {
@@ -265,7 +263,7 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
       if (replace != null) keys.set(replace, id);
       const abort = () => dismiss(id);
       const life = lifeOf(tone, !!action, holdMs);
-      const clock: ToastClock = { left: life, since: Date.now(), timer: undefined, holds: new Set() };
+      const clock: ToastClock = { left: life, total: life, since: Date.now(), timer: undefined, holds: new Set() };
       // Raised while the page is hidden (a save that lands as the app goes to the background), its card holds it as it
       // mounts, so it waits to be seen.
       if (life != null) clock.timer = window.setTimeout(() => dismiss(id), life);
@@ -275,7 +273,7 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
         window.clearTimeout(clock.timer);
         signal?.removeEventListener('abort', abort);
       });
-      setToasts((t) => [...t.slice(-2), { id, title, tone, body, action, code }]);
+      setToasts((t) => [...t.slice(-2), { id, title, tone, body, action, code, ring: !!action && life != null }]);
     },
     [dismiss, expire, scoped, lifetimes, clocks, expiries, keys],
   );
@@ -291,6 +289,7 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
       clock.left = Math.max(0, clock.left - (Date.now() - clock.since));
     }
     clock.holds.add(why);
+    clock.onChange?.();
   }, [clocks]);
   const resume = useCallback((id: number, why: 'card') => {
     const clock = clocks.get(id);
@@ -298,6 +297,7 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
     clock.left = Math.max(clock.left, HELD_RESUME_MS);
     clock.since = Date.now();
     clock.timer = window.setTimeout(() => dismiss(id), clock.left);
+    clock.onChange?.();
   }, [clocks, dismiss]);
   const hold = useCallback((id: number) => pause(id, 'card'), [pause]);
   const letGo = useCallback((id: number) => resume(id, 'card'), [resume]);
@@ -417,38 +417,13 @@ function ToastCard({
   // it (audit A-17: an error toast's Retry expired after 8 s for keyboard and VoiceOver users, WCAG 2.2.1).
   // A hidden tab holds it too (motion audit 2026-12-03): an Undo never runs out while nobody can see it.
   const holding = useRef(new Set<HoldReason>());
-  /** L3: the hairline that drains over the time left, for a toast with an action and a clock. */
-  const bar = useRef<HTMLSpanElement>(null);
-  const drain = useRef<Animation | null>(null);
-  const clocked = !!t.action && t.tone !== 'error' && !reduced;
-  /** Drains the bar from where it stands to empty over what the clock has left (the real time, the 1.5 s floor included). */
-  const runBar = () => {
-    const el = bar.current;
-    const clock = clockOf(t.id);
-    if (!clocked || !el?.animate || !clock || clock.left == null) return;
-    const from = drain.current ? barScale(drain.current) : 1;
-    drain.current?.cancel?.();
-    drain.current = el.animate([{ transform: `scaleX(${from})` }, { transform: 'scaleX(0)' }], { duration: clock.left, easing: 'linear', fill: 'forwards' });
-  };
-  useEffect(() => {
-    runBar();
-    return () => drain.current?.cancel?.();
-    // Once, as it arrives: the clock is set before the card mounts.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   const holdFor = (why: HoldReason) => {
-    if (holding.current.size === 0) {
-      onHold(t.id);
-      drain.current?.pause?.();
-    }
+    if (holding.current.size === 0) onHold(t.id);
     holding.current.add(why);
   };
   const releaseFor = (why: HoldReason) => {
     if (!holding.current.delete(why)) return;
-    if (holding.current.size === 0) {
-      onLetGo(t.id);
-      runBar();
-    }
+    if (holding.current.size === 0) onLetGo(t.id);
   };
   useEffect(() => {
     const seen = () => (document.visibilityState === 'hidden' ? holdFor('hidden') : releaseFor('hidden'));
@@ -585,15 +560,85 @@ function ToastCard({
             onAct(t.id);
           }}
         >
+          {t.ring && <ToastRing id={t.id} clockOf={clockOf} reduced={reduced} />}
           {t.action.label}
         </button>
       )}
-      {clocked && <span ref={bar} className="ch-toast__clock" aria-hidden="true" />}
       <Tooltip label="Dismiss notification">
         <button data-ctl="CTL-P000-052" type="button" className="ch-toast__close" aria-label="Dismiss notification" onClick={close}>
           <Icon icon={X} size={14} />
         </button>
       </Tooltip>
     </m.div>
+  );
+}
+
+/** Where a countdown stands `now`: `from` of the ring, emptied toward nothing over `ms` since `at`. */
+export function chCountdownAt(seg: { from: number; at: number; ms: number }, now: number): number {
+  if (seg.ms <= 0) return 0;
+  return Math.max(0, Math.min(seg.from, seg.from * (1 - (now - seg.at) / seg.ms)));
+}
+
+/** The ring's arc as a dash offset on a 100-long path: 0 is full, 100 is empty. */
+function ringOffset(shown: number): string {
+  return String(Math.round((1 - shown) * 1e4) / 100);
+}
+
+/**
+ * CB-1 (owner pick B, 3 Dec 2026): an Undo toast's countdown, a ring before the key's word that empties over the time left,
+ * so the time sits on the key that stops it. It is drawn from the toast's own clock (ToastClock), never a timer of its own:
+ * it stops where it stands whenever the clock stops (a finger, a pointer or focus on the toast, the page hidden), says so
+ * (`data-ch-paused`, drawn brighter), and from a stop empties what is left over the time the clock now has, which a let-go
+ * can lengthen (HELD_RESUME_MS), so it reaches nothing as the toast goes. The arc travels by Web Animations on
+ * `stroke-dashoffset`, linear; with Reduce Motion it steps once a second instead. The key's name stays its word ("Undo")
+ * and the ring is hidden from assistive tech: nothing ticks aloud.
+ */
+function ToastRing({ id, clockOf, reduced }: { id: number; clockOf: (id: number) => ToastClock | undefined; reduced: boolean }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const arc = useRef<SVGCircleElement>(null);
+  useLayoutEffect(() => {
+    const svg = ref.current;
+    const el = arc.current;
+    const clock = clockOf(id);
+    if (!svg || !el || !clock || clock.left == null || !clock.total) return;
+    const total = clock.total;
+    let run: Animation | undefined;
+    // The stretch being emptied now (null while held), and where the ring stood when it last stopped.
+    let seg: { from: number; at: number; ms: number } | null = null;
+    let shown = Math.min(1, clock.left / total);
+    const draw = () => {
+      const now = Date.now();
+      // To a ten-thousandth: finer than a pixel on the ring, and a clean value to hand the animation.
+      if (seg) shown = Math.round(chCountdownAt(seg, now) * 1e4) / 1e4;
+      run?.cancel();
+      run = undefined;
+      const held = clock.holds.size > 0;
+      svg.toggleAttribute('data-ch-paused', held);
+      el.style.strokeDashoffset = ringOffset(shown);
+      if (held || clock.left == null) {
+        seg = null;
+        return;
+      }
+      const ms = Math.max(0, clock.left - (now - clock.since));
+      seg = { from: shown, at: now, ms };
+      if (typeof el.animate !== 'function' || ms <= 0) return;
+      run = el.animate([{ strokeDashoffset: ringOffset(shown) }, { strokeDashoffset: '100' }], {
+        duration: ms,
+        easing: reduced ? `steps(${Math.max(1, Math.ceil(ms / 1000))}, end)` : 'linear',
+        fill: 'forwards',
+      });
+    };
+    clock.onChange = draw;
+    draw();
+    return () => {
+      if (clock.onChange === draw) clock.onChange = undefined;
+      run?.cancel();
+    };
+  }, [id, clockOf, reduced]);
+  return (
+    <svg ref={ref} className="ch-toast__ring" viewBox="0 0 16 16" aria-hidden="true" focusable="false" data-ch-ring="">
+      <circle className="ch-toast__ring-bg" cx="8" cy="8" r="6.5" />
+      <circle ref={arc} className="ch-toast__ring-fg" cx="8" cy="8" r="6.5" pathLength={100} />
+    </svg>
   );
 }

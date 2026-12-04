@@ -1,4 +1,5 @@
 import type { PlanArea, PlanBlock } from '@/lib/coachhelm/v3/practice-plan/model';
+import { DEFAULT_HOURS_SETTINGS } from '../screens/calendar/hours/rules';
 import { addDays, insightWindow, toInsightPractice, type ChInsightPractice, type ChInsightsData, type ChInsightsSg, type ChSgRead } from '../data/practice-insights-shape';
 
 /**
@@ -77,6 +78,12 @@ const SG: Record<2 | 4 | 6, ChInsightsSg> = {
   6: { team: sg({ total: -1.5, tee: 0.2, approach: -1.1, around: -0.3, putting: -0.3 }, { total: 0.2, tee: 0.0, approach: -0.2, around: 0.1, putting: 0.3 }, 27) },
 };
 
-export const PI_DATA: ChInsightsData = { teamName: 'Demo University Golf', zone: ZONE, today: TODAY, practices: PRACTICES, sg: SG };
+/** PRAC-3: a Division I team with its seasons set, so late November reads against the 8 hours outside the playing season. */
+const LIMITS: ChInsightsData['limits'] = {
+  settings: { ...DEFAULT_HOURS_SETTINGS, fall: { from: '2026-09-01', to: '2026-11-08' }, spring: { from: '2027-01-15', to: '2027-05-31' } },
+  from: 'saved',
+  failed: false,
+};
+export const PI_DATA: ChInsightsData = { teamName: 'Demo University Golf', zone: ZONE, today: TODAY, practices: PRACTICES, sg: SG, limits: LIMITS };
 export const PI_EMPTY: ChInsightsData = { ...PI_DATA, practices: [], sg: { 2: { team: { status: 'none' } }, 4: { team: { status: 'none' } }, 6: { team: { status: 'none' } } } };
 export const PI_SG_FAILED: ChInsightsData = { ...PI_DATA, sg: { 2: { team: { status: 'failed' } }, 4: { team: { status: 'failed' } }, 6: { team: { status: 'failed' } } } };

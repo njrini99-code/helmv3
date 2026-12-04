@@ -585,6 +585,7 @@ export function QualifierSelection({ data, writes = LIVE_SELECTION_WRITES }: { d
           qualifierId={data.id}
           numRounds={data.numRounds ?? 1}
           candidates={cands}
+          pars={data.roundPars}
           initial={adjusting || null}
           writes={writes}
           onClose={() => setAdjusting(null)}

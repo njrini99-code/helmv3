@@ -49,4 +49,23 @@ The failed-read notices are the desktop's (CH-6201 to CH-6203, CH-6212). A day w
 
 Selection on a day, a view change and opening an event; the sheet drags shut (the shell's CH-1611). Reduced motion turns the press and reveal off.
 
+## Owner amendments, 2026-12-03 (Calendar design options, D-22)
+
+The owner picked these over the approved board; each is built and tested on `agent/calendar-picks`:
+
+- **What needs you this week (CAL-1).** One line under the month, from the desk Summary's source (`attentionOf`):
+  "1 overlap · 9 not accepted this week" for a coach, "2 events to accept" for a player; a tap opens the
+  Summary's Needs attention list as a sheet. No line when nothing is due; a failed replies read says so (CH-6205).
+- **A player opens on Up next (CAL-2).** With no `?view`, `?date` or `?event`, a player lands on List from today, with
+  the events they still have to accept at its head, under a quiet "To accept" label, with no deadline line. Any address still wins; a coach keeps Day.
+  The page writes `?view` for any other view, so a player's choice survives a reload.
+- **All-day band (CAL-9).** All-day items, and a timed run's whole middle days, sit in a band above the day's times,
+  one 44px row each with "Day 2 of 3"; the timed list starts at the first time.
+
+The same pass adds, without changing the board's layout: Accept leading the sheet (CAL-4), "N not accepted" on a
+coach's rows (CAL-6), Responses grouped Not accepted (with Nudge) then Accepted (CAL-7), the time column's overnight and AM/PM lines (CAL-10), the
+device's own time when it is in another zone (CAL-11), an accept landing on its row (CAL-12) and the on-deck card with
+Take attendance (CAL-5). `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-cal-*.md` has each. The owner then
+replaced the RSVP choice with one Accept across Calendar (`2026-12-03-accept-not-rsvp.md`).
+
 Add to calendar app (NA-5, owner pick 2026-12-03): in Safari on an iPhone, an iPad or a Mac, a link's row leads with Subscribe, which opens the `webcal:` link so Calendar shows its own Subscribe prompt (no haptic: the prompt is the answer); Copy link moves beside New link and keeps its success tick. Elsewhere, and in the app until a native piece hands webcal links to iOS (Capacitor keeps a link on an allowed host, helmsportslabs.com, inside the WebView), Copy link stays the row's action. An event's peek (NA-6) ends with Add to Calendar after Directions: it opens the event as a calendar file, which Safari shows as iOS's event preview with Add. It is offered on the web only, for an event that is not cancelled, not over, not a class, busy time or trip, and when no feed of the person's was read by a calendar app in the last seven days (that calendar already has it). In the app it is hidden until a build ships the native piece (`calendarEventV1`).

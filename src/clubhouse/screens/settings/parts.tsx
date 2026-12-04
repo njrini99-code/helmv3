@@ -201,10 +201,12 @@ export interface SaveBarProps {
 
 /**
  * The inline save bar of an edit card. It is there only while the card has something to save: "Unsaved changes" with
- * Discard and Save changes, then "Saving…" on the busy button, then the key itself turns to a check and "Saved" (W1,
- * motion audit 2026-12-03: Button `done`, a crossfade on the quick beat) and holds the bar for 1.8s before letting it
- * go. The bar keeps one height through all three, so the check arriving moves nothing; it rises with the fields' own
- * beat and sits at the foot of the screen while the card is taller than the view.
+ * Discard and Save changes, then the busy ring on the key (named "Saving…"), then, once the save has landed, the same
+ * key as a check and "Saved" for 1.8s before the bar lets go (CB-3, owner pick 2026-12-03: the confirmation is where
+ * the finger was, Button's GES-17 done state). The key keeps its width and its name through all three; "Saved" is said
+ * once, by the bar's polite status. A save that fails never shows the check: the key goes straight back to Save
+ * changes with the fields as typed (80901). The bar keeps one height throughout, so nothing moves; it rises with the
+ * fields' own beat and sits at the foot of the screen while the card is taller than the view.
  */
 export function SaveBar({ dirty, pending, invalid, onSave, onReset, label = 'Save changes', savedAt }: SaveBarProps) {
   const reduced = useChReducedMotion();
@@ -217,8 +219,8 @@ export function SaveBar({ dirty, pending, invalid, onSave, onReset, label = 'Sav
   }, [savedAt]);
   const open = dirty || pending || flash;
   const editing = dirty || pending;
-  /** The save landed and nothing new is typed: the key holds its done face (it says Saved, so the status line doesn't). */
-  const saved = flash && !editing;
+  // Only a save that landed (savedAt moved) shows the check, and only while nothing new has been typed since.
+  const done = flash && !editing;
   return (
     <AnimatePresence initial={false}>
       {open && (
@@ -243,17 +245,32 @@ export function SaveBar({ dirty, pending, invalid, onSave, onReset, label = 'Sav
                 <i className="ch-set-dot" aria-hidden />
                 Unsaved changes
               </span>
+            ) : done ? (
+              // The key shows the check (CB-3); this is what VoiceOver hears, once.
+              <span className="ch-sr-only">Saved</span>
             ) : null}
           </span>
-          {(editing || saved) && (
+          {(editing || done) && (
             <span className="ch-set-savebar__acts">
-              {onReset && editing && !pending && (
+              {onReset && !pending && !done && (
                 <Button data-ctl="CTL-P008-049" variant="ghost" size="sm" feel="warning" onClick={onReset}>
                   Discard
                 </Button>
               )}
-              <Button data-ctl="CTL-P008-050" variant="primary" size="sm" busy={pending} disabled={!!invalid} done={saved} onClick={() => editing && onSave()}>
-                {pending ? 'Saving…' : label}
+              {/* The label stays the key's face under the ring and the check, so the key never changes width; while the save is
+                  out its name says so. */}
+              <Button
+                data-ctl="CTL-P008-050"
+                variant="primary"
+                size="sm"
+                busy={pending}
+                done={done}
+                announceDone={false}
+                disabled={!!invalid && !done}
+                aria={pending ? { label: 'Saving…' } : undefined}
+                onClick={onSave}
+              >
+                {label}
               </Button>
             </span>
           )}

@@ -164,7 +164,9 @@ one read fails (10614, `EmptyState size="page" tone="danger"`).
 Status: DEFINED
 
 The banner under the top bar (10701), a save over five seconds says so once
-(10702), a save while offline is refused before anything is sent (10703), and
+(10702), a save while offline is refused before anything is sent (10703; the one
+exception is a Messages text, which waits on the device and sends itself when the
+signal returns, P007 70702, owner pick MSG-1 of 3 Dec 2026), and
 Try again while offline says so instead of failing again (10704). Every page
 inherits all four.
 

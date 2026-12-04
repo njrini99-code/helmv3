@@ -1431,6 +1431,40 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--ch-space-2);
 }
+/* KB-1: the to par worked out from the strokes sits in the read-only well with the round's par at its end; typed by
+   hand it gets the ± key the digit pad lacks. The line under the pair says where the par comes from. */
+.ch-qfs-adjust__auto {
+  position: relative;
+  display: block;
+}
+.ch-qfs-adjust__auto .ch-input {
+  padding-inline-end: calc(var(--ch-space-8) * 2);
+}
+.ch-qfs-adjust__side {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--ch-space-3);
+  display: flex;
+  align-items: center;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+  pointer-events: none;
+}
+.ch-qfs-adjust__signed {
+  display: flex;
+  gap: var(--ch-space-2);
+}
+.ch-qfs-adjust__signed .ch-input {
+  flex: 1;
+  min-width: 0;
+}
+.ch-qfs-adjust__how {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ch-space-2);
+  margin-top: calc(var(--ch-space-2) * -1);
+}
 .ch-qfs-adjust__log {
   display: flex;
   flex-direction: column;

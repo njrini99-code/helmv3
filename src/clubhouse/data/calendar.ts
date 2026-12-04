@@ -29,6 +29,7 @@ import {
   type ChCalType,
   type ChCalView,
   type ChRsvp,
+  homeView,
 } from '../screens/calendar/model';
 
 export interface ChCalendarData {
@@ -132,6 +133,11 @@ const TYPES: ReadonlySet<string> = new Set(['practice', 'qualifier', 'tournament
 
 export function parseView(v: string | undefined): ChCalView {
   return v === 'day' || v === 'month' || v === 'agenda' ? v : 'week';
+}
+
+/** The view from the address, or the role's home view when the address names no view, date or event. */
+export function viewFromAddress(role: 'coach' | 'player', q: { view?: string; date?: string; event?: string }): ChCalView {
+  return q.view || q.date || q.event ? parseView(q.view) : homeView(role);
 }
 /** A new event's type from the URL: one a coach can create, else none (the editor's default). */
 export function parseNewType(v: string | undefined): ChCalType | undefined {

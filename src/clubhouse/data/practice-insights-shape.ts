@@ -1,6 +1,7 @@
 import type { DrillRef, PlanArea, PlanBlock } from '@/lib/coachhelm/v3/practice-plan/model';
 import { chCsvName, type ChCsvFile } from '../lib/csv';
 import { formatWith, isoDay } from '../lib/dates';
+import type { ChHoursSettings } from '../screens/calendar/hours/rules';
 
 /**
  * Practice insights and planned hours (RULES.md section E, F1 and F2): the pure half. No React, no reads, so the loader, the
@@ -24,8 +25,6 @@ export const PLAN_AREAS: readonly PlanArea[] = ['putting', 'short_game', 'bunker
 export type InsightBucket = PlanArea | 'unassigned' | 'own' | 'break';
 export type ChInsightWeeks = 2 | 4 | 6;
 export const INSIGHT_WEEKS: readonly ChInsightWeeks[] = [2, 4, 6];
-/** The weekly figure planned hours are read against (the NCAA's 20 countable hours in season). */
-export const HOURS_CAP_MIN = 20 * 60;
 
 export const isPlanArea = (v: unknown): v is PlanArea => typeof v === 'string' && (PLAN_AREAS as readonly string[]).includes(v);
 
@@ -296,6 +295,18 @@ export interface ChInsightsData {
   today: string;
   practices: ChInsightPractice[];
   sg:Record<ChInsightWeeks, ChInsightsSg>;
+  /**
+   * PRAC-3 (owner, 3 Dec 2026): the team's hour limits, the ones Calendar's Practice hours reads (`loadHoursSettings`), so each
+   * week is read against the limit that applies to it (`limitsFor`), never a flat 20 hours. `from` says where they came from;
+   * `failed`, that the saved limits didn't load and the defaults stand in.
+   */
+  limits: ChInsightsLimits;
+}
+
+export interface ChInsightsLimits {
+  settings: ChHoursSettings;
+  from: 'saved' | 'division' | 'default';
+  failed: boolean;
 }
 
 export type ChInsightsLoad = { status: 'ready'; data: ChInsightsData } | { status: 'failed' } | { status: 'unavailable' };

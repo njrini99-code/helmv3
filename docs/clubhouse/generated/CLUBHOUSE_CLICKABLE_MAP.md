@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1881 controls in 408 files; 15 forward their caller's id.
+1918 controls in 415 files; 16 forward their caller's id.
 
 ## P001 Shell
 
@@ -141,7 +141,14 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P002 Home
 
-78 controls.
+86 controls.
+
+### `src/clubhouse/screens/home/Brief.tsx`
+
+- CTL-P002-081 30 `button` "{label}" (button, onClick)
+- CTL-P002-082 77 `Button` "Message" (button, href)
+- CTL-P002-083 82 `Button` "Player stats" (button, href)
+- CTL-P002-084 94 `Button` "CoachHelm" (button, href)
 
 ### `src/clubhouse/screens/home/ClassHomeLine.tsx`
 
@@ -149,22 +156,25 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/CoachAsks.tsx`
 
-- CTL-P002-002 35 `Link` "From your coach {map}" (link, href)
+- CTL-P002-002 65 `Link` "From your coach {map}" (link, href)
+- CTL-P002-085 194 `Link` "See all in Team Hub" (link, href)
+- CTL-P002-086 219 `Button` "Got it" (button, onClick)
+- CTL-P002-087 223 `Button` "Open {title}" (button, href)
 
 ### `src/clubhouse/screens/home/CoachHome.tsx`
 
-- CTL-P002-003 148 `Link` "{title} {sub}" (link, href)
+- CTL-P002-003 151 `Link` "{title} {sub}" (link, href)
 
 ### `src/clubhouse/screens/home/CoachLatest.tsx`
 
-- CTL-P002-004 50 `button` "Previous round" (button, onClick)
-- CTL-P002-005 56 `button` "Next round" (button, onClick)
-- CTL-P002-006 104 `Button` "{Open recap|{firstName}’s stats}" (button, href)
+- CTL-P002-088 74 `button` "{playerName}, {score}{, {fullDay…" (button, onClick)
+- CTL-P002-006 140 `Button` "{Open recap|{firstName}’s stats}" (button, href)
+- CTL-P002-080 151 `Link` "Team stats" (link, href)
 
 ### `src/clubhouse/screens/home/CoachQueue.tsx`
 
-- CTL-P002-007 77 `Link` "{text}" (link, href)
-- CTL-P002-008 115 `Link` "{text}, {VERB}" (link, href)
+- CTL-P002-007 84 `Link` "{{text}, {sub}|undefined}" (link, href)
+- CTL-P002-008 129 `Link` "{text}, {VERB}" (link, href)
 
 ### `src/clubhouse/screens/home/DayCard.tsx`
 
@@ -198,26 +208,26 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/HomePhone.tsx`
 
-- CTL-P002-030 172 `Link` "Up next · {TYPE_LABEL} {title…" (link, onClick, href)
-- CTL-P002-031 213 `NewEventLink` "{TYPE_LABEL}" (link, href) CH-2309
-- CTL-P002-032 248 `Button` "Plan" (button, href) CH-2301
-- CTL-P002-033 259 `Link` "{All day|{replace}} {title} {{location…" (link, href)
-- CTL-P002-034 297 `Link` "Calendar" (link, href)
-- CTL-P002-035 320 `Link` "Calendar" (link, href)
-- CTL-P002-036 378 `Link` "{link}" (link, href)
-- CTL-P002-037 384 `Button` "Try again" (button, onClick)
-- CTL-P002-038 466 `Button` "Message" (button, href)
-- CTL-P002-039 472 `Button` "Round recap" (button, href)
-- CTL-P002-040 477 `Button` "Player stats" (button, href)
+- CTL-P002-030 188 `Link` "Up next · {TYPE_LABEL} {title…" (link, onClick, href)
+- CTL-P002-031 229 `NewEventLink` "{TYPE_LABEL}" (link, href) CH-2309
+- CTL-P002-032 265 `Button` "Plan" (button, href) CH-2301
+- CTL-P002-033 276 `Link` "{All day|{replace}} {title} {{location…" (link, href)
+- CTL-P002-034 314 `Link` "Calendar" (link, href)
+- CTL-P002-035 337 `Link` "Calendar" (link, href)
+- CTL-P002-036 395 `Link` "{link}" (link, href)
+- CTL-P002-037 401 `Button` "Try again" (button, onClick)
+- CTL-P002-038 483 `Button` "Message" (button, href)
+- CTL-P002-039 489 `Button` "Round recap" (button, href)
+- CTL-P002-040 494 `Button` "Player stats" (button, href)
 
 ### `src/clubhouse/screens/home/LatestRound.tsx`
 
-- CTL-P002-041 107 `IconButton` "Previous round" (button, onClick)
-- CTL-P002-042 108 `IconButton` "Next round" (button, onClick)
-- CTL-P002-043 195 `Button` "Open recap" (button, href)
-- CTL-P002-044 200 `Button` "My stats" (button, href)
-- CTL-P002-045 206 `Button` "{firstName}’s stats" (button, href)
-- CTL-P002-046 225 `button` "{playerName} {join} {score} {fo…" (button, onClick)
+- CTL-P002-041 114 `IconButton` "Previous round" (button, onClick)
+- CTL-P002-042 115 `IconButton` "Next round" (button, onClick)
+- CTL-P002-043 205 `Button` "Open recap" (button, href)
+- CTL-P002-044 210 `Button` "My stats" (button, href)
+- CTL-P002-045 216 `Button` "{firstName}’s stats" (button, href)
+- CTL-P002-046 235 `button` "{playerName} {join} {score} {fo…" (button, onClick)
 
 ### `src/clubhouse/screens/home/Leaderboard.tsx`
 
@@ -247,20 +257,20 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/PlayerHome.tsx`
 
-- CTL-P002-058 145 `Button` "Message coach" (button, href)
-- CTL-P002-059 149 `Button` "New round" (button, href)
-- CTL-P002-060 169 `Link` "Up next · {TYPE_LABEL} {t} {title} {jo…" (link, href)
-- CTL-P002-061 229 `Button` "New round" (button, href) CH-2312
-- CTL-P002-062 236 `Button` "Add classes" (button, href) CH-2312
+- CTL-P002-058 146 `Button` "Message coach" (button, href)
+- CTL-P002-059 150 `Button` "New round" (button, href)
+- CTL-P002-060 170 `Link` "Up next · {TYPE_LABEL} {t} {title} {jo…" (link, href)
+- CTL-P002-061 230 `Button` "New round" (button, href) CH-2312
+- CTL-P002-062 237 `Button` "Add classes" (button, href) CH-2312
 
 ### `src/clubhouse/screens/home/PlayerHomePhone.tsx`
 
-- CTL-P002-063 101 `Button` "Message coach" (button, href)
-- CTL-P002-064 105 `Button` "New round" (button, href)
-- CTL-P002-065 176 `Button` "Add classes" (button, href) CH-2312
-- CTL-P002-066 206 `button` "Previous round" (button, onClick)
-- CTL-P002-067 212 `button` "Next round" (button, onClick)
-- CTL-P002-068 262 `Button` "{Open recap|My stats}" (button, href)
+- CTL-P002-063 112 `Button` "Message coach" (button, href)
+- CTL-P002-064 116 `Button` "New round" (button, href)
+- CTL-P002-065 188 `Button` "Add classes" (button, href) CH-2312
+- CTL-P002-066 234 `button` "Previous round" (button, onClick)
+- CTL-P002-067 240 `button` "Next round" (button, onClick)
+- CTL-P002-068 298 `Button` "{Open recap|My stats}" (button, href)
 
 ### `src/clubhouse/screens/home/TeamLegs.tsx`
 
@@ -277,22 +287,26 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/UpNext.tsx`
 
-- CTL-P002-077 52 `Link` "{title}" (link, onClick, href)
-- CTL-P002-073 94 `Link` "{body}{children}" (link, onClick, href)
+- CTL-P002-077 56 `Link` "{title}" (link, onClick, href)
+- CTL-P002-073 100 `Link` "{body}{children}" (link, onClick, href)
 
 ### `src/clubhouse/screens/home/UpNextAccept.tsx`
 
 - CTL-P002-078 70 `button` "Accept {title}" (button, onClick)
 
+### `src/clubhouse/screens/home/UpNextUnaccepted.tsx`
+
+- CTL-P002-079 39 `Link` "{aria}" (link, onClick, href)
+
 ### `src/clubhouse/screens/home/Week.tsx`
 
-- CTL-P002-074 105 `AgendaRow` "(no label)" (href)
-- CTL-P002-075 129 `Link` "{title}" (link, href)
-- CTL-P002-076 146 `Button` "{aria}" (button, href)
+- CTL-P002-074 108 `AgendaRow` "(no label)" (href)
+- CTL-P002-075 132 `Link` "{title}" (link, href)
+- CTL-P002-076 149 `Button` "{aria}" (button, href)
 
 ## P003 Roster
 
-53 controls.
+62 controls.
 
 ### `src/clubhouse/screens/roster/InviteByEmail.tsx`
 
@@ -303,20 +317,19 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P003-003 449 `Button` "{Keep {firstName}|Keep …" (button, onClick) CH-3501
 - CTL-P003-004 452 `Button` "{Removing…|Remove playe…" (button, onClick) CH-3501
-- CTL-P003-005 544 `Button` "Export" (button, onClick)
-- CTL-P003-006 550 `Button` "Invite players" (button, onClick)
-- CTL-P003-007 604 `Button` "Invite players" (button, onClick) CH-3301
-- CTL-P003-008 610 `Button` "Copy team code" (button, onClick) CH-3301
-- CTL-P003-009 653 `Button` "{Sort: }" (button)
-- CTL-P003-010 788 `button` "{name}" (button, onClick)
-- CTL-P003-011 862 `IconButton` "{Actions for }" (button)
-- CTL-P003-012 874 `Button` "Show everyone" (button, onClick)
-- CTL-P003-013 879 `button` "{{Active|Inactive}|{…}} {name} …" (button, onClick)
-- CTL-P003-014 1041 `Button` "Done" (button, onClick)
-- CTL-P003-015 1048 `Button` "Copy" (button, onClick)
-- CTL-P003-016 1067 `Button` "Share" (button, onClick)
-- CTL-P003-017 1071 `Button` "Copy" (button, onClick)
-- CTL-P003-018 1095 `Button` "Open team settings" (button, href) CH-3304
+- CTL-P003-005 545 `Button` "Export" (button, onClick)
+- CTL-P003-006 551 `Button` "Invite players" (button, onClick)
+- CTL-P003-007 610 `Button` "Invite players" (button, onClick) CH-3301
+- CTL-P003-009 654 `Button` "{Sort: }" (button)
+- CTL-P003-010 818 `button` "{name}" (button, onClick)
+- CTL-P003-011 890 `IconButton` "{Actions for }" (button)
+- CTL-P003-012 902 `Button` "Show everyone" (button, onClick)
+- CTL-P003-013 907 `button` "{{Active|Inactive}|{…}} {name} …" (button, onClick)
+- CTL-P003-014 1052 `Button` "Done" (button, onClick)
+- CTL-P003-015 1059 `Button` "Copy" (button, onClick)
+- CTL-P003-016 1078 `Button` "Share" (button, onClick)
+- CTL-P003-017 1082 `Button` "Copy" (button, onClick)
+- CTL-P003-018 1106 `Button` "Open team settings" (button, href) CH-3304
 
 ### `src/clubhouse/screens/roster/RosterLeaders.tsx`
 
@@ -333,32 +346,40 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/roster/RosterPeek.tsx`
 
-- CTL-P003-026 151 `Button` "Message" (button, href)
-- CTL-P003-027 156 `Button` "Schedule 1:1" (button, href)
-- CTL-P003-028 185 `Button` "Open full profile" (button, href)
-- CTL-P003-029 219 `Link` "View insights" (link, href)
+- CTL-P003-026 153 `Button` "Message" (button, href)
+- CTL-P003-027 158 `Button` "Schedule 1:1" (button, href)
+- CTL-P003-028 190 `Button` "Open full profile" (button, href)
+- CTL-P003-029 224 `Link` "View insights" (link, href)
+- CTL-P003-054 435 `Button` "Still injured" (button, onClick)
+- CTL-P003-055 438 `Button` "{firstName}’s available" (button, onClick)
 
 ### `src/clubhouse/screens/roster/RosterPhoneCrh.tsx`
 
-- CTL-P003-030 173 `PhoneIconAction` "Invite players" (onClick)
-- CTL-P003-031 188 `Button` "Try again" (button, onClick) CH-3201
-- CTL-P003-032 196 `Button` "Invite players" (button, onClick) CH-3301
-- CTL-P003-033 200 `Button` "Copy team code" (button, onClick) CH-3301
-- CTL-P003-034 302 `PhoneIconAction` "Player actions" (onClick)
-- CTL-P003-035 363 `Button` "Keep editing" (button, onClick)
-- CTL-P003-036 364 `Button` "Discard" (button, onClick)
-- CTL-P003-037 448 `button` "{label} {{|{|{…}}}|}" (button, onClick) CH-3806
-- CTL-P003-038 498 `button` "{n} join {pluralWord}: {who}" (button, onClick)
-- CTL-P003-039 548 `Button` "{Approving…|Approve all {n}}" (button, onClick)
-- CTL-P003-040 568 `Button` "Decline" (button, onClick)
-- CTL-P003-041 571 `Button` "Approve" (button, onClick)
-- CTL-P003-042 588 `Button` "Copy" (button, onClick)
+- CTL-P003-030 199 `PhoneIconAction` "Invite players" (onClick)
+- CTL-P003-031 216 `Button` "Try again" (button, onClick) CH-3201
+- CTL-P003-032 227 `Button` "Invite players" (button, onClick) CH-3301
+- CTL-P003-034 332 `PhoneIconAction` "Player actions" (onClick)
+- CTL-P003-035 407 `Button` "Keep editing" (button, onClick)
+- CTL-P003-036 408 `Button` "Discard" (button, onClick)
+- CTL-P003-056 495 `button` "Actions for {name}" (button, onClick)
+- CTL-P003-037 565 `button` "{label} {{|{|{…}}}|}" (button, onClick) CH-3806
+- CTL-P003-038 645 `button` "{n} join {pluralWord}: {who}" (button, onClick)
+- CTL-P003-039 695 `Button` "{Approving…|Approve all {n}}" (button, onClick)
+- CTL-P003-040 712 `Button` "Decline" (button, onClick)
+- CTL-P003-041 715 `Button` "Approve" (button, onClick)
+- CTL-P003-042 733 `Button` "Copy" (button, onClick)
+- CTL-P003-057 766 `Button` "Decline {name}" (button, onClick)
+- CTL-P003-058 769 `Button` "Approve {name}" (button, onClick)
+- CTL-P003-059 795 `Button` "Share invite link" (button, onClick) CH-3301
+- CTL-P003-060 799 `Button` "Copy invite link" (button, onClick) CH-3301
+- CTL-P003-061 803 `Button` "Copy code" (button, onClick) CH-3301
+- CTL-P003-062 821 `Button` "Email players instead" (button, onClick) CH-3301
 
 ### `src/clubhouse/screens/roster/RosterProfileCrh.tsx`
 
 - CTL-P003-043 80 `Button` "Message" (button, href)
 - CTL-P003-044 85 `Button` "Plan 1:1" (button, href)
-- CTL-P003-045 145 `Link` "All {roundsAll} rounds this season" (link, href)
+- CTL-P003-045 150 `Link` "All {roundsAll} rounds this season" (link, href)
 
 ### `src/clubhouse/screens/roster/RosterRequests.tsx`
 
@@ -372,12 +393,14 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/roster/TeamRoster.tsx`
 
-- CTL-P003-050 140 `button` "{label}" (button, onClick)
-- CTL-P003-051 218 `Button` "Show everyone" (button, onClick) CH-3302
+- CTL-P003-050 141 `button` "{label}" (button, onClick)
+- CTL-P003-063 210 `Button` "Message {name}" (button, href) CH-3808
+- CTL-P003-051 230 `Button` "Show everyone" (button, onClick) CH-3302
 
 ### `src/clubhouse/screens/roster/TeamRosterPhoneCrh.tsx`
 
-- CTL-P003-052 56 `Button` "Try again" (button, onClick) CH-3210
+- CTL-P003-052 63 `Button` "Try again" (button, onClick) CH-3210
+- CTL-P003-064 125 `Button` "Message {name}" (button, href)
 
 ### `src/clubhouse/ui/DataTable.tsx`
 
@@ -437,8 +460,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/stats/StatsTeamPhone.tsx`
 
-- CTL-P004-025 402 `button` "{label}, {no data|for…" (button, onClick, role=tab)
-- CTL-P004-026 479 `Link` "{name} {rounds} {pluralWord} {|{format…" (link, href)
+- CTL-P004-025 403 `button` "{label}, {no data|for…" (button, onClick, role=tab)
+- CTL-P004-026 491 `Link` "{name} {rounds} {pluralWord} {|{format…" (link, href)
 
 ### `src/clubhouse/screens/stats/StatsTeamPhoneShs.tsx`
 
@@ -548,26 +571,26 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P006 Calendar
 
-161 controls.
+169 controls.
 
 ### `src/clubhouse/screens/calendar/Calendar.tsx`
 
-- CTL-P006-001 403 `IconButton` "Previous month" (button, onClick)
-- CTL-P006-002 404 `IconButton` "Next month" (button, onClick)
-- CTL-P006-003 405 `IconButton` "Close" (button, onClick)
-- CTL-P006-004 415 `button` "{dayNum} {monthName}{, today|}" (button, onClick)
-- CTL-P006-005 477 `button` "{label} {detail} , choose people" (button, onClick)
-- CTL-P006-006 492 `Button` "Clear" (button, onClick)
-- CTL-P006-007 500 `button` "Everyone Whole team schedule" (button, onClick)
-- CTL-P006-008 515 `button` "{name} {year}" (button, onClick)
-- CTL-P006-009 529 `Button` "Done" (button, onClick)
-- CTL-P006-010 1305 `button` "{main}{ {year}|}. Jump to a da…" (button, onClick)
-- CTL-P006-011 1338 `Button` "Today" (button, onClick)
-- CTL-P006-012 1345 `IconButton` "More" (button)
-- CTL-P006-013 1348 `Button` "New event" (button, onClick)
-- CTL-P006-014 1359 `IconButton` "Previous {month|view}" (button, onClick)
-- CTL-P006-015 1360 `IconButton` "Next {month|view}" (button, onClick)
-- CTL-P006-016 1377 `Button` "{heading} · {count}" (button, onClick)
+- CTL-P006-001 405 `IconButton` "Previous month" (button, onClick)
+- CTL-P006-002 406 `IconButton` "Next month" (button, onClick)
+- CTL-P006-003 407 `IconButton` "Close" (button, onClick)
+- CTL-P006-004 417 `button` "{dayNum} {monthName}{, today|}" (button, onClick)
+- CTL-P006-005 479 `button` "{label} {detail} , choose people" (button, onClick)
+- CTL-P006-006 494 `Button` "Clear" (button, onClick)
+- CTL-P006-007 502 `button` "Everyone Whole team schedule" (button, onClick)
+- CTL-P006-008 517 `button` "{name} {year}" (button, onClick)
+- CTL-P006-009 531 `Button` "Done" (button, onClick)
+- CTL-P006-010 1347 `button` "{main}{ {year}|}. Jump to a da…" (button, onClick)
+- CTL-P006-011 1381 `Button` "Today" (button, onClick)
+- CTL-P006-012 1388 `IconButton` "More" (button)
+- CTL-P006-013 1391 `Button` "New event" (button, onClick)
+- CTL-P006-014 1402 `IconButton` "Previous {month|view}" (button, onClick)
+- CTL-P006-015 1403 `IconButton` "Next {month|view}" (button, onClick)
+- CTL-P006-016 1420 `Button` "{heading} · {count}" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/CalendarFirstRun.tsx`
 
@@ -575,17 +598,21 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/calendar/CalendarPhone.tsx`
 
-- CTL-P006-018 112 `PhoneIconAction` "New event" (onClick)
-- CTL-P006-019 114 `PhoneIconAction` "Add to calendar app" (onClick)
-- CTL-P006-020 122 `Button` "Today" (button, onClick)
-- CTL-P006-021 132 `IconButton` "Previous month" (button, onClick)
-- CTL-P006-022 133 `IconButton` "Next month" (button, onClick)
-- CTL-P006-023 150 `IconButton` "More" (button)
-- CTL-P006-024 467 `IconButton` "Previous week" (button, onClick)
-- CTL-P006-025 468 `IconButton` "Next week" (button, onClick)
-- CTL-P006-026 475 `IconButton` "Dismiss" (button, onClick)
-- CTL-P006-027 489 `Button` "New event" (button, onClick) CH-6308
-- CTL-P006-028 523 `button` "{title} {spokenRound}, {all day…" (button, onClick)
+- CTL-P006-018 128 `PhoneIconAction` "New event" (onClick)
+- CTL-P006-019 130 `PhoneIconAction` "Add to calendar app" (onClick)
+- CTL-P006-020 142 `Button` "Today" (button, onClick)
+- CTL-P006-021 152 `IconButton` "Previous month" (button, onClick)
+- CTL-P006-022 153 `IconButton` "Next month" (button, onClick)
+- CTL-P006-023 170 `IconButton` "More" (button)
+- CTL-P006-173 176 `button` "{attention}" (button, onClick)
+- CTL-P006-024 532 `IconButton` "Previous week" (button, onClick)
+- CTL-P006-025 533 `IconButton` "Next week" (button, onClick)
+- CTL-P006-026 540 `IconButton` "Dismiss" (button, onClick)
+- CTL-P006-027 555 `Button` "New event" (button, onClick) CH-6308
+- CTL-P006-174 573 `button` "{title} , {day {n} of {of}|all …" (button, onClick)
+- CTL-P006-028 632 `button` "{title} {spokenRound}, {all day…" (button, onClick)
+- CTL-P006-172 765 `Button` "{Attendance|Take attendance}" (button, onClick)
+- CTL-P006-175 795 `button` "{title} {dowOf} {dayNum} {slice…" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/cancel-round.tsx`
 
@@ -606,13 +633,18 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P006-037 161 `button` "Class: {length} players, {fmtHo…" (button, onClick)
 - CTL-P006-038 218 `button` "{who} {{code}|}{In class|{cours…" (button, onClick)
 
+### `src/clubhouse/screens/calendar/copy-week.tsx`
+
+- CTL-P006-176 90 `Button` "Cancel" (button, onClick)
+- CTL-P006-177 93 `Button` "{Publishing…|{Publish {noun}|Cho…" (button, onClick)
+
 ### `src/clubhouse/screens/calendar/day-timeline.tsx`
 
-- CTL-P006-039 581 `div` "{pill} {{clash}|}" (onPointerDown)
-- CTL-P006-040 595 `span` "Event start grip (ledger)" (onPointerDown)
-- CTL-P006-041 598 `span` "Event end grip (ledger)" (onPointerDown)
-- CTL-P006-042 608 `Button` "Cancel" (button, onClick)
-- CTL-P006-043 611 `Button` "Done" (button, onClick)
+- CTL-P006-039 592 `div` "{pill} {{clash}|}" (onPointerDown)
+- CTL-P006-040 606 `span` "Event start grip (ledger)" (onPointerDown)
+- CTL-P006-041 609 `span` "Event end grip (ledger)" (onPointerDown)
+- CTL-P006-042 619 `Button` "Cancel" (button, onClick)
+- CTL-P006-043 622 `Button` "Done" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/drag-popovers.tsx`
 
@@ -649,30 +681,30 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/calendar/editor.tsx`
 
-- CTL-P006-068 181 `div` "{map}{Event time|}" (onClick, onPointerDown)
-- CTL-P006-069 208 `span` "Event time" (onPointerDown)
-- CTL-P006-070 686 `Button` "Cancel" (button, onClick)
-- CTL-P006-071 689 `Button` "{{{Setting up…|Creating…}|{Savi…" (button, onClick)
-- CTL-P006-072 795 `input` "All day" (type=checkbox)
-- CTL-P006-073 857 `Button` "{Clear|Select all}" (button, onClick)
-- CTL-P006-074 865 `input` "{name}{Busy at this time|{{AVAILAB…" (type=checkbox)
-- CTL-P006-075 891 `input` "Require RSVP" (type=checkbox)
-- CTL-P006-076 972 `button` "Save event (Enter) (ledger)" (button)
-- CTL-P006-077 989 `Button` "Keep editing" (button, onClick) CH-6503
-- CTL-P006-078 992 `Button` "Discard" (button, onClick) CH-6503
-- CTL-P006-079 1043 `Button` "Keep event" (button, onClick) CH-6501
-- CTL-P006-080 1046 `Button` "{Cancelling…|Cancel ev…" (button, onClick) CH-6501
-- CTL-P006-081 1100 `Button` "Keep event" (button, onClick) CH-6506
-- CTL-P006-082 1103 `Button` "{Deleting…|Delete perm…" (button, onClick) CH-6506
-- CTL-P006-083 1258 `Button` "Done" (button, onClick)
-- CTL-P006-160 1279 `Button` "Subscribe" (button, onClick)
-- CTL-P006-084 1283 `Button` "Copy link" (button, onClick)
-- CTL-P006-085 1287 `Button` "Create link" (button, onClick)
-- CTL-P006-086 1300 `Button` "Keep link" (button, onClick)
-- CTL-P006-087 1303 `Button` "{go}" (button, onClick)
-- CTL-P006-161 1312 `Button` "Copy link" (button, onClick)
-- CTL-P006-088 1316 `Button` "New link" (button, onClick)
-- CTL-P006-089 1319 `Button` "Remove" (button, onClick)
+- CTL-P006-068 184 `div` "{map}{Event time|}" (onClick, onPointerDown)
+- CTL-P006-069 211 `span` "Event time" (onPointerDown)
+- CTL-P006-070 740 `Button` "Cancel" (button, onClick)
+- CTL-P006-071 743 `Button` "{{{Setting up…|Creating…}|{Savi…" (button, onClick)
+- CTL-P006-072 888 `input` "All day" (type=checkbox)
+- CTL-P006-073 951 `Button` "{Clear|Select all}" (button, onClick)
+- CTL-P006-074 959 `input` "{name}{Busy at this time|{{AVAILAB…" (type=checkbox)
+- CTL-P006-075 985 `input` "Ask players to accept" (type=checkbox)
+- CTL-P006-076 1039 `button` "Save event (Enter) (ledger)" (button)
+- CTL-P006-077 1056 `Button` "Keep editing" (button, onClick) CH-6503
+- CTL-P006-078 1059 `Button` "Discard" (button, onClick) CH-6503
+- CTL-P006-079 1112 `Button` "Keep event" (button, onClick) CH-6501
+- CTL-P006-080 1115 `Button` "{Cancelling…|Cancel ev…" (button, onClick) CH-6501
+- CTL-P006-081 1169 `Button` "Keep event" (button, onClick) CH-6506
+- CTL-P006-082 1172 `Button` "{Deleting…|Delete perm…" (button, onClick) CH-6506
+- CTL-P006-083 1327 `Button` "Done" (button, onClick)
+- CTL-P006-160 1348 `Button` "Subscribe" (button, onClick)
+- CTL-P006-084 1352 `Button` "Copy link" (button, onClick)
+- CTL-P006-085 1356 `Button` "Create link" (button, onClick)
+- CTL-P006-086 1369 `Button` "Keep link" (button, onClick)
+- CTL-P006-087 1372 `Button` "{go}" (button, onClick)
+- CTL-P006-161 1381 `Button` "Copy link" (button, onClick)
+- CTL-P006-088 1385 `Button` "New link" (button, onClick)
+- CTL-P006-089 1388 `Button` "Remove" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/extras.tsx`
 
@@ -711,35 +743,37 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/calendar/inspector.tsx`
 
-- CTL-P006-116 154 `BackLink` "{label}" (link, onClick)
-- CTL-P006-117 239 `button` "{fmtHour} {title} {{location} ·…" (button, onClick)
-- CTL-P006-118 278 `button` "{title} {Your blocked time|{fir…" (button, onClick)
-- CTL-P006-119 299 `button` "{title} {playerOverlapWith} · {…" (button, onClick)
-- CTL-P006-120 314 `button` "{{plural} pending|{Reply needed…" (button, onClick)
-- CTL-P006-121 485 `Back` "Today" (onClick)
-- CTL-P006-122 520 `Back` "Today" (onClick)
-- CTL-P006-123 543 `IconButton` "More actions" (button)
-- CTL-P006-124 584 `Button` "Build plan" (button, href)
-- CTL-P006-125 588 `Button` "Open plan" (button, href)
-- CTL-P006-126 597 `Button` "Review" (button, onClick)
-- CTL-P006-127 612 `Button` "Message coach" (button, href)
-- CTL-P006-128 690 `Button` "Set up" (button, onClick)
-- CTL-P006-129 697 `Button` "Open in Tournaments" (button, href)
-- CTL-P006-130 701 `Button` "Edit round" (button, onClick)
-- CTL-P006-131 706 `Button` "Attendance" (button, onClick)
-- CTL-P006-132 714 `Button` "Edit event" (button, onClick)
-- CTL-P006-133 718 `Button` "Attendance" (button, onClick)
-- CTL-P006-134 735 `Back` "Today" (onClick)
-- CTL-P006-135 780 `Button` "Compare schedules" (button, onClick)
-- CTL-P006-136 799 `Back` "Today" (onClick)
-- CTL-P006-137 816 `TripLink` "(no label)" (link)
-- CTL-P006-138 896 `Back` "{title}" (onClick)
-- CTL-P006-139 917 `Button` "Mark all present" (button, onClick)
-- CTL-P006-140 950 `Button` "{Saving…|{Save attendance · {le…" (button, onClick)
-- CTL-P006-141 1015 `Back` "Today" (onClick)
-- CTL-P006-142 1029 `Back` "Today" (onClick)
-- CTL-P006-143 1081 `Button` "Review new time" (button, onClick)
-- CTL-P006-144 1084 `Button` "Keep as is" (button, onClick)
+- CTL-P006-116 163 `BackLink` "{label}" (link, onClick)
+- CTL-P006-117 247 `button` "{fmtHour} {title} {{location} ·…" (button, onClick)
+- CTL-P006-118 321 `button` "{title} {Your blocked time|{fir…" (button, onClick)
+- CTL-P006-119 342 `button` "{title} {playerOverlapWith} · {…" (button, onClick)
+- CTL-P006-120 357 `button` "{{length} not accepted|{To acce…" (button, onClick)
+- CTL-P006-171 510 `Button` "{label}" (button, href)
+- CTL-P006-178 573 `Button` "Accept" (button, onClick)
+- CTL-P006-121 595 `Back` "Today" (onClick)
+- CTL-P006-122 637 `Back` "Today" (onClick)
+- CTL-P006-123 660 `IconButton` "More actions" (button)
+- CTL-P006-124 710 `Button` "Build plan" (button, href)
+- CTL-P006-125 714 `Button` "Open plan" (button, href)
+- CTL-P006-126 723 `Button` "Review" (button, onClick)
+- CTL-P006-127 738 `Button` "Message coach" (button, href)
+- CTL-P006-128 785 `Button` "Set up" (button, onClick)
+- CTL-P006-129 792 `Button` "Open in Tournaments" (button, href)
+- CTL-P006-130 796 `Button` "Edit round" (button, onClick)
+- CTL-P006-131 801 `Button` "Attendance" (button, onClick)
+- CTL-P006-132 809 `Button` "Edit event" (button, onClick)
+- CTL-P006-133 813 `Button` "Attendance" (button, onClick)
+- CTL-P006-134 830 `Back` "Today" (onClick)
+- CTL-P006-135 875 `Button` "Compare schedules" (button, onClick)
+- CTL-P006-136 894 `Back` "Today" (onClick)
+- CTL-P006-137 911 `TripLink` "(no label)" (link)
+- CTL-P006-138 1000 `Back` "{title}" (onClick)
+- CTL-P006-139 1021 `Button` "Mark all present" (button, onClick)
+- CTL-P006-140 1054 `Button` "{Saving…|{Save attendance · {l…" (button, onClick)
+- CTL-P006-141 1119 `Back` "Today" (onClick)
+- CTL-P006-142 1133 `Back` "Today" (onClick)
+- CTL-P006-143 1185 `Button` "Review new time" (button, onClick)
+- CTL-P006-144 1188 `Button` "Keep as is" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/live-events.tsx`
 
@@ -758,19 +792,19 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/calendar/views.tsx`
 
-- CTL-P006-151 297 `button` "{words}" (button, onClick, onPointerDown)
-- CTL-P006-152 349 `span` "Event start grip (week) (l…" (onClick, onPointerDown)
-- CTL-P006-153 350 `span` "Event end grip (week) (led…" (onClick, onPointerDown)
-- CTL-P006-154 471 `button` "{dowOf} {dayNum} {monthName}{, …" (button, onClick)
-- CTL-P006-155 622 `button` "{spokenRound}, {…" (button, onClick, onPointerDown)
-- CTL-P006-156 654 `span` "Event first-day grip (mont…" (onClick, onPointerDown)
-- CTL-P006-157 655 `span` "Event last-day grip (month…" (onClick, onPointerDown)
-- CTL-P006-158 802 `Button` "{Hide earlier days|Show {length…" (button, onClick)
-- CTL-P006-159 835 `button` "{startLabel}{{endLabel}|} {{nam…" (button, onClick)
+- CTL-P006-151 298 `button` "{words}" (button, onClick, onPointerDown)
+- CTL-P006-152 350 `span` "Event start grip (week) (l…" (onClick, onPointerDown)
+- CTL-P006-153 351 `span` "Event end grip (week) (led…" (onClick, onPointerDown)
+- CTL-P006-154 476 `button` "{dowOf} {dayNum} {monthName}{, …" (button, onClick)
+- CTL-P006-155 633 `button` "{spokenRound}, {…" (button, onClick, onPointerDown)
+- CTL-P006-156 665 `span` "Event first-day grip (mont…" (onClick, onPointerDown)
+- CTL-P006-157 666 `span` "Event last-day grip (month…" (onClick, onPointerDown)
+- CTL-P006-158 816 `Button` "{Hide earlier days|Show {length…" (button, onClick)
+- CTL-P006-159 853 `button` "{top}{{until|}{end}|} {{name} ·…" (button, onClick)
 
 ## P007 Messages
 
-147 controls.
+151 controls.
 
 ### `src/clubhouse/screens/messages/ComposerPlusV2.tsx`
 
@@ -887,19 +921,24 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P007-066 260 `div` "Message actions backdrop (ledger)" (onClick) CH-7604
 - CTL-P007-067 261 `div` "Held message copy (ledger)" (onPointerDown) CH-7604
 
+### `src/clubhouse/screens/messages/inbox/AckCard.tsx`
+
+- CTL-P007-154 41 `Button` "Acknowledge" (button, onClick)
+- CTL-P007-155 59 `Button` "Open" (button, onClick)
+
 ### `src/clubhouse/screens/messages/inbox/ConvRow.tsx`
 
-- CTL-P007-068 93 `ConvRowButton` "(no label)" (button)
-- CTL-P007-069 106 `ConvRowButton` "(no label)" (button)
-- CTL-P007-070 109 `button` "Actions for {title}" (button, onClick)
+- CTL-P007-068 98 `ConvRowButton` "(no label)" (button)
+- CTL-P007-069 111 `ConvRowButton` "(no label)" (button)
+- CTL-P007-070 114 `button` "Actions for {title}" (button, onClick)
 
 ### `src/clubhouse/screens/messages/inbox/ConvRowButton.tsx`
 
-- CTL-P007-071 91 `button` "{body}" (button)
+- CTL-P007-071 108 `button` "{body}" (button)
 
 ### `src/clubhouse/screens/messages/inbox/PhoneInboxV2.tsx`
 
-- CTL-P007-072 62 `button` "New message" (button, onClick)
+- CTL-P007-072 63 `button` "New message" (button, onClick)
 
 ### `src/clubhouse/screens/messages/inbox/PinTile.tsx`
 
@@ -908,7 +947,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/messages/inbox/Rail.tsx`
 
-- CTL-P007-075 82 `button` "New message" (button, onClick)
+- CTL-P007-075 90 `button` "New message" (button, onClick)
 
 ### `src/clubhouse/screens/messages/message-hits.tsx`
 
@@ -916,8 +955,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/messages/overlays/GlassMenu.tsx`
 
-- CTL-P007-077 176 `div` "Glass menu backdrop (ledger)" (onPointerDown) CH-7603
-- CTL-P007-078 190 `button` "{label}{…" (button, onClick, role=menuitem) CH-7603
+- CTL-P007-077 221 `div` "Glass menu backdrop (ledger)" (onPointerDown) CH-7603
+- CTL-P007-153 225 `button` "{label}" (button, onClick) CH-7603
+- CTL-P007-078 256 `button` "{label}{…" (button, onClick, role=menuitem) CH-7603
 
 ### `src/clubhouse/screens/messages/overlays/HoldKeys.tsx`
 
@@ -968,7 +1008,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P007-109 90 `button` "{name}" (button, onClick) CH-7608
 - CTL-P007-110 129 `button` "Seen by {length}…" (button, onClick, role=menuitem)
-- CTL-P007-111 156 `button` "{faces} {name}" (button, onClick) CH-7608
+- CTL-P007-111 157 `button` "{faces} {name}" (button, onClick) CH-7608
 
 ### `src/clubhouse/screens/messages/thread-v2.tsx`
 
@@ -984,7 +1024,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/messages/thread/Bubble.tsx`
 
-- CTL-P007-118 112 `button` "Message actions" (button, onClick) CH-7804
+- CTL-P007-156 130 `button` "{sendStateLabel}. Options" (button, onClick)
+- CTL-P007-118 135 `button` "Message actions" (button, onClick) CH-7804
 
 ### `src/clubhouse/screens/messages/thread/BubbleHoverBar.tsx`
 
@@ -992,19 +1033,14 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P007-120 47 `button` "Reply" (button, onClick)
 - CTL-P007-121 51 `button` "More actions" (button, onClick)
 
-### `src/clubhouse/screens/messages/thread/BubbleReceipt.tsx`
-
-- CTL-P007-122 51 `button` "Try again" (button, onClick)
-- CTL-P007-123 59 `button` "Discard" (button, onClick)
-
 ### `src/clubhouse/screens/messages/thread/Composer.tsx`
 
-- CTL-P007-124 345 `IconButton` "Cancel edit" (button, onClick)
-- CTL-P007-125 352 `IconButton` "Cancel reply" (button, onClick)
-- CTL-P007-126 357 `button` "Dismiss {name}" (button, onClick)
-- CTL-P007-127 366 `div` "Composer field edge (ledger)" (onClick)
-- CTL-P007-128 424 `Button` "Keep my draft" (button, onClick)
-- CTL-P007-129 427 `Button` "Replace" (button, onClick)
+- CTL-P007-124 346 `IconButton` "Cancel edit" (button, onClick)
+- CTL-P007-125 353 `IconButton` "Cancel reply" (button, onClick)
+- CTL-P007-126 358 `button` "Dismiss {name}" (button, onClick)
+- CTL-P007-127 367 `div` "Composer field edge (ledger)" (onClick)
+- CTL-P007-128 425 `Button` "Keep my draft" (button, onClick)
+- CTL-P007-129 428 `Button` "Replace" (button, onClick)
 
 ### `src/clubhouse/screens/messages/thread/MessageText.tsx`
 
@@ -1020,6 +1056,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P007-136 257 `SheetRow` "Edit" (onClick)
 - CTL-P007-137 260 `SheetRow` "Delete" (onClick)
 
+### `src/clubhouse/screens/messages/thread/SendState.tsx`
+
+- CTL-P007-157 57 `button` "{sendStateLabel}. Options" (button, onClick)
+
 ### `src/clubhouse/screens/messages/thread/Thread.tsx`
 
 - CTL-P007-143 143 `IconButton` "All conversations" (button, onClick)
@@ -1034,10 +1074,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/ui/SwipeRow.tsx`
 
-- CTL-P007-149 132 `PresenceRow` "{children}" (onPointerDown)
-- CTL-P007-150 219 `SwipeButton` "(no label)" (button)
-- CTL-P007-151 220 `SwipeButton` "(no label)" (button)
-- CTL-P007-152 231 `button` "{label}" (button, onClick)
+- CTL-P007-149 155 `PresenceRow` "{children}" (onPointerDown)
+- CTL-P007-150 255 `SwipeButton` "(no label)" (button)
+- CTL-P007-151 256 `SwipeButton` "(no label)" (button)
+- forwards 284 `button` "{label}" (button, onClick)
+- CTL-P007-152 296 `button` "{label}" (button, onClick)
 
 ## P008 Settings
 
@@ -1120,10 +1161,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/settings/parts.tsx`
 
-- CTL-P008-049 251 `Button` "Discard" (button, onClick)
-- CTL-P008-050 255 `Button` "{Saving…|{label}}" (button, onClick)
-- CTL-P008-051 361 `Button` "Keep editing" (button, onClick) CH-8506
-- CTL-P008-052 364 `Button` "Discard and leave" (button, onClick) CH-8506
+- CTL-P008-049 256 `Button` "Discard" (button, onClick)
+- CTL-P008-050 262 `Button` "{label}" (button, onClick)
+- CTL-P008-051 378 `Button` "Keep editing" (button, onClick) CH-8506
+- CTL-P008-052 381 `Button` "Discard and leave" (button, onClick) CH-8506
 
 ### `src/clubhouse/screens/settings/phone/AccountPhone.tsx`
 
@@ -1161,12 +1202,12 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/settings/phone/SettingsPhone.tsx`
 
-- CTL-P008-072 285 `button` "{name} {line}" (button, onClick)
-- CTL-P008-073 303 `NavRow` "{label}" (onClick)
-- CTL-P008-074 309 `ActionRow` "Report a problem" (onClick)
-- CTL-P008-075 310 `LinkRow` "Privacy policy" (href)
-- CTL-P008-076 311 `LinkRow` "Terms of service" (href)
-- CTL-P008-077 317 `button` "{Signing out…|Sign out}" (button, onClick)
+- CTL-P008-072 335 `button` "{name} {line}" (button, onClick)
+- CTL-P008-073 353 `NavRow` "{label}" (onClick)
+- CTL-P008-074 359 `ActionRow` "Report a problem" (onClick)
+- CTL-P008-075 360 `LinkRow` "Privacy policy" (href)
+- CTL-P008-076 361 `LinkRow` "Terms of service" (href)
+- CTL-P008-077 367 `button` "{Signing out…|Sign out}" (button, onClick)
 
 ### `src/clubhouse/screens/settings/phone/StaffPhone.tsx`
 
@@ -1206,7 +1247,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P009 Qualifiers
 
-72 controls.
+74 controls.
 
 ### `src/clubhouse/routes/qualifiers.tsx`
 
@@ -1214,8 +1255,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/qualifiers/AdjustSheet.tsx`
 
-- CTL-P009-067 125 `Button` "Cancel" (button, onClick)
-- CTL-P009-068 128 `Button` "{Saving…|{Save correction|{Put …" (button, onClick)
+- CTL-P009-067 168 `Button` "Cancel" (button, onClick)
+- CTL-P009-068 171 `Button` "{Saving…|{Save correction|{Put …" (button, onClick)
+- CTL-P009-073 232 `Button` "Below par" (button, onClick)
+- CTL-P009-074 253 `Button` "{Change|Work it out from par {r…" (button, onClick)
 
 ### `src/clubhouse/screens/qualifiers/BackToList.tsx`
 
@@ -1293,11 +1336,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P009-050 549 `Button` "{Removing…|Remove}" (button, onClick) CH-09504
 - CTL-P009-071 573 `Button` "Keep it confirmed" (button, onClick) CH-09506
 - CTL-P009-072 576 `Button` "{Reopening…|Reopen squ…" (button, onClick) CH-09506
-- CTL-P009-051 640 `Button` "{Saving…|{Take it back|Give the…" (button, onClick)
-- CTL-P009-052 658 `Button` "Pick {name}" (button, onClick)
-- CTL-P009-053 752 `Button` "Cancel" (button, onClick)
-- CTL-P009-054 755 `Button` "{Saving…|Save pick}" (button, onClick)
-- CTL-P009-055 776 `input` "{rank} {name} {plural}" (type=radio)
+- CTL-P009-051 641 `Button` "{Saving…|{Take it back|Give the…" (button, onClick)
+- CTL-P009-052 659 `Button` "Pick {name}" (button, onClick)
+- CTL-P009-053 753 `Button` "Cancel" (button, onClick)
+- CTL-P009-054 756 `Button` "{Saving…|Save pick}" (button, onClick)
+- CTL-P009-055 777 `input` "{rank} {name} {plural}" (type=radio)
 
 ### `src/clubhouse/screens/qualifiers/QualifiersList.tsx`
 
@@ -1340,25 +1383,25 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/hub/parts.tsx`
 
-- CTL-P010-007 86 `button` "{label}" (button, onClick)
-- CTL-P010-008 111 `Button` "Got it" (button, onClick)
-- CTL-P010-009 172 `button` "{body} , show all" (button, onClick)
-- CTL-P010-010 201 `button` "More for {title}" (button)
-- CTL-P010-011 212 `button` "{reads}" (button, onClick)
-- CTL-P010-012 293 `button` "{attachmentCount}" (button, onClick)
-- CTL-P010-013 320 `button` "Try again" (button, onClick)
-- CTL-P010-014 330 `button` "Open {title}, {type}" (button, onClick)
-- CTL-P010-015 415 `button` "More for {name}" (button)
-- CTL-P010-016 524 `Link` "(no label)" (link, onClick, href)
-- CTL-P010-017 599 `Button` "Assign" (button, onClick)
-- CTL-P010-018 616 `button` "Done ({length})" (button, onClick)
-- CTL-P010-019 687 `PresenceRow` "{{{done}/{done}|—}|} {title}…" (onPointerDown)
-- CTL-P010-020 699 `button` "{title}{, done|}" (button, onClick)
-- CTL-P010-021 722 `button` "More for {title}" (button)
-- CTL-P010-022 782 `button` "{Uploading…|{Tap to add files|D…" (button, onClick)
-- CTL-P010-023 835 `button` "Open {title}, {type}" (button, onClick)
-- CTL-P010-024 853 `button` "More for {title}" (button)
-- CTL-P010-025 873 `button` "Write an announcement for the t…" (button, onClick)
+- CTL-P010-007 84 `Button` "Accept {title}" (button, onClick)
+- CTL-P010-008 105 `Button` "Got it" (button, onClick)
+- CTL-P010-009 166 `button` "{body} , show all" (button, onClick)
+- CTL-P010-010 195 `button` "More for {title}" (button)
+- CTL-P010-011 206 `button` "{reads}" (button, onClick)
+- CTL-P010-012 287 `button` "{attachmentCount}" (button, onClick)
+- CTL-P010-013 314 `button` "Try again" (button, onClick)
+- CTL-P010-014 324 `button` "Open {title}, {type}" (button, onClick)
+- CTL-P010-015 409 `button` "More for {name}" (button)
+- CTL-P010-016 518 `Link` "(no label)" (link, onClick, href)
+- CTL-P010-017 593 `Button` "Assign" (button, onClick)
+- CTL-P010-018 610 `button` "Done ({length})" (button, onClick)
+- CTL-P010-019 681 `PresenceRow` "{{{done}/{done}|—}|} {title}…" (onPointerDown)
+- CTL-P010-020 693 `button` "{title}{, done|}" (button, onClick)
+- CTL-P010-021 716 `button` "More for {title}" (button)
+- CTL-P010-022 776 `button` "{Uploading…|{Tap to add files|D…" (button, onClick)
+- CTL-P010-023 829 `button` "Open {title}, {type}" (button, onClick)
+- CTL-P010-024 847 `button` "More for {title}" (button)
+- CTL-P010-025 867 `button` "Write an announcement for the t…" (button, onClick)
 
 ### `src/clubhouse/screens/hub/sheets.tsx`
 
@@ -1405,19 +1448,19 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P010-060 315 `Button` "Create event" (button, href) CH-10301
 - CTL-P010-061 359 `Link` "{title}{Required|} {{place}|}" (link, href)
 - CTL-P010-062 390 `button` "{weekday} {day} {title} {clk}" (button, onClick)
-- CTL-P010-063 521 `More` "{Announcements|Tasks}" (onClick)
-- CTL-P010-064 586 `button` "{name} {{join}|All square}{, {l…" (button, onClick)
-- CTL-P010-065 614 `button` "{label}{30 d|}" (button, onClick)
-- CTL-P010-066 643 `button` "{name}" (button, onClick)
-- CTL-P010-067 738 `button` "{initials}, {n}" (button, onClick)
-- CTL-P010-068 763 `More` "{Open post|All announcements}" (onClick)
-- CTL-P010-069 785 `More` "All tasks" (onClick)
-- CTL-P010-070 795 `Button` "Assign a task" (button, onClick) CH-10303
-- CTL-P010-071 832 `button` "{title} {Overdue · {due}|{due}}…" (button, onClick)
-- CTL-P010-072 862 `button` "{title}{, done|}" (button, onClick)
-- CTL-P010-073 958 `button` "{Show fewer|Show all {length}}" (button, onClick)
-- CTL-P010-074 981 `More` "All {length}" (onClick)
-- CTL-P010-075 990 `button` "{title} {join} {Opening…|{date}}" (button, onClick)
+- CTL-P010-063 528 `More` "{Announcements|Tasks}" (onClick)
+- CTL-P010-064 593 `button` "{name} {{join}|All square}{, {l…" (button, onClick)
+- CTL-P010-065 621 `button` "{label}{30 d|}" (button, onClick)
+- CTL-P010-066 650 `button` "{name}" (button, onClick)
+- CTL-P010-067 745 `button` "{initials}, {n}" (button, onClick)
+- CTL-P010-068 770 `More` "{Open post|All announcements}" (onClick)
+- CTL-P010-069 792 `More` "All tasks" (onClick)
+- CTL-P010-070 802 `Button` "Assign a task" (button, onClick) CH-10303
+- CTL-P010-071 839 `button` "{title} {Overdue · {due}|{due}}…" (button, onClick)
+- CTL-P010-072 869 `button` "{title}{, done|}" (button, onClick)
+- CTL-P010-073 965 `button` "{Show fewer|Show all {length}}" (button, onClick)
+- CTL-P010-074 988 `More` "All {length}" (onClick)
+- CTL-P010-075 997 `button` "{title} {join} {Opening…|{date}}" (button, onClick)
 
 ## P011 Rounds
 
@@ -2655,10 +2698,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/tournaments/HoleEntry.tsx`
 
-- CTL-P016-035 163 `Button` "Cancel" (button, onClick)
-- CTL-P016-036 166 `Button` "{Saving…|{Fix {plural} to save|…" (button, onClick)
-- CTL-P016-037 212 `Button` "Keep typing" (button, onClick) CH-16581
-- CTL-P016-038 216 `Button` "Leave" (button, onClick) CH-16581
+- CTL-P016-035 200 `Button` "Cancel" (button, onClick)
+- CTL-P016-036 203 `Button` "{Saving…|{Fix {plural} to save|…" (button, onClick)
+- CTL-P016-037 263 `Button` "Keep typing" (button, onClick) CH-16581
+- CTL-P016-038 267 `Button` "Leave" (button, onClick) CH-16581
 
 ### `src/clubhouse/screens/tournaments/HoleGrid.tsx`
 
@@ -2711,26 +2754,26 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/tournaments/LiveRound.tsx`
 
-- CTL-P016-073 142 `Button` "Go live" (button, onClick)
-- CTL-P016-074 147 `Button` "Finish round" (button, onClick)
-- CTL-P016-075 151 `Button` "Resume play" (button, onClick)
-- CTL-P016-076 168 `Button` "Suspend play" (button)
-- CTL-P016-141 175 `Button` "Cancel round" (button, onClick)
-- CTL-P016-142 180 `Button` "Swap player" (button, onClick)
-- CTL-P016-143 185 `Button` "Reopen round" (button, onClick)
-- CTL-P016-077 190 `Button` "Open the event" (button, href)
-- CTL-P016-078 206 `TourCrumb` "{name}" (href)
-- CTL-P016-079 241 `Button` "Open the lineup" (button, href) CH-16370
-- CTL-P016-080 325 `Button` "Keep playing" (button, onClick) CH-16570
-- CTL-P016-081 328 `Button` "Finish round" (button, onClick) CH-16570
-- CTL-P016-082 432 `button` "{body} , {edit score|enter scor…" (button, onClick)
-- CTL-P016-083 446 `Button` "Score {name} by hole" (button, onClick)
-- CTL-P016-084 450 `Button` "{Edit|Enter} score for {name}" (button, onClick)
-- CTL-P016-085 554 `Button` "Clear score" (button, onClick)
-- CTL-P016-086 558 `Button` "Cancel" (button, onClick)
-- CTL-P016-087 561 `Button` "Save score" (button, onClick)
-- CTL-P016-088 576 `Button` "Score hole by hole instead" (button, onClick)
-- CTL-P016-089 623 `button` "Save (Enter) (ledger)" (button)
+- CTL-P016-073 144 `Button` "Go live" (button, onClick)
+- CTL-P016-074 149 `Button` "Finish round" (button, onClick)
+- CTL-P016-075 153 `Button` "Resume play" (button, onClick)
+- CTL-P016-076 170 `Button` "Suspend play" (button)
+- CTL-P016-141 177 `Button` "Cancel round" (button, onClick)
+- CTL-P016-142 182 `Button` "Swap player" (button, onClick)
+- CTL-P016-143 187 `Button` "Reopen round" (button, onClick)
+- CTL-P016-077 192 `Button` "Open the event" (button, href)
+- CTL-P016-078 208 `TourCrumb` "{name}" (href)
+- CTL-P016-079 243 `Button` "Open the lineup" (button, href) CH-16370
+- CTL-P016-080 327 `Button` "Keep playing" (button, onClick) CH-16570
+- CTL-P016-081 330 `Button` "Finish round" (button, onClick) CH-16570
+- CTL-P016-082 434 `button` "{body} , {edit score|enter scor…" (button, onClick)
+- CTL-P016-083 448 `Button` "Score {name} by hole" (button, onClick)
+- CTL-P016-084 452 `Button` "{Edit|Enter} score for {name}" (button, onClick)
+- CTL-P016-085 617 `Button` "Clear score" (button, onClick)
+- CTL-P016-086 621 `Button` "Cancel" (button, onClick)
+- CTL-P016-087 624 `Button` "Save score" (button, onClick)
+- CTL-P016-088 652 `Button` "Score hole by hole instead" (button, onClick)
+- CTL-P016-089 713 `button` "Save (Enter) (ledger)" (button)
 
 ### `src/clubhouse/screens/tournaments/PlayerEvent.tsx`
 
@@ -2839,7 +2882,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P017 Practice
 
-146 controls.
+150 controls.
 
 ### `src/clubhouse/routes/practice.tsx`
 
@@ -2860,10 +2903,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/practice/InsightsPage.tsx`
 
-- CTL-P017-145 72 `Button` "Go to Practice" (button, href)
-- CTL-P017-146 216 `ExportButton` "Export CSV" (button) CH-13204
-- CTL-P017-107 219 `Button` "Go to Practice" (button, href)
-- CTL-P017-108 251 `BackLink` "Practice" (link, href)
+- CTL-P017-145 73 `Button` "Go to Practice" (button, href)
+- CTL-P017-170 235 `Button` "Set your division and season in Ca…" (button, href)
+- CTL-P017-146 241 `ExportButton` "Export CSV" (button) CH-13204
+- CTL-P017-107 244 `Button` "Go to Practice" (button, href)
+- CTL-P017-108 276 `BackLink` "Practice" (link, href)
 
 ### `src/clubhouse/screens/practice/LibraryPages.tsx`
 
@@ -2910,6 +2954,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P017-151 248 `button` "{Done|Change}" (button, onClick) CH-13395
 - CTL-P017-034 322 `button` "{a}" (button, onClick) CH-13395
 
+### `src/clubhouse/screens/practice/OnNowCard.tsx`
+
+- CTL-P017-171 139 `Button` "Open Run" (button, href)
+
 ### `src/clubhouse/screens/practice/PlanAlerts.tsx`
 
 - CTL-P017-140 147 `Button` "Trim the last bl…" (button, onClick) plan-shortened
@@ -2924,38 +2972,38 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/practice/PlanRun.tsx`
 
-- CTL-P017-035 363 `Button` "Shift the rest 5 min earlier" (button, onClick)
-- CTL-P017-036 366 `Button` "Shift the rest 5 min later" (button, onClick)
-- CTL-P017-037 403 `Button` "Cancel" (button, onClick)
-- CTL-P017-038 406 `Button` "Move" (button, onClick)
+- CTL-P017-035 375 `Button` "Move the rest" (button, onClick)
+- CTL-P017-036 383 `Button` "Move the start" (button, onClick)
 
 ### `src/clubhouse/screens/practice/PlayerPracticeHome.tsx`
 
-- CTL-P017-039 91 `Button` "{Open plan · {length} stop…" (button, href) CH-13204
-- CTL-P017-040 107 `Button` "See calendar" (button, href) CH-13397
-- CTL-P017-152 136 `Button` "Show more" (button, onClick)
+- CTL-P017-039 126 `Button` "{Open plan · {length} sto…" (button, href) CH-13204
+- CTL-P017-040 142 `Button` "See calendar" (button, href) CH-13397
+- CTL-P017-152 171 `Button` "Show more" (button, onClick)
 
 ### `src/clubhouse/screens/practice/PracticeHome.tsx`
 
-- CTL-P017-041 84 `Link` "{inner}" (link, href)
-- CTL-P017-042 88 `button` "{inner}" (button, onClick)
-- CTL-P017-043 108 `Link` "{title} {wholeFacts} {{line}|}{Edits n…" (link, href)
-- CTL-P017-044 157 `Button` "Open the calendar" (button, href)
-- CTL-P017-045 163 `PhoneIconAction` "New plan" (onClick)
-- CTL-P017-153 168 `Button` "Insights and hours" (button, href)
-- CTL-P017-046 172 `Button` "Plan format" (button, href)
-- CTL-P017-047 173 `Button` "New plan" (button, onClick)
-- CTL-P017-048 199 `button` "Ask CoachHelm It draft…" (button, onClick) CH-13396
-- CTL-P017-049 208 `Link` "Start from a template Six sta…" (link, href) CH-13396
-- CTL-P017-050 217 `button` "Blank Add blocks yours…" (button, onClick) CH-13396
-- CTL-P017-154 256 `Link` "{more} more {pluralWord} in t…" (link, href) CH-13204
-- CTL-P017-051 268 `Button` "Open plan" (button, href) CH-13204
-- CTL-P017-052 270 `Button` "{Edit|Keep building}" (button, href) CH-13204
-- CTL-P017-053 275 `Button` "Build plan" (button, onClick) CH-13204
-- CTL-P017-054 291 `Button` "New plan" (button, onClick) CH-13396
-- CTL-P017-055 328 `button` "Past plans ({length})" (button, onClick)
-- CTL-P017-056 337 `Button` "Show more" (button, onClick)
-- CTL-P017-057 344 `Link` "Plan format" (link, href)
+- CTL-P017-041 86 `Link` "{inner}" (link, href)
+- CTL-P017-042 90 `button` "{inner}" (button, onClick)
+- CTL-P017-043 138 `Link` "{title} {wholeFacts} {{line}|}{Edits n…" (link, href)
+- CTL-P017-044 188 `Button` "Open the calendar" (button, href)
+- CTL-P017-045 194 `PhoneIconAction` "New plan" (onClick)
+- CTL-P017-153 199 `Button` "Insights and hours" (button, href)
+- CTL-P017-046 203 `Button` "Plan format" (button, href)
+- CTL-P017-047 204 `Button` "New plan" (button, onClick)
+- CTL-P017-048 230 `button` "Ask CoachHelm It draft…" (button, onClick) CH-13396
+- CTL-P017-049 239 `Link` "Start from a template Six sta…" (link, href) CH-13396
+- CTL-P017-050 248 `button` "Blank Add blocks yours…" (button, onClick) CH-13396
+- CTL-P017-154 290 `Link` "{more} more {pluralWord} in t…" (link, href) CH-13204
+- CTL-P017-172 305 `Button` "Review and publish" (button, href) CH-13204
+- CTL-P017-173 310 `Button` "Publish edits" (button, href) CH-13204
+- CTL-P017-053 315 `Button` "Build plan" (button, onClick) CH-13204
+- CTL-P017-051 320 `Button` "Open plan" (button, href) CH-13204
+- CTL-P017-052 325 `Button` "{Edit|Keep building}" (button, href) CH-13204
+- CTL-P017-054 345 `Button` "New plan" (button, onClick) CH-13396
+- CTL-P017-055 382 `button` "Past plans ({length})" (button, onClick)
+- CTL-P017-056 391 `Button` "Show more" (button, onClick)
+- CTL-P017-057 398 `Link` "Plan format" (link, href)
 
 ### `src/clubhouse/screens/practice/PracticeSheet.tsx`
 
@@ -2967,6 +3015,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P017-060 495 `PhoneIconAction` "Print" (onClick)
 - CTL-P017-061 500 `Button` "Print" (button, onClick)
 
+### `src/clubhouse/screens/practice/RunningLate.tsx`
+
+- CTL-P017-037 120 `Button` "Cancel" (button, onClick)
+- CTL-P017-038 123 `Button` "{key}" (button, onClick)
+
 ### `src/clubhouse/screens/practice/ScheduledPublish.tsx`
 
 - CTL-P017-155 61 `Button` "{Change time…|Publish at…}" (button, onClick)
@@ -2976,13 +3029,13 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/practice/ScoreEntry.tsx`
 
-- CTL-P017-159 48 `IconButton` "One less" (button, onClick)
-- CTL-P017-160 51 `IconButton` "One more" (button, onClick)
-- CTL-P017-161 56 `Button` "{label} {+|}{points}" (button, onClick)
-- CTL-P017-162 158 `button` "{chips}{· {scoreText}|}" (button, onClick)
-- CTL-P017-163 168 `Button` "Clear" (button, onClick)
-- CTL-P017-114 172 `Button` "{Update|Save}" (button, onClick)
-- CTL-P017-115 222 `Button` "{Save|Update}" (button, onClick)
+- CTL-P017-159 51 `IconButton` "One less" (button, onClick)
+- CTL-P017-160 54 `IconButton` "One more" (button, onClick)
+- CTL-P017-161 59 `Button` "{label} {+|}{points}" (button, onClick)
+- CTL-P017-162 240 `button` "{chips}{· {scoreText}|{· {score…" (button, onClick)
+- CTL-P017-163 252 `Button` "Clear" (button, onClick)
+- CTL-P017-114 257 `Button` "{Update {whoChip}|Save {whoChip…" (button, onClick)
+- CTL-P017-115 317 `Button` "{Save|Update}" (button, onClick)
 
 ### `src/clubhouse/screens/practice/ScoreFormatField.tsx`
 
@@ -3043,14 +3096,14 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## Shared (no page manifest claims these files)
 
-72 controls.
+74 controls.
 
 ### `src/clubhouse/ui/Button.tsx`
 
-- forwards 147 `Link` "{label}" (link, onClick, href)
-- forwards 153 `button` "{label}" (button, onClick)
-- forwards 244 `Link` "{label}" (link, onClick, href)
-- forwards 255 `button` "{label}" (button, onClick)
+- forwards 157 `Link` "{label}" (link, onClick, href)
+- forwards 163 `button` "{label}" (button, onClick)
+- forwards 256 `Link` "{label}" (link, onClick, href)
+- forwards 267 `button` "{label}" (button, onClick)
 
 ### `src/clubhouse/ui/Checkbox.tsx`
 
@@ -3072,6 +3125,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P000-007 209 `button` "{formatDate}" (button, onClick)
 - CTL-P000-008 231 `button` "Today" (button, onClick)
 - CTL-P000-009 236 `button` "Clear" (button, onClick)
+
+### `src/clubhouse/ui/DraftOffer.tsx`
+
+- CTL-P000-058 37 `Button` "{freshLabel}" (button, onClick)
+- CTL-P000-059 40 `Button` "{useLabel}" (button, onClick)
 
 ### `src/clubhouse/ui/ExportButton.tsx`
 
@@ -3110,10 +3168,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/ui/Modal.tsx`
 
-- CTL-P000-022 112 `dialog` "{retainContent}" (onClick, onPointerDown)
-- CTL-P000-023 137 `div` "Modal drag handle (ledger)" (onPointerDown)
-- CTL-P000-024 144 `header` "{title} {{description}|} {{action…" (onPointerDown)
-- CTL-P000-025 158 `button` "Close" (button, onClick)
+- CTL-P000-022 120 `dialog` "{retainContent}" (onClick, onPointerDown)
+- CTL-P000-023 145 `div` "Modal drag handle (ledger)" (onPointerDown)
+- CTL-P000-024 152 `header` "{title} {{description}|} {{action…" (onPointerDown)
+- CTL-P000-025 166 `button` "Close" (button, onClick)
 
 ### `src/clubhouse/ui/NoTeam.tsx`
 
@@ -3127,10 +3185,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/ui/Peek.tsx`
 
-- CTL-P000-030 374 `Link` "{body}" (link, onClick, href, role=menuitem)
-- CTL-P000-031 378 `button` "{body}" (button, onClick, role=menuitem)
-- CTL-P000-032 518 `dialog` "{label}" (onClick, onPointerDown) CH-1830
-- CTL-P000-057 557 `button` "Close" (button, onClick) CH-1830
+- CTL-P000-030 400 `Link` "{body}" (link, onClick, href, role=menuitem)
+- CTL-P000-031 404 `button` "{body}" (button, onClick, role=menuitem)
+- CTL-P000-032 544 `dialog` "{label}" (onClick, onPointerDown) CH-1830
+- CTL-P000-057 583 `button` "Close" (button, onClick) CH-1830
 
 ### `src/clubhouse/ui/PhoneBar.tsx`
 
@@ -3186,9 +3244,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/ui/Toast.tsx`
 
-- CTL-P000-050 548 `m.div` "{title} {{body}|} {{label}|} Dismi…" (onPointerDown)
-- CTL-P000-051 578 `button` "{label}" (button, onClick)
-- CTL-P000-052 593 `button` "Dismiss notification" (button, onClick)
+- CTL-P000-050 523 `m.div` "{title} {{body}|} {{label}|} Dismi…" (onPointerDown)
+- CTL-P000-051 553 `button` "{label}" (button, onClick)
+- CTL-P000-052 568 `button` "Dismiss notification" (button, onClick)
 
 ### `src/clubhouse/ui/WeekStrip.tsx`
 

@@ -26,7 +26,7 @@ const setVisibility = (v: DocumentVisibilityState) => {
 };
 const flush = () => act(async () => {});
 
-describe('useWakeLock (wave 9, owner decision A)', () => {
+describe('useWakeLock (wave 9, owner decision A; shared with Run, PRAC-4)', () => {
   beforeEach(() => {
     visibility = 'visible';
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility });
@@ -99,5 +99,35 @@ describe('useWakeLock (wave 9, owner decision A)', () => {
     refused.unmount();
     delete (navigator as { wakeLock?: unknown }).wakeLock;
     expect(() => renderHook(() => useWakeLock()).unmount()).not.toThrow();
+  });
+
+  it('says whether the lock is held: false until it lands, false again once the browser lets it go', async () => {
+    const s = sentinel();
+    mock(async () => s);
+    const { result } = renderHook(() => useWakeLock());
+    expect(result.current).toBe(false);
+    await flush();
+    expect(result.current).toBe(true);
+    await act(async () => {
+      await s.release();
+    });
+    expect(result.current).toBe(false);
+  });
+
+  it('PRAC-4: asks only while active, and lets go when it turns off (Run past the live phase)', async () => {
+    const s = sentinel();
+    const api = mock(async () => s);
+    const { result, rerender } = renderHook(({ on }) => useWakeLock(on), { initialProps: { on: false } });
+    await flush();
+    expect(api.request).not.toHaveBeenCalled();
+    expect(result.current).toBe(false);
+    rerender({ on: true });
+    await flush();
+    expect(api.request).toHaveBeenCalledTimes(1);
+    expect(result.current).toBe(true);
+    rerender({ on: false });
+    await flush();
+    expect(s.release).toHaveBeenCalledTimes(1);
+    expect(result.current).toBe(false);
   });
 });

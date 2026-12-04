@@ -188,17 +188,19 @@ describe('GAP-H-20 · a page of the trip pager is said once', () => {
   });
 });
 
-describe('GAP-H-04 · one place to reply, and no stack of filled keys', () => {
-  it('a pending event offers its replies once on Home, in the queue; the week shows the state', async () => {
+describe('GAP-H-04 · one place to accept, and no stack of filled keys', () => {
+  it('a pending event offers Accept once on Home, in the queue; the week shows the state', async () => {
     const { user } = show(PREVIEW_HUB_PLAYER);
     const week = screen.getByRole('region', { name: 'Next 7 days' });
     await user.click(within(week).getByRole('button', { name: /^Thu 16: / }));
-    expect(screen.getAllByRole('radiogroup', { name: 'Your reply for Team dinner' })).toHaveLength(1);
-    expect(within(screen.getByRole('region', { name: 'Your queue' })).getByRole('radiogroup', { name: 'Your reply for Team dinner' })).toBeTruthy();
-    expect(within(week).queryAllByRole('radiogroup')).toHaveLength(0);
+    expect(screen.getAllByRole('button', { name: 'Accept Team dinner' })).toHaveLength(1);
+    expect(within(screen.getByRole('region', { name: 'Your queue' })).getByRole('button', { name: 'Accept Team dinner' })).toBeTruthy();
+    expect(within(week).queryAllByRole('button', { name: /^Accept / })).toHaveLength(0);
+    // Accept is a row's secondary key, as Got it is.
+    expect(screen.getByRole('button', { name: 'Accept Team dinner' }).className).toContain('ch-btn--secondary');
     // An answer given before this visit reads as its state on the week.
     await user.click(within(week).getByRole('button', { name: /^Wed 15: / }));
-    expect(within(week).getByRole('link', { name: /Course prep/ }).closest('li')!.textContent).toContain('Your reply: Going');
+    expect(within(week).getByRole('link', { name: /Course prep/ }).closest('li')!.textContent).toContain('You: Accepted');
   });
 
   it('Got it is a secondary key, so Home holds at most one filled primary', () => {
@@ -209,23 +211,23 @@ describe('GAP-H-04 · one place to reply, and no stack of filled keys', () => {
   });
 });
 
-describe('GAP-H-13 · "replies due" goes to the replies', () => {
+describe('GAP-H-13 · "to accept" goes to what is asked', () => {
   it('on Home it moves focus to the queue', async () => {
     const { user } = show(PREVIEW_HUB_PLAYER);
-    await user.click(within(screen.getByRole('list', { name: 'Team at a glance' })).getByRole('button', { name: '2 replies due' }));
+    await user.click(within(screen.getByRole('list', { name: 'Team at a glance' })).getByRole('button', { name: '2 to accept' }));
     await waitFor(() => expect(document.activeElement?.id).toBe('ch-hw-queue'));
   });
 
   it('from another tab it opens Home and then moves focus to the queue', async () => {
     const { user } = show(PREVIEW_HUB_PLAYER, { tab: 'tasks' });
-    await user.click(within(screen.getByRole('list', { name: 'Team at a glance' })).getByRole('button', { name: '2 replies due' }));
+    await user.click(within(screen.getByRole('list', { name: 'Team at a glance' })).getByRole('button', { name: '2 to accept' }));
     expect(screen.getByRole('tab', { name: 'Home', selected: true })).toBeTruthy();
     await waitFor(() => expect(document.activeElement?.id).toBe('ch-hw-queue'));
   });
 
-  it('a coach’s goes to the week, where the replies are', async () => {
+  it('a coach’s goes to the week, where who has accepted is', async () => {
     const { user } = show(PREVIEW_HUB_COACH);
-    await user.click(within(screen.getByRole('list', { name: 'Team at a glance' })).getByRole('button', { name: '3 replies due' }));
+    await user.click(within(screen.getByRole('list', { name: 'Team at a glance' })).getByRole('button', { name: '3 not accepted' }));
     await waitFor(() => expect(document.activeElement?.id).toBe('ch-hw-week'));
   });
 });

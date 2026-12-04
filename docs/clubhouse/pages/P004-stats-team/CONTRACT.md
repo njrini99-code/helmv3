@@ -245,8 +245,10 @@ Status: DEFINED
 Team stats' own motion is the trend focus (a player pointed at, tabbed to or
 chosen comes forward in green while the others fade back), the leg choice (the
 card's ring, and the re-sorted grid settling in), the trend's measure swap and a
-new window's figures (41601, 41602, 41603, 41604), and the busy dim of a window
-change (40301). Everything else is the shell's: the page crossfade, the press on
+new window's figures (41601, 41602, 41603, 41604), on the phone the Players
+sort, where switching Avg and SG slides only the players who changed place
+(CH-4605, MO-16, owner pick 2026-12-03), and the busy dim of a window change
+(40301). Opening a player pushes their stats as a page of its own (MO-7). Everything else is the shell's: the page crossfade, the press on
 keys, sheets and pushes (11601 to 11613, D-64); there is no first-paint rise.
 
 | Bridge ID | Code | Name | Meaning |
@@ -255,6 +257,7 @@ keys, sheets and pushes (11601 to 11613, D-64); there is no first-paint rise.
 | 41602 | CH-4602 | `CHOOSING_A_LEG` | Choosing a leg |
 | 41603 | CH-4603 | `CHANGING_THE_TRENDS_MEASURE` | Changing the trend's measure |
 | 41604 | CH-4604 | `A_NEW_WINDOWS_FIGURES_ARRIVE` | A new window's figures arrive |
+| 41605 | CH-4605 | `PHONE_SWITCHING_PLAYERS_BETWEEN_AVG_AND_SG` | Phone: switching Players between Avg and SG |
 
 From the shell (P001): 11601 CH-1601, 11602 CH-1602, 11603 CH-1603,
 11604 CH-1604, 11605 CH-1605, 11606 CH-1606, 11607 CH-1607, 11608 CH-1608,

@@ -38,23 +38,24 @@ describe('PlanRun, before, during and after', () => {
     expect(screen.getByRole('heading', { name: /^Starts in 1 h 1[01]$/ })).toBeTruthy();
     expect(screen.getAllByText(/^First, from /).length).toBe(3);
     expect(screen.getByRole('group', { name: 'Today' }).querySelectorAll('li').length).toBe(body.variants.main.blocks.length);
-    // Shift only from 15 minutes before the start.
-    expect(screen.queryByRole('group', { name: 'Shift the rest of practice' })).toBeNull();
+    // PRAC-2: before the start, Run moves the start (Warm-up keeps its length), never the rest.
+    expect(screen.queryByRole('group', { name: 'Move the rest of practice' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Move the start' })).toBeTruthy();
   });
-  it('during: the block big, the minutes left, what is next, and Shift', () => {
+  it('during: the block big, the minutes left, what is next, and Move the rest', () => {
     const now = Date.now();
     render(<PlanRun {...props} zone="America/New_York" serverNow={now} start={new Date(now - 5 * MIN)} />);
     expect(document.querySelector('[data-ch="run-live"] .ch-prc-run__big')?.textContent).toBe('Warm-up');
     expect(screen.getByText(/^Next in 2[56] min$/)).toBeTruthy();
     expect(document.querySelector('.ch-prc-run__then b')?.textContent).toBe('Putting rotation');
-    expect(screen.getByRole('group', { name: 'Shift the rest of practice' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Move the rest of practice' })).toBeTruthy();
   });
   it('after: "Practice is over", nothing to shift', () => {
     const now = Date.now();
     render(<PlanRun {...props} zone="America/New_York" serverNow={now} start={new Date(now - 200 * MIN)} />);
     expect(screen.getByRole('heading', { name: 'Practice is over' })).toBeTruthy();
     expect(screen.getByText(/^Ended at \d{1,2}:\d{2}\s?[AP]M · 3 h$/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: '5 min earlier' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Move the (rest|start)$/ })).toBeNull();
   });
   it('tells the time in the team’s zone, not this device’s, across midnight', () => {
     const now = Date.now();

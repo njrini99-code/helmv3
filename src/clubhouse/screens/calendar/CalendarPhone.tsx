@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarCheck, CalendarDays, ChevronLeft, ChevronRight, Ellipsis, Plus, Rss, TriangleAlert, X } from 'lucide-react';
+import { CalendarCheck, CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, Ellipsis, Plus, Rss, TriangleAlert, X } from 'lucide-react';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ChCalendarData } from '../../data/calendar';
 import { Badge } from '../../ui/Badge';
@@ -16,6 +16,7 @@ import { Swap } from '../../ui/Swap';
 import { WeekStrip, type WeekStripDay } from '../../ui/WeekStrip';
 import { haptic } from '../../lib/haptics';
 import { useChClock } from '../../lib/use-clock';
+import type { ChClock } from '../../lib/clock-cookie';
 import { useChReducedMotion } from '../../lib/reduced-motion';
 import { claimTouch } from '../../lib/touch-claim';
 import type { PeekLift } from '../../ui/Peek';
@@ -26,9 +27,12 @@ import { MarkBadge, MovedAwayRow, useRowMark } from './change-note';
 import type { ChMovedAway } from './change-view';
 import { useMarkReader } from '../../lib/use-change-marks';
 import { PhoneTop } from '../../shell/phone-chrome';
-import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, endLabel, rangeLabel, startLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView } from './model';
+import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, onDeck, inBand, runDay, yourTimeLine, zoneGapMin, zoneGapWords, rangeLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView, type ChRsvp } from './model';
 import { AgendaView, eventTitle, type ChNow } from './views';
 import { roundLabel } from './round-label';
+import { useDeviceZone } from './device-zone';
+import { myAnswer, useAnswerLandings } from './reply-landing';
+import { tallyKey, useAttendanceTallies, type ChAttendanceTally } from './attendance-tally';
 import { MonthGrid } from './month';
 import { plural, pluralWord } from '../../lib/plural';
 
@@ -66,6 +70,9 @@ export function CalendarPhone({
   onSubscribe,
   more,
   onMove,
+  onAttend,
+  attention,
+  onAttention,
 }: {
   data: ChCalendarData;
   events: ChCalEvent[];
@@ -91,10 +98,19 @@ export function CalendarPhone({
   more?: MenuItem[];
   /** P-4 4.7: a coach's held move from the phone Day (Calendar's `useHeldMoves`); players get none. */
   onMove?: (e: ChCalEvent, to: ChMoveTarget, kind: 'move' | 'resize') => void;
+  /** CAL-5: a coach's on-deck card opens the event's Attendance panel; players get none. */
+  onAttend?: (e: ChCalEvent) => void;
+  /** CAL-1: the week's "Needs attention" in one line (`attentionLine`), or null when nothing is due; and its sheet. */
+  attention?: string | null;
+  onAttention?: () => void;
 }) {
   const coach = data.role === 'coach';
   // A player's own class is titled without their name; their replies still owed are marked (P006, wave 7).
   const viewerId = coach ? null : data.viewerPlayerId;
+  // CAL-6: a coach's rows count the replies still out; never when the replies read failed (CH-6205: unknown, not zero).
+  const countReplies = coach && !data.rsvpError;
+  const deviceTz = useDeviceZone();
+  const zoneGap = zoneGapWords(zoneGapMin(Date.parse(`${anchor}T17:00:00Z`), data.timezone, deviceTz));
   const pv = phoneViewOf(view);
   // The other event is named from everything loaded, not only the players on show, as the page titles it.
   const clashOf = useMemo(() => overlapLines(overlaps ?? [], data.events, (e) => eventTitle(e, people, viewerId)), [overlaps, data.events, people, viewerId]);
@@ -116,7 +132,11 @@ export function CalendarPhone({
       {/* The page's opening (the Ledger kit's PageIntro, as an h2: the bar holds the page's h1): the team's timezone engraved
           over the month and its year (L-069: month then year, as the desk reads), and the view switch beside it. */}
       <header className="ch-intro ch-calm-head">
-        <span className="ch-intro__eyebrow">{data.zoneLabel}</span>
+        <span className="ch-intro__eyebrow">
+          {data.zoneLabel}
+          {/* CAL-11: the device is in another zone; worked out for the day on show, so a DST change is right. */}
+          {zoneGap && <span className="ch-zone-gap"> · {zoneGap}</span>}
+        </span>
         {/* On the eyebrow's line at the right, so it takes no room when it comes and goes. */}
         {away && (
           <Button data-ctl="CTL-P006-020" size="sm" variant="ghost" className="ch-calm-today" leftIcon={CalendarCheck} onClick={goToday} feel={null}>
@@ -150,6 +170,14 @@ export function CalendarPhone({
             {!!more?.length && <Menu label="More" items={more} trigger={(t) => <IconButton data-ctl="CTL-P006-023" icon={Ellipsis} label="More" className="ch-calm-more" menu={t} />} />}
           </span>
         </span>
+        {/* CAL-1: what needs you this week, one line under the title (the desk's Summary, from attentionOf); gone when
+            nothing is due. Opening it is navigation, so it is silent (D-70). */}
+        {attention && onAttention && (
+          <button data-ctl="CTL-P006-173" type="button" className="ch-calm-attn ch-num" onClick={onAttention}>
+            <span>{attention}</span>
+            <Icon icon={ChevronRight} size={14} />
+          </button>
+        )}
       </header>
       {notices}
       {data.eventsError &&
@@ -162,24 +190,26 @@ export function CalendarPhone({
         <SectionBoundary surface={`calendar.phone.${pv}`} label="The calendar" code="CH-6210">
           {/* CH-6604: Day, Month and List settle in as the switch moves (base in, quick out); instant with reduced motion. */}
           <Swap swapKey={pv}>
-            {pv === 'day' && <DayView anchor={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onDay={(d) => onView('day', d)} onOpen={onOpen} coach={coach} viewerId={viewerId} range={data.range} onNew={onNew} onMove={coach ? onMove : undefined} movedAway={data.movedAway} />}
+            {pv === 'day' && <DayView anchor={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onDay={(d) => onView('day', d)} onOpen={onOpen} coach={coach} viewerId={viewerId} range={data.range} onNew={onNew} onMove={coach ? onMove : undefined} movedAway={data.movedAway} countReplies={countReplies} teamTz={data.timezone} onAttend={coach ? onAttend : undefined} />}
             {pv === 'month' && (
               <>
                 <MonthGrid anchor={anchor} events={events} now={now} onPick={(d) => onView('day', d)} onStep={onStep} onMonth={(d) => onView('month', d)} />
                 {/* The chosen day's events under the grid, as Day lists them: the grid ended at two thirds of the screen
                     and the rest stood empty, with a tap needed to learn what the ringed day holds. */}
                 <div className="ch-calm-monthday">
-                  <DayPage date={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onOpen={onOpen} coach={coach} viewerId={viewerId} onNew={onNew} movedAway={data.movedAway} />
+                  <DayPage date={anchor} events={events} people={people} now={now} flagged={flagged} clashOf={clashOf} selId={selId} onOpen={onOpen} coach={coach} viewerId={viewerId} onNew={onNew} movedAway={data.movedAway} countReplies={countReplies} teamTz={data.timezone} onAttend={coach ? onAttend : undefined} />
                 </div>
               </>
             )}
+            {/* CAL-2: a player's List (their home view) opens, quietly, with the events they still have to accept. */}
+            {pv === 'list' && !coach && !data.rsvpError && <OwedReplies events={events} viewerId={viewerId} now={now} onOpen={onOpen} />}
             {pv === 'list' &&
               // As the desktop's list: a range whose events are all past lists them, rather than saying there is nothing
               // (calendar audit F22).
               (events.some((e) => e.date >= now.date) || events.length ? (
-                <AgendaView events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={(id) => onOpen(id, events.find((e) => e.id === id)?.date ?? anchor)} viewerId={viewerId} movedAway={data.movedAway} onOpenAt={onOpen} />
+                <AgendaView events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={(id) => onOpen(id, events.find((e) => e.id === id)?.date ?? anchor)} viewerId={viewerId} movedAway={data.movedAway} onOpenAt={onOpen} countReplies={countReplies} />
               ) : (
-                <EmptyState code="CH-6301" icon={CalendarDays} title="Nothing on the calendar in this range" body={coach ? 'Events you publish show here, with any overlaps and replies.' : 'Events your coach invites you to will show up here.'} />
+                <EmptyState code="CH-6301" icon={CalendarDays} title="Nothing on the calendar in this range" body={coach ? 'Events you publish show here, with any overlaps and who has accepted.' : 'Events your coach invites you to will show up here.'} />
               ))}
           </Swap>
         </SectionBoundary>
@@ -210,6 +240,9 @@ function DayView({
   onNew,
   movedAway,
   onMove,
+  countReplies = false,
+  teamTz,
+  onAttend,
 }: {
   anchor: string;
   events: ChCalEvent[];
@@ -233,6 +266,12 @@ function DayView({
   /** P-14: events that left a day for another; each is a quiet row on the day it left. */
   movedAway?: ChMovedAway[];
   onMove?: (e: ChCalEvent, to: ChMoveTarget, kind: 'move' | 'resize') => void;
+  /** CAL-6: a coach's rows say how many replies are still out (off for a player, and when the replies read failed). */
+  countReplies?: boolean;
+  /** CAL-11: the team's zone, to add the device's reading when it differs. */
+  teamTz?: string;
+  /** CAL-5: the on-deck card's Take attendance. */
+  onAttend?: (e: ChCalEvent) => void;
 }) {
   const root = useRef<HTMLDivElement | null>(null);
   const reduced = useChReducedMotion();
@@ -256,7 +295,7 @@ function DayView({
         isToday: d === now.date,
         dots: failed ? 0 : n,
         flag: reply ? 'reply' : undefined,
-        label: `${dowOf(d)} ${dayNum(d)}${d === now.date ? ', today' : ''}${failed ? '' : `, ${plural(n, 'event')}`}${reply ? ', needs your reply' : ''}`,
+        label: `${dowOf(d)} ${dayNum(d)}${d === now.date ? ', today' : ''}${failed ? '' : `, ${plural(n, 'event')}`}${reply ? ', to accept' : ''}`,
       };
     });
   // The day on show and the way it went: a later day comes in from the right, an earlier one from the left. A swipe has
@@ -290,6 +329,9 @@ function DayView({
         liftedId={live ? (engine.lifted?.id ?? null) : null}
         hint={live && onMove && hint.show ? hint.dismiss : undefined}
         movedAway={movedAway}
+        countReplies={countReplies}
+        teamTz={teamTz}
+        onAttend={onAttend}
       />
     );
   return (
@@ -378,6 +420,9 @@ function DayPage({
   onAdjust,
   liftedId = null,
   hint,
+  countReplies = false,
+  teamTz,
+  onAttend,
 }: {
   date: string;
   events: ChCalEvent[];
@@ -405,12 +450,22 @@ function DayPage({
   liftedId?: string | null;
   /** The first-run hint is due: its close. */
   hint?: () => void;
+  /** CAL-6: say how many replies are still out on a coach's row. */
+  countReplies?: boolean;
+  /** CAL-11: the team's zone; a row adds "6:10 AM your time" when the device is in another. */
+  teamTz?: string;
+  /** CAL-5: today, a coach's card for the event that is on, with Take attendance (opens the Attendance panel). */
+  onAttend?: (e: ChCalEvent) => void;
 }) {
+  const deviceTz = useDeviceZone();
   const clock = useChClock();
   const rowMark = useRowMark();
   const read = useMarkReader();
   const anchor = date;
   const list = events.filter((e) => e.date === anchor).sort(byStart);
+  // CAL-9: all-day items and a run's whole middle days sit in a band above the times; the list below starts at the first time.
+  const band = list.filter(inBand);
+  const timed = list.filter((e) => !inBand(e));
   // The rows of events that left this day, at the time they started; not counted in the day's total, not part of the now line.
   const gone = (movedAway ?? []).filter((m) => m.fromDate === anchor && !read(m.changeId).got);
   // P-4 M12, M13: Undo, a refused or stale write, or another coach's move puts a row somewhere else in the
@@ -433,14 +488,24 @@ function DayPage({
     const from = new Map([...before].map(([id, r]) => [id, new DOMRect(r.left + box.left, r.top + box.top, r.width, r.height)]));
     flipFrom(el.querySelectorAll<HTMLElement>(':scope > li[data-ev-id]'), from, false);
   });
+  // CAL-12: the player's own answer on each row, and the rows where the re-read just confirmed a new one.
+  const answers = new Map(list.flatMap((e) => {
+    const a = myAnswer(e, coach ? null : (viewerId ?? null), now);
+    return a ? [[`${e.id}${e.date}`, a] as const] : [];
+  }));
+  const landings = useAnswerLandings(answers);
+  // CAL-5: the event that is on (or about to be, or just ended with marks unsaved) leads a coach's today.
+  const tallies = useAttendanceTallies();
+  const deckAt = onAttend && !failed ? onDeck(list, now, (e) => { const t = tallies?.get(tallyKey(e.id, e.date)); return !!t && t.marked >= t.invited; }) : null;
+  const deck = deckAt ? (list.find((e) => e.id === deckAt.id && e.date === deckAt.date) ?? null) : null;
   // The day's count, as the desk's: a cancelled event is still listed (struck) but not counted (Calendar tab scout, 2026-12-03).
   const team = list.filter((e) => e.type !== 'class' && e.type !== 'busy' && !e.cancelled);
   const blocks = list.filter((e) => (e.type === 'class' || e.type === 'busy') && !e.cancelled).length;
   const called = list.filter((e) => e.cancelled).length;
   const isToday = anchor === now.date;
   // The now line sits before the first timed event still to start; when the rest of the day is behind us it closes the list.
-  const nowAt = isToday ? list.findIndex((e) => !e.allDay && (e.start ?? 0) > now.hour) : -1;
-  const nowLast = isToday && nowAt === -1 && list.some((e) => !e.allDay && (e.end ?? 0) <= now.hour);
+  const nowAt = isToday ? timed.findIndex((e) => (e.start ?? 0) > now.hour) : -1;
+  const nowLast = isToday && nowAt === -1 && timed.some((e) => (e.end ?? 0) <= now.hour);
   const nowLine = (
     <div className="ch-calm-now" role="separator" aria-label={`Now, ${fmtHour(now.hour, true, clock)}`}>
       <span className="ch-num">{fmtHour(now.hour, true, clock)}</span>
@@ -475,6 +540,7 @@ function DayPage({
           <IconButton data-ctl="CTL-P006-026" icon={X} label="Dismiss" size="sm" className="ch-calm-hint__x" onClick={hint} />
         </p>
       )}
+      {deck && deckAt && onAttend && <OnDeck e={deck} phase={deckAt.phase} tally={tallies?.get(tallyKey(deck.id, deck.date)) ?? null} clock={clock} onAttend={onAttend} />}
       {failed ? (
         failed
       ) : !list.length && !gone.length ? (
@@ -493,11 +559,47 @@ function DayPage({
           }
         />
       ) : (
+        <>
+        {band.length > 0 && (
+          <ul className="ch-calm-band" aria-label="All day">
+            {band.map((e) => {
+              const title = eventTitle(e, people, viewerId);
+              const run = runDay(e);
+              const reply = playerReplyNeeded(e, viewerId, now);
+              const tail = run ? `Day ${run.n} of ${run.of}` : 'All day';
+              return (
+                <li key={`${e.id}${e.date}`} data-ev-id={e.id}>
+                  <EventPeek e={e} coach={coach} people={people} onOpen={() => onOpen(e.id, e.date)}>
+                    <button data-ctl="CTL-P006-174" type="button" className={`ch-calm-band__row is-${e.type}` + (selId === e.id ? ' is-sel' : '') + (e.cancelled ? ' is-cancelled' : '')} onClick={() => onOpen(e.id, e.date)}>
+                      <i className={`ch-calm-band__dot ch-dot-${e.type}`} aria-hidden="true" />
+                      <b>{title}</b>
+                      <span className="ch-sr-only">{`, ${run ? `day ${run.n} of ${run.of}` : 'all day'}${reply ? ', to accept' : ''}${e.cancelled ? ', cancelled' : ''}`}</span>
+                      {reply ? (
+                        <Badge tone="warning" decorative>
+                          Accept
+                        </Badge>
+                      ) : e.cancelled ? (
+                        <Badge tone="warning" decorative>
+                          Cancelled
+                        </Badge>
+                      ) : (
+                        <span className="ch-calm-band__day ch-num" aria-hidden="true">
+                          {tail}
+                        </span>
+                      )}
+                    </button>
+                  </EventPeek>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {(timed.length > 0 || gone.length > 0) && (
         // L6, MO-9 B: the saved event's row (`li[data-ev-id]`), or this agenda without it, takes the wash (Calendar.tsx washTargets).
         <ol ref={agenda} className="ch-calm-agenda" data-date={anchor}>
-          {list.map((e, i) => {
+          {timed.map((e, i) => {
             // The rows of events that left this day come before the first event that starts after them.
-            const before = gone.filter((g) => (g.fromStart ?? -1) <= (e.allDay ? -1 : (e.start ?? 0)) && !list.slice(0, i).some((x) => (g.fromStart ?? -1) <= (x.allDay ? -1 : (x.start ?? 0))));
+            const before = gone.filter((g) => (g.fromStart ?? -1) <= (e.allDay ? -1 : (e.start ?? 0)) && !timed.slice(0, i).some((x) => (g.fromStart ?? -1) <= (x.allDay ? -1 : (x.start ?? 0))));
             const past = isToday && !e.allDay && (e.end ?? 0) <= now.hour;
             const live = isToday && !e.allDay && (e.start ?? 0) <= now.hour && (e.end ?? 0) > now.hour;
             const block = e.type === 'class' || e.type === 'busy';
@@ -508,6 +610,13 @@ function DayPage({
             const lift = liftFor?.(e);
             // An overlap is said in words under the row, naming what it overlaps; it was a bare amber triangle.
             const clash = flagged.has(e.id) ? (clashOf?.get(e.id) ?? 'Overlaps another event') : null;
+            // CAL-6: replies still out on a coach's row, after every other badge (they give way to it).
+            const out = countReplies ? repliesOut(e, now) : 0;
+            const times = rowTimes(e, false, clock);
+            const yours = teamTz ? yourTimeLine(e, teamTz, deviceTz, clock) : null;
+            // CAL-12: the player's answer stays on the row as their mark; it lands (wash, crossfade) when just confirmed.
+            const mine = answers.get(`${e.id}${e.date}`) ?? null;
+            const landedFrom = landings.get(`${e.id}${e.date}`);
             return (
               <Fragment key={`${e.id}${e.date}`}>
                 {before.map((g) => (
@@ -515,7 +624,7 @@ function DayPage({
                     <MovedAwayRow g={g} variant="phone" onOpen={() => (haptic('select'), onOpen(g.id, g.toDate))} />
                   </li>
                 ))}
-              <li data-ev-id={e.id}>
+              <li data-ev-id={e.id} data-ch-saved={landedFrom !== undefined ? '' : undefined}>
                 {i === nowAt && nowLine}
                 {/* P006-C3: a hold lifts the event's card with its actions; the row keeps its tap. P-4: a coach's movable
                     row is picked up by the hold instead, and opens its peek when let go without moving. */}
@@ -532,9 +641,10 @@ function DayPage({
                         time and state. An aria-label named it in other words than its face ("6:30 7:30 Strength Weight
                         room"), which axe and Voice Control could not match. The time, the line under the title and the
                         badge are for the eye (aria-hidden); the hidden words say them. */}
+                    {/* CAL-10: the start over the end with its half; an overnight run names its part ("→ 2:00 AM", "Until"). */}
                     <span className="ch-calm-ev__t ch-num" aria-hidden="true">
-                      {startLabel(e, false, clock)}
-                      {endLabel(e, false, clock) != null && <em>{endLabel(e, false, clock)}</em>}
+                      {times.top}
+                      {times.end != null && <em>{times.through ? `→ ${times.end}` : times.end}</em>}
                     </span>
                     {/* The day's rail, as on Home's Today: a dot in the event's colour, a ring for time that isn't free. */}
                     <span className="ch-calm-ev__rail" aria-hidden="true">
@@ -542,11 +652,17 @@ function DayPage({
                     </span>
                     <span className="ch-calm-ev__b">
                       <b>{title}</b>
-                      <span className="ch-sr-only">{`${roundLabel(e, title).spokenRound}, ${e.allDay ? 'all day' : e.span?.start != null ? rangeLabel(e, clock) : `${fmtHour(e.start!, true, clock)} to ${fmtHour(e.end!, true, clock)}`}${past ? ', ended' : ''}${clash ? `, ${clash.charAt(0).toLowerCase()}${clash.slice(1)}` : ''}${reply ? ', needs your reply' : ''}${e.cancelled ? ', cancelled' : ''}${mark?.aria ?? ''}`}</span>
+                      <span className="ch-sr-only">{`${roundLabel(e, title).spokenRound}, ${e.allDay ? 'all day' : e.span?.start != null ? rangeLabel(e, clock) : `${fmtHour(e.start!, true, clock)} to ${fmtHour(e.end!, true, clock)}`}${yours ? `, ${yours}` : ''}${past ? ', ended' : ''}${clash ? `, ${clash.charAt(0).toLowerCase()}${clash.slice(1)}` : ''}${reply ? ', to accept' : ''}${e.cancelled ? ', cancelled' : ''}${out ? `, ${out} not accepted` : ''}${mine === 'accepted' && !reply ? ', accepted' : ''}${mark?.aria ?? ''}`}</span>
                       {/* A class's code is already in its title ("Priya · STAT 201"), so its line names only the room. */}
                       <span className={mark?.sub ? 'ch-calm-ev__sub' : undefined} aria-hidden="true">
                         {mark?.sub ?? (block && e.busyOnly ? 'Busy' : e.type === 'busy' ? 'Your busy time' : [roundLabel(e, title).caption, e.location].filter(Boolean).join(' · '))}
                       </span>
+                      {/* CAL-11: the device is in another zone: its reading of the start, under the place. */}
+                      {yours && (
+                        <span className="ch-calm-ev__yours ch-num" aria-hidden="true">
+                          {yours}
+                        </span>
+                      )}
                       {clash && (
                         <span className="ch-calm-ev__clash" aria-hidden="true">
                           <Icon icon={TriangleAlert} size={13} />
@@ -555,9 +671,9 @@ function DayPage({
                       )}
                     </span>
                     {reply ? (
-                      // The reply is the action on this row; an overlap reads on its own line under the place.
+                      // Accept is the action on this row; an overlap reads on its own line under the place.
                       <Badge tone="warning" decorative>
-                        Reply
+                        Accept
                       </Badge>
                     ) : e.cancelled ? (
                       <Badge tone="warning" decorative>
@@ -570,23 +686,127 @@ function DayPage({
                       <Badge tone="accent" decorative>
                         Now
                       </Badge>
+                    ) : out ? (
+                      // CAL-6: a quiet figure, amber on the event's own day (when replies matter most), tertiary before it.
+                      <span className={'ch-calm-ev__out ch-num' + (e.date === now.date ? ' is-due' : '')} aria-hidden="true">
+                        {out} not accepted
+                      </span>
+                    ) : mine === 'accepted' ? (
+                      <AnswerMark from={landedFrom} />
                     ) : null}
                   </button>
                 </EventPeek>
-                {nowLast && i === list.length - 1 && nowLine}
+                {nowLast && i === timed.length - 1 && nowLine}
               </li>
               </Fragment>
             );
           })}
           {gone
-            .filter((g) => !list.some((x) => (g.fromStart ?? -1) <= (x.allDay ? -1 : (x.start ?? 0))))
+            .filter((g) => !timed.some((x) => (g.fromStart ?? -1) <= (x.allDay ? -1 : (x.start ?? 0))))
             .map((g) => (
               <li key={`away-${g.id}`}>
                 <MovedAwayRow g={g} variant="phone" onOpen={() => (haptic('select'), onOpen(g.id, g.toDate))} />
               </li>
             ))}
         </ol>
+        )}
+        </>
       )}
     </>
+  );
+}
+
+/**
+ * CAL-12, with the owner's accept (2026-12-03: "just put accept or acknowledge"): a player's accepted event reads
+ * "Accepted" on its row. When the re-read has just confirmed it (`from`), the Accept badge and Accepted share the slot and
+ * crossfade on the quick beat on the iOS curve; Reduce Motion keeps the fade (no scale anywhere), Animations off makes
+ * it instant (the tokens go to 0). An older Maybe or Can't make it shows no mark (the player UI has no such choice now).
+ */
+function AnswerMark({ from }: { from?: ChRsvp }) {
+  const badge = (accepted: boolean) =>
+    accepted ? (
+      <Badge tone="positive" decorative>
+        Accepted
+      </Badge>
+    ) : (
+      <Badge tone="warning" decorative>
+        Accept
+      </Badge>
+    );
+  if (from === undefined || from === 'accepted') return <span className="ch-calm-ev__mine">{badge(true)}</span>;
+  return (
+    <span className="ch-calm-ev__mine is-landing">
+      <span className="ch-calm-ev__mine-out">{badge(false)}</span>
+      <span className="ch-calm-ev__mine-in">{badge(true)}</span>
+    </span>
+  );
+}
+
+/**
+ * CAL-5: today's on-deck card, above the day's rows (they keep theirs): the event that is on, its time and place, the
+ * attendance so far, and Take attendance, which opens the Attendance panel. The counts are the panel's own read; before
+ * it has read this event the card says who is invited. Once every mark is saved it quiets ("12 marked · 11 here") and its
+ * key steps down; after the event it leaves. Opening it is navigation, so it is silent.
+ */
+function OnDeck({ e, phase, tally, clock, onAttend }: { e: ChCalEvent; phase: 'now' | 'next' | 'ended'; tally: ChAttendanceTally | null; clock: ChClock; onAttend: (e: ChCalEvent) => void }) {
+  const invited = e.people.length;
+  const settled = !!tally && tally.marked >= tally.invited;
+  const word = phase === 'now' ? 'Now' : phase === 'next' ? 'Next' : 'Just ended';
+  const counts = settled ? `${tally.marked} marked · ${tally.here} here` : tally ? `${invited} invited · ${tally.marked} marked` : `${invited} invited`;
+  return (
+    <section className={'ch-calm-deck' + (settled ? ' is-settled' : '')} aria-label={`${word}: ${e.title}`}>
+      <div className="ch-calm-deck__when ch-num">
+        <span className="ch-calm-deck__phase">{word}</span> · {rangeLabel(e, clock)}
+        {e.location ? ` · ${e.location}` : ''}
+      </div>
+      <b className="ch-calm-deck__title">{e.title}</b>
+      <div className="ch-calm-deck__foot">
+        <span className="ch-num">{counts}</span>
+        <Button data-ctl="CTL-P006-172" size="sm" variant={settled ? 'ghost' : 'primary'} leftIcon={ClipboardCheck} feel={null} onClick={() => onAttend(e)}>
+          {settled ? 'Attendance' : 'Take attendance'}
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * CAL-2, with the owner's accept (2026-12-03): the events a player still has to accept, quietly at the head of their
+ * List (`playerReplyNeeded`: their own, the server's locks, cancelled left out), soonest first, with time and place; a
+ * tap opens it with Accept first. A small "To accept" label, not a header, and no deadline line. Nothing when none is
+ * owed; the caller hides it when replies didn't load, so it never says nothing is owed when it can't know.
+ */
+function OwedReplies({ events, viewerId, now, onOpen }: { events: ChCalEvent[]; viewerId: string | null; now: ChNow; onOpen: (id: string, date: string) => void }) {
+  const clock = useChClock();
+  const seen = new Set<string>();
+  const owed = events
+    .filter((e) => e.type !== 'class' && e.type !== 'busy' && playerReplyNeeded(e, viewerId, now))
+    .sort((a, b) => (a.date + String(a.start ?? 0).padStart(5, '0')).localeCompare(b.date + String(b.start ?? 0).padStart(5, '0')))
+    .filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
+  if (!owed.length) return null;
+  return (
+    <section className="ch-calm-owed" aria-labelledby="ch-calm-owed-h">
+      <h3 id="ch-calm-owed-h" className="ch-calm-owed__h">
+        To accept <span className="ch-num">{owed.length}</span>
+      </h3>
+      <ul>
+        {owed.map((e) => (
+          <li key={e.id}>
+            <button data-ctl="CTL-P006-175" type="button" className="ch-calm-owed__row" onClick={() => onOpen(e.id, e.date)}>
+              <span className="ch-calm-owed__b">
+                <b>{e.title}</b>
+                <span className="ch-num">
+                  {dowOf(e.date)} {dayNum(e.date)} {monthName(e.date).slice(0, 3)}, {e.allDay ? 'all day' : fmtHour(e.start!, true, clock)}
+                  {e.location ? ` · ${e.location}` : ''}
+                </span>
+              </span>
+              <Badge tone="warning" decorative>
+                Accept
+              </Badge>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
