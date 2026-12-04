@@ -1446,6 +1446,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-motion-lane3.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-motion-nav.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-skeletons-home.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P002-home/changes/2026-12-03-suite-rules.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-tab-scout-bugs.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-team-average-roll.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-03-up-next-accept.md` | current | - | - | - | - |
@@ -1815,6 +1816,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-screen-reads-b-calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-skeletons-calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-subscribe-add-event.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-suite-rules.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-03-tab-scout-bugs.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/CHANGELOG.md` | current | - | - | yes | 1 |
 | `docs/clubhouse/pages/P007-messages/CONTRACT.md` | current | - | - | yes | - |
@@ -1906,6 +1908,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-owner-picks.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-screen-reads-b-messages.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P007-messages/changes/2026-12-03-suite-rules.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-swipe-row-open-only.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-swiperow-as-li.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-tab-scout-bugs.md` | current | - | - | - | - |
