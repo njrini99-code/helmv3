@@ -10,7 +10,7 @@ vi.mock('@/app/golf/actions/practice-plans', () => ({ savePracticePlan: vi.fn(),
 vi.mock('@/app/golf/actions/calendar-events', () => ({ createGolfEvent: vi.fn() }));
 
 import { PlayerPracticeHome } from '../PlayerPracticeHome';
-import { PracticeHome } from '../PracticeHome';
+import { PlanRows, PracticeHome } from '../PracticeHome';
 import { upNextKeys } from '../up-next';
 
 const MIN = 60_000;
@@ -110,5 +110,19 @@ describe('PRAC-6: a player’s card is about this minute', () => {
     expect(document.querySelectorAll('[aria-label="Your stops"] .stop')).toHaveLength(3);
     expect(document.querySelector('[data-ch="own-work-check"]')).toBeTruthy();
     vi.useRealTimers();
+  });
+});
+
+describe('PRAC-8: a coach row says who has seen it and who did their part', () => {
+  const row = { id: 'p1', day: 'Sat', title: 'Qualifier prep', time: '8:00 AM', line: '', state: 'Published' as const, href: '/p/1', follow: { seen: { n: 6, of: 9 }, ownWork: { done: 2, of: 9 } } };
+  it('one quiet line under the row, what still needs someone in champagne', () => {
+    render(<PlanRows rows={[row]} label="Published" />);
+    const line = document.querySelector('[data-ch="row-follow"]')!;
+    expect(line.textContent).toBe('Seen by 6 of 9 · Own work 2 of 9 done');
+    expect([...line.querySelectorAll('.is-attention')].map((e) => e.textContent)).toEqual(['Seen by 6 of 9', 'Own work 2 of 9 done']);
+  });
+  it('a player’s rows never carry it (R20)', () => {
+    render(<PlanRows rows={[row]} label="Coming up" player />);
+    expect(document.querySelector('[data-ch="row-follow"]')).toBeNull();
   });
 });

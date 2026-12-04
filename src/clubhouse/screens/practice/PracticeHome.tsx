@@ -4,7 +4,7 @@ import type { PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
 import { PracticeTabs } from './PracticeTabs';
 import { CalendarDays, ChevronRight, Plus } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ChPracticeHome, ChPracticeRow, ChPracticeState, ChPracticeTile } from '../../data/practice-home-shape';
 import { NoData } from '../../ui/NoData';
 import { pluralWord } from '../../lib/plural';
@@ -102,6 +102,34 @@ export function WeekStrip({ week, onPlan, player = false }: { week: ChPracticeTi
   );
 }
 
+/**
+ * PRAC-8 (owner pick A, 3 Dec 2026): a coach row's one quiet line, so follow-up starts on the list: Seen by on a coming published
+ * plan, own work done and open make-ups on one that is over. What still needs someone is champagne (attention), never red; a
+ * count that didn't read isn't there.
+ */
+export function followParts(f: NonNullable<ChPracticeRow['follow']>): Array<{ text: string; attention: boolean }> {
+  const parts: Array<{ text: string; attention: boolean }> = [];
+  if (f.seen) parts.push({ text: `Seen by ${f.seen.n} of ${f.seen.of}`, attention: f.seen.n < f.seen.of });
+  if (f.ownWork) parts.push({ text: `Own work ${f.ownWork.done} of ${f.ownWork.of} done`, attention: f.ownWork.done < f.ownWork.of });
+  if (f.makeups) parts.push({ text: `${f.makeups} ${pluralWord(f.makeups, 'make-up')} open`, attention: true });
+  return parts;
+}
+
+function FollowLine({ follow }: { follow: NonNullable<ChPracticeRow['follow']> }) {
+  const parts = followParts(follow);
+  if (!parts.length) return null;
+  return (
+    <span className="ch-prc-row__f ch-num" data-ch="row-follow">
+      {parts.map((p, i) => (
+        <Fragment key={p.text}>
+          {i > 0 && ' · '}
+          <span className={p.attention ? 'is-attention' : undefined}>{p.text}</span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
 export function PlanRows({ rows, label, player = false }: { rows: ChPracticeRow[]; label: string; player?: boolean }) {
   return (
     <ul className="ch-prc-rows" aria-label={label}>
@@ -118,6 +146,7 @@ export function PlanRows({ rows, label, player = false }: { rows: ChPracticeRow[
               </span>
               {r.line && <span className="ch-prc-row__l ch-num">{r.line}</span>}
               {r.edits && <span className="ch-prc-row__e">Edits not published</span>}
+              {!player && r.follow && <FollowLine follow={r.follow} />}
             </span>
             <Icon icon={ChevronRight} size={16} />
           </Link>

@@ -14,6 +14,7 @@ import { profilesById, readGolfPlayerProfiles } from '@/lib/golf/player-profiles
 import { isoDay, formatWith } from '../lib/dates';
 import { chLogServer } from '../lib/track-server';
 import { editedAfterPublish, loadPlayerPractice } from './practice-plan';
+import { loadRowFollow } from './practice-home-follow';
 import { loadTeamZone } from './season';
 import { eventDaySpan } from '@/lib/calendar/timezone';
 import { blockDaySegs, fmtMinutes, keyOfDrill } from '../screens/practice/builder/builder-model';
@@ -253,6 +254,9 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
   const drafts = rows.filter((r) => r.state === 'Draft' && !r.ended).sort(soonest).map(bare);
   const published = rows.filter((r) => r.state !== 'Draft' && !r.ended).sort(soonest).map(bare);
   const past = rows.filter((r) => r.ended).sort((a, b) => b.at.localeCompare(a.at)).map(bare);
+  // PRAC-8: the rows' follow-up line, batched for the team. Started now, read before the page returns; it never fails Home.
+  const planById = new Map(plans.map((p) => [p.id, p]));
+  const followRead = started(loadRowFollow(sb, { seen: published.filter((r) => r.state === 'Published' || r.state === 'Updated'), past: past.map((r) => ({ id: r.id, liveVersion: planById.get(r.id)?.published_version ?? null })), roster: new Set(roster.map((r) => r.id)) }));
 
   const events = [...known.values()];
   const week = weekTiles(
@@ -295,9 +299,11 @@ export async function loadCoachPracticeHome(teamId: string, now: Date = new Date
     const live = p && p.status === 'published' && p.published_version != null && now.getTime() >= start.getTime() - RUN_LEAD_MS ? await readLiveBody(sb, p.id, p.published_version) : null;
     if (live) upNext.run = { body: live, start: start.toISOString(), zone, serverNow: now.getTime() };
   }
+  const follow = await followRead;
+  const withFollow = (r: ChPracticeRow): ChPracticeRow => (follow.has(r.id) ? { ...r, follow: follow.get(r.id) } : r);
   return {
     status: 'ready',
-    data: { teamName, week, weekLine: weekMin ? `${fmtMinutes(weekMin)} of practice this week` : null, upNext, drafts, published, past, open, copies: [...rows.filter((r) => r.state !== 'Draft' || r.ended).sort((a, b) => b.at.localeCompare(a.at)).map((r) => ({ id: r.id, label: `${r.title} · ${r.day}`, title: r.plainTitle, weekday: r.weekday, minutes: r.minutes })), ...offRows.map((r) => ({ id: r.id, label: `${r.title} · ${r.day} · Cancelled`, title: r.plainTitle, weekday: r.weekday, minutes: r.minutes }))].slice(0, 20), roster: byLastName(roster).map((r) => r.id), firstRun: plans.length === 0, zone, plansRead: { shown: plans.length, total: plansRes.count ?? plans.length }, helperOn: (await helperRead).on },
+    data: { teamName, week, weekLine: weekMin ? `${fmtMinutes(weekMin)} of practice this week` : null, upNext, drafts, published: published.map(withFollow), past: past.map(withFollow), open, copies: [...rows.filter((r) => r.state !== 'Draft' || r.ended).sort((a, b) => b.at.localeCompare(a.at)).map((r) => ({ id: r.id, label: `${r.title} · ${r.day}`, title: r.plainTitle, weekday: r.weekday, minutes: r.minutes })), ...offRows.map((r) => ({ id: r.id, label: `${r.title} · ${r.day} · Cancelled`, title: r.plainTitle, weekday: r.weekday, minutes: r.minutes }))].slice(0, 20), roster: byLastName(roster).map((r) => r.id), firstRun: plans.length === 0, zone, plansRead: { shown: plans.length, total: plansRes.count ?? plans.length }, helperOn: (await helperRead).on },
   };
 }
 

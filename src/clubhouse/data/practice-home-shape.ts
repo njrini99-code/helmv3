@@ -15,6 +15,18 @@ export interface ChPracticeRow {
   href: string;
   /** A published plan with edits not published yet. */
   edits?: boolean;
+  /** PRAC-8: a coach row's quiet follow-up line. Coach rows only; a player's rows never carry it (R20). */
+  follow?: ChPracticeFollow;
+}
+
+/**
+ * PRAC-8 (owner pick A, 3 Dec 2026): who has seen a coming published plan, and on a plan that is over who did their own work and how
+ * many make-ups are still open. Each count is left out when it didn't read, never drawn as a zero.
+ */
+export interface ChPracticeFollow {
+  seen?: { n: number; of: number };
+  ownWork?: { done: number; of: number };
+  makeups?: number;
 }
 
 export interface ChPracticeEvent {
