@@ -5021,3 +5021,18 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
 .ch-calm-owed__b span.ch-calm-owed__due {
   color: var(--ch-champagne-ink);
 }
+
+/* CAL-8: the window a coach draws on empty time, before the editor opens: a dashed green outline over a pale wash, its
+   times at the top in tabular figures. Pointer only; it never catches a click (the column does). */
+.ch-wk__draw {
+  position: absolute;
+  inset-inline: 4px;
+  z-index: 3;
+  padding: 4px 8px;
+  border: 1.5px dashed var(--ch-green-600);
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-bg-selected);
+  color: var(--ch-green-600);
+  font: var(--ch-type-footnote);
+  pointer-events: none;
+}

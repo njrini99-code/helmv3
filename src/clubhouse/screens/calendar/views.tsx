@@ -12,6 +12,7 @@ import { useMarkReader } from '../../lib/use-change-marks';
 import { useChClock } from '../../lib/use-clock';
 import { clockHourLabel, meridiemOfHour } from '../../lib/clock-format';
 import { ClassGroupBlock } from './class-group';
+import { useDrawCreate, type ChDraw } from './use-draw-create';
 import { barPill, clashSummary, daysBetween, draggable, isBar, laneBars, movePill, resizePill, type ChBarTarget, type ChLaneBar, type ChMoveTarget } from './drag-model';
 import { useBarDrag } from './use-bar-drag';
 import { DndMonth } from './month-dnd';
@@ -371,7 +372,10 @@ export function TimeGrid({
   legend,
   pack = false,
   classesUnder = false,
+  onDraw,
 }: {
+  /** CAL-8, the coach's desk: a window drawn on empty time, for the New event editor. Absent, an empty drag does nothing. */
+  onDraw?: (d: ChDraw) => void;
   /** R-5 (owner, 18 Nov 2026) and A26 (owner, 19 Nov 2026): set overlapping events side by side, in lanes; the Day view and
    *  the desk week pass it. */
   pack?: boolean;
@@ -413,6 +417,7 @@ export function TimeGrid({
   const nowVisible = now.hour >= from && now.hour <= to;
   const grid = useRef<HTMLDivElement | null>(null);
   const refocus = useRef<string | null>(null);
+  const drawer = useDrawCreate({ hourPx: CAL_HH, bounds: { from, to }, onDraw });
   const engine = useTimeDrag({
     grid,
     dates,
@@ -533,8 +538,14 @@ export function TimeGrid({
           const tops = layers ? layers.front.map((l) => l.e) : [];
           const blocks = layers ? [...layers.back.map((l) => ({ ...l, back: true, peek: false })), ...layers.front.map((l) => ({ ...l, back: false }))] : laid.map((l) => ({ ...l, back: false, peek: false }));
           return (
-            <div key={d} data-date={d} className={'ch-wk__col' + (d === now.date ? ' is-today' : d < now.date ? ' is-past' : '') + (drag?.kind === 'move' && drag.to.date === d ? ' is-target' : '')}>
+            <div key={d} data-date={d} className={'ch-wk__col' + (d === now.date ? ' is-today' : d < now.date ? ' is-past' : '') + (drag?.kind === 'move' && drag.to.date === d ? ' is-target' : '')} {...(onDraw ? drawer.bind(d) : {})}>
               {daylight && <Daylight dl={daylight(d)} from={from} to={to} label={d === dates[dates.length - 1]} />}
+              {/* CAL-8: the window being drawn, dashed, in 15-minute steps, with its times. */}
+              {drawer.draw?.date === d && (
+                <div className="ch-wk__draw" aria-hidden="true" style={{ top: (drawer.draw.start - from) * CAL_HH, height: (drawer.draw.end - drawer.draw.start) * CAL_HH }}>
+                  <span className="ch-num">{`${fmtHour(drawer.draw.start, false, clock)} – ${fmtHour(drawer.draw.end, true, clock)}`}</span>
+                </div>
+              )}
               {/* Today's hours behind the now line take the past days' wash, so the day reads from the line down. */}
               {d === now.date && nowVisible && <span className="ch-wk__gone" aria-hidden="true" style={{ height: (now.hour - from) * CAL_HH }} />}
               {blocks.map((l) => {

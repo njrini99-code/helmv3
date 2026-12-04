@@ -356,7 +356,8 @@ export function EventEditor({
               title: '',
               type: seed.type ?? ('practice' as ChCalType),
               date,
-              win: seedWindow(events, invited, date, { date: today, hour: nowHour ?? 0 }),
+              // CAL-8: a window drawn on the week is the new event's; otherwise the first free one.
+              win: seed.proposal ?? seedWindow(events, invited, date, { date: today, hour: nowHour ?? 0 }),
               allDay: false,
               loc: '',
               notes: '',
@@ -375,7 +376,8 @@ export function EventEditor({
     setRsvp(init.rsvp);
     // A drag-to-move proposal is already a change worth keeping.
     // A reopened publish (F-0029) is unsaved work: closing it asks first, as before it was sent.
-    setBaseline(seed.proposal || seed.resend ? '' : snapshot({ ...init, repeat: 'none' }));
+    // A window drawn for a new event (CAL-8) is only where it goes: closing it untouched asks nothing.
+    setBaseline((seed.proposal && e) || seed.resend ? '' : snapshot({ ...init, repeat: 'none' }));
     setDiscarding(false);
     setRepeat('none');
     setUntil(addDays(init.date, 56));

@@ -688,7 +688,13 @@ Status: DEFINED
 
 On the desktop N opens New event (coach), T goes to today, the arrows step a
 day, week or month, and Esc closes the panel; none fires while typing or with a
-dialog open (62001). The arrows are not the page's while a control that uses
+dialog open (62001). A coach can also press on empty time in the desk's week or
+day and drag: a dashed window grows in 15-minute steps with its times, and
+letting go opens New event on that day and window (every field and check;
+nothing is written until Publish; closing it untouched asks nothing). A press
+that doesn't travel is a plain click and opens nothing; Esc cancels mid-drag; a
+press on an event, a class or a control is theirs; touch and a player's grid
+draw nothing (CAL-8, owner pick 2026-12-03). The arrows are not the page's while a control that uses
 them has focus (the View radios, a menu, the jump panel or the people picker),
 and a key a control already handled (a popover's Esc) is not also a shortcut.
 New event opens on its title field on the desktop; an edit and the phone open on
