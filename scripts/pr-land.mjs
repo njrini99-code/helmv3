@@ -199,25 +199,67 @@ export function checkUnitShards({ repo, sha, run }) {
   };
   // Every attempt, not `filter=latest`: a rerun of only the failed jobs leaves the jobs that already passed in attempt 1, and `latest`
   // would drop them, so a run whose five shards all passed would read as missing some.
-  const readAllJobs = (runId) => {
+  // GitHub sometimes answers a full page of a big run's jobs with HTTP 502 for as long as the run exists, while small pages
+  // read fine; so a failed read is tried again in pages of 10 before the run counts as unreadable (still fail-closed).
+  // The jobs endpoint fails intermittently (HTTP 502); a read is tried three times, a second apart, before it counts as failed.
+  const readJsonRetry = (args) => {
+    for (let attempt = 1; ; attempt += 1) {
+      const r = readJson(args);
+      if (r || attempt >= 3) return r;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
+    }
+  };
+  const readJobsPaged = (runId, perPage) => {
     const all = [];
-    for (let page = 1; page <= 5; page += 1) {
-      const r = readJson(['api', `repos/${repo}/actions/runs/${runId}/jobs?filter=all&per_page=100&page=${page}`]);
+    for (let page = 1; page <= 500 / perPage; page += 1) {
+      const r = readJsonRetry(['api', `repos/${repo}/actions/runs/${runId}/jobs?filter=all&per_page=${perPage}&page=${page}`]);
       if (!r || !Array.isArray(r.jobs)) return null;
       all.push(...r.jobs);
-      if (r.jobs.length < 100) return all;
+      if (r.jobs.length < perPage) return all;
     }
     return all;
   };
+  // When REST will not list a run's jobs at all, GraphQL names the run's check runs (a check run's id is its job id) and each unit
+  // job, small enough to read, comes from REST one at a time with its steps. Any read that fails leaves the run unreadable.
+  let graphRuns;
+  const readJobsGraph = (runId) => {
+    if (graphRuns === undefined) {
+      const [owner, name] = String(repo).split('/');
+      const query = `{repository(owner:"${owner}",name:"${name}"){object(oid:"${sha}"){... on Commit{checkSuites(first:50){nodes{workflowRun{databaseId} checkRuns(first:100){nodes{databaseId name}}}}}}}}`;
+      const r = readJson(['api', 'graphql', '-f', `query=${query}`]);
+      graphRuns = new Map();
+      for (const suite of r?.data?.repository?.object?.checkSuites?.nodes ?? []) {
+        const id = suite?.workflowRun?.databaseId;
+        if (id) graphRuns.set(id, suite.checkRuns?.nodes ?? []);
+      }
+    }
+    const checks = graphRuns.get(runId);
+    if (!checks) return null;
+    const jobs = [];
+    for (const c of checks.filter((x) => /^Unit tests \(\d+\)$/.test(x.name ?? ''))) {
+      const job = readJsonRetry(['api', `repos/${repo}/actions/jobs/${c.databaseId}`]);
+      if (!job || !Array.isArray(job.steps)) return null;
+      jobs.push(job);
+    }
+    return jobs;
+  };
+  const readAllJobs = (runId) => readJobsPaged(runId, 100) ?? readJobsPaged(runId, 10) ?? readJobsGraph(runId);
   const listed = readJson(['api', `repos/${repo}/actions/runs?head_sha=${sha}&per_page=100`]);
   if (!listed || !Array.isArray(listed.workflow_runs)) return { ok: false, runId: null, problems: ['could not read the CI runs for this head commit'] };
   const runs = [];
+  let unreadable = null;
   for (const wr of listed.workflow_runs.filter((w) => workflowFile(w.path) === CI_WORKFLOW_PATH && w.head_sha === sha)) {
     const jobs = readAllJobs(wr.id);
-    if (!jobs) return { ok: false, runId: wr.id, problems: [`could not read the jobs of CI run ${wr.id}`] };
+    // An unreadable run proves nothing either way: another run of this head that passed every shard still counts.
+    if (!jobs) {
+      unreadable ??= wr.id;
+      continue;
+    }
     runs.push({ id: wr.id, jobs: newestAttempts(jobs) });
   }
-  return evaluateUnitShards(runs);
+  const verdict = evaluateUnitShards(runs);
+  if (!verdict.ok && unreadable !== null) return { ok: false, runId: unreadable, problems: [`could not read the jobs of CI run ${unreadable}`] };
+  return verdict;
 }
 
 /**

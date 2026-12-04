@@ -95,6 +95,7 @@ describe('checkUnitShards (gh faked)', () => {
       calls.push(args);
       const url = args[1];
       if (url.includes('/actions/runs?')) return runs ? { ok: true, stdout: JSON.stringify(runs) } : { ok: false, stdout: '' };
+      if (url === 'graphql') return { ok: false, stdout: '' };
       const id = Number(url.match(/runs\/(\d+)\/jobs/)[1]);
       return jobsByRun[id] ? { ok: true, stdout: JSON.stringify({ jobs: jobsByRun[id] }) } : { ok: false, stdout: '' };
     };
@@ -127,6 +128,39 @@ describe('checkUnitShards (gh faked)', () => {
     const r = checkUnitShards({ repo: 'o/r', sha: SHA, run: fakeGh({ runs: { workflow_runs: [wr(5)] }, jobsByRun: {} }).run });
     expect(r.ok).toBe(false);
     expect(r.problems[0]).toMatch(/could not read the jobs of CI run 5/);
+  });
+  it('reads a run in pages of 10 when the page of 100 fails (GitHub 502 on a big run)', () => {
+    const jobs = fullRun(6).jobs;
+    const calls = [];
+    const run = (args) => {
+      calls.push(args[1]);
+      if (args[1].includes('/actions/runs?')) return { ok: true, stdout: JSON.stringify({ workflow_runs: [wr(6)] }) };
+      const m = args[1].match(/per_page=(\d+)&page=(\d+)/);
+      const per = Number(m[1]);
+      const page = Number(m[2]);
+      if (per === 100) return { ok: false, stdout: '' };
+      return { ok: true, stdout: JSON.stringify({ jobs: jobs.slice((page - 1) * per, page * per) }) };
+    };
+    expect(checkUnitShards({ repo: 'o/r', sha: SHA, run })).toEqual({ ok: true, runId: 6, problems: [] });
+    expect(calls).toContain('repos/o/r/actions/runs/6/jobs?filter=all&per_page=10&page=1');
+  });
+  it('an unreadable run does not hide another run of the head that passed every shard', () => {
+    const gh = fakeGh({ runs: { workflow_runs: [wr(8), wr(7)] }, jobsByRun: { 7: fullRun(7).jobs } });
+    expect(checkUnitShards({ repo: 'o/r', sha: SHA, run: gh.run })).toEqual({ ok: true, runId: 7, problems: [] });
+  });
+  it('reads the jobs through GraphQL and one-job REST reads when REST will not list them', () => {
+    const jobs = fullRun(9).jobs.map((j, i) => ({ ...j, id: 900 + i }));
+    const run = (args) => {
+      if (args[1].includes('/actions/runs?')) return { ok: true, stdout: JSON.stringify({ workflow_runs: [wr(9)] }) };
+      if (args[1] === 'graphql') {
+        const nodes = jobs.map((j) => ({ databaseId: j.id, name: j.name }));
+        return { ok: true, stdout: JSON.stringify({ data: { repository: { object: { checkSuites: { nodes: [{ workflowRun: { databaseId: 9 }, checkRuns: { nodes } }] } } } } }) };
+      }
+      const one = args[1].match(/actions\/jobs\/(\d+)$/);
+      if (one) return { ok: true, stdout: JSON.stringify(jobs.find((j) => String(j.id) === one[1])) };
+      return { ok: false, stdout: '' };
+    };
+    expect(checkUnitShards({ repo: 'o/r', sha: SHA, run })).toEqual({ ok: true, runId: 9, problems: [] });
   });
   it('a head with no CI run at all is a refusal', () => {
     const r = checkUnitShards({ repo: 'o/r', sha: SHA, run: fakeGh({ runs: { workflow_runs: [] }, jobsByRun: {} }).run });
