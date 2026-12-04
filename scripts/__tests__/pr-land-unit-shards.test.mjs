@@ -162,6 +162,29 @@ describe('checkUnitShards (gh faked)', () => {
     };
     expect(checkUnitShards({ repo: 'o/r', sha: SHA, run })).toEqual({ ok: true, runId: 9, problems: [] });
   });
+  it('reads a finished unit job again on its own when the listing leaves its steps out', () => {
+    const jobs = fullRun(11).jobs.map((j, i) => ({ ...j, id: 1100 + i, status: 'completed' }));
+    const run = (args) => {
+      if (args[1].includes('/actions/runs?')) return { ok: true, stdout: JSON.stringify({ workflow_runs: [wr(11)] }) };
+      if (args[1].includes('/runs/11/jobs')) return { ok: true, stdout: JSON.stringify({ jobs: jobs.map((j) => ({ ...j, steps: [] })) }) };
+      const one = args[1].match(/actions\/jobs\/(\d+)$/);
+      if (one) return { ok: true, stdout: JSON.stringify(jobs.find((j) => String(j.id) === one[1])) };
+      return { ok: false, stdout: '' };
+    };
+    expect(checkUnitShards({ repo: 'o/r', sha: SHA, run })).toEqual({ ok: true, runId: 11, problems: [] });
+  });
+  it('with no steps kept anywhere, a successful job whose log ran its full shard counts; one that ran only related tests does not', () => {
+    const mk = (logFor) => (args) => {
+      if (args[1].includes('/actions/runs?')) return { ok: true, stdout: JSON.stringify({ workflow_runs: [wr(12)] }) };
+      if (args[1].includes('/runs/12/jobs')) return { ok: true, stdout: JSON.stringify({ jobs: [1, 2, 3, 4, 5].map((n) => ({ id: 1200 + n, name: `Unit tests (${n})`, status: 'completed', conclusion: 'success', steps: [] })) }) };
+      const logs = args.find((a) => /actions\/jobs\/\d+\/logs$/.test(a));
+      if (logs) return { ok: true, stdout: logFor(Number(logs.match(/jobs\/(\d+)/)[1]) - 1200) };
+      if (/actions\/jobs\/\d+$/.test(args[1])) return { ok: true, stdout: JSON.stringify({ steps: [] }) };
+      return { ok: false, stdout: '' };
+    };
+    expect(checkUnitShards({ repo: 'o/r', sha: SHA, run: mk((n) => `##[group]Run npm run test:run -- --shard=${n}/5`) }).ok).toBe(true);
+    expect(checkUnitShards({ repo: 'o/r', sha: SHA, run: mk((n) => `##[group]Run npm run test:related -- --shard=${n}/5`) }).ok).toBe(false);
+  });
   it('a head with no CI run at all is a refusal', () => {
     const r = checkUnitShards({ repo: 'o/r', sha: SHA, run: fakeGh({ runs: { workflow_runs: [] }, jobsByRun: {} }).run });
     expect(r.ok).toBe(false);

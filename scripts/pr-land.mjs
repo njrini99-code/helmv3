@@ -243,7 +243,29 @@ export function checkUnitShards({ repo, sha, run }) {
     }
     return jobs;
   };
-  const readAllJobs = (runId) => readJobsPaged(runId, 100) ?? readJobsPaged(runId, 10) ?? readJobsGraph(runId);
+  // The listing can also come back with a finished job's `steps` empty; such a unit job is read again on its own, which has them.
+  // GitHub sometimes keeps no steps for a finished job at all (listing, single job and GraphQL alike). Then the job's log decides:
+  // a job that concluded success and whose log ran the full-suite command for its shard ran that shard (a failing suite fails the
+  // job). Anything else keeps the job step-less, which fails closed.
+  const stepsFromLog = (j) => {
+    const n = String(j.name).match(/\((\d+)\)/)?.[1];
+    if (j.conclusion !== 'success' || !n) return j;
+    const r = run(['api', '--allow-escape-sequences', `repos/${repo}/actions/jobs/${j.id}/logs`]);
+    const ran = r.ok && String(r.stdout).includes(`Run npm run test:run -- --shard=${n}/${UNIT_SHARDS.length}`);
+    return ran ? { ...j, steps: [{ name: `Unit tests (shard ${n}/${UNIT_SHARDS.length})`, conclusion: 'success' }] } : j;
+  };
+  const withSteps = (jobs) => {
+    if (!jobs) return null;
+    const out = [];
+    for (const j of jobs) {
+      if (/^Unit tests \(\d+\)$/.test(j.name ?? '') && j.status === 'completed' && !(j.steps ?? []).length && j.id != null) {
+        const one = readJsonRetry(['api', `repos/${repo}/actions/jobs/${j.id}`]);
+        out.push(one && Array.isArray(one.steps) && one.steps.length ? one : stepsFromLog(j));
+      } else out.push(j);
+    }
+    return out;
+  };
+  const readAllJobs = (runId) => withSteps(readJobsPaged(runId, 100) ?? readJobsPaged(runId, 10)) ?? readJobsGraph(runId);
   const listed = readJson(['api', `repos/${repo}/actions/runs?head_sha=${sha}&per_page=100`]);
   if (!listed || !Array.isArray(listed.workflow_runs)) return { ok: false, runId: null, problems: ['could not read the CI runs for this head commit'] };
   const runs = [];
