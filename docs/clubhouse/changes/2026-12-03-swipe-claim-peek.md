@@ -1,3 +1,5 @@
+# Clubhouse (cross-page) — Changelog
+
 ## 2026-12-03 — A swipe's claim cancels a peek's hold; rows that only open
 
 ```text

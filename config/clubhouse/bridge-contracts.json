@@ -2586,7 +2586,7 @@
     "category": 1,
     "item": 91,
     "name": "A_ROW_SWIPES_TO_MESSAGE_OR_AVAILABILITY",
-    "meaning": "ROS-2: on the coach's phone roster a row swiped right shows Message (a conversation with the player) and swiped left the two availability states the player is not in (Injured amber, Away plain, Available green; an inactive player has Message only). A side opens to its actions and stops; letting go never runs one, so a pick is always a tap, and the write is Roster's availability action (CH-3009 on failure, CH-3405 in flight), whose server checks the coach. The swipe yields to the edge swipe Back (a touch from the left 24 px), to vertical scroll (claimed at 10 px, sideways only) and to a pull to refresh already under way, and cancels a peek's hold under the finger. Each row has a focusable 'Actions for <name>' button (VoiceOver, a keyboard) that opens the same actions as a sheet, Player actions in the profile has them too, and the list says once 'Swipe a player for Message or availability. Hold for a peek.' Remove and Mark inactive are never on a swipe.",
+    "meaning": "ROS-2: on the coach's phone roster a row swiped right shows Message (a conversation with the player) and swiped left the two availability states the player is not in (Injured amber, Away plain, Available green; an inactive player has Message only). A side opens to its actions and stops; letting go never runs one, so a pick is always a tap, and the write is Roster's availability action (CH-3009 on failure, CH-3405 in flight), whose server checks the coach. The swipe yields to the edge swipe Back (a touch from the left 24 px), to vertical scroll (claimed at 10 px, sideways only) and to a pull to refresh already under way, and cancels a peek's hold under the finger. Each row has a focusable 'Actions for {name}' button (VoiceOver, a keyboard) that opens the same actions as a sheet, Player actions in the profile has them too, and the list says once 'Swipe a player for Message or availability. Hold for a peek.' Remove and Mark inactive are never on a swipe.",
     "status": "implemented",
     "where": "src/clubhouse/screens/roster/RosterPhoneCrh.tsx#rowSwipeActions; src/clubhouse/screens/roster/RosterPhoneCrh.tsx#rowMenu; src/clubhouse/ui/SwipeRow.tsx#SwipeRow; src/clubhouse/lib/swipe-row.ts#swipeLanding",
     "tests": [
@@ -2614,7 +2614,7 @@
     "category": 1,
     "item": 93,
     "name": "AN_OLD_INJURY_ASKS_WHETHER_IT_STILL_HOLDS",
-    "meaning": "ROS-6: an injury marked STALE_INJURY_DAYS (21) calendar days ago or more, on the team's clock, asks in the phone profile's Availability section and at the top of the desk's player panel 'Is <first> still injured?' with 'Marked injured N days ago.', and two keys: Still injured (writes Injured again, which moves its date) and '<first>’s available'. Its since date on the Out row and in the desk's column turns amber. Away is never asked about.",
+    "meaning": "ROS-6: an injury marked STALE_INJURY_DAYS (21) calendar days ago or more, on the team's clock, asks in the phone profile's Availability section and at the top of the desk's player panel 'Is {first} still injured?' with 'Marked injured N days ago.', and two keys: Still injured (writes Injured again, which moves its date) and '{first}’s available'. Its since date on the Out row and in the desk's column turns amber. Away is never asked about.",
     "status": "implemented",
     "where": "src/clubhouse/screens/roster/RosterPeek.tsx#AvailabilityPanel; src/clubhouse/screens/roster/format.ts#isStaleInjury",
     "tests": [
@@ -3638,7 +3638,7 @@
     "item": 8,
     "name": "THE_PLAYERS_ROSTER_NAMES_THE_COACHES",
     "chCode": "CH-3808",
-    "meaning": "The player's roster names the coaches (wave 7, decision D): a \"Coaches\" group above the players: name and role (\"Head coach\" first, else their title, else \"Coach\"). Each coach whose account id came back has Message (ROS-9, owner pick 2026-12-03), a link named \"Message <coach>\" to a conversation with them (`/golf/dashboard/messages?user=<id>`, as Home's Message your coach); without the id the row is text. Desktop: a Coach and Role table with Message in a third cell; phone: a list under its heading, after \"Players\". Left out when the staff read failed (logged `playerCoaches`) or none is on record",
+    "meaning": "The player's roster names the coaches (wave 7, decision D): a \"Coaches\" group above the players: name and role (\"Head coach\" first, else their title, else \"Coach\"). Each coach whose account id came back has Message (ROS-9, owner pick 2026-12-03), a link named \"Message {coach}\" to a conversation with them (`/golf/dashboard/messages?user=<id>`, as Home's Message your coach); without the id the row is text. Desktop: a Coach and Role table with Message in a third cell; phone: a list under its heading, after \"Players\". Left out when the staff read failed (logged `playerCoaches`) or none is on record",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/roster.md"
   },

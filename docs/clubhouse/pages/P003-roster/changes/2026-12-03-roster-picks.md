@@ -18,12 +18,12 @@ Held items:     ROS-3 (contact details) deferred by the owner pending a security
   Inactive. The team card counts "5 can play · 1 injured · 1 away · 2 waiting".
 - ROS-2: a coach's phone row swipes right to Message and left to the two availability states the player is not in
   (`SwipeRow` with `full={false}`: it opens and stops, a pick is a tap). It yields to the edge swipe Back, vertical
-  scroll and a pull already under way, and cancels a peek's hold. "Actions for <name>" (focusable, VoiceOver) and
+  scroll and a pull already under way, and cancels a peek's hold. "Actions for {name}" (focusable, VoiceOver) and
   Player actions offer the same; a hint under the list says so once.
 - ROS-4: a new team's roster with a code leads with it: Share invite link (or Copy invite link), Copy code, three
   steps, Email players instead. Phone and desk. `useInviteShare` is shared with Invite players.
 - ROS-5: a join request reads "Freshman · Handicap 4.2" and "Asked 2 days ago"; one request is decided on the row.
-- ROS-6: an injury marked `STALE_INJURY_DAYS` (21) days ago or more asks "Is <first> still injured?" in the phone
+- ROS-6: an injury marked `STALE_INJURY_DAYS` (21) days ago or more asks "Is {first} still injured?" in the phone
   profile's Availability and at the top of the desk's player panel (`StaleInjuryAsk`), and its since date turns amber.
 - ROS-7: the phone says "Updated 4:52 PM" under the team; the shell's pull to refresh is held off while a roster
   write is in flight (`data-ch-pull-hold`).
