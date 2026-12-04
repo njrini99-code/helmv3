@@ -644,7 +644,12 @@ Reply where a reply is still owed, as the Day row does (Calendar tab scout,
 reply", amber on the event's own day, tertiary before it; hidden words "4 replies
 still out") on an event that asks for replies and would still take one; it gives
 way to a Reply, Cancelled, change or Now badge, and is not shown when the replies
-read failed (CAL-6, owner pick 2026-12-03). The phone spec is `docs/clubhouse/phone/calendar.md` (approved, D-22);
+read failed (CAL-6, owner pick 2026-12-03). A player's Day row keeps their own
+answer as its mark until the event starts (Going in green; Maybe and Can't
+make it neutral), last in the same order; when the re-read confirms a new
+reply, the old badge and the new crossfade on the quick beat (iOS curve) and
+the row takes L6's changed wash (`data-ch-saved`, 520 ms), on the viewer's own
+row only (CAL-12, owner pick 2026-12-03). The phone spec is `docs/clubhouse/phone/calendar.md` (approved, D-22);
 its differences from the board are Q-67.
 
 | Bridge ID | Code | Name | Meaning |

@@ -4839,3 +4839,21 @@ html[data-fw-theme='dark'] .ch-ev--busy::after {
   line-height: var(--ch-lead-caption);
   color: var(--ch-text-tertiary);
 }
+
+/* CAL-12: a player's own answer stays on their row (Going green, Maybe and Can't make it neutral) until the event starts.
+   When the re-read confirms a new one, the old badge and the new share the slot and crossfade on the quick beat, iOS
+   curve; opacity only, so Reduce Motion keeps it as it is, and Animations off (tokens at 0) makes it instant. The row's
+   wash is L6's (MO-9 B: `li[data-ch-saved]`). */
+.ch-calm-ev__mine {
+  display: grid;
+  justify-items: end;
+}
+.ch-calm-ev__mine > * {
+  grid-area: 1 / 1;
+}
+.ch-calm-ev__mine-out {
+  animation: ch-out var(--ch-dur-quick) var(--ch-ease-ios) both;
+}
+.ch-calm-ev__mine-in {
+  animation: ch-in var(--ch-dur-quick) var(--ch-ease-ios) both;
+}

@@ -26,10 +26,11 @@ import { MarkBadge, MovedAwayRow, useRowMark } from './change-note';
 import type { ChMovedAway } from './change-view';
 import { useMarkReader } from '../../lib/use-change-marks';
 import { PhoneTop } from '../../shell/phone-chrome';
-import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, yourTimeLine, zoneGapMin, zoneGapWords, rangeLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView } from './model';
+import { addDays, dayNum, dowOf, fmtHour, monthKey, monthName, overlapLines, playerReplyNeeded, repliesOut, rowTimes, yourTimeLine, zoneGapMin, zoneGapWords, rangeLabel, weekDates, yearOf, type ChCalEvent, type ChCalOverlap, type ChCalPerson, type ChCalView, type ChRsvp } from './model';
 import { AgendaView, eventTitle, type ChNow } from './views';
 import { roundLabel } from './round-label';
 import { useDeviceZone } from './device-zone';
+import { myAnswer, useAnswerLandings } from './reply-landing';
 import { MonthGrid } from './month';
 import { plural, pluralWord } from '../../lib/plural';
 
@@ -455,6 +456,12 @@ function DayPage({
     const from = new Map([...before].map(([id, r]) => [id, new DOMRect(r.left + box.left, r.top + box.top, r.width, r.height)]));
     flipFrom(el.querySelectorAll<HTMLElement>(':scope > li[data-ev-id]'), from, false);
   });
+  // CAL-12: the player's own answer on each row, and the rows where the re-read just confirmed a new one.
+  const answers = new Map(list.flatMap((e) => {
+    const a = myAnswer(e, coach ? null : (viewerId ?? null), now);
+    return a ? [[`${e.id}${e.date}`, a] as const] : [];
+  }));
+  const landings = useAnswerLandings(answers);
   // The day's count, as the desk's: a cancelled event is still listed (struck) but not counted (Calendar tab scout, 2026-12-03).
   const team = list.filter((e) => e.type !== 'class' && e.type !== 'busy' && !e.cancelled);
   const blocks = list.filter((e) => (e.type === 'class' || e.type === 'busy') && !e.cancelled).length;
@@ -533,6 +540,9 @@ function DayPage({
             const out = countReplies ? repliesOut(e, now) : 0;
             const times = rowTimes(e, false, clock);
             const yours = teamTz ? yourTimeLine(e, teamTz, deviceTz, clock) : null;
+            // CAL-12: the player's answer stays on the row as their mark; it lands (wash, crossfade) when just confirmed.
+            const mine = answers.get(`${e.id}${e.date}`) ?? null;
+            const landedFrom = landings.get(`${e.id}${e.date}`);
             return (
               <Fragment key={`${e.id}${e.date}`}>
                 {before.map((g) => (
@@ -540,7 +550,7 @@ function DayPage({
                     <MovedAwayRow g={g} variant="phone" onOpen={() => (haptic('select'), onOpen(g.id, g.toDate))} />
                   </li>
                 ))}
-              <li data-ev-id={e.id}>
+              <li data-ev-id={e.id} data-ch-saved={landedFrom !== undefined ? '' : undefined}>
                 {i === nowAt && nowLine}
                 {/* P006-C3: a hold lifts the event's card with its actions; the row keeps its tap. P-4: a coach's movable
                     row is picked up by the hold instead, and opens its peek when let go without moving. */}
@@ -568,7 +578,7 @@ function DayPage({
                     </span>
                     <span className="ch-calm-ev__b">
                       <b>{title}</b>
-                      <span className="ch-sr-only">{`${roundLabel(e, title).spokenRound}, ${e.allDay ? 'all day' : e.span?.start != null ? rangeLabel(e, clock) : `${fmtHour(e.start!, true, clock)} to ${fmtHour(e.end!, true, clock)}`}${past ? ', ended' : ''}${clash ? `, ${clash.charAt(0).toLowerCase()}${clash.slice(1)}` : ''}${reply ? ', needs your reply' : ''}${e.cancelled ? ', cancelled' : ''}${mark?.aria ?? ''}${out ? `, ${plural(out, 'reply', 'replies')} still out` : ''}${yours ? `, ${yours}` : ''}`}</span>
+                      <span className="ch-sr-only">{`${roundLabel(e, title).spokenRound}, ${e.allDay ? 'all day' : e.span?.start != null ? rangeLabel(e, clock) : `${fmtHour(e.start!, true, clock)} to ${fmtHour(e.end!, true, clock)}`}${past ? ', ended' : ''}${clash ? `, ${clash.charAt(0).toLowerCase()}${clash.slice(1)}` : ''}${reply ? ', needs your reply' : ''}${e.cancelled ? ', cancelled' : ''}${mark?.aria ?? ''}${out ? `, ${plural(out, 'reply', 'replies')} still out` : ''}${yours ? `, ${yours}` : ''}${mine && mine !== 'pending' && !reply ? `, ${ANSWER_WORD[mine].toLowerCase()}` : ''}`}</span>
                       {/* A class's code is already in its title ("Priya · STAT 201"), so its line names only the room. */}
                       <span className={mark?.sub ? 'ch-calm-ev__sub' : undefined} aria-hidden="true">
                         {mark?.sub ?? (block && e.busyOnly ? 'Busy' : e.type === 'busy' ? 'Your busy time' : [roundLabel(e, title).caption, e.location].filter(Boolean).join(' · '))}
@@ -607,6 +617,8 @@ function DayPage({
                       <span className={'ch-calm-ev__out ch-num' + (e.date === now.date ? ' is-due' : '')} aria-hidden="true">
                         {out} to reply
                       </span>
+                    ) : mine && mine !== 'pending' ? (
+                      <AnswerMark answer={mine} from={landedFrom} />
                     ) : null}
                   </button>
                 </EventPeek>
@@ -625,5 +637,34 @@ function DayPage({
         </ol>
       )}
     </>
+  );
+}
+
+/** CAL-12: the player's own answer as a row's mark: Going in green, Maybe and Can't make it neutral. */
+const ANSWER_WORD: Record<Exclude<ChRsvp, 'pending'>, string> = { accepted: 'Going', maybe: 'Maybe', declined: 'Can’t make it' };
+const ANSWER_TONE: Record<Exclude<ChRsvp, 'pending'>, 'positive' | 'neutral'> = { accepted: 'positive', maybe: 'neutral', declined: 'neutral' };
+
+/**
+ * CAL-12: the mark, and its landing. When the re-read has just confirmed a new answer (`from`), the old badge (Reply, or
+ * the previous answer) and the new one share the slot and crossfade on the quick beat on the iOS curve; Reduce Motion
+ * keeps the fade (no scale anywhere), Animations off makes it instant (the tokens go to 0).
+ */
+function AnswerMark({ answer, from }: { answer: Exclude<ChRsvp, 'pending'>; from?: ChRsvp }) {
+  const badge = (a: ChRsvp) =>
+    a === 'pending' ? (
+      <Badge tone="warning" decorative>
+        Reply
+      </Badge>
+    ) : (
+      <Badge tone={ANSWER_TONE[a]} decorative>
+        {ANSWER_WORD[a]}
+      </Badge>
+    );
+  if (from === undefined || from === answer) return <span className="ch-calm-ev__mine">{badge(answer)}</span>;
+  return (
+    <span className="ch-calm-ev__mine is-landing">
+      <span className="ch-calm-ev__mine-out">{badge(from)}</span>
+      <span className="ch-calm-ev__mine-in">{badge(answer)}</span>
+    </span>
   );
 }
