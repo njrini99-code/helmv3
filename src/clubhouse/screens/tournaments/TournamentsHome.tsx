@@ -51,7 +51,6 @@ export function TournamentsHome({ data, load, phone: forced, live = false }: Tou
 function HomeLoading({ phone }: { phone: boolean }) {
   return (
     <TourLoading view="home" phone={phone} title="Tournaments" className="ch-tour-home">
-      <Skeleton width="100%" height={phone ? 44 : 40} radius={12} />
       {phone ? (
         <>
           <Skeleton width="100%" height={132} radius={16} shape="solid" />

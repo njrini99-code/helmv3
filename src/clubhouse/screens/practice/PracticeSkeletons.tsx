@@ -3,6 +3,7 @@ import { LargeTitleSkeleton } from '../../ui/LargeTitle';
 import { SkelLine, Skeleton } from '../../ui/States';
 import { PlanSheetSkeleton } from '../coachhelm/plan/sheet/PlanSheetSkeleton';
 import { PAPER } from './paper';
+import { PracticeTabs, type PracticeTab } from './PracticeTabs';
 import { PLAN_STARTERS } from './starters';
 
 /**
@@ -44,16 +45,15 @@ function Head({ title, line, keys }: { title: { phone: number; desk: number }; l
   );
 }
 
-/** Plans · Drills · Groups · Templates in waiting: the well at its loaded size, hugging its labels on a Mac and the page's width on a phone. */
-function Tabs() {
+/**
+ * Plans · Drills · Groups · Templates in waiting: the real tabs, held (inert, hidden from assistive tech), at the tab this route is.
+ * They were a grey bar, so a tap on a tab turned the control just used into a bar and back when the page landed.
+ */
+function Tabs({ active }: { active: PracticeTab }) {
   return (
     <>
-      <div className="ch-prc-tabs ch-prc-sk-desk" aria-hidden="true">
-        <Skeleton width={319} height={38} radius={16} />
-      </div>
-      <div className="ch-prc-tabs ch-prc-sk-phone" aria-hidden="true">
-        <Skeleton width="100%" height={44} radius={16} />
-      </div>
+      <PracticeTabs active={active} held layout="desk" />
+      <PracticeTabs active={active} held layout="phone" />
     </>
   );
 }
@@ -118,7 +118,7 @@ export function PracticeHomeSkeleton() {
     <main className="ch-page ch-prc" data-ch="practice" aria-busy="true" aria-label="Loading practice">
       <Head title={{ phone: 106, desk: 137 }} line={161} keys={[108, 115]} />
       {/* The tabs under the head, as on every tab's page and as the loaded Plans tab draws them. */}
-      <Tabs />
+      <Tabs active="plans" />
       <section aria-hidden="true">
         <Week />
       </section>
@@ -417,7 +417,7 @@ export function PracticeLibrarySkeleton({ tab }: { tab: 'drills' | 'groups' | 't
   return (
     <main className="ch-page ch-prc" data-ch="practice" aria-busy="true" aria-label={`Loading ${tab}`}>
       <Head title={TITLE[tab]} keys={KEY[tab] ? [...KEY[tab]] : undefined} />
-      <Tabs />
+      <Tabs active={tab} />
       {body}
     </main>
   );

@@ -2651,14 +2651,14 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/tournaments/Compare.tsx`
 
-- CTL-P016-001 179 `button` "{label}" (button, onClick)
-- CTL-P016-002 197 `Button` "Edit comparison" (button, onClick)
-- CTL-P016-003 206 `IconButton` "Swap sides" (button, onClick)
-- CTL-P016-004 207 `IconButton` "Reset to preset" (button, onClick)
-- CTL-P016-005 227 `button` "{label}" (button, onClick, role=tab)
-- CTL-P016-006 263 `Button` "Add event" (button, href)
-- CTL-P016-007 279 `Button` "Show comparison" (button, onClick)
-- CTL-P016-008 287 `button` "{label}" (button, onClick)
+- CTL-P016-001 178 `button` "{label}" (button, onClick)
+- CTL-P016-002 196 `Button` "Edit comparison" (button, onClick)
+- CTL-P016-003 205 `IconButton` "Swap sides" (button, onClick)
+- CTL-P016-004 206 `IconButton` "Reset to preset" (button, onClick)
+- CTL-P016-005 226 `button` "{label}" (button, onClick, role=tab)
+- CTL-P016-006 262 `Button` "Add event" (button, href)
+- CTL-P016-007 278 `Button` "Show comparison" (button, onClick)
+- CTL-P016-008 286 `button` "{label}" (button, onClick)
 
 ### `src/clubhouse/screens/tournaments/EventDesk.tsx`
 
@@ -2810,18 +2810,18 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/tournaments/TournamentsHome.tsx`
 
-- CTL-P016-108 96 `Button` "Add event" (button, href)
-- CTL-P016-109 115 `Button` "{Link rounds ({candidates})|Link r…" (button, href)
-- CTL-P016-110 199 `Link` "{name}" (link, href)
-- CTL-P016-111 215 `Button` "{label}" (button, href)
-- CTL-P016-112 219 `Button` "Compare lineup options" (button, href)
-- CTL-P016-113 239 `LedgerRow` "{name}" (href)
-- CTL-P016-114 299 `Button` "Set up {title}" (button, href) CH-16352
-- CTL-P016-115 302 `Button` "Add a tournament" (button, href) CH-16352
-- CTL-P016-116 319 `Button` "Add a tournament" (button, href) CH-16352
-- CTL-P016-117 322 `Button` "Plan from here instead" (button, href) CH-16352
-- CTL-P016-118 349 `LedgerRow` "{title}" (href)
-- CTL-P016-119 376 `button` "{label} ({length})" (button, onClick)
+- CTL-P016-108 95 `Button` "Add event" (button, href)
+- CTL-P016-109 114 `Button` "{Link rounds ({candidates})|Link r…" (button, href)
+- CTL-P016-110 198 `Link` "{name}" (link, href)
+- CTL-P016-111 214 `Button` "{label}" (button, href)
+- CTL-P016-112 218 `Button` "Compare lineup options" (button, href)
+- CTL-P016-113 238 `LedgerRow` "{name}" (href)
+- CTL-P016-114 298 `Button` "Set up {title}" (button, href) CH-16352
+- CTL-P016-115 301 `Button` "Add a tournament" (button, href) CH-16352
+- CTL-P016-116 318 `Button` "Add a tournament" (button, href) CH-16352
+- CTL-P016-117 321 `Button` "Plan from here instead" (button, href) CH-16352
+- CTL-P016-118 348 `LedgerRow` "{title}" (href)
+- CTL-P016-119 375 `button` "{label} ({length})" (button, onClick)
 
 ### `src/clubhouse/screens/tournaments/WhoCounted.tsx`
 
@@ -2853,7 +2853,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/tournaments/parts.tsx`
 
-- CTL-P016-133 126 `Link` "{children}" (link, href)
+- CTL-P016-133 130 `Link` "{children}" (link, href)
 
 ### `src/clubhouse/screens/tournaments/round-actions.tsx`
 
