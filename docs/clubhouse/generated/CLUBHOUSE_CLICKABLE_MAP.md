@@ -2988,22 +2988,22 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P017-043 138 `Link` "{title} {wholeFacts} {{line}|}{Edits n…" (link, href)
 - CTL-P017-044 188 `Button` "Open the calendar" (button, href)
 - CTL-P017-045 194 `PhoneIconAction` "New plan" (onClick)
-- CTL-P017-153 199 `Button` "Insights and hours" (button, href)
-- CTL-P017-046 203 `Button` "Plan format" (button, href)
-- CTL-P017-047 204 `Button` "New plan" (button, onClick)
-- CTL-P017-048 230 `button` "Ask CoachHelm It draft…" (button, onClick) CH-13396
-- CTL-P017-049 239 `Link` "Start from a template Six sta…" (link, href) CH-13396
-- CTL-P017-050 248 `button` "Blank Add blocks yours…" (button, onClick) CH-13396
-- CTL-P017-154 290 `Link` "{more} more {pluralWord} in t…" (link, href) CH-13204
-- CTL-P017-172 305 `Button` "Review and publish" (button, href) CH-13204
-- CTL-P017-173 310 `Button` "Publish edits" (button, href) CH-13204
-- CTL-P017-053 315 `Button` "Build plan" (button, onClick) CH-13204
-- CTL-P017-051 320 `Button` "Open plan" (button, href) CH-13204
-- CTL-P017-052 325 `Button` "{Edit|Keep building}" (button, href) CH-13204
-- CTL-P017-054 345 `Button` "New plan" (button, onClick) CH-13396
-- CTL-P017-055 382 `button` "Past plans ({length})" (button, onClick)
-- CTL-P017-056 391 `Button` "Show more" (button, onClick)
-- CTL-P017-057 398 `Link` "Plan format" (link, href)
+- CTL-P017-153 200 `Button` "Insights and hours" (button, href)
+- CTL-P017-046 206 `Button` "Plan format" (button, href)
+- CTL-P017-047 207 `Button` "New plan" (button, onClick)
+- CTL-P017-048 233 `button` "Ask CoachHelm It draft…" (button, onClick) CH-13396
+- CTL-P017-049 242 `Link` "Start from a template Six sta…" (link, href) CH-13396
+- CTL-P017-050 251 `button` "Blank Add blocks yours…" (button, onClick) CH-13396
+- CTL-P017-154 293 `Link` "{more} more {pluralWord} in t…" (link, href) CH-13204
+- CTL-P017-172 308 `Button` "Review and publish" (button, href) CH-13204
+- CTL-P017-173 313 `Button` "Publish edits" (button, href) CH-13204
+- CTL-P017-053 318 `Button` "Build plan" (button, onClick) CH-13204
+- CTL-P017-051 323 `Button` "Open plan" (button, href) CH-13204
+- CTL-P017-052 328 `Button` "{Edit|Keep building}" (button, href) CH-13204
+- CTL-P017-054 348 `Button` "New plan" (button, onClick) CH-13396
+- CTL-P017-055 385 `button` "Past plans ({length})" (button, onClick)
+- CTL-P017-056 394 `Button` "Show more" (button, onClick)
+- CTL-P017-057 401 `Link` "Plan format" (link, href)
 
 ### `src/clubhouse/screens/practice/PracticeSheet.tsx`
 
