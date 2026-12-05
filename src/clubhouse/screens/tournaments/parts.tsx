@@ -146,7 +146,15 @@ const DETAIL_VIEWS: ReadonlySet<ChTourView> = new Set(['desk', 'review', 'links'
  */
 export function TourLoading({ view, phone, title, className, children }: { view: ChTourView; phone: boolean; title: string; className?: string; children: ReactNode }) {
   // The three views under the head's switch draw it, held, at the view the address names (TourViewSwitch).
-  const held = SWITCHED.has(view) ? <TourViewSwitch current={view as 'home' | 'compare' | 'history'} phone={phone} held /> : null;
+  // Beside it, where the loaded head puts Add event (its quiet key on all three views), so the switch stands where it will: the head's
+  // actions sit at its right edge on a desk, and the switch slides left when a button arrives beside it. Link rounds, which Events
+  // shows only when there are rounds to link, is not held: its place is not known before the page lands.
+  const held = SWITCHED.has(view) ? (
+    <>
+      <TourViewSwitch current={view as 'home' | 'compare' | 'history'} phone={phone} held />
+      <Skeleton width={phone ? '100%' : 108} height={phone ? 44 : 36} radius={12} />
+    </>
+  ) : null;
   return (
     <TourMain view={view} phone={phone} busy label={`Loading ${title.toLowerCase()}`} className={'ch-tour--skel' + (className ? ` ${className}` : '')}>
       {phone ? (

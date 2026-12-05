@@ -16,6 +16,10 @@ Held items:     a shared tournaments layout that keeps the view switch mounted
 - `parts.tsx`: `TourViewSwitch` takes `held` (inert, hidden from assistive tech). `TourLoading` draws it,
   held, in the head's actions slot (a phone: under the title, a desk: at the head's right) for Events,
   Compare and History, at the view the address names.
+- `parts.tsx`: beside the held switch the loading head holds Add event's place (108 x 36 on a desk, full
+  width 44 on a phone), so the right-aligned switch does not slide left when the button arrives. Link
+  rounds (Events only, when there is something to link) is not held; its place is not known before the
+  page lands.
 - `TournamentsLoading.tsx`, `TournamentsHome.tsx`, `Compare.tsx`: the 40/44 px grey bar that stood in
   for the switch under the head is gone. History keeps its bar: that one stands for the trend's lens
   control, which is a different control.
