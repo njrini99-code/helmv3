@@ -2234,8 +2234,12 @@ features:
         - src/lib/native/**
         - src/lib/utils/capacitor.ts
         # Native-UA marketing redirect must exempt the app-shell resources
-        # (/sw.js, /manifest.json, /offline.html, /monitoring).
+        # (/sw.js, /manifest.json, /offline.html, /monitoring, /warm).
         - src/proxy.ts
+        # Keeps the page function booted so the app's first Home doesn't wait on a cold start.
+        - src/app/warm/page.tsx
+        - src/app/api/cron/warm-pages/route.ts
+        - src/lib/cron/warm-pages.ts
         - src/lib/utils/push-registration.ts
         - src/lib/utils/haptics-pref.ts
         - src/lib/fairway/haptics.ts
@@ -2245,6 +2249,8 @@ features:
         - ios/App/CapApp-SPM/**
         - capacitor.config.ts
       tests:
+        - src/lib/cron/__tests__/warm-pages.test.ts
+        - src/__tests__/proxy-shell-files.test.ts
         - src/test/lib/native-capabilities.test.ts
         - src/test/lib/haptics-pref.test.ts
         - src/test/lib/push-registration-pending-token.test.ts

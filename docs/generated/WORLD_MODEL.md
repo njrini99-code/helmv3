@@ -179,7 +179,7 @@ iOS Native Shell · active · criticality high · owner product
 - **Relations:** 0 doc/structurally-evidenced, 2 import-graph-only (weak)
 - **Tables:** none
 - **RPCs:** none
-- **Test surfaces:** 3
+- **Test surfaces:** 5
 - **Sentry/admin_events signals:** none
 
 ### `lift_lab`
@@ -357,6 +357,7 @@ Team Operations · active · criticality high · owner product
 | `vercel_cron:/api/cron/v3/goal-suggestions-write` | vercel_cron | `coachhelm_ai` |
 | `vercel_cron:/api/cron/v3/standing-refresh` | vercel_cron | `coachhelm_ai` |
 | `vercel_cron:/api/cron/v3/standing-refresh-dirty` | vercel_cron | `coachhelm_ai` |
+| `vercel_cron:/api/cron/warm-pages` | vercel_cron | `ios_native_shell` |
 | `vercel_cron:/api/jobs/consume` | vercel_cron | _unmapped_ |
 
 ---

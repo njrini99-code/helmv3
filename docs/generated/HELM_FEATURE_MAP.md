@@ -333,7 +333,7 @@ is a second thing to keep true.
 **iOS Native Shell** · active · criticality high · owner product
 
 - **Behaviour:** `memory/features/ios-native-shell.md`
-- **Code:** `src/components/providers/CapacitorProvider.tsx`, `src/lib/native/**`, `src/lib/utils/capacitor.ts`, `src/proxy.ts`, `src/lib/utils/push-registration.ts`, `src/lib/utils/haptics-pref.ts` … and 8 more in the registry
+- **Code:** `src/components/providers/CapacitorProvider.tsx`, `src/lib/native/**`, `src/lib/utils/capacitor.ts`, `src/proxy.ts`, `src/app/warm/page.tsx`, `src/app/api/cron/warm-pages/route.ts` … and 13 more in the registry
 - **Telemetry:** none. The Capacitor shell wraps the web app. Telemetry attributes to whichever feature the user is in, so a shell-specific key would double-count rather than measure anything new.
 - **Incidents:** none recorded
 - **Repair units:** none in the queue

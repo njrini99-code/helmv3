@@ -54,7 +54,8 @@ function isNativeUserAgent(request: NextRequest): boolean {
 // 2026-09-17). The check in `proxy` holds the same line if a request gets past
 // the matcher. Kept in sync with the matcher and with the copy in
 // src/lib/supabase/middleware.ts.
-const APP_SHELL_FILES = ['/sw.js', '/manifest.json', '/offline.html', '/monitoring'];
+// `/warm` is the page the warm-pages cron asks for (src/app/warm/page.tsx): it needs no session either.
+const APP_SHELL_FILES = ['/sw.js', '/manifest.json', '/offline.html', '/monitoring', '/warm'];
 
 function isAppShellFile(pathname: string): boolean {
   return APP_SHELL_FILES.some((path) => pathname === path || pathname.startsWith(`${path}/`));
@@ -179,9 +180,9 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
-     * - sw.js, manifest.json, offline.html, monitoring (APP_SHELL_FILES, exact)
+     * - sw.js, manifest.json, offline.html, monitoring, warm (APP_SHELL_FILES, exact)
      * - public files with common image extensions
      */
-    '/((?!_next/static|_next/image|favicon.ico|sw\\.js$|manifest\\.json$|offline\\.html$|monitoring(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|sw\\.js$|manifest\\.json$|offline\\.html$|monitoring(?:/|$)|warm$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

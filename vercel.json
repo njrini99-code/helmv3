@@ -65,6 +65,10 @@
       "schedule": "*/1 * * * *"
     },
     {
+      "path": "/api/cron/warm-pages",
+      "schedule": "*/2 * * * *"
+    },
+    {
       "path": "/api/cron/v3/standing-refresh",
       "schedule": "20 2 * * *"
     },
