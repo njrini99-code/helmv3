@@ -25,9 +25,12 @@ const Card = ({ title }: { title: string }) => (
  */
 export function FileSkeleton({ first, chained = false }: { first: string | null; chained?: boolean }) {
   const who = first ?? 'This player';
+  const label = first ? `Loading ${first}’s file` : 'Loading this player’s file';
   const phone = useChPhone();
   return (
-    <main className={'ch-hf is-loading ' + (phone ? 'is-phone' : 'is-desk')} aria-busy="true" data-skel={chained ? 'chained' : undefined}>
+    // The `Loading` label is how the shell knows a page is a route's loading state (RouteFrame's arrival fade, the top bar's hidden
+    // actions, the sign-in curtain's wait): a busy page without it was none of those.
+    <main className={'ch-hf is-loading ' + (phone ? 'is-phone' : 'is-desk')} aria-busy="true" aria-label={label} data-skel={chained ? 'chained' : undefined}>
       <div className="ch-hf-flow">
         <section className="feat" aria-busy="true">
           <div className="sk">
