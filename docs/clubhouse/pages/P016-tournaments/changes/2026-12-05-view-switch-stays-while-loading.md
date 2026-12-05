@@ -8,8 +8,7 @@ PR/commit:      agent/contrast-and-motion
 Contract IDs:   none
 Actions:        none
 Data impact:    none
-Held items:     the live round's R1, R2 switch: its loading state cannot know how many rounds the event has,
-                so it is not drawn; a shared tournaments layout would keep both switches mounted
+Held items:     a shared tournaments layout that keeps the view switch mounted
 ```
 
 ### Changed
@@ -22,6 +21,12 @@ Held items:     the live round's R1, R2 switch: its loading state cannot know ho
   control, which is a different control.
 - `__tests__/loading-switch.test.tsx`: the three views draw the held switch with their own view
   selected, and the other views draw none.
+
+- `LiveRound.tsx`: the round switch (R1, R2, R3) answers at once. It changes only the address's query, so
+  the route shows no loading state while the next round is read, and the switch took its choice from the
+  page's data, so a tap showed nothing until the server answered. It now keeps the tapped round and
+  follows the page's round when the page lands (History's pattern).
+- `__tests__/live-round-switch.test.tsx`: the tapped round is selected before the page answers.
 
 ### Why
 

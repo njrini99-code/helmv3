@@ -88,6 +88,14 @@ function LivePage({ data, phone }: { data: ChTourLiveSnapshot; phone: boolean })
   const { refresh, refreshing } = useRefresh();
   const e = data.event;
   const r = data.round;
+  // The round the switch shows, kept here so a press answers at once; it follows the page's round when the page lands (the
+  // address changes only its query, so the route has no loading state of its own to stand in for the wait).
+  const [seenRound, setSeenRound] = useState(r.number);
+  const [pickedRound, setPickedRound] = useState(r.number);
+  if (seenRound !== r.number) {
+    setSeenRound(r.number);
+    setPickedRound(r.number);
+  }
   const playing = r.status === 'live' || r.status === 'suspended';
   useLiveRefresh(playing);
   const [entering, setEntering] = useState<ChTourLivePlayer | null>(null);
@@ -226,8 +234,11 @@ function LivePage({ data, phone }: { data: ChTourLiveSnapshot; phone: boolean })
             label="Round"
             size={phone ? 'sm' : 'md'}
             block={phone}
-            value={String(r.number)}
-            onChange={(v) => router.push(paths.live(e.id, Number(v)))}
+            value={String(pickedRound)}
+            onChange={(v) => {
+              setPickedRound(Number(v));
+              router.push(paths.live(e.id, Number(v)));
+            }}
             options={e.rounds.map((x) => ({ value: String(x.number), label: `R${x.number}` }))}
           />
         </div>
