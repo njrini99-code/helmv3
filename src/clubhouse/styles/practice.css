@@ -3218,3 +3218,49 @@ button.ch-prc-row {
   color: var(--ch-champagne-ink);
   font-weight: var(--ch-fw-500);
 }
+
+/* Contrast option C (owner pick, 5 Dec 2026; ~/helm-audit-runs/2026-12-05-contrast-ideas/ideas.html): on a phone the bar's green
+   runs on behind the head and the tabs of Plans, Drills, Groups and Templates (the pages that carry the tabs, loaded or in
+   waiting), ending in the bar's lip radius, and the cards under it stand a step up: the
+   lightest paper law 2 allows (--ch-bg-elevated, never white) on the raised shadow, with the stronger rule between rows. The
+   ivory cards on a linen of almost their own lightness, with hairline rules, had nothing separating them (iPhone, 5 Dec).
+   The head and the tabs are two boxes (no wrapper, so the pages and their skeletons keep their shape); the tabs pull up over
+   the page's 16px gap so the green runs on unbroken, and the head's shadow paints it up under the bar past the page's 8px top. */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+  /* Set on the cards themselves, not on the page: a sheet opened here (New drill, New plan) is a <dialog> inside the
+     page's main and would inherit them. A card with a ground of its own keeps it. */
+  .ch-prc:has(> .ch-prc-tabs) :is(.ch-prc-card, .ch-prc-rows, .ch-prc-list, .ch-prc-gcard, .ch-prc-tile, .ch-prc-open) {
+    --ch-card-bg: var(--ch-bg-elevated);
+    --ch-elevation-card: var(--ch-elevation-raised);
+    --ch-separator: var(--ch-separator-strong);
+  }
+  .ch-prc:has(> .ch-prc-tabs) > .ch-prc-h {
+    --ch-skel-base: var(--ch-on-green-rule);
+    margin: calc(-1 * var(--ch-space-2)) calc(-1 * var(--ch-page-x-phone)) 0;
+    padding: var(--ch-space-2) var(--ch-page-x-phone) 0;
+    background: var(--ch-frame);
+    position: relative;
+    color: var(--ch-on-green-plate);
+  }
+  /* The green also runs up behind the status bar's overscroll: a band above the head, as tall as the page's top gap. */
+  .ch-prc:has(> .ch-prc-tabs) > .ch-prc-h::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--ch-space-10)) 0 100%;
+    background: var(--ch-frame);
+    pointer-events: none;
+  }
+  .ch-prc:has(> .ch-prc-tabs) > .ch-prc-h ~ .ch-prc-tabs {
+    --ch-skel-base: var(--ch-on-green-rule);
+    margin: calc(-1 * var(--ch-space-4)) calc(-1 * var(--ch-page-x-phone)) 0;
+    padding: var(--ch-space-4) var(--ch-page-x-phone) var(--ch-space-5);
+    border-radius: 0 0 var(--ch-radius-xl) var(--ch-radius-xl);
+    background: var(--ch-frame);
+  }
+  [data-ui='clubhouse'] .ch-prc:has(> .ch-prc-tabs) > .ch-prc-h .ch-large-title {
+    color: var(--ch-on-green-plate);
+  }
+  .ch-prc:has(> .ch-prc-tabs) > .ch-prc-h .ch-prc-h__line {
+    color: var(--ch-on-green-2);
+  }
+}

@@ -71,15 +71,17 @@ export function dropHandoffCurtain(): void {
     background: phone || dark ? frame : `linear-gradient(180deg, #0e4029, ${frame})`,
   });
   if (phone) {
-    // The phone's frame: the green bar under the status bar, then the parchment sheet with its 16px top corners.
+    // The phone's frame: the green bar under the status bar, then the parchment sheet with the bar's lip for its top corners
+    // (shell.css .ch-topbar::after, --ch-radius-xl). It was 16px, so the corners stepped to 20 as the curtain lifted.
     const sheet = document.createElement('div');
+    const lip = token(from, '--ch-radius-xl', '20px');
     Object.assign(sheet.style, {
       position: 'absolute',
       top: `calc(env(safe-area-inset-top, 0px) + ${token(from, '--ch-phone-topbar-h', '50px')})`,
       right: '0',
       bottom: '0',
       left: '0',
-      borderRadius: '16px 16px 0 0',
+      borderRadius: `${lip} ${lip} 0 0`,
       background: page,
     });
     curtain.appendChild(sheet);

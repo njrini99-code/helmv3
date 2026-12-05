@@ -45,7 +45,6 @@ export function Compare({ data, search, load, phone: forced, embedded = false }:
         </div>
       ) : (
         <TourLoading view="compare" phone={phone} title="Tournaments" className="ch-tour-cmp">
-          <Skeleton width="100%" height={phone ? 44 : 40} radius={12} />
           <Skeleton width="100%" height={phone ? 120 : 190} radius={16} shape="solid" />
           <SkelRows rows={phone ? 4 : 6} trail />
         </TourLoading>

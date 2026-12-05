@@ -316,6 +316,30 @@ export function underVeil(layer: HTMLElement): HTMLElement {
 }
 
 /**
+ * The dim over the live page a browser Back uncovers (playPop): the copy's own box, one step under the copy and so over the
+ * page, under the bars as the copy is (shell.css .ch-frame-popping). Inert, hidden from assistive tech, in the document.
+ */
+export function popVeil(copy: HTMLElement, frame: HTMLElement): HTMLElement {
+  const root = frame.closest<HTMLElement>('.ch-root');
+  const z = (root && getComputedStyle(root).getPropertyValue('--ch-z-sticky').trim()) || '40';
+  const veil = document.createElement('i');
+  veil.className = 'ch-pop-veil';
+  veil.setAttribute('aria-hidden', 'true');
+  Object.assign(veil.style, {
+    position: 'fixed',
+    top: '0',
+    left: copy.style.left,
+    width: copy.style.width,
+    height: copy.style.height,
+    zIndex: `calc(${z} - 2)`,
+    background: 'var(--ch-push-dim)',
+    pointerEvents: 'none',
+  });
+  copy.before(veil);
+  return veil;
+}
+
+/**
  * The grabbable push (C1, rows 2 and 89). A drill-in on a phone no longer slides by a view transition, whose snapshots
  * can be neither grabbed nor reversed: the tap holds a copy of the page it leaves (`holdForPush`), the view transition
  * swaps at once (shell.css), and in the commit that shows the new page that page itself (`#ch-content`, under the bars,
@@ -586,6 +610,12 @@ function playPop(from = 1) {
     // From where a push still sliding in had it (takeRunningPush): the page goes back the way it came, without a jump.
     const share = Math.min(1, Math.max(0, from));
     const back = under?.animate?.([{ transform: `translateX(calc(${parallax} * ${share}))` }, { transform: 'none' }], timing);
+    // Its dim lifts with it, as a tapped Back's does (use-route-swipe.ts popOff): the push laid the page beneath under
+    // --ch-push-dim, and this pop used to drop it in one frame. A veil over the page, under the copy, opacity only.
+    const veil = popVeil(copy, frame);
+    const lift = veil.animate?.([{ opacity: share }, { opacity: 0 }], { ...timing, fill: 'forwards' });
+    if (!lift) veil.remove();
+    else lift.finished.then(() => veil.remove(), () => veil.remove());
     // The page coming back takes no taps until it has landed (E-2), as a pushed one doesn't.
     if (under && back) {
       under.setAttribute(CH_ARRIVING, '');

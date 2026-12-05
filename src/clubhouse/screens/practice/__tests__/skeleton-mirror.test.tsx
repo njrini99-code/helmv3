@@ -53,7 +53,9 @@ describe('Practice in waiting mirrors the loaded pages', () => {
       expect(t.classList.contains('ch-large-title')).toBe(true);
       expect(t.getAttribute('aria-hidden')).toBe('true');
     }
-    expect(container.querySelector('h1, h2, h3, a, button, input')).toBeNull();
+    // Nothing to press or read in a skeleton, except the tabs, which are the real control held still (inert, hidden from assistive
+    // tech): the one a tap just used stays itself while the next page loads, instead of turning into a bar and back.
+    for (const el of container.querySelectorAll('h1, h2, h3, a, button, input')) expect(el.closest('.ch-prc-tabs[inert][aria-hidden="true"]')).not.toBeNull();
     // Every bar is the shared one.
     expect(container.querySelectorAll('.ch-skel').length).toBeGreaterThan(8);
   });

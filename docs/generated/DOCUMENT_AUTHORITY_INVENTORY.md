@@ -1145,6 +1145,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-12-03-report-problem-wait.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-swap-reduce-motion-fade.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-swipe-claim-peek.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-05-signin-handoff-and-back-dim.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/LOOK.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/MOTION.md` | current | - | - | - | - |
@@ -2210,6 +2211,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-screen-reads-b-rounds.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-skeletons-team-rounds.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-03-wake-lock-shared.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P011-rounds/changes/2026-12-05-course-window-answers-at-once.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P012-classes/DESIGN.md` | current | - | - | - | - |
@@ -2389,6 +2391,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-03-motion-lane3.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-03-skeletons-coachhelm.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-05-file-skeleton-says-loading.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P014-recruiting/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P014-recruiting/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P014-recruiting/DESIGN.md` | current | - | - | - | - |
@@ -2475,6 +2478,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P015-auth/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-12-03-notif-reads-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-12-03-screen-reads-a-join-and-pending-checks.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P015-auth/changes/2026-12-05-fold-sheet-lip.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CONTRACT.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/DESIGN.md` | current | - | - | - | - |
@@ -2545,6 +2549,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-motion-coach-moments.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-03-rank-chip-tones.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P016-tournaments/changes/2026-12-05-view-switch-stays-while-loading.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/CONTRACT.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/DESIGN.md` | current | - | - | - | - |
@@ -2576,6 +2581,9 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-practice-tab-scout-bugs.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-screen-reads-b-practice.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-03-skeletons-practice.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-05-contrast-option-c.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-05-insights-skeleton-says-loading.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-05-tabs-stay-while-loading.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/auth.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/classes.md` | current | - | - | - | - |

@@ -97,13 +97,17 @@ export function TourHead({ id, phone, eyebrow, title, line, meta, actions, crumb
   );
 }
 
-/** Events, Compare and History: three routes of one page, switched like a section (it swaps at once). */
-export function TourViewSwitch({ current, phone }: { current: 'home' | 'compare' | 'history'; phone: boolean }) {
+/**
+ * Events, Compare and History: three routes of one page, switched like a section (it swaps at once).
+ * `held`: drawn by the route's loading state, inert and hidden from assistive tech, at the view the address names, so the switch
+ * a tap just used stays where it is while the next view loads (it was missing from the loading head, then appeared).
+ */
+export function TourViewSwitch({ current, phone, held = false }: { current: 'home' | 'compare' | 'history'; phone: boolean; held?: boolean }) {
   const router = useRouter();
   const paths = useTourPaths();
   const go = (v: 'home' | 'compare' | 'history') => router.push(v === 'home' ? paths.home() : v === 'compare' ? paths.compare() : paths.history());
   return (
-    <div className={'ch-tour-views' + (phone ? ' is-phone' : '')}>
+    <div className={'ch-tour-views' + (phone ? ' is-phone' : '')} inert={held || undefined} aria-hidden={held || undefined}>
       <Segmented
         label="Tournaments view"
         size={phone ? 'sm' : 'md'}
@@ -130,6 +134,9 @@ export function TourCrumb({ href, children = 'Tournaments', 'data-ctl': ctl }: {
   );
 }
 
+/** The views whose head carries the Events, Compare and History switch (TourViewSwitch). */
+const SWITCHED: ReadonlySet<ChTourView> = new Set(['home', 'compare', 'history']);
+
 /** The views that open with the way back to the season or the event (TourCrumb) on a desk. */
 const DETAIL_VIEWS: ReadonlySet<ChTourView> = new Set(['desk', 'review', 'links', 'lineup', 'form', 'live']);
 
@@ -138,22 +145,36 @@ const DETAIL_VIEWS: ReadonlySet<ChTourView> = new Set(['desk', 'review', 'links'
  * view's own body blocks, in place, marked busy.
  */
 export function TourLoading({ view, phone, title, className, children }: { view: ChTourView; phone: boolean; title: string; className?: string; children: ReactNode }) {
+  // The three views under the head's switch draw it, held, at the view the address names (TourViewSwitch).
+  // Beside it, where the loaded head puts Add event (its quiet key on all three views), so the switch stands where it will: the head's
+  // actions sit at its right edge on a desk, and the switch slides left when a button arrives beside it. Link rounds, which Events
+  // shows only when there are rounds to link, is not held: its place is not known before the page lands.
+  const held = SWITCHED.has(view) ? (
+    <>
+      <TourViewSwitch current={view as 'home' | 'compare' | 'history'} phone={phone} held />
+      <Skeleton width={phone ? '100%' : 108} height={phone ? 44 : 36} radius={12} />
+    </>
+  ) : null;
   return (
     <TourMain view={view} phone={phone} busy label={`Loading ${title.toLowerCase()}`} className={'ch-tour--skel' + (className ? ` ${className}` : '')}>
       {phone ? (
-        /* The phone's head is the kit's PageIntro (TourHead above): the eyebrow's line where the view has one (New event
-           and Link rounds have none), then the large title's own block, so the title stands where it will and the bar
-           hides its copy while loading as it does once the page lands (CONS-13). */
-        <header className="ch-intro ch-tour-intro" aria-hidden="true">
-          {view !== 'form' && view !== 'links' && (
-            <span className="ch-intro__eyebrow">
-              <Skeleton width={150} height={13} />
+        <>
+          {/* The phone's head is the kit's PageIntro (TourHead above): the eyebrow's line where the view has one (New event
+              and Link rounds have none), then the large title's own block, so the title stands where it will and the bar
+              hides its copy while loading as it does once the page lands (CONS-13). The view switch under it is the real
+              one, held, as TourHead draws it in its actions row. */}
+          <header className="ch-intro ch-tour-intro" aria-hidden="true">
+            {view !== 'form' && view !== 'links' && (
+              <span className="ch-intro__eyebrow">
+                <Skeleton width={150} height={13} />
+              </span>
+            )}
+            <span className="ch-intro__row">
+              <LargeTitleSkeleton width={200} className="ch-intro__title" />
             </span>
-          )}
-          <span className="ch-intro__row">
-            <LargeTitleSkeleton width={200} className="ch-intro__title" />
-          </span>
-        </header>
+          </header>
+          {held && <div className="ch-tour-head__a">{held}</div>}
+        </>
       ) : (
         <>
           {/* An event's own pages open with the way back over the head: its line is held, so the head stands on the detail
@@ -171,6 +192,7 @@ export function TourLoading({ view, phone, title, className, children }: { view:
               </span>
               <SkelLine line={47.5} bar={36} width={300} />
             </div>
+            {held && <div className="ch-tour-head__a">{held}</div>}
           </header>
         </>
       )}

@@ -8,7 +8,7 @@ import { SkelLine, Skeleton } from '../../ui/States';
  */
 export function InsightsSkeleton() {
   return (
-    <main className="ch-page ch-prc ch-pin" data-ch="practice-insights" aria-busy="true" aria-label="Practice insights">
+    <main className="ch-page ch-prc ch-pin" data-ch="practice-insights" aria-busy="true" aria-label="Loading practice insights">
       <header className="ch-prc-h" aria-hidden="true">
         <div>
           <LargeTitleSkeleton width={220} />

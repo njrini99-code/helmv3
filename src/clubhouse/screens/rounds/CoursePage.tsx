@@ -42,9 +42,17 @@ export function CoursePage({ history: h, playerName, playerId, initialHole }: { 
     chScrollIntoView(document.getElementById('ch-hmap-h'), reduced);
   };
   const [hole, setHole] = useState<number>(() => initialHole ?? mostToGain(h.holes) ?? 1);
+  // The window the toggle shows, kept here so a press answers at once; it follows the page's window when the page lands.
+  const [seenWindow, setSeenWindow] = useState(h.window);
+  const [pickedWindow, setPickedWindow] = useState(h.window);
+  if (seenWindow !== h.window) {
+    setSeenWindow(h.window);
+    setPickedWindow(h.window);
+  }
   // The window is the server's (`?w=season`): the page asks again, keeping the player and the hole.
   const setWindow = (w: 'all' | 'season') => {
     haptic('select');
+    setPickedWindow(w);
     const q = new URLSearchParams();
     if (playerId) q.set('player', playerId);
     if (w === 'season') q.set('w', 'season');
@@ -97,7 +105,7 @@ export function CoursePage({ history: h, playerName, playerId, initialHole }: { 
             <Segmented
               label="Which rounds"
               size="sm"
-              value={h.window}
+              value={pickedWindow}
               onChange={setWindow}
               options={[
                 { value: 'all', label: 'All time' },
