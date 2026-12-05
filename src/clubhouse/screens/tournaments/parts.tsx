@@ -3,7 +3,7 @@
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { useChPhone } from '../../lib/use-phone';
 import { PhoneTop } from '../../shell/phone-chrome';
 import { PageHeader } from '../../ui/Header';
@@ -134,6 +134,28 @@ export function TourCrumb({ href, children = 'Tournaments', 'data-ctl': ctl }: {
   );
 }
 
+/**
+ * Whether Events last showed its Link rounds button, kept on this device so the loading head can hold its place beside the
+ * switch (the button shows only when there is something to link, which a loading state cannot know). A guess at worst: the
+ * page's own read replaces it. Never read on the server: the first render matches the server's, then follows the device.
+ */
+const LINKS_KEY = 'ch-tour-links';
+export function rememberTourLinks(shown: boolean): void {
+  try {
+    window.localStorage.setItem(LINKS_KEY, shown ? '1' : '0');
+  } catch {
+    /* storage off or full: the hint is lost, nothing else */
+  }
+}
+const noSubscribe = () => () => {};
+function readTourLinks(): boolean {
+  try {
+    return window.localStorage.getItem(LINKS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 /** The views whose head carries the Events, Compare and History switch (TourViewSwitch). */
 const SWITCHED: ReadonlySet<ChTourView> = new Set(['home', 'compare', 'history']);
 
@@ -148,10 +170,12 @@ export function TourLoading({ view, phone, title, className, children }: { view:
   // The three views under the head's switch draw it, held, at the view the address names (TourViewSwitch).
   // Beside it, where the loaded head puts Add event (its quiet key on all three views), so the switch stands where it will: the head's
   // actions sit at its right edge on a desk, and the switch slides left when a button arrives beside it. Link rounds, which Events
-  // shows only when there are rounds to link, is not held: its place is not known before the page lands.
+  // shows only when there is something to link, is held when this device last saw it there (rememberTourLinks).
+  const links = useSyncExternalStore(noSubscribe, readTourLinks, () => false);
   const held = SWITCHED.has(view) ? (
     <>
       <TourViewSwitch current={view as 'home' | 'compare' | 'history'} phone={phone} held />
+      {view === 'home' && links && <Skeleton width={phone ? '100%' : 150} height={phone ? 44 : 36} radius={12} />}
       <Skeleton width={phone ? '100%' : 108} height={phone ? 44 : 36} radius={12} />
     </>
   ) : null;

@@ -64,7 +64,7 @@ describe('Calendar · a player’s Plan rows in an older month', () => {
     const overlap = read.find(([k]) => k === 'or')![1][0] as string;
     expect(planArgs).toEqual([{ p_team_id: 't1', p_from: overlap.match(/^end_time\.gte\.(.+),start_time\.gte\./)![1], p_to: before }]);
     // A window in March, nowhere near the team's newest plans.
-    expect(before < '2026-05-01' && before > '2026-03-10').toBe(true);
+    expect(before < '2026-06-01' && before > '2026-03-10').toBe(true);
     expect(d.plansError).toBe(false);
     expect(d.events.find((e) => e.id === 'e-march')?.plan).toEqual({ id: 'pl-march', state: 'published' });
   });

@@ -186,12 +186,13 @@ describe('Calendar parity · a timed event over several days is on every day it 
 
   it('a player is given the same days; a day outside the loaded window is left out, the rest stay', async () => {
     freezeClock();
-    serve([row('inv'), row('long', { start_time: '2026-11-24T15:00:00Z', end_time: '2026-11-27T20:00:00Z' })]);
+    serve([row('inv'), row('long', { start_time: '2026-12-11T15:00:00Z', end_time: '2026-12-14T20:00:00Z' })]);
     const d = await load({ role: 'player', viewerPlayerId: 'p1', coachId: null });
     expect(d.events.filter((e) => e.id === 'inv').map((e) => e.date)).toEqual(['2026-10-16', '2026-10-17', '2026-10-18']);
-    // The window for 14 October runs to 25 November (`windowFor`): the 26th and 27th are another window's.
-    expect(d.range.to).toBe('2026-11-25');
-    expect(d.events.filter((e) => e.id === 'long').map((e) => e.date)).toEqual(['2026-11-24', '2026-11-25']);
+    // The window for 14 October runs to 12 December (`windowFor`: October's grid ends 31 October, and 42 days more): the 13th and
+    // 14th are another window's.
+    expect(d.range.to).toBe('2026-12-12');
+    expect(d.events.filter((e) => e.id === 'long').map((e) => e.date)).toEqual(['2026-12-11', '2026-12-12']);
   });
 
   it('each day says which part of the run it holds; the detail names its start and end; it never drags', () => {
@@ -487,12 +488,12 @@ describe('Calendar parity · the loader reads every event that overlaps its wind
       tables.current[t] = (f) => ((asked[t] ??= []).push(f), answer as never);
     }
     const d = await load();
-    // The window opens on Sunday 27 September (October's grid); the read is padded a day before it.
-    const from = `2026-09-26T00:00:00Z`;
-    expect(d.range.from).toBe('2026-09-27');
+    // The window opens 42 days before Sunday 27 September (October's grid), on 16 August; the read is padded a day before it.
+    const from = `2026-08-15T00:00:00Z`;
+    expect(d.range.from).toBe('2026-08-16');
     const ev0 = asked.golf_events!.find((f) => f.some(([k]) => k === 'or'))!;
     expect(ev0.find(([k]) => k === 'or')![1]).toEqual([`end_time.gte.${from},start_time.gte.${from}`]);
-    expect(ev0.find(([k]) => k === 'lt')![1]).toEqual(['start_time', '2026-11-27T00:00:00Z']);
+    expect(ev0.find(([k]) => k === 'lt')![1]).toEqual(['start_time', '2026-12-14T00:00:00Z']);
     expect(ev0.some(([k, args]) => k === 'gte' && args[0] === 'start_time')).toBe(false);
     // The replies are read by the ids of the events the window returned, so they follow the same window.
     expect(asked.golf_event_attendance).toBeUndefined();
@@ -501,16 +502,17 @@ describe('Calendar parity · the loader reads every event that overlaps its wind
   it('a trip that began before the window fills the window’s first days, all day or timed', async () => {
     freezeClock();
     serve([
-      row('camp', { event_type: 'travel', all_day: true, start_time: '2026-09-20T00:00:00+00:00', end_time: '2026-09-30T00:00:00+00:00' }),
-      row('run', { start_time: '2026-09-25T12:00:00Z', end_time: '2026-09-29T20:00:00Z' }),
+      row('camp', { event_type: 'travel', all_day: true, start_time: '2026-08-10T00:00:00+00:00', end_time: '2026-08-20T00:00:00+00:00' }),
+      row('run', { start_time: '2026-08-14T12:00:00Z', end_time: '2026-08-18T20:00:00Z' }),
     ]);
     const d = await load();
-    expect(d.events.filter((e) => e.id === 'camp').map((e) => e.date)).toEqual(['2026-09-27', '2026-09-28', '2026-09-29', '2026-09-30']);
-    expect(d.events.find((e) => e.id === 'camp')!.span).toEqual({ from: '2026-09-20', to: '2026-09-30' });
+    // The window opens on 16 August (October's grid opens 27 September, and 42 days before it).
+    expect(d.events.filter((e) => e.id === 'camp').map((e) => e.date)).toEqual(['2026-08-16', '2026-08-17', '2026-08-18', '2026-08-19', '2026-08-20']);
+    expect(d.events.find((e) => e.id === 'camp')!.span).toEqual({ from: '2026-08-10', to: '2026-08-20' });
     expect(d.events.filter((e) => e.id === 'run').map((e) => [e.date, e.start, e.end])).toEqual([
-      ['2026-09-27', 0, 24],
-      ['2026-09-28', 0, 24],
-      ['2026-09-29', 0, 16],
+      ['2026-08-16', 0, 24],
+      ['2026-08-17', 0, 24],
+      ['2026-08-18', 0, 16],
     ]);
   });
 });

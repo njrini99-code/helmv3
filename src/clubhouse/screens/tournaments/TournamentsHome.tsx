@@ -2,7 +2,7 @@
 
 import { ArrowRight, CalendarPlus, ChevronDown, ClipboardCheck, Flag, GitCompare, Link2, Plus, Radio, Send, Trophy, Users, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { todayIsoInZone } from '@/lib/golf/timezone';
 import { Icon } from '../../ui/Icon';
 import { useArrivals, useSeasonHomeLive } from './live';
@@ -15,7 +15,7 @@ import { EmptyState, SkelRows, Skeleton } from '../../ui/States';
 import { useRefresh } from '../../lib/use-refresh';
 import { closeLabel, countLabel, countsEachRound, holesLabel, daysUntil, showChip, teamToday, plural, playLabel, tourDay, tourRange } from './format';
 import { SeasonLedger } from './SeasonLedger';
-import { TourChip, TourFailed, TourHead, TourLoading, TourMain, TourPhoneTop, TourViewSwitch, tourGate, useTourPhone } from './parts';
+import { TourChip, TourFailed, TourHead, TourLoading, TourMain, TourPhoneTop, TourViewSwitch, rememberTourLinks, tourGate, useTourPhone } from './parts';
 import { useTourPaths } from './paths';
 import type { ChTourEvent, ChTourHomeData, ChTourNextUp, TournamentsHomeProps } from './types';
 import '../../styles/tournaments-home.css';
@@ -75,6 +75,9 @@ function HomeReady({ data, phone, live }: { data: ChTourHomeData; phone: boolean
   // Empty only with no events in any season: the ledger reads every season, and a team whose events are all last
   // season's (or next's) lost the ledger and Add event to "No tournaments yet" once the season turned.
   const empty = !data.errors.events && data.events.length === 0;
+  // Link rounds shows beside the view switch only when there is something to link; the loading head holds its place from this.
+  const showsLinks = Boolean(data.links || data.errors.links);
+  useEffect(() => rememberTourLinks(showsLinks), [showsLinks]);
   const courseName = (id: string | undefined) => (id ? (data.courses[id]?.name ?? null) : null);
   const upcoming = useMemo(() => data.events.filter((e) => e.status !== 'complete' && !e.cancelled).sort((a, b) => a.startDate.localeCompare(b.startDate)), [data.events]);
   // P-5 4.11.2: the hero looks across the season boundary; the rest of next season folds into its own group.

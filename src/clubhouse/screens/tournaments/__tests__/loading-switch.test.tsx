@@ -5,7 +5,10 @@ import { TournamentsLoading } from '../TournamentsLoading';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => '/golf/dashboard/tournaments', useSearchParams: () => new URLSearchParams() }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+});
 
 /**
  * Events, Compare and History are three routes under one switch. The tap that moved from one to the next used to replace the
@@ -30,5 +33,15 @@ describe('the Tournaments loading states and the view switch', () => {
   it.each(['desk', 'form', 'lineup', 'live', 'links'] as const)('%s: no switch', (view) => {
     const c = render(<TournamentsLoading title="Tournaments" view={view} />).container;
     expect(c.querySelector('.ch-tour-views')).toBeNull();
+  });
+
+  it('Events holds Link rounds’ place beside the switch only where this device last saw the button', () => {
+    const held = (c: HTMLElement) => c.querySelectorAll('.ch-tour-head__a .ch-skel').length;
+    expect(held(render(<TournamentsLoading title="Tournaments" view="home" />).container)).toBe(1);
+    cleanup();
+    window.localStorage.setItem('ch-tour-links', '1');
+    expect(held(render(<TournamentsLoading title="Tournaments" view="home" />).container)).toBe(2);
+    cleanup();
+    expect(held(render(<TournamentsLoading title="Tournaments" view="compare" />).container)).toBe(1);
   });
 });
