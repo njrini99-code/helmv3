@@ -192,14 +192,15 @@ function zoneLabel(timeZone: string): string {
   return m ? `${m[1]} time` : name;
 }
 
-/** The loaded window: the anchor's month grid, padded so week, day and agenda views near the edges are complete. */
+/**
+ * The loaded window: the anchor's month grid with 42 days either side, so the grids of the month before and the month after are
+ * both inside it and Prev and Next in month view, and a week or day step in either direction, are answered from what is loaded
+ * (CONTRACT 60302). It was the grid padded 14 days back and 42 forward: month view read again on every tap in both directions
+ * (12 of 12 steps), and week view going back every third step, each one a route push and a dimmed page.
+ */
 export function windowFor(anchor: string): { from: string; to: string } {
   const cells = monthCells(anchor);
-  const first = cells[0]!.date;
-  const last = cells[cells.length - 1]!.date;
-  const from = addDays(anchor, -14) < first ? addDays(anchor, -14) : first;
-  const to = addDays(anchor, 42) > last ? addDays(anchor, 42) : last;
-  return { from, to };
+  return { from: addDays(cells[0]!.date, -42), to: addDays(cells[cells.length - 1]!.date, 42) };
 }
 
 const DAY_NAMES: Record<string, string> = { M: 'Mon', T: 'Tue', W: 'Wed', R: 'Thu', F: 'Fri', S: 'Sat', U: 'Sun' };
