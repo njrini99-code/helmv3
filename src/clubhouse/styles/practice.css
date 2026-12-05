@@ -3236,16 +3236,24 @@ button.ch-prc-row {
   }
   .ch-prc:has(> .ch-prc-tabs) > .ch-prc-h {
     --ch-skel-base: var(--ch-on-green-rule);
-    margin: -8px calc(-1 * var(--ch-page-x-phone)) 0;
-    padding: 8px var(--ch-page-x-phone) 0;
+    margin: calc(-1 * var(--ch-space-2)) calc(-1 * var(--ch-page-x-phone)) 0;
+    padding: var(--ch-space-2) var(--ch-page-x-phone) 0;
     background: var(--ch-frame);
-    box-shadow: 0 -40px 0 var(--ch-frame);
+    position: relative;
     color: var(--ch-on-green-plate);
+  }
+  /* The green also runs up behind the status bar's overscroll: a band above the head, as tall as the page's top gap. */
+  .ch-prc:has(> .ch-prc-tabs) > .ch-prc-h::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--ch-space-10)) 0 100%;
+    background: var(--ch-frame);
+    pointer-events: none;
   }
   .ch-prc:has(> .ch-prc-tabs) > .ch-prc-h ~ .ch-prc-tabs {
     --ch-skel-base: var(--ch-on-green-rule);
-    margin: -16px calc(-1 * var(--ch-page-x-phone)) 0;
-    padding: 16px var(--ch-page-x-phone) 20px;
+    margin: calc(-1 * var(--ch-space-4)) calc(-1 * var(--ch-page-x-phone)) 0;
+    padding: var(--ch-space-4) var(--ch-page-x-phone) var(--ch-space-5);
     border-radius: 0 0 var(--ch-radius-xl) var(--ch-radius-xl);
     background: var(--ch-frame);
   }
