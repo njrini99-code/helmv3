@@ -1675,7 +1675,7 @@ html[data-ch-native] .ch-au [data-ch-web-only] {
   /* The phone's hand-off, as the design reference draws it (design/handoff/auth/src/login.css, .ml-hero and .ml-rise;
      owner 2026-10-08: "it was supposed to fold into the dashboard, check the design ref"). The welcome lifts away; the
      frame's green fades up over the course and collapses to the dashboard's bar (the status bar plus
-     --ch-phone-topbar-h), while the parchment sheet rises from the foot to meet it with the sheet's 16px top corners.
+     --ch-phone-topbar-h), while the parchment sheet rises from the foot to meet it with the bar's 20px lip for its top corners.
      That is the dashboard's own frame, which the curtain (lib/handoff.ts) holds over the route change. */
   .ch-au {
     --ch-au-hb: calc(env(safe-area-inset-top, 0px) + var(--ch-phone-topbar-h));
@@ -1701,7 +1701,8 @@ html[data-ch-native] .ch-au [data-ch-web-only] {
   }
   .ch-au-rise {
     z-index: 4;
-    border-radius: var(--ch-radius-lg) var(--ch-radius-lg) 0 0;
+    /* The bar's lip (shell.css .ch-topbar::after), so the corners the fold ends on are the dashboard's. */
+    border-radius: var(--ch-radius-xl) var(--ch-radius-xl) 0 0;
     /* The phone page's own paint, the one the curtain's sheet holds and the dashboard's canvas draws. */
     background: var(--ch-page-paint);
     box-shadow: var(--ch-elevation-raised);
