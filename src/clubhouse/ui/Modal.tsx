@@ -46,7 +46,9 @@ export function Modal({
   /**
    * CB-2 (owner pick, 3 Dec 2026): on the phone the sheet has two detents and opens at medium, showing half the screen with
    * the page above it lightly dimmed; dragging up or focusing a text field takes it to large (lib/sheet-drag.ts,
-   * useSheetMedium). Its footer stays at the foot of the screen at either. Only Calendar's event editor turns it on.
+   * useSheetMedium). Its footer stays at the foot of the screen at either. No sheet turns it on now: Calendar's event
+   * editor, its one user, went full-page on 6 Dec 2026 (owner: the half-height sheet was hard to see and jumped on the
+   * first tap in a field).
    */
   mediumDetent?: boolean;
   /**

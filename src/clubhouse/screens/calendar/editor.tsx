@@ -721,8 +721,10 @@ export function EventEditor({
         open={open}
         onClose={requestClose}
         width={1040}
-        // CB-2 (owner pick, 3 Dec 2026): on the phone it opens at medium, so the day the event lands on stays in view.
-        mediumDetent
+        // Owner, 6 Dec 2026 (iPhone screenshot): on the phone the editor takes the whole page, and its text and keys are
+        // sized to read. This replaces CB-2's half-height sheet (3 Dec), whose lift to full height on the first tap in a
+        // field made it jump; `ch-ed-sheet` is the phone's full-height frame (calendar.css).
+        className="ch-ed-sheet"
         icon={base ? Pencil : CalendarPlus}
         title={base ? 'Edit event' : 'New event'}
         // A-14: a new event starts on its title, so the coach can type at once. An edit keeps the heading first, and the
@@ -734,7 +736,7 @@ export function EventEditor({
         }
         footer={
           <>
-            <span className="ch-in__quiet" style={{ marginRight: 'auto' }}>
+            <span className="ch-in__quiet ch-ed__note" style={{ marginRight: 'auto' }}>
               {invited.length ? (rsvp ? 'Attendees will be notified' : 'No notification sent') : 'No one invited yet'}
             </span>
             <Button data-ctl="CTL-P006-070" variant="ghost" onClick={requestClose}>
@@ -795,7 +797,7 @@ export function EventEditor({
           <div className="ch-ed__types">
             <span className="ch-ed__lbl">Type</span>
             <Segmented<ChCalType>
-              size="sm"
+              size={phone ? 'lg' : 'sm'}
               label="Event type"
               value={type}
               onChange={setType}
@@ -848,8 +850,7 @@ export function EventEditor({
               <TimeField label="Start time" disabled={allDay} value={toHHMM(win[0])} onChange={(v) => v && setWin([snap(fromHHMM(v)), multiTimed ? win[1] : overnight ? snap(fromHHMM(v)) + (win[1] - win[0]) : Math.min(snap(fromHHMM(v)) + (win[1] - win[0]), DAY_END)])} />
               <TimeField label="End time" disabled={allDay} min={!multiTimed && !needsEnd ? toHHMM(Math.min(win[0] + 0.25, DAY_END)) : undefined} value={toHHMM(win[1])} aria-invalid={timeError} onChange={(v) => v && setWin([win[0], multiTimed ? snap(fromHHMM(v)) : Math.min(snap(fromHHMM(v)), DAY_END)])} />
             </div>
-            {/* CB-2 (owner, 3 Dec 2026): the clash line sits right under the time it checks, so it stays inside the phone
-                sheet's medium fold with the day behind it ("Jonah is busy at this time"). */}
+            {/* The clash line sits right under the time it checks ("Jonah is busy at this time"). */}
             <div className={'ch-verify ' + (allDay || multiTimed || !invited.length ? 'is-quiet' : clashes.length ? 'is-warn' : 'is-ok')} role="status">
               <span className="ch-verify__ic">
                 <Icon icon={clashes.length ? TriangleAlert : Check} size={14} />
@@ -891,6 +892,7 @@ export function EventEditor({
               </label>
               {!base && (
                 <Segmented<Repeat>
+                  size={phone ? 'lg' : 'md'}
                   label="Repeat"
                   value={repeat}
                   onChange={setRepeat}

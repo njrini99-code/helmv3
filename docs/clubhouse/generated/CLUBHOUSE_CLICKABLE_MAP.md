@@ -683,28 +683,28 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 - CTL-P006-068 184 `div` "{map}{Event time|}" (onClick, onPointerDown)
 - CTL-P006-069 211 `span` "Event time" (onPointerDown)
-- CTL-P006-070 740 `Button` "Cancel" (button, onClick)
-- CTL-P006-071 743 `Button` "{{{Setting up…|Creating…}|{Savi…" (button, onClick)
-- CTL-P006-072 888 `input` "All day" (type=checkbox)
-- CTL-P006-073 951 `Button` "{Clear|Select all}" (button, onClick)
-- CTL-P006-074 959 `input` "{name}{Busy at this time|{{AVAILAB…" (type=checkbox)
-- CTL-P006-075 985 `input` "Ask players to accept" (type=checkbox)
-- CTL-P006-076 1039 `button` "Save event (Enter) (ledger)" (button)
-- CTL-P006-077 1056 `Button` "Keep editing" (button, onClick) CH-6503
-- CTL-P006-078 1059 `Button` "Discard" (button, onClick) CH-6503
-- CTL-P006-079 1112 `Button` "Keep event" (button, onClick) CH-6501
-- CTL-P006-080 1115 `Button` "{Cancelling…|Cancel ev…" (button, onClick) CH-6501
-- CTL-P006-081 1169 `Button` "Keep event" (button, onClick) CH-6506
-- CTL-P006-082 1172 `Button` "{Deleting…|Delete perm…" (button, onClick) CH-6506
-- CTL-P006-083 1327 `Button` "Done" (button, onClick)
-- CTL-P006-160 1348 `Button` "Subscribe" (button, onClick)
-- CTL-P006-084 1352 `Button` "Copy link" (button, onClick)
-- CTL-P006-085 1356 `Button` "Create link" (button, onClick)
-- CTL-P006-086 1369 `Button` "Keep link" (button, onClick)
-- CTL-P006-087 1372 `Button` "{go}" (button, onClick)
-- CTL-P006-161 1381 `Button` "Copy link" (button, onClick)
-- CTL-P006-088 1385 `Button` "New link" (button, onClick)
-- CTL-P006-089 1388 `Button` "Remove" (button, onClick)
+- CTL-P006-070 742 `Button` "Cancel" (button, onClick)
+- CTL-P006-071 745 `Button` "{{{Setting up…|Creating…}|{Savi…" (button, onClick)
+- CTL-P006-072 889 `input` "All day" (type=checkbox)
+- CTL-P006-073 953 `Button` "{Clear|Select all}" (button, onClick)
+- CTL-P006-074 961 `input` "{name}{Busy at this time|{{AVAILAB…" (type=checkbox)
+- CTL-P006-075 987 `input` "Ask players to accept" (type=checkbox)
+- CTL-P006-076 1041 `button` "Save event (Enter) (ledger)" (button)
+- CTL-P006-077 1058 `Button` "Keep editing" (button, onClick) CH-6503
+- CTL-P006-078 1061 `Button` "Discard" (button, onClick) CH-6503
+- CTL-P006-079 1114 `Button` "Keep event" (button, onClick) CH-6501
+- CTL-P006-080 1117 `Button` "{Cancelling…|Cancel ev…" (button, onClick) CH-6501
+- CTL-P006-081 1171 `Button` "Keep event" (button, onClick) CH-6506
+- CTL-P006-082 1174 `Button` "{Deleting…|Delete perm…" (button, onClick) CH-6506
+- CTL-P006-083 1329 `Button` "Done" (button, onClick)
+- CTL-P006-160 1350 `Button` "Subscribe" (button, onClick)
+- CTL-P006-084 1354 `Button` "Copy link" (button, onClick)
+- CTL-P006-085 1358 `Button` "Create link" (button, onClick)
+- CTL-P006-086 1371 `Button` "Keep link" (button, onClick)
+- CTL-P006-087 1374 `Button` "{go}" (button, onClick)
+- CTL-P006-161 1383 `Button` "Copy link" (button, onClick)
+- CTL-P006-088 1387 `Button` "New link" (button, onClick)
+- CTL-P006-089 1390 `Button` "Remove" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/extras.tsx`
 
@@ -3168,10 +3168,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/ui/Modal.tsx`
 
-- CTL-P000-022 120 `dialog` "{retainContent}" (onClick, onPointerDown)
-- CTL-P000-023 145 `div` "Modal drag handle (ledger)" (onPointerDown)
-- CTL-P000-024 152 `header` "{title} {{description}|} {{action…" (onPointerDown)
-- CTL-P000-025 166 `button` "Close" (button, onClick)
+- CTL-P000-022 122 `dialog` "{retainContent}" (onClick, onPointerDown)
+- CTL-P000-023 147 `div` "Modal drag handle (ledger)" (onPointerDown)
+- CTL-P000-024 154 `header` "{title} {{description}|} {{action…" (onPointerDown)
+- CTL-P000-025 168 `button` "Close" (button, onClick)
 
 ### `src/clubhouse/ui/NoTeam.tsx`
 
