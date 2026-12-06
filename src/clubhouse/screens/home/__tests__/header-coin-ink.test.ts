@@ -14,7 +14,7 @@ describe('Home: a coin on a green bar keeps its own ink', () => {
       if (!/(^|[;\s])color\s*:/.test(m[2] ?? '')) continue;
       for (const sel of (m[1] ?? '').split(/,(?![^()]*\))/)) {
         if (!sel.includes('.ch-hm-sec__h')) continue;
-        if (/(?<![\w-])span(?![\w-.:\[])/.test(sel) && !/span:not\([^)]*\.ch-avatar/.test(sel)) offenders.push(sel.replace(/\s+/g, ' ').trim());
+        if (/(?<![\w-])span(?![\w.:[-])/.test(sel) && !/span:not\([^)]*\.ch-avatar/.test(sel)) offenders.push(sel.replace(/\s+/g, ' ').trim());
       }
     }
     expect(offenders).toEqual([]);
