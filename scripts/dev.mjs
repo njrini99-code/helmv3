@@ -17,12 +17,18 @@
  * free port in range is used instead of failing, and the log says so.
  * Playwright pins PORT=3000 itself, and `npm run ios:dev` reads the same
  * function (scripts/lib/dev-port.mjs).
+ *
+ * Webpack dev keeps every compiled route in memory, so the server is restarted
+ * on the same port when its footprint passes HELM_DEV_MAX_GB (default 5, 0 =
+ * off) while nothing is compiling (scripts/lib/dev-memory-guard.mjs).
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { totalmem } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runGuardedDev } from './lib/dev-memory-guard.mjs';
 import { liveDevServers } from './dev-stop-idle.mjs';
 import { DEV_IDLE_MS, devBundlerArgs, devMaxOthers, otherServersWarning, planDevStart, pressureRefuses } from './lib/dev-memory.mjs';
 import { devPort, nextPort, PORT_MIN } from './lib/dev-port.mjs';
@@ -101,10 +107,12 @@ if (!process.env.CI) {
   }
 }
 
-const child = spawn(resolve(ROOT, 'node_modules/.bin/next'), [...nextArgs, ...args], { cwd: ROOT, stdio: 'inherit', env: process.env });
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig));
-child.on('error', (e) => {
-  console.error(`[dev] could not start next: ${e.message}`);
+const nextBin = resolve(ROOT, 'node_modules/.bin/next');
+if (!existsSync(nextBin)) {
+  console.error(`[dev] could not start next: ${nextBin} is missing (node scripts/ensure-worktree-deps.mjs .)`);
   process.exit(127);
-});
-child.on('exit', (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
+}
+// Restarted on the same port when it outgrows HELM_DEV_MAX_GB (default 5; 0 = off): scripts/lib/dev-memory-guard.mjs.
+const server = runGuardedDev({ command: nextBin, args: [...nextArgs, ...args], cwd: ROOT, env: process.env });
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => server.stop(sig));
+server.onExit((code, signal) => process.exit(code ?? (signal ? 1 : 0)));

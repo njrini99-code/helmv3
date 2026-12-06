@@ -14,14 +14,38 @@
       "args": [
         "--no-install",
         "next-devtools-mcp"
-      ]
+      ],
+      "env": {
+        "NEXT_TELEMETRY_DISABLED": "1"
+      }
     },
     "playwright": {
       "type": "stdio",
       "command": "npx",
       "args": [
-        "-y",
-        "@playwright/mcp@0.0.82"
+        "--no-install",
+        "playwright",
+        "mcp",
+        "--browser",
+        "chromium",
+        "--viewport-size",
+        "1440x932",
+        "--isolated",
+        "--output-dir",
+        "${HOME}/helm-audit-runs/mcp",
+        "--caps",
+        "vision,devtools,network,storage,testing",
+        "--snapshot-boxes",
+        "--init-script",
+        "scripts/clubhouse/audit/probe.js",
+        "--init-script",
+        "scripts/clubhouse/audit/safari-vitals.js",
+        "--redact-url-params",
+        "access_token,refresh_token,code,token",
+        "--file-paths",
+        "absolute",
+        "--config",
+        "config/clubhouse/playwright-mcp.json"
       ]
     },
     "chrome-devtools": {
@@ -32,7 +56,14 @@
         "chrome-devtools-mcp",
         "--isolated",
         "--no-usage-statistics",
-        "--no-performance-crux"
+        "--no-performance-crux",
+        "--categoryNetworkMocks",
+        "--viewport",
+        "1440x932",
+        "--memoryDebugging",
+        "--redactNetworkHeaders",
+        "--workspace",
+        "${HOME}/helm-audit-runs"
       ]
     },
     "supabase-staging-ro": {
@@ -52,7 +83,20 @@
         "iPhone 17 Pro",
         "--isolated",
         "--output-dir",
-        "${HOME}/helm-audit-runs/mcp"
+        "${HOME}/helm-audit-runs/mcp",
+        "--caps",
+        "vision,devtools,network,storage,testing",
+        "--snapshot-boxes",
+        "--init-script",
+        "scripts/clubhouse/audit/probe.js",
+        "--init-script",
+        "scripts/clubhouse/audit/safari-vitals.js",
+        "--redact-url-params",
+        "access_token,refresh_token,code,token",
+        "--file-paths",
+        "absolute",
+        "--config",
+        "config/clubhouse/playwright-mcp.json"
       ]
     },
     "safari-native": {

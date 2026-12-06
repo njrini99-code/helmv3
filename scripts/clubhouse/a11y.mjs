@@ -15,8 +15,9 @@
  * /golf routes, because the preview routes do not run that script.
  * These are development fixtures, not production/device evidence.
  *
- * Exits 1 when any page has a violation. The catalog's accessibility rows
- * (kind 8) cite this scan.
+ * Exits 1 when any page has a violation. A second, whole-document pass prints
+ * page-level, best-practice and experimental axe rules as `warn` lines; those
+ * never fail the run. The catalog's accessibility rows (kind 8) cite this scan.
  */
 import { pathToFileURL } from 'node:url';
 
@@ -372,6 +373,17 @@ async function main() {
           for (const n of v.nodes.slice(0, 4)) console.log(`       ${n.target.join(' ')}  ${n.failureSummary?.split('\n')[1]?.trim() ?? ''}`);
           if (v.nodes.length > 4) console.log(`       …and ${v.nodes.length - 4} more`);
         }
+      }
+      // Advisory pass over the whole document: page-level rules the .ch-root scan cannot see (meta-viewport blocking
+      // pinch-zoom, landmarks, one main heading), axe's best-practice rules and its experimental ones
+      // (css-orientation-lock). Printed as warnings; they never fail the run.
+      const seen = new Set(res.violations.map((v) => v.id));
+      const advisory = await new AxeBuilder({ page: tab })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice', 'experimental'])
+        .analyze()
+        .catch(() => null);
+      for (const v of advisory?.violations ?? []) {
+        if (!seen.has(v.id)) console.log(`     warn ${v.id} (${v.impact}, ${v.nodes.length} node${v.nodes.length === 1 ? '' : 's'}): ${v.help}`);
       }
       await tab.close();
     }

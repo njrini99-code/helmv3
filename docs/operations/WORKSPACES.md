@@ -61,6 +61,17 @@ Dev servers left running pile up: `npm run dev:stop-idle` lists any `next dev`
 idle for more than 2 hours and `npm run dev:stop-idle -- --apply` stops them.
 There is no cron; run it when the machine feels slow.
 
+A running dev server also grows: webpack dev keeps every route it has compiled
+in memory, so a sweep or audit walk that opens many routes takes it past 10 GB
+(12 GB in about 15 minutes on 2026-12-01, enough to push a 16 GB Mac to
+critical memory pressure). `npm run dev` and the signed-in audit launcher
+(`scripts/clubhouse/audit/signed-in.mjs`) therefore restart the server on the
+same port when its footprint, compressed memory included, passes
+`HELM_DEV_MAX_GB` (default 5; `0` turns it off) and nothing has compiled for 10
+seconds (`scripts/lib/dev-memory-guard.mjs`). Start dev servers through one of
+these rather than a bare `next dev`, which has no such limit. A walk that needs
+no hot reload is cheaper on `next build` + `next start`.
+
 ## Dependencies and local environment
 
 Every checkout gets `node_modules` as an APFS clone (`cp -c`) of the deps store

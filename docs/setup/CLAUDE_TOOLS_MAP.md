@@ -57,9 +57,11 @@ loaded yet" is not "missing".
 
 The first check runs on its own, so problems show up before a tool fails:
 
-- **Every session start**, from a user-level hook in `~/.claude/settings.json`
-  that runs canonical's copy against whichever checkout the session opened, so
-  old worktrees are checked by current code. Silent when clean; otherwise one
+- **Every session start**, from the user-level hook
+  `~/.claude/hooks/repo-setup-check.sh` (listed in `~/.claude/settings.json`).
+  It runs the main checkout's copy against whichever checkout the session
+  opened, so old worktrees are checked by current code. It names no repo, so
+  it stays silent in other projects. Silent when clean; otherwise one
   line and one fix per problem lands in the session's context.
 - **Every Monday at 09:00**, from the launch agent
   `~/Library/LaunchAgents/com.helm.claude-setup-check.plist` (`--full`). It

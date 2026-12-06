@@ -21,7 +21,20 @@
         "--storage-state",
         ".auth/staging-player.json",
         "--output-dir",
-        "${HOME}/helm-audit-runs/mcp"
+        "${HOME}/helm-audit-runs/mcp",
+        "--caps",
+        "vision,devtools,network,storage,testing",
+        "--snapshot-boxes",
+        "--init-script",
+        "scripts/clubhouse/audit/probe.js",
+        "--init-script",
+        "scripts/clubhouse/audit/safari-vitals.js",
+        "--redact-url-params",
+        "access_token,refresh_token,code,token",
+        "--file-paths",
+        "absolute",
+        "--config",
+        "config/clubhouse/playwright-mcp.json"
       ]
     },
     "playwright-webkit-coach": {
@@ -41,7 +54,20 @@
         "--storage-state",
         ".auth/staging-coach.json",
         "--output-dir",
-        "${HOME}/helm-audit-runs/mcp"
+        "${HOME}/helm-audit-runs/mcp",
+        "--caps",
+        "vision,devtools,network,storage,testing",
+        "--snapshot-boxes",
+        "--init-script",
+        "scripts/clubhouse/audit/probe.js",
+        "--init-script",
+        "scripts/clubhouse/audit/safari-vitals.js",
+        "--redact-url-params",
+        "access_token,refresh_token,code,token",
+        "--file-paths",
+        "absolute",
+        "--config",
+        "config/clubhouse/playwright-mcp.json"
       ]
     },
     "playwright": {
@@ -61,7 +87,20 @@
         "--storage-state",
         ".auth/staging-coach-desktop.json",
         "--output-dir",
-        "${HOME}/helm-audit-runs/mcp"
+        "${HOME}/helm-audit-runs/mcp",
+        "--caps",
+        "vision,devtools,network,storage,testing",
+        "--snapshot-boxes",
+        "--init-script",
+        "scripts/clubhouse/audit/probe.js",
+        "--init-script",
+        "scripts/clubhouse/audit/safari-vitals.js",
+        "--redact-url-params",
+        "access_token,refresh_token,code,token",
+        "--file-paths",
+        "absolute",
+        "--config",
+        "config/clubhouse/playwright-mcp.json"
       ]
     },
     "safari-native": {
@@ -79,7 +118,18 @@
         "chrome-devtools-mcp",
         "--isolated",
         "--no-usage-statistics",
-        "--no-performance-crux"
+        "--no-performance-crux",
+        "--categoryNetworkMocks",
+        "--viewport",
+        "1440x932",
+        "--memoryDebugging",
+        "--redactNetworkHeaders",
+        "--workspace",
+        "${HOME}/helm-audit-runs",
+        "--blockedUrlPattern",
+        "*://helmsportslabs.com/*",
+        "--blockedUrlPattern",
+        "*://*.helmsportslabs.com/*"
       ]
     }
   }

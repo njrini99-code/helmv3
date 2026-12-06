@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import {
   checkAncestorInstructions,
   checkBrowsers,
+  checkConfigDrift,
   checkLocalSettings,
   checkMainAgent,
   disposableWorktrees,
@@ -160,6 +161,40 @@ describe('parseMcpList', () => {
     expect(findings[0].fix).toContain('configure the plugin');
     expect(findings[1].title).toContain('MotherDuck');
     expect(findings[2].title).toBe('2 MCP server(s) show only "authenticate" until you sign in: claude.ai BrowserStack, plugin:figma:figma');
+  });
+});
+
+describe('checkConfigDrift', () => {
+  const sh = (cwd, ...args) => execFileSync('git', args, { cwd, stdio: 'ignore' });
+  function repoWithClone() {
+    const origin = join(dir, 'origin');
+    mkdirSync(origin);
+    sh(origin, 'init', '-q', '-b', 'main');
+    sh(origin, 'config', 'user.email', 't@t');
+    sh(origin, 'config', 'user.name', 't');
+    write(join(origin, '.mcp.json'), { mcpServers: {} });
+    write(join(origin, 'AGENTS.md'), 'v1');
+    sh(origin, 'add', '-A');
+    sh(origin, 'commit', '-qm', 'one');
+    const root = join(dir, 'clone');
+    execFileSync('git', ['clone', '-q', origin, root], { stdio: 'ignore' });
+    return { origin, root };
+  }
+
+  it('ignores the branch’s own edits, committed or not', () => {
+    const { root } = repoWithClone();
+    write(join(root, '.mcp.json'), { mcpServers: { x: {} } });
+    expect(checkConfigDrift({ root })).toEqual([]);
+  });
+
+  it('reports config that main changed and this checkout has not picked up', () => {
+    const { origin, root } = repoWithClone();
+    write(join(origin, 'AGENTS.md'), 'v2');
+    sh(origin, 'commit', '-qam', 'two');
+    sh(root, 'fetch', '-q');
+    const [finding] = checkConfigDrift({ root });
+    expect(finding.title).toContain('1 Claude config file(s) here differ from origin/main');
+    expect(finding.title).toContain('AGENTS.md');
   });
 });
 
