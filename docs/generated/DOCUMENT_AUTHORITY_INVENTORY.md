@@ -455,6 +455,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/clubhouse/audit/WRITES-ON-OPEN.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-11-15-overlays-and-phone-audit.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-03-coachhelm-audit-shared.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-06-sheets-static-audit.md` | current | - | - | - | - |
 | `docs/clubhouse/foundation-v2/01_REPO_AUDIT_AND_RECOMMENDATION.md` | current | - | - | yes | - |
 | `docs/clubhouse/history/AESTHETIC_AUDIT.md` | current | - | - | yes | - |
 | `docs/clubhouse/history/DEPTH_AUDIT.md` | current | - | - | - | - |
