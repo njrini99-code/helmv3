@@ -122,7 +122,9 @@ America/New_York like the Clubhouse suite):
 
 Probes (`scripts/clubhouse/audit/`, run through `browser_evaluate` /
 `evaluate_javascript`): `probe.js` (layout, overflow, text, targets,
-card-in-card, page edge), `contrast.mjs` (painted contrast against the real
+card-in-card, page edge; `__chAudit.inventory()` maps what paints: every type
+size, colour, spacing, radius, border and shadow in use, marked token or
+custom, as information rather than a rule), `contrast.mjs` (painted contrast against the real
 background), `motion.mjs` (animation inventory and transition timing),
 `safari-vitals.js` (INP and LCP from Safari's Event Timing and LCP APIs; INP
 needs a real tap or native click, since a scripted click records no event). A
