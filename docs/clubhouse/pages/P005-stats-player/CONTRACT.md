@@ -100,11 +100,15 @@ From the shell (P001): 10101 CH-1904, 10102 SHELL_READY,
 
 Status: DEFINED
 
-The route's loading state is the Stats skeleton (CH-4401, Bridge 40201 on Team
-stats), inside the Clubhouse shell only, with the shell's timing: nothing for
-150ms, then a fade (11609). It is Team stats' shape: a loading.tsx does not
-receive the address, so it cannot tell a profile from the team, and a profile's
-first paint (a taller hero) moves what the skeleton drew. Each tab loads with
+The route's loading state is the Stats skeleton, inside the Clubhouse shell
+only, with the shell's timing: nothing for 150ms, then a fade (11609). It reads
+the shell's role and `?player=`, so a player's own stats and a coach's player
+wait in the profile's shape (50201, CH-5403), and the team in Team stats'
+(CH-4401, Bridge 40201). On a desk that is the bento
+(`StatsPlayerBentoSkeleton`): the header, the window switch, then each card's
+frame in the bento's sections, slots and heights, so the page no longer opens
+as the old profile and then jumps to the bento. On a phone it is the phone
+profile's skeleton. The blocks are static, with no shimmer. Each tab loads with
 the page, so there is no per-tab skeleton.
 
 | Bridge ID | Code | Name | Meaning |
@@ -159,7 +163,7 @@ say "ever". Owner decision, not built.
 | 50410 | CH-5312 | `A_ROUND_TYPE_WITH_NO_ROUNDS_IN` | A round type with no rounds in the window (practice, qualifying, tournament) |
 | 50411 | CH-5313 | `THE_ROUNDS_TAB_HAS_NO_EARLIER_WINDOW` | The Rounds tab has no earlier window to compare with |
 | 50412 | CH-5314 | `A_PER_ROUND_LINE_HAS_FEWER_THAN` | A per-round line has fewer than two rounds with the figure (score by round, fairways, greens, putts) |
-| 50413 | CH-5315 | `NO_TEE_SHOTS_OR_APPROACHES_WITH_A` | No tee shots or approaches with a finish are logged in the window |
+| 50413 | CH-5315 | `NO_TEE_SHOTS_OR_APPROACHES_WITH_A` | No tee shots or approaches with a finish are logged in the window (a read that failed is CH-5212) |
 | 50414 | CH-5316 | `APPROACH_PROXIMITY_AGAINST_THE_TOUR_A_RANGE` | Approach proximity against the Tour: a range under 10 shots, or no approaches with a finish distance |
 | 50415 | CH-5317 | `A_MORE_DETAIL_PANEL_WITH_NO_DATA` | A More detail panel with no data behind it (outcomes by par, hole-out, toughest holes, fairways by tee type, tee miss by club, strokes to hole out, misses by distance, sand saves, up and downs, up and down by miss direction, finish after the chip, putting by distance, break tables, practice target, the Tour table) |
 | 50416 | CH-5318 | `A_STANDING_TABLE_ROW_IS_UNDER_ITS` | A standing-table row is under its sample floor |
@@ -217,7 +221,7 @@ that fails to render at all is the shell's route error view (10603 to 10607).
 | 50614 | CH-5209 | `THE_HOLE_READ_FAILS` | The hole read fails (the window's scored holes) |
 | 50615 | CH-5210 | `THE_APPROACH_SHOT_READ_FAILS` | The approach-shot read fails |
 | 50616 | CH-5211 | `THE_PUTT_READ_FAILS` | The putt read fails |
-| 50617 | CH-5212 | `THE_SPRAY_READ_THROWS` | The spray read throws |
+| 50617 | CH-5212 | `THE_SPRAY_READ_THROWS` | The spray read fails: it throws, or the action answers that it failed (no access, a query error or a throw inside it) |
 | 50618 | CH-5213 | `THE_ROUND_CACHE_DOESNT_LOAD` | The round cache doesn't load |
 | 50619 | CH-5005 | `SHARING_A_PERSONAL_BEST_CARD_FAILS` | Sharing a personal-best card fails (the share sheet or the download is blocked) |
 | 50620 | CH-5006 | `STARTING_A_GOAL_FAILS` | Starting a goal fails (Set a goal) |
@@ -226,6 +230,7 @@ that fails to render at all is the shell's route error view (10603 to 10607).
 | 50623 | CH-5009 | `A_COACH_PAUSES_RESUMES_OR_ABANDONS_A` | A coach pauses, resumes or abandons a goal and it fails |
 | 50624 | CH-5214 | `THE_PLAYERS_SUGGESTED_GOALS_DONT_LOAD` | The player's suggested goals don't load (the read of `golf_goal_suggestions` failed) |
 | 50625 | CH-5215 | `COACHHELMS_READS_DONT_LOAD_FOR_GAME_DETAIL` | CoachHelm's reads don't load for Game detail (the gate, the visible reads, the player's dismissals or the newest rounds) |
+| 50626 | CH-5216 | `A_COACHS_VIEW_THE_TEAMS_LIST_DOESNT` | A coach's view: the team's list (`golf_team_members`) doesn't load, so the rest of the team is unknown |
 
 ## 07 — Network / offline
 
@@ -252,7 +257,8 @@ confirmations remain 4 seconds and errors 8 seconds. The offline banner
 | 50703 | CH-5903 | `A_WINDOW_OR_FILTER_CHANGE_IS_IN` | A window or filter change is in flight (after a beat of 150 ms; one that lands at once never shows it) |
 
 From the shell (P001): 10701 CH-1901, 10702 CH-1902, 10703 CH-1903,
-10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10790 CH-1990, 10791 CH-1991.
+10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10707 CH-1912, 10708 CH-1913,
+10790 CH-1990, 10791 CH-1991.
 
 ## 08 — Permission / authorization
 
@@ -386,7 +392,11 @@ The profile's own motion is the tab underline, the tab panel's swap, a new
 window's figures and the focus-area sheet, which is the shared Modal's entrance
 (51601, 51603, 51604, 51602), and the busy dim of a window change or paging
 (50302). Everything else is the shell's: the page crossfade, the press on keys,
-sheets and pushes (11601 to 11613, D-64); there is no first-paint rise.
+sheets and pushes (11601 to 11613, D-64); there is no first-paint rise. On the
+phone a player's stats is a page of its own (`chNavPath`, MO-7 option B, owner
+pick 2026-12-03): opening one from Team stats, Home or Roster pushes it on the
+live page, and its Back ("‹ Team" or the browser's) pops it, as every drill-in
+does; a change of player, window or tab on it is no page change.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |

@@ -26,6 +26,7 @@ import { GroupClassLine } from '../GroupClassLine';
 import { ComposerPlusV2 } from '../ComposerPlusV2';
 import { SendCluster } from '../NotifyAnyway';
 import { Modal } from '../../../ui/Modal';
+import { Textarea } from '../../../ui/Input';
 
 /** Redesign: the send key's place. Empty field, nothing there at all (computed `display: none`, MSG-ALL-09); otherwise it pops in and out. */
 function SendKeyHolder({ ready, children }: { ready: boolean; children: ReactNode }) {
@@ -288,7 +289,8 @@ export function Composer({
       // The text was delivered; recover only the unsaved files, never duplicate that text.
       haptic("warning");
       setFiles((now) => [...pending, ...now]);
-    } else {
+    } else if (ok !== "queued") {
+      // MSG-1: "queued" is a text waiting in the thread for signal: nothing was sent and nothing failed, so no haptic.
       haptic("error");
       // A failed text stays in the thread as its own bubble, marked, with Retry (same id, so never a duplicate) and
       // Discard: putting it back in the box as well made a second send under a new id easy (owner 2026-10-01). A failed
@@ -369,7 +371,8 @@ export function Composer({
             disabled={unconfirmed || checking || checkFailed || closed}
             onPick={(picked) => { setFiles(addFiles(filesRef.current, picked)); setMissingFiles((names) => names.filter((name) => !picked.some((file) => file.name === name))); }}
           />
-        <textarea
+        <Textarea
+          kind="message"
           ref={ta}
           rows={1}
           // CH-7802: desktop Enter sends; phone Return adds a line and the Send button sends.

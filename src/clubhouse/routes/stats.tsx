@@ -12,7 +12,8 @@ import { StatsTeam } from '../screens/stats/StatsTeam';
 import { StatsPlayer } from '../screens/stats/StatsPlayer';
 import { EmptyState } from '../ui/States';
 import { Button } from '../ui/Button';
-import { resolveClubhouseTeam } from './team';
+import { resolveClubhouseTeam, resolveOwnStatsTeam } from './team';
+import { pickGolfDashboardRole } from '@/lib/auth/golf-dashboard-role';
 import { NoTeam } from '../ui/NoTeam';
 import '../styles/stats.css';
 import '../styles/stats-redesign.css';
@@ -30,9 +31,18 @@ export async function ClubhouseStatsRoute({ player, window, tab, area, query }: 
   const session = await getGolfSessionProfile();
   if (!session) return null;
   const team = await resolveClubhouseTeam(session);
-  if (!team) return <StatsNoTeam coach={!!session.coach} />;
   const filter = parseFilter({ ...query, ...(window !== undefined ? { window } : {}) });
   const win = filter.window;
+  if (!team) {
+    // S6 (stats audit 2026-12-02): an inactive player keeps their own stats page. Only their own, from the session's player id.
+    const own = pickGolfDashboardRole(session) === 'player' ? await resolveOwnStatsTeam(session) : null;
+    if (!own) return <StatsNoTeam coach={!!session.coach} />;
+    const [profile, reads] = await Promise.all([
+      loadPlayerProfile({ viewer: 'player', teamId: own.teamId, playerId: own.playerId, window: win, filter, ownMembership: { status: 'inactive' } }),
+      loadStatsReads({ role: 'player', playerId: own.playerId }),
+    ]);
+    return profile ? <StatsPlayer data={profile} coachId={null} initialTab={tab} initialArea={area} reads={reads} /> : <StatsNoTeam coach={false} />;
+  }
 
   if (team.role === 'player') {
     // Game detail's "CoachHelm sees…" reads beside the profile, for the session's own player id (never the address's).

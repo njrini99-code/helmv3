@@ -19,6 +19,8 @@ import { computeTeamPatterns, TEAM_PATTERN_MIN_ROUNDS, type TeamPatternResult } 
 import { logServerEvent } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 import { getValidTimezone } from '@/lib/calendar/timezone';
+import { isMissingTableError } from '@/lib/coachhelm/v3/corrections/types';
+import { isSnoozeHeld, snoozeRoundsSince, type SnoozeRoundRow } from '@/lib/coachhelm/v3/corrections/snooze';
 import { withoutReadsHidden } from '@/lib/coachhelm/v3/analyst/reads/visibility';
 import { computeMondayBrief, dayOfIso, type MondayBrief, type MondayBriefRead, type MondayBriefRound } from './brief';
 
@@ -33,6 +35,7 @@ interface RoundRow {
   back_nine: number | null;
   holes_played: number | null;
   total_putts: number | null;
+  created_at: string | null;
 }
 
 const NO_NAME = 'Player';
@@ -68,13 +71,14 @@ async function loadReads(supabase: SupabaseClient, teamId: string, ids: string[]
   return out;
 }
 
-async function loadRounds(supabase: SupabaseClient, ids: string[]): Promise<MondayBriefRound[] | null> {
+async function loadRounds(supabase: SupabaseClient, ids: string[]): Promise<{ rounds: MondayBriefRound[]; raw: Array<SnoozeRoundRow & { player_id: string }> } | null> {
   const out: MondayBriefRound[] = [];
+  const raw: Array<SnoozeRoundRow & { player_id: string }> = [];
   for (const chunk of chunkIds(ids)) {
     const res = await fetchAllRowsResult<RoundRow>((from, to) =>
       supabase
         .from('golf_rounds')
-        .select('id, player_id, round_date, total_score, front_nine, back_nine, holes_played, total_putts')
+        .select('id, player_id, round_date, created_at, total_score, front_nine, back_nine, holes_played, total_putts')
         .in('player_id', chunk)
         .eq('is_test', false)
         .eq('status', 'completed')
@@ -88,9 +92,47 @@ async function loadRounds(supabase: SupabaseClient, ids: string[]): Promise<Mond
     for (const r of res.data ?? []) {
       const day = dayOfIso(r.round_date);
       if (day && isCountableRound(r)) out.push({ player_id: r.player_id, day });
+      raw.push(r);
     }
   }
-  return out;
+  return { rounds: out, raw };
+}
+
+/**
+ * Reads a coach held back with Show later and whose hold is still in force (fewer than `SNOOZE_CHECKPOINTS` rounds posted since the
+ * answer): the read page says "Held back for now", so the brief and its email must not bring the read back. The newest coach answer on a
+ * read is the one that counts. The table's migration may be held: a missing table is no holds. Null when the read failed (fail closed).
+ */
+async function loadHeldReadIds(supabase: SupabaseClient, reads: MondayBriefRead[], raw: Array<SnoozeRoundRow & { player_id: string }>): Promise<Set<string> | null> {
+  const held = new Set<string>();
+  const playerOf = new Map(reads.map((r) => [r.id, r.player_id]));
+  const ordered = [...raw].sort((a, b) => (b.round_date ?? '').localeCompare(a.round_date ?? '') || (b.created_at ?? '').localeCompare(a.created_at ?? ''));
+  for (const chunk of chunkIds(reads.map((r) => r.id))) {
+    const res = await fetchAllRowsResult<{ id: string; insight_id: string; kind: string; checkpoint_round_id: string | null; created_at: string }>((from, to) =>
+      supabase
+        .from('golf_coachhelm_corrections')
+        .select('id, insight_id, kind, checkpoint_round_id, created_at')
+        .in('insight_id', chunk)
+        .eq('author_role', 'coach')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, to),
+    );
+    if (res.error) {
+      if (isMissingTableError(res.error)) return held;
+      await note('corrections', res.error.message);
+      return null;
+    }
+    const seen = new Set<string>();
+    for (const c of res.data ?? []) {
+      if (seen.has(c.insight_id)) continue;
+      seen.add(c.insight_id);
+      if (c.kind !== 'snooze') continue;
+      const since = snoozeRoundsSince(c.checkpoint_round_id, c.created_at, ordered.filter((r) => r.player_id === playerOf.get(c.insight_id)));
+      if (isSnoozeHeld(since)) held.add(c.insight_id);
+    }
+  }
+  return held;
 }
 
 /** What a team's brief is computed from: the roster, the visible reads, the countable rounds and (flag on) the team patterns. */
@@ -135,9 +177,13 @@ export async function loadBriefInputs(supabase: SupabaseClient, teamId: string, 
     }
     const ids = roster.map((p) => p.id);
     const zone = loadZone(supabase, teamId);
-    const [reads, rounds] = ids.length ? await Promise.all([loadReads(supabase, teamId, ids), loadRounds(supabase, ids)]) : [[], []];
+    const [loadedReads, loadedRounds] = ids.length ? await Promise.all([loadReads(supabase, teamId, ids), loadRounds(supabase, ids)]) : [[], { rounds: [], raw: [] }];
     const tz = await zone;
-    if (!reads || !rounds) return null;
+    if (!loadedReads || !loadedRounds) return null;
+    const rounds = loadedRounds.rounds;
+    const held = loadedReads.length ? await loadHeldReadIds(supabase, loadedReads, loadedRounds.raw) : new Set<string>();
+    if (!held) return null;
+    const reads = held.size ? loadedReads.filter((r) => !held.has(r.id)) : loadedReads;
 
     const perPlayer = new Map<string, number>();
     for (const r of rounds) perPlayer.set(r.player_id, (perPlayer.get(r.player_id) ?? 0) + 1);

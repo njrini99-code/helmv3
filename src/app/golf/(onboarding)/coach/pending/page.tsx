@@ -46,20 +46,22 @@ export default async function CoachPendingPage() {
     supabase.from('golf_coaches').select('id, organization_id').eq('user_id', user.id).maybeSingle(),
     supabase.from('golf_players').select('id, onboarding_completed').eq('user_id', user.id).maybeSingle(),
   ]);
+  // A failed read is not evidence of who this is: the page says it couldn't check, with Try again (CH-15292), rather
+  // than bouncing a real pending coach away or telling someone the head coach still has to approve them.
   if (coachError) {
     await logServerError(
       `[coach/pending] coach read failed: ${describeError(coachError)}`,
       { action: 'golf.coachPending', featureArea: 'teams' },
       'warning',
     );
+    return <ClubhouseCoachPendingRoute programName={null} failed />;
   }
 
   // GAP-R-13: someone with no coach row never asked to join a team as a coach,
   // so "Waiting for approval" is not theirs. A player who hasn't finished
   // onboarding goes back to it; anyone else goes to the dashboard, which routes
-  // them on. Only an answer of "no row" moves them: a failed read keeps today's
-  // page rather than bouncing a real pending coach away.
-  if (!coachError && !coach) {
+  // them on. Only an answer of "no row" moves them.
+  if (!coach) {
     redirect(!playerError && player && !player.onboarding_completed ? '/golf/player' : '/golf/dashboard');
   }
 
@@ -67,7 +69,7 @@ export default async function CoachPendingPage() {
 
   // Approved already? The staff row is the signal, so this reads the same
   // table the RLS helpers do rather than a second notion of "approved".
-  if (coach?.id) {
+  if (coach.id) {
     const { data: staffRow, error: staffError } = await admin
       .from('golf_team_coach_staff')
       .select('id')
@@ -76,21 +78,22 @@ export default async function CoachPendingPage() {
       .maybeSingle();
     // This one matters most on the page. A failed read leaves staffRow null,
     // which is indistinguishable from "not approved yet" — so an assistant who
-    // HAS been approved sits on this waiting screen indefinitely, and refreshing
-    // does not help. Log it loudly rather than letting an outage look like a
-    // pending approval.
+    // HAS been approved sat on the waiting screen. It is logged loudly and the
+    // page says it couldn't check, with Try again (CH-15292), never the waiting
+    // copy.
     if (staffError) {
       await logServerError(
-        `[coach/pending] staff-row read failed; an approved coach may be stranded on the waiting page: ${describeError(staffError)}`,
+        `[coach/pending] staff-row read failed; showing that approval couldn't be checked: ${describeError(staffError)}`,
         { action: 'golf.coachPending', featureArea: 'teams' },
         'error',
       );
+      return <ClubhouseCoachPendingRoute programName={null} failed />;
     }
     if (staffRow) redirect('/golf/dashboard');
   }
 
   let programName: string | null = null;
-  if (coach?.organization_id) {
+  if (coach.organization_id) {
     const { data: org, error: orgError } = await admin
       .from('organizations')
       .select('name')

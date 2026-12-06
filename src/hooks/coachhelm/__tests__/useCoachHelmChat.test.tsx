@@ -420,6 +420,24 @@ describe('useCoachHelmChat', () => {
     expect(result.current.error).toBeUndefined();
   });
 
+  // S5 / audit 2026-12-02 finding 4: a chat reopened on a turn cut off on an earlier visit. Nothing was sent in this life of the
+  // hook, so Try again takes the stored thread's last question, under its stored client_turn_id when the thread carries one.
+  it('after a remount Try again asks the stored last question again and replaces the cut-off turn', async () => {
+    fetchMock.mockResolvedValueOnce(sse(answer('Cole makes 7 of 10.').map((e) => (e.type === 'message_start' ? { ...e, message_id: 'a2' } : e))));
+    const stored = [
+      { id: 'row-u1', role: 'user', parts: [{ type: 'text', text: 'How is Cole putting?' }], metadata: { client_turn_id: 'turn-1' } },
+      { id: 'row-a1', role: 'assistant', parts: [{ type: 'data-turn-incomplete', id: 'turn-verdict', data: { note: 'Stopped before it finished.' } }] },
+    ] as unknown as NonNullable<Parameters<typeof useCoachHelmChat>[0]>['initialMessages'];
+    const { result } = renderHook(() => useCoachHelmChat({ initialMessages: stored, conversationId: CONVERSATION }));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(bodyOf(0).message).toBe('How is Cole putting?');
+    expect(bodyOf(0).client_turn_id).toBe('turn-1');
+    expect(result.current.messages.map((m) => m.role)).toEqual(['user', 'assistant']);
+    expect(result.current.messages[1]!.parts.at(-1)).toEqual({ type: 'text', text: 'Cole makes 7 of 10.' });
+  });
+
   it('a stream cut off before its last event is a failure, not an answer', async () => {
     fetchMock.mockResolvedValueOnce(sse([{ type: 'message_start', conversation_id: CONVERSATION, message_id: 'a1', resumed: false }, { type: 'text_delta', delta: 'Avery is' }]));
     const { result } = renderHook(() => useCoachHelmChat());
@@ -563,6 +581,29 @@ describe('useCoachHelmChat', () => {
     act(() => result.current.send('And now?'));
     await waitFor(() => expect(result.current.status).toBe('ready'));
     expect(JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)).conversation_id).toBe(CONVERSATION);
+  });
+
+  it('R8 earlier messages go above the thread when it is idle, and are refused (false) while an answer is on its way', async () => {
+    const shown: ChatUIMessage = { id: 'shown', role: 'assistant', parts: [{ type: 'text', text: 'Newest page.' }] };
+    const older: ChatUIMessage[] = [{ id: 'older', role: 'assistant', parts: [{ type: 'text', text: 'Older page.' }] }];
+    const { result } = renderHook(() => useCoachHelmChat({ conversationId: CONVERSATION, initialMessages: [shown] }));
+    let release: (r: Response) => void = () => undefined;
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => (release = resolve)));
+    act(() => result.current.send('Who is hot?'));
+    let accepted: boolean | undefined;
+    act(() => {
+      accepted = result.current.prependEarlier!(older);
+    });
+    // Refused, and said so: the caller keeps its cursor on this page instead of skipping it.
+    expect(accepted).toBe(false);
+    expect(result.current.messages.map((m) => m.id)).not.toContain('older');
+    await act(async () => release(sse(answer('Avery is hot.'))));
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    act(() => {
+      accepted = result.current.prependEarlier!(older);
+    });
+    expect(accepted).toBe(true);
+    expect(result.current.messages[0]!.id).toBe('older');
   });
 
   it('GAP-H-08 Try again still works on a failed thread brought back by Undo', async () => {

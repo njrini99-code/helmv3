@@ -8,6 +8,7 @@ import { FILE_AIMS, FILE_ALERTS, FILE_AREAS, type ChFileIntent } from '../../../
 import { useAction } from '../../../lib/use-action';
 import { Icon } from '../../../ui/Icon';
 import { Modal } from '../../../ui/Modal';
+import { Textarea } from '../../../ui/Input';
 
 const NOTE_MAX = 2000;
 export const DEFAULT_INTENT: ChFileIntent = { aim: 'develop', alerts: 'balanced', watching: [], note: null };
@@ -100,7 +101,7 @@ export function IntentSheet({ open, playerId, first, value, save = LIVE_SAVE_INT
         </section>
         <section className="well">
           <h5>Note</h5>
-          <textarea className="note" aria-label="Note" maxLength={NOTE_MAX} placeholder="Only you see this" value={note} onChange={(e) => setNote(e.target.value)} />
+          <Textarea kind="notes" className="note" aria-label="Note" maxLength={NOTE_MAX} placeholder="Only you see this" value={note} onChange={(e) => setNote(e.target.value)} />
         </section>
       </div>
     </Modal>

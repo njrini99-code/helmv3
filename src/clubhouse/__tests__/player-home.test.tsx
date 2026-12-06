@@ -23,6 +23,7 @@ import { briefFor, legRows, loadPlayerHome, type ChPlayerHome } from '../data/pl
 import type { ChRound } from '../data/season';
 import type { ChRoundCache } from '../data/stats-common';
 import { PlayerHome, PlayerHomeNoTeam, isPlayerFirstRun } from '../screens/home/PlayerHome';
+import { noRoundsYet } from '../screens/home/model';
 import { PlayerGame } from '../screens/home/PlayerGame';
 import { scoringNote } from '../screens/home/PlayerGame';
 import { chReport, chTrail } from '../lib/track';
@@ -153,6 +154,28 @@ describe('Player Home · desktop (Player - Home.html)', () => {
     expect(code('CH-2312')!.textContent).toMatch(/Welcome to the team/);
   });
 
+  it('CH-2317 a player whose rounds are all nines has posted: the loaded Home with its own empty lines, never "Welcome to the team"', () => {
+    const nines: ChPlayerHome = { ...PREVIEW_PLAYER_HOME_EMPTY, hasRounds: true };
+    expect(noRoundsYet(nines)).toBe(false);
+    expect(isPlayerFirstRun(nines)).toBe(false);
+    show(nines);
+    expect(code('CH-2312')).toBeNull();
+    const lines = [...document.querySelectorAll('[data-ch-code="CH-2317"]')].map((n) => n.textContent ?? '');
+    // Your latest round and the Scoring line both say what is missing: an 18-hole round.
+    expect(lines.length).toBeGreaterThanOrEqual(2);
+    expect(lines.every((t) => /No 18-hole rounds posted yet this season/.test(t))).toBe(true);
+    expect(code('CH-2302')).toBeNull();
+  });
+
+  it('CH-2312 the rounds read decides "new": no round at all is the welcome, and a failed part ahead is never taken for new', () => {
+    expect(isPlayerFirstRun({ ...PREVIEW_PLAYER_HOME_EMPTY, hasRounds: false })).toBe(true);
+    expect(isPlayerFirstRun({ ...PREVIEW_PLAYER_HOME_EMPTY, hasRounds: false, afterError: true })).toBe(false);
+    expect(isPlayerFirstRun({ ...PREVIEW_PLAYER_HOME_EMPTY, hasRounds: false, asks: null, asksError: true })).toBe(false);
+    expect(isPlayerFirstRun({ ...PREVIEW_PLAYER_HOME_EMPTY, hasRounds: false, changesError: true })).toBe(false);
+    show({ ...PREVIEW_PLAYER_HOME_EMPTY, hasRounds: false });
+    expect(code('CH-2312')!.textContent).toMatch(/Welcome to the team/);
+  });
+
   it('CH-2313 a player on no team', () => {
     wrap(<PlayerHomeNoTeam />);
     expect(code('CH-2313')!.textContent).toMatch(/aren’t on a team yet/);
@@ -209,6 +232,21 @@ describe('Player Home · phone (Player - Home - Mobile.html)', () => {
     expect(within(card).getByRole('timer').getAttribute('aria-label')).toBe('Leaves in 16 hours and 50 minutes');
   });
 
+  it('CH-2223 nothing left this week and what comes after it didn’t load: Up next says so, never "No events scheduled"', () => {
+    show(home({ next: null, today: [], after: null, afterError: true }));
+    expect(code('CH-2309')).toBeNull();
+    expect(code('CH-2316')).toBeNull();
+    const notice = code('CH-2223') as HTMLElement;
+    expect(notice.textContent).toContain('Up next didn’t load');
+    expect(within(notice).getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  it('CH-2317 on the phone, nines only: Your latest round and Scoring say no 18-hole round, never the welcome', () => {
+    show({ ...PREVIEW_PLAYER_HOME_EMPTY, hasRounds: true });
+    expect(code('CH-2312')).toBeNull();
+    expect(document.querySelectorAll('[data-ch-code="CH-2317"]').length).toBeGreaterThanOrEqual(2);
+  });
+
   it('21703 Your latest round pages inline, with a selection tick', async () => {
     const user = userEvent.setup();
     show();
@@ -248,6 +286,34 @@ describe('Player Home · the loader', () => {
     expect(data.latest.error).toBe(true);
     expect(data.brief).toBeNull();
     expect(data.legs).toBeNull();
+  });
+
+  it('CH-2317 a player with only nines has posted: hasRounds, though no 18-hole round is listed', async () => {
+    tables.current = {
+      golf_team_settings: { data: { timezone: 'America/New_York' } },
+      golf_events: { data: [] },
+      golf_rounds: { data: [round(0, { holes_played: 9, back_nine: null, total_score: 36, front_nine: 36, total_putts: 15 })] },
+    };
+    const data = await loadPlayerHome({ teamId: 't1', playerId: 'p1', firstName: 'Theo' });
+    expect(data.hasRounds).toBe(true);
+    expect(data.latest.rounds).toEqual([]);
+    expect(data.scoring.points).toEqual([]);
+    expect(noRoundsYet(data)).toBe(false);
+    // No round at all is the other answer; a failed read is neither.
+    tables.current = { golf_events: { data: [] }, golf_rounds: { data: [] } };
+    expect((await loadPlayerHome({ teamId: 't1', playerId: 'p1', firstName: 'Theo' })).hasRounds).toBe(false);
+    tables.current = { golf_events: { data: [] }, golf_rounds: { error: { message: 'boom' } } };
+    const failed = await loadPlayerHome({ teamId: 't1', playerId: 'p1', firstName: 'Theo' });
+    expect(failed.hasRounds).toBe(false);
+    expect(noRoundsYet(failed)).toBe(false);
+  });
+
+  it('CH-2225 the hub’s reads failing is asksError, never a row that hides', async () => {
+    // No answer for the hub's events RPC: PostgREST's "function not found".
+    tables.current = { golf_events: { data: [] }, golf_rounds: { data: [] } };
+    const data = await loadPlayerHome({ teamId: 't1', playerId: 'p1', firstName: 'Theo' });
+    expect(data.asks).toBeNull();
+    expect(data.asksError).toBe(true);
   });
 
   it('legRows weights by attempts (never a mean of percentages) and trends oldest first', () => {
@@ -315,7 +381,7 @@ describe('Player Home · what the loader reads and whom it names', () => {
       golf_rounds: { data: [] },
     };
     const data = await loadPlayerHome(player);
-    expect(data.week.agenda.map((r) => r.detail)).toEqual(['Green 2 · 2 players', 'First tee 8:42 · 1 of 2 going']);
+    expect(data.week.agenda.map((r) => r.detail)).toEqual(['Green 2 · 2 players', 'First tee 8:42 · 1 of 2 accepted']);
     expect(data.today[0]!.invitees).toEqual([]);
     expect(data.next!.invitees).toEqual([]);
     expect(JSON.stringify(data)).not.toMatch(/p-priya|p-ava|priya|natarajan/i);
@@ -442,10 +508,10 @@ describe('Player Home · the phone, the page’s own contracts', () => {
 void waitFor;
 
 describe('Player Home · what the coach is waiting on, and the player’s own reply (wave 7)', () => {
-  it('item 1: one quiet row under the head, From your coach and the counts, opening Team Hub; none when nothing waits or it didn’t load', () => {
+  it('item 1: one quiet row under the head, From your coach and the counts, opening Team Hub; none when nothing waits', () => {
     const view = show();
     const row = screen.getByRole('link', { name: /^From your coach/ });
-    expect(row.textContent).toMatch(/From your coach2 replies · 1 to acknowledge · 2 tasks due/);
+    expect(row.textContent).toMatch(/From your coach2 to accept · 1 to acknowledge · 2 tasks due/);
     expect(row.getAttribute('href')).toBe('/golf/dashboard/team-hub');
     view.unmount();
     for (const asks of [null, { rsvps: 0, acks: 0, tasksDue: 0 }]) {
@@ -454,20 +520,34 @@ describe('Player Home · what the coach is waiting on, and the player’s own re
       again.unmount();
     }
     show(home({ asks: { rsvps: 1, acks: 0, tasksDue: 1 } }));
-    expect(screen.getByRole('link', { name: /^From your coach/ }).textContent).toMatch(/1 reply · 1 task due$/);
+    expect(screen.getByRole('link', { name: /^From your coach/ }).textContent).toMatch(/1 to accept · 1 task due$/);
+  });
+
+  it('CH-2225 what the coach is waiting on didn’t load: the row’s place says so with Try again, never no row', () => {
+    show(home({ asks: null, asksError: true }));
+    expect(screen.queryByRole('link', { name: /^From your coach/ })).toBeNull();
+    const notice = code('CH-2225') as HTMLElement;
+    expect(notice.getAttribute('role')).toBe('alert');
+    expect(notice.textContent).toContain('What your coach is waiting on didn’t load');
+    expect(within(notice).getByRole('button', { name: 'Try again' })).toBeTruthy();
+    cleanup();
+    // With another part failing too, the page's one notice names it and the row keeps only its title (CH-1209).
+    show(home({ asks: null, asksError: true, latest: { ...PREVIEW_PLAYER_HOME.latest, rounds: [], error: true } }));
+    expect(code('CH-1209')!.textContent).toContain('What your coach is waiting on and your latest round didn’t load');
+    expect(within(code('CH-2225') as HTMLElement).queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 
   it('item 8: Up next says You’re going, or Reply needed, from the player’s own reply; nothing when unknown', () => {
     const view = show();
-    expect(within(screen.getByRole('link', { name: /Up next · Qualifier/ })).getByText('You’re going')).toBeTruthy();
+    expect(within(screen.getByRole('link', { name: /Up next · Qualifier/ })).getByText('Accepted')).toBeTruthy();
     view.unmount();
     const needed = show(home({ next: { ...PREVIEW_PLAYER_HOME.next!, mine: 'needed' } }));
-    expect(within(screen.getByRole('link', { name: /Up next · Qualifier/ })).getByText('Reply needed')).toBeTruthy();
+    expect(within(screen.getByRole('link', { name: /Up next · Qualifier/ })).getByText('To accept')).toBeTruthy();
     needed.unmount();
     show(home({ next: { ...PREVIEW_PLAYER_HOME.next!, mine: null } }));
     const next = screen.getByRole('link', { name: /Up next · Qualifier/ });
-    expect(within(next).queryByText('You’re going')).toBeNull();
-    expect(within(next).queryByText('Reply needed')).toBeNull();
+    expect(within(next).queryByText('Accepted')).toBeNull();
+    expect(within(next).queryByText('To accept')).toBeNull();
   });
 
   it('item 22a: the preview week’s weekdays are their dates’ own (14 October 2026 is a Wednesday)', () => {
@@ -542,7 +622,10 @@ describe('Player Home · what the loader reads, on the redesign', () => {
     });
     await loadPlayerHome(player);
     const read = [...new Set(seen.map((s) => s.table))].sort();
-    expect(read).toEqual(['golf_coaches', 'golf_event_attendance', 'golf_events', 'golf_holes', 'golf_pga_standards', 'golf_players', 'golf_rounds', 'golf_task_assignments', 'golf_team_settings', 'golf_teams', 'golf_travel_itineraries', 'rpc:get_player_hub_events'].sort());
+    // golf_shots: which of their own rounds were shot-tracked, for the one strokes gained estimate policy (S2, stats audit 2026-12-02).
+    // rpc:get_player_hub_announcements: the Asks count's posts, on Home's own client; the function itself only answers a
+    // player about their own team (it checks auth.uid()), so it is the same scope as before, one sign-in check fewer.
+    expect(read).toEqual(['golf_coaches', 'golf_event_attendance', 'golf_events', 'golf_holes', 'golf_pga_standards', 'golf_players', 'golf_rounds', 'golf_shots', 'golf_task_assignments', 'golf_team_settings', 'golf_teams', 'golf_travel_itineraries', 'rpc:get_player_hub_announcements', 'rpc:get_player_hub_events'].sort());
     expect(read).not.toContain('golf_team_members');
     const filtersOf = (table: string) => seen.filter((s) => s.table === table).flatMap((s) => s.filters);
     // Their own replies and their own tasks: never a teammate's.
@@ -551,6 +634,7 @@ describe('Player Home · what the loader reads, on the redesign', () => {
     }
     expect(filtersOf('golf_rounds')).toContainEqual(['in', ['player_id', ['p1']]]);
     expect(filtersOf('golf_players')).toContainEqual(['eq', ['id', 'p1']]);
+    expect(filtersOf('rpc:get_player_hub_announcements')).toContainEqual(['args', [{ p_team_id: player.teamId, p_player_id: 'p1' }]]);
     // The team's trips (F-0001), as Team Hub shows every member: this team's, never a test trip.
     expect(filtersOf('golf_travel_itineraries')).toContainEqual(['eq', ['team_id', player.teamId]]);
     expect(filtersOf('golf_travel_itineraries')).toContainEqual(['eq', ['is_test', false]]);

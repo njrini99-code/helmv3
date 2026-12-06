@@ -36,11 +36,12 @@ const FIELD: Array<{ id: string; name: string; rounds: Array<[total: number, toP
 ];
 const entrants: ChQEntrant[] = FIELD.map((p) => ({ playerId: p.id, name: p.name, classYear: null }));
 const rounds: ChQRound[] = FIELD.flatMap((p) => p.rounds.map(([total, toPar], i) => ({ id: `${p.id}-${i + 1}`, playerId: p.id, number: i + 1, total, toPar, date: `2026-10-0${i + 1}`, course: null, holesPlayed: 18 })));
-const board = (status: 'in_progress' | 'completed' = 'in_progress') => buildBoard({ entrants, rounds, squad: 3, picks: 1, status, selectionState: 'scoring', selections: null, numRounds: 2 });
+const board = (status: 'in_progress' | 'completed' = 'in_progress', selectionState: ChQSelectionData['selectionState'] = 'scoring') =>
+  buildBoard({ entrants, rounds, squad: 3, picks: 1, status, selectionState, selections: null, numRounds: 2 });
 
 /** Manage selections as the server hands it over: the candidates in the board's order, the top two on score. */
 function selection(state: ChQSelectionData['selectionState'], pick?: string): ChQSelectionData {
-  const candidates: ChQCandidate[] = board().rows.map((r, i) => ({
+  const candidates: ChQCandidate[] = board('in_progress', state).rows.map((r, i) => ({
     playerId: r.playerId,
     name: r.name,
     rank: i + 1,
@@ -69,8 +70,16 @@ const draw = (data: ChQSelectionData, w: ChQSelectionWrites) =>
 const names = (region: HTMLElement) => within(region).getAllByRole('listitem').map((li) => li.querySelector('b')?.textContent);
 
 describe('a card a round short ranks below full cards', () => {
-  it('on the board: Bea’s one round at −2 is the best to par and still stands last, outside the places on score', () => {
+  it('during play (Q3, audit 2026-12-02) cards are compared like with like: Bea’s one round at −2 is the best pace and leads', () => {
     const b = board();
+    expect(b.final).toBe(false);
+    expect(b.rows.map((r) => r.playerId)).toEqual(['bea', 'ana', 'cy', 'dee']);
+    expect(b.rows.map((r) => r.missed)).toEqual([false, false, false, false]);
+  });
+
+  it('once selection is closed: Bea’s one round at −2 is the best to par and still stands last, outside the places on score', () => {
+    const b = board('in_progress', 'closed');
+    expect(b.final).toBe(true);
     expect(b.rows.map((r) => r.playerId)).toEqual(['ana', 'cy', 'dee', 'bea']);
     expect(b.rows.map((r) => r.position)).toEqual([1, 2, 3, 4]);
     const bea = b.rows[3]!;
@@ -89,7 +98,7 @@ describe('a card a round short ranks below full cards', () => {
   });
 
   it('in Manage selections: the lists keep the order given, so the short card stays under the full cards it out-scores', () => {
-    draw(selection('scoring'), writes());
+    draw(selection('closed'), writes());
     expect(names(screen.getByRole('region', { name: 'On score now' }))).toEqual(['Ana Ortiz', 'Cy Marsh']);
     const rest = screen.getByRole('region', { name: 'Rest of the field' });
     expect(names(rest)).toEqual(['Dee Park', 'Bea Lund']);
@@ -116,7 +125,7 @@ describe('Confirm squad saves in the board’s order', () => {
     expect(dialog.textContent).not.toContain('Bea Lund');
     await user.click(within(dialog).getByRole('button', { name: 'Confirm squad' }));
     await waitFor(() => expect(w.confirm).toHaveBeenCalledTimes(1));
-    expect(w.confirm).toHaveBeenCalledWith('q1', ['ana', 'cy', 'dee']);
+    expect(w.confirm).toHaveBeenCalledWith('q1', ['ana', 'cy', 'dee'], false);
   });
 
   it('keeps the order it was given even when that is not the order of the figures', async () => {
@@ -136,6 +145,6 @@ describe('Confirm squad saves in the board’s order', () => {
       return d as HTMLElement;
     });
     await user.click(within(dialog).getByRole('button', { name: 'Confirm squad' }));
-    await waitFor(() => expect(w.confirm).toHaveBeenCalledWith('q1', ['cy', 'ana', 'dee']));
+    await waitFor(() => expect(w.confirm).toHaveBeenCalledWith('q1', ['cy', 'ana', 'dee'], false));
   });
 });

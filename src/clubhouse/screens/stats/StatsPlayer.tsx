@@ -61,6 +61,7 @@ import { NoData } from '../../ui/NoData';
 import { usePushOnce } from '../../lib/nav-once';
 import { areaDetail, desktopTabOfHash, tabOfDetail } from './detail-route';
 import { Abbr } from '../../ui/Abbr';
+import { Input, Textarea } from '../../ui/Input';
 
 type Tab = 'overview' | 'game' | 'rounds' | 'dev';
 const TABS: readonly Tab[] = ['overview', 'game', 'rounds', 'dev'];
@@ -554,6 +555,7 @@ const Overview = memo(function Overview({ data, coach, onOpenLeg }: { data: ChPl
           first={first}
           coach={coach}
           teamAvg={data.teamAvg}
+          teamError={data.teamError}
           meta={`Last ${trendRounds.length} ${HOLES_ADJ[data.filter.holes]} ${pluralWord(trendRounds.length, 'round')}${trendRounds.some((r) => r.holes === 9) ? ' · 9-hole scores doubled' : ''}`}
           note={trendRounds.length ? formNote(first, trendRounds.map((r) => r.score)) : undefined}
         />
@@ -836,7 +838,10 @@ function FocusAreaSheet({ open, onClose, playerId, coachId, first }: { open: boo
           <label className="ch-field__label" htmlFor="fa-title">
             What to work on
           </label>
-          <input
+          {/* Return proposes it (52001), so the key reads Done rather than moving to the note. */}
+          <Input
+            kind="text"
+            enterKeyHint="done"
             id="fa-title"
             className="ch-input"
             value={title}
@@ -853,7 +858,7 @@ function FocusAreaSheet({ open, onClose, playerId, coachId, first }: { open: boo
         </div>
         <label className="ch-field" htmlFor="fa-note">
           <span className="ch-field__label">Note for {first} (optional)</span>
-          <textarea id="fa-note" className="ch-textarea" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
+          <Textarea kind="notes" id="fa-note" className="ch-textarea" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
       </form>
     </Modal>

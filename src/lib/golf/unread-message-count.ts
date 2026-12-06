@@ -13,6 +13,11 @@
  * `last_read_at`, so the badge and the row it opens agree. Delete does not move `last_read_at`: other members read it
  * as "Seen by", and a delete is not a read.
  *
+ * A conversation the viewer muted is skipped too (MSG-6, owner pick 3 Dec 2026): mute already stops its pushes
+ * (`isConversationMuted`, golf-message-fanout.ts); now it stops feeding the badge as well, and its row shows a hollow
+ * unread dot instead of a filled one. The rule is the fan-out's: `notification_level = 'muted'` with no `muted_until`, or
+ * one still ahead. When the mute runs out the conversation counts again, from `last_read_at`.
+ *
  * `null` means UNKNOWN (a read failed), never "no unread messages"; see the note in coach-notifications.ts.
  */
 
@@ -26,6 +31,20 @@ export interface ViewerParticipantRow {
   conversation_id: string;
   last_read_at: string | null;
   hidden_at?: string | null;
+  /** MSG-6: 'muted' with `muted_until` absent or ahead keeps the conversation off the badge. */
+  notification_level?: string | null;
+  muted_until?: string | null;
+}
+
+/**
+ * Whether the viewer has this conversation muted now (MSG-6). The fan-out's rule (`isConversationMuted`), as a plain
+ * function the badge and the inbox's mute glyph share.
+ */
+export function isMutedParticipant(row: { notification_level?: string | null; muted_until?: string | null }, now: number = Date.now()): boolean {
+  if (row.notification_level !== 'muted') return false;
+  if (!row.muted_until) return true;
+  const until = Date.parse(row.muted_until);
+  return Number.isFinite(until) && until > now;
 }
 
 /** Postgres undefined_column; PostgREST also words it "column … does not exist". */
@@ -43,12 +62,12 @@ export async function readViewerParticipants(
 ): Promise<{ data: ViewerParticipantRow[] | null; error: unknown }> {
   const { data, error } = await supabase
     .from('golf_conversation_participants')
-    .select('conversation_id, last_read_at, hidden_at')
+    .select('conversation_id, last_read_at, hidden_at, notification_level, muted_until')
     .eq('user_id', viewerId);
   if (!error || !missingHiddenAt(error)) return { data, error };
   const { data: plain, error: plainError } = await supabase
     .from('golf_conversation_participants')
-    .select('conversation_id, last_read_at')
+    .select('conversation_id, last_read_at, notification_level, muted_until')
     .eq('user_id', viewerId);
   return { data: plain, error: plainError };
 }
@@ -75,8 +94,11 @@ export async function countUnreadMessages(
   participants: ViewerParticipantRow[],
 ): Promise<number | null> {
   if (participants.length === 0) return 0;
+  const now = Date.now();
   const counts = await Promise.all(
     participants.map(async (p) => {
+      // MSG-6: a muted conversation is off the badge (its row still shows a hollow dot).
+      if (isMutedParticipant(p, now)) return 0;
       if (p.hidden_at) {
         const back = await backInInbox(supabase, p.conversation_id, p.hidden_at);
         if (back === null) return null;

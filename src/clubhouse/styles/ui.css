@@ -21,8 +21,7 @@
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease-out),
-    box-shadow var(--ch-dur-quick) var(--ch-ease-out), color var(--ch-dur-quick) var(--ch-ease-out);
+  transition: background-color var(--ch-dur-quick) var(--ch-ease-out), color var(--ch-dur-quick) var(--ch-ease-out);
 }
 .ch-root .ch-btn:focus-visible {
   /* A real outline, not a box-shadow ring (premium plan batch 5, CC-6): it survives forced colours, where shadows are
@@ -30,7 +29,8 @@
   outline: 2px solid var(--ch-border-focus);
   outline-offset: 2px;
 }
-.ch-btn:disabled {
+.ch-btn:disabled,
+.ch-btn[aria-disabled='true']:not([aria-busy='true']) {
   cursor: not-allowed;
   opacity: 0.42;
   filter: saturate(0.6);
@@ -73,15 +73,15 @@
   transition: opacity var(--ch-dur-quick) var(--ch-ease-out);
 }
 @media (hover: hover) {
-  .ch-btn:hover:not(:disabled) > .ch-btn__layer {
+  .ch-btn:hover:not(:disabled):not([aria-disabled='true']) > .ch-btn__layer {
     opacity: 0.07;
   }
 }
-.ch-btn[data-ch-pressed]:not(:disabled) > .ch-btn__layer {
+.ch-btn[data-ch-pressed]:not(:disabled):not([aria-disabled='true']) > .ch-btn__layer {
   opacity: 0.12;
 }
 @media (hover: hover) {
-  .ch-btn:active:not(:disabled) > .ch-btn__layer {
+  .ch-btn:active:not(:disabled):not([aria-disabled='true']) > .ch-btn__layer {
     opacity: 0.12;
   }
 }
@@ -99,15 +99,15 @@
   --ch-btn-secondary-bg-press: var(--ch-btn-secondary-bg);
 }
 @media (hover: hover) {
-  .ch-btn--ghost:has(> .ch-btn__layer):hover:not(:disabled) {
+  .ch-btn--ghost:has(> .ch-btn__layer):hover:not(:disabled):not([aria-disabled='true']) {
     background: transparent;
   }
 }
-.ch-btn--ghost:has(> .ch-btn__layer)[data-ch-pressed]:not(:disabled) {
+.ch-btn--ghost:has(> .ch-btn__layer)[data-ch-pressed]:not(:disabled):not([aria-disabled='true']) {
   background: transparent;
 }
 @media (hover: hover) {
-  .ch-btn--ghost:has(> .ch-btn__layer):active:not(:disabled) {
+  .ch-btn--ghost:has(> .ch-btn__layer):active:not(:disabled):not([aria-disabled='true']) {
     background: transparent;
   }
 }
@@ -121,17 +121,17 @@
   box-shadow: var(--ch-primary-shadow);
 }
 @media (hover: hover) {
-  .ch-btn--primary:hover:not(:disabled):not(:focus-visible) {
+  .ch-btn--primary:hover:not(:disabled):not([aria-disabled='true']):not(:focus-visible) {
     background: var(--ch-primary-bg-hover);
     box-shadow: var(--ch-elevation-primary-hover);
   }
 }
-.ch-btn--primary[data-ch-pressed]:not(:disabled) {
+.ch-btn--primary[data-ch-pressed]:not(:disabled):not([aria-disabled='true']) {
   background: var(--ch-primary-bg-press);
   box-shadow: var(--ch-primary-shadow-press);
 }
 @media (hover: hover) {
-  .ch-btn--primary:active:not(:disabled) {
+  .ch-btn--primary:active:not(:disabled):not([aria-disabled='true']) {
     background: var(--ch-primary-bg-press);
     box-shadow: var(--ch-primary-shadow-press);
   }
@@ -160,17 +160,17 @@
   box-shadow: var(--ch-btn-secondary-shadow);
 }
 @media (hover: hover) {
-  .ch-btn--secondary:hover:not(:disabled):not(:focus-visible) {
+  .ch-btn--secondary:hover:not(:disabled):not([aria-disabled='true']):not(:focus-visible) {
     background: var(--ch-btn-secondary-bg-hover);
     box-shadow: var(--ch-btn-secondary-hover-shadow);
   }
 }
-.ch-btn--secondary[data-ch-pressed]:not(:disabled) {
+.ch-btn--secondary[data-ch-pressed]:not(:disabled):not([aria-disabled='true']) {
   background: var(--ch-btn-secondary-bg-press);
   box-shadow: var(--ch-btn-secondary-shadow-press);
 }
 @media (hover: hover) {
-  .ch-btn--secondary:active:not(:disabled) {
+  .ch-btn--secondary:active:not(:disabled):not([aria-disabled='true']) {
     background: var(--ch-btn-secondary-bg-press);
     box-shadow: var(--ch-btn-secondary-shadow-press);
   }
@@ -180,16 +180,16 @@
   background: transparent;
 }
 @media (hover: hover) {
-  .ch-btn--ghost:hover:not(:disabled) {
+  .ch-btn--ghost:hover:not(:disabled):not([aria-disabled='true']) {
     color: var(--ch-green-700);
     background: var(--ch-green-50);
   }
 }
-.ch-btn--ghost[data-ch-pressed]:not(:disabled) {
+.ch-btn--ghost[data-ch-pressed]:not(:disabled):not([aria-disabled='true']) {
   background: var(--ch-green-100);
 }
 @media (hover: hover) {
-  .ch-btn--ghost:active:not(:disabled) {
+  .ch-btn--ghost:active:not(:disabled):not([aria-disabled='true']) {
     background: var(--ch-green-100);
   }
 }
@@ -199,7 +199,7 @@
   background: rgb(255 255 255 / 0.1);
 }
 @media (hover: hover) {
-  .ch-btn--ghost.ch-btn--on-green:hover:not(:disabled) {
+  .ch-btn--ghost.ch-btn--on-green:hover:not(:disabled):not([aria-disabled='true']) {
     color: var(--ch-on-green-ink);
     background: rgb(255 255 255 / 0.16);
   }
@@ -242,7 +242,7 @@
   color: var(--ch-text-secondary);
 }
 @media (hover: hover) {
-  .ch-iconbtn.ch-btn--ghost:hover:not(:disabled) {
+  .ch-iconbtn.ch-btn--ghost:hover:not(:disabled):not([aria-disabled='true']) {
     color: var(--ch-text-primary);
     background: rgb(28 25 18 / 0.05);
   }
@@ -535,6 +535,10 @@
   color: #8fd1a9;
 }
 .ch-toast__action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ch-space-1);
   height: 26px;
   margin-left: auto;
   padding: 0 8px;
@@ -550,6 +554,35 @@
   .ch-toast__action:hover {
     background: rgb(255 255 255 / 0.14);
   }
+}
+/* CB-1 (owner pick B, 3 Dec 2026): an Undo key's countdown (Toast.tsx ToastRing), a 14px ring before its word that empties
+   over the time left, so the time sits on the key that stops it. There from the toast's first frame, so the key's width and
+   its name ("Undo") never change. The arc is a stroke-dashoffset the toast's own clock drives (Web Animations), so it stops
+   whenever the clock does; held (a finger, a pointer, focus, the app in the background) it stands brighter, which is how the
+   pause shows, and only that opacity transitions, over the quick beat. Hidden from assistive tech: nothing ticks aloud. */
+.ch-toast__ring {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  rotate: -90deg;
+  overflow: visible;
+}
+.ch-toast__ring circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.ch-toast__ring .ch-toast__ring-bg {
+  opacity: 0.22;
+}
+.ch-toast__ring .ch-toast__ring-fg {
+  stroke-dasharray: 100;
+  stroke-linecap: round;
+  opacity: 0.72;
+  transition: opacity var(--ch-dur-quick) var(--ch-ease-out);
+}
+.ch-toast__ring[data-ch-paused] .ch-toast__ring-fg {
+  opacity: 1;
 }
 /* A mouse can't swipe a toast away (CH-1614), so hover-capable devices get a ghost Dismiss X (Toast.tsx); touch shows it
    too (row 38), so a toast can be closed without knowing the swipe. */
@@ -575,12 +608,15 @@
   .ch-toast__action + .ch-toast__close {
     margin-left: -4px;
   }
+}
+/* The X shows on touch too, but only a real hover lights it: under (pointer: coarse) alone the :hover stuck on after a tap
+   on iPhone (motion audit 2026-12-03). */
+@media (hover: hover) {
   .ch-toast__close:hover {
     background: rgb(255 255 255 / 0.1);
     color: #fff;
   }
 }
-
 /* Form line (ui/FormLine.tsx on ui/charts/Line, B5): the tone is the line's ink. */
 .ch-form {
   display: block;
@@ -614,22 +650,28 @@
 }
 
 /* S8, the hover lift (GES-19 / OQ-23, owner default yes): a card that opens something lifts while a fine pointer rests
-   on it. Its raised shadow is a layer of its own that fades in over the quick beat on the iOS curve: opacity only, no
-   animated box-shadow and no scale (MOTION-AND-VISUAL 3.2). A tap never lights it, Reduce Motion shows no lift, and
-   Animations off swaps at once. */
+   on it. Its raised shadow is a layer of its own: opacity only, no animated box-shadow and no scale (MOTION-AND-VISUAL
+   3.2). It comes in over the press beat and leaves a little slower (motion audit 2026-12-03, F6: 110 ms in, about 150 ms
+   out). A host names its lifted shadow in --ch-lift-shadow (default the raised elevation) and is positioned. A tap never
+   lights it, Reduce Motion shows no lift, and Animations off swaps at once. */
+/* The default lifted shadow, at no specificity so a host's own --ch-lift-shadow always wins. */
+:where(.ch-lift) {
+  --ch-lift-shadow: var(--ch-elevation-raised);
+}
 .ch-lift::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: var(--ch-elevation-raised);
+  box-shadow: var(--ch-lift-shadow);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--ch-dur-quick) var(--ch-ease-ios);
+  transition: opacity calc(var(--ch-dur-press) * 1.4) var(--ch-ease-out);
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .ch-lift:hover::after {
     opacity: 1;
+    transition-duration: var(--ch-dur-press);
   }
 }
 [data-motion='off'] .ch-lift::after {
@@ -1242,7 +1284,7 @@ html[data-fw-theme='dark'] .ch-btn--primary:disabled:not([aria-busy='true'], [da
   color: var(--ch-on-green-ink);
 }
 @media (hover: hover) {
-  html[data-fw-theme='dark'] .ch-iconbtn.ch-btn--ghost:hover:not(:disabled) {
+  html[data-fw-theme='dark'] .ch-iconbtn.ch-btn--ghost:hover:not(:disabled):not([aria-disabled='true']) {
     background: rgb(237 231 216 / 0.07);
   }
 }
@@ -1489,7 +1531,7 @@ html[data-fw-theme='dark'] .ch-scoreboard .ch-score--double {
   white-space: nowrap;
   box-shadow: var(--ch-elevation-flat), 0 0 0 var(--ch-hairline-w) var(--ch-border-subtle);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-hovercard__act:hover {
     background: var(--ch-bg-hover);
   }

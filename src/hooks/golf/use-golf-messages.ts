@@ -18,9 +18,19 @@ import {
   writeCachedResourceIfCurrent,
   getCacheEpoch,
 } from '@/lib/golf/client-resource-cache';
+import { addToOutbox, markOutboxEntry, readOutbox, removeFromOutbox, waitingEntries, type OutboxEntry } from '@/lib/golf/message-outbox';
 
 /** Pause before the single transport-failure retry of a message send. */
 const SEND_TRANSPORT_RETRY_DELAY_MS = 750;
+
+/**
+ * What `sendMessage` throws when the device is offline and the outbox could not keep the message (no signed-in id, or
+ * storage refused the write): the row is already in the thread, marked Not delivered.
+ */
+export const OFFLINE_SEND_ERROR = 'Not sent: this device is offline';
+
+/** What `sendMessage` resolves to when the device is offline and the message waits in the outbox (MSG-1). */
+export const QUEUED = 'queued' as const;
 
 /**
  * How long to coalesce read-marking after messages arrive in an open thread.
@@ -162,6 +172,11 @@ export interface GolfConversationWithMeta {
    * count alone looks like a direct thread; Clubhouse keeps a message meant for one person out of it (F-0003).
    */
   is_team_channel?: boolean;
+  /**
+   * The read of this group's latest message failed, so `last_message` is unknown, not absent: the rail must not say
+   * "No messages yet" (CH-7219). Set only on a failed read.
+   */
+  last_message_failed?: boolean;
 }
 
 // Extended message type with read receipt info
@@ -208,6 +223,12 @@ export interface GolfMessage extends Omit<GolfMessageRow, 'notify_anyway' | 'not
    * receipt). The realtime echo and every fetch replace the row without it.
    */
   pending?: boolean;
+  /**
+   * CLIENT-ONLY (MSG-1): written with no signal, the row waits in the outbox (`@/lib/golf/message-outbox`) and sends
+   * itself when the signal returns. Never sent yet, so it is neither failed nor pending; it carries no receipt and takes
+   * no actions but Send now and Delete. Rebuilt from the outbox on every load, so a reload keeps it.
+   */
+  waiting?: boolean;
 }
 
 /**
@@ -462,7 +483,124 @@ export function conversationsCacheKey(userId: string, teamId?: string | null): s
  * must not be revived from cache as if they had been sent.
  */
 function cacheableMessages(rows: MessageWithReadStatus[]): MessageWithReadStatus[] {
-  return rows.filter((m) => !m.sendFailed);
+  return rows.filter((m) => !m.sendFailed && !m.waiting);
+}
+
+/**
+ * A text kept in the outbox, as the thread draws it: waiting, or (once a drain tried it) refused or unconfirmed. Its id,
+ * text, quote and time are the ones it was written with.
+ */
+export function outboxRow(e: OutboxEntry, senderId: string): MessageWithReadStatus {
+  return {
+    id: e.id,
+    conversation_id: e.conversationId,
+    sender_id: senderId,
+    content: e.content,
+    read: false,
+    has_attachments: false,
+    created_at: e.createdAt,
+    edited_at: null,
+    is_deleted: false,
+    is_test: false,
+    kind: 'text',
+    payload: null,
+    pinned_at: null,
+    pinned_by: null,
+    reply_to_id: e.replyToId,
+    ...(e.notifyAnyway ? { notify_anyway: true } : {}),
+    ...(e.state ? { sendFailed: true, sendOutcome: e.state } : { waiting: true }),
+  } as MessageWithReadStatus;
+}
+
+/**
+ * `rows` with the open conversation's outbox drawn in: each entry not already in the list joins it in time order, a
+ * waiting row the outbox no longer holds is dropped (it was sent or tried meanwhile), and an entry the server's list
+ * already holds is forgotten (it arrived). Pure but for that last, so every load path can run it.
+ */
+export function withOutbox(rows: MessageWithReadStatus[], userId: string | null | undefined, conversationId: string): MessageWithReadStatus[] {
+  if (!userId || !conversationId) return rows;
+  const entries = readOutbox(userId, conversationId);
+  const held = new Set(entries.map((e) => e.id));
+  const kept = rows.filter((m) => !(m.waiting && m.conversation_id === conversationId && !held.has(m.id)));
+  const ids = new Set(kept.map((m) => m.id));
+  const add: MessageWithReadStatus[] = [];
+  for (const e of entries) {
+    const there = kept.find((m) => m.id === e.id);
+    if (there && !there.waiting && !there.sendFailed && !there.pending) removeFromOutbox(userId, conversationId, e.id);
+    else if (!ids.has(e.id)) add.push(outboxRow(e, userId));
+  }
+  if (!add.length && kept.length === rows.length) return rows;
+  return [...kept, ...add].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+}
+
+/** What a drain did with one outbox entry, for the open thread to draw. `waiting`: the wire failed, so it waits again. */
+export type OutboxPhase = 'sending' | 'sent' | 'refused' | 'waiting';
+
+/**
+ * How a drain ended: `done` (nothing left waiting it could send), `offline` (the device says so; the next `online` event
+ * drains), or `stalled` (a send failed on the wire with the device saying it is online, as WKWebView's "Load failed"
+ * does while the radio comes back; the caller drains again after DRAIN_BACKOFF_MS).
+ */
+export type DrainOutcome = 'done' | 'offline' | 'stalled';
+
+/** MSG-1: the waits before draining again after a stalled drain; the last repeats. An `online` event starts over. */
+export const DRAIN_BACKOFF_MS = [2_000, 5_000, 15_000, 30_000] as const;
+
+/** One drain at a time on this page: a second call (signal back, Send now, a new send) waits behind the one running. */
+let drainChain: Promise<unknown> = Promise.resolve();
+
+function sendOutboxEntry(e: OutboxEntry) {
+  // The same three call shapes as a send from the composer (sendMessage below).
+  return e.notifyAnyway
+    ? sendGolfMessage(e.conversationId, e.content, e.id, e.replyToId ?? null, { notifyAnyway: true })
+    : e.replyToId
+      ? sendGolfMessage(e.conversationId, e.content, e.id, e.replyToId)
+      : sendGolfMessage(e.conversationId, e.content, e.id);
+}
+
+/**
+ * MSG-1: send the signed-in user's waiting messages, oldest first, each under the id it was written with. Running one
+ * again is safe: a second insert of the same id collides on the primary key, and the action confirms it is this sender's
+ * own row and answers success before any fan-out (sendMessage's 23505 path), so nothing is posted or pushed twice. That
+ * is why a send that fails on the wire stays WAITING here (unlike a composer send, which reads "Couldn't confirm" and
+ * leaves the retry to the person, 71501): the drain stops there, so nothing overtakes it, and the caller tries again
+ * after a backoff. Only a refusal (the server answered no) is kept as Not delivered for its thread to show. `onPhase`
+ * lets the open thread redraw each one. Only `userId`'s own outbox is read: a list another person left on this device
+ * never sends.
+ */
+export function drainMessageOutbox(userId: string | null | undefined, onPhase?: (entry: OutboxEntry, phase: OutboxPhase) => void): Promise<DrainOutcome> {
+  if (!userId) return Promise.resolve('done');
+  const run = drainChain.then(async (): Promise<DrainOutcome> => {
+    const tried = new Set<string>();
+    for (;;) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
+      const next = waitingEntries(userId).find((e) => !tried.has(e.id));
+      if (!next) return 'done';
+      tried.add(next.id);
+      onPhase?.(next, 'sending');
+      let phase: OutboxPhase;
+      try {
+        const result = await withOneTransportRetry(() => sendOutboxEntry(next), SEND_TRANSPORT_RETRY_DELAY_MS);
+        phase = result && result.success && !('error' in result && result.error) ? 'sent' : 'refused';
+      } catch (error) {
+        const onWire = isTransientNetworkErrorMessage(error instanceof Error ? error.message : String(error));
+        phase = onWire ? 'waiting' : 'refused';
+        if (!onWire) {
+          logError(
+            error instanceof Error ? error : new Error(String(error)),
+            { component: 'useGolfMessages', action: 'send-outbox-message', sport: 'golf', conversationId: next.conversationId },
+            'high',
+          );
+        }
+      }
+      if (phase === 'sent') removeFromOutbox(userId, next.conversationId, next.id);
+      else if (phase === 'refused') markOutboxEntry(userId, next.conversationId, next.id, 'refused');
+      onPhase?.(next, phase);
+      if (phase === 'waiting') return navigator.onLine === false ? 'offline' : 'stalled';
+    }
+  });
+  drainChain = run.catch(() => undefined);
+  return run;
 }
 
 const noopSubscribe = () => () => {};
@@ -871,11 +1009,12 @@ export function useGolfMessages(
       }
       const here = new Map<string, MessageWithReadStatus>();
       for (const m of store.get(conversationId) ?? []) here.set(m.id, m);
-      for (const m of prev) if ((m.sendFailed || m.pending) && m.conversation_id === conversationId) here.set(m.id, m);
+      for (const m of prev) if ((m.sendFailed || m.pending || m.waiting) && m.conversation_id === conversationId) here.set(m.id, m);
       const keep = [...here.values()].filter((m) => !fresh.some((f) => f.id === m.id));
       store.set(conversationId, keep.filter((m) => m.sendFailed));
-      if (!keep.length) return fresh;
-      return [...fresh, ...keep].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+      // MSG-1: the outbox is drawn in last; it is the one source of a waiting row, so a reload keeps it.
+      if (!keep.length) return withOutbox(fresh, uidNow, conversationId);
+      return withOutbox([...fresh, ...keep].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))), uidNow, conversationId);
     });
     setLoading(false);
 
@@ -947,9 +1086,14 @@ export function useGolfMessages(
       ? readCachedResource<MessageWithReadStatus[]>(messagesCacheKey(conversationId, currentUserIdRef.current))
       : null;
     if (cached) {
-      setMessages(cached.data);
+      setMessages(withOutbox(cached.data, currentUserIdRef.current, conversationId));
       setLoading(false);
       setError(false);
+    } else if (currentUserIdRef.current) {
+      // MSG-1: no copy of this thread yet (a reload, or a thread first opened offline): what waits in its outbox is drawn
+      // at once, so it is there even when the read below fails for want of a signal.
+      const uid = currentUserIdRef.current;
+      setMessages((prev) => withOutbox(prev, uid, conversationId));
     }
 
     fetchMessages();
@@ -1180,7 +1324,72 @@ export function useGolfMessages(
   // composer's own message is never a QA write, and the server row replaces it.
   const OPTIMISTIC_ROW_FLAGS = { is_test: false } as const;
 
-  const sendMessage = async (content: string, replyToId?: string | null, sendOptions?: { notifyAnyway?: boolean }) => {
+  /**
+   * MSG-1: a drain's progress, drawn on the open thread's rows (a message in another thread is drawn from the outbox when
+   * that thread opens). Waiting > Sending (pending) > sent, or refused / unconfirmed with Try again.
+   */
+  const onOutboxPhase = (e: OutboxEntry, phase: OutboxPhase) => {
+    if (e.conversationId !== liveConversationIdRef.current) return;
+    if (phase === 'sent') forgetClientOnly(e.id);
+    setMessages((prev) =>
+      prev.map((m) => {
+        if (m.id !== e.id) return m;
+        if (phase === 'sending') return { ...m, waiting: false, sendFailed: false, sendOutcome: undefined, pending: true };
+        if (phase === 'sent') return { ...m, waiting: false, pending: false };
+        if (phase === 'waiting') return { ...m, waiting: true, pending: false };
+        return { ...m, waiting: false, pending: false, sendFailed: true, sendOutcome: phase };
+      }),
+    );
+  };
+  const onOutboxPhaseRef = useRef(onOutboxPhase);
+  onOutboxPhaseRef.current = onOutboxPhase;
+  // MSG-1: a drain that stalled on the wire (online, but the request failed) is tried again after a backoff.
+  const drainRetryRef = useRef<{ timer: ReturnType<typeof setTimeout> | null; step: number }>({ timer: null, step: 0 });
+  const sendWaitingNowRef = useRef<() => Promise<DrainOutcome>>(async () => 'done');
+  /** Send whatever waits in the signed-in user's outbox, in order (MSG-1). Resolves once the drain has run. */
+  const sendWaitingNow = useCallback(async (): Promise<DrainOutcome> => {
+    const retry = drainRetryRef.current;
+    if (retry.timer) clearTimeout(retry.timer);
+    retry.timer = null;
+    const outcome = await drainMessageOutbox(currentUserIdRef.current, (e, phase) => onOutboxPhaseRef.current(e, phase));
+    if (outcome === 'stalled' && retry.timer === null) {
+      const wait = DRAIN_BACKOFF_MS[Math.min(retry.step, DRAIN_BACKOFF_MS.length - 1)];
+      retry.step += 1;
+      retry.timer = setTimeout(() => {
+        retry.timer = null;
+        void sendWaitingNowRef.current();
+      }, wait);
+    } else if (outcome === 'done') {
+      retry.step = 0;
+    }
+    return outcome;
+  }, []);
+  sendWaitingNowRef.current = sendWaitingNow;
+  // MSG-1: the outbox drains when the hook mounts with a signal (a reload after the signal came back), each time the
+  // signal returns or the app comes back to the front while Messages is open, every thread of the viewer's, not only
+  // the open one. Leaving Messages stops the backoff; the next visit drains.
+  useEffect(() => {
+    if (!currentUserId) return;
+    const retry = drainRetryRef.current;
+    void sendWaitingNow();
+    const back = () => {
+      retry.step = 0;
+      void sendWaitingNow();
+    };
+    const shown = () => {
+      if (document.visibilityState === 'visible') void sendWaitingNow();
+    };
+    window.addEventListener('online', back);
+    document.addEventListener('visibilitychange', shown);
+    return () => {
+      window.removeEventListener('online', back);
+      document.removeEventListener('visibilitychange', shown);
+      if (retry.timer) clearTimeout(retry.timer);
+      retry.timer = null;
+    };
+  }, [currentUserId, sendWaitingNow]);
+
+  const sendMessage = async (content: string, replyToId?: string | null, sendOptions?: { notifyAnyway?: boolean }): Promise<true | typeof QUEUED> => {
     const notifyAnyway = sendOptions?.notifyAnyway === true;
     // Clear typing indicator when sending
     sendTypingStatus(false);
@@ -1216,7 +1425,45 @@ export function useGolfMessages(
       // Client-only until the stored row comes back: it lets a failed send be retried with the flag it was sent with.
       ...(notifyAnyway ? { notify_anyway: true } : {}),
     };
+    // Offline, nothing can leave the device, so nothing is sent now (left to fail on the wire it read "Couldn't confirm
+    // it sent", which offline is never true). MSG-1 (owner pick, 3 Dec 2026, changing 10703 for message text): the text
+    // waits in the outbox under the id it was given and sends itself when the signal returns (drainMessageOutbox). If
+    // the outbox can't keep it (no signed-in id, storage refused), it stays in the thread as Not delivered ('refused',
+    // Try again) as before, and nothing is said to be waiting that isn't.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      const kept = addToOutbox(currentUserIdRef.current, {
+        id: optimisticId,
+        conversationId,
+        content,
+        replyToId: replyToId ?? null,
+        ...(notifyAnyway ? { notifyAnyway: true } : {}),
+        createdAt: optimisticMessage.created_at ?? new Date().toISOString(),
+      });
+      if (kept) {
+        setMessages(prev => [...prev, { ...optimisticMessage, pending: false, waiting: true }]);
+        return QUEUED;
+      }
+      setMessages(prev => [...prev, { ...optimisticMessage, pending: false, sendFailed: true, sendOutcome: 'refused' }]);
+      throw new Error(OFFLINE_SEND_ERROR);
+    }
     setMessages(prev => [...prev, optimisticMessage]);
+    // MSG-1: whatever waits from before goes first, so the thread arrives in the order it was written. The new bubble is
+    // drawn at once all the same; it stays Sending… until its turn. If the earlier ones still can't go (the drain
+    // stalled on the wire), this one joins them in the outbox rather than overtake them.
+    if (waitingEntries(currentUserIdRef.current).length) {
+      await sendWaitingNow();
+      if (waitingEntries(currentUserIdRef.current).length && addToOutbox(currentUserIdRef.current, {
+        id: optimisticId,
+        conversationId,
+        content,
+        replyToId: replyToId ?? null,
+        ...(notifyAnyway ? { notifyAnyway: true } : {}),
+        createdAt: optimisticMessage.created_at ?? new Date().toISOString(),
+      })) {
+        setMessages(prev => prev.map(m => (m.id === optimisticId ? { ...m, pending: false, waiting: true } : m)));
+        return QUEUED;
+      }
+    }
 
     try {
       // The action POST can die on the wire in WKWebView ("Load failed") with
@@ -1310,6 +1557,8 @@ export function useGolfMessages(
         return false;
       }
       forgetClientOnly(messageId);
+      // A message that drained refused or unconfirmed while its thread was closed is kept in the outbox to be shown; sent, it goes.
+      removeFromOutbox(currentUserIdRef.current, conversationId, messageId);
       setMessages(prev => prev.map(m => (m.id === messageId && m.pending ? { ...m, pending: false } : m)));
       return true;
     } catch (error) {
@@ -1332,7 +1581,9 @@ export function useGolfMessages(
    */
   const discardFailedMessage = (messageId: string) => {
     forgetClientOnly(messageId);
-    setMessages(prev => prev.filter(m => !(m.id === messageId && m.sendFailed)));
+    // MSG-1: Delete on a waiting message takes it out of the outbox before the signal can send it.
+    removeFromOutbox(currentUserIdRef.current, conversationId, messageId);
+    setMessages(prev => prev.filter(m => !(m.id === messageId && (m.sendFailed || m.waiting))));
   };
 
   // Edit a message
@@ -1416,6 +1667,8 @@ export function useGolfMessages(
     sendMessage,
     retryMessage,
     discardFailedMessage,
+    /** MSG-1: Send now on a waiting message; offline the caller refuses first (CH-1903). */
+    sendWaitingNow,
     editMessage,
     removeMessage,
     refetch: fetchMessages,
@@ -1472,6 +1725,8 @@ export interface GolfConversationRpcRow {
    * client's own (G-01), and this only stops the type from lying.
    */
   is_team_channel?: boolean;
+  /** Not an RPC column: the supplemental team-chat path's latest-message read failed (CH-7219). */
+  last_message_failed?: boolean;
 }
 
 /**
@@ -1760,6 +2015,8 @@ export async function loadGolfConversationRail(
       // chats per user are few, so per-conversation parallelism is cheap.
       const lastMsgByConv = new Map<string, { content: string | null; created_at: string | null; sender_id: string }>();
       const unreadByConv = new Map<string, number>();
+      // Chats whose latest-message read failed: their last message is unknown, never "no messages" (CH-7219).
+      const lastMsgFailed = new Set<string>();
 
       await Promise.all(
         teamChatIds.map(async (cid) => {
@@ -1787,11 +2044,27 @@ export async function loadGolfConversationRail(
             unreadQuery = unreadQuery.gt('created_at', lastReadAt);
           }
 
-          const [{ data: lastMsg }, { count: unreadCount }] = await Promise.all([
+          const [{ data: lastMsg, error: lastMsgError }, { count: unreadCount }] = await Promise.all([
             lastMsgQuery,
             unreadQuery,
           ]);
 
+          if (lastMsgError) {
+            lastMsgFailed.add(cid);
+            if (!isClientDeadlineAbort(lastMsgError) && !cutOffByLeaving(lastMsgError, left())) {
+              logError(
+                toPostgrestError(lastMsgError),
+                {
+                  component: 'useGolfConversations',
+                  action: 'fetch-team-chat-last-message',
+                  sport: 'golf',
+                  userId,
+                  ...postgrestErrorContext(lastMsgError),
+                },
+                'medium'
+              );
+            }
+          }
           if (lastMsg) {
             lastMsgByConv.set(cid, {
               content: lastMsg.content,
@@ -1836,6 +2109,7 @@ export async function loadGolfConversationRail(
           // rows only reach here when `is_team_chat` is true; whether they
           // are ALSO the team channel is a separate fact (G-15).
           is_team_channel: conv.is_team_channel ?? false,
+          ...(lastMsgFailed.has(conv.id) ? { last_message_failed: true } : {}),
         });
       }
     }
@@ -2099,6 +2373,7 @@ export async function loadGolfConversationRail(
         creator_id: conv.creator_id ?? null,
         other_participant: resolvedOther ?? resolveConversationParticipant(otherUserId, coachByUserId, playerByUserId),
         is_team_channel: conv.is_team_channel === true,
+        ...(conv.last_message_failed ? { last_message_failed: true } : {}),
       } as GolfConversationWithMeta;
     }
 

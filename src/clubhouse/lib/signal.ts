@@ -176,6 +176,11 @@ function platform(): ChSignal['platform'] {
   }
 }
 
+/** The platform as the signal layer classifies it (iOS app, iOS Safari, desktop, other). Send a suggestion names it. */
+export function readSignalPlatform(): ChSignal['platform'] {
+  return platform();
+}
+
 function matches(query: string): boolean {
   try {
     return typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
@@ -213,6 +218,18 @@ export function noteSignalTrail(message: string): void {
     if (state.trail.length > TRAIL_MAX) state.trail.splice(0, state.trail.length - TRAIL_MAX);
   } catch {
     // Never let a breadcrumb break the caller.
+  }
+}
+
+/**
+ * The failure trail as it stands, oldest first: a copy, at most the last 12 steps. Report a problem (shell/ReportProblem.tsx)
+ * sends it with the person's report; reading it changes nothing. Never throws.
+ */
+export function readSignalTrail(): string[] {
+  try {
+    return state.trail.slice(-TRAIL_MAX);
+  } catch {
+    return [];
   }
 }
 

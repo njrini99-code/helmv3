@@ -3,7 +3,8 @@
 --   1. A player reads their own completed rounds and holes.
 --   2. A coach of the team reads rounds whose team_id is their team.
 --   3. A coach of another team reads none.
---   4. A teammate player can read another player's round: why the loaders always filter player_id.
+--   4. A teammate player reads none of another player's rounds (owner decision Q6, held 20261202140000). The loaders
+--      still filter player_id: a coach reads every player on the team.
 --   5. golf_round_reviews.coach_notes is readable by the round's player and by the team's coach.
 -- Seeding follows golf_holes_shots_policy_consolidation.sql.
 
@@ -112,9 +113,9 @@ SELECT pg_temp.as_user('00000000-0000-0000-0000-00000000c712');
 SELECT is((SELECT count(*)::int FROM public.golf_rounds WHERE id = '00000000-0000-0000-0000-00000000c751'), 0, 'a coach of another team reads none');
 RESET ROLE;
 
--- 4. A teammate: documents why every loader filters player_id.
+-- 4. A teammate (owner decision Q6, 2026-12-02, held 20261202140000): score and rank come through the board readers, never the row.
 SELECT pg_temp.as_user('00000000-0000-0000-0000-00000000c714');
-SELECT is((SELECT count(*)::int FROM public.golf_rounds WHERE id = '00000000-0000-0000-0000-00000000c751'), 1, 'a teammate can read another player''s round, so the loaders filter player_id');
+SELECT is((SELECT count(*)::int FROM public.golf_rounds WHERE id = '00000000-0000-0000-0000-00000000c751'), 0, 'a teammate reads none of another player''s rounds (Q6)');
 RESET ROLE;
 
 SELECT * FROM finish();

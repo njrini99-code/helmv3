@@ -7,20 +7,20 @@ import type { ChHubAnnouncement, ChHubFile, ChHubRsvp, ChHubTask, ChHubTrip, ChH
 import { isProvisional } from '../../data/hub-shape';
 import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
-import { EmptyState } from '../../ui/States';
+import { EmptyState, Skeleton } from '../../ui/States';
 import { FAILURE_COPY } from '../../ui/Notices';
 import { Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
 import { RefreshNotice } from '../../ui/RefreshNotice';
 import { haptic } from '../../lib/haptics';
 import { chReport } from '../../lib/track';
+import { useBusy, useBusyReveal } from '../../lib/use-busy';
 import { normalise, useAction, type ActionCopy, type ActionResult, type ServerResult } from '../../lib/use-action';
 import { SerifText } from '../../ui/SerifText';
 import { Tooltip } from '../../ui/Tooltip';
 import { useChClockText } from '../../lib/use-clock';
 import { useChPhone } from '../../lib/use-phone';
 import { useChReducedMotion } from '../../lib/reduced-motion';
-import { radioKeys, rovingRadios } from './radio';
 import { HUB_UPLOAD_ACCEPT } from './upload-rules';
 import type { ChHubWrites } from './writes';
 import { ListPresence, PresenceRow } from '../../ui/ListPresence';
@@ -37,49 +37,57 @@ function quietBusy(result: ActionResult, copy: ActionCopy): ActionCopy {
   return !result.success && result.error === 'busy' ? { ...copy, quiet: true } : copy;
 }
 
-const REPLIES: Array<[Exclude<ChRsvp, 'pending'>, string]> = [
-  ['accepted', 'Going'],
-  ['tentative', 'Maybe'],
-  ['declined', 'Can’t'],
-];
-
-/** The phone's reply line names only what is there ("4 going · 1 no reply", the board's); desktop spells out every count. */
+/**
+ * Owner, 2026-12-03: "RSVP for an event isn't important, just put accept or acknowledge." The coach's figure is who has
+ * accepted and who hasn't, with no going / maybe / can't breakdown. An older Maybe or Can't make it (written before the
+ * change) counts apart, plainly, as "answered before", and only when there is one.
+ */
 export function repliesLine(c: { going: number; maybe: number; no: number; none: number }, compact: boolean): string {
-  if (!compact) return `${c.going} going · ${c.maybe} maybe · ${c.no} can’t · ${c.none} no reply`;
+  const before = c.maybe + c.no;
   const terms = [
-    [c.going, 'going'],
-    [c.maybe, 'maybe'],
-    [c.no, 'can’t'],
-    [c.none, 'no reply'],
+    [c.going, 'accepted'],
+    [c.none, 'not accepted'],
+    [before, 'answered before'],
   ] as const;
-  const said = terms.filter(([n]) => n > 0).map(([n, label]) => `${n} ${label}`);
+  // The phone names only what is there; desktop always says both halves.
+  const said = terms.filter(([n], i) => n > 0 || (!compact && i < 2)).map(([n, label]) => `${n} ${label}`);
   return said.length ? said.join(' · ') : 'No one invited yet';
 }
 
-/** The optimistic selection remains visible but is explicitly pending until this event's write answers. */
+/**
+ * A player's answer to an event, as the owner put it (2026-12-03): one Accept key, which writes the existing 'accepted'
+ * (respondToEvent, lib/calendar/rsvp.ts) and then reads "Accepted"; no Going / Maybe / Can't and no deadline. It matches
+ * Home's AcceptEvent (UpNextAccept.tsx) and the Hub's own Got it: a row's secondary key, never a filled primary (GAP-H-04).
+ * TeamHub holds the optimistic answer, so Accepted shows at once and goes back if the server refuses (CH-10001).
+ */
 export function ReplyChoices({ r, mine, pending, onReply }: {
   r: ChHubRsvp;
   mine: ChRsvp;
   pending: boolean;
-  onReply: (r: ChHubRsvp, status: Exclude<ChRsvp, 'pending'>) => Promise<ServerResult>;
+  onReply: (r: ChHubRsvp, status: 'accepted') => Promise<ServerResult>;
 }) {
-  const save = useAction('hub.reply', onReply, (event, answer) => ({
-    done: answer === 'accepted' ? `You’re going to ${event.title}` : answer === 'tentative' ? `Marked maybe for ${event.title}` : `Your coach knows you can’t make ${event.title}`,
-    failed: `Couldn’t send your reply for ${event.title}`,
-    code: 'CH-10001',
-  }), quietBusy);
+  // The key's own change to Accepted is the confirmation, so success says nothing more.
+  const save = useAction('hub.reply', onReply, (event) => ({ done: '', failed: `Couldn’t accept ${event.title}`, code: 'CH-10001' }), quietBusy);
   return (
     <div className="ch-hb-rsvp__choice">
-      <span className="ch-hb-rsvp__a" role="radiogroup" tabIndex={-1} ref={rovingRadios} onKeyDown={radioKeys(false)} aria-label={`Your reply for ${r.title}`} aria-busy={pending}>
-        {REPLIES.map(([answer, label]) => (
-          <button data-ctl="CTL-P010-007" key={answer} type="button" role="radio" aria-checked={mine === answer} disabled={pending} onClick={() => {
-            if (mine === answer) return;
-            haptic('select');
-            void save.run(r, answer);
-          }}>{label}</button>
-        ))}
-      </span>
-      {pending && <span className="ch-hb-saving" role="status" data-ch-code="CH-10408">Sending reply for {r.title}…</span>}
+      {pending ? (
+        <span className="ch-hb-saving" role="status" data-ch-code="CH-10408">
+          Accepting {r.title}…
+        </span>
+      ) : mine === 'accepted' ? (
+        <span className="ch-hb-acked" role="status">
+          <Icon icon={Check} size={13} />
+          Accepted
+        </span>
+      ) : (
+        // An explicit name, so VoiceOver says which event (a sr-only span's leading space is dropped).
+        <Button data-ctl="CTL-P010-007" size="sm" variant="secondary" aria={{ label: `Accept ${r.title}` }} onClick={() => {
+          haptic('select');
+          void save.run(r, 'accepted');
+        }}>
+          Accept
+        </Button>
+      )}
     </div>
   );
 }
@@ -236,6 +244,9 @@ export interface ChHubAttachments {
 
 type AttachmentsState = { status: 'idle' } | { status: 'loading' } | { status: 'failed' } | { status: 'ready'; rows: ChHubFile[] };
 
+/** The most file tiles drawn while a post's attachments are read: a long list's first few hold its place. */
+const ATTACHMENT_SKELETON_MAX = 4;
+
 /**
  * A post's attachments (production's FairwayPlayerAnnouncementCard lists them with the post and opens each through
  * getPreviewUrl). The count is a disclosure; the list is read the first time it opens, and a failed read says so with a
@@ -266,6 +277,11 @@ function Attachments({ a, files }: { a: ChHubAnnouncement; files: ChHubAttachmen
     if (next && state.status === 'idle') void load();
   };
   const listId = `ch-hb-ann-files-${a.id}`;
+  // The read goes through the one loading path (use-busy.ts): nothing new for the first beat, then the tiles in waiting,
+  // held long enough not to flash, then the files fade in.
+  const reading = state.status === 'loading' || state.status === 'idle';
+  const busy = useBusy(open && reading);
+  const reveal = useBusyReveal<HTMLDivElement>(busy);
   return (
     <div className="ch-hb-ann__files">
       <button data-ctl="CTL-P010-012" type="button" className="ch-hb-ann__files-t ch-num" aria-expanded={open} aria-controls={listId} onClick={toggle}>
@@ -273,11 +289,25 @@ function Attachments({ a, files }: { a: ChHubAnnouncement; files: ChHubAttachmen
         {attachmentCount(a.documentCount)}
       </button>
       {open && (
-        <div id={listId}>
-          {state.status === 'loading' || state.status === 'idle' ? (
-            <span className="ch-hb-muted" role="status">
-              Loading attachments…
-            </span>
+        <div id={listId} ref={reveal}>
+          {reading || busy !== 'ready' ? (
+            busy === 'skeleton' ? (
+              // CH-10411: the files in waiting are their tiles (the list's own ul and the file tile's box), a name and a
+              // type tag in grey on each, one per file the count names (up to the first few), so the list opens in its own
+              // geometry rather than as a line of text.
+              <div role="status" aria-busy="true" aria-label="Loading attachments" data-ch-code="CH-10411">
+                <ul aria-hidden="true">
+                  {Array.from({ length: Math.min(Math.max(a.documentCount, 1), ATTACHMENT_SKELETON_MAX) }, (_, i) => (
+                    <li key={i}>
+                      <span className="ch-hb-ann__file ch-hb-ann__fskel-t">
+                        <Skeleton width={`${54 - (i % 2) * 16}%`} height={12} />
+                        <Skeleton width={26} height={10} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null
           ) : state.status === 'failed' ? (
             <span className="ch-hb-ann__files-err" role="alert">
               The attachments didn’t load.{' '}
@@ -661,7 +691,8 @@ function TaskRow({ t, coach, d, pending, onToggle, onDelete, focus = false, onFo
         </span>
       ) : (
         <button data-ctl="CTL-P010-020" type="button" className="ch-hb-check" aria-pressed={d} aria-label={`${t.title}${d ? ', done' : ''}`} disabled={pending} aria-busy={pending} onClick={() => void save.run(t, !d)}>
-          {d && <Icon icon={Check} size={13} />}
+          {/* The fill and the check come in together (opacity and scale, base beat), so a tick no longer snaps. */}
+          <Icon icon={Check} size={13} />
         </button>
       )}
       <div>

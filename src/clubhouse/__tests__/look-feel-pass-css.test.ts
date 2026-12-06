@@ -169,8 +169,8 @@ describe('type roles (B1)', () => {
   it('the bar title is the headline role, pushed or at a tab’s root, and the shell’s stand-in matches it', () => {
     const shell = read('shell.css');
     const rule = (sel: string) => shell.slice(shell.indexOf(sel), shell.indexOf('}', shell.indexOf(sel)));
-    expect(tokens).toMatch(/--ch-type-headline: 600 calc\(16 \* var\(--ch-type-k\)\)\/calc\(22 \* var\(--ch-type-k\)\)/);
-    expect(tokens).toMatch(/--ch-type-headline: 600 calc\(17 \* var\(--ch-type-k\)\)\/calc\(22 \* var\(--ch-type-k\)\)/);
+    expect(tokens).toMatch(/--ch-type-headline: 600 calc\(16 \* var\(--ch-type-k-read\)\)\/calc\(22 \* var\(--ch-type-k-read\)\)/);
+    expect(tokens).toMatch(/--ch-type-headline: 600 calc\(17 \* var\(--ch-type-k-read\)\)\/calc\(22 \* var\(--ch-type-k-read\)\)/);
     expect(rule('  .ch-pbar__title {')).toMatch(/font: var\(--ch-type-headline\);/);
     expect(rule('  .ch-pbar__title.is-start {')).not.toMatch(/font(-size)?:|letter-spacing:/);
     expect(rule('  .ch-topbar__ptitle {')).toMatch(/font: var\(--ch-type-headline\);/);
@@ -218,7 +218,7 @@ const RAW_FONT: Record<string, number> = {
 /** Raw `line-height` values per stylesheet after the leading pass (2026-10-24, row 27): fixed-row px leadings and legacy ratios. Only falls. */
 const RAW_LEAD: Record<string, number> = {
   'styles/classes.css': 1,
-  'styles/coachhelm-ask.css': 2,
+  'styles/coachhelm-ask.css': 1,
   'styles/coachhelm-profile.css': 1,
   'styles/coachhelm-thread.css': 1,
   'styles/coachhelm.css': 1,
@@ -258,7 +258,7 @@ const RAW_LONGHAND: Record<string, number> = {
   'styles/controls.css': 17,
   'styles/hero-tones.css': 2,
   'styles/home.css': 46,
-  'styles/hub.css': 39,
+  'styles/hub.css': 38,
   'styles/messages.css': 10,
   'styles/onboard.css': 22,
   'styles/qualifiers.css': 51,
@@ -324,7 +324,7 @@ describe('section and card titles (row 32)', () => {
 
 describe('eyebrows (CONS-30)', () => {
   it('every eyebrow and kicker is the one role, 13/500 with no tracking, or sets no type at all', () => {
-    expect(tokens).toMatch(/--ch-type-footnote: 500 calc\(13 \* var\(--ch-type-k\)\)\/calc\(18 \* var\(--ch-type-k\)\)/);
+    expect(tokens).toMatch(/--ch-type-footnote: 500 calc\(13 \* var\(--ch-type-k-read\)\)\/calc\(18 \* var\(--ch-type-k-read\)\)/);
     const off: string[] = [];
     for (const f of readdirSync(dir).filter((x) => x.endsWith('.css') && x !== 'auth.css')) {
       const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '');

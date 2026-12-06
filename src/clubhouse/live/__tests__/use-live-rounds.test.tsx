@@ -148,6 +148,25 @@ describe('useLiveRounds', () => {
     expect(result.current.feed).toBe('live');
   });
 
+  it('a refreshed server read that failed keeps the lanes and goes to paused, even after a good poll; one that answered replaces them', async () => {
+    set([round([4, 4])]);
+    const sb = (await fakeServer(tables).createClient()) as unknown as LiveClient;
+    const realtime = fakeRealtime().rt;
+    const { result, rerender } = renderHook((props: { initial: LiveSnapshot }) => useLiveRounds({ initial: props.initial, role: 'coach', client: () => sb, realtime: () => realtime }), {
+      initialProps: { initial: snapshot([round([4, 4])]) },
+    });
+    await flush(POLL_MS + 10);
+    expect(result.current.feed).toBe('live');
+    // router.refresh hands the page a server read that failed: no lanes, error.
+    rerender({ initial: { ...EMPTY_SNAPSHOT('t1'), error: true } });
+    expect(result.current.feed).toBe('paused');
+    expect(result.current.lanes).toHaveLength(1);
+    rerender({ initial: snapshot([round([4, 4, 3])]) });
+    expect(result.current.feed).toBe('live');
+    expect(result.current.lanes[0]!.thru).toBe(3);
+    expect(result.current.changes.size).toBe(0);
+  });
+
   it('does not poll while the page is hidden, and reads at once when it returns', async () => {
     const { seen } = await rig([round([4, 4])]);
     visible = false;

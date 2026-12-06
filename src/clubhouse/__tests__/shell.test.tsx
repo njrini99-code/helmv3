@@ -126,14 +126,17 @@ describe('Shell · bell', () => {
     await expectCode('CH-1001', /mark your notifications read/);
   });
 
-  it('CH-1804 an error toast is an alert inside a polite live region', async () => {
+  // The stack was a polite live region with each toast a status or alert inside it, so a toast was announced twice; each
+  // toast now speaks for itself and the stack is a labelled region (component behaviour audit 2026-12-03, T5-T6).
+  it('CH-1804 an error toast is an alert, in the labelled Notifications region, which is not a live region itself', async () => {
     const user = userEvent.setup();
     bell({ markAll: vi.fn(() => Promise.resolve({ success: false, error: 'nope' })) });
     await user.click(screen.getByRole('button', { name: /Notifications/ }));
     await user.click(await screen.findByRole('button', { name: 'Mark all read' }));
     await expectCode('CH-1001');
     expect(code('CH-1001')!.closest('[role="alert"]')).not.toBeNull();
-    expect(document.querySelector('.ch-toasts')!.getAttribute('aria-live')).toBe('polite');
+    expect(document.querySelector('.ch-toasts')!.getAttribute('aria-live')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Notifications' })).toBe(document.querySelector('.ch-toasts'));
   });
 
   it('CH-1812 a toast raised while a dialog is open shows inside it, so Retry works; it moves back out when the dialog closes', async () => {
@@ -160,7 +163,7 @@ describe('Shell · bell', () => {
     const dialog = document.querySelector('dialog')!;
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(dialog.contains(code('CH-9999'))).toBe(true));
-    expect(dialog.querySelector('.ch-toasts')!.getAttribute('aria-live')).toBe('polite');
+    expect(dialog.querySelector('.ch-toasts')!.getAttribute('role')).toBe('region');
     await user.click(within(dialog).getByRole('button', { name: 'Try again' }));
     expect(retry).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole('button', { name: 'Save' }));
@@ -187,6 +190,33 @@ describe('Shell · bell', () => {
     expect(panel.querySelector('.ch-bellp__head')!.textContent).toBe('Notifications');
     expect(within(panel).queryByRole('button', { name: 'Mark all read' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Notifications, 3 unread' })).toBeTruthy();
+  });
+
+  it('CH-1201 CH-1302 a refresh that fails keeps the list on screen and never says all caught up (placeholders #2)', async () => {
+    const user = userEvent.setup();
+    let fail!: (r: { success: false; error: string }) => void;
+    const load = vi
+      .fn()
+      .mockResolvedValue({ success: false, error: 'Failed to load notifications' })
+      .mockResolvedValueOnce({ success: true, data: { items: [item()] } })
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            fail = resolve;
+          }),
+      );
+    bell({ load });
+    const btn = screen.getByRole('button', { name: /Notifications/ });
+    await user.click(btn);
+    expect(await screen.findByText('Ava in Varsity team')).toBeTruthy();
+    await user.click(btn);
+    await user.click(btn);
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+    await act(async () => {
+      fail({ success: false, error: 'Failed to load notifications' });
+    });
+    expect(screen.getByText('Ava in Varsity team')).toBeTruthy();
+    expect(code('CH-1302')).toBeNull();
   });
 
   it('A-30 the desktop panel closes when focus leaves it for the page', async () => {
@@ -353,13 +383,13 @@ describe('Shell · network', () => {
     vi.useRealTimers();
   });
 
-  it('CH-1901 CH-1605 CH-1706 the offline banner comes and goes, with the warning pattern as the connection drops', async () => {
+  it('CH-1901 CH-1605 CH-1706 the offline banner comes and goes, and no haptic marks the network drop (the haptic map)', async () => {
     wrap(<OfflineBanner />);
     expect(code('CH-1901')).toBeNull();
     setOnline(false);
     act(() => void window.dispatchEvent(new Event('offline')));
     await expectCode('CH-1901', /You’re offline/);
-    expect(hapticSpy).toHaveBeenCalledWith('warning');
+    expect(hapticSpy).not.toHaveBeenCalled();
     setOnline(true);
     act(() => void window.dispatchEvent(new Event('online')));
     await waitFor(() => expect(code('CH-1901')).toBeNull());
@@ -1224,6 +1254,49 @@ describe('Shell · phone form', () => {
   });
 });
 
+describe('Shell · demo pricing nudge', () => {
+  // DemoPricingNudge's session keys (components/demo/arm-nudge.ts).
+  const TOUR = 'golf_demo_tour';
+  const NUDGED = 'golf_demo_pricing_nudged';
+  // Eight taps, the nudge's click threshold, well inside its 30 second timer.
+  const tapEight = () =>
+    act(() => {
+      for (let i = 0; i < 8; i += 1) window.dispatchEvent(new Event('pointerdown'));
+    });
+  afterEach(() => {
+    window.sessionStorage.clear();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('a real account never gets the demo’s pricing nudge, even from a demo link, and the tab’s demo tour ends', () => {
+    // A demo visit earlier in this tab left its tour flag; now a real coach is signed in, on a link that still says demo.
+    window.sessionStorage.setItem(TOUR, '1');
+    window.history.replaceState(null, '', '/golf/dashboard?demo=1');
+    render(
+      <ClubhouseFrame userData={coach} shell={{ pendingJoinRequests: 2 }} pathname="/golf/dashboard" forceRebuilt>
+        <p>Page body</p>
+      </ClubhouseFrame>,
+    );
+    expect(window.sessionStorage.getItem(TOUR)).toBeNull();
+    tapEight();
+    expect(window.sessionStorage.getItem(NUDGED)).toBeNull();
+    expect(window.sessionStorage.getItem(TOUR)).toBeNull();
+  });
+
+  it('the shared demo coach’s session still arms it from the demo link, and eight taps fire it', () => {
+    window.history.replaceState(null, '', '/golf/dashboard?demo=1');
+    render(
+      <ClubhouseFrame userData={coach} shell={{ pendingJoinRequests: 2, demo: true }} pathname="/golf/dashboard" forceRebuilt>
+        <p>Page body</p>
+      </ClubhouseFrame>,
+    );
+    expect(window.sessionStorage.getItem(TOUR)).toBe('1');
+    expect(window.sessionStorage.getItem(NUDGED)).toBeNull();
+    tapEight();
+    expect(window.sessionStorage.getItem(NUDGED)).toBe('1');
+  });
+});
+
 describe('Shell · phone back', () => {
   it('CH-1906 the back gesture pops the top pushed screen; closing from the UI takes its entry back off', async () => {
     const start = window.history.length;
@@ -1474,7 +1547,8 @@ describe('Shell · behaviour contracts (P001)', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('link', { name: 'Back to Home' }).getAttribute('href')).toBe('/golf/dashboard');
     rerender(view({ kind: 'unknown', isRetrying: true, retryCount: 1 }));
-    expect((screen.getByRole('button', { name: 'Trying again…' }) as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((screen.getByRole('button', { name: 'Trying again…' }) as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
     rerender(view({ kind: 'chunk', isRetrying: false, retryCount: 2 }));
     expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
     expect(screen.getByText('Tried again 2 times.')).toBeTruthy();

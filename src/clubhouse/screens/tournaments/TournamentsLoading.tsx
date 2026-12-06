@@ -58,7 +58,6 @@ const BODIES: Record<TournamentsLoadingView, { className?: string; body: (phone:
     className: 'ch-tour-cmp',
     body: (phone) => (
       <>
-        <Skeleton width="100%" height={phone ? 44 : 40} radius={12} />
         <Skeleton width="100%" height={phone ? 120 : 190} radius={16} shape="solid" />
         <SkelRows rows={phone ? 4 : 6} trail />
       </>

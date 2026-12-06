@@ -39,13 +39,14 @@ describe('the hand-off curtain', () => {
     expect(document.querySelectorAll('#ch-handoff-curtain')).toHaveLength(1);
   });
 
-  it("on the phone it is the dashboard's frame: the green bar, then the parchment sheet with its 16px top corners", () => {
+  it("on the phone it is the dashboard's frame: the green bar, then the parchment sheet with the bar's 20px lip for its top corners", () => {
     media(true, false);
     dropHandoffCurtain();
     const c = curtain()!;
     expect(c.children).toHaveLength(1);
     const sheet = c.firstElementChild as HTMLElement;
-    expect(sheet.style.borderRadius).toMatch(/^16px 16px 0(px)? 0(px)?$/);
+    // shell.css .ch-topbar::after draws the lip on --ch-radius-xl (20px); the sheet was 16px, so its corners stepped as it lifted.
+    expect(sheet.style.borderRadius).toMatch(/^20px 20px 0(px)? 0(px)?$/);
     expect(sheet.style.top).toContain('safe-area-inset-top');
   });
 

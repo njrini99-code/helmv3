@@ -62,6 +62,12 @@ export interface OpsAlert {
   subject: string;
   text: string;
   html?: string;
+  /**
+   * Where the owner's reply goes, when it should go to someone other than the
+   * sender (a Clubhouse suggestion replies to the person who sent it). Unset,
+   * the mail has no Reply-To, as the digest never has.
+   */
+  replyTo?: string;
 }
 
 /**
@@ -82,6 +88,7 @@ export async function sendOpsAlert(alert: OpsAlert): Promise<SendOpsDigestResult
     subject: alert.subject,
     text: alert.text,
     ...(alert.html ? { html: alert.html } : {}),
+    ...(alert.replyTo ? { replyTo: alert.replyTo } : {}),
   });
   if (error) return { sent: false, skipped: false, reason: error.message ?? 'send failed', recipients: to };
   return { sent: true, skipped: false, messageId: data?.id, recipients: to };

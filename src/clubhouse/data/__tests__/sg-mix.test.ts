@@ -20,7 +20,7 @@ import { loadTeamStats } from '../stats-team';
 import { filterFor } from '../stats-filter';
 import { loadMeasuredRounds } from '../stats-common';
 import { loadTeamStrokesGained } from '../team-sg';
-import { sgCounted, sgIsEstimate, sgMixOf, sgMixShort, sgMixWords, sgPolicy } from '../stats-sg-mix';
+import { coverageFloor, SG_BASIS_UNKNOWN, sgCounted, sgIsEstimate, sgMixOf, sgMixShort, sgMixWords, sgPolicy } from '../stats-sg-mix';
 import type { ChRound } from '../season';
 import { shotsAnswer } from './sg-shots-fake';
 
@@ -74,8 +74,13 @@ describe('the words', () => {
   });
   it('left out: says how many, and never calls the figure an estimate', () => {
     const mix = { measured: 6, estimated: 1, estimatedCounted: false };
-    expect(sgMixWords(mix)).toBe('1 round without shots left out');
+    expect(sgMixWords(mix)).toBe('1 round without full shot tracking left out');
     expect(sgIsEstimate({ measured: 0, estimated: 4, estimatedCounted: false })).toBe(false);
+  });
+  it('S10: a failed read is said, never silent, and never marks the figure an estimate', () => {
+    expect(sgMixWords(SG_BASIS_UNKNOWN)).toBe('SG basis unknown');
+    expect(sgMixShort(SG_BASIS_UNKNOWN)).toBe('SG basis unknown');
+    expect(sgIsEstimate(SG_BASIS_UNKNOWN)).toBe(false);
   });
 });
 
@@ -91,14 +96,19 @@ describe('which rounds were measured: the database function’s own test', () =>
     expect(read).toMatch(/r\.distance_to_hole_after != null \|\| r\.putt_made === true \|\| r\.result === 'holed' \|\| r\.result === 'hole'/);
   });
 
+  // S3 (stats audit 2026-12-02): a round is measured only when 14 of its 18 holes (7 of 9) carry a usable shot, so each round here
+  // has its kind of shot on 14 holes; the rule about the shot's end is the function's, unchanged.
+  const onHoles = (round: string, holes: number, shot: { distance_to_hole_after: number | null; putt_made: boolean | null; result: string | null }) =>
+    Array.from({ length: holes }, (_, i) => ({ round_id: round, hole_number: i + 1, ...shot }));
+
   it('a shot with no end does not make a round measured; a made putt or a holed shot does', async () => {
     tables.current = {
       golf_shots: {
         data: [
-          { round_id: 'a', distance_to_hole_after: null, putt_made: null, result: null },
-          { round_id: 'b', distance_to_hole_after: null, putt_made: true, result: null },
-          { round_id: 'c', distance_to_hole_after: null, putt_made: false, result: 'holed' },
-          { round_id: 'd', distance_to_hole_after: 0, putt_made: null, result: null },
+          ...onHoles('a', 14, { distance_to_hole_after: null, putt_made: null, result: null }),
+          ...onHoles('b', 14, { distance_to_hole_after: null, putt_made: true, result: null }),
+          ...onHoles('c', 14, { distance_to_hole_after: null, putt_made: false, result: 'holed' }),
+          ...onHoles('d', 14, { distance_to_hole_after: 0, putt_made: null, result: null }),
         ],
       },
     };
@@ -107,11 +117,38 @@ describe('which rounds were measured: the database function’s own test', () =>
     expect([...read.ids].sort()).toEqual(['b', 'c', 'd']);
   });
 
+  it('S3: 14 of 18 holes tracked is measured, 13 is not; a nine needs 7; one tracked shot never makes a round measured', async () => {
+    expect([coverageFloor(18), coverageFloor(9), coverageFloor(null)]).toEqual([14, 7, 14]);
+    const shot = { distance_to_hole_after: 120, putt_made: null, result: null };
+    tables.current = {
+      golf_shots: { data: [...onHoles('full', 14, shot), ...onHoles('short', 13, shot), ...onHoles('nine', 7, shot), ...onHoles('one', 1, shot)] },
+    };
+    const read = await loadMeasuredRounds(
+      await createClient(),
+      [
+        { id: 'full', holes_played: 18 },
+        { id: 'short', holes_played: 18 },
+        { id: 'nine', holes_played: 9 },
+        { id: 'one', holes_played: 18 },
+      ],
+      'stats',
+    );
+    expect([...read.ids].sort()).toEqual(['full', 'nine']);
+    expect(read.tracked.get('short')).toBe(13);
+    expect(read.tracked.get('one')).toBe(1);
+    // Under `exclude` a partial round keeps its score and gives no strokes gained, as an estimated one does.
+    const partial = { ...(ROUNDS[0] as unknown as ChRound), id: 'short' };
+    const out = sgCounted([partial], read, 'exclude');
+    expect(out.rounds[0]!.strokes_gained_total).toBeNull();
+    expect(out.rounds[0]!.total_score).toBe(74);
+  });
+
   it('a failed read claims nothing', async () => {
     tables.current = { golf_shots: { error: { message: 'boom' } } };
     const read = await loadMeasuredRounds(await createClient(), ['a'], 'stats');
-    expect(read).toEqual({ ids: new Set(), error: true });
-    expect(sgMixOf([{ id: 'a', strokes_gained_total: 1 }], { measured: read.ids, dropped: new Set(), error: read.error })).toBeNull();
+    expect(read).toEqual({ ids: new Set(), tracked: new Map(), error: true });
+    // S10 (stats audit 2026-12-02): a failed read is flagged "SG basis unknown" instead of saying nothing (it used to be null).
+    expect(sgMixOf([{ id: 'a', strokes_gained_total: 1 }], { measured: read.ids, dropped: new Set(), error: read.error })).toEqual(SG_BASIS_UNKNOWN);
   });
 });
 
@@ -162,7 +199,7 @@ describe('the one flag: sgPolicy.estimated', () => {
     expect(stats.legTotals[1]).toBeCloseTo(-0.7, 9);
     expect(stats.grid.find((g) => g.id === 'bo')!.total).toBeCloseTo(-4, 9);
     expect(stats.sgMix).toEqual({ measured: 10, estimated: 2, estimatedCounted: false });
-    expect(sgMixWords(stats.sgMix)).toBe('2 rounds without shots left out');
+    expect(sgMixWords(stats.sgMix)).toBe('2 rounds without full shot tracking left out');
     // The score figures still count every round.
     expect(stats.roundCount).toBe(12);
   });
@@ -185,6 +222,16 @@ describe('the one flag: sgPolicy.estimated', () => {
   it('every loader that draws strokes gained applies the policy where its rounds load', () => {
     const src = (f: string) => readFileSync(join(process.cwd(), 'src/clubhouse/data', f), 'utf8');
     for (const f of ['stats-team.ts', 'stats-player.ts', 'coachhelm-team.ts', 'coachhelm-file.ts', 'team-sg.ts']) expect(src(f), f).toMatch(/sgPolicyAtSource\(/);
+    // S2 (stats audit 2026-12-02): the screens outside Stats load through `loadSgRounds` (or `applySgPolicy` on rounds already read), which apply the same policy.
+    for (const f of ['home.ts', 'player-home.ts', 'roster.ts', 'season-figures.ts', 'player-figures.ts']) {
+      expect(src(f), f).toMatch(/(loadSgRounds|applySgPolicy)\(/);
+      // Home reads the raw rounds first (its holes and stats reads start from them, same round trip) and every figure reads the
+      // policy's rounds; anywhere else a raw season read would be a way round the policy.
+      if (/applySgPolicy\(/.test(src(f))) expect(src(f), f).toMatch(/const roundsRead = rawRead\.then\(\(res\) => applySgPolicy\(/);
+      else expect(src(f), f).not.toMatch(/loadSeasonRounds\(sb, \[\.\.\.playerIds\]|loadSeasonRounds\(supabase, players\.map|loadSeasonRounds\(supabase, ids|loadSeasonRounds\(supabase, \[input\.playerId\]/);
+    }
+    expect(src('stats-common.ts')).toMatch(/export async function applySgPolicy[\s\S]*?sgPolicyAtSource\(/);
+    expect(src('stats-common.ts')).toMatch(/export async function loadSgRounds[\s\S]*?applySgPolicy\(/);
     // The flag is one line, and it ships as `exclude` (SC-07): an estimate is not on the Tour scale. The owner approves it in review;
     // reverting that one commit puts `include` back.
     expect(src('stats-sg-mix.ts')).toMatch(/export const sgPolicy: \{ estimated: 'include' \| 'exclude' \} = \{ estimated: 'exclude' \};/);

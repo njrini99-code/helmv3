@@ -19,7 +19,7 @@ import { stripReadMarkers } from '../read-markers';
 import { aboutLine } from './about';
 import { codeOutputsOf, defaultGroundingCheck, type GroundingCheck } from './grounding';
 import { runModelLoop, toolResultsMessage, type LoopState, type LoopStop, type PendingDecision } from './loop';
-import { emptyUsage, fallbackModelOf, profileFor, type ChatFeatures, type FeatureGroup, type ModelClient, type ModelMessage, type ModelProfile, type SystemPrompt, type ToolResultBlock, type UsageTotals } from './model';
+import { emptyUsage, fallbackModelOf, profileFor, TURN_DEADLINE_MS, type ChatFeatures, type FeatureGroup, type ModelClient, type ModelMessage, type ModelProfile, type SystemPrompt, type ToolResultBlock, type UsageTotals } from './model';
 import { applyChatEvent, CARD_REVISION_PART, CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, eventsForStoredParts, textOfParts, TURN_META_PART, turnMetaOf, type ChatCardRevision, type ChatErrorAction, type ChatErrorKind, type ChatEvent, type ChatScreenEcho, type ChatTurnMeta, type ChatTurnStatus, type ChatUIMessage, type ChatUIPart, type WireDataPart } from './protocol';
 import { suggestFor } from './suggestions';
 import { buildHistory, collectReads, findOpenDecision, saveCardState, saveResumeToLedger, saveTurn, type LoadedConversation, type OpenDecision } from './store';
@@ -126,7 +126,20 @@ const proposalKeysOf = (parts: readonly ChatUIPart[]): string[] =>
   parts.flatMap((p) => (p.type === 'data-action-proposal' && typeof (p.data as { idempotency_key?: unknown } | undefined)?.idempotency_key === 'string' ? [(p.data as { idempotency_key: string }).idempotency_key] : []));
 
 /** The streamed response for one request. The caller has already authenticated, gated and (for a new message) stored the user's row. */
-export function chatTurnResponse(deps: TurnDeps, input: TurnInput, headers: Record<string, string> = {}): Response {
+export function chatTurnResponse(rawDeps: TurnDeps, input: TurnInput, headers: Record<string, string> = {}): Response {
+  // `onFinished` settles the turn's claim on the budget, so it runs exactly once, whichever path ends the turn (an answer, a stop, a
+  // refusal, or a crash that never reached the normal ending), and a crash still reports the usage counted so far (audit review 2026-12-02).
+  let finishedAt: number | null = null;
+  const tally: { usage: UsageTotals | null } = { usage: null };
+  const startedAt = Date.now();
+  const deps: TurnDeps = {
+    ...rawDeps,
+    onFinished: async (summary) => {
+      if (finishedAt !== null) return;
+      finishedAt = Date.now();
+      await rawDeps.onFinished(summary);
+    },
+  };
   const abort = new AbortController();
   const onRequestAbort = () => abort.abort();
   if (deps.requestSignal?.aborted) abort.abort();
@@ -144,7 +157,7 @@ export function chatTurnResponse(deps: TurnDeps, input: TurnInput, headers: Reco
           open = false;
         }
       };
-      const turn = runTurn(deps, input, abort.signal, send);
+      const turn = runTurn(deps, input, abort.signal, send, tally);
       // A confirmed action is written by this request even if the browser goes away during the Undo window: the platform keeps the
       // function alive until the turn has finished.
       deps.tasks?.defer(() => turn.catch(() => undefined));
@@ -152,8 +165,34 @@ export function chatTurnResponse(deps: TurnDeps, input: TurnInput, headers: Reco
         .catch((err) => {
           // Nothing below should throw; if it does the coach still gets a sentence and a closed stream.
           void logServerError(`chat/stream: turn crashed: ${err instanceof Error ? err.message : 'unknown'}`, { action: 'v3.chat.stream.turn' });
-          send({ type: 'error', kind: 'model', ...deps.describeError(err) });
-          send({ type: 'done', status: 'failed' });
+          // The coach's sentence is best effort: the accounting below runs even if wording the error is what failed.
+          try {
+            send({ type: 'error', kind: 'model', ...deps.describeError(err) });
+            send({ type: 'done', status: 'failed' });
+          } catch {
+            send({ type: 'done', status: 'failed' });
+          }
+          // The normal ending never ran: the turn is closed here with what it had spent, so its claim is settled and the spend is counted.
+          const usage = tally.usage ?? emptyUsage();
+          return Promise.resolve(
+            deps.onFinished({
+              status: 'failed',
+              stop: 'error',
+              messageId: null,
+              usage,
+              text: '',
+              grounded: false,
+              unmatched: [],
+              firstTextMs: null,
+              totalMs: Date.now() - startedAt,
+              proposalKeys: [],
+              error: err,
+              refusalCategory: null,
+              degraded: false,
+              featuresDropped: [],
+              fallbackModel: fallbackModelOf(usage),
+            }),
+          ).catch(() => undefined);
         })
         .finally(() => {
           deps.requestSignal?.removeEventListener('abort', onRequestAbort);
@@ -175,7 +214,7 @@ export function chatTurnResponse(deps: TurnDeps, input: TurnInput, headers: Reco
   });
 }
 
-async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, send: (event: ChatEvent) => void): Promise<void> {
+async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, send: (event: ChatEvent) => void, tally: { usage: UsageTotals | null }): Promise<void> {
   const started = Date.now();
   const startedAt = new Date(started).toISOString();
   const sb = deps.toolContext.sb;
@@ -184,6 +223,7 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
   const coachId = deps.store?.coachId ?? '';
   const toolContext: Omit<ToolContext, 'reads'> = { ...deps.toolContext, signal };
   const usage = emptyUsage();
+  tally.usage = usage;
   let firstTextMs: number | null = null;
   let ui: ChatUIMessage = { id: crypto.randomUUID(), role: 'assistant', parts: [] };
   const emit = (event: ChatEvent) => {
@@ -612,7 +652,8 @@ async function runLoop(deps: TurnDeps, toolContext: Omit<ToolContext, 'reads'>, 
   } catch (err) {
     return { kind: 'error', error: err };
   }
-  return runModelLoop({ model, system: deps.system, tools: deps.tools, toolContext, tasks: deps.tasks, maxSteps: deps.maxSteps, signal, emit }, state);
+  // The turn has to end before the route's own cap does, so a stalled upstream is a clear, retryable message and not a cut stream.
+  return runModelLoop({ model, system: deps.system, tools: deps.tools, toolContext, tasks: deps.tasks, maxSteps: deps.maxSteps, signal, deadlineAt: Date.now() + TURN_DEADLINE_MS, emit }, state);
 }
 
 /**

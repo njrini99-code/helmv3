@@ -29,6 +29,7 @@ import {
   place,
   placedIds,
   publishBlock,
+  shortHanded,
   sameDraft,
   setCount,
   whereIs,
@@ -40,6 +41,7 @@ import { TourChip, TourCrumb, TourFailed, TourHead, TourLoading, TourMain, TourP
 import { useTourPaths } from './paths';
 import type { ChTourCandidate, ChTourLineupData, ChTourPlayer, LineupBuilderProps } from './types';
 import '../../styles/tournaments-lineup.css';
+import { TourWash } from './TourWash';
 
 const TITLE_ID = 'ch-tour-lineup-title';
 const EMPTY = '';
@@ -49,8 +51,9 @@ const EMPTY = '';
  * how often they have counted (a word, never a percentage, and only from six rounds, D-93) and a warning for anyone who
  * is injured or out. Coach only. A spot is set from its own list or by Add on the roster (a select and a button work the
  * same on a phone and a keyboard; drag is not drawn). Save draft writes `setTournamentEntries` at the event's version;
- * Publish saves what is on screen and stamps the publish time (`publishTournamentLineup`), which sends nothing to a
- * player; Lock freezes it, after which only a substitution changes a round. The projected range needs the projection
+ * Publish saves what is on screen and publishes it (`publishTournamentLineup`): the travelling squad is told, and players
+ * see that version until the coach publishes again (a later Save draft reaches nobody). A short-handed lineup publishes
+ * with a warning once the players who count are set. Lock freezes it, after which only a substitution changes a round. The projected range needs the projection
  * engine and is not drawn.
  */
 export function LineupBuilder({ data, load, phone: forced }: LineupBuilderProps) {
@@ -91,7 +94,8 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
   const player = (id: string) => data.players.find((p) => p.id === id);
   const dirty = !sameDraft(draft, saved);
   const notes = notesOf(draft, data.players, availability);
-  const block = publishBlock(draft, notes);
+  const block = publishBlock(draft, notes, e.format.kind === 'individual' ? undefined : e.format.counting);
+  const short = e.format.kind === 'individual' ? null : shortHanded(draft);
   const { set, of } = setCount(draft);
 
   const move = (playerId: string, to: LineupTarget) => {
@@ -133,7 +137,7 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
       if (res.success) router.refresh();
       return res;
     },
-    () => ({ done: 'Lineup published', failed: 'Couldn’t publish the lineup', hint: 'Nothing was published. Try again.', code: 'CH-16063' }),
+    () => ({ done: 'Lineup published. The squad is told', failed: 'Couldn’t publish the lineup', hint: 'Nothing was published. Try again.', code: 'CH-16063' }),
     (result, c) => (result.success ? c : { ...c, hint: result.error ?? c.hint }),
   );
   const lock = useAction<[], unknown>(
@@ -155,18 +159,30 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
   const overdue = editable && !!data.lineup.locksAt && Date.parse(data.now) > Date.parse(data.lineup.locksAt);
   const bSet = bCount(draft);
   const published = data.lineup.status === 'published' || data.lineup.status === 'scheduled';
+  // Saved since the last publish (or changed on screen): players still see the published lineup until this goes out.
+  const pending = dirty || !!data.lineup.unpublished;
 
   const meta = (
     <div className="ch-tour-lu-meta">
-      <TourChip tone={data.lineup.status === 'published' ? 'ok' : undefined}>{STATUS_WORDS[data.lineup.status]}</TourChip>
-      <TourChip>
-        <span className="ch-num">{set}</span> of <span className="ch-num">{of}</span> set
-      </TourChip>
-      {data.lineup.locksAt && data.lineup.status !== 'locked' && <TourChip tone={overdue ? 'warn' : undefined}>Lock by {tourDayTime(data.lineup.locksAt)}</TourChip>}
-      {bSet && bSet.set > 0 && (
+      {/* L6 (motion audit 2026-12-03): a publish (or lock) lands on the status chip with the changed-wash. */}
+      <TourWash on={data.lineup.status} className="ch-tour-wash--chip">
+        <TourChip tone={data.lineup.status === 'published' ? 'ok' : undefined}>{STATUS_WORDS[data.lineup.status]}</TourChip>
+      </TourWash>
+      {/* MO-10 (motion 3 Dec 2026, CH-16690): a player placed or taken out lands on the count with the changed-wash. */}
+      <TourWash on={`${set}/${of}`} className="ch-tour-wash--chip">
         <TourChip>
-          B team <span className="ch-num">{bSet.set}</span> of <span className="ch-num">{bSet.of}</span>
+          <span className="ch-num">{set}</span> of <span className="ch-num">{of}</span> set
         </TourChip>
+      </TourWash>
+      {data.lineup.locksAt && data.lineup.status !== 'locked' && <TourChip tone={overdue ? 'warn' : undefined}>Lock by {tourDayTime(data.lineup.locksAt)}</TourChip>}
+      {editable && short && <TourChip tone="warn">{short}</TourChip>}
+      {editable && published && data.lineup.unpublished && !dirty && <TourChip tone="warn">Saved changes aren’t published yet</TourChip>}
+      {bSet && bSet.set > 0 && (
+        <TourWash on={`${bSet.set}/${bSet.of}`} className="ch-tour-wash--chip">
+          <TourChip>
+            B team <span className="ch-num">{bSet.set}</span> of <span className="ch-num">{bSet.of}</span>
+          </TourChip>
+        </TourWash>
       )}
       {data.rosterLimit && (
         <span data-ch-code={data.rosterLimit.over > 0 ? 'CH-16981' : undefined}>
@@ -184,8 +200,8 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
   );
 
   const publishKey = (size?: 'lg') => (
-    <Button data-ctl="CTL-P016-054" variant="primary" size={size} busy={publish.pending} disabled={!!block || (busy && !publish.pending) || (published && !dirty)} onClick={() => void publish.run()}>
-      {published && !dirty ? 'Published' : 'Publish lineup'}
+    <Button data-ctl="CTL-P016-054" variant="primary" size={size} busy={publish.pending} disabled={!!block || (busy && !publish.pending) || (published && !pending)} onClick={() => void publish.run()}>
+      {published && !pending ? 'Published' : published ? 'Publish changes' : 'Publish lineup'}
     </Button>
   );
   const actions = editable ? (
@@ -210,9 +226,9 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
           Save draft
         </Button>
       ) : (
-        <span className="ch-tour-lu-bar__s">
+        <TourWash on={`${set}/${of}`} className="ch-tour-lu-bar__s">
           <span className="ch-num">{set}</span> of <span className="ch-num">{of}</span> set
-        </span>
+        </TourWash>
       )}
       <Button data-ctl="CTL-P016-058" variant="secondary" size="lg" leftIcon={Lock} disabled={busy || set === 0} onClick={() => setAsking(true)} aria={{ label: 'Lock lineup' }}>
         Lock
@@ -295,8 +311,9 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
               <Section id="ch-tour-lu-slots" title="Playing" meta={`${set} of ${of} spots set`}>
                 <SectionBoundary surface="tournaments.lineup.slots" label="Playing" code="CH-16294">
                   <ol className="ch-tour-lu-slots">
+                    {/* MO-10: each spot owns its wash (TourWash), so the spot a player took is the one washed; a swap washes both. */}
                     {draft.slots.map((id, i) => (
-                      <li key={i} className="ch-tour-lu-slot">
+                      <TourWash key={i} as="li" on={id} className="ch-tour-lu-slot">
                         <span className="ch-tour-lu-slot__n ch-num" aria-hidden="true">
                           {i + 1}
                         </span>
@@ -311,7 +328,7 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
                           {id && <Form candidate={stats.get(id)} />}
                         </div>
                         {editable && id && <IconButton data-ctl="CTL-P016-061" icon={X} label={`Take ${player(id)?.first ?? 'player'} out of spot ${i + 1}`} onClick={() => move(id, { kind: 'bench' })} />}
-                      </li>
+                      </TourWash>
                     ))}
                   </ol>
                 </SectionBoundary>
@@ -319,7 +336,7 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
               <Section id="ch-tour-lu-extra" title="Alternate and individuals" meta="The alternate is next in; individuals play for themselves and never count toward the team">
                 <SectionBoundary surface="tournaments.lineup.extra" label="Alternate and individuals" code="CH-16294">
                   <div className="ch-tour-lu-extra">
-                    <div className="ch-tour-lu-extra__row">
+                    <TourWash as="div" on={draft.alternate} className="ch-tour-lu-extra__row">
                       <span className="ch-tour-lu-lbl">Alternate</span>
                       <Select
                         label="Alternate"
@@ -328,7 +345,7 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
                         onChange={(v) => (v ? move(v, { kind: 'alternate' }) : draft.alternate && move(draft.alternate, { kind: 'bench' }))}
                         options={[{ value: EMPTY, label: 'None' }, ...roster.map((p) => ({ value: p.id, label: optionLabel(p, draft, availability.get(p.id) ?? p.availability) }))]}
                       />
-                    </div>
+                    </TourWash>
                     <div className="ch-tour-lu-extra__row">
                       <span className="ch-tour-lu-lbl">Individuals</span>
                       <div className="ch-tour-lu-extra__ind">
@@ -376,7 +393,8 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
                             </div>
                             <Form candidate={c} showCourse />
                           </div>
-                          <div className="ch-tour-lu-r__act">
+                          {/* MO-10: washed on where the player is (not the key's label), so a full lineup's "Full" keys stay still. */}
+                          <TourWash as="div" on={w ? whereWords(w) : null} className="ch-tour-lu-r__act">
                             {w ? (
                               <TourChip tone="ok">{whereWords(w)}</TourChip>
                             ) : (
@@ -386,7 +404,7 @@ function LineupPage({ data, phone }: { data: ChTourLineupData; phone: boolean })
                                 </Button>
                               )
                             )}
-                          </div>
+                          </TourWash>
                         </li>
                       );
                     })}
@@ -460,7 +478,7 @@ function BTeam({
     <Section id="ch-tour-lu-b" title="B team" meta={`${set} of ${b.slots.length} spots set. The B team plays as individuals: its scores never count in the team’s record.`}>
       <ol className="ch-tour-lu-slots" data-ch-squad="B">
         {b.slots.map((id, i) => (
-          <li key={i} className="ch-tour-lu-slot">
+          <TourWash key={i} as="li" on={id} className="ch-tour-lu-slot">
             <span className="ch-tour-lu-slot__n ch-num" aria-hidden="true">
               {i + 1}
             </span>
@@ -475,11 +493,11 @@ function BTeam({
               {id && <Form candidate={stats.get(id)} />}
             </div>
             {editable && id && <IconButton data-ctl="CTL-P016-066" icon={X} label={`Take ${name(id)} out of B spot ${i + 1}`} onClick={() => move(id, { kind: 'bench' })} />}
-          </li>
+          </TourWash>
         ))}
       </ol>
       <div className="ch-tour-lu-extra">
-        <div className="ch-tour-lu-extra__row">
+        <TourWash as="div" on={b.alternate} className="ch-tour-lu-extra__row">
           <span className="ch-tour-lu-lbl">B alternate</span>
           <Select
             label="B alternate"
@@ -488,7 +506,7 @@ function BTeam({
             onChange={(v) => (v ? move(v, { kind: 'balternate' }) : b.alternate && move(b.alternate, { kind: 'bench' }))}
             options={options('None')}
           />
-        </div>
+        </TourWash>
       </div>
     </Section>
   );

@@ -37,6 +37,8 @@ export function ClassGroupBlock({
   lane,
   lanes,
   packed = false,
+  under = false,
+  clear,
   selId,
   people,
   onSelect,
@@ -49,6 +51,10 @@ export function ClassGroupBlock({
   lanes: number;
   /** R-5: side by side in a one-day column (laneBox). */
   packed?: boolean;
+  /** P1-13: in the desk week the block lies under the team's events, at its own hours. */
+  under?: boolean;
+  /** Under the team's events: the hour it comes out from under them (model.ts surfaceFrom), where its words start. */
+  clear?: number;
   selId: string | null;
   people: Map<string, ChCalPerson>;
   onSelect: (id: string) => void;
@@ -65,9 +71,12 @@ export function ClassGroupBlock({
   const btn = useRef<HTMLButtonElement | null>(null);
   const card = useRef<HTMLDivElement | null>(null);
 
-  const start = Math.max(g.start, from);
   const end = Math.min(g.end, to);
-  const top = (start - from) * CAL_HH;
+  const first = Math.min(Math.max(g.start, from), end);
+  // P1-13: covered at its start by a team event, its words drop to where it comes out (`drop`); the slate keeps its hours.
+  const start = Math.min(Math.max(first, clear ?? 0), end);
+  const top = (first - from) * CAL_HH;
+  const drop = (start - first) * CAL_HH;
   const h = Math.max((end - start) * CAL_HH - 2, 20);
   const box = laneBox(lane, lanes, packed);
   const nameOf = (e: ChCalEvent) => (e.owner ? people.get(e.owner)?.name : null) ?? e.title;
@@ -153,9 +162,10 @@ export function ClassGroupBlock({
         ref={btn}
         type="button"
         data-print-visible
-        className={`ch-ev ch-ev--class ch-ev--group ch-ev--fill-${fill}${short ? ' ch-ev--short' : ''}${lanes > 1 ? ' ch-ev--lane' : ''}${sel || open ? ' is-sel' : ''}`}
+        className={`ch-ev ch-ev--class ch-ev--group ch-ev--fill-${fill}${short ? ' ch-ev--short' : ''}${lanes > 1 ? ' ch-ev--lane' : ''}${under ? ' ch-ev--under' : ''}${sel || open ? ' is-sel' : ''}`}
         // Selected, it gives up its lane's z-index and comes forward by its class, as an event block does.
-        style={{ top, height: h, left: box.left, width: box.width, zIndex: lanes > 1 && !(sel || open) ? lane + 1 : undefined }}
+        // Under the team's events (P1-13) it takes no lane's z-index: its class lays it under them.
+        style={{ top, height: h + drop, ...(drop ? { paddingTop: drop + (short ? 0 : lanes > 1 ? 4 : 6) } : {}), left: box.left, width: box.width, zIndex: lanes > 1 && !under && !(sel || open) ? lane + 1 : undefined }}
         aria-label={`Class: ${names.length} players, ${fmtHour(g.start, true, clock)} to ${fmtHour(g.until, true, clock)}. ${names.join(', ')}`}
         aria-haspopup="dialog"
         aria-expanded={open}

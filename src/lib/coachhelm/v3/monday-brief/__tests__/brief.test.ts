@@ -109,6 +109,15 @@ describe('computeMondayBrief', () => {
     expect(b.items.map((i) => (i.kind === 'read' ? i.insight_id : ''))).toEqual(['n', 'w']);
   });
 
+  it('a read cleared long ago is not counted again in a week it was only rechecked (audit sweep 2026-12-02)', () => {
+    const b = run([
+      read('c', 'p1', { recheck: { outcome: 'cleared', computed_at: '2026-10-16T00:00:00Z' } }, { metadata: { coachhelm_lifecycle: { cleared_at: '2026-09-01T00:00:00Z' } } }),
+      read('d', 'p2', { recheck: { outcome: 'cleared', computed_at: '2026-10-16T00:00:00Z' } }, { metadata: { coachhelm_lifecycle: { cleared_at: '2026-10-15T00:00:00Z' } } }),
+    ]);
+    expect(b.counts.cleared).toBe(1);
+    expect(b.cleared).toEqual([{ player_name: 'Player 2', title: 'Read d' }]);
+  });
+
   it('reads the lifecycle block from metadata when a re-emit dropped it from the evidence', () => {
     const b = run([read('c', 'p1', {}, { metadata: { last_refreshed_at: '2026-10-18', coachhelm_lifecycle: { recheck: { outcome: 'cleared', computed_at: '2026-10-16T00:00:00Z' } } } })]);
     expect(b.items).toEqual([]);

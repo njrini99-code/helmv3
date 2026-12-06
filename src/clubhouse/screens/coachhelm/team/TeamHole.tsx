@@ -52,7 +52,7 @@ export function TeamHole({
   onStation,
   orientation,
   bare = false,
-  arrive = false,
+  event = 0,
   picks = 0,
 }: {
   stations: ChTeamBoardData['stations'];
@@ -61,8 +61,8 @@ export function TeamHole({
   onStation: (s: ChStation) => void;
   orientation: 'v' | 'h';
   bare?: boolean;
-  /** The arrival may play here (the live hole, not the empty one or a picture of it). */
-  arrive?: boolean;
+  /** A real new event on the live hole (not the empty one or a picture of it): 0 on first paint, rising with each; the flight plays once for each. */
+  event?: number;
   /** How many times the coach has chosen a station (the pulse answers a choice, never a first paint). */
   picks?: number;
 }) {
@@ -199,7 +199,7 @@ export function TeamHole({
           );
         })}
     </svg>
-    {!bare && <HoleMotion hole={H} stations={stations} arrive={arrive} picks={picks} />}
+    {!bare && <HoleMotion hole={H} stations={stations} event={event} picks={picks} />}
     </div>
   );
 }

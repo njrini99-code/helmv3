@@ -2,6 +2,7 @@
 
 import { useRef, useState, type Ref } from 'react';
 import { chunkSlots, codeFromEntry } from './join-state';
+import { Input } from '../../ui/Input';
 
 /**
  * The team code, drawn as one box per character over a single real input (so a paste fills every box, the keyboard's
@@ -34,7 +35,8 @@ export function CodeField({
   const { n, slots, chars } = chunkSlots(value);
   return (
     <label className="ch-au-code" data-focus={focus ? '' : undefined} data-invalid={invalid ? '' : undefined} htmlFor={id}>
-      <input
+      <Input
+        kind="code"
         ref={(el) => {
           own.current = el;
           if (typeof inputRef === 'function') inputRef(el);
@@ -52,11 +54,6 @@ export function CodeField({
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
         autoComplete="one-time-code"
-        autoCapitalize="characters"
-        autoCorrect="off"
-        spellCheck={false}
-        enterKeyHint="go"
-        inputMode="text"
         // A pasted link is longer than a code: it is cut down to the code it carries, not to the box.
         maxLength={200}
         // eslint-disable-next-line jsx-a11y/no-autofocus -- the one task on this screen

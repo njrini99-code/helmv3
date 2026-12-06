@@ -4,7 +4,7 @@ import { LocateFixed, MapPin } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useId, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { Button } from '../../ui/Button';
+import { Button, useDoneFlash } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { haptic } from '../../lib/haptics';
 import { chReport } from '../../lib/track';
@@ -12,6 +12,7 @@ import { useAction } from '../../lib/use-action';
 import { Card, refineSaveFailure } from './parts';
 import type { ChResult } from './model';
 import { Group } from './phone/ui';
+import { Input } from '../../ui/Input';
 
 /**
  * The team's course location (P001-A1, D3-1; owner 2026-10-08): where the Clubhouse's global light takes its sun from,
@@ -145,6 +146,8 @@ function useCourseLocation(teamId: string) {
   }, [source]);
 
   const saved = read?.status === 'ok' ? read.value : null;
+  // W1: a saved location shows on the key (a check and "Saved" for a moment), not as a toast; a clear still says so.
+  const [justSaved, flashSaved] = useDoneFlash();
   const save = useAction(
     'settings.saveCourseLocation',
     async (value: ChCourseLocation | null) => {
@@ -153,12 +156,13 @@ function useCourseLocation(teamId: string) {
         setRead({ status: 'ok', value: value ? { lat: roundCoord(value.lat), lng: roundCoord(value.lng), label: value.label?.trim() || null } : null });
         setDraft(null);
         if (!value) setLabel('');
+        else flashSaved();
         // The shell reads the place with the page: a fresh read moves the sun.
         router.refresh();
       }
       return r;
     },
-    (value: ChCourseLocation | null) => (value ? { done: 'Course location saved', failed: 'Couldn’t save the course location' } : { done: 'Course location cleared', failed: 'Couldn’t clear the course location' }),
+    (value: ChCourseLocation | null) => (value ? { done: '', failed: 'Couldn’t save the course location' } : { done: 'Course location cleared', failed: 'Couldn’t clear the course location' }),
     refineSaveFailure,
   );
 
@@ -174,7 +178,7 @@ function useCourseLocation(teamId: string) {
 
   const point = draft ?? (saved ? { lat: saved.lat, lng: saved.lng } : null);
   const dirty = draft !== null || (saved !== null && label.trim() !== (saved.label ?? ''));
-  return { read, saved, point, draft, label, setLabel, problem, locating, locate, dirty, save };
+  return { read, saved, point, draft, label, setLabel, problem, locating, locate, dirty, save, justSaved };
 }
 
 const NOTE = 'The Clubhouse’s light follows the sun where your team plays. Set it while you’re at the course: your team sees it, to about a kilometre. Until then, the light follows your team’s time zone.';
@@ -200,7 +204,7 @@ export function CourseLocationCard({ teamId }: { teamId: string }) {
                 Clear
               </Button>
             )}
-            <Button data-ctl="CTL-P008-044" variant="primary" size="sm" onClick={() => value && void c.save.run(value)} disabled={!c.dirty || !value || c.save.pending}>
+            <Button data-ctl="CTL-P008-044" variant="primary" size="sm" done={c.justSaved} onClick={() => c.dirty && value && void c.save.run(value)} disabled={!c.justSaved && (!c.dirty || !value || c.save.pending)}>
               Save
             </Button>
           </span>
@@ -224,7 +228,8 @@ export function CourseLocationCard({ teamId }: { teamId: string }) {
           <label htmlFor={labelId} className="ch-field__label">
             Name
           </label>
-          <input
+          <Input
+            kind="text"
             id={labelId}
             className="ch-input"
             value={c.label}
@@ -267,11 +272,11 @@ export function CourseLocationPhone({ teamId }: { teamId: string }) {
       {/* The name is usable before there is a point (a denied or unavailable location); it saves with the location. */}
       <label className="ch-setm-row ch-set-course__prow" htmlFor={labelId}>
         <span className="ch-setm-row__l">Name</span>
-        <input id={labelId} className="ch-set-course__pin" value={c.label} maxLength={COURSE_LABEL_MAX} placeholder="Home course" onChange={(e) => c.setLabel(e.target.value)} />
+        <Input kind="text" id={labelId} className="ch-set-course__pin" value={c.label} maxLength={COURSE_LABEL_MAX} placeholder="Home course" onChange={(e) => c.setLabel(e.target.value)} />
       </label>
-      {c.dirty && value && (
-        <button data-ctl="CTL-P008-047" type="button" className="ch-setm-row is-plain" onClick={() => void c.save.run(value)} disabled={c.save.pending}>
-          <span className="ch-setm-row__l ch-set-course__save">Save</span>
+      {((c.dirty && value) || c.justSaved) && (
+        <button data-ctl="CTL-P008-047" type="button" className="ch-setm-row is-plain" onClick={() => c.dirty && value && void c.save.run(value)} disabled={c.save.pending}>
+          <span className="ch-setm-row__l ch-set-course__save">{c.justSaved ? 'Saved' : 'Save'}</span>
         </button>
       )}
       {c.saved && !c.dirty && (

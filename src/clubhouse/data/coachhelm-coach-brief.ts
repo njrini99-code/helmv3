@@ -84,7 +84,8 @@ export async function loadCoachBrief(input: { coachId: string; teamId: string; n
     const ids = inputs.roster.map((p) => p.id);
     const [focus, goals, standing, record] = await Promise.all([
       ids.length ? readFocus(supabase, ids) : Promise.resolve([]),
-      orNull('goals', loadActiveGoalsForPlayers(ids)),
+      // The coach's own team: a player's private goal and another team's goal never reach this coach (HANDOFF S1).
+      orNull('goals', loadActiveGoalsForPlayers(ids, input.teamId)),
       orNull('standing', loadPlayersStandingMap(ids)),
       recordRead,
     ]);

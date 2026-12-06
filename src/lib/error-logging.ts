@@ -11,6 +11,7 @@ import { markBridgeLogged } from '@/lib/bridge-logged-marker';
 import { isTransientNetworkErrorMessage } from '@/lib/transient-network-error';
 import { requestRecovery } from '@/lib/recovery/client';
 import { stylesheetLoadFailureHref } from '@/lib/stylesheet-load-failure';
+import { reportUncaughtError } from '@/lib/observability/uncaught-error-signal';
 
 const SEVERITY_TO_SENTRY_LEVEL: Record<'low' | 'medium' | 'high' | 'critical', Sentry.SeverityLevel> = {
   low: 'info',
@@ -360,8 +361,12 @@ export function logError(
   requestedSeverity: ErrorLogEntry['severity'] = 'medium'
 ): void {
   const logEntry = admitClientReport(error, context, requestedSeverity);
-  if (!logEntry) return;
+  if (logEntry) deliverClientReport(logEntry);
+}
 
+/** Sends an admitted report to Sentry and to the Bridge's error log. */
+function deliverClientReport(logEntry: ErrorLogEntry): void {
+  const { error } = logEntry;
   // Send to Sentry — captures stack, breadcrumbs, replay, user context
   Sentry.withScope((scope) => {
     scope.setLevel(SEVERITY_TO_SENTRY_LEVEL[logEntry.severity]);
@@ -668,6 +673,25 @@ function classifyGlobalErrorKind(message: string): 'chunk-load' | 'hydration' | 
 let globalHandlersInstalled = false;
 
 /**
+ * Writes an error the page didn't catch, as logError does, and counts it where the page counts its failures: inside
+ * the Clubhouse, its reporter queues a failure signal (CH-1955) and the row carries it (uncaught-error-signal.ts), so
+ * the Bridge session that saw it no longer reads as clean. Only a report written as an error counts. One that logError
+ * drops (browser noise, a crawler, the same error again in this tab) or writes as a warning (a chunk that didn't load,
+ * a dropped request: both recover by themselves) is no failure of the session.
+ */
+function logUncaughtError(error: Error, context: ErrorContext): void {
+  const entry = admitClientReport(error, context, 'high');
+  if (!entry) return;
+  if (entry.severity !== 'high') {
+    deliverClientReport(entry);
+    return;
+  }
+  reportUncaughtError(error, (signal) =>
+    deliverClientReport(signal ? { ...entry, context: { ...entry.context, chSignal: signal } } : entry),
+  );
+}
+
+/**
  * Sends to the Bridge every error the page does not catch. Installed once, as early as possible: by
  * instrumentation-client.ts before the page hydrates, so a crash while the page loads is written too, and again by
  * `GlobalErrorHandlerSetup`, which then does nothing. A second install would write every error twice.
@@ -715,16 +739,12 @@ export function setupGlobalErrorHandlers(): void {
       const errorKind = classifyGlobalErrorKind(reasonMessage);
       // A rejection with an Error is logged as that Error: its own stack, not this handler's, and the same object
       // Sentry's handler sees, so the marker logError sets keeps Sentry from filing it twice.
-      logError(
-        reason instanceof Error ? reason : new Error(reasonMessage || 'Unhandled Promise Rejection'),
-        {
-          component: 'GlobalErrorHandler',
-          action: 'unhandledrejection',
-          reason,
-          ...(errorKind ? { errorKind } : {}),
-        },
-        'high'
-      );
+      logUncaughtError(reason instanceof Error ? reason : new Error(reasonMessage || 'Unhandled Promise Rejection'), {
+        component: 'GlobalErrorHandler',
+        action: 'unhandledrejection',
+        reason,
+        ...(errorKind ? { errorKind } : {}),
+      });
     });
 
     // Global error handler
@@ -735,18 +755,14 @@ export function setupGlobalErrorHandlers(): void {
         return;
       }
       const errorKind = classifyGlobalErrorKind(err.message || event.message || '');
-      logError(
-        err,
-        {
-          component: 'GlobalErrorHandler',
-          action: 'error',
-          filename: event.filename,
-          lineno: event.lineno,
-          colno: event.colno,
-          ...(errorKind ? { errorKind } : {}),
-        },
-        'high'
-      );
+      logUncaughtError(err, {
+        component: 'GlobalErrorHandler',
+        action: 'error',
+        filename: event.filename,
+        lineno: event.lineno,
+        colno: event.colno,
+        ...(errorKind ? { errorKind } : {}),
+      });
     });
   }
 }

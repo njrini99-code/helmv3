@@ -12,6 +12,7 @@ import { useMarkReader } from '../../lib/use-change-marks';
 import { useChClock } from '../../lib/use-clock';
 import { clockHourLabel, meridiemOfHour } from '../../lib/clock-format';
 import { ClassGroupBlock } from './class-group';
+import { useDrawCreate, type ChDraw } from './use-draw-create';
 import { barPill, clashSummary, daysBetween, draggable, isBar, laneBars, movePill, resizePill, type ChBarTarget, type ChLaneBar, type ChMoveTarget } from './drag-model';
 import { useBarDrag } from './use-bar-drag';
 import { DndMonth } from './month-dnd';
@@ -28,16 +29,21 @@ import {
   CAL_HH,
   CAL_START,
   TYPE_LABEL,
+  coverFrom,
   dayNum,
   dowOf,
   fmtHour,
   groupClasses,
   isClassGroup,
   laneBox,
+  layerDay,
   layoutLanes,
+  surfaceFrom,
   monthName,
   rangeLabel,
-  startLabel,
+  playerReplyNeeded,
+  repliesOut,
+  rowTimes,
   addDays,
   type ChCalEvent,
   type ChCalPerson,
@@ -100,10 +106,7 @@ const isUnder = (x: ChCalEvent | ChClassGroup) => !isClassGroup(x) && (x.type ==
 export function clearFrom(g: ChCalEvent, laid: ReadonlyArray<ChLaid<ChCalEvent | ChClassGroup>>, hh = CAL_HH): number | undefined {
   const others = laid.map((l) => l.e).filter((x) => x !== g && x.start! < g.end! && x.end! > g.start!);
   if (others.some(isUnder)) return undefined;
-  const covering = (t: number) => others.find((x) => x.start! <= t && x.end! > t);
-  let t = g.start!;
-  for (let cover = covering(t); cover; cover = covering(t)) t = cover.end!;
-  return t > g.start! && (g.end! - t) * hh - 2 >= 22 ? t : undefined;
+  return surfaceFrom(g, others, hh);
 }
 
 /**
@@ -139,12 +142,18 @@ export function EventBlock({
   clear,
   cover,
   packed = false,
+  backdrop = false,
+  peek = false,
 }: {
   e: ChCalEvent;
   lane: number;
   lanes: number;
   /** R-5: overlapping lanes side by side (a one-day column), not cascaded. */
   packed?: boolean;
+  /** P1-13: a player's class in the desk week, under the team's events at its own hours; `clear` is where its words start. */
+  backdrop?: boolean;
+  /** P1-13: a team event over a player's class steps in, so the class's edge shows beside it (laneBox). */
+  peek?: boolean;
   sel: boolean;
   flagged: boolean;
   people: Map<string, ChCalPerson>;
@@ -180,8 +189,13 @@ export function EventBlock({
   const mark = state === 'card' ? null : rowMark(e);
   const end = Math.min(e.end!, to);
   const start = Math.min(Math.max(e.start!, from, clear ?? 0), end);
-  const top = (start - from) * hh;
-  // At least one line of title (A26): a 15-minute block was 20px and cut its title's descenders.
+  // P1-13: a class under the team's events keeps its real hours and drops its words to where it comes out from under
+  // them (`drop`), so the slate beside the event it lies under still says when it starts. A busy block under others
+  // (the cascade) is drawn from there instead.
+  const first = backdrop ? Math.min(Math.max(e.start!, from), end) : start;
+  const top = (first - from) * hh;
+  const drop = (start - first) * hh;
+  // At least one line of title (A26): a 15-minute block was 20px and cut its title's descenders. The room for its words.
   const h = Math.max((end - start) * hh - 2, 22);
   // The block's lines, as the CSS draws them at the reader's text size (calendar.css .ch-ev): the title 13/18, the time
   // 12/16, 6px of padding and a gap of 2. A block too short for both on two lines is one row (40px at the default size).
@@ -193,11 +207,11 @@ export function EventBlock({
   /** Overlapping events cascade, as Apple Calendar does (owner, 2026-10-06: the split lanes crushed titles into
    *  fragments): each later lane steps right and lies over the earlier ones, reaching the column's right edge, so every
    *  block keeps a readable width and an earlier one shows in full above where the next begins. */
-  const box = clear != null ? laneBox(0, 1) : laneBox(lane, lanes, packed);
+  const box = clear != null && !backdrop ? laneBox(0, 1) : laneBox(lane, lanes, packed, peek);
   const shared = lanes > 1;
   // A busy block (someone's time, not a team event) lies under the events it overlaps, whatever its lane (A26): stepped in
-  // over a team round it hid the round's title.
-  const under = shared && !packed && (e.type === 'busy' || e.busyOnly);
+  // over a team round it hid the round's title. In the desk week a player's class does (P1-13).
+  const under = backdrop || (shared && !packed && (e.type === 'busy' || e.busyOnly));
   const title = eventTitle(e, people, viewerId);
   // P-5 4.9: a round shows its tournament's name and a pill; a block too short for the pill keeps "Name · R1".
   const rl = roundLabel(e, title);
@@ -286,11 +300,11 @@ export function EventBlock({
       data-print-visible
       // CH-6801: a button named with its title, time and any overlap (SWP-03: the title drawn, then hidden words). CH-6601:
       // it lifts on hover and marks its selection.
-      className={`ch-ev ch-ev--${e.cancelled ? 'other' : e.type}${tier === 'sliver' ? ' ch-ev--sliver' : ''}${e.cancelled ? ' is-cancelled' : ''}${short ? ' ch-ev--short' : ''}${two ? ' ch-ev--two' : ''}${pinned ? ' is-pinned' : ''}${shared ? ' ch-ev--lane' : ''}${under ? ' ch-ev--under' : ''}${lines ? ' ch-ev--wrap' : ''}${pill ? ' has-round' : ''}${sel ? ' is-sel' : ''}${drag ? ' is-draggable' : ''}${state ? ` is-${state}` : ''}${marked ? ' has-mark' : ''}${room != null ? ' is-covered' : ''}${past && !state ? ' is-past' : ''}`}
+      className={`ch-ev ch-ev--${e.cancelled ? 'other' : e.type}${tier === 'sliver' ? ' ch-ev--sliver' : ''}${e.cancelled ? ' is-cancelled' : ''}${short ? ' ch-ev--short' : ''}${two ? ' ch-ev--two' : ''}${pinned ? ' is-pinned' : ''}${shared ? ' ch-ev--lane' : ''}${under ? ' ch-ev--under' : ''}${peek ? ' ch-ev--over' : ''}${lines ? ' ch-ev--wrap' : ''}${pill ? ' has-round' : ''}${sel ? ' is-sel' : ''}${drag ? ' is-draggable' : ''}${state ? ` is-${state}` : ''}${marked ? ' has-mark' : ''}${room != null ? ' is-covered' : ''}${past && !state ? ' is-past' : ''}`}
       data-ev-id={state === 'card' ? undefined : e.id}
       // A cascaded block's lane is its inline z-index. The selected one gives it up, so its class brings it forward
       // (calendar.css, .ch-ev.is-sel) and its whole ring shows over the block that lay on it.
-      style={{ top, height: h, left: box.left, width: box.width, zIndex: under || state === 'card' || sel ? undefined : shared ? lane + 1 : undefined, ...(lines ? { '--ch-ev-lines': lines } : {}), ...(give ? { '--ch-ev-solo': solo } : {}), ...(room != null ? { '--ch-ev-room': `${room}px` } : {}) } as CSSProperties}
+      style={{ top, height: h + drop, ...(drop ? { paddingTop: drop + (short ? 0 : top0) } : {}), left: box.left, width: box.width, zIndex: under || state === 'card' || sel ? undefined : shared ? lane + 1 : undefined, ...(lines ? { '--ch-ev-lines': lines } : {}), ...(give ? { '--ch-ev-solo': solo } : {}), ...(room != null ? { '--ch-ev-room': `${room}px` } : {}) } as CSSProperties}
       aria-pressed={sel}
       aria-hidden={state === 'card' || undefined}
       tabIndex={state === 'card' ? -1 : undefined}
@@ -357,10 +371,17 @@ export function TimeGrid({
   viewerId,
   legend,
   pack = false,
+  classesUnder = false,
+  onDraw,
 }: {
+  /** CAL-8, the coach's desk: a window drawn on empty time, for the New event editor. Absent, an empty drag does nothing. */
+  onDraw?: (d: ChDraw) => void;
   /** R-5 (owner, 18 Nov 2026) and A26 (owner, 19 Nov 2026): set overlapping events side by side, in lanes; the Day view and
    *  the desk week pass it. */
   pack?: boolean;
+  /** P1-13, with `pack`: players' classes lie under the team's events instead of taking lanes beside them (layerDay); the
+   *  desk week passes it. The Day view's one wide column keeps them side by side (R-5). */
+  classesUnder?: boolean;
   dates: string[];
   events: ChCalEvent[];
   people: Map<string, ChCalPerson>;
@@ -396,6 +417,7 @@ export function TimeGrid({
   const nowVisible = now.hour >= from && now.hour <= to;
   const grid = useRef<HTMLDivElement | null>(null);
   const refocus = useRef<string | null>(null);
+  const drawer = useDrawCreate({ hourPx: CAL_HH, bounds: { from, to }, onDraw });
   const engine = useTimeDrag({
     grid,
     dates,
@@ -505,18 +527,34 @@ export function TimeGrid({
           )}
         </div>
         {dates.map((d) => {
-          const laid = layoutLanes(groupClasses(events.filter((e) => !isBar(e) && e.date === d && e.start != null && e.end != null)));
+          const day = groupClasses(events.filter((e) => !isBar(e) && e.date === d && e.start != null && e.end != null));
           // R-5 and A26 (owner, 19 Nov 2026): overlaps sit side by side in lanes, in the Day view and the desk week alike;
-          // nothing then lies over anything.
+          // nothing then lies over anything but a class (below).
           const packed = pack;
+          // P1-13: in the desk week a day's classes lie under the team's events, each layer in lanes of its own, so a
+          // roster's timetable no longer splits every event's width. The classes are drawn first, the events over them.
+          const layers = packed && classesUnder ? layerDay(day) : null;
+          const laid = layers ? [] : layoutLanes(day);
+          const tops = layers ? layers.front.map((l) => l.e) : [];
+          const blocks = layers ? [...layers.back.map((l) => ({ ...l, back: true, peek: false })), ...layers.front.map((l) => ({ ...l, back: false }))] : laid.map((l) => ({ ...l, back: false, peek: false }));
           return (
-            <div key={d} className={'ch-wk__col' + (d === now.date ? ' is-today' : d < now.date ? ' is-past' : '') + (drag?.kind === 'move' && drag.to.date === d ? ' is-target' : '')}>
+            <div key={d} data-date={d} className={'ch-wk__col' + (d === now.date ? ' is-today' : d < now.date ? ' is-past' : '') + (drag?.kind === 'move' && drag.to.date === d ? ' is-target' : '')} {...(onDraw ? drawer.bind(d) : {})}>
               {daylight && <Daylight dl={daylight(d)} from={from} to={to} label={d === dates[dates.length - 1]} />}
+              {/* CAL-8: the window being drawn, dashed, in 15-minute steps, with its times. */}
+              {drawer.draw?.date === d && (
+                <div className="ch-wk__draw" aria-hidden="true" style={{ top: (drawer.draw.start - from) * CAL_HH, height: (drawer.draw.end - drawer.draw.start) * CAL_HH }}>
+                  <span className="ch-num">{`${fmtHour(drawer.draw.start, false, clock)} – ${fmtHour(drawer.draw.end, true, clock)}`}</span>
+                </div>
+              )}
               {/* Today's hours behind the now line take the past days' wash, so the day reads from the line down. */}
               {d === now.date && nowVisible && <span className="ch-wk__gone" aria-hidden="true" style={{ height: (now.hour - from) * CAL_HH }} />}
-              {laid.map((l) => {
+              {blocks.map((l) => {
                 const g = l.e;
-                if (isClassGroup(g)) return <ClassGroupBlock key={g.id} g={g} lane={l.lane} lanes={l.lanes} packed={packed} selId={selId} people={people} onSelect={onSelect} from={from} to={to} cover={packed ? undefined : coveredFrom(l, laid)} />;
+                // A class under the team's events: its words start where it comes out from under them, and keep to the
+                // rows above the next one that lies over it.
+                const at = l.back ? surfaceFrom(g, tops) : undefined;
+                const cover = l.back ? coverFrom(g, tops, at) : packed ? undefined : coveredFrom(l, laid);
+                if (isClassGroup(g)) return <ClassGroupBlock key={g.id} g={g} lane={l.lane} lanes={l.lanes} packed={packed} under={l.back} clear={at} selId={selId} people={people} onSelect={onSelect} from={from} to={to} cover={cover} />;
                 return (
                 <EventPeek key={g.id} e={g} coach={coach} people={people} onOpen={() => onSelect(g.id)} disabled={!!drag}>
                   <EventBlock
@@ -534,9 +572,11 @@ export function TimeGrid({
                     state={drag?.e.id === g.id ? 'held' : clashes?.has(g.id) ? 'clash' : undefined}
                     past={isPastEvent(g, now)}
                     onSlot={(on) => setRested((cur) => (on ? g.id : cur === g.id ? null : cur))}
-                    clear={!packed && l.lanes > 1 && isUnder(g) ? clearFrom(g, laid) : undefined}
-                    cover={packed ? undefined : coveredFrom(l, laid)}
+                    clear={l.back ? at : !packed && l.lanes > 1 && isUnder(g) ? clearFrom(g, laid) : undefined}
+                    cover={cover}
                     packed={packed}
+                    backdrop={l.back}
+                    peek={l.peek}
                   />
                 </EventPeek>
                 );
@@ -740,6 +780,7 @@ export function AgendaView({
   viewerId,
   movedAway,
   onOpenAt,
+  countReplies = false,
 }: {
   events: ChCalEvent[];
   people: Map<string, ChCalPerson>;
@@ -747,6 +788,8 @@ export function AgendaView({
   selId: string | null;
   flagged: Set<string>;
   onSelect: (id: string) => void;
+  /** CAL-6: a coach's rows say how many replies are still out (off for a player, and when the replies read failed). */
+  countReplies?: boolean;
   /** The signed-in player: their own class is titled without their name. */
   viewerId?: string | null;
   /** P-14: events that left a day for another; each is a quiet row on the day it left. */
@@ -792,6 +835,12 @@ export function AgendaView({
           }
           if (!e) return;
           const mk = rowMark(e);
+          // A player's reply still owed: marked as the phone's Day row marks it (Calendar tab scout, 2026-12-03).
+          const reply = playerReplyNeeded(e, viewerId ?? null, now);
+          // CAL-6: the replies a coach is still waiting on, after every other badge.
+          const out = countReplies ? repliesOut(e, now) : 0;
+          // CAL-10: the same two lines as the phone's Day row, each with its half.
+          const times = rowTimes(e, true, clock);
           if (d === now.date && !e.allDay && e.start! > now.hour && (!prev || prev.allDay || prev.start! <= now.hour)) {
             rows.push(
               <div key="now" className="ch-ag__now" role="separator" aria-label={`Now, ${fmtHour(now.hour, true, clock)}`}>
@@ -813,8 +862,14 @@ export function AgendaView({
               }}
             >
               <span className="ch-ag__t">
-                {startLabel(e, true, clock)}
-                {!e.allDay && <span>{fmtHour(e.end!, true, clock)}</span>}
+                {times.top}
+                {times.end != null && (
+                  <span>
+                    {times.through && <span aria-hidden="true">– </span>}
+                    {times.through && <span className="ch-sr-only">until </span>}
+                    {times.end}
+                  </span>
+                )}
               </span>
               <span className={`ch-ag__dot ch-dot-${e.type}`} aria-hidden="true" />
               <span style={{ minWidth: 0 }}>
@@ -830,7 +885,9 @@ export function AgendaView({
                   )}
                 </span>
               </span>
-              {flagged.has(e.id) ? (
+              {reply ? (
+                <Badge tone="warning">Accept</Badge>
+              ) : flagged.has(e.id) ? (
                 <Badge tone="warning">
                   <Icon icon={TriangleAlert} size={11} />
                   Overlap
@@ -839,6 +896,11 @@ export function AgendaView({
                 <Badge tone="warning">Cancelled</Badge>
               ) : mk ? (
                 <MarkBadge change={mk.change} />
+              ) : out ? (
+                <span className={'ch-ag__out ch-num' + (d === now.date ? ' is-due' : '')}>
+                  {/* Owner, 2026-12-03: accept, not RSVP. "4 not accepted", no going, maybe or can't breakdown. */}
+                  {out} not accepted
+                </span>
               ) : e.round ? (
                 // P-5 4.9: the title stays whole; the round is a trailing caption.
                 <span className="ch-ag__round ch-num">{roundLabel(e, e.title).caption}</span>

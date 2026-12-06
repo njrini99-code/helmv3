@@ -340,6 +340,7 @@ export function SubmitOverlay({
   onGoBack,
   slowHref = null,
   open = true,
+  onOpenReview,
 }: {
   state: 'saving' | 'done' | 'failed';
   course: string;
@@ -354,6 +355,11 @@ export function SubmitOverlay({
   slowHref?: string | null;
   /** Closing (Go back after a failure) fades the card out on the dialog lifetime rather than unmounting it (A-18). */
   open?: boolean;
+  /**
+   * MO-1: View round review opens the review as the timer does (RoundRuntime, lib/nav-motion.ts chPushTo), so the score
+   * travels into the review's hero over the push. Left out, the link navigates as a plain link.
+   */
+  onOpenReview?: () => void;
 }) {
   // D6/D7: a real modal dialog on the top layer, so the round behind it is inert and can't be reached or read through;
   // it can't be dismissed (Esc does nothing): each state names its own way on. Focus moves to the state's title.
@@ -383,17 +389,59 @@ export function SubmitOverlay({
         )}
         {state === 'done' && (
           <>
-            <span className="ch-rt-subm__ok" aria-hidden="true">
-              <Icon icon={Check} size={26} />
+            {/* W2, the completion tick (`.claude/rules/clubhouse.md`, the third exception), with MO-1's close: the
+                spinner's arc closes into the ring over the quick beat on the iOS curve, then the check draws left to right
+                over the marks beat on the iOS curve, 80 ms in, with the success haptic (RoundRuntime). Only once the write
+                has landed; once per round posted; Reduce Motion shows it whole. */}
+            <span className="ch-rt-subm__ok" data-draw="" aria-hidden="true">
+              <span className="ch-rt-subm__tick">
+                <span className="ch-rt-subm__ink">
+                  <Icon icon={Check} size={26} />
+                </span>
+              </span>
             </span>
             <h2 id="ch-rt-subm-t" ref={title} tabIndex={-1}>
               Round posted
             </h2>
-            <span className="ch-rt-subm__m">
-              Your {score ? `${score.strokes} (${formatToPar(score.toPar)})` : 'round'} at {course} is posted.{coach ? ` ${coach.replace(/ /g, '\u00a0')} can see it now.` : ''}
-            </span>
+            {score ? (
+              <>
+                {/* MO-1 (owner pick, 2026-12-03): the round's figure is the sheet's own, faded in with a 4 px rise once the
+                    ring has closed (never counted up); the strokes carry into the review's hero as it opens (E-6,
+                    `data-ch-share="round-score"`). The figure is drawn for the eye; the sentence is read. */}
+                <span className="ch-rt-subm__fig" aria-hidden="true">
+                  <b className="ch-num" data-ch-share="round-score">
+                    {score.strokes}
+                  </b>
+                  <em className={'ch-num' + (score.toPar < 0 ? ' is-under' : '')}>{formatToPar(score.toPar)}</em>
+                </span>
+                <span className="ch-sr-only">
+                  Your {score.strokes} ({formatToPar(score.toPar)}) at {course} is posted.{coach ? ` ${coach} can see it now.` : ''}
+                </span>
+                <span className="ch-rt-subm__m" aria-hidden="true">
+                  {course}
+                  {coach ? ` · ${coach.replace(/ /g, '\u00a0')} can see it now.` : ''}
+                </span>
+              </>
+            ) : (
+              <span className="ch-rt-subm__m">
+                Your round at {course} is posted.{coach ? ` ${coach.replace(/ /g, '\u00a0')} can see it now.` : ''}
+              </span>
+            )}
             {reviewHref && (
-              <a data-ctl="CTL-P011-159" className="ch-btn ch-btn--primary ch-btn--lg" href={reviewHref}>
+              <a
+                data-ctl="CTL-P011-159"
+                className="ch-btn ch-btn--primary ch-btn--lg"
+                href={reviewHref}
+                onClick={
+                  onOpenReview
+                    ? (e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        e.preventDefault();
+                        onOpenReview();
+                      }
+                    : undefined
+                }
+              >
                 <span>View round review</span>
                 <Icon icon={ArrowRight} size={16} />
               </a>

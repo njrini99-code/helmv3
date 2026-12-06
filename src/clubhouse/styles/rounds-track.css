@@ -180,7 +180,22 @@ button.ch-rt-strip__h {
 }
 .ch-rt-strip__h.is-cur {
   background: transparent;
-  box-shadow: inset 0 0 0 2px var(--ch-hero-mint);
+}
+/* MO-2: the hole you're on is lit by one plate inside its chip (TrackStrip, useSlidePlate), which slides on to the next
+   hole in play order over the base beat on the iOS curve; it rides the strip's scroll because it lives in it. On the
+   desk it is the mint ring; a finished hole looked back at keeps its own green ring inside the plate's mint. */
+.ch-rt-strip__h {
+  position: relative;
+}
+.ch-rt-strip__plate {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--ch-ring-hero-mint-inset);
+  pointer-events: none;
+}
+.ch-rt-strip__h.is-done > .ch-rt-strip__plate {
+  box-shadow: var(--ch-ring-hero-mint);
 }
 .ch-rt-strip__h.is-cur em {
   color: var(--ch-hero-mint);
@@ -189,9 +204,7 @@ button.ch-rt-strip__h {
 /* A finished hole looked back at: its card stays ivory, ringed. */
 .ch-rt-strip__h.is-cur.is-done {
   background: var(--ch-ivory-100);
-  box-shadow:
-    inset 0 0 0 2px var(--ch-green-500),
-    0 0 0 2px var(--ch-hero-mint);
+  box-shadow: inset 0 0 0 2px var(--ch-green-500);
 }
 .ch-rt-strip__h.is-cur.is-done em {
   color: var(--ch-green-700);
@@ -1920,8 +1933,64 @@ path.ch-rt-map__shot {
 .ch-rt-subm__bad {
   color: var(--ch-warning-600);
 }
+/* W2, the completion tick (.claude/rules/clubhouse.md, the third exception): the ring fades in over the quick beat; the
+   check's window slides in while its ink counter-slides, so the mark is uncovered left to right over the marks beat on
+   the iOS curve, starting 80 ms after the ring (the marks beat less the release beat, POSTED_INK_DELAY_MS, which the
+   success haptic waits for too). Reduce Motion shows it whole; Animations off zeroes the beats. */
+/* MO-1 (owner pick, 2026-12-03): the posted round's figure, the sheet's own, on the hero figure role (tabular from .ch-num),
+   so the strokes carry into the review's hero figure as it opens (E-6). */
+.ch-rt-subm__fig {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--ch-space-2);
+}
+.ch-rt-subm__fig b {
+  font: var(--ch-type-figure-hero);
+  letter-spacing: var(--ch-track-figure-hero);
+  font-variation-settings: 'wdth' 96;
+  color: var(--ch-on-green-ink);
+}
+.ch-rt-subm__fig em {
+  font: var(--ch-type-headline);
+  line-height: var(--ch-lead-tight);
+  font-style: normal;
+  color: var(--ch-stage-gold);
+}
+.ch-rt-subm__fig em.is-under {
+  color: var(--ch-stage-gain);
+}
+.ch-rt-subm__tick,
+.ch-rt-subm__ink {
+  display: inline-flex;
+}
+.ch-rt-subm__tick {
+  overflow: hidden;
+}
+/* MO-1: the spinner's arc (54 px) closes into the ring (64 px) over the quick beat on the iOS curve, opacity and scale
+   only; the figure then fades in with a 4 px rise over the base beat. Reduce Motion: the ring shows whole and the figure
+   fades in over the quick beat. */
+@media (prefers-reduced-motion: no-preference) {
+  .ch-rt-subm__ok[data-draw] {
+    --ch-arrive-t: scale(0.84);
+    animation: ch-arrive var(--ch-dur-quick) var(--ch-ease-ios) both;
+  }
+  .ch-rt-subm__fig {
+    --ch-arrive-t: translateY(4px);
+    animation: ch-arrive var(--ch-dur-base) var(--ch-ease-ios) var(--ch-dur-quick) both;
+  }
+  .ch-rt-subm__ok[data-draw] .ch-rt-subm__tick {
+    animation: ch-check-window var(--ch-dur-marks) var(--ch-ease-ios) calc(var(--ch-dur-marks) - var(--ch-dur-release)) both;
+  }
+  .ch-rt-subm__ok[data-draw] .ch-rt-subm__ink {
+    animation: ch-check-ink var(--ch-dur-marks) var(--ch-ease-ios) calc(var(--ch-dur-marks) - var(--ch-dur-release)) both;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
+  .ch-rt-subm__fig {
+    animation: ch-in var(--ch-dur-quick) var(--ch-ease-out) both;
+  }
   .ch-rt-log__chev,
   .ch-rt-seg button {
     transition: none;
@@ -2627,10 +2696,20 @@ path.ch-rt-map__shot {
     background: var(--ch-on-green-ink);
     color: var(--ch-green-900);
   }
-  .ch-rt-strip__h.is-cur::before,
-  .ch-rt-strip__h.is-cur.is-done::before {
+  /* MO-2: the lit ivory is the plate (TrackStrip), drawn where the chip's own outline is, so it slides from hole to
+     hole; under it the chip keeps the look of a played or unplayed hole. */
+  .ch-rt-strip .ch-rt-strip__plate {
+    position: absolute;
+    z-index: 0;
+    inset: var(--ch-space-0_5) var(--ch-space-1);
+    border-radius: var(--ch-radius-md);
     background: var(--ch-on-green-ink);
     box-shadow: none;
+  }
+  /* The plate comes last in the chip (its number stays the first line), so the number and the mark stand over it. */
+  .ch-rt-strip .ch-rt-strip__h > em,
+  .ch-rt-strip .ch-rt-strip__h > .ch-score {
+    z-index: 1;
   }
   .ch-rt-strip .ch-rt-strip__h.is-cur em {
     font-weight: 700;

@@ -18,14 +18,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /**
  * "3:30 PM" or "15:30" for minutes after midnight. `meridiem: false` drops the AM or PM in 12 hours ("3:30", for a place
  * where the half is said next to it); a 24-hour time has none to drop. A value of 24:00 or more reads as the next day's
- * hour ("00:00"), which is how an end at midnight reads in 24 hours.
+ * hour: "00:00", or "12:00 AM", which is how an end at midnight reads (it read "12:00 PM", noon, before the Calendar tab
+ * scout of 2026-12-03).
  */
 export function clockFromMinutes(minutes: number, clock: ChClock, meridiem = true): string {
   const t = Math.round(minutes);
   const h = Math.floor(t / 60);
   const m = t - h * 60;
   if (clock === '24') return `${pad(h % 24)}:${pad(m)}`;
-  return `${((h + 11) % 12) + 1}:${pad(m)}${meridiem ? (h < 12 ? ' AM' : ' PM') : ''}`;
+  return `${((h + 11) % 12) + 1}:${pad(m)}${meridiem ? (h % 24 < 12 ? ' AM' : ' PM') : ''}`;
 }
 
 /** The same for decimal hours (the calendar's own unit): 15.5 is "3:30 PM" or "15:30". */
@@ -37,19 +38,19 @@ export function clockFromHour(hour: number, clock: ChClock, meridiem = true): st
 
 /** The half of the day a decimal hour is in, as the calendar draws it beside a bare time: " AM" or " PM". Empty in 24 hours. */
 export function meridiemOfHour(hour: number, clock: ChClock): string {
-  return clock === '24' ? '' : hour < 12 ? ' AM' : ' PM';
+  return clock === '24' ? '' : hour % 24 < 12 ? ' AM' : ' PM';
 }
 
-/** An hour on a time grid's edge: "7 AM", "12 PM", or "07:00". */
+/** An hour on a time grid's edge: "7 AM", "12 PM", or "07:00"; 24 is the midnight that ends the day, "12 AM". */
 export function clockHourLabel(hour: number, clock: ChClock): string {
   if (clock === '24') return `${pad(hour % 24)}:00`;
-  return `${((hour + 11) % 12) + 1} ${hour < 12 ? 'AM' : 'PM'}`;
+  return `${((hour + 11) % 12) + 1} ${hour % 24 < 12 ? 'AM' : 'PM'}`;
 }
 
 /** An hour on a small axis, where room is tight: "7a", "12p", or "07". */
 export function clockAxisLabel(hour: number, clock: ChClock): string {
   if (clock === '24') return pad(hour % 24);
-  return `${((hour + 11) % 12) + 1}${hour < 12 ? 'a' : 'p'}`;
+  return `${((hour + 11) % 12) + 1}${hour % 24 < 12 ? 'a' : 'p'}`;
 }
 
 function to24(hour: number, half: string): number {

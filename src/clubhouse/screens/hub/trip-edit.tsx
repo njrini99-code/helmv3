@@ -10,6 +10,7 @@ import { normalise, useAction } from '../../lib/use-action';
 import { Field, TRANSPORTS } from './sheets';
 import type { ChHubWrites, ChTripEdit, ChTripInput } from './writes';
 import { radioKeys, rovingRadios } from './radio';
+import { Input, Textarea } from '../../ui/Input';
 
 type Draft = Omit<ChTripEdit, 'id'>;
 
@@ -97,6 +98,8 @@ export function TripEditSheet({
     void save.run({ id: t.id, ...v });
   };
 
+  // A date or a time opens its picker (the type wins); the text ones take the text keyboard. Return saves the trip
+  // (the hidden submit button), so the key reads Done.
   const input = (
     k: 'name' | 'destination' | 'departDate' | 'departTime' | 'from' | 'returnDate' | 'returnTime' | 'hotel',
     label: string,
@@ -106,7 +109,9 @@ export function TripEditSheet({
     extra?: { optional?: boolean; min?: string },
   ) => (
     <Field label={label} id={`${id}-${k}`} error={err} errorCode={code} optional={extra?.optional}>
-      <input
+      <Input
+        kind="text"
+        enterKeyHint="done"
         id={`${id}-${k}`}
         className="ch-input"
         type={type}
@@ -170,7 +175,7 @@ export function TripEditSheet({
         </div>
         {input('hotel', 'Hotel', 'text', null, undefined, { optional: true })}
         <Field label="Itinerary for the players" id={`${id}-notes`} optional>
-          <textarea id={`${id}-notes`} className="ch-textarea" rows={4} value={v.notes} onChange={set('notes')} />
+          <Textarea kind="notes" id={`${id}-notes`} className="ch-textarea" rows={4} value={v.notes} onChange={set('notes')} />
         </Field>
         <button data-ctl="CTL-P010-050" type="submit" hidden />
       </form>

@@ -84,6 +84,60 @@ describe('each notification says which team it is for', () => {
   });
 });
 
+/**
+ * Placeholders audit (3 Dec 2026, #2): a feed read that failed came back as `success: true` with what loaded, so the bell
+ * said "You're all caught up" (CH-1302), the welcome "Nothing new since your last visit" (CH-15301) and Team Hub
+ * "Nothing new" (CH-10302) over unread items. Any failed read, and no session, now fails the feed, and each surface draws
+ * its "didn't load" state (CH-1201, CH-15201, CH-10202).
+ */
+describe('CH-1201 CH-10202 CH-15201 a feed that could not be read is a failed feed, never an empty one', () => {
+  const READ_ERROR = { code: '57014', message: 'canceling statement due to statement timeout' };
+  /** Every read of `table` answers with an error, as PostgREST does on a timeout. */
+  function failReadsOf(table: string) {
+    const from = fake.from.bind(fake);
+    const failing = <B extends PromiseLike<unknown>>(query: B): B =>
+      new Proxy(query, {
+        get: (target, key, receiver) =>
+          key === 'then'
+            ? (ok?: (v: unknown) => unknown, bad?: (e: unknown) => unknown) => Promise.resolve({ data: null, error: READ_ERROR, count: null }).then(ok, bad)
+            : Reflect.get(target, key, receiver),
+      });
+    fake.from = ((t: string) => {
+      const real = from(t);
+      return t === table ? { ...real, select: (cols?: string) => failing(real.select(cols)) } : real;
+    }) as typeof fake.from;
+  }
+
+  it.each(['notifications', 'golf_calendar_notifications'])('a failed %s read fails the feed, with nothing to draw as caught up', async (table) => {
+    seed();
+    failReadsOf(table);
+    const r = await getUnifiedNotifications({ limit: 30 });
+    expect(r).toEqual({ success: false, error: 'Failed to load notifications' });
+  });
+
+  it('a failed read on a later page fails that page too', async () => {
+    seed();
+    failReadsOf('golf_calendar_notifications');
+    const r = await getUnifiedNotifications({ limit: 30, before: minutesAgo(1) });
+    expect(r.success).toBe(false);
+    expect(r.data).toBeUndefined();
+  });
+
+  it('no session is not an empty feed', async () => {
+    fake = createFakeSupabase({ user: null, tables: {} });
+    const r = await getUnifiedNotifications({ limit: 30 });
+    expect(r.success).toBe(false);
+    expect(r.authExpired).toBe(true);
+    expect(r.data).toBeUndefined();
+  });
+
+  it('CH-1302 CH-10302 CH-15301 a feed read whole and empty is still an empty success', async () => {
+    fake = createFakeSupabase({ user: { id: 'coach-user' }, tables: { notifications: [], golf_calendar_notifications: [] } });
+    const r = await getUnifiedNotifications({ limit: 30 });
+    expect(r).toEqual({ success: true, data: { items: [], unreadCount: 0 } });
+  });
+});
+
 describe('reading a conversation id out of a link', () => {
   it('finds the conversation a message links to', () => {
     expect(conversationIdOf(`/golf/dashboard/messages?conversation=${DEMO_CONV}`)).toBe(DEMO_CONV);

@@ -1,22 +1,27 @@
 'use client';
 
 import { Check, TriangleAlert } from 'lucide-react';
-import { Fragment, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { importTournamentResults } from '@/app/golf/actions/tournaments-import';
+import { formatClock } from '../../lib/dates';
 import { haptic } from '../../lib/haptics';
 import { plural } from '../../lib/plural';
 import { friendlyReason, useAction } from '../../lib/use-action';
+import { useLocalDraft } from '../../lib/use-local-draft';
 import { useRefresh } from '../../lib/use-refresh';
 import { Button } from '../../ui/Button';
+import { DraftKept, DraftOffer } from '../../ui/DraftOffer';
 import { Modal } from '../../ui/Modal';
 import { Select } from '../../ui/Select';
 import { EmptyState } from '../../ui/States';
 import { tourDay } from './format';
+import { holeDraftOf, reconcileHoleDraft, type ChHoleDraft } from './hole-draft';
 import { ImpField } from './ImportResults';
 import { advancesAfter, CELL_ERROR_WORDS, cellKey, gridCards, gridErrors, gridFor, rowSum, shownHoles, type ChGrid, type ChGridEdits } from './import/grid';
 import { ToPar, TourChip } from './parts';
 import type { ChTourDeskData } from './types';
 import '../../styles/tournaments-import.css';
+import { Input } from '../../ui/Input';
 
 const NO_GRID = {
   no_round: {
@@ -39,6 +44,10 @@ const NO_GRID = {
  * from 2 to 9 moves to the next hole; arrows and Enter move around (CH-16880). Saving writes each changed row as that
  * player's tournament card through the same path as an import, so a submitted round is never changed (D-82) and a
  * total entered by hand is replaced by the card.
+ *
+ * KB-3: every keystroke is kept on this device as the coach's draft (lib/use-local-draft.ts) until the holes save or the
+ * coach starts over, so a closed tab or a killed web view loses nothing. Opening Enter holes again offers the draft
+ * back, less any row whose card changed since (hole-draft.ts), which is set aside and said.
  */
 export function HoleEntry({ open, onClose, data, round: initial }: { open: boolean; onClose: () => void; data: ChTourDeskData; round: number }) {
   const e = data.event;
@@ -48,6 +57,8 @@ export function HoleEntry({ open, onClose, data, round: initial }: { open: boole
   // Typed text per round, so moving between rounds keeps what was typed.
   const [edits, setEdits] = useState<Record<number, Record<string, string>>>({});
   const [leaving, setLeaving] = useState(false);
+  // Players whose kept holes were set aside on opening because their card changed since (KB-3).
+  const [setAside, setSetAside] = useState(0);
   const table = useRef<HTMLTableElement>(null);
   if (open !== was) {
     setWas(open);
@@ -55,6 +66,7 @@ export function HoleEntry({ open, onClose, data, round: initial }: { open: boole
       setRound(initial);
       setEdits({});
       setLeaving(false);
+      setSetAside(0);
     }
   }
 
@@ -65,6 +77,31 @@ export function HoleEntry({ open, onClose, data, round: initial }: { open: boole
   }, [e, data.players, data.holes, data.courses]);
   const now = grids.get(round) ?? gridFor(e, data.players, data.holes, data.courses, round);
   const typed: ChGridEdits = edits[round] ?? {};
+
+  const { found, keptAt, keep, clear: forget, dismiss } = useLocalDraft<ChHoleDraft>('tournaments.holes', e.id, open);
+  const offered = useMemo(() => (found ? reconcileHoleDraft(found.value, grids) : null), [found, grids]);
+  useEffect(() => {
+    // Nothing of the draft fits the cards as they are now: it goes, and the grid says why.
+    if (offered && offered.players === 0) {
+      if (offered.setAside) setSetAside(offered.setAside);
+      forget();
+    }
+  }, [offered, forget]);
+  /** Keeps what is typed as the draft, or forgets it when nothing is. Typing while a draft is offered answers it. */
+  const persist = (next: Record<number, Record<string, string>>) => {
+    if (found) dismiss();
+    const d = holeDraftOf(next, grids);
+    if (d) keep(d);
+    else forget();
+  };
+  const restore = () => {
+    if (!offered) return;
+    if (offered.setAside) setSetAside(offered.setAside);
+    setEdits(offered.edits);
+    dismiss();
+    const d = holeDraftOf(offered.edits, grids);
+    if (d) keep(d);
+  };
 
   const cards = e.rounds.flatMap((r) => {
     const g = grids.get(r.number);
@@ -104,16 +141,17 @@ export function HoleEntry({ open, onClose, data, round: initial }: { open: boole
   const doSave = async () => {
     const r = await save.run({ tournamentId: e.id, cards, teams: [] });
     if (r.success) {
+      forget();
       refresh();
       onClose();
     }
   };
 
-  const type = (key: string, value: string) =>
-    setEdits((all) => ({
-      ...all,
-      [round]: { ...(all[round] ?? {}), [key]: value },
-    }));
+  const type = (key: string, value: string) => {
+    const next = { ...edits, [round]: { ...(edits[round] ?? {}), [key]: value } };
+    setEdits(next);
+    persist(next);
+  };
 
   // Arrows, Enter and a whole score move between cells (CH-16880).
   const focusCell = (r: number, h: number) => {
@@ -139,7 +177,9 @@ export function HoleEntry({ open, onClose, data, round: initial }: { open: boole
     };
     if (ev.key === 'ArrowRight') move(0, 1);
     else if (ev.key === 'ArrowLeft') move(0, -1);
-    else if (ev.key === 'ArrowDown' || ev.key === 'Enter') move(1, 0);
+    else if (ev.key === 'ArrowDown') move(1, 0);
+    // Return goes one row down; on the last row it is the field's own key: Next to the next hole, Done on the last cell.
+    else if (ev.key === 'Enter' && r + 1 < rows) move(1, 0);
     else if (ev.key === 'ArrowUp') move(-1, 0);
   };
 
@@ -167,6 +207,19 @@ export function HoleEntry({ open, onClose, data, round: initial }: { open: boole
         }
       >
         <div className="ch-tour-imp">
+          {offered && offered.players > 0 && (
+            <DraftOffer
+              title="Pick up where you left off?"
+              body={`You typed holes for ${plural(offered.players, 'player')} on this device at ${formatClock(found!.savedAt)}. Nothing has been saved to the event yet.${offered.setAside ? ` ${setAsideWords(offered.setAside)}` : ''}`}
+              onUse={restore}
+              onFresh={forget}
+            />
+          )}
+          {!offered && setAside > 0 && (
+            <p className="ch-tour-imp-note" role="status">
+              {setAsideWords(setAside)}
+            </p>
+          )}
           {e.rounds.length > 1 && (
             <div className="ch-tour-imp-ask">
               <ImpField className="ch-tour-imp-ask__f" label="Round">
@@ -195,6 +248,7 @@ export function HoleEntry({ open, onClose, data, round: initial }: { open: boole
           ) : (
             <Grid grid={now.grid} edits={typed} tableRef={table} onType={type} onKey={onKey} focusCell={focusCell} errors={errors} />
           )}
+          <DraftKept at={keptAt} />
         </div>
       </Modal>
       <Modal
@@ -203,7 +257,7 @@ export function HoleEntry({ open, onClose, data, round: initial }: { open: boole
         icon={TriangleAlert}
         code="CH-16581"
         title="Leave without saving?"
-        description={cards.length ? `The holes you typed for ${plural(players, 'player')} aren’t saved.` : 'What you typed isn’t saved.'}
+        description={`${cards.length ? `The holes you typed for ${plural(players, 'player')} aren’t saved.` : 'What you typed isn’t saved.'}${keptAt != null ? ' A draft stays on this device until you start over.' : ''}`}
         footer={
           <>
             <Button data-ctl="CTL-P016-037" variant="ghost" onClick={() => setLeaving(false)}>
@@ -218,6 +272,11 @@ export function HoleEntry({ open, onClose, data, round: initial }: { open: boole
       />
     </>
   );
+}
+
+/** Why some kept holes didn't come back: their cards changed after the draft was kept. */
+function setAsideWords(n: number): string {
+  return `Holes for ${plural(n, 'player')} changed since your draft, so those were set aside.`;
 }
 
 function Grid({
@@ -317,13 +376,11 @@ function Grid({
                         const strokes = holes[h - 1];
                         return (
                           <td key={h} className={strokes != null && strokes < par ? 'is-under' : undefined}>
-                            <input
+                            <Input
+                              kind="numeric"
                               className="ch-tour-imp-g__in ch-num"
                               data-cell={`${ri}:${h}`}
-                              inputMode="numeric"
-                              pattern="[0-9]*"
                               maxLength={2}
-                              autoComplete="off"
                               readOnly={!!row.locked}
                               aria-label={`${row.name}, hole ${h}, par ${par}`}
                               aria-invalid={err ? true : undefined}

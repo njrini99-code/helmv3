@@ -93,8 +93,8 @@
     background-color var(--ch-dur-quick) var(--ch-ease-out),
     color var(--ch-dur-quick) var(--ch-ease-out),
     border-color var(--ch-dur-quick) var(--ch-ease-out),
-    box-shadow var(--ch-dur-quick) var(--ch-ease-out),
     opacity var(--ch-dur-quick) var(--ch-ease-out);
+  /* No box-shadow here (motion audit 2026-12-03, F6): a shadow repaints every frame it moves, so it changes at once. */
 }
 /* Lines break where they read best: headings balanced, running text without a lone last word. */
 :where(.ch-root h1),

@@ -40,7 +40,8 @@ vi.mock('@/clubhouse/gate', () => ({ isClubhouseFor: (role: 'coach' | 'player') 
 vi.mock('@/lib/golf/dashboard-request-cache', () => ({
   // Clubhouse reads the three-way resolution (a failed read is not "no team"); the stub's team id stands for 'ok'.
   resolveCoachActiveTeamForRequest: async (...args: unknown[]) => {
-    const teamId = await (requestCache.coachTeam as (...a: unknown[]) => Promise<string | null>)(...args);
+    const teamId = await (requestCache.coachTeam as (...a: unknown[]) => Promise<string | null | { status: string }>)(...args);
+    if (teamId && typeof teamId === 'object') return teamId; // a test hands the resolution itself, e.g. { status: 'failed' }
     return teamId ? { status: 'ok', teamId } : { status: 'none' };
   },
   resolveCoachActiveTeamIdForRequest: requestCache.coachTeam,
@@ -181,7 +182,8 @@ describe('Home · reads that fail', () => {
     };
     const data = await load();
     const e = data.phone.today.find((x) => x.id === 'e1')!;
-    expect(e.awaiting).toEqual([{ id: 'p2', name: 'Eli Brandt' }]);
+    // HOME-12: each carries the words the page says for them (chipNames: the first name, unless two share it).
+    expect(e.awaiting).toEqual([{ id: 'p2', name: 'Eli Brandt', label: 'Eli' }]);
     expect(e.inviteeIds).toEqual(['p1', 'p2']);
     tables.current = { golf_events: { data: [todayEvent({ requires_rsvp: true })] }, golf_event_attendance: { error: { message: 'boom' } } };
     const failed = (await load()).phone.today.find((x) => x.id === 'e1')!;
@@ -284,19 +286,30 @@ describe('Home · empty', () => {
 describe('Home · loading, motion, haptics, accessibility', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('CH-2401 the route skeleton is busy and shaped like the page', () => {
+  it('CH-2401 the route skeleton is busy and shaped like the page: the dashboard grid, not the retired form band and leaderboard', () => {
     wrap(<HomeSkeleton />);
-    expect(code('CH-2401')!.getAttribute('aria-busy')).toBe('true');
-    expect(code('CH-2401')!.querySelectorAll('.ch-h-lb__row')).toHaveLength(5);
+    const main = code('CH-2401')!;
+    expect(main.getAttribute('aria-busy')).toBe('true');
+    // The loaded desk page's grid (CoachHome and PlayerHome): the week's card, Up next and the latest round, then two wide cards.
+    expect(main.querySelectorAll('.ch-h-dash')).toHaveLength(1);
+    expect(main.querySelectorAll('.ch-h-dash > .ch-h-dash__col')).toHaveLength(2);
+    expect(main.querySelectorAll('.ch-h-dash .ch-h-dash__card')).toHaveLength(4);
+    expect(main.querySelectorAll('.ch-h-dash > .ch-h-dash__wide')).toHaveLength(2);
+    expect(main.querySelectorAll('.ch-h-dash .ch-h-day')).toHaveLength(7);
+    expect(main.querySelector('.ch-h-lb, .ch-h-lb__row, .ch-h-form, .ch-h-legs')).toBeNull();
   });
 
   it('CH-2701 paging the latest round ticks and announces the position', async () => {
     const user = userEvent.setup();
-    wrap(<LatestRound data={PREVIEW_HOME.latestRounds} />);
-    expect(screen.getByText('1 of 3').getAttribute('aria-live')).toBe('polite');
+    const { container } = wrap(<LatestRound data={PREVIEW_HOME.latestRounds} />);
+    // HOME-9: the visible counter is quiet; one polite live region says whose round it is, then the position.
+    expect(screen.getByText('1 of 3').getAttribute('aria-live')).toBeNull();
+    const live = container.querySelector('.ch-sr-only[aria-live="polite"]')!;
+    expect(live.textContent).toBe('');
     await user.click(screen.getByRole('button', { name: 'Next round' }));
     expect(hapticSpy).toHaveBeenCalledWith('select');
     expect(screen.getByText('2 of 3')).toBeTruthy();
+    expect(live.textContent).toMatch(/Round 2 of 3\.$/);
   });
 
   it('CH-2802 each day says how many events it has, in words', () => {
@@ -367,9 +380,13 @@ describe('Home · phone (v2, Coach - Home - Mobile.html)', () => {
     expect(sec.querySelector('.ch-ph-rd__b b')!.textContent).toBe(first.playerName);
     expect(sec.querySelector('.ch-ph-rd__b > span')!.textContent).toBe(first.meta);
     expect(sec.querySelector('.ch-hm-score b')!.textContent).toBe(String(first.score));
-    expect(within(sec).getByText(`1 of ${PREVIEW_HOME.latestRounds.rounds.length}`)).toBeTruthy();
-    await user.click(within(sec).getByRole('button', { name: 'Next round' }));
-    expect(sec.querySelector('.ch-ph-rd__b b')!.textContent).toBe(PREVIEW_HOME.latestRounds.rounds[1]!.playerName);
+    // HOME-8: the pager is the players' faces, the one showing pressed.
+    const faces = within(within(sec).getByRole('group', { name: 'Choose a round' })).getAllByRole('button');
+    expect(faces).toHaveLength(PREVIEW_HOME.latestRounds.rounds.length);
+    expect(faces.map((f) => f.getAttribute('aria-pressed'))).toEqual(faces.map((_, i) => String(i === 0)));
+    await user.click(faces[1]!);
+    // MO-15: the round slides inside the card (ui/Swap), its leaving copy inert until it has gone; the round on show is the other.
+    expect(sec.querySelector('.ch-swap__body:not([inert]) .ch-ph-rd__b b')!.textContent).toBe(PREVIEW_HOME.latestRounds.rounds[1]!.playerName);
     expect(hapticSpy).toHaveBeenCalledWith('select');
   });
 
@@ -377,8 +394,8 @@ describe('Home · phone (v2, Coach - Home - Mobile.html)', () => {
     const user = userEvent.setup();
     wrap(<CoachHome data={PREVIEW_HOME} now={PREVIEW_HOME_NOW} />);
     const sec = screen.getByRole('heading', { name: 'Latest rounds' }).closest('section') as HTMLElement;
-    await user.click(within(sec).getByRole('button', { name: 'Previous round' }));
-    expect(sec.querySelector('.ch-ph-rd__b b')!.textContent).toBe('Jonah Okafor');
+    await user.click(within(sec).getByRole('button', { name: /^Jonah Okafor, / }));
+    expect(sec.querySelector('.ch-swap__body:not([inert]) .ch-ph-rd__b b')!.textContent).toBe('Jonah Okafor');
     await expectCode('CH-2303', /Posted as a total/);
   });
 
@@ -483,7 +500,7 @@ describe('Home · first run (v2 page empty state, D-71)', () => {
     expect(screen.getByRole('list', { name: 'Days this week' })).toBeTruthy();
     expect(code('CH-2308')).not.toBeNull();
     expect(screen.queryByText('Nothing on the calendar today')).toBeNull();
-    expect(screen.getByText('Add your players and this week fills in with who’s going.')).toBeTruthy();
+    expect(screen.getByText('Add your players and this week fills in with who’s accepted.')).toBeTruthy();
   });
 
   it('a failed read is never taken for a first run', () => {
@@ -794,6 +811,15 @@ describe('Home · which Home a viewer gets', () => {
     expect(reads).toEqual([]);
   });
 
+  it('20802 CH-2307 a coach’s team read that fails is the error page, never the no-team Home', async () => {
+    session.current = coachSession();
+    requestCache.coachTeam.mockResolvedValue({ status: 'failed' });
+    const reads = recordReads();
+    await expect(visit()).rejects.toThrow(/team resolution read failed/);
+    expect(logServer).toHaveBeenCalledWith('route', 'coachTeam', expect.anything(), 'teams');
+    expect(reads).toEqual([]);
+  });
+
   it('20802 a player’s membership read that fails is the error page, never "You aren’t on a team yet"', async () => {
     session.current = playerSession;
     requestCache.playerTeam.mockResolvedValue({ data: null, error: { message: 'boom' } });
@@ -923,6 +949,27 @@ describe('Home · after this week, and trips (audit 2026-11-13)', () => {
     expect(code('CH-2309')!.textContent).toMatch(/No events scheduled/);
   });
 
+  it('CH-2223 nothing left this week and the trips or later events didn’t load: Up next says so, never "No events scheduled"', () => {
+    phone();
+    wrap(<CoachHome data={emptyWeek({ after: null, afterError: true })} now={PREVIEW_HOME_NOW} />);
+    expect(code('CH-2309')).toBeNull();
+    expect(code('CH-2316')).toBeNull();
+    const notice = code('CH-2223') as HTMLElement;
+    expect(notice.getAttribute('role')).toBe('alert');
+    expect(notice.textContent).toContain('Up next didn’t load');
+    expect(within(notice).getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  it('CH-2223 and CH-2224 on the coach phone are told once under the greeting when both fail (CH-1209)', () => {
+    phone();
+    wrap(<CoachHome data={{ ...emptyWeek({ after: null, afterError: true }), changesError: true }} now={PREVIEW_HOME_NOW} />);
+    expect(code('CH-1209')!.textContent).toContain('What’s up next and recent schedule changes didn’t load');
+    // Each part keeps only its title under the page's one Try again.
+    expect(within(code('CH-2223') as HTMLElement).queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect((code('CH-2224') as HTMLElement).textContent).toContain('Recent schedule changes didn’t load');
+    expect(screen.getAllByRole('button', { name: 'Try again' })).toHaveLength(1);
+  });
+
   it('CH-2309 nothing ahead at all says so once: no "Nothing scheduled" Today under it (Nick, 20 Nov 2026)', () => {
     phone();
     wrap(<CoachHome data={emptyWeek({ after: null })} now={PREVIEW_HOME_NOW} />);
@@ -982,7 +1029,7 @@ describe('Home · the phone, the page’s own contracts', () => {
     // The latest round's card links to the player's stats while its review isn't rebuilt (CH-2701, lay-01).
     const latest = screen.getByRole('heading', { name: 'Latest rounds' }).closest('section') as HTMLElement;
     expect(within(latest).getByRole('link', { name: 'Theo’s stats' }).getAttribute('href')).toBe('/golf/dashboard/stats?player=theo');
-    await user.click(within(latest).getByRole('button', { name: 'Next round' }));
+    await user.click(within(latest).getByRole('button', { name: /^Sofia Alvarez, / }));
     expect(within(latest).getByRole('link', { name: 'Sofia’s stats' }).getAttribute('href')).toBe('/golf/dashboard/stats?player=sofia');
   });
 
@@ -1003,7 +1050,7 @@ describe('Home · the phone, the page’s own contracts', () => {
     wrap(<CoachHome data={{ ...PREVIEW_HOME, latestRounds: { ...PREVIEW_HOME.latestRounds, rounds: [{ ...first!, id: '5b0c6a1e-2f4d-4c8e-9a7b-1d2e3f4a5b6c' }, ...others] } }} now={PREVIEW_HOME_NOW} />);
     const latest = screen.getByRole('heading', { name: 'Latest rounds' }).closest('section') as HTMLElement;
     expect(within(latest).getByRole('link', { name: 'Open recap' }).getAttribute('href')).toBe('/golf/dashboard/rounds/5b0c6a1e-2f4d-4c8e-9a7b-1d2e3f4a5b6c?from=home');
-    expect(within(latest).queryByRole('link', { name: /stats/ })).toBeNull();
+    expect(within(latest).queryByRole('link', { name: /’s stats/ })).toBeNull();
   });
 
   it('20103 an empty day offers Plan, which opens the editor', () => {
@@ -1037,15 +1084,16 @@ describe('Home · the phone, the page’s own contracts', () => {
     none.unmount();
     hapticSpy.mockClear();
     wrap(<CoachHome data={PREVIEW_HOME} now={PREVIEW_HOME_NOW} />);
-    // Paging the latest rounds is a selection (D-70).
-    await user.click(screen.getByRole('button', { name: 'Next round' }));
+    // Paging the latest rounds is a selection (D-70): a face (HOME-8).
+    const latest = screen.getByRole('heading', { name: 'Latest rounds' }).closest('section') as HTMLElement;
+    await user.click(within(within(latest).getByRole('group', { name: 'Choose a round' })).getAllByRole('button')[1]!);
     expect(hapticSpy.mock.calls).toEqual([['select']]);
   });
 
   it('22301 a phone section that crashes is reported under its own surface; opening Up next leaves a breadcrumb', async () => {
     const user = userEvent.setup();
     const view = wrap(<CoachHome data={PREVIEW_HOME} now={PREVIEW_HOME_NOW} />);
-    await user.click(document.querySelector('.ch-hm-hero a.ch-hm-next')!);
+    await user.click(document.querySelector('.ch-hm-hero a.ch-hm-next, .ch-hm-hero a.ch-hm-next__open')!);
     expect(chTrail).toHaveBeenCalledWith('home open next event');
     view.unmount();
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -1061,8 +1109,9 @@ describe('Home · the phone, the page’s own contracts', () => {
 describe('Home · this file', () => {
   it('22401 the tests name every Home catalog code of kinds 0 to 5 that is not preview, and every Bridge ID this page proves', () => {
     const root = process.cwd();
-    // class-awareness.test.tsx names the class line's codes (P-10: Term sheet, no-class days, In class now).
-    const all = ['home.test.tsx', 'player-home.test.tsx', 'class-awareness.test.tsx'].map((f) => readFileSync(join(root, 'src/clubhouse/__tests__', f), 'utf8')).join('\n');
+    // class-awareness.test.tsx names the class line's codes (P-10: Term sheet, no-class days, In class now);
+    // own-live-card.test.tsx names the own live card's failed reads (CH-2222 with no round here, CH-2226 with one).
+    const all = ['home.test.tsx', 'player-home.test.tsx', 'class-awareness.test.tsx', 'own-live-card.test.tsx'].map((f) => readFileSync(join(root, 'src/clubhouse/__tests__', f), 'utf8')).join('\n');
     const titles = all.split('\n').filter((l) => /^\s*(it|describe)(\.each\(.*\))?\(/.test(l));
     const catalog = readFileSync(join(root, 'docs/clubhouse/catalog/home.md'), 'utf8');
     const forced = [...catalog.matchAll(/^\|\s*(CH-2[0-5]\d\d)\s*\|.*$/gm)].filter((m) => !/\|\s*preview\s*\|\s*$/.test(m[0].trim()) && !/retired/i.test(m[0])).map((m) => m[1]!);
@@ -1134,7 +1183,7 @@ describe('Home · the team’s game and what’s waiting on the coach (spec B)',
     ]);
     expect(links.map((a) => [a.getAttribute('aria-label'), a.getAttribute('href')])).toEqual([
       ['1 join request, Review', '/golf/dashboard/roster?tab=requests'],
-      ['3 replies missing, See who', '/golf/dashboard/calendar'],
+      ['3 not accepted, See who', '/golf/dashboard/calendar'],
       ['2 tasks overdue, Review', '/golf/dashboard/team-hub?tab=tasks'],
       ['1 post awaiting acknowledgement, See who', '/golf/dashboard/team-hub?tab=ann'],
     ]);

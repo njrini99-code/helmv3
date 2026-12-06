@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, Flag, Plus, ScrollText, Trash2, TriangleAlert } from 'lucide-react';
 import { countsTowardAverage, type ChLibraryRound, type ChRoundsLibrary, type ChUnfinishedRound } from '../../data/rounds-shape';
@@ -18,6 +18,8 @@ import { rebuiltHref } from '../../shell/nav';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { useContextMenu } from '../../ui/ContextMenu';
+import { ListPresence, PresenceRow } from '../../ui/ListPresence';
+import { SwipeRow } from '../../ui/SwipeRow';
 import { Modal } from '../../ui/Modal';
 import { InlineNotice } from '../../ui/Notices';
 import { SearchField } from '../../ui/SearchField';
@@ -27,6 +29,8 @@ import { EmptyState } from '../../ui/States';
 import { Tooltip } from '../../ui/Tooltip';
 import { monthLabel, MonthSpark, RoundRow, SeasonCard, shortDay, UnfinishedCard } from './parts';
 import { noteOpenedFromLibrary } from './return-state';
+import { COUNTED_ROLL_DELAY_MS, useCountedRise, useNewCounted } from './counted-rise';
+import { DigitRoll } from '../../ui/DigitRoll';
 import { ShowEarlier, useRoundWindow } from './round-window';
 import { LIVE_ROUNDS_WRITES, type ChRoundsWrites } from './writes';
 import { pluralWord } from '../../lib/plural';
@@ -129,6 +133,8 @@ export function RoundsLibrary({
   // is local (the card leaves at once), and it is a list of ids to leave out, so a refreshed page is never overwritten.
   const [discarded, setDiscarded] = useState<ReadonlySet<string>>(() => new Set());
   const [asking, setAsking] = useState<ChUnfinishedRound | null>(null);
+  // MO-4: the last unfinished round, once the server has discarded it: it leaves the card as the idle state rises.
+  const [left, setLeft] = useState<ChUnfinishedRound | null>(null);
 
   const list = data.rounds.list;
   const unfinished = useMemo(() => data.unfinished.list.filter((r) => !discarded.has(r.id)), [data.unfinished.list, discarded]);
@@ -142,11 +148,20 @@ export function RoundsLibrary({
   const win = useRoundWindow<ChLibraryRound, (typeof groups)[number]>(groups, group === 'month');
   const newHref = roundsLinks.newRound();
   const counted = data.season.rounds;
+  // MO-3: a counted round new since this device's last view rises into its month, then the season's figures roll. The
+  // counted rounds are the season card's (18 holes, counted, not practice); a list that didn't load is not compared.
+  const countedIds = useMemo(() => (data.rounds.error ? null : list.filter((r) => r.holes === 18 && r.countable !== false && countsTowardAverage(r)).map((r) => r.id)), [data.rounds.error, list]);
+  const risen = useNewCounted(playerId, countedIds);
+  const rootRef = useRef<HTMLElement>(null);
+  useCountedRise(rootRef, risen);
+  const seenKey = `rounds-season:${playerId}`;
+  const rollDelay = risen.size > 0 ? COUNTED_ROLL_DELAY_MS : 0;
 
   // The card leaves on success wherever the call came from, the toast's Retry included.
   const discardRound = async (r: ChUnfinishedRound) => {
     const res = await writes.discard(r.id, playerId);
     if (normalise(res).success) {
+      if (unfinished.length === 1 && unfinished[0]!.id === r.id) setLeft(r);
       setDiscarded((ids) => new Set(ids).add(r.id));
       setAsking((a) => (a?.id === r.id ? null : a));
     }
@@ -170,7 +185,11 @@ export function RoundsLibrary({
   };
   // Right-click (desktop) on an unfinished round: what its row offers, Continue or Post and Discard, the same handlers.
   // A posted round opens its review or goes straight to its scorecard (#ch-rcard, P011); Shift+right-click keeps the browser's own menu (open in a new tab).
+  // NA-1 (owner pick, 3 Dec 2026): on the phone a hold opens the same menu under the row (useContextMenu's touchHold: the
+  // shared long press, the press tick as it opens, a scroll or a 10 px move cancels it, the tap it ends in is swallowed).
+  // A posted round's menu stays Open round and Scorecard only: never Discard or Edit, it is the record the coach reads.
   const ctx = useContextMenu<ChUnfinishedRound>({
+    touchHold: phone,
     label: (r) => `Actions for the round at ${r.course}`,
     items: (r) => {
       const href = roundsLinks.continueRound(r.id);
@@ -181,6 +200,7 @@ export function RoundsLibrary({
     },
   });
   const postedCtx = useContextMenu<ChLibraryRound>({
+    touchHold: phone,
     label: (r) => `Actions for the round at ${r.course}`,
     items: (r) => {
       const href = roundsLinks.review(r.id);
@@ -201,11 +221,19 @@ export function RoundsLibrary({
   const sharing = useRoundSharing(current && current.type !== 'tournament' ? { roundId: current.id, type: current.type ?? 'practice', ports: sharePorts } : undefined);
 
   return (
-    <main className={'ch-rd' + (phone ? ' is-phone' : '')} aria-labelledby="ch-rd-title" aria-busy={refreshing || undefined} data-canopy={phone ? undefined : ''}>
+    <main ref={rootRef} className={'ch-rd' + (phone ? ' is-phone' : '')} aria-labelledby="ch-rd-title" aria-busy={refreshing || undefined} data-canopy={phone ? undefined : ''}>
       {phone && <PhoneTop start heading={false} title="Rounds" />}
       <header className="ch-rd-h" data-canopy-head={phone ? undefined : 'tight'}>
         <div>
-          <span className="ch-rd-k ch-num">{counted ? `Since August 1 · ${counted} counted ${pluralWord(counted, 'round')}` : 'Since August 1'}</span>
+          <span className="ch-rd-k ch-num">
+            {counted ? (
+              <>
+                Since August 1 · <DigitRoll value={counted} persistKey={`${seenKey}:counted`} delay={rollDelay} /> counted {pluralWord(counted, 'round')}
+              </>
+            ) : (
+              'Since August 1'
+            )}
+          </span>
           {/* CH-11410: a refresh with the page on screen keeps it and says it is updating (a Try again is the usual cause). */}
           <span className="ch-rd-upd" role="status" data-ch-code={refreshing ? 'CH-11410' : undefined}>
             {refreshing ? 'Updating…' : ''}
@@ -251,20 +279,21 @@ export function RoundsLibrary({
                 todayIso={data.todayIso}
                 last={list[0] ?? null}
                 listFailed={data.rounds.error}
-                continueHref={current ? roundsLinks.continueRound(current.id) : null}
+                continueHref={current ? roundsLinks.continueRound(current.id) : left ? roundsLinks.continueRound(left.id) : null}
                 startHref={newHref}
                 onRetry={refresh}
                 retrying={refreshing}
                 onDiscard={askDiscard}
                 menu={current ? ctx.bind(current) : undefined}
                 sharing={sharing.row}
+                left={left}
               />
             </SectionBoundary>
             {data.rounds.error ? (
               <InlineNotice code="CH-11201" title="Your rounds didn’t load" body="Nothing is lost. Your posted rounds are still saved; try again in a moment." onRetry={refresh} retrying={refreshing} />
             ) : (
               <SectionBoundary surface="rounds.season" label="Season scoring" code="CH-11203">
-                <SeasonCard season={data.season} phone={phone} />
+                <SeasonCard season={data.season} phone={phone} seenKey={seenKey} rollDelay={rollDelay} />
               </SectionBoundary>
             )}
           </div>
@@ -275,30 +304,68 @@ export function RoundsLibrary({
                 {more.length} more unfinished {pluralWord(more.length, 'round')}
               </h2>
               <ul>
-                {more.map((r) => {
-                  const href = roundsLinks.continueRound(r.id);
-                  return (
-                    <li key={r.id} {...ctx.bind(r)}>
-                      <span>
-                        <b>{r.course}</b>
-                        <em className="ch-num">
-                          {shortDay(r.date)} · {r.played.length ? `through ${r.played.length}` : r.holesError ? 'scores didn’t load' : 'not started'}
-                          {r.submitUnchecked ? ' · couldn’t check if posted' : ''}
-                        </em>
-                      </span>
-                      <Tooltip>
-                        <button data-ctl="CTL-P011-052" type="button" className="ch-rd-more__discard" onClick={() => askDiscard(r)} aria-label={`Discard the round at ${r.course}`}>
-                          <Icon icon={Trash2} size={14} />
-                        </button>
-                      </Tooltip>
-                      {href && (
-                        <Link data-ctl="CTL-P011-053" prefetch={false} href={href} className="ch-rd-more__go" onClick={() => haptic('press')}>
-                          {r.readyToSubmit ? 'Post' : 'Continue'}
-                        </Link>
-                      )}
-                    </li>
-                  );
-                })}
+                {/* A discarded round leaves in place (ui/ListPresence, Lane 4's remove): it fades and shrinks to .96 over the quick beat
+                    on ease-out, and the rounds below close the gap over the base beat on the iOS curve (motion audit 2026-12-03). */}
+                <ListPresence>
+                  {more.map((r) => {
+                    const href = roundsLinks.continueRound(r.id);
+                    const body = (
+                      <>
+                        <span>
+                          <b>{r.course}</b>
+                          <em className="ch-num">
+                            {shortDay(r.date)} · {r.played.length ? `through ${r.played.length}` : r.holesError ? 'scores didn’t load' : 'not started'}
+                            {r.submitUnchecked ? ' · couldn’t check if posted' : ''}
+                          </em>
+                        </span>
+                        {/* The desk keeps its trash key; the phone's is the swipe (NA-2). */}
+                        {!phone && (
+                          <Tooltip>
+                            <button data-ctl="CTL-P011-052" type="button" className="ch-rd-more__discard" onClick={() => askDiscard(r)} aria-label={`Discard the round at ${r.course}`}>
+                              <Icon icon={Trash2} size={14} />
+                            </button>
+                          </Tooltip>
+                        )}
+                        {href && (
+                          <Link data-ctl="CTL-P011-053" prefetch={false} href={href} className="ch-rd-more__go" onClick={() => haptic('press')}>
+                            {r.readyToSubmit ? 'Post' : 'Continue'}
+                          </Link>
+                        )}
+                      </>
+                    );
+                    if (!phone) {
+                      return (
+                        <PresenceRow as="li" key={r.id} {...ctx.bind(r)}>
+                          {body}
+                        </PresenceRow>
+                      );
+                    }
+                    // NA-2 (owner pick, 3 Dec 2026): on the phone an unfinished round swipes left to Discard instead of
+                    // carrying a trash key beside Continue. The swipe never deletes: a full swipe or a tap on the red
+                    // action asks the same "Discard this round?" (SwipeRow gives the warning tick as it asks, so the
+                    // question opens without a second one). A posted round never swipes. The same Discard is in the hold
+                    // menu (NA-1), and VoiceOver and a keyboard reach it through the row's Actions button (shown when
+                    // focused), because a swipe is never the only way.
+                    return (
+                      <SwipeRow
+                        as="li"
+                        key={r.id}
+                        className="ch-rd-more__swipe"
+                        onClaim={ctx.cancelHold}
+                        trailing={{ label: 'Discard', icon: Trash2, tone: 'danger', run: () => setAsking(r) }}
+                      >
+                        <div className="ch-rd-more__row" {...ctx.bind(r)}>
+                          {body}
+                          <span className="ch-sr-only ch-sr-only--focusable">
+                            <button data-ctl="CTL-P011-177" type="button" onClick={() => ctx.openSheet(r)}>
+                              Actions for the round at {r.course}
+                            </button>
+                          </span>
+                        </div>
+                      </SwipeRow>
+                    );
+                  })}
+                </ListPresence>
               </ul>
             </section>
           )}

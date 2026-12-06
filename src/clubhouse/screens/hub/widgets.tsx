@@ -2,7 +2,10 @@
 
 import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Pencil, Plane, Plus } from 'lucide-react';
 import Link from 'next/link';
-import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useChangedValue } from '../../lib/changed-value';
+import { CH_DUR_MS, CH_EASE_IOS_CSS } from '../../lib/motion';
+import { chMotionModeNow, useChReducedMotion } from '../../lib/reduced-motion';
 import type { ChHubAnnouncement, ChHubFile, ChHubLedgerRow, ChHubRsvp, ChHubTask, ChHubTrip, ChRsvp, ChTeamHub } from '../../data/hub';
 import type { ChHubTab } from '../../lib/hub-tabs';
 import { initials } from '../../lib/format';
@@ -306,7 +309,7 @@ export function WeekTile({ week, role, rsvps, replies, covered, span = 5 }: {
           compact
           code="CH-10301"
           title="Nothing on the calendar in the next 7 days"
-          body={coach ? 'Events you add show here, with who has replied.' : 'Team events show here as your coaches add them.'}
+          body={coach ? 'Events you add show here, with who has accepted.' : 'Team events show here as your coaches add them.'}
           action={
             coach ? (
               <Button data-ctl="CTL-P010-060" size="sm" leftIcon={Plus} href="/golf/dashboard/calendar?new=1">
@@ -368,8 +371,8 @@ export function WeekTile({ week, role, rsvps, replies, covered, span = 5 }: {
                             <span className="ch-hw-meter__k">Replies didn’t load</span>
                           )
                         ) : (
-                          // GAP-H-04: the queue owns a player's replies; the week says where each stands, so one event never
-                          // offers Going / Maybe / Can’t twice on Home. The event's own page (its link) changes a reply.
+                          // GAP-H-04: the queue owns a player's Accept; the week says where each stands, so one event never
+                          // offers Accept twice on Home. The event's own page (its link) accepts it too.
                           <ReplyState mine={replies.get(r.eventId) ?? r.mine ?? 'pending'} />
                         ))}
                     </li>
@@ -402,31 +405,67 @@ export function WeekTile({ week, role, rsvps, replies, covered, span = 5 }: {
   );
 }
 
-const REPLY_STATE: Record<ChRsvp, string> = { accepted: 'Going', tentative: 'Maybe', declined: 'Can’t go', pending: 'No reply yet' };
+/** Owner, 2026-12-03 (accept, not RSVP): accepted or not; an older Maybe or Can't make it reads plainly as it was. */
+const REPLY_STATE: Record<ChRsvp, string> = { accepted: 'Accepted', tentative: 'Maybe', declined: 'Declined', pending: 'Not accepted yet' };
 
-/** A player's reply on the week, as a status: the answer, or "No reply yet" in the warning ink (the queue asks for it). */
+/** A player's answer on the week, as a status: Accepted, or "Not accepted yet" in the warning ink (the queue asks for it). */
 function ReplyState({ mine }: { mine: ChRsvp }) {
   return (
     <span className={'ch-hw-meter__k' + (mine === 'pending' ? ' is-warn' : '')}>
-      <span className="ch-sr-only">Your reply: </span>
+      <span className="ch-sr-only">You: </span>
       {REPLY_STATE[mine]}
     </span>
   );
 }
 
+/**
+ * The reply tally glides to new counts (motion audit 2026-12-03, lane 4): the segments take their new widths in layout at
+ * once, then each is drawn from where it stood (translateX and scaleX from the left edge; plain colour, so nothing
+ * stretches) to its place, over the base beat on the iOS curve. A segment that appears grows from nothing at its place.
+ * Only on a real change after mount (useChangedValue); Reduce Motion and Animations off show the new tally at once.
+ */
+function useMeterGlide(track: RefObject<HTMLSpanElement | null>, key: string) {
+  const { seq } = useChangedValue(key);
+  const reduced = useChReducedMotion();
+  const last = useRef(new Map<string, { x: number; w: number }>());
+  useLayoutEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const before = last.current;
+    const now = new Map<string, { x: number; w: number }>();
+    for (const seg of el.querySelectorAll<HTMLElement>('[data-k]')) now.set(seg.dataset.k!, { x: seg.offsetLeft, w: seg.offsetWidth });
+    last.current = now;
+    if (seq === 0 || reduced || chMotionModeNow() !== 'full') return;
+    for (const seg of el.querySelectorAll<HTMLElement>('[data-k]')) {
+      const to = now.get(seg.dataset.k!)!;
+      const from = before.get(seg.dataset.k!) ?? { x: to.x, w: 0 };
+      if (!to.w || typeof seg.animate !== 'function' || (from.x === to.x && from.w === to.w)) continue;
+      seg.animate([{ transform: `translateX(${from.x - to.x}px) scaleX(${from.w / to.w})` }, { transform: 'none' }], { duration: CH_DUR_MS.base, easing: CH_EASE_IOS_CSS });
+    }
+  }, [seq, key, reduced, track]);
+}
+
+/**
+ * The coach's figure for an event (owner, 2026-12-03: accept, not RSVP): "N not accepted" in the warning ink while any
+ * invitee hasn't, else how many accepted. The meter is accepted against not accepted; an older Maybe or Can't make it is
+ * one plain grey segment between, never a breakdown.
+ */
 function ReplyMeter({ c }: { c: { going: number; maybe: number; no: number; none: number } }) {
   const all = c.going + c.maybe + c.no + c.none;
-  const said = all - c.none;
+  const before = c.maybe + c.no;
+  const track = useRef<HTMLSpanElement>(null);
+  useMeterGlide(track, `${c.going}|${before}|${c.none}`);
   return (
     <span className="ch-hw-meter" title={repliesLine(c, false)}>
       {all > 0 && (
-        <span className="ch-hw-meter__t" aria-hidden="true">
-          {(['going', 'maybe', 'no'] as const).map((k) => (c[k] ? <i key={k} className={`is-${k}`} style={{ flex: c[k] }} /> : null))}
-          {c.none > 0 && <i className="is-none" style={{ flex: c.none }} />}
+        <span ref={track} className="ch-hw-meter__t" aria-hidden="true">
+          {c.going > 0 && <i data-k="going" className="is-going" style={{ flex: c.going }} />}
+          {before > 0 && <i data-k="before" className="is-no" style={{ flex: before }} />}
+          {c.none > 0 && <i data-k="none" className="is-none" style={{ flex: c.none }} />}
         </span>
       )}
       <span className={'ch-hw-meter__k ch-num' + (c.none > 0 ? ' is-warn' : '')}>
-        {all === 0 ? 'No one invited' : c.none === 0 ? `All ${all} replied` : `${said} of ${all} replied`}
+        {all === 0 ? 'No one invited' : c.none > 0 ? `${c.none} not accepted` : c.going === all ? `All ${all} accepted` : `${c.going} of ${all} accepted`}
         <span className="ch-sr-only">: {repliesLine(c, false)}</span>
       </span>
     </span>
@@ -442,7 +481,7 @@ function ReplyMeter({ c }: { c: { going: number; maybe: number; no: number; none
  */
 const COLUMNS: Array<[Exclude<LedgerKey, 'owed'>, string]> = [
   ['name', 'Player'],
-  ['replies', 'Replies'],
+  ['replies', 'To accept'],
   ['posts', 'Posts'],
   ['tasks', 'Tasks'],
   ['late', 'Late'],
@@ -467,7 +506,7 @@ function Figure({ n, warn = false }: { n: number | null; warn?: boolean }) {
 
 function Owed({ row, onOpen }: { row: ChHubLedgerRow; onOpen: (tab: ChHubTab) => void }) {
   const groups: Array<[string, Array<{ id: string; title: string; late?: boolean }> | null, ChHubTab | null]> = [
-    ['Replies owed', row.replies, null],
+    ['To accept', row.replies, null],
     ['To acknowledge', row.posts, 'ann'],
     ['Open tasks', row.tasks, 'tasks'],
   ];
@@ -545,7 +584,7 @@ export function WaitingOn({ rows, pulse, playersError, onOpen }: {
         <ul className="ch-hw-ledm">
           {sorted.map((r) => {
             const parts = [
-              r.replies?.length ? plural(r.replies.length, 'reply', 'replies') : null,
+              r.replies?.length ? `${r.replies.length} to accept` : null,
               r.posts?.length ? plural(r.posts.length, 'post') : null,
               r.tasks?.length ? plural(r.tasks.length, 'task') : null,
             ].filter(Boolean);
@@ -573,7 +612,7 @@ export function WaitingOn({ rows, pulse, playersError, onOpen }: {
       ) : (
         <table className="ch-hw-led">
           <caption className="ch-sr-only">
-            What each player owes: replies due, posts to acknowledge, open tasks, late tasks and rounds in 30 days. {sort.key === 'owed' ? 'Most owed first.' : `Sorted by ${sort.key}.`} Choose a heading to sort, a name to see the items.
+            What each player owes: events to accept, posts to acknowledge, open tasks, late tasks and rounds in 30 days. {sort.key === 'owed' ? 'Most owed first.' : `Sorted by ${sort.key}.`} Choose a heading to sort, a name to see the items.
           </caption>
           <thead>
             <tr>
@@ -865,7 +904,7 @@ export function QueueTile({ items, left, failed, covered, replies, isPending, on
       {failed.replies && <RefreshNotice code="CH-10201" title="Your events didn’t load." body={FAILURE_COPY.page} covered={covered} />}
       {failed.tasks && <RefreshNotice code="CH-10203" title="Your tasks didn’t load." body={FAILURE_COPY.page} covered={covered} />}
       {!items.length && !down ? (
-        <EmptyState compact code="CH-10303" title="Nothing is asked of you" body="Replies, posts to acknowledge and tasks from your coaches land here." />
+        <EmptyState compact code="CH-10303" title="Nothing is asked of you" body="Events to accept, posts to acknowledge and tasks from your coaches land here." />
       ) : items.length > 0 && (
         <ol className="ch-hw-q">
           {(all ? items : items.slice(0, QUEUE_SHOWN)).map((q) => {
@@ -875,7 +914,7 @@ export function QueueTile({ items, left, failed, covered, replies, isPending, on
                 <li key={q.key} className={mine !== 'pending' ? 'is-done' : undefined}>
                   <span className="ch-hw-q__b">
                     <span className="ch-hw-q__k ch-num">
-                      Reply · {q.r.weekday} {q.r.day}
+                      Accept · {q.r.weekday} {q.r.day}
                     </span>
                     <b>
                       {q.r.title}

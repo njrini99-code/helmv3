@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, Clock, MessageSquare, Navigation } from 'lucide-react';
+import { CalendarDays, CalendarPlus, Clock, MessageSquare, Navigation } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Icon } from '../../ui/Icon';
 import { useChClock } from '../../lib/use-clock';
@@ -13,6 +13,7 @@ import { dayNum, dowOf, fmtHour, monthName, rangeLabel, TYPE_LABEL, type ChCalEv
 import { TYPE_ICON } from './type-icon';
 import { EventLiveRow } from './live-events';
 import { useRowMark } from './change-note';
+import { eventIcsHref, offersAddToCalendar, openInCalendar, useLiveFeed } from './add-to-calendar';
 
 /**
  * P006-C3: an event peeks where it is listed: a hold on the phone's agenda row, a rest of the pointer on a week block.
@@ -21,20 +22,42 @@ import { useRowMark } from './change-note';
  */
 const OFF_SITE = new Set(['qualifier', 'tournament', 'travel']);
 
-export function eventPeekActions(e: ChCalEvent, coach: boolean, people: Map<string, ChCalPerson>, onOpen: () => void, onAdjust?: () => void): PeekAction[] {
-  // An event that doesn't ask for replies has no one to nudge (owner, 2026-10-08).
-  const waiting = coach && e.rsvpRequired ? e.people.filter((p) => (e.rsvp[p] ?? 'pending') === 'pending') : [];
+/**
+ * The players a coach can nudge on an event: those still to reply on an event that asks for replies (one that doesn't has
+ * no one to nudge, owner 2026-10-08), and only those still on the team: a player who has left reads "Former member" and
+ * isn't nudged (CAL-7).
+ */
+export function nudgeTargets(e: Pick<ChCalEvent, 'rsvpRequired' | 'people' | 'rsvp'>, people: Map<string, ChCalPerson>): string[] {
+  return e.rsvpRequired ? e.people.filter((p) => (e.rsvp[p] ?? 'pending') === 'pending' && people.has(p)) : [];
+}
+
+/**
+ * Nudge: a message to the players still to reply (Messages, prefilled; the coach presses Send, so nothing is sent from
+ * the Calendar). One source for the peek's action and the Responses panel's (CAL-7). Null with no one to nudge, or where
+ * Messages isn't built for the coach.
+ */
+export function nudgeLink(e: ChCalEvent, waiting: string[], people: Map<string, ChCalPerson>): { href: string; label: string } | null {
+  if (!waiting.length) return null;
   // The nudge is a message to the players, so its time is written in the app's own voice (12 hours), not this device's clock.
   const when = e.allDay ? `${dowOf(e.date)} ${dayNum(e.date)} ${monthName(e.date)}` : `${dowOf(e.date)} ${dayNum(e.date)} ${monthName(e.date)} at ${fmtHour(e.start!)}`;
-  const href = waiting.length ? messagesPrefillHref({ players: waiting, draft: `Can you let me know if you’re coming to ${e.title} (${when})? You can reply on the event in Calendar.`, title: e.title }) : null;
+  const href = messagesPrefillHref({ players: waiting, draft: `Can you accept ${e.title} (${when})? It’s on the event in Calendar.`, title: e.title });
   const nudge = href ? rebuiltHref(href) : null;
+  if (!nudge) return null;
   const first = waiting.length === 1 ? (people.get(waiting[0]!)?.name.split(' ')[0] ?? 'them') : null;
+  return { href: nudge, label: first ? `Nudge ${first}` : `Nudge ${waiting.length}` };
+}
+
+/** `addToCalendar`: offer NA-6's Add to Calendar (offersAddToCalendar decides; it needs the person's live-feed reading). */
+export function eventPeekActions(e: ChCalEvent, coach: boolean, people: Map<string, ChCalPerson>, onOpen: () => void, onAdjust?: () => void, addToCalendar = false): PeekAction[] {
+  const nudge = coach ? nudgeLink(e, nudgeTargets(e, people), people) : null;
   return [
     { label: 'Open', icon: CalendarDays, onSelect: onOpen },
     // P-4 4.7.6: resize and fine moves on touch, where grips are no finger targets.
     ...(onAdjust && draggable(e, coach) === 'timed' && !e.span ? [{ label: 'Adjust time', icon: Clock, onSelect: onAdjust }] : []),
-    ...(nudge ? [{ label: first ? `Nudge ${first}` : `Nudge ${waiting.length}`, icon: MessageSquare, href: nudge }] : []),
+    ...(nudge ? [{ label: nudge.label, icon: MessageSquare, href: nudge.href }] : []),
     ...(e.location && OFF_SITE.has(e.type) ? [{ label: 'Directions', icon: Navigation, href: `https://maps.apple.com/?q=${encodeURIComponent(e.location)}` }] : []),
+    // NA-6: iOS's own event preview, with Add (a full navigation to the event's calendar file, not a page).
+    ...(addToCalendar ? [{ label: 'Add to Calendar', icon: CalendarPlus, onSelect: () => openInCalendar(eventIcsHref(e.id)) }] : []),
   ];
 }
 
@@ -71,9 +94,9 @@ export function EventPeekCard({ e, coach, people }: { e: ChCalEvent; coach: bool
       )}
       {coach && e.people.length > 0 && e.rsvpRequired && (
         <span className="ch-evpeek__r ch-num">
-          <b>{counts.accepted}</b> of {e.people.length} going
-          {counts.declined ? ` · ${counts.declined} can’t` : ''}
-          {waiting.length ? ` · no reply: ${waiting.slice(0, 3).join(', ')}${waiting.length > 3 ? ` and ${waiting.length - 3} more` : ''}` : ''}
+          {/* Owner, 2026-12-03: accepted or not, no going / maybe / can't breakdown. */}
+          <b>{counts.accepted}</b> of {e.people.length} accepted
+          {waiting.length ? ` · not accepted: ${waiting.slice(0, 3).join(', ')}${waiting.length > 3 ? ` and ${waiting.length - 3} more` : ''}` : ''}
         </span>
       )}
     </div>
@@ -102,9 +125,10 @@ export function EventPeek({
   disabled?: boolean;
   children: ReactNode;
 }) {
+  const live = useLiveFeed();
   if (e.type === 'class' || e.type === 'busy') return <>{children}</>;
   return (
-    <PeekTarget label={e.title} disabled={disabled} lift={lift} card={() => <EventPeekCard e={e} coach={coach} people={people} />} actions={eventPeekActions(e, coach, people, onOpen, onAdjust)}>
+    <PeekTarget label={e.title} disabled={disabled} lift={lift} pressIn="lift-only" card={() => <EventPeekCard e={e} coach={coach} people={people} />} actions={eventPeekActions(e, coach, people, onOpen, onAdjust, offersAddToCalendar(e, live))}>
       {children}
     </PeekTarget>
   );

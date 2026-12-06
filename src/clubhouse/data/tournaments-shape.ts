@@ -184,7 +184,8 @@ export function eventShow(
 
 export function roundStatusOf(status: TourDbRoundStatus, official: boolean): ChTourRoundStatus {
   if (status === 'suspended_weather' || status === 'suspended_other') return 'suspended';
-  if (status === 'final') return official ? 'official' : 'final';
+  // A washed-out round ('cancelled', 20261202130000) is closed like a final one; `ChTourRound.cancelled` says why.
+  if (status === 'final' || status === 'cancelled') return official ? 'official' : 'final';
   return status;
 }
 
@@ -298,8 +299,11 @@ export function lineupStateOf(t: TourRow, rounds: readonly TourRawRound[], entri
         : entries.length
           ? 'draft'
           : 'none';
+  // Players see what was published (20261202130000's snapshot): a save after it (every save rewrites the entries) waits
+  // for the next publish.
+  const unpublished = !!published && !t.lineup_locked_at && entries.some((e) => e.created_at != null && Date.parse(e.created_at) > Date.parse(published));
   // Who saw the reveal is held file 4's receipts table: unknown until then, never zero.
-  return { status, locksAt, publishAt: published && !shown ? published : null, publishedAt: published && shown ? published : null, seen: null, set, of: individual ? set : format.players };
+  return { status, locksAt, publishAt: published && !shown ? published : null, publishedAt: published && shown ? published : null, seen: null, set, of: individual ? set : format.players, ...(unpublished ? { unpublished } : {}) };
 }
 
 /**
@@ -338,6 +342,7 @@ export function shapeEvent(raw: TourRawEvent, now: string, today: string = now.s
     status: roundStatusOf(r.status, official),
     par: parOf(r, format.holes),
     thirtySix: rounds.filter((x) => x.date === r.date).length > 1,
+    ...(r.status === 'cancelled' ? { cancelled: 'washed_out' as const } : r.cancelled ? { cancelled: 'calendar' as const } : {}),
   }));
 
   const entries: ChTourEntry[] = [...raw.entries]
@@ -362,7 +367,8 @@ export function shapeEvent(raw: TourRawEvent, now: string, today: string = now.s
         return { playerId: f.playerId, role: f.role, slot: f.slot, total, status: row?.status ?? 'ok' };
       });
     const started = r.status !== 'upcoming' || scores.some((s) => s.total != null);
-    const result = started ? teamRound(scores, format, view.par) : null;
+    // A cancelled round (washed out, or cancelled on the calendar) doesn't count: its scores stay as a record (T6).
+    const result = started && !r.cancelled && r.status !== 'cancelled' ? teamRound(scores, format, view.par) : null;
     if (result) {
       engineRounds.push(result);
       teamRounds.push(teamRoundView(result, r.round_number, r.round_event_id, view.par * format.counting));
@@ -398,7 +404,7 @@ export function shapeEvent(raw: TourRawEvent, now: string, today: string = now.s
   const result: TeamEventResult | null = ev && ev.kind !== 'none' ? { kind: ev.kind, total: ev.total, toPar: ev.toPar, rounds: teamRounds, droppedTotal: ev.droppedTotal } : null;
 
   // A round cancelled on the calendar will never be final: the event completes on the rounds that are played.
-  const played = rounds.filter((r) => !r.cancelled);
+  const played = rounds.filter((r) => !r.cancelled && r.status !== 'cancelled');
   const cancelled = rounds.length > 0 && played.length === 0;
   const allFinal = played.length > 0 && played.every((r) => r.status === 'final');
   const anyStarted = played.some((r) => r.status !== 'upcoming');
@@ -406,7 +412,7 @@ export function shapeEvent(raw: TourRawEvent, now: string, today: string = now.s
   const suspended = rounds.some((r) => r.status === 'suspended_weather' || r.status === 'suspended_other');
   const trust: ChTourTrust = official ? 'official' : allFinal ? 'final' : suspended ? 'suspended' : anyStarted ? 'live' : 'upcoming';
   const mood: ChTourMood = status === 'upcoming' ? 'prep' : status === 'live' ? 'live' : 'result';
-  const shown = eventShow(rounds.map((r) => ({ number: r.round_number, status: r.status, date: r.date, cancelled: r.cancelled })), today);
+  const shown = eventShow(rounds.map((r) => ({ number: r.round_number, status: r.status, date: r.date, cancelled: r.cancelled || r.status === 'cancelled' })), today);
 
   const field = shapeField(raw, teamRounds, format, viewRounds);
   const us = field?.teams.find((x) => x.us) ?? null;
@@ -451,9 +457,13 @@ export function shapeEvent(raw: TourRawEvent, now: string, today: string = now.s
 
 /** The field table: our row from our own team rounds, every other team from the totals the coach entered (D-83). */
 export function shapeField(raw: TourRawEvent, teamRounds: readonly ChTourTeamRound[], format: TourFormat, rounds: readonly ChTourRound[]): ChTourField | null {
-  if (!raw.fieldTeams.length) return null;
+  // Our own row alone (every event has one since 20261202130000) is no field: no "1st of 1".
+  if (!raw.fieldTeams.some((ft) => !ft.is_us)) return null;
   const n = rounds.length;
-  const teamPar = rounds.reduce((sum, r) => sum + r.par, 0) * format.counting;
+  // A cancelled round counts for nobody: not in any team's total (an opponent's entered score stays in its column as a
+  // record) and not in the par the totals are read against.
+  const counts = (i: number) => !rounds[i]?.cancelled;
+  const teamPar = rounds.reduce((sum, r) => sum + (r.cancelled ? 0 : r.par), 0) * format.counting;
   const scores = (id: string) => raw.fieldScores.filter((s) => s.field_team_id === id);
   const rows = raw.fieldTeams.map((ft) => {
     const own = scores(ft.id);
@@ -461,8 +471,9 @@ export function shapeField(raw: TourRawEvent, teamRounds: readonly ChTourTeamRou
       if (ft.is_us) return teamRounds.find((tr) => tr.roundNumber === i + 1)?.total ?? null;
       return own.find((s) => s.round_number === i + 1)?.total ?? null;
     });
-    const complete = byRound.length > 0 && byRound.every((v) => v != null);
-    const total = complete ? byRound.reduce<number>((a, b) => a + (b ?? 0), 0) : ft.is_us ? null : ft.final_total;
+    // A cancelled round counts for nobody, so it never holds a total open and never adds to one.
+    const complete = byRound.some((v, i) => v != null && counts(i)) && byRound.every((v, i) => v != null || !counts(i));
+    const total = complete ? byRound.reduce<number>((a, b, i) => a + (counts(i) ? (b ?? 0) : 0), 0) : ft.is_us ? null : ft.final_total;
     const enteredAt = own.map((s) => s.entered_at).sort().at(-1) ?? null;
     const thru = own.find((s) => s.round_number === n)?.thru ?? null;
     return { ft, byRound, total, enteredAt, thru };
@@ -488,6 +499,7 @@ export function shapeField(raw: TourRawEvent, teamRounds: readonly ChTourTeamRou
       toPar: r.total != null ? r.total - teamPar : null,
       place,
       placeN,
+      hostPlace: r.ft.final_place != null ? { n: r.ft.final_place, tied: r.ft.final_place_tied } : null,
       thru: r.thru,
       enteredAt: r.enteredAt,
       source: r.ft.is_us ? 'card' : 'coach',

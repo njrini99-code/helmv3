@@ -478,9 +478,24 @@ GRANT ALL ON TABLE "public"."golf_qualifier_entries" TO "authenticated";
 
 GRANT ALL ON TABLE "public"."golf_qualifier_entries" TO "service_role";
 
+REVOKE ALL ON TABLE "public"."golf_qualifier_entry_reasons" FROM "anon", "authenticated";
+
+GRANT SELECT ON TABLE "public"."golf_qualifier_entry_reasons" TO "authenticated";
+
+GRANT ALL ON TABLE "public"."golf_qualifier_entry_reasons" TO "service_role";
+
 GRANT ALL ON TABLE "public"."golf_qualifier_round_courses" TO "authenticated";
 
 GRANT ALL ON TABLE "public"."golf_qualifier_round_courses" TO "service_role";
+
+REVOKE ALL ON TABLE "public"."golf_qualifier_score_corrections" FROM "anon", "authenticated";
+
+GRANT SELECT ON TABLE "public"."golf_qualifier_score_corrections" TO "authenticated";
+
+-- id and corrected_at are the server's: a writer can't pick which wins.
+GRANT INSERT ("qualifier_id", "team_id", "player_id", "round_number", "previous_total", "total_score", "score_to_par", "note", "corrected_by") ON TABLE "public"."golf_qualifier_score_corrections" TO "authenticated";
+
+GRANT ALL ON TABLE "public"."golf_qualifier_score_corrections" TO "service_role";
 
 GRANT INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, TRUNCATE ON TABLE "public"."golf_qualifier_selections" TO "authenticated";
 
@@ -786,3 +801,14 @@ GRANT ALL ON TABLE "public"."golf_conversation_pins" TO "service_role";
 -- Ask level comparison (HELD 20261108100000): the division cohort
 GRANT SELECT ON TABLE "public"."golf_division_cohort" TO "authenticated";
 GRANT ALL ON TABLE "public"."golf_division_cohort" TO "service_role";
+
+REVOKE ALL ON TABLE "public"."golf_tournament_score_notes" FROM "anon";
+GRANT ALL ON TABLE "public"."golf_tournament_score_notes" TO "authenticated";
+GRANT ALL ON TABLE "public"."golf_tournament_score_notes" TO "service_role";
+REVOKE ALL ON TABLE "public"."golf_practice_plan_line_done" FROM "anon", "authenticated";
+GRANT SELECT ON TABLE "public"."golf_practice_plan_line_done" TO "authenticated";
+GRANT ALL ON TABLE "public"."golf_practice_plan_line_done" TO "service_role";
+
+REVOKE ALL ON TABLE "public"."golf_practice_drill_results" FROM "anon", "authenticated";
+GRANT SELECT,DELETE ON TABLE "public"."golf_practice_drill_results" TO "authenticated";
+GRANT ALL ON TABLE "public"."golf_practice_drill_results" TO "service_role";

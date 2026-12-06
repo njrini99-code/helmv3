@@ -1,0 +1,293 @@
+'use client';
+
+import { SlidersHorizontal } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { ChQCandidate } from '../../data/qualifiers';
+import { formatToPar, MINUS } from '../../lib/format';
+import type { ChQRoundPar } from './model';
+import { Button } from '../../ui/Button';
+import { Field } from '../../ui/Field';
+import { Modal } from '../../ui/Modal';
+import { Segmented } from '../../ui/Segmented';
+import { Select } from '../../ui/Select';
+import { useToast } from '../../ui/Toast';
+import { normalise, useAction } from '../../lib/use-action';
+import type { ChQSelectionWrites } from './writes';
+import { Input, Textarea } from '../../ui/Input';
+
+type Mode = 'correct' | 'withdrawn' | 'disqualified' | 'entered';
+
+/** The digit pad has no minus key: the ± key flips the sign of what is typed. */
+export function flipToParSign(value: string): string {
+  return value.startsWith('-') ? value.slice(1) : `-${value}`;
+}
+
+/** What the to par field holds: digits and one leading minus (a typed true minus or hyphen), nothing else. */
+export function signedDigits(value: string): string {
+  const t = value.replace(/[\u2212\u2013\u2014]/g, '-').replace(/[^0-9-]/g, '');
+  const negative = t.startsWith('-');
+  const digits = t.replace(/-/g, '');
+  return negative ? `-${digits}` : digits;
+}
+
+/**
+ * Adjust a player (qualifiers audit 2026-12-02): correct or enter one of their qualifier rounds with a note (Q1), mark
+ * them withdrawn or disqualified with a reason (Q10), or put them back in the field. Coach only; the squad must not be
+ * confirmed (the server refuses otherwise). One sheet, one primary action.
+ *
+ * KB-1 (owner pick, 3 Dec 2026): the to par works itself out from the strokes and the round's par (`pars`, the page's
+ * `roundPars`: the tee's, else the par every card in the round agrees on), shown in the read-only well with where the par
+ * comes from and a Change to type it by hand. With the par unknown it is typed, with a ± key, since the digit pad has
+ * no minus: never guessed.
+ */
+export function AdjustSheet({
+  open,
+  qualifierId,
+  numRounds,
+  candidates,
+  pars,
+  initial,
+  writes,
+  onClose,
+  onDone,
+}: {
+  open: boolean;
+  qualifierId: string;
+  numRounds: number;
+  candidates: ChQCandidate[];
+  /** Each round's par and its source (KB-1). Left out, or a round's par null, the to par is typed by hand. */
+  pars?: ChQRoundPar[];
+  initial: string | null;
+  writes: Pick<ChQSelectionWrites, 'correct' | 'setEntryStatus'>;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const toast = useToast();
+  const [playerId, setPlayerId] = useState<string>(initial ?? candidates[0]?.playerId ?? '');
+  const who = candidates.find((c) => c.playerId === playerId) ?? null;
+  const [mode, setMode] = useState<Mode>('correct');
+  const [round, setRound] = useState('1');
+  const [total, setTotal] = useState('');
+  const [toPar, setToPar] = useState('');
+  // KB-1: the coach chose to type the to par although the round's par is known.
+  const [manual, setManual] = useState(false);
+  const [note, setNote] = useState('');
+  const [tried, setTried] = useState(false);
+  const pair = useRef<HTMLDivElement>(null);
+  const howId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    setPlayerId(initial ?? candidates[0]?.playerId ?? '');
+    setTried(false);
+    setNote('');
+    // Opens on what fits: a player out of the field is offered "back in the field".
+  }, [open, initial, candidates]);
+  useEffect(() => {
+    setMode(who?.out === 'withdrawn' || who?.out === 'disqualified' ? 'entered' : 'correct');
+  }, [who?.playerId, who?.out]);
+  useEffect(() => {
+    // The strokes start from what the board has for that round (a correction included).
+    const had = who?.slots?.[Number(round) - 1];
+    setTotal(had != null ? String(had) : '');
+    setToPar('');
+    setManual(false);
+  }, [who?.playerId, round, who?.slots]);
+
+  const known = pars?.find((p) => p.number === Number(round)) ?? null;
+  const roundPar = known?.par ?? null;
+  const derived = roundPar != null && !manual;
+  const strokes = Number(total);
+  const strokesOk = total !== '' && Number.isInteger(strokes) && strokes >= 18 && strokes <= 200;
+  const typed = toPar.trim() === '' || toPar === '-' ? Number.NaN : Number(toPar);
+  // The worked-out to par: null while the strokes aren't a round's, or when the to par is typed.
+  const worked = roundPar != null && !manual && strokesOk ? strokes - roundPar : null;
+  const par = derived ? (worked ?? Number.NaN) : typed;
+  const parOk = Number.isInteger(par) && par >= -40 && par <= 130;
+  const why = note.trim();
+  const errors = {
+    total:
+      mode !== 'correct'
+        ? null
+        : !strokesOk
+          ? 'Strokes, a whole number'
+          : derived && !parOk
+            ? `That’s ${formatToPar(par)} to par. Check the strokes.`
+            : null,
+    toPar: mode === 'correct' && !derived && !parOk ? `To par, a whole number such as 4 or ${MINUS}2` : null,
+    note: mode !== 'entered' && (why.length === 0 || why.length > (mode === 'correct' ? 500 : 300)) ? (mode === 'correct' ? 'Say why the score changed' : 'Give a reason') : null,
+  };
+  const valid = !!who && !errors.total && !errors.toPar && !errors.note;
+
+  const save = useAction(
+    'qualifiers.adjustPlayer',
+    async () => {
+      if (!who) return { success: false };
+      const res =
+        mode === 'correct'
+          ? await writes.correct!(qualifierId, { playerId: who.playerId, round: Number(round), total: strokes, toPar: par, note: why })
+          : await writes.setEntryStatus!(qualifierId, who.playerId, mode, mode === 'entered' ? null : why);
+      const landed = normalise(res);
+      if (landed.success) {
+        if ((landed.data as { notified?: boolean } | undefined)?.notified === false) {
+          toast({ title: `${who.name} wasn’t told`, tone: 'error', body: 'The score is corrected. Let them know yourself.', code: 'CH-09014' });
+        }
+        onDone();
+      }
+      return res;
+    },
+    () => ({
+      done: mode === 'correct' ? `Round ${round} corrected for ${who?.name ?? 'the player'}` : mode === 'entered' ? `${who?.name ?? 'The player'} is back in the field` : `${who?.name ?? 'The player'} marked ${mode === 'withdrawn' ? 'withdrew' : 'disqualified'}`,
+      failed: 'Couldn’t save the change',
+      hint: 'Nothing changed. Try again.',
+      code: 'CH-09013',
+    }),
+  );
+
+  const options: Array<{ value: Mode; label: string }> = who?.out === 'withdrawn' || who?.out === 'disqualified'
+    ? [
+        { value: 'entered', label: 'Back in the field' },
+        { value: 'correct', label: 'Correct a score' },
+      ]
+    : [
+        { value: 'correct', label: 'Correct a score' },
+        { value: 'withdrawn', label: 'Withdrew' },
+        { value: 'disqualified', label: 'Disqualified' },
+      ];
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      width={480}
+      icon={SlidersHorizontal}
+      title="Adjust a player"
+      description="A correction changes this qualifier’s board only; the round as played stays in the player’s history. The player is told."
+      footer={
+        <>
+          <Button data-ctl="CTL-P009-067" variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button data-ctl="CTL-P009-068"
+            variant="primary"
+            feel={null}
+            busy={save.pending}
+            onClick={() => {
+              setTried(true);
+              if (valid) void save.run();
+            }}
+          >
+            {save.pending ? 'Saving…' : mode === 'correct' ? 'Save correction' : mode === 'entered' ? 'Put back in the field' : 'Save'}
+          </Button>
+        </>
+      }
+    >
+      <div className="ch-qfs-adjust">
+        <Field label="Player">
+          {(c) => (
+            <Select
+              id={c.id}
+              value={playerId}
+              options={candidates.map((x) => ({ value: x.playerId, label: x.name }))}
+              onChange={(v) => setPlayerId(v)}
+            />
+          )}
+        </Field>
+        {options.length > 1 && <Segmented label="What changed" value={mode} options={options} onChange={setMode} block />}
+        {mode === 'correct' && (
+          <>
+            <Field label="Round">
+              {(c) => (
+                <Select
+                  id={c.id}
+                  value={round}
+                  options={Array.from({ length: Math.max(1, numRounds) }, (_, i) => ({ value: String(i + 1), label: `Round ${i + 1}` }))}
+                  onChange={(v) => setRound(v)}
+                />
+              )}
+            </Field>
+            <div className="ch-qfs-adjust__pair" ref={pair}>
+              <Field label="Strokes" error={tried ? errors.total : null}>
+                {(c) => <Input kind="numeric" {...c} className="ch-input ch-num" value={total} onChange={(e) => setTotal(e.target.value.trim())} />}
+              </Field>
+              <Field label="To par" error={tried ? errors.toPar : null}>
+                {(c) =>
+                  derived ? (
+                    <span className="ch-qfs-adjust__auto">
+                      <Input
+                        kind="numeric"
+                        {...c}
+                        aria-describedby={[c['aria-describedby'], howId].filter(Boolean).join(' ')}
+                        readOnly
+                        className="ch-input ch-num"
+                        value={worked != null ? formatToPar(worked) : ''}
+                        placeholder={'\u2014'}
+                      />
+                      <span className="ch-qfs-adjust__side ch-num" aria-hidden="true">
+                        par {roundPar}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="ch-qfs-adjust__signed">
+                      <Button data-ctl="CTL-P009-073" variant="secondary" aria={{ label: 'Below par', pressed: toPar.startsWith('-') }} onClick={() => setToPar(flipToParSign(toPar))}>
+                        {'\u00b1'}
+                      </Button>
+                      <Input
+                        kind="numeric"
+                        {...c}
+                        aria-describedby={[c['aria-describedby'], howId].filter(Boolean).join(' ')}
+                        pattern="-?[0-9]*"
+                        className="ch-input ch-num"
+                        placeholder={`e.g. 4 or ${MINUS}2`}
+                        value={toPar.replace('-', MINUS)}
+                        onChange={(e) => setToPar(signedDigits(e.target.value))}
+                      />
+                    </span>
+                  )
+                }
+              </Field>
+            </div>
+            <div id={howId} className="ch-field__help ch-qfs-adjust__how">
+              <span>{howWords(Number(round), known, derived)}</span>
+              {roundPar != null && (
+                <Button data-ctl="CTL-P009-074"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    if (derived) {
+                      // Typing it by hand starts from the worked-out number, and the field is ready for the keys.
+                      setToPar(worked != null ? String(worked) : '');
+                      setManual(true);
+                      requestAnimationFrame(() => pair.current?.querySelector<HTMLInputElement>('.ch-qfs-adjust__signed input')?.focus());
+                    } else {
+                      setManual(false);
+                      setToPar('');
+                    }
+                  }}
+                >
+                  {derived ? 'Change' : `Work it out from par ${roundPar}`}
+                </Button>
+              )}
+            </div>
+          </>
+        )}
+        {mode !== 'entered' && (
+          <Field label={mode === 'correct' ? 'Note' : 'Reason'} error={tried ? errors.note : null} count={note.length} max={mode === 'correct' ? 500 : 300}>
+            {(c) => <Textarea kind="notes" {...c} className="ch-input" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />}
+          </Field>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+/** Where the to par comes from, said under the pair (KB-1). */
+function howWords(round: number, known: ChQRoundPar | null, derived: boolean): string {
+  if (known?.par == null) return `Round ${round}’s par isn’t known, so type the to par. \u00b1 makes it below par.`;
+  if (!derived) return `Typed by hand. Round ${round}’s par is ${known.par}.`;
+  if (known.from === 'tee') {
+    const where = [known.course, known.teeName ? `${known.teeName} tees` : null].filter(Boolean).join(', ');
+    return `Worked out from round ${round}’s par, ${known.par}${where ? ` (${where})` : ''}.`;
+  }
+  return `Worked out from round ${round}’s par, ${known.par}, which every card in that round agrees on.`;
+}

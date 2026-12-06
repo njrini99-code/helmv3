@@ -336,6 +336,50 @@
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
   {
+    "id": 10618,
+    "page": "P001",
+    "category": 6,
+    "item": 18,
+    "name": "REPORT_A_PROBLEM_DIDNT_SEND_SENTRY_REFUSED",
+    "chCode": "CH-1005",
+    "meaning": "Report a problem (CH-1912) didn't send: neither Sentry nor the owners' email took it (refused, not answered in 12 seconds, or not set up), or the device is offline",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
+    "id": 10619,
+    "page": "P001",
+    "category": 6,
+    "item": 19,
+    "name": "SEND_A_SUGGESTION_DIDNT_SEND_THE_SERVER",
+    "chCode": "CH-1006",
+    "meaning": "Send a suggestion (CH-1913) didn't send: the server refused it (signed out, empty, too long), the ops mail isn't configured or Resend refused it, the request failed, the person sent five in the last hour, or the device is offline",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
+    "id": 10620,
+    "page": "P001",
+    "category": 6,
+    "item": 20,
+    "name": "SOMETHING_ON_THE_PAGE_FAILS_AND_NOTHING",
+    "chCode": "CH-1955",
+    "meaning": "Something on the page fails and nothing catches it (an error in a tap handler, a timer or a promise), while the page stays on screen",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
+    "id": 10621,
+    "page": "P001",
+    "category": 6,
+    "item": 21,
+    "name": "A_PLAYERS_BADGE_COUNT_DOESNT_READ",
+    "chCode": "CH-1212",
+    "meaning": "A badge count doesn't read (a player's announcements, tasks, travel, messages or calendar notifications; a coach's calendar notifications)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
     "id": 10690,
     "page": "P001",
     "category": 6,
@@ -410,6 +454,28 @@
     "chCode": "CH-1910",
     "meaning": "Two notices about the same thing in a row (Conversation muted, then Notifications back on)",
     "status": "reserved",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
+    "id": 10707,
+    "page": "P001",
+    "category": 7,
+    "item": 7,
+    "name": "SOMEONE_PICKS_REPORT_A_PROBLEM_THE_DESKS",
+    "chCode": "CH-1912",
+    "meaning": "Someone picks Report a problem: the desk's account menu (beside Help), the phone's account sheet (under Help) or the command palette (an action, found by \"report\", \"bug\", \"wrong\", \"broken\")",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/shell.md"
+  },
+  {
+    "id": 10708,
+    "page": "P001",
+    "category": 7,
+    "item": 8,
+    "name": "SOMEONE_PICKS_SEND_A_SUGGESTION_THE_DESKS",
+    "chCode": "CH-1913",
+    "meaning": "Someone picks Send a suggestion: the desk's account menu (under Report a problem), the phone's account sheet (under Report a problem) or the command palette (an action, found by \"suggest\", \"idea\", \"feedback\", \"feature\")",
+    "status": "implemented",
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
   {
@@ -895,7 +961,7 @@
     "item": 2,
     "name": "THE_PHONE_MORE_SHEET_IS_MODAL_FOCUS",
     "chCode": "CH-1802",
-    "meaning": "The phone account sheet (the section strip's last pill; once the More sheet) is modal: focus moves in without scrolling, Tab stays inside, Esc closes it and focus returns to the section title without scrolling. It holds who you are, the coach's team switch, Help and Sign out. The underlying page stays stationary until the full exit completes",
+    "meaning": "The phone account sheet (the section strip's last pill; once the More sheet) is modal: focus moves in without scrolling, Tab stays inside, Esc closes it and focus returns to the section title without scrolling. It holds who you are, the coach's team switch, Help, Report a problem (CH-1912), Send a suggestion (CH-1913) and Sign out. The underlying page stays stationary until the full exit completes",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/shell.md"
   },
@@ -1369,7 +1435,7 @@
     "category": 1,
     "item": 3,
     "name": "LINKS_OPEN_WHAT_THEY_NAME",
-    "meaning": "Every link out of Home opens the thing it names: Message team the team chat (?conversation=) or Messages when the chat did not load, Up next and a Today row that event in Calendar (?date=&event=), or a trip with no event of its own that trip on Team Hub's Travel (/golf/dashboard/team-hub?tab=travel&trip=), and Up next's \"Nothing else this week\" card the next event or trip it names, a week day Calendar's day view (?view=day&date=), New event, Plan, Add event and the quick event types the editor (?new=1, with &type=), a leaderboard row and a latest round's stats link that player's stats (?player=), My stats the player's own stats, Message coach the coach's thread (?user=), the first run's Invite players Roster with its invite sheet open (/golf/dashboard/roster?invite=1), each part of the coach's \"Waiting on you\" the screen that holds it (join requests Roster, replies that event in Calendar when one event holds them and Calendar when more do, overdue tasks Team Hub's Tasks ?tab=tasks, posts awaiting acknowledgement its Announcements ?tab=ann), a name in the team's four parts that player's Game tab on Stats on the same Last 10 (?player=&tab=game) and Team stats Stats, the coach's Next row Nudge Messages prefilled for who hasn't replied (the phone day card's own link, never sent), and CoachHelm in the player peek and the phone's round sheet that player's deep dive (/golf/dashboard/coachhelm?view=deep-dive&player=); a link to a screen not yet rebuilt for the viewer's role is not drawn.",
+    "meaning": "Every link out of Home opens the thing it names: Message team the team chat (?conversation=) or Messages when the chat did not load, Up next and a Today row that event in Calendar (?date=&event=), or a trip with no event of its own that trip on Team Hub's Travel (/golf/dashboard/team-hub?tab=travel&trip=), and Up next's \"Nothing else this week\" card the next event or trip it names, a week day Calendar's day view (?view=day&date=), New event, Plan, Add event and the quick event types the editor (?new=1, with &type=), a leaderboard row and a latest round's stats link that player's stats (?player=), My stats the player's own stats, Message coach the coach's thread (?user=), the first run's Invite players Roster with its invite sheet open (/golf/dashboard/roster?invite=1), each part of the coach's \"Waiting on you\" the screen that holds it (join requests Roster, events not accepted that event in Calendar when one event holds them and Calendar when more do, the capsule naming that event or how many (HOME-10), overdue tasks Team Hub's Tasks ?tab=tasks, posts awaiting acknowledgement its Announcements ?tab=ann), a name in the team's four parts that player's Game tab on Stats on the same Last 10 (?player=&tab=game) and Team stats Stats, the coach's Next row Nudge and the phone's Up next Nudge (HOME-2) Messages prefilled for who hasn't accepted (never sent), a name in the coach's brief that player's peek (HOME-7) with Message, Player stats and CoachHelm, the coach's Latest rounds \"Team stats\" (HOME-8) Stats, a player's ask on Home (HOME-6) that task on Team Hub's Tasks (?tab=tasks&task=) and \"See all in Team Hub\" Team Hub, and CoachHelm in the player peek and the phone's round sheet that player's deep dive (/golf/dashboard/coachhelm?view=deep-dive&player=); a link to a screen not yet rebuilt for the viewer's role is not drawn.",
     "status": "implemented",
     "where": "src/clubhouse/screens/home/HomeActions.tsx#HomeActions; src/clubhouse/screens/home/HomePhone.tsx#UpNext, Today, WeekStrip, NoEvents, RoundSheet; src/clubhouse/screens/home/Leaderboard.tsx#Row; src/clubhouse/screens/home/LatestRound.tsx#LatestRound; src/clubhouse/screens/home/player-links.ts; src/clubhouse/screens/home/CoachQueue.tsx#queueParts; src/clubhouse/screens/home/TeamLegs.tsx#legPlayerHref; src/clubhouse/screens/home/Week.tsx#nextReplies; src/clubhouse/ui/PlayerPeek.tsx#coachHelmPlayerHref",
     "tests": [
@@ -1385,7 +1451,7 @@
     "category": 1,
     "item": 4,
     "name": "COACH_QUEUE_COUNTS_AS_ITS_SCREEN",
-    "meaning": "Coach Home's \"Waiting on you\" (under the head on desktop, in the phone's hero, and on the first run) counts each part with the read and rule of the screen that holds it, so the two show one number: pending join requests as the sidebar's Roster badge counts them, replies missing on this week's events that still take one as Team Hub's RSVPs count \"no reply\" (rsvpQueue), overdue tasks as Team Hub's Tasks (taskStatus, overdueTaskCount) and posts awaiting an acknowledgement as its Announcements (unackedPostCount). Only parts above zero are drawn, in that order; with nothing waiting the row is not drawn. Each part reads on its own: one that fails is null, logged and left out, never 0 (CH-2220).",
+    "meaning": "Coach Home's \"Waiting on you\" (under the head on desktop, in the phone's hero, and on the first run) counts each part with the read and rule of the screen that holds it, so the two show one number: pending join requests as the sidebar's Roster badge counts them, players who haven't accepted this week's events that still take an answer as Team Hub counts them (rsvpQueue; the words say \"not accepted\", HOME-10), overdue tasks as Team Hub's Tasks (taskStatus, overdueTaskCount) and posts awaiting an acknowledgement as its Announcements (unackedPostCount). Only parts above zero are drawn, in that order; with nothing waiting the row is not drawn. Each part reads on its own: one that fails is null, logged and left out, never 0 (CH-2220).",
     "status": "implemented",
     "where": "src/clubhouse/data/home-queue.ts#loadCoachQueue; src/clubhouse/data/hub.ts#rsvpQueue, overdueTaskCount, unackedPostCount; src/clubhouse/screens/home/CoachQueue.tsx#CoachQueue, queueParts",
     "tests": [
@@ -1439,7 +1505,7 @@
     "category": 3,
     "item": 1,
     "name": "CLOCK_KEEPS_TIME",
-    "meaning": "The phone's Up next line (In 50 min, Happening now) is recomputed from the device clock every minute, so it needs no reload.",
+    "meaning": "The phone's Up next line (In 50 min, Happening now) is recomputed from the device clock every minute, so it needs no reload; when the event in Up next ends, the card moves on to the next timed event today from the page's own list, and with none left the page reads itself again once (HOME-3).",
     "status": "implemented",
     "where": "src/clubhouse/lib/use-now.ts#useNow; src/clubhouse/screens/home/HomePhone.tsx#whenLabel",
     "tests": [
@@ -1519,7 +1585,7 @@
     "item": 7,
     "name": "A_COACH_WITH_NO_ACTIVE_TEAM",
     "chCode": "CH-2307",
-    "meaning": "A coach with no active team",
+    "meaning": "A coach with no active team (a team read that fails is the route's error view with Try again instead, 20802)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -1541,7 +1607,7 @@
     "item": 9,
     "name": "NOTHING_ON_THE_CALENDAR_AHEAD",
     "chCode": "CH-2309",
-    "meaning": "Nothing on the calendar ahead, this week or after it: no event and no trip (phone). A player: \"Your coach’s practices and events will show here with a countdown.\", no quick adds",
+    "meaning": "Nothing on the calendar ahead, this week or after it: no event and no trip, and every read behind that answered (the trips and the events after the week too; else CH-2223) (phone). A player: \"Your coach’s practices and events will show here with a countdown.\", no quick adds",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -1574,7 +1640,7 @@
     "item": 12,
     "name": "A_NEW_PLAYER_NO_ROUNDS_NOTHING_ON",
     "chCode": "CH-2312",
-    "meaning": "A new player: no rounds, every read answered (v2 first-run, D-71)",
+    "meaning": "A new player: no rounds, every read answered (v2 first-run, D-71). \"No rounds\" is the rounds read itself, nines included: a player with only nines has posted (CH-2317)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -1630,6 +1696,17 @@
     "name": "NOTHING_LEFT_THIS_WEEK_BUT_AN_EVENT",
     "chCode": "CH-2316",
     "meaning": "Nothing left this week, but an event or a trip after it (F-0006; a player is not told of a meeting past the loaded week)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20418,
+    "page": "P002",
+    "category": 4,
+    "item": 18,
+    "name": "THE_PLAYER_HAS_POSTED_ROUNDS_NONE_OF",
+    "chCode": "CH-2317",
+    "meaning": "The player has posted rounds, none of them 18 holes (nines; player Home)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -2010,6 +2087,61 @@
     "catalog": "docs/clubhouse/catalog/home.md"
   },
   {
+    "id": 20627,
+    "page": "P002",
+    "category": 6,
+    "item": 27,
+    "name": "A_LIVE_READ_FAILS_WITH_NOTHING_ON",
+    "chCode": "CH-2222",
+    "meaning": "A live read fails with nothing on screen to keep (coach Home's Live now, the player's own round and teammates; the same card is Team rounds' Live now band and a qualifier's On the course)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20628,
+    "page": "P002",
+    "category": 6,
+    "item": 28,
+    "name": "NOTHING_LEFT_THIS_WEEK_AND_THE_TEAMS",
+    "chCode": "CH-2223",
+    "meaning": "Nothing left this week, and the team's trips or the events after the week don't load (phone, both roles)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20629,
+    "page": "P002",
+    "category": 6,
+    "item": 29,
+    "name": "THE_SCHEDULE_CHANGES_DONT_LOAD",
+    "chCode": "CH-2224",
+    "meaning": "The schedule changes don't load (\"Since you last looked\", phone, both roles)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20630,
+    "page": "P002",
+    "category": 6,
+    "item": 30,
+    "name": "WHAT_THE_COACH_IS_WAITING_ON_DOESNT",
+    "chCode": "CH-2225",
+    "meaning": "What the coach is waiting on doesn't load (player Home, \"From your coach\")",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 20631,
+    "page": "P002",
+    "category": 6,
+    "item": 31,
+    "name": "THE_PLAYERS_LIVE_READ_FAILS_AND_THIS",
+    "chCode": "CH-2226",
+    "meaning": "The player's live read fails and this device holds their round in progress (round entry's own copy of unsent shots, saved in the last 12 hours, not one waiting to be submitted)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
     "id": 20701,
     "page": "P002",
     "category": 7,
@@ -2052,7 +2184,7 @@
     "category": 8,
     "item": 3,
     "name": "PLAYER_READS_ONLY_OWN_ROUNDS",
-    "meaning": "Player Home asks only for the signed-in player's own rounds (golf_rounds filtered to their player id) and their own player row, reads no roster or teammate's figures, and sets the player against D1 benchmarks, never against teammates.",
+    "meaning": "Player Home asks only for the signed-in player's own rounds (golf_rounds filtered to their player id) and their own player row, reads no roster or teammate's figures, and sets the player against D1 benchmarks, never against teammates; the asks in \"From your coach\" are the player's own, read through Team Hub's player functions for the signed-in player (HOME-6).",
     "status": "implemented",
     "where": "src/clubhouse/data/player-home.ts#loadPlayerHome",
     "tests": [
@@ -2065,7 +2197,7 @@
     "category": 8,
     "item": 4,
     "name": "PLAYER_WEEK_NAMES_NO_ONE",
-    "meaning": "A player's week never names another player: loadHomeWeek is given no names, so an event reads at most a count (Green 2 · 2 players, First tee 8:42 · 1 of 2 going), and no teammate's name or id is in what the page receives.",
+    "meaning": "A player's week never names another player: loadHomeWeek is given no names, so an event reads at most a count (Green 2 · 2 players, First tee 8:42 · 1 of 2 accepted), and no teammate's name or id is in what the page receives.",
     "status": "implemented",
     "where": "src/clubhouse/data/player-home.ts#loadPlayerHome (names: new Map()); src/clubhouse/data/home.ts#loadHomeWeek",
     "tests": [
@@ -2091,7 +2223,7 @@
     "category": 8,
     "item": 6,
     "name": "CONTROLS_STAY_WITH_THEIR_ROLE",
-    "meaning": "Home draws its own role's controls only: Player Home has no Message team, New event or N shortcut, no Plan, Add event or quick event types, no leaderboard and no link to another player's stats or thread, and Coach Home has no Message coach, New round or countdown.",
+    "meaning": "Home draws its own role's controls only: Player Home has no Message team, New event or N shortcut, no Plan, Add event or quick event types, no leaderboard and no link to another player's stats or thread, and Coach Home has no Message coach, New round or countdown; the \"not accepted\" line and Nudge on Up next are the coach's (HOME-2).",
     "status": "implemented",
     "where": "src/clubhouse/screens/home/PlayerHome.tsx#PlayerHome; src/clubhouse/screens/home/PlayerHomePhone.tsx#PlayerHomePhone; src/clubhouse/screens/home/CoachHome.tsx#CoachHome",
     "tests": [
@@ -2165,6 +2297,17 @@
     "chCode": "CH-2670",
     "meaning": "The Home class line changes (a minute tick, a refetch)",
     "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/home.md"
+  },
+  {
+    "id": 21604,
+    "page": "P002",
+    "category": 16,
+    "item": 4,
+    "name": "OPENING_THE_LATEST_ROUNDS_RECAP",
+    "chCode": "CH-2603",
+    "meaning": "Opening the latest round's recap (phone)",
+    "status": "reserved",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
   {
@@ -2243,7 +2386,7 @@
     "item": 4,
     "name": "THE_ROUND_PAGER_ANNOUNCES_2_OF_3",
     "chCode": "CH-2804",
-    "meaning": "The round pager announces \"2 of 3\"; each form line has a text equivalent (\"last 7 rounds: 72, 71…\")",
+    "meaning": "The round pager announces whose round it is and \"Round 2 of 3\"; each form line has a text equivalent (\"last 7 rounds: 72, 71…\")",
     "status": "reserved",
     "catalog": "docs/clubhouse/catalog/home.md"
   },
@@ -2435,6 +2578,74 @@
     ]
   },
   {
+    "id": 30190,
+    "page": "P003",
+    "category": 1,
+    "item": 90,
+    "name": "CAN_PLAY_LEADS_THE_PHONE_ROSTER",
+    "meaning": "ROS-1 (owner pick, 2026-12-03): the phone roster's first list is Can play (active players who are available), then Out (active players injured or away, together, each with its word and since when), then Inactive. Injured and away players stay active: the leaders, the top five and the team average count them. The team card counts who can play first and then each reason: '5 can play · 1 injured · 1 away · 2 waiting' (it used to count injured and never away, and an away player sat in Active).",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/roster/RosterPhoneCrh.tsx#RosterPhoneCrh; src/clubhouse/screens/roster/RosterTeamCard.tsx#RosterTeamCard; src/clubhouse/screens/roster/format.ts#teamCardFigures",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx",
+      "src/clubhouse/screens/roster/__tests__/roster-crh.test.tsx"
+    ]
+  },
+  {
+    "id": 30191,
+    "page": "P003",
+    "category": 1,
+    "item": 91,
+    "name": "A_ROW_SWIPES_TO_MESSAGE_OR_AVAILABILITY",
+    "meaning": "ROS-2: on the coach's phone roster a row swiped right shows Message (a conversation with the player) and swiped left the two availability states the player is not in (Injured amber, Away plain, Available green; an inactive player has Message only). A side opens to its actions and stops; letting go never runs one, so a pick is always a tap, and the write is Roster's availability action (CH-3009 on failure, CH-3405 in flight), whose server checks the coach. The swipe yields to the edge swipe Back (a touch from the left 24 px), to vertical scroll (claimed at 10 px, sideways only) and to a pull to refresh already under way, and cancels a peek's hold under the finger. Each row has a focusable 'Actions for {name}' button (VoiceOver, a keyboard) that opens the same actions as a sheet, Player actions in the profile has them too, and the list says once 'Swipe a player for Message or availability. Hold for a peek.' Remove and Mark inactive are never on a swipe.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/roster/RosterPhoneCrh.tsx#rowSwipeActions; src/clubhouse/screens/roster/RosterPhoneCrh.tsx#rowMenu; src/clubhouse/ui/SwipeRow.tsx#SwipeRow; src/clubhouse/lib/swipe-row.ts#swipeLanding",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx",
+      "src/clubhouse/ui/__tests__/swipe-row-many.test.tsx",
+      "src/clubhouse/lib/__tests__/swipe-row-open.test.ts"
+    ]
+  },
+  {
+    "id": 30192,
+    "page": "P003",
+    "category": 1,
+    "item": 92,
+    "name": "A_JOIN_REQUEST_SAYS_WHO_IS_ASKING",
+    "meaning": "ROS-5: a join request says who is asking: class and handicap ('Freshman · Handicap 4.2', either left out when unknown) and when they asked ('Asked 2 days ago'), in the requests sheet and on the page. With exactly one request waiting it is decided on the page's requests row (Decline and Approve, named for the player), the same approval and feedback as the sheet; two or more keep the summary row that opens the sheet.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/roster/RosterPhoneCrh.tsx#RequestsRow; src/clubhouse/screens/roster/format.ts#requestFacts",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx"
+    ]
+  },
+  {
+    "id": 30193,
+    "page": "P003",
+    "category": 1,
+    "item": 93,
+    "name": "AN_OLD_INJURY_ASKS_WHETHER_IT_STILL_HOLDS",
+    "meaning": "ROS-6: an injury marked STALE_INJURY_DAYS (21) calendar days ago or more, on the team's clock, asks in the phone profile's Availability section and at the top of the desk's player panel 'Is {first} still injured?' with 'Marked injured N days ago.', and two keys: Still injured (writes Injured again, which moves its date) and '{first}’s available'. Its since date on the Out row and in the desk's column turns amber. Away is never asked about.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/roster/RosterPeek.tsx#AvailabilityPanel; src/clubhouse/screens/roster/format.ts#isStaleInjury",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx"
+    ]
+  },
+  {
+    "id": 30194,
+    "page": "P003",
+    "category": 1,
+    "item": 94,
+    "name": "THE_DESK_SAYS_AVAILABILITY_IN_ITS_OWN_COLUMN",
+    "meaning": "ROS-8 (D-58): the desk table's second column is Availability, not Status: a quiet dash for an available player, Injured (amber) or Away (plain) with since when, and Inactive for an inactive player; the line under the name no longer repeats the word. The filter is Active · N, Out · N (the active players injured or away), Inactive · N and All. The column goes when it would say one thing on every row (everyone in view available, or Inactive).",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/roster/Roster.tsx#AvailabilityCell; src/clubhouse/screens/roster/format.ts#inShow; src/clubhouse/screens/roster/format.ts#availabilityQuiet",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx"
+    ]
+  },
+  {
     "id": 30201,
     "page": "P003",
     "category": 2,
@@ -2500,6 +2711,20 @@
     "where": "src/clubhouse/screens/roster/Roster.tsx#Roster; src/clubhouse/screens/roster/useJoinRequests.ts#useJoinRequests",
     "tests": [
       "src/clubhouse/__tests__/roster.test.tsx"
+    ]
+  },
+  {
+    "id": 30390,
+    "page": "P003",
+    "category": 3,
+    "item": 90,
+    "name": "THE_PHONE_ROSTER_PULLS_TO_REFRESH",
+    "meaning": "ROS-7 (the design D-43 waited for): the coach's and the player's phone rosters refresh with the shell's pull to refresh (CH-1909, in the iOS app and the home-screen app; Mobile Safari keeps its own), which reads the page again (30303). While one of Roster's writes is in flight (availability, a request, a remove, a status change) the page holds the pull off (data-ch-pull-hold), so a read never lands under an optimistic change; a pushed profile and an open sheet hold it off as well.",
+    "status": "implemented",
+    "where": "src/clubhouse/shell/PullToRefresh.tsx#PullToRefresh; src/clubhouse/screens/roster/RosterPhoneCrh.tsx#RosterPhoneCrh",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx",
+      "src/clubhouse/shell/__tests__/pull-hold.test.tsx"
     ]
   },
   {
@@ -3035,11 +3260,12 @@
     "category": 8,
     "item": 4,
     "name": "PLAYER_ROSTER_IS_READ_ONLY",
-    "meaning": "A player on this address gets their own team's roster as plain text: name, class year and handicap of the active members. No card or row is a link or a button (none takes focus), and nothing on the screen leads to a teammate's profile, stats or notes, or invites, exports, approves, removes or messages anyone.",
+    "meaning": "A player on this address gets their own team's roster: name, class year and handicap of the active members, as plain text. No teammate's card or row is a link or a button (none takes focus), and nothing on the screen leads to a teammate's profile, stats or notes, or invites, exports, approves or removes anyone. A coach's row has Message (ROS-9, owner pick 2026-12-03), a conversation with that coach; it is the one control, and a teammate is never messaged from here.",
     "status": "implemented",
     "where": "src/clubhouse/routes/roster.tsx#ClubhouseRosterRoute; src/clubhouse/screens/roster/TeamRoster.tsx#TeamRoster; src/clubhouse/screens/roster/TeamRosterPhoneCrh.tsx#TeamRosterPhoneCrh",
     "tests": [
-      "src/clubhouse/__tests__/roster-player.test.tsx"
+      "src/clubhouse/__tests__/roster-player.test.tsx",
+      "src/clubhouse/screens/roster/__tests__/team-roster-picks.test.tsx"
     ]
   },
   {
@@ -3048,7 +3274,7 @@
     "category": 8,
     "item": 5,
     "name": "PLAYER_ROSTER_READS_NO_COACH_DATA",
-    "meaning": "The player's loader reads the team's name and season and the active members' name, graduation year and handicap, scoped by the player's own team (RLS). It never reads the join code, the join requests, a coach's notes, a teammate's email, phone, rounds, scores, focus areas or goals, and it sends the browser nothing outside that projection.",
+    "meaning": "The player's loader reads the team's name and season, the active members' name, graduation year and handicap, and the team's coaches' name, title and account id (ROS-9: for Message), scoped by the player's own team (RLS). It never reads the join code, the join requests, a coach's notes, anyone's email or phone, a teammate's rounds, scores, focus areas or goals, and it sends the browser nothing outside that projection.",
     "status": "implemented",
     "where": "src/clubhouse/data/roster-player.ts#loadPlayerRoster",
     "tests": [
@@ -3223,6 +3449,20 @@
     ]
   },
   {
+    "id": 31590,
+    "page": "P003",
+    "category": 15,
+    "item": 90,
+    "name": "THE_PHONE_ROSTER_SAYS_WHEN_IT_WAS_READ",
+    "meaning": "ROS-7: under the team's name the phone roster (coach and player) says when the server read it, 'Updated 4:52 PM', on the team's clock and the device's 12- or 24-hour setting; a pull to refresh or Try again moves it.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/roster/format.ts#updatedAtLabel; src/clubhouse/data/roster.ts#loadRoster; src/clubhouse/data/roster-player.ts#loadPlayerRoster",
+    "tests": [
+      "src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx",
+      "src/clubhouse/screens/roster/__tests__/team-roster-picks.test.tsx"
+    ]
+  },
+  {
     "id": 31601,
     "page": "P003",
     "category": 16,
@@ -3313,6 +3553,19 @@
     ]
   },
   {
+    "id": 31790,
+    "page": "P003",
+    "category": 17,
+    "item": 90,
+    "name": "A_ROW_SWIPE_MARKS_ITS_THRESHOLD",
+    "meaning": "ROS-2: a roster row's swipe marks the drag passing its actions' width once with the light press (a threshold crossing in the haptic map), and nothing else on the drag; the write's own success or error follows a pick.",
+    "status": "implemented",
+    "where": "src/clubhouse/ui/SwipeRow.tsx#SwipeRow",
+    "tests": [
+      "src/clubhouse/ui/__tests__/swipe-row-many.test.tsx"
+    ]
+  },
+  {
     "id": 31801,
     "page": "P003",
     "category": 18,
@@ -3385,7 +3638,7 @@
     "item": 7,
     "name": "THE_PLAYERS_ROSTER_A_TEAMMATE_IS_TEXT",
     "chCode": "CH-3807",
-    "meaning": "The player's roster is read-only: a teammate is text, not a control. The desktop cards and table rows and the phone rows are not links or buttons, so none takes focus or a press, and nothing on the screen opens a profile, stats or notes or does anything to a teammate. Search, layout and sort only change what is listed",
+    "meaning": "The player's roster is read-only: a teammate is text, not a control. The desktop cards and table rows and the phone rows are not links or buttons, so none takes focus or a press, and nothing on the screen opens a profile, stats or notes or does anything to a teammate. Search, layout and sort only change what is listed. A coach's row has Message (CH-3808, ROS-9); a teammate's never does",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/roster.md"
   },
@@ -3396,7 +3649,7 @@
     "item": 8,
     "name": "THE_PLAYERS_ROSTER_NAMES_THE_COACHES",
     "chCode": "CH-3808",
-    "meaning": "The player's roster names the coaches (wave 7, decision D): a \"Coaches\" group above the players: name and role (\"Head coach\" first, else their title, else \"Coach\"), plain text like every row. Desktop: a Coach and Role table; phone: a list under its heading, then \"Players\". Left out when the staff read failed (logged `playerCoaches`) or none is on record",
+    "meaning": "The player's roster names the coaches (wave 7, decision D): a \"Coaches\" group above the players: name and role (\"Head coach\" first, else their title, else \"Coach\"). Each coach whose account id came back has Message (ROS-9, owner pick 2026-12-03), a link named \"Message {coach}\" to a conversation with them (`/golf/dashboard/messages?user=<id>`, as Home's Message your coach); without the id the row is text. Desktop: a Coach and Role table with Message in a third cell; phone: a list under its heading, after \"Players\". Left out when the staff read failed (logged `playerCoaches`) or none is on record",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/roster.md"
   },
@@ -3407,7 +3660,7 @@
     "item": 9,
     "name": "AVAILABILITY_IS_SAID_IN_WORDS_NEVER_A",
     "chCode": "CH-3809",
-    "meaning": "Availability is said in words, never a colour: \"Injured\" or \"Away\" (the word only, no note) in the list's line under the name, a face's note slot and the phone row, in plain ink (red is under par, amber a slide, green a gain). A face's name and a phone row's name append \"injured\" or \"away\"; the Availability control is a radio group named for the player; the head counts \"· 1 injured · 1 away\" among the active",
+    "meaning": "Availability is said in words, never a colour alone: \"Injured\" (amber chip) or \"Away\" (plain chip), the word only, no note. The phone lists them under Out with since when (\"since today\", \"since Mon\", \"since Nov 12\"; the date amber once an injury is 21 days old, ROS-6); the desk's Availability column says the word and since when, a quiet dash for available and \"Inactive\" for an inactive player (ROS-8, D-58: never status beside availability); a face's note slot keeps the word. A face's name and a phone row's name append \"injured\" or \"away\" and since when; the Availability control is a radio group named for the player; the team card counts \"5 can play · 1 injured · 1 away\" (ROS-1)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/roster.md"
   },
@@ -4079,6 +4332,17 @@
     "catalog": "docs/clubhouse/catalog/stats-team.md"
   },
   {
+    "id": 41605,
+    "page": "P004",
+    "category": 16,
+    "item": 5,
+    "name": "PHONE_SWITCHING_PLAYERS_BETWEEN_AVG_AND_SG",
+    "chCode": "CH-4605",
+    "meaning": "Phone: switching Players between Avg and SG",
+    "status": "reserved",
+    "catalog": "docs/clubhouse/catalog/stats-team.md"
+  },
+  {
     "id": 41701,
     "page": "P004",
     "category": 17,
@@ -4547,7 +4811,7 @@
     "item": 13,
     "name": "NO_TEE_SHOTS_OR_APPROACHES_WITH_A",
     "chCode": "CH-5315",
-    "meaning": "No tee shots or approaches with a finish are logged in the window",
+    "meaning": "No tee shots or approaches with a finish are logged in the window (a read that failed is CH-5212)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/stats-player.md"
   },
@@ -4879,7 +5143,7 @@
     "item": 17,
     "name": "THE_SPRAY_READ_THROWS",
     "chCode": "CH-5212",
-    "meaning": "The spray read throws",
+    "meaning": "The spray read fails: it throws, or the action answers that it failed (no access, a query error or a throw inside it)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/stats-player.md"
   },
@@ -4968,6 +5232,17 @@
     "name": "COACHHELMS_READS_DONT_LOAD_FOR_GAME_DETAIL",
     "chCode": "CH-5215",
     "meaning": "CoachHelm's reads don't load for Game detail (the gate, the visible reads, the player's dismissals or the newest rounds)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/stats-player.md"
+  },
+  {
+    "id": 50626,
+    "page": "P005",
+    "category": 6,
+    "item": 26,
+    "name": "A_COACHS_VIEW_THE_TEAMS_LIST_DOESNT",
+    "chCode": "CH-5216",
+    "meaning": "A coach's view: the team's list (`golf_team_members`) doesn't load, so the rest of the team is unknown",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/stats-player.md"
   },
@@ -5448,7 +5723,7 @@
     "category": 1,
     "item": 1,
     "name": "CALENDAR_READY",
-    "meaning": "Calendar opens on the week that holds today, for a coach and for a player: the month, the count of team events this week and the team's zone, the week grid, and beside it the day's panel (today's events, what needs attention, where the data comes from); a coach also gets New event. On the phone the week opens as Day.",
+    "meaning": "Calendar opens on the week that holds today for a coach, and on the List from today for a player (CAL-2, owner 2026-12-03): the month, the count of team events this week and the team's zone, the week grid, and beside it the day's panel (today's events, what needs attention, where the data comes from); a coach also gets New event. On the phone the week opens as Day; a player's List opens with the events they still have to accept, under a quiet To accept label (owner, 2026-12-03: accept, not RSVP).",
     "status": "implemented",
     "where": "src/clubhouse/screens/calendar/Calendar.tsx#Calendar; src/clubhouse/screens/calendar/inspector.tsx#Summary; src/clubhouse/screens/calendar/CalendarPhone.tsx#CalendarPhone",
     "tests": [
@@ -5559,6 +5834,20 @@
     "where": "src/clubhouse/screens/calendar/hours/PracticeHours.tsx#PracticeHours",
     "tests": [
       "src/clubhouse/__tests__/practice-hours.test.tsx"
+    ]
+  },
+  {
+    "id": 60185,
+    "page": "P006",
+    "category": 1,
+    "item": 85,
+    "name": "COPY_A_WEEK",
+    "meaning": "A coach's More › Copy a week (CAL-3, owner pick 2026-12-03) opens one sheet naming the week on show and the next, listing the week's team events with practices ticked and meetings not; rounds, trips and a series' days are listed but can't be ticked; a copy's clash with next week's classes, busy time or events is said in words where it lands. \"Publish N events\" sends them in one call (copyGolfEventsToNextWeek), which tells no one unless \"Tell invited players\" is on, then goes to the new week and reads again.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/calendar/copy-week.tsx#CopyWeekSheet; src/clubhouse/screens/calendar/copy-week-model.ts#copyRows; src/app/golf/actions/calendar-events.ts#copyGolfEventsToNextWeek",
+    "tests": [
+      "src/clubhouse/__tests__/calendar-copy-week.test.tsx",
+      "src/app/golf/actions/__tests__/copy-week.test.ts"
     ]
   },
   {
@@ -6089,7 +6378,7 @@
     "item": 10,
     "name": "A_PLAYERS_REPLY_FAILS",
     "chCode": "CH-6010",
-    "meaning": "A player's reply fails (or is locked)",
+    "meaning": "A player's accept fails (or is locked)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/calendar.md"
   },
@@ -6622,6 +6911,28 @@
     "catalog": "docs/clubhouse/catalog/calendar.md"
   },
   {
+    "id": 60659,
+    "page": "P006",
+    "category": 6,
+    "item": 59,
+    "name": "THE_TEAMS_TRIPS_DONT_LOAD",
+    "chCode": "CH-6214",
+    "meaning": "The team's trips don't load (the events did)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/calendar.md"
+  },
+  {
+    "id": 60660,
+    "page": "P006",
+    "category": 6,
+    "item": 60,
+    "name": "PRACTICE_HOURS_A_PLAYERS_OWN_ROW_DOESNT",
+    "chCode": "CH-6286",
+    "meaning": "Practice hours: a player's own row doesn't load (the roster read their row comes from failed)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/calendar.md"
+  },
+  {
     "id": 60680,
     "page": "P006",
     "category": 6,
@@ -6732,6 +7043,17 @@
     "catalog": "docs/clubhouse/catalog/calendar.md"
   },
   {
+    "id": 60691,
+    "page": "P006",
+    "category": 6,
+    "item": 91,
+    "name": "COPYING_A_WEEK_FAILS_IN_PART_OR_WHOLE",
+    "chCode": "CH-6025",
+    "meaning": "Copying a week fails, in part or whole",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/calendar.md"
+  },
+  {
     "id": 60701,
     "page": "P006",
     "category": 7,
@@ -6825,7 +7147,7 @@
     "category": 8,
     "item": 7,
     "name": "REPLY_IS_FOR_INVITED_PLAYERS",
-    "meaning": "A player is offered the reply (Going, Maybe, Can't make it) only on an event that requires an RSVP, whose invite list they are on or that invites no one (the team's: any player may reply, as production allows, golf_event_attendance_insert_self; told \"Open to the whole team\"; from the rows, an invite list is the rows the coach's invitation wrote, notified_at, so a teammate's own reply keeps it open; and once migration 20261017102000 is applied the count function's coach_invited says the same, so a teammate's reply still keeps it open), that has not started and is not cancelled, locked when the server locks it (`lib/calendar/rsvp.ts`, as Fairway's drawer reads it): a timed event at its stored start, an all-day event 24 hours after its stored UTC midnight, every day of a run with the run, and any event past its reply deadline (`rsvp_deadline`, which Fairway's editor can set). Once it starts the panel says replies are closed; past the deadline it says the deadline the coach set has passed. An event without RSVP (requires_rsvp off or null, the default) shows no reply control, reply counts or badges, Needs attention row or Nudge; the coach panel lists it as Invited. The editor Require RSVP switch is off for a new event and is sent on create, edit and series edit (series only when changed).",
+    "meaning": "A player is offered one action, Accept (owner, 2026-12-03: \"RSVP for an event isn't important, just put accept or acknowledge\"; it writes the server's own 'accepted', and the status enum is unchanged), only on an event that requires an RSVP, whose invite list they are on or that invites no one (the team's: any player may reply, as production allows, golf_event_attendance_insert_self; told \"Open to the whole team\"; from the rows, an invite list is the rows the coach's invitation wrote, notified_at, so a teammate's own reply keeps it open; and once migration 20261017102000 is applied the count function's coach_invited says the same, so a teammate's reply still keeps it open), that has not started and is not cancelled, locked when the server locks it (`lib/calendar/rsvp.ts`, as Fairway's drawer reads it): a timed event at its stored start, an all-day event 24 hours after its stored UTC midnight, every day of a run with the run, and any event past its reply deadline (`rsvp_deadline`, which Fairway's editor can set). While it is owed when the event is opened, Accept is the panel's first section, above what changed and the facts, and once accepted it reads \"Accepted\" under the facts (decided as the panel opens, so a re-read never moves it under a finger); once locked and not accepted it reads \"Not accepted\". There is no Going, Maybe or Can't make it, and no line about when replies close (CAL-4, owner pick 2026-12-03, as amended by the owner's accept the same day). An older Maybe or Can't make it still lets the player Accept. An event without RSVP (requires_rsvp off or null, the default) shows no Accept, counts or badges, Needs attention row or Nudge; the coach panel lists it as Invited. The editor's Ask players to accept switch (requires_rsvp) is off for a new event and is sent on create, edit and series edit (series only when changed).",
     "status": "implemented",
     "where": "src/clubhouse/screens/calendar/inspector.tsx#EventDetail, PlayerReply",
     "tests": [
@@ -6847,12 +7169,26 @@
     ]
   },
   {
+    "id": 60809,
+    "page": "P006",
+    "category": 8,
+    "item": 9,
+    "name": "COPY_A_WEEK_IS_THE_COACHS_OWN_TEAM",
+    "meaning": "Copy a week's server action (copyGolfEventsToNextWeek) checks the coach and team as a single publish does (a player is refused), reads the source events only on that team, copies only plain events (practice, meeting, other) of the week named that are not cancelled or part of a series, invites only the coach's own invitees still on the active roster, publishes each copy through createGolfEvent's path under a fixed id per team, source and day (a repeat adds nothing), and tells players only when the coach chose to and the event asks for replies.",
+    "status": "implemented",
+    "where": "src/app/golf/actions/calendar-events.ts#copyGolfEventsToNextWeek; src/lib/calendar/copy-week.ts#copySkipReason",
+    "tests": [
+      "src/app/golf/actions/__tests__/copy-week.test.ts",
+      "src/lib/calendar/__tests__/copy-week.test.ts"
+    ]
+  },
+  {
     "id": 60901,
     "page": "P006",
     "category": 9,
     "item": 1,
     "name": "CHANGE_LANDED",
-    "meaning": "A change that goes through the shell's useAction and lands names itself in a toast with the success haptic: Published, Moved or Saved, Cancelled, link ready, Busy time added, Removed, Attached, the player's reply, and the attendance marks saved.",
+    "meaning": "A change that goes through the shell's useAction and lands names itself in a toast with the success haptic: Published, Moved or Saved, Cancelled, link ready, Busy time added, Removed, Attached, the player's accept, and the attendance marks saved.",
     "status": "implemented",
     "where": "src/clubhouse/screens/calendar/editor.tsx; src/clubhouse/screens/calendar/extras.tsx; src/clubhouse/screens/calendar/inspector.tsx (useAction copy)",
     "tests": [
@@ -7046,7 +7382,7 @@
     "category": 13,
     "item": 1,
     "name": "REPLY_SHOWS_AT_ONCE",
-    "meaning": "A player's reply shows as chosen the moment they tap it and goes back to the last answer the server confirmed if the write is refused (CH-6010); the page reads again when it lands.",
+    "meaning": "A player's Accept shows as Accepted the moment they tap it and goes back to Accept if the write is refused or never reaches the server (CH-6010); the page reads again when it lands.",
     "status": "implemented",
     "where": "src/clubhouse/screens/calendar/inspector.tsx#PlayerReply",
     "tests": [
@@ -7179,6 +7515,17 @@
     "name": "TOURNAMENT_CHOSEN_TRACK_TURNED_ON_OR_OFF",
     "chCode": "CH-6640",
     "meaning": "Tournament chosen (Track on), Track turned on or off, More details opened",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/calendar.md"
+  },
+  {
+    "id": 61608,
+    "page": "P006",
+    "category": 16,
+    "item": 8,
+    "name": "PRACTICE_HOURS_A_CHANGE_TO_HOW_AN",
+    "chCode": "CH-6607",
+    "meaning": "Practice hours: a change to how an event counts clears or moves a warning (MO-17)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/calendar.md"
   },
@@ -7473,6 +7820,32 @@
     "tests": [
       "src/clubhouse/__tests__/messages.test.tsx",
       "src/clubhouse/__tests__/wiring-p007-messages.test.tsx"
+    ]
+  },
+  {
+    "id": 70103,
+    "page": "P007",
+    "category": 1,
+    "item": 3,
+    "name": "WHAT_WAITS_ON_YOU_LEADS",
+    "meaning": "MSG-2 (owner pick A, 3 Dec 2026): a player’s inbox opens with one card for the announcements still asking for their acknowledgement: the newest one’s title and two lines, Acknowledge and Open, and how many wait when more than one. Acknowledging moves it to the next; with none left the card is gone. A coach never sees it; a search hides it.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/inbox/AckCard.tsx, src/clubhouse/screens/messages/inbox/PhoneInboxV2.tsx, src/clubhouse/screens/messages/inbox/Rail.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/inbox/__tests__/owner-picks.test.tsx"
+    ]
+  },
+  {
+    "id": 70104,
+    "page": "P007",
+    "category": 1,
+    "item": 4,
+    "name": "A_BUSY_GROUP_SAYS_HOW_MANY_ARE_NEW",
+    "meaning": "MSG-9: a group or the team channel with more than one unread message leads its preview with how many are new (\"4 new\", 99+), unless it is muted or only marked unread.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/inbox/model.ts, src/clubhouse/screens/messages/inbox/ConvRowButton.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/inbox/__tests__/owner-picks.test.tsx"
     ]
   },
   {
@@ -8336,6 +8709,17 @@
     "catalog": "docs/clubhouse/catalog/messages.md"
   },
   {
+    "id": 70649,
+    "page": "P007",
+    "category": 6,
+    "item": 49,
+    "name": "A_TEAM_CHATS_LAST_MESSAGE_DOESNT_LOAD",
+    "chCode": "CH-7219",
+    "meaning": "A team chat's last message doesn't load (the read of its newest message failed; the conversations did)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/messages.md"
+  },
+  {
     "id": 70701,
     "page": "P007",
     "category": 7,
@@ -8345,6 +8729,21 @@
     "meaning": "The network drops mid-send (Safari's \"Load failed\", Chrome's \"Failed to fetch\", Firefox's \"NetworkError…\": the same test the bubble's CH-7017 uses, so the toast and the bubble agree; the browser's text is never shown)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/messages.md"
+  },
+  {
+    "id": 70702,
+    "page": "P007",
+    "category": 7,
+    "item": 2,
+    "name": "A_MESSAGE_WAITS_FOR_SIGNAL",
+    "meaning": "MSG-1 (owner pick, 3 Dec 2026; changes 10703 for message text): a text written with no signal waits on the device, drawn in the thread as \"Waiting for signal · sends when you’re back\", and sends itself when the signal returns, oldest first and before any new send, each under the id it was written with (so never twice). Kept per signed-in user and conversation in this device’s storage, so a reload keeps it; every sign-out empties it. A send that fails on the wire stays waiting (resending its id is safe: the server answers a duplicate as the success it is, before any push), nothing overtakes it, and the drain tries again after a backoff (2, 5, 15, 30 s) and on every reconnect; only a refusal is kept as Not delivered. Send now and Delete message from its menu. If storage refuses, it is Not delivered as before (CH-1903). Attachments, edits and reactions are still refused offline.",
+    "status": "implemented",
+    "where": "src/lib/golf/message-outbox.ts, src/hooks/golf/use-golf-messages.ts, src/lib/golf/client-resource-cache.ts",
+    "tests": [
+      "src/hooks/golf/__tests__/use-golf-messages.offline-send.test.tsx",
+      "src/lib/golf/__tests__/message-outbox.test.ts",
+      "src/clubhouse/screens/messages/thread/__tests__/send-state.test.tsx"
+    ]
   },
   {
     "id": 70801,
@@ -8481,11 +8880,25 @@
     "category": 13,
     "item": 1,
     "name": "OPTIMISTIC_SEND",
-    "meaning": "A sent message appears at once under its final id and is reconciled in place when the server echoes it; a refused send stays in the thread marked Not sent (CH-7016), never silently removed.",
+    "meaning": "A sent message appears at once under its final id and is reconciled in place when the server echoes it; a refused send stays in the thread marked Not delivered (CH-7016), never silently removed; one written offline waits for signal (70702).",
     "status": "implemented",
     "where": "useGolfMessages optimistic row (G-19)",
     "tests": [
       "src/hooks/golf/__tests__/use-golf-messages.failed-send.test.ts"
+    ]
+  },
+  {
+    "id": 71302,
+    "page": "P007",
+    "category": 13,
+    "item": 2,
+    "name": "SENDING_THEN_SENT",
+    "meaning": "MSG-3, MSG-5: a send still unconfirmed after a second says \"Sending…\" under it, faded in over the quick beat; once the server keeps it the receipt says \"Sent\" (never \"Delivered\": the app knows the server has it, not that a phone got it), then Seen.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/thread/SendState.tsx, src/clubhouse/screens/messages/thread/BubbleReceipt.tsx, src/clubhouse/screens/messages/seen-by.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/thread/__tests__/send-state.test.tsx",
+      "src/clubhouse/screens/messages/overlays/__tests__/receipts.test.tsx"
     ]
   },
   {
@@ -8494,9 +8907,9 @@
     "category": 14,
     "item": 1,
     "name": "RETRY_FAILED_SEND",
-    "meaning": "Retry re-sends a refused message under the same id, so pressing it twice can never post twice; Discard removes it.",
+    "meaning": "Try again re-sends a refused message under the same id, so pressing it twice can never post twice; Delete message removes it from this device (71403).",
     "status": "implemented",
-    "where": "useGolfMessages.retryMessage, discardFailedMessage",
+    "where": "src/hooks/golf/use-golf-messages.ts, src/clubhouse/screens/messages/thread/SendState.tsx",
     "tests": [
       "src/clubhouse/__tests__/messages.test.tsx"
     ]
@@ -8515,6 +8928,20 @@
     ]
   },
   {
+    "id": 71403,
+    "page": "P007",
+    "category": 14,
+    "item": 3,
+    "name": "A_FAILED_SEND_IS_FIXED_FROM_ITS_MARK",
+    "meaning": "MSG-3: a send that failed says so under the bubble in the error red (\"Not delivered\", or \"Couldn’t confirm it sent\") and carries a red mark beside it, a 44 px key; the mark or the bubble opens Try again and Delete message, with Check the thread first when the send is unconfirmed. No \"Sending again\" toast.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/thread/SendState.tsx, src/clubhouse/screens/messages/thread/Bubble.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/thread/__tests__/send-state.test.tsx",
+      "src/clubhouse/__tests__/messages.test.tsx"
+    ]
+  },
+  {
     "id": 71501,
     "page": "P007",
     "category": 15,
@@ -8524,6 +8951,20 @@
     "meaning": "A message's send can't be confirmed",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/messages.md"
+  },
+  {
+    "id": 71502,
+    "page": "P007",
+    "category": 15,
+    "item": 2,
+    "name": "A_MUTED_CONVERSATION_IS_OFF_THE_BADGE",
+    "meaning": "MSG-6: a muted conversation (muted with no end, or one still ahead) stops feeding the Messages badge, by the fan-out’s own rule, and its row’s unread dot is hollow. When the mute runs out it counts again from last_read_at.",
+    "status": "implemented",
+    "where": "src/lib/golf/unread-message-count.ts, src/clubhouse/screens/messages/inbox/ConvRowButton.tsx",
+    "tests": [
+      "src/app/golf/actions/__tests__/messages-badge-hidden-conversations.test.ts",
+      "src/clubhouse/screens/messages/inbox/__tests__/owner-picks.test.tsx"
+    ]
   },
   {
     "id": 71601,
@@ -8625,6 +9066,17 @@
     "catalog": "docs/clubhouse/catalog/messages.md"
   },
   {
+    "id": 71610,
+    "page": "P007",
+    "category": 16,
+    "item": 10,
+    "name": "PINNING_OR_UNPINNING_A_CONVERSATION_ON_THE",
+    "chCode": "CH-7610",
+    "meaning": "Pinning or unpinning a conversation on the phone (MO-18)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/messages.md"
+  },
+  {
     "id": 71701,
     "page": "P007",
     "category": 17,
@@ -8676,7 +9128,7 @@
     "name": "THE_HOLD_ON_SEND_REACHES_450_MS",
     "chCode": "CH-7770",
     "meaning": "The hold on Send reaches 450 ms (phone, Notify anyway offered)",
-    "status": "reserved",
+    "status": "implemented",
     "catalog": "docs/clubhouse/catalog/messages.md"
   },
   {
@@ -8746,6 +9198,32 @@
     "catalog": "docs/clubhouse/catalog/messages.md"
   },
   {
+    "id": 71807,
+    "page": "P007",
+    "category": 18,
+    "item": 7,
+    "name": "A_ROW_READS_WHO_HOW_MANY_AND_WHAT",
+    "meaning": "MSG-7: each inbox row is named in one breath: who, how many unread (or marked unread), how many new in a busy group, what was said last and by whom, when, and muted.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/inbox/model.ts, src/clubhouse/screens/messages/inbox/ConvRowButton.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/inbox/__tests__/owner-picks.test.tsx"
+    ]
+  },
+  {
+    "id": 71808,
+    "page": "P007",
+    "category": 18,
+    "item": 8,
+    "name": "ARRIVALS_QUEUE",
+    "meaning": "MSG-7: messages that arrive while a thread is open are each a line appended to its polite log, so two within a second are both said, in order, never one over the other; a line leaves the log quietly a few seconds later (three at most).",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/thread/use-arrival-announcement.ts, src/clubhouse/screens/messages/thread/ThreadScroller.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/thread/__tests__/arrival-announcement.test.tsx"
+    ]
+  },
+  {
     "id": 71901,
     "page": "P007",
     "category": 19,
@@ -8769,6 +9247,19 @@
     "where": "Composer onKey",
     "tests": [
       "src/clubhouse/__tests__/messages.test.tsx"
+    ]
+  },
+  {
+    "id": 72002,
+    "page": "P007",
+    "category": 20,
+    "item": 2,
+    "name": "OPTION_DOWN_NEXT_UNREAD",
+    "meaning": "MSG-8: on the desk Option-Down opens the next unread conversation in the rail’s order (pinned first, muted ones skipped, wrapping once) and Option-Up returns to the one it left. In the composer, or any text field, the keys are always the field’s. Listed in the shortcuts sheet.",
+    "status": "implemented",
+    "where": "src/clubhouse/screens/messages/inbox/next-unread-key.ts, src/clubhouse/screens/messages/inbox/Rail.tsx",
+    "tests": [
+      "src/clubhouse/screens/messages/inbox/__tests__/owner-picks.test.tsx"
     ]
   },
   {
@@ -9649,6 +10140,17 @@
     "catalog": "docs/clubhouse/catalog/settings.md"
   },
   {
+    "id": 80645,
+    "page": "P008",
+    "category": 6,
+    "item": 45,
+    "name": "THE_TEAM_COACHHELM_SWITCHS_ACCESS_CHECK_OR",
+    "chCode": "CH-8217",
+    "meaning": "The team CoachHelm switch's access check or team row read fails (coach)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/settings.md"
+  },
+  {
     "id": 80701,
     "page": "P008",
     "category": 7,
@@ -9729,12 +10231,13 @@
     "category": 8,
     "item": 4,
     "name": "TEAM_COACHHELM_HEAD_COACH_ONLY",
-    "meaning": "The switch that turns CoachHelm off for the whole team can be changed only by the team's head coach: an assistant sees it disabled with 'Only the head coach can change this.', the loader never creates the team row for an assistant, and the server action refuses too. When the check itself fails the loader does not guess: it logs the failure and leaves the switch out, so a head coach is never told they may not change it.",
+    "meaning": "The switch that turns CoachHelm off for the whole team can be changed only by the team's head coach: an assistant sees it disabled with 'Only the head coach can change this.', the loader never creates the team row for an assistant, and the server action refuses too. The check asks what the database's own rules gate on (the coach's staff row on the team, then the head-coach check) and reads every error: when the check or the team row read fails the loader does not guess, it logs the failure and the switch's place says \"Team settings didn’t load\" with Try again (CH-8217), so a head coach is never told they may not change it and the row never just disappears.",
     "status": "implemented",
     "where": "src/clubhouse/screens/settings/CoachHelm.tsx#PowerCard; src/clubhouse/data/settings.ts#loadCoachHelm; src/app/golf/actions/insights-coachhelm.ts#updateTeamCoachHelmSettings",
     "tests": [
       "src/clubhouse/__tests__/settings.test.tsx",
-      "src/clubhouse/__tests__/settings-server.test.tsx"
+      "src/clubhouse/__tests__/settings-server.test.tsx",
+      "src/app/golf/actions/__tests__/coachhelm-team-access.test.ts"
     ]
   },
   {
@@ -11458,6 +11961,50 @@
     "catalog": "docs/clubhouse/catalog/qualifiers.md"
   },
   {
+    "id": 90636,
+    "page": "P009",
+    "category": 6,
+    "item": 36,
+    "name": "REOPENING_THE_SQUAD_FAILS",
+    "chCode": "CH-09011",
+    "meaning": "Reopening the squad fails",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/qualifiers.md"
+  },
+  {
+    "id": 90637,
+    "page": "P009",
+    "category": 6,
+    "item": 37,
+    "name": "THE_SQUAD_IS_REOPENED_BUT_TELLING_THE",
+    "chCode": "CH-09012",
+    "meaning": "The squad is reopened but telling the players failed",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/qualifiers.md"
+  },
+  {
+    "id": 90638,
+    "page": "P009",
+    "category": 6,
+    "item": 38,
+    "name": "CORRECTING_A_SCORE_WITHDRAWING_OR_DISQUALIFYING_A",
+    "chCode": "CH-09013",
+    "meaning": "Correcting a score, withdrawing or disqualifying a player, or putting one back fails",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/qualifiers.md"
+  },
+  {
+    "id": 90639,
+    "page": "P009",
+    "category": 6,
+    "item": 39,
+    "name": "A_SCORE_IS_CORRECTED_BUT_THE_PLAYER",
+    "chCode": "CH-09014",
+    "meaning": "A score is corrected but the player was not told",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/qualifiers.md"
+  },
+  {
     "id": 90680,
     "page": "P009",
     "category": 6,
@@ -11875,6 +12422,17 @@
     "name": "CONFIRM_THE_SQUAD",
     "chCode": "CH-09505",
     "meaning": "Confirm the squad",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/qualifiers.md"
+  },
+  {
+    "id": 91105,
+    "page": "P009",
+    "category": 11,
+    "item": 5,
+    "name": "REOPEN_THE_SQUAD",
+    "chCode": "CH-09506",
+    "meaning": "Reopen the squad",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/qualifiers.md"
   },
@@ -12316,7 +12874,7 @@
     "category": 1,
     "item": 1,
     "name": "HUB_READY",
-    "meaning": "Team Hub opens on Home for a coach and for a player in the same frame: the role pill, the title, the team and season, and the tabs (Home, Announcements, Travel, Documents and Tasks, for a coach and a player; Announcements and Tasks carry a small count when a post waits to be acknowledged or a task is late). Under the title one line says what the team is waiting on (a coach: players, replies due, posts awaiting acknowledgement, days to the next trip, open tasks; a player: replies due, posts to acknowledge, days to their trip, open tasks), each figure opening the tab it counts; a figure that is zero, or whose read failed, is left out. Home is a set of widgets (twelve columns on desktop, one in rank order on a phone): the next trip as the one dark tile (days to go, the plan as a rail, who is traveling, a pager to the next trip, Edit trip for a coach; with no trip ahead, the week's next event); this week as seven days to step through, the chosen day's events with replies as a count for a coach and the reply choices for a player, and what follows later this week; for a coach, Waiting on (each player's replies owed, posts not acknowledged, open tasks with late ones in amber and rounds in 30 days, sortable, a name opening the items), the latest post with its acknowledged count and a disc for each player not yet acknowledged, and the tasks' done, left and overdue with the three soonest; for a player, their queue (replies, posts and tasks answered in place, an answered row staying put), the latest post with Got it, and the newest files. Updates sits on both. A coach also gets New announcement.",
+    "meaning": "Team Hub opens on Home for a coach and for a player in the same frame: the role pill, the title, the team and season, and the tabs (Home, Announcements, Travel, Documents and Tasks, for a coach and a player; Announcements and Tasks carry a small count when a post waits to be acknowledged or a task is late). Under the title one line says what the team is waiting on (a coach: players, \"N not accepted\", posts awaiting acknowledgement, days to the next trip, open tasks; a player: \"N to accept\", posts to acknowledge, days to their trip, open tasks), each figure opening the tab it counts; a figure that is zero, or whose read failed, is left out. Home is a set of widgets (twelve columns on desktop, one in rank order on a phone): the next trip as the one dark tile (days to go, the plan as a rail, who is traveling, a pager to the next trip, Edit trip for a coach; with no trip ahead, the week's next event); this week as seven days to step through, the chosen day's events with \"N not accepted\" for a coach and where the player stands (Accepted or Not accepted yet) for a player, and what follows later this week; for a coach, Waiting on (each player's events to accept, posts not acknowledged, open tasks with late ones in amber and rounds in 30 days, sortable, a name opening the items), the latest post with its acknowledged count and a disc for each player not yet acknowledged, and the tasks' done, left and overdue with the three soonest; for a player, their queue (events to accept, posts and tasks answered in place, an answered row staying put), the latest post with Got it, and the newest files. Updates sits on both. A coach also gets New announcement.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#TeamHub; src/clubhouse/routes/hub.tsx#ClubhouseHubRoute; src/app/golf/(dashboard)/dashboard/team-hub/page.tsx",
     "tests": [
@@ -12436,7 +12994,7 @@
     "item": 8,
     "name": "A_PLAYERS_EVENT_REPLY_IS_BEING_SENT",
     "chCode": "CH-10408",
-    "meaning": "A player's event reply is being sent",
+    "meaning": "A player's accept is being sent",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/hub.md"
   },
@@ -12459,6 +13017,17 @@
     "name": "A_PLAYERS_TASK_COMPLETION_OR_REOPENING_IS",
     "chCode": "CH-10410",
     "meaning": "A player's task completion or reopening is being saved",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/hub.md"
+  },
+  {
+    "id": 100211,
+    "page": "P010",
+    "category": 2,
+    "item": 11,
+    "name": "A_POSTS_ATTACHMENT_LIST_IS_OPENED_FOR",
+    "chCode": "CH-10411",
+    "meaning": "A post's attachment list is opened for the first time and its files are being read",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/hub.md"
   },
@@ -12779,7 +13348,7 @@
     "item": 1,
     "name": "A_PLAYERS_RSVP_REPLY_FAILS",
     "chCode": "CH-10001",
-    "meaning": "A player's RSVP reply fails",
+    "meaning": "A player's accept fails",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/hub.md"
   },
@@ -13053,7 +13622,7 @@
     "category": 7,
     "item": 1,
     "name": "WRITES_REFUSE_OFFLINE",
-    "meaning": "Every write on the page (a reply, Got it, checking off a task, opening a file, posting an announcement, saving a trip, assigning a task, uploading a file, deleting a post, task or file) is refused while the browser is offline: nothing is sent, the shell's toast names what did not happen (CH-1903), the error haptic fires and nothing moves on; opening a file opens no blank tab.",
+    "meaning": "Every write on the page (an accept, Got it, checking off a task, opening a file, posting an announcement, saving a trip, assigning a task, uploading a file, deleting a post, task or file) is refused while the browser is offline: nothing is sent, the shell's toast names what did not happen (CH-1903), the error haptic fires and nothing moves on; opening a file opens no blank tab.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#TeamHub (every useAction); src/clubhouse/screens/hub/sheets.tsx#ComposeSheet, TripSheet, AssignSheet; src/clubhouse/lib/use-action.ts#useAction",
     "tests": [
@@ -13066,7 +13635,7 @@
     "category": 8,
     "item": 1,
     "name": "CONTROLS_FOLLOW_THE_ROLE",
-    "meaning": "The role from the session decides the controls: a player is never drawn New announcement, Plan a trip, Assign, the drop zone or a delete menu, and a coach is never drawn a reply button, Got it or a task box.",
+    "meaning": "The role from the session decides the controls: a player is never drawn New announcement, Plan a trip, Assign, the drop zone or a delete menu, and a coach is never drawn Accept, Got it or a task box.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#TeamHub (coach); src/clubhouse/screens/hub/parts.tsx#Rsvps, Announcement, Tasks, Documents",
     "tests": [
@@ -13092,7 +13661,7 @@
     "category": 8,
     "item": 3,
     "name": "REPLY_ONLY_WHERE_IT_IS_OPEN",
-    "meaning": "A player is offered Going, Maybe and Can't only on an event they are invited to that still takes a reply: an event they have no place on the invite list of (the aggregate gives it no reply status, and a reply would add them to the list), one that has started (an all-day event, a day after its stored start), one that was cancelled and one past its RSVP deadline are left off the list, by the rules respondToEvent enforces; a rules read that fails leaves the rows in place for the server to decide.",
+    "meaning": "A player is offered one Accept key (owner, 2026-12-03: \"RSVP for an event isn't important, just put accept or acknowledge\"; it writes the existing 'accepted', then reads \"Accepted\"; no Going, Maybe or Can't, and the status enum is unchanged) only on an event they are invited to that still takes an answer: an event they have no place on the invite list of (the aggregate gives it no reply status, and a reply would add them to the list), one that has started (an all-day event, a day after its stored start), one that was cancelled and one past its RSVP deadline are left off the list, by the rules respondToEvent enforces; a rules read that fails leaves the rows in place for the server to decide.",
     "status": "implemented",
     "where": "src/clubhouse/data/hub.ts#replyIsClosed, closedReplies, loadTeamHub",
     "tests": [
@@ -13115,7 +13684,7 @@
     "category": 9,
     "item": 1,
     "name": "CHANGE_LANDED",
-    "meaning": "A change that lands names itself in a toast with the success haptic (Posted, Seahawk is on Travel, Book physicals assigned to the team, Local rules.pdf shared with the team, Deleted, You're going to Team dinner, Sign travel waiver done); Got it and opening a file land without a toast, since the button turning to Acknowledged and the file opening are the confirmation.",
+    "meaning": "A change that lands names itself in a toast with the success haptic (Posted, Seahawk is on Travel, Book physicals assigned to the team, Local rules.pdf shared with the team, Deleted, Sign travel waiver done); Accept, Got it and opening a file land without a toast, since the key turning to Accepted or Acknowledged and the file opening are the confirmation.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#TeamHub (useAction copy); src/clubhouse/screens/hub/sheets.tsx",
     "tests": [
@@ -13185,7 +13754,7 @@
     "category": 13,
     "item": 1,
     "name": "CHANGES_SHOW_AT_ONCE",
-    "meaning": "A reply, Got it and a task check show at once and go back to the last answer the server confirmed if the write is refused or throws; posting, planning a trip, assigning, uploading and deleting are not optimistic: they wait for the write, and a refusal leaves everything as it was.",
+    "meaning": "An accept, Got it and a task check show at once and go back if the write is refused or throws; posting, planning a trip, assigning, uploading and deleting are not optimistic: they wait for the write, and a refusal leaves everything as it was.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#optimistic, TeamHub",
     "tests": [
@@ -13198,7 +13767,7 @@
     "category": 14,
     "item": 1,
     "name": "RETRY_FINISHES_THE_JOB",
-    "meaning": "The error toast's Retry runs the same write again with the same arguments, and when it lands everything the button would have done follows: the reply, Got it or task tick shows, the file opens in a tab of its own, the sheet closes and clears, the page reads again, the deleted row leaves and its dialog closes, and the drop zone reads Uploading. This holds for all nine writes: a reply, Got it, a task check, opening a file, posting, planning a trip, assigning a task, uploading, and deleting a post, a task or a file.",
+    "meaning": "The error toast's Retry runs the same write again with the same arguments, and when it lands everything the button would have done follows: Accepted, Got it or task tick shows, the file opens in a tab of its own, the sheet closes and clears, the page reads again, the deleted row leaves and its dialog closes, and the drop zone reads Uploading. This holds for all nine writes: an accept, Got it, a task check, opening a file, posting, planning a trip, assigning a task, uploading, and deleting a post, a task or a file.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#TeamHub (the useAction actions); src/clubhouse/screens/hub/sheets.tsx#ComposeSheet, TripSheet, AssignSheet",
     "tests": [
@@ -13260,7 +13829,7 @@
     "item": 1,
     "name": "A_TAB_AN_RSVP_REPLY_AN_AUDIENCE",
     "chCode": "CH-10701",
-    "meaning": "A tab, an RSVP reply, an audience or transport choice, a player chip, a file to attach or take off",
+    "meaning": "A tab, an Accept, an audience or transport choice, a player chip, a file to attach or take off",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/hub.md"
   },
@@ -13282,7 +13851,7 @@
     "item": 1,
     "name": "THE_SECTIONS_ARE_REAL_TABS_AN_RSVP",
     "chCode": "CH-10801",
-    "meaning": "The sections are real tabs (selected state, each controls its panel); an RSVP is a radio group named for its event; a task's box names the task and says when it's done",
+    "meaning": "The sections are real tabs (selected state, each controls its panel); Accept is a button named for its event (\"Accept Team dinner\"); a task's box names the task and says when it's done",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/hub.md"
   },
@@ -13316,7 +13885,7 @@
     "category": 20,
     "item": 1,
     "name": "TABS_AND_REPLIES_WORK_FROM_THE_KEYBOARD",
-    "meaning": "The tabs are one stop in the tab order: left and right arrows (wrapping), Home and End move between them and select, and Tab goes on to the panel. The reply buttons are native buttons: Enter or Space presses them. Esc closes a sheet and focus goes back to the button that opened it.",
+    "meaning": "The tabs are one stop in the tab order: left and right arrows (wrapping), Home and End move between them and select, and Tab goes on to the panel. Accept is a native button: Enter or Space presses it. Esc closes a sheet and focus goes back to the button that opened it.",
     "status": "implemented",
     "where": "src/clubhouse/screens/hub/TeamHub.tsx#TeamHub (tabs); src/clubhouse/screens/hub/parts.tsx#Rsvps; src/clubhouse/screens/hub/sheets.tsx#ComposeSheet; src/clubhouse/ui/Modal.tsx#Modal",
     "tests": [
@@ -13953,7 +14522,7 @@
     "item": 15,
     "name": "NOTHING_ON_THIS_DEVICE_TO_RECOVER",
     "chCode": "CH-11314",
-    "meaning": "Nothing on this device to recover",
+    "meaning": "Nothing on this device to recover (every store that holds rounds was read in full)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/rounds.md"
   },
@@ -14707,6 +15276,28 @@
     "name": "A_ROUNDS_COACH_NOTE_CANT_BE_CHECKED",
     "chCode": "CH-11222",
     "meaning": "A round's coach note can't be checked (the read of `golf_round_reviews.coach_notes` failed)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/rounds.md"
+  },
+  {
+    "id": 110645,
+    "page": "P011",
+    "category": 6,
+    "item": 45,
+    "name": "RECOVER_NOTHING_WAS_FOUND_BUT_THE_RECOVERY",
+    "chCode": "CH-11223",
+    "meaning": "Recover: nothing was found, but the recovery journal or the failed-submit queue couldn't be read, while some store did read (when none did, it is CH-11212)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/rounds.md"
+  },
+  {
+    "id": 110646,
+    "page": "P011",
+    "category": 6,
+    "item": 46,
+    "name": "RECOVER_ROUNDS_WERE_FOUND_BUT_THE_RECOVERY",
+    "chCode": "CH-11224",
+    "meaning": "Recover: rounds were found, but the recovery journal or the failed-submit queue couldn't be read",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/rounds.md"
   },
@@ -17671,7 +18262,7 @@
     "item": 90,
     "name": "WHATS_NEW_SOMEONE_WITH_NO_TEAM",
     "chCode": "CH-13385",
-    "meaning": "What’s new: someone with no team (no organization, or no team resolved; GAP-S-36)",
+    "meaning": "What’s new: someone with no team (no organization, or the team lookup answered none; a lookup that failed is CH-13231; GAP-S-36)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
@@ -18058,7 +18649,7 @@
     "item": 39,
     "name": "WHATS_NEW_THE_FEED_DOESNT_LOAD",
     "chCode": "CH-13231",
-    "meaning": "What’s new: the feed doesn’t load (the action fails, or every kind's read fails: insights, patterns with the roster behind them, and focus areas; GAP-S-02)",
+    "meaning": "What’s new: the feed doesn’t load (the action fails, the coach's team could not be looked up, or every kind's read fails: insights, patterns with the roster behind them, and focus areas; GAP-S-02)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
@@ -18791,6 +19382,39 @@
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
   {
+    "id": 130757,
+    "page": "P013",
+    "category": 7,
+    "item": 57,
+    "name": "ASK_A_CHATS_NEW_NAME_THE_SERVER",
+    "chCode": "CH-13926",
+    "meaning": "Ask: a chat's new name the server refused (C2)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130758,
+    "page": "P013",
+    "category": 7,
+    "item": 58,
+    "name": "ASK_A_DELETE_THE_SERVER_REFUSED",
+    "chCode": "CH-13927",
+    "meaning": "Ask: a delete the server refused (C2)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130759,
+    "page": "P013",
+    "category": 7,
+    "item": 59,
+    "name": "ASK_A_CHAT_DELETED_FROM_THE_CHATS",
+    "chCode": "CH-13928",
+    "meaning": "Ask: a chat deleted from the Chats list (C2)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
     "id": 130760,
     "page": "P013",
     "category": 7,
@@ -18832,6 +19456,61 @@
     "chCode": "CH-13916",
     "meaning": "Player: their own Course plan (chs-21 / par-14, `coachhelm_course_plan_v1`), offered by the loader while the flag is on",
     "status": "reserved",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130765,
+    "page": "P013",
+    "category": 7,
+    "item": 65,
+    "name": "ASK_UNDO_OF_A_DELETE_THE_SERVER",
+    "chCode": "CH-13929",
+    "meaning": "Ask: Undo of a delete the server refused (C2)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130766,
+    "page": "P013",
+    "category": 7,
+    "item": 66,
+    "name": "ASK_UNDO_ON_A_SAVED_NOTE_THAT",
+    "chCode": "CH-13940",
+    "meaning": "Ask: Undo on a saved note that did not remove it (C5)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130767,
+    "page": "P013",
+    "category": 7,
+    "item": 67,
+    "name": "ASK_A_LONG_CHATS_EARLIER_MESSAGES",
+    "chCode": "CH-13947",
+    "meaning": "Ask: a long chat's earlier messages (R8)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130768,
+    "page": "P013",
+    "category": 7,
+    "item": 68,
+    "name": "PLAYER_FILE_THE_DISMISSED_READS_DID_NOT",
+    "chCode": "CH-13948",
+    "meaning": "Player file: the dismissed reads did not load (S8)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 130769,
+    "page": "P013",
+    "category": 7,
+    "item": 69,
+    "name": "ONE_READ_THE_TREND_CACHE_OR_THE",
+    "chCode": "CH-13949",
+    "meaning": "One read: the trend cache or the hole scores did not load (S8)",
+    "status": "implemented",
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
   {
@@ -19120,6 +19799,17 @@
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
   {
+    "id": 131104,
+    "page": "P013",
+    "category": 11,
+    "item": 4,
+    "name": "PRACTICE_A_GROUP_REMOVED",
+    "chCode": "CH-13583",
+    "meaning": "Practice: a group removed",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
     "id": 131201,
     "page": "P013",
     "category": 12,
@@ -19245,6 +19935,17 @@
     "name": "ASK_THE_PHONE_DRAWER_IS_DRAGGED",
     "chCode": "CH-13621",
     "meaning": "Ask: The phone drawer is dragged",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/coachhelm.md"
+  },
+  {
+    "id": 131605,
+    "page": "P013",
+    "category": 16,
+    "item": 5,
+    "name": "PRACTICE_RUN_A_BLOCK_ENDS_WHILE_THE",
+    "chCode": "CH-13640",
+    "meaning": "Practice: Run, a block ends while the page is open (MO-8)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
@@ -19791,7 +20492,7 @@
     "item": 6,
     "name": "A_COACH_ON_NO_TEAM_THE_PAGE",
     "chCode": "CH-14306",
-    "meaning": "A coach on no team the page can resolve",
+    "meaning": "A coach on no team (the team lookup answered: none; a lookup that failed is CH-14201)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/recruiting.md"
   },
@@ -20011,7 +20712,7 @@
     "item": 8,
     "name": "THE_PROSPECT_LIST_DOESNT_LOAD",
     "chCode": "CH-14201",
-    "meaning": "The prospect list doesn't load",
+    "meaning": "The prospect list doesn't load, or the coach's team could not be looked up (the team lookup or the coach read failed: never \"no team\")",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/recruiting.md"
   },
@@ -20932,6 +21633,28 @@
     "catalog": "docs/clubhouse/catalog/auth.md"
   },
   {
+    "id": 150622,
+    "page": "P015",
+    "category": 6,
+    "item": 22,
+    "name": "GOLF_JOIN_CODE_THE_TEAM_CODE_LOOKUP",
+    "chCode": "CH-15291",
+    "meaning": "`/golf/join/[code]`: the team code lookup fails, or the auth server could not be reached to check the session",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/auth.md"
+  },
+  {
+    "id": 150623,
+    "page": "P015",
+    "category": 6,
+    "item": 23,
+    "name": "GOLF_COACH_PENDING_THE_READ_OF_THE",
+    "chCode": "CH-15292",
+    "meaning": "`/golf/coach/pending`: the read of the coach or of their approval (the staff row) fails",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/auth.md"
+  },
+  {
     "id": 150690,
     "page": "P015",
     "category": 6,
@@ -21015,7 +21738,7 @@
     "item": 10,
     "name": "A_CODE_THAT_NAMES_NO_TEAM",
     "chCode": "CH-15935",
-    "meaning": "A code that names no team",
+    "meaning": "A code that names no team (the lookup answered; one that could not run is CH-15291)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/auth.md"
   },
@@ -21180,7 +21903,7 @@
     "item": 25,
     "name": "GOLF_COACH_PENDING",
     "chCode": "CH-15960",
-    "meaning": "`/golf/coach/pending`",
+    "meaning": "`/golf/coach/pending` (the reads answered; a read that failed is CH-15292)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/auth.md"
   },
@@ -22432,8 +23155,8 @@
     "item": 26,
     "name": "PLAYER_EVENT_THE_TEAMS_RESULT_IS_NOT",
     "chCode": "CH-16393",
-    "meaning": "Player event: the team’s result is not on the player’s page (teammates’ scores and the lineup are the coach’s until held file 4)",
-    "status": "implemented",
+    "meaning": "Retired 2026-12-03: the team’s result is the coach’s (D-85). Player event: a \"Team results\" section that only ever said the result was elsewhere, even with every round final",
+    "status": "deprecated",
     "catalog": "docs/clubhouse/catalog/tournaments.md"
   },
   {
@@ -22899,6 +23622,39 @@
     "catalog": "docs/clubhouse/catalog/tournaments.md"
   },
   {
+    "id": 160636,
+    "page": "P016",
+    "category": 6,
+    "item": 36,
+    "name": "EVENT_DESK_SAVING_THE_FIELD_TYPED_BY",
+    "chCode": "CH-16024",
+    "meaning": "Event desk: saving the field typed by hand fails or is refused (the results are official, more round totals than rounds, a team row that isn’t the event’s)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/tournaments.md"
+  },
+  {
+    "id": 160637,
+    "page": "P016",
+    "category": 6,
+    "item": 37,
+    "name": "LIVE_ROUND_SWAPPING_A_PLAYER_AFTER_THE",
+    "chCode": "CH-16073",
+    "meaning": "Live round: swapping a player after the lineup locked fails or is refused (the round has started, the player isn’t in its lineup or already is, substitutions off)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/tournaments.md"
+  },
+  {
+    "id": 160638,
+    "page": "P016",
+    "category": 6,
+    "item": 38,
+    "name": "EVENT_DESK_MARKING_THE_RESULTS_OFFICIAL_OR",
+    "chCode": "CH-16074",
+    "meaning": "Event desk: marking the results official, or reopening them, fails or is refused (a round that counts isn’t final, no reason given)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/tournaments.md"
+  },
+  {
     "id": 160680,
     "page": "P016",
     "category": 6,
@@ -23196,6 +23952,28 @@
     "name": "HOME_A_TOURNAMENT_ARRIVES_WHILE_THE_PAGE",
     "chCode": "CH-16650",
     "meaning": "Home: a tournament arrives while the page is open (another tab or coach set it up; P-5 M9)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/tournaments.md"
+  },
+  {
+    "id": 161603,
+    "page": "P016",
+    "category": 16,
+    "item": 3,
+    "name": "LINEUP_A_PLAYER_IS_ADDED_MOVED_OR",
+    "chCode": "CH-16690",
+    "meaning": "Lineup: a player is added, moved or taken out (MO-10)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/tournaments.md"
+  },
+  {
+    "id": 161604,
+    "page": "P016",
+    "category": 16,
+    "item": 4,
+    "name": "LIVE_ROUND_A_SCORE_CHANGES_WHO_COUNTS",
+    "chCode": "CH-16691",
+    "meaning": "Live round: a score changes who counts (MO-14)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/tournaments.md"
   },
@@ -23507,6 +24285,72 @@
     "name": "A_PLAN_CANNOT_BE_READ",
     "chCode": "CH-17201",
     "meaning": "A plan cannot be read",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170610,
+    "page": "P017",
+    "category": 6,
+    "item": 10,
+    "name": "SETTING_CHANGING_OR_CANCELLING_A_SCHEDULED_PUBLISH",
+    "chCode": "CH-17020",
+    "meaning": "Setting, changing or cancelling a scheduled publish fails (RULES F6)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170611,
+    "page": "P017",
+    "category": 6,
+    "item": 11,
+    "name": "A_SCHEDULED_PUBLISH_DIDNT_GO_OUT",
+    "chCode": "CH-17206",
+    "meaning": "A scheduled publish didn't go out (RULES F6)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170612,
+    "page": "P017",
+    "category": 6,
+    "item": 12,
+    "name": "MARKING_OWN_WORK_OR_A_MAKE_UP",
+    "chCode": "CH-17010",
+    "meaning": "Marking own work or a make-up done fails",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170613,
+    "page": "P017",
+    "category": 6,
+    "item": 13,
+    "name": "A_PLAYERS_MAKE_UPS_DONT_LOAD_ON",
+    "chCode": "CH-17215",
+    "meaning": "A player's make-ups don't load on Practice home (the read failed; missing Practice tables are not this)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170614,
+    "page": "P017",
+    "category": 6,
+    "item": 14,
+    "name": "A_PLANS_MAKE_UPS_DONT_LOAD_ON",
+    "chCode": "CH-17216",
+    "meaning": "A plan's make-ups don't load on the coach's plan page (the read failed; missing Practice tables are not this)",
+    "status": "implemented",
+    "catalog": "docs/clubhouse/catalog/practice.md"
+  },
+  {
+    "id": 170615,
+    "page": "P017",
+    "category": 6,
+    "item": 15,
+    "name": "MOVING_A_PRACTICES_START_FROM_RUN_FAILS",
+    "chCode": "CH-17021",
+    "meaning": "Moving a practice's start from Run fails (PRAC-2)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/practice.md"
   },

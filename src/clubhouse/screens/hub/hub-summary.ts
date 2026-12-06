@@ -45,13 +45,13 @@ export function hubStrip(i: StripInput): StripItem[] {
   const overdue = openTasks.filter((t) => t.status === 'overdue').length;
   if (coach) {
     const quiet = i.rsvps.reduce((n, r) => n + (r.counts?.none ?? 0), 0);
-    if (quiet > 0) out.push({ key: 'replies', n: quiet, after: ` ${pluralWord(quiet, 'reply', 'replies')} due`, tab: 'home' });
+    if (quiet > 0) out.push({ key: 'replies', n: quiet, after: ' not accepted', tab: 'home' });
     const waiting = i.announcements.filter((a) => a.needAck && a.recipients > 0 && a.ackCount < a.recipients).length;
     if (waiting > 0) out.push({ key: 'acks', n: waiting, after: ` ${pluralWord(waiting, 'post', 'posts')} unacknowledged`, tab: 'ann' });
   } else {
     const mine = (r: ChHubRsvp) => i.replies.get(r.eventId) ?? r.mine ?? 'pending';
     const due = i.rsvps.filter((r) => mine(r) === 'pending').length;
-    if (due > 0) out.push({ key: 'replies', n: due, after: ` ${pluralWord(due, 'reply', 'replies')} due`, tab: 'home' });
+    if (due > 0) out.push({ key: 'replies', n: due, after: ' to accept', tab: 'home' });
     const toAck = i.announcements.filter((a) => a.needAck && !i.isAcked(a)).length;
     if (toAck > 0) out.push({ key: 'acks', n: toAck, after: ` ${pluralWord(toAck, 'post', 'posts')} to acknowledge`, tab: 'ann' });
   }

@@ -63,9 +63,12 @@ export function titleHints(convs: readonly ChTitled[], nameOf: (userId: string) 
   return out;
 }
 
-/** A thread nobody has written in: no last message at all. The team's channel is never one (it is always listed). */
-export function hasNoMessages(c: Pick<ChConv, 'lastText' | 'lastSenderId' | 'channel'>): boolean {
-  return !c.channel && !c.lastText && c.lastSenderId === null;
+/**
+ * A thread nobody has written in: no last message at all. The team's channel is never one (it is always listed), nor is
+ * a thread whose last message didn't load (CH-7219): that is unknown, not empty.
+ */
+export function hasNoMessages(c: Pick<ChConv, 'lastText' | 'lastSenderId' | 'channel' | 'lastFailed'>): boolean {
+  return !c.channel && !c.lastFailed && !c.lastText && c.lastSenderId === null;
 }
 
 /**
@@ -73,7 +76,7 @@ export function hasNoMessages(c: Pick<ChConv, 'lastText' | 'lastSenderId' | 'cha
  * only so the viewer can write the first line). `keep` holds the ones that stay: the open thread, one made or opened this
  * session, a pinned one. They are listed with the "No messages yet" line, as the design's rail draws a new thread.
  */
-export function withoutEmptyThreads<T extends Pick<ChConv, 'id' | 'lastText' | 'lastSenderId' | 'channel'>>(convs: readonly T[], keep: (id: string) => boolean): T[] {
+export function withoutEmptyThreads<T extends Pick<ChConv, 'id' | 'lastText' | 'lastSenderId' | 'channel' | 'lastFailed'>>(convs: readonly T[], keep: (id: string) => boolean): T[] {
   return convs.filter((c) => !hasNoMessages(c) || keep(c.id));
 }
 
@@ -126,4 +129,49 @@ export function nothingHere(filter: ChConvFilter, q: string): string {
   const term = q.trim();
   if (term) return `No results for “${term}”`;
   return filter === 'unread' ? 'No unread conversations right now.' : filter === 'groups' ? 'No groups right now.' : 'No conversations right now.';
+}
+
+/**
+ * MSG-9: how many new messages a busy group shows on its row ("4 new"), or null. A group or the team channel with more
+ * than one unread that is not muted says how many; a direct thread, one unread, a muted group (MSG-6: it asks for no
+ * attention) or a conversation only marked unread (no number to give) says nothing.
+ */
+export function newCountLabel(c: Pick<ChConv, 'group' | 'channel' | 'unread' | 'muted'>): string | null {
+  if (!(c.group || c.channel) || c.muted || c.unread < 2) return null;
+  return `${c.unread > 99 ? '99+' : c.unread} new`;
+}
+
+/**
+ * MSG-7: what VoiceOver reads for an inbox row, in one breath: who, how many unread, what was said last and by whom,
+ * when, and that it is muted. `preview` is the line the row draws (typing, the last message, or why there is none).
+ */
+export function convRowLabel(
+  c: Pick<ChConv, 'title' | 'unread' | 'markedUnread' | 'muted' | 'lastIsPoll'>,
+  parts: { hint?: string; sender?: string | null; preview: string; time?: string },
+): string {
+  const who = parts.hint ? `${c.title}, ${parts.hint}` : c.title;
+  const unread = c.unread > 0 ? `${c.unread} unread` : c.markedUnread ? 'marked unread' : null;
+  const text = c.lastIsPoll && !parts.preview.startsWith('Poll') ? `Poll: ${parts.preview}` : parts.preview;
+  const said = parts.sender ? `${parts.sender}: ${text}` : text;
+  return [who, unread, said, parts.time || null, c.muted ? 'muted' : null].filter(Boolean).join(', ');
+}
+
+/**
+ * MSG-8: the conversation Option-Down opens on the desk: the next unread one after `fromId`, in the rail's own order
+ * (pinned first, then recent), wrapping once. A muted conversation is skipped (it asks for no attention, MSG-6), and so
+ * is the one already open. Null when nothing else is unread.
+ */
+export function nextUnreadId(
+  convs: readonly Pick<ChConv, 'id' | 'unread' | 'markedUnread' | 'muted' | 'channel'>[],
+  pinIds: readonly string[] | null | undefined,
+  fromId: string | null,
+): string | null {
+  const pinned = pinIds ? pinnedThreads(convs, pinIds) : [];
+  const order = [...pinned, ...convs.filter((c) => !pinned.includes(c))];
+  const at = fromId ? order.findIndex((c) => c.id === fromId) : -1;
+  for (let i = 1; i <= order.length; i++) {
+    const c = order[(at + i + order.length) % order.length]!;
+    if (c.id !== fromId && isUnread(c) && !c.muted) return c.id;
+  }
+  return null;
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { CH_PHONE_QUERY } from '@/clubhouse/lib/phone-query';
-import { CH_EASE_IOS, CH_EASE_IOS_CSS, CH_FADE_MS, CH_PUSH_MS, chBezier } from './motion';
+import { CH_EASE_IOS, CH_EASE_IOS_CSS, CH_EASE_OUT, CH_FADE_MS, CH_POP_BACK_MS, CH_PUSH_MS, chBezier } from './motion';
 import { chMotionModeNow } from './reduced-motion';
 import { markHandPop, poppedByUA } from './ua-pop';
 import { captureShare, endShare, flyShare, forgetShare } from './share-morph';
@@ -15,15 +15,28 @@ import { captureShare, endShare, flyShare, forgetShare } from './share-morph';
  */
 export type ChNavKind = 'push' | 'pop' | 'fade';
 
+const STATS = '/golf/dashboard/stats';
+
 /**
  * A page's identity for page motion: its path, plus `?view=` where a query value is a page of its own. CoachHelm's read and a
  * player's page live on the section's one route, and are pushed screens all the same.
  */
 export function chNavPath(pathname: string, search: string = ''): string {
   const base = pathname.replace(/\/$/, '') || '/';
+  if (base === STATS) return statsNavPath(base, search);
   if (base !== '/golf/dashboard/coachhelm') return base;
   const view = new URLSearchParams(search).get('view');
   return view === 'read' || view === 'player' ? `${base}?view=${view}` : base;
+}
+
+/**
+ * MO-7 (owner pick B, 2026-12-03): a player's stats (`?player=`) is a page of its own on Stats' one route, so opening one
+ * from Team stats, Home or Roster pushes and its Back pops, as every other drill-in does. Which player is not part of it
+ * (CoachHelm's `?view=player` leaves the id out too), nor the window, the filter or the tab. `has`, not `get`: the identity
+ * is read again from itself (`strip`), and `?player` carries no value.
+ */
+function statsNavPath(base: string, search: string): string {
+  return new URLSearchParams(search).has('player') ? `${base}?player` : base;
 }
 const strip = (p: string) => {
   const [path = p, search = ''] = (p.split('#')[0] ?? p).split('?');
@@ -64,6 +77,8 @@ let navKind: ChNavKind = 'fade';
  * skeleton: the route's skeleton is there in the first frame, whole.
  */
 let navTab = false;
+/** The push under way replaces the history entry (chPushTo `replaced`): nothing is kept beneath it for a swipe back. */
+let replacing = false;
 
 function tabRoots(): string[] {
   return Array.from(document.querySelectorAll<HTMLAnchorElement>('.ch-strip a[href]')).map((a) => new URL(a.href, location.href).pathname);
@@ -72,6 +87,7 @@ function tabRoots(): string[] {
 function clear() {
   navKind = 'fade';
   navTab = false;
+  replacing = false;
   dropHeld();
   forgetShare();
 }
@@ -158,6 +174,23 @@ function onClick(e: MouseEvent) {
 }
 
 /**
+ * MO-1 (owner pick, 2026-12-03): a drill-in the code makes rather than a tap (Round posted opening its review, by itself or
+ * from its button), played as a tap on a row would be: a push on a phone with motion on, a crossfade otherwise. The
+ * shared figure (E-6) is taken from inside `source` (Round posted's score, which travels into the review's hero), a copy
+ * of the page is held, then `go` navigates. `replaced`: `go` replaces the history entry (J-4), so the copy beneath is
+ * only the slide's, never kept for a swipe back, and a finger cannot take the push (there is no page to go back to).
+ */
+export function chPushTo(source: Element | null, go: () => void, { replaced = false }: { replaced?: boolean } = {}): void {
+  const from = shownPath || location.pathname;
+  mark('push');
+  replacing = replaced && navKind === 'push';
+  if (navKind === 'push' && source) captureShare(source);
+  else forgetShare();
+  holdForPush(from);
+  go();
+}
+
+/**
  * A copy of `el` for the pop's slide without what lies below the window: a block wholly under it can't move anything in
  * view, so it is left out, and the page is cloned and laid out only as far down as the screen reaches. Cloning a long
  * page whole was most of the pop's late start (motion audit 2026-10-12). Blocks are split `depth` levels down; a block
@@ -224,6 +257,8 @@ export function pageLayer(className: string): HTMLElement | null {
   const page = cloneInView(frame, window.innerHeight, 4);
   page.removeAttribute('id');
   for (const el of Array.from(page.querySelectorAll('[id]'))) el.removeAttribute('id');
+  // A dialog stands on the top layer, not in the page: a copy would draw it inline, so the copy is the page alone.
+  for (const el of Array.from(page.querySelectorAll('dialog'))) el.remove();
   page.removeAttribute('data-ch-pushing');
   page.style.translate = '';
   page.style.transform = '';
@@ -245,10 +280,19 @@ export interface ChNavCurve {
   ease: (p: number) => number;
 }
 
-/** A tapped push and its pop (S4.1): 520ms on the iOS curve, as UIKit's own push moves. A released swipe finishes on the
- *  same curve over the share of the way it has left (shell/edge-swipe.ts `swipeFinish`, MOTION-AND-VISUAL 3.3). */
+/** A tapped push (S4.1): 520ms on the iOS curve, as UIKit's own push moves. A released swipe finishes on the same curve
+ *  over the share of the way it has left (shell/edge-swipe.ts `swipeFinish`, MOTION-AND-VISUAL 3.3). */
 export function chTapTiming(): { curve: ChNavCurve; timing: KeyframeAnimationOptions } {
   return { curve: { ms: CH_PUSH_MS, ease: chBezier(CH_EASE_IOS) }, timing: { duration: CH_PUSH_MS, easing: CH_EASE_IOS_CSS } };
+}
+
+/**
+ * A tapped Back's pop (motion audit 2026-12-03, decision 7; Article IX, an exit is shorter than its entrance): 0.6 of the
+ * push, 312 ms (`CH_POP_BACK_MS`, `--ch-dur-pop-back`), on the same iOS curve. The bar's Back (use-route-swipe.ts) and the
+ * browser's (playPop) both ride it; a released swipe keeps its own finish.
+ */
+export function chPopTiming(): { curve: ChNavCurve; timing: KeyframeAnimationOptions } {
+  return { curve: { ms: CH_POP_BACK_MS, ease: chBezier(CH_EASE_IOS) }, timing: { duration: CH_POP_BACK_MS, easing: CH_EASE_IOS_CSS } };
 }
 
 /** The page beneath a push: how far it draws back (--ch-push-parallax, S4.1: UIKit's 30%), from tokens.css. */
@@ -268,6 +312,30 @@ export function underVeil(layer: HTMLElement): HTMLElement {
   veil.className = 'ch-under-veil';
   veil.setAttribute('aria-hidden', 'true');
   layer.appendChild(veil);
+  return veil;
+}
+
+/**
+ * The dim over the live page a browser Back uncovers (playPop): the copy's own box, one step under the copy and so over the
+ * page, under the bars as the copy is (shell.css .ch-frame-popping). Inert, hidden from assistive tech, in the document.
+ */
+export function popVeil(copy: HTMLElement, frame: HTMLElement): HTMLElement {
+  const root = frame.closest<HTMLElement>('.ch-root');
+  const z = (root && getComputedStyle(root).getPropertyValue('--ch-z-sticky').trim()) || '40';
+  const veil = document.createElement('i');
+  veil.className = 'ch-pop-veil';
+  veil.setAttribute('aria-hidden', 'true');
+  Object.assign(veil.style, {
+    position: 'fixed',
+    top: '0',
+    left: copy.style.left,
+    width: copy.style.width,
+    height: copy.style.height,
+    zIndex: `calc(${z} - 2)`,
+    background: 'var(--ch-push-dim)',
+    pointerEvents: 'none',
+  });
+  copy.before(veil);
   return veil;
 }
 
@@ -303,10 +371,47 @@ export interface ChUnder {
  * pointer-events (shell.css), not `inert`: focus can still move to the page's title and VoiceOver still reads it.
  */
 export const CH_ARRIVING = 'data-ch-arriving';
+
+/** Whether a tapped push or pop is still bringing a page in (CH_ARRIVING on it). */
+export function chArriving(doc: Document = document): boolean {
+  return doc.querySelector(`[${CH_ARRIVING}]`) != null;
+}
+
+/**
+ * Runs `run` once no page is arriving (motion audit 2026-12-03, S2/B4): background work a mount starts (a prefetch, a
+ * warm cache, an idle preload) waits out the push's 520 ms so the main thread is free while the page moves, instead of
+ * landing a long task in its frames. Visible work never goes through here: what the page shows renders as before. At
+ * once when nothing is arriving; otherwise when the mark clears (an attribute observer, no polling), or after two
+ * pushes' length if the arriving page went away still marked. Returns a cancel.
+ */
+export function chAfterArrival(run: () => void): () => void {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined' || !chArriving()) {
+    run();
+    return () => {};
+  }
+  let over = false;
+  const stop = () => {
+    over = true;
+    watch.disconnect();
+    window.clearTimeout(timer);
+  };
+  const go = () => {
+    if (over) return;
+    stop();
+    run();
+  };
+  const watch = new MutationObserver(() => {
+    if (!chArriving()) go();
+  });
+  watch.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: [CH_ARRIVING] });
+  const timer = window.setTimeout(go, CH_PUSH_MS * 2);
+  return stop;
+}
+
 const unders: ChUnder[] = [];
 const UNDERS_MAX = 4;
 let held: { layer: HTMLElement; from: string } | null = null;
-let pushing: { page: HTMLElement; anims: Animation[]; entry: ChUnder; curve: ChNavCurve } | null = null;
+let pushing: { page: HTMLElement; anims: Animation[]; entry: ChUnder; curve: ChNavCurve; replaced?: boolean } | null = null;
 
 let holdFrame = 0;
 
@@ -379,10 +484,18 @@ function playPush(from: string, to: string, layer: HTMLElement) {
   }
   const entry: ChUnder = { over: to, under: from, layer };
   const top = unders[unders.length - 1];
-  // Pushed from a page that is itself pushed: the copies stack. From anywhere else, this is the first.
-  if (!top || top.over !== from) dropUnders();
-  unders.push(entry);
-  while (unders.length > UNDERS_MAX) unders.shift()?.layer.remove();
+  const replaced = replacing;
+  replacing = false;
+  if (replaced) {
+    // The page left is gone from the history, so the copies beneath it are stale (a library from before the round began):
+    // they all go, as a plain replace lets them go, and this copy is the slide's only.
+    dropUnders();
+  } else {
+    // Pushed from a page that is itself pushed: the copies stack. From anywhere else, this is the first.
+    if (!top || top.over !== from) dropUnders();
+    unders.push(entry);
+    while (unders.length > UNDERS_MAX) unders.shift()?.layer.remove();
+  }
   if (!layer.isConnected) document.body.appendChild(layer);
   layer.style.visibility = '';
   const { curve, timing } = chTapTiming();
@@ -397,7 +510,7 @@ function playPush(from: string, to: string, layer: HTMLElement) {
     underVeil(layer).animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, fill: 'both' }),
   ];
   for (const a of anims) a.pause();
-  const run = { page, anims, entry, curve };
+  const run = { page, anims, entry, curve, replaced };
   pushing = run;
   requestAnimationFrame(() => {
     if (pushing !== run) return forgetShare();
@@ -430,7 +543,8 @@ export function cssNum(n: number, places = 2): string {
  */
 export function grabPush(): { entry: ChUnder; offset: number; share: number } | null {
   const run = pushing;
-  if (!run) return null;
+  // A push that replaced its history entry has no page beneath to go back to: it finishes on its own.
+  if (!run || run.replaced) return null;
   pushing = null;
   endShare();
   const share = pushShare(run);
@@ -467,9 +581,10 @@ export function chHandPop(): void {
 /**
  * Back from a pushed page (P1-2) that came by the browser's own Back, not the bar's (the bar's is drawn on live layers,
  * shell/use-route-swipe.ts). React commits a Back synchronously inside the popstate event, and a synchronous commit
- * never starts a view transition, so the pop is drawn here: a copy of the leaving page, taken before the router acts,
- * slides off to the right edge on top while the page it uncovers comes in from the parallax mark, both on the push's
- * curve. The copy is inert, hidden from assistive tech, under the bars, and gone when the slide ends. Not when iOS already
+ * never starts a view transition (the "React skips view transitions on popstate" gap, motion research 2026-12-03,
+ * section 1: closed here, not by a view transition), so the pop is drawn here: a copy of the leaving page, taken before
+ * the router acts, slides off to the right edge on top while the page it uncovers comes in from the parallax mark, both
+ * on the pop's 312 ms (chPopTiming). The copy is inert, hidden from assistive tech, under the bars, and gone when the slide ends. Not when iOS already
  * played the Back with its edge swipe (data-ch-ua-pop), with Animations off, or on desktop. Transform only; under the OS
  * Reduce Motion setting the copy fades out over the quick beat instead, in opacity only, and the page beneath stays
  * still (owner decision 2, 2026-10-24, OQ-15).
@@ -481,7 +596,7 @@ function playPop(from = 1) {
   const copy = pageLayer('ch-frame-popping');
   if (!copy) return;
   document.body.appendChild(copy);
-  const { timing } = chTapTiming();
+  const { timing } = chPopTiming();
   const { parallax } = chUnderLook();
   // The next frame, once the router's synchronous commit has put the page beneath in place.
   requestAnimationFrame(() => {
@@ -495,6 +610,12 @@ function playPop(from = 1) {
     // From where a push still sliding in had it (takeRunningPush): the page goes back the way it came, without a jump.
     const share = Math.min(1, Math.max(0, from));
     const back = under?.animate?.([{ transform: `translateX(calc(${parallax} * ${share}))` }, { transform: 'none' }], timing);
+    // Its dim lifts with it, as a tapped Back's does (use-route-swipe.ts popOff): the push laid the page beneath under
+    // --ch-push-dim, and this pop used to drop it in one frame. A veil over the page, under the copy, opacity only.
+    const veil = popVeil(copy, frame);
+    const lift = veil.animate?.([{ opacity: share }, { opacity: 0 }], { ...timing, fill: 'forwards' });
+    if (!lift) veil.remove();
+    else lift.finished.then(() => veil.remove(), () => veil.remove());
     // The page coming back takes no taps until it has landed (E-2), as a pushed one doesn't.
     if (under && back) {
       under.setAttribute(CH_ARRIVING, '');
@@ -536,7 +657,7 @@ function playDeskHistory() {
   document.body.appendChild(copy);
   const css = getComputedStyle(document.documentElement);
   const fade = mode === 'fade';
-  const out = { duration: msToken(css, fade ? '--ch-dur-vt-fade' : '--ch-dur-vt-out', fade ? CH_FADE_MS : 120), easing: css.getPropertyValue('--ch-ease-vt-out').trim() || 'ease-in' };
+  const out = { duration: msToken(css, fade ? '--ch-dur-vt-fade' : '--ch-dur-vt-out', fade ? CH_FADE_MS : 120), easing: css.getPropertyValue('--ch-ease-vt-out').trim() || `cubic-bezier(${CH_EASE_OUT.join(', ')})` };
   const into = { duration: msToken(css, fade ? '--ch-dur-vt-fade' : '--ch-dur-vt-in', 180), easing: css.getPropertyValue('--ch-ease-vt-in').trim() || 'ease-out' };
   // The next frame, once the router's synchronous commit has put the page come back to in place.
   requestAnimationFrame(() => {

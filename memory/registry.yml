@@ -1124,6 +1124,10 @@ features:
         # fills it are both new (2026-09) and both outside GOVERNED_PATTERNS.
         - src/hooks/golf/use-surface-prewarm.ts
         - src/lib/golf/client-resource-cache.ts
+        # MSG-1 (2026-12-03): the offline outbox the thread hook drains, and the
+        # Messages badge's unread count (MSG-6 mute rule).
+        - src/lib/golf/message-outbox.ts
+        - src/lib/golf/unread-message-count.ts
       db:
         - supabase/migrations/*messag*.sql
         # P-2 polls' held guards (vote guard, payload freeze).
@@ -1226,8 +1230,11 @@ features:
         - src/app/golf/actions/dashboard-data.ts
         - src/app/golf/actions/command-palette.ts
         - src/app/golf/actions/practice-plans.ts
+        - src/app/golf/actions/practice-create.ts
         - src/app/golf/actions/practice-publish.ts
         - src/app/golf/actions/practice-library.ts
+        - src/app/golf/actions/practice-schedule.ts
+        - src/app/api/cron/practice-scheduled-publish/**
       services:
         - src/lib/supabase/**
         - src/lib/golf/nav-registry.ts
@@ -2089,6 +2096,7 @@ features:
       api: []
       actions:
         - src/app/lifting/actions/invites.ts
+        - src/clubhouse/data/suggestion.ts
       services:
         - src/lib/notifications/email.ts
         - src/lib/auth/send-password-reset.ts
@@ -2100,6 +2108,7 @@ features:
         - src/lib/email/__tests__/reply-to.test.ts
         - src/lib/coachhelm/v3/foundation/__tests__/email.test.ts
         - src/app/lifting/actions/__tests__/invites-outbound-gate.test.ts
+        - src/clubhouse/data/__tests__/suggestion.test.ts
     integrations:
       - resend
     review:
@@ -2225,8 +2234,12 @@ features:
         - src/lib/native/**
         - src/lib/utils/capacitor.ts
         # Native-UA marketing redirect must exempt the app-shell resources
-        # (/sw.js, /manifest.json, /offline.html, /monitoring).
+        # (/sw.js, /manifest.json, /offline.html, /monitoring, /warm).
         - src/proxy.ts
+        # Keeps the page function booted so the app's first Home doesn't wait on a cold start.
+        - src/app/warm/page.tsx
+        - src/app/api/cron/warm-pages/route.ts
+        - src/lib/cron/warm-pages.ts
         - src/lib/utils/push-registration.ts
         - src/lib/utils/haptics-pref.ts
         - src/lib/fairway/haptics.ts
@@ -2236,6 +2249,8 @@ features:
         - ios/App/CapApp-SPM/**
         - capacitor.config.ts
       tests:
+        - src/lib/cron/__tests__/warm-pages.test.ts
+        - src/__tests__/proxy-shell-files.test.ts
         - src/test/lib/native-capabilities.test.ts
         - src/test/lib/haptics-pref.test.ts
         - src/test/lib/push-registration-pending-token.test.ts

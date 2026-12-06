@@ -144,7 +144,8 @@ export interface ChReadView {
   rail: Array<{ label: string; rows: ChReadsRailRow[] }>;
   counts: { insights: number; needs: number };
   missing?: ChBoardMissing;
-  failed: { rounds: boolean; plans: boolean; themes: boolean };
+  /** `extras` names the extra reads that failed (round cache, hole scores); absent when none did. */
+  failed: { rounds: boolean; plans: boolean; themes: boolean; extras?: Array<'cache' | 'holes'> };
   calls: ChReadCalls;
 }
 
@@ -455,7 +456,7 @@ export function toChReadView(dive: ChDeepDive, raw: ReadonlyMap<string, Evidence
     rail: railOf(dive.list, role, raw),
     counts: { insights: dive.counts.insights ?? dive.list.length, needs: dive.counts.needs ?? 0 },
     ...(dive.missing ? { missing: dive.missing } : {}),
-    failed: { rounds: dive.roundsFailed, plans: dive.plansFailed, themes: dive.themesFailed },
+    failed: { rounds: dive.roundsFailed, plans: dive.plansFailed, themes: dive.themesFailed, ...(extras?.failed?.length ? { extras: extras.failed } : {}) },
     calls,
   };
 }

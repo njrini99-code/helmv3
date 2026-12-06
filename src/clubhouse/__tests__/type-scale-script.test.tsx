@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readDynamicTypeScale, useChDynamicType } from '../lib/dynamic-type';
+import { readDynamicTypeReadScale, readDynamicTypeScale, useChDynamicType } from '../lib/dynamic-type';
 import { typeScaleValue } from '../lib/type-scale';
 import { TYPE_SCALE_BOOT } from '../shell/TypeScaleScript';
 
@@ -13,6 +13,7 @@ import { TYPE_SCALE_BOOT } from '../shell/TypeScaleScript';
  */
 const root = document.documentElement;
 const stamped = () => root.style.getPropertyValue('--ch-type-scale');
+const stampedRead = () => root.style.getPropertyValue('--ch-type-scale-read');
 const boot = () => new Function(TYPE_SCALE_BOOT)();
 
 /** A phone whose `-apple-system-body` reads `px` (WebKit's Text Size), or a desk (`coarse: false`). */
@@ -44,6 +45,7 @@ let restore: (() => void) | null = null;
 beforeEach(() => {
   window.history.replaceState(null, '', '/golf/dashboard/stats');
   root.style.removeProperty('--ch-type-scale');
+  root.style.removeProperty('--ch-type-scale-read');
 });
 afterEach(() => {
   cleanup();
@@ -52,6 +54,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   root.style.removeProperty('--ch-type-scale');
+  root.style.removeProperty('--ch-type-scale-read');
 });
 
 function Clubhouse() {
@@ -72,6 +75,41 @@ describe('TypeScaleScript: the first frame is already at the iPhone’s Text Siz
     boot();
     expect(stamped()).toBe(typeScaleValue(readDynamicTypeScale(document)!));
     expect(stamped()).toBe(typeScaleValue(23 / 17));
+  });
+
+  // NA-9 (owner pick, 3 Dec 2026): reading text keeps growing past XXL, to AX3 (40px), on its own scale; chrome stays capped.
+  it.each([19, 23, 28, 33, 40, 47, 53])('stamps the reading scale the library reads at a %ipx body', (px) => {
+    restore = device(px);
+    boot();
+    expect(stampedRead()).toBe(typeScaleValue(readDynamicTypeReadScale(document)!));
+    expect(stamped()).toBe(typeScaleValue(readDynamicTypeScale(document)!));
+  });
+
+  it('the reading scale passes XXL and stops at AX3; the chrome scale stops at XXL', () => {
+    restore = device(33);
+    boot();
+    expect(stampedRead()).toBe(typeScaleValue(33 / 17));
+    expect(stamped()).toBe(typeScaleValue(23 / 17));
+    restore();
+    restore = device(53);
+    boot();
+    expect(stampedRead()).toBe(typeScaleValue(40 / 17));
+  });
+
+  it('the hook keeps both scales the script stamped, and stamps no reading scale at the default size', () => {
+    restore = device(33);
+    boot();
+    const before = [stamped(), stampedRead()];
+    render(<Clubhouse />);
+    expect([stamped(), stampedRead()]).toEqual(before);
+    cleanup();
+    restore();
+    root.style.removeProperty('--ch-type-scale');
+    root.style.removeProperty('--ch-type-scale-read');
+    restore = device(17);
+    boot();
+    render(<Clubhouse />);
+    expect(stampedRead()).toBe('');
   });
 
   // F-0014 (audit 13 Nov 2026, CR-03): below the default Text Size the scale was clamped to 14/17, so the 12, 13 and 14

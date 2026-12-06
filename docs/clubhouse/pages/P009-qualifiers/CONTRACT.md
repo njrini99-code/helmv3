@@ -157,6 +157,14 @@ back unchanged while it is on or before the start date, and cleared once a new
 start date passes it, so 90504 never fires on a field the coach can't see
 (2026-10-17). Problems are alerts tied to their fields (91804).
 
+Adjust a player's score correction (KB-1, owner 2026-12-03): the to par is
+worked out as the strokes minus the round's par (the tee's, else the par every
+card in the round agrees on, D-33), shown read-only with where the par comes
+from, and Change types it by hand with a ± key, since the digit pad has no
+minus. With the par unknown, or the round courses unread, the to par is typed by
+hand and required: it is never guessed. Strokes 18 to 200 and a to par of −40 to
+130 hold either way; a worked-out to par outside that is said under Strokes.
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 90501 | CH-09101 | `THE_NAME_IS_EMPTY` | The name is empty |
@@ -231,6 +239,10 @@ page again (91402), and Retry runs the write again (91401).
 | 90633 | CH-09220 | `A_REFRESH_OF_A_QUALIFIERS_STANDINGS_FAILS` | A refresh of a qualifier's standings fails after they were showing (a live update, a write's re-read, Try again) |
 | 90634 | CH-09223 | `THE_PLAYERS_ROUNDS_PANEL_CRASHES` | The player's rounds panel crashes (desktop, beside the leaderboard) |
 | 90635 | CH-09224 | `EDIT_AN_ENTRANT_WHOSE_PROFILE_CANNOT_BE` | Edit: an entrant whose profile cannot be read (injured, redshirt or inactive: the profile read admits active members only) |
+| 90636 | CH-09011 | `REOPENING_THE_SQUAD_FAILS` | Reopening the squad fails |
+| 90637 | CH-09012 | `THE_SQUAD_IS_REOPENED_BUT_TELLING_THE` | The squad is reopened but telling the players failed |
+| 90638 | CH-09013 | `CORRECTING_A_SCORE_WITHDRAWING_OR_DISQUALIFYING_A` | Correcting a score, withdrawing or disqualifying a player, or putting one back fails |
+| 90639 | CH-09014 | `A_SCORE_IS_CORRECTED_BUT_THE_PLAYER` | A score is corrected but the player was not told |
 | 90680 | CH-09080 | `EXPORT_STANDINGS_FAILS_THE_BROWSER_REFUSED_THE` | Export standings fails: the browser refused the file (launch readiness F-02) |
 | 90681 | CH-09281 | `QUALIFIER_TIE_RULE_DID_NOT_LOAD` | Create or edit: the qualifier's tie rule doesn't load (launch readiness F-04) |
 | 90682 | CH-09282 | `QUALIFIER_EXEMPTIONS_DID_NOT_LOAD` | Edit: the qualifier's exemptions don't load (F-06) |
@@ -260,7 +272,8 @@ category only because its kind (network and UX) defaults here.
 | 90708 | CH-09909 | `COACH_A_ROUND_NUMBERS_CARDS_MIX_9` | Coach: a round number's cards mix 9 and 18 holes |
 
 From the shell (P001): 10701 CH-1901, 10702 CH-1902, 10703 CH-1903,
-10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10790 CH-1990, 10791 CH-1991.
+10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10707 CH-1912, 10708 CH-1913,
+10790 CH-1990, 10791 CH-1991.
 
 ## 08 — Permission / authorization
 
@@ -392,6 +405,7 @@ qualifier itself is never deleted from this page.
 | 91102 | CH-09503 | `START_SELECTING` | Start selecting |
 | 91103 | CH-09504 | `REMOVE_A_COACHS_PICK` | Remove a coach's pick |
 | 91104 | CH-09505 | `CONFIRM_THE_SQUAD` | Confirm the squad |
+| 91105 | CH-09506 | `REOPEN_THE_SQUAD` | Reopen the squad |
 
 ## 12 — State preservation
 

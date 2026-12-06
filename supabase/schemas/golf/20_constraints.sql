@@ -328,11 +328,35 @@ ALTER TABLE ONLY "public"."golf_qualifier_entries"
 ALTER TABLE ONLY "public"."golf_qualifier_entries"
     ADD CONSTRAINT "golf_qualifier_entries_qualifier_id_player_id_key" UNIQUE ("qualifier_id", "player_id");
 
+ALTER TABLE ONLY "public"."golf_qualifier_entry_reasons"
+    ADD CONSTRAINT "golf_qualifier_entry_reasons_pkey" PRIMARY KEY ("qualifier_id", "player_id");
+
+ALTER TABLE ONLY "public"."golf_qualifier_entry_reasons"
+    ADD CONSTRAINT "golf_qualifier_entry_reasons_reason_check" CHECK (("char_length"("btrim"("reason")) >= 1) AND ("char_length"("btrim"("reason")) <= 300));
+
+ALTER TABLE ONLY "public"."golf_qualifier_entry_reasons"
+    ADD CONSTRAINT "golf_qualifier_entry_reasons_status_check" CHECK (("status" = ANY (ARRAY['withdrawn'::"text", 'disqualified'::"text"])));
+
 ALTER TABLE ONLY "public"."golf_qualifier_round_courses"
     ADD CONSTRAINT "golf_qualifier_round_courses_pkey" PRIMARY KEY ("id");
 
 ALTER TABLE ONLY "public"."golf_qualifier_round_courses"
     ADD CONSTRAINT "golf_qualifier_round_courses_qualifier_id_round_number_key" UNIQUE ("qualifier_id", "round_number");
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_pkey" PRIMARY KEY ("id");
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_note_check" CHECK (("char_length"("btrim"("note")) >= 1) AND ("char_length"("btrim"("note")) <= 500));
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_round_number_check" CHECK (("round_number" >= 1) AND ("round_number" <= 50));
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_score_to_par_check" CHECK (("score_to_par" >= '-40'::integer) AND ("score_to_par" <= 130));
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_total_score_check" CHECK (("total_score" >= 18) AND ("total_score" <= 200));
 
 ALTER TABLE ONLY "public"."golf_qualifier_selections"
     ADD CONSTRAINT "golf_qualifier_selections_pkey" PRIMARY KEY ("qualifier_id", "player_id");
@@ -916,6 +940,24 @@ ALTER TABLE ONLY "public"."golf_qualifier_round_courses"
 ALTER TABLE ONLY "public"."golf_qualifier_round_courses"
     ADD CONSTRAINT "golf_qualifier_round_courses_qualifier_id_fkey" FOREIGN KEY ("qualifier_id") REFERENCES "public"."golf_qualifiers"("id") ON DELETE CASCADE;
 
+ALTER TABLE ONLY "public"."golf_qualifier_entry_reasons"
+    ADD CONSTRAINT "golf_qualifier_entry_reasons_player_id_fkey" FOREIGN KEY ("player_id") REFERENCES "public"."golf_players"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_qualifier_entry_reasons"
+    ADD CONSTRAINT "golf_qualifier_entry_reasons_qualifier_id_fkey" FOREIGN KEY ("qualifier_id") REFERENCES "public"."golf_qualifiers"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_qualifier_entry_reasons"
+    ADD CONSTRAINT "golf_qualifier_entry_reasons_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "public"."golf_teams"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_player_id_fkey" FOREIGN KEY ("player_id") REFERENCES "public"."golf_players"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_qualifier_id_fkey" FOREIGN KEY ("qualifier_id") REFERENCES "public"."golf_qualifiers"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_qualifier_score_corrections"
+    ADD CONSTRAINT "golf_qualifier_score_corrections_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "public"."golf_teams"("id") ON DELETE CASCADE;
+
 ALTER TABLE ONLY "public"."golf_qualifier_selections"
     ADD CONSTRAINT "golf_qualifier_selections_player_id_fkey" FOREIGN KEY ("player_id") REFERENCES "public"."golf_players"("id") ON DELETE CASCADE;
 
@@ -1450,3 +1492,65 @@ ALTER TABLE ONLY "public"."golf_division_cohort"
 
 ALTER TABLE ONLY "public"."clubhouse_sessions"
     ADD CONSTRAINT "clubhouse_sessions_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "public"."golf_teams"("id") ON DELETE SET NULL;
+
+ALTER TABLE ONLY "public"."golf_tournament_score_notes"
+    ADD CONSTRAINT "golf_tournament_score_notes_pkey" PRIMARY KEY ("round_event_id", "player_id");
+
+ALTER TABLE ONLY "public"."golf_tournament_score_notes"
+    ADD CONSTRAINT "golf_tournament_score_notes_player_id_fkey" FOREIGN KEY ("player_id") REFERENCES "public"."golf_players"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_tournament_score_notes"
+    ADD CONSTRAINT "golf_tournament_score_notes_round_event_id_team_id_fkey" FOREIGN KEY ("round_event_id", "team_id") REFERENCES "public"."golf_tournament_rounds"("round_event_id", "team_id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_tournament_score_notes"
+    ADD CONSTRAINT "golf_tournament_score_notes_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
+-- Practice (HELD 20261201100000, 20261201100500, 20261201140000).
+ALTER TABLE ONLY "public"."golf_practice_plans"
+    ADD CONSTRAINT "golf_practice_plans_publish_at_shape" CHECK ((("publish_at" IS NULL) = ("publish_at_set_by" IS NULL)));
+
+ALTER TABLE ONLY "public"."golf_team_drills"
+    ADD CONSTRAINT "golf_team_drills_score_format_shape" CHECK ((("score_format" IS NULL) OR
+CASE
+    WHEN ("pg_catalog"."jsonb_typeof"("score_format") <> 'object'::"text") THEN false
+    WHEN (("score_format" ? 'best'::"text") AND (("pg_catalog"."jsonb_typeof"(("score_format" -> 'best'::"text")) <> 'string'::"text") OR ("pg_catalog"."char_length"(("score_format" ->> 'best'::"text")) > 60))) THEN false
+    WHEN (("score_format" ->> 'type'::"text") = 'makes'::"text") THEN ((((("score_format" - 'type'::"text") - 'attempts'::"text") - 'best'::"text") = '{}'::"jsonb") AND
+    CASE
+        WHEN (("pg_catalog"."jsonb_typeof"(("score_format" -> 'attempts'::"text")) = 'number'::"text") AND (("score_format" ->> 'attempts'::"text") ~ '^[0-9]{1,3}$'::"text")) THEN ((("score_format" ->> 'attempts'::"text"))::integer >= 1) AND ((("score_format" ->> 'attempts'::"text"))::integer <= 100)
+        ELSE false
+    END)
+    WHEN (("score_format" ->> 'type'::"text") = 'points'::"text") THEN (((("score_format" - 'type'::"text") - 'best'::"text")) = '{}'::"jsonb")
+    ELSE false
+END));
+
+ALTER TABLE ONLY "public"."golf_practice_plan_line_done"
+    ADD CONSTRAINT "golf_practice_plan_line_done_pkey" PRIMARY KEY ("plan_id", "player_id", "block_id");
+
+ALTER TABLE ONLY "public"."golf_practice_plan_line_done"
+    ADD CONSTRAINT "golf_practice_plan_line_done_plan_id_fkey" FOREIGN KEY ("plan_id") REFERENCES "public"."golf_practice_plans"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_practice_plan_line_done"
+    ADD CONSTRAINT "golf_practice_plan_line_done_player_id_fkey" FOREIGN KEY ("player_id") REFERENCES "public"."golf_players"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_practice_plan_line_done"
+    ADD CONSTRAINT "golf_practice_plan_line_done_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "public"."golf_teams"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_practice_drill_results"
+    ADD CONSTRAINT "golf_practice_drill_results_pkey" PRIMARY KEY ("id");
+
+ALTER TABLE ONLY "public"."golf_practice_drill_results"
+    ADD CONSTRAINT "golf_practice_drill_results_one_per_block" UNIQUE ("plan_id", "block_id", "drill_id", "player_id");
+
+ALTER TABLE ONLY "public"."golf_practice_drill_results"
+    ADD CONSTRAINT "golf_practice_drill_results_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "public"."golf_teams"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_practice_drill_results"
+    ADD CONSTRAINT "golf_practice_drill_results_plan_id_fkey" FOREIGN KEY ("plan_id") REFERENCES "public"."golf_practice_plans"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_practice_drill_results"
+    ADD CONSTRAINT "golf_practice_drill_results_drill_id_fkey" FOREIGN KEY ("drill_id") REFERENCES "public"."golf_team_drills"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_practice_drill_results"
+    ADD CONSTRAINT "golf_practice_drill_results_player_id_fkey" FOREIGN KEY ("player_id") REFERENCES "public"."golf_players"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_practice_drill_results"
+    ADD CONSTRAINT "golf_practice_drill_results_version_fk" FOREIGN KEY ("plan_id", "version") REFERENCES "public"."golf_practice_plan_versions"("plan_id", "version") ON DELETE CASCADE;

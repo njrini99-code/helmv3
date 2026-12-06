@@ -586,7 +586,8 @@ describe('Settings · 84xx loading', () => {
     await user.type(screen.getByLabelText('Full name'), 's');
     await user.click(within(card('Profile')).getByRole('button', { name: 'Save changes' }));
     const busy = within(card('Profile')).getByRole('button', { name: 'Saving…' });
-    expect(busy).toBeDisabled();
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(busy).toHaveAttribute('aria-disabled', 'true');
     expect(code('CH-8402')).not.toBeNull();
     await act(async () => resolve({ success: true }));
     expect(saveProfile).toHaveBeenCalledTimes(1);
@@ -822,6 +823,13 @@ function assistantData(): ChSettingsData {
   return { ...d, coachhelm: ok({ ...ch, team: { enabled: true, disabledAt: null, isHeadCoach: false } }) };
 }
 
+/** CH-8217: the team switch's check or read failed, so there is no team row to draw. */
+function teamFailedData(): ChSettingsData {
+  const d = coachData();
+  const ch = (d.coachhelm as { value: ChCoachHelmSettings }).value;
+  return { ...d, coachhelm: ok({ ...ch, team: null, teamFailed: true }) };
+}
+
 /** The browser reports no network for as long as the test runs. */
 function goOffline() {
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => false });
@@ -917,6 +925,37 @@ describe('Settings · opening and permission', () => {
     expect(writes.setCoachHelmTeam).not.toHaveBeenCalled();
   });
 
+  it('CH-8217 a team switch whose check failed says the team settings didn’t load, with Try again, never hides or locks it', async () => {
+    const { user, writes } = setup({ data: teamFailedData(), section: 'coachhelm' });
+    await expectCode('CH-8217', /Team settings didn’t load/);
+    expect(screen.queryByRole('switch', { name: 'CoachHelm for the whole team' })).toBeNull();
+    expect(screen.queryByText('Only the head coach can change this.')).toBeNull();
+    // The coach's own switch is still there.
+    expect(screen.getByRole('switch', { name: 'CoachHelm on your dashboards' })).toBeTruthy();
+    await user.click(within(code('CH-8217') as HTMLElement).getByRole('button', { name: 'Try again' }));
+    expect(writes.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('CH-8217 Try again that reads the team switch puts it back; a later failed read steps it aside again', async () => {
+    const { user, writes, serve } = setup({ data: teamFailedData(), section: 'coachhelm' });
+    await user.click(within(code('CH-8217') as HTMLElement).getByRole('button', { name: 'Try again' }));
+    expect(writes.refresh).toHaveBeenCalledTimes(1);
+    // router.refresh brings the page again with the team switch read.
+    serve(coachData());
+    expect(code('CH-8217')).toBeNull();
+    expect(screen.getByRole('switch', { name: 'CoachHelm for the whole team' })).toBeTruthy();
+    // A later read that fails again says so, and the switch steps aside rather than showing beside the notice.
+    serve(teamFailedData());
+    await expectCode('CH-8217', /Team settings didn’t load/);
+    expect(screen.queryByRole('switch', { name: 'CoachHelm for the whole team' })).toBeNull();
+  });
+
+  it('CH-8217 a team switch that loaded shows no team notice', () => {
+    setup({ section: 'coachhelm' });
+    expect(screen.getByRole('switch', { name: 'CoachHelm for the whole team' })).toBeTruthy();
+    expect(code('CH-8217')).toBeNull();
+  });
+
   it('80805 an assistant coach still gets the team cards; a write the database refuses reads as that card failing', async () => {
     const { user } = setup({ data: assistantData(), section: 'team', writes: { saveTeam: vi.fn(() => fail('permission denied for table golf_teams')) } });
     for (const name of ['Team details', 'Invite players', 'Scoring and format', 'Event reminders']) expect(card(name)).toBeTruthy();
@@ -934,9 +973,10 @@ describe('Settings · saving', () => {
     await user.click(within(card('Profile')).getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByText('Profile saved')).toBeTruthy();
     expect(hapticSpy).toHaveBeenCalledWith('success');
-    expect(await within(card('Profile')).findByText('Saved')).toBeTruthy();
-    // The bar holds only its Saved; the buttons have nothing left to do.
-    expect(within(card('Profile')).queryByRole('button', { name: 'Save changes' })).toBeNull();
+    // CB-3: the Save key itself turns into the check, and the bar's status says Saved once; Discard has gone.
+    await waitFor(() => expect(within(card('Profile')).getByRole('button', { name: 'Save changes' })).toHaveAttribute('data-ch-done'));
+    expect(card('Profile').querySelector('.ch-set-status')?.textContent).toBe('Saved');
+    expect(within(card('Profile')).queryByRole('button', { name: 'Discard' })).toBeNull();
   });
 
   it('80902 a CoachHelm autosave that lands is silent too: no toast, no success haptic, and its row says Saved', async () => {
@@ -1005,7 +1045,8 @@ describe('Settings · saving', () => {
     await expectCode('CH-8001');
     await user.click(within(code('CH-8001') as HTMLElement).getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(within(card('Profile')).queryByText('Unsaved changes')).toBeNull());
-    expect(within(card('Profile')).queryByRole('button', { name: 'Save changes' })).toBeNull();
+    // Clean: the only key left is the landed save's check (CB-3), which saves nothing.
+    expect(within(card('Profile')).getByRole('button', { name: 'Save changes' })).toHaveAttribute('data-ch-done');
     expect(writes.refresh).toHaveBeenCalledTimes(1);
 
     await openSection(user, /^Team/);
@@ -1168,7 +1209,9 @@ describe('Settings · Golf profile shows one handicap, "Handicap index", the num
     await user.type(f, '+1.2');
     await user.click(within(card('Golf details')).getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(writes.saveGolf).toHaveBeenCalledWith(expect.objectContaining({ handicap: '2.4', handicapIndex: '+1.2' })));
-    await waitFor(() => expect(within(card('Golf details')).queryByRole('button', { name: 'Save changes' })).toBeNull());
+    // Clean: the key is the landed save's check (CB-3), not a key with something left to save.
+    await waitFor(() => expect(within(card('Golf details')).getByRole('button', { name: 'Save changes' })).toHaveAttribute('data-ch-done'));
+    expect(within(card('Golf details')).queryByText('Unsaved changes')).toBeNull();
     expect(f).toHaveValue('+1.2');
   });
 
@@ -1369,7 +1412,7 @@ describe('Settings · what a saved value does when the person leaves the section
     const { user, serve } = setup({ section: 'team' });
     await user.click(screen.getByRole('radio', { name: 'Match play' }));
     await user.click(within(card('Scoring and format')).getByRole('button', { name: 'Save changes' }));
-    await within(card('Scoring and format')).findByText('Saved');
+    await waitFor(() => expect(card('Scoring and format').querySelector('.ch-set-status')?.textContent).toBe('Saved'));
     serve({ ...coachData(), teamName: 'Junior varsity' });
     expect(document.querySelector('.ch-set-head .ch-head__eyebrow')!.textContent).toContain('Junior varsity');
     await openSection(user, /^Account/);
@@ -2206,7 +2249,8 @@ describe('Settings · phone (docs/clubhouse/phone/settings.md)', () => {
       const sheet = await openProfile(user);
       await user.type(within(sheet).getByLabelText('Full name'), ' Jr');
       await user.click(within(sheet).getByRole('button', { name: 'Save' }));
-      expect(within(sheet).getByRole('button', { name: 'Saving…' })).toBeDisabled();
+      // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+      expect(within(sheet).getByRole('button', { name: 'Saving…' })).toHaveAttribute('aria-disabled', 'true');
       expect(code('CH-8402')).not.toBeNull();
       // Nothing closes it meanwhile: not Cancel, not a swipe (which springs back), and no discard question.
       await user.click(within(sheet).getByRole('button', { name: 'Cancel' }));
@@ -2785,6 +2829,16 @@ describe('Settings · phone (docs/clubhouse/phone/settings.md)', () => {
       await expectCode('CH-8211', /CoachHelm settings didn’t load/);
       expect(screen.queryByRole('list', { name: 'Priorities, most important first' })).toBeNull();
       await user.click(within(code('CH-8211') as HTMLElement).getByRole('button', { name: 'Try again' }));
+      expect(writes.refresh).toHaveBeenCalledTimes(1);
+    });
+
+    it('CH-8217 a team switch whose check failed says so in the On and off group, with Try again', async () => {
+      const { user, writes } = phone({ data: teamFailedData() });
+      await openRow(user, /^CoachHelm/);
+      const power = await screen.findByRole('region', { name: 'On and off' });
+      expect(within(power).getByText('Team settings didn’t load')).toBeTruthy();
+      expect(within(power).queryByRole('switch', { name: 'CoachHelm for the whole team' })).toBeNull();
+      await user.click(within(code('CH-8217') as HTMLElement).getByRole('button', { name: 'Try again' }));
       expect(writes.refresh).toHaveBeenCalledTimes(1);
     });
   });

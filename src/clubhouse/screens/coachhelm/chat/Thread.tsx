@@ -46,6 +46,8 @@ export interface AskThreadProps {
   team?: string;
   /** The coach pressed Stop on the last turn. */
   stoppedTurn?: string | null;
+  /** The stopped turn was cut off on an earlier visit (finding 4): its notice says to ask again, not that it stopped. */
+  stoppedRestored?: boolean;
   messages: UIMessage[];
   /** A turn is in flight. */
   busy: boolean;
@@ -119,7 +121,7 @@ const pendingTurn = (id: string): AskAssistantTurn => ({ role: 'assistant', id, 
  * open and fold, charts land and text streams without the thread scrolling. It follows the newest words only when the coach
  * has scrolled to the live edge; otherwise the Latest key says there is more below.
  */
-export function AskThread({ viewer = 'coach', team, stoppedTurn = null, onArtifact, messages, busy, error, offline, phone, players, onApprove, onDeny, onSend, onRetry, onNewChat, evidenceFocus, onOpenEvidence, density = 'full', jumpHost, onCardPhase, onEditCard, onApproveAll, onOpenReceipt, island }: AskThreadProps) {
+export function AskThread({ viewer = 'coach', team, stoppedTurn = null, stoppedRestored = false, onArtifact, messages, busy, error, offline, phone, players, onApprove, onDeny, onSend, onRetry, onNewChat, evidenceFocus, onOpenEvidence, density = 'full', jumpHost, onCardPhase, onEditCard, onApproveAll, onOpenReceipt, island }: AskThreadProps) {
   const toast = useToast();
   const reduced = useChReducedMotion();
   const turns = useMemo(() => buildTurns(messages, { busy }), [messages, busy]);
@@ -309,7 +311,7 @@ export function AskThread({ viewer = 'coach', team, stoppedTurn = null, onArtifa
                 // The turn that answers the page's question keeps one identity from the moment the question is sent, so the island that
                 // waited is the island that works: nothing remounts when the server opens the turn.
                 const answersQuestion = question?.role === 'user' && turnIndex === 1;
-                const end: TurnEnd | null = !isLast || busy ? null : error ? { kind: 'failed', notice: error } : stoppedTurn !== null ? { kind: 'stopped' } : null;
+                const end: TurnEnd | null = !isLast || busy ? null : error ? { kind: 'failed', notice: error } : stoppedTurn !== null ? { kind: 'stopped', restored: stoppedRestored } : null;
                 return (
                   <AnswerCard
                     key={answersQuestion ? `answer-${question.id}` : turn.id}

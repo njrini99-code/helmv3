@@ -12,7 +12,7 @@ import { Zone, ZoneBig as Big, ZoneBlock as Vis } from '../../ui/Zone';
 
 /**
  * The Rounds tab's parity figures (PARITY.md SC12 to SC14): the score of every
- * round in the window on a line, the personal bests, and this window against
+ * round in the window on a line, the window's best scores (not "personal" bests: they are window-scoped), and this window against
  * the one before it. A card on the desktop, a panel on the phone.
  */
 function Card({ id, title, meta, phone, children }: { id: string; title: string; meta?: string; phone: boolean; children: ReactNode }) {
@@ -130,8 +130,8 @@ export function RoundsExtra({
             {x.series.score.length >= 2 ? <RoundLine points={x.series.score} digits={0} label="Score by round" lowerIsBetter avg={x.series.avg?.score} /> : <Empty code="CH-5314">A line needs two rounds; this window has {x.series.score.length}.</Empty>}
           </Vis>
           {(filter.holes === '18' || (filter.holes === 'all' && hasBest(b))) && (
-            <Vis id="rx-bests" title="Personal bests" note="In this window, 18 holes">
-              <BestTiles b={b} at={at} label="Personal bests" />
+            <Vis id="rx-bests" title="Best scores" note="In this window, 18 holes">
+              <BestTiles b={b} at={at} label="Best scores" />
               {card && (
                 <div className="ch-bestcard__act">
                   <BestCardShare card={card} />
@@ -140,8 +140,8 @@ export function RoundsExtra({
             </Vis>
           )}
           {x.bests9 && filter.holes !== '18' && (
-            <Vis id="rx-bests9" title={filter.holes === '9' ? 'Personal bests' : 'Personal bests, 9 holes'} note="In this window, 9 holes">
-              <BestTiles b={x.bests9} at={at} label="Personal bests, 9 holes" />
+            <Vis id="rx-bests9" title={filter.holes === '9' ? 'Best scores' : 'Best scores, 9 holes'} note="In this window, 9 holes">
+              <BestTiles b={x.bests9} at={at} label="Best scores, 9 holes" />
             </Vis>
           )}
         </Zone>
@@ -207,8 +207,8 @@ export function RoundsExtra({
       )}
       {/* A 9-hole score and an 18-hole score are not the same best: each length is listed on its own. */}
       {(filter.holes === '18' || (filter.holes === 'all' && hasBest(b))) && (
-        <Card id="rx-bests" title="Personal bests" meta="In this window, 18 holes" phone={phone}>
-          <BestTiles b={b} at={at} label="Personal bests" />
+        <Card id="rx-bests" title="Best scores" meta="In this window, 18 holes" phone={phone}>
+          <BestTiles b={b} at={at} label="Best scores" />
           {card && (
             <div className="ch-bestcard__act">
               <BestCardShare card={card} />
@@ -217,8 +217,8 @@ export function RoundsExtra({
         </Card>
       )}
       {x.bests9 && filter.holes !== '18' && (
-        <Card id="rx-bests9" title={filter.holes === '9' ? 'Personal bests' : 'Personal bests, 9 holes'} meta="In this window, 9 holes" phone={phone}>
-          <BestTiles b={x.bests9} at={at} label="Personal bests, 9 holes" />
+        <Card id="rx-bests9" title={filter.holes === '9' ? 'Best scores' : 'Best scores, 9 holes'} meta="In this window, 9 holes" phone={phone}>
+          <BestTiles b={x.bests9} at={at} label="Best scores, 9 holes" />
         </Card>
       )}
       {!noCompare && <Card id="rx-compare" title="This window against the one before" meta={compareNote} phone={phone}>

@@ -3,7 +3,7 @@
 import { ChevronRight, Ellipsis, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { archiveTeamDrill, copyLibraryDrill, deletePracticeGroup, deletePracticeTemplate, renamePracticeTemplate, savePracticeGroup, savePracticeTemplate, updateTeamDrill } from '@/app/golf/actions/practice-library';
 import type { DrillKind, PlanArea, PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
 import type { ChDrillDetail, ChDrillRow, ChPracticeGroup, ChPracticeTemplate, ChRosterRow } from '../../data/practice-library-shape';
@@ -29,13 +29,87 @@ import { EmptyState } from '../../ui/States';
 import { SectionBoundary } from '../../ui/SectionBoundary';
 import { useToast } from '../../ui/Toast';
 import { chReport } from '../../lib/track';
+import { ListPresence, PresenceRow } from '../../ui/ListPresence';
 import { NewDrillSheet } from './builder/Sheets';
+import { fmtMinutes } from './builder/builder-model';
 import { PracticeTabs, type PracticeTab } from './PracticeTabs';
 import { AREA_WORDS, PLAN_STARTERS } from './starters';
+import { Input, Textarea } from '../../ui/Input';
 
 const AREAS = Object.entries(AREA_WORDS) as Array<[PlanArea, string]>;
 const KIND_WORD: Record<DrillKind, string> = { skill: 'Skill', random: 'Random', pressure: 'Pressure' };
-const hours = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}` : `${m} min`);
+/** A drill's facts in one line: "Putting · Skill · 20 min · Pairs". Durations as everywhere in Practice ("1 h 10"). */
+const factsLine = (d: ChDrillRow) => [d.areaLabel, d.kind ? KIND_WORD[d.kind] : null, d.minutes != null ? fmtMinutes(d.minutes) : null, d.players].filter(Boolean).join(' · ');
+const drillKey = (d: ChDrillRow) => `${d.source}:${d.id}`;
+const DRILLS_HREF = '/golf/dashboard/practice/drills';
+
+/**
+ * Restore: an archived drill back in the bank (RULES R8). The action takes `archived: false`; the page refreshes so the
+ * drill moves back into Your drills.
+ */
+function useRestoreDrill(preview: boolean) {
+  const toast = useToast();
+  const { refresh } = useRefresh();
+  const [restoring, setRestoring] = useState(false);
+  const restore = async (drillId: string) => {
+    if (preview) return;
+    setRestoring(true);
+    const r = await archiveTeamDrill({ drillId, archived: false }).catch((err: unknown) => {
+      chReport(err, { surface: 'practice.drill', action: 'practice.restoreDrill', severity: 'high' });
+      return { success: false as const, error: 'Couldn’t restore the drill.' };
+    });
+    setRestoring(false);
+    if (!r.success) return toast({ tone: 'error', title: r.error ?? 'Couldn’t restore the drill.' });
+    toast({ title: 'Back in your drills' });
+    refresh();
+  };
+  return { restore, restoring };
+}
+
+/** A drill's written fields, as a column at the reading measure. Nothing written draws nothing. */
+function DrillFacts({ drill }: { drill: ChDrillDetail }) {
+  return (
+    <dl className="ch-prc-dfacts">
+      {drill.setup && (
+        <div>
+          <dt>Set-up</dt>
+          <dd>{drill.setup}</dd>
+        </div>
+      )}
+      {drill.goal && (
+        <div>
+          <dt>Goal</dt>
+          <dd>{drill.goal}</dd>
+        </div>
+      )}
+      {drill.levels && (
+        <div>
+          <dt>Levels</dt>
+          <dd className="ch-num">{drill.levels}</dd>
+        </div>
+      )}
+      {drill.equipment.length > 0 && (
+        <div>
+          <dt>Bring</dt>
+          <dd className="ch-num">{drill.equipment.map((e) => `${e.item} (${e.qty})`).join(', ')}</dd>
+        </div>
+      )}
+      {drill.scoring.length > 0 && (
+        <div>
+          <dt>Scoring</dt>
+          <dd className="ch-num">{drill.scoring.map((s) => `${s.label}: ${s.points}`).join(' · ')}</dd>
+        </div>
+      )}
+      {drill.tags.length > 0 && (
+        <div>
+          <dt>Tags</dt>
+          <dd>{drill.tags.join(', ')}</dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+const hasFacts = (d: ChDrillDetail) => !!(d.setup || d.goal || d.levels || d.equipment.length || d.scoring.length || d.tags.length);
 
 /** The same head on every tab: the title, the tab's action, and the tabs. */
 function LibraryHead({ tab, title, actionLabel, onAction }: { tab: PracticeTab; title: string; actionLabel?: string; onAction?: () => void }) {
@@ -58,36 +132,93 @@ function LibraryHead({ tab, title, actionLabel, onAction }: { tab: PracticeTab; 
   );
 }
 
-/** `tagged` shows the GolfHelm chip; the GolfHelm section's heading already says it, so only the team's own list asks (L-011). */
-function DrillRowLink({ d, tagged = true, 'data-ctl': ctl }: { d: ChDrillRow; tagged?: boolean; 'data-ctl'?: string }) {
-  const facts = [d.areaLabel, d.kind ? KIND_WORD[d.kind] : null, d.minutes != null ? hours(d.minutes) : null, d.players].filter(Boolean).join(' · ');
+/**
+ * `tagged` shows the GolfHelm chip; the GolfHelm section's heading already says it, so only the team's own list asks (L-011).
+ * On a phone a row opens the drill's page. On a Mac (`onSelect`) it shows the drill in the pane beside the list.
+ */
+function DrillRowLink({ d, tagged = true, selected = false, onSelect, 'data-ctl': ctl }: { d: ChDrillRow; tagged?: boolean; selected?: boolean; onSelect?: (key: string) => void; 'data-ctl'?: string }) {
+  const inner = (
+    <>
+      <span className="ch-prc-row__m">
+        <span className="ch-prc-row__top">
+          <b>{d.name}</b>
+          {tagged && d.source === 'lib' && <Badge>GolfHelm</Badge>}
+          {d.archived && <Badge>Archived</Badge>}
+        </span>
+        <span className="ch-prc-row__w ch-num">{factsLine(d)}</span>
+        {d.levels && <span className="ch-prc-row__l ch-num">{d.levels}</span>}
+      </span>
+      <Icon icon={ChevronRight} size={16} />
+    </>
+  );
   return (
     <li>
-      <Link data-ctl={ctl ?? 'CTL-P017-010'} href={`/golf/dashboard/practice/drills/${d.id}`} className="ch-prc-row">
-        <span className="ch-prc-row__m">
-          <span className="ch-prc-row__top">
-            <b>{d.name}</b>
-            {tagged && d.source === 'lib' && <Badge>GolfHelm</Badge>}
-          </span>
-          <span className="ch-prc-row__w ch-num">{facts}</span>
-          {d.levels && <span className="ch-prc-row__l ch-num">{d.levels}</span>}
-        </span>
-        <Icon icon={ChevronRight} size={16} />
-      </Link>
+      {onSelect ? (
+        <button data-ctl={ctl ?? 'CTL-P017-010'} type="button" className={'ch-prc-row' + (selected ? ' is-sel' : '')} aria-current={selected || undefined} aria-controls="ch-prc-dpane" onClick={() => onSelect(drillKey(d))}>
+          {inner}
+        </button>
+      ) : (
+        <Link data-ctl={ctl ?? 'CTL-P017-113'} href={`${DRILLS_HREF}/${d.id}`} className="ch-prc-row">
+          {inner}
+        </Link>
+      )}
     </li>
   );
 }
 
+/**
+ * The drill beside the list on a Mac: what the drill page says, and the way to it. An archived drill offers Restore here,
+ * the pane's one action besides opening it (RULES R8).
+ */
+function DrillPane({ drill, preview }: { drill: ChDrillDetail; preview: boolean }) {
+  const { restore, restoring } = useRestoreDrill(preview);
+  return (
+    <aside id="ch-prc-dpane" className="ch-prc-dpane" aria-label={`${drill.name}, the drill`}>
+      <header className="ch-prc-dpane__h">
+        {(drill.source === 'lib' || drill.archived) && (
+          <span className="ch-prc-dpane__tags">
+            {drill.source === 'lib' && <Badge>GolfHelm</Badge>}
+            {drill.archived && <Badge tone="warning">Archived</Badge>}
+          </span>
+        )}
+        <h2>{drill.name}</h2>
+        <p className="ch-num">{factsLine(drill)}</p>
+      </header>
+      {hasFacts(drill) ? <DrillFacts drill={drill} /> : <p className="ch-prc-none">{drill.source === 'lib' ? 'GolfHelm hasn’t written a set-up for this one yet.' : 'No set-up or goal written yet. Open the drill to add them.'}</p>}
+      <div className="ch-prc-dpane__a">
+        {drill.archived && (
+          <Button data-ctl="CTL-P017-147" variant="primary" busy={restoring} onClick={() => void restore(drill.id)}>
+            Restore
+          </Button>
+        )}
+        <Button data-ctl="CTL-P017-148" href={`${DRILLS_HREF}/${drill.id}`}>
+          Open drill
+        </Button>
+      </div>
+    </aside>
+  );
+}
+
 /** Drills (N-00 4.1): search, area chips, the team's bank, then GolfHelm's library. */
-export function DrillsPage({ teamId, team, library, preview = false }: { teamId: string; team: ChDrillRow[]; library: ChDrillRow[]; preview?: boolean }) {
+export function DrillsPage({ teamId, team, library, preview = false }: { teamId: string; team: ChDrillDetail[]; library: ChDrillDetail[]; preview?: boolean }) {
   const { refresh } = useRefresh();
   const [q, setQ] = useState('');
   const [area, setArea] = useState<PlanArea | 'all'>('all');
   const [creating, setCreating] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
   const match = (d: ChDrillRow) => (area === 'all' || d.area === area) && (!q.trim() || d.name.toLowerCase().includes(q.trim().toLowerCase()));
-  const mine = useMemo(() => team.filter(match), [team, q, area]); // eslint-disable-line react-hooks/exhaustive-deps -- match reads q and area
+  // The bank, and what it archived: an archived drill keeps its plans and can be restored (RULES R8), so it is listed apart, never dropped.
+  const bank = useMemo(() => team.filter((d) => !d.archived), [team]);
+  const shelved = useMemo(() => team.filter((d) => d.archived), [team]);
+  const mine = useMemo(() => bank.filter(match), [bank, q, area]); // eslint-disable-line react-hooks/exhaustive-deps -- match reads q and area
   const theirs = useMemo(() => library.filter(match), [library, q, area]); // eslint-disable-line react-hooks/exhaustive-deps -- match reads q and area
+  const archived = useMemo(() => shelved.filter(match), [shelved, q, area]); // eslint-disable-line react-hooks/exhaustive-deps -- match reads q and area
   const phone = useChPhone();
+  // On a Mac the list keeps a drill open beside it: the one picked while it is still in the list, else the first shown.
+  const listed = [...mine, ...theirs, ...archived];
+  const open = phone ? null : (listed.find((d) => drillKey(d) === picked) ?? listed[0] ?? null);
+  const select = phone ? undefined : setPicked;
+  const isOpen = (d: ChDrillRow) => !!open && drillKey(open) === drillKey(d);
   const areaRow = useRef<HTMLDivElement | null>(null);
   const areaEdges = useHScroll(areaRow);
   useKeepInView(areaRow, '[aria-pressed="true"]', `${phone}:${area}`, useChReducedMotion());
@@ -108,7 +239,7 @@ export function DrillsPage({ teamId, team, library, preview = false }: { teamId:
           ))}
         </div>
       </div>
-      {mine.length === 0 && theirs.length === 0 ? (
+      {mine.length === 0 && theirs.length === 0 && archived.length === 0 ? (
         <EmptyState
           kind={q.trim() ? 'filtered' : 'first-run'}
           title={q.trim() ? `No drills match “${q.trim()}”` : 'No drills here yet'}
@@ -120,20 +251,36 @@ export function DrillsPage({ teamId, team, library, preview = false }: { teamId:
           }
         />
       ) : (
-        <>
-          <section className="ch-prc-sec" aria-label="Your drills">
-            <h2>Your drills</h2>
-            <SectionBoundary surface="practice.drills.team" label="Your drills" code="CH-13204">
-              {mine.length ? <ul className="ch-prc-list is-drills">{mine.map((d) => <DrillRowLink data-ctl="CTL-P017-014" key={d.id} d={d} />)}</ul> : <p className="ch-prc-none">{team.length ? 'None in this area.' : 'None yet. Copy a GolfHelm drill, or add your own.'}</p>}
-            </SectionBoundary>
-          </section>
-          <section className="ch-prc-sec" aria-label="GolfHelm drills">
-            <h2>GolfHelm drills</h2>
-            <SectionBoundary surface="practice.drills.library" label="GolfHelm drills" code="CH-13204">
-              {theirs.length ? <ul className="ch-prc-list is-drills">{theirs.map((d) => <DrillRowLink data-ctl="CTL-P017-015" key={d.id} d={d} tagged={false} />)}</ul> : <p className="ch-prc-none">{area === 'bunker' || area === 'fitness' ? `No GolfHelm drills for ${AREA_WORDS[area]} yet.` : 'None in this area.'}</p>}
-            </SectionBoundary>
-          </section>
-        </>
+        <div className={'ch-prc-drills' + (open ? ' has-pane' : '')}>
+          <div className="ch-prc-drills__list">
+            <section className="ch-prc-sec" aria-label="Your drills">
+              <h2>
+                Your drills <span className="ch-prc-sec__n ch-num">{mine.length}</span>
+              </h2>
+              <SectionBoundary surface="practice.drills.team" label="Your drills" code="CH-13204">
+                {mine.length ? <ul className="ch-prc-list is-drills">{mine.map((d) => <DrillRowLink data-ctl="CTL-P017-014" key={d.id} d={d} selected={isOpen(d)} onSelect={select} />)}</ul> : <p className="ch-prc-none">{bank.length ? 'None in this area.' : 'None yet. Copy a GolfHelm drill, or add your own.'}</p>}
+              </SectionBoundary>
+            </section>
+            <section className="ch-prc-sec" aria-label="GolfHelm drills">
+              <h2>
+                GolfHelm drills <span className="ch-prc-sec__n ch-num">{theirs.length}</span>
+              </h2>
+              <SectionBoundary surface="practice.drills.library" label="GolfHelm drills" code="CH-13204">
+                {theirs.length ? <ul className="ch-prc-list is-drills">{theirs.map((d) => <DrillRowLink data-ctl="CTL-P017-015" key={d.id} d={d} tagged={false} selected={isOpen(d)} onSelect={select} />)}</ul> : <p className="ch-prc-none">{area === 'bunker' || area === 'fitness' ? `No GolfHelm drills for ${AREA_WORDS[area]} yet.` : 'None in this area.'}</p>}
+              </SectionBoundary>
+            </section>
+            {archived.length > 0 && (
+              <details className="ch-prc-sec ch-prc-fold" open={archived.some(isOpen) || undefined}>
+                <summary data-ctl="CTL-P017-149">
+                  Archived <span className="ch-prc-sec__n ch-num">{archived.length}</span>
+                </summary>
+                <p className="ch-prc-none">Out of your bank. Plans that use one keep it; restore one to plan with it again.</p>
+                <ul className="ch-prc-list is-drills">{archived.map((d) => <DrillRowLink data-ctl="CTL-P017-106" key={d.id} d={d} selected={isOpen(d)} onSelect={select} />)}</ul>
+              </details>
+            )}
+          </div>
+          {open && <DrillPane key={drillKey(open)} drill={open} preview={preview} />}
+        </div>
       )}
       <NewDrillSheet
         open={creating}
@@ -150,7 +297,7 @@ export function DrillsPage({ teamId, team, library, preview = false }: { teamId:
 }
 
 /** One drill, every field. A team drill can be edited and archived; a library drill can only be copied. */
-export function DrillPage({ teamId, drill, preview = false }: { teamId: string; drill: ChDrillDetail; preview?: boolean }) {
+export function DrillPage({ teamId, drill, preview = false, scoring = null }: { teamId: string; drill: ChDrillDetail; preview?: boolean; /** Practice F5: a team drill's Scoring (format and recent results). */ scoring?: ReactNode }) {
   const phone = useChPhone();
   const router = useRouter();
   const toast = useToast();
@@ -165,6 +312,8 @@ export function DrillPage({ teamId, drill, preview = false }: { teamId: string; 
   const [setup, setSetup] = useState(drill.setup);
   const [goal, setGoal] = useState(drill.goal);
   const team = drill.source === 'team';
+  const archived = team && drill.archived;
+  const { restore, restoring } = useRestoreDrill(preview);
   const save = async () => {
     if (preview) return setEditing(false);
     setBusy(true);
@@ -198,7 +347,7 @@ export function DrillPage({ teamId, drill, preview = false }: { teamId: string; 
     });
     setBusy(false);
     if (!r.success) return toast({ tone: 'error', title: r.error ?? 'Couldn’t archive the drill.' });
-    router.push('/golf/dashboard/practice/drills');
+    router.push(DRILLS_HREF);
   };
   return (
     <main className={'ch-page ch-prc ch-prc-drillpage' + (phone ? ' is-phone' : '')} data-ch="practice" aria-labelledby="ch-prc-title">
@@ -206,10 +355,18 @@ export function DrillPage({ teamId, drill, preview = false }: { teamId: string; 
       <header className="ch-prc-h">
         <div>
           <LargeTitle id="ch-prc-title">{drill.name}</LargeTitle>
-          <p className="ch-prc-h__line ch-num">{[drill.areaLabel, drill.kind ? KIND_WORD[drill.kind] : null, drill.minutes != null ? hours(drill.minutes) : null, drill.players].filter(Boolean).join(' · ')}</p>
+          <p className="ch-prc-h__line ch-num">
+            {archived && <Badge tone="warning">Archived</Badge>}
+            {factsLine(drill)}
+          </p>
         </div>
         <div className="ch-prc-h__a is-page">
-          {team ? (
+          {archived ? (
+            // Archived: out of the bank, its plans keep it. The one thing to do is put it back (RULES R8).
+            <Button data-ctl="CTL-P017-150" variant="primary" busy={restoring} onClick={() => void restore(drill.id)}>
+              Restore
+            </Button>
+          ) : team ? (
             <>
               <Button data-ctl="CTL-P017-016" onClick={() => setArchiving(true)}>Archive</Button>
               <Button data-ctl="CTL-P017-017" variant="primary" onClick={() => setEditing(true)}>
@@ -223,52 +380,20 @@ export function DrillPage({ teamId, drill, preview = false }: { teamId: string; 
           )}
         </div>
       </header>
-      {team && drill.usedIn != null && <p className="ch-prc-none ch-num">{drill.usedIn ? `Used in ${plural(drill.usedIn, 'plan')}` : 'Not in a plan yet'}</p>}
-      <dl className="ch-prc-dfacts">
-        {drill.setup && (
-          <div>
-            <dt>Set-up</dt>
-            <dd>{drill.setup}</dd>
-          </div>
-        )}
-        {drill.goal && (
-          <div>
-            <dt>Goal</dt>
-            <dd>{drill.goal}</dd>
-          </div>
-        )}
-        {drill.levels && (
-          <div>
-            <dt>Levels</dt>
-            <dd className="ch-num">{drill.levels}</dd>
-          </div>
-        )}
-        {drill.equipment.length > 0 && (
-          <div>
-            <dt>Bring</dt>
-            <dd className="ch-num">{drill.equipment.map((e) => `${e.item} (${e.qty})`).join(', ')}</dd>
-          </div>
-        )}
-        {drill.scoring.length > 0 && (
-          <div>
-            <dt>Scoring</dt>
-            <dd className="ch-num">{drill.scoring.map((s) => `${s.label}: ${s.points}`).join(' · ')}</dd>
-          </div>
-        )}
-        {drill.tags.length > 0 && (
-          <div>
-            <dt>Tags</dt>
-            <dd>{drill.tags.join(', ')}</dd>
-          </div>
-        )}
-      </dl>
+      {team && drill.usedIn != null && (
+        <p className="ch-prc-none ch-num">
+          {archived ? (drill.usedIn ? `Archived. ${plural(drill.usedIn, 'plan')} still use it and keep it.` : 'Archived. No plan uses it.') : drill.usedIn ? `Used in ${plural(drill.usedIn, 'plan')}` : 'Not in a plan yet'}
+        </p>
+      )}
+      <DrillFacts drill={drill} />
+      {team && scoring}
       <PracticeSheet open={editing} onClose={() => setEditing(false)} title="Edit drill" onAction={() => void save()} actionDisabled={!name.trim()} busy={busy}>
         <div className="ch-prc-fields">
           <div className="ch-field">
             <label className="ch-field__label" htmlFor="ch-prc-d-n">
               Name
             </label>
-            <input id="ch-prc-d-n" className="ch-input" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+            <Input kind="text" id="ch-prc-d-n" className="ch-input" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="ch-prc-fields__two">
             <div className="ch-field">
@@ -284,19 +409,19 @@ export function DrillPage({ teamId, drill, preview = false }: { teamId: string; 
             <label className="ch-field__label" htmlFor="ch-prc-d-m">
               Minutes
             </label>
-            <input id="ch-prc-d-m" className="ch-input" type="number" inputMode="numeric" min={1} max={180} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
+            <Input kind="numeric" id="ch-prc-d-m" className="ch-input" maxLength={3} value={minutes} onChange={(e) => setMinutes(Number(e.target.value.replace(/\D/g, '')))} />
           </div>
           <div className="ch-field">
             <label className="ch-field__label" htmlFor="ch-prc-d-s">
               Set-up
             </label>
-            <textarea id="ch-prc-d-s" className="ch-textarea" rows={3} maxLength={1000} value={setup} onChange={(e) => setSetup(e.target.value)} />
+            <Textarea kind="notes" id="ch-prc-d-s" className="ch-textarea" rows={3} maxLength={1000} value={setup} onChange={(e) => setSetup(e.target.value)} />
           </div>
           <div className="ch-field">
             <label className="ch-field__label" htmlFor="ch-prc-d-g">
               Goal
             </label>
-            <input id="ch-prc-d-g" className="ch-input" maxLength={200} value={goal} onChange={(e) => setGoal(e.target.value)} />
+            <Input kind="text" id="ch-prc-d-g" className="ch-input" maxLength={200} value={goal} onChange={(e) => setGoal(e.target.value)} />
           </div>
         </div>
       </PracticeSheet>
@@ -398,8 +523,10 @@ export function GroupsPage({ teamId, groups: fromServer, roster, preview = false
       ) : (
         <SectionBoundary surface="practice.groups" label="Groups" code="CH-13204">
         <ul className="ch-prc-cards">
+          {/* F3 / L1: a deleted group leaves in place and the cards close up; a new one rises in. */}
+          <ListPresence>
           {groups.map((g) => (
-            <li key={g.id}>
+            <PresenceRow as="li" key={g.id}>
               <button data-ctl="CTL-P017-022" type="button" className="ch-prc-gcard" data-ch-press=".97" onClick={() => open(g)}>
                 <b>{g.name}</b>
                 <span className="ch-prc-faces" aria-hidden="true">
@@ -410,8 +537,9 @@ export function GroupsPage({ teamId, groups: fromServer, roster, preview = false
                 </span>
                 <span className="ch-num">{plural(g.playerIds.length, 'player')}</span>
               </button>
-            </li>
+            </PresenceRow>
           ))}
+          </ListPresence>
         </ul>
         </SectionBoundary>
       )}
@@ -426,7 +554,7 @@ export function GroupsPage({ teamId, groups: fromServer, roster, preview = false
             <label className="ch-field__label" htmlFor="ch-prc-g-n">
               Name
             </label>
-            <input id="ch-prc-g-n" className="ch-input" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
+            <Input kind="text" id="ch-prc-g-n" className="ch-input" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <ul className="ch-prc-checks" aria-label="Players">
             {roster.map((p) => (
@@ -481,7 +609,7 @@ function BodyGlance({ body }: { body: PlanBodyV2 }) {
     <ul className="ch-prc-glance" aria-hidden="true">
       {blocks.slice(0, GLANCE_BLOCKS).map((b) => (
         <li key={b.id}>
-          <span className="ch-num">{hours(b.len)}</span>
+          <span className="ch-num">{fmtMinutes(b.len)}</span>
           <span>{b.title}</span>
         </li>
       ))}
@@ -557,7 +685,7 @@ export function TemplatesPage({ teamId, templates, preview = false }: { teamId: 
               <li key={s.id} className="ch-prc-card ch-prc-tmpl">
                 <button data-ctl="CTL-P017-027" type="button" className="ch-prc-tmpl__go" onClick={() => startFrom(s.id)}>
                   <b>{s.name}</b>
-                  <span className="ch-num">Session · {hours(s.minutes)}</span>
+                  <span className="ch-num">Session · {fmtMinutes(s.minutes)}</span>
                   <small>{s.line}</small>
                   <BodyGlance body={s.body} />
                 </button>
@@ -583,7 +711,7 @@ export function TemplatesPage({ teamId, templates, preview = false }: { teamId: 
               <li key={t.id} className="ch-prc-card ch-prc-tmpl">
                 <button data-ctl="CTL-P017-029" type="button" className="ch-prc-tmpl__go" onClick={() => startFrom(t.id)}>
                   <b>{t.name}</b>
-                  <span className="ch-num">{t.kind === 'block' ? 'Block' : t.kind === 'week' ? 'Week' : 'Session'}{t.minutes ? ` · ${hours(t.minutes)}` : ''}</span>
+                  <span className="ch-num">{t.kind === 'block' ? 'Block' : t.kind === 'week' ? 'Week' : 'Session'}{t.minutes ? ` · ${fmtMinutes(t.minutes)}` : ''}</span>
                   <BodyGlance body={t.body} />
                 </button>
                 <Menu
@@ -615,7 +743,7 @@ export function TemplatesPage({ teamId, templates, preview = false }: { teamId: 
             <label className="ch-field__label" htmlFor="ch-prc-t-n">
               Name
             </label>
-            <input id="ch-prc-t-n" className="ch-input" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+            <Input kind="text" id="ch-prc-t-n" className="ch-input" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
         </div>
       </PracticeSheet>

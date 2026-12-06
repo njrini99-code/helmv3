@@ -194,7 +194,7 @@ Player Team Hub
 
 ## Practice plans (flag off, migrations held)
 
-<!-- schema-drift-absent: golf_practice_plans, golf_practice_plan_versions, golf_practice_plan_lines, golf_practice_plan_opens, golf_team_drills, golf_practice_groups, golf_practice_templates, golf_practice_plan_formats -->
+<!-- schema-drift-absent: golf_practice_plans, golf_practice_plan_versions, golf_practice_plan_lines, golf_practice_plan_opens, golf_team_drills, golf_practice_groups, golf_practice_templates, golf_practice_plan_formats, golf_practice_plan_player_view, golf_practice_plan_player_live, golf_practice_drill_results, golf_practice_drill_result_record, golf_practice_plan_scored_drills -->
 The tables and functions in this section do not exist in production yet.
 
 The Clubhouse plan page and its writes are always on (the `golf_practice_plans` flag was retired
@@ -239,6 +239,17 @@ unpublished,
   `src/lib/golf/practice-fanout.ts`.
 - `src/app/golf/actions/practice-library.ts`: `createTeamDrill`,
   `copyLibraryDrill`, `archiveTeamDrill`.
+- `src/app/golf/actions/practice-schedule.ts`: the scheduled publish, and
+  `movePracticeStart` (PRAC-2, 3 Dec 2026), Run's Move the start: it moves the
+  practice's `golf_events` start and end by 5 to 15 minutes, only before the
+  start, refuses a stale start, and tells players only when asked (CH-17021).
+- Practice home reads Seen by, own work and make-ups for its rows in batches
+  (`src/clubhouse/data/practice-home-follow.ts`, PRAC-8), and on the day the
+  live version for On now (PRAC-1). Insights reads the team's Practice hours
+  settings (`src/clubhouse/data/hours-settings.ts`, PRAC-3), never a flat cap.
+- Run keeps scores saved with no signal on the phone
+  (`src/clubhouse/lib/kept-scores.ts`, keyed by user and plan, cleared on send
+  and on sign-out) and holds a screen wake lock while practice is live.
 - A version body is flat, as the plan's public-body SQL function (in a held
   migration) writes it: the
   published layout's blocks at the top level, no `variants`, and Own work
@@ -246,8 +257,20 @@ unpublished,
   is for drafts. A player's lines come from `golf_practice_plan_lines`.
 - A player cannot read `golf_practice_plans` (RLS): their title and event come
   from the live version row. `toSheetModel(..., 'player', playerId)` holds only
-  their own group. RLS still lets a player read the whole live body directly,
-  so this is a limit on what the app sends, not on what the policy allows.
+  their own group.
+- A player cannot select `golf_practice_plan_versions` either (`20261201090100`,
+  coach-only policy; it also governs Realtime). Player readers call
+  `golf_practice_plan_player_view(plan_id)` (plan page, Practice page) and
+  `golf_practice_plan_player_live(team_id)` (Practice home, Calendar), both
+  from `20261201090000`. They return the live version with the body cut for the
+  caller: their own group whole, other groups as empty stubs in place (a
+  group's letter is its position), every block kept (the clock adds them up),
+  Stations with an explicit grid holding only their group's stations and
+  cells, Course pairings that include them (others with no players), top-level
+  `players` the caller alone, no `why` and no `lines`. Nothing for a plan taken
+  down, a practice cancelled (`status` or `cancelled_at`), another player's
+  make-up, or anyone not an active player of the team. Coaches read the table
+  as before. Pinned in `supabase/tests/rls/golf_practice_plan_player_view.sql`.
 - The plan save RPC (in a held migration) wants a null expected version for a
   plan's first
   save by event, and refuses any save by event once the plan exists. The card
@@ -258,6 +281,18 @@ unpublished,
   `golf_practice_plan_lines`, `golf_practice_plan_opens`, `golf_team_drills`,
   `golf_practice_groups`, `golf_practice_templates` and
   `golf_practice_plan_formats`.
+- Scored drills (Practice F5, held `20261201140000`): a team drill's
+  `score_format` is makes out of N or points, with an optional best note.
+  `src/app/golf/actions/practice-scores.ts` (`recordDrillScore`,
+  `clearDrillScore`, `setDrillScoreFormat`) writes through
+  `golf_practice_drill_result_record`, which resolves the live version and team
+  itself; `golf_practice_drill_results` is read by the team's coaches (all) and
+  by a player (their own only); a player learns which blocks are scored from
+  `golf_practice_plan_scored_drills`. Results are practice only: never round
+  stats, SG or recruiting. Reads (`src/clubhouse/data/practice-scores.ts`)
+  answer null when scoring is not on the database, and the page goes on
+  without it. Entry (`src/clubhouse/screens/practice/ScoreEntry.tsx`) starts
+  blank, never at 0, so Save never records a zero nobody entered.
 - Save, delete and the drill writes report a missing table as unavailable
   (`src/lib/golf/practice-errors.ts`).
 - Precondition: `20261026010400` and `20261026010600` change what

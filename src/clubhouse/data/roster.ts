@@ -16,12 +16,12 @@ import {
   fullName,
   groupByPlayer,
   isFull18,
-  loadSeasonRounds,
   loadTeamZone,
   SEASON_DEFAULT_TZ,
   mean,
   currentSeasonLabel,
   lastTenFloor,
+  newestFirst,
   seasonStartDate,
   shortDate,
   summarizePlayer,
@@ -32,7 +32,7 @@ import { isoDay } from '../lib/dates';
 import { sgBaseline, type ChSgTour } from '../lib/sg';
 import { playerStrokesGained, roundsForFigures } from './figure-window';
 import { sgWindowOf, type ChSgWindow } from './sg-window';
-import { teamTour, TEAM_TOUR_COLUMNS } from './stats-common';
+import { loadSgRounds, teamTour, TEAM_TOUR_COLUMNS } from './stats-common';
 import { QUIET_DAYS, quietDaysSince, quietOf } from '../screens/home/model';
 
 /**
@@ -139,6 +139,8 @@ export interface ChRoster {
    */
   availabilityCoachNotes?: boolean;
   statsError: boolean;
+  /** S10: the read that tells measured strokes gained from estimated failed, so the strokes gained column's basis is unknown. Absent: known. */
+  sgBasisUnknown?: true;
   /**
    * The team's season scoring average, pooled per round (A3): every active player's 18-hole round counts once, so a player
    * with 3 rounds weighs a tenth of one with 30. The rounds the players' own averages read, and the team scoring average
@@ -155,6 +157,11 @@ export interface ChRoster {
   helm: ChRosterHelm;
   /** Behind `clubhouse_classes_roster_home_v1`: the team's zone and day, for the year coins and the day and 1 August rollover. */
   clock?: { tz: string; day: string };
+  /**
+   * ROS-7: when the server read this roster (an ISO instant), for the phone's "Updated 4:52 PM" under the title. A pull to
+   * refresh or Try again renders the page again, so it moves with every read. Absent in fixtures: no line is drawn.
+   */
+  renderedAt?: string;
   /** Behind the same flag: the team's baseline name for SG / round ("vs Tour"), never "vs D1". */
   sgVs?: string;
   /** The tour that baseline is, so the page can say once why a college team's strokes gained sits below zero (lib/sg.ts `whyNamed`). */
@@ -263,7 +270,10 @@ export async function loadRoster(input: { teamId: string; coachId: string; }): P
 
   // Rounds, focus areas, goals, this coach's notes and CoachHelm's counts, in parallel.
   const [wide, focus, goals, notes, helm, availNotes, limitRead] = await Promise.all([
-    ids.length ? loadSeasonRounds(supabase, ids, { surface: 'roster', since: lastTenFloor(now) /* the legs' last ten can start before the season */ }) : Promise.resolve({ rounds: [], error: false }),
+    // Strokes gained follows the one estimate policy (stats-sg-mix.ts, S2), applied as the rounds load, so a player's figure is Stats'.
+    ids.length
+      ? loadSgRounds(supabase, ids, { surface: 'roster', since: lastTenFloor(now) /* the legs' last ten can start before the season */ })
+      : Promise.resolve({ rounds: [], error: false, sgEarly: null, sgUnknown: false }),
     // Open focus areas are `active` or `in_progress`, as Fairway's roster counts them (wiring audit, 2026-10-17).
     countBy('golf_player_focus_areas', ids, (chunk) =>
       supabase.from('golf_player_focus_areas').select('player_id').in('player_id', chunk).in('status', ['active', 'in_progress']),
@@ -297,7 +307,7 @@ export async function loadRoster(input: { teamId: string; coachId: string; }): P
     const mine = byPlayer.get(p.id) ?? [];
     const s = summarizePlayer(mine);
     // Newest first, either length: a nine-hole round yesterday is the latest round (DF-C-05), and says it is a nine.
-    const latest = [...(everyRound.get(p.id) ?? [])].sort((a, b) => (a.round_date < b.round_date ? 1 : a.round_date > b.round_date ? -1 : a.id.localeCompare(b.id)));
+    const latest = [...(everyRound.get(p.id) ?? [])].sort(newestFirst);
     const sg = playerStrokesGained(wideByPlayer.get(p.id) ?? []);
     const status = m.status === 'inactive' ? 'inactive' : 'active';
     const availability: ChAvailability = parseAvailability(m.availability);
@@ -385,11 +395,13 @@ export async function loadRoster(input: { teamId: string; coachId: string; }): P
     notesError: notes.error,
     availabilityCoachNotes: availNotes.ready,
     statsError: season.error,
+    ...(wide.sgUnknown ? { sgBasisUnknown: true as const } : {}),
     teamAvg,
     requests,
     requestsError: !requestsRes.success,
     helm,
     clock: { tz, day: isoDay(now, tz) },
+    renderedAt: now.toISOString(),
     sgVs: sgBaseline(teamTour(teamRes.data)).vs,
     sgTour: teamTour(teamRes.data),
     rosterLimit: { limit: limitRead.limit, from: limitRead.from, missing: limitRead.missing, error: limitRead.error },
@@ -403,7 +415,7 @@ export async function loadRoster(input: { teamId: string; coachId: string; }): P
  */
 async function loadHelm(supabase: Supabase, input: { teamId: string; coachId: string }, ids: string[]): Promise<ChRosterHelm> {
   try {
-    const gate = await loadCoachHelmGate(input.coachId);
+    const gate = await loadCoachHelmGate(input.coachId, input.teamId);
     if (gate.status === 'failed') return { status: 'failed' };
     if (gate.status === 'off') return { status: 'off' };
     if (ids.length === 0) return { status: 'on', byPlayer: {} };

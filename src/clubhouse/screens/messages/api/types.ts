@@ -21,7 +21,6 @@ export interface ChAttachmentRecovery {
 }
 
 export interface ChMessagesApi {
-  /** golf_messages_redesign_v1, read on the server: the screens branch on it, and the root carries `data-ch-ms-v2`. */
   /** Set once by a handoff from Ask: the phone's back key returns there, the one time (W-MSG-16). */
   leaveToAsk?: () => void;
   /** The design fixture's starting filter (`view=unread`). */
@@ -67,11 +66,16 @@ export interface ChMessagesApi {
   refetchMsgs: () => void;
   typing: boolean;
   onTyping: (on: boolean) => void;
-  /** `notifyAnyway` is the coach's choice to interrupt (P-10); the composer offers it only in a later step, with class holds. */
-  send: (text: string, replyToId?: string | null, sendOptions?: { notifyAnyway?: boolean }) => Promise<boolean>;
+  /**
+   * `notifyAnyway` is the coach's choice to interrupt (P-10); the composer offers it only in a later step, with class holds.
+   * `"queued"`: offline, the text waits in the outbox and sends itself when the signal returns (MSG-1).
+   */
+  send: (text: string, replyToId?: string | null, sendOptions?: { notifyAnyway?: boolean }) => Promise<boolean | "queued">;
   sendFiles: (text: string, files: File[], replyToId?: string | null) => Promise<boolean | "partial" | "unknown">;
   retry: (id: string) => void;
   discard: (id: string) => void;
+  /** MSG-1: Send now on a message waiting for signal (offline it is refused, CH-1903). */
+  sendWaiting?: () => void;
   edit: (id: string, text: string) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
 

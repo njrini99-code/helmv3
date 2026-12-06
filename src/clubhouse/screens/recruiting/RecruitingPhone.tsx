@@ -25,6 +25,7 @@ import { NoMatch } from './RecruitingDesktop';
 import { RecPickSheet } from './RecSheet';
 import { plural } from '../../lib/plural';
 import { LargeTitle } from '../../ui/LargeTitle';
+import { ListPresence, PresenceRow } from '../../ui/ListPresence';
 
 /**
  * Recruiting on the phone (owner boards PhoneList, PhoneDetail, PhoneStage and the states; spec
@@ -99,8 +100,10 @@ export function RecruitingPhone({ c }: { c: RecCtx }) {
                   </div>
                   <SectionBoundary surface="recruiting.list" label="The prospect list" code="CH-14203">
                     <ul className="ch-recm-list" data-ch-code="CH-14802">
+                      {/* F3 / L1: a prospect deleted, or moved out of the stage in view, leaves in place and the rows close up; a filter, search or sort change is a cut. */}
+                      <ListPresence view={`${c.stage ?? ''}|${c.query}|${c.sort}`}>
                       {c.rows.map((p) => (
-                        <li key={p.id}>
+                        <PresenceRow as="li" key={p.id}>
                           <button data-ctl="CTL-P014-027" type="button" className="ch-recm-row" onClick={() => c.select(p.id)}>
                             <ProspectAvatar name={p.name} size={36} />
                             <span className="ch-recm-row__b">
@@ -112,8 +115,9 @@ export function RecruitingPhone({ c }: { c: RecCtx }) {
                             {/* L-057: a tappable row says so. */}
                             <Icon icon={ChevronRight} size={16} className="ch-recm-row__go" />
                           </button>
-                        </li>
+                        </PresenceRow>
                       ))}
+                      </ListPresence>
                     </ul>
                   </SectionBoundary>
                 </>

@@ -111,7 +111,6 @@ no rounds to link, and so on) are its lane's rows.
 | 160423 | CH-16390 | `PLAYER_NO_TOURNAMENTS_IN_THE_SEASON` | Player: no tournaments in the season (the read worked) |
 | 160424 | CH-16391 | `PLAYER_EVENT_THE_EVENT_HAS_NO_ROUNDS` | Player event: the event has no rounds yet |
 | 160425 | CH-16392 | `PLAYER_EVENT_THE_COACH_HAS_SHARED_NOTHING` | Player event: the coach has shared nothing |
-| 160426 | CH-16393 | `PLAYER_EVENT_THE_TEAMS_RESULT_IS_NOT` | Player event: the team’s result is not on the player’s page (teammates’ scores and the lineup are the coach’s until held file 4) |
 | 160480 | CH-16380 | `IMPORT_RESULTS_NONE_OF_OUR_PLAYERS_ARE` | Import results: none of our players are in the file, or the file has team scores only |
 | 160481 | CH-16381 | `ENTER_HOLES_NO_GRID_FOR_THE_ROUND` | Enter holes: no grid for the round (the course has no hole pars, no one is in the round) |
 | 160482 | CH-16382 | `LINEUP_BUILDER_THE_LINEUPS_LOCK_TIME_HAS` | Lineup builder: the lineup's lock time has passed and it is not locked (launch readiness F-05; nothing locks it at that time) |
@@ -178,6 +177,9 @@ flags and its lane's rows.
 | 160633 | CH-16292 | `PLAYER_EVENT_THE_PLAYERS_REFLECTION_READ_FAILS` | Player event: the player’s reflection read fails (`errors.reflection`) |
 | 160634 | CH-16293 | `PLAYER_EVENT_THE_PLAYERS_OWN_SPOT_FAILS` | Player event: the player’s own spot (the lineup reveal) fails to load (`errors.reveal`) |
 | 160635 | CH-16072 | `HOLE_BY_HOLE_SAVING_ONE_HOLE_FAILS` | Hole by hole: saving one hole fails or is refused (not in the round’s lineup, a total already entered, results official, not set up) |
+| 160636 | CH-16024 | `EVENT_DESK_SAVING_THE_FIELD_TYPED_BY` | Event desk: saving the field typed by hand fails or is refused (the results are official, more round totals than rounds, a team row that isn’t the event’s) |
+| 160637 | CH-16073 | `LIVE_ROUND_SWAPPING_A_PLAYER_AFTER_THE` | Live round: swapping a player after the lineup locked fails or is refused (the round has started, the player isn’t in its lineup or already is, substitutions off) |
+| 160638 | CH-16074 | `EVENT_DESK_MARKING_THE_RESULTS_OFFICIAL_OR` | Event desk: marking the results official, or reopening them, fails or is refused (a round that counts isn’t final, no reason given) |
 | 160680 | CH-16080 | `IMPORT_RESULTS_SAVING_FAILS_OR_IS_REFUSED` | Import results: saving fails or is refused (the results are official, not a coach, a round that isn’t the event’s, a field row that isn’t) |
 | 160681 | CH-16081 | `ENTER_HOLES_SAVING_THE_GRID_FAILS_OR` | Enter holes: saving the grid fails or is refused |
 | 160682 | CH-16082 | `EXPORT_RESULTS_FAILS_THE_BROWSER_REFUSED_THE` | Export results fails: the browser refused the file (launch readiness F-02) |
@@ -198,7 +200,8 @@ whole of it today; the live round's outbox (5L.8.5) adds its own.
 | 160781 | CH-16981 | `LINEUP_BUILDER_THE_ROSTER_IS_OVER_ITS` | Lineup builder: the roster is over its limit (F-05) |
 
 From the shell (P001): 10701 CH-1901, 10702 CH-1902, 10703 CH-1903,
-10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10790 CH-1990, 10791 CH-1991.
+10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10707 CH-1912, 10708 CH-1913,
+10790 CH-1990, 10791 CH-1991.
 
 ## 08 — Permission / authorization
 
@@ -263,6 +266,22 @@ warning haptic. Restore is the safe direction and doesn't ask.
 
 Status: DEFINED
 
+Typed scores keep themselves until they save (KB-3, owner 2026-12-03). Enter
+holes and the live score sheet keep what the coach types on this device, under
+the coach's user id and the event (or the round and player), and say "Draft kept
+on this device" with the time. Opening either again offers the draft back
+(Continue, Start over); a row whose card changed since the draft is set aside
+and said, never typed over it. A save that lands or Start over forgets the
+draft; Leave and Cancel keep it, since a mis-tap or a killed web view is what it
+is for. Sign-out removes every draft on the device. A draft never reaches the
+server or anyone else and notifies no one.
+
+On the live score sheet (KB-2) two of the round total and its nines fill the
+third, drawn as filled with the sum it used, and a keystroke in a filled field
+makes it the coach's. A typed total that disagrees with the nines is never
+written over: Save refuses as before. The total shows its to par as it is typed
+when every hole's par is known.
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 161201 | CH-16621 | `A_PLAYER_WITH_THEIR_OWN_ROUND_ON` | A player with their own round on this qualifier (slice 4) |
@@ -301,10 +320,19 @@ A value that changes after first paint takes its new value in place and gets the
 520 ms changed-wash (CH-16601, D-100); nothing rolls and nothing draws in on
 first paint.
 
+The wash is opacity on a layer under the cell (`TourWash`, `.ch-tour-wash`), so it composites; around an opaque chip
+it shows as a halo just outside it. It is information, not travel: under Reduce Motion it holds and fades the same,
+and with Animations off it holds 520 ms, then goes at once. On the lineup (MO-10, 3 Dec 2026) a move washes the spot a
+player took (both spots on a swap), their roster place, the alternate when that is where they went, and the "n of m
+set" chips; a full lineup's Full keys stay still. On the live round (MO-14) a score that changes who counts washes the
+lanes whose Counting chip flipped and the team line's "n of m counting in", and only those.
+
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 161601 | CH-16601 | `A_VALUE_CHANGES_AFTER_FIRST_PAINT` | A value changes after first paint (a live score, a team total, a place) |
 | 161602 | CH-16650 | `HOME_A_TOURNAMENT_ARRIVES_WHILE_THE_PAGE` | Home: a tournament arrives while the page is open (another tab or coach set it up; P-5 M9) |
+| 161603 | CH-16690 | `LINEUP_A_PLAYER_IS_ADDED_MOVED_OR` | Lineup: a player is added, moved or taken out (MO-10) |
+| 161604 | CH-16691 | `LIVE_ROUND_A_SCORE_CHANGES_WHO_COUNTS` | Live round: a score changes who counts (MO-14) |
 
 From the shell (P001): 11601 CH-1601, 11602 CH-1602, 11603 CH-1603,
 11604 CH-1604, 11605 CH-1605, 11606 CH-1606, 11607 CH-1607, 11608 CH-1608,

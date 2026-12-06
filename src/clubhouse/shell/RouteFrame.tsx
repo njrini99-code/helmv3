@@ -7,6 +7,7 @@ import { useChMotionMode, useChReducedMotion } from '../lib/reduced-motion';
 import { markAppRunning, RouteScope } from '../lib/session-state';
 import { chReturning } from '../lib/pop-mark';
 import { canvasScrollNow } from '../lib/smooth-scroll';
+import { noteSectionsChanged, sectionsChangedAt, takeSectionSwitch } from '../lib/section-scroll';
 // Registers the Back that iOS animated itself, which turns off the crossfade for that one Back (CH-1908, shell.css).
 import '../lib/ua-pop';
 // Knows which way a navigation moves (push, pop, a swap, or the crossfade) as the tap or the Back happens.
@@ -16,7 +17,7 @@ import { useRouteSwipe } from './use-route-swipe';
 /**
  * The page frame. Each page mounts fresh on navigation (keyed by route) and is shown as soon as it is ready: the
  * staggered first-paint reveal is retired (owner 2026-10-01, audit F01). Resets the canvas scroll so a new page never
- * opens halfway down (CH-1904), and mounts the press.
+ * opens halfway down (CH-1904; a phone strip switch keeps its place, NA-3), and mounts the press.
  *
  * Which navigations animate, and how (production audit 2026-11-15, S4.1, S4.4, S4.8, S4.9):
  * - A desktop page change crossfades (owner decision 3, A10): React's `<ViewTransition>` keyed by route makes the old
@@ -31,8 +32,14 @@ import { useRouteSwipe } from './use-route-swipe';
  * data-ch-arrive="crossfade" crossfades with it on the quick beat instead (READ-S4). The skeleton itself is whole in its
  * first frame, except onto a crossfade, where it waits out the hold.
  */
-/** Where each page was scrolled, by route and team, for Back and Forward (this tab only). */
-const scrolled = new Map<string, { canvas: number; win: number }>();
+/**
+ * Where each page was scrolled, by route and team, for Back and Forward and, on the phone, a section switch (NA-3), this
+ * tab only. `at` is when it was recorded: a place from before the sections last changed (lib/section-scroll.ts) is not
+ * put back by a switch.
+ */
+const scrolled = new Map<string, { canvas: number; win: number; at: number }>();
+/** The team the last frame showed: a switch to another drops every kept section place (NA-3). */
+let shownTeam: string | null = null;
 
 /** A route's loading skeleton, as each route's loading.tsx draws it (base.css fades it in by the same mark). */
 const ROUTE_SKELETON = "main[aria-busy='true'][aria-label^='Loading']";
@@ -214,19 +221,27 @@ export function RouteFrame({ routeKey, scrollKey = routeKey, children }: { route
   }, []);
   // A new page opens at the top (CH-1904); Back or Forward returns to where that page was left (PAGE_PERFORMANCE.md
   // rule 1). Positions are recorded as the coach scrolls, so leaving never has to read a page already swapped out.
+  // NA-3 (owner pick, 3 Dec 2026, reversing CH-1904 for this one case): a phone section switch (a strip tap) returns the
+  // section to where it was left too, in its first frame, unless a write or a team switch changed the sections since.
   // A layout effect, so the old page stops recording in the commit that swaps it out: as a passive effect it kept
   // listening for a frame, heard the canvas clamp to the incoming skeleton's height and saved that (0 on desktop,
   // short on the phone) as where the page was left (audit A-31: Stats → player → Back restored 0/30 desktop).
   useLayoutEffect(() => {
     const canvas = document.getElementById('ch-canvas');
-    const record = () => scrolled.set(scrollKey, { canvas: canvas?.scrollTop ?? 0, win: window.scrollY });
+    const record = () => scrolled.set(scrollKey, { canvas: canvas?.scrollTop ?? 0, win: window.scrollY, at: Date.now() });
     canvas?.addEventListener('scroll', record, { passive: true });
     window.addEventListener('scroll', record, { passive: true });
+    const [path = scrollKey, team = ''] = scrollKey.split('\u0000');
+    if (shownTeam !== null && team !== shownTeam) noteSectionsChanged();
+    shownTeam = team;
+    // Taken on every arrival, so a strip tap whose page never came can't be read by a later one.
+    const sectionSwitch = takeSectionSwitch(path);
     let cancel: (() => void) | undefined;
     if (first.current) first.current = false;
     else {
       const saved = scrolled.get(scrollKey);
-      if (saved && chReturning()) cancel = restoreScroll(saved);
+      const kept = !!saved && sectionSwitch && saved.at > sectionsChangedAt();
+      if (saved && (chReturning() || kept)) cancel = restoreScroll(saved);
       else {
         canvasScrollNow(0);
         window.scrollTo({ top: 0, behavior: 'instant' });

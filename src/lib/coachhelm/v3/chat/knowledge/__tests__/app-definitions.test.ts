@@ -63,7 +63,8 @@ describe('the app definitions the golf block states', () => {
     expect(body).toMatch(/category='approach' AND has_after THEN exp_before-exp_after-1 END/);
     // A holed shot leaves nothing expected, so a hole's shots sum to (expected from the tee) less (strokes taken): the total is against the same holes from the same tees.
     expect(body).toMatch(/WHEN is_holed THEN 0 WHEN dist_after_yards>0 THEN sg_expected_strokes\(lie_after_norm,dist_after_yards,v_scale\) ELSE 0 END AS exp_after/);
-    expect(body).toMatch(/WHEN shot_type='putting' THEN 'putting'\s+WHEN shot_type='tee' THEN 'off_tee'\s+WHEN shot_type='around_green' THEN 'around_green'\s+ELSE 'approach'/);
+    // A tee shot on a par 3 is an approach shot (owner, 2 Dec 2026; held migration 20261202120000): the tee shot is the one into the green.
+    expect(body).toMatch(/WHEN shot_type='putting' THEN 'putting'\s+WHEN shot_type='tee' THEN \(CASE WHEN par=3 THEN 'approach' ELSE 'off_tee' END\)\s+WHEN shot_type='around_green' THEN 'around_green'\s+ELSE 'approach'/);
     expect(body).toMatch(/v_sg_total := ROUND\(\(COALESCE\(v_sg_off_tee,0\)\+COALESCE\(v_sg_approach,0\)\+COALESCE\(v_sg_around,0\)\+COALESCE\(v_sg_putting,0\)\)/);
   });
 
@@ -88,6 +89,10 @@ describe('the app definitions the golf block states', () => {
   it('a tee shot on a par 3 is logged as an approach shot', () => {
     says('- Approach: shots into the green, including the tee shot on a par 3.');
     expect(read('src/hooks/golf/use-shot-state-machine.ts')).toMatch(/currentLie === 'tee'\) return currentHole\?\.par === 3 \? 'approach' : 'tee'/);
+    // The stored figures say the same: both strokes-gained functions file a par 3's tee shot under approach, as the logger and the engine do.
+    for (const fn of ['recalculate_round_strokes_gained', 'calculate_round_strokes_gained']) {
+      expect(fnBody(fn)).toMatch(/WHEN shot_type='tee' THEN \(CASE WHEN par=3 THEN 'approach' ELSE 'off_tee' END\)/);
+    }
   });
 
   it('a strokes gained figure needs three rounds that have one', () => {

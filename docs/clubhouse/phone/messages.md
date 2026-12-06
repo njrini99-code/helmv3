@@ -154,7 +154,7 @@ The no-match line stays as on desktop.
 Not drawn, so these follow desktop, laid out for the phone:
 
 - Typing (CH-7602).
-- A failed send with Retry and Discard (CH-7016, CH-7017).
+- A failed send with its red mark, which opens Try again and Delete message (CH-7016, CH-7017; MSG-3), and a text written offline waiting for signal (70702, MSG-1).
 - "Message deleted".
 - Enter sends (CH-7802).
 - Reactions, Edit and Delete. Desktop shows them on hover; on the phone a long

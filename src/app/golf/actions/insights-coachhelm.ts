@@ -37,6 +37,7 @@ import {
 } from '@/lib/coachhelm/v2/trigger-insights-bridge';
 import { classifyThrown } from '@/lib/coachhelm/v3/engine/analysis-outcome';
 import { describeError } from '@/lib/utils/describe-error';
+import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import { readsReplaceCards, v2WriterStopped } from '@/lib/coachhelm/v3/analyst/reads/engine-gates';
 import { buildFocusAreasFromAnalysis, convertV2ToInsightRecord, getCoachPhilosophy, shouldIncludeInsight, verifyPlayerAccessForInsights, weightInsightsByPhilosophy } from './insights-shared';
 import type { InsightRecord, PlayerCoachHelmDashboardData } from './insights-shared';
@@ -460,8 +461,14 @@ async function triggerPlayerInsightsAfterRoundImpl(
     }
     // No organisation → no coach → no philosophy to run against. Typed as
     // not-applicable (R3): nothing to retry until the team's org is fixed.
-    if (owner.kind === 'no_org') return { success: false, error: 'Team organization not found', code: 'engine_no_coach' };
-    if (owner.kind === 'no_coach') return { success: false, error: 'Coach not found for team organization', code: 'engine_no_coach' };
+    // The team id rides in `details` so the Bridge row names the team to
+    // repair: the message alone left an operator searching every roster.
+    if (owner.kind === 'no_org') {
+      return { success: false, error: 'Team organization not found', code: 'engine_no_coach', details: { teamId: owner.teamId } };
+    }
+    if (owner.kind === 'no_coach') {
+      return { success: false, error: 'Coach not found for team organization', code: 'engine_no_coach', details: { teamId: owner.teamId } };
+    }
     if (owner.kind === 'disabled') {
       // An intentional switch-off, not a failure (R3 `disabled`): the round
       // parks until the setting changes.
@@ -910,7 +917,14 @@ async function triggerPlayerInsightsAfterRoundImpl(
 // call into an awaited path (W15 B7 batch note).
 const observedTriggerPlayerInsightsAfterRound = withAdminObserved(
   'triggerPlayerInsightsAfterRound',
-  { sport: 'golf', feature: 'coachhelm_ai_engine' },
+  {
+    sport: 'golf',
+    feature: 'coachhelm_ai_engine',
+    contextFrom: ([playerId], result) => ({
+      playerId,
+      teamId: typeof result?.details?.teamId === 'string' ? result.details.teamId : null,
+    }),
+  },
   triggerPlayerInsightsAfterRoundImpl,
 );
 // Hands the observed impl above to the server-only bridge so trusted,
@@ -1103,7 +1117,7 @@ export async function refreshTeamAnalysisAsCoach(): Promise<{
 // the toggle effectively defaulted to enabled.
 //
 // `getOrCreateTeamCoachHelmSettings`: reads (or lazily seeds) the row for a
-// team. Auth: caller must be a coach in the team's organization.
+// team. Auth: caller must be a coach on the team's staff.
 //
 // `updateTeamCoachHelmSettings`: applies a partial patch (currently only
 // `enabled` is user-editable; flipping it false records `disabled_at`,
@@ -1123,7 +1137,32 @@ interface TeamCoachHelmSettingsPatch {
   enabled?: boolean;
   disabled_reason?: string | null;
 }
-async function ensureCoachInTeamOrg(
+/** A check that could not run: logged with its cause and refused, never read as "not on the team" or "an assistant". */
+async function accessCheckFailed(
+  read: string,
+  teamId: string,
+  error: unknown,
+): Promise<{ ok: false; error: string }> {
+  await logServerError(`team CoachHelm access check: the ${read} read failed: ${describeError(error)}`, {
+    action: 'insights.teamCoachHelmAccess',
+    featureArea: 'coachhelm_settings',
+    extra: { teamId, read },
+  });
+  return { ok: false, error: 'Could not check your access to this team' };
+}
+/**
+ * Whether the signed-in coach is on this team's staff, and whether they are its head coach.
+ *
+ * Every read here is one RLS lets the caller make, and every error is read. The check used to read the caller's
+ * coach row filtered on the team's organization: a coach staffed on the team whose own row carries no organization,
+ * or another one, matched nothing and was refused as Forbidden (five times in production, Nov 16-25), so Settings
+ * hid the team's CoachHelm switch from a head coach. Staffing (golf_team_coach_staff) is what the table policies
+ * check (is_golf_team_coach to read, is_golf_team_primary_coach to write), so that is what this checks: the caller's
+ * own coach row (always readable, user_id = auth.uid()), then their staff row on this team (readable to a coach
+ * staffed on it). Head coach is the is_golf_team_primary_coach RPC, the gate the write policy enforces. A failed RPC
+ * used to read as false, which told a head coach that only the head coach can change this.
+ */
+async function ensureCoachOnTeam(
   teamId: string,
 ): Promise<
   | { ok: true; userId: string; coachId: string; isHeadCoach: boolean }
@@ -1132,38 +1171,39 @@ async function ensureCoachInTeamOrg(
   const supabase = await createClient();
   const {
     data: { user },
+    error: userError,
   } = await supabase.auth.getUser();
+  // No session at all is a signed-out caller; any other auth error is a check that could not run.
+  if (userError && !isAuthSessionMissingError(userError)) return accessCheckFailed('user', teamId, userError);
   if (!user) return { ok: false, error: 'Not authenticated' };
 
-  const { data: team } = await supabase
-    .from('golf_teams')
-    .select('id, organization_id')
-    .eq('id', teamId)
-    .maybeSingle();
-  if (!team?.organization_id) return { ok: false, error: 'Team not found' };
-
-  // First check coach belongs to the team's org, then use the
-  // is_golf_team_primary_coach RPC for head-coach gating. The RPC is the
-  // canonical primitive (SECURITY DEFINER, search_path locked) — replaces
-  // the prior fragile `role.toLowerCase().includes('head')` string match.
-  const { data: coach } = await supabase
+  const { data: coach, error: coachError } = await supabase
     .from('golf_coaches')
-    .select('id, organization_id')
+    .select('id')
     .eq('user_id', user.id)
-    .eq('organization_id', team.organization_id)
     .maybeSingle();
+  if (coachError) return accessCheckFailed('coach', teamId, coachError);
   if (!coach) return { ok: false, error: 'Forbidden' };
 
-  const { data: isPrimaryRaw } = await supabase.rpc('is_golf_team_primary_coach', {
+  const { data: staff, error: staffError } = await supabase
+    .from('golf_team_coach_staff')
+    .select('id')
+    .eq('coach_id', coach.id)
+    .eq('team_id', teamId)
+    .maybeSingle();
+  if (staffError) return accessCheckFailed('staff', teamId, staffError);
+  if (!staff) return { ok: false, error: 'Forbidden' };
+
+  const { data: isPrimaryRaw, error: primaryError } = await supabase.rpc('is_golf_team_primary_coach', {
     team_uuid: teamId,
   });
-  const isHeadCoach = isPrimaryRaw === true;
+  if (primaryError) return accessCheckFailed('head coach', teamId, primaryError);
 
-  return { ok: true, userId: user.id, coachId: coach.id, isHeadCoach };
+  return { ok: true, userId: user.id, coachId: coach.id, isHeadCoach: isPrimaryRaw === true };
 }
 /**
  * P084 — resolve whether the current coach is the head coach for a team, using
- * the SAME canonical gate (`ensureCoachInTeamOrg` → `is_golf_team_primary_coach`
+ * the SAME canonical gate (`ensureCoachOnTeam` → `is_golf_team_primary_coach`
  * RPC) that `updateTeamCoachHelmSettings` enforces server-side. Settings pages
  * call this so the Team CoachHelm master switch can be rendered DISABLED for
  * assistant coaches (error prevention, Nielsen #5) instead of letting them flip
@@ -1174,7 +1214,7 @@ async function getTeamCoachHelmAccessImpl(
 ): Promise<{ success: boolean; isHeadCoach: boolean; error?: string }> {
   if (!teamId) return { success: false, isHeadCoach: false, error: 'Team id required' };
 
-  const access = await ensureCoachInTeamOrg(teamId);
+  const access = await ensureCoachOnTeam(teamId);
   if (!access.ok) return { success: false, isHeadCoach: false, error: access.error };
 
   return { success: true, isHeadCoach: access.isHeadCoach };
@@ -1194,7 +1234,7 @@ async function getOrCreateTeamCoachHelmSettingsImpl(
 ): Promise<{ success: boolean; settings?: TeamCoachHelmSettings; error?: string }> {
   if (!teamId) return { success: false, error: 'Team id required' };
 
-  const access = await ensureCoachInTeamOrg(teamId);
+  const access = await ensureCoachOnTeam(teamId);
   if (!access.ok) return { success: false, error: access.error };
 
   const supabase = await createClient();
@@ -1261,7 +1301,7 @@ async function updateTeamCoachHelmSettingsImpl(
 ): Promise<{ success: boolean; settings?: TeamCoachHelmSettings; error?: string }> {
   if (!teamId) return { success: false, error: 'Team id required' };
 
-  const access = await ensureCoachInTeamOrg(teamId);
+  const access = await ensureCoachOnTeam(teamId);
   if (!access.ok) return { success: false, error: access.error };
   if (!access.isHeadCoach) {
     return { success: false, error: 'Only the head coach can change CoachHelm settings' };

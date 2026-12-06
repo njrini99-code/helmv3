@@ -77,6 +77,8 @@ export async function loadRecruiting(now: Date = new Date()): Promise<ChRecruiti
     chLogServer('recruiting', 'prospects', e, 'recruiting');
     return { kind: 'ready', data: { prospects: [], error: true, now: now.toISOString(), ...(await more) } };
   }
+  // Only a coach with genuinely no team is noTeam (CH-14306). A team lookup that failed carries no code and is the
+  // failed list with Try again (CH-14201), never "join a team".
   if (!result.success && result.errorCode === 'no_team') return { kind: 'noTeam' };
   if (!result.success) chLogServer('recruiting', 'prospects', result.error ?? 'unknown', 'recruiting');
   return {

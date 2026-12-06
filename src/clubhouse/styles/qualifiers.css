@@ -91,8 +91,8 @@
   box-shadow: inset 0 0 0 1px var(--ch-border-subtle);
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease), box-shadow var(--ch-dur-quick) var(--ch-ease),
-    transform var(--ch-dur-quick) var(--ch-ease);
+  transition: background-color var(--ch-dur-quick) var(--ch-ease-out),
+    transform var(--ch-dur-quick) var(--ch-ease-out);
 }
 .ch-qf-pill span {
   font-variant-numeric: tabular-nums;
@@ -149,8 +149,8 @@
   color: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease), box-shadow var(--ch-dur-base) var(--ch-ease),
-    transform var(--ch-dur-quick) var(--ch-ease);
+  transition: background-color var(--ch-dur-quick) var(--ch-ease-out),
+    transform var(--ch-dur-quick) var(--ch-ease-out);
 }
 .ch-qf-hero {
   display: grid;
@@ -161,10 +161,40 @@
   background: var(--ch-sheet-bg);
   box-shadow: var(--ch-elevation-reading);
 }
-@media (hover: hover) {
-  .ch-qf-hero:hover {
-    box-shadow: var(--ch-elevation-reading-hover);
+/* The hero's lift is a layer of its own (::before; ::after is its press tint on the phone and its cover in a herobox): it fades in
+   over the press beat and out a little slower, never an animated box-shadow (motion audit 2026-12-03, F6). */
+.ch-qf-hero {
+  position: relative;
+  --ch-qf-lift: var(--ch-elevation-reading-hover);
+}
+.ch-qf-hero::before,
+.ch-qf-herobox::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--ch-qf-lift);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(var(--ch-dur-press) * 1.4) var(--ch-ease-out);
+}
+/* In a herobox the box lifts, not the link inside it. */
+.ch-qf-herobox > .ch-qf-hero::before {
+  display: none;
+}
+.ch-qf-herobox {
+  --ch-qf-lift: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ch-qf-hero:hover::before,
+  .ch-qf-herobox:has(> .ch-qf-hero:hover)::before {
+    opacity: 1;
+    transition-duration: var(--ch-dur-press);
   }
+}
+[data-motion='off'] .ch-qf-hero::before,
+[data-motion='off'] .ch-qf-herobox::before {
+  transition: none;
 }
 .ch-qf-hero__main {
   display: flex;
@@ -235,10 +265,10 @@
   background: var(--ch-bg-surface);
   box-shadow: var(--ch-elevation-reading);
 }
-@media (hover: hover) {
-  .ch-qf-card:hover {
-    box-shadow: var(--ch-elevation-reading-hover);
-  }
+.ch-qf-card {
+  /* The hover lift is the shared layer (ui.css .ch-lift), never an animated box-shadow (motion audit F6). */
+  position: relative;
+  --ch-lift-shadow: var(--ch-elevation-reading-hover);
 }
 @media (hover: hover) {
   .ch-qf-card:hover h3 {
@@ -356,6 +386,7 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
+  --ch-lift-shadow: none;
 }
 .ch-qf-grid.is-ledger .ch-qf-card + .ch-qf-card {
   box-shadow: var(--ch-seam-x);
@@ -1388,6 +1419,64 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+/* Adjust a player (qualifiers audit 2026-12-02): the sheet's fields, and the log of corrections and withdrawals. */
+.ch-qfs-adjust {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-3);
+}
+.ch-qfs-adjust__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ch-space-2);
+}
+/* KB-1: the to par worked out from the strokes sits in the read-only well with the round's par at its end; typed by
+   hand it gets the ± key the digit pad lacks. The line under the pair says where the par comes from. */
+.ch-qfs-adjust__auto {
+  position: relative;
+  display: block;
+}
+.ch-qfs-adjust__auto .ch-input {
+  padding-inline-end: calc(var(--ch-space-8) * 2);
+}
+.ch-qfs-adjust__side {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--ch-space-3);
+  display: flex;
+  align-items: center;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+  pointer-events: none;
+}
+.ch-qfs-adjust__signed {
+  display: flex;
+  gap: var(--ch-space-2);
+}
+.ch-qfs-adjust__signed .ch-input {
+  flex: 1;
+  min-width: 0;
+}
+.ch-qfs-adjust__how {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ch-space-2);
+  margin-top: calc(var(--ch-space-2) * -1);
+}
+.ch-qfs-adjust__log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-2);
+  margin: 0 0 var(--ch-space-3);
+  padding: 0;
+  list-style: none;
+}
+.ch-qfs-adjust__log li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-1);
 }
 .ch-qfs-choose {
   display: flex;
@@ -2648,7 +2737,8 @@
 }
 
 /* P009-B1: a refresh that changed the ranks slides each moved row to its new place over base on the one curve (S3.10). No
-   crossfade and no digits rolling: the row's new face travels from the old place. The shell's reduced-motion rule
+   crossfade, and the row's digits never roll: its new face travels from the old place. A digit roll is kept for named
+   figures (motion audit 2026-12-03, W12, "Earned change"): here only the viewer's own standing (ViewerLineCard). The shell's reduced-motion rule
    stops it, and the board never asks for it then (rank-slide.ts). */
 html:has([data-ui='clubhouse'])::view-transition-group(.ch-rank) {
   /* <html>-scoped: tokens on [data-ui='clubhouse'] never reach these pseudos. */
@@ -3179,7 +3269,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rank) {
   pointer-events: auto;
   translate: calc(var(--ch-qf-x, 0) * 1cqw) 0;
   transition:
-    translate var(--ch-dur-reveal) var(--ch-ease),
+    translate var(--ch-dur-reveal) var(--ch-ease-ios),
     transform var(--ch-dur-quick) var(--ch-ease-ios);
 }
 .ch-qf-sp__plot li.is-score > span {
@@ -3484,7 +3574,7 @@ html[data-fw-theme='dark'] .ch-qf-board .ch-badge {
     box-shadow:
       inset 0 0 0 var(--ch-hairline-w) var(--ch-border-subtle),
       var(--ch-elevation-cast);
-    transition: box-shadow var(--ch-dur-quick) var(--ch-ease);
+    /* motion audit F6: no paint-property transition */
   }
   .ch-qf--list[data-canopy] .ch-qf-grid.is-ledger .ch-qf-card + .ch-qf-card {
     box-shadow:
@@ -3494,12 +3584,12 @@ html[data-fw-theme='dark'] .ch-qf-board .ch-badge {
   .ch-qf--list[data-canopy] .ch-qf-grid.is-ledger .ch-qf-card + .ch-qf-card::before {
     display: none;
   }
+  .ch-qf--list[data-canopy] .ch-qf-grid.is-ledger .ch-qf-card {
+    --ch-lift-shadow: inset 0 0 0 1px var(--ch-border-strong), var(--ch-elevation-overlay);
+  }
   @media (hover: hover) {
     .ch-qf--list[data-canopy] .ch-qf-grid.is-ledger .ch-qf-card:hover {
       background: var(--ch-bg-surface);
-      box-shadow:
-        inset 0 0 0 1px var(--ch-border-strong),
-        var(--ch-elevation-overlay);
     }
   }
   .ch-qf--list[data-canopy] .ch-qf-grid.is-ledger .ch-qf-mine {
@@ -3554,14 +3644,10 @@ html[data-fw-theme='dark'] .ch-qf-board .ch-badge {
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, var(--ch-green-fill-600) 30%, transparent),
       var(--ch-elevation-board);
-    transition: box-shadow var(--ch-dur-quick) var(--ch-ease);
+    /* motion audit F6: no paint-property transition */
   }
-  @media (hover: hover) {
-    .ch-qf--list[data-canopy] .ch-qf-hero:hover {
-      box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--ch-green-fill-600) 45%, transparent),
-        var(--ch-elevation-board-hover);
-    }
+  .ch-qf--list[data-canopy] .ch-qf-hero {
+    --ch-qf-lift: inset 0 0 0 1px color-mix(in srgb, var(--ch-green-fill-600) 45%, transparent), var(--ch-elevation-board-hover);
   }
   .ch-qf--list .ch-qf-lead__h > span:first-child {
     font-weight: 600;
@@ -3918,7 +4004,7 @@ a.ch-qf-prounds__r.is-play:focus-visible {
   border-radius: var(--ch-radius-lg);
   background: var(--ch-sheet-bg);
   box-shadow: var(--ch-elevation-reading);
-  transition: box-shadow var(--ch-dur-quick) var(--ch-ease);
+  /* motion audit F6: no paint-property transition */
 }
 .ch-qf .ch-qf-herobox > .ch-qf-hero,
 .ch-qf--list[data-canopy] .ch-qf-herobox > .ch-qf-hero,
@@ -3973,6 +4059,7 @@ a.ch-qf-prounds__r.is-play:focus-visible {
 /* Desktop: the focus sheet of the Active section (the list's own hero, above), with the foot across both columns. */
 @media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) {
   .ch-qf--list[data-canopy] .ch-qf-herobox {
+    --ch-qf-lift: inset 0 0 0 1px color-mix(in srgb, var(--ch-green-fill-600) 45%, transparent), var(--ch-elevation-board-hover);
     padding: 32px 32px 24px;
     border-radius: var(--ch-radius-xl);
     background: var(--ch-bg-surface);
@@ -3981,11 +4068,6 @@ a.ch-qf-prounds__r.is-play:focus-visible {
       var(--ch-elevation-board);
   }
   @media (hover: hover) {
-    .ch-qf--list[data-canopy] .ch-qf-herobox:has(> .ch-qf-hero:hover) {
-      box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--ch-green-fill-600) 45%, transparent),
-        var(--ch-elevation-board-hover);
-    }
     .ch-qf-herobox:has(> .ch-qf-hero:hover) .ch-qf-herobox__more {
       color: var(--ch-forest-800);
     }
@@ -4069,7 +4151,7 @@ button.ch-qf-prounds__r {
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color var(--ch-dur-quick) var(--ch-ease), box-shadow var(--ch-dur-quick) var(--ch-ease);
+  transition: background-color var(--ch-dur-quick) var(--ch-ease-out);
 }
 @media (hover: hover) {
   button.ch-qf-prounds__r:hover {
@@ -4553,4 +4635,92 @@ button.ch-qf-prounds__r.is-open {
       gap: 6px;
     }
   }
+}
+
+/* L6 (motion audit 2026-12-03): the changed-wash on a qualifier's status (QualifierDetail): a layer under it shows at once
+   when the status changes after first paint, holds 520 ms (useChangedWash), then fades on the reveal beat. Opacity only. */
+.ch-qf-wash {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+}
+.ch-qf-wash::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--ch-space-1)) calc(-1.5 * var(--ch-space-1));
+  z-index: -1;
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-bg-selected);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ch-dur-reveal) var(--ch-ease-out);
+}
+.ch-qf-wash[data-changed]::after {
+  opacity: 1;
+  transition: none;
+}
+
+/* W7 (motion audit 2026-12-03): a leaderboard row the re-read moved carries a small chip for a moment (RankChip): a climb
+   in the gain ink, a drop in the loss amber, as the board's own movement mark (.ch-qf-move) paints them (CONS-20). It
+   fades in on the quick beat (ch-in, opacity only); Animations off, it is simply there. */
+.ch-qf-rankrow {
+  position: relative;
+}
+.ch-qf-rankchip {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--ch-space-1) / 2);
+  padding: 0 calc(1.5 * var(--ch-space-1)) 0 var(--ch-space-1);
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-bg-surface);
+  box-shadow: var(--ch-ring-field);
+  font: var(--ch-type-caption);
+  line-height: var(--ch-lead-tight);
+  color: var(--ch-ink-600);
+  pointer-events: none;
+  animation: ch-in var(--ch-dur-quick) var(--ch-ease-out) both;
+}
+.ch-qf-rankchip.is-gain {
+  color: var(--ch-chart-gain);
+}
+.ch-qf-rankchip.is-loss {
+  color: var(--ch-chart-loss);
+}
+[data-motion='off'] .ch-qf-rankchip {
+  animation: none;
+}
+/* MO-5 (owner pick, 2026-12-03): a mover that crossed a line says what it means beside its places ('▲2 · In on score').
+   One line, never wrapped over the row; a tie the coach decides keeps the plain ink. */
+.ch-qf-rankchip {
+  white-space: nowrap;
+}
+.ch-qf-rankchip.is-tie {
+  color: var(--ch-ink-600);
+}
+/* MO-5: the crossing row's tint, inside the row so it rides the slide. It shows at once, holds the reveal beat, then
+   fades on the reveal beat (motion.css ch-out with `both`: the delay holds it whole). Opacity only; Animations off zeroes
+   both beats, so only the chip says it. */
+.ch-qf-lbrow[data-cross],
+.ch-qfm-lb__row[data-cross] {
+  position: relative;
+  isolation: isolate;
+}
+.ch-qf-crosswash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ch-chart-gain-tint);
+  pointer-events: none;
+  animation: ch-out var(--ch-dur-reveal) var(--ch-ease-out) var(--ch-dur-reveal) both;
+}
+.ch-qf-crosswash.is-loss {
+  background: var(--ch-chart-loss-tint);
+}
+.ch-qf-crosswash.is-tie {
+  background: var(--ch-bg-selected);
 }

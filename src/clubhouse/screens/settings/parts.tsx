@@ -15,8 +15,11 @@ import { CH_SLOW_SAVE_AFTER, friendlyReason, isOffline, useAction, type ActionCo
 import { isRawBrowserFailure } from '../../lib/friendly-reason';
 import { haptic } from '../../lib/haptics';
 import { useHydrationGuard } from '../../lib/use-hydration-guard';
+import { Input } from '../../ui/Input';
+import type { ChInputKind } from '../../ui/keyboard';
 import { useDelayedToast, useToast } from '../../ui/Toast';
 import type { ChProblem, ChResult } from './model';
+import { PresenceRow } from '../../ui/ListPresence';
 
 /**
  * A settings card is the design system's Surface: 15px title, caption
@@ -127,7 +130,8 @@ export function SavedMark({ show }: { show: boolean }) {
  */
 export function Row({ label, help, htmlFor, children, dim, saved, code, stack }: { label: ReactNode; help?: ReactNode; htmlFor?: string; children: ReactNode; dim?: boolean; saved?: boolean; code?: string; stack?: boolean }) {
   return (
-    <div className={'ch-set-row' + (dim ? ' is-dim' : '') + (stack ? ' is-stack' : '')} data-ch-code={code}>
+    // Inside a ListPresence (a request decided) the row leaves in place; anywhere else it is a plain row (F3 / L1).
+    <PresenceRow as="div" className={'ch-set-row' + (dim ? ' is-dim' : '') + (stack ? ' is-stack' : '')} data-ch-code={code}>
       <div className="ch-set-row__txt">
         <span className="ch-set-row__top">
           {htmlFor ? (
@@ -142,13 +146,14 @@ export function Row({ label, help, htmlFor, children, dim, saved, code, stack }:
         {help && <span className="ch-set-row__h">{help}</span>}
       </div>
       <div className="ch-set-row__c">{children}</div>
-    </div>
+    </PresenceRow>
   );
 }
 
 /** A labelled text field on the form grid. */
 export function Field({
   id,
+  kind,
   label,
   help,
   error,
@@ -156,11 +161,13 @@ export function Field({
   ...input
 }: {
   id: string;
+  /** The keyboard the field opens (ui/keyboard.ts). */
+  kind: ChInputKind;
   label: string;
   help?: string;
   error?: ChProblem | null;
   span?: 1 | 2;
-} & React.InputHTMLAttributes<HTMLInputElement>) {
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'inputMode'>) {
   // Read-only until hydrated, so text typed into the server markup is never wiped (the first name lost in WebKit).
   const guard = useHydrationGuard(input.readOnly);
   return (
@@ -169,7 +176,7 @@ export function Field({
       <label htmlFor={id} className="ch-field__label">
         {label}
       </label>
-      <input id={id} className="ch-input" aria-invalid={error ? true : undefined} aria-describedby={help || error ? `${id}-h` : undefined} {...input} {...guard} />
+      <Input kind={kind} id={id} className="ch-input" aria-invalid={error ? true : undefined} aria-describedby={help || error ? `${id}-h` : undefined} {...input} {...guard} />
       {(error || help) && (
         <span id={`${id}-h`} className={'ch-field__help' + (error ? ' is-error' : '')} role={error ? 'alert' : undefined} data-ch-code={error?.code}>
           {error?.text || help}
@@ -194,8 +201,11 @@ export interface SaveBarProps {
 
 /**
  * The inline save bar of an edit card. It is there only while the card has something to save: "Unsaved changes" with
- * Discard and Save changes, then "Saving…" on the busy button, then a quiet "Saved" that holds the bar for 1.8s and
- * lets it go. The bar keeps one height through all three, so the check arriving moves nothing; it rises with the
+ * Discard and Save changes, then the busy ring on the key (named "Saving…"), then, once the save has landed, the same
+ * key as a check and "Saved" for 1.8s before the bar lets go (CB-3, owner pick 2026-12-03: the confirmation is where
+ * the finger was, Button's GES-17 done state). The key keeps its width and its name through all three; "Saved" is said
+ * once, by the bar's polite status. A save that fails never shows the check: the key goes straight back to Save
+ * changes with the fields as typed (80901). The bar keeps one height throughout, so nothing moves; it rises with the
  * fields' own beat and sits at the foot of the screen while the card is taller than the view.
  */
 export function SaveBar({ dirty, pending, invalid, onSave, onReset, label = 'Save changes', savedAt }: SaveBarProps) {
@@ -209,6 +219,8 @@ export function SaveBar({ dirty, pending, invalid, onSave, onReset, label = 'Sav
   }, [savedAt]);
   const open = dirty || pending || flash;
   const editing = dirty || pending;
+  // Only a save that landed (savedAt moved) shows the check, and only while nothing new has been typed since.
+  const done = flash && !editing;
   return (
     <AnimatePresence initial={false}>
       {open && (
@@ -233,22 +245,32 @@ export function SaveBar({ dirty, pending, invalid, onSave, onReset, label = 'Sav
                 <i className="ch-set-dot" aria-hidden />
                 Unsaved changes
               </span>
-            ) : flash && !pending ? (
-              <span className="is-saved">
-                <Icon icon={Check} size={14} />
-                Saved
-              </span>
+            ) : done ? (
+              // The key shows the check (CB-3); this is what VoiceOver hears, once.
+              <span className="ch-sr-only">Saved</span>
             ) : null}
           </span>
-          {editing && (
+          {(editing || done) && (
             <span className="ch-set-savebar__acts">
-              {onReset && !pending && (
+              {onReset && !pending && !done && (
                 <Button data-ctl="CTL-P008-049" variant="ghost" size="sm" feel="warning" onClick={onReset}>
                   Discard
                 </Button>
               )}
-              <Button data-ctl="CTL-P008-050" variant="primary" size="sm" busy={pending} disabled={!!invalid} onClick={onSave}>
-                {pending ? 'Saving…' : label}
+              {/* The label stays the key's face under the ring and the check, so the key never changes width; while the save is
+                  out its name says so. */}
+              <Button
+                data-ctl="CTL-P008-050"
+                variant="primary"
+                size="sm"
+                busy={pending}
+                done={done}
+                announceDone={false}
+                disabled={!!invalid && !done}
+                aria={pending ? { label: 'Saving…' } : undefined}
+                onClick={onSave}
+              >
+                {label}
               </Button>
             </span>
           )}

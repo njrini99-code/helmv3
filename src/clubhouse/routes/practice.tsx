@@ -9,12 +9,12 @@ import { practiceTables } from '@/lib/golf/practice-db';
 import { isPracticeMissing } from '@/lib/golf/practice-errors';
 import { chLogServer } from '../lib/track-server';
 import { PlanFormat } from '../screens/coachhelm/plan/format/PlanFormat';
-import { loadCoachPlan, loadPlanDrills, loadPlayerPlan, loadPlayerPractice } from '../data/practice-plan';
-import { PrintStudio } from '../screens/practice/PrintStudio';
-import { CoachPlanBar } from '../screens/practice/CoachPlanBar';
-import { PlanRun } from '../screens/practice/PlanRun';
+import { loadCoachPlan, loadPlanDrift, loadPlanDrills, loadPlayerPlan, loadPlayerPractice } from '../data/practice-plan';
+import { PrintStudio, type PrintDrill } from '../screens/practice/PrintStudio';
+import { CoachPlanPage } from '../screens/practice/CoachPlanPage';
 import { PlayerPractice } from '../screens/coachhelm/plan/player/PlayerPractice';
 import { getGolfSessionProfile } from '@/lib/auth/session';
+import { pickGolfDashboardRole } from '@/lib/auth/golf-dashboard-role';
 import { PracticePlanSheet } from '../screens/coachhelm/plan/sheet/PracticePlanSheet';
 import { PlanPageActions } from '../screens/coachhelm/plan/PlanPageActions';
 import { NoTeam } from '../ui/NoTeam';
@@ -28,8 +28,18 @@ import type { PlanBodyV2 } from '@/lib/coachhelm/v3/practice-plan/model';
 import { loadDrill, loadDrills, loadGroups, loadTemplates } from '../data/practice-library';
 import { DrillPage, DrillsPage, GroupsPage, TemplatesPage } from '../screens/practice/LibraryPages';
 import { PLAN_STARTERS } from '../screens/practice/starters';
+import { loadPracticeInsights } from '../data/practice-insights';
+import { InsightsPage, type InsightsView } from '../screens/practice/InsightsPage';
+import { loadDrillScoring, loadPlanScores } from '../data/practice-scores';
+import { PlayerScores } from '../screens/practice/ScoreEntry';
+import { DrillScoring } from '../screens/practice/ScoreFormatField';
+import { loadMyMakeups, loadOwnWork, loadPlanFollowUp } from '../data/practice-followup';
+import { OwnWorkCheck } from '../screens/practice/OwnWorkCheck';
+import { PlanFollowUp } from '../screens/practice/PlanFollowUp';
+import { MakeupCards } from '../screens/practice/MakeupCard';
 import '../styles/coachhelm-plan.css';
 import '../styles/practice.css';
+import '../styles/practice-insights.css';
 
 const OFF = (
   <main className="ch-page" data-ch="practice">
@@ -78,23 +88,28 @@ export async function PracticeHomeRoute({ newPlan, template, event }: { newPlan?
     const load = await loadPlayerPracticeHome(team.teamId, team.playerId);
     if (load.status === 'unavailable') return OFF;
     if (load.status === 'failed') return failed('Practice');
-    return <PlayerPracticeHome data={load.data} />;
+    // PRAC-6: the next practice's own work sits on the card, checked off there (F3). Unread or none, the card has none.
+    const nextPlan = load.data.next?.planId ?? null;
+    const [makeups, ownWork] = await Promise.all([loadMyMakeups(team.teamId, team.playerId), nextPlan ? loadOwnWork(nextPlan, team.playerId) : Promise.resolve(null)]);
+    return <PlayerPracticeHome data={load.data} makeups={<MakeupCards items={makeups} />} ownWork={nextPlan && ownWork ? <OwnWorkCheck planId={nextPlan} items={ownWork} /> : null} />;
   }
-  const load = await loadCoachPracticeHome(team.teamId);
+  // New plan starts from the team's templates and fills groups from its saved ones (RULES R3, R7): both are read with the page, and
+  // either failing only takes its own starts away (the sheet says so for templates), never the page.
+  const [load, saved, groups] = await Promise.all([loadCoachPracticeHome(team.teamId), loadTemplates(team.teamId), loadGroups(team.teamId)]);
   if (load.status === 'unavailable') return OFF;
   if (load.status === 'failed') return failed('Practice');
+  const templates = saved.status === 'ready' ? saved.data.filter((t) => t.kind === 'session').map((t) => ({ id: t.id, name: t.name, minutes: t.minutes, body: t.body })) : [];
+  const savedGroups = groups.status === 'ready' ? groups.data.groups.map((g) => ({ id: g.id, name: g.name, playerIds: g.playerIds })) : [];
   // Use on a template: New plan opens with it as the start. An unknown one just opens New plan; one whose read failed
   // opens New plan too, and the sheet says the template didn't load (GAP-S-37) instead of starting blank unsaid.
   const starter = template ? PLAN_STARTERS.find((t) => t.id === template) : undefined;
-  let from: { name: string; body: PlanBodyV2 } | null = starter ? { name: starter.name, body: starter.body } : null;
-  let templateFailed = false;
+  let from: { name: string; body: PlanBodyV2; minutes?: number | null } | null = starter ? { name: starter.name, body: starter.body, minutes: starter.minutes } : null;
+  const templateFailed = saved.status === 'failed';
   if (template && !starter) {
-    const saved = await loadTemplates(team.teamId);
-    templateFailed = saved.status === 'failed';
     const hit = saved.status === 'ready' ? saved.data.find((t) => t.id === template) : undefined;
-    if (hit) from = { name: hit.name, body: hit.body };
+    if (hit) from = { name: hit.name, body: hit.body, minutes: hit.minutes };
   }
-  return <PracticeHome data={load.data} openNew={!!newPlan} newEvent={event ?? null} template={from} templateFailed={templateFailed} />;
+  return <PracticeHome data={load.data} openNew={!!newPlan} newEvent={event ?? null} template={from} templateFailed={templateFailed && !!template && !starter} templates={templates} templatesFailed={templateFailed} savedGroups={savedGroups} />;
 }
 
 /** GAP-R-08: one read of a plan or a drill per request, shared by the page and its tab title (generateMetadata). */
@@ -115,28 +130,35 @@ const titleReadFailed = (read: string) => (err: unknown): null => {
 export async function practicePlanTitle(planId: string, fallback = 'Practice plan'): Promise<string> {
   const session = await getGolfSessionProfile().catch(titleReadFailed('session'));
   if (!session) return fallback;
-  const player = session.role === 'player' ? session.player : null;
-  const load = await (player ? playerPlanOnce(planId, player.id) : coachPlanOnce(planId)).catch(titleReadFailed('plan'));
+  const team = await resolveClubhouseTeam(session).catch(titleReadFailed('team'));
+  if (!team) return fallback;
+  const load = await (team.role === 'player' ? playerPlanOnce(planId, team.playerId) : coachPlanOnce(planId)).catch(titleReadFailed('plan'));
+  if (load?.status === 'ready' && load.coach && load.coach.teamId !== team.teamId) return fallback;
   return (load?.status === 'ready' && load.plan.title.trim()) || fallback;
 }
 
 /** GAP-R-08: a drill's tab names the drill ("Ladder putting"), or "Drill" when it can't be read. Drills are a coach's. */
 export async function practiceDrillTitle(drillId: string): Promise<string> {
   const session = await getGolfSessionProfile().catch(titleReadFailed('session'));
-  if (!session || session.role === 'player') return 'Drill';
+  if (!session) return 'Drill';
   const team = await resolveClubhouseTeam(session).catch(titleReadFailed('team'));
   if (!team || team.role === 'player') return 'Drill';
   const load = await drillOnce(team.teamId, drillId).catch(titleReadFailed('drill'));
   return (load?.status === 'ready' && load.data?.name.trim()) || 'Drill';
 }
 
-/** The coach's team for a Practice tab; a player goes to their own Practice. */
+/**
+ * The coach's team for a Practice tab; a player goes to their own Practice. The role is the dashboard's
+ * (`resolveClubhouseTeam`, through `pickGolfDashboardRole`), the one Home and the shell use, never `session.role`: an account
+ * with a coach and a player profile got one rule here and another there (audit 1 Dec 2026, P1).
+ */
 async function coachTeam(): Promise<{ teamId: string } | null> {
   const session = await getGolfSessionProfile();
   if (!session) redirect('/golf/dashboard/calendar');
-  if (session.role === 'player') redirect('/golf/dashboard/practice');
   const team = await resolveClubhouseTeam(session);
-  return team && team.role !== 'player' ? { teamId: team.teamId } : null;
+  if (team?.role === 'player') redirect('/golf/dashboard/practice');
+  if (!team && pickGolfDashboardRole(session) === 'player') redirect('/golf/dashboard/practice');
+  return team ? { teamId: team.teamId } : null;
 }
 const NO_TEAM = (
   <main className="ch-page" data-ch="practice">
@@ -157,12 +179,13 @@ export async function PracticeDrillRoute({ drillId }: { drillId: string }) {
   idOrNotFound(drillId);
   const team = await coachTeam();
   if (!team) return NO_TEAM;
-  const load = await drillOnce(team.teamId, drillId);
+  // Practice F5: a drill's scoring is read beside it; unread (or not on this database yet), the page goes on without it.
+  const [load, scoring] = await Promise.all([drillOnce(team.teamId, drillId), loadDrillScoring(team.teamId, drillId)]);
   if (load.status === 'unavailable') return OFF;
   if (load.status === 'failed') return failed('This drill');
   // No such drill on this team: the Practice not-found page (one not-found voice, GAP-S-24).
   if (!load.data) notFound();
-  return <DrillPage teamId={team.teamId} drill={load.data} />;
+  return <DrillPage teamId={team.teamId} drill={load.data} scoring={scoring ? <DrillScoring teamId={team.teamId} drillId={drillId} scoring={scoring} /> : null} />;
 }
 
 export async function PracticeGroupsRoute() {
@@ -183,39 +206,77 @@ export async function PracticeTemplatesRoute() {
   return <TemplatesPage teamId={team.teamId} templates={load.data} />;
 }
 
+/** Practice insights and planned hours (RULES.md E, F1 and F2), a coach's: a player goes to their own Practice. */
+export async function PracticeInsightsRoute({ view, weeks }: { view?: string; weeks?: string }) {
+  const team = await coachTeam();
+  if (!team) return NO_TEAM;
+  const load = await loadPracticeInsights(team.teamId);
+  if (load.status === 'unavailable') return OFF;
+  if (load.status === 'failed') return failed('Insights');
+  return <InsightsPage data={load.data} view={(view === 'hours' ? 'hours' : 'insights') as InsightsView} weeks={weeks === '2' ? 2 : weeks === '6' ? 6 : 4} />;
+}
+
 /** The print studio, a coach's (N-00 4.14). A plan that won't load says so rather than printing nothing. */
 export async function PracticePrintRoute({ planId }: { planId: string }) {
   idOrNotFound(planId);
   const team = await coachTeam();
   if (!team) return NO_TEAM;
-  // A drills read that fails is not "this plan has no drills": the studio says the appendix is missing instead of printing a plan that looks whole.
-  const [load, drills] = await Promise.all([coachPlanOnce(planId), loadPlanDrills(planId).then((list) => ({ list, unread: false }), () => ({ list: [], unread: true }))]);
+  const load = await coachPlanOnce(planId);
   if (load.status === 'unavailable') return OFF;
   // A read that failed is never "it may have been removed" (GAP-S-03); only a plan that answered with nothing is not found.
   if (load.status === 'failed') return failed('This plan');
   if (load.status !== 'ready') notFound();
-  return <PrintStudio plan={load.plan} drills={drills.list} drillsUnread={drills.unread} draft={load.coach?.status.status === 'draft'} planHref={`/golf/dashboard/practice/plan/${planId}`} />;
+  // Another team's plan, by its address, is not found here: a coach works in their active team (audit 1 Dec 2026, P1).
+  const coach = load.coach;
+  if (!coach || coach.teamId !== team.teamId) notFound();
+  // A drills read that fails is not "this plan has no drills": the studio says the appendix is missing instead of printing a plan that looks whole.
+  const read = (p: Promise<PrintDrill[]>) => p.then((list) => ({ list, unread: false }), () => ({ list: [] as PrintDrill[], unread: true }));
+  // RULES R12: the published plan prints its drills as they were frozen at publish; the coach's edits print the bank as it is.
+  const live = coach.liveBody && coach.livePlan ? { body: coach.liveBody, drills: coach.liveDrills } : null;
+  const withEdits = !!live && coach.status.edited;
+  const [drills, editDrills] = await Promise.all([read(loadPlanDrills(planId, live)), withEdits ? read(loadPlanDrills(planId)) : Promise.resolve(null)]);
+  // RULES R13: print is what players have. A published plan with edits prints its live version, and may print the edits as Draft; a
+  // draft prints the draft, and says it isn't what players have.
+  return (
+    <PrintStudio
+      plan={coach.livePlan ?? load.plan}
+      drills={drills.list}
+      drillsUnread={drills.unread || !!editDrills?.unread}
+      draft={coach.status.status === 'draft'}
+      edits={withEdits && editDrills ? { plan: load.plan, drills: editDrills.list } : null}
+      publishedLine={coach.status.publishedLine ?? null}
+      planHref={`/golf/dashboard/practice/plan/${planId}`}
+    />
+  );
 }
 
 /** The builder, a coach's. A player on this address gets their own plan page's address; nothing of a draft reaches them. */
-export async function PracticeBuilderRoute({ planId, fill }: { planId: string; fill?: boolean }) {
+export async function PracticeBuilderRoute({ planId, fill, step }: { planId: string; fill?: boolean; /** `review`: the plan page's "Review and publish" opens on the builder's Review step. */ step?: string }) {
   const session = await getGolfSessionProfile();
   if (!session) redirect('/golf/dashboard/calendar');
   idOrNotFound(planId);
-  if (session.role === 'player') redirect(`/golf/dashboard/practice/plan/${planId}`);
-  const load = await loadPlanForBuilder(planId);
+  const team = await resolveClubhouseTeam(session);
+  if (team?.role === 'player' || (!team && pickGolfDashboardRole(session) === 'player')) redirect(`/golf/dashboard/practice/plan/${planId}`);
+  if (!team) return NO_TEAM;
+  // R12's drift is its own read beside the builder's: it never fails the builder, and says nothing when it can't see.
+  const [load, drift] = await Promise.all([loadPlanForBuilder(planId), loadPlanDrift(planId)]);
   if (load.status === 'unavailable') return OFF;
   if (load.status === 'failed') return failed('This plan', 'ch-page ch-prc-planpage');
   if (load.status !== 'ready') notFound();
-  return <Builder key={`${planId}:${load.data.version}`} data={load.data} autoFill={!!fill} />;
+  // Another team's plan, by its address, is not found here: a coach edits in their active team (audit 1 Dec 2026, P1).
+  if (load.data.teamId !== team.teamId) notFound();
+  const data = step === 'review' ? { ...load.data, step: 'review' as const } : load.data;
+  return <Builder key={`${planId}:${load.data.version}`} data={data} autoFill={!!fill} drift={drift} />;
 }
 
 export async function PracticePlanRoute({ planId }: { planId: string }) {
   idOrNotFound(planId);
   const session = await getGolfSessionProfile();
   if (!session) redirect('/golf/dashboard/calendar');
-  // A coach who also has a player row is a coach, as the session says.
-  const player = session.role === 'player' ? session.player : null;
+  // The dashboard's role and active team (resolveClubhouseTeam), the rule Home and the shell use (audit 1 Dec 2026, P1).
+  const team = await resolveClubhouseTeam(session);
+  if (!team) return NO_TEAM;
+  const player = team.role === 'player' ? { id: team.playerId } : null;
   const load = player ? await playerPlanOnce(planId, player.id) : await coachPlanOnce(planId);
   // Practice not on this database yet is its own state, the one the tab shows: never "it may have been removed".
   if (load.status === 'unavailable') return OFF;
@@ -223,22 +284,39 @@ export async function PracticePlanRoute({ planId }: { planId: string }) {
   // published yet for a player) is the not-found page.
   if (load.status === 'failed') return failed('This plan', 'ch-page ch-prc-planpage');
   if (load.status !== 'ready') notFound();
+  // Another team's plan, by its address, is not found: a coach works in their active team (audit 1 Dec 2026, P1).
+  if (!player && load.coach?.teamId !== team.teamId) notFound();
   if (player) {
-    const practice = await loadPlayerPractice(planId, player.id);
-    if (practice.status === 'ready') return <PlayerPractice data={practice.data} planId={planId} everyone={<>{load.formatFailed && FORMAT_UNREAD}<PlanPageActions plan={load.plan} playerPlanId={null} inPage /><PracticePlanSheet plan={load.plan} /></>} />;
+    const [practice, scores, ownWork] = await Promise.all([loadPlayerPractice(planId, player.id), loadPlanScores(planId, { role: 'player', playerId: player.id }), loadOwnWork(planId, player.id)]);
+    if (practice.status === 'ready') return <PlayerPractice data={practice.data} planId={planId} ownWork={ownWork ? <OwnWorkCheck planId={planId} items={ownWork} /> : null} scores={scores?.drills.length ? <PlayerScores planId={planId} playerId={player.id} drills={scores.drills} results={scores.results} /> : null} everyone={<>{load.formatFailed && FORMAT_UNREAD}<PlanPageActions plan={load.plan} playerPlanId={null} inPage /><PracticePlanSheet plan={load.plan} /></>} />;
   }
   // Each part fails on its own (GAP-S-10, CH-13204): the coach's bar (status, Seen by, the live run) crashing keeps the
   // sheet, and the sheet crashing keeps the head and the bar.
-  const coachBar =
-    !player && load.coach ? (
-      <SectionBoundary surface="practice.plan.bar" label="Status and sharing" code="CH-13204">
-        <CoachPlanBar status={load.coach.status} after={load.coach.start && load.coach.status.status === 'published' ? <PlanRun planId={planId} title={load.coach.status.title} version={load.coach.status.version} body={load.coach.body} start={load.coach.start} zone={load.coach.zone} serverNow={Date.now()} /> : null} />
-      </SectionBoundary>
-    ) : null;
+  const coach = !player ? load.coach : undefined;
+  // Practice F5: the plan's scored drills for Run, read only when Run can show (published, with a start).
+  const runScores = coach?.start && coach.status.status === 'published' ? await loadPlanScores(planId, { role: 'coach' }) : null;
+  // RULES F3/F4: own work done and make-ups, beside Seen by on a published plan. Unread, it is left off.
+  const followUp = coach?.status.status === 'published' ? await loadPlanFollowUp(planId) : null;
+  if (coach) {
+    // The coach's page (RULES R12, R15, R18): the state line with its one primary action and who published it, Run on the day, the
+    // banners, then the groups and stops. On a desk the sheet (the timeline) and this pane sit side by side.
+    const run = coach.start && coach.status.status === 'published' ? { planId, title: coach.status.title, version: coach.status.version, body: coach.liveBody ?? coach.body, draft: coach.body, edited: coach.status.edited, start: coach.start, zone: coach.zone, serverNow: Date.now(), drills: coach.liveDrills, scores: runScores, eventEnd: coach.end ?? null, userId: session.userId } : null;
+    return (
+      <CoachPlanPage
+        plan={load.plan}
+        status={coach.status}
+        run={run}
+        beside={followUp ? <PlanFollowUp data={followUp} /> : null}
+        printHref={`/golf/dashboard/practice/print/${planId}`}
+        notice={load.formatFailed ? FORMAT_UNREAD : null}
+        alerts={{ planId, title: coach.status.title, version: coach.status.version, published: coach.status.status === 'published', draft: coach.body, eventId: coach.eventId, start: coach.start ?? new Date(), end: coach.end, zone: coach.zone, drift: coach.drift, overrun: coach.overrun, draftOver: coach.draftOver, roster: coach.roster }}
+      />
+    );
+  }
   return (
     <main className="ch-page ch-prc-planpage" data-ch="practice-plan" aria-labelledby="ch-prc-plan-title">
       {load.formatFailed && FORMAT_UNREAD}
-      <PlanPageActions plan={load.plan} playerPlanId={player ? planId : null} printHref={player ? null : `/golf/dashboard/practice/print/${planId}`} coachBar={coachBar} />
+      <PlanPageActions plan={load.plan} playerPlanId={player ? planId : null} printHref={player ? null : `/golf/dashboard/practice/print/${planId}`} />
       <SectionBoundary surface="practice.plan.sheet" label="The plan" code="CH-13204">
         <PracticePlanSheet plan={load.plan} />
       </SectionBoundary>
@@ -259,9 +337,9 @@ export async function PlanFormatRoute() {
   const sb = await createClient();
   const [format, published, next] = await Promise.all([
     practiceTables(sb).from('golf_practice_plan_formats').select('name').eq('team_id', team.teamId).maybeSingle(),
-    practiceTables(sb).from('golf_practice_plans').select('id', { count: 'exact', head: true }).eq('team_id', team.teamId).not('published_version', 'is', null),
+    practiceTables(sb).from('golf_practice_plans').select('id', { count: 'exact', head: true }).eq('team_id', team.teamId).eq('kind', 'event').not('published_version', 'is', null),
     // S-FMT.see: the newest plan, shown in the format. A missing table reads as none, and the link stays away.
-    practiceTables(sb).from('golf_practice_plans').select('id, title').eq('team_id', team.teamId).order('updated_at', { ascending: false }).limit(1).maybeSingle(),
+    practiceTables(sb).from('golf_practice_plans').select('id, title').eq('team_id', team.teamId).eq('kind', 'event').order('updated_at', { ascending: false }).limit(1).maybeSingle(),
   ]);
   const unread = (e: { code?: string } | null) => !!e && !isPracticeMissing(e.code);
   const parts: Array<'format' | 'published'> = [];

@@ -9,6 +9,7 @@ import { Segmented } from '../../ui/Segmented';
 import { CLOCK_OPTIONS, DISTANCE_OPTIONS, THEME_OPTIONS, type ChDevice } from './model';
 import { useDevicePrefs } from './hooks';
 import { Card, Row, SettingSwitch } from './parts';
+import { MOTION_LAB_HELP, SETTLE_OPTIONS, useMotionLab } from './motion-lab';
 
 /**
  * Preferences saved on this device. Only the ones Clubhouse honours are
@@ -19,6 +20,7 @@ import { Card, Row, SettingSwitch } from './parts';
 export function PreferencesSection({ device }: { device: ChDevice }) {
   const { animations, setAnimations, distance, setDistance, clock, setClock, haptics, setHaptics } = useDevicePrefs();
   const { theme, setTheme } = useGolfTheme();
+  const lab = useMotionLab();
   return (
     <Card id="set-prefs" title="This device" description="Saved on this device only. Changes apply right away.">
       <Row label={<><Icon icon={SunMoon} size={15} /> Appearance</>} help="System follows this device’s light or dark setting.">
@@ -27,6 +29,11 @@ export function PreferencesSection({ device }: { device: ChDevice }) {
       <Row label={<><Icon icon={Sparkle} size={15} /> Animations</>} help="Transitions when pages, panels and sheets open. Off makes every change instant.">
         <SettingSwitch label="Animations" hideLabel checked={animations} onChange={setAnimations} />
       </Row>
+      {lab.shown && (
+        <Row label={<><Icon icon={Sparkle} size={15} /> Gesture curve (testing)</>} help={MOTION_LAB_HELP}>
+          <Segmented label="Gesture curve (testing)" size="sm" value={lab.pick} options={SETTLE_OPTIONS} onChange={lab.setPick} />
+        </Row>
+      )}
       <Row label={<><Icon icon={Ruler} size={15} /> Distance units</>} help="How far a shot or a hole is shown. What you enter and what is stored don’t change.">
         <Segmented label="Distance units" size="sm" value={distance} options={DISTANCE_OPTIONS} onChange={setDistance} />
       </Row>

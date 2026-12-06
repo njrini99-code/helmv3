@@ -44,6 +44,17 @@ production behavior until that redeploy happens.
 - `src/lib/admin/digest/transport.ts` — the admin digest / one-off ops
   alerts to `OPS_DIGEST_TO`. Dedicated transport, own secret
   (`OPS_DIGEST_RESEND_API_KEY`), touches zero customer-outreach code.
+- `src/clubhouse/data/suggestion.ts` `sendSuggestion` — Clubhouse's "Send a
+  suggestion" sheet (CH-1913, owner 2026-12-01). It sends through the same
+  ops transport (`sendOpsAlert`) to `OPS_DIGEST_TO`, so it is mail TO the
+  owners, never to a customer: `gateCustomerEmail()` does not apply and the
+  switch being off does not stop it. Reply-To is the sender's account email
+  (so the owner can reply), not `HELM_REPLY_TO`. Subject
+  `Suggestion from <Name> (<Coach|Player>, <Team>)`; the body carries the
+  words, name, role, team, account email, user id, page and route key,
+  platform, release and UTC time. Missing `OPS_DIGEST_RESEND_API_KEY` or
+  `OPS_DIGEST_TO` returns a failure to the sheet and logs a reason code
+  (never the words or the address). Five an hour per user.
 
 ### Gated (directly — calls `gateCustomerEmail()` itself)
 
@@ -99,7 +110,8 @@ Replies go to a real inbox: every coach- or player-facing send passes
 admin@helmsportslabs.com, overridden by the `HELM_REPLY_TO` env var the
 CRM outreach already reads). The senders stay notifications@ and noreply@,
 which have no mailbox. Pinned by `src/lib/email/__tests__/reply-to.test.ts`.
-The ops digest goes to the owner and is exempt. Coach welcome emails
+The ops digest goes to the owner and is exempt; a Clubhouse suggestion
+(also ops mail) replies to its sender instead (`OpsAlert.replyTo`). Coach welcome emails
 (`scripts/golf/send-coach-welcome.mjs`) send from admin@ itself.
 
 ## Primary Entry Points

@@ -1,6 +1,8 @@
 'use client';
 
 import { chTween } from '../../../lib/motion';
+import { chMenuMotion } from '../../../lib/menu-motion';
+import { useChangedValue } from '../../../lib/changed-value';
 import { msAnimate } from '../motion/messages-motion';
 import type { ChMessagesApi } from '../api/types';
 import type { ChMsg, ChReaction } from '../model';
@@ -24,6 +26,7 @@ import { HoldLift } from '../hold-lift';
 import { HoldReactKeys } from './HoldKeys';
 import '../../../styles/messages-overlays.css';
 import { FORMER_MEMBER } from '../../../lib/person-fallback';
+import { CH_PEEK_HOLD_MS } from '../../../lib/gesture-rules';
 
 /* Thread */
 
@@ -40,11 +43,17 @@ export function popBadge(el: HTMLElement | null, reduced = false) {
 
 export function ReactionChip({ api, messageId, r, arriving = false }: { api: ChMessagesApi; messageId: string; r: ChReaction; /** Redesign: a badge added after the bubble drew pops from its corner (M-MSG-13). */ arriving?: boolean }) {
   const reduced = useChReducedMotion();
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  /** Where the card sits, and the badge's centre inside it: the card grows from there (L5, motion audit 2026-12-03). */
+  const [pos, setPos] = useState<{ left: number; top: number; ox: number; oy: number } | null>(null);
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement | null>(null);
   const card = useRef<HTMLDivElement | null>(null);
   const label = REACTIONS.find((x) => x.key === r.key)?.key ?? r.key;
+  // A badge pops only when its reaction is new since the row drew (a real change, BubbleReactions); one that was there at
+  // first paint, or comes back with a re-mounted row, never does. Before paint, so it never shows at full size first.
+  useLayoutEffect(() => {
+    if (arriving) popBadge(btn.current, reduced);
+  }, [arriving, reduced]);
   const people = (r.userIds ?? []).map((id) => ({ id, name: id === api.viewer.userId ? "You" : personOf(api, id)?.name ?? FORMER_MEMBER }));
   people.sort((a, b) => (a.id === api.viewer.userId ? -1 : b.id === api.viewer.userId ? 1 : a.name.localeCompare(b.name)));
 
@@ -56,7 +65,8 @@ export function ReactionChip({ api, messageId, r, arriving = false }: { api: ChM
       const w = 248;
       const left = Math.max(8, Math.min(b.left, window.innerWidth - w - 8));
       const above = b.top - h - 8;
-      setPos({ left, top: above >= 8 ? above : Math.min(b.bottom + 8, window.innerHeight - h - 8) });
+      const top = above >= 8 ? above : Math.min(b.bottom + 8, window.innerHeight - h - 8);
+      setPos({ left, top, ox: b.left + b.width / 2 - left, oy: b.top + b.height / 2 - top });
     };
     place();
     const close = (e: Event) => {
@@ -94,13 +104,7 @@ export function ReactionChip({ api, messageId, r, arriving = false }: { api: ChM
   return (
     <>
       <button data-ctl="CTL-P007-080"
-        ref={(el) => {
-          btn.current = el;
-          // A badge that was there when its row first drew never pops: without this mark, the first re-render of the row (a send, a
-          // receipt) popped every badge already on the screen.
-          if (el && !arriving) el.dataset.chPopped = "1";
-          else if (arriving) popBadge(el, reduced);
-        }}
+        ref={btn}
         type="button"
         className={"ch-ms-react ch-num" + (r.mine ? " is-mine" : "")}
         title={people.length ? `${label}: ${people.map((p) => p.name).join(", ")}` : label}
@@ -117,14 +121,19 @@ export function ReactionChip({ api, messageId, r, arriving = false }: { api: ChM
       </button>
       {typeof document !== "undefined" &&
         createPortal(
-          open ? (
-            <div
+          // L5 (motion audit 2026-12-03): the card is a popover on the menu motion (in over the quick beat from .96, out over
+          // the press beat), growing from the badge it belongs to; Reduce Motion fades it.
+          <AnimatePresence>
+          {open ? (
+            <M.div
+              key="rx"
               ref={card}
               role="dialog"
               aria-label={`${label}, ${r.count} ${r.count === 1 ? "person" : "people"}`}
               className="ch-rx"
               data-ui="clubhouse"
-              style={{ left: pos?.left ?? -9999, top: pos?.top ?? 0 }}
+              style={{ left: pos?.left ?? -9999, top: pos?.top ?? 0, transformOrigin: pos ? `${pos.ox}px ${pos.oy}px` : undefined }}
+              {...chMenuMotion(reduced)}
             >
               <header className="ch-rx__head">
                 <span className="ch-rx__glyph" aria-hidden="true">
@@ -153,8 +162,9 @@ export function ReactionChip({ api, messageId, r, arriving = false }: { api: ChM
               >
                 {r.mine ? "Take back your reaction" : `React with ${label}`}
               </button>
-            </div>
-          ) : null,
+            </M.div>
+          ) : null}
+          </AnimatePresence>,
           document.querySelector(".ch-root") ?? document.body,
         )}
     </>
@@ -162,11 +172,10 @@ export function ReactionChip({ api, messageId, r, arriving = false }: { api: ChM
 }
 
 /**
- * Long press (the phone's stand-in for desktop's hover tools): 450ms without
- * moving opens the message's actions, with a press tick (CH-7704). A right
- * click or the context-menu key does the same.
+ * Long press (the phone's stand-in for desktop's hover tools): the owner-set peek hold (CH_PEEK_HOLD_MS, 450 ms) without
+ * moving opens the message's actions, with a press tick (CH-7704). A right click or the context-menu key does the same.
  */
-export const HOLD_MS = 450;
+export const HOLD_MS = CH_PEEK_HOLD_MS;
 /** MOT-HOLD-1: a finger that moves more than this many px before the hold lets the bubble go (the press returns in 280 ms). */
 export const HOLD_SLOP_PX = 8;
 
@@ -481,13 +490,17 @@ export function BubbleReactBar({ api, m, picking, act }: { api: ChMessagesApi; m
 
 /** The reaction badges under a bubble. */
 export function BubbleReactions({ api, m, act }: { api: ChMessagesApi; m: ChMsg; act: BubbleActions }) {
-  const { reacts, drawn } = act;
+  const { reacts } = act;
+  // Task 7 (motion audit 2026-12-03): a badge animates only on a real change, a reaction added after this row drew
+  // (useChangedValue on the set of reactions). A count going up, a reorder, or a re-render of the row moves nothing.
+  const change = useChangedValue(reacts.map((r) => r.key).join("|"));
+  const before = change.seq > 0 && change.from != null ? new Set(change.from.split("|").filter(Boolean)) : null;
   return (
     <>
       {reacts.length > 0 && (
         <div className={"ch-ms-reacts" + (m.mine ? " on-mine" : " on-theirs")}>
           {reacts.map((r) => (
-            <ReactionChip key={r.key} api={api} messageId={m.id} r={r} arriving={drawn.current} />
+            <ReactionChip key={r.key} api={api} messageId={m.id} r={r} arriving={!!before && !before.has(r.key)} />
           ))}
         </div>
       )}

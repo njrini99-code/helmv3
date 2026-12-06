@@ -162,6 +162,8 @@ export interface ChTourRound {
   par: number;
   /** Two rounds share a date: a 36-hole day. */
   thirtySix: boolean;
+  /** The round doesn't count: washed out after it started (the coach's "Cancel round", reopenable), or cancelled on the calendar. */
+  cancelled?: 'washed_out' | 'calendar';
 }
 
 export interface ChTourEntry {
@@ -229,6 +231,11 @@ export interface ChTourFieldTeam {
   /** "T3"; null while not placed. */
   place: string | null;
   placeN: number | null;
+  /**
+   * The place the coach entered from the host's sheet (`final_place`), which `place` then shows; null or absent when
+   * `place` is our own arithmetic, so the field sheet never saves a calculated place back as the host's.
+   */
+  hostPlace?: { n: number; tied: boolean } | null;
   /** Live: holes played by the team's last group. */
   thru: number | null;
   enteredAt: string | null;
@@ -262,6 +269,8 @@ export interface ChTourLineupState {
   /** Lineup slots filled and needed: "4 of 5 set". */
   set: number;
   of: number;
+  /** Saved after the last publish: players still see the published lineup until the coach publishes again (T3). */
+  unpublished?: boolean;
 }
 
 export interface ChTourEvent {
@@ -945,8 +954,6 @@ export interface ChTourPlayerEvent {
   /** Null before the reveal: "Lineup not published yet · locks Fri 7:50 AM". */
   reveal: ChTourReveal | null;
   trip: ChTourTrip | null;
-  /** Teammates' scores, only once a round is Final and outside the player's window (D-85). */
-  results: { visible: boolean; reason: 'not_final' | 'in_window' | null };
   sharedNotes: Array<{ label: string; text: string; author: string; updatedAt: string }>;
   /**
    * The player’s own card for the round in play, when they play it and no total is entered for it: the course’s holes with

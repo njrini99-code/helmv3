@@ -18,7 +18,7 @@ const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
  * against the older. A finger or pointer dragged across the columns, or the arrow keys, reads one round in the header's
  * line (its date, course and score) and an aria-live region says the same; nothing animates.
  */
-export function PlayerStage({ rounds, first, coach, teamAvg, meta, note }: { rounds: StageRound[]; first: string; coach: boolean; teamAvg: number | null; meta: string; note?: string }) {
+export function PlayerStage({ rounds, first, coach, teamAvg, teamError = false, meta, note }: { rounds: StageRound[]; first: string; coach: boolean; teamAvg: number | null; /** The team's list didn't load: the rest of the team is unknown, not empty (CH-5216). */ teamError?: boolean; meta: string; note?: string }) {
   const n = rounds.length;
   const [at, setAt] = useState<number | null>(null);
   if (n === 0) {
@@ -66,11 +66,23 @@ export function PlayerStage({ rounds, first, coach, teamAvg, meta, note }: { rou
             <dt>Average</dt>
             <dd className="ch-num">{formatAvg(avg)}</dd>
           </div>
-          {coach && teamAvg != null && (
-            <div>
+          {coach && teamError ? (
+            // CH-5216: a team list that didn't load says so in its place; leaving the line out would read as a team with no rounds.
+            <div data-ch-code="CH-5216">
               <dt>Rest of team</dt>
-              <dd className="ch-num">{formatAvg(teamAvg)}</dd>
+              <dd>
+                <NoData label="Didn’t load" />
+                <em aria-hidden="true">Didn’t load</em>
+              </dd>
             </div>
+          ) : (
+            coach &&
+            teamAvg != null && (
+              <div>
+                <dt>Rest of team</dt>
+                <dd className="ch-num">{formatAvg(teamAvg)}</dd>
+              </div>
+            )
           )}
           <div>
             <dt>Best</dt>

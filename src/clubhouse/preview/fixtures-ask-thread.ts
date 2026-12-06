@@ -488,7 +488,8 @@ export const ASK_ERRORS = {
   rate: describeChatError({ statusCode: 429, responseBody: JSON.stringify({ error: 'Too many requests. Please slow down.' }) }),
   budget: describeChatError({ statusCode: 429, responseBody: JSON.stringify({ error: 'You have reached today’s analysis limit for your program. It resets tomorrow.', reason: 'gated' }) }),
   gone: describeChatError({ statusCode: 404, responseBody: JSON.stringify({ error: 'Conversation not found' }) }),
-  fault: describeChatError(new Error('AI features are unavailable: the Anthropic account is out of credit. Retrying will not help until it is topped up.')),
+  // An operator fault as the stream reports it (turn-error.ts, C3): the one sentence, and action 'none'.
+  fault: describeChatError(Object.assign(new Error("CoachHelm can't answer right now. We've been told and are on it. Nothing was changed."), { action: 'none', kind: 'model' })),
   generic: describeChatError({ statusCode: 500, responseBody: '{"error":"Internal error"}' }),
 };
 

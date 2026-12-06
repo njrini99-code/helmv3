@@ -4,7 +4,7 @@ import { TEAM_FIGURES_KEY, type PlayerFigures, type FigureWindow, type PuttBands
 import { figureSetOver } from './figure-window';
 import { holeRounds } from './round-scope';
 import { countsForScoring, groupByPlayer, loadSeasonRounds, seasonStartDate, type ChRound } from './season';
-import { bandPutts, loadPutts, loadRoundCache, loadSince, practiceCut, roundsInFilter, type ChPuttRow, type ChRoundCache } from './stats-common';
+import { bandPutts, loadPutts, loadRoundCache, loadSgRounds, loadSince, practiceCut, roundsInFilter, type ChPuttRow, type ChRoundCache } from './stats-common';
 import { DETAIL_MAX_ROUNDS } from './stats-player';
 import { filterFor, type ChFilter } from './stats-filter';
 import { teamStrokesGained } from './stats-team-sg';
@@ -98,7 +98,8 @@ export async function loadPlayersFigures(sb: Supabase, who: { timezone: string }
   const f = filterForFigureWindow(window);
   const start = seasonStartDate(new Date(), who.timezone);
   if (playerIds.length === 0) return new Map();
-  const loaded = await loadSeasonRounds(sb, [...playerIds], { surface: 'ask.player_figures', since: loadSince(f, start) });
+  // Strokes gained follows the one estimate policy (stats-sg-mix.ts, S2), applied as the rounds load, so Ask's value is Stats'.
+  const loaded = await loadSgRounds(sb, [...playerIds], { surface: 'ask.player_figures', since: loadSince(f, start) });
   if (loaded.error) return null;
   const byPlayer = groupByPlayer(loaded.rounds);
   // The stats rows of every round the windows hold with its holes: one read for the players and the team pooled from them.

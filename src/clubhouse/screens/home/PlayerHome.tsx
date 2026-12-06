@@ -30,7 +30,7 @@ import { PlayerGame } from './PlayerGame';
 import { NoRoundsYet, PlayerHomePhone } from './PlayerHomePhone';
 import { Week } from './Week';
 import { messageCoachHref, postRoundHref } from './player-links';
-import { useHomeDayRollover } from './use-day-rollover';
+import { HOME_STALE_AFTER_MS, useHomeDayRollover } from './use-day-rollover';
 import { ChangeMarksProvider } from '../../lib/use-change-marks';
 import { MarkBadge, markSub, useRowMark } from '../calendar/change-note';
 import { NoTeam } from '../../ui/NoTeam';
@@ -53,8 +53,9 @@ export function PlayerHome(props: { data: ChPlayerHome; /** Preview and tests: a
 
 function PlayerHomeBody({ data, now, live, playerId }: { data: ChPlayerHome; now?: string; live?: ChPlayerLive; playerId?: string }) {
   const phone = useChPhone();
-  // A page left open past the team's midnight reads itself again, so "today" is today (desktop and phone).
-  useHomeDayRollover(data.clock, now !== undefined);
+  // A page left open past the team's midnight reads itself again, so "today" is today (desktop and phone); so does one back
+  // in view after ten minutes or more out of it (HOME-4).
+  useHomeDayRollover(data.clock, now !== undefined, { staleAfterMs: HOME_STALE_AFTER_MS });
   const own =
     live && playerId ? (
       <SectionBoundary surface="home.live" label="Round in progress">
@@ -75,7 +76,7 @@ function PlayerHomeBody({ data, now, live, playerId }: { data: ChPlayerHome; now
     return (
       <main className="ch-h-main ch-h-main--desk ch-h-main--dash" data-canopy="">
         <DeskHead data={data} post={post} />
-        <CoachAsks asks={data.asks} />
+        <CoachAsks asks={data.asks} error={!!data.asksError} covered={covered} today={data.clock?.day ?? null} />
         <PageRefreshNotice parts={failed} />
         {own}
         {/* Two columns on a desk (owner, 19 Nov 2026; premium plan §3.2), the coach's grid (lay-01): the week and today on
@@ -99,7 +100,7 @@ function PlayerHomeBody({ data, now, live, playerId }: { data: ChPlayerHome; now
   return (
     <main className="ch-h-main ch-h-main--desk ch-h-main--dash" data-canopy="">
       <DeskHead data={data} post={post} />
-      <CoachAsks asks={data.asks} />
+      <CoachAsks asks={data.asks} error={!!data.asksError} covered={covered} today={data.clock?.day ?? null} />
       <PageRefreshNotice parts={failed} />
       {own}
       {/* Two columns on a desk (owner, 19 Nov 2026; premium plan §3.2), the coach's grid (lay-01): the week and today on
@@ -116,7 +117,7 @@ function PlayerHomeBody({ data, now, live, playerId }: { data: ChPlayerHome; now
           {data.next && <DeskNext e={data.next} frozen={now} />}
           <div className="ch-h-dash__card">
             <SectionBoundary surface="home.latestRound" label="Your latest round" code="CH-2206">
-              <LatestRound data={data.latest} mine covered={covered} />
+              <LatestRound data={data.latest} mine covered={covered} nines={!!data.hasRounds} />
             </SectionBoundary>
           </div>
         </div>
@@ -190,8 +191,19 @@ export function DeskNext({ e, frozen }: { e: ChHomeEvent; frozen?: string }) {
  * the loaded page keeps the week and shows the welcome in place of the rounds (NoRoundsYet).
  */
 export function isPlayerFirstRun(data: ChPlayerHome): boolean {
-  // A day on the road (F-0001) or an event after this week (F-0006) is on the schedule too.
-  return noRoundsYet(data) && !data.week.error && !data.next && !data.after && data.week.days.every((d) => d.eventCount === 0 && !d.trip);
+  // A day on the road (F-0001) or an event after this week (F-0006) is on the schedule too. What comes after the week
+  // (trips, later events), what the coach is waiting on and the schedule's recent changes must have answered too: the
+  // first run draws none of their notices (CH-2223, CH-2225, CH-2224).
+  return (
+    noRoundsYet(data) &&
+    !data.week.error &&
+    !data.afterError &&
+    !data.asksError &&
+    !data.changesError &&
+    !data.next &&
+    !data.after &&
+    data.week.days.every((d) => d.eventCount === 0 && !d.trip)
+  );
 }
 
 /** The v2 first-run page empty state (gh-states.jsx, EMPTY.home.player; D-71). */

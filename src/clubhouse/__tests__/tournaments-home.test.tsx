@@ -207,7 +207,11 @@ describe.each([
 
   it('says plainly when nothing is on the calendar (CH-16312)', () => {
     const c = draw(without(ready, (e) => e.status !== 'complete'), { phone });
-    expect(text(c.querySelector('[data-ch-code="CH-16312"]'))).toContain('Nothing on the calendar');
+    const none = text(c.querySelector('[data-ch-code="CH-16312"]'));
+    expect(none).toContain('Nothing on the calendar');
+    expect(none).toContain('Add an event and it shows here with its lineup.');
+    // Travel isn't built (an event has none), so the line promises only the lineup.
+    expect(none).not.toMatch(/travel/i);
     expect(c.querySelector('.ch-tour-home-feat')).toBeNull();
   });
 

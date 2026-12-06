@@ -263,17 +263,17 @@ describe('60807 Calendar · RSVP off unless the coach turns it on (owner, 2026-1
   it('a player invited to it gets no reply control', async () => {
     wrap(cal([off()], { role: 'player', viewerPlayerId: 'sofia' }), 'np');
     await screen.findByRole('heading', { name: 'Range work' });
-    expect(screen.queryByRole('radiogroup', { name: 'Your reply' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
     expect(screen.queryByText('Your reply')).toBeNull();
     expect(screen.queryByText('Coach is waiting on you')).toBeNull();
   });
 
-  it('the same event with RSVP on shows the responses and the reply control', async () => {
+  it('the same event with RSVP on shows the responses and Accept', async () => {
     const view = wrap(cal([off({ rsvpRequired: true })]), 'np');
     await screen.findByText('Responses');
     view.unmount();
     wrap(cal([off({ rsvpRequired: true })], { role: 'player', viewerPlayerId: 'sofia' }), 'np');
-    expect(await screen.findByRole('radiogroup', { name: 'Your reply' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Accept' })).toBeTruthy();
   });
 
   it('cancelling it says no one is notified, and the toast claims no notification', async () => {
@@ -282,7 +282,7 @@ describe('60807 Calendar · RSVP off unless the coach turns it on (owner, 2026-1
     wrap(cal([off()]), 'np');
     await user.click(await screen.findByRole('button', { name: 'More actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Cancel event' }));
-    await screen.findByText(/No one is notified, since this event doesn’t ask for replies/);
+    await screen.findByText(/No one is notified, since this event doesn’t ask players to accept/);
     await user.click(screen.getByRole('button', { name: 'Cancel event' }));
     await screen.findByText(/^Cancelled · Range work$/);
   });
@@ -302,7 +302,7 @@ describe('60807 Calendar · RSVP off unless the coach turns it on (owner, 2026-1
     const user = userEvent.setup();
     wrap(cal([off({ seriesId: 'np', recurring: 'Weekly on Thu' })]), 'np');
     await user.click(await screen.findByRole('button', { name: 'Edit event' }));
-    await user.click(screen.getByRole('checkbox', { name: 'Require RSVP' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Ask players to accept' }));
     await user.click(screen.getByRole('radio', { name: 'All in series' }));
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(a.editRecurringEvent).toHaveBeenCalledTimes(1));

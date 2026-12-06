@@ -309,6 +309,41 @@ describe('Messages · actions that fail', () => {
     await expectCode('CH-7005', /Couldn’t confirm this message sent/);
   });
 
+  it('70702 MSG-1 a send while offline waits for signal: no toast, no error haptic, the field clears', async () => {
+    const user = userEvent.setup();
+    // The hook keeps it in the outbox and resolves 'queued' (use-golf-messages.offline-send.test.tsx).
+    live.msgs.sendMessage.mockResolvedValueOnce('queued' as never);
+    show();
+    const box = await screen.findByRole('textbox', { name: /Message Varsity team/ });
+    setOnline(false);
+    hapticSpy.mockClear();
+    await user.type(box, 'Bus at 6{Enter}');
+    await waitFor(() => expect(live.msgs.sendMessage).toHaveBeenCalledWith('Bus at 6'));
+    await act(async () => {});
+    expect((box as HTMLTextAreaElement).value).toBe('');
+    expect(code('CH-1903')).toBeNull();
+    expect(code('CH-7004')).toBeNull();
+    expect(hapticSpy).not.toHaveBeenCalledWith('error');
+    expect(hapticSpy).not.toHaveBeenCalledWith('success');
+  });
+
+  it('CH-1903 a send while offline that the outbox could not keep is Not delivered, under one offline notice and no CH-7005', async () => {
+    const user = userEvent.setup();
+    // Storage refused the outbox write: the hook keeps the row Not delivered and throws without a request
+    // (use-golf-messages.offline-send.test.tsx).
+    live.msgs.sendMessage.mockRejectedValueOnce(new Error('Not sent: this device is offline'));
+    show();
+    const box = await screen.findByRole('textbox', { name: /Message Varsity team/ });
+    setOnline(false);
+    await user.type(box, 'Bus at 6{Enter}');
+    await expectCode('CH-1903', /Couldn’t send the message: you’re offline/);
+    expect(live.msgs.sendMessage).toHaveBeenCalledTimes(1);
+    expect(live.msgs.sendMessage).toHaveBeenCalledWith('Bus at 6');
+    expect(code('CH-7005')).toBeNull();
+    expect(code('CH-7004')).toBeNull();
+    expect(document.querySelectorAll('[data-ch-code="CH-1903"]')).toHaveLength(1);
+  });
+
   it('CH-7503 CH-7025 deleting a conversation asks first, hides it for you only, and a failed delete says so', async () => {
     const user = userEvent.setup();
     a.canHideGolfConversations.mockResolvedValue(true);
@@ -554,14 +589,23 @@ describe('Messages · empty and loading', () => {
 });
 
 describe('Messages · validation, haptics, accessibility', () => {
-  it('CH-7016 CH-7017 71401 a message that did not send says so in the thread, with Retry', async () => {
+  it('CH-7016 CH-7017 71401 71403 a message that did not send says so in the thread, fixed from its mark', async () => {
     const user = userEvent.setup();
     live.msgs.messages = [{ ...mine, id: 'f1', sendFailed: true, sendOutcome: 'refused' }, { ...mine, id: 'f2', content: 'Second', sendFailed: true, sendOutcome: 'unknown' }];
     show();
     await expectCode('CH-7016', /Not delivered/);
-    await expectCode('CH-7017', /Couldn’t confirm this message sent\. Check before sending again\./);
-    await user.click(within(code('CH-7016') as HTMLElement).getByRole('button', { name: 'Try again' }));
+    await expectCode('CH-7017', /Couldn’t confirm it sent/);
+    // MSG-3: the red mark beside the bubble opens the fixes; an unconfirmed send leads with checking the thread.
+    await user.click(screen.getByRole('button', { name: /Couldn’t confirm this message sent\. Options/ }));
+    const unsure = await screen.findByRole('menu', { name: 'Couldn’t confirm this message sent' });
+    expect(within(unsure).getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Check the thread', 'Try again', 'Delete message']);
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: /This message wasn’t delivered\. Options/ }));
+    const refused = await screen.findByRole('menu', { name: 'This message wasn’t delivered' });
+    await user.click(within(refused).getByRole('menuitem', { name: 'Try again' }));
     expect(live.msgs.retryMessage).toHaveBeenCalledWith('f1');
+    // No "Sending again" toast: the bubble says Sending… itself.
+    expect(screen.queryByText('Sending again')).toBeNull();
   });
 
   it('CH-1903 Try again while offline is refused with the shared notice and sends nothing', async () => {
@@ -570,9 +614,12 @@ describe('Messages · validation, haptics, accessibility', () => {
     show();
     await expectCode('CH-7016', /Not delivered/);
     setOnline(false);
-    await user.click(within(code('CH-7016') as HTMLElement).getByRole('button', { name: 'Try again' }));
+    await user.click(screen.getByRole('button', { name: /This message wasn’t delivered\. Options/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Try again' }));
     await expectCode('CH-1903', /offline/);
     expect(live.msgs.retryMessage).not.toHaveBeenCalled();
+    // One message, not "Sending again" ahead of the refusal (tab scout, 2026-12-03).
+    expect(screen.queryByText('Sending again')).toBeNull();
   });
 
   it('CH-7004 Try again that fails again says so', async () => {
@@ -581,7 +628,8 @@ describe('Messages · validation, haptics, accessibility', () => {
     live.msgs.messages = [{ ...mine, id: 'f1', sendFailed: true, sendOutcome: 'refused' }];
     show();
     await expectCode('CH-7016', /Not delivered/);
-    await user.click(within(code('CH-7016') as HTMLElement).getByRole('button', { name: 'Try again' }));
+    await user.click(screen.getByRole('button', { name: /This message wasn’t delivered\. Options/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Try again' }));
     await expectCode('CH-7004', /Couldn’t send the message/);
   });
 
@@ -641,7 +689,8 @@ describe('Messages · more actions that fail', () => {
     show(player);
     await openAnnouncement(user);
     await expectCode('CH-7406');
-    await user.click(screen.getByRole('button', { name: 'Acknowledge' }));
+    // The announcement's own Acknowledge, not the inbox card's (MSG-2).
+    await user.click(screen.getAllByRole('button', { name: 'Acknowledge' }).find((b) => !b.closest('[data-ch-ack-card]'))!);
     await expectCode('CH-7012', /Couldn’t send your acknowledgement/);
   });
 
@@ -1145,6 +1194,27 @@ describe('Messages · behaviour contracts (P007, docs/clubhouse/pages/P007-messa
     show();
     expect(await screen.findByRole('textbox', { name: /Message Eli$/ })).toBeTruthy();
     expect(document.querySelector('.ch-ms-rail')?.textContent).toMatch(/Eli Brandt/);
+  });
+
+  it('CH-7219 a group chat whose last message didn’t load stays listed with a neutral line, never "No messages yet"', async () => {
+    const failed = { id: 'quals', title: 'Qualifier group', participant_ids: ['me', 'jonah', 'eli'], participant_count: 3, unread_count: 0, last_message: null, last_message_failed: true, creator_id: 'me' };
+    live.convs.conversations = [team, failed];
+    show();
+    await screen.findByRole('textbox', { name: /Message/ });
+    await expectCode('CH-7219', /^Last message didn’t load$/);
+    const rail = document.querySelector('.ch-ms-rail')!;
+    expect(rail.textContent).toMatch(/Qualifier group/);
+    expect(rail.textContent).not.toMatch(/No messages yet/);
+  });
+
+  it('CH-7219 a thread with truly no messages, kept by a link, still says "No messages yet"', async () => {
+    const blank = { id: 'blank', title: 'Qualifier group', participant_ids: ['me', 'jonah', 'eli'], participant_count: 3, unread_count: 0, last_message: null, creator_id: 'me' };
+    live.convs.conversations = [blank, team];
+    params.current = new URLSearchParams('conversation=blank');
+    show();
+    await screen.findByRole('textbox', { name: /Message/ });
+    await waitFor(() => expect(document.querySelector('.ch-ms-rail')?.textContent).toMatch(/No messages yet/));
+    expect(code('CH-7219')).toBeNull();
   });
 
   it('two groups with one title are told apart in the rail by their member counts; a lone title gets nothing', async () => {

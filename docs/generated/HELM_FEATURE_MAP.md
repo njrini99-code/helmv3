@@ -168,7 +168,7 @@ is a second thing to keep true.
 **Team Communications** · active · criticality high · owner product
 
 - **Behaviour:** `memory/features/team-communications.md`
-- **Code:** `src/app/golf/(dashboard)/dashboard/messages/**`, `src/clubhouse/screens/messages/**`, `src/clubhouse/styles/messages.css`, `src/app/actions/messages.ts`, `src/app/golf/actions/messages.ts`, `src/app/golf/actions/message-attachments.ts` … and 50 more in the registry
+- **Code:** `src/app/golf/(dashboard)/dashboard/messages/**`, `src/clubhouse/screens/messages/**`, `src/clubhouse/styles/messages.css`, `src/app/actions/messages.ts`, `src/app/golf/actions/messages.ts`, `src/app/golf/actions/message-attachments.ts` … and 52 more in the registry
 - **Telemetry:** `messaging` (golfhelm, high), `announcements` (golfhelm, med), `notifications` (golfhelm, med)
 - **Incidents:** `memory/incidents/team_communications/INC-2026-09-27-reactions-anon-42501-after-session-drop.md`, `memory/incidents/team_communications/INC-2026-09-28-reactions-client-deadline-abort.md`, `memory/incidents/team_communications/INC-2026-10-07-conversation-rail-deadline-abort.md`, `memory/incidents/team_communications/INC-2026-11-15-thread-day-key-collision.md`
 - **Repair units:** `reactions-anon-42501-after-session-drop-2026-09-27` (verified), `reactions-client-deadline-abort-2026-09-28` (verified), `reactions-save-deadline-abort-2026-10-05` (verified), `conversation-rail-deadline-abort-2026-10-07` (verified), `last-read-deadline-abort-2026-10-13` (released), `thread-day-key-collision-2026-11-15` (verified)
@@ -179,7 +179,7 @@ is a second thing to keep true.
 **Team Operations** · active · criticality high · owner product
 
 - **Behaviour:** `memory/features/team-operations.md`
-- **Code:** `src/app/golf/(dashboard)/dashboard/team-hub/**`, `src/app/golf/(dashboard)/dashboard/practice/**`, `src/components/golf/documents/**`, `src/clubhouse/screens/home/**`, `src/clubhouse/screens/hub/**`, `src/clubhouse/screens/practice/**` … and 28 more in the registry
+- **Code:** `src/app/golf/(dashboard)/dashboard/team-hub/**`, `src/app/golf/(dashboard)/dashboard/practice/**`, `src/components/golf/documents/**`, `src/clubhouse/screens/home/**`, `src/clubhouse/screens/hub/**`, `src/clubhouse/screens/practice/**` … and 31 more in the registry
 - **Telemetry:** `task_management` (golfhelm, med), `documents` (golfhelm, low), `travel` (golfhelm, low), `coach_dashboard` (golfhelm, high), `practice_plans` (golfhelm, med)
 - **Incidents:** none recorded
 - **Repair units:** none in the queue
@@ -311,7 +311,7 @@ is a second thing to keep true.
 **Outbound Customer Email (kill switch)** · active · criticality high · owner founder
 
 - **Behaviour:** `memory/features/email_outbound.md`
-- **Code:** `src/app/api/cron/v3/weekly-coach-email/**`, `src/app/lifting/actions/invites.ts`, `src/lib/notifications/email.ts`, `src/lib/auth/send-password-reset.ts`, `src/lib/coachhelm/v3/foundation/email.ts`, `src/lib/email/**` … and 4 more in the registry
+- **Code:** `src/app/api/cron/v3/weekly-coach-email/**`, `src/app/lifting/actions/invites.ts`, `src/clubhouse/data/suggestion.ts`, `src/lib/notifications/email.ts`, `src/lib/auth/send-password-reset.ts`, `src/lib/coachhelm/v3/foundation/email.ts` … and 6 more in the registry
 - **Telemetry:** none. The gate itself is not wrapped/feature-tagged. It writes its own admin_events row (event_type email.suppressed) directly via src/lib/admin-logger.ts, not through the Bridge withFeature path.
 - **Incidents:** none recorded
 - **Repair units:** none in the queue
@@ -333,7 +333,7 @@ is a second thing to keep true.
 **iOS Native Shell** · active · criticality high · owner product
 
 - **Behaviour:** `memory/features/ios-native-shell.md`
-- **Code:** `src/components/providers/CapacitorProvider.tsx`, `src/lib/native/**`, `src/lib/utils/capacitor.ts`, `src/proxy.ts`, `src/lib/utils/push-registration.ts`, `src/lib/utils/haptics-pref.ts` … and 8 more in the registry
+- **Code:** `src/components/providers/CapacitorProvider.tsx`, `src/lib/native/**`, `src/lib/utils/capacitor.ts`, `src/proxy.ts`, `src/app/warm/page.tsx`, `src/app/api/cron/warm-pages/route.ts` … and 13 more in the registry
 - **Telemetry:** none. The Capacitor shell wraps the web app. Telemetry attributes to whichever feature the user is in, so a shell-specific key would double-count rather than measure anything new.
 - **Incidents:** none recorded
 - **Repair units:** none in the queue

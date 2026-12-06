@@ -108,12 +108,12 @@ describe('20104 20103 “Waiting on you”: its words and where each part opens 
   it('only the parts above zero, in order: join requests, replies, tasks, posts', () => {
     expect(queueParts(PREVIEW_QUEUE).parts.map((p) => [p.key, p.text])).toEqual([
       ['joins', '1 join request'],
-      ['replies', '3 replies missing'],
+      ['replies', '3 not accepted'],
       ['tasks', '2 tasks overdue'],
       ['posts', '1 post awaiting acknowledgement'],
     ]);
     const one = queueParts({ joinRequests: 2, replies: { missing: 1, events: [{ id: 'e1', date: '2026-10-14', missing: 1 }] }, overdueTasks: 1, unackedPosts: 3 });
-    expect(one.parts.map((p) => p.text)).toEqual(['2 join requests', '1 reply missing', '1 task overdue', '3 posts awaiting acknowledgement']);
+    expect(one.parts.map((p) => p.text)).toEqual(['2 join requests', '1 not accepted', '1 task overdue', '3 posts awaiting acknowledgement']);
     expect(queueParts({ joinRequests: 0, replies: { missing: 0, events: [] }, overdueTasks: 0, unackedPosts: 0 })).toEqual({ parts: [], failed: false });
   });
 
@@ -152,7 +152,7 @@ describe('20103 20806 the Week’s Next row says who hasn’t replied, with one 
   it('the line and Nudge show while someone hasn’t replied and the event still takes replies', () => {
     wrap(<Week week={PREVIEW_HOME.week} events={PREVIEW_HOME.phone.today} />);
     const row = document.querySelector('.ch-h-agenda__row.is-next') as HTMLElement;
-    expect(within(row).getByText('5 of 6 going · Eli hasn’t replied')).toBeTruthy();
+    expect(within(row).getByText('5 of 6 accepted · Eli hasn’t accepted')).toBeTruthy();
     expect(within(row).getByRole('link', { name: 'Nudge Eli about Short-game block' })).toBeTruthy();
     // Only the Next row.
     expect(document.querySelectorAll('.ch-h-agenda__nudge')).toHaveLength(1);
@@ -167,10 +167,10 @@ describe('20103 20806 the Week’s Next row says who hasn’t replied, with one 
 
   it('names two and more without listing them', () => {
     const two = nextReplies({ ...next, going: 4, awaiting: [{ id: 'eli', name: 'Eli Brandt' }, { id: 'ava', name: 'Ava Lindqvist' }] }, today)!;
-    expect(two.line).toBe('4 of 6 going · Eli and 1 other haven’t replied');
+    expect(two.line).toBe('4 of 6 accepted · Eli and 1 other haven’t accepted');
     expect(two.nudge).toMatchObject({ label: 'Nudge 2', aria: 'Nudge 2 players about Short-game block' });
     const three = nextReplies({ ...next, going: 3, awaiting: [{ id: 'eli', name: 'Eli Brandt' }, { id: 'ava', name: 'Ava Lindqvist' }, { id: 'jonah', name: 'Jonah Okafor' }] }, today)!;
-    expect(three.line).toBe('3 of 6 going · Eli and 2 others haven’t replied');
+    expect(three.line).toBe('3 of 6 accepted · Eli and 2 others haven’t accepted');
   });
 
   it('the Nudge is the phone day card’s own: the same prefilled Messages link, never sent', () => {

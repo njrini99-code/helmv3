@@ -19,7 +19,7 @@ export type * from './coachhelm-monday-brief-shape';
  * The Monday brief and the coach Brief (data/coachhelm-coach-brief.ts) both check it before any read.
  */
 export async function briefGate(supabase: Awaited<ReturnType<typeof createClient>>, coachId: string, teamId: string): Promise<ChViewLoad<never> | null> {
-  const gate = await loadCoachHelmGate(coachId);
+  const gate = await loadCoachHelmGate(coachId, teamId);
   if (gate.status === 'off') return { status: 'off', reason: gate.off.reason };
   if (gate.status === 'failed') return { status: 'failed' };
   // The gate above is the coach's; the brief is one team's, so that team must be on too.

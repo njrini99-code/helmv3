@@ -1,0 +1,74 @@
+/**
+ * A released sheet (motion audit 2026-12-03, task B2 and section 1): the settle starts in the pointerup's own frame, set
+ * before the handler returns, from where the finger left it; the dim behind it returns on the same length and curve; and
+ * on WebKit before 27.3 that curve is the compositor's iOS cubic, never a sampled linear() (B1).
+ */
+import { render } from '@testing-library/react';
+import { useRef } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../haptics', () => ({ haptic: vi.fn() }));
+
+import { CH_SETTLE_KEY, chResetSettleMode } from '../motion';
+import { useSheetDrag } from '../sheet-drag';
+
+function Sheet({ onClose }: { onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useSheetDrag(ref, onClose);
+  return (
+    <dialog open>
+      <div ref={ref} className="sheet">
+        <div className="grab" onPointerDown={drag.onPointerDown} />
+      </div>
+    </dialog>
+  );
+}
+
+function pointer(target: EventTarget, type: string, y: number, t: number) {
+  const e = new MouseEvent(type, { bubbles: true, clientY: y, button: 0 }) as MouseEvent & { pointerId: number; isPrimary: boolean };
+  Object.defineProperties(e, { pointerId: { value: 1 }, isPrimary: { value: true }, timeStamp: { value: t } });
+  target.dispatchEvent(e);
+}
+
+afterEach(() => {
+  localStorage.removeItem(CH_SETTLE_KEY);
+  chResetSettleMode();
+  document.body.innerHTML = '';
+});
+
+describe('a sheet let go short of closing', () => {
+  function dragAndLetGo() {
+    const onClose = vi.fn();
+    render(<Sheet onClose={onClose} />);
+    const sheet = document.querySelector<HTMLElement>('.sheet')!;
+    Object.defineProperty(sheet, 'offsetHeight', { value: 600 });
+    const grab = document.querySelector('.grab')!;
+    pointer(grab, 'pointerdown', 100, 0);
+    for (let i = 1; i <= 6; i++) pointer(window, 'pointermove', 100 + i * 10, i * 16);
+    expect(sheet.style.translate).toBe('0 60px');
+    // Held still a moment before letting go: no flick, so it goes home.
+    pointer(window, 'pointerup', 160, 6 * 16 + 120);
+    return { sheet, onClose, dialog: document.querySelector('dialog')! };
+  }
+
+  it('settles home in the pointerup’s own frame, the dim on the same length and curve', () => {
+    localStorage.setItem(CH_SETTLE_KEY, 'linear');
+    chResetSettleMode();
+    const { sheet, onClose, dialog } = dragAndLetGo();
+    // Synchronously, before any frame: the transition is set and the translate let go.
+    expect(sheet.style.translate).toBe('');
+    expect(sheet.style.transition).toMatch(/^translate \d+ms /);
+    const [, ms, easing] = /^translate (\d+)ms (.+)$/.exec(sheet.style.transition)!;
+    expect(dialog.style.getPropertyValue('--ch-scrim-dur')).toBe(`${ms}ms`);
+    expect(dialog.style.getPropertyValue('--ch-scrim-ease')).toBe(easing);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('on WebKit before 27.3 (the cubic settle) the release and the dim ride the iOS cubic, not linear()', () => {
+    localStorage.setItem(CH_SETTLE_KEY, 'cubic');
+    chResetSettleMode();
+    const { sheet, dialog } = dragAndLetGo();
+    expect(sheet.style.transition).toMatch(/^translate \d+ms cubic-bezier\(0\.32, 0\.72, 0, 1\)$/);
+    expect(dialog.style.getPropertyValue('--ch-scrim-ease')).toBe('cubic-bezier(0.32, 0.72, 0, 1)');
+  });
+});

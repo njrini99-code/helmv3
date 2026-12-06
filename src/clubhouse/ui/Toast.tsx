@@ -2,7 +2,7 @@
 
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { Tooltip } from './Tooltip';
@@ -10,6 +10,7 @@ import { CH_DUR, CH_MS, chSpringCurve, chTween } from '../lib/motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
 import { chSupportsLinear, chThrownExit } from '../lib/sheet-drag';
 import { chSignal } from '../lib/signal';
+import { CH_TOAST_MIN_MS, toastSwipeDismisses } from '../lib/gesture-rules';
 
 interface ToastItem {
   id: number;
@@ -20,6 +21,8 @@ interface ToastItem {
   action?: { label: string; run: () => void };
   /** Catalog number (docs/clubhouse/catalog), rendered as data-ch-code. */
   code?: string;
+  /** CB-1: it holds a real Undo window (an action and a clock), so its key shows the time left (ToastRing). */
+  ring?: boolean;
 }
 
 export interface ToastInput {
@@ -88,13 +91,16 @@ export function useDelayedToast() {
 }
 
 /**
- * How long a notice stays: a confirmation 2.4 seconds (motion spec 15 Nov 3.4; the audit's NP-06 asked 5, and the newer
- * spec is the owner's later word); an error until it is closed (its X, a swipe, Esc), since a phone has no hover or focus
- * to hold a Retry on screen and WCAG 2.2.1 asks for no time limit on what needs an answer (NP-06). Anything with an action
- * (Undo, Retry) stays at least `CH_TOAST_ACTION_MS`, so an Undo window is the same length on every screen (NP-06). A press
- * anywhere on it pauses the clock (3.4).
+ * How long a notice stays: a confirmation at least 5 seconds, `CH_TOAST_MIN_MS` (TEST-METHOD 2026-12-03, read-time floor,
+ * after React Aria and Sonner; it replaces the 15 Nov motion spec's 2.4 s, the motion audit's 3.5 s of 3 Dec and the
+ * Messages pill's 1.7 s and 3 s); an error until it is closed (its X, a swipe, Esc), since a phone has no hover or focus to
+ * hold a Retry on screen and WCAG 2.2.1 asks for no time limit on what needs an answer (NP-06). Anything with an action
+ * (Undo, Retry) stays at least `CH_TOAST_ACTION_MS`, so an Undo window is the same length on every screen (NP-06). A press,
+ * a pointer resting on it, focus inside it or the page being hidden pauses the clock.
  */
-const DISMISS_MS = { done: 2400, error: null } as const;
+const DISMISS_MS = { done: CH_TOAST_MIN_MS, error: null } as const;
+/** A plain confirmation's time on screen, for tests and for callers that time a follow-up to it. */
+export const CH_TOAST_DONE_MS = DISMISS_MS.done;
 /** The shortest life of a toast with an action: Undo and Retry mean the same ten seconds everywhere (NP-06). */
 export const CH_TOAST_ACTION_MS = 10_000;
 
@@ -119,26 +125,37 @@ export function useToastPill(on: boolean): void {
     return () => setToastPill(false);
   }, [on]);
 }
-const PILL_DONE_MS = 1700;
+/**
+ * A done toast shown as the Messages pill: long enough to read the line and reach for it (motion audit 2026-12-03, lane 4:
+ * 1.7 s was gone before the eye arrived). The read-time floor holds for the pill too (TEST-METHOD 2026-12-03: at least 5 s).
+ */
+export const PILL_DONE_MS = CH_TOAST_MIN_MS;
 /** Let go after holding one, a toast stays at least this long, so it never vanishes the moment the finger lifts. */
 const HELD_RESUME_MS = 1500;
-/** A toast swiped this far toward its edge, or flicked, is dismissed (CH-1614). */
-const SWIPE_DISMISS_PX = 40;
-const SWIPE_FLICK_PX_PER_MS = 0.5;
 
 /** A toast's own clock: it runs out after its time on screen, and stops while a finger holds the toast. `left` is null for a
  * notice that stays until it is closed (an error). */
 interface ToastClock {
   left: number | null;
+  /** Its whole life, for the countdown's share of it (CB-1). */
+  total: number | null;
   since: number;
   timer: number | undefined;
-  held: boolean;
+  /**
+   * What is holding it: the card in use (a finger, a pointer, focus, or the page hidden, an app switch or a lock: ToastCard
+   * keeps those reasons, and the Undo ring stops and starts with them).
+   */
+  holds: Set<'card'>;
+  /** Told each time the clock stops or starts again, so the countdown drawn from it stops and starts with it (CB-1). */
+  onChange?: () => void;
 }
+
+type HoldReason = 'press' | 'hover' | 'focus' | 'hidden';
 
 /** How long a notice with this tone and action stays, null for until it is closed (NP-06). */
 function lifeOf(tone: ToastItem['tone'], action: boolean, holdMs: number | undefined): number | null {
   if (tone === 'error') return null;
-  const ms = holdMs ?? (pillOn && !action ? PILL_DONE_MS : DISMISS_MS.done);
+  const ms = Math.max(holdMs ?? (pillOn && !action ? PILL_DONE_MS : DISMISS_MS.done), CH_TOAST_MIN_MS);
   return action ? Math.max(ms, CH_TOAST_ACTION_MS) : ms;
 }
 
@@ -171,7 +188,7 @@ function useToastHost(active: boolean): HTMLDialogElement | null {
 }
 
 /**
- * Ink toasts bottom-right (above the tab bar on phones): confirmations 4s, errors 8s.
+ * Ink toasts bottom-right (above the tab bar on phones): confirmations at least 5 s, errors until they are closed.
  *
  * `scope` is whose work the toasts are about (the shell passes the team). When it changes, the stack clears: an old
  * team's confirmation, Undo or Retry never sits over, or acts from, the new team's page (PAGE_PERFORMANCE.md rule 8).
@@ -246,43 +263,91 @@ export function ToastProvider({ children, scope = '' }: { children: ReactNode; s
       if (replace != null) keys.set(replace, id);
       const abort = () => dismiss(id);
       const life = lifeOf(tone, !!action, holdMs);
-      const clock: ToastClock = { left: life, since: Date.now(), timer: life == null ? undefined : window.setTimeout(() => dismiss(id), life), held: false };
+      const clock: ToastClock = { left: life, total: life, since: Date.now(), timer: undefined, holds: new Set() };
+      // Raised while the page is hidden (a save that lands as the app goes to the background), its card holds it as it
+      // mounts, so it waits to be seen.
+      if (life != null) clock.timer = window.setTimeout(() => dismiss(id), life);
       clocks.set(id, clock);
       signal?.addEventListener('abort', abort, { once: true });
       lifetimes.set(id, () => {
         window.clearTimeout(clock.timer);
         signal?.removeEventListener('abort', abort);
       });
-      setToasts((t) => [...t.slice(-2), { id, title, tone, body, action, code }]);
+      setToasts((t) => [...t.slice(-2), { id, title, tone, body, action, code, ring: !!action && life != null }]);
     },
     [dismiss, expire, scoped, lifetimes, clocks, expiries, keys],
   );
   const value = useMemo(() => show, [show]);
-  // CH-1614: a finger on a toast stops its clock; letting go starts it again with what was left, and never less than
-  // HELD_RESUME_MS, so it can be read to the end.
-  const hold = useCallback((id: number) => {
+  // CH-1614: a finger on a toast stops its clock, as do a pointer over it, focus inside it and the page being hidden;
+  // when the last of them lets go it starts again with what was left, and never less than HELD_RESUME_MS, so it can be
+  // read to the end.
+  const pause = useCallback((id: number, why: 'card') => {
     const clock = clocks.get(id);
-    if (!clock || clock.held || clock.left == null) return;
-    window.clearTimeout(clock.timer);
-    clock.left = Math.max(0, clock.left - (Date.now() - clock.since));
-    clock.held = true;
+    if (!clock || clock.left == null || clock.holds.has(why)) return;
+    if (clock.holds.size === 0) {
+      window.clearTimeout(clock.timer);
+      clock.left = Math.max(0, clock.left - (Date.now() - clock.since));
+    }
+    clock.holds.add(why);
+    clock.onChange?.();
   }, [clocks]);
-  const letGo = useCallback((id: number) => {
+  const resume = useCallback((id: number, why: 'card') => {
     const clock = clocks.get(id);
-    if (!clock?.held || clock.left == null) return;
-    clock.held = false;
+    if (!clock || clock.left == null || !clock.holds.delete(why) || clock.holds.size > 0) return;
     clock.left = Math.max(clock.left, HELD_RESUME_MS);
     clock.since = Date.now();
     clock.timer = window.setTimeout(() => dismiss(id), clock.left);
+    clock.onChange?.();
   }, [clocks, dismiss]);
+  const hold = useCallback((id: number) => pause(id, 'card'), [pause]);
+  const letGo = useCallback((id: number) => resume(id, 'card'), [resume]);
+  const clockOf = useCallback((id: number) => clocks.get(id), [clocks]);
   const host = useToastHost(toasts.length > 0);
 
+  // React Aria Toast and Sonner: the stack is a landmark the keyboard can reach. Alt+T (Option+T on a Mac, read by its
+  // physical key, as Sonner does) takes focus to the newest toast; Escape or its X hands it on (ToastCard).
+  const stackRef = useRef<HTMLDivElement>(null);
+  /** Where focus was before it came into the stack, for the last toast closed from the keyboard to hand it back to. */
+  const returnTo = useRef<HTMLElement | null>(null);
+  const live = toasts.length > 0;
+  useEffect(() => {
+    if (!live) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.code !== 'KeyT') return;
+      const cards = stackRef.current?.querySelectorAll<HTMLElement>(':scope > .ch-toast:not([inert])');
+      const newest = cards?.[cards.length - 1];
+      if (!newest) return;
+      e.preventDefault();
+      (newest.querySelector<HTMLElement>('button') ?? newest).focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [live]);
+  const handBack = useCallback(() => {
+    const back = returnTo.current;
+    returnTo.current = null;
+    if (back?.isConnected) back.focus();
+  }, []);
+
   const stack = (
-    // CH-1804: confirmations are announced politely; an error toast is role="alert", announced at once.
-    <div className={'ch-toasts' + (host ? ' ch-toasts--in-dialog' : '') + (pill ? ' is-pill' : '')} aria-live="polite" data-ui="clubhouse">
+    // CH-1804: each toast speaks for itself, a confirmation as a polite status and an error as an alert, so the stack is not
+    // a live region as well: a region inside another was read twice (audit 2026-12-03, T5). It is a labelled region while it
+    // holds anything, which VoiceOver's rotor and Alt+T reach. Its onFocus only notes where focus came from; nothing is pressed.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div
+      ref={stackRef}
+      className={'ch-toasts' + (host ? ' ch-toasts--in-dialog' : '') + (pill ? ' is-pill' : '')}
+      data-ui="clubhouse"
+      role={live ? 'region' : undefined}
+      aria-label={live ? 'Notifications' : undefined}
+      aria-keyshortcuts={live ? 'Alt+T' : undefined}
+      onFocus={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) returnTo.current = e.relatedTarget instanceof HTMLElement ? e.relatedTarget : null;
+      }}
+    >
       <AnimatePresence initial={false}>
         {toasts.map((t) => (
-          <ToastCard key={t.id} toast={t} reduced={reduced} onHold={hold} onLetGo={letGo} onDismiss={dismiss} onAct={acted} />
+          <ToastCard key={t.id} toast={t} reduced={reduced} onHold={hold} onLetGo={letGo} onDismiss={dismiss} onAct={acted} onHandBack={handBack} clockOf={clockOf} />
         ))}
       </AnimatePresence>
     </div>
@@ -310,6 +375,8 @@ function ToastCard({
   onLetGo,
   onDismiss,
   onAct,
+  onHandBack,
+  clockOf,
 }: {
   toast: ToastItem;
   reduced: boolean;
@@ -317,16 +384,27 @@ function ToastCard({
   onLetGo: (id: number) => void;
   onDismiss: (id: number) => void;
   onAct: (id: number) => void;
+  /** The last toast closed from inside: focus goes back to where it was before it came into the stack. */
+  onHandBack: () => void;
+  clockOf: (id: number) => ToastClock | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // On its way out it takes no input: an Undo or Retry pressed twice never acts on a notice that has already gone.
   const present = useIsPresent();
-  /** Where keyboard focus was before it came into the toast, to return to when the toast is closed from inside. */
-  const cameFrom = useRef<HTMLElement | null>(null);
+  /**
+   * Closed with focus inside it (Escape, its X from the keyboard), focus moves on to the next toast, as React Aria's does,
+   * and from the last one back to where it was before it came into the stack, never to the page's body.
+   */
   const close = () => {
-    const back = ref.current?.contains(document.activeElement) ? cameFrom.current : null;
+    const el = ref.current;
+    const inside = !!el?.contains(document.activeElement);
+    const cards = el?.parentElement ? Array.from(el.parentElement.querySelectorAll<HTMLElement>(':scope > .ch-toast:not([inert])')) : [];
+    const at = el ? cards.indexOf(el) : -1;
+    const next = at >= 0 ? (cards[at + 1] ?? cards[at - 1]) : undefined;
     onDismiss(t.id);
-    if (back?.isConnected) back.focus();
+    if (!inside) return;
+    if (next) (next.querySelector<HTMLElement>('button') ?? next).focus();
+    else onHandBack();
   };
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Escape') return;
@@ -337,15 +415,24 @@ function ToastCard({
   };
   // A toast holds its clock while anything keeps it in use: a finger on it, a pointer over it, or keyboard focus inside
   // it (audit A-17: an error toast's Retry expired after 8 s for keyboard and VoiceOver users, WCAG 2.2.1).
-  const holding = useRef(new Set<'press' | 'hover' | 'focus'>());
-  const holdFor = (why: 'press' | 'hover' | 'focus') => {
+  // A hidden tab holds it too (motion audit 2026-12-03): an Undo never runs out while nobody can see it.
+  const holding = useRef(new Set<HoldReason>());
+  const holdFor = (why: HoldReason) => {
     if (holding.current.size === 0) onHold(t.id);
     holding.current.add(why);
   };
-  const releaseFor = (why: 'press' | 'hover' | 'focus') => {
+  const releaseFor = (why: HoldReason) => {
     if (!holding.current.delete(why)) return;
     if (holding.current.size === 0) onLetGo(t.id);
   };
+  useEffect(() => {
+    const seen = () => (document.visibilityState === 'hidden' ? holdFor('hidden') : releaseFor('hidden'));
+    if (document.visibilityState === 'hidden') holdFor('hidden');
+    document.addEventListener('visibilitychange', seen);
+    return () => document.removeEventListener('visibilitychange', seen);
+    // The handlers read refs only; one listener for the card's life.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   /** Set as a swipe dismisses it: which way it was thrown and how fast (px per ms), read once its exit begins. */
   const thrown = useRef<{ edge: 1 | -1; speed: number; at: number } | null>(null);
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -395,7 +482,7 @@ function ToastCard({
       // As for a sheet: the speed fades with the time since the finger last moved.
       const age = Math.max(0, ev.timeStamp - last[0]);
       const fresh = age < 80 ? speed * (1 - age / 80) : 0;
-      if (ev.type === 'pointerup' && (d > SWIPE_DISMISS_PX || (d > 10 && fresh > SWIPE_FLICK_PX_PER_MS))) {
+      if (ev.type === 'pointerup' && toastSwipeDismisses(d, fresh)) {
         thrown.current = { edge, speed: Math.max(0, fresh), at: d };
         onDismiss(t.id);
         return;
@@ -442,7 +529,8 @@ function ToastCard({
       inert={!present}
       // CH-1604: it fades in here and rises 8px by CSS (`ch-toast-in`, ui.css; 260ms on the sheet curve, 3.4), on the
       // compositor; Motion keeps the stack's reflow (layout), which owns this element's transform.
-      initial={reduced ? (pillOn ? { opacity: 0 } : false) : pillOn ? { opacity: 0, y: -8, scale: 0.96 } : { opacity: 0 }}
+      // Reduce Motion: it fades in where it stands over the quick beat (180 ms), never a cut; Animations off, at once.
+      initial={reduced ? { opacity: 0 } : pillOn ? { opacity: 0, y: -8, scale: 0.96 } : { opacity: 0 }}
       animate={pillOn ? { opacity: 1, y: 0, scale: 1 } : { opacity: 1 }}
       variants={leave}
       exit="gone"
@@ -452,10 +540,7 @@ function ToastCard({
       onPointerDown={onPointerDown}
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') holdFor('hover'); }}
       onPointerLeave={(e) => { if (e.pointerType === 'mouse') releaseFor('hover'); }}
-      onFocus={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) cameFrom.current = e.relatedTarget instanceof HTMLElement ? e.relatedTarget : null;
-        holdFor('focus');
-      }}
+      onFocus={() => holdFor('focus')}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) releaseFor('focus'); }}
       onKeyDown={onKeyDown}
     >
@@ -475,6 +560,7 @@ function ToastCard({
             onAct(t.id);
           }}
         >
+          {t.ring && <ToastRing id={t.id} clockOf={clockOf} reduced={reduced} />}
           {t.action.label}
         </button>
       )}
@@ -484,5 +570,75 @@ function ToastCard({
         </button>
       </Tooltip>
     </m.div>
+  );
+}
+
+/** Where a countdown stands `now`: `from` of the ring, emptied toward nothing over `ms` since `at`. */
+export function chCountdownAt(seg: { from: number; at: number; ms: number }, now: number): number {
+  if (seg.ms <= 0) return 0;
+  return Math.max(0, Math.min(seg.from, seg.from * (1 - (now - seg.at) / seg.ms)));
+}
+
+/** The ring's arc as a dash offset on a 100-long path: 0 is full, 100 is empty. */
+function ringOffset(shown: number): string {
+  return String(Math.round((1 - shown) * 1e4) / 100);
+}
+
+/**
+ * CB-1 (owner pick B, 3 Dec 2026): an Undo toast's countdown, a ring before the key's word that empties over the time left,
+ * so the time sits on the key that stops it. It is drawn from the toast's own clock (ToastClock), never a timer of its own:
+ * it stops where it stands whenever the clock stops (a finger, a pointer or focus on the toast, the page hidden), says so
+ * (`data-ch-paused`, drawn brighter), and from a stop empties what is left over the time the clock now has, which a let-go
+ * can lengthen (HELD_RESUME_MS), so it reaches nothing as the toast goes. The arc travels by Web Animations on
+ * `stroke-dashoffset`, linear; with Reduce Motion it steps once a second instead. The key's name stays its word ("Undo")
+ * and the ring is hidden from assistive tech: nothing ticks aloud.
+ */
+function ToastRing({ id, clockOf, reduced }: { id: number; clockOf: (id: number) => ToastClock | undefined; reduced: boolean }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const arc = useRef<SVGCircleElement>(null);
+  useLayoutEffect(() => {
+    const svg = ref.current;
+    const el = arc.current;
+    const clock = clockOf(id);
+    if (!svg || !el || !clock || clock.left == null || !clock.total) return;
+    const total = clock.total;
+    let run: Animation | undefined;
+    // The stretch being emptied now (null while held), and where the ring stood when it last stopped.
+    let seg: { from: number; at: number; ms: number } | null = null;
+    let shown = Math.min(1, clock.left / total);
+    const draw = () => {
+      const now = Date.now();
+      // To a ten-thousandth: finer than a pixel on the ring, and a clean value to hand the animation.
+      if (seg) shown = Math.round(chCountdownAt(seg, now) * 1e4) / 1e4;
+      run?.cancel();
+      run = undefined;
+      const held = clock.holds.size > 0;
+      svg.toggleAttribute('data-ch-paused', held);
+      el.style.strokeDashoffset = ringOffset(shown);
+      if (held || clock.left == null) {
+        seg = null;
+        return;
+      }
+      const ms = Math.max(0, clock.left - (now - clock.since));
+      seg = { from: shown, at: now, ms };
+      if (typeof el.animate !== 'function' || ms <= 0) return;
+      run = el.animate([{ strokeDashoffset: ringOffset(shown) }, { strokeDashoffset: '100' }], {
+        duration: ms,
+        easing: reduced ? `steps(${Math.max(1, Math.ceil(ms / 1000))}, end)` : 'linear',
+        fill: 'forwards',
+      });
+    };
+    clock.onChange = draw;
+    draw();
+    return () => {
+      if (clock.onChange === draw) clock.onChange = undefined;
+      run?.cancel();
+    };
+  }, [id, clockOf, reduced]);
+  return (
+    <svg ref={ref} className="ch-toast__ring" viewBox="0 0 16 16" aria-hidden="true" focusable="false" data-ch-ring="">
+      <circle className="ch-toast__ring-bg" cx="8" cy="8" r="6.5" />
+      <circle ref={arc} className="ch-toast__ring-fg" cx="8" cy="8" r="6.5" pathLength={100} />
+    </svg>
   );
 }

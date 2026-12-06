@@ -278,6 +278,14 @@ describe('Recruiting · the loader, the route and the page', () => {
     expect(await loadRecruiting()).toMatchObject({ kind: 'ready', data: { prospects: [], error: true } });
   });
 
+  it('CH-14201 CH-14306 a team lookup that failed is the failed list, never the no-team answer', async () => {
+    actions.getRecruits.mockResolvedValueOnce({ success: false, error: 'Could not check your team. Try again.' });
+    const load = await loadRecruiting();
+    expect(load).toMatchObject({ kind: 'ready', data: { prospects: [], error: true } });
+    expect(load.kind).not.toBe('noTeam');
+    expect(logServer).toHaveBeenCalledWith('recruiting', 'prospects', 'Could not check your team. Try again.', 'recruiting');
+  });
+
   it('CH-14306 a coach with no team gets the no-team answer, not a failed list', async () => {
     actions.getRecruits.mockResolvedValue({ success: false, error: 'No team found for coach', errorCode: 'no_team' });
     expect(await loadRecruiting()).toEqual({ kind: 'noTeam' });
@@ -738,7 +746,8 @@ describe('Recruiting · desktop', () => {
     await askDelete(user, 'Mason Reilly');
     await user.click(within(dlg()).getByRole('button', { name: 'Delete prospect' }));
     expect(code('CH-14406')?.textContent).toBe('Deleting…');
-    expect((within(dlg()).getByRole('button', { name: 'Deleting…' }) as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((within(dlg()).getByRole('button', { name: 'Deleting…' }) as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
     await act(async () => slow.resolve({ success: true }));
     await waitFor(() => expect(rowNames()).toHaveLength(7));
     expect(w.remove).toHaveBeenCalledTimes(1);
@@ -850,7 +859,8 @@ describe('Recruiting · desktop', () => {
     await user.type(within(dlg()).getByRole('textbox', { name: 'Hometown' }), 'Wilmington');
     await user.click(within(dlg()).getByRole('button', { name: 'Add' }));
     expect(code('CH-14403')?.textContent).toBe('Saving…');
-    expect((within(dlg()).getByRole('button', { name: 'Saving…' }) as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((within(dlg()).getByRole('button', { name: 'Saving…' }) as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
     await act(async () => answer.resolve({ success: false, error: 'Failed to add recruit' }));
     await expectCode('CH-14001', /Couldn’t add Ellie.*Failed to add recruit\./);
     expect((within(dlg()).getByRole('textbox', { name: 'First name' }) as HTMLInputElement).value).toBe('Ellie');
@@ -1286,8 +1296,9 @@ describe('Recruiting · phone', () => {
     await user.type(sheet.getByRole('textbox', { name: 'First name' }), 'Ellie');
     await user.click(sheet.getByRole('button', { name: 'Add' }));
     await waitFor(() => expect(w.create).toHaveBeenCalledWith(expect.objectContaining({ first_name: 'Ellie', status: 'watched' }), expect.any(String)));
-    await waitFor(() => expect(detail()).not.toBeNull());
-    expect(within(detail()!).getAllByText('Ellie').length).toBeGreaterThanOrEqual(1);
+    // The pushed screen commits its frame first and its content in a deferred render straight after (PhoneScreen,
+    // POP-02), so the frame can be in the document a beat before the name is: wait for the name itself.
+    await waitFor(() => expect(within(detail()!).getAllByText('Ellie').length).toBeGreaterThanOrEqual(1));
   });
 
   it('CH-14302 no match on the phone reads "No match for", with Search all stages first and Clear search after it', async () => {

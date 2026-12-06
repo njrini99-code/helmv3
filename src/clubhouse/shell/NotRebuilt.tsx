@@ -1,17 +1,18 @@
 'use client';
 
 import { ChevronLeft, House, Lock, Signpost } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { BootSkeleton } from './BootSkeleton';
-import { HomeSkeleton } from '../screens/home/HomeSkeleton';
-import { SettingsSkeleton } from '../screens/settings/SettingsSkeleton';
-import { CoachHelmSkeleton } from '../screens/coachhelm/CoachHelmSkeleton';
-import { AskSkeleton } from '../screens/coachhelm/chat/AskSkeleton';
-import { StatsSkeletonFor } from '../screens/stats/StatsRouteSkeleton';
-import { RosterSkeleton } from '../screens/roster/RosterSkeleton';
-import { QualifierDetailSkeleton, QualifierSelectionSkeleton } from '../screens/qualifiers/QualifiersSkeleton';
+
+/**
+ * The destination's skeleton, loaded only while an old address waits: its stylesheets (Stats', Settings', Qualifiers',
+ * CoachHelm's) stay out of the dashboard layout's CSS, which every first load waits on (AliasSkeleton.tsx). The shell's
+ * plain page skeleton stands in while it loads.
+ */
+const AliasSkeleton = dynamic(() => import('./AliasSkeleton').then((m) => m.AliasSkeleton), { loading: () => <BootSkeleton /> });
 
 /**
  * Shown for an address with no Clubhouse screen for this role (CH-1301). It is the page empty's anatomy, as the route
@@ -97,36 +98,6 @@ export function aliasSkeletonFor(pathname: string, role: string | null | undefin
   if (path === '/coachhelm/chat') return coach ? 'ask' : player ? 'coachhelm' : null;
   if (/^\/coachhelm\/qualifying\/[^/]+$/.test(path)) return coach ? 'qualifier-selection' : player ? 'qualifier' : null;
   return null;
-}
-
-function AliasSkeleton({ which, role }: { which: ChAliasSkeleton | null; role: 'coach' | 'player' }) {
-  switch (which) {
-    case 'settings-team':
-      // eslint-disable-next-line jsx-a11y/aria-role -- role is a component prop, not an ARIA role
-      return <SettingsSkeleton role="coach" section="team" opened />;
-    case 'settings-golf':
-      // eslint-disable-next-line jsx-a11y/aria-role -- role is a component prop, not an ARIA role
-      return <SettingsSkeleton role="player" section="golf" opened />;
-    case 'coachhelm':
-      return <CoachHelmSkeleton view={role} />;
-    case 'ask':
-      return <AskSkeleton />;
-    case 'home':
-      return <HomeSkeleton />;
-    case 'stats-profile':
-      return <StatsSkeletonFor profile coach />;
-    case 'stats-team':
-      return <StatsSkeletonFor profile={false} />;
-    case 'roster':
-      return <RosterSkeleton />;
-    case 'qualifier':
-      return <QualifierDetailSkeleton />;
-    case 'qualifier-selection':
-      return <QualifierSelectionSkeleton />;
-    default:
-      // A destination this table doesn't name: the shell's plain page skeleton.
-      return <BootSkeleton />;
-  }
 }
 
 /**

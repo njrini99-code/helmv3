@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 type Row = { data: unknown; error: unknown };
 const own: Record<string, Row> = {};
 const adminTables: string[] = [];
+const staff: { current: Row } = { current: { data: null, error: null } };
 
 const redirect = vi.fn((href: string) => {
   throw new Error(`REDIRECT ${href}`);
@@ -16,6 +17,7 @@ vi.mock('next/navigation', () => ({ redirect: (h: string) => redirect(h) }));
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn() }));
 vi.mock('@/clubhouse/routes/auth', () => ({ ClubhouseCoachPendingRoute: () => null }));
 const programOf = (el: unknown) => (el as { props: { programName: string | null } }).props.programName;
+const failedOf = (el: unknown) => (el as { props: { failed?: boolean } }).props.failed === true;
 
 function chain(result: () => Row) {
   const c = { select: () => c, eq: () => c, limit: () => c, maybeSingle: async () => result() };
@@ -31,7 +33,7 @@ vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
     from: (table: string) => {
       adminTables.push(table);
-      if (table === 'golf_team_coach_staff') return chain(() => ({ data: null, error: null }));
+      if (table === 'golf_team_coach_staff') return chain(() => staff.current);
       if (table === 'organizations') return chain(() => ({ data: { name: 'Coastal State' }, error: null }));
       throw new Error(`admin read of ${table}: who-is-this reads go through the session`);
     },
@@ -43,6 +45,7 @@ const { default: CoachPendingPage } = await import('../page');
 beforeEach(() => {
   redirect.mockClear();
   adminTables.length = 0;
+  staff.current = { data: null, error: null };
   for (const k of Object.keys(own)) delete own[k];
 });
 
@@ -63,14 +66,34 @@ describe('/golf/coach/pending', () => {
 
   it('a pending assistant coach still sees the page, with their program', async () => {
     own.golf_coaches = { data: { id: 'c1', organization_id: 'o1' }, error: null };
-    expect(programOf(await CoachPendingPage())).toBe('Coastal State');
+    const el = await CoachPendingPage();
+    expect(programOf(el)).toBe('Coastal State');
+    expect(failedOf(el)).toBe(false);
     expect(redirect).not.toHaveBeenCalled();
     expect(adminTables).toEqual(['golf_team_coach_staff', 'organizations']);
   });
 
-  it('a failed coach read keeps the page rather than bouncing a real pending coach away', async () => {
+  it('CH-15292 a failed coach read says it couldn’t check, rather than bouncing a real pending coach away or saying wait', async () => {
     own.golf_coaches = { data: null, error: { message: 'timeout' } };
-    expect(programOf(await CoachPendingPage())).toBeNull();
+    const el = await CoachPendingPage();
+    expect(failedOf(el)).toBe(true);
+    expect(programOf(el)).toBeNull();
     expect(redirect).not.toHaveBeenCalled();
+    expect(adminTables).toEqual([]);
+  });
+
+  it('CH-15292 a failed approval read says it couldn’t check, never the waiting copy', async () => {
+    own.golf_coaches = { data: { id: 'c1', organization_id: 'o1' }, error: null };
+    staff.current = { data: null, error: { message: 'timeout' } };
+    const el = await CoachPendingPage();
+    expect(failedOf(el)).toBe(true);
+    expect(redirect).not.toHaveBeenCalled();
+    expect(adminTables).toEqual(['golf_team_coach_staff']);
+  });
+
+  it('an approved coach goes on to the dashboard', async () => {
+    own.golf_coaches = { data: { id: 'c1', organization_id: 'o1' }, error: null };
+    staff.current = { data: { id: 's1' }, error: null };
+    await expect(CoachPendingPage()).rejects.toThrow('REDIRECT /golf/dashboard');
   });
 });

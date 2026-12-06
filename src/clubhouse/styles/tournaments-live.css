@@ -236,6 +236,49 @@
 .ch-tour-live-field__p {
   color: var(--ch-text-secondary);
 }
+/* W7 (motion audit 2026-12-03): a team the re-read moved carries a small chip for a moment (RankChip): a climb in the gain
+   ink, a drop in the loss amber (CONS-20), fading in on the quick beat (ch-in, opacity only). The row slides by
+   transform (useMoverGlide). */
+.ch-tour-live-field__row {
+  position: relative;
+  /* Opaque, so a row sliding past another covers it; the list's corners stay round. */
+  background: var(--ch-bg-surface);
+}
+.ch-tour-live-field__row:first-child {
+  border-top-left-radius: var(--ch-radius-lg);
+  border-top-right-radius: var(--ch-radius-lg);
+}
+.ch-tour-live-field__row:last-child {
+  border-bottom-left-radius: var(--ch-radius-lg);
+  border-bottom-right-radius: var(--ch-radius-lg);
+}
+.ch-tour-rankchip {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--ch-space-1) / 2);
+  padding: 0 calc(1.5 * var(--ch-space-1)) 0 var(--ch-space-1);
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-bg-surface);
+  box-shadow: var(--ch-ring-field);
+  font: var(--ch-type-caption);
+  line-height: var(--ch-lead-tight);
+  color: var(--ch-ink-600);
+  pointer-events: none;
+  animation: ch-in var(--ch-dur-quick) var(--ch-ease-out) both;
+}
+.ch-tour-rankchip.is-gain {
+  color: var(--ch-chart-gain);
+}
+.ch-tour-rankchip.is-loss {
+  color: var(--ch-chart-loss);
+}
+[data-motion='off'] .ch-tour-rankchip {
+  animation: none;
+}
 .ch-tour-live-field__n {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -275,6 +318,41 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--ch-space-3);
+}
+/* KB-2: a score field the sheet may fill. The number keeps the field's size; what it is worked out from (the sum, or the
+   total's to par) sits at the field's end, quiet. A filled number sits in the inset well, as a read-only field does, so
+   it reads as the sheet's until the coach types in it; focused, it is a field like any other. */
+.ch-tour-live-sheet__num {
+  position: relative;
+  display: block;
+}
+.ch-tour-live-sheet__num .ch-input {
+  padding-inline-end: calc(var(--ch-space-12) * 2);
+}
+.ch-tour-live-sheet__num.is-filled .ch-input:not(:focus) {
+  background: var(--ch-bg-subtle);
+  color: var(--ch-text-secondary);
+  box-shadow: var(--ch-ring-field);
+}
+.ch-tour-live-sheet__aside {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--ch-space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-1);
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+  pointer-events: none;
+}
+.ch-tour-live-sheet__topar {
+  font: var(--ch-type-figure);
+}
+.ch-tour-live-sheet__topar:not(.ch-tour-under) {
+  color: var(--ch-text-primary);
+}
+.ch-tour-live-sheet__fillnote {
+  margin: calc(var(--ch-space-2) * -1) 0 0;
 }
 
 /* The hole-by-hole sheet (HoleSheet): a strip of holes with what is on each, the hole in hand, and the strokes to tap.

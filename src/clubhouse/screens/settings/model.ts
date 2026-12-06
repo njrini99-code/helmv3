@@ -75,8 +75,13 @@ export interface ChJoinRequest {
 export interface ChCoachHelmSettings {
   /** golf_coachhelm_settings: this coach's own dashboards. */
   coach: { enabled: boolean; showInsights: boolean; showPredictions: boolean; showPatterns: boolean };
-  /** golf_team_coachhelm_settings: the team master switch (head coach only). */
+  /** golf_team_coachhelm_settings: the team master switch (head coach only). Null with no team, or when it didn't load. */
   team: { enabled: boolean; disabledAt: string | null; isHeadCoach: boolean } | null;
+  /**
+   * The team switch's checks or read failed: the row says it didn't load (CH-8217) instead of disappearing, and nobody
+   * is shown as an assistant on a check that could not run.
+   */
+  teamFailed?: boolean;
   /** golf_coach_philosophy; null id means no row yet (the first save creates it). */
   philosophy: CoachPhilosophy & { id: string | null };
 }

@@ -41,7 +41,7 @@ async function saveQualifierExemptionsImpl(input: { qualifierId: string; exempti
   const { data: auth } = await sb.auth.getUser();
   const userId = auth.user?.id ?? null;
   if (!userId) return refused('Your session ended. Sign in again to save.');
-  const q = await sb.from('golf_qualifiers').select('id, team_id, status, selection_slots_coach_pick').eq('id', input.qualifierId).maybeSingle();
+  const q = await sb.from('golf_qualifiers').select('id, team_id, status, selection_state, selection_slots_coach_pick').eq('id', input.qualifierId).maybeSingle();
   if (q.error) {
     await log('qualifier read failed', q.error);
     return refused('Couldn’t save the exemptions.');
@@ -59,6 +59,8 @@ async function saveQualifierExemptionsImpl(input: { qualifierId: string; exempti
   if (unchanged) return { success: true };
   // Exempt BEFORE the qualifier: once it starts, the coach gives a place with a pick instead.
   if (q.data.status !== 'upcoming') return refused('Exemptions are set before the qualifier starts. Use a coach’s pick now.');
+  // Q14 (qualifiers audit 2026-12-02): fixed once selection closes, whatever the play status says.
+  if (q.data.selection_state === 'closed' || q.data.selection_state === 'selected') return refused('Exemptions are fixed once selection is closed.');
   const slots = q.data.selection_slots_coach_pick ?? 0;
   if (clean.length > slots) {
     return refused(

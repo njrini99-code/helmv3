@@ -85,8 +85,12 @@ type GolfSession = {
   player: Record<string, unknown> | null;
 };
 let session: GolfSession;
+// The signed-in account itself: the layout reads it to tell the shared demo coach's session (shell.demo).
+type AuthUser = { id: string; email?: string; user_metadata?: Record<string, unknown> };
+let authUser: AuthUser | null;
 vi.mock('@/lib/auth/session', () => ({
   getGolfSessionProfile: async () => session,
+  getGolfAuthUser: async () => ({ user: authUser, degraded: false }),
 }));
 
 // --- supabase ----------------------------------------------------------------
@@ -191,8 +195,29 @@ function userDataOf(tree: unknown): Record<string, unknown> | null {
   return walk(tree);
 }
 
+/** The shell data the layout hands the Clubhouse shell, found the same way. */
+function shellOf(tree: unknown): Record<string, unknown> | null {
+  const seen = new Set<unknown>();
+  const walk = (node: unknown): Record<string, unknown> | null => {
+    if (!node || typeof node !== 'object' || seen.has(node)) return null;
+    seen.add(node);
+    const props = (node as { props?: Record<string, unknown> }).props;
+    if (props && typeof props === 'object') {
+      if (props.userData && props.shell) return props.shell as Record<string, unknown>;
+      const kids = props.children;
+      for (const kid of Array.isArray(kids) ? kids : [kids]) {
+        const hit = walk(kid);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  };
+  return walk(tree);
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
+  authUser = { id: 'u1', email: 'coach@school.example', user_metadata: { role: 'coach' } };
   logServerError.mockClear();
   redirect.mockClear();
   queues.clear();
@@ -209,6 +234,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllEnvs();
 });
 
 describe('golf dashboard layout — retry branch pays the 300ms wait only on a miss', () => {
@@ -367,5 +393,36 @@ describe('golf dashboard layout — a failed read must not fail open', () => {
 
     expect(redirect).toHaveBeenCalledWith('/golf/player');
     expect(redirect).not.toHaveBeenCalledWith('/golf/signup');
+  });
+});
+
+describe('golf dashboard layout — only the shared demo coach gets the demo pricing nudge', () => {
+  /** An onboarded coach, read on the first try (the first case above), so each case below differs only in the account. */
+  async function shellFor(user: AuthUser | null) {
+    authUser = user;
+    queues.set('users', [ok({ role: 'coach' })]);
+    queues.set('golf_coaches', [ok(ONBOARDED_COACH)]);
+    queues.set('golf_players', [ok(null)]);
+    const pending = renderLayout();
+    await flushMicrotasks();
+    return shellOf(await pending);
+  }
+
+  it('marks the session the demo gate signed in (user_metadata.is_demo)', async () => {
+    const shell = await shellFor({ id: 'u1', email: 'someone@example.test', user_metadata: { is_demo: true } });
+    expect(shell).toMatchObject({ demo: true });
+  });
+
+  it('marks the demo coach by email when the metadata is missing, as the middleware does', async () => {
+    vi.stubEnv('DEMO_COACH_EMAIL', 'Demo.Coach@example.test');
+    const shell = await shellFor({ id: 'u1', email: 'demo.coach@example.test', user_metadata: {} });
+    expect(shell).toMatchObject({ demo: true });
+  });
+
+  it('never marks a real account, whatever link it came in on', async () => {
+    vi.stubEnv('DEMO_COACH_EMAIL', 'demo.coach@example.test');
+    const shell = await shellFor({ id: 'u1', email: 'coach@school.example', user_metadata: { role: 'coach' } });
+    expect(shell).not.toBeNull();
+    expect(shell).not.toHaveProperty('demo');
   });
 });

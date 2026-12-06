@@ -488,7 +488,7 @@ Send", "Unmuted", "Muted for 8 hours" / "Muted for a week" / "Muted until I turn
 it on" (the artifact builds this by lower-casing the choice, which prints "Muted
 until i turn it on": a prototype slip). Default per Q-31 (supersedes Q-13): one
 toast per action with the HTML wording "Muted for 8 hours" / "Muted for a week"
-/ "Muted until I turn it on"; today raises two toasts. Hides after 1.7 s (fade
+/ "Muted until I turn it on"; today raises two toasts. Hides after 5 s (constitution Article XVII: at least 5 s; was 1.7 s until the component behaviour audit, 2026-12-03) (fade
 200 ms); a new toast fades the old in 120 ms. **MSG-410 Popover menu primitive**
 [both] Used by row actions (MSG-111) and Mute (MSG-603): MSG-404 styling,
 anchored below the trigger (left clamped 8 px) or above when it would pass the

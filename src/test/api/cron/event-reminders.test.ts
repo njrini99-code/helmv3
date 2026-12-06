@@ -14,7 +14,8 @@
  *     event_reminder_24h
  *   - fan-out is AWAITED before marking: a failed push/email send is NOT
  *     marked sent (no golf_calendar_notifications row → retried next tick)
- *   - declined attendees and already-reminded (event,user) pairs are skipped
+ *   - declined attendees, players off the active roster (calendar audit F6) and
+ *     already-reminded (event,user) pairs are skipped
  *   - platform-wide event fetch is paginated past the PostgREST 1000-row cap
  *   - idempotent upsert options (onConflict + ignoreDuplicates)
  */
@@ -67,6 +68,11 @@ interface MockConfig {
   existingNotifications?: Array<{ event_id: string; user_id: string; notification_type: string }>;
   users?: Array<{ id: string; email: string | null }>;
   upsertError?: { message: string } | null;
+  /**
+   * `golf_team_members` rows. Omitted, every attendee is an active member of its event's team (the common case), so
+   * fixtures written before the roster filter (calendar audit F6) still describe what they did.
+   */
+  members?: Array<{ team_id: string; player_id: string; status: string }>;
 }
 
 interface RecordedCall {
@@ -135,6 +141,20 @@ function makeClient(cfg: MockConfig) {
         return (cfg.teamSettings ?? []).filter((t) =>
           ids.includes(t.team_id),
         ) as unknown as Array<Record<string, unknown>>;
+      }
+      case 'golf_team_members': {
+        const ids = (getFilterArg(calls, 'in')?.[1] ?? []) as string[];
+        const status = calls.find((c) => c.name === 'eq' && c.args[0] === 'status')?.args[1];
+        const members =
+          cfg.members ??
+          (cfg.attendance ?? []).map((a) => ({
+            team_id: (cfg.events ?? []).find((e) => e.id === a.event_id)?.team_id ?? '',
+            player_id: a.player_id,
+            status: 'active',
+          }));
+        return members.filter((m) => ids.includes(m.team_id) && (status === undefined || m.status === status)) as unknown as Array<
+          Record<string, unknown>
+        >;
       }
       case 'users': {
         const ids = (getFilterArg(calls, 'in')?.[1] ?? []) as string[];
@@ -617,6 +637,38 @@ describe('event-reminders cron route', () => {
     const marked = upsertsForKind('event_reminder_24h');
     expect(marked.map((r) => r.user_id)).toEqual(['U2']);
     expect(sendPushMock).not.toHaveBeenCalledWith('event_rsvp_reminder', 'U1', expect.anything());
+  });
+
+  it('a player no longer on the active roster is never reminded (calendar audit F6)', async () => {
+    currentClient = makeClient({
+      events: [eventAt('E1', 20 * HOUR)],
+      attendance: [
+        { event_id: 'E1', player_id: 'P1', status: 'accepted' },
+        { event_id: 'E1', player_id: 'P2', status: 'accepted' },
+        { event_id: 'E1', player_id: 'P3', status: 'pending' },
+      ],
+      // P2 left the team; P3 is on another team's roster only.
+      members: [
+        { team_id: 'T1', player_id: 'P1', status: 'active' },
+        { team_id: 'T1', player_id: 'P2', status: 'inactive' },
+        { team_id: 'T2', player_id: 'P3', status: 'active' },
+      ],
+      players: [
+        { id: 'P1', user_id: 'U1' },
+        { id: 'P2', user_id: 'U2' },
+        { id: 'P3', user_id: 'U3' },
+      ],
+      users: [
+        { id: 'U1', email: 'u1@x.test' },
+        { id: 'U2', email: 'u2@x.test' },
+        { id: 'U3', email: 'u3@x.test' },
+      ],
+    });
+
+    await GET(authed());
+    expect(upsertsForKind('event_reminder_24h').map((r) => r.user_id)).toEqual(['U1']);
+    expect(sendPushMock).not.toHaveBeenCalledWith('event_rsvp_reminder', 'U2', expect.anything());
+    expect(sendPushMock).not.toHaveBeenCalledWith('event_rsvp_reminder', 'U3', expect.anything());
   });
 
   it('already-reminded (event,user) pairs are skipped BEFORE sending (no duplicate sends across ticks)', async () => {

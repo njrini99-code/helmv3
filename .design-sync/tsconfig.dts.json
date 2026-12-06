@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "noEmitOnError": false,
+    "incremental": false,
+    "tsBuildInfoFile": null,
+    "rootDir": "../src",
+    "outDir": "../dist/types",
+    "plugins": []
+  },
+  "include": ["../src/clubhouse/ui/**/*.ts", "../src/clubhouse/ui/**/*.tsx", "../src/**/*.d.ts", "../next-env.d.ts"],
+  "exclude": ["../src/**/__tests__/**", "../src/**/*.test.ts", "../src/**/*.test.tsx"]
+}

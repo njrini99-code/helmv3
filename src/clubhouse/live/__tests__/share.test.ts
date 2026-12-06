@@ -36,8 +36,11 @@ function client(tables: Record<string, { data?: unknown; error?: { code: string;
 
 describe('the share reads', () => {
   it('the practice default is off until the player chooses, and null when the table is not there', async () => {
-    expect(await readPracticeShare(client({ golf_round_live_prefs: { data: { practice_share: 'team' } } }))).toEqual({ practiceShare: 'team' });
-    expect(await readPracticeShare(client({ golf_round_live_prefs: { data: null } }))).toEqual({ practiceShare: 'off' });
+    expect(await readPracticeShare(client({ golf_round_live_prefs: { data: { practice_share: 'team' } } }))).toEqual({ practiceShare: 'team', pendingNext: null });
+    expect(await readPracticeShare(client({ golf_round_live_prefs: { data: null } }))).toEqual({ practiceShare: 'off', pendingNext: null });
+    // A setup left without starting still holds its choice for the next round (round setup reads it, PMAC-04).
+    expect(await readPracticeShare(client({ golf_round_live_prefs: { data: { practice_share: 'off', next_share: 'coaches' } } }))).toEqual({ practiceShare: 'off', pendingNext: 'coaches' });
+    expect(await readPracticeShare(client({ golf_round_live_prefs: { data: { practice_share: 'off', next_share: 'nonsense' } } }))).toEqual({ practiceShare: 'off', pendingNext: null });
     expect(await readPracticeShare(client({ golf_round_live_prefs: { error: { code: '42P01', message: 'no relation' } } }))).toBeNull();
   });
   it('a round’s level is its live row’s, else the floored default it will start at, else null', async () => {

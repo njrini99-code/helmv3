@@ -12,7 +12,7 @@
 > reference entirely is a ratchet-down — re-run
 > `node scripts/checks/check-doc-schema-drift.mjs --update` after.
 
-<!-- schema-drift-absent: golf_round_holes, golf_round_recap_locks, golf_round_recap_provenance -->
+<!-- schema-drift-absent: golf_round_holes, golf_round_recap_locks, golf_round_recap_provenance, golf_qualifier_board_rounds, golf_teammate_round_totals -->
 
 ## Status
 
@@ -166,6 +166,12 @@ separate `recordWorkflow` calls directly in `golf.ts`.
   refresh itself runs from the cron's dirty pass, never on the submit path (40P01).
 
 Use `memory/context/golfhelm-database.md` for exact columns.
+
+Who reads a round (owner decision Q6, 2026-12-02, held `20261202140000`): the player reads their own rounds, holes,
+shots and stats-cache row; the team's coaches read the team's. A teammate gets score and place only, through the
+column-limited readers `golf_qualifier_board_rounds(uuid[])` and `golf_teammate_round_totals(uuid[])`
+(`src/lib/golf/teammate-round-reads.ts`, which falls back to the table only while the functions are missing). Never
+add a player-session read of another player's `golf_rounds`, `golf_holes`, `golf_shots` or `golf_player_stats_cache`.
 
 ## Business Rules
 

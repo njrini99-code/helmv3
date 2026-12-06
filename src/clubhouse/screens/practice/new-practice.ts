@@ -45,7 +45,7 @@ export function newPracticeMinutes(p: NewPractice): number | null {
 export function withStart(p: NewPractice, start: string): NewPractice {
   const end = toMin(start) + (newPracticeMinutes(p) ?? 120);
   if (end >= 24 * 60) return { ...p, start };
-  return { ...p, start, end: `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}` };
+  return { ...p, start, end: clockOf(end) };
 }
 
 /** What stops Create, said before anything is sent; null when the practice can be made. */
@@ -74,6 +74,68 @@ export function newPracticeEvent(p: NewPractice, zone: string, roster: readonly 
     ...(roster.length ? { attendeeIds: [...roster] } : {}),
     timezoneOffset: offsetMinutesFor(p.date, p.start, zone) ?? undefined,
   };
+}
+
+const clockOf = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+/**
+ * A new practice's end from its source (RULES R4): the start plus the source's length, rounded to 5 minutes. A source with no length
+ * (Blank) or one that would run past midnight keeps the end the coach has.
+ */
+export function withLength(p: NewPractice, minutes: number | null): NewPractice {
+  if (!minutes || minutes < 5) return p;
+  const end = toMin(p.start) + Math.round(minutes / 5) * 5;
+  return end >= 24 * 60 ? p : { ...p, end: clockOf(end) };
+}
+
+/**
+ * Where a plan can start (RULES R3), in this order: repeat a recent plan, a team template, CoachHelm, a GolfHelm starter, Blank.
+ * `minutes` is the source's length (R4); `name` its title (R5).
+ */
+export type StartKind = 'repeat' | 'template' | 'ask' | 'starter' | 'blank';
+export interface PlanCopy {
+  id: string;
+  /** "Tuesday practice · Tue, Nov 3". */
+  label: string;
+  /** The plan's own title, for the new plan's (R5). */
+  title?: string;
+  /** Its practice's weekday in the team's zone, 0 Sunday to 6 Saturday: the default repeat is the last one on the same weekday. */
+  weekday?: number;
+  /** Its blocks' minutes, for the new practice's length (R4). */
+  minutes?: number;
+}
+
+/** The plan Repeat starts on (R3): the most recent on the same weekday as the practice being planned, else the most recent. Copies come newest first. */
+export function repeatFor(copies: readonly PlanCopy[], weekday: number | null): PlanCopy | null {
+  if (!copies.length) return null;
+  return (weekday != null ? copies.find((c) => c.weekday === weekday) : undefined) ?? copies[0]!;
+}
+
+/** The start the sheet opens on (R3): Repeat when the team has a past plan, else CoachHelm when it can draft, else a starter. */
+export function defaultStart(has: { copies: number; helper: boolean }): StartKind {
+  if (has.copies > 0) return 'repeat';
+  return has.helper ? 'ask' : 'starter';
+}
+
+/** The plan's title (R5): the source's name; with CoachHelm or Blank, "Practice" and what it works on. The calendar event stays "Practice". */
+export function planTitle(kind: StartKind, source: { name?: string | null; areas?: readonly string[] }): string {
+  const name = source.name?.trim();
+  if ((kind === 'repeat' || kind === 'template' || kind === 'starter') && name) return name.slice(0, 80);
+  const areas = (source.areas ?? []).map((a) => a.trim()).filter(Boolean);
+  return (areas.length ? `${NEW_PRACTICE_TITLE} · ${areas.join(', ')}` : NEW_PRACTICE_TITLE).slice(0, 80);
+}
+
+/** The weekday of an ISO day, 0 Sunday to 6 Saturday. */
+export const weekdayOf = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
+
+/**
+ * The length question for a practice already on the calendar (R4): the plan is `plan` minutes, the practice `window`. Null when they match,
+ * the plan has no length, or the practice has no end. `over` is when the plan runs past the end; `end` is the practice's end if extended.
+ */
+export function lengthGap(plan: number | null | undefined, window: number | null | undefined, start?: { clock: string } | null): { over: boolean; plan: number; window: number; extendTo: string | null } | null {
+  if (!plan || !window || plan === window) return null;
+  const extendTo = start && plan > window ? clockOf(toMin(start.clock) + plan) : null;
+  return { over: plan > window, plan, window, extendTo: extendTo && toMin(extendTo) < 24 * 60 && toMin(extendTo) > toMin(start!.clock) ? extendTo : null };
 }
 
 /** "Tuesday, Nov 17" and "3:00 to 5:00 PM", for the sheet's line once the practice is on the calendar. */

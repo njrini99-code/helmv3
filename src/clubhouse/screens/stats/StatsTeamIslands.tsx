@@ -2,13 +2,13 @@
 
 import { useHeroTone } from '../../ui/PageHero';
 import { withPointSpan } from '../../ui/point-span';
-import { ArrowDownRight, ArrowUpRight, CalendarRange, Download, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, CalendarRange, TrendingDown, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 import { createContext, useContext, useEffect, useId, useMemo, useState, useTransition, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ChHalves, ChLeg, ChTeamStats } from '../../data/stats-team';
 import { LEGS_LIST } from './legs';
-import { basisWords, clearFilters, filterFor, isFiltered, isWindowChange, hasRange, statsHref, rangeOf, type ChFilter, type ChRange } from '../../data/stats-filter';
+import { basisWords, clearFilters, filterFor, isWindowChange, hasRange, statsHref, rangeOf, type ChFilter, type ChRange } from '../../data/stats-filter';
 import type { ChSpan } from '../../data/span';
 import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
@@ -21,11 +21,13 @@ import { SectionBoundary } from '../../ui/SectionBoundary';
 import { RovingRows } from '../../ui/RovingRows';
 import { usePageKeys, type ChPageKey } from '../../shell/command/page-keys';
 import { useDelayedToast, useToast } from '../../ui/Toast';
+import { ExportButton } from '../../ui/ExportButton';
+import { teamStatsCsv } from './team-export';
 import { useChPhone } from '../../lib/use-phone';
 import { usePrinting } from './PrintHead';
 import { useChSessionState } from '../../lib/session-state';
 import { haptic } from '../../lib/haptics';
-import { chReport, chTrail } from '../../lib/track';
+import { chTrail } from '../../lib/track';
 import { CH_SLOW_SAVE_AFTER, isOffline } from '../../lib/use-action';
 import { useBusy } from '../../lib/use-busy';
 import { firstValue, gappedArea, gappedPath, lastValue, lonePoints, weekShares } from '../../lib/chart';
@@ -53,9 +55,6 @@ import { usePushOnce } from '../../lib/nav-once';
  */
 
 type Lens = 'sg' | 'score';
-
-/** A spreadsheet reads a cell that starts with = + - @ (or a tab or a return) as a formula. Players type their own names, so the export writes them as text (40501). */
-const asText = (s: string) => (/^[=+\-@\t\r]/.test(s) ? `'${s}` : s);
 
 /** What the trend, the leg cards and the grid read; the rest of the page stays on the server. */
 export type ChTeamCharts = Pick<ChTeamStats, 'window' | 'filter' | 'weeks' | 'weekStarts' | 'team' | 'players' | 'legWeeks' | 'legHalves' | 'legTotals' | 'grid' | 'tour' | 'roundCount' | 'figures'>;
@@ -165,35 +164,26 @@ export function StatsTeamFrame({
 }
 
 /** The header's window switch and Export. */
-export function TeamHeadActions({ filter, teamName, grid, exportOnly = false }: { filter: ChFilter; teamName: string; grid: ChTeamStats['grid'] | null; /** The bento's head: the window switch sits with the filter, so only Export is drawn here. */ exportOnly?: boolean }) {
+export function TeamHeadActions({ filter, teamName, grid, meta, exportOnly = false }: { filter: ChFilter; teamName: string; grid: ChTeamStats['grid'] | null; /** What the file says about its figures (window dates, baseline, estimate rule). */ meta?: ChTeamStats['exportMeta']; /** The bento's head: the window switch sits with the filter, so only Export is drawn here. */ exportOnly?: boolean }) {
   const [span, pick] = useScope();
   const shown = useShownWindow();
-  const toast = useToast();
-  const exportCsv = (rows: ChTeamStats['grid']) => {
-    const head = ['Player', 'Rounds', ...LEGS_LIST.map((l) => `SG ${l}`), 'SG total'];
-    const lines = rows.map((g) => [asText(g.name), g.rounds, ...g.legs.map((v) => v?.toFixed(2) ?? ''), g.total?.toFixed(2) ?? ''].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
-    try {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([[head.join(','), ...lines].join('\n')], { type: 'text/csv' }));
-      a.download = `${teamName.replace(/\W+/g, '-').toLowerCase()}-stats-${rangeOf(filter)}${isFiltered(filter) ? '-filtered' : ''}.csv`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      haptic('success');
-      toast({ title: 'Team stats exported' });
-    } catch (err) {
-      chReport(err, { surface: 'stats.team.export', severity: 'low' });
-      haptic('error');
-      toast({ tone: 'error', title: 'Couldn’t export team stats', body: 'Your browser blocked the download. Try a desktop browser.', code: 'CH-4001' });
-    }
-  };
   return (
     <div className="ch-st-head__act">
       {!exportOnly && <WindowSwitch value={shown} span={span} onScope={pick} custom={hasRange(filter)} />}
       {/* Never export a half-loaded window: the page passes no grid then. */}
       {grid && grid.length > 0 && (
-        <Button data-ctl="CTL-P004-019" variant="ghost" leftIcon={Download} onClick={() => exportCsv(grid)} className="ch-btn--flush-end">
-          Export
-        </Button>
+        // S9 (stats audit 2026-12-02): the shared Export key (lib/csv.ts): the share sheet on a phone and in the iOS app, a download
+        // elsewhere, and its toast only once the file is out (a closed share sheet says nothing).
+        <ExportButton
+          data-ctl="CTL-P004-019"
+          variant="ghost"
+          className="ch-btn--flush-end"
+          surface="stats.team.export"
+          code="CH-4001"
+          failed="Couldn’t export team stats"
+          file={() => teamStatsCsv(grid, { teamName, filter, meta })}
+          done={(f) => `Team stats exported · ${plural(f.rows.length, 'player')}`}
+        />
       )}
     </div>
   );

@@ -812,9 +812,38 @@
   }
   /* A section is in front of the list while either moves (CH-8609), on the sheet's parchment, so the list fades out of
      sight under it. */
+  /* The list keeps its dim inside it (MO-12), under the section that covers it. */
+  .ch-setm-page.is-root {
+    isolation: isolate;
+  }
   .ch-setm-page.is-sub {
     z-index: 1;
     background: var(--ch-workspace);
+  }
+  /* MO-12: while a section pushes or pops, the stack keeps the list's height (--ch-setm-hold, from SettingsPhone) and
+     clips what spills past it, so the list drawn back stays whole to the left of a shorter section; the section's
+     ground reaches the stack's sides and foot, so no row of the list shows beside or under it. Gone once it lands. */
+  .ch-setm[data-ch-moving] {
+    min-height: var(--ch-setm-hold, auto);
+    overflow: clip;
+  }
+  .ch-setm[data-ch-moving] .ch-setm-page.is-sub::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(-1 * var(--ch-page-x-phone)) -100vh;
+    background: var(--ch-workspace);
+    content: '';
+  }
+  /* The push's dim over the list (--ch-push-dim, 0.075 black), out to the page's sides: a veil whose opacity moves
+     (SETTINGS_DIM), so the list draws back on the compositor alone. */
+  .ch-setm-dim {
+    position: absolute;
+    z-index: 2;
+    inset: 0 calc(-1 * var(--ch-page-x-phone)) calc(-1 * var(--ch-page-bottom-phone));
+    display: block;
+    background: var(--ch-push-dim);
+    opacity: 0;
+    pointer-events: none;
   }
   /* The large title (.ch-large-title, shell.css) opens the page, as the board's page intro does (ui.css .ch-intro): 8px
      in, with no rule above it (owner, 11 Nov 2026: the double rule there only drew a line under the bar). The top bar
@@ -1423,7 +1452,6 @@
     box-shadow: var(--ch-elevation-overlay);
     cursor: grabbing;
     transition:
-      box-shadow var(--ch-dur-release) var(--ch-ease-out),
       background-color var(--ch-dur-release) var(--ch-ease-out);
   }
   .ch-setm-rank-lift .is-settling > .ch-setm-rank__i.is-lifted {

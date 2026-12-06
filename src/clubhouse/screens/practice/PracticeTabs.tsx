@@ -20,10 +20,17 @@ export function tabsFitOneRow(widest: number, inner: number, gap: number, count:
  * Plans · Drills · Groups · Templates (N-00 4.1): each is a real address, so a tab survives a reload and Back. It fills a phone's width in
  * equal columns; on a Mac it hugs its labels at the page's left edge. Where a label would not fit its column (the largest Text Sizes, the
  * narrowest phones) the tabs take two rows of two: never clipped, never scrolled.
+ *
+ * `held`: drawn by a route's loading skeleton, inert and hidden from assistive tech, at the tab the address names. The tabs are the
+ * control a tap just used, so they stay the control while the next page loads (as `PlayerHelmTabs held` does) instead of turning into
+ * a grey bar and back; the tab drawn selected is the one that was tapped. `layout` pins a held copy to one width.
  */
-export function PracticeTabs({ active }: { active: PracticeTab }) {
+export function PracticeTabs({ active, held = false, layout }: { active: PracticeTab; held?: boolean; layout?: 'phone' | 'desk' }) {
   const router = useRouter();
-  const phone = useChPhone();
+  const live = useChPhone();
+  // A held copy is drawn by a server-rendered skeleton, before the viewport is known: the skeleton draws one per layout and its
+  // stylesheet shows the one that fits (`.ch-prc-sk-desk` / `.ch-prc-sk-phone`), so nothing flips when the page hydrates.
+  const phone = layout ? layout === 'phone' : live;
   const box = useRef<HTMLDivElement>(null);
   const [two, setTwo] = useState(false);
   useLayoutEffect(() => {
@@ -47,7 +54,7 @@ export function PracticeTabs({ active }: { active: PracticeTab }) {
     return () => watch.disconnect();
   }, [phone]);
   return (
-    <div ref={box} className={'ch-prc-tabs' + (two ? ' is-two' : '')}>
+    <div ref={box} className={'ch-prc-tabs' + (two ? ' is-two' : '') + (held && layout ? ` ch-prc-sk-${layout === 'phone' ? 'phone' : 'desk'}` : '')} inert={held || undefined} aria-hidden={held || undefined}>
       <Segmented<PracticeTab>
         label="Practice"
         block={phone}

@@ -1,6 +1,6 @@
 import 'server-only';
 import { getGolfSessionProfile } from '@/lib/auth/session';
-import { loadCalendar, parseNewType, parseView } from '../data/calendar';
+import { loadCalendar, parseNewType, viewFromAddress } from '../data/calendar';
 import { Calendar } from '../screens/calendar/Calendar';
 import { CalendarNoTeam } from '../screens/calendar/CalendarNoTeam';
 import { loadLiveRounds } from '../data/live-rounds';
@@ -51,7 +51,7 @@ export async function ClubhouseCalendarRoute({
       teamId: team.teamId,
       viewerPlayerId: team.role === 'player' ? team.playerId : null,
       coachId: team.role === 'coach' ? team.coachId : null,
-      view: parseView(view),
+      view: viewFromAddress(team.role, { view, date, event }),
       date,
       event,
       marks: await marksHint(),

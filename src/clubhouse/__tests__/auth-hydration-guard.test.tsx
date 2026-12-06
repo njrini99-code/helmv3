@@ -24,7 +24,7 @@ import { SignInForm } from '../screens/auth/SignInForm';
 describe('sign-in boxes do not take text before they hydrate', () => {
   const cases: [string, () => React.ReactElement, string[]][] = [
     ['ResetForm', () => <ResetForm initialEmail="" focusOnMount={false} onSent={() => {}} onBack={() => {}} />, ['#golf-forgot-email']],
-    ['GateInput', () => <GateInput id="gate-x" label="New password" value="" onChange={() => {}} />, ['#gate-x']],
+    ['GateInput', () => <GateInput id="gate-x" kind="new-password" label="New password" value="" onChange={() => {}} />, ['#gate-x']],
   ];
   for (const [name, make, selectors] of cases) {
     it(`${name}: read-only in the server markup, editable once hydrated`, async () => {

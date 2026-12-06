@@ -338,7 +338,7 @@ describe('stats bundle authenticated context', () => {
       auth: { getUser: telemetryMocks.getUser },
     };
 
-    await runWithStatsActionContext(
+    const spray = await runWithStatsActionContext(
       {
         supabase: sharedSupabase as never,
         user: { id: 'user-1', email: 'player@example.com' } as never,
@@ -348,6 +348,8 @@ describe('stats bundle authenticated context', () => {
       () => getSprayChartData('player-test', 'overall'),
     );
 
+    // CH-5212: the failed read is flagged, so the page says it didn't load instead of "none logged".
+    expect(spray.failed).toBe(true);
     expect(telemetryMocks.logServerError).toHaveBeenCalledTimes(1);
     expect(telemetryMocks.logServerError).toHaveBeenCalledWith(
       expect.stringContaining('code=57014'),
@@ -474,12 +476,15 @@ describe('multi-round stats scopes', () => {
       { id: 'round-3', round_date: '2026-03-15', course_name: 'East', round_type: 'qualifier', total_score: 70, score_to_par: -2, holes_played: 18 },
     ];
 
-    await expect(getSprayChartData('player-test', ['round-1', 'round-3'])).resolves.toMatchObject({
+    const spray = await getSprayChartData('player-test', ['round-1', 'round-3']);
+    expect(spray).toMatchObject({
       scope: {
         roundId: ['round-1', 'round-3'],
         roundsIncluded: 2,
       },
     });
+    // A read that answered is never flagged as failed.
+    expect(spray.failed).toBeUndefined();
   });
 
   it('returns qualifier identity with each selectable completed round', async () => {
@@ -602,6 +607,42 @@ describe('2026-06-09 fix G — getCoachRosterStats paginates golf_rounds past 10
  * failedStatsBundle shape for it — so the honest failure state existed all
  * along and simply never had anything routed into it.
  */
+describe('getSprayChartData — a failed read is not "no shots logged" (CH-5212)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockHolesError = null;
+    mockRoundsError = null;
+    mockRoundsData = [];
+  });
+
+  afterEach(() => {
+    mockHolesError = null;
+    mockRoundsError = null;
+  });
+
+  it('CH-5212 flags a rounds read that failed, a hole read that threw and a player it could not read', async () => {
+    mockRoundsError = { message: 'canceling statement due to statement timeout', code: '57014' };
+    await expect(getSprayChartData('player-test', 'overall')).resolves.toMatchObject({ failed: true, scope: { roundsIncluded: 0 } });
+
+    mockRoundsError = null;
+    mockRoundsData = [{ id: 'round-1', round_date: '2026-03-01', course_name: 'North', round_type: 'practice', total_score: 72, score_to_par: 0, holes_played: 18 }];
+    mockHolesError = { message: 'canceling statement due to statement timeout', code: '57014' };
+    await expect(getSprayChartData('player-test', 'overall')).resolves.toMatchObject({ failed: true });
+
+    mockHolesError = null;
+    telemetryMocks.verifyCanonicalPlayerAccess.mockResolvedValueOnce({ allowed: false, reason: 'self' });
+    await expect(getSprayChartData('player-test', 'overall')).resolves.toMatchObject({ failed: true });
+  });
+
+  it('CH-5315 a read that answered with no rounds, or no rounds picked, is a true empty and is not flagged', async () => {
+    const none = await getSprayChartData('player-test', 'overall');
+    expect(none.failed).toBeUndefined();
+    expect(none.driving.plottedShots).toBe(0);
+    const nonePicked = await getSprayChartData('player-test', []);
+    expect(nonePicked.failed).toBeUndefined();
+  });
+});
+
 describe('getWorstHoleAnalysis — a failed hole read is not "no worst holes"', () => {
   beforeEach(() => {
     mockHolesError = null;
