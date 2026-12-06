@@ -681,6 +681,19 @@ span.ch-prc-tile__it {
 .ch-fsheet .ch-prc-ask .ch-pill {
   --ch-border-subtle: var(--ch-border-control);
 }
+/* The builder's sheets (owner, 6 Dec 2026, the audit that followed the New plan sheet): a step row, a player key and a facts
+   list are the well's colour, 1.1:1 on a sheet and with no edge, so they read as faint boxes on a flat beige. In a sheet they
+   are cards (card paper on the card elevation), as New plan's are. The page's own well is unchanged. */
+:is(.ch-fsheet, .ch-modal) :is(.ch-prc-step, .ch-prc-player, .ch-prc-facts) {
+  background: var(--ch-card-bg);
+  box-shadow: var(--ch-elevation-card);
+}
+@media (forced-colors: active) {
+  :is(.ch-fsheet, .ch-modal) :is(.ch-prc-step, .ch-prc-player, .ch-prc-facts) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
 /* R4: a plan longer than its practice is said before Create, in the warning ink, with the two ways out. */
 .ch-prc-gap {
   display: grid;

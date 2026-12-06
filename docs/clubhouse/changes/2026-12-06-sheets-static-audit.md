@@ -26,3 +26,8 @@ Held items:     not a gate: it reports candidates and fails nothing
   look. It does not see inline styles, JS-set values or a rule that a parent's `--ch-*` override changes. The painted truth is
   `contrast.mjs` on a phone.
 - No screenshots (code only this week).
+
+### Shared: small keys in a sheet
+
+- `styles/ui.css`: on a phone, inside `.ch-modal` or `.ch-fsheet`, a `.ch-btn--sm` (not the icon key) is the callout role (15), 36 high, with a hit area that reaches 44. It was 13 and 30. Owner, 6 Dec 2026: "the words on the form and buttons are so tiny".
+- The audit now reads sibling classes, hit-area pseudo-elements, interactive elements and the font shorthand with its longhand as one cascade, and keeps a reasoned list of items reviewed and left (`KNOWN_OK`). Raw colour is opt-in (`--raw`): the raw-colour ratchets own it.

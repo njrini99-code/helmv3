@@ -5,7 +5,7 @@
 // approximated (the rightmost compound of a selector, ranked by specificity then source order, pseudo-states left out). The
 // painted truth is scripts/clubhouse/audit/contrast.mjs on a phone; this finds where to point it.
 //
-//   node scripts/clubhouse/audit/sheets-static.mjs [--out <dir>] [--json] [--all] [--mix] [--root <checkout>]
+//   node scripts/clubhouse/audit/sheets-static.mjs [--out <dir>] [--json] [--all] [--mix] [--raw] [--root <checkout>]
 //   --all keeps semantic tints (warning, danger, selected) in CARD-EDGE; --root reads another checkout (to replay an old tree).
 //
 // Checks (phone values; contrast in light and dark):
@@ -14,7 +14,7 @@
 //   SURFACE-MIX  (--mix only: noisy, it unions every class named in the file) one sheet paints with several unrelated background tokens (cards, wells and raw colours mixed).
 //   TEXT-SMALL   a form or control class whose phone text resolves under 15px (labels, keys, fields, chips, switches).
 //   CONTROL-SMALL a control-like class under 44px tall with no 44px hit area behind it.
-//   RAW-COLOUR   a hex or rgb colour in a sheet class instead of a --ch-* token.
+//   RAW-COLOUR   (--raw only; the raw-colour ratchets own it) a hex or rgb colour in a sheet class instead of a --ch-* token.
 //   SHEET-FIT    a sheet with three or more fields that is not full height on a phone (a half sheet), or that still opens at medium.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -168,6 +168,17 @@ for (const file of readdirSync(STYLES).filter((f) => f.endsWith('.css') && f !==
     }
   });
 }
+// A class whose ::before or ::after is an absolutely positioned box reaches further than it draws (the hit-area pattern).
+const reach = new Set();
+for (const file of readdirSync(STYLES).filter((f) => f.endsWith('.css') && f !== 'tokens.css')) {
+  postcss.parse(readFileSync(join(STYLES, file), 'utf8')).walkRules((r) => {
+    if (!/::(?:before|after)/.test(r.selector)) return;
+    let abs = false;
+    r.walkDecls('position', (d) => (abs ||= d.value === 'absolute'));
+    if (!abs) return;
+    for (const sel of r.selectors) for (const m of sel.matchAll(/\.([\w-]+)(?=[^.\s]*::(?:before|after))/g)) reach.add(m[1]);
+  });
+}
 const effective = (cls, prop, phone = true) => {
   let best = null;
   for (const e of byClass.get(cls) ?? []) {
@@ -175,7 +186,7 @@ const effective = (cls, prop, phone = true) => {
     if (phone ? e.kind === 'desk' : e.kind === 'phone') continue;
     if (!best || e.spec > best.spec || (e.spec === best.spec && e.order > best.order)) best = e;
   }
-  return best ? { value: best.decls.get(prop), at: `${best.file}:${best.line}`, sel: best.sel, nested: best.nested } : null;
+  return best ? { value: best.decls.get(prop), at: `${best.file}:${best.line}`, sel: best.sel, nested: best.nested, spec: best.spec, order: best.order } : null;
 };
 
 // ---------------------------------------------------------------- sheets in the source
@@ -199,6 +210,16 @@ for (const f of walk(SRC)) {
   if (rel.endsWith('ui/Modal.tsx') || rel.endsWith('ui/FormSheet.tsx')) continue;
   const fields = (text.match(FIELD) || []).length;
   const classes = new Set([...text.matchAll(/\bch-[a-z0-9]+(?:[_-]+[a-z0-9]+)*/g)].map((m) => m[0]));
+  // Classes worn together on one element (a className string): a sibling class may supply what this one lacks (the base
+  // .ch-surface carries the card elevation its --card variant leaves out).
+  const live = new Set();
+  for (const m of text.matchAll(/<(?:button|a|Link|label|input|select|summary|NewEventLink)\b[^>]*?class(?:Name)?=(?:"([^"]*)"|\{`([^`]*)`\}|\{'([^']*)'\s*\+)/g))
+    for (const x of (m[1] ?? m[2] ?? m[3]).matchAll(/\bch-[a-z0-9]+(?:[_-]+[a-z0-9]+)*/g)) live.add(x[0]);
+  const co = new Map();
+  for (const m of text.matchAll(/class(?:Name)?=(?:"([^"]*)"|\{`([^`]*)`\}|\{'([^']*)'\s*\+)/g)) {
+    const list = [...(m[1] ?? m[2] ?? m[3]).matchAll(/\bch-[a-z0-9]+(?:[_-]+[a-z0-9]+)*/g)].map((x) => x[0]);
+    for (const c of list) co.set(c, [...(co.get(c) ?? []), ...list.filter((x) => x !== c)]);
+  }
   for (const k of KINDS) {
     for (const m of text.matchAll(new RegExp(`<${k}\\b`, 'g'))) {
       const tag = text.slice(m.index, m.index + 700);
@@ -213,6 +234,8 @@ for (const f of walk(SRC)) {
         medium: /\bmediumDetent\b/.test(head),
         detent: (head.match(/\bdetent=\{?([\d.]+)/) || [])[1] ?? null,
         classes: [...classes],
+        co,
+        live,
       });
     }
   }
@@ -223,13 +246,20 @@ const FORMISH = /(__lbl|label|__b\b|btn|button|input|field|pill|chip|opt\b|opt__
 const CONTROL = /(btn|button|input|select|pill|chip|__b$|switch|opt$|key$|textarea|field$)/;
 const HIT_OK = /^ch-(btn|seg|pill|switch|iconbtn|hm-link|msp-link|menu__item)/;
 const TINT = /--ch-(?:warning|danger|loss|gain|success|info|error|selected|sel\b|green-(?:25|50|100)|ledger-row|feature-icon|bubble|champagne)|rgb\([^)]*\/\s*0?\.\d+\)/;
+// Reviewed and left as drawn: the class and why. A reason is required so the list is read, not just grown.
+const KNOWN_OK = new Map([
+  ['ch-cl-rv__tab', 'a fixed 52 by 46 day tile whose one letter keeps its size under Dynamic Type (classes.css)'],
+  ['ch-hm-link', "Home's 'See all' link on the page, footnote role; the page, not a pop-up"],
+]);
+const SHEET_OK = new Map([['src/clubhouse/screens/practice/builder/Builder.tsx:969', 'Add drill: a list to pick from, not a form; its field count is the whole file']]);
 const findings = [];
 const add = (f) => findings.push(f);
 
 const sizeOf = (cls) => {
   const font = effective(cls, 'font');
   const fs = effective(cls, 'font-size');
-  const use = fs ?? font;
+  // The shorthand and the longhand are one cascade: the later or more specific of the two sets the size.
+  const use = fs && font ? (font.spec > fs.spec || (font.spec === fs.spec && font.order > fs.order) ? font : fs) : (fs ?? font);
   if (!use) return null;
   const v = resolve(use.value, 'light', true);
   if (!v) return null;
@@ -264,10 +294,12 @@ for (const s of sheets) {
       const rpx = radius ? parseFloat((resolve(radius.value, 'light', true) ?? radius.value).match(/([\d.]+)px/)?.[1] ?? '0') : 0;
       const shadow = effective(cls, 'box-shadow');
       const border = effective(cls, 'border') ?? effective(cls, 'border-top');
-      const edged = (shadow && !/^none$|^0 0 0 0 transparent$/.test(resolve(shadow.value) ?? shadow.value)) || (border && !/^(0|none)\b/.test(border.value));
+      const isShadow = (e) => e && !/^none$|^0 0 0 0 transparent$/.test((resolve(e.value) ?? e.value).trim());
+      const siblingEdge = (s.co.get(cls) ?? []).some((c) => isShadow(effective(c, 'box-shadow')));
+      const edged = siblingEdge || (shadow && !/^none$|^0 0 0 0 transparent$/.test(resolve(shadow.value) ?? shadow.value)) || (border && !/^(0|none)\b/.test(border.value));
       // A well nested in a card is recessed on purpose (page, card, well): only a card on the sheet itself is judged.
       const wellInCard = bg.nested && /--ch-(?:well-bg|bg-subtle)/.test(bg.value);
-      if (rpx >= 10 && !s.kind.startsWith('PhoneScreen') && !wellInCard && (flag('--all') || !TINT.test(bg.value))) {
+      if (rpx >= 10 && !/(__bar|__track|-frame$|__ic$|__tag$|__n$)/.test(cls) && !s.kind.startsWith('PhoneScreen') && !wellInCard && (flag('--all') || !TINT.test(bg.value))) {
         const row = { check: 'CARD-EDGE', sheet: `${s.kind} ${s.file}:${s.line}`, cls, at: bg.at, nested: bg.nested, bg: bg.value, edged: !!edged };
         for (const theme of ['light', 'dark']) {
           const panel = colorOf(`var(${panelVar})`, theme);
@@ -278,25 +310,25 @@ for (const s of sheets) {
         if (worst < 1.12 && !edged) add({ ...row, severity: worst < 1.05 ? 'high' : 'medium', worst });
       }
     }
-    // raw colour
-    for (const p of ['color', 'background', 'background-color', 'border-color']) {
+    // raw colour (opt-in: the raw-colour and dark-colour ratchets in src/clubhouse/__tests__ already own this, per file)
+    if (flag('--raw')) for (const p of ['color', 'background', 'background-color', 'border-color']) {
       const e = effective(cls, p);
       if (e && /#[0-9a-f]{3,8}\b|rgba?\(/i.test(e.value) && !/var\(/.test(e.value)) add({ check: 'RAW-COLOUR', severity: 'low', sheet: `${s.kind} ${s.file}:${s.line}`, cls, at: e.at, prop: p, value: e.value.slice(0, 40) });
     }
     // text size
-    if (FORMISH.test(cls)) {
+    if (FORMISH.test(cls) && (s.live.has(cls) || /(lbl|label|title|name|note)/.test(cls)) && !KNOWN_OK.has(cls)) {
       const sz = sizeOf(cls);
       if (sz && sz.px < 15 && sz.px >= 8) add({ check: 'TEXT-SMALL', severity: sz.px <= 13 ? 'medium' : 'low', sheet: `${s.kind} ${s.file}:${s.line}`, cls, at: sz.at, px: sz.px });
     }
     // control height
-    if (CONTROL.test(cls) && !HIT_OK.test(cls)) {
+    if (CONTROL.test(cls) && !HIT_OK.test(cls) && !reach.has(cls) && s.live.has(cls)) {
       for (const h of heightOf(cls)) if (h.px < 44 && h.px >= 16) add({ check: 'CONTROL-SMALL', severity: 'low', sheet: `${s.kind} ${s.file}:${s.line}`, cls, at: h.at, px: h.px, prop: h.prop });
     }
   }
   // surface mix: more than 3 different background tokens in one sheet file
   if (flag('--mix') && surfaces.size > 3) add({ check: 'SURFACE-MIX', severity: 'low', sheet: `${s.kind} ${s.file}:${s.line}`, tokens: [...surfaces.keys()], detail: [...surfaces].map(([t, c]) => `${t} (${c.slice(0, 3).join(', ')})`) });
-  // fit
-  if (s.fields >= 3 && ['FormSheet', 'PracticeSheet', 'Modal'].includes(s.kind) && !s.full && (s.medium || (s.detent && parseFloat(s.detent) < 0.9))) add({ check: 'SHEET-FIT', severity: s.medium ? 'high' : 'medium', sheet: `${s.kind} ${s.file}:${s.line}`, fields: s.fields, medium: s.medium, detent: s.detent, note: s.medium ? 'opens at medium' : s.detent ? `phone detent ${s.detent}` : 'not full height on a phone' });
+  // fit (a picker list opened at 80% is a choice, not a form: its field count is the whole file's)
+  if (s.fields >= 3 && ['FormSheet', 'PracticeSheet', 'Modal'].includes(s.kind) && !s.full && !SHEET_OK.has(`${s.file}:${s.line}`) && (s.medium || (s.detent && parseFloat(s.detent) < 0.9))) add({ check: 'SHEET-FIT', severity: s.medium ? 'high' : 'medium', sheet: `${s.kind} ${s.file}:${s.line}`, fields: s.fields, medium: s.medium, detent: s.detent, note: s.medium ? 'opens at medium' : s.detent ? `phone detent ${s.detent}` : 'not full height on a phone' });
 }
 
 // de-duplicate the same class/check across several sheets in one file
@@ -341,7 +373,7 @@ for (const c of ['CARD-EDGE', 'SHEET-FIT', 'TEXT-SMALL', 'CONTROL-SMALL', 'SURFA
 }
 if (!existsSync(OUT)) mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'REPORT.md'), md.join('\n'));
-writeFileSync(join(OUT, 'findings.json'), JSON.stringify({ date: today, sheets: sheets.map((s) => ({ ...s, classes: undefined })), findings: unique }, null, 1));
+writeFileSync(join(OUT, 'findings.json'), JSON.stringify({ date: today, sheets: sheets.map((s) => ({ ...s, classes: undefined, co: undefined, live: undefined })), findings: unique }, null, 1));
 console.log(`sheets-static: ${sheets.length} sheet sites, ${unique.length} candidates`);
 for (const [k, v] of Object.entries(counts).sort()) console.log(`  ${k}: ${v}`);
 console.log(`wrote ${join(OUT, 'REPORT.md')}`);
