@@ -6305,7 +6305,9 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   :is(.ch-hm--player, .ch-hm--coach) .ch-hm-body > .ch-hm-sec--stat > .ch-hm-sec__h :is(h2, h3) {
     color: var(--ch-feature-ink);
   }
-  :is(.ch-hm--player, .ch-hm--coach) .ch-hm-body > .ch-hm-sec--stat > .ch-hm-sec__h :is(.ch-hm-meta, p, small, span) {
+  /* Not a coin: a face on the bar is a span too, and its initials keep the coin's own ink (`--ch-av-fg`, the calm
+     neutral); this rule's specificity beat it, so the initials went pale on the pale coin. */
+  :is(.ch-hm--player, .ch-hm--coach) .ch-hm-body > .ch-hm-sec--stat > .ch-hm-sec__h :is(.ch-hm-meta, p, small, span:not(.ch-avatar)) {
     color: var(--ch-feature-ink-2);
   }
   /* The latest round's pager keys sit on the bar: feature ink, a feature hairline ring. */
