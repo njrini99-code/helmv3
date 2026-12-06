@@ -182,6 +182,8 @@ export interface ChAskThread {
   id: string;
   title: string;
   messages: UIMessage[];
+  /** Set when the chat has messages older than the ones drawn: `before` is the oldest drawn message's time, the cursor for the next page. Null: nothing older. */
+  earlier?: { before: string } | null;
 }
 
 export interface ChAskData {

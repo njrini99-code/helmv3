@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Flag,
   CalendarCheck,
+  Check,
   ChevronRight,
   CircleX,
   ClipboardCheck,
@@ -15,6 +16,7 @@ import {
   Lock,
   MailQuestion,
   MapPin,
+  MessageSquare,
   Pencil,
   Repeat,
   RotateCcw,
@@ -29,7 +31,7 @@ import {
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getAttendanceReport, markAttendance, type AttendanceMark } from '@/app/golf/actions/attendance';
 import { respondToEvent } from '@/app/golf/actions/calendar-events';
-import { readRsvpLockCode, rsvpLockMessage } from '@/hooks/useRSVP';
+import { readRsvpLockCode } from '@/hooks/useRSVP';
 import { Avatar } from '../../ui/Avatar';
 import { AVAILABILITY_WORD } from '../roster/format';
 import { PlayerPeek } from '../../ui/PlayerPeek';
@@ -56,9 +58,12 @@ import {
   fmtHour,
   isMajor,
   openTimes,
+  COACH_WHO,
   rangeLabel,
   startLabel,
   replyLock,
+  yourTimeLine,
+  playerReplyNeeded,
   rsvpCounts,
   type ChCalEvent,
   type ChCalOverlap,
@@ -75,6 +80,9 @@ import { plural, pluralWord } from '../../lib/plural';
 import { roundLabel } from './round-label';
 import { EventLiveRow } from './live-events';
 import { FORMER_MEMBER } from '../../lib/person-fallback';
+import { nudgeLink, nudgeTargets } from './peek';
+import { useDeviceZone } from './device-zone';
+import { reportTally, tallyKey } from './attendance-tally';
 
 export type ChInsp =
   | { kind: 'event'; id: string; date: string }
@@ -86,6 +94,8 @@ export interface InspCtx {
   role: 'coach' | 'player';
   viewerPlayerId: string | null;
   zoneLabel: string;
+  /** The team's IANA zone (CAL-4: when replies close is written in it). */
+  timezone: string;
   now: ChNow;
   /** The team-zone hour the server read this data: "Checked 2:40 PM". */
   loadedHour: number;
@@ -208,17 +218,16 @@ export function attentionOf(ctx: Pick<InspCtx, 'now' | 'events' | 'overlaps' | '
 }
 
 /** The list's heading, which the week's toolbar button repeats so it names the list it goes to. */
-export const attentionHeading = (role: InspCtx['role'], overlaps: number) => (role === 'coach' ? 'Needs attention' : overlaps ? 'Needs your attention' : 'Needs your reply');
+export const attentionHeading = (role: InspCtx['role'], overlaps: number) => (role === 'coach' ? 'Needs attention' : overlaps ? 'Needs your attention' : 'To accept');
 
 /* Nothing selected: today, what needs attention, where the data comes from. */
 export function Summary({ ctx }: { ctx: InspCtx }) {
-  const { now, events, people, role } = ctx;
+  const { now, events, role } = ctx;
   const clock = useChClock();
   const today = events.filter((e) => e.date === now.date && e.type !== 'class' && e.type !== 'busy' && !e.cancelled).sort((a, b) => (a.start ?? -1) - (b.start ?? -1));
   const next = today.find((e) => !e.allDay && (e.start ?? 0) > now.hour);
   const mins = next ? Math.round(((next.start ?? 0) - now.hour) * 60) : 0;
   const until = mins < 60 ? `in ${mins} min` : `in ${Math.floor(mins / 60)} h ${mins % 60 ? `${mins % 60} min` : ''}`.trim();
-  const { pendingRows, weekOverlaps, heading } = attentionOf(ctx);
   const classOwners = new Set(events.filter((e) => e.type === 'class' && e.owner).map((e) => e.owner));
 
   return (
@@ -256,89 +265,7 @@ export function Summary({ ctx }: { ctx: InspCtx }) {
       )}
       </div>
 
-      <div className="ch-in__sec" data-ch-attention="">
-        <div className="ch-in__sechead">
-          <b>{heading}</b>
-          <span>Next 7 days</span>
-        </div>
-        {ctx.rsvpError && (
-          <InlineNotice code="CH-6204" title="Replies didn’t load." body="Pending replies aren’t counted until they do." onRetry={ctx.refresh} covered={ctx.covered} />
-        )}
-        {weekOverlaps.length + pendingRows.length === 0 && !ctx.rsvpError ? (
-          <p className="ch-in__quiet" data-ch-code="CH-6306">
-            {role === 'coach' ? 'No overlaps and no replies waiting.' : 'You’re all caught up.'}
-          </p>
-        ) : (
-          <div>
-            {role === 'coach' &&
-              weekOverlaps.map((o) => {
-                const e = find(events, o.eventId)!;
-                return (
-                  <button data-ctl="CTL-P006-118" key={o.id} type="button" className="ch-in__need" onClick={() => ctx.go({ kind: 'overlap', id: o.id })}>
-                    <span className="ch-in__ic">
-                      <Icon icon={TriangleAlert} size={14} />
-                    </span>
-                    <span style={{ minWidth: 0 }}>
-                      <b>{e.title}</b>
-                      <span>
-                        {first(people.get(o.who)?.name)} overlaps · {dowOf(e.date)} {fmtHour(o.from, false, clock)}–{fmtHour(o.to, true, clock)}
-                      </span>
-                    </span>
-                    <Icon icon={ChevronRight} size={14} />
-                  </button>
-                );
-              })}
-            {/* A player's own clash opens the event, where it says what to do (message the coach); it has no Overlap panel.
-                Its line is what it overlaps and the day, on one line in the 218px the panel gives it beside a view; with
-                the hours it wrapped inside them ("4:45–" / "5:00 PM · Wed"). The hours are in the event it opens. */}
-            {role === 'player' &&
-              weekOverlaps.map((o) => {
-                const e = find(events, o.eventId)!;
-                return (
-                  <button data-ctl="CTL-P006-119" key={o.id} type="button" className="ch-in__need" onClick={() => ctx.go({ kind: 'event', id: e.id, date: e.date })}>
-                    <span className="ch-in__ic">
-                      <Icon icon={TriangleAlert} size={14} />
-                    </span>
-                    <span style={{ minWidth: 0 }}>
-                      <b>{e.title}</b>
-                      <span>
-                        {playerOverlapWith(events, o)} · {dowOf(e.date)}
-                      </span>
-                    </span>
-                    <Icon icon={ChevronRight} size={14} />
-                  </button>
-                );
-              })}
-            {pendingRows.slice(0, 3).map(({ e, pending }) => (
-              <button data-ctl="CTL-P006-120" key={`${e.id}-p`} type="button" className="ch-in__need" onClick={() => ctx.go({ kind: 'event', id: e.id, date: e.date })}>
-                <span className="ch-in__ic is-ok">
-                  <Icon icon={MailQuestion} size={14} />
-                </span>
-                {/* Beside a clash the player's row says what it asks in words, as the coach's does ("1 reply pending"):
-                    the event and its time alone left the ask to the glyph. The event follows with its day and its start,
-                    on one line as the coach's is (the full range is in the event it opens). Under "Needs your reply"
-                    the heading has already said it, and the row stays the event. */}
-                <span style={{ minWidth: 0 }}>
-                  <b>{role === 'coach' ? `${plural(pending.length, 'reply', 'replies')} pending` : weekOverlaps.length ? 'Reply needed' : e.title}</b>
-                  <span>
-                    {role === 'coach'
-                      ? `${e.title} · ${pending.length <= 2 ? pending.map((p) => first(people.get(p)?.name)).join(', ') : `${dowOf(e.date)} ${dayNum(e.date)}`}`
-                      : weekOverlaps.length
-                        ? `${e.title} · ${dowOf(e.date)} ${dayNum(e.date)} · ${startLabel(e, true, clock)}`
-                        : `${dowOf(e.date)} ${dayNum(e.date)} · ${rangeLabel(e, clock)}`}
-                  </span>
-                </span>
-                <Icon icon={ChevronRight} size={14} />
-              </button>
-            ))}
-            {pendingRows.length > 3 && (
-              <p className="ch-in__quiet" style={{ paddingTop: 8 }}>
-                {pendingRows.length - 3} more {pendingRows.length - 3 === 1 ? 'event is' : 'events are'} waiting on replies this week.
-              </p>
-            )}
-          </div>
-        )}
-      </div>
+      <NeedsAttention ctx={ctx} />
 
       <div className="ch-in__sec">
         <div className="ch-in__sechead">
@@ -364,26 +291,147 @@ export function Summary({ ctx }: { ctx: InspCtx }) {
   );
 }
 
+/**
+ * What needs attention in the next 7 days (the Summary's list): a coach's overlaps and replies still pending, a player's
+ * own clashes and owed replies. The desk's Summary shows the first three replies; CAL-1's phone sheet shows them all.
+ */
+export function NeedsAttention({ ctx, limit = 3 }: { ctx: InspCtx; limit?: number }) {
+  const { events, people, role } = ctx;
+  const clock = useChClock();
+  const { pendingRows, weekOverlaps, heading } = attentionOf(ctx);
+  return (
+    <div className="ch-in__sec" data-ch-attention="">
+      <div className="ch-in__sechead">
+        <b>{heading}</b>
+        <span>Next 7 days</span>
+      </div>
+      {ctx.rsvpError && (
+        <InlineNotice code="CH-6204" title="Replies didn’t load." body="Pending replies aren’t counted until they do." onRetry={ctx.refresh} covered={ctx.covered} />
+      )}
+      {weekOverlaps.length + pendingRows.length === 0 && !ctx.rsvpError ? (
+        <p className="ch-in__quiet" data-ch-code="CH-6306">
+          {role === 'coach' ? 'No overlaps, and nothing waiting to be accepted.' : 'You’re all caught up.'}
+        </p>
+      ) : (
+        <div>
+          {role === 'coach' &&
+            weekOverlaps.map((o) => {
+              const e = find(events, o.eventId)!;
+              return (
+                <button data-ctl="CTL-P006-118" key={o.id} type="button" className="ch-in__need" onClick={() => ctx.go({ kind: 'overlap', id: o.id })}>
+                  <span className="ch-in__ic">
+                    <Icon icon={TriangleAlert} size={14} />
+                  </span>
+                  <span style={{ minWidth: 0 }}>
+                    <b>{e.title}</b>
+                    <span>
+                      {o.who === COACH_WHO ? 'Your blocked time' : first(people.get(o.who)?.name)} overlaps · {dowOf(e.date)} {fmtHour(o.from, false, clock)}–{fmtHour(o.to, true, clock)}
+                    </span>
+                  </span>
+                  <Icon icon={ChevronRight} size={14} />
+                </button>
+              );
+            })}
+          {/* A player's own clash opens the event, where it says what to do (message the coach); it has no Overlap panel.
+              Its line is what it overlaps and the day, on one line in the 218px the panel gives it beside a view; with
+              the hours it wrapped inside them ("4:45–" / "5:00 PM · Wed"). The hours are in the event it opens. */}
+          {role === 'player' &&
+            weekOverlaps.map((o) => {
+              const e = find(events, o.eventId)!;
+              return (
+                <button data-ctl="CTL-P006-119" key={o.id} type="button" className="ch-in__need" onClick={() => ctx.go({ kind: 'event', id: e.id, date: e.date })}>
+                  <span className="ch-in__ic">
+                    <Icon icon={TriangleAlert} size={14} />
+                  </span>
+                  <span style={{ minWidth: 0 }}>
+                    <b>{e.title}</b>
+                    <span>
+                      {playerOverlapWith(events, o)} · {dowOf(e.date)}
+                    </span>
+                  </span>
+                  <Icon icon={ChevronRight} size={14} />
+                </button>
+              );
+            })}
+          {pendingRows.slice(0, limit).map(({ e, pending }) => (
+            <button data-ctl="CTL-P006-120" key={`${e.id}-p`} type="button" className="ch-in__need" onClick={() => ctx.go({ kind: 'event', id: e.id, date: e.date })}>
+              <span className="ch-in__ic is-ok">
+                <Icon icon={MailQuestion} size={14} />
+              </span>
+              {/* Beside a clash the player's row says what it asks in words, as the coach's does ("1 reply pending"):
+                  the event and its time alone left the ask to the glyph. The event follows with its day and its start,
+                  on one line as the coach's is (the full range is in the event it opens). Under "Needs your reply"
+                  the heading has already said it, and the row stays the event. */}
+              <span style={{ minWidth: 0 }}>
+                <b>{role === 'coach' ? `${pending.length} not accepted` : weekOverlaps.length ? 'To accept' : e.title}</b>
+                <span>
+                  {role === 'coach'
+                    ? `${e.title} · ${pending.length <= 2 ? pending.map((p) => first(people.get(p)?.name)).join(', ') : `${dowOf(e.date)} ${dayNum(e.date)}`}`
+                    : weekOverlaps.length
+                      ? `${e.title} · ${dowOf(e.date)} ${dayNum(e.date)} · ${startLabel(e, true, clock)}`
+                      : `${dowOf(e.date)} ${dayNum(e.date)} · ${rangeLabel(e, clock)}`}
+                </span>
+              </span>
+              <Icon icon={ChevronRight} size={14} />
+            </button>
+          ))}
+          {pendingRows.length > limit && (
+            <p className="ch-in__quiet ch-in__more">
+              {pendingRows.length - limit} more {pendingRows.length - limit === 1 ? 'event is' : 'events are'} waiting to be accepted this week.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * CAL-1: the phone's one line under the title, from the same source as the Summary: "2 overlaps · 9 not accepted this
+ * week" for a coach, "2 events to accept" for a player (owner, 2026-12-03: accept, not RSVP). Null when nothing needs attention. A failed replies read
+ * never claims "caught up": it says the replies didn't load (CH-6205), beside any overlaps.
+ */
+export function attentionLine(ctx: Pick<InspCtx, 'now' | 'events' | 'overlaps' | 'role' | 'viewerPlayerId' | 'rsvpError'>): string | null {
+  const { pendingRows, weekOverlaps } = attentionOf(ctx);
+  const overlaps = weekOverlaps.length ? plural(weekOverlaps.length, 'overlap') : null;
+  if (ctx.rsvpError) return overlaps ? `${overlaps} · replies didn’t load` : 'Replies didn’t load';
+  if (ctx.role === 'coach') {
+    const replies = pendingRows.reduce((n, r) => n + r.pending.length, 0);
+    const parts = [overlaps, replies ? `${replies} not accepted` : null].filter(Boolean);
+    return parts.length ? `${parts.join(' · ')} this week` : null;
+  }
+  const owed = pendingRows.length ? `${plural(pendingRows.length, 'event')} to accept` : null;
+  const parts = [overlaps, owed].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+}
+
 function dayAfter(date: string, n: number) {
   const d = new Date(`${date}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * Owner, 2026-12-03: "RSVP for an event isn't important, just put accept or acknowledge." A player accepts; the coach
+ * reads accepted or not. An older Maybe or Can't make it (written before the change) is still shown to the coach,
+ * plainly, and counts as not accepted. The server's statuses are unchanged.
+ */
 const RSVP_LABEL: Record<ChRsvp, [string, BadgeTone]> = {
-  accepted: ['Going', 'accent'],
-  maybe: ['Maybe', 'warning'],
+  accepted: ['Accepted', 'accent'],
+  maybe: ['Maybe', 'neutral'],
   declined: ['Can’t make it', 'neutral'],
-  pending: ['No reply', 'neutral'],
+  pending: ['Not accepted', 'neutral'],
 };
 
 function Responses({ e }: { e: ChCalEvent }) {
   const c = rsvpCounts(e);
+  // Not accepted is who hasn't answered (the players Nudge reaches); an older Maybe or Can't make it is counted apart,
+  // plainly, and only when there is one, never as a going / maybe / can't breakdown.
+  const before = c.maybe + c.declined;
   const cells: Array<[string, number]> = [
-    ['Going', c.accepted],
-    ['Maybe', c.maybe],
-    ['Can’t', c.declined],
-    ['No reply', c.pending],
+    ['Accepted', c.accepted],
+    ['Not accepted', c.pending],
+    ...(before ? ([['Answered before', before]] as Array<[string, number]>) : []),
   ];
   return (
     <dl className="ch-in__resp">
@@ -397,77 +445,136 @@ function Responses({ e }: { e: ChCalEvent }) {
   );
 }
 
-function PlayerReply({ e, playerId, now, onDone }: { e: ChCalEvent; playerId: string; now: ChNow; onDone: () => void }) {
-  const current = e.rsvp[playerId] ?? 'pending';
-  const [value, setValue] = useState<ChRsvp>(current);
-  // The reply the server last confirmed. The toast's Retry runs an earlier render's action, so the way back after a
-  // refusal is read from here and never from that render's closure.
-  const confirmed = useRef<ChRsvp>(current);
-  // The choice shows at once (optimistic), goes back if the server refuses, and the page re-reads when it lands. All
-  // three live in the action, so the toast's Retry that lands also shows the choice and re-reads.
-  const reply = useAction(
-    'calendar.rsvp',
-    async (status: 'accepted' | 'tentative' | 'declined') => {
-      const chosen: ChRsvp = status === 'accepted' ? 'accepted' : status === 'tentative' ? 'maybe' : 'declined';
-      setValue(chosen);
-      let r: Awaited<ReturnType<typeof respondToEvent>>;
-      try {
-        r = await respondToEvent(e.id, status);
-      } catch (err) {
-        // A reply that never reached the server (a dropped connection) goes back too, never left showing as sent.
-        setValue(confirmed.current);
-        throw err;
-      }
-      // Lock reasons (deadline, started, cancelled) come back as codes; say which one.
-      const res = r.success ? r : { success: false, error: rsvpLockMessage(readRsvpLockCode(r), r.error).replace(' — ', '. ').replace(/^RSVPs/, 'Replies') };
-      if (normalise(res).success) {
-        confirmed.current = chosen;
-        onDone();
-      } else setValue(confirmed.current);
-      return res;
-    },
-    (status) => ({
-      done: status === 'accepted' ? `You’re going to ${e.title}` : status === 'tentative' ? `Marked maybe for ${e.title}` : `Coach knows you can’t make ${e.title}`,
-      failed: `Couldn’t send your reply for ${e.title}`,
-      hint: 'Replies lock at the deadline or once the event starts.',
-      code: 'CH-6010',
-    }),
-  );
-  const pick = (v: ChRsvp) => {
-    if (v === 'pending' || v === value) return;
-    void reply.run(v === 'accepted' ? 'accepted' : v === 'maybe' ? 'tentative' : 'declined');
-  };
-  // Locked when the server locks it (`replyLock`): at the start, a day after an all-day event's, or past the deadline.
-  const lock = replyLock(e, now);
-  const closed = lock === 'deadline';
-  if (e.cancelled) return null;
-  if (lock) {
-    return (
-      <div className="ch-in__sec">
-        <div className="ch-in__sechead">
-          <b>Your reply</b>
-          <span>{current === 'pending' ? 'No reply sent' : RSVP_LABEL[current][0]}</span>
-        </div>
-        <p className="ch-in__quiet">{closed ? 'Replies closed at the deadline the coach set.' : 'Replies close once an event starts.'}</p>
+/**
+ * CAL-7, kept light (owner, 2026-12-03): who hasn't accepted, with Nudge, then who has; an older Maybe or Can't make it
+ * (written before the change) is listed last, plainly, with its word on the row.
+ */
+const REPLY_GROUPS: Array<[(r: ChRsvp) => boolean, 'open' | 'accepted' | 'before', string]> = [
+  [(r) => r === 'pending', 'open', 'Not accepted'],
+  [(r) => r === 'accepted', 'accepted', 'Accepted'],
+  [(r) => r === 'maybe' || r === 'declined', 'before', 'Answered before'],
+];
+
+/**
+ * The invite list under Responses. An event that asks players to accept groups it as a coach acts on it (CAL-7, kept
+ * light by the owner's accept, 2026-12-03): Not accepted with Nudge at its head, then Accepted, each with a small heading
+ * and its count, names alphabetical inside each; an older Maybe or Can't make it is listed last, plainly, its word on
+ * its row. An invite list without replies stays one alphabetical list. A player who has left reads "Former member" and
+ * isn't nudged; a player on the roster still peeks (P003-C1).
+ */
+function InviteList({ e, ctx, coach }: { e: ChCalEvent; ctx: InspCtx; coach: boolean }) {
+  const name = (pid: string) => ctx.people.get(pid)?.name ?? FORMER_MEMBER;
+  // Alphabetical, with a player who has left after the team's names.
+  const sorted = [...e.people].sort((a, b) => Number(!ctx.people.has(a)) - Number(!ctx.people.has(b)) || (ctx.people.get(a)?.name ?? '').localeCompare(ctx.people.get(b)?.name ?? ''));
+  const row = (pid: string) => {
+    const [l, t] = RSVP_LABEL[e.rsvp[pid] ?? 'pending'];
+    const person = ctx.people.get(pid);
+    const who = name(pid);
+    const el = (
+      <div key={pid} className="ch-in__person">
+        <Avatar name={who} size={26} />
+        <span>
+          {who}
+          {person?.availability && person.availability !== 'available' && <span className="ch-in__out"> &middot; {AVAILABILITY_WORD[person.availability]}</span>}
+        </span>
+        {e.rsvpRequired && (e.rsvp[pid] === 'maybe' || e.rsvp[pid] === 'declined') && (
+          <Badge tone={t} dot>
+            {l}
+          </Badge>
+        )}
       </div>
     );
-  }
+    // P003-C1: for the coach, a player on the roster peeks (a hold on the phone, a rest of the pointer on desktop).
+    return coach && person ? (
+      <PlayerPeek key={pid} player={{ id: pid, name: who, sub: person.year }}>
+        {el}
+      </PlayerPeek>
+    ) : (
+      el
+    );
+  };
+  if (!e.rsvpRequired) return <div>{sorted.map(row)}</div>;
+  const nudge = coach ? nudgeLink(e, nudgeTargets(e, ctx.people), ctx.people) : null;
   return (
-    <div className="ch-in__sec">
-      <div className="ch-in__sechead">
-        <b>Your reply</b>
-        <span>{current === 'pending' ? (e.openReply && !e.people.includes(playerId) ? 'Open to the whole team' : 'Coach is waiting on you') : 'You can change it'}</span>
-      </div>
-      <Segmented<ChRsvp>
-        label="Your reply"
-        value={value}
-        onChange={pick}
-        options={[
-          { value: 'accepted', label: 'Going' },
-          { value: 'maybe', label: 'Maybe' },
-          { value: 'declined', label: 'Can’t make it' },
-        ]}
-      />
+    <div>
+      {REPLY_GROUPS.map(([is, key, label]) => {
+        const ids = sorted.filter((pid) => is(e.rsvp[pid] ?? 'pending'));
+        if (!ids.length) return null;
+        return (
+          <section key={key} className="ch-in__grp" aria-label={`${label}, ${ids.length}`}>
+            <div className="ch-in__grphead">
+              <h3 className="ch-num">
+                {label} · {ids.length}
+              </h3>
+              {key === 'open' && nudge && (
+                <Button data-ctl="CTL-P006-171" size="sm" variant="ghost" leftIcon={MessageSquare} href={nudge.href}>
+                  {nudge.label}
+                </Button>
+              )}
+            </div>
+            {ids.map(row)}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Why the server refused an accept, from its lock codes (lib/calendar/rsvp.ts), said as an accept rather than an RSVP. */
+const ACCEPT_LOCKED: Record<string, string> = {
+  rsvp_deadline_passed: 'It can’t be accepted now. The deadline has passed.',
+  event_started: 'It can’t be accepted now. It has already started.',
+  event_cancelled: 'This event has been cancelled.',
+  rsvp_locked: 'It can’t be accepted now.',
+};
+
+function PlayerReply({ e, playerId, now, onDone }: { e: ChCalEvent; playerId: string; now: ChNow; onDone: () => void }) {
+  const current = e.rsvp[playerId] ?? 'pending';
+  const [accepted, setAccepted] = useState(current === 'accepted');
+  // Owner, 2026-12-03: "RSVP for an event isn't important, just put accept or acknowledge." One action, Accept, which
+  // writes the server's own 'accepted'; once accepted it reads Accepted. No Going, Maybe or Can't make it, and no deadline
+  // line. The tap shows Accepted at once and goes back if the server refuses; the page re-reads when it lands. All of it
+  // lives in the action, so the toast's Retry that lands does the same.
+  const accept = useAction(
+    'calendar.rsvp',
+    async () => {
+      setAccepted(true);
+      let r: Awaited<ReturnType<typeof respondToEvent>>;
+      try {
+        r = await respondToEvent(e.id, 'accepted');
+      } catch (err) {
+        // An accept that never reached the server (a dropped connection) goes back too, never left showing as sent.
+        setAccepted(false);
+        throw err;
+      }
+      // Lock reasons (deadline, started, cancelled) come back as codes; say which one, in the accept's own words.
+      const res = r.success ? r : { success: false, error: ACCEPT_LOCKED[readRsvpLockCode(r) ?? ''] ?? r.error };
+      if (normalise(res).success) onDone();
+      else setAccepted(false);
+      return res;
+    },
+    () => ({ done: `Accepted · ${e.title}`, failed: `Couldn’t accept ${e.title}`, hint: 'It can’t be accepted once it has started.', code: 'CH-6010' }),
+  );
+  if (e.cancelled) return null;
+  // Locked when the server locks it (`replyLock`): at the start, a day after an all-day event's, or past a deadline.
+  const lock = replyLock(e, now);
+  const open = !accepted && e.openReply && !e.people.includes(playerId);
+  // Owed, the button is the whole section (a heading saying "Accept" over it would say it twice); once answered or closed
+  // it is one plain word.
+  return (
+    <div className="ch-in__sec ch-in__reply">
+      {accepted || lock ? (
+        <div className="ch-in__sechead">
+          <b>{accepted ? 'Accepted' : 'Not accepted'}</b>
+        </div>
+      ) : (
+        <>
+          {open && <p className="ch-in__quiet">Open to the whole team</p>}
+          <Button data-ctl="CTL-P006-178" variant="primary" leftIcon={Check} busy={accept.pending} onClick={() => void accept.run()}>
+            Accept
+          </Button>
+        </>
+      )}
     </div>
   );
 }
@@ -478,6 +585,10 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
   const e = find(ctx.events, id, date);
   const toast = useToast();
   const clock = useChClock();
+  // CAL-4: a reply still owed when the sheet opens is its first section; decided once, so the re-read after a tap
+  // never moves it out from under the player's finger. Answered, it sits under the facts.
+  const [replyFirst] = useState(() => !!e && ctx.role === 'player' && playerReplyNeeded(e, ctx.viewerPlayerId, ctx.now));
+  const deviceTz = useDeviceZone();
   if (!e) {
     return (
       <div className="ch-in">
@@ -493,6 +604,8 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
   if (e.trip) return <TripDetail ctx={ctx} e={e} trip={e.trip} />;
   const overlap = ctx.overlaps.find((o) => o.eventId === e.id);
   const coach = ctx.role === 'coach';
+  // CAL-11: the start on the device's clock when it is in another zone; a later day of a run reads its first day's.
+  const yours = yourTimeLine(e.span && e.date !== e.span.from ? { ...e, date: e.span.from } : e, ctx.timezone, deviceTz, clock);
   // P-5 4.9: a tracked round reads as its tournament's; it is cancelled, restored and deleted through Tournaments.
   const round = e.round ?? null;
   // A round whose ref didn't load is still a round: it never gets the plain event's Duplicate, Cancel or Delete.
@@ -501,6 +614,11 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
   const roundOpen = !!round && round.status === 'upcoming' && !round.tournamentCancelled;
   const desk = round ? `/golf/dashboard/tournaments/${round.tournamentId}` : null;
   const untracked = coach && !!ctx.tournamentsEnabled && !!ctx.onSetUp && e.type === 'tournament' && !round && !e.roundRefFailed && e.canEdit && !e.cancelled && !e.recurring;
+  // Owner, 2026-10-08: a player answers only an event that asks for replies; any other shows no reply control.
+  const reply =
+    !coach && e.rsvpRequired && ctx.viewerPlayerId && (e.people.includes(ctx.viewerPlayerId) || e.openReply) ? (
+      <PlayerReply e={e} playerId={ctx.viewerPlayerId} now={ctx.now} onDone={ctx.refresh} />
+    ) : null;
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/golf/dashboard/calendar?event=${e.id}&date=${e.date}`);
@@ -546,6 +664,8 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
         {rl.name}
       </h2>
       </div>
+      {/* CAL-4: the reply the player owes leads, above what changed and the facts. */}
+      {replyFirst && reply}
       {/* P-14: what changed, who and when, between the title and the facts. */}
       <ChangeNote e={e} coach={coach && e.canEdit} />
       <div className="ch-in__facts">
@@ -555,6 +675,13 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
           {/* A timed run over several days: when it starts on its first day and ends on its last, not this day's part of it. */}
           <span className="ch-num">{!e.allDay && e.span?.start != null && e.span.end != null ? `Starts ${fmtHour(e.span.start, true, clock)} · ends ${fmtHour(e.span.end, true, clock)}` : rangeLabel(e, clock)}</span>
           {!e.allDay && ` · ${ctx.zoneLabel}`}
+          {/* CAL-11: the device is in another zone: its reading of the start too. Nothing moved. */}
+          {yours && (
+            <>
+              <br />
+              <span className="ch-num ch-in__yours">{yours}</span>
+            </>
+          )}
         </Fact>
         {round ? (
           <>
@@ -598,7 +725,9 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
             </Button>
           }
         >
-          {first(ctx.people.get(overlap.who)?.name)} is busy {fmtHour(overlap.from, false, clock)}–{fmtHour(overlap.to, true, clock)}.
+          {overlap.who === COACH_WHO
+            ? `It overlaps your blocked time, ${fmtHour(overlap.from, false, clock)}–${fmtHour(overlap.to, true, clock)}.`
+            : `${first(ctx.people.get(overlap.who)?.name)} is busy ${fmtHour(overlap.from, false, clock)}–${fmtHour(overlap.to, true, clock)}.`}
         </Warn>
       )}
       {/* A player's own clash: told plainly, with the way to raise it. Moving or keeping the event is the coach's. */}
@@ -614,8 +743,7 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
           {playerOverlapLine(ctx.events, overlap, clock)}.
         </Warn>
       )}
-      {/* Owner, 2026-10-08: a player answers only an event that asks for replies; any other shows no reply control. */}
-      {!coach && e.rsvpRequired && ctx.viewerPlayerId && (e.people.includes(ctx.viewerPlayerId) || e.openReply) && <PlayerReply e={e} playerId={ctx.viewerPlayerId} now={ctx.now} onDone={ctx.refresh} />}
+      {!replyFirst && reply}
       {coach && e.people.length > 0 && (
         <div className="ch-in__sec">
           <div className="ch-in__sechead">
@@ -634,37 +762,7 @@ export function EventDetail({ ctx, id, date }: { ctx: InspCtx; id: string; date:
           ) : (
             <>
               {e.rsvpRequired && <Responses e={e} />}
-              <div>
-                {[...e.people]
-                  .sort((a, b) => (ctx.people.get(a)?.name ?? '').localeCompare(ctx.people.get(b)?.name ?? ''))
-                  .map((pid) => {
-                    const [l, t] = RSVP_LABEL[e.rsvp[pid] ?? 'pending'];
-                    const person = ctx.people.get(pid);
-                    const name = person?.name ?? FORMER_MEMBER;
-                    const row = (
-                      <div key={pid} className="ch-in__person">
-                        <Avatar name={name} size={26} />
-                        <span>
-                          {name}
-                          {person?.availability && person.availability !== 'available' && <span className="ch-in__out"> &middot; {AVAILABILITY_WORD[person.availability]}</span>}
-                        </span>
-                        {e.rsvpRequired && (
-                          <Badge tone={t} dot>
-                            {l}
-                          </Badge>
-                        )}
-                      </div>
-                    );
-                    // P003-C1: for the coach, a player on the roster peeks (a hold on the phone, a rest of the pointer on desktop).
-                    return coach && person ? (
-                      <PlayerPeek key={pid} player={{ id: pid, name, sub: person.year }}>
-                        {row}
-                      </PlayerPeek>
-                    ) : (
-                      row
-                    );
-                  })}
-              </div>
+              <InviteList e={e} ctx={ctx} coach={coach} />
             </>
           )}
         </div>
@@ -885,6 +983,15 @@ export function Attendance({ ctx, id, date }: { ctx: InspCtx; id: string; date: 
     }),
   );
 
+  // CAL-5: what this read and each save hold, for the Day page's on-deck card (it makes no read of its own).
+  const people = e?.people;
+  useEffect(() => {
+    if (!saved || !people) return;
+    const marked = people.filter((p) => saved[p]).length;
+    const here = people.filter((p) => saved[p] === 'present' || saved[p] === 'late').length;
+    reportTally(tallyKey(id, date), { invited: people.length, marked, here });
+  }, [saved, people, id, date]);
+
   if (!e) return null;
   const present = e.people.filter((p) => (marks[p] ?? saved?.[p]) === 'present' || (marks[p] ?? saved?.[p]) === 'late').length;
 
@@ -1014,11 +1121,13 @@ export function Overlap({ ctx, id }: { ctx: InspCtx; id: string }) {
       </div>
     );
   }
-  const who = first(ctx.people.get(o.who)?.name) || 'A player';
+  // The coach's own blocked time (audit F13): the panel speaks to the coach about their own day.
+  const mine = o.who === COACH_WHO;
+  const who = mine ? 'You' : first(ctx.people.get(o.who)?.name) || 'A player';
   const prop = sugg[pick];
   const from = Math.max(6, Math.floor(Math.min(e.start!, w.start!, prop?.[0] ?? 24)) - 1);
   const to = Math.min(22, Math.ceil(Math.max(e.end!, w.end!, prop?.[1] ?? 0)) + 1);
-  const withLabel = w.type === 'class' ? 'Class' : w.title;
+  const withLabel = w.type === 'class' ? 'Class' : mine ? 'Blocked' : w.title;
   return (
     <div className="ch-in">
       <Back data-ctl="CTL-P006-142" label="Today" onClick={() => ctx.go(null)} />
@@ -1034,12 +1143,16 @@ export function Overlap({ ctx, id }: { ctx: InspCtx; id: string }) {
         </div>
       </div>
       <p className="ch-in__note">
-        {who} {w.type === 'class' ? `has ${w.title} until ${fmtHour(w.end!, true, clock)}` : `is invited to ${w.title}, which runs until ${fmtHour(w.end!, true, clock)}`}.{' '}
-        {who} would miss {Math.round((o.to - o.from) * 60)} minutes.
+        {mine
+          ? `You blocked this time${w.title ? ` (${w.title})` : ''} until ${fmtHour(w.end!, true, clock)}. The event overlaps it by ${Math.round((o.to - o.from) * 60)} minutes.`
+          : <>
+              {who} {w.type === 'class' ? `has ${w.title} until ${fmtHour(w.end!, true, clock)}` : `is invited to ${w.title}, which runs until ${fmtHour(w.end!, true, clock)}`}.{' '}
+              {who} would miss {Math.round((o.to - o.from) * 60)} minutes.
+            </>}
       </p>
       <div className="ch-in__sec">
         <div className="ch-in__sechead">
-          <b>{who}’s day</b>
+          <b>{mine ? 'Your day' : `${who}’s day`}</b>
           <span>Current time and proposal</span>
         </div>
         <Lanes
@@ -1048,7 +1161,7 @@ export function Overlap({ ctx, id }: { ctx: InspCtx; id: string }) {
           prop={prop}
           rows={[
             { who: 'Current', blocks: [{ kind: 'is-ev', s: e.start!, e: e.end!, label: e.title }] },
-            { who: withLabel, blocks: [{ kind: w.type === 'class' ? 'is-busy' : 'is-ev', s: w.start!, e: w.end!, label: w.type === 'class' ? w.title : '' }, { kind: 'is-overlap', s: o.from, e: o.to, label: '' }] },
+            { who: withLabel, blocks: [{ kind: w.type === 'class' || mine ? 'is-busy' : 'is-ev', s: w.start!, e: w.end!, label: w.type === 'class' || mine ? w.title : '' }, { kind: 'is-overlap', s: o.from, e: o.to, label: '' }] },
           ]}
         />
       </div>
@@ -1077,7 +1190,7 @@ export function Overlap({ ctx, id }: { ctx: InspCtx; id: string }) {
           onClick={() => {
             haptic('select');
             chTrail('calendar overlap kept');
-            toast({ title: 'Kept as is', body: `${who} still overlaps. Nothing was changed or sent.` });
+            toast({ title: 'Kept as is', body: `${mine ? 'It still overlaps your blocked time' : `${who} still overlaps`}. Nothing was changed or sent.` });
             ctx.go(null);
           }}
         >

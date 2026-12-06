@@ -811,6 +811,15 @@ A test that renders with `loading: false` from the start cannot see either half.
   FairwayMessages calls it on the first pointerdown or focus inside the thread
   pane, or when the user picks that thread in the rail. A thread the user
   chose marks read as before. Test: `use-golf-messages.defer-mark-read.test.tsx`.
+- **CB-4 (owner pick, 2026-12-03).** Holding a conversation row on the phone
+  shows a preview of it above the row's menu, without marking it read. Business
+  rule: the preview never sends a read receipt, never moves `last_read_at` and
+  never changes this device's own unread mark; only opening the thread (a tap on
+  the preview, Open conversation) or Mark as read does. It reads only what the
+  device holds: the thread's cached page (`messagesCacheKey`) when it is as new
+  as the row, else the row's last message alone, never the network
+  (`src/clubhouse/screens/messages/inbox/ConvPreview.tsx`). Test:
+  `src/clubhouse/screens/messages/inbox/__tests__/conv-preview.test.tsx`.
 
 ## Known Risk Areas
 
@@ -915,22 +924,54 @@ The keyboard-only Message actions alternative becomes visible when focused;
 ordinary screen-reader labels stay hidden. Evidence and remaining reaction-menu
 keyboard review are in `docs/clubhouse/PREMIUM_AUDIT.md`.
 
-## Messages redesign (flag off, migration held)
+## Messages redesign (always on)
 
-<!-- schema-drift-absent: golf_messages_redesign_v1, golf_conversation_pins, golf_pin_conversation, golf_reorder_conversation_pins -->
-`golf_messages_redesign_v1` is the redesigned Clubhouse Messages. It is off in
-every environment. It sets `data-ch-ms-v2` on the Messages root, which scopes the
-new rules. With it off, Messages renders as main: no row typing listener, no row
-mute read, and typing clears at 3 seconds.
+<!-- schema-drift-absent: golf_messages_redesign_v1 -->
+The redesigned Clubhouse Messages is the only Messages. `MessagesScreen.tsx`
+always wraps the screen in `data-ch-ms-v2`, which scopes the redesign's rules,
+and `Messages.tsx` always runs the row mute read (`useRowMutes(…, true)`) and
+the pins hook (`useConversationPins(…, true, …)`). The flag
+`golf_messages_redesign_v1` is no longer read by the Messages code; there is no
+flag-off Messages to fall back to.
 
 Pins (`src/clubhouse/screens/messages/use-conversation-pins.ts`):
 
-- `20261031150000_golf_conversation_pins.sql` is written and not applied.
-  `supabase/migrations/HELD.md` is authoritative for it.
+- `20261031150000_golf_conversation_pins.sql` is in the production ledger
+  (verified 2026-11-15). `supabase/migrations/HELD.md` is authoritative for it.
 - It adds `golf_conversation_pins`, `golf_pin_conversation`,
   `golf_reorder_conversation_pins` and the private topic `golf-pins:<user>`.
-- The limit is 3 pins per team. Once applied, the server's list is the truth.
-- Until it is applied, pins stay on the device
-  (`src/clubhouse/screens/messages/pinned.ts`) and no error shows. The hook picks
-  up the server by itself after the migration is applied.
-- With the flag off, the hook sends no request.
+- The limit is 3 pins per team. The server's list is the truth.
+- The hook still probes for the table: where it is missing (`42P01`,
+  `PGRST205`, `PGRST202`) it stays quiet for five minutes and pins stay on the
+  device (`src/clubhouse/screens/messages/pinned.ts`), with no error shown.
+
+## Messages owner picks (MSG-1–3, 5–9, 3 Dec 2026)
+
+Owner picks from the Messages tab options (`P007` 70103, 70104, 70702, 71302, 71403, 71502, 71807, 71808, 72002;
+change note `docs/clubhouse/pages/P007-messages/changes/2026-12-03-owner-picks.md`). MSG-4 (reply from a
+notification) was not picked.
+
+- **Offline outbox (MSG-1, changes shell contract 10703 for message text only).** `src/lib/golf/message-outbox.ts`
+  keeps a text written offline in localStorage under `golf.outbox:v1:<user>:<conversation>`. `useGolfMessages`
+  draws it as a `waiting` row, and `drainMessageOutbox` sends the signed-in user's waiting entries oldest first,
+  each under the id it was written with. That id becomes `golf_messages.id`, and a second insert of it is the 23505
+  the action already reports as success (before any fan-out), so a message is never posted or pushed twice. The
+  drain runs when the hook mounts with a signal, on every `online` event, when the app comes back to the front,
+  before any new send, and on Send now. A send that fails on the wire stays waiting, a new send joins the queue
+  rather than overtake it, and the drain tries again after a backoff (`DRAIN_BACKOFF_MS`); only a refusal becomes
+  Not delivered. The drain runs only while Messages is open. `clearAllCachedResources` (every sign-out path) empties every outbox
+  on the device. If storage refuses the write, the message is Not delivered as before (CH-1903). Attachments, edits
+  and reactions are still refused offline.
+- **Send states (MSG-3, MSG-5).** "Sending…" appears after a second unconfirmed (`thread/SendState.tsx`). A failed
+  send reads "Not delivered" or "Couldn’t confirm it sent" under the bubble, with a red 44 px mark beside it that
+  opens Try again and Delete message (Check the thread first when unconfirmed). The receipt says "Sent", never
+  "Delivered". The held-notification line ("held until class ends") is not built: it depends on the class-hold
+  migration `20261025070200`, which is not applied.
+- **Badge and mute (MSG-6).** `countUnreadMessages` skips a conversation muted now (`isMutedParticipant`, the
+  fan-out's rule; `readViewerParticipants` also selects `notification_level, muted_until`). The row's unread dot is
+  hollow. A conversation only marked unread still does not feed the badge (device-local).
+- **Inbox (MSG-2, MSG-9, MSG-7).** A player's inbox leads with one card for the announcements still waiting on
+  their acknowledgement (`inbox/AckCard.tsx`). A busy group's preview starts "4 new". Each row has one composed
+  `aria-label`. Arrivals in an open thread queue as appended lines in its polite log.
+- **Desk keys (MSG-8).** Option-Down opens the next unread conversation in the rail's order, and Option-Up goes back
+  (`inbox/next-unread-key.ts`). In a text field, the composer included, the keys are never taken.

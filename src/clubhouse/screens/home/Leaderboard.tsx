@@ -7,6 +7,7 @@ import type { ChCoachHome, ChLatestRound, ChLeaderRow } from '../../data/home';
 import { isOut } from '../../data/availability';
 import { AVAILABILITY_WORD } from '../roster/format';
 import { Avatar } from '../../ui/Avatar';
+import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/States';
 import { changeTone, formatFixed, formatSigned, formatToPar } from '../../lib/format';
@@ -193,7 +194,11 @@ export function Leaderboard({ data, covered = false, rounds }: { data: ChCoachHo
             <span role="columnheader">{['Last 7 rounds', formRangeWords(data.rows.map((p) => p.trend))].filter(Boolean).join(' · ')}</span>
             <span role="columnheader" className="r">Avg</span>
             <span role="columnheader" className="r">To par</span>
-            <span role="columnheader" className="r">SG / rd</span>
+            <span role="columnheader" className="r">
+              SG / rd
+              {/* S10 (owner decision 2 Dec): the measured-rounds read failed, so the column's basis is unknown. */}
+              {data.sgBasisUnknown && <> <Badge>SG basis unknown</Badge></>}
+            </span>
           </div>
           {(() => {
             const places = leaderPlaces(data.rows, data.span !== 'all');

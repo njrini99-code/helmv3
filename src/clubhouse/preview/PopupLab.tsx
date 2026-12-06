@@ -6,6 +6,7 @@ import { Menu } from '../ui/Menu';
 import { Button } from '../ui/Button';
 import { FormSheet, ListSheet, PickerSheet, ActionSheet } from '../screens/settings/phone/sheets';
 import { RecFormSheet, RecPickSheet, RecActionSheet } from '../screens/recruiting/RecSheet';
+import { Input } from '../ui/Input';
 
 const KINDS = [
   'Modal', 'FormSheet', 'ListSheet', 'PickerSheet', 'ActionSheet',
@@ -25,7 +26,7 @@ export function PopupLab() {
       {Array.from({ length: stress ? 24 : 3 }, (_, i) => (
         <label className="ch-field" key={i}>
           <span>Field {i + 1}</span>
-          <input className="ch-input" aria-label={`Field ${i + 1}`}
+          <Input kind="text" className="ch-input" aria-label={`Field ${i + 1}`}
             defaultValue={stress ? LONG : 'Sample value'} />
         </label>
       ))}

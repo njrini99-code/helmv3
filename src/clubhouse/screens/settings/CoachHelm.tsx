@@ -330,7 +330,9 @@ function PowerCard({ initial, writes }: { initial: ChCoachHelmSettings; writes: 
   useWarnOnOpen(confirmOff);
   return (
     <Card id="set-power" title="CoachHelm" description="The AI coaching assistant on your dashboards." aside={<Icon icon={Sparkles} size={17} />}>
-      {team && (
+      {/* CH-8217: the team switch's check or read failed. It says so in its place, never disappears or reads as an assistant's. */}
+      {initial.teamFailed && <ReadFailed bare what="Team settings" code="CH-8217" onRetry={writes.refresh} />}
+      {team && !initial.teamFailed && (
         <Row
           label="For the whole team"
           help={team.isHeadCoach ? (team.enabled ? 'On for every coach on this team.' : 'Paused for everyone on this team.') : 'Only the head coach can change this.'}

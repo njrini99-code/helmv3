@@ -29,6 +29,10 @@ beforeAll(() => {
 
 describe('the hover card (OVL-10)', () => {
   it('fades out after Esc, inert on the way, then is gone', async () => {
+    // A desk with a mouse: the hover card answers only (hover: hover) and (pointer: fine).
+    vi.mocked(window.matchMedia).mockImplementation(
+      (query: string) => ({ matches: query === '(hover: hover) and (pointer: fine)', media: query, onchange: null, addListener: vi.fn(), removeListener: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn() }) as unknown as MediaQueryList,
+    );
     render(
       <LazyMotion features={domAnimation}>
         <PeekTarget label="Theo Marchetti" card={() => 'Senior'}>

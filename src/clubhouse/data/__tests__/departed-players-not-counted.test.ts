@@ -71,7 +71,7 @@ describe('departed players are not counted (DF-C-06)', () => {
     expect(rsvpCounts(roster.byEvent.get('e1')!)).toEqual({ going: 1, maybe: 0, no: 0, none: 1 });
   });
 
-  it('coach Home: "1 of 2 going", the unanswered named, and the card keeps its count', async () => {
+  it('coach Home: "1 of 2 accepted", the unaccepted named (HOME-12 label), and the card keeps its count', async () => {
     const names = new Map([['p1', 'Theo Lin'], ['p2', 'Ava Ross']]);
     const wk = await loadHomeWeek(await createClient(), { teamId: 't1', tz: TZ, now: NOW, names, members: Promise.resolve(new Set(names.keys())), viewer: 'coach' });
     const card = wk.next!;
@@ -79,7 +79,7 @@ describe('departed players are not counted (DF-C-06)', () => {
     expect(card.invitedCount).toBe(2);
     expect(card.inviteeIds).toEqual(['p1', 'p2']);
     expect(card.going).toBe(1);
-    expect(card.awaiting).toEqual([{ id: 'p2', name: 'Ava Ross' }]);
+    expect(card.awaiting).toEqual([{ id: 'p2', name: 'Ava Ross', label: 'Ava' }]);
   });
 
   it('Calendar (coach): the event invites the two on the roster, and is still an invite list', async () => {

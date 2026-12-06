@@ -3,21 +3,28 @@ import type { Transition } from 'motion/react';
 /**
  * Clubhouse motion: the whole vocabulary (MOTION-AND-VISUAL 3.2; production audit 2026-11-15, S3), mirrored from
  * styles/tokens.css. Three things move: the page, the overlay and the control under the finger. Content never moves on
- * its own, first paint is still, nothing overshoots, and the working dots are the one loop.
+ * its own, first paint is still and nothing overshoots. In the app the working dots are the one loop; the signed-out auth
+ * course and onboarding keep their own loops, held by the motion ratchet (config/clubhouse/motion-ratchet.json).
  *   Durations (CH_DUR in seconds for motion/react, CH_DUR_MS in ms for WAAPI and timers): press 110 (press down, a menu
  *   out), quick 180 (fades, a menu in, crossfades, Reduce Motion), base 260 (the pill, the thumb, a toast in, a list
- *   insert, a FLIP), release 280 (a press let go, a sheet out), marks 360 (chart marks gliding, first-view bars),
- *   reveal 520 (a push, a pop, a sheet in).
- *   Curves: the iOS curve (.32,.72,0,1) for everything that travels (CH_EASE_IOS), ease-out (.22,1,.36,1) for a press
- *   going down and things leaving (CH_EASE_OUT). The overshooting (.34,1.3,.64,1) is gone (MOT-08).
- *   One spring (CH_SPRING): critically damped, for a released gesture, seeded with the finger's speed.
+ *   insert, a FLIP), release 280 (a press let go, a sheet out, a digit rolling), marks 360 (chart marks gliding,
+ *   first-view bars, a goal ring filling, a drawn tick), reveal 520 (a push, a sheet in).
+ *   Two named beats sit off the scale (motion audit 2026-12-03, decisions 1 and 7): a tap-Back pop, 0.6 of the push
+ *   (CH_POP_BACK_MS, 312), and the command palette opening (CH_PALETTE_MS, 100).
+ *   Two curves: the iOS curve (.32,.72,0,1) for everything that travels (CH_EASE_IOS), ease-out (.22,1,.36,1) for a press
+ *   going down and things leaving (CH_EASE_OUT). The overshooting (.34,1.3,.64,1) is gone (MOT-08), and so is the
+ *   desktop crossfade's ease-in (motion audit 2026-12-03, F4).
+ *   Springs: five CH_SPRINGS kinds, all bounce 0; a released gesture finishes on `gesture` (CH_SPRING's physics), seeded
+ *   with the finger's speed. A WAAPI or CSS copy of a spring comes from chSpringCurve, which on an engine that does not
+ *   run `linear()` on the compositor settles on the iOS curve instead (chLinearAccelerated, B1).
  *   Loading (CH_BUSY): nothing for 150 ms, then a static skeleton held at least 300 ms (lib/use-busy.ts).
- * Banned: count-ups and staggers, and first-paint motion. A chart's figures changing (a new window) glide its marks to
- * their new places over the marks beat (useGlide, lib/motion-glide.ts); the digits beside them take the new figure at once.
+ * Banned: count-ups, routine staggers and first-paint motion. A chart's figures changing (a new window) glide its marks
+ * to their new places over the marks beat (useGlide, lib/motion-glide.ts). A named hero figure may roll its changed
+ * digits after mount (ui/DigitRoll.tsx, the release beat); every other figure takes the new value at once.
  */
 /** A press going down and things leaving (--ch-ease-out). */
 export const CH_EASE_OUT = [0.22, 1, 0.36, 1] as const;
-/** Retiring: CH_EASE_OUT under its old name. */
+/** Retiring: CH_EASE_OUT under its old name. Still imported by a handful of callers; new code names CH_EASE_OUT. */
 export const CH_EASE = CH_EASE_OUT;
 /** Retiring (3.2): the in-out curve. New code travels on CH_EASE_IOS or leaves on CH_EASE_OUT. */
 export const CH_EASE_IO = [0.65, 0, 0.35, 1] as const;
@@ -42,7 +49,18 @@ export const CH_DUR_MS = {
   reveal: 520,
 } as const;
 
-/** The one spring (3.2): mass 1, stiffness 157.9, damping 25.13, exactly critically damped (WWDC23's 0.5 s, bounce 0). */
+/**
+ * A tapped Back's pop (motion audit 2026-12-03, decision 7; Article IX, exits shorter than entrances): 0.6 of the push,
+ * on the iOS curve (--ch-dur-pop-back). A released back swipe keeps its own timing (what is left of 520 ms).
+ */
+export const CH_POP_BACK_MS = Math.round(CH_DUR_MS.reveal * 0.6);
+/**
+ * The command palette opening (motion audit 2026-12-03, decision 1): at most 100 ms, opacity and scale 0.98 to 1 only,
+ * no content motion; it closes over the press beat (--ch-dur-palette).
+ */
+export const CH_PALETTE_MS = 100;
+
+/** CH_SPRINGS.gesture's physics (3.2): mass 1, stiffness 157.9, damping 25.13, exactly critically damped (WWDC23's 0.5 s, bounce 0). */
 export const CH_SPRING = { mass: 1, stiffness: 157.9, damping: 25.13 } as const;
 /** How far past its stop a dragged surface follows the finger (UIKit's rubber band coefficient). */
 export const CH_RUBBER_BAND = 0.55;
@@ -98,9 +116,9 @@ export const CH_SPRINGS = {
    */
   settle: CH_SPRING_BASE,
   /**
-   * Retiring (3.12): the smooth spring under its old name, kept only for the toast's pill (ui/Toast.tsx, the overlays
-   * thread's), until it moves to settle. lift, launch and send are gone: a sent message is an insert (3.5), the base beat
-   * on the iOS curve (ui/ListPresence), and every held or popped surface settles.
+   * Retiring (3.12): the smooth spring under its old name. No caller is left (the toast moved to smooth); it stays
+   * until motion-physics.test.tsx stops listing it. lift, launch and send are gone: a sent message is an insert (3.5),
+   * the base beat on the iOS curve (ui/ListPresence), and every held or popped surface settles.
    */
   pop: CH_SPRING_BASE,
   reveal: { visualDuration: CH_DUR.reveal, bounce: 0 },
@@ -204,18 +222,82 @@ const SPRING_STEP_S = 1 / 240;
 const SPRING_MAX_S = 1.5;
 
 /**
- * The same spring as a timed curve, for what can't run a framer spring: a WAAPI exit, a CSS transition, the CSS
- * `linear()` token. `velocity` is in progress per second (a fling's pixels per second over the distance left). The
- * curve ends once it stays within `rest` of the mark, so an exit finishes as its part leaves sight rather than after
- * an invisible tail. `linear` samples it about once a frame. Thrown at its mark faster than the spring can stop in the
- * distance, a part passes it once and comes back, as a real one would. With `hold` (a drawer at its open edge, the nav
- * plate at its row) it passes by no more than `rest` instead, starting no faster than that allows; only the smooth
- * spring can promise it.
+ * The first WebKit that runs a `linear()` easing on the compositor (motion research 2026-12-03, section 2): CSS and WAAPI
+ * `linear()` stay on the main thread before it (WebKit bug 281429), at 60 fps on a 120 Hz phone and 30 in Low Power Mode,
+ * while `cubic-bezier()` on transform and opacity is accelerated.
  */
-export function chSpringCurve(
-  kind: ChSpringKind = 'smooth',
-  { velocity = 0, rest = 0.001, hold = false }: { velocity?: number; rest?: number; hold?: boolean } = {},
-): { ms: number; ease: (p: number) => number; linear: string } {
+export const CH_LINEAR_ACCELERATED_WEBKIT = [27, 3] as const;
+
+/**
+ * Whether this engine runs a `linear()` easing on the compositor, read from a user agent (the runtime one by default).
+ * Chromium and Gecko do; WebKit only from 27.3. It answers false only on a WebKit it can date below that, and true for
+ * anything it cannot read (no navigator, a test DOM, an unknown engine), so the sampled spring stays the default.
+ *   - Any iOS browser is WebKit, whatever it calls itself (CriOS, FxiOS, EdgiOS, the app's WKWebView). Safari carries
+ *     `Version/27.2`; the others carry only the OS, `CPU iPhone OS 27_2 like Mac OS X`, which is the WebKit they run.
+ *     iOS 26 and later may freeze that OS token at an older number: such a UA reads as older and gets the iOS curve,
+ *     the safe side, and the override below can still pick linear() on the device.
+ *   - On a Mac the OS token is frozen (10_15_7), so only Safari's `Version/` dates WebKit; a Mac web view without one
+ *     reads as accelerated.
+ */
+export function chLinearAccelerated(ua: string | undefined = typeof navigator === 'undefined' ? undefined : navigator.userAgent): boolean {
+  if (!ua) return true;
+  const atLeast = (major: number, minor: number) => {
+    const [M, m] = CH_LINEAR_ACCELERATED_WEBKIT;
+    return major > M || (major === M && minor >= m);
+  };
+  const version = /\bVersion\/(\d+)(?:\.(\d+))?/.exec(ua);
+  if (/\b(?:iPhone|iPad|iPod)\b|\bCPU (?:iPhone )?OS \d+_/.test(ua)) {
+    if (version) return atLeast(Number(version[1]), Number(version[2] ?? 0));
+    const os = /\bCPU (?:iPhone )?OS (\d+)_(\d+)/.exec(ua);
+    return os ? atLeast(Number(os[1]), Number(os[2])) : false;
+  }
+  if (/\b(?:Chrome|Chromium|CriOS|Edg|OPR|Firefox)\//.test(ua) || !/\bAppleWebKit\//.test(ua)) return true;
+  if (version && /\bSafari\//.test(ua)) return atLeast(Number(version[1]), Number(version[2] ?? 0));
+  return true;
+}
+
+/** Where a device keeps its settle override (`chSettleMode`): 'linear' or 'cubic'; anything else is automatic. */
+export const CH_SETTLE_KEY = 'ch-motion-settle';
+let settleParamRead = false;
+
+/**
+ * How a gesture's settle runs here (B1, motion audit 2026-12-03; a helper pending device proof, not doctrine): `linear`
+ * is the sampled spring, `cubic` the iOS curve at a velocity-matched length. Automatic is `linear` where the engine
+ * accelerates it (chLinearAccelerated) and `cubic` where it does not. For an A/B on a real iPhone, open any page with
+ * `?chSettle=linear` or `?chSettle=cubic` (stored in localStorage under CH_SETTLE_KEY until `?chSettle=auto`).
+ */
+export function chSettleMode(): 'linear' | 'cubic' {
+  let stored: string | null = null;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      if (!settleParamRead) {
+        settleParamRead = true;
+        const asked = new URLSearchParams(window.location?.search ?? '').get('chSettle');
+        if (asked === 'linear' || asked === 'cubic') window.localStorage.setItem(CH_SETTLE_KEY, asked);
+        else if (asked === 'auto') window.localStorage.removeItem(CH_SETTLE_KEY);
+      }
+      stored = window.localStorage.getItem(CH_SETTLE_KEY);
+    }
+  } catch {
+    // Storage blocked (a private window): automatic.
+  }
+  if (stored === 'linear' || stored === 'cubic') return stored;
+  return chLinearAccelerated() ? 'linear' : 'cubic';
+}
+
+/** For tests: read `?chSettle` again on the next chSettleMode call. */
+export function chResetSettleMode(): void {
+  settleParamRead = false;
+}
+
+/** The iOS curve's starting slope, y1 / x1 = 0.72 / 0.32: how many times the average speed it leaves at. */
+const IOS_CURVE_START_SLOPE = CH_EASE_IOS[1] / CH_EASE_IOS[0];
+/** The velocity-matched cubic settle's bounds, in ms (S1): never shorter than 200, never longer than the reveal beat. */
+const CUBIC_SETTLE_MIN_MS = 200;
+const CUBIC_SETTLE_MAX_MS = CH_DUR_MS.reveal;
+
+/** A spring's start speed (limited by `hold`) and how long it takes to stay within `rest` of its mark, in seconds. */
+function springRun(kind: ChSpringKind, velocity: number, rest: number, hold: boolean): { v0: number; end: number } {
   let v0 = Math.max(-60, Math.min(60, Number.isFinite(velocity) ? velocity : 0));
   // Critically damped, the spring passes its mark only when it starts toward it faster than ω, and then by
   // (a / ω) e^(-1 - ω / a) of the distance, where a = v0 - ω (the peak of its closed form).
@@ -233,18 +315,56 @@ export function chSpringCurve(
   }
   let end = SPRING_STEP_S;
   for (let t = SPRING_STEP_S; t <= SPRING_MAX_S; t += SPRING_STEP_S) if (Math.abs(1 - chSpringAt(kind, t, v0)) > rest) end = t + SPRING_STEP_S;
-  const ms = Math.round(end * 1000);
-  const ease = (p: number) => (p <= 0 ? 0 : p >= 1 ? 1 : chSpringAt(kind, p * end, v0));
-  const steps = Math.max(8, Math.round(ms / 16));
-  const points = Array.from({ length: steps + 1 }, (_, i) => (i === 0 ? 0 : i === steps ? 1 : +ease(i / steps).toFixed(4)));
-  // iOS before 17.2 throws on a linear() easing in animate(), so an older phone gets the house curve in its place.
-  const hasLinear = typeof CSS === 'undefined' || !CSS.supports || CSS.supports('transition-timing-function', 'linear(0, 1)');
-  return { ms, ease, linear: hasLinear ? `linear(${points.join(', ')})` : `cubic-bezier(${CH_EASE.join(', ')})` };
+  return { v0, end };
 }
 
-/** How long the shared smooth spring takes to settle, in ms (462): its physics, read from the curve so a caller timing a
- *  WAAPI copy of it never drifts from the spring. CSS has no spring durations (S3.1). */
-export const CH_SPRING_SETTLE_MS = chSpringCurve('smooth').ms;
+/**
+ * The cubic settle's length (S1): the iOS curve leaves at 2.25 times its average speed, so to leave at `velocity`
+ * (progress per second) it runs 2.25 / velocity seconds, between 200 ms and the kind's own settle (at most 520). Still,
+ * or thrown away from its mark, it takes the kind's own settle.
+ */
+export function chCubicSettleMs(velocity: number, springMs: number): number {
+  const most = Math.max(CUBIC_SETTLE_MIN_MS, Math.min(CUBIC_SETTLE_MAX_MS, springMs));
+  if (!Number.isFinite(velocity) || velocity <= 0) return most;
+  return Math.round(Math.max(CUBIC_SETTLE_MIN_MS, Math.min(most, (IOS_CURVE_START_SLOPE / velocity) * 1000)));
+}
+
+/**
+ * The same spring as a timed curve, for what can't run a framer spring: a WAAPI exit, a CSS transition, the CSS
+ * `linear()` token. `velocity` is in progress per second (a fling's pixels per second over the distance left). The
+ * curve ends once it stays within `rest` of the mark, so an exit finishes as its part leaves sight rather than after
+ * an invisible tail. `linear` is the CSS easing string to run it with; as `linear()` it samples the spring about once a
+ * frame. Thrown at its mark faster than the spring can stop in the distance, a part passes it once and comes back, as a
+ * real one would. With `hold` (a drawer at its open edge, the nav plate at its row) it passes by no more than `rest`
+ * instead, starting no faster than that allows; only the smooth spring can promise it.
+ *
+ * Where `linear()` is not on the compositor (chSettleMode 'cubic': WebKit before 27.3), the settle is the iOS curve
+ * instead, which the compositor does run, over chCubicSettleMs's length so it leaves at the finger's speed. `ease` then reads that
+ * curve, so a caller catching it mid-flight finds the part where it is. It never passes its mark, and a curve cannot
+ * match the spring's whole speed profile, only its start (S1's caveat). `settle` says which one this is.
+ */
+export function chSpringCurve(
+  kind: ChSpringKind = 'smooth',
+  { velocity = 0, rest = 0.001, hold = false }: { velocity?: number; rest?: number; hold?: boolean } = {},
+): { ms: number; ease: (p: number) => number; linear: string; settle: 'linear' | 'cubic' } {
+  const { v0, end } = springRun(kind, velocity, rest, hold);
+  const springMs = Math.round(end * 1000);
+  if (chSettleMode() === 'cubic') {
+    return { ms: chCubicSettleMs(v0, springMs), ease: chBezier(CH_EASE_IOS), linear: CH_EASE_IOS_CSS, settle: 'cubic' };
+  }
+  const ease = (p: number) => (p <= 0 ? 0 : p >= 1 ? 1 : chSpringAt(kind, p * end, v0));
+  // iOS before 17.2 throws on a linear() easing in animate(), so an engine without it (reached only through the
+  // 'linear' override) gets the house curve in its place, read by `ease` too.
+  const hasLinear = typeof CSS === 'undefined' || !CSS.supports || CSS.supports('transition-timing-function', 'linear(0, 1)');
+  if (!hasLinear) return { ms: springMs, ease: chBezier(CH_EASE_OUT), linear: `cubic-bezier(${CH_EASE_OUT.join(', ')})`, settle: 'cubic' };
+  const steps = Math.max(8, Math.round(springMs / 16));
+  const points = Array.from({ length: steps + 1 }, (_, i) => (i === 0 ? 0 : i === steps ? 1 : +ease(i / steps).toFixed(4)));
+  return { ms: springMs, ease, linear: `linear(${points.join(', ')})`, settle: 'linear' };
+}
+
+/** How long the shared smooth spring takes to settle, in ms (462): its physics, so a caller timing a copy of it never
+ *  drifts from the spring, whichever settle this engine runs. CSS has no spring durations (S3.1). */
+export const CH_SPRING_SETTLE_MS = Math.round(springRun('smooth', 0, 0.001, false).end * 1000);
 
 /** A panel's content swap inside a fixed frame (a Settings section): a base crossfade with a 6px settle. */
 // The presets below move by transform strings, not framer's x, y and scale: framer runs those on the main thread, and

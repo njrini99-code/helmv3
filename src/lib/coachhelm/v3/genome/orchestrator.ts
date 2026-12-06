@@ -252,7 +252,7 @@ export async function computeGenomeForPlayer(player_id: string): Promise<Compute
     .upsert(
       {
         player_id,
-        vector: vector as unknown as Json,
+        vector: vector as unknown as NonNullable<Json>,
         rounds_basis: roundIds.length,
         computed_at: new Date().toISOString(),
       },

@@ -89,6 +89,9 @@ export function BoardPartial({ missing, what, focus = true }: { missing: ChBoard
   if (missing.newest) parts.push('Which reads are older than a newer round could not be checked, so a read and the counts may be out of date.');
   if (focus && (missing.assigned || missing.declined)) parts.push('Which reads already have a focus could not be checked.');
   if (missing.drills) parts.push('This week’s drill text is missing.');
+  // S8: the reads' verdicts and answers have their own line, so a card drawn without them is never taken for one without them.
+  if (missing.verdicts) parts.push('Verdicts on focus areas didn’t load, so a card may be missing its verdict.');
+  if (missing.corrections) parts.push('Answers given to reads (Not this, Good read, Show later) didn’t load, so a card may show as unanswered.');
   if (parts.length === 0) return null;
   return <RefreshNotice code="CH-13208" title={`Part of this ${what} didn’t load`} body={`${parts.join(' ')} Try again in a moment.`} />;
 }

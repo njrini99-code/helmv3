@@ -33,6 +33,7 @@ import { isPlainClick } from './ForgotPassword';
 import { failureFor, failureForServer, type SignInFailure } from './sign-in-state';
 import { useGlide, type Glider } from './use-glide';
 import { useQueryParam } from './use-query-param';
+import { Input } from '../../ui/Input';
 
 const ERROR_ID = 'golf-signin-error';
 /** A done thing (an account made, a password reset) is positive; being signed out, or out of time, is only information. */
@@ -332,17 +333,12 @@ export function SignInForm({
             Email
           </label>
           <div className="ch-au-input" data-invalid={field === 'email' ? 'true' : undefined}>
-            <input
+            <Input
+              kind="email"
               ref={emailRef}
               id="golf-signin-email"
-              type="email"
-              inputMode="email"
+              // CH-15910: Enter in Email moves to Password (the email kind's "next"); Enter in Password signs in.
               autoComplete="username"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              // CH-15910: Enter in Email moves to Password; Enter in Password signs in.
-              enterKeyHint="next"
               required
               aria-required="true"
               aria-invalid={emailInvalid || undefined}
@@ -367,15 +363,11 @@ export function SignInForm({
           </label>
           {forgot('ch-au-forgot--field')}
           <div className="ch-au-input" data-invalid={field === 'password' ? 'true' : undefined}>
-            <input
+            <Input
+              kind="password"
               ref={passwordRef}
               id="golf-signin-password"
               type={showPassword ? 'text' : 'password'}
-              autoComplete="current-password"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="go"
               required
               aria-required="true"
               aria-invalid={passwordInvalid || undefined}

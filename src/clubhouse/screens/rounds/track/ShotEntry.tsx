@@ -26,6 +26,7 @@ import { Icon } from '../../../ui/Icon';
 import { Swap } from '../../../ui/Swap';
 import { APPROACH_GRID, BREAK_OPTIONS, cleanDistance, isDistanceText, PUTT_TAGS, quickPicks, RESULT_LABEL, resultWord, SLOPE_OPTIONS, shotTitle } from './labels';
 import { Sec, Seg } from './parts';
+import { Input } from '../../../ui/Input';
 
 export interface ShotEntryProps {
   currentHole: RoundHole;
@@ -374,11 +375,11 @@ export function ShotEntry(p: ShotEntryProps) {
             >
               <div className="ch-rt-dist">
                 {/* CH-11807: labelled by its section, aria-invalid with its message when it isn't a number. */}
-                <input
+                <Input
+                  kind={meters ? 'decimal' : 'numeric'}
                   id={DIST_ID}
                   ref={p.distanceInputRef}
                   type="text"
-                  inputMode={meters ? 'decimal' : 'numeric'}
                   autoComplete="off"
                   enterKeyHint="done"
                   placeholder="0"

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Ellipsis, Share, type LucideIcon } from 'lucide-react';
-import { CH_EASE_IOS, CH_EASE_IOS_CSS, CH_PUSH_MS } from '../lib/motion';
+import { CH_EASE_IOS, CH_EASE_IOS_CSS, CH_POP_BACK_MS, CH_PUSH_MS } from '../lib/motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
 import { poppedByUA } from '../lib/ua-pop';
 import { Icon } from '../ui/Icon';
@@ -196,7 +196,8 @@ export function underlayParts(): HTMLElement[] {
   const parts: HTMLElement[] = [];
   const walk = (el: Element) => {
     for (const child of Array.from(el.children)) {
-      if (!(child instanceof HTMLElement) || screens.includes(child) || child.matches('dialog, [popover]')) continue;
+      // The offline banner's anchor (OfflineBanner.tsx) is zero height: with no banner in it there is nothing to draw back.
+      if (!(child instanceof HTMLElement) || screens.includes(child) || child.matches('dialog, [popover], .ch-offline-anchor:empty')) continue;
       if (screens.some((s) => child.contains(s)) || getComputedStyle(child).display === 'contents') walk(child);
       else parts.push(child);
     }
@@ -239,13 +240,15 @@ function takeUnderlayTiming(): ChUnderlayTiming | undefined {
 }
 
 /**
- * Slides `parts` to drawn back (1) or rest (0) on the compositor, over the push's 520 ms on the iOS curve the pushed screen rides, from
- * wherever each one is now (mid slide included), so a pop that cuts a push short reverses from there. Returns the
- * running animations; at the end each part is placed for good and its animation let go. `hand` is a released swipe's
- * finish, which it rides instead.
+ * Slides `parts` to drawn back (1) or rest (0) on the compositor, on the iOS curve the pushed screen rides: drawn back over
+ * the push's 520 ms, back to rest over the pop's 312 ms (0.6 of the push, CH_POP_BACK_MS), from wherever each one is now
+ * (mid slide included), so a pop that cuts a push short reverses from there. Returns the running animations; at the end
+ * each part is placed for good and its animation let go. `hand` is a released swipe's finish, which it rides instead.
  */
 export function slideUnderlay(parts: HTMLElement[], to: 0 | 1, running: Animation[] = [], hand?: ChUnderlayTiming): Animation[] {
-  const timing: KeyframeAnimationOptions = hand ? { duration: hand.ms, easing: hand.easing, fill: 'forwards' } : { duration: CH_PUSH_MS, easing: CH_EASE_IOS_CSS, fill: 'forwards' };
+  const timing: KeyframeAnimationOptions = hand
+    ? { duration: hand.ms, easing: hand.easing, fill: 'forwards' }
+    : { duration: to ? CH_PUSH_MS : CH_POP_BACK_MS, easing: CH_EASE_IOS_CSS, fill: 'forwards' };
   const target = to ? `${(-CH_UNDERLAY_SHIFT * 100).toFixed(3)}vw 0` : '0px 0px';
   // Read every start before any new animation begins: one style pass, not one per part.
   const from = parts.map((el) => {
@@ -277,7 +280,7 @@ export function slideUnderlay(parts: HTMLElement[], to: 0 | 1, running: Animatio
 /**
  * The page beneath the phone's pushed screens (CH-1618, owner-approved 2026-10-08). As a screen slides in, the page it
  * covers (the shell's bars and the page itself) draws back 30% of the width and dims, over the screen's own 520 ms on
- * the iOS curve (S4.1); as the screen pops, the page comes back with it on the same timing (P1-2, 2026-10-08). The two edges
+ * the iOS curve (S4.1); as the screen pops, the page comes back with it on the pop's 312 ms (P1-2, 2026-10-08; decision 7). The two edges
  * move as one, so no gap opens between them. Both run on the compositor (the screen's transform through framer's
  * WAAPI, the page's translate here, the scrim's opacity), so a busy frame while the screen mounts or leaves doesn't
  * hold them back (motion audit 2026-10-12: a 50ms stall mid pop was a visible hitch when they ran frame by frame). A
@@ -285,8 +288,13 @@ export function slideUnderlay(parts: HTMLElement[], to: 0 | 1, running: Animatio
  * with its page, puts the page back at once. With reduced motion or Animations off the page holds still under a
  * screen that swaps in at once. Desktop never pushes a screen, so this stays at rest there.
  */
-/** The phone push and pop (S4.1): 520 ms on the iOS curve, for framer's tween (seconds). The screen, the page beneath and its dim share it. */
+/** The phone push (S4.1): 520 ms on the iOS curve, for framer's tween (seconds). The screen, the page beneath and its dim share it. */
 export const CH_PUSH_TWEEN = { duration: CH_PUSH_MS / 1000, ease: CH_EASE_IOS as unknown as [number, number, number, number] };
+/**
+ * A tapped pop (motion audit 2026-12-03, decision 7): 0.6 of the push, 312 ms, on the same curve. The screen leaving, the
+ * page coming back under it and its dim lifting share it, so their edges stay together.
+ */
+export const CH_POP_TWEEN = { duration: CH_POP_BACK_MS / 1000, ease: CH_EASE_IOS as unknown as [number, number, number, number] };
 
 export function PhoneUnderlay() {
   const { pushed } = usePhoneChromeState();
@@ -326,7 +334,7 @@ export function PhoneUnderlay() {
       aria-hidden="true"
       initial={{ opacity: 0 }}
       animate={{ opacity: on ? 1 : 0 }}
-      transition={on || !atOnce ? CH_PUSH_TWEEN : { duration: 0 }}
+      transition={on ? CH_PUSH_TWEEN : !atOnce ? CH_POP_TWEEN : { duration: 0 }}
       // The scrim's animation starts in the same frame as the screen's, so the page starts with them.
       onAnimationStart={() => {
         if (atOnce) return;

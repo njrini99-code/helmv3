@@ -85,6 +85,8 @@ export const CH_A11Y_PAGES = [
   ['calendar', '/clubhouse-preview/calendar?new=1'],
   ['calendar', '/clubhouse-preview/calendar?event=e9'],
   ['calendar', '/clubhouse-preview/calendar?state=partial'],
+  // P1-13: a full roster's classes under the desk week's events (Guilford's timetable).
+  ['calendar', '/clubhouse-preview/calendar?state=dense'],
   ['calendar', '/clubhouse-preview/calendar-player'],
   ['messages', '/clubhouse-preview/messages'],
   ['messages', '/clubhouse-preview/messages?state=empty'],
@@ -154,6 +156,7 @@ export const CH_A11Y_PAGES = [
   ['rounds', '/clubhouse-preview/round?state=nosg'],
   ['rounds', '/clubhouse-preview/setup'],
   ['rounds', '/clubhouse-preview/setup?state=failcourses'],
+  ['rounds', '/clubhouse-preview/setup?state=loading'],
   ['rounds', '/clubhouse-preview/track'],
   ['rounds', '/clubhouse-preview/track?state=putt'],
   ['rounds', '/clubhouse-preview/track?state=holed'],

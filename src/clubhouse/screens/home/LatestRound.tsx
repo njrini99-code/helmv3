@@ -5,6 +5,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { ChCoachHome, ChHoleScore } from '../../data/home';
 import { Avatar } from '../../ui/Avatar';
+import { Badge } from '../../ui/Badge';
 import { Button, IconButton } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { rebuiltHref } from '../../shell/nav';
@@ -19,6 +20,7 @@ import { changeTone, formatSigned, formatToPar } from '../../lib/format';
 import { NoData } from '../../ui/NoData';
 import { RefreshNotice } from '../../ui/RefreshNotice';
 import { GirViz, PuttsViz, SgViz } from './RoundViz';
+import { noCardNote, pageIndex, pageStep, roundSaid } from './latest-round-model';
 import { Abbr } from '../../ui/Abbr';
 
 function Nine({ label, holes }: { label: string; holes: ChHoleScore[] }) {
@@ -65,15 +67,37 @@ const statsHref = (id: string) => rebuiltHref(`/golf/dashboard/stats?player=${id
  * `lead`: what opens the pane above the round (the player's Up next on desktop, so the two columns balance).
  * `covered`: the page's notice (CH-1209) carries the one Try again, so a failed read keeps only its notice's title.
  */
-export function LatestRound({ data, mine = false, lead, covered = false }: { data: ChCoachHome['latestRounds']; mine?: boolean; lead?: ReactNode; covered?: boolean }) {
+export function LatestRound({
+  data,
+  mine = false,
+  lead,
+  covered = false,
+  nines = false,
+}: {
+  data: ChCoachHome['latestRounds'];
+  mine?: boolean;
+  lead?: ReactNode;
+  covered?: boolean;
+  /** Rounds are posted, none of them 18 holes (a player's nines, `ChPlayerHome.hasRounds`): never "No rounds posted" (CH-2317). */
+  nines?: boolean;
+}) {
   const [i, setI] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const reduced = useChReducedMotion();
   const { rounds } = data;
-  const r = rounds[i];
+  // A re-read can bring fewer rounds than the page held: the page and its counter stay in range.
+  const at = pageIndex(i, rounds.length);
+  const r = rounds[at];
+  // HOME-9: what the one live region says after a page (empty until then); the player's own card leaves their name out.
+  const [said, setSaid] = useState('');
+  const show = (to: number) => {
+    setI(to);
+    const next = rounds[to];
+    if (next) setSaid(roundSaid(next, to, rounds.length, !mine));
+  };
   const step = (d: 1 | -1) => {
     setDir(d);
-    setI((x) => (x + rounds.length + d) % rounds.length);
+    show(pageStep(at, d, rounds.length));
   };
   const swap = chSwap(dir, reduced);
 
@@ -84,13 +108,16 @@ export function LatestRound({ data, mine = false, lead, covered = false }: { dat
         <h2 id="ch-round-title">{mine ? 'Your latest round' : 'Latest round'}</h2>
         {rounds.length > 1 && (
           <div className="ch-h-pager ch-well-soft">
-            <span className="ch-num" aria-live="polite">
-              {i + 1} of {rounds.length}
+            <span className="ch-num">
+              {at + 1} of {rounds.length}
             </span>
             <IconButton data-ctl="CTL-P002-041" icon={ChevronLeft} label="Previous round" size="sm" feel="select" onClick={() => step(-1)} />
             <IconButton data-ctl="CTL-P002-042" icon={ChevronRight} label="Next round" size="sm" feel="select" onClick={() => step(1)} />
           </div>
         )}
+        <span className="ch-sr-only" aria-live="polite">
+          {said}
+        </span>
       </div>
 
       {data.error ? (
@@ -102,10 +129,10 @@ export function LatestRound({ data, mine = false, lead, covered = false }: { dat
         />
       ) : !r ? (
         <EmptyState
-          code="CH-2302"
+          code={nines ? 'CH-2317' : 'CH-2302'}
           shape="rows"
           shapeCount={2}
-          title="No rounds posted yet this season."
+          title={nines ? 'No 18-hole rounds posted yet this season.' : 'No rounds posted yet this season.'}
           body={mine ? 'Your newest 18-hole round appears here, hole by hole, as soon as you post it.' : 'The newest 18-hole round appears here as soon as a player posts it.'}
         />
       ) : (
@@ -149,7 +176,7 @@ export function LatestRound({ data, mine = false, lead, covered = false }: { dat
                 <div className="ch-h-card ch-h-card--none ch-well-soft" data-ch-code={data.holesError ? 'CH-2203' : 'CH-2303'}>
                   {data.holesError
                     ? 'Hole-by-hole scores didn’t load for this round. The total above is correct.'
-                    : 'Posted as a total. Hole-by-hole scores weren’t recorded for this round.'}
+                    : noCardNote(r, roundHref(r.id, mine ? 'player' : 'coach') ? 'Open recap' : null)}
                 </div>
               )}
 
@@ -169,6 +196,8 @@ export function LatestRound({ data, mine = false, lead, covered = false }: { dat
                     <em><Abbr k="SG" /></em>
                     <b className={changeTone(r.sg, false) || undefined}>{formatSigned(r.sg)}</b>
                     <SgViz sg={r.sg} />
+                    {/* S3 (owner decision 2 Dec): strokes gained left out, too few holes shot-tracked. */}
+                    {r.sgTracked && <Badge>Tracked {r.sgTracked.n} of {r.sgTracked.of}</Badge>}
                   </span>
                 </div>
                 {roundHref(r.id, mine ? 'player' : 'coach') ? (
@@ -205,12 +234,12 @@ export function LatestRound({ data, mine = false, lead, covered = false }: { dat
               <li key={x.id}>
                 <button data-ctl="CTL-P002-046"
                   type="button"
-                  className={'ch-h-rail__item' + (j === i ? ' is-on' : '')}
-                  aria-pressed={j === i}
+                  className={'ch-h-rail__item' + (j === at ? ' is-on' : '')}
+                  aria-pressed={j === at}
                   onClick={() => {
-                    if (j === i) return;
-                    setDir(j > i ? 1 : -1);
-                    setI(j);
+                    if (j === at) return;
+                    setDir(j > at ? 1 : -1);
+                    show(j);
                   }}
                 >
                   <Avatar name={x.playerName} id={x.playerId} size={26} />

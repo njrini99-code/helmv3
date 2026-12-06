@@ -23,6 +23,7 @@ import { Menu } from '../../../ui/Menu';
 import { useToast } from '../../../ui/Toast';
 import { Tooltip } from '../../../ui/Tooltip';
 import { useAskDraft } from './drafts';
+import { Textarea } from '../../../ui/Input';
 
 /** The text box grows with its text and stops here; past it the box scrolls (a taller one hides the answer it is about). */
 const MAX_HEIGHT = 168;
@@ -441,7 +442,8 @@ export function AskComposer({ seed, scopeOf, variant, phone, players, busy, fail
         <label className="ch-ask-cmp__label" htmlFor={`${listId}-ta`}>
           {first ? 'Ask CoachHelm' : 'Reply to CoachHelm'}
         </label>
-        <textarea
+        <Textarea
+          kind="message"
           id={`${listId}-ta`}
           ref={box}
           className="ch-ask-cmp__ta"
@@ -449,8 +451,6 @@ export function AskComposer({ seed, scopeOf, variant, phone, players, busy, fail
           value={value}
           disabled={!!paused}
           placeholder={placeholder}
-          enterKeyHint="send"
-          autoComplete="off"
           aria-describedby={blocked ? `${listId}-blocked` : undefined}
           aria-autocomplete="list"
           aria-controls={pickerOpen ? pickIds.list : undefined}
@@ -464,7 +464,8 @@ export function AskComposer({ seed, scopeOf, variant, phone, players, busy, fail
         />
         <div className="ch-ask-cmp__bar" data-ch-code="CH-13821">
           {plus}
-          {hero && !phone && (
+          {/* A player's Ask has no roster to mention (finding 8, audit 2026-12-02): no Players chip. */}
+          {hero && !phone && roster && (
             <button data-ctl="CTL-P013-019" type="button" className="ch-ask-cmp__chip" onClick={() => openPlayers(true)}>
               <Icon icon={AtSign} size={15} />
               Players
@@ -492,7 +493,7 @@ export function AskComposer({ seed, scopeOf, variant, phone, players, busy, fail
               <button data-ctl="CTL-P013-021"
                 type="button"
                 className="ch-ask-cmp__round is-quiet"
-                aria-label="Mention a player or stat"
+                aria-label={pickLabel}
                 data-ch-press=""
                 // The text box keeps the focus, so a phone keyboard that is up stays up.
                 onMouseDown={(e) => e.preventDefault()}

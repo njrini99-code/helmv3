@@ -1,8 +1,10 @@
 import 'server-only';
 import { formatWith } from '../lib/dates';
 import { createClient } from '@/lib/supabase/server';
-import { parsePlanBody, parseVersionBody, toPlayerPlan, withOwnLines, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
+import { parsePlanBody, parseVersionBody, toPlayerPlan, withOwnLines, type DrillRef, type PlanBodyV2, type PlanWhy } from '@/lib/coachhelm/v3/practice-plan/model';
+import { drillDrift, drillKey, layoutDrillRefs, rosterGaps, rosterOut, shortenedOverrun, versionDrills, versionEventEnd, type DrillCard, type DrillDrift, type DrillSnapshot, type Overrun } from '@/lib/coachhelm/v3/practice-plan/lifecycle';
 import { practiceTables, type PracticePlanRow, type PracticePlanVersionRow } from '@/lib/golf/practice-db';
+import { readPlayerLive } from '@/lib/golf/practice-player-read';
 import { isPracticeMissing } from '@/lib/golf/practice-errors';
 import { readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
 import { chLogServer } from '../lib/track-server';
@@ -14,10 +16,31 @@ import type { PrintDrill } from '../screens/practice/PrintStudio';
 
 /** What a coach's plan page draws around the sheet. */
 export interface CoachPlanExtras {
+  /** The sheet as players have it (the live version), for print (RULES R13); null when not published or it wouldn't read. */
+  livePlan: PlanSheetModel | null;
   status: ChPlanStatus;
+  /** The plan's team: the route checks it is the coach's active team (audit 1 Dec 2026, P1). */
+  teamId: string;
   body: PlanBodyV2;
+  /** What players have now (the live version), for Run; null when not published or it wouldn't read. */
+  liveBody: PlanBodyV2 | null;
   start: Date | null;
   zone: string;
+  /** The practice's event and its end now, for R15's Extend. */
+  eventId: string | null;
+  end: Date | null;
+  /** RULES R12: the drills the live version froze; null when not published, or a version written before the freeze. */
+  liveDrills: DrillSnapshot | null;
+  /** R12: frozen drills whose card in the bank now reads differently, or was archived. Empty when that read failed. */
+  drift: DrillDrift[];
+  /** R15: the practice was shortened under the published plan, which now runs past it. */
+  overrun: Overrun | null;
+  /** R15: how far the coach's draft runs past the practice now (0 when it fits): what Trim would take off. */
+  draftOver: number;
+  /** R18: active players the draft leaves out, or leaves in no group while it has Stations, with their names. */
+  roster: { out: Array<{ id: string; name: string }>; missing: number; ungrouped: number };
+  /** The team's active members, by name, for R18's Add. */
+  names: ReadonlyMap<string, string>;
 }
 /**
  * `gone` only when a read answered and there is no such plan (or it is not this viewer's); `failed` when a read itself
@@ -64,7 +87,8 @@ async function context(sb: Awaited<ReturnType<typeof createClient>>, eventId: st
   const names = new Map<string, string>();
   for (const p of profiles.data) if (active.has(p.id)) names.set(p.id, [p.first_name, p.last_name].filter(Boolean).join(' '));
   const cancelled = event.status === 'cancelled' || event.cancelled_at != null;
-  return { event, team, zone, cancelled, names, coaches: (coaches ?? []).map((c) => c.full_name).filter((n): n is string => !!n) };
+  // R18 counts every active member, named or not: a member whose profile didn't come back is still on the team.
+  return { event, team, zone, cancelled, names, active: [...active], coaches: (coaches ?? []).map((c) => c.full_name).filter((n): n is string => !!n) };
 }
 
 /**
@@ -73,10 +97,24 @@ async function context(sb: Awaited<ReturnType<typeof createClient>>, eventId: st
  */
 export const editedAfterPublish = (r: Pick<PracticePlanRow, 'status' | 'edited_after_publish'>): boolean => r.status === 'published' && r.edited_after_publish === true;
 
-const stateWord = (r: PracticePlanRow, zone: string, publishedAt: string | null): string => {
+/** The sheet's state line. RULES R19: a publish says who sent it, "Published by Coach Lin, Tue, Dec 1, 4:12 PM", when that reads. */
+export const stateWord = (r: Pick<PracticePlanRow, 'status'>, zone: string, publishedAt: string | null, publishedBy: string | null = null): string => {
   if (r.status !== 'published') return 'Draft · not published';
-  return publishedAt ? `Published ${formatWith(new Date(publishedAt), { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: zone })}` : 'Published';
+  const when = publishedAt ? formatWith(new Date(publishedAt), { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: zone }) : null;
+  if (publishedBy) return when ? `Published by ${publishedBy}, ${when}` : `Published by ${publishedBy}`;
+  return when ? `Published ${when}` : 'Published';
 };
+
+/** Who published a version, by name, from its `published_by`; null when it can't be read, and the line leaves the name off. */
+async function publisherName(sb: Awaited<ReturnType<typeof createClient>>, userId: string | null | undefined): Promise<string | null> {
+  if (!userId) return null;
+  const { data, error } = await sb.from('golf_coaches').select('full_name').eq('user_id', userId).limit(1).maybeSingle();
+  if (error) {
+    chLogServer('practice.plan', 'published by', error, 'practice_plans');
+    return null;
+  }
+  return data?.full_name?.trim() || null;
+}
 
 /**
  * The team's format, for the sheet (S-FMT). A missing table, or none set, is the standard sheet. A read that fails is
@@ -114,28 +152,62 @@ export async function loadCoachPlan(planId: string): Promise<PlanPageLoad> {
   const zone = ctx.zone;
   const [{ format, failed: formatFailed }, live] = await Promise.all([
     readFormat(sb, ctx.event.team_id),
-    row.status === 'published' && row.published_version != null ? practiceTables(sb).from('golf_practice_plan_versions').select('published_at').eq('plan_id', planId).eq('version', row.published_version).maybeSingle() : Promise.resolve({ data: null, error: null }),
+    row.status === 'published' && row.published_version != null ? practiceTables(sb).from('golf_practice_plan_versions').select('published_at, published_by, title, body').eq('plan_id', planId).eq('version', row.published_version).maybeSingle() : Promise.resolve({ data: null, error: null }),
   ]);
   // When the plan went out is decoration on a plan known to be published (the plan row says so). Unread, the sheet says "Published"
   // with no time, which is still true; it never falls back to "Draft".
   if (live.error) chLogServer('practice.plan', 'published at', live.error, 'practice_plans');
-  const publishedAt = live.error ? null : ((live.data as { published_at: string } | null)?.published_at ?? null);
-  const coach: CoachPlanExtras = { body, zone, start: new Date(ctx.event.start_time), status: { planId, title: row.title ?? 'Practice plan', version: row.version, status: row.status === 'published' ? 'published' : 'draft', edited: editedAfterPublish(row), seen } };
-  return { status: 'ready', coach, formatFailed, plan: toSheetModel({ body, why: (row.coach_why ?? {}) as Record<string, PlanWhy>, title: row.title ?? 'Practice plan', team: ctx.team?.name ?? '', start: new Date(ctx.event.start_time), end: ctx.event.end_time ? new Date(ctx.event.end_time) : null, zone, coaches: ctx.coaches, names: ctx.names, state: stateWord(row, zone, publishedAt), format }, 'coach') };
+  const liveRow = live.error ? null : (live.data as { published_at: string; published_by?: string | null; title?: string | null; body: unknown } | null);
+  const publishedAt = liveRow?.published_at ?? null;
+  const state = stateWord(row, zone, publishedAt, await publisherName(sb, liveRow?.published_by));
+  const liveBody = liveRow ? parseVersionBody(liveRow.body) : null;
+  const liveDrills = liveRow ? versionDrills(liveRow.body) : null;
+  const why = (row.coach_why ?? {}) as Record<string, PlanWhy>;
+  const start = new Date(ctx.event.start_time);
+  const end = ctx.event.end_time ? new Date(ctx.event.end_time) : null;
+  const draftTitle = row.title ?? 'Practice plan';
+  const sheet = (b: PlanBodyV2, title: string) => toSheetModel({ body: b, why, title, team: ctx.team?.name ?? '', start, end, zone, coaches: ctx.coaches, names: ctx.names, state, format }, 'coach');
+  // R12: a frozen drill the bank has changed since. A read that fails claims nothing (an empty list); it is logged where it failed.
+  const drift = liveDrills && Object.keys(liveDrills).length ? await liveDrillCards(sb, Object.keys(liveDrills)).then((live) => drillDrift(liveDrills, archivedAsGone(live)), () => []) : [];
+  const gaps = rosterGaps(body, ctx.active);
+  const out = rosterOut(gaps);
+  const draftEnd = start.getTime() + body.variants.main.blocks.reduce((n, b) => n + b.len, 0) * 60_000;
+  const coach: CoachPlanExtras = {
+    teamId: row.team_id,
+    body,
+    liveBody,
+    // The title frozen with the version, as the player's copy reads it (loadPlayerPlan): a title edited since publish is the draft's.
+    livePlan: liveBody ? sheet(liveBody, liveRow?.title || 'Practice plan') : null,
+    zone,
+    start,
+    end,
+    eventId: row.event_id,
+    liveDrills,
+    drift,
+    // R15 reads what players have: the live body against the practice's end now, and its end at publish.
+    overrun: liveBody ? shortenedOverrun(liveBody, start, end, liveRow ? versionEventEnd(liveRow.body) : null) : null,
+    draftOver: end ? Math.max(0, Math.ceil((draftEnd - end.getTime()) / 60_000)) : 0,
+    roster: { out: out.map((id) => ({ id, name: ctx.names.get(id) || 'A player' })), missing: gaps.missing.length, ungrouped: gaps.ungrouped.length },
+    names: ctx.names,
+    status: { planId, title: row.title ?? 'Practice plan', version: row.version, status: row.status === 'published' ? 'published' : 'draft', edited: editedAfterPublish(row), seen, publishedLine: row.status === 'published' ? state : null, schedule: row.publish_at ? { at: row.publish_at, zone } : null },
+  };
+  return { status: 'ready', coach, formatFailed, plan: sheet(body, draftTitle) };
 }
 
 /**
- * The live version a player may read, with their own Own work lines. RLS holds the version to the live one of their team, and `golf_practice_plans` answers coaches only,
- * so the title and event come from the version row. A draft id, or a plan taken down, gets nothing.
+ * The live version a player may read, with their own Own work lines. Players can't select `golf_practice_plan_versions` (20261201090100): `golf_practice_plan_player_view`
+ * returns the live version with the body cut to the caller's own group, stations, cells and pairings, so the database never hands a player another group's names.
+ * `golf_practice_plans` answers coaches only, so the title and event come from the version row. A draft id, or a plan taken down, gets nothing.
+ * Deployed before 20261201090000, the function is missing and `readPlayerLive` reads the live version directly, cut the same way.
  */
 async function liveVersionFor(sb: Awaited<ReturnType<typeof createClient>>, planId: string, playerId: string): Promise<{ status: 'ready'; row: PracticePlanVersionRow; body: PlanBodyV2; ctx: Exclude<NonNullable<Awaited<ReturnType<typeof context>>>, typeof FAILED> } | { status: 'gone' } | { status: 'unavailable' } | { status: 'failed' }> {
-  const { data, error } = await practiceTables(sb).from('golf_practice_plan_versions').select('plan_id, version, title, event_id, body, published_at').eq('plan_id', planId).eq('is_live', true).maybeSingle();
+  const { data, error } = await readPlayerLive(sb, { planId }, playerId);
   if (error) {
     if (isPracticeMissing(error.code)) return { status: 'unavailable' };
     chLogServer('practice.plan', 'live version', error, 'practice_plans');
     return { status: 'failed' };
   }
-  const row = data as PracticePlanVersionRow | null;
+  const row = (Array.isArray(data) ? (data[0] ?? null) : null) as PracticePlanVersionRow | null;
   const parsed = row ? parseVersionBody(row.body) : null;
   if (!row || !parsed) return { status: 'gone' };
   const ctx = await context(sb, row.event_id);
@@ -176,6 +248,7 @@ export async function loadPlayerPractice(planId: string, playerId: string, now: 
   const nextAt = nowAt >= 0 ? nowAt + 1 : mine.stops.findIndex((s) => s.start > now);
   const day = formatWith(start, { weekday: 'long', timeZone: zone });
   const end = ctx.event.end_time ? new Date(ctx.event.end_time) : null;
+  const frozen = versionDrills(row.body);
   return {
     status: 'ready',
     data: {
@@ -185,7 +258,14 @@ export async function loadPlayerPractice(planId: string, playerId: string, now: 
       when: [end ? `${clockOf(start)} to ${clockOf(end)}` : clockOf(start), body.place || ctx.event.location].filter(Boolean).join(' · '),
       focus: body.focus,
       group: group ? { name: group.name, me: (ctx.names.get(playerId) ?? '').split(' ')[0] || undefined, mates: group.players.filter((p) => p !== playerId).map((p) => (ctx.names.get(p) ?? '').split(' ')[0]!).filter(Boolean) } : null,
-      stops: mine.stops.map((s, i) => ({ startsAt: +s.start, endsAt: +s.end, time: clockOf(s.start), place: s.place, line: [s.title, s.note].filter(Boolean).join(' · '), now: i === nowAt, next: i === nextAt })),
+      stops: mine.stops.map((s, i) => {
+        const kind = stopKind(body, s.blockId);
+        // R12: the drill as it was published, from the version's own freeze, never the bank as it is today.
+        const card = frozen ? frozenDrillFor(body, s, frozen) : null;
+        return { startsAt: +s.start, endsAt: +s.end, time: clockOf(s.start), place: s.place, line: [s.title, s.note].filter(Boolean).join(' · '), now: i === nowAt, next: i === nextAt, kind, ...(card ? { drill: { name: card.name, goal: card.goal?.trim() || null } } : {}) };
+      }),
+      // The plan's notes are written for players (the builder's Note says "Players see this", R20).
+      notes: body.notes.trim() || null,
       documents: { label: 'Team Hub › Documents › Practice plans', href: '/golf/dashboard/team?tab=documents' },
       planHref: `/golf/dashboard/practice/plan/${planId}?view=sheet`,
     },
@@ -211,35 +291,106 @@ function drillsUnread(what: string, error: { code?: string; message: string }): 
  * is not this coach's to read). A read that FAILS throws `PlanDrillsUnreadError`: the caller decides what a print without its appendix
  * is, and the appendix is never a partial list that looks whole.
  */
-export async function loadPlanDrills(planId: string): Promise<PrintDrill[]> {
+export async function loadPlanDrills(planId: string, live: { body: PlanBodyV2; drills: DrillSnapshot | null } | null = null): Promise<PrintDrill[]> {
   const sb = await createClient();
-  const db = practiceTables(sb);
-  const { data, error } = await db.from('golf_practice_plans').select('body').eq('id', planId).maybeSingle();
-  if (error) drillsUnread('plan', error);
-  const body = data ? parsePlanBody((data as { body: unknown }).body) : null;
+  // RULES R12: a published plan prints the drills as it froze them. A version from before the freeze (no `drills` key), or a ref the
+  // freeze didn't hold, falls back to the drill as it is now. A draft is not frozen, so it reads the bank.
+  let body: PlanBodyV2 | null = live?.body ?? null;
+  if (!body) {
+    const { data, error } = await practiceTables(sb).from('golf_practice_plans').select('body').eq('id', planId).maybeSingle();
+    if (error) drillsUnread('plan', error);
+    body = data ? parsePlanBody((data as { body: unknown }).body) : null;
+  }
   if (!body) return [];
-  const refs = body.variants.main.blocks.flatMap((b) => (b.kind === 'team' ? [b.drill] : b.kind === 'stations' ? b.stations.map((s) => s.drill) : [])).filter((d): d is NonNullable<typeof d> => !!d);
+  const refs = layoutDrillRefs(body.variants.main);
+  const frozen = live?.drills ?? null;
+  const unfrozen = refs.filter((r) => !frozen?.[drillKey(r)]);
+  const read = unfrozen.length ? await liveDrillCards(sb, unfrozen.map(drillKey)) : new Map<string, DrillCard | null>();
+  return refs.flatMap((r) => {
+    const card = frozen?.[drillKey(r)] ?? read.get(drillKey(r)) ?? null;
+    return card ? [toPrintDrill(card)] : [];
+  });
+}
+
+/** A drill card as the print studio lays it out. */
+export function toPrintDrill(d: DrillCard): PrintDrill {
+  if (d.src === 'lib') return { name: d.name, line: [d.category?.replace('_', ' '), d.minutes ? `${d.minutes} min` : null].filter(Boolean).join(' · '), setup: d.setup ?? '', goal: '' };
+  const levels = [d.levels?.par ? `Par ${d.levels.par}` : null, d.levels?.birdie ? `Birdie ${d.levels.birdie}` : null, d.levels?.eagle ? `Eagle ${d.levels.eagle}` : null].filter(Boolean).join('  ') || null;
+  return { name: d.name, line: [d.area?.replace('_', ' '), d.minutes ? `${d.minutes} min` : null].filter(Boolean).join(' · '), setup: d.setup ?? '', goal: d.goal ?? '', area: d.area ?? null, diagram: (d.diagram ?? 'auto') as PrintDrill['diagram'], scoring: d.scoring ?? [], levels };
+}
+
+type TeamDrillCols = { id: string; name: string; area: string; minutes: number; setup: string; goal: string; diagram: string | null; scoring: DrillCard['scoring']; levels: DrillCard['levels']; archived_at?: string | null };
+type LibDrillCols = { id: string; title: string; category: string | null; duration_min: number | null; description: string | null };
+
+/**
+ * The drills behind "src:id" keys as they are in the bank now. A key that comes back null is archived or gone; every key asked for is
+ * in the map. A read that fails throws `PlanDrillsUnreadError` (logged), never a partial answer.
+ */
+async function liveDrillCards(sb: Awaited<ReturnType<typeof createClient>>, keys: readonly string[]): Promise<Map<string, DrillCard | null>> {
+  const refs = keys.map((k): DrillRef => ({ src: k.startsWith('lib:') ? 'lib' : 'team', id: k.slice(k.indexOf(':') + 1) }));
   const teamIds = [...new Set(refs.filter((r) => r.src === 'team').map((r) => r.id))];
   const libIds = [...new Set(refs.filter((r) => r.src === 'lib').map((r) => r.id))];
   const [team, lib] = await Promise.all([
     // chunk-audit-bounded: drills referenced by one practice plan
-    teamIds.length ? db.from('golf_team_drills').select('name, area, minutes, setup, goal, diagram, scoring, levels').in('id', teamIds) : Promise.resolve({ data: [], error: null }),
+    teamIds.length ? practiceTables(sb).from('golf_team_drills').select('id, name, area, minutes, setup, goal, diagram, scoring, levels, archived_at').in('id', teamIds) : Promise.resolve({ data: [], error: null }),
     // chunk-audit-bounded: drills referenced by one practice plan
-    libIds.length ? sb.from('golf_drills').select('title, category, duration_min, description').in('id', libIds) : Promise.resolve({ data: [], error: null }),
+    libIds.length ? sb.from('golf_drills').select('id, title, category, duration_min, description').in('id', libIds) : Promise.resolve({ data: [], error: null }),
   ]);
   if (team.error) drillsUnread('team drills', team.error);
   if (lib.error) drillsUnread('library drills', lib.error);
-  return [
-    ...(((team.data ?? []) as Array<{ name: string; area: string; minutes: number; setup: string; goal: string; diagram: PrintDrill['diagram']; scoring: PrintDrill['scoring'] | null; levels: { par?: string; birdie?: string; eagle?: string } | null }>).map((d) => ({
-      name: d.name,
-      line: `${d.area.replace('_', ' ')} · ${d.minutes} min`,
-      setup: d.setup,
-      goal: d.goal,
-      area: d.area,
-      diagram: d.diagram,
-      scoring: d.scoring ?? [],
-      levels: [d.levels?.par ? `Par ${d.levels.par}` : null, d.levels?.birdie ? `Birdie ${d.levels.birdie}` : null, d.levels?.eagle ? `Eagle ${d.levels.eagle}` : null].filter(Boolean).join('  ') || null,
-    }))),
-    ...(((lib.data ?? []) as Array<{ title: string; category: string | null; duration_min: number | null; description: string | null }>).map((d) => ({ name: d.title, line: [d.category?.replace('_', ' '), d.duration_min ? `${d.duration_min} min` : null].filter(Boolean).join(' · '), setup: d.description ?? '', goal: '' }))),
-  ];
+  const out = new Map<string, DrillCard | null>(keys.map((k) => [k, null]));
+  for (const d of (team.data ?? []) as TeamDrillCols[]) {
+    // An archived drill still prints from a plan that names it; it is "archived since publish" only to drift (R12).
+    out.set(`team:${d.id}`, { src: 'team', name: d.name, area: d.area, minutes: d.minutes, setup: d.setup, goal: d.goal, diagram: d.diagram ?? 'auto', scoring: d.scoring ?? [], levels: d.levels ?? null, ...(d.archived_at ? { archived: true } : {}) } as DrillCard);
+  }
+  for (const d of (lib.data ?? []) as LibDrillCols[]) out.set(`lib:${d.id}`, { src: 'lib', name: d.title, category: d.category, minutes: d.duration_min, setup: d.description ?? '' });
+  return out;
+}
+
+/**
+ * R12 for the builder: the published plan's frozen drills that the bank has changed since. Empty for a draft, a version written before
+ * the freeze, or when a read fails (logged): it never claims a change it couldn't see.
+ */
+export async function loadPlanDrift(planId: string): Promise<DrillDrift[]> {
+  try {
+    const sb = await createClient();
+    const db = practiceTables(sb);
+    const { data: plan, error } = await db.from('golf_practice_plans').select('status, published_version').eq('id', planId).maybeSingle();
+    // A failed read is logged and reads as no plan: drift only adds a "changed since publish" note, it never allows anything.
+    if (error) chLogServer('practice.plan', 'drift plan', error, 'practice_plans');
+    if (!plan) return [];
+    const row = plan as { status: string; published_version: number | null };
+    if (row.status !== 'published' || row.published_version == null) return [];
+    const { data: version, error: versionError } = await db.from('golf_practice_plan_versions').select('body').eq('plan_id', planId).eq('version', row.published_version).maybeSingle();
+    if (versionError) chLogServer('practice.plan', 'drift version', versionError, 'practice_plans');
+    const frozen = version ? versionDrills((version as { body: unknown }).body) : null;
+    if (!frozen || !Object.keys(frozen).length) return [];
+    return drillDrift(frozen, archivedAsGone(await liveDrillCards(sb, Object.keys(frozen))));
+  } catch {
+    return [];
+  }
+}
+
+/** For drift, an archived drill is gone from the bank. */
+function archivedAsGone(live: Map<string, DrillCard | null>): Map<string, DrillCard | null> {
+  return new Map([...live].map(([k, c]) => [k, c && (c as { archived?: boolean }).archived ? null : c]));
+}
+
+/** A stop's kind, for the player's page: their group's, the whole team's, or their own work. */
+function stopKind(body: PlanBodyV2, blockId: string): 'team' | 'group' | 'own' | 'course' | 'break' {
+  const b = body.variants.main.blocks.find((x) => x.id === blockId);
+  if (!b) return 'team';
+  return b.kind === 'stations' ? 'group' : b.kind;
+}
+
+/**
+ * The frozen drill behind one of a player's stops: the block's drill, or the drill of the station the rotation put them at. Two
+ * stations can share a place and note (two on the putting green, no notes), so the station is the one the stop names (Codex review,
+ * Dec 2026); place and note are only for a stop that names none.
+ */
+function frozenDrillFor(body: PlanBodyV2, stop: { blockId: string; place: string; note: string; stationId?: string }, frozen: DrillSnapshot): DrillCard | null {
+  const b = body.variants.main.blocks.find((x) => x.id === stop.blockId);
+  const station = b?.kind === 'stations' ? (stop.stationId != null ? b.stations.find((s) => s.id === stop.stationId) : b.stations.find((s) => s.place === stop.place && s.note === stop.note)) : undefined;
+  const ref = !b ? null : b.kind === 'team' ? b.drill : b.kind === 'stations' ? (station?.drill ?? null) : null;
+  return ref ? (frozen[drillKey(ref)] ?? null) : null;
 }

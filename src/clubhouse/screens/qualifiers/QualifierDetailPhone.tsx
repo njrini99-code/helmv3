@@ -1,6 +1,7 @@
 'use client';
 
 import { ChartColumn, Ellipsis, Flag, Lock, LockOpen, MessageSquare, Pencil, Users } from 'lucide-react';
+import { ENTRY_OUT_LABEL } from '@/lib/golf/qualifier-adjustments';
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { ChQDetailCore, ChQDetailSecondary } from '../../data/qualifiers';
 import { Button } from '../../ui/Button';
@@ -19,10 +20,11 @@ import { rebuiltHref } from '../../shell/nav';
 import { PhoneTop } from '../../shell/phone-chrome';
 import { boardCaption, dayLabel, plural, positionLabel, sampleNote, shortRange, viewerSelection, type ChQRound, type ChQRow, type ChQStatus } from './model';
 import { PrintHead } from './PrintHead';
-import { MixedRounds, Pos, qualifierPeek, StateBadge, StatusPill, ThruDots, ToParPlate, ViewerLineCard } from './parts';
+import { MixedRounds, Pos, qualifierPeek, StateBadge, StatusPill, ThruDots, ToParPlate, ViewerLineCard, viewerStandingShare } from './parts';
 import { PlayerPeek } from '../../ui/PlayerPeek';
 import type { LiveFeedView } from './live';
-import { useRankSlide } from './rank-slide';
+import { CrossWash, RankChip } from './RankChip';
+import { lineCrossing, useRankMovers, useRankSlide } from './rank-slide';
 import { RankSlot, useRankSlideArmed } from './RankSlot';
 import { Courses, LiveChip, Pairings, Selections, StaleStandings } from './QualifierSections';
 import { NinesSkeleton, Streamed } from './streamed';
@@ -32,6 +34,7 @@ import { LiveOnCourse } from './LiveOnCourse';
 import type { ChQOnCourse } from './on-course';
 import { RulesText } from './RulesText';
 import { ExportStandings } from './ExportStandings';
+import { useChangedWash } from '../tournaments/use-changed-wash';
 
 const LIST = '/golf/dashboard/qualifiers';
 
@@ -92,6 +95,8 @@ export function QualifierDetailPhone({
   // Each figure drawn (owner, 2026-10-07: no bare numbers; decorative, the figure says it): the rounds posted along the
   // rounds due, and the squad's seats, the ones won on score filled and the coach's picks open.
   const due = data.entrants * data.numRounds;
+  // L6 (motion audit 2026-12-03): a round submitted lands on "Rounds in" with the changed-wash.
+  const submittedWashed = useChangedWash(b?.submitted ?? null);
   const facts: Array<[string, string, ReactNode?]> = [
     [
       'Rounds in',
@@ -170,7 +175,15 @@ export function QualifierDetailPhone({
         {facts.map(([k, v, viz]) => (
           <div key={k}>
             <dt>{k}</dt>
-            <dd className="ch-num">{v}</dd>
+            <dd className="ch-num">
+              {k === 'Rounds in' ? (
+                <span className="ch-qf-wash" data-changed={submittedWashed || undefined}>
+                  {v}
+                </span>
+              ) : (
+                v
+              )}
+            </dd>
             <dd className="ch-qfm-facts__viz" aria-hidden="true">
               {viz}
             </dd>
@@ -304,6 +317,8 @@ function Board({
   const order = useMemo(() => (b?.rows ?? []).map((r) => r.playerId), [b]);
   // P009-B1: rows slide to new ranks only when a refresh changed them, and never under an open sheet.
   const slide = useRankSlide(order, sheetOpen);
+  // W7 (motion audit 2026-12-03): only the rows the re-read moved slide, once, and each says how far it went.
+  const moved = useRankMovers(order);
   // pa-mot-02: the rows' boundaries mount after the board lands, so a push into the qualifier starts no view transition.
   const armed = useRankSlideArmed();
 
@@ -344,7 +359,7 @@ function Board({
       <p className="ch-sr-only" aria-live="polite" data-ch-code="CH-09803">
         {announce}
       </p>
-      <ViewerLineCard board={b} viewerId={data.viewerPlayerId} numRounds={data.numRounds} selection={viewerSelection(data.selectionState, data.selections)} />
+      <ViewerLineCard board={b} viewerId={data.viewerPlayerId} numRounds={data.numRounds} selection={viewerSelection(data.selectionState, data.selections)} share={data.rulesError ? null : viewerStandingShare(data.id)} />
       {coach && b.mixed && <MixedRounds mixed={b.mixed} />}
       <div className="ch-qfm-lbhead" aria-hidden="true">
         <span>Pos</span>
@@ -358,12 +373,16 @@ function Board({
         {b.rows.map((r, i) => {
           const me = r.playerId === data.viewerPlayerId;
           const note = sampleNote(r, b, data.numRounds);
+          const by = moved.get(r.playerId) ?? 0;
+          // MO-5: a mover across a line says what it means; a player's phone says it on their own row only.
+          const crossing = by && (coach || me) ? lineCrossing({ index: i, by, topScore: b.topScore, squad: b.squad, state: r.state, confirmed: data.selectionState === 'selected' }) : null;
           const pace = `${r.played} of ${plural(data.numRounds, 'round')}${r.missed ? ', missed a round' : ''}`;
           // SWP-01 (W scan, 16 Nov): the row button is named by what it draws, in the order drawn (place, name, state,
           // to par, strokes), with the separators and the rest as hidden words, so the name starts with the visible words.
           const sep = <span className="ch-sr-only">, </span>;
           const body = (
             <>
+              {crossing && <CrossWash tone={crossing.tone} />}
               <Pos position={r.position} tied={r.tied} move={r.move} />
               {sep}
               <span className="ch-qfm-lb__n">
@@ -401,13 +420,14 @@ function Board({
           );
           const label = `${r.name}, ${positionLabel(r)}, ${formatToPar(r.toPar)}${r.total != null ? `, ${r.total} strokes` : ''}, ${r.played} of ${plural(data.numRounds, 'round')}${r.missed ? ', missed a round' : ''}`;
           const slideRow = (
-            <RankSlot id={r.playerId} slide={slide} armed={armed}>
+            <RankSlot id={r.playerId} slide={slide && moved.has(r.playerId)} armed={armed}>
               {canOpen(r) ? (
                 <button data-ctl="CTL-P009-024"
                   type="button"
                   data-print-visible=""
                   className={'ch-qfm-lb__row' + (me ? ' is-me' : '') + (r.position === 1 && r.played > 0 ? ' is-lead' : '')}
                   data-state={r.state ?? undefined}
+                  data-cross={crossing?.tone}
                   onClick={() => {
                     haptic('select');
                     chTrail('qualifiers open rounds sheet');
@@ -418,14 +438,15 @@ function Board({
                   <span className="ch-sr-only">. Show {me ? 'your' : 'their'} rounds</span>
                 </button>
               ) : (
-                <div className={'ch-qfm-lb__row is-static' + (me ? ' is-me' : '') + (r.position === 1 && r.played > 0 ? ' is-lead' : '')} data-state={r.state ?? undefined} role="group" aria-label={label}>
+                <div className={'ch-qfm-lb__row is-static' + (me ? ' is-me' : '') + (r.position === 1 && r.played > 0 ? ' is-lead' : '')} data-state={r.state ?? undefined} data-cross={crossing?.tone} role="group" aria-label={label}>
                   {body}
                 </div>
               )}
             </RankSlot>
           );
           return (
-            <li key={r.playerId}>
+            <li key={r.playerId} className="ch-qf-rankrow">
+              {by ? <RankChip by={by} crossing={crossing} /> : null}
               {i === b.topScore && b.topScore > 0 && <div className="ch-qf-line ch-qfm-line"><span>Top-score line · {b.topScore} qualify on score</span></div>}
               {i === b.squad && b.squad !== b.topScore && <div className="ch-qf-line ch-qf-line--muted ch-qfm-line"><span>Travel cut · top {b.squad}</span></div>}
               {/* P003-C1: a coach's hold peeks at the player; a tap still opens their rounds. Outside the transition,
@@ -446,6 +467,24 @@ function Board({
               </span>
               <span className="ch-qf-dash">—</span>
               <span className="ch-qfm-lb__thru ch-num">0/{data.numRounds}</span>
+            </div>
+          </li>
+        ))}
+        {/* Out of the field (Q10, Q11): below it, with their rounds and no place. */}
+        {(b.out ?? []).map((r) => (
+          <li key={r.playerId}>
+            <div className={'ch-qfm-lb__row is-static is-none' + (r.playerId === data.viewerPlayerId ? ' is-me' : '')}>
+              <Pos position={null} tied={false} move={null} />
+              <span className="ch-qfm-lb__n">
+                <b>
+                  <span className="ch-qfm-lb__nm">{r.name}</span>
+                </b>
+                <span className="ch-qfm-lb__sub">{r.out ? ENTRY_OUT_LABEL[r.out].label : ''}</span>
+              </span>
+              <span className="ch-qf-dash">—</span>
+              <span className="ch-qfm-lb__thru ch-num">
+                {r.played}/{data.numRounds}
+              </span>
             </div>
           </li>
         ))}

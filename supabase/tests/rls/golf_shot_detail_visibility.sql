@@ -511,9 +511,10 @@ SELECT is(
   'neither shot-detail RLS helper is executable by anon'
 );
 
--- An active teammate passes the golf_shots readability check (same team) but
--- not the coach/owner conjunct, so the shot is visible and its detail is not.
--- This is the persona that tells "shot readable" apart from "detail readable".
+-- An active teammate. Until held 20261202140000 (owner decision Q6, 2026-12-02:
+-- a teammate sees score and rank only) the shot row was readable and its detail
+-- was not; now neither is. The detail stays closed by the coach/owner conjunct
+-- whatever golf_shots allows.
 SET LOCAL role TO authenticated;
 SET LOCAL request.jwt.claims TO
   '{"sub": "00000000-0000-0000-0000-00000000d016", "role": "authenticated"}';
@@ -521,8 +522,8 @@ SET LOCAL request.jwt.claims TO
 SELECT is(
   (SELECT count(*)::int FROM public.golf_shots
    WHERE id = '00000000-0000-0000-0000-00000000d043'),
-  1,
-  'active teammate CAN read the shot row'
+  0,
+  'active teammate CANNOT read the shot row (Q6, held 20261202140000)'
 );
 
 SELECT is(

@@ -47,4 +47,15 @@ describe('Player Home: Teammates on the course (CH-16682)', () => {
     cleanup();
     expect(card({ ...mates, lanes: [] }).container.firstChild).toBeNull();
   });
+
+  it('CH-16604 a failed read keeps the teammates on screen and says it can’t refresh, in place of the dot', () => {
+    const { container } = card({ ...mates, error: true });
+    expect(container.querySelectorAll('.ch-lv-lane')).toHaveLength(4);
+    expect(container.querySelector('[data-ch-code="CH-16604"]')!.textContent).toBe('Can’t refresh right now');
+    expect(container.querySelector('.ch-lv-card__head .ch-lv-dot')).toBeNull();
+  });
+
+  it('a failed read with no teammate to keep draws nothing here: the own card says CH-2222 once for both', () => {
+    expect(card({ ...mates, lanes: [], error: true }).container.firstChild).toBeNull();
+  });
 });

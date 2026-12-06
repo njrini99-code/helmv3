@@ -25,6 +25,8 @@ required Static checks and Lint jobs.
 | --- | --- | --- | --- | --- |
 | CSS ratchet and lint | Raw hex, SVG `overflow: visible`, layout transitions, untokened shadows; counts may only fall | static | CI Static checks (required), and the presentation workflow | `npm run clubhouse:css` |
 | Module literals | Colour and size literals in Clubhouse TS and TSX: a `style`, an SVG paint attribute, a Tailwind arbitrary class (`helm/clubhouse-no-raw-value`); per-file counts in `config/clubhouse/tsx-raw-values.json` may only fall | static | CI Lint (required) | `npm run clubhouse:raw-values` (`-- --update` to lower) |
+| Field keyboards | A Clubhouse text field that names no keyboard: a raw `<input>`/`<textarea>` with no `inputMode` or semantic `type`, or no `enterKeyHint`; a numeric-named field (score, putts, yards, hole, par…) off the digit pad, raw or on `Input`/`Textarea`/the settings and auth wrappers (`helm/clubhouse-input-keyboard`); `jsx-a11y/autocomplete-valid` across the same field components. Fields go through `ui/Input` (`kind` required; `ui/keyboard.ts` maps each kind) | static | CI Lint (required), and the typecheck (a missing `kind` does not compile) | `npx eslint src/clubhouse`; rule test `node --test scripts/clubhouse/__tests__/input-keyboard-rule.test.mjs` |
+| Field behaviour and size | Rendered forms: every typed field declares its keyboard, return key and autocomplete; on a touch keyboard Return does what its key says ("next" moves, "done"/"go"/"send" submit once, a note keeps its newline), and on a desk Enter is the browser's (it submits) (`ui/__tests__/input-keyboard.test.tsx`, the `*-keyboards.test.tsx` files beside each form). Field text at least 16 px on a phone, tokens resolved, so iOS never zooms on focus (`styles/__tests__/field-font-size.test.ts`). jsdom and postcss: the keyboard iOS shows, zoom and covering are not proven (S/D) | static | CI unit tests | `npm run test:file -- src/clubhouse/ui/__tests__/input-keyboard.test.tsx src/clubhouse/styles/__tests__/field-font-size.test.ts` |
 | Token references | Every `var(--ch-*)` names a defined custom property; fallback-only hooks nothing sets are listed in `config/clubhouse/token-refs-baseline.json`, which may only shrink | static | CI Static checks, inside `clubhouse:check` | `npm run clubhouse:token-refs` |
 | UI check | Every live coach and player screen (25 fixtures, `e2e/clubhouse-ui-check/screens.ts`, held to `CH_REBUILT_ROUTES`): renders with no uncaught error, a full axe WCAG 2.2 A/AA pass against `e2e/clubhouse-ui-check/known-axe.json` (may only shrink), a full-page screenshot each | W iPhone 17 Pro, C 1440 | `clubhouse-quality.yml` job "Clubhouse UI check", every non-draft push; built to block, not yet required | `CH_QUALITY=1 npx playwright test -c playwright.clubhouse.config.ts --project ui-phone --project ui-desktop` |
 | Presentation gate | 36 fixture screens × light/dark: card escape, clipped and cramped text, nested surfaces, phone text, 44 pt targets, row inset, page edge, contrast | W 390, C 1440 | PRs (ready), nightly on `main` | `npm run clubhouse:quality` |
@@ -103,6 +105,13 @@ CH_VISUAL=1 CH_VISUAL_BASELINES=/absolute/reviewed/baselines npm run clubhouse:q
 CH_ENGINES=chromium,webkit CH_MOTION=no-preference,reduce \
   npm run clubhouse:a11y -- settings
 ```
+
+On the owner's laptop these Playwright runs do not start their own `next dev`
+(an 8-9 GB webpack server with every route kept in memory): dispatch
+`clubhouse-quality.yml` on the branch (`gh workflow run clubhouse-quality.yml
+--ref <branch>`, `-f full=true`), or run against a server you already started
+with `CH_BASE=http://127.0.0.1:<port>`. `HELM_LOCAL_BROWSER_SUITE=1` starts one
+anyway. CI is unaffected (`docs/operations/GATES.md`, "Dev servers").
 
 The dedicated Playwright suite runs Chromium and WebKit with normal and
 reduced motion. Smoke mode contains 20 popup/menu cases on a short phone

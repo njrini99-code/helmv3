@@ -44,7 +44,17 @@ function from(table: string) {
 }
 
 /** golf_player_profiles: SECURITY DEFINER, so a teammate's display columns come back whatever golf_players_select answers. */
+/**
+ * The player's plan read (20261201090000): players can't select golf_practice_plan_versions, so the live version comes through
+ * golf_practice_plan_player_view, which answers the live row of that plan or nothing. Its projection is covered by pgTAP
+ * (golf_practice_plan_player_view.sql); here it answers the stored body, so the sheet's own filtering is still tested.
+ */
+const playerViews: Array<Record<string, unknown>> = [];
 function rpc(fn: string, args: Record<string, string[]>) {
+  if (fn === 'golf_practice_plan_player_view') {
+    playerViews.push(args);
+    return Promise.resolve({ data: (tables.golf_practice_plan_versions ?? []).filter((r) => r.plan_id === (args as Record<string, unknown>).p_plan_id && r.is_live === true), error: null });
+  }
   rpcs.push({ fn, args });
   if (profilesMissing) return Promise.resolve({ data: null, error: { code: 'PGRST202', message: 'Could not find the function public.golf_player_profiles' } });
   if (profilesFail) return Promise.resolve({ data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } });
@@ -81,9 +91,39 @@ const versionBody = {
   drills: {},
 };
 
+/**
+ * What golf_practice_plan_player_view returns of `versionBody` to `me` (group B): produced by running
+ * golf_practice_plan_player_body on this body on the local stack. Group A is an empty stub in its place (B keeps its letter),
+ * the rotation is made explicit and cut to group B's cells, and the plan's players are `me` alone.
+ */
+const projectedForMe = {
+  ...versionBody,
+  players: ['me'],
+  groups: [
+    { id: '_1', name: '', players: [], savedGroupId: null },
+    { id: 'gB', name: 'B', players: ['me', 'mate'], savedGroupId: null },
+  ],
+  blocks: [
+    versionBody.blocks[0],
+    { ...versionBody.blocks[1], groupIds: ['gB'], grid: [['', 'gB'], ['gB', '']] },
+    { ...versionBody.blocks[2], lines: {} },
+  ],
+};
+/** The same body to a player in no group: every group a stub, no station of the rotation, no cell. */
+const projectedForLoner = {
+  ...versionBody,
+  players: ['loner'],
+  groups: [
+    { id: '_1', name: '', players: [], savedGroupId: null },
+    { id: '_2', name: '', players: [], savedGroupId: null },
+  ],
+  blocks: [versionBody.blocks[0], { ...versionBody.blocks[1], groupIds: [], stations: [], grid: [[], []] }, { ...versionBody.blocks[2], lines: {} }],
+};
+
 beforeEach(() => {
   reads.length = 0;
   rpcs.length = 0;
+  playerViews.length = 0;
   ownRowOnly = null;
   profilesMissing = false;
   profilesFail = false;
@@ -91,7 +131,8 @@ beforeEach(() => {
   Object.assign(tables, {
     // RLS: a player reads no row of the plans table.
     golf_practice_plans: [],
-    golf_practice_plan_versions: [{ plan_id: 'plan-1', version: 2, title: 'Thursday practice', event_id: 'ev-1', body: versionBody, published_at: '2026-11-04T12:00:00Z', is_live: true }],
+    // As the player view answers `me`: the body already cut to their group.
+    golf_practice_plan_versions: [{ plan_id: 'plan-1', version: 2, title: 'Thursday practice', event_id: 'ev-1', body: projectedForMe, published_at: '2026-11-04T12:00:00Z', is_live: true }],
     golf_practice_plan_lines: [{ plan_id: 'plan-1', version: 2, player_id: 'me', block_id: 'o', line: 'Wedges to 60' }],
     golf_events: [{ id: 'ev-1', start_time: '2026-11-05T19:00:00Z', end_time: '2026-11-05T21:00:00Z', team_id: 't-1', location: 'Lakeside' }],
     golf_teams: [{ id: 't-1', name: 'Demo Golf', timezone: 'America/New_York', organization_id: 'o-1' }],
@@ -122,7 +163,9 @@ describe('the player plan read', () => {
 
   it('asks only for the live version: a plan taken down is gone', async () => {
     await loadPlayerPlan('plan-1', 'me');
-    expect(reads.find((r) => r.table === 'golf_practice_plan_versions')?.filters.is_live).toBe(true);
+    // Never the versions table (a player can't select it): the player view, which answers only a live version.
+    expect(reads.some((r) => r.table === 'golf_practice_plan_versions')).toBe(false);
+    expect(playerViews).toEqual([{ p_plan_id: 'plan-1' }]);
     tables.golf_practice_plan_versions = [{ ...tables.golf_practice_plan_versions![0], is_live: false }];
     expect((await loadPlayerPlan('plan-1', 'me')).status).toBe('gone');
     expect((await loadPlayerPractice('plan-1', 'me')).status).toBe('gone');
@@ -152,7 +195,7 @@ describe('the player plan read', () => {
   });
 
   it('a player in no group still gets the plan, with no group’s part', async () => {
-    tables.golf_practice_plan_versions = [{ ...tables.golf_practice_plan_versions![0], body: { ...versionBody, players: [...versionBody.players, 'loner'] } }];
+    tables.golf_practice_plan_versions = [{ ...tables.golf_practice_plan_versions![0], body: projectedForLoner }];
     const load = await loadPlayerPlan('plan-1', 'loner');
     if (load.status !== 'ready') throw new Error('not ready');
     expect(load.plan.groups).toEqual([]);

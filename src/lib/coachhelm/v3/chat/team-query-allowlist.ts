@@ -10,6 +10,10 @@ import type { Database } from '@/lib/types/database';
  *   - `scope: 'player'` the table has `player_id`; every query is forced to the active roster's ids.
  * A table with neither is not allowlisted, however useful (`golf_drills` and `golf_courses` are reference data with their own reads).
  *
+ * `golf_player_stats_cache` and `golf_round_stats_cache` are NOT here (owner decision C1, 2026-12-02 audit): the caches are not team-scoped and
+ * carry no `is_test` guard, so a read through them disagreed with the screens (another team's rounds and test rounds were counted).
+ * Career and per-round figures come from the typed reads, which use the screens' own loaders.
+ *
  * Performance, schedule and practice tables only. Never added (the test in `__tests__/team-query-allowlist.test.ts` fails if they are):
  *   - `golf_players` and any contact, academic or personal column (email, phone, GPA, hometown, school): the roster is id, name, class year;
  *   - recruits and recruit notes and documents;
@@ -48,18 +52,6 @@ export const TEAM_QUERY_TABLES = {
     columns: ['id', 'round_date', 'round_type', 'status', 'holes_played', 'course_name', 'total_score', 'score_to_par', 'total_putts', 'total_gir', 'total_gir_possible', 'total_fairways_hit', 'total_fairways', 'total_penalties', 'front_nine', 'back_nine', 'strokes_gained_total', 'strokes_gained_tee', 'strokes_gained_approach', 'strokes_gained_around_green', 'strokes_gained_putting', 'qualifier_id', 'qualifier_round_number', 'tees_played', 'course_rating', 'course_slope', 'weather_conditions'],
     order: { column: 'round_date', ascending: false },
     forced: { is_test: false },
-  },
-  golf_round_stats_cache: {
-    label: 'round stat lines',
-    scope: 'player',
-    columns: ['round_id', 'total_score', 'score_to_par', 'front_nine', 'back_nine', 'total_putts', 'one_putts', 'three_putts', 'greens_hit', 'greens_total', 'fairways_hit', 'fairways_total', 'penalty_strokes', 'eagles', 'birdies', 'pars', 'bogeys', 'double_bogeys', 'triple_plus', 'scramble_attempts', 'scrambles_converted', 'sand_attempts', 'sand_saves', 'driving_distance_avg', 'strokes_gained_total', 'strokes_gained_tee', 'strokes_gained_approach', 'strokes_gained_around_green', 'strokes_gained_putting', 'updated_at'],
-    order: { column: 'updated_at', ascending: false },
-  },
-  golf_player_stats_cache: {
-    label: 'career statistics',
-    scope: 'player',
-    columns: ['rounds_played', 'rounds_this_season', 'scoring_average', 'scoring_average_vs_par', 'last_5_average', 'last_10_average', 'best_round', 'worst_round', 'par3_average', 'par4_average', 'par5_average', 'gir_percentage', 'driving_accuracy_percentage', 'driving_distance_average', 'putts_per_round', 'putts_per_gir', 'one_putt_percentage', 'three_putt_percentage', 'scrambling_percentage', 'sand_save_percentage', 'penalty_strokes_per_round', 'sg_total_per_round', 'sg_tee_per_round', 'sg_approach_per_round', 'sg_around_green_per_round', 'sg_putting_per_round', 'putt_make_pct_0_3ft', 'putt_make_pct_3_5ft', 'putt_make_pct_5_10ft', 'putt_make_pct_10_15ft', 'putt_make_pct_15_25ft', 'putt_make_pct_25_plus_ft', 'approach_proximity_average', 'trend_direction', 'improvement_trend', 'first_round_date', 'last_round_date', 'updated_at'],
-    order: { column: 'updated_at', ascending: false },
   },
   golf_player_standing: {
     label: 'standing against the Tour, team and level',

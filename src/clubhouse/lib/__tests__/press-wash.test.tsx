@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  * `[data-ch-pressed]` rule): in over press (110ms) on ease-out, out over release (280ms) on the iOS curve. A finger's
  * press waits 50ms in lib/press.ts (the CSS delay token is gone, 3.2), so a scroll that starts on a row never presses it;
  * a tap shorter than 50ms still flashes the wash for 110ms, as on iOS. A button scales instead and never washes.
+ * B5 (motion audit 2026-12-03): under a finger the wash itself shows in the first frame by the coarse `:active` rule
+ * (styles/controls.css), so the mark at 50ms goes on at once instead of fading in; letting go still fades over release.
  */
 
 import { PRESS_TAP_SHOW_MS, PRESS_TOUCH_DELAY_MS, PRESS_WASH_IN, PRESS_WASH_OUT, useChPress } from '../press';
@@ -67,7 +69,7 @@ const washes = () => (animate.mock.calls as unknown as Call[]).filter(([frames])
 const pressed = () => row().hasAttribute('data-ch-pressed');
 
 describe('the row wash (3.8)', () => {
-  it('a held finger presses the row at 50ms, not before, and the wash comes in over press on ease-out', () => {
+  it('a held finger marks the row at 50ms, not before, and the mark goes on at once (B5: the coarse :active wash already showed it)', () => {
     render(<Harness />);
     act(() => void row().dispatchEvent(pointer('pointerdown', 'touch')));
     act(() => vi.advanceTimersByTime(PRESS_TOUCH_DELAY_MS - 1));
@@ -75,13 +77,19 @@ describe('the row wash (3.8)', () => {
     expect(washes()).toHaveLength(0);
     act(() => vi.advanceTimersByTime(1));
     expect(pressed()).toBe(true);
-    expect(washes()).toHaveLength(1);
+    // No fade in from the resting colour, which would dim the first-frame wash and bring it back.
+    expect(washes()).toHaveLength(0);
+    // The CSS transition the mark set off is cancelled too, so the wash holds still.
+    expect(transition.cancel).toHaveBeenCalled();
+  });
+
+  it('a mouse press washes in over press on ease-out', () => {
+    render(<Harness />);
+    act(() => void row().dispatchEvent(pointer('pointerdown', 'mouse')));
     const [frames, opts] = washes()[0]!;
     expect(frames).toEqual([{ backgroundColor: REST }, { backgroundColor: WASH }]);
     expect(opts).toEqual(PRESS_WASH_IN);
     expect(opts).toEqual({ duration: 110, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-    // The CSS transition the mark set off is cancelled, so the wash is the only one running.
-    expect(transition.cancel).toHaveBeenCalled();
   });
 
   it('letting go fades the wash over release on the iOS curve, to the colour the sheet gives the row then', () => {
@@ -90,8 +98,8 @@ describe('the row wash (3.8)', () => {
     act(() => vi.advanceTimersByTime(300));
     act(() => void row().dispatchEvent(pointer('pointerup', 'touch')));
     expect(pressed()).toBe(false);
-    expect(washes()).toHaveLength(2);
-    const [frames, opts] = washes()[1]!;
+    expect(washes()).toHaveLength(1);
+    const [frames, opts] = washes()[0]!;
     // From the wash, with the end left open: the live colour under the fade, never one read before a toggle changed it.
     expect(frames).toEqual([{ backgroundColor: WASH, offset: 0 }]);
     expect(opts).toEqual(PRESS_WASH_OUT);
@@ -104,13 +112,13 @@ describe('the row wash (3.8)', () => {
     act(() => vi.advanceTimersByTime(20));
     act(() => void row().dispatchEvent(pointer('pointerup', 'touch')));
     expect(pressed()).toBe(true);
-    expect(washes()).toHaveLength(1);
+    expect(washes()).toHaveLength(0);
     act(() => vi.advanceTimersByTime(PRESS_TAP_SHOW_MS - 1));
     expect(pressed()).toBe(true);
     act(() => vi.advanceTimersByTime(1));
     expect(pressed()).toBe(false);
-    expect(washes()).toHaveLength(2);
-    expect(washes()[1]![1]).toEqual(PRESS_WASH_OUT);
+    expect(washes()).toHaveLength(1);
+    expect(washes()[0]![1]).toEqual(PRESS_WASH_OUT);
   });
 
   it('a scroll that starts on the row never presses it', () => {
@@ -142,7 +150,7 @@ describe('the row wash (3.8)', () => {
     expect(pressed()).toBe(true);
     act(() => void row().dispatchEvent(pointer('pointercancel', 'touch')));
     expect(pressed()).toBe(false);
-    expect(washes()[1]![1]).toEqual(PRESS_WASH_OUT);
+    expect(washes()[0]![1]).toEqual(PRESS_WASH_OUT);
   });
 
   it('a mouse presses at once', () => {

@@ -21,7 +21,8 @@ import { DeskNextBeyond } from './NextBeyond';
 import { TeamGame } from './TeamGame';
 import { TeamScoring, TeamScoringFailed } from './TeamScoring';
 import { Week } from './Week';
-import { useHomeDayRollover } from './use-day-rollover';
+import { Brief } from './Brief';
+import { HOME_STALE_AFTER_MS, useHomeDayRollover } from './use-day-rollover';
 import { ChangeMarksProvider } from '../../lib/use-change-marks';
 import { NoTeam } from '../../ui/NoTeam';
 import '../../styles/home.css';
@@ -43,8 +44,9 @@ export function CoachHome(props: { data: ChCoachHome; /** Preview and tests: a f
 
 function CoachHomeBody({ data, now, live }: { data: ChCoachHome; now?: string; live?: LiveSnapshot }) {
   const phone = useChPhone();
-  // A page left open past the team's midnight reads itself again, so "today" is today (desktop and phone).
-  useHomeDayRollover(data.clock, now !== undefined);
+  // A page left open past the team's midnight reads itself again, so "today" is today (desktop and phone); so does one back
+  // in view after ten minutes or more out of it (HOME-4).
+  useHomeDayRollover(data.clock, now !== undefined, { staleAfterMs: HOME_STALE_AFTER_MS });
   if (isFirstRun(data)) return <HomeFirstRun data={data} phone={phone} now={now} />;
   if (phone) return <HomePhone data={data} now={now} live={live} />;
   // Two or more failed reads are told once under the head, with one Try again; each part keeps its title (CH-1209).
@@ -116,7 +118,8 @@ function DeskHead({ data, title }: { data: ChCoachHome; title?: string }) {
       <span className="ch-h-head__date">{data.todayLabel}</span>
       <h1 className="ch-display">{title ?? data.greeting}</h1>
       {/* A count from the rounds, not AI output: no glyph (HOME-P-02). */}
-      {!title && data.subline && <p className="ch-h-head__sub">{data.subline}</p>}
+      {/* HOME-7: each player it names opens their peek. */}
+      {!title && data.subline && <Brief text={data.subline} parts={data.brief} data={data} className="ch-h-head__sub" />}
       <HomeActions teamChatId={data.teamChatId} />
     </header>
   );
@@ -169,7 +172,7 @@ function HomeFirstRun({ data, phone, now }: { data: ChCoachHome; phone: boolean;
   // Opens Roster's invite sheet, not only the page (Roster reads `?invite=1` once).
   const roster = rebuiltHref('/golf/dashboard/roster?invite=1');
   const events = data.week.days.some((d) => d.eventCount > 0);
-  const brief = events ? 'Add your players and this week fills in with who’s going.' : 'Set up your team and your first week shows here.';
+  const brief = events ? 'Add your players and this week fills in with who’s accepted.' : 'Set up your team and your first week shows here.';
   const setup = (
     <section className="ch-hm-setup" aria-labelledby="ch-hm-setup-t" data-ch-code="CH-2308">
       <h2 id="ch-hm-setup-t">Get your team set up</h2>

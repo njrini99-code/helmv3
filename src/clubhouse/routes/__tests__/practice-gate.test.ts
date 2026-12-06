@@ -46,8 +46,9 @@ describe('every Practice page asks first', () => {
       return name === 'page.tsx' ? [p] : [];
     });
 
-  it('finds the nine Practice pages', () => {
-    expect(pages(root)).toHaveLength(9);
+  it('finds the ten Practice pages', () => {
+    // The tenth is Insights and hours (`practice/insights`, 2026-12-01).
+    expect(pages(root)).toHaveLength(10);
   });
   it('each one awaits the gate before it reads or draws anything', () => {
     for (const file of pages(root)) {

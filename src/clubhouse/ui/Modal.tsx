@@ -3,9 +3,10 @@
 import type { LucideIcon } from 'lucide-react';
 import { X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
-import { useDialogLifetime } from '../lib/dialog-lifetime';
+import { useBackdropDismiss, useDialogLifetime } from '../lib/dialog-lifetime';
+import { CH_PALETTE_MS } from '../lib/motion';
 import { useSheetKeyboardFit } from './sheet-keyboard';
-import { useSheetDrag } from '../lib/sheet-drag';
+import { useSheetDrag, useSheetMedium } from '../lib/sheet-drag';
 import { useChPhone } from '../lib/use-phone';
 import { Icon } from './Icon';
 import { Tooltip } from './Tooltip';
@@ -38,9 +39,27 @@ export function Modal({
   fallbackFocus,
   role = 'dialog',
   pop,
+  busy = false,
+  mediumDetent = false,
+  panelClassName,
 }: {
-  /** `quick`: the ⌘K palette's beat, in from .96 over 180ms and out over 110ms (motion spec 15 Nov 3.4). An alert has it too. */
-  pop?: 'quick';
+  /**
+   * CB-2 (owner pick, 3 Dec 2026): on the phone the sheet has two detents and opens at medium, showing half the screen with
+   * the page above it lightly dimmed; dragging up or focusing a text field takes it to large (lib/sheet-drag.ts,
+   * useSheetMedium). Its footer stays at the foot of the screen at either. Only Calendar's event editor turns it on.
+   */
+  mediumDetent?: boolean;
+  /**
+   * Its action is running (a delete, a save): Escape, the dim, Close and a drag leave it where it is until the caller says
+   * otherwise, as Radix's AlertDialog does while its action is pending (audit 2026-12-03, D4).
+   */
+  busy?: boolean;
+  /** `quick`: in from .96 over 180ms and out over 110ms (motion spec 15 Nov 3.4), as an alert. `palette`: the ⌘K palette's
+   * own beat, in from .98 within 100ms with its dim (`--ch-dur-palette`, CH_PALETTE_MS) and out over 110ms on ease-out
+   * (motion audit 2026-12-03, decision 1); its panel alone moves, never its rows. */
+  pop?: 'quick' | 'palette';
+  /** An extra class on the panel, the element that moves (the palette's `ch-cmd-panel`, which the motion gate knows). */
+  panelClassName?: string;
   /** `alertdialog`: a question that interrupts (a delete), read out as an alert; pass `initialFocus` on its safe choice (S3.6). */
   role?: 'dialog' | 'alertdialog';
   /** The dialog's id, for a control's `aria-controls` (the dialog element is always mounted, open or not). */
@@ -83,9 +102,17 @@ export function Modal({
     focusSelector: initialFocus ?? '.ch-modal__titles h2',
     atRest,
     fallbackFocus,
-    pop: pop === 'quick' || role === 'alertdialog' ? 'quick' : 'dialog',
+    pop: pop === 'quick' || pop === 'palette' || role === 'alertdialog' ? 'quick' : 'dialog',
+    scrimInMs: pop === 'palette' ? CH_PALETTE_MS : undefined,
+    // A desk dialog grows out of the key that opened it (lib/dialog-origin.ts); the palette and an alert open from centre.
+    grow: !pop && role !== 'alertdialog',
   });
-  const drag = useSheetDrag(ref, onClose, { enabled: phone, reduced, variant });
+  const drag = useSheetDrag(ref, onClose, { enabled: phone && !busy, reduced, variant });
+  useSheetMedium(ref, { open, enabled: phone && mediumDetent, reduced });
+  const close = () => {
+    if (!busy) onClose();
+  };
+  const dim = useBackdropDismiss(ref, close);
 
   return (
     // The click is only the backdrop dismiss; the keyboard path is Esc, which <dialog> handles through onCancel.
@@ -100,18 +127,21 @@ export function Modal({
       data-ch-at-rest={atRest ? '' : undefined}
       data-ch-pop={pop}
       style={{ ['--ch-modal-w' as string]: `${width}px`, ...(detent ? { ['--ch-modal-detent' as string]: `${detent * 100}dvh` } : {}) }}
+      // Always opened with showModal (dialog-lifetime.ts), which already makes it modal; said outright too, for the readers that
+      // only trust the attribute (audit 2026-12-02, finding 7).
+      aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        close();
       }}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose();
-      }}
+      // Outside dismissal is decided where the press began (useBackdropDismiss).
+      onPointerDown={dim.onPointerDown}
+      onClick={dim.onClick}
     >
       {retainContent(open && (
-        <div className="ch-modal__panel">
+        <div className={'ch-modal__panel' + (panelClassName ? ` ${panelClassName}` : '')}>
           <div data-ctl="CTL-P000-023" className="ch-grab" aria-hidden="true" onPointerDown={drag.onPointerDown} />
           {/* A header, so the phone's chrome rules (no text selection under a drag) apply, but no second banner landmark. */}
           {bare ? (
@@ -133,14 +163,18 @@ export function Modal({
             </div>
             {action && <div className="ch-modal__action">{action}</div>}
             <Tooltip label="Close" shortcut={['Esc']}>
-              <button data-ctl="CTL-P000-025" type="button" className="ch-btn ch-btn--ghost ch-iconbtn ch-btn--sm ch-modal__close" aria-label="Close" onClick={onClose}>
+              <button data-ctl="CTL-P000-025" type="button" className="ch-btn ch-btn--ghost ch-iconbtn ch-btn--sm ch-modal__close" aria-label="Close" aria-disabled={busy || undefined} onClick={close}>
                 <Icon icon={X} size={17} />
               </button>
             </Tooltip>
           </header>
           )}
           {children && <div className="ch-modal__body">{children}</div>}
-          {footer && <footer className="ch-modal__foot">{footer}</footer>}
+          {footer && (
+            <footer className="ch-modal__foot" data-ch-sheet-pin={mediumDetent ? '' : undefined}>
+              {footer}
+            </footer>
+          )}
         </div>
       ))}
     </dialog>

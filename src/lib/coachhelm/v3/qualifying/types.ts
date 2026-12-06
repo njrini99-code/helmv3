@@ -59,6 +59,12 @@ export interface SelectionCandidate {
   /** Level (to par and strokes) with the last place on score and the player after it (Q-114): the coach chooses who of
    *  these takes the places left at the cut; a chosen one has is_top_score_slot. */
   tied_at_cut?: boolean;
+  /** Out of the field (Q10, Q11): withdrew, disqualified, or left the team. Never ranked, never a place or a pick. */
+  out?: 'withdrawn' | 'disqualified' | 'left';
+  /** Still on the team, no longer on the active roster: in the field, named by the staff read (Q11). */
+  inactive?: boolean;
+  /** Strokes by qualifier round (index 0 for round 1) from the rounds that count, corrections included. Set by the loader. */
+  rounds_by_slot?: Array<number | null>;
 }
 
 /** A tie at the last place on score (Q-114): `places` to give among the level players, `chosen` given so far. */
@@ -88,4 +94,8 @@ export interface QualifyingWorkspace {
   coach_picks_complete: boolean;
   /** Null when the cut falls cleanly; otherwise confirm waits until chosen === places (Q-114). */
   tie_at_cut?: TieAtCut | null;
+  /** golf_qualifiers.num_rounds. Always set by the loader; optional only for hand-built fixtures. */
+  num_rounds?: number;
+  /** Q4/Q7: rounds the field still owes (best N when it counts; none for a player out of the field). Confirm warns on it. */
+  rounds_owed?: number;
 }

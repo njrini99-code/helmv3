@@ -173,3 +173,45 @@ describe('F-0006 · nothing left this week', () => {
     expect(wk.after).toBeNull();
   });
 });
+
+describe('CH-2223 · nothing left this week, and what comes after it didn’t load', () => {
+  const boom = { error: { message: 'boom' } };
+
+  it('the trips read failing leaves what is next unknown (afterError), never "nothing ahead"', async () => {
+    tables.current = { golf_events: { data: [] }, golf_event_attendance: { data: [] }, golf_travel_itineraries: boom };
+    const wk = await load();
+    expect(wk.week.error).toBe(false);
+    expect(wk.next).toBeNull();
+    expect(wk.after).toBeNull();
+    expect(wk.afterError).toBe(true);
+    expect(logServer).toHaveBeenCalledWith('home', 'trips', boom.error);
+  });
+
+  it('the read past the widest window failing is the same, for a player too', async () => {
+    tables.current = { golf_events: (f) => (f.some(([k]) => k === 'limit') ? boom : { data: [] }), golf_event_attendance: { data: [] } };
+    expect((await load()).afterError).toBe(true);
+    expect(logServer).toHaveBeenCalledWith('home', 'after', boom.error);
+    expect((await load('player')).afterError).toBe(true);
+  });
+
+  it('every read answered and nothing ahead: no afterError, so Up next can say "No events scheduled" (CH-2309)', async () => {
+    tables.current = { golf_events: { data: [] }, golf_event_attendance: { data: [] } };
+    const wk = await load();
+    expect(wk.after).toBeNull();
+    expect(wk.afterError).toBe(false);
+  });
+
+  it('with something left this week, a failed trips read leaves Up next as the week says', async () => {
+    tables.current = { golf_events: { data: [event('sat', { start_time: '2026-11-14T15:00:00Z', end_time: '2026-11-14T17:00:00Z' })] }, golf_event_attendance: { data: [] }, golf_travel_itineraries: boom };
+    const wk = await load();
+    expect(wk.next?.id).toBe('sat');
+    expect(wk.afterError).toBe(false);
+  });
+
+  it('the week itself failing is the week’s own error (CH-2201), not afterError', async () => {
+    tables.current = { golf_events: boom, golf_event_attendance: { data: [] }, golf_travel_itineraries: boom };
+    const wk = await load();
+    expect(wk.week.error).toBe(true);
+    expect(wk.afterError).toBe(false);
+  });
+});

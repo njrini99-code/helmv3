@@ -186,6 +186,8 @@ function deriveSportFromUrl(
 function makeTracesSampler(isDev: boolean): Sentry.NodeOptions['tracesSampler'] {
   const base = isDev ? 0.1 : 0.2;
   return (samplingContext) => {
+    // The warm-pages cron and the page it asks for, every two minutes: no trace to keep (src/lib/cron/warm-pages.ts).
+    if (/^(?:GET )?\/(?:warm|api\/cron\/warm-pages)$/.test(samplingContext.name ?? '')) return 0;
     // Respect an upstream sampling decision so a distributed trace stays whole
     // rather than being half-recorded.
     if (typeof samplingContext.parentSampled === 'boolean') {

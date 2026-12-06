@@ -5,7 +5,7 @@ import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { eventDaySpan, getValidTimezone } from '@/lib/calendar/timezone';
 import { classIdFromDescription, isClassEvent, stripClassTag } from '@/lib/calendar/class-events';
 import { describeRecurrenceRule, parseRecurrenceRule } from '@/lib/golf/recurrence';
-import { practiceTables } from '@/lib/golf/practice-db';
+import { practiceRpc, practiceTables } from '@/lib/golf/practice-db';
 import type { ChCalPlan } from '../screens/calendar/model';
 import { chLogServer } from '../lib/track-server';
 import type { MarkEntries } from '../lib/marks-cookie';
@@ -29,6 +29,7 @@ import {
   type ChCalType,
   type ChCalView,
   type ChRsvp,
+  homeView,
 } from '../screens/calendar/model';
 
 export interface ChCalendarData {
@@ -56,6 +57,14 @@ export interface ChCalendarData {
   membersError?: boolean;
   /** Coach only: their own blocked time failed to load (shown as a notice, never as "free"). */
   busyError: boolean;
+  /** The team's trips didn't load: a trip with no event of its own is missing from `events`, so the page says so (CH-6214). */
+  tripsError?: boolean;
+  /**
+   * `?event=<id>` named an event this viewer can't open: deleted, another team's, or a meeting they aren't invited to. The
+   * window was placed on the event's own day, so it would be in `events` if it were theirs; the page says so instead of
+   * landing on the week with no word (calendar audit F25). False when the events read failed or a date was also given.
+   */
+  eventUnavailable?: boolean;
   /** P-5: golf_tournaments_v1 is on, so the editor offers the tournament section and rounds carry refs. */
   tournamentsEnabled?: boolean;
   /** P-5: the round refs failed to load: tournament events show their stored titles and can't be moved */
@@ -72,10 +81,10 @@ type ClassRow = { id: string; player_id: string; instructor: string | null; days
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** A plan table that isn't there yet leaves the Plan row out; any other failed read is `plansError` (GAP-S-28). */
-const planRead = (error: { code?: string }): 'absent' | null => (error.code === '42P01' || error.code === 'PGRST205' ? 'absent' : null);
+/** A plan table or player read that isn't there yet leaves the Plan row out; any other failed read is `plansError` (GAP-S-28). */
+const planRead = (error: { code?: string }): 'absent' | null => (['42P01', 'PGRST205', '42883', 'PGRST202'].includes(error.code ?? '') ? 'absent' : null);
 
-async function readEventPlans(sb: Awaited<ReturnType<typeof createClient>>, teamId: string, coach: boolean): Promise<Map<string, ChCalPlan> | 'absent' | null> {
+async function readEventPlans(sb: Awaited<ReturnType<typeof createClient>>, teamId: string, coach: boolean, bounds: { from: string; to: string }): Promise<Map<string, ChCalPlan> | 'absent' | null> {
   const db = practiceTables(sb);
   const out = new Map<string, ChCalPlan>();
   if (coach) {
@@ -86,10 +95,17 @@ async function readEventPlans(sb: Awaited<ReturnType<typeof createClient>>, team
     }
     return out;
   }
-  // A player reads live versions only: RLS holds this to what's published for their team.
-  const { data, error } = await db.from('golf_practice_plan_versions').select('plan_id, event_id').not('event_id', 'is', null);
+  // A player reads live versions only, through golf_practice_plan_player_live: players can't select the versions table (20261201090100).
+  // The bounds are the events read's own, so the function's 200-plan cap counts the practices shown, not the team's newest plans:
+  // without it a team with over 200 live plans lost the Plan rows of an older month (Codex review of PR #2710).
+  const live = (args: Record<string, unknown>) => practiceRpc(sb, 'golf_practice_plan_player_live', args);
+  let res = await live({ p_team_id: teamId, p_from: bounds.from, p_to: bounds.to });
+  // The window arrives with migration 20261203090000. Until it is applied and PostgREST has reloaded, only the team-only
+  // signature exists and the windowed call is "function not found" (PGRST202): read the team's newest 200, as before the window.
+  if (res.error?.code === 'PGRST202') res = await live({ p_team_id: teamId });
+  const { data, error } = res;
   if (error) return planRead(error);
-  for (const v of (data ?? []) as Array<{ plan_id: string; event_id: string }>) out.set(v.event_id, { id: v.plan_id, state: 'published' });
+  for (const v of (Array.isArray(data) ? data : []) as Array<{ plan_id: string; event_id: string | null }>) if (v.event_id) out.set(v.event_id, { id: v.plan_id, state: 'published' });
   return out;
 }
 
@@ -117,6 +133,11 @@ const TYPES: ReadonlySet<string> = new Set(['practice', 'qualifier', 'tournament
 
 export function parseView(v: string | undefined): ChCalView {
   return v === 'day' || v === 'month' || v === 'agenda' ? v : 'week';
+}
+
+/** The view from the address, or the role's home view when the address names no view, date or event. */
+export function viewFromAddress(role: 'coach' | 'player', q: { view?: string; date?: string; event?: string }): ChCalView {
+  return q.view || q.date || q.event ? parseView(q.view) : homeView(role);
 }
 /** A new event's type from the URL: one a coach can create, else none (the editor's default). */
 export function parseNewType(v: string | undefined): ChCalType | undefined {
@@ -171,14 +192,15 @@ function zoneLabel(timeZone: string): string {
   return m ? `${m[1]} time` : name;
 }
 
-/** The loaded window: the anchor's month grid, padded so week, day and agenda views near the edges are complete. */
+/**
+ * The loaded window: the anchor's month grid with 42 days either side, so the grids of the month before and the month after are
+ * both inside it and Prev and Next in month view, and a week or day step in either direction, are answered from what is loaded
+ * (CONTRACT 60302). It was the grid padded 14 days back and 42 forward: month view read again on every tap in both directions
+ * (12 of 12 steps), and week view going back every third step, each one a route push and a dimmed page.
+ */
 export function windowFor(anchor: string): { from: string; to: string } {
   const cells = monthCells(anchor);
-  const first = cells[0]!.date;
-  const last = cells[cells.length - 1]!.date;
-  const from = addDays(anchor, -14) < first ? addDays(anchor, -14) : first;
-  const to = addDays(anchor, 42) > last ? addDays(anchor, 42) : last;
-  return { from, to };
+  return { from: addDays(cells[0]!.date, -42), to: addDays(cells[cells.length - 1]!.date, 42) };
 }
 
 const DAY_NAMES: Record<string, string> = { M: 'Mon', T: 'Tue', W: 'Wed', R: 'Thu', F: 'Fri', S: 'Sat', U: 'Sun' };
@@ -214,14 +236,18 @@ export async function loadCalendar(input: {
   const [settingsRes, teamRes, membersRes] = await Promise.all([
     supabase.from('golf_team_settings').select('timezone').eq('team_id', input.teamId).maybeSingle(),
     supabase.from('golf_teams').select('name').eq('id', input.teamId).maybeSingle(),
-    supabase
-      .from('golf_team_members')
-      // A coach also sees who is injured or away beside a name; a player's page never carries it (availability, v1).
-      // `is_test`: a QA account is never offered as an invitee (prod audit 2026-11-15, PV-41), as Ask's roster leaves it out.
-      .select(input.role === 'coach' ? 'availability, player:golf_players(id, first_name, last_name, graduation_year, is_test)' : 'player:golf_players(id, first_name, last_name, graduation_year, is_test)')
-      .eq('team_id', input.teamId)
-      .eq('status', 'active')
-      .limit(200),
+    // Paged, not capped at 200: a roster past it lost its tail from the invitee list with no error (calendar audit F15).
+    fetchAllRowsResult((from, to) =>
+      supabase
+        .from('golf_team_members')
+        // A coach also sees who is injured or away beside a name; a player's page never carries it (availability, v1).
+        // `is_test`: a QA account is never offered as an invitee (prod audit 2026-11-15, PV-41), as Ask's roster leaves it out.
+        .select(input.role === 'coach' ? 'availability, player:golf_players(id, first_name, last_name, graduation_year, is_test)' : 'player:golf_players(id, first_name, last_name, graduation_year, is_test)')
+        .eq('team_id', input.teamId)
+        .eq('status', 'active')
+        .order('id', { ascending: true })
+        .range(from, to),
+    ),
   ]);
   if (settingsRes.error) chLogServer('calendar', 'teamSettings', settingsRes.error, 'calendar');
   if (teamRes.error) chLogServer('calendar', 'team', teamRes.error, 'teams');
@@ -231,9 +257,11 @@ export async function loadCalendar(input: {
   const nowZ = zoned(new Date().toISOString(), timezone);
   const today = nowZ.date;
   let eventDate: string | undefined;
+  let targetReadFailed = false;
   if (targetRead) {
     const { data: target, error } = await targetRead;
     if (error) chLogServer('calendar', 'deepLinkEvent', error, 'calendar');
+    targetReadFailed = !!error;
     if (target?.start_time) eventDate = target.all_day ? target.start_time.slice(0, 10) : zoned(target.start_time, timezone).date;
   }
   const anchor = parseDate(input.date ?? eventDate, today);
@@ -261,7 +289,7 @@ export async function loadCalendar(input: {
 
   // Practice's plan on each practice: needs only the team, so it is read beside the events, not after them. Off, or the
   // tables not there yet, it's simply absent.
-  const plansRead = readEventPlans(supabase, input.teamId, input.role === 'coach').catch(() => null);
+  const plansRead = readEventPlans(supabase, input.teamId, input.role === 'coach', { from: fromIso, to: toIso }).catch(() => null);
   // The team's trips (N13P-24): Team Hub can plan one with no calendar event, and the calendar read only events. A trip that is on
   // the calendar as an event is drawn once, as that event (calendar-trips.ts).
   const tripsRead = supabase
@@ -292,19 +320,25 @@ export async function loadCalendar(input: {
     // The coach's own blocked time is read with the events, not after them. Only a coach's, and only their own
     // (`coach_id`): a player never reads any (60802).
     input.role === 'coach' && input.coachId
-      ? supabase
-          .from('golf_coach_blocked_time')
-          .select('id, title, reason, description, start_date, end_date, start_time, end_time, all_day, recurrence_rule')
-          .eq('coach_id', input.coachId)
-          .lte('start_date', range.to)
-          .limit(500)
+      ? // Ordered and paged: an unordered `.limit(500)` kept an arbitrary 500 of a long history, so a block in the window
+        // could be the one left out (calendar audit F15).
+        fetchAllRowsResult((from, to) =>
+          supabase
+            .from('golf_coach_blocked_time')
+            .select('id, title, reason, description, start_date, end_date, start_time, end_time, all_day, recurrence_rule')
+            .eq('coach_id', input.coachId!)
+            .lte('start_date', range.to)
+            .order('start_date', { ascending: true })
+            .order('id', { ascending: true })
+            .range(from, to),
+        )
       : null,
     // CH-6309: has this team ever scheduled anything? A count, no rows; a coach's question only. Class meetings synced
     // from players' schedules are not the coach scheduling anything, so they do not end the first-run state (audit L7).
     input.role === 'coach' ? supabase.from('golf_events').select('id', { count: 'exact', head: true }).eq('team_id', input.teamId).neq('event_type', 'class') : null,
     tripsRead,
   ]);
-  // A failed trip read is reported and draws no trip, as on Home; the events still show.
+  // A failed trip read is reported and draws no trip; the events still show, and the page says trips are missing (CH-6214).
   if (tripsRes.error) chLogServer('calendar', 'trips', tripsRes.error, 'calendar');
   if (everRes?.error) chLogServer('calendar', 'eventCount', everRes.error, 'calendar');
   const firstRun = !!everRes && !everRes.error && everRes.count === 0;
@@ -313,6 +347,22 @@ export async function loadCalendar(input: {
 
   const classById = new Map<string, ClassRow>((classesRes.data ?? []).map((c) => [c.id, c]));
   const rows = eventsRes.data ?? [];
+  // A class event names its class in its description, and its owner is that class's player. The team read above misses a
+  // class filed under another team id (1,446 "Test Copy" class events on staging), which then drew as a block with no
+  // owner. Read those classes by id; RLS returns only the ones this viewer may read (calendar audit F9).
+  const unreadClassIds = [
+    ...new Set(rows.filter((r) => isClassEvent(r)).map((r) => classIdFromDescription(r.description)).filter((id): id is string => !!id && !classById.has(id))),
+  ];
+  let classesByIdFailed = false;
+  for (const chunk of chunkIds(unreadClassIds)) {
+    const { data, error } = await supabase.from('golf_player_classes').select('id, player_id, instructor, days, semester, building, room').in('id', chunk);
+    if (error) {
+      classesByIdFailed = true;
+      chLogServer('calendar', 'classesById', error, 'calendar');
+    }
+    for (const c of (data ?? []) as ClassRow[]) classById.set(c.id, c);
+  }
+  const classesRead = !classesRes.error && !classesByIdFailed;
   const ids = rows.filter((r) => !isClassEvent(r)).map((r) => r.id);
 
   const rsvp = new Map<string, Record<string, ChRsvp>>();
@@ -396,8 +446,11 @@ export async function loadCalendar(input: {
       const classId = classIdFromDescription(r.description);
       klass = classId ? classById.get(classId) : undefined;
       owner = klass?.player_id ?? null;
-      // A player sees only their own classes, and an unresolved owner is never shown to a player.
+      // A player sees only their own classes, and an unresolved owner is never shown to a player. A coach no longer sees a
+      // block with no owner either, once the classes were read: it is a class of no one on this roster (audit F9). A failed
+      // read keeps them, so the page's own "classes couldn't load" is not also a calendar with its classes gone.
       if (input.role === 'player' && (!owner || owner !== input.viewerPlayerId)) continue;
+      if (!owner && classesRead) continue;
     }
     const type: ChCalType = cls ? 'class' : TYPES.has(r.event_type) ? (r.event_type as ChCalType) : 'other';
     const cancelled = r.status === 'cancelled';
@@ -568,6 +621,7 @@ export async function loadCalendar(input: {
     role: input.role,
     teamId: input.teamId,
     busyError,
+    tripsError: !!tripsRes.error,
     tournamentsEnabled,
     roundRefsFailed,
     viewerPlayerId: input.viewerPlayerId,
@@ -591,5 +645,7 @@ export async function loadCalendar(input: {
     marks: input.marks ?? [],
     // Only for rows the viewer is shown (a meeting a player is not on is dropped from `events` above).
     movedAway: movedAway.filter((m) => events.some((e) => e.id === m.id)),
+    // Only when the event's own read answered: a failed read left the window on today, where a real event may simply not be.
+    eventUnavailable: !!targetRead && !targetReadFailed && !eventsRes.error && !events.some((e) => e.id === input.event),
   };
 }

@@ -26,8 +26,9 @@ import {
   type TieAtCut,
 } from './types';
 import { canConfirmSelection, pickableCount } from './state-machine';
-import { countedRoundIndexes, rankStandings, type QualifierTieRule } from './ranking';
+import { countedRoundIndexes, rankStandings, roundsOwed, slottedRounds, standingsFinal, type QualifierTieRule } from './ranking';
 import { readQualifierRules } from '@/lib/golf/qualifier-rules';
+import { applyScoreCorrections, entryOutOf, readEntrantNames, readScoreCorrections, stillMember, type EntryOut } from '@/lib/golf/qualifier-adjustments';
 import { readQualifierSelectionReasons } from '@/lib/golf/qualifier-selection-reasons';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 
@@ -56,8 +57,10 @@ export async function loadQualifyingWorkspace(
       selection_slots_total,
       selection_slots_coach_pick,
       target_tournament_id,
+      num_rounds,
       entries:golf_qualifier_entries(
         player_id,
+        status,
         player:golf_players(id, first_name, last_name)
       )
     `)
@@ -69,7 +72,10 @@ export async function loadQualifyingWorkspace(
   // The pick reasoning comes through the coach-gated reader (D-35), not the column.
   // The qualifier's tie rule (F-04) decides who is level at the cut, so a failed read is a failed load; a table that
   // isn't there yet (migration held) reads as the rule every qualifier had before it.
-  const [selsRes, reasonsRes, roundsRes, rulesRes] = await Promise.all([
+  // Entrants the roster read can't name (inactive, or left the team: the embed above comes back empty for them) are named
+  // by the staff-scoped read (Q11). Before its migration is applied they are left out, as they always were.
+  const unnamed = (q.entries ?? []).filter((e) => e && !(e.player && typeof e.player === 'object' && 'first_name' in e.player)).map((e) => e.player_id as string);
+  const [selsRes, reasonsRes, roundsRes, rulesRes, namesRes, fixesRes] = await Promise.all([
     supabase
       .from('golf_qualifier_selections')
       .select('qualifier_id, player_id, selection_type, selected_at, selected_by_user_id')
@@ -78,10 +84,10 @@ export async function loadQualifyingWorkspace(
     // Ranked from the rounds, as the leaderboard is, not from the entry's stored aggregate: that aggregate is only
     // rewritten by some write paths and was found stale on a live qualifier (3 rounds played, 2 stored; swap audit
     // §11). Same round set as the Clubhouse board: completed, not a test, with a total.
-    fetchAllRowsResult<{ player_id: string; qualifier_round_number: number | null; total_score: number | null; score_to_par: number | null }>((from, to) =>
+    fetchAllRowsResult<{ qualifier_id: string | null; player_id: string; qualifier_round_number: number | null; total_score: number | null; score_to_par: number | null }>((from, to) =>
       supabase
         .from('golf_rounds')
-        .select('player_id, qualifier_round_number, total_score, score_to_par')
+        .select('qualifier_id, player_id, qualifier_round_number, total_score, score_to_par')
         .eq('qualifier_id', qualifier_id)
         .eq('status', 'completed')
         .eq('is_test', false)
@@ -89,36 +95,47 @@ export async function loadQualifyingWorkspace(
         .range(from, to),
     ),
     readQualifierRules(supabase, qualifier_id),
+    unnamed.length ? readEntrantNames(supabase, [qualifier_id]) : Promise.resolve({ rows: [], missing: false, error: null }),
+    // A coach's corrections (Q1) lay over the rounds; none before the migration is applied.
+    readScoreCorrections(supabase, [qualifier_id]),
   ]);
   // A failed read is a failed load, never a workspace that looks decided on less than it knows. This loader feeds the writes
   // (chooseTiePlace counts `tie.chosen` from it; confirm builds the squad and the picks from it), so a failed selections read
   // that came back as "nobody is selected" would pass the "never more than the places" guard and let a place be given twice,
   // or confirm would rewrite a coach's pick as a top-score place. A failed reasons read would show picks without their notes
   // and refuse a confirm that is allowed. A failed rounds read would be a board of unscored players.
-  if (selsRes.error || reasonsRes.error || roundsRes.error || rulesRes.error) return null;
+  if (selsRes.error || reasonsRes.error || roundsRes.error || rulesRes.error || namesRes.error || fixesRes.error) return null;
   const sels = selsRes.data;
   const reasons = reasonsRes.reasons;
   // The board's rules (screens/qualifiers/model.ts buildBoard): a round needs a total and a to-par, and a second
   // round in the same qualifier round counts once.
   // F-06: a qualifier counting each player's best N sums only those, picked by the same helper as the board.
-  const byPlayer = new Map<
-    string,
-    { n: number; total: number; toPar: number; counted: number; slots: Set<number>; bySlot: Array<number | null>; scores: Array<{ toPar: number; total: number }> }
-  >();
-  for (const r of roundsRes.data ?? []) {
-    if (r.total_score == null || r.score_to_par == null) continue;
-    const agg = byPlayer.get(r.player_id) ?? { n: 0, total: 0, toPar: 0, counted: 0, slots: new Set<number>(), bySlot: [], scores: [] };
-    if (r.qualifier_round_number != null) {
-      if (agg.slots.has(r.qualifier_round_number)) continue;
-      agg.slots.add(r.qualifier_round_number);
-      if (r.qualifier_round_number >= 1) {
-        while (agg.bySlot.length < r.qualifier_round_number) agg.bySlot.push(null);
-        agg.bySlot[r.qualifier_round_number - 1] = r.total_score;
-      }
+  // One round a qualifier round, and a round with no stored number only in a free slot (Q16): the board's rule, `slottedRounds`.
+  const rounds = applyScoreCorrections(roundsRes.data ?? [], fixesRes.rows, (c) => ({
+    qualifier_id: c.qualifier_id,
+    player_id: c.player_id,
+    qualifier_round_number: c.round_number,
+    total_score: c.total_score,
+    score_to_par: c.score_to_par,
+  }));
+  const roundsOf = new Map<string, typeof rounds>();
+  for (const r of rounds) roundsOf.set(r.player_id, [...(roundsOf.get(r.player_id) ?? []), r]);
+  const byPlayer = new Map<string, { n: number; total: number; toPar: number; counted: number; bySlot: Array<number | null>; scores: Array<{ toPar: number; total: number }> }>();
+  for (const [playerId, list] of roundsOf) {
+    const slots = slottedRounds(
+      list.map((r) => ({ number: r.qualifier_round_number, total: r.total_score, toPar: r.score_to_par })),
+      q.num_rounds,
+    );
+    if (!slots.length) continue;
+    const agg = { n: 0, total: 0, toPar: 0, counted: 0, bySlot: [] as Array<number | null>, scores: [] as Array<{ toPar: number; total: number }> };
+    for (const { index, slot } of slots) {
+      const r = list[index]!;
+      while (agg.bySlot.length < slot) agg.bySlot.push(null);
+      agg.bySlot[slot - 1] = r.total_score;
+      agg.n += 1;
+      agg.scores.push({ toPar: r.score_to_par as number, total: r.total_score as number });
     }
-    agg.n += 1;
-    agg.scores.push({ toPar: r.score_to_par, total: r.total_score });
-    byPlayer.set(r.player_id, agg);
+    byPlayer.set(playerId, agg);
   }
   for (const agg of byPlayer.values()) {
     const keep = countedRoundIndexes(agg.scores, rulesRes.rules.countBest);
@@ -132,16 +149,22 @@ export async function loadQualifyingWorkspace(
     selByPlayer.set(s.player_id, { ...s, coach_reasoning: reasons.get(s.player_id) ?? null });
   }
 
-  // Project entries → candidates (filter out malformed rows defensively)
+  // Project entries → candidates. An entrant the roster can't name takes the staff read's name: still on the team, they
+  // are in the field (inactive); gone from it, they are out of it ("Left team", Q11). Without that read they are left out.
+  const named = new Map(namesRes.rows.filter((n) => n.player_id).map((n) => [n.player_id, n]));
   const rawCandidates = (q.entries ?? [])
-    .filter((e) => e && e.player && typeof e.player === 'object' && 'first_name' in e.player)
+    .filter((e) => e && ((e.player && typeof e.player === 'object' && 'first_name' in e.player) || named.has(e.player_id as string)))
     .map((e) => {
-      const player = e.player as { id: string; first_name: string; last_name: string };
+      const staff = named.get(e.player_id as string);
+      const player = (staff ? { first_name: staff.first_name ?? '', last_name: staff.last_name ?? '' } : e.player) as { first_name: string; last_name: string };
       const agg = byPlayer.get(e.player_id as string);
+      const out: EntryOut | null = entryOutOf((e as { status?: string | null }).status) ?? (staff && !stillMember(staff) ? 'left' : null);
       return {
         player_id: e.player_id as string,
         player_first_name: player.first_name,
         player_last_name: player.last_name,
+        ...(out ? { out } : {}),
+        ...(staff && stillMember(staff) ? { inactive: true } : {}),
         rounds_completed: agg?.n ?? 0,
         ...(agg && agg.counted < agg.n ? { rounds_counted: agg.counted } : {}),
         total_score: agg ? agg.total : null,
@@ -150,8 +173,9 @@ export async function loadQualifyingWorkspace(
       };
     });
 
-  // Rank with the one order. Unposted (no scored round) → rank null.
-  const ranked = rankCandidates(rawCandidates, rulesRes.rules.tieRule);
+  // Rank with the one order. Unposted (no scored round) or out of the field → rank null. Final once the qualifier is
+  // completed or selection is closed (Q3): the squad confirmed is ranked as the board shows it then.
+  const ranked = rankCandidates(rawCandidates, rulesRes.rules.tieRule, standingsFinal(q.status, q.selection_state));
 
   const top_n = Math.max(0, q.selection_slots_total - q.selection_slots_coach_pick);
   const candidates = assignScoreSlots(ranked, selByPlayer, top_n);
@@ -184,6 +208,13 @@ export async function loadQualifyingWorkspace(
     candidates,
     coach_picks_complete,
     tie_at_cut,
+    ...(typeof q.num_rounds === 'number'
+      ? {
+          num_rounds: q.num_rounds,
+          // Q4/Q7: what the field still owes, best N when it counts; a player out of the field owes none.
+          rounds_owed: candidates.reduce((s, c) => s + roundsOwed(c.rounds_completed, q.num_rounds, rulesRes.rules.countBest, !!c.out), 0),
+        }
+      : {}),
   };
 }
 
@@ -246,6 +277,9 @@ interface RankInput {
   player_id: string;
   player_first_name: string;
   player_last_name: string;
+  /** Out of the field (WD, DQ, left the team): never ranked, never a place. */
+  out?: EntryOut;
+  inactive?: boolean;
   rounds_completed: number;
   /** F-06: the rounds summed when the qualifier counts each player's best N and this player has more in. */
   rounds_counted?: number;
@@ -270,8 +304,8 @@ interface RankOutput extends RankInput {
  * player has goes below every full card. Scored players come first, in that
  * order, with rank and position; the unscored follow in input order.
  */
-export function rankCandidates(input: RankInput[], tieRule: QualifierTieRule = 'coach'): RankOutput[] {
-  const scored = (c: RankInput) => c.rounds_completed > 0 && c.total_to_par !== null && c.total_score !== null;
+export function rankCandidates(input: RankInput[], tieRule: QualifierTieRule = 'coach', final = true): RankOutput[] {
+  const scored = (c: RankInput) => !c.out && c.rounds_completed > 0 && c.total_to_par !== null && c.total_score !== null;
   const placed = rankStandings(
     input.filter(scored),
     (c) => ({
@@ -282,6 +316,7 @@ export function rankCandidates(input: RankInput[], tieRule: QualifierTieRule = '
       rounds: c.rounds_by_slot,
     }),
     tieRule,
+    final,
   );
   const ranked: RankOutput[] = placed.map((p) => ({
     ...p.item,
@@ -289,7 +324,8 @@ export function rankCandidates(input: RankInput[], tieRule: QualifierTieRule = '
     leaderboard_position: p.position,
     leaderboard_tied: p.tied,
   }));
-  for (const c of input) {
+  // The unscored in the field, then everyone out of it (WD, DQ, left the team), each in input order.
+  for (const c of [...input.filter((x) => !x.out), ...input.filter((x) => x.out)]) {
     if (!scored(c)) ranked.push({ ...c, leaderboard_rank: null, leaderboard_position: null, leaderboard_tied: false });
   }
   return ranked;

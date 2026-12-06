@@ -103,6 +103,104 @@
   pointer-events: none;
 }
 
+/* CB-4: a held conversation's preview, above the row and its menu (GlassMenu `preview`): the menu's glass, as wide as the
+   screen allows up to 420px, its foot on the row (or on a menu that flipped up). The newest message sits at the foot and
+   a long one is clipped at the card's top, never at its end. It rises from its foot (GlassMenu, from 0.92 over the quick
+   beat) and leaves with the menu. A key: a tap opens the thread; its words are its description. */
+.ch-mso-pv {
+  position: fixed;
+  right: 12px;
+  left: 12px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--ch-radius-xl);
+  background: var(--ch-glass-strong);
+  box-shadow: var(--ch-shadow-float);
+  -webkit-backdrop-filter: var(--ch-glass-filter);
+  backdrop-filter: var(--ch-glass-filter);
+  color: var(--ch-text-primary);
+  text-align: left;
+  transform-origin: 50% 100%;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ch-mso-pv:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+.ch-mso-pv__in {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ch-mso-pv__head {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: var(--ch-space-2);
+  min-width: 0;
+  padding: var(--ch-space-3) var(--ch-space-4) var(--ch-space-2);
+  border-bottom: var(--ch-hairline-w) solid var(--ch-border-hairline);
+}
+.ch-mso-pv__head b {
+  overflow: hidden;
+  font: var(--ch-type-headline);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ch-mso-pv__head > span {
+  flex: none;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}
+.ch-mso-pv__msgs {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--ch-space-1);
+  min-height: 0;
+  padding: var(--ch-space-3) var(--ch-space-3) var(--ch-space-2);
+  overflow: hidden;
+}
+.ch-mso-pv__b {
+  display: block;
+  align-self: flex-start;
+  max-width: 82%;
+  padding: var(--ch-space-2) var(--ch-space-3);
+  border-radius: var(--ch-radius-bubble);
+  background: var(--ch-bubble-theirs-bg);
+  font: var(--ch-type-body);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.ch-mso-pv__b.is-mine {
+  align-self: flex-end;
+  background: var(--ch-bubble-mine-fill);
+  color: var(--ch-bubble-mine-ink);
+}
+.ch-mso-pv__who {
+  display: block;
+  font: var(--ch-type-caption);
+  color: var(--ch-text-secondary);
+}
+.ch-mso-pv__note {
+  flex: none;
+  padding: var(--ch-space-2) var(--ch-space-4) var(--ch-space-3);
+  font: var(--ch-type-caption);
+  color: var(--ch-text-secondary);
+}
+
 /* The Messages sheet (MSG-407): Modal wearing the Messages scrim, height and desktop card. No blur under it (OVL-14): the dim
    follows a drag frame by frame, and a 14px blur repainted under every frame of it; it dims as every Modal does. */
 .ch-mss::backdrop {

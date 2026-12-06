@@ -125,7 +125,13 @@ The route skeleton is a Clubhouse one inside the shell and Fairway's outside it
 (until 2026-11-14; since then always the Clubhouse one), in the signed-in role's
 shape (130204); a write in flight says so on its button (Assigning, Dismissing,
 Undoing: CH-13403). CoachHelm loads no section on its own after the server
-render, so there are no section skeletons.
+render, so there are no section skeletons. The coach's other pages draw their
+own skeleton from the address, in loading.tsx and in the route's Suspense alike
+(since 2026-12-03): the Track record and the Monday brief their own frame and
+head over their cards, a read its page, and a player's file the file; the
+Suspense one is chained, so it does not fade in a second time. With a flagged
+page's flag off, loading.tsx still draws that page's shape (it cannot read the
+flag) and the board lands in its place.
 
 The view switch (the coach's Team and Ask; the player's Board, Standing, Deep
 dive and Ask) is one row the route mounts once above the view
@@ -214,7 +220,7 @@ filter, so it has no filtered empty state.
 | 130437 | CH-13396 | `PRACTICE_A_COACHS_FIRST_PLAN_OR_NO` | Practice: a coach's first plan, or no practice this week |
 | 130438 | CH-13397 | `PRACTICE_A_PLAYER_WITH_NOTHING_PUBLISHED` | Practice: a player with nothing published |
 | 130439 | CH-13316 | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE_2` | CoachHelm reads: the coach's Team reads page with no read saved for anyone on the roster yet |
-| 130490 | CH-13385 | `WHATS_NEW_SOMEONE_WITH_NO_TEAM` | What’s new: someone with no team (no organization, or no team resolved; GAP-S-36) |
+| 130490 | CH-13385 | `WHATS_NEW_SOMEONE_WITH_NO_TEAM` | What’s new: someone with no team (no organization, or the team lookup answered none; a lookup that failed is CH-13231; GAP-S-36) |
 | 130491 | CH-13386 | `A_PLAYER_FILE_OR_YOUR_WEEK_FOR` | A player file or Your week for a player with no rounds (GAP-S-23) |
 
 ## 05 — Validation
@@ -243,7 +249,9 @@ with Try again (CH-13201 to CH-13203), and a crash stays in its section
 (CH-13204, `SectionBoundary`). A gate that cannot be looked up is a failed read
 and not "CoachHelm is off" (130608), for a coach as for a player; see the
 contract for what the coach's board draws in that case. The toast's Retry runs
-the whole change again, follow-ups included (131401).
+the whole change again, follow-ups included (131401). What's new treats its team
+lookup the same way: one that could not run fails the feed (CH-13231), never the
+no-team state (CH-13385).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -274,7 +282,7 @@ the whole change again, follow-ups included (131401).
 | 130634 | CH-13208 | `A_READ_BESIDE_THE_CARDS_FAILED_THE` | A read beside the cards failed: the Tour's values (or the team they come from), the drills' text, which reads are Assigned (the player's board and Deep dive), or the newest round |
 | 130636 | CH-13272 | `STANDING_THE_COHORT_LOOKUP_FAILED` | Standing: the cohort lookup (their team's gender, which picks the Tour) failed |
 | 130638 | CH-13230 | `WHATS_NEW_A_REFRESH_FAILS_AFTER_THE` | What’s new: a refresh fails after the week loaded |
-| 130639 | CH-13231 | `WHATS_NEW_THE_FEED_DOESNT_LOAD` | What’s new: the feed doesn’t load (the action fails, or every kind's read fails: insights, patterns with the roster behind them, and focus areas; GAP-S-02) |
+| 130639 | CH-13231 | `WHATS_NEW_THE_FEED_DOESNT_LOAD` | What’s new: the feed doesn’t load (the action fails, the coach's team could not be looked up, or every kind's read fails: insights, patterns with the roster behind them, and focus areas; GAP-S-02) |
 | 130640 | CH-13232 | `WHATS_NEW_THE_FEED_CRASHES_WHILE_DRAWING` | What’s new: the feed crashes while drawing |
 | 130641 | CH-13209 | `COACH_PLAYER_PAGE_DID_NOT_LOAD_ON` | Coach player page did not load: on a coach's view of one player (`?view=…&player=`), the check that the player is on this coach's team failed (the membership, the name, the newest round, or a CoachHelm gate lookup) |
 | 130642 | CH-13007 | `RECHECK_RATE_LIMITED` | Re-check rate-limited |
@@ -354,10 +362,18 @@ its own.
 | 130754 | CH-13944 | `RECHECK_READS` | Re-check reads (coach) |
 | 130755 | CH-13945 | `RECHECK_LANDS` | Re-check lands |
 | 130756 | CH-13996 | `DEEP_DIVE_WHERE_IT_HAPPENED` | Deep dive: where it happened (chs-38) |
+| 130757 | CH-13926 | `ASK_A_CHATS_NEW_NAME_THE_SERVER` | Ask: a chat's new name the server refused (C2) |
+| 130758 | CH-13927 | `ASK_A_DELETE_THE_SERVER_REFUSED` | Ask: a delete the server refused (C2) |
+| 130759 | CH-13928 | `ASK_A_CHAT_DELETED_FROM_THE_CHATS` | Ask: a chat deleted from the Chats list (C2) |
 | 130760 | CH-13913 | `PLAYER_COACH_GAME_PROFILES_OLD_ADDRESS` | Player, coach: Game profile's old address (`?view=profile`, and `view=profile&player=` for a coach; chs-37) |
 | 130761 | CH-13914 | `ASK_AN_ANSWER_NAMES_A_PLAYERS_READS` | Ask (coach): an answer names a player's reads (chs-39) |
 | 130762 | CH-13915 | `STANDING_HOW_YOU_PLAY` | Standing: How you play (chs-37) |
 | 130763 | CH-13916 | `PLAYER_THEIR_OWN_COURSE_PLAN_OFFERED_BY` | Player: their own Course plan (chs-21 / par-14, `coachhelm_course_plan_v1`), offered by the loader while the flag is on |
+| 130765 | CH-13929 | `ASK_UNDO_OF_A_DELETE_THE_SERVER` | Ask: Undo of a delete the server refused (C2) |
+| 130766 | CH-13940 | `ASK_UNDO_ON_A_SAVED_NOTE_THAT` | Ask: Undo on a saved note that did not remove it (C5) |
+| 130767 | CH-13947 | `ASK_A_LONG_CHATS_EARLIER_MESSAGES` | Ask: a long chat's earlier messages (R8) |
+| 130768 | CH-13948 | `PLAYER_FILE_THE_DISMISSED_READS_DID_NOT` | Player file: the dismissed reads did not load (S8) |
+| 130769 | CH-13949 | `ONE_READ_THE_TREND_CACHE_OR_THE` | One read: the trend cache or the hole scores did not load (S8) |
 | 130781 | CH-13984 | `BRIEF_THIS_WEEKS_OPEN_READS` | Brief: this week's open reads |
 | 130782 | CH-13985 | `BRIEF_WHAT_PLAYERS_ARE_WORKING_ON` | Brief: what players are working on |
 | 130783 | CH-13986 | `BRIEF_HOW_THE_READS_HAVE_HELD` | Brief: how the reads have held |
@@ -435,6 +451,7 @@ saved is never overwritten.
 | 131101 | CH-13580 | `PRACTICE_ANOTHER_COACH_SAVED_FIRST_OR_STARTED` | Practice: another coach saved first, or started this practice's plan |
 | 131102 | CH-13581 | `PRACTICE_A_BLOCK_DELETED` | Practice: a block deleted |
 | 131103 | CH-13582 | `PRACTICE_SPLIT_EVENLY` | Practice: Split evenly |
+| 131104 | CH-13583 | `PRACTICE_A_GROUP_REMOVED` | Practice: a group removed |
 
 ## 12 — State preservation
 
@@ -507,6 +524,7 @@ only). Everything else is the shell's (D-64).
 | 131602 | CH-13602 | `HOVERING_AN_INSIGHT_ROW_OR_A_PLAYER` | Hovering an insight row or a player |
 | 131603 | CH-13620 | `ASK_HIDE_CHATS` | Ask: Hide chats |
 | 131604 | CH-13621 | `ASK_THE_PHONE_DRAWER_IS_DRAGGED` | Ask: The phone drawer is dragged |
+| 131605 | CH-13640 | `PRACTICE_RUN_A_BLOCK_ENDS_WHILE_THE` | Practice: Run, a block ends while the page is open (MO-8) |
 
 From the shell (P001): 11601 CH-1601, 11602 CH-1602, 11603 CH-1603,
 11604 CH-1604, 11605 CH-1605, 11606 CH-1606, 11607 CH-1607, 11608 CH-1608,

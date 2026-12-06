@@ -96,6 +96,7 @@ import { Calendar } from '@/clubhouse/screens/calendar/Calendar';
 import { CalendarSkeleton } from '@/clubhouse/screens/calendar/CalendarSkeleton';
 import {
   PREVIEW_CALENDAR,
+  PREVIEW_CALENDAR_DENSE,
   PREVIEW_CALENDAR_EMPTY,
   PREVIEW_CALENDAR_FIRST,
   PREVIEW_CALENDAR_FAILED,
@@ -130,15 +131,14 @@ import { RecruitingNoTeam } from '@/clubhouse/screens/recruiting/RecruitingNoTea
 import { RecruitingSkeleton } from '@/clubhouse/screens/recruiting/RecruitingSkeleton';
 import { PREVIEW_RECRUITING, PREVIEW_RECRUITING_EMPTY, PREVIEW_RECRUITING_FAILED } from '@/clubhouse/preview/fixtures-recruiting';
 import '@/clubhouse/styles/recruiting.css';
-import { CoachHelmSkeleton } from '@/clubhouse/screens/coachhelm/CoachHelmSkeleton';
 import { PreviewAsk } from '@/clubhouse/preview/PreviewAsk';
 import { PreviewChatCapabilities } from '@/clubhouse/preview/PreviewChatCapabilities';
 import { PreviewCoachHelmViews } from '@/clubhouse/preview/PreviewCoachHelmViews';
 import { PreviewCoachHelmCoachPlayer } from '@/clubhouse/preview/PreviewCoachHelmCoachPlayer';
 import { PREVIEW_TRACK_RECORD, PREVIEW_TRACK_RECORD_EARLY, PREVIEW_TRACK_RECORD_EMPTY, PREVIEW_TRACK_RECORD_UNAVAILABLE, trackLoad } from '@/clubhouse/preview/fixtures-coachhelm-track';
-import { TrackRecord } from '@/clubhouse/screens/coachhelm/views/TrackRecord';
+import { TrackRecord, TrackRecordSkeleton } from '@/clubhouse/screens/coachhelm/views/TrackRecord';
 import { PREVIEW_MONDAY_BRIEF, PREVIEW_MONDAY_BRIEF_EMPTY } from '@/clubhouse/preview/fixtures-coachhelm-brief';
-import { MondayBrief } from '@/clubhouse/screens/coachhelm/views/MondayBrief';
+import { MondayBrief, MondayBriefSkeleton } from '@/clubhouse/screens/coachhelm/views/MondayBrief';
 import '@/clubhouse/styles/coachhelm.css';
 import '@/clubhouse/styles/coachhelm-ask.css';
 import '@/clubhouse/styles/coachhelm-views.css';
@@ -160,6 +160,8 @@ import { PreviewPracticeThread } from '@/clubhouse/preview/PreviewPracticeThread
 import { PreviewAskV2 } from '@/clubhouse/preview/PreviewAskV2';
 import { PreviewAskLook } from '@/clubhouse/preview/ask-look/AskLook';
 import { PreviewPracticeFormat, PreviewPracticePlayer, PreviewPracticePrint, PreviewPracticeRun } from '@/clubhouse/preview/PreviewPracticeOther';
+import { PreviewPracticeInsights } from '@/clubhouse/preview/PreviewPracticeInsights';
+import { PreviewPracticeFollowUp } from '@/clubhouse/preview/PreviewPracticeFollowUp';
 import { PreviewCoachHelmRead } from '@/clubhouse/preview/PreviewCoachHelmRead';
 import { PreviewCoachHelmPlayerFile } from '@/clubhouse/preview/PreviewCoachHelmPlayerFile';
 import { PreviewCoachHelmTeam } from '@/clubhouse/preview/PreviewCoachHelmTeam';
@@ -183,13 +185,13 @@ import { ChClockProvider } from '@/clubhouse/lib/use-clock';
  *   /clubhouse-preview/team-rounds ?state=earlier | empty | failed | rosterfailed | noroster | loading   (the coach's Team rounds; earlier: rounds from before this season)
  *   /clubhouse-preview/round ?state=coach | noshots | noholes | total | holebyhole | nosg | failed | notfound | loading, &from=rounds   (a round's review; from=rounds: opened from Team rounds, so a coach's; failed: CH-11206, notfound: CH-11307)
  *   /clubhouse-preview/classes ?state=clear | empty | failed | partial | mixed | noteam | loading | failwrites | failsync | read-notschedule | read-fault | read-none | read-warn   (Jonah)
- *   /clubhouse-preview/setup ?state=failcourses | failtees | failholes | failstart | noqualifiers | qualifiersfailed   (new round)
+ *   /clubhouse-preview/setup ?state=failcourses | failtees | failholes | failstart | noqualifiers | qualifiersfailed | loading   (new round; loading: CH-11407)
  *   /clubhouse-preview/track ?state=approach | chip | putt | holed | checkpointfail | last | meters | exit | card | summary | submitting | posted | submitfail | saved | phone | saving | retrying   (the shot screen; the last four fake the round's save line, CH-11901)
  *   /clubhouse-preview/roster ?state=early | long | big | norequests | onerequest (the lane's flag on, the default here; &crh=0 for main) | empty | failed | partial | availability | helm-failed | helm-off | invite-email | loading   (helm-: the panel's CoachHelm counts didn't load, or CoachHelm is off; invite-email: email invites are on, open the sheet with &invite=1)
  *   /clubhouse-preview/roster-player ?state=empty | failed | noteam | loading   (the player's read-only roster; Theo)
  *   /clubhouse-preview/stats  ?state=empty | failed | partial | noteam | crash | loading | filtered | nomatch | earlyfilter | nines | last20 | demo | totalsonly   (the round filter: a filter on, none matching, two rounds, nine-hole rounds in; Last 20; totalsonly: every round posted as a total, no shots)
  *   /clubhouse-preview/player ?state=failed | early | self | filtered | nomatch | nines | totalsonly | loading | readsfailed | readsoff | denied | denied-self   (reads: Game detail's CoachHelm count lines; denied: a coach's link to a player not on the team, denied-self: a player off the roster)
- *   /clubhouse-preview/calendar ?state=empty | firstrun | failed | partial | planfailed | noteam | loading, &view=, &date=, &event=   (planfailed: the practices' plans didn't read, CH-6290; open &event=e3)
+ *   /clubhouse-preview/calendar ?state=empty | firstrun | failed | partial | planfailed | dense | noteam | loading, &view=, &date=, &event=   (planfailed: the practices' plans didn't read, CH-6290; open &event=e3; dense: a full roster's classes under the week's events, P1-13)
  *   /clubhouse-preview/calendar-player ?state=noteam   (Jonah's calendar; &view=, &date=, &event= as the coach's)
  *   /clubhouse-preview/messages ?state=empty | rail | failed | noteam | thread-failed | loading | loading-route | files-failed | add-failed | ann-failed | empty-ann-failed   (empty-ann-failed: no conversations and the announcements read failed; the inbox stays with its notice, GAP-S-01)
  *   /clubhouse-preview/settings ?state=player | noteam | failed | partial | assistant | failwrites | loading, &section=
@@ -202,9 +204,11 @@ import { ChClockProvider } from '@/clubhouse/lib/use-clock';
  *   /clubhouse-preview/coachhelm-player ?state=accepted | noplan | proposed | seen | declined | early | empty | failed | loading | failwrites   (a player's CoachHelm, Your week; the older player board is retired), &view=standing | deep-dive | profile for their views (states as coachhelm-views)
  *   /clubhouse-preview/coachhelm-practice-print ?state=norotation | nodrills | draft | unread | long | cards   (unread: the drills read failed; long: a 14-drill appendix switched on)
  *   /clubhouse-preview/coachhelm-practice-run ?state=draft | edited
- *   /clubhouse-preview/coachhelm-practice-library ?tab=drills | drill | groups | templates &state=empty | library | failed | off   (failed: the tab's own didn't-load page; off: Practice isn't on yet)
- *   /clubhouse-preview/coachhelm-practice-home ?state=empty | empty-new | firstrun | new | player | player-empty | failed | off | noteam   (Practice, the tab; failed, off and noteam are the route's own pages; synthetic plans, nothing reaches a server)
- *   /clubhouse-preview/coachhelm-practice-builder ?state=empty | blocks | sheet | ghosts | kept | groups | drills | review | publish | stale | failed   (failed: This plan didn't load; the builder over the design page's plan; nothing reaches a server)
+ *   /clubhouse-preview/coachhelm-practice-followup ?state=own | own-done | coach | coach-own | coach-none | makeup | home | home-done   (RULES F3 own work done, F4 make-ups; synthetic, nothing reaches a server)
+ *   /clubhouse-preview/coachhelm-practice-library ?tab=drills | drill | groups | templates &state=empty | library | archived | failed | off   (archived: drills the team archived, listed apart with Restore; failed: the tab's own didn't-load page; off: Practice isn't on yet)
+ *   /clubhouse-preview/coachhelm-practice-home ?state=empty | empty-new | firstrun | new | capped | player | player-empty | failed | off | noteam   (capped: more plans than Home reads, said on the page; Practice, the tab; failed, off and noteam are the route's own pages; synthetic plans, nothing reaches a server)
+ *   /clubhouse-preview/coachhelm-practice-insights ?state=default | empty | error | hours | hours-empty | weeks2 | weeks6 | sgfailed | loading   (Insights and Hours over six weeks of synthetic plans; error: Insights didn't load)
+ *   /clubhouse-preview/coachhelm-practice-builder ?state=empty | blocks | sheet | add | stations | ghosts | kept | groups | drills | review | publish | stale | failed   (add: a new Team block's sheet; stations: a new Stations block in a plan with no groups, offering the split; failed: This plan didn't load; the builder over the design page's plan; nothing reaches a server)
  *   /clubhouse-preview/coachhelm-ask ?state=… &q=…   (the Ask sub-tab; states in src/clubhouse/preview/PreviewAsk.tsx)
  *   /clubhouse-preview/coachhelm-capabilities ?task=<tool> &state=proposed | confirming | held | saved | undone | cancelled | superseded | failed | expired &density=full | compact &variant=… &play=1 | undo   (every chat capability's card)
  *   /clubhouse-preview/coachhelm-views ?view=standing ?state=early | empty | womens | nobaseline | thin | readsfailed | gamepartial | gameempty | gameedge | gamefailed | failed | off | loading   (the player's Standing, with How you play; Jonah)
@@ -513,9 +517,9 @@ export default async function ClubhousePreview({
             initialEvent={event}
             initialNew={isNew === '1'}
             data={{
-              ...(state === 'empty' ? PREVIEW_CALENDAR_EMPTY : state === 'firstrun' ? PREVIEW_CALENDAR_FIRST : state === 'failed' ? PREVIEW_CALENDAR_FAILED : state === 'partial' ? PREVIEW_CALENDAR_PARTIAL : state === 'planfailed' ? PREVIEW_CALENDAR_PLAN_FAILED : PREVIEW_CALENDAR),
+              ...(state === 'empty' ? PREVIEW_CALENDAR_EMPTY : state === 'firstrun' ? PREVIEW_CALENDAR_FIRST : state === 'failed' ? PREVIEW_CALENDAR_FAILED : state === 'partial' ? PREVIEW_CALENDAR_PARTIAL : state === 'planfailed' ? PREVIEW_CALENDAR_PLAN_FAILED : state === 'dense' ? PREVIEW_CALENDAR_DENSE : PREVIEW_CALENDAR),
               view: calView,
-              anchor: date ?? PREVIEW_CALENDAR.anchor,
+              anchor: date ?? (state === 'dense' ? PREVIEW_CALENDAR_DENSE.anchor : PREVIEW_CALENDAR.anchor),
             }}
           />
         ),
@@ -632,6 +636,10 @@ export default async function ClubhousePreview({
       path: '/golf/dashboard/practice/plan/preview/edit',
       node: state === 'failed' ? practiceFailed('This plan') : <PreviewPracticeBuilder state={state} />,
     },
+    'coachhelm-practice-insights': {
+      path: '/golf/dashboard/practice/insights',
+      node: state === 'error' ? practiceFailed('Insights') : <PreviewPracticeInsights state={state} />,
+    },
     'coachhelm-practice-format': {
       path: '/golf/dashboard/practice/format',
       node: <PreviewPracticeFormat state={state} />,
@@ -649,6 +657,10 @@ export default async function ClubhousePreview({
     'coachhelm-practice-run': {
       path: '/golf/dashboard/practice/plan/preview',
       node: <PreviewPracticeRun state={state} />,
+    },
+    'coachhelm-practice-followup': {
+      path: state === 'home' || state === 'home-done' ? '/golf/dashboard/practice' : '/golf/dashboard/practice/plan/preview',
+      node: <PreviewPracticeFollowUp state={state} />,
     },
     'coachhelm-practice-thread': {
       path: '/golf/dashboard/coachhelm',
@@ -677,7 +689,7 @@ export default async function ClubhousePreview({
       path: '/golf/dashboard/coachhelm',
       node:
         state === 'loading' ? (
-          <CoachHelmSkeleton view="coach" />
+          <TrackRecordSkeleton />
         ) : state === 'failed' ? (
           <TrackRecord load={{ status: 'failed' }} />
         ) : state === 'off' ? (
@@ -690,7 +702,7 @@ export default async function ClubhousePreview({
       path: '/golf/dashboard/coachhelm',
       node:
         state === 'loading' ? (
-          <CoachHelmSkeleton view="coach" />
+          <MondayBriefSkeleton />
         ) : state === 'failed' ? (
           <MondayBrief load={{ status: 'failed' }} />
         ) : state === 'off' ? (

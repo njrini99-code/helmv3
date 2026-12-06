@@ -163,14 +163,13 @@ describe('Skeletons draw the loaded page\'s lines', () => {
     expect(head.querySelector('.ch-h-head__actions')!.children).toHaveLength(2);
   });
 
-  it('Home: a coach\'s head is followed by the week\'s sheet, then the scoring form\'s band and the team\'s four parts, as the loaded page draws them (visual pass 2026-10-28), and its Up next card has invitees and an action; a player\'s has neither, nor the brief (review 2026-10-18)', () => {
+  it('Home: a coach\'s head is followed by the dashboard grid the loaded desk page draws (CoachHome), never the retired sheet, form band or leaderboard, and its Up next card has invitees and an action; a player\'s has neither, nor the brief (review 2026-10-18)', () => {
     const coach = render(<HomeSkeleton />);
     const main = coach.container.querySelector('main')!;
     const order = [...main.children].map((c) => c.className.split(' ')[0]);
-    expect(order.slice(order.indexOf('ch-h-head'), order.indexOf('ch-h-head') + 4)).toEqual(['ch-h-head', 'ch-h-sheet', 'ch-h-form', 'ch-h-legs']);
-    expect(main.querySelectorAll('.ch-h-form .ch-h-form__figs > div')).toHaveLength(3);
-    // Shapes only: the plot's box is there, with no line drawn in it.
-    expect(main.querySelector('.ch-h-form__plot')!.children).toHaveLength(0);
+    expect(order.slice(order.indexOf('ch-h-head'))).toEqual(['ch-h-head', 'ch-h-dash']);
+    expect(main.querySelector('.ch-h-sheet, .ch-h-form, .ch-h-legs, .ch-h-lb')).toBeNull();
+    expect(main.querySelectorAll('.ch-h-dash .ch-h-dash__card')).toHaveLength(4);
     expect(main.querySelector('.ch-h-head')!.children).toHaveLength(4);
     expect(main.querySelector('.ch-hm-skel__act')).not.toBeNull();
     coach.unmount();
@@ -181,8 +180,9 @@ describe('Skeletons draw the loaded page\'s lines', () => {
         <HomeSkeleton />
       </ClubhouseMarker>,
     );
-    expect(player.container.querySelector('.ch-h-form')).toBeNull();
-    expect(player.container.querySelector('.ch-h-legs')).toBeNull();
+    // The player's desk Home (PlayerHome) is the same grid.
+    expect(player.container.querySelector('.ch-h-form, .ch-h-legs, .ch-h-lb')).toBeNull();
+    expect(player.container.querySelectorAll('.ch-h-dash .ch-h-dash__card')).toHaveLength(4);
     expect(player.container.querySelector('.ch-h-head')!.children).toHaveLength(3);
     expect(player.container.querySelector('.ch-h-head .ch-h-head__actions')!.children).toHaveLength(2);
     expect(player.container.querySelector('.ch-hm-skel__act')).toBeNull();

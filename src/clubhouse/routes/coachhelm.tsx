@@ -17,7 +17,8 @@ import { PlayerFile } from '../screens/coachhelm/file/PlayerFile';
 import { YourWeek } from '../screens/coachhelm/file/YourWeek';
 import { loadCoachRead, loadPlayerRead } from '../data/coachhelm-read-view';
 import { FILE_BYPASS, FILE_VIEW, PLAYER_HELM_HREF, READ_VIEW, coachPlayerHref, playerFileHref, type PlayerFileCard } from '../data/coachhelm-views-shape';
-import { ReadPage, ReadSkeleton } from '../screens/coachhelm/read/ReadPage';
+import { ReadPage } from '../screens/coachhelm/read/ReadPage';
+import { ReadSkeleton } from '../screens/coachhelm/read/ReadSkeleton';
 import { emptyTeamBoard, loadCoachTeamBoard } from '../data/coachhelm-team';
 import { TeamBoard } from '../screens/coachhelm/team/TeamBoard';
 import { TeamBoardSkeleton } from '../screens/coachhelm/team/TeamBoardSkeleton';
@@ -34,14 +35,13 @@ import { loadCoachMondayBrief } from '../data/coachhelm-monday-brief';
 import { landsOnGame, PLAYER_HELM_DEVELOPMENT_HREF, playerHelmDrill, type ChViewLoad, type ChViewVoice, type CoachPlayerView as CoachPlayerViewName, type PlayerHelmView } from '../data/coachhelm-views-shape';
 import { Ask } from '../screens/coachhelm/chat/Ask';
 import { AskSkeleton } from '../screens/coachhelm/chat/AskSkeleton';
-import { CoachHelmSkeleton } from '../screens/coachhelm/CoachHelmSkeleton';
 import { CoachHelmSwitchFrame } from '../screens/coachhelm/SwitchFrame';
 import { CoachPlayerFailed, CoachPlayerNotOnTeam } from '../screens/coachhelm/views/CoachPlayerStates';
 import { DeepDive } from '../screens/coachhelm/views/DeepDive';
 import { DiveSkeleton, StandingSkeleton } from '../screens/coachhelm/views/Skeletons';
 import { Standing } from '../screens/coachhelm/views/Standing';
-import { TrackRecord } from '../screens/coachhelm/views/TrackRecord';
-import { MondayBrief } from '../screens/coachhelm/views/MondayBrief';
+import { TrackRecord, TrackRecordSkeleton } from '../screens/coachhelm/views/TrackRecord';
+import { MondayBrief, MondayBriefSkeleton } from '../screens/coachhelm/views/MondayBrief';
 import { resolveClubhouseTeam } from './team';
 import { NoTeam } from '../ui/NoTeam';
 import '../styles/coachhelm.css';
@@ -93,7 +93,7 @@ async function CoachHelmView({ coachId, teamId, ask, conversationId, initialPlay
   // Ask is CoachHelm's, so it is off when CoachHelm is off for this coach, their team or GolfHelm, as the Team page is: the
   // address that led here is answered with the Team page's own "CoachHelm is off", and a lookup that failed with Ask's own
   // "did not load" notice, never with a chat that runs against a switch that is off.
-  const gate = await loadCoachHelmGate(coachId);
+  const gate = await loadCoachHelmGate(coachId, teamId);
   if (gate.status === 'off') return <CoachHelmOff off={gate.off} />;
   if (gate.status === 'failed') return <Ask load={{ status: 'failed' }} />;
   return <Ask slashFlags={{ plans: true, lineup: isFlagEnabled('golf_tournaments_v1') }} load={await loadAskCoachHelm({ conversationId })} />;
@@ -123,7 +123,7 @@ async function CoachPlayerFilePage({ coachId, teamId, playerId, at, insight }: {
   const { scope } = checked;
   const card = at && FILE_CARDS.includes(at) ? (at as PlayerFileCard) : undefined;
   return (
-    <Suspense fallback={<FileSkeleton first={scope.head.first} />}>
+    <Suspense fallback={<FileSkeleton first={scope.head.first} chained />}>
       <CoachPlayerFileRead scope={scope} at={card} insight={insight} />
     </Suspense>
   );
@@ -154,8 +154,8 @@ async function CoachTrackRecordView({ coachId, teamId }: { coachId: string; team
 }
 
 /** CoachHelm reads' team page (`?view=team-reads`, flag `coachhelm_reads_v1` and the team listed; the route checks both). */
-async function CoachTeamReadsView({ teamId }: { teamId: string }) {
-  return <TeamReads load={await loadCoachTeamReads({ teamId })} />;
+async function CoachTeamReadsView({ coachId, teamId }: { coachId: string; teamId: string }) {
+  return <TeamReads load={await loadCoachTeamReads({ coachId, teamId })} />;
 }
 
 /** The coach's Monday brief (`?view=monday-brief`, flag `coachhelm_monday_brief_v1`; the route checks the flag). Its loader checks the CoachHelm gate. */
@@ -263,7 +263,7 @@ export async function ClubhouseCoachHelmRoute({ view, player, c, insight, open, 
     if (view === READ_VIEW && typeof player === 'string') {
       if (typeof insight !== 'string') redirect(coachPlayerHref('deep-dive', player));
       return (
-        <Suspense fallback={<ReadSkeleton />}>
+        <Suspense fallback={<ReadSkeleton chained />}>
           <CoachReadPage coachId={team.coachId} teamId={team.teamId} playerId={player} insight={insight} />
         </Suspense>
       );
@@ -273,13 +273,13 @@ export async function ClubhouseCoachHelmRoute({ view, player, c, insight, open, 
       if (!readsOnForTeam(team.teamId)) redirect(COACHHELM_BOARD_PATH);
       return (
         <Suspense fallback={<TeamReadsSkeleton chained />}>
-          <CoachTeamReadsView teamId={team.teamId} />
+          <CoachTeamReadsView coachId={team.coachId} teamId={team.teamId} />
         </Suspense>
       );
     }
     if (view === 'track-record' && isTrackRecordEnabled()) {
       return (
-        <Suspense fallback={<CoachHelmSkeleton view="coach" chained />}>
+        <Suspense fallback={<TrackRecordSkeleton chained />}>
           <CoachTrackRecordView coachId={team.coachId} teamId={team.teamId} />
         </Suspense>
       );
@@ -289,7 +289,7 @@ export async function ClubhouseCoachHelmRoute({ view, player, c, insight, open, 
     if (typeof player === 'string') {
       if (view === FILE_VIEW) {
         return (
-          <Suspense fallback={<FileSkeleton first={null} />}>
+          <Suspense fallback={<FileSkeleton first={null} chained />}>
             <CoachPlayerFilePage coachId={team.coachId} teamId={team.teamId} playerId={player} at={typeof atCard === 'string' ? atCard : undefined} insight={typeof insight === 'string' ? insight : undefined} />
           </Suspense>
         );
@@ -306,7 +306,7 @@ export async function ClubhouseCoachHelmRoute({ view, player, c, insight, open, 
     // The Monday brief is the coach's alone, and only with its flag on; with it off the address is the board.
     if (view === 'monday-brief' && isMondayBriefEnabled()) {
       return (
-        <Suspense fallback={<CoachHelmSkeleton view="coach" chained />}>
+        <Suspense fallback={<MondayBriefSkeleton chained />}>
           <CoachMondayBriefView coachId={team.coachId} teamId={team.teamId} />
         </Suspense>
       );
@@ -327,7 +327,7 @@ export async function ClubhouseCoachHelmRoute({ view, player, c, insight, open, 
     if (view === READ_VIEW) {
       if (typeof insight !== 'string') redirect(PLAYER_HELM_HREF['deep-dive']);
       return (
-        <Suspense fallback={<ReadSkeleton />}>
+        <Suspense fallback={<ReadSkeleton chained />}>
           <PlayerReadView playerId={session.player.id} insight={insight} />
         </Suspense>
       );

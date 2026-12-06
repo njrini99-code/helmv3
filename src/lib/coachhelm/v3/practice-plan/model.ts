@@ -80,6 +80,11 @@ export interface PlanWhy {
   sources: Array<{ ref: string; label: string }>;
   lean: boolean;
   routine: boolean;
+  /**
+   * CoachHelm's own reasoning for this block ("Runs to 2:30 so Ava and Jade, in class until 2:15, make every turn"), coach only. The
+   * helper never writes it into the block's `note`, which players read (audit 1 Dec 2026, P0). Absent on blocks the helper didn't make.
+   */
+  note?: string;
 }
 export interface PlanDraft {
   body: PlanBodyV2;
@@ -143,6 +148,76 @@ export function withOwnLines(body: PlanBodyV2, playerId: string, rows: ReadonlyA
   return { ...body, variants: { ...body.variants, main: { blocks } } };
 }
 
+/**
+ * A draft saved before the helper's reasoning moved to `why` (audit 1 Dec 2026, P0) has it in a routine block's `note`, where a
+ * player's copy reads it. Moved here on load: the coach's copy still draws it as the Why, and the next save leaves the body without
+ * it. A block whose `why` already carries a note keeps its `note`: that one is the coach's own. `moved` counts the blocks changed.
+ */
+export function liftHelperNotes(body: PlanBodyV2, why: Record<string, PlanWhy>): { body: PlanBodyV2; why: Record<string, PlanWhy>; moved: number } {
+  let moved = 0;
+  const nextWhy = { ...why };
+  const lift = (layout: PlanLayout): PlanLayout => ({
+    blocks: layout.blocks.map((b): PlanBlock => {
+      const w = nextWhy[b.id];
+      if (!w?.routine || w.note !== undefined || !b.note.trim()) return b;
+      moved += 1;
+      nextWhy[b.id] = { ...w, note: b.note };
+      return { ...b, note: '' };
+    }),
+  });
+  const main = lift(body.variants.main);
+  const rain = body.variants.rain ? lift(body.variants.rain) : null;
+  if (!moved) return { body, why, moved };
+  return { body: { ...body, variants: { main, rain } }, why: nextWhy, moved };
+}
+
+/**
+ * The plan with only active team members on it (audit 1 Dec 2026, P1): the save refuses any `players` id that isn't an active
+ * member (practice_plan_player_not_on_team), so one player leaving the team locked every save and publish. Drops them from the
+ * plan's players, its groups, Course pairings and Own work lines. `dropped` is how many distinct players went.
+ */
+export function keepActivePlayers(body: PlanBodyV2, active: ReadonlySet<string>): { body: PlanBodyV2; dropped: number } {
+  const gone = new Set([...body.players, ...body.groups.flatMap((g) => g.players)].filter((p) => !active.has(p)));
+  if (!gone.size) return { body, dropped: 0 };
+  const keep = (ids: string[]) => ids.filter((p) => !gone.has(p));
+  const prune = (layout: PlanLayout): PlanLayout => ({
+    blocks: layout.blocks.map((b): PlanBlock => {
+      if (b.kind === 'course') return { ...b, pairings: b.pairings.map((p) => ({ ...p, players: keep(p.players) })).filter((p) => p.players.length > 0) };
+      if (b.kind === 'own') return { ...b, lines: Object.fromEntries(Object.entries(b.lines).filter(([p]) => !gone.has(p))) };
+      return b;
+    }),
+  });
+  return {
+    body: { ...body, players: keep(body.players), groups: body.groups.map((g) => ({ ...g, players: keep(g.players) })), variants: { main: prune(body.variants.main), rain: body.variants.rain ? prune(body.variants.rain) : null } },
+    dropped: gone.size,
+  };
+}
+
+/**
+ * RULES R10: the practice's end that would hold the whole plan, rounded up to 5 minutes, for "Extend the practice to 5:10". null
+ * when the plan ends in time, or the practice has no end.
+ */
+export function extendedEnd(body: PlanBodyV2, eventStart: Date, eventEnd: Date | null): Date | null {
+  if (!eventEnd) return null;
+  const at = eventStart.getTime() + totalMinutes(body.variants.main) * 60_000;
+  if (at <= eventEnd.getTime()) return null;
+  const step = 5 * 60_000;
+  return new Date(Math.ceil(at / step) * step);
+}
+
+/**
+ * RULES R13, Discard edits: the draft set back to the live version. `live` is the version body as `parseVersionBody` reads it (Own
+ * work lines empty), `lines` the version's lines for every player, put back on their blocks. The live layout goes where it was
+ * published from (`activeVariant`); the other layout is the draft's, since a version holds only the one.
+ */
+export function restoreLiveBody(draft: PlanBodyV2, live: PlanBodyV2, lines: ReadonlyArray<{ block_id: string; player_id: string; line: string }>, activeVariant: 'main' | 'rain' = 'main'): PlanBodyV2 {
+  const byBlock = new Map<string, Record<string, string>>();
+  for (const l of lines) byBlock.set(l.block_id, { ...(byBlock.get(l.block_id) ?? {}), [l.player_id]: l.line });
+  const layout: PlanLayout = { blocks: live.variants.main.blocks.map((b): PlanBlock => (b.kind === 'own' ? { ...b, lines: byBlock.get(b.id) ?? {} } : b)) };
+  const variants = activeVariant === 'rain' ? { main: draft.variants.main, rain: layout } : { main: layout, rain: draft.variants.rain };
+  return { ...live, variants };
+}
+
 /** The automatic rotation: [turn][station] = group id or ''. Each group moves one station a turn. */
 export function autoGrid(b: Pick<StationsBlock, 'stations' | 'groupIds' | 'turns'>): string[][] {
   const n = b.stations.length;
@@ -164,6 +239,8 @@ export interface PathStop {
   place: string;
   group: string | null;
   note: string;
+  /** A Stations block's stop: the station the rotation puts the group at. Its place and note need not be unique, so this says which. */
+  stationId?: string;
 }
 
 /** A player's stops: the only thing a player's copy is built from. */
@@ -186,7 +263,7 @@ export function pathFor(body: PlanBodyV2, playerId: string, eventStart: Date, la
         const station = i >= 0 ? b.stations[i] : undefined;
         if (!station) return;
         const s = start + t * (b.turnMin + b.moveMin) * 60_000;
-        out.push(stop(station.place, s, s + b.turnMin * 60_000, station.note));
+        out.push({ ...stop(station.place, s, s + b.turnMin * 60_000, station.note), stationId: station.id });
       });
     }
   }
@@ -251,8 +328,15 @@ export function validatePlan(body: PlanBodyV2, ctx: { eventStart?: Date; eventEn
     if (b.kind === 'stations') {
       if (b.stations.length > 8) errors.push({ code: 'CH-17109', message: 'A block can have up to 8 stations.', blockId: b.id });
       if (b.len !== stationsLen(b)) errors.push({ code: 'CH-17109', message: `${b.title}: the length doesn’t match its turns.`, blockId: b.id });
+      // RULES R7: groups always cover stations. No groups means nobody rotates, and a player's copy has no stop for the block at all.
+      if (!body.groups.length) errors.push({ code: 'CH-17104', message: `${b.title}: Stations need groups. Add groups or make it a Team block.`, blockId: b.id });
       if (b.groupIds.length > b.stations.length) errors.push({ code: 'CH-17103', message: `${b.groupIds.length} groups but ${b.stations.length} stations. Add a station or take a group out of this block.`, blockId: b.id });
-      for (const id of b.groupIds) if (!body.groups.find((g) => g.id === id)?.players.length) errors.push({ code: 'CH-17104', message: `${groupName(id)} has no players.`, blockId: b.id });
+      else {
+        // Every group rotates through the block: a group left out of the rotation has no stop for it (R7).
+        const rotating = new Set(gridOf(b).flat().filter(Boolean));
+        for (const g of body.groups) if (!rotating.has(g.id)) errors.push({ code: 'CH-17103', message: `Group ${g.name} isn’t in ${b.title}. Add a station or take the group out.`, blockId: b.id });
+      }
+      for (const id of b.groupIds) if (!body.groups.some((g) => g.id === id)) errors.push({ code: 'CH-17104', message: `${groupName(id)} has no players.`, blockId: b.id });
       gridOf(b).forEach((row, t) => {
         const seen = new Set<string>();
         const s = start + t * (b.turnMin + b.moveMin) * 60_000;
@@ -268,11 +352,18 @@ export function validatePlan(body: PlanBodyV2, ctx: { eventStart?: Date; eventEn
       mark(b.coach, start, start + b.len * 60_000, b.id);
     }
     at += b.len * 60_000;
+    // Each block that ends after practice does is named, so the row can say so (audit 1 Dec 2026, C). The plan's total line follows the loop.
+    if (ctx.eventEnd && at > ctx.eventEnd.getTime()) warnings.push({ code: 'CH-17106', message: `${b.title} runs past ${clock(ctx.eventEnd, zone)}.`, blockId: b.id });
     const drills = b.kind === 'team' ? [b.drill] : b.kind === 'stations' ? b.stations.map((s) => s.drill) : [];
     if (ctx.drillIds) for (const d of drills) if (d && !ctx.drillIds.has(`${d.src}:${d.id}`)) errors.push({ code: 'CH-17001', message: `${b.title}: that drill isn’t in the bank.`, blockId: b.id });
   }
-  if (body.groups.length) {
-    for (const p of body.players) if (!body.groups.some((g) => g.players.includes(p))) warnings.push({ code: 'CH-17105', message: `${ctx.names?.get(p) ?? 'A player'} isn’t in a group.` });
+  // R7: with a Stations block, every group has players and every plan player is in a group, or someone has no stops: errors.
+  // Without one, a player outside the groups still follows every Team block, so it stays a warning.
+  const firstStations = blocks.find((b) => b.kind === 'stations');
+  if (firstStations) for (const g of body.groups) if (!g.players.length) errors.push({ code: 'CH-17104', message: `Group ${g.name} has no players.`, blockId: firstStations.id });
+  if (body.groups.length || firstStations) {
+    for (const p of body.players)
+      if (!body.groups.some((g) => g.players.includes(p))) (firstStations ? errors : warnings).push({ code: 'CH-17105', message: `${ctx.names?.get(p) ?? 'A player'} isn’t in a group.`, ...(firstStations ? { blockId: firstStations.id } : {}) });
   }
   if (ctx.eventEnd && at > ctx.eventEnd.getTime()) warnings.push({ code: 'CH-17106', message: `${Math.round((at - ctx.eventEnd.getTime()) / 60000)} min past the end of practice (${clock(ctx.eventEnd, zone)}).` });
   return { errors, warnings };

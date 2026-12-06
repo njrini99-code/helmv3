@@ -19,7 +19,7 @@ import { chTrail } from '../../lib/track';
 import { formatToPar } from '../../lib/format';
 import { PhoneTop } from '../../shell/phone-chrome';
 import { ctaLabel, endedLive, listLede } from './model';
-import { Meta, Pos, StatusPill, ToParPlate } from './parts';
+import { Meta, Pos, StatusPill, ToParPlate, viewerStandingShare } from './parts';
 import { isPlainClick, noteOpenedFromList } from './return-state';
 import { playRoundHref } from './RoundsShowcase';
 import '../../styles/qualifiers.css';
@@ -202,7 +202,7 @@ export function QualifiersList({ data, live }: { data: ChQList; live?: Record<st
                 {hero && (
                   <section className="ch-qf-sec is-focus" aria-labelledby="ch-qf-now">
                     <h2 id="ch-qf-now">Active</h2>
-                    <HeroWithNext item={hero} standingsError={data.standingsError} today={data.today} line={live?.[hero.id]} coach={coach} />
+                    <HeroWithNext item={hero} standingsError={data.standingsError} today={data.today} line={live?.[hero.id]} coach={coach} carry={!data.rulesError} />
                   </section>
                 )}
                 {rest.length > 0 && (
@@ -211,7 +211,7 @@ export function QualifiersList({ data, live }: { data: ChQList; live?: Record<st
                     <h2 id="ch-qf-active">{restUpcoming ? 'Upcoming' : hero ? 'Also active' : 'Upcoming and live'}</h2>
                     <div className="ch-qf-grid is-ledger">
                       {rest.map((i) => (
-                        <Card key={i.id} item={i} standingsError={data.standingsError} today={data.today} line={live?.[i.id]} coach={coach} />
+                        <Card key={i.id} item={i} standingsError={data.standingsError} today={data.today} line={live?.[i.id]} coach={coach} carry={!data.rulesError} />
                       ))}
                     </div>
                   </section>
@@ -222,7 +222,7 @@ export function QualifiersList({ data, live }: { data: ChQList; live?: Record<st
                     {concluded.length ? (
                       <div className="ch-qf-grid is-ledger">
                         {concluded.map((i) => (
-                          <Card key={i.id} item={i} standingsError={data.standingsError} today={data.today} line={live?.[i.id]} coach={coach} />
+                          <Card key={i.id} item={i} standingsError={data.standingsError} today={data.today} line={live?.[i.id]} coach={coach} carry={!data.rulesError} />
                         ))}
                       </div>
                     ) : (
@@ -265,7 +265,7 @@ export function LiveLine({ line }: { line?: ChQLiveLine }) {
  * are in the strong line, the total on its plate, the rest quiet beside them, in the sentence's order. It is read, and found, as
  * the one sentence it was.
  */
-function Standing({ lead, place, toPar, rest }: { lead: string; place?: string | null; toPar?: number | null; rest?: string | null }) {
+function Standing({ lead, place, toPar, rest, share }: { lead: string; place?: string | null; toPar?: number | null; rest?: string | null; share?: string | null }) {
   const said = [lead, place, toPar !== undefined ? formatToPar(toPar) : null, rest].filter(Boolean).join(' · ');
   return (
     <span className="ch-qf-mine ch-qf-you-line__me ch-num">
@@ -273,21 +273,26 @@ function Standing({ lead, place, toPar, rest }: { lead: string; place?: string |
       <span className="ch-qf-mine__v" aria-hidden="true">
         <b>{lead}</b>
         {place && <span>{place}</span>}
-        {toPar !== undefined && <ToParPlate value={toPar} size="card" />}
+        {/* W12: the viewer's own standing is a named figure; its total rolls on a real change (DigitRoll). */}
+        {/* MO-6: the plate travels into 'You vs the line' as the qualifier's page pushes in (lib/share-morph.ts). */}
+        {toPar !== undefined && <ToParPlate value={toPar} size="card" roll share={share} />}
         {rest && <span>{rest}</span>}
       </span>
     </span>
   );
 }
 
-function Mine({ item }: { item: ChQListItem }) {
+function Mine({ item, carry = false }: { item: ChQListItem; carry?: boolean }) {
   if (!item.mine) return null;
+  // MO-6: the figure the player came to check carries into the qualifier's page; not when the tie rule didn't load (the
+  // page may order a tie differently, Q15), and a player with no rounds in has no figure to carry.
+  const share = carry ? viewerStandingShare(item.id) : null;
   if (!item.mine.entered) return <span className="ch-qf-mine ch-qf-you-line__me is-out">You aren’t entered</span>;
   if (!item.mine.played) return <Standing lead="You’re entered" rest="no rounds in yet" />;
   // Once the coach confirms the squad, the line says whether you made it (wave 7); before that, or with the read failed, the standing.
-  if (item.mine.squad === true) return <Standing lead="You made the squad" place={placeOf(item.mine.position)} toPar={item.mine.toPar} />;
-  if (item.mine.squad === false) return <Standing lead={`You’re ${placeOf(item.mine.position)}`} toPar={item.mine.toPar} rest="not selected" />;
-  return <Standing lead={`You’re ${placeOf(item.mine.position)}`} toPar={item.mine.toPar} rest={`${item.mine.played} of ${item.numRounds} ${pluralWord(item.numRounds, 'round')}`} />;
+  if (item.mine.squad === true) return <Standing lead="You made the squad" place={placeOf(item.mine.position)} toPar={item.mine.toPar} share={share} />;
+  if (item.mine.squad === false) return <Standing lead={`You’re ${placeOf(item.mine.position)}`} toPar={item.mine.toPar} rest="not selected" share={share} />;
+  return <Standing lead={`You’re ${placeOf(item.mine.position)}`} toPar={item.mine.toPar} rest={`${item.mine.played} of ${item.numRounds} ${pluralWord(item.numRounds, 'round')}`} share={share} />;
 }
 
 /**
@@ -297,13 +302,13 @@ function Mine({ item }: { item: ChQListItem }) {
  * whole box, so "View leaderboard" at the foot is its words, not a second link. Not past the qualifier's last day, and not before
  * round setup is rebuilt for players.
  */
-function HeroWithNext({ item, standingsError, today, line, coach = false }: { item: ChQListItem; standingsError: boolean; today?: string; line?: ChQLiveLine; coach?: boolean }) {
+function HeroWithNext({ item, standingsError, today, line, coach = false, carry = false }: { item: ChQListItem; standingsError: boolean; today?: string; line?: ChQLiveLine; coach?: boolean; carry?: boolean }) {
   const next = item.mine?.next;
   const href = playRoundHref(item.id);
-  if (!next || !href || standingsError || endedOf(item, standingsError, today)) return <Hero item={item} standingsError={standingsError} today={today} line={line} coach={coach} />;
+  if (!next || !href || standingsError || endedOf(item, standingsError, today)) return <Hero item={item} standingsError={standingsError} today={today} line={line} coach={coach} carry={carry} />;
   return (
     <div className="ch-qf-herobox">
-      <Hero item={item} standingsError={standingsError} today={today} line={line} foot coach={coach} />
+      <Hero item={item} standingsError={standingsError} today={today} line={line} foot coach={coach} carry={carry} />
       <div className="ch-qf-herobox__foot" data-ch-code="CH-09906">
         <Button data-ctl="CTL-P009-060" variant="primary" leftIcon={Play} href={href} className="ch-qf-herobox__go">
           {[`Play round ${next.round}`, next.course].filter(Boolean).join(' · ')}
@@ -319,9 +324,9 @@ function HeroWithNext({ item, standingsError, today, line, coach = false }: { it
 
 /** P009-D3: a live qualifier past its last day; its outstanding rounds are unknown when the standings didn't load. */
 const endedOf = (item: ChQListItem, standingsError: boolean, today: string | undefined) =>
-  endedLive({ status: item.status, endDate: item.endDate, today, entrants: item.entrants, numRounds: item.numRounds, submitted: standingsError ? null : item.submitted });
+  endedLive({ status: item.status, endDate: item.endDate, today, entrants: item.entrants, numRounds: item.numRounds, submitted: standingsError ? null : item.submitted, owed: standingsError ? null : (item.owed ?? null) });
 
-function Hero({ item, standingsError, today, line, foot = false, coach = false }: { item: ChQListItem; standingsError: boolean; today?: string; line?: ChQLiveLine; foot?: boolean; coach?: boolean }) {
+function Hero({ item, standingsError, today, line, foot = false, coach = false, carry = false }: { item: ChQListItem; standingsError: boolean; today?: string; line?: ChQLiveLine; foot?: boolean; coach?: boolean; carry?: boolean }) {
   const press = usePressPrefetch();
   const live = item.status === 'in_progress' && !standingsError && item.leaders.length > 0;
   const ended = endedOf(item, standingsError, today);
@@ -335,7 +340,7 @@ function Hero({ item, standingsError, today, line, foot = false, coach = false }
         {item.description && <p>{item.description}</p>}
         <Meta startDate={item.startDate} endDate={item.endDate} squad={item.squad} course={item.course} today={today} />
         <LiveLine line={line} />
-        {!standingsError && <Mine item={item} />}
+        {!standingsError && <Mine item={item} carry={carry} />}
         {/* With a foot under the card, the foot carries this link's words. */}
         {!foot && (
           <span className="ch-qf-cta">
@@ -380,11 +385,11 @@ function Hero({ item, standingsError, today, line, foot = false, coach = false }
   );
 }
 
-function Card({ item, standingsError, today, line, coach = false }: { item: ChQListItem; standingsError: boolean; today?: string; line?: ChQLiveLine; coach?: boolean }) {
+function Card({ item, standingsError, today, line, coach = false, carry = false }: { item: ChQListItem; standingsError: boolean; today?: string; line?: ChQLiveLine; coach?: boolean; carry?: boolean }) {
   const press = usePressPrefetch();
   const ended = endedOf(item, standingsError, today);
   return (
-    <Link data-ctl="CTL-P009-062" href={detailHref(item.id)} className="ch-qf-card" onClick={opened(item.id, 'card')} {...press(detailHref(item.id))}>
+    <Link data-ctl="CTL-P009-062" href={detailHref(item.id)} className="ch-qf-card ch-lift" onClick={opened(item.id, 'card')} {...press(detailHref(item.id))}>
       <div className="ch-qf-card__h">
         <div>
           <h3>{item.name}</h3>
@@ -394,7 +399,7 @@ function Card({ item, standingsError, today, line, coach = false }: { item: ChQL
       </div>
       <Meta startDate={item.startDate} endDate={item.endDate} squad={item.squad} course={item.course} today={today} />
       <LiveLine line={line} />
-      {!standingsError && <Mine item={item} />}
+      {!standingsError && <Mine item={item} carry={carry} />}
       <span className="ch-qf-cta is-quiet">
         {ctaLabel(item.status, coach && !!ended)}
         <Icon icon={ArrowRight} size={15} />

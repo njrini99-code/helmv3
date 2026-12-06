@@ -26,7 +26,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/types/database';
 import { sendEmailNotification } from '@/lib/notifications/email';
-import { sendPushNotification } from '@/lib/notifications/push';
+import { sendPushNotification, type PushResult } from '@/lib/notifications/push';
 import { recordInAppNotification } from '@/lib/notifications/in-app';
 import type { QualifyingWorkspace, SelectionCandidate } from './types';
 import { allSettledReported } from '@/lib/settled-failures';
@@ -75,28 +75,28 @@ export async function notifyPlayersOfSelectionOutcome(
   supabase: Sb,
   workspace: QualifyingWorkspace,
 ): Promise<void> {
-  const playerIds = workspace.candidates.map((c) => c.player_id);
+  // A player out of the field (withdrew, disqualified, left the team) was never in the running: no outcome to tell.
+  const candidates = workspace.candidates.filter((c) => !c.out);
+  const playerIds = candidates.map((c) => c.player_id);
   if (playerIds.length === 0) return;
 
   // Re-read the committed rows so "selected" reflects what confirmSelection
   // just wrote, not the pre-confirm workspace snapshot this function was
   // handed (coach-pick rows can predate confirmation; top_score rows do not).
-  const { data: finalSelections } = await supabase
+  // Every read below throws on failure (qualifiers audit 2026-12-02, P1 2): a
+  // failed read used to return quietly, and the coach was told everyone knew.
+  const { data: finalSelections, error: selectionsError } = await supabase
     .from('golf_qualifier_selections')
     .select('player_id')
     .eq('qualifier_id', workspace.qualifier_id);
+  if (selectionsError) throw new Error(`selections read: ${describeError(selectionsError)}`);
   const selectedPlayerIds = new Set((finalSelections ?? []).map((s) => s.player_id));
-  // Nobody selected means there is no result to announce; telling every
-  // entrant 'not_selected' would be false for all of them.
-  if (selectedPlayerIds.size === 0) return;
+  // Called after a confirm that wrote a squad, so an empty read is a read that
+  // saw nothing, not a result: nobody is told, and the coach hears so.
+  if (selectedPlayerIds.size === 0) throw new Error('selections read back empty after confirm');
 
-  const { data: playerRows } = await supabase
-    .from('golf_players')
-    .select('id, user_id')
-    .in('id', playerIds);
-  if (!playerRows?.length) return;
-
-  const userIdByPlayer = new Map(playerRows.map((p) => [p.id, p.user_id]));
+  const userIdByPlayer = await readPlayerUsers(supabase, playerIds);
+  const playerRows = [...userIdByPlayer].map(([id, user_id]) => ({ id, user_id }));
 
   // SERVICE-ROLE, not the caller's client. `public.users` only allows
   // `users_select_own` and `admin_read_all`, so a coach reading a player's row
@@ -114,13 +114,13 @@ export async function notifyPlayersOfSelectionOutcome(
     .in('id', playerRows.map((p) => p.user_id).filter((id): id is string => Boolean(id)));
   // Thrown so confirmSelection tells the coach (Q-116) instead of reporting everyone told.
   if (userRowsError) throw new Error(`recipient read: ${describeError(userRowsError)}`);
-  if (!userRows?.length) return;
+  if (!userRows?.length) throw new Error('recipient read: no accounts for the entrants');
 
   const emailByUser = new Map(userRows.map((u) => [u.id, u.email]));
 
 
   await Promise.allSettled(
-    workspace.candidates.map(async (c) => {
+    candidates.map(async (c) => {
       const userId = userIdByPlayer.get(c.player_id);
       if (!userId) return;
       const email = emailByUser.get(userId);
@@ -160,4 +160,85 @@ export async function notifyPlayersOfSelectionOutcome(
       );
     }),
   );
+}
+
+/**
+ * The account behind each player, through the caller's client (the coach staffs the team). Throws on a failed read or
+ * when none of them reads back: "nobody was told" must never pass as "everyone was told".
+ */
+async function readPlayerUsers(supabase: Sb, playerIds: readonly string[]): Promise<Map<string, string | null>> {
+  const { data, error } = await supabase.from('golf_players').select('id, user_id').in('id', [...playerIds]);
+  if (error) throw new Error(`players read: ${describeError(error)}`);
+  if (!data?.length) throw new Error('players read: none of the entrants read back');
+  return new Map(data.map((p) => [p.id, p.user_id]));
+}
+
+/**
+ * A short notice to some players of a qualifier: push and the bell (no email: these follow a coach's action on the squad).
+ * Resolves whether every player was told. Told means reached on at least one channel: the bell row was written, or a push
+ * reached a device. A player with no account, or reached on neither, makes it false, so the coach is asked to tell them.
+ * Throws when the players can't be read, or none of them has an account.
+ */
+async function noticeToPlayers(
+  supabase: Sb,
+  args: { qualifierId: string; qualifierName: string; playerIds: readonly string[]; title: string; body: string; kind: string; action: string },
+): Promise<boolean> {
+  if (!args.playerIds.length) return true;
+  const users = await readPlayerUsers(supabase, args.playerIds);
+  const userIds = [...new Set([...users.values()].filter((id): id is string => Boolean(id)))];
+  if (!userIds.length) throw new Error('players read: no accounts for these players');
+  const data = { qualifierName: args.qualifierName, qualifierId: args.qualifierId, title: args.title, body: args.body };
+  const [bell, ...pushes] = await allSettledReported(
+    [
+      recordInAppNotification({
+        userIds,
+        type: 'event_reminder',
+        title: args.title,
+        body: args.body,
+        actionUrl: `/golf/dashboard/qualifiers/${args.qualifierId}`,
+        data: { kind: args.kind, qualifier_id: args.qualifierId },
+        context: args.action,
+      }),
+      ...userIds.map((userId) => sendPushNotification('qualifier_updated', userId, data)),
+    ],
+    { action: args.action, featureArea: 'qualifiers', label: args.kind },
+  );
+  const bellWritten = bell?.status === 'fulfilled' && bell.value === true;
+  // `delivered`, never `success`: an opted-out user, one with no device and a queued push all report success (push.ts).
+  const pushed = new Set(userIds.filter((_, i) => { const r = pushes[i]; return r?.status === 'fulfilled' && ((r.value as PushResult | undefined)?.delivered ?? 0) > 0; }));
+  return args.playerIds.every((playerId) => {
+    const userId = users.get(playerId);
+    return !!userId && (bellWritten || pushed.has(userId));
+  });
+}
+
+/**
+ * Reopen squad (qualifiers audit 2026-12-02): the players who were on the confirmed squad are told it is being looked at
+ * again, before anything changes for them. The confirm that follows tells everyone the outcome as usual. Resolves false
+ * when any of them was not reached, and throws when they could not be read, so the coach is told either way.
+ */
+export async function notifySquadReopened(supabase: Sb, args: { qualifierId: string; qualifierName: string; playerIds: readonly string[] }): Promise<boolean> {
+  return noticeToPlayers(supabase, {
+    ...args,
+    title: 'Your coach is reviewing the squad',
+    body: `${args.qualifierName}: the squad is being looked at again. You will hear when it is confirmed.`,
+    kind: 'qualifier_squad_reopened',
+    action: 'coachhelm.qualifying.notifyReopened',
+  });
+}
+
+/** Q1: the player whose qualifier score a coach corrected is told, with the round. False when they were not reached. */
+export async function notifyScoreCorrected(
+  supabase: Sb,
+  args: { qualifierId: string; qualifierName: string; playerId: string; roundNumber: number; total: number },
+): Promise<boolean> {
+  return noticeToPlayers(supabase, {
+    qualifierId: args.qualifierId,
+    qualifierName: args.qualifierName,
+    playerIds: [args.playerId],
+    title: 'Your qualifier score was corrected',
+    body: `${args.qualifierName}: your coach set round ${args.roundNumber} to ${args.total}. Open the qualifier to see why.`,
+    kind: 'qualifier_score_corrected',
+    action: 'coachhelm.qualifying.notifyCorrected',
+  });
 }

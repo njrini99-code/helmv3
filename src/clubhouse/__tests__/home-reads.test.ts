@@ -13,6 +13,7 @@ vi.mock('@/lib/supabase/server', async () => (await import('./supabase-fake')).f
 
 import { loadCoachHome, weekWindow, wideEventWindow } from '../data/home';
 import { loadPlayerHome } from '../data/player-home';
+import { shotsAnswer } from '../data/__tests__/sg-shots-fake';
 
 const day = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
 const round = (i: number, player: string) => ({
@@ -39,6 +40,8 @@ function base(events: unknown[] = [todayEvent()]): import('./supabase-fake').ChF
     golf_players: { data: { handicap_index: 3.1, handicap: null } },
     golf_teams: { data: { gender: 'men', created_by: 'c1', organization_id: 'o1' } },
     golf_coaches: { data: [{ id: 'c1', user_id: 'u1' }] },
+    // Every round was shot-tracked: the strokes gained policy's read (S2) settles in one pass, beside the holes and the stats rows.
+    golf_shots: shotsAnswer(rounds.map((r) => r.id)),
   };
 }
 
@@ -64,7 +67,7 @@ describe('Home reads: how deep', () => {
     expect(depth).toEqual([
       ['golf_conversations', 'golf_events', 'golf_events', 'golf_events', 'golf_events', 'golf_tasks', 'golf_team_join_requests', 'golf_team_members', 'golf_team_settings', 'golf_teams', 'golf_travel_itineraries'],
       ['golf_event_attendance', 'golf_event_attendance', 'golf_pga_standards', 'golf_rounds'],
-      ['golf_holes', 'golf_round_stats_cache'],
+      ['golf_holes', 'golf_round_stats_cache', 'golf_shots'],
     ]);
     expect(result.greeting).toMatch(/Dana$/);
     expect(result.week.agenda.length).toBe(1);
@@ -93,7 +96,7 @@ describe('Home reads: how deep', () => {
     // coach); the reply counts follow the events as before.
     expect(depth).toEqual([
       ['golf_event_attendance', 'golf_events', 'golf_events', 'golf_events', 'golf_players', 'golf_rounds', 'golf_task_assignments', 'golf_team_settings', 'golf_teams', 'golf_travel_itineraries'],
-      ['golf_coaches', 'golf_event_attendance', 'golf_holes', 'golf_pga_standards', 'golf_round_stats_cache'],
+      ['golf_coaches', 'golf_event_attendance', 'golf_holes', 'golf_pga_standards', 'golf_round_stats_cache', 'golf_shots'],
     ]);
     expect(result.coachUserId).toBe('u1');
     expect(result.legs).not.toBeNull();

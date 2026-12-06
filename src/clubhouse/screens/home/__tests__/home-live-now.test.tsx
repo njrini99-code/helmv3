@@ -13,7 +13,7 @@ vi.mock('../../../live/use-live-rounds', async (orig) => {
 });
 
 import '../../../__tests__/dialog-polyfill';
-import { PREVIEW_LIVE, PREVIEW_LIVE_EMPTY, PREVIEW_LIVE_EVENT, PREVIEW_LIVE_FINISHED, PREVIEW_LIVE_MANY, PREVIEW_LIVE_NOW, PREVIEW_LIVE_ONE } from '../../../preview/fixtures-live';
+import { PREVIEW_LIVE, PREVIEW_LIVE_EMPTY, PREVIEW_LIVE_EVENT, PREVIEW_LIVE_FAILED, PREVIEW_LIVE_FINISHED, PREVIEW_LIVE_MANY, PREVIEW_LIVE_NOW, PREVIEW_LIVE_ONE } from '../../../preview/fixtures-live';
 import { LiveNowCard } from '../LiveNowCard';
 import type { LiveSnapshot } from '../../../live/model';
 
@@ -75,6 +75,35 @@ describe('Home: Live now', () => {
     feed.override = 'offline';
     const b = card(PREVIEW_LIVE);
     expect(b.container.querySelector('[data-ch-code="CH-16605"]')!.textContent).toBe('You’re offline');
+  });
+
+  it('CH-2222 a live read that failed with nobody on screen says so with Try again, never no card', () => {
+    const { container } = card(PREVIEW_LIVE_FAILED);
+    const notice = container.querySelector<HTMLElement>('[data-ch-code="CH-2222"]')!;
+    expect(notice.getAttribute('role')).toBe('alert');
+    expect(notice.textContent).toContain('Live rounds didn’t load');
+    expect(notice.textContent).toContain('Scores entered on the course are safe.');
+    expect(within(notice).getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(container.querySelector('.ch-lv-card')).toBeNull();
+    cleanup();
+    // A poll that fails after an empty first read is the same: nobody shown is not "nobody out".
+    feed.override = 'paused';
+    expect(card(PREVIEW_LIVE_EMPTY).container.querySelector('[data-ch-code="CH-2222"]')).toBeTruthy();
+  });
+
+  it('CH-2222 Team rounds’ band and a qualifier’s On the course say the same on a failed read', () => {
+    render(<LiveNowCard initial={PREVIEW_LIVE_FAILED} phone frozen now={PREVIEW_LIVE_NOW} variant="band" />);
+    expect(document.querySelector('[data-ch-code="CH-2222"]')).toBeTruthy();
+    cleanup();
+    render(<LiveNowCard initial={PREVIEW_LIVE_FAILED} phone frozen now={PREVIEW_LIVE_NOW} variant="qualifier" />);
+    expect(document.querySelector('[data-ch-code="CH-2222"]')).toBeTruthy();
+  });
+
+  it('a first read that failed under lanes already on screen keeps them, with Can’t refresh right now (CH-16604)', () => {
+    const { container } = card({ ...PREVIEW_LIVE, error: true });
+    expect(container.querySelectorAll('.ch-lv-lane').length).toBeGreaterThan(0);
+    expect(container.querySelector('[data-ch-code="CH-16604"]')!.textContent).toBe('Can’t refresh right now');
+    expect(container.querySelector('[data-ch-code="CH-2222"]')).toBeNull();
   });
 
   it('opens the live view from the head: a chevron on the phone, a text button on a wide screen (CH-16603)', () => {

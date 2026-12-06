@@ -41,7 +41,7 @@ action, so a toast's Retry that lands does it too.
 
 | # | When | They see | How | Test |
 | --- | --- | --- | --- | --- |
-| CH-10001 | A player's RSVP reply fails | "Couldn't send your reply for Team dinner" + Retry; the reply goes back to what it was. Done: "You're going to Team dinner" (maybe: "Marked maybe for …"; can't: "Your coach knows you can't make …") | `useAction('hub.reply')` → `respondToEvent` | hub.test › CH-10001 |
+| CH-10001 | A player's accept fails | "Couldn't accept Team dinner" + Retry; Accept comes back. Done: no toast, the key reads "Accepted" | `useAction('hub.reply')`; Home's Up next Accept uses the code (`useAction('home.accept')`, NA-7: "Couldn't accept Team dinner"; the key goes back to Accept) → `respondToEvent` | hub.test › CH-10001 |
 | CH-10002 | Acknowledging a post fails | "Couldn’t acknowledge "Pairings and tee times for Thursday"" + Retry; Got it comes back | `useAction('hub.acknowledge')` → `acknowledgeAnnouncement` | hub.test › CH-10002 |
 | CH-10003 | Checking off a task fails | "Couldn't mark Sign travel waiver done" + Retry; the box unchecks. Done: "Sign travel waiver done" | `useAction('hub.completeTask')` → `completeTask` | hub.test › CH-10003 |
 | CH-10004 | A file won't open | "Couldn't open Travel waiver" + "The file may have been removed. Try again, or ask your coach to share it again." The blank tab closes | `useAction('hub.openDocument')` → `getPreviewUrl` | hub.test › CH-10004 |
@@ -79,7 +79,7 @@ Logistics first.
 | # | When | They see | How | Test |
 | --- | --- | --- | --- | --- |
 | CH-10201 | RSVPs don't load | Home's week tile (Next 7 days): "The next 7 days didn’t load."; a player's queue: "Your events didn’t load." + Try again; never an empty week. With another read failed too, the page's one notice carries Try again (the shell's CH-1209: "Some of this page didn’t load" naming the parts) and each failed section keeps only its title under its heading (`covered`); this applies to CH-10201 to CH-10204, CH-10206 and CH-10207 | `WeekTile`, `QueueTile`, `RefreshNotice`, `PageRefreshNotice` in `TeamHub` | hub.test › CH-10201, CH-1209 |
-| CH-10202 | Updates don't load | "Updates didn’t load." + "Your notifications are safe; the bell may still have them. Try again." | `Updates` | hub.test › CH-10202 |
+| CH-10202 | Updates don't load | "Updates didn’t load." + "Your notifications are safe; the bell may still have them. Try again." Any read the feed rests on that fails (either table's rows or an unread count), and a missing session, is this, never CH-10302 "Nothing new" (placeholders 2026-12-03 #2) | `Updates` | hub.test › CH-10202; notification-teams.test › CH-10202 |
 | CH-10203 | Tasks don't load | "Your tasks didn’t load." (coach: "Tasks didn’t load.") | `Tasks` | hub.test › CH-10203 |
 | CH-10204 | Documents don't load | "Documents didn’t load." + "Your files are safe." | `Documents` | hub.test › CH-10204 |
 | CH-10205 | A section crashes while drawing | "RSVPs couldn't be shown." (or the section's name); the rest of the page stays | `SectionBoundary hub.*` | hub.test › CH-10205 |
@@ -125,9 +125,10 @@ Logistics first.
 | CH-10406 | An edit is being saved | "Saving…" on the button of Edit announcement; it can't be pressed twice | `ComposeSheet` (edit) | hub.test › CH-10406 |
 | CH-10407 | Plan a trip: the travelers' classes are being checked | "Checking their classes…" once the chosen travelers have settled (350ms; a run of taps on player chips is one question). Publish never waits for it, and an answer for travelers or days no longer on screen is not shown | `ClassClashes` (`useClassCheck`) | hub.test › CH-10407 |
 
-| CH-10408 | A player's event reply is being sent | "Sending reply for Team dinner…" beside that event's selected reply. Its three choices remain disabled across tab changes until the answer; another event can save independently. Refusal restores the last confirmed reply and offers Retry | `ReplyChoices` → `useAction('hub.reply')` + Hub-lifetime event gate | hub.test › CH-10408 |
+| CH-10408 | A player's accept is being sent | "Accepting Team dinner…" in place of its Accept key, across tab changes until the answer, so nothing can be pressed twice; another event can save independently. Refusal brings Accept back and offers Retry | `ReplyChoices` → `useAction('hub.reply')` + Hub-lifetime event gate | hub.test › CH-10408 |
 | CH-10409 | A player's acknowledgment is being sent | "Acknowledging Pairings and tee times for Thursday…" on that post. Got it is unavailable in Home and Announcements, and Home keeps the same featured post until the answer. Confirmation advances to the next unread post; refusal restores Got it and offers Retry | `Acknowledgement` → `useAction('hub.acknowledge')` + Hub-lifetime post gate | hub.test › CH-10409 |
 | CH-10410 | A player's task completion or reopening is being saved | "Saving…" next to that task, read as "Saving Sign travel waiver". Only its toggle remains disabled across tab changes; another task can save independently. Refusal restores the prior state and offers Retry for the same requested state | `TaskRow` → `useAction('hub.completeTask' / 'hub.uncompleteTask')` + shared Hub-lifetime task gate | hub.test › CH-10410 |
+| CH-10411 | A post's attachment list is opened for the first time and its files are being read | After the shared wait (nothing new for 150 ms, then held at least 300 ms), one grey tile per file the post's count names (up to four), each a name bar and a type tag in the file tile's own box and the list's own spacing, read as "Loading attachments"; still, with no shimmer. Never a line of text. The files fade in over the quick beat when they arrive (placeholders 2026-12-03 #25) | `Attachments` in `screens/hub/parts.tsx` (`Skeleton`, `useBusy`, `useBusyReveal`) | hub.test › CH-10411 |
 
 ## 105xx Confirm
 
@@ -143,18 +144,18 @@ Logistics first.
 | # | When | They see | How | Test |
 | --- | --- | --- | --- | --- |
 | CH-10602 | Changing tabs | The underline slides to the new tab on the press (quick), as on a player's profile | `layoutId` on `.ch-hb-tabs__bar` | preview |
-| CH-10603 | The tab's panel swaps | The panel renders just behind the underline (`useDeferredValue`) and fades in with a 6px rise (base) while the old one fades out (quick), hidden from assistive tech. Instant with reduced motion; never on first paint | `Swap` (`ui/Swap.tsx`) | hub.test › CH-10409 |
+| CH-10603 | The tab's panel swaps | The panel renders just behind the underline (`useDeferredValue`) and fades in with a 6px rise (base) while the old one fades out (quick), hidden from assistive tech. Under Reduce Motion a 180 ms crossfade with nothing moving; instant with Animations off; never on first paint | `Swap` (`ui/Swap.tsx`) | hub.test › CH-10409 |
 
 ## 107xx Haptics
 
 | # | When | They feel | How | Test |
 | --- | --- | --- | --- | --- |
-| CH-10701 | A tab, an RSVP reply, an audience or transport choice, a player chip, a file to attach or take off | select; the current choice is silent | `haptic('select')` | hub.test › CH-10001 |
+| CH-10701 | A tab, an Accept, an audience or transport choice, a player chip, a file to attach or take off | select; the current choice is silent | `haptic('select')` | hub.test › CH-10001 |
 | CH-10702 | Delete (before the question), a form sent with a mistake | warning | `haptic('warning')` | hub.test › CH-10501 |
 
 ## 108xx Accessibility
 
 | # | What | How | Test |
 | --- | --- | --- | --- |
-| CH-10801 | The sections are real tabs (selected state, each controls its panel); an RSVP is a radio group named for its event; a task's box names the task and says when it's done | `role="tablist|tab|tabpanel"`, `radiogroup`, `aria-pressed` | hub.test |
+| CH-10801 | The sections are real tabs (selected state, each controls its panel); Accept is a button named for its event ("Accept Team dinner"); a task's box names the task and says when it's done | `role="tablist|tab|tabpanel"`, `aria-label`, `aria-pressed` | hub.test |
 | CH-10802 | No axe violations in any preview state, 1280px and 390px | `npm run clubhouse:a11y` | a11y scan |

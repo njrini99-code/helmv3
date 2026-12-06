@@ -33,8 +33,9 @@ Screen:                  src/clubhouse/screens/stats/StatsTeam.tsx (server) -> S
                          islands) | StatsTeamPhoneShs.tsx (useChPhone, 820px; the Stats v2 phone, its flag removed on
                          2026-11-11, which reuses StatsTeamPhone.tsx's parts); a phone area's detail is
                          StatsDetailScreen.tsx (detail.tsx, use-stats-detail.ts)
-Skeleton:                src/clubhouse/screens/stats/StatsSkeleton.tsx (CH-4401) and StatsRouteSkeleton.tsx, shown by
-                         both loading.tsx files
+Skeleton:                src/clubhouse/screens/stats/StatsBentoSkeleton.tsx (CH-4401 on a desk, in the bento's shape),
+                         ShsSkeleton.tsx (phone) and StatsSkeleton.tsx (the board layout), picked by
+                         StatsRouteSkeleton.tsx, shown by both loading.tsx files
 Route error:             both error.tsx files (RouteErrorBoundary, the shell's route error view)
 ```
 
@@ -87,7 +88,7 @@ and SG sort are local state and have no action record.
 | `screens/stats/StatsTeamPhone.tsx` | The phone parts `StatsTeamPhoneShs` reuses (`Players`, `Putting`, the figure and trend readings) and `ScoreLine` (also used by the player's phone profile) | 41901, 41805 |
 | `screens/stats/StatsDetailScreen.tsx`, `detail.tsx`, `use-stats-detail.ts`, `detail-route.ts` | A phone area's pushed detail (scoring, game, players; `?area=`) | — |
 | `screens/stats/TeamTape.tsx`, `TeamRank.tsx`, `TeamTrendChart.tsx`, `StatsTeamFirstRun.tsx` | The team's figure tape, the ranked grid, the trend chart, the first-run page | — |
-| `screens/stats/StatsSkeleton.tsx` | The route skeleton (shared with the profile) | 40201 |
+| `screens/stats/StatsBentoSkeleton.tsx`, `StatsSkeleton.tsx` | The route skeleton on a desk, in the bento's shape (shared with the profile); `StatsSkeleton.tsx` is the board layout's | 40201 |
 | `screens/stats/WindowSwitch.tsx` | The switch (with a Custom pill while a date range is on), the words for each window and `changeWords` | 40701, 40702 |
 | `screens/stats/StatsFilter.tsx` | The round filter: Filter button, chips, count line, the per-18 note, the sheet (with Holes), `FilterEmpty`, `EarlyRead`, `NineHint` (shared with the profile) | CH-4101, CH-4313 to CH-4319 |
 | `screens/stats/charts.tsx` | `YardagePage`, `PuttingRings`, `FigureGauge`, `SgChangeChip` (shared with the profile; `FigureCards` was removed 2026-10-21, the tape replaced it) | 41803 |

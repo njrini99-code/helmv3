@@ -716,6 +716,13 @@
 .ch-hsw.is-phone .ch-seg__b {
   flex: 1;
 }
+/* Finding 6 (audit 2026-12-02): Team and Ask draw at 38px inside the 44px well; each answers the well's full height, a 44pt
+   target, reaching only into the well's own 3px inset (the 52px row leaves 4px more either side). */
+.ch-hsw.is-phone .ch-seg__b::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--ch-seg-inset)) 0;
+}
 /* Ask under the phone row (N13C-67): its own heights (coachhelm-ask.css) less the 52px row, so the chat still ends at the tab
    bar or the keyboard and the page does not scroll under it. Here, with the class that owns the row: a page stylesheet anchors
    only its own classes (scripts/clubhouse/css-owners.mjs). */

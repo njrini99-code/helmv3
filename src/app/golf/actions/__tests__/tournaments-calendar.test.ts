@@ -131,7 +131,8 @@ describe('createTournamentFromCalendar', () => {
     expect(m.after).toHaveLength(1);
     await m.after[0]!();
     expect(m.fanInvite).toHaveBeenCalledTimes(1);
-    expect(m.fanInvite.mock.calls[0]![0]).toMatchObject({ eventId: R1, title: 'Pinehurst Invitational' });
+    // The Bell row is written once, above; the fan-out sends email and push only (calendar audit F19).
+    expect(m.fanInvite.mock.calls[0]![0]).toMatchObject({ eventId: R1, title: 'Pinehurst Invitational', bellWritten: true });
   });
 
   it('a convert refreshes R1’s Bell row', async () => {

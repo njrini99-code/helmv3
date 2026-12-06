@@ -50,6 +50,61 @@ occurrence that has not happened yet. Class rows no longer end the first-run
 empty state, and an all-day row written as the team's own day edges is read with
 `eventDaySpan` in the Clubhouse loader.
 
+## Copy a week (CAL-3, 2026-12-03, needs security review)
+
+- `copyGolfEventsToNextWeek({ fromWeek, sourceIds, notify })` in `calendar-events.ts` (observed as
+  `copyGolfEventsToNextWeek`) publishes next week's copies of chosen events, each through `createGolfEventImpl`, so the
+  coach-only rule, team scoping, validation and invitations are a single publish's. The server re-decides what may be
+  copied (`src/lib/calendar/copy-week.ts`: practice, meeting, other of that week, not cancelled, not a series' day),
+  reads the sources only on the coach's team, and invites the coach's own invitees (`notified_at`) still on the active
+  roster.
+- Each copy moves 7 days on the team's wall clock (`shiftZoned`: the target day's own offset, so a DST week keeps its
+  times; a reply deadline moves with it) and is published under `copyKey(team, source, day)`, a fixed id, so a retry or a
+  second press lands on the copy already made (createGolfEvent's request-id readback).
+- `createGolfEventImpl(data, { notify })`: `notify: false` skips the post-response fan-out only; every other caller keeps
+  the default. Copies tell no one unless the coach turns on "Tell invited players", and then only events with replies on.
+- The answer lists each source as published, skipped (with why) or failed; any failure makes it `success: false` with
+  the failed titles named, and each failure is logged (`golf.copyGolfEventsToNextWeek.item`).
+- UI: Clubhouse More › Copy a week (`src/clubhouse/screens/calendar/copy-week.tsx`, P006 60185, 60691 / CH-6025, 60809).
+
+## Calendar audit fixes (2026-12-03)
+
+From `~/helm-audit-runs/2026-12-03-calendar-audit/REPORT.md`:
+
+- **Player attendance writes (F1, held).** Migration
+  `20261203120000_golf_event_attendance_player_guard` adds a trigger so a
+  player may write only `status` and `rsvp_at` on their own row (`notes` stays
+  coach-only, its one writer is coach-gated), and not after the event started,
+  was cancelled or passed `rsvp_deadline`. It is HELD (`supabase/migrations/HELD.md`).
+- **Recipients are the active roster (F6).** Every event-message sender
+  (`notifyEventUpdate`, `notifyEventSeriesUpdate`, `fanOutEventCancelled`,
+  series fan-outs in `recurring-events.ts`) and the reminder cron drop
+  attendance rows of players no longer active on the event's team
+  (`src/lib/calendar/active-roster.ts`). In the senders a failed roster read
+  keeps everyone, as before; the reminder cron stops the run on it, as on its
+  other reads, and the next tick tries again.
+- **One invitation writer (F19).** `writeEventInvitationNotices` is the only
+  writer of `event_invitation` Bell rows; `sendEventInvitations({ skipNotices })`
+  and `EventInvitationFanOut.bellWritten` stop the second write.
+- **Series edits (F5, F11).** A series date edit writes the edited occurrence
+  last and, if any write fails, puts the rows already written back, so the
+  coach's retry computes the same move. If a row can't be put back the coach is
+  told to reload instead of retrying blindly. A series edit notifies only for a
+  title or place change (dates always), the single-event rule; notes or the
+  reply setting alone tell no one.
+- **iCal feed (F7, F17, F18).** All-day DTEND comes from `eventDaySpan` (the
+  team's own day edges); STATUS is CONFIRMED unless cancelled; the qualifier
+  feed filters `event_type = 'qualifier'`.
+- **Clubhouse (F4, F9, F13, F15, F22-F25, F27).** A start change keeps the
+  event's length only to 11:59 PM; the coach's own blocked time counts in the
+  editor's check, `findOverlaps` (`who: COACH_WHO`) and open times; a class
+  block whose class no one here owns is not drawn; the roster, blocked time and
+  Practice hours' marks are paged, not capped; the phone List lists a range of
+  past events; one occurrence of a series edited alone reads "Repeats (editing
+  this event)"; `?new=1` opens on the viewed day; `?event=<id>` that the viewer
+  can't open toasts "This event isn't available" (`ChCalendarData.eventUnavailable`);
+  the `[demo-seed]` marker never shows in notes.
+
 ## Current State
 
 Calendar and Events provide team scheduling, RSVP, attendance tracking,
@@ -105,6 +160,13 @@ The route is shared by coaches and players, but permissions and actions differ. 
 - `src/app/golf/actions/calendar-events.ts` — event lifecycle CRUD (createGolfEvent / updateGolfEvent / deleteGolfEvent), RSVP, conflicts and availability; the separate `event-lifecycle.ts` no longer exists. Coach busy time lives in `calendar-blocked-time.ts` and the notification feed in `calendar-notifications.ts` (all three were split out of the former `golf.ts`, see `src/app/golf/actions/ACTIONS.md`)
 - `src/app/golf/actions/recurring-events.ts`
 - `src/lib/calendar/**`
+- `src/app/api/calendar/events/[id]/ics/route.ts` — one event as a calendar
+  file for Clubhouse's Add to Calendar (NA-6, owner pick 2026-12-03). Session
+  client, so `golf_events` RLS decides first; then the viewer must coach the
+  event's team (`is_team_coach`) or be on its active roster. Class meetings are
+  never exported; a player gets a meeting only when invited. Every refusal is
+  one 404; signed out is 401. The file holds title, time, all-day and location
+  only, `Cache-Control: private, no-store`. Tests beside it.
 
 ## Core Data
 
@@ -260,7 +322,8 @@ legacy `is_recurring` flag in sync for older consumers.
   (`src/lib/calendar/meeting-visibility.ts` + `meeting-invites.ts`) on every
   player read that carries titles: the calendar page and its client range
   fetch (in the query, not after), player Home, the player hub, Travel's
-  "Linked to" title, `GET /api/calendar/events`, the iCal team feed (admin
+  "Linked to" title, `GET /api/calendar/events`, the single-event calendar
+  file `GET /api/calendar/events/<id>/ics` (NA-6), the iCal team feed (admin
   client: owner not a coach of the team ⇒ player view), and busy periods
   (`getUserBusyPeriodsWithStatus`: a meeting is busy time only for its
   invitees). `respondToEvent` refuses a reply to a meeting the player is not

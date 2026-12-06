@@ -57,11 +57,12 @@ describe('the words on the card are the words that are sent', () => {
   it('a qualifier: the push the action sends and the bell row of notifyQualifierCreated', () => {
     const d = qualifierDelivery('Fall qualifier', '2026-11-15');
     expect({ title: d.title, body: d.body }).toEqual({ title: 'New Qualifier Posted', body: 'Fall qualifier' });
-    expect(d.variants).toEqual([{ channel: 'in_app', title: 'New qualifier', body: `Fall qualifier starts ${longDay('2026-11-15')}` }]);
+    expect(d.variants).toEqual([{ channel: 'in_app', title: 'New qualifier', body: 'Fall qualifier starts November 15, 2026' }]);
     const action = src('src/app/golf/actions/qualifier-actions.ts');
     expect(action).toContain("'qualifier_created',");
     expect(action).toContain('{ qualifierName: validatedData.name, startDate: formattedDate }');
-    expect(action).toContain("new Date(validatedData.startDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })");
+    // The action and the card format the day through the one helper (a calendar day reads the same in every zone).
+    expect(action).toContain('const formattedDate = formatCalendarDay(validatedData.startDate);');
     const notify = src('src/lib/notifications/index.ts');
     expect(notify).toContain("title: 'New qualifier',\n    body: `${qualifierName} starts ${startDate}`,");
   });
@@ -102,7 +103,8 @@ describe('the words on the card are the words that are sent', () => {
     expect(firstStopLine(body, 'p1', start, '3:00 PM')).toBe('3:00 PM · You start on Putting green with Group A');
     expect(firstStopLine(body, 'p2', start, '3:00 PM')).toBe('3:00 PM · You start on Putting green');
     expect(firstStopLine(body, null, start, '3:00 PM')).toBe('3:00 PM · Open the plan to see where you start');
-    const action = src('src/app/golf/actions/practice-publish.ts');
+    // The publish's notices live in the core the action and the scheduled publish cron share (RULES F6).
+    const action = src('src/lib/golf/practice-publish-core.ts');
     expect(action).toContain('const fallback = `${time} · Open the plan to see where you start`;');
     expect(action).toContain("const line = first ? `${time} · You start on ${first.place}${group ? ` with Group ${group.name}` : ''}` : fallback;");
     expect(action).toContain('`Practice plan for ${word}`');

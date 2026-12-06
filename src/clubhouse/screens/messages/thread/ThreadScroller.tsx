@@ -9,6 +9,7 @@ import { FAILURE_COPY, InlineNotice } from '../../../ui/Notices';
 import { EmptyState, Skeleton } from '../../../ui/States';
 import { ListPresence, PresenceRow } from '../../../ui/ListPresence';
 import { useBusyReveal } from '../../../lib/use-busy';
+import { useArrivalAnnouncement } from './use-arrival-announcement';
 
 type MsgItem = Extract<ChThreadItem, { kind: 'msg' }>;
 
@@ -44,13 +45,14 @@ export function ThreadScroller({
   // the moment loading ends, so the rows must be in the page then.
   const loading = api.msgsLoading && !api.msgs.length;
   const reveal = useBusyReveal<HTMLDivElement>(loading && !api.msgsError ? 'skeleton' : 'ready');
+  const arrivals = useArrivalAnnouncement(api, conv);
   return (
       <div
         className={className}
         ref={scroller}
-        // CH-7601: a message that arrives or is sent eases in at the end of the thread, and is announced.
-        aria-live="polite"
-        aria-relevant="additions"
+        // CH-7601: a message that arrives or is sent eases in at the end of the thread. The scroller is not a live region:
+        // made one, a screen reader could read the whole thread as it loaded in place of the skeleton, and again on a switch. Only a
+        // message someone else sends while the thread is open is said, once, by the log below (use-arrival-announcement.ts).
       >
         <div className="ch-ms-msgs" ref={reveal}>
           {api.msgsStale && (
@@ -109,6 +111,12 @@ export function ThreadScroller({
             renderTyping()
           )}
         </div>
+        {/* The conversation's log (WAI-ARIA `log`, implicitly polite): each arrival is a line appended to it (MSG-7), so a
+            screen reader says each one once and two in a row are both said, in order. After the list: use-thread-anchor
+            observes the scroller's first child, which must stay `.ch-ms-msgs`. */}
+        <span className="ch-sr-only" role="log">
+          {arrivals.map((a) => <span key={a.seq}>{a.text}</span>)}
+        </span>
       </div>
   );
 }

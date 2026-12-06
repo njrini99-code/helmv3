@@ -77,7 +77,7 @@ component inside its own boundary, so a crash in one never reaches the page.
 
 | # | When | They see | How | Test |
 | --- | --- | --- | --- | --- |
-| CH-4401 | Team stats are loading (a player's profile is CH-5403) | The page's header, five figure cards and chart frames as skeletons, each line and card sized like the loaded Team stats so nothing below moves when it lands | `StatsSkeleton`, `aria-busy` | stats-team.test › CH-4401 |
+| CH-4401 | Team stats are loading (a player's profile is CH-5403) | On a desk, the bento's own shape: the header, the window switch, then the Overview, Team game and Players cards and Season bests in the bento's slots and heights, so the page doesn't jump from the old board to the bento when it lands. On a phone, the phone team skeleton. Static, with no shimmer | `StatsTeamBentoSkeleton` (desk) or `ShsTeamSkeleton` (phone) via `StatsRouteSkeleton`, `aria-busy`; `StatsSkeleton` stays for the board layout | stats-team.test › CH-4401; stats-desk-bento.test › CH-4401; stats-player.test › CH-4401 |
 | CH-4402 | Changing the window (Last 10, Season, Qualifiers) or the round filter | The page dims slightly and is marked busy until the new rounds land; the scroll position stays | `StatsTeamFrame` (`useTransition`), `.ch-st[aria-busy]` | stats-team.test › CH-4402 |
 
 ## 46xx Motion
@@ -85,9 +85,10 @@ component inside its own boundary, so a crash in one never reaches the page.
 | # | When | They see | How | Test |
 | --- | --- | --- | --- | --- |
 | CH-4601 | Focusing a player on the trend | Pointing at or tabbing to a player's name or line brings their line forward in green, drawn over the others, while the others fade back (180ms); moving away returns to the chosen player, and a press chooses them (the note, the legend and the grid follow the choice). Instant with reduced motion | `TeamTrend` (`peek`, `.ch-sgt__front`, `.ch-sgt__hit`) | stats-team.test › CH-4601; preview (the timing) |
+| CH-4605 | Phone: switching Players between Avg and SG | Only the players who changed place slide from where they stood to their new place over the marks beat (360ms) on the iOS curve, by transform; the figures change in place; choosing the sort already chosen moves nothing (MO-16). A 180 ms crossfade of the list with reduced motion, nothing with Animations off. A window change remounts the list and never moves it | `useFlipRows` (`lib/use-flip-rows.ts`) in `Players` (`StatsTeamPhone`) | players-sort-flip.test; not yet sampled on a device |
 | CH-4604 | A new window's figures arrive | As on a player's profile (CH-5604): each changed figure crossfades to its new value (the gauges move with the data). No count-up. Instant with reduced motion | Not drawn since the figure tape replaced `FigureCards` (removed 2026-10-21): the tape's values change in place. Reserved | preview |
-| CH-4603 | Changing the trend's measure | Strokes gained and Scoring crossfade with a 6px rise (base in, quick out); the old plot is hidden from assistive tech while it fades. Instant with reduced motion | `Swap` in `TeamTrend` | strokes-gained.test › sorted by the window’s mean |
-| CH-4602 | Choosing a leg | The card takes the green ring (180ms) and the grid, re-sorted by that leg, settles in with its column ringed: a 6px rise (260ms) while the old order fades out (180ms), hidden from assistive tech. Instant with reduced motion | `LegTrend`, `Swap` in `LegGrid` | stats-team.test › CH-4602; preview (the timing) |
+| CH-4603 | Changing the trend's measure | Strokes gained and Scoring crossfade with a 6px rise (base in, quick out); the old plot is hidden from assistive tech while it fades. Under Reduce Motion a 180 ms crossfade with nothing moving; instant with Animations off | `Swap` in `TeamTrend` | strokes-gained.test › sorted by the window’s mean |
+| CH-4602 | Choosing a leg | The card takes the green ring (180ms) and the grid, re-sorted by that leg, settles in with its column ringed: a 6px rise (260ms) while the old order fades out (180ms), hidden from assistive tech. Under Reduce Motion a 180 ms crossfade with nothing moving; instant with Animations off | `LegTrend`, `Swap` in `LegGrid` | stats-team.test › CH-4602; preview (the timing) |
 
 ## 47xx Haptics
 

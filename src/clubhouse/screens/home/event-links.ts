@@ -9,7 +9,10 @@ export const CALENDAR = '/golf/dashboard/calendar';
 export const eventHref = (e: ChHomeEvent) =>
   e.trip ? `/golf/dashboard/team-hub?tab=travel&trip=${encodeURIComponent(e.trip.id)}` : `${CALENDAR}?date=${e.date}&event=${e.id}`;
 
-/** "In 50 min", "Happening now", "Tomorrow · 3:30 PM", "Thu · 8:42 AM". Before the clock is known, the day only. */
+/**
+ * "In 50 min", "In 2 h", "Happening now", "Tomorrow · 3:30 PM", "Thu · 8:42 AM". Before the clock is known, the day only. One
+ * that has ended on a page left open reads as when it was, "Today · 3:30 PM", never a countdown.
+ */
 export function whenLabel(e: ChHomeEvent, now: Date | null): { text: string; soon: boolean } {
   if (e.trip) return tripWhen(e, e.trip, now);
   if (e.allDay) return { text: now && dayDiff(e.date, now, e.timezone) === 0 ? 'Today · all day' : `${weekday(e.date)} · all day`, soon: false };
@@ -17,13 +20,38 @@ export function whenLabel(e: ChHomeEvent, now: Date | null): { text: string; soo
   const mins = Math.round((Date.parse(e.startIso) - now.getTime()) / 60000);
   const days = dayDiff(e.date, now, e.timezone);
   if (days === 0) {
-    const end = e.endIso ? Date.parse(e.endIso) : Date.parse(e.startIso);
-    if (mins <= 0 && now.getTime() < end) return { text: 'Happening now', soon: true };
-    if (mins < 60) return { text: `In ${Math.max(1, mins)} min`, soon: true };
-    return { text: `In ${Math.floor(mins / 60)} h ${mins % 60} min`, soon: false };
+    if (mins <= 0) return now.getTime() < eventEnd(e) ? { text: 'Happening now', soon: true } : { text: `Today · ${e.startLabel}`, soon: false };
+    if (mins < 60) return { text: `In ${mins} min`, soon: true };
+    return { text: `In ${hoursMinutes(mins)}`, soon: false };
   }
   return { text: `${days === 1 ? 'Tomorrow' : weekday(e.date)} · ${e.startLabel}`, soon: false };
 }
+
+const HOUR_MS = 3_600_000;
+
+/**
+ * When a timed event is over, the one rule Up next's label, its move to what's next (HOME-3) and Today's past and Now marks
+ * share: its saved end, or an hour from its start when none is saved, as Calendar draws it (data/calendar.ts).
+ */
+export const eventEnd = (e: Pick<ChHomeEvent, 'startIso' | 'endIso'>): number => (e.endIso ? Date.parse(e.endIso) : Date.parse(e.startIso) + HOUR_MS);
+
+/**
+ * HOME-3: what Up next shows on a page left open. The server chose `next` at load (the first event not over); once that
+ * event ends, the card takes the next timed event still ahead today from the list the page already holds (an all-day
+ * event and a trip keep their own rules, as Today's Next mark does). With none left today, `ask` is set: the page asks the
+ * server once (tomorrow, a trip, or nothing else this week), and until it answers the card keeps the event that ended,
+ * which reads as when it was ("Today · 3:30 PM"). Before the clock is known, the server's choice stands.
+ */
+export function liveNext(next: ChHomeEvent | null, today: readonly ChHomeEvent[], now: Date | null): { e: ChHomeEvent | null; ask: boolean } {
+  if (!next || !now || next.allDay || next.trip) return { e: next, ask: false };
+  const t = now.getTime();
+  if (eventEnd(next) > t) return { e: next, ask: false };
+  const after = today.find((x) => !x.allDay && !x.trip && x.id !== next.id && eventEnd(x) > t);
+  return after ? { e: after, ask: false } : { e: next, ask: true };
+}
+
+/** "2 h 10 min", or "2 h" on the hour (never "2 h 0 min"). */
+export const hoursMinutes = (mins: number) => `${Math.floor(mins / 60)} h${mins % 60 ? ` ${mins % 60} min` : ''}`;
 
 /** Whole days on the same team clock that produced the event's calendar date. */
 function dayDiff(date: string, now: Date, timezone?: string): number {
@@ -65,7 +93,7 @@ function tripWhen(e: ChHomeEvent, trip: NonNullable<ChHomeEvent['trip']>, now: D
   }
   if (trip.leaves && toLeave <= 0) {
     const mins = Math.max(1, Math.round((Date.parse(trip.leaves) - now.getTime()) / 60000));
-    return mins < 60 ? { text: `Leaves in ${mins} min`, soon: true } : { text: `Leaves in ${Math.floor(mins / 60)} h ${mins % 60} min`, soon: false };
+    return mins < 60 ? { text: `Leaves in ${mins} min`, soon: true } : { text: `Leaves in ${hoursMinutes(mins)}`, soon: false };
   }
   return { text: `Leaves ${toLeave === 1 ? 'tomorrow' : weekday(e.date)}${leavesAt}`, soon: false };
 }

@@ -1,13 +1,15 @@
 'use client';
 
-import { SkelLine, Skeleton } from '../../ui/States';
+import { Skeleton } from '../../ui/States';
 import { LargeTitle } from '../../ui/LargeTitle';
 import { useClubhouseRole } from '../../shell/context';
 
 /**
- * Route loading for Roster: header with its two actions, where the team sits, the toolbar and six face cards in their
- * final slots; on a phone, the list's rows (switched in CSS, since this renders on the server). Join requests and Needs a
- * look are drawn only when there are some, so the skeleton leaves them out and they push the grid down when they come.
+ * Route loading for Roster, in the reader's own shape: the coach's desktop page (the head with its two actions, the team
+ * card and leaders, the toolbar, the table beside the player) or the player's (TeamRoster: the head with no actions, the
+ * team's coaches, the toolbar and six face cards); on a phone, the list's rows (switched in CSS, since this renders on
+ * the server). Join requests and Needs a look are drawn only when there are some, so the skeleton leaves them out and they
+ * push the grid down when they come.
  */
 export function RosterSkeleton() {
   // The coach's desktop page in the lane is its own shape (Roster.tsx); a player's keeps the face cards.
@@ -15,48 +17,75 @@ export function RosterSkeleton() {
   const coachCrh = role !== 'player';
   return (
     <main className={'ch-rs' + ' ch-rsx' + (coachCrh ? ' ch-rsd' : '')} data-canopy={coachCrh ? undefined : ''} aria-busy="true" aria-label="Loading roster" data-ch-code="CH-3401" data-ch-crh="on">
-      {coachCrh ? <RosterDeskSkeletonCrh /> : <div className="ch-rs-skel-desk">
-        <header className="ch-rs-head" data-canopy-head="tight" data-canopy-tight-always="">
-          <div>
-            <Skeleton width={180} height={30} radius={15} />
-            <Skeleton width={280} height={40} radius={10} />
-            <Skeleton width={340} height={15} />
-          </div>
-          {/* Export and Invite players, at their loaded widths. */}
-          <div className="ch-rs-head__act">
-            <Skeleton width={92} height={36} radius={10} />
-            <Skeleton width={130} height={36} radius={10} />
-          </div>
-        </header>
-        {/* Where the team sits (RosterSpread) in its own frame: the heading's two lines and a one-lane plot with its axis. */}
-        <section className="ch-rs-sp" aria-hidden="true">
-          <div className="ch-rs-sp__h">
-            <SkelLine line={22.8} bar={17} width={190} />
-            <SkelLine line={19.6} bar={12} width={460} />
-          </div>
-          <div className="ch-rs-sp__plot" style={{ display: 'flex', alignItems: 'flex-end', height: 104 }}>
-            <Skeleton width="100%" height={12} />
-          </div>
-        </section>
-        <div className="ch-rs-bar">
-          <Skeleton width={320} height={36} radius={10} />
-          <Skeleton width={360} height={34} radius={12} />
-        </div>
-        <div className="ch-rs-faces">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="ch-rs-face" style={{ cursor: 'default' }}>
-              <Skeleton width={76} height={76} radius={38} />
-              <Skeleton width={120} height={16} />
-              <Skeleton width={140} height={12} />
-              <Skeleton width={150} height={30} radius={8} />
-              <Skeleton width="100%" height={48} radius={10} />
-            </div>
-          ))}
-        </div>
-      </div>}
+      {coachCrh ? <RosterDeskSkeletonCrh /> : <TeamRosterDeskSkeleton />}
       {/* The phone page's own classes, so the eyebrow, the title, the sort and each row land where the loaded page puts them. */}
-      <RosterPhoneSkeletonCrh />
+      <RosterPhoneSkeletonCrh title={coachCrh ? 'Can play' : 'Players'} />
     </main>
+  );
+}
+
+/**
+ * The player's desktop Roster in waiting (TeamRoster): the head with the team, the title and the count and no actions,
+ * the team's coaches in their table (TeamCoaches), the toolbar, then six face cards in their final slots. Nothing of the
+ * coach's page: no Export or Invite players, and no Where the team sits.
+ */
+function TeamRosterDeskSkeleton() {
+  return (
+    <div className="ch-rs-skel-desk">
+      <header className="ch-rs-head" data-canopy-head="tight" data-canopy-tight-always="">
+        <div>
+          <Skeleton width={180} height={30} radius={15} />
+          <Skeleton width={180} height={40} radius={10} />
+          <Skeleton width={200} height={15} />
+        </div>
+      </header>
+      <div className="ch-rs-list ch-rs-list--team ch-rs-coaches ch-sheet" aria-hidden="true">
+        <div className="ch-rs-row ch-rs-row--head ch-well-soft">
+          <span>
+            <Skeleton width={40} height={10} />
+          </span>
+          <span>
+            <Skeleton width={30} height={10} />
+          </span>
+        </div>
+        {[0, 1].map((i) => (
+          <div key={i} className="ch-rs-row">
+            <span className="ch-rs-who__cell">
+              <span className="ch-rs-who ch-rs-who--static">
+                <Skeleton width={40} height={40} radius={20} />
+                <Skeleton width={i ? 120 : 150} height={14} />
+              </span>
+            </span>
+            <span className="ch-rs-num2">
+              <Skeleton width={i ? 110 : 80} height={13} />
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="ch-rs-bar">
+        <Skeleton width={320} height={36} radius={10} />
+        <Skeleton width={300} height={34} radius={12} />
+      </div>
+      <div className="ch-rs-faces ch-rs-faces--team" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="ch-rs-face ch-rs-face--static">
+            <span className="ch-rs-face__top" />
+            <span className="ch-rs-face__av">
+              <Skeleton width={76} height={76} radius={38} />
+            </span>
+            <span className="ch-rs-face__name">
+              <Skeleton width={120} height={16} />
+            </span>
+            <span className="ch-rs-face__meta">
+              <Skeleton width={90} height={12} />
+            </span>
+            <span className="ch-rs-face__figs ch-rs-face__figs--one">
+              <Skeleton width={72} height={30} radius={8} />
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -120,8 +149,11 @@ function RosterDeskSkeletonCrh() {
   );
 }
 
-/** Behind the lane's flag (06 7.8): a green block with ivory bars for the team card, then the Active card's rows. No spinner, no sweep. */
-function RosterPhoneSkeletonCrh() {
+/**
+ * Behind the lane's flag (06 7.8): a green block with ivory bars for the team card, then the list's card under its title
+ * (the coach's Active, the player's Players) and its rows. No spinner, no sweep.
+ */
+function RosterPhoneSkeletonCrh({ title }: { title: string }) {
   return (
     <div className="ch-rsm-skel ch-rsm-page">
       {/* What is already known stays: the title is the real word, and the list is named. Only the figures wait. */}
@@ -135,14 +167,14 @@ function RosterPhoneSkeletonCrh() {
         <Skeleton width="100%" height={10} />
         <Skeleton width="70%" height={12} />
       </div>
-      {/* The sort, at its loaded height, then the Active card under its title. */}
+      {/* The sort, at its loaded height, then the list's card under its title. */}
       <div className="ch-rsx-sort ch-rsx-sort--skel" aria-hidden="true">
         <Skeleton width="100%" height={44} radius={12} />
       </div>
       <div className="ch-rsx-sec is-tight">
         <div className="ch-surface ch-surface--card" aria-hidden="true">
           <div className="ch-surface__head">
-            <h2 className="ch-surface__title">Active</h2>
+            <h2 className="ch-surface__title">{title}</h2>
           </div>
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="ch-group__row" data-two-line="">

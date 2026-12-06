@@ -1,0 +1,188 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadMyMakeups, loadPlanFollowUp, type ChPlanFollowUp } from '../data/practice-followup';
+import { MakeupCards } from '../screens/practice/MakeupCard';
+import { OwnWorkCheck } from '../screens/practice/OwnWorkCheck';
+import { PlanFollowUp } from '../screens/practice/PlanFollowUp';
+
+const done = vi.fn();
+const complete = vi.fn();
+const create = vi.fn();
+const toast = vi.fn();
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
+const logServer = vi.hoisted(() => vi.fn());
+vi.mock('../lib/track-server', () => ({ chLogServer: logServer }));
+const tables = vi.hoisted(() => ({ current: {} as import('./supabase-fake').ChFakeTables }));
+vi.mock('@/lib/supabase/server', async () => (await import('./supabase-fake')).fakeServer(tables));
+vi.mock('@/app/golf/actions/practice-makeups', () => ({
+  setOwnWorkDone: (...a: unknown[]) => done(...a),
+  completePracticeMakeup: (...a: unknown[]) => complete(...a),
+  createPracticeMakeup: (...a: unknown[]) => create(...a),
+}));
+vi.mock('../ui/Toast', () => ({ useToast: () => toast }));
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    this.removeAttribute('open');
+  };
+});
+beforeEach(() => {
+  done.mockReset();
+  complete.mockReset();
+  create.mockReset();
+  toast.mockReset();
+  refresh.mockReset();
+  logServer.mockReset();
+});
+
+describe('OwnWorkCheck (RULES F3)', () => {
+  const items = [
+    { blockId: 'o1', line: 'Wedges 50 to 90', done: true },
+    { blockId: 'o2', line: 'Lag putts', done: false },
+  ];
+
+  it('counts what is done and marks a line through the action', async () => {
+    done.mockResolvedValue({ success: true, doneAt: 'x' });
+    render(<OwnWorkCheck planId="pl" items={items} />);
+    expect(screen.getByText('1 of 2 done')).toBeTruthy();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Lag putts' }));
+    await waitFor(() => expect(done).toHaveBeenCalledWith({ planId: 'pl', blockId: 'o2', done: true }));
+    expect(screen.getByText('2 of 2 done')).toBeTruthy();
+  });
+
+  it('puts the check back and says so when the save fails (CH-17010)', async () => {
+    done.mockResolvedValue({ success: false, error: 'Couldn’t mark it done. Try again.', code: 'CH-17010' });
+    render(<OwnWorkCheck planId="pl" items={items} />);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Lag putts' }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ tone: 'error', code: 'CH-17010' })));
+    expect((screen.getByRole('checkbox', { name: 'Lag putts' }) as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByText('1 of 2 done')).toBeTruthy();
+  });
+
+  it('draws nothing with no own work', () => {
+    const { container } = render(<OwnWorkCheck planId="pl" items={[]} />);
+    expect(container.innerHTML).toBe('');
+  });
+});
+
+describe('PlanFollowUp (RULES F3, F4)', () => {
+  const data: ChPlanFollowUp = {
+    planId: 'pl',
+    ownWork: { done: 6, of: 8, notDone: [{ name: 'Owen Hart', done: 1, of: 2, overdue: true }] },
+    makeups: [{ id: 'm1', name: 'Eli Brooks', due: 'due Fri', state: 'done' }, { id: 'm2', name: 'Lena Park', due: 'due Thu', state: 'open' }],
+    players: [{ id: 'p1', name: 'Eli Brooks' }],
+    today: '2026-12-01',
+    lastDue: '2027-01-30',
+  };
+
+  it('shows the roll-up and who is not done', () => {
+    render(<PlanFollowUp data={data} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Own work 6 of 8 done' }));
+    expect(screen.getByText('Owen Hart')).toBeTruthy();
+    expect(screen.getByText('Overdue')).toBeTruthy();
+  });
+
+  it('counts make-ups done and refuses to send without a due date', async () => {
+    render(<PlanFollowUp data={data} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Make-ups 1 of 2 done' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send make-up' }));
+    await waitFor(() => expect(screen.getByText('Pick a due date.')).toBeTruthy());
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('CH-17216 make-ups that didn’t load are never "no make-ups": the sheet says so with Try again, and a new one can still be sent', async () => {
+    render(<PlanFollowUp data={{ ...data, makeups: [], makeupsError: true }} />);
+    expect(screen.queryByRole('button', { name: 'Make-up' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Make-ups' }));
+    const notice = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-ch-code="CH-17216"]');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(notice.textContent).toMatch(/The make-ups from this plan didn’t load.*You can still send one/);
+    fireEvent.click(within(notice).getByRole('button', { name: 'Try again' }));
+    expect(refresh).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Send make-up' })).toBeTruthy();
+  });
+
+  it('CH-17216 a plan with truly no make-ups offers one, with no notice', () => {
+    render(<PlanFollowUp data={{ ...data, makeups: [] }} open="makeup" />);
+    expect(screen.getByRole('button', { name: 'Make-up' })).toBeTruthy();
+    expect(document.querySelector('[data-ch-code="CH-17216"]')).toBeNull();
+  });
+});
+
+describe('MakeupCards (RULES F4)', () => {
+  it('says when it is due, lists what to do, and marks it done', async () => {
+    complete.mockResolvedValue({ success: true, completedAt: 'x' });
+    render(<MakeupCards items={[{ id: 'mk', title: 'Make-up · Thursday', due: 'due Fri', overdue: false, done: false, minutes: 30, stops: [{ key: 'w', title: 'Warm-up', minutes: 30, place: 'Range', line: '' }] }]} />);
+    expect(screen.getByText('Make-up · due Fri')).toBeTruthy();
+    expect(screen.getByText('Warm-up')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Mark done' }));
+    await waitFor(() => expect(complete).toHaveBeenCalledWith({ planId: 'mk', done: true }));
+    await waitFor(() => expect(screen.getByText('Done')).toBeTruthy());
+  });
+
+  it('says so when marking fails (CH-17010)', async () => {
+    complete.mockResolvedValue({ success: false, error: 'Couldn’t mark the make-up done. Try again.', code: 'CH-17010' });
+    render(<MakeupCards items={[{ id: 'mk', title: 'Make-up · Thursday', due: 'due Fri', overdue: true, done: false, minutes: 30, stops: null }]} />);
+    expect(screen.getByText('Overdue')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Mark done' }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ code: 'CH-17010' })));
+  });
+
+  it('CH-17215 make-ups that didn’t load say so under Make-ups with Try again, never leave the section off', () => {
+    render(<MakeupCards items={null} />);
+    const notice = document.querySelector<HTMLElement>('[data-ch-code="CH-17215"]')!;
+    expect(notice.textContent).toMatch(/Your make-ups didn’t load/);
+    expect(screen.getByRole('heading', { name: 'Make-ups' })).toBeTruthy();
+    fireEvent.click(within(notice).getByRole('button', { name: 'Try again' }));
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it('CH-17215 no make-ups at all draws nothing', () => {
+    const { container } = render(<MakeupCards items={[]} />);
+    expect(container.innerHTML).toBe('');
+  });
+});
+
+describe('make-up reads (CH-17215, CH-17216)', () => {
+  const PLAN = { id: 'pl', team_id: 't1', kind: 'event', status: 'published', event_id: 'e1', published_version: 2 };
+  const isMakeupRead = (filters: Array<[string, unknown[]]>) => filters.some(([k, a]) => k === 'eq' && a[0] === 'kind' && a[1] === 'makeup');
+  const planWith = (makeups: { data?: unknown; error?: unknown }) => {
+    tables.current = {
+      golf_practice_plans: (filters) => (isMakeupRead(filters) ? makeups : { data: PLAN }),
+      golf_events: { data: { start_time: '2026-12-01T20:00:00Z' } },
+      golf_practice_plan_versions: { data: { body: null } },
+    };
+  };
+
+  it('a player’s make-ups that fail to read are null (didn’t load) and logged; none, or Practice not set up, are an empty list', async () => {
+    tables.current = { 'rpc:golf_practice_my_makeups': { error: { code: 'XX000', message: 'boom' } } };
+    expect(await loadMyMakeups('t1', 'p1')).toBeNull();
+    expect(logServer).toHaveBeenCalledWith('practice.makeups', 'my make-ups', expect.anything(), 'practice_plans');
+    logServer.mockReset();
+    tables.current = { 'rpc:golf_practice_my_makeups': { data: [] } };
+    expect(await loadMyMakeups('t1', 'p1')).toEqual([]);
+    // No answer is the function not there (PGRST202): Practice isn't set up, which is none, not a failure.
+    tables.current = {};
+    expect(await loadMyMakeups('t1', 'p1')).toEqual([]);
+    expect(logServer).not.toHaveBeenCalledWith('practice.makeups', 'my make-ups', expect.anything(), 'practice_plans');
+  });
+
+  it('a coach’s make-ups that fail to read carry makeupsError, never an empty list that reads as none', async () => {
+    planWith({ error: { code: 'XX000', message: 'boom' } });
+    const failed = await loadPlanFollowUp('pl');
+    expect(failed?.makeupsError).toBe(true);
+    expect(failed?.makeups).toEqual([]);
+    expect(logServer).toHaveBeenCalledWith('practice.followup', 'make-ups', expect.anything(), 'practice_plans');
+    planWith({ data: [] });
+    const none = await loadPlanFollowUp('pl');
+    expect(none?.makeupsError).toBeUndefined();
+    expect(none?.makeups).toEqual([]);
+  });
+});

@@ -116,7 +116,8 @@ describe('P-5 the tournament section', () => {
     await waitFor(() => expect(code('CH-6140')?.textContent).toBe('Pick a course to set up the tournament, or turn off Track in Tournaments.'));
     expect(document.activeElement?.id).toBe('ch-tfx-course');
     expect(t.create).not.toHaveBeenCalled();
-    expect(hapticSpy).toHaveBeenCalledWith('warning');
+    // A refused form is an error in the haptic map (motion audit 2026-12-03); `warning` is for a question before a loss.
+    expect(hapticSpy).toHaveBeenCalledWith('error');
   });
 
   async function pickCourse(dlg: HTMLElement) {

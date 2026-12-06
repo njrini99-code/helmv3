@@ -1,0 +1,116 @@
+/* Practice Run, owner picks of 3 Dec 2026: the Running late sheet (PRAC-2), the changed times and the end's wash (PRAC-9),
+   the screen-on line (PRAC-4) and Run at the largest text sizes (PRAC-10). Its own prefix, `.ch-prl-`. */
+
+/* PRAC-2: the sheet. The step, then the rest of practice at its new times beside the old, the end in words, the overrun as a
+   warning (amber is a loss, never red), Tell players. */
+.ch-prl {
+  display: grid;
+  gap: var(--ch-space-3);
+}
+.ch-prl-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ch-prl-rows li {
+  display: grid;
+  grid-template-columns: calc(44 * var(--ch-type-k)) minmax(0, 1fr) auto;
+  gap: var(--ch-space-3);
+  align-items: baseline;
+  padding-block: var(--ch-space-2);
+  font: var(--ch-type-callout);
+  color: var(--ch-text-primary);
+}
+.ch-prl-rows li + li {
+  border-block-start: var(--ch-hairline-w) solid var(--ch-separator);
+}
+.ch-prl-rows li b {
+  font: var(--ch-type-headline);
+  min-width: 0;
+}
+.ch-prl-rows li.is-current {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ch-prl-rows li.is-current .ch-prl-rows__t {
+  display: none;
+}
+.ch-prl-rows__t {
+  color: var(--ch-accent-ink);
+  font-weight: var(--ch-fw-600);
+}
+.ch-prl-rows__was {
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+  text-align: end;
+}
+.ch-prl-end,
+.ch-prl-note {
+  margin: 0;
+  font: var(--ch-type-callout);
+  color: var(--ch-text-secondary);
+}
+.ch-prl-warn {
+  margin: 0;
+  padding: var(--ch-space-2) var(--ch-space-3);
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-warning-100);
+  color: var(--ch-warning-600);
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-600);
+}
+
+/* PRAC-9: the end's wash runs on this span (RunTime.tsx); the corner keeps it a highlight, not a box. */
+.ch-prl-ends {
+  border-radius: var(--ch-radius-sm);
+  padding-inline: var(--ch-space-1);
+  margin-inline: calc(-1 * var(--ch-space-1));
+}
+
+/* PRAC-4: one quiet line on the live card while the screen is held on, so the battery cost is not a surprise. */
+.ch-prl-awake {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}
+
+/* PRAC-1: Open Run lands on Run below the plan's bar and title. */
+.ch-prl-run {
+  scroll-margin-block-start: calc(var(--ch-topbar-h) + var(--ch-space-4) + env(safe-area-inset-top, 0px));
+}
+
+/* PRAC-10: Run's card is a size container measured in its own text size (15 points at the phone's text size), so the layout
+   below turns on at the largest accessibility sizes on any width and never at the default size. */
+.ch-prl-card {
+  /* Its em is the inherited body size, which grows with Dynamic Type, so larger text stacks the card sooner. */
+  container: ch-prl-card / inline-size;
+}
+/* Each group as one sentence: hidden at the usual sizes, where the now and next columns say it. */
+.ch-prl-line {
+  display: none;
+}
+@container ch-prl-card (max-width: 16em) {
+  /* The minutes drop under the block, on one baseline, instead of squeezing the title to a word a line. */
+  .ch-prl-card .ch-prc-run__now {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .ch-prl-card .ch-prc-run__clock {
+    display: flex;
+    align-items: baseline;
+    justify-items: start;
+    gap: var(--ch-space-2);
+  }
+  /* The disc and one two-line sentence: "Lag ladder", then "until 2:50, then Gate drill". */
+  .ch-prl-card .ch-prc-run__groups li {
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: start;
+  }
+  .ch-prl-card .ch-prl-cols {
+    display: none;
+  }
+  .ch-prl-card .ch-prl-line {
+    display: block;
+  }
+}

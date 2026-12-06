@@ -14,6 +14,7 @@ import { isOffline } from '../../lib/use-action';
 import { refusalNotice, type TournamentRefusal } from './fields/refusals';
 import { useTourPaths } from './paths';
 import type { ChTourTrack } from './types';
+import { Input } from '../../ui/Input';
 
 /**
  * P-5 4.11.5: the desk's tournament menu. Cancel tournament asks CH-16551 and is held while its toast (CH-16051) offers
@@ -188,7 +189,7 @@ export function DeskTrackMenu({ tournamentId, name, track }: { tournamentId: str
       >
         <label className="ch-field">
           <span className="ch-field__label">Reason · optional</span>
-          <input className="ch-input" placeholder="Rain, frost, course closed" maxLength={120} value={reason} onChange={(ev) => setReason(ev.target.value)} />
+          <Input kind="text" enterKeyHint="done" className="ch-input" placeholder="Rain, frost, course closed" maxLength={120} value={reason} onChange={(ev) => setReason(ev.target.value)} />
         </label>
       </Modal>
       <Modal

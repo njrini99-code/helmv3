@@ -8,6 +8,7 @@ import type { ChAgendaRow, ChHomeEvent, ChLatestRound } from '../../data/home';
 import { Avatar } from '../../ui/Avatar';
 import { Icon } from '../../ui/Icon';
 import { LedgerList, LedgerRow } from '../../ui/Ledger';
+import { RefreshNotice } from '../../ui/RefreshNotice';
 import { formatToPar } from '../../lib/format';
 import { haptic } from '../../lib/haptics';
 import { chTrail } from '../../lib/track';
@@ -106,13 +107,13 @@ function EventCard({ e, live, now, today, years }: { e: ChHomeEvent; live: boole
           <span className="ch-hm-next__rsvp ch-num">
             {e.going != null ? (
               <>
-                <b>{e.going}</b> of {people.length} going
+                <b>{e.going}</b> of {people.length} accepted
               </>
             ) : (
               `${people.length} invited`
             )}
-            {awaiting.length === 1 && ` · ${firstName(awaiting[0]!.name)} hasn’t replied`}
-            {awaiting.length > 1 && ` · ${awaiting.length} haven’t replied`}
+            {awaiting.length === 1 && ` · ${awaiting[0]!.label ?? firstName(awaiting[0]!.name)} hasn’t accepted`}
+            {awaiting.length > 1 && ` · ${awaiting.length} not accepted`}
           </span>
         </span>
       )}
@@ -305,7 +306,7 @@ export function competitionExtra(row: Pick<ChAgendaRow, 'id' | 'timeLabel' | 'ti
  * not a record). Nothing on the first visit, nothing on the server, and nothing when nothing changed.
  */
 const SEEN_KEY = 'ch.home.seen.v1';
-interface Seen {
+export interface Seen {
   rounds: string[];
   event: { id: string; going: number } | null;
   /** P-14: the change sessions this device has shown (older stored values have none). */
@@ -360,7 +361,7 @@ export function sinceChips(prev: Seen | null, rounds: ChLatestRound[], event: Ch
     .map((r) => ({ key: `r-${r.id}`, big: String(r.score), toPar: r.toPar != null ? { text: formatToPar(r.toPar), under: r.toPar < 0 } : undefined, label: `${firstName(r.playerName)} posted`, round: r })));
   if (event && event.going != null && prev.event?.id === event.id && event.going > prev.event.going) {
     const more = event.going - prev.event.going;
-    chips.push({ key: `e-${event.id}`, big: `+${more}`, label: `${pluralWord(more, 'Reply', 'Replies')} · ${event.title}`, href: eventHref(event) });
+    chips.push({ key: `e-${event.id}`, big: `+${more}`, label: `Accepted · ${event.title}`, href: eventHref(event) });
   }
   return chips;
 }
@@ -376,10 +377,52 @@ function readSeen(): Seen | null {
   }
 }
 
+/**
+ * What this device stores as its last look, or null to leave the stored one as it is. A part whose read failed keeps its
+ * last look (its ids from `prev`): storing the empty list a failed read gives would show every one of its items as new on
+ * the next visit. With no last look stored yet, nothing is stored while a part has failed, so the first look that counts
+ * is one where every part answered.
+ */
+export function nextSeen(
+  prev: Seen | null,
+  rounds: ChLatestRound[],
+  event: ChHomeEvent | null,
+  changes: ChHomeChange[],
+  failed: { rounds?: boolean; changes?: boolean },
+): Seen | null {
+  if (!prev && (failed.rounds || failed.changes)) return null;
+  return {
+    rounds: failed.rounds && prev ? prev.rounds : rounds.map((r) => r.id),
+    event: event && event.going != null ? { id: event.id, going: event.going } : null,
+    changes: failed.changes && prev ? (prev.changes ?? []) : changes.map((c) => c.changeId),
+  };
+}
+
 /** A stable empty list: a fresh `[]` default would re-run the effect below on every render. */
 const NO_CHANGES: ChHomeChange[] = [];
 
-export function SinceYouLooked({ rounds, event, changes = NO_CHANGES, onOpenRound }: { rounds: ChLatestRound[]; event: ChHomeEvent | null; changes?: ChHomeChange[]; onOpenRound: (r: ChLatestRound) => void }) {
+/**
+ * P-14, "Since you last looked": what changed since this device last looked. `roundsError` and `changesError`: that part's
+ * read failed, so its last look is kept (nextSeen). The changes failing also says so here (CH-2224), with Try again, or
+ * only its title under the page's notice (`covered`, CH-1209); a section that hid would read as nothing having changed.
+ */
+export function SinceYouLooked({
+  rounds,
+  event,
+  changes = NO_CHANGES,
+  roundsError = false,
+  changesError = false,
+  covered = false,
+  onOpenRound,
+}: {
+  rounds: ChLatestRound[];
+  event: ChHomeEvent | null;
+  changes?: ChHomeChange[];
+  roundsError?: boolean;
+  changesError?: boolean;
+  covered?: boolean;
+  onOpenRound: (r: ChLatestRound) => void;
+}) {
   // Read once, after mount; the snapshot survives StrictMode's second effect, which would otherwise read the write.
   const prev = useRef<Seen | null | undefined>(undefined);
   const [chips, setChips] = useState<ChSinceChip[]>([]);
@@ -388,39 +431,41 @@ export function SinceYouLooked({ rounds, event, changes = NO_CHANGES, onOpenRoun
   useEffect(() => {
     if (prev.current === undefined) prev.current = readSeen();
     setChips(sinceChips(prev.current, rounds, event, changes, (id) => read(id).got));
+    const seen = nextSeen(prev.current, rounds, event, changes, { rounds: roundsError, changes: changesError });
+    if (!seen) return;
     try {
-      localStorage.setItem(
-        SEEN_KEY,
-        JSON.stringify({ rounds: rounds.map((r) => r.id), event: event && event.going != null ? { id: event.id, going: event.going } : null, changes: changes.map((c) => c.changeId) } satisfies Seen),
-      );
+      localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
     } catch {
       // Private mode or full storage: the chips just don't appear next time.
     }
-  }, [rounds, event, changes, read]);
-  if (!chips.length) return null;
+  }, [rounds, event, changes, read, roundsError, changesError]);
+  if (!chips.length && !changesError) return null;
   return (
     <section className="ch-hm-sec ch-hm-since" aria-labelledby="ch-hm-since">
       <div className="ch-hm-sec__h">
         <h2 id="ch-hm-since">Since you last looked</h2>
       </div>
+      {changesError && <RefreshNotice code="CH-2224" title="Recent schedule changes didn’t load" body="Your events are safe. Try again." covered={covered} />}
       {/* The cardless pass (owner, 2026-10-08): Ledger rows on the canvas, the figure where Later today keeps its time, so
           the titles of the two lists stand on one line; not a sideways rail of filled tiles. */}
-      <LedgerList className="ch-hm-since__l">
-        {chips.map((c) => {
-          const figure = clock === '24' && c.hm ? c.hm : c.big;
-          const lead = (
-            <b className="ch-hm-since__fig ch-num">
-              {c.struck && c.changeId ? <WasValue changeId={c.changeId}>{figure}</WasValue> : figure}
-              {c.toPar && <em className={c.toPar.under ? 'is-under' : undefined}> {c.toPar.text}</em>}
-            </b>
-          );
-          return c.round ? (
-            <LedgerRow data-ctl="CTL-P002-017" key={c.key} className="ch-hm-since__c" lead={lead} title={c.label} meta={c.round.meta.split(' · ').slice(0, 2).join(' · ') || undefined} onClick={() => (haptic('select'), onOpenRound(c.round!))} />
-          ) : (
-            <LedgerRow data-ctl="CTL-P002-018" key={c.key} className="ch-hm-since__c" lead={lead} title={c.label} meta={c.meta ? restyleClock(c.meta, clock) : undefined} href={c.href ?? CALENDAR} />
-          );
-        })}
-      </LedgerList>
+      {chips.length > 0 && (
+        <LedgerList className="ch-hm-since__l">
+          {chips.map((c) => {
+            const figure = clock === '24' && c.hm ? c.hm : c.big;
+            const lead = (
+              <b className="ch-hm-since__fig ch-num">
+                {c.struck && c.changeId ? <WasValue changeId={c.changeId}>{figure}</WasValue> : figure}
+                {c.toPar && <em className={c.toPar.under ? 'is-under' : undefined}> {c.toPar.text}</em>}
+              </b>
+            );
+            return c.round ? (
+              <LedgerRow data-ctl="CTL-P002-017" key={c.key} className="ch-hm-since__c" lead={lead} title={c.label} meta={c.round.meta.split(' · ').slice(0, 2).join(' · ') || undefined} onClick={() => (haptic('select'), onOpenRound(c.round!))} />
+            ) : (
+              <LedgerRow data-ctl="CTL-P002-018" key={c.key} className="ch-hm-since__c" lead={lead} title={c.label} meta={c.meta ? restyleClock(c.meta, clock) : undefined} href={c.href ?? CALENDAR} />
+            );
+          })}
+        </LedgerList>
+      )}
     </section>
   );
 }

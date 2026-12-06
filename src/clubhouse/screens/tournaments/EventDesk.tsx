@@ -12,6 +12,7 @@ import { TrustChip } from '../../ui/TrustChip';
 import { useHScroll, useKeepInView } from '../../ui/use-hscroll';
 import { haptic } from '../../lib/haptics';
 import { useChReducedMotion } from '../../lib/reduced-motion';
+import { useSlidePlate } from '../../lib/slide-plate';
 import { tabListKeys } from '../../lib/tabs';
 import { useRefresh } from '../../lib/use-refresh';
 import { deskRows, roundSets, type DeskRow, type HoleCardRow } from './desk-model';
@@ -20,6 +21,7 @@ import { closeLabel, countLabel, finishTeams, countsEachRound, formatToPar, hole
 import { HoleEntry } from './HoleEntry';
 import { HoleGrid } from './HoleGrid';
 import { ImportResults } from './ImportResults';
+import { FieldSheet, OfficialKey } from './round-actions';
 import { Review } from './Review';
 import { TourChip, TourCrumb, TourFailed, TourHead, TourLoading, TourMain, TourPhoneTop, ToPar, tourGate, useTourPhone } from './parts';
 import { useTourPaths, type ChTourPaths } from './paths';
@@ -106,6 +108,7 @@ function DeskReady({ data, search, phone }: { data: ChTourDeskData; search: ChTo
   // results are official, nor for a calendar entry not set up as a tournament.
   const [importing, setImporting] = useState(false);
   const [entering, setEntering] = useState(false);
+  const [fielding, setFielding] = useState(false);
   const canImport = !data.track?.official && e.trust !== 'official' && !e.legacy && !e.cancelled && e.rounds.length > 0;
   const openScore = (row: DeskRow | null, pr: ChTourPlayerRound) => setEvidence(scoreEvidence(data, row, pr));
   const openHole = (r: HoleCardRow) => {
@@ -183,6 +186,9 @@ function DeskReady({ data, search, phone }: { data: ChTourDeskData; search: ChTo
             Import results
           </Button>
         )}
+        {/* T9: the other teams' totals and places by hand, when there is no results file. */}
+        {canImport && !phone && <Button data-ctl="CTL-P016-140" onClick={() => setFielding(true)}>{e.field ? 'Edit the field' : 'Add the field'}</Button>}
+        {!e.legacy && !e.cancelled && <OfficialKey event={e} phone={phone} />}
         {e.status !== 'complete' && primary.href !== paths.lineup(e.id) && !phone && (
           <Button data-ctl="CTL-P016-013" leftIcon={Users} href={paths.lineup(e.id)}>
             Manage lineup
@@ -348,6 +354,7 @@ function DeskReady({ data, search, phone }: { data: ChTourDeskData; search: ChTo
 
       <EvidenceDrawer evidence={evidence} onClose={() => setEvidence(null)} />
       {canImport && <ImportResults open={importing} onClose={() => setImporting(false)} data={data} />}
+      {fielding && <FieldSheet open onClose={() => setFielding(false)} event={e} />}
       {canImport && !phone && <HoleEntry open={entering} onClose={() => setEntering(false)} data={data} round={holesRound} />}
     </TourMain>
   );
@@ -362,7 +369,11 @@ function DeskTabs({ tabs, tab, onPick, reviewCount }: { tabs: readonly ChTourDes
   const keys = tabListKeys(tabs, tab, onPick, (t) => `ch-tour-desk-tab-${t}`);
   const row = useRef<HTMLDivElement>(null);
   const edges = useHScroll<HTMLDivElement>(row);
-  useKeepInView(row, '[aria-selected="true"]', tab, useChReducedMotion());
+  const reduced = useChReducedMotion();
+  useKeepInView(row, '[aria-selected="true"]', tab, reduced);
+  // L2 (motion audit 2026-12-03): the underline slides from the tab it left to the one chosen (base beat, iOS curve);
+  // under Reduce Motion it fades in at its new place.
+  useSlidePlate(row, '[aria-selected="true"] > .ch-tour-desk-tabs__bar', tab, { reduced, tween: 'thumb' });
   return (
     <div ref={edges} className="ch-hscroll ch-tour-desk-tabs" role="tablist" aria-label="Event sections">
       {tabs.map((t) => (

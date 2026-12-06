@@ -14,6 +14,9 @@ vi.mock('../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSessi
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('../lib/track-server', () => ({ chLogServer: vi.fn() }));
+// The device reads as in the team's zone, so CAL-11's "your time" stays out of these labels whatever zone the
+// machine running the suite is in (CI runs in UTC); zone-gap.test.tsx covers CAL-11 itself.
+vi.mock('../screens/calendar/device-zone', () => ({ useDeviceZone: () => null, readDeviceZone: () => null }));
 const tables = vi.hoisted(() => ({ current: {} as import('./supabase-fake').ChFakeTables }));
 vi.mock('@/lib/supabase/server', async () => (await import('./supabase-fake')).fakeServer(tables));
 const a = vi.hoisted(() => ({
@@ -183,12 +186,13 @@ describe('Calendar parity · a timed event over several days is on every day it 
 
   it('a player is given the same days; a day outside the loaded window is left out, the rest stay', async () => {
     freezeClock();
-    serve([row('inv'), row('long', { start_time: '2026-11-24T15:00:00Z', end_time: '2026-11-27T20:00:00Z' })]);
+    serve([row('inv'), row('long', { start_time: '2026-12-11T15:00:00Z', end_time: '2026-12-14T20:00:00Z' })]);
     const d = await load({ role: 'player', viewerPlayerId: 'p1', coachId: null });
     expect(d.events.filter((e) => e.id === 'inv').map((e) => e.date)).toEqual(['2026-10-16', '2026-10-17', '2026-10-18']);
-    // The window for 14 October runs to 25 November (`windowFor`): the 26th and 27th are another window's.
-    expect(d.range.to).toBe('2026-11-25');
-    expect(d.events.filter((e) => e.id === 'long').map((e) => e.date)).toEqual(['2026-11-24', '2026-11-25']);
+    // The window for 14 October runs to 12 December (`windowFor`: October's grid ends 31 October, and 42 days more): the 13th and
+    // 14th are another window's.
+    expect(d.range.to).toBe('2026-12-12');
+    expect(d.events.filter((e) => e.id === 'long').map((e) => e.date)).toEqual(['2026-12-11', '2026-12-12']);
   });
 
   it('each day says which part of the run it holds; the detail names its start and end; it never drags', () => {
@@ -285,9 +289,9 @@ describe('Calendar parity · a timed event over several days is on every day it 
   });
 });
 
-describe('Calendar parity · a player’s reply locks when the server locks it (lib/calendar/rsvp.ts)', () => {
+describe('Calendar parity · a player’s Accept locks when the server locks it (lib/calendar/rsvp.ts)', () => {
   const player = { role: 'player' as const, viewerPlayerId: 'sofia' };
-  const reply = () => screen.queryByRole('radiogroup', { name: 'Your reply' });
+  const reply = () => screen.queryByRole('button', { name: 'Accept' });
 
   it('an all-day event stays open to replies through its day (the server gives it 24 hours from UTC midnight)', async () => {
     freezeClock();
@@ -302,18 +306,19 @@ describe('Calendar parity · a player’s reply locks when the server locks it (
     wrap(cal([{ ...TOUR[2]!, people: ['sofia'] }], { ...player, today: '2026-10-17', anchor: '2026-10-17' }), 'inv');
     await screen.findByRole('heading', { name: 'Fall Invitational' });
     expect(reply()).toBeNull();
-    expect(screen.getByText('Replies close once an event starts.')).toBeTruthy();
+    // Owner, 2026-12-03: plainly not accepted, with no line about when replies closed.
+    expect(document.querySelector('.ch-in__reply')!.textContent).toBe('Not accepted');
   });
 
-  it('past the reply deadline a coach set (in Fairway), the reply is closed and says why', async () => {
+  it('past the reply deadline a coach set (in Fairway), Accept is closed and it says Not accepted', async () => {
     freezeClock();
     wrap(cal([ev({ id: 'dl', title: 'Team dinner', date: '2026-10-16', startIso: '2026-10-16T23:00:00Z', people: ['sofia'], rsvpDeadline: '2026-10-14T16:00:00Z' })], player), 'dl');
     await screen.findByRole('heading', { name: 'Team dinner' });
     expect(reply()).toBeNull();
-    expect(screen.getByText('Replies closed at the deadline the coach set.')).toBeTruthy();
+    expect(document.querySelector('.ch-in__reply')!.textContent).toBe('Not accepted');
   });
 
-  it('Needs your reply asks only for a reply the server would still take', async () => {
+  it('To accept asks only for an accept the server would still take', async () => {
     freezeClock();
     const open = ev({ id: 'op', title: 'Team dinner', date: '2026-10-16', startIso: '2026-10-16T23:00:00Z', people: ['sofia'] });
     const late = ev({ id: 'lt', title: 'Film session', date: '2026-10-16', startIso: '2026-10-16T21:00:00Z', people: ['sofia'], rsvpDeadline: '2026-10-14T16:00:00Z' });
@@ -324,7 +329,7 @@ describe('Calendar parity · a player’s reply locks when the server locks it (
     const rows = within(sec).getAllByRole('button').map((b) => b.textContent ?? '');
     // Beside a clash the reply row says its ask in words, as the coach's does, then the event, its day and its start.
     const replies = rows.filter((t) => !t.includes('Overlaps'));
-    expect(replies).toEqual([expect.stringMatching(/^Reply neededTeam dinner · Fri 16 · \d{1,2}:\d{2} [AP]M$/)]);
+    expect(replies).toEqual([expect.stringMatching(/^To acceptTeam dinner · Fri 16 · \d{1,2}:\d{2} [AP]M$/)]);
     expect(replies.some((t) => t.includes('Film session'))).toBe(false);
     expect(rows.some((t) => t.startsWith('Film session'))).toBe(false);
   });
@@ -414,20 +419,20 @@ describe('Calendar parity · an event that asks for replies and invites no one i
   const player = { role: 'player' as const, viewerPlayerId: 'sofia' };
   const open = (o: Partial<ChCalEvent> = {}) => ev({ id: 'tm', title: 'Team dinner', date: '2026-10-16', startIso: '2026-10-16T23:00:00Z', people: [], openReply: true, ...o });
 
-  it('a player not on any list gets the reply, sends it with respondToEvent, and is asked for it in Needs your reply', async () => {
+  it('a player not on any list gets Accept, sends it with respondToEvent, and is asked for it in To accept', async () => {
     freezeClock();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     a.respondToEvent.mockResolvedValue({ success: true });
     const view = wrap(cal([open()], player));
-    const sec = (await screen.findByText('Needs your reply')).closest('.ch-in__sec') as HTMLElement;
+    const sec = (await screen.findByText('To accept')).closest('.ch-in__sec') as HTMLElement;
     expect(within(sec).getByText(/Team dinner/)).toBeTruthy();
-    // The heading has said the ask: the row is the event and its time, not "Reply needed" again.
+    // The heading has said the ask: the row is the event and its time, not "To accept" again.
     expect(within(sec).getByRole('button').textContent).toMatch(/^Team dinnerFri 16 · /);
-    expect(within(sec).queryByText('Reply needed')).toBeNull();
+    expect(within(sec).getAllByText('To accept')).toHaveLength(1);
     view.unmount();
     wrap(cal([open()], player), 'tm');
     expect(await screen.findByText('Open to the whole team')).toBeTruthy();
-    await user.click(screen.getByRole('radio', { name: 'Going' }));
+    await user.click(screen.getByRole('button', { name: 'Accept' }));
     await waitFor(() => expect(a.respondToEvent).toHaveBeenCalledWith('tm', 'accepted'));
   });
 
@@ -435,7 +440,7 @@ describe('Calendar parity · an event that asks for replies and invites no one i
     freezeClock();
     wrap(cal([open({ openReply: false, people: [] })], player), 'tm');
     await screen.findByRole('heading', { name: 'Team dinner' });
-    expect(screen.queryByRole('radiogroup', { name: 'Your reply' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
   });
 
   it('the loader: no row the coach’s invitation wrote (notified_at) means open, so a teammate’s own reply keeps it open; a coach never gets the flag', async () => {
@@ -483,12 +488,12 @@ describe('Calendar parity · the loader reads every event that overlaps its wind
       tables.current[t] = (f) => ((asked[t] ??= []).push(f), answer as never);
     }
     const d = await load();
-    // The window opens on Sunday 27 September (October's grid); the read is padded a day before it.
-    const from = `2026-09-26T00:00:00Z`;
-    expect(d.range.from).toBe('2026-09-27');
+    // The window opens 42 days before Sunday 27 September (October's grid), on 16 August; the read is padded a day before it.
+    const from = `2026-08-15T00:00:00Z`;
+    expect(d.range.from).toBe('2026-08-16');
     const ev0 = asked.golf_events!.find((f) => f.some(([k]) => k === 'or'))!;
     expect(ev0.find(([k]) => k === 'or')![1]).toEqual([`end_time.gte.${from},start_time.gte.${from}`]);
-    expect(ev0.find(([k]) => k === 'lt')![1]).toEqual(['start_time', '2026-11-27T00:00:00Z']);
+    expect(ev0.find(([k]) => k === 'lt')![1]).toEqual(['start_time', '2026-12-14T00:00:00Z']);
     expect(ev0.some(([k, args]) => k === 'gte' && args[0] === 'start_time')).toBe(false);
     // The replies are read by the ids of the events the window returned, so they follow the same window.
     expect(asked.golf_event_attendance).toBeUndefined();
@@ -497,16 +502,17 @@ describe('Calendar parity · the loader reads every event that overlaps its wind
   it('a trip that began before the window fills the window’s first days, all day or timed', async () => {
     freezeClock();
     serve([
-      row('camp', { event_type: 'travel', all_day: true, start_time: '2026-09-20T00:00:00+00:00', end_time: '2026-09-30T00:00:00+00:00' }),
-      row('run', { start_time: '2026-09-25T12:00:00Z', end_time: '2026-09-29T20:00:00Z' }),
+      row('camp', { event_type: 'travel', all_day: true, start_time: '2026-08-10T00:00:00+00:00', end_time: '2026-08-20T00:00:00+00:00' }),
+      row('run', { start_time: '2026-08-14T12:00:00Z', end_time: '2026-08-18T20:00:00Z' }),
     ]);
     const d = await load();
-    expect(d.events.filter((e) => e.id === 'camp').map((e) => e.date)).toEqual(['2026-09-27', '2026-09-28', '2026-09-29', '2026-09-30']);
-    expect(d.events.find((e) => e.id === 'camp')!.span).toEqual({ from: '2026-09-20', to: '2026-09-30' });
+    // The window opens on 16 August (October's grid opens 27 September, and 42 days before it).
+    expect(d.events.filter((e) => e.id === 'camp').map((e) => e.date)).toEqual(['2026-08-16', '2026-08-17', '2026-08-18', '2026-08-19', '2026-08-20']);
+    expect(d.events.find((e) => e.id === 'camp')!.span).toEqual({ from: '2026-08-10', to: '2026-08-20' });
     expect(d.events.filter((e) => e.id === 'run').map((e) => [e.date, e.start, e.end])).toEqual([
-      ['2026-09-27', 0, 24],
-      ['2026-09-28', 0, 24],
-      ['2026-09-29', 0, 16],
+      ['2026-08-16', 0, 24],
+      ['2026-08-17', 0, 24],
+      ['2026-08-18', 0, 16],
     ]);
   });
 });

@@ -1,5 +1,5 @@
 # Feature: Qualifiers
-<!-- schema-drift-absent: golf_qualifier_db_hardening, golf_qualifier_selection_reasons -->
+<!-- schema-drift-absent: golf_qualifier_db_hardening, golf_qualifier_selection_reasons, golf_qualifier_score_corrections, golf_qualifier_entry_reasons, golf_qualifier_entrant_names, golf_qualifier_board_rounds, golf_teammate_reads_narrow -->
 
 ## Status
 
@@ -375,12 +375,45 @@ in `docs/clubhouse/catalog/qualifiers.md` (CH-09xxx).
   confirm writes refuse rather than count zero picks. Detail:
   `docs/clubhouse/pages/P009-qualifiers/WIRING.md`.
 
+## Qualifiers audit 2026-12-02
+
+Business rules Q1-Q16: `docs/clubhouse/pages/P009-qualifiers/RULES.md`.
+- Mid-play ranking is like with like (`comparePace`); the short-card rule waits
+  for final standings (`standingsFinal`: completed, or selection closed).
+- The squad freezes at confirm; `reopenSelection` (selected → closed) is the
+  one way back, and tells the squad. Confirm flips state first, then writes.
+- Out of the field: `golf_qualifier_entries.status` `withdrawn`/`disqualified`
+  (reason in `golf_qualifier_entry_reasons`), or left the team
+  (`golf_qualifier_entrant_names`). Ranked below the field, never a place.
+- Coach corrections: `golf_qualifier_score_corrections` (append-only, note
+  required) overlay the round on the board only; `golf_rounds` is untouched.
+  In the Adjust sheet the to par is worked out as strokes minus the round's par
+  (KB-1, owner 2026-12-03): `loadQualifierSelection` hands down `roundPars`
+  (`adjustRoundPars` in `screens/qualifiers/model.ts`: the tee's par, else the
+  par every round in the slot agrees on, D-33), and the sheet says which. With
+  the round courses or tees unread, or no par known, the to par is typed by
+  hand with a ± key: never guessed.
+- All three stores come from held `20261202090000`; until it is applied every
+  read returns "missing" and the board ranks as before.
+- Teammate reads (owner decision Q6, 2026-12-02; held `20261202140000`, apply
+  after `20261202120200`, app first): a player gets score and place only from a
+  teammate's rounds. The migration takes the teammate branch out of
+  `golf_rounds_select`, `golf_readable_round_ids()` (holes, shots) and the
+  stats cache. A player's board reads `golf_qualifier_board_rounds(uuid[])`
+  (the board's round columns, completed non-test rounds of the caller's active
+  teams, at most 200 ids) through `src/lib/golf/teammate-round-reads.ts`;
+  until the function exists (PGRST202 / 42883) it falls back to the table, and
+  any other error is a failed rounds read. Coaches read `golf_rounds` as before.
+  pgTAP: `supabase/tests/rls/golf_teammate_reads_narrow.sql`.
+
 ## Known Risk Areas
 
 - Database gaps found by the Clubhouse security review (2026-09-29), older
-  than the Clubhouse screens. D-35 closes them in one held migration,
-  `20260929200000_golf_qualifier_db_hardening.sql` (owner applies; pgTAP
-  `supabase/tests/rls/golf_qualifier_db_hardening.sql`):
+  than the Clubhouse screens. D-35 closed them in
+  `20260929200000_golf_qualifier_db_hardening.sql` (applied 2026-10-21; pgTAP
+  `supabase/tests/rls/golf_qualifier_db_hardening.sql`). The tie-rule and
+  exemption stores (`20261115240000`, `20261116100000`) were applied
+  2026-11-16; their "missing" branches remain only as a fallback:
   - `coach_reasoning` becomes coach-only. Signed-in users lose SELECT on that
     column, and coaches read it through `golf_qualifier_selection_reasons()`.
     Read it only through `src/lib/golf/qualifier-selection-reasons.ts`, never
@@ -390,8 +423,9 @@ in `docs/clubhouse/catalog/qualifiers.md` (CH-09xxx).
   - The remove-with-round guard runs as its owner and covers every unfinished
     round.
   - `anon` loses its grants on three qualifier tables.
-  Players can also read teammates' `golf_holes` through RLS; showing only
-  their own cards is a screen choice (D-36).
+  Players could also read teammates' `golf_holes` through RLS; showing only
+  their own cards is a screen choice (D-36). Held `20261202140000` (Q6) closes
+  that read in the database.
 - Leaderboard totals can drift if entry stats are updated outside round submission.
   The aggregate refresh must check both its source read and affected-row write;
   an error-free zero-row PostgREST update is still a failure that must be logged.

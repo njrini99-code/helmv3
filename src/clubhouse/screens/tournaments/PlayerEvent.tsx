@@ -26,6 +26,7 @@ import { TourChip, TourCrumb, TourFailed, TourHead, TourLoading, TourMain, TourP
 import { useTourPaths } from './paths';
 import type { ChTourPlayerData, ChTourPlayerEvent, ChTourReveal, PlayerEventProps } from './types';
 import '../../styles/tournaments-player.css';
+import { Textarea } from '../../ui/Input';
 
 const TITLE_ID = 'ch-tour-pl-title';
 const REFLECTION_MAX = 4000;
@@ -423,11 +424,9 @@ function EventPage({ data, ev, phone }: { data: ChTourPlayerData; ev: ChTourPlay
           </Section>
         )}
         <Reflection ev={ev} started={started} error={!!data.errors.reflection} />
-        <Section id="ch-tour-pl-results" title="Team results" meta="Where the team finished">
-          <p className="ch-tour-pl-quiet" data-ch-code="CH-16393">
-            {ev.results.reason === 'not_final' ? 'Team scores show here once every round is final.' : 'Your own scores are above. The team’s result is on your coach’s page for now.'}
-          </p>
-        </Section>
+        {/* No "Team results" here (retired 3 Dec 2026, catalog/tournaments.md): the team's result is worked out from the
+            round lineups and the field's scores, which only a coach reads (D-85), so the player's page names no section it
+            can never fill. */}
       </div>
     </TourMain>
   );
@@ -536,7 +535,7 @@ function Reflection({ ev, started, error }: { ev: ChTourPlayerEvent; started: bo
         >
           <label className="ch-field">
             <span className="ch-field__label">What went well, what cost strokes, what you will work on</span>
-            <textarea className="ch-input ch-tour-pl-reflect__box" rows={5} maxLength={REFLECTION_MAX} value={text} onChange={(x) => setText(x.target.value)} />
+            <Textarea kind="notes" className="ch-input ch-tour-pl-reflect__box" rows={5} maxLength={REFLECTION_MAX} value={text} onChange={(x) => setText(x.target.value)} />
           </label>
           <div className="ch-tour-pl-reflect__a">
             <span className="ch-tour-pl-muted">{ev.reflection?.updatedAt && !dirty ? 'Saved' : dirty ? 'Not saved yet' : ''}</span>

@@ -33,6 +33,8 @@ export interface ChConv {
   lastText: string;
   /** The last message is a poll's plain-text copy (`isPollFallbackText`): the row shows its glyph and question. */
   lastIsPoll?: boolean;
+  /** The read of the last message failed: it is unknown, so the row never says "No messages yet" (CH-7219). */
+  lastFailed?: boolean;
   creatorId: string | null;
   /** The other person of a direct message has no player or coach profile and is not on the team: "Former member", read-only. */
   former?: boolean;
@@ -99,8 +101,10 @@ export interface ChMsg {
   notifiedAnyway?: boolean;
   /** A poll (kind 'poll' with a payload we can draw); its `text` is then the plain-text copy, never shown in the card. */
   poll?: Poll | null;
-  /** Still sending: the server hasn't confirmed it, so it carries no receipt (P-1). */
+  /** Still sending: the server hasn't confirmed it, so it carries no receipt (P-1). A waiting message is pending too. */
   pending?: boolean;
+  /** MSG-1: written with no signal, it waits on this device and sends itself when the signal returns. */
+  waiting?: boolean;
   /** What the attachment is, when the list payload says so, so its frame can be held before the file is signed (MSG-220/221, Q-41). */
   attachmentKind?: 'photo' | 'file' | 'video';
   attachmentWidth?: number;

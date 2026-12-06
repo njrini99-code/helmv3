@@ -40,13 +40,17 @@ interface ActionResult<T = void> {
   authExpired?: boolean;
 }
 
+/**
+ * Each count is NULL when it is UNKNOWN — a read it rests on failed — which is not the same as 0. The badge provider
+ * holds the count it last showed rather than dropping the badge to 0 (placeholders audit, 3 Dec 2026, #14).
+ */
 export interface PlayerNotificationCounts {
-  unreadAnnouncements: number;
-  pendingTasks: number;
+  unreadAnnouncements: number | null;
+  pendingTasks: number | null;
   /** NULL means UNKNOWN — a read failed. Not the same as "no unread messages". */
   unreadMessages: number | null;
-  unseenTravel: number;
-  calendarNotifications: number;
+  unseenTravel: number | null;
+  calendarNotifications: number | null;
   unseenAnnouncements: GolfAnnouncementMeta[];
   lastSeenAt: string | null;
 }
@@ -157,7 +161,7 @@ async function getPlayerNotificationCountsImpl(
       (supabase as any)
         .from('golf_announcement_acknowledgements')
         .select('announcement_id')
-        .eq('player_id', playerId) as Promise<{ data: Array<{ announcement_id: string }> | null }>,
+        .eq('player_id', playerId) as Promise<{ data: Array<{ announcement_id: string }> | null; error: unknown }>,
 
       // 4. Get pending task count
       (supabase
@@ -250,6 +254,9 @@ async function getPlayerNotificationCountsImpl(
         if (age < 24 * 3600000) unreadAnnouncements++;
       }
     }
+    // Unknown, not a count, when a read it rests on failed: the announcements, the player's acknowledgements, or who a
+    // targeted post is for. The badge then holds what it showed (placeholders audit, 3 Dec 2026, #14).
+    const announcementsUnknown = announcementsResult.error != null || acksResult.error != null || recipientGateUnresolved;
 
     // Get unseen announcements (for login modal)
     // Skip already-acknowledged announcements — they're clearly not "new" to the player
@@ -296,7 +303,6 @@ async function getPlayerNotificationCountsImpl(
 
     // Count unseen travel itineraries
     const lastTravelSeenAt = notifStateResult.data?.last_travel_seen_at || null;
-    let unseenTravel = 0;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let travelQuery = (supabase as any)
       .from('golf_travel_itineraries')
@@ -305,17 +311,20 @@ async function getPlayerNotificationCountsImpl(
     if (lastTravelSeenAt) {
       travelQuery = travelQuery.gt('created_at', lastTravelSeenAt);
     }
-    const travelResult = await travelQuery as { count: number | null };
-    unseenTravel = travelResult.count || 0;
+    const travelResult = await travelQuery as { count: number | null; error: unknown };
+    // Unknown when either read failed: no count, nor every trip counted as new because when they last looked is unread.
+    const unseenTravel = notifStateResult.error != null || travelResult.error != null ? null : (travelResult.count ?? 0);
 
+    // A count whose read failed is null, never 0 (see PlayerNotificationCounts): `count || 0` drew a failed read as
+    // "nothing pending" and dropped the badge.
     return {
       success: true,
       data: {
-        unreadAnnouncements,
-        pendingTasks: tasksResult.count || 0,
+        unreadAnnouncements: announcementsUnknown ? null : unreadAnnouncements,
+        pendingTasks: tasksResult.error != null ? null : (tasksResult.count ?? 0),
         unreadMessages,
         unseenTravel,
-        calendarNotifications: calendarNotifResult.count || 0,
+        calendarNotifications: calendarNotifResult.error != null ? null : (calendarNotifResult.count ?? 0),
         unseenAnnouncements,
         lastSeenAt,
       },

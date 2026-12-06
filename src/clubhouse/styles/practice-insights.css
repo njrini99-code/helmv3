@@ -1,0 +1,221 @@
+/* Practice insights and planned hours (screens/practice/InsightsPage.tsx; RULES.md E, F1 and F2). Its own prefix, `.ch-pin-`; the
+   page's frame, head and cards are Practice's (`.ch-prc`, `.ch-prc-h`, `.ch-prc-card`, practice.css). Phone first, then the desk.
+   Two plain tables: minutes by area with the strokes-gained change, and a table a week of planned hours. */
+
+.ch-pin-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-3) var(--ch-space-4);
+}
+.ch-pin.is-phone .ch-pin-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ch-space-2);
+}
+
+.ch-pin-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-2);
+  margin: 0;
+  font: var(--ch-type-headline);
+  color: var(--ch-text-primary);
+}
+.ch-pin .ch-pin-sub {
+  margin: 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}
+.ch-pin-areas {
+  gap: var(--ch-space-2);
+}
+
+/* What strokes gained says when it has no figure: never a zero. */
+.ch-pin .ch-pin-sg {
+  margin: 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}
+.ch-pin .ch-pin-sg.is-none {
+  color: var(--ch-text-tertiary);
+}
+
+.ch-pin .ch-pin-foot {
+  margin: var(--ch-space-1) 0 0;
+  font: var(--ch-type-caption);
+  color: var(--ch-text-tertiary);
+}
+
+/* Hours: the draft label first, then the export, then a card a week. */
+.ch-pin-hours {
+  display: grid;
+  gap: var(--ch-space-4);
+}
+.ch-pin-draft {
+  display: grid;
+  gap: calc(var(--ch-space-1) / 2);
+  padding: var(--ch-space-3) var(--ch-space-4);
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-warning-100);
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-primary);
+}
+.ch-pin-draft b {
+  font: var(--ch-type-callout);
+  color: var(--ch-warning-600);
+}
+.ch-pin-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+}
+
+.ch-pin-week {
+  gap: var(--ch-space-3);
+}
+.ch-pin-week__h {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--ch-space-3);
+}
+.ch-pin .ch-pin-week__t {
+  margin: 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+  white-space: nowrap;
+}
+.ch-pin-week__t b {
+  font: var(--ch-type-title);
+  color: var(--ch-text-primary);
+}
+.ch-pin-week__t.is-over b {
+  color: var(--ch-warning-600);
+}
+
+.ch-pin-tbl {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-primary);
+}
+.ch-pin-tbl th,
+.ch-pin-tbl td {
+  padding: var(--ch-space-2) calc(var(--ch-space-1) * 1.5);
+  text-align: start;
+  vertical-align: top;
+  border-block-start: var(--ch-hairline-w) solid var(--ch-border-hairline);
+}
+.ch-pin-tbl thead th {
+  border-block-start: 0;
+  font: var(--ch-type-caption);
+  color: var(--ch-text-secondary);
+}
+.ch-pin-tbl th:first-child,
+.ch-pin-tbl td:first-child {
+  padding-inline-start: 0;
+}
+.ch-pin-tbl th:last-child,
+.ch-pin-tbl td:last-child {
+  padding-inline-end: 0;
+}
+.ch-pin-tbl .is-n {
+  text-align: end;
+}
+.ch-pin-nw {
+  white-space: nowrap;
+}
+/* Times and counts stay on one line; the first column takes the wrap. */
+.ch-pin-tbl td,
+.ch-pin-tbl thead th:not(:first-child) {
+  white-space: nowrap;
+}
+.ch-pin-tbl tbody th {
+  font-weight: var(--ch-fw-400);
+}
+.ch-pin-tbl__d {
+  display: block;
+  font: var(--ch-type-callout);
+  white-space: nowrap;
+}
+.ch-pin-tbl__p {
+  display: block;
+  font: var(--ch-type-caption);
+  color: var(--ch-text-secondary);
+}
+.ch-pin-tbl__none {
+  color: var(--ch-text-tertiary);
+}
+.ch-pin-tbl tr.is-planned td,
+.ch-pin-tbl tr.is-planned .ch-pin-tbl__d {
+  color: var(--ch-text-secondary);
+}
+.ch-pin-tbl tfoot th,
+.ch-pin-tbl tfoot td {
+  font: var(--ch-type-callout);
+  border-block-start-color: var(--ch-border-strong);
+}
+
+/* Print (the browser's own): the sheet alone, in the print inks; the shell's chrome already goes (shell.css). */
+@media print {
+  .ch-pin-controls,
+  .ch-pin-tools,
+  .ch-pin .ch-backlink {
+    display: none;
+  }
+  .ch-pin-draft {
+    background: none;
+    border: var(--ch-hairline-w) solid var(--ch-print-rule);
+    color: var(--ch-print-ink);
+  }
+  .ch-pin-draft b {
+    color: var(--ch-print-ink);
+  }
+  .ch-pin-week {
+    box-shadow: none;
+    border: var(--ch-hairline-w) solid var(--ch-print-rule);
+    break-inside: avoid;
+  }
+  .ch-pin-tbl th,
+  .ch-pin-tbl td {
+    border-color: var(--ch-print-rule);
+    color: var(--ch-print-ink);
+  }
+}
+
+/* Forced colours drop shadows: the draft label keeps a visible edge (dsx-07). */
+@media (forced-colors: active) {
+  .ch-pin-draft {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+/* PRAC-3 (owner pick A, 3 Dec 2026): a week over the team's own limit says by how much, in amber (a loss, never red); the rule and
+   its bylaws in one quiet line; a finished week short of its days off marks the count; an assumed limit says so once, with
+   where to set it. */
+.ch-pin .ch-pin-warn {
+  justify-self: start;
+  margin: 0;
+  padding: var(--ch-space-1) var(--ch-space-3);
+  border-radius: var(--ch-radius-full);
+  background: var(--ch-warning-100);
+  font: var(--ch-type-footnote);
+  font-weight: var(--ch-fw-600);
+  color: var(--ch-warning-600);
+}
+.ch-pin .ch-pin-short {
+  color: var(--ch-warning-600);
+  font-weight: var(--ch-fw-600);
+}
+.ch-pin-assumed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-1) var(--ch-space-2);
+  margin: 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}

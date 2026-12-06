@@ -33,6 +33,10 @@ vi.mock('@/lib/supabase/server', () => ({
       chain.then = (ok: (v: unknown) => unknown, bad?: (e: unknown) => unknown) => Promise.resolve(answer).then(ok, bad);
       return chain;
     },
+    rpc: (fn: string) => {
+      reads.push(`rpc:${fn}`);
+      return Promise.resolve({ data: [], error: null });
+    },
   }),
 }));
 
@@ -53,7 +57,7 @@ describe('Practice reads in one wave (PMAC-12)', () => {
 
   it('a player’s live versions start before the team row has answered', async () => {
     const page = loadPlayerPracticeHome('t1', 'p1', new Date('2026-11-15T12:00:00Z'));
-    await vi.waitFor(() => expect(reads).toEqual(expect.arrayContaining(['golf_teams', 'golf_practice_plan_versions'])), { timeout: 500 });
+    await vi.waitFor(() => expect(reads).toEqual(expect.arrayContaining(['golf_teams', 'rpc:golf_practice_plan_player_live'])), { timeout: 500 });
     gate.release();
     const data = await page;
     expect(data.status).toBe('ready');

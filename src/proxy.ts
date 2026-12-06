@@ -44,20 +44,25 @@ function isNativeUserAgent(request: NextRequest): boolean {
   return ua.includes(NATIVE_UA_MARKER);
 }
 
-// App-shell resources the native web view loads from the origin root. They are
-// not pages, so they must never be caught by the marketing redirect: a service
-// worker script or manifest that answers with a 307 to /golf/login is simply
-// dropped by WebKit ("not allowed to follow a redirection while loading
-// sw.js"), which left the iOS app with no service worker, no manifest and no
-// offline page from 2026-07-01 until 2026-09-17. `/monitoring` is the Sentry
-// tunnel — the app's client error reports.
-const NATIVE_SHELL_RESOURCES = ['/sw.js', '/manifest.json', '/offline.html', '/monitoring'];
+// App-shell files the web view loads from the origin root on every launch, and
+// `/monitoring`, the Sentry tunnel (the app's client error reports). None of them
+// is a page or needs a session, so the matcher below leaves them out and the
+// proxy never runs: no session refresh, no auth server round trip (about 2.5 s
+// each on a cold server, in front of the iPhone app's Home, 3 Dec 2026), and no
+// marketing redirect (a service worker or manifest answered with a 307 is
+// dropped by WebKit, which left the iOS app without either from 2026-07-01 to
+// 2026-09-17). The check in `proxy` holds the same line if a request gets past
+// the matcher. Kept in sync with the matcher and with the copy in
+// src/lib/supabase/middleware.ts.
+// `/warm` is the page the warm-pages cron asks for (src/app/warm/page.tsx): it needs no session either.
+const APP_SHELL_FILES = ['/sw.js', '/manifest.json', '/offline.html', '/monitoring', '/warm'];
+
+function isAppShellFile(pathname: string): boolean {
+  return APP_SHELL_FILES.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
 
 function isMarketingRoute(pathname: string): boolean {
   if (pathname === '/') return true;
-  if (NATIVE_SHELL_RESOURCES.some((path) => pathname === path || pathname.startsWith(`${path}/`))) {
-    return false;
-  }
   // A path with a file extension is an asset (icon, font, script), not a
   // marketing page; the matcher already skips the common image types.
   if (/\.[a-z0-9]+$/i.test(pathname)) return false;
@@ -80,7 +85,7 @@ function isMarketingRoute(pathname: string): boolean {
  * Use proper authentication even in development.
  */
 export async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname === LIVENESS_PATH) {
+  if (request.nextUrl.pathname === LIVENESS_PATH || isAppShellFile(request.nextUrl.pathname)) {
     return NextResponse.next();
   }
 
@@ -165,6 +170,7 @@ export async function proxy(request: NextRequest) {
  * - Static files (_next/static)
  * - Images (_next/image)
  * - Favicon
+ * - The app-shell files and the Sentry tunnel (APP_SHELL_FILES)
  * - Common image formats
  */
 export const config = {
@@ -174,8 +180,9 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
+     * - sw.js, manifest.json, offline.html, monitoring, warm (APP_SHELL_FILES, exact)
      * - public files with common image extensions
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|sw\\.js$|manifest\\.json$|offline\\.html$|monitoring(?:/|$)|warm$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

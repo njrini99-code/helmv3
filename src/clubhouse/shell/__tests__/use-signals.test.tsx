@@ -4,7 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /** E6-E8 (Bridge plan §4.2): the shell configures the queue, counts views and the team switch, numbered taps and rage clicks. */
 
-const signals = vi.hoisted(() => ({ chSignal: vi.fn((_input: unknown) => null), configureSignals: vi.fn(), flushSignals: vi.fn(), suspendSignals: vi.fn() }));
+const signals = vi.hoisted(() => ({
+  chSignal: vi.fn((_input: unknown) => null),
+  chSignalReport: vi.fn(),
+  configureSignals: vi.fn(),
+  currentReportSignal: vi.fn(() => null),
+  flushSignals: vi.fn(),
+  suspendSignals: vi.fn(),
+}));
 vi.mock('../../lib/signal', () => signals);
 vi.mock('next/web-vitals', () => ({ useReportWebVitals: vi.fn() }));
 

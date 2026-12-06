@@ -14,7 +14,7 @@ vi.mock('@/lib/admin/rls-denial', () => ({ maybeCaptureRlsDenial: vi.fn() }));
 import { loadTeamStats } from '../data/stats-team';
 import { shotsAnswer } from '../data/__tests__/sg-shots-fake';
 import { filterFor } from '../data/stats-filter';
-import { sgPolicy } from '../data/stats-sg-mix';
+import { SG_BASIS_UNKNOWN, sgPolicy } from '../data/stats-sg-mix';
 
 // These tests pin figures and reads written for every stored strokes gained figure, so they run under `include`. The shipped policy
 // (`exclude`, SC-07) and what it changes are pinned in src/clubhouse/data/__tests__/sg-mix.test.ts.
@@ -63,7 +63,7 @@ describe('Team stats reads', () => {
     expect(result.sgMix).toEqual({ measured: 20, estimated: 0, estimatedCounted: true });
   });
 
-  it('which rounds were shot-tracked: the first shot of hole 1 and 10 of the window’s rounds, then only the rounds that did not answer', async () => {
+  it('which rounds were shot-tracked: the first shot of every hole of the window’s rounds, then only the rounds that did not reach the coverage floor', async () => {
     const asked: Array<{ ids: string[]; narrowed: boolean }> = [];
     const isMeasured = (f: Filters) => f.some(([k, a]) => k === 'select' && String(a[0]).includes('distance_to_hole_after'));
     // p2's two newest rounds have no shot rows: their strokes gained was estimated from the scorecard.
@@ -72,12 +72,13 @@ describe('Team stats reads', () => {
       golf_shots: (f) => {
         if (!isMeasured(f)) return { data: [] };
         const ids = inIds(f) ?? [];
-        asked.push({ ids, narrowed: f.some(([k, a]) => k === 'eq' && a[0] === 'shot_number' && a[1] === 1) && f.some(([k, a]) => k === 'in' && a[0] === 'hole_number') });
-        return { data: tracked.filter((id) => ids.includes(id)).map((id) => ({ round_id: id, distance_to_hole_after: 100, putt_made: null, result: null })) };
+        // S3 (stats audit 2026-12-02): coverage counts holes, so the first pass is the first shot of every hole (18 rows a round at most).
+        asked.push({ ids, narrowed: f.some(([k, a]) => k === 'eq' && a[0] === 'shot_number' && a[1] === 1) && !f.some(([k, a]) => k === 'in' && a[0] === 'hole_number') });
+        return { data: tracked.filter((id) => ids.includes(id)).flatMap((id) => Array.from({ length: 18 }, (_, i) => ({ round_id: id, hole_number: i + 1, distance_to_hole_after: 100, putt_made: null, result: null }))) };
       },
     });
     const stats = await loadTeamStats({ teamId: 't1', window: 'last10', filter: filterFor('last10') });
-    // The window's twenty rounds, narrowed to two rows a round at most; then the two that had no such shot, with no narrowing.
+    // The window's twenty rounds, the first shot of each hole; then the two that had no such shot, every shot.
     expect(asked).toHaveLength(2);
     expect(asked[0]!.narrowed).toBe(true);
     expect(asked[0]!.ids).toHaveLength(20);
@@ -90,11 +91,12 @@ describe('Team stats reads', () => {
     expect(stats.figures.find((x) => x.key === 'sg')!.context).not.toMatch(/with shots/);
   });
 
-  it('the shot-tracked read failing leaves the page whole: every figure as it was, and no claim either way', async () => {
+  it('the shot-tracked read failing leaves the page whole: every figure as it was, and says the strokes gained basis is unknown', async () => {
     const isMeasured = (f: Filters) => f.some(([k, a]) => k === 'select' && String(a[0]).includes('distance_to_hole_after'));
     tables.current = base({ golf_shots: (f) => (isMeasured(f) ? { error: { message: 'boom' } } : { data: [] }) });
     const stats = await loadTeamStats({ teamId: 't1', window: 'last10', filter: filterFor('last10') });
-    expect(stats.sgMix).toBeNull();
+    // S2 (stats audit 2026-12-02): a failed read no longer passes silently; the figures stay and the basis is flagged unknown.
+    expect(stats.sgMix).toEqual(SG_BASIS_UNKNOWN);
     expect(stats.team.sgMean).toBeCloseTo(0.5, 9);
     expect(stats.puttsError).toBe(false);
   });

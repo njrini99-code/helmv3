@@ -1,10 +1,11 @@
 'use client';
+import { DigitRoll } from '../../ui/DigitRoll';
 import { HowStatsCountLink, StatTerm } from '../../ui/StatTerm';
 
 import { AlertTriangle, ChartColumn, Medal } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { Button } from '../../ui/Button';
-import { sgBaseline } from '../../lib/sg';
+import { sgBaseline, sgScale } from '../../lib/sg';
 import { useBigText } from './StatsPlayerPhoneShs';
 import { useRefresh } from '../../lib/use-refresh';
 import { useSegFade } from './seg-fade';
@@ -333,7 +334,8 @@ function TeamScoringCard({ data, days, onOpen }: { data: ChTeamStats; days: Read
       <div className="ch-shs-tscore">
         <div className="ch-shs-figs">
           <div className="ch-shs-figline">
-            <span className="ch-shs-fig">{f ? figureValue(f) : <NoData />}</span>
+            {/* W12: the team scoring average, a named hero figure, rolls its changed digits on a new window (ui/DigitRoll). */}
+            <span className="ch-shs-fig">{f ? <DigitRoll value={figureValue(f)} /> : <NoData />}</span>
             {par && <span className="ch-shs-fig-sub">{par}</span>}
           </div>
           <div className="ch-shs-delta">
@@ -352,6 +354,15 @@ const shortLabel = (label: string) => (/green|gir/i.test(label) ? 'Greens' : /pu
 
 function legRows(data: ChTeamStats) {
   return LEGS_LIST.map((l, i) => ({ label: l as string, value: data.legTotals[i] ?? null }));
+}
+
+/**
+ * One scale for the team's strokes gained bars, the card's legs and the drill's legs and total alike (P004 DESIGN: scaled to the
+ * data, the largest value shown rounded up to a whole stroke, at least 1, symmetric about zero). It was a fixed ±4, which cut a
+ * −5.8 team total off at the rail's end.
+ */
+export function teamLegScale(data: Pick<ChTeamStats, 'legTotals' | 'team'>): number {
+  return sgScale([...data.legTotals, data.team.sgMean]);
 }
 
 function TeamGameCard({ data, onOpen }: { data: ChTeamStats; onOpen: () => void }) {
@@ -384,7 +395,7 @@ function TeamGameCard({ data, onOpen }: { data: ChTeamStats; onOpen: () => void 
         <p className="ch-shs-sumfoot">Fills in from rounds posted with shots. Rounds posted as totals still count toward scoring.</p>
       ) : (
         <>
-          <MiniDiverging rows={legs} fixedScale={4} />
+          <MiniDiverging rows={legs} fixedScale={teamLegScale(data)} />
           {foot.length > 0 && (
             <p className="ch-shs-sumfoot">
               {foot.map((f, i) => (
@@ -440,7 +451,7 @@ function TeamPlayersCard({ data, onOpen }: { data: ChTeamStats; onOpen: () => vo
   const said = teamSentence(ranked.map((r) => ({ name: r.name, value: r.value })));
   const card = playersCard(ranked);
   const unranked = Math.max(0, data.activeCount - ranked.length);
-  const meta = `${ranked.length} ${pluralWord(ranked.length, 'player')}`;
+  const meta = `${ranked.length} ranked`;
   return (
     <SummaryCard go="tplayers" onOpen={onOpen} title={card.title} meta={meta} ariaLabel={`${card.title}: ${meta}. Open details`}>
       <div className="ch-shs-flushrows">
@@ -573,6 +584,7 @@ function TeamGameDetail({ data }: { data: ChTeamStats }) {
   const worst = [...known].sort((a, b) => a.value - b.value)[0];
   const losing = known.filter((r) => r.value < -0.05);
   const pinned = rows.find((r) => r.label === pin);
+  const scale = teamLegScale(data);
   return (
     <>
       <DetailHero
@@ -596,7 +608,7 @@ function TeamGameDetail({ data }: { data: ChTeamStats }) {
         </p>
         {rows.map((r) => {
           const tone = sgTone(r.value);
-          const bar = r.value == null ? null : divergeBar(r.value, 4);
+          const bar = r.value == null ? null : divergeBar(r.value, scale);
           const on = pin === r.label;
           return (
             <button data-ctl="CTL-P004-029" key={r.label} type="button" className={`ch-shs-drow${r.total ? ' is-total' : ''}${on ? ' is-pinned' : ''}`} aria-pressed={on} aria-label={`${r.label}: ${formatSigned(r.value)} a round`} onClick={() => setPin(on ? null : r.label)}>
@@ -612,9 +624,9 @@ function TeamGameDetail({ data }: { data: ChTeamStats }) {
         <div className="ch-shs-scale" aria-hidden="true">
           <span />
           <span>
-            <span>−4</span>
+            <span>−{scale}</span>
             <span>0</span>
-            <span>+4</span>
+            <span>+{scale}</span>
           </span>
           <span />
         </div>
@@ -628,13 +640,21 @@ function TeamGameDetail({ data }: { data: ChTeamStats }) {
   );
 }
 
+/**
+ * How many players the strokes gained ranking places: those with a value in the window (P004 40101, the ranked plot of who gains
+ * and loses). The overview card and the Players drill both count this, so the two never disagree.
+ */
+export function rankedCount(grid: ChTeamStats['grid']): number {
+  return teamRankRows(grid, 'sg').filter((r) => r.value != null).length;
+}
+
 function TeamPlayersDetail({ data }: { data: ChTeamStats }) {
   const [sort, setSort] = useChSessionState<'avg' | 'sg'>('team-players-sort', 'avg');
   const leg: ChLegPick = 'total';
   const said = teamSentence(teamRankRows(data.grid, 'sg').map((r) => ({ name: r.name, value: r.value })));
   return (
     <>
-      <DetailHero figure={String(data.grid.length)} caption="Players · strokes gained a round against the Tour" chips={said ? <span>{said}</span> : undefined} />
+      <DetailHero figure={String(rankedCount(data.grid))} caption="Players ranked · strokes gained a round against the Tour" chips={said ? <span>{said}</span> : undefined} />
       <SectionBoundary surface="stats.team.rank" label="Who gains and loses" code="CH-4206">
         <TeamRank data={data} phone />
       </SectionBoundary>

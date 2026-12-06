@@ -39,12 +39,16 @@ notification tapped here); a `?conversation=` thread missing from the list is
 looked for once more before it opens. A search hit opens its thread and goes to
 the matched message: scrolled to the middle (at once with reduced motion) and
 ringed for a moment, with the end-anchor paused while it does (as Fairway's
-search does).
+search does). A player's inbox leads with one card for what waits on them, the
+announcements still asking for an acknowledgement (70103, MSG-2), and a busy
+group says how many of its messages are new (70104, MSG-9).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 70101 | — | `MESSAGES_READY` | Messages is open: the conversation rail, and on desktop the newest thread beside it, opened without marking it read; on the phone the inbox. |
 | 70102 | — | `DEEP_LINK_OPENS_CONVERSATION` | A link with ?conversation=<id> opens that thread, and ?player=<golf_players.id> opens or starts the direct thread with that player; the address is then cleaned. A new link arriving while the page is open is taken too; a thread missing from the list is refetched once before it opens. A search hit opens its thread at the matched message, ringed for a moment; the end-anchor waits while it does. |
+| 70103 | — | `WHAT_WAITS_ON_YOU_LEADS` | MSG-2 (owner pick A, 3 Dec 2026): a player’s inbox opens with one card for the announcements still asking for their acknowledgement: the newest one’s title and two lines, Acknowledge and Open, and how many wait when more than one. Acknowledging moves it to the next; with none left the card is gone. A coach never sees it; a search hides it. |
+| 70104 | — | `A_BUSY_GROUP_SAYS_HOW_MANY_ARE_NEW` | MSG-9: a group or the team channel with more than one unread message leads its preview with how many are new ("4 new", 99+), unless it is muted or only marked unread. |
 
 ## 02 — Initial loading / skeleton
 
@@ -130,7 +134,9 @@ Status: DEFINED
 Every change has its own toast (70601 to 70616, 70636) naming what failed and
 what to
 do; every section that fails to load has its own notice with Try again (70617 to
-70631). A crash stays in its section (SectionBoundary).
+70631). A team chat whose last message didn't load stays in the list and says
+"Last message didn’t load" in its row, never "No messages yet" (CH-7219). A
+crash stays in its section (SectionBoundary).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -182,23 +188,29 @@ do; every section that fails to load has its own notice with Try again (70617 to
 | 70646 | CH-7271 | `A_MESSAGE_SENT_WITH_NOTIFY_ANYWAY_ONCE` | A message sent with Notify anyway, once a push really reached a device (P-10) |
 | 70647 | CH-7272 | `A_COACH_IN_A_GROUP_OF_THEIR` | A coach, in a group of their own team with at least one player in a class or an exam (P-10) |
 | 70648 | CH-7273 | `A_COACH_OPENS_DETAILS_ON_A_1` | A coach opens Details on a 1:1 with a player of their team (P-10) |
+| 70649 | CH-7219 | `A_TEAM_CHATS_LAST_MESSAGE_DOESNT_LOAD` | A team chat's last message doesn't load (the read of its newest message failed; the conversations did) |
 
 ## 07 — Network / offline
 
 Status: DEFINED
 
-A send whose confirmation is lost (70701) is told apart from a refusal. Offline
-and slow saves are the shell's: nothing is sent offline (10703), a save over 5
-seconds says so (10702), the banner (10701), Try again while offline (10704).
+A send whose confirmation is lost (70701) is told apart from a refusal. A text
+written offline waits on the device and sends itself when the signal returns
+(70702, owner pick MSG-1, 3 Dec 2026): the one exception to the shell's
+"nothing is sent offline" (10703), which still holds for attachments, edits,
+reactions and everything else on the page. Slow saves, the banner and Try again
+while offline are the shell's (10702, 10701, 10704).
 
 CH-1905.
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 70701 | CH-7005 | `THE_NETWORK_DROPS_MID_SEND` | The network drops mid-send (Safari's "Load failed", Chrome's "Failed to fetch", Firefox's "NetworkError…": the same test the bubble's CH-7017 uses, so the toast and the bubble agree; the browser's text is never shown) |
+| 70702 | — | `A_MESSAGE_WAITS_FOR_SIGNAL` | MSG-1 (owner pick, 3 Dec 2026; changes 10703 for message text): a text written with no signal waits on the device, drawn in the thread as "Waiting for signal · sends when you’re back", and sends itself when the signal returns, oldest first and before any new send, each under the id it was written with (so never twice). Kept per signed-in user and conversation in this device’s storage, so a reload keeps it; every sign-out empties it. A send that fails on the wire stays waiting (resending its id is safe: the server answers a duplicate as the success it is, before any push), nothing overtakes it, and the drain tries again after a backoff (2, 5, 15, 30 s) and on every reconnect; only a refusal is kept as Not delivered. Send now and Delete message from its menu. If storage refuses, it is Not delivered as before (CH-1903). Attachments, edits and reactions are still refused offline. |
 
 From the shell (P001): 10701 CH-1901, 10702 CH-1902, 10703 CH-1903,
-10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10790 CH-1990, 10791 CH-1991.
+10704 CH-1905, 10705 CH-1909, 10706 CH-1910, 10707 CH-1912, 10708 CH-1913,
+10790 CH-1990, 10791 CH-1991.
 
 ## 08 — Permission / authorization
 
@@ -277,7 +289,8 @@ it used to be lost).
 Status: DEFINED
 
 Sends are optimistic and reconciled in place by id; a refused one stays marked
-Not sent (71301). A removed member's row leaves at once and comes back if the
+Not delivered (71301). One unconfirmed after a second says Sending…, and the
+receipt then says Sent, never Delivered (71302, MSG-3 and MSG-5). A removed member's row leaves at once and comes back if the
 server refuses (CH-7024). Reactions are not optimistic: picking one waits for
 the write.
 A click on a
@@ -286,30 +299,35 @@ card waits for the write too; a failure toasts (70607).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 71301 | — | `OPTIMISTIC_SEND` | A sent message appears at once under its final id and is reconciled in place when the server echoes it; a refused send stays in the thread marked Not sent (CH-7016), never silently removed. |
+| 71301 | — | `OPTIMISTIC_SEND` | A sent message appears at once under its final id and is reconciled in place when the server echoes it; a refused send stays in the thread marked Not delivered (CH-7016), never silently removed; one written offline waits for signal (70702). |
+| 71302 | — | `SENDING_THEN_SENT` | MSG-3, MSG-5: a send still unconfirmed after a second says "Sending…" under it, faded in over the quick beat; once the server keeps it the receipt says "Sent" (never "Delivered": the app knows the server has it, not that a phone got it), then Seen. |
 
 ## 14 — Retry / recovery
 
 Status: DEFINED
 
-Retry on a refused message re-sends under the same id (71401); Try again on a
-section re-reads only that section (71402).
+Try again on a refused message re-sends under the same id (71401), from the red
+mark beside it (71403, MSG-3); Try again on a section re-reads only that section
+(71402).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 71401 | — | `RETRY_FAILED_SEND` | Retry re-sends a refused message under the same id, so pressing it twice can never post twice; Discard removes it. |
+| 71401 | — | `RETRY_FAILED_SEND` | Try again re-sends a refused message under the same id, so pressing it twice can never post twice; Delete message removes it from this device (71403). |
 | 71402 | — | `TRY_AGAIN_SECTION_READ` | Try again on a section that did not load re-reads only that section (conversations, a thread, members, files, announcements) and keeps the rest of the page as it was. |
+| 71403 | — | `A_FAILED_SEND_IS_FIXED_FROM_ITS_MARK` | MSG-3: a send that failed says so under the bubble in the error red ("Not delivered", or "Couldn’t confirm it sent") and carries a red mark beside it, a 44 px key; the mark or the bubble opens Try again and Delete message, with Check the thread first when the send is unconfirmed. No "Sending again" toast. |
 
 ## 15 — Data freshness / sync
 
 Status: DEFINED
 
 A send the client can't confirm says to check the thread before sending again
-(71501), so nobody double-posts.
+(71501), so nobody double-posts. A muted conversation is off the badge and its
+unread dot is hollow (71502, MSG-6).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 71501 | CH-7017 | `A_MESSAGES_SEND_CANT_BE_CONFIRMED` | A message's send can't be confirmed |
+| 71502 | — | `A_MUTED_CONVERSATION_IS_OFF_THE_BADGE` | MSG-6: a muted conversation (muted with no end, or one still ahead) stops feeding the Messages badge, by the fan-out’s own rule, and its row’s unread dot is hollow. When the mute runs out it counts again from last_read_at. |
 
 ## 16 — Micro animation
 
@@ -323,7 +341,9 @@ visit opens), and on the phone another inbox filter: the chosen chip's tint and
 ink cross over the quick beat and the list settles in under it. A row's press is
 a tint on the press beat, never a scale. The shell's: the page crossfade, the
 press on keys, sheets and pushes (11601 to 11613, D-64); there is no first-paint
-rise. Reduced motion and Animations off make every swap instant.
+rise. Under Reduce Motion every swap is a 180 ms crossfade with nothing moving, and Animations off makes it
+instant (MO-8, 3 Dec 2026). Pinning a conversation on the phone lifts its tile into Pinned in the same beat its row
+leaves Recent, and an unpin lets the tile leave the same way (MO-18, CH-7610).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
@@ -336,6 +356,7 @@ rise. Reduced motion and Animations off make every swap instant.
 | 71607 | CH-7607 | `MUTING_A_CONVERSATION_FROM_ITS_ROW` | Muting a conversation from its row (owner decision 14) |
 | 71608 | CH-7608 | `A_GROUP_MESSAGES_RECEIPT_CHANGES` | A group message's receipt changes ("Sent" → "Seen by 4 of 11" → "Seen by everyone") |
 | 71609 | CH-7609 | `THE_SEEN_BY_SHEET_OR_POPOVER_OPENS` | The Seen by sheet (phone) or popover (desktop) opens and updates live |
+| 71610 | CH-7610 | `PINNING_OR_UNPINNING_A_CONVERSATION_ON_THE` | Pinning or unpinning a conversation on the phone (MO-18) |
 
 From the shell (P001): 11601 CH-1601, 11602 CH-1602, 11603 CH-1603,
 11604 CH-1604, 11605 CH-1605, 11606 CH-1606, 11607 CH-1607, 11608 CH-1608,
@@ -368,8 +389,10 @@ From the shell (P001): 11701 CH-1701, 11702 CH-1702, 11703 CH-1703,
 
 Status: DEFINED
 
-Messages' own (71801 to 71804): named rows and bubbles, the long press reachable
-by keyboard and VoiceOver. The shell's skip link, landmarks and dialog behaviour
+Messages' own (71801 to 71808): named rows and bubbles, the long press reachable
+by keyboard and VoiceOver; a row reads who, how many unread and what was said
+last (71807), and arrivals queue in the thread's log rather than overwrite
+(71808, MSG-7). The shell's skip link, landmarks and dialog behaviour
 (11801 to 11811). Axe runs at 1280 and 390 (`clubhouse:a11y`).
 
 CH-1804, 11805 CH-1805, 11806 CH-1806, 11807 CH-1807, 11808 CH-1808, 11809
@@ -390,6 +413,8 @@ CH-1842, 11825 CH-1816.
 | 71804 | CH-7804 | `PHONE_A_MESSAGES_ACTIONS_HAVE_A_PATH` | Phone: a message's actions have a path besides the long press (a "Message actions" button VoiceOver and keyboards reach, or a right click); each pushed screen is named by its title, and its back link names where it goes ("Back to Messages", "Back to Chat"). New message opens on its title; a hardware keyboard's Esc is Cancel, and focus returns to New message |
 | 71805 | CH-7805 | `THE_RECEIPTS_ACCESSIBLE_NAME_ON_ONE_STABLE` | The receipt's accessible name ("Seen by 9 of 11 people. Show who") sits on one stable node, its fading copies `aria-hidden`, so a count change isn't announced; the open list says moves politely ("Eli Brandt has seen it.") |
 | 71806 | CH-7870 | `NOTIFY_ANYWAY_WITHOUT_A_LONG_PRESS` | Notify anyway without a long press (P-10) |
+| 71807 | — | `A_ROW_READS_WHO_HOW_MANY_AND_WHAT` | MSG-7: each inbox row is named in one breath: who, how many unread (or marked unread), how many new in a busy group, what was said last and by whom, when, and muted. |
+| 71808 | — | `ARRIVALS_QUEUE` | MSG-7: messages that arrive while a thread is open are each a line appended to its polite log, so two within a second are both said, in order, never one over the other; a line leaves the log quietly a few seconds later (three at most). |
 
 From the shell (P001): 11801 CH-1801, 11802 CH-1802, 11803 CH-1803,
 11804 CH-1804, 11805 CH-1805, 11806 CH-1806, 11807 CH-1807, 11808 CH-1808,
@@ -414,12 +439,14 @@ The phone stack at 820px and below (71901); the phone spec is
 Status: DEFINED
 
 Desktop Enter sends and Shift+Enter adds a line; phone Return adds a line and
-Send sends. An IME keeps its Enter (72001). The shell's edge swipe and browser
+Send sends. An IME keeps its Enter (72001). On the desk Option-Down opens the
+next unread conversation and Option-Up returns (72002, MSG-8). The shell's edge swipe and browser
 back pop a pushed screen (12001).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
 | 72001 | — | `ENTER_TO_SEND` | In the composer Enter sends, Shift+Enter adds a line, and Enter while an IME is composing is left to the IME. |
+| 72002 | — | `OPTION_DOWN_NEXT_UNREAD` | MSG-8: on the desk Option-Down opens the next unread conversation in the rail’s order (pinned first, muted ones skipped, wrapping once) and Option-Up returns to the one it left. In the composer, or any text field, the keys are always the field’s. Listed in the shortcuts sheet. |
 
 From the shell (P001): 12001 CH-1906, 12002 CH-1907, 12003 CH-1908.
 

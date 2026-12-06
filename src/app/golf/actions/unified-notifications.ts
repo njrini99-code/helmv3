@@ -20,11 +20,18 @@
  * Auth-missing contract (mirrors alerts.ts / coach-notifications.ts): the
  * badge-adjacent reads in this file are polled from a client provider that
  * outlives logout/session-idle-expiry, so a missing session is an EXPECTED,
- * frequent state, not an incident. Every read here returns a silent, honest
+ * frequent state, not an incident. Those reads return a silent, honest
  * empty result (`success: true`, `authExpired: true`) instead of
  * `{success:false}` — the latter shape gets persisted to the Bridge by
  * `observeActionSoftFailure` on every single poll for the lifetime of a
  * stale tab.
+ *
+ * The feed itself (`getUnifiedNotifications`) is the exception: it is read
+ * when the bell opens, the welcome loads and Team Hub loads, never polled,
+ * and an empty success is drawn as "You're all caught up" / "Nothing new".
+ * So a feed read that fails, or that has no session to read with, answers
+ * `success: false` and each surface says the notifications didn't load
+ * (placeholders audit, 3 Dec 2026, #2).
  * ========================================================================== */
 
 import { createClient } from '@/lib/supabase/server';
@@ -183,7 +190,8 @@ async function getUnifiedNotificationsImpl(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    return { success: true, data: { items: [], unreadCount: 0 }, authExpired: true };
+    // No session (or one the auth server couldn't confirm) is not an empty feed: nothing was read (see the header).
+    return { success: false, error: 'Not signed in', authExpired: true };
   }
 
   const limit = clampNotificationsLimit(params.limit);
@@ -226,7 +234,7 @@ async function getUnifiedNotificationsImpl(
         .is('read_at', null)
         .gte('created_at', calendarCutoff),
       before
-        ? Promise.resolve({ count: 0 })
+        ? Promise.resolve({ count: 0, error: null })
         : supabase
             .from('golf_calendar_notifications')
             .select('id', { count: 'exact', head: true })
@@ -234,19 +242,27 @@ async function getUnifiedNotificationsImpl(
             .lt('created_at', calendarCutoff),
     ]);
 
-    if (notificationsResult.error) {
-      await logServerError(`getUnifiedNotifications: notifications query failed: ${notificationsResult.error.message}`, {
-        action: 'getUnifiedNotifications',
-        featureArea: 'notifications',
-        extra: { errorCode: notificationsResult.error.code },
-      });
-    }
-    if (calendarResult.error) {
-      await logServerError(`getUnifiedNotifications: golf_calendar_notifications query failed: ${calendarResult.error.message}`, {
-        action: 'getUnifiedNotifications',
-        featureArea: 'notifications',
-        extra: { errorCode: calendarResult.error.code },
-      });
+    // Any read that failed fails the feed: what loaded alone would draw a short list, or "You're all caught up", for a
+    // feed that wasn't read whole, and its unread count would be short too (placeholders audit, 3 Dec 2026, #2).
+    const failedReads = (
+      [
+        ['notifications', notificationsResult.error],
+        ['golf_calendar_notifications', calendarResult.error],
+        ['notifications unread count', notificationsUnread.error],
+        ['golf_calendar_notifications unread count', calendarUnread.error],
+        ['golf_calendar_notifications older count', staleCalendar.error],
+      ] as const
+    ).filter(([, error]) => error);
+    if (failedReads.length) {
+      await logServerError(
+        `getUnifiedNotifications: ${failedReads.map(([read, error]) => `${read} query failed: ${error?.message}`).join('; ')}`,
+        {
+          action: 'getUnifiedNotifications',
+          featureArea: 'notifications',
+          extra: { errorCode: failedReads[0]?.[1]?.code, failedReads: failedReads.map(([read, error]) => `${read}: ${error?.code}`) },
+        },
+      );
+      return { success: false, error: 'Failed to load notifications' };
     }
 
     const notificationRows = (notificationsResult.data ?? []) as RawNotificationRow[];

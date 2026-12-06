@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { chReport } from '../../lib/track';
+import { isMutedParticipant } from '@/lib/golf/unread-message-count';
 
 /**
  * The inbox's mute glyph (Messages redesign): one read of the viewer's own participant rows, only with the flag on, so flag off runs
@@ -10,10 +11,8 @@ import { chReport } from '../../lib/track';
  * holds the service-role fan-out. Null until it lands, and on a failed read: rows then draw no glyph.
  */
 export function isMutedRow(row: { notification_level?: string | null; muted_until?: string | null }, now: number = Date.now()): boolean {
-  if (row.notification_level !== 'muted') return false;
-  if (!row.muted_until) return true;
-  const until = Date.parse(row.muted_until);
-  return Number.isFinite(until) && until > now;
+  // One rule with the badge (MSG-6), which skips a muted conversation.
+  return isMutedParticipant(row, now);
 }
 
 export function useRowMutes(viewerUserId: string, enabled: boolean): { muted: ReadonlySet<string> | null; refresh: () => void } {

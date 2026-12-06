@@ -90,7 +90,7 @@ and 1280px, including the requests sheet, the profile and its ⋯ sheet.
 - [x] Touch targets are at least 44px, and hover-only affordances have a tap equivalent. Rows are 64px; buttons, the sort hit area and the "All N" link are 44px. The desktop row menu is the profile's ⋯ sheet. The axe target-size check is clean.
 - [ ] Sheets are used instead of popovers, and they drag to dismiss. Sheets are done: the join requests, ⋯ and Invite sheets are `ui/Modal` bottom sheets. Open: drag to dismiss, owned by the foundation, built in b4b1b6a6b (CH-1611) on `agent/clubhouse-messages-mobile`, and it arrives when that is merged here.
 - [ ] The bottom tab bar and toasts don't overlap content. The tab bar is checked at 390 (the list ends above it). Open: toasts over content, owned by the merge pass (D-27).
-- [ ] Checked in the iOS app shell (Capacitor), with native haptics felt on a device. Open: owned by the owner (`npm run ios:dev`). Pull to refresh isn't in this checklist; it waits for a design (D-43).
+- [ ] Checked in the iOS app shell (Capacitor), with native haptics felt on a device. Open: owned by the owner (`npm run ios:dev`). Pull to refresh (ROS-7, 2026-12-03) is felt here too: the shell's pull, held off while a roster write is in flight.
 
 ## motion
 <!-- Rewritten for v2 motion (D-64) and v2 haptics (D-70) on 2026-09-29; earlier evidence was against the old timings, so every box starts again. -->

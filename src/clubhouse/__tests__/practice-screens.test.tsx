@@ -96,7 +96,7 @@ describe('Practice in the nav', () => {
   });
 });
 
-const HOME: ChPracticeHome = { teamName: 'Demo', week: [], weekLine: null, upNext: null, drafts: [], published: [], past: [], open: [], copies: [], roster: [], firstRun: true, zone: 'America/New_York' };
+const HOME: ChPracticeHome = { teamName: 'Demo', week: [], weekLine: null, upNext: null, drafts: [], published: [], past: [], open: [], copies: [], roster: [], firstRun: true, zone: 'America/New_York', helperOn: true };
 /** The page's primary keys: the one thing each state asks the coach to do. */
 const primaries = (c: HTMLElement) => [...c.querySelectorAll('.ch-btn--primary')].map((b) => b.textContent?.trim());
 
@@ -124,34 +124,48 @@ describe('the landing', () => {
     const own = within(empty).getByRole('button', { name: /New plan/ });
     expect(own.className).not.toMatch(/primary/);
     expect(screen.getByRole('button', { name: /Past plans \(1\)/ })).toBeTruthy();
-    // And it leads somewhere: the sheet asks when, rather than a Create that can do nothing.
+    // And it leads somewhere: the sheet starts a new practice on the next weekday (RULES R1), and Change asks when.
     fireEvent.click(own);
+    expect(screen.getByText(/New practice/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Change', hidden: true }));
     expect(screen.getByRole('group', { name: 'When', hidden: true })).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Build plan', hidden: true }) as HTMLButtonElement).disabled).toBe(false);
   });
-  it('New plan is the one primary in every state the coach’s page has', () => {
+  it('New plan offers CoachHelm only when CoachHelm is on for the coach and team (#2708, GAP row 18)', () => {
+    const { unmount } = render(<PracticeHome data={{ ...HOME, firstRun: false, helperOn: false }} />);
+    fireEvent.click(within(document.querySelector('[data-ch-code="CH-13396"]') as HTMLElement).getByRole('button', { name: /New plan/ }));
+    expect(screen.queryByText('Ask CoachHelm')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Create plan', hidden: true })).toBeTruthy();
+    unmount();
+    render(<PracticeHome data={{ ...HOME, firstRun: false }} />);
+    fireEvent.click(within(document.querySelector('[data-ch-code="CH-13396"]') as HTMLElement).getByRole('button', { name: /New plan/ }));
+    expect(screen.getByText('Ask CoachHelm')).toBeTruthy();
+  });
+  it('New plan is the page’s primary, and Up next fills only the step its plan is waiting for (PRAC-7)', () => {
     const open = [{ id: 'e', label: 'Thursday, Nov 5', detail: '2:00 to 5:00 PM', title: 'Practice', place: '', allDay: false }];
     const up = { title: 'Thursday practice', when: 'Thu, Nov 5', rows: [], planHref: null, editHref: null, eventId: 'e' };
-    const states: Array<[string, ChPracticeHome]> = [
-      ['first run, a practice to plan', { ...HOME, open }],
-      ['first run, nothing on the calendar', HOME],
-      ['nothing coming', { ...HOME, firstRun: false }],
-      ['up next without a plan', { ...HOME, firstRun: false, open, upNext: up }],
-      ['up next, a draft', { ...HOME, firstRun: false, upNext: { ...up, state: 'Draft', editHref: '/e', eventId: null } }],
-      ['up next, published', { ...HOME, firstRun: false, upNext: { ...up, state: 'Published', planHref: '/p', editHref: '/e', eventId: null } }],
+    // PRAC-7 (owner, 3 Dec 2026): Up next's lead key is filled on the phone and the desk. On a desk that is a second filled key
+    // beside New plan, by the owner's decision; on a phone New plan is the bar's plus, so the card's lead is the page's only one.
+    const states: Array<[string, ChPracticeHome, string[]]> = [
+      ['first run, a practice to plan', { ...HOME, open }, []],
+      ['first run, nothing on the calendar', HOME, []],
+      ['nothing coming', { ...HOME, firstRun: false }, []],
+      ['up next without a plan', { ...HOME, firstRun: false, open, upNext: up }, ['Build plan']],
+      ['up next, a draft', { ...HOME, firstRun: false, upNext: { ...up, state: 'Draft', editHref: '/e', eventId: null } }, ['Review and publish']],
+      ['up next, published', { ...HOME, firstRun: false, upNext: { ...up, state: 'Published', planHref: '/p', editHref: '/e', eventId: null } }, ['Open plan']],
     ];
-    for (const [name, d] of states) {
+    for (const [name, d, lead] of states) {
       const { container, unmount } = render(<PracticeHome data={d} />);
-      expect(primaries(container), name).toEqual(['New plan']);
+      expect(primaries(container).sort(), name).toEqual(['New plan', ...lead].sort());
       unmount();
     }
-    // On a phone New plan is the bar's plus (PhoneTop portals it into the shell's bar, which this harness has none of), and
-    // nothing in the page is a primary beside it.
+    // On a phone New plan is the bar's plus (PhoneTop portals it into the shell's bar, which this harness has none of): the card's
+    // lead key is the one filled key in the page, and a page with no plan waiting has none.
     device.phone = true;
     try {
-      for (const [name, d] of states) {
+      for (const [name, d, lead] of states) {
         const { unmount } = render(<PracticeHome data={d} />);
-        expect(primaries(document.body), `phone: ${name}`).toEqual([]);
+        expect(primaries(document.body), `phone: ${name}`).toEqual(lead);
         unmount();
       }
     } finally {
@@ -189,6 +203,9 @@ describe('New plan (CH-13395)', () => {
 
   it('CH-13181 an all-day practice is listed and can’t be picked', () => {
     sheet();
+    // The next timed practice is picked (RULES R1); the others are behind Change.
+    expect(screen.getByText('Thursday, Nov 5')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Change', hidden: true }));
     const row = screen.getByRole('radio', { name: /Monday, Nov 9/, hidden: true }) as HTMLButtonElement;
     expect(row.disabled).toBe(true);
     expect(row.textContent).toContain('Give this practice a start and end time');
@@ -213,7 +230,10 @@ describe('the builder', () => {
   it('flag off: no helper card, and the plan is still editable', () => {
     show(data({ helperOn: false }));
     expect(screen.queryByText('Fill this plan')).toBeNull();
-    expect(screen.getByText('No blocks yet')).toBeTruthy();
+    // The blank plan says what to do and has the kinds right in it (1 Dec 2026; was "No blocks yet" over an Add block popover).
+    expect(screen.getByText('Start with a warm-up')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add team block' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Fill the draft' })).toBeNull();
   });
 
   it('flag on: the helper leads with what was read, and nothing saves until something changes', async () => {
@@ -260,6 +280,8 @@ describe('the builder', () => {
   });
 
   it('CH-13084 offline keeps the plan on this device and says so', async () => {
+    // A copy of "your changes" kept by an earlier test's stale save would draw its own status line (RULES R16's mine-kept banner).
+    window.sessionStorage.clear();
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     show(data());
     fireEvent.change(screen.getByRole('textbox', { name: 'Plan title' }), { target: { value: 'Wedges' } });
@@ -274,21 +296,24 @@ describe('the builder', () => {
     show(data({ body }), {});
     fireEvent.click(screen.getByRole('button', { name: /^2:00/ }));
     fireEvent.click(screen.getByRole('button', { name: 'More, Length' }));
-    expect(screen.getByText('35 min of 3 h')).toBeTruthy();
+    // A plan's first Team block is a 15-minute Warm-up (1 Dec 2026), so one step up is 20.
+    expect(screen.getByText('20 min of 3 h')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Delete block/ }));
     expect(screen.queryByRole('button', { name: /^2:00/ })).toBeNull();
     fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
     expect(await screen.findByRole('button', { name: /^2:00/ })).toBeTruthy();
   });
 
-  it('suggestions: nothing joins the plan until kept, Remove takes one away, Keep all keeps the rest, and the Why goes beside the body', async () => {
+  it('suggestions: nothing joins the plan until kept, Skip takes one away, Keep all keeps the rest, and the Why goes beside the body', async () => {
     saveDraft.mockResolvedValue({ success: true, planId: 'plan-1', version: 5, documentId: null, folder: 'Practice plans', created: false, savedAt: '' });
     show(data(), { ghosts: PT_PLAN });
     const ghosts = () => screen.queryAllByRole('listitem').filter((l) => l.getAttribute('data-ch') === 'ghost-block');
     const n = ghosts().length;
     expect(n).toBeGreaterThan(1);
     expect(screen.getByText('0 of 3 h')).toBeTruthy();
-    fireEvent.click(within(ghosts()[0]!).getByRole('button', { name: /^Remove/ }));
+    // Each row's keep and skip are quiet; Keep all is the one primary (1 Dec 2026; the row's Remove is now Skip).
+    expect(within(ghosts()[0]!).getByRole('button', { name: /^Keep/ }).className).not.toMatch(/primary/);
+    fireEvent.click(within(ghosts()[0]!).getByRole('button', { name: /^Skip/ }));
     expect(ghosts()).toHaveLength(n - 1);
     fireEvent.click(screen.getByRole('button', { name: 'Keep all' }));
     expect(ghosts()).toHaveLength(0);
@@ -299,7 +324,7 @@ describe('the builder', () => {
     const base = emptyBody('Lakeside', [], false);
     const team = { ...makeBlock('team', base, 't'), len: 30, drill: { src: 'lib', id: 'd1' } } as Parameters<typeof addBlock>[1];
     show(data({ body: addBlock(base, team), step: 'drills' }), {});
-    expect(screen.getByText('Drill runs 45 min; turn is 30.')).toBeTruthy();
+    expect(screen.getByText('Drill runs 45 min; turn is 30 min.')).toBeTruthy();
   });
 
   it('CH-13582 Split evenly deals every player into lettered groups', () => {
@@ -308,6 +333,21 @@ describe('the builder', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Split', hidden: true }));
     expect(screen.getByLabelText('Group A')).toBeTruthy();
     expect(screen.getByLabelText('Group B')).toBeTruthy();
+  });
+
+  it('CH-13583 removing a group asks nothing and has Undo, which brings it back with its players', async () => {
+    show(data({ step: 'groups' }), {});
+    fireEvent.click(screen.getByRole('button', { name: 'Split evenly' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Split', hidden: true }));
+    const groups = () => screen.getAllByRole('region', { name: /^Group / });
+    const n = groups().length;
+    const players = within(screen.getByLabelText('Group B')).getAllByRole('listitem').map((li) => li.textContent);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Group B' }));
+    expect(groups()).toHaveLength(n - 1);
+    expect(await screen.findByText('Group B removed')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(groups()).toHaveLength(n));
+    expect(within(screen.getByLabelText('Group B')).getAllByRole('listitem').map((li) => li.textContent)).toEqual(players);
   });
 
   it('Review refuses to publish an empty plan and links the problem', () => {
@@ -325,7 +365,8 @@ describe('the builder', () => {
     expect(publish).not.toHaveBeenCalled();
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      fireEvent.click(screen.getByRole('button', { name: /Publish to 3 people/, hidden: true }));
+      // R11: only players are told, so the confirm counts players, never the coaches (audit 1 Dec 2026).
+      fireEvent.click(screen.getByRole('button', { name: /Publish to 2 players/, hidden: true }));
       await screen.findByText('Publishing in 10 seconds');
       // Nothing is written or sent until the hold runs out: ten seconds, as every Undo window (NP-06).
       await act(() => vi.advanceTimersByTimeAsync(9000));
@@ -338,13 +379,33 @@ describe('the builder', () => {
     }
   });
 
+  it('a double tap on the confirm starts one hold and publishes once (staging walkthrough, 1 Dec 2026)', async () => {
+    publish.mockResolvedValue({ success: true, version: 4, recipients: 2, documentId: null, firstPublish: true });
+    const base = emptyBody('Lakeside', ROSTER.map((r) => r.id), false);
+    show(data({ body: addBlock(base, makeBlock('team', base, 't')), step: 'review' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const confirm = screen.getByRole('button', { name: /Publish to 2 players/, hidden: true });
+      fireEvent.click(confirm);
+      fireEvent.click(confirm);
+      await screen.findByText('Publishing in 10 seconds');
+      await act(() => vi.advanceTimersByTimeAsync(10500));
+      await waitFor(() => expect(publish).toHaveBeenCalledTimes(1));
+      expect(screen.getAllByText('Publishing in 10 seconds').length).toBeLessThanOrEqual(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('Undo inside the 10 second hold publishes nothing and tells nobody', async () => {
     const base = emptyBody('Lakeside', ROSTER.map((r) => r.id), false);
     show(data({ body: addBlock(base, makeBlock('team', base, 't')), step: 'review' }));
     fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      fireEvent.click(screen.getByRole('button', { name: /Publish to 3 people/, hidden: true }));
+      // R11: only players are told, so the confirm counts players, never the coaches (audit 1 Dec 2026).
+      fireEvent.click(screen.getByRole('button', { name: /Publish to 2 players/, hidden: true }));
       fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
       await act(() => vi.advanceTimersByTimeAsync(9000));
       expect(publish).not.toHaveBeenCalled();

@@ -17,6 +17,7 @@ import '../../styles/quick-chat.css';
 const loadSession = () => import('./QuickChatSession');
 const QuickChatSession = lazy(loadSession);
 import { HelmMark, QcCtx, useQcCtx, type QcRun } from './qc-context';
+import { Input } from '../../ui/Input';
 
 export { HelmMark, useQcCtx };
 export type { QcRun };
@@ -149,7 +150,7 @@ export function HelmKey() {
         <span className="hkey__flag" />
       </button>
       </Tooltip>
-      {phone && <input className="ch-qc-kbd" tabIndex={-1} aria-hidden="true" enterKeyHint="send" />}
+      {phone && <Input kind="message" className="ch-qc-kbd" tabIndex={-1} aria-hidden="true" />}
       {live && (
         <button data-ctl="CTL-P001-044" type="button" className="live" aria-live="polite" onClick={toggle}>
           <span className="live__ic">

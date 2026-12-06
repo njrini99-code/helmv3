@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LazyMotion, domAnimation } from 'motion/react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
@@ -138,30 +138,31 @@ beforeEach(() => {
   for (const f of Object.values(actions)) f.mockReset();
 });
 
+/** A player's Accept key for an event, or null when it is accepted or in flight. */
+const accept = (title: string) => screen.queryByRole('button', { name: `Accept ${title}` });
+/** An event's row in the player's queue. */
+const queueRow = (title: string) => [...screen.getByRole('region', { name: 'Your queue' }).querySelectorAll('li')].find((li) => li.textContent?.includes(title))!;
+
 describe('Team Hub · player', () => {
-  it('CH-10408 a pending reply is explicit, locks only its event, and restores the confirmed reply on refusal', async () => {
+  it('CH-10408 a pending accept is explicit, locks only its event, and brings Accept back on refusal', async () => {
     const user = userEvent.setup();
     const settle = new Map<string, (result: { success: boolean; error?: string }) => void>();
     const reply = vi.fn((id: string) => new Promise<{ success: boolean; error?: string }>((resolve) => settle.set(id, resolve)));
     show(PREVIEW_HUB_PLAYER, writes({ reply }));
-    const dinner = screen.getByRole('radiogroup', { name: 'Your reply for Team dinner' });
-    const nine = screen.getByRole('radiogroup', { name: 'Your reply for Recovery nine' });
-    await user.click(within(dinner).getByRole('radio', { name: 'Going' }));
-    expect(code('CH-10408')!.textContent).toContain('Sending reply for Team dinner');
-    expect(dinner).toHaveAttribute('aria-busy', 'true');
-    within(dinner).getAllByRole('radio').forEach((button) => expect(button).toBeDisabled());
-    await user.click(within(dinner).getByRole('radio', { name: 'Maybe' }));
+    await user.click(accept('Team dinner')!);
+    expect(code('CH-10408')!.textContent).toContain('Accepting Team dinner');
+    // In flight there is nothing to press twice.
+    expect(accept('Team dinner')).toBeNull();
     expect(reply).toHaveBeenCalledTimes(1);
-    expect(within(nine).getByRole('radio', { name: 'Going' })).not.toBeDisabled();
-    await user.click(within(nine).getByRole('radio', { name: 'Going' }));
+    expect(accept('Recovery nine')).not.toBeNull();
+    await user.click(accept('Recovery nine')!);
     expect(reply).toHaveBeenCalledTimes(2);
     settle.get('r2')!({ success: false, error: 'refused' });
-    await expectCode('CH-10001', /Couldn’t send your reply for Team dinner/);
-    await waitFor(() => expect(within(dinner).getByRole('radio', { name: 'Going' })).not.toBeDisabled());
-    expect(within(dinner).getByRole('radio', { name: 'Going' })).toHaveAttribute('aria-checked', 'false');
+    await expectCode('CH-10001', /Couldn’t accept Team dinner/);
+    await waitFor(() => expect(accept('Team dinner')).not.toBeNull());
     settle.get('r3')!({ success: true });
-    await waitFor(() => expect(within(nine).getByRole('radio', { name: 'Going' })).not.toBeDisabled());
-    expect(within(nine).getByRole('radio', { name: 'Going' })).toHaveAttribute('aria-checked', 'true');
+    await waitFor(() => expect(queueRow('Recovery nine').textContent).toContain('Accepted'));
+    expect(accept('Recovery nine')).toBeNull();
   });
 
   it('CH-10410 completing a task cannot be undone while pending, and another task can save independently', async () => {
@@ -246,26 +247,23 @@ describe('Team Hub · player', () => {
     expect(waiver()).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('CH-10408 a reply stays locked across tab remount while a different event can still save', async () => {
+  it('CH-10408 an accept stays locked across tab remount while a different event can still save', async () => {
     const user = userEvent.setup();
     const settle = new Map<string, (result: { success: boolean }) => void>();
     const reply = vi.fn((id: string) => new Promise<{ success: boolean }>((resolve) => settle.set(id, resolve)));
     show(PREVIEW_HUB_PLAYER, writes({ reply }));
-    const dinner = () => screen.getByRole('radiogroup', { name: 'Your reply for Team dinner' });
-    await user.click(within(dinner()).getByRole('radio', { name: 'Going' }));
+    await user.click(accept('Team dinner')!);
     await tab('Travel');
     await tab('Home');
-    expect(dinner()).toHaveAttribute('aria-busy', 'true');
-    within(dinner()).getAllByRole('radio').forEach((button) => expect(button).toBeDisabled());
-    await user.click(within(dinner()).getByRole('radio', { name: 'Maybe' }));
+    expect(code('CH-10408')!.textContent).toContain('Accepting Team dinner');
+    expect(accept('Team dinner')).toBeNull();
     expect(reply).toHaveBeenCalledTimes(1);
-    const nine = screen.getByRole('radiogroup', { name: 'Your reply for Recovery nine' });
-    await user.click(within(nine).getByRole('radio', { name: 'Going' }));
+    await user.click(accept('Recovery nine')!);
     expect(reply).toHaveBeenCalledTimes(2);
     settle.get('r2')!({ success: true });
     settle.get('r3')!({ success: true });
-    await waitFor(() => expect(within(dinner()).getByRole('radio', { name: 'Going' })).not.toBeDisabled());
-    expect(within(dinner()).getByRole('radio', { name: 'Going' })).toHaveAttribute('aria-checked', 'true');
+    await waitFor(() => expect(queueRow('Team dinner').textContent).toContain('Accepted'));
+    expect(accept('Team dinner')).toBeNull();
   });
 
   it('CH-10409 Home and Announcements share the pending acknowledgment until it confirms', async () => {
@@ -293,26 +291,24 @@ describe('Team Hub · player', () => {
       .mockImplementationOnce(() => new Promise<{ success: boolean }>((resolve) => { settle = resolve; }))
       .mockResolvedValue({ success: true });
     show(PREVIEW_HUB_PLAYER, writes({ reply }));
-    const dinner = () => screen.getByRole('radiogroup', { name: 'Your reply for Team dinner' });
-    await user.click(within(dinner()).getByRole('radio', { name: 'Going' }));
+    await user.click(accept('Team dinner')!);
     await expectCode('CH-10001');
     const retry = within(code('CH-10001')!).getByRole('button', { name: 'Try again' });
     await tab('Travel');
     await tab('Home');
-    await user.click(within(dinner()).getByRole('radio', { name: 'Maybe' }));
+    await user.click(accept('Team dinner')!);
     hapticSpy.mockClear();
     track.chReport.mockClear();
     await user.click(retry);
     expect(reply).toHaveBeenCalledTimes(2);
-    expect(within(dinner()).getByRole('radio', { name: 'Maybe' })).toHaveAttribute('aria-checked', 'true');
-    expect(dinner()).toHaveAttribute('aria-busy', 'true');
+    expect(code('CH-10408')!.textContent).toContain('Accepting Team dinner');
     // Retry dismisses its original toast, whose DOM stays until AnimatePresence finishes its exit.
     // Waiting for zero also rejects a replacement failure toast from the busy attempt.
     await waitFor(() => expect(document.querySelectorAll('[data-ch-code="CH-10001"]')).toHaveLength(0));
     expect(hapticSpy).not.toHaveBeenCalledWith('error');
     expect(track.chReport).not.toHaveBeenCalled();
     settle({ success: true });
-    await waitFor(() => expect(within(dinner()).getByRole('radio', { name: 'Maybe' })).not.toBeDisabled());
+    await waitFor(() => expect(queueRow('Team dinner').textContent).toContain('Accepted'));
   });
 
   it('CH-10409 a stale acknowledgment Retry failure preserves a later confirmed acknowledgment', async () => {
@@ -346,10 +342,10 @@ describe('Team Hub · player', () => {
     expect(within(trip).getByText('20')).toBeTruthy();
     expect(within(trip).getByText('days to go')).toBeTruthy();
     expect(within(trip).getByText('You’re traveling')).toBeTruthy();
-    // Two replies and three open tasks; the post waiting on them is in its own tile.
+    // Two events to accept and three open tasks; the post waiting on them is in its own tile.
     const queue = screen.getByRole('region', { name: 'Your queue' });
     expect(within(queue).getByText('5 to do')).toBeTruthy();
-    expect(within(queue).getByRole('radiogroup', { name: 'Your reply for Team dinner' })).toBeTruthy();
+    expect(within(queue).getByRole('button', { name: 'Accept Team dinner' })).toBeTruthy();
     expect(within(queue).getByRole('button', { name: 'Show all 5' })).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'Latest post' })).getByRole('button', { name: 'Got it' })).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'Next 7 days' })).getByText('Short-game block')).toBeTruthy();
@@ -359,15 +355,15 @@ describe('Team Hub · player', () => {
     expect(screen.queryByRole('heading', { name: 'Your RSVPs' })).toBeNull();
   });
 
-  it('101301 a reply is optimistic and ticks; CH-10001 a refused reply puts it back', async () => {
+  it('101301 an accept is optimistic; CH-10001 a refused accept puts Accept back', async () => {
     const user = userEvent.setup();
     const w = show(PREVIEW_HUB_PLAYER, writes({ reply: refuse() }));
-    const group = screen.getByRole('radiogroup', { name: 'Your reply for Team dinner' });
-    await user.click(within(group).getByRole('radio', { name: 'Going' }));
+    await user.click(accept('Team dinner')!);
     expect(hapticSpy).toHaveBeenCalledWith('select');
     expect(w.reply).toHaveBeenCalledWith('r2', 'accepted');
-    await expectCode('CH-10001', /Couldn’t send your reply for Team dinner/);
-    await waitFor(() => expect(within(group).getByRole('radio', { name: 'Going' }).getAttribute('aria-checked')).toBe('false'));
+    await expectCode('CH-10001', /Couldn’t accept Team dinner/);
+    await waitFor(() => expect(accept('Team dinner')).not.toBeNull());
+    expect(queueRow('Team dinner').textContent).not.toContain('Accepted');
   });
 
   it('101301 Got it acknowledges; CH-10002 a refusal brings the button back', async () => {
@@ -519,12 +515,13 @@ describe('Team Hub · coach', () => {
     expect(document.querySelector('.ch-hb-role')).toBeNull();
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Home', 'Announcements1', 'Travel', 'Documents', 'Tasks1']);
     expect(within(screen.getByRole('region', { name: 'Next trip' })).getByText('5 players traveling')).toBeTruthy();
-    // The week opens on today; a day with an event that takes replies shows how many have.
+    // The week opens on today; a day with an event that asks players to accept shows who hasn't (owner, 2026-12-03).
     const week = screen.getByRole('region', { name: 'Next 7 days' });
     await user.click(within(week).getByRole('button', { name: 'Wed 15: 1 event' }));
     expect(hapticSpy).toHaveBeenCalledWith('select');
-    expect(within(week).getByText(/5 of 6 replied/)).toBeTruthy();
-    expect(within(week).getByText(/4 going · 1 maybe · 0 can’t · 1 no reply/)).toBeTruthy();
+    expect(within(week).getByText(/^1 not accepted/)).toBeTruthy();
+    expect(within(week).getByText(/4 accepted · 1 not accepted · 1 answered before/)).toBeTruthy();
+    expect(within(week).queryByText(/going|maybe|can’t/)).toBeNull();
     const post = screen.getByRole('region', { name: 'Latest post' });
     expect(within(post).getByText('of 6 acknowledged')).toBeTruthy();
     // The chip shows the initials, so its name starts with them (label in name, dsx-09).
@@ -571,7 +568,7 @@ describe('Team Hub · coach', () => {
     const user = userEvent.setup();
     show(PREVIEW_HUB_COACH);
     const owe = screen.getByRole('region', { name: 'Waiting on' });
-    expect(within(owe).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Player', 'Replies', 'Posts', 'Tasks', 'Late', 'Rounds 30 d']);
+    expect(within(owe).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Player', 'To accept', 'Posts', 'Tasks', 'Late', 'Rounds 30 d']);
     const jonah = within(owe).getByRole('rowheader', { name: 'Jonah Okafor' }).closest('tr')!;
     const cells = [...jonah.querySelectorAll('td')].map((td) => td.textContent);
     expect(cells).toEqual(['2', '1', '3', '1', '0']);
@@ -1366,20 +1363,20 @@ interface Scenario {
   stays?: () => void;
 }
 
-const going = () => within(screen.getByRole('radiogroup', { name: 'Your reply for Team dinner' })).getByRole('radio', { name: 'Going' });
+const acceptDinner = () => screen.getByRole('button', { name: 'Accept Team dinner' });
 const SHORT_GAME = 'Short-game block moves to Green 2';
 const SHORT_GAME_EDITED = 'Short-game block moves to Green 3';
 const scenarios: Scenario[] = [
   {
-    name: 'a reply',
+    name: 'an accept',
     code: 'CH-10001',
     key: 'reply',
     data: PREVIEW_HUB_PLAYER,
-    failed: /Couldn’t send your reply for Team dinner/,
-    done: "You’re going to Team dinner",
-    drive: (user) => user.click(going()),
-    notYet: () => expect(going().getAttribute('aria-checked')).toBe('false'),
-    landed: () => waitFor(() => expect(going().getAttribute('aria-checked')).toBe('true')),
+    failed: /Couldn’t accept Team dinner/,
+    done: '',
+    drive: (user) => user.click(acceptDinner()),
+    notYet: () => expect(acceptDinner()).toBeTruthy(),
+    landed: () => waitFor(() => expect(queueRow('Team dinner').textContent).toContain('Accepted')),
   },
   {
     name: 'Got it',
@@ -1708,26 +1705,23 @@ describe('Team Hub · every write, by the button and by the failure toast’s Re
     expect(screen.getByRole('button', { name: 'Open Travel waiver, PDF' }).hasAttribute('disabled')).toBe(false);
   });
 
-  it('101301 a reply whose write throws (not only one that is refused) puts the tick back, says so, and is reported', async () => {
+  it('101301 an accept whose write throws (not only one that is refused) puts Accept back, says so, and is reported', async () => {
     const user = userEvent.setup();
     show(PREVIEW_HUB_PLAYER, writes({ reply: vi.fn(() => Promise.reject(new Error('socket closed'))) }));
-    await user.click(going());
-    await expectCode('CH-10001', /Couldn’t send your reply for Team dinner/);
-    await waitFor(() => expect(going().getAttribute('aria-checked')).toBe('false'));
+    await user.click(acceptDinner());
+    await expectCode('CH-10001', /Couldn’t accept Team dinner/);
+    await waitFor(() => expect(accept('Team dinner')).not.toBeNull());
     expect(track.chReport).toHaveBeenCalledWith(expect.objectContaining({ message: 'socket closed' }), { surface: 'hub', action: 'hub.reply' });
   });
 
-  it('101301 a reply goes back to the last one the server confirmed, not to whatever was on screen when the toast was raised', async () => {
+  it('101301 once the server has taken an accept it reads Accepted, with nothing to press again', async () => {
     const user = userEvent.setup();
-    const reply = vi.fn().mockResolvedValueOnce({ success: true }).mockResolvedValueOnce({ success: false, error: 'nope' });
+    const reply = vi.fn().mockResolvedValue({ success: true });
     show(PREVIEW_HUB_PLAYER, writes({ reply }));
-    const group = within(screen.getByRole('radiogroup', { name: 'Your reply for Team dinner' }));
-    await user.click(group.getByRole('radio', { name: 'Going' }));
-    await waitFor(() => expect(group.getByRole('radio', { name: 'Going' }).getAttribute('aria-checked')).toBe('true'));
-    await user.click(group.getByRole('radio', { name: 'Maybe' }));
-    await expectCode('CH-10001');
-    expect(group.getByRole('radio', { name: 'Going' }).getAttribute('aria-checked')).toBe('true');
-    expect(group.getByRole('radio', { name: 'Maybe' }).getAttribute('aria-checked')).toBe('false');
+    await user.click(acceptDinner());
+    await waitFor(() => expect(queueRow('Team dinner').textContent).toContain('Accepted'));
+    expect(accept('Team dinner')).toBeNull();
+    expect(reply).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -1897,10 +1891,9 @@ describe('Team Hub · what is sent to a player', () => {
 });
 
 describe('Team Hub · roles, states and layout', () => {
-  it('100801 a coach never sees a player’s controls: no reply buttons, no Got it, no task boxes', async () => {
+  it('100801 a coach never sees a player’s controls: no Accept, no Got it, no task boxes', async () => {
     show(PREVIEW_HUB_COACH);
-    expect(screen.queryByRole('radiogroup', { name: /Your reply for/ })).toBeNull();
-    expect(screen.queryByRole('radio', { name: 'Going' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Accept / })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
     await tab('Tasks');
     expect(screen.getAllByLabelText('3 of 5 done').length).toBeGreaterThan(0);
@@ -2001,7 +1994,7 @@ describe('Team Hub · roles, states and layout', () => {
     expect(document.activeElement).toBe(tabs[0]);
     await user.keyboard('{Tab}');
     expect(document.activeElement?.getAttribute('role')).not.toBe('tab');
-    going().focus();
+    acceptDinner().focus();
     await user.keyboard(' ');
     expect(w.reply).toHaveBeenCalledWith('r2', 'accepted');
   });
@@ -2024,7 +2017,7 @@ describe('Team Hub · roles, states and layout', () => {
     await tab('Travel');
     expect(track.chTrail).toHaveBeenCalledWith('hub tab travel');
     await tab('Home');
-    await user.click(going());
+    await user.click(acceptDinner());
     await expectCode('CH-10001');
     expect(track.chTrail).toHaveBeenCalledWith('action hub.reply');
     expect(track.chReport).toHaveBeenCalledWith(expect.objectContaining({ message: 'refused' }), { surface: 'hub', action: 'hub.reply', severity: 'low' });
@@ -2056,15 +2049,12 @@ describe('Team Hub · premium pass (P010)', () => {
     expect(screen.queryByRole('button', { name: 'Plan a trip' })).toBeNull();
   });
 
-  it('D7 a radio group is one Tab stop, and the arrows walk it (an RSVP moves without sending)', () => {
+  it('D7 Accept is one key, a single Tab stop with its event in its name (the RSVP radio group is gone)', () => {
     show(PREVIEW_HUB_PLAYER);
-    const group = screen.getByRole('radiogroup', { name: /Your reply for Team dinner/ });
-    const radios = within(group).getAllByRole('radio');
-    expect(radios.map((r) => r.tabIndex)).toEqual([0, -1, -1]);
-    radios[0]!.focus();
-    fireEvent.keyDown(group, { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(radios[1]);
-    expect(radios[1]!.getAttribute('aria-checked')).toBe('false');
+    expect(screen.queryByRole('radiogroup', { name: /Your reply for/ })).toBeNull();
+    const key = acceptDinner();
+    expect(key.tagName).toBe('BUTTON');
+    expect(key.tabIndex).toBe(0);
   });
 
   it('A1 A3 the next trip is the paper pass; announcements read as an edited page with the coach’s read margin', async () => {
@@ -2134,7 +2124,7 @@ describe('Team Hub · phone', () => {
     const owe = screen.getByRole('region', { name: 'Waiting on' });
     expect(within(owe).queryByRole('table')).toBeNull();
     const jonah = within(owe).getByRole('button', { name: /^Jonah Okafor/ });
-    expect(jonah.textContent).toMatch(/2 replies · 1 post · 3 tasks, 1 late/);
+    expect(jonah.textContent).toMatch(/2 to accept · 1 post · 3 tasks, 1 late/);
     await user.click(jonah);
     expect(within(owe).getByText('Recovery nine')).toBeTruthy();
     cleanup();
@@ -2358,7 +2348,8 @@ describe('Team Hub · Edit an announcement', () => {
     expect((dialog.getByRole('switch', { name: 'Ask players to acknowledge' }) as HTMLInputElement).checked).toBe(false);
     await user.click(dialog.getByRole('button', { name: 'Save changes' }));
     await expectCode('CH-10406', /Saving…/);
-    expect((code('CH-10406')!.closest('button') as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((code('CH-10406')!.closest('button') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
     expect(code('CH-10402')).toBeNull();
     release({ success: true });
     await waitFor(() => expect(dialogOpen()).toBe(false));
@@ -2381,6 +2372,37 @@ describe('Team Hub · the live writes', () => {
     expect(createEnrichedAnnouncement).toHaveBeenCalledWith({ title: 'Waiver', body: 'Sign it', urgency: 'normal', requiresAcknowledgement: true, recipientPlayerIds: ['p1'], documentIds: ['d3', 'd2'], inlineTasks: [] });
     await LIVE_HUB_WRITES.editAnnouncement('a1', { title: ' Tee times ', body: ' Warm-up ', urgency: 'urgent', requiresAck: false });
     expect(updateAnnouncement).toHaveBeenCalledWith('a1', { title: 'Tee times', body: 'Warm-up', urgency: 'urgent', requiresAcknowledgement: false });
+  });
+});
+
+describe('Team Hub · a post’s attachments while they are read', () => {
+  it('CH-10411 while the files are read they wait as their tiles, never a line of text (placeholders #25)', async () => {
+    let land!: (r: { success: true; data: { files: Array<{ id: string; title: string; type: string }> } }) => void;
+    const announcementFiles = vi.fn().mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          land = resolve;
+        }),
+    );
+    const twoFiles: ChTeamHub = {
+      ...PREVIEW_HUB_PLAYER,
+      announcements: { ...PREVIEW_HUB_PLAYER.announcements, rows: PREVIEW_HUB_PLAYER.announcements.rows.map((a, i) => ({ ...a, documentCount: i === 0 ? 2 : 0 })) },
+    };
+    show(twoFiles, writes({ announcementFiles }), 'ann');
+    const u = userEvent.setup();
+    await u.click(screen.getAllByRole('button', { name: /2 attachments/ })[0]!);
+    const waiting = await screen.findByRole('status', { name: 'Loading attachments' });
+    expect(waiting.getAttribute('data-ch-code')).toBe('CH-10411');
+    expect(waiting.getAttribute('aria-busy')).toBe('true');
+    // One tile per file the count names, each a name bar and a type tag.
+    expect(waiting.querySelectorAll('.ch-hb-ann__fskel-t')).toHaveLength(2);
+    expect(waiting.querySelectorAll('.ch-hb-ann__fskel-t .ch-skel')).toHaveLength(4);
+    expect(screen.queryByText('Loading attachments…')).toBeNull();
+    await act(async () => {
+      land({ success: true, data: { files: [{ id: 'd1', title: 'Waiver', type: 'application/pdf' }, { id: 'd2', title: 'Itinerary', type: 'application/pdf' }] } });
+    });
+    expect(await screen.findByRole('button', { name: 'Open Waiver, PDF' })).toBeTruthy();
+    expect(screen.queryByRole('status', { name: 'Loading attachments' })).toBeNull();
   });
 });
 

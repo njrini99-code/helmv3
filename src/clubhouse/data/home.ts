@@ -17,7 +17,7 @@ import { loadCoachQueue, type ChCoachQueue } from './home-queue';
 import { teamRankRows, type TeamRankMetric, type TeamRankRow } from '../screens/stats/team-rank';
 import type { ChSgTour } from '../lib/sg';
 import { holeRounds, recordedPutts, roundKindOf } from './round-scope';
-import { loadRoundCache, previousInFilter, readTourBenchmarks, roundsInFilter, seasonOnly, teamTour, TEAM_TOUR_COLUMNS, type ChRoundCache } from './stats-common';
+import { applySgPolicy, loadRoundCache, sgAsCounted, previousInFilter, readTourBenchmarks, roundsInFilter, seasonOnly, teamTour, TEAM_TOUR_COLUMNS, type ChRoundCache, type ChSgTracked } from './stats-common';
 import { filterFor } from './stats-filter';
 import { effectiveCount, weightedMean, windowChangeSe } from './stats-weight';
 import { changeSe, floorRate } from '../lib/stats-signal';
@@ -25,8 +25,8 @@ import { rsvpOf } from './calendar';
 import { parseAvailability, type ChAvailability } from './availability';
 import { playerMine, playerSeesMeeting, replyClosedAt, type ChRsvp } from '../screens/calendar/model';
 import { loadAttendanceCounts, loadInvitedCounts, type ChAttendanceCounts } from './attendance-counts';
-import { compareLeaderRows, confirmedLine, homeSubline, inviteDetail, quietOf } from '../screens/home/model';
-import { firstName } from '../lib/names';
+import { briefText, compareLeaderRows, confirmedLine, homeBrief, inviteDetail, quietOf, type ChBriefPart } from '../screens/home/model';
+import { chipNames, firstName } from '../lib/names';
 import { weekdayMonthDay } from '../lib/dates';
 import type { MarkEntries } from '../lib/marks-cookie';
 import type { ChCalChange } from '../screens/calendar/change-view';
@@ -103,9 +103,15 @@ export interface ChLatestRound {
   toPar: number | null;
   /** Null when the round was posted as a total, without hole-by-hole detail. */
   holes: ChHoleScore[] | null;
+  /** With no card (`holes` null): how many of the 18 holes were scored hole by hole, when some (1 to 17) were. */
+  holesRecorded?: number;
+  /** With `holesRecorded`: the hole numbers that have no score, in order (HOME-11: the line says which are missing). */
+  holesMissing?: number[];
   gir: string | null;
   putts: number | null;
   sg: number | null;
+  /** S3: the round's strokes gained was left out because too few holes were shot-tracked ("tracked N of 18"). */
+  sgTracked?: ChSgTracked;
 }
 
 export interface ChLeaderRow {
@@ -154,8 +160,11 @@ export interface ChHomeEvent {
    * doesn't ask for replies (`requires_rsvp` off, the default).
    */
   going: number | null;
-  /** Invitees who haven't replied (golf_players id and name), for the coach's Nudge; null when replies didn't load. */
-  awaiting?: Array<{ id: string; name: string }> | null;
+  /**
+   * Invitees who haven't replied (golf_players id and name), for the coach's Nudge; null when replies didn't load. `label`:
+   * how Home says them, the first name with the last initial where two on the roster share it (HOME-12).
+   */
+  awaiting?: Array<{ id: string; name: string; label?: string }> | null;
   /** Every invitee's golf_players id, for the coach's Message (prefilled, never sent); null when replies didn't load. */
   inviteeIds?: string[] | null;
   /**
@@ -272,6 +281,11 @@ export interface ChCoachHome {
   teamChatId: string | null;
   /** Who needs a look and what's next, from the leaderboard and the week. Null when that read failed. */
   subline: string | null;
+  /**
+   * The same brief in parts (HOME-7): its words, and each player it names with their id, so the page draws the name as the
+   * way to that player. `subline` is these parts' words. Absent (fixtures): the page draws `subline` as plain words.
+   */
+  brief?: ChBriefPart[] | null;
   todayLabel: string;
   /**
    * The team clock this page was read on: its zone and its date then (YYYY-MM-DD). The client compares the team-local
@@ -282,7 +296,16 @@ export interface ChCoachHome {
   /** holesError: the rounds loaded but their hole-by-hole detail didn't. */
   /** `recent`: the newest rounds without holes (up to RECENT_ROUNDS), for the desk's list, which folds one event's rounds into a row (W4). */
   latestRounds: { rounds: ChLatestRound[]; recent?: ChLatestRound[]; error: boolean; holesError: boolean };
-  leaderboard: { rows: ChLeaderRow[]; scorecards: number; rosterSize: number; error: boolean; /** The basis the rows are read on (span.ts). Absent is the season. */ span?: ChSpan };
+  leaderboard: {
+    rows: ChLeaderRow[];
+    scorecards: number;
+    rosterSize: number;
+    error: boolean;
+    /** The basis the rows are read on (span.ts). Absent is the season. */
+    span?: ChSpan;
+    /** S10: the read that tells measured strokes gained from estimated failed, so the column's basis is unknown. Absent: known. */
+    sgBasisUnknown?: true;
+  };
   /** The basis Home's team figures are read on (`?range=all` is All time). Absent is the default: the figures' own windows. */
   span?: ChSpan;
   /** Behind the lane's flag: each rostered player's class year, for the coins. */
@@ -298,6 +321,11 @@ export interface ChCoachHome {
     weekNote: { weekday: string; title: string } | null;
     /** With nothing left this week (`next` null), the first event or trip after it (F-0006); null when nothing is ahead. Optional for fixtures. */
     after?: ChHomeEvent | null;
+    /**
+     * With nothing left this week, the trips or the events after it didn't load (`ChHomeWeek.afterError`): Up next says so
+     * (CH-2223), never "No events scheduled". Absent: they loaded.
+     */
+    afterError?: true;
   };
   /** The team's four parts under the form (desktop and phone); null when the rounds didn't load or there are none. Optional for fixtures. */
   legs?: ChTeamLegs | null;
@@ -305,6 +333,8 @@ export interface ChCoachHome {
   queue?: ChCoachQueue;
   /** P-14: schedule changes other people made in the last 72 hours, newest first, for "Since you last looked". Optional for fixtures. */
   changes?: ChHomeChange[];
+  /** The changes didn't load: "Since you last looked" says so (CH-2224) and keeps the device's last-looked stamp. Absent: they loaded. */
+  changesError?: true;
   /** Which change marks this device has seen (`s`) or cleared (`g`), from the `ch_marks` cookie. Optional for fixtures. */
   marks?: MarkEntries;
 }
@@ -388,17 +418,22 @@ export async function loadCoachHome(input: {
     names: rosterRead.then((res) => new Map(rosterOf(res).map((p) => [p.id, nameOf(p)]))),
     members: rosterRead.then((res) => (res.error ? null : new Set(rosterOf(res).map((p) => p.id)))),
   });
-  const roundsRead = rosterRead.then(async (res): Promise<Awaited<ReturnType<typeof loadSeasonRounds>>> => {
+  // Strokes gained follows the one estimate policy (stats-sg-mix.ts, S2): `applySgPolicy` applies it to the rounds read, so the
+  // leaderboard, the form, the four parts and the grid draw the strokes gained Stats does.
+  // The cards' holes and the per-round stats start from the rounds as read; the policy's shots read runs beside them (same round trip).
+  // The team's zone is read beside the roster (the same round trip), so Last 10's twelve months end on the team's today (P3).
+  const rawRead = Promise.all([rosterRead, clockRead]).then(async ([res, c]): Promise<Awaited<ReturnType<typeof loadSeasonRounds>>> => {
     const players = rosterOf(res);
     if (res.error || players.length === 0) return { rounds: [], error: !!res.error };
     // The team's form is Stats' Last 10, which reaches back across seasons (Q-122): read as far as it does; the rest of Home is this season.
     // All time reads every round there is.
-    return loadSeasonRounds(supabase, players.map((p) => p.id), { surface: 'home', since: spanSince(input.span, lastTenFloor()) });
+    return loadSeasonRounds(supabase, players.map((p) => p.id), { surface: 'home', since: spanSince(input.span, lastTenFloor(now, c.tz)) });
   });
+  const roundsRead = rawRead.then((res) => applySgPolicy(supabase, res, 'home'));
   const playerById = rosterRead.then((res) => new Map(rosterOf(res).map((p) => [p.id, p])));
   // The season turns on 1 August in the team's zone (owner decision 9), the clock's.
   const startRead = clockRead.then((c) => seasonStartDate(now, c.tz));
-  const latestRead = Promise.all([roundsRead, playerById, startRead]).then(([res, byId, start]) =>
+  const latestRead = Promise.all([rawRead, playerById, startRead]).then(([res, byId, start]) =>
     latestWithHoles(supabase, seasonOnly(res.rounds.filter(isFull18), start), (id) => {
       const p = byId.get(id);
       return p ? nameOf(p) : 'Former player';
@@ -411,7 +446,7 @@ export async function loadCoachHome(input: {
   // The cache is read for the parts' own rounds (`partsRounds`): it read each player's newest ten with practice in, while the parts
   // read them with practice out, so a player who had practised lost rounds' up-and-down counts (prod audit 2026-11-15, STATS-P-12).
   // The team form's greens and putts read the same stats rows (DF-C-16), so its rounds (the window and the one it is compared with) are read too.
-  const cacheRead = Promise.all([roundsRead, clockRead]).then(([res, c]) => {
+  const cacheRead = Promise.all([rawRead, clockRead]).then(([res, c]) => {
     if (res.error) return { byRound: new Map<string, ChRoundCache>(), error: false };
     const parts = teamWindows(partsRounds(res.rounds, now)).last;
     const formFull = roundsForSpan(res.rounds, input.span).filter(isFull18);
@@ -459,7 +494,7 @@ export async function loadCoachHome(input: {
   const { today, weekStart, weekEnd } = wk;
 
   // ── Season rounds ──
-  const { rounds: readRounds, error: roundsError } = seasonRead;
+  const { rounds: readRounds, error: roundsError, sgUnknown } = seasonRead;
   // Behind the lane's flag, practice rounds stay out of every scoring figure below (DECISIONS); Latest rounds is read apart and lists them.
   // All time (span.ts) is Fairway's basis instead: every round type, and no round posted as a total only.
   const rounds = roundsForSpan(readRounds, input.span);
@@ -469,7 +504,9 @@ export async function loadCoachHome(input: {
   const seasonFull = seasonOnly(full, start);
 
   // ── Latest rounds with hole-by-hole (read above, as soon as the rounds were in) ──
-  const { rounds: latestRounds, recent: recentRounds, holesError } = latest;
+  const { holesError } = latest;
+  const latestRounds = sgAsCounted(latest.rounds, readRounds, seasonRead.sgEarly);
+  const recentRounds = latest.recent ? sgAsCounted(latest.recent, readRounds, seasonRead.sgEarly) : latest.recent;
 
   // ── Leaderboard ──
   const byPlayer = groupByPlayer(seasonFull);
@@ -527,26 +564,33 @@ export async function loadCoachHome(input: {
   const partsFull = partsRounds(readRounds, now);
   const legs = form ? teamLegs({ full: partsFull, players: roster, cache, bench, tour: teamRes.error || !teamRes.data ? null : teamTour(teamRes.data) }) : null;
 
+  // The brief names players by first name, with the last initial where two on the roster share one (HOME-12), and each name
+  // carries its player, so the page can open them (HOME-7).
+  const brief = homeBrief(rows, {
+    roundsError,
+    nextCompetition: wk.nextCompetition,
+    unposted: roster.filter((p) => !byPlayer.get(p.id)?.length).map((p) => ({ name: nameOf(p), playerId: p.id, availability: availabilityById.get(p.id) ?? 'available', quietDays: quiet(p.id).days, none: quiet(p.id).none })),
+    roster: roster.map(nameOf),
+  });
+
   return {
     teamId: input.teamId,
     greeting: `${greeting}, ${coachFirst}`,
     teamChatId: chatRes.error ? null : (chatRes.data?.[0]?.id ?? null),
-    subline: homeSubline(rows, {
-      roundsError,
-      nextCompetition: wk.nextCompetition,
-      unposted: roster.filter((p) => !byPlayer.get(p.id)?.length).map((p) => ({ name: nameOf(p), availability: availabilityById.get(p.id) ?? 'available', quietDays: quiet(p.id).days, none: quiet(p.id).none })),
-    }),
+    subline: brief ? briefText(brief) : null,
+    brief,
     todayLabel,
     clock: { tz, day },
     week: { ...wk.week, agenda: withWas(wk.week.agenda, changes.byEvent) },
     latestRounds: { rounds: latestRounds, recent: recentRounds, error: roundsError, holesError },
-    leaderboard: { rows, scorecards: seasonFull.length, rosterSize: roster.length, error: roundsError, ...(input.span === 'all' ? { span: input.span } : {}) },
+    leaderboard: { rows, scorecards: seasonFull.length, rosterSize: roster.length, error: roundsError, ...(input.span === 'all' ? { span: input.span } : {}), ...(sgUnknown ? { sgBasisUnknown: true as const } : {}) },
     ...(input.span === 'all' ? { span: input.span } : {}),
-    phone: { next: withChange(wk.next, changes.byEvent), today: wk.todayEvents.map((e) => withChange(e, changes.byEvent)), form, weekNote: wk.weekNote, after: wk.after },
+    phone: { next: withChange(wk.next, changes.byEvent), today: wk.todayEvents.map((e) => withChange(e, changes.byEvent)), form, weekNote: wk.weekNote, after: wk.after, ...(wk.afterError ? { afterError: true as const } : {}) },
     legs,
     yearById: Object.fromEntries(roster.flatMap((p) => { const y = classYearKey(p.graduation_year, now, tz); return y ? [[p.id, y]] : []; })),
     queue,
     changes: changes.rows,
+    ...(changes.error ? { changesError: true as const } : {}),
     marks: input.marks ?? [],
   };
 }
@@ -597,6 +641,10 @@ export async function latestWithHoles(
       score: r.total_score ?? 0,
       toPar: r.score_to_par,
       holes: holes && holes.length === 18 ? holes : null,
+      // Some holes scored but not all 18: the card is not drawn, and the line says how many were (not "weren't recorded").
+      ...(holes && holes.length > 0 && holes.length < 18
+        ? { holesRecorded: holes.length, holesMissing: Array.from({ length: 18 }, (_, i) => i + 1).filter((n) => !holes.some((h) => h.n === n)) }
+        : {}),
       gir: r.total_gir != null && r.total_gir_possible ? `${r.total_gir}/${r.total_gir_possible}` : null,
       // A round written 0 putts has none recorded (recordedPutts), as on Stats.
       putts: recordedPutts(r.total_putts),
@@ -631,6 +679,11 @@ export interface ChHomeWeek {
    * Next line; null when nothing is ahead at all, or when the week is. A player's meetings past the loaded window are left out.
    */
   after: ChHomeEvent | null;
+  /**
+   * With nothing left this week (`next` null), the trips or the events after the loaded window didn't load, so what comes
+   * next is unknown: `after` is null and Up next says it didn't load (CH-2223), never "No events scheduled" (CH-2309).
+   */
+  afterError: boolean;
   /** Every meeting the viewer sees in the loaded window (a player's own invited meetings, Decision B), for scoping their change marks. */
   meetingIds: Set<string>;
 }
@@ -779,6 +832,7 @@ export async function loadHomeWeek(
 
   // ── Trips (F-0001) ──
   // A failed read is logged and leaves the week as its events say (a trip is extra to them; the events are the calendar).
+  // With nothing left this week, though, it leaves what comes next unknown: `afterError` below.
   if (tripsRes.error) log('trips', tripsRes.error);
   if (afterRes.error) log('after', afterRes.error);
   const afterRows = afterRes.error ? [] : (afterRes.data ?? []);
@@ -894,6 +948,13 @@ export async function loadHomeWeek(
   const invitedOf = (id: string): string[] | number | null =>
     attendanceError ? null : countsByEvent ? (countsByEvent.get(id)?.invited ?? 0) : (invited.get(id) ?? []);
   const names = await input.names;
+  // How Home says each invitee (HOME-12): the first name, with the last initial where two on the roster share it ("Sam M.").
+  const said = new Map<string, string>();
+  {
+    const ids = [...names.keys()];
+    const labels = chipNames(ids.map((id) => names.get(id)!));
+    ids.forEach((id, i) => said.set(id, labels[i]!));
+  }
 
   const agenda: ChAgendaRow[] = [
     ...todays.map((e) => ({
@@ -997,7 +1058,8 @@ export async function loadHomeWeek(
       // The card pairs this number with the rendered names' count. Partial
       // identities cannot turn "3 of 4" actual replies into "3 of 2 going".
       going: asks && ids && invitees?.length === ids.length ? (accepted.get(e.id) ?? 0) : null,
-      awaiting: asks && ids ? (unanswered.get(e.id) ?? []).flatMap((id) => (names.has(id) ? [{ id, name: names.get(id)! }] : [])) : null,
+      // On the same terms as `going`, so the three parts of the coach's reply bar add up to the names it draws (HOME-2).
+      awaiting: asks && ids ? (unanswered.get(e.id) ?? []).flatMap((id) => (names.has(id) ? [{ id, name: names.get(id)!, label: said.get(id) }] : [])) : null,
       inviteeIds: ids,
       invitedCount,
       // The coach's: whether the event still takes a reply (the server's rule), for the desktop Next row's Nudge.
@@ -1012,8 +1074,11 @@ export async function loadHomeWeek(
   // The events past the week's own window (some are in the events read already, the rest past the widest window), and the
   // trips that leave after it. A player's own replies reach only the loaded window, so a meeting past it can't be shown to be
   // theirs: it is left out (Decision B fails closed).
+  // A trip or an event past the window that didn't load may be the next thing: nothing is named, and Up next says the read
+  // failed (CH-2223) rather than "No events scheduled".
+  const afterError = !eventsRes.error && !upcoming && (!!tripsRes.error || !!afterRes.error);
   const after = ((): ChHomeEvent | null => {
-    if (eventsRes.error || upcoming) return null;
+    if (eventsRes.error || upcoming || afterError) return null;
     const seen = new Set<string>();
     const beyond = [...(wideRes.data ?? []), ...afterRows]
       .filter((e) => Date.parse(e.start_time) >= to && !seen.has(e.id) && !!seen.add(e.id))
@@ -1034,6 +1099,7 @@ export async function loadHomeWeek(
     todayEvents: eventsRes.error ? [] : todays.map(toPhone),
     weekNote: firstLater ? { weekday: weekdayOf(firstLater.localDate), title: firstLater.title } : null,
     after,
+    afterError,
     meetingIds: new Set(eventsRes.error ? [] : events.filter((e) => e.event_type === 'meeting').map((e) => e.id)),
   };
 

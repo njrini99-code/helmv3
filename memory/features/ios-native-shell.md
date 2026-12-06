@@ -86,6 +86,17 @@ the service worker script and manifest answered 307 for the app and WebKit
 dropped them: the iOS app ran with no service worker, no manifest and no
 offline page. `src/test/proxy-middleware.test.ts` pins the exemption.
 
+## A warm page function for the app's first screen
+
+Every page is served by one Vercel function, and no cron runs inside it, so with
+few players it went idle and the app's first Home paid its boot: about 5 s, and
+7.5 s and 10 s earlier, for Guilford players in the iPhone app (Dec 2026). The
+`warm-pages` cron (`src/app/api/cron/warm-pages/route.ts`, every two minutes)
+asks for `/warm` (`src/app/warm/page.tsx`), a dynamic page that renders nothing,
+so that function keeps a booted instance. `/warm` is in the proxy's app-shell
+list: no session refresh, no redirect. `src/__tests__/proxy-shell-files.test.ts`
+pins it.
+
 ## Business Rules
 
 - The web layer must degrade gracefully on every binary: no web deploy may
@@ -114,6 +125,11 @@ offline page. `src/test/proxy-middleware.test.ts` pins the exemption.
   pads get a Done key. A surface can hold the bar up for every field while it
   is mounted (`pinKeyboardAccessoryBar`; Clubhouse round entry does, through
   `useRoundDoneKey`), which sets it before any focus instead of at focus time.
+  A textarea gets the bar only when it opts in with `data-keyboard-done-bar`
+  (`src/lib/utils/keyboard-done-bar.ts`; KB-5, owner 2026-12-03): Clubhouse's
+  `Textarea` sets it on a box whose Return adds a line (`kind="notes"`), so its
+  keyboard can be put away. BaseballHelm's textareas carry no such attribute
+  and keep the bar-less keyboard.
   Test: `src/lib/utils/__tests__/capacitor-accessory-bar.test.ts`.
 - Edge swipe-back (`allowsBackForwardNavigationGestures`) is on, except on
   the round-entry routes (`/golf/dashboard/rounds/new`, `/rounds/continue`)

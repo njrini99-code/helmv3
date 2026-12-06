@@ -4,8 +4,8 @@ import { pluralWord } from '../../lib/plural';
 import { formatFixed, formatToPar } from '../../lib/format';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useChReducedMotion } from '../../lib/reduced-motion';
-import { CH_MARKS_MS } from '../../lib/motion';
+import { chMotionModeNow, useChReducedMotion } from '../../lib/reduced-motion';
+import { CH_EASE_IOS, CH_MARKS_MS, chBezier } from '../../lib/motion';
 import { hapticScrub } from '../../lib/haptics';
 import { meanSeries, parLine, type TrendRound } from './round-trend';
 import { dateShares } from '../../lib/chart';
@@ -15,9 +15,13 @@ const H = 160;
 const BASE_PAD = { l: 4, r: 30, t: 10, b: 26 };
 const HOLD_MS = 120;
 const SIDEWAYS_PX = 6;
-/** The line's morph on a window change (07 M-STATS-10). */
+/**
+ * The line's morph on a window change (07 M-STATS-10; W9): the marks beat on the iOS curve, the one curve that travels (motion
+ * audit 2026-12-03 P3, which retired this chart's own `1 - (1 - t)^3.2`). The axis takes the new window's numbers at once,
+ * and the scrub readout is plain tabular text that never rolls.
+ */
 const MORPH_MS = CH_MARKS_MS;
-const morphEase = (t: number) => 1 - Math.pow(1 - t, 3.2);
+const morphEase = chBezier(CH_EASE_IOS);
 
 type Pt = readonly [number, number];
 
@@ -115,7 +119,7 @@ export function ScoringFeatureChart({ rounds, tone, onRead }: { rounds: readonly
     // Only a new set of rounds morphs. A new width (the card is measured after its first paint, and a desk's card is far wider than
     // the first guess) or a motion setting that lands late redraws at rest: a morph begun at the old width would otherwise keep
     // writing the old width's line over the new one, leaving the average half as long as its rounds.
-    if (!was || reduced || was.dots.length === 0 || sameRounds) {
+    if (!was || reduced || chMotionModeNow() !== 'full' || was.dots.length === 0 || sameRounds) {
       paint(avg, dotPts);
       shape.current = end;
       return;

@@ -92,7 +92,8 @@ describe('Custom native dialog lifetime', () => {
     const action = render(<RecActionSheet open busy title="Delete prospect?" message="Cannot undo" actionLabel="Delete" onClose={close} onAction={() => {}} />);
     fireEvent(document.querySelector('dialog')!, new Event('cancel', { cancelable: true }));
     expect(close).not.toHaveBeenCalled();
-    expect(action.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect(action.getByRole('button', { name: 'Cancel' })).toHaveAttribute('aria-disabled', 'true');
     action.unmount();
   });
 
@@ -109,6 +110,10 @@ describe('Custom native dialog lifetime', () => {
   it('History retains its native lock through exit and releases on unmount', () => {
     const props = { conversations: { list: [], error: false }, openId: null, nowIso: '2026-10-02T12:00:00Z', timezone: 'UTC', onNew: () => {}, onClose: () => {} };
     const view = render(<HistoryDrawer {...props} open />);
+    // Finding 7 (audit 2026-12-02): modal and named by its title, outright.
+    const dialog = document.querySelector('dialog')!;
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe('Chats');
     view.rerender(<HistoryDrawer {...props} open={false} />);
     expect(document.querySelector('dialog')!.open).toBe(true);
     expect(document.body.style.position).toBe('fixed');

@@ -28,12 +28,17 @@ export interface ChTeammate {
   isYou: boolean;
 }
 
-/** One of the team's coaches, as a player's roster names them: name and role, nothing to open. */
+/** One of the team's coaches, as a player's roster names them: name and role, and (ROS-9) a way to message them. */
 export interface ChTeamCoach {
   id: string;
   name: string;
   /** "Head coach", their own title, or "Coach". */
   role: string;
+  /**
+   * ROS-9: the coach's account (`golf_coaches.user_id`), so the row can open Messages with them (`messages?user=`, as Home's
+   * Message coach does). Null or absent for a coach with no account: the row stays plain text.
+   */
+  userId?: string | null;
 }
 
 export interface ChPlayerRoster {
@@ -47,6 +52,8 @@ export interface ChPlayerRoster {
   coaches?: ChTeamCoach[] | null;
   /** Behind `clubhouse_classes_roster_home_v1`: the team's zone and day, for the year coins and the day and 1 August rollover. */
   clock?: { tz: string; day: string };
+  /** ROS-7: when the server read this roster (an ISO instant), for "Updated 4:52 PM" under the title. Absent in fixtures. */
+  renderedAt?: string;
 }
 
 export async function loadPlayerRoster(input: { teamId: string; playerId: string; }): Promise<ChPlayerRoster> {
@@ -67,8 +74,9 @@ export async function loadPlayerRoster(input: { teamId: string; playerId: string
       const active = new Set((members.data ?? []).map((m) => m.player_id));
       return { data: profiles.data.filter((p) => active.has(p.id)), error: null };
     })(),
-    // The staff rows are readable by the team's players (golf_team_coach_staff_select); a coach's name and title by anyone signed in.
-    supabase.from('golf_team_coach_staff').select('role, is_primary, coach:golf_coaches(id, full_name, title)').eq('team_id', input.teamId).limit(50),
+    // The staff rows are readable by the team's players (golf_team_coach_staff_select); a coach's name, title and account by
+    // anyone signed in. The account (user_id) is only what Messages needs to open a thread with them (ROS-9).
+    supabase.from('golf_team_coach_staff').select('role, is_primary, coach:golf_coaches(id, user_id, full_name, title)').eq('team_id', input.teamId).limit(50),
     // The class year turns on 1 August in the team's zone (decision 9), as the coach's Roster reads it.
     loadTeamZone(supabase, input.teamId, 'roster'),
   ]);
@@ -96,10 +104,11 @@ export async function loadPlayerRoster(input: { teamId: string; playerId: string
     playersError: !!membersRes.error,
     coaches: staffRes.error ? null : coachesOf((staffRes.data ?? []) as unknown as Staff[]),
     clock: { tz, day: isoDay(now, tz) },
+    renderedAt: now.toISOString(),
   };
 }
 
-type Staff = { role: string | null; is_primary: boolean | null; coach: { id: string; full_name: string | null; title: string | null } | null };
+type Staff = { role: string | null; is_primary: boolean | null; coach: { id: string; user_id?: string | null; full_name: string | null; title: string | null } | null };
 
 /** The staff as the roster lists them: the head coach (or the primary one) first, then by name; a coach without a name is left out. */
 export function coachesOf(rows: Staff[]): ChTeamCoach[] {
@@ -107,5 +116,5 @@ export function coachesOf(rows: Staff[]): ChTeamCoach[] {
   return rows
     .filter((r): r is Staff & { coach: NonNullable<Staff['coach']> } => !!r.coach?.full_name?.trim())
     .sort((a, b) => head(a) - head(b) || a.coach.full_name!.localeCompare(b.coach.full_name!))
-    .map((r) => ({ id: r.coach.id, name: r.coach.full_name!.trim(), role: r.role === 'head_coach' ? 'Head coach' : r.coach.title?.trim() || 'Coach' }));
+    .map((r) => ({ id: r.coach.id, name: r.coach.full_name!.trim(), role: r.role === 'head_coach' ? 'Head coach' : r.coach.title?.trim() || 'Coach', userId: r.coach.user_id ?? null }));
 }

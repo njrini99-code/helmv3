@@ -1,12 +1,13 @@
 'use client';
 
 import { m, usePresence } from 'motion/react';
-import { useDeferredValue, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { chFade } from '../lib/motion';
+import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { CH_EASE_IOS_CSS, CH_PUSH_MS, chFade } from '../lib/motion';
+import { endShare, flyShare, forgetShare, shareFlying } from '../lib/share-morph';
 import { useChMotionMode, useChReducedMotion } from '../lib/reduced-motion';
 import { usePaintedAfter } from '../lib/use-painted';
 import { poppedByUA } from '../lib/ua-pop';
-import { CH_PUSH_TWEEN, CH_UNDERLAY_SHIFT, usePhoneCover, usePhoneImmersive, usePhonePushed } from './phone-chrome';
+import { CH_POP_TWEEN, CH_PUSH_TWEEN, CH_UNDERLAY_SHIFT, usePhoneCover, usePhoneImmersive, usePhonePushed } from './phone-chrome';
 import { useEdgeSwipeBack, type EdgeExitHold } from './use-edge-swipe';
 import { useOverlayScrollLock } from '../lib/overlay-scroll';
 import { isNativeApp } from '@/lib/utils/capacitor';
@@ -32,6 +33,7 @@ export function PhoneScreen({
   keyboardAware = false,
   immersive = keyboardAware,
   covered = false,
+  share = false,
 }: {
   /** The id of the screen's title in its `PhoneBar`. */
   labelledBy: string;
@@ -53,6 +55,11 @@ export function PhoneScreen({
   immersive?: boolean;
   /** Another screen is pushed over this one: it is inert until that one pops. */
   covered?: boolean;
+  /**
+   * The row that opened it captured a figure (`captureShare`, lib/share-morph.ts): that figure rides the push into the
+   * same figure on this screen (MO-11). Only for a tapped push with motion on; anything else lets the capture go.
+   */
+  share?: boolean;
 }) {
   usePhoneImmersive(immersive);
   usePhoneCover(!immersive);
@@ -113,6 +120,7 @@ export function PhoneScreen({
     };
   }, [labelledBy, ready]);
   const painted = usePaintedAfter(true);
+  useShareFlight(ref, share, mode === 'full' && !reduced, ready && painted, present);
   return (
     <m.section
       ref={ref}
@@ -135,11 +143,12 @@ export function PhoneScreen({
           ? undefined
           : drawnBack
             ? { transform: `translateX(${-CH_UNDERLAY_SHIFT * 100}%)`, opacity: 1, transition: CH_PUSH_TWEEN }
-            : { transform: 'translateX(0%)', opacity: 1, transition: wasCovered ? (reduced || poppedByUA() ? { duration: 0 } : CH_PUSH_TWEEN) : reduced ? chFade(mode) : CH_PUSH_TWEEN }
+            : { transform: 'translateX(0%)', opacity: 1, transition: wasCovered ? (reduced || poppedByUA() ? { duration: 0 } : CH_POP_TWEEN) : reduced ? chFade(mode) : CH_PUSH_TWEEN }
       }
       // Read as the pop begins, so a Back that iOS already animated doesn't play again.
       exit="pop"
-      // The pop rides the push's own timing (S4.1; native-feel audit 2026-10-08, P1-2: the base ease-out read as a 183ms jump).
+      // The pop rides the push's curve over 0.6 of its length, 312 ms (S4.1; decision 7 of the motion audit 2026-12-03, an
+      // exit shorter than its entrance; P1-2: the base ease-out at 183ms read as a jump).
       // A swipe back that is carrying the screen out itself (`holding`) leaves the exit to it: nothing here moves.
       variants={{
         pop: () =>
@@ -149,12 +158,56 @@ export function PhoneScreen({
               ? { opacity: 0, transition: { duration: 0 } }
               : reduced
               ? { opacity: 0, transition: chFade(mode) }
-              : { transform: 'translateX(100%)', transition: CH_PUSH_TWEEN },
+              : { transform: 'translateX(100%)', transition: CH_POP_TWEEN },
       }}
     >
       {body}
     </m.section>
   );
+}
+
+/**
+ * MO-11 (owner pick, 2026-12-03): the shared figure of a pushed screen (E-6 on a PhoneScreen). Once the screen's content
+ * is in and its slide starts (`go`), the figure the row captured flies from the row into the same figure here, over the
+ * push's own 520 ms on the iOS curve (chTapTiming), transform and opacity only, standing over the screen. The page
+ * beneath is the live page, so its row figure is the one hidden until the ghost lands. Measured where the screen stands
+ * this frame (its slide may have started a frame before its content came in). With motion reduced or off there is no
+ * push, so the capture goes; the screen leaving (Back, a swipe) ends its flight at once and shows the figure.
+ */
+function useShareFlight(ref: RefObject<HTMLElement | null>, share: boolean, moving: boolean, go: boolean, present: boolean): void {
+  const flown = useRef(false);
+  // The screen the flight lands on, kept: by the time an unmount's cleanup runs, the ref is already empty.
+  const onto = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (!share || flown.current) return;
+    if (!moving) {
+      flown.current = true;
+      forgetShare();
+      return;
+    }
+    const el = ref.current;
+    if (!go || !el) return;
+    flown.current = true;
+    onto.current = el;
+    const z = parseInt(getComputedStyle(el).zIndex, 10);
+    // The push's own timing, as the route push hands it to its flight (nav-motion chTapTiming).
+    flyShare(el, document.getElementById('ch-content'), { duration: CH_PUSH_MS, easing: CH_EASE_IOS_CSS }, el.getBoundingClientRect().left, { z: Number.isFinite(z) ? z + 1 : undefined });
+  }, [ref, share, moving, go]);
+  // A finger on the screen (an edge swipe taking it) ends the flight where it is, as it does on a route push.
+  useEffect(() => {
+    if (!share) return;
+    const end = () => {
+      if (shareFlying(onto.current)) endShare();
+    };
+    document.addEventListener('pointerdown', end, true);
+    return () => {
+      document.removeEventListener('pointerdown', end, true);
+      end();
+    };
+  }, [share]);
+  useEffect(() => {
+    if (!present && shareFlying(onto.current)) endShare();
+  }, [present]);
 }
 
 /**

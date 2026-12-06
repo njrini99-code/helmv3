@@ -6,6 +6,8 @@ import { useContext, useEffect, useRef } from 'react';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { fullPrefetchAllowed } from '../lib/prefetch-guard';
 import { chReturning } from '../lib/pop-mark';
+import { chAfterArrival } from '../lib/nav-motion';
+import { noteSectionsChanged } from '../lib/section-scroll';
 
 /** Whether the device asked to save data or is offline: then nothing is fetched ahead of a tap. */
 export function prefetchAllowed(nav: Navigator | undefined): boolean {
@@ -58,12 +60,23 @@ export function fetchAhead(router: Router, href: string, now: number): void {
 /** When the main thread is idle (iOS Safari has no requestIdleCallback, so a short timeout), cancellable. */
 export function whenIdle(run: () => void, timeout = 2000): () => void {
   const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+  // Idle and no page arriving (S2/B4): an idle moment inside a push's 520 ms still waits for it to land.
+  let after = () => {};
+  const go = () => {
+    after = chAfterArrival(run);
+  };
   if (w.requestIdleCallback) {
-    const id = w.requestIdleCallback(run, { timeout });
-    return () => w.cancelIdleCallback?.(id);
+    const id = w.requestIdleCallback(go, { timeout });
+    return () => {
+      w.cancelIdleCallback?.(id);
+      after();
+    };
   }
-  const id = window.setTimeout(run, 400);
-  return () => window.clearTimeout(id);
+  const id = window.setTimeout(go, 400);
+  return () => {
+    window.clearTimeout(id);
+    after();
+  };
 }
 
 /** Whether the document's first page is still to be seen: a hook mounted after it (a remount) did not load the page. */
@@ -230,6 +243,9 @@ function rememberVisit(href: string): void {
 export function invalidatePrefetchTabs(): void {
   fetchedAt.clear();
   shownAt.clear();
+  // NA-3: a write that changes a section (a round posted or discarded) also makes its kept place stale, so the section
+  // opens at the top and the new row is never above the fold.
+  noteSectionsChanged();
 }
 
 /** Whether Next still holds `href` from a fetch ahead or a visit in the last 300s, as far as this tab knows. */

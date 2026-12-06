@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { haptic } from '../../lib/haptics';
+import { useRefresh } from '../../lib/use-refresh';
 import { useChReducedMotion } from '../../lib/reduced-motion';
 import { chReport } from '../../lib/track';
 import { Avatar } from '../../ui/Avatar';
@@ -152,6 +153,26 @@ function Joined({ name, already, focusOnMount, onContinue }: { name: string; alr
       <p className="ch-au-sub">Team schedules, rounds and messages are in your dashboard.</p>
       <GateKey data-ctl="CTL-P015-019" idle="Go to your dashboard" working="Opening…" type="button" onClick={onContinue} />
     </div>
+  );
+}
+
+/**
+ * The code could not be checked (the code lookup failed, or the auth server could not be reached; CH-15291): never
+ * "That code doesn't match a team", which would send a player with a good code back to their coach. Try again re-runs
+ * the page's read.
+ */
+export function JoinUnchecked() {
+  const { refresh, refreshing } = useRefresh();
+  return (
+    <GateFrame label="We couldn’t check that code" say={{ title: 'Find your team.', line: 'A code from your coach is all it takes' }} back={{ href: '/golf', label: 'Home' }} viewKey="unchecked">
+      <div className="ch-au-form" data-ch-code="CH-15291">
+        <h1>We couldn’t check that code</h1>
+        <div className="ch-au-err">
+          <AuthNotice tone="danger">Your code may be fine. Nothing was joined. Try again in a moment.</AuthNotice>
+        </div>
+        <GateKey data-ctl="CTL-P015-091" idle="Try again" working="Checking…" busy={refreshing} type="button" onClick={refresh} />
+      </div>
+    </GateFrame>
   );
 }
 

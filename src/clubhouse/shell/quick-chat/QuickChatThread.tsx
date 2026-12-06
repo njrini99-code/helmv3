@@ -34,6 +34,7 @@ import { phaseIsNow, useLandingDriver, type TaskPhase } from './use-landing-driv
 import '../../styles/coachhelm-ask-v2.css';
 import { useGolfUserOptional } from '@/contexts/golf-user-context';
 import { rememberQcTeam } from './qc-team';
+import { Textarea } from '../../ui/Input';
 
 const ease = `cubic-bezier(${CH_EASE.join(',')})`;
 const Ico = ({ d, size }: { d: string; size?: number }) => (
@@ -443,7 +444,8 @@ export function QuickChatThread({ chat: useChatImpl, conversationId, initialMess
                 </button>
               )}
             />
-            <textarea
+            <Textarea
+              kind="message"
               ref={field}
               className="cmp__t"
               aria-label="Ask CoachHelm"
@@ -461,7 +463,6 @@ export function QuickChatThread({ chat: useChatImpl, conversationId, initialMess
                 el.style.height = 'auto';
                 el.style.height = `${Math.min(el.scrollHeight, 4 * parseFloat(getComputedStyle(el).lineHeight || '22'))}px`;
               }}
-              enterKeyHint="send"
               onKeyDown={(e) => {
                 // A phone's blue send key sends, as Messages' does.
                 if (e.key === 'Enter' && !e.shiftKey) {

@@ -9,6 +9,7 @@ import { golfDetailsProblem, golfDetailsShown, golfDetailsToSave, type ChGolfDet
 import { SAVE_COPY, useMembership } from './hooks';
 import { LiveRoundsCard } from './LiveRounds';
 import { Card, Field, failedReads, ReadFailed, ReadsFailed, Row, useDraft, useReportDirty, useSaveAction, useWarnOnOpen } from './parts';
+import { ListPresence, PresenceRow } from '../../ui/ListPresence';
 
 /** Golf profile's reads that failed, for its one section notice (shared with GolfPhone). */
 export const golfReadsFailed = (data: ChSettingsData) =>
@@ -44,11 +45,11 @@ function DetailsCard({ details, writes }: { details: ChGolfDetails; writes: ChSe
       save={{ dirty: f.dirty, pending: save.pending, invalid: golfDetailsProblem(f.draft), savedAt: f.savedAt, onReset: f.reset, onSave: () => void save.run(f.draft) }}
     >
       <div className="ch-set-grid">
-        <Field id="set-hcp-i" label="Handicap index" inputMode="decimal" placeholder="4.8" value={f.draft.handicapIndex} onChange={set('handicapIndex')} />
-        <Field id="set-grad" label="Graduation year" inputMode="numeric" placeholder="2028" value={f.draft.graduationYear} onChange={set('graduationYear')} />
-        <Field id="set-phone" label="Phone" type="tel" autoComplete="tel" value={f.draft.phone} onChange={set('phone')} />
-        <Field id="set-home" label="Hometown" autoComplete="address-level2" value={f.draft.hometown} onChange={set('hometown')} />
-        <Field id="set-state" label="State" maxLength={2} placeholder="NC" value={f.draft.state} onChange={(e) => { const value = e.target.value.toUpperCase(); f.setDraft((d) => ({ ...d, state: value })); }} />
+        <Field id="set-hcp-i" kind="decimal" label="Handicap index" placeholder="4.8" value={f.draft.handicapIndex} onChange={set('handicapIndex')} />
+        <Field id="set-grad" kind="numeric" label="Graduation year" placeholder="2028" value={f.draft.graduationYear} onChange={set('graduationYear')} />
+        <Field id="set-phone" kind="tel" label="Phone" value={f.draft.phone} onChange={set('phone')} />
+        <Field id="set-home" kind="text" label="Hometown" autoComplete="address-level2" value={f.draft.hometown} onChange={set('hometown')} />
+        <Field id="set-state" kind="text" label="State" maxLength={2} placeholder="NC" value={f.draft.state} onChange={(e) => { const value = e.target.value.toUpperCase(); f.setDraft((d) => ({ ...d, state: value })); }} />
       </div>
     </Card>
   );
@@ -120,8 +121,10 @@ function MembershipCard({ m, writes }: { m: ChMembership; writes: ChSettingsWrit
     >
       {requests.length > 0 && (
         <div className="ch-set-requests">
+          {/* F3 / L1: a cancelled request leaves in place. */}
+          <ListPresence>
           {requests.map((r) => (
-            <div key={r.id} className="ch-set-request" data-ch-code="CH-8303">
+            <PresenceRow as="div" key={r.id} className="ch-set-request" data-ch-code="CH-8303">
               <Icon icon={Clock} size={15} />
               <span>
                 <b>Waiting on {r.teamName}</b>
@@ -135,14 +138,15 @@ function MembershipCard({ m, writes }: { m: ChMembership; writes: ChSettingsWrit
               >
                 Cancel
               </Button>
-            </div>
+            </PresenceRow>
           ))}
+          </ListPresence>
         </div>
       )}
       {requests.length === 0 && (
         <div className="ch-set-grid">
-          <Field id="set-join-code" label="Team code" autoComplete="off" maxLength={12} placeholder="K7M2Q9XA" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
-          <Field id="set-join-note" label="Note to the coaches" help="Optional." maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
+          <Field id="set-join-code" kind="code" label="Team code" maxLength={12} placeholder="K7M2Q9XA" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+          <Field id="set-join-note" kind="text" label="Note to the coaches" help="Optional." maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
       )}
     </Card>

@@ -17,6 +17,7 @@ on:
       - 'e2e/clubhouse-gate/**'
       - 'e2e/clubhouse-ui-check.spec.ts'
       - 'e2e/clubhouse-ui-check/**'
+      - 'e2e/clubhouse-round-entry.spec.ts'
       - 'e2e/clubhouse-playground.spec.ts'
       - 'e2e/clubhouse-quality.setup.ts'
       - 'playwright.clubhouse.config.ts'

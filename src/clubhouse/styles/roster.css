@@ -139,12 +139,10 @@
   background: var(--ch-ivory-25);
   box-shadow: var(--ch-elevation-control);
   cursor: pointer;
-  transition: box-shadow var(--ch-dur-quick) var(--ch-ease), transform var(--ch-dur-quick) var(--ch-ease);
-}
-@media (hover: hover) {
-  .ch-rs-attn__c:hover {
-    box-shadow: var(--ch-elevation-reading-hover);
-  }
+  transition: transform var(--ch-dur-quick) var(--ch-ease-out);
+  /* The hover lift is the shared layer (ui.css .ch-lift), never an animated box-shadow (motion audit F6). */
+  position: relative;
+  --ch-lift-shadow: var(--ch-elevation-reading-hover);
 }
 .ch-rs-attn__c b {
   font: var(--ch-type-13-strong);
@@ -552,14 +550,17 @@
   padding: 8px 12px;
   border-bottom: var(--ch-hairline-w) solid var(--ch-border-hairline);
   border-radius: var(--ch-radius-md);
-  transition: background-color var(--ch-dur-quick) var(--ch-ease);
+  /* A desk row lights in the first frame under a pointer and lets go over about 150ms on ease-out (motion audit
+     2026-12-03, Lane 5), the lift's out beat (ui.css .ch-lift). */
+  transition: background-color calc(var(--ch-dur-press) * 1.4) var(--ch-ease-out);
 }
 .ch-rs-row:last-child {
   border-bottom: 0;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-rs-row:not(.ch-rs-row--head):hover {
     background: var(--ch-ivory-50);
+    transition-duration: 0s;
   }
 }
 .ch-rs-row.is-sel {
@@ -598,7 +599,7 @@
 .ch-rs-sorth.is-on .ch-rs-sorth__ar {
   visibility: visible;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-rs-sorth:hover {
     color: var(--ch-text-primary);
   }
@@ -1034,7 +1035,7 @@ a.ch-rs-peek__dev:focus-visible,
   border-radius: var(--ch-radius-md);
   background: var(--ch-ivory-25);
   box-shadow: 0 0 0 1px var(--ch-border-control), inset 0 1px 2px rgb(28 25 18 / 0.06);
-  transition: box-shadow var(--ch-dur-quick) var(--ch-ease);
+  /* motion audit F6: no paint-property transition */
 }
 @media (hover: hover) {
   .ch-rs-em__box:hover {
@@ -2013,7 +2014,7 @@ a.ch-rs-peek__dev:focus-visible,
   grid-template-columns: minmax(200px, 1.6fr) 140px 72px;
   min-width: 0;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ch-rs-list--team .ch-rs-row:not(.ch-rs-row--head):hover {
     background: none;
   }
@@ -2166,14 +2167,19 @@ a.ch-rs-peek__dev:focus-visible,
     background: var(--ch-card-bg);
     box-shadow: var(--ch-card-shadow);
     transition:
-      box-shadow var(--ch-dur-base) var(--ch-ease),
-      transform var(--ch-dur-base) var(--ch-ease),
-      background-color var(--ch-dur-quick) var(--ch-ease);
+      transform var(--ch-dur-base) var(--ch-ease-out),
+      background-color var(--ch-dur-quick) var(--ch-ease-out);
+  }
+  /* The lifted shadow is the shared layer (ui.css .ch-lift), fading in under the card's rise; the open player keeps its ring. */
+  .ch-rs[data-canopy] .ch-rs-face {
+    --ch-lift-shadow: var(--ch-elevation-reading-hover);
+  }
+  .ch-rs[data-canopy] .ch-rs-face.is-sel::after {
+    opacity: 0;
   }
   @media (hover: hover) {
     .ch-rs[data-canopy] .ch-rs-face:not(.ch-rs-face--static):hover {
       transform: translateY(-2px);
-      box-shadow: var(--ch-elevation-reading-hover);
     }
   }
   .ch-rs[data-canopy] .ch-rs-face:not(.ch-rs-face--static)[data-ch-pressed] {
@@ -2260,7 +2266,7 @@ a.ch-rs-peek__dev:focus-visible,
     background: none;
     box-shadow: none;
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .ch-rs[data-canopy] .ch-rs-row:not(.ch-rs-row--head):hover {
       background: var(--ch-sel);
       transition-duration: 0s;
@@ -2270,7 +2276,7 @@ a.ch-rs-peek__dev:focus-visible,
     border-bottom-color: var(--ch-ledger-rule-soft);
     background: color-mix(in oklab, var(--ch-green-600) 8%, transparent);
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .ch-rs[data-canopy] .ch-rs-row.is-sel:hover {
       border-bottom-color: var(--ch-ledger-rule-soft);
       background: color-mix(in oklab, var(--ch-green-600) 8%, transparent);
@@ -2490,7 +2496,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
   border-radius: 50%;
   background: var(--ch-champagne-500);
   translate: calc(var(--ch-sp-x, 0) * 1cqw) 0;
-  transition: translate var(--ch-dur-base) var(--ch-ease);
+  transition: translate var(--ch-dur-base) var(--ch-ease-ios);
 }
 .ch-rs-sp__team span {
   position: absolute;
@@ -2498,7 +2504,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
   left: 0;
   transform: translateX(-50%);
   translate: calc(var(--ch-sp-x, 0) * 1cqw) 0;
-  transition: translate var(--ch-dur-base) var(--ch-ease);
+  transition: translate var(--ch-dur-base) var(--ch-ease-ios);
   padding: 4px 8px;
   border-radius: var(--ch-radius-full);
   background: var(--ch-champagne-500);
@@ -2524,7 +2530,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
 }
 .ch-rs-sp__coins button {
   translate: calc(var(--ch-sp-x, 0) * 1cqw) 0;
-  transition: translate var(--ch-dur-reveal) var(--ch-ease);
+  transition: translate var(--ch-dur-reveal) var(--ch-ease-ios);
   pointer-events: auto;
   display: grid;
   justify-items: center;
@@ -2540,7 +2546,7 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
 }
 .ch-rs-sp__coins .ch-avatar {
   box-shadow: 0 0 0 3px var(--ch-ivory-25), var(--ch-elevation-mark-ink);
-  transition: transform var(--ch-dur-quick) var(--ch-ease);
+  transition: transform var(--ch-dur-quick) var(--ch-ease-ios);
 }
 @media (hover: hover) {
   .ch-rs-sp__coins button:hover .ch-avatar {
@@ -3950,4 +3956,222 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
 }
 .ch-rs-limitp .ch-rs-limit__over {
   margin-top: 4px;
+}
+
+/* Owner picks, 2026-12-03 (P003, ROS-1 to ROS-10). Phone classes are drawn only by the phone roster; desk ones only on the desk. */
+
+/* ROS-7: when the roster was read, under the team's name. Quiet: it answers "is this current", nothing more. */
+[data-ch-crh='on'] .ch-rsx-updated {
+  margin: calc(var(--ch-space-1) / 2) 0 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-crh-ink2);
+}
+
+/* ROS-2: a coach's row is a swipe row. The list row's own padding stays off (the button carries it), the content spans the
+   row, and while it moves it carries the card's surface over the actions, not the page's. */
+[data-ch-crh='on'] .ch-rsx-swipe {
+  display: block;
+  padding: 0;
+}
+[data-ch-crh='on'] .ch-rsx-swipe > .ch-swipe__c {
+  width: 100%;
+}
+[data-ch-crh='on'] .ch-rsx-swipe[data-side] > .ch-swipe__c {
+  background: var(--ch-card-bg);
+}
+[data-ch-crh='on'] .ch-rsx-swipe .ch-swipe__act {
+  font: var(--ch-type-caption);
+}
+/* What a row does besides a tap, said once under the lists. */
+[data-ch-crh='on'] .ch-rsx-hint {
+  margin: var(--ch-space-3) var(--ch-space-4) 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-crh-ink2);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* ROS-1: an Out row says which (Injured in amber, Away plain) and since when; ROS-6: the date turns amber once an injury is
+   old enough to ask about. */
+[data-ch-crh='on'] .ch-rsx-row__b > .ch-rsx-out {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-1) var(--ch-space-2);
+}
+[data-ch-crh='on'] .ch-rsx-inj.is-away {
+  background: color-mix(in srgb, var(--ch-crh-ink2) 12%, transparent);
+  color: var(--ch-crh-ink2);
+}
+[data-ch-crh='on'] .ch-rsx-since {
+  font: var(--ch-type-footnote);
+  color: var(--ch-crh-ink2);
+}
+[data-ch-crh='on'] .ch-rsx-since.is-stale {
+  font: var(--ch-type-footnote);
+  color: var(--ch-warn-ink);
+}
+
+/* ROS-5: who is asking (class, handicap, when). The keys keep their size and drop under the facts when the name is long. */
+[data-ch-crh='on'] .ch-rsx-rq {
+  flex-wrap: wrap;
+}
+[data-ch-crh='on'] .ch-rsx-rq__b {
+  flex: 1 1 160px;
+}
+[data-ch-crh='on'] .ch-rsx-rq__keys {
+  display: flex;
+  flex: none;
+  gap: var(--ch-space-2);
+  margin-left: auto;
+}
+[data-ch-crh='on'] .ch-rsx-req.is-one {
+  flex-wrap: wrap;
+  cursor: default;
+}
+[data-ch-crh='on'] .ch-rsx-req.is-one .ch-btn {
+  position: relative;
+  flex: none;
+  height: 36px;
+  padding: 0 var(--ch-space-3);
+}
+
+/* ROS-4: a new team's first run. The code leads, large and tabular; the two keys; the three steps; Email players instead. */
+[data-ch-crh='on'] .ch-rsx-first {
+  display: grid;
+  gap: var(--ch-space-4);
+  padding: var(--ch-space-1) var(--ch-space-4) var(--ch-space-4);
+}
+[data-ch-crh='on'] .ch-rsx-first__code {
+  display: grid;
+  justify-items: center;
+  gap: var(--ch-space-1);
+  margin: 0;
+  padding-top: var(--ch-space-3);
+}
+[data-ch-crh='on'] .ch-rsx-first__code span {
+  font: var(--ch-type-footnote);
+  color: var(--ch-crh-ink2);
+}
+[data-ch-crh='on'] .ch-rsx-first__code b {
+  font: var(--ch-type-display-xl);
+  letter-spacing: var(--ch-track-34);
+  color: var(--ch-text-primary);
+}
+[data-ch-crh='on'] .ch-rsx-first__keys {
+  display: grid;
+  gap: var(--ch-space-2);
+}
+[data-ch-crh='on'] .ch-rsx-first__steps {
+  display: grid;
+  gap: var(--ch-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ch-rsx-step;
+}
+[data-ch-crh='on'] .ch-rsx-first__steps li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  column-gap: var(--ch-space-3);
+  row-gap: calc(var(--ch-space-1) / 2);
+  counter-increment: ch-rsx-step;
+}
+[data-ch-crh='on'] .ch-rsx-first__steps li::before {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ch-accent-tint);
+  color: var(--ch-accent-ink);
+  font: var(--ch-type-caption);
+  content: counter(ch-rsx-step);
+}
+[data-ch-crh='on'] .ch-rsx-first__steps b {
+  font: var(--ch-type-callout);
+  letter-spacing: var(--ch-track-15);
+  color: var(--ch-text-primary);
+}
+[data-ch-crh='on'] .ch-rsx-first__steps span {
+  font: var(--ch-type-footnote);
+  color: var(--ch-crh-ink2);
+}
+[data-ch-crh='on'] .ch-rsx-first > .ch-btn:last-child {
+  justify-self: center;
+}
+
+/* ROS-6: the profile asks whether an old injury still holds, in amber (a warning, not an error), above the control. */
+.ch-rs-avail__ask {
+  display: grid;
+  gap: var(--ch-space-2);
+  margin: var(--ch-space-1) 0 var(--ch-space-3);
+  padding: var(--ch-space-3);
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-warn-bg);
+}
+.ch-rs-avail__ask b {
+  font: var(--ch-type-callout);
+  letter-spacing: var(--ch-track-15);
+  color: var(--ch-warn-ink);
+}
+.ch-rs-avail__ask p {
+  margin: 0;
+  font: var(--ch-type-footnote);
+  color: var(--ch-crh-ink2);
+}
+.ch-rs-avail__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+}
+.ch-rs-avail__keys .ch-btn {
+  flex: 1 1 0;
+}
+
+/* ROS-8: the desk's Availability column. A dash for available (quiet), Injured amber and Away plain with since when, and
+   Inactive plain. The column is wide enough for "Injured since Nov 12" on two lines. */
+[data-ch-crh='on'] .ch-rsx-chip.is-plain {
+  background: color-mix(in srgb, var(--ch-crh-ink2) 12%, transparent);
+  color: var(--ch-crh-ink2);
+}
+.ch-rs-availc {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--ch-space-1) / 2);
+  min-width: 0;
+}
+.ch-rs-availc.is-none {
+  color: var(--ch-text-tertiary);
+}
+.ch-rs-availc small {
+  font: var(--ch-type-caption);
+  color: var(--ch-crh-ink2);
+  white-space: nowrap;
+}
+.ch-rs-availc small.is-stale {
+  font: var(--ch-type-caption);
+  color: var(--ch-warn-ink);
+}
+@media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) {
+  [data-ch-crh='on'].ch-rsd .ch-rs-list:not(.is-one-status) .ch-rs-row {
+    grid-template-columns: minmax(130px, 2.3fr) 92px 84px 44px 40px 48px 36px 24px;
+  }
+  .ch-rsd-first {
+    max-width: 520px;
+  }
+}
+
+/* ROS-9: a coach's Message, on the player's roster. On the desk it is the coaches table's third cell, sized to its key. */
+.ch-rs-coaches .ch-rs-row {
+  grid-template-columns: minmax(200px, 1.6fr) 140px auto;
+}
+.ch-rs-coach__msg {
+  display: flex;
+  justify-content: flex-end;
+}
+[data-ch-crh='on'] .ch-rsx-prow > .ch-btn {
+  flex: none;
+  margin-left: auto;
 }

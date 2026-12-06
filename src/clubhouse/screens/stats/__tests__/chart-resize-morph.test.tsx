@@ -2,7 +2,8 @@ import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../lib/haptics', () => ({ haptic: vi.fn(), hapticScrub: vi.fn() }));
-vi.mock('../../../lib/reduced-motion', () => ({ useChReducedMotion: () => false }));
+// Motion on: the hook and the DOM read (Animations off and Reduce Motion skip the morph, W9) both say full.
+vi.mock('../../../lib/reduced-motion', () => ({ useChReducedMotion: () => false, chMotionModeNow: () => 'full' }));
 
 import { ScoringFeatureChart } from '../ScoringFeatureChart';
 import type { TrendRound } from '../round-trend';

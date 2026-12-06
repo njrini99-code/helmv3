@@ -37,7 +37,7 @@ async function saveQualifierRulesImpl(input: { qualifierId: string; rules: Quali
   const { data: auth } = await sb.auth.getUser();
   const userId = auth.user?.id ?? null;
   if (!userId) return refused('Your session ended. Sign in again to save.');
-  const q = await sb.from('golf_qualifiers').select('id, team_id').eq('id', input.qualifierId).maybeSingle();
+  const q = await sb.from('golf_qualifiers').select('id, team_id, selection_state').eq('id', input.qualifierId).maybeSingle();
   if (q.error) {
     await logServerError(
       `qualifier rules: qualifier read failed: ${describeError(q.error)}`,
@@ -47,6 +47,8 @@ async function saveQualifierRulesImpl(input: { qualifierId: string; rules: Quali
     return refused('Couldn’t save the tie rule.');
   }
   if (!q.data) return refused('That qualifier wasn’t found on your team.');
+  // Q14 (qualifiers audit 2026-12-02): the rules a squad is chosen by are fixed once selection closes.
+  if (q.data.selection_state === 'closed' || q.data.selection_state === 'selected') return refused('The rules are fixed once selection is closed.');
   const row = {
     qualifier_id: q.data.id,
     team_id: q.data.team_id,

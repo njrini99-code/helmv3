@@ -1,7 +1,7 @@
 'use client';
 
 import { usePushOnce } from '../../lib/nav-once';
-import { CalendarCheck, CalendarDays, Check, Lock, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Ellipsis, Plus, Printer, Rss, Timer, TriangleAlert, Users, X } from 'lucide-react';
+import { CalendarCheck, CalendarDays, Check, CopyPlus, Lock, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Ellipsis, Plus, Printer, Rss, Timer, TriangleAlert, Users, X } from 'lucide-react';
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type ComponentProps, type CSSProperties, type ReactNode, type RefObject } from 'react';
@@ -21,7 +21,8 @@ import { Swap } from '../../ui/Swap';
 import { useNow } from '../../lib/use-now';
 import { haptic } from '../../lib/haptics';
 import { chReport, chTrail } from '../../lib/track';
-import { addDays, addMonths, CAL_HH, daylightOn, zonedNow, dayNum, dowOf, fmtHour, type ChDaylight, findOverlaps, focusHour, monthCells, monthKey, monthName, viewTitle, weekDates, yearOf, type ChCalEvent, type ChCalPerson, type ChCalType, type ChCalView } from './model';
+import { addDays, addMonths, CAL_HH, daylightOn, zonedNow, dayNum, dowOf, fmtHour, type ChDaylight, findOverlaps, focusHour, monthCells, monthKey, monthName, viewTitle, weekDates, yearOf, zoneGapMin, zoneGapWords, homeView, type ChCalEvent, type ChCalPerson, type ChCalType, type ChCalView } from './model';
+import { useDeviceZone } from './device-zone';
 import { AgendaView, MonthView, TimeGrid, type ChMoveTarget, type ChNow } from './views';
 import { barPill, barSpan, daysBetween, respan, type ChBarTarget } from './drag-model';
 import { updateGolfEvent } from '@/app/golf/actions/calendar-events';
@@ -31,7 +32,7 @@ import { whoHears, whoHearsLine } from './who-hears';
 import { RoundMoveConfirm, SeriesScopeMenu } from './drag-popovers';
 import { CH_TOAST_ACTION_MS, useToast } from '../../ui/Toast';
 import { friendlyReason, isOffline, normalise, useAction } from '../../lib/use-action';
-import { Attendance, EventDetail, Overlap, Summary, attentionOf, type ChInsp, type InspCtx } from './inspector';
+import { Attendance, EventDetail, NeedsAttention, Overlap, Summary, attentionLine, attentionOf, type ChInsp, type InspCtx } from './inspector';
 import { CancelEvent, DeleteEvent, EventEditor, SubscribeSheet, type ChTournamentSaved, type EditorSeed } from './editor';
 import { setUpLanding } from './editor-tournament';
 import { roundsOverlay } from './round-overlay';
@@ -39,6 +40,7 @@ import { RoundEditor } from './editor-round';
 import { roundMoveQuestion, roundMoveRefusal } from './round-label';
 import { CancelRoundDialog, useHeldCancel } from './cancel-round';
 import { BusySheet } from './extras';
+import { CopyWeekSheet } from './copy-week';
 import { CalendarPhone } from './CalendarPhone';
 import { CalendarLiveProvider } from './live-events';
 import type { LiveSnapshot } from '../../live/model';
@@ -55,6 +57,7 @@ import { useCalendarLive } from './live';
 import { chFocusQuietly } from '../../lib/focus-quietly';
 import { usePageKeys, type ChPageKey } from '../../shell/command/page-keys';
 import { plural, pluralWord } from '../../lib/plural';
+import { useChangedWash } from '../tournaments/use-changed-wash';
 
 /**
  * P006-B1: T or Today puts now (or the next event) about 30% down the canvas; the page itself opens at its top. A step
@@ -563,9 +566,10 @@ function ChangeAnnouncer({ events }: { events: ChCalEvent[] }) {
   );
 }
 
-const buildUrl = (view: ChCalView, date: string, today: string, event?: string) => {
+const buildUrl = (view: ChCalView, date: string, today: string, event?: string, home: ChCalView = 'week') => {
   const q = new URLSearchParams();
-  if (view !== 'week') q.set('view', view);
+  // CAL-2: the role's home view needs no `?view`; any other is written, so a player's Week survives a reload.
+  if (view !== home) q.set('view', view);
   if (date !== today) q.set('date', date);
   if (event) q.set('event', event);
   const s = q.toString();
@@ -605,6 +609,11 @@ function CalendarBody({
   const coach = data.role === 'coach';
   const [view, setView] = useState<ChCalView>(data.view);
   const [anchor, setAnchor] = useState(data.anchor);
+  // CAL-1: the phone's Needs attention sheet.
+  const [needs, setNeeds] = useState(false);
+  // CAL-11: the device's zone, read after mount; the masthead says how far the team's is from it, for the day on show.
+  const deviceTz = useDeviceZone();
+  const zoneGap = zoneGapWords(zoneGapMin(Date.parse(`${anchor}T17:00:00Z`), data.timezone, deviceTz));
   // The player filter comes back with the page; view and date already live in the URL (PAGE_PERFORMANCE.md rule 1).
   const [sel, setSel] = useChSessionState<string[]>('players', []);
   const [insp, setInsp] = useState<ChInsp>(() => {
@@ -616,8 +625,19 @@ function CalendarBody({
   const [editor, setEditor] = useState<EditorSeed | null>(() => {
     const setUpEvent = initialSetUp && coach && data.tournamentsEnabled && initialEvent ? data.events.find((x) => x.id === initialEvent && x.type === 'tournament' && !x.round) : undefined;
     if (setUpEvent) return { event: setUpEvent, track: true };
-    return initialNew && coach ? (initialWith ? { event: null, type: 'meeting', invite: [initialWith] } : { event: null, type: initialType }) : null;
+    // `?new=1&date=…`: the editor opens on the day being viewed, as the desktop's New on a day does; on the phone it opened on
+    // today (calendar audit F24). With no date the anchor is today.
+    const date = data.anchor;
+    return initialNew && coach ? (initialWith ? { event: null, type: 'meeting', invite: [initialWith], date } : { event: null, type: initialType, date }) : null;
   });
+  // `?event=<id>` for an event this viewer can't open says so, once, on arrival (calendar audit F25).
+  const notify = useToast();
+  const unavailableSaid = useRef(false);
+  useEffect(() => {
+    if (!data.eventUnavailable || unavailableSaid.current || frozen) return;
+    unavailableSaid.current = true;
+    notify({ title: 'This event isn’t available', body: 'It may have been removed, or it may not include you.' });
+  }, [data.eventUnavailable, frozen, notify]);
   useEffect(() => {
     if (!initialNew || frozen) return;
     const url = new URL(window.location.href);
@@ -630,6 +650,8 @@ function CalendarBody({
   const [deleting, setDeleting] = useState<ChCalEvent | null>(null);
   const [subs, setSubs] = useState(false);
   const [busyOpen, setBusyOpen] = useState(false);
+  // CAL-3: More › Copy a week.
+  const [copyOpen, setCopyOpen] = useState(false);
   const [jump, setJump] = useState(false);
   const jumpBtn = useRef<HTMLButtonElement | null>(null);
   const closeJump = useCallback((returnFocus: boolean) => {
@@ -758,7 +780,7 @@ function CalendarBody({
 
   const go = useCallback(
     (nextView: ChCalView, nextAnchor: string) => {
-      const url = buildUrl(nextView, nextAnchor, data.today);
+      const url = buildUrl(nextView, nextAnchor, data.today, undefined, homeView(data.role));
       chTrail(`calendar ${nextView} ${nextAnchor}`);
       if (nextAnchor >= data.range.from && nextAnchor <= data.range.to && (nextView !== 'month' || monthKey(nextAnchor) === monthKey(data.anchor) || (monthCells(nextAnchor)[0]!.date >= data.range.from && monthCells(nextAnchor).at(-1)!.date <= data.range.to))) {
         target.current = null;
@@ -770,7 +792,7 @@ function CalendarBody({
       target.current = nextAnchor;
       start(() => router.push(url, { scroll: false }));
     },
-    [data.today, data.range, data.anchor, router],
+    [data.today, data.range, data.anchor, data.role, router],
   );
 
   const step = useCallback(
@@ -792,6 +814,34 @@ function CalendarBody({
   }, [go, view, now.date]);
 
   const refresh = useCallback(() => start(() => router.refresh()), [router]);
+  // L6 (motion audit 2026-12-03): the day a save landed on is washed once it shows (the changed-wash, 520 ms, then it
+  // fades on the reveal beat): information, not motion, so it holds under Reduce Motion too and only the fade goes.
+  // MO-9 B (owner pick, motion options 2026-12-03): on the phone the wash falls on the saved event's own row, so it says
+  // which event changed; the edited event's id, or for a new one the ids that were not on that day before the save.
+  const [savedOn, setSavedOn] = useState<{ d: string; n: number; id: string | null; before: ReadonlySet<string> } | null>(null);
+  const washing = useChangedWash(savedOn ? `${savedOn.d}#${savedOn.n}` : null);
+  // The wash waits for the re-read (or the move to that range) to land, so it falls on the cell once the event is there.
+  const [washDue, setWashDue] = useState<{ d: string; id: string | null; before: ReadonlySet<string> } | null>(null);
+  const serverEvents = useRef(data.events);
+  serverEvents.current = data.events;
+  const markSaved = useCallback(
+    (d: string, id?: string | null) => setWashDue({ d, id: id ?? null, before: new Set(serverEvents.current.filter((e) => e.date === d).map((e) => e.id)) }),
+    [],
+  );
+  useEffect(() => {
+    if (!washDue || pending) return;
+    setSavedOn((s) => ({ ...washDue, n: (s?.n ?? 0) + 1 }));
+    setWashDue(null);
+  }, [washDue, pending]);
+  useEffect(() => {
+    if (!washing || !savedOn) return;
+    const ids = savedOn.id ? [savedOn.id] : data.events.filter((e) => e.date === savedOn.d && !savedOn.before.has(e.id)).map((e) => e.id);
+    const cells = washTargets(document, savedOn.d, ids);
+    for (const c of cells) c.setAttribute('data-ch-saved', '');
+    return () => {
+      for (const c of cells) c.removeAttribute('data-ch-saved');
+    };
+  }, [washing, savedOn, pending, data.events]);
   // Restore event (a cancelled event, coach): back to confirmed, as Fairway's event menu does (updateGolfEvent with
   // status 'confirmed', which clears the cancellation and notifies no one). Not destructive, so not asked first; the
   // re-read that follows a landed restore is part of the action, so the toast's Retry does it too.
@@ -909,7 +959,7 @@ function CalendarBody({
     const e = data.events.find((x) => x.id === id && (!date || x.date === date)) ?? data.events.find((x) => x.id === id);
     if (!e) {
       // P-14: a moved-away row can link to a day outside the loaded window; the address carries the event, and its own day opens.
-      if (date && !data.eventsError) window.location.assign(buildUrl(view, date, data.today, id));
+      if (date && !data.eventsError) window.location.assign(buildUrl(view, date, data.today, id, homeView(data.role)));
       return;
     }
     // A-25: an event opened from the keyboard (Enter or Space on its block, bar or agenda row) takes focus into its
@@ -936,6 +986,7 @@ function CalendarBody({
     data.busyError && 'your busy time',
     data.classesError && (coach ? 'class schedules' : 'your classes'),
     data.rsvpError && 'replies',
+    data.tripsError && 'trips',
   ].filter((part): part is string => !!part);
   const covered = failedParts.length > 1;
 
@@ -943,6 +994,7 @@ function CalendarBody({
     role: data.role,
     viewerPlayerId: data.viewerPlayerId,
     zoneLabel: data.zoneLabel,
+    timezone: data.timezone,
     now,
     loadedHour: data.nowHour,
     people,
@@ -1039,6 +1091,7 @@ function CalendarBody({
     // The board's Print week: the browser's print of what is on screen; the print rules (calendar.css, shell.css) drop the chrome.
     { label: `Print ${view}`, icon: Printer, onSelect: () => window.print() },
     ...(coach ? [{ label: 'Add busy time', icon: Lock, onSelect: () => setBusyOpen(true) }] : []),
+    ...(coach ? [{ label: 'Copy a week', icon: CopyPlus, onSelect: () => setCopyOpen(true) }] : []),
     ...(coach && overlaps.length ? [{ label: `Overlaps · ${overlaps.length}`, icon: TriangleAlert, onSelect: () => setInsp({ kind: 'overlap' as const, id: overlaps[0]!.id }) }] : []),
   ];
 
@@ -1072,6 +1125,9 @@ function CalendarBody({
           onRetry={refresh}
         />
       )}
+      {data.tripsError && !covered && (
+        <InlineNotice code="CH-6214" title="Trips didn’t load." body="Team events are complete, but a trip with no event of its own isn’t shown. Try again." onRetry={refresh} />
+      )}
 
     </>
   );
@@ -1086,6 +1142,7 @@ function CalendarBody({
           onSaved={(d) => {
             setEditor(null);
             setInsp(null);
+            markSaved(d, editor?.event?.id);
             if (d < data.range.from || d > data.range.to) go(view, d);
             else refresh();
           }}
@@ -1117,6 +1174,7 @@ function CalendarBody({
             setInsp(null);
             // Set up from calendar is on its way to Tournaments: no move here to race it.
             if (leaving.current) return;
+            markSaved(d, editor?.event?.id);
             if (d < data.range.from || d > data.range.to) go(view, d);
             else refresh();
           }}
@@ -1154,12 +1212,30 @@ function CalendarBody({
       )}
       <SubscribeSheet open={subs} onClose={() => setSubs(false)} role={data.role} />
       {coach && (
+        <CopyWeekSheet
+          open={copyOpen}
+          onClose={() => setCopyOpen(false)}
+          weekStart={weekDates(anchor)[0]!}
+          events={data.events}
+          people={people}
+          range={data.range}
+          onDone={(nextWeek) => {
+            // The copies are real once any lands: the page reads again on the week they made.
+            markSaved(nextWeek);
+            go(view === 'month' || view === 'agenda' ? 'week' : view, nextWeek);
+            // go() only moves within the days already read; the copies need a fresh read (outside them it navigates).
+            if (nextWeek >= data.range.from && addDays(nextWeek, 6) <= data.range.to) refresh();
+          }}
+        />
+      )}
+      {coach && (
         <BusySheet
           open={busyOpen}
           today={now.date}
           onClose={() => setBusyOpen(false)}
           onSaved={(d) => {
             setBusyOpen(false);
+            markSaved(d);
             if (d < data.range.from || d > data.range.to) go(view, d);
             else refresh();
           }}
@@ -1201,7 +1277,20 @@ function CalendarBody({
           onSubscribe={() => setSubs(true)}
           more={coach ? moreItems.filter((i) => i.icon !== Printer) : [hoursItem]}
           onMove={coach ? onGridMove : undefined}
+          onAttend={coach ? (e) => setInsp({ kind: 'attendance', id: e.id, date: e.date }) : undefined}
+          attention={attentionLine(ctx)}
+          onAttention={() => setNeeds(true)}
         />
+        {/* CAL-1: the week's Needs attention, as the desk's Summary lists it; a row closes this and opens its event. */}
+        <Modal open={needs && !insp} onClose={() => setNeeds(false)} title={attention.heading}>
+          <div className="ch-calm-sheet" data-kind="attention">
+            <SectionBoundary surface="calendar.attention" label="Needs attention" code="CH-6211">
+              <div className="ch-in">
+                <NeedsAttention ctx={{ ...ctx, go: (i) => (setNeeds(false), ctx.go(i)) }} limit={Infinity} />
+              </div>
+            </SectionBoundary>
+          </div>
+        </Modal>
         {/* The desktop's detail panel, as a sheet (board: event detail). */}
         <Modal
           open={!!insp}
@@ -1268,6 +1357,7 @@ function CalendarBody({
           </button>
           <div className="ch-cal-sub">
             {data.eventsError ? "Events didn’t load" : (count === 0 && view !== 'day' ? `Nothing scheduled this ${view === 'week' ? 'week' : 'month'}` : `${count} team ${pluralWord(count, 'event')}${view === 'week' ? ' this week' : view === 'day' ? '' : ' this month'}`)} · {data.zoneLabel}
+            {zoneGap && <span className="ch-zone-gap"> · {zoneGap}</span>}
           </div>
           <AnimatePresence>
             {jump && (
@@ -1348,7 +1438,7 @@ function CalendarBody({
               <Swap swapKey={view}>
                 <Swap swapKey={period.key} kind="slide" dir={period.dir}>
                   {(view === 'week' || view === 'day') && (
-                    <TimeGrid pack={view === 'day' || view === 'week'} dates={dates} events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={open} onDay={(d) => go('day', d)} legend={view === 'week' ? legend : undefined} onMove={coach ? onGridMove : undefined} onBarMove={coach ? (e, to) => onGridMove(e, to, 'bar') : undefined} daylight={daylight} coach={coach} viewerId={data.viewerPlayerId} />
+                    <TimeGrid pack={view === 'day' || view === 'week'} classesUnder={view === 'week'} dates={dates} events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={open} onDay={(d) => go('day', d)} legend={view === 'week' ? legend : undefined} onMove={coach ? onGridMove : undefined} onBarMove={coach ? (e, to) => onGridMove(e, to, 'bar') : undefined} daylight={daylight} coach={coach} viewerId={data.viewerPlayerId} onDraw={coach ? (d) => setEditor({ event: null, date: d.date, proposal: [d.start, d.end] }) : undefined} />
                   )}
                   {view === 'month' && (
                     <MonthView
@@ -1358,7 +1448,7 @@ function CalendarBody({
                       selDate={anchor}
                       onPick={(d) => {
                         setAnchor(d);
-                        window.history.replaceState(null, '', buildUrl('month', d, data.today));
+                        window.history.replaceState(null, '', buildUrl('month', d, data.today, undefined, homeView(data.role)));
                         const firstEv = events.filter((e) => e.date === d && e.type !== 'class').sort((a, b) => (a.start ?? -1) - (b.start ?? -1))[0];
                         if (firstEv) open(firstEv.id, d);
                         else if (monthKey(d) !== monthKey(anchor)) go('month', d);
@@ -1369,14 +1459,14 @@ function CalendarBody({
                   )}
                   {view === 'agenda' &&
                     (events.some((e) => e.date >= now.date) || events.length ? (
-                      <AgendaView events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={open} viewerId={data.viewerPlayerId} movedAway={data.movedAway} onOpenAt={open} />
+                      <AgendaView events={events} people={people} now={now} selId={selId} flagged={flagged} onSelect={open} viewerId={data.viewerPlayerId} movedAway={data.movedAway} onOpenAt={open} countReplies={coach && !data.rsvpError} />
                     ) : (
                       <div className="ch-cal-surface">
                         <EmptyState
                           code="CH-6301"
                           icon={CalendarDays}
                           title={sel.length ? 'Nothing on these players’ schedules in this range.' : 'Nothing on the calendar in this range.'}
-                          body={coach ? 'Events you publish show here, with any overlaps and replies.' : 'Events your coach invites you to will show up here.'}
+                          body={coach ? 'Events you publish show here, with any overlaps and who has accepted.' : 'Events your coach invites you to will show up here.'}
                         />
                       </div>
                     ))}
@@ -1436,4 +1526,20 @@ export function Calendar(props: CalendarProps & { onCourse?: LiveSnapshot; liveN
       </CalendarLiveProvider>
     </ChangeMarksProvider>
   );
+}
+
+/**
+ * L6 and MO-9 B: what the saved day's wash falls on. The desk washes the day's Month cell or Week/Day column (`.ch-cal`).
+ * The phone (`.ch-calm`) washes the saved event's own row in each list showing that day (Day, and the agenda under
+ * Month), so the wash says which event changed; a list without that row (a save that added nothing to it, a busy
+ * block, a re-read still on its way) washes the day's whole agenda instead.
+ */
+export function washTargets(root: ParentNode, date: string, ids: readonly string[]): HTMLElement[] {
+  const d = CSS.escape(date);
+  const out = [...root.querySelectorAll<HTMLElement>(`.ch-cal [data-date="${d}"]`)];
+  for (const list of root.querySelectorAll<HTMLElement>(`.ch-calm .ch-calm-agenda[data-date="${d}"]`)) {
+    const rows = ids.flatMap((id) => [...list.querySelectorAll<HTMLElement>(`:scope > li[data-ev-id="${CSS.escape(id)}"]`)]);
+    out.push(...(rows.length ? rows : [list]));
+  }
+  return out;
 }

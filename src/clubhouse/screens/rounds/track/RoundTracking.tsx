@@ -26,7 +26,7 @@ import { HoleMap, ShotLog, TrackStrip } from './parts';
 import { EditShotSheet, PenaltySheet, UnsavedSheet } from './sheets';
 import { ShotEntry, type ChHoleReviewView } from './ShotEntry';
 import { useChPuttPrompt, useChRecoveryPrompt, type ChPuttPromptView, type ChRecoveryPromptView } from './use-data-prompts';
-import { useWakeLock } from './use-wake-lock';
+import { useWakeLock } from '../../../lib/use-wake-lock';
 import { pluralWord } from '../../../lib/plural';
 import '../../../styles/rounds-track.css';
 

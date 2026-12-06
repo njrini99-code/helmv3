@@ -17,7 +17,8 @@ To look at every screen of every product: `node scripts/screens/list.mjs`
 lists them from the filesystem (GolfHelm, BaseballHelm, Lift Lab, admin, the
 public site, every Clubhouse fixture state), and `node scripts/screens/sweep.mjs`
 opens each in W phone and C desk, light and dark, into one filterable gallery
-with probe and axe findings (`--start-dev` for public pages and fixtures;
+with probe and axe findings (`--base <url>` of a server you started, or
+`--start-dev` in CI and with `HELM_LOCAL_BROWSER_SUITE=1`, for public pages and fixtures;
 `--session golf:coach=<state.json>` for signed-in ones on local or staging data;
 never production). In CI: dispatch `clubhouse-quality.yml` or
 `clubhouse-journeys.yml` with `screens: true`. Authority
@@ -125,6 +126,7 @@ log each one in the run's `writes.md`. List and file:line in
 | Measured speed (prod build, local DB, ~12 min, heavy) | `npm run clubhouse:perf` | Chromium |
 | Real-route shots, both roles | `npx playwright test e2e/clubhouse-route-shots.spec.ts` | WebKit |
 | Motion gate: what animates on every phone gate screen, Reduce Motion on and off, against D-64 | `CH_QUALITY=1 npx playwright test -c playwright.clubhouse.config.ts --project motion-phone` | WebKit (W) |
+| Browser suites on this laptop | The rows above that use `playwright.clubhouse*.config.ts` or `sweep --start-dev` do not start their own `next dev` locally (8-9 GB each): run them in CI (`gh workflow run clubhouse-quality.yml --ref <branch>`, `clubhouse-journeys.yml`), or against your own `npm run dev` with `CH_BASE=http://127.0.0.1:<port>`; `HELM_LOCAL_BROWSER_SUITE=1` overrides (`docs/operations/GATES.md`) | n/a |
 | Pixel regression on the gate screens (baselines from the nightly run on `main`) | `CH_QUALITY=1 CH_PIXELS=1 CH_VISUAL_BASELINES=<dir> npx playwright test -c playwright.clubhouse.config.ts --project pixels-phone --project pixels-desktop` | WebKit 390 + Chromium 1440 |
 | The live site, logged out: five public pages, GET only, telemetry held, nothing written | `node scripts/clubhouse/audit/prod-public.mjs` (nightly: `clubhouse-prod-public.yml`) | WebKit (W) |
 

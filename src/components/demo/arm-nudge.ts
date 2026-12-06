@@ -56,6 +56,11 @@ export interface NudgeArmingResult {
  * that same navigation). So the durable signal for every subsequent render
  * is the `golf_demo_tour` sessionStorage flag, seeded here the first time
  * `?demo=1` is observed.
+ *
+ * Neither signal says who is signed in: `?demo=1` is a link anyone can open.
+ * That gate is the mount's: ClubhouseFrame renders the nudge only for the
+ * shared demo coach's session (`shell.demo`), and ends the tour flag for any
+ * other account (endDemoTour in DemoPricingNudge.tsx).
  */
 export function resolveNudgeArming({
   locationSearch,

@@ -21,6 +21,8 @@ import { DateField } from '../../ui/DateField';
 import { Modal } from '../../ui/Modal';
 import { Segmented } from '../../ui/Segmented';
 import { RecFormSheet } from './RecSheet';
+import { Input, Textarea } from '../../ui/Input';
+import type { ChInputKind } from '../../ui/keyboard';
 
 /** The form that is open: a new prospect, or one being edited. `focus` is the field to start in (Add next to "No contact details yet"). `nonce` makes each opening a fresh form. */
 export interface RecFormState {
@@ -124,25 +126,25 @@ export function ProspectForm({
     <>
       <div className="ch-rec-form__grid">
         <div className="ch-rec-form__grp">
-          <Field uid={uid} name="first" label="First name" draft={draft} problems={problems} onChange={setDraft} autoComplete="off" />
-          <Field uid={uid} name="last" label="Last name" draft={draft} problems={problems} onChange={setDraft} autoComplete="off" />
+          <Field uid={uid} name="first" kind="name" label="First name" draft={draft} problems={problems} onChange={setDraft} autoComplete="off" />
+          <Field uid={uid} name="last" kind="name" label="Last name" draft={draft} problems={problems} onChange={setDraft} autoComplete="off" />
         </div>
         <div className="ch-rec-form__grp">
-          <Field uid={uid} name="email" label="Email" draft={draft} problems={problems} onChange={setDraft} type="email" inputMode="email" placeholder="name@example.com" autoComplete="off" />
-          <Field uid={uid} name="phone" label="Phone" draft={draft} problems={problems} onChange={setDraft} type="tel" inputMode="tel" placeholder="(555) 000-0000" autoComplete="off" />
+          <Field uid={uid} name="email" kind="email" label="Email" draft={draft} problems={problems} onChange={setDraft} placeholder="name@example.com" autoComplete="off" />
+          <Field uid={uid} name="phone" kind="tel" label="Phone" draft={draft} problems={problems} onChange={setDraft} placeholder="(555) 000-0000" autoComplete="off" />
         </div>
         <div className="ch-rec-form__grp">
-          <Field uid={uid} name="hometown" label="Hometown" draft={draft} problems={problems} onChange={setDraft} placeholder="City" autoComplete="off" />
+          <Field uid={uid} name="hometown" kind="text" label="Hometown" draft={draft} problems={problems} onChange={setDraft} placeholder="City" />
           <div className="ch-rec-form__pair">
-            <Field uid={uid} name="state" label="State" draft={draft} problems={problems} onChange={setDraft} autoComplete="off" clean={(v) => v.toUpperCase().slice(0, 2)} />
-            <Field uid={uid} name="classYear" label="Class of" draft={draft} problems={problems} onChange={setDraft} inputMode="numeric" placeholder="e.g. 2028" autoComplete="off" clean={(v) => v.replace(/\D/g, '').slice(0, 4)} />
+            <Field uid={uid} name="state" kind="text" label="State" draft={draft} problems={problems} onChange={setDraft} autoCapitalize="characters" clean={(v) => v.toUpperCase().slice(0, 2)} />
+            <Field uid={uid} name="classYear" kind="numeric" label="Class of" draft={draft} problems={problems} onChange={setDraft} placeholder="e.g. 2028" clean={(v) => v.replace(/\D/g, '').slice(0, 4)} />
           </div>
         </div>
       </div>
       {nextStep && (
         <div className="ch-rec-form__grp ch-rec-form__next">
-          <Field uid={uid} name="nextLabel" label="Next step" draft={draft} problems={problems} onChange={setDraft} placeholder="e.g. Official visit" autoComplete="off" list={`${uid}-next-list`} />
-          <Field uid={uid} name="nextDate" label="Due" draft={draft} problems={problems} onChange={setDraft} type="date" autoComplete="off" />
+          <Field uid={uid} name="nextLabel" kind="text" label="Next step" draft={draft} problems={problems} onChange={setDraft} placeholder="e.g. Official visit" list={`${uid}-next-list`} />
+          <Field uid={uid} name="nextDate" kind="text" label="Due" draft={draft} problems={problems} onChange={setDraft} type="date" />
           <datalist id={`${uid}-next-list`}>
             {NEXT_STEP_SUGGESTIONS.map((s) => (
               <option key={s} value={s} />
@@ -160,7 +162,8 @@ export function ProspectForm({
         <label htmlFor={`${uid}-notes`} className="ch-field__label">
           Notes
         </label>
-        <textarea
+        <Textarea
+          kind="notes"
           id={`${uid}-notes`}
           className="ch-textarea"
           rows={phone ? 4 : 3}
@@ -246,6 +249,7 @@ function Field({
   problems,
   onChange,
   clean,
+  kind,
   ...input
 }: {
   uid: string;
@@ -256,7 +260,9 @@ function Field({
   onChange: (d: ChDraft) => void;
   /** Keeps the value in shape as it is typed (the state in capitals, the year in digits). */
   clean?: (v: string) => string;
-} & Pick<InputHTMLAttributes<HTMLInputElement>, 'type' | 'inputMode' | 'placeholder' | 'autoComplete' | 'list'>) {
+  /** The keyboard the field opens (ui/keyboard.ts); a `type="date"` field opens the date picker instead. */
+  kind: ChInputKind;
+} & Pick<InputHTMLAttributes<HTMLInputElement>, 'type' | 'placeholder' | 'autoComplete' | 'autoCapitalize' | 'list'>) {
   const problem = problems.find((p) => p.field === name);
   return (
     <div className="ch-field ch-rec-f">
@@ -274,7 +280,10 @@ function Field({
           onChange={(d) => onChange({ ...draft, [name]: d })}
         />
       ) : (
-        <input
+        <Input
+          kind={kind}
+          // Return saves the prospect, from any field (CH-14913), so every field's key reads Done.
+          enterKeyHint="done"
           id={`${uid}-${name}`}
           className="ch-input"
           value={draft[name]}

@@ -11,6 +11,8 @@ export type NotificationType =
   | 'profile_view'
   // Golf notifications
   | 'practice_plan'
+  // P016: a published or changed tournament lineup (the caller's own words and link, like practice_plan).
+  | 'tournament_lineup'
   | 'team_announcement'
   | 'qualifier_created'
   | 'qualifier_updated'

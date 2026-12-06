@@ -30,36 +30,26 @@ describe('the data dictionary', () => {
   });
 
   it('gives the units the code shows: yards for tee shots, feet for putts and approach proximity, percent 0 to 100, strokes for strokes gained', () => {
-    expect(noteFor('golf_round_stats_cache', 'driving_distance_avg')!.unit).toBe('yards');
-    expect(noteFor('golf_player_stats_cache', 'driving_distance_average')!.unit).toBe('yards');
-    expect(noteFor('golf_player_stats_cache', 'approach_proximity_average')!.unit).toBe('feet');
-    expect(noteFor('golf_player_stats_cache', 'putt_make_pct_5_10ft')!.unit).toBe('percent');
-    expect(noteFor('golf_player_stats_cache', 'gir_percentage')!.means).toMatch(/0 to 100/);
+    expect(noteFor('golf_player_standing', 'level_pct')!.unit).toBe('percentile');
+    expect(noteFor('golf_rounds', 'total_gir')!.unit).toBe('count');
     for (const col of ['strokes_gained_total', 'strokes_gained_tee', 'strokes_gained_approach', 'strokes_gained_around_green', 'strokes_gained_putting']) {
       expect(noteFor('golf_rounds', col)!.unit).toBe('strokes');
       expect(noteFor('golf_rounds', col)!.sign).toMatch(/negative loses strokes/i);
     }
-    expect(noteFor('golf_player_stats_cache', 'approach_proximity_average')!.sign).toBe('Lower is better.');
     expect(noteFor('golf_rounds', 'score_to_par')!.sign).toMatch(/negative is under par/i);
   });
 
   it('says when a column is empty, so an in-progress or total-only round is not read as zero', () => {
     expect(noteFor('golf_rounds', 'total_putts')!.null_when).toMatch(/total-only/);
     expect(noteFor('golf_rounds', 'strokes_gained_total')!.null_when).toMatch(/not finished/);
-    expect(noteFor('golf_round_stats_cache', 'driving_distance_avg')!.null_when).toBeTruthy();
-    expect(noteFor('golf_round_stats_cache', 'updated_at')!.means).toMatch(/NOT the day the round was played/);
+    expect(noteFor('round_lines', 'three_putts')!.null_when).toMatch(/no putts recorded/);
   });
 
-  it('describes the stats cache as production runs it today, and calls the countable-round rule pending', () => {
-    for (const col of ['rounds_played', 'scoring_average', 'best_round', 'putts_per_round', 'three_putt_percentage']) {
-      expect(noteFor('golf_player_stats_cache', col)!.means, col).toMatch(/pending owner apply/);
-    }
-    expect(noteFor('golf_player_stats_cache', 'rounds_played')!.means).toMatch(/every one of them/);
-    expect(noteFor('golf_player_stats_cache', 'putts_per_round')!.means).toMatch(/every completed round/);
+  it('does not describe the stats caches: query_team_data cannot read them (audit C1, 2026-12-02)', () => {
+    expect(Object.keys(DATA_DICTIONARY)).not.toContain('golf_player_stats_cache');
+    expect(Object.keys(DATA_DICTIONARY)).not.toContain('golf_round_stats_cache');
     expect(noteFor('golf_player_standing', 'team_pct')!.null_when).toMatch(/fewer than three teammates/);
-    expect(DATA_QUIRKS.join(' ')).toMatch(/pending owner apply: do not describe it as live/);
-    // Nothing says the rule filters today.
-    expect(JSON.stringify(DATA_DICTIONARY.golf_player_stats_cache)).not.toMatch(/countable rounds? only|only countable/i);
+    expect(DATA_QUIRKS.join(' ')).not.toMatch(/stats_cache|stats caches/);
   });
 
   it('records the known quirks of the data', () => {
@@ -87,10 +77,9 @@ describe('the data dictionary', () => {
 
   it('puts the unit after each column in the compact description, and the guide with it', () => {
     expect(columnWithUnit('golf_rounds', 'total_score')).toBe('total_score[strokes]');
-    expect(columnWithUnit('golf_player_stats_cache', 'approach_proximity_average')).toBe('approach_proximity_average[feet]');
     // No shorthand a model could copy into an answer: a count is "count", never "n".
-    expect(columnWithUnit('golf_player_stats_cache', 'rounds_played')).toBe('rounds_played[count]');
-    expect(columnWithUnit('golf_player_stats_cache', 'driving_distance_average')).toBe('driving_distance_average[yards]');
+    expect(columnWithUnit('golf_rounds', 'holes_played')).toBe('holes_played[count]');
+    expect(columnWithUnit('golf_player_standing', 'level_pct')).toBe('level_pct[percentile]');
     expect(describeDictionary()).not.toMatch(/\bn is a count\b|\[n\]|\bpctile\b|\bft\b|\byd\b/);
     expect(columnWithUnit('golf_rounds', 'round_date')).toBe('round_date');
     expect(describeDictionary()).toMatch(/several rounds on one day/);

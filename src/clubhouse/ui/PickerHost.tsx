@@ -289,7 +289,13 @@ export function PickerField(p: PickerFieldProps) {
             value={shown}
             placeholder={p.placeholder}
             disabled={p.disabled}
+            // Typed as words and digits ("Dec 3", "3:30 pm"): the text keyboard with no capitals or corrections. Return
+            // keeps its own meaning here (onInputKey), so this stays a raw field rather than ui/Input's.
+            inputMode="text"
+            enterKeyHint="done"
             autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
             spellCheck={false}
             aria-label={p.id ? undefined : p.label}
             aria-haspopup="dialog"

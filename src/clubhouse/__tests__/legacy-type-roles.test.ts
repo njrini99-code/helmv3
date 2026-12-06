@@ -25,7 +25,8 @@ describe('type roles (MOTION-AND-VISUAL 4.3)', () => {
   it('the subhead is 15/20 on phone and desk, a step under the phone body (dsx-07)', () => {
     // The 15 step's reads sit on it, so secondary text keeps its 15 on a phone, where the body is 17/24.
     const subhead = /--ch-type-subhead: (\d{3}) calc\(15 \* var\(--ch-type-k\)\)\/calc\(20 \* var\(--ch-type-k\)\) var\(--ch-font-sans\);/g;
-    expect([...tokens.matchAll(subhead)].map((m) => m[1])).toEqual(['400', '450']);
+    // The size holds everywhere; the weights are the default, the 1x lift and iOS Bold Text in the app (NA-9, 600).
+    expect([...tokens.matchAll(subhead)].map((m) => m[1])).toEqual(['400', '450', '600']);
     const phone = tokens.match(/\/\* The nine roles on a phone[\s\S]*?\n\}\n/)?.[0] ?? '';
     expect(phone).toMatch(/--ch-type-body: 400 calc\(17 /);
     expect(phone).not.toMatch(/--ch-type-subhead:/);
@@ -35,12 +36,14 @@ describe('type roles (MOTION-AND-VISUAL 4.3)', () => {
   it('the detail is 14/20 on phone and desk, so the old 14 step keeps its 14 on a phone (owner, 28 Nov 2026)', () => {
     // The callout is 15/20 on a phone; the rules that read the 14 step before dsx-07 read the detail instead.
     const detail = /--ch-type-detail: (\d{3}) calc\(14 \* var\(--ch-type-k\)\)\/calc\(20 \* var\(--ch-type-k\)\) var\(--ch-font-sans\);/g;
-    expect([...tokens.matchAll(detail)].map((m) => m[1])).toEqual(['500', '560']);
+    // The default, the 1x lift and iOS Bold Text in the app (NA-9, 600).
+    expect([...tokens.matchAll(detail)].map((m) => m[1])).toEqual(['500', '560', '600']);
     const phone = tokens.match(/\/\* The nine roles on a phone[\s\S]*?\n\}\n/)?.[0] ?? '';
     expect(phone).not.toMatch(/--ch-type-detail:/);
     expect(phone).toMatch(/--ch-type-callout: 500 calc\(15 /);
     const reads = hits(/var\(--ch-type-detail\)/, css);
-    expect(reads.length).toBe(302);
+    // 2026-12-03 (CoachHelm audit): the note chip's line and Undo, and the chat rename field, read the detail role.
+    expect(reads.length).toBe(304);
   });
   it('no older named role is defined or read anywhere in Clubhouse', () => {
     expect(hits(OLD, walk(ROOT, /\.(tsx?|css)$/))).toEqual([]);
@@ -69,7 +72,7 @@ const STEP_READS: Record<string, number> = {
   'styles/messages-overlays.css': 9,
   'styles/messages.css': 113,
   'styles/onboard.css': 37,
-  'styles/practice.css': 125,
+  'styles/practice.css': 119,
   'styles/qualifiers.css': 66,
   'styles/roster.css': 90,
   'styles/rounds-setup.css': 53,

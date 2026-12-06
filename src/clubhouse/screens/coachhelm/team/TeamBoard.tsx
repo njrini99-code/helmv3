@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { boardRoundsWords, courseReads, stationOrder, readsDrawn, STATIONS, type ChReadWorth, type ChStation, type ChTeamBoardData, type ChTeamPlayer } from '../../../data/coachhelm-team-shape';
 import { formatSigned } from '../../../lib/format';
+import { useChangedValue } from '../../../lib/changed-value';
 import { useChPhone } from '../../../lib/use-phone';
 import { PhoneTop } from '../../../shell/phone-chrome';
 import { Button } from '../../../ui/Button';
@@ -87,6 +88,9 @@ function Hero({
     setPicks((n) => n + 1);
     setStation(s);
   };
+  // HoleMotion's flight (decision 4, motion audit 2026-12-03): only a real new event plays it, the stations' figures moving while
+  // the board is open (new rounds in on a refresh), never the arrival or a revisit, which show the hole at rest.
+  const { seq: holeEvent } = useChangedValue(STATIONS.map((s) => `${data.stations[s].team ?? '-'}/${data.stations[s].n}`).join('|'));
   // The hole's figures are Team stats' own team figure (`teamStrokesGained`) over each player's last ten counted rounds (`lastTenRounds`:
   // the window Home, the roster and Stats' default read), so the hero is Team stats' "Team SG per round" on Last 10, to the decimal. The
   // line under the figure says that window; it is not "this season", and the head's round count is not the rounds behind the figure.
@@ -146,7 +150,7 @@ function Hero({
       )}
       {!phone && roundNote}
       <div className={'hole' + (station === 'course' ? ' offh' : '')}>
-        <TeamHole stations={data.stations} players={list} station={station} onStation={pick} orientation={phone ? 'v' : 'h'} arrive picks={picks} />
+        <TeamHole stations={data.stations} players={list} station={station} onStation={pick} orientation={phone ? 'v' : 'h'} event={holeEvent} picks={picks} />
       </div>
       {phone && chips}
       <div className="hfoot">

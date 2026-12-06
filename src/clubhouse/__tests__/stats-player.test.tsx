@@ -21,7 +21,7 @@ const createFocusArea = vi.hoisted(() => vi.fn());
 const answer = vi.hoisted(() => ({ accept: vi.fn(), decline: vi.fn() }));
 vi.mock('@/app/golf/actions/development', () => ({ createFocusArea, acceptFocusArea: answer.accept, declineFocusArea: answer.decline }));
 vi.mock('@/lib/auth/session', () => ({ getGolfSessionProfile: vi.fn() }));
-vi.mock('../routes/team', () => ({ resolveClubhouseTeam: vi.fn() }));
+vi.mock('../routes/team', () => ({ resolveClubhouseTeam: vi.fn(), resolveOwnStatsTeam: vi.fn(async () => null) }));
 vi.mock('../data/stats-team', () => ({ loadTeamStats: vi.fn() }));
 vi.mock('../data/stats-player', () => ({ loadPlayerProfile: vi.fn() }));
 // The loader tests below run the real loader (vi.importActual) on a fake Supabase and a fake shot-level read.
@@ -129,7 +129,8 @@ describe('Stats player · saves', () => {
     await user.type(screen.getByRole('textbox', { name: 'What to work on' }), 'Lag putting');
     await user.click(screen.getByRole('button', { name: 'Propose focus area' }));
     await expectCode('CH-5401', /Adding…/);
-    expect((code('CH-5401')!.closest('button') as HTMLButtonElement).disabled).toBe(true);
+    // A busy key stays focusable: aria-disabled, not the disabled attribute (component behaviour audit 2026-12-03, B1).
+    expect((code('CH-5401')!.closest('button') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
   });
 });
 
@@ -919,6 +920,29 @@ describe('Stats player · the page', () => {
     expect(code('CH-4401')!.getAttribute('aria-busy')).toBe('true');
     expect(at('player', 'window=last10')).toEqual([true, false]);
     expect(code('CH-5403')!.getAttribute('aria-busy')).toBe('true');
+    search.current = new URLSearchParams();
+  });
+
+  it('CH-5403 CH-4401 on a desk the route waits in the bento the page lands on, never the retired profile or board', () => {
+    const at = (role: 'coach' | 'player', query: string) => {
+      cleanup();
+      search.current = new URLSearchParams(query);
+      render(
+        <ClubhouseMarker role={role}>
+          <StatsLoading />
+        </ClubhouseMarker>,
+      );
+    };
+    at('player', '');
+    expect(code('CH-5403')!.querySelector('.ch-shs--desk .ch-shs-desk__sum')).not.toBeNull();
+    expect(document.querySelector('.ch-pf-hero, .ch-pf-tabs, .ch-zns')).toBeNull();
+    at('coach', 'player=p1');
+    expect(code('CH-5403')!.querySelector('.ch-shs-dhead > .ch-st-back')).not.toBeNull();
+    at('coach', 'window=season');
+    expect(code('CH-4401')!.querySelector('.ch-shs--desk-team .ch-shs-desk__sum')).not.toBeNull();
+    expect(document.querySelector('.ch-sgt, .ch-tp')).toBeNull();
+    // The address names the window, so the switch waits on it.
+    expect(within(document.querySelector('.ch-shs-dctl') as HTMLElement).getByRole('radio', { name: 'Season' }).getAttribute('aria-checked')).toBe('true');
     search.current = new URLSearchParams();
   });
 

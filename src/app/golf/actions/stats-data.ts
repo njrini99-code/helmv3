@@ -921,8 +921,14 @@ async function queryDetailedStatsWithClient(
   // the viewer via verifyPlayerAccess before this query. false on the retry call
   // itself prevents recursion.
   allowAdminRetry: boolean = true,
+  // P2-5 (stats audit 2026-12-02): the teams whose rounds a coach may read, from `detailedStatsScope`, plus the player's rounds
+  // with no team (owner decision 2 Dec, S2). Null: the player's own
+  // rounds, every one (the viewer is the player, or a trusted server caller). On the admin client this filter is the only
+  // thing that keeps a coach to their own teams' rounds, so the retry below passes it on unchanged.
+  teamScope: readonly string[] | null = null,
 ): Promise<GolfStats> {
   const conditions = getFilterConditions(filter);
+  if (teamScope && teamScope.length === 0) return calculateStatsFromShots([], [], []);
   const requestedRoundIds = explicitRoundIds(roundId);
   if (requestedRoundIds?.length === 0) return calculateStatsFromShots([], [], []);
 
@@ -970,6 +976,8 @@ async function queryDetailedStatsWithClient(
     query = applyRoundTypeFilter(query, conditions.roundType);
     if (conditions.courseName) query = query.eq('course_name', conditions.courseName);
     if (requestedRoundIds) query = query.in('id', requestedRoundIds);
+    // Owner decision 2026-12-02 (S2): a coach also reads the rounds the player logged with no team; a round on another team stays out.
+    if (teamScope) query = query.or(`team_id.in.(${teamScope.join(',')}),team_id.is.null`);
     return query
       .order('round_date', { ascending: false })
       .order('id', { ascending: true })
@@ -1160,6 +1168,7 @@ async function queryDetailedStatsWithClient(
             roundId,
             filter,
             false,
+            teamScope,
           );
           // Keep out of Sentry (handled, recovered) but record for perf tracking.
           await logServerError(`[Stats] Recovered full stats via admin client after statement_timeout: ${described}`, { action: 'stats_data.queryDetailedStatsWithClient', skipSentry: true }, 'warning');
@@ -1187,6 +1196,39 @@ async function queryDetailedStatsWithClient(
   }
 }
 
+type DetailedStatsScope = { status: 'self' } | { status: 'coach'; teamIds: string[] } | { status: 'denied' } | { status: 'failed' };
+
+/**
+ * Who may read `getDetailedStats` for a player, and on which rounds (stats audit 2026-12-02, P2-5). The shot read runs on the
+ * service-role client (see `getDetailedStatsImpl`), so this check is the whole of its scope:
+ *   self   the session's own player: every round of theirs;
+ *   coach  the canonical check granted a coach (`verify_coach_owns_player`: a coach staffing a team the player is a member of;
+ *          active only until held migration 20261202120200 adds inactive members): only the rounds whose team_id is a team the coach
+ *          staffs (`golf_current_coach_team_ids()`), the same rounds round RLS shows them (`golf_readable_round_ids`). Before this the
+ *          action read every round of the player's, any team's.
+ * The identity is the session's (`userId` from `requireAuth`), never the caller's. Not exported: this file is `'use server'`.
+ */
+async function detailedStatsScope(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  playerId: string,
+): Promise<DetailedStatsScope> {
+  const shared = getStatsActionContext();
+  const access =
+    shared && shared.supabase === supabase && shared.requestedPlayerId === playerId
+      ? shared.authorization
+      : await verifyCanonicalPlayerAccess(playerId, userId, supabase);
+  if (!access.allowed) return { status: 'denied' };
+  if (access.reason !== 'coach') return { status: 'self' };
+  const teams = await supabase.rpc('golf_current_coach_team_ids');
+  if (teams.error) {
+    await logServerError(`[Stats] detailedStatsScope coach teams read failed: ${describeError(teams.error)}`, { action: 'stats_data.detailedStatsScope' });
+    return { status: 'failed' };
+  }
+  const teamIds = [...new Set((Array.isArray(teams.data) ? (teams.data as unknown[]) : []).filter((t): t is string => typeof t === 'string' && t.length > 0))];
+  return teamIds.length ? { status: 'coach', teamIds } : { status: 'denied' };
+}
+
 /**
  * Get detailed shot-level stats for comprehensive analysis
  * This is the expensive query - only call when user clicks a detailed tab
@@ -1199,7 +1241,10 @@ async function getDetailedStatsImpl(
   try {
     const { supabase, user } = await requireAuth(playerId);
 
-    if (!(await verifyPlayerAccess(supabase, user.id, playerId))) {
+    // P2-5 (stats audit 2026-12-02): who may read, and which rounds. The player reads all their own rounds; a coach the canonical
+    // check grants reads the rounds on the teams they staff and the player's no-team rounds, never another team's.
+    const scope = await detailedStatsScope(supabase, user.id, playerId);
+    if (scope.status !== 'self' && scope.status !== 'coach') {
       return calculateStatsFromShots([], [], []);
     }
 
@@ -1214,7 +1259,7 @@ async function getDetailedStatsImpl(
     // statement_timeout — full stats in ~100ms. Same trust model as
     // getDetailedStatsAsAdmin. The in-function admin-retry remains as a safety net.
     const trusted = createAdminClient() as unknown as Awaited<ReturnType<typeof createClient>>;
-    return queryDetailedStatsWithClient(trusted, playerId, roundId, filter);
+    return queryDetailedStatsWithClient(trusted, playerId, roundId, filter, true, scope.status === 'coach' ? scope.teamIds : null);
   } catch (outerError) {
     await logServerError(
       `[Stats] getDetailedStats failed: ${describeError(outerError)}`,
@@ -1325,12 +1370,14 @@ async function getSprayChartDataImpl(
       filterApplied: Boolean(filter),
     },
   });
+  // A read that failed answers the same empty groups, flagged, so a caller can say it didn't load instead of "none logged".
+  const failedResponse = (): SprayChartResponse => ({ ...emptyResponse(), failed: true });
 
   try {
     const { supabase, user } = await requireAuth(playerId);
 
     if (!(await verifyPlayerAccess(supabase, user.id, playerId))) {
-      return emptyResponse();
+      return failedResponse();
     }
 
     const conditions = getFilterConditions(filter);
@@ -1363,7 +1410,7 @@ async function getSprayChartDataImpl(
         `[Stats] Spray rounds query error: ${describeError(roundsError)}`,
         statsErrorContext('stats_data.getSprayChartData', roundsError),
       );
-      return emptyResponse();
+      return failedResponse();
     }
 
     const fetchedRoundRows = applyPresetLimit(fetchedRounds || [], filter);
@@ -1546,12 +1593,12 @@ async function getSprayChartDataImpl(
     // plain PostgREST-shaped objects (not Error instances), so a bare
     // `String(error)` collapsed to the useless "[object Object]" in
     // telemetry — describeError() renders `code=... msg=... details=...`
-    // instead. Degrades the same way either way: empty response, no throw.
+    // instead. Degrades the same way either way: empty groups flagged `failed`, no throw.
     await logServerError(
       `[Stats] getSprayChartData failed: ${describeError(error)}`,
       statsErrorContext('stats_data.getSprayChartData', error),
     );
-    return emptyResponse();
+    return failedResponse();
   }
 }
 

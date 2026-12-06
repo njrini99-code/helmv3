@@ -1,9 +1,10 @@
 import { sunTimes, type LatLng } from '../../lib/sun';
+import { plural } from '../../lib/plural';
 import { zoneFormat } from '../../lib/zone-format';
 import { zonedWallTime } from '../../lib/dates';
 import type { ChNow } from './views';
 import type { ChClock } from '../../lib/clock-cookie';
-import { clockFromHour } from '../../lib/clock-format';
+import { clockFromHour, clockHourLabel } from '../../lib/clock-format';
 import type { ChAvailability } from '../../data/availability';
 import type { ChCalChange } from './change-view';
 
@@ -139,6 +140,8 @@ export interface ChCalOverlap {
 export const CAL_START = 6;
 export const CAL_END = 21;
 export const CAL_HH = 52;
+/** P1-13: how far a team event steps in over a player's class in the desk week, so the class's edge shows beside it. */
+export const CAL_PEEK = 8;
 
 /** A day's light on the grid (P006-A1), as decimal hours on the team's clock; null where the sun doesn't rise or set. */
 export interface ChDaylight {
@@ -311,7 +314,8 @@ export function monthCells(date: string): Array<{ date: string; out: boolean }> 
  * meridiem to leave out. Every caller in a component passes `useChClock()`; the default is the app's 12-hour voice.
  */
 export function fmtHour(h: number, meridiem = true, clock: ChClock = '12'): string {
-  return clockFromHour(h, clock, meridiem);
+  // An end at midnight (24) always says its half, "12:00 AM": a bare "12:00" reads as noon (Calendar tab scout, 2026-12-03).
+  return clockFromHour(h, clock, meridiem || h >= 24);
 }
 
 export function rangeLabel(e: Pick<ChCalEvent, 'allDay' | 'start' | 'end'> & { date?: string; span?: ChCalEvent['span'] }, clock: ChClock = '12'): string {
@@ -323,7 +327,8 @@ export function rangeLabel(e: Pick<ChCalEvent, 'allDay' | 'start' | 'end'> & { d
     return 'All day';
   }
   if (e.allDay || e.start == null || e.end == null) return 'All day';
-  const sameHalf = e.start < 12 === e.end < 12;
+  // An end at midnight (24) is the next day's 12 AM, so it never shares a half with the start: both are said.
+  const sameHalf = e.end < 24 && e.start < 12 === e.end < 12;
   return `${fmtHour(e.start, !sameHalf, clock)} – ${fmtHour(e.end, true, clock)}`;
 }
 
@@ -332,6 +337,139 @@ export function startLabel(e: Pick<ChCalEvent, 'allDay' | 'start' | 'end' | 'dat
   if (e.allDay || e.start == null) return 'All day';
   if (e.span?.start != null && e.date !== e.span.from) return rangeLabel(e, clock);
   return fmtHour(e.start, meridiem, clock);
+}
+
+/**
+ * A list row's second time, under `startLabel`: the end, or null for an all-day row and for a later day of a timed run
+ * over several days, whose `startLabel` already says the whole of it ("Until 2:00 AM", "All day"). The first day of a run
+ * ends at midnight, "12:00 AM", or "12 AM" among the phone's bare times (Calendar tab scout, 2026-12-03: it read "12:00 PM"
+ * or "12:00", and a later day repeated its end).
+ */
+export function endLabel(e: Pick<ChCalEvent, 'allDay' | 'start' | 'end' | 'date' | 'span'>, meridiem = true, clock: ChClock = '12'): string | null {
+  if (e.allDay || e.end == null) return null;
+  if (e.span?.start != null && e.date !== e.span.from) return null;
+  // The phone's bare times: midnight still says its half, kept short for the row's time column ("12 AM").
+  if (!meridiem && e.end >= 24) return clockHourLabel(e.end, clock);
+  return fmtHour(e.end, meridiem, clock);
+}
+
+/**
+ * CAL-10: a row's time column, two lines that each fit it without wrapping. The start (bare on the phone's Day row, where
+ * the end line says the half) over the end with its half ("6:30" over "7:30 AM"). A timed run over several days names its
+ * part: the first day's end is where the run ends ("10:00" over "→ 2:00 AM", `through`), the last day reads "Until" over
+ * "2:00 AM", and a middle day "All day" on one line. All-day events read "All day". In the team's zone and the device's clock.
+ */
+export function rowTimes(
+  e: Pick<ChCalEvent, 'allDay' | 'start' | 'end' | 'date' | 'span'>,
+  meridiem = true,
+  clock: ChClock = '12',
+): { top: string; end: string | null; through: boolean } {
+  if (e.allDay || e.start == null) return { top: 'All day', end: null, through: false };
+  const s = e.span;
+  if (s?.start != null && s.end != null) {
+    if (e.date === s.from) return { top: fmtHour(e.start, meridiem, clock), end: fmtHour(s.end, true, clock), through: true };
+    if (e.date === s.to) return { top: 'Until', end: fmtHour(s.end, true, clock), through: false };
+    return { top: 'All day', end: null, through: false };
+  }
+  return { top: fmtHour(e.start, meridiem, clock), end: e.end == null ? null : fmtHour(e.end, true, clock), through: false };
+}
+
+/** Minutes `timeZone` is ahead of UTC at the instant `at` (DST included). */
+export function zoneOffsetMin(at: number, timeZone: string): number {
+  const w = zonedWallTime(at, timeZone);
+  return Math.round((Date.parse(`${w.date}T00:00:00Z`) + w.hour * 3_600_000 - at) / 60_000);
+}
+
+/**
+ * CAL-11: minutes the team's zone is ahead of the device's at `at` (negative: behind), worked out at that instant so a DST
+ * change on either side is right. 0 when the zones agree, or the device's is unknown.
+ */
+export function zoneGapMin(at: number, teamTz: string, deviceTz: string | null): number {
+  if (!deviceTz || deviceTz === teamTz || !Number.isFinite(at)) return 0;
+  try {
+    return zoneOffsetMin(at, teamTz) - zoneOffsetMin(at, deviceTz);
+  } catch {
+    return 0;
+  }
+}
+
+/** "2 hours ahead of you", "1 hour behind you", "5 hours 30 minutes ahead of you"; null when there is no gap. */
+export function zoneGapWords(min: number): string | null {
+  if (!min) return null;
+  const a = Math.abs(min);
+  const h = Math.floor(a / 60);
+  const m = a % 60;
+  const amount = [h ? plural(h, 'hour') : null, m ? plural(m, 'minute') : null].filter(Boolean).join(' ');
+  return `${amount} ${min > 0 ? 'ahead of' : 'behind'} you`;
+}
+
+/**
+ * CAL-11: a timed event's start on the device's clock, "6:10 AM your time" (with the day, "11:10 PM Wed your time", when
+ * it falls on another), or null when the zones agree, it is all day, or it is a later day of a run. The event itself stays
+ * in the team's zone (60104); this only adds the local reading.
+ */
+export function yourTimeLine(
+  e: Pick<ChCalEvent, 'allDay' | 'start' | 'startIso' | 'date' | 'span'>,
+  teamTz: string,
+  deviceTz: string | null,
+  clock: ChClock = '12',
+): string | null {
+  if (e.allDay || e.start == null || !deviceTz) return null;
+  if (e.span?.start != null && e.date !== e.span.from) return null;
+  const at = Date.parse(e.startIso);
+  if (!zoneGapMin(at, teamTz, deviceTz)) return null;
+  const w = zonedWallTime(at, deviceTz);
+  const time = clockFromHour(w.hour, clock, true);
+  return w.date === e.date ? `${time} your time` : `${time} ${dowOf(w.date)} your time`;
+}
+
+/**
+ * CAL-5: the event that leads a coach's phone on the day, with Take attendance one tap away: a team event with invitees
+ * (never cancelled, a class, busy time or a trip) that is on now, starts within 30 minutes, or ended within 2 hours and
+ * isn't settled (every invitee's mark saved, as far as the Attendance panel has read). On now wins, then the next to
+ * start, then the latest to end. Timed events of today only.
+ */
+export function onDeck(
+  events: ReadonlyArray<Pick<ChCalEvent, 'id' | 'date' | 'type' | 'cancelled' | 'allDay' | 'start' | 'end' | 'people' | 'trip' | 'span'>>,
+  now: { date: string; hour: number },
+  settled: (e: { id: string; date: string }) => boolean = () => false,
+): { id: string; date: string; phase: 'now' | 'next' | 'ended' } | null {
+  const team = events.filter(
+    (e) => e.date === now.date && !e.cancelled && !e.allDay && e.start != null && e.end != null && e.type !== 'class' && e.type !== 'busy' && !e.trip && !e.span && e.people.length > 0,
+  );
+  const live = team.find((e) => e.start! <= now.hour && e.end! > now.hour);
+  if (live) return { id: live.id, date: live.date, phase: 'now' };
+  const next = team.filter((e) => e.start! > now.hour && e.start! - now.hour <= 0.5).sort((a, b) => a.start! - b.start!)[0];
+  if (next) return { id: next.id, date: next.date, phase: 'next' };
+  const ended = team.filter((e) => e.end! <= now.hour && now.hour - e.end! <= 2 && !settled(e)).sort((a, b) => b.end! - a.end!)[0];
+  return ended ? { id: ended.id, date: ended.date, phase: 'ended' } : null;
+}
+
+/**
+ * CAL-9: an event that sits in the phone Day's all-day band, above the times: an all-day event, or a middle day of a
+ * timed run (a whole day of it). A run's first day ("From 10:00 PM") and last ("Until 2:00 AM") keep their times.
+ */
+export function inBand(e: Pick<ChCalEvent, 'allDay' | 'date' | 'span'>): boolean {
+  if (e.allDay) return true;
+  return e.span?.start != null && e.date !== e.span.from && e.date !== e.span.to;
+}
+
+/** CAL-9: which day of a run over several team days this entry is, "Day 2 of 3"; null for one day. */
+export function runDay(e: Pick<ChCalEvent, 'date' | 'span'>): { n: number; of: number } | null {
+  const s = e.span;
+  if (!s || s.from === s.to) return null;
+  const days = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
+  return { n: days(s.from, e.date) + 1, of: days(s.from, s.to) + 1 };
+}
+
+/**
+ * CAL-2 (owner pick 2026-12-03, amends D-22): the view the Calendar opens on when the address names none. A player
+ * lands on the List from today (Up next, with Needs your reply first); a coach keeps the week, which the phone draws as
+ * Day. Only the default: any `?view`, `?date` or `?event` decides as before (60102), and the page writes `?view` for any
+ * other view so a reload keeps it.
+ */
+export function homeView(role: 'coach' | 'player'): ChCalView {
+  return role === 'player' ? 'agenda' : 'week';
 }
 
 export function dayLabel(date: string, today: string): string {
@@ -456,13 +594,65 @@ export function layoutLanes<E extends { start: number | null; end: number | null
   return out;
 }
 
+type ChSpan = { start: number | null; end: number | null };
+const spans = (a: ChSpan, b: ChSpan) => a.start! < b.end! && a.end! > b.start!;
+
+/**
+ * P1-13 (prod audit CA-029, 15 Nov 2026): players' classes are the roster's timetable, not the team's events. A full
+ * roster's classes took lanes beside every team event, so a 30-minute individual meeting next to two class blocks had a
+ * third of the week's column and read "Ind…", a qualifier "Qualifyin…".
+ */
+export const liesUnder = (x: ChCalEvent | ChClassGroup): boolean => isClassGroup(x) || x.type === 'class';
+
+/**
+ * A desk-week day in two layers (P1-13): its classes (`back`) lie under the team's events (`front`), each layer in
+ * lanes of its own. The team's events still sit side by side when they overlap one another (A26), and busy time keeps
+ * its lane among them; a class no longer takes one. `peek` marks a front block that lies over a class.
+ */
+export function layerDay(items: Array<ChCalEvent | ChClassGroup>): {
+  back: Array<ChLaid<ChCalEvent | ChClassGroup>>;
+  front: Array<ChLaid<ChCalEvent> & { peek: boolean }>;
+} {
+  const back = layoutLanes(items.filter(liesUnder));
+  const front = layoutLanes(items.filter((x): x is ChCalEvent => !liesUnder(x))).map((l) => ({ ...l, peek: back.some((b) => spans(b.e, l.e)) }));
+  return { back, front };
+}
+
+/**
+ * Where a block under others comes out from under them: the end of the run of blocks that covers its start, when at
+ * least a row (22px drawn) of it shows from there; undefined when its start shows, or no row of it does.
+ */
+export function surfaceFrom(g: ChSpan, over: ReadonlyArray<ChSpan>, hh = CAL_HH): number | undefined {
+  const on = over.filter((x) => x !== g && spans(x, g));
+  const covering = (t: number) => on.find((x) => x.start! <= t && x.end! > t);
+  let t = g.start!;
+  for (let cover = covering(t); cover; cover = covering(t)) t = cover.end!;
+  return t > g.start! && (g.end! - t) * hh - 2 >= 22 ? t : undefined;
+}
+
+/**
+ * The hour the first block over a class starts lying over its words, which begin at `at` (its start, or where it comes
+ * out from under, surfaceFrom): its words keep to the rows above that hour.
+ */
+export function coverFrom(g: ChSpan, over: ReadonlyArray<ChSpan>, at = g.start!): number | undefined {
+  const lying = over.filter((x) => x.start! < g.end! && x.end! > at);
+  return lying.length ? Math.max(at, Math.min(...lying.map((x) => x.start!))) : undefined;
+}
+
 /**
  * Where a block sits across its day's column, as CSS. Overlapping events cascade (each later lane steps right and lies
  * over the earlier ones, to the column's right edge). In a column under 120px (the desktop week at 1440px is 100) the
  * step is halved, so the block on top keeps about 70px for its words instead of 47: the clamp is the switch, nothing
- * under 120px and the rest of the step from there up. `packed`: the lanes sit side by side instead.
+ * under 120px and the rest of the step from there up. `packed`: the lanes sit side by side instead. `peek` (packed
+ * only): the block lies over a player's class in the desk week and steps in by CAL_PEEK, so the class shows down its left.
  */
-export function laneBox(lane: number, lanes: number, packed = false): { left: string; width: string } {
+export function laneBox(lane: number, lanes: number, packed = false, peek = false): { left: string; width: string } {
+  if (packed && peek) {
+    // P1-13: the team's events share what is left of the column after the class's edge, side by side as A26 has them.
+    const x = CAL_PEEK + 3;
+    if (lanes < 2) return { left: `calc(0% + ${x}px)`, width: `calc(100% - ${x + 3}px)` };
+    return { left: `calc((100% - ${CAL_PEEK}px) * ${lane / lanes} + ${x}px)`, width: `calc((100% - ${CAL_PEEK}px) / ${lanes} - 4px)` };
+  }
   // R-5 (owner, 18 Nov 2026): a one-day column (the Day view) gives each overlapping event its own lane side by side, so
   // neither title is hidden under the other ("Confirn"). A26 (owner, 19 Nov 2026): the desk week packs too. The cascade
   // below is for a grid drawn without `pack`.
@@ -476,6 +666,20 @@ export function laneBox(lane: number, lanes: number, packed = false): { left: st
   const pair = lanes === 2 ? ' + clamp(0px, (100% - 140px) * 999, 4%)' : '';
   const x = `${step / 2}% + clamp(0px, (100% - 120px) * 999, ${step / 2}%)${pair}`;
   return { left: `calc(${x} + 3px)`, width: `calc(100% - (${x}) - 6px)` };
+}
+
+/**
+ * CAL-6: how many invited players haven't answered an event a coach is collecting replies for, while the server would
+ * still take one (not cancelled, not started, not past its deadline: `replyLock`). 0 when none are out or it asks for no
+ * replies. Over `e.people`, which already leaves out players who have left. The caller shows nothing when the replies
+ * read failed (CH-6205: unknown, not zero).
+ */
+export function repliesOut(
+  e: Pick<ChCalEvent, 'people' | 'rsvp' | 'rsvpRequired' | 'cancelled' | 'startIso' | 'allDay' | 'date' | 'start' | 'span' | 'rsvpDeadline' | 'type'>,
+  now: { date: string; hour: number; ms?: number },
+): number {
+  if (!e.rsvpRequired || e.cancelled || e.type === 'class' || e.type === 'busy' || replyLock(e, now)) return 0;
+  return rsvpCounts(e).pending;
 }
 
 export function rsvpCounts(e: Pick<ChCalEvent, 'people' | 'rsvp'>): Record<ChRsvp, number> {
@@ -498,12 +702,39 @@ export function busyFor(events: ChCalEvent[], playerId: string, date: string, ig
 
 export const overlaps = (a: [number, number], b: [number, number]) => a[0] < b[1] && a[1] > b[0];
 
-/** Every player whose schedule collides with a timed team event (class or another invited event). */
+/**
+ * `ChCalOverlap.who` for a clash with the coach's own blocked time rather than a player's schedule. Only a coach's
+ * calendar carries blocked time (a player never reads any), so only a coach ever sees one.
+ */
+export const COACH_WHO = 'coach';
+
+/**
+ * The coach's own blocked time on a date (the `busy` rows only the coach's calendar carries), not cancelled. An all-day
+ * block covers the whole day, so its hours read as 0 to 24.
+ */
+export function coachBlocksOn(events: ChCalEvent[], date: string, ignoreId?: string): ChCalEvent[] {
+  return events
+    .filter((e) => e.type === 'busy' && e.date === date && !e.cancelled && e.id !== ignoreId && (e.allDay || (e.start != null && e.end != null)))
+    .map((e) => (e.allDay ? { ...e, start: 0, end: 24 } : e));
+}
+
+/**
+ * Every player whose schedule collides with a timed team event (class or another invited event), and every timed team
+ * event the coach put over their own blocked time (`who` is COACH_WHO). Blocked time used to be left out of every check,
+ * so an event could be published over it with no word (calendar audit F13).
+ */
 export function findOverlaps(events: ChCalEvent[]): ChCalOverlap[] {
   const out: ChCalOverlap[] = [];
   const seen = new Set<string>();
   for (const e of events) {
-    if (e.type === 'class' || e.allDay || e.cancelled || e.start == null || e.end == null) continue;
+    if (e.type === 'class' || e.type === 'busy' || e.allDay || e.cancelled || e.start == null || e.end == null) continue;
+    for (const b of coachBlocksOn(events, e.date, e.id)) {
+      if (!overlaps([e.start, e.end], [b.start!, b.end!])) continue;
+      const key = `${e.id}:${b.id}:${COACH_WHO}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ id: key, eventId: e.id, withId: b.id, who: COACH_WHO, from: Math.max(e.start, b.start!), to: Math.min(e.end, b.end!) });
+    }
     for (const pid of e.people) {
       if (e.rsvp[pid] === 'declined') continue;
       for (const b of busyFor(events, pid, e.date, e.id)) {
@@ -547,7 +778,8 @@ export function overlapLines(overlaps: ChCalOverlap[], events: ChCalEvent[], nam
  * event's current start), so a suggestion moves the event as little as possible.
  */
 export function openTimes(events: ChCalEvent[], people: string[], date: string, len: number, ignoreId?: string, near = 15, max = 3): Array<[number, number]> {
-  const busy = people.flatMap((p) => busyFor(events, p, date, ignoreId)).map((b) => [b.start!, b.end!] as [number, number]);
+  // The coach's own blocked time is not an open time either (audit F13).
+  const busy = [...people.flatMap((p) => busyFor(events, p, date, ignoreId)), ...coachBlocksOn(events, date, ignoreId)].map((b) => [b.start!, b.end!] as [number, number]);
   const free: Array<[number, number]> = [];
   for (let s = 7; s + len <= 20; s += 0.25) {
     const w: [number, number] = [s, s + len];
@@ -570,7 +802,7 @@ export function openTimes(events: ChCalEvent[], people: string[], date: string, 
  */
 export function seedWindow(events: ChCalEvent[], people: string[], date: string, now: { date: string; hour: number }): [number, number] {
   const len = 2;
-  const busy = people.flatMap((p) => busyFor(events, p, date)).map((b) => [b.start!, b.end!] as [number, number]);
+  const busy = [...people.flatMap((p) => busyFor(events, p, date)), ...coachBlocksOn(events, date)].map((b) => [b.start!, b.end!] as [number, number]);
   const firstFree = (from: number): [number, number] | null => {
     for (let s = Math.max(7, Math.ceil(from * 4) / 4); s + len <= 20; s += 0.25) {
       if (!busy.some((b) => overlaps([s, s + len], b))) return [s, s + len];

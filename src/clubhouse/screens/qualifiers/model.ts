@@ -21,7 +21,8 @@
  * (docs/clubhouse/pages/P009-qualifiers/WIRING.md, "Standings parity").
  */
 
-import { boardOrder, countedRoundIndexes, rankStandings, type QualifierTieRule } from '@/lib/coachhelm/v3/qualifying/ranking';
+import { boardOrder, countedRoundIndexes, rankStandings, roundsOwed, slottedRounds, standingsFinal, type QualifierTieRule } from '@/lib/coachhelm/v3/qualifying/ranking';
+import type { EntryOut } from '@/lib/golf/qualifier-adjustments';
 import { countBestSentence, tieRuleSentence } from '@/lib/golf/qualifier-rules';
 import { plural, pluralWord } from '../../lib/plural';
 import { firstName } from '../../lib/names';
@@ -47,6 +48,8 @@ export interface ChQRound {
    * round in slot 1, so it still counts (as the selection workspace counts it). Left out, the number is the stored one.
    */
   numbered?: boolean;
+  /** A coach corrected this round's score on the qualifier (Q1): `from` is the strokes the card had, null for a round the coach entered. */
+  corrected?: { from: number | null };
 }
 
 /** The columns of a golf_rounds row the board reads. */
@@ -62,6 +65,8 @@ export interface ChQRoundRow {
   /** When read, a round counts only if completed and not a test (the loader also filters on both). */
   status?: string | null;
   is_test?: boolean | null;
+  /** Laid on by a coach's correction (`applyScoreCorrections`): the strokes before it, null for an entered round. */
+  corrected_from?: number | null;
 }
 
 /** Whether a read round row may count on the board: completed and not a test. The rounds read filters on the same two. */
@@ -81,6 +86,7 @@ export function roundOfRow(r: ChQRoundRow): ChQRound {
     course: r.course_name,
     holesPlayed: r.holes_played,
     ...(r.qualifier_round_number == null ? { numbered: false } : {}),
+    ...(r.corrected_from !== undefined ? { corrected: { from: r.corrected_from } } : {}),
   };
 }
 
@@ -94,6 +100,13 @@ export interface ChQEntrant {
   playerId: string;
   name: string;
   classYear: string | null;
+  /**
+   * Out of the field (Q10, Q11): withdrew (WD), disqualified (DQ) or left the team. Such a player is drawn below the
+   * field with their rounds, never takes a place, and is never "missed" or owed a round.
+   */
+  out?: EntryOut;
+  /** Still on the team but no longer on the active roster (named by the staff read): ranked in the field as anyone. */
+  inactive?: boolean;
 }
 
 export interface ChQRow extends ChQEntrant {
@@ -132,8 +145,15 @@ export interface ChQSelection {
 }
 
 export interface ChQBoard {
+  /** The field, ranked: what the cut lines count. */
   rows: ChQRow[];
   unscored: ChQRow[];
+  /** Out of the field (WD, DQ, left the team), below it: scored ones in the board's order, then the rest by name. Left out, none. */
+  out?: ChQRow[];
+  /** Q4: rounds the field still owes (best N when it counts, every round otherwise). Left out, unknown. */
+  owed?: number;
+  /** Q3: the standings are final (a short card ranks below full ones). Left out, final. */
+  final?: boolean;
   /** Places decided on score: squad size minus coach's picks. */
   topScore: number;
   squad: number;
@@ -219,28 +239,33 @@ function slotStrokes(rounds: readonly ChQRound[]): Array<number | null> {
 }
 
 /** The scored rows ranked, with positions and ties assigned (states left null; `missed` left false), and the unscored rows by name. */
-function rankRows(entrants: ChQEntrant[], rounds: ChQRound[], tieRule: QualifierTieRule = 'coach', countBest: number | null = null): { scored: ChQRow[]; unscored: ChQRow[]; all: ChQRow[] } {
+function rankRows(
+  entrants: ChQEntrant[],
+  rounds: ChQRound[],
+  tieRule: QualifierTieRule = 'coach',
+  countBest: number | null = null,
+  numRounds?: number,
+  final = true,
+): { scored: ChQRow[]; unscored: ChQRow[]; out: ChQRow[]; all: ChQRow[] } {
   const byPlayer = new Map<string, ChQRound[]>();
   for (const r of rounds) {
     const list = byPlayer.get(r.playerId) ?? [];
     list.push(r);
     byPlayer.set(r.playerId, list);
   }
-  const all: ChQRow[] = entrants.map((e) => {
+  const all: RankedRow[] = entrants.map((e) => {
     const rounds = (byPlayer.get(e.playerId) ?? []).slice().sort((a, b) => a.number - b.number);
     // A completed round without a total is unknown, not a free zero: it neither counts as played nor adds to the
     // sums, the same rule as the stored entry aggregate (updateQualifierEntryStats).
     // A total without a to-par is unknown too (it would otherwise count as even), and a second round in the same
-    // qualifier round counts once: the first listed stands (audit §11.2, §11.3). A round with no stored number is in
-    // no slot, so it is never the second one (the selection workspace counts it too).
-    const seen = new Set<number>();
-    const withScore = rounds.filter((r) => {
-      if (r.total == null || r.toPar == null) return false;
-      if (r.numbered === false) return true;
-      if (seen.has(r.number)) return false;
-      seen.add(r.number);
-      return true;
-    });
+    // qualifier round counts once: the first listed stands (audit §11.2, §11.3). A round with no stored number fills the
+    // lowest free slot, so several never all count (Q16). The one rule, shared with the selection workspace (`slottedRounds`).
+    const slots = slottedRounds(
+      rounds.map((r) => ({ number: r.numbered === false ? null : r.number, total: r.total, toPar: r.toPar })),
+      numRounds,
+    );
+    const slotOf = new Map(slots.map((s) => [rounds[s.index]!, s.slot]));
+    const withScore = rounds.filter((r) => slotOf.has(r));
     const full = withScore.filter(isFullRound);
     // F-06: a qualifier that counts each player's best N sums only those (the one helper, so the workspace drops the
     // same rounds). The average and the short-round count stay over every round played: they describe the golf.
@@ -262,22 +287,30 @@ function rankRows(entrants: ChQEntrant[], rounds: ChQRound[], tieRule: Qualifier
       state: null,
       rounds,
       ...(dropped.length ? { counting: counts.length, dropped } : {}),
+      slotStrokes: slotStrokes(withScore.map((r) => ({ ...r, number: slotOf.get(r)!, numbered: true }))),
     };
   });
-  const unscored = all.filter((r) => r.played === 0).sort((a, b) => a.name.localeCompare(b.name));
+  const field = all.filter((r) => !r.out);
+  const unscored = field.filter((r) => r.played === 0).sort((a, b) => a.name.localeCompare(b.name));
   // Owner decision 10 (B13.3): complete cards rank first, a card with fewer rounds than the most anyone has goes below them,
   // so a player who skipped a round never stands over one who played it. Ties are only within a group. The flag waits for the
   // event to end (`buildBoard`).
   // The order is the one order (ranking.ts rankStandings): the workspace, Confirm squad, Fairway and Ask place with it too.
   const scored = rankStandings(
-    all.filter((r) => r.played > 0),
+    field.filter((r) => r.played > 0),
     standingKey,
     tieRule,
+    final,
   ).map((p) => Object.assign(p.item, { position: p.position, tied: p.tied }));
-  return { scored, unscored, all };
+  // Out of the field: no position, their rounds kept; scored ones in the board's order, then the rest by name.
+  const outScored = rankStandings(all.filter((r) => r.out && r.played > 0), standingKey, tieRule, final).map((p) => p.item);
+  const out = [...outScored, ...all.filter((r) => r.out && r.played === 0).sort((a, b) => a.name.localeCompare(b.name))];
+  for (const r of all) delete (r as Partial<RankedRow>).slotStrokes;
+  return { scored, unscored, out, all };
 }
 
-const standingKey = (r: ChQRow) => ({ toPar: r.toPar as number, total: r.total as number, played: countingOf(r), name: r.name, rounds: slotStrokes(r.rounds) });
+type RankedRow = ChQRow & { slotStrokes: Array<number | null> };
+const standingKey = (r: ChQRow) => ({ toPar: r.toPar as number, total: r.total as number, played: countingOf(r), name: r.name, rounds: (r as RankedRow).slotStrokes });
 
 /** A counted round: it has a total and a to-par (the rule `rankRows` applies). */
 const counted = (r: ChQRound) => r.total != null && r.toPar != null;
@@ -296,10 +329,10 @@ export function bubbleMinRounds(numRounds: number): number {
  * board as it stood with every round of the latest round number left out. Null for a player who wasn't ranked then,
  * or when there is no earlier round to compare with. Never a refresh-to-refresh delta.
  */
-function movement(entrants: ChQEntrant[], rounds: ChQRound[], scored: ChQRow[], tieRule: QualifierTieRule, countBest: number | null): void {
+function movement(entrants: ChQEntrant[], rounds: ChQRound[], scored: ChQRow[], tieRule: QualifierTieRule, countBest: number | null, numRounds: number | undefined, final: boolean): void {
   const latest = rounds.filter(counted).reduce((m, r) => Math.max(m, r.number), 0);
   if (latest < 2) return;
-  const before = rankRows(entrants, rounds.filter((r) => r.number < latest), tieRule, countBest).scored;
+  const before = rankRows(entrants, rounds.filter((r) => r.number < latest), tieRule, countBest, numRounds, final).scored;
   const was = new Map(before.map((r) => [r.playerId, r.position]));
   for (const row of scored) {
     const p = was.get(row.playerId);
@@ -336,8 +369,10 @@ export function buildBoard(input: {
 }): ChQBoard {
   const tieRule = input.tieRule ?? 'coach';
   const countBest = input.countBest ?? null;
-  const { scored, unscored, all } = rankRows(input.entrants, input.rounds, tieRule, countBest);
-  movement(input.entrants, input.rounds, scored, tieRule, countBest);
+  // Q3: final once the qualifier is completed or selection is closed; before, cards are compared like with like.
+  const final = standingsFinal(input.status, input.selectionState);
+  const { scored, unscored, out, all } = rankRows(input.entrants, input.rounds, tieRule, countBest, input.numRounds, final);
+  movement(input.entrants, input.rounds, scored, tieRule, countBest, input.numRounds, final);
 
   const squad = Math.max(0, input.squad);
   const topScore = Math.max(0, squad - Math.max(0, input.picks));
@@ -363,7 +398,21 @@ export function buildBoard(input: {
   });
 
   const mixed = mixedLengthRounds(input.rounds);
-  return { rows: scored, unscored, topScore, squad, submitted: all.reduce((s, r) => s + r.played, 0), ...(mixed.length ? { mixed } : {}), tieRule, ...(countBest != null ? { countBest } : {}) };
+  // Q4: the field's rounds still owed, best N when it counts; a player out of the field owes none.
+  const owed = input.numRounds != null ? [...scored, ...unscored].reduce((s, r) => s + roundsOwed(r.played, input.numRounds!, countBest), 0) : undefined;
+  return {
+    rows: scored,
+    unscored,
+    ...(out.length ? { out } : {}),
+    topScore,
+    squad,
+    submitted: all.reduce((s, r) => s + r.played, 0),
+    ...(mixed.length ? { mixed } : {}),
+    tieRule,
+    ...(countBest != null ? { countBest } : {}),
+    ...(owed !== undefined ? { owed } : {}),
+    final,
+  };
 }
 
 /** One line on the board measured from the viewer's row (row 74, "you vs the line"). */
@@ -471,10 +520,13 @@ export function viewerOutcomeText(o: ChQViewerOutcome): { label: string; text: s
  */
 export const RANK_RULE = 'Complete cards rank first, by total to par, then total strokes, then more rounds played; a card a round short sits below them.';
 
+/** Q3: the order while play is on, before the standings are final. */
+export const RANK_RULE_LIVE = 'While play is on, players are compared like with like: to par a round, then strokes a round, then more rounds played. Once the qualifier is closed, a card a round short sits below the complete ones.';
+
 /** The caption under a board, the same words on desktop and the phone (row 75, CONS-37): the order, who qualifies, the bubble. */
-export function boardCaption(b: Pick<ChQBoard, 'topScore' | 'tieRule' | 'countBest'>, picks: number, numRounds: number, status: ChQStatus, coach = true): string {
+export function boardCaption(b: Pick<ChQBoard, 'topScore' | 'tieRule' | 'countBest' | 'final'>, picks: number, numRounds: number, status: ChQStatus, coach = true): string {
   const best = countBestSentence(b.countBest ?? null, numRounds);
-  return `${RANK_RULE}${best ? ` ${best}` : ''} ${tieRuleSentence(b.tieRule ?? 'coach', coach)} Top ${b.topScore} qualify on score${picks ? `; ${plural(picks, 'coach’s pick', 'coach’s picks')}` : ''}.${bubbleNote(numRounds, status)}`;
+  return `${b.final === false ? RANK_RULE_LIVE : RANK_RULE}${best ? ` ${best}` : ''} ${tieRuleSentence(b.tieRule ?? 'coach', coach)} Top ${b.topScore} qualify on score${picks ? `; ${plural(picks, 'coach’s pick', 'coach’s picks')}` : ''}.${bubbleNote(numRounds, status)}`;
 }
 
 export function bubbleNote(numRounds: number, status: ChQStatus): string {
@@ -523,11 +575,14 @@ export function endedLive(input: {
   entrants: number;
   numRounds: number;
   submitted: number | null;
+  /** Q4: the rounds the field still owes (`ChQBoard.owed`, best N when it counts). Given, it is the count; left out, every round is owed. */
+  owed?: number | null;
 }): { outstanding: number | null } | null {
   if (input.status === 'completed' || !input.endDate || !input.today || input.today.slice(0, 10) <= input.endDate.slice(0, 10)) return null;
   // One that never started is past its last day too (coach audit, 13 Nov 2026: "Test Qualy", 17–19 Sep, still said Upcoming in
   // November). Nothing was played, so there is no count of rounds to wait on: it reads "Past last day".
   if (input.status === 'upcoming') return { outstanding: null };
+  if (input.owed != null) return { outstanding: input.owed };
   return { outstanding: input.submitted == null ? null : Math.max(0, input.entrants * input.numRounds - input.submitted) };
 }
 
@@ -536,10 +591,15 @@ export function endedLive(input: {
  * qualifier past its last day is closed (coach audit, 13 Nov 2026: Laurel Valley waited weeks on one R3 that nothing named).
  * Only a card with some rounds in and some missing; a player with none posted is not "a round short".
  */
-export function missingRounds(rows: ReadonlyArray<{ name: string; rounds: ReadonlyArray<{ number: number }> }>, numRounds: number): string[] {
+export function missingRounds(
+  rows: ReadonlyArray<{ name: string; rounds: ReadonlyArray<{ number: number }>; out?: EntryOut }>,
+  numRounds: number,
+  countBest: number | null = null,
+): string[] {
   return rows.flatMap((row) => {
     const have = new Set(row.rounds.map((r) => r.number));
-    if (have.size === 0) return [];
+    // Out of the field owes nothing; with best N counting, a player with N in owes nothing either (Q4).
+    if (have.size === 0 || row.out || roundsOwed(have.size, numRounds, countBest) === 0) return [];
     const gone = Array.from({ length: numRounds }, (_, i) => i + 1).filter((n) => !have.has(n)).map((n) => `R${n}`);
     if (!gone.length) return [];
     const list = gone.length === 1 ? gone[0]! : `${gone.slice(0, -1).join(', ')} or ${gone.at(-1)!}`;
@@ -615,6 +675,53 @@ export function roundPars(input: {
   }
   const known = new Set(byRound);
   return { byRound, single: known.size === 1 && !known.has(null) ? byRound[0]! : null };
+}
+
+/** A round's par for the correction sheet (KB-1), and where it came from, so the sheet can say so. */
+export interface ChQRoundPar {
+  number: number;
+  /** Null when it isn't known: no tee and the rounds don't agree, or the courses couldn't be read. */
+  par: number | null;
+  /** The assigned tee's par, or the par every submitted round in that slot agrees on (`roundPars`, D-33). */
+  from: 'tee' | 'rounds' | null;
+  course: string | null;
+  teeName: string | null;
+}
+
+/**
+ * Each round's par for Adjust a player (KB-1), through `roundPars` only: the tee's, else the rounds' agreed par, else
+ * unknown. With the round courses or their tees unread (`unread`) every par is unknown: a tee that couldn't be read is
+ * never stood in for by the rounds, so the sheet never works a to par out from a guess.
+ */
+export function adjustRoundPars(input: {
+  numRounds: number;
+  courses: ReadonlyArray<{ round_number: number; course_name: string | null; tee_id: string | null }>;
+  tees: ReadonlyMap<string, { tee_name: string; total_par: number | null }>;
+  rounds: ChQRound[];
+  unread: boolean;
+}): ChQRoundPar[] {
+  const byNumber = new Map(input.courses.map((c) => [c.round_number, c]));
+  const teeOf = (n: number) => {
+    const id = byNumber.get(n)?.tee_id;
+    return id ? (input.tees.get(id) ?? null) : null;
+  };
+  const pars = roundPars({
+    numRounds: input.numRounds,
+    teePars: new Map(Array.from({ length: input.numRounds }, (_, i) => [i + 1, teeOf(i + 1)?.total_par ?? null])),
+    rounds: input.rounds,
+  });
+  return Array.from({ length: input.numRounds }, (_, i) => {
+    const n = i + 1;
+    const tee = teeOf(n);
+    const par = input.unread ? null : (pars.byRound[i] ?? null);
+    return {
+      number: n,
+      par,
+      from: par == null ? null : tee?.total_par != null ? 'tee' : 'rounds',
+      course: byNumber.get(n)?.course_name ?? null,
+      teeName: tee?.tee_name ?? null,
+    };
+  });
 }
 
 // Built on first use, not when the module loads: the list's chunk evaluates in the first frame of a route switch (F-0010).

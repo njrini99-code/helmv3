@@ -54,7 +54,8 @@ describe('Practice’s fields of more than one line', () => {
   // `.ch-input` is the one-line field, 44 tall on a phone: a note's second line was cut off under it.
   it.each(['builder/Sheets.tsx', 'builder/Builder.tsx', 'LibraryPages.tsx'])('%s draws a textarea as the shared multi-line field', (file) => {
     const src = readFileSync(join(process.cwd(), 'src/clubhouse/screens/practice', file), 'utf8');
-    const areas = src.match(/<textarea[^>]*>/g) ?? [];
+    // ui/Textarea (input-keyboards, 3 Dec) or a raw one: either way the shared multi-line class, never .ch-input.
+    const areas = src.match(/<(?:textarea|Textarea)\b[^>]*>/g) ?? [];
     expect(areas.length).toBeGreaterThan(0);
     for (const area of areas) {
       expect(area).toContain('className="ch-textarea"');

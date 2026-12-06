@@ -55,9 +55,38 @@ export function compareStandings(a: StandingKey, b: StandingKey, rule: Qualifier
   return a.toPar - b.toPar || a.total - b.total || tieBreak(rule, a, b) || b.played - a.played || a.name.localeCompare(b.name, 'en');
 }
 
+/**
+ * Q3 (qualifiers audit 2026-12-02): while play is on, a card with fewer rounds in is compared like with like, on its
+ * pace: to par a round, then strokes a round (cross-multiplied, so no rounding), then the tie rule, more rounds, name.
+ * With every card the same length this is the same order as `compareStandings`.
+ */
+export function comparePace(a: StandingKey, b: StandingKey, rule: QualifierTieRule = 'coach'): number {
+  return (
+    a.toPar * b.played - b.toPar * a.played ||
+    a.total * b.played - b.total * a.played ||
+    tieBreak(rule, a, b) ||
+    b.played - a.played ||
+    a.name.localeCompare(b.name, 'en')
+  );
+}
+
 /** Level on the scoring keys (to par and strokes): such players share a displayed position. */
 export function sameStanding(a: Pick<StandingKey, 'toPar' | 'total'>, b: Pick<StandingKey, 'toPar' | 'total'>): boolean {
   return a.toPar === b.toPar && a.total === b.total;
+}
+
+/** Level on pace (to par and strokes a round), the mid-play rule (Q3). */
+export function samePace(a: Pick<StandingKey, 'toPar' | 'total' | 'played'>, b: Pick<StandingKey, 'toPar' | 'total' | 'played'>): boolean {
+  return a.toPar * b.played === b.toPar * a.played && a.total * b.played === b.total * a.played;
+}
+
+/**
+ * Q3: whether the standings are final, so a card a round short ranks below every full card. That is once the qualifier
+ * is completed, or once the coach has closed selection (the squad is chosen from final standings). Before that the
+ * board compares like with like (`comparePace`), so it does not flip each time a round is posted.
+ */
+export function standingsFinal(status: string | null | undefined, selectionState: string | null | undefined): boolean {
+  return status === 'completed' || selectionState === 'closed' || selectionState === 'selected';
 }
 
 /**
@@ -77,15 +106,63 @@ export interface BoardOrder {
   level: (a: Pick<StandingKey, 'played' | 'toPar' | 'total' | 'rounds'>, b: Pick<StandingKey, 'played' | 'toPar' | 'total' | 'rounds'>) => boolean;
 }
 
-export function boardOrder(ranked: Iterable<Pick<StandingKey, 'played'>>, rule: QualifierTieRule = 'coach'): BoardOrder {
+export function boardOrder(ranked: Iterable<Pick<StandingKey, 'played'>>, rule: QualifierTieRule = 'coach', final = true): BoardOrder {
   let most = 0;
   for (const k of ranked) most = Math.max(most, k.played);
   const short = (k: Pick<StandingKey, 'played'>) => k.played < most;
+  // Q3: a short card goes below the full ones only once the standings are final; before, every card is compared on pace.
+  const demoted = (k: Pick<StandingKey, 'played'>) => final && short(k);
   return {
     short,
-    compare: (a, b) => Number(short(a)) - Number(short(b)) || compareStandings(a, b, rule),
-    level: (a, b) => short(a) === short(b) && sameStanding(a, b) && (rule !== 'last_round' || countback(a, b) === 0),
+    compare: (a, b) => Number(demoted(a)) - Number(demoted(b)) || (final ? compareStandings(a, b, rule) : comparePace(a, b, rule)),
+    level: (a, b) =>
+      demoted(a) === demoted(b) && (final ? sameStanding(a, b) : samePace(a, b)) && (rule !== 'last_round' || countback(a, b) === 0),
   };
+}
+
+/** A round as the counting rule reads it: its qualifier round (null when none was stored), strokes and to par. */
+export interface SlotRound {
+  number: number | null;
+  total: number | null;
+  toPar: number | null;
+}
+
+/**
+ * The rounds that count for one player, one a qualifier round (P009 parity; Q2 and Q16 of the qualifiers audit): a round
+ * needs strokes and a to par; the first round listed in a numbered slot stands and a second in it does not count; a
+ * round with no stored number fills the lowest slot left free (1..`numRounds`), so several of them never all count, and
+ * one with no slot left does not count. Returns each counted round's input index with the slot it counts in, numbered
+ * rounds first in input order, then the unnumbered. `numRounds` left out (an older caller) leaves the slots unbounded.
+ */
+export function slottedRounds(rounds: ReadonlyArray<SlotRound>, numRounds?: number | null): Array<{ index: number; slot: number }> {
+  const taken = new Set<number>();
+  const out: Array<{ index: number; slot: number }> = [];
+  const scored = (r: SlotRound) => r.total != null && r.toPar != null;
+  rounds.forEach((r, index) => {
+    if (!scored(r) || r.number == null || taken.has(r.number)) return;
+    taken.add(r.number);
+    out.push({ index, slot: r.number });
+  });
+  const cap = numRounds != null && numRounds > 0 ? numRounds : Infinity;
+  rounds.forEach((r, index) => {
+    if (!scored(r) || r.number != null) return;
+    let slot = 1;
+    while (taken.has(slot)) slot += 1;
+    if (slot > cap) return;
+    taken.add(slot);
+    out.push({ index, slot });
+  });
+  return out;
+}
+
+/**
+ * Q4: the rounds a player still owes. With best N counting (F-06) a player owes N, not every scheduled round; a player
+ * out of the field (WD, DQ, left the team) owes none.
+ */
+export function roundsOwed(played: number, numRounds: number, countBest: number | null | undefined, out = false): number {
+  if (out) return 0;
+  const need = countBest != null && countBest > 0 ? Math.min(countBest, numRounds) : numRounds;
+  return Math.max(0, need - played);
 }
 
 /**
@@ -121,11 +198,12 @@ export interface PlacedStanding<T> {
  * Rank scored players once, in the one order. `scored` must hold only players with a counted round; the input is not
  * mutated and its order never matters. Every qualifier surface takes its order, rank and positions from here.
  */
-export function rankStandings<T>(scored: ReadonlyArray<T>, keyOf: (item: T) => StandingKey, rule: QualifierTieRule = 'coach'): PlacedStanding<T>[] {
+export function rankStandings<T>(scored: ReadonlyArray<T>, keyOf: (item: T) => StandingKey, rule: QualifierTieRule = 'coach', final = true): PlacedStanding<T>[] {
   const keyed = scored.map((item) => ({ item, key: keyOf(item) }));
   const order = boardOrder(
     keyed.map((k) => k.key),
     rule,
+    final,
   );
   keyed.sort((a, b) => order.compare(a.key, b.key));
   const placed: PlacedStanding<T>[] = [];

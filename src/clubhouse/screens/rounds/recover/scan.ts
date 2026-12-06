@@ -407,21 +407,28 @@ export interface ChDeviceScan {
   rounds: ChRecoverRound[];
   /** No store could be read and nothing was found in the one that always can: the answer is unknown, not "none". */
   unreadable: boolean;
+  /**
+   * The recovery journal or the failed-submit queue couldn't be read, so a round kept there is not in `rounds`: the list
+   * may be short, and an empty one is not "nothing to recover" (CH-11223, CH-11224). True whenever `unreadable` is.
+   */
+  partial: boolean;
 }
 
 /**
- * Reads every store, tolerating each one's failure (a failed store is a store with nothing in it, as on Fairway's
- * screen), and builds the rounds for `playerId`. "Unreadable" is reported only when nothing was found and every
- * IndexedDB store failed: the emergency save in localStorage is read regardless, since it needs no database.
+ * Reads every store, tolerating each one's failure, and builds the rounds for `playerId`. A failed store holds back
+ * what is in it, so the scan says so (`partial`) rather than reading it as empty. "Unreadable" is reported only when
+ * nothing was found and every IndexedDB store failed: the emergency save in localStorage is read regardless, since it
+ * needs no database.
  */
 export async function scanDevice(playerId: string, readers: ChDeviceReaders = LIVE_DEVICE_READERS): Promise<ChDeviceScan> {
   const [cache, queue, legacy] = await Promise.allSettled([readers.recoveryCache(), readers.queue(), readers.legacy()]);
   const ok = (result: PromiseSettledResult<ChDeviceCopy[]>) => (result.status === 'fulfilled' ? result.value : []);
-  // A store that failed reads as empty, so a round kept in it is not offered: reported. The old database is left out,
-  // since it rejects on every device that never had it.
+  // A store that failed reads as empty, so a round kept in it is not offered: reported, and the scan is partial. The
+  // old database is left out of both, since it rejects on every device that never had it.
   if (cache.status === 'rejected') chReport(cache.reason, { surface: 'rounds.recover', action: 'rounds.recover.readCache', severity: 'high' });
   if (queue.status === 'rejected') chReport(queue.reason, { surface: 'rounds.recover', action: 'rounds.recover.readQueue', severity: 'high' });
   const rounds = buildRecoverRounds([...ok(cache), ...ok(queue), ...ok(legacy), ...readers.emergencySaves()], playerId, (id) => readers.discarded?.(id, playerId) ?? false);
   const unreadable = rounds.length === 0 && cache.status === 'rejected' && queue.status === 'rejected' && legacy.status === 'rejected';
-  return { rounds, unreadable };
+  const partial = cache.status === 'rejected' || queue.status === 'rejected';
+  return { rounds, unreadable, partial };
 }

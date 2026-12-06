@@ -37,6 +37,7 @@ import { MAX_RESULTS_FILE_BYTES, readResultsBytes, readResultsText, type ChResul
 import { TourChip } from './parts';
 import type { ChTourDeskData } from './types';
 import '../../styles/tournaments-import.css';
+import { Textarea } from '../../ui/Input';
 
 type Step = 'pick' | 'reading' | 'error' | 'check' | 'done';
 type Tab = 'file' | 'paste';
@@ -449,7 +450,8 @@ export function ImportResults({ open, onClose, data }: { open: boolean; onClose:
                 </>
               ) : (
                 <div className="ch-tour-imp-paste">
-                  <textarea
+                  <Textarea
+                    kind="code"
                     className="ch-textarea"
                     rows={8}
                     aria-label="Paste the results"
@@ -460,11 +462,10 @@ export function ImportResults({ open, onClose, data }: { open: boolean; onClose:
                       setText(ev.target.value);
                       setPasteEmpty(false);
                     }}
-                    // A table copied from a results page or a spreadsheet arrives with tabs between its columns.
-                    placeholder={'Pos\tPlayer\tTeam\tR1\tR2\tTotal\nT1\tAva Lindqvist\tDemo University\t70\t71\t141'}
+                    // A table copied from a results page or a spreadsheet arrives with tabs between its columns. The sample
+                    // row names no one: a hint is never a real or demo player's name.
+                    placeholder={'Pos\tPlayer\tTeam\tR1\tR2\tTotal\nT1\tPlayer name\tTeam name\t70\t71\t141'}
                     autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
                   />
                   {pasteEmpty && (
                     <span id="ch-tour-imp-paste-err" className="ch-field__help is-error" role="alert" data-ch-code="CH-16183">

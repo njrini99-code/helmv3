@@ -28,6 +28,7 @@ import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { assertLocalServerAllowed } from '../lib/local-browser-guard.mjs';
 import { isProductionSite, productionAllowed } from '../lib/production-site-guard.mjs';
 import { listScreens, ROOT } from './list.mjs';
 
@@ -228,6 +229,7 @@ export async function main(argv = process.argv.slice(2)) {
 
   let server;
   if (o.startDev) {
+    assertLocalServerAllowed('The screens sweep with --start-dev');
     server = spawn(join(ROOT, 'node_modules/.bin/next'), ['dev', '--webpack', '--hostname', '127.0.0.1', '--port', String(o.port)], { cwd: ROOT, env: blankedEnv(), stdio: ['ignore', 'ignore', 'inherit'] });
     await waitFor(`${base}/manifest.json`, 240_000);
   }

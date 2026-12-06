@@ -22,13 +22,17 @@ export function MissPattern({ block }: { block: MissPatternBlock }) {
   const C = 104;
   const far = Math.max(1, ...block.wedges.map((w) => w.avg_left_ft ?? 0));
   const at = (deg: number, r: number) => `${Math.round((C + r * Math.sin((deg * Math.PI) / 180)) * 10) / 10},${Math.round((C - r * Math.cos((deg * Math.PI) / 180)) * 10) / 10}`;
+  const sideCount = (direction: string) => {
+    const n = block.wedges.find((w) => w.direction === direction)?.count ?? 0;
+    return n > 0 ? <tspan className={'ch-num ch-aks-miss__n' + (n === max ? ' is-most' : '')}> {n}</tspan> : null;
+  };
   const wedge = (deg: number, r: number) => `M${C},${C} L${at(deg - 22, r)} A${r},${r} 0 0 1 ${at(deg + 22, r)} Z`;
   return (
     <figure className="ch-aks-miss">
       {/* A named group, not an image: the wedges are buttons, and an image's children are hidden from a screen reader (SWP-08).
          Each wedge's key is the whole 45° sector out to the ring, drawn clear over the visible wedge, so the smallest share is
          still a thumb-sized target (SWP-05: a 14-unit wedge was 19 by 19 points). */}
-      <svg viewBox="-14 0 236 208" role="group" aria-label={`${block.total} shots by miss direction: ${block.wedges.map((w) => `${said(w.direction)} ${w.count}`).join(', ')}`}>
+      <svg viewBox="-26 0 260 208" role="group" aria-label={`${block.total} shots by miss direction: ${block.wedges.map((w) => `${said(w.direction)} ${w.count}`).join(', ')}`}>
         <circle cx={C} cy={C} r={R} className="ch-aks-miss__ring" />
         <circle cx={C} cy={C} r={R / 2} className="ch-aks-miss__ring is-minor" />
         {block.wedges.filter((w) => w.count > 0).map((w) => {
@@ -60,16 +64,31 @@ export function MissPattern({ block }: { block: MissPatternBlock }) {
           const [x, y] = at(ANGLE[w.direction] ?? 0, 14 + (w.avg_left_ft / far) * (R - 14)).split(',');
           return <circle key={`d-${w.direction}`} cx={x} cy={y} r="3" className="ch-aks-miss__dot" aria-hidden="true" />;
         })}
+        {/* Each corner direction's count, just outside the ring on its own bearing; the four sides say theirs beside their
+            names. How often is read as a figure, not judged from an area. */}
+        <g className="ch-aks-miss__count" aria-hidden="true">
+          {block.wedges
+            .filter((w) => w.count > 0 && (ANGLE[w.direction] ?? 0) % 90 !== 0)
+            .map((w) => {
+              const [cx, cy] = at(ANGLE[w.direction] ?? 0, R + 13).split(',').map(Number);
+              return (
+                <text key={`n-${w.direction}`} className={'ch-num' + (w.count === max ? ' is-most' : '')} x={cx} y={cy! + 4} textAnchor="middle">
+                  {w.count}
+                </text>
+              );
+            })}
+        </g>
         <circle cx={C} cy={C} r="2.5" className="ch-aks-miss__pin" />
         <g className="ch-aks-miss__side" aria-hidden="true">
-          <text x={C} y="22" textAnchor="middle">Long</text>
-          <text x={C} y="198" textAnchor="middle">Short</text>
-          <text x="26" y={C + 4} textAnchor="end">Left</text>
-          <text x="182" y={C + 4}>Right</text>
+          <text x={C} y="22" textAnchor="middle">Long{sideCount('long')}</text>
+          <text x={C} y="198" textAnchor="middle">Short{sideCount('short')}</text>
+          <text x="26" y={C + 4} textAnchor="end">Left{sideCount('left')}</text>
+          <text x="182" y={C + 4}>Right{sideCount('right')}</text>
         </g>
       </svg>
       <figcaption className="ch-num">
         {block.total} shots · {block.inside_15} inside 15 ft · {block.inside_25} inside 25 ft{block.no_direction ? ` · ${block.no_direction} with no miss logged` : ''}
+        {block.wedges.some((w) => w.avg_left_ft != null && w.count > 0) && <span className="ch-aks-miss__key-dot">The dot is how far they finished, on average: further out is further away.</span>}
       </figcaption>
     </figure>
   );
@@ -126,9 +145,19 @@ export function SeasonCompare({ block }: { block: SeasonCompareBlock }) {
 
 const toParSaid = (n: number | null) => (n == null ? 'no score' : n === 0 ? 'par' : `${n > 0 ? '+' : ''}${n}`);
 
+/** A hole's mark as a scorecard rings it: a circle under par, two for two under or better; a square over, two for a double or worse. */
+export function holeMark(toPar: number | null): '' | 'is-under' | 'is-under2' | 'is-over' | 'is-over2' {
+  if (toPar == null || toPar === 0) return '';
+  if (toPar <= -2) return 'is-under2';
+  if (toPar < 0) return 'is-under';
+  return toPar >= 2 ? 'is-over2' : 'is-over';
+}
+
 /**
- * A round hole by hole, to par: the two nines as ruled lines of figures under their hole numbers, flat on the paper.
- * The gain only under par (MOTION-AND-VISUAL 4.7); over par is plain ink. Each hole asks about itself.
+ * A round hole by hole, to par: the two nines as ruled lines of figures under their hole numbers, flat on the paper, each
+ * figure ringed the way a scorecard rings it (circles under par, squares over, doubled past one), so the shape of the round
+ * reads before a single figure is. The gain only under par (MOTION-AND-VISUAL 4.7); over par is plain ink in its square.
+ * A hole with no score is a dash with no ring. Each hole asks about itself.
  */
 export function HoleStrip({ block }: { block: HoleStripBlock }) {
   const nines = [block.holes.filter((h) => h.hole_number <= 9), block.holes.filter((h) => h.hole_number > 9)].filter((n) => n.length > 0);
@@ -136,12 +165,17 @@ export function HoleStrip({ block }: { block: HoleStripBlock }) {
     <div className="ch-aks-strip" role="group" aria-label={block.holes.map((h) => `Hole ${h.hole_number}: ${toParSaid(h.to_par)}`).join(', ')}>
       {nines.map((nine) => (
         <div key={nine[0]!.hole_number} className="ch-aks-strip__nine">
-          {nine.map((h) => (
-            <button data-ctl="CTL-P013-133" type="button" key={h.hole_number} className={'ch-aks-strip__hole' + (h.to_par != null && h.to_par < 0 ? ' is-under' : '')} data-ch-press="" onClick={() => askAbout(`hole ${h.hole_number}`)}>
-              <small className="ch-num">{h.hole_number}</small>
-              <b className="ch-num">{h.to_par == null ? '—' : h.to_par > 0 ? `+${h.to_par}` : h.to_par === 0 ? 'E' : `−${Math.abs(h.to_par)}`}</b>
-            </button>
-          ))}
+          {nine.map((h) => {
+            const mark = holeMark(h.to_par);
+            return (
+              <button data-ctl="CTL-P013-133" type="button" key={h.hole_number} className={'ch-aks-strip__hole' + (mark ? ` ${mark}` : '') + (mark === 'is-under2' ? ' is-under' : '')} data-ch-press="" onClick={() => askAbout(`hole ${h.hole_number}`)}>
+                <small className="ch-num">{h.hole_number}</small>
+                <b className="ch-num">
+                  <span>{h.to_par == null ? '—' : h.to_par > 0 ? `+${h.to_par}` : h.to_par === 0 ? 'E' : `−${Math.abs(h.to_par)}`}</span>
+                </b>
+              </button>
+            );
+          })}
         </div>
       ))}
     </div>

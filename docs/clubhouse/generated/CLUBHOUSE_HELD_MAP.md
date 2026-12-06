@@ -22,3 +22,4 @@ Held features and data plans (D-61), by page. Nothing here is applied or active 
 | P016 Tournaments | `docs/clubhouse/held/data/tournaments-rpcs.md` | RELEASED | supabase/migrations/20261024100200_golf_tournaments_rpcs.sql |
 | P016 Tournaments | `docs/clubhouse/held/data/tournaments-round-write.md` | RELEASED | supabase/migrations/20261027100000_golf_tournament_update_round_write.sql |
 | P016 Tournaments | `docs/clubhouse/held/data/tournaments-player-reveal.md` | RELEASED | supabase/migrations/20261024100300_golf_tournament_player_reveal.sql |
+| P016 Tournaments | `docs/clubhouse/held/data/tournaments-results-integrity.md` | RELEASED | supabase/migrations/20261202130000_golf_tournament_results_integrity.sql |

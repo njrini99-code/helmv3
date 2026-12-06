@@ -255,16 +255,16 @@ function TeamSheet({ open, onClose, team, writes }: { open: boolean; onClose: ()
       note="Shown to your players, and on invites and exports."
     >
       <div className="ch-setm-card">
-        <FieldRow id="set-team-name" label="Team name" inline value={draft.name} onChange={(e) => { const value = e.target.value; setDraft((d) => ({ ...d, name: value })); }} />
-        <FieldRow id="set-team-season" label="Season" inline placeholder="2026–27" value={draft.season} onChange={(e) => { const value = e.target.value; setDraft((d) => ({ ...d, season: value })); }} />
+        <FieldRow id="set-team-name" kind="text" label="Team name" inline value={draft.name} onChange={(e) => { const value = e.target.value; setDraft((d) => ({ ...d, name: value })); }} />
+        <FieldRow id="set-team-season" kind="text" label="Season" inline placeholder="2026–27" value={draft.season} onChange={(e) => { const value = e.target.value; setDraft((d) => ({ ...d, season: value })); }} />
       </div>
       {org && (
         <Group title="School">
-          <FieldRow id="set-org-name" label="Name" inline value={org.name} onChange={(e) => setOrg('name', e.target.value)} />
-          <FieldRow id="set-org-city" label="City" inline value={org.city} onChange={(e) => setOrg('city', e.target.value)} />
-          <FieldRow id="set-org-state" label="State" inline maxLength={2} placeholder="NC" value={org.state} onChange={(e) => setOrg('state', e.target.value.toUpperCase())} />
-          <FieldRow id="set-org-div" label="Division" inline placeholder="NCAA D1" value={org.division} onChange={(e) => setOrg('division', e.target.value)} />
-          <FieldRow id="set-org-conf" label="Conference" inline placeholder="ACC" value={org.conference} onChange={(e) => setOrg('conference', e.target.value)} />
+          <FieldRow id="set-org-name" kind="text" label="Name" inline value={org.name} onChange={(e) => setOrg('name', e.target.value)} />
+          <FieldRow id="set-org-city" kind="text" label="City" inline value={org.city} onChange={(e) => setOrg('city', e.target.value)} />
+          <FieldRow id="set-org-state" kind="text" label="State" inline maxLength={2} placeholder="NC" value={org.state} onChange={(e) => setOrg('state', e.target.value.toUpperCase())} />
+          <FieldRow id="set-org-div" kind="text" label="Division" inline placeholder="NCAA D1" value={org.division} onChange={(e) => setOrg('division', e.target.value)} />
+          <FieldRow id="set-org-conf" kind="text" label="Conference" inline placeholder="ACC" value={org.conference} onChange={(e) => setOrg('conference', e.target.value)} />
         </Group>
       )}
       {invalid && dirty && <Problem problem={invalid} />}

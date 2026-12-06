@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hits, ROOT, walk } from '../../__tests__/_scan';
-import { firstName, initials, shortName } from '../names';
+import { chipNames, firstName, initials, shortName } from '../names';
 
 describe('one name module (CONS-17)', () => {
   it('a first name is the first word, and an empty name stays empty', () => {
@@ -33,5 +33,19 @@ describe('one name module (CONS-17)', () => {
   it('names are shortened in lib/names only', () => {
     const found = hits(/function (firstName|shortName)\b|const (firstName|shortName)\s*=/, walk(ROOT, /\.tsx?$/)).filter((h) => !/^lib\/(format|names)\.ts$/.test(h.file));
     expect(found).toEqual([]);
+  });
+});
+
+describe('chip names tell people apart (Practice scores, tab scout 2026-12-03)', () => {
+  it('first names alone when they are all different', () => {
+    expect(chipNames(['Jake Miller', 'Ava Lee'])).toEqual(['Jake', 'Ava']);
+  });
+
+  it('a last initial for the people whose first names are the same, and only for them', () => {
+    expect(chipNames(['Jake Miller', 'jake Torres', 'Ava Lee'])).toEqual(['Jake M.', 'jake T.', 'Ava']);
+  });
+
+  it('the full name when even the last initials are the same', () => {
+    expect(chipNames(['Jake Miller', 'Jake Morgan', 'Jake Torres'])).toEqual(['Jake Miller', 'Jake Morgan', 'Jake T.']);
   });
 });

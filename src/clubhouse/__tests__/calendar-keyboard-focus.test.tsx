@@ -87,7 +87,9 @@ describe.each(roles)('Calendar keyboard · %s', (_role, data) => {
       await user.keyboard('{ArrowRight}');
       expect(screen.getByRole('radio', { name: 'Week' }).getAttribute('aria-checked')).toBe('true');
       expect(title()).toBe('Oct 11 – 17');
-      expect(replace).toHaveBeenLastCalledWith(null, '', '/golf/dashboard/calendar');
+      // CAL-2: a player's home view is the List, so their Week is written in the address and a reload keeps it; a
+      // coach's home is the Week, which needs no ?view.
+      expect(replace).toHaveBeenLastCalledWith(null, '', _role === 'player' ? '/golf/dashboard/calendar?view=week' : '/golf/dashboard/calendar');
       await user.keyboard('{ArrowRight}');
       expect(screen.getByRole('radio', { name: 'Month' }).getAttribute('aria-checked')).toBe('true');
       expect(title()).toBe('October');

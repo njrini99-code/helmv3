@@ -52,6 +52,12 @@ export async function loadActiveGoals(playerId: string): Promise<Goal[]> {
  */
 export async function loadActiveGoalsForPlayers(
   playerIds: string[],
+  /**
+   * REQUIRED (audit sweep 2026-12-02): this is a coach's view, and only the goals a coach may see are returned, as the Deep dive and the
+   * player file show them: this team's goals that a coach set or the player shared. The loader reads with the service key, so without the
+   * team a player's private goal, or a goal from another team, would come back. It is required so no caller can leave it out.
+   */
+  coachTeamId: string,
 ): Promise<Map<string, Goal[]>> {
   const result = new Map<string, Goal[]>();
   const ids = [...new Set(playerIds.filter(Boolean))];
@@ -59,12 +65,10 @@ export async function loadActiveGoalsForPlayers(
   if (ids.length === 0) return result;
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from('golf_goals')
-    .select('*')
-    .in('player_id', ids)
-    .eq('state', 'active')
-    .order('ends_at', { ascending: true });
+  let query = supabase.from('golf_goals').select('*').in('player_id', ids).eq('state', 'active');
+  if (!coachTeamId) throw new Error('loadActiveGoalsForPlayers: a coach team is required');
+  query = query.eq('team_id', coachTeamId).or('creator_role.eq.coach,shared_with_coach.eq.true');
+  const { data, error } = await query.order('ends_at', { ascending: true });
   if (error) {
     throw new Error(`loadActiveGoalsForPlayers: ${error.message}`);
   }
