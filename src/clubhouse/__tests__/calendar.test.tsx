@@ -2318,7 +2318,7 @@ describe('Calendar · what each role is given', () => {
     await waitFor(() => expect(a.createGolfEvent).toHaveBeenCalledTimes(1));
   });
 
-  it('CB-2 the clash line sits right after the time fields, so it stays inside the phone sheet’s medium fold', async () => {
+  it('the clash line sits right after the time fields it checks', async () => {
     wrap(cal(), { initialNew: true, initialWith: 'jonah' });
     await screen.findByRole('button', { name: 'Publish event' });
     fireEvent.change(screen.getByLabelText('Start time'), { target: { value: '15:30' } });
@@ -2328,6 +2328,16 @@ describe('Calendar · what each role is given', () => {
     expect(times.compareDocumentPosition(clash) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Said once: the clash line moved, it was not copied.
     expect(screen.getAllByText('Jonah is busy at this time.')).toHaveLength(1);
+  });
+
+  it('the new-event editor is a full-page phone sheet: its dialog wears the frame class and never rests at medium', async () => {
+    wrap(cal(), { initialNew: true });
+    await screen.findByRole('button', { name: 'Publish event' });
+    const dialog = document.querySelector('dialog.ch-ed-sheet');
+    expect(dialog).not.toBeNull();
+    expect(dialog!.hasAttribute('data-ch-medium')).toBe(false);
+    // The note sits in the footer under its own class, so the phone puts it on a line above the two keys.
+    expect(dialog!.querySelector('.ch-modal__foot .ch-ed__note')).not.toBeNull();
   });
 });
 
