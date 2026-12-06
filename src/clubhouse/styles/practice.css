@@ -651,6 +651,36 @@ span.ch-prc-tile__it {
   letter-spacing: var(--ch-track-13);
   color: var(--ch-text-secondary);
 }
+/* New plan on a phone (owner, 6 Dec 2026: "no contrast with these cards", "different colours all over"). The sheet is the
+   linen page, so its cards are the card's ivory paper on the card's own elevation, as every card on the linen is (S1.3);
+   they were the recessed well's colour, 1.1:1 on it. A list that opens inside a card is a well in it (S1.2: one recessed
+   ivory), where it was the card's own colour again, so a card's inside had no edge. Rows part on the strong rule the
+   Practice cards use, and the chips' edge is the control edge the option rings use, not the faint card hairline. The
+   desk's Modal sits on overlay paper, where the well is the right colour, so none of this reaches it. */
+.ch-fsheet .ch-prc-pick,
+.ch-fsheet .ch-prc-grp {
+  background: var(--ch-card-bg);
+  box-shadow: var(--ch-elevation-card);
+}
+.ch-fsheet .ch-prc-pick__more .ch-prc-grp {
+  background: var(--ch-well-bg-flat);
+  box-shadow: none;
+}
+.ch-fsheet .ch-prc-opt + .ch-prc-opt,
+.ch-fsheet .ch-prc-opt-w + .ch-prc-opt-w {
+  border-top-color: var(--ch-separator-strong);
+}
+@media (forced-colors: active) {
+  .ch-fsheet .ch-prc-pick,
+  .ch-fsheet .ch-prc-grp {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+/* The pill draws its edge from --ch-border-subtle; here that edge is the control edge (no new shadow, the pill's own ring). */
+.ch-fsheet .ch-prc-ask .ch-pill {
+  --ch-border-subtle: var(--ch-border-control);
+}
 /* R4: a plan longer than its practice is said before Create, in the warning ink, with the two ways out. */
 .ch-prc-gap {
   display: grid;
