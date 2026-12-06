@@ -670,6 +670,13 @@ span.ch-prc-tile__it {
 .ch-fsheet .ch-prc-opt-w + .ch-prc-opt-w {
   border-top-color: var(--ch-separator-strong);
 }
+@media (forced-colors: active) {
+  .ch-fsheet .ch-prc-pick,
+  .ch-fsheet .ch-prc-grp {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
 /* The pill draws its edge from --ch-border-subtle; here that edge is the control edge (no new shadow, the pill's own ring). */
 .ch-fsheet .ch-prc-ask .ch-pill {
   --ch-border-subtle: var(--ch-border-control);
