@@ -8384,6 +8384,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/lib/admin/__tests__/sentry-stack.test.ts",
+          "anchor": "src/lib/observability/redact-pii"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/lib/admin/bridge-scope.ts",
           "anchor": "src/lib/observability/ui-surface"
         },
