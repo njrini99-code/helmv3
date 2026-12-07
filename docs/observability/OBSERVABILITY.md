@@ -116,6 +116,17 @@ Client components can't import `server-only` modules. Use the existing
 the existing `global-error.tsx` and per-route `error.tsx` components
 handle it — they're already wired to Sentry.
 
+### Readable crash traces in the Bridge
+
+A browser crash is written to the Bridge (`admin_events.stack_trace`) from the phone, with the stack the browser
+printed: frames in minified chunks. Sentry applies the source maps the Vercel build uploads when it ingests the event,
+so the readable trace is Sentry's. `logError` keeps Sentry's event id in the row's context (`sentryEventId`, as the
+SDK-capture copies already did), and `fetchFingerprintDetail` replaces a minified stack with the source-mapped one read
+back by that id (`src/lib/admin/sentry-stack.ts`: the newest five rows of a page, an hour's cache, a 4 s timeout,
+read-only). Rows written before this change, a row with no id, a missing Sentry credential or a Sentry that does not
+answer keep the stored stack. Needs `SENTRY_READ_TOKEN` or `SENTRY_AUTH_TOKEN` with `event:read`, `SENTRY_ORG` and
+`SENTRY_PROJECT` (Production).
+
 ## Verifying an error shows up in Sentry
 
 1. In a preview deploy, throw a deliberate error in a server action.

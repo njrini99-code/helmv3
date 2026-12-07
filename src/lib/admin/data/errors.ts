@@ -6,6 +6,7 @@ import {
   type SentryStatsPoint,
 } from '@/lib/admin/sentry-api';
 import { fetchVercelDeployments, type VercelDeployment } from '@/lib/admin/vercel-api';
+import { withReadableStacks } from '@/lib/admin/sentry-stack';
 import type { AdminFetchResult } from '@/lib/admin/fetch-result';
 import {
   fetchIncidentFeed,
@@ -541,7 +542,9 @@ export async function fetchFingerprintDetail(rawFingerprint: string) {
   if (error) {
     throw new Error(`fetchFingerprintDetail(${fingerprint}): ${error.message}`);
   }
-  const events = data ?? [];
+  // The newest few crashes' stacks as the source-mapped trace Sentry holds, not the minified one the phone printed
+  // (sentry-stack.ts). Every read below, the page and the copied report included, takes the readable one.
+  const events = await withReadableStacks(data ?? []);
 
   const totalCount = totalRes.count ?? events.length;
   const trueFirstSeen =
