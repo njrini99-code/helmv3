@@ -6,7 +6,7 @@ import { eventDaySpan, getValidTimezone } from '@/lib/calendar/timezone';
 import { classIdFromDescription, isClassEvent, stripClassTag } from '@/lib/calendar/class-events';
 import { describeRecurrenceRule, parseRecurrenceRule } from '@/lib/golf/recurrence';
 import { practiceRpc, practiceTables } from '@/lib/golf/practice-db';
-import type { ChCalPlan } from '../screens/calendar/model';
+import { spanDaysInWindow, type ChCalPlan } from '../screens/calendar/model';
 import { chLogServer } from '../lib/track-server';
 import type { MarkEntries } from '../lib/marks-cookie';
 import { whenPhrase } from '@/lib/calendar/change-mark';
@@ -515,10 +515,7 @@ export async function loadCalendar(input: {
       const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const s = span ? ymd(span.first) : r.start_time.slice(0, 10);
       const e = span ? ymd(span.last) : (r.end_time ?? r.start_time).slice(0, 10);
-      for (let d = s < range.from ? range.from : s, n = 0; d <= e && n < 62; d = addDays(d, 1), n++) {
-        if (d > range.to) break;
-        events.push({ ...base, date: d, start: null, end: null, allDay: true, span: s === e ? null : { from: s, to: e } });
-      }
+      for (const d of spanDaysInWindow(s, e, range)) events.push({ ...base, date: d, start: null, end: null, allDay: true, span: s === e ? null : { from: s, to: e } });
       continue;
     }
     const a = zoned(r.start_time, timezone);
@@ -530,10 +527,7 @@ export async function loadCalendar(input: {
     if (last > a.date) {
       const end = b.date === last ? b.hour : 24;
       const span = { from: a.date, to: last, start: a.hour, end };
-      for (let d = a.date < range.from ? range.from : a.date, n = 0; d <= last && n < 62; d = addDays(d, 1), n++) {
-        if (d > range.to) break;
-        events.push({ ...base, date: d, start: d === a.date ? a.hour : 0, end: d === last ? end : 24, allDay: false, span });
-      }
+      for (const d of spanDaysInWindow(a.date, last, range)) events.push({ ...base, date: d, start: d === a.date ? a.hour : 0, end: d === last ? end : 24, allDay: false, span });
       continue;
     }
     const end = b.date === a.date ? Math.max(b.hour, a.hour + 0.25) : 24;

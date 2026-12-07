@@ -1,4 +1,4 @@
-import { addDays, hhmmToHour, type ChCalEvent } from '../screens/calendar/model';
+import { hhmmToHour, spanDaysInWindow, type ChCalEvent } from '../screens/calendar/model';
 import { tripBack, tripTitle, type ChHomeTripRow } from './home-trips';
 
 /**
@@ -51,10 +51,7 @@ export function calendarTripRows(trips: readonly ChHomeTripRow[], eventIds: Read
       span: from === back ? null : { from, to: back },
       trip: { id: t.id, leaves: hhmmToHour(t.departure_time), returns: t.return_date ? hhmmToHour(t.return_time) : null },
     };
-    for (let d = from < range.from ? range.from : from, n = 0; d <= back && n < 62; d = addDays(d, 1), n++) {
-      if (d > range.to) break;
-      out.push({ ...base, date: d });
-    }
+    for (const d of spanDaysInWindow(from, back, range)) out.push({ ...base, date: d });
   }
   return out;
 }

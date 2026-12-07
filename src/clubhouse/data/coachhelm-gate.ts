@@ -1,5 +1,5 @@
 import 'server-only';
-import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/v2/gate';
+import { coachHelmGateForRequest } from './coachhelm-gate-request';
 import { chLogServer } from '../lib/track-server';
 import type { ChCoachHelmData } from './coachhelm-shape';
 
@@ -21,7 +21,7 @@ export async function loadCoachHelmGate(coachId: string, teamId?: string | null)
   let gate;
   try {
     // The team the coach is acting in decides, not "any team they staff" (audit sweep 2026-12-02).
-    gate = await isCoachHelmEnabledForCoach(coachId, undefined, teamId);
+    gate = await coachHelmGateForRequest(coachId, teamId ?? null);
   } catch (err) {
     log('gate', err);
     return { status: 'failed' };
