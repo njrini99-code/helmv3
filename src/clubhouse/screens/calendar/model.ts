@@ -278,6 +278,18 @@ export function addDays(date: string, n: number): string {
   d.setUTCDate(d.getUTCDate() + n);
   return iso(d);
 }
+/**
+ * The days of a span that fall inside the loaded window, first to last. The span's own ends may lie outside it (a season
+ * block that began in the autumn), so it starts at the window's first day and stops at the window's last. It had a cap of
+ * 62 days counted from the clamped start; the window is now the month grid and 42 days either side (up to 126 days), so a
+ * long block was cut 62 days in and left the current month empty (6 Dec 2026). The window is the bound, as the loop's
+ * own `d > to` break already said; a day-count guard only stops a malformed row.
+ */
+export function spanDaysInWindow(first: string, last: string, win: { from: string; to: string }): string[] {
+  const out: string[] = [];
+  for (let d = first < win.from ? win.from : first, n = 0; d <= last && d <= win.to && n < 400; d = addDays(d, 1), n++) out.push(d);
+  return out;
+}
 export function addMonths(date: string, n: number): string {
   const [y, m] = parts(date);
   return iso(new Date(Date.UTC(y, m - 1 + n, 1, 12)));
@@ -823,11 +835,10 @@ export function expandBusyDates(
   from: string,
   to: string,
 ): string[] {
-  const out: string[] = [];
   if (!rule) {
-    for (let d = row.start_date, n = 0; d <= row.end_date && n < 62; d = addDays(d, 1), n++) if (d >= from && d <= to) out.push(d);
-    return out;
+    return spanDaysInWindow(row.start_date, row.end_date, { from, to });
   }
+  const out: string[] = [];
   // parseRecurrenceRule already returns UNTIL as an inclusive YYYY-MM-DD.
   const last = rule.until ?? null;
   const startDow = new Date(`${row.start_date}T12:00:00Z`).getUTCDay();

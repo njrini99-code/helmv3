@@ -1,7 +1,7 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
 import { chLogServer } from '../lib/track-server';
-import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/v2/gate';
+import { coachHelmGateForRequest } from './coachhelm-gate-request';
 import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import type { ChHelmViews } from '../shell/context';
 import type { ChPaletteEvent } from '../shell/command/commands';
@@ -174,7 +174,7 @@ export async function loadClubhouseShell(teamId: string | undefined, playerId?: 
       : Promise.resolve(null),
     // The coach's Ask sheet follows CoachHelm's own switch (as the Ask page does); a lookup that fails hides the key.
     coachId
-      ? isCoachHelmEnabledForCoach(coachId, undefined, teamId).then(
+      ? coachHelmGateForRequest(coachId, teamId ?? null).then(
           (gate) => gate.effectivelyEnabled,
           (err: unknown) => {
             chLogServer('shell', 'coachHelmGate', err, 'coachhelm');
