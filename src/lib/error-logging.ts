@@ -367,6 +367,7 @@ export function logError(
 /** Sends an admitted report to Sentry and to the Bridge's error log. */
 function deliverClientReport(logEntry: ErrorLogEntry): void {
   const { error } = logEntry;
+  let sentryEventId: string | undefined;
   // Send to Sentry — captures stack, breadcrumbs, replay, user context
   Sentry.withScope((scope) => {
     scope.setLevel(SEVERITY_TO_SENTRY_LEVEL[logEntry.severity]);
@@ -389,8 +390,12 @@ function deliverClientReport(logEntry: ErrorLogEntry): void {
         }
       }
     }
-    Sentry.captureException(error);
+    sentryEventId = Sentry.captureException(error);
   });
+
+  // The Bridge's row keeps Sentry's event id, so the Bridge can show the source-mapped trace Sentry holds in place of the
+  // minified stack this phone printed (lib/admin/sentry-stack.ts).
+  if (sentryEventId) logEntry.context = { ...logEntry.context, sentryEventId };
 
   // Also persist to error_logs table for product analytics
   sendToMonitoringService(logEntry);
