@@ -27,6 +27,10 @@ port and the runtime tools, and every Next call below is `nextjs_call` with that
 5. **Why is it styled that way (C)?** `chrome-devtools` → `take_snapshot`, then `get_css_styles` with
    the element's uid: computed values, every matched rule, which `@layer`/`@media`/`@container` won,
    and the custom properties in play. Use it instead of guessing which token or rule is leaking.
+6. **Why is the state wrong (C)?** `set_logpoints` at a source file and line (source-mapped, so
+   `src/clubhouse/...tsx:42` works) with an expression such as `{ rows, selected }`, do the tap, then
+   read the values with `list_console_messages`. No `console.log` edits, no pausing. Use `wait_for`
+   with `visible: true` to wait for what the user would actually see.
 
 ## 2. Review with Nick in DevTools (comments)
 
@@ -69,7 +73,8 @@ that matches before improvising.
    `experimental.requestInsights` is on in `next.config.mjs` for `next dev`). Slow server spans here
    are the first suspect for slow content.
 2. **Client side (C):** `emulate` with `cpuThrottlingRate: 4` and `networkConditions: "Slow 4G"` in one
-   call, then `performance_start_trace` with `reload: true` and `performance_stop_trace`. Open the
+   call, then `performance_start_trace` with `reload: true` and `ignoreCache: true` (a first visit, nothing
+   cached) and `performance_stop_trace`. Open the
    insights it names (LCP breakdown, INP breakdown, CLS culprits, render-blocking, third parties) with
    `performance_analyze_insight`. Label every number "Chromium".
 3. **Re-render waste:** `npm run dev:scan`, then do the tap that feels slow and see what lights up.
