@@ -74,7 +74,7 @@ const round2 = (n) => parseFloat(n.toFixed(2));
 
 function parseConfig() {
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').trim();
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
+  const serviceKey = ((process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY) ?? '').trim();
   const teamId = getArg('--team') ?? (process.env.SEED_TEAM_ID ?? '').trim();
   const confirm = process.argv.includes('--confirm');
   const allowProd = process.argv.includes('--allow-prod');

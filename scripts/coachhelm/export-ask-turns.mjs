@@ -57,7 +57,7 @@ const citesLog = flag('--cites-log') ? readFileSync(resolve(flag('--cites-log'))
 
 config({ path: join(process.cwd(), '.env.local'), quiet: true });
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const key = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
 const ref = url ? new URL(url).hostname.split('.')[0] : '';
 if (ref !== STAGING_REF || !key) {
   console.error(`Refusing to run: NEXT_PUBLIC_SUPABASE_URL must be the staging project (${STAGING_REF}) and a service key must be set. Got project "${ref || 'none'}".`);

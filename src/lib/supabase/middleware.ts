@@ -19,7 +19,7 @@ import {
   isSessionIdleExpired,
   parseLastActivity,
 } from '@/lib/auth/session-idle-shared';
-import { getUserResilient } from '@/lib/auth/resilient-get-user';
+import { getUserFromClaimsResilient } from '@/lib/auth/resilient-get-user';
 import { golfPlayerRedirect, isGolfPlayerOnly } from '@/lib/golf/player-redirects';
 import {
   isBounceWhenAuthedRoute,
@@ -645,14 +645,16 @@ export async function updateSession(request: NextRequest) {
   );
 
   // IMPORTANT: Avoid writing any logic between createServerClient and
-  // supabase.auth.getUser(). A simple mistake could make it very hard to debug
+  // supabase.auth.getClaims(). A simple mistake could make it very hard to debug
   // issues with users being randomly logged out.
 
-  // Transient-tolerant: under burst load (mass demo sends) auth verification
-  // funnels through Vercel egress IPs into Supabase's per-IP rate limits — a
-  // throttled auth server must degrade to the local session, not read as
-  // "signed out" and bounce every active user to login (resilient-get-user.ts).
-  const { user, degraded } = await getUserResilient(supabase, { retryTransient: false });
+  // Verified locally: production signs tokens with ES256, so getClaims() checks
+  // the signature against the cached public keys instead of calling the auth
+  // server on every request (the per-IP rate limit behind the 2026-06-11
+  // mass-logout). It refreshes an expired token, and falls back to the
+  // transient-tolerant getUser path when the token can't be checked locally
+  // (resilient-get-user.ts).
+  const { user, degraded } = await getUserFromClaimsResilient(supabase, { retryTransient: false });
   const activeTeamCookie = request.cookies.get(ACTIVE_BASEBALL_TEAM_COOKIE)?.value ?? null;
 
   // ── Helm Bridge Layer 1: /admin gate ──────────────────────────────────────

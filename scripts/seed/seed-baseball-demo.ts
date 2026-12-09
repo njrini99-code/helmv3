@@ -114,7 +114,7 @@ import { createHash } from 'node:crypto';
 function assertRequiredSeedEnv(): void {
   const required = {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    SUPABASE_SERVICE_ROLE_KEY: (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY),
   } as const;
   for (const [name, value] of Object.entries(required)) {
     if (!value || !value.trim()) {
@@ -375,7 +375,7 @@ async function main() {
   DRY = !confirmed;
   // Required env already validated by assertRequiredSeedEnv() at import time.
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').trim();
-  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
+  const key = ((process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY) ?? '').trim();
 
   // Resolve and PRINT the target before creating the client, so the operator
   // sees which database is about to be touched in both modes — a dry run whose
