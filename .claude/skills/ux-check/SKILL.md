@@ -32,6 +32,11 @@ port and the runtime tools, and every Next call below is `nextjs_call` with that
    read the values with `list_console_messages`. No `console.log` edits, no pausing. Use `wait_for`
    with `visible: true` to wait for what the user would actually see.
 
+7. **Lock it in once Nick approves (W).** Add a Playwright test with `expect(page).toMatchAriaSnapshot()`
+   for the screen's structure (roles, names, order; 1.65 skips text the browser does not render) and
+   `toHaveScreenshot()` for pixels (WebP since 1.64). Structure snapshots survive restyles; pixel
+   snapshots catch them. The repo has two pixel specs and no aria snapshots yet.
+
 ## 2. Review with Nick in DevTools (comments)
 
 Chrome DevTools MCP now carries DevTools comments: Nick clicks an element in DevTools, writes what is
@@ -82,6 +87,30 @@ that matches before improvising.
    both roles, phone and desktop, on a production build with the CPU slowed 4×.
 5. **Real users:** Sentry has INP and LCP from production (the `Helm P2` speed-budget monitors report
    in the daily digest). "Smooth" or "60 fps" still needs D (`helm-safari-performance`).
+
+## Evidence for a PR
+
+- **Video receipt (W):** Playwright's `page.screencast` (1.59+) records a walkthrough with action
+  annotations and a chapter per step. Attach it to the PR instead of a list of screenshots. WebKit
+  video tops out at 25 fps, so it shows sequence, not smoothness.
+- **A CI test failed:** `npx playwright trace <trace.zip>` lets you read the trace from the terminal
+  (actions, aria snapshots, console, network), and `npx playwright test --debug=cli` attaches to a
+  failing test step by step. Read the trace before re-running.
+
+## By hand, for Nick (Chrome DevTools)
+
+Point Nick at these when he is clicking around himself; none need setup.
+
+- **Performance panel, before recording:** live LCP, CLS and INP for the page, plus an
+  **Interactions** tab (every tap with its timing and phases) and a **Layout shifts** tab (each shift
+  and the element that moved). Recording a trace adds React's **Scheduler** and **Components** tracks
+  (React 19.2+, dev builds): which components rendered for that tap and how long each took.
+- **Elements:** hover for size, contrast, role and accessible name; the Accessibility pane shows what a
+  screen reader gets; hovering a positioned popover or sheet outlines the box it is placed against.
+- **CSS Overview panel:** every colour, font and size on the page in one report, with low-contrast
+  text listed and a fix suggested. The quick "too many greys" check.
+- **Rendering drawer:** dark mode, reduced motion, forced colours, `prefers-contrast` and colour-blind
+  simulation. The colour-blind simulation is not in the MCP tools, so it is a by-hand check.
 
 ## Report
 
