@@ -127,6 +127,13 @@ against `information_schema.columns`.
 into events (`parseSemesterDates`, `CLASS_EVENT_TYPE`). It has nothing to do with
 Google/Outlook, and there is no sync-state or sync-log table.
 
+A schedule goes on, or comes off, the calendar in **one** call: `syncClassesToCalendar` and `removeClassesFromCalendar`
+(the single-class actions stay). A page's server actions run one at a time, and an action that calls `revalidatePath`
+also re-renders the page it was called from (Next 16: `pathWasRevalidated` is not skipped), so a call per class cost
+the checks, the team's zone and a Classes page render once per class. The batch checks the caller and reads the zone
+once, runs up to six classes side by side, answers per class in order, and revalidates `/golf/dashboard/calendar` once
+(the Clubhouse holds a full prefetch of its tabs for 300 s, so the revalidation is what keeps the Calendar fresh).
+
 **Genuinely not implemented** — no backing table *and* no source references:
 availability polling / poll responses, external-calendar connections, player
 availability blocks. If asked to extend one of these, it is new work, not an

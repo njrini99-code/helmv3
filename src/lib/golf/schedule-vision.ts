@@ -261,9 +261,15 @@ export async function extractScheduleFromImage(
     });
 
   const startedAt = Date.now();
+  // The day-only second read needs nothing from the first (its answer is matched to the first's classes by name afterwards), so it
+  // starts with it. Run one after the other, the two reads each took their own 4 to 10 seconds and a player waited for the sum;
+  // now they wait for the slower of the two (Guilford, 8 Dec 2026: reading a schedule took 5 s typically and up to 20 s).
+  // The primary starts first, so a transport that counts calls sees it as the first.
+  const primary = (async () => call(SCHEDULE_VISION_MODEL))();
+  const verification = readDayVerification(images, playerId ?? null);
   let res: Awaited<ReturnType<typeof call>>;
   try {
-    res = await call(SCHEDULE_VISION_MODEL);
+    res = await primary;
   } catch (error) {
     // Only retry when the model was unreachable. A schema or content failure is
     // a real failure and must surface — retrying it would just spend twice.
@@ -312,7 +318,7 @@ export async function extractScheduleFromImage(
   });
 
   await recordVisionSpend(res.usage, playerId ?? null);
-  return reconcileDays(res.object, images, playerId ?? null);
+  return reconcileDays(res.object, await verification);
 }
 
 /**
@@ -382,27 +388,24 @@ export function applyDayVerification(
   };
 }
 
-/**
- * Run the day-only second read and apply it.
- *
- * Never throws: a verification pass that fails leaves the extraction exactly as
- * it was. Losing the second opinion is a smaller harm than losing the import.
- */
-async function reconcileDays(
-  extraction: ScheduleExtraction,
-  images: ScheduleImageInput[],
-  playerId: string | null,
-): Promise<ScheduleExtraction> {
-  const withDays = extraction.classes.filter((c) => c.days.length > 0);
-  if (!extraction.is_class_schedule || withDays.length === 0) return extraction;
+/** What the day-only second read answers: the meeting days of each class by name. */
+type DayRead = z.infer<typeof dayVerifySchema>['classes'];
 
+/**
+ * The day-only second read. Started with the primary read, so it cannot wait to learn whether there is anything to verify: a
+ * screenshot that is not a schedule, or has no classes with days, has paid for a read that `reconcileDays` then drops.
+ *
+ * Never throws and never rejects: a verification pass that fails is no second opinion, and the extraction stays exactly as it
+ * was. Losing the second opinion is a smaller harm than losing the import.
+ */
+async function readDayVerification(images: ScheduleImageInput[], playerId: string | null): Promise<DayRead | null> {
   const startedAt = Date.now();
   try {
     const verify = await generateObject({
       // Same account choice as the primary read. This one fails SILENTLY — the
-      // catch below returns the unverified extraction — so on the gateway
-      // account it degraded without a trace: days never got the second read
-      // that exists to blank the ones the two passes disagree about.
+      // catch below returns no second read — so on the gateway account it
+      // degraded without a trace: days never got the second read that exists
+      // to blank the ones the two passes disagree about.
       model: resolveModelProvider(SCHEDULE_VISION_FALLBACK_MODEL),
       schema: dayVerifySchema,
       messages: [
@@ -438,7 +441,7 @@ async function reconcileDays(
       outputTokens: verify.usage?.outputTokens,
       runtime: process.env.NEXT_RUNTIME ?? 'nodejs',
     });
-    return applyDayVerification(extraction, verify.object.classes);
+    return verify.object.classes;
   } catch (error) {
     recordAi({
       feature: 'golf_schedule_vision',
@@ -449,8 +452,15 @@ async function reconcileDays(
       errorCode: classifyProviderFault(error)?.code,
       runtime: process.env.NEXT_RUNTIME ?? 'nodejs',
     });
-    return extraction;
+    return null;
   }
+}
+
+/** Apply the second read to the first: a schedule with days to check, and a second read that answered. Otherwise the extraction as it was. */
+function reconcileDays(extraction: ScheduleExtraction, secondRead: DayRead | null): ScheduleExtraction {
+  const withDays = extraction.classes.filter((c) => c.days.length > 0);
+  if (!extraction.is_class_schedule || withDays.length === 0 || !secondRead) return extraction;
+  return applyDayVerification(extraction, secondRead);
 }
 
 /**

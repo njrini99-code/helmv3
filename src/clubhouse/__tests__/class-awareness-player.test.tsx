@@ -15,7 +15,7 @@ vi.mock('../lib/haptics', () => ({ haptic: hapticSpy }));
 vi.mock('../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSession: vi.fn() }));
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn(), back: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/golf/dashboard/classes' }));
-vi.mock('@/app/golf/actions/calendar-sync', () => ({ syncClassToCalendar: vi.fn(), removeClassFromCalendar: vi.fn() }));
+vi.mock('@/app/golf/actions/calendar-sync', () => ({ syncClassToCalendar: vi.fn(), removeClassFromCalendar: vi.fn(), syncClassesToCalendar: vi.fn(async () => []), removeClassesFromCalendar: vi.fn(async () => []) }));
 vi.mock('@/app/golf/actions/schedule-image', () => ({ extractClassesFromScheduleImage: vi.fn() }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({}) }));
 const live = vi.hoisted(() => ({

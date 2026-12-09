@@ -157,7 +157,7 @@ that effect.
 - `calendar-events.ts`: createGolfEvent, updateGolfEvent, deleteGolfEvent, deleteGolfEventPermanently, respondToEvent, sendEventReminderToPlayers, checkScheduleConflicts, getPlayerAvailability, getCurrentUserBusyPeriods, getPendingInvitations, getPlayerEventRSVP, getEventRSVP
 - `calendar-feeds.ts`: getCalendarFeeds, createCalendarFeed, regenerateCalendarFeed, deleteCalendarFeed, getOrCreateCalendarFeedToken, regenerateCalendarFeedToken
 - `calendar-notifications.ts`: getNotifications, markNotificationRead, markAllNotificationsRead
-- `calendar-sync.ts`: syncClassToCalendar, removeClassFromCalendar
+- `calendar-sync.ts`: syncClassToCalendar, syncClassesToCalendar, removeClassFromCalendar, removeClassesFromCalendar
 - `recurring-events.ts`: createRecurringEvent, editRecurringEvent, deleteRecurringEvent, getExpandedEvents, createAcademicExclusion, deleteAcademicExclusion
 - `schedule-image.ts`: extractClassesFromScheduleImage
 

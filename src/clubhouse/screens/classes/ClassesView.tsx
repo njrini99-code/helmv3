@@ -86,13 +86,23 @@ export function ClassesView({ data, writes, statusWrites }: { data: ChClassesPag
 
   // ── Calendar sync: one action for one class or many (CH-12002) ─────────────
   const syncAction = async (list: ChClass[], starts: Record<string, string | undefined>): Promise<ServerResult<{ failed: string[]; total: number }>> => {
-    const results = await Promise.all(
-      list.map(async (c) => {
-        const from = starts[c.id];
-        const r = normalise(await writes.sync(c, from ? { semesterStartDate: from } : undefined));
-        return { c, ok: r.success, error: r.success ? undefined : r.error };
-      }),
-    );
+    const optsOf = (c: ChClass) => {
+      const from = starts[c.id];
+      return from ? { semesterStartDate: from } : undefined;
+    };
+    // One server call for the whole list when the writes offer it (the live ones do): a schedule of five classes was five calls run one after another.
+    const many = writes.syncMany ? await writes.syncMany(list.map((c) => ({ c, opts: optsOf(c) }))) : null;
+    const results = many
+      ? list.map((c, i) => {
+          const r = normalise(many[i] ?? { success: false, error: 'The calendar sync failed.' });
+          return { c, ok: r.success, error: r.success ? undefined : r.error };
+        })
+      : await Promise.all(
+          list.map(async (c) => {
+            const r = normalise(await writes.sync(c, optsOf(c)));
+            return { c, ok: r.success, error: r.success ? undefined : r.error };
+          }),
+        );
     mark(
       results.filter((x) => x.ok).map((x) => x.c.id),
       false,

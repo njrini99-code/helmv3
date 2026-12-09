@@ -1,6 +1,6 @@
 'use client';
 
-import { removeClassFromCalendar, syncClassToCalendar } from '@/app/golf/actions/calendar-sync';
+import { removeClassFromCalendar, removeClassesFromCalendar, syncClassToCalendar, syncClassesToCalendar } from '@/app/golf/actions/calendar-sync';
 import { createClient } from '@/lib/supabase/client';
 import { heldTable } from '@/lib/supabase/held-table';
 import { generateClassColor } from '@/lib/utils/schedule-parser';
@@ -46,11 +46,26 @@ export interface ChClassesWrites {
   removeAll(ids: string[]): Promise<ServerResult<ChRemoveAllData>>;
   /** Put one saved class on the team calendar (a diff-upsert, so repeating it is safe). A class with no start or no end time is taken off the calendar instead. */
   sync(c: ChClass, opts?: { semesterStartDate?: string }): Promise<ServerResult>;
+  /**
+   * `sync`, for a list, in ONE server call: the sign-in and team checks and the team's zone are read once, the classes are written side by side, and
+   * the calendar is revalidated once, where a call per class ran one after another and re-rendered the page each time. One result per class, in the
+   * order given. Optional: a writes set without it (the preview's, a test's) is synced class by class.
+   */
+  syncMany?(items: Array<{ c: ChClass; opts?: { semesterStartDate?: string } }>): Promise<ServerResult[]>;
   /** Save the reviewed rows of an import, skipping classes already on the schedule. */
   /** `known`: the stored rows the skipped ones matched, so a page that never saw them (an earlier attempt's answer was lost) can show and sync them. */
   importRows(rows: ChImportRow[]): Promise<ServerResult<{ rows: ChClassRow[]; skipped: string[]; known?: ChClassRow[] }>>;
   /** Read a screenshot, PDF, TXT file or pasted text into review rows. */
   read(source: ChReadSource): Promise<ChReadResult>;
+}
+
+/** The most classes one calendar call takes (the server's `MAX_SYNC_BATCH` and `MAX_REMOVE_BATCH`): a longer list goes in calls of this size, one after another. */
+const SYNC_CALL_SIZE = 20;
+const REMOVE_CALL_SIZE = 40;
+function inCalls<T>(list: readonly T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
 }
 
 const COLUMNS = 'id, class_name, instructor, days, start_time, end_time, building, room, credits, color, notes, semester, created_at';
@@ -194,15 +209,21 @@ export function createLiveClassesWrites(ctx: { playerId: string; teamId: string;
       // are still on the team calendar keeps its row: once the row is gone nothing can target its [class:<id>] tag.
       const cleared: string[] = [];
       const kept: ChRemoveAllData['kept'] = [];
-      for (const id of ids) {
-        try {
-          const removal = await removeClassFromCalendar(id);
-          if (removal?.success) cleared.push(id);
-          else kept.push({ id, reason: removal?.error ?? 'unknown error' });
-        } catch (err) {
-          chReport(err, { surface: 'classes.removeAll', action: 'removeClassFromCalendar', severity: 'low' });
-          kept.push({ id, reason: 'The calendar removal did not finish.' });
-        }
+      // One server call for the whole list: a call per class ran one after another, each one's checks and the page's re-render repeated per class.
+      // A list longer than one call takes goes in calls of that size; a call that throws leaves its classes, and the ones after it, kept.
+      const removals: Awaited<ReturnType<typeof removeClassesFromCalendar>> = [];
+      let stopped = false;
+      try {
+        for (const part of inCalls(ids, REMOVE_CALL_SIZE)) removals.push(...(await removeClassesFromCalendar(part)));
+      } catch (err) {
+        stopped = true;
+        chReport(err, { surface: 'classes.removeAll', action: 'removeClassesFromCalendar', severity: 'low' });
+      }
+      for (const [i, id] of ids.entries()) {
+        const removal = removals.find((r) => r.classId === id) ?? (stopped ? undefined : removals[i]);
+        if (removal?.success) cleared.push(id);
+        else if (!removal && stopped) kept.push({ id, reason: 'The calendar removal did not finish.' });
+        else kept.push({ id, reason: removal?.error ?? 'unknown error' });
       }
       let removed: string[] = [];
       let offCalendar: string[] = [];
@@ -261,6 +282,42 @@ export function createLiveClassesWrites(ctx: { playerId: string; teamId: string;
       } catch (err) {
         chReport(err, { surface: 'classes.sync', action: 'syncClassToCalendar', severity: 'low' });
         return { success: false, error: 'The calendar sync did not finish. Try again, or open the class and save it.' };
+      }
+    },
+
+    async syncMany(items) {
+      const failed = (error: string): ServerResult[] => items.map(() => ({ success: false, error }));
+      try {
+        const results: ServerResult[] = items.map(() => ({ success: true }));
+        // A class with no start or no end comes off the calendar rather than going on it (see `sync`); the rest go on, in one call each way.
+        const timed = items.map((x, i) => ({ ...x, i })).filter((x) => hasTime(x.c));
+        const untimed = items.map((x, i) => ({ ...x, i })).filter((x) => !hasTime(x.c));
+        const putAll = async () => {
+          const out: Awaited<ReturnType<typeof syncClassesToCalendar>> = [];
+          for (const part of inCalls(timed, SYNC_CALL_SIZE)) out.push(...(await syncClassesToCalendar(part.map(({ c, opts }) => ({ classData: syncDataOf(c, ctx.term, opts), classId: c.id })), ctx.playerId, ctx.teamId)));
+          return out;
+        };
+        const offAll = async () => {
+          const out: Awaited<ReturnType<typeof removeClassesFromCalendar>> = [];
+          for (const part of inCalls(untimed, REMOVE_CALL_SIZE)) out.push(...(await removeClassesFromCalendar(part.map(({ c }) => c.id))));
+          return out;
+        };
+        const [put, off] = await Promise.all([putAll(), offAll()]);
+        timed.forEach(({ c, i }, k) => {
+          const r = put.find((x) => x.classId === c.id) ?? put[k];
+          if (!r) results[i] = { success: false, error: 'The calendar sync failed.' };
+          else if (!r.success) results[i] = { success: false, error: r.error ?? 'The calendar sync failed.' };
+          // A sync that wrote nothing for a class that has days and a time is the failure the other checks miss: no error, an empty calendar.
+          else if (r.noMeetings && c.days.length > 0) results[i] = { success: false, error: r.noMeetingsReason ?? 'No meetings were scheduled.' };
+        });
+        untimed.forEach(({ c, i }, k) => {
+          const r = off.find((x) => x.classId === c.id) ?? off[k];
+          if (!r?.success) results[i] = { success: false, error: r?.error ?? 'The calendar sync failed.' };
+        });
+        return results;
+      } catch (err) {
+        chReport(err, { surface: 'classes.sync', action: 'syncClassesToCalendar', severity: 'low' });
+        return failed('The calendar sync did not finish. Try again, or open the class and save it.');
       }
     },
 

@@ -17252,7 +17252,7 @@
     "item": 2,
     "name": "THE_IMPORT_RESULT_SAYS_WHAT_REACHED_THE_CALENDAR",
     "meaning": "The Schedule imported view says how many classes were imported and counts as on the calendar only those that can be: \"3 of 4 are on your calendar and repeat weekly until Dec 15\" (until each class's own term end, or \"until the end of their terms, Dec 15 and May 15\" when they differ), then \"Not on your calendar: PHIL 150 (no meeting days) and HIST 210 (no time set). Open the class to add what's missing.\" It says \"Adding them to your calendar…\" while the sync runs, and \"Some didn't reach your calendar. Use Retry sync on the Classes page.\" when one failed. An import where no class can be on the calendar never says they are.",
-    "status": "reserved",
+    "status": "implemented",
     "where": "src/clubhouse/screens/classes/ImportSchedule.tsx#ImportedView; src/clubhouse/data/classes-shape.ts#calendarGap, gapReason, termEnd",
     "tests": [
       "src/clubhouse/__tests__/classes.test.tsx"

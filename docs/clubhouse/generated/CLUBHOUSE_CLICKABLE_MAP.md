@@ -1825,17 +1825,17 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/classes/ClassesView.tsx`
 
-- CTL-P012-021 336 `IconButton` "More for your classes" (button)
-- CTL-P012-022 398 `PhoneIconAction` "Add or import a class" (onClick)
-- CTL-P012-023 429 `Button` "Import schedule" (button, onClick)
-- CTL-P012-024 435 `Button` "Add class" (button, onClick)
-- CTL-P012-025 446 `Button` "Try again" (button, onClick) CH-12201
-- CTL-P012-026 454 `Button` "Import schedule" (button, onClick) CH-12301
-- CTL-P012-027 457 `Button` "Add a class" (button, onClick) CH-12301
-- CTL-P012-028 555 `Button` "Keep it" (button, onClick) CH-12501
-- CTL-P012-029 558 `Button` "{Removing…|Remove clas…" (button, onClick) CH-12501
-- CTL-P012-030 587 `Button` "Keep them" (button, onClick) CH-12503
-- CTL-P012-031 591 `Button` "{Deleting…|Delete all …" (button, onClick) CH-12503
+- CTL-P012-021 346 `IconButton` "More for your classes" (button)
+- CTL-P012-022 408 `PhoneIconAction` "Add or import a class" (onClick)
+- CTL-P012-023 439 `Button` "Import schedule" (button, onClick)
+- CTL-P012-024 445 `Button` "Add class" (button, onClick)
+- CTL-P012-025 456 `Button` "Try again" (button, onClick) CH-12201
+- CTL-P012-026 464 `Button` "Import schedule" (button, onClick) CH-12301
+- CTL-P012-027 467 `Button` "Add a class" (button, onClick) CH-12301
+- CTL-P012-028 565 `Button` "Keep it" (button, onClick) CH-12501
+- CTL-P012-029 568 `Button` "{Removing…|Remove clas…" (button, onClick) CH-12501
+- CTL-P012-030 597 `Button` "Keep them" (button, onClick) CH-12503
+- CTL-P012-031 601 `Button` "{Deleting…|Delete all …" (button, onClick) CH-12503
 
 ### `src/clubhouse/screens/classes/ExamSheet.tsx`
 

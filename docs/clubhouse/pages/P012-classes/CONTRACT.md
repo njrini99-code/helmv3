@@ -27,13 +27,11 @@ the Fairway page at the same address (`LegacyClassesPage.tsx`) until it was
 deleted with Fairway on 2026-11-14; a coach now gets nothing here. Every
 contract below is a player's.
 
-The hand contracts (the rows with no code) are all `reserved`: a hand contract
-is `implemented`
-only when a test title carries its Bridge ID, and the Classes tests were written
-before these IDs
-existed. VERIFY.md says, for each, whether a test in `classes.test.tsx` covers
-it, covers part of
-it, or none does.
+The hand contracts (the rows with no code) are `reserved` until a test title
+carries their Bridge ID, and the Classes tests were written before these IDs
+existed. 120901 and 120902 are `implemented` (a test names each). VERIFY.md says,
+for each of the rest, whether a test in `classes.test.tsx` covers it, covers part
+of it, or none does.
 
 ## 01 — Default / core UI
 
