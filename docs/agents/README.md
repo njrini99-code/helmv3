@@ -24,11 +24,13 @@ what "done" means. Feature knowledge lives in short hubs under `docs/features/`,
 
 There are no always-on rules: every file in `.claude/rules/` is path-scoped.
 
-Context budget. `/context` shows what loads; MCP tools are deferred (loaded when searched), so the always-on
-cost is instructions, skill and agent descriptions. `.claude/settings.json` turns off the `code-modernization`
-plugin here and lists rarely used built-in skills as `name-only` (`skillOverrides`). On Nick's machine,
-`.claude/settings.local.json` also sets `syncClaudeAiSkills` and `syncClaudeAiPlugins` to `false`, so
-claude.ai's document and old UI skills stay out of this repo. `REVIEW.md` is the checklist `/code-review` follows.
+Context budget. `/context` shows what loads; MCP tools are deferred (loaded when
+searched), so the always-on cost is instructions, skill and agent descriptions.
+`.claude/settings.json` turns off the `code-modernization` plugin here and lists
+rarely used built-in skills as `name-only` (`skillOverrides`). On Nick's
+machine, `.claude/settings.local.json` also sets `syncClaudeAiSkills` and
+`syncClaudeAiPlugins` to `false`, so claude.ai's document and old UI skills stay
+out of this repo. `REVIEW.md` is the checklist `/code-review` follows.
 
 ## Skills (one source each)
 Canonical copies live in `.agents/skills/` (Codex reads it directly); `.claude/skills/<name>` is a
@@ -108,8 +110,8 @@ itself after a merge (and merging waits on Nick's word).
 Keep `AGENTS.md` under about 900 tokens and every rule path-scoped. Add knowledge to a hub, not to
 instructions. After a change, run `npm run docs:check` and measure a fresh session
 (`claude -p "Reply with the single word ok." --output-format json --model sonnet`) against the previous
-number: 69,326 tokens before this layer, 56,004 after (9 Dec 2026). `/context`: 18.9k → 17.9k after the
-context-budget settings (skills 9.9k → 3.5k).
+number: 69,326 tokens before this layer, 56,004 after (9 Dec 2026). `/context`:
+18.9k → 17.9k after the context-budget settings (skills 9.9k → 3.5k).
 
 ## What changed on 9 Dec 2026, and how to undo it
 The previous `AGENTS.md`, `CLAUDE.md`, `src/clubhouse/AGENTS.md`, eleven rules, four agents, four skills and
