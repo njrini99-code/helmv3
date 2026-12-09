@@ -154,12 +154,12 @@ describe('a new workspace defaults to parkable, --keep opts out', () => {
   // The marker is written by scripts/lib/create-workspace.mjs, not
   // scripts/new-worktree.sh directly — that file is now a thin CLI wrapper
   // that only parses flags and hands them to the shared module.
-  const module = readFileSync(resolve(REPO, 'scripts/lib/create-workspace.mjs'), 'utf-8');
+  const moduleSource = readFileSync(resolve(REPO, 'scripts/lib/create-workspace.mjs'), 'utf-8');
 
   /** The object literal that is actually written, not the prose around it. */
   const emitted = (() => {
-    const open = module.indexOf('const marker = {', module.indexOf('.helm/workspace.json'));
-    return module.slice(open, module.indexOf('};', open));
+    const open = moduleSource.indexOf('const marker = {', moduleSource.indexOf('.helm/workspace.json'));
+    return moduleSource.slice(open, moduleSource.indexOf('};', open));
   })();
 
   it('scripts/lib/create-workspace.mjs writes parkPolicy from the keep flag, defaulting to PARK_IF_REPRODUCIBLE', () => {

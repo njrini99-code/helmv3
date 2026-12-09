@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 import jsxA11y from "eslint-plugin-jsx-a11y";
+import nextPlugin from "@next/eslint-plugin-next";
 import globals from "globals";
 
 // W0 (2026-05-28) — six custom rules that enforce the canonical design
@@ -154,6 +155,22 @@ export default tseslint.config(
         budget: "readonly",
         workflow: "readonly",
       },
+    },
+  },
+  // Next.js's own rules (recommended + Core Web Vitals), added 2026-12-09: the
+  // repo had none. Three start off because existing code breaks them:
+  // no-img-element (30 sites), no-html-link-for-pages (17) and
+  // no-before-interactive-script-outside-document (1). Turn each on after its
+  // sites are fixed; every other rule is already clean and now guards new code.
+  {
+    files: ["src/**/*.{ts,tsx,js,jsx}"],
+    plugins: { "@next/next": nextPlugin },
+    rules: {
+      ...nextPlugin.configs.recommended.rules,
+      ...nextPlugin.configs["core-web-vitals"].rules,
+      "@next/next/no-img-element": "off",
+      "@next/next/no-html-link-for-pages": "off",
+      "@next/next/no-before-interactive-script-outside-document": "off",
     },
   },
   {

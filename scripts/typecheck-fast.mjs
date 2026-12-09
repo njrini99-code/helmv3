@@ -98,7 +98,7 @@ function main() {
   }
   const r = spawnSync(
     process.execPath,
-    [join(ROOT, 'scripts/serialize.mjs'), '--weight', '2', '--', join(ROOT, 'node_modules/.bin/tsgo'), '--noEmit', '-p', 'tsconfig.json', ...args],
+    [join(ROOT, 'scripts/serialize.mjs'), '--weight', '2', '--', join(ROOT, 'node_modules/@typescript/native/bin/tsc'), '--noEmit', '-p', 'tsconfig.json', ...args],
     { cwd: ROOT, stdio: 'inherit' },
   );
   const code = r.status ?? 1;

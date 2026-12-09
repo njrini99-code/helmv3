@@ -130,7 +130,7 @@ export function parsePsParents(output) {
   return rows;
 }
 
-const STRAY = /node_modules\/\.bin\/vitest|vitest\/dist\/|[/\s]tsgo(\s|$)|typescript\/bin\/tsc|ms-playwright\/|playwright\/lib\/|@playwright\/test|node_modules\/\.bin\/playwright test/;
+const STRAY = /node_modules\/\.bin\/vitest|vitest\/dist\/|[/\s]tsgo(\s|$)|typescript\/bin\/tsc|\/bin\/tsc6?(\s|$)|ms-playwright\/|playwright\/lib\/|@playwright\/test|node_modules\/\.bin\/playwright test/;
 
 /** A check, test or browser process orphaned to launchd for longer than `minAgeMs`. Never the user's own Chrome. Pure. */
 export function isStray({ ppid, ageMs, command }, minAgeMs = 30 * 60 * 1000) {
