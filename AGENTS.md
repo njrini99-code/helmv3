@@ -137,7 +137,10 @@ files and the test commands.
 Use the tools present in this session. A missing tool or expired login is a
 connection problem: use another connector or the repo-local CLI
 (`./node_modules/.bin/{supabase,vercel}`). Do not conclude a service is
-unreachable from an old doc or a missing env token.
+unreachable from an old doc or a missing env token. The Vercel CLI is pinned in
+`package.json`; `npm run vc -- <command>` runs it against the team, and
+`vercel:doctor`, `vercel:security`, `vercel:firewall` and `vercel:docs` cover
+the common reads.
 
 ## Database
 
