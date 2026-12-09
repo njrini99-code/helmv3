@@ -31,8 +31,6 @@ name: Clubhouse journeys
 # server answers 404.
 
 on:
-  schedule:
-    - cron: '47 9 * * *'
   workflow_dispatch:
     inputs:
       screens:

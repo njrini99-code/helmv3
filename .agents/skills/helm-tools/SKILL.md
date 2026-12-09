@@ -184,8 +184,8 @@ log each one in the run's `writes.md`. List and file:line in
 | Real-route shots, both roles | `npx playwright test e2e/clubhouse-route-shots.spec.ts` | WebKit |
 | Motion gate: what animates on every phone gate screen, Reduce Motion on and off, against D-64 | `CH_QUALITY=1 npx playwright test -c playwright.clubhouse.config.ts --project motion-phone` | WebKit (W) |
 | Browser suites on this laptop | The rows above that use `playwright.clubhouse*.config.ts` or `sweep --start-dev` do not start their own `next dev` locally (8-9 GB each): run them in CI (`gh workflow run clubhouse-quality.yml --ref <branch>`, `clubhouse-journeys.yml`), or against your own `npm run dev` with `CH_BASE=http://127.0.0.1:<port>`; `HELM_LOCAL_BROWSER_SUITE=1` overrides (`docs/operations/GATES.md`) | n/a |
-| Pixel regression on the gate screens (baselines from the nightly run on `main`) | `CH_QUALITY=1 CH_PIXELS=1 CH_VISUAL_BASELINES=<dir> npx playwright test -c playwright.clubhouse.config.ts --project pixels-phone --project pixels-desktop` | WebKit 390 + Chromium 1440 |
-| The live site, logged out: five public pages, GET only, telemetry held, nothing written | `node scripts/clubhouse/audit/prod-public.mjs` (nightly: `clubhouse-prod-public.yml`) | WebKit (W) |
+| Pixel regression on the gate screens (baselines from a dispatched run on `main`) | `CH_QUALITY=1 CH_PIXELS=1 CH_VISUAL_BASELINES=<dir> npx playwright test -c playwright.clubhouse.config.ts --project pixels-phone --project pixels-desktop` | WebKit 390 + Chromium 1440 |
+| The live site, logged out: five public pages, GET only, telemetry held, nothing written | `node scripts/clubhouse/audit/prod-public.mjs` (on demand: dispatch `clubhouse-prod-public.yml`) | WebKit (W) |
 
 Never run `hairlines.mjs`, `pressed-hover.mjs` or `radius-steps.mjs` with
 `--apply`, or `spacing-scale` / `type-roles` in write mode, during an audit:
