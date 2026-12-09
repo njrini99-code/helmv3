@@ -49,7 +49,7 @@ function readFrontmatter(filePath) {
 
 function truncate(s, max) {
   if (!s) return '';
-  const clean = s.replace(/\s+/g, ' ').trim();
+  const clean = s.replace(/\s+/g, ' ').replace(/</g, '&lt;').replace(/>/g, '&gt;').trim();
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max);
   const lastSpace = cut.lastIndexOf(' ');
