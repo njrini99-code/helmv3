@@ -1,12 +1,18 @@
 # Roles and permissions
-Status: draft. Code pointers verified against the tree on 2026-12-09; the behavior sections are
-for Nick to confirm. Owner: Nick.
+Status: current. Behavior lives in the Clubhouse page docs linked below; this hub only routes. Owner: Nick.
 
 ## Purpose and roles
 Who can see and change what: coach, player, staff and admin, per team; enforced by RLS in the database.
 
 ## Observable behavior
-Not yet written down. Confirm with Nick before treating any behavior here as approved.
+Written down and approved in the Clubhouse page docs. Read these, not this file:
+
+| Page | Behavior, design, wiring | Every state (errors, empty, loading, toasts) | Every button and action |
+| --- | --- | --- | --- |
+| P015 — Auth | [page docs](../../../docs/clubhouse/pages/P015-auth/PAGE.md) | [catalog](../../../docs/clubhouse/catalog/auth.md) | [manifest](../../../config/clubhouse/pages/P015-auth.json) (3 actions) |
+| P008 — Settings | [page docs](../../../docs/clubhouse/pages/P008-settings/PAGE.md) | [catalog](../../../docs/clubhouse/catalog/settings.md) | [manifest](../../../config/clubhouse/pages/P008-settings.json) (29 actions) |
+
+Who can open each address: [CLUBHOUSE_ROUTE_MAP](../../clubhouse/generated/CLUBHOUSE_ROUTE_MAP.md).
 
 ## Implementation pointers
 - Server: `src/lib/auth/` (`golf-dashboard-role.ts`, `ownership.ts`, `verify-player-access.ts`, `session.ts`).

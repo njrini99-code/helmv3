@@ -1,12 +1,15 @@
 # BaseballHelm
-Status: draft. Code pointers verified against the tree on 2026-12-09; the behavior sections are
-for Nick to confirm. Owner: Nick.
+Status: current. This hub routes to the docs below. Owner: Nick.
 
 ## Purpose and roles
 The baseball app: teams, players, stats and recruiting, on Fairway's design system.
 
 ## Observable behavior
-Not yet written down. Confirm with Nick before treating any behavior here as approved.
+Written down in:
+- [BASEBALLHELM_CANONICAL_SPEC](../../baseball/BASEBALLHELM_CANONICAL_SPEC.md) (the spec)
+- [BASEBALL_STATS_SOURCE_OF_TRUTH](../../operations/BASEBALL_STATS_SOURCE_OF_TRUTH.md)
+- [baseball-route-contract-runbook](../../operations/baseball-route-contract-runbook.md)
+- [BASEBALLHELM_PRODUCTION_ROADMAP](../../baseball/BASEBALLHELM_PRODUCTION_ROADMAP.md) (plan)
 
 ## Implementation pointers
 - `src/app/baseball/`, `src/lib/baseball/`, components `src/components/baseball/`; tables `baseball_*`.

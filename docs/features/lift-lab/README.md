@@ -1,12 +1,11 @@
 # Lift Lab
-Status: draft. Code pointers verified against the tree on 2026-12-09; the behavior sections are
-for Nick to confirm. Owner: Nick.
+Status: no behavior doc yet. Owner: Nick.
 
 ## Purpose and roles
 Strength and lifting programs; tables `helm_lifting_*`.
 
 ## Observable behavior
-Not yet written down. Confirm with Nick before treating any behavior here as approved.
+No behavior doc exists yet; the code is the source of truth.
 
 ## Implementation pointers
 - `src/app/lifting/`, `src/lib/lifting/`.

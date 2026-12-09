@@ -1,12 +1,16 @@
 # Qualifiers
-Status: draft. Code pointers verified against the tree on 2026-12-09; the behavior sections are
-for Nick to confirm. Owner: Nick.
+Status: current. Behavior lives in the Clubhouse page docs linked below; this hub only routes. Owner: Nick.
 
 ## Purpose and roles
 Coaches run qualifying rounds; standings decide who travels.
 
 ## Observable behavior
-Not yet written down. Confirm with Nick before treating any behavior here as approved.
+Written down and approved in the Clubhouse page docs. Read these, not this file:
+
+| Page | Behavior, design, wiring | Every state (errors, empty, loading, toasts) | Every button and action |
+| --- | --- | --- | --- |
+| P009 — Qualifiers | [page docs](../../../docs/clubhouse/pages/P009-qualifiers/PAGE.md) | [catalog](../../../docs/clubhouse/catalog/qualifiers.md) | [manifest](../../../config/clubhouse/pages/P009-qualifiers.json) (17 actions) |
+| P016 — Tournaments | [page docs](../../../docs/clubhouse/pages/P016-tournaments/PAGE.md) | [catalog](../../../docs/clubhouse/catalog/tournaments.md) | [manifest](../../../config/clubhouse/pages/P016-tournaments.json) (16 actions) |
 
 ## Implementation pointers
 - UI: `src/clubhouse/screens/qualifiers/`, route `src/clubhouse/routes/qualifiers.tsx`.

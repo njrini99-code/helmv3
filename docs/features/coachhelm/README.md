@@ -1,12 +1,15 @@
 # CoachHelm (AI coach)
-Status: draft. Code pointers verified against the tree on 2026-12-09; the behavior sections are
-for Nick to confirm. Owner: Nick.
+Status: current. Behavior lives in the Clubhouse page docs linked below; this hub only routes. Owner: Nick.
 
 ## Purpose and roles
 CoachHelm reads a team's and a player's golf data and turns it into insights, plans and chat answers for coaches and players.
 
 ## Observable behavior
-Not yet written down. Confirm with Nick before treating any behavior here as approved.
+Written down and approved in the Clubhouse page docs. Read these, not this file:
+
+| Page | Behavior, design, wiring | Every state (errors, empty, loading, toasts) | Every button and action |
+| --- | --- | --- | --- |
+| P013 — CoachHelm | [page docs](../../../docs/clubhouse/pages/P013-coachhelm/PAGE.md) | [catalog](../../../docs/clubhouse/catalog/coachhelm.md) | [manifest](../../../config/clubhouse/pages/P013-coachhelm.json) (5 actions) |
 
 ## Implementation pointers
 - Engine and reads: `src/lib/coachhelm/` (start at its `README.md`).

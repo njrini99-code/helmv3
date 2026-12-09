@@ -1,12 +1,15 @@
 # Calendar
-Status: draft. Code pointers verified against the tree on 2026-12-09; the behavior sections are
-for Nick to confirm. Owner: Nick.
+Status: current. Behavior lives in the Clubhouse page docs linked below; this hub only routes. Owner: Nick.
 
 ## Purpose and roles
 Team events (practices, qualifiers, tournaments, classes) on one calendar for coaches and players.
 
 ## Observable behavior
-Not yet written down. Confirm with Nick before treating any behavior here as approved.
+Written down and approved in the Clubhouse page docs. Read these, not this file:
+
+| Page | Behavior, design, wiring | Every state (errors, empty, loading, toasts) | Every button and action |
+| --- | --- | --- | --- |
+| P006 — Calendar | [page docs](../../../docs/clubhouse/pages/P006-calendar/PAGE.md) | [catalog](../../../docs/clubhouse/catalog/calendar.md) | [manifest](../../../config/clubhouse/pages/P006-calendar.json) (28 actions) |
 
 ## Implementation pointers
 - UI: `src/clubhouse/screens/calendar/`, route `src/clubhouse/routes/calendar.tsx`; logic `src/lib/calendar/`.

@@ -1,12 +1,15 @@
 # Messages
-Status: draft. Code pointers verified against the tree on 2026-12-09; the behavior sections are
-for Nick to confirm. Owner: Nick.
+Status: current. Behavior lives in the Clubhouse page docs linked below; this hub only routes. Owner: Nick.
 
 ## Purpose and roles
 Team messaging between coaches and players: threads, replies, polls, read receipts.
 
 ## Observable behavior
-Not yet written down. Confirm with Nick before treating any behavior here as approved.
+Written down and approved in the Clubhouse page docs. Read these, not this file:
+
+| Page | Behavior, design, wiring | Every state (errors, empty, loading, toasts) | Every button and action |
+| --- | --- | --- | --- |
+| P007 — Messages | [page docs](../../../docs/clubhouse/pages/P007-messages/PAGE.md) | [catalog](../../../docs/clubhouse/catalog/messages.md) | [manifest](../../../config/clubhouse/pages/P007-messages.json) (20 actions) |
 
 ## Implementation pointers
 - UI: `src/clubhouse/screens/messages/`, route `src/clubhouse/routes/messages.tsx`.

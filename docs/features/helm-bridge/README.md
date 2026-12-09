@@ -1,12 +1,14 @@
 # Helm Bridge (admin spaces)
-Status: draft. Code pointers verified against the tree on 2026-12-09; the behavior sections are
-for Nick to confirm. Owner: Nick.
+Status: current. This hub routes to the docs below. Owner: Nick.
 
 ## Purpose and roles
 The internal admin and operations space: today, people, product, reliability and shipping views.
 
 ## Observable behavior
-Not yet written down. Confirm with Nick before treating any behavior here as approved.
+Written down in:
+- [BRIDGE_UI_MAP](../../bridge/generated/BRIDGE_UI_MAP.md) (generated)
+- [CLUBHOUSE_BRIDGE_MAP](../../clubhouse/generated/CLUBHOUSE_BRIDGE_MAP.md) (generated)
+- [Page contract and Bridge spec](../../clubhouse/foundation-v2/04_PAGE_CONTRACT_AND_BRIDGE_SPEC.md)
 
 ## Implementation pointers
 - `src/app/admin/spaces/` (`today`, `people`, `product`, `reliability`, `ship`, `desk`); shared look in `spaces/_ui`.
