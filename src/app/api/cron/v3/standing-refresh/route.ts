@@ -44,7 +44,6 @@ import {
 import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
 import { notifyStandingPercentileChanged, notifyWeeklyDigest } from '@/lib/coachhelm/v3/notifications/notify';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 interface RefreshSummary {

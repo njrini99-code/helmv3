@@ -30,7 +30,6 @@ import { isDemoRefreshEnabled } from '@/lib/golf/demo/flag';
 import { refreshDemoTeam } from '@/lib/golf/demo/refresh';
 import { DemoPlumbingMissingError } from '@/lib/golf/demo/writer';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 export async function GET(req: NextRequest) {

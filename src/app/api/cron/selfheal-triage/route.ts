@@ -52,7 +52,6 @@ import { getProductionDeployAt, RELEASE_GRACE_MS } from '@/lib/admin/auto-resolv
 import type { RcaAnalysis, RcaResult } from '@/lib/admin/rca';
 import type { Json } from '@/lib/types/database';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 /** `background_job_logs.job_type` this route's RICH heartbeat writes under —

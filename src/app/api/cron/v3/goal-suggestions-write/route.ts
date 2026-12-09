@@ -21,7 +21,6 @@ import { runSuggestionWriter } from '@/lib/coachhelm/v3/goals/suggestion-writer'
 import { notifyEngineSuggestedGoals } from '@/lib/coachhelm/v3/notifications/notify';
 import { recordJobRun } from '@/lib/admin/job-log';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 export async function GET(req: NextRequest) {

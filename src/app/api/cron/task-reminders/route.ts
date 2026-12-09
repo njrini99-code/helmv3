@@ -29,7 +29,6 @@ import { logServerError, logServerEvent } from '@/lib/server-error-logger';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { describeError } from '@/lib/utils/describe-error';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 export async function GET(req: NextRequest) {

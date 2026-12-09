@@ -26,7 +26,6 @@ import { describeError } from '@/lib/utils/describe-error';
 import { TEAMS_PER_CHUNK } from '@/lib/coachhelm/v3/standing/refresh';
 import { isStandingQueueMissing, isStandingRefreshBusy, untypedRpc, STANDING_DIRTY_MAX_WAIT_SECONDS, STANDING_DIRTY_QUIET_SECONDS } from '@/lib/coachhelm/v3/standing/refresh-queue';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 interface DirtyPassSummary {

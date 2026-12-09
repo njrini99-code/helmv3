@@ -58,7 +58,6 @@ function isoWeekStartKey(d: Date): string {
   return monday.toISOString().slice(0, 10);
 }
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 interface SendSummary {

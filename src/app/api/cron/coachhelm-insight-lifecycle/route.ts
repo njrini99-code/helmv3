@@ -82,7 +82,6 @@ import { isRecheckEnabled } from '@/lib/coachhelm/v3/lifecycle/flag';
 import { loadCanaryPlayerTeams, runWithCoachHelmTeams } from '@/lib/coachhelm/canary';
 import { runCheckpointLifecycle } from '@/lib/coachhelm/v3/lifecycle/job';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 const PAGE_SIZE = 2000;

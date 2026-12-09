@@ -27,8 +27,6 @@ import { describeError } from '@/lib/utils/describe-error';
  * Stripe and nothing in Supabase would ever know.
  */
 
-export const runtime = 'nodejs';
-
 /**
  * Statuses from which an invoice never moves backwards.
  *

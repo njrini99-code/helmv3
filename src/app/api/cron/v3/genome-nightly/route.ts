@@ -31,7 +31,6 @@ import { recordJobRun } from '@/lib/admin/job-log';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { describeError } from '@/lib/utils/describe-error';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 const PLAYERS_PER_INVOCATION = 25;

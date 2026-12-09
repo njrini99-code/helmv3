@@ -31,7 +31,6 @@ import { requireCronAuth } from '@/lib/cron/auth';
 import { computeTableSampleDelta, type TableCurrentSnapshot, type TablePriorSnapshot } from '@/lib/observability/supabase/table-health';
 import { flattenAnalysisSnapshot, type AnalysisSnapshotRaw } from '@/lib/observability/supabase/db-analysis';
 
-export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 type MaybePostgrestError = { code?: string | null; message?: string | null } | null;

@@ -35,8 +35,6 @@ import { mergeTags } from '@/lib/crm/merge-tags';
 import { applyUnsubTag } from '@/lib/crm/unsubscribe-token';
 import { buildOutreachExtras } from '@/lib/crm/outreach-headers';
 
-export const runtime = 'nodejs';
-
 const TICK_BATCH_SIZE = 100;
 
 // ============================================================================

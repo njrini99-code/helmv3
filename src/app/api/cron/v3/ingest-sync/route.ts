@@ -22,7 +22,6 @@ import type { IngestConnection, IngestProvider } from '@/lib/coachhelm/v3/ingest
 import { recordJobRun } from '@/lib/admin/job-log';
 import { describeError } from '@/lib/utils/describe-error';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 interface CronSummary {

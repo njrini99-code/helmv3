@@ -69,8 +69,6 @@ import { logServerError, logServerException } from '@/lib/server-error-logger';
 import { getRuntimeEnv, shouldPersistAdminTables } from '@/lib/telemetry-gate';
 import type { Json } from '@/lib/types';
 
-export const runtime = 'nodejs';
-
 /**
  * The founder's booking page — the only URL this route will ever emit, and
  * now the single source of truth for it. It lives server-side deliberately:

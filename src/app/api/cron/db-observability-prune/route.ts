@@ -35,7 +35,6 @@ import { recordJobRun } from '@/lib/admin/job-log';
 import { describeError } from '@/lib/utils/describe-error';
 import { requireCronAuth } from '@/lib/cron/auth';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 interface PruneResult {

@@ -37,7 +37,6 @@ import { isEmptyBrief } from '@/lib/coachhelm/v3/monday-brief/brief';
 import { buildMondayBriefEmail } from '@/lib/coachhelm/v3/monday-brief/email';
 import { MONDAY_BRIEF_PATH } from '@/lib/coachhelm/v3/monday-brief/words';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 interface MondayBriefRunSummary {

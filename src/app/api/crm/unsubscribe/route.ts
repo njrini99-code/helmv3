@@ -16,8 +16,6 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { verifyUnsubToken } from '@/lib/crm/unsubscribe-token';
 import { logServerError } from '@/lib/server-error-logger';
 
-export const runtime = 'nodejs';
-
 // Returns true only once the suppression row exists (or already existed) —
 // that row is the source of truth senders consult before sending. A failed
 // crm_coaches status update is logged but doesn't flip the result to false,

@@ -48,7 +48,6 @@ import { recordJobRun } from '@/lib/admin/job-log';
 import { describeError } from '@/lib/utils/describe-error';
 import { trustedExposure } from '@/lib/coachhelm/v3/causality/exposure-scope';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 /**

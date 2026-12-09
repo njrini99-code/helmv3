@@ -43,7 +43,6 @@ import type { Database } from '@/lib/types/database';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { logServerException } from '@/lib/server-error-logger';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 /**

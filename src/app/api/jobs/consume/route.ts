@@ -48,7 +48,6 @@ import { sendEmailNotificationDirect } from '@/lib/notifications/email';
 import { sendPushNotificationDirect } from '@/lib/notifications/push';
 import type { NotificationType } from '@/lib/notifications/types';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 const QUEUES = ['coachhelm_analysis', 'email_send', 'push_send'] as const;

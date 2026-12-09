@@ -14,7 +14,6 @@ import { loadBridgeGraph } from '@/lib/admin/clubhouse/graph-server';
 import { readLiveSnapshot } from '@/lib/admin/clubhouse/live';
 import { clubhouseDigest, type ClubhouseDigest } from '@/lib/admin/clubhouse/pulse';
 
-export const runtime = 'nodejs';
 export const maxDuration = 120;
 
 /**

@@ -20,7 +20,6 @@ import { requireCronAuth } from '@/lib/cron/auth';
 import { runSuggestionEvaluator } from '@/lib/coachhelm/v3/goals/suggestion-writer';
 import { recordJobRun } from '@/lib/admin/job-log';
 
-export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 export async function GET(req: NextRequest) {

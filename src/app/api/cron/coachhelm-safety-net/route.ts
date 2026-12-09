@@ -90,7 +90,6 @@ import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { PHILOSOPHY_DEFAULTS } from '@/lib/coachhelm/constants';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 const DEFAULT_STALE_THRESHOLD_MS = 30 * 24 * 60 * 60 * 1000;

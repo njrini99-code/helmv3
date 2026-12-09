@@ -42,7 +42,6 @@ import {
 } from '@/lib/coachhelm/v3/standing/refresh';
 import { describeError } from '@/lib/utils/describe-error';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 interface BackfillSummary {

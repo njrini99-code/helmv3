@@ -28,7 +28,6 @@ import { CLASS_AWARENESS_FLAG } from '@/lib/notifications/class-hold-core';
 import { runClassHoldRelease } from '@/lib/notifications/class-hold';
 import { sendPushNotificationDirect, shouldSendPush } from '@/lib/notifications/push';
 
-export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 const JOB = 'class-holds-release';

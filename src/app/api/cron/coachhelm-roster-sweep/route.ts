@@ -71,7 +71,6 @@ import {
 const isFailureKind = (kind: AnalysisOutcomeKind): boolean =>
   kind === 'retryable_failure' || kind === 'permanent_failure';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 const CONCURRENCY = 3;

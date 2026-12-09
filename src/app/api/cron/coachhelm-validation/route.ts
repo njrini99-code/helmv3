@@ -23,7 +23,6 @@ import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { describeError } from '@/lib/utils/describe-error';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 const BATCH_LIMIT = 500;

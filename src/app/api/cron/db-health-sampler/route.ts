@@ -46,7 +46,6 @@ import { computeDbHealthDelta, type DbHealthCurrentSnapshot, type DbHealthRawSna
 import { evaluateLockSnapshot, type LockSnapshotRow, type LockIncidentCandidate } from '@/lib/observability/supabase/locks';
 import { fetchSupabasePlatformMetrics } from '@/lib/observability/supabase/metrics-api';
 
-export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 type MaybePostgrestError = { code?: string | null; message?: string | null } | null;

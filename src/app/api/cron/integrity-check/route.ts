@@ -29,7 +29,6 @@ import { logServerEvent } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 import { requireCronAuth } from '@/lib/cron/auth';
 
-export const runtime = 'nodejs';
 export const maxDuration = 120;
 
 interface CheckResult {

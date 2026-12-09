@@ -41,7 +41,6 @@ import {
   type RankableStatement,
 } from '@/lib/observability/supabase/statement-ranking';
 
-export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 /** Top-K bound — brief §16 suggests 25-50; 50 is the ceiling the RPC itself

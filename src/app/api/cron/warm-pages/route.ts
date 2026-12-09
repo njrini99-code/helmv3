@@ -17,7 +17,6 @@ import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { pingWarmPage } from '@/lib/cron/warm-pages';
 
-export const runtime = 'nodejs';
 export const maxDuration = 30;
 
 const JOB = 'warm-pages';

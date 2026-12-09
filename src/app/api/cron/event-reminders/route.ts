@@ -54,7 +54,6 @@ import { describeError } from '@/lib/utils/describe-error';
 import { getValidTimezone, DEFAULT_TIMEZONE } from '@/lib/calendar/timezone';
 import { requireCronAuth } from '@/lib/cron/auth';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 /** Stop launching new send batches past this point so the row upsert for

@@ -54,7 +54,6 @@ import { recordJobRun } from '@/lib/admin/job-log';
 import { describeError } from '@/lib/utils/describe-error';
 import { requireCronAuth } from '@/lib/cron/auth';
 
-export const runtime = 'nodejs';
 // 300s, matching log-retention's choice for the same shape of risk: unlike
 // this route's steady-state nightly call, `helm_debug_prune`'s DELETE is
 // unbatched (see the migration's FK-order note), and the largest run this

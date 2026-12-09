@@ -16,8 +16,6 @@ import { logServerError } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';
 
-export const runtime = 'nodejs';
-
 export async function GET(request: Request) {
   await connection();
   const unauthorized = requireCronAuth(request);

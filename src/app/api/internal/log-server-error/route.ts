@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { logServerException } from '@/lib/server-error-logger';
 
-export const runtime = 'nodejs';
-
 /**
  * Edge→node capture bridge for the edge-runtime branch of onRequestError
  * (src/instrumentation.ts). The edge runtime cannot import

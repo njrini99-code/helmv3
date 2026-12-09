@@ -22,7 +22,6 @@ import { recordJobRun } from '@/lib/admin/job-log';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 
-export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 const LOOKBACK_DAYS = 90;

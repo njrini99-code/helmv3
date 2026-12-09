@@ -18,7 +18,6 @@ import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 import { runScheduledPublishes } from '@/lib/golf/practice-scheduled-publish';
 
-export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 const JOB = 'practice-scheduled-publish';
