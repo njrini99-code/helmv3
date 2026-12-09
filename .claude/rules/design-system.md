@@ -11,6 +11,8 @@ paths:
 
 ## Design System
 
+UI quality bar: `docs/design/UI_CONSTITUTION.md` (the owner's UI Constitution; code cites its articles, e.g. "Article XVII"). Read the article that covers what you are building.
+
 **Fairway is the design system for the existing Fairway dashboards.**
 Clubhouse is a separate tree: `src/clubhouse/**` and its flagged route
 integration follow `src/clubhouse/AGENTS.md` and `.claude/rules/clubhouse.md`,

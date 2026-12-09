@@ -7,6 +7,8 @@ paths:
 
 ## Clubhouse (the from-scratch GolfHelm UI)
 
+UI quality bar: `docs/design/UI_CONSTITUTION.md` (the owner's UI Constitution; code cites its articles, e.g. "Article XVII"). Read the article that covers what you are building.
+
 `src/clubhouse/` is a new UI tree built from the handoff in `design/handoff/`
 (the Fairway Clubhouse Edition spec). It is the only coach and player UI: the
 owner retired Fairway's coach and player screens. **The Fairway
