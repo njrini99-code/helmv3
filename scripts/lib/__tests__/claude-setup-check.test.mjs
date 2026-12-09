@@ -23,7 +23,8 @@ const write = (path, content) => {
   writeFileSync(path, typeof content === 'string' ? content : JSON.stringify(content));
 };
 beforeEach(() => {
-  // realpath: on macOS tmpdir() is a symlink into /private, and the code under test resolves paths.
+  // realpath: on macOS /tmp is a symlink to /private/tmp, and `git worktree
+  // list` reports the resolved path, so an unresolved temp dir never matched.
   dir = realpathSync(mkdtempSync(join(tmpdir(), 'claude-setup-')));
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
