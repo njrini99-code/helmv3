@@ -49,10 +49,14 @@ export function advisorKeys(findings) {
   );
 }
 
-/** `db lint` reports { results: [{ function, issues: [{ level, message }] }] }. */
+/**
+ * `db lint` reports [{ function, issues: [{ level, message }] }] (CLI v3) or
+ * the same list under { results } (CLI v2).
+ */
 export function lintKeys(report) {
   const keys = [];
-  for (const r of report?.results ?? []) {
+  const results = Array.isArray(report) ? report : (report?.results ?? []);
+  for (const r of results) {
     for (const issue of r.issues ?? []) {
       keys.push(`lint:${r.function}:${issue.level}:${issue.message}`);
     }
@@ -74,15 +78,20 @@ export function isLocalUrl(url) {
   }
 }
 
-/** The CLI prints progress lines before the JSON document; take the JSON. */
-function parseJsonTail(text, opener) {
-  const i = text.indexOf(opener);
-  if (i < 0) throw new Error('no JSON in CLI output');
-  return JSON.parse(text.slice(i, text.lastIndexOf(opener === '[' ? ']' : '}') + 1));
+/**
+ * The CLI may print progress lines before the JSON document; take the document
+ * that starts at the first line opening with `[` or `{` (v3 lint returns a bare
+ * array where v2 returned an object, so the shape is not assumed).
+ */
+export function parseJsonTail(text) {
+  const m = /(^|\n)[ \t]*([[{])/.exec(text);
+  if (!m) throw new Error('no JSON in CLI output');
+  const i = m.index + m[0].length - 1;
+  return JSON.parse(text.slice(i, text.lastIndexOf(m[2] === '[' ? ']' : '}') + 1));
 }
 
 function runCli(args) {
-  const res = spawnSync(CLI, [...args, '--db-url', DB_URL], { encoding: 'utf8' });
+  const res = spawnSync(CLI, [...args, `--remote=${DB_URL}`], { encoding: 'utf8' });
   if (res.error) throw res.error;
   return `${res.stdout ?? ''}`;
 }
@@ -96,9 +105,8 @@ function main() {
   try {
     const advisors = parseJsonTail(
       runCli(['db', 'advisors', '--type', 'all', '--level', 'warn', '--fail-on', 'none', '-o', 'json']),
-      '[',
     );
-    const lint = parseJsonTail(runCli(['db', 'lint', '--level', 'error', '--fail-on', 'none']), '{');
+    const lint = parseJsonTail(runCli(['db', 'lint', '--level', 'error', '--fail-on', 'none']));
     keys = [...advisorKeys(advisors), ...lintKeys(lint)];
   } catch (err) {
     console.error(`local-db-checks: could not run against the local stack: ${err.message}`);

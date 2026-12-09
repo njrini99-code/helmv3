@@ -31,5 +31,5 @@ for test_file in "$TEST_DIR"/*.sql; do
     grep -Ev '^\\i(r)? .*_helpers\.sql$' "$test_file"
   } > "$assembled_test"
 
-  "$SUPABASE_CLI" test db --local "$assembled_test"
+  "$SUPABASE_CLI" test db "$assembled_test"
 done

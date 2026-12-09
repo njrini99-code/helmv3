@@ -21,7 +21,7 @@
  *   (b) The file is not HOLD in supabase/migrations/HELD.md (or
  *       --held-override is given with a reason).
  *   (c) The ledger (supabase_migrations.schema_migrations, read via the
- *       repo-local CLI's `db query --linked`) does not already carry the
+ *       repo-local CLI's `db query --remote`) does not already carry the
  *       file's version.
  *   (d) Prints a PITR marker line (UTC timestamp) for the owner to record
  *       before taking a backup snapshot.
@@ -41,13 +41,13 @@
  * migrations OLDER than the remote ledger tip. With ten files pending, the
  * old step (f) would have swept nine unreviewed ones into production
  * alongside the named one; the workflow's sweep guard existed solely to
- * catch that. `db query --linked --file` is the single-file primitive
+ * catch that. `db query --file … --remote` is the single-file primitive
  * `db push` never had.
  *
  * What actually executes is the reviewed migration file byte for byte, plus
  * ONE appended `insert` recording the version in the ledger — the row
  * `db push` would have written. No `begin;`/`commit;` is added: the
- * Management API that backs `--linked` already runs a multi-statement body
+ * Management API that backs `--remote` already runs a multi-statement body
  * inside one transaction (probed with `set_config(..., is_local := true)`,
  * whose value set by the first statement is visible to the second), so the
  * migration and its ledger row commit or roll back together. Adding an
@@ -296,7 +296,7 @@ export function buildApplyBody(fileBasename, fileText) {
 /** (e) Print the exact body --apply would send. The plan IS the payload. */
 function printPlan(body) {
   process.stdout.write(
-    `\n--- SQL that --apply sends via 'supabase db query --linked --file' ---\n${body}\n--- end of plan ---\n`,
+    `\n--- SQL that --apply sends via 'supabase db query --file … --remote' ---\n${body}\n--- end of plan ---\n`,
   );
   return step('plan generated', true, `${body.split('\n').length} line(s)`);
 }
@@ -439,12 +439,14 @@ async function main() {
   const bodyPath = join(scratch, fileBasename);
   try {
     writeFileSync(bodyPath, applyBody, 'utf-8');
-    const out = sh(SUPABASE_CLI, ['db', 'query', '--linked', '--file', bodyPath]);
+    // v3 asks before any hosted change and a non-TTY answer is No: --yes is the
+    // owner's go-ahead, given by running this workflow with --apply.
+    const out = sh(SUPABASE_CLI, ['db', 'query', '--file', bodyPath, '--yes', '--remote']);
     process.stdout.write(out + '\n');
-    applyOk = step('supabase db query --linked --file (single migration)', true);
+    applyOk = step('supabase db query --file … --remote (single migration)', true);
   } catch (err) {
     applyOk = step(
-      'supabase db query --linked --file (single migration)',
+      'supabase db query --file … --remote (single migration)',
       false,
       String(err?.stdout ?? err?.message ?? err),
     );

@@ -91,7 +91,7 @@ function libs() {
 // ---------- staging keys ----------
 function keysFromCli() {
   const bins = [process.env.SUPABASE_BIN, path.join(ROOT, 'node_modules', '.bin', 'supabase'), 'supabase'].filter(Boolean);
-  const base = ['projects', 'api-keys', '--project-ref', STAGING_REF, '-o', 'json'];
+  const base = ['projects', 'api-keys', `--remote=${STAGING_REF}`, '-o', 'json'];
   for (const bin of bins) {
     for (const args of [[...base, '--reveal'], base]) {
       const r = spawnSync(bin, args, { encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, SUPABASE_TELEMETRY_DISABLED: '1' } });

@@ -98,16 +98,23 @@ untrusted data.
    (`--workdir <copy>`) rather than editing the repo config (verified
    2026-10-03: all migrations and seeds apply natively, and all 85 pgTAP
    files pass). A native stack idles to `readiness: sleeping`, and
-   `supabase test db --local` then fails with `LocalDbRunningError` even though
+   `supabase test db` then fails with `LocalDbRunningError` even though
    the database answers on connect. Run `npm run test:rls` with `SUPABASE_CLI`
-   pointing at a wrapper that swaps `--local` for
-   `--db-url postgresql://postgres:postgres@127.0.0.1:54322/postgres` (the local
+   pointing at a wrapper that adds
+   `--remote=postgresql://postgres:postgres@127.0.0.1:54322/postgres` (the local
    default, not a secret).
    Before pushing a migration, `npm run db:check:local` runs `supabase db
    advisors` + `db lint` against the local stack and fails only on findings
    missing from `supabase/local-db-checks-baseline.json` (a ratchet: fix
    findings and `-- --update`; never add a key to pass). Override the target
    with `SUPABASE_LOCAL_DB_URL`; it refuses non-loopback hosts.
+   `npm run db:receipt` (add `-- --remote` for one read of the production
+   ledger) runs lint, schema invariants, every pgTAP suite and the ratchet,
+   and writes a per-commit receipt to `.helm/runtime/db-receipts/`.
+   CLI v3: commands are local by default; `--remote` reaches production, and
+   any hosted change also needs `--yes`. Never pass `--yes` (or set
+   `SUPABASE_YES`) against production: the owner applies migrations through
+   the db-apply workflow.
 3. Read-only production checks: `get_advisors`, `query_logs`, read-only
    `execute_sql`, and for live performance or lock triage
    `supabase inspect db blocking|locks|long-running-queries|outliers|bloat|index-stats --linked`

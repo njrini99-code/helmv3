@@ -3,7 +3,7 @@
  * scripts/db/seed-from-prod.mjs — D1, Helm Database Plan.
  *
  * Pulls a bounded, REDACTED sample of production data through the
- * repo-local Supabase CLI's read path (`supabase db query --linked`, which
+ * repo-local Supabase CLI's read path (`supabase db query --read-only --remote`, which
  * goes through the Management API using the CLI's own logged-in token —
  * never the MCP `execute_sql` tool, per `.claude/rules/shipping.md` and
  * this track's brief) and writes `supabase/seed/prod-sample-seed.sql`,
@@ -194,7 +194,7 @@ async function main() {
       rows = queryLinked(sql);
     } catch (err) {
       process.stderr.write(
-        `seed-from-prod: failed to read public.${table} via 'supabase db query --linked' — ` +
+        `seed-from-prod: failed to read public.${table} via 'supabase db query --read-only --remote' — ` +
           'is the repo-local CLI logged in and linked to the production project? ' +
           `Nothing was written.\n${String(err?.message ?? err)}\n`,
       );

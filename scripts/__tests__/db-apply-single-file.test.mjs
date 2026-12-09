@@ -86,10 +86,13 @@ describe('the two refusals', () => {
 describe('reading supabase db query JSON', () => {
   it('pins --agent no, so the output shape does not depend on who runs it', () => {
     const args = linkedQueryArgs('select 1;');
-    expect(args.slice(0, 3)).toEqual(['db', 'query', '--linked']);
+    expect(args.slice(0, 3)).toEqual(['db', 'query', '--read-only']);
+    // CLI v3: --remote targets the linked project; last, so it never takes the SQL as its value.
+    expect(args.at(-1)).toBe('--remote');
+    expect(args).not.toContain('--linked');
     expect(args[args.indexOf('--agent') + 1]).toBe('no');
     expect(args[args.indexOf('--output-format') + 1]).toBe('json');
-    expect(args.at(-1)).toBe('select 1;');
+    expect(args.at(-2)).toBe('select 1;');
   });
 
   it('reads the bare array a non-agent run prints (the CI shape)', () => {

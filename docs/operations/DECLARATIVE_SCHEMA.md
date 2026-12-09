@@ -56,7 +56,7 @@ Both schema-drift scripts below skip a migration carrying this header.
 ## Reconciling a hand-applied hotfix
 
 If a change went into production directly (SQL console, MCP `execute_sql`)
-instead of through a migration: `supabase db dump --linked --schema
+instead of through a migration: `supabase db dump --remote --schema
 <affected-schema>`, diff the relevant `supabase/schemas/**` file against
 that dump by hand, commit the schema-file update together with a migration
 that reproduces the same DDL, and note the reconciliation in the PR.
@@ -86,7 +86,7 @@ that reproduces the same DDL, and note the reconciliation in the PR.
   weekly CircleCI `squawk-migrations` job stays as a full-history advisory
   sweep (`.circleci/README.md`).
 
-## `supabase db diff --linked` is not a schema-file check
+## `supabase db diff --remote` is not a schema-file check
 
 Its own `--help` says so: "Declarative files under supabase/schemas are
 not part of this baseline." It compares migrations-replay against the

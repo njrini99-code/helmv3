@@ -101,7 +101,7 @@ export function currentSeason(now = new Date()) {
 
 function serviceKey(ref) {
   const cli = join(REPO, 'node_modules/.bin/supabase');
-  const out = execFileSync(cli, ['projects', 'api-keys', '--project-ref', ref, '-o', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const out = execFileSync(cli, ['projects', 'api-keys', `--remote=${ref}`, '-o', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   const key = JSON.parse(out).find((k) => k.name === 'service_role')?.api_key;
   if (!key) throw new Error(`no service_role key for ${ref} (is the Supabase CLI signed in?)`);
   return key;
@@ -306,7 +306,7 @@ async function main() {
   }
 
   // The login works before anything is emailed.
-  const anonKey = JSON.parse(execFileSync(join(REPO, 'node_modules/.bin/supabase'), ['projects', 'api-keys', '--project-ref', ref, '-o', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })).find((k) => k.name === 'anon')?.api_key;
+  const anonKey = JSON.parse(execFileSync(join(REPO, 'node_modules/.bin/supabase'), ['projects', 'api-keys', `--remote=${ref}`, '-o', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })).find((k) => k.name === 'anon')?.api_key;
   const probe = createClient(`https://${ref}.supabase.co`, anonKey, { auth: { persistSession: false } });
   const signIn = await probe.auth.signInWithPassword({ email: a.email, password });
   step(!signIn.error, `the temporary password signs in${signIn.error ? `: ${signIn.error.message}` : ''}`);
