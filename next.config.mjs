@@ -71,6 +71,11 @@ const nextConfig = {
     serverFunctions: false,
   },
 
+  // React Compiler: memoises components and hooks at build time, so a sheet drag or a stats switch re-renders only
+  // what changed. Measured with the Clubhouse perf harness before it was turned on (scripts/clubhouse/perf-measure.mjs).
+  // A component the compiler cannot prove safe is left as written; `'use no memo'` opts one out.
+  reactCompiler: true,
+
   // Type errors block the build. Keep this honest.
   typescript: {
     ignoreBuildErrors: false,
