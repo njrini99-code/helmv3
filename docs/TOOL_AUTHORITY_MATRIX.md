@@ -33,7 +33,7 @@ human has to remember to invalidate them.
 
 | Service | Authority | Scope | Source | Runtime evidence |
 | --- | --- | --- | --- | --- |
-| Supabase | `mcp__claude_ai_Supabase__*` | account-wide: production qmnssrrolpinvwjjnufo and staging ybmwektreyrwjscxlogv, chosen per call by project_id | claude.ai account connector | **STALE** — observed 2026-09-01 under config 7a677da5aeb057cd; config is now 569ab1b015c3abe9 |
+| Supabase | `mcp__claude_ai_Supabase__*` | account-wide: production qmnssrrolpinvwjjnufo and staging ybmwektreyrwjscxlogv, chosen per call by project_id | claude.ai account connector | **STALE** — observed 2026-09-01 under config 7a677da5aeb057cd; config is now 6d5d60fb1c5779fd |
 | Sentry | `mcp__claude_ai_Sentry__*` | org helm-xs | account connector | **STALE** — observed 2026-08-29 under config 6965b945cbb523f5; config is now 4d81ab6283cd58ec |
 | Vercel | `mcp__claude_ai_Vercel__*` | account | account connector | **STALE** — observed 2026-09-01 under config 5b174c1ef5d936bb; config is now 5646affbd13ae3a5 |
 | GitHub | `gh CLI (gh api)` | repo njrini99-code/helmv3 | scripts/worktree-lifecycle.mjs | **EXERCISED** — 2026-08-29 — exercised three ways: MERGED #1676 -> head 7843291b2; OPEN #1659 -> head 03a13075d; feat/ask-nav-and-opening -> NONE. A failed lookup classifies UNKNOWN_PR, never NONE (#1668). Capability is fingerprintable after all: the authenticated account id, the repository id and the OAuth scope set (X-Oauth-Scopes response header) are all stable and carry no secret material. Recorded 2026-08-30; control-plane:verify re-measures them live and reports drift. |
@@ -64,7 +64,7 @@ The same claude.ai connector as it appears on other surfaces (claude.ai, the des
 
 **`mcp__supabase__*`** — RETIRED
 
-Repo-level server removed (owner, 2026-12-09: one tool). Its disaster tools stay denied in case a local config re-adds it.
+Repo-level server removed (owner, 2026-12-09: one tool).
 
 **`mcp__plugin_supabase_supabase__*`** — RETIRED
 
@@ -101,7 +101,7 @@ When a fingerprint changes, every EXERCISED claim under it becomes STALE.
 
 | Service | Fingerprint | Drift detectable? |
 | --- | --- | --- |
-| Supabase | `569ab1b015c3abe9` | yes — derived from the allow/deny/ask rules and `.mcp.json` entries naming this service |
+| Supabase | `6d5d60fb1c5779fd` | yes — derived from the allow/deny/ask rules and `.mcp.json` entries naming this service |
 | Sentry | `4d81ab6283cd58ec` | yes — derived from the allow/deny/ask rules and `.mcp.json` entries naming this service |
 | Vercel | `5646affbd13ae3a5` | yes — derived from the allow/deny/ask rules and `.mcp.json` entries naming this service |
 | GitHub | `ungoverned:87544794` | **NO** — no allow/deny/ask rule or `.mcp.json` entry in this repo governs it, so there is nothing here to fingerprint |

@@ -101,10 +101,8 @@ describe('hook wiring is real', () => {
 });
 
 describe('database access and destructive-operation permissions', () => {
-  it('Supabase structural changes are denied; SQL is not gated by permission rules (owner, 2026-12-09)', () => {
-    expect(deny).toContain('mcp__claude_ai_Supabase__apply_migration');
-    expect(deny).toContain('mcp__supabase__apply_migration');
-    expect([...ask, ...deny].filter((r) => /supabase|e139bbde/i.test(r) && /execute_sql/.test(r))).toEqual([]);
+  it('no Supabase tool is denied or gated: the full connector (owner, 2026-12-09)', () => {
+    expect([...ask, ...deny].filter((r) => /supabase|e139bbde/i.test(r))).toEqual([]);
   });
 
   it('Vercel is never denied; only MCP deploy, promote, rollback and domain buys ask (owner, 2026-10-07)', () => {
@@ -195,7 +193,7 @@ describe('the three corrected claims stay corrected', () => {
   it('database.md says plainly that nothing blocks destructive SQL', () => {
     const db = read('.claude/rules/database.md');
     expect(db).not.toMatch(/guard-sql/);
-    expect(db).toMatch(/No hook or permission rule blocks destructive SQL/);
+    expect(db).toMatch(/Nothing blocks a tool or a destructive statement/);
   });
 
   it('the agent-layer doc claims no Stop gate and no context gate', () => {
@@ -215,11 +213,13 @@ describe('the three corrected claims stay corrected', () => {
     expect(read('docs/agents/README.md')).toMatch(/Recursive `rm` is UNENFORCED/);
   });
 
-  it('the agent-layer doc names the only two owner-set tool gates (Vercel MCP asks; Supabase disaster denies)', () => {
+  it('the agent-layer doc names the one owner-set tool gate (Vercel MCP asks) and no Supabase denies', () => {
     const raw = read('docs/agents/README.md');
     expect(raw).not.toMatch(/guard-(git|sql)/);
-    expect(raw).toMatch(/Two owner-set rules gate tools/);
-    expect(raw).toMatch(/denied\s+`apply_migration`/);
+    expect(raw).toMatch(/One owner-set rule gates tools/);
+    expect(raw).toMatch(/nothing denies any of them/);
+    const deny = JSON.parse(read('.claude/settings.json')).permissions?.deny ?? [];
+    expect(deny.filter((d: string) => /supabase|e139bbde/i.test(d))).toEqual([]);
   });
 
   it('the policy and rules point readers at the generated inventory', () => {

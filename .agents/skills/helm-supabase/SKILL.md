@@ -53,16 +53,11 @@ log, degrade) is your call — the rule only requires you not overlook it.
 Run both ratchets together: `npm run lint:supabase:ratchet`.
 
 ## Supabase MCP and database access
-There is one Supabase tool (owner, 2026-12-09): the claude.ai Supabase connector (`mcp__claude_ai_Supabase__*`, or `mcp__e139bbde…` on other surfaces). It reaches
-production (`qmnssrrolpinvwjjnufo`) and staging (`ybmwektreyrwjscxlogv`); every call names
-its `project_id`, so name the one you mean. It reads and writes (SQL, edge functions,
-storage). Denied under every name: `apply_migration` (migrations go through the owner-run
-db-apply workflow), project create/pause/restore, and branch merge/reset/rebase/delete.
-The repo-local CLI is the fallback. Read the live operation set and current
-connector result rather than inferring capability from an old namespace or
-a stale authority snapshot. Read-only inspection may use `execute_sql` when
-that operation is exposed. Nothing blocks destructive statements; confirm the
-target before running one.
+One Supabase tool: the claude.ai Supabase connector (`mcp__claude_ai_Supabase__*`, or `mcp__e139bbde…` on
+other surfaces), with every tool it offers and nothing denied. It reaches production (`qmnssrrolpinvwjjnufo`)
+and staging (`ybmwektreyrwjscxlogv`); every call names its `project_id`, so name the one you mean and confirm
+the target before a write or a destructive statement. For general Supabase and Postgres guidance use the
+`supabase` and `supabase-postgres-best-practices` skills; this file covers only Helm's own traps.
 
 `.mcp.json` has no Supabase server: the separate read-only, staging and
 read/write servers were removed because overlapping tools caused confusion. The new health-check advisors (Data API/Auth/Storage/Edge Function

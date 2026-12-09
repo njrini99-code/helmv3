@@ -22,7 +22,7 @@
       "authority": "mcp__claude_ai_Supabase__*",
       "authoritySource": "claude.ai account connector",
       "scope": "account-wide: production qmnssrrolpinvwjjnufo and staging ybmwektreyrwjscxlogv, chosen per call by project_id",
-      "note": "One Supabase tool for every session and surface (owner, 2026-12-09): read and write. Denied under every name: applying migrations (the owner-run db-apply workflow is the one path), project create/pause/restore, and branch merge/reset/rebase/delete.",
+      "note": "One Supabase tool for every session and surface (owner, 2026-12-09): every tool available, nothing denied (owner, 2026-12-09).",
       "alternates": [
         {
           "namespace": "mcp__e139bbde-4728-4ed3-977f-7b1b22f4b69c__*",
@@ -32,7 +32,7 @@
         {
           "namespace": "mcp__supabase__*",
           "disposition": "RETIRED",
-          "reason": "Repo-level server removed (owner, 2026-12-09: one tool). Its disaster tools stay denied in case a local config re-adds it."
+          "reason": "Repo-level server removed (owner, 2026-12-09: one tool)."
         },
         {
           "namespace": "mcp__plugin_supabase_supabase__*",
