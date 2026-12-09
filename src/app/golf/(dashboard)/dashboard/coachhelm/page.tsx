@@ -3,11 +3,8 @@ import type { Metadata } from 'next';
 import { getGolfSessionProfile } from '@/lib/auth/session';
 import { ClubhouseCoachHelmRoute } from '@/clubhouse/routes/coachhelm';
 
-// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
-// Remove this opt-out after verifying the segment passes validation without it.
-// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
-export const instant = false;
-
+// Cache Components: no `instant` export here. Next.js refuses it alongside unstable_dynamicStaleTime (below);
+// the dashboard layout's opt-out covers this page until CoachHelm is adopted.
 export const metadata: Metadata = {
   title: 'CoachHelm',
   description: 'AI-powered insights, predictions, and focus areas for your golf performance.',
