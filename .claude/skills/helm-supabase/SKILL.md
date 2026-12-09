@@ -54,8 +54,8 @@ Run both ratchets together: `npm run lint:supabase:ratchet`.
 
 ## Supabase MCP and database access
 Use any connected Supabase MCP or authenticated repo-local CLI available to
-the session. The project-scoped `mcp__supabase__*` server is the preferred Helm
-path; an account-wide or other connected Supabase fallback is valid when its
+the session. The project-scoped read-only `mcp__supabase-readonly__*` server is the preferred Helm
+path (production writes go through db-apply or the opt-in `.claude/prod-ops.mcp.json`); an account-wide or other connected Supabase fallback is valid when its
 current target and role are verified. Read the live operation set and current
 connector result rather than inferring capability from an old namespace or
 a stale authority snapshot. Read-only inspection may use `execute_sql` when

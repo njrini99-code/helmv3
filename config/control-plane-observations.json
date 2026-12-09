@@ -216,6 +216,19 @@
       "connected": "unknown",
       "exposed": "no",
       "allowed": "yes"
+    },
+    {
+      "service": "Supabase",
+      "namespace": "mcp__supabase-readonly__*",
+      "capability": "connect",
+      "observed_at": "2026-12-09T13:40:00.000Z",
+      "result": "FAIL",
+      "evidence": "`claude mcp list` from a fresh canonical clone (2026-12-09): configured in .mcp.json with read_only=true, status 'Needs authentication'. No tool call was made. Becomes PASS after a one-time /mcp sign-in and a read-only query.",
+      "configuration_fingerprint": "4cdd2230617cead2",
+      "configured": "yes",
+      "connected": "no (needs authentication)",
+      "exposed": "no",
+      "allowed": "yes (allow rule mcp__supabase-readonly)"
     }
   ]
 }

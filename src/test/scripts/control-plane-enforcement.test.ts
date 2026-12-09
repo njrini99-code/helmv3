@@ -101,9 +101,10 @@ describe('hook wiring is real', () => {
 });
 
 describe('database access and destructive-operation permissions', () => {
-  it('Supabase mutations are not gated by permission rules (owner grant)', () => {
-    const gated = [...ask, ...deny].filter((r) => /supabase|e139bbde/i.test(r));
-    expect(gated).toEqual([]);
+  it('Supabase structural changes are denied; SQL is not gated by permission rules (owner, 2026-12-09)', () => {
+    expect(deny).toContain('mcp__claude_ai_Supabase__apply_migration');
+    expect(deny).toContain('mcp__supabase__apply_migration');
+    expect([...ask, ...deny].filter((r) => /supabase|e139bbde/i.test(r) && /execute_sql/.test(r))).toEqual([]);
   });
 
   it('Vercel is never denied; only MCP deploy, promote, rollback and domain buys ask (owner, 2026-10-07)', () => {
@@ -116,16 +117,16 @@ describe('database access and destructive-operation permissions', () => {
     expect(asks.filter((r) => !allowed.test(r))).toEqual([]);
   });
 
-  it('provides project-scoped database access without disabling migrations', () => {
+  it('default sessions get read-only production; read/write is an opt-in operator config (owner, 2026-12-09)', () => {
     const mcp = JSON.parse(readFileSync(resolve(REPO, '.mcp.json'), 'utf-8'));
-    const url = new URL(mcp.mcpServers.supabase.url);
-    expect(url.searchParams.get('project_ref')).toBeTruthy();
-    expect(url.searchParams.get('read_only')).not.toBe('true');
-    expect(settings.permissions?.allow).toContain('mcp__supabase');
-    for (const tool of ['execute_sql', 'apply_migration']) {
-      expect(deny).not.toContain(`mcp__supabase__${tool}`);
-      expect(ask).not.toContain(`mcp__supabase__${tool}`);
-    }
+    expect(mcp.mcpServers.supabase).toBeUndefined();
+    const ro = new URL(mcp.mcpServers['supabase-readonly'].url);
+    expect(ro.searchParams.get('project_ref')).toBeTruthy();
+    expect(ro.searchParams.get('read_only')).toBe('true');
+    const ops = JSON.parse(readFileSync(resolve(REPO, '.claude/prod-ops.mcp.json'), 'utf-8'));
+    expect(new URL(ops.mcpServers.supabase.url).searchParams.get('project_ref')).toBe(ro.searchParams.get('project_ref'));
+    expect(settings.permissions?.allow).not.toContain('mcp__supabase');
+    expect(deny).not.toContain('mcp__supabase__execute_sql');
     expect(settings.permissions?.allow).toContain('Bash');
     expect(deny).not.toContain('Read(./.env.local)');
   });

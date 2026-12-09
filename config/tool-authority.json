@@ -19,11 +19,16 @@
   "services": [
     {
       "service": "Supabase",
-      "authority": "mcp__supabase__*",
+      "authority": "mcp__supabase-readonly__*",
       "authoritySource": ".mcp.json (this repo)",
-      "scope": "project-scoped: qmnssrrolpinvwjjnufo, read/write",
-      "note": "Preferred discovery path, not an exclusive permission boundary. Use a connected alternative when needed; follow AGENTS.md for authorization.",
+      "scope": "project-scoped: qmnssrrolpinvwjjnufo, read-only",
+      "note": "Default sessions read production through the read-only server. Writes go through db-apply, or an operator session started with `claude --mcp-config .claude/prod-ops.mcp.json` (owner, 2026-12-09).",
       "alternates": [
+        {
+          "namespace": "mcp__supabase__*",
+          "disposition": "OPERATOR_ONLY",
+          "reason": "Production read/write server. Not in .mcp.json; load it only for an owner-approved operator session via `claude --mcp-config .claude/prod-ops.mcp.json`. Migration, branch, project and edge-function tools stay denied."
+        },
         {
           "namespace": "mcp__claude_ai_Supabase__*",
           "disposition": "ALTERNATIVE",

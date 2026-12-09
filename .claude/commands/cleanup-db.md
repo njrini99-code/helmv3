@@ -20,7 +20,7 @@ shared or unprefixed is ⚠️ at most.
 
 All of these are read-only `information_schema`/`pg_catalog` queries. Use
 whatever connected Supabase MCP or authenticated CLI exposes the needed
-read surface. Prefer this repo's project-scoped `mcp__supabase__*` server when
+read surface. Prefer this repo's project-scoped read-only `mcp__supabase-readonly__*` server when
 it is connected; a verified account-wide or other fallback `execute_sql` path
 is also valid for read-only inspection. For anything the connected MCP does
 not expose directly (1c–1h), use
