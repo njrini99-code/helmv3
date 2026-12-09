@@ -328,6 +328,7 @@
     "next-devtools-mcp": "0.4.2",
     "postcss-load-config": "^6.0.1",
     "postgres": "^3.4.9",
+    "react-grab": "0.2.0",
     "stylelint": "16.25.0",
     "supabase": "^2.122.0",
     "tsx": "^4.23.15",
