@@ -5,6 +5,9 @@ description: "Which tools this repo gives an agent and how to use each: browsers
 
 # Helm tools: what you have and how to use it
 
+For the order to use these in when checking UI/UX (building, reviewing with Nick through DevTools
+comments, accessibility, speed), use the `ux-check` skill.
+
 Check, don't assume. Start every session that touches a browser, database or
 phone with `npm run doctor -- --ui`: every UI tool (Playwright WebKit and
 Chromium, Safari and its remote-automation setting, the Simulator, the cabled

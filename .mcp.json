@@ -47,6 +47,8 @@
         "--no-install",
         "chrome-devtools-mcp",
         "--isolated",
+        "--channel",
+        "canary",
         "--no-usage-statistics",
         "--no-performance-crux",
         "--categoryNetworkMocks",
@@ -55,7 +57,11 @@
         "--memoryDebugging",
         "--redactNetworkHeaders",
         "--workspace",
-        "${HOME}/helm-audit-runs"
+        "${HOME}/helm-audit-runs",
+        "--screenshotFormat",
+        "webp",
+        "--screenshotMaxWidth",
+        "1440"
       ]
     },
     "playwright-webkit": {
@@ -92,6 +98,17 @@
       "command": "/usr/bin/safaridriver",
       "args": [
         "--mcp"
+      ]
+    },
+    "playwright-test": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "--no-install",
+        "playwright",
+        "run-test-mcp-server",
+        "--config",
+        "playwright.agents.config.ts"
       ]
     }
   }
