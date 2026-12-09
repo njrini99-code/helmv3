@@ -866,6 +866,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      # Deletes superseded next-build caches after a save (step below).
+      actions: write
       pull-requests: read  # dorny/paths-filter lists the PR's files via the API
     steps:
       - name: Checkout
@@ -1007,6 +1009,24 @@ jobs:
         with:
           path: .next/cache
           key: next-build-turbopack-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ steps.nextkey.outputs.day }}
+
+      # Each entry is ~3.7 GB, so keeping yesterday's beside today's pushed the
+      # repo past the 10 GB Actions cache limit and GitHub evicted the npm,
+      # Playwright and CodeQL caches instead (measured 2026-12-09: 10.2 GB, two
+      # next-build entries). After saving today's entry, delete the older ones.
+      - name: Delete superseded Next build caches
+        if: steps.gate.outputs.run == 'true' && (github.event_name == 'push' && steps.nextcache.outputs.cache-hit != 'true')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: next-build-turbopack-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ steps.nextkey.outputs.day }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key "next-build-turbopack-" --limit 50 --json key --jq '.[].key' \
+            | while read -r key; do
+                [ "$key" = "$KEEP" ] && continue
+                echo "deleting superseded cache $key"
+                gh cache delete "$key" --repo "$GITHUB_REPOSITORY" || true
+              done
 
       # Only a push to main uploads it (2026-10-07): the one consumer left is a
       # manual playwright.yml dispatch against a main commit, which falls back
