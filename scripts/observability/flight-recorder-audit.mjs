@@ -57,7 +57,7 @@ const LIST_LIMIT = 200; // helm_debug_list_traces's own hard cap (least(p_limit,
 
 function readEnv() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!url || !key) {
     return { ok: false, error: 'NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not in the environment' };
   }

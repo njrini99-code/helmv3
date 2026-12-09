@@ -256,7 +256,7 @@ async function main() {
   const confirmed = process.argv.includes('--confirm');
   DRY = !confirmed;
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').trim();
-  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
+  const key = ((process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY) ?? '').trim();
   if (!url || !key) throw new Error('Missing NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY');
 
   // Print the target in BOTH modes — a dry run whose plan looks right but whose

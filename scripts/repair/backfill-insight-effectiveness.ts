@@ -30,7 +30,7 @@ async function main() {
   // backslash-n inside quotes — bash source can produce malformed env, but
   // dotenv-style reads still need trimming on the consumer side.
   const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').trim();
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
+  const serviceKey = ((process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY) ?? '').trim();
   if (!supabaseUrl || !serviceKey) throw new Error('Missing SUPABASE env vars');
 
   const supabase = dryRunClient(createClient(supabaseUrl, serviceKey, {

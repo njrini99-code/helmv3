@@ -69,7 +69,7 @@ const BATCH_SIZE = 3; // matches generateTeamInsights — avoids connection-pool
 
 function admin() {
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').trim();
-  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
+  const key = ((process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY) ?? '').trim();
   if (!url || !key) throw new Error('Missing SUPABASE env vars');
   return createClient(url, key, { auth: { persistSession: false } });
 }

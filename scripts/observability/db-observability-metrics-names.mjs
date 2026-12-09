@@ -44,7 +44,7 @@ function resolveProjectRef() {
 
 async function main() {
   const projectRef = resolveProjectRef();
-  const credential = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const credential = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
 
   if (!projectRef || !credential) {
     process.stdout.write(

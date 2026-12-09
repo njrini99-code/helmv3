@@ -9,7 +9,7 @@ const cli = cliGuard({
 });
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SERVICE_KEY = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
 const ORG_ID = process.env.BASEBALL_SEED_ORG_ID;
 const COACH_ID = process.env.BASEBALL_SEED_COACH_ID;
 
