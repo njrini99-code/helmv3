@@ -29,7 +29,7 @@ Clubhouse (`src/clubhouse/**`) is GolfHelm's only coach and player UI. This file
   `npm run test:file -- <paths>`; `npm run typecheck`; `npm run lint`.
 - `npm run build` when a `'use server'` surface changes (minutes: run it in the background to a log).
 - `npm run test:rls` for a migration or policy; `npm run db:types` after a schema change.
-- `npm run docs:check` after editing docs or agent files.
+- `npm run docs:check` after editing docs or agent files. Vercel CLI: `npm run vc -- <cmd>` (read-only unless Nick asks).
 - New tests go in a `__tests__/` folder next to the code. Unit tests run offline.
 
 ## Done

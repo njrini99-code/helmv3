@@ -37,9 +37,9 @@
  *
  * DEFAULT OFF, PROVABLY INERT WHEN OFF. `runVerificationEnsemble` checks
  * `isFlagEnabled('verification_ensemble')` FIRST and returns
- * `status: 'disabled'` with ZERO calls to `generateObject` when the flag is
+ * `status: 'disabled'` with ZERO calls to `generateText` when the flag is
  * off — see `__tests__/verification-ensemble.test.ts` for the assertion
- * that proves it (a spy on `generateObject` that must never fire).
+ * that proves it (a spy on `generateText` that must never fire).
  *
  * THE STRUCTURAL SUGGESTEDFIX GATE. §J.5's golden case: "the ensemble must
  * catch a suggestedFix that doesn't match `RCA_CANONICAL_PREFIX` before it
@@ -55,7 +55,7 @@
  */
 
 import 'server-only';
-import { generateObject } from 'ai';
+import { generateText, Output } from 'ai';
 import { z } from 'zod';
 import { resolveModelProvider } from '@/lib/ai/model-provider';
 import { isFlagEnabled } from '@/lib/flags/is-enabled';
@@ -169,9 +169,9 @@ async function runRole(
   const prompt = `${contextText}\n\n--- HEALER's analysis ---\nProbable cause: ${healerAnalysis.probableCause}\nSuggested fix: ${healerAnalysis.suggestedFix}\nConfidence: ${healerAnalysis.confidence}\nSuspect files: ${healerAnalysis.suspectFiles.map((f) => f.path).join(', ') || 'none'}`;
 
   try {
-    const { object, usage } = await generateObject({
+    const { output: object, usage } = await generateText({
       model: resolveModelProvider(deps.model),
-      schema: roleSchema,
+      output: Output.object({ schema: roleSchema }),
       instructions: ROLE_PROMPTS[role],
       prompt,
       experimental_telemetry: { isEnabled: true, functionId: `admin.ensemble.${role}`, recordInputs: false, recordOutputs: false },
@@ -219,9 +219,9 @@ async function runJudge(
 
   const startedAt = Date.now();
   try {
-    const { object, usage } = await generateObject({
+    const { output: object, usage } = await generateText({
       model: resolveModelProvider(deps.model),
-      schema: judgeSchema,
+      output: Output.object({ schema: judgeSchema }),
       instructions:
         'You are the JUDGE in a verification ensemble. Synthesize the reviewer findings below into a final ACCEPT/REJECT verdict on the HEALER\'s analysis, with reasons. REJECT if any reviewer found a real problem the analysis does not address. You never propose a fix — only a verdict on the one given.',
       prompt,
