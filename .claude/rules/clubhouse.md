@@ -8,6 +8,7 @@ paths:
 ## Clubhouse (the from-scratch GolfHelm UI)
 
 UI quality bar: `docs/design/UI_CONSTITUTION.md` (the owner's UI Constitution; code cites its articles, e.g. "Article XVII"). Read the article that covers what you are building.
+Before building or redesigning an interaction, search real implementations first: the `clubhouse-component-discovery` skill (`npm run clubhouse:discover`).
 
 `src/clubhouse/` is a new UI tree built from the handoff in `design/handoff/`
 (the Fairway Clubhouse Edition spec). It is the only coach and player UI: the
