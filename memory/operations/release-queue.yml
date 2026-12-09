@@ -688,3 +688,19 @@ items:
       - src/clubhouse/__tests__/coachhelm-standing.test.tsx
     queued_for_release: false
     first_seen: '2026-11-23T18:10:00Z'
+  - id: gmail-token-exchange-retry-2026-12-09
+    feature_id: crm_outreach
+    root_cause: >-
+      getReadToken (src/lib/crm/gmail-read.ts) threw on the first non-2xx from
+      oauth2.googleapis.com, so a transient 500 internal_failure failed the
+      whole ingest-gmail-replies run (Bridge 9a6ca58c, 5d9ca21a; 2026-12-07,
+      2026-12-08).
+    incident_id: memory/incidents/crm_outreach/INC-2026-12-07-gmail-token-exchange-transient-500.md
+    status: verified
+    risk: R1
+    sha: 09b666c3e6ac1a8531601f67a28f05497bcc29e1
+    pr: null
+    regression_tests:
+      - src/lib/crm/__tests__/gmail-read-token-retry.test.ts
+    queued_for_release: false
+    first_seen: '2026-12-07T13:20:00Z'
