@@ -294,7 +294,7 @@ ALTER TABLE "public"."email_events" OWNER TO "postgres";
 
 CREATE TABLE IF NOT EXISTS "public"."crm_email_suppressions" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "email" "public"."citext" NOT NULL,
+    "email" "extensions"."citext" NOT NULL,
     "reason" "text" NOT NULL,
     "source" "text" NOT NULL,
     "metadata" "jsonb" DEFAULT '{}'::"jsonb",

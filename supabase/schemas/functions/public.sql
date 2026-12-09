@@ -12997,7 +12997,7 @@ BEGIN
   IF NEW.event_type = 'email.unsubscribed' AND NEW.recipient_email IS NOT NULL THEN
     INSERT INTO crm_email_suppressions (email, reason, source, metadata, suppressed_at)
     VALUES (
-      NEW.recipient_email::citext,
+      NEW.recipient_email::extensions.citext,
       'unsubscribed',
       'resend_webhook',
       jsonb_build_object('email_id', NEW.resend_message_id, 'event_id', NEW.id),

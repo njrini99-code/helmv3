@@ -212,7 +212,7 @@ CREATE INDEX "idx_emails_sent_at" ON "public"."emails" USING "btree" ("sent_at" 
 
 CREATE INDEX "idx_emails_source" ON "public"."emails" USING "btree" ("source");
 
-CREATE INDEX "idx_emails_subject_trgm" ON "public"."emails" USING "gin" ("subject" "public"."gin_trgm_ops");
+CREATE INDEX "idx_emails_subject_trgm" ON "public"."emails" USING "gin" ("subject" "extensions"."gin_trgm_ops");
 
 CREATE INDEX "idx_emails_to_gin" ON "public"."emails" USING "gin" ("to_addresses");
 
