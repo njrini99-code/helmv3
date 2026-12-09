@@ -89,11 +89,17 @@ describe('the live configuration', () => {
     expect(v.state, v.detail).not.toBe(FAIL);
   });
 
-  it('Supabase CLI and MCP are fully permitted: nothing asks or denies (owner grant)', () => {
+  it('only Supabase disasters are denied under every name; SQL and edge functions stay available (owner, 2026-12-09: one tool)', () => {
     const { ask, deny }: { ask: string[]; deny: string[] } = JSON.parse(
       readFileSync(resolve(REPO, '.claude/settings.json'), 'utf-8'),
     ).permissions;
-    const gated = [...ask, ...deny].filter((r) => /supabase|e139bbde/i.test(r));
-    expect(gated).toEqual([]);
+    const destructive = ['apply_migration', 'merge_branch', 'reset_branch', 'rebase_branch', 'delete_branch',
+      'pause_project', 'restore_project', 'create_project'];
+    for (const ns of ['mcp__supabase__', 'mcp__claude_ai_Supabase__', 'mcp__e139bbde-4728-4ed3-977f-7b1b22f4b69c__']) {
+      for (const tool of destructive) expect(deny).toContain(ns + tool);
+      expect(deny).not.toContain(ns + 'execute_sql');
+      expect(deny).not.toContain(ns + 'deploy_edge_function');
+    }
+    expect(ask.filter((r) => /supabase|e139bbde/i.test(r))).toEqual([]);
   });
 });

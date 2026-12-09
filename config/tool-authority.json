@@ -19,30 +19,25 @@
   "services": [
     {
       "service": "Supabase",
-      "authority": "mcp__supabase__*",
-      "authoritySource": ".mcp.json (this repo)",
-      "scope": "project-scoped: qmnssrrolpinvwjjnufo, read/write",
-      "note": "Preferred discovery path, not an exclusive permission boundary. Use a connected alternative when needed; follow AGENTS.md for authorization.",
+      "authority": "mcp__claude_ai_Supabase__*",
+      "authoritySource": "claude.ai account connector",
+      "scope": "account-wide: production qmnssrrolpinvwjjnufo and staging ybmwektreyrwjscxlogv, chosen per call by project_id",
+      "note": "One Supabase tool for every session and surface (owner, 2026-12-09): read and write. Denied under every name: applying migrations (the owner-run db-apply workflow is the one path), project create/pause/restore, and branch merge/reset/rebase/delete.",
       "alternates": [
-        {
-          "namespace": "mcp__claude_ai_Supabase__*",
-          "disposition": "ALTERNATIVE",
-          "reason": "Use if installed, connected, and suitable for the task. This namespace is not permanently disabled. Current permissions are in .claude/settings.json; historical connectivity must be rechecked."
-        },
         {
           "namespace": "mcp__e139bbde-4728-4ed3-977f-7b1b22f4b69c__*",
           "disposition": "ALTERNATIVE",
-          "reason": "Use if installed, connected, and suitable for the task. This namespace is not permanently disabled. Current permissions are in .claude/settings.json; historical connectivity must be rechecked."
+          "reason": "The same claude.ai connector as it appears on other surfaces (claude.ai, the desktop app). Same permissions."
+        },
+        {
+          "namespace": "mcp__supabase__*",
+          "disposition": "RETIRED",
+          "reason": "Repo-level server removed (owner, 2026-12-09: one tool). Its disaster tools stay denied in case a local config re-adds it."
         },
         {
           "namespace": "mcp__plugin_supabase_supabase__*",
-          "disposition": "ALTERNATIVE",
-          "reason": "Use if installed, connected, and suitable for the task. This namespace is not permanently disabled. Current permissions are in .claude/settings.json; historical connectivity must be rechecked."
-        },
-        {
-          "namespace": "mcp__supabase-staging-ro__*",
-          "disposition": "ALTERNATIVE",
-          "reason": "Staging, \"PROSP DATA\" (ybmwektreyrwjscxlogv), read-only: what a Vercel preview or local dev shows. The only Supabase server an audit session uses (HELM_AUDIT=1, .claude/audit.mcp.json); it cannot reach production."
+          "disposition": "RETIRED",
+          "reason": "Plugin copy of the same server; one tool (owner, 2026-12-09)."
         }
       ]
     },

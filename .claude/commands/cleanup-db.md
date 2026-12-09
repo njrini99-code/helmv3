@@ -20,9 +20,8 @@ shared or unprefixed is ⚠️ at most.
 
 All of these are read-only `information_schema`/`pg_catalog` queries. Use
 whatever connected Supabase MCP or authenticated CLI exposes the needed
-read surface. Prefer this repo's project-scoped `mcp__supabase__*` server when
-it is connected; a verified account-wide or other fallback `execute_sql` path
-is also valid for read-only inspection. For anything the connected MCP does
+read surface. Use the one Supabase tool, the claude.ai connector (`mcp__claude_ai_Supabase__*`), with
+`project_id` set to the project you mean; the repo-local CLI is the fallback. For anything the connected MCP does
 not expose directly (1c–1h), use
 `./node_modules/.bin/supabase db dump --schema public --data-only=false` (or
 the equivalent local `supabase db diff`) and inspect the output. This command

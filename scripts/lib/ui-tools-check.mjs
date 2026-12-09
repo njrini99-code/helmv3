@@ -114,7 +114,7 @@ export function checkUiTools(repo) {
       ['playwright', 'C for agents'],
       ['chrome-devtools', 'C traces for agents'],
       ['safari-native', 'S for agents'],
-      ['supabase-staging-ro', 'staging numbers for audits'],
+      ['claude.ai Supabase', 'the one Supabase tool (production and staging by project_id)'],
     ];
     for (const [name, use] of want) {
       const s = st[name];

@@ -36,7 +36,7 @@ repo server in the check above.
    hook, a new install), it can break until you reconnect it in `/mcp`.
 3. **Sign-in.** A server listed as "Needs authentication" shows only
    `authenticate` until you sign in through `/mcp`. Today that includes
-   `supabase-readonly`, `supabase-staging-ro`, BrowserStack, Tailwind and
+   claude.ai Supabase (the one Supabase tool), BrowserStack, Tailwind and
    about ten plugin servers.
 4. **Plugins that take over or fail.** A plugin that sets `"agent"` changes who
    the main agent is, and that agent's `model` and `maxTurns` apply to the

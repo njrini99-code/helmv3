@@ -72,15 +72,17 @@ Multi-agent workflows in `.claude/workflows/`: `/helm-review` and `/helm-fix-ci`
 | WorktreeCreate/Remove | `worktree-create.mjs`, `worktree-remove.mjs` | worktree setup and cleanup |
 
 ## MCP servers (`.mcp.json`)
-`supabase` and `supabase-readonly` reach production; `supabase-staging-ro` reaches staging.
+No Supabase server here: use the claude.ai Supabase connector (`project_id` picks production or staging).
 Browsers: `playwright` (Chromium), `playwright-webkit` (iPhone), `chrome-devtools`, `safari-native`.
 `next-devtools` talks to a running `npm run dev`. Details: the `helm-tools` skill.
 
 ## What is actually enforced
 The generated inventory `docs/CONTROL_PLANE_ENFORCEMENT.md` lists every hook, permission rule and CI
-check and what each really blocks. No permission rule or hook denies, asks for, or blocks Bash, Git, Supabase, or Vercel,
-except that Vercel MCP deploy, promote, rollback and domain purchases ask first. No hook blocks you from finishing a
-turn, and there is no edit-time context gate. No hook or permission rule blocks destructive SQL. Recursive `rm` is UNENFORCED.
+check and what each really blocks. No permission rule or hook blocks Bash or Git. Two owner-set rules gate tools: Vercel MCP deploy, promote,
+rollback and domain purchases ask first (the Vercel CLI is not gated), and the one Supabase tool (the claude.ai
+connector) is denied
+`apply_migration`, project create/pause/restore and branch merge/reset/rebase/delete. No hook blocks you from finishing a
+turn, and there is no edit-time context gate. `execute_sql` can still run destructive SQL as typed. Recursive `rm` is UNENFORCED.
 In an audit session (`HELM_AUDIT=1`) one hook refuses production targets. CI on `main` requires
 `CI aggregate`, `Review Gate aggregate`, CodeQL and `block-historical-edits`.
 

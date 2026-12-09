@@ -22,7 +22,7 @@ Clubhouse (`src/clubhouse/**`) is GolfHelm's only coach and player UI. This file
 - Knowledge: start at `docs/INDEX.md` and read only the feature you are touching. Trust order:
   live state and generated files (`src/lib/types/database.ts`), then code and tests, then docs.
 - UI work: `src/clubhouse/AGENTS.md` and the `ux-check` skill. Tools, browsers and sign-in:
-  the `helm-tools` skill.
+  the `helm-tools` skill. Supabase is one tool (the claude.ai connector); `project_id` picks the database.
 
 ## Commands
 - `npm run dev`; `npm run check:changed` (changed-file lint, fast typecheck, related tests);

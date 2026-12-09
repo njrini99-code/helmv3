@@ -36,20 +36,16 @@ so a needless re-render is visible; its toolbar pauses scanning. Use it with Rea
 
 | Tool (MCP server) | Project | Mode | Use for |
 | --- | --- | --- | --- |
-| `supabase-staging-ro` (`.mcp.json`) | **STAGING** "PROSP DATA" `ybmwektreyrwjscxlogv` | read-only Postgres user | Audits, number cross-checks, any question about what a page should show |
-| `supabase` (`.mcp.json`) | **PRODUCTION** `qmnssrrolpinvwjjnufo` | read/write | Only an approved production change (AGENTS.md "Database") |
-| `supabase-readonly` (`.mcp.json`) | **PRODUCTION** `qmnssrrolpinvwjjnufo` | read-only | Production evidence only, when the task needs it |
-| `claude_ai_Supabase` / `mcp__e139bbde…` (account connector) | **PRODUCTION** (the only project it lists, `config/mcp-connector-ids.json`) | read/write | Same as `supabase` |
-| `plugin_supabase_supabase` (a user plugin, if installed) | **Any project on the account**, production included: the `project_id` argument decides | read/write | Not for audits; name the project on every call |
+| `claude_ai_Supabase` / `mcp__e139bbde…` (the one Supabase tool, account connector) | **STAGING** "PROSP DATA" `ybmwektreyrwjscxlogv` or **PRODUCTION** `qmnssrrolpinvwjjnufo`: the `project_id` argument decides | read/write; migrations, project and branch disasters denied | Everything: staging for what a page should show and for audits, production when the task is about production |
 | Local Docker stack (`npx supabase start`) | local | read/write | Rehearsing migrations, `clubhouse:perf` |
 
 Rules:
 
 - Vercel Preview and local development read **staging**. Production reads
   **production**. A preview is safe to click through; it is not production.
-- During an audit, only `supabase-staging-ro` is used. The audit session
+- During an audit, the connector answers for staging only. The audit session
   (`HELM_AUDIT=1`) runs `.claude/hooks/no-prod-in-audit.mjs`, which refuses any
-  other Supabase server and any MCP, Bash or WebFetch call that names
+  Supabase call whose `project_id` is not staging and any MCP, Bash or WebFetch call that names
   `qmnssrrolpinvwjjnufo` or the production site (with or without a scheme). The
   audit browsers also start with `--blocked-origins` for the production site.
 - Outside an audit, suites and scripts that sign in refuse production on their
