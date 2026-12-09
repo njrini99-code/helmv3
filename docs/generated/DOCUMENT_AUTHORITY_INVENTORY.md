@@ -2259,6 +2259,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P012-classes/changes/2026-11-28-type-detail-role.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/changes/2026-12-03-input-keyboards.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P012-classes/changes/2026-12-08-schedule-sync-in-one-call.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/CHANGELOG.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P013-coachhelm/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P013-coachhelm/DESIGN.md` | current | - | - | - | - |

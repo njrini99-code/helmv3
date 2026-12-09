@@ -157,3 +157,58 @@ describe('schedule vision — Sentry AI observability opt-in', () => {
     );
   });
 });
+
+/**
+ * Reading a schedule took the primary read and then the day-only second read, one after the other (Guilford, 8 Dec 2026: 5 s
+ * typically, up to 20 s). The second read needs only the images, so it starts with the first.
+ */
+describe('schedule vision — the two reads run together', () => {
+  const primaryResult = {
+    object: {
+      is_class_schedule: true,
+      document_kind: 'Banner list view',
+      term: 'Fall 2026',
+      classes: [
+        { course_code: 'BIO 101', course_name: 'Intro Biology', section_kind: 'lecture', days: ['MON', 'WED'], start_time: '09:00', end_time: '09:50', location: '', instructor: '', confidence: 0.9, note: '' },
+      ],
+      warnings: [],
+      image_quality: 'good',
+    },
+    usage: { inputTokens: 10, outputTokens: 5 },
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('starts the second read while the first is still out, the first call first', async () => {
+    let finishPrimary!: (v: unknown) => void;
+    generateObject
+      .mockImplementationOnce(() => new Promise((resolve) => (finishPrimary = resolve)))
+      .mockResolvedValueOnce({ object: { classes: [{ course_name: 'Intro Biology', days: ['MON', 'WED'] }] }, usage: { inputTokens: 4, outputTokens: 2 } });
+
+    const pending = extractScheduleFromImage([{ base64: 'img', mediaType: 'image/png' }]);
+    await vi.waitFor(() => expect(generateObject).toHaveBeenCalledTimes(2));
+    expect(generateObject.mock.calls[0]![0].experimental_telemetry.functionId).toBe('golf.scheduleVision.extract');
+    expect(generateObject.mock.calls[1]![0].experimental_telemetry.functionId).toBe('golf.scheduleVision.verify');
+
+    finishPrimary(primaryResult);
+    const out = await pending;
+    expect(out.classes[0]!.days).toEqual(['MON', 'WED']);
+  });
+
+  it('still blanks the days the two reads disagree about, and keeps them when the second read fails', async () => {
+    generateObject
+      .mockResolvedValueOnce(primaryResult)
+      .mockResolvedValueOnce({ object: { classes: [{ course_name: 'Intro Biology', days: ['WED'] }] }, usage: { inputTokens: 4, outputTokens: 2 } });
+    const disagreed = await extractScheduleFromImage([{ base64: 'img', mediaType: 'image/png' }]);
+    expect(disagreed.classes[0]!.days).toEqual([]);
+    expect(disagreed.warnings.join(' ')).toContain('disagreed');
+
+    vi.clearAllMocks();
+    generateObject.mockResolvedValueOnce(primaryResult).mockRejectedValueOnce(new Error('verify down'));
+    const kept = await extractScheduleFromImage([{ base64: 'img', mediaType: 'image/png' }]);
+    expect(kept.classes[0]!.days).toEqual(['MON', 'WED']);
+    expect(recordAi).toHaveBeenCalledWith(expect.objectContaining({ action: 'golf.scheduleVision.verify', outcome: 'failure' }));
+  });
+});

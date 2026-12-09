@@ -227,17 +227,21 @@ function sameInstant(a: string | null, b: string | null): boolean {
  * occurrence no longer exists — never a blanket delete-then-reinsert (a
  * transient failure mid-resync must not destroy the schedule).
  */
-async function syncClassToCalendarImpl(
-  classData: ClassFormData,
-  classId: string,
+type ServerClient = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * What every class sync starts with, once: the caller is signed in, IS the player they claim to sync for, and is a member
+ * of the team. A batch of classes does this once, not once per class (each is two or three round trips to the database).
+ */
+async function authorizeClassSync(
   playerId: string,
-  teamId: string
-): Promise<CalendarSyncResult> {
+  teamId: string,
+): Promise<{ supabase: ServerClient; playerRowId: string } | { failure: CalendarSyncResult }> {
   const supabase = await createClient();
 
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) {
-    return { success: false, error: 'Not authenticated' };
+    return { failure: { success: false, error: 'Not authenticated' } };
   }
 
   // Verify user is a golf player AND is the player they claim to sync for.
@@ -248,11 +252,11 @@ async function syncClassToCalendarImpl(
     .single();
 
   if (playerError || !player || player.id !== playerId) {
-    return { success: false, error: 'Not authorized to sync this calendar' };
+    return { failure: { success: false, error: 'Not authorized to sync this calendar' } };
   }
 
   if (!teamId) {
-    return { success: false, error: 'Player must be on a team to sync calendar' };
+    return { failure: { success: false, error: 'Player must be on a team to sync calendar' } };
   }
 
   // Verify player is a member of the specified team.
@@ -264,9 +268,49 @@ async function syncClassToCalendarImpl(
     .maybeSingle();
 
   if (membershipError || !membership) {
-    return { success: false, error: 'Player is not a member of this team' };
+    return { failure: { success: false, error: 'Player is not a member of this team' } };
   }
 
+  return { supabase, playerRowId: player.id };
+}
+
+/**
+ * The team's zone, never the device's: a player saving a class from a tournament in another zone re-stamped every
+ * meeting hours off, which also broke class status and push holds (audit 2026-10-31). The term's zone first, then
+ * the team's setting; null when neither is set. A failed read is "no team zone": the caller's own zone is kept.
+ * Read once per batch.
+ */
+async function resolveTeamZone(admin: ReturnType<typeof createAdminClient>, teamId: string): Promise<string | null> {
+  try {
+    const { data: term, error: termError } = await admin
+      .from('golf_team_terms')
+      .select('time_zone, classes_start')
+      .eq('team_id', teamId)
+      .order('classes_start', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const termZone = termError ? null : (term as { time_zone?: string | null } | null)?.time_zone;
+    if (termZone) return termZone;
+    const { data: settings, error: settingsError } = await admin.from('golf_team_settings').select('timezone').eq('team_id', teamId).maybeSingle();
+    return settingsError ? null : ((settings as { timezone?: string | null } | null)?.timezone ?? null);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * One class: prove the row is the caller's, then the diff. The caller has already passed `authorizeClassSync`.
+ * `teamZone` is the batch's single zone read (undefined: read it here). Revalidating the calendar is the caller's, once.
+ */
+async function syncClassCore(
+  supabase: ServerClient,
+  playerRowId: string,
+  classData: ClassFormData,
+  classId: string,
+  playerId: string,
+  teamId: string,
+  teamZone?: string | null,
+): Promise<CalendarSyncResult> {
   // Verify the class row BELONGS to the calling player (PR #259 review,
   // verified real): without this, any teammate could pass another player's
   // classId and overwrite/delete that player's class events via the
@@ -275,7 +319,7 @@ async function syncClassToCalendarImpl(
     .from('golf_player_classes')
     .select('id, semester')
     .eq('id', classId)
-    .eq('player_id', player.id)
+    .eq('player_id', playerRowId)
     .maybeSingle();
 
   if (ownedClassError || !ownedClass) {
@@ -311,24 +355,8 @@ async function syncClassToCalendarImpl(
 
     const tag = classTag(classId);
     const tzOffset = classData.timezoneOffset;
-    // The team's zone, never the device's: a player saving a class from a tournament in another zone re-stamped every
-    // meeting hours off, which also broke class status and push holds (audit 2026-10-31). The term's zone first, then
-    // the team's setting; the caller's zone only when neither is set.
-    const teamZone = await (async (): Promise<string | null> => {
-      const { data: term, error: termError } = await admin
-        .from('golf_team_terms')
-        .select('time_zone, classes_start')
-        .eq('team_id', teamId)
-        .order('classes_start', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      // A failed zone read is "no team zone": the caller's own zone is kept, as before this lookup existed.
-      const termZone = termError ? null : (term as { time_zone?: string | null } | null)?.time_zone;
-      if (termZone) return termZone;
-      const { data: settings, error: settingsError } = await admin.from('golf_team_settings').select('timezone').eq('team_id', teamId).maybeSingle();
-      return settingsError ? null : ((settings as { timezone?: string | null } | null)?.timezone ?? null);
-    })().catch(() => null);
-    if (teamZone) classData = { ...classData, timezone: teamZone };
+    const zone = teamZone === undefined ? await resolveTeamZone(admin, teamId) : teamZone;
+    if (zone) classData = { ...classData, timezone: zone };
 
     // Logged at most once per sync call (see offsetForDate below) — a bad
     // IANA name is a per-sync condition, not a per-occurrence one, and this
@@ -544,8 +572,6 @@ async function syncClassToCalendarImpl(
       }
     }
 
-    revalidatePath('/golf/dashboard/calendar');
-
     // Nothing wrong happened, and nothing landed on the calendar. Say so
     // explicitly — see `noMeetings` on CalendarSyncResult.
     const noMeetings = desiredByDate.size === 0;
@@ -579,6 +605,73 @@ async function syncClassToCalendarImpl(
   }
 }
 
+async function syncClassToCalendarImpl(
+  classData: ClassFormData,
+  classId: string,
+  playerId: string,
+  teamId: string,
+): Promise<CalendarSyncResult> {
+  const auth = await authorizeClassSync(playerId, teamId);
+  if ('failure' in auth) return auth.failure;
+  const result = await syncClassCore(auth.supabase, auth.playerRowId, classData, classId, playerId, teamId);
+  if (result.success) revalidatePath('/golf/dashboard/calendar');
+  return result;
+}
+
+/** The most classes one batch call takes. A schedule is five or six; this bounds what a crafted call can ask the service role for. */
+const MAX_BATCH_CLASSES = 40;
+/** How many classes of one batch run at once: each is a few round trips and up to a few dozen inserted rows. */
+const BATCH_CONCURRENCY = 6;
+
+export type ClassBatchResult = CalendarSyncResult & { classId: string };
+
+async function runPool<T, R>(items: readonly T[], limit: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]!, i);
+    }
+  });
+  await Promise.all(workers);
+  return out;
+}
+
+/**
+ * Several classes onto the calendar in ONE server call. A schedule import put each class through its own call, and a page's server
+ * actions run one at a time, so a five-class schedule took five of everything: the sign-in check, the player and team reads,
+ * the team's zone, and, because a call that revalidates re-renders the page it was made from, five renders of the Classes page.
+ * Here the checks and the zone are read once, the classes run side by side, and the calendar is revalidated once. Each class
+ * still proves it is the caller's own and gets its own result, in the order given.
+ */
+async function syncClassesToCalendarImpl(
+  items: Array<{ classData: ClassFormData; classId: string }>,
+  playerId: string,
+  teamId: string,
+): Promise<ClassBatchResult[]> {
+  if (!Array.isArray(items) || items.length === 0) return [];
+  const failAll = (error: string): ClassBatchResult[] => items.map((i) => ({ classId: String(i?.classId ?? ''), success: false, error }));
+  if (items.length > MAX_BATCH_CLASSES) return failAll(`Too many classes in one sync (the most is ${MAX_BATCH_CLASSES}).`);
+  if (items.some((i) => !i || typeof i.classId !== 'string' || !i.classData)) return failAll('Each class needs an id and its details.');
+
+  const auth = await authorizeClassSync(playerId, teamId);
+  if ('failure' in auth) return failAll(auth.failure.error ?? 'Not authorized to sync this calendar');
+
+  const teamZone = await resolveTeamZone(createAdminClient(), teamId);
+  const results = await runPool(items, BATCH_CONCURRENCY, async ({ classData, classId }): Promise<ClassBatchResult> => {
+    try {
+      return { classId, ...(await syncClassCore(auth.supabase, auth.playerRowId, classData, classId, playerId, teamId, teamZone)) };
+    } catch (error) {
+      const message = `Failed to sync class to calendar: ${describeError(error)}`;
+      await logServerError(message, { action: 'syncClassesToCalendar', feature: 'academics_classes', sport: 'golf', source: 'server_action', playerId, teamId });
+      return { classId, success: false, error: message };
+    }
+  });
+  if (results.some((r) => r.success)) revalidatePath('/golf/dashboard/calendar');
+  return results;
+}
+
 const observedSyncClassToCalendar = withAdminObserved(
   'syncClassToCalendar',
   { sport: 'golf', feature: 'academics_classes' },
@@ -592,6 +685,21 @@ export async function syncClassToCalendar(
   teamId: string
 ): Promise<CalendarSyncResult> {
   return observedSyncClassToCalendar(classData, classId, playerId, teamId);
+}
+
+const observedSyncClassesToCalendar = withAdminObserved(
+  'syncClassesToCalendar',
+  { sport: 'golf', feature: 'academics_classes' },
+  syncClassesToCalendarImpl,
+);
+
+/** Several classes onto the team calendar in one call: see `syncClassesToCalendarImpl`. Results come back in the order given. */
+export async function syncClassesToCalendar(
+  items: Array<{ classData: ClassFormData; classId: string }>,
+  playerId: string,
+  teamId: string,
+): Promise<ClassBatchResult[]> {
+  return observedSyncClassesToCalendar(items, playerId, teamId);
 }
 
 /**
@@ -704,6 +812,62 @@ const observedRemoveClassFromCalendar = withAdminObserved(
 
 export async function removeClassFromCalendar(classId: string, teamId?: string): Promise<CalendarSyncResult> {
   return observedRemoveClassFromCalendar(classId, teamId);
+}
+
+/**
+ * Several classes off the calendar in ONE server call, for "Delete all classes": the same checks as `removeClassFromCalendarImpl`
+ * (signed in, a player, a member of the team, and no class that is someone else's), read once, with one ownership read for the
+ * whole list and the deletes side by side, and the calendar revalidated once. Each class gets its own result, in the order given.
+ */
+async function removeClassesFromCalendarImpl(classIds: string[], teamId?: string): Promise<ClassBatchResult[]> {
+  if (!Array.isArray(classIds) || classIds.length === 0) return [];
+  const failAll = (error: string): ClassBatchResult[] => classIds.map((classId) => ({ classId: String(classId), success: false, error }));
+  if (classIds.length > MAX_BATCH_CLASSES) return failAll(`Too many classes in one removal (the most is ${MAX_BATCH_CLASSES}).`);
+  if (classIds.some((id) => typeof id !== 'string' || !id)) return failAll('Each class needs an id.');
+
+  const supabase = await createClient();
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  if (userError || !user) return failAll('Not authenticated');
+
+  const { data: player, error: playerError } = await supabase.from('golf_players').select('id').eq('user_id', user.id).maybeSingle();
+  if (playerError || !player) return failAll('Not authorized to remove class events');
+
+  const { data: memberships, error: membershipError } = await supabase.from('golf_team_members').select('team_id').eq('player_id', player.id);
+  if (membershipError) return failAll(`Failed to verify team membership: ${membershipError.message}`);
+
+  const memberTeamIds = (memberships ?? []).map((m) => m.team_id).filter((t): t is string => Boolean(t));
+  // No team: class events are team-scoped, so there is nothing to remove.
+  if (memberTeamIds.length === 0) return classIds.map((classId) => ({ classId, success: true, eventsDeleted: 0 }));
+  if (teamId && !memberTeamIds.includes(teamId)) return failAll('Player is not a member of this team');
+  const targetTeamIds = teamId ? [teamId] : memberTeamIds;
+
+  // Ownership on the SERVICE-ROLE client, as in the single removal (DS-B4): on the session client a teammate's live class
+  // reads back as absent. A class that is genuinely gone is a narrowed orphan cleanup: its tag only, on the caller's teams only.
+  const admin = createAdminClient();
+  const { data: classRows, error: classRowsError } = await admin.from('golf_player_classes').select('id, player_id').in('id', [...new Set(classIds)]);
+  if (classRowsError) return failAll(`Failed to verify class ownership: ${classRowsError.message}`);
+  const ownerOf = new Map(((classRows ?? []) as Array<{ id: string; player_id: string }>).map((r) => [r.id, r.player_id]));
+
+  const results = await runPool(classIds, BATCH_CONCURRENCY, async (classId): Promise<ClassBatchResult> => {
+    const owner = ownerOf.get(classId);
+    if (owner !== undefined && owner !== player.id) return { classId, success: false, error: 'Not authorized to remove this class' };
+    const { error } = await admin.from('golf_events').delete().like('description', `%${classTag(classId)}%`).in('team_id', targetTeamIds);
+    if (error) return { classId, success: false, error: `Failed to remove class from calendar: ${error.message}` };
+    return { classId, success: true };
+  });
+  if (results.some((r) => r.success)) revalidatePath('/golf/dashboard/calendar');
+  return results;
+}
+
+const observedRemoveClassesFromCalendar = withAdminObserved(
+  'removeClassesFromCalendar',
+  { sport: 'golf', feature: 'academics_classes' },
+  removeClassesFromCalendarImpl,
+);
+
+/** Several classes off the team calendar in one call: see `removeClassesFromCalendarImpl`. Results come back in the order given. */
+export async function removeClassesFromCalendar(classIds: string[], teamId?: string): Promise<ClassBatchResult[]> {
+  return observedRemoveClassesFromCalendar(classIds, teamId);
 }
 
 /**

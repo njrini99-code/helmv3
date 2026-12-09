@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 vi.mock('../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSession: vi.fn() }));
-vi.mock('@/app/golf/actions/calendar-sync', () => ({ syncClassToCalendar: vi.fn(), removeClassFromCalendar: vi.fn() }));
+vi.mock('@/app/golf/actions/calendar-sync', () => ({ syncClassToCalendar: vi.fn(), removeClassFromCalendar: vi.fn(), syncClassesToCalendar: vi.fn(async () => []), removeClassesFromCalendar: vi.fn(async () => []) }));
 type Call = { table: string; calls: Array<[string, unknown[]]> };
 const client = vi.hoisted(() => ({ log: [] as Call[], answer: (_c: Call): { data: unknown; error: unknown } => ({ data: null, error: null }) }));
 vi.mock('@/lib/supabase/client', () => ({

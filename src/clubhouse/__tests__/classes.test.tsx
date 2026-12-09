@@ -17,7 +17,15 @@ vi.mock('../lib/track-server', () => ({ chLogServer: logServer }));
 const tables = vi.hoisted(() => ({ current: {} as import('./supabase-fake').ChFakeTables }));
 vi.mock('@/lib/supabase/server', async () => (await import('./supabase-fake')).fakeServer(tables));
 const actions = vi.hoisted(() => ({ sync: vi.fn(), remove: vi.fn(), extract: vi.fn() }));
-vi.mock('@/app/golf/actions/calendar-sync', () => ({ syncClassToCalendar: actions.sync, removeClassFromCalendar: actions.remove }));
+vi.mock('@/app/golf/actions/calendar-sync', () => ({
+  syncClassToCalendar: actions.sync,
+  removeClassFromCalendar: actions.remove,
+  // The batch calls answer from the same per-class mocks, one result per class in the order given, so a test still sets each class's outcome.
+  // A mock that rejects fails the whole call, as a lost connection does the one real call.
+  removeClassesFromCalendar: async (ids: string[]) => Promise.all(ids.map(async (id) => ({ classId: id, ...(await actions.remove(id)) }))),
+  syncClassesToCalendar: async (items: Array<{ classData: unknown; classId: string }>, playerId: string, teamId: string) =>
+    Promise.all(items.map(async ({ classData, classId }) => ({ classId, ...(await actions.sync(classData, classId, playerId, teamId)) }))),
+}));
 vi.mock('@/app/golf/actions/schedule-image', () => ({ extractClassesFromScheduleImage: actions.extract }));
 type Call = { table: string; op: string; args: unknown[]; filters: Array<[string, unknown[]]> };
 const client = vi.hoisted(() => ({ log: [] as Call[], answers: {} as Record<string, unknown>, rpcLog: [] as Array<{ fn: string; args: Record<string, unknown> }> }));
@@ -702,17 +710,34 @@ describe('Classes live writes', () => {
     expect(actions.remove).not.toHaveBeenCalled();
   });
 
-  it('delete all deletes no row when no class came off the calendar, and a calendar removal that throws is kept and reported', async () => {
-    actions.remove.mockResolvedValueOnce({ success: false, error: 'events locked' });
-    actions.remove.mockRejectedValueOnce(new Error('network'));
+  it('delete all deletes no row when no class came off the calendar', async () => {
+    actions.remove.mockResolvedValue({ success: false, error: 'events locked' });
     const res = await live().removeAll(['k1', 'k2']);
     expect(client.log.filter((c) => c.op === 'delete')).toHaveLength(0);
     expect(res).toEqual({
       success: false,
       error: expect.any(String),
-      data: { removed: [], kept: [{ id: 'k1', reason: 'events locked' }, { id: 'k2', reason: 'The calendar removal did not finish.' }], offCalendar: [] },
+      data: { removed: [], kept: [{ id: 'k1', reason: 'events locked' }, { id: 'k2', reason: 'events locked' }], offCalendar: [] },
+    });
+  });
+
+  it('delete all, when the one calendar call throws, keeps every class, deletes no row and reports it', async () => {
+    actions.remove.mockRejectedValue(new Error('network'));
+    const res = await live().removeAll(['k1', 'k2']);
+    expect(client.log.filter((c) => c.op === 'delete')).toHaveLength(0);
+    expect(res).toEqual({
+      success: false,
+      error: expect.any(String),
+      data: { removed: [], kept: [{ id: 'k1', reason: 'The calendar removal did not finish.' }, { id: 'k2', reason: 'The calendar removal did not finish.' }], offCalendar: [] },
     });
     expect(report).toHaveBeenCalled();
+  });
+
+  it('delete all keeps the class whose calendar part failed and deletes the ones that came off, from one calendar call', async () => {
+    actions.remove.mockImplementation(async (id: string) => (id === 'k2' ? { success: false, error: 'events locked' } : { success: true }));
+    const res = await live().removeAll(['k1', 'k2', 'k3']);
+    expect(actions.remove.mock.calls.map((c) => c[0])).toEqual(['k1', 'k2', 'k3']);
+    expect(res).toMatchObject({ success: false, data: { kept: [{ id: 'k2', reason: 'events locked' }] } });
   });
 
   it('delete all claims only what it can show is gone: a failed delete, a row a policy hid, and an unreadable check are not "deleted"; a row already gone is', async () => {
@@ -791,6 +816,31 @@ describe('Classes live writes', () => {
     expect(await live().sync(online)).toEqual({ success: true });
     expect(actions.remove).toHaveBeenCalledWith(online.id);
     expect(actions.sync).toHaveBeenCalledTimes(3);
+  });
+
+  it('CH-12002 syncMany puts a schedule on the calendar in one call, takes a class with no time off it in one call, and answers per class in order', async () => {
+    const [a, b] = toChClasses([PREVIEW_CLASS_ROWS[0]!, PREVIEW_CLASS_ROWS[1]!]);
+    const online = { ...a!, id: 'online-1', days: [], start: null, end: null };
+    actions.sync.mockImplementation(async (_data: unknown, id: string) => (id === b!.id ? { success: false, error: 'Could not determine semester dates' } : { success: true }));
+    actions.remove.mockResolvedValue({ success: true });
+    const res = await live().syncMany!([{ c: a!, opts: { semesterStartDate: '2026-10-19' } }, { c: online }, { c: b! }]);
+    expect(res).toEqual([{ success: true }, { success: true }, { success: false, error: 'Could not determine semester dates' }]);
+    // The timed classes went in one call each (the module's batch answers per class); the class with no time came off the calendar, never synced.
+    expect(actions.sync.mock.calls.map((c) => c[1])).toEqual([a!.id, b!.id]);
+    expect(actions.sync.mock.calls[0]![0]).toMatchObject({ course_code: a!.code, semesterStartDate: '2026-10-19' });
+    expect(actions.sync.mock.calls[0]![2]).toBe('p1');
+    expect(actions.remove.mock.calls.map((c) => c[0])).toEqual(['online-1']);
+  });
+
+  it('CH-12002 syncMany reads a sync that wrote nothing for a class with meetings as a failure, and a call that throws fails every class and is reported', async () => {
+    const cls = toChClasses([PREVIEW_CLASS_ROWS[0]!])[0]!;
+    actions.sync.mockResolvedValueOnce({ success: true, noMeetings: true, noMeetingsReason: 'The term has no days left' });
+    expect(await live().syncMany!([{ c: cls }])).toEqual([{ success: false, error: 'The term has no days left' }]);
+    actions.sync.mockRejectedValue(new Error('network'));
+    const res = await live().syncMany!([{ c: cls }, { c: { ...cls, id: 'x2' } }]);
+    expect(res).toHaveLength(2);
+    expect(res.every((r) => !r.success && /did not finish/.test(r.error ?? ''))).toBe(true);
+    expect(report).toHaveBeenCalled();
   });
 
   it('120515 an import skips what is already on the schedule, reads before it writes, and stops when it cannot read', async () => {
@@ -1827,6 +1877,23 @@ describe('Classes, import', () => {
     expect(hapticSpy.mock.calls.filter(([feel]) => feel === 'success')).toHaveLength(1);
   });
 
+  it('120902 the import result counts what was saved and says how many were already on the schedule and skipped, and what reached the calendar', async () => {
+    const user = userEvent.setup();
+    const importRows = vi.fn(async (rows: ChImportRow[]) => ({
+      success: true as const,
+      data: { rows: rows.slice(0, 3).map((r, i) => rowFor(`i${i}`, { ...r, semester: r.semester || 'Fall 2026' })), skipped: ['STAT 201 - Probability and Statistics', 'ART 101 - Drawing'] },
+    }));
+    show(PREVIEW_CLASSES, { importRows });
+    await openImport(user);
+    await pasteAndRead(user);
+    await reviewArrived();
+    await user.click(inSheet().getByRole('button', { name: 'Import 5 classes' }));
+    expect(await screen.findByRole('dialog', { name: 'Schedule imported' })).toBeTruthy();
+    expect(inSheet().getByText('3 classes imported')).toBeTruthy();
+    // The classes that reached the calendar, then the count of the ones the schedule already had.
+    expect(await inSheet().findByText(/They’re on your calendar and repeat weekly until Dec 15\. 2 already on your schedule and skipped\./)).toBeTruthy();
+  });
+
   it('CH-12307 an import retried after its answer was lost shows and syncs the classes the first attempt saved; a class the page already had stays skipped', async () => {
     const user = userEvent.setup();
     const geog = { code: 'GEOG 110', name: 'Global Environmental Change', instructor: '', days: ['M', 'W'], start: '15:30', end: '16:45', building: 'Carroll Hall', room: '111', credits: 3, semester: 'Fall 2026', notes: '' } as unknown as ChClassInput;
@@ -2090,6 +2157,22 @@ describe('Classes, calendar sync in the background', () => {
     await reviewArrived();
     expect((inSheet().getByRole('button', { name: 'Import 4 classes' }) as HTMLButtonElement).disabled).toBe(false);
     await act(async () => held.resolve({ success: true }));
+  });
+
+  it('CH-12002 an import goes on the calendar in ONE call when the writes offer it, each class from its own start, and a class the call could not put there is flagged', async () => {
+    const user = userEvent.setup();
+    const syncMany = vi.fn(async (items: Array<{ c: ChClass }>) => items.map(({ c }) => (c.code === 'MATH 232' ? { success: false, error: 'Could not determine semester dates' } : { success: true })));
+    const w = show(PREVIEW_CLASSES, { syncMany, read: vi.fn(async () => ({ ok: true as const, rows: PREVIEW_PARSED.slice(0, 4).map(toImportRow), warnings: [] })) });
+    await openImport(user);
+    await pasteAndRead(user);
+    await reviewArrived();
+    await user.click(inSheet().getByRole('button', { name: 'Import 4 classes' }));
+    await expectCode('CH-12002');
+    expect(syncMany).toHaveBeenCalledTimes(1);
+    expect(syncMany.mock.calls[0]![0].map((x: { c: ChClass }) => x.c.code)).toEqual(['GEOG 110', 'MATH 232', 'ART 101', 'PHIL 150']);
+    for (const item of syncMany.mock.calls[0]![0] as Array<{ opts?: { semesterStartDate?: string } }>) expect(item.opts).toEqual({ semesterStartDate: '2026-10-19' });
+    expect(w.sync).not.toHaveBeenCalled();
+    expect(document.querySelector('.ch-cl-sync.is-failed')).not.toBeNull();
   });
 
   it('CH-12002 an import puts each class on the calendar from its own start: next Monday inside this term, the whole term for next term’s class; a Retry starts each where it did', async () => {
