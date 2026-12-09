@@ -49,7 +49,7 @@ violation always fails regardless of baseline.
 |---|---|---|---|
 | Unit/unit-dom/integration/business/contract | vitest projects | `src/**/*.test.{ts,tsx}` + named `scripts/**` files | `test:run`, `test:integration` |
 | RLS | pgTAP | `supabase/tests/rls/*.sql` | Supabase lint + RLS tests job |
-| E2E | Playwright | `e2e/**` | the a11y smoke (`nightly.yml`'s `pr-smoke-a11y` job) runs nightly and on dispatch, never on PRs; the full suite is manual (`workflow_dispatch`, `full_e2e=true`) |
+| E2E | Playwright | `e2e/**` | the a11y smoke (`nightly.yml`'s `pr-smoke-a11y` job) runs on dispatch only (no scheduled runs), never on PRs; the full suite is manual (`workflow_dispatch`, `full_e2e=true`) |
 
 `npm test` runs unit + unit-dom only, the fast loop. `npm run test:all` runs
 every project. `npm run test:file -- <paths>` is the scoped inner loop — same
