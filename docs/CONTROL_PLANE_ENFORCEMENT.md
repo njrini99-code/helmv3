@@ -54,8 +54,8 @@ Exactly one hook can refuse a tool call: `no-prod-in-audit.mjs` under matcher `m
 
 | Kind | Count |
 | --- | --- |
-| `permissions.deny` total | 30 |
-| …covering `mcp__` | 30 |
+| `permissions.deny` total | 24 |
+| …covering `mcp__` | 24 |
 | …covering `Bash(` | 0 |
 | …other | 0 |
 
@@ -77,8 +77,8 @@ This table reports hard refusal only; an UNENFORCED row does not grant task auth
 | `rm -rf .next` is refused | NONE | — | UNENFORCED — advisory only (it wedges Turbopack) |
 | A governed edit without loaded feature context is prevented | NONE | — | NOT ENFORCED BY DESIGN — AGENTS.md "Context" asks for it; no hook detects or prevents it |
 | The Supabase CLI migration path is refused | NONE | — | UNENFORCED |
-| Account-wide Supabase MCP mutation is refused (display-name spelling `mcp__claude_ai_Supabase__*`) | 10 deny rules | .claude/settings.json → permissions.deny | EXERCISED 2026-08-29 — the denied tools left the session tool set; list_tables still loaded. Measured 2026-09-01: no mcp__claude_ai_* name exists in the session inventory, so these rules match nothing the session can call today; kept because the spelling may return |
-| Account-wide Supabase MCP mutation is refused (UUID spelling the session exposes) | 10 deny rules | .claude/settings.json → permissions.deny (ids: config/mcp-connector-ids.json) | CONFIGURED 2026-09-01 — written against the prefix observed in that session; NOT yet observed to remove the tools; id stability across sessions UNVERIFIED (gap MCP_DENY_RULES_KEYED_ON_ROTATABLE_CONNECTOR_IDS) |
+| Account-wide Supabase MCP mutation is refused (display-name spelling `mcp__claude_ai_Supabase__*`) | 8 deny rules | .claude/settings.json → permissions.deny | EXERCISED 2026-08-29 — the denied tools left the session tool set; list_tables still loaded. Measured 2026-09-01: no mcp__claude_ai_* name exists in the session inventory, so these rules match nothing the session can call today; kept because the spelling may return |
+| Account-wide Supabase MCP mutation is refused (UUID spelling the session exposes) | 8 deny rules | .claude/settings.json → permissions.deny (ids: config/mcp-connector-ids.json) | CONFIGURED 2026-09-01 — written against the prefix observed in that session; NOT yet observed to remove the tools; id stability across sessions UNVERIFIED (gap MCP_DENY_RULES_KEYED_ON_ROTATABLE_CONNECTOR_IDS) |
 | A production deploy, purchase, pause or deployment-protection change through the Vercel MCP is refused | NONE | — | UNENFORCED, BY DESIGN — agents may deploy through the Vercel connector (AGENTS.md "Production") |
 | A file write or process spawn through the Desktop Commander MCP is refused | NONE | — | UNENFORCED — Desktop Commander bypasses guard-canonical-write.mjs and the Bash sandbox |
 | The uninstalled Supabase plugin namespace cannot activate on install | NONE | — | UNENFORCED |

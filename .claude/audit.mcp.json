@@ -1,9 +1,5 @@
 {
   "mcpServers": {
-    "supabase-staging-ro": {
-      "type": "http",
-      "url": "https://mcp.supabase.com/mcp?project_ref=ybmwektreyrwjscxlogv&read_only=true&features=database%2Cdocs%2Cdebugging"
-    },
     "playwright-webkit": {
       "type": "stdio",
       "command": "npx",

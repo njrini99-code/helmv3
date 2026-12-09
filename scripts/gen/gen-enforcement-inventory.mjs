@@ -132,7 +132,7 @@ function connectorPrefixes(service, connectorIds) {
  */
 export function vercelMutatingDenyHits(denyRules, connectorIds = loadConnectorIds()) {
   // The repo's own Supabase servers expose pause_project too; they are never Vercel cover.
-  const excluded = [...connectorPrefixes('Supabase', connectorIds), 'mcp__supabase__', 'mcp__supabase-readonly__', 'mcp__supabase-staging-ro__'];
+  const excluded = [...connectorPrefixes('Supabase', connectorIds), 'mcp__supabase__'];
   const vercelIds = (connectorIds ?? [])
     .filter((c) => c.service === 'Vercel' && typeof c.id === 'string' && c.id)
     .map((c) => c.id);

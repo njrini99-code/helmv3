@@ -1,9 +1,5 @@
 {
   "mcpServers": {
-    "supabase-readonly": {
-      "type": "http",
-      "url": "https://mcp.supabase.com/mcp?project_ref=qmnssrrolpinvwjjnufo&read_only=true&features=docs%2Cdatabase%2Cdebugging%2Cdevelopment%2Cnotebooks%2Cstorage"
-    },
     "next-devtools": {
       "type": "stdio",
       "command": "npx",
@@ -61,10 +57,6 @@
         "--workspace",
         "${HOME}/helm-audit-runs"
       ]
-    },
-    "supabase-staging-ro": {
-      "type": "http",
-      "url": "https://mcp.supabase.com/mcp?project_ref=ybmwektreyrwjscxlogv&read_only=true&features=database%2Cdocs%2Cdebugging"
     },
     "playwright-webkit": {
       "type": "stdio",

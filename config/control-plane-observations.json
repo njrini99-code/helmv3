@@ -203,32 +203,6 @@
       "connected": "no",
       "exposed": "no",
       "allowed": "no"
-    },
-    {
-      "service": "Supabase",
-      "namespace": "mcp__supabase-staging-ro__*",
-      "capability": "read",
-      "observed_at": "2026-11-13",
-      "result": "NOT_EXERCISED",
-      "evidence": "Configured in .mcp.json and .claude/audit.mcp.json (staging ybmwektreyrwjscxlogv, read_only=true). Not loaded in the session that added it: none of its tools were in that session tool inventory, and its first use signs in with OAuth. The first audit session (HELM_AUDIT=1) exercises it; re-record then.",
-      "configuration_fingerprint": "376d3b07815cbfd5",
-      "configured": "yes",
-      "connected": "unknown",
-      "exposed": "no",
-      "allowed": "yes"
-    },
-    {
-      "service": "Supabase",
-      "namespace": "mcp__supabase-readonly__*",
-      "capability": "connect",
-      "observed_at": "2026-12-09T13:40:00.000Z",
-      "result": "FAIL",
-      "evidence": "`claude mcp list` from a fresh canonical clone (2026-12-09): configured in .mcp.json with read_only=true, status 'Needs authentication'. No tool call was made. Becomes PASS after a one-time /mcp sign-in and a read-only query.",
-      "configuration_fingerprint": "4cdd2230617cead2",
-      "configured": "yes",
-      "connected": "no (needs authentication)",
-      "exposed": "no",
-      "allowed": "yes (allow rule mcp__supabase-readonly)"
     }
   ]
 }

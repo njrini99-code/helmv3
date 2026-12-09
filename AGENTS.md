@@ -149,7 +149,7 @@ environment: `qmnssrrolpinvwjjnufo` only). `.env.local` may still point at produ
 before running a script that writes. Keep RLS and sport boundaries intact and secrets out of output and
 commits. To change production: write a forward-only migration, run the risky
 kinds (RLS, grants, `DROP`, type changes, backfills) through the local Docker
-stack first, apply it with `npm run db:apply -- <file>` or the Supabase MCP,
+stack first, apply it with `npm run db:apply -- <file>` (the Supabase MCP's `apply_migration` is denied),
 and verify the schema afterwards (`docs/operations/APPLY_PATH.md`).
 `supabase/migrations/HELD.md` lists migrations that were deliberately not
 applied; read the row's reason before applying one and update the row when you
@@ -195,12 +195,12 @@ per screen. Golf reliability model: `memory/system/golfhelm-engineering-os.md`.
 GitHub branch protection requires the checks on `main` (`CI aggregate`,
 `Review Gate aggregate`, CodeQL, `block-historical-edits`; see
 `.claude/rules/code-review-tooling.md`), and the git hooks run `gitleaks` when it
-is installed. No permission rule or hook denies, asks for, or blocks Bash, Git, Supabase, or
-Vercel, except one owner-set `ask`: Vercel MCP deploy, promote, rollback and
-domain-purchase tools prompt first (the Vercel CLI is not gated). In an audit
+is installed. Two owner-set rules gate tools: Vercel MCP deploy, promote, rollback and domain-purchase tools
+prompt first (the Vercel CLI is not gated), and the one Supabase tool (the claude.ai connector) is denied
+`apply_migration`, project create/pause/restore and branch merge/reset/rebase/delete. In an audit
 session only (`HELM_AUDIT=1`), `.claude/hooks/no-prod-in-audit.mjs` refuses MCP,
-Bash and WebFetch calls that name production or reach a Supabase server other
-than staging. Outside hooks, browser suites and scripts that sign in refuse a
+Bash and WebFetch calls that name production, and Supabase calls whose
+`project_id` is not staging. Outside hooks, browser suites and scripts that sign in refuse a
 production target unless `HELM_ALLOW_PRODUCTION=1`
 (`scripts/lib/production-site-guard.mjs`), and `debugger`, `helm-worker` and
 `helm-ui-worker` carry no production write tools.

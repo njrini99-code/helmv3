@@ -15,10 +15,9 @@ Includes the review checklist for a migration/policy PR (last section).
   block at the bottom, generated from `src/lib/types/database.ts`. The
   narrative above that block is stale — do not read column names off it.
 - **Purposes / relationships**: `memory/glossary.md`.
-- **Live check**: use any connected Supabase MCP or authenticated CLI query
-  against `information_schema.columns`. Prefer the project-scoped server when
-  connected; an account-wide or other connected fallback is valid when its
-  target and role are verified.
+- **Live check**: query `information_schema.columns` through the one Supabase
+  tool (the claude.ai connector, `project_id` set to the project you mean), or
+  the authenticated CLI as a fallback.
 
 Table names are sport-prefixed: `golf_*`, `baseball_*`, `helm_lifting_*`. An
 unprefixed name (`players`, `rounds`, `teams`) does not exist, and neither

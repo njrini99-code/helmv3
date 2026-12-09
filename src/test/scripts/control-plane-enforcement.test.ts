@@ -117,16 +117,13 @@ describe('database access and destructive-operation permissions', () => {
     expect(asks.filter((r) => !allowed.test(r))).toEqual([]);
   });
 
-  it('default sessions get read-only production; read/write is an opt-in operator config (owner, 2026-12-09)', () => {
-    const mcp = JSON.parse(readFileSync(resolve(REPO, '.mcp.json'), 'utf-8'));
-    expect(mcp.mcpServers.supabase).toBeUndefined();
-    const ro = new URL(mcp.mcpServers['supabase-readonly'].url);
-    expect(ro.searchParams.get('project_ref')).toBeTruthy();
-    expect(ro.searchParams.get('read_only')).toBe('true');
-    const ops = JSON.parse(readFileSync(resolve(REPO, '.claude/prod-ops.mcp.json'), 'utf-8'));
-    expect(new URL(ops.mcpServers.supabase.url).searchParams.get('project_ref')).toBe(ro.searchParams.get('project_ref'));
-    expect(settings.permissions?.allow).not.toContain('mcp__supabase');
-    expect(deny).not.toContain('mcp__supabase__execute_sql');
+  it('one Supabase tool: the claude.ai connector, no repo-level Supabase servers (owner, 2026-12-09)', () => {
+    for (const file of ['.mcp.json', '.claude/audit.mcp.json']) {
+      const servers = Object.keys(JSON.parse(readFileSync(resolve(REPO, file), 'utf-8')).mcpServers);
+      expect(servers.filter((s) => /supabase/i.test(s)), file).toEqual([]);
+    }
+    expect(settings.permissions?.allow).toContain('mcp__claude_ai_Supabase');
+    expect(deny).not.toContain('mcp__claude_ai_Supabase__execute_sql');
     expect(settings.permissions?.allow).toContain('Bash');
     expect(deny).not.toContain('Read(./.env.local)');
   });
@@ -218,10 +215,11 @@ describe('the three corrected claims stay corrected', () => {
     expect(read('.claude/rules/shipping.md')).toMatch(/Recursive `rm` is UNENFORCED/);
   });
 
-  it('AGENTS.md states that no permission rule or hook blocks Bash, Git, Supabase or Vercel', () => {
+  it('AGENTS.md names the only two owner-set tool gates (Vercel MCP asks; Supabase disaster denies)', () => {
     const raw = read('AGENTS.md');
     expect(raw).not.toMatch(/guard-(git|sql)/);
-    expect(raw).toMatch(/No permission rule or hook denies, asks for, or blocks Bash, Git, Supabase, or\s+Vercel/);
+    expect(raw).toMatch(/Two owner-set rules gate tools/);
+    expect(raw).toMatch(/denied\s+`apply_migration`/);
   });
 
   it('the policy and rules point readers at the generated inventory', () => {

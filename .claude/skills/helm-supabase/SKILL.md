@@ -53,22 +53,19 @@ log, degrade) is your call — the rule only requires you not overlook it.
 Run both ratchets together: `npm run lint:supabase:ratchet`.
 
 ## Supabase MCP and database access
-Use any connected Supabase MCP or authenticated repo-local CLI available to
-the session. The project-scoped read-only `mcp__supabase-readonly__*` server is the preferred Helm
-path (production writes go through db-apply or the opt-in `.claude/prod-ops.mcp.json`); an account-wide or other connected Supabase fallback is valid when its
-current target and role are verified. Read the live operation set and current
+There is one Supabase tool (owner, 2026-12-09): the claude.ai Supabase connector (`mcp__claude_ai_Supabase__*`, or `mcp__e139bbde…` on other surfaces). It reaches
+production (`qmnssrrolpinvwjjnufo`) and staging (`ybmwektreyrwjscxlogv`); every call names
+its `project_id`, so name the one you mean. It reads and writes (SQL, edge functions,
+storage). Denied under every name: `apply_migration` (migrations go through the owner-run
+db-apply workflow), project create/pause/restore, and branch merge/reset/rebase/delete.
+The repo-local CLI is the fallback. Read the live operation set and current
 connector result rather than inferring capability from an old namespace or
 a stale authority snapshot. Read-only inspection may use `execute_sql` when
 that operation is exposed. Nothing blocks destructive statements; confirm the
 target before running one.
 
-`.mcp.json` pins the server's feature groups with `&features=` (docs, account,
-database, debugging, development, functions, branching). A second entry,
-`supabase-readonly` (`read_only=true`, plus `notebooks` and `storage`), hides
-every write tool and runs SQL as a read-only Postgres user: use it for triage,
-logs, advisors and catalog reads, and the write-capable `supabase` server only
-when the task needs a write. A changed URL takes effect on the next session
-start. The new health-check advisors (Data API/Auth/Storage/Edge Function
+`.mcp.json` has no Supabase server: the separate read-only, staging and
+read/write servers were removed because overlapping tools caused confusion. The new health-check advisors (Data API/Auth/Storage/Edge Function
 error rates) are dashboard-only for now; `get_advisors` takes only `security`
 or `performance`.
 
@@ -151,7 +148,7 @@ For a shared or production migration, review the SQL and target with
 reviewer agent is optional and risk-based.
 
 ## Applying a migration
-Use the write-capable Supabase MCP or `npm run db:apply`, after confirming the
+Use `npm run db:apply` (the MCP's `apply_migration` is denied), after confirming the
 target and SQL, then verify the schema. A connected fallback is valid when it
 exposes the needed capability. Read-only `execute_sql` remains valid for
 diagnostics.
