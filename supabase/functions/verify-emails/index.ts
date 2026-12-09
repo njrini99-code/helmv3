@@ -2,7 +2,19 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SUPABASE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+// New-format secret key first: the Edge runtime injects SUPABASE_SECRET_KEYS, a JSON object of named sb_secret_ keys.
+// The legacy service-role JWT is the fallback, so the legacy keys can be turned off without breaking this function.
+function secretKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}") as Record<string, unknown>;
+    const key = keys.default ?? Object.values(keys)[0];
+    if (typeof key === "string" && key) return key;
+  } catch {
+    // Malformed or absent: use the legacy key below.
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+const SUPABASE_KEY = secretKey();
 
 interface VerifyResult {
   email: string;

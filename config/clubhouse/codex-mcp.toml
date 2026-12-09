@@ -6,5 +6,5 @@ startup_timeout_sec = 30
 
 [mcp_servers.chrome-devtools]
 command = "npx"
-args = ["--no-install", "chrome-devtools-mcp", "--isolated", "--no-usage-statistics", "--no-performance-crux", "--categoryNetworkMocks", "--viewport", "1440x932", "--memoryDebugging", "--redactNetworkHeaders", "--workspace", "${HOME}/helm-audit-runs"]
+args = ["--no-install", "chrome-devtools-mcp", "--isolated", "--channel", "canary", "--no-usage-statistics", "--no-performance-crux", "--categoryNetworkMocks", "--viewport", "1440x932", "--memoryDebugging", "--redactNetworkHeaders", "--workspace", "${HOME}/helm-audit-runs", "--screenshotFormat", "webp", "--screenshotMaxWidth", "1440"]
 startup_timeout_sec = 30

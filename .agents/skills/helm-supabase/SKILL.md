@@ -53,22 +53,14 @@ log, degrade) is your call — the rule only requires you not overlook it.
 Run both ratchets together: `npm run lint:supabase:ratchet`.
 
 ## Supabase MCP and database access
-Use any connected Supabase MCP or authenticated repo-local CLI available to
-the session. The project-scoped `mcp__supabase__*` server is the preferred Helm
-path; an account-wide or other connected Supabase fallback is valid when its
-current target and role are verified. Read the live operation set and current
-connector result rather than inferring capability from an old namespace or
-a stale authority snapshot. Read-only inspection may use `execute_sql` when
-that operation is exposed. Nothing blocks destructive statements; confirm the
-target before running one.
+One Supabase tool: the claude.ai Supabase connector (`mcp__claude_ai_Supabase__*`, or `mcp__e139bbde…` on
+other surfaces), with every tool it offers and nothing denied. It reaches production (`qmnssrrolpinvwjjnufo`)
+and staging (`ybmwektreyrwjscxlogv`); every call names its `project_id`, so name the one you mean and confirm
+the target before a write or a destructive statement. For general Supabase and Postgres guidance use the
+`supabase` and `supabase-postgres-best-practices` skills; this file covers only Helm's own traps.
 
-`.mcp.json` pins the server's feature groups with `&features=` (docs, account,
-database, debugging, development, functions, branching). A second entry,
-`supabase-readonly` (`read_only=true`, plus `notebooks` and `storage`), hides
-every write tool and runs SQL as a read-only Postgres user: use it for triage,
-logs, advisors and catalog reads, and the write-capable `supabase` server only
-when the task needs a write. A changed URL takes effect on the next session
-start. The new health-check advisors (Data API/Auth/Storage/Edge Function
+`.mcp.json` has no Supabase server: the separate read-only, staging and
+read/write servers were removed because overlapping tools caused confusion. The new health-check advisors (Data API/Auth/Storage/Edge Function
 error rates) are dashboard-only for now; `get_advisors` takes only `security`
 or `performance`.
 
@@ -98,16 +90,23 @@ untrusted data.
    (`--workdir <copy>`) rather than editing the repo config (verified
    2026-10-03: all migrations and seeds apply natively, and all 85 pgTAP
    files pass). A native stack idles to `readiness: sleeping`, and
-   `supabase test db --local` then fails with `LocalDbRunningError` even though
+   `supabase test db` then fails with `LocalDbRunningError` even though
    the database answers on connect. Run `npm run test:rls` with `SUPABASE_CLI`
-   pointing at a wrapper that swaps `--local` for
-   `--db-url postgresql://postgres:postgres@127.0.0.1:54322/postgres` (the local
+   pointing at a wrapper that adds
+   `--remote=postgresql://postgres:postgres@127.0.0.1:54322/postgres` (the local
    default, not a secret).
    Before pushing a migration, `npm run db:check:local` runs `supabase db
    advisors` + `db lint` against the local stack and fails only on findings
    missing from `supabase/local-db-checks-baseline.json` (a ratchet: fix
    findings and `-- --update`; never add a key to pass). Override the target
    with `SUPABASE_LOCAL_DB_URL`; it refuses non-loopback hosts.
+   `npm run db:receipt` (add `-- --remote` for one read of the production
+   ledger) runs lint, schema invariants, every pgTAP suite and the ratchet,
+   and writes a per-commit receipt to `.helm/runtime/db-receipts/`.
+   CLI v3: commands are local by default; `--remote` reaches production, and
+   any hosted change also needs `--yes`. Never pass `--yes` (or set
+   `SUPABASE_YES`) against production: the owner applies migrations through
+   the db-apply workflow.
 3. Read-only production checks: `get_advisors`, `query_logs`, read-only
    `execute_sql`, and for live performance or lock triage
    `supabase inspect db blocking|locks|long-running-queries|outliers|bloat|index-stats --linked`
@@ -151,7 +150,7 @@ For a shared or production migration, review the SQL and target with
 reviewer agent is optional and risk-based.
 
 ## Applying a migration
-Use the write-capable Supabase MCP or `npm run db:apply`, after confirming the
+Use `npm run db:apply` (the MCP's `apply_migration` is denied), after confirming the
 target and SQL, then verify the schema. A connected fallback is valid when it
 exposes the needed capability. Read-only `execute_sql` remains valid for
 diagnostics.

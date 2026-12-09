@@ -101,9 +101,8 @@ describe('hook wiring is real', () => {
 });
 
 describe('database access and destructive-operation permissions', () => {
-  it('Supabase mutations are not gated by permission rules (owner grant)', () => {
-    const gated = [...ask, ...deny].filter((r) => /supabase|e139bbde/i.test(r));
-    expect(gated).toEqual([]);
+  it('no Supabase tool is denied or gated: the full connector (owner, 2026-12-09)', () => {
+    expect([...ask, ...deny].filter((r) => /supabase|e139bbde/i.test(r))).toEqual([]);
   });
 
   it('Vercel is never denied; only MCP deploy, promote, rollback and domain buys ask (owner, 2026-10-07)', () => {
@@ -116,16 +115,13 @@ describe('database access and destructive-operation permissions', () => {
     expect(asks.filter((r) => !allowed.test(r))).toEqual([]);
   });
 
-  it('provides project-scoped database access without disabling migrations', () => {
-    const mcp = JSON.parse(readFileSync(resolve(REPO, '.mcp.json'), 'utf-8'));
-    const url = new URL(mcp.mcpServers.supabase.url);
-    expect(url.searchParams.get('project_ref')).toBeTruthy();
-    expect(url.searchParams.get('read_only')).not.toBe('true');
-    expect(settings.permissions?.allow).toContain('mcp__supabase');
-    for (const tool of ['execute_sql', 'apply_migration']) {
-      expect(deny).not.toContain(`mcp__supabase__${tool}`);
-      expect(ask).not.toContain(`mcp__supabase__${tool}`);
+  it('one Supabase tool: the claude.ai connector, no repo-level Supabase servers (owner, 2026-12-09)', () => {
+    for (const file of ['.mcp.json', '.claude/audit.mcp.json']) {
+      const servers = Object.keys(JSON.parse(readFileSync(resolve(REPO, file), 'utf-8')).mcpServers);
+      expect(servers.filter((s) => /supabase/i.test(s)), file).toEqual([]);
     }
+    expect(settings.permissions?.allow).toContain('mcp__claude_ai_Supabase');
+    expect(deny).not.toContain('mcp__claude_ai_Supabase__execute_sql');
     expect(settings.permissions?.allow).toContain('Bash');
     expect(deny).not.toContain('Read(./.env.local)');
   });
@@ -197,7 +193,7 @@ describe('the three corrected claims stay corrected', () => {
   it('database.md says plainly that nothing blocks destructive SQL', () => {
     const db = read('.claude/rules/database.md');
     expect(db).not.toMatch(/guard-sql/);
-    expect(db).toMatch(/No hook or permission rule blocks destructive SQL/);
+    expect(db).toMatch(/Nothing blocks a tool or a destructive statement/);
   });
 
   it('the agent-layer doc claims no Stop gate and no context gate', () => {
@@ -217,10 +213,13 @@ describe('the three corrected claims stay corrected', () => {
     expect(read('docs/agents/README.md')).toMatch(/Recursive `rm` is UNENFORCED/);
   });
 
-  it('the agent-layer doc states that no permission rule or hook blocks Bash, Git, Supabase or Vercel', () => {
+  it('the agent-layer doc names the one owner-set tool gate (Vercel MCP asks) and no Supabase denies', () => {
     const raw = read('docs/agents/README.md');
     expect(raw).not.toMatch(/guard-(git|sql)/);
-    expect(raw).toMatch(/No permission rule or hook denies, asks for, or blocks Bash, Git, Supabase, or\s+Vercel/);
+    expect(raw).toMatch(/One owner-set rule gates tools/);
+    expect(raw).toMatch(/nothing denies any of them/);
+    const deny = JSON.parse(read('.claude/settings.json')).permissions?.deny ?? [];
+    expect(deny.filter((d: string) => /supabase|e139bbde/i.test(d))).toEqual([]);
   });
 
   it('the policy and rules point readers at the generated inventory', () => {

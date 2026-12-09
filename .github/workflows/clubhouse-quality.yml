@@ -32,8 +32,6 @@ on:
       - 'package-lock.json'
   # Nightly on main (tool-08): the check never ran on main before, so main's state was unknown between PRs (it was red
   # from 13 Nov and nobody saw). The nightly run also renders the pixel baselines every PR run compares against.
-  schedule:
-    - cron: '23 8 * * *'
   workflow_dispatch:
     inputs:
       full:

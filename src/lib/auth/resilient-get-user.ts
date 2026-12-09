@@ -303,3 +303,77 @@ export async function getUserResilient(
   const user = localSessionLooksAuthentic(session) ? session!.user : null;
   return { user, degraded: user !== null };
 }
+
+/** The identity a verified access token carries: what middleware and page gates read. */
+export type ClaimsUser = Pick<User, 'id' | 'email' | 'app_metadata' | 'user_metadata' | 'last_sign_in_at' | 'role'>;
+
+/** The subset of Supabase JWT claims read here (auth-js `JwtPayload`). */
+export interface AccessTokenClaims {
+  sub?: string;
+  email?: string;
+  role?: string;
+  iat?: number;
+  app_metadata?: Record<string, unknown>;
+  user_metadata?: Record<string, unknown>;
+  /** One entry per way this session authenticated; `timestamp` is seconds since the epoch (RFC 8176 allows bare strings). */
+  amr?: Array<{ method?: string; timestamp?: number } | string>;
+  is_anonymous?: boolean;
+}
+
+export interface ClaimsAuthClientLike extends AuthClientLike {
+  auth: AuthClientLike['auth'] & {
+    getClaims?: () => Promise<{ data: { claims: AccessTokenClaims } | null; error: AuthErrorLike | null }>;
+  };
+}
+
+/**
+ * The user a verified access token describes. `last_sign_in_at` is when THIS session signed in (the latest `amr`
+ * timestamp), which is what the idle gate's "fresh login" check means; the token's `iat` is the fallback.
+ */
+export function userFromClaims(claims: AccessTokenClaims): ClaimsUser | null {
+  if (!claims?.sub) return null;
+  const signedInSec = Math.max(0, ...(claims.amr ?? []).map((a) => (typeof a === 'object' && typeof a?.timestamp === 'number' ? a.timestamp : 0)));
+  const sec = signedInSec > 0 ? signedInSec : claims.iat;
+  return {
+    id: claims.sub,
+    email: claims.email,
+    role: claims.role,
+    app_metadata: (claims.app_metadata ?? {}) as User['app_metadata'],
+    user_metadata: claims.user_metadata ?? {},
+    last_sign_in_at: typeof sec === 'number' ? new Date(sec * 1000).toISOString() : undefined,
+  };
+}
+
+/**
+ * Who is signed in, verified WITHOUT a round trip to the auth server.
+ *
+ * Production signs access tokens with an asymmetric key (ES256), so `getClaims()` checks the token's signature
+ * locally against the project's public keys (fetched once and cached by auth-js), and refreshes an expired token
+ * first. That removes the per-request `getUser()` call that sent every page load through Vercel's shared egress IPs
+ * into the auth server's per-IP rate limit, the root of the 2026-06-11 mass-logout and the 2026-07-29 outage.
+ *
+ * What it does not see: a session revoked on the server before its access token expires (at most `jwt_expiry`,
+ * one hour). So it is for gates and page loads. Anything that changes data keeps `getUserResilient`, and RLS
+ * verifies the token on every query either way.
+ *
+ * Falls back to `getUserResilient` when the client has no `getClaims` (older clients, test doubles) or when the
+ * token could not be checked for a reason that is not a verdict on the session (keys unreachable, auth server down).
+ */
+export async function getUserFromClaimsResilient(
+  supabase: ClaimsAuthClientLike,
+  options: { retryTransient?: boolean } = {},
+): Promise<{ user: ClaimsUser | null; degraded: boolean }> {
+  const getClaims = supabase.auth.getClaims;
+  if (typeof getClaims !== 'function') return getUserResilient(supabase, options);
+  let result: Awaited<ReturnType<NonNullable<ClaimsAuthClientLike['auth']['getClaims']>>>;
+  try {
+    result = await getClaims.call(supabase.auth);
+  } catch {
+    return getUserResilient(supabase, options);
+  }
+  const user = result?.data?.claims ? userFromClaims(result.data.claims) : null;
+  if (user) return { user, degraded: false };
+  // No token at all, or a token the auth server ruled invalid: signed out.
+  if (!result?.error || !isNotASessionVerdict(result.error)) return { user: null, degraded: false };
+  return getUserResilient(supabase, options);
+}

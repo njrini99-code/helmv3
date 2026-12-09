@@ -210,10 +210,21 @@ const nextConfig = {
 
   // Experimental features
   experimental: {
+    // Dev only: records each App Router request's render timeline, server fetches and cache hits, which an agent
+    // reads through next-devtools (`nextjs_call` -> `get_request_insights`). See the ux-check skill.
+    requestInsights: process.env.NODE_ENV === 'development',
     // Build workers and memory, bounded for a shared machine (see the webpack
     // hook above and docs/operations/GATES.md).
     cpus: 3,
     webpackMemoryOptimizations: true,
+    // `next build` type-checks by running the `typescript` package's own `tsc`
+    // CLI in a separate process instead of Next's in-process API checker. That
+    // makes the build's check identical to `npm run typecheck` (the two disagreed
+    // before: 2026-12-09, the API checker failed on code `tsc` passed), and the
+    // check's memory leaves the build process. When `typescript` itself moves to
+    // 7.x (blocked on typescript-eslint, which needs the TS 6 API), this flag is
+    // what lets `next build` use it.
+    useTypeScriptCli: true,
     // Client router cache: left at Next's defaults (dynamic 0s, static
     // 300s). A 30s dynamic stale time (Clubhouse native-feel audit P0-2)
     // applied app-wide and let Fairway, Baseball and Lift Lab show data up to

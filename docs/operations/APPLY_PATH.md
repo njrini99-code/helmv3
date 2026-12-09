@@ -80,7 +80,8 @@ the pending list, the dry-run plan, and — with `mode: apply` — the
 
 ## One file means one file
 
-`--apply` sends the migration through `supabase db query --linked --file`,
+`--apply` sends the migration through `supabase db query --file … --yes --remote`
+(CLI v3: `--yes` is the go-ahead every hosted change now asks for),
 not `supabase db push`. `db push` applies EVERY pending migration;
 `--include-all=false` does not narrow that to the named one — it only
 excludes migrations older than the remote ledger tip. The body sent is the

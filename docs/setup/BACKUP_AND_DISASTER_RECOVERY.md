@@ -155,7 +155,7 @@ gpg -c .env.local
 2. Assess extent of corruption
 3. Restore from most recent backup:
    ```bash
-   supabase db reset --db-url YOUR_CONNECTION_STRING
+   supabase db reset --yes --remote=YOUR_CONNECTION_STRING
    psql -h db.YOUR_PROJECT.supabase.co -U postgres -f backup.sql
    ```
 4. Verify data integrity
@@ -184,7 +184,7 @@ gpg -c .env.local
 ```bash
 # Option 1: Restore to new Supabase project
 supabase projects create helm-failover
-supabase db push --db-url NEW_PROJECT_URL
+supabase db push --yes --remote=NEW_PROJECT_URL
 
 # Option 2: Restore to self-hosted PostgreSQL
 docker run -d -p 5432:5432 \

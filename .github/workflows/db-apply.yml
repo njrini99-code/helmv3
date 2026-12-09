@@ -128,8 +128,8 @@ jobs:
       - name: Order guard — list every migration production is missing
         run: |
           set -euo pipefail
-          ./node_modules/.bin/supabase migration list --linked --output-format json \
-            --password "$SUPABASE_DB_PASSWORD" > "$RUNNER_TEMP/migration-list.json" 2> "$RUNNER_TEMP/migration-list.log"
+          ./node_modules/.bin/supabase migration list --output-format json \
+            --password "$SUPABASE_DB_PASSWORD" --remote > "$RUNNER_TEMP/migration-list.json" 2> "$RUNNER_TEMP/migration-list.log"
           # The CLI's text table stopped being what a non-TTY run prints (2.115
           # emits JSON), so an awk over the table matched nothing and every
           # migration read as "not pending". Ask for JSON explicitly and parse it;

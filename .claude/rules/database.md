@@ -12,5 +12,8 @@ paths:
   `npm run test:rls`. Nick applies production migrations (`docs/operations/APPLY_PATH.md`); stop at the PR.
 - `supabase/migrations/HELD.md` lists migrations deliberately not applied: read its row before touching one.
 - Server code uses `createClient()` from `@/lib/supabase/server`; client components use `@/lib/supabase/client`.
-- No hook or permission rule blocks destructive SQL: the care above is the guard. What is enforced:
-  `docs/CONTROL_PLANE_ENFORCEMENT.md`.
+- Supabase: the claude.ai connector with all its current tools (SQL, migrations, branches, logs, advisors, edge
+  functions, notebooks); `project_id` picks production (`qmnssrrolpinvwjjnufo`) or staging (`ybmwektreyrwjscxlogv`).
+  Nothing blocks a tool or a destructive statement: check the target first. Guidance: the `supabase` and
+  `supabase-postgres-best-practices` skills (Supabase's official agent skills), plus `helm-supabase` for this repo's
+  traps. What is enforced: `docs/CONTROL_PLANE_ENFORCEMENT.md`.

@@ -17,8 +17,6 @@ name: Nightly
 # Run on demand: `gh workflow run nightly.yml` (optionally `--ref <branch>`).
 
 on:
-  schedule:
-    - cron: '23 8 * * *'
   workflow_dispatch:
 
 concurrency:

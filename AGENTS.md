@@ -22,14 +22,14 @@ Clubhouse (`src/clubhouse/**`) is GolfHelm's only coach and player UI. This file
 - Knowledge: start at `docs/INDEX.md` and read only the feature you are touching. Trust order:
   live state and generated files (`src/lib/types/database.ts`), then code and tests, then docs.
 - UI work: `src/clubhouse/AGENTS.md` and the `ux-check` skill. Tools, browsers and sign-in:
-  the `helm-tools` skill.
+  the `helm-tools` skill. Supabase: the claude.ai connector, all tools; `project_id` picks the database.
 
 ## Commands
 - `npm run dev`; `npm run check:changed` (changed-file lint, fast typecheck, related tests);
   `npm run test:file -- <paths>`; `npm run typecheck`; `npm run lint`.
 - `npm run build` when a `'use server'` surface changes (minutes: run it in the background to a log).
 - `npm run test:rls` for a migration or policy; `npm run db:types` after a schema change.
-- `npm run docs:check` after editing docs or agent files.
+- `npm run docs:check` after editing docs or agent files. Vercel CLI: `npm run vc -- <cmd>` (read-only unless Nick asks).
 - New tests go in a `__tests__/` folder next to the code. Unit tests run offline.
 
 ## Done

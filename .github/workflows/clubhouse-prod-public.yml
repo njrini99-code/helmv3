@@ -12,8 +12,6 @@ name: Clubhouse production public lane
 # (scripts/__tests__/no-production-test-targets.test.mjs). Advisory: not a required check. About 3 runner-minutes.
 
 on:
-  schedule:
-    - cron: '17 10 * * *'
   workflow_dispatch:
 
 concurrency:

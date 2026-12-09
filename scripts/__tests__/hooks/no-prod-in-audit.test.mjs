@@ -1,5 +1,5 @@
-// Fixture tests for .claude/hooks/no-prod-in-audit.mjs (PreToolUse, matcher mcp__.*|Bash|WebFetch): during an audit only the
-// read-only staging server answers database questions and no MCP call names production. Each case feeds the hook the
+// Fixture tests for .claude/hooks/no-prod-in-audit.mjs (PreToolUse, matcher mcp__.*|Bash|WebFetch): during an audit the one
+// Supabase tool answers only for staging (project_id) and no MCP call names production. Each case feeds the hook the
 // PreToolUse JSON Claude Code sends, the way the session runs it.
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
@@ -22,31 +22,24 @@ function run(tool_name, tool_input, { audit = true } = {}) {
 }
 
 describe('during an audit (HELM_AUDIT=1)', () => {
-  it('lets the read-only staging server run `select 1`', () => {
-    expect(run('mcp__supabase-staging-ro__execute_sql', { query: 'select 1' })).toBeNull();
+  it('lets the connector run `select 1` against staging', () => {
+    expect(run('mcp__claude_ai_Supabase__execute_sql', { project_id: STAGING_REF, query: 'select 1' })).toBeNull();
+    expect(run('mcp__claude_ai_Supabase__search_docs', { graphql_query: '{ searchDocs(query: "rls") { nodes { title } } }' })).toBeNull();
   });
 
-  it('denies the staging server when the call names production', () => {
-    const out = run('mcp__supabase-staging-ro__execute_sql', { query: `select '${PROD_REF}'` });
+  it('denies a staging call that names production', () => {
+    const out = run('mcp__claude_ai_Supabase__execute_sql', { project_id: STAGING_REF, query: `select '${PROD_REF}'` });
     expect(out.permissionDecision).toBe('deny');
     expect(out.permissionDecisionReason).toMatch(/production/);
   });
 
-  it('denies the production servers from .mcp.json', () => {
-    expect(run('mcp__supabase-readonly__execute_sql', { query: 'select 1' }).permissionDecision).toBe('deny');
-    expect(run('mcp__supabase__list_tables', {}).permissionDecision).toBe('deny');
-  });
-
-  it('denies the Supabase account connector under its uuid name and its display name', () => {
+  it('denies a Supabase call with no project or another project, under every server name', () => {
     const [id] = supabaseConnectorIds();
     expect(id).toMatch(/^[0-9a-f-]{36}$/);
-    expect(run(`mcp__${id}__execute_sql`, { query: 'select 1' }).permissionDecision).toBe('deny');
-    expect(run('mcp__claude_ai_Supabase__execute_sql', { query: 'select 1' }).permissionDecision).toBe('deny');
-  });
-
-  it('denies the account-wide Supabase plugin even when it is pointed at staging', () => {
-    const out = run('mcp__plugin_supabase_supabase__execute_sql', { project_id: STAGING_REF, query: 'select 1' });
-    expect(out.permissionDecision).toBe('deny');
+    for (const server of [id, 'claude_ai_Supabase', 'supabase', 'plugin_supabase_supabase']) {
+      expect(run(`mcp__${server}__execute_sql`, { query: 'select 1' }).permissionDecision).toBe('deny');
+      expect(run(`mcp__${server}__list_tables`, { project_id: 'someotherproject000' }).permissionDecision).toBe('deny');
+    }
   });
 
   it('denies a browser opening the production site, and lets it open a preview', () => {
@@ -91,16 +84,15 @@ describe('outside an audit', () => {
     expect(run('WebFetch', { url: 'https://helmsportslabs.com', prompt: 'read it' }, { audit: false })).toBeNull();
   });
 
-  it('allows everything, production servers included', () => {
-    expect(run('mcp__supabase-readonly__execute_sql', { query: 'select 1' }, { audit: false })).toBeNull();
-    expect(run('mcp__supabase-staging-ro__execute_sql', { query: `select '${PROD_REF}'` }, { audit: false })).toBeNull();
+  it('allows everything, production included', () => {
+    expect(run('mcp__claude_ai_Supabase__execute_sql', { project_id: PROD_REF, query: 'select 1' }, { audit: false })).toBeNull();
   });
 });
 
 describe('serverOf and decide', () => {
   it('reads the server out of a tool name, whatever it contains', () => {
     expect(serverOf('mcp__plugin_supabase_supabase__execute_sql')).toBe('plugin_supabase_supabase');
-    expect(serverOf('mcp__supabase-staging-ro__list_tables')).toBe('supabase-staging-ro');
+    expect(serverOf('mcp__claude_ai_Supabase__list_tables')).toBe('claude_ai_Supabase');
     expect(serverOf('Bash')).toBeNull();
   });
 

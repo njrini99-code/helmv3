@@ -19,7 +19,7 @@
  *   coach-budget/citation pipeline.
  */
 import 'server-only';
-import { generateObject } from 'ai';
+import { generateText, Output } from 'ai';
 import { resolveModelProvider } from '@/lib/ai/model-provider';
 import { z } from 'zod';
 import { detectSemester, type ParsedClass } from '@/lib/utils/schedule-parser';
@@ -229,9 +229,9 @@ export async function extractScheduleFromImage(
   // because the call never reached one. `model` stays the gateway id for the
   // spend ledger and the fallback comparison below.
   const call = (model: string) =>
-    generateObject({
+    generateText({
       model: resolveModelProvider(model),
-      schema: extractionSchema,
+      output: Output.object({ schema: extractionSchema }),
       messages: [
         {
           role: 'user',
@@ -318,7 +318,7 @@ export async function extractScheduleFromImage(
   });
 
   await recordVisionSpend(res.usage, playerId ?? null);
-  return reconcileDays(res.object, await verification);
+  return reconcileDays(res.output, await verification);
 }
 
 /**
@@ -401,13 +401,13 @@ type DayRead = z.infer<typeof dayVerifySchema>['classes'];
 async function readDayVerification(images: ScheduleImageInput[], playerId: string | null): Promise<DayRead | null> {
   const startedAt = Date.now();
   try {
-    const verify = await generateObject({
+    const verify = await generateText({
       // Same account choice as the primary read. This one fails SILENTLY — the
       // catch below returns no second read — so on the gateway account it
       // degraded without a trace: days never got the second read that exists
       // to blank the ones the two passes disagree about.
       model: resolveModelProvider(SCHEDULE_VISION_FALLBACK_MODEL),
-      schema: dayVerifySchema,
+      output: Output.object({ schema: dayVerifySchema }),
       messages: [
         {
           role: 'user',
@@ -441,7 +441,7 @@ async function readDayVerification(images: ScheduleImageInput[], playerId: strin
       outputTokens: verify.usage?.outputTokens,
       runtime: process.env.NEXT_RUNTIME ?? 'nodejs',
     });
-    return verify.object.classes;
+    return verify.output.classes;
   } catch (error) {
     recordAi({
       feature: 'golf_schedule_vision',

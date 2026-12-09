@@ -8,11 +8,6 @@ name: Supabase advisors (weekly)
 # mail. See docs/operations/SUPABASE_DRIFT_GUARD.md.
 
 on:
-  schedule:
-    # Mondays 07:20 UTC — after db-drift.yml's daily 07:00 run, so an advisor
-    # regression and a schema drift failure on the same morning land as two
-    # distinct alerts rather than racing in the same window.
-    - cron: '20 7 * * 1'
   workflow_dispatch:
 
 permissions:

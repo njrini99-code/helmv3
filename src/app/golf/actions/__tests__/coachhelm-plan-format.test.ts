@@ -14,7 +14,7 @@ const state = vi.hoisted(() => ({
   logServerError: vi.fn(async (..._args: unknown[]) => undefined),
 }));
 
-vi.mock('ai', () => ({ generateObject: vi.fn() }));
+vi.mock('ai', () => ({ generateText: vi.fn(), Output: { object: (o: unknown) => o } }));
 vi.mock('@/lib/ai/model-provider', () => ({ resolveModelProvider: () => ({}) }));
 vi.mock('@/lib/coachhelm/v3/llm/types', () => ({ PLAN_FORMAT_MODEL: 'test-model' }));
 vi.mock('@/app/golf/actions/documents', () => ({ getPreviewUrl: vi.fn() }));

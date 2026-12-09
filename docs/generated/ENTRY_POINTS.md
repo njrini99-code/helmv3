@@ -12,6 +12,9 @@ Repo-local commands, agents, and skills — one line each, from each entry's own
 | `db-migration-reviewer` | Agent | Independent review of Supabase schema, RLS, function, trigger, grant, or migration changes before they reach the shared production database (Golf, Baseball, Lift Lab). Use for a migration or policy… |
 | `helm-reader` | Agent | Read-only Helm investigator whose answers are cited (file:line) and labelled verified vs inferred, checked against Helm's generated truth (database.ts, AUTOGEN blocks, memory/registry.yml, live… |
 | `helm-worker` | Agent | Delegated implementer for a bounded Helm slice — a clearly scoped change on named files or in a worktree, often run in parallel with other work. Implements, runs the checks that fit the change, and… |
+| `playwright-test-generator` | Agent | Use this agent when you need to create automated browser tests using Playwright Examples: &lt;example&gt;Context: User wants to generate a test for the test plan item. &lt;test-suite&gt;&lt;!--… |
+| `playwright-test-healer` | Agent | Use this agent when you need to debug and fix failing Playwright tests |
+| `playwright-test-planner` | Agent | Use this agent when you need to create comprehensive test plan for a web application or website |
 | `security-reviewer` | Agent | Security review of Helm changes touching auth, roles, RLS, service-role use, PII (including minors' data), server-to-client data exposure, API routes, webhooks, storage, or secrets. Use when a diff… |
 | `verifier` | Agent | Independent check that a completion claim is true — reads the diff and runs the fitting gates itself instead of trusting the implementer's summary. Use before reporting a risky, broad, schema, auth,… |
 | `/cleanup-db` | Command | Report (never change) Supabase tables and columns with no references in code, SQL, or infra |
@@ -23,6 +26,7 @@ Repo-local commands, agents, and skills — one line each, from each entry's own
 | `app-store-screenshots` | Skill | App Store and Google Play screenshot creation with exact platform specs. Covers iOS/Android dimensions, gallery ordering, device mockups, and preview videos. Use for: app store optimization, ASO, app… |
 | `apple-appstore-reviewer` | Skill | Review the iOS app for App Store rejection risks and listing optimizations. Use before an App Store submission or after a rejection. |
 | `capacitor-best-practices` | Skill | Best practices for Capacitor app development including project structure, plugin usage, performance optimization, security, and deployment. Use this skill when reviewing Capacitor code, setting up… |
+| `clubhouse-component-discovery` | Skill | Search real component implementations before building or redesigning a Clubhouse interaction (segmented control, sheet, menu, composer, table, date picker, toast, chart mark). Finds 3 strong… |
 | `debugging-capacitor` | Skill |  |
 | `finish-task` | Skill | Use when an implementation should be carried through to verified completion rather than stopping after the edits look right. Encodes this repo's gate sequence and the specific ways green gates have… |
 | `golfhelm-creative-engine` | Skill | Generate premium Instagram creatives, social media ads, and marketing mockups for GolfHelm — an AI-powered golf coaching SaaS for college teams. Use this skill whenever the user mentions Instagram… |
@@ -31,4 +35,6 @@ Repo-local commands, agents, and skills — one line each, from each entry's own
 | `helm-sentry` | Skill | Investigate a Sentry issue, alert email, production error, or a 'what is breaking' question for Helm Sports Labs (org helm-xs). Use whenever the request points at a Sentry issue id/link, a paging… |
 | `helm-supabase` | Skill | Traps and tooling for any Supabase/Postgres work in this repo — key precedence, the 1,000-row PostgREST cap, the .in() URL-length limit, applied-vs-recorded migrations, and connected database access.… |
 | `helm-tools` | Skill | Which tools this repo gives an agent and how to use each: browsers (Playwright WebKit, Chromium, Apple's Safari MCP, Simulator, the real iPhone), databases (which Supabase project every connector… |
+| `supabase` | Skill | Use when doing ANY task involving Supabase. Triggers: Supabase products (Database, Auth, Edge Functions, Realtime, Storage, Vectors, Cron, Queues); client libraries and SSR integrations (supabase-js,… |
 | `supabase-postgres-best-practices` | Skill | Postgres best practices maintained by Supabase, for Postgres running anywhere. Load this skill BEFORE writing or changing anything that lives in a Postgres database: creating or altering tables and… |
+| `ux-check` | Skill | Four UI/UX workflows that use the newest parts of next-devtools, Chrome DevTools MCP 1.15 and Playwright together — while building a screen, reviewing it with Nick through DevTools comments, an… |

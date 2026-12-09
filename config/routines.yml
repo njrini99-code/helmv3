@@ -22,10 +22,11 @@ version: 1
 
 routines:
   - id: control-plane-weekly
-    trigger: github-actions-schedule
+    trigger: github-actions-manual
     source: .github/workflows/control-plane-weekly.yml
-    schedule: "0 7 * * 1"
-    status: active
+    schedule: none
+    status: owner-manual
+    unscheduled: "2026-12-09 (owner: no scheduled checks; run it from the Actions tab when wanted)"
     description: >-
       Weekly wide-lens sweep: secret-scanning alerts, Dependabot high/
       critical ceiling, full-history gitleaks, control-plane:verify --static,
@@ -52,10 +53,11 @@ routines:
           label stays listed so an archived copy is still a known name.
 
   - id: db-drift-production
-    trigger: github-actions-schedule
+    trigger: github-actions-manual
     source: .github/workflows/db-drift.yml
-    schedule: "10 7 * * *"
-    status: active
+    schedule: none
+    status: owner-manual
+    unscheduled: "2026-12-09 (owner: no scheduled checks; run it from the Actions tab when wanted)"
     description: >-
       Daily production-vs-migration-ledger schema invariant check (separate
       question from CI's own migrations-rebuilt-locally check — see that
@@ -67,10 +69,11 @@ routines:
     verified: 2026-09-06
 
   - id: db-advisors-weekly
-    trigger: github-actions-schedule
+    trigger: github-actions-manual
     source: .github/workflows/db-advisors.yml
-    schedule: "20 7 * * 1"
-    status: active
+    schedule: none
+    status: owner-manual
+    unscheduled: "2026-12-09 (owner: no scheduled checks; run it from the Actions tab when wanted)"
     description: >-
       Weekly Supabase security/performance advisor ratchet against
       config/baselines/supabase-advisor-baseline.json — a class may only shrink. On
@@ -85,10 +88,11 @@ routines:
     description: Weekly CodeQL analysis (actions/javascript-typescript/python matrix).
 
   - id: baseball-readiness-matrix-weekly
-    trigger: github-actions-schedule
+    trigger: github-actions-push
     source: .github/workflows/baseball-readiness-matrix.yml
-    schedule: "30 8 * * 3"
+    schedule: none
     status: active
+    unscheduled: "2026-12-09 (owner: no scheduled checks; run it from the Actions tab when wanted)"
     description: >-
       Weekly advisory check of docs/operations/BASEBALLHELM_FEATURE_READINESS_MATRIX.md:
       every cited route resolves to a real App Router page, and every
@@ -109,10 +113,11 @@ routines:
       updates the types/auto-regen PR when it drifted.
 
   - id: nightly
-    trigger: github-actions-schedule
+    trigger: github-actions-manual
     source: .github/workflows/nightly.yml
-    schedule: "23 8 * * *"
-    status: active
+    schedule: none
+    status: owner-manual
+    unscheduled: "2026-12-09 (owner: no scheduled checks; run it from the Actions tab when wanted)"
     description: >-
       Unit tests at two far timezone offsets and the BaseballHelm
       authenticated smoke against a local Supabase stack, on main's head.
@@ -120,10 +125,11 @@ routines:
       slots for PRs; a red run blocks the next release, not a merge.
 
   - id: clubhouse-journeys
-    trigger: github-actions-schedule
+    trigger: github-actions-manual
     source: .github/workflows/clubhouse-journeys.yml
-    schedule: "47 9 * * *"
-    status: active
+    schedule: none
+    status: owner-manual
+    unscheduled: "2026-12-09 (owner: no scheduled checks; run it from the Actions tab when wanted)"
     description: >-
       Clubhouse write journeys (round setup to submit, Calendar, Qualifiers,
       Team Hub, Settings, Messages) in Chromium and WebKit against a local

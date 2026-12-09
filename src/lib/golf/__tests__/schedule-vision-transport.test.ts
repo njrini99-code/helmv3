@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { generateObject, insert, recordAi } = vi.hoisted(() => ({
-  generateObject: vi.fn(),
+const { generateText, insert, recordAi } = vi.hoisted(() => ({
+  generateText: vi.fn(),
   insert: vi.fn(async () => ({ error: null })),
   recordAi: vi.fn(),
 }));
 
-vi.mock('ai', () => ({ generateObject }));
+vi.mock('ai', async (importOriginal) => ({ ...(await importOriginal<typeof import('ai')>()), generateText }));
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: vi.fn(() => ({
     from: vi.fn(() => ({ insert })),
@@ -21,8 +21,8 @@ import { extractScheduleFromImage } from '@/lib/golf/schedule-vision';
 describe('schedule vision AI SDK transport', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    generateObject.mockResolvedValue({
-      object: {
+    generateText.mockResolvedValue({
+      output: {
         is_class_schedule: false,
         document_kind: 'not a schedule',
         term: '',
@@ -39,7 +39,7 @@ describe('schedule vision AI SDK transport', () => {
       { base64: 'base64-image-data', mediaType: 'image/png' },
     ]);
 
-    const request = generateObject.mock.calls[0]?.[0];
+    const request = generateText.mock.calls[0]?.[0];
     const content = request.messages[0].content;
 
     expect(content[0]).toEqual({
@@ -58,7 +58,7 @@ describe('schedule vision AI SDK transport', () => {
  * STRONGEST PII vector in the app — raw image bytes of a student's class
  * schedule, which can show their full name, university, course numbers/
  * times, and section/CRN data. recordInputs/recordOutputs must be false at
- * BOTH generateObject call sites (the primary extraction AND the day-only
+ * BOTH generateText call sites (the primary extraction AND the day-only
  * verification pass), never left to the global integration default.
  */
 describe('schedule vision — Sentry AI observability opt-in', () => {
@@ -67,14 +67,14 @@ describe('schedule vision — Sentry AI observability opt-in', () => {
   });
 
   it('the primary extraction call opts in with recordInputs/recordOutputs explicitly false', async () => {
-    generateObject.mockResolvedValueOnce({
-      object: { is_class_schedule: false, document_kind: 'x', term: '', classes: [], warnings: [], image_quality: 'good' },
+    generateText.mockResolvedValueOnce({
+      output: { is_class_schedule: false, document_kind: 'x', term: '', classes: [], warnings: [], image_quality: 'good' },
       usage: { inputTokens: 10, outputTokens: 5 },
     });
 
     await extractScheduleFromImage([{ base64: 'img', mediaType: 'image/png' }]);
 
-    const request = generateObject.mock.calls[0]?.[0];
+    const request = generateText.mock.calls[0]?.[0];
     expect(request.experimental_telemetry).toEqual({
       isEnabled: true,
       functionId: 'golf.scheduleVision.extract',
@@ -84,8 +84,8 @@ describe('schedule vision — Sentry AI observability opt-in', () => {
   });
 
   it('records helm.ai.* success for the primary extraction', async () => {
-    generateObject.mockResolvedValueOnce({
-      object: { is_class_schedule: false, document_kind: 'x', term: '', classes: [], warnings: [], image_quality: 'good' },
+    generateText.mockResolvedValueOnce({
+      output: { is_class_schedule: false, document_kind: 'x', term: '', classes: [], warnings: [], image_quality: 'good' },
       usage: { inputTokens: 10, outputTokens: 5 },
     });
 
@@ -103,9 +103,9 @@ describe('schedule vision — Sentry AI observability opt-in', () => {
   });
 
   it('the day-verification pass ALSO opts in with recordInputs/recordOutputs false, and records its own helm.ai.* success', async () => {
-    generateObject
+    generateText
       .mockResolvedValueOnce({
-        object: {
+        output: {
           is_class_schedule: true,
           document_kind: 'Banner list view',
           term: 'Fall 2026',
@@ -122,14 +122,14 @@ describe('schedule vision — Sentry AI observability opt-in', () => {
         usage: { inputTokens: 10, outputTokens: 5 },
       })
       .mockResolvedValueOnce({
-        object: { classes: [{ course_name: 'Intro Biology', days: ['MON', 'WED'] }] },
+        output: { classes: [{ course_name: 'Intro Biology', days: ['MON', 'WED'] }] },
         usage: { inputTokens: 4, outputTokens: 2 },
       });
 
     await extractScheduleFromImage([{ base64: 'img', mediaType: 'image/png' }]);
 
-    expect(generateObject).toHaveBeenCalledTimes(2);
-    const verifyRequest = generateObject.mock.calls[1]?.[0];
+    expect(generateText).toHaveBeenCalledTimes(2);
+    const verifyRequest = generateText.mock.calls[1]?.[0];
     expect(verifyRequest.experimental_telemetry).toEqual({
       isEnabled: true,
       functionId: 'golf.scheduleVision.verify',
@@ -142,7 +142,7 @@ describe('schedule vision — Sentry AI observability opt-in', () => {
   });
 
   it('records helm.ai.* failure when the extraction call throws (non-retryable)', async () => {
-    generateObject.mockRejectedValueOnce(new Error('schema validation failed'));
+    generateText.mockRejectedValueOnce(new Error('schema validation failed'));
 
     await expect(
       extractScheduleFromImage([{ base64: 'img', mediaType: 'image/png' }]),
@@ -164,7 +164,7 @@ describe('schedule vision — Sentry AI observability opt-in', () => {
  */
 describe('schedule vision — the two reads run together', () => {
   const primaryResult = {
-    object: {
+    output: {
       is_class_schedule: true,
       document_kind: 'Banner list view',
       term: 'Fall 2026',
@@ -183,14 +183,14 @@ describe('schedule vision — the two reads run together', () => {
 
   it('starts the second read while the first is still out, the first call first', async () => {
     let finishPrimary!: (v: unknown) => void;
-    generateObject
+    generateText
       .mockImplementationOnce(() => new Promise((resolve) => (finishPrimary = resolve)))
-      .mockResolvedValueOnce({ object: { classes: [{ course_name: 'Intro Biology', days: ['MON', 'WED'] }] }, usage: { inputTokens: 4, outputTokens: 2 } });
+      .mockResolvedValueOnce({ output: { classes: [{ course_name: 'Intro Biology', days: ['MON', 'WED'] }] }, usage: { inputTokens: 4, outputTokens: 2 } });
 
     const pending = extractScheduleFromImage([{ base64: 'img', mediaType: 'image/png' }]);
-    await vi.waitFor(() => expect(generateObject).toHaveBeenCalledTimes(2));
-    expect(generateObject.mock.calls[0]![0].experimental_telemetry.functionId).toBe('golf.scheduleVision.extract');
-    expect(generateObject.mock.calls[1]![0].experimental_telemetry.functionId).toBe('golf.scheduleVision.verify');
+    await vi.waitFor(() => expect(generateText).toHaveBeenCalledTimes(2));
+    expect(generateText.mock.calls[0]![0].experimental_telemetry.functionId).toBe('golf.scheduleVision.extract');
+    expect(generateText.mock.calls[1]![0].experimental_telemetry.functionId).toBe('golf.scheduleVision.verify');
 
     finishPrimary(primaryResult);
     const out = await pending;
@@ -198,15 +198,15 @@ describe('schedule vision — the two reads run together', () => {
   });
 
   it('still blanks the days the two reads disagree about, and keeps them when the second read fails', async () => {
-    generateObject
+    generateText
       .mockResolvedValueOnce(primaryResult)
-      .mockResolvedValueOnce({ object: { classes: [{ course_name: 'Intro Biology', days: ['WED'] }] }, usage: { inputTokens: 4, outputTokens: 2 } });
+      .mockResolvedValueOnce({ output: { classes: [{ course_name: 'Intro Biology', days: ['WED'] }] }, usage: { inputTokens: 4, outputTokens: 2 } });
     const disagreed = await extractScheduleFromImage([{ base64: 'img', mediaType: 'image/png' }]);
     expect(disagreed.classes[0]!.days).toEqual([]);
     expect(disagreed.warnings.join(' ')).toContain('disagreed');
 
     vi.clearAllMocks();
-    generateObject.mockResolvedValueOnce(primaryResult).mockRejectedValueOnce(new Error('verify down'));
+    generateText.mockResolvedValueOnce(primaryResult).mockRejectedValueOnce(new Error('verify down'));
     const kept = await extractScheduleFromImage([{ base64: 'img', mediaType: 'image/png' }]);
     expect(kept.classes[0]!.days).toEqual(['MON', 'WED']);
     expect(recordAi).toHaveBeenCalledWith(expect.objectContaining({ action: 'golf.scheduleVision.verify', outcome: 'failure' }));

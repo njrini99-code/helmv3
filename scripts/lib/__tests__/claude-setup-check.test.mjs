@@ -1,7 +1,7 @@
 // The Claude setup check (scripts/lib/claude-setup-check.mjs): each check against a fake home, cache and checkout in
 // a temporary directory, so no test reads the real machine.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
@@ -23,7 +23,9 @@ const write = (path, content) => {
   writeFileSync(path, typeof content === 'string' ? content : JSON.stringify(content));
 };
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'claude-setup-'));
+  // realpath: on macOS /tmp is a symlink to /private/tmp, and `git worktree
+  // list` reports the resolved path, so an unresolved temp dir never matched.
+  dir = realpathSync(mkdtempSync(join(tmpdir(), 'claude-setup-')));
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 

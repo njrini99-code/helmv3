@@ -12,19 +12,16 @@
       "WebFetch",
       "WebSearch",
       "mcp__7524981b-0003-40de-9f86-c5275420784a",
-      "mcp__e139bbde-4728-4ed3-977f-7b1b22f4b69c",
       "mcp__fba2ada3-c190-4053-b91a-3e81f5296483",
       "mcp__playwright",
-      "mcp__supabase",
-      "mcp__claude_ai_Supabase",
       "mcp__claude_ai_Vercel",
       "mcp__claude_ai_Sentry",
-      "mcp__supabase-readonly",
-      "mcp__supabase-staging-ro",
       "mcp__playwright-webkit",
       "mcp__playwright-webkit-coach",
       "mcp__safari-native",
-      "mcp__chrome-devtools"
+      "mcp__chrome-devtools",
+      "mcp__claude_ai_Supabase",
+      "mcp__e139bbde-4728-4ed3-977f-7b1b22f4b69c"
     ],
     "deny": [],
     "ask": [

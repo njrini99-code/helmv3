@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 const out = 'dist/types';
 rmSync(out, { recursive: true, force: true });
-execFileSync('node_modules/.bin/tsgo', ['-p', '.design-sync/tsconfig.dts.json'], { stdio: 'inherit' });
+execFileSync('node_modules/@typescript/native/bin/tsc', ['-p', '.design-sync/tsconfig.dts.json'], { stdio: 'inherit' });
 const mods = [];
 for (const dir of ['src/clubhouse/ui', 'src/clubhouse/ui/charts']) {
   for (const f of readdirSync(dir).sort()) {

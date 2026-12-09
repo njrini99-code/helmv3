@@ -5,6 +5,9 @@ description: "Which tools this repo gives an agent and how to use each: browsers
 
 # Helm tools: what you have and how to use it
 
+For the order to use these in when checking UI/UX (building, reviewing with Nick through DevTools
+comments, accessibility, speed), use the `ux-check` skill.
+
 Check, don't assume. Start every session that touches a browser, database or
 phone with `npm run doctor -- --ui`: every UI tool (Playwright WebKit and
 Chromium, Safari and its remote-automation setting, the Simulator, the cabled
@@ -25,24 +28,27 @@ never production). In CI: dispatch `clubhouse-quality.yml` or
 between connector namespaces: `docs/TOOL_AUTHORITY_MATRIX.md`. Why a tool is present in one
 session and missing in the next: `docs/setup/CLAUDE_TOOLS_MAP.md`.
 
+To point at UI precisely: on any page of a local dev server, React Grab is on (development only). Hover an
+element and press ⌘C to copy it with its component stack and `file:line` (e.g. `SignInForm.tsx:381`); Nick can
+paste that to you instead of describing the element. In a browser tool, `await window.__REACT_GRAB__.getSource(el)`
+returns the same `{ filePath, lineNumber, componentName }`. `HELM_REACT_GRAB=0` turns it off.
+`npm run dev:scan` adds React Scan (off by default): it outlines each component as it re-renders,
+so a needless re-render is visible; its toolbar pauses scanning. Use it with React Grab to name the file.
+
 ## 1. Databases: which project each tool reaches
 
 | Tool (MCP server) | Project | Mode | Use for |
 | --- | --- | --- | --- |
-| `supabase-staging-ro` (`.mcp.json`) | **STAGING** "PROSP DATA" `ybmwektreyrwjscxlogv` | read-only Postgres user | Audits, number cross-checks, any question about what a page should show |
-| `supabase` (`.mcp.json`) | **PRODUCTION** `qmnssrrolpinvwjjnufo` | read/write | Only an approved production change (AGENTS.md "Database") |
-| `supabase-readonly` (`.mcp.json`) | **PRODUCTION** `qmnssrrolpinvwjjnufo` | read-only | Production evidence only, when the task needs it |
-| `claude_ai_Supabase` / `mcp__e139bbde…` (account connector) | **PRODUCTION** (the only project it lists, `config/mcp-connector-ids.json`) | read/write | Same as `supabase` |
-| `plugin_supabase_supabase` (a user plugin, if installed) | **Any project on the account**, production included: the `project_id` argument decides | read/write | Not for audits; name the project on every call |
+| `claude_ai_Supabase` / `mcp__e139bbde…` (the one Supabase tool, account connector) | **STAGING** "PROSP DATA" `ybmwektreyrwjscxlogv` or **PRODUCTION** `qmnssrrolpinvwjjnufo`: the `project_id` argument decides | read/write; migrations, project and branch disasters denied | Everything: staging for what a page should show and for audits, production when the task is about production |
 | Local Docker stack (`npx supabase start`) | local | read/write | Rehearsing migrations, `clubhouse:perf` |
 
 Rules:
 
 - Vercel Preview and local development read **staging**. Production reads
   **production**. A preview is safe to click through; it is not production.
-- During an audit, only `supabase-staging-ro` is used. The audit session
+- During an audit, the connector answers for staging only. The audit session
   (`HELM_AUDIT=1`) runs `.claude/hooks/no-prod-in-audit.mjs`, which refuses any
-  other Supabase server and any MCP, Bash or WebFetch call that names
+  Supabase call whose `project_id` is not staging and any MCP, Bash or WebFetch call that names
   `qmnssrrolpinvwjjnufo` or the production site (with or without a scheme). The
   audit browsers also start with `--blocked-origins` for the production site.
 - Outside an audit, suites and scripts that sign in refuse production on their
@@ -181,8 +187,8 @@ log each one in the run's `writes.md`. List and file:line in
 | Real-route shots, both roles | `npx playwright test e2e/clubhouse-route-shots.spec.ts` | WebKit |
 | Motion gate: what animates on every phone gate screen, Reduce Motion on and off, against D-64 | `CH_QUALITY=1 npx playwright test -c playwright.clubhouse.config.ts --project motion-phone` | WebKit (W) |
 | Browser suites on this laptop | The rows above that use `playwright.clubhouse*.config.ts` or `sweep --start-dev` do not start their own `next dev` locally (8-9 GB each): run them in CI (`gh workflow run clubhouse-quality.yml --ref <branch>`, `clubhouse-journeys.yml`), or against your own `npm run dev` with `CH_BASE=http://127.0.0.1:<port>`; `HELM_LOCAL_BROWSER_SUITE=1` overrides (`docs/operations/GATES.md`) | n/a |
-| Pixel regression on the gate screens (baselines from the nightly run on `main`) | `CH_QUALITY=1 CH_PIXELS=1 CH_VISUAL_BASELINES=<dir> npx playwright test -c playwright.clubhouse.config.ts --project pixels-phone --project pixels-desktop` | WebKit 390 + Chromium 1440 |
-| The live site, logged out: five public pages, GET only, telemetry held, nothing written | `node scripts/clubhouse/audit/prod-public.mjs` (nightly: `clubhouse-prod-public.yml`) | WebKit (W) |
+| Pixel regression on the gate screens (baselines from a dispatched run on `main`) | `CH_QUALITY=1 CH_PIXELS=1 CH_VISUAL_BASELINES=<dir> npx playwright test -c playwright.clubhouse.config.ts --project pixels-phone --project pixels-desktop` | WebKit 390 + Chromium 1440 |
+| The live site, logged out: five public pages, GET only, telemetry held, nothing written | `node scripts/clubhouse/audit/prod-public.mjs` (on demand: dispatch `clubhouse-prod-public.yml`) | WebKit (W) |
 
 Never run `hairlines.mjs`, `pressed-hover.mjs` or `radius-steps.mjs` with
 `--apply`, or `spacing-scale` / `type-roles` in write mode, during an audit:

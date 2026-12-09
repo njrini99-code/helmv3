@@ -96,7 +96,7 @@ jobs:
           set -euo pipefail
           tmp="$(mktemp)"
           npx --no-install supabase gen types typescript \
-            --project-id "${SUPABASE_PROJECT_REF:-qmnssrrolpinvwjjnufo}" > "$tmp"
+            --remote="${SUPABASE_PROJECT_REF:-qmnssrrolpinvwjjnufo}" > "$tmp"
           # Never replace the file with an error page or an empty result.
           grep -q 'export type Database' "$tmp"
           mv "$tmp" src/lib/types/database.ts

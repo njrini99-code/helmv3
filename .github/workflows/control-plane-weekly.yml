@@ -47,11 +47,6 @@ name: Control plane weekly
 # second one.
 
 on:
-  schedule:
-    # Mondays 07:00 UTC — one hour behind CircleCI's Monday 06:00 UTC weekly
-    # window (see .circleci/README.md), so this doesn't compete with it for
-    # attention in the same hour.
-    - cron: '0 7 * * 1'
   workflow_dispatch:
 
 permissions:

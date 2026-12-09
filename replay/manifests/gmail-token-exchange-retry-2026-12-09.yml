@@ -1,0 +1,30 @@
+schema_version: 1
+replay_id: gmail-token-exchange-retry-2026-12-09
+incident_id: /admin/errors/9a6ca58c
+feature_id: crm_outreach
+title: >-
+  getReadToken threw on the first non-2xx from Google's token endpoint, so a
+  transient 500 internal_failure failed the whole ingest-gmail-replies run; the
+  exchange now retries 429/5xx and transport errors with gmailGet's backoff.
+bad_version: 621ec7db2eaf4930dbaec34e1e99e6b23e0cb5c8
+fixed_version: 09b666c3e6ac1a8531601f67a28f05497bcc29e1
+fixture:
+  - source: gmail-read-token-retry.test.ts
+    target: src/lib/crm/__tests__/gmail-read-token-retry.test.ts
+test_command: "./node_modules/.bin/vitest run --project unit src/lib/crm/__tests__/gmail-read-token-retry.test.ts"
+expected:
+  bad_version: fail
+  fixed_version: pass
+expected_failure_mode: assertion
+sanitization:
+  reviewed: true
+  contains_production_data: false
+  notes: >-
+    Synthetic service-account email, key and token; fetch and jose are mocked.
+    No production rows, PII, tokens or logs.
+source_incident_status: fixed
+created_at: "2026-12-09"
+notes: >-
+  On bad_version 2 of 3 tests fail: "retries a transient 500 from the token
+  endpoint" (promise rejected with "Gmail read token exchange failed (500)")
+  and "gives up after the retry budget on a persistent 500" (1 token call, not 3).

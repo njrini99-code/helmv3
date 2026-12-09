@@ -109,7 +109,7 @@ interface TriageDump {
  */
 function createTriageClient(): AdminClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const serviceRoleKey = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)?.trim();
   if (!url || /placeholder\.supabase\.co/i.test(url)) {
     throw new Error('NEXT_PUBLIC_SUPABASE_URL is missing or a placeholder.');
   }

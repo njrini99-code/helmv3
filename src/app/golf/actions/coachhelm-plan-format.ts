@@ -1,6 +1,6 @@
 'use server';
 
-import { generateObject } from 'ai';
+import { generateText, Output } from 'ai';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { withAdminObserved } from '@/lib/admin/observed-action';
@@ -22,9 +22,11 @@ async function readPlanFormatImpl(documentId: string): Promise<{ success: true; 
   if (!preview.data) return { success: false, error: 'That file couldn’t be read.' };
   try {
     const isPdf = preview.data.mimeType.includes('pdf');
-    const { object } = await generateObject({
+    const { output: object } = await generateText({
       model: resolveModelProvider(PLAN_FORMAT_MODEL),
-      schema: Sections,
+      output: Output.object({ schema: Sections }),
+      // The upload is a team's own practice plan: names, drills, times. Spans yes, prompt and reply no.
+      experimental_telemetry: { isEnabled: true, functionId: 'golf.practicePlan.format', recordInputs: false, recordOutputs: false },
       messages: [{ role: 'user', content: [{ type: 'text', text: 'This is a golf team\'s practice plan. Name its sections in order, layout only. Never copy a person, a drill or a time.' }, isPdf ? { type: 'file', data: new URL(preview.data.url), mediaType: 'application/pdf' } : { type: 'image', image: new URL(preview.data.url) }] }],
     });
     return { success: true, sections: object.sections };

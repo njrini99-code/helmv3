@@ -89,11 +89,10 @@ describe('the live configuration', () => {
     expect(v.state, v.detail).not.toBe(FAIL);
   });
 
-  it('Supabase CLI and MCP are fully permitted: nothing asks or denies (owner grant)', () => {
+  it('no Supabase tool is denied or gated under any name: the full connector (owner, 2026-12-09)', () => {
     const { ask, deny }: { ask: string[]; deny: string[] } = JSON.parse(
       readFileSync(resolve(REPO, '.claude/settings.json'), 'utf-8'),
     ).permissions;
-    const gated = [...ask, ...deny].filter((r) => /supabase|e139bbde/i.test(r));
-    expect(gated).toEqual([]);
+    expect([...ask, ...deny].filter((r) => /supabase|e139bbde/i.test(r))).toEqual([]);
   });
 });

@@ -1,0 +1,34 @@
+# Deletes a pull request's branch when the PR is closed WITHOUT merging.
+# GitHub's "Automatically delete head branches" covers merged PRs only, so
+# closed-unmerged branches piled up (41 removed by hand on 2026-12-09).
+# The commits stay reachable from the PR (refs/pull/<n>/head) and the PR page's
+# "Restore branch" button brings the branch back.
+name: Branch cleanup
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  delete-closed-branch:
+    if: >-
+      github.event.pull_request.merged == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref != 'main' &&
+      !startsWith(github.event.pull_request.head.ref, 'pr-assets/') &&
+      github.event.pull_request.head.ref != 'pr-evidence'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete the closed PR's branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          gh api -X DELETE "repos/${REPO}/git/refs/heads/${BRANCH}" \
+            && echo "Deleted ${BRANCH}" \
+            || echo "Branch ${BRANCH} was already gone"
