@@ -15,7 +15,9 @@ import { homedir } from 'node:os';
 import { contentInMain, gitIn, prFor, workspaceIntent } from './worktree-facts.mjs';
 import { WORKTREE_POLICY_PARK_IF_REPRODUCIBLE, worktreeOwnershipGate } from './worktree-lifecycle.mjs';
 
-export const DEFAULT_CANONICAL = join(homedir(), 'Downloads', 'helmv3');
+// The canonical checkout moved to ~/Helm/helmv3 on 2026-12-09 (owner decision); ~/Downloads/helmv3 is a backup.
+// HELM_HOME (set in ~/.zshrc) overrides it.
+export const DEFAULT_CANONICAL = process.env.HELM_HOME || join(homedir(), 'Helm', 'helmv3');
 export const DEFAULT_PLAYWRIGHT_CACHE = join(homedir(), 'Library', 'Caches', 'ms-playwright');
 const BROWSERS = ['webkit', 'chromium'];
 

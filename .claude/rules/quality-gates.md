@@ -71,8 +71,8 @@ them directly. A zero-finding semgrep run is not evidence of a clean tree —
 check the scanned-file count.
 
 ### Typecheck
-`typecheck:fast` (`tsgo`, the Go port of TypeScript) is the local loop only;
-`typecheck` (`tsc`) stays the CI gate — do not swap the gate for `tsgo`.
+`typecheck:fast` (TS 7, `@typescript/native/bin/tsc`) is the local loop and PR gate; `typecheck`
+(TS 6, `typescript/bin/tsc`, what `next build` runs) stays the main gate on 6.x. Never call `.bin/tsc`.
 
 ### CI shape
 `.github/workflows/detect-changes.yml`, ONE `workflow_call` reusable workflow called by `ci.yml` and `codeql.yml` (feature-awareness and migration-lockdown decide in-job), is the shared changed-path detector: outputs `code`, `knowledge`, `python`, `actions`. Path lists live in `.github/path-filters.yml`.

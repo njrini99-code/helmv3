@@ -54,8 +54,8 @@ owner. Clubhouse is already on for every team.
 
 ## Workspace and Git
 
-Canonical repo: `/Users/ricknini/Downloads/helmv3`. Start a task with
-`git status` and the current branch.
+Canonical repo: `/Users/ricknini/Helm/helmv3` (not the `~/Downloads` backup).
+Start a task with `git status` and the current branch.
 
 - Use your own checkout when others may be writing: `scripts/new-worktree.sh
   <task>` creates `agent/<task>` under `~/worktrees/helmv3/`. In a quiet
