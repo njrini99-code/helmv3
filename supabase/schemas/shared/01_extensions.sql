@@ -17,7 +17,7 @@
 --
 -- Order matches [db.migrations] schema_paths: this file is first because
 -- shared/03_types.sql and every *_tables.sql file below use these types and
--- functions in column definitions (e.g. "public"."citext", "gen_random_uuid()").
+-- functions in column definitions (e.g. "extensions"."citext", "gen_random_uuid()").
 CREATE EXTENSION IF NOT EXISTS "pgcrypto" WITH SCHEMA "extensions";
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA "extensions";
 CREATE EXTENSION IF NOT EXISTS "pg_net" WITH SCHEMA "extensions";
@@ -25,8 +25,8 @@ CREATE EXTENSION IF NOT EXISTS "pg_stat_statements" WITH SCHEMA "extensions";
 -- index_advisor requires hypopg to already be installed.
 CREATE EXTENSION IF NOT EXISTS "hypopg" WITH SCHEMA "extensions";
 CREATE EXTENSION IF NOT EXISTS "index_advisor" WITH SCHEMA "extensions";
-CREATE EXTENSION IF NOT EXISTS "citext" WITH SCHEMA "public";
-CREATE EXTENSION IF NOT EXISTS "pg_trgm" WITH SCHEMA "public";
+CREATE EXTENSION IF NOT EXISTS "citext" WITH SCHEMA "extensions";
+CREATE EXTENSION IF NOT EXISTS "pg_trgm" WITH SCHEMA "extensions";
 -- pgmq's own schema must exist before "WITH SCHEMA" can target it; it is
 -- also created (idempotently) in shared/02_schemas.sql for documentation
 -- symmetry with every other schema, but must be created here first because
