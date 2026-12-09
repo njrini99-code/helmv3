@@ -618,8 +618,14 @@ async function syncClassToCalendarImpl(
   return result;
 }
 
-/** The most classes one batch call takes. A schedule is five or six; this bounds what a crafted call can ask the service role for. */
-const MAX_BATCH_CLASSES = 40;
+/**
+ * The most classes one batch sync takes. A schedule is five to ten sections; each class can generate up to MAX_GENERATED_OCCURRENCES
+ * rows through the service role, so this bounds what one crafted call can write (20 x 400), not what a real one needs. The page
+ * sends a longer list in calls of this size.
+ */
+const MAX_SYNC_BATCH = 20;
+/** The most classes one batch removal takes: it only deletes by tag, nothing is generated. The page sends a longer list in calls of this size. */
+const MAX_REMOVE_BATCH = 40;
 /** How many classes of one batch run at once: each is a few round trips and up to a few dozen inserted rows. */
 const BATCH_CONCURRENCY = 6;
 
@@ -652,7 +658,7 @@ async function syncClassesToCalendarImpl(
 ): Promise<ClassBatchResult[]> {
   if (!Array.isArray(items) || items.length === 0) return [];
   const failAll = (error: string): ClassBatchResult[] => items.map((i) => ({ classId: String(i?.classId ?? ''), success: false, error }));
-  if (items.length > MAX_BATCH_CLASSES) return failAll(`Too many classes in one sync (the most is ${MAX_BATCH_CLASSES}).`);
+  if (items.length > MAX_SYNC_BATCH) return failAll(`Too many classes in one sync (the most is ${MAX_SYNC_BATCH}).`);
   if (items.some((i) => !i || typeof i.classId !== 'string' || !i.classData)) return failAll('Each class needs an id and its details.');
 
   const auth = await authorizeClassSync(playerId, teamId);
@@ -822,7 +828,7 @@ export async function removeClassFromCalendar(classId: string, teamId?: string):
 async function removeClassesFromCalendarImpl(classIds: string[], teamId?: string): Promise<ClassBatchResult[]> {
   if (!Array.isArray(classIds) || classIds.length === 0) return [];
   const failAll = (error: string): ClassBatchResult[] => classIds.map((classId) => ({ classId: String(classId), success: false, error }));
-  if (classIds.length > MAX_BATCH_CLASSES) return failAll(`Too many classes in one removal (the most is ${MAX_BATCH_CLASSES}).`);
+  if (classIds.length > MAX_REMOVE_BATCH) return failAll(`Too many classes in one removal (the most is ${MAX_REMOVE_BATCH}).`);
   if (classIds.some((id) => typeof id !== 'string' || !id)) return failAll('Each class needs an id.');
 
   const supabase = await createClient();

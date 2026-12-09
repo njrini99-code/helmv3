@@ -16,15 +16,20 @@ const logServer = vi.hoisted(() => vi.fn());
 vi.mock('../lib/track-server', () => ({ chLogServer: logServer }));
 const tables = vi.hoisted(() => ({ current: {} as import('./supabase-fake').ChFakeTables }));
 vi.mock('@/lib/supabase/server', async () => (await import('./supabase-fake')).fakeServer(tables));
-const actions = vi.hoisted(() => ({ sync: vi.fn(), remove: vi.fn(), extract: vi.fn() }));
+const actions = vi.hoisted(() => ({ sync: vi.fn(), remove: vi.fn(), extract: vi.fn(), calls: [] as Array<[string, number]> }));
 vi.mock('@/app/golf/actions/calendar-sync', () => ({
   syncClassToCalendar: actions.sync,
   removeClassFromCalendar: actions.remove,
   // The batch calls answer from the same per-class mocks, one result per class in the order given, so a test still sets each class's outcome.
   // A mock that rejects fails the whole call, as a lost connection does the one real call.
-  removeClassesFromCalendar: async (ids: string[]) => Promise.all(ids.map(async (id) => ({ classId: id, ...(await actions.remove(id)) }))),
-  syncClassesToCalendar: async (items: Array<{ classData: unknown; classId: string }>, playerId: string, teamId: string) =>
-    Promise.all(items.map(async ({ classData, classId }) => ({ classId, ...(await actions.sync(classData, classId, playerId, teamId)) }))),
+  removeClassesFromCalendar: async (ids: string[]) => {
+    actions.calls.push(['remove', ids.length]);
+    return Promise.all(ids.map(async (id) => ({ classId: id, ...(await actions.remove(id)) })));
+  },
+  syncClassesToCalendar: async (items: Array<{ classData: unknown; classId: string }>, playerId: string, teamId: string) => {
+    actions.calls.push(['sync', items.length]);
+    return Promise.all(items.map(async ({ classData, classId }) => ({ classId, ...(await actions.sync(classData, classId, playerId, teamId)) })));
+  },
 }));
 vi.mock('@/app/golf/actions/schedule-image', () => ({ extractClassesFromScheduleImage: actions.extract }));
 type Call = { table: string; op: string; args: unknown[]; filters: Array<[string, unknown[]]> };
@@ -196,6 +201,7 @@ beforeEach(() => {
   actions.sync.mockReset();
   actions.remove.mockReset();
   actions.extract.mockReset();
+  actions.calls.length = 0;
   client.log.length = 0;
   client.rpcLog.length = 0;
   client.answers = {};
@@ -830,6 +836,23 @@ describe('Classes live writes', () => {
     expect(actions.sync.mock.calls[0]![0]).toMatchObject({ course_code: a!.code, semesterStartDate: '2026-10-19' });
     expect(actions.sync.mock.calls[0]![2]).toBe('p1');
     expect(actions.remove.mock.calls.map((c) => c[0])).toEqual(['online-1']);
+  });
+
+  it('CH-12002 a list longer than one call takes goes in calls of that size, and every class still gets its own answer', async () => {
+    const base = toChClasses([PREVIEW_CLASS_ROWS[0]!])[0]!;
+    const many = Array.from({ length: 45 }, (_, i) => ({ c: { ...base, id: `m${i}` } }));
+    actions.sync.mockResolvedValue({ success: true });
+    actions.remove.mockResolvedValue({ success: true });
+    const res = await live().syncMany!(many);
+    expect(res).toHaveLength(45);
+    expect(res.every((r) => r.success)).toBe(true);
+    expect(actions.calls).toEqual([['sync', 20], ['sync', 20], ['sync', 5]]);
+    actions.calls.length = 0;
+    const ids = Array.from({ length: 90 }, (_, i) => `r${i}`);
+    client.answers['golf_player_classes.delete'] = { data: ids.map((id) => ({ id })) };
+    const gone = await live().removeAll(ids);
+    expect(actions.calls).toEqual([['remove', 40], ['remove', 40], ['remove', 10]]);
+    expect(gone).toMatchObject({ success: true, data: { removed: ids, kept: [] } });
   });
 
   it('CH-12002 syncMany reads a sync that wrote nothing for a class with meetings as a failure, and a call that throws fails every class and is reported', async () => {

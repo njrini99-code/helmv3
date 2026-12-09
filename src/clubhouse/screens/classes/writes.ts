@@ -59,6 +59,15 @@ export interface ChClassesWrites {
   read(source: ChReadSource): Promise<ChReadResult>;
 }
 
+/** The most classes one calendar call takes (the server's `MAX_SYNC_BATCH` and `MAX_REMOVE_BATCH`): a longer list goes in calls of this size, one after another. */
+const SYNC_CALL_SIZE = 20;
+const REMOVE_CALL_SIZE = 40;
+function inCalls<T>(list: readonly T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
+}
+
 const COLUMNS = 'id, class_name, instructor, days, start_time, end_time, building, room, credits, color, notes, semester, created_at';
 
 const res = <T = unknown>(error: { message?: string; code?: string } | null | undefined): ServerResult<T> => (error ? { success: false, error: error.message || 'failed' } : { success: true });
@@ -201,16 +210,19 @@ export function createLiveClassesWrites(ctx: { playerId: string; teamId: string;
       const cleared: string[] = [];
       const kept: ChRemoveAllData['kept'] = [];
       // One server call for the whole list: a call per class ran one after another, each one's checks and the page's re-render repeated per class.
-      let removals: Awaited<ReturnType<typeof removeClassesFromCalendar>> | null = null;
+      // A list longer than one call takes goes in calls of that size; a call that throws leaves its classes, and the ones after it, kept.
+      const removals: Awaited<ReturnType<typeof removeClassesFromCalendar>> = [];
+      let stopped = false;
       try {
-        removals = await removeClassesFromCalendar(ids);
+        for (const part of inCalls(ids, REMOVE_CALL_SIZE)) removals.push(...(await removeClassesFromCalendar(part)));
       } catch (err) {
+        stopped = true;
         chReport(err, { surface: 'classes.removeAll', action: 'removeClassesFromCalendar', severity: 'low' });
       }
       for (const [i, id] of ids.entries()) {
-        const removal = removals?.find((r) => r.classId === id) ?? removals?.[i];
-        if (!removals) kept.push({ id, reason: 'The calendar removal did not finish.' });
-        else if (removal?.success) cleared.push(id);
+        const removal = removals.find((r) => r.classId === id) ?? (stopped ? undefined : removals[i]);
+        if (removal?.success) cleared.push(id);
+        else if (!removal && stopped) kept.push({ id, reason: 'The calendar removal did not finish.' });
         else kept.push({ id, reason: removal?.error ?? 'unknown error' });
       }
       let removed: string[] = [];
@@ -280,10 +292,17 @@ export function createLiveClassesWrites(ctx: { playerId: string; teamId: string;
         // A class with no start or no end comes off the calendar rather than going on it (see `sync`); the rest go on, in one call each way.
         const timed = items.map((x, i) => ({ ...x, i })).filter((x) => hasTime(x.c));
         const untimed = items.map((x, i) => ({ ...x, i })).filter((x) => !hasTime(x.c));
-        const [put, off] = await Promise.all([
-          timed.length ? syncClassesToCalendar(timed.map(({ c, opts }) => ({ classData: syncDataOf(c, ctx.term, opts), classId: c.id })), ctx.playerId, ctx.teamId) : Promise.resolve([]),
-          untimed.length ? removeClassesFromCalendar(untimed.map(({ c }) => c.id)) : Promise.resolve([]),
-        ]);
+        const putAll = async () => {
+          const out: Awaited<ReturnType<typeof syncClassesToCalendar>> = [];
+          for (const part of inCalls(timed, SYNC_CALL_SIZE)) out.push(...(await syncClassesToCalendar(part.map(({ c, opts }) => ({ classData: syncDataOf(c, ctx.term, opts), classId: c.id })), ctx.playerId, ctx.teamId)));
+          return out;
+        };
+        const offAll = async () => {
+          const out: Awaited<ReturnType<typeof removeClassesFromCalendar>> = [];
+          for (const part of inCalls(untimed, REMOVE_CALL_SIZE)) out.push(...(await removeClassesFromCalendar(part.map(({ c }) => c.id))));
+          return out;
+        };
+        const [put, off] = await Promise.all([putAll(), offAll()]);
         timed.forEach(({ c, i }, k) => {
           const r = put.find((x) => x.classId === c.id) ?? put[k];
           if (!r) results[i] = { success: false, error: 'The calendar sync failed.' };

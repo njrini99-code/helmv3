@@ -170,11 +170,11 @@ describe('syncClassesToCalendar: a schedule in one call', () => {
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 
-  it('takes at most 40 classes and an empty list answers nothing', async () => {
+  it('takes at most 20 classes and an empty list answers nothing', async () => {
     expect(await syncClassesToCalendar([], ME, TEAM)).toEqual([]);
-    const many = Array.from({ length: 41 }, (_, i) => ({ classId: `k${i}`, classData: data() }));
+    const many = Array.from({ length: 21 }, (_, i) => ({ classId: `k${i}`, classData: data() }));
     const results = await syncClassesToCalendar(many, ME, TEAM);
-    expect(results).toHaveLength(41);
+    expect(results).toHaveLength(21);
     expect(results.every((r) => !r.success)).toBe(true);
     expect(adminOps).toHaveLength(0);
   });
