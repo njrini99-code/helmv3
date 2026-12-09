@@ -39,12 +39,12 @@ memory (`memory/decisions/ADR-2026-09-05-control-plane-reset.md`).
   `required-check-all-is-ambiguous.md` dated 2026-08-19/20.)
 
 - **Old belief:** CircleCI's `lighthouse-preview` job enforces accessibility
-  and CLS as hard errors on every push, per `.claude/rules/integrations.md`.
+  and CLS as hard errors on every push, per `docs/archive/agent-layer-2026-12/rules/integrations.md`.
   **Current fact:** as of the source note, `lighthouse-preview` was a
   ~90-second no-op — its early-exit path fires because `VERCEL_TOKEN`/
   `VERCEL_PROJECT_ID` are not set as CircleCI project environment variables,
   so it never reaches a real Lighthouse audit and provides zero real
-  coverage regardless of what it reports. `.claude/rules/integrations.md`
+  coverage regardless of what it reports. `docs/archive/agent-layer-2026-12/rules/integrations.md`
   still describes it as enforcing hard errors and has not been reconciled
   against this finding — treat that file's claim as unverified rather than
   current until someone re-runs the check described in the source note

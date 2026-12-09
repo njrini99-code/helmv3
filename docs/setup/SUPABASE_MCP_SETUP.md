@@ -8,7 +8,7 @@ longer how this repo connects to Supabase.
   write-capable `supabase` server and a `supabase-readonly` server. Both use
   OAuth; never put an access token in a config file.
 - **Usage, traps and judgment:** the `helm-supabase` skill
-  (`.claude/skills/helm-supabase/SKILL.md`) covers connected database access,
+  (`.agents/skills/helm-supabase/SKILL.md`) covers connected database access,
   key precedence, row caps and applied-vs-recorded migrations.
 - **Production changes:** follow AGENTS.md "Database" and
   `docs/operations/APPLY_PATH.md`.
