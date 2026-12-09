@@ -7,7 +7,7 @@ description: "Measure and fix how Helm feels in Safari, WebKit, the iPhone and t
 
 Use for any question about smoothness, responsiveness or motion. The rule that
 matters most: **claim only what your instrument measures.** Clubhouse motion
-tokens, durations and doctrine are in `.claude/rules/clubhouse.md` and
+tokens, durations and doctrine are in `docs/clubhouse/DESIGN_RULES.md` and
 `src/clubhouse/styles/tokens.css`; this skill is about measuring them.
 
 ## 1. Inventory first, every session

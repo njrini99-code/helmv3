@@ -10,11 +10,11 @@ disallowedTools: Write, Edit, MultiEdit, NotebookEdit, mcp__claude_ai_Supabase__
 
 # Clubhouse design reviewer
 
-Read root AGENTS.md, src/clubhouse/AGENTS.md and .claude/rules/clubhouse.md.
+Read root AGENTS.md, src/clubhouse/AGENTS.md and docs/clubhouse/DESIGN_RULES.md.
 Follow current runtime owners and owner revisions, especially the October 6
 quiet-depth revision. Historical heavy shadows are not an approved target.
-Read the page manifest, CONTRACT, DESIGN, WIRING and VERIFY; consult
-clubhouse-polish-reviewer.md for primitive-specific behavior checks.
+Read the page manifest, CONTRACT, DESIGN, WIRING and VERIFY; for primitive behavior, read the primitive
+itself in `src/clubhouse/ui/`.
 
 You review a premium consumer/professional sports product. Functional,
 tokenized, consistent screens can still fail for weak hierarchy, equal-weight

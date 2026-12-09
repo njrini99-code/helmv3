@@ -35,7 +35,7 @@ Read `design-tokens.md` first on every invocation. The tokens are the non-negoti
 
 **Scope:** this skill is for marketing creatives only. Product UI follows
 `.claude/rules/design-system.md` and `src/styles/design-tokens.css` (Fairway,
-no glass or cream); Clubhouse follows `.claude/rules/clubhouse.md`. The product
+no glass or cream); Clubhouse follows `src/clubhouse/AGENTS.md`. The product
 screens an ad shows must match what is live; the ad framing (canvas, glass
 cards) is marketing only.
 

@@ -1,0 +1,27 @@
+# CoachHelm (AI coach)
+Status: current. Behavior lives in the Clubhouse page docs linked below; this hub only routes. Owner: Nick.
+
+## Purpose and roles
+CoachHelm reads a team's and a player's golf data and turns it into insights, plans and chat answers for coaches and players.
+
+## Observable behavior
+Written down and approved in the Clubhouse page docs. Read these, not this file:
+
+| Page | Behavior, design, wiring | Every state (errors, empty, loading, toasts) | Every button and action |
+| --- | --- | --- | --- |
+| P013 — CoachHelm | [page docs](../../../docs/clubhouse/pages/P013-coachhelm/PAGE.md) | [catalog](../../../docs/clubhouse/catalog/coachhelm.md) | [manifest](../../../config/clubhouse/pages/P013-coachhelm.json) (5 actions) |
+
+## Implementation pointers
+- Engine and reads: `src/lib/coachhelm/` (start at its `README.md`).
+- UI: `src/clubhouse/screens/coachhelm/`, route `src/clubhouse/routes/coachhelm.tsx`, page `src/app/golf/(dashboard)/dashboard/coachhelm/`.
+- API: `src/app/api/coachhelm/`. How Helm calls Claude: the `helm-claude-sdk` skill.
+
+## Shared references
+- `docs/clubhouse/pages/P013-coachhelm/`; `docs/architecture/coachhelm-evidence-contract.md`;
+  `docs/architecture/coachhelm-visual-playbook.md`.
+
+## Verification
+Tests beside the code in `src/lib/coachhelm/**/__tests__/`; `npm run test:file -- src/lib/coachhelm`.
+
+## Gaps and history
+Older plans and audits stay where they are; link them here when they matter.

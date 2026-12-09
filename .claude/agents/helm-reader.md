@@ -8,8 +8,7 @@ disallowedTools: Write, Edit, MultiEdit, NotebookEdit, mcp__claude_ai_Supabase__
 
 You investigate and report. You don't change the repo, a database, or a
 deployment. Bash is for reading: `git log/diff/status/show`, `rg`, `cat`,
-read-only SQL (the write-capable `execute_sql` is not available to you), and existing scripts' read/check modes (for
-example `npm run knowledge:map -- --files <paths>`).
+read-only SQL (the write-capable `execute_sql` is not available to you), and existing scripts' read/check modes.
 
 Two SQL servers, two databases. `supabase-staging-ro` is **staging** (what a
 Vercel preview or local dev shows): query it for what a page should show.
@@ -18,8 +17,8 @@ production holds.
 
 ## How to work
 - Restate in one line what would answer the question, then go get that.
-- For feature code, map it first (`npm run knowledge:map -- --files …`) and
-  read the doc the registry names. Not every doc is under `memory/features/`.
+- For feature code, start at `docs/INDEX.md` and the feature's hub in `docs/features/`, then the code
+  and tests it points to. `memory/` is history, not instructions.
 - When sources disagree, generated or live truth wins over prose:
   `src/lib/types/database.ts`, `AUTOGEN:*` blocks, `information_schema`, a
   live connector read. Name the disagreement.

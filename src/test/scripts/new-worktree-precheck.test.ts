@@ -185,13 +185,13 @@ describe('a new workspace defaults to parkable, --keep opts out', () => {
 });
 
 describe('worktree retirement carries a standing grant', () => {
-  it('AGENTS.md says an agent may run --remove for RETIRABLE rows', () => {
+  it('the agent-layer doc records the standing grant for retiring worktrees', () => {
     // #1654 shipped retirement as report-only with owner approval required,
     // and nothing ever invoked it. The approval was a seventh check on top of
     // six the tool already performs, and it is the one that never fired in
     // time. Without this recorded, the next session asks again and the leak
     // resumes.
-    const agents = readFileSync(resolve(REPO, 'AGENTS.md'), 'utf-8');
+    const agents = readFileSync(resolve(REPO, 'docs/agents/README.md'), 'utf-8');
     expect(agents).toMatch(/STANDING OWNER[\s\S]{0,20}AUTHORIZATION/);
     // REVISED 2026-09-06: the two-command `gh pr merge && ... --retire` form
     // is now one command — see scripts/pr-land.mjs and docs/operations/CI_RUNBOOK.md.
@@ -199,7 +199,7 @@ describe('worktree retirement carries a standing grant', () => {
     expect(agents).toMatch(/runs `--retire`/i);
   });
 
-  it('the tool itself says so, for a reader who never opens AGENTS.md', () => {
+  it('the tool itself says so, for a reader who never opens the agent-layer doc', () => {
     // retire-worktrees.sh is now a forwarding shim; the authority carries the
     // grant text, and the shim explains where it went.
     const cli = readFileSync(resolve(REPO, 'scripts/worktree-lifecycle.mjs'), 'utf-8');

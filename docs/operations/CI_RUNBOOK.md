@@ -458,7 +458,7 @@ pending check has hung — then rerun (see below) rather than waiting longer.
 - Local dry-run before pushing: `circleci config validate` and
   `circleci local execute --job <job>` (see `.circleci/README.md`).
 - There is no `lighthouse-preview` job — `.circleci/config.yml` has never
-  defined one, and `.claude/rules/integrations.md` documents the same
+  defined one, and `docs/archive/agent-layer-2026-12/rules/integrations.md` documents the same
   correction. `ios-compile` and `android-compile` are the only per-PR
   CircleCI checks; both are branch-name gated (see the table above), so a
   PR from a differently-named branch touching `ios/**`/`android/**` will not

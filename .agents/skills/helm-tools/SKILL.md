@@ -48,8 +48,8 @@ Rules:
 - Outside an audit, suites and scripts that sign in refuse production on their
   own (`scripts/lib/production-site-guard.mjs`): the root Playwright suite,
   `ui:auth` / `ui:screenshots`, `scripts/ui-intelligence/ui-smoke.mjs` and the baseball visual
-  audit. `HELM_ALLOW_PRODUCTION=1` is the owner-approved override. `debugger`,
-  `helm-worker` and `helm-ui-worker` have no production write tools
+  audit. `HELM_ALLOW_PRODUCTION=1` is the owner-approved override.
+  `helm-worker` has no production write tools
   (`disallowedTools`); production changes go to the Production rollout thread.
 - Read `src/lib/types/database.ts` before writing SQL.
 - `is_test` rounds exist on staging. Say whether a number includes them.
