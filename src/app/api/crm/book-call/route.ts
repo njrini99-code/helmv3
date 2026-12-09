@@ -61,7 +61,7 @@
  * per-IP below.
  */
 
-import { NextResponse } from 'next/server';
+import { NextResponse, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checkRateLimit } from '@/lib/auth/rate-limit';
 import { classifyEngagement } from '@/lib/crm/engagement-quality';
@@ -70,7 +70,6 @@ import { getRuntimeEnv, shouldPersistAdminTables } from '@/lib/telemetry-gate';
 import type { Json } from '@/lib/types';
 
 export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
 
 /**
  * The founder's booking page — the only URL this route will ever emit, and
@@ -289,6 +288,7 @@ async function recordBookingClick(request: Request, occurredAt: Date): Promise<v
 }
 
 export async function GET(request: Request) {
+  await connection();
   // Stamped before any I/O so the recorded click time is when the request
   // landed, not when the lookups happened to finish.
   const occurredAt = new Date();

@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { fromUntyped } from '@/lib/supabase/untyped';
 import { logServerError } from '@/lib/server-error-logger';
@@ -102,7 +102,6 @@ import { describeError } from '@/lib/utils/describe-error';
 // Auth: Authorization: Bearer ${CRON_SECRET} (same as sibling crons).
 // ============================================================================
 
-export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
 
 const JOB_TYPE = 'ingest-gmail-replies';
@@ -153,6 +152,7 @@ interface UnmatchedInboundInsert {
 }
 
 export async function GET(request: Request) {
+  await connection();
   const unauthorized = requireCronAuth(request);
   if (unauthorized) return unauthorized;
 

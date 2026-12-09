@@ -13,7 +13,7 @@
  * Follow-up row: docs/v3-wave-sequence.md W19.
  */
 
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logServerError } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';
@@ -22,9 +22,9 @@ import { recordJobRun } from '@/lib/admin/job-log';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
-export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
   return recordJobRun('v3-goal-suggestions-evaluate', () => handle());

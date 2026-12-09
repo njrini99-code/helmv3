@@ -68,7 +68,7 @@
  * Schedule: every 30 min (see vercel.json).
  * Auth: Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { postRoundTrigger } from '@/lib/coachhelm/v2/post-round-trigger';
@@ -92,7 +92,6 @@ import { PHILOSOPHY_DEFAULTS } from '@/lib/coachhelm/constants';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 const DEFAULT_STALE_THRESHOLD_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -144,6 +143,7 @@ function getSoftDeadlineMs(): number {
 const MIN_AGE_MS = 10 * 60 * 1000;
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
 

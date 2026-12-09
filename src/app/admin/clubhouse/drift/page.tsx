@@ -32,8 +32,6 @@ import { GRAPH_SOURCE, readClubhouse } from '../_components/load';
 
 export const metadata: Metadata = { title: 'Drift' };
 
-export const dynamic = 'force-dynamic';
-
 /** Long lists (the §4.7 one runs to four figures) show this many rows; Copy and JSON carry them all. */
 const ROW_LIMIT = 200;
 

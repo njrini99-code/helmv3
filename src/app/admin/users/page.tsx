@@ -23,8 +23,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Users & Teams' };
 
-export const dynamic = 'force-dynamic';
-
 const HEALTH_TONE: Record<TeamRosterInsight['health'], FwStatusTone> = {
   active: 'success',
   cooling: 'warning',

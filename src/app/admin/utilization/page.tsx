@@ -12,8 +12,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Utilization' };
 
-export const dynamic = 'force-dynamic';
-
 const SKELETON = (
   <div className="space-y-6">
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

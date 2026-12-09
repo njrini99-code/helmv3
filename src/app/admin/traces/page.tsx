@@ -12,8 +12,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Flight Recorder' };
 
-export const dynamic = 'force-dynamic';
-
 /**
  * Helm Bridge — Flight Recorder.
  *

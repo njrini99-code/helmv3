@@ -19,8 +19,6 @@ import { GRAPH_SOURCE, readClubhouse } from '../_components/load';
 
 export const metadata: Metadata = { title: 'Controls' };
 
-export const dynamic = 'force-dynamic';
-
 const FILTER_LABEL: Record<ControlFilter, string> = {
   all: 'All',
   gap: 'Board GAP',

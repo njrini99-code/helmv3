@@ -7,14 +7,14 @@ import { auditDuetRead, duetAccess, duetJson, namesFor } from '@/lib/admin/clubh
 import { liveRef } from '@/lib/admin/clubhouse/screens';
 import { createAdminClient } from '@/lib/supabase/admin';
 
-export const dynamic = 'force-dynamic';
-
+import { connection } from 'next/server';
 /**
  * GET /api/admin/clubhouse/duet/packs?t=<target>[&names=1] (plan §9.2): the §9.1 context pack for a page, control,
  * action, code, finding, release (`rel:<sha>`), person (`user:<uuid>`) or team (`team:<uuid>`), as JSON (`pack`) and as the paste (`markdown`). Read-only, bearer-token only, off until
  * BRIDGE_DUET_TOKEN is set (404 until then). See src/lib/admin/clubhouse/duet-access.ts.
  */
 export async function GET(request: NextRequest) {
+  await connection();
   const access = await duetAccess(request);
   if (!access.ok) return access.response;
 

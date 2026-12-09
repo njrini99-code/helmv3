@@ -25,8 +25,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Team' };
 
-export const dynamic = 'force-dynamic';
-
 const HEALTH_TONE: Record<TeamHealth, 'success' | 'warning' | 'danger'> = {
   active: 'success',
   cooling: 'warning',

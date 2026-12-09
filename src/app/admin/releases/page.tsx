@@ -9,8 +9,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Releases' };
 
-export const dynamic = 'force-dynamic';
-
 /**
  * Helm Bridge — Releases.
  *

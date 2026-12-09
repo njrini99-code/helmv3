@@ -29,8 +29,6 @@ export const metadata: Metadata = { title: 'Deploys & Infra' };
  *  Doctrine rule 3) even though the desktop table renders all 20. */
 const MOBILE_VISIBLE_DEPLOYS = 5;
 
-export const dynamic = 'force-dynamic';
-
 const STATE_TONE: Record<VercelDeployState, FwStatusTone> = {
   READY: 'success',
   BUILDING: 'info',

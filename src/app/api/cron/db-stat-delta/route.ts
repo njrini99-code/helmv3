@@ -21,7 +21,7 @@
  *
  * Auth: `requireCronAuth`. Schedule: every 15 minutes (vercel.json).
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { recordJobRun } from '@/lib/admin/job-log';
@@ -43,7 +43,6 @@ import {
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
-export const dynamic = 'force-dynamic';
 
 /** Top-K bound — brief §16 suggests 25-50; 50 is the ceiling the RPC itself
  *  also clamps to (defence in depth, see the migration). */
@@ -138,6 +137,7 @@ function toPriorRow(raw: RawPriorRow | undefined): StatPriorRow | null {
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
 

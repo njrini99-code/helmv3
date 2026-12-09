@@ -11,7 +11,7 @@
  * Schedule: `15 * * * *` (see vercel.json).
  * Auth: Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
   prefetchCandidateRounds,
@@ -25,11 +25,11 @@ import { describeError } from '@/lib/utils/describe-error';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 const BATCH_LIMIT = 500;
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
 

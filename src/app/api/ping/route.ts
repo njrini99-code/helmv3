@@ -23,9 +23,7 @@
  * scripts/crm/warm-edge.ts, StaleDeploymentRecoveryScript, and the Sentry uptime
  * monitor "Helm readiness /api/health".
  */
-import { NextResponse } from 'next/server';
-
-export const dynamic = 'force-dynamic';
+import { NextResponse, connection } from 'next/server';
 
 function alive(): NextResponse {
   return new NextResponse(null, {
@@ -34,7 +32,8 @@ function alive(): NextResponse {
   });
 }
 
-export function GET(): NextResponse {
+export async function GET(): Promise<NextResponse> {
+  await connection();
   return alive();
 }
 

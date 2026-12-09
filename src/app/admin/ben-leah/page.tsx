@@ -10,8 +10,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Ben + Leah' };
 
-export const dynamic = 'force-dynamic';
-
 // BenLeahForm is a client component and so never suspends on first paint —
 // but its chunk CAN suspend on a soft navigation into /admin/ben-leah, which
 // is the only moment this fallback is reachable. Shaped like the bare <form>

@@ -25,8 +25,6 @@ import {
   deriveSchedulePosition,
 } from './SelfHealCircuit';
 
-export const dynamic = 'force-dynamic';
-
 /**
  * The self-healing loop's own board — the fuller instrument `/admin/jobs`'s
  * "Self-healing loop" panel links out to.

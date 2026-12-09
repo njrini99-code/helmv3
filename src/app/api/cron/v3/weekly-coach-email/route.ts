@@ -35,7 +35,7 @@
  * triggered manually for testing.
  */
 
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logServerError } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';
@@ -60,7 +60,6 @@ function isoWeekStartKey(d: Date): string {
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 interface SendSummary {
   teams_considered: number;
@@ -76,6 +75,7 @@ interface SendSummary {
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
   return recordJobRun('v3-weekly-coach-email', () => handle());

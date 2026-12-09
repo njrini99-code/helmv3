@@ -12,7 +12,7 @@
  * than an error so the sync log stays honest.
  */
 
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logServerError } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';
@@ -24,7 +24,6 @@ import { describeError } from '@/lib/utils/describe-error';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 interface CronSummary {
   connections_considered: number;
@@ -37,6 +36,7 @@ interface CronSummary {
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
   return recordJobRun('v3-ingest-sync', () => handle());

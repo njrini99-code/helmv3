@@ -45,8 +45,6 @@ import {
 
 export const metadata: Metadata = { title: 'Today' };
 
-export const dynamic = 'force-dynamic';
-
 const HREF = '/admin/spaces/today';
 
 /**

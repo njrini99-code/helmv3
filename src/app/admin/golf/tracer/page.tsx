@@ -21,8 +21,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Tracer' };
 
-export const dynamic = 'force-dynamic';
-
 export interface FlightTraceFetch {
   traces: FlightTraceRun[];
   /** Null when the fetch itself succeeded (even if it returned zero rows —

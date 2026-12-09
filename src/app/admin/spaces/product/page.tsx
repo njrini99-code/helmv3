@@ -13,8 +13,6 @@ import { APP_WORD, featureBands, plural, productHeadline, productSummary, type F
 
 export const metadata: Metadata = { title: 'Product' };
 
-export const dynamic = 'force-dynamic';
-
 const HREF = '/admin/spaces/product';
 
 const TABS = PRODUCT_TABS;

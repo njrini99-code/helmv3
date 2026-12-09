@@ -19,7 +19,7 @@
  * Schedule: `35 9 * * *` (vercel.json): 04:35 or 05:35 on the US East coast,
  * before a prospect's morning, after midnight in every US zone.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { requireCronAuth } from '@/lib/cron/auth';
@@ -32,9 +32,9 @@ import { DemoPlumbingMissingError } from '@/lib/golf/demo/writer';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
 

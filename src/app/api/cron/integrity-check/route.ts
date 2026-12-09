@@ -22,7 +22,7 @@
  * Auth: Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`.
  * Schedule: `0 7 * * *` (see vercel.json).
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { logServerEvent } from '@/lib/server-error-logger';
@@ -31,7 +31,6 @@ import { requireCronAuth } from '@/lib/cron/auth';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
-export const dynamic = 'force-dynamic';
 
 interface CheckResult {
   check: string;
@@ -52,6 +51,7 @@ function isCheckResult(value: unknown): value is CheckResult {
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   // Constant-time secret comparison. The inline `!==` this replaces
   // short-circuits at the first differing byte, so response latency leaks a
   // prefix-match oracle against CRON_SECRET. `cronSecretMatches` compares

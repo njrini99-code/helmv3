@@ -29,7 +29,7 @@
  * after the freshness picks and under the same time budget.
  * Auth: Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 // Side-effect-only: guarantees insights.ts's module-scope registration
 // (__registerTriggerPlayerInsightsAfterRound) has run at module-init time —
@@ -73,7 +73,6 @@ const isFailureKind = (kind: AnalysisOutcomeKind): boolean =>
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 const CONCURRENCY = 3;
 
@@ -91,6 +90,7 @@ export const FRESHNESS_TIME_BUDGET_MS = 240_000;
 export const READS_NIGHTLY_DEADLINE_MS = 270_000;
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
 

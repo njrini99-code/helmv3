@@ -20,8 +20,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'User' };
 
-export const dynamic = 'force-dynamic';
-
 // EngagementPanel renders its own <Surface> with a dateline rule, a heading,
 // and the 112px engagement ring beside a pill + two caption lines — reserve
 // exactly that so the ring does not shove the memberships panel down on swap.

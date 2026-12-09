@@ -17,8 +17,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Engineering OS' };
 
-export const dynamic = 'force-dynamic';
-
 const SECTION_SKELETON = (
   <div className="space-y-3">
     <Skeleton className="h-4 w-40" />

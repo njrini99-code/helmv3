@@ -30,8 +30,6 @@ import { GRAPH_SOURCE, readClubhouse } from '../../_components/load';
 
 export const metadata: Metadata = { title: 'Code' };
 
-export const dynamic = 'force-dynamic';
-
 const NO_CH = 'This ID has no CH code, and the rules and counters key on CH codes, so it cannot be marked expected or watched.';
 
 function FileLink({ location }: { location: string }) {

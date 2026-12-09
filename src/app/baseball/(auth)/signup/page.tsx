@@ -10,9 +10,6 @@ import {
   BaseballAuthShell,
 } from '@/components/auth/baseball-auth-shell';
 
-// Force dynamic rendering
-export const dynamic = 'force-dynamic';
-
 // Reads returnTo from the URL to preserve it through the sign-in switch link.
 function SignupFooter() {
   const searchParams = useSearchParams();

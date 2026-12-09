@@ -37,7 +37,7 @@
  * connection-budget justification (one short-lived service_role connection
  * per run, never held open).
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { describeError } from '@/lib/utils/describe-error';
@@ -48,7 +48,6 @@ import { fetchSupabasePlatformMetrics } from '@/lib/observability/supabase/metri
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
-export const dynamic = 'force-dynamic';
 
 type MaybePostgrestError = { code?: string | null; message?: string | null } | null;
 
@@ -254,6 +253,7 @@ function toPreviousSnapshot(raw: RawPreviousJson | null): DbHealthRawSnapshot | 
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
 

@@ -29,8 +29,6 @@ import { Input } from '@/components/ui/input';
 
 export const metadata: Metadata = { title: 'Codes' };
 
-export const dynamic = 'force-dynamic';
-
 /**
  * B05 Codes, the explorer (plan §8): every Bridge ID, searchable by code, meaning, the exact words the coach sees,
  * files and tests, filtered by the scope's page, a category and a status, 50 to a page. "Fired in scope", first and

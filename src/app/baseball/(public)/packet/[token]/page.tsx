@@ -21,8 +21,6 @@ import type { Metadata } from 'next';
 import { resolveScoutPacketByToken } from '@/app/baseball/actions/scout-packet';
 import { ScoutPacketView } from '@/components/baseball/passport/ScoutPacketView';
 
-export const dynamic = 'force-dynamic';
-
 export const metadata: Metadata = {
   title: 'Scout Packet · BaseballHelm',
   // Tokenized, private-by-link packets must never be indexed.

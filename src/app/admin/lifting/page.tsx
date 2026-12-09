@@ -16,8 +16,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Lift Lab' };
 
-export const dynamic = 'force-dynamic';
-
 const SPORT_TONE: Record<string, 'success' | 'warning' | 'neutral'> = {
   baseball: 'neutral',
   golf: 'neutral',

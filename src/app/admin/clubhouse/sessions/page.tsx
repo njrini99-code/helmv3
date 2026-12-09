@@ -26,8 +26,6 @@ import { LocalTime } from '../../_components/LocalTime';
 
 export const metadata: Metadata = { title: 'Sessions' };
 
-export const dynamic = 'force-dynamic';
-
 function one(raw: string | string[] | undefined): string | null {
   const v = Array.isArray(raw) ? raw[0] : raw;
   return v ? v : null;

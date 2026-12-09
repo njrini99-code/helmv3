@@ -16,8 +16,6 @@ export const metadata: Metadata = {
   description: 'View and manage your team events, practices, and game schedule',
 };
 
-export const revalidate = 60;
-
 /**
  * Display-only default for a missing `end_time` — mirrors the drag-reschedule
  * fallback in PremiumCalendarClient ("Fallback: 1 hour duration"). NEVER

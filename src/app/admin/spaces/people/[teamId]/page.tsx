@@ -27,8 +27,6 @@ import { ActiveRings, DayStrip, StatePill, TestChip, initials } from '../_parts'
 
 export const metadata: Metadata = { title: 'Team' };
 
-export const dynamic = 'force-dynamic';
-
 type SearchParams = Record<string, string | string[] | undefined>;
 
 const SIGNALS_ON = 'since Clubhouse signals went on (26 Nov 2026)';

@@ -23,7 +23,7 @@
  * ':07' offset keeps this off the exact top of every hour other daily/
  * hourly jobs in this repo tend to cluster on.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { describeError } from '@/lib/utils/describe-error';
@@ -33,7 +33,6 @@ import { flattenAnalysisSnapshot, type AnalysisSnapshotRaw } from '@/lib/observa
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
-export const dynamic = 'force-dynamic';
 
 type MaybePostgrestError = { code?: string | null; message?: string | null } | null;
 
@@ -105,6 +104,7 @@ function toPriorSnapshot(raw: RawPriorRow | undefined): TablePriorSnapshot | nul
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
 

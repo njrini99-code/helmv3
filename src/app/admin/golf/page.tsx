@@ -31,8 +31,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Golf' };
 
-export const dynamic = 'force-dynamic';
-
 // StatTile's `format` takes number-flow's `Format` (Intl.NumberFormatOptions
 // minus scientific/engineering notation) — narrow at the boundary like KpiTile does.
 const USD_FORMAT = { style: 'currency', currency: 'USD' } as StatTileProps['format'];

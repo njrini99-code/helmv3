@@ -10,7 +10,7 @@
  * Schedule: `40 3 * * *` (see vercel.json).
  * Auth: Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
   computeBucketRows,
@@ -24,11 +24,11 @@ import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 const LOOKBACK_DAYS = 90;
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
 

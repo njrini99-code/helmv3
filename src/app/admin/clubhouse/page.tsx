@@ -23,8 +23,6 @@ import { GRAPH_SOURCE, readClubhouse } from './_components/load';
 
 export const metadata: Metadata = { title: 'Pages' };
 
-export const dynamic = 'force-dynamic';
-
 const SORT_LABEL: Record<PageSort, string> = {
   page: 'Page',
   coverage: 'Coverage',

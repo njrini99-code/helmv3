@@ -7,9 +7,6 @@ export const metadata: Metadata = {
   description: 'View your golf performance statistics, strokes gained analysis, and scoring trends.',
 };
 
-// Stats are user-specific and should reflect the latest completed rounds immediately.
-export const dynamic = 'force-dynamic';
-
 interface GolfStatsPageProps {
   searchParams: Promise<{ player?: string; tab?: string; area?: string; window?: string } & ChFilterQuery>;
 }

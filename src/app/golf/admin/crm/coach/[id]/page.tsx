@@ -27,8 +27,6 @@ import { fairwayScope } from '@/lib/redesign/flag';
 // src/app/golf/admin/demo-sessions/page.tsx for the same fix.
 // ============================================================================
 
-export const dynamic = 'force-dynamic';
-
 export const metadata: Metadata = {
   title: 'Coach · CRM',
 };

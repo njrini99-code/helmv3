@@ -31,8 +31,6 @@ import {
 
 export const metadata: Metadata = { title: 'Ship' };
 
-export const dynamic = 'force-dynamic';
-
 const HREF = '/admin/spaces/ship';
 
 const TABS = SHIP_TABS;

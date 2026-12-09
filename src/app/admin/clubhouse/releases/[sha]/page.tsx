@@ -26,8 +26,6 @@ import { LiveFailed } from '../../_components/live';
 
 export const metadata: Metadata = { title: 'Release' };
 
-export const dynamic = 'force-dynamic';
-
 const MONTH_MS = 30 * 24 * 3_600_000;
 const REPO = 'https://github.com/njrini99-code/helmv3';
 const KIND_TONE: Record<string, string> = {

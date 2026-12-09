@@ -28,7 +28,6 @@ import { describeError } from '@/lib/utils/describe-error';
  */
 
 export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
 
 /**
  * Statuses from which an invoice never moves backwards.

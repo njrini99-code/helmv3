@@ -33,8 +33,6 @@ import { LocalTime } from '../../../_components/LocalTime';
 
 export const metadata: Metadata = { title: 'Session' };
 
-export const dynamic = 'force-dynamic';
-
 /** Sentry Replay at a moment (org helm-xs). */
 function replayUrl(replayId: string): string {
   return `https://helm-xs.sentry.io/replays/${replayId}/`;

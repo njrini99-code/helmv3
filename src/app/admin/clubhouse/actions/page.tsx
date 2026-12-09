@@ -19,8 +19,6 @@ import { GRAPH_SOURCE, readClubhouse } from '../_components/load';
 
 export const metadata: Metadata = { title: 'Actions' };
 
-export const dynamic = 'force-dynamic';
-
 const SORT_LABEL: Record<ActionSort, string> = {
   action: 'Page',
   outcomes: 'Most outcomes',

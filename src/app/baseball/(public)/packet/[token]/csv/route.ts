@@ -15,8 +15,7 @@
 import { resolveScoutPacketByToken } from '@/app/baseball/actions/scout-packet';
 import { scoutPacketToCsv } from '@/lib/baseball/read-models/scout-packet';
 
-export const dynamic = 'force-dynamic';
-
+import { connection } from 'next/server';
 interface RouteParams {
   params: Promise<{ token: string }>;
 }
@@ -30,6 +29,7 @@ function fileName(name: string | null): string {
 }
 
 export async function GET(_req: Request, { params }: RouteParams): Promise<Response> {
+  await connection();
   const { token } = await params;
   // A CSV download isn't a packet "view" — don't bump view_count/last_viewed_at.
   const model = await resolveScoutPacketByToken(token ?? '', { trackView: false });

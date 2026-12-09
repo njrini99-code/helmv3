@@ -24,8 +24,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Jobs & Integrity' };
 
-export const dynamic = 'force-dynamic';
-
 // 'never-ran' is deliberately NEUTRAL, not red — a cron with no row yet
 // (waiting for its first scheduled run) is not a broken cron. Only
 // 'overdue' and 'failed' alarm. Dot + icon-carrying label + color together

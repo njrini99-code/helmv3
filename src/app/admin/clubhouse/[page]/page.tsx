@@ -41,8 +41,6 @@ import { GRAPH_SOURCE, readClubhouse } from '../_components/load';
 
 export const metadata: Metadata = { title: 'Clubhouse page' };
 
-export const dynamic = 'force-dynamic';
-
 const VIEW_LABEL: Record<PageView, string> = {
   overview: 'Overview',
   states: 'States',

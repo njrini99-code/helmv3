@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logServerError } from '@/lib/server-error-logger';
@@ -16,7 +16,6 @@ import { clubhouseDigest, type ClubhouseDigest } from '@/lib/admin/clubhouse/pul
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
-export const dynamic = 'force-dynamic';
 
 /**
  * "What shipped yesterday" for Cup of Helm.
@@ -73,6 +72,7 @@ async function readClubhouseDigest(now: number): Promise<ClubhouseDigest | undef
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   // Shared, constant-time CRON_SECRET check (src/lib/cron/auth.ts). Replaces an
   // inline `!==`, which short-circuits on the first differing byte and so leaks
   // a prefix-match timing oracle. Fail-closed behaviour on an unset secret is

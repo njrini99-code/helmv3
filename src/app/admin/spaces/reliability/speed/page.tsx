@@ -40,8 +40,6 @@ import { LinkGroup, ReliabilityTabs, PipeTruth } from '../_components/shared';
 
 export const metadata: Metadata = { title: 'Reliability · Speed' };
 
-export const dynamic = 'force-dynamic';
-
 type SearchParams = Record<string, string | string[] | undefined>;
 
 // The feed's longest window is 7 days, so a 30-day Speed view links to the last 7 days and says so on the link.

@@ -9,10 +9,6 @@ export const metadata: Metadata = {
   description: 'Track prospects from watchlist to commitment.',
 };
 
-// Recruiting HQ scopes to the coach's ACTIVE team (the golf_active_team cookie). Render per request so a program
-// head's team toggle is honored; a static 60s cache would pin the watchlist to one team.
-export const dynamic = 'force-dynamic';
-
 export default async function RecruitingPage() {
   const session = await getGolfSessionProfile();
   if (!session) redirect('/golf/login');

@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, connection } from 'next/server';
 import { checkSuperAdminAccess } from '@/lib/admin/require-super-admin';
 import { fetchAdminRollupA } from '@/app/golf/actions/admin/rollup-a';
 import { fetchAdminRollupB } from '@/app/golf/actions/admin/rollup-b';
@@ -9,8 +9,6 @@ import { fetchAdminRollupC } from '@/app/golf/actions/admin/rollup-c';
 // raw Error properties (stack, cause, supabase error extras) which is sensitive
 // operational detail; we keep it disabled in prod by default. Flip
 // ENABLE_DEBUG_ROLLUP=1 in env to enable for a diagnostic window.
-
-export const dynamic = 'force-dynamic';
 
 function serializeError(e: unknown): Record<string, unknown> {
   if (e instanceof Error) {
@@ -61,6 +59,7 @@ async function step<T>(
 }
 
 export async function GET() {
+  await connection();
   // 0. Env gate — endpoint serializes raw Error internals; disabled by
   // default in prod. Set ENABLE_DEBUG_ROLLUP=1 to enable for a diagnostic
   // window, then unset.

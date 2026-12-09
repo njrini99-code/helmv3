@@ -19,8 +19,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Thread' };
 
-export const dynamic = 'force-dynamic';
-
 const FEATURE_LABELS: Record<string, string> = Object.fromEntries(FEATURE_REGISTRY.map((f) => [f.key, f.label]));
 
 const LANE_META: Record<ThreadLane, { label: string; icon: typeof KeyRound; tone: string }> = {

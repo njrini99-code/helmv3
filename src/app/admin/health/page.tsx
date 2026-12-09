@@ -21,8 +21,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Health' };
 
-export const dynamic = 'force-dynamic';
-
 // Neither panel below is a card, so neither gets a card-shaped fallback:
 // AiBody is one status dot beside two lines of copy, and Body is a mono
 // timestamp above FeatureDotGrid's `rounded-xl` chip grid.

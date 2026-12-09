@@ -8,9 +8,6 @@ export const metadata: Metadata = {
   description: 'Manage your golf team roster, view player stats, and track team performance',
 };
 
-// Cache roster page for 1 minute (balance between freshness and performance)
-export const revalidate = 60;
-
 export default async function GolfRosterPage() {
   const session = await getGolfSessionProfile();
   if (!session) redirect('/golf/login');

@@ -62,8 +62,6 @@ import { FeedKeys } from './_components/FeedKeys';
 
 export const metadata: Metadata = { title: 'Reliability · Error feed' };
 
-export const dynamic = 'force-dynamic';
-
 const DAY_MS = 24 * 3_600_000;
 const DEVICE_LABEL: Record<(typeof FEED_DEVICES)[number], string> = { all: 'Every device', 'ios-app': 'iOS app', 'ios-safari': 'iPhone Safari', desktop: 'Desktop', other: 'Other' };
 /** Who a role filter keeps, as the Pages view names it. */

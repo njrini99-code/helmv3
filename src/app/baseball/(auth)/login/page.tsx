@@ -15,9 +15,6 @@ import {
   BaseballAuthShell,
 } from '@/components/auth/baseball-auth-shell';
 
-// Force dynamic rendering
-export const dynamic = 'force-dynamic';
-
 // Use predefined message codes to prevent content injection via query params
 const LOGIN_MESSAGES: Record<string, string> = {
   session_expired: 'Session expired. Please sign in again.',

@@ -6,14 +6,14 @@ import { readRuntimeDrift } from '@/lib/admin/clubhouse/drift-server';
 import { auditDuetRead, duetAccess, duetJson } from '@/lib/admin/clubhouse/duet-access';
 import { createAdminClient } from '@/lib/supabase/admin';
 
-export const dynamic = 'force-dynamic';
-
+import { connection } from 'next/server';
 /**
  * GET /api/admin/clubhouse/duet/drift (plan §9.2): B11's lists as JSON (`bridge-drift/v1`), the same export the
  * screen's "Copy as JSON" gives. Read-only, bearer-token only, off until BRIDGE_DUET_TOKEN is set (404 until then).
  * Drift carries codes and files, never people.
  */
 export async function GET(request: NextRequest) {
+  await connection();
   const access = await duetAccess(request);
   if (!access.ok) return access.response;
 

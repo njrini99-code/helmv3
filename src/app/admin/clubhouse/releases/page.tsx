@@ -22,8 +22,6 @@ import { LocalTime } from '../../_components/LocalTime';
 
 export const metadata: Metadata = { title: 'Releases' };
 
-export const dynamic = 'force-dynamic';
-
 const WEEK_MS = 7 * 24 * 3_600_000;
 
 /**

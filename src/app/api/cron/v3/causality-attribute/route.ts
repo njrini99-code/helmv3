@@ -22,7 +22,7 @@
  * Auth: Vercel Cron sends Authorization: Bearer ${CRON_SECRET}.
  */
 
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';
@@ -50,7 +50,6 @@ import { trustedExposure } from '@/lib/coachhelm/v3/causality/exposure-scope';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 /**
  * N10: `method_version` (migration 20260922230000) is prepared but not yet
@@ -229,6 +228,7 @@ interface CronSummary {
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
   return recordJobRun('v3-causality-attribute', () => handle());

@@ -11,13 +11,12 @@
  * The token is an HMAC of the coach id with CRM_UNSUB_SECRET (must match scripts/crm/process-sequence-batch.mjs),
  * so a stranger can't suppress arbitrary coaches by guessing ids.
  */
-import { NextResponse } from 'next/server';
+import { NextResponse, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { verifyUnsubToken } from '@/lib/crm/unsubscribe-token';
 import { logServerError } from '@/lib/server-error-logger';
 
 export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
 
 // Returns true only once the suppression row exists (or already existed) —
 // that row is the source of truth senders consult before sending. A failed
@@ -132,6 +131,7 @@ export async function POST(request: Request) {
 // one-click POST above) actually suppresses. See CLASS K in the security
 // remediation spec.
 export async function GET(request: Request) {
+  await connection();
   const { searchParams } = new URL(request.url);
   const c = searchParams.get('c');
   const t = searchParams.get('t');

@@ -37,7 +37,7 @@
  * by requireCronAuth — the same header a pg_cron+pg_net caller would send
  * per that alternative's design.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';
@@ -50,7 +50,6 @@ import type { NotificationType } from '@/lib/notifications/types';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 const QUEUES = ['coachhelm_analysis', 'email_send', 'push_send'] as const;
 type QueueName = (typeof QUEUES)[number];
@@ -233,6 +232,7 @@ async function queuesWithMessages(
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
 

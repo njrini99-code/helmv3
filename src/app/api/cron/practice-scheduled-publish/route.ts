@@ -10,7 +10,7 @@
  *
  * Auth: Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';
@@ -20,7 +20,6 @@ import { runScheduledPublishes } from '@/lib/golf/practice-scheduled-publish';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
-export const dynamic = 'force-dynamic';
 
 const JOB = 'practice-scheduled-publish';
 
@@ -36,6 +35,7 @@ async function handle() {
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
   return recordJobRun(JOB, handle);

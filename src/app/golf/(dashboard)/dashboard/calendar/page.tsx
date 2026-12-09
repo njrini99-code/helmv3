@@ -8,9 +8,6 @@ export const metadata: Metadata = {
   description: 'View and manage your team events, practices, and class schedule',
 };
 
-// 30s cache: balances freshness vs cold-fetch timeouts (was 0 → 100% P75 30s)
-export const revalidate = 30;
-
 interface GolfCalendarPageProps {
   /** `?event=<id>` opens that event; `view`, `date`, `new`, `with`, `type` and `setup` are the Calendar's own deep links. */
   searchParams: Promise<{ event?: string; view?: string; date?: string; new?: string; with?: string; type?: string; setup?: string }>;

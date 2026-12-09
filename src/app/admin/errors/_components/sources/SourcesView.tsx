@@ -49,8 +49,6 @@ import {
   type CoverageCell,
 } from './reliability-view';
 
-export const dynamic = 'force-dynamic';
-
 /**
  * A blind source is DANGER, not neutral.
  *

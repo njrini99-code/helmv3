@@ -27,7 +27,7 @@
  *         bump current_step, set next_send_at to now()+next_step.delay_hours
  *         OR null when no next step (and mark completed).
  */
-import { NextResponse } from 'next/server';
+import { NextResponse, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logServerError } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';
@@ -36,7 +36,6 @@ import { applyUnsubTag } from '@/lib/crm/unsubscribe-token';
 import { buildOutreachExtras } from '@/lib/crm/outreach-headers';
 
 export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
 
 const TICK_BATCH_SIZE = 100;
 
@@ -99,6 +98,7 @@ interface TemplateRow {
 // HTTP entry
 // ============================================================================
 export async function GET(request: Request) {
+  await connection();
   const unauthorized = requireCronAuth(request);
   if (unauthorized) return unauthorized;
 

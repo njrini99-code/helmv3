@@ -19,7 +19,7 @@
  * Backfill: W12 ships the one-shot.
  */
 
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logServerError } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';
@@ -46,7 +46,6 @@ import { notifyStandingPercentileChanged, notifyWeeklyDigest } from '@/lib/coach
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 interface RefreshSummary {
   teams_in_chunk: number;
@@ -104,6 +103,7 @@ function coveredMetricsWithZeroRows(
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
   return recordJobRun('v3-standing-refresh', () => handle());

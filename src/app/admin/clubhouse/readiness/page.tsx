@@ -29,8 +29,6 @@ import { GRAPH_SOURCE, readClubhouse } from '../_components/load';
 
 export const metadata: Metadata = { title: 'Readiness' };
 
-export const dynamic = 'force-dynamic';
-
 const VIEW_LABEL: Record<ReadinessView, string> = { grid: 'Grid', findings: 'Findings', numbers: 'Number truth' };
 
 const SEVERITY_CLASS = {

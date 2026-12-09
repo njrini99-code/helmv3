@@ -28,7 +28,7 @@
  *
  * See `docs/ai-system/selfheal/triage-contract.md` and `README.md`.
  */
-import { NextResponse } from 'next/server';
+import { NextResponse, connection } from 'next/server';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -52,7 +52,6 @@ import { getProductionDeployAt, RELEASE_GRACE_MS } from '@/lib/admin/auto-resolv
 import type { RcaAnalysis, RcaResult } from '@/lib/admin/rca';
 import type { Json } from '@/lib/types/database';
 
-export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
@@ -356,6 +355,7 @@ async function runSelfHealTriage(): Promise<Response> {
 }
 
 export async function GET(request: Request): Promise<Response> {
+  await connection();
   const unauthorized = requireCronAuth(request);
   if (unauthorized) return unauthorized;
 

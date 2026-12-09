@@ -11,8 +11,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'View as' };
 
-export const dynamic = 'force-dynamic';
-
 /**
  * READ-ONLY impersonation surface. Requires BOTH the super-admin gate AND a
  * live signed token for THIS user id. Renders the user's world from gated

@@ -32,8 +32,6 @@ import type { Metadata } from 'next';
 // The admin layout's '%s · Admin' template reaches child segments only, not this page in its own segment, so the overview spells it out.
 export const metadata: Metadata = { title: { absolute: 'Pulse · Admin' } };
 
-export const dynamic = 'force-dynamic';
-
 /**
  * The KPI `StatStrip` — promoted out of the collapsed Posture disclosure
  * (bridge redesign plan §2.2; `PostureDisclosure.tsx` is deleted). The

@@ -52,8 +52,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Database' };
 
-export const dynamic = 'force-dynamic';
-
 /**
  * Database Mission Control — brief §35's Bridge database views.
  *
@@ -841,8 +839,6 @@ async function AlertPolicyPanel() {
     </div>
   );
 }
-
-
 
 // ---------------------------------------------------------------------------
 // Incident detail (brief §34) — rendered only when ?incident=<fingerprint>

@@ -41,7 +41,6 @@ import { describeError } from '@/lib/utils/describe-error';
  *
  * Sending never fails a tap: the client never awaits this, and it ignores the answer.
  */
-export const dynamic = 'force-dynamic';
 
 const SIGNAL_IP_LIMIT = { maxAttempts: 30, windowMs: 60_000 };
 const SIGNAL_USER_LIMIT = { maxAttempts: 12, windowMs: 60_000 };

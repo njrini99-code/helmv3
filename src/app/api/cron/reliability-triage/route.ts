@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, connection } from 'next/server';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { runReliabilityCollection } from '@/lib/reliability/collect';
@@ -30,11 +30,10 @@ import { RELIABILITY_JOB_TYPE } from '@/lib/reliability/normalize';
  * production.
  */
 
-// This job reads three network sources; it must not be prerendered or cached.
-export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 export async function GET(request: Request): Promise<Response> {
+  await connection();
   const unauthorized = requireCronAuth(request);
   if (unauthorized) return unauthorized;
 

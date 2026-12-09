@@ -8,9 +8,6 @@ export const metadata = {
   description: 'The players who are on the course right now, hole by hole',
 };
 
-// Live rounds change while the page is open; never serve a cached list.
-export const dynamic = 'force-dynamic';
-
 export default async function LivePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await getGolfSessionProfile();
   if (!session) redirect('/golf/login');

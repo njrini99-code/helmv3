@@ -32,8 +32,6 @@ import { Input } from '@/components/ui/input';
 
 export const metadata: Metadata = { title: 'Duet desk' };
 
-export const dynamic = 'force-dynamic';
-
 /** Packs whose verdict is read per render; older ones on the queue say "can't decide yet" until newer ones go. */
 const QUEUE_VERDICTS = 20;
 

@@ -25,8 +25,6 @@ import { Ring, SignedIn, Spark, SportChip, StatePill, STATE_TONE, TestChip } fro
 
 export const metadata: Metadata = { title: 'People' };
 
-export const dynamic = 'force-dynamic';
-
 type SearchParams = Record<string, string | string[] | undefined>;
 
 const SORT_LABEL: Record<TeamsParams['sort'], string> = { active: 'Most active', seen: 'Last seen', attention: 'Needs attention', errors: 'Errors' };

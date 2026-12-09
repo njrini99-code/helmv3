@@ -48,7 +48,7 @@
  * repo's other 02:00–04:00 UTC nightly crons; 30 was the option the migration
  * itself sketched for both the pg_cron and Vercel-cron scheduling options.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { describeError } from '@/lib/utils/describe-error';
@@ -62,7 +62,6 @@ export const runtime = 'nodejs';
 // HELD migrations, against however much helm_debug had already accumulated
 // before pruning went live.
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 const RETENTION_DAYS = 30;
 
@@ -106,6 +105,7 @@ function isMigrationNotAppliedError(error: MaybePostgrestError): boolean {
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   // Constant-time secret comparison — see src/lib/cron/auth.ts.
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;

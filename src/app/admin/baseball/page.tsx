@@ -24,8 +24,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Baseball' };
 
-export const dynamic = 'force-dynamic';
-
 async function BaseballBody() {
   const [usersTab, errorsTab, baseballTab, featureHealth] = await Promise.all([
     fetchUsersTab({ sport: 'baseball' }),

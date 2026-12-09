@@ -12,8 +12,6 @@ export const metadata: Metadata = {
   description: 'Access and manage your team files, resources, and important documents',
 };
 
-export const revalidate = 300;
-
 export default async function BaseballDocumentsPage() {
   const supabase = await createClient();
   const {

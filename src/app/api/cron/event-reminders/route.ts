@@ -32,7 +32,7 @@
  *
  * Auth: Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { fromUntyped } from '@/lib/supabase/untyped';
@@ -56,8 +56,6 @@ import { requireCronAuth } from '@/lib/cron/auth';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
-
 
 /** Stop launching new send batches past this point so the row upsert for
  * already-completed sends always lands within maxDuration (300s). Recipients
@@ -131,6 +129,7 @@ function chunk<T>(items: T[], size: number): T[][] {
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   // Constant-time secret comparison. The inline `!==` this replaces
   // short-circuits at the first differing byte, so response latency leaks a
   // prefix-match oracle against CRON_SECRET. `cronSecretMatches` compares

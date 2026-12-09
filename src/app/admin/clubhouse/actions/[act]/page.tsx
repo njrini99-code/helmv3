@@ -23,8 +23,6 @@ import { GRAPH_SOURCE, readClubhouse } from '../../_components/load';
 
 export const metadata: Metadata = { title: 'Action' };
 
-export const dynamic = 'force-dynamic';
-
 function CodeLink({ location, code }: { location: string; code: string }) {
   return (
     <a

@@ -28,8 +28,6 @@ import { LocalTime } from '../../../_components/LocalTime';
 
 export const metadata: Metadata = { title: 'Person' };
 
-export const dynamic = 'force-dynamic';
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MONTH_MS = 30 * 24 * 3_600_000;
 

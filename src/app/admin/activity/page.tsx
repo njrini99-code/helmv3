@@ -23,8 +23,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Activity' };
 
-export const dynamic = 'force-dynamic';
-
 const STATS_SKELETON = (
   <div className="grid grid-cols-2 items-stretch gap-3 sm:grid-cols-4">
     <SkeletonStat />

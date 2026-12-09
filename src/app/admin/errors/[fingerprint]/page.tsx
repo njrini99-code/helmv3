@@ -43,7 +43,6 @@ import { fetchAffectedPeopleForFingerprint } from '@/lib/admin/data/affected-peo
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Incident' };
-export const dynamic = 'force-dynamic';
 
 const SEVERITY_TONE: Record<TriageSeverity, FwStatusTone> = {
   critical: 'danger',
@@ -59,10 +58,6 @@ function severityTone(severity: string): FwStatusTone {
 function normalizeSport(raw: string | null | undefined): BridgeSport | null {
   return raw === 'golf' || raw === 'baseball' || raw === 'shared' ? raw : null;
 }
-
-
-
-
 
 function EventDetailLine({
   source,

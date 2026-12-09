@@ -33,7 +33,7 @@
  * Auth: Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`.
  * Schedule: `30 7 * * *` (see vercel.json) — 30 minutes after integrity-check.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { SELFHEAL_CLOSE_JOB_TYPE } from '@/lib/admin/selfheal-registry';
@@ -45,7 +45,6 @@ import { logServerException } from '@/lib/server-error-logger';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 /**
  * BATCH must not exceed PostgREST's per-request row cap (1,000). At the old
@@ -234,6 +233,7 @@ async function runAutoResolve(): Promise<AutoResolveResult | { error: string }> 
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   // Constant-time secret comparison. The inline `!==` this replaces
   // short-circuits at the first differing byte, so response latency leaks a
   // prefix-match oracle against CRON_SECRET. `cronSecretMatches` compares

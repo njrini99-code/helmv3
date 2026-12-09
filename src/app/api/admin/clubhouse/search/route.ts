@@ -1,9 +1,7 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { checkSuperAdminAccess } from '@/lib/admin/require-super-admin';
 import { loadBridgeGraph } from '@/lib/admin/clubhouse/graph-server';
 import { searchBridgeGraph, SEARCH_MAX_QUERY } from '@/lib/admin/clubhouse/search';
-
-export const dynamic = 'force-dynamic';
 
 /**
  * B14: the ⌘K palette's graph lookups (plan §7.2). GET `?q=CH-7004` returns the pages, actions, controls, codes and
@@ -13,6 +11,7 @@ export const dynamic = 'force-dynamic';
  * session with 403 rather than a 500, the same as every polling Bridge client.
  */
 export async function GET(request: NextRequest) {
+  await connection();
   const probe = await checkSuperAdminAccess();
   if (!probe.allowed) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });

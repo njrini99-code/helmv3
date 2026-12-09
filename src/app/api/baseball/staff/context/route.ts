@@ -44,7 +44,6 @@ import {
 import { logServerException } from '@/lib/server-error-logger';
 
 /** Always re-resolve per request — capabilities are auth- and cookie-dependent. */
-export const dynamic = 'force-dynamic';
 
 /** The wire shape the hook's `normalizeContext` consumes. */
 interface StaffContextPayload {

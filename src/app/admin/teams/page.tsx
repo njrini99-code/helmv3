@@ -18,8 +18,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Teams pulse' };
 
-export const dynamic = 'force-dynamic';
-
 const SORT_LABEL: Record<PulseSort, string> = {
   attention: 'Needs attention',
   'last-seen': 'Last seen',

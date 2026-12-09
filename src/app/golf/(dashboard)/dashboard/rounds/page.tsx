@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 };
 
 // Rounds are player-specific and should reflect new saves/completions immediately.
-export const dynamic = 'force-dynamic';
 
 export default async function RoundsPage() {
   const session = await getGolfSessionProfile();

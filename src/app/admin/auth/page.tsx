@@ -29,8 +29,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Auth & Sign-ins' };
 
-export const dynamic = 'force-dynamic';
-
 // admin_events.severity → the same trio (dot + tone + label) used everywhere
 // else severity renders — color is never the only channel.
 const SEVERITY_TONE: Record<string, FwStatusTone> = {

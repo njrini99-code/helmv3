@@ -15,8 +15,6 @@ import { formWindowSpan, parseFormWindow } from '@/clubhouse/data/span';
 
 export const metadata: Metadata = { title: 'Home' };
 
-export const dynamic = 'force-dynamic';
-
 export default async function GolfDashboardPage({
     searchParams,
 }: {

@@ -18,8 +18,6 @@ import { GRAPH_SOURCE, readClubhouse } from '../../_components/load';
 
 export const metadata: Metadata = { title: 'Control' };
 
-export const dynamic = 'force-dynamic';
-
 /**
  * B03, the control dossier (plan §8): what it is, what it runs, and its board row. Live taps, the path people take to
  * it and the dead clicks around it wait for signals (BR-0393).

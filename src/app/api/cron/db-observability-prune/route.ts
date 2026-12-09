@@ -29,7 +29,7 @@
  * off-peak, alongside `helm-debug-prune` (`30 4 * * *`) rather than
  * concurrent with it.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { describeError } from '@/lib/utils/describe-error';
@@ -37,7 +37,6 @@ import { requireCronAuth } from '@/lib/cron/auth';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 interface PruneResult {
   cutoff_error_events: string;
@@ -76,6 +75,7 @@ function isMigrationNotAppliedError(error: MaybePostgrestError): boolean {
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
 

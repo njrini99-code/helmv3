@@ -30,8 +30,6 @@ import { LiveFailed } from '../_components/live';
 
 export const metadata: Metadata = { title: 'Experience' };
 
-export const dynamic = 'force-dynamic';
-
 const VIEWS = ['vitals', 'frustration', 'waits', 'platforms'] as const;
 type View = (typeof VIEWS)[number];
 const VIEW_LABEL: Record<View, string> = { vitals: 'Vitals', frustration: 'Frustration', waits: 'Waits', platforms: 'iOS app vs Safari' };

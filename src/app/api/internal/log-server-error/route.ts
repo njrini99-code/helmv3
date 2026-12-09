@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { logServerException } from '@/lib/server-error-logger';
 
 export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
 
 /**
  * Edge→node capture bridge for the edge-runtime branch of onRequestError

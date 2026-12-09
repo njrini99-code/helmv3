@@ -10,16 +10,16 @@
  * The RPC itself wraps `REFRESH MATERIALIZED VIEW CONCURRENTLY` in a
  * pg_advisory_lock(7777) so concurrent ticks queue cleanly.
  */
-import { NextResponse } from 'next/server';
+import { NextResponse, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logServerError } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';
 
 export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
+  await connection();
   const unauthorized = requireCronAuth(request);
   if (unauthorized) return unauthorized;
 

@@ -12,8 +12,6 @@ import { deskHeadline, deskQueue, heldCount } from '../_landing/model';
 
 export const metadata: Metadata = { title: 'Desk' };
 
-export const dynamic = 'force-dynamic';
-
 const HREF = '/admin/spaces/desk';
 const SHOWN = 12;
 

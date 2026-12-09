@@ -9,8 +9,6 @@ import { ReliabilityTabs, PipeTruth } from '../_components/shared';
 
 export const metadata: Metadata = { title: 'Reliability · How errors are counted' };
 
-export const dynamic = 'force-dynamic';
-
 const SEVERITY_TONE: Record<string, string> = { critical: 'bad', high: 'bad', medium: 'watch', low: 'muted' };
 
 /**

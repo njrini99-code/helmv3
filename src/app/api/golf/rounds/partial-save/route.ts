@@ -23,9 +23,6 @@ import { savePartialRound, type PartialRoundData } from '@/app/golf/actions/roun
 import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 
-// Reads auth cookies via savePartialRound → createClient(); always dynamic.
-export const dynamic = 'force-dynamic';
-
 export async function POST(request: NextRequest) {
   let body: { data?: PartialRoundData; roundId?: string | null };
   try {

@@ -8,8 +8,6 @@ import { AdminMotionProvider } from './_motion-provider';
 import { AdminShell } from './_components/AdminShell';
 import { ThemeApplier } from '@/components/theme/ThemeApplier';
 
-export const dynamic = 'force-dynamic';
-
 // Every admin tab names its page (GAP-R-17), so an operator with several open can tell them apart.
 export const metadata: Metadata = { title: { template: '%s · Admin', default: 'Admin' } };
 

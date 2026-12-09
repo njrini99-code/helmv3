@@ -66,7 +66,7 @@
  * Schedule: `0 4 * * *` (see vercel.json).
  * Auth:     Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, connection } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logServerError } from '@/lib/server-error-logger';
 import { calcConfidence, CONFIDENCE_METHOD_VERSION, type InsightEvidence, type InsightLifecycleState } from '@/lib/coachhelm/v2/insights/types';
@@ -84,7 +84,6 @@ import { runCheckpointLifecycle } from '@/lib/coachhelm/v3/lifecycle/job';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
-export const dynamic = 'force-dynamic';
 
 const PAGE_SIZE = 2000;
 const MAX_ROWS_PER_RUN = 10000;
@@ -165,6 +164,7 @@ function formatCursor(cursor: LifecycleCursor): string {
 }
 
 export async function GET(req: NextRequest) {
+  await connection();
   const unauthorized = requireCronAuth(req);
   if (unauthorized) return unauthorized;
 

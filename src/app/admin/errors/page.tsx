@@ -58,7 +58,6 @@ import { fetchCurrentReleaseWatch, emptyReleaseWatch } from '@/lib/admin/inciden
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Incidents' };
-export const dynamic = 'force-dynamic';
 
 /**
  * /admin/errors — the Incidents page.

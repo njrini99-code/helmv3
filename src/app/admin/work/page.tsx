@@ -16,8 +16,6 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Work log' };
 
-export const dynamic = 'force-dynamic';
-
 // WorkLogBody opens with the area/state filter chips and then the timeline —
 // no KPI strip, so no stat cards here (PanelPageSkeleton would reserve a row
 // that never arrives).

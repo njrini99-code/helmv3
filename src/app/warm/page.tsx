@@ -13,7 +13,6 @@ import type { Metadata } from 'next';
  * It must stay a dynamic page (route handlers go to a different function) and outside the proxy's matcher
  * (src/proxy.ts APP_SHELL_FILES), so a ping never refreshes a session or runs the marketing redirect.
  */
-export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Helm', robots: { index: false, follow: false } };
 
