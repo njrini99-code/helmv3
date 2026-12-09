@@ -34,7 +34,7 @@ fi
 TMP="$(mktemp -t helmv3-types.XXXXXX)"
 trap 'rm -f "$TMP"' EXIT
 
-if ! "$SUPABASE_CLI" gen types typescript --project-id "$PROJECT_REF" > "$TMP" 2>/dev/null; then
+if ! "$SUPABASE_CLI" gen types typescript --remote="$PROJECT_REF" > "$TMP" 2>/dev/null; then
   echo "::error::supabase gen types failed for project $PROJECT_REF"
   exit 1
 fi

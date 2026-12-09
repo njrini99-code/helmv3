@@ -1,7 +1,7 @@
 // See vitest.config.ts for why a file under scripts/__tests__/ must be named explicitly to run.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { advisorKeys, lintKeys, newFindings, isLocalUrl } from '../db/local-db-checks.mjs';
+import { advisorKeys, lintKeys, newFindings, isLocalUrl, parseJsonTail } from '../db/local-db-checks.mjs';
 
 test('advisorKeys uses cache_key, falling back to name + detail', () => {
   assert.deepEqual(
@@ -17,6 +17,18 @@ test('lintKeys flattens function issues', () => {
   };
   assert.deepEqual(lintKeys(report), ['lint:public.f:error:boom']);
   assert.deepEqual(lintKeys({}), []);
+});
+
+test('lintKeys reads the bare array CLI v3 prints', () => {
+  const report = [{ function: 'public.f', issues: [{ level: 'error', message: 'boom' }] }];
+  assert.deepEqual(lintKeys(report), ['lint:public.f:error:boom']);
+});
+
+test('parseJsonTail takes the document after progress lines, array or object', () => {
+  const arr = 'Linting schema: public\n[\n  {"function": "public.f", "issues": [{"level": "error"}]}\n]\n';
+  assert.deepEqual(parseJsonTail(arr), [{ function: 'public.f', issues: [{ level: 'error' }] }]);
+  assert.deepEqual(parseJsonTail('Connecting...\n{"results": []}'), { results: [] });
+  assert.throws(() => parseJsonTail('no json here'), /no JSON/);
 });
 
 test('newFindings returns only keys missing from the baseline, de-duplicated', () => {

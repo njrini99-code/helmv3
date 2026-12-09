@@ -99,7 +99,7 @@ enabled = false
 [studio]
 enabled = false
 
-[inbucket]
+[local_smtp]
 enabled = false
 
 [storage]
@@ -109,14 +109,21 @@ enabled = true
 enabled = true
 site_url = "http://127.0.0.1:3000"
 
+# A migration asserts realtime.send()/realtime.messages exist (broadcast
+# from database), so the scratch stack needs the realtime schema.
 [realtime]
-enabled = false
+enabled = true
 
 [edge_runtime]
 enabled = false
 
 [analytics]
 enabled = false
+
+# CLI v3 diffs with pg-delta by default, which ignores schema_paths; this
+# check is built on them, so keep migra (same setting as the real config).
+[experimental]
+pgdelta.enabled = false
 '''
 with open(dst, "w") as f:
     f.write(config)

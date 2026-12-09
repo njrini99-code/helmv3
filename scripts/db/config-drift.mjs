@@ -51,7 +51,7 @@ export function unexpectedDrift(paths, accepted) {
 function main() {
   const res = spawnSync(
     CLI,
-    ['config', 'diff', '--project-ref', PROJECT, '--output-format', 'json'],
+    ['config', 'diff', `--remote=${PROJECT}`, '--output-format', 'json'],
     { encoding: 'utf8', cwd: ROOT },
   );
   const out = `${res.stdout ?? ''}`;
@@ -72,7 +72,7 @@ function main() {
   for (const p of unexpected) console.error(`  ${p}`);
   console.error(
     'If the dashboard change is intended, record it with\n' +
-      '  supabase config pull --project-ref <ref> --remote-label production\n' +
+      '  supabase config pull --remote=<ref> --remote-label production\n' +
       'and commit the [remotes.production] diff.',
   );
   return 1;

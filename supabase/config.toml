@@ -332,7 +332,7 @@ web3 = 30
 
 [auth.email]
 # Allow/disallow new user signups via email to your project.
-enable_signup = true
+enabled = true
 # If enabled, a user will be required to confirm any email change on both the old, and new email
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
@@ -393,7 +393,7 @@ content_path = "./supabase/templates/email_change.html"
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.
-enable_signup = false
+enabled = false
 # If enabled, users need to confirm their phone number before signing in.
 enable_confirmations = false
 # Template for sending OTP to users
@@ -530,8 +530,9 @@ backend = "postgres"
 
 # Experimental features may be deprecated any time
 [experimental]
-# Configures Postgres storage engine to use OrioleDB (S3)
-orioledb_version = ""
+# v3 defaults `db diff` to pg-delta, which ignores [db.migrations] schema_paths.
+# scripts/db/check-declarative-schema-drift.sh relies on them, so stay on migra.
+pgdelta.enabled = false
 # Configures S3 bucket URL, eg. <bucket_name>.s3-<region>.amazonaws.com
 s3_host = "env(S3_HOST)"
 # Configures S3 bucket region, eg. us-east-1
@@ -550,6 +551,11 @@ site_url = "https://helmv3-nick-rinis-projects.vercel.app/"
 
 [remotes.production.auth.email]
 otp_length = 8
+
+# Production confirms SMS sign-ups (phone sign-up itself is off). CLI v2 never
+# compared this key; v3 does, and `config push` now applies it as written.
+[remotes.production.auth.sms]
+enable_confirmations = true
 
 [remotes.production.auth.rate_limit]
 email_sent = 25

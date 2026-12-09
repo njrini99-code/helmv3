@@ -45,7 +45,7 @@ npm run db:seed:refresh -- --dry-run          # print instead of writing
 
 Requires the repo-local CLI to be logged in and linked to production with
 read access (`supabase login` / `supabase link`) — it reads through
-`supabase db query --linked` (SELECT + LIMIT only, via the Management API
+`supabase db query --read-only --remote` (SELECT + LIMIT only, via the Management API
 with the CLI's own token), never the MCP `execute_sql` tool. It redacts
 every email, phone, and name-shaped column in
 `scripts/db/seed-from-prod.mjs`'s `ALLOWLIST` before writing anything to

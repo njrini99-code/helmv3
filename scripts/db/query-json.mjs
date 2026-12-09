@@ -24,9 +24,9 @@
  * exactly the bug above.
  */
 
-/** argv for a JSON `db query` against the linked project. */
+/** argv for a read-only JSON `db query` against the linked project (v3: `--remote`; `--read-only` needs no confirmation). */
 export function linkedQueryArgs(sql) {
-  return ['db', 'query', '--linked', '--agent', 'no', '--output-format', 'json', sql];
+  return ['db', 'query', '--read-only', '--agent', 'no', '--output-format', 'json', sql, '--remote'];
 }
 
 /** Rows from the CLI's JSON output; throws on any shape it does not recognise. */

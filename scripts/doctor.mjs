@@ -71,7 +71,7 @@ try {
   ok('daemon running');
 } catch {
   bad(
-    "daemon not running — 'supabase start/status/test db --local' will all fail with a docker.sock error that reads like a CLI problem but is not",
+    "daemon not running — 'supabase start/status/test db' will all fail with a docker.sock error that reads like a CLI problem but is not",
     'open -a OrbStack   (or Docker Desktop) then wait until `docker info` succeeds',
   );
 }
