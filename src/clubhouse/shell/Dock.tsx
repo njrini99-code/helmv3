@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ChevronRight, Flag, X } from 'lucide-react';
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { ChRoundInProgress } from '../data/shell';
 import { formatToPar } from '../lib/format';
@@ -161,7 +161,9 @@ export function PhoneDock({ round, pathname }: { round: ChRoundInProgress | null
         </div>
       )}
       {round?.playerId && discardMounted && (
-        <DiscardRoundModal roundId={round.id} playerId={round.playerId} label={resumeRoundLabel(round)} open={discardOpen} onClose={() => setDiscardOpen(false)} />
+        <Suspense fallback={null}>
+          <DiscardRoundModal roundId={round.id} playerId={round.playerId} label={resumeRoundLabel(round)} open={discardOpen} onClose={() => setDiscardOpen(false)} />
+        </Suspense>
       )}
     </div>
   );

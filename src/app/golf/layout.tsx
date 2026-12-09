@@ -28,14 +28,20 @@ export const metadata: Metadata = {
 
 /**
  * The front door's Bridge signals (GateSignals): on its pages only, and only with the `clubhouse_signals` switch on. The
- * switch is read here, at build time for the front door's static pages, because it lives in code
- * (config/feature-flags.yml) and changes only with a deploy; reading it reads no request, so those pages stay static.
+ * switch lives in code (config/feature-flags.yml) and changes only with a deploy, so it is read once into the cache
+ * (`'use cache'`): reading it reads no request, so the front door's pages stay static, and its expiry check's clock
+ * read happens inside the cache instead of during prerender (Cache Components refuses a bare `new Date()` there).
  */
-export default function GolfLayout({ children }: { children: React.ReactNode }) {
+async function clubhouseSignalsEnabled(): Promise<boolean> {
+  'use cache';
+  return isFlagEnabled('clubhouse_signals', { skipTelemetry: true });
+}
+
+export default async function GolfLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       {children}
-      <GateSignals enabled={isFlagEnabled('clubhouse_signals', { skipTelemetry: true })} />
+      <GateSignals enabled={await clubhouseSignalsEnabled()} />
     </>
   );
 }

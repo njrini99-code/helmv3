@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { Suspense, useCallback, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { getEventEditorInputs, type ChEventEditorInputs } from '../../data/event-editor-inputs';
 import type { ChCalType } from '../calendar/model';
 import type { EditorSeed } from '../calendar/editor';
@@ -62,17 +62,19 @@ export function NewEventLink({ href, type, className, onTap, children, 'data-ctl
         {children}
       </Link>
       {open && (
-        <HomeEventEditor
-          seed={open.seed}
-          inputs={open.inputs}
-          onClose={() => setOpen(null)}
-          onSaved={() => {
-            setOpen(null);
-            // The next open reads the week again, so the new event is in its conflicts.
-            inputs.current = null;
-            router.refresh();
-          }}
-        />
+        <Suspense fallback={null}>
+          <HomeEventEditor
+            seed={open.seed}
+            inputs={open.inputs}
+            onClose={() => setOpen(null)}
+            onSaved={() => {
+              setOpen(null);
+              // The next open reads the week again, so the new event is in its conflicts.
+              inputs.current = null;
+              router.refresh();
+            }}
+          />
+        </Suspense>
       )}
     </>
   );

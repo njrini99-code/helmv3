@@ -1,3 +1,4 @@
+import { cacheLife } from 'next/cache';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -50,7 +51,14 @@ const faqs = [
   },
 ];
 
-export default function SupportPage() {
+/** The copyright year: read once into the cache so this page still prerenders (a bare clock read cannot). */
+async function copyrightYear(): Promise<number> {
+  'use cache';
+  cacheLife('days');
+  return new Date().getFullYear();
+}
+
+export default async function SupportPage() {
   return (
     <div className="min-h-dvh bg-cream-100">
       {/* Header */}
@@ -178,7 +186,7 @@ export default function SupportPage() {
             </a>
           </p>
           <p className="mt-2">
-            &copy; {new Date().getFullYear()} Helm Sports Labs. All rights
+            &copy; {await copyrightYear()} Helm Sports Labs. All rights
             reserved.
           </p>
         </div>

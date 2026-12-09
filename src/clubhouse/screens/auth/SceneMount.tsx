@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Component, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { Component, Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { preload } from 'react-dom';
 import { chReport } from '../../lib/track';
 import { useChPhone } from '../../lib/use-phone';
@@ -152,7 +152,9 @@ export function SceneMount({ camera = 'rest', play = false, hour: fixedHour }: {
           {Preloaded ? (
             <Preloaded hour={hour} crop={phone ? 'tall' : 'wide'} camera={camera} play={play} />
           ) : (
-            <GolfSceneLazy hour={hour} crop={phone ? 'tall' : 'wide'} camera={camera} play={play} />
+            <Suspense fallback={null}>
+              <GolfSceneLazy hour={hour} crop={phone ? 'tall' : 'wide'} camera={camera} play={play} />
+            </Suspense>
           )}
         </SceneBoundary>
       )}

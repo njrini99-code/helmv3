@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import Link from 'next/link';
 import { getDemoSessions } from '@/app/golf/actions/demo-tracking';
 import { IconUsers, IconChevronRight, IconActivity } from '@/components/icons';
@@ -33,6 +34,8 @@ function shortUA(ua: string | null): string {
 // ── page ───────────────────────────────────────────────────────────────────
 
 export default async function DemoSessionsPage() {
+  // Admin data for this request (its action mints a request id): never prerendered.
+  await connection();
   let result: Awaited<ReturnType<typeof getDemoSessions>> | null = null;
   let fetchError: string | null = null;
 

@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getBaseballDemoSessions } from '@/app/baseball/actions/demo-tracking';
@@ -34,6 +35,8 @@ function shortUA(ua: string | null): string {
 // ── page ───────────────────────────────────────────────────────────────────
 
 export default async function BaseballDemoSessionsPage() {
+  // Admin data for this request (its action mints a request id): never prerendered.
+  await connection();
   let result: Awaited<ReturnType<typeof getBaseballDemoSessions>> | null = null;
   let fetchError: string | null = null;
 
