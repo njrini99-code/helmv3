@@ -48,8 +48,13 @@ doesn't name its tier is not evidence.
 
 No password is typed, by an agent or a script. W and C load a storage state
 minted for the staging demo account. S and D use the session you signed in by
-hand. The Chrome DevTools MCP stays `--isolated`. Use `--autoConnect` (your own
-Chrome, after you click Allow) only when you ask for it in that session.
+hand. The Chrome DevTools MCP stays `--isolated`.
+
+Claude in Chrome (`claude-in-chrome` tools, on by default in Claude Code) drives Nick's own signed-in
+Chrome, tier C. Use it without asking for signed-in checks on localhost, staging and previews: it
+reaches screens a minted state can't, as Nick sees them. On the production site it looks and does not
+change anything (no form submits, saves, sends or deletes) unless Nick asks for that action in the
+session. Open your own tab; never act in Nick's existing tabs.
 
 ## Video
 

@@ -19,20 +19,23 @@ port and the runtime tools, and every Next call below is `nextjs_call` with that
    checks every route the same way. Both are Turbopack-only, which `npm run dev` is.
 2. **Any errors?** Open the page once in a browser, then `get_errors`: build, runtime and browser errors
    with source-mapped stacks. `get_logs` gives the dev log path (browser console plus server output).
-3. **Look at it, phone first (W).** `playwright-webkit`: `browser_navigate`, `browser_snapshot`,
+3. **Signed in as Nick (C):** Claude in Chrome uses his real Chrome session, so screens that need his
+   account or real data are reachable without a minted state (production: look only, per
+   `.claude/rules/browsers.md`).
+4. **Look at it, phone first (W).** `playwright-webkit`: `browser_navigate`, `browser_snapshot`,
    `browser_take_screenshot`. Then `browser_emulate_media` with `colorScheme: "dark"` and screenshot again.
    Desktop: `playwright` at 1440×932.
-4. **Find the code.** React Grab (`window.__REACT_GRAB__.getSource(el)`) names the component and
+5. **Find the code.** React Grab (`window.__REACT_GRAB__.getSource(el)`) names the component and
    file:line of anything on the page. `npm run dev:scan` adds React Scan outlines for re-renders.
-5. **Why is it styled that way (C)?** `chrome-devtools` → `take_snapshot`, then `get_css_styles` with
+6. **Why is it styled that way (C)?** `chrome-devtools` → `take_snapshot`, then `get_css_styles` with
    the element's uid: computed values, every matched rule, which `@layer`/`@media`/`@container` won,
    and the custom properties in play. Use it instead of guessing which token or rule is leaking.
-6. **Why is the state wrong (C)?** `set_logpoints` at a source file and line (source-mapped, so
+7. **Why is the state wrong (C)?** `set_logpoints` at a source file and line (source-mapped, so
    `src/clubhouse/...tsx:42` works) with an expression such as `{ rows, selected }`, do the tap, then
    read the values with `list_console_messages`. No `console.log` edits, no pausing. Use `wait_for`
    with `visible: true` to wait for what the user would actually see.
 
-7. **Lock it in once Nick approves (W).** Add a Playwright test with `expect(page).toMatchAriaSnapshot()`
+8. **Lock it in once Nick approves (W).** Add a Playwright test with `expect(page).toMatchAriaSnapshot()`
    for the screen's structure (roles, names, order; 1.65 skips text the browser does not render) and
    `toHaveScreenshot()` for pixels (WebP since 1.64). Structure snapshots survive restyles; pixel
    snapshots catch them. The repo has two pixel specs and no aria snapshots yet.
