@@ -18,8 +18,8 @@ what you can and return the open question with a recommended default.
   already have changes you didn't make, or your writes would overlap another
   session's, say so and stop, and recommend an isolated worktree
   (`scripts/new-worktree.sh <task>`).
-- If the slice changes feature behavior, map it
-  (`npm run knowledge:map -- --files …`) and read the doc it names.
+- If the slice changes feature behavior, read its hub (`docs/INDEX.md` → `docs/features/<feature>/README.md`)
+  and update the hub in the same change when the behavior changes.
 
 ## While working
 - Touch only your slice. Make the smallest coherent change; no drive-by

@@ -200,25 +200,25 @@ describe('the three corrected claims stay corrected', () => {
     expect(db).toMatch(/No hook or permission rule blocks destructive SQL/);
   });
 
-  it('AGENTS.md claims no Stop gate and no context gate', () => {
+  it('the agent-layer doc claims no Stop gate and no context gate', () => {
     // The Stop gate and the edit-time context gate were retired with their
     // hooks. The policy must say so rather than describe enforcement that
     // no longer exists.
-    const a = asserted('AGENTS.md');
+    const a = asserted('docs/agents/README.md');
     expect(a).not.toMatch(/Stop gate (reports|rejects|checks)/);
     expect(a).not.toMatch(/A governed edit is blocked until/);
-    expect(read('AGENTS.md')).toMatch(/No hook blocks you from finishing a/);
+    expect(read('docs/agents/README.md')).toMatch(/No hook blocks you from finishing a/);
   });
 
-  it('shipping.md does not claim an rm guard that does not exist', () => {
-    const s = asserted('.claude/rules/shipping.md');
+  it('the agent-layer doc does not claim an rm guard that does not exist', () => {
+    const s = asserted('docs/agents/README.md');
     expect(s).not.toMatch(/\*\*`rm -rf \.next` is blocked\.\*\*/);
     expect(s).not.toMatch(/the hook is\s+the only thing left/);
-    expect(read('.claude/rules/shipping.md')).toMatch(/Recursive `rm` is UNENFORCED/);
+    expect(read('docs/agents/README.md')).toMatch(/Recursive `rm` is UNENFORCED/);
   });
 
-  it('AGENTS.md states that no permission rule or hook blocks Bash, Git, Supabase or Vercel', () => {
-    const raw = read('AGENTS.md');
+  it('the agent-layer doc states that no permission rule or hook blocks Bash, Git, Supabase or Vercel', () => {
+    const raw = read('docs/agents/README.md');
     expect(raw).not.toMatch(/guard-(git|sql)/);
     expect(raw).toMatch(/No permission rule or hook denies, asks for, or blocks Bash, Git, Supabase, or\s+Vercel/);
   });
@@ -226,7 +226,7 @@ describe('the three corrected claims stay corrected', () => {
   it('the policy and rules point readers at the generated inventory', () => {
     for (const p of [
       '.claude/rules/database.md',
-      'AGENTS.md',
+      'docs/agents/README.md',
       '.claude/rules/shipping.md',
     ]) {
       expect(read(p), `${p} should cite the inventory`).toContain('CONTROL_PLANE_ENFORCEMENT.md');

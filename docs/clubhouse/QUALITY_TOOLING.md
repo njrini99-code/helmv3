@@ -5,7 +5,7 @@
 Clubhouse uses its own `--ch-*` tokens and shared components. Follow
 `src/clubhouse/AGENTS.md`, `DESIGN.md` and the page documentation. Fairway
 remains the authority for other Golf surfaces. The optional Claude agent
-`.claude/agents/clubhouse-polish-reviewer.md` reports concrete findings against
+`.claude/agents/clubhouse-design-reviewer.md` reports concrete findings against
 this system. It is not a required approval ceremony.
 
 The premium audit profile includes all 15 manifest page families and their

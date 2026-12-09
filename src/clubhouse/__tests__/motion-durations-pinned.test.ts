@@ -5,7 +5,7 @@ import { CH_EASE_IOS, CH_EASE_OUT, CH_PALETTE_MS, CH_POP_BACK_MS, CH_PUSH_MS, CH
 
 /**
  * The live Clubhouse duration set, decided 2026-10-18 (complete-and-elevate pass, owner delegation): the code is
- * the truth, and `.claude/rules/clubhouse.md` (D-64) and `docs/clubhouse/CHECKLIST_TEMPLATE.md` say the same.
+ * the truth, and `docs/clubhouse/DESIGN_RULES.md` (D-64) and `docs/clubhouse/CHECKLIST_TEMPLATE.md` say the same.
  * The 2026-10-12 note reported two competing duration sets; what had actually drifted was the rule text, which
  * still said skeletons wait 150ms while the code moved the wait into the page transition's 300ms hold (since
  * halved to 150ms and kept only for a crossfade: production audit 2026-11-15, S4.4). A change
@@ -84,7 +84,7 @@ describe('Clubhouse motion durations (D-64 as built)', () => {
 
   it('the Stats busy dim holds off 150ms (A11), named in the rules and the checklist', () => {
     expect(token('ch-dur-busy-delay')).toBe('150ms');
-    for (const doc of ['.claude/rules/clubhouse.md', 'docs/clubhouse/CHECKLIST_TEMPLATE.md']) {
+    for (const doc of ['docs/clubhouse/DESIGN_RULES.md', 'docs/clubhouse/CHECKLIST_TEMPLATE.md']) {
       expect(readFileSync(join(process.cwd(), doc), 'utf8'), doc).toMatch(/busy dim holds off 150 ms/);
     }
   });
@@ -114,7 +114,7 @@ describe('Clubhouse motion durations (D-64 as built)', () => {
   });
 
   it('the rules and the checklist name the same set', () => {
-    const rules = readFileSync(join(process.cwd(), '.claude/rules/clubhouse.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/clubhouse/DESIGN_RULES.md'), 'utf8');
     const checklist = readFileSync(join(process.cwd(), 'docs/clubhouse/CHECKLIST_TEMPLATE.md'), 'utf8');
     for (const doc of [rules, checklist]) {
       expect(doc).toMatch(/120\s*ms out/);
@@ -135,7 +135,7 @@ describe('Clubhouse motion durations (D-64 as built)', () => {
   // MO-7, 11, 12, 13, 15 and 16 (owner picks, 2026-12-03): the drill-ins and Home's motion. Change one only together with
   // the rules, the checklist and the code they name.
   it('the 2026-12-03 drill-in picks: the player page, the shared figure widened, Settings, Swap and the Players sort', () => {
-    const rules = readFileSync(join(process.cwd(), '.claude/rules/clubhouse.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/clubhouse/DESIGN_RULES.md'), 'utf8');
     const checklist = readFileSync(join(process.cwd(), 'docs/clubhouse/CHECKLIST_TEMPLATE.md'), 'utf8');
     for (const doc of [rules, checklist]) {
       expect(doc).toMatch(/pushed screen with `share`|pushed `PhoneScreen` with `share`/);
@@ -155,7 +155,7 @@ describe('Clubhouse motion durations (D-64 as built)', () => {
   // Motion audit 2026-12-03 (section 8, doctrine edits 1 to 8, and the section 11 decisions). Change one only together with
   // the rules, the checklist and lib/motion.ts.
   it('the 2026-12-03 doctrine: two curves, the pop, the palette, earned change, the exceptions, haptics and the label', () => {
-    const rules = readFileSync(join(process.cwd(), '.claude/rules/clubhouse.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/clubhouse/DESIGN_RULES.md'), 'utf8');
     const checklist = readFileSync(join(process.cwd(), 'docs/clubhouse/CHECKLIST_TEMPLATE.md'), 'utf8');
     for (const doc of [rules, checklist]) {
       expect(doc).toMatch(/[Tt]wo\s+curves/);
