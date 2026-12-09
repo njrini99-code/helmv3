@@ -3,6 +3,11 @@ import { MarketingShell } from '@/components/landing/MarketingShell';
 import { MarketingScrollProvider } from '@/lib/motion/gsap/MarketingScrollProvider';
 import { ProductsLanding } from '@/components/products/landing/ProductsLanding';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = {
   title: 'Products',
   description:

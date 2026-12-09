@@ -61,6 +61,11 @@ import type { PlayerSoreness } from '@/app/lifting/actions/soreness';
 import type { PlayerNutritionPlanCard } from '@/app/lifting/actions/nutrition';
 import { logServerException } from '@/lib/server-error-logger';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata = {
   title: 'Today · BaseballHelm',
 };

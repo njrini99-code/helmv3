@@ -9,6 +9,11 @@ import { isUuid } from '@/lib/utils/uuid';
 import { qualifierDisplayName } from '@/lib/golf/qualifier-display';
 import { chLogServer } from '@/clubhouse/lib/track-server';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 interface PageProps {
   params: Promise<{ id: string }>;
 }

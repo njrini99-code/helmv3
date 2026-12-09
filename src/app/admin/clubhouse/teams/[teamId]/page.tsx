@@ -21,6 +21,11 @@ import { ClubhouseFrame, GraphUnavailable, NoSignal, PackLink, Section } from '.
 import { GRAPH_SOURCE, readClubhouse } from '../../_components/load';
 import { Fact, LiveFailed } from '../../_components/live';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Team' };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

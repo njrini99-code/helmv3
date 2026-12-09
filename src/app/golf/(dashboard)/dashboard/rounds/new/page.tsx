@@ -4,6 +4,11 @@ import { PlayersOnlyRounds } from '@/clubhouse/shell/NotRebuilt';
 import { getGolfDashboardRole } from '@/lib/auth/get-golf-dashboard-role';
 import { ClubhouseNewRoundRoute } from '@/clubhouse/routes/round-new';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export default async function NewRoundPage() {
   const session = await getGolfSessionProfile();
   if (!session) redirect('/golf/login');

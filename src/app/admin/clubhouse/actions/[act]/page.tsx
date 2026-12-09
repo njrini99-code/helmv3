@@ -21,6 +21,11 @@ import { ClubhouseFrame, GraphUnavailable, NoSignal, PackLink, Section } from '.
 import { ControlChip, IdChip, PageChip, StatusTag } from '../../_components/chips';
 import { GRAPH_SOURCE, readClubhouse } from '../../_components/load';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Action' };
 
 function CodeLink({ location, code }: { location: string; code: string }) {

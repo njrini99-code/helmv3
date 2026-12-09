@@ -5,6 +5,11 @@ import { PlayersOnlyRounds } from '@/clubhouse/shell/NotRebuilt';
 import { getGolfDashboardRole } from '@/lib/auth/get-golf-dashboard-role';
 import { ClubhouseRoundRecoverRoute } from '@/clubhouse/routes/round-recover';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Recover round' };
 
 export default async function RecoverRoundPage() {

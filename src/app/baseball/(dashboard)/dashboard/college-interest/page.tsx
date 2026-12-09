@@ -6,6 +6,11 @@ import { createClient } from '@/lib/supabase/server';
 import CollegeInterestClient from './CollegeInterestClient';
 import { fairwayScope } from '@/lib/redesign/flag';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 // SECURITY: this page had NO server-side auth check at all — an
 // unauthenticated request rendered the full client shell (which then made its
 // own Supabase calls). Role-specific messaging (college-player lock /

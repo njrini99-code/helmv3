@@ -11,6 +11,11 @@ import { ReadFailed } from '../_ui/states';
 import { TabLinkRow } from '../_landing/parts';
 import { APP_WORD, featureBands, plural, productHeadline, productSummary, type FeatureLite, type HealthStatus } from '../_landing/model';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Product' };
 
 const HREF = '/admin/spaces/product';

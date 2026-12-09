@@ -18,6 +18,11 @@ import { BaseballUnauthorizedError } from '@/lib/baseball/with-baseball-action';
 import { redirectOnUnauthorized } from '@/lib/baseball/redirect-on-unauthorized';
 import { TeamSettingsClient } from '@/components/baseball/settings/TeamSettingsClient';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata = {
   title: 'Team Settings',
   description: 'Join code, invite policy, self-join, and coach-approval controls.',

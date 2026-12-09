@@ -1,5 +1,10 @@
 import { notFound } from 'next/navigation';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 const TONES = [
   { id: 'framed', name: 'Framed workspace', note: 'No plate. The title is part of the paper, closed by one rule; the green frame does the framing.' },
   { id: 'archival', name: 'Archival mat', note: 'A lighter mat with a fine brass inner line, set like a museum caption.' },

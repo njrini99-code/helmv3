@@ -23,6 +23,11 @@ import { Panel, SpaceHeader, SpaceRoot, SpaceState, toneClass } from '../_ui/ui'
 import { Incomplete, ReadFailed, listWords } from '../_ui/states';
 import { Ring, SignedIn, Spark, SportChip, StatePill, STATE_TONE, TestChip } from './_parts';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'People' };
 
 type SearchParams = Record<string, string | string[] | undefined>;

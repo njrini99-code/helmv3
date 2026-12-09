@@ -6,6 +6,11 @@ import { RecruitingPreferencesClient } from './recruiting-preferences-client';
 import type { CoachRecruitingPhilosophy, RecruitingMetricWeights, RecruitingMinimumStandards } from '@/lib/types';
 import { DEFAULT_RECRUITING_WEIGHTS } from '@/lib/types';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata = {
   title: 'Recruiting Preferences',
   description: 'Configure how you want to match with potential recruits',

@@ -1,5 +1,10 @@
 import type { Metadata } from 'next';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 /**
  * A page that renders nothing, on the server, on every request: `/api/cron/warm-pages` asks for it every two minutes
  * so the server function that holds every page (Clubhouse Home among them) always has a booted instance.

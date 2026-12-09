@@ -7,6 +7,11 @@ import { CONTEXT_KINDS, EDGE_CASES, ERROR_KINDS, HOURLY_KEY, NEVER_ERROR_OUTCOME
 import { Panel, SpaceHeader, SpaceRoot } from '../../_ui/ui';
 import { ReliabilityTabs, PipeTruth } from '../_components/shared';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Reliability · How errors are counted' };
 
 const SEVERITY_TONE: Record<string, string> = { critical: 'bad', high: 'bad', medium: 'watch', low: 'muted' };

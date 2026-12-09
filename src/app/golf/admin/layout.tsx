@@ -7,6 +7,11 @@ import { SessionActivityProvider } from '@/components/providers/SessionActivityP
 import { AvatarToneProvider } from '@/components/fairway/controls/avatar';
 import { AdminMotionProvider } from './_motion-provider';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 // Golf admin tabs read 'Demo sessions · Admin', not the GolfHelm suffix (GAP-R-17).
 export const metadata: Metadata = { title: { template: '%s · Admin', default: 'Admin' } };
 

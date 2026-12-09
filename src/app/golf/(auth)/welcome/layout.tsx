@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 import { WelcomeStage } from '@/clubhouse/screens/auth/WelcomeStage';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 /**
  * /golf/welcome's stage: the frame and the course. It is the segment's layout, so it sits above the segment's loading
  * boundary and its page and mounts once, from the prefetched loading state through the streamed greeting to the fold.

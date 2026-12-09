@@ -8,6 +8,11 @@ import { AdminMotionProvider } from './_motion-provider';
 import { AdminShell } from './_components/AdminShell';
 import { ThemeApplier } from '@/components/theme/ThemeApplier';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 // Every admin tab names its page (GAP-R-17), so an operator with several open can tell them apart.
 export const metadata: Metadata = { title: { template: '%s · Admin', default: 'Admin' } };
 

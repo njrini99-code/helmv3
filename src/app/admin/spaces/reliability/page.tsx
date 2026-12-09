@@ -60,6 +60,11 @@ import { LinkGroup, ReliabilityTabs, PipeTruth } from './_components/shared';
 import { IssueList, PageList, SilentScreens } from './_components/Issues';
 import { FeedKeys } from './_components/FeedKeys';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Reliability · Error feed' };
 
 const DAY_MS = 24 * 3_600_000;

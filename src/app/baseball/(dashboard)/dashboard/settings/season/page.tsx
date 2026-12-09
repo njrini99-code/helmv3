@@ -19,6 +19,11 @@ import { BaseballUnauthorizedError } from '@/lib/baseball/with-baseball-action';
 import { redirectOnUnauthorized } from '@/lib/baseball/redirect-on-unauthorized';
 import { SeasonSettingsClient } from '@/components/baseball/settings/SeasonSettingsClient';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata = {
   title: 'Season Settings',
   description: 'Season phases, the current season, and season-specific modules.',

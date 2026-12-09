@@ -25,6 +25,11 @@ import { LinkTabs, Panel, RoleBadge, SpaceHeader, SpaceRoot, SpaceState, toneCla
 import { Incomplete, SignalNotThere, ReadFailed, incompleteLine } from '../../_ui/states';
 import { ActiveRings, DayStrip, StatePill, TestChip, initials } from '../_parts';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Team' };
 
 type SearchParams = Record<string, string | string[] | undefined>;

@@ -26,6 +26,11 @@ import { BaseballUnauthorizedError } from '@/lib/baseball/with-baseball-action';
 import { redirectOnUnauthorized } from '@/lib/baseball/redirect-on-unauthorized';
 import { ImportSourcesClient } from '@/components/baseball/settings/ImportSourcesClient';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata = {
   title: 'Import Sources',
   description:

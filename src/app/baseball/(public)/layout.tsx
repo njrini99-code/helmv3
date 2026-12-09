@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import { PublicMotionScope } from './PublicMotionScope';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 // Server Component — public-facing baseball profile/team/program pages
 // (team/[id], player/[id], program/[id], packet). No override previously
 // existed here, so these routes silently inherited the root layout's

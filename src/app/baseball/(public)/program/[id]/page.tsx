@@ -20,6 +20,11 @@ import { ProgramRoster } from '@/components/baseball/program/ProgramRoster';
 import { resolveRecruitingViewerAccess } from '@/lib/baseball/recruiting-viewer-access';
 import { isRecruitingEnabled } from '@/lib/baseball/product-modules';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 interface PageProps {
   params: Promise<{ id: string }>;
 }

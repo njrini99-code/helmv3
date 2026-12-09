@@ -1,6 +1,11 @@
 import { Metadata } from 'next';
 import { redirectToClubhouse } from '@/clubhouse/routes/alias';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = {
   title: 'Classes',
   description: 'View and manage your academic class schedule. Import schedules, add classes, and help coaches plan practices around your commitments.',

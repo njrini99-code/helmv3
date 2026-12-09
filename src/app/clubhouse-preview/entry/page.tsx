@@ -4,6 +4,11 @@ import { PreviewBell } from '@/clubhouse/preview/PreviewBell';
 import { PREVIEW_PLAYER, PREVIEW_SHELL } from '@/clubhouse/preview/fixtures';
 import { PreviewEntry } from './PreviewEntry';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 /**
  * Dev-only preview of round entry's dialogs and banners (the states the legacy
  * flow draws around setup and tracking), over a stand-in shot screen, with no

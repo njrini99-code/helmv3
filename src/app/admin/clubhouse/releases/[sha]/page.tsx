@@ -24,6 +24,11 @@ import { ClubhouseFrame, GraphUnavailable, LinkChips, NoSignal, PackLink, Sectio
 import { GRAPH_SOURCE, readClubhouse } from '../../_components/load';
 import { LiveFailed } from '../../_components/live';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Release' };
 
 const MONTH_MS = 30 * 24 * 3_600_000;

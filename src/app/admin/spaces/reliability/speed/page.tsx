@@ -38,6 +38,11 @@ import { Meter, Panel, Pill, SpaceHeader, SpaceRoot, SpaceState, Stat, type Tone
 import { SignalNotThere, ReadFailed } from '../../_ui/states';
 import { LinkGroup, ReliabilityTabs, PipeTruth } from '../_components/shared';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Reliability · Speed' };
 
 type SearchParams = Record<string, string | string[] | undefined>;

@@ -14,6 +14,11 @@ import { parseView } from '@/lib/admin/views';
 import { ViewRail } from '../_components/ViewRail';
 import type { Metadata } from 'next';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Work log' };
 
 // WorkLogBody opens with the area/state filter chips and then the timeline —

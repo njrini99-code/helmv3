@@ -208,6 +208,11 @@ const nextConfig = {
     return config;
   },
 
+  // Cache Components: routes prerender a static shell and stream request-time data inside <Suspense>,
+  // which is what makes client navigations instant (Next 16.3+). Routes not yet adopted carry
+  // `export const instant = false` with a `TODO: Cache Components adoption` comment.
+  cacheComponents: true,
+
   // Experimental features
   experimental: {
     // Build workers and memory, bounded for a shared machine (see the webpack

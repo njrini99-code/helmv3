@@ -1,5 +1,10 @@
 import { SessionActivityProvider } from '@/components/providers/SessionActivityProvider';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 /**
  * /baseball/admin/* is idle-gated by the middleware (any sport path is), so it
  * must mount the activity tracker — WITHOUT it, nothing refreshes the

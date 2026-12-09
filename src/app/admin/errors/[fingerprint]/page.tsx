@@ -42,6 +42,11 @@ import { ClubhouseBridgePanel } from '../_components/ClubhouseBridgePanel';
 import { fetchAffectedPeopleForFingerprint } from '@/lib/admin/data/affected-people';
 import type { Metadata } from 'next';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Incident' };
 
 const SEVERITY_TONE: Record<TriageSeverity, FwStatusTone> = {

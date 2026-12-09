@@ -5,6 +5,11 @@ import { ClubhouseQualifiersRoute } from '@/clubhouse/routes/qualifiers';
 import { QualifierSelection } from '@/clubhouse/screens/qualifiers/QualifierSelection';
 import { getGolfSessionProfile } from '@/lib/auth/session';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = {
   title: 'Manage selections',
   description: 'Choose the coach’s picks and confirm the qualifier squad',

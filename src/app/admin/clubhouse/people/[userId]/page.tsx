@@ -26,6 +26,11 @@ import { GRAPH_SOURCE, readClubhouse } from '../../_components/load';
 import { Fact, LiveFailed } from '../../_components/live';
 import { LocalTime } from '../../../_components/LocalTime';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Person' };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

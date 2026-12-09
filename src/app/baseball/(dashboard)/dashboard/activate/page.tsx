@@ -25,6 +25,11 @@ import { fairwayScope } from '@/lib/redesign/flag';
 import { EditorsLetter } from '@/components/baseball/living-annual';
 import { ActivateRecruitingClient } from '@/components/baseball/player-access/ActivateRecruitingClient';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata = {
   title: 'Activate Recruiting',
   description: 'Make your profile visible to college coaches.',

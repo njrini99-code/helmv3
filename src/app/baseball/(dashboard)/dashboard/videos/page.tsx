@@ -32,6 +32,11 @@ import {
 import { VideoLibraryClient } from '@/components/baseball/video/VideoLibraryClient';
 import { SkeletonVideos } from '@/components/ui/skeleton';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 // Empty model defaults (used when a fetch fails gracefully)
 const EMPTY_LIBRARY: LibraryReadModel = { videos: [], totalCount: 0 };
 const EMPTY_PLAYERS: PlayerReadModel = { groups: [], totalPlayers: 0, totalVideos: 0 };

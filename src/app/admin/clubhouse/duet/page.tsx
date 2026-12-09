@@ -30,6 +30,11 @@ import { DownloadPack } from '../_components/DownloadPack';
 import { GRAPH_SOURCE, readClubhouse } from '../_components/load';
 import { Input } from '@/components/ui/input';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Duet desk' };
 
 /** Packs whose verdict is read per render; older ones on the queue say "can't decide yet" until newer ones go. */

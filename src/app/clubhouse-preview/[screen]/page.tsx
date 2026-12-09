@@ -169,6 +169,11 @@ import { ChPhoneHintProvider } from '@/clubhouse/lib/use-phone';
 import { clockHint, phoneHint } from '@/clubhouse/lib/phone-hint';
 import { ChClockProvider } from '@/clubhouse/lib/use-clock';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 /**
  * Dev-only Clubhouse preview: every screen and state rendered from the
  * handoff's sample data, with no auth and no database, for comparison with

@@ -28,6 +28,11 @@ import { ActionChip, CategoryTag, ControlChip, IdChip, PageChip, StatusTag } fro
 import { ForceState } from '../../_components/ForceState';
 import { GRAPH_SOURCE, readClubhouse } from '../../_components/load';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Code' };
 
 const NO_CH = 'This ID has no CH code, and the rules and counters key on CH codes, so it cannot be marked expected or watched.';

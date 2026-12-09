@@ -28,6 +28,11 @@ import { ClubhouseFrame, GraphUnavailable, LinkChips, NoSignal, Section } from '
 import { GRAPH_SOURCE, readClubhouse } from '../_components/load';
 import { LiveFailed } from '../_components/live';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Experience' };
 
 const VIEWS = ['vitals', 'frustration', 'waits', 'platforms'] as const;

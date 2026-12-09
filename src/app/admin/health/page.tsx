@@ -19,6 +19,11 @@ import { DetailsDisclosure, TabHeader } from '../_components/TabHeader';
 import { parseView, type AdminViewOf } from '@/lib/admin/views';
 import type { Metadata } from 'next';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Health' };
 
 // Neither panel below is a card, so neither gets a card-shaped fallback:

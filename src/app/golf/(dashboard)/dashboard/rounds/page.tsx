@@ -5,6 +5,11 @@ import { getGolfDashboardRole } from '@/lib/auth/get-golf-dashboard-role';
 import { ClubhouseRoundsRoute } from '@/clubhouse/routes/rounds';
 import { ClubhouseTeamRoundsRoute } from '@/clubhouse/routes/team-rounds';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = {
   title: 'Rounds',
   description: 'View and manage all golf rounds for your team. Track scores, stats, and player performance over time.',

@@ -27,6 +27,11 @@ import { ClubhouseFrame, GraphUnavailable, NoSignalCell, PackLink } from '../_co
 import { GateMark, PageChip } from '../_components/chips';
 import { GRAPH_SOURCE, readClubhouse } from '../_components/load';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Readiness' };
 
 const VIEW_LABEL: Record<ReadinessView, string> = { grid: 'Grid', findings: 'Findings', numbers: 'Number truth' };

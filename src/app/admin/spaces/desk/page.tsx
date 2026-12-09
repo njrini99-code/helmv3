@@ -10,6 +10,11 @@ import { Panel, Pill, SpaceHeader, SpaceRoot, SpaceState, Stat } from '../_ui/ui
 import { Chevron, FailedInline, TabLinkRow } from '../_landing/parts';
 import { deskHeadline, deskQueue, heldCount } from '../_landing/model';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Desk' };
 
 const HREF = '/admin/spaces/desk';

@@ -2,6 +2,11 @@ import type { Metadata } from 'next';
 import { GateSignals } from '@/clubhouse/shell/GateSignals';
 import { isFlagEnabled } from '@/lib/flags/is-enabled';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 /**
  * GolfHelm segment layout. It sets the document-title template. Fairway's avatar
  * tone moved to the admin layout (golf/admin/layout.tsx): Clubhouse, GolfHelm's

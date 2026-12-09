@@ -30,6 +30,11 @@ import { ClubhouseFrame, GraphUnavailable, LinkChips, NoSignal, Section } from '
 import { PageChip } from '../_components/chips';
 import { GRAPH_SOURCE, readClubhouse } from '../_components/load';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Drift' };
 
 /** Long lists (the §4.7 one runs to four figures) show this many rows; Copy and JSON carry them all. */

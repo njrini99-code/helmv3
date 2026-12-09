@@ -22,6 +22,11 @@ import { BaseballUnauthorizedError } from '@/lib/baseball/with-baseball-action';
 import { redirectOnUnauthorized } from '@/lib/baseball/redirect-on-unauthorized';
 import { ProgramSettingsClient } from '@/components/baseball/settings/ProgramSettingsClient';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata = {
   title: 'Program Settings',
   description: 'Configure program type, access policy, AI, imports, and integrations.',

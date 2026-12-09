@@ -14,6 +14,11 @@ import { SectionMasthead, PaperCard, EditorsLetter } from '@/components/baseball
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Metadata } from 'next';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Saved Comparisons' };
 
 const PAGE_SHELL = 'mx-auto w-full max-w-[1536px] px-4 py-8 sm:px-6';

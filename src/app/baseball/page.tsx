@@ -20,6 +20,11 @@ import {
 import { BaseballMarketingMotionScope } from '@/components/baseball/marketing/BaseballMarketingMotionScope';
 import { resolveBaseballLandingCopy } from '@/lib/baseball/marketing/landing-copy';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 // Resolved through the product-module registry — while recruiting is sunset,
 // the front door must not lead with it. See landing-copy.ts for the full
 // reasoning and for the original wording, which is preserved there rather than

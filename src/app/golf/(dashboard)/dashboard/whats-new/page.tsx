@@ -3,6 +3,11 @@ import { getGolfSessionProfile } from '@/lib/auth/session';
 import { NotRebuilt } from '@/clubhouse/shell/NotRebuilt';
 import { ClubhouseWhatsNewRoute } from '@/clubhouse/routes/whats-new';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 // ============================================================================
 // METADATA
 // ============================================================================

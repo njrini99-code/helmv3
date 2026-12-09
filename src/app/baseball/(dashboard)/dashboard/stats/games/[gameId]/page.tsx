@@ -12,6 +12,11 @@ import type { BaseballGame } from '@/lib/types';
 import { PaperCard } from '@/components/baseball/living-annual';
 import type { Metadata } from 'next';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Game' };
 
 interface PageProps {

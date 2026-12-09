@@ -22,6 +22,11 @@ import { PracticeEffectivenessClient } from '@/components/baseball/practice-effe
 import { EditorsLetter } from '@/components/baseball/living-annual';
 import { fairwayScope } from '@/lib/redesign/flag';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata = {
   title: 'Practice Effectiveness',
   description: 'Did what you practiced transfer to performance? Honest, source-backed measurement.',

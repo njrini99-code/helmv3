@@ -31,6 +31,11 @@ import { Fact, LiveFailed } from '../../_components/live';
 import { CopyReportButton } from '../../../_components/CopyReportButton';
 import { LocalTime } from '../../../_components/LocalTime';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Session' };
 
 /** Sentry Replay at a moment (org helm-xs). */
