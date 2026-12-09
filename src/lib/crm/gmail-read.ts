@@ -64,11 +64,34 @@ async function getReadToken(): Promise<string> {
     .setIssuedAt(nowSec)
     .setExpirationTime(nowSec + 3600)
     .sign(key);
-  const res = await fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }),
-  });
+  // Google's token endpoint returns a bare `500 {"error": "internal_failure"}`
+  // now and then (2026-12-07 13:20Z and 2026-12-08 20:20Z, Bridge 9a6ca58c /
+  // 5d9ca21a). Throwing on the first one failed the whole hourly run, so the
+  // exchange retries the same transient statuses gmailGet() does. A 4xx still
+  // throws at once: see below.
+  let res: Response | null = null;
+  let transportError: Error | null = null;
+  for (let attempt = 0; attempt <= GMAIL_RETRY_DELAYS_MS.length; attempt += 1) {
+    if (attempt > 0) {
+      const delay = GMAIL_RETRY_DELAYS_MS[attempt - 1] ?? 0;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+    try {
+      res = await fetch(TOKEN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }),
+      });
+      transportError = null;
+    } catch (err) {
+      // Transport-level failure (DNS, socket reset). Same class as a 5xx.
+      res = null;
+      transportError = err instanceof Error ? err : new Error(String(err));
+      continue;
+    }
+    if (res.ok || !isRetryableGmailStatus(res.status)) break;
+  }
+  if (!res) throw transportError ?? new Error('Gmail read token exchange failed: no response');
   if (!res.ok) {
     const detail = (await res.text().catch(() => '')).slice(0, 300);
     // A 4xx here almost always means the gmail.readonly scope has not been
