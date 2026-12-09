@@ -23,6 +23,7 @@ Repo-local commands, agents, and skills — one line each, from each entry's own
 | `app-store-screenshots` | Skill | App Store and Google Play screenshot creation with exact platform specs. Covers iOS/Android dimensions, gallery ordering, device mockups, and preview videos. Use for: app store optimization, ASO, app… |
 | `apple-appstore-reviewer` | Skill | Review the iOS app for App Store rejection risks and listing optimizations. Use before an App Store submission or after a rejection. |
 | `capacitor-best-practices` | Skill | Best practices for Capacitor app development including project structure, plugin usage, performance optimization, security, and deployment. Use this skill when reviewing Capacitor code, setting up… |
+| `clubhouse-component-discovery` | Skill | Search real component implementations before building or redesigning a Clubhouse interaction (segmented control, sheet, menu, composer, table, date picker, toast, chart mark). Finds 3 strong… |
 | `debugging-capacitor` | Skill |  |
 | `finish-task` | Skill | Use when an implementation should be carried through to verified completion rather than stopping after the edits look right. Encodes this repo's gate sequence and the specific ways green gates have… |
 | `golfhelm-creative-engine` | Skill | Generate premium Instagram creatives, social media ads, and marketing mockups for GolfHelm — an AI-powered golf coaching SaaS for college teams. Use this skill whenever the user mentions Instagram… |
