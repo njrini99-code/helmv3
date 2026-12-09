@@ -87,4 +87,4 @@ the tie-breaker.
 | Prompt | `src/lib/coachhelm/v3/chat/instructions.ts` |
 | Route | `src/app/api/coachhelm/v3/chat/stream/route.ts` |
 | Client hook | `src/hooks/coachhelm/useCoachHelmChat.ts` |
-| Feature doc | `memory/features/coachhelm-ai.md` |
+| Feature doc | `docs/features/coachhelm/README.md` |

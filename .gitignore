@@ -137,8 +137,7 @@ GolfHelm-Prospect-Deck.pptx
 # Context7 MCP config — contains secret api_key, keep the real one untracked
 context7.json
 
-# Local agent/codex tooling (machine-specific, not shared)
-.agents/
+# Local Codex tooling (machine-specific). .agents/skills is the shared skill store and is tracked.
 .codex/
 
 # Ultracode append-only logs (machine-specific; state JSON may stay tracked)

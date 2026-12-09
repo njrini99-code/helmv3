@@ -534,7 +534,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `design/refresh/practice-plan/README.md` | current | - | - | - | - |
 | `design/refresh/stats-home/README.md` | current | - | - | - | - |
 | `docs/README.md` | current | - | - | - | - |
-| `docs/agents/README.md` | current | - | - | yes | - |
+| `docs/agents/README.md` | current | - | - | yes | 1 |
 | `docs/clubhouse/README.md` | current | yes | - | yes | - |
 | `docs/clubhouse/catalog/README.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/README.md` | current | - | - | - | - |
@@ -636,6 +636,10 @@ them would bury everything above.
 | `.agents/skills/supabase-postgres-best-practices/references/security-privileges.md` | current | - | - | - | - |
 | `.agents/skills/supabase-postgres-best-practices/references/security-rls-basics.md` | current | - | - | - | - |
 | `.agents/skills/supabase-postgres-best-practices/references/security-rls-performance.md` | current | - | - | - | - |
+| `.agents/skills/supabase/CHANGELOG.md` | current | - | - | - | - |
+| `.agents/skills/supabase/SKILL.md` | current | - | - | - | - |
+| `.agents/skills/supabase/assets/feedback-issue-template.md` | current | - | - | - | - |
+| `.agents/skills/supabase/references/skill-feedback.md` | current | - | - | - | 1 |
 | `.agents/skills/ux-check/SKILL.md` | current | - | - | - | - |
 | `.design-sync/NOTES.md` | current | - | - | - | 1 |
 | `.design-sync/conventions.md` | current | - | - | - | - |
@@ -644,6 +648,7 @@ them would bury everything above.
 | `.github/branch-protection.md` | current | - | - | - | 1 |
 | `.oss-scanner/threat_model.md` | current | - | - | - | - |
 | `DESIGN.md` | current | - | - | yes | - |
+| `REVIEW.md` | current | - | - | - | - |
 | `android/playstore/SUBMISSION.md` | current | - | - | - | 1 |
 | `design/handoff/README-v1.md` | current | - | - | - | - |
 | `design/handoff/RETIRED.md` | current | - | - | - | - |
