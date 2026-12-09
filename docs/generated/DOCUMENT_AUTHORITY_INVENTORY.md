@@ -197,6 +197,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `.claude/skills/supabase/SKILL.md` | current | - | - | - | - |
 | `.claude/skills/supabase/assets/feedback-issue-template.md` | current | - | - | - | - |
 | `.claude/skills/supabase/references/skill-feedback.md` | current | - | - | - | - |
+| `.claude/skills/ux-check/SKILL.md` | current | - | - | - | - |
 
 ### `CURRENT_FEATURE`
 
