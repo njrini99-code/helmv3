@@ -38,6 +38,8 @@ import { ThemeScript } from '@/components/theme/ThemeScript';
 import { SkyScript } from '@/clubhouse/screens/auth/SkyScript';
 import { TypeScaleScript } from '@/clubhouse/shell/TypeScaleScript';
 import { MarketingAnimGate } from '@/components/landing/MarketingAnimGate';
+import { ReactGrabScript } from '@/components/dev/ReactGrabScript';
+import { ReactScanScript } from '@/components/dev/ReactScanScript';
 
 export const metadata: Metadata = {
   title: {
@@ -131,6 +133,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* The iPhone's Text Size before first paint, so a Clubhouse page never resizes its words at hydration. */}
         <TypeScaleScript />
         <MarketingAnimGate />
+        {/* Development only (renders nothing in production): ⌘C on any element copies its component and file:line. */}
+        <ReactGrabScript />
+        <ReactScanScript />
         {/* StaleDeploymentRecoveryScript compares this against /api/health's
             `release` field to detect a new deploy while a tab stays open.
             Uses the same release identifier Sentry does (git SHA), not the
