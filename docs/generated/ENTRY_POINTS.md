@@ -15,6 +15,9 @@ Repo-local commands, agents, and skills — one line each, from each entry's own
 | `helm-reader` | Agent | Read-only Helm investigator whose answers are cited (file:line) and labelled verified vs inferred, checked against Helm's generated truth (database.ts, AUTOGEN blocks, memory/registry.yml, live… |
 | `helm-ui-worker` | Agent | Premium frontend implementer for Helm UI work (Clubhouse for GolfHelm coach and player screens; Fairway for admin, BaseballHelm and the CRM). Takes one screen/tab brief with screenshots and owner… |
 | `helm-worker` | Agent | Delegated implementer for a bounded Helm slice — a clearly scoped change on named files or in a worktree, often run in parallel with other work. Implements, runs the checks that fit the change, and… |
+| `playwright-test-generator` | Agent | Use this agent when you need to create automated browser tests using Playwright Examples: <example>Context: User wants to generate a test for the test plan item. <test-suite><!-- Verbatim name of the… |
+| `playwright-test-healer` | Agent | Use this agent when you need to debug and fix failing Playwright tests |
+| `playwright-test-planner` | Agent | Use this agent when you need to create comprehensive test plan for a web application or website |
 | `security-reviewer` | Agent | Security review of Helm changes touching auth, roles, RLS, service-role use, PII (including minors' data), server-to-client data exposure, API routes, webhooks, storage, or secrets. Use when a diff… |
 | `ui-polish-reviewer` | Agent | UI/UX review of Helm Fairway screens only (not src/clubhouse/**; use clubhouse-polish-reviewer there) against the Fairway design system — hierarchy, density, loading/empty/error states, motion,… |
 | `verifier` | Agent | Independent check that a completion claim is true — reads the diff and runs the fitting gates itself instead of trusting the implementer's summary. Use before reporting a risky, broad, schema, auth,… |

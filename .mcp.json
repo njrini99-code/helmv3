@@ -111,6 +111,17 @@
       "args": [
         "--mcp"
       ]
+    },
+    "playwright-test": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "--no-install",
+        "playwright",
+        "run-test-mcp-server",
+        "--config",
+        "playwright.agents.config.ts"
+      ]
     }
   }
 }

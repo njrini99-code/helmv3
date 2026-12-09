@@ -39,6 +39,10 @@ port and the runtime tools, and every Next call below is `nextjs_call` with that
    for the screen's structure (roles, names, order; 1.65 skips text the browser does not render) and
    `toHaveScreenshot()` for pixels (WebP since 1.64). Structure snapshots survive restyles; pixel
    snapshots catch them. The repo has two pixel specs and no aria snapshots yet.
+9. **Tests for a whole flow:** the Playwright Test Agents. `playwright-test-planner` explores a flow
+   and saves a plan to `specs/`, `playwright-test-generator` turns the plan into tests in `e2e/agents/`,
+   `playwright-test-healer` fixes a failing one (locators only; a changed assertion goes to Nick).
+   Setup and sign-in: the header of `playwright.agents.config.ts`.
 
 ## 2. Review with Nick in DevTools (comments)
 
