@@ -44,6 +44,7 @@
     "db:types": "bash scripts/db/gen-db-types.sh",
     "db:types:check": "bash scripts/db/check-types-drift.sh",
     "dev": "node scripts/dev.mjs",
+    "dev:scan": "node scripts/fetch-react-scan.mjs && HELM_REACT_SCAN=1 node scripts/dev.mjs",
     "dev:stop-idle": "node scripts/dev-stop-idle.mjs",
     "ios:dev": "bash scripts/ios-dev.sh",
     "gates:review": "node scripts/review-gate-local.mjs",

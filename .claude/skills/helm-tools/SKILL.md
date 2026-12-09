@@ -29,6 +29,8 @@ To point at UI precisely: on any page of a local dev server, React Grab is on (d
 element and press ⌘C to copy it with its component stack and `file:line` (e.g. `SignInForm.tsx:381`); Nick can
 paste that to you instead of describing the element. In a browser tool, `await window.__REACT_GRAB__.getSource(el)`
 returns the same `{ filePath, lineNumber, componentName }`. `HELM_REACT_GRAB=0` turns it off.
+`npm run dev:scan` adds React Scan (off by default): it outlines each component as it re-renders,
+so a needless re-render is visible; its toolbar pauses scanning. Use it with React Grab to name the file.
 
 ## 1. Databases: which project each tool reaches
 
