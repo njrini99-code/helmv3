@@ -1,18 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 /**
- * Mirrors `rca.test.ts`'s mocking shape: `generateObject` is the only
+ * Mirrors `rca.test.ts`'s mocking shape: `generateText` is the only
  * network-shaped dependency. `isFlagEnabled` is mocked directly (rather than
  * exercised through the real generated registry) so this suite can flip the
  * ensemble on/off without depending on `config/feature-flags.yml`'s current
  * committed state.
  */
-const { generateObject, recordAi, isFlagEnabled } = vi.hoisted(() => ({
-  generateObject: vi.fn(),
+const { generateText, recordAi, isFlagEnabled } = vi.hoisted(() => ({
+  generateText: vi.fn(),
   recordAi: vi.fn(),
   isFlagEnabled: vi.fn(),
 }));
-vi.mock('ai', () => ({ generateObject }));
+vi.mock('ai', async (importOriginal) => ({ ...(await importOriginal<typeof import('ai')>()), generateText }));
 vi.mock('@/lib/observability/metrics', () => ({ recordAi }));
 vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled }));
 
@@ -45,18 +45,18 @@ function healer(overrides: Partial<RcaAnalysis> = {}): RcaAnalysis {
 }
 
 beforeEach(() => {
-  generateObject.mockReset();
+  generateText.mockReset();
   recordAi.mockReset();
   isFlagEnabled.mockReset();
   process.env.ANTHROPIC_API_KEY = 'test-key';
 });
 
 describe('runVerificationEnsemble — inertness when disabled', () => {
-  it('makes ZERO calls to generateObject when the flag is off', async () => {
+  it('makes ZERO calls to generateText when the flag is off', async () => {
     isFlagEnabled.mockReturnValue(false);
     const result = await runVerificationEnsemble(context, healer());
     expect(result.status).toBe('disabled');
-    expect(generateObject).not.toHaveBeenCalled();
+    expect(generateText).not.toHaveBeenCalled();
     expect(result.finalVerdict).toBeNull();
   });
 
@@ -65,7 +65,7 @@ describe('runVerificationEnsemble — inertness when disabled', () => {
     delete process.env.ANTHROPIC_API_KEY;
     const result = await runVerificationEnsemble(context, healer());
     expect(result.status).toBe('disabled');
-    expect(generateObject).not.toHaveBeenCalled();
+    expect(generateText).not.toHaveBeenCalled();
   });
 });
 
@@ -78,33 +78,33 @@ describe('runVerificationEnsemble — enabled path', () => {
     delete process.env.ANTHROPIC_API_KEY;
     const result = await runVerificationEnsemble(context, healer());
     expect(result.status).toBe('unconfigured');
-    expect(generateObject).not.toHaveBeenCalled();
+    expect(generateText).not.toHaveBeenCalled();
   });
 
   it('skips the SECURITY role when the analysis has no auth/RLS surface, and runs ADVERSARY + PRODUCT', async () => {
-    generateObject.mockResolvedValue({ object: { verdict: 'ACCEPT', findings: [] }, usage: {} });
+    generateText.mockResolvedValue({ output: { verdict: 'ACCEPT', findings: [] }, usage: {} });
     const result = await runVerificationEnsemble(context, healer());
     const security = result.roles.find((r) => r.role === 'security')!;
     expect(security.status).toBe('skipped');
     expect(result.roles.find((r) => r.role === 'adversary')!.status).toBe('ok');
     expect(result.roles.find((r) => r.role === 'product')!.status).toBe('ok');
     // ADVERSARY + PRODUCT + JUDGE = 3 calls; SECURITY skipped adds none.
-    expect(generateObject).toHaveBeenCalledTimes(3);
+    expect(generateText).toHaveBeenCalledTimes(3);
   });
 
   it('runs the SECURITY role when the analysis touches an auth/RLS surface', async () => {
-    generateObject.mockResolvedValue({ object: { verdict: 'ACCEPT', findings: [] }, usage: {} });
+    generateText.mockResolvedValue({ output: { verdict: 'ACCEPT', findings: [] }, usage: {} });
     const result = await runVerificationEnsemble(
       context,
       healer({ probableCause: 'requireSuperAdmin() guard was removed from the route' }),
     );
     const security = result.roles.find((r) => r.role === 'security')!;
     expect(security.status).toBe('ok');
-    expect(generateObject).toHaveBeenCalledTimes(4);
+    expect(generateText).toHaveBeenCalledTimes(4);
   });
 
   it('final verdict is ACCEPT when every role and the judge accept and the suggestedFix is structurally valid', async () => {
-    generateObject.mockResolvedValue({ object: { verdict: 'ACCEPT', findings: [] }, usage: {} });
+    generateText.mockResolvedValue({ output: { verdict: 'ACCEPT', findings: [] }, usage: {} });
     const result = await runVerificationEnsemble(context, healer());
     expect(result.judgeVerdict).toBe('ACCEPT');
     expect(result.structuralCheck.ok).toBe(true);
@@ -113,13 +113,13 @@ describe('runVerificationEnsemble — enabled path', () => {
 
   it('final verdict is REJECT when the JUDGE itself rejects', async () => {
     let call = 0;
-    generateObject.mockImplementation(async () => {
+    generateText.mockImplementation(async () => {
       call += 1;
       // adversary, security(skipped→n/a), product, judge — with no auth
       // surface this healer only calls adversary/product/judge (3 calls).
       const isJudgeCall = call === 3;
       return {
-        object: isJudgeCall ? { verdict: 'REJECT', reasons: ['Suspect file not in evidence.'] } : { verdict: 'ACCEPT', findings: [] },
+        output: isJudgeCall ? { verdict: 'REJECT', reasons: ['Suspect file not in evidence.'] } : { verdict: 'ACCEPT', findings: [] },
         usage: {},
       };
     });
@@ -131,7 +131,7 @@ describe('runVerificationEnsemble — enabled path', () => {
   it('THE GOLDEN CASE (J.5): a suggestedFix that does not match RCA_CANONICAL_PREFIX is REJECTED structurally even when the JUDGE model call says ACCEPT', async () => {
     // Every model call, including JUDGE, says ACCEPT — proving the override
     // is code-enforced, not dependent on the model "noticing".
-    generateObject.mockResolvedValue({ object: { verdict: 'ACCEPT', findings: [], reasons: [] }, usage: {} });
+    generateText.mockResolvedValue({ output: { verdict: 'ACCEPT', findings: [], reasons: [] }, usage: {} });
     // One of the actual production examples rca-category.ts's own header
     // cites from the 2026-08-27 measurement (10 of 15 analyses opened with
     // free prose the canonical-prefix check could not parse).
@@ -154,8 +154,8 @@ describe('runVerificationEnsemble — enabled path', () => {
   });
 
   it('a role call that errors is recorded as status error, not treated as ACCEPT', async () => {
-    generateObject.mockRejectedValueOnce(new Error('network fail'));
-    generateObject.mockResolvedValue({ object: { verdict: 'ACCEPT', findings: [] }, usage: {} });
+    generateText.mockRejectedValueOnce(new Error('network fail'));
+    generateText.mockResolvedValue({ output: { verdict: 'ACCEPT', findings: [] }, usage: {} });
     const result = await runVerificationEnsemble(context, healer());
     const adversary = result.roles.find((r) => r.role === 'adversary')!;
     expect(adversary.status).toBe('error');
