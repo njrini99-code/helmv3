@@ -293,7 +293,15 @@ async function resolveTeamZone(admin: ReturnType<typeof createAdminClient>, team
     if (termZone) return termZone;
     const { data: settings, error: settingsError } = await admin.from('golf_team_settings').select('timezone').eq('team_id', teamId).maybeSingle();
     return settingsError ? null : ((settings as { timezone?: string | null } | null)?.timezone ?? null);
-  } catch {
+  } catch (error) {
+    // The caller's own zone is kept, but the lost read leaves a trace: a team whose events land in the wrong zone starts here.
+    void logServerError(`resolveTeamZone: ${error instanceof Error ? error.message : String(error)}`, {
+      action: 'resolveTeamZone',
+      feature: 'academics_classes',
+      sport: 'golf',
+      source: 'server_action',
+      teamId,
+    });
     return null;
   }
 }
