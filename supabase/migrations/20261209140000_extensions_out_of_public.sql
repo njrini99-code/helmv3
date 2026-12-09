@@ -21,17 +21,24 @@
 --   with the bare ::citext cast, from supabase/schemas/functions/public.sql
 --   at the commit before this one)
 --
--- VERIFY: SELECT 1 FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace WHERE e.extname = 'citext' AND n.nspname = 'extensions';
--- VERIFY: SELECT 1 FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace WHERE e.extname = 'pg_trgm' AND n.nspname = 'extensions';
--- VERIFY: SELECT 1 FROM pg_proc p WHERE p.proname = 'write_suppression_on_unsubscribe' AND pg_get_functiondef(p.oid) LIKE '%extensions.citext%';
+-- VERIFY: SELECT 1 FROM pg_extension e
+-- VERIFY:   JOIN pg_namespace n ON n.oid = e.extnamespace
+-- VERIFY:   WHERE e.extname = 'citext' AND n.nspname = 'extensions';
+-- VERIFY: SELECT 1 FROM pg_extension e
+-- VERIFY:   JOIN pg_namespace n ON n.oid = e.extnamespace
+-- VERIFY:   WHERE e.extname = 'pg_trgm' AND n.nspname = 'extensions';
+-- VERIFY: SELECT 1 FROM pg_proc p
+-- VERIFY:   WHERE p.proname = 'write_suppression_on_unsubscribe'
+-- VERIFY:   AND pg_get_functiondef(p.oid) LIKE '%extensions.citext%';
 
 ALTER EXTENSION citext SET SCHEMA extensions;
 ALTER EXTENSION pg_trgm SET SCHEMA extensions;
 
-CREATE OR REPLACE FUNCTION public.write_suppression_on_unsubscribe() RETURNS trigger
-    LANGUAGE plpgsql
-    SET search_path TO 'public', 'pg_temp'
-    AS $$
+CREATE OR REPLACE FUNCTION public.write_suppression_on_unsubscribe()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path TO 'public', 'pg_temp'
+AS $$
 BEGIN
   IF NEW.event_type = 'email.unsubscribed' AND NEW.recipient_email IS NOT NULL THEN
     INSERT INTO crm_email_suppressions (email, reason, source, metadata, suppressed_at)

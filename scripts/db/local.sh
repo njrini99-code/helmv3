@@ -102,7 +102,6 @@ fi
 END_TS=$(date +%s)
 ELAPSED=$((END_TS - START_TS))
 
-STATUS_OUT="$("$SUPABASE_CLI" status 2>/dev/null || true)"
 STUDIO_URL="$("$SUPABASE_CLI" status -o env 2>/dev/null | sed -n 's/^STUDIO_URL="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' || true)"
 
 echo ""
