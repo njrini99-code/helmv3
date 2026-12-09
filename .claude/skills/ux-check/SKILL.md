@@ -1,0 +1,84 @@
+---
+name: ux-check
+description: Four UI/UX workflows that use the newest parts of next-devtools, Chrome DevTools MCP 1.15 and Playwright together — while building a screen, reviewing it with Nick through DevTools comments, an accessibility pass and a speed pass. Use for "check the UI", "review this screen", "is it accessible", "why is it slow", or before opening a PR that changes what users see.
+---
+
+# UX check
+
+Four workflows. Pick the one that matches the ask; each ends with evidence that names its tier
+(`.claude/rules/browsers.md`: **W** WebKit lab, **S** real Safari, **D** real iPhone, **C** Chromium).
+`helm-tools` is the full tool reference; this file is the order to use them in.
+
+Start a dev server first (`npm run dev`). next-devtools finds it on its own: `nextjs_index` lists the
+port and the runtime tools, and every Next call below is `nextjs_call` with that port.
+
+## 1. While building a screen (minutes, no build)
+
+1. **Does it compile?** `nextjs_call` → `compile_route` with `{"path": "/golf/dashboard/stats"}` (or the
+   route you touched). About 3 s instead of a 12-minute `next build`. Before a PR, `get_compilation_issues`
+   checks every route the same way. Both are Turbopack-only, which `npm run dev` is.
+2. **Any errors?** Open the page once in a browser, then `get_errors`: build, runtime and browser errors
+   with source-mapped stacks. `get_logs` gives the dev log path (browser console plus server output).
+3. **Look at it, phone first (W).** `playwright-webkit`: `browser_navigate`, `browser_snapshot`,
+   `browser_take_screenshot`. Then `browser_emulate_media` with `colorScheme: "dark"` and screenshot again.
+   Desktop: `playwright` at 1440×932.
+4. **Find the code.** React Grab (`window.__REACT_GRAB__.getSource(el)`) names the component and
+   file:line of anything on the page. `npm run dev:scan` adds React Scan outlines for re-renders.
+5. **Why is it styled that way (C)?** `chrome-devtools` → `take_snapshot`, then `get_css_styles` with
+   the element's uid: computed values, every matched rule, which `@layer`/`@media`/`@container` won,
+   and the custom properties in play. Use it instead of guessing which token or rule is leaking.
+
+## 2. Review with Nick in DevTools (comments)
+
+Chrome DevTools MCP now carries DevTools comments: Nick clicks an element in DevTools, writes what is
+wrong, and the agent reads, fixes and replies in the same thread. Needs Chrome 159+; the server runs
+Canary for this (`--channel canary` in `.mcp.json`; stable is 158). Headed only.
+
+1. `new_page` to the screen, then `open_devtools`.
+2. `reveal_in_devtools` with the uid of what changed (`panelName: "elements"`), so Nick lands on it.
+3. Tell Nick it is open, then watch: `get_devtools_comments` waits for the next comment (call it again
+   to keep waiting; with sub-agents, run the watcher in the background as the package's
+   `inspect-in-devtools` skill describes).
+4. For each comment: read the element (`take_snapshot` with `verbose: true`, `get_css_styles`), fix the
+   code, let HMR reload, then `resolve_devtools_comment` with what changed.
+5. Show a sequence instead of describing it: `screencast_start`, do the interaction, `screencast_stop`.
+
+The package ships its own playbooks in `node_modules/chrome-devtools-mcp/skills/`
+(`inspect-in-devtools`, `a11y-debugging`, `debug-optimize-lcp`, `memory-leak-debugging`). Read the one
+that matches before improvising.
+
+## 3. Accessibility pass
+
+1. **Every screen and state (W + C):** `npm run clubhouse:a11y` (axe on all preview screens).
+2. **Tap targets, iOS zoom, sideways scroll at 390/430 (W):** `node scripts/clubhouse/native.mjs`.
+3. **One page, the reasons (C):** `chrome-devtools` → `lighthouse_audit` with `device: "mobile"`. It
+   returns accessibility, best-practices, SEO and "agentic browsing" scores, the failing audits and the
+   DOM nodes they flag (full report saved to `~/helm-audit-runs`). On `next dev` a navigation audit can
+   fail with NO_FCP while the route compiles: load the page first and use `mode: "snapshot"`, or audit
+   the production build from the perf harness (`npm run clubhouse:perf -- build` then `serve`, port 3200).
+4. **Settings people actually use (C):** one `emulate` call per state, since each call replaces the
+   last: `colorScheme: "dark"`, then `forcedColors: "active"` (Windows High Contrast), then a 200%
+   viewport. On W, `browser_emulate_media` covers `reducedMotion: "reduce"` and `contrast: "more"`
+   (iOS Increase Contrast).
+5. Follow `node_modules/chrome-devtools-mcp/skills/a11y-debugging/SKILL.md` for focus order and labels.
+
+## 4. Speed pass
+
+1. **Server side, no browser needed:** load the route, then `nextjs_call` → `get_request_insights`.
+   It shows each request's render timeline, server fetches and cache hits (dev only;
+   `experimental.requestInsights` is on in `next.config.mjs` for `next dev`). Slow server spans here
+   are the first suspect for slow content.
+2. **Client side (C):** `emulate` with `cpuThrottlingRate: 4` and `networkConditions: "Slow 4G"` in one
+   call, then `performance_start_trace` with `reload: true` and `performance_stop_trace`. Open the
+   insights it names (LCP breakdown, INP breakdown, CLS culprits, render-blocking, third parties) with
+   `performance_analyze_insight`. Label every number "Chromium".
+3. **Re-render waste:** `npm run dev:scan`, then do the tap that feels slow and see what lights up.
+4. **Before and after a change:** the perf harness (`npm run clubhouse:perf`, see its header) measures
+   both roles, phone and desktop, on a production build with the CPU slowed 4×.
+5. **Real users:** Sentry has INP and LCP from production (the `Helm P2` speed-budget monitors report
+   in the daily digest). "Smooth" or "60 fps" still needs D (`helm-safari-performance`).
+
+## Report
+
+One list, worst first: what is wrong, where (file:line from React Grab or the snapshot), the tier
+that showed it, and the screenshot or report path. Say which checks you did not run.

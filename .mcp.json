@@ -55,6 +55,8 @@
         "--no-install",
         "chrome-devtools-mcp",
         "--isolated",
+        "--channel",
+        "canary",
         "--no-usage-statistics",
         "--no-performance-crux",
         "--categoryNetworkMocks",
@@ -63,7 +65,11 @@
         "--memoryDebugging",
         "--redactNetworkHeaders",
         "--workspace",
-        "${HOME}/helm-audit-runs"
+        "${HOME}/helm-audit-runs",
+        "--screenshotFormat",
+        "webp",
+        "--screenshotMaxWidth",
+        "1440"
       ]
     },
     "supabase-staging-ro": {

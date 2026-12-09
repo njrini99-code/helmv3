@@ -210,6 +210,9 @@ const nextConfig = {
 
   // Experimental features
   experimental: {
+    // Dev only: records each App Router request's render timeline, server fetches and cache hits, which an agent
+    // reads through next-devtools (`nextjs_call` -> `get_request_insights`). See the ux-check skill.
+    requestInsights: process.env.NODE_ENV === 'development',
     // Build workers and memory, bounded for a shared machine (see the webpack
     // hook above and docs/operations/GATES.md).
     cpus: 3,
