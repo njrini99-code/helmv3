@@ -1,5 +1,39 @@
 # CI Runbook — Triaging Pending / Red PR Checks
 
+## Workflow index
+
+Every file in `.github/workflows/`, what starts it and what it is for. "On demand"
+means `gh workflow run <file> --ref <branch>`; only `codeql.yml` and `types-regen.yml`
+run on a schedule. Each file's header comment has the detail.
+
+| Workflow | Starts on | For |
+| --- | --- | --- |
+| `ci.yml` | push, PR, on demand | The main gate: quick tier on follow-up pushes, full suite on demand and at land (`CI aggregate`) |
+| `detect-changes.yml` | called by `ci.yml`, `codeql.yml` | The one changed-path detector (`.github/path-filters.yml`) |
+| `ci-retry-failed.yml` | a failed CI run | One automatic re-run of failed jobs on a PR |
+| `review-gate.yml` | push, PR | `Review Gate aggregate`, the static review checks |
+| `codeql.yml` | push, PR, schedule | CodeQL (required) |
+| `migration-lockdown.yml` | PR | `block-historical-edits`: applied migrations are never edited (required) |
+| `dependency-review.yml` | PR | Fails a PR that adds a dependency with a high or critical vulnerability, or malware |
+| `dependabot-auto-merge.yml` | Dependabot PR | Auto-merges patch and minor dev-dependency bumps; anything else needs a person |
+| `branch-cleanup.yml` | PR closed | Deletes the head branch of a PR closed without merging |
+| `feature-awareness.yml` | PR, on demand | Advisory: which features and docs a diff touches |
+| `baseball-readiness-matrix.yml` | push | Advisory check of the BaseballHelm readiness matrix doc |
+| `clubhouse-quality.yml` | PR, on demand | Clubhouse presentation gate on fixtures (no credentials) |
+| `clubhouse-journeys.yml` | on demand | Clubhouse write journeys on a seeded local Supabase stack |
+| `clubhouse-prod-public.yml` | on demand | The five public production pages, logged out, GET only |
+| `playwright.yml` | on demand | Full browser e2e suite |
+| `visual-audit.yml` | on demand | Screenshot crawl of a staging preview URL you pass in |
+| `nightly.yml` | on demand | Slow post-merge suites; a red run blocks the next release |
+| `docs-regen.yml` | push to main, on demand | Regenerates generated docs on main when they drift |
+| `types-regen.yml` | schedule, dispatch, push | Database types drift check and its repair PR |
+| `db-drift.yml` | on demand | Production schema drift against the migrations |
+| `db-advisors.yml` | on demand | Supabase security and performance advisor counts |
+| `db-apply.yml` | on demand | The sanctioned migration apply path (`docs/operations/APPLY_PATH.md`); production is Nick's |
+| `control-plane-weekly.yml` | on demand | Wide sweep of repository and control-plane facts |
+| `ubuntu-26-canary.yml` | on demand | Runs the suite on Ubuntu 26.04 before `ubuntu-latest` moves |
+| `claude-code.yml` | issue or comment mention | Claude Code on GitHub (trigger gate in section 5) |
+
 ## 2026-10-21 — Quick tier on follow-up pushes, full suite at land
 
 Measured on 2026-10-21: CI jobs ran 1 to 7 minutes but waited 5 to 13 minutes

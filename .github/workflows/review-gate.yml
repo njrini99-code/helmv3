@@ -70,7 +70,7 @@ jobs:
         with:
           python-version: "3.14"
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: 24
 
@@ -175,7 +175,7 @@ jobs:
             exit 1
           fi
           shellcheck --version
-          shellcheck --version | grep -qx "version: ${shellcheck_version}"
+          grep -qx "version: ${shellcheck_version}" <<< "$(shellcheck --version)"
 
       - name: ast-grep (project rules)
         id: ast_grep
@@ -201,10 +201,10 @@ jobs:
             local include_re="$1"
             local exclude_re="$2"
             for f in "${all_files[@]}"; do
-              if [ -n "$include_re" ] && ! printf '%s\n' "$f" | grep -Eq "$include_re"; then
+              if [ -n "$include_re" ] && ! grep -Eq "$include_re" <<< "$f"; then
                 continue
               fi
-              if [ -n "$exclude_re" ] && printf '%s\n' "$f" | grep -Eq "$exclude_re"; then
+              if [ -n "$exclude_re" ] && grep -Eq "$exclude_re" <<< "$f"; then
                 continue
               fi
               printf '%s\n' "$f"
@@ -429,7 +429,7 @@ jobs:
             echo "${hadolint_sha256}  ${hadolint_dir}/hadolint-linux-x86_64" | sha256sum -c -
             chmod +x "${hadolint_dir}/hadolint-linux-x86_64"
             hadolint="${hadolint_dir}/hadolint-linux-x86_64"
-            "$hadolint" --version | grep -q " ${hadolint_version}$"
+            grep -q " ${hadolint_version}$" <<< "$("$hadolint" --version)"
             "$hadolint" "${files[@]}"
           else
             echo "No changed Dockerfiles for hadolint."

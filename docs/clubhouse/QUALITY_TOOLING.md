@@ -66,7 +66,8 @@ Setup reads the existing config directly and atomically replaces it with a
 private file. It does not write through a config-file symlink; unrelated
 settings from the existing file are retained.
 
-Chrome DevTools MCP 1.12.0 is also pinned in development dependencies and
+Chrome DevTools MCP is also pinned (1.15.0 at the last check;
+`package.json` is current) in development dependencies and
 configured in `.mcp.json` and the portable Codex template. The setup command
 updates both DevTools server sections and their nested settings, retaining
 other servers. Reload the MCP client after setup. Chrome launches with an
@@ -87,6 +88,8 @@ lockfile's pin: the server reported version 1.12.0 and 32 tools, including trace
 start/stop/insights, CSS, console, network and screenshots. All 89 tooling
 tests passed. This validates installation and tool discovery; a connected
 browser audit requires the client reload and a subsequent profiling session.
+On 2026-12-09, 1.15.0 with `--devtoolsComments` reported 52 tools, including the
+four DevTools comment tools the `ux-check` skill uses.
 
 React DevTools is pinned with its Electron desktop runtime. The profile
 command launches the standalone application; a browser/app connection is a

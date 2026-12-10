@@ -21,7 +21,7 @@
  *   - VAPID_SUBJECT (server-only; defaults to mailto:admin@...)
  */
 
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { isSafePushEndpoint, isSafePushEndpointShape } from '@/lib/security/ssrf';
 
 // The SSRF guard used to live here AND inline in
