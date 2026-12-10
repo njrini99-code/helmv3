@@ -43,9 +43,7 @@
       "mcp__fba2ada3-c190-4053-b91a-3e81f5296483__buy_domains",
       "mcp__fba2ada3-c190-4053-b91a-3e81f5296483__buy_single_domain",
       "mcp__claude_ai_Supabase__apply_migration",
-      "mcp__claude_ai_Supabase__execute_sql",
-      "mcp__e139bbde-4728-4ed3-977f-7b1b22f4b69c__apply_migration",
-      "mcp__e139bbde-4728-4ed3-977f-7b1b22f4b69c__execute_sql"
+      "mcp__e139bbde-4728-4ed3-977f-7b1b22f4b69c__apply_migration"
     ]
   },
   "hooks": {

@@ -22,7 +22,7 @@
       "authority": "mcp__claude_ai_Supabase__*",
       "authoritySource": "claude.ai account connector",
       "scope": "account-wide: production qmnssrrolpinvwjjnufo and staging ybmwektreyrwjscxlogv, chosen per call by project_id",
-      "note": "One Supabase tool for every session and surface (owner, 2026-12-09): every tool available, nothing denied (owner, 2026-12-09); apply_migration and execute_sql ask the owner before running (owner, 2026-12-09).",
+      "note": "One Supabase tool for every session and surface (owner, 2026-12-09): every tool available, nothing denied (owner, 2026-12-09); apply_migration asks the owner before running (owner, 2026-12-09).",
       "alternates": [
         {
           "namespace": "mcp__e139bbde-4728-4ed3-977f-7b1b22f4b69c__*",
