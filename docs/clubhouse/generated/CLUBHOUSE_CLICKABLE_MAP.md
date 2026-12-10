@@ -50,7 +50,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/BellHeldRow.tsx`
 
-- CTL-P001-016 44 `Button` "Deliver now" (button, onClick) CH-1271
+- CTL-P001-016 43 `Button` "Deliver now" (button, onClick) CH-1271
 
 ### `src/clubhouse/shell/BellStacks.tsx`
 
@@ -61,7 +61,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/ClubhouseFrame.tsx`
 
-- CTL-P001-021 209 `a` "Skip to content" (link, href) CH-1801
+- CTL-P001-021 208 `a` "Skip to content" (link, href) CH-1801
 
 ### `src/clubhouse/shell/Dock.tsx`
 
@@ -90,9 +90,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/shell/SectionStrip.tsx`
 
-- CTL-P001-032 125 `div` "Section strip backdrop (ledger)" (onClick)
-- CTL-P001-033 140 `Link` "{label} {{99+|{count}…" (link, onClick, href) CH-1808
-- CTL-P001-034 171 `button` "Account" (button, onClick) CH-1808
+- CTL-P001-032 124 `div` "Section strip backdrop (ledger)" (onClick)
+- CTL-P001-033 139 `Link` "{label} {{99+|{count}…" (link, onClick, href) CH-1808
+- CTL-P001-034 170 `button` "Account" (button, onClick) CH-1808
 
 ### `src/clubhouse/shell/Sidebar.tsx`
 
@@ -152,7 +152,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/ClassHomeLine.tsx`
 
-- CTL-P002-001 101 `button` "{label}" (button, onClick) CH-2870
+- CTL-P002-001 97 `button` "{label}" (button, onClick) CH-2870
 
 ### `src/clubhouse/screens/home/CoachAsks.tsx`
 
@@ -1788,11 +1788,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/classes/ClassDetail.tsx`
 
-- CTL-P012-001 115 `Button` "Remove" (button, onClick)
-- CTL-P012-002 126 `Button` "Edit class" (button, onClick)
-- CTL-P012-003 142 `Button` "{Syncing…|Retry sync}" (button, onClick)
-- CTL-P012-004 237 `Button` "Cancel" (button, onClick) CH-12570
-- CTL-P012-005 240 `Button` "{Removing…|Remove}" (button, onClick) CH-12570
+- CTL-P012-001 114 `Button` "Remove" (button, onClick)
+- CTL-P012-002 125 `Button` "Edit class" (button, onClick)
+- CTL-P012-003 141 `Button` "{Syncing…|Retry sync}" (button, onClick)
+- CTL-P012-004 236 `Button` "Cancel" (button, onClick) CH-12570
+- CTL-P012-005 239 `Button` "{Removing…|Remove}" (button, onClick) CH-12570
 
 ### `src/clubhouse/screens/classes/ClassForm.tsx`
 
