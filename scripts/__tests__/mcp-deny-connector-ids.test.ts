@@ -89,10 +89,14 @@ describe('the live configuration', () => {
     expect(v.state, v.detail).not.toBe(FAIL);
   });
 
-  it('no Supabase tool is denied or gated under any name: the full connector (owner, 2026-12-09)', () => {
+  it('no Supabase tool is denied under any name; only apply_migration asks, under both names (owner, 2026-12-09)', () => {
     const { ask, deny }: { ask: string[]; deny: string[] } = JSON.parse(
       readFileSync(resolve(REPO, '.claude/settings.json'), 'utf-8'),
     ).permissions;
-    expect([...ask, ...deny].filter((r) => /supabase|e139bbde/i.test(r))).toEqual([]);
+    expect(deny.filter((r) => /supabase|e139bbde/i.test(r))).toEqual([]);
+    expect(ask.filter((r) => /supabase|e139bbde/i.test(r)).sort()).toEqual([
+      'mcp__claude_ai_Supabase__apply_migration',
+      'mcp__e139bbde-4728-4ed3-977f-7b1b22f4b69c__apply_migration',
+    ]);
   });
 });

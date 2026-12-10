@@ -54,7 +54,8 @@ Run both ratchets together: `npm run lint:supabase:ratchet`.
 
 ## Supabase MCP and database access
 One Supabase tool: the claude.ai Supabase connector (`mcp__claude_ai_Supabase__*`, or `mcp__e139bbde…` on
-other surfaces), with every tool it offers and nothing denied. It reaches production (`qmnssrrolpinvwjjnufo`)
+other surfaces), with every tool it offers and nothing denied; `apply_migration` asks the owner first (an `ask`
+rule in `.claude/settings.json`). It reaches production (`qmnssrrolpinvwjjnufo`)
 and staging (`ybmwektreyrwjscxlogv`); every call names its `project_id`, so name the one you mean and confirm
 the target before a write or a destructive statement. For general Supabase and Postgres guidance use the
 `supabase` and `supabase-postgres-best-practices` skills; this file covers only Helm's own traps.
@@ -150,7 +151,7 @@ For a shared or production migration, review the SQL and target with
 reviewer agent is optional and risk-based.
 
 ## Applying a migration
-Use `npm run db:apply` (the MCP's `apply_migration` is denied), after confirming the
+Use `npm run db:apply` (the MCP's `apply_migration` asks the owner first), after confirming the
 target and SQL, then verify the schema. A connected fallback is valid when it
 exposes the needed capability. Read-only `execute_sql` remains valid for
 diagnostics.

@@ -254,3 +254,54 @@ routines:
       repo:doctor's routines check has it as a KNOWN entry rather than an
       unlisted one. Re-enable-or-delete is an open owner decision (O-item),
       not resolved by this file.
+
+  # --- launchd agents on the owner's Mac (~/Library/LaunchAgents) ---
+  # Machine-local: the plists live outside this repo. Recorded 2026-12-09
+  # after repo:doctor flagged all four as undocumented; each had last exited 0.
+  # Logs: ~/Library/Logs/helm/<id>.log (scorecard: ~/Helm/setup/scorecard/last-run.log).
+
+  - id: claude-setup-check
+    trigger: launchd
+    launchd_label: com.helm.claude-setup-check
+    source: scripts/claude-setup-check.mjs
+    schedule: "Mondays 09:00 local"
+    status: active
+    description: >-
+      Weekly read-only check of the Claude Code setup across every worktree
+      (`--full --notify`): config drift from origin/main, missing
+      settings.local.json, `claude mcp list`, disposable worktrees. Writes
+      ~/helm-audit-runs/<date>-claude-setup/report.md and posts a macOS
+      notification when it finds problems.
+
+  - id: dev-stop-idle
+    trigger: launchd
+    launchd_label: com.helm.dev-stop-idle
+    source: scripts/dev-stop-idle.mjs
+    schedule: "every 1h"
+    status: active
+    description: >-
+      Hourly `--apply`: stops `next dev` servers idle for more than 2 hours,
+      and orphaned vitest, type-check and Playwright processes older than
+      30 minutes.
+
+  - id: scorecard
+    trigger: launchd
+    launchd_label: com.helm.scorecard
+    source: ~/Helm/setup/scorecard/scorecard.sh
+    schedule: "Mondays 09:15 local"
+    status: active
+    description: >-
+      Weekly harness scorecard: session context size in and out of the repo,
+      the week's CI runs and durations, and related counts. Appends one dated
+      section to ~/Helm/setup/scorecard/scorecard.md. Read-only otherwise.
+      Machine-local: the script lives outside this repo.
+
+  - id: worktrees-retire
+    trigger: launchd
+    launchd_label: com.helm.worktrees-retire
+    source: scripts/worktree-lifecycle.mjs
+    schedule: "daily 04:30 local"
+    status: active
+    description: >-
+      Nightly `--retire`: removes parkable worktree checkouts (branches kept)
+      and deletes branches the lifecycle rules mark DELETE_MERGED_*.
