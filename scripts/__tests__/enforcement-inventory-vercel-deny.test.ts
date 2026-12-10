@@ -174,6 +174,10 @@ describe('the live configuration', () => {
       'buy_domain',
       'buy_domains',
       'buy_single_domain',
+      'assign_alias',
+      'start_rolling_release',
+      'approve_rolling_release_stage',
+      'complete_rolling_release',
     ];
     const prefixes = ['mcp__claude_ai_Vercel__', ...new Set(vercelIds.map((id) => `mcp__${id}__`))];
     const expected = prefixes.flatMap((p) => tools.map((t) => `${p}${t}`));
