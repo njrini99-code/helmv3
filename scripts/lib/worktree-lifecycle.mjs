@@ -65,6 +65,13 @@ export const DELETE_MERGED_EXACT = 'DELETE_MERGED_EXACT';
  * stays KEEP_DIVERGED_AFTER_PR. The archive tag still preserves the commits.
  */
 export const DELETE_MERGED_CONTENT = 'DELETE_MERGED_CONTENT';
+/**
+ * No PR, and nothing to lose (2026-12-10): the tip adds no commit to origin/main, or every change it makes is already
+ * in main by content (`merge-tree`, as DELETE_MERGED_CONTENT). This is a subagent's empty isolation branch, or a
+ * worker branch merged into a train that squash-merged. Before this, both were UNKNOWN_PR ("no PR found — cannot prove
+ * the work landed") and were kept forever: nineteen had piled up by 2026-12-10. The archive tag still keeps the tip.
+ */
+export const DELETE_IN_MAIN = 'DELETE_IN_MAIN';
 export const KEEP_OPEN = 'KEEP_OPEN';
 export const KEEP_DIVERGED_AFTER_PR = 'KEEP_DIVERGED_AFTER_PR';
 export const KEEP_WORKTREE_ACTIVE = 'KEEP_WORKTREE_ACTIVE';
@@ -482,6 +489,12 @@ export function classifyBranch(facts) {
     return { verdict: UNKNOWN_PR, reason: 'PR lookup failed — evidence unavailable, not absent' };
   }
   if (!f.prState || f.prState === 'NONE') {
+    if (f.uniqueCommits === 0) {
+      return { verdict: DELETE_IN_MAIN, reason: 'no PR, and the tip adds no commit to origin/main' };
+    }
+    if (f.contentInMain === true) {
+      return { verdict: DELETE_IN_MAIN, reason: 'no PR, and every change on the tip is already in main' };
+    }
     // Separate the permanent keep from the merely-unproven one.
     if (!f.upstream && (f.uniqueCommits ?? 0) > 0) {
       return {
@@ -603,7 +616,7 @@ export function combineVerdicts(worktreeVerdict, branchVerdict) {
 export const AUTONOMOUS_WORKTREE_VERDICTS = new Set([PARKABLE, RETIRABLE]);
 // DELETE_MERGED_CONTENT joined 2026-09-23: PR MERGED plus git's own proof
 // that the branch adds nothing main lacks — the squash/merge-train residue.
-export const AUTONOMOUS_BRANCH_VERDICTS = new Set([DELETE_MERGED_EXACT, DELETE_MERGED_CONTENT]);
+export const AUTONOMOUS_BRANCH_VERDICTS = new Set([DELETE_MERGED_EXACT, DELETE_MERGED_CONTENT, DELETE_IN_MAIN]);
 export const REQUIRES_HUMAN_VERDICTS = new Set([
   KEEP_WORKSPACE_INTENT_REQUIRED,
   UNKNOWN_PR, KEEP_OPEN, KEEP_DIVERGED_AFTER_PR, KEEP_PROTECTED,
@@ -801,14 +814,14 @@ export function decideRemoval(facts) {
       ? { action: REMOVE, reason: `${bv.reason}; checkout removed, branch kept` }
       : { action: REFUSE, reason: `protected branch with unpushed commits` };
   }
-  if (AUTONOMOUS_BRANCH_VERDICTS.has(bv.verdict)) {
-    return { action: REMOVE_DELETE_BRANCH, reason: bv.reason, archive: true };
-  }
   if (inMain) {
     // The common subagent case: nothing committed, or only what main already
     // has by ancestry. The branch adds nothing, so it goes too — which is what
     // the harness's own git fallback does for the branches it creates.
     return { action: REMOVE_DELETE_BRANCH, reason: 'tip already in main (0 unique commits)', archive: false };
+  }
+  if (AUTONOMOUS_BRANCH_VERDICTS.has(bv.verdict)) {
+    return { action: REMOVE_DELETE_BRANCH, reason: bv.reason, archive: true };
   }
   if (f.upstream && f.remoteSha && f.remoteSha === f.localSha) {
     return { action: REMOVE, reason: `identical to ${f.upstream} — branch kept` };

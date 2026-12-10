@@ -179,6 +179,13 @@ PR merged at a different tip, such as a squash or merge-train residue, is
 `DELETE_MERGED_CONTENT` when `git merge-tree` proves main already has every
 change. Otherwise it stays `KEEP_DIVERGED_AFTER_PR`.
 
+A branch with no PR is deleted too (`DELETE_IN_MAIN`) when its tip adds no
+commit to `origin/main`, or `merge-tree` proves main already has every change
+on it: a subagent's empty isolation branch, or a worker branch merged into a
+train that squash-merged. Until 2026-12-10 these were `UNKNOWN_PR` and kept
+forever; nineteen had piled up. A branch checked out anywhere, or with changes
+main lacks, is still kept, and every deletion leaves an `archive/` tag.
+
 ## Check timing
 
 `scripts/serialize.mjs` queues heavy checks behind `HELM_GATE_SLOTS` (default
