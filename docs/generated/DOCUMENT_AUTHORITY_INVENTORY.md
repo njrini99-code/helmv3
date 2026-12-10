@@ -457,6 +457,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `memory/incidents/coachhelm_ai/INC-2026-10-24-calibration-in-filter-url-400.md` | current | - | - | - | - |
 | `memory/incidents/coachhelm_ai/INC-2026-11-16-chat-unanswered-tool-call.md` | current | - | - | - | - |
 | `memory/incidents/coachhelm_ai/INC-2026-11-23-standing-empty-feed-false-failure.md` | current | - | - | - | - |
+| `memory/incidents/coachhelm_ai/INC-2026-12-10-schedule-vision-ledger-refused.md` | current | - | - | - | - |
 | `memory/incidents/crm_outreach/INC-2026-12-07-gmail-token-exchange-transient-500.md` | current | - | - | - | - |
 | `memory/incidents/feature_awareness_system/INC-2026-08-16-parallel-agents-shared-tree.md` | current | yes | - | yes | 1 |
 | `memory/incidents/feature_awareness_system/INC-2026-08-18-worktrees-inside-repo-duplicate-tree.md` | current | yes | - | - | 1 |
