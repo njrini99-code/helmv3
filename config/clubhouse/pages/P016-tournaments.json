@@ -124,7 +124,6 @@
       "src/clubhouse/screens/tournaments/TournamentsLoading.tsx",
       "src/app/golf/actions/tournaments.ts",
       "src/lib/golf/tournament-refusals.ts",
-      "src/clubhouse/data/tournaments-db.ts",
       "src/clubhouse/styles/tournament-fields.css",
       "src/clubhouse/screens/tournaments/ImportResults.tsx",
       "src/clubhouse/screens/tournaments/HoleEntry.tsx",

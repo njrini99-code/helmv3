@@ -2390,8 +2390,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/views/Frame.tsx`
 
-- CTL-P013-282 61 `Link` "CoachHelm" (link, href)
-- CTL-P013-283 98 `Button` "Open CoachHelm settings" (button, href) CH-13313
+- CTL-P013-282 62 `Link` "CoachHelm" (link, href)
+- CTL-P013-283 99 `Button` "Open CoachHelm settings" (button, href) CH-13313
 
 ### `src/clubhouse/screens/coachhelm/views/HowYouPlay.tsx`
 

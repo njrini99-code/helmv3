@@ -13,4 +13,7 @@ Held items: none
 
 ### Changed
 
-- `lib/new-version.ts`: `announceNewVersion`, `onNewVersion`, `newVersionSeen` over `NEW_VERSION_EVENT` (`helm:new-version`, defined in `lib/recovery/boot-recovery-source.ts`, which now dispatches it on `unsafe-work` and `budget-spent`).
+- `lib/new-version.ts`: `announceNewVersion`, `onNewVersion`, `newVersionSeen`
+  over `NEW_VERSION_EVENT` (`helm:new-version`, defined in
+  `lib/recovery/boot-recovery-source.ts`, which now dispatches it on
+  `unsafe-work` and `budget-spent`).

@@ -13,4 +13,8 @@ Held items: none
 
 ### Changed
 
-- The course filter matches on the shared course rule (`courseFilterKey`): a linked round reads under its library course's name, a typed-only round by its normalized name; the sheet lists each course once. Toughest holes keys courses through `roundCourseKey` (club-suffix folding kept). Season rounds embed the linked course's name (`season.ts`).
+- The course filter matches on the shared course rule (`courseFilterKey`): a
+  linked round reads under its library course's name, a typed-only round by its
+  normalized name; the sheet lists each course once. Toughest holes keys courses
+  through `roundCourseKey` (club-suffix folding kept). Season rounds embed the
+  linked course's name (`season.ts`).

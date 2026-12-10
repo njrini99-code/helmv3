@@ -13,4 +13,7 @@ Held items: none
 
 ### Changed
 
-- The library's list read embeds the linked course's name (`course_library:golf_courses(name)`); a By course group reads under it when a round links one, else as typed (`course-key.ts` `courseDisplayName`; `roundCourseKey` is the one per-round key).
+- The library's list read embeds the linked course's name
+  (`course_library:golf_courses(name)`); a By course group reads under it when a
+  round links one, else as typed (`course-key.ts` `courseDisplayName`;
+  `roundCourseKey` is the one per-round key).

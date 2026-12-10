@@ -51,8 +51,9 @@ export function PlayerHelmTabs({ active, onGo, coach = false, held = false }: { 
   const labelOf = (v: PlayerTab) => (v === 'ask' ? 'Ask' : PLAYER_HELM_TAB_LABEL[v]);
 
   return (
-    <div className={'ch-hv-tabs' + (phone ? ' is-phone' : '')} data-ch-strip="" data-ch-code={held ? undefined : 'CH-13930'} inert={held || undefined} aria-hidden={held || undefined}>
-      <Segmented<PlayerTab> label="CoachHelm view" value={active} options={views.map((v) => ({ value: v, label: labelOf(v) }))} onChange={(v) => go(v)} />
+    <div className={'ch-hv-tabs' + (phone ? ' is-phone' : '') + (phone && coach ? ' is-solo' : '')} data-ch-strip="" data-ch-code={held ? undefined : 'CH-13930'} inert={held || undefined} aria-hidden={held || undefined}>
+      {/* A coach's view of one player has no Development key: on the phone its switch spans the row, as the file's does (S6). */}
+      <Segmented<PlayerTab> label="CoachHelm view" value={active} options={views.map((v) => ({ value: v, label: labelOf(v) }))} onChange={(v) => go(v)} block={phone && coach} />
       {development &&
         (phone ? (
           // The phone's row holds the four views whole; Development, a link out, is its arrow key after them (a 44pt key named

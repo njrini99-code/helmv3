@@ -13,4 +13,7 @@ Held items: none
 
 ### Changed
 
-- The Insights page's second tab and its title read "Planned hours" (was "Hours" / "Practice hours"); the link on Practice home reads "Insights and planned hours"; its export toast says "Planned hours exported". "Practice hours" is Calendar's attended log alone (`InsightsPage.tsx`, `PracticeHome.tsx`).
+- The Insights page's second tab and its title read "Planned hours" (was "Hours"
+  / "Practice hours"); the link on Practice home reads "Insights and planned
+  hours"; its export toast says "Planned hours exported". "Practice hours" is
+  Calendar's attended log alone (`InsightsPage.tsx`, `PracticeHome.tsx`).

@@ -1103,6 +1103,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-12-05-signin-handoff-and-back-dim.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-06-coachhelm-gate-once-per-request.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-06-modal-medium-detent-unused.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-10-new-version-signal.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-10-readable-first-ink.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-10-translate-y-reader.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-10-ui-fix-pass.md` | current | - | - | - | - |
@@ -1314,6 +1315,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-skeletons-shell.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-06-coachhelm-gate-once.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-10-bell-badge.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-10-new-version-prompt.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-10-pull-to-refresh-caught-at-zero.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CONTRACT.md` | current | - | - | yes | - |
@@ -1595,6 +1597,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-12-03-motion-nav.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-12-03-stats-standins-desk-skeleton.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-12-03-stats-tab-scout-bugs.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P004-stats-team/changes/2026-12-10-course-filter-key.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-12-10-readable-first.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/CONTRACT.md` | current | - | - | yes | - |
@@ -1690,6 +1693,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-03-motion-nav.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-03-stats-standins-desk-skeleton-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-03-stats-tab-scout-bugs.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P005-stats-player/changes/2026-12-10-course-filter-key.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-10-first-run-action.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-10-readable-first.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/CHANGELOG.md` | current | - | - | - | - |
@@ -2200,6 +2204,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-05-course-window-answers-at-once.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-06-sheet-cards-edge.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-10-live-lane-names.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P011-rounds/changes/2026-12-10-one-course-key.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-10-readable-first.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-10-scorecard-names.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/CHANGELOG.md` | current | - | - | - | - |
@@ -2582,6 +2587,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-05-insights-skeleton-says-loading.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-05-tabs-stay-while-loading.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-06-builder-sheet-cards.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-10-planned-hours-name.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/auth.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/classes.md` | current | - | - | - | - |

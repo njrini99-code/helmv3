@@ -12,6 +12,10 @@
 .ch-hv-tabs .ch-btn {
   flex: none;
 }
+/* A coach's view of one player on the phone: the switch is the strip's only child and spans the row (its own block). */
+.ch-hv-tabs.is-solo {
+  display: block;
+}
 .ch-hv-sk-tabs {
   display: flex;
 }

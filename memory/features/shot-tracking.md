@@ -394,7 +394,9 @@ the hole index the checkpoint started on.
 - `src/app/golf/actions/shot-actions.ts`, `round-partial.ts`, `round-submit.ts`, `golf-action-shared.ts` (the former `golf.ts`, split by domain; older prose here that says `golf.ts` means these)
 - `src/app/golf/actions/round-drafts.ts`
 - `src/app/golf/actions/shot-analytics.ts`
-- src/hooks/golf/use-auto-save-round.ts no longer exists; the use-offline-sync hook that replaced it had no caller and was removed 2026-12-10 (round persistence goes through `src/lib/offline/`)
+- src/hooks/golf/use-auto-save-round.ts no longer exists; the use-offline-sync
+  hook that replaced it had no caller and was removed 2026-12-10 (round
+  persistence goes through `src/lib/offline/`)
 - `src/lib/offline/sync-engine.ts`
 - `src/lib/utils/emergency-save.ts` — synchronous device snapshot, keyed by
   round id (or `new_<playerId>` before one exists)
