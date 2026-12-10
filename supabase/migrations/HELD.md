@@ -111,6 +111,17 @@ run `npm run db:types` only where the file says so.
    a mismatch fails closed. No rollback capture files exist: capture the four
    live bodies (md5s are in the first row) before step one. The owner's
    decision, per OD-01 and Q-128, is the gate; do not split the chain.
+   Live re-check 2026-12-10 (read-only): `update_player_stats_complete`,
+   `update_player_stats_strokes_gained`, `refresh_player_standing_round_metrics`,
+   `refresh_player_standing` and `refresh_player_standing_shot_metrics` still
+   match. `refresh_player_stats_cache` is now `5bbac2bf…`, not `da0ba538…`:
+   `20261116200000` patched its scramble lines in place, and OD-01's own copy
+   already carries that rule (`OR h.sand_save = true`), so applying OD-01 does
+   not undo it. The two SG functions moved with `20260930150000` (OD-01 does not
+   replace them). The two countable-round helpers exist since Step 7b. Why it
+   matters now: Standing's baseline, the Deep dive's strokes gained, CoachHelm's
+   putt, par-type and course reads and the chat's stat tool all read this
+   cache, which still counts test and uncountable rounds.
 
 - **Step 7b. DONE 2026-11-18.** `20261118030000_golf_countable_round_helpers.sql`, then `20261024151000_golf_player_standing_season.sql` (Clubhouse A+ rows 104/105). Independent of the OD-01 chain: the helpers file creates the two countable-round helpers the season file calls (its DO block refuses without them), copied exactly from OD-01, so this step can run before or after Step 7. New table and RPC only; Fairway's Standing is not touched. Then, in the same session, run the season refresh in its header. Rollback in the file header.
 
