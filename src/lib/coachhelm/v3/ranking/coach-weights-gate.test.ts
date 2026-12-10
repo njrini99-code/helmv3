@@ -20,6 +20,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const { isFlagEnabled } = vi.hoisted(() => ({ isFlagEnabled: vi.fn() }));
 vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled }));
+// The corrections W (Slice 6a) is its own read with its own tests
+// (__tests__/coach-weights-corrections.test.ts): here it finds no corrections,
+// so only the outcome-weight gate is exercised.
+vi.mock('@/lib/coachhelm/v3/corrections/load-weights', () => ({
+  loadCorrectionWeightsForPlayer: vi.fn(async () => ({})),
+  loadCorrectionWeightsForPlayers: vi.fn(async () => new Map()),
+}));
 
 import { loadCoachWeightsForPlayer, scoreInsight, type RankableInsight } from './score';
 
@@ -84,9 +91,9 @@ describe('loadCoachWeightsForPlayer — gated behind coachhelm_learned_personali
   });
 
   it('flag ON: still resolves the coach and applies a calibrated weight', async () => {
-    // Only this flag: coachhelm_corrections_v1 (Slice 6a) stays off here, so
-    // the outcome-weight path is exercised alone (see
-    // __tests__/coach-weights-corrections.test.ts for the corrections path).
+    // Corrections find nothing here (mocked above), so the outcome-weight
+    // path is exercised alone (see __tests__/coach-weights-corrections.test.ts
+    // for the corrections path).
     isFlagEnabled.mockImplementation((id: string) => id === 'coachhelm_learned_personalization');
     fromSpy.mockImplementation((table: string) => {
       if (table === 'golf_team_members') {

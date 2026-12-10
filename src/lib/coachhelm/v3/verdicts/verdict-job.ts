@@ -2,7 +2,7 @@ import 'server-only';
 
 /**
  * The verdict step of the nightly lifecycle cron (07-system-architecture §2 D
- * "Verdicts", 03-usefulness §4.3). Behind `coachhelm_verdicts_v1` (off).
+ * "Verdicts", 03-usefulness §4.3).
  *
  * For every focus area with a criterion, a start and no verdict yet, it
  * counts the made / attempted events after the start (whole rounds, in play
@@ -10,14 +10,13 @@ import 'server-only';
  * writes `verdict` with the one-sided 90% rule against `baseline_shrunk`.
  * Areas short of the horizon are left alone ("Too early" is a render-time
  * state, not a stored one). A verdict is written once (`verdict is null`
- * compare-and-set); `status` and `outcome_status` are never touched, so
- * turning the flag off leaves every existing surface as it was.
+ * compare-and-set); `status` and `outcome_status` are never touched.
  *
  * "Got worse" goes to the COACH first (03 §9 rule 4): one in-app bell row
  * for the area's coach through the shared notification fan-out, no push and
  * nothing to the player.
  *
- * Flag off: returns at once, no query. Migration not applied yet (42703 /
+ * Migration not applied yet (42703 /
  * 42P01 / PGRST204 / PGRST205): `schema_missing`, nothing thrown.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -28,9 +27,6 @@ import { logServerError, logServerEvent } from '@/lib/server-error-logger';
 import { recordInAppNotification } from '@/lib/notifications/in-app';
 import { describeError } from '@/lib/utils/describe-error';
 import { resolveFocusTargetMetric } from '@/lib/coachhelm/focus-areas/target-metric';
-import { isFlagEnabled } from '@/lib/flags';
-import { loadCanaryPlayerTeams, runWithCoachHelmTeams } from '@/lib/coachhelm/canary';
-import { VERDICTS_FLAG, isVerdictsEnabled } from './flag';
 import type { Criterion, Horizon } from './criterion';
 import { verdictMetricFor, type VerdictMetricDef, type RoundCacheCountColumn } from './metrics';
 import { countCacheByRound, countPuttsByRound, type PuttShotRow, type RoundCacheRow, type RoundCounts } from './post-counts';
@@ -44,7 +40,7 @@ const STARTED_STATUSES = ['active', 'in_progress', 'paused', 'completed'] as con
 
 export interface VerdictJobSummary {
   ran: boolean;
-  reason?: 'flag_off' | 'schema_missing' | 'load_failed';
+  reason?: 'schema_missing' | 'load_failed';
   candidates: number;
   /** Areas whose metric has no verdict source (custom text, feet, per-round rates). */
   unsupported: number;
@@ -79,17 +75,6 @@ const emptySummary = (): VerdictJobSummary => ({
 });
 
 export async function runFocusAreaVerdicts(supabase: Client, now: Date = new Date()): Promise<VerdictJobSummary> {
-  // HELM_COACHHELM_TEAMS canary: with a team list the job runs only for the
-  // players on a listed team, each read in its teams' scope (one roster read).
-  // Unset: null, no read, and the flag alone decides as before.
-  if (!isFlagEnabled(VERDICTS_FLAG)) return { ...emptySummary(), ran: false, reason: 'flag_off' };
-  const canaryTeams = await loadCanaryPlayerTeams(supabase);
-  const inCanary = (playerId: string): boolean => {
-    const teams = canaryTeams?.get(playerId);
-    return teams !== undefined && runWithCoachHelmTeams(teams, isVerdictsEnabled);
-  };
-  const enabled = canaryTeams ? [...canaryTeams.keys()].some(inCanary) : isVerdictsEnabled();
-  if (!enabled) return { ...emptySummary(), ran: false, reason: 'flag_off' };
   const summary = emptySummary();
 
   const { data: areaRows, error: areaError } = await fetchAllRowsResult<CandidateArea>((from, to) =>
@@ -118,7 +103,6 @@ export async function runFocusAreaVerdicts(supabase: Client, now: Date = new Dat
   // Keep only areas whose stored prescription is complete and whose metric has a count source.
   const work: Array<{ area: CandidateArea; def: VerdictMetricDef; horizonAttempts: number; start: string }> = [];
   for (const area of areaRows ?? []) {
-    if (canaryTeams && !inCanary(area.player_id)) continue;
     summary.candidates += 1;
     const def = verdictMetricFor(resolveFocusTargetMetric(area.target_metric) ?? area.target_metric);
     const horizonAttempts = area.horizon?.attempts;

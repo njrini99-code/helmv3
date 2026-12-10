@@ -1,16 +1,14 @@
 /**
- * createFocusArea under the HELM_COACHHELM_TEAMS canary: the Slice 4 verdict
- * flag is read in the focus area's team scope, so a create linked to a read on
- * a listed team still gets its prescription stamped. Outside any scope the
- * canary would read the flag as off for every team. Synthetic ids only.
+ * createFocusArea and the Slice 4 verdict stamp: a create linked to a read
+ * gets its prescription stamped after the insert; a create with no read does
+ * not. Synthetic ids only.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/notifications', () => ({ notifyDevPlanAssigned: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@/lib/coachhelm/v3/effectiveness/event-ledger', () => ({ recordInsightAction: vi.fn().mockResolvedValue(undefined) }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (id: string) => id === 'coachhelm_verdicts_v1' }));
 const stamp = vi.hoisted(() => vi.fn().mockResolvedValue({ status: 'stamped', criterion: true, reason: null }));
 vi.mock('@/lib/coachhelm/v3/verdicts/stamp-prescription', () => ({ stampPrescriptionFromRead: stamp }));
 vi.mock('@/lib/auth/verify-player-access', () => ({ verifyPlayerAccess: vi.fn().mockResolvedValue({ allowed: true, reason: 'coach' }) }));
@@ -69,26 +67,16 @@ const linked = {
 beforeEach(() => {
   stamp.mockClear();
 });
-afterEach(() => {
-  delete process.env.HELM_COACHHELM_TEAMS;
-});
 
-describe('createFocusArea: verdict flag under the team canary', () => {
-  it('the focus area’s team is listed: the prescription is stamped', async () => {
-    process.env.HELM_COACHHELM_TEAMS = 'team-coach';
+describe('createFocusArea: the verdict prescription stamp', () => {
+  it('a create linked to a read: the prescription is stamped on the new area', async () => {
     expect(await createFocusArea(linked)).toMatchObject({ success: true });
     expect(stamp).toHaveBeenCalledTimes(1);
-    expect(stamp.mock.calls[0]![1]).toMatchObject({ focusAreaId: 'fa-1', insightId: 'ins-1', playerId: 'player-1' });
+    expect(stamp.mock.calls[0]![1]).toMatchObject({ focusAreaId: 'fa-1', insightId: 'ins-1', playerId: 'player-1', assignedBy: 'coach' });
   });
 
-  it('the focus area’s team is not listed: no stamp', async () => {
-    process.env.HELM_COACHHELM_TEAMS = 'team-other';
-    expect(await createFocusArea(linked)).toMatchObject({ success: true });
+  it('a create with no read: no stamp', async () => {
+    expect(await createFocusArea({ ...linked, from_insight_id: undefined })).toMatchObject({ success: true });
     expect(stamp).not.toHaveBeenCalled();
-  });
-
-  it('no team list: the flag alone decides, as before', async () => {
-    expect(await createFocusArea(linked)).toMatchObject({ success: true });
-    expect(stamp).toHaveBeenCalledTimes(1);
   });
 });

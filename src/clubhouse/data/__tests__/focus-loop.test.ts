@@ -1,16 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * CoachHelm chs-11's loader: with `coachhelm_verdicts_v1` off it reads nothing and the focus areas are as before; on, it reads the
- * prescription columns, counts the live progress of an area still short of its horizon as the verdict step counts it, and a
+ * CoachHelm chs-11's loader: with no areas it reads nothing; otherwise it reads the prescription columns, counts the live progress of an area still short of its horizon as the verdict step counts it, and a
  * database without the columns answers no loops without a log line.
  */
 
 vi.mock('server-only', () => ({}));
 const log = vi.hoisted(() => vi.fn());
 vi.mock('../../lib/track-server', () => ({ chLogServer: log }));
-const m = vi.hoisted(() => ({ flag: true, rounds: vi.fn(), putts: vi.fn(), cache: vi.fn() }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (k: string) => k === 'coachhelm_verdicts_v1' && m.flag }));
+const m = vi.hoisted(() => ({ rounds: vi.fn(), putts: vi.fn(), cache: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/verdicts/verdict-job', () => ({
   loadRounds: (...a: unknown[]) => m.rounds(...a),
   loadPutts: (...a: unknown[]) => m.putts(...a),
@@ -50,7 +48,6 @@ const area = (over: Record<string, unknown> = {}) => ({
 const NOW = '2026-10-21T12:00:00Z';
 
 beforeEach(() => {
-  m.flag = true;
   log.mockReset();
   m.rounds.mockReset().mockResolvedValue([
     { id: 'r1', player_id: 'p1', round_date: '2026-10-03' },
@@ -66,12 +63,7 @@ beforeEach(() => {
 });
 
 describe('loadFocusLoops', () => {
-  it('reads nothing with the flag off, or with no areas', async () => {
-    m.flag = false;
-    const off = fake({ data: [area()] });
-    expect((await loadFocusLoops(off.client, 'p1', ['f1'], { role: 'player' }, NOW)).size).toBe(0);
-    expect(off.reads).toEqual([]);
-    m.flag = true;
+  it('reads nothing with no areas', async () => {
     const none = fake({ data: [] });
     expect((await loadFocusLoops(none.client, 'p1', [], { role: 'player' }, NOW)).size).toBe(0);
     expect(none.reads).toEqual([]);

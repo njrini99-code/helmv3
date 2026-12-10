@@ -198,7 +198,7 @@ export async function recordInsightExposure(
     surface?: string;
     rank_position?: number;
     rank_score?: number;
-    /** Slice 1 (`coachhelm_support_v1`); absent → the column stays NULL as before. */
+    /** Slice 1; absent → the column stays NULL. */
     rank_factors?: RankFactors;
   }>,
 ): Promise<void> {

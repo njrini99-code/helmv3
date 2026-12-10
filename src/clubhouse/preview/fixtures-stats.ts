@@ -784,7 +784,7 @@ export const PREVIEW_PLAYER_NOMATCH: ChPlayerProfile = {
 };
 
 /**
- * CoachHelm chs-11 (`coachhelm_verdicts_v1` on): the prescription and verdict loop on each focus area, built by the page's own
+ * CoachHelm chs-11: the prescription and verdict loop on each focus area, built by the page's own
  * shaping from synthetic prescription rows with supercharge 04 example 11's numbers: short putts still short of the horizon (22 of
  * 40 in), 5–10 ft putts Worked (31 of 42 against 18 of 31), greens Did not move (24 of 40); the approach area has no criterion.
  */

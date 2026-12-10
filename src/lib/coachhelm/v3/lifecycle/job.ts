@@ -6,8 +6,7 @@
  * scan and before the rollups and Slice 4's verdict step (PR #2227), so the
  * verdicts see tonight's state.
  *
- * Behind `coachhelm_recheck_v1` (off): with the flag off it returns before a
- * single query. `golf_coachhelm_player_state` (and Slice 6a's
+ * `golf_coachhelm_player_state` (and Slice 6a's
  * `golf_coachhelm_corrections`) are held migrations: a missing table
  * (42P01 / PGRST205) means "not available", never a throw.
  *
@@ -36,8 +35,6 @@ import {
   type RecentPutt,
   type RecheckRecord,
 } from '@/lib/coachhelm/v3/engine/recent-recheck';
-import { isRecheckEnabled } from './flag';
-import { loadCanaryPlayerTeams, runWithCoachHelmTeams } from '@/lib/coachhelm/canary';
 import { isMissingSchemaError } from './schema-missing';
 import {
   anyCheckpoint,
@@ -68,7 +65,6 @@ const READ_COLUMNS =
   'id, player_id, insight_type, signature, title, lifecycle_state, dismissed, evidence, metadata, created_at, updated_at';
 
 export interface LifecycleRunResult {
-  enabled: boolean;
   /** False when the state table is not in the database yet. */
   available: boolean;
   players: number;
@@ -81,9 +77,8 @@ export interface LifecycleRunResult {
   totals: Omit<PlayerPlanCounts, 'archived'> & { archived: Record<string, number> };
 }
 
-function emptyResult(enabled: boolean, available: boolean): LifecycleRunResult {
+function emptyResult(available: boolean): LifecycleRunResult {
   return {
-    enabled,
     available,
     players: 0,
     checkpoints: { player: 0, family: 0, baseline: 0, none: 0 },
@@ -124,15 +119,6 @@ export async function runCheckpointLifecycle(
   supabase: Client,
   opts: { now?: Date; timeBudgetMs?: number; maxPlayers?: number } = {},
 ): Promise<LifecycleRunResult> {
-  // HELM_COACHHELM_TEAMS canary: with a team list the job runs for the
-  // players on a listed team only, each in its teams' scope. Unset: null, no
-  // read, and the flag alone decides as before.
-  const canaryTeams = await loadCanaryPlayerTeams(supabase);
-  const enabled = canaryTeams
-    ? [...canaryTeams.values()].some((teams) => runWithCoachHelmTeams(teams, isRecheckEnabled))
-    : isRecheckEnabled();
-  if (!enabled) return emptyResult(false, false);
-
   const now = opts.now ?? new Date();
   const nowIso = now.toISOString();
   const started = Date.now();
@@ -141,11 +127,11 @@ export async function runCheckpointLifecycle(
   // Probe: the table may not be applied yet.
   const probe = await supabase.from(STATE_TABLE).select('player_id').limit(1);
   if (probe.error) {
-    if (isMissingSchemaError(probe.error)) return emptyResult(true, false);
+    if (isMissingSchemaError(probe.error)) return emptyResult(false);
     throw new Error(`lifecycle state probe failed: ${probe.error.message}`);
   }
 
-  const result = emptyResult(true, true);
+  const result = emptyResult(true);
   const reads = await loadReads(supabase);
   const byPlayer = new Map<string, LifecycleReadRow[]>();
   for (const r of reads) {
@@ -154,7 +140,7 @@ export async function runCheckpointLifecycle(
     list.push(r);
     byPlayer.set(r.player_id, list);
   }
-  const playerIds = [...byPlayer.keys()].filter((id) => !canaryTeams || canaryTeams.has(id));
+  const playerIds = [...byPlayer.keys()];
   const states = await loadStates(supabase, playerIds);
   // Least recently processed first, so a truncated run rotates fairly.
   playerIds.sort((a, b) => (states.get(a)?.updated_at ?? '').localeCompare(states.get(b)?.updated_at ?? '') || a.localeCompare(b));
@@ -170,10 +156,7 @@ export async function runCheckpointLifecycle(
     }
     result.players += 1;
     try {
-      const step = () =>
-        processPlayer(supabase, playerId, byPlayer.get(playerId) ?? [], states.get(playerId) ?? null, corrections.rows, now, result);
-      const teams = canaryTeams?.get(playerId);
-      await (teams ? runWithCoachHelmTeams(teams, step) : step());
+      await processPlayer(supabase, playerId, byPlayer.get(playerId) ?? [], states.get(playerId) ?? null, corrections.rows, now, result);
     } catch (err) {
       result.failed += 1;
       await logServerError(

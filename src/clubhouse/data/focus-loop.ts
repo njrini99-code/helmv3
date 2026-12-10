@@ -1,6 +1,4 @@
 import 'server-only';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
-import { VERDICTS_FLAG } from '@/lib/coachhelm/v3/verdicts/flag';
 import { isMissingSchemaError } from '@/lib/coachhelm/v3/verdicts/schema-missing';
 import { countCacheByRound, countPuttsByRound, type RoundCounts } from '@/lib/coachhelm/v3/verdicts/post-counts';
 import { accumulatePostWindow, type PostRound } from '@/lib/coachhelm/v3/verdicts/verdict';
@@ -17,14 +15,14 @@ const COLUMNS = 'id, title, from_insight_id, target_metric, baseline_value, base
 
 /**
  * The prescription and verdict loop of each of a player's focus areas (CoachHelm chs-11; layout 5), by focus area id. Empty with
- * `coachhelm_verdicts_v1` off (nothing is read), with no ids, and on a database without the prescription columns (migration
+ * no ids (nothing is read), and on a database without the prescription columns (migration
  * 20261020120000, applied in production 2026-10-21): the areas are then drawn as before. Any other failure is logged and also
  * answers empty, so the Development section never fails over its loop. A loop still short of its horizon counts its progress
  * live, as the verdict step counts it (whole rounds in play order from the start), because nothing is stored before the horizon.
  */
 export async function loadFocusLoops(supabase: Supabase, playerId: string, areaIds: readonly string[], viewer: ChViewer, nowIso: string = new Date().toISOString()): Promise<Map<string, ChFocusLoop>> {
   const out = new Map<string, ChFocusLoop>();
-  if (!isFlagEnabled(VERDICTS_FLAG) || areaIds.length === 0) return out;
+  if (areaIds.length === 0) return out;
   try {
     const res = (await supabase.from('golf_player_focus_areas').select(COLUMNS).in('id', [...areaIds])) as {
       data: ChFocusLoopRow[] | null;

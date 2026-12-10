@@ -1,12 +1,11 @@
 import 'server-only';
 
 /**
- * Behind `coachhelm_verdicts_v1` (off): after a focus area is created from a
- * read, stamp its prescription fields (04 §1.3) in a SECOND write, so the
- * create itself never carries a column the live table may not have yet.
+ * After a focus area is created from a read, stamp its prescription fields
+ * (04 §1.3) in a SECOND write, so the create itself never carries a column
+ * the live table may not have yet.
  *
- * Best-effort by contract. Flag off: nothing is read or written. The
- * migration not applied yet (42703 / 42P01 / PGRST204 / PGRST205): logged
+ * Best-effort by contract. The migration not applied yet (42703 / 42P01 / PGRST204 / PGRST205): logged
  * once as an info event and reported as `schema_missing`. Any other failure
  * is logged as a warning. The focus area the caller just created stands in
  * every case; a missing prescription only means no verdict later.
@@ -18,14 +17,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/types/database';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
-import { withPlayerCoachHelmTeams } from '@/lib/coachhelm/canary';
-import { isFlagEnabled } from '@/lib/flags';
-import { VERDICTS_FLAG, isVerdictsEnabled } from './flag';
 import { buildPrescriptionFromRead, toColumnPatch, type AssignedBy, type NoCriterionReason } from './prescription';
 import { isMissingSchemaError } from './schema-missing';
 
 export type StampPrescriptionResult =
-  | { status: 'flag_off' }
   | { status: 'schema_missing' }
   | { status: 'read_failed' }
   | { status: 'write_failed' }
@@ -48,19 +43,6 @@ export async function stampPrescriptionFromRead(
   client: SupabaseClient<Database>,
   args: StampPrescriptionArgs,
 ): Promise<StampPrescriptionResult> {
-  // HELM_COACHHELM_TEAMS canary: the flag is read in the player's team scope
-  // (one team read through the caller's client). Unset: nothing extra is read.
-  // The global flag off still reads nothing at all.
-  if (!isFlagEnabled(VERDICTS_FLAG)) return { status: 'flag_off' };
-  return withPlayerCoachHelmTeams(args.playerId, () => client, () => stampInScope(client, args));
-}
-
-async function stampInScope(
-  client: SupabaseClient<Database>,
-  args: StampPrescriptionArgs,
-): Promise<StampPrescriptionResult> {
-  if (!isVerdictsEnabled()) return { status: 'flag_off' };
-
   try {
     // Scoped to the player, as resolveEvidenceRevisionForInsight is: a
     // cross-player insight id reads no row.

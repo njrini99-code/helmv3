@@ -44,7 +44,6 @@ import {
   type CoachWeights,
 } from '@/lib/coachhelm/v3/ranking/score';
 import { buildExposureRows } from '@/lib/coachhelm/v3/effectiveness/exposure-rows';
-import { isSupportPassEnabled } from '@/lib/coachhelm/v3/support/flag';
 import type { Goal } from '@/lib/coachhelm/v3/goals/types';
 import { loadActiveGoals } from '@/lib/coachhelm/v3/goals/loader';
 import {
@@ -309,7 +308,7 @@ function recordExposureForReturned(
   // rankEvidenceInsights, used to sort, then dropped. Every ranked surface
   // (feeds, hub signal, roster card, round takeaway) passes it; a surface that
   // truly did not rank passes nothing rather than a fabricated 0.
-  const rows = buildExposureRows(unique, surface, coachId, scoreById, { rankFactors: isSupportPassEnabled() });
+  const rows = buildExposureRows(unique, surface, coachId, scoreById);
   // Fire-and-forget — the writer is failure-silent, so we don't await it into
   // the render path (and a rejected promise can't surface because it never
   // rejects). `void` documents the deliberate non-await.
@@ -909,10 +908,9 @@ async function getInsightsForCoachWithMetaImpl(
   // per-player; on the coach sweep (no player_id) we rank with no goals — the
   // floor/confidence/damping/coachability terms still order the feed
   // correctly. When a specific player is requested we load their goals.
-  // Weights on the sweep: neutral, unless `coachhelm_corrections_v1` is on,
-  // then each player's primary-coach weights from one batched read
-  // (`loadCoachWeightsForPlayers`; flag off it returns an empty map with no
-  // read, so the sweep still ranks with `{}`).
+  // Weights on the sweep: each player's primary-coach weights from one
+  // batched read (`loadCoachWeightsForPlayers`; a player with none ranks
+  // with `{}`).
   let goals: Goal[] = [];
   let weights: CoachWeights | ((insight: EvidenceInsight) => CoachWeights) = {};
   if (opts.player_id) {
@@ -995,9 +993,8 @@ export async function getInsightsForCoachWithMeta(
  * caller is responsible for having scoped `playerIds` to a team it owns (the
  * roster view derives them from active members of the coach's resolved team).
  *
- * Ranking mirrors the team sweep: no per-player goals and neutral coach
- * weights unless `coachhelm_corrections_v1` is on (then each player's
- * primary-coach weights, one batched read; the roster card only needs the
+ * Ranking mirrors the team sweep: no per-player goals and each player's
+ * primary-coach weights (one batched read; the roster card only needs the
  * head insight),
  * then the SAME `collapseParScoring` → `dedupeBySubject` pipeline every surface
  * applies. Returns `[]` for any player with no visible rows (Map omits absent
@@ -1099,11 +1096,10 @@ async function getTopInsightsForPlayersImpl(
     .filter((r): r is EvidenceInsight => r !== null);
 
   // Group per player, then apply the SAME rank → collapse → dedupe → slice
-  // pipeline `getInsightsForPlayer` applies — but with NEUTRAL goals (`[]`)
-  // and neutral weights (`{}`) unless `coachhelm_corrections_v1` is on, the
-  // batched-sweep convention: loading each player's goals here would mean N
-  // extra queries for one roster card render (the corrections weights are one
-  // batched read for the whole roster).
+  // pipeline `getInsightsForPlayer` applies — but with NEUTRAL goals (`[]`),
+  // the batched-sweep convention: loading each player's goals here would mean
+  // N extra queries for one roster card render (the corrections weights are
+  // one batched read for the whole roster).
   //
   // A6 top-N audit correction: this does NOT guarantee agreement with the
   // per-player feed's head. `getInsightsForPlayer` ranks with that player's
@@ -1128,10 +1124,8 @@ async function getTopInsightsForPlayersImpl(
   const exposureRows: ReturnType<typeof buildExposureRows> = [];
   const scoresByPlayer = new Map<string, ReturnType<typeof scoreMap>>();
   const plan = await readsDeliveryPlan(supabase, [...byPlayer.keys()]);
-  const supportFactors = isSupportPassEnabled();
-  // Neutral weights unless `coachhelm_corrections_v1` is on: then each
-  // player's primary-coach weights, loaded once for the whole roster (flag
-  // off: an empty map and no read, so every player still ranks with `{}`).
+  // Each player's primary-coach weights, loaded once for the whole roster (a
+  // player with none ranks with `{}`).
   const weightsByPlayer = await loadCoachWeightsForPlayers(supabase, [...byPlayer.keys()]).catch(
     () => new Map<string, CoachWeights>(),
   );
@@ -1148,7 +1142,7 @@ async function getTopInsightsForPlayersImpl(
     if (opts.drawnLater) scoresByPlayer.set(pid, scoreMap(rankedScored));
     else
       exposureRows.push(
-        ...buildExposureRows(sliced, 'roster_card', null, scoreMap(rankedScored), { rankFactors: supportFactors }),
+        ...buildExposureRows(sliced, 'roster_card', null, scoreMap(rankedScored)),
       );
   }
   if (opts.drawnLater) {
@@ -1161,7 +1155,7 @@ async function getTopInsightsForPlayersImpl(
           if (ins) drawnByPlayer.set(ins.player_id, [...(drawnByPlayer.get(ins.player_id) ?? []), ins]);
         }
         const rows = [...drawnByPlayer].flatMap(([pid, list]) =>
-          buildExposureRows(list, 'roster_card', null, scoresByPlayer.get(pid) ?? new Map(), { rankFactors: supportFactors }),
+          buildExposureRows(list, 'roster_card', null, scoresByPlayer.get(pid) ?? new Map()),
         );
         if (rows.length > 0) void recordInsightExposure(rows);
       },

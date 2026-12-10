@@ -1,8 +1,7 @@
 /**
- * Loads the corrections W is computed from (Slice 6a, flag
- * `coachhelm_corrections_v1`). Called only by `loadCoachWeightsForPlayer` and
- * `loadCoachWeightsForPlayers` (v3/ranking/score.ts) when the flag is on; the
- * arithmetic lives in the pure `coach-weights.ts`.
+ * Loads the corrections W is computed from (Slice 6a). Called only by
+ * `loadCoachWeightsForPlayer` and `loadCoachWeightsForPlayers`
+ * (v3/ranking/score.ts); the arithmetic lives in the pure `coach-weights.ts`.
  *
  * Batched: one read per table for a whole roster (`.in()` chunked at
  * ID_CHUNK_SIZE), and every coach's FULL correction history, paged past the

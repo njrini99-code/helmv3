@@ -219,7 +219,7 @@ export interface ChPlayerProfile {
   cacheError: boolean;
   /** The Tour's averages by metric id (the team's own tour). */
   bench: Record<string, number>;
-  /** `loop`: the focus area's target, progress and verdict (CoachHelm chs-11), only with `coachhelm_verdicts_v1` on and a prescription stamped. */
+  /** `loop`: the focus area's target, progress and verdict (CoachHelm chs-11), only with a prescription stamped. */
   focusAreas: Array<{ id: string; title: string; baseline: number | null; current: number | null; target: number | null; metric: string | null; status: string | null; loop?: ChFocusLoop }>;
   goals: Array<{ id: string; title: string; metric: string | null; state: string | null; current: number | null; target: number | null; baseline: number | null }>;
   /** The focus-area or goal read filled `DEV_LIST_CAP`: older rows may be missing. Absent otherwise. */
@@ -419,7 +419,7 @@ export async function loadPlayerProfile(input: {
   const bench = benchRes ?? new Map<string, number>();
   if (focusRes.error) chLogServer('stats', 'focusAreas', focusRes.error, 'development');
   if (goalsRes.error) chLogServer('stats', 'goals', goalsRes.error, 'development');
-  // CoachHelm chs-11: each focus area's prescription and verdict loop (flag `coachhelm_verdicts_v1`; off, nothing is read).
+  // CoachHelm chs-11: each focus area's prescription and verdict loop.
   const loops = await loadFocusLoops(
     supabase,
     input.playerId,

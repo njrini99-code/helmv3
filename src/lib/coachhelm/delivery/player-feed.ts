@@ -79,7 +79,7 @@ export function applyPlayerFeedbackOverlay(
  * they were, and nothing extra is read. On: the reads a live focus area came
  * from are loaded for these players, so the fold never hides one. Read once
  * per call so one response never mixes the two. (`rank_factors` on exposure
- * rows belongs to Slice 1, flag `coachhelm_support_v1`.)
+ * rows belongs to Slice 1, the support pass.)
  */
 export async function readsDeliveryPlan(
   supabase: SupabaseClient,

@@ -1,16 +1,15 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
-import { teamPoolEnabled } from '@/lib/coachhelm/v3/team-pool/flag';
 import { chLogServer } from '../lib/track-server';
 import type { ChCoachPlayerScope } from './coachhelm-player';
 import { coachDiveCore } from './coachhelm-player';
 import { playerDiveCore } from './coachhelm-dive';
-import { READ_CALLS, type ChReadCalls } from './coachhelm-read-calls';
+import { READ_CALLS } from './coachhelm-read-calls';
 import { loadReadExtras } from './coachhelm-read-extras';
 import { toChReadView, type ChReadView } from './coachhelm-read-view-shape';
 import type { ChViewLoad } from './coachhelm-views-shape';
 
-const calls = (): ChReadCalls => ({ ...READ_CALLS, teamPool: teamPoolEnabled() });
+const calls = () => READ_CALLS;
 
 /**
  * A coach's read: the same `coach_feed` set Deep dive records today (parity; R3), then the read's own rounds beside it (the trend, how

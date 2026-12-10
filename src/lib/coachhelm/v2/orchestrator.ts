@@ -79,7 +79,7 @@ import type {
 } from './types';
 import { describeError, toDbErrorMetadata } from '@/lib/utils/describe-error';
 import { runTier1Generators } from './tier1-runner';
-import { isSupportPassEnabled, runSupportPass } from '@/lib/coachhelm/v3/support/run-pass';
+import { runSupportPass } from '@/lib/coachhelm/v3/support/run-pass';
 import { createRunInsightCollector } from '@/lib/coachhelm/v3/support/run-collector';
 
 interface RoundReviewShotRow {
@@ -478,12 +478,11 @@ class CoachHelmIntelligence {
     // instead of all ~21 at once, each retried ONCE on a transient database
     // fault — see tier1-runner.ts. Same settled-array contract as the
     // Promise.allSettled it replaces.
-    // Slice 1 (flag coachhelm_support_v1, off): the support pass runs BH over
-    // exactly the rows this run's generators and composites upserted, so the
-    // run opens a collector that `upsertInsightV3` records each written id
-    // into. Flag off → no collector, nothing recorded, the calls run as before.
-    const supportEnabled = runInsightGenerators && isSupportPassEnabled();
-    const runCollector = supportEnabled ? createRunInsightCollector() : null;
+    // Slice 1: the support pass runs BH over exactly the rows this run's
+    // generators and composites upserted, so the run opens a collector that
+    // `upsertInsightV3` records each written id into. No generators this run
+    // → no collector, nothing recorded.
+    const runCollector = runInsightGenerators ? createRunInsightCollector() : null;
     const runTier1 = () => runTier1Generators(tier1Generators);
     const runTier1InRun = () => (runCollector ? runCollector.run(runTier1) : runTier1());
     let tier1Settled: PromiseSettledResult<unknown>[];
@@ -579,11 +578,10 @@ class CoachHelmIntelligence {
         });
     void compositeSummary;
 
-    // Slice 1 (flag coachhelm_support_v1, off): support, BH across every
-    // candidate this run wrote, shrinkage and the claim ladder, merged into
-    // each row's evidence, plus one run-log row. Off → never entered, nothing
-    // read or written. Failure-isolated inside runSupportPass.
-    if (supportEnabled && runCollector) {
+    // Slice 1: support, BH across every candidate this run wrote, shrinkage
+    // and the claim ladder, merged into each row's evidence, plus one run-log
+    // row. Failure-isolated inside runSupportPass.
+    if (runCollector) {
       await runSupportPass({
         playerId,
         insightIds: runCollector.ids(),

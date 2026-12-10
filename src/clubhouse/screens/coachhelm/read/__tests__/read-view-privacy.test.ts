@@ -19,7 +19,7 @@ const CAUSE = {
   alternatives: [{ label: 'From 175+ yards', arm_a: { n: 28, failures: 16 }, arm_b: { n: 40, failures: 10 }, lift: 2.3 }],
   checked: { holes_with_full_record: 18, of: 20, fields_missing: ['lie'] },
 };
-const CALLS = { ...READ_CALLS, teamPool: false };
+const CALLS = { ...READ_CALLS, teamPoolOnLadder: 'never' as const };
 const SUPPORT = { range_lo: 1.1, range_hi: 2.9, gap_unit: 'metric_unit', testable: true };
 const RANGE = rangeWords(SUPPORT)!;
 const raw = (cause: Record<string, unknown> | null = CAUSE): EvidenceInsight => {
@@ -29,7 +29,7 @@ const raw = (cause: Record<string, unknown> | null = CAUSE): EvidenceInsight => 
 
 function detail(role: 'coach' | 'player', row = raw()): ChReadDetail {
   const viewer = role === 'coach' ? ({ role: 'coach', first: 'Priya' } as const) : ({ role: 'player' } as const);
-  const base = toChInsight(row, { tour: PREVIEW_TOUR, viewer, engine: { flags: { support: true }, now: '2026-11-01T00:00:00.000Z' } as never });
+  const base = toChInsight(row, { tour: PREVIEW_TOUR, viewer, engine: { now: '2026-11-01T00:00:00.000Z' } });
   const deep = toChDeepInsight(row, base, { rounds: new Map(), focusAreas: [], goals: [], themes: null }, (s) => s, role);
   return toChReadDetail(row, deep, role, 'Priya', CALLS, {});
 }
@@ -118,7 +118,7 @@ describe('the read payload', () => {
 
   it('the extra reads that failed reach the screen, and are absent when none did', () => {
     const row = raw();
-    const base = toChInsight(row, { tour: PREVIEW_TOUR, viewer: { role: 'coach', first: 'Priya' }, engine: { flags: { support: true }, now: '2026-11-01T00:00:00.000Z' } as never });
+    const base = toChInsight(row, { tour: PREVIEW_TOUR, viewer: { role: 'coach', first: 'Priya' }, engine: { now: '2026-11-01T00:00:00.000Z' } });
     const deep = toChDeepInsight(row, base, { rounds: new Map(), focusAreas: [], goals: [], themes: null }, (s) => s, 'coach');
     const dive: ChDeepDive = { list: [deep], tour: 'Tour', rounds: null, themes: {}, roundsFailed: false, plansFailed: false, themesFailed: false, counts: diveCounts([deep]) };
     const head = { playerId: null, name: 'You', first: 'You' };
@@ -188,7 +188,7 @@ describe('a likely cause told in the row’s own words', () => {
   };
   const build = (role: 'coach' | 'player', row: EvidenceInsight) => {
     const viewer = role === 'coach' ? ({ role: 'coach', first: 'Priya' } as const) : ({ role: 'player' } as const);
-    const base = toChInsight(row, { tour: PREVIEW_TOUR, viewer, engine: { flags: { support: true, cause: true, audit: true }, now: '2026-11-01T00:00:00.000Z', viewer } as never });
+    const base = toChInsight(row, { tour: PREVIEW_TOUR, viewer, engine: { now: '2026-11-01T00:00:00.000Z', viewer } });
     const deep = toChDeepInsight(row, base, { rounds: new Map(), focusAreas: [], goals: [], themes: null }, (s) => s, role);
     return { base, deep, detail: toChReadDetail(row, deep, role, 'Priya', CALLS, {}) };
   };
@@ -258,11 +258,11 @@ describe('a player’s read never carries the team pool, a teammate or a coach-o
       } as unknown as EvidenceInsight['evidence'],
     };
   };
-  const ON = { ...READ_CALLS, teamPool: true };
+  const ON = READ_CALLS;
   const view = (role: 'coach' | 'player') => {
     const row = pooled();
     const viewer = role === 'coach' ? ({ role: 'coach', first: 'Eli' } as const) : ({ role: 'player' } as const);
-    const base = toChInsight(row, { tour: PREVIEW_TOUR, viewer, engine: { flags: { support: true, cause: true }, now: '2026-11-01T00:00:00.000Z', viewer } as never });
+    const base = toChInsight(row, { tour: PREVIEW_TOUR, viewer, engine: { now: '2026-11-01T00:00:00.000Z', viewer } });
     const deep = toChDeepInsight(row, base, { rounds: new Map(), focusAreas: [], goals: [], themes: null }, (s) => s, role);
     const dive: ChDeepDive = { list: [deep], tour: 'Tour', rounds: null, themes: {}, roundsFailed: false, plansFailed: false, themesFailed: false, counts: diveCounts([deep]) };
     const head = role === 'coach' ? { playerId: row.player_id, name: 'Eli Brandt', first: 'Eli' } : { playerId: null, name: 'You', first: 'You' };
