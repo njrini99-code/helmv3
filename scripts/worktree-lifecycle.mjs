@@ -387,7 +387,11 @@ for (const b of allBranches) {
     prState: pr.state ?? null,
     prHeadSha: pr.headSha ?? null,
     contentInMain:
-      pr.state === 'MERGED' && pr.headSha && pr.headSha !== localSha ? isContentInMain(localSha) : null,
+      pr.state === 'MERGED' && pr.headSha && pr.headSha !== localSha
+        ? isContentInMain(localSha)
+        : pr.lookup === 'OK' && (!pr.state || pr.state === 'NONE') && localSha
+          ? isContentInMain(localSha)
+          : null,
   });
   rows.push({
     kind: 'branch',
@@ -590,7 +594,7 @@ const humanRows = rows.filter(
 );
 if (humanRows.length) {
   console.log('');
-  console.log('  STANDING AUTHORIZATION covers ONLY DELETE_MERGED_EXACT, DELETE_MERGED_CONTENT and PARKABLE.');
+  console.log('  STANDING AUTHORIZATION covers ONLY DELETE_MERGED_EXACT, DELETE_MERGED_CONTENT, DELETE_IN_MAIN and PARKABLE.');
   console.log(`  ${humanRows.length} row(s) carry a verdict that requires a human and will never be`);
   console.log('  acted on automatically — including NO_UPSTREAM_UNIQUE_WORK, which is the');
   console.log('  only copy of real commits, and KEEP_PR_OWNER_INTENT_REQUIRED, which is an');
