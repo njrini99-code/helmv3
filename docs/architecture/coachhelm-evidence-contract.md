@@ -2486,8 +2486,8 @@ where they differ.
   `upsertInsight` refused (p = 1). A gated and an ungated caller get the same
   q for the same data. `support.m_basis` and the run log (`m_recorded`,
   `m_gated`, `m_refused`) record the split.
-- Floors come from `FAMILY_FLOORS` (`engine/read-floor-table.ts`) whatever
-  `coachhelm_reads_v1_copy` says. Two-arm contrasts hold every arm to its
+- Floors come from `FAMILY_FLOORS` (`engine/read-floor-table.ts`), the
+  same table the generators publish under. Two-arm contrasts hold every arm to its
   floor (at least 6; pressure 6 practice + 6 tournament, tee 20 driver + 12
   non-driver) and fail with `below_arm_floor`. `ladder_reasons` puts the
   binding floor first (the one furthest from passing).

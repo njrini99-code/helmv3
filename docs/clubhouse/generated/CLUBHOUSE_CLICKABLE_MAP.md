@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1915 controls in 415 files; 16 forward their caller's id.
+1901 controls in 413 files; 16 forward their caller's id.
 
 ## P001 Shell
 
@@ -1897,7 +1897,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P013 CoachHelm
 
-305 controls.
+291 controls.
 
 ### `src/clubhouse/screens/coachhelm/CoachHelmOffNotice.tsx`
 
@@ -2162,17 +2162,6 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P013-132 114 `button` "{name}{{n} rounds|} {{fmt}|—}" (button, onClick)
 - CTL-P013-133 171 `button` "{hole_number} {—|{+{to_par}|{E|…" (button, onClick)
 
-### `src/clubhouse/screens/coachhelm/file/AnalystRead.tsx`
-
-- CTL-P013-134 121 `Button` "The {length} rounds behind it" (button, onClick)
-- CTL-P013-135 251 `Button` "The {length} rounds behind it" (button, onClick)
-- CTL-P013-136 258 `Button` "Set as focus" (button, onClick)
-- CTL-P013-137 262 `Button` "Not useful" (button, onClick)
-- CTL-P013-138 265 `Button` "Wrong" (button, onClick)
-- CTL-P013-139 301 `Button` "Cancel" (button, onClick)
-- CTL-P013-140 304 `Button` "Mark as wrong" (button)
-- CTL-P013-141 334 `Link` "{date}{, {course}|}{, {score}|} {line}" (link, href)
-
 ### `src/clubhouse/screens/coachhelm/file/IntentSheet.tsx`
 
 - CTL-P013-142 43 `Button` "Discard" (button, onClick)
@@ -2185,18 +2174,18 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/file/PlayerFile.tsx`
 
-- CTL-P013-149 133 `Button` "Try again" (button, onClick)
-- CTL-P013-150 230 `Button` "Accept" (button)
-- CTL-P013-151 233 `Button` "Decline" (button)
-- CTL-P013-152 270 `Button` "Message {first}" (button, href) CH-13386
-- CTL-P013-153 365 `PhoneIconAction` "More for {first}" (onClick)
-- CTL-P013-154 378 `Link` "{name} {{{line} ·|}Reads didn’t load|{…" (link, href)
-- CTL-P013-155 401 `button` "More for {first}" (button, onClick)
-- CTL-P013-156 439 `button` "Try again" (button, onClick) CH-13761
+- CTL-P013-149 128 `Button` "Try again" (button, onClick)
+- CTL-P013-150 225 `Button` "Accept" (button)
+- CTL-P013-151 228 `Button` "Decline" (button)
+- CTL-P013-152 264 `Button` "Message {first}" (button, href) CH-13386
+- CTL-P013-153 357 `PhoneIconAction` "More for {first}" (onClick)
+- CTL-P013-154 370 `Link` "{name} {{{line} ·|}Reads didn’t load|{…" (link, href)
+- CTL-P013-155 393 `button` "More for {first}" (button, onClick)
+- CTL-P013-156 431 `button` "Try again" (button, onClick) CH-13761
 
 ### `src/clubhouse/screens/coachhelm/file/YourWeek.tsx`
 
-- CTL-P013-157 124 `Button` "Go to Rounds" (button, href) CH-13386
+- CTL-P013-157 120 `Button` "Go to Rounds" (button, href) CH-13386
 
 ### `src/clubhouse/screens/coachhelm/file/cards.tsx`
 
@@ -2350,8 +2339,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/team/TeamBoard.tsx`
 
-- CTL-P013-260 289 `TeamReadsLink` "Team reads (ledger)" (link, href)
-- CTL-P013-261 379 `Button` "Go to Roster" (button, href)
+- CTL-P013-261 375 `Button` "Go to Roster" (button, href)
 
 ### `src/clubhouse/screens/coachhelm/team/TeamHole.tsx`
 
@@ -2419,14 +2407,6 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P013-294 261 `button` "Because {length} {pluralWord}" (button, onClick)
 - CTL-P013-295 273 `a` "{title}" (link, href)
 - CTL-P013-296 404 `Button` "{label}" (button, href) CH-13370
-
-### `src/clubhouse/screens/coachhelm/views/TeamReads.tsx`
-
-- CTL-P013-297 34 `BackLink` "CoachHelm" (link, href)
-- CTL-P013-298 117 `Link` "{name} {text}" (link, href)
-- CTL-P013-299 143 `Link` "{name} {text}" (link, href)
-- CTL-P013-300 162 `Link` "{name} {lost} {certainty} {distinct} {…" (link, href)
-- CTL-P013-301 181 `Link` "Team reads What the team shares, said …" (link, href)
 
 ### `src/clubhouse/screens/coachhelm/views/TrackRecord.tsx`
 

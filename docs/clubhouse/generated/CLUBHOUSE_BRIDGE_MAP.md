@@ -1825,7 +1825,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 130436 | CH-13395 | 04 Empty | `PRACTICE_NEW_PLAN_AND_SOMEONE_WITH_NO` | implemented | Practice: New plan, and someone with no team |
 | 130437 | CH-13396 | 04 Empty | `PRACTICE_A_COACHS_FIRST_PLAN_OR_NO` | implemented | Practice: a coach's first plan, or no practice this week |
 | 130438 | CH-13397 | 04 Empty | `PRACTICE_A_PLAYER_WITH_NOTHING_PUBLISHED` | implemented | Practice: a player with nothing published |
-| 130439 | CH-13316 | 04 Empty | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE_2` | implemented | CoachHelm reads: the coach's Team reads page with no read saved for anyone on the roster yet |
+| 130439 | CH-13316 | 04 Empty | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE_2` | deprecated | (retired 2026-12-10, with CoachHelm reads) CoachHelm reads: the coach's Team reads page with no read saved for anyone on the roster yet |
 | 130490 | CH-13385 | 04 Empty | `WHATS_NEW_SOMEONE_WITH_NO_TEAM` | implemented | What’s new: someone with no team (no organization, or the team lookup answered none; a lookup that failed is CH-13231; GAP-S-36) |
 | 130491 | CH-13386 | 04 Empty | `A_PLAYER_FILE_OR_YOUR_WEEK_FOR` | implemented | A player file or Your week for a player with no rounds (GAP-S-23) |
 | 130501 | CH-13120 | 05 Validation | `ASK_SEND_WHILE_AN_ACTION_CARD_WAITS` | implemented | Ask: Send while an action card waits for Confirm or Cancel |
@@ -1873,11 +1873,11 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 130648 | CH-13083 | 06 Server / system error | `PRACTICE_A_NEW_DRILL_SAVED` | implemented | Practice: a new drill saved |
 | 130649 | CH-13084 | 06 Server / system error | `PRACTICE_OFFLINE_WHILE_EDITING` | implemented | Practice: offline while editing |
 | 130650 | CH-13008 | 06 Server / system error | `REMOVE_FOCUS_ON_A_READ_FAILS` | implemented | Remove focus on a read fails (written when its Undo toast goes) |
-| 130651 | CH-13015 | 06 Server / system error | `COACHHELM_READS_SET_AS_FOCUS_ON_THE` | implemented | CoachHelm reads (`coachhelm_reads_v1`): Set as focus on the analyst's card fails |
-| 130652 | CH-13016 | 06 Server / system error | `COACHHELM_READS_NOT_USEFUL_ON_THE_ANALYSTS` | implemented | CoachHelm reads: Not useful on the analyst's card fails |
-| 130653 | CH-13017 | 06 Server / system error | `COACHHELM_READS_WRONG_ON_THE_ANALYSTS_CARD` | implemented | CoachHelm reads: Wrong (with its reason) on the analyst's card fails |
-| 130654 | CH-13215 | 06 Server / system error | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE` | implemented | CoachHelm reads (`coachhelm_reads_v1`): the coach's Team reads page (`?view=team-reads`) did not load (the roster, the names or the saved reads) |
-| 130655 | CH-13216 | 06 Server / system error | `COACHHELM_READS_THE_PLAYERS_OWN_READ_ON` | implemented | CoachHelm reads: the player's own read on Your week did not load (their team membership or the saved read) |
+| 130651 | CH-13015 | 06 Server / system error | `COACHHELM_READS_SET_AS_FOCUS_ON_THE` | deprecated | (retired 2026-12-10, with CoachHelm reads) CoachHelm reads (`coachhelm_reads_v1`): Set as focus on the analyst's card fails |
+| 130652 | CH-13016 | 06 Server / system error | `COACHHELM_READS_NOT_USEFUL_ON_THE_ANALYSTS` | deprecated | (retired 2026-12-10, with CoachHelm reads) CoachHelm reads: Not useful on the analyst's card fails |
+| 130653 | CH-13017 | 06 Server / system error | `COACHHELM_READS_WRONG_ON_THE_ANALYSTS_CARD` | deprecated | (retired 2026-12-10, with CoachHelm reads) CoachHelm reads: Wrong (with its reason) on the analyst's card fails |
+| 130654 | CH-13215 | 06 Server / system error | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE` | deprecated | (retired 2026-12-10, with CoachHelm reads) CoachHelm reads (`coachhelm_reads_v1`): the coach's Team reads page (`?view=team-reads`) did not load (the roster, the names or the saved reads) |
+| 130655 | CH-13216 | 06 Server / system error | `COACHHELM_READS_THE_PLAYERS_OWN_READ_ON` | deprecated | (retired 2026-12-10, with CoachHelm reads) CoachHelm reads: the player's own read on Your week did not load (their team membership or the saved read) |
 | 130690 | CH-13285 | 06 Server / system error | `WHATS_NEW_ONE_OR_TWO_KINDS_DONT` | implemented | What’s new: one or two kinds don’t load (insights, patterns or the roster behind them, focus areas) while the rest answered (GAP-S-02) |
 | 130691 | CH-13286 | 06 Server / system error | `PRACTICE_ONE_PART_OF_A_PAGE_DOESNT` | implemented | Practice: one part of a page doesn’t load: the team's plan format (on a plan, or on Plan format), a saved template picked for New plan, or part of the drill bank (GAP-S-03, GAP-S-07, GAP-S-28, GAP-S-37) |
 | 130701 | CH-13901 | 07 Network / offline | `AN_INSIGHT_IS_DISMISSED` | implemented | An insight is dismissed |

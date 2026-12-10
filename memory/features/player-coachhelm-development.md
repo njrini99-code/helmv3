@@ -609,10 +609,9 @@ The player's "Your week" is part of it
 
 ## Read freshness (CoachHelm supercharge Slice 0b, 2026-10-20)
 
-Every v3 read now records which rounds it read. With
-`coachhelm_reads_v1_copy` off, nothing a coach or player sees changes. The
-displayed window bounds, the floors, the revision key and the sweep are all
-behind that flag.
+Every v3 read now records which rounds it read. The displayed window bounds,
+the floors, the revision key and the sweep were behind `coachhelm_reads_v1_copy`
+(on in production); the flag was removed on 2026-12-10 and they always apply.
 
 - Stamp fields (always on, shown nowhere today): `v3/engine/read-window.ts`
   writes the following into every generator read (`BaseGenerator.run`) and

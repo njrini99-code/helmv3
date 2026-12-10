@@ -573,7 +573,6 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `src/lib/coachhelm/README.md` | current | - | - | yes | 7 |
 | `src/lib/coachhelm/v3/README.md` | current | - | - | yes | - |
 | `src/lib/coachhelm/v3/analyst/README.md` | current | - | - | yes | - |
-| `src/lib/coachhelm/v3/analyst/writer/README.md` | current | - | - | - | - |
 | `src/lib/coachhelm/v3/chat/knowledge/eval/README.md` | current | - | - | - | - |
 | `supabase/demo/README.md` | current | - | - | yes | - |
 | `supabase/functions/README.md` | current | - | - | - | - |
