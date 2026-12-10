@@ -7,7 +7,7 @@ const read = (path: string) => readFileSync(join(repo, path), 'utf8');
 
 describe('CoachHelm product-truth contracts (#384)', () => {
   it('insight rows cite source_refs and avoid bare claims', () => {
-    // NOTE: src/lib/coachhelm/v2/** is the GolfHelm engine. BaseballHelm's
+    // NOTE: src/lib/coachhelm/core/** is the GolfHelm engine. BaseballHelm's
     // CoachHelm insight composer lives under coachhelm/baseball/generators.
     const composites = read('src/lib/coachhelm/baseball/generators/composites.ts');
     expect(composites).toMatch(/source_refs/);

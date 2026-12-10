@@ -2094,23 +2094,23 @@
         "category": "services"
       },
       {
-        "id": "services:src/lib/coachhelm/v2/**",
-        "pattern": "src/lib/coachhelm/v2/**",
+        "id": "services:src/lib/coachhelm/core/**",
+        "pattern": "src/lib/coachhelm/core/**",
         "category": "services"
       },
       {
-        "id": "services:src/lib/coachhelm/v2/post-round-trigger.ts",
-        "pattern": "src/lib/coachhelm/v2/post-round-trigger.ts",
+        "id": "services:src/lib/coachhelm/core/post-round-trigger.ts",
+        "pattern": "src/lib/coachhelm/core/post-round-trigger.ts",
         "category": "services"
       },
       {
-        "id": "services:src/lib/coachhelm/v2/shot-analysis/**",
-        "pattern": "src/lib/coachhelm/v2/shot-analysis/**",
+        "id": "services:src/lib/coachhelm/core/shot-analysis/**",
+        "pattern": "src/lib/coachhelm/core/shot-analysis/**",
         "category": "services"
       },
       {
-        "id": "services:src/lib/coachhelm/v2/stats/**",
-        "pattern": "src/lib/coachhelm/v2/stats/**",
+        "id": "services:src/lib/coachhelm/core/stats/**",
+        "pattern": "src/lib/coachhelm/core/stats/**",
         "category": "services"
       },
       {
@@ -2691,18 +2691,18 @@
         "category": "tests"
       },
       {
-        "id": "tests:src/test/coachhelm/v2/**",
-        "pattern": "src/test/coachhelm/v2/**",
+        "id": "tests:src/test/coachhelm/core/**",
+        "pattern": "src/test/coachhelm/core/**",
         "category": "tests"
       },
       {
-        "id": "tests:src/test/coachhelm/v2/post-round-trigger.test.ts",
-        "pattern": "src/test/coachhelm/v2/post-round-trigger.test.ts",
+        "id": "tests:src/test/coachhelm/core/post-round-trigger.test.ts",
+        "pattern": "src/test/coachhelm/core/post-round-trigger.test.ts",
         "category": "tests"
       },
       {
-        "id": "tests:src/test/coachhelm/v2/shot-analysis/**",
-        "pattern": "src/test/coachhelm/v2/shot-analysis/**",
+        "id": "tests:src/test/coachhelm/core/shot-analysis/**",
+        "pattern": "src/test/coachhelm/core/shot-analysis/**",
         "category": "tests"
       },
       {
@@ -14836,97 +14836,87 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/features/contextual.ts",
+          "path": "src/lib/coachhelm/core/features/contextual.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/features/sequence.ts",
+          "path": "src/lib/coachhelm/core/features/sequence.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/features/temporal.ts",
+          "path": "src/lib/coachhelm/core/features/temporal.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/gate.ts",
+          "path": "src/lib/coachhelm/core/gate.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/learning/behavior-learner.ts",
+          "path": "src/lib/coachhelm/core/learning/behavior-learner.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/learning/cross-learner.ts",
+          "path": "src/lib/coachhelm/core/learning/cross-learner.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/approach-analytics.ts",
+          "path": "src/lib/coachhelm/core/mining/causal-engine.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/causal-engine.ts",
+          "path": "src/lib/coachhelm/core/mining/correlation-discovery.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/correlation-discovery.ts",
+          "path": "src/lib/coachhelm/core/mining/course-management.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/course-management.ts",
+          "path": "src/lib/coachhelm/core/mining/lie-specific-analysis.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/lie-specific-analysis.ts",
+          "path": "src/lib/coachhelm/core/mining/pattern-miner.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/pattern-miner.ts",
-          "anchor": "src/lib/supabase/admin"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/pattern-miner.ts",
+          "path": "src/lib/coachhelm/core/mining/pattern-miner.ts",
           "anchor": "src/lib/admin/emit-throttle"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/shot-pattern-miner.ts",
+          "path": "src/lib/coachhelm/core/mining/shot-pattern-miner.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/shot-state-intelligence.ts",
+          "path": "src/lib/coachhelm/core/mining/shot-state-intelligence.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/tee-strategy.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/prediction/performance-predictor.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/prediction/performance-predictor.ts",
-          "anchor": "src/lib/supabase/admin"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/prediction/trajectory-forecaster.ts",
+          "path": "src/lib/coachhelm/core/prediction/trajectory-forecaster.ts",
           "anchor": "src/lib/supabase/admin"
         }
       ]
@@ -15012,16 +15002,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/alerts.ts",
           "anchor": "src/lib/supabase/server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/alerts.ts",
-          "anchor": "src/lib/auth/action-rate-limit"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/alerts.ts",
-          "anchor": "src/lib/supabase/bounded-query"
         },
         {
           "kind": "import_graph",
@@ -15115,52 +15095,47 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/dashboard-error-classifier.ts",
+          "path": "src/lib/coachhelm/core/dashboard-error-classifier.ts",
           "anchor": "src/lib/supabase/bounded-query"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/features/sequence.ts",
+          "path": "src/lib/coachhelm/core/features/sequence.ts",
           "anchor": "src/lib/supabase/fetch-all-rows"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/correlation-discovery.ts",
+          "path": "src/lib/coachhelm/core/mining/correlation-discovery.ts",
           "anchor": "src/lib/supabase/fetch-all-rows"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/course-management.ts",
+          "path": "src/lib/coachhelm/core/mining/course-management.ts",
           "anchor": "src/lib/supabase/fetch-all-rows"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/lie-specific-analysis.ts",
+          "path": "src/lib/coachhelm/core/mining/lie-specific-analysis.ts",
           "anchor": "src/lib/supabase/fetch-all-rows"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/pattern-miner.ts",
+          "path": "src/lib/coachhelm/core/mining/pattern-miner.ts",
           "anchor": "src/lib/supabase/untyped"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/shot-pattern-miner.ts",
+          "path": "src/lib/coachhelm/core/mining/shot-pattern-miner.ts",
           "anchor": "src/lib/supabase/fetch-all-rows"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/shot-state-intelligence.ts",
+          "path": "src/lib/coachhelm/core/mining/shot-state-intelligence.ts",
           "anchor": "src/lib/supabase/fetch-all-rows"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/tee-strategy.ts",
-          "anchor": "src/lib/supabase/fetch-all-rows"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/tier1-runner.ts",
+          "path": "src/lib/coachhelm/core/tier1-runner.ts",
           "anchor": "src/lib/supabase/bounded-query"
         }
       ]
@@ -15219,22 +15194,22 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/feedback/insight-scorer.threshold.test.ts",
+          "path": "src/lib/coachhelm/core/feedback/insight-scorer.threshold.test.ts",
           "anchor": "src/lib/coachhelm/constants"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/types.ts",
+          "path": "src/lib/coachhelm/core/insights/types.ts",
           "anchor": "src/lib/coachhelm/insight-types"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/nlg/insight-composer.ts",
+          "path": "src/lib/coachhelm/core/nlg/insight-composer.ts",
           "anchor": "src/lib/coachhelm/confidence-label"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/canary"
         }
       ]
@@ -15303,42 +15278,37 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/learning/outcome-validator.ts",
+          "path": "src/lib/coachhelm/core/learning/outcome-validator.ts",
           "anchor": "src/lib/golf/round-countable"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/approach-analytics.ts",
-          "anchor": "src/lib/golf/approach-plausibility"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/pattern-miner.ts",
+          "path": "src/lib/coachhelm/core/mining/pattern-miner.ts",
           "anchor": "src/lib/golf/round-countable"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/golf/player-signal-settings"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/golf/round-countable"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/prediction/performance-predictor.ts",
+          "path": "src/lib/coachhelm/core/prediction/performance-predictor.ts",
           "anchor": "src/lib/golf/round-countable"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/prediction/performance-predictor.ts",
+          "path": "src/lib/coachhelm/core/prediction/performance-predictor.ts",
           "anchor": "src/lib/golf/round-total"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/prediction/trajectory-forecaster.ts",
+          "path": "src/lib/coachhelm/core/prediction/trajectory-forecaster.ts",
           "anchor": "src/lib/golf/local-day"
         }
       ]
@@ -15429,132 +15399,117 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/analytics/effectiveness-writer.ts",
+          "path": "src/lib/coachhelm/core/analytics/effectiveness-writer.ts",
           "anchor": "src/lib/coachhelm/v3/insight-visibility"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/analytics/effectiveness-writer.ts",
+          "path": "src/lib/coachhelm/core/analytics/effectiveness-writer.ts",
           "anchor": "src/lib/coachhelm/v3/causality/attribute"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/analytics/effectiveness-writer.ts",
+          "path": "src/lib/coachhelm/core/analytics/effectiveness-writer.ts",
           "anchor": "src/lib/coachhelm/v3/causality/metric-sources"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/analytics/effectiveness-writer.ts",
+          "path": "src/lib/coachhelm/core/analytics/effectiveness-writer.ts",
           "anchor": "src/lib/coachhelm/v3/metrics/registry"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/__tests__/upsert-fail-closed.test.ts",
+          "path": "src/lib/coachhelm/core/insights/__tests__/upsert-fail-closed.test.ts",
           "anchor": "src/lib/coachhelm/v3/engine/analysis-outcome"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/standing-injection.ts",
-          "anchor": "src/lib/coachhelm/v3/standing/loader"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/standing-injection.ts",
-          "anchor": "src/lib/coachhelm/v3/metrics/registry"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/standing-injection.ts",
-          "anchor": "src/lib/coachhelm/v3/standing/types"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/upsert.ts",
+          "path": "src/lib/coachhelm/core/insights/upsert.ts",
           "anchor": "src/lib/coachhelm/v3/lifecycle/archive-rules"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/causal-engine.ts",
+          "path": "src/lib/coachhelm/core/mining/causal-engine.ts",
           "anchor": "src/lib/coachhelm/v3/causality/correlation-gate"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/pattern-miner.ts",
+          "path": "src/lib/coachhelm/core/mining/pattern-miner.ts",
           "anchor": "src/lib/coachhelm/v3/stats/intervals"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/putt-distance"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/putt-bias"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/putt-slope-bias"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/scrambling"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/par-type"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/course-mgmt"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/pressure-gap"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/warmup-hole"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/approach-miss"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/tee-strategy"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/insight-angles"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/composite"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/support/run-pass"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/support/run-collector"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/trigger-insights-bridge.ts",
+          "path": "src/lib/coachhelm/core/trigger-insights-bridge.ts",
           "anchor": "src/lib/coachhelm/v3/engine/analysis-outcome"
         }
       ]
@@ -15602,13 +15557,13 @@
     },
     {
       "source": "coach_intelligence_triage",
-      "target": "services:src/lib/coachhelm/v2/**",
+      "target": "services:src/lib/coachhelm/core/**",
       "kind": "feature_service",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/lib/coachhelm/v2/**"
+          "pattern": "src/lib/coachhelm/core/**"
         }
       ]
     },
@@ -15638,13 +15593,13 @@
     },
     {
       "source": "coach_intelligence_triage",
-      "target": "tests:src/test/coachhelm/v2/**",
+      "target": "tests:src/test/coachhelm/core/**",
       "kind": "feature_test",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/test/coachhelm/v2/**"
+          "pattern": "src/test/coachhelm/core/**"
         }
       ]
     },
@@ -16371,82 +16326,82 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-data.ts",
-          "anchor": "src/lib/coachhelm/v2/trends"
+          "anchor": "src/lib/coachhelm/core/trends"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-data.ts",
-          "anchor": "src/lib/coachhelm/v2/simulation"
+          "anchor": "src/lib/coachhelm/core/simulation"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insight-delivery-ranking.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insight-delivery-reads.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insight-delivery.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2"
+          "anchor": "src/lib/coachhelm/core"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2/types"
+          "anchor": "src/lib/coachhelm/core/types"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/gate-context"
+          "anchor": "src/lib/coachhelm/core/insights/gate-context"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2/dashboard-error-classifier"
+          "anchor": "src/lib/coachhelm/core/dashboard-error-classifier"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2/trigger-insights-bridge"
+          "anchor": "src/lib/coachhelm/core/trigger-insights-bridge"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-player-analysis.ts",
-          "anchor": "src/lib/coachhelm/v2"
+          "anchor": "src/lib/coachhelm/core"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-player-analysis.ts",
-          "anchor": "src/lib/coachhelm/v2/types"
+          "anchor": "src/lib/coachhelm/core/types"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-player-analysis.ts",
-          "anchor": "src/lib/coachhelm/v2/prediction/trajectory-forecaster"
+          "anchor": "src/lib/coachhelm/core/prediction/trajectory-forecaster"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-shared.ts",
-          "anchor": "src/lib/coachhelm/v2/types"
+          "anchor": "src/lib/coachhelm/core/types"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/player-feedback.ts",
-          "anchor": "src/lib/coachhelm/v2/learning/behavior-learner"
+          "anchor": "src/lib/coachhelm/core/learning/behavior-learner"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/player-feedback.ts",
-          "anchor": "src/lib/coachhelm/v2/types"
+          "anchor": "src/lib/coachhelm/core/types"
         },
         {
           "kind": "import_graph",
@@ -16456,12 +16411,12 @@
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/__tests__/patternToInsightVocabulary.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/format-value.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
@@ -16471,22 +16426,22 @@
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/patternToInsightVocabulary.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/reads/__tests__/team-pool-line.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/reads/cause-state.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/reads/team-pool-line.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         }
       ]
     },
@@ -17191,7 +17146,7 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-data.ts",
-          "anchor": "src/lib/coachhelm/v2/shot-analysis"
+          "anchor": "src/lib/coachhelm/core/shot-analysis"
         }
       ]
     },
@@ -17203,7 +17158,7 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-data.ts",
-          "anchor": "src/lib/coachhelm/v2/stats"
+          "anchor": "src/lib/coachhelm/core/stats"
         }
       ]
     },
@@ -18970,12 +18925,12 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/round-review-system.ts",
-          "anchor": "src/lib/coachhelm/v2"
+          "anchor": "src/lib/coachhelm/core"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/post-round-trigger.ts",
-          "anchor": "src/lib/coachhelm/v2/trigger-insights-bridge"
+          "path": "src/lib/coachhelm/core/post-round-trigger.ts",
+          "anchor": "src/lib/coachhelm/core/trigger-insights-bridge"
         }
       ]
     },
@@ -19418,7 +19373,7 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/post-round-trigger.ts",
+          "path": "src/lib/coachhelm/core/post-round-trigger.ts",
           "anchor": "src/lib/coachhelm/v3/engine/analysis-outcome"
         },
         {
@@ -19544,7 +19499,7 @@
       "evidence": [
         {
           "kind": "rpc_call",
-          "path": "src/lib/coachhelm/v2/post-round-trigger.ts",
+          "path": "src/lib/coachhelm/core/post-round-trigger.ts",
           "anchor": "record_round_coachhelm_terminal_state"
         }
       ]
@@ -19664,13 +19619,13 @@
     },
     {
       "source": "golf_round_lifecycle",
-      "target": "services:src/lib/coachhelm/v2/post-round-trigger.ts",
+      "target": "services:src/lib/coachhelm/core/post-round-trigger.ts",
       "kind": "feature_service",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/lib/coachhelm/v2/post-round-trigger.ts"
+          "pattern": "src/lib/coachhelm/core/post-round-trigger.ts"
         }
       ]
     },
@@ -19783,13 +19738,13 @@
     },
     {
       "source": "golf_round_lifecycle",
-      "target": "tests:src/test/coachhelm/v2/post-round-trigger.test.ts",
+      "target": "tests:src/test/coachhelm/core/post-round-trigger.test.ts",
       "kind": "feature_test",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/test/coachhelm/v2/post-round-trigger.test.ts"
+          "pattern": "src/test/coachhelm/core/post-round-trigger.test.ts"
         }
       ]
     },
@@ -22453,17 +22408,17 @@
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/__tests__/generator-base-root-cause.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/brief/assemble.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/brief/assemble.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
@@ -22473,177 +22428,177 @@
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/player-turn.ts",
-          "anchor": "src/lib/coachhelm/v2/gate"
+          "anchor": "src/lib/coachhelm/core/gate"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/composite/composite-evidence-floor.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/insights/upsert"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/composite/rules/closing-hole-fatigue.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/insights/upsert"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/composite/rules/front-9-starter.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/insights/upsert"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/composite/synthesis.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/insights/upsert"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/composite/synthesis.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/composite/types.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/__tests__/generator-base-freshness.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/__tests__/read-window.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/coach-voice.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/generator-base.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/read-floor-table.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/read-floors.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/read-window.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/root-cause-context.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/root-cause.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/source-rounds.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/types.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/generators/approach-miss.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/generators/insight-angles/angle-data.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/insights/upsert-v3.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/insights/upsert"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/insights/upsert-v3.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/llm/claim-validator.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/llm/claim-validator.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/insights/upsert"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/support/__tests__/run-collector.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/gate-context"
+          "anchor": "src/lib/coachhelm/core/insights/gate-context"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/team-pool/__tests__/attach.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/team-pool/__tests__/pool.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/team-pool/attach.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/team-pool/pool.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/themes/assemble.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/themes/assemble.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/themes/shot-drivers.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/themes/taxonomy.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/themes/trend.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/themes/types.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         }
       ]
     },
@@ -23363,13 +23318,13 @@
     },
     {
       "source": "player_coachhelm_development",
-      "target": "services:src/lib/coachhelm/v2/**",
+      "target": "services:src/lib/coachhelm/core/**",
       "kind": "feature_service",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/lib/coachhelm/v2/**"
+          "pattern": "src/lib/coachhelm/core/**"
         }
       ]
     },
@@ -23529,13 +23484,13 @@
     },
     {
       "source": "player_coachhelm_development",
-      "target": "tests:src/test/coachhelm/v2/post-round-trigger.test.ts",
+      "target": "tests:src/test/coachhelm/core/post-round-trigger.test.ts",
       "kind": "feature_test",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/test/coachhelm/v2/post-round-trigger.test.ts"
+          "pattern": "src/test/coachhelm/core/post-round-trigger.test.ts"
         }
       ]
     },
@@ -26012,18 +25967,8 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/shot-analysis/__tests__/stats-cache-baseline.test.ts",
-          "anchor": "src/lib/golf/strokes-gained"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/shot-analysis/scoring-opportunities.ts",
+          "path": "src/lib/coachhelm/core/shot-analysis/scoring-opportunities.ts",
           "anchor": "src/lib/golf/stat-formulas"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/shot-analysis/stats-cache-baseline.ts",
-          "anchor": "src/lib/golf/strokes-gained"
         },
         {
           "kind": "import_graph",
@@ -26221,13 +26166,13 @@
     },
     {
       "source": "shot_tracking",
-      "target": "services:src/lib/coachhelm/v2/shot-analysis/**",
+      "target": "services:src/lib/coachhelm/core/shot-analysis/**",
       "kind": "feature_service",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/lib/coachhelm/v2/shot-analysis/**"
+          "pattern": "src/lib/coachhelm/core/shot-analysis/**"
         }
       ]
     },
@@ -26317,13 +26262,13 @@
     },
     {
       "source": "shot_tracking",
-      "target": "tests:src/test/coachhelm/v2/shot-analysis/**",
+      "target": "tests:src/test/coachhelm/core/shot-analysis/**",
       "kind": "feature_test",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/test/coachhelm/v2/shot-analysis/**"
+          "pattern": "src/test/coachhelm/core/shot-analysis/**"
         }
       ]
     },
@@ -26849,13 +26794,13 @@
     },
     {
       "source": "stats_analytics",
-      "target": "services:src/lib/coachhelm/v2/stats/**",
+      "target": "services:src/lib/coachhelm/core/stats/**",
       "kind": "feature_service",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/lib/coachhelm/v2/stats/**"
+          "pattern": "src/lib/coachhelm/core/stats/**"
         }
       ]
     },
@@ -26921,25 +26866,25 @@
     },
     {
       "source": "stats_analytics",
-      "target": "tests:src/test/coachhelm/v2/**",
+      "target": "tests:src/test/coachhelm/core/**",
       "kind": "feature_test",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/test/coachhelm/v2/**"
+          "pattern": "src/test/coachhelm/core/**"
         }
       ]
     },
     {
       "source": "stats_analytics",
-      "target": "tests:src/test/coachhelm/v2/shot-analysis/**",
+      "target": "tests:src/test/coachhelm/core/shot-analysis/**",
       "kind": "feature_test",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/test/coachhelm/v2/shot-analysis/**"
+          "pattern": "src/test/coachhelm/core/shot-analysis/**"
         }
       ]
     },

@@ -55,7 +55,7 @@ The feature currently spans two generations:
 
 ### Engine Code
 
-- `src/lib/coachhelm/v2/**`
+- `src/lib/coachhelm/core/**`
 - `src/lib/coachhelm/v3/**`
 - `src/lib/coachhelm/v3/chat/engine/**`: the chat turn engine on `@anthropic-ai/sdk` (see "CoachHelm chat: the engine").
 - `src/lib/coachhelm/v3/analyst/**`: the analyst, the first slice of the insight engine's replacement. A typed fact sheet per player (35 measures over last 10 / previous 10 / season, measured and estimated strokes gained kept apart, team blocks coach-only), `findNotable` (one season priority per player traced to a band and a counted pattern, at most three tested signals), and a read-only dry run (`scripts/coachhelm/analyst-dry-run.ts`, refuses production). The analyst itself is pure. Its reads (`analyst/reads/`: one card per player with no model, built from the fact sheet) are a pure library the dry run prints; the live wiring behind flag `coachhelm_reads_v1` (saving to `golf_coach_reads`, the coach's card, Team reads, the player's card, the coach's actions and the hiding of notes and good news) and the model-written paragraph (`coachhelm_reads_written_v1`, `analyst/writer/`) were removed on 2026-12-10, never having been live; the tables `golf_coach_reads`, `golf_coach_read_focus` and `golf_coach_read_feedback` remain in production, unused. Contract: `src/lib/coachhelm/v3/analyst/README.md`.
@@ -611,7 +611,7 @@ entries are history. The tool list and the prompt are described where the tools 
 - Player-facing feedback must be tied to the authenticated player and revalidate the affected dashboard surfaces.
 - Coach-to-team ownership is via `golf_team_coach_staff`; do not infer it from `golf_coaches.team_id`.
 - V2/V3 scoring and generator logic should stay pure where designed as pure engine code; Supabase access belongs in loaders, actions, or orchestration boundaries.
-- Insight lifecycle is decided only by `src/lib/coachhelm/v2/insights/lifecycle-policy.ts` (see `docs/architecture/coachhelm-evidence-contract.md`). A `tentative` row is promoted to `detected` on the first write whose freshly recomputed confidence clears the 0.4 floor; the nightly lifecycle cron only demotes/archives/resolves and never promotes. Promotion is pausable per team via `golf_team_coachhelm_settings.preferences.tentative_promotion_enabled = false`.
+- Insight lifecycle is decided only by `src/lib/coachhelm/core/insights/lifecycle-policy.ts` (see `docs/architecture/coachhelm-evidence-contract.md`). A `tentative` row is promoted to `detected` on the first write whose freshly recomputed confidence clears the 0.4 floor; the nightly lifecycle cron only demotes/archives/resolves and never promotes. Promotion is pausable per team via `golf_team_coachhelm_settings.preferences.tentative_promotion_enabled = false`.
 - Every lifecycle write (`upsertInsight`'s `updateExisting`, the lifecycle
   cron's per-row update) is an optimistic compare-and-set on `lifecycle_state`,
   guarded by the value observed at read time. A concurrent coach action
@@ -713,7 +713,7 @@ entries are history. The tool list and the prompt are described where the tools 
   caption the omission (`pgaOmissionNote`).
   `ApproachMissGenerator.standingTourComparable` no longer force-overrides
   this — it trusts the loader's basis-aware `standing.pga_omitted`.
-- Benchmark provenance (2026-09-23, repair plan N16): a `comparison_source` name is not itself a promise the number is measured. Every `BaselineEntry` in `src/lib/coachhelm/v2/insights/baseline-registry.ts` and every per-gender anchor in `src/lib/coachhelm/v3/counterfactual/cohort-baselines.ts` carries `provenance: 'measured' | 'derived'` plus a `sourceNote` next to the value. A `'derived'` entry's `label` must read as a target/estimate and must never say "average"/"avg"/"norm"/"measured" — enforced by `baseline-registry.test.ts`'s `N16: derived entries never carry measured-sounding wording` block and `cohort-baselines.test.ts`'s `typed provenance metadata` block. Since Q-88 every putt-make/scrambling/GIR anchor is `'measured'` and read from `TOUR_STANDARDS` (`golf_pga_standards`, PGA for men and LPGA for women, read 2026-09-30); the women's college estimates are gone, but the men's green-hit-by-band anchors (`GREEN_HIT_ANCHORS`) are `'derived'` too — an approximate Tour band figure the `approach_miss` generator has always printed, not part of that verification pass. `baselineRegistry` itself has no live caller anywhere in the codebase (dead code, kept corrected regardless — see that file's own LIVENESS note); `d1_avg`/`d3_avg`/`naia_avg`/`juco_avg` have zero producers. Full contract: `docs/architecture/coachhelm-evidence-contract.md`'s "Provenance: measured vs. derived" section.
+- Benchmark provenance (2026-09-23, repair plan N16): a `comparison_source` name is not itself a promise the number is measured. Every `BaselineEntry` in the v2 `insights/baseline-registry.ts` (no caller; deleted 2026-12-10) and every per-gender anchor in `src/lib/coachhelm/v3/counterfactual/cohort-baselines.ts` carries `provenance: 'measured' | 'derived'` plus a `sourceNote` next to the value. A `'derived'` entry's `label` must read as a target/estimate and must never say "average"/"avg"/"norm"/"measured" — enforced by `baseline-registry.test.ts`'s `N16: derived entries never carry measured-sounding wording` block and `cohort-baselines.test.ts`'s `typed provenance metadata` block. Since Q-88 every putt-make/scrambling/GIR anchor is `'measured'` and read from `TOUR_STANDARDS` (`golf_pga_standards`, PGA for men and LPGA for women, read 2026-09-30); the women's college estimates are gone, but the men's green-hit-by-band anchors (`GREEN_HIT_ANCHORS`) are `'derived'` too — an approximate Tour band figure the `approach_miss` generator has always printed, not part of that verification pass. `baselineRegistry` itself has no live caller anywhere in the codebase (dead code, kept corrected regardless — see that file's own LIVENESS note); `d1_avg`/`d3_avg`/`naia_avg`/`juco_avg` have zero producers. Full contract: `docs/architecture/coachhelm-evidence-contract.md`'s "Provenance: measured vs. derived" section.
 - Severity ordering (2026-09-12, N5): `golf_coach_insights.priority` is TEXT
   and sorts alphabetically at the database. Never `.order('priority')`. Rank
   feeds with `rankEvidenceInsights`; order a "sort by priority" list with
@@ -797,12 +797,12 @@ entries are history. The tool list and the prompt are described where the tools 
   unchanged: `insights-coachhelm.ts` `loadEvidenceBackedInsights`,
   `signal-groups.ts`, `insights-feed.ts`, `intelligence-dashboard.ts`.
 - Budget-sensitive LLM behavior should use team settings and persisted usage, not hardcoded token math.
-- The enable gate (`src/lib/coachhelm/v2/gate.ts`) fails closed: a failed read
+- The enable gate (`src/lib/coachhelm/core/gate.ts`) fails closed: a failed read
   of the coach or player row (LIVE-17), the coach's settings, staffed teams, a
   player's active memberships or the teams' settings answers
   `effectivelyEnabled=false` ("CoachHelm settings lookup failed") and logs it; a
   missing row still means the enabled default (Q-146, 2026-10-01;
-  `src/test/coachhelm/v2/gate-batching.test.ts`).
+  `src/test/coachhelm/core/gate-batching.test.ts`).
 - Post-round analysis returns a typed `AnalysisOutcome` (repair plan R3,
   2026-09-12; `src/lib/coachhelm/v3/engine/analysis-outcome.ts`):
   `succeeded | partial | waiting_for_data | not_applicable | disabled |
@@ -823,7 +823,7 @@ entries are history. The tool list and the prompt are described where the tools 
   the round parked.
 - **Database fan-out is bounded (#2061, 2026-09-24 pool exhaustion).**
   `analyzePlayer` runs its ~21 Tier-1 generators through
-  `runTier1Generators` (`src/lib/coachhelm/v2/tier1-runner.ts`): at most
+  `runTier1Generators` (`src/lib/coachhelm/core/tier1-runner.ts`): at most
   `TIER1_GENERATOR_CONCURRENCY` (4) in flight, not all at once, and each
   generator retried ONCE after a short backoff (250–500ms) when it fails on
   a transient database fault — a v2 rejection or a v3 `{ status: 'failed' }`
@@ -1544,7 +1544,7 @@ From `~/helm-audit-runs/2026-12-02-coachhelm-audit/REPORT.md`; the owner approve
   least five samples, matching the persisted insight writer's Rule 1
   validation contract (`upsertInsight` throws `InsightEvidenceRefusal` below
   the floor). `generateWorstHolesInsights` and `generateWarmupHoleInsight`
-  (`src/lib/coachhelm/v2/mining/course-management.ts`) route that refusal
+  (`src/lib/coachhelm/core/mining/course-management.ts`) route that refusal
   through `isEvidenceRefusal()` and log it as a quiet, non-paging event —
   the same pattern `v3/composite/synthesis.ts` uses. Before this was wired
   up, the refusal reached `logServerError` unconditionally and paged as a

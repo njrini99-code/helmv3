@@ -9,14 +9,14 @@ import {
   coachHelmIntelligence,
   isCoachHelmEnabledForCoach,
   isCoachHelmEnabledForPlayer,
-} from '@/lib/coachhelm/v2';
-import type { ComposedInsight } from '@/lib/coachhelm/v2/types';
+} from '@/lib/coachhelm/core';
+import type { ComposedInsight } from '@/lib/coachhelm/core/types';
 import type { InsightType, InsightPriority } from '@/lib/coachhelm/insight-types';
 import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
 import { effectiveConfidenceThreshold } from '@/lib/coachhelm/constants';
-import type { PhilosophyGate } from '@/lib/coachhelm/v2/insights/gate-context';
+import type { PhilosophyGate } from '@/lib/coachhelm/core/insights/gate-context';
 import { loadAlertPostureForPlayer } from '@/lib/coachhelm/v3/intent/loader';
-import { classifyDashboardFailure } from '@/lib/coachhelm/v2/dashboard-error-classifier';
+import { classifyDashboardFailure } from '@/lib/coachhelm/core/dashboard-error-classifier';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
 import { loadCoachWeightsForPlayer, rankInsights } from '@/lib/coachhelm/v3/ranking/score';
 import { loadActiveGoals } from '@/lib/coachhelm/v3/goals/loader';
@@ -32,7 +32,7 @@ import {
   __registerTriggerPlayerInsightsAfterRound,
   type TriggerPlayerInsightsOptions,
   type TriggerPlayerInsightsResult,
-} from '@/lib/coachhelm/v2/trigger-insights-bridge';
+} from '@/lib/coachhelm/core/trigger-insights-bridge';
 import { classifyThrown } from '@/lib/coachhelm/v3/engine/analysis-outcome';
 import { describeError } from '@/lib/utils/describe-error';
 import { isAuthSessionMissingError } from '@supabase/supabase-js';
@@ -691,7 +691,7 @@ async function triggerPlayerInsightsAfterRoundImpl(
     // 2026-05-24 Wave 7B — Tier-1 post-filter REMOVED.
     // Replaced by upstream `philosophyGate` plumbed through analyzePlayer
     // and read by upsertInsight via AsyncLocalStorage. See
-    // src/lib/coachhelm/v2/insights/gate-context.ts. Gated insights are
+    // src/lib/coachhelm/core/insights/gate-context.ts. Gated insights are
     // now never written, instead of written-then-archived.
 
     // 2026-12-10: the hidden v2 writer is retired. This path used to turn
@@ -803,7 +803,7 @@ async function triggerPlayerInsightsAfterRoundImpl(
 // entirely (admin client, caller-supplied playerId, generates insights).
 //
 // Post-round trigger is async fan-out fired FIRE-AND-FORGET from
-// postRoundTrigger (src/lib/coachhelm/v2/post-round-trigger.ts) after the
+// postRoundTrigger (src/lib/coachhelm/core/post-round-trigger.ts) after the
 // round-submit response is sent — the delegator below must keep returning
 // the SAME promise the caller does (or doesn't) await, never converting the
 // call into an awaited path (W15 B7 batch note).
@@ -822,7 +822,7 @@ const observedTriggerPlayerInsightsAfterRound = withAdminObserved(
 // Hands the observed impl above to the server-only bridge so trusted,
 // non-'use server' callers (postRoundTrigger, the roster-sweep cron) can
 // reach it without this file ever exporting it — see
-// @/lib/coachhelm/v2/trigger-insights-bridge. The one legitimate
+// @/lib/coachhelm/core/trigger-insights-bridge. The one legitimate
 // CLIENT-reachable path (coach manual refresh) uses the still-exported
 // `refreshPlayerAnalysisAsCoach` below, which calls
 // `observedTriggerPlayerInsightsAfterRound` directly in-process.

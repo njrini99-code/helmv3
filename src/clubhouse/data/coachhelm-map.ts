@@ -2,7 +2,7 @@ import { splitSentencesBefore } from '@/lib/utils/sentences';
 import { strokesAtStake } from './coachhelm-strokes';
 import { areaOf } from './coachhelm-ladder-shape';
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
-import type { InsightEvidence, InsightUnit } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence, InsightUnit } from '@/lib/coachhelm/core/insights/types';
 import { getMetricDirection } from '@/lib/coachhelm/v3/metrics/registry';
 import { confidenceLabel, confidenceTier, type ConfidenceTier } from '@/lib/coachhelm/confidence-label';
 import { buildInsightUnit, fmtShortDate } from '@/lib/coachhelm/player-hub/buildPlayerHubViewModel';

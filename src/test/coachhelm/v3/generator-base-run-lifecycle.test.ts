@@ -64,7 +64,7 @@ import type {
   InsightPriority,
   MetricId,
 } from '@/lib/coachhelm/v3/engine/types';
-import type { InsightInput } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightInput } from '@/lib/coachhelm/core/insights/types';
 import type { PlayerStanding } from '@/lib/coachhelm/v3/standing/types';
 import type { CounterfactualProjection } from '@/lib/coachhelm/v3/counterfactual/types';
 

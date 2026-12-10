@@ -1,4 +1,4 @@
-import type { InsightCauseState, InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCauseState, InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 /**
  * The cause state a row's evidence carries (CoachHelm supercharge Slice 2,

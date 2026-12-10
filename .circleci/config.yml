@@ -140,7 +140,7 @@ jobs:
               @stryker-mutator/vitest-runner \
               @stryker-mutator/typescript-checker
       - run:
-          name: Mutation test src/lib/coachhelm/v2/
+          name: Mutation test src/lib/coachhelm/core/
           no_output_timeout: 30m
           command: |
             cat > stryker.conf.json <<'EOF'
@@ -152,7 +152,7 @@ jobs:
               "coverageAnalysis": "perTest",
               "concurrency": 4,
               "timeoutMS": 60000,
-              "mutate": ["src/lib/coachhelm/v2/**/*.ts"],
+              "mutate": ["src/lib/coachhelm/core/**/*.ts"],
               "ignorePatterns": ["**/*.test.ts", "**/__tests__/**"]
             }
             EOF

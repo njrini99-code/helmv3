@@ -15,7 +15,7 @@
  */
 import 'dotenv/config';
 import { createClient } from '@supabase/supabase-js';
-import { rollupInsightEffectivenessForRange } from '../../src/lib/coachhelm/v2/analytics/effectiveness-writer';
+import { rollupInsightEffectivenessForRange } from '../../src/lib/coachhelm/core/analytics/effectiveness-writer';
 import { cliGuard, dryRunClient } from '../lib/cli-guard.mjs';
 
 const cli = cliGuard({
@@ -67,7 +67,7 @@ async function main() {
     process.stdout.write(`Backfilling effectiveness for ${tag}... `);
     try {
       // The writer accepts (supabase, windowStart, windowEnd) — see
-      // src/lib/coachhelm/v2/analytics/effectiveness-writer.ts:93.
+      // src/lib/coachhelm/core/analytics/effectiveness-writer.ts:93.
       const result = await rollupInsightEffectivenessForRange(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         supabase as any,

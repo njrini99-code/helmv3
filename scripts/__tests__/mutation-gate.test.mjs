@@ -29,7 +29,7 @@ function mutantsReport(statuses) {
   return {
     schemaVersion: '1.0',
     files: {
-      'src/lib/coachhelm/v2/example.ts': {
+      'src/lib/coachhelm/core/example.ts': {
         language: 'typescript',
         mutants: statuses.map((status, i) => ({ id: String(i), status, mutatorName: 'Fake' })),
       },

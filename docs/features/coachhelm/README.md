@@ -32,3 +32,9 @@ Older plans and audits stay where they are; link them here when they matter.
   the count of reads that run made visible (`metadata.first_visible_at`, through `applyInsightVisibility`).
   The coach file's dismissed/Undo list reads v3 rows only (`V3_ENGINE_FILTER`). Existing v2 rows stay in
   the table, unread.
+- 2026-12-10: `src/lib/coachhelm/v2/` is renamed `src/lib/coachhelm/core/` (git
+  mv, every importer repointed, no shim). Dead parts went with it: the uncalled
+  Scan Team action `generateAlerts` (`actions/alerts.ts` keeps `getAlertCounts`)
+  and the orchestrator's threshold helpers, the old warmup-hole and tee-strategy
+  generators, `convertV2ToInsightRecord` / `weightInsightsByPhilosophy`, and
+  seven unreachable modules. Layout: `src/lib/coachhelm/README.md`.

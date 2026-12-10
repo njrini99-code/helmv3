@@ -18,8 +18,8 @@ vi.mock('@/lib/admin/observed-action', () => ({
 }));
 // Calibration is a DB read the feed tolerates failing (raw confidence is the
 // fallback). Fail it deterministically here so the ranking is pure.
-vi.mock('@/lib/coachhelm/v2/reasoning/confidence-calibrator', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/coachhelm/v2/reasoning/confidence-calibrator')>()),
+vi.mock('@/lib/coachhelm/core/reasoning/confidence-calibrator', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/coachhelm/core/reasoning/confidence-calibrator')>()),
   bootstrapFromDb: vi.fn(async () => {
     throw new Error('no calibration in test');
   }),

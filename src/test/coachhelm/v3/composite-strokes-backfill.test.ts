@@ -15,7 +15,7 @@ import {
   buildSourceImpactLookup,
 } from '@/lib/coachhelm/v3/composite/synthesis';
 import type { EvidenceInsight } from '@/lib/coachhelm/v3/composite/types';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 function srcInsight(id: string, strokesImpact: number | undefined): EvidenceInsight {
   return {

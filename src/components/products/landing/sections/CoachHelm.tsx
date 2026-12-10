@@ -119,7 +119,7 @@ export function CoachHelm() {
                 {/* THE CAUSAL TEST — the one beat neither marketing page had.
                     CoachHelm's actual differentiator is that it tests for
                     causation rather than surfacing correlations
-                    (lib/coachhelm/v2/mining/causal-engine.ts: temporal
+                    (lib/coachhelm/core/mining/causal-engine.ts: temporal
                     precedence, dose–response, confounder elimination). A card
                     that only prints the conclusion asks for trust; showing the
                     candidates being eliminated earns it. The scene strikes

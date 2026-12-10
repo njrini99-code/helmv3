@@ -26,7 +26,7 @@
  * No Supabase/'use server' import here on purpose — this module only turns a
  * plain object into a stable string. Callers resolve the real row (either
  * live from `golf_coach_insights`, or the `InsightEvidence` shape already
- * computed by the v2 insight pipeline, see `src/lib/coachhelm/v2/insights/
+ * computed by the v2 insight pipeline, see `src/lib/coachhelm/core/insights/
  * types.ts`) into `EvidenceRevisionInput` themselves.
  * ========================================================================== */
 

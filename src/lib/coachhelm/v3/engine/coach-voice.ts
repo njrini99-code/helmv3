@@ -20,7 +20,7 @@
  * copy (the reader drops a part whose numbers differ), no second person and
  * no club words (shot type, and driver vs not-driver, only).
  */
-import type { InsightCoachCopy } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCoachCopy } from '@/lib/coachhelm/core/insights/types';
 
 export interface Voice {
   /** True when rendering the coach's copy. */

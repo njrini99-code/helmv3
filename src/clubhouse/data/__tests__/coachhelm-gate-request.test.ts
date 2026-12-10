@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 const gate = vi.fn(async () => ({ effectivelyEnabled: true }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({ isCoachHelmEnabledForCoach: (...a: unknown[]) => (gate as (...x: unknown[]) => unknown)(...a) }));
+vi.mock('@/lib/coachhelm/core/gate', () => ({ isCoachHelmEnabledForCoach: (...a: unknown[]) => (gate as (...x: unknown[]) => unknown)(...a) }));
 
 import { coachHelmGateForRequest } from '../coachhelm-gate-request';
 
@@ -25,7 +25,7 @@ describe('the CoachHelm gate, once per request', () => {
     for (const f of ['shell.ts', 'coachhelm-gate.ts']) {
       const src = read(f);
       expect(src, f).toContain("from './coachhelm-gate-request'");
-      expect(src, f).not.toContain("from '@/lib/coachhelm/v2/gate'");
+      expect(src, f).not.toContain("from '@/lib/coachhelm/core/gate'");
     }
   });
 });

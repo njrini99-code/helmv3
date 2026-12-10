@@ -15,7 +15,7 @@ const enabledFlags = new Set<string>();
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn(() => fake) }));
 vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (id: string) => enabledFlags.has(id) }));
 vi.mock('@/app/golf/actions/insights-coachhelm', () => ({}));
-vi.mock('@/lib/coachhelm/v2/trigger-insights-bridge', () => ({
+vi.mock('@/lib/coachhelm/core/trigger-insights-bridge', () => ({
   triggerPlayerInsightsAfterRound: vi.fn(async () => ({ success: true, insights_created: 1 })),
 }));
 vi.mock('@/lib/coachhelm/engine-owner', async (importOriginal) => {
@@ -30,7 +30,7 @@ vi.mock('@/lib/server-error-logger', () => ({
 
 import { FRESHNESS_TIME_BUDGET_MS, GET } from '../route';
 import { resolveEngineOwner } from '@/lib/coachhelm/engine-owner';
-import { triggerPlayerInsightsAfterRound } from '@/lib/coachhelm/v2/trigger-insights-bridge';
+import { triggerPlayerInsightsAfterRound } from '@/lib/coachhelm/core/trigger-insights-bridge';
 import { logServerEvent } from '@/lib/server-error-logger';
 import { __resetRoundIndexMemo } from '@/lib/coachhelm/v3/engine/read-window';
 import {

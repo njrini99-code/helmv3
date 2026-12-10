@@ -83,7 +83,7 @@ import type {
   InsightDataGap,
   InsightEvidence,
   InsightNotTracedReason,
-} from '@/lib/coachhelm/v2/insights/types';
+} from '@/lib/coachhelm/core/insights/types';
 
 // ---------------------------------------------------------------------------
 // 1. Framing — is this insight a leak at all?

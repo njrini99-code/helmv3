@@ -134,8 +134,8 @@ separate `recordWorkflow` calls directly in `golf.ts`.
 
 ### Related Engine Code
 
-- `src/lib/coachhelm/v2/post-round-trigger.ts`
-- `src/lib/coachhelm/v2/shot-analysis/**`
+- `src/lib/coachhelm/core/post-round-trigger.ts`
+- `src/lib/coachhelm/core/shot-analysis/**`
 - `src/lib/golf/round-review/deterministic-review.ts` — worker-safe
   (non-cookie, no `revalidatePath`) deterministic review generation for
   `scripts/coachhelm/coachhelm-prewarm-round-reviews.ts` (CoachHelm repair plan

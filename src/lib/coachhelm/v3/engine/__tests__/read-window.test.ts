@@ -17,7 +17,7 @@ import {
   __resetRoundIndexMemo,
   type WindowRoundRow,
 } from '../read-window';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { createFakeSupabase } from '@/test/fixtures/fake-supabase';
 import type { SupabaseClient } from '@supabase/supabase-js';
 

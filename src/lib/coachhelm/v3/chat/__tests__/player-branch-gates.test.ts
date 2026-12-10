@@ -10,7 +10,7 @@ const m = vi.hoisted(() => ({
   turnContext: vi.fn(),
   checkRateLimit: vi.fn(async () => ({ allowed: true })),
 }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({ isCoachHelmEnabledForPlayer: m.isCoachHelmEnabledForPlayer }));
+vi.mock('@/lib/coachhelm/core/gate', () => ({ isCoachHelmEnabledForPlayer: m.isCoachHelmEnabledForPlayer }));
 vi.mock('../player-context', () => ({ resolvePlayerChatContext: m.resolvePlayerChatContext }));
 vi.mock('../player-allowance', () => ({ reservePlayerAllowance: m.reservePlayerAllowance, settlePlayerSpend: m.settlePlayerSpend }));
 vi.mock('../context/screen-context', () => ({ turnContext: m.turnContext }));

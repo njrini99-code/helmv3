@@ -32,7 +32,7 @@ vi.mock('@/lib/server-error-logger', () => ({
 }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 // coachHelmIntelligence is imported at module load by alerts.ts; stub it.
-vi.mock('@/lib/coachhelm/v2', () => ({
+vi.mock('@/lib/coachhelm/core', () => ({
   coachHelmIntelligence: { analyzePlayer: vi.fn() },
 }));
 
@@ -113,12 +113,11 @@ describe('the coach-identity read does not manufacture an error for a no-row mat
 });
 
 /**
- * The behavioural test above can only reach `getAlertCountsImpl`. The same
- * read appears three times in this file — `getCoachAlerts`, `getAlertCountsImpl`
- * and `generateAlertsImpl` — and the analysis named only the middle one. All
- * three ask the same question of the same table and all three answer no-row
- * deliberately, so all three are covered by contract over the source. Same
- * shape as `src/test/golf/id-pages-validate-uuid.test.ts`.
+ * The behavioural test above reaches `getAlertCountsImpl` through the action.
+ * This contract over the source pins every identity read left in the file, so
+ * a new one cannot come back with `.single()`. (`getCoachAlerts` and
+ * `generateAlertsImpl` held the other two reads; both had no caller and were
+ * removed on 2026-12-10.) Same shape as `src/test/golf/id-pages-validate-uuid.test.ts`.
  */
 describe('every golf_coaches identity read in alerts.ts uses maybeSingle', () => {
   it('no .single() survives on the coach-ownership lookups', () => {
@@ -127,8 +126,8 @@ describe('every golf_coaches identity read in alerts.ts uses maybeSingle', () =>
       'utf8',
     );
     const chains = src.match(/\.from\('golf_coaches'\)[\s\S]*?;/g) ?? [];
-    // getCoachAlerts, getAlertCountsImpl, generateAlertsImpl.
-    expect(chains).toHaveLength(3);
+    // getAlertCountsImpl.
+    expect(chains).toHaveLength(1);
     for (const chain of chains) {
       expect(chain).toContain('.maybeSingle()');
       expect(chain).not.toContain('.single()');

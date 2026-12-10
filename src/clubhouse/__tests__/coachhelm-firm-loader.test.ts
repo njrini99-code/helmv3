@@ -15,11 +15,11 @@ vi.mock('@/app/golf/actions/development', () => ({ createFocusAreaFromInsightV2:
 vi.mock('@/app/golf/actions/insights-feed', () => ({ dismissInsight: vi.fn(), reactivateInsight: vi.fn() }));
 const delivery = vi.hoisted(() => ({ feed: vi.fn(), heads: vi.fn(), themes: vi.fn() }));
 vi.mock('@/app/golf/actions/insight-delivery', () => ({ getInsightsForPlayer: delivery.feed, getTopInsightsForPlayers: delivery.heads, getThemesForPlayer: delivery.themes }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({ isCoachHelmEnabledForPlayer: vi.fn(), isCoachHelmEnabledForCoach: vi.fn() }));
+vi.mock('@/lib/coachhelm/core/gate', () => ({ isCoachHelmEnabledForPlayer: vi.fn(), isCoachHelmEnabledForCoach: vi.fn() }));
 const pulseRead = vi.hoisted(() => ({ pulse: vi.fn(), context: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/chat/request-cache', () => ({ getCoachProgramPulse: pulseRead.pulse, getCoachChatContext: pulseRead.context }));
 
-import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/v2/gate';
+import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/core/gate';
 import { loadCoachCoachHelm } from '../data/coachhelm';
 import { breakBias, HELM_PLAYERS, penalties, slope, teeInconclusive } from '../preview/fixtures-coachhelm';
 

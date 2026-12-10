@@ -1,4 +1,4 @@
-import type { InsightUnit } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightUnit } from '@/lib/coachhelm/core/insights/types';
 
 /**
  * Formats an evidence value given its unit. Prefers the pre-formatted

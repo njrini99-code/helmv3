@@ -33,7 +33,7 @@ no record of what it was for once whoever added it moved on. Two real
 examples — `HELM_FLIGHT_RECORDER_ENABLED`
 (`src/app/golf/actions/golf-action-shared.ts`,
 `src/lib/observability/helm-flight-recorder.ts`) and
-`NEXT_PUBLIC_COACHHELM_ENABLED` (`src/lib/coachhelm/v2/gate.ts`) — are still
+`NEXT_PUBLIC_COACHHELM_ENABLED` (`src/lib/coachhelm/core/gate.ts`) — are still
 bare env reads and are not in the registry (see "What is, and isn't, wired"
 below).
 
@@ -214,7 +214,7 @@ still work, as bare env reads:
   `src/app/golf/actions/golf-action-shared.ts` and
   `src/lib/observability/helm-flight-recorder.ts`. Production off, preview and
   development on.
-- `NEXT_PUBLIC_COACHHELM_ENABLED`: `src/lib/coachhelm/v2/gate.ts`. Any value
+- `NEXT_PUBLIC_COACHHELM_ENABLED`: `src/lib/coachhelm/core/gate.ts`. Any value
   except the literal string `false` leaves CoachHelm on.
 
 Add a registry entry back only together with an `isFlagEnabled()` call site.

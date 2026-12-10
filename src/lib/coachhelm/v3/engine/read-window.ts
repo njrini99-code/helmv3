@@ -41,7 +41,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { isCountableRound } from '@/lib/golf/round-countable';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { logServerEvent } from '@/lib/server-error-logger';
-import type { InsightEvidence, InsightSampleUnit } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence, InsightSampleUnit } from '@/lib/coachhelm/core/insights/types';
 import { SOURCE_ROUND_IDS_CAP } from './source-rounds';
 import { evaluateReadFloor, sampleUnitFor, type ReadFloorShortfall } from './read-floors';
 

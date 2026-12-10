@@ -410,7 +410,7 @@ the hole index the checkpoint started on.
 - `src/lib/golf/holes-played-assert.ts` — pure TS-layer assertion that
   `holes_played` is present and matches the submitted hole count, ahead of
   `submit_round_atomic`'s own accepts-any-count-when-omitted fallback
-- `src/lib/coachhelm/v2/shot-analysis/**`
+- `src/lib/coachhelm/core/shot-analysis/**`
 
 ## Core Data
 
@@ -1137,7 +1137,7 @@ signal keys, and every client branches on the keys before it shows anything.
   player has navigated away from)
 - src/components/fairway/pages/rounds-new/__tests__/FairwayHoleConfig.bounds.test.tsx (was removed with Fairway, 2026-11-14) (B5)
 - src/components/fairway/pages/rounds-recover/FairwayRecoverRound.raw-key.test.ts (was removed with Fairway, 2026-11-14) (B6)
-- `src/test/coachhelm/v2/shot-analysis/**`
+- `src/test/coachhelm/core/shot-analysis/**`
 - Browser validation on mobile viewports for changed round-entry screens.
 
 ## iOS shell presentation (added 2026-08-26)

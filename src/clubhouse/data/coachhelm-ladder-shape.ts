@@ -1,4 +1,4 @@
-import type { InsightCategory } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCategory } from '@/lib/coachhelm/core/insights/types';
 import type { PlayerStanding } from '@/lib/coachhelm/v3/standing/types';
 import { formatSigned } from '../lib/format';
 import { SG_LEG_LABEL } from '../lib/sg';

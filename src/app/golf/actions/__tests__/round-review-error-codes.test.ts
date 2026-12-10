@@ -158,7 +158,7 @@ vi.mock('@/lib/auth/verify-player-access', () => ({
   verifyRoundBelongsToPlayer: vi.fn(async () => true),
 }));
 
-vi.mock('@/lib/coachhelm/v2', () => ({
+vi.mock('@/lib/coachhelm/core', () => ({
   coachHelmIntelligence: { generateRoundReview: vi.fn() },
   isCoachHelmEnabledForPlayer: vi.fn(async () => ({ effectivelyEnabled: false })),
 }));

@@ -36,7 +36,7 @@ import { loadPlayerCohort } from '@/lib/coachhelm/v3/counterfactual/player-cohor
 import type { CounterfactualProjection } from '@/lib/coachhelm/v3/counterfactual/types';
 import { isFloorExemptMetric } from '@/lib/coachhelm/v3/ranking/score';
 import { METRIC_RENDER_CONFIG } from '@/lib/coachhelm/v3/standing/metric-config';
-import { calcConfidence, type InsightConfidenceFactors } from '@/lib/coachhelm/v2/insights/types';
+import { calcConfidence, type InsightConfidenceFactors } from '@/lib/coachhelm/core/insights/types';
 import { buildConfidenceReason as sharedConfidenceReason } from '@/lib/coachhelm/shared/confidence-reason';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
 import { coachCopyIssues } from '@/lib/coachhelm/v3/engine/coach-voice';
@@ -50,7 +50,7 @@ import {
 import { loadRootCauseContext } from './root-cause-context';
 import { attachTeamPool } from '@/lib/coachhelm/v3/team-pool/attach';
 
-import type { Diagnosis, DiagnosisDriver, InsightCause, InsightCoachCopy, InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { Diagnosis, DiagnosisDriver, InsightCause, InsightCoachCopy, InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 import type {
   ComposedContent,

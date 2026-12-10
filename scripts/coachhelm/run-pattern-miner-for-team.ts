@@ -35,8 +35,8 @@ const cli = cliGuard({
 loadEnv({ path: resolve(process.cwd(), '.vercel/.env.production.local') });
 
 import { createAdminClient } from '@/lib/supabase/admin';
-import { PatternMiner } from '@/lib/coachhelm/v2/mining/pattern-miner';
-import { ShotPatternMiner } from '@/lib/coachhelm/v2/mining/shot-pattern-miner';
+import { PatternMiner } from '@/lib/coachhelm/core/mining/pattern-miner';
+import { ShotPatternMiner } from '@/lib/coachhelm/core/mining/shot-pattern-miner';
 
 // Default cohort: Larsen Gallimore (12 rounds, 33 insights — most active
 // Guilford player) plus one teammate to show the fix isn't player-specific.

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 const { v2Upsert } = vi.hoisted(() => ({ v2Upsert: vi.fn() }));
-vi.mock('@/lib/coachhelm/v2/insights/upsert', () => ({
+vi.mock('@/lib/coachhelm/core/insights/upsert', () => ({
   upsertInsight: v2Upsert,
   GATED_OUT: Symbol.for('test.gated_out'),
   isEvidenceRefusal: (err: unknown) => (err as { code?: unknown })?.code === 'test_refusal',

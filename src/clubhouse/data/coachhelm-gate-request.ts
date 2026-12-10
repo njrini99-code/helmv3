@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/v2/gate';
+import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/core/gate';
 
 /**
  * Whether CoachHelm is on for a coach, once per request. The shell asks (the Ask key), and so does each page that draws

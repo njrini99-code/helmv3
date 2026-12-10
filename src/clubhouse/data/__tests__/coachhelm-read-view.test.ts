@@ -13,7 +13,7 @@ vi.mock('@/app/golf/actions/insight-delivery', () => ({
   getThemesForCoach: delivery.coachThemes,
   getThemesForPlayer: delivery.playerThemes,
 }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({ isCoachHelmEnabledForCoach: vi.fn(), isCoachHelmEnabledForPlayer: vi.fn() }));
+vi.mock('@/lib/coachhelm/core/gate', () => ({ isCoachHelmEnabledForCoach: vi.fn(), isCoachHelmEnabledForPlayer: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/standing/loader', () => ({ loadPlayerStandingMap: vi.fn(async () => new Map()), loadPlayerSeasonStandingMap: vi.fn(async () => ({ status: 'missing' })) }));
 vi.mock('@/lib/coachhelm/v3/counterfactual/player-cohort-loader', () => ({ loadPlayerCohort: vi.fn(async () => ({ gender: 'mens', level: null })) }));
 vi.mock('@/lib/coachhelm/v3/goals/loader', () => ({ loadActiveGoals: vi.fn(async () => []), loadRecentlyAchievedGoals: vi.fn(async () => []) }));
@@ -21,7 +21,7 @@ vi.mock('@/lib/coachhelm/v3/genome/loader', () => ({ loadGenome: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/chat/request-cache', () => ({ getCoachProgramPulse: vi.fn(), getCoachChatContext: async () => ({ roster: [] }) }));
 
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { roundWindowOf } from '../coachhelm-dive-shape';
 import type { ChCoachPlayerScope } from '../coachhelm-player';
 import { loadCoachRead, loadPlayerRead } from '../coachhelm-read-view';

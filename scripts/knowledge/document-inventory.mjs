@@ -186,7 +186,7 @@ function buildRows() {
   const files = tracked();
   const allTracked = new Set(git(['ls-files']).trim().split('\n').filter(Boolean));
   // Every ancestor directory of every tracked file, so a bare directory
-  // reference (`src/lib/coachhelm/v2/`, no trailing glob) is not flagged
+  // reference (`src/lib/coachhelm/core/`, no trailing glob) is not flagged
   // dead just because `allTracked` only ever holds file paths. Before this,
   // any doc naming a real, existing directory without a `*` suffix counted
   // as 100% dead-by-construction — 120 of the pre-fix 196 living-category

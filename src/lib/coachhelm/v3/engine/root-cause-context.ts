@@ -20,7 +20,7 @@ import 'server-only';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { loadPlayerContext } from '../context/load-player-context';
 import { scopeForEvidence, type RootCauseContext } from './root-cause';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 const MEMO_TTL_MS = 5 * 60_000;
 const memo = new Map<string, { at: number; value: Promise<RootCauseContext> }>();

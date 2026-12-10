@@ -21,8 +21,8 @@ import {
   upsertInsight as v2UpsertInsight,
   GATED_OUT,
   isEvidenceRefusal,
-} from '@/lib/coachhelm/v2/insights/upsert';
-import type { InsightInput } from '@/lib/coachhelm/v2/insights/types';
+} from '@/lib/coachhelm/core/insights/upsert';
+import type { InsightInput } from '@/lib/coachhelm/core/insights/types';
 import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 import {

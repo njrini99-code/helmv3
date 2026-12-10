@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => 
 vi.mock('@/app/golf/actions/development', () => ({ createFocusAreaFromInsightV2: vi.fn(), acceptFocusArea: vi.fn(), declineFocusArea: vi.fn() }));
 vi.mock('@/app/golf/actions/insights-feed', () => ({ dismissInsight: vi.fn(), reactivateInsight: vi.fn() }));
 
-import type { InsightCause, InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCause, InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { withoutPlaceholderCause } from '@/lib/coachhelm/reads/placeholder-cause';
 import { toChInsight } from '../data/coachhelm-map';
 import { NOT_TRACED_SHOT_BY_SHOT, pathLineFor, pathLineText } from '../data/coachhelm-path';

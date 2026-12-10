@@ -19,7 +19,7 @@
  * {@link AssembledEvidence} as its own cast target and null-guards every read.
  * ========================================================================== */
 
-import type { InsightCategory, InsightStrokesImpactMethod } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCategory, InsightStrokesImpactMethod } from '@/lib/coachhelm/core/insights/types';
 import type { MetricId } from '@/lib/coachhelm/v3/metrics/registry';
 import type { CounterfactualProjection } from '@/lib/coachhelm/v3/counterfactual/types';
 

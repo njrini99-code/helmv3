@@ -17,7 +17,7 @@
  *
  * Pure.
  */
-import type { InsightEvidence, InsightSampleUnit } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence, InsightSampleUnit } from '@/lib/coachhelm/core/insights/types';
 import { FAMILY_FLOORS, MIN_ROUNDS_PER_READ } from './read-floor-table';
 
 export { FAMILY_FLOORS, MIN_ROUNDS_PER_READ, type FamilyFloor } from './read-floor-table';

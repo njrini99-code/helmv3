@@ -1,4 +1,4 @@
-import type { ComparisonLine, InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { ComparisonLine, InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 /**
  * The team line a read prints when its evidence carries a team pool as the

@@ -3,7 +3,7 @@ import { after, NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/types/database';
 import { checkRateLimit, RATE_LIMITS } from '@/lib/auth/rate-limit';
-import { isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/v2/gate';
+import { isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/core/gate';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logServerError } from '@/lib/server-error-logger';
 import { CoachContextError } from './context';

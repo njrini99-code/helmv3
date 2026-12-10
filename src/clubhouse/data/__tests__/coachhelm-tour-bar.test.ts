@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { penalties } from '../../preview/fixtures-coachhelm';
 import { kindOf } from '../coachhelm-classify';
 import { toChInsight } from '../coachhelm-map';

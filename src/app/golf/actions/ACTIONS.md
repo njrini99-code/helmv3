@@ -28,7 +28,7 @@ Where the old oversized files went (plan phase 7a):
 | `insights.ts` (4,027) | `insights-feed.ts`, `insights-player-analysis.ts`, `insights-coachhelm.ts`, `insights-shared.ts` |
 
 Side-effect import to remember: `insights-coachhelm.ts` registers the
-post-round trigger with `src/lib/coachhelm/v2/trigger-insights-bridge.ts` at
+post-round trigger with `src/lib/coachhelm/core/trigger-insights-bridge.ts` at
 module load. `post-round-trigger.ts` and the roster-sweep cron import it for
 that effect.
 
@@ -71,7 +71,7 @@ that effect.
 
 ## Insights
 
-- `alerts.ts`: getAlertCounts, generateAlerts
+- `alerts.ts`: getAlertCounts
 - `causal-relationships.ts`: getPlayerCausalRelationships, getTeamCausalRelationships
 - `insight-attribution.ts`: getInsightAttributionReadout, getPlayerAttributionReadouts
 - `insight-celebration.ts`: markCelebrationShown

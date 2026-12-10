@@ -29,7 +29,7 @@ import type {
   InsightCategory,
   InsightEvidence,
   InsightMovement,
-} from '@/lib/coachhelm/v2/insights/types';
+} from '@/lib/coachhelm/core/insights/types';
 import type { Database } from '@/lib/types/database';
 import { assembleThemes, sanitizeProse } from '@/lib/coachhelm/v3/themes/assemble';
 import type { AssembledThemes, AssembledEvidence, RootDriver, ThemeTrend } from '@/lib/coachhelm/v3/themes/types';

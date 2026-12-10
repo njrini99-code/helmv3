@@ -8,7 +8,7 @@
  */
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { computeTeamPool, familyForRead, poolWindowFor, withTeamComparison } from './pool';
 import { loadTeamPoolPlayers, resolvePlayerTeam } from './loader';
 

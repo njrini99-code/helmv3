@@ -19,7 +19,7 @@ set.
 <!-- markdownlint-disable MD013 -->
 | Queue | Producer | Consumer handler | Payload |
 | --- | --- | --- | --- |
-| `coachhelm_analysis` | `src/app/golf/actions/golf.ts` (post-round trigger) | `postRoundTrigger` (`src/lib/coachhelm/v2/post-round-trigger.ts`) | `{ roundId, playerId }` |
+| `coachhelm_analysis` | `src/app/golf/actions/golf.ts` (post-round trigger) | `postRoundTrigger` (`src/lib/coachhelm/core/post-round-trigger.ts`) | `{ roundId, playerId }` |
 | `email_send` | `sendEmailNotification` (`src/lib/notifications/email.ts`) | `sendEmailNotificationDirect` | `{ type, recipientId, recipientEmail, data }` |
 | `push_send` | `sendPushNotification` (`src/lib/notifications/push.ts`) | `sendPushNotificationDirect` | `{ type, userId, data }` |
 <!-- markdownlint-enable MD013 -->

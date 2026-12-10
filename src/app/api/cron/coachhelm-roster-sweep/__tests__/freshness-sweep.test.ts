@@ -13,7 +13,7 @@ let tables: Record<string, Array<Record<string, unknown>>>;
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn(() => fake) }));
 vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: () => false }));
 vi.mock('@/app/golf/actions/insights-coachhelm', () => ({}));
-vi.mock('@/lib/coachhelm/v2/trigger-insights-bridge', () => ({
+vi.mock('@/lib/coachhelm/core/trigger-insights-bridge', () => ({
   triggerPlayerInsightsAfterRound: vi.fn(async () => ({ success: true, insights_created: 1 })),
 }));
 vi.mock('@/lib/server-error-logger', () => ({
@@ -23,7 +23,7 @@ vi.mock('@/lib/server-error-logger', () => ({
 }));
 
 import { GET } from '../route';
-import { triggerPlayerInsightsAfterRound } from '@/lib/coachhelm/v2/trigger-insights-bridge';
+import { triggerPlayerInsightsAfterRound } from '@/lib/coachhelm/core/trigger-insights-bridge';
 import { __resetRoundIndexMemo } from '@/lib/coachhelm/v3/engine/read-window';
 
 const triggerMock = vi.mocked(triggerPlayerInsightsAfterRound);

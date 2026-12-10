@@ -12,7 +12,7 @@ describe('toMutationGateCharter', () => {
   it('reads floor/scope and detects the PROVISIONAL comment', () => {
     const charter = toMutationGateCharter({
       floor: 40,
-      scope: 'src/lib/coachhelm/v2/**/*.ts',
+      scope: 'src/lib/coachhelm/core/**/*.ts',
       $comment: ['line one', 'PROVISIONAL. No real weekly mutation score...'],
     });
     expect(charter.floor).toBe(40);

@@ -17,7 +17,7 @@ import {
   prefetchCandidateRounds,
   validatePredictionAgainstOutcome,
   type RipePrediction,
-} from '@/lib/coachhelm/v2/learning/outcome-validator';
+} from '@/lib/coachhelm/core/learning/outcome-validator';
 import { logServerError } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';

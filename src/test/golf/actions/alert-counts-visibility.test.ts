@@ -32,7 +32,7 @@ vi.mock('next/cache', () => ({
 }));
 
 // coachHelmIntelligence is imported at module load by alerts.ts; stub it.
-vi.mock('@/lib/coachhelm/v2', () => ({
+vi.mock('@/lib/coachhelm/core', () => ({
   coachHelmIntelligence: { analyzePlayer: vi.fn() },
 }));
 

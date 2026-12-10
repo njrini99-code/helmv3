@@ -1,4 +1,4 @@
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { isPlaceholderCause } from '@/lib/coachhelm/reads/placeholder-cause';
 import { namesWithheldArm, withoutGuessedCause } from '@/lib/coachhelm/reads/player-cause';
 import type { ChViewer } from './coachhelm-voice';

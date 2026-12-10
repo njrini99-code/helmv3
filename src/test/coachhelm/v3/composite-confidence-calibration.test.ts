@@ -22,7 +22,7 @@ import {
   normalizeCompositeEvidence,
   sourceWindowSpan,
 } from '@/lib/coachhelm/v3/composite/synthesis';
-import { calcConfidence } from '@/lib/coachhelm/v2/insights/types';
+import { calcConfidence } from '@/lib/coachhelm/core/insights/types';
 import type { EvidenceInsight } from '@/lib/coachhelm/v3/composite/types';
 
 function puttInsight(over: {

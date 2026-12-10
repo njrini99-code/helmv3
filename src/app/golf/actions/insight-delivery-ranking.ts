@@ -11,7 +11,7 @@ import type {
   InsightCategory,
   InsightEvidence,
   InsightMovement,
-} from '@/lib/coachhelm/v2/insights/types';
+} from '@/lib/coachhelm/core/insights/types';
 import type { FoldedRead } from './insight-delivery-reads';
 
 export interface RankableEvidenceInsight {

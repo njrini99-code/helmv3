@@ -27,7 +27,7 @@ vi.mock('@/lib/supabase/admin', () => ({
 // doesn't pull in the real (heavy) insights.ts module graph.
 vi.mock('@/app/golf/actions/insights-coachhelm', () => ({}));
 
-vi.mock('@/lib/coachhelm/v2/trigger-insights-bridge', () => ({
+vi.mock('@/lib/coachhelm/core/trigger-insights-bridge', () => ({
   triggerPlayerInsightsAfterRound: vi.fn(async () => ({ success: true, insights_created: 1 })),
 }));
 
@@ -38,7 +38,7 @@ vi.mock('@/lib/server-error-logger', () => ({
 }));
 
 import { GET } from '@/app/api/cron/coachhelm-roster-sweep/route';
-import { triggerPlayerInsightsAfterRound } from '@/lib/coachhelm/v2/trigger-insights-bridge';
+import { triggerPlayerInsightsAfterRound } from '@/lib/coachhelm/core/trigger-insights-bridge';
 
 const triggerMock = vi.mocked(triggerPlayerInsightsAfterRound);
 

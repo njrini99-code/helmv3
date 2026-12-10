@@ -1,5 +1,5 @@
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
-import type { InsightCause, InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCause, InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { toChInsight } from '../data/coachhelm-map';
 import { firstName, type ChCoachHelmData, type ChCoachPlayer } from '../data/coachhelm-shape';
 import type { ChViewer } from '../data/coachhelm-voice';

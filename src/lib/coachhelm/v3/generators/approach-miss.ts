@@ -64,7 +64,7 @@ import {
   type AxisReading,
   type AxisTally,
 } from '@/lib/coachhelm/v3/engine/diagnosis';
-import type { Diagnosis } from '@/lib/coachhelm/v2/insights/types';
+import type { Diagnosis } from '@/lib/coachhelm/core/insights/types';
 
 const BUCKET_TO_METRIC_ID: Record<ApproachBucket, MetricId> = {
   '50_125ft':      'approach_proximity_50_125ft',

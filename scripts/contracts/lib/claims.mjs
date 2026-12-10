@@ -51,7 +51,7 @@ function extractRefs(text) {
       // understands `**`/`*`; a plain existence/prefix check (pathResolves
       // in supersede.mjs) does not, and would treat the literal asterisks as
       // filename characters that can never match a real path. Observed:
-      // memory/features/coachhelm-ai.md's own `src/lib/coachhelm/v2/**`
+      // memory/features/coachhelm-ai.md's own `src/lib/coachhelm/core/**`
       // reference false-flagged as absent before this split existed.
       if (token.includes('*')) globs.add(token);
       else paths.add(token);

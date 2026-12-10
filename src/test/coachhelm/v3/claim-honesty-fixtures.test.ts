@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { deriveTone, isImprovement } from '@/lib/coachhelm/tone-derivation';
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { buildDiagnosis } from '@/lib/coachhelm/v3/engine/generator-base';
-import { COMPARISON_SOURCES } from '@/lib/coachhelm/v2/insights/types';
+import { COMPARISON_SOURCES } from '@/lib/coachhelm/core/insights/types';
 
 /**
  * Repair plan Package 2 — "verify no new contradiction across the headline,

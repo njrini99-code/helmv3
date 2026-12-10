@@ -307,7 +307,7 @@ features:
         - supabase/migrations/*golf_coach_read*.sql
         - supabase/migrations/*insight*.sql
         - supabase/migrations/*attribution*.sql
-        # golf_prediction_performance, written by lib/coachhelm/v2/analytics.
+        # golf_prediction_performance, written by lib/coachhelm/core/analytics.
         - supabase/migrations/*prediction_perf*.sql
       tests:
         - src/test/coachhelm/**
@@ -475,7 +475,7 @@ features:
         - src/app/golf/actions/course-library.ts
       services:
         - src/lib/golf/**
-        - src/lib/coachhelm/v2/post-round-trigger.ts
+        - src/lib/coachhelm/core/post-round-trigger.ts
         - scripts/coachhelm/coachhelm-prewarm-round-reviews.ts
         # The demo team generator's scripts and owner SQL.
         - scripts/seed/golf-demo-refresh.ts
@@ -521,7 +521,7 @@ features:
         - supabase/migrations/*golf_attachments*.sql
       tests:
         - src/app/golf/actions/__tests__/golf-schemas.test.ts
-        - src/test/coachhelm/v2/post-round-trigger.test.ts
+        - src/test/coachhelm/core/post-round-trigger.test.ts
         - e2e/golf-round.spec.ts
         - supabase/tests/rls/golf_demo_*.sql
     integrations:
@@ -696,7 +696,7 @@ features:
         - src/app/golf/actions/shot-analytics.ts
       services:
         - src/lib/offline/**
-        - src/lib/coachhelm/v2/shot-analysis/**
+        - src/lib/coachhelm/core/shot-analysis/**
         # src/lib/observability/helm-flight-recorder.ts and
         # golf-round-flight-workflow.ts had no feature mapping anywhere in
         # this file before 2026-09-02 -- knowledge:map resolved a change to
@@ -741,7 +741,7 @@ features:
       tests:
         - e2e/golf-round.spec.ts
         - src/app/golf/actions/__tests__/golf-schemas.test.ts
-        - src/test/coachhelm/v2/shot-analysis/**
+        - src/test/coachhelm/core/shot-analysis/**
         - src/app/golf/actions/shot-analytics.test.ts
     integrations:
       - supabase
@@ -792,7 +792,7 @@ features:
         - src/app/golf/actions/stats-leak-maps-types.ts
       services:
         - src/lib/cache/golf-stats-calculator.ts
-        - src/lib/coachhelm/v2/stats/**
+        - src/lib/coachhelm/core/stats/**
         - src/lib/golf/benchmarks/**
         # Clubhouse Game detail's "CoachHelm sees…" counts (P005, spec D build A).
         - src/clubhouse/data/stats-reads.ts
@@ -829,8 +829,8 @@ features:
       tests:
         - src/app/golf/actions/__tests__/stats-data.test.ts
         - src/clubhouse/data/__tests__/stats-reads.test.ts
-        - src/test/coachhelm/v2/**
-        - src/test/coachhelm/v2/shot-analysis/**
+        - src/test/coachhelm/core/**
+        - src/test/coachhelm/core/shot-analysis/**
     integrations:
       - supabase
       - coachhelm_ai
@@ -971,7 +971,7 @@ features:
         - src/app/golf/actions/team-category-insights.ts
         - src/app/golf/actions/team-category-insights-helpers.ts
       services:
-        - src/lib/coachhelm/v2/**
+        - src/lib/coachhelm/core/**
         - src/lib/coachhelm/v3/foundation/**
       db:
         - supabase/migrations/*coach_insight*.sql
@@ -983,7 +983,7 @@ features:
         - supabase/migrations/*causal_relationships*.sql
       tests:
         - src/test/golf/actions/coachhelm-analytics.test.ts
-        - src/test/coachhelm/v2/**
+        - src/test/coachhelm/core/**
         - src/test/api/cron/coachhelm*.test.ts
     integrations:
       - supabase
@@ -997,7 +997,7 @@ features:
         - docs/architecture/coachhelm-evidence-contract.md
       required_checks:
         - npm run typecheck
-        - npm run test -- --run src/test/golf/actions/coachhelm-analytics.test.ts src/test/coachhelm/v2
+        - npm run test -- --run src/test/golf/actions/coachhelm-analytics.test.ts src/test/coachhelm/core
         - npm run build
 
   player_coachhelm_development:
@@ -1037,7 +1037,7 @@ features:
         - src/app/golf/actions/v3/**
         - src/app/golf/actions/drills.ts
       services:
-        - src/lib/coachhelm/v2/**
+        - src/lib/coachhelm/core/**
         - src/lib/coachhelm/v3/**
       db:
         - supabase/migrations/*focus_area*.sql
@@ -1046,7 +1046,7 @@ features:
       tests:
         - src/test/coachhelm/**
         - src/test/coachhelm/v3/**
-        - src/test/coachhelm/v2/post-round-trigger.test.ts
+        - src/test/coachhelm/core/post-round-trigger.test.ts
     integrations:
       - supabase
       - coachhelm_ai
@@ -1739,7 +1739,7 @@ features:
         # engineering-tooling with no better home, not a separate feature.
         # scripts/checks/mutation-gate.mjs and .circleci/config.yml (also Phase K,
         # the mutation-score gate fix) are deliberately NOT added here —
-        # they gate src/lib/coachhelm/v2/ test quality, not the Bridge/admin
+        # they gate src/lib/coachhelm/core/ test quality, not the Bridge/admin
         # surface, and `knowledge:map` confirms they match no feature at all
         # today; forcing them under admin_platform would be a wrong mapping,
         # not a closed gap.

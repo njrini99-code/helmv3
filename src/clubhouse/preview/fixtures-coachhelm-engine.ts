@@ -1,6 +1,6 @@
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
 import { projectInsightForPlayer } from '@/lib/coachhelm/delivery/player-projection';
-import type { InsightCause } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCause } from '@/lib/coachhelm/core/insights/types';
 import type { FocusAreaVerdict } from '@/lib/coachhelm/v3/verdicts/verdict';
 import { toChDeepInsight, toDiveCleared, type ChDeepDive, type ChDiveCleared } from '../data/coachhelm-dive-shape';
 import { shapeReadsLifecycle, type ChCorrectionsInput, type ChVerdictRow } from '../data/coachhelm-engine-shape';

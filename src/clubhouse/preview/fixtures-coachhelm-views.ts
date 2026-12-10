@@ -1,5 +1,5 @@
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import type { LoadedGenome } from '@/lib/coachhelm/v3/genome/loader';
 import type { GenomeVector } from '@/lib/coachhelm/v3/genome/types';
 import type { Goal } from '@/lib/coachhelm/v3/goals/types';

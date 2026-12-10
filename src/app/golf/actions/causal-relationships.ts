@@ -16,7 +16,7 @@
  * more than once. Supabase JS has no DISTINCT ON, so we dedupe in JS (no raw
  * SQL / RPC / migration). The natural key here MUST match the engine's
  * select-then-update key in
- * `src/lib/coachhelm/v2/mining/causal-engine.ts#saveRelationships`:
+ * `src/lib/coachhelm/core/mining/causal-engine.ts#saveRelationships`:
  *
  *     `${player_id}|${cause}|${effect}|${relationship_type}`
  *

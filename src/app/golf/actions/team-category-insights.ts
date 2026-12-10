@@ -452,11 +452,11 @@ async function getTeamOverviewImpl(
     // category using the same CATEGORY_METRICS groupings the z-score path
     // uses, so the output shape stays identical for TeamCompositeCard.
     const { computeCategoryRatings, computeCompositeRating } = await import(
-      '@/lib/coachhelm/v2/stats'
+      '@/lib/coachhelm/core/stats'
     );
 
     // Map: internal metric key → stats-cache column. Keys must match the
-    // CATEGORY_METRICS groupings in src/lib/coachhelm/v2/stats/z-score.ts.
+    // CATEGORY_METRICS groupings in src/lib/coachhelm/core/stats/z-score.ts.
     const metricsMap: Record<string, string> = {
       drivingDistance: 'driving_distance_average',
       fairwayPct: 'driving_accuracy_percentage',

@@ -13,11 +13,11 @@ vi.mock('@/lib/server-error-logger', () => ({
   logServerException: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('@/lib/coachhelm/v2/analytics/effectiveness-writer', () => ({
+vi.mock('@/lib/coachhelm/core/analytics/effectiveness-writer', () => ({
   rollupInsightEffectivenessForYesterday: vi.fn(),
 }));
 
-vi.mock('@/lib/coachhelm/v2/analytics/prediction-performance-writer', () => ({
+vi.mock('@/lib/coachhelm/core/analytics/prediction-performance-writer', () => ({
   rollupPredictionPerformanceRolling30d: vi.fn(),
 }));
 

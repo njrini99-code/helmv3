@@ -39,7 +39,7 @@
  * `hasValidHorizon` already retiring same-day horizons.
  */
 import { describe, it, expect } from 'vitest';
-import { selectValidationRound, type RoundOutcomeRow } from '@/lib/coachhelm/v2/learning/outcome-validator';
+import { selectValidationRound, type RoundOutcomeRow } from '@/lib/coachhelm/core/learning/outcome-validator';
 
 type Row = RoundOutcomeRow & { id: string; round_date?: string | null };
 

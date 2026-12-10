@@ -6,7 +6,7 @@ This document tracks tests that are intentionally skipped while the correspondin
 
 These specs assert against the pre-fix `comparison_source` / threshold shape. They drifted *with* the bug (per audit Finding 1 + Q-NEW-12). Plan 03 introduces a `BaselineRegistry`; un-skip with corrected assertions when it ships.
 
-- ~~`src/test/coachhelm/v2/mining/pattern-miner.test.ts` — 4 specs in `effectiveMinSampleSize` describe~~
+- ~~`src/test/coachhelm/core/mining/pattern-miner.test.ts` — 4 specs in `effectiveMinSampleSize` describe~~
   — **RESOLVED 2026-07-30.** These encoded the STALE scheme, so un-skipping them as
   written would have failed: they expected `16 -> 6` and `28 -> 6`; the function
   returns 3 and 4. The outer docblock described one scheme and the inner comment
@@ -20,9 +20,9 @@ These specs assert against the pre-fix `comparison_source` / threshold shape. Th
   (`THRESHOLDS.minSupport`) remains correctly skipped: `THRESHOLDS` is still
   module-private (re-verified), and exporting it purely to satisfy a test would
   widen the production surface.
-- `src/test/coachhelm/v2/mining/approach-analytics.test.ts` — `emits the severity insight …`, `emits the direction-bias insight …`
+- `src/test/coachhelm/core/mining/approach-analytics.test.ts` — `emits the severity insight …`, `emits the direction-bias insight …`
   — **re-checked 2026-08-19, still genuinely pending, but the stated blocker
-  is INCOMPLETE — there are two, not one.** `src/lib/coachhelm/v2/insights/baseline-registry.ts`
+  is INCOMPLETE — there are two, not one.** `src/lib/coachhelm/core/insights/baseline-registry.ts`
   now exists (landed 2026-08-17 for an unrelated fix), but
   `approach-analytics.ts` does not import it — Plan 03 has not actually been
   wired into this generator yet, so that half of the stated blocker is still
@@ -36,12 +36,12 @@ These specs assert against the pre-fix `comparison_source` / threshold shape. Th
   un-skipping with "corrected assertions for the emit shape" alone would
   still fail on the sample gate. Whoever re-enables this needs to bump the
   fixture to >=15 rows too, not just fix the emit shape.
-- ~~`src/test/coachhelm/v2/mining/putt-analytics.test.ts`~~,
-  ~~`src/test/coachhelm/v2/mining/scoring-context.test.ts`~~,
-  ~~`src/test/coachhelm/v2/mining/scrambling-analytics.test.ts`~~
+- ~~`src/test/coachhelm/core/mining/putt-analytics.test.ts`~~,
+  ~~`src/test/coachhelm/core/mining/scoring-context.test.ts`~~,
+  ~~`src/test/coachhelm/core/mining/scrambling-analytics.test.ts`~~
   — **MOOT, found stale 2026-08-19 (Lane C / worker-ci skip audit).** These
   three files, and the generators they tested
-  (`src/lib/coachhelm/v2/mining/{putt-analytics,scoring-context,scrambling-analytics}.ts`),
+  (`src/lib/coachhelm/core/mining/{putt-analytics,scoring-context,scrambling-analytics}.ts`),
   were deleted outright by `79f485ecf` ("wave26: v2 sunset (partial — 4 files
   deleted, reasoning/nlg deferred)"), 2026-05-25 — three months before this
   audit and even before this doc's own 2026-07-30 pass (which fixed a

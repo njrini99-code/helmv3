@@ -145,7 +145,7 @@ routines:
     schedule: "Mondays 06:00 UTC"
     status: active
     description: >-
-      Knip, Stryker (src/lib/coachhelm/v2/), full-repo sqlfluff, npm audit,
+      Knip, Stryker (src/lib/coachhelm/core/), full-repo sqlfluff, npm audit,
       Squawk, Promptfoo evals, Janitor entropy report. Gated on the
       `run-weekly` pipeline parameter, which — unlike every other entry here
       — is armed in the CircleCI dashboard (project settings -> Triggers),

@@ -14,7 +14,7 @@ The three fields cannot disagree.
 ## Allowed `comparison_source` values
 
 `InsightComparisonSource` is the discriminated union at
-`src/lib/coachhelm/v2/insights/types.ts`. `peer_percentile` was removed in
+`src/lib/coachhelm/core/insights/types.ts`. `peer_percentile` was removed in
 2026-05-17.
 
 | Source | Meaning | Example |
@@ -26,8 +26,10 @@ The three fields cannot disagree.
 | `absolute_target` | Fixed reference point | par, uniform-25% distribution |
 | `estimated_target` | A derived coaching target, not a measured population average (women's-college anchors in `v3/counterfactual/cohort-baselines.ts`: LPGA/NCAA figures discounted to college). Rendered as "Estimated target". Labels built by `cohortAnchorLabel()` say `target (est.)`. | Women's college sand save target (est.) 38% |
 
-A static test at `src/test/coachhelm/v2/insights/baseline-registry.test.ts`
+A static test at `src/test/coachhelm/core/insights/comparison-source-guard.test.ts`
 fails CI if any miner emits a `comparison_source` outside this set.
+(`baseline-registry.ts` had no caller and was deleted on 2026-12-10; the
+registry examples below are history.)
 
 ## Provenance: measured vs. derived (repair plan N16, 2026-09-23)
 
@@ -56,8 +58,9 @@ next to the value:
 Rule: a `'derived'` entry's `label` must read as a target or an estimate
 ("D2-style putting target (approx.)", "Women's college sand save target
 (est.)") and must never contain "average", "avg", "norm", or "measured".
-`src/test/coachhelm/v2/insights/baseline-registry.test.ts`'s
-`N16: derived entries never carry measured-sounding wording` block and
+the retired registry test's
+`N16: derived entries never carry measured-sounding wording` block (gone
+with the registry, 2026-12-10) and
 `src/test/coachhelm/v3/cohort-baselines.test.ts`'s
 `typed provenance metadata (repair plan N16)` block enforce this — both fail
 CI if a new `'derived'` entry ships with measured-sounding wording, or with
@@ -73,8 +76,8 @@ Generators do **not** hard-code labels. They look up an entry by `BaselineKey`
 (`${source}.${bucket}`) and spread the result:
 
 ```ts
-import { baselineRegistry } from '@/lib/coachhelm/v2/insights/baseline-registry';
-import type { BaselineKey } from '@/lib/coachhelm/v2/insights/types';
+import { baselineRegistry } from '@/lib/coachhelm/core/insights/baseline-registry';
+import type { BaselineKey } from '@/lib/coachhelm/core/insights/types';
 
 const baselineKey: BaselineKey = `d2_avg.putting_make_pct_${agg.label}`;
 const baseline = baselineRegistry.get(baselineKey);  // { source, label, value }
@@ -95,7 +98,7 @@ the entry to `baseline-registry.ts` and reference it. Adding a stand-alone
 ## `sample_n` floor
 
 - `MIN_SAMPLE_N = 5` is enforced at the typed `upsertInsight` entry point
-  (`src/lib/coachhelm/v2/insights/upsert.ts`).
+  (`src/lib/coachhelm/core/insights/upsert.ts`).
 - The legacy `toInsightInput` adapter **returns `null`** when the inbound record
   lacks sufficient `sample_n` rather than clamping it up. Callers
   (`triggerPlayerInsightsAfterRound`, `generateInsightsForTeam`) filter `null`
@@ -115,7 +118,7 @@ distinct row.
 
 ## Confidence method (`honest_v2`, 2026-09-12)
 
-`calcConfidence` (`src/lib/coachhelm/v2/insights/types.ts`) is recomputed by
+`calcConfidence` (`src/lib/coachhelm/core/insights/types.ts`) is recomputed by
 `upsertInsight` on every write; generators cannot drift. Three modes, keyed
 by `confidence_factors.factors_measured`:
 
@@ -141,7 +144,7 @@ not a calibrated probability: at recency 1 it is literally
 ## Lifecycle (Rule 3) — one evaluator
 
 All lifecycle decisions live in
-`src/lib/coachhelm/v2/insights/lifecycle-policy.ts`; `upsertInsight` only
+`src/lib/coachhelm/core/insights/lifecycle-policy.ts`; `upsertInsight` only
 persists them.
 
 ```text
@@ -2337,15 +2340,13 @@ Always on (the `coachhelm_team_pattern_v1` flag was removed on 2026-12-10).
 
 | File | Role |
 |---|---|
-| `src/lib/coachhelm/v2/insights/types.ts` | Type definitions, canonical enum, `BaselineKey` |
-| `src/lib/coachhelm/v2/insights/baseline-registry.ts` | Single source of truth for `(source, label, value)` |
-| `src/lib/coachhelm/v2/insights/upsert.ts` | Dedup; persists lifecycle |
-| `src/lib/coachhelm/v2/insights/lifecycle-policy.ts` | Lifecycle evaluator |
+| `src/lib/coachhelm/core/insights/types.ts` | Type definitions, canonical enum, `BaselineKey` |
+| `src/lib/coachhelm/core/insights/upsert.ts` | Dedup; persists lifecycle |
+| `src/lib/coachhelm/core/insights/lifecycle-policy.ts` | Lifecycle evaluator |
 | `src/app/api/cron/coachhelm-insight-lifecycle/route.ts` | Nightly Rules 1–4 (resolve / archive / decay / demote); never promotes. `MIN_SAMPLE_N`, coach/team-scoped dedup and the insert / refresh / movement / resurrection / promotion branches live in the two rows above |
-| `src/lib/coachhelm/v2/insights/to-insight-input.ts` | Legacy v1 → v2 adapter; returns null on insufficient data |
-| `src/lib/coachhelm/v2/orchestrator.ts` | Tier-1 generator dispatch + `generatorSummary` |
+| `src/lib/coachhelm/core/orchestrator.ts` | Tier-1 generator dispatch + `generatorSummary` |
 | `src/lib/coachhelm/v3/engine/analysis-outcome.ts` | Post-round outcome |
-| `src/test/coachhelm/v2/insights/baseline-registry.test.ts` | Static guard catching hard-coded `comparison_source` strings |
+| `src/test/coachhelm/core/insights/comparison-source-guard.test.ts` | Static guard catching hard-coded `comparison_source` strings |
 
 ## Relationship ("moves with") evidence (2026-09-28)
 

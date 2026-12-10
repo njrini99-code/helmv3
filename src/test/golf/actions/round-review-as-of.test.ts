@@ -45,7 +45,7 @@ vi.mock('@/lib/auth/verify-player-access', () => ({
 
 // Not exercised on this path (shotRows is empty, so the CoachHelm enhancement
 // branch never runs) — mocked only to keep the import graph light.
-vi.mock('@/lib/coachhelm/v2', () => ({
+vi.mock('@/lib/coachhelm/core', () => ({
   coachHelmIntelligence: { generateRoundReview: vi.fn() },
   isCoachHelmEnabledForPlayer: vi.fn(async () => ({ effectivelyEnabled: false })),
 }));
