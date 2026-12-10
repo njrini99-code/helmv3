@@ -6,6 +6,7 @@ import { isNativeApp } from '@/lib/utils/capacitor';
 import { haptic } from '../lib/haptics';
 import { CH_DUR, CH_DUR_MS, CH_EASE_IOS_CSS, chSpringAt } from '../lib/motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
+import { chTranslateY } from '../lib/sheet-drag';
 import { useRefresh } from '../lib/use-refresh';
 import { touchClaim } from '../lib/touch-claim';
 
@@ -186,7 +187,7 @@ export function PullToRefresh({ pathname }: { pathname: string }) {
         if (over) return;
         over = true;
         // Caught on its way home: where the band stands now (its translate is d − PULL_MAX).
-        const y = parseFloat((getComputedStyle(el).translate || '').split(' ')[1] ?? '');
+        const y = chTranslateY(getComputedStyle(el).translate);
         const d = Number.isFinite(y) ? Math.max(0, Math.min(PULL_MAX, y + PULL_MAX)) : 0;
         end();
         place(d);
