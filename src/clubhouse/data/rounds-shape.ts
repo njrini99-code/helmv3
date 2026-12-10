@@ -40,6 +40,8 @@ export interface ChLibraryRound {
   /** P-7: the library course and the name as typed, which group the round by course (`course-key.ts`); absent in older fixtures. */
   courseId?: string | null;
   courseRaw?: string | null;
+  /** The linked library course's name, the name its "By course" group reads under (`courseDisplayName`); absent when not read. */
+  courseLibrary?: string | null;
 }
 
 export interface ChUnfinishedRound {
@@ -160,6 +162,8 @@ export type ChRoundListRow = {
   total_fairways: number | null;
   /** P-7: read by the library and the course page; absent in older fixtures. */
   course_id?: string | null;
+  /** The linked library course's own row (its name), embedded through `course_id`; absent in older fixtures. */
+  course_library?: { name: string | null } | null;
 };
 
 export function toLibraryRound(raw: ChRoundListRow): ChLibraryRound | null {
@@ -185,6 +189,7 @@ export function toLibraryRound(raw: ChRoundListRow): ChLibraryRound | null {
     countable: isScoreCountable(r),
     ...(inAverages(raw.round_type) ? {} : { averaged: false as const }),
     ...(raw.course_id !== undefined ? { courseId: raw.course_id, courseRaw: raw.course_name } : {}),
+    ...(raw.course_library !== undefined ? { courseLibrary: raw.course_library?.name ?? null } : {}),
   };
 }
 

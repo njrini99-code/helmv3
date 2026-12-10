@@ -27,6 +27,8 @@ const RELATIONS: Record<string, Record<string, { many: boolean; childKey: string
   golf_team_coach_staff: { golf_coaches: { many: false, childKey: 'id', parentKey: 'coach_id' } },
   // One settings row per team (golf_team_settings_team_id_fkey, one to one): `teamTour`'s embedded baseline.
   golf_teams: { golf_team_settings: { many: false, childKey: 'team_id', parentKey: 'id' } },
+  // A round's library course (golf_rounds_course_id_fkey, many to one): the season read embeds its name (`course_library`).
+  golf_rounds: { golf_courses: { many: false, childKey: 'id', parentKey: 'course_id' } },
 };
 
 /** Child rows by key, built once per table array (the shot reads embed thousands of rows). */

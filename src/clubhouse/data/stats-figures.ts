@@ -6,6 +6,7 @@ import { pooledRate, roundCount, roundRate } from './figure-window';
 import type { ChRoundCache } from './stats-common';
 import { effectiveCount, hasScore, per18, weightedMean, windowChangeSe } from './stats-weight';
 import { changeSe } from '../lib/stats-signal';
+import { courseDisplayName, roundCourseKey, type ChCourseFields } from './course-key';
 
 /**
  * The figures on the production player stats page that come from a player's
@@ -253,16 +254,17 @@ export interface ChToughest {
   minPlays: number;
 }
 
-/** A course's grouping key and name for a round: its course id, else its name folded (case, spacing, a club suffix). */
-export function courseKeyOf(r: { course_id?: string | null; course_name: string | null }): { key: string; name: string } | null {
-  const name = r.course_name?.trim().replace(/\s+/g, ' ') ?? '';
-  if (r.course_id) return { key: r.course_id, name: name || COURSE_FALLBACK };
-  if (!name) return null;
-  const key = name
-    .toLowerCase()
-    .replace(/\s+(country club|golf club|golf course|cc|gc)$/, '')
-    .trim();
-  return { key: `name:${key}`, name };
+/**
+ * A course's grouping key and name for a round, on the shared rule (`course-key.ts`, `roundCourseKey`): its library id, else its
+ * typed name normalized, with a club suffix folded too ("Forest Oaks CC" is "Forest Oaks": a hole's ranking never splits over it).
+ * The name is the library course's when the round links one (`courseDisplayName`).
+ */
+export function courseKeyOf(r: ChCourseFields): { key: string; name: string } | null {
+  const k = roundCourseKey(r);
+  if (!k) return null;
+  const name = courseDisplayName(r);
+  if (k.kind === 'id') return { key: k.id, name: name || COURSE_FALLBACK };
+  return { key: `name:${k.normalized.replace(/\s+(country club|golf club|golf course|cc|gc)$/, '').trim()}`, name };
 }
 
 /**

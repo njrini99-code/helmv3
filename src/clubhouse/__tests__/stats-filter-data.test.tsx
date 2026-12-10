@@ -229,10 +229,12 @@ describe('Team stats under a filter', () => {
     ]);
   });
 
-  it('a course filter counts only that course, by its exact name', async () => {
+  // 2026-12-10 (one name, one place): the filter matches the course however it was typed (`courseFilterKey`), never another.
+  it('a course filter counts only that course, whatever its spelling', async () => {
     tables.current = teamTables([rr('a', 'p1', inSeason(3), { course_name: 'Pine Hollow' }), rr('b', 'p1', inSeason(4), { course_name: 'Finley GC' }), rr('c', 'p1', inSeason(5), { course_name: null })]);
     expect((await teamLoad({ ...filterFor('season'), courses: ['Pine Hollow'] })).roundCount).toBe(1);
-    expect((await teamLoad({ ...filterFor('season'), courses: ['pine hollow'] })).roundCount).toBe(0);
+    expect((await teamLoad({ ...filterFor('season'), courses: ['pine hollow'] })).roundCount).toBe(1);
+    expect((await teamLoad({ ...filterFor('season'), courses: ['Pine Hollow East'] })).roundCount).toBe(0);
   });
 });
 

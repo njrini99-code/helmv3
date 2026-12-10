@@ -126,7 +126,7 @@ There are ten routes (each has a `page.tsx` under
 | --- | --- | --- |
 | `/golf/dashboard/practice` | coach, player | `PracticeHome`, `PlayerPracticeHome` |
 | `/golf/dashboard/practice/drills`, `/drills/<id>`, `/groups`, `/templates` | coach | `LibraryPages` (`DrillsPage`, `DrillPage`, `GroupsPage`, `TemplatesPage`) |
-| `/golf/dashboard/practice/insights` (`?view=hours`, `?weeks=2\|6`) | coach | `InsightsPage` (Insights and Hours), through `PracticeInsightsRoute` |
+| `/golf/dashboard/practice/insights` (`?view=hours`, `?weeks=2\|6`) | coach | `InsightsPage` (Insights and Planned hours), through `PracticeInsightsRoute` |
 | `/golf/dashboard/practice/format` | coach | `PlanFormat` (`screens/coachhelm/plan/format`, through `PlanFormatRoute`) |
 | `/golf/dashboard/practice/plan/<id>/edit` (`?fill=1`) | coach | `Builder` |
 | `/golf/dashboard/practice/plan/<id>` | coach, player | plan sheet under `CoachPlanBar` and `PlanRun`; a player gets `PlayerPractice` |
@@ -260,10 +260,12 @@ fourteen-drill appendix.
   (nothing outside the print root shows, nothing can be pressed, the type is
   right), which is not a paginated file.
 
-## Insights and hours (RULES.md E, F1 and F2)
+## Insights and planned hours (RULES.md E, F1 and F2)
 
 A coach's page at `/golf/dashboard/practice/insights`, linked from Practice home
-under the title ("Insights and hours"). Two tabs and one window switch (2, 4 or
+under the title ("Insights and planned hours"). Two tabs, Insights and Planned
+hours (titled "Planned hours": "Practice hours" is Calendar's page, one name in
+one place, 2026-12-10), and one window switch (2, 4 or
 6 whole Monday-to-Sunday weeks, this week included); every window is read at
 once, so a switch never reloads, and the address keeps the choice
 (`?view=hours&weeks=2`). A player who opens it goes to their own Practice
@@ -305,13 +307,14 @@ part, so a dash; the Total row reads the team's total. No rounds, too few
 rounds and a failed read are three different lines above the table, never a
 zero.
 
-**Hours.** Each week: day, start, end, minutes and own-work minutes of every
+**Planned hours.** Each week: day, start, end, minutes and own-work minutes of every
 published practice, a planned one marked Planned, and the total against 20 h.
 Labelled "Draft for compliance, not a certified record". Export CSV
 (`ExportButton`, `hoursCsv`: one row a practice, figures as numbers, titles
 guarded). The browser's own print uses the shell's print styles plus
-`practice-insights.css`; there is no Print button. Calendar's Hours log
-(attendance, division limits) is a different record.
+`practice-insights.css`; there is no Print button. Calendar's Practice hours
+(attendance, division limits) is a different record, and the only page with
+that name.
 
 ## Previews
 
