@@ -4,7 +4,9 @@
     "@supabase/supabase-js/tracing",
     "dotenv/config",
     "js-yaml",
-    "server-only"
+    "server-only",
+    "tailwindcss",
+    "tw-animate-css"
   ],
   "cycles": [
     "app/golf/actions/stats-data.ts > lib/golf/detailed-stats-admin-bridge.ts",
