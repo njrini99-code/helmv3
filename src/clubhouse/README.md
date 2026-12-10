@@ -25,8 +25,8 @@ sign-in panel. Every error page and the 404 outside the dashboard are drawn in
 the sign-in room (`GateError`, `GateNotFound`). Only `/golf/admin` (the CRM)
 keeps Fairway's primitives.
 
-Tournaments has its own release flag, `golf_tournaments_v1`
-(`isTournamentsFor`).
+Tournaments uses the same gate (`isClubhouseFor`); its release flag,
+`golf_tournaments_v1`, was removed 2026-12-10.
 
 ## Where it mounts
 

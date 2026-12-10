@@ -9,7 +9,7 @@ import type { ChViewLoad } from './coachhelm-views-shape';
 export type * from './coachhelm-monday-brief-shape';
 
 /**
- * The coach's Monday brief for one team (P013 `?view=monday-brief`, flag `coachhelm_monday_brief_v1`; the route checks the flag).
+ * The coach's Monday brief for one team (P013 `?view=monday-brief`).
  * Read only once CoachHelm is on for this coach and this team, as the Track record is. Never throws: a read that failed is
  * `failed`, never an empty brief. The computing is `computeMondayBrief`'s (pure); the reads are `loadMondayBrief`'s.
  */

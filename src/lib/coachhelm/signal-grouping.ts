@@ -323,7 +323,7 @@ export function groupSignals(signals: GroupedSignal[], playerNames: Record<strin
 }
 
 // ---------------------------------------------------------------------------
-// Supersede-on-scan selection (used by alerts.ts generateAlerts)
+// Supersede-on-scan selection (its caller, alerts.ts generateAlerts, was removed 2026-12-10)
 // ---------------------------------------------------------------------------
 
 /** Lifecycle states a fresh scan is allowed to retire. Deliberately excludes
@@ -349,7 +349,7 @@ export interface FreshScanSignal {
 /**
  * Selects which prior, still-open insights a batch of freshly-generated scan
  * rows makes stale: same player, same category, and not already
- * resolved/archived. Pure — the caller (`generateAlerts` in alerts.ts)
+ * resolved/archived. Pure — the caller (formerly `generateAlerts` in alerts.ts)
  * fetches the candidates and the fresh rows, calls this, and archives
  * whatever ids come back.
  */

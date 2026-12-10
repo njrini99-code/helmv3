@@ -1095,13 +1095,6 @@
   line-height: var(--ch-lead-caption);
   color: var(--ch-text-tertiary);
 }
-.ch-ms-det__sec {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px 16px;
-  border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
-}
 .ch-ms-det__l {
   display: flex;
   align-items: center;
@@ -1834,26 +1827,6 @@
     inset: -7px 0;
   }
 
-  /* The long-press sheet */
-  .ch-msp-acts {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .ch-msp-acts__react {
-    display: flex;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 6px;
-    border-radius: var(--ch-radius-lg);
-    background: var(--ch-bg-surface);
-    box-shadow: var(--ch-elevation-card);
-  }
-  .ch-msp-acts .ch-ms-reactbar__b {
-    width: 44px;
-    height: 44px;
-  }
-
   /* Details */
   .ch-msp-prof {
     display: flex;
@@ -1970,8 +1943,7 @@
   }
   /* Seams between rows span the text column; a tappable row's tint bleeds 12px past it, so its seam is inset by as much. */
   .ch-msp-row + .ch-msp-row::before,
-  .ch-msp-set + .ch-msp-row::before,
-  .ch-msp-set + .ch-msp-danger::before {
+.ch-msp-set + .ch-msp-row::before {
     position: absolute;
     top: 0;
     right: 0;
@@ -1981,8 +1953,7 @@
     content: '';
     pointer-events: none;
   }
-  .ch-msp-row.is-btn::before,
-  .ch-msp-danger::before {
+  .ch-msp-row.is-btn::before {
     margin-inline: 12px;
   }
   .ch-msp-row.is-btn[data-ch-pressed]::before,
@@ -2126,34 +2097,6 @@
     line-height: var(--ch-lead-caption);
     font-variant-numeric: tabular-nums;
     color: var(--ch-text-tertiary);
-  }
-  .ch-msp-danger {
-    position: relative;
-    display: flex;
-    align-items: center;
-    box-sizing: border-box;
-    width: calc(100% + 24px);
-    min-height: 58px;
-    margin-inline: -12px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: var(--ch-radius-md);
-    background: none;
-    font: var(--ch-type-15-medium);
-    letter-spacing: var(--ch-track-15);
-    line-height: var(--ch-lead-tight);
-    color: var(--ch-danger-600);
-    text-align: left;
-    cursor: pointer;
-    transition: background-color var(--ch-dur-press) var(--ch-ease-out);
-  }
-  .ch-msp-danger[data-ch-pressed] {
-    background: var(--ch-sel);
-  }
-  @media (hover: hover) {
-    .ch-msp-danger:active {
-      background: var(--ch-sel);
-    }
   }
 
   /* New message */
@@ -2734,8 +2677,7 @@ html[data-fw-theme='dark'] .ch-ms-ann__ack {
 html[data-fw-theme='dark'] .ch-ms-ann__ack {
   box-shadow: inset 0 0 0 1px rgb(107 187 140 / 0.22);
 }
-html[data-fw-theme='dark'] .ch-ms-grp.is-ann,
-html[data-fw-theme='dark'] .ch-ms-below {
+html[data-fw-theme='dark'] .ch-ms-grp.is-ann {
   color: var(--ch-on-green-ink);
 }
 html[data-fw-theme='dark'] .ch-ms-row.is-hit .ch-ms-grp {
@@ -3029,13 +2971,6 @@ html[data-fw-theme='dark'] [data-ui='clubhouse'] .ch-ms-poll {
 /* M3: only a tap that checks the row plays it (data-pop, set from the tap): a card that loads already voted, or a
    realtime change, shows the glyph at rest. The coin settles from a squeeze while the check springs in. */
 /* A row nobody picked: "0" in tertiary (8.81 / 9.43 on the track), open and final. */
-/* The crossfades (counts, footer, head) and the sheet's rows and chips are JS (CrossfadeCopy, ListPresence): they read
-   useChReducedMotion. Their copies stack in one grid cell so a fade happens in place. */
-@media (prefers-reduced-motion: reduce) {
-  /* No lift or sink: depth stays, movement goes. Important, as under Animations off: the hover and press rules
-     carry a :not([aria-disabled]) and outrank a plain selector here. */
-  /* M3: opacity only on the quick beat. */
-}
 
 /* Who voted for what (the card's See votes). */
 /* A voter: a 44 px row, avatar 28, the name on one line (the full name is its text), "Left the group" after it. */
@@ -3098,9 +3033,6 @@ html[data-fw-theme='dark'] [data-ui='clubhouse'] .ch-ms-poll {
 }
 /* Slice 4: the sheet's Clear, Quick start, the end as one Menu row at a large Text Size, the Custom date and time
    (revealed on the grid-rows pattern), and the earlier-copy notice (CH-7031). */
-@media (pointer: coarse) {
-  /* 44 px to the finger on a 36 px chip. */
-}
 .ch-ms-pollf__custom {
   display: grid;
   grid-template-rows: 0fr;
@@ -4366,25 +4298,24 @@ body:has([data-ch-ms-v2]) .ch-toast {
 /* Forced colours drop shadows: each surface above that reads a named elevation keeps a visible edge (dsx-07). */
 @media (forced-colors: active) {
   .ch-ms-day span,
-  .ch-ms-reactbar,
-  .ch-rx,
-  .ch-ms-det,
-  .ch-ms-ann,
-  .ch-msp-acts__react,
-  .ch-seen-pop,
-  .ch-ms-quote,
-  .ch-ms-comp > .ch-notice,
-  .ch-ms-poll,
-  [data-ch-ms-v2] .ch-ms-sec.is-ann .ch-ms-fold,
-  [data-ch-ms-v2] .ch-msv-noteam,
-  [data-ch-ms-v2] .ch-ms-msg__fail,
-  [data-ch-ms-v2] .ch-ms-comp__reply,
-  [data-ch-ms-v2] .ch-ms-to__c,
-  [data-ch-ms-v2] .ch-msv-hello,
-  [data-ch-ms-v2] .ch-msp-panel,
-  .ch-msv-closes,
-  [data-ch-ms-v2] .ch-msp-new .ch-msp-to,
-  .ch-msv-tocard {
+.ch-ms-reactbar,
+.ch-rx,
+.ch-ms-det,
+.ch-ms-ann,
+.ch-seen-pop,
+.ch-ms-quote,
+.ch-ms-comp > .ch-notice,
+.ch-ms-poll,
+[data-ch-ms-v2] .ch-ms-sec.is-ann .ch-ms-fold,
+[data-ch-ms-v2] .ch-msv-noteam,
+[data-ch-ms-v2] .ch-ms-msg__fail,
+[data-ch-ms-v2] .ch-ms-comp__reply,
+[data-ch-ms-v2] .ch-ms-to__c,
+[data-ch-ms-v2] .ch-msv-hello,
+[data-ch-ms-v2] .ch-msp-panel,
+.ch-msv-closes,
+[data-ch-ms-v2] .ch-msp-new .ch-msp-to,
+.ch-msv-tocard {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }

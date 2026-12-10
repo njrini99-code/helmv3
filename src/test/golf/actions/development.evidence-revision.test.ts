@@ -1,15 +1,14 @@
 /**
- * A8 slice 1 — the `coachhelm_focus_area_evidence_revision` flag gate on
+ * A8 slice 1 — the evidence-revision stamp on
  * `createFocusAreaFromInsightV2` / `createFocusAreaFromInsight`.
  *
  * Migration 20260923090000_golf_focus_area_evidence_revision adds
- * `golf_player_focus_areas.evidence_revision`, but is NOT applied in
- * production yet — the flag must stay off there until it is, and while off,
- * the insert payload must not carry an `evidence_revision` key AT ALL (not
- * `null`): a typed/live insert against a table that doesn't have the column
- * would otherwise fail outright. These tests assert the payload shape
- * itself (via the in-memory fake table's `inserted` capture), not just the
- * action's `{ success }` result.
+ * `golf_player_focus_areas.evidence_revision`. A create linked to a read
+ * stamps the read's fingerprint; when the read is malformed, missing or
+ * another player's, the insert payload carries no `evidence_revision` key
+ * AT ALL (not `null`). These tests assert the payload shape itself (via the
+ * in-memory fake table's `inserted` capture), not just the action's
+ * `{ success }` result.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -33,8 +32,6 @@ vi.mock('@/lib/supabase/server', () => ({ createClient: () => createClientMock()
 const createAdminClientMock = vi.fn();
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => createAdminClientMock() }));
 
-const isFlagEnabledMock = vi.fn().mockReturnValue(false);
-vi.mock('@/lib/flags', () => ({ isFlagEnabled: (...args: unknown[]) => isFlagEnabledMock(...args) }));
 
 import { createFocusAreaFromInsightV2, createFocusAreaFromInsight } from '@/app/golf/actions/development';
 import { computeInsightEvidenceRevision } from '@/lib/coachhelm/focus-areas/evidence-revision-source';
@@ -121,10 +118,9 @@ function makeInsightReadHandler(insightRow: Record<string, unknown> | null, owne
 
 beforeEach(() => {
   vi.clearAllMocks();
-  isFlagEnabledMock.mockReturnValue(false);
 });
 
-describe('createFocusAreaFromInsightV2 — evidence-revision flag gate', () => {
+describe('createFocusAreaFromInsightV2 — evidence-revision stamp', () => {
   function harness(
     fa: ReturnType<typeof makeFocusAreaTable>,
     insightRow: Record<string, unknown> | null,
@@ -160,28 +156,7 @@ describe('createFocusAreaFromInsightV2 — evidence-revision flag gate', () => {
     });
   }
 
-  it('flag off: never reads golf_coach_insights, and the insert payload has no evidence_revision key', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-    const fa = makeFocusAreaTable();
-    // insightRow present but must never be read while the flag is off.
-    harness(fa, WELL_FORMED_INSIGHT_ROW);
-
-    const result = await createFocusAreaFromInsightV2({
-      playerId: 'player-1',
-      insightId: 'insight-1',
-      title: 'Approach',
-      description: 'desc',
-      areaType: 'iron_play',
-      targetMetric: 'sg_approach_flag_off',
-    });
-
-    expect(result.success).toBe(true);
-    expect(fa.inserted).toHaveLength(1);
-    expect(Object.prototype.hasOwnProperty.call(fa.inserted[0], 'evidence_revision')).toBe(false);
-  });
-
-  it('flag on: stamps evidence_revision computed from the source insight', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('stamps evidence_revision computed from the source insight', async () => {
     const fa = makeFocusAreaTable();
     harness(fa, WELL_FORMED_INSIGHT_ROW);
 
@@ -191,7 +166,7 @@ describe('createFocusAreaFromInsightV2 — evidence-revision flag gate', () => {
       title: 'Approach',
       description: 'desc',
       areaType: 'iron_play',
-      targetMetric: 'sg_approach_flag_on',
+      targetMetric: 'sg_approach',
     });
 
     expect(result.success).toBe(true);
@@ -199,8 +174,7 @@ describe('createFocusAreaFromInsightV2 — evidence-revision flag gate', () => {
     expect(fa.inserted[0]!.evidence_revision).toBe(computeInsightEvidenceRevision(WELL_FORMED_INSIGHT_ROW));
   });
 
-  it('flag on but the insight row is malformed: still creates the focus area, with no evidence_revision key', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('the insight row is malformed: still creates the focus area, with no evidence_revision key', async () => {
     const fa = makeFocusAreaTable();
     harness(fa, MALFORMED_INSIGHT_ROW);
 
@@ -217,8 +191,7 @@ describe('createFocusAreaFromInsightV2 — evidence-revision flag gate', () => {
     expect(Object.prototype.hasOwnProperty.call(fa.inserted[0], 'evidence_revision')).toBe(false);
   });
 
-  it('flag on but the insight row is missing entirely: still creates the focus area, with no evidence_revision key', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('the insight row is missing entirely: still creates the focus area, with no evidence_revision key', async () => {
     const fa = makeFocusAreaTable();
     harness(fa, null);
 
@@ -235,8 +208,7 @@ describe('createFocusAreaFromInsightV2 — evidence-revision flag gate', () => {
     expect(Object.prototype.hasOwnProperty.call(fa.inserted[0], 'evidence_revision')).toBe(false);
   });
 
-  it('DB-review follow-up (#2004): flag on but the insight belongs to a different player — does not stamp evidence_revision', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('DB-review follow-up (#2004): the insight belongs to a different player — does not stamp evidence_revision', async () => {
     const fa = makeFocusAreaTable();
     // The insight row is otherwise perfectly well-formed; only its owner
     // differs from the player creating the focus area.
@@ -256,7 +228,7 @@ describe('createFocusAreaFromInsightV2 — evidence-revision flag gate', () => {
   });
 });
 
-describe('createFocusAreaFromInsight — legacy path evidence-revision flag gate', () => {
+describe('createFocusAreaFromInsight — legacy path evidence-revision stamp', () => {
   function harness(
     fa: ReturnType<typeof makeFocusAreaTable>,
     insightRow: Record<string, unknown> | null,
@@ -281,8 +253,7 @@ describe('createFocusAreaFromInsight — legacy path evidence-revision flag gate
     });
   }
 
-  it('flag off: the insert payload has no evidence_revision key', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
+  it('stamps evidence_revision computed from the source insight', async () => {
     const fa = makeFocusAreaTable();
     harness(fa, WELL_FORMED_INSIGHT_ROW);
 
@@ -293,27 +264,7 @@ describe('createFocusAreaFromInsight — legacy path evidence-revision flag gate
       title: 'Putting',
       description: null,
       insight_type: 'stat_regression',
-      target_metric: 'putts_flag_off',
-    });
-
-    expect(result.success).toBe(true);
-    expect(fa.inserted).toHaveLength(1);
-    expect(Object.prototype.hasOwnProperty.call(fa.inserted[0], 'evidence_revision')).toBe(false);
-  });
-
-  it('flag on: stamps evidence_revision computed from the source insight', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
-    const fa = makeFocusAreaTable();
-    harness(fa, WELL_FORMED_INSIGHT_ROW);
-
-    const result = await createFocusAreaFromInsight({
-      insight_id: 'insight-1',
-      player_id: 'player-1',
-      coach_id: 'coach-1',
-      title: 'Putting',
-      description: null,
-      insight_type: 'stat_regression',
-      target_metric: 'putts_flag_on',
+      target_metric: 'putts',
     });
 
     expect(result.success).toBe(true);
@@ -321,8 +272,7 @@ describe('createFocusAreaFromInsight — legacy path evidence-revision flag gate
     expect(fa.inserted[0]!.evidence_revision).toBe(computeInsightEvidenceRevision(WELL_FORMED_INSIGHT_ROW));
   });
 
-  it('DB-review follow-up (#2004): flag on but the insight belongs to a different player — does not stamp evidence_revision', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('DB-review follow-up (#2004): the insight belongs to a different player — does not stamp evidence_revision', async () => {
     const fa = makeFocusAreaTable();
     harness(fa, WELL_FORMED_INSIGHT_ROW, 'someone-elses-player-id');
 

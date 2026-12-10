@@ -54,7 +54,7 @@ Tables: `golf_practice_plans`, `golf_practice_plan_versions`,
 plans
 (`golf_documents.practice_plan_id`). A player reads only the published version.
 
-Insights and hours read, coach only: `golf_events` (the window, paged),
+Insights and planned hours read, coach only: `golf_events` (the window, paged),
 `golf_practice_plan_versions` (live, by event, 200 a request), `golf_team_drills`
 and `golf_drills` (areas a snapshot lacks), the active roster, and the rounds for
 strokes gained (`loadSeasonRounds`). Nothing is written.

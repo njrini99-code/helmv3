@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-const flagMock = vi.fn(() => false);
 const logEventMock = vi.fn(async (..._args: unknown[]) => {});
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: () => flagMock() }));
 vi.mock('@/lib/server-error-logger', () => ({
   logServerEvent: (...args: unknown[]) => logEventMock(...args),
   logServerError: vi.fn(async () => {}),
@@ -19,7 +17,7 @@ import {
   __resetRoundIndexMemo,
   type WindowRoundRow,
 } from '../read-window';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { createFakeSupabase } from '@/test/fixtures/fake-supabase';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -142,12 +140,12 @@ describe('scannedThrough / newestCountableRound', () => {
 });
 
 describe('applyWindowStamp', () => {
-  it('flag off: writes the freshness fields and leaves the displayed bounds exactly as composed', () => {
+  it('writes the freshness fields, and a window_end on a day with no round moves back to the newest round scanned', () => {
     const composed = evidence({ window_end: '2026-10-19' });
     const out = applyWindowStamp(composed, stampFromIds(INDEX, ['r1', 'r2']), 'putts', scannedThrough(INDEX, composed));
     expect(out).toMatchObject({
-      window_start: '',
-      window_end: '2026-10-19',
+      window_start: '2026-09-01',
+      window_end: '2026-10-01',
       newest_round_id: 'r2',
       scanned_through_round_id: 'r4',
       rounds_n: 2,
@@ -156,35 +154,35 @@ describe('applyWindowStamp', () => {
     });
   });
 
-  it('flag on: keeps a composed window_end on a real round day (the newest round scanned)', () => {
+  it('keeps a composed window_end on a real round day (the newest round scanned)', () => {
     // A sand read: its bunker rounds are r1/r2, but it scanned through r4's day.
     const composed = evidence({ window_end: '2026-09-20' });
-    const out = applyWindowStamp(composed, stampFromIds(INDEX, ['r1', 'r2']), null, scannedThrough(INDEX, composed), true);
+    const out = applyWindowStamp(composed, stampFromIds(INDEX, ['r1', 'r2']), null, scannedThrough(INDEX, composed));
     expect(out.window_end).toBe('2026-09-20');
     expect(out.window_start).toBe('2026-09-01');
     expect(out.newest_round_id).toBe('r2');
     expect(out.scanned_through_round_id).toBe('r4');
   });
 
-  it('flag on: fills an empty window_end with the newest round scanned, not the newest contributing one', () => {
+  it('fills an empty window_end with the newest round scanned, not the newest contributing one', () => {
     const composed = evidence();
-    const out = applyWindowStamp(composed, stampFromIds(INDEX, ['r1']), null, scannedThrough(INDEX, composed), true);
+    const out = applyWindowStamp(composed, stampFromIds(INDEX, ['r1']), null, scannedThrough(INDEX, composed));
     expect(out.window_end).toBe('2026-10-01');
     expect(out.newest_round_id).toBe('r1');
   });
 
-  it('flag on: a cache end date on a test round moves back to the newest real round', () => {
+  it('a cache end date on a test round moves back to the newest real round', () => {
     // The stats cache's last_round_date can be a QA round (held migrations);
     // the index never holds test rounds.
     const composed = evidence({ window_start: '2026-09-01', window_end: '2026-09-25' });
-    const out = applyWindowStamp(composed, stampFromRange(INDEX, composed), null, scannedThrough(INDEX, composed), true);
+    const out = applyWindowStamp(composed, stampFromRange(INDEX, composed), null, scannedThrough(INDEX, composed));
     expect(out.window_end).toBe('2026-09-20');
     expect(out.window_start).toBe('2026-09-01');
     expect(out.newest_round_id).toBe('r4');
   });
 
   it('never overwrites a sample unit the composer chose, and a null stamp changes only the unit', () => {
-    const out = applyWindowStamp(evidence({ sample_unit: 'holes' }), null, 'rounds', null, true);
+    const out = applyWindowStamp(evidence({ sample_unit: 'holes' }), null, 'rounds', null);
     expect(out.sample_unit).toBe('holes');
     expect(out.window_end).toBe('');
     expect(out.newest_round_id).toBeUndefined();
@@ -206,30 +204,19 @@ describe('stampAndCheckRead', () => {
     }) as unknown as SupabaseClient;
   }
 
-  it('flag off: stamps the freshness fields, keeps the bounds, never holds a read back', async () => {
+  it('stamps the freshness fields, fills the bounds and holds a thin read back with a count-down', async () => {
     __resetRoundIndexMemo();
-    flagMock.mockReturnValue(false);
     const { evidence: out, shortfall } = await stampAndCheckRead(
       client(), 'p1', 'approach_miss', evidence({ sample_n: 9 }), ['a', 'b'],
     );
-    expect(shortfall).toBeNull();
     expect(out).toMatchObject({
-      window_start: '',
-      window_end: '',
+      window_start: '2026-10-01',
+      window_end: '2026-10-12',
       newest_round_id: 'b',
       scanned_through_round_id: 'c',
       rounds_n: 2,
       sample_unit: 'approaches',
     });
-  });
-
-  it('flag on: fills the bounds and holds a thin read back with a count-down', async () => {
-    __resetRoundIndexMemo();
-    flagMock.mockReturnValue(true);
-    const { evidence: out, shortfall } = await stampAndCheckRead(
-      client(), 'p1', 'approach_miss', evidence({ sample_n: 9 }), ['a', 'b'],
-    );
-    expect(out).toMatchObject({ window_start: '2026-10-01', window_end: '2026-10-12' });
     expect(shortfall).toEqual({
       family: 'approach_miss',
       needs: [
@@ -237,12 +224,10 @@ describe('stampAndCheckRead', () => {
         { unit: 'approaches', have_n: 9, need_n: 20 },
       ],
     });
-    flagMock.mockReturnValue(false);
   });
 
   it('logs a failed round load and leaves the read unstamped and unjudged', async () => {
     __resetRoundIndexMemo();
-    flagMock.mockReturnValue(true);
     const broken = { from: () => { throw new Error('down'); } } as unknown as SupabaseClient;
     const { evidence: out, shortfall } = await stampAndCheckRead(broken, 'p1', 'putt_distance', evidence(), null);
     expect(out.window_end).toBe('');
@@ -254,6 +239,5 @@ describe('stampAndCheckRead', () => {
       expect.objectContaining({ action: 'coachhelm.v3.readWindow.load' }),
       'warning',
     );
-    flagMock.mockReturnValue(false);
   });
 });

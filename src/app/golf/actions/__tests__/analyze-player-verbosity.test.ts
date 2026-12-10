@@ -25,7 +25,7 @@ vi.mock('@/lib/auth/action-rate-limit', () => ({
 const analyzePlayerMock = vi.fn(
   async (_playerId?: string, _options?: unknown) => ({ playerId: 'player-1' }) as never,
 );
-vi.mock('@/lib/coachhelm/v2', () => ({
+vi.mock('@/lib/coachhelm/core', () => ({
   coachHelmIntelligence: { analyzePlayer: analyzePlayerMock },
   isCoachHelmEnabledForCoach: vi.fn(async () => ({ effectivelyEnabled: true })),
   isCoachHelmEnabledForPlayer: vi.fn(async () => ({ effectivelyEnabled: true })),

@@ -1449,11 +1449,6 @@
   stroke-dasharray:24;
   stroke-dashoffset:24;
 }
-.ch-htb .pbars {
-  display:grid;
-  gap:8px;
-  padding:2px 16px 16px;
-}
 .ch-htb .story {
   position:absolute;
   inset:0;
@@ -1571,64 +1566,6 @@
 .ch-htb .holes18 i.dbl {
   background:var(--ch-feature-loss);
   color:var(--ch-feature-bg);
-}
-.ch-htb .holes18 i.bog {
-  background:color-mix(in srgb, var(--ch-feature-loss) 22%, transparent);
-  color:var(--ch-feature-ink);
-}
-.ch-htb .holes18 i.bir {
-  background:color-mix(in srgb, var(--ch-feature-gain) 24%, transparent);
-  color:var(--ch-feature-ink);
-}
-.ch-htb .sbars {
-  display:grid;
-  gap:12px;
-}
-.ch-htb .sbar2 {
-  display:grid;
-  gap:6px;
-}
-.ch-htb .sbar2 .h {
-  display:flex;
-  justify-content:space-between;
-  font: var(--ch-type-subhead);
-  font-weight: var(--ch-fw-500);
-  color:var(--ch-feature-ink-2); letter-spacing: var(--ch-track-15); }
-.ch-htb .sbar2 .h b {
-  color:var(--ch-feature-ink);
-  }
-.ch-htb .sbar2 .t {
-  height:16px;
-  border-radius: var(--ch-radius-sm);
-  background:color-mix(in srgb, var(--ch-feature-ink) 10%, transparent);
-  position:relative;
-}
-.ch-htb .sbar2 .t i {
-  position:absolute;
-  inset:0 auto 0 0;
-  border-radius: var(--ch-radius-sm);
-  background:var(--ch-feature-loss);
-  width:0;
-  transition:transform var(--ch-dur-reveal) var(--ch-ease-ios);
-}
-.ch-htb .sbar2 .t i.g {
-  background:var(--ch-feature-gain);
-}
-.ch-htb .sbar2 .t u {
-  position:absolute;
-  top:-4px;
-  bottom:-4px;
-  width:2px;
-  background:var(--ch-feature-ink);
-  border-radius: var(--ch-radius-full);}
-.ch-htb .sbar2 .t s {
-  position:absolute;
-  top:-22px;
-  transform:translateX(-50%);
-  font: var(--ch-type-caption);
-  text-decoration:none;
-  color:var(--ch-feature-ink-2);
-  white-space:nowrap;
 }
 /* Static blocks that wait the busy delay, as .ch-skel does (MOTION-AND-VISUAL 3.9; shell.css ch-busy-wait). */
 .ch-htb .skl {
@@ -1916,13 +1853,6 @@
     max-width: var(--ch-measure-wide);
     margin-inline: max(0px, calc((100vw - var(--ch-sidebar-w) - var(--ch-measure-wide)) / 2)) auto;
   }
-}
-.ch-htb-deskhead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
 }
 .ch-htb.is-desk .dgrid > .card {
   min-width: 0;

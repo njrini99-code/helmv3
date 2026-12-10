@@ -20,7 +20,7 @@ import * as React from "react";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { cn } from "@/lib/utils";
-import { fwHaptic } from "@/lib/fairway/haptics";
+import { fwHaptic } from "@/lib/native-haptics";
 
 export interface RadioOption {
   label: React.ReactNode;

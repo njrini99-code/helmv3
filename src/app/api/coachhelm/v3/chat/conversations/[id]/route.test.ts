@@ -113,7 +113,7 @@ vi.mock('@/lib/server-error-logger', () => ({
 
 // The gate for the acting team (the same one the stream route runs) and the acting team itself.
 const gate = vi.hoisted(() => ({ on: true, team: 'team-1' as string | null, calls: [] as unknown[][] }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({
+vi.mock('@/lib/coachhelm/core/gate', () => ({
   isCoachHelmEnabledForCoach: vi.fn(async (...args: unknown[]) => {
     gate.calls.push(args);
     return { effectivelyEnabled: gate.on };

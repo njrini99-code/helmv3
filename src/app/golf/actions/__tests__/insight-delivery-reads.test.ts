@@ -1,5 +1,5 @@
 /**
- * CoachHelm Slice 0 delivery (flag `coachhelm_reads_v1_copy`): overlapping
+ * CoachHelm Slice 0 delivery: overlapping
  * reads fold into one (03 S6, 04 example 7) and each player holds 3 open
  * reads + 1 strength (03 S7, S8). Pure functions; synthetic fixtures only.
  */
@@ -16,7 +16,7 @@ import {
   READS_STRENGTH_MAX,
 } from '@/app/golf/actions/insight-delivery-reads';
 import type { RankableEvidenceInsight } from '@/app/golf/actions/insight-delivery-ranking';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 type Ev = Partial<InsightEvidence>;
 type Over = Partial<Omit<RankableEvidenceInsight, 'evidence'>> & { ev?: Ev };
@@ -199,28 +199,24 @@ describe('capReadsPerPlayer', () => {
 describe('deliverReads', () => {
   const list = [laggy(), penalties(), read('f2', 'putts_made_10_15ft_pct'), read('f3', 'putts_made_3_5ft_pct'), read('f4', 'putts_made_25_plus_ft_pct')];
 
-  it('with the flag off (neither step) the list is unchanged', () => {
-    expect(deliverReads(list, { fold: false, cap: false })).toEqual(list);
-  });
-
   it('folds before it caps, so a folded read never takes a slot', () => {
-    expect(deliverReads(list, { fold: true, cap: true }).map((r) => r.id)).toEqual(['tee', 'f2', 'f3']);
-    expect(deliverReads(list, { fold: true, cap: false }).map((r) => r.id)).toEqual(['tee', 'f2', 'f3', 'f4']);
+    expect(deliverReads(list, { cap: true }).map((r) => r.id)).toEqual(['tee', 'f2', 'f3']);
+    expect(deliverReads(list, { cap: false }).map((r) => r.id)).toEqual(['tee', 'f2', 'f3', 'f4']);
   });
 
   it('keeps a player\'s first read when it is a finding; only a note or a measured zero ahead of it goes', () => {
     const lists = [list, [penalties(), sharp()], [bigNumbers(), laggy(), penalties()]];
     for (const l of lists) {
-      expect(deliverReads(l, { fold: true, cap: true })[0]?.id).toBe(l[0]!.id);
-      expect(deliverReads(l, { fold: true, cap: false })[0]?.id).toBe(l[0]!.id);
+      expect(deliverReads(l, { cap: true })[0]?.id).toBe(l[0]!.id);
+      expect(deliverReads(l, { cap: false })[0]?.id).toBe(l[0]!.id);
     }
-    expect(deliverReads([inconclusive(), read('x', 'm')], { fold: true, cap: true }).map((r) => r.id)).toEqual(['x']);
-    expect(deliverReads([inconclusive(), read('x', 'm')], { fold: true, cap: false }).map((r) => r.id)).toEqual(['tee', 'x']);
+    expect(deliverReads([inconclusive(), read('x', 'm')], { cap: true }).map((r) => r.id)).toEqual(['x']);
+    expect(deliverReads([inconclusive(), read('x', 'm')], { cap: false }).map((r) => r.id)).toEqual(['tee', 'x']);
   });
 });
 
 describe('the fold never takes a finding down with its leader (review S1)', () => {
-  const plan = { fold: true, cap: true } as const;
+  const plan = { cap: true } as const;
 
   it('a driver-performing note ahead of a penalties finding: the finding stays and names the note', () => {
     const out = deliverReads([sharp(), penalties()], plan);
@@ -262,16 +258,16 @@ describe('a read someone acted on never folds (review S2)', () => {
 
   it('such a read stays its own card, and so does its partner', () => {
     const acked = penalties('pen', { acknowledged_at: '2026-10-02T00:00:00.000Z' });
-    expect(deliverReads([laggy(), acked], { fold: true, cap: false }).map((r) => r.id)).toEqual(['tee', 'pen']);
+    expect(deliverReads([laggy(), acked], { cap: false }).map((r) => r.id)).toEqual(['tee', 'pen']);
     const addressedLeader = laggy('tee');
-    const out = deliverReads([{ ...addressedLeader, lifecycle_state: 'addressed' as const }, penalties()], { fold: true, cap: false });
+    const out = deliverReads([{ ...addressedLeader, lifecycle_state: 'addressed' as const }, penalties()], { cap: false });
     expect(out.map((r) => r.id)).toEqual(['tee', 'pen']);
     expect(out.every((r) => r.also === undefined)).toBe(true);
   });
 
   it('a read behind a live focus area (plan.pinned) is not folded into a higher-ranked partner', () => {
     const list = [laggy(), penalties()];
-    expect(deliverReads(list, { fold: true, cap: false, pinned: new Set(['pen']) }).map((r) => r.id)).toEqual(['tee', 'pen']);
-    expect(deliverReads(list, { fold: true, cap: false, pinned: new Set() }).map((r) => r.id)).toEqual(['tee']);
+    expect(deliverReads(list, { cap: false, pinned: new Set(['pen']) }).map((r) => r.id)).toEqual(['tee', 'pen']);
+    expect(deliverReads(list, { cap: false, pinned: new Set() }).map((r) => r.id)).toEqual(['tee']);
   });
 });

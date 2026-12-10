@@ -304,7 +304,7 @@ export async function getFocusPractice(sb: Sb, ctx: CoachChatContext, input: { p
 }
 
 // ---------------------------------------------------------------------------
-// Tournament reviews, reflections and notes (coach only; behind golf_tournaments_v1 where the tool is registered)
+// Tournament reviews, reflections and notes (coach only)
 // ---------------------------------------------------------------------------
 
 /** The coach's review of each tournament, the players' own reflections and the coach's notes on players. The words are the coach's and the players' own. */

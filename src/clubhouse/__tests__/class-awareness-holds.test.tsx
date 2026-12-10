@@ -17,7 +17,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 vi.mock('@/contexts/notification-badge-context', () => ({ useNotificationBadges: () => ({ notificationsUnread: 0, calendarNotifications: 0, messages: 0, announcements: 0, tasks: 0, travel: 0, refetch: vi.fn() }) }));
 vi.mock('@/app/golf/actions/unified-notifications', () => ({ getUnifiedNotifications: vi.fn(), markNotificationRead: vi.fn(), markAllNotificationsRead: vi.fn() }));
 const live = vi.hoisted(() => ({
-  day: null as import('../data/class-day-shape').ChMyClassDay | null,
+  day: null as import('@/lib/golf/class-day-shape').ChMyClassDay | null,
   refetchMine: vi.fn(async () => {}),
 }));
 vi.mock('../lib/use-class-day', () => ({
@@ -38,7 +38,7 @@ vi.mock('../lib/use-phone', () => ({ useChPhone: () => layout.phone, CH_PHONE_QU
 import './dialog-polyfill';
 
 import type { UnifiedNotificationItem } from '@/app/golf/actions/unified-notifications-model';
-import type { ChMyClassDay } from '../data/class-day-shape';
+import type { ChMyClassDay } from '@/lib/golf/class-day-shape';
 import { heldLine, pushesRow } from '../screens/classes/panel-model';
 import { Bell, BellSourceProvider, type ChBellApi } from '../shell/Bell';
 import { ClubhouseMarker } from '../shell/context';
@@ -107,11 +107,11 @@ describe('Bell: the held row', () => {
     markAll: vi.fn(() => Promise.resolve({ success: true })),
     refetchCount: vi.fn(),
   });
-  const show = (role: 'coach' | 'player', aware = true) =>
+  const show = (role: 'coach' | 'player') =>
     render(
       <LazyMotion features={domAnimation}>
         <ToastProvider>
-          <ClubhouseMarker role={role} classAwareness={aware}>
+          <ClubhouseMarker role={role}>
             <div className="ch-root" data-ui="clubhouse">
               <BellSourceProvider api={api()}>
                 <Bell />
@@ -159,12 +159,11 @@ describe('Bell: the held row', () => {
   });
 
   it.each([
-    ['nothing is held', 'player', true, day()],
-    ['a coach', 'coach', true, day({ held: HELD })],
-    ['class awareness is off', 'player', false, day({ held: HELD })],
-  ] as const)('draws no row when %s', async (_n, role, aware, d) => {
+    ['nothing is held', 'player', day()],
+    ['a coach', 'coach', day({ held: HELD })],
+  ] as const)('draws no row when %s', async (_n, role, d) => {
     live.day = d;
-    show(role, aware);
+    show(role);
     await open();
     expect(code('CH-1271')).toBeNull();
   });

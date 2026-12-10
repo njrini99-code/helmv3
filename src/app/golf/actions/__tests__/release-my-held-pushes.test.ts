@@ -1,12 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * Deliver now: the signed-in player's own held pushes, released through the same path the minute job uses. class_awareness_v1 gates only
- * new holds, so Deliver now works with it off too: a push held before the flag went off is never stranded.
+ * Deliver now: the signed-in player's own held pushes, released through the same path the minute job uses.
  */
-
-const flag = vi.hoisted(() => ({ on: true }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: () => flag.on }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/admin/observed-action', () => ({ withAdminObserved: (_n: unknown, _m: unknown, fn: unknown) => fn }));
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn(async () => {}) }));
@@ -22,7 +18,6 @@ vi.mock('@/lib/notifications/push', () => ({ sendPushNotificationDirect: vi.fn()
 import { releaseMyHeldPushes } from '../class-status';
 
 beforeEach(() => {
-  flag.on = true;
   session.user = { id: 'player-user' };
   session.rpc.mockReset().mockResolvedValue({ error: null });
   release.run.mockReset().mockResolvedValue({ rows: 3 });
@@ -36,19 +31,9 @@ describe('releaseMyHeldPushes', () => {
     expect(release.run).toHaveBeenCalledWith({ admin: true }, 'player-user', expect.objectContaining({ dueOnly: false, push: expect.anything() }));
   });
 
-  it('with the flag off it still delivers what was held before the flag went off', async () => {
-    flag.on = false;
-    expect(await releaseMyHeldPushes()).toEqual({ success: true, data: { released: 3 } });
-    expect(session.rpc).toHaveBeenCalledWith('golf_push_holds_release_mine');
-    expect(release.run).toHaveBeenCalledWith({ admin: true }, 'player-user', expect.objectContaining({ dueOnly: false }));
-  });
-
-  it('does nothing for a signed-out caller, flag on or off', async () => {
+  it('does nothing for a signed-out caller', async () => {
     session.user = null;
-    for (const on of [true, false]) {
-      flag.on = on;
-      expect((await releaseMyHeldPushes()).success).toBe(false);
-    }
+    expect((await releaseMyHeldPushes()).success).toBe(false);
     expect(session.rpc).not.toHaveBeenCalled();
     expect(release.run).not.toHaveBeenCalled();
   });

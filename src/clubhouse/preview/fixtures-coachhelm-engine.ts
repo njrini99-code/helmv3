@@ -1,9 +1,9 @@
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
 import { projectInsightForPlayer } from '@/lib/coachhelm/delivery/player-projection';
-import type { InsightCause } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCause } from '@/lib/coachhelm/core/insights/types';
 import type { FocusAreaVerdict } from '@/lib/coachhelm/v3/verdicts/verdict';
 import { toChDeepInsight, toDiveCleared, type ChDeepDive, type ChDiveCleared } from '../data/coachhelm-dive-shape';
-import { shapeReadsLifecycle, type ChCorrectionsInput, type ChEngineFlags, type ChVerdictRow } from '../data/coachhelm-engine-shape';
+import { shapeReadsLifecycle, type ChCorrectionsInput, type ChVerdictRow } from '../data/coachhelm-engine-shape';
 import { toChInsight } from '../data/coachhelm-map';
 import { firstName, sortCoachPlayers, type ChCoachHelmData, type ChCoachPlayer, type ChPlayerHelm } from '../data/coachhelm-shape';
 import { speak, type ChViewer } from '../data/coachhelm-voice';
@@ -12,14 +12,13 @@ import { DIVE_BIG, DIVE_BREAK, DIVE_PENALTIES, DIVE_SLOPE, diveOf, FULL_INPUTS, 
 import { bigNumber, breakBias, HELM_PLAYERS, penalties, PREVIEW_HELM_COACH, PREVIEW_TOUR, slope } from './fixtures-coachhelm';
 
 /**
- * What the engine now knows, with every engine flag on (CoachHelm surfaces A): the claim ladder and its range, the three cause
+ * What the engine now knows (CoachHelm surfaces A): the claim ladder and its range, the three cause
  * states, Cleared / Contradicted / Under review and a focus area's verdict, on the coach's board, the player's board and the Deep
  * dive. Every person and number is synthetic, shaped as supercharge 04 §3 examples 2, 3, 5, 7, 11 and 12 write them, and every
  * row goes through the loaders' own mappers (`toChInsight`, `shapeReadsLifecycle`, the player feed's projection), so a preview
  * cannot draw what the page cannot. `?state=engine` on `coachhelm`, `coachhelm-player` and the Deep dive.
  */
 
-export const ENGINE_ON: ChEngineFlags = { support: true, cause: true, recheck: true, verdicts: true };
 /** The preview's clock: two days after the Contradicted pair was found, so the player sees it too. */
 export const ENGINE_NOW = '2026-10-19T15:00:00Z';
 const RUN_AT = '2026-10-19T03:00:00Z';
@@ -290,8 +289,8 @@ const coachOf = (p: { name: string }): ChViewer => ({ role: 'coach', first: firs
 function coachCard(p: { id: string; name: string }, reads: EvidenceInsight[], count: number, focus: ChVerdictRow | null, drillText: string | null = null, corrections: ChCorrectionsInput | null = null): ChCoachPlayer {
   const viewer = coachOf(p);
   const head = reads[0]!;
-  const shaped = shapeReadsLifecycle(reads, true, viewer, ENGINE_NOW);
-  const top = toChInsight(head, { drillText, tour: PREVIEW_TOUR, viewer, engine: { flags: ENGINE_ON, lifecycle: shaped.byId.get(head.id) ?? null, focus, now: ENGINE_NOW, corrections } });
+  const shaped = shapeReadsLifecycle(reads, viewer, ENGINE_NOW);
+  const top = toChInsight(head, { drillText, tour: PREVIEW_TOUR, viewer, engine: { lifecycle: shaped.byId.get(head.id) ?? null, focus, now: ENGINE_NOW, corrections } });
   return { id: p.id, name: p.name, count, top, ...(shaped.cleared.length > 0 ? { cleared: shaped.cleared } : {}) };
 }
 
@@ -326,13 +325,13 @@ const JONAH_READS: EvidenceInsight[] = [
 const JONAH_FOCUS = new Map([['in-slope', focusWorked('in-slope')]]);
 
 function playerList(corrections: ChCorrectionsInput | null = null) {
-  const shaped = shapeReadsLifecycle(JONAH_READS, true, ME, ENGINE_NOW);
+  const shaped = shapeReadsLifecycle(JONAH_READS, ME, ENGINE_NOW);
   const card = (r: EvidenceInsight) =>
     toChInsight(r, {
       drillText: r.id === 'in-slope' ? DRILL_TEXT : null,
       tour: PREVIEW_TOUR,
       viewer: ME,
-      engine: { flags: ENGINE_ON, lifecycle: shaped.byId.get(r.id) ?? null, focus: JONAH_FOCUS.get(r.id) ?? null, now: ENGINE_NOW, corrections },
+      engine: { lifecycle: shaped.byId.get(r.id) ?? null, focus: JONAH_FOCUS.get(r.id) ?? null, now: ENGINE_NOW, corrections },
     });
   return { shaped, card };
 }
@@ -369,7 +368,7 @@ const clearedRead = (id: string, label: string, category: 'putting' | 'scoring',
 
 /** The cleared rows of these reads, as the Deep dive's loader files them. */
 const diveCleared = (rows: EvidenceInsight[]): ChDiveCleared[] =>
-  shapeReadsLifecycle(rows.map(projectInsightForPlayer), true, ME, ENGINE_NOW).clearedReads.map((c) => toDiveCleared(c.read, c.line));
+  shapeReadsLifecycle(rows.map(projectInsightForPlayer), ME, ENGINE_NOW).clearedReads.map((c) => toDiveCleared(c.read, c.line));
 
 /** Two reads cleared, each kept in its own area of the ledger beside the open reads (D6). `?view=deep-dive&state=cleared`. */
 export const PREVIEW_DIVE_CLEARED: ChDeepDive = diveOf([...PREVIEW_DIVE.list], {

@@ -15,7 +15,6 @@ const reads = vi.hoisted(() => ({
   goals: vi.fn(),
   standing: vi.fn(),
   record: vi.fn(),
-  recordOn: { value: false },
   focus: { data: [] as unknown[] | null, error: null as unknown },
 }));
 vi.mock('@/lib/supabase/server', () => ({
@@ -30,7 +29,6 @@ vi.mock('../data/coachhelm-monday-brief', () => ({ briefGate: reads.gate }));
 vi.mock('@/lib/coachhelm/v3/monday-brief/loader', () => ({ loadBriefInputs: reads.inputs }));
 vi.mock('@/lib/coachhelm/v3/goals/loader', () => ({ loadActiveGoalsForPlayers: reads.goals }));
 vi.mock('@/lib/coachhelm/v3/standing/loader', () => ({ loadPlayersStandingMap: reads.standing }));
-vi.mock('@/lib/coachhelm/v3/track-record/flag', () => ({ isTrackRecordEnabled: () => reads.recordOn.value }));
 vi.mock('../data/coachhelm-track-record', () => ({ loadCoachTrackRecord: reads.record }));
 
 import { intelligenceTarget, toChCoachBrief } from '../data/coachhelm-coach-brief-shape';
@@ -126,7 +124,6 @@ describe('loadCoachBrief', () => {
     reads.goals.mockResolvedValue(new Map());
     reads.standing.mockResolvedValue(new Map());
     reads.record.mockResolvedValue({ status: 'ready', data: PREVIEW_TRACK_RECORD });
-    reads.recordOn.value = false;
     reads.focus = { data: [], error: null };
   });
 
@@ -148,21 +145,21 @@ describe('loadCoachBrief', () => {
     expect(await loadCoachBrief({ coachId: 'c', teamId: 't' })).toEqual({ status: 'failed' });
   });
 
-  it('a section read that failed leaves the brief ready and names it; the track record is read only with its flag on', async () => {
+  it('a section read that failed leaves the brief ready and names it; the track record is read beside them', async () => {
     reads.focus = { data: null, error: { message: 'boom' } };
     reads.goals.mockRejectedValue(new Error('goals down'));
     const out = await loadCoachBrief({ coachId: 'c', teamId: 't' });
     expect(out.status).toBe('ready');
     if (out.status !== 'ready') return;
     expect(out.data.missing).toBe('What players are working on and goals did not load. The rest of the brief is current; try again in a moment.');
-    expect(out.data.record).toBeNull();
-    expect(reads.record).not.toHaveBeenCalled();
+    expect(reads.record).toHaveBeenCalledTimes(1);
+    expect(out.data.record?.href).toBe('/golf/dashboard/coachhelm?view=track-record');
 
-    reads.recordOn.value = true;
     reads.focus = { data: [], error: null };
     reads.goals.mockResolvedValue(new Map());
-    const on = await loadCoachBrief({ coachId: 'c', teamId: 't' });
-    expect(reads.record).toHaveBeenCalledTimes(1);
-    expect(on.status === 'ready' && on.data.record?.href).toBe('/golf/dashboard/coachhelm?view=track-record');
+    const all = await loadCoachBrief({ coachId: 'c', teamId: 't' });
+    expect(all.status === 'ready' && all.data.missing).toBeFalsy();
+    expect(reads.record).toHaveBeenCalledTimes(2);
+    expect(all.status === 'ready' && all.data.record?.href).toBe('/golf/dashboard/coachhelm?view=track-record');
   });
 });

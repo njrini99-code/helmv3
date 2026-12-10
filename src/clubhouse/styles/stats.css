@@ -177,10 +177,6 @@
 .ch-fg__c + .ch-fg__c {
   box-shadow: var(--ch-seam-y);
 }
-.ch-fg__l {
-  font: var(--ch-type-14-medium);
-  color: var(--ch-text-secondary);
-}
 /* Loading (CH-4401): each bar sits in a box the height of its real line, and a card is as tall
    as a loaded one, so the page below doesn't move when the figures land. In five columns on a
    canvas up to about 1116px, Last 10's context wraps under its chip and the cards grow a line. */
@@ -304,9 +300,6 @@
 }
 /* A rate with no mark to judge it by: neither gain nor loss (stats visuals Q4). */
 /* The phone's scoring trend inside its standard error: "No clear change" on its own line above the halves it compares. */
-.ch-stm-figs__clear {
-  display: block;
-}
 .ch-fg__track i.is-neutral {
   background: var(--ch-ink-400);
 }
@@ -397,9 +390,6 @@
 }
 .ch-fg__group .ch-fg__c + .ch-fg__c {
   box-shadow: var(--ch-seam-y);
-}
-.ch-fg__c--lead .ch-fg__l {
-  color: var(--ch-text-primary);
 }
 .ch-fg__c--lead .ch-fg__v {
   font-size: calc(48 * var(--ch-type-k));
@@ -1440,25 +1430,6 @@
 .ch-topar.is-under {
   color: var(--ch-score-under);
 }
-.ch-pf-focus {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 120px 40px;
-  gap: 16px;
-  align-items: center;
-  padding: 12px;
-  border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
-}
-.ch-pf-focus b,
-.ch-pf-goal b {
-  display: block;
-  font: var(--ch-type-14-strong);
-}
-.ch-pf-focus span,
-.ch-pf-goal span {
-  font: var(--ch-type-13);
-  line-height: var(--ch-lead-caption);
-  color: var(--ch-text-tertiary);
-}
 .ch-pf-bar {
   height: 6px;
   overflow: hidden;
@@ -1471,27 +1442,6 @@
   height: 100%;
   border-radius: var(--ch-radius-full);
   background: var(--ch-green-fill-600);
-}
-.ch-pf-goal {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-  padding: 12px;
-  border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
-}
-.ch-pf-goal__c {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  color: #fff;
-  box-shadow: inset 0 0 0 1.5px var(--ch-border-strong);
-}
-.ch-pf-goal__c.is-done {
-  background: var(--ch-green-fill-600);
-  box-shadow: none;
 }
 
 /* Game detail */
@@ -2027,9 +1977,6 @@
   .ch-fg__group .ch-fg__c + .ch-fg__c {
     box-shadow: var(--ch-seam-x);
   }
-  .ch-fg__group .ch-fg__l {
-    grid-area: label;
-  }
   .ch-fg__group .ch-fg__v,
 .ch-fg--lead .ch-fg__group .ch-fg__v {
     grid-area: value;
@@ -2190,31 +2137,12 @@
     box-shadow: none;
     border-top: var(--ch-hairline-w) solid var(--ch-champagne-rule);
   }
-  .ch-stm-figs.is-line > div + div,
-.ch-stm-gauges > span + span {
+  .ch-stm-figs.is-line > div + div {
     border-left: 0;
     box-shadow: var(--ch-seam-y);
   }
   .ch-stm-figs.is-line dt {
     font-size: calc(12 * var(--ch-type-k));
-  }
-  .ch-stm-gauges {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    /* The loaded row's height (a 26px gauge, 12px under it, the rule), so the skeleton's empty row holds it. */
-    min-height: 39px;
-    padding-bottom: 12px;
-    border-bottom: var(--ch-hairline-w) solid var(--ch-champagne-rule);
-  }
-  .ch-stm-gauges > span {
-    display: flex;
-    min-width: 0;
-    padding: 0 8px;
-  }
-  .ch-stm-gauges .ch-fg__gauge {
-    margin-top: 0;
-    max-width: none;
   }
   .ch-stm-cover {
     min-height: 1.4em;
@@ -2259,11 +2187,6 @@
     color: var(--ch-text-secondary);
     text-wrap: pretty;
   }
-  .ch-stm-chart {
-    width: 100%;
-    height: auto;
-    overflow: visible;
-  }
   /* A panel with no chart to draw keeps the chart's frame (the same 340:120 box the trend chart draws in), so the panels below stay put. */
   .ch-stm-chart-hold {
     display: grid;
@@ -2283,20 +2206,6 @@
   .ch-stm-chart__mean {
     stroke: var(--ch-border-strong);
     stroke-dasharray: 3 4;
-  }
-  .ch-stm-chart__line {
-    fill: none;
-    stroke: var(--ch-green-600);
-    stroke-width: 2;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-  }
-  .ch-stm-chart__dot {
-    fill: var(--ch-green-600);
-  }
-  .ch-stm-chart__dot.is-last {
-    stroke: var(--ch-bg-surface);
-    stroke-width: 2;
   }
   .ch-stm-chart__t {
     font: var(--ch-type-11-medium);
@@ -2612,48 +2521,6 @@
     color: var(--ch-green-700);
     cursor: pointer;
     touch-action: manipulation;
-  }
-  .ch-spm-sub {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    padding-top: 4px;
-    font: var(--ch-type-14-strong);
-    color: var(--ch-text-primary);
-  }
-  .ch-spm-sub span {
-    font: var(--ch-type-13);
-    line-height: var(--ch-lead-caption);
-    font-variant-numeric: tabular-nums;
-    color: var(--ch-text-tertiary);
-  }
-  .ch-spm-dev {
-    display: flex;
-    flex-direction: column;
-    list-style: none;
-  }
-  .ch-spm-dev li {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 8px 0;
-  }
-  .ch-spm-dev li + li {
-    border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
-  }
-  .ch-spm-dev b {
-    font: var(--ch-type-14-medium);
-    color: var(--ch-text-primary);
-  }
-  .ch-spm-dev li.is-done b {
-    color: var(--ch-green-700);
-  }
-  .ch-spm-dev span {
-    font: var(--ch-type-13);
-    line-height: var(--ch-lead-caption);
-    font-variant-numeric: tabular-nums;
-    color: var(--ch-text-tertiary);
   }
 
   /* Game detail, one section at a time: the chips scroll sideways, the panels stack. */
@@ -3363,24 +3230,8 @@
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
   /* On the stat line, as Team stats (owner, 2026-10-07: no sheet around figures): no surface, the gauge row's rule
      under the figures, the window's words beneath. */
-  .ch-stm-overview {
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-  .ch-stm-overview .ch-stm-gauges {
-    padding-top: 2px;
-  }
   .ch-stm-overview__meta {
     padding-inline: 2px;
-  }
-  .ch-stm-overview .ch-stm-figs {
-    padding-bottom: 0;
-    background: none;
-    box-shadow: none;
-  }
-  .ch-stm-overview .ch-stm-figs dd + dd {
-    min-height: 2.8em;
   }
   .ch-stm-overview__meta {
     display: flex;
@@ -3403,16 +3254,6 @@
   }
   .ch-stm-panel.ch-stm-panel--sg {
     min-height: 266px;
-  }
-  .ch-stm-figs dd.ch-stm-sgsub {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .ch-stm-figs dd.ch-stm-sgsub .ch-sgchg {
-    display: inline-flex;
-    gap: 4px;
-    white-space: nowrap;
   }
 }
 
@@ -3806,17 +3647,8 @@
   .ch-stm .ch-stm-figs.is-line > div + div {
     box-shadow: inset var(--ch-hairline-w) 0 0 var(--ch-ledger-rule-soft);
   }
-  .ch-stm .ch-stm-gauges > span + span {
-    box-shadow: inset var(--ch-hairline-w) 0 0 var(--ch-ledger-rule-soft);
-  }
   .ch-stm .ch-stm-figs.is-line > div:first-child {
     padding-left: 0;
-  }
-  .ch-stm .ch-stm-gauges > span:first-child {
-    padding-left: 0;
-  }
-  .ch-stm .ch-stm-gauges {
-    border-bottom: var(--ch-hairline-w) solid var(--ch-ledger-rule);
   }
   .ch-stm .ch-stm-figs dt {
     font: var(--ch-type-caption);
@@ -3838,10 +3670,6 @@
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
-  /* The trend has no drawing, so its gauge cell draws no seam down to nothing. */
-  .ch-stm .ch-stm-gauges > span:empty {
-    box-shadow: none;
-  }
   /* The hole-coverage caption belongs to the figures: it sits just under their rule, its line held when empty, and
      that held line stands in for part of the gap to the first section. */
   .ch-stm .ch-stm-cover {
@@ -3852,11 +3680,6 @@
   }
   .ch-stm .ch-stm-overview__meta {
     padding: 12px 0 4px;
-  }
-  /* A profile's gauge row carries 2px more on top than the team's, so its held height is 41px: the skeleton's empty
-     row then matches the loaded one (it was 2px short, and the sections below landed 2px low). */
-  .ch-stm .ch-stm-overview .ch-stm-gauges {
-    min-height: 41px;
   }
   /* Every panel is a section on the sheet: no card, its head under the engraved double rule. */
   .ch-stm .ch-stm-panel {
@@ -3902,9 +3725,6 @@
     color: var(--ch-text-primary);
   }
   .ch-stm .ch-stm-chart__t {
-    stroke: var(--ch-workspace);
-  }
-  .ch-stm .ch-stm-chart__dot.is-last {
     stroke: var(--ch-workspace);
   }
   .ch-stm .ch-stm-leg.is-total {
@@ -3986,18 +3806,6 @@
     .ch-stm .ch-spm-head__msg:active {
       background: var(--ch-green-50);
     }
-  }
-  .ch-stm .ch-spm-dev li + li {
-    border-top: 0;
-    box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule-soft);
-  }
-  .ch-stm .ch-spm-dev li {
-    padding: 12px 0;
-  }
-  .ch-stm .ch-spm-sub {
-    padding-top: 6px;
-    font: var(--ch-type-14-strong);
-    color: var(--ch-ledger-ink);
   }
   /* A filter that leaves nothing: the empty state alone, centred on the sheet, no card around it. */
   .ch-stm .ch-st-card {
@@ -4275,9 +4083,6 @@ html[data-fw-theme='dark'] [data-ui='clubhouse'] {
 :where(html[data-fw-theme='dark']) .ch-cmp__bar {
   box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.35);
 }
-:where(html[data-fw-theme='dark']) .ch-pf-goal__c {
-  color: var(--ch-text-on-accent);
-}
 :where(html[data-fw-theme='dark']) .ch-gm__ic {
   box-shadow: inset 0 0 0 1px rgb(107 187 140 / 0.16);
 }
@@ -4454,22 +4259,6 @@ html[data-fw-theme='dark'] [data-ui='clubhouse'] {
     r: 4px;
     stroke: var(--ch-workspace);
     stroke-width: 2;
-  }
-  .ch-stm.is-team .ch-stm-tip {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 8px 8px 8px;
-    border-radius: var(--ch-radius-md);
-    background: var(--ch-ink-900);
-    color: var(--ch-bg-surface);
-    font: var(--ch-type-caption);
-    box-shadow: var(--ch-elevation-overlay);
-  }
-  .ch-stm.is-team .ch-stm-tip b {
-    font: var(--ch-type-16-strong);
-    letter-spacing: var(--ch-track-16);
-    line-height: var(--ch-lead-tight);
   }
   /* The hold (one round day, and the skeleton) is the plot's own box: the same bleed past the trend's inset. */
   .ch-stm.is-team .ch-stm-trend .ch-stm-chart-hold {
@@ -5815,11 +5604,6 @@ html[data-fw-theme='dark'] .ch-st .ch-sgt {
 }
 .ch-st[data-canopy] .ch-fm__key .is-loss::before {
   background: var(--ch-chart-loss-fill);
-}
-.ch-st[data-canopy] .ch-fm__empty {
-  margin: 0;
-  font: var(--ch-type-body);
-  color: var(--ch-text-secondary);
 }
 
 /* P005: strokes gained by leg as aligned bars (LegBars). */
@@ -7614,8 +7398,7 @@ html[data-fw-theme='dark'] .ch-sv-mix .is-double {
 }
 
 /* CoachHelm chs-11: a focus area's prescription and verdict loop (layout 5), under its track or its line: target, progress, then
-   the verdict word in a pill with its line. Drawn only with coachhelm_verdicts_v1 on. The word carries the state; the tone is
-   decoration. Selectors are doubled so the phone list's own `span` and `b` rules do not reach the pill. */
+   the verdict word in a pill with its line. The word carries the state; the tone is decoration. Selectors are doubled so the phone list's own `span` and `b` rules do not reach the pill. */
 .ch-dv-loop {
   display: flex;
   flex-direction: column;

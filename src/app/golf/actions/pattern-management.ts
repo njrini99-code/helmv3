@@ -14,7 +14,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { fromUntyped } from '@/lib/supabase/untyped';
 import { revalidatePath } from 'next/cache';
-import type { MinedPattern, PatternTrend } from '@/lib/coachhelm/v2/types';
+import type { MinedPattern, PatternTrend } from '@/lib/coachhelm/core/types';
 import { logServerError } from '@/lib/server-error-logger';
 import { verifyPlayerAccess } from '@/lib/auth/verify-player-access';
 import { resolveCoachTeamIdWithCookie } from '@/lib/golf/resolve-team-server';

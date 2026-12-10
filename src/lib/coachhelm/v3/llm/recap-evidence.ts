@@ -33,9 +33,8 @@
  * diverging is exactly how a figure becomes registerable-but-unverifiable.
  *
  * `buildRecapEvidencePacket` (Package 8 slice 2, repair plan 14.10) builds
- * the typed `EvidencePacket` for the SAME recap, engaged behind the
- * `coachhelm_recap_claim_packet` flag — an additive, opt-in second gate on
- * top of the flat scan above, not a replacement for it.
+ * the typed `EvidencePacket` for the SAME recap — a second gate on top of
+ * the flat scan above, not a replacement for it.
  *
  * `buildRecapFieldEvidence` (deep audit row 40a) is what the recap now hands
  * the flat scan: the same packet values, keyed by field (`cite.putts`, ...),
@@ -110,7 +109,7 @@ export interface RecapPacketStats {
 
 /**
  * Build the typed `EvidencePacket` (Package 8 slice 2) for one round's
- * recap, engaged behind the `coachhelm_recap_claim_packet` flag.
+ * recap.
  *
  * `fir`/`gir` are passed in rather than recomputed here — they must be
  * the EXACT SAME `pct()`-rounded values `generateLLMRecap` already put in

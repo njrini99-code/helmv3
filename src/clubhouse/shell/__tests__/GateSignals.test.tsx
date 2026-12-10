@@ -44,16 +44,10 @@ describe('GateSignals', () => {
   });
   afterEach(() => document.body.replaceChildren());
 
-  it('does nothing with the switch off', async () => {
-    render(<GateSignals enabled={false} />);
-    await settle();
-    expect(hook.useChSignals).not.toHaveBeenCalled();
-  });
-
   it("does nothing on the dashboard's pages, where the shell counts", async () => {
     for (const path of ['/golf/dashboard', '/golf/dashboard/roster', '/golf/admin/clubhouse', '/golf']) {
       nav.pathname = path;
-      const { unmount } = render(<GateSignals enabled />);
+      const { unmount } = render(<GateSignals />);
       await settle();
       unmount();
     }
@@ -61,14 +55,14 @@ describe('GateSignals', () => {
   });
 
   it('holds on the front door while nobody is signed in', async () => {
-    render(<GateSignals enabled />);
+    render(<GateSignals />);
     await settle();
     act(() => auth.callback?.('INITIAL_SESSION', null));
     expect(last()).toMatchObject({ enabled: true, hold: true, userId: null, teamId: null, pathname: '/golf/login' });
   });
 
   it('sends as the person once a sign-in says who they are', async () => {
-    render(<GateSignals enabled />);
+    render(<GateSignals />);
     await settle();
     act(() => auth.callback?.('SIGNED_IN', { user: { id: 'coach-1', user_metadata: { role: 'coach' } } }));
     expect(last()).toMatchObject({ enabled: true, hold: false, role: 'coach', userId: 'coach-1', pathname: '/golf/login' });
@@ -76,7 +70,7 @@ describe('GateSignals', () => {
 
   it('keeps holding for someone signed in whose role neither their account nor the address says', async () => {
     nav.pathname = '/golf/welcome';
-    render(<GateSignals enabled />);
+    render(<GateSignals />);
     await settle();
     act(() => auth.callback?.('INITIAL_SESSION', { user: { id: 'u-3', user_metadata: {} } }));
     expect(last()).toMatchObject({ hold: true, userId: null });
@@ -84,14 +78,14 @@ describe('GateSignals', () => {
 
   it('takes the role from the invitation a signed-in person opened', async () => {
     nav.pathname = '/golf/join/ABC123';
-    render(<GateSignals enabled />);
+    render(<GateSignals />);
     await settle();
     act(() => auth.callback?.('INITIAL_SESSION', { user: { id: 'player-2' } }));
     expect(last()).toMatchObject({ hold: false, role: 'player', userId: 'player-2', pathname: '/golf/join/ABC123' });
   });
 
   it('stops, and drops what waits, when a session it saw ends (a sign-out in another tab)', async () => {
-    render(<GateSignals enabled />);
+    render(<GateSignals />);
     await settle();
     act(() => auth.callback?.('SIGNED_IN', { user: { id: 'coach-1', user_metadata: { role: 'coach' } } }));
     act(() => auth.callback?.('SIGNED_OUT', null));
@@ -101,7 +95,7 @@ describe('GateSignals', () => {
   });
 
   it('stops following the session when the front door is left', async () => {
-    const { unmount } = render(<GateSignals enabled />);
+    const { unmount } = render(<GateSignals />);
     await settle();
     unmount();
     expect(auth.unsubscribe).toHaveBeenCalledTimes(1);
@@ -138,7 +132,7 @@ describe('every Bridge page has an emitter', () => {
 
   it('mounts both', () => {
     expect(read('src/app/golf/(dashboard)/layout.tsx')).toMatch(/<ClubhouseShell\b/);
-    expect(read('src/clubhouse/shell/ClubhouseFrame.tsx')).toMatch(/useChSignals\(\{ enabled: shell\.signals === true/);
-    expect(read('src/app/golf/layout.tsx')).toMatch(/<GateSignals enabled=\{isFlagEnabled\('clubhouse_signals'/);
+    expect(read('src/clubhouse/shell/ClubhouseFrame.tsx')).toMatch(/useChSignals\(\{ enabled: true,/);
+    expect(read('src/app/golf/layout.tsx')).toMatch(/<GateSignals \/>/);
   });
 });

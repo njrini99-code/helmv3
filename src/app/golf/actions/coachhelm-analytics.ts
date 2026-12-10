@@ -20,8 +20,8 @@ import { describeError } from '@/lib/utils/describe-error';
 import {
   isGradedPrediction,
   landedInInterval,
-} from '@/lib/coachhelm/v2/analytics/prediction-performance-writer';
-import { RETIRED_PREDICTION_CATEGORIES } from '@/lib/coachhelm/v2/learning/outcome-validator';
+} from '@/lib/coachhelm/core/analytics/prediction-performance-writer';
+import { RETIRED_PREDICTION_CATEGORIES } from '@/lib/coachhelm/core/learning/outcome-validator';
 import { getUserResilient } from '@/lib/auth/resilient-get-user';
 
 // ============================================================================

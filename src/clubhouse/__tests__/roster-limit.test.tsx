@@ -9,6 +9,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  * CH-16981 (the lineup builder's chip). The fixture is the preview roster: seven active players and one inactive.
  */
 
+// P-10: the team's class day is read on this screen; these tests are not about it, so it reads as not there yet.
+vi.mock('../lib/use-class-day', async (orig) => ({
+  ...(await orig<object>()),
+  useTeamClassDay: () => ({ day: null, status: 'idle', now: null, refetch: async () => {} }),
+  useMyClassDay: () => ({ day: null, status: 'idle', now: null, refetch: async () => {} }),
+}));
 vi.mock('../lib/haptics', () => ({ haptic: vi.fn() }));
 vi.mock('../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSession: vi.fn() }));
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn(), back: vi.fn(), replace: vi.fn() }));

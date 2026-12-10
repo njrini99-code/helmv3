@@ -69,7 +69,6 @@ Coaching philosophy saves use one authoritative hook write path with downstream 
 - `src/app/golf/actions/pattern-management.ts`
 - `src/app/golf/actions/insight-management.ts`
 - `src/app/golf/actions/intelligence-dashboard.ts`
-- `src/app/golf/actions/signal-groups.ts`
 - `src/app/golf/actions/coachhelm-analytics.ts`
 - `src/app/golf/actions/coaching-philosophy.ts`
 
@@ -138,7 +137,7 @@ CoachHelm generates insight/pattern/prediction
 - `src/components/golf/coachhelm/intel/**/__tests__/**` and `src/lib/golf/team-intelligence/__tests__/**` (Home's Team intelligence)
 - src/components/golf/coachhelm/home/__tests__/CoachIntelligenceHome.hasData.test.tsx (was removed with Fairway, 2026-11-14)
 - `src/test/golf/actions/coachhelm-analytics.test.ts`
-- `src/test/coachhelm/v2/**`
+- `src/test/coachhelm/core/**`
 - `src/test/api/cron/coachhelm*.test.ts`
 - Browser checks for alerts, insights filters, pattern lifecycle actions, and settings save.
 

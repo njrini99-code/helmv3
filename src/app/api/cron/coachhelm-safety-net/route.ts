@@ -71,7 +71,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { postRoundTrigger } from '@/lib/coachhelm/v2/post-round-trigger';
+import { postRoundTrigger } from '@/lib/coachhelm/core/post-round-trigger';
 import {
   LEGACY_PARKED_FAILURE_CODES,
   PARKED_OUTCOME_CODES,

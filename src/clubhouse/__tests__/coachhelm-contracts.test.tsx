@@ -31,7 +31,7 @@ vi.mock('@/lib/supabase/server', async () => (await import('./supabase-fake')).f
 vi.mock('@/app/golf/actions/development', () => ({ createFocusAreaFromInsightV2: vi.fn(), acceptFocusArea: vi.fn(), declineFocusArea: vi.fn() }));
 vi.mock('@/app/golf/actions/insights-feed', () => ({ dismissInsight: vi.fn(), reactivateInsight: vi.fn() }));
 vi.mock('@/app/golf/actions/insight-delivery', () => ({ getInsightsForPlayer: vi.fn(), getTopInsightsForPlayers: vi.fn() }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({ isCoachHelmEnabledForPlayer: vi.fn(), isCoachHelmEnabledForCoach: vi.fn() }));
+vi.mock('@/lib/coachhelm/core/gate', () => ({ isCoachHelmEnabledForPlayer: vi.fn(), isCoachHelmEnabledForCoach: vi.fn() }));
 vi.mock('@/lib/golf/player-signal-settings', () => ({ getPlayerSignalSettings: vi.fn(async () => ({ minHolePlaysForRanking: 3, patternLookbackDays: 90, statsBenchmarkWindowDays: 30, minRoundsForSignal: 5 })) }));
 vi.mock('@/lib/coachhelm/v3/chat/request-cache', () => ({ getCoachProgramPulse: vi.fn(), getCoachChatContext: async () => ({ roster: [] }) }));
 const session = vi.hoisted(() => ({ current: null as unknown }));
@@ -40,7 +40,7 @@ const teamOf = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock('../routes/team', () => ({ resolveClubhouseTeam: () => Promise.resolve(teamOf.current) }));
 
 import { getInsightsForPlayer, getTopInsightsForPlayers } from '@/app/golf/actions/insight-delivery';
-import { isCoachHelmEnabledForCoach, isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/v2/gate';
+import { isCoachHelmEnabledForCoach, isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/core/gate';
 import { getCoachProgramPulse } from '@/lib/coachhelm/v3/chat/request-cache';
 import { loadCoachCoachHelm, loadPlayerCoachHelm } from '../data/coachhelm';
 import { RouteScope } from '../lib/session-state';
@@ -226,8 +226,8 @@ describe('132101 the loaders read on the server in a few rounds, never per row',
     const { waves: depth } = await waves.run(loadCoachCoachHelm({ coachId: 'c1', teamId: 't1' }));
     const reads = flat(depth);
     for (const table of ['golf_team_members', 'golf_players', 'golf_coach_insights', 'golf_drills']) expect(reads.filter((r) => r === table)).toHaveLength(1);
-    // The assigned and the declined reads are both the focus areas' table, once each.
-    expect(reads.filter((r) => r === 'golf_player_focus_areas')).toHaveLength(2);
+    // The assigned, the declined and the verdicts reads are all the focus areas' table, once each.
+    expect(reads.filter((r) => r === 'golf_player_focus_areas')).toHaveLength(3);
     expect(getTopInsightsForPlayers).toHaveBeenCalledTimes(1);
     expect(vi.mocked(getTopInsightsForPlayers).mock.calls[0]![0]).toHaveLength(2);
   });

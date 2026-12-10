@@ -44,7 +44,7 @@ const h = vi.hoisted(() => ({
 vi.mock('@sentry/nextjs', () => ({ setConversationId: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: vi.fn(async () => h.db.client) }));
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn(() => h.admin.client), getServiceRoleKey: () => 'a-secret-only-the-server-holds' }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({
+vi.mock('@/lib/coachhelm/core/gate', () => ({
   isCoachHelmEnabledForCoach: vi.fn(async () => ({ effectivelyEnabled: true })),
   isCoachHelmEnabledForPlayer: vi.fn(async () => ({ effectivelyEnabled: true })),
 }));
@@ -2713,17 +2713,12 @@ describe('the screens the tools read through', () => {
     expect(unbound.coverage_note).toContain('not connected');
   });
 
-  it('the Tournaments page is bound only while its flag is on', async () => {
+  it('a coach\'s reads have the Tournaments page bound, as the team', async () => {
     script({ content: [toolUse('tu_1', 'get_team_stats', {})] }, { content: [text('74.2.')] });
     await ask('Team?');
     expect(log.reads.at(-1)!.loaders.roundReview).toBeTypeOf('function');
-    expect(log.reads.at(-1)!.loaders.tournaments).toBeUndefined();
     // A coach has the team's Rounds page; a player's own Rounds page is bound for a player only.
     expect(log.reads.at(-1)!.loaders.myRounds).toBeUndefined();
-
-    h.flags.add('golf_tournaments_v1');
-    script({ content: [toolUse('tu_2', 'get_team_stats', {})] }, { content: [text('74.2.')] });
-    await ask('Team?');
     const tournaments = log.reads.at(-1)!.loaders.tournaments!;
     h.loadTournamentsHome.mockResolvedValueOnce({ kind: 'ready', data: { players: [], events: [], errors: {} } });
     expect(await tournaments()).toMatchObject({ kind: 'ready' });

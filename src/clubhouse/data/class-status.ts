@@ -2,7 +2,7 @@ import type { ChClock } from '../lib/clock-cookie';
 import { clockFromMinutes } from '../lib/clock-format';
 import { zoneShortName, zoneWallParts } from '../lib/dates';
 import { parseClassName } from './classes-shape';
-import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from './class-day-shape';
+import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '@/lib/golf/class-day-shape';
 
 /**
  * P-10 class awareness: "who is in class right now", as pure functions of the payload and an instant.

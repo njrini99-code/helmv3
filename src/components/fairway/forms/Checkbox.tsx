@@ -17,7 +17,7 @@ import * as React from "react";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
 import { cn } from "@/lib/utils";
-import { fwHaptic } from "@/lib/fairway/haptics";
+import { fwHaptic } from "@/lib/native-haptics";
 
 export interface CheckboxProps
   extends Omit<React.ComponentProps<typeof BaseCheckbox.Root>, "render"> {

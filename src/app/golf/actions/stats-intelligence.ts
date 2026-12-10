@@ -14,7 +14,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getGolfSessionProfile } from '@/lib/auth/session';
 import { resolveCoachTeamIdWithCookie } from '@/lib/golf/resolve-team-server';
 import { validateCoachTeamAccess } from '@/lib/golf/resolve-team';
-import { normalizePlayerMetrics } from '@/lib/coachhelm/v2/stats';
+import { normalizePlayerMetrics } from '@/lib/coachhelm/core/stats';
 import {
   getInsightsForPlayer,
   getTopInsightsForPlayers,

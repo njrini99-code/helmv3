@@ -394,7 +394,9 @@ the hole index the checkpoint started on.
 - `src/app/golf/actions/shot-actions.ts`, `round-partial.ts`, `round-submit.ts`, `golf-action-shared.ts` (the former `golf.ts`, split by domain; older prose here that says `golf.ts` means these)
 - `src/app/golf/actions/round-drafts.ts`
 - `src/app/golf/actions/shot-analytics.ts`
-- src/hooks/golf/use-auto-save-round.ts no longer exists; round persistence is `src/hooks/golf/use-offline-sync.ts`
+- src/hooks/golf/use-auto-save-round.ts no longer exists; the use-offline-sync
+  hook that replaced it had no caller and was removed 2026-12-10 (round
+  persistence goes through `src/lib/offline/`)
 - `src/lib/offline/sync-engine.ts`
 - `src/lib/utils/emergency-save.ts` — synchronous device snapshot, keyed by
   round id (or `new_<playerId>` before one exists)
@@ -408,7 +410,7 @@ the hole index the checkpoint started on.
 - `src/lib/golf/holes-played-assert.ts` — pure TS-layer assertion that
   `holes_played` is present and matches the submitted hole count, ahead of
   `submit_round_atomic`'s own accepts-any-count-when-omitted fallback
-- `src/lib/coachhelm/v2/shot-analysis/**`
+- `src/lib/coachhelm/core/shot-analysis/**`
 
 ## Core Data
 
@@ -744,7 +746,7 @@ Behind `coachhelm_data_prompts_v2` (OFF). With it off the New Round and
 Continue Round pages pass `dataPromptsV2={false}`, the screen and the summary
 sheet draw nothing new, and the round payloads are byte-identical (the new
 key is spread only when answered). The pages read the flag with
-`dataPromptsV2ForShotEntry` (`src/lib/golf/data-prompts/flag.ts`), in the
+`dataPromptsV2ForShotEntry` (`src/lib/golf/data-prompts/canary.ts`), in the
 player's `HELM_COACHHELM_TEAMS` canary scope like the Slice 8a asks, so a
 canary list limits the prompts to its teams. Rules: `src/lib/golf/data-prompts/
 recovery.ts` (pure).
@@ -1135,7 +1137,7 @@ signal keys, and every client branches on the keys before it shows anything.
   player has navigated away from)
 - src/components/fairway/pages/rounds-new/__tests__/FairwayHoleConfig.bounds.test.tsx (was removed with Fairway, 2026-11-14) (B5)
 - src/components/fairway/pages/rounds-recover/FairwayRecoverRound.raw-key.test.ts (was removed with Fairway, 2026-11-14) (B6)
-- `src/test/coachhelm/v2/shot-analysis/**`
+- `src/test/coachhelm/core/shot-analysis/**`
 - Browser validation on mobile viewports for changed round-entry screens.
 
 ## iOS shell presentation (added 2026-08-26)

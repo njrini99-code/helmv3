@@ -41,7 +41,7 @@ This area depends heavily on shot tracking, stats, round reviews, and CoachHelm 
 - `src/app/golf/actions/round-reviews.ts`
 - `src/app/golf/actions/round-review-sequence-attribution.ts`
 - `src/app/golf/actions/v3/**`
-- `src/lib/coachhelm/v2/**`
+- `src/lib/coachhelm/core/**`
 - `src/lib/coachhelm/v3/**`
 
 ## Core Data
@@ -188,7 +188,7 @@ The player's "Your week" is part of it
 
 ## Known Risk Areas
 
-- `upsertInsight`'s optimistic CAS (`src/lib/coachhelm/v2/insights/upsert.ts`,
+- `upsertInsight`'s optimistic CAS (`src/lib/coachhelm/core/insights/upsert.ts`,
   `updateExisting`) guards both `lifecycle_state` and `updated_at` (2026-09-23
   — closed the §15.2 "old worker finishes after a new revision" gap). On a
   CAS miss it re-reads the row: a genuine lifecycle change (dismiss/
@@ -609,10 +609,9 @@ The player's "Your week" is part of it
 
 ## Read freshness (CoachHelm supercharge Slice 0b, 2026-10-20)
 
-Every v3 read now records which rounds it read. With
-`coachhelm_reads_v1_copy` off, nothing a coach or player sees changes. The
-displayed window bounds, the floors, the revision key and the sweep are all
-behind that flag.
+Every v3 read now records which rounds it read. The displayed window bounds,
+the floors, the revision key and the sweep were behind `coachhelm_reads_v1_copy`
+(on in production); the flag was removed on 2026-12-10 and they always apply.
 
 - Stamp fields (always on, shown nowhere today): `v3/engine/read-window.ts`
   writes the following into every generator read (`BaseGenerator.run`) and
@@ -722,7 +721,7 @@ introduced this table for the repro and report.
 | 43 | Silent night with no new rounds | Covered | `engine_no_recent_rounds` maps to the healthy `waiting_for_data` outcome kind (`analysis-outcome.test.ts:37,137`), routed to info-level logging with `skipSentry:true` and never `logServerError` (`coachhelm-safety-net.test.ts:481-492`), and parks the round without a hard failure stamp (`post-round-trigger.test.ts:181-198`) — the engine never reaches `upsertInsight` on this early-exit path, so nothing is fabricated |
 
 Two real, pre-existing bugs surfaced by this audit (reported, not fixed —
-each has an `it.fails` repro in `src/test/coachhelm/v2/insights/upsert.test.ts`):
+each has an `it.fails` repro in `src/test/coachhelm/core/insights/upsert.test.ts`):
 `updateExisting`'s optimistic CAS (2026-09-22) guards only `lifecycle_state`,
 not a revision/content marker, so (a) an older worker's stale write can land
 after a newer worker's fresher write when `lifecycle_state` is unchanged
@@ -981,7 +980,7 @@ a new maturation confirmation.
 
 - `src/test/app/golf/dashboard/coachhelm/**`
 - `src/test/coachhelm/v3/**`
-- `src/test/coachhelm/v2/post-round-trigger.test.ts`
+- `src/test/coachhelm/core/post-round-trigger.test.ts`
 - `src/test/coachhelm/fixture-matrix-gaps.test.ts` — §15.2 no-code-path rows, delete entries as they gain real coverage
 - Browser checks for player CoachHelm, My Development, and round review on mobile.
 

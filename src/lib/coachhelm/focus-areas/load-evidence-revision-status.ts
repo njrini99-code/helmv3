@@ -4,8 +4,7 @@
  * ----------------------------------------------------------------------------
  * Batched read-time counterpart to slice 1's write path: given a page's
  * already-fetched focus areas (which may or may not carry a stamped
- * `evidence_revision`, depending on whether the
- * `coachhelm_focus_area_evidence_revision` flag was on at approval time),
+ * `evidence_revision`: rows approved before slice 1 shipped carry none),
  * fetch each distinct source insight ONCE, recompute its live fingerprint,
  * and compare it against the stored one.
  *
@@ -14,15 +13,10 @@
  * never writes anything back to `golf_player_focus_areas`; slice 1's stored
  * value and the focus area's `status` are both left exactly as they were,
  * per addendum A8's "preserve prior accepted versions" requirement.
- *
- * Gated on the same flag as the write path: while off, this makes zero
- * `golf_coach_insights` reads, matching "flag off leaves behavior
- * unchanged" for the read side too.
  * ========================================================================== */
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/types/database';
-import { isFlagEnabled } from '@/lib/flags';
 import { fromUntyped } from '@/lib/supabase/untyped';
 import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
@@ -47,8 +41,7 @@ export interface FocusAreaEvidenceRevisionRow {
  * callers can treat "not in the map" as "render nothing" uniformly).
  *
  * Returns `null`, distinct from `{}`, when the live-insight read itself
- * failed. `{}` means "asked, nothing to compare" (flag off, or no candidate
- * focus areas) — a real, honest answer. `null` means "didn't get to ask" —
+ * failed. `{}` means "asked, nothing to compare" (no candidate focus areas) — a real, honest answer. `null` means "didn't get to ask" —
  * collapsing that into `{}` made a failed read indistinguishable from
  * "nothing changed" and silently hid the evidence-changed warning behind an
  * outage. Callers must branch on `null` explicitly rather than defaulting it
@@ -58,8 +51,6 @@ export async function computeEvidenceRevisionStatuses(
   client: SupabaseClient<Database>,
   focusAreas: FocusAreaEvidenceRevisionRow[],
 ): Promise<Record<string, EvidenceRevisionComparison> | null> {
-  if (!isFlagEnabled('coachhelm_focus_area_evidence_revision')) return {};
-
   const candidates = focusAreas.filter(
     (fa): fa is FocusAreaEvidenceRevisionRow & { from_insight_id: string; evidence_revision: string } =>
       Boolean(fa.evidence_revision) && Boolean(fa.from_insight_id),

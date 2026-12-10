@@ -1,9 +1,8 @@
 /**
  * Round-based archive rules (CoachHelm Slice 3; 07 §2 D "Archive to
- * history"), used only while `coachhelm_recheck_v1` is on. They replace the
- * age rules for v3 reads (`ARCHIVE_DETECTED_AGE_DAYS 30`,
- * `ARCHIVE_HARD_AGE_DAYS 90` in the lifecycle cron), which stay exactly as
- * they are with the flag off and for every non-v3 row.
+ * history"). They replace the age rules for v3 reads
+ * (`ARCHIVE_DETECTED_AGE_DAYS 30`, `ARCHIVE_HARD_AGE_DAYS 90` in the lifecycle
+ * cron), which stay exactly as they are for every non-v3 row.
  *
  * A read archives when:
  *   - Cleared, and 2 further checkpoints have passed without the recheck

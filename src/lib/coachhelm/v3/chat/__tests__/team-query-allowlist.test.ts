@@ -101,9 +101,8 @@ describe('the query_team_data allowlist', () => {
     }
   });
 
-  it('keeps the tournament tables behind golf_tournaments_v1, and nothing else behind a flag', () => {
-    const flagged = TEAM_QUERY_TABLE_NAMES.filter((t) => looseRule(t)!.flag).sort();
-    expect(flagged).toEqual(['golf_tournament_entries', 'golf_tournament_player_rounds', 'golf_tournament_rounds', 'golf_tournaments']);
+  it('allows the four tournament tables, and still forces golf_rounds to real rounds', () => {
+    expect(TEAM_QUERY_TABLE_NAMES).toEqual(expect.arrayContaining(['golf_tournament_entries', 'golf_tournament_player_rounds', 'golf_tournament_rounds', 'golf_tournaments']));
     expect(TEAM_QUERY_TABLES.golf_rounds.forced).toEqual({ is_test: false });
   });
 

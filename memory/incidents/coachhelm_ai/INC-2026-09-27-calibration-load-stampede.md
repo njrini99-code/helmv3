@@ -11,7 +11,7 @@
 `rankFeed` in `src/app/golf/actions/insight-delivery-ranking.ts` scores every
 insight inside one `Promise.all`. Each score goes through
 `scoreInsightWithCalibration` -> `bootstrapFromDb` -> `loadBuckets`
-(`src/lib/coachhelm/v2/reasoning/confidence-calibrator.ts`). `loadBuckets`
+(`src/lib/coachhelm/core/reasoning/confidence-calibrator.ts`). `loadBuckets`
 keeps a 5-minute module cache, but fills it only after the read resolves. On a
 cold serverless instance every concurrent caller missed the cache and sent its
 own identical `select` on `golf_confidence_calibration`: N reads for N
@@ -26,7 +26,7 @@ insights.
 
 ## Proof
 
-- `src/lib/coachhelm/v2/__tests__/calibration-load-dedupe.test.ts` fails on
+- `src/lib/coachhelm/core/__tests__/calibration-load-dedupe.test.ts` fails on
   origin/main b4f95df96 (`expected 8 to be 1`, `expected 2 to be 1`) and
   passes with the fix. The existing calibration bootstrap tests, the active
   feed ranking test and the calibration cron test pass unchanged.

@@ -61,7 +61,7 @@ vi.mock('@/lib/cache/golf-stats-calculator', () => ({
   invalidateOnRoundComplete: vi.fn(async () => ({ warnings: [] })),
 }));
 
-vi.mock('@/lib/coachhelm/v2/post-round-trigger', () => ({
+vi.mock('@/lib/coachhelm/core/post-round-trigger', () => ({
   postRoundTrigger: vi.fn(async () => ({ success: true })),
 }));
 
@@ -90,7 +90,7 @@ vi.mock('@/lib/notifications/push', () => ({
 }));
 
 import { submitGolfRoundComprehensive } from '../round-submit';
-import { postRoundTrigger } from '@/lib/coachhelm/v2/post-round-trigger';
+import { postRoundTrigger } from '@/lib/coachhelm/core/post-round-trigger';
 
 const COURSE_ID = '11111111-1111-4111-8111-111111111111';
 const ROUND_ID = '22222222-2222-4222-8222-222222222222';

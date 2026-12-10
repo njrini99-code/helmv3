@@ -7,7 +7,7 @@
  *
  * Pure data.
  */
-import type { InsightSampleUnit } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightSampleUnit } from '@/lib/coachhelm/core/insights/types';
 
 /** No read is ever said from fewer countable rounds than this. */
 export const MIN_ROUNDS_PER_READ = 3;

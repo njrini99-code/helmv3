@@ -16,12 +16,11 @@
  * labelled as an estimated coaching target, and `polarity` is stamped so the
  * tone reader does not fall back to the registry's feet-proximity entry.
  *
- * Slice 5b (flag `coachhelm_insight_angles_v1`, passed in as
- * `ctx.counted_families`): the WHAT moves to the counted SG-per-approach
+ * Slice 5b (`ctx.counted_families`, which `synthesis.ts` always sets): the WHAT moves to the counted SG-per-approach
  * row for 50–125 yd (`approach_sg_per_shot_50_125`, hits and misses, vs the
  * teammates' pooled approaches), and the 22 ft Tour-class target goes.
- * Greens hit and proximity are carried from that row as drivers. With the
- * flag off the rule is exactly as before.
+ * Greens hit and proximity are carried from that row as drivers. Without
+ * `counted_families` the rule is the pre-slice estimate.
  */
 
 import type { CompositeRule, CompositeMatch, CompositeContent, EvidenceInsight } from '../types';

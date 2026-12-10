@@ -1583,9 +1583,9 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 110717 | CH-11922 | 07 Network / offline | `SAVE_IMAGE_DOWNLOADED_THE_PICTURE` | implemented | Save image downloaded the picture |
 | 110718 | CH-11923 | 07 Network / offline | `SHARING_THE_CARD_FAILS` | implemented | Sharing the card fails (not closing the share sheet, not a refused share) |
 | 110719 | CH-11924 | 07 Network / offline | `THE_REVIEW_IS_OPENED_STRAIGHT_FROM_POST` | implemented | The review is opened straight from Post round (`?just=submitted`) |
-| 110760 | CH-11960 | 07 Network / offline | `COACHHELMS_PUTT_MISS_ASK_THE_HOLES_FIRST` | implemented | CoachHelm's putt-miss ask (chs-22, Slice 8a, `coachhelm_data_gap_prompt_v1`): the hole's first putt missed from a distance band one of the player's open reads is waiting on, and it has no miss tag |
-| 110761 | CH-11961 | 07 Network / offline | `THE_RECOVERY_TAP_THE_LAST_SHOT_RECORDED` | implemented | The recovery tap (chs-23, Slice 8b, `coachhelm_data_prompts_v2`): the last shot recorded is a tee shot into the rough or an 'other' lie, not yet answered |
-| 110762 | CH-11962 | 07 Network / offline | `THE_COURSE_NUDGE_THE_ROUND_HAS_NO` | implemented | The course nudge (chs-23, Slice 8b, `coachhelm_data_prompts_v2`): the round has no library course (a course typed by hand) |
+| 110760 | CH-11960 | 07 Network / offline | `COACHHELMS_PUTT_MISS_ASK_THE_HOLES_FIRST` | implemented | CoachHelm's putt-miss ask (chs-22, Slice 8a): the hole's first putt missed from a distance band one of the player's open reads is waiting on, and it has no miss tag |
+| 110761 | CH-11961 | 07 Network / offline | `THE_RECOVERY_TAP_THE_LAST_SHOT_RECORDED` | implemented | The recovery tap (chs-23, Slice 8b): the last shot recorded is a tee shot into the rough or an 'other' lie, not yet answered |
+| 110762 | CH-11962 | 07 Network / offline | `THE_COURSE_NUDGE_THE_ROUND_HAS_NO` | implemented | The course nudge (chs-23, Slice 8b): the round has no library course (a course typed by hand) |
 | 110801 | — | 08 Permission / authorization | `LIBRARY_IS_FOR_PLAYERS` | implemented | /golf/dashboard/rounds is Clubhouse only for a player: a coach session renders nothing from the Clubhouse route and the Fairway page keeps the coach (v2 has no coach Rounds library), and the shell does not list the library as rebuilt for a coach. A player's rounds are theirs with or without a team (the team only sets the time zone that decides today). |
 | 110802 | — | 08 Permission / authorization | `REVIEW_IS_FOR_THE_PLAYER_AND_THEIR_COACHES` | implemented | A round's review opens for the player who played it and for a coach of a team the player is an active member of. Anyone else, a missing round and a test round get the same "This round isn't here" page, so it never confirms that someone else's round exists (CH-11307). A failed access check is not a permission answer: a round or a coach's membership read that fails gives "This round didn't load" with Try again (CH-11206), never "not found". |
 | 110803 | — | 08 Permission / authorization | `LIBRARY_HOLDS_ONLY_THE_PLAYERS_OWN_ROUNDS` | implemented | The library loader reads golf_rounds for the signed-in player only (their player id, no test rounds): completed rounds for the book and in-progress rounds for the card, through the RLS-scoped client, so no teammate's round is drawn. Tested in rounds-contracts.test.tsx: both reads carry the session player's id and leave test rounds out, whoever the player is, and a coach session reads nothing. |
@@ -1825,7 +1825,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 130436 | CH-13395 | 04 Empty | `PRACTICE_NEW_PLAN_AND_SOMEONE_WITH_NO` | implemented | Practice: New plan, and someone with no team |
 | 130437 | CH-13396 | 04 Empty | `PRACTICE_A_COACHS_FIRST_PLAN_OR_NO` | implemented | Practice: a coach's first plan, or no practice this week |
 | 130438 | CH-13397 | 04 Empty | `PRACTICE_A_PLAYER_WITH_NOTHING_PUBLISHED` | implemented | Practice: a player with nothing published |
-| 130439 | CH-13316 | 04 Empty | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE_2` | implemented | CoachHelm reads: the coach's Team reads page with no read saved for anyone on the roster yet |
+| 130439 | CH-13316 | 04 Empty | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE_2` | deprecated | (retired 2026-12-10, with CoachHelm reads) CoachHelm reads: the coach's Team reads page with no read saved for anyone on the roster yet |
 | 130490 | CH-13385 | 04 Empty | `WHATS_NEW_SOMEONE_WITH_NO_TEAM` | implemented | What’s new: someone with no team (no organization, or the team lookup answered none; a lookup that failed is CH-13231; GAP-S-36) |
 | 130491 | CH-13386 | 04 Empty | `A_PLAYER_FILE_OR_YOUR_WEEK_FOR` | implemented | A player file or Your week for a player with no rounds (GAP-S-23) |
 | 130501 | CH-13120 | 05 Validation | `ASK_SEND_WHILE_AN_ACTION_CARD_WAITS` | implemented | Ask: Send while an action card waits for Confirm or Cancel |
@@ -1873,11 +1873,11 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 130648 | CH-13083 | 06 Server / system error | `PRACTICE_A_NEW_DRILL_SAVED` | implemented | Practice: a new drill saved |
 | 130649 | CH-13084 | 06 Server / system error | `PRACTICE_OFFLINE_WHILE_EDITING` | implemented | Practice: offline while editing |
 | 130650 | CH-13008 | 06 Server / system error | `REMOVE_FOCUS_ON_A_READ_FAILS` | implemented | Remove focus on a read fails (written when its Undo toast goes) |
-| 130651 | CH-13015 | 06 Server / system error | `COACHHELM_READS_SET_AS_FOCUS_ON_THE` | implemented | CoachHelm reads (`coachhelm_reads_v1`): Set as focus on the analyst's card fails |
-| 130652 | CH-13016 | 06 Server / system error | `COACHHELM_READS_NOT_USEFUL_ON_THE_ANALYSTS` | implemented | CoachHelm reads: Not useful on the analyst's card fails |
-| 130653 | CH-13017 | 06 Server / system error | `COACHHELM_READS_WRONG_ON_THE_ANALYSTS_CARD` | implemented | CoachHelm reads: Wrong (with its reason) on the analyst's card fails |
-| 130654 | CH-13215 | 06 Server / system error | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE` | implemented | CoachHelm reads (`coachhelm_reads_v1`): the coach's Team reads page (`?view=team-reads`) did not load (the roster, the names or the saved reads) |
-| 130655 | CH-13216 | 06 Server / system error | `COACHHELM_READS_THE_PLAYERS_OWN_READ_ON` | implemented | CoachHelm reads: the player's own read on Your week did not load (their team membership or the saved read) |
+| 130651 | CH-13015 | 06 Server / system error | `COACHHELM_READS_SET_AS_FOCUS_ON_THE` | deprecated | (retired 2026-12-10, with CoachHelm reads) CoachHelm reads (`coachhelm_reads_v1`): Set as focus on the analyst's card fails |
+| 130652 | CH-13016 | 06 Server / system error | `COACHHELM_READS_NOT_USEFUL_ON_THE_ANALYSTS` | deprecated | (retired 2026-12-10, with CoachHelm reads) CoachHelm reads: Not useful on the analyst's card fails |
+| 130653 | CH-13017 | 06 Server / system error | `COACHHELM_READS_WRONG_ON_THE_ANALYSTS_CARD` | deprecated | (retired 2026-12-10, with CoachHelm reads) CoachHelm reads: Wrong (with its reason) on the analyst's card fails |
+| 130654 | CH-13215 | 06 Server / system error | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE` | deprecated | (retired 2026-12-10, with CoachHelm reads) CoachHelm reads (`coachhelm_reads_v1`): the coach's Team reads page (`?view=team-reads`) did not load (the roster, the names or the saved reads) |
+| 130655 | CH-13216 | 06 Server / system error | `COACHHELM_READS_THE_PLAYERS_OWN_READ_ON` | deprecated | (retired 2026-12-10, with CoachHelm reads) CoachHelm reads: the player's own read on Your week did not load (their team membership or the saved read) |
 | 130690 | CH-13285 | 06 Server / system error | `WHATS_NEW_ONE_OR_TWO_KINDS_DONT` | implemented | What’s new: one or two kinds don’t load (insights, patterns or the roster behind them, focus areas) while the rest answered (GAP-S-02) |
 | 130691 | CH-13286 | 06 Server / system error | `PRACTICE_ONE_PART_OF_A_PAGE_DOESNT` | implemented | Practice: one part of a page doesn’t load: the team's plan format (on a plan, or on Plan format), a saved template picked for New plan, or part of the drill bank (GAP-S-03, GAP-S-07, GAP-S-28, GAP-S-37) |
 | 130701 | CH-13901 | 07 Network / offline | `AN_INSIGHT_IS_DISMISSED` | implemented | An insight is dismissed |
@@ -1905,7 +1905,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 130725 | CH-13991 | 07 Network / offline | `COACH_PLAYER_WHY_DO_YOU_THINK_SO` | implemented | Coach, player: why do you think so |
 | 130726 | CH-13992 | 07 Network / offline | `COACH_PLAYER_READS_THE_RECHECK_CLEARED` | implemented | Coach, player: reads the recheck cleared |
 | 130727 | CH-13993 | 07 Network / offline | `DEEP_DIVE_THE_READS_WHY_LINE_FROM` | implemented | Deep dive: the Read's Why line from the cause state |
-| 130729 | CH-13960 | 07 Network / offline | `COACH_THE_TRACK_RECORD` | implemented | Coach: the Track record (`?view=track-record`, flag `coachhelm_track_record_v1`) |
+| 130729 | CH-13960 | 07 Network / offline | `COACH_THE_TRACK_RECORD` | implemented | Coach: the Track record (`?view=track-record`) |
 | 130730 | CH-13961 | 07 Network / offline | `TRACK_RECORD_A_LEVEL_WITH_ENOUGH_RECHECKED` | implemented | Track record: a level with enough rechecked reads (10 or more) |
 | 130731 | CH-13962 | 07 Network / offline | `TRACK_RECORD_A_LEVEL_OR_A_FAMILY` | implemented | Track record: a level or a family with fewer than 10 rechecked reads |
 | 130732 | CH-13963 | 07 Network / offline | `TRACK_RECORD_THE_STAFFS_CORRECTIONS` | implemented | Track record: the staff's corrections |
@@ -1921,7 +1921,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 130747 | CH-13937 | 07 Network / offline | `MONDAY_BRIEF_A_READ_IT_IS_MADE` | implemented | Monday brief: a read it is made from failed |
 | 130748 | CH-13938 | 07 Network / offline | `COACH_BOARD_THE_LINK_TO_THE_MONDAY` | deprecated | Retired 2026-11-07 (Dashboard cuts). Coach board: the link to the Brief |
 | 130749 | CH-13939 | 07 Network / offline | `MONDAY_BRIEF_THE_COUNTS_LINE` | implemented | Monday brief: the counts line |
-| 130750 | CH-13932 | 07 Network / offline | `COACH_THE_MONDAY_BRIEF` | implemented | Coach: the Monday brief (`?view=monday-brief`, flag `coachhelm_monday_brief_v1`) |
+| 130750 | CH-13932 | 07 Network / offline | `COACH_THE_MONDAY_BRIEF` | implemented | Coach: the Monday brief (`?view=monday-brief`) |
 | 130751 | CH-13933 | 07 Network / offline | `MONDAY_BRIEF_A_PLAYER_READ_AT_LIKELY` | implemented | Monday brief: a player read at Likely or above |
 | 130752 | CH-13934 | 07 Network / offline | `MONDAY_BRIEF_THE_TEAM_PATTERN_ROW` | implemented | Monday brief: the team pattern row |
 | 130753 | CH-13935 | 07 Network / offline | `MONDAY_BRIEF_NOTHING_TO_RAISE_THIS_WEEK` | implemented | Monday brief: nothing to raise this week |
@@ -1934,7 +1934,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 130760 | CH-13913 | 07 Network / offline | `PLAYER_COACH_GAME_PROFILES_OLD_ADDRESS` | implemented | Player, coach: Game profile's old address (`?view=profile`, and `view=profile&player=` for a coach; chs-37) |
 | 130761 | CH-13914 | 07 Network / offline | `ASK_AN_ANSWER_NAMES_A_PLAYERS_READS` | implemented | Ask (coach): an answer names a player's reads (chs-39) |
 | 130762 | CH-13915 | 07 Network / offline | `STANDING_HOW_YOU_PLAY` | implemented | Standing: How you play (chs-37) |
-| 130763 | CH-13916 | 07 Network / offline | `PLAYER_THEIR_OWN_COURSE_PLAN_OFFERED_BY` | reserved | Player: their own Course plan (chs-21 / par-14, `coachhelm_course_plan_v1`), offered by the loader while the flag is on |
+| 130763 | CH-13916 | 07 Network / offline | `PLAYER_THEIR_OWN_COURSE_PLAN_OFFERED_BY` | reserved | Player: their own Course plan (chs-21 / par-14), offered by the loader |
 | 130765 | CH-13929 | 07 Network / offline | `ASK_UNDO_OF_A_DELETE_THE_SERVER` | implemented | Ask: Undo of a delete the server refused (C2) |
 | 130766 | CH-13940 | 07 Network / offline | `ASK_UNDO_ON_A_SAVED_NOTE_THAT` | implemented | Ask: Undo on a saved note that did not remove it (C5) |
 | 130767 | CH-13947 | 07 Network / offline | `ASK_A_LONG_CHATS_EARLIER_MESSAGES` | implemented | Ask: a long chat's earlier messages (R8) |

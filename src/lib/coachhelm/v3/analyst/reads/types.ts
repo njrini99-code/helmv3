@@ -121,16 +121,6 @@ export interface MissingRead {
   has: number | null;
 }
 
-/** The Stage 3 seam: the model's paragraph, checked by code, written by the writer (analyst/writer/). Absent: the Stage 1 card stands. */
-export interface WrittenRead {
-  what: string;
-  rules_in_out: string;
-  this_week: string;
-  watch: string;
-  model: string;
-  checked_at: string;
-}
-
 /** Freshness, on every card. */
 export interface ReadFreshness {
   /** "Through 13 Oct, 12 rounds". */
@@ -163,8 +153,4 @@ export interface ReadPayload {
   memory?: import('./memory').ReadMemory;
   /** Stage 4: the focus a coach set from this card, and how it went (focus.ts). */
   focus?: import('./focus').FocusRead;
-  /** Stage 3 seam: the coach’s paragraph. */
-  written?: WrittenRead;
-  /** Stage 3: the player’s own paragraph (written without team figures). Coach-only storage; forPlayer moves it to written. */
-  written_player?: WrittenRead;
 }

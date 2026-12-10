@@ -32,7 +32,7 @@ vi.mock('@/lib/server-error-logger', () => ({
   logServerException: vi.fn(async () => {}),
   logServerEvent: vi.fn(async () => {}),
 }));
-vi.mock('@/lib/coachhelm/v2/post-round-trigger', () => ({ postRoundTrigger: vi.fn(async () => {}) }));
+vi.mock('@/lib/coachhelm/core/post-round-trigger', () => ({ postRoundTrigger: vi.fn(async () => {}) }));
 vi.mock('@/lib/cache/golf-stats-calculator', () => ({
   invalidateOnRoundComplete: vi.fn(async () => {}),
   invalidateStatsCache: vi.fn(async () => {}),

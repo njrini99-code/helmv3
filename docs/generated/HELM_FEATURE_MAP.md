@@ -58,7 +58,7 @@ is a second thing to keep true.
 **CoachHelm AI** · active · criticality high · owner product
 
 - **Behaviour:** `memory/features/coachhelm-ai.md`
-- **Code:** `src/app/golf/(dashboard)/dashboard/coachhelm/**`, `src/hooks/coachhelm/**`, `src/app/api/coachhelm/**`, `src/app/api/cron/coachhelm-calibration/**`, `src/app/api/cron/coachhelm-insight-lifecycle/**`, `src/app/api/cron/coachhelm-roster-sweep/**` … and 25 more in the registry
+- **Code:** `src/app/golf/(dashboard)/dashboard/coachhelm/**`, `src/hooks/coachhelm/**`, `src/app/api/coachhelm/**`, `src/app/api/cron/coachhelm-calibration/**`, `src/app/api/cron/coachhelm-insight-lifecycle/**`, `src/app/api/cron/coachhelm-roster-sweep/**` … and 24 more in the registry
 - **Telemetry:** `coachhelm_ai_engine` (coachhelm, high), `insights_management` (coachhelm, med), `coachhelm_analytics` (coachhelm, low), `round_review_ai` (coachhelm, med)
 - **Incidents:** `memory/incidents/coachhelm_ai/INC-2026-09-26-safety-net-coverage-n-plus-one.md`, `memory/incidents/coachhelm_ai/INC-2026-09-26-validation-cron-rounds-n-plus-one.md`, `memory/incidents/coachhelm_ai/INC-2026-09-27-calibration-load-stampede.md`, `memory/incidents/coachhelm_ai/INC-2026-09-27-exposure-returned-fetch-failure.md`, `memory/incidents/coachhelm_ai/INC-2026-09-28-coachhelm-read-writes-causal.md`, `memory/incidents/coachhelm_ai/INC-2026-09-28-roster-cohort-n-plus-one.md`, `memory/incidents/coachhelm_ai/INC-2026-09-28-roster-exposure-n-plus-one.md`, `memory/incidents/coachhelm_ai/INC-2026-09-30-best-effort-budget-abort-triage-loop.md`, `memory/incidents/coachhelm_ai/INC-2026-10-13-recap-style-fallback-logged-as-llm.md`, `memory/incidents/coachhelm_ai/INC-2026-10-15-ask-suggestion-function-prop.md`, `memory/incidents/coachhelm_ai/INC-2026-10-24-calibration-in-filter-url-400.md`, `memory/incidents/coachhelm_ai/INC-2026-11-16-chat-unanswered-tool-call.md`, `memory/incidents/coachhelm_ai/INC-2026-11-23-standing-empty-feed-false-failure.md`, `memory/incidents/coachhelm_ai/INC-2026-12-10-schedule-vision-ledger-refused.md`
 - **Repair units:** `coachhelm-safety-net-anon-client-2026-08-27` (triaging), `validation-rounds-prefetch-2026-09-26` (verified), `safety-net-coverage-prefetch-2026-09-26` (verified), `calibration-load-dedupe-2026-09-27` (verified), `exposure-returned-transient-retry-2026-09-27` (verified), `roster-cohort-batch-2026-09-28` (verified), `roster-exposure-batch-2026-09-28` (verified), `best-effort-budget-abort-2026-09-30` (verified_in_production), `pattern-miner-starvation-info-2026-10-01` (verified), `safety-net-wake-reads-batched-2026-10-03` (verified), `recap-style-fallback-call-log-2026-10-13` (verified), `ask-suggestion-function-prop-2026-10-15` (verified), `recap-word-limit-rewrite-2026-10-20` (verified), `calibration-in-chunk-2026-10-24` (verified_in_production), `chat-unanswered-tool-call-2026-11-16` (verified), `standing-empty-feed-false-failure-2026-11-23` (verified_in_production), `schedule-vision-ledger-refused-2026-12-10` (verified)
@@ -124,7 +124,7 @@ is a second thing to keep true.
 **Stats And Analytics** · active · criticality high · owner product
 
 - **Behaviour:** `memory/features/stats-analytics.md`
-- **Code:** `src/app/golf/(dashboard)/dashboard/stats/**`, `src/app/golf/(dashboard)/dashboard/roster/**`, `src/clubhouse/screens/stats/**`, `src/app/golf/actions/stats.ts`, `src/app/golf/actions/stats-data.ts`, `src/app/golf/actions/stats-data-types.ts` … and 34 more in the registry
+- **Code:** `src/app/golf/(dashboard)/dashboard/stats/**`, `src/app/golf/(dashboard)/dashboard/roster/**`, `src/clubhouse/screens/stats/**`, `src/app/golf/actions/stats-data.ts`, `src/app/golf/actions/stats-data-types.ts`, `src/app/golf/actions/stats-intelligence.ts` … and 32 more in the registry
 - **Telemetry:** `stats_analytics` (golfhelm, high), `my_game_profile` (golfhelm, low)
 - **Incidents:** `memory/incidents/stats_analytics/INC-2026-10-05-worst-hole-read-statement-timeout.md`, `memory/incidents/stats_analytics/INC-2026-11-20-scoring-chart-touch-hold.md`
 - **Repair units:** `worst-hole-indexed-read-2026-10-05` (verified_in_production), `scoring-chart-touch-hold-2026-11-20` (verified_in_production)
@@ -146,7 +146,7 @@ is a second thing to keep true.
 **Coach Intelligence Triage** · active · criticality high · owner product
 
 - **Behaviour:** `memory/features/coach-intelligence-triage.md`
-- **Code:** `src/app/golf/(dashboard)/dashboard/intelligence/**`, `src/app/golf/(dashboard)/dashboard/settings/coaching-intelligence/**`, `src/app/api/cron/coachhelm-calibration/**`, `src/app/api/cron/coachhelm-insight-lifecycle/**`, `src/app/api/cron/coachhelm-roster-sweep/**`, `src/app/api/cron/coachhelm-safety-net/**` … and 21 more in the registry
+- **Code:** `src/app/golf/(dashboard)/dashboard/intelligence/**`, `src/app/golf/(dashboard)/dashboard/settings/coaching-intelligence/**`, `src/app/api/cron/coachhelm-calibration/**`, `src/app/api/cron/coachhelm-insight-lifecycle/**`, `src/app/api/cron/coachhelm-roster-sweep/**`, `src/app/api/cron/coachhelm-safety-net/**` … and 20 more in the registry
 - **Telemetry:** `alerts_system` (coachhelm, med), `patterns_dashboard` (coachhelm, med), `intelligence_dashboard` (coachhelm, med), `coaching_intelligence_settings` (coachhelm, low)
 - **Incidents:** none recorded
 - **Repair units:** none in the queue
@@ -179,7 +179,7 @@ is a second thing to keep true.
 **Team Operations** · active · criticality high · owner product
 
 - **Behaviour:** `memory/features/team-operations.md`
-- **Code:** `src/app/golf/(dashboard)/dashboard/team-hub/**`, `src/app/golf/(dashboard)/dashboard/practice/**`, `src/components/golf/documents/**`, `src/clubhouse/screens/home/**`, `src/clubhouse/screens/hub/**`, `src/clubhouse/screens/practice/**` … and 31 more in the registry
+- **Code:** `src/app/golf/(dashboard)/dashboard/team-hub/**`, `src/app/golf/(dashboard)/dashboard/practice/**`, `src/components/golf/documents/**`, `src/clubhouse/screens/home/**`, `src/clubhouse/screens/hub/**`, `src/clubhouse/screens/practice/**` … and 30 more in the registry
 - **Telemetry:** `task_management` (golfhelm, med), `documents` (golfhelm, low), `travel` (golfhelm, low), `coach_dashboard` (golfhelm, high), `practice_plans` (golfhelm, med)
 - **Incidents:** none recorded
 - **Repair units:** none in the queue
@@ -333,7 +333,7 @@ is a second thing to keep true.
 **iOS Native Shell** · active · criticality high · owner product
 
 - **Behaviour:** `memory/features/ios-native-shell.md`
-- **Code:** `src/components/providers/CapacitorProvider.tsx`, `src/lib/native/**`, `src/lib/utils/capacitor.ts`, `src/proxy.ts`, `src/app/warm/page.tsx`, `src/app/api/cron/warm-pages/route.ts` … and 13 more in the registry
+- **Code:** `src/components/providers/CapacitorProvider.tsx`, `src/lib/native/**`, `src/lib/utils/capacitor.ts`, `src/proxy.ts`, `src/app/warm/page.tsx`, `src/app/api/cron/warm-pages/route.ts` … and 12 more in the registry
 - **Telemetry:** none. The Capacitor shell wraps the web app. Telemetry attributes to whichever feature the user is in, so a shell-specific key would double-count rather than measure anything new.
 - **Incidents:** none recorded
 - **Repair units:** none in the queue

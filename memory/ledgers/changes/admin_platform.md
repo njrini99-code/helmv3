@@ -129,7 +129,7 @@ rollout is booleans only.
   and `src/lib/observability/helm-flight-recorder.ts:194`, both owned by the
   parallel Sentry session per that handoff brief's ownership table) and
   `coachhelm_v2_availability` (`NEXT_PUBLIC_COACHHELM_ENABLED`,
-  `src/lib/coachhelm/v2/gate.ts`). Neither call site was touched — both
+  `src/lib/coachhelm/core/gate.ts`). Neither call site was touched — both
   files sit outside this change's ownership boundary.
 - **The NEVER-GATE list.** A flag may never gate auth, RLS, tenancy,
   membership, or required persistence — enforced twice, independently: the
@@ -976,7 +976,7 @@ since both change behaviour the first pass shipped.
     `LiveActivityFeed`, and `generateAlerts` (the surviving copy is now the
     only export of that name) and fully removed the `isStuckRound` pair (both
     sides of that duplicate lived in `tracer/`). `AdminMotionProvider`'s
-    duplicate with `src/app/admin/_motion-provider.tsx` remains — the
+    duplicate with the /admin `_motion-provider.tsx` remains (both shims removed 2026-12-10; the layouts import the shared module) — the
     golf-admin copy survives as ancestor-layout infrastructure.
 - Not ported (see review below) — logic present in the legacy tree with no
   live equivalent in `src/app/admin/golf/tracer/`, flagged rather than
@@ -1670,7 +1670,7 @@ owed ~10 lint-ratchet warnings under src/app/admin. Measured: 0 bg-white,
   the job below a committed floor (`config/mutation-gate.json`, marked
   PROVISIONAL — no real weekly score is recorded anywhere in this repo).
 - **Why (2) is NOT added to this feature's `memory/registry.yml` glob**:
-  the mutation gate governs `src/lib/coachhelm/v2/` test quality, not the
+  the mutation gate governs `src/lib/coachhelm/core/` test quality, not the
   Bridge/admin surface — `knowledge:map --files .circleci/config.yml
   scripts/checks/mutation-gate.mjs` returns `impactedFeatures: []` and stays that
   way after this change; forcing it under `admin_platform` would be a wrong

@@ -20,14 +20,9 @@ const delivery = vi.hoisted(() => ({ insights: vi.fn(), themes: vi.fn() }));
 vi.mock('@/app/golf/actions/insight-delivery', () => ({ getInsightsForPlayer: delivery.insights, getTopInsightsForPlayers: vi.fn(), getThemesForPlayer: delivery.themes }));
 const goals = vi.hoisted(() => ({ active: vi.fn(), achieved: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/goals/loader', () => ({ loadActiveGoals: goals.active, loadRecentlyAchievedGoals: goals.achieved }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({ isCoachHelmEnabledForPlayer: vi.fn(), isCoachHelmEnabledForCoach: vi.fn() }));
+vi.mock('@/lib/coachhelm/core/gate', () => ({ isCoachHelmEnabledForPlayer: vi.fn(), isCoachHelmEnabledForCoach: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/chat/request-cache', () => ({ getCoachProgramPulse: vi.fn(), getCoachChatContext: async () => ({ roster: [] }) }));
 /** Whether the screens a link would lead to (a round's review, Stats' Development) are rebuilt for a player. */
-const flags = vi.hoisted(() => ({ recheck: false }));
-vi.mock('@/lib/flags/is-enabled', async (orig) => {
-  const real = await orig<typeof import('@/lib/flags/is-enabled')>();
-  return { ...real, isFlagEnabled: (id: string, ...rest: unknown[]) => (id === 'coachhelm_recheck_v1' && flags.recheck) || (real.isFlagEnabled as (...a: unknown[]) => boolean)(id, ...rest) };
-});
 const nav = vi.hoisted(() => ({ rebuilt: true }));
 vi.mock('../shell/nav', async (orig) => ({ ...(await orig<typeof import('../shell/nav')>()), rebuiltHref: (href: string) => (nav.rebuilt ? href : null) }));
 
@@ -477,21 +472,16 @@ describe('the loader reads the signed-in player’s own deep dive, and says what
     expect(none.data.tour).toBe('Tour');
   });
 
-  it('CH13-21 only the reads the page draws count as shown: with coachhelm_recheck_v1 on, a Cleared read is not one of them', async () => {
-    flags.recheck = true;
-    try {
-      const cleared = ENGINE_CLEARED('pl-jonah');
-      delivery.insights.mockResolvedValue([DIVE_SLOPE, cleared, puttBalanced('pl-jonah')]);
-      const out = await loadPlayerDeepDive({ playerId: 'pl-jonah' });
-      if (out.status !== 'ready') throw new Error('not ready');
-      expect(out.data.list.map((i) => i.base.id)).toEqual(['in-slope']);
-      // chs-35: the cleared read is filed under its area, with the day the recheck cleared it and the rest of its line.
-      expect(out.data.cleared).toEqual([{ id: cleared.id, area: 'putting', title: '4–6 ft putts', word: 'Cleared Oct 12', line: expect.stringMatching(/^22 of your last 29 \(76%\)\./), at: '2026-10-12T03:00:00Z' }]);
-      const later = delivery.insights.mock.calls.at(-1)![1]!.drawnLater as (rows: EvidenceInsight[]) => Promise<readonly string[]>;
-      await expect(later([])).resolves.toEqual(['in-slope']);
-    } finally {
-      flags.recheck = false;
-    }
+  it('CH13-21 only the reads the page draws count as shown: a Cleared read is not one of them', async () => {
+    const cleared = ENGINE_CLEARED('pl-jonah');
+    delivery.insights.mockResolvedValue([DIVE_SLOPE, cleared, puttBalanced('pl-jonah')]);
+    const out = await loadPlayerDeepDive({ playerId: 'pl-jonah' });
+    if (out.status !== 'ready') throw new Error('not ready');
+    expect(out.data.list.map((i) => i.base.id)).toEqual(['in-slope']);
+    // chs-35: the cleared read is filed under its area, with the day the recheck cleared it and the rest of its line.
+    expect(out.data.cleared).toEqual([{ id: cleared.id, area: 'putting', title: '4–6 ft putts', word: 'Cleared Oct 12', line: expect.stringMatching(/^22 of your last 29 \(76%\)\./), at: '2026-10-12T03:00:00Z' }]);
+    const later = delivery.insights.mock.calls.at(-1)![1]!.drawnLater as (rows: EvidenceInsight[]) => Promise<readonly string[]>;
+    await expect(later([])).resolves.toEqual(['in-slope']);
   });
 
   it('CH13-21 a page with nothing drawn, or one that failed, counts nothing as shown', async () => {

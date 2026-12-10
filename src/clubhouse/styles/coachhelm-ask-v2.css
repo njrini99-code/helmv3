@@ -40,7 +40,6 @@ html[data-fw-theme='dark'] .ch-ak-th {
 .ch-ak-th .cpop .row { display: flex; justify-content: space-between; gap: 12px; }
 .ch-ak-th .cpop .k { color: var(--ch-text-tertiary); }
 .ch-ak-th .cpop .v { color: var(--ch-text-primary); text-align: right; }
-.ch-ak-th .vcard.is-skel { padding: 0; border-radius: var(--ch-radius-lg); background: var(--ch-card-bg); box-shadow: var(--ch-ask-shadow-2); }
 .ch-ak-th .sk { display: grid; gap: 8px; padding: 16px; }
 .ch-ak-th .sk i { display: block; height: 12px; border-radius: var(--ch-radius-tail); background: var(--ch-ak-ak-track); }
 /* AK4: confirm, commit, receipt, Undo (kit ② to ⑤) */
@@ -54,7 +53,6 @@ html[data-fw-theme='dark'] .ch-ak-th {
 .ch-ak-th .evd.dim { filter: saturate(0); }
 .ch-ak-th .evd .ls { display: grid; gap: 4px; min-width: 0; }
 .ch-ak-th .evd .f { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; min-height: 20px; font: var(--ch-type-subhead);  color: var(--ch-text-secondary); letter-spacing: var(--ch-track-15); }
-.ch-ak-th .evd .f .inf { grid-column: 2; font: var(--ch-type-detail); font-weight: var(--ch-fw-400); color: var(--ch-text-tertiary); }
 .ch-ak-th .evd .f .ns { color: var(--ch-text-tertiary); }
 .ch-ak-th .evd .f .v { color: var(--ch-text-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ch-ak-th .oncf { margin: var(--ch-space-4) var(--ch-space-5) 0; padding-top: var(--ch-space-3); border-top: var(--ch-hairline-w) solid var(--ch-separator-strong); font: var(--ch-type-footnote); font-weight: var(--ch-fw-400); color: var(--ch-text-secondary); text-wrap: pretty; }
@@ -169,7 +167,6 @@ html[data-fw-theme='dark'] .ch-ak-th {
 
 /* AK8: tone and CoachHelm knows, under the chats. */
 .ch-ak-settings .ch-ak-knows { border-top: 0; padding: 0; gap: 16px; }
-.ch-ak-pane .apf__note, .ch-ak-push .apf__note { flex-basis: 100%; font: var(--ch-type-footnote); font-weight: var(--ch-fw-400); color: var(--ch-text-secondary); }
 .ch-ak-knows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 12px; border-top: var(--ch-hairline-w) solid var(--ch-separator); }
 /* Three tones in a narrow rail: each label stays whole. */
 .ch-ak-knows .ch-seg__b { min-width: 0; padding-inline: 4px; white-space: nowrap; }
@@ -717,11 +714,6 @@ html[data-fw-theme='dark'] .ch-ak-th {
 .ch-ak-th .cpop-f a, .ch-ak-th .cpop-f button { position: relative; padding: 0; border: 0; background: none; font: var(--ch-type-detail); font-weight: var(--ch-fw-600); color: var(--ch-ask-accent); text-decoration: none; cursor: pointer; }
 .ch-ak-th .cpop-f a::after, .ch-ak-th .cpop-f button::after { content: ''; position: absolute; inset: -12px 0; }
 
-/* S-ASK.turn.stopped: the words stay, the turn says it stopped. */
-.ch-ak-th .ch-ak-stopped { display: flex; align-items: baseline; gap: 8px; margin: 0; font: var(--ch-type-detail); font-weight: var(--ch-fw-400); color: var(--ch-text-secondary); }
-.ch-ak-th .ch-ak-stopped button { position: relative; padding: 0; border: 0; background: none; font: var(--ch-type-detail); font-weight: var(--ch-fw-600); color: var(--ch-ask-accent); cursor: pointer; }
-.ch-ak-th .ch-ak-stopped button::after { content: ''; position: absolute; inset: -12px 0; }
-
 /* E-COMP: the scope chips say what the next answer reads; never a figure. */
 .ch-ak-root .ch-ak-cscope { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 0 4px; }
 .ch-ak-root .ch-ak-cscope span { padding: 2px 8px; border-radius: var(--ch-radius-sm); background: var(--ch-well-bg-flat); box-shadow: 0 0 0 1px var(--ch-card-ring); font: var(--ch-type-footnote); font-weight: var(--ch-fw-600); color: var(--ch-text-secondary); }
@@ -811,8 +803,6 @@ html[data-fw-theme='dark'] .ch-ak-th {
 @media (prefers-reduced-motion: reduce) {
   .ch-root .ch-ak-th .receipt .undo .drn, .ch-root .ch-ak-sv .receipt .undo .drn { animation-duration: 8s !important; }
 }
-/* Save draft (E-SAVE): where a report goes. Portaled, so it anchors to its own class. */
-.ch-ak-save { display: grid; gap: 12px; }
 
 
 /* Ask's buttons and links take its accent inside its own surfaces; the app's accent stays where it is. */
@@ -1035,7 +1025,6 @@ html[data-fw-theme='dark'] .ch-ak-push .ch-btn--primary[data-ch-pressed]:not(:di
 .ch-ak-keep { white-space: nowrap; }
 /* The task card's body (the capability's own, cards/): the thing itself, on the sheet. A withdrawn draft steps back; it is not removed. */
 .ch-ak-task__body { min-width: 0; padding: var(--ch-space-4) var(--ch-space-5) 0; transition: opacity var(--ch-dur-quick) var(--ch-ease-out); }
-.ch-ak-task__sum { margin: var(--ch-space-4) var(--ch-space-5) 0; font: var(--ch-type-headline); letter-spacing: var(--ch-track-17); color: var(--ch-text-primary); text-wrap: balance; }
 /* A pin sheet is a slip, not a page: it keeps a slip's width on a desk. */
 .ch-ak-th .conf.ch-ak-task { box-sizing: border-box; width: 100%; max-width: 520px; padding-bottom: var(--ch-space-1); }
 .ch-ak-th .conf.ch-ak-task:has(> .btns:last-child, > .cxl:last-child, > .told:last-child) { padding-bottom: 0; }

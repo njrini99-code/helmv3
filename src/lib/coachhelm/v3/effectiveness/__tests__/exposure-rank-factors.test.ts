@@ -7,22 +7,9 @@ const evidence = {
   support: { q_adj: 0.03 },
 };
 
-describe('rank_factors on exposure rows (Slice 1, flag coachhelm_support_v1)', () => {
-  it('leaves rows exactly as before when the caller does not ask for factors (flag off)', () => {
+describe('rank_factors on exposure rows (Slice 1)', () => {
+  it('writes the factors behind the rank', () => {
     const rows = buildExposureRows([{ id: 'i1', player_id: 'p1', evidence }], 'coach_feed', 'c1', new Map([['i1', 2.5]]));
-    expect(rows).toEqual([
-      { insight_id: 'i1', player_id: 'p1', coach_id: 'c1', surface: 'coach_feed', rank_position: 0, rank_score: 2.5 },
-    ]);
-  });
-
-  it('writes the factors behind the rank when asked', () => {
-    const rows = buildExposureRows(
-      [{ id: 'i1', player_id: 'p1', evidence }],
-      'coach_feed',
-      'c1',
-      new Map([['i1', 2.5]]),
-      { rankFactors: true },
-    );
     expect(rows[0]!.rank_factors).toEqual({
       version: 'support_v1',
       score: 2.5,
@@ -41,9 +28,8 @@ describe('rank_factors on exposure rows (Slice 1, flag coachhelm_support_v1)', (
       'player_feed',
       null,
       undefined,
-      { rankFactors: true },
     );
-    expect(rows[0]!.rank_factors).toBeUndefined();
+    expect(rows[0]).toEqual({ insight_id: 'i1', player_id: 'p1', coach_id: null, surface: 'player_feed', rank_position: 0 });
   });
 
   it('caps S at 3 strokes and leaves an unranked score null, not 0', () => {

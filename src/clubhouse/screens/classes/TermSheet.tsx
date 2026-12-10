@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { saveTeamTerm } from '@/app/golf/actions/class-status';
 import { refetchTeamClassDay } from '../../lib/use-class-day';
-import type { ChClassTerm } from '../../data/class-day-shape';
+import type { ChClassTerm } from '@/lib/golf/class-day-shape';
 import { Button } from '../../ui/Button';
 import { DateField } from '../../ui/DateField';
 import { Modal } from '../../ui/Modal';

@@ -1,7 +1,6 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
 import { chLogServer } from '../lib/track-server';
-import { isFlagEnabled } from '@/lib/flags';
 import { buildFieldDayContext } from '@/lib/coachhelm/v3/field-day/field';
 import { loadTeamFieldRounds } from '@/lib/coachhelm/v3/field-day/loader';
 import { readAttributionForPlayer } from '@/lib/coachhelm/v3/effectiveness/attribution-read';
@@ -23,10 +22,9 @@ import { sgMixOf, type ChSgMix } from './stats-sg-mix';
 import { holeRounds } from './round-scope';
 import { teamLastTenStrokesGained } from './stats-team-sg';
 import { readTextFor } from './coachhelm-voice';
+import { V3_ENGINE_FILTER } from '@/lib/coachhelm/v3/insight-visibility';
 import { fileDay, teamFigureOf, toChFileField, toChFilePlan, toChFileSgOver, toChFileTrack, type ChFileCards, type ChFileField, type ChFileIntent, type ChFilePlan, type ChFileRosterRow, type ChFileTrack, type ChFocusRow, type ChPlayerFile, type ChPlayerWeek } from './coachhelm-file-shape';
 import type { ChViewLoad } from './coachhelm-views-shape';
-import { readsOnForTeam } from './coachhelm-analyst-read';
-import { hideForReadsTeam } from './coachhelm-analyst-read-shape';
 import type { ChStanding } from './coachhelm-standing-shape';
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -122,7 +120,7 @@ async function fileGoal(scope: ChCoachPlayerScope, row: { from_insight_id: strin
 }
 
 async function filePractice(supabase: Supabase, row: { id: string; drill_ids: string[] | null } | null): Promise<ChFilePlan['practice']> {
-  if (!row || !isFlagEnabled('coachhelm_focus_area_practice_log')) return null;
+  if (!row) return null;
   try {
     const log7 = await loadFocusAreaPracticeLogData(supabase, [row.id]);
     const sum = log7.practiceSummaryByFocusArea?.get(row.id);
@@ -151,9 +149,9 @@ async function coachLabel(supabase: Supabase, coachId: string): Promise<string> 
   return last ? `Coach ${last}` : 'Your coach';
 }
 
-/** The last round against the team on the day, behind the team-pattern flag its loader asks for. `undefined`: the read failed. */
+/** The last round against the team on the day. `undefined`: the read failed. */
 export async function loadFileField(scope: { teamId: string; playerId: string; lastRound: string | null }, view: { role: 'coach'; first: string } | { role: 'player' }, zone: string): Promise<ChFileField | null | undefined> {
-  if (!isFlagEnabled('coachhelm_team_pattern_v1') || !scope.lastRound) return null;
+  if (!scope.lastRound) return null;
   try {
     const supabase = await createClient();
     const rounds = await loadTeamFieldRounds(supabase, scope.teamId, scope.lastRound.slice(0, 10));
@@ -262,11 +260,15 @@ export async function loadFileSgRounds(supabase: Supabase, input: { playerId: st
   return { rounds: policy.rounds, roster, mix: sgMixOf(own, source) };
 }
 
-/** Reads the coach dismissed, for Undo on reload (S-FILE.undo 3). A player route never ships them. */
+/**
+ * Reads the coach dismissed, for Undo on reload (S-FILE.undo 3). A player route never ships them. v3 rows only (V3_ENGINE_FILTER,
+ * the same engine filter every visible read uses): the retired v2 writer's age sweep marked its hidden rows 'dismissed', and those
+ * were never a coach's dismissal.
+ */
 async function loadFileDismissed(scope: ChCoachPlayerScope): Promise<ChFileCards['dismissed'] | null> {
   try {
     const supabase = await createClient();
-    const { data, error } = await supabase.from('golf_coach_insights').select('id, title, lifecycle_state').eq('player_id', scope.playerId).eq('status', 'dismissed').order('updated_at', { ascending: false }).limit(30);
+    const { data, error } = await supabase.from('golf_coach_insights').select('id, title, lifecycle_state').eq('player_id', scope.playerId).eq('status', 'dismissed').or(V3_ENGINE_FILTER).order('updated_at', { ascending: false }).limit(30);
     if (error) throw error;
     return (data ?? []).map((r) => ({ id: r.id, title: r.title ?? '', lifecycle: (r.lifecycle_state ?? 'detected') as ChHelmLifecycle }));
   } catch (err) {
@@ -330,10 +332,7 @@ export async function loadCoachPlayerFile(input: { scope: ChCoachPlayerScope }):
     // The standing rows' own window, for the two places the file still shows a standing figure: the featured read's Team cell
     // (when the read carries no team figure) and the link to the Standing page.
     const basis = rowsRead.ok ? (rowsRead.window === 'season' ? 'this season' : 'all time') : null;
-    // CoachHelm reads (flag `coachhelm_reads_v1`, listed team): no "nothing found" or good-news card and no one-sentence root cause
-    // here; the analyst's card above says where the strokes go. Nothing is deleted. The lens (the player's view) is unchanged.
-    const coachList = readsOnForTeam(scope.teamId) ? hideForReadsTeam(load.data.list) : load.data.list;
-    const cards: ChFileCards = { ...coachCards(coachList, rows, load.data.cleared ?? []), featTeamBasis: basis, dismissed: dismissed ?? [], sg: sg && st ? { ...sg, standing: st.window.label } : sg, plan, field: field ?? null, intent: intent ?? null, track: track ?? null };
+    const cards: ChFileCards = { ...coachCards(load.data.list, rows, load.data.cleared ?? []), featTeamBasis: basis, dismissed: dismissed ?? [], sg: sg && st ? { ...sg, standing: st.window.label } : sg, plan, field: field ?? null, intent: intent ?? null, track: track ?? null };
     const lensCards: ChFileCards | null = lens ? { ...playerCards(lens, rows), featTeamBasis: basis, sg: lensSg, plan, field: lensField ?? null } : null;
     const failed: ChPlayerFile['failed'] = {
       ...(sgRounds === null ? { sg: true as const } : {}),

@@ -8,8 +8,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/server-error-logger', () => ({ logServerEvent: vi.fn(async () => undefined) }));
 vi.mock('@/lib/coachhelm/v3/insight-visibility', () => ({ applyInsightVisibility: (q: unknown) => q }));
-vi.mock('@/lib/coachhelm/v3/analyst/reads/visibility', () => ({ withoutReadsHidden: (rows: unknown[]) => rows }));
-vi.mock('@/lib/coachhelm/v3/team-pattern/flag', () => ({ teamPatternEnabled: () => false }));
 
 import { loadBriefInputs } from '../loader';
 

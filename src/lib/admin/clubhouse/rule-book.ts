@@ -199,7 +199,7 @@ export function ruleBook(): RuleRow[] {
       id: 'R-09',
       name: 'Pipe silent',
       when: `no signals for ${L.pipeSilentMinutes} minutes in active hours; every all-clear is untrusted`,
-      severity: sev(pipeSilent({ lastEnvelopeAt: null, now, activeHours: true, switchedOff: false })),
+      severity: sev(pipeSilent({ lastEnvelopeAt: null, now, activeHours: true })),
       href: clubhouseHref.pipe(),
       where: 'Drift · pipe',
     },

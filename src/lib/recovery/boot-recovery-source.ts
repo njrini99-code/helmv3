@@ -30,6 +30,12 @@ export const RELOAD_PARAM = '__deployment_refresh';
 export const LEDGER_KEY = 'helm-recovery-ledger';
 /** Hard cap on document replacements per session. */
 export const MAX_ATTEMPTS = 3;
+/**
+ * Told on `window` when a stale asset was seen and the document was NOT replaced (work that is dirty or unknown, or the budget
+ * spent), and by the service-worker hook's caller when a new worker installs: Clubhouse's NewVersionPrompt offers the reload to
+ * the person instead. `window.__helmNewVersion` keeps it for a prompt that mounts after the event.
+ */
+export const NEW_VERSION_EVENT = 'helm:new-version';
 
 export const BOOT_RECOVERY_SOURCE = `
 (() => {
@@ -39,6 +45,7 @@ export const BOOT_RECOVERY_SOURCE = `
   var LEDGER_KEY = '${LEDGER_KEY}';
   var MAX_ATTEMPTS = ${MAX_ATTEMPTS};
   var COOLDOWN_MS = 12000;
+  var NEW_VERSION_EVENT = '${NEW_VERSION_EVENT}';
 
   // Claimed synchronously, before the first await, so two listeners handling
   // the same error cannot both reach the navigation.
@@ -194,13 +201,30 @@ export const BOOT_RECOVERY_SOURCE = `
     }, wait);
   }
 
+  // The document stays (its work may be unsaved, or reloading has not helped): the person is told a new version is ready and
+  // reloads when they choose. Never a navigation from here.
+  function announceNewVersion() {
+    try {
+      if (!window.__helmNewVersion) window.__helmNewVersion = 'stale-asset';
+      if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent(NEW_VERSION_EVENT, { detail: { reason: 'stale-asset' } }));
+      }
+    } catch (e) {}
+  }
+
   function requestRecovery(message) {
     if (!isAssetRecoveryMessage(message)) return 'ineligible';
     if (attemptInFlight) return 'in-flight';
-    if (workState() !== 'clean') return 'unsafe-work';
+    if (workState() !== 'clean') {
+      announceNewVersion();
+      return 'unsafe-work';
+    }
 
     var ledger = readLedger();
-    if (ledger.count >= MAX_ATTEMPTS) return 'budget-spent';
+    if (ledger.count >= MAX_ATTEMPTS) {
+      announceNewVersion();
+      return 'budget-spent';
+    }
 
     // Claim first. Everything below this line may be asynchronous.
     attemptInFlight = true;

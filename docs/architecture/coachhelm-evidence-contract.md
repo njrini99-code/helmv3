@@ -14,7 +14,7 @@ The three fields cannot disagree.
 ## Allowed `comparison_source` values
 
 `InsightComparisonSource` is the discriminated union at
-`src/lib/coachhelm/v2/insights/types.ts`. `peer_percentile` was removed in
+`src/lib/coachhelm/core/insights/types.ts`. `peer_percentile` was removed in
 2026-05-17.
 
 | Source | Meaning | Example |
@@ -26,8 +26,10 @@ The three fields cannot disagree.
 | `absolute_target` | Fixed reference point | par, uniform-25% distribution |
 | `estimated_target` | A derived coaching target, not a measured population average (women's-college anchors in `v3/counterfactual/cohort-baselines.ts`: LPGA/NCAA figures discounted to college). Rendered as "Estimated target". Labels built by `cohortAnchorLabel()` say `target (est.)`. | Women's college sand save target (est.) 38% |
 
-A static test at `src/test/coachhelm/v2/insights/baseline-registry.test.ts`
+A static test at `src/test/coachhelm/core/insights/comparison-source-guard.test.ts`
 fails CI if any miner emits a `comparison_source` outside this set.
+(`baseline-registry.ts` had no caller and was deleted on 2026-12-10; the
+registry examples below are history.)
 
 ## Provenance: measured vs. derived (repair plan N16, 2026-09-23)
 
@@ -56,8 +58,9 @@ next to the value:
 Rule: a `'derived'` entry's `label` must read as a target or an estimate
 ("D2-style putting target (approx.)", "Women's college sand save target
 (est.)") and must never contain "average", "avg", "norm", or "measured".
-`src/test/coachhelm/v2/insights/baseline-registry.test.ts`'s
-`N16: derived entries never carry measured-sounding wording` block and
+the retired registry test's
+`N16: derived entries never carry measured-sounding wording` block (gone
+with the registry, 2026-12-10) and
 `src/test/coachhelm/v3/cohort-baselines.test.ts`'s
 `typed provenance metadata (repair plan N16)` block enforce this — both fail
 CI if a new `'derived'` entry ships with measured-sounding wording, or with
@@ -73,8 +76,8 @@ Generators do **not** hard-code labels. They look up an entry by `BaselineKey`
 (`${source}.${bucket}`) and spread the result:
 
 ```ts
-import { baselineRegistry } from '@/lib/coachhelm/v2/insights/baseline-registry';
-import type { BaselineKey } from '@/lib/coachhelm/v2/insights/types';
+import { baselineRegistry } from '@/lib/coachhelm/core/insights/baseline-registry';
+import type { BaselineKey } from '@/lib/coachhelm/core/insights/types';
 
 const baselineKey: BaselineKey = `d2_avg.putting_make_pct_${agg.label}`;
 const baseline = baselineRegistry.get(baselineKey);  // { source, label, value }
@@ -95,7 +98,7 @@ the entry to `baseline-registry.ts` and reference it. Adding a stand-alone
 ## `sample_n` floor
 
 - `MIN_SAMPLE_N = 5` is enforced at the typed `upsertInsight` entry point
-  (`src/lib/coachhelm/v2/insights/upsert.ts`).
+  (`src/lib/coachhelm/core/insights/upsert.ts`).
 - The legacy `toInsightInput` adapter **returns `null`** when the inbound record
   lacks sufficient `sample_n` rather than clamping it up. Callers
   (`triggerPlayerInsightsAfterRound`, `generateInsightsForTeam`) filter `null`
@@ -115,7 +118,7 @@ distinct row.
 
 ## Confidence method (`honest_v2`, 2026-09-12)
 
-`calcConfidence` (`src/lib/coachhelm/v2/insights/types.ts`) is recomputed by
+`calcConfidence` (`src/lib/coachhelm/core/insights/types.ts`) is recomputed by
 `upsertInsight` on every write; generators cannot drift. Three modes, keyed
 by `confidence_factors.factors_measured`:
 
@@ -141,7 +144,7 @@ not a calibrated probability: at recency 1 it is literally
 ## Lifecycle (Rule 3) — one evaluator
 
 All lifecycle decisions live in
-`src/lib/coachhelm/v2/insights/lifecycle-policy.ts`; `upsertInsight` only
+`src/lib/coachhelm/core/insights/lifecycle-policy.ts`; `upsertInsight` only
 persists them.
 
 ```text
@@ -226,7 +229,8 @@ that function for ownership rules.
   `playerId`, and `extra: { generator, reason }`.
 - `analyzePlayer` returns `generatorSummary: { successes, failures }` on the
   `PlayerAnalysis` payload so callers can react to partial failure.
-  `src/app/golf/actions/insights-coachhelm.ts` reads `generatorSummary.failures` off
+  `src/app/golf/actions/insights-coachhelm.ts` reads
+  `generatorSummary.failures` off
   this in-process return value directly.
 - `/api/coachhelm/analyze-player` was deleted (`d282423ed`, "close
   runtime-broken refs" — it was orphaned, calling nothing that still
@@ -360,14 +364,12 @@ closes that gap for a `compose()` caller that opts in.
   `stats.rounds_played`) are `kind: 'aggregate'` and are withheld
   entirely for a non-18-hole round, mirroring the prompt's own
   18-hole-only gating for those same figures.
-  Gated behind `coachhelm_recap_claim_packet` (`config/feature-flags.yml`,
-  type `experiment`, default off everywhere) — off, `generateLLMRecap`
-  passes no `evidence_packet` and behavior is byte-for-byte what it was
-  before this flag existed; the existing flat numeric scan
-  (`buildRecapEvidence`/`citations.ts`) runs either way, unaffected by
-  this flag. `round-recap-claim-gate.test.ts` exercises the REAL
-  `compose()` → `claim-validator.ts` pipeline (not a mocked `compose()`)
-  with the flag forced on, proving a rejected typed claim and a
+  Runs on every recap (its flag, `coachhelm_recap_claim_packet`, was
+  removed 2026-12-10 with this behaviour kept); the existing flat numeric
+  scan (`buildRecapEvidence`/`citations.ts`) runs alongside it.
+  `round-recap-claim-gate.test.ts` exercises the REAL
+  `compose()` → `claim-validator.ts` pipeline (not a mocked `compose()`),
+  proving a rejected typed claim and a
   malformed claims block each fall back to the deterministic recap and
   that only the deterministic text — never the discarded prose — reaches
   the `save_round_ai_recap` RPC.
@@ -451,7 +453,7 @@ closes that gap for a `compose()` caller that opts in.
   typed `validateClaims` alone. The coach-chat stream route
   (`src/app/api/coachhelm/v3/chat/stream/route.ts`) runs
   `chat/provenance.ts`'s `auditNumericClaims` first, then, with
-  `coachhelm_chat_claim_gate` on and player figures in the turn,
+  player figures in the turn (no flag since 2026-12-10),
   `chat/claims-packet.ts`'s `extractAndValidateChatClaims`. A rejected turn
   stores `status: 'failed'` and a `data-grounding-flag` part carrying the
   reason and tokens (`chat/verdict.ts`), which `chat/restore.ts` replays.
@@ -494,14 +496,11 @@ closes that gap for a `compose()` caller that opts in.
   a season figure.
 - **Package 8 addendum checklist item (f), "a concise evidence-backed
   review narrative," remains UNBUILT** (audited 2026-09-23): no caller
-  and no persistence path. `round-review.ts`'s `composeRoundReview` has a
-  server-action wrapper (`src/app/golf/actions/v3/llm.ts`,
-  `generateLlmRoundReview`) whose OWN header comment used to claim "a
-  client component on the round-review page" calls it — false;
-  `round-regime.ts:132` documents that the action has zero callers
-  outside its own file, and `llm.ts`'s header now says so instead. No
-  persistence path from `composeRoundReview` into `golf_round_reviews`
-  exists either. Building this needs its own spec (an owner decision, not
+  and no persistence path. `round-review.ts`'s `composeRoundReview` had a
+  server-action wrapper, `generateLlmRoundReview`, with zero callers; it
+  was deleted as dead code on 2026-12-10. No persistence path from
+  `composeRoundReview` into `golf_round_reviews` exists either. Building
+  this needs its own spec (an owner decision, not
   a slice) — see the "Not wired in slice 1" bullet above for the same
   finding at the `round-review.ts` level.
 
@@ -1501,7 +1500,8 @@ product/owner decisions or a migration this slice does not make:
 Two related decisions were escalated to the owner rather than resolved in PR #2034
 (see that PR's description) — both are now RESOLVED (2026-09-23):
 
-- The `coachhelm_trust_status_exclude_unmeasured_outcomes` flag (the
+- The `coachhelm_trust_status_exclude_unmeasured_outcomes` flag (removed
+  2026-12-10, behaviour kept; the
   missingness fix — a null-`improvement` `golf_insight_outcome` row from a
   thin-sample attribution no longer counts as `measured`) ships **enabled**
   by default in every environment. The owner reviewed the prod trust-tier
@@ -1794,6 +1794,10 @@ flags are on `main` yet.
 Each entry: flag id, default, gated surface, gating PR, flag-off test,
 prerequisite migration.
 
+2026-12-10: every flag named in this section was on in production and has
+been removed with its on behaviour kept (no flag decides these surfaces or
+reads now). The entries below are the record of how each was gated.
+
 - **Distance (A2)** — `coachhelm_a7_distance_profile_surface`, default
   off (all envs). Gates the Game Fingerprint page's Approach section
   (`buildRollingDistanceProfileScope` + `loadDistanceProfile` +
@@ -1850,23 +1854,13 @@ prerequisite migration.
   production until it is, since the write path's `method_version:
   'comparable_opportunities_v1'` rows depend on that column existing.
 
-- **Practice log (A8)** — `coachhelm_focus_area_practice_log`, default
-  off (all envs). One flag gates both the write and read surfaces
-  below; correct, because they're one feature (write and read of the
-  same new column/table pair added by one migration), not two unrelated
-  behaviors sharing a switch. Write: `createFocusArea*`/practice-log
-  actions (`golf_focus_area_practice_sessions`,
-  `golf_player_focus_areas.criteria`); gating PR #2012. Read:
-  `FocusAreaCard` practice-log summary + criteria checklist; gating PRs
-  #2017 and #2031 (write-side UI, shares #2017's flag — no new flag
-  added). Flag-off test: `focus-area-practice-log.test.ts` — "returns
-  Not enabled and never reads/writes a table when the flag is off"
-  (covers both the write actions and the read loader tested in
-  #2017/#2031). Prerequisite migration:
-  `20260923110000_golf_focus_area_practice_log.sql` — not yet applied
-  in any environment; the flag must stay off until it is
-  (`temporary_migration` type, `expires_at` 2026-12-23 as a review
-  date, not an auto-kill).
+- **Practice log (A8)** — always on: the flag
+  `coachhelm_focus_area_practice_log` was removed on 2026-12-10, with
+  its migration `20260923110000_golf_focus_area_practice_log.sql`
+  applied. Write: `createFocusArea*`/practice-log actions
+  (`golf_focus_area_practice_sessions`, `golf_focus_area_criteria`);
+  PR #2012. Read: `FocusAreaCard` practice-log summary + criteria
+  checklist; PRs #2017 and #2031.
 
 - **Geometry** (course-shape/dogleg/carry-distance inferences) — no
   flag exists because no CoachHelm family reads course-geometry data
@@ -2104,9 +2098,8 @@ Other contract changes in the same pass:
 
 ## Honest root cause (supercharge Slice 2, 2026-10-20)
 
-Behind `coachhelm_root_cause_diagnosis` (OFF). With the flag off, the
-generator writes the P0-05 template diagnosis exactly as before, never loads
-shots, and writes none of the fields below. With it on, a leak read's
+Always on (the `coachhelm_root_cause_diagnosis` flag was removed on
+2026-12-10; the P0-05 template diagnosis is no longer written). A leak read's
 `evidence.diagnosis` comes from `v3/engine/root-cause.ts`, and the row carries
 `evidence.cause` in one of three states:
 
@@ -2173,9 +2166,9 @@ tell a likely cause from a not-traced one.
 
 ## The one-tap data-gap prompt (supercharge Slice 8a, 2026-10-20)
 
-Behind `coachhelm_data_gap_prompt_v1` (OFF). It reads `evidence.data_gap`;
-it writes nothing new to a read. With the flag off the round entry pages
-read nothing extra and shot entry is unchanged.
+On wherever CoachHelm is (its flag, `coachhelm_data_gap_prompt_v1`, was
+removed 2026-12-10; the HELM_COACHHELM_TEAMS canary still narrows it when
+set). It reads `evidence.data_gap`; it writes nothing new to a read.
 
 - **What is asked.** Only `field: 'miss_direction'` with the putt filter
   Slice 2 writes, `{ shot_type: 'putting', first_putt: true, distance_feet:
@@ -2200,9 +2193,8 @@ read nothing extra and shot entry is unchanged.
 
 ## Team pool benchmark (supercharge Slice 7a, 2026-10-20)
 
-Behind `coachhelm_team_pool_v1` (OFF). With the flag off, nothing is read
-and nothing new is written: `attachTeamPool` returns the composed evidence
-object itself. With it on, `BaseGenerator.run()` adds
+Always on (the `coachhelm_team_pool_v1` flag was removed on 2026-12-10).
+`BaseGenerator.run()` adds
 `evidence.comparison = { primary, lines }` to a read whose value a team pool
 measures, keyed by insight type and metric (`familyForRead` in
 `v3/team-pool/pool.ts`):
@@ -2266,8 +2258,8 @@ missed greens, which no single-metric read carries today.
   client the generators already use, `.in()` chunked and paged past the
   1,000-row cap, memoised for 5 minutes per team. Any read error is logged
   (`coachhelm.v3.teamPool.load`) and the read keeps its Tour comparison.
-- **Benchmark and shrink prior.** With the flag on, the support pass
-  (`v3/support/run-pass.ts`, `teamPool` option of `evaluatePlayerRun`) takes
+- **Benchmark and shrink prior.** The support pass
+  (`v3/support/run-pass.ts`, through `buildCandidate`) takes
   a read's team pool line as μ (`shrink.prior_source: 'team_pool'`,
   `prior_value` = the pool value, in the row's own scale). For a one-sample
   test (a rate against a benchmark, or a count per round) the pool is also
@@ -2277,14 +2269,13 @@ missed greens, which no single-metric read carries today.
   (`support.benchmark_basis: 'team_pool'`, `benchmark_variance: true`): the
   variance is exact, in place of Slice 1b's leave-one-out team mean, which
   has to assume each teammate's sample is the player's size. A read without
-  the line, or with the flag off, is exactly Slice 1b (leave-one-out team
+  the line is exactly Slice 1b (leave-one-out team
   mean, cohort or the row's comparison), and a within-player contrast still
   shrinks toward no difference.
 
 ## Team pattern and same-day field (supercharge Slice 7b, 2026-10-21)
 
-Behind `coachhelm_team_pattern_v1` (OFF). With the flag off nothing new is
-read or written.
+Always on (the `coachhelm_team_pattern_v1` flag was removed on 2026-12-10).
 
 - **Team pattern** (`v3/team-pattern/pattern.ts`, pure, computed at
   delivery, no table). The family key is `support.family` (else
@@ -2349,15 +2340,13 @@ read or written.
 
 | File | Role |
 |---|---|
-| `src/lib/coachhelm/v2/insights/types.ts` | Type definitions, canonical enum, `BaselineKey` |
-| `src/lib/coachhelm/v2/insights/baseline-registry.ts` | Single source of truth for `(source, label, value)` |
-| `src/lib/coachhelm/v2/insights/upsert.ts` | Dedup; persists lifecycle |
-| `src/lib/coachhelm/v2/insights/lifecycle-policy.ts` | Lifecycle evaluator |
+| `src/lib/coachhelm/core/insights/types.ts` | Type definitions, canonical enum, `BaselineKey` |
+| `src/lib/coachhelm/core/insights/upsert.ts` | Dedup; persists lifecycle |
+| `src/lib/coachhelm/core/insights/lifecycle-policy.ts` | Lifecycle evaluator |
 | `src/app/api/cron/coachhelm-insight-lifecycle/route.ts` | Nightly Rules 1–4 (resolve / archive / decay / demote); never promotes. `MIN_SAMPLE_N`, coach/team-scoped dedup and the insert / refresh / movement / resurrection / promotion branches live in the two rows above |
-| `src/lib/coachhelm/v2/insights/to-insight-input.ts` | Legacy v1 → v2 adapter; returns null on insufficient data |
-| `src/lib/coachhelm/v2/orchestrator.ts` | Tier-1 generator dispatch + `generatorSummary` |
+| `src/lib/coachhelm/core/orchestrator.ts` | Tier-1 generator dispatch + `generatorSummary` |
 | `src/lib/coachhelm/v3/engine/analysis-outcome.ts` | Post-round outcome |
-| `src/test/coachhelm/v2/insights/baseline-registry.test.ts` | Static guard catching hard-coded `comparison_source` strings |
+| `src/test/coachhelm/core/insights/comparison-source-guard.test.ts` | Static guard catching hard-coded `comparison_source` strings |
 
 ## Relationship ("moves with") evidence (2026-09-28)
 
@@ -2385,12 +2374,13 @@ surface may call them causal, root causes or mechanisms.
 
 ## Support and the claim ladder (Slice 1, 2026-10-20)
 
-Flag `coachhelm_support_v1` (off). Spec: CoachHelm supercharge
+Always on (the `coachhelm_support_v1` flag was removed on 2026-12-10). Spec:
+CoachHelm supercharge
 `02-accuracy-standard.md` §2-§6 and `04-output-specs-and-examples.md` §1.1,
 §1.2, §1.5. Code: `src/lib/coachhelm/v3/support/` (pure statistics,
 `evaluate.ts`; the server pass, `run-pass.ts`; the run log, `run-log.ts`).
 
-When the flag is on, `analyzePlayer` runs the pass after the Tier-1
+`analyzePlayer` runs the pass after the Tier-1
 generators and the composite synthesis. It reads exactly the v3 rows the run
 wrote: the orchestrator opens a run collector (`support/run-collector.ts`)
 around the generators and composites, and `upsertInsightV3` records each id
@@ -2468,8 +2458,7 @@ cutoffs (held / cleared / contradicted per rung) is not built yet.
 
 ### Slice 1b fixes (post-merge review, 2026-10-20)
 
-Still behind `coachhelm_support_v1` (off). These supersede the rules above
-where they differ.
+These supersede the rules above where they differ.
 
 - Direction. The tested side is the side the row claims (its framing), never
   flipped to the side the data favour. Where the generator picks leak or
@@ -2486,8 +2475,8 @@ where they differ.
   `upsertInsight` refused (p = 1). A gated and an ungated caller get the same
   q for the same data. `support.m_basis` and the run log (`m_recorded`,
   `m_gated`, `m_refused`) record the split.
-- Floors come from `FAMILY_FLOORS` (`engine/read-floor-table.ts`) whatever
-  `coachhelm_reads_v1_copy` says. Two-arm contrasts hold every arm to its
+- Floors come from `FAMILY_FLOORS` (`engine/read-floor-table.ts`), the
+  same table the generators publish under. Two-arm contrasts hold every arm to its
   floor (at least 6; pressure 6 practice + 6 tournament, tee 20 driver + 12
   non-driver) and fail with `below_arm_floor`. `ladder_reasons` puts the
   binding floor first (the one furthest from passing).
@@ -2521,9 +2510,6 @@ supported 109 vs 96; as stored 6 / 0 / 8 / 701 vs 4 / 2 / 10 / 699
 stamped 6 / 2 / 47 / 660 vs 4 / 4 / 44 / 663; reach 5 vs 3 of 49 players.
 
 ### Slice 1c: insight angles in the support pass (2026-10-21)
-
-Still behind `coachhelm_support_v1` (off); the angle rows themselves need
-`coachhelm_insight_angles_v1` (off).
 
 - The six Slice 5a angle families (`ANGLE_FAMILIES` in
   `generators/insight-angles/angle-data.ts`) each have a support family of
@@ -2568,8 +2554,7 @@ verdict number is unchanged (04 Example 11: 18 of 31 shrinks to 0.635 at
 
 ## Counted families (Slice 5b, 2026-10-21)
 
-Behind `coachhelm_insight_angles_v1` (off). With the flag off nothing
-below runs and the legacy generators and composites are unchanged.
+Always on (the `coachhelm_insight_angles_v1` flag was removed on 2026-12-10).
 
 Each family's contract (`ANGLE_FAMILIES`):
 
@@ -2610,7 +2595,8 @@ Each family's contract (`ANGLE_FAMILIES`):
 - **Under-reading** writes nothing unless side-tagged misses are 60%+ of
   breaking-putt misses and 20+. `strokes_impact` is 0 with
   `peer_delta`, which the support pass reads as no estimate.
-- **Composites** (`ctx.counted_families`, flag on): C6 lag-to-3-putt needs
+- **Composites** (`ctx.counted_families`, always set by synthesis): C6
+  lag-to-3-putt needs
   a `three_putts_per_18` row above its benchmark and a `lag_leave` row
   below the team (metric `three_putt_lag_chain`, not estimated); C8 needs
   the 50-125 yd SG row below the team plus weak scrambling (metric

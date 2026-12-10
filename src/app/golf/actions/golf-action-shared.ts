@@ -95,7 +95,7 @@ export const comprehensiveShotSchema = z.object({
   puttDistanceFeet: z.number().min(0).optional(),
   approachMissDirection: z.string().optional(),
   approachMissLieType: z.preprocess(toMissLieVocabulary, z.enum(['fairway', 'rough', 'bunker', 'hazard']).optional()),
-  // CoachHelm Slice 8b recovery tap (coachhelm_data_prompts_v2); written only
+  // CoachHelm Slice 8b recovery tap; written only
   // on a rough/'other' tee shot (lib/golf/data-prompts/recovery.ts).
   lieAfterRecovery: z.boolean().optional(),
 });

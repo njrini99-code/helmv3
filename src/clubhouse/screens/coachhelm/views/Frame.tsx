@@ -52,12 +52,13 @@ export function PlayerHelmFrame({ view, line, off = false, covered = false, afte
         {coach && board ? (
           <Head
             phone={phone}
+            // The phone's pushed screen already says CoachHelm in its back key, so the page opens on its one title: no eyebrow
+            // and no double rule, as a player's own Standing and Deep dive do (G5/G12, "one title per screen").
+            tight={phone}
             aside={!phone ? tabs : undefined}
             title={coach.name}
             who={
-              phone ? (
-                'CoachHelm'
-              ) : (
+              phone ? undefined : (
                 <Link data-ctl="CTL-P013-282" className="ch-hv-role-link" href={board}>
                   CoachHelm
                 </Link>

@@ -1187,11 +1187,6 @@
         "category": "actions"
       },
       {
-        "id": "actions:src/app/golf/actions/command-palette.ts",
-        "pattern": "src/app/golf/actions/command-palette.ts",
-        "category": "actions"
-      },
-      {
         "id": "actions:src/app/golf/actions/communication.ts",
         "pattern": "src/app/golf/actions/communication.ts",
         "category": "actions"
@@ -1309,11 +1304,6 @@
       {
         "id": "actions:src/app/golf/actions/pattern-management.ts",
         "pattern": "src/app/golf/actions/pattern-management.ts",
-        "category": "actions"
-      },
-      {
-        "id": "actions:src/app/golf/actions/player-effectiveness.ts",
-        "pattern": "src/app/golf/actions/player-effectiveness.ts",
         "category": "actions"
       },
       {
@@ -1482,11 +1472,6 @@
         "category": "actions"
       },
       {
-        "id": "actions:src/app/golf/actions/signal-groups.ts",
-        "pattern": "src/app/golf/actions/signal-groups.ts",
-        "category": "actions"
-      },
-      {
         "id": "actions:src/app/golf/actions/stats-dashboard.ts",
         "pattern": "src/app/golf/actions/stats-dashboard.ts",
         "category": "actions"
@@ -1517,11 +1502,6 @@
         "category": "actions"
       },
       {
-        "id": "actions:src/app/golf/actions/stats.ts",
-        "pattern": "src/app/golf/actions/stats.ts",
-        "category": "actions"
-      },
-      {
         "id": "actions:src/app/golf/actions/task-reminders.ts",
         "pattern": "src/app/golf/actions/task-reminders.ts",
         "category": "actions"
@@ -1544,11 +1524,6 @@
       {
         "id": "actions:src/app/golf/actions/team-management.ts",
         "pattern": "src/app/golf/actions/team-management.ts",
-        "category": "actions"
-      },
-      {
-        "id": "actions:src/app/golf/actions/team-sg-baseline.ts",
-        "pattern": "src/app/golf/actions/team-sg-baseline.ts",
         "category": "actions"
       },
       {
@@ -2119,23 +2094,23 @@
         "category": "services"
       },
       {
-        "id": "services:src/lib/coachhelm/v2/**",
-        "pattern": "src/lib/coachhelm/v2/**",
+        "id": "services:src/lib/coachhelm/core/**",
+        "pattern": "src/lib/coachhelm/core/**",
         "category": "services"
       },
       {
-        "id": "services:src/lib/coachhelm/v2/post-round-trigger.ts",
-        "pattern": "src/lib/coachhelm/v2/post-round-trigger.ts",
+        "id": "services:src/lib/coachhelm/core/post-round-trigger.ts",
+        "pattern": "src/lib/coachhelm/core/post-round-trigger.ts",
         "category": "services"
       },
       {
-        "id": "services:src/lib/coachhelm/v2/shot-analysis/**",
-        "pattern": "src/lib/coachhelm/v2/shot-analysis/**",
+        "id": "services:src/lib/coachhelm/core/shot-analysis/**",
+        "pattern": "src/lib/coachhelm/core/shot-analysis/**",
         "category": "services"
       },
       {
-        "id": "services:src/lib/coachhelm/v2/stats/**",
-        "pattern": "src/lib/coachhelm/v2/stats/**",
+        "id": "services:src/lib/coachhelm/core/stats/**",
+        "pattern": "src/lib/coachhelm/core/stats/**",
         "category": "services"
       },
       {
@@ -2181,11 +2156,6 @@
       {
         "id": "services:src/lib/email/**",
         "pattern": "src/lib/email/**",
-        "category": "services"
-      },
-      {
-        "id": "services:src/lib/fairway/haptics.ts",
-        "pattern": "src/lib/fairway/haptics.ts",
         "category": "services"
       },
       {
@@ -2721,18 +2691,18 @@
         "category": "tests"
       },
       {
-        "id": "tests:src/test/coachhelm/v2/**",
-        "pattern": "src/test/coachhelm/v2/**",
+        "id": "tests:src/test/coachhelm/core/**",
+        "pattern": "src/test/coachhelm/core/**",
         "category": "tests"
       },
       {
-        "id": "tests:src/test/coachhelm/v2/post-round-trigger.test.ts",
-        "pattern": "src/test/coachhelm/v2/post-round-trigger.test.ts",
+        "id": "tests:src/test/coachhelm/core/post-round-trigger.test.ts",
+        "pattern": "src/test/coachhelm/core/post-round-trigger.test.ts",
         "category": "tests"
       },
       {
-        "id": "tests:src/test/coachhelm/v2/shot-analysis/**",
-        "pattern": "src/test/coachhelm/v2/shot-analysis/**",
+        "id": "tests:src/test/coachhelm/core/shot-analysis/**",
+        "pattern": "src/test/coachhelm/core/shot-analysis/**",
         "category": "tests"
       },
       {
@@ -7346,22 +7316,7 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/admin-bi-data.ts",
-          "anchor": "src/lib/supabase/server"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/admin-dashboard-data.ts",
-          "anchor": "src/lib/supabase/server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/admin-incidents-data.ts",
-          "anchor": "src/lib/supabase/server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/admin-people-data.ts",
           "anchor": "src/lib/supabase/server"
         },
         {
@@ -8062,11 +8017,6 @@
           "kind": "feature_doc_contract",
           "path": "memory/features/admin-platform.md",
           "anchor": "golf_round_lifecycle"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/admin-incidents-data.ts",
-          "anchor": "src/lib/golf/tracer-round-activity"
         },
         {
           "kind": "import_graph",
@@ -9450,11 +9400,6 @@
           "kind": "import_graph",
           "path": "src/lib/admin/auto-resolve.ts",
           "anchor": "src/lib/reliability/resolution"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/admin/ensemble/verification-ensemble.ts",
-          "anchor": "src/lib/flags/is-enabled"
         },
         {
           "kind": "import_graph",
@@ -10843,16 +10788,6 @@
         {
           "kind": "import_graph",
           "path": "src/app/baseball/actions/dev-plans.ts",
-          "anchor": "src/lib/supabase/server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/baseball/actions/development-metrics.ts",
-          "anchor": "src/lib/supabase/untyped"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/baseball/actions/development-metrics.ts",
           "anchor": "src/lib/supabase/server"
         },
         {
@@ -14087,11 +14022,6 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/tournaments-calendar.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/tournaments-calendar.ts",
           "anchor": "src/lib/admin/observed-action"
         },
         {
@@ -14101,18 +14031,8 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/tournaments-holes.ts",
-          "anchor": "src/lib/flags"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/tournaments-import.ts",
           "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/tournaments-import.ts",
-          "anchor": "src/lib/flags"
         },
         {
           "kind": "import_graph",
@@ -14121,18 +14041,8 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/tournaments-player.ts",
-          "anchor": "src/lib/flags"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/tournaments.ts",
           "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/tournaments.ts",
-          "anchor": "src/lib/flags"
         }
       ]
     },
@@ -14857,18 +14767,6 @@
     },
     {
       "source": "coach_intelligence_triage",
-      "target": "actions:src/app/golf/actions/signal-groups.ts",
-      "kind": "feature_action",
-      "evidence": [
-        {
-          "kind": "registry_glob",
-          "path": "memory/registry.yml",
-          "pattern": "src/app/golf/actions/signal-groups.ts"
-        }
-      ]
-    },
-    {
-      "source": "coach_intelligence_triage",
       "target": "actions:src/app/golf/actions/team-category-insights-helpers.ts",
       "kind": "feature_action",
       "evidence": [
@@ -14933,112 +14831,92 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/signal-groups.ts",
-          "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/team-category-insights.ts",
           "anchor": "src/lib/admin/observed-action"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/features/contextual.ts",
+          "path": "src/lib/coachhelm/core/features/contextual.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/features/sequence.ts",
+          "path": "src/lib/coachhelm/core/features/sequence.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/features/temporal.ts",
+          "path": "src/lib/coachhelm/core/features/temporal.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/gate.ts",
+          "path": "src/lib/coachhelm/core/gate.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/learning/behavior-learner.ts",
+          "path": "src/lib/coachhelm/core/learning/behavior-learner.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/learning/cross-learner.ts",
+          "path": "src/lib/coachhelm/core/learning/cross-learner.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/approach-analytics.ts",
+          "path": "src/lib/coachhelm/core/mining/causal-engine.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/causal-engine.ts",
+          "path": "src/lib/coachhelm/core/mining/correlation-discovery.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/correlation-discovery.ts",
+          "path": "src/lib/coachhelm/core/mining/course-management.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/course-management.ts",
+          "path": "src/lib/coachhelm/core/mining/lie-specific-analysis.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/lie-specific-analysis.ts",
+          "path": "src/lib/coachhelm/core/mining/pattern-miner.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/pattern-miner.ts",
-          "anchor": "src/lib/supabase/admin"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/pattern-miner.ts",
+          "path": "src/lib/coachhelm/core/mining/pattern-miner.ts",
           "anchor": "src/lib/admin/emit-throttle"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/shot-pattern-miner.ts",
+          "path": "src/lib/coachhelm/core/mining/shot-pattern-miner.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/shot-state-intelligence.ts",
+          "path": "src/lib/coachhelm/core/mining/shot-state-intelligence.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/tee-strategy.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/prediction/performance-predictor.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/prediction/performance-predictor.ts",
-          "anchor": "src/lib/supabase/admin"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/prediction/trajectory-forecaster.ts",
+          "path": "src/lib/coachhelm/core/prediction/trajectory-forecaster.ts",
           "anchor": "src/lib/supabase/admin"
         }
       ]
@@ -15127,16 +15005,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/alerts.ts",
-          "anchor": "src/lib/auth/action-rate-limit"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/alerts.ts",
-          "anchor": "src/lib/supabase/bounded-query"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/causal-relationships.ts",
           "anchor": "src/lib/supabase/server"
         },
@@ -15212,26 +15080,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/signal-groups.ts",
-          "anchor": "src/lib/supabase/server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/signal-groups.ts",
-          "anchor": "src/lib/auth/verify-player-access"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/signal-groups.ts",
-          "anchor": "src/lib/supabase/fetch-all-rows"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/signal-groups.ts",
-          "anchor": "src/lib/auth/resilient-get-user"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/team-category-insights.ts",
           "anchor": "src/lib/supabase/server"
         },
@@ -15247,52 +15095,47 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/dashboard-error-classifier.ts",
+          "path": "src/lib/coachhelm/core/dashboard-error-classifier.ts",
           "anchor": "src/lib/supabase/bounded-query"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/features/sequence.ts",
+          "path": "src/lib/coachhelm/core/features/sequence.ts",
           "anchor": "src/lib/supabase/fetch-all-rows"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/correlation-discovery.ts",
+          "path": "src/lib/coachhelm/core/mining/correlation-discovery.ts",
           "anchor": "src/lib/supabase/fetch-all-rows"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/course-management.ts",
+          "path": "src/lib/coachhelm/core/mining/course-management.ts",
           "anchor": "src/lib/supabase/fetch-all-rows"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/lie-specific-analysis.ts",
+          "path": "src/lib/coachhelm/core/mining/lie-specific-analysis.ts",
           "anchor": "src/lib/supabase/fetch-all-rows"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/pattern-miner.ts",
+          "path": "src/lib/coachhelm/core/mining/pattern-miner.ts",
           "anchor": "src/lib/supabase/untyped"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/shot-pattern-miner.ts",
+          "path": "src/lib/coachhelm/core/mining/shot-pattern-miner.ts",
           "anchor": "src/lib/supabase/fetch-all-rows"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/shot-state-intelligence.ts",
+          "path": "src/lib/coachhelm/core/mining/shot-state-intelligence.ts",
           "anchor": "src/lib/supabase/fetch-all-rows"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/tee-strategy.ts",
-          "anchor": "src/lib/supabase/fetch-all-rows"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/tier1-runner.ts",
+          "path": "src/lib/coachhelm/core/tier1-runner.ts",
           "anchor": "src/lib/supabase/bounded-query"
         }
       ]
@@ -15331,21 +15174,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/signal-groups.ts",
-          "anchor": "src/lib/coachhelm/signal-grouping"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/signal-groups.ts",
-          "anchor": "src/lib/coachhelm/roster-scope"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/signal-groups.ts",
-          "anchor": "src/lib/coachhelm/recent-players"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/team-category-insights.ts",
           "anchor": "src/lib/coachhelm/trend"
         },
@@ -15366,27 +15194,22 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/feedback/insight-scorer.threshold.test.ts",
+          "path": "src/lib/coachhelm/core/feedback/insight-scorer.threshold.test.ts",
           "anchor": "src/lib/coachhelm/constants"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/revision-key.ts",
-          "anchor": "src/lib/coachhelm/canary"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/types.ts",
+          "path": "src/lib/coachhelm/core/insights/types.ts",
           "anchor": "src/lib/coachhelm/insight-types"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/nlg/insight-composer.ts",
+          "path": "src/lib/coachhelm/core/nlg/insight-composer.ts",
           "anchor": "src/lib/coachhelm/confidence-label"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/canary"
         }
       ]
@@ -15455,42 +15278,37 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/learning/outcome-validator.ts",
+          "path": "src/lib/coachhelm/core/learning/outcome-validator.ts",
           "anchor": "src/lib/golf/round-countable"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/approach-analytics.ts",
-          "anchor": "src/lib/golf/approach-plausibility"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/pattern-miner.ts",
+          "path": "src/lib/coachhelm/core/mining/pattern-miner.ts",
           "anchor": "src/lib/golf/round-countable"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/golf/player-signal-settings"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/golf/round-countable"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/prediction/performance-predictor.ts",
+          "path": "src/lib/coachhelm/core/prediction/performance-predictor.ts",
           "anchor": "src/lib/golf/round-countable"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/prediction/performance-predictor.ts",
+          "path": "src/lib/coachhelm/core/prediction/performance-predictor.ts",
           "anchor": "src/lib/golf/round-total"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/prediction/trajectory-forecaster.ts",
+          "path": "src/lib/coachhelm/core/prediction/trajectory-forecaster.ts",
           "anchor": "src/lib/golf/local-day"
         }
       ]
@@ -15571,16 +15389,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/signal-groups.ts",
-          "anchor": "src/lib/coachhelm/v3/insight-visibility"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/signal-groups.ts",
-          "anchor": "src/lib/coachhelm/v3/insights/team-synthesis"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/team-category-insights.ts",
           "anchor": "src/lib/coachhelm/v3/brief/assemble"
         },
@@ -15591,137 +15399,117 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/analytics/effectiveness-writer.ts",
+          "path": "src/lib/coachhelm/core/analytics/effectiveness-writer.ts",
           "anchor": "src/lib/coachhelm/v3/insight-visibility"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/analytics/effectiveness-writer.ts",
+          "path": "src/lib/coachhelm/core/analytics/effectiveness-writer.ts",
           "anchor": "src/lib/coachhelm/v3/causality/attribute"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/analytics/effectiveness-writer.ts",
+          "path": "src/lib/coachhelm/core/analytics/effectiveness-writer.ts",
           "anchor": "src/lib/coachhelm/v3/causality/metric-sources"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/analytics/effectiveness-writer.ts",
+          "path": "src/lib/coachhelm/core/analytics/effectiveness-writer.ts",
           "anchor": "src/lib/coachhelm/v3/metrics/registry"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/__tests__/upsert-fail-closed.test.ts",
+          "path": "src/lib/coachhelm/core/insights/__tests__/upsert-fail-closed.test.ts",
           "anchor": "src/lib/coachhelm/v3/engine/analysis-outcome"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/standing-injection.ts",
-          "anchor": "src/lib/coachhelm/v3/standing/loader"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/standing-injection.ts",
-          "anchor": "src/lib/coachhelm/v3/metrics/registry"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/standing-injection.ts",
-          "anchor": "src/lib/coachhelm/v3/standing/types"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/upsert.ts",
+          "path": "src/lib/coachhelm/core/insights/upsert.ts",
           "anchor": "src/lib/coachhelm/v3/lifecycle/archive-rules"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/insights/upsert.ts",
-          "anchor": "src/lib/coachhelm/v3/lifecycle/flag"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/causal-engine.ts",
+          "path": "src/lib/coachhelm/core/mining/causal-engine.ts",
           "anchor": "src/lib/coachhelm/v3/causality/correlation-gate"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/mining/pattern-miner.ts",
+          "path": "src/lib/coachhelm/core/mining/pattern-miner.ts",
           "anchor": "src/lib/coachhelm/v3/stats/intervals"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/putt-distance"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/putt-bias"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/putt-slope-bias"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/scrambling"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/par-type"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/course-mgmt"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/pressure-gap"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/warmup-hole"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/approach-miss"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/tee-strategy"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/generators/insight-angles"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/composite"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/support/run-pass"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/orchestrator.ts",
+          "path": "src/lib/coachhelm/core/orchestrator.ts",
           "anchor": "src/lib/coachhelm/v3/support/run-collector"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/trigger-insights-bridge.ts",
+          "path": "src/lib/coachhelm/core/trigger-insights-bridge.ts",
           "anchor": "src/lib/coachhelm/v3/engine/analysis-outcome"
         }
       ]
@@ -15769,13 +15557,13 @@
     },
     {
       "source": "coach_intelligence_triage",
-      "target": "services:src/lib/coachhelm/v2/**",
+      "target": "services:src/lib/coachhelm/core/**",
       "kind": "feature_service",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/lib/coachhelm/v2/**"
+          "pattern": "src/lib/coachhelm/core/**"
         }
       ]
     },
@@ -15805,13 +15593,13 @@
     },
     {
       "source": "coach_intelligence_triage",
-      "target": "tests:src/test/coachhelm/v2/**",
+      "target": "tests:src/test/coachhelm/core/**",
       "kind": "feature_test",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/test/coachhelm/v2/**"
+          "pattern": "src/test/coachhelm/core/**"
         }
       ]
     },
@@ -15913,18 +15701,6 @@
     },
     {
       "source": "coachhelm_ai",
-      "target": "actions:src/app/golf/actions/player-effectiveness.ts",
-      "kind": "feature_action",
-      "evidence": [
-        {
-          "kind": "registry_glob",
-          "path": "memory/registry.yml",
-          "pattern": "src/app/golf/actions/player-effectiveness.ts"
-        }
-      ]
-    },
-    {
-      "source": "coachhelm_ai",
       "target": "actions:src/app/golf/actions/player-feedback.ts",
       "kind": "feature_action",
       "evidence": [
@@ -16013,11 +15789,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/coachhelm-corrections.ts",
-          "anchor": "src/lib/flags"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-course-plan.ts",
           "anchor": "src/lib/admin/observed-action"
         },
@@ -16040,16 +15811,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-practice-plans.ts",
           "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/coachhelm-reads.ts",
-          "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insight-attribution.ts",
-          "anchor": "src/lib/flags"
         },
         {
           "kind": "import_graph",
@@ -16098,11 +15859,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/player-effectiveness.ts",
-          "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/player-feedback.ts",
           "anchor": "src/lib/admin/observed-action"
         },
@@ -16128,48 +15884,13 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/llm.ts",
-          "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/practice-rx.ts",
-          "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/team-practice-rx.ts",
-          "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/lib/coachhelm/canary.ts",
-          "anchor": "src/lib/flags"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/course-plan/flag.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/delivery/player-feed.ts",
           "anchor": "src/lib/flags"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/engine-owner.ts",
           "anchor": "src/lib/supabase/admin"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/focus-areas/load-evidence-revision-status.ts",
-          "anchor": "src/lib/flags"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/focus-areas/practice-log-loader.ts",
-          "anchor": "src/lib/flags"
         },
         {
           "kind": "import_graph",
@@ -16351,21 +16072,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/coachhelm-reads.ts",
-          "anchor": "src/lib/auth/session"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/coachhelm-reads.ts",
-          "anchor": "src/lib/auth/golf-dashboard-role"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/coachhelm-reads.ts",
-          "anchor": "src/lib/supabase/server"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/insight-attribution.ts",
           "anchor": "src/lib/supabase/server"
         },
@@ -16436,11 +16142,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-feed.ts",
-          "anchor": "src/lib/auth/action-rate-limit"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/insights-player-analysis.ts",
           "anchor": "src/lib/supabase/server"
         },
@@ -16463,16 +16164,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-shared.ts",
           "anchor": "src/lib/auth/verify-player-access"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/player-effectiveness.ts",
-          "anchor": "src/lib/supabase/server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/player-effectiveness.ts",
-          "anchor": "src/lib/auth/session"
         },
         {
           "kind": "import_graph",
@@ -16523,31 +16214,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/v3/intent.ts",
           "anchor": "src/lib/auth/verify-player-access"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/llm.ts",
-          "anchor": "src/lib/supabase/server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/llm.ts",
-          "anchor": "src/lib/auth/action-rate-limit"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/llm.ts",
-          "anchor": "src/lib/auth/verify-player-access"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/practice-rx.ts",
-          "anchor": "src/lib/supabase/server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/team-practice-rx.ts",
-          "anchor": "src/lib/supabase/server"
         },
         {
           "kind": "import_graph",
@@ -16637,11 +16303,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-ask.ts",
           "anchor": "src/lib/calendar/timezone"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/coachhelm-reads.ts",
-          "anchor": "src/lib/calendar/timezone"
         }
       ]
     },
@@ -16665,112 +16326,82 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-data.ts",
-          "anchor": "src/lib/coachhelm/v2/trends"
+          "anchor": "src/lib/coachhelm/core/trends"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-data.ts",
-          "anchor": "src/lib/coachhelm/v2/simulation"
+          "anchor": "src/lib/coachhelm/core/simulation"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insight-delivery-ranking.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insight-delivery-reads.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insight-delivery.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2"
+          "anchor": "src/lib/coachhelm/core"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2/types"
+          "anchor": "src/lib/coachhelm/core/types"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/gate-context"
+          "anchor": "src/lib/coachhelm/core/insights/gate-context"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/dashboard-error-classifier"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/to-insight-input"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2/dashboard-error-classifier"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2/trigger-insights-bridge"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-feed.ts",
-          "anchor": "src/lib/coachhelm/v2"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-feed.ts",
-          "anchor": "src/lib/coachhelm/v2/types"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-feed.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-feed.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/to-insight-input"
+          "anchor": "src/lib/coachhelm/core/trigger-insights-bridge"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-player-analysis.ts",
-          "anchor": "src/lib/coachhelm/v2"
+          "anchor": "src/lib/coachhelm/core"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-player-analysis.ts",
-          "anchor": "src/lib/coachhelm/v2/types"
+          "anchor": "src/lib/coachhelm/core/types"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-player-analysis.ts",
-          "anchor": "src/lib/coachhelm/v2/prediction/trajectory-forecaster"
+          "anchor": "src/lib/coachhelm/core/prediction/trajectory-forecaster"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-shared.ts",
-          "anchor": "src/lib/coachhelm/v2/types"
+          "anchor": "src/lib/coachhelm/core/types"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/player-feedback.ts",
-          "anchor": "src/lib/coachhelm/v2/learning/behavior-learner"
+          "anchor": "src/lib/coachhelm/core/learning/behavior-learner"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/player-feedback.ts",
-          "anchor": "src/lib/coachhelm/v2/types"
+          "anchor": "src/lib/coachhelm/core/types"
         },
         {
           "kind": "import_graph",
@@ -16780,12 +16411,12 @@
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/__tests__/patternToInsightVocabulary.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/format-value.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
@@ -16795,22 +16426,22 @@
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/patternToInsightVocabulary.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/reads/__tests__/team-pool-line.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/reads/cause-state.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/reads/team-pool-line.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         }
       ]
     },
@@ -17010,22 +16641,12 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/coachhelm-reads.ts",
-          "anchor": "src/lib/golf/dashboard-request-cache"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/insight-delivery.ts",
           "anchor": "src/lib/golf/round-countable"
         },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/golf/resolve-team-server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-feed.ts",
           "anchor": "src/lib/golf/resolve-team-server"
         },
         {
@@ -17047,11 +16668,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-shared.ts",
           "anchor": "src/lib/golf/stats-action-context"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/player-effectiveness.ts",
-          "anchor": "src/lib/golf/resolve-team-server"
         },
         {
           "kind": "import_graph",
@@ -17081,11 +16697,6 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/v3/goals.ts",
-          "anchor": "src/lib/golf/resolve-team"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/team-practice-rx.ts",
           "anchor": "src/lib/golf/resolve-team"
         },
         {
@@ -17165,11 +16776,6 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-corrections.ts",
-          "anchor": "src/lib/coachhelm/v3/corrections/flag"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/coachhelm-corrections.ts",
           "anchor": "src/lib/coachhelm/v3/corrections/input"
         },
         {
@@ -17196,16 +16802,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-practice-plans.ts",
           "anchor": "src/lib/coachhelm/v3/chat/context"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/coachhelm-reads.ts",
-          "anchor": "src/lib/coachhelm/v3/analyst/reads/actions"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/coachhelm-reads.ts",
-          "anchor": "src/lib/coachhelm/v3/analyst/reads/memory"
         },
         {
           "kind": "import_graph",
@@ -17265,11 +16861,6 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insight-delivery.ts",
-          "anchor": "src/lib/coachhelm/v3/support/flag"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insight-delivery.ts",
           "anchor": "src/lib/coachhelm/v3/goals/types"
         },
         {
@@ -17314,11 +16905,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v3/analyst/reads/engine-gates"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/insights-feed.ts",
           "anchor": "src/lib/coachhelm/v3/insight-visibility"
         },
@@ -17326,11 +16912,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-feed.ts",
           "anchor": "src/lib/coachhelm/v3/effectiveness/event-ledger"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/player-effectiveness.ts",
-          "anchor": "src/lib/coachhelm/v3/insight-visibility"
         },
         {
           "kind": "import_graph",
@@ -17381,31 +16962,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/v3/intent.ts",
           "anchor": "src/lib/coachhelm/v3/intent/types"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/llm.ts",
-          "anchor": "src/lib/coachhelm/v3/llm/hero-narrative"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/llm.ts",
-          "anchor": "src/lib/coachhelm/v3/intent/loader"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/practice-rx.ts",
-          "anchor": "src/lib/coachhelm/v3/practice-rx/composer"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/team-practice-rx.ts",
-          "anchor": "src/lib/coachhelm/v3/practice-rx/composer"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/v3/team-practice-rx.ts",
-          "anchor": "src/lib/coachhelm/v3/practice-rx/area-metric-map"
         },
         {
           "kind": "import_graph",
@@ -17590,7 +17146,7 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-data.ts",
-          "anchor": "src/lib/coachhelm/v2/shot-analysis"
+          "anchor": "src/lib/coachhelm/core/shot-analysis"
         }
       ]
     },
@@ -17602,7 +17158,7 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-data.ts",
-          "anchor": "src/lib/coachhelm/v2/stats"
+          "anchor": "src/lib/coachhelm/core/stats"
         }
       ]
     },
@@ -18969,11 +18525,6 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/round-recap.ts",
-          "anchor": "src/lib/flags"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/round-recap.ts",
           "anchor": "src/lib/admin/observed-action"
         },
         {
@@ -18984,17 +18535,7 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/round-review-narrative.ts",
-          "anchor": "src/lib/flags"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/round-review-narrative.ts",
           "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/round-review-sequence-attribution.ts",
-          "anchor": "src/lib/flags"
         },
         {
           "kind": "import_graph",
@@ -19050,11 +18591,6 @@
           "kind": "import_graph",
           "path": "src/lib/golf/coach-entry-path.ts",
           "anchor": "src/lib/supabase/admin"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/golf/demo/flag.ts",
-          "anchor": "src/lib/flags/is-enabled"
         },
         {
           "kind": "import_graph",
@@ -19309,7 +18845,7 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/golf/data-prompts/flag.ts",
+          "path": "src/lib/golf/data-prompts/canary.ts",
           "anchor": "src/lib/supabase/server"
         },
         {
@@ -19389,12 +18925,12 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/round-review-system.ts",
-          "anchor": "src/lib/coachhelm/v2"
+          "anchor": "src/lib/coachhelm/core"
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/post-round-trigger.ts",
-          "anchor": "src/lib/coachhelm/v2/trigger-insights-bridge"
+          "path": "src/lib/coachhelm/core/post-round-trigger.ts",
+          "anchor": "src/lib/coachhelm/core/trigger-insights-bridge"
         }
       ]
     },
@@ -19415,7 +18951,7 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/golf/data-prompts/flag.ts",
+          "path": "src/lib/golf/data-prompts/canary.ts",
           "anchor": "src/lib/coachhelm/canary"
         },
         {
@@ -19837,13 +19373,8 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/post-round-trigger.ts",
+          "path": "src/lib/coachhelm/core/post-round-trigger.ts",
           "anchor": "src/lib/coachhelm/v3/engine/analysis-outcome"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/post-round-trigger.ts",
-          "anchor": "src/lib/coachhelm/v3/analyst/reads/run"
         },
         {
           "kind": "import_graph",
@@ -19968,7 +19499,7 @@
       "evidence": [
         {
           "kind": "rpc_call",
-          "path": "src/lib/coachhelm/v2/post-round-trigger.ts",
+          "path": "src/lib/coachhelm/core/post-round-trigger.ts",
           "anchor": "record_round_coachhelm_terminal_state"
         }
       ]
@@ -20088,13 +19619,13 @@
     },
     {
       "source": "golf_round_lifecycle",
-      "target": "services:src/lib/coachhelm/v2/post-round-trigger.ts",
+      "target": "services:src/lib/coachhelm/core/post-round-trigger.ts",
       "kind": "feature_service",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/lib/coachhelm/v2/post-round-trigger.ts"
+          "pattern": "src/lib/coachhelm/core/post-round-trigger.ts"
         }
       ]
     },
@@ -20207,13 +19738,13 @@
     },
     {
       "source": "golf_round_lifecycle",
-      "target": "tests:src/test/coachhelm/v2/post-round-trigger.test.ts",
+      "target": "tests:src/test/coachhelm/core/post-round-trigger.test.ts",
       "kind": "feature_test",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/test/coachhelm/v2/post-round-trigger.test.ts"
+          "pattern": "src/test/coachhelm/core/post-round-trigger.test.ts"
         }
       ]
     },
@@ -20274,18 +19805,6 @@
           "kind": "registry_glob",
           "path": "memory/registry.yml",
           "pattern": "src/lib/cron/warm-pages.ts"
-        }
-      ]
-    },
-    {
-      "source": "ios_native_shell",
-      "target": "services:src/lib/fairway/haptics.ts",
-      "kind": "feature_service",
-      "evidence": [
-        {
-          "kind": "registry_glob",
-          "path": "memory/registry.yml",
-          "pattern": "src/lib/fairway/haptics.ts"
         }
       ]
     },
@@ -21165,7 +20684,7 @@
         {
           "kind": "import_graph",
           "path": "src/lib/lifting/haptics.ts",
-          "anchor": "src/lib/fairway/haptics"
+          "anchor": "src/lib/native-haptics"
         },
         {
           "kind": "import_graph",
@@ -22074,11 +21593,6 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/development.ts",
-          "anchor": "src/lib/flags"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/development.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
@@ -22095,11 +21609,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/drills.ts",
           "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/focus-area-practice-log.ts",
-          "anchor": "src/lib/flags"
         },
         {
           "kind": "import_graph",
@@ -22118,31 +21627,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/analyst/reads/engine-gates.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/analyst/reads/flag.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/analyst/reads/written.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/chat/context/find-in-app.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/chat/context/screen-context.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/engine/tasks.ts",
           "anchor": "src/lib/supabase/admin"
         },
@@ -22158,28 +21642,8 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/chat/readers-direct.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/chat/registry.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/chat/tasks.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/turn-error.ts",
           "anchor": "src/lib/admin/provider-fault"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/chat/visuals/miss-compass-flag.ts",
-          "anchor": "src/lib/flags/is-enabled"
         },
         {
           "kind": "import_graph",
@@ -22198,11 +21662,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/composite/synthesis.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/counterfactual/baseline-loader.ts",
           "anchor": "src/lib/supabase/admin"
         },
@@ -22215,11 +21674,6 @@
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/effectiveness/event-ledger.ts",
           "anchor": "src/lib/supabase/admin"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/effectiveness/event-ledger.ts",
-          "anchor": "src/lib/flags"
         },
         {
           "kind": "import_graph",
@@ -22243,22 +21697,7 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/generators/approach-miss.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/generators/course-mgmt.ts",
-          "anchor": "src/lib/supabase/admin"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/generators/insight-angles/__tests__/design-layer.test.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/generators/insight-angles/__tests__/design-layer.test.ts",
           "anchor": "src/lib/supabase/admin"
         },
         {
@@ -22328,18 +21767,8 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/monday-brief/flag.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/notifications/dispatch.ts",
           "anchor": "src/lib/supabase/admin"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/ranking/score.ts",
-          "anchor": "src/lib/flags/is-enabled"
         },
         {
           "kind": "import_graph",
@@ -22360,26 +21789,6 @@
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/support/run-pass.ts",
           "anchor": "src/lib/supabase/admin"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/team-pattern/flag.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/track-record/flag.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/verdicts/stamp-prescription.ts",
-          "anchor": "src/lib/flags"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/verdicts/verdict-job.ts",
-          "anchor": "src/lib/flags"
         }
       ]
     },
@@ -22464,11 +21873,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/round-reviews.ts",
           "anchor": "src/lib/auth/verify-player-access"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/analyst/reads/store.ts",
-          "anchor": "src/lib/supabase/chunk-ids"
         },
         {
           "kind": "import_graph",
@@ -23004,17 +22408,17 @@
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/__tests__/generator-base-root-cause.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/brief/assemble.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/brief/assemble.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
@@ -23024,177 +22428,177 @@
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/player-turn.ts",
-          "anchor": "src/lib/coachhelm/v2/gate"
+          "anchor": "src/lib/coachhelm/core/gate"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/composite/composite-evidence-floor.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/insights/upsert"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/composite/rules/closing-hole-fatigue.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/insights/upsert"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/composite/rules/front-9-starter.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/insights/upsert"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/composite/synthesis.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/insights/upsert"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/composite/synthesis.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/composite/types.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/__tests__/generator-base-freshness.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/__tests__/read-window.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/coach-voice.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/generator-base.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/read-floor-table.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/read-floors.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/read-window.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/root-cause-context.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/root-cause.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/source-rounds.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/types.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/generators/approach-miss.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/generators/insight-angles/angle-data.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/insights/upsert-v3.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/insights/upsert"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/insights/upsert-v3.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/llm/claim-validator.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/llm/claim-validator.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
+          "anchor": "src/lib/coachhelm/core/insights/upsert"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/support/__tests__/run-collector.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/gate-context"
+          "anchor": "src/lib/coachhelm/core/insights/gate-context"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/team-pool/__tests__/attach.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/team-pool/__tests__/pool.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/team-pool/attach.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/team-pool/pool.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/themes/assemble.test.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/themes/assemble.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/themes/shot-drivers.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/themes/taxonomy.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/themes/trend.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         },
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/themes/types.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/types"
+          "anchor": "src/lib/coachhelm/core/insights/types"
         }
       ]
     },
@@ -23222,16 +22626,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/development.ts",
           "anchor": "src/lib/coachhelm/focus-areas/direction"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/development.ts",
-          "anchor": "src/lib/coachhelm/canary"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/analyst/reads/visibility.ts",
-          "anchor": "src/lib/coachhelm/tone-derivation"
         },
         {
           "kind": "import_graph",
@@ -23290,11 +22684,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/chat/read-tools.ts",
-          "anchor": "src/lib/coachhelm/canary"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/stored-text.ts",
           "anchor": "src/lib/coachhelm/reads/placeholder-cause"
         },
@@ -23320,33 +22709,8 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/corrections/flag.ts",
-          "anchor": "src/lib/coachhelm/canary"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/engine/generator-base.ts",
           "anchor": "src/lib/coachhelm/shared/confidence-reason"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/engine/generator-base.ts",
-          "anchor": "src/lib/coachhelm/canary"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/engine/read-floors.ts",
-          "anchor": "src/lib/coachhelm/canary"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/generators/insight-angles/angle-generator.ts",
-          "anchor": "src/lib/coachhelm/canary"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/generators/insight-angles/index.ts",
-          "anchor": "src/lib/coachhelm/canary"
         },
         {
           "kind": "import_graph",
@@ -23365,16 +22729,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/lifecycle/flag.ts",
-          "anchor": "src/lib/coachhelm/canary"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/lifecycle/job.ts",
-          "anchor": "src/lib/coachhelm/canary"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/ranking/score.ts",
           "anchor": "src/lib/coachhelm/insight-types"
         },
@@ -23382,16 +22736,6 @@
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/support/candidate.ts",
           "anchor": "src/lib/coachhelm/reads/placeholder-cause"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/support/flag.ts",
-          "anchor": "src/lib/coachhelm/canary"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/team-pool/flag.ts",
-          "anchor": "src/lib/coachhelm/canary"
         },
         {
           "kind": "import_graph",
@@ -23405,23 +22749,8 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/verdicts/flag.ts",
-          "anchor": "src/lib/coachhelm/canary"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/verdicts/stamp-prescription.ts",
-          "anchor": "src/lib/coachhelm/canary"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/verdicts/verdict-job.ts",
           "anchor": "src/lib/coachhelm/focus-areas/target-metric"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/verdicts/verdict-job.ts",
-          "anchor": "src/lib/coachhelm/canary"
         }
       ]
     },
@@ -23684,11 +23013,6 @@
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/readers-direct.ts",
           "anchor": "src/lib/golf/message-polls"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v3/chat/season-reads.ts",
-          "anchor": "src/lib/golf/timezone"
         },
         {
           "kind": "import_graph",
@@ -23994,13 +23318,13 @@
     },
     {
       "source": "player_coachhelm_development",
-      "target": "services:src/lib/coachhelm/v2/**",
+      "target": "services:src/lib/coachhelm/core/**",
       "kind": "feature_service",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/lib/coachhelm/v2/**"
+          "pattern": "src/lib/coachhelm/core/**"
         }
       ]
     },
@@ -24160,13 +23484,13 @@
     },
     {
       "source": "player_coachhelm_development",
-      "target": "tests:src/test/coachhelm/v2/post-round-trigger.test.ts",
+      "target": "tests:src/test/coachhelm/core/post-round-trigger.test.ts",
       "kind": "feature_test",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/test/coachhelm/v2/post-round-trigger.test.ts"
+          "pattern": "src/test/coachhelm/core/post-round-trigger.test.ts"
         }
       ]
     },
@@ -26377,11 +25701,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/whats-new.ts",
           "anchor": "src/lib/coachhelm/v3/insight-visibility"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/whats-new.ts",
-          "anchor": "src/lib/coachhelm/v3/analyst/reads/visibility"
         }
       ]
     },
@@ -26648,18 +25967,8 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/shot-analysis/__tests__/stats-cache-baseline.test.ts",
-          "anchor": "src/lib/golf/strokes-gained"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/shot-analysis/scoring-opportunities.ts",
+          "path": "src/lib/coachhelm/core/shot-analysis/scoring-opportunities.ts",
           "anchor": "src/lib/golf/stat-formulas"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/lib/coachhelm/v2/shot-analysis/stats-cache-baseline.ts",
-          "anchor": "src/lib/golf/strokes-gained"
         },
         {
           "kind": "import_graph",
@@ -26857,13 +26166,13 @@
     },
     {
       "source": "shot_tracking",
-      "target": "services:src/lib/coachhelm/v2/shot-analysis/**",
+      "target": "services:src/lib/coachhelm/core/shot-analysis/**",
       "kind": "feature_service",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/lib/coachhelm/v2/shot-analysis/**"
+          "pattern": "src/lib/coachhelm/core/shot-analysis/**"
         }
       ]
     },
@@ -26953,13 +26262,13 @@
     },
     {
       "source": "shot_tracking",
-      "target": "tests:src/test/coachhelm/v2/shot-analysis/**",
+      "target": "tests:src/test/coachhelm/core/shot-analysis/**",
       "kind": "feature_test",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/test/coachhelm/v2/shot-analysis/**"
+          "pattern": "src/test/coachhelm/core/shot-analysis/**"
         }
       ]
     },
@@ -27049,30 +26358,6 @@
     },
     {
       "source": "stats_analytics",
-      "target": "actions:src/app/golf/actions/stats.ts",
-      "kind": "feature_action",
-      "evidence": [
-        {
-          "kind": "registry_glob",
-          "path": "memory/registry.yml",
-          "pattern": "src/app/golf/actions/stats.ts"
-        }
-      ]
-    },
-    {
-      "source": "stats_analytics",
-      "target": "actions:src/app/golf/actions/team-sg-baseline.ts",
-      "kind": "feature_action",
-      "evidence": [
-        {
-          "kind": "registry_glob",
-          "path": "memory/registry.yml",
-          "pattern": "src/app/golf/actions/team-sg-baseline.ts"
-        }
-      ]
-    },
-    {
-      "source": "stats_analytics",
       "target": "admin_platform",
       "kind": "feature_relation",
       "evidence": [
@@ -27104,21 +26389,6 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/stats-leak-maps.ts",
-          "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/stats.ts",
-          "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/team-sg-baseline.ts",
-          "anchor": "src/lib/supabase/admin"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/team-sg-baseline.ts",
           "anchor": "src/lib/admin/observed-action"
         },
         {
@@ -27187,16 +26457,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/stats-leak-maps.ts",
           "anchor": "src/lib/auth/session"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/stats.ts",
-          "anchor": "src/lib/supabase/server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/team-sg-baseline.ts",
-          "anchor": "src/lib/supabase/server"
         },
         {
           "kind": "import_graph",
@@ -27383,21 +26643,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/stats-leak-maps.ts",
           "anchor": "src/lib/golf/resolve-player-tour"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/stats.ts",
-          "anchor": "src/lib/golf/resolve-team-server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/team-sg-baseline.ts",
-          "anchor": "src/lib/golf/resolve-team-server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/team-sg-baseline.ts",
-          "anchor": "src/lib/golf/sg-benchmarks"
         }
       ]
     },
@@ -27489,18 +26734,6 @@
     },
     {
       "source": "stats_analytics",
-      "target": "recompute_team_sg",
-      "kind": "feature_rpc",
-      "evidence": [
-        {
-          "kind": "rpc_call",
-          "path": "src/app/golf/actions/team-sg-baseline.ts",
-          "anchor": "recompute_team_sg"
-        }
-      ]
-    },
-    {
-      "source": "stats_analytics",
       "target": "refresh_player_stats_cache",
       "kind": "feature_rpc",
       "evidence": [
@@ -27561,13 +26794,13 @@
     },
     {
       "source": "stats_analytics",
-      "target": "services:src/lib/coachhelm/v2/stats/**",
+      "target": "services:src/lib/coachhelm/core/stats/**",
       "kind": "feature_service",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/lib/coachhelm/v2/stats/**"
+          "pattern": "src/lib/coachhelm/core/stats/**"
         }
       ]
     },
@@ -27633,25 +26866,25 @@
     },
     {
       "source": "stats_analytics",
-      "target": "tests:src/test/coachhelm/v2/**",
+      "target": "tests:src/test/coachhelm/core/**",
       "kind": "feature_test",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/test/coachhelm/v2/**"
+          "pattern": "src/test/coachhelm/core/**"
         }
       ]
     },
     {
       "source": "stats_analytics",
-      "target": "tests:src/test/coachhelm/v2/shot-analysis/**",
+      "target": "tests:src/test/coachhelm/core/shot-analysis/**",
       "kind": "feature_test",
       "evidence": [
         {
           "kind": "registry_glob",
           "path": "memory/registry.yml",
-          "pattern": "src/test/coachhelm/v2/shot-analysis/**"
+          "pattern": "src/test/coachhelm/core/shot-analysis/**"
         }
       ]
     },
@@ -28092,11 +27325,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/actions/messages.ts",
-          "anchor": "src/lib/flags/is-enabled"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/announcements.ts",
           "anchor": "src/lib/supabase/admin"
         },
@@ -28500,11 +27728,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/unified-notifications.ts",
           "anchor": "src/lib/coachhelm/v3/insight-visibility"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/unified-notifications.ts",
-          "anchor": "src/lib/coachhelm/v3/analyst/reads/visibility"
         }
       ]
     },
@@ -28858,18 +28081,6 @@
     },
     {
       "source": "team_operations",
-      "target": "actions:src/app/golf/actions/command-palette.ts",
-      "kind": "feature_action",
-      "evidence": [
-        {
-          "kind": "registry_glob",
-          "path": "memory/registry.yml",
-          "pattern": "src/app/golf/actions/command-palette.ts"
-        }
-      ]
-    },
-    {
-      "source": "team_operations",
       "target": "actions:src/app/golf/actions/dashboard-data.ts",
       "kind": "feature_action",
       "evidence": [
@@ -29007,11 +28218,6 @@
       "evidence": [
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/command-palette.ts",
-          "anchor": "src/lib/admin/observed-action"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/documents.ts",
           "anchor": "src/lib/admin/observed-action"
         },
@@ -29062,11 +28268,6 @@
       "target": "auth_onboarding_join",
       "kind": "feature_relation",
       "evidence": [
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/command-palette.ts",
-          "anchor": "src/lib/supabase/server"
-        },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/documents.ts",
@@ -29362,11 +28563,6 @@
       "evidence": [
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/command-palette.ts",
-          "anchor": "src/lib/golf/resolve-team-server"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/documents.ts",
           "anchor": "src/lib/golf/resolve-team"
         },
@@ -29397,11 +28593,6 @@
       "target": "player_coachhelm_development",
       "kind": "feature_relation",
       "evidence": [
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/command-palette.ts",
-          "anchor": "src/lib/coachhelm/v3/insight-visibility"
-        },
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/practice-create.ts",

@@ -33,7 +33,7 @@ vi.mock('next/cache', () => ({
 // A real class, not vi.fn().mockImplementation(() => ({…})) — the action
 // constructs the learner with `new`, and an arrow implementation is not a
 // constructor.
-vi.mock('@/lib/coachhelm/v2/learning/behavior-learner', () => {
+vi.mock('@/lib/coachhelm/core/learning/behavior-learner', () => {
   return {
     BehaviorLearner: class BehaviorLearnerMock {
       learnFromInteraction = learnFromInteractionSpy;

@@ -6,9 +6,6 @@ import { policyBlock, rulesBlock } from '../instructions';
 import { toolsFor } from '../registry';
 
 vi.mock('server-only', () => ({}));
-// Production has golf_tournaments_v1 off (config/feature-flags.yml); the flag adds get_tournaments, set_lineup and lock_lineup.
-const flags = vi.hoisted(() => ({ tournaments: false }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (name: string) => name === 'golf_tournaments_v1' && flags.tournaments }));
 
 const coach: CoachChatContext = { coach_id: 'c1', user_id: 'u1', team_id: 't1', team_name: 'Rini University', timezone: 'America/New_York', roster: [] };
 const player: PlayerChatContext = { ...coach, player_id: 'p1' };
@@ -45,29 +42,23 @@ describe('the cached prefix: tool definitions and policy', () => {
     ['practice_helper', coach],
     ['quick_chat', coach],
     ['player', player],
-  ] as const)('%s stays under 26,000 tokens, and its own tools and rules under 12,300', (surface, who) => {
+  ] as const)('%s stays under 26,000 tokens, and its own tools and rules under 12,720', (surface, who) => {
     const size = sizeOf(surface, who);
     console.info(`prefix ${surface}: ${size.tools} tools, ${size.toolTokens} tokens of definitions + ${size.policyTokens} of policy (${size.rulesTokens} of rules, the rest golf and the data map) = ${size.total}; own tools and rules ${size.own}; largest ${size.largest.map(([n, t]) => `${n} ${t}`).join(', ')}`);
     // 12,300, the lead's allowance of 11 Nov 2026 (was 12,000, then 12,150), for the rules on how an answer is shaped, dates, bracketed
     // ids and "not tracked", and, after the first full eval run (44 of 99 answers broke a writing rule), the four-sentence limit, no
-    // label or bold lead-in, no words before a read, and names as stored. Ask measures 12,285.
-    expect(size.own).toBeLessThan(12_300);
+    // label or bold lead-in, no words before a read, and names as stored. Ask measured 12,285 before Tournaments' three tools
+    // (get_tournaments, set_lineup and lock_lineup, about 420 tokens) were always on: the same brake, moved by what they weigh.
+    expect(size.own).toBeLessThan(12_720);
     // 26,000 by the lead's decision of 10 Nov 2026 (was 21,000): the knowledge blocks carry what strokes gained means and the writing rules.
     expect(size.total).toBeLessThan(26_000);
   });
 
-  it('holds with the tournaments flag on too (three more tools), and stays clear of 24,000, where the next step is deferring rarely used tasks behind tool search', () => {
-    flags.tournaments = true;
-    try {
-      for (const surface of ['ask', 'quick_chat'] as const) {
-        const size = sizeOf(surface, coach);
-        console.info(`prefix ${surface}, tournaments on: ${size.tools} tools = ${size.total}; own tools and rules ${size.own}`);
-        // The flag adds get_tournaments, set_lineup and lock_lineup (about 420 tokens): the same brake, moved by what they weigh.
-        expect(size.own).toBeLessThan(12_720);
-        expect(size.total).toBeLessThan(24_000);
-      }
-    } finally {
-      flags.tournaments = false;
+  it('a coach\'s Ask and quick chat stay clear of 24,000, where the next step is deferring rarely used tasks behind tool search', () => {
+    for (const surface of ['ask', 'quick_chat'] as const) {
+      const size = sizeOf(surface, coach);
+      expect(size.own).toBeLessThan(12_720);
+      expect(size.total).toBeLessThan(24_000);
     }
   });
 

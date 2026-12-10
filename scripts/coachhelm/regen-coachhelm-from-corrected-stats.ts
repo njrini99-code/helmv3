@@ -59,10 +59,10 @@ const cli = cliGuard({
 // Loaded on demand, AFTER the argument guard: the orchestrator pulls in app
 // modules that import `server-only`, and a static import made even `--help`
 // crash before the guard could run.
-type Intelligence = (typeof import('../../src/lib/coachhelm/v2/orchestrator'))['coachHelmIntelligence'];
+type Intelligence = (typeof import('../../src/lib/coachhelm/core/orchestrator'))['coachHelmIntelligence'];
 let coachHelmIntelligence: Intelligence;
 async function loadEngine(): Promise<void> {
-  ({ coachHelmIntelligence } = await import('../../src/lib/coachhelm/v2/orchestrator'));
+  ({ coachHelmIntelligence } = await import('../../src/lib/coachhelm/core/orchestrator'));
 }
 
 const BATCH_SIZE = 3; // matches generateTeamInsights — avoids connection-pool exhaustion

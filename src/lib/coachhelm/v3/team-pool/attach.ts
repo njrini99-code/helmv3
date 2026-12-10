@@ -1,8 +1,6 @@
 /**
- * The one call the generator base makes (CoachHelm Slice 7a): with
- * `coachhelm_team_pool_v1` on, put the team line on a read as
- * `comparison.primary`; with it off, return the evidence untouched (the same
- * object), so every read is byte-for-byte what it was before this slice.
+ * The one call the generator base makes (CoachHelm Slice 7a): put the team
+ * line on a read as `comparison.primary`.
  *
  * Never throws: a read whose family no pool measures, a player with no single
  * team, a roster under the privacy or teammate floor, or a failed load all
@@ -10,12 +8,9 @@
  */
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { computeTeamPool, familyForRead, poolWindowFor, withTeamComparison } from './pool';
 import { loadTeamPoolPlayers, resolvePlayerTeam } from './loader';
-import { teamPoolEnabled } from './flag';
-
-export { TEAM_POOL_FLAG, teamPoolEnabled } from './flag';
 
 export async function attachTeamPool<E extends InsightEvidence>(input: {
   supabase: SupabaseClient;
@@ -27,7 +22,6 @@ export async function attachTeamPool<E extends InsightEvidence>(input: {
   now?: Date;
 }): Promise<E> {
   const { evidence } = input;
-  if (!teamPoolEnabled()) return evidence;
   try {
     const family = familyForRead(input.insightType, evidence.metric);
     if (!family) return evidence;

@@ -1,6 +1,5 @@
 /**
- * Insight angle 2 — "Bad-Day Floor" (2026-09-25, flag
- * `coachhelm_insight_angles_v1`).
+ * Insight angle 2 — "Bad-Day Floor" (2026-09-25).
  *
  * Question: how far above this player's typical round does a bad round sit,
  * is that further than for their teammates, and what are the extra strokes
@@ -83,7 +82,6 @@ import {
   type FieldDayContext,
   type FieldRoundInput,
 } from '@/lib/coachhelm/v3/field-day/field';
-import { teamPatternEnabled } from '@/lib/coachhelm/v3/team-pattern/flag';
 
 export const FLOOR_MIN_ROUNDS = 10;
 export const FLOOR_MIN_EXTRA = 1.5;
@@ -133,7 +131,7 @@ export interface FloorRound {
 
 /**
  * The same-day field context of the bad and middle rounds (Slice 7b, `03`
- * §5.2), present only with `coachhelm_team_pattern_v1` on. A bad round is
+ * §5.2). A bad round is
  * "shared with the field" when it sat in a field of 3 or more teammates and
  * the player scored at or better than the team's mean that day: a hard day
  * for everyone, not the player's bad day.
@@ -584,7 +582,7 @@ export class BadDayFloorGenerator extends AngleGenerator<FloorAggregate> {
     const team = primaryTeamId(data.rounds);
     const peers = team ? await this.loaders.teamRounds(team) : null;
     // Slice 7b: the same-day field, from the team rounds already read (no new query).
-    const field = team && peers && teamPatternEnabled() ? buildFieldDayContext(fieldRoundsOf(peers, team)) : null;
+    const field = team && peers ? buildFieldDayContext(fieldRoundsOf(peers, team)) : null;
     return toFloorAggregate(computeBadDayFloor(data, peers, field), data.scoringBaseline);
   }
 

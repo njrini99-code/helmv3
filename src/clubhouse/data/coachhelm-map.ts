@@ -2,7 +2,7 @@ import { splitSentencesBefore } from '@/lib/utils/sentences';
 import { strokesAtStake } from './coachhelm-strokes';
 import { areaOf } from './coachhelm-ladder-shape';
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
-import type { InsightEvidence, InsightUnit } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence, InsightUnit } from '@/lib/coachhelm/core/insights/types';
 import { getMetricDirection } from '@/lib/coachhelm/v3/metrics/registry';
 import { confidenceLabel, confidenceTier, type ConfidenceTier } from '@/lib/coachhelm/confidence-label';
 import { buildInsightUnit, fmtShortDate } from '@/lib/coachhelm/player-hub/buildPlayerHubViewModel';
@@ -15,7 +15,7 @@ import { readTextFor, speak, type ChViewer } from './coachhelm-voice';
 import { pathLineFor } from './coachhelm-path';
 import { withoutPlaceholderCause } from '@/lib/coachhelm/reads/placeholder-cause';
 import { playerTitle, withoutGuessedCause } from '@/lib/coachhelm/reads/player-cause';
-import { anyEngineFlag, auditOf, causeOf, correctionsOf, isEmptyEngine, supportOf, verdictOf, type ChCorrectionsInput, type ChEngineFlags, type ChEngineLifecycle, type ChReadEngine, type ChVerdictRow } from './coachhelm-engine-shape';
+import { auditOf, causeOf, correctionsOf, isEmptyEngine, supportOf, verdictOf, type ChCorrectionsInput, type ChEngineLifecycle, type ChReadEngine, type ChVerdictRow } from './coachhelm-engine-shape';
 
 /**
  * Generator output to what the CoachHelm screens draw (Clubhouse P013). Pure:
@@ -389,50 +389,42 @@ export function toChInsight(
     declined: !extra.assigned && (extra.declined ?? false),
     // Set only when true, so every other card is the shape it was.
     ...(isMeasuredZero(ev) ? { measuredZero: true } : {}),
-    // Absent unless an engine flag is on and the row carries what it draws (coachhelm-engine-shape.ts).
+    // Absent unless the loader passed engine inputs and the row carries what it draws (coachhelm-engine-shape.ts).
     ...(engine ? { engine } : {}),
   };
 }
 
-/** What the loader read beside a row for the engine's states: the flags (server-side), its lifecycle item and its focus area. */
+/** What the loader read beside a row for the engine's states: its lifecycle item and its focus area. */
 export interface ChEngineInputs {
-  flags: ChEngineFlags;
   lifecycle?: ChEngineLifecycle | null;
-  /** The focus area made from this read, with its prescription and verdict columns (read only with the verdicts flag on). */
+  /** The focus area made from this read, with its prescription and verdict columns. */
   focus?: ChVerdictRow | null;
   /** ISO now, for the coach-first day; the loader's clock. */
   now: string;
   /** Whose surface it is, when the text's voice is not told (a coach's card for a player with no name on file). */
   viewer?: ChViewer;
-  /** The correction chips for this read: set only with `coachhelm_corrections_v1` on, the table there and the viewer allowed. */
+  /** The correction chips for this read: set only with the table there and the viewer allowed. */
   corrections?: ChCorrectionsInput | null;
 }
 
-/** The card's engine states, each behind its flag; null when none applies (the card is then exactly what it was). */
+/** The card's engine states; null when none applies (the card is then exactly what it was). */
 function engineFor(ins: EvidenceInsight, evidence: ChHelmEvidence, inputs: ChEngineInputs | undefined, viewer: ChViewer | undefined): ChReadEngine | null {
-  if (!inputs || (!anyEngineFlag(inputs.flags) && !inputs.corrections)) return null;
-  const { flags } = inputs;
+  if (!inputs) return null;
   const ev = ins.evidence;
   const out: ChReadEngine = {};
-  const cause = flags.cause ? causeOf(ev, viewer) : null;
-  if (flags.support) {
-    const s = supportOf(ev, viewer);
-    if (s) out.support = s;
-  }
+  const cause = causeOf(ev, viewer);
+  const s = supportOf(ev, viewer);
+  if (s) out.support = s;
   if (cause) out.cause = cause;
-  if (flags.recheck && inputs.lifecycle) out.lifecycle = inputs.lifecycle;
-  if (flags.verdicts) {
-    const label = evidence.label || ev.metric_label || ins.title;
-    const noun = (ev.sample_unit ?? 'attempts').replace(/_/g, ' ');
-    const v = verdictOf(inputs.focus, label, noun, viewer, inputs.now);
-    if (v) out.verdict = v;
-  }
-  if (flags.support) {
-    // A drawn gauge already says what the read is compared with: the audit keeps only the source, not the figure again (F-0070).
-    const comparison = evidence.gauge ? null : ev.comparison_label?.trim() ? speak(ev.comparison_label.trim(), viewer) : null;
-    const audit = auditOf(ev, viewer, { sample: evidence.sample || null, comparison, cause });
-    if (audit.length > 0) out.audit = audit;
-  }
+  if (inputs.lifecycle) out.lifecycle = inputs.lifecycle;
+  const label = evidence.label || ev.metric_label || ins.title;
+  const noun = (ev.sample_unit ?? 'attempts').replace(/_/g, ' ');
+  const v = verdictOf(inputs.focus, label, noun, viewer, inputs.now);
+  if (v) out.verdict = v;
+  // A drawn gauge already says what the read is compared with: the audit keeps only the source, not the figure again (F-0070).
+  const comparison = evidence.gauge ? null : ev.comparison_label?.trim() ? speak(ev.comparison_label.trim(), viewer) : null;
+  const audit = auditOf(ev, viewer, { sample: evidence.sample || null, comparison, cause });
+  if (audit.length > 0) out.audit = audit;
   if (inputs.corrections) out.corrections = correctionsOf(ins.id, inputs.corrections);
   return isEmptyEngine(out) ? null : out;
 }

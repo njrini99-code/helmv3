@@ -34,7 +34,6 @@ describe('coverage-contract — B8-FILES coachhelm coach surfaces (insights_mana
         'src/app/golf/actions/coachhelm-data.ts',
         'src/app/golf/actions/causal-relationships.ts',
         'src/app/golf/actions/coachhelm-analytics.ts',
-        'src/app/golf/actions/player-effectiveness.ts',
         'src/app/golf/actions/coaching-philosophy.ts',
       ]),
     ).not.toThrow();

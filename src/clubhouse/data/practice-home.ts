@@ -18,7 +18,7 @@ import { loadRowFollow } from './practice-home-follow';
 import { loadTeamZone } from './season';
 import { eventDaySpan } from '@/lib/calendar/timezone';
 import { blockDaySegs, fmtMinutes, keyOfDrill } from '../screens/practice/builder/builder-model';
-import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/v2/gate';
+import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/core/gate';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { clockAt, clockBare, clockRange } from './practice-home-time';
 import type { ChBankDrill, ChBuilderData, ChPlayerPracticeHome, ChPracticeEvent, ChPracticeHome, ChPracticeLoad, ChPracticeRow, ChPracticeState, ChPracticeTile, ChPracticeUpNext } from './practice-home-shape';

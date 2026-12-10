@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '../class-day-shape';
+import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '@/lib/golf/class-day-shape';
 import {
   classLabel,
   classStatusFor,

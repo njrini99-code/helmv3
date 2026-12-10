@@ -234,7 +234,7 @@ Player profile:
 |------|------|
 | Route (player) | `src/app/golf/(dashboard)/dashboard/stats/page.tsx` |
 | Route (team) | the same page for a coach (`/stats/team` redirects to `/stats`, `next.config.mjs`) |
-| Actions | `src/app/golf/actions/stats.ts`, `stats-data.ts`, `stats-leak-maps.ts` (leak maps, coach+player), `stats-intelligence.ts` (CoachHelm engine reads) |
+| Actions | `src/app/golf/actions/stats-data.ts`, `stats-leak-maps.ts` (leak maps, coach+player), `stats-intelligence.ts` (CoachHelm engine reads) |
 | Player stats | `src/app/golf/actions/player-profile-stats.ts` |
 | Components | `src/clubhouse/screens/stats/` (Clubhouse; Fairway's src/components/golf/stats/ was removed 2026-11-14) |
 | Cache calculator | `src/lib/cache/golf-stats-calculator.ts` |
@@ -627,15 +627,15 @@ ROUND REVIEW PIPELINE:
 ### Key Files
 | Type | Path |
 |------|------|
-| V2 Orchestrator | `src/lib/coachhelm/v2/orchestrator.ts` (1509 lines) |
-| Gate | `src/lib/coachhelm/v2/gate.ts` |
-| Mining (10+ files) | `src/lib/coachhelm/v2/mining/` |
-| Predictions | `src/lib/coachhelm/v2/prediction/` |
-| Features | `src/lib/coachhelm/v2/features/` (temporal, sequence, contextual) |
-| Learning | `src/lib/coachhelm/v2/learning/` |
-| Reasoning | `src/lib/coachhelm/v2/reasoning/` |
-| NLG | `src/lib/coachhelm/v2/nlg/insight-composer.ts` |
-| Persistence | src/lib/coachhelm/v2/services/ was removed; see `src/lib/coachhelm/v3/chat/persistence.ts` |
+| V2 Orchestrator | `src/lib/coachhelm/core/orchestrator.ts` (1509 lines) |
+| Gate | `src/lib/coachhelm/core/gate.ts` |
+| Mining (10+ files) | `src/lib/coachhelm/core/mining/` |
+| Predictions | `src/lib/coachhelm/core/prediction/` |
+| Features | `src/lib/coachhelm/core/features/` (temporal, sequence, contextual) |
+| Learning | `src/lib/coachhelm/core/learning/` |
+| Reasoning | `src/lib/coachhelm/core/reasoning/` |
+| NLG | `src/lib/coachhelm/core/nlg/insight-composer.ts` |
+| Persistence | src/lib/coachhelm/core/services/ was removed; see `src/lib/coachhelm/v3/chat/persistence.ts` |
 | Types & constants | `src/lib/coachhelm/types.ts`, `constants.ts` |
 | Actions | `insight-management.ts`, `pattern-management.ts`, `round-reviews.ts`, `alerts.ts`, `coachhelm-analytics.ts`, `development.ts` |
 | UI (80+ components) | `src/clubhouse/screens/coachhelm/` (Clubhouse; Fairway's src/components/golf/coachhelm/ was removed 2026-11-14) |
@@ -1315,7 +1315,7 @@ Features:
 | Type | Path |
 |------|------|
 | Route | `src/app/admin/page.tsx` (Helm Bridge — the `/golf/admin` shell was removed 2026-08-26) |
-| Actions | `src/app/golf/actions/admin-dashboard-data.ts`, `admin-incidents-data.ts` (split out of the former `admin-data.ts`) |
+| Actions | `src/app/golf/actions/admin-dashboard-data.ts` (split out of the former `admin-data.ts`) |
 
 ### DB Tables
 Reads from ALL major tables: users, golf_coaches, golf_players, golf_teams, golf_team_members, golf_rounds, golf_shots, golf_announcements, golf_conversations, golf_messages, golf_tasks, golf_events, golf_event_attendance, golf_coach_philosophy, golf_patterns_v2, golf_predictions, golf_round_reviews, golf_insights

@@ -28,7 +28,7 @@ Where the old oversized files went (plan phase 7a):
 | `insights.ts` (4,027) | `insights-feed.ts`, `insights-player-analysis.ts`, `insights-coachhelm.ts`, `insights-shared.ts` |
 
 Side-effect import to remember: `insights-coachhelm.ts` registers the
-post-round trigger with `src/lib/coachhelm/v2/trigger-insights-bridge.ts` at
+post-round trigger with `src/lib/coachhelm/core/trigger-insights-bridge.ts` at
 module load. `post-round-trigger.ts` and the roster-sweep cron import it for
 that effect.
 
@@ -60,7 +60,6 @@ that effect.
 ## Stats
 
 - `dashboard-data.ts`: getCoachDashboardData, getPlayerDashboardData, getCachedCoachDashboardData, getCachedPlayerDashboardData
-- `player-effectiveness.ts`: getPlayerEffectiveness
 - `player-hub-data.ts`: getPlayerHubSummaryData
 - `player-profile-stats.ts`: getPlayerProfileStats, getPlayerQuickSummary
 - `stats-dashboard.ts`: getPlayerStatsDashboardBundle, getPlayerStatsDashboardCritical, getPlayerStatsDashboardDeferred
@@ -69,12 +68,10 @@ that effect.
 - `stats-intelligence.ts`: getPlayerStatsIntelligence, getTeamStatsIntelligence
 - `stats-leak-maps-types.ts`: helpers/types (no server directive)
 - `stats-leak-maps.ts`: getTeamLeakMaps, getPuttMakeLeakMap, getApproachProximityLeakMap, getPlayerLeakMaps, getPlayerStandingRows
-- `stats.ts`: getPlayerStatsSummaryAction, getFullPlayerStatsAction, refreshStatsCacheAction, getTeamStatsAction, getTeamTopPlayersAction, onRoundCompleteAction, markStatsStaleAction, getPlayerStatsDirectAction
-- `team-sg-baseline.ts`: getTeamSgBaseline, setTeamSgBaseline
 
 ## Insights
 
-- `alerts.ts`: getAlertCounts, generateAlerts
+- `alerts.ts`: getAlertCounts
 - `causal-relationships.ts`: getPlayerCausalRelationships, getTeamCausalRelationships
 - `insight-attribution.ts`: getInsightAttributionReadout, getPlayerAttributionReadouts
 - `insight-celebration.ts`: markCelebrationShown
@@ -82,12 +79,11 @@ that effect.
 - `insight-delivery.ts`: getTopInsightForPlayer, getInsightsForPlayer, getInsightsForCoach, getInsightsForCoachWithMeta, getTopInsightsForPlayers, getRoundTakeawayInsight, getThemesForPlayer, getThemesForCoach
 - `insight-management.ts`: searchInsights, exportInsights, getInsightFilterOptions, getInsightsStats
 - `insights-coachhelm.ts`: getCoachHelmStatus, getPlayerCoachHelmDashboard, refreshPlayerAnalysisAsCoach, refreshTeamAnalysisAsCoach, getTeamCoachHelmAccess, getOrCreateTeamCoachHelmSettings, updateTeamCoachHelmSettings
-- `insights-feed.ts`: getTopInsightsByStrokeImpact, generateTeamInsights, getActiveInsights, acknowledgeInsight, dismissInsight, reactivateInsight, resolveInsight, rateInsight
+- `insights-feed.ts`: getTopInsightsByStrokeImpact, getActiveInsights, acknowledgeInsight, dismissInsight, reactivateInsight, resolveInsight, rateInsight
 - `insights-player-analysis.ts`: getPlayerFocusAreas, analyzePlayer, generatePlayerInsight, generatePracticeRecommendations, getPlayerTrajectory, getPlayerPatterns, generateRoundReview, recordInteraction
 - `insights-shared.ts`: getCoachPhilosophy, verifyPlayerAccessForInsights
 - `intelligence-dashboard.ts`: getTeamInsightsSummary, generateTeamCorrelations, dismissInsight, acknowledgeInsight
 - `pattern-management.ts`: getTeamPatterns, validatePattern, dismissPattern, markPatternAddressed, resolvePattern, reopenPattern, getPatternStats
-- `signal-groups.ts`: getSignalGroups, reviewSignal, dismissSignal
 - `team-category-insights-helpers.ts`: helpers/types (no server directive)
 - `team-category-insights.ts`: getTeamOverview, getTeamCategoryInsights
 
@@ -96,15 +92,10 @@ that effect.
 - `coachhelm-analytics.ts`: getInsightEffectiveness, getPredictionPerformance, getPatternImpact, getCoachHelmOverview, getInsightTrustSignals
 - `coachhelm-data.ts`: getPlayerProfile, getPlayerTrendAnalysis, getPlayerShotContext, getTeamSimulation, getPlayerWhatIf
 - `coaching-philosophy.ts`: revalidateCoachingPhilosophyPaths, saveCoachingPhilosophy
-- `v3/focus-area-progress.ts`: helpers/types (no server directive)
-- `v3/goal-progress.ts`: helpers/types (no server directive)
 - `v3/goals.ts`: createGoal, suggestGoalTarget, pauseGoal, abandonGoal, resumeGoal, acceptGoalSuggestion, dismissGoalSuggestion, createTeamGoal
 - `v3/intent.ts`: setIntent, bulkSetIntent
-- `v3/llm.ts`: generateHeroNarrative
 - `v3/notification-prefs.ts`: loadMyNotificationPrefs, setCategoryChannel, setAllChannels, setQuietMode
-- `v3/practice-rx.ts`: generatePracticeRx
 - `v3/qualifying.ts`: advanceSelectionState, setQualifierCoachPick, removeQualifierCoachPick, chooseQualifierTiePlace, confirmQualifierSelection
-- `v3/team-practice-rx.ts`: generateTeamPracticeRx
 
 ## Practice and development
 
@@ -173,12 +164,9 @@ that effect.
 
 ## Admin
 
-- `admin-bi-data.ts`: getEnhancedBIData
 - `admin-dashboard-assemble.ts`: helpers/types (no server directive)
 - `admin-dashboard-data.ts`: checkAdminAccess, getAdminDashboardRollup, getAdminDashboardData
 - `admin-data-shared.ts`: helpers/types (no server directive)
-- `admin-incidents-data.ts`: resolveDashboardIncident, getAdminIncidents, getAdminStuckRounds
-- `admin-people-data.ts`: getPeopleTabData
 - `admin-system-data.ts`: getSystemTabData
 - `admin-tracer-data.ts`: getTracerData, getTracerEnrichedData, getTracerRoundDiagnostic, fixRoundData
 - `admin/demo-teams.ts`: helpers/types (no server directive)
@@ -211,5 +199,4 @@ that effect.
 
 ## Other
 
-- `command-palette.ts`: getCommandPaletteData
 - `whats-new.ts`: getWhatsNewForCoach

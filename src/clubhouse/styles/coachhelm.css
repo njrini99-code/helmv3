@@ -488,10 +488,6 @@
   background: var(--ch-ivory-25);
   box-shadow: var(--ch-elevation-card);
 }
-.ch-hl-sk__tabs {
-  display: flex;
-  align-items: center;
-}
 .ch-hl-sk__col {
   display: flex;
   flex-direction: column;
@@ -1418,7 +1414,7 @@ html:not([data-fw-theme='dark']) .ch-hl {
   color: var(--ch-text-primary);
   text-wrap: pretty;
 }
-/* The correction chips under a read's audit (03 §7.2, coachhelm_corrections_v1): quiet outlined pills on the card's paper, the
+/* The correction chips under a read's audit (03 §7.2): quiet outlined pills on the card's paper, the
    answer left as one line with Change after a tap, and a held-back read's one line. True buttons, 44px tall on the phone. */
 .ch-hl-cx {
   display: flex;

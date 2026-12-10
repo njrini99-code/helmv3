@@ -9,7 +9,7 @@
  * Uses ctx.hole_scores (no Tier-1 insight currently captures this).
  */
 
-import { MIN_SAMPLE_N } from '@/lib/coachhelm/v2/insights/upsert';
+import { MIN_SAMPLE_N } from '@/lib/coachhelm/core/insights/upsert';
 import type { CompositeRule, CompositeMatch, CompositeContent } from '../types';
 import { inBothVoices } from '@/lib/coachhelm/v3/engine/coach-voice';
 

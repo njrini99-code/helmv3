@@ -4,8 +4,8 @@ import { createContext, useContext } from 'react';
 
 /**
  * Whether this Ask may draw the Miss Compass, and how its "Ask about these shots" sends (CoachHelm Studio Phase 1). Ask's page
- * provides it from the loader's team flag (`ChAskData.missCompass`, coach only); everywhere else (the shell's Ask sheet, Fairway,
- * a preview without it) it is off, and a miss pattern draws as it always did, whatever the stored block holds.
+ * provides it on for a coach (never on a player's Ask); everywhere else (the shell's Ask sheet, Fairway, a preview without it) it
+ * is off, and a miss pattern draws as the plain drawing, whatever the stored block holds.
  */
 export interface MissCompassGateValue {
   on: boolean;

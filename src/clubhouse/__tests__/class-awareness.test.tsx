@@ -18,7 +18,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => router }));
 const actions = vi.hoisted(() => ({ saveTerm: vi.fn(), addBreak: vi.fn(), removeBreak: vi.fn() }));
 vi.mock('@/app/golf/actions/class-status', () => ({ saveTeamTerm: actions.saveTerm, addTeamBreak: actions.addBreak, removeTeamBreak: actions.removeBreak }));
 const live = vi.hoisted(() => ({
-  day: null as import('../data/class-day-shape').ChClassDay | null,
+  day: null as import('@/lib/golf/class-day-shape').ChClassDay | null,
   status: 'ready' as 'idle' | 'loading' | 'ready' | 'error',
   now: null as number | null,
   refetch: vi.fn(async () => {}),
@@ -42,7 +42,7 @@ vi.mock('../ui/DateField', () => ({
 }));
 import './dialog-polyfill';
 
-import type { ChClassBlock, ChClassDay, ChClassDayPlayer, ChClassTerm } from '../data/class-day-shape';
+import type { ChClassBlock, ChClassDay, ChClassDayPlayer, ChClassTerm } from '@/lib/golf/class-day-shape';
 import { ClubhouseMarker } from '../shell/context';
 import { ClassHomeLine } from '../screens/home/ClassHomeLine';
 import { expectLabelInName } from './label-in-name';
@@ -89,10 +89,10 @@ async function expectCode(c: string, text?: RegExp) {
   if (text) expect(code(c)!.textContent).toMatch(text);
 }
 const ROLE = 'coach' as const;
-const shell = (node: ReactNode, on = true) => (
+const shell = (node: ReactNode) => (
   <LazyMotion features={domAnimation}>
     <ToastProvider>
-      <ClubhouseMarker role={ROLE} classAwareness={on}>
+      <ClubhouseMarker role={ROLE}>
         <div className="ch-root" data-ui="clubhouse">
           {node}
         </div>
@@ -362,8 +362,8 @@ describe('In class now sheet', () => {
 });
 
 describe('Coach Home’s class line', () => {
-  const line = (on = true, variant: 'phone' | 'desktop' = 'phone') =>
-    render(shell(<ClassHomeLine teamId="team-1" today="2026-10-26" teamTimeZone="America/New_York" variant={variant} />, on));
+  const line = (variant: 'phone' | 'desktop' = 'phone') =>
+    render(shell(<ClassHomeLine teamId="team-1" today="2026-10-26" teamTimeZone="America/New_York" variant={variant} />));
 
   it('CH-2870 is one button named by the whole line, and a tap opens the sheet', async () => {
     live.day = day(nine());
@@ -377,7 +377,7 @@ describe('Coach Home’s class line', () => {
 
   it.each(['phone', 'desktop'] as const)('F-0011: on the %s its name opens with the words it shows, with no aria-label to disagree', (variant) => {
     live.day = day(nine());
-    line(true, variant);
+    line(variant);
     const button = screen.getByRole('button', { name: /^4 of 9 in class now\. Everyone out of class/ });
     // axe label-content-name-mismatch: the phone's two lines ran together ("nowEveryone") against an aria-label that put a
     // full stop between them, and the desktop's " · " was never in it.
@@ -394,11 +394,7 @@ describe('Coach Home’s class line', () => {
     await waitFor(() => expect(screen.getAllByText('No one in class now').length).toBeGreaterThan(0));
   });
 
-  it('draws nothing with the flag off, with no payload, on an error, or when there is nothing to say', () => {
-    live.day = day(nine());
-    const off = line(false);
-    expect(off.container.querySelector('.ch-ca-home')).toBeNull();
-    off.unmount();
+  it('draws nothing with no payload, on an error, or when there is nothing to say', () => {
     live.day = null;
     const none = line();
     expect(none.container.querySelector('.ch-ca-home')).toBeNull();
@@ -420,7 +416,7 @@ describe('Coach Home’s class line', () => {
 
   it('desktop draws the same line inline, with no chevron', () => {
     live.day = day(nine());
-    const view = line(true, 'desktop');
+    const view = line('desktop');
     expect(view.container.querySelector('.ch-ca-home--desktop')).not.toBeNull();
     expect(view.container.querySelector('.ch-ca-home__btn > svg:last-child')?.getAttribute('class') ?? '').not.toMatch(/chevron-right/);
   });

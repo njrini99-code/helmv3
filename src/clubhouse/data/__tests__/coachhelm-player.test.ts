@@ -10,7 +10,7 @@ vi.mock('../../lib/track-server', () => ({ chLogServer: logServer }));
 const tables = vi.hoisted(() => ({ current: {} as import('../../__tests__/supabase-fake').ChFakeTables }));
 vi.mock('@/lib/supabase/server', async () => (await import('../../__tests__/supabase-fake')).fakeServer(tables));
 const gates = vi.hoisted(() => ({ coach: vi.fn(), player: vi.fn() }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({ isCoachHelmEnabledForCoach: gates.coach, isCoachHelmEnabledForPlayer: gates.player }));
+vi.mock('@/lib/coachhelm/core/gate', () => ({ isCoachHelmEnabledForCoach: gates.coach, isCoachHelmEnabledForPlayer: gates.player }));
 const delivery = vi.hoisted(() => ({ coach: vi.fn(), player: vi.fn(), coachThemes: vi.fn(), playerThemes: vi.fn() }));
 vi.mock('@/app/golf/actions/insight-delivery', () => ({
   getInsightsForCoach: delivery.coach,

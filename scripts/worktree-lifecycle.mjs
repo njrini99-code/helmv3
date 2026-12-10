@@ -285,8 +285,19 @@ for (const w of wts) {
   const contentInMain =
     pr.state === 'MERGED' && pr.headSha && pr.headSha !== localSha ? isContentInMain(localSha) : null;
 
+  // Facts for "nothing of its own to lose": commits beyond origin/main, and a pushed branch holding the tip.
+  const unique = localSha ? uniqueCommits(localSha) : null;
+  const onRemoteBranch =
+    localSha && unique !== 0 && !isCanonical
+      ? (git(['branch', '-r', '--contains', localSha, '--format=%(refname:short)']) ?? '')
+          .split('\n')
+          .map((l) => l.trim())
+          .find((l) => l && !l.endsWith('/HEAD') && l !== upstream && l !== `origin/${w.branch}`) ?? null
+      : null;
   const wFacts = {
     path: w.path,
+    uniqueCommits: unique,
+    onRemoteBranch,
     isCanonical,
     isCurrentExecution: resolve(SELF).startsWith(resolve(w.path)) && !isCanonical,
     branch: w.branch,
@@ -376,7 +387,11 @@ for (const b of allBranches) {
     prState: pr.state ?? null,
     prHeadSha: pr.headSha ?? null,
     contentInMain:
-      pr.state === 'MERGED' && pr.headSha && pr.headSha !== localSha ? isContentInMain(localSha) : null,
+      pr.state === 'MERGED' && pr.headSha && pr.headSha !== localSha
+        ? isContentInMain(localSha)
+        : pr.lookup === 'OK' && (!pr.state || pr.state === 'NONE') && localSha
+          ? isContentInMain(localSha)
+          : null,
   });
   rows.push({
     kind: 'branch',
@@ -579,7 +594,7 @@ const humanRows = rows.filter(
 );
 if (humanRows.length) {
   console.log('');
-  console.log('  STANDING AUTHORIZATION covers ONLY DELETE_MERGED_EXACT, DELETE_MERGED_CONTENT and PARKABLE.');
+  console.log('  STANDING AUTHORIZATION covers ONLY DELETE_MERGED_EXACT, DELETE_MERGED_CONTENT, DELETE_IN_MAIN and PARKABLE.');
   console.log(`  ${humanRows.length} row(s) carry a verdict that requires a human and will never be`);
   console.log('  acted on automatically — including NO_UPSTREAM_UNIQUE_WORK, which is the');
   console.log('  only copy of real commits, and KEEP_PR_OWNER_INTENT_REQUIRED, which is an');

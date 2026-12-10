@@ -21,8 +21,8 @@
  * gate for callers that pass typed evidence.
  */
 
-import type { CausalityLevel, DiagnosisDriver } from '@/lib/coachhelm/v2/insights/types';
-import { MIN_SAMPLE_N } from '@/lib/coachhelm/v2/insights/upsert';
+import type { CausalityLevel, DiagnosisDriver } from '@/lib/coachhelm/core/insights/types';
+import { MIN_SAMPLE_N } from '@/lib/coachhelm/core/insights/upsert';
 import { extractNumericTokens, normalize, SAFE_NUMERIC_TOKENS } from './citations';
 
 /** One claim the model asserts, tied to a specific metric/player/window. */

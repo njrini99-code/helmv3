@@ -5,8 +5,8 @@ import type { ReactNode } from 'react';
 
 /**
  * Class awareness (P-10) on Roster: the class line in the face's note slot, the list row, the phone row and the
- * peek. A trip outranks availability, availability outranks a class, a class outranks "needs a look"; nothing is drawn
- * (and nothing fetched) with the flag off; and a line does not change under a finger.
+ * peek. A trip outranks availability, availability outranks a class, a class outranks "needs a look"; and a line does
+ * not change under a finger.
  */
 
 vi.mock('../lib/haptics', () => ({ haptic: vi.fn() }));
@@ -22,7 +22,7 @@ vi.mock('@/app/golf/actions/roster', () => ({ removePlayerFromTeam: vi.fn() }));
 vi.mock('@/app/golf/actions/team-management', () => ({ setPlayerAvailabilityCoachNote: vi.fn(), updatePlayerStatus: vi.fn(), setPlayerAvailability: vi.fn() }));
 vi.mock('@/app/golf/actions/teams', () => ({ acceptJoinRequest: vi.fn(), rejectJoinRequest: vi.fn(), getTeamJoinRequests: vi.fn(async () => ({ success: true, data: [] })) }));
 vi.mock('@/app/golf/actions/v3/intent', () => ({ setIntent: vi.fn() }));
-const live = vi.hoisted(() => ({ day: null as import('../data/class-day-shape').ChClassDay | null, now: null as number | null, calls: [] as Array<{ team: string | null; enabled: boolean | undefined }> }));
+const live = vi.hoisted(() => ({ day: null as import('@/lib/golf/class-day-shape').ChClassDay | null, now: null as number | null, calls: [] as Array<{ team: string | null; enabled: boolean | undefined }> }));
 vi.mock('../lib/use-class-day', () => ({
   useTeamClassDay: (team: string | null, opts: { enabled?: boolean } = {}) => {
     live.calls.push({ team, enabled: opts.enabled });
@@ -32,7 +32,7 @@ vi.mock('../lib/use-class-day', () => ({
 }));
 import './dialog-polyfill';
 
-import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '../data/class-day-shape';
+import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '@/lib/golf/class-day-shape';
 import { PREVIEW_ROSTER } from '../preview/fixtures-roster';
 import { Roster } from '../screens/roster/Roster';
 import { ClubhouseMarker } from '../shell/context';
@@ -67,10 +67,10 @@ const dayOf = (players: ChClassDayPlayer[]): ChClassDay => ({
 
 const ROLE = 'coach' as const;
 const roster = (base: ChRoster = PREVIEW_ROSTER): ChRoster => ({ ...base, teamId: 'team-1' });
-const tree = (data: ChRoster, on = true): ReactNode => (
+const tree = (data: ChRoster): ReactNode => (
   <LazyMotion features={domAnimation}>
     <ToastProvider>
-      <ClubhouseMarker role={ROLE} classAwareness={on}>
+      <ClubhouseMarker role={ROLE}>
         <div className="ch-root" data-ui="clubhouse">
           <Roster data={data} />
         </div>
@@ -78,7 +78,6 @@ const tree = (data: ChRoster, on = true): ReactNode => (
     </ToastProvider>
   </LazyMotion>
 );
-const note = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) }).querySelector('.ch-rs-face__note');
 
 beforeEach(() => {
   live.day = dayOf([dp('theo', 'Theo', { blocks: [block('13:30', '15:50')] }), dp('sofia', 'Sofia', { blocks: [block('17:00', '18:15')] })]);
@@ -90,11 +89,11 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('Roster class lines', () => {
-
-  it('with the flag off nothing is drawn and nothing is read', () => {
-    render(tree(roster(), false));
-    expect(note('Theo Marchetti')).toBeNull();
-    expect(live.calls.every((c) => c.enabled === false)).toBe(true);
+  it('reads the team\'s class day and draws a player\'s class line on the roster', () => {
+    render(tree(roster()));
+    expect(live.calls.some((c) => c.team === 'team-1' && c.enabled !== false)).toBe(true);
+    // Theo is in STAT 201 from 13:30 to 15:50 UTC; at 14:30 UTC the team's zone (New York) reads 11:50 AM.
+    expect(screen.getAllByText(/In class until 11:50 AM/).length).toBeGreaterThan(0);
   });
 
   it('with no team id on the roster (a fixture) nothing is asked for', () => {

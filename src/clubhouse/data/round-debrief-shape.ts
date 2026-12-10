@@ -8,8 +8,7 @@ import { formatToPar } from '../lib/format';
  * count or an average of what was recorded; a part the data cannot say is null and the screen drops its line. Nothing here is a
  * read of its own: a fact of one round is said as a count ("both came after a tee shot into the rough"), never as a pattern.
  *
- * Drawn only with `coachhelm_reads_v1_copy` on and only for the player's own round (the loader sets `debrief`); off, the review
- * is what it was.
+ * Drawn only for the player's own round (the loader sets `debrief`); a coach's view of the round draws its recap block.
  */
 
 /** One earlier completed, countable round of the same length, as `golf_rounds` stores its totals. */

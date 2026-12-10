@@ -5,7 +5,6 @@ import { loadActiveGoalsForPlayers } from '@/lib/coachhelm/v3/goals/loader';
 import { computeMondayBrief } from '@/lib/coachhelm/v3/monday-brief/brief';
 import { loadBriefInputs } from '@/lib/coachhelm/v3/monday-brief/loader';
 import { loadPlayersStandingMap } from '@/lib/coachhelm/v3/standing/loader';
-import { isTrackRecordEnabled } from '@/lib/coachhelm/v3/track-record/flag';
 import { chLogServer } from '../lib/track-server';
 import { toChCoachBrief, type BriefFocusRow, type ChCoachBrief, type CoachBriefInputs } from './coachhelm-coach-brief-shape';
 import { briefGate } from './coachhelm-monday-brief';
@@ -48,15 +47,14 @@ async function orNull<T>(what: string, read: Promise<T>): Promise<T | null> {
 }
 
 /**
- * The coach's Brief for one team (P013 `?view=brief`, behind `coachhelm_monday_brief_v1`; the route checks the flag). Read only
+ * The coach's Brief for one team (P013 `?view=brief`). Read only
  * once CoachHelm is on for this coach and this team, as the Monday brief is, and never throws: the roster, reads and rounds the
  * brief is made from failing is `failed`; a section's own read failing leaves that section out and names it. Nothing is recorded as
  * shown (no delivery action is called), so opening the Brief never counts a read as seen.
  *
  * Reads, beside each other once the roster is known: the Monday brief's inputs (roster, visible reads, countable rounds, team
  * patterns with their flag on), the roster's live focus areas, active goals and standing (both through the service client, scoped to
- * the roster this session read, as the Fairway page and the Deep dive do), and with `coachhelm_track_record_v1` on the Track
- * record. No new table.
+ * the roster this session read, as the Fairway page and the Deep dive do), and the Track record. No new table.
  */
 export async function loadCoachBrief(input: { coachId: string; teamId: string; now?: Date }): Promise<ChViewLoad<ChCoachBrief>> {
   try {
@@ -66,15 +64,13 @@ export async function loadCoachBrief(input: { coachId: string; teamId: string; n
     const now = input.now ?? new Date();
 
     // The Track record re-checks the gate itself and reads its own rows; it starts now, beside the brief's reads.
-    const recordRead: Promise<CoachBriefInputs['record']> = isTrackRecordEnabled()
-      ? loadCoachTrackRecord({ coachId: input.coachId, teamId: input.teamId, now }).then(
-          (r) => (r.status === 'ready' ? r.data : r.status === 'failed' ? 'failed' : null),
-          (err: unknown) => {
-            log('record', err);
-            return 'failed' as const;
-          },
-        )
-      : Promise.resolve(null);
+    const recordRead: Promise<CoachBriefInputs['record']> = loadCoachTrackRecord({ coachId: input.coachId, teamId: input.teamId, now }).then(
+      (r) => (r.status === 'ready' ? r.data : r.status === 'failed' ? 'failed' : null),
+      (err: unknown) => {
+        log('record', err);
+        return 'failed' as const;
+      },
+    );
 
     const inputs = await loadBriefInputs(supabase, input.teamId, now);
     if (!inputs) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { bigNumber, penalties, PREVIEW_TOUR, slope } from '../../preview/fixtures-coachhelm';
 import { toChInsight } from '../coachhelm-map';
 import { moreReadsLine, NEEDS_MAX, partitionInsights, WORKING_MAX, type ChInsight } from '../coachhelm-shape';

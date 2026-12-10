@@ -15,7 +15,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import {
   computeBucketRows,
   invalidateCalibrationCache,
-} from '@/lib/coachhelm/v2/reasoning/confidence-calibrator';
+} from '@/lib/coachhelm/core/reasoning/confidence-calibrator';
 import { logServerError } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';

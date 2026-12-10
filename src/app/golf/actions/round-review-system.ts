@@ -13,8 +13,8 @@ import { notifyRoundReviewReady } from '@/lib/coachhelm/v3/notifications/notify'
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
-import { coachHelmIntelligence, isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/v2';
-import type { ComposedInsight, InsightEvidenceMetric, IntelligentRoundReview } from '@/lib/coachhelm/v2';
+import { coachHelmIntelligence, isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/core';
+import type { ComposedInsight, InsightEvidenceMetric, IntelligentRoundReview } from '@/lib/coachhelm/core';
 import type { Json } from '@/lib/types/database';
 import { logServerError } from '@/lib/server-error-logger';
 import {

@@ -1,5 +1,4 @@
 import 'server-only';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 
@@ -14,26 +13,18 @@ function serverCodeOf(error: unknown): string | null {
  * The action name is `clubhouse.<surface>.<read>` so Sentry and error_logs
  * group by screen and read, for example clubhouse.home.rounds.
  *
- * E5 (Bridge plan §4.2): while the `clubhouse_signals` switch is on, the row
- * this already writes carries `metadata.bridge`, a `state` failure from a
- * server read, so the Bridge sees the cause of a loader failure that the page
- * only shows as a toast. No second write: the fields ride on the one row, the
+ * E5 (Bridge plan §4.2): the row this already writes carries
+ * `metadata.bridge`, a `state` failure from a server read, so the Bridge sees
+ * the cause of a loader failure that the page only shows as a toast. No second write: the fields ride on the one row, the
  * way the signal route's fields do while the migration is held.
  */
 export function chLogServer(surface: string, read: string, error: unknown, featureArea = 'coach_dashboard'): void {
-  let bridge: Record<string, unknown> | null = null;
-  try {
-    if (isFlagEnabled('clubhouse_signals', { skipTelemetry: true })) {
-      bridge = { origin: 'E5', kind: 'state', outcome: 'failure', surface, read, serverCode: serverCodeOf(error) };
-    }
-  } catch {
-    // A flag read never stops the failure from being logged.
-  }
+  const bridge = { origin: 'E5', kind: 'state', outcome: 'failure', surface, read, serverCode: serverCodeOf(error) };
   void logServerError(`[clubhouse ${surface}] ${read} failed: ${describeError(error)}`, {
     action: `clubhouse.${surface}.${read}`,
     featureArea,
     // Server events carried no UI tag, so a Clubhouse read failure could not be told from a Fairway one (swap audit §18).
     tags: { ui: 'clubhouse', surface },
-    ...(bridge ? { metadata: { bridge } } : {}),
+    metadata: { bridge },
   });
 }

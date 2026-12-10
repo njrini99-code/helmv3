@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { composedSourceRoundIds, keepComposedRounds, loadSourceRoundIds, windowDateBounds } from './source-rounds';
 import { applyWindowStamp, stampFromIds, type WindowRoundRow } from './read-window';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 function fakeClient(rows: Array<{ id: string }>, error: unknown = null) {
   const calls: Record<string, unknown[]> = {};

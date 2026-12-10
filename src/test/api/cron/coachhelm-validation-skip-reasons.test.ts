@@ -31,7 +31,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
-vi.mock('@/lib/coachhelm/v2/learning/outcome-validator', () => ({
+vi.mock('@/lib/coachhelm/core/learning/outcome-validator', () => ({
   validatePredictionAgainstOutcome: vi.fn(),
   // The route batches the rounds read first; an empty map means every
   // prediction falls back to its own read, which these tests stub out.
@@ -75,7 +75,7 @@ afterEach(() => {
 describe('coachhelm-validation — skip reasons are counted separately', () => {
   it('breaks "skipped" into flat, scalar counters', async () => {
     const { validatePredictionAgainstOutcome } = await import(
-      '@/lib/coachhelm/v2/learning/outcome-validator'
+      '@/lib/coachhelm/core/learning/outcome-validator'
     );
     vi.mocked(validatePredictionAgainstOutcome)
       .mockResolvedValueOnce({
@@ -98,7 +98,7 @@ describe('coachhelm-validation — skip reasons are counted separately', () => {
 
   it('keeps every reported counter a flat scalar so the job log can store it', async () => {
     const { validatePredictionAgainstOutcome } = await import(
-      '@/lib/coachhelm/v2/learning/outcome-validator'
+      '@/lib/coachhelm/core/learning/outcome-validator'
     );
     vi.mocked(validatePredictionAgainstOutcome).mockResolvedValue({
       skipped: 'no_round_in_closed_window',
@@ -117,7 +117,7 @@ describe('coachhelm-validation — skip reasons are counted separately', () => {
     // The pre-existing contract. A caller that has not been updated must not
     // silently vanish from the totals.
     const { validatePredictionAgainstOutcome } = await import(
-      '@/lib/coachhelm/v2/learning/outcome-validator'
+      '@/lib/coachhelm/core/learning/outcome-validator'
     );
     vi.mocked(validatePredictionAgainstOutcome).mockResolvedValue(null as never);
 

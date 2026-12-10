@@ -8,7 +8,6 @@ import type { MetricId } from '@/lib/coachhelm/v3/metrics/registry';
 import { chLogServer } from '../lib/track-server';
 import { earliestStaleFloor, loadPlayerDismissed, loadVisible, newestRounds, PLAYER_FEED_LIMIT, playerTeam } from './coachhelm';
 import { isOpenFinding } from './coachhelm-classify';
-import { readEngineFlags } from './coachhelm-engine';
 import { seasonStartDate } from './season';
 import { loadPlayerSeasonFigures, loadPlayerTeamZone } from './season-figures';
 import { shapeReadsLifecycle } from './coachhelm-engine-shape';
@@ -122,17 +121,15 @@ async function readLadderReads(supabase: Supabase, playerId: string, viewer: ChV
     const newest = await newestRounds(supabase, [playerId], earliestStaleFloor(mine));
     if (newest.error) return { status: 'failed' };
     const newestRound = newest.days.get(playerId) ?? null;
-    const flags = readEngineFlags();
     const now = new Date().toISOString();
-    // With the recheck on, a cleared or retired read is not open (the Deep dive's own shaping); with it off this keeps them all.
+    // A cleared or retired read is not open (the Deep dive's own shaping).
     const kept = shapeReadsLifecycle(
       mine.filter((r) => isOpenFinding(r, team.tour, newestRound)),
-      flags.recheck,
       viewer,
       now,
     ).kept;
     const list = kept.map((r) => {
-      const card = toChInsight(r, { tour: team.tour, newestRound, viewer, engine: { flags, lifecycle: null, focus: null, now } });
+      const card = toChInsight(r, { tour: team.tour, newestRound, viewer, engine: { lifecycle: null, focus: null, now } });
       const cause = card.engine?.cause;
       return { id: r.id, category: r.category, title: card.title, priority: card.priority, word: card.evidence.read?.word ?? null, cause: cause ? { word: cause.word, line: cause.line } : null };
     });

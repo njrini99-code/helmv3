@@ -7,9 +7,9 @@ demo generator (`src/lib/golf/demo`) writes it, fully synthetic and dated
 around today, through the database functions of migration
 `20261115211000_golf_demo_generator.sql`.
 
-- Daily: the cron `/api/cron/golf-demo-refresh` (behind the
-  `golf_demo_refresh_v1` flag, off by default).
-- By hand: `npm run golf:demo:refresh` (a dry run; `--apply` writes) and
+- By hand (the only way; the daily cron `/api/cron/golf-demo-refresh` now only
+  restores the shared demo login, 2026-12-10): `npm run golf:demo:refresh` (a
+  dry run; `--apply` writes) and
   `npm run golf:demo:verify` (read-only check of what a prospect sees).
   Both refuse production unless `HELM_ALLOW_PRODUCTION=1`.
 

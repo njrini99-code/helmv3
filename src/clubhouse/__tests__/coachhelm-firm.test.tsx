@@ -3,9 +3,9 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * Round 2C: with `coachhelm_support_v1` on, the coach board shows only reads at Working hypothesis or firmer. A read rated Not
- * enough yet is not a card; the held-back reads are one collapsed line, "Not enough yet (N)", that opens in place (CH-13942), and a
- * player every one of whose reads is held back is a By player row that says so (CH-13943). Flag off: nothing changes.
+ * Round 2C: the coach board shows only reads at Working hypothesis or firmer. A read rated Not enough yet is not a card; the
+ * held-back reads are one collapsed line, "Not enough yet (N)", that opens in place (CH-13942), and a player every one of whose
+ * reads is held back is a By player row that says so (CH-13943).
  */
 
 vi.mock('../lib/haptics', () => ({ haptic: vi.fn() }));
@@ -29,35 +29,30 @@ const read = (id: string, ladder: string | null, strokes: number | null = null) 
 });
 
 describe('splitFirm', () => {
-  it('with the flag off, holds nothing back and keeps the head', () => {
-    const head = read('a', 'not_enough_yet');
-    expect(splitFirm(head, [head, read('b', 'observed')], false)).toEqual({ head, held: [] });
-  });
-
   it('keeps a firm head and holds back every read rated Not enough yet, once each', () => {
     const head = read('a', 'working_hypothesis');
     const thin = read('b', 'not_enough_yet');
-    const out = splitFirm(head, [head, thin, read('c', 'likely'), thin], true);
+    const out = splitFirm(head, [head, thin, read('c', 'likely'), thin]);
     expect(out.head).toBe(head);
     expect(out.held.map((r) => r.id)).toEqual(['b']);
   });
 
   it('a held-back head gives way to the firmest other read (strokes times the rung weight)', () => {
-    const out = splitFirm(read('a', 'not_enough_yet', 2), [read('b', 'working_hypothesis', 2), read('c', 'observed', 1), read('d', 'observed', 2)], true);
+    const out = splitFirm(read('a', 'not_enough_yet', 2), [read('b', 'working_hypothesis', 2), read('c', 'observed', 1), read('d', 'observed', 2)]);
     expect(out.head?.id).toBe('d');
     expect(out.held.map((r) => r.id)).toEqual(['a']);
   });
 
   it('a read the pass has not rated is never held back, and no head stays no card', () => {
     expect(isNotEnoughYet(read('a', null).evidence)).toBe(false);
-    expect(splitFirm(read('a', null), [], true).head?.id).toBe('a');
-    const out = splitFirm(undefined, [read('b', 'observed'), read('c', 'not_enough_yet')], true);
+    expect(splitFirm(read('a', null), []).head?.id).toBe('a');
+    const out = splitFirm(undefined, [read('b', 'observed'), read('c', 'not_enough_yet')]);
     expect(out.head).toBeNull();
     expect(out.held.map((r) => r.id)).toEqual(['c']);
   });
 
   it('every read held back leaves no card', () => {
-    const out = splitFirm(read('a', 'not_enough_yet'), [read('b', 'not_enough_yet')], true);
+    const out = splitFirm(read('a', 'not_enough_yet'), [read('b', 'not_enough_yet')]);
     expect(out.head).toBeNull();
     expect(out.held).toHaveLength(2);
   });

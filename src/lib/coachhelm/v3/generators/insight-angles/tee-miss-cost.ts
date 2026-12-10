@@ -1,6 +1,6 @@
 /**
  * Insight angle 4 — "Miss-Cost Compass" + "Driver vs Non-Driver: what
- * happened next" (2026-09-25, flag `coachhelm_insight_angles_v1`).
+ * happened next" (2026-09-25).
  *
  * Question: when this player misses a fairway, does one side cost clearly
  * more than the other — measured by what it costs to finish the hole, not by

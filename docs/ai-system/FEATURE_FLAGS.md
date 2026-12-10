@@ -4,6 +4,15 @@
 > **STATUS: STALE — the authority, approval and deploy sections are superseded by AGENTS.md (2026-10-07)** wherever this doc says agents
 > must not deploy, merge or migrate, or must wait for owner approval. Read it as
 > design history; `AGENTS.md` and `config/*.yml` are current.
+>
+> **2026-12-10: the registry is empty.** Every flag was removed in one pass:
+> the 31 on in production were baked in
+> on, `coachhelm_miss_compass_v1` shipped on, and the never-live
+> `coachhelm_reads_v1`, `coachhelm_reads_written_v1`,
+> `coachhelm_v2_writer_stop_v1` (the writer it would have stopped was retired
+> the same day, `docs/features/coachhelm/README.md`) and `golf_demo_refresh_v1` were deleted. Flags
+> named below are history. The schema,
+> reader and CI gate stay for the next flag.
 
 Governance for `config/feature-flags.yml`, `src/lib/flags/**`, and the CI
 gate. Built against Phase F.4.2 of
@@ -24,7 +33,7 @@ no record of what it was for once whoever added it moved on. Two real
 examples — `HELM_FLIGHT_RECORDER_ENABLED`
 (`src/app/golf/actions/golf-action-shared.ts`,
 `src/lib/observability/helm-flight-recorder.ts`) and
-`NEXT_PUBLIC_COACHHELM_ENABLED` (`src/lib/coachhelm/v2/gate.ts`) — are still
+`NEXT_PUBLIC_COACHHELM_ENABLED` (`src/lib/coachhelm/core/gate.ts`) — are still
 bare env reads and are not in the registry (see "What is, and isn't, wired"
 below).
 
@@ -205,7 +214,7 @@ still work, as bare env reads:
   `src/app/golf/actions/golf-action-shared.ts` and
   `src/lib/observability/helm-flight-recorder.ts`. Production off, preview and
   development on.
-- `NEXT_PUBLIC_COACHHELM_ENABLED`: `src/lib/coachhelm/v2/gate.ts`. Any value
+- `NEXT_PUBLIC_COACHHELM_ENABLED`: `src/lib/coachhelm/core/gate.ts`. Any value
   except the literal string `false` leaves CoachHelm on.
 
 Add a registry entry back only together with an `isFlagEnabled()` call site.

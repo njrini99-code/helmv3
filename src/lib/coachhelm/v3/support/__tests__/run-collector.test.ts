@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRunInsightCollector, recordRunInsightId } from '../run-collector';
-import { runWithGate } from '@/lib/coachhelm/v2/insights/gate-context';
+import { runWithGate } from '@/lib/coachhelm/core/insights/gate-context';
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 

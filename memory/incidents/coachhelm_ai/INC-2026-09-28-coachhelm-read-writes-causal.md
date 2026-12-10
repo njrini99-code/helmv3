@@ -1,6 +1,6 @@
 # INC-2026-09-28: the player CoachHelm page read still wrote causal relationships
 
-- Feature: `coachhelm_ai` (`src/lib/coachhelm/v2/mining/causal-engine.ts`, `src/lib/coachhelm/v2/orchestrator.ts`)
+- Feature: `coachhelm_ai` (`src/lib/coachhelm/core/mining/causal-engine.ts`, `src/lib/coachhelm/core/orchestrator.ts`)
 - Surface: `GET /golf/dashboard/coachhelm` (player), `getPlayerCoachHelmDashboard`
 - Status: FIX IN PR (agent/health-20260928-0047); production 6ee77e98 (not yet deployed)
 - Risk: R1. Application code only; no schema, RLS, grant or migration change.
@@ -26,7 +26,7 @@ just computed.
 
 ## Proof
 
-- `src/lib/coachhelm/v2/mining/__tests__/causal-engine.read-only.test.ts`:
+- `src/lib/coachhelm/core/mining/__tests__/causal-engine.read-only.test.ts`:
   `persist: false` throws the production message on f466378b and passes with
   the fix; the default-persist control proves the write path is exercised.
 - `player-coachhelm-dashboard-readonly.test.ts` pins the orchestrator wiring.

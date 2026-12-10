@@ -18,7 +18,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 // ---------------------------------------------------------------------------
 // Module-boundary mocks
@@ -222,8 +222,9 @@ describe('getInsightsForCoachWithMeta — P2-15 error vs empty', () => {
   });
 
   it('P058: a capped read discloses total > data.length and capped:true', async () => {
-    // 5 distinct-subject rows; limit 2 → data has 2, total is 5, capped true.
-    const rows = Array.from({ length: 5 }, (_, i) =>
+    // 3 distinct-subject rows for one player (within Slice 0's per-player
+    // cap of 3 open reads); limit 2 → data has 2, total is 3, capped true.
+    const rows = Array.from({ length: 3 }, (_, i) =>
       makeRow({ id: `r-${i}`, metric: `metric_${i}`, confidence: 0.5 + i * 0.05 }),
     );
     activeClient = makeSupabaseMock({ rows, userId: 'coach-1' }) as unknown as SupabaseClient;
@@ -232,7 +233,7 @@ describe('getInsightsForCoachWithMeta — P2-15 error vs empty', () => {
     expect(res.ok).toBe(true);
     if (res.ok) {
       expect(res.data.length).toBe(2);
-      expect(res.total).toBe(5);
+      expect(res.total).toBe(3);
       expect(res.capped).toBe(true);
     }
   });

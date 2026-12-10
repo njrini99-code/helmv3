@@ -23,7 +23,7 @@ const dir = join(process.cwd(), 'src/app/golf/actions');
 const targets = (file: string) => [...readFileSync(join(dir, file), 'utf8').matchAll(/revalidatePath\('([^']+)'\)/g)].map((m) => m[1]!);
 
 describe('revalidatePath targets are Clubhouse screens', () => {
-  it.each(['development.ts', 'intelligence-dashboard.ts', 'tasks.ts', 'calendar-events.ts', 'team-sg-baseline.ts'])('%s revalidates no retired address', (file) => {
+  it.each(['development.ts', 'intelligence-dashboard.ts', 'tasks.ts', 'calendar-events.ts'])('%s revalidates no retired address', (file) => {
     const t = targets(file);
     expect(t.length).toBeGreaterThan(0);
     expect(t.filter((p) => RETIRED.includes(p))).toEqual([]);

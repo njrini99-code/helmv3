@@ -9,7 +9,7 @@
     "lib/admin/data": 29,
     "app/baseball/(dashboard)": 20,
     "app/api/cron": 16,
-    "lib/coachhelm/v2": 15,
+    "lib/coachhelm/core": 15,
     "lib/baseball/coachhelm": 13,
     "app/actions/messages.ts": 12,
     "app/lifting/(dashboard)": 12

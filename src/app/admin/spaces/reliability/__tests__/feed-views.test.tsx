@@ -48,7 +48,7 @@ vi.mock('@/lib/admin/clubhouse/feed-server', () => {
   };
 });
 vi.mock('@/lib/admin/clubhouse/live', () => ({
-  readPipe: async () => pipeStatus({ flagOn: true, state: 'ok', lastEnvelopeAt: new Date(NOW - 60_000).toISOString(), now: NOW, activeHours: true }),
+  readPipe: async () => pipeStatus({ state: 'ok', lastEnvelopeAt: new Date(NOW - 60_000).toISOString(), now: NOW, activeHours: true }),
   readNotes: async () => ok(EMPTY_NOTES),
   readSessionEvents: async () => ok([]),
   // Messages and CoachHelm report; Shell and Practice send nothing.

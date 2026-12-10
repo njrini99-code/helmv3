@@ -55,10 +55,10 @@ The feature currently spans two generations:
 
 ### Engine Code
 
-- `src/lib/coachhelm/v2/**`
+- `src/lib/coachhelm/core/**`
 - `src/lib/coachhelm/v3/**`
 - `src/lib/coachhelm/v3/chat/engine/**`: the chat turn engine on `@anthropic-ai/sdk` (see "CoachHelm chat: the engine").
-- `src/lib/coachhelm/v3/analyst/**`: the analyst, the first slice of the insight engine's replacement. A typed fact sheet per player (35 measures over last 10 / previous 10 / season, measured and estimated strokes gained kept apart, team blocks coach-only), `findNotable` (one season priority per player traced to a band and a counted pattern, at most three tested signals), and a read-only dry run (`scripts/coachhelm/analyst-dry-run.ts`, refuses production). The analyst itself is pure. Its reads (`analyst/reads/`, flag `coachhelm_reads_v1`, team scoped by `COACHHELM_READS_TEAM_IDS`, off everywhere) turn it into one card per player with no model: built per team after each posted round (`postRoundTrigger`) and nightly (roster sweep), saved append-only to the HELD reads table (migration `20261117120000`) only when the content hash changes, and drawn above today's cards on the coach's file on one player (`screens/coachhelm/file/AnalystRead.tsx`). For a listed team the coach's file and the board hide today's note and strength rows and the one-sentence root cause, and What's new, the notification receipts and the Monday brief drop notes and good news (`reads/visibility.ts`, after `applyInsightVisibility`). The coach acts on the card (Set as focus, Not useful, Wrong with a reason: `src/app/golf/actions/coachhelm-reads.ts` over `reads/actions.ts`, RLS session, numbers from the saved read, a page-made id so each write lands once; the HELD focus and feedback tables (migration `20261117121000`)), and the card then says "Focus set {day} on {part} … Since then: N rounds, from A to B" with one word at eight rounds. The coach's Team reads page (`?view=team-reads`, `screens/coachhelm/views/TeamReads.tsx`) says the shared part once and each player's own line. A player sees their own card on Your week (`PlayerReadCard`): served with the service role for one row (the table has no player policy by design, since a row carries coach-only blocks) and stripped by `forPlayer` (no team figure, coach verdict or focus; a read the coach marked down is not shown). Contract: `src/lib/coachhelm/v3/analyst/README.md`.
+- `src/lib/coachhelm/v3/analyst/**`: the analyst, the first slice of the insight engine's replacement. A typed fact sheet per player (35 measures over last 10 / previous 10 / season, measured and estimated strokes gained kept apart, team blocks coach-only), `findNotable` (one season priority per player traced to a band and a counted pattern, at most three tested signals), and a read-only dry run (`scripts/coachhelm/analyst-dry-run.ts`, refuses production). The analyst itself is pure. Its reads (`analyst/reads/`: one card per player with no model, built from the fact sheet) are a pure library the dry run prints; the live wiring behind flag `coachhelm_reads_v1` (saving to `golf_coach_reads`, the coach's card, Team reads, the player's card, the coach's actions and the hiding of notes and good news) and the model-written paragraph (`coachhelm_reads_written_v1`, `analyst/writer/`) were removed on 2026-12-10, never having been live; the tables `golf_coach_reads`, `golf_coach_read_focus` and `golf_coach_read_feedback` remain in production, unused. Contract: `src/lib/coachhelm/v3/analyst/README.md`.
 - `src/app/api/coachhelm/v3/chat/stream/route.ts`: the chat endpoint; it binds the Clubhouse screens' loaders for the tools.
 
 ## Core Data
@@ -353,9 +353,9 @@ entries are history. The tool list and the prompt are described where the tools 
   an in-memory database) and `src/hooks/coachhelm/__tests__/useCoachHelmChat.test.tsx`.
 
 - One-team canary (`src/lib/coachhelm/canary.ts`, env `HELM_COACHHELM_TEAMS`,
-  2026-10-21): the v3 flags `coachhelm_reads_v1_copy`,
+  2026-10-21): the v3 flags
   `coachhelm_data_gap_prompt_v1`, `coachhelm_data_prompts_v2` (the Slice 8b
-  shot-entry prompts, `src/lib/golf/data-prompts/flag.ts`),
+  shot-entry prompts, `src/lib/golf/data-prompts/canary.ts`),
   `coachhelm_corrections_v1`,
   `coachhelm_recheck_v1`, `coachhelm_stale_refresh_v1`, `coachhelm_support_v1`, `coachhelm_team_pool_v1`,
   `coachhelm_verdicts_v1`, `coachhelm_root_cause_diagnosis` and
@@ -611,7 +611,7 @@ entries are history. The tool list and the prompt are described where the tools 
 - Player-facing feedback must be tied to the authenticated player and revalidate the affected dashboard surfaces.
 - Coach-to-team ownership is via `golf_team_coach_staff`; do not infer it from `golf_coaches.team_id`.
 - V2/V3 scoring and generator logic should stay pure where designed as pure engine code; Supabase access belongs in loaders, actions, or orchestration boundaries.
-- Insight lifecycle is decided only by `src/lib/coachhelm/v2/insights/lifecycle-policy.ts` (see `docs/architecture/coachhelm-evidence-contract.md`). A `tentative` row is promoted to `detected` on the first write whose freshly recomputed confidence clears the 0.4 floor; the nightly lifecycle cron only demotes/archives/resolves and never promotes. Promotion is pausable per team via `golf_team_coachhelm_settings.preferences.tentative_promotion_enabled = false`.
+- Insight lifecycle is decided only by `src/lib/coachhelm/core/insights/lifecycle-policy.ts` (see `docs/architecture/coachhelm-evidence-contract.md`). A `tentative` row is promoted to `detected` on the first write whose freshly recomputed confidence clears the 0.4 floor; the nightly lifecycle cron only demotes/archives/resolves and never promotes. Promotion is pausable per team via `golf_team_coachhelm_settings.preferences.tentative_promotion_enabled = false`.
 - Every lifecycle write (`upsertInsight`'s `updateExisting`, the lifecycle
   cron's per-row update) is an optimistic compare-and-set on `lifecycle_state`,
   guarded by the value observed at read time. A concurrent coach action
@@ -713,7 +713,7 @@ entries are history. The tool list and the prompt are described where the tools 
   caption the omission (`pgaOmissionNote`).
   `ApproachMissGenerator.standingTourComparable` no longer force-overrides
   this — it trusts the loader's basis-aware `standing.pga_omitted`.
-- Benchmark provenance (2026-09-23, repair plan N16): a `comparison_source` name is not itself a promise the number is measured. Every `BaselineEntry` in `src/lib/coachhelm/v2/insights/baseline-registry.ts` and every per-gender anchor in `src/lib/coachhelm/v3/counterfactual/cohort-baselines.ts` carries `provenance: 'measured' | 'derived'` plus a `sourceNote` next to the value. A `'derived'` entry's `label` must read as a target/estimate and must never say "average"/"avg"/"norm"/"measured" — enforced by `baseline-registry.test.ts`'s `N16: derived entries never carry measured-sounding wording` block and `cohort-baselines.test.ts`'s `typed provenance metadata` block. Since Q-88 every putt-make/scrambling/GIR anchor is `'measured'` and read from `TOUR_STANDARDS` (`golf_pga_standards`, PGA for men and LPGA for women, read 2026-09-30); the women's college estimates are gone, but the men's green-hit-by-band anchors (`GREEN_HIT_ANCHORS`) are `'derived'` too — an approximate Tour band figure the `approach_miss` generator has always printed, not part of that verification pass. `baselineRegistry` itself has no live caller anywhere in the codebase (dead code, kept corrected regardless — see that file's own LIVENESS note); `d1_avg`/`d3_avg`/`naia_avg`/`juco_avg` have zero producers. Full contract: `docs/architecture/coachhelm-evidence-contract.md`'s "Provenance: measured vs. derived" section.
+- Benchmark provenance (2026-09-23, repair plan N16): a `comparison_source` name is not itself a promise the number is measured. Every `BaselineEntry` in the v2 `insights/baseline-registry.ts` (no caller; deleted 2026-12-10) and every per-gender anchor in `src/lib/coachhelm/v3/counterfactual/cohort-baselines.ts` carries `provenance: 'measured' | 'derived'` plus a `sourceNote` next to the value. A `'derived'` entry's `label` must read as a target/estimate and must never say "average"/"avg"/"norm"/"measured" — enforced by `baseline-registry.test.ts`'s `N16: derived entries never carry measured-sounding wording` block and `cohort-baselines.test.ts`'s `typed provenance metadata` block. Since Q-88 every putt-make/scrambling/GIR anchor is `'measured'` and read from `TOUR_STANDARDS` (`golf_pga_standards`, PGA for men and LPGA for women, read 2026-09-30); the women's college estimates are gone, but the men's green-hit-by-band anchors (`GREEN_HIT_ANCHORS`) are `'derived'` too — an approximate Tour band figure the `approach_miss` generator has always printed, not part of that verification pass. `baselineRegistry` itself has no live caller anywhere in the codebase (dead code, kept corrected regardless — see that file's own LIVENESS note); `d1_avg`/`d3_avg`/`naia_avg`/`juco_avg` have zero producers. Full contract: `docs/architecture/coachhelm-evidence-contract.md`'s "Provenance: measured vs. derived" section.
 - Severity ordering (2026-09-12, N5): `golf_coach_insights.priority` is TEXT
   and sorts alphabetically at the database. Never `.order('priority')`. Rank
   feeds with `rankEvidenceInsights`; order a "sort by priority" list with
@@ -775,7 +775,7 @@ entries are history. The tool list and the prompt are described where the tools 
   survivor's own rank position (ported from PR #2073). A row another
   generator wrote on the same subject still loses to the higher-ranked row,
   as before. Unflagged: it only changes which of two copies is shown.
-  Behind `coachhelm_reads_v1_copy` (off everywhere), `deliverReads`
+  Always (flag `coachhelm_reads_v1_copy` removed 2026-12-10), `deliverReads`
   (`insight-delivery-reads.ts`, pure) runs after collapse, dedupe and the
   player's dismissals on the player feed, the coach feed and team sweep,
   the Hub pick, the round-review takeaway, the roster sweep and the coach
@@ -797,12 +797,12 @@ entries are history. The tool list and the prompt are described where the tools 
   unchanged: `insights-coachhelm.ts` `loadEvidenceBackedInsights`,
   `signal-groups.ts`, `insights-feed.ts`, `intelligence-dashboard.ts`.
 - Budget-sensitive LLM behavior should use team settings and persisted usage, not hardcoded token math.
-- The enable gate (`src/lib/coachhelm/v2/gate.ts`) fails closed: a failed read
+- The enable gate (`src/lib/coachhelm/core/gate.ts`) fails closed: a failed read
   of the coach or player row (LIVE-17), the coach's settings, staffed teams, a
   player's active memberships or the teams' settings answers
   `effectivelyEnabled=false` ("CoachHelm settings lookup failed") and logs it; a
   missing row still means the enabled default (Q-146, 2026-10-01;
-  `src/test/coachhelm/v2/gate-batching.test.ts`).
+  `src/test/coachhelm/core/gate-batching.test.ts`).
 - Post-round analysis returns a typed `AnalysisOutcome` (repair plan R3,
   2026-09-12; `src/lib/coachhelm/v3/engine/analysis-outcome.ts`):
   `succeeded | partial | waiting_for_data | not_applicable | disabled |
@@ -823,7 +823,7 @@ entries are history. The tool list and the prompt are described where the tools 
   the round parked.
 - **Database fan-out is bounded (#2061, 2026-09-24 pool exhaustion).**
   `analyzePlayer` runs its ~21 Tier-1 generators through
-  `runTier1Generators` (`src/lib/coachhelm/v2/tier1-runner.ts`): at most
+  `runTier1Generators` (`src/lib/coachhelm/core/tier1-runner.ts`): at most
   `TIER1_GENERATOR_CONCURRENCY` (4) in flight, not all at once, and each
   generator retried ONCE after a short backoff (250–500ms) when it fails on
   a transient database fault — a v2 rejection or a v3 `{ status: 'failed' }`
@@ -1211,10 +1211,9 @@ Coach chat runs on Claude Sonnet 5.5 at effort medium (`MODEL_FOR_TASK.coach_cha
 Fixture for screenshots: `/fairway-preview/coachhelm-evidence` (`?live` replays
 the motion; dev only).
 
-Miss Compass, data half (CoachHelm Studio Phase 1, flag `coachhelm_miss_compass_v1`,
-off everywhere, 2026-11-12). Team scoped: on only for teams listed in
-`COACHHELM_MISS_COMPASS_TEAM_IDS` (`chat/visuals/miss-compass-flag.ts`, fail
-closed), and for a coach only. Then `get_shots` asks `getShotPattern` for its
+Miss Compass, data half (CoachHelm Studio Phase 1, 2026-11-12; its flag
+`coachhelm_miss_compass_v1` and team list were removed 2026-12-10 and it is on
+for every coach). For a coach only (never a player's own Ask), `get_shots` asks `getShotPattern` for its
 `drawer`: per miss direction, the shots behind the wedge (`missShotsOf`: id,
 round, hole, date, course, from and left in feet, lie; on a team-wide read also
 `player`, the round's player named from `ctx.roster`, null when no longer on
@@ -1222,17 +1221,17 @@ it; none on a read of one player), at most 40 with the true count, newest round
 first, in `detail.ui_only.miss_shots`. `chat/ui-only.ts`
 names that key; the model's text (`plain`/`detailLines`), the grounding check's
 supported numbers, `summarise_data`'s rows, an `about` `row:` reference and the
-thread's generic tables all pass it over, so with the flag on the model's words
-and the figures an answer is checked against are what they were. It is stored
+thread's generic tables all pass it over, so the model's words and the figures
+an answer is checked against are what they would be without it. It is stored
 with the read, and the compiler copies it, with the read's `evidence_ref`, into
 the `miss_pattern` block's optional `shots` (only when every direction's count
 equals its wedge's). "Ask about these shots" sends `about` with
 `key: "shots:<direction>"`; `engine/about.ts` checks the direction is one of the
 eight and holds shots in the STORED read, and tells the model the count and the
-rounds (date, course, id), never a shot's distance or a player's name. Flag off: no `ui_only`, no
-`shots`, today's read and drawing. Tests: `chat/__tests__/miss-compass-data.test.ts`
-(truth, on/off equality, a sentinel through every reader, the selection, the
-compiler, replay, the flag) and `miss-compass-get-shots.test.ts`.
+rounds (date, course, id), never a shot's distance or a player's name. A player's
+Ask: no `ui_only`, no `shots`, the plain drawing. Tests: `chat/__tests__/miss-compass-data.test.ts`
+(truth, with/without drawer equality, a sentinel through every reader, the selection, the
+compiler, replay) and `miss-compass-get-shots.test.ts`.
 
 ### Ask after the owner's preview walk (2026-11-12)
 
@@ -1482,7 +1481,7 @@ From `~/helm-audit-runs/2026-12-02-coachhelm-audit/REPORT.md`; the owner approve
 
 - The grounding audit does not flag a plain calendar year (2026-09-30). `auditNumericClaims` blanks a year, or a season span like "2025-26", out of the text after the date audit and before the number scan (`CALENDAR_YEAR` in `provenance.ts`): 1900-2099 only, an integer that is not the start of a decimal or a signed, prefixed or percent value, and not followed within two words by a unit of measurement (yards, feet, meters, miles, mph, pounds, degrees). "1250 yards", "2050 yards", "2026%" and "2026.5" are still flagged; a dated expression ("Aug 16, 2026") is still audited as a whole. Putts, strokes, shots and rounds are deliberately not on the unit list ("in 2026 putts per round fell", "in 2026 she shot 84" are ordinary years). The typed claim gate (`claim-validator.ts`, flag `coachhelm_chat_claim_gate`, off) has its own uncited-number scan and was not changed. Tests: `chat-provenance.test.ts`, "calendar years".
 - (Mechanism superseded 2026-11-10: the server now holds the waiting card and declines it itself, see "CoachHelm chat: the engine" above; `denyAbandonedApprovals` is deleted.) A Confirm card the coach never answers is a Cancel when they ask something else (2026-09-30). The server half of Confirm is proven through the real `streamText` (`chat-approval-server.test.ts`, once under the v3 `__tests__` folder (this file was removed in the 2026-11-10 CoachHelm chat rebuild): an approved thread runs the gated write once, a declined one does not). The browser resends the whole thread with every question, so an unanswered `approval-requested` card followed by a newer user message used to reach the SDK as a tool call with no result, and the request died with "Tool result is missing for tool call …" before the model ran (production 2026-08-26 18:54:06, the only proposal recorded after the July Confirm fix), for every later question in the thread until the card was answered. That was ai 7.0.37; on ai 7.0.128 `convertToModelMessages` strips such a card itself, so the request survives but the proposal silently vanishes from the prompt (the "why the guard exists" case in that test pins this). `denyAbandonedApprovals` (`abandoned-approvals.ts`, once in the v3 `chat` folder (this file was removed in the 2026-11-10 CoachHelm chat rebuild), called in `chat/stream/route.ts` before `convertToModelMessages`) turns any still-pending card that has a newer user message after it into a denial: nothing is created and the model reads that the coach did not confirm it. `ChatThread` draws the same card as "Cancelled. Nothing was created." (it is not drawn as cancelled when a receipt for its idempotency key exists anywhere in the thread, since after a reload the approval state is not replayed and the receipt is the only proof the write ran). The `golf_coachhelm_action_runs` row is not updated: it stays `proposed`.
-- A question started on the Brief tab (`CoachIntelligenceHome` → `?q=` → the Ask page) auto-submits exactly once through `PromptComposer`'s own `submit()` (2026-09-02). Since 2026-09-24 (audit DATA-15) that auto-submit requires a hand-off token: the Brief tab calls `markAskHandoff(question)` just before navigating, and `AskSurface` auto-sends only when `hasAskHandoff(question)` matches (same question, under 60 s old, one use; `src/lib/golf/ask-handoff.ts`, sessionStorage). A bare, pasted, emailed or crawled `?q=` link only pre-fills the composer, so it can no longer spend an LLM call or create a conversation on its own. `AskSurface` strips `q` from the URL the moment the submit is kicked off, before the server has minted a conversation, so a refresh or back-navigation in that window cannot resend it. `PromptComposer` also now restores the just-submitted text into the field on a failed turn (never on success) instead of the previous unconditional clear-on-submit, so a failure does not force retyping. See src/components/golf/coachhelm/chat/PromptComposer.tsx, `CoachHelmChat.tsx` (`autoSubmitInitialInput`), and `AskSurface.tsx`.
+- A question started on the Brief tab (`CoachIntelligenceHome` → `?q=` → the Ask page) auto-submits exactly once through `PromptComposer`'s own `submit()` (2026-09-02). Since 2026-09-24 (audit DATA-15) that auto-submit requires a hand-off token: the Brief tab calls `markAskHandoff(question)` just before navigating, and `AskSurface` auto-sends only when `hasAskHandoff(question)` matches (same question, under 60 s old, one use; sessionStorage). Clubhouse's Ask never auto-sends `?q=`: it only seeds the box (`chat/Ask.tsx`, `useSeedOnce`), so the token module was removed 2026-12-10. A bare, pasted, emailed or crawled `?q=` link only pre-fills the composer, so it can no longer spend an LLM call or create a conversation on its own. `AskSurface` strips `q` from the URL the moment the submit is kicked off, before the server has minted a conversation, so a refresh or back-navigation in that window cannot resend it. `PromptComposer` also now restores the just-submitted text into the field on a failed turn (never on success) instead of the previous unconditional clear-on-submit, so a failure does not force retyping. See src/components/golf/coachhelm/chat/PromptComposer.tsx, `CoachHelmChat.tsx` (`autoSubmitInitialInput`), and `AskSurface.tsx`.
 - A route's `loading.tsx` reserves the page's paint at t=0 — for a
   `'use client'` page holding its own `loading` state that is that
   component's loading branch, not its settled layout. A route whose
@@ -1545,7 +1544,7 @@ From `~/helm-audit-runs/2026-12-02-coachhelm-audit/REPORT.md`; the owner approve
   least five samples, matching the persisted insight writer's Rule 1
   validation contract (`upsertInsight` throws `InsightEvidenceRefusal` below
   the floor). `generateWorstHolesInsights` and `generateWarmupHoleInsight`
-  (`src/lib/coachhelm/v2/mining/course-management.ts`) route that refusal
+  (`src/lib/coachhelm/core/mining/course-management.ts`) route that refusal
   through `isEvidenceRefusal()` and log it as a quiet, non-paging event —
   the same pattern `v3/composite/synthesis.ts` uses. Before this was wired
   up, the refusal reached `logServerError` unconditionally and paged as a

@@ -184,8 +184,7 @@ function makeSupabaseMock(opts: {
       contains: vi.fn().mockReturnThis(),
       gte: vi.fn().mockReturnThis(),
       lte: vi.fn().mockReturnThis(),
-      // getTopInsightForPlayer's urgent-priority pass applies a best-effort
-      // abort budget (BEST_EFFORT_QUERY_TIMEOUT_MS) via `.abortSignal(...)`.
+      // Best-effort reads apply an abort budget (BEST_EFFORT_QUERY_TIMEOUT_MS) via `.abortSignal(...)`.
       abortSignal: vi.fn().mockReturnThis(),
       then: (resolve: (v: typeof terminal) => void) => Promise.resolve(resolve(terminal)),
     };
@@ -243,7 +242,9 @@ function makeSupabaseMock(opts: {
         table === 'golf_team_members' ||
         table === 'golf_team_coach_staff' ||
         table === 'golf_coachhelm_coach_weights' ||
-        table === 'golf_coaches'
+        table === 'golf_coaches' ||
+        // The pinned-read lookup (a live focus area's source reads), on every delivery since reads_v1_copy was removed.
+        table === 'golf_player_focus_areas'
       ) {
         return buildEmptyLookupBuilder();
       }
@@ -284,8 +285,7 @@ describe('getTopInsightForPlayer', () => {
     const sb = makeSupabaseMock({
       userId: 'u-1',
       insightQueries: [
-        { data: [], error: null }, // urgent pass: empty
-        { data: [], error: null }, // ranking pass: empty
+        { data: [], error: null }, // the ranking pass (the only insight query since reads_v1_copy was removed): empty
       ],
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -307,8 +307,7 @@ describe('getTopInsightForPlayer', () => {
     const sb = makeSupabaseMock({
       userId: 'u-1',
       insightQueries: [
-        { data: [urgent], error: null },     // urgent-priority pass
-        { data: [urgent, highImpact], error: null }, // (not reached if urgent wins)
+        { data: [urgent, highImpact], error: null }, // the ranking pass: urgent ranks first
       ],
     });
 
@@ -336,8 +335,7 @@ describe('getTopInsightForPlayer', () => {
     const sb = makeSupabaseMock({
       userId: 'u-1',
       insightQueries: [
-        { data: [], error: null },           // urgent pass empty
-        { data: [a, b, c], error: null },    // ranking pass
+        { data: [a, b, c], error: null },    // the ranking pass
       ],
     });
 
@@ -370,10 +368,7 @@ describe('getTopInsightForPlayer', () => {
     });
     const sb = makeSupabaseMock({
       userId: 'u-1',
-      insightQueries: [
-        { data: [], error: null },
-        { data: [row], error: null },
-      ],
+      insightQueries: [{ data: [row], error: null }],
     });
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

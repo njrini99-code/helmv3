@@ -2,32 +2,40 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
 /**
- * The demo refresh cron (DD-01): nothing happens while its flag is off, a
- * database without the generator's migration is a quiet no-op, and a refresh
- * whose result fails the coverage check fails the run so the jobs board shows
- * it.
+ * The daily demo cron: it puts the shared demo login back to its configured email and password, and nothing else. A
+ * login it cannot find, or a restore that fails, is logged and never fails the run.
  */
 
 const mocks = vi.hoisted(() => ({
-  enabled: false,
-  refresh: vi.fn(),
+  creds: { email: 'Demo-Coach@helm.test', password: 'pw-0123456789abcdef' } as { email: string; password: string } | null,
+  user: { data: { id: 'demo-user' } as { id: string } | null, error: null as { message: string } | null },
+  updateUserById: vi.fn(async (..._a: unknown[]) => ({ error: null as { message: string } | null })),
+  lookups: [] as Array<{ table: string; column: string; value: unknown }>,
   inserted: [] as Record<string, unknown>[],
-  events: [] as Array<{ message: string; severity: string }>,
+  errors: [] as string[],
 }));
 
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
-    from: () => ({
+    from: (table: string) => ({
       insert: (row: Record<string, unknown>) => {
         mocks.inserted.push(row);
         return Promise.resolve({ data: null, error: null });
       },
+      select: () => ({
+        eq: (column: string, value: unknown) => {
+          mocks.lookups.push({ table, column, value });
+          return { maybeSingle: async () => mocks.user };
+        },
+      }),
     }),
+    auth: { admin: { updateUserById: mocks.updateUserById } },
   }),
 }));
 vi.mock('@/lib/server-error-logger', () => ({
-  logServerEvent: vi.fn(async (message: string, _ctx: unknown, severity = 'info') => {
-    mocks.events.push({ message, severity });
+  logServerEvent: vi.fn(async () => {}),
+  logServerError: vi.fn(async (message: string) => {
+    mocks.errors.push(message);
   }),
 }));
 vi.mock('@/lib/observability/cron-monitors', () => ({
@@ -35,8 +43,7 @@ vi.mock('@/lib/observability/cron-monitors', () => ({
   finishCronCheckIn: () => {},
   flushCronCheckIn: async () => {},
 }));
-vi.mock('@/lib/golf/demo/flag', () => ({ isDemoRefreshEnabled: () => mocks.enabled }));
-vi.mock('@/lib/golf/demo/refresh', () => ({ refreshDemoTeam: mocks.refresh }));
+vi.mock('@/lib/demo/config.server', () => ({ getDemoCoachCredentials: () => mocks.creds }));
 
 function request(secret = 'cron-secret'): NextRequest {
   return new NextRequest('https://helmsportslabs.com/api/cron/golf-demo-refresh', {
@@ -49,68 +56,47 @@ async function run(secret?: string) {
   return GET(request(secret));
 }
 
-function report(checks: Array<{ id: string; ok: boolean; detail: string }>) {
-  const errors = checks.filter((c) => !c.ok).length;
-  return {
-    today: '2026-11-16',
-    result: {
-      tables: [
-        { table: 'golf_events', upserted: 3, skipped: ['x'], removed: 1, unchanged: 90 },
-        { table: 'golf_rounds', upserted: 5, skipped: [], removed: 0, unchanged: 200 },
-      ],
-      roundsFinished: 5,
-    },
-    written: { ok: errors === 0, errors, warnings: 0, checks },
-  };
-}
-
 describe('GET /api/cron/golf-demo-refresh', () => {
   beforeEach(() => {
     vi.resetModules();
     vi.stubEnv('CRON_SECRET', 'cron-secret');
-    mocks.enabled = false;
-    mocks.refresh.mockReset();
+    mocks.creds = { email: 'Demo-Coach@helm.test', password: 'pw-0123456789abcdef' };
+    mocks.user = { data: { id: 'demo-user' }, error: null };
+    mocks.updateUserById.mockClear();
+    mocks.lookups.length = 0;
     mocks.inserted.length = 0;
-    mocks.events.length = 0;
+    mocks.errors.length = 0;
   });
   afterEach(() => vi.unstubAllEnvs());
 
   it('refuses a call without the cron secret', async () => {
     const res = await run('wrong');
     expect(res.status).toBe(401);
-    expect(mocks.refresh).not.toHaveBeenCalled();
+    expect(mocks.updateUserById).not.toHaveBeenCalled();
   });
 
-  it('does nothing while the flag is off', async () => {
-    const res = await run();
-    expect(await res.json()).toEqual({ ok: true, skipped: 'flag_off' });
-    expect(mocks.refresh).not.toHaveBeenCalled();
-  });
-
-  it('writes, and reports the counts as scalars for the heartbeat', async () => {
-    mocks.enabled = true;
-    mocks.refresh.mockResolvedValueOnce(report([{ id: 'scorecards-distinct', ok: true, detail: '' }]));
+  it('puts the demo login back to its configured email and password', async () => {
     const res = await run();
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ ok: true, today: '2026-11-16', upserted: 8, removed: 1, skipped_not_generated: 1, rounds_finished: 5, check_errors: 0 });
-    expect(mocks.refresh).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ apply: true }));
-    expect(mocks.events.at(-1)).toEqual({ message: 'Demo team refreshed for 2026-11-16', severity: 'info' });
+    expect(await res.json()).toEqual({ ok: true });
+    expect(mocks.lookups).toEqual([{ table: 'users', column: 'email', value: 'demo-coach@helm.test' }]);
+    expect(mocks.updateUserById).toHaveBeenCalledWith('demo-user', { email: 'Demo-Coach@helm.test', password: 'pw-0123456789abcdef' });
+    expect(mocks.errors).toEqual([]);
   });
 
-  it('fails the run when the refreshed team fails its coverage check', async () => {
-    mocks.enabled = true;
-    mocks.refresh.mockResolvedValueOnce(report([{ id: 'scorecards-distinct', ok: false, detail: '2 players share a scorecard' }]));
-    const res = await run();
-    expect(res.status).toBe(500);
-    expect((await res.json()).error).toContain('scorecards-distinct: 2 players share a scorecard');
-  });
-
-  it('is a quiet no-op when the generator migration is not applied', async () => {
-    mocks.enabled = true;
-    const { DemoPlumbingMissingError } = await import('@/lib/golf/demo/writer');
-    mocks.refresh.mockRejectedValueOnce(new DemoPlumbingMissingError('golf_demo_begin: missing'));
+  it('logs a demo login it cannot find, and still answers ok', async () => {
+    mocks.user = { data: null, error: null };
     const res = await run();
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, skipped: 'migration_not_applied' });
+    expect(mocks.updateUserById).not.toHaveBeenCalled();
+    expect(mocks.errors.some((m) => m.includes('demo login not found'))).toBe(true);
+  });
+
+  it('does nothing without configured credentials', async () => {
+    mocks.creds = null;
+    const res = await run();
+    expect(res.status).toBe(200);
+    expect(mocks.lookups).toEqual([]);
+    expect(mocks.updateUserById).not.toHaveBeenCalled();
   });
 });

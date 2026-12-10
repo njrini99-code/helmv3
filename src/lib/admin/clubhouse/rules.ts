@@ -177,9 +177,8 @@ export function pageWentQuiet(i: { page: string; usualViewsPerHour: number; last
 }
 
 /** R-09 Pipe silent: no envelopes at all for 15 minutes in active hours. While it holds, every "all clear" is untrusted. */
-export function pipeSilent(i: { lastEnvelopeAt: number | null; now: number; activeHours: boolean; switchedOff: boolean }): BridgeAlert | null {
-  // A pipe switched off by the kill switch is reported as off (B11), not as silent.
-  if (!i.activeHours || i.switchedOff) return null;
+export function pipeSilent(i: { lastEnvelopeAt: number | null; now: number; activeHours: boolean }): BridgeAlert | null {
+  if (!i.activeHours) return null;
   const quietFor = i.lastEnvelopeAt === null ? Infinity : i.now - i.lastEnvelopeAt;
   if (quietFor < 15 * 60_000) return null;
   return {

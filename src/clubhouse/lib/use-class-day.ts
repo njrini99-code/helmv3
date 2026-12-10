@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { observeRealtimeChannel } from '@/lib/observability/supabase/realtime';
 import { readMyClassDay, readTeamClassDay, type ChClassRead } from '../data/class-day';
-import type { ChClassDay, ChMyClassDay } from '../data/class-day-shape';
+import type { ChClassDay, ChMyClassDay } from '@/lib/golf/class-day-shape';
 import { instantAt } from '../data/class-status';
 import { chReport } from './track';
 import { useNow } from './use-now';
@@ -23,7 +23,7 @@ import { useNow } from './use-now';
  *
  * Fail open: a payload older than 15 minutes (offline) reads as no payload, an unavailable RPC (migrations not
  * applied) and a refused call read as nothing, and a failed refresh keeps the last good payload until it is stale.
- * Disabled (`enabled` false) means no fetch, no listener, no channel: with the flag off nothing here runs.
+ * Disabled (`enabled` false) means no fetch, no listener, no channel (a caller that has no team or is the wrong role).
  */
 
 /** A payload this old is not claimed (offline rule). */

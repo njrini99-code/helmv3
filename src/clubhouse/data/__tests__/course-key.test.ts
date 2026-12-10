@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { courseHref, courseKeyString, groupCourseRounds, parseCourseKey, resolveCourseKey } from '../course-key';
+import { courseDisplayName, courseFilterKey, courseHref, courseKeyString, groupCourseRounds, parseCourseKey, resolveCourseKey, roundCourseKey } from '../course-key';
+import { courseKeyOf } from '../stats-figures';
+import { matchesFilter, parseFilter } from '../stats-filter';
 
 const ID = '3f8e2a4c-1b7d-4c1e-9a5b-6d2f7e8a9b01';
 const ID2 = '9c1d5e7a-2b3f-4a6c-8d0e-1f2a3b4c5d6e';
@@ -52,5 +54,42 @@ describe('courseHref', () => {
     expect(courseHref({ kind: 'id', id: ID })).toBe(`/golf/dashboard/rounds/course/${ID}`);
     expect(courseHref('n-marsh%20creek', { player: 'p1', hole: 14, window: 'season' })).toBe('/golf/dashboard/rounds/course/n-marsh%20creek?player=p1&hole=14&w=season');
     expect(courseHref(ID, { hole: 19 })).toBe(`/golf/dashboard/rounds/course/${ID}`);
+  });
+});
+
+describe('one course, one key and one name (2026-12-10: 320 of 1294 production rounds had no course_id, 24 named it otherwise)', () => {
+  const linked = { course_id: ID, course_name: 'finley', course_library_name: 'Finley Golf Club' };
+  const typed = { course_id: null, course_name: 'Finley  golf club' };
+
+  it('keys a round on its library id when it has one, else on its normalized typed name', () => {
+    expect(roundCourseKey(linked)).toEqual({ kind: 'id', id: ID });
+    expect(roundCourseKey({ course_id: ID.toUpperCase(), course_name: null })).toEqual({ kind: 'id', id: ID });
+    expect(roundCourseKey({ course_id: null, course_name: 'Pinehurst No. 2' })).toEqual({ kind: 'name', normalized: 'pinehurst 2' });
+    expect(roundCourseKey({ course_id: null, course_name: '  ' })).toBeNull();
+  });
+
+  it('names a linked round by its library course, whatever was typed on it, and a typed round by its tidied name', () => {
+    expect(courseDisplayName(linked)).toBe('Finley Golf Club');
+    expect(courseDisplayName({ course_id: ID, course_name: 'finley', course_library_name: null })).toBe('Finley');
+    expect(courseDisplayName({ course_id: null, course_name: 'pine lakes', course_library_name: 'Ignored' })).toBe('Pine Lakes');
+  });
+
+  it('the Rounds library, the course page, Stats’ toughest holes and its course filter all agree', () => {
+    // Grouping: the id round and a differently typed round under the same id are one group, named by the library.
+    const g = groupCourseRounds([r('1', null, 'Finley'), { id: '2', ...linked }, { id: '3', course_id: ID, course_name: 'Finley GC (back tees)' }]);
+    expect([...g.keys()]).toEqual([ID]);
+    expect(g.get(ID)!.name).toBe('Finley Golf Club');
+    expect(g.get(ID)!.rounds.map((x) => x.id)).toEqual(['1', '2', '3']);
+    // Toughest holes: the same id key and the same name.
+    expect(courseKeyOf(linked)).toEqual({ key: ID, name: 'Finley Golf Club' });
+    expect(courseKeyOf({ course_id: ID, course_name: 'Finley GC (back tees)', course_library_name: 'Finley Golf Club' })?.key).toBe(ID);
+    // The filter: picked by its name, it keeps every round of that library course and a typed round of the same name.
+    const f = parseFilter({ course: 'Finley Golf Club', window: 'last10' });
+    const row = (course: string | null) => ({ id: 'x', date: '2026-09-01', kind: null, course, holes: 18 });
+    expect(matchesFilter(row(courseDisplayName(linked)), f, '2026-08-01')).toBe(true);
+    expect(matchesFilter(row(courseDisplayName(typed)), f, '2026-08-01')).toBe(true);
+    expect(matchesFilter(row('Marsh Creek'), f, '2026-08-01')).toBe(false);
+    expect(matchesFilter(row(null), f, '2026-08-01')).toBe(false);
+    expect(courseFilterKey('FINLEY golf  club')).toBe(courseFilterKey(linked));
   });
 });

@@ -146,7 +146,7 @@ export interface ShotRecord {
   approachMissLieType?: 'fairway' | 'rough' | 'bunker' | 'hazard';
   distanceFromGreenYards?: number;
   /**
-   * CoachHelm Slice 8b (`coachhelm_data_prompts_v2`): on a tee shot that
+   * CoachHelm Slice 8b: on a tee shot that
    * finished in the rough or an 'other' lie, whether the next shot was a
    * recovery or a forced layup ("Recovery / layup": it could not go at the
    * green) — true — or a clear shot — false. Absent when nobody was asked.

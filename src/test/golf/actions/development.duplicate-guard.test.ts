@@ -103,7 +103,9 @@ function makeFocusAreaTable(initialRows: FaRow[] = []) {
 }
 
 function emptyTable() {
-  return { select: () => ({}), insert: () => ({}) };
+  // A select on any other table (the evidence-revision read of golf_coach_insights) finds no row.
+  const none = { eq: () => none, maybeSingle: async () => ({ data: null, error: null }) };
+  return { select: () => none, insert: () => ({}) };
 }
 
 beforeEach(() => {

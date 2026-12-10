@@ -1,17 +1,15 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../lib/haptics', () => ({ haptic: vi.fn() }));
 // The live write is the server action; every test here hands the chips its own.
 vi.mock('@/app/golf/actions/coachhelm-corrections', () => ({ recordCoachHelmCorrection: vi.fn() }));
-const flagOn = vi.hoisted(() => ({ value: true }));
-vi.mock('@/lib/coachhelm/v3/corrections/flag', () => ({ CORRECTIONS_FLAG: 'coachhelm_corrections_v1', isCorrectionsEnabled: () => flagOn.value }));
 
 import type { CorrectionResult } from '@/lib/coachhelm/v3/corrections/input';
 import { readCorrections } from '../../../data/coachhelm-corrections';
-import { correctionsOf, ENGINE_OFF, laterRoundsLeft, snoozeRoundsSince, type ChCorrections, type ChCorrectionsInput } from '../../../data/coachhelm-engine-shape';
+import { correctionsOf, laterRoundsLeft, snoozeRoundsSince, type ChCorrections, type ChCorrectionsInput } from '../../../data/coachhelm-engine-shape';
 import { toChInsight } from '../../../data/coachhelm-map';
 import { haptic } from '../../../lib/haptics';
 import { PREVIEW_TOUR, slope } from '../../../preview/fixtures-coachhelm';
@@ -25,7 +23,6 @@ const COACH: ChCorrectionsInput = { role: 'coach', latest: null, laterRounds: nu
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
-  flagOn.value = true;
 });
 
 function writesThat(answer: CorrectionResult | Error) {
@@ -59,12 +56,13 @@ describe('correction chips: the shape', () => {
     expect(laterRoundsLeft(5)).toBeNull();
   });
 
-  it('puts the chips on a card with every engine flag off, and nothing without them', () => {
+  it('puts the chips on a card when the loader passes them, and none without them', () => {
     const row = slope('p-1');
-    const plain = toChInsight(row, { tour: PREVIEW_TOUR, engine: { flags: ENGINE_OFF, now: '2026-10-19T00:00:00Z' } });
-    expect(plain.engine).toBeUndefined();
-    const withChips = toChInsight(row, { tour: PREVIEW_TOUR, engine: { flags: ENGINE_OFF, now: '2026-10-19T00:00:00Z', corrections: COACH } });
-    expect(withChips.engine).toEqual({ corrections: { insightId: row.id, role: 'coach', kinds: expect.any(Array), latest: null, laterRounds: null } });
+    const plain = toChInsight(row, { tour: PREVIEW_TOUR, engine: { now: '2026-10-19T00:00:00Z' } });
+    expect(plain.engine?.corrections).toBeUndefined();
+    const withChips = toChInsight(row, { tour: PREVIEW_TOUR, engine: { now: '2026-10-19T00:00:00Z', corrections: COACH } });
+    expect(withChips.engine?.corrections).toEqual({ insightId: row.id, role: 'coach', kinds: expect.any(Array), latest: null, laterRounds: null });
+    expect(toChInsight(row, { tour: PREVIEW_TOUR }).engine).toBeUndefined();
   });
 
   it('says an answer quietly, with the reason under Not this', () => {
@@ -161,31 +159,25 @@ describe('readCorrections (the loader)', () => {
   };
   const reads = [{ id: READ_ID, playerId: 'p-1' }];
 
-  beforeEach(() => {
-    flagOn.value = true;
-  });
-
-  it('reads nothing with the flag off', async () => {
-    flagOn.value = false;
+  it('reads nothing when there are no reads', async () => {
     const client = sb({ data: [], error: null });
-    expect(await readCorrections(client, { role: 'coach', teamIds: ['t-1'], reads })).toBeNull();
+    expect(await readCorrections(client, { role: 'coach', reads: [] })).toBeNull();
     expect((client as unknown as { from: ReturnType<typeof vi.fn> }).from).not.toHaveBeenCalled();
   });
 
-  it('says the answers did not load (onFail) when the read fails, and says nothing when the flag is off or the table is missing (S8)', async () => {
+  it('says the answers did not load (onFail) when the read fails, and says nothing when there are no reads or the table is missing (S8)', async () => {
     const failed = vi.fn();
-    expect(await readCorrections(sb({ data: null, error: { code: 'XX000', message: 'down' } }), { role: 'coach', teamIds: ['t-1'], reads, onFail: failed })).toBeNull();
+    expect(await readCorrections(sb({ data: null, error: { code: 'XX000', message: 'down' } }), { role: 'coach', reads, onFail: failed })).toBeNull();
     expect(failed).toHaveBeenCalledTimes(1);
     const quiet = vi.fn();
-    await readCorrections(sb({ data: null, error: { code: '42P01' } }), { role: 'coach', teamIds: ['t-1'], reads, onFail: quiet });
-    flagOn.value = false;
-    await readCorrections(sb({ data: [], error: null }), { role: 'coach', teamIds: ['t-1'], reads, onFail: quiet });
+    await readCorrections(sb({ data: null, error: { code: '42P01' } }), { role: 'coach', reads, onFail: quiet });
+    await readCorrections(sb({ data: [], error: null }), { role: 'coach', reads: [], onFail: quiet });
     expect(quiet).not.toHaveBeenCalled();
   });
 
   it('hides the chips when the held table is missing, without throwing', async () => {
     for (const code of ['42P01', 'PGRST205']) {
-      expect(await readCorrections(sb({ data: null, error: { code } }), { role: 'coach', teamIds: ['t-1'], reads })).toBeNull();
+      expect(await readCorrections(sb({ data: null, error: { code } }), { role: 'coach', reads })).toBeNull();
     }
   });
 
@@ -194,7 +186,7 @@ describe('readCorrections (the loader)', () => {
       { insight_id: READ_ID, kind: 'confirm', reason: null, created_at: '2026-10-19T00:00:00Z' },
       { insight_id: READ_ID, kind: 'not_this', reason: 'wrong', created_at: '2026-10-18T00:00:00Z' },
     ];
-    const out = await readCorrections(sb({ data: rows, error: null }), { role: 'player', teamIds: ['t-1'], reads });
+    const out = await readCorrections(sb({ data: rows, error: null }), { role: 'player', reads });
     expect(out?.get(READ_ID)).toEqual({ role: 'player', latest: { kind: 'confirm', reason: null }, laterRounds: null });
   });
 
@@ -203,7 +195,7 @@ describe('readCorrections (the loader)', () => {
     const full = { holes_played: 18, total_score: 80, front_nine: 40, back_nine: 40, total_putts: 31 };
     const round = (id: string, round_date: string, created_at: string, over: Record<string, unknown> = {}) => ({ id, round_date, created_at, ...full, ...over });
     const left = async (rounds: unknown[]) =>
-      (await readCorrections(sb({ data: snooze, error: null }, { data: rounds, error: null }), { role: 'coach', teamIds: ['t-1'], reads }))?.get(READ_ID)?.laterRounds;
+      (await readCorrections(sb({ data: snooze, error: null }, { data: rounds, error: null }), { role: 'coach', reads }))?.get(READ_ID)?.laterRounds;
 
     it('counts the rounds ahead of the saved anchor, so a round started before the answer and finished after still counts', async () => {
       // r-late was created (started) before the answer at 12:00 but sorts ahead of the anchor by date; r-anchor is the answer's checkpoint.
@@ -231,7 +223,7 @@ describe('readCorrections (the loader)', () => {
     });
 
     it('keeps the read held for the whole period when the count fails', async () => {
-      const out = await readCorrections(sb({ data: snooze, error: null }, { data: null, error: { message: 'x' } }), { role: 'coach', teamIds: ['t-1'], reads });
+      const out = await readCorrections(sb({ data: snooze, error: null }, { data: null, error: { message: 'x' } }), { role: 'coach', reads });
       expect(out?.get(READ_ID)?.laterRounds).toBe(2);
     });
   });

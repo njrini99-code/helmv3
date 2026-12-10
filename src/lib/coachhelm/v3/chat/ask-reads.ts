@@ -31,8 +31,8 @@ const failed = async (what: string, action: string, ctx: CoachChatContext, err: 
 };
 
 /**
- * What several players share, from the reads the Board already shows: the same cause family in enough of the roster (`team-pattern/pattern.ts`). The tool is
- * registered only while `coachhelm_team_pattern_v1` is on, so Ask never says what the Board hides. Reads the stored evidence directly, like `get_root_causes`:
+ * What several players share, from the reads the Board already shows: the same cause family in enough of the roster (`team-pattern/pattern.ts`). Reads the
+ * stored evidence directly, like `get_root_causes`:
  * a chat read is not the coach seeing the Board, so no exposure is recorded.
  */
 export async function getTeamPatterns(sb: Sb, ctx: CoachChatContext): Promise<ToolEnvelope> {

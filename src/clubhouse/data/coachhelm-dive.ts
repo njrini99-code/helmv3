@@ -11,8 +11,8 @@ import { kindOf } from './coachhelm-classify';
 import { boardMissing } from './coachhelm-shape';
 import { diveCounts, exampleRoundIds, orderDive, roundIdsToRead, roundWindowOf, themesByCategory, toChDeepInsight, toDiveCleared, type ChDeepDive, type ChDeepInsight, type DiveFocusRow, type DiveRoundRow } from './coachhelm-dive-shape';
 import { SOURCE_ROUND_IDS_CAP } from '@/lib/coachhelm/v3/engine/source-rounds';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
-import { readEngineFlags, readFocusVerdicts } from './coachhelm-engine';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
+import { readFocusVerdicts } from './coachhelm-engine';
 import { readCorrections } from './coachhelm-corrections';
 import { loadPlayerSeasonSg } from './season-figures';
 import type { ChSgByCategory } from './season-figures-shape';
@@ -161,7 +161,7 @@ export async function playerDiveCore(input: { playerId: string }, opts: { drawn?
 
 async function playerDiveLoad(input: { playerId: string }, opts: { drawn?: (list: readonly ChDeepInsight[], feedOrder: readonly string[]) => string[]; behind?: string }, keep: (raw: ReadonlyMap<string, EvidenceInsight>) => void): Promise<ChViewLoad<ChDeepDive>> {
   const { playerId } = input;
-  // CH13-21: only the cards this page draws count as shown, and with coachhelm_recheck_v1 on it knows that only once the lifecycle
+  // CH13-21: only the cards this page draws count as shown, and it knows that only once the lifecycle
   // shaping has dropped the cleared reads, the retired contradictions and a pair's second member. Every return says which ids it drew
   // (the Board's `drawnLater` pattern); a page that fails draws none.
   let drew: (ids: readonly string[]) => void = () => {};
@@ -183,8 +183,7 @@ async function playerDiveLoad(input: { playerId: string }, opts: { drawn?: (list
     const themesRead = handled(readThemes(playerId));
     let feed: EvidenceInsight[];
     try {
-      // includeMore: the Deep dive lists every read, the ones past the Board's 3 + 1 included (coachhelm_reads_v1_copy; no effect
-      // with the flag off).
+      // includeMore: the Deep dive lists every read, the ones past the Board's 3 + 1 included.
       feed = await getInsightsForPlayer(playerId, { limit: PLAYER_FEED_LIMIT, drawnLater: () => drawnIds, includeMore: true });
     } catch (err) {
       log('dive.feed', err);
@@ -207,11 +206,10 @@ async function playerDiveLoad(input: { playerId: string }, opts: { drawn?: (list
     const drawn = feed.filter((i) => kindOf(i, team.tour) !== 'note');
     if (drawn.length === 0) return done({ status: 'ready', data: EMPTY_DIVE(await countCountableRounds(supabase, playerId), tourName) });
 
-    // The engine's states, each behind its flag (surfaces A): with every flag off `shaped.kept` is `drawn` and nothing is added.
-    const flags = readEngineFlags();
+    // The engine's states (surfaces A): the recheck shapes the list, then the verdicts and corrections are read beside it.
     const now = new Date().toISOString();
     const viewer = { role: 'player' } as const;
-    const shaped = shapeReadsLifecycle(drawn, flags.recheck, viewer, now);
+    const shaped = shapeReadsLifecycle(drawn, viewer, now);
     keep(new Map(drawn.map((i) => [i.id, i])));
     const readFailed = { verdicts: false, corrections: false };
     const [drills, assigned, newest, rounds, plans, themes, focus, corrections, windowRounds] = await Promise.all([
@@ -228,13 +226,12 @@ async function playerDiveLoad(input: { playerId: string }, opts: { drawn?: (list
       readFocusVerdicts(
         supabase,
         shaped.kept.map((i) => i.id),
-        flags.verdicts,
         () => {
           readFailed.verdicts = true;
         },
       ),
-      // The player's own Not this / Good read on their reads (coachhelm_corrections_v1; null with it off or the table missing).
-      readCorrections(supabase, { role: 'player', teamIds: team.teamId ? [team.teamId] : [], reads: shaped.kept.map((i) => ({ id: i.id, playerId })), onFail: () => { readFailed.corrections = true; } }),
+      // The player's own Not this / Good read on their reads (null with the table missing).
+      readCorrections(supabase, { role: 'player', reads: shaped.kept.map((i) => ({ id: i.id, playerId })), onFail: () => { readFailed.corrections = true; } }),
       readWindowRounds(supabase, playerId, drawn.find((i) => i.id === opts.behind)?.evidence),
     ]);
     const newestRound = newest.days.get(playerId) ?? null;
@@ -247,7 +244,7 @@ async function playerDiveLoad(input: { playerId: string }, opts: { drawn?: (list
         tour: team.tour,
         newestRound,
         viewer,
-        engine: { flags, lifecycle: shaped.byId.get(raw.id) ?? null, focus: focus.get(raw.id) ?? null, now, corrections: corrections?.get(raw.id) ?? null },
+        engine: { lifecycle: shaped.byId.get(raw.id) ?? null, focus: focus.get(raw.id) ?? null, now, corrections: corrections?.get(raw.id) ?? null },
       });
       return toChDeepInsight(raw, base, { rounds: rounds ?? new Map(), ...(raw.id === opts.behind ? { windowRounds: windowRounds ?? [] } : {}), focusAreas: plans?.focusAreas ?? [], goals: plans?.goals ?? [], themes }, say, viewer.role);
     }));

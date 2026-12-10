@@ -2,9 +2,9 @@ import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * Round 2C through the coach board's loader: with `coachhelm_support_v1` on, a head rated Not enough yet gives way to the player's
- * firm read, the held-back reads come back as `notEnough`, a player all of whose reads are held back has no card and is not counted
- * as a player with no read, and a held-back read is not an open signal. With the flag off the board data is what it was.
+ * Round 2C through the coach board's loader: a head rated Not enough yet gives way to the player's firm read, the held-back reads
+ * come back as `notEnough`, a player all of whose reads are held back has no card and is not counted as a player with no read, and a
+ * held-back read is not an open signal.
  */
 
 const logServer = vi.hoisted(() => vi.fn());
@@ -15,16 +15,11 @@ vi.mock('@/app/golf/actions/development', () => ({ createFocusAreaFromInsightV2:
 vi.mock('@/app/golf/actions/insights-feed', () => ({ dismissInsight: vi.fn(), reactivateInsight: vi.fn() }));
 const delivery = vi.hoisted(() => ({ feed: vi.fn(), heads: vi.fn(), themes: vi.fn() }));
 vi.mock('@/app/golf/actions/insight-delivery', () => ({ getInsightsForPlayer: delivery.feed, getTopInsightsForPlayers: delivery.heads, getThemesForPlayer: delivery.themes }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({ isCoachHelmEnabledForPlayer: vi.fn(), isCoachHelmEnabledForCoach: vi.fn() }));
+vi.mock('@/lib/coachhelm/core/gate', () => ({ isCoachHelmEnabledForPlayer: vi.fn(), isCoachHelmEnabledForCoach: vi.fn() }));
 const pulseRead = vi.hoisted(() => ({ pulse: vi.fn(), context: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/chat/request-cache', () => ({ getCoachProgramPulse: pulseRead.pulse, getCoachChatContext: pulseRead.context }));
-const flags = vi.hoisted(() => ({ support: false }));
-vi.mock('../data/coachhelm-engine', async (orig) => ({
-  ...(await orig<typeof import('../data/coachhelm-engine')>()),
-  readEngineFlags: () => ({ support: flags.support, cause: false, recheck: false, verdicts: false }),
-}));
 
-import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/v2/gate';
+import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/core/gate';
 import { loadCoachCoachHelm } from '../data/coachhelm';
 import { breakBias, HELM_PLAYERS, penalties, slope, teeInconclusive } from '../preview/fixtures-coachhelm';
 
@@ -70,18 +65,10 @@ beforeEach(() => {
 });
 afterEach(() => {
   tables.current = {};
-  flags.support = false;
 });
 
 describe('the coach board loader with reads rated Not enough yet', () => {
-  it('flag off: the delivery’s heads are the cards and nothing is held back', async () => {
-    const d = await loadCoachCoachHelm({ coachId: 'c1', teamId: 't1' });
-    expect(d.players.list.map((p) => p.top.id).sort()).toEqual(['in-brk-priya', 'in-slope', 'in-tee-eli']);
-    expect(d.notEnough).toBeUndefined();
-  });
-
-  it('flag on: a held-back head gives way to the firm read, the rest is one list, and an all-held player has no card', async () => {
-    flags.support = true;
+  it('a held-back head gives way to the firm read, the rest is one list, and an all-held player has no card', async () => {
     const d = await loadCoachCoachHelm({ coachId: 'c1', teamId: 't1' });
     expect(d.players.list.map((p) => [p.id, p.top.id])).toEqual(
       expect.arrayContaining([

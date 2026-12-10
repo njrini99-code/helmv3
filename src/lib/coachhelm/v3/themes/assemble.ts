@@ -23,7 +23,7 @@
  *     edges the synthesis already stored).
  * ========================================================================== */
 
-import type { InsightCategory } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCategory } from '@/lib/coachhelm/core/insights/types';
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
 import {
   THEME_TAXONOMY,

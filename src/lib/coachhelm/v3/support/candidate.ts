@@ -33,7 +33,7 @@ export type BenchmarkSource = 'team' | 'cohort' | 'tour' | 'target' | 'self';
  *     `standing.team_avg`, `team_n` and the player's own `standing.player_value`;
  *   - `team_incl_player`: `standing.team_avg` as stored (the player is in it),
  *     used only when the leave-one-out inputs are missing;
- *   - `team_pool` (Slice 7a, `coachhelm_team_pool_v1` on): the pooled attempts
+ *   - `team_pool` (Slice 7a): the pooled attempts
  *     of the player's teammates in the read's window (`evidence.comparison.
  *     primary`, the player excluded), with the pooled count, so the
  *     benchmark's own variance is exact rather than assumed;
@@ -66,8 +66,8 @@ export interface SupportCandidate {
   /**
    * Shrinkage prior: the benchmark value, labelled with the benchmark's own
    * source (so a Tour benchmark is a `tour` prior, never "the team"), or "no
-   * difference" for a within-player contrast. With `coachhelm_team_pool_v1`
-   * on and a team pool line on the row, the pool (`team_pool`, 02 §4).
+   * difference" for a within-player contrast. With a team pool line on the
+   * row, the pool (`team_pool`, 02 §4).
    */
   prior: { source: BenchmarkSource | 'team_pool' | 'no_difference'; value: number } | null;
   /** The side the row's own words claim; null when the row claims nothing or is untestable. */
@@ -344,7 +344,7 @@ export function angleGapInput(
 /**
  * The team pool line the row carries (`evidence.comparison.primary`, Slice
  * 7a), in the row's own scale; null when there is none. The engine writes it
- * only with `coachhelm_team_pool_v1` on and only above the pool's floors.
+ * only above the pool's floors.
  *
  * Only the 7a pooled shape counts: it says what `n` counts (`n_unit`) and how
  * many teammates are in it (`players`). A Slice 5a angle may label its own
@@ -364,19 +364,7 @@ export function teamPoolLineOf(
   return { value, n, players, exposureRounds: exposure !== null && exposure > 0 ? exposure : null };
 }
 
-export interface CandidateOptions {
-  /**
-   * Slice 7a (`coachhelm_team_pool_v1`): a row carrying a team pool line is
-   * tested against the pool with its exact pooled count and shrinks toward
-   * it. Off (the default): exactly the pre-7a behaviour.
-   */
-  teamPool?: boolean;
-}
-
-export function buildCandidate(
-  row: { id: string; insight_type: string | null; evidence: unknown },
-  options: CandidateOptions = {},
-): SupportCandidate {
+export function buildCandidate(row: { id: string; insight_type: string | null; evidence: unknown }): SupportCandidate {
   const evidence = obj(row.evidence) ?? {};
   const detail = obj(evidence.detail);
   const metric = typeof evidence.metric === 'string' ? evidence.metric : '';
@@ -392,13 +380,12 @@ export function buildCandidate(
   const { benchmark, prior: benchPrior } = benchmarkFor(evidence, def);
   let prior: SupportCandidate['prior'] = benchPrior;
   let usedBenchmark = benchmark;
-  // Slice 7a (02 §3, §4): with the flag on and a team pool on the row, μ is the
-  // pool. The pool measures the read's own metric in the read's own scale
+  // Slice 7a (02 §3, §4): with a team pool on the row, μ is the pool. The pool measures the read's own metric in the read's own scale
   // (`familyForRead` matches it by type and metric), so for a one-sample test
   // it is also the benchmark, with its pooled count: the benchmark's variance
   // is then exact instead of the equal-size assumption below. A within-player
   // contrast still shrinks toward "no difference" (below).
-  const teamPool = options.teamPool ? teamPoolLineOf(evidence) : null;
+  const teamPool = teamPoolLineOf(evidence);
   if (teamPool) {
     prior = { source: 'team_pool', value: teamPool.value };
     // A per-round rate's sample is its exposure (scored holes ÷ 18, what the

@@ -4,7 +4,7 @@
  * ----------------------------------------------------------------------------
  * Bridges a live `golf_coach_insights` row (its `evidence` column is `Json`,
  * i.e. untyped at the TypeScript level — see `InsightEvidence` in
- * `src/lib/coachhelm/v2/insights/types.ts` for the shape it's ACTUALLY
+ * `src/lib/coachhelm/core/insights/types.ts` for the shape it's ACTUALLY
  * written with) into the strict `EvidenceRevisionInput` shape
  * `computeEvidenceRevision` (`evidence-revision.ts`) requires.
  *

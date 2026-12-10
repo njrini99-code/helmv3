@@ -3,6 +3,7 @@ import { isUuid } from '@/lib/utils/uuid';
 import { isoDay as dayIn } from '../lib/dates';
 import { plural, pluralWord } from '../lib/plural';
 import { parseSpan, SPAN_PARAM, type ChSpan } from './span';
+import { courseFilterKey } from './course-key';
 
 /**
  * The year a filter's dates are written against (a date in it drops its year), on the clock seasons turn on (`SEASON_DEFAULT_TZ`,
@@ -284,7 +285,11 @@ export function effectiveWindow(f: ChFilter): ChWindow {
 export function matchesFilter(row: ChFilterRow, f: ChFilter, seasonStart: string): boolean {
   if (f.types.length && (!row.kind || !f.types.includes(row.kind))) return false;
   if (f.holes !== 'all' && row.holes !== Number(f.holes)) return false;
-  if (f.courses.length && (!row.course || !f.courses.includes(row.course))) return false;
+  // A course matches by its normalized name (`courseFilterKey`); a row's course is the name it reads under, its library course's first.
+  if (f.courses.length) {
+    const key = courseFilterKey(row.course);
+    if (!key || !f.courses.some((c) => courseFilterKey(c) === key)) return false;
+  }
   if (hasRange(f)) {
     if (f.from && row.date < f.from) return false;
     if (f.to && row.date > f.to) return false;

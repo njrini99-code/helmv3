@@ -19,6 +19,7 @@ vi.mock('@/app/golf/actions/insights-coachhelm', () => ({ refreshTeamAnalysisAsC
 vi.mock('@/app/golf/actions/coachhelm-course-plan', () => ({ getCoursePlan: vi.fn(), getMyCoursePlan: vi.fn(), listCoursePlanCourses: vi.fn(), listMyCoursePlanCourses: vi.fn() }));
 vi.mock('@/app/golf/actions/v3/intent', () => ({ setIntent: vi.fn() }));
 
+import { FILE_BYPASS } from '../../../../data/coachhelm-views-shape';
 import { previewPlayerFile, previewPlayerWeek } from '../../../../preview/fixtures-coachhelm-player-file';
 import { ToastProvider } from '../../../../ui/Toast';
 import type { ChFileIntent, ChPlayerWeek } from '../../../../data/coachhelm-file-shape';
@@ -101,7 +102,13 @@ describe('every figure on the file names the window it reads (one number, one so
     const card = document.querySelector('[data-ch-anchor="sg"]') as HTMLElement;
     expect(card.textContent).toContain('the last 10 rounds');
     expect(card.textContent).not.toContain('All time ·');
-    expect(within(card).getByRole('link', { name: 'Full standing, rounds on file' })).toBeTruthy();
+    const standing = within(card).getByRole('link', { name: 'Full standing, rounds on file' });
+    // The route sends a coach's ?view=standing back to this file unless the address says it came from here (FILE_BYPASS):
+    // without from=file the link would land on the file it was pressed on.
+    const href = new URL(standing.getAttribute('href')!, 'https://x.test');
+    expect(href.pathname).toBe('/golf/dashboard/coachhelm');
+    expect(href.searchParams.get('view')).toBe('standing');
+    expect(href.searchParams.get('from')).toBe(FILE_BYPASS);
     // A separator never starts a line, and the link keeps the space before it (it sat two pixels over it).
     expect(card.querySelector('.card__n')!.textContent).toContain('the last 10 rounds. Full standing, rounds on file');
     const css = readFileSync(join(process.cwd(), 'src/clubhouse/styles/coachhelm-file.css'), 'utf8');

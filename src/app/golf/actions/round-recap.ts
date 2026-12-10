@@ -56,7 +56,6 @@ import {
   RECAP_SENTENCE_WORD_TARGETS,
   RECAP_SHORTEN_SENTENCE_WORD_TARGETS,
 } from '@/lib/coachhelm/v3/llm/recap-style';
-import { isFlagEnabled } from '@/lib/flags';
 import { pct } from '@/lib/golf/stat-formulas';
 import { loadRecapSeasonContext } from '@/lib/golf/recap-season-context';
 import { withAdminObserved } from '@/lib/admin/observed-action';
@@ -171,40 +170,31 @@ async function generateRoundRecapImpl(
   if (!rateLimit.allowed) return { recap: null, cached: false };
 
   // Package 8: single-flight lock, taken BEFORE the LLM call — deferred at
-  // 20260923080000 as "an owner product/cost decision"; approved here.
-  // Gated behind its own flag (default off everywhere) so a missing
-  // migration in an environment can never turn "a lock failure fails
-  // closed" into "every recap silently stops calling the LLM": with the
-  // flag off, this whole block is skipped and behavior is byte-for-byte
-  // what it was before this lock existed (only 20260923080000's cheap
-  // `ai_recap IS NULL` guard applies). See migration 20260923100000 for
-  // the full design rationale (TTL sizing, why a lease table and not
+  // 20260923080000 as "an owner product/cost decision"; approved here. A
+  // lock failure fails closed (no LLM call). See migration 20260923100000
+  // for the full design rationale (TTL sizing, why a lease table and not
   // pg_advisory_xact_lock, why (round_id, revision)).
-  if (isFlagEnabled('coachhelm_recap_single_flight_lock')) {
-    const lock = await acquireRecapLockOrWait(roundId, user.id);
-    if (lock.outcome === 'resolved') {
-      // A concurrent winner's result materialized while this call waited —
-      // no LLM call was made by this call.
-      return { recap: lock.value, cached: true };
-    }
-    if (lock.outcome === 'fail-closed') {
-      // Either the claim/reclaim RPC itself errored, or the wait was
-      // exhausted while a live lease was still held by someone else. In
-      // both cases: no LLM call, and — deliberately — no deterministic
-      // persist either. Persisting here would win the RPC's own
-      // `ai_recap IS NULL` race against a winner that is still genuinely
-      // in flight, permanently discarding the paid LLM call this whole
-      // lock exists to protect. A later render simply tries again.
-      return { recap: null, cached: false };
-    }
-    try {
-      return await runRecapGeneration(roundId, round, user.id, supabase, options);
-    } finally {
-      await lock.release();
-    }
+  const lock = await acquireRecapLockOrWait(roundId, user.id);
+  if (lock.outcome === 'resolved') {
+    // A concurrent winner's result materialized while this call waited —
+    // no LLM call was made by this call.
+    return { recap: lock.value, cached: true };
   }
-
-  return runRecapGeneration(roundId, round, user.id, supabase, options);
+  if (lock.outcome === 'fail-closed') {
+    // Either the claim/reclaim RPC itself errored, or the wait was
+    // exhausted while a live lease was still held by someone else. In
+    // both cases: no LLM call, and — deliberately — no deterministic
+    // persist either. Persisting here would win the RPC's own
+    // `ai_recap IS NULL` race against a winner that is still genuinely
+    // in flight, permanently discarding the paid LLM call this whole
+    // lock exists to protect. A later render simply tries again.
+    return { recap: null, cached: false };
+  }
+  try {
+    return await runRecapGeneration(roundId, round, user.id, supabase, options);
+  } finally {
+    await lock.release();
+  }
 }
 
 async function runRecapGeneration(
@@ -593,14 +583,9 @@ ${facts.join('\n')}
 
 Output only the two sentences. Nothing else.`;
 
-  // Package 8 slice 2 (repair plan 14.10): the typed claim gate is
-  // additive and opt-in. Off by default (coachhelm_recap_claim_packet) —
-  // when off, evidence_packet is undefined and compose()'s existing flat
-  // numeric scan (evidence: buildRecapEvidence(facts) below) is the only
-  // gate, exactly as before this flag existed.
-  const evidencePacket = isFlagEnabled('coachhelm_recap_claim_packet')
-    ? buildRecapEvidencePacket(round, stats, fir, gir)
-    : undefined;
+  // Package 8 slice 2 (repair plan 14.10): the typed claim gate, a second
+  // gate on top of compose()'s flat numeric scan (evidence below).
+  const evidencePacket = buildRecapEvidencePacket(round, stats, fir, gir);
 
   const result = await compose(
     {
@@ -634,7 +619,8 @@ Output only the two sentences. Nothing else.`;
   // Run the same sanity check as before so a degenerate LLM reply still
   // collapses to fallback at the persistence layer.
   const trimmed = result.text.trim();
-  const claim_packet_engaged = evidencePacket !== undefined;
+  // The typed claim gate runs on every recap.
+  const claim_packet_engaged = true;
   if (!trimmed || trimmed.length < 30 || trimmed.length > 400) {
     return { text: null, used_llm: false, call_log_id: result.call_log_id, claim_packet_engaged };
   }

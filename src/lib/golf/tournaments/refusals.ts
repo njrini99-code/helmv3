@@ -28,7 +28,6 @@ export type TournamentRefusal =
   | 'not_coach'
   | 'not_found'
   | 'bad_input'
-  | 'flag_off'
   | 'failed';
 
 export const TOURNAMENT_REFUSALS: readonly TournamentRefusal[] = [
@@ -150,7 +149,6 @@ export function refusalCopy(r: TournamentRefusal, ctx: { round?: number | null; 
     case 'request_conflict':
     case 'not_found':
     case 'bad_input':
-    case 'flag_off':
     case 'failed':
     default:
       if (ctx.save === 'round') return { key: 'round_failed', text: `Couldn’t save ${rn}. Nothing was changed.` };

@@ -24,7 +24,7 @@
  * We never fabricate a strokes number or invent a row.
  * ========================================================================== */
 
-import type { InsightCategory } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCategory } from '@/lib/coachhelm/core/insights/types';
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
 import type { AssembledEvidence } from '@/lib/coachhelm/v3/themes/types';
 import { sanitizeProse } from '@/lib/coachhelm/v3/themes/assemble';

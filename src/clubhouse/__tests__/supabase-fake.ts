@@ -73,6 +73,9 @@ function paged<T>(answer: Promise<T>): Promise<T> & { order: () => Promise<T>; r
   return out;
 }
 
+/** No one is signed in: a read that needs the session user (the correction chips) finds none and draws nothing. */
+const signedOut = { getUser: async () => ({ data: { user: null }, error: null }) };
+
 export function fakeServer(tables: ChFakeHandle) {
-  return { createClient: async () => ({ from: (table: string) => query(table, tables), rpc: (name: string, args: unknown) => rpc(name, args, tables) }) };
+  return { createClient: async () => ({ auth: signedOut, from: (table: string) => query(table, tables), rpc: (name: string, args: unknown) => rpc(name, args, tables) }) };
 }

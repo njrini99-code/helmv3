@@ -1,6 +1,6 @@
 import { splitSentences } from '@/lib/utils/sentences';
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { CAUSAL } from '@/lib/coachhelm/reads/player-cause';
 import { plainConfidenceReason } from '@/lib/coachhelm/shared/confidence-reason';
 import { teamPoolLine } from '@/lib/coachhelm/reads/team-pool-line';
@@ -154,7 +154,7 @@ export function writeUpFor(text: string, traced: boolean): string | null {
 
 /**
  * "Compared with the Tour 0.3": the comparison the card draws (the gauge's, or the slope read's own label), only when it has a name.
- * A coach's read carrying a team pool as its primary comparison (written only with `coachhelm_team_pool_v1` on) says the team line
+ * A coach's read carrying a team pool as its primary comparison (Slice 7a) says the team line
  * instead, "Team pool 72% (240 putts)": one pooled number and its count, never a teammate. A player's never does (10 Nov 2026).
  */
 export function benchmarkOf(raw: EvidenceInsight, base: ChInsight, say: (t: string) => string, team = true): string | null {

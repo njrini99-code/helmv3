@@ -14,9 +14,9 @@ import { ROUTE_KEYS, routeForPath } from './signal-route';
  * page is hidden. Nothing here throws, awaits or slows a tap: every step is wrapped, and a signal that can't be built is
  * dropped.
  *
- * Off until the shell says otherwise (`configureSignals`, from the `clubhouse_signals` kill switch). Signals sent before
- * the shell has configured (a crash caught in the same commit, before the shell's layout effect) wait in a short buffer
- * and take the shell's page and role once it does, or are dropped when the switch is off. A failure that is also
+ * Off until the shell says otherwise (`configureSignals`). Signals sent before the shell has configured (a crash caught
+ * in the same commit, before the shell's layout effect) wait in a short buffer and take the shell's page and role once
+ * it does, or are dropped when the shell stops them (a sign-out on the front door). A failure that is also
  * reported (`chSignalReport`) holds its report with it, so the report carries the signal's place once it has one.
  */
 

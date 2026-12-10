@@ -86,8 +86,7 @@ Server loaders:          src/clubhouse/data/coachhelm.ts loadCoachCoachHelm and
                          coachhelm-shape.ts (types, partition, ordering, the
                          pulse rows), coachhelm-map.ts (generator output to what
                          is drawn) and
-                         coachhelm-firm.ts (with coachhelm_support_v1 on, the
-                         coach board's reads rated Not enough yet held back into
+                         coachhelm-firm.ts (the coach board's reads rated Not enough yet held back into
                          one line, CH-13942 and CH-13943).
                          loadPlayerHelmGate is the switch the board and every
                          view share.
@@ -293,7 +292,7 @@ There are no realtime hooks: the page is read once on the server.
 | dismissInsight, reactivateInsight | actions/insights-feed.ts | Existing (the Fairway Brief's) | Dismiss, and its true reverse |
 | getInsightsForPlayer, getTopInsightsForPlayers | actions/insight-delivery.ts | Existing (the delivery actions) | A player's ranked feed (up to 30); one top insight per team player |
 | getCoachProgramPulse | lib/coachhelm/v3/chat/request-cache.ts | Existing (cached per request) | The program pulse |
-| isCoachHelmEnabledForPlayer, isCoachHelmEnabledForCoach | lib/coachhelm/v2/gate.ts | Existing | Whether CoachHelm is on, and who turned it off |
+| isCoachHelmEnabledForPlayer, isCoachHelmEnabledForCoach | lib/coachhelm/core/gate.ts | Existing | Whether CoachHelm is on, and who turned it off |
 | applyInsightVisibility, fetchAllRowsResult | lib/coachhelm/v3/insight-visibility.ts, lib/supabase/fetch-all-rows.ts | Existing | The visible-insights probe, paginated |
 | loadGenome, derivePersona | lib/coachhelm/v3/genome/loader.ts, persona.ts | Existing (the Fairway Game profile's) | The stored genome row (null for none or uncomputed; a failed read throws) and the persona derived from it |
 | loadPlayerStandingMap | lib/coachhelm/v3/standing/loader.ts | Existing (the Fairway Standing's) | The player's `golf_player_standing` rows by metric (the lib's service-role client, scoped by the player id) |

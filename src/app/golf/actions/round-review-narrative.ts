@@ -7,10 +7,7 @@
  * 20260923100000_round_recap_single_flight_lock.sql — folded in place with
  * the shared single-flight lock so neither piece can land half-applied).
  *
- * Gated end-to-end behind `coachhelm_round_review_narrative` (default off
- * everywhere): the flag is checked FIRST, before any DB read tied to
- * generation, so flag-off is zero cost — no golf_rounds/golf_round_reviews
- * read, no lock claim, no LLM call. `src/lib/coachhelm/v3/llm/round-review-narrative.ts`
+ * `src/lib/coachhelm/v3/llm/round-review-narrative.ts`
  * owns the prompt/compose() call; this file owns auth, the "never overwrite
  * a published or coach-annotated review" guard, the single-flight lock
  * (kind = 'round_review_narrative', reusing round-recap.ts's lock table),
@@ -50,7 +47,6 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { isFlagEnabled } from '@/lib/flags';
 import { verifyPlayerAccess } from '@/lib/auth/verify-player-access';
 import { gateUserAction, LLM_COMPOSE_RATE_LIMIT } from '@/lib/auth/action-rate-limit';
 import { logServerError } from '@/lib/server-error-logger';
@@ -102,10 +98,6 @@ function isPublished(row: ReviewGuardRow): boolean {
 }
 
 async function getRoundReviewNarrativeImpl(roundId: string): Promise<RoundReviewNarrativeResult> {
-  // Checked FIRST — zero DB/RPC/LLM work while off, so the flag truly
-  // gates the whole surface, not just the generation half of it.
-  if (!isFlagEnabled('coachhelm_round_review_narrative')) return NOT_GENERATED;
-
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NOT_GENERATED;

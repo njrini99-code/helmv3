@@ -16,10 +16,9 @@
  *     at. It can be newer than `newest_round_id`: a sand read whose newest
  *     round had no bunker shot still scanned that round.
  *
- * These four are written always; no surface a coach or player sees today
- * reads them. The displayed bounds (`window_start`, `window_end`) change only
- * behind `coachhelm_reads_v1_copy`: an empty bound is filled, and a
- * `window_end` on a day with no real round (a stats-cache date on a test
+ * No surface a coach or player sees today reads these four. The displayed
+ * bounds (`window_start`, `window_end`) are filled too: an empty bound is
+ * filled, and a `window_end` on a day with no real round (a stats-cache date on a test
  * round while the cache migrations are held) is moved back to the newest real
  * round. A non-empty `window_end` on a real round's day is never moved, so
  * `window_end` keeps meaning "the newest round the read scanned", not "the
@@ -42,14 +41,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { isCountableRound } from '@/lib/golf/round-countable';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { logServerEvent } from '@/lib/server-error-logger';
-import type { InsightEvidence, InsightSampleUnit } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence, InsightSampleUnit } from '@/lib/coachhelm/core/insights/types';
 import { SOURCE_ROUND_IDS_CAP } from './source-rounds';
-import {
-  evaluateReadFloor,
-  freshnessReadsEnabled,
-  sampleUnitFor,
-  type ReadFloorShortfall,
-} from './read-floors';
+import { evaluateReadFloor, sampleUnitFor, type ReadFloorShortfall } from './read-floors';
 
 /** One completed, non-test round as the stamp reads it. */
 export interface WindowRoundRow {
@@ -209,7 +203,7 @@ export function scannedThrough(
  * contributing rounds), `scanned_through_round_id` and `sample_unit` (never
  * overwriting a unit the composer chose). None of these is shown today.
  *
- * Only with `fillBounds` (the Slice 0 flag): an empty `window_start` takes the
+ * The displayed bounds: an empty `window_start` takes the
  * oldest contributing round's day; `window_end` becomes the newest scanned
  * round's day when it is empty or names a day with no real round, and is
  * otherwise left exactly as composed.
@@ -219,7 +213,6 @@ export function applyWindowStamp<E extends InsightEvidence>(
   stamp: WindowStamp | null,
   sampleUnit: InsightSampleUnit | null,
   scanned: ScannedThrough | null = null,
-  fillBounds = false,
 ): E {
   const unit = evidence.sample_unit ?? sampleUnit ?? undefined;
   const withUnit = unit ? { ...evidence, sample_unit: unit } : evidence;
@@ -232,7 +225,6 @@ export function applyWindowStamp<E extends InsightEvidence>(
     source_round_ids: stamp.round_ids.slice(0, SOURCE_ROUND_IDS_CAP),
     ...(scannedCountable ? { scanned_through_round_id: scannedCountable.id } : {}),
   };
-  if (!fillBounds) return out;
   const scannedDay = dayOf(scanned?.newest?.round_date ?? null);
   const composedEndDay = dayOf(evidence.window_end);
   const window_end =
@@ -288,11 +280,10 @@ export async function loadPlayerRoundIndex(
 
 /**
  * Stamp one composed read and judge it against its family floor — the single
- * call the generator base and the composite runner make. The stamp fields
- * and the sample unit always apply; the displayed bounds and the floor only
- * when `coachhelm_reads_v1_copy` is on. `shortfall` non-null means "do not
- * write this as an open read". A failed round load is logged and the read is
- * left unstamped (and, with the flag on, not judged on rounds it cannot see).
+ * call the generator base and the composite runner make: the stamp fields,
+ * the sample unit, the displayed bounds and the floor. `shortfall` non-null
+ * means "do not write this as an open read". A failed round load is logged
+ * and the read is left unstamped (and not judged on rounds it cannot see).
  */
 export async function stampAndCheckRead<E extends InsightEvidence>(
   supabase: SupabaseClient,
@@ -317,9 +308,8 @@ export async function stampAndCheckRead<E extends InsightEvidence>(
   }
   const stamp = index ? (ids ? stampFromIds(index, ids) : stampFromRange(index, evidence)) : null;
   const scanned = index ? scannedThrough(index, evidence) : null;
-  const on = freshnessReadsEnabled();
-  const stamped = applyWindowStamp(evidence, stamp, sampleUnit, scanned, on);
-  const shortfall = on && index ? evaluateReadFloor(familyKey, stamped) : null;
+  const stamped = applyWindowStamp(evidence, stamp, sampleUnit, scanned);
+  const shortfall = index ? evaluateReadFloor(familyKey, stamped) : null;
   return { evidence: stamped, shortfall };
 }
 

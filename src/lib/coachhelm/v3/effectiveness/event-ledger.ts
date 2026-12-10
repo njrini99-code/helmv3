@@ -31,18 +31,10 @@ import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 import { isTransientFetchError, delay } from '@/lib/utils/transient-error';
-import { isFlagEnabled } from '@/lib/flags';
 import { dedupeExposureRows, exposureDedupeKey, startOfUtcDayIso, type RankFactors } from './exposure-rows';
 import type { Json } from '@/lib/types/database';
 import { actionDedupeKey, isActionAlreadyRecorded } from './action-rows';
 
-/**
- * Package 10 gap fix (repair-plan §14.12 item d — missingness): default off,
- * see `config/feature-flags.yml`'s `coachhelm_trust_status_exclude_unmeasured_outcomes`
- * entry for the full rationale. Read at call time (not module load) so tests
- * can toggle it per-case.
- */
-const EXCLUDE_UNMEASURED_FLAG = 'coachhelm_trust_status_exclude_unmeasured_outcomes';
 
 // ============================================================================
 // PUBLIC TYPES (shared contract — other agents depend on these exact shapes)
@@ -198,7 +190,7 @@ export async function recordInsightExposure(
     surface?: string;
     rank_position?: number;
     rank_score?: number;
-    /** Slice 1 (`coachhelm_support_v1`); absent → the column stays NULL as before. */
+    /** Slice 1; absent → the column stays NULL. */
     rank_factors?: RankFactors;
   }>,
 ): Promise<void> {
@@ -525,7 +517,6 @@ export async function getInsightEffectivenessSignals(
     //    measured_at) pairs per insight. Rows arrive in `id` order now, so the
     //    newest-first window deriveTrend expects is built per insight below. ──
     const outcomesById = new Map<string, Array<{ improvement: number | null; measuredAt: string }>>();
-    const excludeUnmeasured = isFlagEnabled(EXCLUDE_UNMEASURED_FLAG);
     for (const r of outcomeRes.data ?? []) {
       const sig = result.get(r.insight_id);
       if (!sig) continue;
@@ -539,12 +530,12 @@ export async function getInsightEffectivenessSignals(
       // 'underperforming') on zero real evidence — the Package 10 gate's
       // "missing post-action evidence remains unknown" violated by this
       // rollup, not by the write side (which already nulls `lift` and never
-      // reaches nextWeight for these rows). Flag-gated: default off so this
-      // ships as a no-op until reviewed; on, a null-improvement row still
+      // reaches nextWeight for these rows). Package 10 gap fix (repair-plan
+      // §14.12 item d — missingness): a null-improvement row still
       // contributes to `shown`/`acted` (unaffected) but not to `measured`/
       // `worked`, matching this module's own header contract ("measured"
       // = "count of outcome rows we actually measured").
-      if (!excludeUnmeasured || imp !== null) {
+      if (imp !== null) {
         sig.measured += 1;
         if (imp !== null && imp > OUTCOME_WORKED_THRESHOLD) sig.worked += 1;
       }

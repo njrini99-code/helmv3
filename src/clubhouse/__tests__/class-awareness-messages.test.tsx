@@ -2,7 +2,7 @@ import { LazyMotion, domAnimation } from 'motion/react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '../data/class-day-shape';
+import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '@/lib/golf/class-day-shape';
 import { classStatusFor, classStatusText } from '../data/class-status';
 
 /** P-10 Notify anyway, the group line and the Details block: CH-7270, CH-7272, CH-7273, CH-7370, CH-7770 and CH-7870. */

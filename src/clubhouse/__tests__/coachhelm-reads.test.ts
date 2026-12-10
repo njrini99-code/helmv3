@@ -16,7 +16,7 @@ vi.mock('@/app/golf/actions/insight-delivery', () => ({ getInsightsForPlayer: de
 const goals = vi.hoisted(() => ({ active: vi.fn(), achieved: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/goals/loader', () => ({ loadActiveGoals: goals.active, loadRecentlyAchievedGoals: goals.achieved }));
 const gates = vi.hoisted(() => ({ coach: vi.fn(), player: vi.fn() }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({ isCoachHelmEnabledForCoach: gates.coach, isCoachHelmEnabledForPlayer: gates.player }));
+vi.mock('@/lib/coachhelm/core/gate', () => ({ isCoachHelmEnabledForCoach: gates.coach, isCoachHelmEnabledForPlayer: gates.player }));
 const pulseRead = vi.hoisted(() => ({ read: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/chat/request-cache', () => ({ getCoachProgramPulse: pulseRead.read, getCoachChatContext: async () => ({ roster: [] }) }));
 
@@ -81,7 +81,7 @@ describe('the coach’s board reads', () => {
     };
   }
 
-  it('the pulse and the Tour read beside the roster, and the board does not wait for the pulse: it is as deep as the roster’s own chain (the gate, then four), not the pulse’s seven', async () => {
+  it('the pulse and the Tour read beside the roster, and the board does not wait for the pulse: it is as deep as the roster’s own chain (the gate, then five), not the pulse’s seven', async () => {
     const waves = readWaves();
     arrange(waves);
     const { result, waves: depth } = await waves.run(loadCoachCoachHelm({ coachId: 'c1', teamId: 't1' }));
@@ -91,10 +91,12 @@ describe('the coach’s board reads', () => {
     // The pulse starts in the wave after the gate, with the roster, not after it.
     expect(depth.find((w) => w.includes('pulse1'))).toEqual(expect.arrayContaining(['golf_team_members', 'golf_teams']));
     expect(depth.findIndex((w) => w.includes('pulse1'))).toBe(depth.findIndex((w) => w.includes('gate3')) + 1);
-    // What the board waits for is everything but the pulse: 3 + 1 + 1 + 1 + 1 = 7 waves. (Before the pulse streamed: 10; before the
-    // pulse started beside the roster: 13.) The pulse's own hops go on past the loader's answer, which is the point.
+    // What the board waits for is everything but the pulse: 3 + 1 + 1 + 1 + 1 + 1 = 8 waves, the last the focus verdicts of the
+    // top cards (always read since the engine flags were removed). (Before the pulse streamed: 10; before the pulse started beside
+    // the roster: 13.) The pulse's own hops go on past the loader's answer, which is the point.
     const board = depth.map((w) => w.filter((n) => !n.startsWith('pulse'))).filter((w) => w.length > 0);
-    expect(board).toHaveLength(7);
+    expect(board).toHaveLength(8);
+    expect(board[7]).toEqual(['golf_player_focus_areas']);
   });
 
   it('the loader answers while the pulse is still on its way: the players and the top cards are not held for it (CH-13405)', async () => {

@@ -3,7 +3,7 @@ import { toChTeamPatterns } from '../data/coachhelm-team-pattern';
 import { HELM_PLAYERS } from './fixtures-coachhelm';
 
 /**
- * The coach board with Team patterns (supercharge Slice 7b, `coachhelm_team_pattern_v1`): synthetic reads run through the real
+ * The coach board with Team patterns (supercharge Slice 7b): synthetic reads run through the real
  * `computeTeamPatterns`, so the preview draws exactly what the engine would. Five players, all with enough rounds: three share approaches from
  * 50-125 yd finishing short and three share 5-10 ft putts; two share penalties, which is under the threshold and only counted.
  */

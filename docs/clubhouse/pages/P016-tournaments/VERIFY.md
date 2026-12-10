@@ -3,7 +3,7 @@
 ## Current verification status
 
 ```text
-Status:    wired behind golf_tournaments_v1 (off); held migrations 1 to 3
+Status:    wired (golf_tournaments_v1 removed 2026-12-10: always on); held migrations 1 to 3
            written, none applied; five views still placeholders
 Commit/PR: branch claude/tournaments-wired (no PR, not pushed)
 Date:      2026-10-25

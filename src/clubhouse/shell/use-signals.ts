@@ -107,7 +107,7 @@ export function resetVitalsForTests(): void {
 /**
  * The shell's half of the Bridge signals (plan §4.2, E6-E8), mounted once by ClubhouseFrame:
  *
- * - E6: tells the queue whether signals are on (the `clubhouse_signals` switch, read with the shell) and as whom, counts a
+ * - E6: tells the queue that signals are on and as whom, counts a
  *   view on every address, a team switch as its own view (10103), and the vitals CH-1954 names. A view after a tap on
  *   an in-app link, or after back or forward, carries the switch time (`durationMs`) to the new page's first frame.
  * - E7: a tap on a numbered control (`data-ctl="CTL-P007-004"`) is counted under its control.

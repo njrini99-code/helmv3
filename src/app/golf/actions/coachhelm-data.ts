@@ -34,7 +34,7 @@ import {
   buildPercentileProfile,
   detectAnomalies,
   calculateVolatility,
-} from '@/lib/coachhelm/v2/stats';
+} from '@/lib/coachhelm/core/stats';
 import type {
   PlayerMetrics,
   CategoryRatings,
@@ -42,19 +42,19 @@ import type {
   PercentileProfile,
   Anomaly,
   VolatilityMetrics,
-} from '@/lib/coachhelm/v2/stats';
+} from '@/lib/coachhelm/core/stats';
 
 // Trends module
 import {
   analyzeMultiWindowTrends,
   detectStreaks,
   detectRegressionCandidate,
-} from '@/lib/coachhelm/v2/trends';
+} from '@/lib/coachhelm/core/trends';
 import type {
   MultiWindowAnalysis,
   Streak,
   RegressionPrediction,
-} from '@/lib/coachhelm/v2/trends';
+} from '@/lib/coachhelm/core/trends';
 
 // Shot analysis module
 import {
@@ -66,7 +66,7 @@ import {
   analyzeSequenceEffects,
   calculateShotSG,
   calculateScrambleRate,
-} from '@/lib/coachhelm/v2/shot-analysis';
+} from '@/lib/coachhelm/core/shot-analysis';
 import type {
   ShotData,
   ShotContextAnalysis,
@@ -74,7 +74,7 @@ import type {
   DeadZone,
   SequenceAnalysis,
   ScrambleAnalysis,
-} from '@/lib/coachhelm/v2/shot-analysis';
+} from '@/lib/coachhelm/core/shot-analysis';
 
 // Simulation module
 import {
@@ -82,14 +82,14 @@ import {
   optimizeLineup,
   simulateWhatIf,
   rankImprovementOpportunities,
-} from '@/lib/coachhelm/v2/simulation';
+} from '@/lib/coachhelm/core/simulation';
 import type {
   PlayerProfile,
   TournamentSimulation,
   LineupOptimization,
   WhatIfScenario,
   ImprovementProjection,
-} from '@/lib/coachhelm/v2/simulation';
+} from '@/lib/coachhelm/core/simulation';
 
 // ============================================================================
 // TYPES

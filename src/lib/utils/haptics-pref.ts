@@ -5,7 +5,7 @@
  * This lives in its own leaf module ON PURPOSE. Two layers need to read the
  * preference and they already point at each other:
  *
- *     lib/fairway/haptics.ts  ──imports triggerHaptic──▶  lib/utils/capacitor.ts
+ *     lib/native-haptics.ts  ──imports triggerHaptic──▶  lib/utils/capacitor.ts
  *
  * Putting the preference in either one and importing it from the other closes
  * a cycle. This module imports nothing, so both can depend on it safely.

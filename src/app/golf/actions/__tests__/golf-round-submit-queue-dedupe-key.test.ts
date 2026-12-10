@@ -58,7 +58,7 @@ vi.mock('@/lib/cache/golf-stats-calculator', () => ({
   invalidateOnRoundComplete: vi.fn(async () => ({ warnings: [] })),
 }));
 
-vi.mock('@/lib/coachhelm/v2/post-round-trigger', () => ({
+vi.mock('@/lib/coachhelm/core/post-round-trigger', () => ({
   postRoundTrigger: vi.fn(async () => ({ success: true })),
 }));
 

@@ -10,8 +10,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { runWithGate } from '@/lib/coachhelm/v2/insights/gate-context';
-import type { PhilosophyGate } from '@/lib/coachhelm/v2/insights/gate-context';
+import { runWithGate } from '@/lib/coachhelm/core/insights/gate-context';
+import type { PhilosophyGate } from '@/lib/coachhelm/core/insights/gate-context';
 import { ALERT_POSTURE_MULTIPLIER } from '@/lib/coachhelm/v3/intent/types';
 import type { AlertPosture } from '@/lib/coachhelm/v3/intent/types';
 

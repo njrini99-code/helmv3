@@ -4,7 +4,7 @@ import { describeError } from '@/lib/utils/describe-error';
 import { Capacitor } from '@capacitor/core';
 import { isNativeApp } from './capacitor';
 import { isSafeInternalPath, toSameOriginPath } from './safe-redirect';
-import { fwHaptic } from '@/lib/fairway/haptics';
+import { fwHaptic } from '@/lib/native-haptics';
 
 /**
  * Push events are surfaced to React as DOM CustomEvents rather than via a

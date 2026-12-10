@@ -1,19 +1,12 @@
 /**
  * A8 slice 2 (read side): loadFocusAreaPracticeLogData batch-loads
  * golf_focus_area_criteria + golf_focus_area_practice_sessions for a set of
- * focus areas. Behind coachhelm_focus_area_practice_log (default off);
- * every test here confirms ZERO `.from()` calls while the flag mock returns
- * false, mirroring the same contract the action-file tests enforce.
+ * focus areas.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('@/lib/server-error-logger', () => ({
   logServerError: vi.fn().mockResolvedValue(undefined),
-}));
-
-const isFlagEnabledMock = vi.fn();
-vi.mock('@/lib/flags', () => ({
-  isFlagEnabled: (...args: unknown[]) => isFlagEnabledMock(...args),
 }));
 
 import { loadFocusAreaPracticeLogData } from '@/lib/coachhelm/focus-areas/practice-log-loader';
@@ -45,26 +38,7 @@ function makeSupabase(rowsByTable: Record<string, Row[]>) {
   };
 }
 
-beforeEach(() => {
-  isFlagEnabledMock.mockReset().mockReturnValue(true);
-});
-
 describe('loadFocusAreaPracticeLogData', () => {
-  it('returns empty maps and makes zero .from() calls when the flag is off', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-    const supabase = makeSupabase({});
-
-    const result = await loadFocusAreaPracticeLogData(supabase as never, ['fa-1']);
-
-    // A real, honest empty (flag off) -- not null. Only a read that actually
-    // failed degrades to null; asking nothing is not failing.
-    expect(result.criteriaByFocusArea).not.toBeNull();
-    expect(result.practiceSummaryByFocusArea).not.toBeNull();
-    expect(result.criteriaByFocusArea?.size).toBe(0);
-    expect(result.practiceSummaryByFocusArea?.size).toBe(0);
-    expect(supabase._fromCalls).toEqual([]);
-  });
-
   it('returns empty maps and makes zero .from() calls when there are no focus area ids', async () => {
     const supabase = makeSupabase({});
     const result = await loadFocusAreaPracticeLogData(supabase as never, []);

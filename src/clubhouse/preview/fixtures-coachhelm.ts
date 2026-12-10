@@ -1,5 +1,5 @@
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import type { PulseItem } from '@/lib/coachhelm/v3/chat/program-pulse';
 import { SLOPE_METRIC, toChInsight } from '../data/coachhelm-map';
 import type { ChViewer } from '../data/coachhelm-voice';

@@ -1,4 +1,4 @@
-import type { ChClassDayPlayer, ChMyClassDay } from '../../data/class-day-shape';
+import type { ChClassDayPlayer, ChMyClassDay } from '@/lib/golf/class-day-shape';
 import { classLabel, classStatusFor, classStatusText, minutesOfDay, type ChClassStatus, type ChStatusTextOptions } from '../../data/class-status';
 import { clockFromMinutes } from '../../lib/clock-format';
 import { weekdayShortUtc } from '../../lib/dates';

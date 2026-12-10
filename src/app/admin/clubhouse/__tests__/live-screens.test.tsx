@@ -15,7 +15,7 @@ import { DEFAULT_SCOPE } from '@/lib/admin/clubhouse/screens';
 
 type Mode = 'ok' | 'no-signal';
 let mode: Mode = 'ok';
-const livePipe = pipeStatus({ flagOn: true, state: 'ok', lastEnvelopeAt: new Date(NOW - 60_000).toISOString(), now: NOW, activeHours: true });
+const livePipe = pipeStatus({ state: 'ok', lastEnvelopeAt: new Date(NOW - 60_000).toISOString(), now: NOW, activeHours: true });
 const read = <T,>(data: T, empty: T): LiveRead<T> => (mode === 'ok' ? { state: 'ok', data } : { state: 'no-signal', data: empty });
 
 vi.mock('@/lib/admin/require-super-admin', () => ({ requireSuperAdmin: vi.fn(async () => ({ userId: 'admin-1' })) }));
@@ -35,7 +35,7 @@ vi.mock('@/lib/admin/clubhouse/live', () => {
     h({ hoursAgo: 30, release: BASE_RELEASE, code: 'CH-1903', outcome: 'failure', signal_count: 4 }),
   ];
   return {
-    readPipe: async () => (mode === 'ok' ? livePipe : pipeStatus({ flagOn: true, state: 'no-signal', lastEnvelopeAt: null, now: NOW, activeHours: true })),
+    readPipe: async () => (mode === 'ok' ? livePipe : pipeStatus({ state: 'no-signal', lastEnvelopeAt: null, now: NOW, activeHours: true })),
     readSessions: async () => read([failed, session({ session_id: 'sess_okay0001' })], []),
     readSession: async () => read(failed, null),
     readSessionEvents: async () => read([ev({ session_id: 'sess_fail0001', seq: 1 }), ev({ session_id: 'sess_fail0001', seq: 2, kind: 'action', outcome: 'failure', code: 'CH-7004', server_code: '42501' })], []),
@@ -158,7 +158,7 @@ describe('live screens over the seeded store', () => {
     const pulse = render(<TruthLine graph={graph} scope={DEFAULT_SCOPE} noSignalCode={BR.pulse.noSignal} live={{ pipe: livePipe, scope: { w: '24h', pf: 'all' }, pipeCode: BR.pulse.pipeDot }} />);
     expect(pulse.container.querySelector(`a[data-br="${BR.pulse.pipeDot}"]`)?.getAttribute('href')).toBe('/admin/clubhouse/drift?pipe=1#pipe');
     cleanup();
-    const quiet = pipeStatus({ flagOn: true, state: 'no-signal', lastEnvelopeAt: null, now: NOW, activeHours: true });
+    const quiet = pipeStatus({ state: 'no-signal', lastEnvelopeAt: null, now: NOW, activeHours: true });
     const other = render(<TruthLine graph={graph} scope={DEFAULT_SCOPE} noSignalCode={BR.sessions.noSignal} live={{ pipe: quiet, scope: { w: '24h', pf: 'all' } }} />);
     const link = other.container.querySelector('a[href="/admin/clubhouse/drift?pipe=1#pipe"]');
     expect(link?.querySelector(`[data-br="${BR.sessions.noSignal}"]`)).not.toBeNull();

@@ -19,7 +19,7 @@ vi.mock('@/app/golf/actions/calendar-sync', () => ({ syncClassToCalendar: vi.fn(
 vi.mock('@/app/golf/actions/schedule-image', () => ({ extractClassesFromScheduleImage: vi.fn() }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({}) }));
 const live = vi.hoisted(() => ({
-  day: null as import('../data/class-day-shape').ChMyClassDay | null,
+  day: null as import('@/lib/golf/class-day-shape').ChMyClassDay | null,
   status: 'ready' as 'idle' | 'loading' | 'ready' | 'error',
   now: null as number | null,
   refetch: vi.fn(async () => {}),
@@ -34,7 +34,7 @@ vi.mock('../ui/DateField', () => ({ DateField: ({ value, onChange, label }: { va
 vi.mock('../ui/TimeField', () => ({ TimeField: ({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) => <input aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} /> }));
 import './dialog-polyfill';
 
-import type { ChMyClassDay, ChClassBlock, ChClassDayPlayer } from '../data/class-day-shape';
+import type { ChMyClassDay, ChClassBlock, ChClassDayPlayer } from '@/lib/golf/class-day-shape';
 import type { ChClassesWrites } from '../screens/classes/writes';
 import type { ChClassStatusWrites, ChExam } from '../screens/classes/class-status-writes';
 import { ClassesView } from '../screens/classes/ClassesView';
@@ -113,7 +113,7 @@ function show(opts: { aware?: boolean; writes?: ChClassesWrites; status?: ChClas
   const view = render(
     <LazyMotion features={domAnimation}>
       <ToastProvider>
-        <ClubhouseMarker role={ROLE} classAwareness={opts.aware !== false}>
+        <ClubhouseMarker role={ROLE}>
           <div className="ch-root" data-ui="clubhouse">
             <ClassesView data={PREVIEW_CLASSES} writes={writes} statusWrites={opts.aware === false ? undefined : status} />
           </div>
@@ -149,13 +149,13 @@ describe('Class status panel', () => {
     expect(panel()!.getAttribute('data-ch-code')).toBe('CH-12870');
   });
 
-  it('with the flag off there is no panel and the page says what it said', () => {
+  it('without class status writes (the preview) there is no panel and the page says what it said', () => {
     show({ aware: false });
     expect(panel()).toBeNull();
     expect(document.body.textContent).toContain('Your teammates don’t see them.');
   });
 
-  it('with the flag on the old "teammates don’t see them" line is corrected', () => {
+  it('the old "teammates don’t see them" line is corrected', () => {
     show();
     expect(document.body.textContent).not.toContain('Your teammates don’t see them.');
     expect(document.body.textContent).toContain('which your teammates can see too');

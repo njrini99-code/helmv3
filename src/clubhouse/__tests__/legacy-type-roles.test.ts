@@ -44,7 +44,8 @@ describe('type roles (MOTION-AND-VISUAL 4.3)', () => {
     const reads = hits(/var\(--ch-type-detail\)/, css);
     // 2026-12-03 (CoachHelm audit): the note chip's line and Undo, and the chat rename field, read the detail role.
     // 2026-12-10 (S6): the player's phone view chips (.ch-hv-chip) are gone, one Segmented at both widths.
-    expect(reads.length).toBe(303);
+    // 2026-12-10 (dead-class sweep): 17 reads went with rules whose classes no code renders.
+    expect(reads.length).toBe(286);
   });
   it('no older named role is defined or read anywhere in Clubhouse', () => {
     expect(hits(OLD, walk(ROOT, /\.(tsx?|css)$/))).toEqual([]);
@@ -67,22 +68,22 @@ const STEP_READS: Record<string, number> = {
   'styles/coachhelm-ask-look.css': 37,
   'styles/component-playground.css': 3,
   'styles/controls.css': 28,
-  'styles/home.css': 150,
+  'styles/home.css': 140,
   'styles/hub.css': 91,
   'styles/messages-inbox.css': 12,
   'styles/messages-overlays.css': 9,
-  'styles/messages.css': 113,
-  'styles/onboard.css': 37,
-  'styles/practice.css': 119,
+  'styles/messages.css': 112,
+  'styles/onboard.css': 36,
+  'styles/practice.css': 118,
   'styles/qualifiers.css': 66,
-  'styles/roster.css': 90,
-  'styles/rounds-setup.css': 53,
+  'styles/roster.css': 73,
+  'styles/rounds-setup.css': 48,
   'styles/rounds-track.css': 75,
   'styles/rounds.css': 152,
   'styles/settings.css': 50,
-  'styles/shell.css': 45,
+  'styles/shell.css': 43,
   'styles/stats-redesign.css': 94,
-  'styles/stats.css': 189,
+  'styles/stats.css': 180,
   'styles/tournaments-compare.css': 32,
   'styles/tournaments-home.css': 4,
 };

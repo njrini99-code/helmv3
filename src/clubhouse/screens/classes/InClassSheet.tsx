@@ -4,7 +4,7 @@ import { Icon } from '../../ui/Icon';
 import { ChevronRight, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
-import type { ChClassDay } from '../../data/class-day-shape';
+import type { ChClassDay } from '@/lib/golf/class-day-shape';
 import { teamNow, statusClock, type ChStatusTextOptions } from '../../data/class-status';
 import { Button, IconButton } from '../../ui/Button';
 import { ClassStatusRow } from '../../ui/ClassStatusRow';

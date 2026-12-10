@@ -49,7 +49,6 @@ export const ERROR_LOGGING_ALLOWLIST = [
   'src/hooks/golf/use-golf-messages.ts',
   'src/hooks/golf/use-message-attachments.ts',
   'src/hooks/golf/use-message-reactions.ts',
-  'src/hooks/golf/use-offline-sync.ts',
   'src/hooks/golf/use-round-status-sync.ts',
   'src/hooks/golf/use-shot-state-machine.ts',
   'src/hooks/use-messages.ts',

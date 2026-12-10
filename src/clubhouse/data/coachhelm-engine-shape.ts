@@ -1,4 +1,4 @@
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { LADDER_RUNGS, type LadderRung } from '@/lib/coachhelm/v3/support/ladder';
 import { shapeLifecycle, shortDate, type LifecycleWord, type ShapeableRead } from '@/lib/coachhelm/v3/lifecycle/delivery-shape';
 import type { LifecycleEvidence } from '@/lib/coachhelm/v3/lifecycle/types';
@@ -10,14 +10,12 @@ import { plural } from '../lib/plural';
 
 /**
  * What the engine now knows about a read, as the Clubhouse coach surfaces draw it (CoachHelm surfaces A; supercharge 04 §3
- * examples 2, 3, 5, 6, 7, 11, §4 and §6 layouts 2, 5 and 6). Four engine slices write these fields and, until now, nothing drew
- * them: the support pass (`evidence.support`, `ladder`, `what_ladder`, `ladder_reasons`; flag `coachhelm_support_v1`), the honest
- * root cause (`evidence.cause`; `coachhelm_root_cause_diagnosis`), the recheck step (`evidence.recheck`, `conflict`,
- * `under_review`; `coachhelm_recheck_v1`) and the verdict step (`golf_player_focus_areas.verdict`, `criterion`, `horizon`;
- * `coachhelm_verdicts_v1`).
+ * examples 2, 3, 5, 6, 7, 11, §4 and §6 layouts 2, 5 and 6). Four engine slices write these fields: the support pass
+ * (`evidence.support`, `ladder`, `what_ladder`, `ladder_reasons`), the honest root cause (`evidence.cause`), the recheck step
+ * (`evidence.recheck`, `conflict`, `under_review`) and the verdict step (`golf_player_focus_areas.verdict`, `criterion`, `horizon`).
  *
- * Each piece is drawn only when the loader says its flag is on (`ChEngineFlags`, read on the server), and only from a field the
- * row really carries: a row written before a slice existed, or with its flag off, has none, and the card is exactly what it was.
+ * Each piece is drawn only from a field the row really carries: a row written before a slice existed has none, and the card is
+ * exactly what it was.
  * Pure: evidence in, words out. Nothing here computes a statistic; every number is one the engine stored.
  *
  * Rules kept here (00-overview decisions, supercharge open questions with their defaults):
@@ -26,22 +24,6 @@ import { plural } from '../lib/plural';
  *     drops it), nor an inferred cause (Q3, "hide"), nor Contradicted or Got worse before the coach has had a day (Q5);
  *   - the Tour is the only external benchmark (Q-88); otherwise the comparison is teammates or the player's own other side.
  */
-
-export interface ChEngineFlags {
-  support: boolean;
-  cause: boolean;
-  recheck: boolean;
-  verdicts: boolean;
-}
-
-export const ENGINE_OFF: ChEngineFlags = {
-  support: false,
-  cause: false,
-  recheck: false,
-  verdicts: false,
-};
-
-export const anyEngineFlag = (f: ChEngineFlags | null | undefined): boolean => !!f && (f.support || f.cause || f.recheck || f.verdicts);
 
 /** The claim ladder (02 §6) as a coach reads it: a word and how sure, never the q value. */
 export interface ChEngineSupport {
@@ -86,7 +68,7 @@ export interface ChAuditLine {
   v: string;
 }
 
-/** What a card draws beside its own read. Every part is absent unless its flag is on and its field is on the row. */
+/** What a card draws beside its own read. Every part is absent unless its field is on the row. */
 export interface ChReadEngine {
   support?: ChEngineSupport;
   cause?: ChEngineCause;
@@ -94,7 +76,7 @@ export interface ChReadEngine {
   verdict?: ChEngineVerdict;
   /** "Why do you think so?" (layout 6): the read's audit lines, from the stored evidence. */
   audit?: ChAuditLine[];
-  /** The correction chips under the audit (03 §7.2), only with `coachhelm_corrections_v1` on and the table there. */
+  /** The correction chips under the audit (03 §7.2), only with the table there. */
   corrections?: ChCorrections;
 }
 
@@ -500,7 +482,7 @@ export interface ChLifecycleShaped<T> {
 /**
  * The recheck step's states over a ranked list (`lifecycle/delivery-shape.ts shapeLifecycle`): Cleared reads leave the open list
  * for one line each, a retired read is not drawn beside the one that replaced it, an opposing pair is one Contradicted item in the
- * slot of its higher-ranked read, and Under review marks a read without hiding it. With the flag off the list is untouched.
+ * slot of its higher-ranked read, and Under review marks a read without hiding it.
  */
 export function shapeReadsLifecycle<
   T extends {
@@ -509,8 +491,7 @@ export function shapeReadsLifecycle<
     lifecycle_state?: string | null;
     evidence: unknown;
   },
->(ranked: readonly T[], on: boolean, viewer: ChViewer | undefined, nowIso: string): ChLifecycleShaped<T> {
-  if (!on) return { kept: [...ranked], byId: new Map(), cleared: [], clearedReads: [] };
+>(ranked: readonly T[], viewer: ChViewer | undefined, nowIso: string): ChLifecycleShaped<T> {
   const voice = viewer?.role === 'coach' ? 'coach' : 'player';
   const reads: Array<ShapeableRead & { src: T }> = ranked.map((r) => ({
     id: r.id,

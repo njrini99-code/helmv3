@@ -30,7 +30,7 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
 import '@/app/golf/actions/insights-coachhelm';
-import { triggerPlayerInsightsAfterRound } from '@/lib/coachhelm/v2/trigger-insights-bridge';
+import { triggerPlayerInsightsAfterRound } from '@/lib/coachhelm/core/trigger-insights-bridge';
 import { __resetEmitThrottleForTests } from '@/lib/admin/emit-throttle';
 
 const TEAM = '00000000-0000-4000-8000-0000000000aa';

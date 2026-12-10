@@ -369,15 +369,6 @@
   font-weight: var(--ch-fw-400);
   color: var(--ch-text-secondary);
 }
-.ch-hd-meas__w {
-  font: var(--ch-type-detail);
-  font-weight: var(--ch-fw-400);
-  color: var(--ch-ink-700);
-}
-.ch-hd-meas__w b {
-  font-weight: 600;
-  color: var(--ch-hd-fig);
-}
 
 /* How it has moved */
 .ch-hd-tr {
@@ -631,14 +622,6 @@
   background: var(--ch-champagne-100);
   color: #7a5a12;
   box-shadow: inset 0 0 0 1px var(--ch-champagne-ring);
-}
-.ch-hd-dx__c {
-  max-width: 60ch;
-  font: var(--ch-type-headline);
-  font-weight: var(--ch-fw-400);
-  letter-spacing: var(--ch-track-16);
-  color: var(--ch-ink-700);
-  text-wrap: pretty;
 }
 .ch-hd-dx__d {
   margin: 0;

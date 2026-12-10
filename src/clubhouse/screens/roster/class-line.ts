@@ -1,4 +1,4 @@
-import type { ChClassDay } from '../../data/class-day-shape';
+import type { ChClassDay } from '@/lib/golf/class-day-shape';
 import { classLabel, classStatusFor, type ChClassStatus } from '../../data/class-status';
 import type { ChRosterPlayer } from '../../data/roster';
 import { availabilityLine } from './format';

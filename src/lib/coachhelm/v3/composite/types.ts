@@ -11,7 +11,7 @@
  * a new golf_coach_insights row keyed on a v3:composite: signature.
  */
 
-import type { InsightCategory, InsightCoachCopy, InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCategory, InsightCoachCopy, InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 // P0-05: the structured-diagnosis types are defined alongside InsightEvidence
 // (its canonical home) to avoid an import cycle, and re-exported here so v3
@@ -20,7 +20,7 @@ export type {
   CausalityLevel,
   DiagnosisDriver,
   Diagnosis,
-} from '@/lib/coachhelm/v2/insights/types';
+} from '@/lib/coachhelm/core/insights/types';
 
 /**
  * Tier-1 insight as the composite layer sees it. Loaded from
@@ -94,10 +94,10 @@ export interface CompositeContext {
   hole_scores: HoleScore[];
   short_game_shots: ShortGameShot[];
   /**
-   * Slice 5b: `coachhelm_insight_angles_v1` is on, so the counted families
-   * exist and the composites that estimated them (C6 lag → 3-putt, C8 short
-   * approach + scrambling) read the counted rows instead. Absent or false:
-   * every rule behaves exactly as before.
+   * Slice 5b: the counted families exist, so the composites that estimated
+   * them (C6 lag → 3-putt, C8 short approach + scrambling) read the counted
+   * rows instead. `synthesis.ts` always sets it; absent or false (direct rule
+   * calls in tests) every rule is the pre-slice estimate.
    */
   counted_families?: boolean;
 }

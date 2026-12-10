@@ -29,7 +29,7 @@
  *
  * ALS is supported on Vercel Functions (Node runtime) and is already used in
  * this codebase for the same "ambient per-run value" job — see
- * `src/lib/coachhelm/v2/insights/gate-context.ts` and
+ * `src/lib/coachhelm/core/insights/gate-context.ts` and
  * `src/lib/golf/stats-action-context.ts`. This is an extension of an
  * established idiom, not a new pattern.
  *

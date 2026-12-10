@@ -313,7 +313,6 @@ describe('resolveActionFilePath', () => {
     expect(result).toContain('src/app/golf/actions/round-reviews.ts');
     expect(result).toContain('src/app/golf/actions/round-review-system.ts');
     expect(result).toContain('src/app/golf/actions/round-recap.ts');
-    expect(result).toContain('src/app/golf/actions/v3/llm.ts');
     expect(result).toContain(' or ');
   });
 

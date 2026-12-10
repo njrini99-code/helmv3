@@ -179,7 +179,7 @@ export function benchmarkLadder(ev: Record<string, unknown> | null | undefined, 
   const fmt = (v: number) => (unit ? `${Math.round(v)}%` : formatFixed(v, Math.abs(v) < 10 ? 1 : 0));
   const all = comparison?.lines ?? (comparison?.primary ? [comparison.primary] : []);
   const lines = all
-    .filter((l) => num(l.value) != null && (l.source !== 'team_pool' || (role === 'coach' && calls.teamPool && calls.teamPoolOnLadder === 'when-flag-on')))
+    .filter((l) => num(l.value) != null && (l.source !== 'team_pool' || (role === 'coach' && calls.teamPoolOnLadder === 'coach')))
     .map((l) => {
       const value = l.value as number;
       const n = num(l.n);

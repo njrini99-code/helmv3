@@ -3,8 +3,8 @@ import { render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * CoachHelm chs-30 on the round review: with a debrief (`coachhelm_reads_v1_copy` on, the player's own round) it stands where
- * the recap stood, its lines in order, with Why? to the read on the player's Deep dive; without one the review is what it was.
+ * CoachHelm chs-30 on the round review: with a debrief (the player's own round) it stands where the recap stood, its lines in
+ * order, with Why? to the read on the player's Deep dive; without one (a coach's view) the review draws its recap.
  */
 
 const mocks = vi.hoisted(() => ({ generateRoundRecap: vi.fn() }));

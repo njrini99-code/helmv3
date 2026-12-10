@@ -396,8 +396,8 @@ const TONE_OF = { 'is-gain': 'gain', 'is-loss': 'loss', '': undefined } as const
 const FEW_ATTEMPTS = 5;
 
 /**
- * Where the misses go. The Miss Compass where Ask's page turns it on (its team flag) and the read kept the shots behind each
- * direction; otherwise the drawing as it always was, whatever the stored block holds (Studio Phase 1, compass-gate.tsx).
+ * Where the misses go. The Miss Compass where Ask's page turns it on (a coach's Ask) and the read kept the shots behind each
+ * direction; otherwise the plain drawing, whatever the stored block holds (Studio Phase 1, compass-gate.tsx).
  */
 function Misses({ block, size }: { block: MissPatternBlock; size: StudioProps['size'] }) {
   const gate = useMissCompassGate();

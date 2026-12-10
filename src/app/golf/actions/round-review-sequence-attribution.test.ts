@@ -1,21 +1,18 @@
 /**
  * A4 slice 3b — `getRoundReviewSequenceAttribution` gate tests.
  *
- * Covers the two "never do this" contracts from the task spec: the flag-off
- * path must make ZERO DB calls (not just skip rendering), and a failed
+ * Covers the "never do this" contract from the task spec: a failed
  * downstream read must surface as `null`, not `[]` or a thrown rejection.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { VerifyResult } from '@/lib/auth/verify-player-access';
 
 const mocks = vi.hoisted(() => ({
-  isFlagEnabled: vi.fn(() => false),
   createClient: vi.fn(async () => ({ auth: { getUser: vi.fn() } })),
   verifyPlayerAccess: vi.fn(async (): Promise<VerifyResult> => ({ allowed: false })),
   loadSequenceAttribution: vi.fn(async () => null as unknown),
 }));
 
-vi.mock('@/lib/flags', () => ({ isFlagEnabled: mocks.isFlagEnabled }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: mocks.createClient }));
 vi.mock('@/lib/auth/verify-player-access', () => ({ verifyPlayerAccess: mocks.verifyPlayerAccess }));
 vi.mock('@/lib/coachhelm/v3/metrics/load-sequence-attribution', () => ({
@@ -29,22 +26,9 @@ const PLAYER_ID = '11111111-1111-1111-1111-111111111111';
 describe('getRoundReviewSequenceAttribution', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.isFlagEnabled.mockReturnValue(false);
   });
 
-  it('flag off: returns null and makes ZERO DB calls — createClient is never invoked', async () => {
-    mocks.isFlagEnabled.mockReturnValue(false);
-
-    const result = await getRoundReviewSequenceAttribution(PLAYER_ID);
-
-    expect(result).toBeNull();
-    expect(mocks.createClient).not.toHaveBeenCalled();
-    expect(mocks.verifyPlayerAccess).not.toHaveBeenCalled();
-    expect(mocks.loadSequenceAttribution).not.toHaveBeenCalled();
-  });
-
-  it('malformed player id: returns null without calling createClient (flag on)', async () => {
-    mocks.isFlagEnabled.mockReturnValue(true);
+  it('malformed player id: returns null without calling createClient', async () => {
 
     const result = await getRoundReviewSequenceAttribution('not-a-uuid');
 
@@ -52,8 +36,7 @@ describe('getRoundReviewSequenceAttribution', () => {
     expect(mocks.createClient).not.toHaveBeenCalled();
   });
 
-  it('unauthenticated: returns null (flag on, no user on the session)', async () => {
-    mocks.isFlagEnabled.mockReturnValue(true);
+  it('unauthenticated: returns null (no user on the session)', async () => {
     mocks.createClient.mockResolvedValue({
       auth: { getUser: vi.fn(async () => ({ data: { user: null }, error: null })) },
     } as never);
@@ -64,8 +47,7 @@ describe('getRoundReviewSequenceAttribution', () => {
     expect(mocks.verifyPlayerAccess).not.toHaveBeenCalled();
   });
 
-  it('unauthorized: returns null when verifyPlayerAccess denies (flag on, authenticated)', async () => {
-    mocks.isFlagEnabled.mockReturnValue(true);
+  it('unauthorized: returns null when verifyPlayerAccess denies (authenticated)', async () => {
     mocks.createClient.mockResolvedValue({
       auth: { getUser: vi.fn(async () => ({ data: { user: { id: 'user-1' } }, error: null })) },
     } as never);
@@ -78,7 +60,6 @@ describe('getRoundReviewSequenceAttribution', () => {
   });
 
   it('failed read: a null from loadSequenceAttribution passes straight through as null, never []', async () => {
-    mocks.isFlagEnabled.mockReturnValue(true);
     mocks.createClient.mockResolvedValue({
       auth: { getUser: vi.fn(async () => ({ data: { user: { id: 'user-1' } }, error: null })) },
     } as never);
@@ -91,7 +72,6 @@ describe('getRoundReviewSequenceAttribution', () => {
   });
 
   it('authorized + successful read: returns the rollup rows', async () => {
-    mocks.isFlagEnabled.mockReturnValue(true);
     mocks.createClient.mockResolvedValue({
       auth: { getUser: vi.fn(async () => ({ data: { user: { id: 'user-1' } }, error: null })) },
     } as never);

@@ -29,7 +29,7 @@ import type {
   ExtendedPattern,
   PatternLifecycleState,
 } from '@/app/golf/actions/pattern-management';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import type { InsightPriority } from '@/components/fairway/cards-insight/InsightCard';
 
 /* ───────────────────────────────────────────────────────────────────────────

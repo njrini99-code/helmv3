@@ -5,7 +5,7 @@
 - SHA: 8350ad6e0.
 - Change: the catch blocks in `generateWorstHolesInsights` and
   `generateWarmupHoleInsight`
-  (`src/lib/coachhelm/v2/mining/course-management.ts`) now check
+  (`src/lib/coachhelm/core/mining/course-management.ts`) now check
   `isEvidenceRefusal(err)` before logging. A refusal (`upsertInsight` throwing
   `InsightEvidenceRefusal` because `evidence.sample_n` is below the Rule 1
   floor) routes through `logServerEvent` at `warning` severity with

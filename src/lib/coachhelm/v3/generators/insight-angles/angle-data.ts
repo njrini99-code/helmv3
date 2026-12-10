@@ -13,8 +13,7 @@
  * (countable rounds only) and every angle computes from the same
  * {@link AngleData}, so the generators cost one read per player.
  *
- * All five sit behind ONE flag, {@link INSIGHT_ANGLES_FLAG} (default off),
- * checked once at the orchestrator call site (`insightAngleGenerators`).
+ * The orchestrator runs them from one call site (`insightAngleGenerators`).
  *
  * Slice 5a adds the design layer every angle row now carries
  * (`02-accuracy-standard.md` §7, `04-output-specs-and-examples.md` §1.1):
@@ -30,11 +29,8 @@ import {
   COUNTERFACTUAL_SUPPRESS_THRESHOLD,
   type CounterfactualProjection,
 } from '@/lib/coachhelm/v3/counterfactual/types';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { shotSgForRound, type RawShotRow, type ShotSgOptions } from './shot-sg';
-
-/** The one flag the angle generators share (config/feature-flags.yml). */
-export const INSIGHT_ANGLES_FLAG = 'coachhelm_insight_angles_v1';
 
 /** Newest countable rounds an angle reads (about one season). */
 export const ANGLE_ROUND_LIMIT = 40;

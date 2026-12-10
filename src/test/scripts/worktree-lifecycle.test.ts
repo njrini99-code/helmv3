@@ -43,6 +43,7 @@ import {
   UNKNOWN_PR,
   UNKNOWN_IDENTITY,
   NO_UPSTREAM_UNIQUE_WORK,
+  DELETE_IN_MAIN,
   classifyWorkspaceKind,
   mutationBudgetDecision,
   RELEASE_READONLY,
@@ -186,6 +187,30 @@ describe('worktree classification — refusals first', () => {
     expect(
       classifyWorktree({ ...clean, remoteSha: null, prState: 'CLOSED', prNumber: 2003, prHeadSha: SHA_A })
         .verdict,
+    ).toBe(UNKNOWN_REMOTE);
+  });
+
+  // 2026-12-10: checkouts with nothing of their own piled up (twelve, about 2 GiB each) because "no upstream" kept them.
+  it('PARKS a no-upstream checkout whose tip adds no commit to origin/main', () => {
+    const v = classifyWorktree({ ...clean, upstream: null, remoteSha: null, uniqueCommits: 0 });
+    expect(v.verdict).toBe(PARKABLE);
+    expect(v.reason).toMatch(/no commits beyond origin\/main/);
+  });
+
+  it('PARKS a no-upstream checkout whose every commit is on another pushed branch', () => {
+    const v = classifyWorktree({
+      ...clean, upstream: null, remoteSha: null, uniqueCommits: 3, onRemoteBranch: 'origin/agent/train',
+    });
+    expect(v.verdict).toBe(PARKABLE);
+    expect(v.reason).toMatch(/origin\/agent\/train/);
+  });
+
+  it('still KEEPS such a checkout when it is dirty, in use, or has commits nowhere else', () => {
+    const none = { ...clean, upstream: null, remoteSha: null, uniqueCommits: 0 };
+    expect(classifyWorktree({ ...none, dirtyCount: 2 }).verdict).toBe(ACTIVE);
+    expect(classifyWorktree({ ...none, hasLiveProcess: true }).verdict).toBe(ACTIVE);
+    expect(
+      classifyWorktree({ ...clean, upstream: null, remoteSha: null, uniqueCommits: 2, onRemoteBranch: null }).verdict,
     ).toBe(UNKNOWN_REMOTE);
   });
 
@@ -1134,8 +1159,29 @@ describe('locally-unique work is a distinct, permanent keep', () => {
     expect(classifyBranch({ ...base, upstream: 'origin/feat/x', uniqueCommits: 3 }).verdict).toBe(UNKNOWN_PR);
   });
 
-  it('no upstream but no unique commits stays UNKNOWN_PR', () => {
-    expect(classifyBranch({ ...base, upstream: null, uniqueCommits: 0 }).verdict).toBe(UNKNOWN_PR);
+  // 2026-12-10: an empty branch has nothing to lose; keeping it as UNKNOWN_PR left nineteen behind.
+  it('no PR and no unique commits is DELETE_IN_MAIN, pushed or not', () => {
+    expect(classifyBranch({ ...base, upstream: null, uniqueCommits: 0 }).verdict).toBe(DELETE_IN_MAIN);
+    expect(classifyBranch({ ...base, upstream: 'origin/feat/x', uniqueCommits: 0 }).verdict).toBe(DELETE_IN_MAIN);
+  });
+
+  it('no PR but every change already in main by content (a worker merged into a squashed train) is DELETE_IN_MAIN', () => {
+    const v = classifyBranch({ ...base, upstream: null, uniqueCommits: 4, contentInMain: true });
+    expect(v.verdict).toBe(DELETE_IN_MAIN);
+    expect(v.reason).toMatch(/already in main/);
+  });
+
+  it('no PR with unique content not in main is still kept', () => {
+    expect(classifyBranch({ ...base, upstream: null, uniqueCommits: 4, contentInMain: false }).verdict).toBe(
+      NO_UPSTREAM_UNIQUE_WORK,
+    );
+    expect(classifyBranch({ ...base, upstream: 'origin/feat/x', uniqueCommits: 4, contentInMain: false }).verdict).toBe(
+      UNKNOWN_PR,
+    );
+  });
+
+  it('a branch checked out somewhere is never DELETE_IN_MAIN', () => {
+    expect(classifyBranch({ ...base, uniqueCommits: 0, worktreePath: '/w/x' }).verdict).toBe(KEEP_WORKTREE_ACTIVE);
   });
 
   it('every human-required verdict is excluded from autonomous action', () => {
@@ -1143,6 +1189,7 @@ describe('locally-unique work is a distinct, permanent keep', () => {
       expect(AUTONOMOUS_BRANCH_VERDICTS.has(v), v).toBe(false);
     }
     expect(AUTONOMOUS_BRANCH_VERDICTS.has(DELETE_MERGED_EXACT)).toBe(true);
+    expect(AUTONOMOUS_BRANCH_VERDICTS.has(DELETE_IN_MAIN)).toBe(true);
   });
 });
 

@@ -198,7 +198,7 @@ export function PracticeHome({ data, openNew = false, previewSheet = false, temp
           {data.weekLine && <p className="ch-prc-h__line ch-num">{data.weekLine}</p>}
           {/* On a phone the head stands on the bar's green (contrast option C, practice.css), where the ghost's own green would vanish. */}
           <Button data-ctl="CTL-P017-153" variant="ghost" size="sm" href="/golf/dashboard/practice/insights" className={phone ? 'ch-btn--on-green' : undefined}>
-            Insights and hours
+            Insights and planned hours
           </Button>
         </div>
         {!phone && (

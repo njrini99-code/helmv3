@@ -1,5 +1,5 @@
 /**
- * CoachHelm reads at delivery (Slice 0, flag `coachhelm_reads_v1_copy`):
+ * CoachHelm reads at delivery (Slice 0):
  * fold overlapping reads into one, then hold each player to 3 open reads and
  * 1 strength. Pure: ranked rows in, rows out, no fetch and no Supabase.
  *
@@ -12,14 +12,11 @@
  * states no finding (a note) or is a measured zero, neither of which is a
  * read. Every surface that picks a head (the Hub card, the round-review
  * takeaway, the feeds, the coach chat tool) runs the same `deliverReads`, so
- * they keep agreeing on it with the flag on.
+ * they keep agreeing on it.
  */
 import { deriveTone, isNegativePolarityMetric } from '@/lib/coachhelm/tone-derivation';
-import type { InsightComparisonSource, InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightComparisonSource, InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import type { RankableEvidenceInsight } from './insight-delivery-ranking';
-
-/** The Slice 0 flag (config/feature-flags.yml). Off: delivery is unchanged. */
-export const READS_V1_FLAG = 'coachhelm_reads_v1_copy';
 
 /** 3 open reads per player (03 S7; open question 2, default taken). */
 export const READS_OPEN_MAX = 3;
@@ -36,10 +33,8 @@ export interface FoldedRead {
   relation: FoldRelation;
 }
 
-/** What delivery does to a ranked list. Both off is the list unchanged. */
+/** What delivery does to a ranked list: overlapping reads always fold into one (03 S6, 04 ex. 7). */
 export interface ReadsDeliveryPlan {
-  /** Fold overlapping reads into one (03 S6, 04 ex. 7). */
-  fold: boolean;
   /** Hold each player to 3 open reads + 1 strength (03 S7, S8). */
   cap: boolean;
   /**
@@ -48,11 +43,6 @@ export interface ReadsDeliveryPlan {
    * are never folded away: someone already acted on them.
    */
   pinned?: ReadonlySet<string>;
-  /**
-   * HELM_COACHHELM_TEAMS canary only: the players the plan applies to. Reads
-   * of any other player pass through unchanged. Absent: every player.
-   */
-  players?: ReadonlySet<string>;
 }
 
 export type ReadKind = 'finding' | 'strength' | 'note';
@@ -329,29 +319,9 @@ export function capReadsPerPlayer<T extends RankableEvidenceInsight>(
 
 /**
  * The delivery step every surface runs after rank, collapse, dedupe and (for
- * a player's own view) their dismissals: fold, then cap, as the plan says.
+ * a player's own view) their dismissals: fold, then cap when the plan says.
  */
 export function deliverReads<T extends RankableEvidenceInsight>(ranked: readonly T[], plan: ReadsDeliveryPlan): T[] {
-  const players = plan.players;
-  if (players) {
-    // Fold and cap work within one player and keep order, so the plan's
-    // players are delivered on their own and put back in their places;
-    // everyone else's reads pass through as they came.
-    const delivered = deliverReads(
-      ranked.filter((r) => players.has(r.player_id)),
-      { fold: plan.fold, cap: plan.cap, pinned: plan.pinned },
-    );
-    const byId = new Map(delivered.map((r) => [r.id, r]));
-    const out: T[] = [];
-    for (const r of ranked) {
-      if (!players.has(r.player_id)) out.push(r);
-      else {
-        const kept = byId.get(r.id);
-        if (kept) out.push(kept);
-      }
-    }
-    return out;
-  }
-  const folded = plan.fold ? foldOverlappingReads(ranked, plan.pinned) : [...ranked];
+  const folded = foldOverlappingReads(ranked, plan.pinned);
   return plan.cap ? capReadsPerPlayer(folded).shown : folded;
 }

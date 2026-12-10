@@ -1,6 +1,6 @@
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
 import { fmtShortDate } from '@/lib/coachhelm/player-hub/buildPlayerHubViewModel';
-import type { InsightEvidence, InsightMovement, InsightUnit } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence, InsightMovement, InsightUnit } from '@/lib/coachhelm/core/insights/types';
 import { isPlaceholderCause } from '@/lib/coachhelm/reads/placeholder-cause';
 import { isNotTracedCause } from '@/lib/coachhelm/reads/cause-state';
 import type { Goal } from '@/lib/coachhelm/v3/goals/types';
@@ -216,7 +216,7 @@ export interface ChDeepDive {
   counts: { insights: number; needs: number; working: number; inPlan: number };
   /** What the reads were drawn without because a read beside them failed (the Tour's values, the drills, which are Assigned, which are out of date). */
   missing?: ChBoardMissing;
-  /** Reads the recheck found cleared, each kept in its area (04 example 5, D6; `coachhelm_recheck_v1`). Absent with the flag off or none. */
+  /** Reads the recheck found cleared, each kept in its area (04 example 5, D6). Absent when none. */
   cleared?: ChDiveCleared[];
 }
 

@@ -163,7 +163,6 @@
 .ch-hf .r__t small { font: var(--ch-type-subhead);  color: var(--ch-hf-a-ink-2); letter-spacing: var(--ch-track-15); }
 .ch-hf .r__e { display: flex; align-items: center; gap: 6px; color: var(--ch-hf-a-ink-3); }
 .ch-hf .r__e svg { width: 14px; height: 14px; }
-.ch-hf .r__fig { font: var(--ch-type-headline); letter-spacing: var(--ch-track-17); }
 .ch-hf .r__ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--ch-radius-sm); background: var(--ch-hf-a-well); color: var(--ch-hf-a-ink-2); box-shadow: 0 0 0 var(--ch-hairline-w) var(--ch-hf-a-ring); }
 .ch-hf .r__ic svg { width: 16px; height: 16px; }
 .ch-hf .r.static { cursor: default; }
@@ -246,7 +245,6 @@
 .ch-hf .strip { display: flex; align-items: flex-end; gap: 6px; height: 64px; }
 .ch-hf .strip i { flex: 1; border-radius: var(--ch-radius-sm) var(--ch-radius-sm) 0 0; background: var(--ch-hf-c-neutral); transform-origin: 50% 100%; min-height: 3px; }
 .ch-hf .strip i.hi { background: var(--ch-hf-c-loss); }
-.ch-hf .strip__lab { display: flex; justify-content: space-between; margin-top: 6px; font: var(--ch-type-footnote); font-weight: var(--ch-fw-400);  color: var(--ch-hf-a-ink-3); }
 .ch-hf .holes { display: flex; flex-direction: column; gap: 8px; }
 .ch-hf .holes div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; font: var(--ch-type-subhead); letter-spacing: var(--ch-track-15); }
 .ch-hf .holes span { font: var(--ch-type-footnote); font-weight: var(--ch-fw-600);  color: var(--ch-hf-a-ink-2); white-space: nowrap;  }
@@ -258,8 +256,6 @@
 .ch-hf .corr button.is-on { border-color: var(--ch-hf-a-accent); background: var(--ch-selected-tint); }
 .ch-hf .corr button[data-ch-pressed], .ch-hf .cx__why button[data-ch-pressed] { background: var(--ch-hf-a-press); }
 .ch-hf .cx.is-done { flex-direction: row; align-items: center; justify-content: space-between; }
-.ch-hf .cx__done { margin: 0; font: var(--ch-type-detail); font-weight: var(--ch-fw-400);  color: var(--ch-hf-a-ink-2); }
-.ch-hf .cx__chg { display: inline-flex; align-items: center; min-height: 36px; padding: 0 4px; border: 0; background: none; font: var(--ch-type-footnote); font-weight: var(--ch-fw-600);  color: var(--ch-hf-a-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ch-hf-a-accent); cursor: pointer; flex-shrink: 0; }
 .ch-hf .sk { display: flex; flex-direction: column; gap: 8px; padding: 4px 20px 20px; }
 /* Static blocks that wait the busy delay, as .ch-skel does (MOTION-AND-VISUAL 3.9; shell.css ch-busy-wait). */
 .ch-hf .sk i { position: relative; overflow: hidden; display: block; height: calc(12 * var(--ch-type-k, 1px)); border-radius: var(--ch-radius-tail); background: var(--ch-hf-a-skel); animation: ch-busy-wait 0s var(--ch-dur-busy-delay) backwards; }
@@ -293,7 +289,6 @@
 .ch-hf p .lnk::after { position: absolute; inset: -12px -8px; content: ''; }
 .ch-hf .feat.tap { cursor: pointer; transition: box-shadow 0s; }
 .ch-hf .feat.tap[data-ch-pressed]:not(:has(button[data-ch-pressed])) { box-shadow: var(--ch-file-shadow-5); }
-.ch-hf .well__p { margin: 0; font: var(--ch-type-subhead);  color: var(--ch-hf-a-ink-2); letter-spacing: var(--ch-track-15); }
 .ch-hf .well__m { margin: 8px 0 0; font: var(--ch-type-footnote); font-weight: var(--ch-fw-600); color: var(--ch-hf-a-ink-2); }
 .ch-hf .stat-done-p { background: color-mix(in srgb, var(--ch-hf-a-gain) 12%, transparent); color: var(--ch-hf-a-gain); }
 .ch-hf .picks { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -321,7 +316,6 @@
 .ch-hf .dhead .ib { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border: 0; border-radius: var(--ch-radius-sm); background: none; color: var(--ch-hf-a-ink-2); cursor: pointer; }
 .ch-hf .dhead .ib svg { width: 19px; height: 19px; }
 .ch-hf .dmain { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); }
-.ch-hf .drail { position: relative; border-right: var(--ch-hairline-w) solid var(--ch-hf-a-sep); overflow: hidden; }
 .ch-hf .grid2 { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .ch-hf .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .ch-hf .dhead { display: flex; align-items: center; gap: 12px; }
@@ -359,30 +353,6 @@
 /* CVP-14: the phone's tap target. */
 .ch-hf .ib { position: relative; }
 .ch-hf .ib::before { content: ''; position: absolute; inset: -4px; }
-
-/* CoachHelm's read (flag coachhelm_reads_v1, the listed team only): the analyst's card above today's cards, and its rounds sheet. */
-.ch-hf .ch-hf-an__body { padding: 4px 16px 16px; display: grid; gap: 12px; }
-.ch-hf .ch-hf-an__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--ch-hf-a-ink); }
-.ch-hf .ch-hf-an__head b { font: var(--ch-type-headline); }
-.ch-hf .ch-hf-an__p, .ch-hf .ch-hf-an__how p { margin: 0; font: var(--ch-type-body); color: var(--ch-hf-a-ink-2); }
-.ch-hf .ch-hf-an__team { padding: 8px 12px; border-radius: var(--ch-radius-sm); background: var(--ch-hf-a-well); }
-.ch-hf .ch-hf-an__stale { margin: 0; font: var(--ch-type-footnote); color: var(--ch-hf-a-ink-3); }
-.ch-hf .ch-hf-an__how { display: grid; gap: 4px; padding-top: 12px; border-top: var(--ch-hairline-w) solid var(--ch-hf-a-sep); }
-.ch-hf .ch-hf-an__how h5 { margin: 0; font: var(--ch-type-callout); color: var(--ch-hf-a-ink); }
-.ch-hf .ch-hf-an__how ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; font: var(--ch-type-body); color: var(--ch-hf-a-ink-2); }
-.ch-hf .ch-hf-an__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.ch-hf .ch-hf-an__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
-.ch-hf .ch-hf-an__focus { display: grid; gap: 2px; padding: 8px 12px; border-radius: var(--ch-radius-sm); border: var(--ch-hairline-w) solid var(--ch-hf-a-sep); }
-.ch-hf .ch-hf-an__wrong { display: grid; gap: 16px; padding: 0 16px 16px; }
-.ch-hf .ch-hf-an__wrong-foot { display: flex; justify-content: flex-end; gap: 8px; }
-.ch-hf .ch-hf-an__fail { display: flex; align-items: center; gap: 8px; }
-.ch-hf .ch-hf-an__rounds { list-style: none; margin: 0; padding: 0 16px 16px; display: grid; gap: 12px; }
-.ch-hf .ch-hf-an__round { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; color: var(--ch-hf-a-ink); text-decoration: none; border-radius: var(--ch-radius-sm); }
-.ch-hf .ch-hf-an__round:focus-visible { outline: 2px solid var(--ch-border-focus); outline-offset: 2px; }
-.ch-hf .ch-hf-an__rt { display: grid; gap: 2px; }
-.ch-hf .ch-hf-an__rt b { font: var(--ch-type-figure); }
-.ch-hf .ch-hf-an__rt small { font: var(--ch-type-footnote); color: var(--ch-hf-a-ink-2); }
-.ch-hf .ch-hf-an__shots { margin: 4px 0 0; padding-left: 16px; display: grid; gap: 2px; font: var(--ch-type-footnote); color: var(--ch-hf-a-ink-3); }
 
 /*
  * look-09, option F on the player file (Nick approved the card rollout for phone and desktop, 21 Nov 2026): every card's head

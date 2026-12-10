@@ -4,6 +4,7 @@ import {
   BOOT_RECOVERY_SOURCE,
   LEDGER_KEY,
   MAX_ATTEMPTS,
+  NEW_VERSION_EVENT,
   RELOAD_PARAM,
 } from '@/lib/recovery/boot-recovery-source';
 
@@ -345,5 +346,39 @@ describe('boot recovery coordinator — escalation order', () => {
     await h.settle();
     expect(h.cacheKeys).toHaveBeenCalled();
     expect(h.navigations).toHaveLength(1);
+  });
+});
+
+describe('boot recovery coordinator — a recovery it will not run is offered to the person', () => {
+  const told = (h: ReturnType<typeof createHarness>) => {
+    const dispatch = vi.fn();
+    h.win.dispatchEvent = dispatch;
+    return () => dispatch.mock.calls.map(([e]) => (e as CustomEvent).type);
+  };
+
+  it('unsaved work keeps the document, and says a new version is ready (NewVersionPrompt offers Reload)', async () => {
+    const h = createHarness();
+    const events = told(h);
+    h.recovery().markProviderMounted();
+    h.recovery().registerWork('golf-round-continue', 'dirty');
+    h.errorEvent(CHUNK);
+    await h.settle();
+    expect(h.navigations).toEqual([]);
+    expect(events()).toEqual([NEW_VERSION_EVENT]);
+    expect(h.win.__helmNewVersion).toBe('stale-asset');
+  });
+
+  it('a spent budget says so too; a recovery it schedules, or an error that is not a stale asset, does not', async () => {
+    const spent = createHarness({ storage: { seed: JSON.stringify({ count: MAX_ATTEMPTS, lastAt: Date.now() }) } });
+    const spentEvents = told(spent);
+    expect(spent.recovery().requestRecovery(CHUNK)).toBe('budget-spent');
+    expect(spentEvents()).toEqual([NEW_VERSION_EVENT]);
+
+    const fresh = createHarness();
+    const freshEvents = told(fresh);
+    expect(fresh.recovery().requestRecovery('Load failed')).toBe('ineligible');
+    expect(fresh.recovery().requestRecovery(CHUNK)).toBe('scheduled');
+    expect(freshEvents()).toEqual([]);
+    expect(fresh.win.__helmNewVersion).toBeUndefined();
   });
 });

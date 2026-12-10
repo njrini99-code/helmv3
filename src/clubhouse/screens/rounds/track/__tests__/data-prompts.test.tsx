@@ -75,7 +75,7 @@ afterEach(() => {
   localStorage.removeItem('golf_distance_unit_pref');
 });
 
-describe('CH-11960 the putt-miss ask (chs-22, coachhelm_data_gap_prompt_v1)', () => {
+describe('CH-11960 the putt-miss ask (chs-22)', () => {
   it('draws nothing without asks (the flag off), even after a missed first putt in the band', () => {
     setup({ initialShots: [TEE, APPROACH(8), PUTT_MISS(8)], initialShotNumber: 4 });
     expect(code('CH-11960')).toBeNull();
@@ -124,7 +124,7 @@ describe('CH-11960 the putt-miss ask (chs-22, coachhelm_data_gap_prompt_v1)', ()
   });
 });
 
-describe('CH-11961 the recovery tap (chs-23, coachhelm_data_prompts_v2)', () => {
+describe('CH-11961 the recovery tap (chs-23)', () => {
   it('draws nothing with the flag off', () => {
     setup({ initialShots: [TEE_ROUGH], initialShotNumber: 2 });
     expect(code('CH-11961')).toBeNull();
@@ -175,7 +175,7 @@ const PORTS: Pick<ChSetupPorts, 'listCourses' | 'listTees'> = {
 };
 const view = (over: Partial<ChCourseNudgeView> = {}): ChCourseNudgeView => ({ courseName: 'Pine Hollow muni', linkedName: null, onLink: vi.fn(), onSkip: vi.fn(), ...over });
 
-describe('CH-11962 the course nudge (chs-23, coachhelm_data_prompts_v2)', () => {
+describe('CH-11962 the course nudge (chs-23)', () => {
   it('shows only at the round start: the first hole, before its first shot', () => {
     setup({ startPrompt: <p data-ch-code="CH-11962">nudge</p> });
     expect(code('CH-11962')).not.toBeNull();

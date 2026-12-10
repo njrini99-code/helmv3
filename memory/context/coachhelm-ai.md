@@ -49,7 +49,7 @@ survives because it moved rather than died:
 - `src/lib/golf/strokes-gained.ts` — SG calculations, moved out of `src/lib/coachhelm/` (verified 2026-08-20)
 
 ### V2 (CORRECTED 2026-07-25: still live-writing, but its output is now largely invisible to coaches/players — see V3 below and "Live vs Built-but-Dark")
-Location: `src/lib/coachhelm/v2/`
+Location: `src/lib/coachhelm/core/`
 
 **Orchestration:**
 - `orchestrator.ts` — Main pipeline

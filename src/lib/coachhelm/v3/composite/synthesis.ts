@@ -14,9 +14,9 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { upsertInsightV3, GATED_OUT } from '@/lib/coachhelm/v3/insights/upsert-v3';
 import { notifyCompositeInsight } from '@/lib/coachhelm/v3/notifications/notify';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
-import { isEvidenceRefusal } from '@/lib/coachhelm/v2/insights/upsert';
-import { calcConfidence } from '@/lib/coachhelm/v2/insights/types';
-import type { CausalityLevel, InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import { isEvidenceRefusal } from '@/lib/coachhelm/core/insights/upsert';
+import { calcConfidence } from '@/lib/coachhelm/core/insights/types';
+import type { CausalityLevel, InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import type { InsightPriority } from '@/lib/coachhelm/insight-types';
 // Import from the leaf registry, NOT the './index' barrel — the barrel
 // re-exports synthesizeForPlayer FROM this file, so importing COMPOSITE_RULES
@@ -29,12 +29,10 @@ import { loadCompositeContext } from './hole-sequence-loader';
 import type { CompositeContext, CompositeMatch, CompositeRule, EvidenceInsight } from './types';
 import { enforcePriorityConfidenceGate } from '@/lib/coachhelm/v3/engine/generator-base';
 import { describeError } from '@/lib/utils/describe-error';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
-import { INSIGHT_ANGLES_FLAG } from '@/lib/coachhelm/v3/generators/insight-angles/angle-data';
 import { stampAndCheckRead } from '@/lib/coachhelm/v3/engine/read-window';
 import { coachCopyIssues } from '@/lib/coachhelm/v3/engine/coach-voice';
 import { compositeFamilyKey, sampleUnitFor } from '@/lib/coachhelm/v3/engine/read-floors';
-import type { InsightSampleUnit } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightSampleUnit } from '@/lib/coachhelm/core/insights/types';
 
 const COMPOSITE_PREFIX = 'composite';
 
@@ -405,15 +403,11 @@ export function gatedCompositePriority(
 
 /**
  * Slice 5b (`02` §10.5): no composite is urgent by construction; urgency is
- * strokes at stake × support, as for any read. With the angles flag on an
- * `urgent` rule writes `high` (still under the confidence gate); off, the
- * rule's own priority stands. Pure.
+ * strokes at stake × support, as for any read. An `urgent` rule writes
+ * `high` (still under the confidence gate). Pure.
  */
-export function compositeRulePriority(
-  rulePriority: CompositeRule['priority'],
-  countedFamilies: boolean,
-): CompositeRule['priority'] {
-  return countedFamilies && rulePriority === 'urgent' ? 'high' : rulePriority;
+export function compositeRulePriority(rulePriority: CompositeRule['priority']): CompositeRule['priority'] {
+  return rulePriority === 'urgent' ? 'high' : rulePriority;
 }
 
 export async function synthesizeForPlayer(playerId: string): Promise<SynthesisResult> {
@@ -460,10 +454,9 @@ export async function synthesizeForPlayer(playerId: string): Promise<SynthesisRe
     );
     ctx = { hole_scores: [], short_game_shots: [] };
   }
-  // Slice 5b: with the angles flag on, C6 and C8 read the counted families
-  // and no composite is urgent by construction (02 §10.5).
-  const countedFamilies = isFlagEnabled(INSIGHT_ANGLES_FLAG);
-  ctx = { ...ctx, counted_families: countedFamilies };
+  // Slice 5b: C6 and C8 read the counted families and no composite is urgent
+  // by construction (02 §10.5).
+  ctx = { ...ctx, counted_families: true };
 
   // Pass 1: collect all matches with their owning rule.
   const matches: Array<{ rule: CompositeRule; match: CompositeMatch }> = [];
@@ -595,7 +588,7 @@ export async function synthesizeForPlayer(playerId: string): Promise<SynthesisRe
         signature: `v3:${sig}`,
         title: composed.title,
         content: composed.content,
-        priority: gatedCompositePriority(compositeRulePriority(rule.priority, countedFamilies), calibrated.confidence),
+        priority: gatedCompositePriority(compositeRulePriority(rule.priority), calibrated.confidence),
         evidence: evidence as typeof composed.evidence,
       });
       if (upsertResult !== GATED_OUT) {

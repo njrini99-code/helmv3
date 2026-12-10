@@ -43,7 +43,7 @@ import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { describeError } from '@/lib/utils/describe-error';
 import { logServerError } from '@/lib/server-error-logger';
-import { postRoundTrigger } from '@/lib/coachhelm/v2/post-round-trigger';
+import { postRoundTrigger } from '@/lib/coachhelm/core/post-round-trigger';
 import { sendEmailNotificationDirect } from '@/lib/notifications/email';
 import { sendPushNotificationDirect } from '@/lib/notifications/push';
 import type { NotificationType } from '@/lib/notifications/types';

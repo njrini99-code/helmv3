@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * CoachHelm chs-30's loader: with `coachhelm_reads_v1_copy` off, or for a coach, or with CoachHelm off for the player, it reads
- * nothing and answers null, so the round review is exactly what it was. On, it reads the player's earlier rounds, their top open
- * read and its drill, and a failed part drops only its own line.
+ * CoachHelm chs-30's loader: for a coach, or with CoachHelm off for the player, it reads nothing and answers null, so the round
+ * review draws its recap block. For the player's own round it reads their earlier rounds, their top open read and its drill, and
+ * a failed part drops only its own line. Every feature flag reads off here: the debrief is not behind one.
  */
 
 vi.mock('server-only', () => ({}));
 vi.mock('../../lib/track-server', () => ({ chLogServer: vi.fn() }));
-const m = vi.hoisted(() => ({ flag: false, gate: 'on' as 'on' | 'off' | 'failed', visible: vi.fn(), dismissed: vi.fn() }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (k: string) => k === 'coachhelm_reads_v1_copy' && m.flag }));
+const m = vi.hoisted(() => ({ gate: 'on' as 'on' | 'off' | 'failed', visible: vi.fn(), dismissed: vi.fn() }));
+vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: () => false }));
 vi.mock('../coachhelm', () => ({
   loadPlayerHelmGate: async () => ({ status: m.gate }),
   loadVisible: (...a: unknown[]) => m.visible(...a),
@@ -61,21 +61,18 @@ const history = Array.from({ length: 6 }, (_, i) => ({ id: `h${i}`, round_date: 
 const statsRows = history.map((h) => ({ round_id: h.id, total_putts: h.total_putts, fairways_hit: h.total_fairways_hit, fairways_total: h.total_fairways, greens_hit: h.total_gir, greens_total: h.total_gir_possible }));
 
 beforeEach(() => {
-  m.flag = true;
   m.gate = 'on';
   m.visible.mockReset().mockResolvedValue({ rows: [read()], error: false });
   m.dismissed.mockReset().mockResolvedValue({ ids: new Set(), error: false });
 });
 
 describe('loadRoundDebrief', () => {
-  it('reads nothing with the flag off, for a coach, or with CoachHelm off for the player', async () => {
-    for (const [flag, role, gate] of [
-      [false, 'player', 'on'],
-      [true, 'coach', 'on'],
-      [true, 'player', 'off'],
-      [true, 'player', 'failed'],
+  it('reads nothing for a coach, or with CoachHelm off for the player', async () => {
+    for (const [role, gate] of [
+      ['coach', 'on'],
+      ['player', 'off'],
+      ['player', 'failed'],
     ] as const) {
-      m.flag = flag;
       m.gate = gate;
       const f = fake({});
       expect(await loadRoundDebrief(f.client, PREVIEW_REVIEW, { role })).toBeNull();
@@ -84,7 +81,7 @@ describe('loadRoundDebrief', () => {
     }
   });
 
-  it('on, says the moved number, the top read with this round’s change, the facts and the read’s drill', async () => {
+  it('says the moved number, the top read with this round’s change, the facts and the read’s drill', async () => {
     const f = fake({
       golf_rounds: { data: history },
       golf_round_stats_cache: { data: statsRows },

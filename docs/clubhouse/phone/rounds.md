@@ -257,8 +257,8 @@ as they read every other make.
 
 Status: draft, 2026-10-22. The Fairway prompts (CoachHelm Slices 8a and 8b)
 are the reference; no Clubhouse board draws them, so this note is the spec
-until one does. All three are off in production
-(`coachhelm_data_gap_prompt_v1`, `coachhelm_data_prompts_v2`).
+until one does. All three are on wherever CoachHelm is (no flag; the
+HELM_COACHHELM_TEAMS canary still narrows them when it is set).
 
 - **Where.** In the entry card's foot band, the place the distance row takes
   once a result is picked (owner, 2026-11-11: a fixed place that pushes

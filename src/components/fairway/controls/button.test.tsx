@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Button, IconButton } from './button';
 
-vi.mock('@/lib/fairway/haptics', () => ({ fwHaptic: vi.fn() }));
+vi.mock('@/lib/native-haptics', () => ({ fwHaptic: vi.fn() }));
 
 describe('Fairway link button activation', () => {
   it.each(['disabled', 'busy'] as const)('blocks child and wrapper actions while %s', (state) => {

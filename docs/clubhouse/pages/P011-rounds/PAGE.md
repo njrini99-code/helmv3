@@ -134,7 +134,11 @@ hole where the round went over.
 Whether a round was saved (the shot screen says "Saving round" and "Round saved"
 and retries on its own), whether a number is a real figure (a missing one is
 "—", never zero), or whether the library and the review agree with Home and
-Stats (one total, one season rule).
+Stats (one total, one season rule), or whether two spellings are one course: a
+course is its library id, else its typed name normalized, and reads under the
+library course's name when a round links one (`course-key.ts`: `roundCourseKey`,
+`courseDisplayName`; By course, the course page and Stats' filter and toughest
+holes share it, 2026-12-10).
 
 ### Success looks like
 

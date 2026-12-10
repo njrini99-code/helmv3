@@ -41,8 +41,8 @@ describe('fetchFeatureFlags', () => {
   it('returns every registered flag with a computed rolloutStatus for each', () => {
     const { flags } = fetchFeatureFlags(new Date('2026-09-03T00:00:00Z'));
     const ids = flags.map((f) => f.feature_id).sort();
+    // The registry is empty since every flag was removed (2026-12-10); this still fails if the read model invents one.
     expect(ids).toEqual([...FLAG_REGISTRY].map((f) => f.feature_id).sort());
-    expect(ids.length).toBeGreaterThan(0);
     for (const flag of flags) {
       expect(['active', 'expiring_soon', 'expired', 'archived', 'no_expiry']).toContain(flag.rolloutStatus);
     }
@@ -54,8 +54,8 @@ describe('fetchFeatureFlags', () => {
     // The real registry mixes permanent flags (expires_at: null) with
     // temporary_migration flags that must carry a date, so assert the
     // per-flag contract instead of assuming every seeded flag is permanent.
-    const permanent = flags.filter((flag) => flag.expires_at === null);
-    expect(permanent.length).toBeGreaterThan(0);
+    // The registry can be empty (it is since 2026-12-10), so the rule itself is held on a synthetic permanent flag.
+    expect(rolloutStatusFor(synthFlag({ expires_at: null }), now)).toEqual({ rolloutStatus: 'no_expiry', daysUntilExpiry: null });
     for (const flag of flags) {
       if (flag.expires_at === null && flag.rolloutStatus !== 'archived') {
         expect(flag.rolloutStatus).toBe('no_expiry');

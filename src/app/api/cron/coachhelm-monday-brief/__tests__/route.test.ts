@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/foundation/email', () => ({ sendEmail: vi.fn() }));
-vi.mock('@/lib/coachhelm/v3/monday-brief/flag', () => ({ isMondayBriefEnabled: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/monday-brief/loader', () => ({ loadMondayBrief: vi.fn() }));
 vi.mock('@/lib/admin/job-log', () => ({ recordJobRun: (_job: string, fn: () => Promise<unknown>) => fn() }));
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn().mockResolvedValue(undefined) }));
@@ -10,11 +9,9 @@ vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn().mockResolv
 import { GET } from '../route';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/coachhelm/v3/foundation/email';
-import { isMondayBriefEnabled } from '@/lib/coachhelm/v3/monday-brief/flag';
 import { loadMondayBrief } from '@/lib/coachhelm/v3/monday-brief/loader';
 import type { MondayBrief } from '@/lib/coachhelm/v3/monday-brief/brief';
 
-const flag = vi.mocked(isMondayBriefEnabled);
 const admin = vi.mocked(createAdminClient);
 const send = vi.mocked(sendEmail);
 const load = vi.mocked(loadMondayBrief);
@@ -64,17 +61,7 @@ describe('GET /api/cron/coachhelm-monday-brief', () => {
     delete process.env.CRON_SECRET;
   });
 
-  it('flag off: reads nothing and sends nothing', async () => {
-    flag.mockReturnValue(false);
-    const res = await GET(req());
-    expect(await res.json()).toMatchObject({ skipped: 'flag_off', sent: 0 });
-    expect(admin).not.toHaveBeenCalled();
-    expect(load).not.toHaveBeenCalled();
-    expect(send).not.toHaveBeenCalled();
-  });
-
-  it('flag on: sends only to a coach who opted in explicitly (a missing row sends nothing)', async () => {
-    flag.mockReturnValue(true);
+  it('sends only to a coach who opted in explicitly (a missing row sends nothing)', async () => {
     load.mockResolvedValue(brief(2));
     for (const pref of [null, false]) {
       admin.mockReturnValue(client(teamRows(pref)) as never);
@@ -85,8 +72,7 @@ describe('GET /api/cron/coachhelm-monday-brief', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('flag on: an empty brief is not sent; a brief that did not read is an error, never sent', async () => {
-    flag.mockReturnValue(true);
+  it('an empty brief is not sent; a brief that did not read is an error, never sent', async () => {
     admin.mockReturnValue(client(teamRows(true)) as never);
     load.mockResolvedValueOnce({ ...brief(0) });
     expect(await (await GET(req())).json()).toMatchObject({ skipped_empty: 1, sent: 0 });
@@ -95,8 +81,7 @@ describe('GET /api/cron/coachhelm-monday-brief', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('flag on: sends a non-empty brief once per coach, team and week', async () => {
-    flag.mockReturnValue(true);
+  it('sends a non-empty brief once per coach, team and week', async () => {
     admin.mockReturnValue(client(teamRows(true)) as never);
     load.mockResolvedValue(brief(2));
     expect(await (await GET(req())).json()).toMatchObject({ sent: 1 });
@@ -104,8 +89,7 @@ describe('GET /api/cron/coachhelm-monday-brief', () => {
     expect(send.mock.calls[0]![0]).toMatchObject({ to: 'coach@example.test', subject: 'Varsity · Monday brief', idempotencyKey: expect.stringMatching(/^coachhelm-monday-brief:c1:t1:\d{4}-\d{2}-\d{2}$/) });
   });
 
-  it('flag on: a suppressed send is skipped; a provider rejection counts as an error', async () => {
-    flag.mockReturnValue(true);
+  it('a suppressed send is skipped; a provider rejection counts as an error', async () => {
     admin.mockReturnValue(client(teamRows(true)) as never);
     load.mockResolvedValue(brief(2));
     send.mockResolvedValueOnce({ delivered: false, error: 'kill switch', suppressed: true });
@@ -115,7 +99,6 @@ describe('GET /api/cron/coachhelm-monday-brief', () => {
   });
 
   it('rejects a call without the cron secret', async () => {
-    flag.mockReturnValue(true);
     const res = await GET(new Request('http://x/api/cron/coachhelm-monday-brief') as unknown as import('next/server').NextRequest);
     expect(res.status).toBe(401);
     expect(admin).not.toHaveBeenCalled();

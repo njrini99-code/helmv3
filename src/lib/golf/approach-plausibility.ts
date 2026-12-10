@@ -22,7 +22,7 @@
  * approach from a "fairway" lie. Consumers:
  *
  *   - src/lib/utils/golf-stats-calculator-shots.ts  (player-facing stats)
- *   - src/lib/coachhelm/v2/mining/approach-analytics.ts  (insight mining)
+ *   - src/lib/coachhelm/core/mining/approach-analytics.ts  (insight mining)
  *   - src/app/golf/actions/golf.ts  (write path — stops bad rows at the source)
  */
 

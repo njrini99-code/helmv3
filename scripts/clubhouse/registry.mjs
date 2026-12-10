@@ -107,7 +107,7 @@ const CATEGORY_25_TEST = 'src/app/admin/clubhouse/__tests__/category-25.test.ts'
  * "Open in Bridge", -02 "Signal the Bridge reads", -03 "Context pack". Their meaning, status, where and tests follow
  * this table; their ID and name never change. A tombstoned one is never minted again.
  *
- * -02 stays reserved until signals reach the Bridge (the held migration and the clubhouse_signals switch); -01 and
+ * -02 stays reserved until signals reach the Bridge (the held migration); -01 and
  * -03 are implemented, proved by CATEGORY_25_TEST, which names every one of their IDs.
  */
 export const BRIDGE_ACTION_ROWS = [

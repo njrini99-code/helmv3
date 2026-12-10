@@ -1,14 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * P-10 in push.ts: with class_awareness_v1 off the send is exactly what it was (no gate call, no extra field, one at a time); with it
- * on, a push the class holds ends at the gate, the hold instruction never reaches the device payload, and the presentation fields the
- * release job sets reach the edge function only when present.
+ * P-10 in push.ts: a push the class holds ends at the gate, the hold instruction never reaches the device payload, and the
+ * presentation fields the release job sets reach the edge function only when present.
  */
 
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn(async () => {}), logServerEvent: vi.fn(async () => {}), logServerException: vi.fn(async () => {}) }));
-const flag = vi.hoisted(() => ({ on: false }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: () => flag.on }));
 vi.mock('../email', () => ({ getUserNotificationPreferences: async () => ({ push_messages: true, push_announcements: true, push_events: true }) }));
 const gate = vi.hoisted(() => ({ verdict: 'pass' as 'held' | 'pass', calls: [] as unknown[][] }));
 vi.mock('../class-hold', () => ({
@@ -46,7 +43,6 @@ vi.mock('@/lib/supabase/admin', () => ({
 import { sendBulkPushNotification, sendPushNotificationDirect } from '../push';
 
 beforeEach(() => {
-  flag.on = false;
   gate.verdict = 'pass';
   gate.calls.length = 0;
   invoked.bodies.length = 0;
@@ -54,24 +50,7 @@ beforeEach(() => {
   invoked.peak = 0;
 });
 
-describe('flag off: push.ts is what it was', () => {
-  it('never calls the gate, and the invoke body has exactly the old fields', async () => {
-    const r = await sendPushNotificationDirect('team_announcement', 'u1', { title: 'Bus at 6', urgency: 'normal', hold: { group: 'announcements' } });
-    expect(r).toEqual({ success: true, delivered: 1 });
-    expect(gate.calls).toHaveLength(0);
-    expect(Object.keys(invoked.bodies[0]!).sort()).toEqual(['body', 'data', 'deviceToken', 'platform', 'title']);
-  });
-
-  it('a bulk send runs one recipient at a time', async () => {
-    const out = await sendBulkPushNotification('team_announcement', ['a', 'b', 'c'], { title: 'x' });
-    expect(out).toEqual({ sent: 3, failed: 0 });
-    expect(invoked.peak).toBe(1);
-  });
-});
-
-describe('flag on', () => {
-  beforeEach(() => { flag.on = true; });
-
+describe('the class gate', () => {
   it('a push the class holds ends at the gate: no device is called, and it reports no delivery', async () => {
     gate.verdict = 'held';
     const r = await sendPushNotificationDirect('team_announcement', 'u1', { title: 'Bus at 6', urgency: 'high' });

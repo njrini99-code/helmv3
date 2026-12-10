@@ -5,8 +5,7 @@ import { readTextFor, speak, type ChViewer } from './coachhelm-voice';
 /**
  * The coach board shows only reads at Working hypothesis or firmer (decided 2026-10-21, round 2C): a read the support pass rated
  * "Not enough yet" is not a card. Those reads sit in one collapsed line, "Not enough yet (N)", under the board, which opens in place
- * to each read's title and what it is waiting for. Only with `coachhelm_support_v1` on, because only then does the row carry a
- * ladder; with it off the board is exactly what it was. A read the pass has not rated (no `evidence.ladder`) is not held back.
+ * to each read's title and what it is waiting for. A read the pass has not rated (no `evidence.ladder`) is not held back.
  * Player surfaces are not touched: the player feed drops the ladder and never reads this.
  *
  * Pure: reads in, the split out. The delivery's own rank still picks each player's head; only a head rated Not enough yet is
@@ -31,7 +30,7 @@ export interface ChNotEnoughPlayer {
   reads: ChNotEnoughRead[];
 }
 
-/** Every read the board held back, by player, roster order. Absent from the board data with the flag off or none held back. */
+/** Every read the board held back, by player, roster order. Absent from the board data when none is held back. */
 export interface ChNotEnough {
   count: number;
   players: ChNotEnoughPlayer[];
@@ -60,10 +59,9 @@ const firmness = (evidence: unknown): number => {
 
 /**
  * One player's reads split for the board: the head it draws, and the reads held back. `head` is the delivery's ranked head;
- * `rest` the player's other visible reads (it may repeat the head). With `on` false nothing is held back and the head is kept.
+ * `rest` the player's other visible reads (it may repeat the head).
  */
-export function splitFirm<T extends Rated>(head: T | undefined, rest: readonly T[], on: boolean): { head: T | null; held: T[] } {
-  if (!on) return { head: head ?? null, held: [] };
+export function splitFirm<T extends Rated>(head: T | undefined, rest: readonly T[]): { head: T | null; held: T[] } {
   const seen = new Set<string>();
   const all: T[] = [];
   for (const r of head ? [head, ...rest] : rest) {

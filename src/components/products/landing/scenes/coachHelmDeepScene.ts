@@ -10,7 +10,7 @@
  * a list that fades up, and it depicts the product's actual job.
  *
  * Seven beats, in the order the real pipeline runs
- * (lib/coachhelm/v2: extraction → mining → causal testing → prediction →
+ * (lib/coachhelm/core: extraction → mining → causal testing → prediction →
  * composition → plan → delivery):
  *
  *   1. SYMPTOM   — "3.2 three-putts per round" arrives as masked words.
