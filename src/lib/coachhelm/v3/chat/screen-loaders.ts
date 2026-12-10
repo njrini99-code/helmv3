@@ -25,7 +25,7 @@
  *   roundReview        loadRoundReview(roundId, viewer)                               src/clubhouse/data/round-review.ts
  *                        viewer: { role: 'coach', teamId } or { role: 'player', playerId, teamId }
  *   tournaments        loadTournamentsHome(await tourContext({ role: 'coach', teamId }))  src/clubhouse/data/tournaments.ts
- *                        coach only, and only while golf_tournaments_v1 is on
+ *                        coach only
  *
  * Not bound, and why: a course. The Course page's loader (`loadCourseHistory`) is one player's history at a course, keyed by the Rounds
  * page's course key and a window; `get_reference` topic course answers the team's scoring by hole for a course id, which no screen draws.

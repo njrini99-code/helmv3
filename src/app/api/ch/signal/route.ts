@@ -8,7 +8,6 @@ import { stampReport } from '@/lib/admin/clubhouse/report-stamp';
 import { type ChSignal, parseSignalBatch, redactSignal } from '@/lib/admin/clubhouse/signal';
 import { buildIncidentSignature } from '@/lib/admin/incident-grouping';
 import { checkRateLimit } from '@/lib/auth/rate-limit';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { logServerError } from '@/lib/server-error-logger';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
@@ -21,10 +20,9 @@ import { describeError } from '@/lib/utils/describe-error';
  * Clubhouse pages queue signal envelopes (src/clubhouse/lib/signal.ts) and post them here in batches: every 10 s, at 20
  * envelopes, and with sendBeacon when the page is hidden. The route
  *
- * 1. does nothing while the `clubhouse_signals` kill switch is off (204);
- * 2. answers only a signed-in caller from this site (Sec-Fetch-Site / Origin): Clubhouse is a signed-in surface, so an
+ * 1. answers only a signed-in caller from this site (Sec-Fetch-Site / Origin): Clubhouse is a signed-in surface, so an
  *    anonymous or cross-site post stores nothing (security review of #2611, H1 and L3);
- * 3. holds three durable limits (Upstash through checkRateLimit): 30 batches a minute per IP, 12 a minute per user (the
+ * 2. holds three durable limits (Upstash through checkRateLimit): 30 batches a minute per IP, 12 a minute per user (the
  *    user is the server's, never the client's session id), and a global budget; in production it stores nothing when the
  *    limiter has fallen back to its per-instance memory;
  * 3. parses the batch, dropping and counting what doesn't fit (signal.ts), and redacts free text as /api/log-error does;
@@ -153,8 +151,6 @@ async function stampReported(db: SupabaseClient, userId: string, stamps: { sessi
 }
 
 export async function POST(request: NextRequest) {
-  if (!isFlagEnabled('clubhouse_signals', { skipTelemetry: true })) return new NextResponse(null, { status: 204 });
-
   if (!isSameSite(request)) return new NextResponse(null, { status: 204 });
 
   const ipLimit = await checkRateLimit(`ch-signal:ip:${clientIp(request)}`, SIGNAL_IP_LIMIT);

@@ -39,7 +39,7 @@ describe('rule boundaries match rules.ts', () => {
     const q = (h: number) => pageWentQuiet({ page: 'P', usualViewsPerHour: 5, lastViewAt: now - h * 3_600_000, now, activeHours: true });
     expect(q(L.quietHours - 0.1)).toBeNull();
     expect(q(L.quietHours)).not.toBeNull();
-    const p = (m: number) => pipeSilent({ lastEnvelopeAt: now - m * 60_000, now, activeHours: true, switchedOff: false });
+    const p = (m: number) => pipeSilent({ lastEnvelopeAt: now - m * 60_000, now, activeHours: true });
     expect(p(L.pipeSilentMinutes - 1)).toBeNull();
     expect(p(L.pipeSilentMinutes)).not.toBeNull();
   });

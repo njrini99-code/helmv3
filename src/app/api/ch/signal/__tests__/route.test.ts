@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureGraph, signal } from '@/lib/admin/clubhouse/__tests__/fixtures';
 import { chSignalSchema } from '@/lib/admin/clubhouse/signal';
 
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: vi.fn() }));
 vi.mock('@/lib/auth/rate-limit', () => ({ checkRateLimit: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: vi.fn() }));
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn() }));
@@ -14,7 +13,6 @@ import { POST } from '@/app/api/ch/signal/route';
 import { resetIngestVersionForTests, V2_RETRY_MS } from '@/lib/admin/clubhouse/ingest-version';
 import { loadBridgeGraph } from '@/lib/admin/clubhouse/graph-server';
 import { checkRateLimit } from '@/lib/auth/rate-limit';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { logServerError } from '@/lib/server-error-logger';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
@@ -67,7 +65,6 @@ function post(body: unknown, headers: Record<string, string> = {}) {
 
 describe('POST /api/ch/signal', () => {
   beforeEach(() => {
-    vi.mocked(isFlagEnabled).mockReturnValue(true);
     vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 10, resetAt: Date.now() + 60_000, durable: true });
     vi.mocked(createClient).mockResolvedValue({ auth: { getUser: vi.fn(async () => ({ data: { user: USER }, error: null })) } } as never);
     vi.mocked(loadBridgeGraph).mockReturnValue(fixtureGraph());
@@ -78,15 +75,6 @@ describe('POST /api/ch/signal', () => {
     vi.unstubAllEnvs();
     vi.useRealTimers();
     resetIngestVersionForTests();
-  });
-
-  it('does nothing while the kill switch is off', async () => {
-    vi.mocked(isFlagEnabled).mockReturnValue(false);
-    const calls = fakeDb();
-    const res = await post({ signals: [signal()] });
-    expect(res.status).toBe(204);
-    expect(checkRateLimit).not.toHaveBeenCalled();
-    expect(calls).toEqual([]);
   });
 
   it('limits batches per IP on the leftmost hop, with Retry-After', async () => {

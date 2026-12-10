@@ -9,9 +9,6 @@ import type { PlayerStatsScreen, QualifierBoardScreen, RosterScreen, RoundReview
 import { person, pgrst, type Tables } from './pgrst-double';
 
 vi.mock('server-only', () => ({}));
-// Production has golf_tournaments_v1 off; the tournaments tests turn it on for themselves.
-const flags = vi.hoisted(() => ({ tournaments: false }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (name: string) => name === 'golf_tournaments_v1' && flags.tournaments }));
 
 const ELI = '00000000-0000-4000-8000-000000000001';
 const MAYA = '00000000-0000-4000-8000-000000000002';
@@ -412,15 +409,11 @@ describe('get_tournaments: the Tournaments page, newest first, with the adding u
       ],
     },
   });
-  const tool = () => {
-    flags.tournaments = true;
-    const found = read<{ limit: number; notes: boolean }>(coach, 'get_tournaments');
-    flags.tournaments = false;
-    return found;
-  };
+  const tool = () => read<{ limit: number; notes: boolean }>(coach, 'get_tournaments');
 
-  it('is not offered while the tournaments flag is off', () => {
-    expect(toolsFor('ask', coach).some((t) => t.name === 'get_tournaments')).toBe(false);
+  it('is offered to a coach in Ask, and never to a player', () => {
+    expect(toolsFor('ask', coach).some((t) => t.name === 'get_tournaments')).toBe(true);
+    expect(toolsFor('player', maya).some((t) => t.name === 'get_tournaments')).toBe(false);
   });
 
   it('lists the page\'s events newest first and adds each player\'s rounds up', async () => {
@@ -456,7 +449,7 @@ describe('what each surface is offered', () => {
 
   it('a coach keeps every capability, on fewer tools', () => {
     const ask = toolsFor('ask', coach);
-    expect(names(ask)).toEqual(['get_player_stats', 'get_team_stats', 'get_rounds', 'get_round', 'get_shots', 'get_season', 'get_qualifiers', 'get_schedule', 'get_coachhelm', 'get_practice', 'get_reference', 'query_team_data', 'summarise_data', 'show_visual', 'find_thread', 'find_in_app', 'save_note', 'remove_note', 'write_artifact', 'ask_practice_brief', 'draft_practice_plan', 'draft_message', 'draft_poll', 'draft_board', 'create_event', 'create_trip', 'create_qualifier', 'create_goal', 'add_round_note', 'add_blocked_time', 'add_team_break', 'save_team_term', 'set_availability_note', 'create_recruit', 'create_recurring_practice', 'create_focus_area', 'create_task', 'create_team_announcement', 'create_drill', 'publish_practice_plan', 'publish_artifact', 'send_event_reminder', 'record_attendance', 'update_event', 'cancel_event', 'set_focus_area_status', 'set_goal_state', 'mark_signal_handled', 'set_qualifier_coach_pick', 'set_task_reminder', 'dismiss_signal', 'log_focus_progress', 'record_focus_outcome']);
+    expect(names(ask)).toEqual(['get_player_stats', 'get_team_stats', 'get_rounds', 'get_round', 'get_shots', 'get_season', 'get_qualifiers', 'get_tournaments', 'get_schedule', 'get_coachhelm', 'get_practice', 'get_reference', 'query_team_data', 'summarise_data', 'show_visual', 'find_thread', 'find_in_app', 'save_note', 'remove_note', 'write_artifact', 'ask_practice_brief', 'draft_practice_plan', 'draft_message', 'draft_poll', 'draft_board', 'create_event', 'create_trip', 'create_qualifier', 'create_goal', 'add_round_note', 'add_blocked_time', 'add_team_break', 'save_team_term', 'set_availability_note', 'create_recruit', 'create_recurring_practice', 'create_focus_area', 'create_task', 'create_team_announcement', 'create_drill', 'publish_practice_plan', 'publish_artifact', 'set_lineup', 'lock_lineup', 'send_event_reminder', 'record_attendance', 'update_event', 'cancel_event', 'set_focus_area_status', 'set_goal_state', 'mark_signal_handled', 'set_qualifier_coach_pick', 'set_task_reminder', 'dismiss_signal', 'log_focus_progress', 'record_focus_outcome']);
     expect(new Set(names(ask)).size).toBe(ask.length);
   });
 

@@ -14,7 +14,7 @@ import type { GolfUserData } from '@/contexts/golf-user-context';
 import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 import { resolveGolfCoachEntry } from '@/lib/golf/coach-entry-path';
-import { tagClubhouseRequest, tournamentsNavEnabled } from '@/clubhouse/gate';
+import { tagClubhouseRequest } from '@/clubhouse/gate';
 import { ClubhouseShell } from '@/clubhouse/shell/ClubhouseShell';
 import { SplashHide } from '@/clubhouse/shell/SplashHide';
 import { loadClubhouseShell } from '@/clubhouse/data/shell';
@@ -331,8 +331,8 @@ export default async function GolfDashboardLayout({
     <>
       {/* A15: the app's splash comes down on the first painted frame, not after hydration. */}
       <SplashHide />
-      {/* Tournaments (golf_tournaments_v1) and Practice (golf_practice_plans) ride in the shell's data: the nav is drawn on the client, the flags are read here. So does the demo session. */}
-      <ClubhouseShell userData={userData} shell={{ ...shell, ...(tournamentsNavEnabled() ? { tournaments: true } : {}), ...(demo ? { demo: true } : {}) }} phone={phone} folded={folded} clock={clock}>
+      {/* The demo session rides in the shell's data: the frame is drawn on the client, the session is read here. */}
+      <ClubhouseShell userData={userData} shell={{ ...shell, ...(demo ? { demo: true } : {}) }} phone={phone} folded={folded} clock={clock}>
         {children}
       </ClubhouseShell>
     </>

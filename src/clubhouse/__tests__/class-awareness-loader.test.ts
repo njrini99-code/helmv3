@@ -51,24 +51,17 @@ beforeEach(() => {
 });
 
 describe('loadClasses and class awareness', () => {
-  it('with the flag off the read never mentions the new column', async () => {
+  it('the read carries the column, and a class switched off says so', async () => {
     const page = await loadClasses({ playerId: 'p1', teamId: 't1' });
-    expect(reads.columns).toHaveLength(1);
-    expect(reads.columns[0]).not.toMatch(/status_enabled/);
-    expect(page.classes.list[0]!.statusEnabled).toBeUndefined();
-  });
-
-  it('with the flag on the read carries the column, and a class switched off says so', async () => {
-    const page = await loadClasses({ playerId: 'p1', teamId: 't1', classAwareness: true });
     expect(reads.columns).toHaveLength(1);
     expect(reads.columns[0]).toMatch(/, status_enabled$/);
     expect(page.classes.list[0]!.statusEnabled).toBe(false);
     expect(page.classes.error).toBe(false);
   });
 
-  it('with the flag on and the column missing it reads again without it, and loses nothing', async () => {
+  it('with the column missing it reads again without it, and loses nothing', async () => {
     reads.missingColumn = true;
-    const page = await loadClasses({ playerId: 'p1', teamId: 't1', classAwareness: true });
+    const page = await loadClasses({ playerId: 'p1', teamId: 't1' });
     expect(reads.columns).toHaveLength(2);
     expect(reads.columns[1]).not.toMatch(/status_enabled/);
     expect(page.classes.error).toBe(false);

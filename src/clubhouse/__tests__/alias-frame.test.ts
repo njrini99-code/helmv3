@@ -38,7 +38,7 @@ describe('old addresses Clubhouse moved (Simulator, 2026-10-14)', () => {
     expect(addresses.length).toBeGreaterThan(10);
     // L-004: a redirect on a screen the frame already renders for both roles (New qualifier, Tournaments' pages: a coach's
     // screen, a player's segment) runs without a row; the list is for segments the frame would otherwise not render.
-    const rendered = (a: string) => (['coach', 'player'] as const).every((r) => isRebuilt(a, r, { tournaments: true }) || isRebuiltDynamicChild(a, r, { tournaments: true }));
+    const rendered = (a: string) => (['coach', 'player'] as const).every((r) => isRebuilt(a, r) || isRebuiltDynamicChild(a, r));
     expect(addresses.filter((a) => !isAliased(a) && !rendered(a))).toEqual([]);
   });
 

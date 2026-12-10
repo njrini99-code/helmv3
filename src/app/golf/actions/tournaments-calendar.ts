@@ -2,10 +2,9 @@
 
 /**
  * P-5 Tournaments from the calendar: the four server actions behind the calendar editor's tournament section, round
- * mode, cancel and restore, and stop tracking. Behind `golf_tournaments_v1` (off; not yet in config/feature-flags.yml,
- * so it evaluates off everywhere): with it off every action returns `flag_off` before any read.
+ * mode, cancel and restore, and stop tracking.
  *
- * Gate order (4.33's): flag, signed in, zod, verifyTeamAccess, then the RPC through the request's RLS client. Every
+ * Gate order (4.33's): signed in, zod, verifyTeamAccess, then the RPC through the request's RLS client. Every
  * RPC is SECURITY INVOKER and checks is_golf_team_coach itself. A failure comes back with the raised refusal as `code`
  * (TournamentRefusal) beside its copy, so callers branch on the code.
  *
@@ -20,7 +19,6 @@ import { updateTag } from '@/lib/cache/safe-update-tag';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { CACHE_TAGS } from '@/lib/cache/tags';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { verifyTeamAccess } from '@/lib/auth/verify-player-access';
 import { withAdminObserved } from '@/lib/admin/observed-action';
 import { logServerError } from '@/lib/server-error-logger';
@@ -29,8 +27,6 @@ import { fanOutEventCancelled, fanOutEventInvitation } from '@/lib/calendar/fan-
 import { tourRpc, tourTable, type CreateFromCalendarRpcArgs, type UpdateRoundRpcArgs } from '@/lib/golf/tournaments/db';
 import { refusalCopy, refusalOf, type TournamentRefusal } from '@/lib/golf/tournaments/refusals';
 import { rangeText } from '@/lib/golf/tournaments/dates';
-
-const FLAG = 'golf_tournaments_v1';
 
 export type TourActionResult<T> = { success: true; data: T } | { success: false; error: string; code: TournamentRefusal };
 
@@ -123,7 +119,6 @@ function revalidate(tournamentId?: string) {
 }
 
 async function gate(): Promise<{ supabase: Client; userId: string } | TournamentRefusal> {
-  if (!isFlagEnabled(FLAG)) return 'flag_off';
   const supabase = await createClient();
   const {
     data: { user },

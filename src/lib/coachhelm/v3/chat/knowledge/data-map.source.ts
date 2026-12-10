@@ -35,7 +35,7 @@ export interface MapThing {
 }
 
 /** Readers that exist only while a release flag is on. The map names them with that condition, so its bytes do not change with the flag. */
-export const FLAGGED_READERS: Readonly<Record<string, string>> = { get_tournaments: 'only when tournaments are turned on for the program' };
+export const FLAGGED_READERS: Readonly<Record<string, string>> = {};
 
 export const CONNECTIONS =
   'A team has staff and a roster of players. A player has rounds. A round has holes, and a hole has shots when the player logged them. A round can belong to a qualifier or to a tournament round. An event sits on the team calendar, and each invited player has a reply and a check-in on it. A focus area, a goal and a CoachHelm read each belong to one player. Every id is for tool calls only.';

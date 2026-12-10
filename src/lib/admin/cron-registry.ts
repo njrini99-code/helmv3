@@ -30,9 +30,8 @@ export const CRON_REGISTRY: readonly CronRegistryEntry[] = [
   // Moved off "0 * * * *" 2026-09-06 (cron consolidation) — it fired the same
   // minute as event-reminders, which owns the top of the hour.
   { jobType: 'task-reminders', path: '/api/cron/task-reminders', cadenceMinutes: 60, schedule: '5 * * * *' },
-  // P-10 held pushes: the minute release job. With class_awareness_v1 off it still drains pushes already held, with no heartbeat, so
-  // no new push is held; it returns 200 and does nothing while the held migrations are not applied. Its heartbeat is what lets the
-  // push gate hold anything (Must 1).
+  // P-10 held pushes: the minute release job. It returns 200 and does nothing while the held migrations are not applied. Its
+  // heartbeat is what lets the push gate hold anything (Must 1).
   { jobType: 'class-holds-release', path: '/api/cron/class-holds-release', cadenceMinutes: 1, schedule: '*/1 * * * *' },
   // Practice RULES F6: publishes plans whose coach picked "Publish at", or tells the coach why it couldn't. A 200 no-op until
   // 20261201100000 (held) is applied.
@@ -48,8 +47,8 @@ export const CRON_REGISTRY: readonly CronRegistryEntry[] = [
   { jobType: 'v3-goal-suggestions-write', path: '/api/cron/v3/goal-suggestions-write', cadenceMinutes: DAILY, schedule: '20 3 * * *' },
   { jobType: 'v3-goal-suggestions-evaluate', path: '/api/cron/v3/goal-suggestions-evaluate', cadenceMinutes: DAILY, schedule: '20 4 * * *' },
   { jobType: 'integrity-check', path: '/api/cron/integrity-check', cadenceMinutes: DAILY, schedule: '0 7 * * *' },
-  // Launch readiness DD-01: the demo team refresh. Returns before any read while golf_demo_refresh_v1 is off (off everywhere
-  // until the owner turns it on); a 200 no-op until 20261115211000 (held) is applied.
+  // The shared demo login restore (the route keeps its old golf-demo-refresh name). The daily demo team regeneration it once
+  // also ran was removed with golf_demo_refresh_v1 (never on in production); the generator runs by hand (npm run golf:demo:refresh).
   { jobType: 'golf-demo-refresh', path: '/api/cron/golf-demo-refresh', cadenceMinutes: DAILY, schedule: '35 9 * * *' },
   { jobType: 'log-retention', path: '/api/cron/log-retention', cadenceMinutes: DAILY, schedule: '30 7 * * *' },
   { jobType: 'admin-digest', path: '/api/cron/admin-digest', cadenceMinutes: DAILY, schedule: '0 11 * * *' },

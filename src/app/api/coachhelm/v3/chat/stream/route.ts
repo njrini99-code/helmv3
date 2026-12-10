@@ -57,7 +57,6 @@ import { buildChatLlmCallRow } from '@/lib/coachhelm/v3/llm/chat-call-row';
 import { CHAT_SUGGESTIONS_TASK, estimateCostUsd } from '@/lib/coachhelm/v3/llm/types';
 import { writeChatLedgerRow } from '@/lib/coachhelm/v3/chat/ledger';
 import { suggestionsModel } from '@/lib/coachhelm/v3/chat/engine/suggestions';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { recordAi } from '@/lib/observability/metrics';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -99,9 +98,7 @@ function coachScreenLoaders(sb: Sb, who: { team_id: string; coach_id: string; ti
     qualifierList: orNull(() => loadQualifierList({ role: 'coach', teamId, playerId: null })),
     qualifierBoard: orNull((qualifierId) => loadQualifierDetail({ role: 'coach', teamId, playerId: null, qualifierId })),
     roundReview: orNull((roundId) => loadRoundReview(roundId, { role: 'coach', teamId })),
-    // Tournaments are behind golf_tournaments_v1: with the flag off the loader is not bound at all, and a read through it answers
-    // "could not be read", never an empty season.
-    ...(isFlagEnabled('golf_tournaments_v1') ? { tournaments: orNull(async () => loadTournamentsHome(await tourContext({ role: 'coach', teamId }))) } : {}),
+    tournaments: orNull(async () => loadTournamentsHome(await tourContext({ role: 'coach', teamId }))),
   };
 }
 

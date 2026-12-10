@@ -35,11 +35,10 @@
  *               spec's "never emits a suggestedFix itself, only a verdict
  *               on the HEALER's."
  *
- * DEFAULT OFF, PROVABLY INERT WHEN OFF. `runVerificationEnsemble` checks
- * `isFlagEnabled('verification_ensemble')` FIRST and returns
- * `status: 'disabled'` with ZERO calls to `generateText` when the flag is
- * off — see `__tests__/verification-ensemble.test.ts` for the assertion
- * that proves it (a spy on `generateText` that must never fire).
+ * ALWAYS ON. The `verification_ensemble` kill switch was removed
+ * (2026-12-10); with no ANTHROPIC_API_KEY the entry point returns
+ * `status: 'unconfigured'` with ZERO calls to `generateText` — see
+ * `__tests__/verification-ensemble.test.ts`.
  *
  * THE STRUCTURAL SUGGESTEDFIX GATE. §J.5's golden case: "the ensemble must
  * catch a suggestedFix that doesn't match `RCA_CANONICAL_PREFIX` before it
@@ -58,14 +57,11 @@ import 'server-only';
 import { generateText, Output } from 'ai';
 import { z } from 'zod';
 import { resolveModelProvider } from '@/lib/ai/model-provider';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { recordAi } from '@/lib/observability/metrics';
 import { classifyProviderFault } from '@/lib/admin/provider-fault';
 import { describeError } from '@/lib/utils/describe-error';
 import { deriveRcaCategory } from '@/lib/admin/rca-category';
 import { buildRcaContextText, type RcaAnalysis, type RcaSourceContext } from '@/lib/admin/rca';
-
-const ENSEMBLE_FLAG = 'verification_ensemble';
 
 /** Same model resolution path Diagnose already uses — this module invents
  *  no new provider or account. */
@@ -90,7 +86,7 @@ export interface StructuralCheckResult {
 }
 
 export interface EnsembleResult {
-  status: 'disabled' | 'unconfigured' | 'ok' | 'error';
+  status: 'unconfigured' | 'ok' | 'error';
   roles: readonly EnsembleRoleResult[];
   judgeVerdict: RoleVerdict | null;
   judgeReasons: readonly string[];
@@ -253,25 +249,12 @@ async function runJudge(
 }
 
 /**
- * The one entry point. Checks the flag FIRST — see the module header for
- * the inertness guarantee this ordering exists to prove.
+ * The one entry point. Checks the model config first: no key, no calls.
  */
 export async function runVerificationEnsemble(
   context: RcaSourceContext,
   healerAnalysis: RcaAnalysis,
 ): Promise<EnsembleResult> {
-  if (!isFlagEnabled(ENSEMBLE_FLAG)) {
-    return {
-      status: 'disabled',
-      roles: [],
-      judgeVerdict: null,
-      judgeReasons: [],
-      structuralCheck: { ok: true, detail: 'Not evaluated — ensemble is disabled.' },
-      finalVerdict: null,
-      message: `Verification ensemble is disabled ('${ENSEMBLE_FLAG}' flag off) — no model calls were made.`,
-    };
-  }
-
   if (!process.env.ANTHROPIC_API_KEY?.trim()) {
     return {
       status: 'unconfigured',

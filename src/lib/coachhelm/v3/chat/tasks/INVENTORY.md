@@ -118,7 +118,7 @@ the reasons below are the real ones.
    are money and want an owner call), **practice library** (groups, templates, drill edits), **round reviews**
    (feedback, share, publish), **round type** (it moves a round in and out of the averages), **documents from a
    file** (the chat has no file), **course library**.
-9. **Tournaments** (14 actions): behind `golf_tournaments_v1`; `set_lineup` and `lock_lineup` exist.
+9. **Tournaments** (14 actions; always on since `golf_tournaments_v1` was removed 2026-12-10); `set_lineup` and `lock_lineup` exist.
 
 ## Every action
 
@@ -379,25 +379,25 @@ the reasons below are the real ones.
 | `regenerateJoinCode` | `golf/actions/teams.ts` | none, on purpose | accounts, sign-in, roles, join requests or removing a person |
 | `rejectJoinRequest` | `golf/actions/teams.ts` | none, on purpose | accounts, sign-in, roles, join requests or removing a person |
 | `updateTeam` | `golf/actions/teams.ts` | none, on purpose | accounts, sign-in, roles, join requests or removing a person |
-| `createTournamentFromCalendar` | `golf/actions/tournaments-calendar.ts` | none yet | Flag golf_tournaments_v1. |
-| `setTournamentCancelled` | `golf/actions/tournaments-calendar.ts` | none yet | Flag golf_tournaments_v1. |
+| `createTournamentFromCalendar` | `golf/actions/tournaments-calendar.ts` | none yet |  |
+| `setTournamentCancelled` | `golf/actions/tournaments-calendar.ts` | none yet |  |
 | `untrackTournament` | `golf/actions/tournaments-calendar.ts` | none, on purpose | deletes or removes something |
-| `updateTournamentRound` | `golf/actions/tournaments-calendar.ts` | none yet | Flag golf_tournaments_v1. |
-| `saveTournamentHole` | `golf/actions/tournaments-holes.ts` | none yet | Flag golf_tournaments_v1. |
+| `updateTournamentRound` | `golf/actions/tournaments-calendar.ts` | none yet |  |
+| `saveTournamentHole` | `golf/actions/tournaments-holes.ts` | none yet |  |
 | `saveTournamentReflection` | `golf/actions/tournaments-player.ts` | none: a player’s own action | a player’s own reflection |
-| `createTournament` | `golf/actions/tournaments.ts` | none yet | Flag golf_tournaments_v1. |
+| `createTournament` | `golf/actions/tournaments.ts` | none yet |  |
 | `deleteTournament` | `golf/actions/tournaments.ts` | none, on purpose | deletes or removes something |
-| `dismissTournamentLink` | `golf/actions/tournaments.ts` | none yet | Flag golf_tournaments_v1. |
-| `enterTournamentScore` | `golf/actions/tournaments.ts` | none yet | Flag golf_tournaments_v1. |
-| `linkTournamentRound` | `golf/actions/tournaments.ts` | none yet | Flag golf_tournaments_v1. |
+| `dismissTournamentLink` | `golf/actions/tournaments.ts` | none yet |  |
+| `enterTournamentScore` | `golf/actions/tournaments.ts` | none yet |  |
+| `linkTournamentRound` | `golf/actions/tournaments.ts` | none yet |  |
 | `lockTournamentLineup` | `golf/actions/tournaments.ts` | tool exists | lock_lineup (flag) |
-| `markTournament` | `golf/actions/tournaments.ts` | none yet | Flag golf_tournaments_v1. |
-| `publishTournamentLineup` | `golf/actions/tournaments.ts` | none yet | Flag golf_tournaments_v1; tells the team the lineup. |
-| `saveTournamentReview` | `golf/actions/tournaments.ts` | none yet | Flag golf_tournaments_v1. |
+| `markTournament` | `golf/actions/tournaments.ts` | none yet |  |
+| `publishTournamentLineup` | `golf/actions/tournaments.ts` | none yet | Tells the team the lineup. |
+| `saveTournamentReview` | `golf/actions/tournaments.ts` | none yet |  |
 | `setTournamentEntries` | `golf/actions/tournaments.ts` | tool exists | set_lineup (flag) |
-| `setTournamentRoundStatus` | `golf/actions/tournaments.ts` | none yet | Flag golf_tournaments_v1. |
-| `substituteTournamentPlayer` | `golf/actions/tournaments.ts` | none yet | Flag golf_tournaments_v1. |
-| `updateTournament` | `golf/actions/tournaments.ts` | none yet | Flag golf_tournaments_v1. |
+| `setTournamentRoundStatus` | `golf/actions/tournaments.ts` | none yet |  |
+| `substituteTournamentPlayer` | `golf/actions/tournaments.ts` | none yet |  |
+| `updateTournament` | `golf/actions/tournaments.ts` | none yet |  |
 | `createGolfTravelItinerary` | `golf/actions/travel.ts` | tool exists | create_trip |
 | `createTravelExpense` | `golf/actions/travel.ts` | none yet | Log a trip expense (money: owner call). |
 | `deleteGolfTravelItinerary` | `golf/actions/travel.ts` | none, on purpose | deletes or removes something |

@@ -1,7 +1,7 @@
 # P016 — Tournaments: wiring
 
-Wired 2026-10-25 behind `golf_tournaments_v1` (off in production) and the
-Clubhouse gate, against six held migrations of which three are written
+Wired 2026-10-25 behind the Clubhouse gate (the `golf_tournaments_v1` flag
+it also sat behind was removed 2026-12-10; Tournaments is always on), against six held migrations of which three are written
 (`docs/clubhouse/held/data/tournaments.md`). Until the owner applies them,
 every route draws "Tournaments aren't set up yet" (CH-16302).
 

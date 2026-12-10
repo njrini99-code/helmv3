@@ -51,7 +51,7 @@ const label = (c: { code: string; name: string }) => c.code || c.name;
 /** A remove whose calendar part landed and whose row delete did not (writes.remove). */
 const offCalendar = (r: { success?: boolean; data?: unknown }) => !r.success && (r.data as { offCalendar?: boolean } | undefined)?.offCalendar === true;
 
-export function ClassesView({ data, writes, statusWrites }: { data: ChClassesPage; writes: ChClassesWrites; /** P-10: present only with `class_awareness_v1` on; absent draws no Class status panel. */ statusWrites?: ChClassStatusWrites }) {
+export function ClassesView({ data, writes, statusWrites }: { data: ChClassesPage; writes: ChClassesWrites; /** P-10: the Class status panel's writes; absent (the preview) draws no panel. */ statusWrites?: ChClassStatusWrites }) {
   const reduced = useChReducedMotion();
   const phone = useChPhone();
   const router = useRouter();

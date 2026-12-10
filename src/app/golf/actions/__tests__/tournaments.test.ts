@@ -3,14 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 const state = vi.hoisted(() => ({
-  on: true,
   role: 'coach' as 'coach' | 'player' | null,
   rpc: { data: null as unknown, error: null as null | { code: string; message: string } },
   upsert: { error: null as null | { code: string; message: string } },
   lineup: [{ player_id: '00000000-0000-0000-0000-000000000002', role: 'lineup' }] as Array<{ player_id: string; role: string }>,
   calls: [] as string[],
 }));
-vi.mock('@/lib/flags', () => ({ isFlagEnabled: () => state.on }));
 vi.mock('@/lib/auth/get-golf-dashboard-role', () => ({ getGolfDashboardRole: async () => state.role }));
 vi.mock('@/lib/auth/session', () => ({ getGolfSessionProfile: async () => ({ coach: { id: 'c1', organization_id: 'o1' } }) }));
 vi.mock('@/lib/golf/dashboard-request-cache', () => ({ resolveCoachActiveTeamForRequest: async () => ({ status: 'ok', teamId: 'team-1' }) }));
@@ -48,7 +46,6 @@ const ID2 = '00000000-0000-0000-0000-000000000002';
 const ID3 = '00000000-0000-0000-0000-000000000003';
 
 beforeEach(() => {
-  state.on = true;
   state.role = 'coach';
   state.rpc = { data: null, error: null };
   state.upsert = { error: null };
@@ -57,12 +54,6 @@ beforeEach(() => {
 });
 
 describe('tournament actions: the gate', () => {
-  it('flag off: refused as off, before any read or write', async () => {
-    state.on = false;
-    await expect(deleteTournament(ID)).resolves.toMatchObject({ success: false, code: 'off' });
-    expect(state.calls).toEqual([]);
-  });
-
   it('a player is refused as not_coach', async () => {
     state.role = 'player';
     await expect(deleteTournament(ID)).resolves.toMatchObject({ success: false, code: 'not_coach' });

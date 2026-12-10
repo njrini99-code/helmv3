@@ -39,7 +39,7 @@ function notReady(load: Exclude<TourLoad<unknown>, { kind: 'ready' }>, coach: bo
 
 /**
  * Tournaments in Clubhouse (P016), every address rendered in place (D-23, never a redirect). The page has already
- * checked golf_tournaments_v1 and the Clubhouse gate (`isTournamentsFor`):
+ * checked the Clubhouse gate (`isClubhouseFor`):
  *   /tournaments                 coach: the season home; player: their list
  *   /tournaments/[id]            coach: the event desk (?tab=…); player: their event
  *   /tournaments/new, compare, history, links, [id]/edit, [id]/lineup, [id]/live   coach only

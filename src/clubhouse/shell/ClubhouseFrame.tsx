@@ -133,20 +133,20 @@ export function ClubhouseFrame({
   const role = userData.role;
   const [folded, setFolded] = useState(foldedHint);
   const teamSwitch = teamSwitchFor(userData);
-  const item = activeNavItem(pathname, role, shell);
-  const rebuilt = forceRebuilt || isRebuilt(pathname, role, shell);
+  const item = activeNavItem(pathname, role);
+  const rebuilt = forceRebuilt || isRebuilt(pathname, role);
   // An old address on its way somewhere for this role (F-0055: a role its layout doesn't send on sees its page at once).
   const aliased = isAliased(pathname, role);
   // A mistyped dashboard address renders its segment, the not-found page (CH-1306), not "not rebuilt" (F-0025).
   const known = isKnownDashboardPath(pathname);
   // A rebuilt screen's child with a malformed id is still that screen's: its segment draws its own not-found (GAP-R-03).
-  const dynamicChild = isRebuiltDynamicChild(pathname, role, shell);
+  const dynamicChild = isRebuiltDynamicChild(pathname, role);
   // A coach on a player's own round flow is told whose page it is, with the way back to Rounds (CH-11390, GAP-R-12).
   const playersOnly = !rebuilt && role === 'coach' && isPlayerRoundFlow(pathname);
   // A player on a page rebuilt for coaches only (Recruiting, What's new): the not-rebuilt page says it is a coach's page.
   // Not on an aliased address: there the label is the player's own nav item (stats/team reads "My stats"), so a late
   // fallback saying only coaches use it would be false.
-  const coachOnly = !rebuilt && role === 'player' && !aliased && (isRebuilt(pathname, 'coach', shell) || isAliased(pathname, 'coach'));
+  const coachOnly = !rebuilt && role === 'player' && !aliased && (isRebuilt(pathname, 'coach') || isAliased(pathname, 'coach'));
   // A pushed page's bar, drawn by the shell until the page's own arrives (CH-1402); a page not rebuilt keeps the plain bar.
   // A full-screen flow hides the tab bar from its first frame, as its page will.
   const pushed = rebuilt ? phonePushedTop(pathname, role, search ? new URLSearchParams(search) : null) : null;
@@ -162,9 +162,8 @@ export function ClubhouseFrame({
   // today, user recency, a coach's last seen and the dormant briefing all read. Without it golf last_seen went from 34
   // people (Nov 1-14) to 2. Deferred and rate-limited inside the hook, so it never competes with the first paint.
   usePresence();
-  // The Bridge's signals (plan §4.2, E6-E8): views, the team switch, vitals, numbered taps and rage clicks. Off unless
-  // the `clubhouse_signals` switch is on.
-  useChSignals({ enabled: shell.signals === true, role, teamId: userData.teamId ?? null, userId: userData.userId ?? null, pathname, search });
+  // The Bridge's signals (plan §4.2, E6-E8): views, the team switch, vitals, numbered taps and rage clicks.
+  useChSignals({ enabled: true, role, teamId: userData.teamId ?? null, userId: userData.userId ?? null, pathname, search });
   // Arriving from the welcome or onboarding: the curtain holding the fold's last frame lifts now the frame is here.
   useEffect(() => liftHandoffCurtain(), []);
   // The demo's pricing nudge is the shared demo coach's alone (the dashboard layout sets shell.demo). Any other account
@@ -192,7 +191,7 @@ export function ClubhouseFrame({
   // The live shell renders the animation features above the frame (ChMotionFeatures, below); a preview renders the frame alone.
   const scoped = useContext(ChMotionScope);
   const frame = (
-    <ClubhouseMarker role={role} userId={userData.userId ?? null} classAwareness={shell.classAwareness ?? false} helmViews={shell.helmViews}>
+    <ClubhouseMarker role={role} userId={userData.userId ?? null} helmViews={shell.helmViews}>
       <LightProvider course={shell.course ?? null} timeZone={shell.timezone ?? null} at={lightAt}>
         <PhoneChromeProvider>
           <SectionSwitchProvider pathname={pathname} role={role} shell={shell}>
@@ -247,7 +246,7 @@ export function ClubhouseFrame({
                       <PhoneDock round={shell.roundInProgress ?? null} pathname={pathname} />
                       <SectionStrip pathname={pathname} role={role} user={{ name: userData.name }} />
                       {/* Desktop only: Cmd K's palette, G-then-letter jumps, / and ? (shell/command). */}
-                      <CommandLayer role={role} features={shell} pathname={pathname} userId={userData.userId} teamId={userData.teamId ?? null} />
+                      <CommandLayer role={role} pathname={pathname} userId={userData.userId} teamId={userData.teamId ?? null} />
                       <AccountSheet pathname={pathname} role={role} user={{ name: userData.name, teamName: userData.teamName ?? null, headCoach: shell.viewerIsHeadCoach ?? false }} teamSwitch={teamSwitch} />
                       {/* Report a problem (CH-1912): the one sheet the account menu, the account sheet and the palette open. */}
                       <ReportProblemHost role={role} pathname={pathname} search={search} />

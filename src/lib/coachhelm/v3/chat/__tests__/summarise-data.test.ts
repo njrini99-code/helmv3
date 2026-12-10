@@ -131,7 +131,7 @@ describe('what it refuses', () => {
   it('a query when it is a player (no reader), and a column the allowlist does not hold when it is a coach', async () => {
     expect((await run({ source: { query: { table: 'golf_rounds', columns: ['total_score'], filters: [], limit: 5 } }, ops: [{ op: 'count' }] })).coverage_note).toMatch(/cannot run a query/);
     const sb = { from: vi.fn() } as never;
-    const forbidden = await run({ source: { query: { table: 'golf_rounds', columns: ['round_notes'], filters: [], limit: 5 } }, ops: [{ op: 'count' }] }, { evidence, query: (spec) => queryTeamData(sb, ctx, spec, { tournamentsOn: false }) });
+    const forbidden = await run({ source: { query: { table: 'golf_rounds', columns: ['round_notes'], filters: [], limit: 5 } }, ops: [{ op: 'count' }] }, { evidence, query: (spec) => queryTeamData(sb, ctx, spec) });
     expect(forbidden.coverage).toBe('unavailable');
     expect(forbidden.coverage_note).toMatch(/not a column you can read/);
     expect((sb as unknown as { from: ReturnType<typeof vi.fn> }).from).not.toHaveBeenCalled();

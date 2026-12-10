@@ -9,7 +9,6 @@ import { getGolfSessionProfile } from '@/lib/auth/session';
 import { getGolfDashboardRole } from '@/lib/auth/get-golf-dashboard-role';
 import { describeError } from '@/lib/utils/describe-error';
 import { isUuid } from '@/lib/utils/uuid';
-import { isFlagEnabled } from '@/lib/flags';
 import { resolveCoachActiveTeamForRequest } from '@/lib/golf/dashboard-request-cache';
 import { TOUR_REFUSAL_COPY, tourRefusalOf, type TourRefusalCode } from '@/lib/golf/tournament-refusals';
 import { tourTable } from '@/lib/golf/tournaments-tables';
@@ -96,7 +95,6 @@ async function importTournamentResultsImpl(raw: TourImportInput): Promise<Action
   const parsed = importInput.safeParse(raw);
   if (!parsed.success) return refuse('invalid');
   const input = parsed.data;
-  if (!isFlagEnabled('golf_tournaments_v1')) return refuse('off');
   const role = await getGolfDashboardRole();
   if (role !== 'coach') return refuse('not_coach');
   const session = await getGolfSessionProfile();

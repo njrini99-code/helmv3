@@ -77,15 +77,14 @@ export function AlertList({
 }
 
 /**
- * R-09 (critical): while the pipe is silent, every "all clear" on screen is untrusted. Off and "not there yet" say so
- * more quietly: nothing claims a green it cannot see.
+ * R-09 (critical): while the pipe is silent, every "all clear" on screen is untrusted. "Not there yet" and "unreadable"
+ * say so more quietly: nothing claims a green it cannot see.
  */
 export function PipeBanner({ pipe, code, href }: { pipe: PipeStatus; code: string; href?: string }) {
   if (pipe.tone === 'live') return null;
   const silent = pipe.tone === 'silent';
   const text: Record<Exclude<PipeStatus['tone'], 'live'>, string> = {
     silent: `${pipe.alert?.title ?? 'No signals have arrived for 15 minutes.'} Treat every "nothing fired" below as unknown.`,
-    off: 'The clubhouse_signals switch is off, so Clubhouse sends nothing. Nothing below can be counted, so nothing is claimed.',
     'no-signal': 'No Clubhouse signal has reached the Bridge yet (the signal tables are held or empty). Nothing below can be counted, so nothing is claimed.',
     unknown: 'The pipe could not be read, so nothing below can be vouched for.',
   };
@@ -100,7 +99,7 @@ export function PipeBanner({ pipe, code, href }: { pipe: PipeStatus; code: strin
     >
       {silent ? <TriangleAlert size={16} aria-hidden className="mt-0.5 shrink-0 text-fw-danger-ink" /> : <RadioTower size={16} aria-hidden className="mt-0.5 shrink-0 text-text-tertiary" />}
       <p className={cn('min-w-0 text-body-sm', silent ? 'text-fw-danger-ink' : 'text-text-secondary')}>
-        <span className="font-medium">{silent ? 'Pipe silent (R-09). ' : pipe.tone === 'off' ? 'Pipe switched off. ' : 'No signal yet. '}</span>
+        <span className="font-medium">{silent ? 'Pipe silent (R-09). ' : 'No signal yet. '}</span>
         {text[pipe.tone]}
         {href ? (
           <>

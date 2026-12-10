@@ -22,11 +22,12 @@ describe('a rebuilt screen’s child with a malformed id', () => {
     expect(isRebuiltDynamicChild('/golf/dashboard/rounds/continue/abc', 'coach')).toBe(false);
   });
 
-  it('renders Tournaments’ children only where Tournaments is on', () => {
-    expect(isRebuiltDynamicChild('/golf/dashboard/tournaments/abc', 'coach', { tournaments: true })).toBe(true);
-    expect(isRebuiltDynamicChild('/golf/dashboard/tournaments/abc/lineup', 'coach', { tournaments: true })).toBe(true);
-    expect(isRebuiltDynamicChild('/golf/dashboard/tournaments/abc', 'coach', { tournaments: false })).toBe(false);
-    expect(isRebuiltDynamicChild('/golf/dashboard/tournaments/abc', 'coach')).toBe(false);
+  it('renders Tournaments’ children', () => {
+    for (const role of ['coach', 'player'] as const) {
+      expect(isRebuiltDynamicChild('/golf/dashboard/tournaments/abc', role)).toBe(true);
+      expect(isRebuiltDynamicChild('/golf/dashboard/tournaments/abc/lineup', role)).toBe(true);
+    }
+    expect(isRebuiltDynamicChild('/golf/dashboard/tournaments/abc/other', 'coach')).toBe(false);
   });
 
   it('never claims a fixed address that is not an id', () => {
@@ -53,7 +54,7 @@ describe('a rebuilt screen’s child with a malformed id', () => {
 
   it('the frame renders the segment for such an address instead of the not-rebuilt page', () => {
     const frame = readFileSync(join(process.cwd(), 'src/clubhouse/shell/ClubhouseFrame.tsx'), 'utf8');
-    expect(frame).toMatch(/const dynamicChild = isRebuiltDynamicChild\(pathname, role, shell\);/);
+    expect(frame).toMatch(/const dynamicChild = isRebuiltDynamicChild\(pathname, role\);/);
     expect(frame).toMatch(/\{rebuilt \|\| !known \|\| dynamicChild \? children : \(/);
   });
 });

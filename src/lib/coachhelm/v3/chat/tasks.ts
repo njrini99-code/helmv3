@@ -19,7 +19,6 @@
  */
 import 'server-only';
 import { z } from 'zod';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { logServerError } from '@/lib/server-error-logger';
 import { isPlayerContext, type ChatTool, type TaskTool, type ToolContext } from './engine/tool';
 import { askTables } from './ask-db';
@@ -553,5 +552,5 @@ const PUBLISH_PLAN = flowTask(publishFlow);
 
 /** Every task a coach surface offers, in a fixed order. `quickChat`: the card's Send is the coach's, so it has send_message and no publish_artifact. */
 export function taskTools(opts: { quickChat: boolean }): ChatTool[] {
-  return [...EVENT_FLOWS, createRecurringPractice, createFocusArea, createTask, createTeamAnnouncement, DRILL, PUBLISH_PLAN, ...(opts.quickChat ? SEND_MESSAGE : PUBLISH_ARTIFACT), ...(isFlagEnabled('golf_tournaments_v1') ? LINEUP : [])] as ChatTool[];
+  return [...EVENT_FLOWS, createRecurringPractice, createFocusArea, createTask, createTeamAnnouncement, DRILL, PUBLISH_PLAN, ...(opts.quickChat ? SEND_MESSAGE : PUBLISH_ARTIFACT), ...LINEUP] as ChatTool[];
 }

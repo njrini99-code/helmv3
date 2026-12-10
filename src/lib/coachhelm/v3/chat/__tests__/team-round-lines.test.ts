@@ -10,7 +10,6 @@ import { person, pgrst, type Tables } from './pgrst-double';
 
 const ctx: CoachChatContext = { coach_id: 'c1', user_id: 'u1', team_id: 'team-1', team_name: 'Varsity', timezone: 'America/New_York', roster: [person('p1', 'Owen Carter'), person('p2', 'Cole Bennett')] };
 const parse = (input: unknown) => TeamQueryInput.parse(input);
-const on = { tournamentsOn: true };
 const rowsOf = (e: { detail?: unknown }) => (e.detail as { rows: Array<Record<string, unknown>> }).rows;
 
 const round = (id: string, player_id: string, round_date: string, over: Record<string, unknown> = {}) => ({
@@ -37,7 +36,7 @@ describe('round_lines', () => {
   it('is one row per round, with the stat line joined: player, day, course, type, status, score, putts, three-putts, greens, fairways and strokes gained', async () => {
     const { sb } = pgrst(tables());
     const columns = ['round_date', 'course_name', 'round_type', 'status', 'holes_played', 'total_score', 'score_to_par', 'total_putts', 'three_putts', 'total_gir', 'total_gir_possible', 'total_fairways_hit', 'total_fairways', 'strokes_gained_total', 'strokes_gained_putting'];
-    const e = await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns }), on);
+    const e = await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns }));
     const rows = rowsOf(e);
     expect(rows.map((r) => r.player)).toEqual(['Cole Bennett', 'Owen Carter', 'Owen Carter', 'Cole Bennett']);
     // Newest day first; two rounds on one day are two rows.
@@ -56,16 +55,16 @@ describe('round_lines', () => {
     t.golf_rounds!.rows!.push(round('r7', 'p1', '2026-09-25', { round_type: 'qualifier', total_putts: null }), round('r8', 'p1', '2026-09-26', { round_type: 'qualifier', total_putts: 0 }));
     t.golf_round_stats_cache!.rows!.push(line('r7', { three_putts: 0, total_putts: null }), line('r8', { three_putts: 0, total_putts: 0 }));
     const { sb } = pgrst(t);
-    const rows = rowsOf(await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'round_type', 'total_putts', 'three_putts'], filters: [{ column: 'round_type', op: 'eq', value: 'qualifier' }] }), on));
+    const rows = rowsOf(await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'round_type', 'total_putts', 'three_putts'], filters: [{ column: 'round_type', op: 'eq', value: 'qualifier' }] })));
     expect(rows.map((r) => [r.round_date, r.total_putts, r.three_putts])).toEqual([['2026-09-26', null, null], ['2026-09-25', null, null]]);
     // A round whose putts are recorded keeps a real 0: no three-putts is a fact there.
-    const real = rowsOf(await queryTeamData(pgrst(tables()).sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'round_type', 'total_putts', 'three_putts'], filters: [{ column: 'round_type', op: 'eq', value: 'practice' }] }), on));
+    const real = rowsOf(await queryTeamData(pgrst(tables()).sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'round_type', 'total_putts', 'three_putts'], filters: [{ column: 'round_type', op: 'eq', value: 'practice' }] })));
     expect(real[0]).toMatchObject({ total_putts: 31, three_putts: 0 });
   });
 
   it('keeps a round with no stat line, and fills a figure its own row lacks from the stat line, empty never zero', async () => {
     const { sb } = pgrst(tables());
-    const rows = rowsOf(await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'status', 'total_score', 'total_putts', 'total_gir', 'three_putts'] }), on));
+    const rows = rowsOf(await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'status', 'total_score', 'total_putts', 'total_gir', 'three_putts'] })));
     const unfinished = rows.find((r) => r.status === 'in_progress')!;
     expect(unfinished).toMatchObject({ total_score: null, total_putts: 31, three_putts: null });
     const filled = rows.find((r) => r.round_date === '2026-10-19')!;
@@ -75,43 +74,43 @@ describe('round_lines', () => {
 
   it('is scoped like every other read: the roster only, test rounds out, the session client, and no scope the model can set', async () => {
     const { sb, of } = pgrst(tables());
-    const e = await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date'] }), on);
+    const e = await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date'] }));
     expect(JSON.stringify(e)).not.toMatch(/\bother\b|2026-10-23|2026-10-25/);
     const calls = of('golf_rounds');
     expect(calls.find((c) => c.method === 'in')!.args).toEqual(['player_id', ['p1', 'p2']]);
     expect(calls.filter((c) => c.method === 'eq').map((c) => c.args)).toContainEqual(['is_test', false]);
-    expect(rowsOf(await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date'], filters: [{ column: 'player_id', op: 'in', value: ['p1', 'stranger'] }] }), on)).map((r) => r.player_id)).toEqual(['p1', 'p1']);
-    expect((await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date'], filters: [{ column: 'team_id', op: 'eq', value: 'team-2' }] }), on)).coverage).toBe('unavailable');
+    expect(rowsOf(await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date'], filters: [{ column: 'player_id', op: 'in', value: ['p1', 'stranger'] }] }))).map((r) => r.player_id)).toEqual(['p1', 'p1']);
+    expect((await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date'], filters: [{ column: 'team_id', op: 'eq', value: 'team-2' }] }))).coverage).toBe('unavailable');
     expect(of('golf_round_stats_cache')).toEqual([]);
   });
 
   it('reads the stat lines of exactly the rounds it shows, and only when a column needs them', async () => {
     const { sb, of } = pgrst(tables());
-    await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'three_putts'], limit: 2 }), on);
+    await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'three_putts'], limit: 2 }));
     expect(of('golf_round_stats_cache').find((c) => c.method === 'in')!.args).toEqual(['round_id', ['r4', 'r1']]);
   });
 
   it('orders by the day by default, by the asked column with the day as the tie-break, and refuses what the stat line holds', async () => {
     const { sb, of } = pgrst(tables());
-    await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['total_score'], order: { column: 'total_score', ascending: true } }), on);
+    await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['total_score'], order: { column: 'total_score', ascending: true } }));
     expect(of('golf_rounds').filter((c) => c.method === 'order').map((c) => c.args[0])).toEqual(['total_score', 'round_date', 'id']);
-    const by = await queryTeamData(pgrst(tables()).sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'total_score'], order: { column: 'total_score', ascending: true } }), on);
+    const by = await queryTeamData(pgrst(tables()).sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'total_score'], order: { column: 'total_score', ascending: true } }));
     expect(rowsOf(by).map((r) => r.total_score).filter((v) => v !== null)).toEqual([71, 74, 80]);
-    const bad = await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['three_putts'], order: { column: 'three_putts', ascending: false } }), on);
+    const bad = await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['three_putts'], order: { column: 'three_putts', ascending: false } }));
     expect(bad.coverage).toBe('unavailable');
     expect(bad.coverage_note).toMatch(/three_putts/);
-    expect((await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date'], filters: [{ column: 'three_putts', op: 'gte', value: 2 }] }), on)).coverage).toBe('unavailable');
+    expect((await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date'], filters: [{ column: 'three_putts', op: 'gte', value: 2 }] }))).coverage).toBe('unavailable');
   });
 
   it('filters on the round’s own columns', async () => {
     const { sb } = pgrst(tables());
-    const rows = rowsOf(await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'round_type'], filters: [{ column: 'round_type', op: 'eq', value: 'practice' }, { column: 'round_date', op: 'gte', value: '2026-10-01' }] }), on));
+    const rows = rowsOf(await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'round_type'], filters: [{ column: 'round_type', op: 'eq', value: 'practice' }, { column: 'round_date', op: 'gte', value: '2026-10-01' }] })));
     expect(rows.map((r) => r.round_type)).toEqual(['practice']);
   });
 
   it('says plainly when the cap cut the result: the first N of M, partial, and what to do', async () => {
     const { sb } = pgrst(tables());
-    const e = await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'total_score'], limit: 2 }), on);
+    const e = await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'total_score'], limit: 2 }));
     expect(e.coverage).toBe('partial');
     expect(e.summary).toBe('2 rows of rounds, the first 2 of 4.');
     expect(e.coverage_note).toMatch(/first 2 of 4 rows/);
@@ -121,12 +120,12 @@ describe('round_lines', () => {
 
   it('carries the unit of every column so an answer says "34 putts", not "34"', async () => {
     const { sb } = pgrst(tables());
-    const e = await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'total_score', 'score_to_par', 'total_putts', 'strokes_gained_putting'] }), on);
+    const e = await queryTeamData(sb, ctx, parse({ table: 'round_lines', columns: ['round_date', 'total_score', 'score_to_par', 'total_putts', 'strokes_gained_putting'] }));
     expect((e.detail as { units: object }).units).toEqual({ total_score: 'strokes', score_to_par: 'to_par', total_putts: 'count', strokes_gained_putting: 'strokes' });
   });
 
   it('is offered first in the tool description, with units and the reading guide', () => {
-    const d = describeQueryTables({ tournamentsOn: false });
+    const d = describeQueryTables();
     expect(d.startsWith('round_lines')).toBe(true);
     expect(d).toContain('total_score[strokes]');
     // A count's tag is the word, never "n": a tag the model reads is one it may write (owner, 10 Nov 2026).
@@ -141,7 +140,7 @@ describe('query_team_data keeps its place, units and an honest cut', () => {
   it('says the first N of M for any table, from the server’s own count', async () => {
     const many = Array.from({ length: 5 }, (_, i) => ({ id: `g${i}`, player_id: 'p1', title: `Goal ${i}`, state: 'active', ends_at: `2026-12-0${i + 1}` }));
     const { sb } = pgrst({ golf_goals: { rows: many } });
-    const e = await queryTeamData(sb, ctx, parse({ table: 'golf_goals', columns: ['title', 'ends_at'], limit: 3 }), on);
+    const e = await queryTeamData(sb, ctx, parse({ table: 'golf_goals', columns: ['title', 'ends_at'], limit: 3 }));
     expect(e.coverage).toBe('partial');
     expect(e.coverage_note).toMatch(/first 3 of 5 rows/);
     expect(e.detail).toMatchObject({ total_rows: 5, row_count: 3, truncated: true });
@@ -152,23 +151,23 @@ describe('query_team_data keeps its place, units and an honest cut', () => {
       { id: 'f1', player_id: 'p1', title: 'A', target_date: '2026-12-01', updated_at: '2026-11-01T00:00:00Z' },
       { id: 'f2', player_id: 'p1', title: 'B', target_date: '2027-01-15', updated_at: '2026-10-01T00:00:00Z' },
     ];
-    const asked = await queryTeamData(pgrst({ golf_player_focus_areas: { rows } }).sb, ctx, parse({ table: 'golf_player_focus_areas', columns: ['title', 'target_date', 'updated_at'] }), on);
+    const asked = await queryTeamData(pgrst({ golf_player_focus_areas: { rows } }).sb, ctx, parse({ table: 'golf_player_focus_areas', columns: ['title', 'target_date', 'updated_at'] }));
     expect(rowsOf(asked).map((r) => r.title)).toEqual(['B', 'A']);
     expect(asked.detail).toMatchObject({ ordered_by: 'target_date' });
     // A filter on a date leads over a date merely asked for.
-    const filtered = await queryTeamData(pgrst({ golf_player_focus_areas: { rows } }).sb, ctx, parse({ table: 'golf_player_focus_areas', columns: ['title', 'started_at'], filters: [{ column: 'target_date', op: 'gte', value: '2026-01-01' }] }), on);
+    const filtered = await queryTeamData(pgrst({ golf_player_focus_areas: { rows } }).sb, ctx, parse({ table: 'golf_player_focus_areas', columns: ['title', 'started_at'], filters: [{ column: 'target_date', op: 'gte', value: '2026-01-01' }] }));
     expect(filtered.detail).toMatchObject({ ordered_by: 'target_date' });
     // Nothing to follow in the question: the table’s own order, and an explicit order is always obeyed.
-    const plain = await queryTeamData(pgrst({ golf_player_focus_areas: { rows } }).sb, ctx, parse({ table: 'golf_player_focus_areas', columns: ['title'] }), on);
+    const plain = await queryTeamData(pgrst({ golf_player_focus_areas: { rows } }).sb, ctx, parse({ table: 'golf_player_focus_areas', columns: ['title'] }));
     expect(plain.detail).toMatchObject({ ordered_by: 'updated_at' });
-    const explicit = await queryTeamData(pgrst({ golf_player_focus_areas: { rows } }).sb, ctx, parse({ table: 'golf_player_focus_areas', columns: ['title', 'target_date'], order: { column: 'updated_at', ascending: true } }), on);
+    const explicit = await queryTeamData(pgrst({ golf_player_focus_areas: { rows } }).sb, ctx, parse({ table: 'golf_player_focus_areas', columns: ['title', 'target_date'], order: { column: 'updated_at', ascending: true } }));
     expect(rowsOf(explicit).map((r) => r.title)).toEqual(['B', 'A']);
     expect(explicit.detail).toMatchObject({ ordered_by: 'updated_at', newest_first: false });
   });
 
   it('carries units on a typed table’s rows', async () => {
     const { sb } = pgrst({ golf_player_standing: { rows: [{ player_id: 'p1', metric_id: 'gir_percentage', level_pct: 61, team_pct: 70, computed_at: '2026-11-01T00:00:00Z' }] } });
-    const e = await queryTeamData(sb, ctx, parse({ table: 'golf_player_standing', columns: ['level_pct', 'team_pct'] }), on);
+    const e = await queryTeamData(sb, ctx, parse({ table: 'golf_player_standing', columns: ['level_pct', 'team_pct'] }));
     expect((e.detail as { units: object }).units).toEqual({ level_pct: 'percentile', team_pct: 'percentile' });
   });
 

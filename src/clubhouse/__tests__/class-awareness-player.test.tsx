@@ -113,7 +113,7 @@ function show(opts: { aware?: boolean; writes?: ChClassesWrites; status?: ChClas
   const view = render(
     <LazyMotion features={domAnimation}>
       <ToastProvider>
-        <ClubhouseMarker role={ROLE} classAwareness={opts.aware !== false}>
+        <ClubhouseMarker role={ROLE}>
           <div className="ch-root" data-ui="clubhouse">
             <ClassesView data={PREVIEW_CLASSES} writes={writes} statusWrites={opts.aware === false ? undefined : status} />
           </div>
@@ -149,13 +149,13 @@ describe('Class status panel', () => {
     expect(panel()!.getAttribute('data-ch-code')).toBe('CH-12870');
   });
 
-  it('with the flag off there is no panel and the page says what it said', () => {
+  it('without class status writes (the preview) there is no panel and the page says what it said', () => {
     show({ aware: false });
     expect(panel()).toBeNull();
     expect(document.body.textContent).toContain('Your teammates don’t see them.');
   });
 
-  it('with the flag on the old "teammates don’t see them" line is corrected', () => {
+  it('the old "teammates don’t see them" line is corrected', () => {
     show();
     expect(document.body.textContent).not.toContain('Your teammates don’t see them.');
     expect(document.body.textContent).toContain('which your teammates can see too');

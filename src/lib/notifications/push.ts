@@ -31,8 +31,7 @@ import { recordPush } from '@/lib/observability/metrics';
 import { helmLog } from '@/lib/observability/structured-log';
 import { enqueueJob, isHelmQueueEnabled } from '@/lib/jobs/enqueue';
 import { observeEdgeInvoke } from '@/lib/observability/supabase/observe-edge';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
-import { CLASS_AWARENESS_FLAG, holdSpecFor } from './class-hold-core';
+import { holdSpecFor } from './class-hold-core';
 import { holdOrPass } from './class-hold';
 
 /**
@@ -437,14 +436,12 @@ export async function sendPushNotificationDirect(
 
     const payload = generatePushPayload(type, data);
 
-    // P-10 class hold. With the flag off nothing below runs (no read, no RPC). On, a push the class would hold is stored for the release
-    // job and this send ends here; any doubt (an error, a timeout, a missing function) falls through to the send exactly as before.
-    if (isFlagEnabled(CLASS_AWARENESS_FLAG, { skipTelemetry: true })) {
-      const spec = holdSpecFor(type, rawData);
-      if (spec && spec !== 'bypass' && (await holdOrPass(supabase, userId, type, payload, data, spec, { sendPushNotificationDirect, shouldSendPush })) === 'held') {
-        helmLog.info('push.send_held', { feature: 'push_notifications', action: type, result: 'held', runtime: process.env.NEXT_RUNTIME });
-        return { success: true };
-      }
+    // P-10 class hold. A push the class would hold is stored for the release job and this send ends here; any doubt (an error, a timeout,
+    // a missing function) falls through to the send.
+    const spec = holdSpecFor(type, rawData);
+    if (spec && spec !== 'bypass' && (await holdOrPass(supabase, userId, type, payload, data, spec, { sendPushNotificationDirect, shouldSendPush })) === 'held') {
+      helmLog.info('push.send_held', { feature: 'push_notifications', action: type, result: 'held', runtime: process.env.NEXT_RUNTIME });
+      return { success: true };
     }
 
     // Send to each device token via the Edge Function — invoked through the
@@ -681,17 +678,11 @@ export async function sendBulkPushNotification(
   let sent = 0;
   let failed = 0;
 
-  // P-10: with class awareness on, each send may wait up to 300 ms on the hold gate, so a bulk send runs a pool of 8 (30 recipients take about
-  // 1.2 s, not 9 s). Off, it stays one after another, exactly as before.
-  const pooled = isFlagEnabled(CLASS_AWARENESS_FLAG, { skipTelemetry: true });
+  // P-10: each send may wait up to 300 ms on the class hold gate, so a bulk send runs a pool of 8 (30 recipients take about 1.2 s, not 9 s).
   const count = (result: { success: boolean }) => {
     if (result.success) sent++;
     else failed++;
   };
-  if (!pooled) {
-    for (const userId of userIds) count(await sendPushNotification(type, userId, data));
-    return { sent, failed };
-  }
   let next = 0;
   await Promise.all(
     Array.from({ length: Math.min(8, userIds.length) }, async () => {

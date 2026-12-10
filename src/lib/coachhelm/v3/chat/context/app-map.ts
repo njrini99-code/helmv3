@@ -32,8 +32,6 @@ export interface AppPlace {
   role: AppRole | 'both';
   /** Words a person might use for it that are not in its name. */
   keywords: readonly string[];
-  /** Behind a release flag of its own: offered only when the flag is on. */
-  flag?: 'golf_tournaments_v1';
 }
 
 const D = '/golf/dashboard';
@@ -51,7 +49,7 @@ export const APP_PLACES: readonly AppPlace[] = [
   { id: 'team_hub_tasks', screen: 'team_hub', tab: 'tasks', name: 'Team Hub, Tasks', purpose: 'Tasks assigned to players, with due dates and who has finished.', href: `${D}/team-hub?tab=tasks`, role: 'both', keywords: ['task', 'todo', 'to-do list', 'assignment', 'due', 'checklist', 'overdue'] },
   { id: 'qualifiers', screen: 'qualifiers', name: 'Qualifiers', purpose: 'Qualifying events: who is entered, the standings round by round and who made the lineup.', href: `${D}/qualifiers`, role: 'both', keywords: ['qualifying', 'qualifier', 'standings', 'leaderboard', 'travel squad', 'lineup spots'] },
   { id: 'rounds', screen: 'rounds', name: 'Rounds', purpose: 'Posted rounds with their scorecards and shot detail.', href: `${D}/rounds`, role: 'both', keywords: ['round', 'scorecard', 'score', 'posted', 'history', 'card'] },
-  { id: 'tournaments', screen: 'tournaments', name: 'Tournaments', purpose: 'Tournaments: the field, the lineup, live scoring and results.', href: `${D}/tournaments`, role: 'both', keywords: ['tournament', 'event', 'lineup', 'results', 'field', 'live scoring'], flag: 'golf_tournaments_v1' },
+  { id: 'tournaments', screen: 'tournaments', name: 'Tournaments', purpose: 'Tournaments: the field, the lineup, live scoring and results.', href: `${D}/tournaments`, role: 'both', keywords: ['tournament', 'event', 'lineup', 'results', 'field', 'live scoring'] },
   { id: 'settings_account', screen: 'settings', tab: 'account', name: 'Settings, Account', purpose: 'Your profile, email and password.', href: `${D}/settings?section=account`, role: 'both', keywords: ['settings', 'profile', 'email', 'password', 'account', 'sign in', 'photo'] },
   { id: 'settings_notifications', screen: 'settings', tab: 'notifications', name: 'Settings, Notifications', purpose: 'Which emails and push notifications you get.', href: `${D}/settings?section=notifications`, role: 'both', keywords: ['notifications', 'push', 'alerts', 'emails', 'mute', 'reminders'] },
   { id: 'settings_preferences', screen: 'settings', tab: 'preferences', name: 'Settings, Preferences', purpose: 'Motion, haptics and units.', href: `${D}/settings?section=preferences`, role: 'both', keywords: ['preferences', 'motion', 'haptics', 'units', 'yards', 'metres', 'appearance'] },
@@ -73,7 +71,7 @@ export const APP_PLACES: readonly AppPlace[] = [
   { id: 'live', screen: 'rounds', tab: 'live', name: 'Live', purpose: 'Players who are out on the course right now, hole by hole.', href: `${D}/live`, role: 'coach', keywords: ['live', 'right now', 'on the course', 'playing now', 'live scoring'] },
   { id: 'qualifier_new', screen: 'qualifiers', tab: 'new', name: 'Qualifiers, new qualifier', purpose: 'The form to set up a qualifier: rounds, dates, spots and who is in.', href: `${D}/qualifiers/new`, role: 'coach', keywords: ['new qualifier', 'set up qualifying', 'create qualifier'] },
   { id: 'recruiting', screen: 'recruiting', name: 'Recruiting', purpose: 'The recruiting board: prospects by stage, with notes and documents.', href: `${D}/recruiting`, role: 'coach', keywords: ['recruit', 'prospect', 'pipeline', 'commit', 'offer', 'visit'] },
-  { id: 'tournament_new', screen: 'tournaments', tab: 'new', name: 'Tournaments, new tournament', purpose: 'The form to add a tournament.', href: `${D}/tournaments/new`, role: 'coach', keywords: ['new tournament', 'add tournament'], flag: 'golf_tournaments_v1' },
+  { id: 'tournament_new', screen: 'tournaments', tab: 'new', name: 'Tournaments, new tournament', purpose: 'The form to add a tournament.', href: `${D}/tournaments/new`, role: 'coach', keywords: ['new tournament', 'add tournament'] },
   { id: 'settings_team', screen: 'settings', tab: 'team', name: 'Settings, Team', purpose: 'Team settings: scoring format, tees, timezone, reminders and invites.', href: `${D}/settings?section=team`, role: 'coach', keywords: ['team settings', 'timezone', 'tees', 'scoring format', 'reminders', 'season'] },
   { id: 'settings_coachhelm', screen: 'settings', tab: 'coachhelm', name: 'Settings, CoachHelm', purpose: 'What CoachHelm prioritises and which alerts it raises.', href: `${D}/settings?section=coachhelm`, role: 'coach', keywords: ['coachhelm settings', 'priorities', 'alert settings', 'coaching philosophy'] },
   { id: 'whats_new', screen: 'other', tab: 'whats-new', name: 'What’s new', purpose: 'Recent changes to the app.', href: `${D}/whats-new`, role: 'coach', keywords: ['whats new', 'release notes', 'changes', 'updates to the app'] },
@@ -89,19 +87,14 @@ export const APP_PLACES: readonly AppPlace[] = [
   { id: 'settings_golf', screen: 'settings', tab: 'golf', name: 'Settings, Golf profile', purpose: 'Your handicap, graduation year and team.', href: `${D}/settings?section=golf`, role: 'player', keywords: ['handicap', 'golf profile', 'graduation year', 'hometown'] },
 ];
 
-export interface PlaceOptions {
-  /** `golf_tournaments_v1`. A place behind a flag that is off is not offered: the chat must not point at an unreleased page. */
-  tournaments?: boolean;
-}
-
 /** The places one role can open. A player's list holds no coach place, whatever is asked. */
-export function placesFor(role: AppRole, opts: PlaceOptions = {}): AppPlace[] {
-  return APP_PLACES.filter((p) => (p.role === 'both' || p.role === role) && (!p.flag || (p.flag === 'golf_tournaments_v1' && opts.tournaments === true)));
+export function placesFor(role: AppRole): AppPlace[] {
+  return APP_PLACES.filter((p) => p.role === 'both' || p.role === role);
 }
 
 /** The place a screen context names, for the role: the tab's own place when there is one, else the screen's first. */
-export function placeForScreen(role: AppRole, screen: ScreenId, tab: string | null | undefined, opts: PlaceOptions = {}): AppPlace | null {
-  const of = placesFor(role, opts).filter((p) => p.screen === screen);
+export function placeForScreen(role: AppRole, screen: ScreenId, tab: string | null | undefined): AppPlace | null {
+  const of = placesFor(role).filter((p) => p.screen === screen);
   const byTab = tab ? of.find((p) => p.tab === tab) : undefined;
   // `other` is every address with no screen of its own: only a named tab says which place it is.
   if (screen === 'other') return byTab ?? null;
@@ -130,12 +123,12 @@ export interface PlaceMatch {
 }
 
 /** The places that match what was asked, best first. Name words weigh most, then the place's own keywords, then its purpose. */
-export function searchPlaces(role: AppRole, query: string, opts: PlaceOptions = {}): PlaceMatch[] {
+export function searchPlaces(role: AppRole, query: string): PlaceMatch[] {
   const asked = [...new Set(words(query).map(stem))].filter(Boolean);
   if (asked.length === 0) return [];
   const phrase = words(query).join(' ');
   const out: PlaceMatch[] = [];
-  for (const place of placesFor(role, opts)) {
+  for (const place of placesFor(role)) {
     const name = new Set(words(place.name).map(stem));
     const keys = new Set(place.keywords.flatMap((k) => words(k).map(stem)));
     const purpose = new Set(words(place.purpose).map(stem));
