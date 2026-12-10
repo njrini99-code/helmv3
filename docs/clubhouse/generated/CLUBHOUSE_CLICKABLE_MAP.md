@@ -2816,12 +2816,12 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P016-111 217 `Button` "{label}" (button, href)
 - CTL-P016-112 221 `Button` "Compare lineup options" (button, href)
 - CTL-P016-113 241 `LedgerRow` "{name}" (href)
-- CTL-P016-114 301 `Button` "Set up {title}" (button, href) CH-16352
-- CTL-P016-115 304 `Button` "Add a tournament" (button, href) CH-16352
-- CTL-P016-116 321 `Button` "Add a tournament" (button, href) CH-16352
-- CTL-P016-117 324 `Button` "Plan from here instead" (button, href) CH-16352
-- CTL-P016-118 351 `LedgerRow` "{title}" (href)
-- CTL-P016-119 378 `button` "{label} ({length})" (button, onClick)
+- CTL-P016-114 303 `Button` "Set up {title}" (button, href) CH-16352
+- CTL-P016-115 306 `Button` "Add a tournament" (button, href) CH-16352
+- CTL-P016-116 324 `Button` "Add a tournament" (button, href) CH-16352
+- CTL-P016-117 327 `Button` "Plan from here instead" (button, href) CH-16352
+- CTL-P016-118 354 `LedgerRow` "{title}" (href)
+- CTL-P016-119 381 `button` "{label} ({length})" (button, onClick)
 
 ### `src/clubhouse/screens/tournaments/WhoCounted.tsx`
 
