@@ -36,7 +36,8 @@ apart from three writes, all on existing server actions: a player's Accept on
 Up next (NA-7) and on an event in "From your coach" (HOME-6; the existing
 `accepted` status through `respondToEvent`), a player's Got it on a post (HOME-6,
 `acknowledgeAnnouncement`), and the coach's class line (P-10, always on
-since the `class_awareness_v1` flag was removed 2026-12-10): the Term sheet and the no-class days sheet it opens
+since the `class_awareness_v1` flag was removed 2026-12-10): the Term sheet and
+the no-class days sheet it opens
 save a term and a team break and delete a break, which is why validation,
 destructive actions and the class day's freshness are defined below. Everything
 else on Home is read only.
@@ -111,7 +112,8 @@ it is the dashboard both Homes draw (since 2026-12-03): the head in the reader's
 shape (the coach's brief, or the player's plain head and two keys), then the
 `.ch-h-dash` grid, the week's card with its seven days on the left, the feature
 card and the latest round on the right, and the two wide cards across both
-columns. The retired leaderboard and form bars are gone. On a phone it is the phone Home's shape in the reader's role (since
+columns. The retired leaderboard and form bars are gone. On a phone it is the
+phone Home's shape in the reader's role (since
 2026-10-08, `SkeletonPhoneHero` reads the shell's role): the coach's brief lines
 above Up next, or the player's two keys under it. Nothing on either Home loads
 by itself after first paint, so there is no skeleton per section. v2 timing
@@ -132,7 +134,8 @@ tested). In the iPhone app (and added to the home screen) the shell's pull to
 refresh reads it again, as on every phone page (P001 10705 and 11622, CH-1909,
 owner-approved 2026-10-08); Mobile Safari keeps its own pull. Home adds no pull
 of its own. What moves on its own is the clock (20301):
-the phone's Up next line (In 50 min, In 2 h, Happening now) is recomputed every minute,
+the phone's Up next line (In 50 min, In 2 h, Happening now) is recomputed every
+minute,
 and the player's countdown every second, from the device's clock. The phone's
 Today marks (Now, past, and for a player Next) follow the same clock; the
 player's are tested (`player-home-phone.test`), the coach's are read from the
@@ -263,7 +266,8 @@ round in progress when this device still holds it (20631, Resume round stays);
 what comes after the week on the phone when the trips or the later events fail
 (20628, never "No events scheduled"); the schedule changes in "Since you last
 looked" (20629, and this device's last look is kept, so nothing old shows as new
-next time); and what the coach is waiting on (20630, never no row). A figure with no source is left out rather than invented: a part of the
+next time); and what the coach is waiting on (20630, never no row). A figure
+with no source is left out rather than invented: a part of the
 game without a D1 benchmark draws no D1 mark, and a team without a known coach
 opens Messages plain (20805).
 

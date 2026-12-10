@@ -1,6 +1,6 @@
 # P013 — Changelog
 
-## 2026-12-10 — CoachHelm: the Monday brief, Track record and course plan lose their flags
+## 2026-12-10 — CoachHelm: Monday brief, Track record, plan unflagged
 
 ```text
 Design package: none (flag removal; production already ran these on)

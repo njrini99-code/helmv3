@@ -9,7 +9,8 @@ records where the build departs from it. Written 2026-10-27 in the production
 polish pass; until then P016 was the only page without a phone spec.
 
 The routes are `/golf/dashboard/tournaments/**` (always on; the
-`golf_tournaments_v1` flag was removed 2026-12-10). On the phone Tournaments opens from More, as the board's
+`golf_tournaments_v1` flag was removed 2026-12-10). On the phone Tournaments
+opens from More, as the board's
 top bar says ("‹ More").
 
 ## Board to component

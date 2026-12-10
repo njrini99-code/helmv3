@@ -226,7 +226,8 @@ that function for ownership rules.
   `playerId`, and `extra: { generator, reason }`.
 - `analyzePlayer` returns `generatorSummary: { successes, failures }` on the
   `PlayerAnalysis` payload so callers can react to partial failure.
-  `src/app/golf/actions/insights-coachhelm.ts` reads `generatorSummary.failures` off
+  `src/app/golf/actions/insights-coachhelm.ts` reads
+  `generatorSummary.failures` off
   this in-process return value directly.
 - `/api/coachhelm/analyze-player` was deleted (`d282423ed`, "close
   runtime-broken refs" — it was orphaned, calling nothing that still
@@ -449,7 +450,7 @@ closes that gap for a `compose()` caller that opts in.
   typed `validateClaims` alone. The coach-chat stream route
   (`src/app/api/coachhelm/v3/chat/stream/route.ts`) runs
   `chat/provenance.ts`'s `auditNumericClaims` first, then, with
-  `coachhelm_chat_claim_gate` on and player figures in the turn,
+  player figures in the turn (no flag since 2026-12-10),
   `chat/claims-packet.ts`'s `extractAndValidateChatClaims`. A rejected turn
   stores `status: 'failed'` and a `data-grounding-flag` part carrying the
   reason and tokens (`chat/verdict.ts`), which `chat/restore.ts` replays.
@@ -2375,7 +2376,8 @@ surface may call them causal, root causes or mechanisms.
 
 ## Support and the claim ladder (Slice 1, 2026-10-20)
 
-Always on (the `coachhelm_support_v1` flag was removed on 2026-12-10). Spec: CoachHelm supercharge
+Always on (the `coachhelm_support_v1` flag was removed on 2026-12-10). Spec:
+CoachHelm supercharge
 `02-accuracy-standard.md` §2-§6 and `04-output-specs-and-examples.md` §1.1,
 §1.2, §1.5. Code: `src/lib/coachhelm/v3/support/` (pure statistics,
 `evaluate.ts`; the server pass, `run-pass.ts`; the run log, `run-log.ts`).
@@ -2511,7 +2513,6 @@ stamped 6 / 2 / 47 / 660 vs 4 / 4 / 44 / 663; reach 5 vs 3 of 49 players.
 
 ### Slice 1c: insight angles in the support pass (2026-10-21)
 
-
 - The six Slice 5a angle families (`ANGLE_FAMILIES` in
   `generators/insight-angles/angle-data.ts`) each have a support family of
   the same id in `support/families.ts`, matched by `evidence.metric` before
@@ -2596,7 +2597,8 @@ Each family's contract (`ANGLE_FAMILIES`):
 - **Under-reading** writes nothing unless side-tagged misses are 60%+ of
   breaking-putt misses and 20+. `strokes_impact` is 0 with
   `peer_delta`, which the support pass reads as no estimate.
-- **Composites** (`ctx.counted_families`, always set by synthesis): C6 lag-to-3-putt needs
+- **Composites** (`ctx.counted_families`, always set by synthesis): C6
+  lag-to-3-putt needs
   a `three_putts_per_18` row above its benchmark and a `lag_leave` row
   below the team (metric `three_putt_lag_chain`, not estimated); C8 needs
   the 50-125 yd SG row below the team plus weak scrambling (metric

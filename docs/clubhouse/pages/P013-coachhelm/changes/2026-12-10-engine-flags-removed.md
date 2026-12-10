@@ -1,6 +1,6 @@
 # P013 — Changelog
 
-## 2026-12-10 — CoachHelm: the engine flags are gone, their behaviour is always on
+## 2026-12-10 — CoachHelm: the engine flags are gone; always on
 
 ```text
 Design package: Nick, 10 Dec 2026, flag removal: "whatever's the most up to date needs to be in production"

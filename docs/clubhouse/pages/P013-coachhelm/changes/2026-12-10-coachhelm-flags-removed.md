@@ -1,6 +1,6 @@
 # P013 — Changelog
 
-## 2026-12-10 — CoachHelm: four flags removed (Slice 0 copy on, Miss Compass on, reads and written reads deleted)
+## 2026-12-10 — CoachHelm: four flags removed (Miss Compass on, reads gone)
 
 ```text
 Design package: feature-flag removal (owner: production runs what is newest)

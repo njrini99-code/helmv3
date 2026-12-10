@@ -8,7 +8,8 @@ around today, through the database functions of migration
 `20261115211000_golf_demo_generator.sql`.
 
 - By hand (the only way; the daily cron `/api/cron/golf-demo-refresh` now only
-  restores the shared demo login, 2026-12-10): `npm run golf:demo:refresh` (a dry run; `--apply` writes) and
+  restores the shared demo login, 2026-12-10): `npm run golf:demo:refresh` (a
+  dry run; `--apply` writes) and
   `npm run golf:demo:verify` (read-only check of what a prospect sees).
   Both refuse production unless `HELM_ALLOW_PRODUCTION=1`.
 

@@ -30,7 +30,8 @@ line is a Fairway screen that has no rebuilt route of its own in
 `CH_REBUILT_ROUTES`: some now redirect into a Clubhouse page in
 `next.config.mjs` (`/tasks`, `/announcements`, `/documents` and `/travel` to
 Team Hub's tabs), some are reached as a feature route (Tournaments; its
-release flag was removed 2026-12-10), and some are old addresses whose layout sends each role
+release flag was removed 2026-12-10), and some are old addresses whose layout
+sends each role
 to its Clubhouse screen (`/courses`, `/team`, `/intelligence`;
 `src/clubhouse/routes/alias.ts`). Practice (`/practice` and its pages) is drawn
 by Clubhouse but is not in `CH_REBUILT_ROUTES`; its pages decide for themselves
