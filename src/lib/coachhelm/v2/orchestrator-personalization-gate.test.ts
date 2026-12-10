@@ -5,11 +5,9 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { isFlagEnabled, getPersonalizedThresholdMock } = vi.hoisted(() => ({
-  isFlagEnabled: vi.fn(),
+const { getPersonalizedThresholdMock } = vi.hoisted(() => ({
   getPersonalizedThresholdMock: vi.fn(),
 }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled }));
 
 const { getLearnedPreferencesMock, buildGlobalPatternLibraryMock } = vi.hoisted(() => ({
   getLearnedPreferencesMock: vi.fn(),
@@ -59,8 +57,6 @@ import { coachHelmIntelligence } from './orchestrator';
 
 describe('generateAlerts personalizes its thresholds', () => {
   beforeEach(() => {
-    isFlagEnabled.mockReset();
-    isFlagEnabled.mockReturnValue(false);
     getPersonalizedThresholdMock.mockReset().mockImplementation(async (_metric: string, defaultThreshold: number) => defaultThreshold);
     getLearnedPreferencesMock.mockReset().mockResolvedValue({
       alertFrequency: 'normal',
@@ -70,11 +66,10 @@ describe('generateAlerts personalizes its thresholds', () => {
     buildGlobalPatternLibraryMock.mockReset().mockResolvedValue([]);
   });
 
-  it('asks the learner for both thresholds from the defaults, with no flag read', async () => {
+  it('asks the learner for both thresholds from the defaults', async () => {
     await coachHelmIntelligence.generateAlerts('coach-1', 'team-1');
 
     expect(getPersonalizedThresholdMock).toHaveBeenCalledWith('scoring_decline', expect.any(Number));
     expect(getPersonalizedThresholdMock).toHaveBeenCalledWith('pressure_gap', expect.any(Number));
-    expect(isFlagEnabled).not.toHaveBeenCalledWith('coachhelm_v2_alert_personalization');
   });
 });

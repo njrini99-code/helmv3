@@ -96,7 +96,7 @@ describe('loadCoachWeightsForPlayer with no corrections', () => {
   it('with no calibrated outcome weight, ranking is byte-identical to the neutral ranking', async () => {
     const weights = await loadCoachWeightsForPlayer(noTeamClient(), PLAYER_ID);
     expect(weights).toEqual({});
-    expect(h.loadCorrectionWeightsForPlayer).not.toHaveBeenCalled();
+    expect(h.loadCorrectionWeightsForPlayer).toHaveBeenCalledWith(expect.anything(), PLAYER_ID);
     expect(insights.map((i) => scoreInsight(i, weights))).toEqual(insights.map((i) => scoreInsight(i, {})));
     expect(rankInsights(insights, weights)).toEqual(rankInsights(insights, {}));
   });

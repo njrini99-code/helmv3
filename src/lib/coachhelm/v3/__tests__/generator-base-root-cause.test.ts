@@ -9,7 +9,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const upsertInsightV3Mock = vi.fn();
 const loadRootCauseContextMock = vi.fn();
-const isFlagEnabledMock = vi.fn();
 const logServerErrorMock = vi.fn();
 const logServerEventMock = vi.fn();
 
@@ -27,7 +26,6 @@ vi.mock('@/lib/server-error-logger', () => ({
   logServerError: (...a: unknown[]) => logServerErrorMock(...a),
   logServerEvent: (...a: unknown[]) => logServerEventMock(...a),
 }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (...a: unknown[]) => isFlagEnabledMock(...a) }));
 vi.mock('@/lib/coachhelm/v3/engine/root-cause-context', () => ({
   loadRootCauseContext: (...a: unknown[]) => loadRootCauseContextMock(...a),
 }));
@@ -103,7 +101,6 @@ function written(): InsightInput {
 beforeEach(() => {
   vi.clearAllMocks();
   upsertInsightV3Mock.mockResolvedValue('row-1');
-  isFlagEnabledMock.mockReturnValue(true);
   loadRootCauseContextMock.mockResolvedValue({
     facts: establishedRosterComplete.facts,
     holes: establishedRosterComplete.holes,
@@ -164,14 +161,7 @@ describe('BaseGenerator.run() — root cause', () => {
     expect(d.confidence_reason).toContain('13 observations');
     expect(ev.cause).toMatchObject({ state: 'observed_sequence', occurrences: 10, denominator: 13 });
     expect('data_gap' in ev).toBe(false);
-    expect(isFlagEnabledMock).not.toHaveBeenCalledWith('coachhelm_a4_sequence_attribution_surface');
     expect(loadRootCauseContextMock).toHaveBeenCalledWith('player-1', expect.objectContaining({ window_days: 90 }));
-  });
-
-  it('the Round Review surface flag off does not turn the root cause off (independent flags)', async () => {
-    isFlagEnabledMock.mockImplementation((id: string) => id !== 'coachhelm_a4_sequence_attribution_surface');
-    await new ApproachLikeGenerator().run();
-    expect(written().evidence.diagnosis!.causality_level).toBe('observed_sequence');
   });
 
   it('a row with no stamped window is not traced, and says so', async () => {

@@ -85,7 +85,6 @@ const pipeLink =
 const PIPE_TONE: Record<PipeStatus['tone'], string> = {
   live: 'text-fw-success-ink',
   silent: 'font-semibold text-fw-danger-ink',
-  off: 'text-text-secondary',
   'no-signal': 'text-text-secondary',
   unknown: 'text-fw-warning-ink',
 };

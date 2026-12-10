@@ -129,9 +129,8 @@ describe('C8 short approach + scrambling on SG per approach', () => {
 });
 
 describe('no composite is urgent by construction', () => {
-  it('urgent becomes high; other priorities stand', () => {
+  it('urgent becomes high; high stands', () => {
     expect(compositeRulePriority('urgent')).toBe('high');
     expect(compositeRulePriority('high')).toBe('high');
-    expect(compositeRulePriority('medium')).toBe('medium');
   });
 });

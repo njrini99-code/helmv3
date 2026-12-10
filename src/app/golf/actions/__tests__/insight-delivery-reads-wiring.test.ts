@@ -323,11 +323,13 @@ describe('HELM_COACHHELM_TEAMS canary: delivery is not narrowed by it', () => {
     delete process.env.HELM_COACHHELM_TEAMS;
   });
 
-  it('the coach team sweep folds and caps a listed and an unlisted team’s player alike, and reads no team', async () => {
+  it('the coach team sweep folds and caps a listed and an unlisted team’s player alike', async () => {
     const client = makeClient([...ROWS, ...other], { members });
     const res = await getInsightsForCoachWithMeta('coach-1', { limit: 100 }, client);
     expect(res.ok && res.data.filter((i) => i.player_id === 'p1').length).toBe(4);
     expect(res.ok && res.data.filter((i) => i.player_id === 'p2').length).toBe(4);
-    expect(tablesRead(client)).not.toContain('golf_team_members');
+    // golf_team_members is read once, by the corrections weights (each player's primary coach; corrections are always on
+    // since the flags went, 2026-12-10), never by the canary: the unlisted team's player keeps all 4 reads above.
+    expect((client.from as ReturnType<typeof vi.fn>).mock.calls.filter(([t]) => t === 'golf_team_members').length).toBeLessThanOrEqual(1);
   });
 });
