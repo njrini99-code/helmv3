@@ -26,3 +26,7 @@ Held items:     none
 - In WebKit at 1440, the head is 177px and the toolbar is one 52px row.
 - In the look at 1440, light and dark, no run is under its floor and none is under 7:1 on the paint.
 - The phone is not changed.
+
+### Changed (phone)
+
+- The recruiting period line ("Division I · Quiet period" and the three lines of what it allows) sits on a card under the title. It was on the paint (audit finding 23).
