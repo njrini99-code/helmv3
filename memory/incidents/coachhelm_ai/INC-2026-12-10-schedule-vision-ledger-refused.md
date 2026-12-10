@@ -11,7 +11,7 @@
 ## Symptom
 
 A Classes schedule import ran two Opus image calls. Both `golf_coachhelm_llm_calls`
-inserts failed with 23514 (`golf_coachhelm_llm_calls_task_check`). The import
+inserts failed with 23514 (the table's `task` CHECK constraint). The import
 itself succeeded. Nothing reached the Bridge: the ledger shows $0 for the most
 expensive call in the app, and `checkBudget` cannot see it.
 
@@ -31,7 +31,7 @@ a Sentry Postgres span.
    The import still never fails on accounting. Until (2) lands, each import now
    writes one Bridge warning, which is the intended signal.
 2. R3, owner decision (not in this PR): a forward migration that drops and
-   re-adds `golf_coachhelm_llm_calls_task_check` with `'schedule_vision'`
+   re-adds the `task` CHECK constraint on `golf_coachhelm_llm_calls` with `'schedule_vision'`
    added, mirrored in `supabase/schemas/golf/10_tables.sql`, then
    `npm run db:types`.
 
