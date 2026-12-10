@@ -51,13 +51,6 @@ describe('CoachHelm’s read on the coach’s file', () => {
     expect(screen.getByText(payload.priority!.evidence[0]!.carry[0]!.text)).toBeInTheDocument();
   });
 
-  it('draws the Stage 3 paragraph only when the writer has added one', () => {
-    expect(read.written).toBeNull();
-    const written = toChAnalystRead({ ...payload, written: { what: 'What is going on.', rules_in_out: 'Rules out the putter.', this_week: 'Ten wedges a day.', watch: 'Log the miss side.', model: 'm', checked_at: '2026-11-17' } });
-    render(<AnalystReadCard load={{ status: 'ready', read: written }} first="Eli" />);
-    expect(screen.getByText('Ten wedges a day.')).toBeInTheDocument();
-  });
-
   it('a player’s card carries no team sentence', () => {
     expect(toChAnalystRead(forPlayer(payload)).team).toBeNull();
   });

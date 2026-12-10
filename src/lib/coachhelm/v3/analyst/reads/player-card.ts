@@ -33,17 +33,15 @@ const ownFigures = (figures: Record<string, string>) => Object.fromEntries(Objec
 /**
  * The player's own read. Besides the coach-only blocks and teammates' figures, three things never reach a player: the
  * coach's "not useful" or "wrong" and its reason (`memory.suppressed`; a read the coach marked down is not shown, see
- * `isSuppressed`), the focus verdict (`focus`: its "expected without the focus" is shrunk toward the team's middle, a
- * teammate figure), and the coach's paragraph. "How we found this" is the player's version ("your four parts").
+ * `isSuppressed`) and the focus verdict (`focus`: its "expected without the focus" is shrunk toward the team's middle, a
+ * teammate figure). "How we found this" is the player's version ("your four parts").
  */
 export function forPlayer(payload: ReadPayload): ReadPayload {
   const stripped = stripCoachOnly(payload);
-  const { written: _coachText, written_player: playerText, focus: _focus, memory, priority, ...rest } = stripped;
+  const { focus: _focus, memory, priority, ...rest } = stripped;
   return {
     ...rest,
     priority: priority ? playerPriority(priority) : null,
-    // The player reads their own paragraph, never the coach's.
-    ...(playerText ? { written: playerText } : {}),
     ...(memory ? { memory: { ...memory, suppressed: null, history: [] } } : {}),
     figures: ownFigures(stripped.figures),
     ...(stripped.parts ? { parts: stripped.parts.map((p) => ({ ...p, figures: ownFigures(p.figures) })) } : {}),

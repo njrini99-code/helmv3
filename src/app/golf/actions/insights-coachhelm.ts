@@ -38,7 +38,7 @@ import {
 import { classifyThrown } from '@/lib/coachhelm/v3/engine/analysis-outcome';
 import { describeError } from '@/lib/utils/describe-error';
 import { isAuthSessionMissingError } from '@supabase/supabase-js';
-import { readsReplaceCards, v2WriterStopped } from '@/lib/coachhelm/v3/analyst/reads/engine-gates';
+import { v2WriterStopped } from '@/lib/coachhelm/v3/analyst/reads/engine-gates';
 import { buildFocusAreasFromAnalysis, convertV2ToInsightRecord, getCoachPhilosophy, shouldIncludeInsight, verifyPlayerAccessForInsights, weightInsightsByPhilosophy } from './insights-shared';
 import type { InsightRecord, PlayerCoachHelmDashboardData } from './insights-shared';
 
@@ -576,13 +576,10 @@ async function triggerPlayerInsightsAfterRoundImpl(
     // would have archived anyway. `isInsightTypeEnabled` closes over
     // `philosophy` so the orchestrator and upsertInsight stay decoupled
     // from server-action code.
-    // CoachHelm reads (flag `coachhelm_reads_v1`, listed teams only): the analyst's read replaces today's
-    // Tier-1 cards, so for such a team every insight type is held back here. Rows already written stay.
-    const replacedByReads = readsReplaceCards(teamId);
     const philosophyGate: PhilosophyGate = {
       confidenceThreshold,
       isInsightTypeEnabled: (insightType) =>
-        !replacedByReads && shouldIncludeInsight(insightType as InsightType, philosophy),
+        shouldIncludeInsight(insightType as InsightType, philosophy),
     };
 
     // Run analysis for this single player. The orchestrator uses the

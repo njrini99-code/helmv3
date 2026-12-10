@@ -49,8 +49,6 @@ export interface ChAnalystRead {
   parts: Array<{ label: string; text: string; where: string | null; team: string | null }>;
   /** Stage 2: at most three counted reads that stand out in the team. */
   signals: Array<{ text: string; team: string | null }>;
-  /** Stage 3: the analyst's paragraph, when the writer has checked one. */
-  written: { what: string; rulesInOut: string; thisWeek: string; watch: string } | null;
 }
 
 /** The card's load: off (flag off or the table not applied), none (no read saved yet), ready, or failed. */
@@ -89,7 +87,6 @@ export function toChAnalystRead(p: ReadPayload, href: (roundId: string) => strin
     focus: p.focus ? { setOn: p.focus.set_on, since: p.focus.since_text, word: p.focus.word_text } : null,
     parts: (p.parts ?? []).map((x) => ({ label: x.label, text: x.text, where: x.where_text, team: x.team?.value.text ?? null })),
     signals: (p.signals ?? []).map((x) => ({ text: x.text, team: x.team_text?.value ?? null })),
-    written: p.written ? { what: p.written.what, rulesInOut: p.written.rules_in_out, thisWeek: p.written.this_week, watch: p.written.watch } : null,
   };
 }
 

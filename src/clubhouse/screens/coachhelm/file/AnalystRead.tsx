@@ -86,7 +86,6 @@ export function PlayerReadCard({ load }: { load: ChAnalystReadLoad | null | unde
         {r.stale && <p className="ch-hf-an__stale">{r.stale}</p>}
         {r.missing && <p className="ch-hf-an__p">{r.missing}</p>}
         {r.where && <p className="ch-hf-an__p">{r.where}</p>}
-        {r.written && <WrittenBlock w={r.written} />}
         {r.how.length > 0 && (
           <div className="ch-hf-an__how">
             <h5>How we found this</h5>
@@ -201,7 +200,6 @@ function ReadCard({ read: r, first, writes }: { read: ChAnalystRead; first: stri
             <p className="ch-hf-an__stale">{focus.word}.</p>
           </div>
         )}
-        {r.written && <WrittenBlock w={r.written} />}
         {r.how.length > 0 && (
           <div className="ch-hf-an__how">
             <h5>How we found this</h5>
@@ -309,19 +307,6 @@ function ReadCard({ read: r, first, writes }: { read: ChAnalystRead; first: stri
         </Modal>
       )}
     </section>
-  );
-}
-
-function WrittenBlock({ w }: { w: NonNullable<ChAnalystRead['written']> }) {
-  return (
-    <div className="ch-hf-an__how" data-ch-an-written="">
-      <p className="ch-hf-an__p">{w.what}</p>
-      <p className="ch-hf-an__p">{w.rulesInOut}</p>
-      <h5>This week</h5>
-      <p>{w.thisWeek}</p>
-      <h5>Watch</h5>
-      <p>{w.watch}</p>
-    </div>
   );
 }
 
