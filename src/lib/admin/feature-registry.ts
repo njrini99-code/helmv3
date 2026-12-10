@@ -666,7 +666,6 @@ export const FEATURE_REGISTRY: readonly FeatureDef[] = [
       'src/app/golf/actions/player-fingerprint.ts': 'ALL',
       'src/app/golf/actions/insights-feed.ts': [
         'getTopInsightsByStrokeImpact',
-        'generateTeamInsights',
         'getActiveInsights',
       ],
       'src/app/golf/actions/insights-player-analysis.ts': [

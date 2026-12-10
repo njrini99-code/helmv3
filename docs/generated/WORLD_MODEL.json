@@ -16341,11 +16341,6 @@
         },
         {
           "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-feed.ts",
-          "anchor": "src/lib/auth/action-rate-limit"
-        },
-        {
-          "kind": "import_graph",
           "path": "src/app/golf/actions/insights-player-analysis.ts",
           "anchor": "src/lib/supabase/server"
         },
@@ -16611,26 +16606,6 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
           "anchor": "src/lib/coachhelm/v2/trigger-insights-bridge"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-feed.ts",
-          "anchor": "src/lib/coachhelm/v2"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-feed.ts",
-          "anchor": "src/lib/coachhelm/v2/types"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-feed.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-feed.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/to-insight-input"
         },
         {
           "kind": "import_graph",
@@ -16906,11 +16881,6 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/golf/resolve-team-server"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-feed.ts",
           "anchor": "src/lib/golf/resolve-team-server"
         },
         {

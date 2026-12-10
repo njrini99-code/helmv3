@@ -82,7 +82,7 @@ that effect.
 - `insight-delivery.ts`: getTopInsightForPlayer, getInsightsForPlayer, getInsightsForCoach, getInsightsForCoachWithMeta, getTopInsightsForPlayers, getRoundTakeawayInsight, getThemesForPlayer, getThemesForCoach
 - `insight-management.ts`: searchInsights, exportInsights, getInsightFilterOptions, getInsightsStats
 - `insights-coachhelm.ts`: getCoachHelmStatus, getPlayerCoachHelmDashboard, refreshPlayerAnalysisAsCoach, refreshTeamAnalysisAsCoach, getTeamCoachHelmAccess, getOrCreateTeamCoachHelmSettings, updateTeamCoachHelmSettings
-- `insights-feed.ts`: getTopInsightsByStrokeImpact, generateTeamInsights, getActiveInsights, acknowledgeInsight, dismissInsight, reactivateInsight, resolveInsight, rateInsight
+- `insights-feed.ts`: getTopInsightsByStrokeImpact, getActiveInsights, acknowledgeInsight, dismissInsight, reactivateInsight, resolveInsight, rateInsight
 - `insights-player-analysis.ts`: getPlayerFocusAreas, analyzePlayer, generatePlayerInsight, generatePracticeRecommendations, getPlayerTrajectory, getPlayerPatterns, generateRoundReview, recordInteraction
 - `insights-shared.ts`: getCoachPhilosophy, verifyPlayerAccessForInsights
 - `intelligence-dashboard.ts`: getTeamInsightsSummary, generateTeamCorrelations, dismissInsight, acknowledgeInsight
