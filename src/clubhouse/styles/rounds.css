@@ -1875,11 +1875,16 @@ a.ch-rd-sc:focus-visible {
     flex-wrap: wrap;
     gap: var(--ch-space-5) var(--ch-space-8);
   }
+  /* On a card (owner, 9 Dec 2026, readable first: text lives on a surface; only the title and its context line stay on
+     the paint). */
   .ch-rd.ch-trd[data-canopy] .ch-rd-h .ch-fgr {
     flex: none;
     grid-template-columns: repeat(var(--ch-fgr-n, 4), max-content);
-    padding: 0;
+    padding: var(--ch-space-4) var(--ch-space-5);
     border: 0;
+    border-radius: var(--ch-radius-lg);
+    background: var(--ch-card-bg);
+    box-shadow: var(--ch-elevation-card);
   }
   .ch-rd.ch-trd[data-canopy] .ch-rd-h .ch-fgr__c {
     padding: 0 var(--ch-space-6);
@@ -6577,6 +6582,14 @@ button.ch-hip__row:focus-visible,
   .ch-rcard-share__pic img,
   .ch-rcard-share__hold,
   .ch-rd.ch-trd.is-phone .ch-fgr {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+/* Readable first (9 Dec 2026): the new paper surfaces keep an edge where forced colours drop their shadow. */
+@media (forced-colors: active) {
+  .ch-rd.ch-trd[data-canopy] .ch-rd-h .ch-fgr {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
