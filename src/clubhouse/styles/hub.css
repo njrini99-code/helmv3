@@ -1921,7 +1921,7 @@
    strip's row, a coach's action), so the tabs land where they stood. The strip's row is held at a figure over its words
    (W20): the 22 figure's line, the 2px between, a 13 line, and the row's 8px of focus room. */
 .ch-hb-strip--skel {
-  min-height: calc(28 * var(--ch-type-k) + 2px + 13 * var(--ch-type-k) * var(--ch-lead-caption) + 8px);
+  min-height: calc(28 * var(--ch-type-k) + 2px + 13 * var(--ch-type-k) * var(--ch-lead-caption) + 24px);
 }
 
 /* The Ledger on desktop Team Hub (owner, 2026-10-07: "flush, not so card heavy"). RSVPs, updates, tasks and folders
@@ -2512,9 +2512,14 @@ html[data-fw-theme='dark'] .ch-hb-chip {
   /* One line on a desktop, whatever it says: a row that outgrows the page scrolls (ui.css .ch-hscroll fades the clipped
      edge), with room inside for a focus ring taken back by the margins, as the tabs do. A phone wraps it (below). */
   box-sizing: border-box;
-  max-width: calc(100% + 8px);
-  margin: -4px -4px -4px;
-  padding: 4px;
+  max-width: 100%;
+  /* On a card (owner, 9 Dec 2026, readable first): figures and their words never sit on the canvas. The card's padding
+     is the focus ring's room. */
+  margin: 0;
+  padding: var(--ch-space-3) var(--ch-space-5);
+  border-radius: var(--ch-radius-lg);
+  background: var(--ch-card-bg);
+  box-shadow: var(--ch-elevation-card);
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: none;
@@ -2928,6 +2933,7 @@ html[data-fw-theme='dark'] .ch-hb-prog i::after {
     order: 1;
     flex-wrap: wrap;
     gap: 12px 16px;
+    padding: var(--ch-space-3) var(--ch-space-4);
     overflow: visible;
   }
   .ch-hb-h > .ch-hb-strip li {
@@ -4189,6 +4195,14 @@ html[data-fw-theme='dark'] .ch-hw--dark {
 @media (forced-colors: active) {
   .ch-hb-dp,
   .ch-hb-opts {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+/* Readable first (9 Dec 2026): the new paper surfaces keep an edge where forced colours drop their shadow. */
+@media (forced-colors: active) {
+  .ch-hb-strip {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
