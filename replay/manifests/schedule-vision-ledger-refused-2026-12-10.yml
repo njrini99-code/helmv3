@@ -7,7 +7,7 @@ title: >-
   refusing every schedule_vision row left Opus image spend unmetered and
   invisible; the refusal is now logged as a Bridge warning.
 bad_version: 4461b93abcdf04386fd02f958ba18abb3be3cf56
-fixed_version: PENDING
+fixed_version: e6c93b5149ca706126472f8528662ce687a2d5c3
 fixture:
   - source: schedule-vision-transport.test.ts
     target: src/lib/golf/__tests__/schedule-vision-transport.test.ts
