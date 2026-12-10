@@ -50,7 +50,6 @@ import { CALENDAR, eventHref, whenLabel } from './event-links';
 import { plural } from '../../lib/plural';
 import { ClassHomeLine } from './ClassHomeLine';
 import { NextBeyond } from './NextBeyond';
-import { NewEventLink } from './NewEventLink';
 import { moreThisWeek, noCardNote } from './latest-round-model';
 import { Abbr } from '../../ui/Abbr';
 const newEventHref = (type?: ChHomeEvent['type']) => `${CALENDAR}?new=1${type ? `&type=${type}` : ''}`;
@@ -203,9 +202,11 @@ export function UpNextRow({ e, now }: { e: ChHomeEvent; now: Date | null }) {
   );
 }
 
-const QUICK: Array<ChHomeEvent['type']> = ['practice', 'qualifier', 'tournament', 'meeting'];
-
-/** Nothing ahead: what the card will hold, and the quickest way to add the first event. */
+/**
+ * Nothing ahead: what the card will hold. Finding 24 (audit 10 Dec 2026): it carried four typed adds (Practice, Qualifier,
+ * Tournament, Meeting) above the page's New event, five ways to make one thing on an empty week; New event is the one, and
+ * the editor it opens asks the type.
+ */
 function NoEvents() {
   return (
     <div className="ch-hm-next is-static" data-ch-code="CH-2309">
@@ -224,15 +225,7 @@ function NoEvents() {
           <p>Practices, qualifiers and travel show up here with a countdown.</p>
         </span>
       </div>
-      <div className="ch-hm-none__q">
-        {QUICK.map((t) => (
-          <NewEventLink data-ctl="CTL-P002-031" key={t} href={newEventHref(t)} type={t} className="ch-hm-none__chip">
-            <Icon icon={TYPE_ICON[t]} size={13} />
-            {TYPE_LABEL[t]}
-          </NewEventLink>
-        ))}
-      </div>
-      {/* L-005: no "Add event" here; the page's New event is the one primary, and the chips start a typed one. */}
+      {/* L-005: no "Add event" here; the page's New event, just under this card, is the one primary. */}
     </div>
   );
 }

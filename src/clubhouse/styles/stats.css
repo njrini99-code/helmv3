@@ -3700,7 +3700,7 @@
 
 /* The Ledger (owner, 2026-10-07: "flush, not so card heavy"; sub-screens take the page head). On desktop the profile's
    striped banner card becomes the framed page head: the avatar beside a heavy sans name, the actions under it, and
-   the four figures on the canvas under an engraved rule. Stats sections lose their card and sit on the canvas. */
+   the four figures under an engraved rule. Stats sections keep their cards (owner, 9 Dec 2026: text lives on a surface). */
 @media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) {
   .ch-st[data-canopy] .ch-st-back {
     margin: -8px 0 -16px;
@@ -3760,54 +3760,8 @@
   .ch-st[data-canopy] .ch-pf-tabs {
     border-bottom-color: var(--ch-ledger-rule);
   }
-  .ch-st[data-canopy] .ch-st-card {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-  .ch-st[data-canopy] .ch-st-card__head {
-    margin-bottom: 8px;
-    padding: 0 0 12px;
-    box-shadow: inset 0 calc(-1 * var(--ch-hairline-w)) 0 var(--ch-ledger-rule);
-  }
-  .ch-st[data-canopy] .ch-st-grid2 {
-    gap: 40px;
-  }
-  .ch-st[data-canopy] .ch-st-panel {
-    gap: 40px;
-  }
-  .ch-st[data-canopy] .ch-yb {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-  .ch-st[data-canopy] .ch-yb__head {
-    padding: 0 0 12px;
-    border-bottom-color: var(--ch-ledger-rule);
-  }
-  .ch-st[data-canopy] .ch-yb__head h2 {
-    color: var(--ch-text-primary);
-  }
-  .ch-st[data-canopy] :is(.ch-sgt,
-.ch-lg) {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-  .ch-st[data-canopy] .ch-sgt__head {
-    margin-bottom: 8px;
-    padding: 0 0 12px;
-    box-shadow: inset 0 calc(-1 * var(--ch-hairline-w)) 0 var(--ch-ledger-rule);
-  }
-  .ch-st[data-canopy] .ch-sgt .ch-note {
-    margin-inline: 0;
-  }
-  .ch-st[data-canopy] .ch-lg__tbl {
-    padding: 0;
-  }
+  /* Readable first (owner, 9 Dec 2026; DESIGN_LANGUAGE law 1, G1b): the sections keep their cards on a desk. The
+     Ledger's flush sections (2026-10-07) put every section title, note and table on the canvas; they are paper again. */
 }
 
 /* Stats on the phone: the "Mobile clubhouse pass" (owner, 2026-10-08), the Coach Home board's round 3 carried to

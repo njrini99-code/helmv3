@@ -1,5 +1,15 @@
 [
   {
+    "file": "CLUBHOUSE_AUDIT_2026-12-10.md",
+    "title": "Readable first: overnight audit and polish (10 Dec 2026)",
+    "kind": "audit",
+    "date": "2026-12-10",
+    "scope": "Both roles, phone (WebKit 402) and desktop (Chromium 1440), staging: before/after reviewer scorecards, time-of-day contrast of text on the page paint (five hours, light and dark, Increase Contrast), law-1 architecture per screen, findings P0-P3 and the system-first polish plan for the owner's 9 Dec 2026 direction. Evidence in ~/helm-audit-runs/2026-12-10-golfhelm-ultra-polish/.",
+    "status": "in_progress",
+    "note": "Tier W/C/S only: no real iPhone, no Sentry; owner sign-off needed on the eyebrow ink change.",
+    "allPages": true
+  },
+  {
     "file": "CLUBHOUSE_AUDIT_2026-11-13.md",
     "title": "Page-by-page audit on main 9e7c86b (staging preview)",
     "kind": "audit",

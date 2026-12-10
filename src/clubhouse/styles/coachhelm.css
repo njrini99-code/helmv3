@@ -713,6 +713,11 @@
 .ch-hsw.is-phone .ch-seg {
   display: flex;
 }
+/* The player's views (S6, 10 Dec 2026) take the row beside Development's arrow key, as the coach's control spans it. */
+.ch-hsw.is-phone > [data-ch-strip] > .ch-seg {
+  flex: 1;
+  min-width: 0;
+}
 .ch-hsw.is-phone .ch-seg__b {
   flex: 1;
 }

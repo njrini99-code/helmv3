@@ -129,7 +129,7 @@ const RAW_SHADOW: Record<string, number> = {
   'styles/coachhelm-thread.css': 1,
   'styles/coachhelm.css': 1,
   'styles/controls.css': 6,
-  'styles/home.css': 11,
+  'styles/home.css': 8,
   'styles/hub.css': 3,
   'styles/messages.css': 7,
   'styles/onboard.css': 17,

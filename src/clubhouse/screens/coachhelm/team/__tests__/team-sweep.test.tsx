@@ -94,7 +94,7 @@ describe('the Team lane, what the fixtures hid', () => {
   it('the desk story leads with the coin (FID-TEAM-12)', () => {
     const story = { kind: 'theme', id: 't', playerId: 'cole', who: 'Cole Bennett', line: 'Putting is slipping', body: null } as unknown as ChTeamStory;
     const { container } = render(<StoryDeskPanel story={story} week="This week" player={cole} onClose={() => {}} onAction={() => {}} />);
-    expect(container.querySelector('.insh')!.firstElementChild!.textContent).toBe(cole.name.split(' ').map((w) => w[0]).join(''));
+    expect(container.querySelector('.insh')!.firstElementChild!.getAttribute('data-mark')).toBe(cole.name.split(' ').map((w) => w[0]).join(''));
   });
 
   it('the switch comes in the 44 tall size (Practice style, MOTION-AND-VISUAL 4.2) without forking the control (FID-TEAM-9)', () => {

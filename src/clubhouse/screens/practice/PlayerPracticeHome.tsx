@@ -146,7 +146,8 @@ export function PlayerPracticeHome({ data, makeups = null, ownWork = null }: { d
         />
       ) : (
         <section className="ch-prc-sec" aria-labelledby="ch-prc-wk">
-          <h2 id="ch-prc-wk">This week</h2>
+          {/* Read, not drawn (law 1): the tiles carry the week, as on the coach's page. */}
+          <h2 id="ch-prc-wk" className="ch-sr-only">This week</h2>
           <SectionBoundary surface="practice.week" label="This week" code="CH-13204">
             <WeekStrip week={data.week} player />
           </SectionBoundary>

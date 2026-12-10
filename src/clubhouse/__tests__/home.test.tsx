@@ -399,7 +399,7 @@ describe('Home · phone (v2, Coach - Home - Mobile.html)', () => {
     await expectCode('CH-2303', /Posted as a total/);
   });
 
-  it('CH-2309 20103 nothing ahead: Up next says so, with quick types that open the editor on that type', () => {
+  it('CH-2309 20103 nothing ahead: Up next says so, and the page’s New event is the one way to add (finding 24)', () => {
     const base = PREVIEW_HOME;
     wrap(
       <CoachHome
@@ -408,7 +408,10 @@ describe('Home · phone (v2, Coach - Home - Mobile.html)', () => {
       />,
     );
     expect(code('CH-2309')!.textContent).toMatch(/No events scheduled/);
-    expect(screen.getByRole('link', { name: 'Qualifier' }).getAttribute('href')).toBe('/golf/dashboard/calendar?new=1&type=qualifier');
+    // Finding 24 (audit 10 Dec 2026): no typed adds on the card; one New event, the page's, which opens the editor.
+    expect(screen.queryByRole('link', { name: 'Qualifier' })).toBeNull();
+    expect(within(code('CH-2309') as HTMLElement).queryAllByRole('link')).toHaveLength(0);
+    expect(screen.getAllByRole('link', { name: /^New event/ })).toHaveLength(1);
     // L-005 (one primary per screen): the card has no Add event of its own; the page's New event is the one.
     expect(screen.queryByRole('link', { name: 'Add event' })).toBeNull();
     // With nothing ahead, the week strip steps aside.
@@ -474,11 +477,12 @@ describe('Home · first run (v2 page empty state, D-71)', () => {
       leaderboard: { rows: [], scorecards: 0, rosterSize: 0, error: false },
       phone: { next: null, today: [], form: null, weekNote: null },
     };
-    // The loaded page's head is Player Home's framed head on the canopy (lay-01, 15 Nov 2026), so the first run's is too.
+    // The loaded page's head is the framed head on the canopy (lay-01, 15 Nov 2026), on one paper card for the coach (owner,
+    // 9 Dec 2026, readable first), so the first run's is too.
     const loaded = wrap(<CoachHome data={PREVIEW_HOME} now={PREVIEW_HOME_NOW} />);
     const loadedMain = loaded.container.querySelector('main')!;
     const loadedHead = loadedMain.querySelector(':scope > header')!;
-    expect(loadedHead.className).toBe('ch-h-head');
+    expect(loadedHead.className).toBe('ch-h-head ch-h-head--card');
     expect(loadedMain.hasAttribute('data-canopy')).toBe(true);
     loaded.unmount();
     wrap(<CoachHome data={empty} />);
@@ -1076,10 +1080,15 @@ describe('Home · the phone, the page’s own contracts', () => {
     expect(when()).toBe('Happening now');
   });
 
-  it('21703 on the phone a quick event type is silent (a link, A14), and a round opens with a tick', async () => {
+  it('21703 on the phone only the primary taps on an empty week (links are silent, A14), and a round opens with a tick', async () => {
     const user = userEvent.setup();
     const none = wrap(<CoachHome data={PREVIEW_HOME_NO_EVENTS} now={PREVIEW_HOME_NOW} />);
-    await user.click(screen.getByRole('link', { name: 'Qualifier' }));
+    // Finding 24 (10 Dec 2026): the typed adds (silent links) are gone; the page's New event, its primary, is the empty
+    // week's one way in, and a primary taps once (HomeActions).
+    await user.click(screen.getByRole('link', { name: /^New event/ }));
+    expect(hapticSpy.mock.calls).toEqual([['press']]);
+    hapticSpy.mockClear();
+    await user.click(screen.getByRole('link', { name: 'Message team' }));
     expect(hapticSpy.mock.calls).toEqual([]);
     none.unmount();
     hapticSpy.mockClear();

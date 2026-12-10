@@ -54,7 +54,8 @@
   {"id":"CTL-P005-050","page":"P005","file":"src/clubhouse/screens/stats/StatsPlayerPhoneShs.tsx","element":"GoalSetButton","label":"Set a goal","description":"Opens the goal sheet to set a new season goal (player, phone)","role":"both","viewport":"phone","actions":[],"verdict":null,"via":"button"},
   {"id":"CTL-P005-051","page":"P005","file":"src/clubhouse/screens/stats/StatsPlayerPhoneShs.tsx","element":"Button","label":"Add focus area","description":"\"Add focus area\" button: runs onAddFocus","role":"both","viewport":"phone","actions":[],"verdict":null,"via":"button, onClick"},
   {"id":"CTL-P005-052","page":"P005","file":"src/clubhouse/screens/stats/detail.tsx","element":"summary","label":"How this is measured","description":"\"How this is measured\" button","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button"},
-  {"id":"CTL-P005-053","page":"P005","file":"src/clubhouse/screens/stats/detail.tsx","element":"summary","label":"More detail","description":"\"More detail\" button","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button"}
+  {"id":"CTL-P005-053","page":"P005","file":"src/clubhouse/screens/stats/detail.tsx","element":"summary","label":"More detail","description":"\"More detail\" button","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button"},
+  {"id":"CTL-P005-054","page":"P005","file":"src/clubhouse/screens/stats/StatsPlayerPhoneShs.tsx","element":"Button","label":"New round","description":"\"Start a round\" link: opens a page chosen at run time (post)","role":"both","viewport":"phone","actions":[],"verdict":null,"via":"button, href"}
  ],
  "tombstones": []
 }

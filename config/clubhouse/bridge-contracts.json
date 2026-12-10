@@ -12545,7 +12545,7 @@
     "item": 1,
     "name": "PRESSING_A_CARD_THE_HERO_OR_A",
     "chCode": "CH-09601",
-    "meaning": "Pressing a card, the hero or a status pill",
+    "meaning": "Pressing a card, the hero or a status filter",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/qualifiers.md"
   },

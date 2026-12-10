@@ -231,7 +231,9 @@ describe('Player roster · desktop', () => {
     ];
     const { unmount } = wrap({ ...TEAM, coaches });
     const table = screen.getByRole('table', { name: 'Coaches' });
-    expect(within(table).getAllByRole('row').slice(1).map((r) => r.textContent)).toEqual(['MRMaya ReyesHead coach', 'DWDan WhitfieldAssistant coach']);
+    expect(within(table).getAllByRole('row').slice(1).map((r) => r.textContent)).toEqual(['Maya ReyesHead coach', 'Dan WhitfieldAssistant coach']);
+    // The coins' initials are drawn by CSS from data-mark (ui/Avatar, 10 Dec 2026).
+    expect(within(table).getAllByRole('row').slice(1).map((r) => r.querySelector('.ch-avatar')?.getAttribute('data-mark'))).toEqual(['MR', 'DW']);
     expect(table.querySelectorAll(CONTROLS)).toHaveLength(0);
     // Above the players.
     expect(table.compareDocumentPosition(faces()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

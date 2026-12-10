@@ -289,24 +289,27 @@ function FirstRun({ untracked, newEvent }: { untracked: ChTourSetupGroup[]; newE
   if (first) {
     return (
       // L-003: with candidates the list under it is the content, so this leads as a compact line, not a page-size card.
-      <EmptyState
-        compact
-        kind="first-run"
-        code="CH-16352"
-        icon={Trophy}
-        title={`${plural(untracked.length, 'tournament')} on your calendar to set up`}
-        body="Set one up and it shows here with its rounds, lineup and results."
-        action={
-          <>
-            <Button data-ctl="CTL-P016-114" variant="primary" href={setUpHref(first)}>
-              {`Set up ${first.title}`}
-            </Button>
-            <Button data-ctl="CTL-P016-115" variant="ghost" leftIcon={CalendarPlus} href="/golf/dashboard/calendar?new=1&type=tournament">
-              Add a tournament
-            </Button>
-          </>
-        }
-      />
+      // On its own card (owner, 9 Dec 2026, readable first): a section's line never sits loose on the page.
+      <div className="ch-trn-lead">
+        <EmptyState
+          compact
+          kind="first-run"
+          code="CH-16352"
+          icon={Trophy}
+          title={`${plural(untracked.length, 'tournament')} on your calendar to set up`}
+          body="Set one up and it shows here with its rounds, lineup and results."
+          action={
+            <>
+              <Button data-ctl="CTL-P016-114" variant="primary" href={setUpHref(first)}>
+                {`Set up ${first.title}`}
+              </Button>
+              <Button data-ctl="CTL-P016-115" variant="ghost" leftIcon={CalendarPlus} href="/golf/dashboard/calendar?new=1&type=tournament">
+                Add a tournament
+              </Button>
+            </>
+          }
+        />
+      </div>
     );
   }
   return (

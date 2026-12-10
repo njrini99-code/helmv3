@@ -125,8 +125,9 @@ describe('the phone canvas runs to the bottom edge (section-strip.md: no tab bar
   it('2026-10-14 audit: theme-proof date values and readable muted and eyebrow inks', () => {
     // globals.css paints the date/time value warm-900 for Fairway; Clubhouse inherits its field's ink (dark theme).
     expect(rules(controls, ".ch-input[type='datetime-local']::-webkit-date-and-time-value")[0]).toMatch(/color: inherit;/);
-    // Deepened by the 2026-10-29 audit (F-0035) for Lc 60 on every sun tint; contrast-tokens.test.ts measures it.
-    expect(tokens).toMatch(/--ch-ledger-eyebrow: #5f5230;/);
+    // Deepened by the 2026-10-29 audit (F-0035) for Lc 60 on every sun tint, and again on 2026-12-09 (owner: readable
+    // first, 7:1 on the paint); contrast-tokens.test.ts measures it.
+    expect(tokens).toMatch(/--ch-ledger-eyebrow: #4f4426;/);
     expect(tokens).toMatch(/--ch-on-green-ink-muted: #ded6be;/);
     // The hero bar's title stays on the on-green ink in both themes (ivory-100 turns dark in the dark theme).
     expect(rules(shell, '  .ch-root[data-phone-hero] .ch-topbar__ptitle')[0]).toMatch(/color: var\(--ch-on-green-ink\);/);

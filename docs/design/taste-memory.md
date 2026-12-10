@@ -3,6 +3,27 @@
 Owner preferences recorded during redesigns. Each entry has the owner's
 choice, the context, and my inference (marked).
 
+## 2026-12-09 · Readable first (Clubhouse, all screens)
+
+- **Choice:** readability before decoration. Text on the page gradient lacked
+  contrast; the fix is layout: content goes into cards and grouped lists
+  (law 1, "text lives on a surface"), on desktop too. On the paint only the
+  title and its one context line, passing at the paint's worst point at every
+  time of day, light and dark: 4.5:1 body, 3:1 large, 7:1 the aim for phone
+  body text and figures. Grey secondary text hard to read on a card is the
+  same bug.
+- **Also asked for:** "feels like butter" (every tap answers within 100 ms, the
+  motion doctrine with no jank, layout jumps or skeleton flashes, everything
+  interruptible) and "looks premium, Apple level" (one primary action per
+  screen, one to three hero figures, every state designed), still GolfHelm:
+  warm ivory, Augusta green, precise numbers.
+- **Context:** the owner's overnight brief "GolfHelm ultra polish (full)";
+  built on 10 Dec 2026 (`docs/clubhouse/CLUBHOUSE_AUDIT_2026-12-10.md`).
+- **Inferred principle (high):** when a look and legibility conflict, legibility
+  wins, and it is solved by structure (a surface) before colour.
+- **Inferred (medium):** the Oct 2026 "flush, not so card heavy" Ledger sections
+  are superseded wherever they leave text on the canvas.
+
 ## 2026-09-28 · Travel
 
 - **Choice:** picked "A + B combined": a next-departure hero plus a

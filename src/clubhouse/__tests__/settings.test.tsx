@@ -559,7 +559,7 @@ describe('Settings · 83xx empty', () => {
   it('CH-8304 no photo shows the monogram', () => {
     setup();
     expect(screen.getByRole('button', { name: 'Add photo' })).toBeTruthy();
-    expect(document.querySelector('.ch-set-photo .ch-avatar')?.textContent).toBe('MR');
+    expect(document.querySelector('.ch-set-photo .ch-avatar')?.getAttribute('data-mark')).toBe('MR');
   });
   it('a photo that does not load falls back to the monogram, and Replace still applies (wave 7 premium #12)', () => {
     const data = coachData();
@@ -568,7 +568,7 @@ describe('Settings · 83xx empty', () => {
     expect(img).toBeTruthy();
     fireEvent.error(img);
     expect(document.querySelector('.ch-set-photo img')).toBeNull();
-    expect(document.querySelector('.ch-set-photo .ch-avatar')?.textContent).toBe('MR');
+    expect(document.querySelector('.ch-set-photo .ch-avatar')?.getAttribute('data-mark')).toBe('MR');
     expect(screen.getByRole('button', { name: 'Replace photo' })).toBeTruthy();
   });
 });

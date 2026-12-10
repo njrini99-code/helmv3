@@ -292,12 +292,12 @@ export function RoundTracking(props: RoundTrackingProps) {
             )}
           </div>
           {onOpenScorecard ? (
-            <button data-ctl="CTL-P011-131" type="button" className="ch-rt-pill ch-rt-pill--card" data-ch-press="" onClick={onOpenScorecard} aria-label="Scorecard">
+            <button data-ctl="CTL-P011-131" type="button" className="ch-rt-pill ch-rt-pill--card" data-ch-press="" onClick={onOpenScorecard}>
+              {/* Named by the word it shows: "Scorecard" on a desk, "Card" on a phone (the other is display:none), so a voice
+                  user says what they see (axe label-content-name-mismatch, audit 10 Dec 2026). */}
               <Icon icon={Table2} size={16} />
               <span className="ch-rt-pill__l">Scorecard</span>
-              <span className="ch-rt-pill__s" aria-hidden="true">
-                Card
-              </span>
+              <span className="ch-rt-pill__s">Card</span>
             </button>
           ) : (
             <span />

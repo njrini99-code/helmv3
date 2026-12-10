@@ -401,7 +401,10 @@ describe('F-0040: the chosen switcher segment at night', () => {
   });
   it('the chosen qualifier filter’s count is not faded', () => {
     const q = css('qualifiers.css');
-    for (const m of q.matchAll(/\.ch-qf-pill\[aria-pressed='true'\] span \{([^}]*)\}/g)) expect(m[1]).not.toMatch(/opacity/);
+    // S6 (10 Dec 2026): the filter is ui/Segmented; its count is .ch-qf-n, in the option's own ink, never faded.
+    const rules = [...q.matchAll(/\.ch-qf-n \{([^}]*)\}/g)];
+    expect(rules.length).toBeGreaterThan(0);
+    for (const m of rules) expect(m[1]).not.toMatch(/opacity|color/);
   });
 });
 

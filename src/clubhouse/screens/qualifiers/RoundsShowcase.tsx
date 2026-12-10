@@ -36,7 +36,7 @@ export function PlayerRounds({ data, openRow, ownOnly = false }: { data: ChQDeta
   const setShown = (round: string | null) => setShownFor({ player: row.playerId, round });
   const totals = row.rounds.map((rd) => rd.total).filter((t): t is number => t != null);
   // Your next round, while the qualifier is live and before its last day: the first one still to play.
-  const live = data.status === 'in_progress' && !endedLive({ status: data.status, endDate: data.endDate, today: data.today, entrants: data.entrants, numRounds: data.numRounds, submitted: null });
+  const live = data.status === 'in_progress' && !endedLive({ status: data.status, endDate: data.endDate, startDate: data.startDate, today: data.today, entrants: data.entrants, numRounds: data.numRounds, submitted: null });
   const playNext = me && live ? nextRoundNumber(row.rounds, data.numRounds) : null;
   const playHref = playNext != null ? playRoundHref(data.id) : null;
   const best = row.rounds.length > 1 && totals.length ? Math.min(...totals) : null;

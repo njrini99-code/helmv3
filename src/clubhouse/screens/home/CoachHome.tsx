@@ -2,6 +2,7 @@
 
 import { CalendarPlus, ChevronRight, Flag, UserPlus } from 'lucide-react';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import type { ChCoachHome } from '../../data/home';
 import { Icon } from '../../ui/Icon';
 import { useChPhone } from '../../lib/use-phone';
@@ -57,9 +58,12 @@ function CoachHomeBody({ data, now, live }: { data: ChCoachHome; now?: string; l
   const lead = next ? <DeskNext e={next} frozen={now} /> : data.phone.after ? <DeskNextBeyond e={data.phone.after} /> : null;
   return (
     <main className="ch-h-main ch-h-main--desk ch-h-main--dash" data-canopy="">
-      <DeskHead data={data} />
+      {/* The class line is the head card's last row (owner, 9 Dec 2026, readable first: one paper head, not a stack). */}
+      <DeskHead
+        data={data}
+        foot={data.teamId && data.clock ? <ClassHomeLine teamId={data.teamId} today={data.clock.day} teamTimeZone={data.clock.tz} variant="desktop" /> : null}
+      />
       <PageRefreshNotice parts={failed} />
-      {data.teamId && data.clock && <ClassHomeLine teamId={data.teamId} today={data.clock.day} teamTimeZone={data.clock.tz} variant="desktop" />}
       {live && (
         <SectionBoundary surface="home.live" label="Live now">
           <div className="ch-lv-deskwrap">
@@ -112,15 +116,17 @@ function CoachHomeBody({ data, now, live }: { data: ChCoachHome; now?: string; l
 }
 
 /** The framed head, as Player Home's: the day, the greeting, who needs a look, Message team and New event. */
-function DeskHead({ data, title }: { data: ChCoachHome; title?: string }) {
+function DeskHead({ data, title, foot }: { data: ChCoachHome; title?: string; foot?: ReactNode }) {
   return (
-    <header className="ch-h-head" data-canopy-head="tight">
+    // On paper: the date, the greeting, the brief and the actions are one card (owner, 9 Dec 2026, readable first).
+    <header className="ch-h-head ch-h-head--card" data-canopy-head="tight">
       <span className="ch-h-head__date">{data.todayLabel}</span>
       <h1 className="ch-display">{title ?? data.greeting}</h1>
       {/* A count from the rounds, not AI output: no glyph (HOME-P-02). */}
       {/* HOME-7: each player it names opens their peek. */}
       {!title && data.subline && <Brief text={data.subline} parts={data.brief} data={data} className="ch-h-head__sub" />}
       <HomeActions teamChatId={data.teamChatId} />
+      {foot}
     </header>
   );
 }
@@ -196,7 +202,7 @@ function HomeFirstRun({ data, phone, now }: { data: ChCoachHome; phone: boolean;
     );
   return (
     <main className="ch-h-main ch-h-main--desk ch-h-main--setup" data-canopy="">
-      <header className="ch-h-head" data-canopy-head="tight">
+      <header className="ch-h-head ch-h-head--card" data-canopy-head="tight">
         <span className="ch-h-head__date">{data.todayLabel}</span>
         <h1 className="ch-display">Welcome to Clubhouse</h1>
         <p className="ch-h-head__sub">{brief}</p>

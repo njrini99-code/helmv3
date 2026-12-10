@@ -5,12 +5,10 @@ import { Skeleton } from '../../ui/States';
 import { LargeTitleSkeleton } from '../../ui/LargeTitle';
 
 /**
- * The phone skeleton's opening and tab strip in the role's own shape (CH-10405): the shell knows who is signed in
- * before the page is read, so a coach's skeleton has five tabs and a player's four. Neither has a role chip (W20). The
- * page then lands where its skeleton stood, for either role.
+ * The phone skeleton's opening and the sections' well (CH-10405), the one Segmented's place at its 44px phone height (S6,
+ * 10 Dec 2026), so the page lands where its skeleton stood for either role. Neither has a role chip (W20).
  */
 export function HubSkeletonTop() {
-  const coach = useClubhouseRole() === 'coach';
   return (
     <>
       <div className="ch-hb-h">
@@ -20,12 +18,8 @@ export function HubSkeletonTop() {
         </div>
         <HubSkeletonStrip />
       </div>
-      <div className="ch-hb-tabs" aria-hidden="true">
-        {(coach ? [40, 92, 44, 70, 38] : [40, 92, 44, 70]).map((w, i) => (
-          <span key={i} className="ch-hb-skelm__tab">
-            <Skeleton width={w} height={12} />
-          </span>
-        ))}
+      <div className="ch-hb-seg" aria-hidden="true">
+        <Skeleton width="100%" height={44} radius={12} />
       </div>
     </>
   );

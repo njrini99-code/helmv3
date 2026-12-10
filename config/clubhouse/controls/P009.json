@@ -59,7 +59,6 @@
   {"id":"CTL-P009-055","page":"P009","file":"src/clubhouse/screens/qualifiers/QualifierSelection.tsx","element":"input","label":null,"labelTemplate":"{rank} {name} {plural}","description":"\"{rank} {name} {plural}\" input: runs setPicked","role":"coach","viewport":"all","actions":[],"verdict":null,"via":"type=radio"},
   {"id":"CTL-P009-056","page":"P009","file":"src/clubhouse/screens/qualifiers/QualifiersList.tsx","element":"Button","label":"New qualifier","description":"\"New qualifier\" link: opens a page chosen at run time ({LIST}/new)","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, href"},
   {"id":"CTL-P009-057","page":"P009","file":"src/clubhouse/screens/qualifiers/QualifiersList.tsx","element":"Button","label":"New qualifier","description":"\"New qualifier\" link: opens a page chosen at run time ({LIST}/new)","role":"both","viewport":"all","actions":[],"verdict":null,"code":"CH-09301","via":"button, href"},
-  {"id":"CTL-P009-058","page":"P009","file":"src/clubhouse/screens/qualifiers/QualifiersList.tsx","element":"button","label":null,"labelTemplate":"{label} {n}","description":"\"{label} {n}\" button: runs choose","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
   {"id":"CTL-P009-059","page":"P009","file":"src/clubhouse/screens/qualifiers/QualifiersList.tsx","element":"Button","label":"Clear filters","description":"\"Clear filters\" button: runs setFilter","role":"both","viewport":"all","actions":[],"verdict":{"status":"works","board":"Coach - Qualifiers.html (coach, desktop)","control":"Clear filters"},"code":"CH-09302","via":"button, onClick"},
   {"id":"CTL-P009-060","page":"P009","file":"src/clubhouse/screens/qualifiers/QualifiersList.tsx","element":"Button","label":null,"labelTemplate":"{join}","description":"\"{join}\" link: opens a page chosen at run time (href)","role":"both","viewport":"all","actions":[],"verdict":null,"code":"CH-09906","via":"button, href"},
   {"id":"CTL-P009-061","page":"P009","file":"src/clubhouse/screens/qualifiers/QualifiersList.tsx","element":"Link","label":null,"labelTemplate":"{{description}|}{{ctaLabel}|} {Standings · top {length} {submitted} of {entrants} rounds in {map}|}","description":"\"{{description}|}{{ctaLabel}|} {Standings · top {length} {submitted} of {entrants} rounds in {map}|}\" link: opens a page chosen at run time (detailHref)","role":"both","viewport":"all","actions":[],"verdict":null,"via":"link, onClick, href"},
@@ -77,5 +76,7 @@
   {"id":"CTL-P009-073","page":"P009","file":"src/clubhouse/screens/qualifiers/AdjustSheet.tsx","element":"Button","label":"Below par","description":"\"Below par\" button: runs setToPar","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
   {"id":"CTL-P009-074","page":"P009","file":"src/clubhouse/screens/qualifiers/AdjustSheet.tsx","element":"Button","label":null,"labelTemplate":"{Change|Work it out from par {roundPar}}","description":"\"{Change|Work it out from par {roundPar}}\" button","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"}
  ],
- "tombstones": []
+ "tombstones": [
+  {"id":"CTL-P009-058","file":"src/clubhouse/screens/qualifiers/QualifiersList.tsx","label":"{label} {n}","removedAt":"2026-12-10"}
+ ]
 }

@@ -80,7 +80,7 @@ describe('Avatar small coins', () => {
   const draw = (size: number) => {
     const { container, unmount } = render(<Avatar name="Dana Reyes" id="dana" size={size} />);
     const el = container.querySelector<HTMLElement>('.ch-avatar')!;
-    const out = { text: el.textContent, type: el.style.getPropertyValue('--ch-av-type'), small: el.hasAttribute('data-small') };
+    const out = { text: el.getAttribute('data-mark') ?? '', type: el.style.getPropertyValue('--ch-av-type'), small: el.hasAttribute('data-small') };
     unmount();
     return out;
   };

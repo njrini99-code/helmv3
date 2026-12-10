@@ -867,7 +867,10 @@ function RosterList({
     { id: 'hcp', header: TERMS.handicap.long, align: 'end', sortKey: 'hcp', sortDirection: ROSTER_SORT_DIRECTION.hcp, className: 'ch-num ch-rs-num2', cell: (p) => formatHcp(p.handicap) },
     {
       id: 'sg',
-      header: 'SG/rd',
+      // Data bug 3 (audit 10 Dec 2026): SG/rd beside Rds read as the same rounds. Strokes gained is each player's last ten
+      // counted rounds (F-0005), which can reach back before the season Rds counts, so the header names its window.
+      header: <span title="Strokes gained per round, each player’s last 10 counted rounds">SG/rd</span>,
+      headerLabel: 'SG/rd, strokes gained per round over the last 10 counted rounds',
       align: 'end',
       className: (p) => 'ch-num ch-rs-sg ' + changeTone(p.sgPerRound, false, 1),
       cell: (p) => (p.sgPerRound == null ? NO_DATA : formatSigned(p.sgPerRound)),

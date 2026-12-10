@@ -47,6 +47,14 @@ describe('a qualifier past its last day', () => {
     expect(endedLabel(ended!)).toBe('Past last day');
   });
 
+  // Audit 10 Dec 2026: Nov 20 and Nov 23 had no end date (one-day qualifiers) and still read Upcoming in December.
+  it('a one-day qualifier with no end date is past its last day after its start date', () => {
+    const base = { status: 'upcoming' as const, endDate: null, startDate: '2026-11-20', entrants: 6, numRounds: 2, submitted: 0 };
+    expect(endedLive({ ...base, today: '2026-11-20' })).toBeNull();
+    expect(endedLive({ ...base, today: '2026-12-10' })).toEqual({ outstanding: null });
+    expect(endedLive({ ...base, startDate: null, today: '2026-12-10' })).toBeNull();
+  });
+
   it('names who is a round short, and only them', () => {
     const r = (number: number) => ({ id: `r${number}`, playerId: 'x', number, total: 72, toPar: 0, date: '2026-09-27', course: 'Pine', holesPlayed: 18 });
     const rows = [

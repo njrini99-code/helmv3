@@ -36,71 +36,10 @@
   font-variant-numeric: tabular-nums;
   color: var(--ch-text-tertiary);
 }
-.ch-hb-tabs {
+/* S6 (owner, 10 Dec 2026): the sections are ui/Segmented in its tab-list form, one well and one thumb, not underline tabs
+   that drew their own selected state (34px, and "Tas…" cut on a phone). It keeps its natural width on a desk. */
+.ch-hb-seg {
   display: flex;
-  gap: var(--ch-tab-gap);
-  /* Room inside the scroller for the focus ring, taken back by the margins so the row doesn't move. */
-  max-width: calc(100% + 8px);
-  margin: -16px -4px -4px;
-  padding: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.ch-hb-tabs::-webkit-scrollbar {
-  display: none;
-}
-/* A row, the label and its count each centred on their own: as inline text the 18px count pill made its tab's line box
-   taller, and that tab's label sat 2px below the others' (phone premium sweep, 12 Nov 2026). */
-.ch-hb-tabs button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  height: 34px;
-  padding: 0;
-  border: 0;
-  background: none;
-  /* = --ch-tab-font; written as the role so the type-role ratchet (look-feel-pass-css B1) reads it. */
-  font: var(--ch-type-14-medium);
-  line-height: var(--ch-lead-tight);
-  color: var(--ch-tab-ink);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.ch-hb-tabs button[aria-selected='true'] {
-  color: var(--ch-tab-ink-selected);
-}
-/* The underline is one bar that slides to the chosen tab (CH-10602); it sits where the old inset rule was. The shared tab
-   tokens (tokens.css) carry its colour in both themes: 7.2:1 light, 7.8:1 dark on the workspace. */
-.ch-hb-tabs__bar {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: var(--ch-tab-bar-h);
-  border-radius: var(--ch-radius-full);
-  background: var(--ch-tab-bar);
-}
-.ch-hb-tabs button {
-  transition: color var(--ch-dur-quick) var(--ch-ease-out);
-}
-@media (hover: hover) {
-  .ch-hb-tabs button:not([aria-selected='true']):hover {
-    color: var(--ch-tab-ink-hover);
-  }
-}
-.ch-hb-tabs button[data-ch-pressed] {
-  color: var(--ch-text-primary);
-}
-@media (hover: hover) {
-  .ch-hb-tabs button:active {
-    color: var(--ch-text-primary);
-  }
-}
-.ch-hb-tabs button:focus-visible {
-  outline: 2px solid var(--ch-border-focus);
-  outline-offset: 2px;
-  border-radius: var(--ch-radius-sm);
 }
 .ch-hb-card {
   border-radius: var(--ch-radius-lg);
@@ -935,6 +874,9 @@
   background: var(--ch-ivory-150);
   color: var(--ch-text-secondary);
 }
+.ch-hb-file__ic em[data-type]::before {
+  content: attr(data-type);
+}
 .ch-hb-file__ic em {
   font: var(--ch-type-12-strong);
   line-height: var(--ch-lead-tight);
@@ -1299,21 +1241,16 @@
     letter-spacing: 0.01em;
     color: var(--ch-ledger-eyebrow);
   }
-  /* The tabs on a hairline that runs edge to edge: the strip bleeds past the page's gutters, so it drops the 100% cap
-     that held it 40px short (and cut Tasks). At 14px the five tabs and their figures outgrow a 390px screen, so the row
-     is a sideways scroller (.ch-hscroll fades the clipped edge) with 16px between tabs, not packed edge to edge at 4px,
-     where "Documents Tasks" read as one word (A24). */
-  .ch-hb-tabs {
-    justify-content: flex-start;
-    gap: calc(16 * var(--ch-type-k));
-    max-width: none;
-    margin: -6px calc(-1 * var(--ch-page-x-phone)) 0;
-    padding: 0 var(--ch-page-x-phone);
-    box-shadow: inset 0 calc(-1 * var(--ch-hairline-w)) 0 var(--ch-ledger-rule);
+  /* The five sections share the phone's row inside its gutters (short names on a phone, TeamHub.tsx), each 44 tall: the
+     well may not grow past the row, and each key keeps a 4px side so "Posts" and "Tasks" stay whole at 402. */
+  .ch-hb-seg > .ch-seg {
+    flex: 1;
+    min-width: 0;
   }
-  .ch-hb-tabs button {
-    height: 44px;
-    font-size: calc(14 * var(--ch-type-k));
+  .ch-hb-seg > .ch-seg .ch-seg__b {
+    flex: 1;
+    min-width: 0;
+    padding-inline: var(--ch-space-1);
   }
 
   /* Sections: no card, a double rule over the heading. */
@@ -1855,15 +1792,6 @@
 
 /* Phone: every control's touch area reaches 44 x 44 (Apple's minimum) without changing how it is drawn. */
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
-  /* The tab strip scrolls sideways, which would clip a hit area: the tabs grow instead. */
-  .ch-hb-tabs button {
-    min-width: 44px;
-    height: 44px;
-  }
-  /* The phone strip has no ring room above and below its full-height tabs: the ring is drawn inside. */
-  .ch-hb-tabs button:focus-visible {
-    outline-offset: -2px;
-  }
   .ch-hb-rsvp__b {
     min-height: 44px;
     justify-content: center;
@@ -1921,7 +1849,7 @@
    strip's row, a coach's action), so the tabs land where they stood. The strip's row is held at a figure over its words
    (W20): the 22 figure's line, the 2px between, a 13 line, and the row's 8px of focus room. */
 .ch-hb-strip--skel {
-  min-height: calc(28 * var(--ch-type-k) + 2px + 13 * var(--ch-type-k) * var(--ch-lead-caption) + 8px);
+  min-height: calc(28 * var(--ch-type-k) + 2px + 13 * var(--ch-type-k) * var(--ch-lead-caption) + 24px);
 }
 
 /* The Ledger on desktop Team Hub (owner, 2026-10-07: "flush, not so card heavy"). RSVPs, updates, tasks and folders
@@ -2104,10 +2032,9 @@
   .ch-hb[aria-busy='true'][data-canopy] .ch-hb-card {
     padding: 0;
   }
-  .ch-hb[aria-busy='true'][data-canopy] .ch-hb-tabs {
-    /* The 34px tabs plus the strip's 4px ring room above and below. */
-    height: 42px;
-    align-items: center;
+  /* The sections' place at the Segmented's own height, so nothing moves when it lands. */
+  .ch-hb[aria-busy='true'][data-canopy] .ch-hb-seg > .ch-skel {
+    height: 36px !important;
   }
 
   /* A narrow canvas stacks Home's columns and a trip's plan: the column rules give way. */
@@ -2512,9 +2439,14 @@ html[data-fw-theme='dark'] .ch-hb-chip {
   /* One line on a desktop, whatever it says: a row that outgrows the page scrolls (ui.css .ch-hscroll fades the clipped
      edge), with room inside for a focus ring taken back by the margins, as the tabs do. A phone wraps it (below). */
   box-sizing: border-box;
-  max-width: calc(100% + 8px);
-  margin: -4px -4px -4px;
-  padding: 4px;
+  max-width: 100%;
+  /* On a card (owner, 9 Dec 2026, readable first): figures and their words never sit on the canvas. The card's padding
+     is the focus ring's room. */
+  margin: 0;
+  padding: var(--ch-space-3) var(--ch-space-5);
+  border-radius: var(--ch-radius-lg);
+  background: var(--ch-card-bg);
+  box-shadow: var(--ch-elevation-card);
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: none;
@@ -2586,16 +2518,8 @@ html[data-fw-theme='dark'] .ch-hb-chip {
   color: var(--ch-warning-600);
 }
 
-/* The tabs: an unselected tab reads as a tab (secondary ink, a step above the shared --ch-tab-ink: the Hub's five tabs
-   carry counts and sit on the open workspace), the chosen one in the shared selected ink, and a tab that is asking for
-   something carries the figure. */
-.ch-hb-tabs button {
-  color: var(--ch-text-secondary);
-}
-.ch-hb-tabs button[aria-selected='true'] {
-  color: var(--ch-tab-ink-selected);
-}
-.ch-hb-tabs__n {
+/* A section that is asking for something carries the figure, after its name. */
+.ch-hb-seg__n {
   display: inline-grid;
   place-items: center;
   /* The count follows Text Size with its label (no raw px text, H4); the pill grows round it. */
@@ -2610,7 +2534,7 @@ html[data-fw-theme='dark'] .ch-hb-chip {
   color: var(--ch-green-700);
   vertical-align: 1px;
 }
-.ch-hb-tabs__n.is-warn {
+.ch-hb-seg__n.is-warn {
   background: var(--ch-warning-100);
   color: var(--ch-warning-600);
 }
@@ -2928,6 +2852,7 @@ html[data-fw-theme='dark'] .ch-hb-prog i::after {
     order: 1;
     flex-wrap: wrap;
     gap: 12px 16px;
+    padding: var(--ch-space-3) var(--ch-space-4);
     overflow: visible;
   }
   .ch-hb-h > .ch-hb-strip li {
@@ -2942,12 +2867,24 @@ html[data-fw-theme='dark'] .ch-hb-prog i::after {
   .ch-hb-strip li + li::before {
     display: none;
   }
-  .ch-hb-tabs__n {
-    min-width: max(20px, calc(20 * var(--ch-type-k)));
-    height: max(20px, calc(20 * var(--ch-type-k)));
+  /* On the phone a section asking for something carries a dot, not its figure: the strip right above says the figure in
+     words, and five names and their figures do not fit one 402 row whole. */
+  .ch-hb-seg__n {
+    min-width: 8px;
+    width: 8px;
+    height: 8px;
     margin-left: 0;
-    margin-inline-start: 6px;
-    font-size: max(12px, calc(12 * var(--ch-type-k)));
+    margin-inline-start: 4px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--ch-green-600);
+    text-indent: 100%;
+    white-space: nowrap;
+    color: transparent;
+    align-self: flex-start;
+  }
+  .ch-hb-seg__n.is-warn {
+    background: var(--ch-warning-600);
   }
   .ch-hb-strip button::after {
     position: absolute;
@@ -4191,5 +4128,21 @@ html[data-fw-theme='dark'] .ch-hw--dark {
   .ch-hb-opts {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
+  }
+}
+
+/* Readable first (9 Dec 2026): the new paper surfaces keep an edge where forced colours drop their shadow. */
+@media (forced-colors: active) {
+  .ch-hb-strip {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+/* The phone's dot on a section asking for something keeps its ink in forced colours (it carries no text to draw). */
+@media (forced-colors: active) {
+  .ch-hb-seg__n {
+    forced-color-adjust: none;
+    background: CanvasText;
   }
 }

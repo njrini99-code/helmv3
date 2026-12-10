@@ -372,7 +372,8 @@ describe('PollCard, MSG-501 to MSG-503: the Nov 7 card and its states', () => {
     render(<PollCard api={api(rows)} messageId="m1" poll={poll()} mine={false} />);
     const faces = [...screen.getByRole('radio', { name: /Van A/ }).querySelectorAll('.ch-msd-poll__faces > span')];
     expect(faces).toHaveLength(3);
-    expect(faces[0]!.textContent).toMatch(/NR|N/);
+    // The coin's initials are drawn by CSS from data-mark (ui/Avatar, 10 Dec 2026), not text.
+    expect(faces[0]!.querySelector('[data-mark]')?.getAttribute('data-mark') ?? faces[0]!.textContent).toMatch(/NR|N/);
     expect(screen.getByRole('radio', { name: /Van A/ }).querySelectorAll('.ch-msd-poll__n')).toHaveLength(1);
     expect(n(/Van A/)).toBe('4');
   });

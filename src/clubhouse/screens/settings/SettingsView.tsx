@@ -164,7 +164,7 @@ export function SettingsView({
           className="ch-set-head"
           tight
           large={false}
-          eyebrow={data.teamName ? `${data.teamName}${data.team && !data.team.error && data.team.value.season ? ` · ${data.team.value.season}` : ''}` : undefined}
+          eyebrow={data.teamName ? `${data.teamName}${data.team && !data.team.error ? ` · ${data.seasonLabel}` : ''}` : undefined}
           title="Settings"
           meta={`${viewerRoleLabel(data)}${data.email ? ` · ${data.email}` : ''}`}
         />

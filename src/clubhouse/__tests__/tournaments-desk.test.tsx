@@ -80,7 +80,8 @@ describe('Event desk, desktop', () => {
     const c = draw(oak, tab('overview'));
     const table = c.querySelector('[role="table"][aria-label="Who counted"]') as HTMLElement;
     const jonah = rowOf(table, 'Jonah Okafor');
-    expect(Array.from(jonah.querySelectorAll('[role="cell"]')).map((x) => text(x))).toEqual(['JO Jonah Okafor Sophomore', '75 NC', '76 NC', '69', '220', '1/3']);
+    expect(Array.from(jonah.querySelectorAll('[role="cell"]')).map((x) => text(x))).toEqual(['Jonah Okafor Sophomore', '75 NC', '76 NC', '69', '220', '1/3']);
+    expect(jonah.querySelector('.ch-avatar')?.getAttribute('data-mark')).toBe('JO');
     const sofia = rowOf(table, 'Sofia Alvarez');
     expect(Array.from(sofia.querySelectorAll('[role="cell"]')).map((x) => text(x)).slice(1, 4)).toEqual(['72', '71', '74 NC']);
     const team = rowOf(table, 'Team');

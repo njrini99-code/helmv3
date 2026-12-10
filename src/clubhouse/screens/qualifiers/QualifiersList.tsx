@@ -9,8 +9,8 @@ import { EmptyState } from '../../ui/States';
 import { Icon } from '../../ui/Icon';
 import { InlineNotice } from '../../ui/Notices';
 import { SearchField } from '../../ui/SearchField';
+import { Segmented } from '../../ui/Segmented';
 import { SectionBoundary } from '../../ui/SectionBoundary';
-import { haptic } from '../../lib/haptics';
 import { useChSessionState } from '../../lib/session-state';
 import { useRefresh } from '../../lib/use-refresh';
 import { RovingRows } from '../../ui/RovingRows';
@@ -75,11 +75,9 @@ export function QualifiersList({ data, live }: { data: ChQList; live?: Record<st
     .sort((a, b) => Number(b.status === 'in_progress') - Number(a.status === 'in_progress') || a.startDate.localeCompare(b.startDate));
   // One past its last day is not upcoming, whatever its status (coach audit, 13 Nov 2026).
   const restUpcoming = rest.length > 0 && rest.every((i) => i.status === 'upcoming' && !endedOf(i, data.standingsError, data.today));
+  // The Segmented ticks the select haptic itself; the trail is still this page's.
   const choose = (f: Filter) => {
-    if (f !== filter) {
-      haptic('select');
-      chTrail('qualifiers filter', { filter: f });
-    }
+    if (f !== filter) chTrail('qualifiers filter', { filter: f });
     setFilter(f);
   };
 
@@ -140,23 +138,29 @@ export function QualifiersList({ data, live }: { data: ChQList; live?: Record<st
       ) : (
         <>
           <div className="ch-qf-tools">
-            {/* CH-09601: a status pill, a card or the hero answers a press with a deeper tint over the press beat, never a
-                scale (the shell's CH-1606): pills and the phone's live card darken, the Ledger's rows take the row press
-                tint, and the desktop hero's title deepens. */}
-            <div className="ch-qf-pills" role="group" aria-label="Filter qualifiers by status">
-              {(
+            {/* S6 (owner, 10 Dec 2026): the status filter is the app's one segmented control, a radio group, not a row of
+                pressed pills that drew their own selected state. CH-09601: a card or the hero still answers a press with a
+                deeper tint, never a scale. */}
+            <Segmented<Filter>
+              label="Filter qualifiers by status"
+              value={filter}
+              onChange={choose}
+              options={(
                 [
                   ['all', 'All', data.items.length],
                   ['active', 'Active', act.length],
                   ['concluded', 'Concluded', con.length],
                 ] as const
-              ).map(([k, label, n]) => (
-                <button data-ctl="CTL-P009-058" key={k} type="button" className="ch-qf-pill" aria-pressed={filter === k} onClick={() => choose(k)}>
-                  {label}
-                  <span>{n}</span>
-                </button>
-              ))}
-            </div>
+              ).map(([k, label, n]) => ({
+                value: k,
+                label: (
+                  <>
+                    {label}
+                    <span className="ch-qf-n ch-num">{n}</span>
+                  </>
+                ),
+              }))}
+            />
             <SearchField className="ch-qf-search" value={q} onChange={setQ} placeholder="Search qualifiers" label="Search qualifiers" />
           </div>
 
@@ -324,7 +328,7 @@ function HeroWithNext({ item, standingsError, today, line, coach = false, carry 
 
 /** P009-D3: a live qualifier past its last day; its outstanding rounds are unknown when the standings didn't load. */
 const endedOf = (item: ChQListItem, standingsError: boolean, today: string | undefined) =>
-  endedLive({ status: item.status, endDate: item.endDate, today, entrants: item.entrants, numRounds: item.numRounds, submitted: standingsError ? null : item.submitted, owed: standingsError ? null : (item.owed ?? null) });
+  endedLive({ status: item.status, endDate: item.endDate, startDate: item.startDate, today, entrants: item.entrants, numRounds: item.numRounds, submitted: standingsError ? null : item.submitted, owed: standingsError ? null : (item.owed ?? null) });
 
 function Hero({ item, standingsError, today, line, foot = false, coach = false, carry = false }: { item: ChQListItem; standingsError: boolean; today?: string; line?: ChQLiveLine; foot?: boolean; coach?: boolean; carry?: boolean }) {
   const press = usePressPrefetch();

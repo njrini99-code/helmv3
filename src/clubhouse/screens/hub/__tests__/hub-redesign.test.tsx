@@ -94,8 +94,8 @@ describe('100101 Team Hub · the strip under the title', () => {
     show(PREVIEW_HUB_COACH);
     const tab = screen.getByRole('tab', { name: 'Tasks' });
     expect(tab.textContent).toBe('Tasks1');
-    expect(tab.querySelector('.ch-hb-tabs__n')?.getAttribute('aria-hidden')).toBe('true');
-    expect(tab.querySelector('.ch-hb-tabs__n')?.className).toContain('is-warn');
+    expect(tab.querySelector('.ch-hb-seg__n')?.getAttribute('aria-hidden')).toBe('true');
+    expect(tab.querySelector('.ch-hb-seg__n')?.className).toContain('is-warn');
   });
 });
 

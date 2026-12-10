@@ -202,9 +202,16 @@ export function RosterPhoneCrh({
           <LargeTitle as="p" hidden>
             Roster
           </LargeTitle>
-          {!data.teamError && <LargeTitleContext>{data.teamName}</LargeTitleContext>}
-          {/* ROS-7: when this read was taken; a pull to refresh (the shell's, CH-1909) or Try again moves it. */}
-          {updated && <p className="ch-rsx-updated ch-num">{updated}</p>}
+          {/* ROS-7: when this read was taken; a pull to refresh (the shell's, CH-1909) or Try again moves it. Finding 22 (audit 10 Dec 2026): it rides the team's
+              line ("Demo University Golf · Updated 4:52 PM"), one line under the title, not two. */}
+          {!data.teamError ? (
+            <LargeTitleContext>
+              {data.teamName}
+              {updated && <span className="ch-rsx-updated-inline ch-num">{` · ${updated}`}</span>}
+            </LargeTitleContext>
+          ) : (
+            updated && <p className="ch-rsx-updated ch-num">{updated}</p>
+          )}
         </header>
 
         {/* When the roster itself didn't load, its card is the whole page and says so once, with the one Try again. */}
@@ -642,20 +649,20 @@ export function RequestsRow({ jr, error, covered, clock, onRetry, onOpen }: { jr
   const names = jr.reqs.slice(0, 2).map((r) => r.name);
   const who = n > 2 ? `${names.join(', ')} and ${n - 2} more` : nameList(names);
   return (
-    <button data-ctl="CTL-P003-038" type="button" className="ch-rsx-req" aria-label={`${n} join ${pluralWord(n, 'request')}: ${who}`} onClick={onOpen}>
+    <button data-ctl="CTL-P003-038" type="button" className="ch-rsx-req" aria-label={`${pluralWord(n, 'Join request')} ${who}. ${n} join ${pluralWord(n, 'request')} waiting.`} onClick={onOpen}>
       <span className="ch-rsx-req__coins" aria-hidden="true">
         {jr.reqs.slice(0, 3).map((r) => (
           <Avatar key={r.id} name={r.name} size="md" year={yearKeyOf(r.gradYear, clock)} />
         ))}
-        {n > 3 && <span className="ch-rsx-req__more ch-num">+{n - 3}</span>}
+        {/* The coins, the +N and the badge are drawn, not text: the row's name starts with the words it shows (axe
+            label-content-name-mismatch, audit 10 Dec 2026). */}
+        {n > 3 && <span className="ch-rsx-req__more ch-num" data-n={`+${n - 3}`} />}
       </span>
       <span className="ch-rsx-row__b">
         <b>{pluralWord(n, 'Join request')}</b>{' '}
         <span>{who}</span>
       </span>
-      <span className="ch-rsx-badge ch-num" aria-hidden="true">
-        {n}
-      </span>
+      <span className="ch-rsx-badge ch-num" aria-hidden="true" data-n={n} />
       <span className="ch-rsm-row__chev" aria-hidden="true">
         <Icon icon={ChevronRight} size={15} />
       </span>

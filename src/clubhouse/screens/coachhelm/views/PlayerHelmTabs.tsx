@@ -1,19 +1,13 @@
 'use client';
 
 import { ArrowUpRight } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef } from 'react';
 import { COACH_PLAYER_VIEWS, PLAYER_HELM_DEVELOPMENT_HREF, PLAYER_HELM_HREF, PLAYER_HELM_TAB_LABEL, type PlayerHelmView } from '../../../data/coachhelm-views-shape';
-import { haptic } from '../../../lib/haptics';
-import { useChReducedMotion } from '../../../lib/reduced-motion';
 import { useChPhone } from '../../../lib/use-phone';
 import { useHelmViews } from '../../../shell/context';
 import { rebuiltHref } from '../../../shell/nav';
-import { Button } from '../../../ui/Button';
-import { Icon } from '../../../ui/Icon';
+import { Button, IconButton } from '../../../ui/Button';
 import { Segmented } from '../../../ui/Segmented';
-import { useHScroll, useKeepInView } from '../../../ui/use-hscroll';
 
 const VIEWS: readonly PlayerHelmView[] = ['board', 'standing', 'deep-dive'];
 /** The player's Ask: a view of this page with its own address, and no read of its own for the strip to wait on. */
@@ -32,8 +26,8 @@ export function playerHelmTabHref(tab: PlayerHelmTab, viewHref: (view: PlayerHel
  * shares. Game profile was a fourth until it folded into Standing ("How you play"; design call, Nav). Development is not a view of this page (it is Stats' Development tab), so it is a link after
  * the group, drawn only while that screen is rebuilt, never a radio.
  *
- * The labels and a link may not fit a phone's width as one control, so on the phone it is a row of chips that scrolls sideways
- * (the phone board's `qm-switch`), with the current one brought into view.
+ * One Segmented at both widths (S6, owner, 10 Dec 2026): on the phone it fills the strip's row as the coach's does, and
+ * Development is an arrow key after it (the chip row that scrolled sideways under a fade is gone).
  *
  * It is controlled: `active` is the view the tap has chosen (at once, not when the server answers) and `onGo` changes view. The
  * page that draws it owns that state (`useViewSwitch`), because it is the page that dims and is marked busy while the next view loads.
@@ -52,54 +46,23 @@ export function PlayerHelmTabs({ active, onGo, coach = false, held = false }: { 
   const helmViews = useHelmViews();
   const ask = !coach && !!helmViews.playerAsk;
   const go = (v: PlayerTab) => (onGo ? onGo(v) : v === 'ask' ? router.push(PLAYER_ASK_HREF) : undefined);
-  const row = useRef<HTMLDivElement>(null);
-  const rowEdges = useHScroll<HTMLDivElement>(row);
   const development = coach ? null : rebuiltHref(PLAYER_HELM_DEVELOPMENT_HREF, 'player');
   const views: readonly PlayerTab[] = coach ? COACH_PLAYER_VIEWS : ask ? [...VIEWS, 'ask'] : VIEWS;
   const labelOf = (v: PlayerTab) => (v === 'ask' ? 'Ask' : PLAYER_HELM_TAB_LABEL[v]);
 
-  // The chip row is wider than the screen: the current chip is always whole and clear of the fading edge, without moving
-  // the page (ui/use-hscroll.ts, as Team Hub's tabs). It was centred instead, which cut a chip on both sides of it
-  // ("ard" … "Develop") where the row could have stood at its start with every view whole.
-  useKeepInView(row, '[aria-current="true"]', `${phone}:${active}`, useChReducedMotion());
-
-  if (phone) {
-    return (
-      <div className="ch-hv-tabs is-phone" data-ch-strip="" data-ch-code="CH-13930">
-        <div ref={rowEdges} className="ch-hscroll ch-hv-chips" role="group" aria-label="CoachHelm view">
-          {views.map((v) => (
-            <button data-ctl="CTL-P013-289"
-              key={v}
-              type="button"
-              className="ch-hv-chip"
-              aria-current={v === active ? 'true' : undefined}
-              onClick={() => {
-                if (v === active) return;
-                haptic('select');
-                go(v);
-              }}
-            >
-              {labelOf(v)}
-            </button>
-          ))}
-          {development && (
-            <Link data-ctl="CTL-P013-290" className="ch-hv-chip is-link" href={development}>
-              Development
-              <Icon icon={ArrowUpRight} size={14} />
-            </Link>
-          )}
-        </div>
-      </div>
-    );
-  }
   return (
-    <div className="ch-hv-tabs" data-ch-strip="" data-ch-code={held ? undefined : 'CH-13930'} inert={held || undefined} aria-hidden={held || undefined}>
+    <div className={'ch-hv-tabs' + (phone ? ' is-phone' : '')} data-ch-strip="" data-ch-code={held ? undefined : 'CH-13930'} inert={held || undefined} aria-hidden={held || undefined}>
       <Segmented<PlayerTab> label="CoachHelm view" value={active} options={views.map((v) => ({ value: v, label: labelOf(v) }))} onChange={(v) => go(v)} />
-      {development && (
-        <Button data-ctl="CTL-P013-291" variant="ghost" size="sm" href={development} rightIcon={ArrowUpRight} feel="select">
-          Development
-        </Button>
-      )}
+      {development &&
+        (phone ? (
+          // The phone's row holds the four views whole; Development, a link out, is its arrow key after them (a 44pt key named
+          // "Development"), so the row no longer scrolls under a fade.
+          <IconButton data-ctl="CTL-P013-307" href={development} icon={ArrowUpRight} label="Development" feel="select" />
+        ) : (
+          <Button data-ctl="CTL-P013-291" variant="ghost" size="sm" href={development} rightIcon={ArrowUpRight} feel="select">
+            Development
+          </Button>
+        ))}
     </div>
   );
 }

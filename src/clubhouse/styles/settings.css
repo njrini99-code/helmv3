@@ -864,32 +864,34 @@
     color: var(--ch-warning-600);
   }
 
-  /* Who you are, flush under the title: the portrait set into the page with the Ledger's ring, the name and the role.
-     The whole row presses with the Ledger's tint, which bleeds 12px past the section's edge. */
+  /* Who you are, under the title on a card (owner, 9 Dec 2026, readable first: the name and role were on the paint):
+     the portrait with the Ledger's ring, the name and the role. The whole card presses with the Ledger's tint. */
   .ch-setm-id {
     display: flex;
     align-items: center;
     gap: 16px;
     box-sizing: border-box;
-    width: calc(100% + 24px);
-    margin: -16px -12px 0;
-    padding: 8px 12px;
+    width: 100%;
+    margin: -8px 0 0;
+    padding: var(--ch-space-3) var(--ch-space-4);
     border: 0;
-    border-radius: var(--ch-radius-md);
-    background: none;
+    border-radius: var(--ch-radius-lg);
+    background: var(--ch-card-bg);
+    box-shadow: var(--ch-elevation-card);
     color: inherit;
     font: inherit;
     text-align: left;
     cursor: pointer;
     touch-action: manipulation;
-    transition: background-color var(--ch-dur-press) var(--ch-ease-out);
+    transition: box-shadow var(--ch-dur-press) var(--ch-ease-out);
   }
+  /* The press tints the card's face, so the paper stays under it. */
   .ch-setm-id[data-ch-pressed] {
-    background: var(--ch-sel);
+    box-shadow: var(--ch-elevation-card), inset 0 0 0 100vmax var(--ch-sel);
   }
   @media (hover: hover) {
     .ch-setm-id:active {
-      background: var(--ch-sel);
+      box-shadow: var(--ch-elevation-card), inset 0 0 0 100vmax var(--ch-sel);
     }
   }
   .ch-setm-id:focus-visible {
@@ -1514,14 +1516,20 @@
     outline-offset: -2px;
   }
 
-  /* The page's groups on the Ledger (the Mobile clubhouse pass, owner 2026-10-08): each is a flush section, its heading
-     under the engraved double rule in the 19px bold sans, its rows on soft seams with the label in the bold sans, and
-     its footnote flush to the section's edge. A group with no heading (the sections list, Sign out) opens on a rule.
-     Only the page's own groups (children of the page) change: the sheets' inset forms keep their cards. */
+  /* The page's groups (owner, 9 Dec 2026, readable first: text lives on a surface; was the Ledger's flush sections of
+     2026-10-08, every heading, row and footnote on the canvas). Each group is one inset card: its heading is the card's
+     top in the 19px bold sans, its rows sit on soft seams under it with the label in the bold sans, and its footnote
+     closes the card. A group with no heading (the sections list, Sign out) is a card of rows. Only the page's own groups
+     (children of the page) change: the sheets' inset forms keep their cards. */
+  .ch-setm-page > .ch-setm-group {
+    padding: var(--ch-space-1) var(--ch-space-4);
+    border-radius: var(--ch-radius-lg);
+    background: var(--ch-card-bg);
+    box-shadow: var(--ch-elevation-card);
+  }
   .ch-setm-page > .ch-setm-group > .ch-setm-gh {
-    margin: 0 0 6px;
-    padding: 12px 0 0;
-    border-top: var(--ch-ledger-rule-double);
+    margin: 0;
+    padding: var(--ch-space-3) 0 var(--ch-space-1);
     font: var(--ch-type-20-strong);
     line-height: var(--ch-lead-tight);
     letter-spacing: var(--ch-track-20);
@@ -1534,15 +1542,11 @@
     background: none;
     box-shadow: none;
   }
-  .ch-setm-page > .ch-setm-group > .ch-setm-card:first-child {
-    box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule);
-  }
-  .ch-setm-page > .ch-setm-group.is-end {
-    box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule);
-  }
   .ch-setm-page > .ch-setm-group > .ch-setm-note {
-    margin: 8px 0 0;
+    margin: 0;
+    padding: var(--ch-space-1) 0 var(--ch-space-3);
     font: var(--ch-type-13);
+    color: var(--ch-text-secondary);
   }
   /* A section that didn't load: its notice stands where its first row would. */
   .ch-setm-page > .ch-setm-group > .ch-setm-card > [role='alert'] {
@@ -1807,6 +1811,19 @@ html[data-fw-theme='dark'] .ch-set-rank__n {
   }
 }
 
+/* The section rail on a desk is a card (owner, 9 Dec 2026, readable first: text lives on a surface). Its rows' captions
+   were tertiary ink on the canvas; on paper they read, and the card fills its column, so no dead band sits between the
+   rail and the reading column. The tablet strip and the phone keep their own forms. */
+@media screen and (min-width: 1181px) and ((min-height: 501px) or (pointer: fine)) {
+  .ch-set-rail {
+    max-width: none;
+    padding: var(--ch-space-2);
+    border-radius: var(--ch-radius-lg);
+    background: var(--ch-card-bg);
+    box-shadow: var(--ch-elevation-card);
+  }
+}
+
 /* -- W4c tablet tier (821px to 1180px) ------------------------------------------------------------------------------
    On a narrow canvas the section rail is a strip above the page that scrolls sideways, and with its scrollbar hidden an
    iPad portrait (a 618px canvas) cut "Preferences" in half with nothing to say there is more. A tablet has the height,
@@ -1827,6 +1844,16 @@ html[data-fw-theme='dark'] .ch-set-rank__n {
   .ch-set-savebar,
   .ch-setm-card,
   .ch-setm-rank__i.is-lifted {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+/* Readable first (9 Dec 2026): the new paper surfaces keep an edge where forced colours drop their shadow. */
+@media (forced-colors: active) {
+  .ch-setm-id,
+  .ch-setm-page > .ch-setm-group,
+  .ch-set-rail {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }

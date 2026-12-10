@@ -230,9 +230,9 @@ describe('CH-13930 the player’s sub-navigation', () => {
     phoneState.on = true;
     router.push.mockImplementationOnce(() => new Promise(() => {}));
     render(wrap(week()));
-    await userEvent.click(within(screen.getByRole('group', { name: 'CoachHelm view' })).getByRole('button', { name: 'Deep dive' }));
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'CoachHelm view' })).getByRole('radio', { name: 'Deep dive' }));
     await waitFor(() => expect(screen.getByRole('main', { name: 'Loading your deep dive' })).toBeTruthy());
-    expect(screen.getByRole('button', { name: 'Deep dive' }).getAttribute('aria-current')).toBe('true');
+    expect(screen.getByRole('radio', { name: 'Deep dive' }).getAttribute('aria-checked')).toBe('true');
     router.push.mockReset();
   });
 
@@ -243,19 +243,22 @@ describe('CH-13930 the player’s sub-navigation', () => {
     expect(within(screen.getByRole('radiogroup')).queryByText('Development')).toBeNull();
   });
 
-  it('131901 on the phone the page is the phone build, and the views are a row of chips that scrolls sideways: the current view pressed, Development a link at the end', async () => {
+  it('131901 on the phone the page is the phone build, and the views are the one Segmented that fills the row (S6, 10 Dec 2026): the current view checked, Development an arrow key at the end', async () => {
     phoneState.on = true;
     showBoard();
     // The phone frame, never a shrunken desktop.
     expect(document.querySelector('main')!.classList.contains('is-phone')).toBe(true);
     expect(document.querySelector('main')!.classList.contains('is-desk')).toBe(false);
-    expect(screen.queryByRole('radiogroup')).toBeNull();
-    const row = screen.getByRole('group', { name: 'CoachHelm view' });
-    const chips = within(row).getAllByRole('button');
-    expect(chips.map((c) => c.textContent)).toEqual(['Board', 'Standing', 'Deep dive']);
-    expect(chips.map((c) => c.getAttribute('aria-current'))).toEqual(['true', null, null]);
-    expect(within(row).getByRole('link', { name: /Development/ }).getAttribute('href')).toBe('/golf/dashboard/stats?tab=dev');
-    await userEvent.click(chips[1]!);
+    const group = screen.getByRole('radiogroup', { name: 'CoachHelm view' });
+    const radios = within(group).getAllByRole('radio');
+    expect(radios.map((c) => c.textContent)).toEqual(['Board', 'Standing', 'Deep dive']);
+    expect(radios.map((c) => c.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false']);
+    expect(document.querySelector('.ch-hv-tabs.is-phone > .ch-seg')).toBe(group);
+    // Development is a link out after the group, never one of its radios: an arrow key named for it.
+    const dev = screen.getByRole('link', { name: 'Development' });
+    expect(dev.getAttribute('href')).toBe('/golf/dashboard/stats?tab=dev');
+    expect(group.contains(dev)).toBe(false);
+    await userEvent.click(radios[1]!);
     expect(router.push).toHaveBeenCalledWith('/golf/dashboard/coachhelm?view=standing');
   });
 });

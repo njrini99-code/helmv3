@@ -835,6 +835,6 @@ describe('the Standing screen', () => {
     // The chips are the route's switch, a row above the view (N13P-18).
     render(wrap(underSwitch('standing', <Standing load={standingLoad(PREVIEW_STANDING)} />)));
     expect(document.querySelector('.ch-hl.is-phone')).not.toBeNull();
-    expect(document.querySelector('.ch-hv-tabs.is-phone .ch-hv-chips')).not.toBeNull();
+    expect(document.querySelector('.ch-hv-tabs.is-phone > .ch-seg[role="radiogroup"]')).not.toBeNull();
   });
 });

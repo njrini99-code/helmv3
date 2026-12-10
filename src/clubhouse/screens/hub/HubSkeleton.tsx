@@ -72,10 +72,8 @@ export function HubSkeleton({ tab = 'home' }: { tab?: ChHubTab } = {}) {
         <HubSkeletonAction />
         <HubSkeletonStrip />
       </header>
-      <div className="ch-hb-tabs" aria-hidden="true">
-        {[64, 118, 62, 96].map((w, i) => (
-          <Skeleton key={i} width={w} height={14} />
-        ))}
+      <div className="ch-hb-seg" aria-hidden="true">
+        <Skeleton width={440} height={36} radius={10} />
       </div>
       {/* Home's widgets in place: the trip and the week, then the second row, on the loaded tiles' own spans. */}
       {tab !== 'home' ? <TabPanel tab={tab} /> : <div className="ch-hb-bento">

@@ -52,9 +52,16 @@ export function TeamRosterPhoneCrh({ data, onRetry }: { data: ChPlayerRoster; on
           <LargeTitle as="p" hidden>
             Roster
           </LargeTitle>
-          {!data.teamError && <LargeTitleContext>{data.teamName}</LargeTitleContext>}
-          {/* ROS-7: when this read was taken; a pull to refresh (the shell's, CH-1909) moves it. */}
-          {updated && <p className="ch-rsx-updated ch-num">{updated}</p>}
+          {/* ROS-7: when this read was taken; a pull to refresh (the shell's, CH-1909) moves it. Finding 22 (audit 10 Dec 2026): it rides the team's
+              line ("Demo University Golf · Updated 4:52 PM"), one line under the title, not two. */}
+          {!data.teamError ? (
+            <LargeTitleContext>
+              {data.teamName}
+              {updated && <span className="ch-rsx-updated-inline ch-num">{` · ${updated}`}</span>}
+            </LargeTitleContext>
+          ) : (
+            updated && <p className="ch-rsx-updated ch-num">{updated}</p>
+          )}
         </header>
 
         {data.playersError ? (

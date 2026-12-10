@@ -163,7 +163,7 @@ export function TrackStrip({ holes, current, onJump, startHole = 1 }: { holes: R
         const name = [`Hole ${h.number}`, score != null && `${score}`, score != null && toParWords(score - h.par, { short: true }), i === current && 'current'].filter(Boolean).join(', ');
         const inner = (
           <>
-            <em>{h.number}</em>
+            <em>{h.number}</em>{' '}
             {score != null ? <ScoreMark score={score} par={h.par} size="sm" /> : <b aria-hidden="true">{i === current ? '•' : ''}</b>}
             {i === current && <i className="ch-rt-strip__plate" aria-hidden="true" />}
           </>

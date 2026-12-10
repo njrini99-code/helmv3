@@ -792,8 +792,9 @@
      It is Qualifiers' title ink, the deepest forest step, taken to every page; a page never sets its own title colour. At
      night it is the Ledger's ink, as every title already was. */
   --ch-title-ink: var(--ch-green-900);
-  /* 5:1 or better on the canvas, the page and cards (was #7a6b3f, 4.25:1 on the page). */
-  --ch-ledger-eyebrow: #5f5230;
+  /* 7:1 or better on the paint at its warmest point, 9:1 on cards (owner, 9 Dec 2026: readable first; was #5f5230 at
+     5.8:1 on golden-hour paint, before that #7a6b3f at 4.25:1). Same brass hue, one step deeper. */
+  --ch-ledger-eyebrow: #4f4426;
   --ch-ledger-row-hover: rgb(110 98 62 / 0.05);
   /* A flush row's press: a deeper green tint, not a scale (lib/press.ts scales keys up to 240px only). */
   /* The section rule the phone board draws above a heading: an engraved double hairline. */

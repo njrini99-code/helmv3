@@ -47,8 +47,9 @@
   }
 }
 
-/* MSG-209 Day marker: plain centred text on the page, no chip. Day 13k/600 ink-3 (one step up from 12, W17: it read thin
-   at 1x), time 400 beside it, margin 22 0 8. */
+/* MSG-209 Day marker: plain centred text on the page, no chip. Day 13k/600 (one step up from 12, W17: it read thin at
+   1x), time 400 beside it, margin 22 0 8. Secondary ink (owner, 9 Dec 2026, readable first): in ink-4 it read 5.2:1 on
+   the thread's ground, under the 7:1 aim for text left on the page. */
 [data-ch-ms-v2] :is(.ch-ms-thread, .ch-msp-thread) .ch-ms-day {
   justify-content: center;
   margin: var(--ch-ms-px-22) 0 8px;
@@ -62,7 +63,7 @@
   font: var(--ch-type-footnote);
   font-weight: var(--ch-fw-600);
   letter-spacing: 0;
-  color: var(--ch-crh-ink4);
+  color: var(--ch-text-secondary);
 }
 [data-ch-ms-v2] :is(.ch-ms-thread, .ch-msp-thread) .ch-ms-day > span b {
   font-weight:var(--ch-fw-400);

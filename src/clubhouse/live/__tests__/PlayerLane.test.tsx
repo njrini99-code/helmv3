@@ -28,8 +28,10 @@ const draw = (lane: LiveLane, over: Partial<Parameters<typeof PlayerLane>[0]> = 
 describe('PlayerLane', () => {
   it('reads each lane as one sentence and hides the beads from VoiceOver', () => {
     const { container } = draw(byName('Sofia Reyes'), { onOpen: vi.fn() });
-    const hit = screen.getByRole('button');
-    expect(hit.getAttribute('aria-label')).toBe('Sofia Reyes, 2 under par through 11, playing hole 12, par 3. Qualifier, round 2.');
+    // Named by its content since 10 Dec 2026 (WCAG 2.5.3): the drawn name opens the same sentence; no aria-label.
+    const hit = screen.getByRole('button', { name: 'Sofia Reyes, 2 under par through 11, playing hole 12, par 3. Qualifier, round 2.' });
+    expect(hit.getAttribute('aria-label')).toBeNull();
+    for (const c of ['.ch-lv-sub', '.ch-lv-par', '.ch-lv-thru', '.ch-lv-disc']) expect(hit.querySelector(c)!.getAttribute('aria-hidden')).toBe('true');
     expect(container.querySelector('.ch-lv-beads')!.getAttribute('aria-hidden')).toBe('true');
   });
 

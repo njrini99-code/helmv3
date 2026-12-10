@@ -1371,6 +1371,12 @@ button.ch-more__row[disabled] {
     box-shadow: inset 0 0 0 var(--ch-hairline-w) var(--ch-stage-rule);
     color: var(--ch-on-fill-100);
   }
+  /* The badge sits on the disc's corner, inside the key: 4px above a disc at the bar's top edge was cut off where nothing
+     insets the bar (a browser tab, an emulated phone; audit 10 Dec 2026, finding 29). */
+  .ch-root[data-phone-hero] .ch-topbar .ch-bell .ch-bell__count {
+    top: 0;
+    right: 0;
+  }
   /* The Ask key (CH-1840, retired 2026-11-15 for the quick chat) was the bell's twin on the hero. */
   .ch-root[data-phone-hero] .ch-topbar .ch-topbar__ask {
     width: 44px;

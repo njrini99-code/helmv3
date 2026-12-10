@@ -992,6 +992,10 @@
   align-self: center;
   margin-top: 6px;
 }
+.ch-shs-empty > .ch-btn {
+  align-self: center;
+  margin-top: var(--ch-space-2);
+}
 /* The filter's empty state (FilterEmpty) inside the sheet's card: the sheet's card is the one card. The state's own
    card (ui.css .ch-es--page) and the section card around a player's (.ch-st-card) stand down, and the sheet card's
    padding is the inset, so Clear filters sits inside it (design review 10 Nov 2026: a card in a card, its button wider

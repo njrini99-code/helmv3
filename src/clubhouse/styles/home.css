@@ -1148,29 +1148,6 @@
   .ch-hm-hero .ch-hm-none h2 {
     margin: 2px 0 4px;
   }
-  .ch-hm-none__q {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
-  }
-  .ch-hm-none__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 32px;
-    padding: 0 12px;
-    border-radius: var(--ch-radius-full);
-    background: rgb(255 255 255 / 0.06);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
-    font: var(--ch-type-footnote);
-    line-height: var(--ch-lead-tight);
-    color: var(--ch-on-fill-100);
-    text-decoration: none;
-  }
-  .ch-hm-none__chip svg {
-    color: var(--ch-hero-mint);
-  }
   .ch-hm-body {
     display: flex;
     flex-direction: column;
@@ -2906,15 +2883,6 @@
   .ch-hm-none p {
     color:var(--ch-text-tertiary);
   }
-  .ch-hm-none__chip {
-    border-radius: var(--ch-radius-sm);
-    color:#3F3C35;
-    background:transparent;
-    box-shadow:inset 0 0 0 1px rgb(110 98 62/.2);
-  }
-  .ch-hm-none__chip svg {
-    color:var(--ch-green-600);
-  }
   .ch-hm-body {
     gap:28px;
     padding:22px var(--ch-page-x-phone) 28px;
@@ -3137,13 +3105,6 @@
   }
   .ch-hm-none p {
     color:rgb(244 241 232/.7);
-  }
-  .ch-hm-none__chip {
-    color:#F4F1E8;
-    box-shadow:inset 0 0 0 1px rgb(255 255 255/.16);
-  }
-  .ch-hm-none__chip svg {
-    color:#C9B27A;
   }
   .ch-hm-body {
     gap: 32px;
@@ -3414,17 +3375,6 @@
   @media (hover: hover) {
     .ch-hm-link:active {
       opacity: 0.55;
-    }
-  }
-  .ch-hm-none__chip {
-    transition: background-color var(--ch-dur-press) var(--ch-ease);
-  }
-  .ch-hm-none__chip[data-ch-pressed] {
-    background: rgb(255 255 255 / 0.16);
-  }
-  @media (hover: hover) {
-    .ch-hm-none__chip:active {
-      background: rgb(255 255 255 / 0.16);
     }
   }
   /* The first-run pages (CH-2308, CH-2312): the head is the Ledger's page intro (ui/Ledger.tsx PageIntro), the date as
@@ -4243,17 +4193,6 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
   background: var(--ch-sel);
 }
 
-/* Phone: touch areas reach 44 x 44 without changing how they are drawn (W4b, 2026-10-19). */
-@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
-  .ch-hm-none__chip {
-    position: relative;
-  }
-  .ch-hm-none__chip::after {
-    content: '';
-    position: absolute;
-    inset: min(0px, calc(50% - 22px));
-  }
-}
 
 /* Hover on pointers that hover, the same surface steps the rows use (W4b, 2026-10-19). */
 @media (hover: hover) {
@@ -5916,17 +5855,6 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
 
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
   /* The first controls a new coach taps: 44 tall, 8 apart (MOB-CRH-2). */
-  .ch-hm-none__q {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .ch-hm-none__chip {
-    justify-content: center;
-  }
-  .ch-hm-none__chip {
-    min-height: 44px;
-  }
   /* The main figure follows Text Size, and the score well grows with it rather than clipping (MOB-CRH-5, MOB-CRH-6). */
   .ch-hm-score {
     height: auto;
@@ -6659,5 +6587,53 @@ html[data-fw-theme='dark'] .ch-h-form__bar {
 @media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) {
   .ch-ph-asklist {
     max-width: 560px;
+  }
+}
+
+/* Readable first (owner, 9 Dec 2026; DESIGN_LANGUAGE law 1): on the paint only the greeting and its one context line,
+   the date. The brief is a sentence a coach reads, so it sits on paper: a card directly under the greeting (HOME-7
+   keeps it there, its names still links). This is the phone; on the desk the brief sits inside the head's card. */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+  .ch-hm > .ch-hm-hero > .ch-hm-hero__brief {
+    margin: var(--ch-space-1) 0 var(--ch-space-4);
+    padding: var(--ch-space-3) var(--ch-space-4);
+    border-radius: var(--ch-radius-lg);
+    background: var(--ch-card-bg);
+    box-shadow: var(--ch-elevation-card);
+    color: var(--ch-text-primary);
+  }
+}
+/* Desktop: the coach's head is one paper card (owner, 9 Dec 2026, readable first; chosen over the brief alone on a card in
+   a blind pair, run folder options/): the date, the greeting, the brief and the actions, with the class line as its last
+   row under a hairline. The loading head wears the same card (SkeletonDeskHead), so nothing moves when it lands. The
+   player's head is held as built (owner, 7 Nov). */
+@media (min-width: 821px) and ((min-height: 501px) or (pointer: fine)) {
+  [data-ui='clubhouse'] main.ch-h-main[data-canopy] > .ch-h-head.ch-h-head--card[data-canopy-head] {
+    padding: var(--ch-space-5) var(--ch-space-6);
+    border-radius: var(--ch-radius-lg);
+    background: var(--ch-card-bg);
+    box-shadow: var(--ch-elevation-card);
+  }
+  .ch-h-main--desk > .ch-h-head--card > .ch-ca-home--desktop {
+    grid-column: 1 / -1;
+    margin-top: var(--ch-space-3);
+    padding-top: var(--ch-space-2);
+    border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .ch-h-main--desk > .ch-h-head--card > .ch-ca-home--desktop .ch-ca-home__btn {
+    margin-inline: calc(var(--ch-space-2) * -1);
+    padding: var(--ch-space-1) var(--ch-space-2);
+  }
+}
+
+/* Readable first (9 Dec 2026): the new paper surfaces keep an edge where forced colours drop their shadow. */
+@media (forced-colors: active) {
+  .ch-hm > .ch-hm-hero > .ch-hm-hero__brief,
+  main.ch-h-main[data-canopy] > .ch-h-head.ch-h-head--card[data-canopy-head] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
   }
 }

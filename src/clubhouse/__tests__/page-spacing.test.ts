@@ -123,8 +123,6 @@ const PHONE_EDGES: [file: string, context: string, selector: string][] = [
 ];
 /** Full-bleed pieces: out to the screen edge by the gutter, and their content back in by it. */
 const PHONE_BLEEDS: [file: string, context: string, selector: string][] = [
-  ['hub.css', PHONE, '.ch-hb-tabs'],
-  ['coachhelm-views.css', PHONE, '.ch-hv-chips'],
   ['rounds.css', PHONE, '.ch-rv.is-phone .ch-rv-cardw'],
   ['stats.css', PHONE, '.ch-stm .ch-gd.is-phone .ch-gd__nav'],
   ['rounds-setup.css', PHONE, ".ch-rsu[data-ui='clubhouse'] .ch-rsu-band"],

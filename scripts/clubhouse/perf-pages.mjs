@@ -317,7 +317,7 @@ function summarise(runs) {
 }
 
 
-/** The view strip's control for `name`: a radio on desktop, a chip (button) on the phone. */
+/** The view strip's control for `name`: a radio at both widths since S6 (10 Dec 2026); a chip (button) on an older phone build. */
 function viewControl(page, name) {
   const group = page.getByRole('radiogroup', { name: 'CoachHelm view' }).locator('visible=true').first();
   return {

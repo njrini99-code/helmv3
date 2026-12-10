@@ -4,7 +4,6 @@
  "controls": [
   {"id":"CTL-P010-001","page":"P010","file":"src/clubhouse/screens/hub/TeamHub.tsx","element":"PhoneIconAction","label":null,"labelTemplate":"{label}","description":"\"{label}\" button: runs primary.run","role":"both","viewport":"all","actions":[],"verdict":null,"via":"onClick"},
   {"id":"CTL-P010-002","page":"P010","file":"src/clubhouse/screens/hub/TeamHub.tsx","element":"Button","label":null,"labelTemplate":"{label}","description":"\"{label}\" button: runs primary.run","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
-  {"id":"CTL-P010-003","page":"P010","file":"src/clubhouse/screens/hub/TeamHub.tsx","element":"button","label":null,"labelTemplate":"{l}","description":"\"{l}\" tab: runs pick","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick, role=tab"},
   {"id":"CTL-P010-004","page":"P010","file":"src/clubhouse/screens/hub/TeamHub.tsx","element":"Button","label":"Plan a trip","description":"\"Plan a trip\" button: runs planTrip","role":"both","viewport":"all","actions":[],"verdict":{"status":"works","board":"Coach - Team Hub.html (coach, desktop)","control":"Plan a trip"},"via":"button, onClick"},
   {"id":"CTL-P010-005","page":"P010","file":"src/clubhouse/screens/hub/TravelerClasses.tsx","element":"Button","label":"Try again","description":"\"Try again\" button: runs onRetry","role":"both","viewport":"all","actions":[],"verdict":null,"code":"CH-10212","via":"button, onClick"},
   {"id":"CTL-P010-006","page":"P010","file":"src/clubhouse/screens/hub/band.tsx","element":"button","label":null,"labelTemplate":"{n} {trimStart}","description":"\"{n} {trimStart}\" button: runs onOpen","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"},
@@ -78,5 +77,7 @@
   {"id":"CTL-P010-074","page":"P010","file":"src/clubhouse/screens/hub/widgets.tsx","element":"More","label":null,"labelTemplate":"All {length}","description":"\"All {length}\" button: runs onOpenDocs","role":"both","viewport":"all","actions":[],"verdict":null,"via":"onClick"},
   {"id":"CTL-P010-075","page":"P010","file":"src/clubhouse/screens/hub/widgets.tsx","element":"button","label":null,"labelTemplate":"{title} {join} {Opening…|{date}}","description":"\"{title} {join} {Opening…|{date}}\" button: runs onOpen","role":"both","viewport":"all","actions":[],"verdict":null,"via":"button, onClick"}
  ],
- "tombstones": []
+ "tombstones": [
+  {"id":"CTL-P010-003","file":"src/clubhouse/screens/hub/TeamHub.tsx","label":"{l}","removedAt":"2026-12-10"}
+ ]
 }

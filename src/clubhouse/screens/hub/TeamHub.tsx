@@ -15,14 +15,13 @@ import { InlineNotice } from '../../ui/Notices';
 import { SectionBoundary } from '../../ui/SectionBoundary';
 import { Swap } from '../../ui/Swap';
 import { useChReducedMotion } from '../../lib/reduced-motion';
-import { useSlidePlate } from '../../lib/slide-plate';
 import { haptic } from '../../lib/haptics';
 import { plural } from '../../lib/plural';
 import { chReport, chTrail } from '../../lib/track';
 import { normalise, useAction, type ServerResult } from '../../lib/use-action';
 import { useChPhone } from '../../lib/use-phone';
-import { tabListKeys } from '../../lib/tabs';
-import { HUB_TABS, type ChHubTab } from '../../lib/hub-tabs';
+import { HUB_TAB_SHORT, HUB_TABS, type ChHubTab } from '../../lib/hub-tabs';
+import { Segmented } from '../../ui/Segmented';
 import { PhoneTop } from '../../shell/phone-chrome';
 import { PhoneIconAction } from '../../ui/PhoneBar';
 import { HubStrip, TaskBoard } from './band';
@@ -34,7 +33,6 @@ import { TripEditSheet } from './trip-edit';
 import { uploadRefusal } from './upload-rules';
 import { LIVE_HUB_WRITES, type ChHubWrites } from './writes';
 import { useToast } from '../../ui/Toast';
-import { useHScroll, useKeepInView } from '../../ui/use-hscroll';
 import '../../styles/hub.css';
 import { ListPresence } from '../../ui/ListPresence';
 import { LargeTitle } from '../../ui/LargeTitle';
@@ -152,15 +150,9 @@ export function TeamHub({
   }
   const taskFocused = () => setTaskToFocus(null);
   const tripFocused = () => setTripToFocus(null);
-  // The underline moves on the press (CH-10602); the panel renders just behind it.
+  // The thumb moves on the press (CH-10602, now ui/Segmented's); the panel renders just behind it.
   const shownTab = useDeferredValue(tab);
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const tabsEdges = useHScroll<HTMLDivElement>(tabsRef);
   const reduced = useChReducedMotion();
-  useSlidePlate(tabsRef, '[aria-selected="true"] > .ch-hb-tabs__bar', tab, { reduced, kind: 'smooth' });
-  // The chosen tab is always whole in the phone's sideways strip (ui/use-hscroll.ts): Tasks, opened from the strip or a
-  // link, sat past the screen's edge, and again once the type settled wider than the first paint drew it.
-  useKeepInView(tabsRef, '[aria-selected="true"]', tab, reduced);
   const [replies, setReplies] = useState(() => new Map<string, ChRsvp>());
   const [acked, setAcked] = useState(() => new Set<string>());
   const [pendingWrites, setPendingWrites] = useState(() => new Set<string>());
@@ -498,15 +490,20 @@ export function TeamHub({
   const taskGone = !!taskToFocus && !data.tasks.error && !(data.tasks.total != null && data.tasks.total > data.tasks.rows.length) && !tasks.rows.some((t) => t.id === taskToFocus);
   const tripGone = !!tripToFocus && !data.trips.error && !tripRows.some((t) => t.id === tripToFocus);
 
-  // CH-10701: a tab, a reply or a chip ticks; the current one is silent.
-  const pick = (t: ChHubTab) => {
+  // CH-10701: a tab, a reply or a chip ticks; the current one is silent. The Segmented ticks its own press (choose); the
+  // strip's links tick here (pick).
+  const choose = (t: ChHubTab) => {
     if (t === tab) return;
-    haptic('select');
     chTrail(`hub tab ${t}`);
     // Leaving the tab a link named a missing task or trip on forgets the link, and its notice with it (GAP-S-26).
     if (tab === 'tasks' && taskGone) setTaskToFocus(null);
     if (tab === 'travel' && tripGone) setTripToFocus(null);
     setTab(t);
+  };
+  const pick = (t: ChHubTab) => {
+    if (t === tab) return;
+    haptic('select');
+    choose(t);
   };
   // GAP-H-13: "N replies due" opens Home, the tab it counts, and on Home it did nothing. It goes to the tile that asks for
   // them (a player's queue, a coach's week) and puts focus on its heading, once Home is the panel shown.
@@ -533,12 +530,6 @@ export function TeamHub({
     else url.searchParams.set('tab', tab);
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
   }, [tab]);
-  const tabKeys = tabListKeys(
-    HUB_TABS[data.role].map(([k]) => k),
-    tab,
-    pick,
-    (k) => `ch-hb-tab-${k}`,
-  );
   const openCompose = () => {
     setTab('ann');
     setCompose(true);
@@ -636,33 +627,33 @@ export function TeamHub({
         />
       )}
 
-      {/* CH-10801: real tabs, each controlling its panel. */}
-      <div ref={tabsEdges} className="ch-hscroll ch-hb-tabs" role="tablist" aria-label="Team Hub sections">
-        {HUB_TABS[data.role].map(([k, l]) => (
-          <button data-ctl="CTL-P010-003"
-            key={k}
-            type="button"
-            role="tab"
-            id={`ch-hb-tab-${k}`}
-            aria-selected={tab === k}
-            aria-controls={k === shownTab ? `ch-hb-panel-${k}` : undefined}
-            tabIndex={tab === k ? 0 : -1}
-            onClick={() => pick(k)}
-            onKeyDown={tabKeys}
-          >
-            {l}
-            {/* The same figures the strip says, drawn on the tab; a screen reader gets them from the strip. */}
-            {(attention[k] ?? 0) > 0 && (
-              <span className={'ch-hb-tabs__n ch-num' + (k === 'tasks' ? ' is-warn' : '')} aria-hidden="true">
-                {attention[k]}
-              </span>
-            )}
-            {tab === k && <span className="ch-hb-tabs__bar" aria-hidden="true" />}
-          </button>
-        ))}
+      {/* CH-10801: real tabs, each controlling its panel. S6 (owner, 10 Dec 2026): ui/Segmented in its tab-list form, one
+          Tab stop, arrows, Home and End; a phone says each section in a word so the five share its row whole ("Tas…" was cut). */}
+      <div className="ch-hb-seg">
+        <Segmented<ChHubTab>
+          label="Team Hub sections"
+          value={tab}
+          onChange={choose}
+          panel={(k) => `ch-hb-panel-${k}`}
+          options={HUB_TABS[data.role].map(([k, l]) => ({
+            value: k,
+            id: `ch-hb-tab-${k}`,
+            label: (
+              <>
+                {phone ? (HUB_TAB_SHORT[k] ?? l) : l}
+                {/* The same figures the strip says, drawn on the tab; a screen reader gets them from the strip. */}
+                {(attention[k] ?? 0) > 0 && (
+                  <span className={'ch-hb-seg__n ch-num' + (k === 'tasks' ? ' is-warn' : '')} aria-hidden="true">
+                    {attention[k]}
+                  </span>
+                )}
+              </>
+            ),
+          }))}
+        />
       </div>
 
-      {/* The tab's panel swaps behind the underline that already moved (CH-10603). */}
+      {/* The tab's panel swaps behind the thumb that already moved (CH-10603). */}
       <Swap swapKey={shownTab}>
         <div role="tabpanel" id={`ch-hb-panel-${shownTab}`} aria-labelledby={`ch-hb-tab-${shownTab}`} className="ch-hb-panel">
           {shownTab === 'home' &&

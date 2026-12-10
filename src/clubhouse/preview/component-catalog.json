@@ -4959,9 +4959,7 @@
       ],
       "styles": [
         "src/clubhouse/styles/coachhelm-views.css",
-        "src/clubhouse/styles/coachhelm.css",
-        "src/clubhouse/styles/practice.css",
-        "src/clubhouse/styles/ui.css"
+        "src/clubhouse/styles/coachhelm.css"
       ],
       "examples": [],
       "fixture": "Contextual module"
@@ -7965,9 +7963,11 @@
         "src/clubhouse/styles/coachhelm.css",
         "src/clubhouse/styles/controls.css",
         "src/clubhouse/styles/home.css",
+        "src/clubhouse/styles/hub.css",
         "src/clubhouse/styles/messages-inbox.css",
         "src/clubhouse/styles/messages.css",
         "src/clubhouse/styles/practice.css",
+        "src/clubhouse/styles/qualifiers.css",
         "src/clubhouse/styles/recruiting.css",
         "src/clubhouse/styles/rounds.css",
         "src/clubhouse/styles/settings.css",
@@ -15420,6 +15420,7 @@
         "src/clubhouse/styles/stats-redesign.css",
         "src/clubhouse/styles/stats.css",
         "src/clubhouse/styles/tournaments-desk.css",
+        "src/clubhouse/styles/tournaments-home.css",
         "src/clubhouse/styles/ui.css",
         "src/clubhouse/styles/whats-new.css"
       ],
@@ -17030,6 +17031,7 @@
         "ch-wk__sunset",
         "ch-wk__top",
         "ch-wks",
+        "ch-wks-page",
         "ch-wks-pager",
         "ch-wks__d",
         "ch-zone-gap"
@@ -19869,8 +19871,6 @@
         "ch-btn",
         "ch-hv",
         "ch-hv-basis",
-        "ch-hv-chip",
-        "ch-hv-chips",
         "ch-hv-link",
         "ch-hv-next",
         "ch-hv-role-link",
@@ -20509,6 +20509,7 @@
         "ch-h-form__tick",
         "ch-h-grid",
         "ch-h-head",
+        "ch-h-head--card",
         "ch-h-head__actions",
         "ch-h-head__date",
         "ch-h-head__sub",
@@ -21062,14 +21063,13 @@
         "ch-hb-rsvp__d",
         "ch-hb-rsvp__list",
         "ch-hb-saving",
+        "ch-hb-seg",
+        "ch-hb-seg__n",
         "ch-hb-skelm",
         "ch-hb-skelm__tab",
         "ch-hb-steps",
         "ch-hb-strip",
         "ch-hb-strip--skel",
-        "ch-hb-tabs",
-        "ch-hb-tabs__bar",
-        "ch-hb-tabs__n",
         "ch-hb-task",
         "ch-hb-tasks",
         "ch-hb-travel",
@@ -21132,6 +21132,8 @@
         "ch-large-title",
         "ch-notice",
         "ch-num",
+        "ch-seg",
+        "ch-seg__b",
         "ch-skel",
         "ch-skel-rows"
       ],
@@ -23275,17 +23277,17 @@
         {
           "name": "--ch-card-bg",
           "value": "var(--ch-bg-elevated)",
-          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → .ch-prc:has(> .ch-prc-tabs) :is(.ch-prc-card, .ch-prc-rows, .ch-prc-list, .ch-prc-gcard, .ch-prc-tile, .ch-prc-open)"
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → .ch-prc:has(> .ch-prc-tabs) :is(.ch-prc-card, .ch-prc-sec, .ch-prc-rows, .ch-prc-list, .ch-prc-gcard, .ch-prc-tile, .ch-prc-open)"
         },
         {
           "name": "--ch-elevation-card",
           "value": "var(--ch-elevation-raised)",
-          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → .ch-prc:has(> .ch-prc-tabs) :is(.ch-prc-card, .ch-prc-rows, .ch-prc-list, .ch-prc-gcard, .ch-prc-tile, .ch-prc-open)"
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → .ch-prc:has(> .ch-prc-tabs) :is(.ch-prc-card, .ch-prc-sec, .ch-prc-rows, .ch-prc-list, .ch-prc-gcard, .ch-prc-tile, .ch-prc-open)"
         },
         {
           "name": "--ch-separator",
           "value": "var(--ch-separator-strong)",
-          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → .ch-prc:has(> .ch-prc-tabs) :is(.ch-prc-card, .ch-prc-rows, .ch-prc-list, .ch-prc-gcard, .ch-prc-tile, .ch-prc-open)"
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → .ch-prc:has(> .ch-prc-tabs) :is(.ch-prc-card, .ch-prc-sec, .ch-prc-rows, .ch-prc-list, .ch-prc-gcard, .ch-prc-tile, .ch-prc-open)"
         },
         {
           "name": "--ch-skel-base",
@@ -23379,6 +23381,7 @@
         "ch-qf-mine",
         "ch-qf-mine__v",
         "ch-qf-move",
+        "ch-qf-n",
         "ch-qf-note",
         "ch-qf-num",
         "ch-qf-one",
@@ -23389,8 +23392,6 @@
         "ch-qf-picker__k",
         "ch-qf-picker__list",
         "ch-qf-picker__row",
-        "ch-qf-pill",
-        "ch-qf-pills",
         "ch-qf-plate",
         "ch-qf-players",
         "ch-qf-pos",
@@ -23526,6 +23527,8 @@
         "ch-scoreboard",
         "ch-scroll",
         "ch-search__x",
+        "ch-seg",
+        "ch-seg__b",
         "ch-sheet",
         "ch-skel",
         "ch-textarea"
@@ -29817,7 +29820,7 @@
         },
         {
           "name": "--ch-ledger-eyebrow",
-          "value": "#5f5230",
+          "value": "#4f4426",
           "scope": "[data-ui='clubhouse']"
         },
         {
@@ -33483,6 +33486,7 @@
       "file": "src/clubhouse/styles/tournaments-home.css",
       "classes": [
         "ch-btn",
+        "ch-es__text",
         "ch-feat__foot",
         "ch-feat__title",
         "ch-lgr__meta",
@@ -33502,7 +33506,8 @@
         "ch-tour-home-setup__go",
         "ch-tour-home-setup__plate",
         "ch-tour-home__today",
-        "ch-tour-home__up"
+        "ch-tour-home__up",
+        "ch-trn-lead"
       ],
       "tokens": []
     },

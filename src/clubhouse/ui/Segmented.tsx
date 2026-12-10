@@ -16,6 +16,8 @@ export interface SegOption<V extends string> {
   className?: string;
   /** A `data-*` hook on the option's button. */
   data?: Record<string, string>;
+  /** The option's button id, for a tab list whose panel is labelled by its tab (`aria-labelledby`). */
+  id?: string;
 }
 
 /**
@@ -140,6 +142,7 @@ export function Segmented<V extends string>({
               refs.current[i] = el;
             }}
             type="button"
+            id={o.id}
             role={tabs ? 'tab' : 'radio'}
             aria-checked={tabs ? undefined : on}
             aria-selected={tabs ? on : undefined}
