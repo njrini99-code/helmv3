@@ -101,8 +101,14 @@ describe('hook wiring is real', () => {
 });
 
 describe('database access and destructive-operation permissions', () => {
-  it('no Supabase tool is denied or gated: the full connector (owner, 2026-12-09)', () => {
-    expect([...ask, ...deny].filter((r) => /supabase|e139bbde/i.test(r))).toEqual([]);
+  it('no Supabase tool is denied; only apply_migration and execute_sql ask, under both names (owner, 2026-12-09)', () => {
+    expect(deny.filter((r) => /supabase|e139bbde/i.test(r))).toEqual([]);
+    expect(ask.filter((r) => /supabase|e139bbde/i.test(r)).sort()).toEqual([
+      'mcp__claude_ai_Supabase__apply_migration',
+      'mcp__claude_ai_Supabase__execute_sql',
+      'mcp__e139bbde-4728-4ed3-977f-7b1b22f4b69c__apply_migration',
+      'mcp__e139bbde-4728-4ed3-977f-7b1b22f4b69c__execute_sql',
+    ]);
   });
 
   it('Vercel is never denied; only MCP deploy, promote, rollback and domain buys ask (owner, 2026-10-07)', () => {

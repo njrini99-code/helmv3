@@ -34,6 +34,10 @@ describe('knownRoutineNames', () => {
     expect(names.has('com.helm.bridge-rca-repair')).toBe(true);
     expect(names.has('helm-demo-readiness')).toBe(true);
   });
+  it('collects the launchd_label of an active launchd routine', () => {
+    const doc = { routines: [{ id: 'worktrees-retire', trigger: 'launchd', launchd_label: 'com.helm.worktrees-retire' }] };
+    expect(knownRoutineNames(doc).has('com.helm.worktrees-retire')).toBe(true);
+  });
   it('handles an empty registry', () => {
     expect(knownRoutineNames({ routines: [] }).size).toBe(0);
     expect(knownRoutineNames({}).size).toBe(0);

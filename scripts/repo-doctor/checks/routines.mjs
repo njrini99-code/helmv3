@@ -25,11 +25,12 @@ export function plistLabel(xml) {
   return m ? m[1] : null;
 }
 
-/** The set of names config/routines.yml already accounts for: ids + any recorded launchd_label / scheduled-task basename. */
+/** The set of names config/routines.yml already accounts for: ids + any recorded launchd_label (own or superseded) / scheduled-task basename. */
 export function knownRoutineNames(routinesDoc) {
   const names = new Set();
   for (const r of routinesDoc?.routines ?? []) {
     if (r.id) names.add(r.id);
+    if (r.launchd_label) names.add(r.launchd_label);
     for (const s of r.superseded ?? []) {
       if (s.launchd_label) names.add(s.launchd_label);
     }
