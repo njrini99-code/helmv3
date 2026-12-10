@@ -18,7 +18,7 @@ import type { ReactNode } from 'react';
  * Shared between `/admin` and `/golf/admin` — this used to be two
  * byte-identical copies under src/app (`src/app/admin/_motion-provider.tsx`
  * and `src/app/golf/admin/_motion-provider.tsx`, differing only in their
- * docblocks), which both files now re-export from here.
+ * docblocks); both layouts now import it from here.
  */
 export function AdminMotionProvider({ children }: { children: ReactNode }) {
   return <LazyMotion features={loadFeatures}>{children}</LazyMotion>;

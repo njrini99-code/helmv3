@@ -1,6 +1,6 @@
 import 'server-only';
 import { isTourSchemaMissing } from '@/lib/golf/tournament-refusals';
-import { tourTable } from './tournaments-db';
+import { tourTable } from '@/lib/golf/tournaments/db';
 import type { ChCalRoundRef } from '../screens/calendar/model';
 
 type RoundRow = {

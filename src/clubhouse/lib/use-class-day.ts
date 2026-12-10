@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { observeRealtimeChannel } from '@/lib/observability/supabase/realtime';
 import { readMyClassDay, readTeamClassDay, type ChClassRead } from '../data/class-day';
-import type { ChClassDay, ChMyClassDay } from '../data/class-day-shape';
+import type { ChClassDay, ChMyClassDay } from '@/lib/golf/class-day-shape';
 import { instantAt } from '../data/class-status';
 import { chReport } from './track';
 import { useNow } from './use-now';

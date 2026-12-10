@@ -22,7 +22,6 @@ const ALLOW: Record<keyof typeof GROUPS, Record<string, number>> = {
     'screens/settings/phone/StaffPhone.tsx': 2,
     'screens/settings/phone/TeamPhone.tsx': 1,
     'shell/BellStacks.tsx': 2,
-    'styles/coachhelm-ask.css': 4,
     'styles/coachhelm-thread.css': 10,
     'styles/hub.css': 7,
     'styles/qualifiers.css': 22,

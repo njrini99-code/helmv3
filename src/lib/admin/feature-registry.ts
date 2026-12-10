@@ -197,12 +197,10 @@ export const FEATURE_REGISTRY: readonly FeatureDef[] = [
     label: 'Stats & Analytics',
     app: 'golfhelm',
     actions: {
-      'src/app/golf/actions/stats.ts': 'ALL',
       'src/app/golf/actions/stats-data.ts': 'ALL',
       'src/app/golf/actions/stats-intelligence.ts': 'ALL',
       'src/app/golf/actions/stats-leak-maps.ts': 'ALL',
       'src/app/golf/actions/shot-analytics.ts': 'ALL',
-      'src/app/golf/actions/team-sg-baseline.ts': 'ALL',
     },
     primaryTable: 'golf_player_stats_cache',
     heartbeatTable: 'golf_player_stats_cache',
@@ -556,7 +554,6 @@ export const FEATURE_REGISTRY: readonly FeatureDef[] = [
     label: 'Coach Dashboard & Command Palette',
     app: 'golfhelm',
     actions: {
-      'src/app/golf/actions/command-palette.ts': 'ALL',
       'src/app/golf/actions/dashboard-data.ts': [
         'getCoachDashboardData',
         'getCachedCoachDashboardData',
@@ -640,10 +637,7 @@ export const FEATURE_REGISTRY: readonly FeatureDef[] = [
     label: 'Admin Platform (self-referential)',
     app: 'golfhelm',
     actions: {
-      'src/app/golf/actions/admin-bi-data.ts': 'ALL',
       'src/app/golf/actions/admin-dashboard-data.ts': 'ALL',
-      'src/app/golf/actions/admin-incidents-data.ts': 'ALL',
-      'src/app/golf/actions/admin-people-data.ts': 'ALL',
       'src/app/golf/actions/admin-system-data.ts': 'ALL',
       'src/app/golf/actions/admin-tracer-data.ts': 'ALL',
       'src/app/golf/actions/admin/rollup-c.ts': 'ALL',
@@ -757,7 +751,6 @@ export const FEATURE_REGISTRY: readonly FeatureDef[] = [
       'src/app/golf/actions/team-category-insights.ts': 'ALL',
       'src/app/golf/actions/coachhelm-data.ts': 'ALL',
       'src/app/golf/actions/causal-relationships.ts': 'ALL',
-      'src/app/golf/actions/signal-groups.ts': 'ALL',
     },
     primaryTable: 'golf_patterns_v2',
     heartbeatTable: 'golf_patterns_v2',
@@ -775,7 +768,6 @@ export const FEATURE_REGISTRY: readonly FeatureDef[] = [
     app: 'coachhelm',
     actions: {
       'src/app/golf/actions/coachhelm-analytics.ts': 'ALL',
-      'src/app/golf/actions/player-effectiveness.ts': 'ALL',
       'src/app/golf/actions/insight-attribution.ts': 'ALL',
     },
     primaryTable: 'golf_insight_effectiveness',
@@ -825,7 +817,6 @@ export const FEATURE_REGISTRY: readonly FeatureDef[] = [
       'src/app/golf/actions/round-review-sequence-attribution.ts': 'ALL',
       'src/app/golf/actions/round-review-narrative.ts': 'ALL',
       'src/app/golf/actions/round-recap.ts': 'ALL',
-      'src/app/golf/actions/v3/llm.ts': 'ALL',
       'src/app/golf/actions/insights-player-analysis.ts': ['generateRoundReview'],
     },
     primaryTable: 'golf_round_reviews',
@@ -887,8 +878,6 @@ export const FEATURE_REGISTRY: readonly FeatureDef[] = [
     app: 'coachhelm',
     actions: {
       'src/app/golf/actions/drills.ts': 'ALL',
-      'src/app/golf/actions/v3/practice-rx.ts': 'ALL',
-      'src/app/golf/actions/v3/team-practice-rx.ts': 'ALL',
     },
     primaryTable: 'golf_drills',
     heartbeatTable: 'golf_drills',
@@ -905,8 +894,6 @@ export const FEATURE_REGISTRY: readonly FeatureDef[] = [
     app: 'coachhelm',
     actions: {
       'src/app/golf/actions/v3/goals.ts': 'ALL',
-      'src/app/golf/actions/v3/goal-progress.ts': 'ALL',
-      'src/app/golf/actions/v3/focus-area-progress.ts': 'ALL',
       'src/app/golf/actions/v3/intent.ts': 'ALL',
     },
     primaryTable: 'golf_goals',
@@ -1683,7 +1670,7 @@ export const FEATURE_AREA_ALIASES: Readonly<Record<string, FeatureKey>> = {
   // src/app/golf/actions/round-partial.ts + shot-actions.ts — savePartialRound/deleteShot/updateShot are
   // already listed under round_tracking's own `actions` manifest above.
   shot_tracking: 'round_tracking',
-  // src/app/golf/actions/stats.ts — cache invalidation for the stats surface.
+  // The removed src/app/golf/actions/stats.ts tagged cache invalidation this way; kept for events already recorded.
   stats_cache: 'stats_analytics',
   // src/lib/coachhelm/v2/mining/** — pattern-miner and causal-engine are engine
   // internals, not a separate product surface.

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { refetchTeamClassDay, useTeamClassDay } from '../../lib/use-class-day';
 import { loadScheduleCoverage, loadTeamTerms, type ChScheduleCoverage } from '../../data/class-day';
-import type { ChClassTerm } from '../../data/class-day-shape';
+import type { ChClassTerm } from '@/lib/golf/class-day-shape';
 import { useChClock } from '../../lib/use-clock';
 import { useClassAwareness } from '../../shell/context';
 import { Swap } from '../../ui/Swap';

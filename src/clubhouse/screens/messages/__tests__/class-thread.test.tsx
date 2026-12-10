@@ -1,7 +1,7 @@
 import { LazyMotion, domAnimation } from 'motion/react';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '../../../data/class-day-shape';
+import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '@/lib/golf/class-day-shape';
 import { directClassPlayer, type ChThreadClassDay } from '../class-thread';
 import type { ChConv, ChPerson } from '../model';
 import { ThreadClassSub } from '../ThreadClassSub';

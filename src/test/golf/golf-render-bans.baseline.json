@@ -12,8 +12,6 @@
     "src/app/golf/actions/round-review-system.ts": 1,
     "src/app/golf/actions/team-category-insights.ts": 6,
     "src/app/golf/actions/travel.ts": 1,
-    "src/app/golf/admin/crm/components/PipelineStats.tsx": 1,
-    "src/app/golf/admin/crm/components/badges/EngagementDetailDrawer.tsx": 1,
     "src/app/golf/admin/crm/components/dashboard/weekly-pulse-math.ts": 2,
     "src/app/golf/admin/crm/components/resend/ResendActivityView.tsx": 2,
     "src/app/golf/admin/crm/components/resend/shared.tsx": 3,

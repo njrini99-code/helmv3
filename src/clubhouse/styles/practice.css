@@ -483,13 +483,6 @@ span.ch-prc-tile__it {
 .ch-prc-when .ch-field__help {
   margin: 0;
 }
-/* Once it is on the calendar its day and time are a line: a plan that failed after it is planned on it, not on a second one. */
-.ch-prc-new__made {
-  margin: 0;
-  font: var(--ch-type-14);
-  letter-spacing: var(--ch-track-14);
-  color: var(--ch-text-secondary);
-}
 /* A form in the desk's modal: its fields, then anything the save had to say. */
 .ch-prc-sheetform {
   display: grid;

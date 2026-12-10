@@ -11,7 +11,7 @@
  *
  * Opening a sheet, navigating, or tapping a generic button fires NOTHING.
  *
- * Everything delegates to `fwHaptic` in `lib/fairway/haptics.ts`, which owns the
+ * Everything delegates to `fwHaptic` in `lib/native-haptics.ts`, which owns the
  * per-app preference, the web no-op and the priority-aware throttle (a later,
  * weightier event in the same gesture beats an earlier generic one).
  */
@@ -20,7 +20,7 @@ import {
   fwHapticSequence,
   fwScrub,
   type FwHapticKind,
-} from '@/lib/fairway/haptics';
+} from '@/lib/native-haptics';
 
 export type HapticEvent = 'select' | 'commit' | 'checkpoint' | 'success' | 'warning' | 'error';
 

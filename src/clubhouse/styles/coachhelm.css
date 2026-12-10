@@ -488,10 +488,6 @@
   background: var(--ch-ivory-25);
   box-shadow: var(--ch-elevation-card);
 }
-.ch-hl-sk__tabs {
-  display: flex;
-  align-items: center;
-}
 .ch-hl-sk__col {
   display: flex;
   flex-direction: column;

@@ -20,21 +20,6 @@
   padding: 4px 0;
 }
 
-/* A view's note under its title: where the read comes from and how fresh it is. */
-.ch-hv-basis {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 16px;
-  font: var(--ch-type-footnote);
-  font-weight: var(--ch-fw-400);
-  color: var(--ch-text-tertiary);
-}
-.ch-hv-basis b {
-  font-weight: 600;
-  color: var(--ch-ink-700);
-}
-
 /* Phone: the skeletons' fixed-width bars never run past the screen. */
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
   .ch-hv[aria-busy='true'] .ch-skel {

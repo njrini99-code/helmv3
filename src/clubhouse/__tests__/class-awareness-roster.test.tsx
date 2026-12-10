@@ -22,7 +22,7 @@ vi.mock('@/app/golf/actions/roster', () => ({ removePlayerFromTeam: vi.fn() }));
 vi.mock('@/app/golf/actions/team-management', () => ({ setPlayerAvailabilityCoachNote: vi.fn(), updatePlayerStatus: vi.fn(), setPlayerAvailability: vi.fn() }));
 vi.mock('@/app/golf/actions/teams', () => ({ acceptJoinRequest: vi.fn(), rejectJoinRequest: vi.fn(), getTeamJoinRequests: vi.fn(async () => ({ success: true, data: [] })) }));
 vi.mock('@/app/golf/actions/v3/intent', () => ({ setIntent: vi.fn() }));
-const live = vi.hoisted(() => ({ day: null as import('../data/class-day-shape').ChClassDay | null, now: null as number | null, calls: [] as Array<{ team: string | null; enabled: boolean | undefined }> }));
+const live = vi.hoisted(() => ({ day: null as import('@/lib/golf/class-day-shape').ChClassDay | null, now: null as number | null, calls: [] as Array<{ team: string | null; enabled: boolean | undefined }> }));
 vi.mock('../lib/use-class-day', () => ({
   useTeamClassDay: (team: string | null, opts: { enabled?: boolean } = {}) => {
     live.calls.push({ team, enabled: opts.enabled });
@@ -32,7 +32,7 @@ vi.mock('../lib/use-class-day', () => ({
 }));
 import './dialog-polyfill';
 
-import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '../data/class-day-shape';
+import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '@/lib/golf/class-day-shape';
 import { PREVIEW_ROSTER } from '../preview/fixtures-roster';
 import { Roster } from '../screens/roster/Roster';
 import { ClubhouseMarker } from '../shell/context';

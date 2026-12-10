@@ -22,7 +22,7 @@
  * never drift from the tab bar it classifies.
  *
  * Motion provider: `AdminLayout` already mounts `AdminMotionProvider`
- * (src/app/admin/_motion-provider.tsx), which wraps the ENTIRE /admin subtree
+ * (src/components/admin/motion-provider.tsx), which wraps the ENTIRE /admin subtree
  * in `<LazyMotion features={loadFeatures}>` (non-strict `domAnimation`) — so
  * this template uses `m` directly and does NOT mount a second LazyMotion
  * (that would be pure waste; the first one already code-splits the feature

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
-import type { ChMyClassDay } from '../../data/class-day-shape';
+import type { ChMyClassDay } from '@/lib/golf/class-day-shape';
 import { classLabel, windowRange, type ChStatusTextOptions } from '../../data/class-status';
 import { Button } from '../../ui/Button';
 import { Modal } from '../../ui/Modal';

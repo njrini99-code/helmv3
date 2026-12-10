@@ -32,7 +32,7 @@ import { EntryField, type SceneStage } from '@/components/baseball/scenes/EntryF
 import { resolveSceneVariant, type SceneVariant } from '@/lib/entry/greeting';
 import { flFraunces } from '@/components/marketing/first-light/fonts';
 import { EditorialFrame } from './_components/EditorialFrame';
-import { StepProgress } from './_components/StepProgress';
+import { StepProgress } from '@/components/baseball/onboarding/StepProgress';
 import { OptionCard } from './_components/OptionCard';
 import '@/components/marketing/first-light/first-light.css';
 import './onboarding-entry.css';

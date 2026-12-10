@@ -102,7 +102,7 @@ const IMPACT_MAP = {
 // file already imports triggerHaptic from capacitor.ts). It used to be a
 // private copy here, which is why the off switch only governed fwHaptic's 13
 // call sites and missed the 164 that call triggerHaptic directly.
-// Re-exported so existing `@/lib/fairway/haptics` importers keep working.
+// Re-exported so callers take the preference from the haptic layer itself.
 import { areHapticsEnabled } from '@/lib/utils/haptics-pref';
 
 export { areHapticsEnabled, setHapticsEnabled } from '@/lib/utils/haptics-pref';

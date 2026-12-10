@@ -26,7 +26,6 @@ const SELECTED_PAINTS: Record<string, number> = {
   'styles/coachhelm-file.css': 2,
   'styles/coachhelm-plan.css': 1,
   'styles/coachhelm-team.css': 1,
-  'styles/coachhelm-thread.css': 4,
   'styles/coachhelm.css': 1,
   'styles/home.css': 2,
   'styles/hub.css': 11,

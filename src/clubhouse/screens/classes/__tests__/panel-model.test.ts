@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ChClassBlock, ChClassDayPlayer, ChMyClassDay } from '../../../data/class-day-shape';
+import type { ChClassBlock, ChClassDayPlayer, ChMyClassDay } from '@/lib/golf/class-day-shape';
 import { coachesSee, panelNotices, panelTop } from '../panel-model';
 
 /** Wednesday 2026-10-14 in New York is EDT (UTC-4). */
