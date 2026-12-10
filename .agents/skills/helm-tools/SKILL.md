@@ -44,6 +44,13 @@ so a needless re-render is visible; its toolbar pauses scanning. Use it with Rea
 
 Rules:
 
+- Local env files (owner, 2026-12-09): `.env.local` is staging, built by
+  `npm run env:staging` (it leaves out email, push, the production KV cache,
+  Inngest, outside-service tokens and production accounts). The production set
+  is `.env.dev-prod.local`, which Next never loads by itself; only
+  `npm run dev:prod` passes it. `npm run dev` refuses to start against
+  production, and worktrees never link an env file that names production.
+  `npm run env:staging -- --check` shows what each file points at.
 - Vercel Preview and local development read **staging**. Production reads
   **production**. A preview is safe to click through; it is not production.
 - During an audit, the connector answers for staging only. The audit session
@@ -62,10 +69,12 @@ Rules:
 
 ## 2. Browsers: which engine, for what
 
-The standard is `.claude/rules/browsers.md`. In short: **W** Playwright WebKit
-(default, phone), **S** real Safari (Apple's Safari MCP, Simulator Safari),
-**D** the real iPhone (the only proof of smoothness), **C** Chromium (only what
-Chromium alone measures, labelled). Every finding names its tier.
+The standard is `.claude/rules/browsers.md` (owner, 2026-12-09). In short:
+**C** Chrome DevTools is the default for building, debugging and speed (numbers
+labelled Chromium); **W** Playwright WebKit at phone width is the final check
+every UI change gets before it is done, because the iOS app renders with WebKit;
+**S** real Safari (Apple's Safari MCP, Simulator Safari) and **D** the real
+iPhone (the only proof of smoothness) come third. Every finding names its tier.
 
 | Tool | Tier | Engine | Signed in how | Step by step |
 | --- | --- | --- | --- | --- |
@@ -77,10 +86,6 @@ Chromium alone measures, labelled). Every finding names its tier.
 | Real iPhone | D | iOS Safari | Nick signs in on the phone | `scripts/phone/` (README there): `wda-start.sh`, then `chunk.sh <plan>` for Animation Hitches mapped to steps. Web Inspector: Mac Safari > Develop > the iPhone > the page > Timelines > Frames. Needs the cable and an unlocked phone. |
 | `chrome-devtools` MCP | C | Chrome, isolated profile | Not signed in (`--isolated`) | Traces (`performance_start_trace` / `stop` / `analyze_insight`; `ignoreCache` for a cold load), CPU and network throttling, `lighthouse_audit` (`mode: "snapshot"` audits the page as it stands, signed in; `device: "mobile"`; no performance category), memory (`--memoryDebugging`: heap snapshots, `compare_heapsnapshots`, retained-by-context), logpoints (`set_logpoints`), `get_css_styles` (computed and matched rules, inherited, pseudo-elements, `@keyframes`, `@position-try`: why a style wins). Closer to the phone: `emulate` with `viewport: "402x874x3,mobile,touch"` and an iPhone `userAgent` (still Chromium; no safe areas). Files save under `~/helm-audit-runs/` (`--workspace`). The audit config blocks production URLs. `--autoConnect` to your own Chrome only when Nick says so in that session. |
 | `next-devtools` MCP | n/a | Next dev server | n/a | Runtime errors, routes, logs, compile issues and server-action lookups from a running `next dev` (Next 16 serves its MCP endpoint by default). Telemetry off. |
-
-The user-scope `safari` server on Nick's Mac (community `safari-mcp`) drives
-his own signed-in Safari; it is not the standard. Use `safari-native` for
-tier S.
 
 Extra tools the Playwright servers carry (`--caps
 vision,devtools,network,storage,testing --snapshot-boxes`, in both `.mcp.json`

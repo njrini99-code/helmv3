@@ -353,6 +353,9 @@ export async function createWorkspace(opts = {}) {
   // 10. Runtime inputs stay linked to canonical, so credentials and tool
   // preferences do not drift between branches. Missing inputs stay missing.
   const runtime = shareWorkspaceRuntime({ canonicalRoot, workspaceRoot: path });
+  if (runtime.production?.length) {
+    warn(`not linked, they name the production database: ${runtime.production.join(', ')} (npm run env:staging)`);
+  }
   if (!runtime.linked.includes('.env.local')) {
     warn('canonical .env.local is unavailable; no empty replacement was generated');
   }
@@ -466,7 +469,7 @@ export function renderSummary({ path, branch, base, deps, reattached, upstream }
     `  workspace   ${path}`,
     ...branchLines,
     `  base        ${reattached ? "(unused — branch's own history)" : base}`,
-    '  env         shared canonical runtime, no production writes',
+    '  env         shared runtime from the main checkout; env files that name production are not linked',
     `  deps        ${deps}`,
     '',
     path,

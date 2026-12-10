@@ -9,9 +9,12 @@ Clubhouse (`src/clubhouse/**`) is GolfHelm's only coach and player UI. This file
 - Never deploy, preview included, and never merge a PR unless Nick asks in that conversation.
   Open PRs from `agent/*` branches; pushing those is fine.
 - Production database changes: write the forward-only migration and stop. Nick applies it.
-- One Supabase project is production for all three apps (`qmnssrrolpinvwjjnufo`); the other
-  (`ybmwektreyrwjscxlogv`) is staging for local and preview. Check `.env.local` before any script
-  that writes. Keep RLS and the sport prefixes (`golf_*`, `baseball_*`, `helm_lifting_*`) intact.
+- One Supabase project is production for all three apps
+  (`qmnssrrolpinvwjjnufo`); the other (`ybmwektreyrwjscxlogv`) is staging for
+  local and preview: `.env.local` is staging (`npm run env:staging`),
+  `npm run dev` refuses production, and `npm run dev:prod` is the deliberate way
+  to real data. Check `.env.local` before any script that writes. Keep RLS and
+  the sport prefixes (`golf_*`, `baseball_*`, `helm_lifting_*`) intact.
 - Never print or commit credentials. Never send email or messages on Nick's behalf unasked.
 - Files you did not change that are dirty belong to another session: leave them alone.
 - Report failed or skipped checks plainly. Never weaken, skip or delete a test to get green.
