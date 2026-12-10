@@ -18,7 +18,6 @@ export function ConvRowButton({ api, c, onOpen, bind, plain = false, 'data-ctl':
     type: "button" as const,
     className: "ch-ms-row" + (c.channel ? " is-channel" : "") + (isUnread(c) ? " is-unread" : "") + (api.selectedId === c.id ? " is-sel" : ""),
     "aria-current": api.selectedId === c.id ? ("true" as const) : undefined,
-    "aria-label": undefined as string | undefined,
     onClick: onOpen,
     ...bind,
   };
@@ -38,17 +37,21 @@ export function ConvRowButton({ api, c, onOpen, bind, plain = false, 'data-ctl':
   const fresh = newCountLabel(c);
   // MSG-7: one composed name, so VoiceOver reads who, how many unread, what was said last and by whom, when, and muted.
   // "N unread" already says what the drawn "N new" does, so the label says it once.
-  row["aria-label"] = convRowLabel(c, { hint, sender, preview, time });
+  // The name is this hidden sentence, not an aria-label: with an aria-label, axe's label-in-name rule (WCAG 2.5.3) wants
+  // every drawn word inside it in drawn order, and the drawn row runs "title, time, N new, sender: text" with no spaces
+  // between its blocks. The drawn parts are hidden from assistive tech, so VoiceOver reads the sentence once, as before.
+  const label = convRowLabel(c, { hint, sender, preview, time });
   const body = (
     <>
+      <span className="ch-sr-only">{label}</span>
       {c.group ? (
-        <span className="ch-ms-grp">
+        <span className="ch-ms-grp" aria-hidden="true">
           <Icon icon={c.channel ? Flag : Users} size={15} />
         </span>
       ) : (
         <Avatar name={convAvatarName(c)} id={convAvatarId(api, c)} size="lg" year={convYear(api, c)} />
       )}
-      <span className="ch-ms-row__main">
+      <span className="ch-ms-row__main" aria-hidden="true">
         <span className="ch-ms-row__top">
           {/* The unread dot sits in the name's line, so a long name still ellipsizes after it (MSG-109, MSG-113). */}
           <b>
@@ -97,9 +100,6 @@ export function ConvRowButton({ api, c, onOpen, bind, plain = false, 'data-ctl':
               ) : c.lastFailed ? "Last message didn’t load" : "No messages yet"}
             </span>
           </span>
-          {(
-            isUnread(c) ? <span className="ch-sr-only">{c.unread > 0 ? `${c.unread} unread` : "Marked unread"}</span> : null
-          )}
         </span>
       </span>
     </>
