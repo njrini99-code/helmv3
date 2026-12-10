@@ -13,11 +13,12 @@ Held items:     none
 
 ### Changed
 
-- `thread/Composer.tsx`: Edit fills the field, then one frame later focuses it with the caret at
-  the end. That frame used the old text's length, so a key typed before it moved the caret back
-  in front of what was just typed: "Bus at 6:15" plus " sharp" saved as "Bus at 6:15sharp". The
-  frame now leaves the field alone when it already has focus (a key put it there), and otherwise
-  puts the caret at the end of what the field holds.
+- `thread/Composer.tsx`: Edit fills the field, then one frame later focuses it
+  with the caret at the end. That frame used the old text's length, so a key
+  typed before it moved the caret back in front of what was just typed: "Bus at
+  6:15" plus " sharp" saved as "Bus at 6:15sharp". The frame now leaves the
+  field alone when it already has focus (a key put it there), and otherwise puts
+  the caret at the end of what the field holds.
 
 ### Why
 
@@ -25,7 +26,8 @@ Held items:     none
 
 ### Verification
 
-- `screens/messages/__tests__/composer-v2.test.tsx`: the frame held back until after a typed
-  key (fails without the fix, passes with it), and the frame with nothing typed (focus, caret at
-  the end). `__tests__/messages.test.tsx` passes (152 tests across both files).
+- `screens/messages/__tests__/composer-v2.test.tsx`: the frame held back until
+  after a typed key (fails without the fix, passes with it), and the frame with
+  nothing typed (focus, caret at the end). `__tests__/messages.test.tsx` passes
+  (152 tests across both files).
 - Screenshots: none (a one-frame timing case).

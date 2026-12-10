@@ -13,9 +13,10 @@ Held items:     none
 
 ### Changed
 
-- `lib/sheet-drag.ts`: exports `chTranslateY(translate)`. A dropped y (`0px`, which is how
-  a browser writes `0 0px`) and `none` read 0; an empty value reads NaN. Pull-to-refresh
-  uses it; sheets and the bell stacks already handled the dropped y their own way.
+- `lib/sheet-drag.ts`: exports `chTranslateY(translate)`. A dropped y (`0px`,
+  which is how a browser writes `0 0px`) and `none` read 0; an empty value reads
+  NaN. Pull-to-refresh uses it; sheets and the bell stacks already handled the
+  dropped y their own way.
 
 ### Verification
 

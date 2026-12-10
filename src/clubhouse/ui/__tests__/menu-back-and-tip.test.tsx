@@ -86,6 +86,9 @@ function fakeHistory(start: string) {
     at: () => idx,
     settle: async () => {
       await act(async () => {
+        // A task first: an unmount asks for its Back from a setTimeout(0) (lib/back-closes.ts), so until that runs nothing
+        // is pending yet. Without this, a busy CI runner that fired it late let the 20 ms below run out first (12-10).
+        await new Promise((r) => setTimeout(r, 0));
         for (let i = 0; i < 20 && pending > 0; i++) await new Promise((r) => setTimeout(r, 10));
         await new Promise((r) => setTimeout(r, 20));
       });
