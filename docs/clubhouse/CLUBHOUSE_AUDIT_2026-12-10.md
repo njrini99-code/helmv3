@@ -50,6 +50,12 @@ The text that stays on the page paint was measured at five times of day (dawn 07
 | Brief sentence (`.ch-hm-hero__brief`) | Coach Home phone | 9.68 | 4.5 | 7 |
 | Greeting, 34 px | Coach Home phone | 7.95 | 3 | — |
 | Section titles (`.ch-shs-sech`) | Stats phone | 14.15 | 3 | — |
+| Team line "Demo University Golf · 2026–27" (eyebrow ink) | Team Hub, Tournaments, Rounds phone | 6.42–6.48 | 4.5 | 7 |
+| "7 / tasks overdue" (KPI strip) | Team Hub phone | 5.95–6.00 | 4.5 | 7 |
+| "Recruiting" large title, mid-collapse at scroll 400 | Recruiting phone | 2.86 (dark 3.97) | 3 | — |
+| Selected day "T 10" | Calendar phone (dark) | 5.20 | 4.5 | 7 |
+
+Coach phone, light: 65 runs on the paint over dawn and noon. 16 are under 7:1 (5.95–6.95, mostly the eyebrow ink). Two are under 4.5: a covered run (`notPainted`) and the Recruiting title mid-collapse. Dark at night: 158 runs on the paint. 6 are under 7:1 and 1 is under its floor, the same Recruiting title (3.97, a large run, passes 3:1). Increase Contrast changed none of the dark numbers. The two desktop sets and the player phone were measured at golden hour (light), the paint's warmest point.
 
 - **What the pass found.** Nothing on the paint fails its floor. The light paint barely moves with the sun: the Home date reads 6.47 at dawn and 6.45 at night. Two things miss the 7:1 phone target, both on Home.
   - The date line, in `--ch-ledger-eyebrow` `#5f5230`, which computes to 5.84 at the paint's warmest point.
@@ -65,6 +71,27 @@ The text that stays on the page paint was measured at five times of day (dawn 07
   | Identity meta | Team Hub | 3.72 |
   | Board coins | CoachHelm | 2.29–4.45 |
   | Plates in dark | Qualifiers | 1.16–1.95 |
+
+## Contrast on the paint (after)
+
+Same tool, same clock and the same sets as the before pass. Data: `after/tod/tod-*.json`. The comparison script is `tools/compare-tod.mjs`, with probe artifacts removed: text under the dev pill, the frosted bar, and `notPainted`.
+
+| Set | Runs on the paint | Runs on the paint under 7:1 | Worst run on the paint |
+| --- | --- | --- | --- |
+| Coach phone, light (dawn, noon; W) | 176 → 76 | 40 → 8 | 2.86 → 6.63 |
+| Coach phone, dark (night; W) | 115 → 42 | 5 → 0 | 3.97 → 7.57 |
+| Player phone, light (golden; W) | 50 → 62 † | 8 → 2 | 6.24 → 6.69 |
+| Coach desk, light (golden; C) | 122 → 78 | 19 → 5 | 5.20 → 6.54 |
+| Player desk, light (golden; C) | 66 → 107 † | 13 → 4 | 5.20 → 6.57 |
+
+† The before pass measured player phone and both desks at scroll 0 only. The after pass added scroll 400, so their run counts rise. The worst run and the runs under 7:1 still compare.
+
+- **Every run left under 7:1 is the same ink:** the ghost Button's green, 6.5–6.9. The runs are "Today", "Roster limit", "Show 8 earlier days", "Insights and hours", "Filter", "Development" and Recruiting's sort. It is listed under Decisions.
+- **Nothing on the paint is under its floor on any set.**
+- **The under-floor rows left anywhere on a page are the same rows as before.** All are probe artifacts:
+  - CoachHelm's SVG coins, measured against the card (they pass on their own fill).
+  - Text under the dev pill: Settings' password line, a Messages bubble, and Recruiting's last row.
+  - Text under the frosted bar at scroll 400.
 
 ## Findings (before), worst first
 
@@ -146,10 +173,34 @@ These are data or model questions. The run changes no data, permissions or meani
 
 ## Decisions
 
-- **Text on the paint: options rendered.** For the two worst screens, Home (coach, phone and desk) and Recruiting desk, two or three treatments were rendered and compared in swapped pairs. See `options/`. The pick and the screenshots of the losers are listed in the polish log.
+- **Text on the paint: options rendered and picked blind.** The two worst screens were Home (coach desk) and Recruiting (desk). Each got two treatments, rendered light and dark at 1440. Two `clubhouse-design-reviewer` passes judged them blind (X and Y), with the order swapped between passes. Both passes picked the same winner on both screens. The shots and the key are in `options/` (`KEY.txt`, `blind1/`, `blind2/`); the losers' shots stay there.
+  - **Home: C over A.** C puts the whole head on one card. A put the brief alone on a card. Both reviewers asked for the same fix, and it is built: the class line is folded into the head card as its last row.
+  - **Recruiting: B over A.** B puts the list and the open prospect on one sheet. A gave them three separate cards. The fix both asked for is built: the search and the sort stay on one row.
+  - **For Nick:** the coach's desk Home head is now a card while every other page keeps its title on the paint. Both reviewers preferred it; one flagged the inconsistency.
 - **Dark primary key: kept at 4.98:1.** Reaching 7:1 needs `#185638`, which falls to 1.76:1 against the dark card. The key would sink into its surface. The label is a short bold key word, not body text, and passes the 4.5 floor. Nick's call if he wants it darker.
 - **Option F green title bars (owner, 21 Nov): kept.** Law 5's text in DESIGN_LANGUAGE still says "everything else is ivory paper". That doc drift is flagged, not changed.
 - **Player Home: held as built (owner, 7 Nov).** It is scored, not changed.
+- **Changed with their tests, for sign-off.** Each is a pinned value moved with its test at the same strictness:
+  - `--ch-ledger-eyebrow` `#5f5230` → `#4f4426` (`shell-reach-css.test.ts`).
+  - Coach Home's head class `ch-h-head` → `ch-h-head ch-h-head--card` (`home.test.tsx` CH-2308; it still checks that the first run matches the loaded page).
+- **Deferred to Nick: one change for the control families (S6).** Three places use a family other than Segmented:
+  - Team Hub's underline tabs (five sections with counts, too wide for a 402 Segmented).
+  - Qualifiers' status pills (pinned by tests as pressed buttons).
+  - The player's CoachHelm chips (four views and a link).
+  - Each swap changes the control's semantics (pressed buttons or links → a radio group) and rewrites pinned tests. That is a reviewed change of its own, not a last-hour one.
+- **For Nick: the ghost button's green on the paint.** These are the last runs on coach phone (light) under 7:1:
+  - "Today" (Calendar) and "Roster limit" (Roster), both ghost Buttons, 6.69.
+  - Recruiting's sort, 6.63–6.91.
+  - All pass the 4.5 floor. Reaching 7 means darkening `.ch-btn--ghost` in `ui.css` from `--ch-green-600` to `--ch-green-700` (today its hover colour). That recolours every ghost button in Clubhouse, so it is left for a decision rather than made overnight.
+- **Held as designed, not changed:**
+  - **Practice's empty state** (finding 26): the owner's W19 B page-empty anatomy, 12 Nov. Its title is 22pt under a 44pt page title.
+  - **Rounds' tee slot** (finding 27): the empty slot keeps rows aligned when a tee colour is unknown (phone premium sweep, 12 Nov).
+  - **Qualifiers' section heads on the paint:** large and well past 7:1, over grouped cards, the iOS pattern.
+  - **Team Hub's feature card on "No trips planned"** (finding 10): what the card shows when it is empty is a product call.
+- **Not defects after a second look:**
+  - **CoachHelm's board coins** (finding 17) read 5.63–6.47 light and 5.02–6.53 dark, measured in WebKit as each coin's text fill against its own circle (`tools/svgcoins.mjs`). The probe had read SVG text against the card behind the coin.
+  - **The Messages "Yo" bubble** (finding 19): the message is "Yo".
+  - **Qualifiers' dark plates** (finding 12) and the scrolled Hub rows: text under the frosted top bar at scroll 400 or 900. The same plates pass at rest.
 
 ## Method and limits
 
@@ -172,3 +223,17 @@ The rows are filled as each tab lands: what changed, the reviewer re-score, the 
 
 | Tab | Change | Re-score | Gates | Commit |
 | --- | --- | --- | --- | --- |
+| All (ink) | `--ch-ledger-eyebrow` `#5f5230` → `#4f4426`: 7.31 at the paint's worst point, 8.97 on cards. | see scorecard after | token tests 68/68; css; check | `ff3a67296` |
+| Stats | Desk sections keep their cards: the 7 Oct Ledger strip removed. | see scorecard after | css (ratchet lowered); check; changed | `bc0b1808e` |
+| Rounds | Desk season figures on a card. | see scorecard after | css; check; changed | `3ca5524f8` |
+| Roster | Handicap track 40 → 64px in all three column sets ("Avg̶andicap" gone). | see scorecard after | css; check; changed | `dec3b8312` |
+| Team Hub | The strip ("2 posts unacknowledged · 7 tasks overdue") on a card; the loading strip holds its height. | see scorecard after | css (ratchet lowered); check; changed | `33a33616d` |
+| Settings | Phone: groups are inset cards, the identity row is a card. Desk: the rail is a card. | see scorecard after | css (ratchet lowered); check; changed | `5680bd263` |
+| Home (coach) | Desk: the head is one card with the class line as its last row (option C). Phone: the brief and the class line are cards. The first-run and loading heads match. | see scorecard after | Home tests 41/309; elevation; css; check; changed | `f5645474e` |
+| Recruiting | Desk: the calendar line, the pipeline and one list-and-prospect sheet are on paper (option B). The skeleton head holds 152 → 177px (WebKit). Phone: the period line is on a card. | see scorecard after | css (ratchet lowered); check; changed | `3a63624ef`, `722de4c48` |
+| Calendar | Phone Day: the week strip and each day page are cards, and the loading Day matches. | see scorecard after | Calendar tests; css; check; changed | `230a322f5` |
+| Messages | Thread day markers: ink-4 → secondary (5.2 → above 7). | see scorecard after | Messages tests; css; check; changed | `56d338f71` |
+| Tournaments | The first-run set-up line is on its own card, its words beside the trophy. | see scorecard after | Tournaments tests; css; check; changed | `7d6515017` |
+| CoachHelm, Practice, Classes, Qualifiers | No change: law 1 holds, or the item is held or deferred (see Decisions). | see scorecard after | — | — |
+
+Every new paper surface reads the named card elevation (`--ch-elevation-card`, not the retiring `--ch-card-shadow`) and draws an outline under forced colours, which is what the elevation-roles test requires. The look rounds are in `after/r1` to `after/r7`.
