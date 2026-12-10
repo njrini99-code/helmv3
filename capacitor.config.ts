@@ -90,7 +90,8 @@ const config: CapacitorConfig = {
       scrollAssist: true,
       scrollPadding: true,
     },
-    PushNotifications: { presentationOptions: ['badge', 'sound', 'alert'] },
+    // Capacitor 9: iOS dropped 'alert'; 'banner' + 'list' are its replacement (shown on screen and in Notification Center).
+    PushNotifications: { presentationOptions: ['badge', 'sound', 'banner', 'list'] },
     // launchAutoHide MUST stay true. The only code path that hides this splash
     // is hideSplashScreen() in CapacitorProvider, which runs after the WebView
     // has fetched the remote app, downloaded the bundle and hydrated React.
@@ -112,6 +113,9 @@ const config: CapacitorConfig = {
       showSpinner: false,
     },
     StatusBar: { style: 'LIGHT' },
+    // Capacitor 9 defaults to 'native' insets. 'css' keeps the v8 edge-to-edge layout the web UI is built for
+    // (it pads with env(safe-area-inset-*) itself).
+    SystemBars: { insetsHandling: 'css' },
   },
 };
 
