@@ -34,5 +34,5 @@ Held items:     none
 ### Fixed after the cold re-score
 
 - **The list's Class and Hometown columns are back on the desk.** The sheet's edges had taken 32px from the list: 636px at 1440 with the panel open, 668px before. That put it under the 660px container query that folds both columns under the name.
-  - On the sheet they keep their columns down to 600px, above the 620px at which the search and the sort wrap.
+  - On the sheet they keep their columns down to 620px, where the search and the sort wrap, and fold with them below it.
   - With the next-step column showing, the 820px rule still folds them, as before.

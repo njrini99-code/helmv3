@@ -2255,9 +2255,9 @@
   }
   /* The sheet's edges take 32px from the list, which put it under the 660px at which class and hometown fold under the
      name (636px at 1440 with the panel open; 668px before). The name column has the room, so on the sheet they keep
-     their columns down to 600px, still wider than the 620px at which the search and the sort wrap. With the next step
-     column the 820px rule still folds them, as before. */
-  @container ch-rec-list (min-width: 600px) and (max-width: 660px) {
+     their columns down to the 620px at which the search and the sort wrap, and fold with them below it. With the next
+     step column the 820px rule still folds them, as before. */
+  @container ch-rec-list (width > 620px) and (width <= 660px) {
     .ch-rec[data-canopy] .ch-rec-tb:not(:has(th.is-next)) :is(.is-class, .is-town) {
       display: table-cell;
     }
