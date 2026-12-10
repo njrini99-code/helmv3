@@ -402,6 +402,16 @@ export function classifyWorktree(facts) {
       reason: `PR #${f.prNumber} MERGED and every change on ${short(f.localSha)} is already in main`,
     };
   }
+  // Nothing of its own to lose (2026-12-10): a checkout whose tip adds no commit to origin/main (an isolated subagent's
+  // checkout that worked elsewhere, or one left on main), or whose every commit is already on a pushed branch (a worker
+  // branch merged into a train that was pushed). Before this, both fell to "no upstream" below and were kept forever:
+  // twelve such checkouts (about 2 GiB each) had piled up when the disk reserve refused a new worktree.
+  if (f.uniqueCommits === 0) {
+    return { verdict: PARKABLE, reason: `no commits beyond origin/main (${short(f.localSha)})` };
+  }
+  if (f.onRemoteBranch) {
+    return { verdict: PARKABLE, reason: `every commit is on ${f.onRemoteBranch}` };
+  }
   if (!f.upstream || !f.remoteSha) {
     if (mergedExact) {
       const what = f.upstream ? `${f.upstream} is gone` : 'no upstream';

@@ -285,8 +285,19 @@ for (const w of wts) {
   const contentInMain =
     pr.state === 'MERGED' && pr.headSha && pr.headSha !== localSha ? isContentInMain(localSha) : null;
 
+  // Facts for "nothing of its own to lose": commits beyond origin/main, and a pushed branch holding the tip.
+  const unique = localSha ? uniqueCommits(localSha) : null;
+  const onRemoteBranch =
+    localSha && unique !== 0 && !isCanonical
+      ? (git(['branch', '-r', '--contains', localSha, '--format=%(refname:short)']) ?? '')
+          .split('\n')
+          .map((l) => l.trim())
+          .find((l) => l && !l.endsWith('/HEAD') && l !== upstream && l !== `origin/${w.branch}`) ?? null
+      : null;
   const wFacts = {
     path: w.path,
+    uniqueCommits: unique,
+    onRemoteBranch,
     isCanonical,
     isCurrentExecution: resolve(SELF).startsWith(resolve(w.path)) && !isCanonical,
     branch: w.branch,
