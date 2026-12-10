@@ -18,9 +18,9 @@ describe('classifyChanged', () => {
   });
 
   it('keeps scripts and hooks out of the src zero-warning lint and out of the type check', () => {
-    const plan = classifyChanged(['scripts/check-changed.mjs', '.claude/hooks/route-prompt.mjs', 'scripts/foo.ts']);
+    const plan = classifyChanged(['scripts/check-changed.mjs', '.claude/hooks/deps-hygiene.mjs', 'scripts/foo.ts']);
     expect(plan.lintSrc).toEqual([]);
-    expect(plan.lintOther).toEqual(['scripts/check-changed.mjs', '.claude/hooks/route-prompt.mjs', 'scripts/foo.ts']);
+    expect(plan.lintOther).toEqual(['scripts/check-changed.mjs', '.claude/hooks/deps-hygiene.mjs', 'scripts/foo.ts']);
     expect(plan.types).toBe(false);
   });
 

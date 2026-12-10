@@ -40,11 +40,8 @@ asserted here — see `.claude/rules/database.md`.
 | SessionStart | `(all tools)` | `.claude/hooks/session-context.sh` | yes | no — records/reports only |
 | SessionStart | `(all tools)` | `.claude/hooks/stamp-workspace.mjs` | yes | no — records/reports only |
 | SessionStart | `(all tools)` | `.claude/hooks/deps-hygiene.mjs` | yes | no — records/reports only |
-| SessionStart | `compact\|resume` | `.claude/hooks/restore-session-state.mjs` | yes | no — records/reports only |
 | WorktreeCreate | `(all tools)` | `.claude/hooks/worktree-create.mjs` | yes | no — records/reports only |
 | WorktreeRemove | `(all tools)` | `.claude/hooks/worktree-remove.mjs` | yes | no — records/reports only |
-| UserPromptSubmit | `(all tools)` | `.claude/hooks/route-prompt.mjs` | yes | no — records/reports only |
-| PreCompact | `(all tools)` | `.claude/hooks/save-session-state.mjs` | yes | no — records/reports only |
 | PreToolUse | `mcp__.*\|Bash\|WebFetch` | `.claude/hooks/no-prod-in-audit.mjs` | yes | yes |
 | PostToolUse | `Bash` | `.claude/hooks/deps-hygiene.mjs` | yes | no — records/reports only |
 
