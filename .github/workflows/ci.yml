@@ -235,12 +235,25 @@ jobs:
         continue-on-error: true
         run: |
           rc=0
-          for check in knowledge:doc-inventory:check knowledge:feature-map:check enforcement:check tool-authority:check; do
+          for check in knowledge:doc-inventory:check knowledge:feature-map:check knowledge:npm-scripts:check enforcement:check tool-authority:check; do
             echo "::group::$check"
             node scripts/github/pr-drift-gate.mjs --allow-merge-skew -- npm run "$check" || rc=1
             echo "::endgroup::"
           done
           exit "$rc"
+
+      # What the docs and settings say about the tooling, against what is
+      # installed (scripts/checks/check-tooling-drift.mjs): a version a current
+      # doc states that package-lock.json lacks, an MCP server the agent index
+      # does not name, and an allow/ask rule for an MCP tool missing from the
+      # committed tool snapshot (config/mcp-tool-snapshot.json). The last one
+      # matters most: a permission rule for a renamed tool never fires and looks
+      # exactly like one that works. Offline; `npm run mcp:snapshot` refreshes
+      # the snapshot from a signed-in session.
+      - name: Tooling drift
+        id: tooling_drift
+        continue-on-error: true
+        run: npm run check:tooling-drift
 
       # Fails when memory/**, CLAUDE.md, AGENTS.md or .claude/rules/* name a
       # golf_*/baseball_* database object that does not exist in

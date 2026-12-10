@@ -109,13 +109,16 @@ describe('database access and destructive-operation permissions', () => {
     ]);
   });
 
-  it('Vercel is never denied; exactly these MCP tools ask, under both names (owner, 2026-10-07; aliases and rolling releases 2026-12-09)', () => {
+  it('Vercel is never denied; exactly these MCP tools ask, under both names (owner, 2026-10-07; aliases, rolling releases, pause, firewall and domain transfer 2026-12-09)', () => {
     const isVercel = (r: string) => /vercel|fba2ada3/i.test(r);
     expect(deny.filter(isVercel)).toEqual([]);
     const tools = [
-      'request_promote', 'request_rollback', 'create_deployment', 'deploy_to_vercel', 'buy_domain', 'buy_domains',
-      'buy_single_domain', 'assign_alias', 'start_rolling_release', 'approve_rolling_release_stage', 'complete_rolling_release',
+      'request_promote', 'request_rollback', 'create_deployment', 'buy_domain', 'assign_alias', 'start_rolling_release',
+      'approve_rolling_release_stage', 'complete_rolling_release', 'create_or_transfer_domain', 'pause_project',
+      'unpause_project', 'accept_project_transfer_request', 'put_firewall_config', 'update_firewall_config',
     ];
+    // Every name here must exist in the live connector: check:tooling-drift compares the ask list with
+    // config/mcp-tool-snapshot.json (deploy_to_vercel, buy_domains and buy_single_domain were removed by Vercel).
     const expected = ['mcp__claude_ai_Vercel__', 'mcp__fba2ada3-c190-4053-b91a-3e81f5296483__'].flatMap((p) => tools.map((t) => p + t));
     expect(ask.filter(isVercel).sort()).toEqual(expected.sort());
   });
