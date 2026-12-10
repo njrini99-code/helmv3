@@ -177,13 +177,9 @@ evidence are in each page's `changes/2026-10-27-*.md` (branch
   `20261001000000` (Q-120), `20261017102000` (attendance), `20261023152000`
   (round save) and `20261024151000` (standing); #2381 adds one more. The code
   reads around each missing one.
-- **Flags:** `golf_clubhouse_ui` and `golf_tournaments_v1` are off in
-  production. Turning Clubhouse on is the owner's call.
-- **Tournaments is not ready to turn on.** Five of its views are still the
-  base's placeholders ("… isn't built yet"): Lineup, Link rounds, Live round,
-  Edit event and the player's view, and "Build lineup", "Edit lineup" and
-  "Follow live" lead to them. Keep `golf_tournaments_v1` off in production
-  until they are built.
+- **Flags:** `golf_clubhouse_ui` is off in production. Turning Clubhouse on
+  is the owner's call. Tournaments was turned on in production and its
+  `golf_tournaments_v1` flag was removed 2026-12-10: it is always on.
 - **Found, not changed (follow-up):** `.ch-root p` and `.ch-root h1..h3`
   (`styles/base.css`) outrank every one-class rule, so about 100 page rules
   that give a `p` or a heading a margin never apply. Pages were reviewed as

@@ -74,32 +74,25 @@ beforeEach(() => {
   mock.send.mockReset().mockResolvedValue({ success: true });
 });
 
-async function loadedHook(classAwareness?: boolean) {
-  const hook = renderHook(() => useGolfMessages(CONVERSATION, 'viewer', { deferMarkRead: true, ...(classAwareness === undefined ? {} : { classAwareness }) }));
+async function loadedHook() {
+  const hook = renderHook(() => useGolfMessages(CONVERSATION, 'viewer', { deferMarkRead: true }));
   await waitFor(() => expect(hook.result.current.loading).toBe(false));
   return hook;
 }
 const fields = (i = 0) => mock.projections[i]!.split(',').map((f) => f.trim());
 
 describe('loading the caption columns', () => {
-  it('with class awareness off no read names them', async () => {
-    await loadedHook();
-    expect(fields()).not.toContain('notify_anyway');
-    expect(fields()).not.toContain('notify_anyway_pushed_at');
-    expect(fields()).toContain('reply_to_id');
-  });
-
-  it('with class awareness on the read carries them, and a stamped message arrives stamped', async () => {
+  it('the read carries them beside the ordinary columns, and a stamped message arrives stamped', async () => {
     mock.rows = [{ id: 'm1', conversation_id: CONVERSATION, sender_id: 'coach', content: 'Now please', created_at: '2026-10-26T14:00:00Z', notify_anyway: true, notify_anyway_pushed_at: '2026-10-26T14:00:02Z' }];
-    const { result } = await loadedHook(true);
-    expect(fields()).toEqual(expect.arrayContaining(['notify_anyway', 'notify_anyway_pushed_at']));
+    const { result } = await loadedHook();
+    expect(fields()).toEqual(expect.arrayContaining(['reply_to_id', 'notify_anyway', 'notify_anyway_pushed_at']));
     expect(result.current.messages[0]).toMatchObject({ notify_anyway: true, notify_anyway_pushed_at: '2026-10-26T14:00:02Z' });
   });
 
   it('with the columns missing the load repeats without them and loses no message', async () => {
     mock.missingColumn = true;
     mock.rows = [{ id: 'm1', conversation_id: CONVERSATION, sender_id: 'coach', content: 'Hello', created_at: '2026-10-26T14:00:00Z' }];
-    const { result } = await loadedHook(true);
+    const { result } = await loadedHook();
     expect(mock.projections).toHaveLength(2);
     expect(fields(1)).not.toContain('notify_anyway');
     expect(result.current.error).toBe(false);
@@ -111,7 +104,7 @@ describe('sending with Notify anyway', () => {
   it('passes the flag as a fifth argument, marks the optimistic row, and keeps it through a refusal and Retry', async () => {
     let resolveSend!: (value: { success: boolean; error: string }) => void;
     mock.send.mockImplementationOnce(() => new Promise((resolve) => { resolveSend = resolve; }));
-    const { result } = await loadedHook(true);
+    const { result } = await loadedHook();
     let sending!: Promise<unknown>;
     act(() => { sending = result.current.sendMessage('Step out for two minutes', undefined, { notifyAnyway: true }).catch((e) => e); });
     const optimistic = result.current.messages[0]!;
@@ -124,13 +117,13 @@ describe('sending with Notify anyway', () => {
   });
 
   it('a reply sent with the flag keeps its reply target', async () => {
-    const { result } = await loadedHook(true);
+    const { result } = await loadedHook();
     await act(async () => { await result.current.sendMessage('Now', 'parent-1', { notifyAnyway: true }); });
     expect(mock.send.mock.calls[0]!.slice(3)).toEqual(['parent-1', { notifyAnyway: true }]);
   });
 
   it('an ordinary send keeps its exact three-argument shape, with no flag on the row', async () => {
-    const { result } = await loadedHook(true);
+    const { result } = await loadedHook();
     await act(async () => { await result.current.sendMessage('Plain'); });
     expect(mock.send.mock.calls[0]).toHaveLength(3);
     expect(result.current.messages[0]).not.toHaveProperty('notify_anyway');

@@ -7,8 +7,6 @@
  * resolve to "send it now".
  */
 
-export const CLASS_AWARENESS_FLAG = 'class_awareness_v1';
-
 export type HoldGroup = 'announcements' | 'events' | 'coach_dm' | 'group' | 'tasks' | 'coachhelm' | 'other';
 
 /** A sender's instruction to the class gate. `'bypass'` is never held (Notify anyway, a null team, the summary itself). */

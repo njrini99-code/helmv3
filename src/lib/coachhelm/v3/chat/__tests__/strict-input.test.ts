@@ -6,8 +6,6 @@ import { toolsFor } from '../registry';
 import { strictInput, strictProblems } from '../strict-input';
 
 vi.mock('server-only', () => ({}));
-const flags = vi.hoisted(() => ({ tournaments: true }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (name: string) => name === 'golf_tournaments_v1' && flags.tournaments }));
 
 const coach: CoachChatContext = { coach_id: 'c1', user_id: 'u1', team_id: 't1', team_name: 'Rini University', timezone: 'America/New_York', roster: [] };
 const player: PlayerChatContext = { ...coach, player_id: 'p1' };

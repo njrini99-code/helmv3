@@ -29,8 +29,8 @@ Checked 2026-11-17: this list was drawn up against Fairway, which was retired on
 line is a Fairway screen that has no rebuilt route of its own in
 `CH_REBUILT_ROUTES`: some now redirect into a Clubhouse page in
 `next.config.mjs` (`/tasks`, `/announcements`, `/documents` and `/travel` to
-Team Hub's tabs), some are reached as a feature route (Tournaments, behind
-`golf_tournaments_v1`), and some are old addresses whose layout sends each role
+Team Hub's tabs), some are reached as a feature route (Tournaments; its
+release flag was removed 2026-12-10), and some are old addresses whose layout sends each role
 to its Clubhouse screen (`/courses`, `/team`, `/intelligence`;
 `src/clubhouse/routes/alias.ts`). Practice (`/practice` and its pages) is drawn
 by Clubhouse but is not in `CH_REBUILT_ROUTES`; its pages decide for themselves
@@ -133,8 +133,8 @@ appears under both.
   review, history, compare and the link inbox (P016). `/[id]` is **shared** (the
   coach's event desk, the player's own line). These are **coach** only: `/new`,
   `/compare`, `/history`, `/links`, `/[id]/edit`, `/[id]/lineup` and
-  `/[id]/live`. Wired behind `golf_tournaments_v1`, off in production; unticked
-  until the flag is on
+  `/[id]/live`. Always on (the `golf_tournaments_v1` flag was removed
+  2026-12-10)
 - [ ] **Travel** `/travel` · old address, **shared** — `next.config.mjs` sends
   both roles to Team Hub's Travel tab
 - [ ] **Tasks** `/tasks` · old address, **shared** — `next.config.mjs` sends
@@ -212,9 +212,8 @@ appears under both.
   Qualifiers page, and the old address opens it
 - [ ] **Tournaments** `/tournaments` · **shared** — Their team's events and
   their own line (P016; with `/[id]`, also **shared**; the other Tournaments
-  pages are coach only and show a player the coach-only notice). Wired behind
-  `golf_tournaments_v1`, off in production; the player view is a placeholder
-  until held file 4
+  pages are coach only and show a player the coach-only notice). Always on
+  (flag removed 2026-12-10); the player view is a placeholder until held file 4
 - [x] **Roster** `/roster` · **shared** — Their teammates, read-only: the
   coach's cards, list and phone rows with name, class and handicap, nothing to
   open (`TeamRoster`, 2026-10-01; no scores, notes, requests or actions, so a

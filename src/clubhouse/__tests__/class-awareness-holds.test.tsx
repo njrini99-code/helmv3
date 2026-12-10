@@ -107,11 +107,11 @@ describe('Bell: the held row', () => {
     markAll: vi.fn(() => Promise.resolve({ success: true })),
     refetchCount: vi.fn(),
   });
-  const show = (role: 'coach' | 'player', aware = true) =>
+  const show = (role: 'coach' | 'player') =>
     render(
       <LazyMotion features={domAnimation}>
         <ToastProvider>
-          <ClubhouseMarker role={role} classAwareness={aware}>
+          <ClubhouseMarker role={role}>
             <div className="ch-root" data-ui="clubhouse">
               <BellSourceProvider api={api()}>
                 <Bell />
@@ -159,12 +159,11 @@ describe('Bell: the held row', () => {
   });
 
   it.each([
-    ['nothing is held', 'player', true, day()],
-    ['a coach', 'coach', true, day({ held: HELD })],
-    ['class awareness is off', 'player', false, day({ held: HELD })],
-  ] as const)('draws no row when %s', async (_n, role, aware, d) => {
+    ['nothing is held', 'player', day()],
+    ['a coach', 'coach', day({ held: HELD })],
+  ] as const)('draws no row when %s', async (_n, role, d) => {
     live.day = d;
-    show(role, aware);
+    show(role);
     await open();
     expect(code('CH-1271')).toBeNull();
   });

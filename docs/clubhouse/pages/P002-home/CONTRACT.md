@@ -35,8 +35,8 @@ Home. Where a contract belongs to one of them the note says which. Home reads,
 apart from three writes, all on existing server actions: a player's Accept on
 Up next (NA-7) and on an event in "From your coach" (HOME-6; the existing
 `accepted` status through `respondToEvent`), a player's Got it on a post (HOME-6,
-`acknowledgeAnnouncement`), and the coach's class line (P-10, behind the
-`class_awareness_v1` flag): the Term sheet and the no-class days sheet it opens
+`acknowledgeAnnouncement`), and the coach's class line (P-10, always on
+since the `class_awareness_v1` flag was removed 2026-12-10): the Term sheet and the no-class days sheet it opens
 save a term and a team break and delete a break, which is why validation,
 destructive actions and the class day's freshness are defined below. Everything
 else on Home is read only.

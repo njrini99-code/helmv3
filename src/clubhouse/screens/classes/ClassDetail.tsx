@@ -18,7 +18,6 @@ import {
 import { useChClock } from '../../lib/use-clock';
 import { haptic } from '../../lib/haptics';
 import { Button } from '../../ui/Button';
-import { useClassAwareness } from '../../shell/context';
 import { refetchMyClassDay, useMyClassDay } from '../../lib/use-class-day';
 import { useAction } from '../../lib/use-action';
 import { ClassStatusDetail } from './ClassStatusDetail';
@@ -60,13 +59,13 @@ export function ClassDetail({
   onEdit: (c: ChClass) => void;
   onRemove: (c: ChClass) => void;
   onRetrySync: (c: ChClass) => void;
-  /** P-10: the player's class status writes. Present only with `class_awareness_v1` on; absent draws nothing new. */
+  /** P-10: the player's class status writes. Absent (preview, tests) draws nothing new. */
   statusWrites?: ChClassStatusWrites;
   onStatusEnabled?: (classId: string, enabled: boolean) => void;
 }) {
   const hours = useChClock();
-  // P-10: the class's status switch and its exams, with the flag on and the writes given.
-  const aware = useClassAwareness() && !!statusWrites;
+  // P-10: the class's status switch and its exams, with the writes given.
+  const aware = !!statusWrites;
   const { day: myDay } = useMyClassDay({ enabled: aware });
   const [exams, setExams] = useState<ChExam[]>([]);
   const [adding, setAdding] = useState(false);

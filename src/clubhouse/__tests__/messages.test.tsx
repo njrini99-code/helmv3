@@ -13,6 +13,11 @@ const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.
 const params = vi.hoisted(() => ({ current: new URLSearchParams() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router, useSearchParams: () => params.current }));
 vi.mock('../lib/use-now', () => ({ useNow: () => null }));
+// P-10: a coach's thread reads the team's class day; these tests are not about it, so it reads as not there yet.
+vi.mock('../lib/use-class-day', async (orig) => ({
+  ...(await orig<object>()),
+  useTeamClassDay: () => ({ day: null, status: 'idle', now: null, refetch: async () => {} }),
+}));
 /** The redesign's three server-backed rail hooks, off the network: device pins, no mute glyphs, no typing rows. */
 vi.mock('../screens/messages/use-conversation-pins', async () => {
   const { usePinned } = await import('../screens/messages/pinned');

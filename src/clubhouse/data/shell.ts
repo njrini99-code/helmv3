@@ -2,7 +2,6 @@ import 'server-only';
 import { createClient } from '@/lib/supabase/server';
 import { chLogServer } from '../lib/track-server';
 import { coachHelmGateForRequest } from './coachhelm-gate-request';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import type { ChHelmViews } from '../shell/context';
 import type { ChPaletteEvent } from '../shell/command/commands';
 import { todayIsoInZone } from '@/lib/golf/timezone';
@@ -41,11 +40,6 @@ export interface ChShellData {
    * email): the frame mounts the demo's pricing nudge for this session only. Set by the dashboard layout, server side.
    */
   demo?: boolean;
-  /**
-   * P-10: `class_awareness_v1` is on. Read once with the shell and handed to the client by context (useClassAwareness),
-   * because the flag registry is server-only. Off or absent: no class RPC is called anywhere and no column is sent.
-   */
-  classAwareness?: boolean;
 }
 
 /** A shell value whose read can fail without taking anything away: the Resume accessory and the head coach's title. */
@@ -221,7 +215,6 @@ export async function loadClubhouseShell(teamId: string | undefined, playerId?: 
     timezone,
     askAvailable: askOn,
     helmViews: { playerAsk: true, team: true },
-    classAwareness: isFlagEnabled('class_awareness_v1'),
     course: courseOf(courseRes),
     roundInProgress: round && playerId ? { id: round.id, course: round.course_name?.trim() || 'Your round', hole: round.current_hole ?? null, toPar: toParOf(round.golf_holes ?? []), playerId } : null,
     viewerIsHeadCoach: !!staffRes && !staffRes.error && (staffRes.data ?? []).some((row) => row.role === 'head_coach'),

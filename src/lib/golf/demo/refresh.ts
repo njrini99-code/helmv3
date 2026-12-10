@@ -1,8 +1,8 @@
 /**
  * One refresh of the demo team: generate it for today, check it, and (only
  * with `apply`) write the difference and check what the database now shows.
- * Used by the daily cron (`/api/cron/golf-demo-refresh`) and by
- * `scripts/seed/golf-demo-refresh.ts`. The demo team only: anything else is
+ * Used by `scripts/seed/golf-demo-refresh.ts` (run by hand; the daily cron no
+ * longer runs it since `golf_demo_refresh_v1` was removed 2026-12-10). The demo team only: anything else is
  * refused before a query is sent.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';

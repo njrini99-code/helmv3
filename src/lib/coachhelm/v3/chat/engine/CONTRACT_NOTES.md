@@ -95,8 +95,8 @@ Changes to `tool.ts` against the contract in the rebuild brief, with the reason 
    that conversation's thinking blocks stop matching; `drop_block` covers it. Storing the team block with the
    conversation would avoid even that, and is ENGINE's call.
 9. Tool definitions are byte-stable: each tool is one object for the life of the process, descriptions hold no date
-   and no count, and the list order per surface is fixed. The list still differs with `golf_tournaments_v1`
-   (three tools), which is a deploy-level constant.
+   and no count, and the list order per surface is fixed. (It once differed with `golf_tournaments_v1`, three
+   tools; that flag was removed 2026-12-10 and the three tools are always there.)
 10. Reads as search-result blocks: every line of `model_text` now stands on its own ("Eli Brandt, Scoring avg, last
     10 rounds: 74.2 (n=10 rounds) | team average 75.1"), one figure per line, so ENGINE can send each read as one
     search-result block (title = the envelope's `summary`, source = its `evidence_ref`, text = `model_text`) or keep
@@ -271,7 +271,7 @@ import { eventTaskTools } from './tasks/event-tasks';
 12. Two more loaders for the route to bind (`../screen-loaders.ts` has the types and the header lists them):
     ```ts
     roundReview: (roundId) => loadRoundReview(roundId, isPlayer ? { role: 'player', playerId, teamId } : { role: 'coach', teamId }),
-    tournaments: async () => loadTournamentsHome(await tourContext({ role: 'coach', teamId })),   // coach only, and only when golf_tournaments_v1 is on
+    tournaments: async () => loadTournamentsHome(await tourContext({ role: 'coach', teamId })),   // coach only
     ```
     `get_round` and `get_tournaments` read nothing of their own now. Unbound, each answers "could not be read"
     (`unavailable`), never an empty round or an empty season, so a missing binding is visible and not wrong.
@@ -386,7 +386,7 @@ K1. Two more blocks of the cached prompt, both byte-identical for every team, da
     return { policy: [policyBlock(surface), k.golf, k.dataMap].join('\n\n'), team: teamBlock(who) };
     ```
     Neither block may be built per request from anything else: no date, name, count or flag goes in. The data map is
-    the same bytes with `golf_tournaments_v1` on or off (it names `get_tournaments` "only when tournaments are turned on").
+    the same bytes on every request (`get_tournaments` is named plainly since `golf_tournaments_v1` was removed 2026-12-10).
 
 K2. Size, characters / 4: golf 3,165 (coach) / 2,917 (player); data map 3,655 (coach) / 686 (player). The new ceiling for
     `__tests__/registry-size.test.ts` is 19,000 for tool definitions + policy + golf + data map: add
@@ -461,8 +461,8 @@ Nothing else of CONTEXT's depends on the shell: the notes and the two event task
 ## 2026-11-10 night (ENGINE): loaders, find_in_app, and what the chat screens asked the protocol for
 
 E12. `roundReview` and `tournaments` are bound in the route (TOOLS item 12). Coach: `loadRoundReview(roundId, { role:
-     'coach', teamId })`; player: `{ role: 'player', playerId, teamId }`; `tournaments` for a coach only and only while
-     `golf_tournaments_v1` is on (unbound otherwise, which reads as unavailable). One correction to
+     'coach', teamId })`; player: `{ role: 'player', playerId, teamId }`; `tournaments` for a coach only (it was also
+     gated on `golf_tournaments_v1` until that flag was removed 2026-12-10). One correction to
      `../screen-loaders.ts`, found by binding it: a tournament's `format` on the screen is an object
      (`{ kind, players, counting, holes }`, `TourFormat`), not a string. The type and the two fixture lines in
      `registry-readers.test.ts` say so now; `get_tournaments` passes it through to `detail.format` unchanged.

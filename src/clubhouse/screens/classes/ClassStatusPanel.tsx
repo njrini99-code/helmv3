@@ -28,7 +28,7 @@ import '../../styles/class-awareness.css';
  *
  * A card (--ch-radius-lg, a full hairline ring, no left edge, no tint). Loading draws the panel with the top line
  * empty and a fixed height; an error says so with Try again; an RPC that is not there yet (the migrations are held), or a
- * player with no team, draws nothing. The caller draws it only with `class_awareness_v1` on.
+ * player with no team, draws nothing. The caller draws it only when it has the status writes (not in the preview).
  */
 export function ClassStatusPanel({
   classes,

@@ -8,7 +8,6 @@
  */
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { buildPollPayload } from '@/lib/golf/message-polls';
 import { teamPatternEnabled } from '@/lib/coachhelm/v3/team-pattern/flag';
 import type { ChatDataPart, ReadTool, ToolContext, ToolResult } from './engine/tool';
