@@ -73,6 +73,8 @@ export default defineConfig({
     env: {
       NEXT_TELEMETRY_DISABLED: '1',
       HELM_DEV_KEEP_ROUTES: '1',
+      // React Grab is a dev overlay, not Clubhouse: its toolbar button fails axe target-size on every screen (12-09).
+      HELM_REACT_GRAB: '0',
       NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'local-presentation-fixture-only',
       NEXT_PUBLIC_SUPABASE_ANON_KEY: 'local-presentation-fixture-only',

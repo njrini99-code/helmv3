@@ -6,6 +6,7 @@ import { ConvRowButton } from '../ConvRowButton';
 import { AckCard, ackCardTitle } from '../AckCard';
 import { convRowLabel, newCountLabel, nextUnreadId } from '../model';
 import { mayTakeOptionArrow, useNextUnreadKey } from '../next-unread-key';
+import { accessibleName as computeAccessibleName, expectLabelInName } from '../../../../__tests__/label-in-name';
 
 vi.mock('../../../../lib/haptics', () => ({ haptic: vi.fn() }));
 
@@ -53,13 +54,17 @@ describe('70104 MSG-9 a busy group says how many messages are new', () => {
 describe('71807 MSG-7 each row reads who, how many unread, and what was last said', () => {
   it('composes one name for VoiceOver', () => {
     const row = rowOf(conv({ group: true, title: 'Travel squad', unread: 3, lastText: 'Bus at 6', lastSenderId: 'eli', muted: true }));
-    expect(row.getAttribute('aria-label')).toMatch(/^Travel squad, 3 unread, Eli: Bus at 6, .+, muted$/);
+    // The name VoiceOver reads (a hidden sentence in the row, ConvRowButton.tsx), not an attribute.
+    expect(computeAccessibleName(row)).toMatch(/^Travel squad, 3 unread, Eli: Bus at 6, .+, muted$/);
+    // WCAG 2.5.3 (axe label-content-name-mismatch, red in CI since 3 Dec): no aria-label for the drawn row, which runs
+    // title, time, "N new", sender and text with no spaces between, to disagree with; the name opens with the title.
+    expectLabelInName(row, 'Travel squad');
   });
 
   it('a busy group that is not muted says its count once, as unread, never as part of what was said', () => {
     cleanup();
     const row = rowOf(conv({ group: true, title: 'Travel squad', unread: 4, lastText: 'Bus at 6', lastSenderId: 'eli' }));
-    const label = row.getAttribute('aria-label')!;
+    const label = computeAccessibleName(row);
     expect(label).toMatch(/^Travel squad, 4 unread, Eli: Bus at 6, [^,]+$/);
     expect(label).not.toMatch(/new/);
   });

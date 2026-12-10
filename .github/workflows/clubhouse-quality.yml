@@ -63,6 +63,8 @@ env:
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local-presentation-fixture-only
   NEXT_PUBLIC_SUPABASE_ANON_KEY: local-presentation-fixture-only
   NEXT_TELEMETRY_DISABLED: '1'
+  # React Grab is a dev-only overlay: keep it out of every page this workflow scans or photographs.
+  HELM_REACT_GRAB: '0'
   CH_QUALITY: '1'
   CH_FULL: ${{ github.event_name == 'workflow_dispatch' && inputs.full && '1' || '0' }}
   CH_VISUAL: ${{ github.event_name == 'workflow_dispatch' && inputs.visual && '1' || '0' }}
@@ -111,7 +113,9 @@ jobs:
           run-id: ${{ inputs.baseline_run_id }}
           github-token: ${{ github.token }}
       - name: Smoke normal and reduced motion in Chromium and WebKit
-        timeout-minutes: 25
+        # A PR runs 36 smoke tests (~11 min); a dispatch defaults to full (CH_FULL=1): 148 popup and size variants,
+        # ~35 min, which ran out at 25 on 2026-12-10 (runs 48492205146, 48509945468, 104 of 148 done).
+        timeout-minutes: ${{ env.CH_FULL == '1' && 50 || 25 }}
         run: >-
           ./node_modules/.bin/playwright test --config playwright.clubhouse.config.ts
           --project chromium-no-preference --project chromium-reduce --project webkit-no-preference --project webkit-reduce

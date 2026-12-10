@@ -15,6 +15,7 @@ import { ToastProvider } from '../../../ui/Toast';
 import { CoachLatest } from '../CoachLatest';
 import { CoachQueue, queueParts } from '../CoachQueue';
 import { fullDay, moreThisWeek, roundSaid, toParWords } from '../latest-round-model';
+import { accessibleName, expectLabelInName } from '../../../__tests__/label-in-name';
 
 const round = (id: string, playerName: string, date: string, score: number, toPar: number | null): ChLatestRound => ({
   id,
@@ -46,11 +47,14 @@ describe('Latest rounds says whose rounds they are and that more exist (HOME-8)'
     const { container } = mount(null);
     const group = screen.getByRole('group', { name: 'Choose a round' });
     const faces = within(group).getAllByRole('button');
-    expect(faces.map((f) => f.getAttribute('aria-label'))).toEqual([
+    expect(faces.map((f) => accessibleName(f))).toEqual([
       'Sofia Alvarez, 70, Tuesday 1 December',
       'Theo Marchetti, 74, Monday 30 November',
       'Jonah Okafor, 72, Tuesday 24 November',
     ]);
+    // WCAG 2.5.3 (axe label-content-name-mismatch, red in CI since 3 Dec): named by hidden text, not an aria-label the
+    // coin's initials would have to sit in; the name opens with the player.
+    faces.forEach((f, i) => expectLabelInName(f, ROUNDS[i]!.playerName));
     expect(faces.map((f) => f.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
     fireEvent.click(faces[2]!);
     expect(container.querySelector('.ch-swap__body:not([inert]) .ch-ph-rd__b b')!.textContent).toBe('Jonah Okafor');
@@ -118,7 +122,10 @@ describe('the capsule says how many events are not accepted, in words (HOME-10)'
     expect(queueParts(q).parts[0]!.sub).toBe('3 events');
     render(<CoachQueue queue={q} phone />);
     const a = screen.getByRole('link', { name: '5 not accepted, 3 events' });
-    expect(a.textContent).toBe('5 not accepted3 events');
+    // Two words on the phone's capsule (the second on its own line): run together, the drawn text was not in the name
+    // (WCAG 2.5.3, axe label-content-name-mismatch, red in CI since 3 Dec).
+    expect(a.textContent).toBe('5 not accepted 3 events');
+    expectLabelInName(a);
     expect(a.getAttribute('title')).toBeNull();
   });
 
