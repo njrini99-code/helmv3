@@ -1101,6 +1101,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-12-05-signin-handoff-and-back-dim.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-06-coachhelm-gate-once-per-request.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-06-modal-medium-detent-unused.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-10-translate-y-reader.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/LOOK.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/MOTION.md` | current | - | - | - | - |
@@ -1308,6 +1309,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-screen-reads-a-whats-new-team-lookup.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-skeletons-shell.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-06-coachhelm-gate-once.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-10-pull-to-refresh-caught-at-zero.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P002-home/DESIGN.md` | current | - | - | - | - |
@@ -1876,6 +1878,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-swipe-row-open-only.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-swiperow-as-li.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-tab-scout-bugs.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P007-messages/changes/2026-12-10-edit-caret-keeps-its-place.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P008-settings/DESIGN.md` | current | - | - | - | - |
