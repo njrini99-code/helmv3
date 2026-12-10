@@ -336,7 +336,7 @@
     "markdownlint-cli2": "^0.24.0",
     "next-devtools-mcp": "0.4.2",
     "postcss-load-config": "^6.0.1",
-    "postgres": "^3.4.10",
+    "postgres": "^4.2.0",
     "react-grab": "0.2.0",
     "stylelint": "^18.2.0",
     "supabase": "^3.5.0",
