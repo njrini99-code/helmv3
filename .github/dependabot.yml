@@ -27,6 +27,12 @@ updates:
     open-pull-requests-limit: 4
     labels:
       - "dependencies"
+    ignore:
+      # @types/node tracks the runtime (Node 24 in .nvmrc and on Vercel), not the newest Node: types for a
+      # newer major would let code call APIs production doesn't have. Bump this with the runtime.
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
     groups:
       # ALL dev-dependency bumps (majors included) → one PR.
       dev-dependencies:

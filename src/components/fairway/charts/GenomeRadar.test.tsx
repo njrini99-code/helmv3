@@ -30,8 +30,15 @@ function stubContainerSize(width: number, height: number) {
   Element.prototype.getBoundingClientRect = function (this: Element) {
     return { width, height, top: 0, left: 0, right: width, bottom: height, x: 0, y: 0, toJSON() {} } as DOMRect;
   };
+  // Recharts 3.11+ measures the layout box (clientWidth/clientHeight), not the bounding rect.
+  const cw = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
+  const ch = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight');
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => width });
+  Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => height });
   return () => {
     Element.prototype.getBoundingClientRect = original;
+    if (cw) Object.defineProperty(HTMLElement.prototype, 'clientWidth', cw);
+    if (ch) Object.defineProperty(HTMLElement.prototype, 'clientHeight', ch);
   };
 }
 
