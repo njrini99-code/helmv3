@@ -722,3 +722,20 @@ items:
       - src/lib/golf/__tests__/schedule-vision-transport.test.ts
     queued_for_release: false
     first_seen: '2026-12-10T06:59:00Z'
+  - id: presence-transport-failure-2026-12-10
+    feature_id: auth_onboarding_join
+    root_cause: >-
+      usePresence (src/hooks/use-presence.ts) skipped only the request
+      deadline, so a heartbeat that never reached the server (Safari
+      "TypeError: Load failed") was logged as an error and reopened Bridge
+      a64ca4d5 (2026-12-10 22:28Z). Now skipped via the shared
+      isTransientNetworkErrorMessage.
+    incident_id: memory/incidents/auth_onboarding_join/INC-2026-12-10-presence-transport-failure.md
+    status: verified
+    risk: R1
+    sha: null
+    pr: null
+    regression_tests:
+      - src/hooks/__tests__/use-presence.test.tsx
+    queued_for_release: false
+    first_seen: '2026-10-24T20:18:00Z'
