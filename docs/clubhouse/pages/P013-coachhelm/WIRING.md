@@ -86,8 +86,7 @@ Server loaders:          src/clubhouse/data/coachhelm.ts loadCoachCoachHelm and
                          coachhelm-shape.ts (types, partition, ordering, the
                          pulse rows), coachhelm-map.ts (generator output to what
                          is drawn) and
-                         coachhelm-firm.ts (with coachhelm_support_v1 on, the
-                         coach board's reads rated Not enough yet held back into
+                         coachhelm-firm.ts (the coach board's reads rated Not enough yet held back into
                          one line, CH-13942 and CH-13943).
                          loadPlayerHelmGate is the switch the board and every
                          view share.

@@ -458,8 +458,6 @@ class CoachHelmIntelligence {
       // golf_team_coachhelm_settings.preferences.tee_strategy_enabled)
       { name: 'v3.teeStrategy',  fn: () => new TeeStrategyGenerator(playerId).run() },
       // v3 — insight angles (CoachHelm Slice 5a, ported from PR #2073).
-      // Behind coachhelm_insight_angles_v1 (default OFF): with the flag off
-      // this spreads nothing and no angle generator runs.
       ...insightAngleGenerators(playerId),
       // v2 (still deferred — worst-holes pattern rework planned post-launch)
       { name: 'v2.worstHoles',   fn: () => generateWorstHolesInsights(playerId) },

@@ -7,8 +7,7 @@ import { pluralWord } from '../lib/plural';
 
 /**
  * The Team pattern rows on the coach's CoachHelm board (Clubhouse P013;
- * CoachHelm supercharge Slice 7b, `04` Layout 4 and Example 8), behind
- * `coachhelm_team_pattern_v1` (off). Coach-only: the player board never reads
+ * CoachHelm supercharge Slice 7b, `04` Layout 4 and Example 8). Coach-only: the player board never reads
  * this. Pure: the engine's patterns and the roster's names in, the board's
  * words out.
  */

@@ -1286,7 +1286,7 @@ describe('CoachHelm · the putting card says the Tour figure once (F-0070)', () 
     expect(toChInsight(putts()).evidence.gauge).toMatchObject({ you: '35%', cmp: 'PGA Tour 62%' });
   });
   it('the audit does not repeat the comparison the gauge already draws', () => {
-    const i = toChInsight(putts(), { viewer: { role: 'coach', first: 'Owen' }, engine: { flags: { support: true, cause: false, recheck: false, verdicts: false }, now: '2026-10-21T00:00:00Z', viewer: { role: 'coach', first: 'Owen' } } });
+    const i = toChInsight(putts(), { viewer: { role: 'coach', first: 'Owen' }, engine: { now: '2026-10-21T00:00:00Z', viewer: { role: 'coach', first: 'Owen' } } });
     const audit = (i as { engine?: { audit?: Array<{ k: string; v: string }> } }).engine?.audit ?? [];
     expect(audit.map((l) => l.v).join(' | ')).not.toContain('62');
   });

@@ -1,7 +1,6 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
 import { chLogServer } from '../lib/track-server';
-import { isFlagEnabled } from '@/lib/flags';
 import { buildFieldDayContext } from '@/lib/coachhelm/v3/field-day/field';
 import { loadTeamFieldRounds } from '@/lib/coachhelm/v3/field-day/loader';
 import { readAttributionForPlayer } from '@/lib/coachhelm/v3/effectiveness/attribution-read';
@@ -122,7 +121,7 @@ async function fileGoal(scope: ChCoachPlayerScope, row: { from_insight_id: strin
 }
 
 async function filePractice(supabase: Supabase, row: { id: string; drill_ids: string[] | null } | null): Promise<ChFilePlan['practice']> {
-  if (!row || !isFlagEnabled('coachhelm_focus_area_practice_log')) return null;
+  if (!row) return null;
   try {
     const log7 = await loadFocusAreaPracticeLogData(supabase, [row.id]);
     const sum = log7.practiceSummaryByFocusArea?.get(row.id);
@@ -151,9 +150,9 @@ async function coachLabel(supabase: Supabase, coachId: string): Promise<string> 
   return last ? `Coach ${last}` : 'Your coach';
 }
 
-/** The last round against the team on the day, behind the team-pattern flag its loader asks for. `undefined`: the read failed. */
+/** The last round against the team on the day. `undefined`: the read failed. */
 export async function loadFileField(scope: { teamId: string; playerId: string; lastRound: string | null }, view: { role: 'coach'; first: string } | { role: 'player' }, zone: string): Promise<ChFileField | null | undefined> {
-  if (!isFlagEnabled('coachhelm_team_pattern_v1') || !scope.lastRound) return null;
+  if (!scope.lastRound) return null;
   try {
     const supabase = await createClient();
     const rounds = await loadTeamFieldRounds(supabase, scope.teamId, scope.lastRound.slice(0, 10));

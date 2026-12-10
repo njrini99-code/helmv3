@@ -1,7 +1,8 @@
 /**
- * Slice 5b: C6 and C8 read the counted angle rows when
- * `coachhelm_insight_angles_v1` is on (`ctx.counted_families`), and no
- * composite is urgent by construction. Off, both rules are unchanged.
+ * Slice 5b: C6 and C8 read the counted angle rows when `ctx.counted_families`
+ * is set (synthesis always sets it), and no composite is urgent by
+ * construction. Without it (the rules' pure estimated path), both rules are
+ * as they were before the slice.
  */
 import { describe, expect, it, vi } from 'vitest';
 
@@ -127,10 +128,10 @@ describe('C8 short approach + scrambling on SG per approach', () => {
   });
 });
 
-describe('no composite is urgent by construction (flag on)', () => {
-  it('urgent becomes high with the flag on, unchanged off', () => {
-    expect(compositeRulePriority('urgent', true)).toBe('high');
-    expect(compositeRulePriority('high', true)).toBe('high');
-    expect(compositeRulePriority('urgent', false)).toBe('urgent');
+describe('no composite is urgent by construction', () => {
+  it('urgent becomes high; other priorities stand', () => {
+    expect(compositeRulePriority('urgent')).toBe('high');
+    expect(compositeRulePriority('high')).toBe('high');
+    expect(compositeRulePriority('medium')).toBe('medium');
   });
 });

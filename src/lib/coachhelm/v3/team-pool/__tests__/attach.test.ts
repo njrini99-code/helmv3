@@ -3,8 +3,6 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
 
 vi.mock('server-only', () => ({}));
-const flag = vi.hoisted(() => ({ on: false }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (id: string) => id === 'coachhelm_team_pool_v1' && flag.on }));
 vi.mock('../loader', () => ({
   resolvePlayerTeam: vi.fn(),
   loadTeamPoolPlayers: vi.fn(),
@@ -54,23 +52,12 @@ const evidence = {
 const supabase = {} as SupabaseClient;
 
 beforeEach(() => {
-  flag.on = false;
   vi.mocked(resolvePlayerTeam).mockReset().mockResolvedValue('team-1');
   vi.mocked(loadTeamPoolPlayers).mockReset().mockResolvedValue(roster);
 });
 
 describe('attachTeamPool', () => {
-  it('flag off: returns the same evidence object, reads nothing, writes nothing new', async () => {
-    const before = JSON.stringify(evidence);
-    const out = await attachTeamPool({ supabase, playerId: 'me', insightType: 'putt_distance', evidence });
-    expect(out).toBe(evidence);
-    expect(JSON.stringify(out)).toBe(before);
-    expect(resolvePlayerTeam).not.toHaveBeenCalled();
-    expect(loadTeamPoolPlayers).not.toHaveBeenCalled();
-  });
-
-  it('flag on: the team line becomes comparison.primary, the Tour a further line', async () => {
-    flag.on = true;
+  it('the team line becomes comparison.primary, the Tour a further line', async () => {
     const out = await attachTeamPool({ supabase, playerId: 'me', insightType: 'putt_distance', evidence });
     expect(out.comparison?.primary).toMatchObject({ source: 'team_pool', value: 70, n: 200, players: 5 });
     expect(out.comparison?.lines.map((l) => l.source)).toEqual(['team_pool', 'tour']);
@@ -79,15 +66,13 @@ describe('attachTeamPool', () => {
     expect(out.strokes_impact).toBe(0.4);
   });
 
-  it('flag on, a read no pool measures: unchanged and nothing read', async () => {
-    flag.on = true;
+  it('a read no pool measures: unchanged and nothing read', async () => {
     const out = await attachTeamPool({ supabase, playerId: 'me', insightType: 'putt_bias', evidence });
     expect(out).toBe(evidence);
     expect(resolvePlayerTeam).not.toHaveBeenCalled();
   });
 
-  it('flag on, no single team or a failed load: unchanged', async () => {
-    flag.on = true;
+  it('no single team or a failed load: unchanged', async () => {
     vi.mocked(resolvePlayerTeam).mockResolvedValueOnce(null);
     expect(await attachTeamPool({ supabase, playerId: 'me', insightType: 'putt_distance', evidence })).toBe(evidence);
     vi.mocked(loadTeamPoolPlayers).mockResolvedValueOnce(null);
@@ -96,14 +81,12 @@ describe('attachTeamPool', () => {
     expect(await attachTeamPool({ supabase, playerId: 'me', insightType: 'putt_distance', evidence })).toBe(evidence);
   });
 
-  it('flag on, a roster under the privacy floor: unchanged', async () => {
-    flag.on = true;
+  it('a roster under the privacy floor: unchanged', async () => {
     vi.mocked(loadTeamPoolPlayers).mockResolvedValueOnce(roster.slice(0, 4));
     expect(await attachTeamPool({ supabase, playerId: 'me', insightType: 'putt_distance', evidence })).toBe(evidence);
   });
 
   it("uses a rolling generator's own window, not the stamped one", async () => {
-    flag.on = true;
     const out = await attachTeamPool({
       supabase,
       playerId: 'me',
@@ -125,7 +108,6 @@ describe('attachTeamPool', () => {
     };
 
     it('an angle family no pool measures: unchanged and nothing read', async () => {
-      flag.on = true;
       const angle = {
         ...evidence,
         metric: 'three_putts_per_18',
@@ -137,7 +119,6 @@ describe('attachTeamPool', () => {
     });
 
     it('a pooled family: keeps the primary and every composed line, adds the team line last', async () => {
-      flag.on = true;
       const composed = { ...evidence, comparison: angleComparison } as unknown as InsightEvidence;
       const out = await attachTeamPool({ supabase, playerId: 'me', insightType: 'putt_distance', evidence: composed });
       expect(out.comparison?.primary).toEqual(angleComparison.primary);
@@ -149,7 +130,6 @@ describe('attachTeamPool', () => {
     });
 
     it('never adds a second team line', async () => {
-      flag.on = true;
       const once = await attachTeamPool({ supabase, playerId: 'me', insightType: 'putt_distance', evidence });
       const twice = await attachTeamPool({ supabase, playerId: 'me', insightType: 'putt_distance', evidence: once });
       expect(twice).toBe(once);

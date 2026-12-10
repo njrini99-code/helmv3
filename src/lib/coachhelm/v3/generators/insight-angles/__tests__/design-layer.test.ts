@@ -2,8 +2,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const flag = vi.hoisted(() => ({ on: false }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: vi.fn(() => flag.on) }));
+// Every other flag a generator reads stays off here.
+vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: vi.fn(() => false) }));
 // The generators' loader is server-only; these tests inject stub loaders.
 vi.mock('../load-angle-data', () => ({ createAngleLoaders: vi.fn() }));
 // Any database write or sweep would go through the admin client.
@@ -15,7 +15,6 @@ vi.mock('@/lib/supabase/admin', () => ({
 
 import {
   ANGLE_FAMILIES,
-  INSIGHT_ANGLES_FLAG,
   OBSERVED_MIN_EVENTS,
   angleTest,
   floorGapBootstrapSe,
@@ -31,16 +30,11 @@ import { angleReadFamilyKey } from '../angle-generator';
 import { FAMILY_FLOORS, evaluateReadFloor } from '@/lib/coachhelm/v3/engine/read-floors';
 import { familyFor } from '@/lib/coachhelm/v3/support/families';
 import { createAngleLoaders } from '../load-angle-data';
-import { ApproachSgGenerator, Par3TeeGenerator } from '../approach-sg';
-import { LagLeaveGenerator } from '../lag-leave';
-import { UnderReadingGenerator } from '../under-reading';
 import { ApproachMissCompassGenerator } from '../approach-miss-compass';
 import { BadDayFloorGenerator } from '../bad-day-floor';
 import { LieApproachGenerator } from '../lie-approach';
 import { TeeMissCostGenerator } from '../tee-miss-cost';
 import { ThreePuttChainGenerator } from '../three-putt-chain';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
-import { createAdminClient } from '@/lib/supabase/admin';
 import { METRIC_IDS, getMetricDirection } from '@/lib/coachhelm/v3/metrics/registry';
 import { lookupMetricSource } from '@/lib/coachhelm/v3/causality/metric-sources';
 import { PLAYER, mkData, stubLoaders } from './fixtures';
@@ -180,20 +174,11 @@ describe('statistics helpers', () => {
 
 describe('insightAngleGenerators (the one orchestrator call site)', () => {
   beforeEach(() => {
-    vi.mocked(isFlagEnabled).mockClear();
     vi.mocked(createAngleLoaders).mockReset();
     vi.mocked(createAngleLoaders).mockReturnValue(stubLoaders(mkData([], [], [])));
   });
 
-  it('returns no entries while the flag is off, so no angle generator runs', () => {
-    flag.on = false;
-    expect(insightAngleGenerators('p1')).toEqual([]);
-    expect(isFlagEnabled).toHaveBeenCalledWith(INSIGHT_ANGLES_FLAG);
-    expect(createAngleLoaders).not.toHaveBeenCalled();
-  });
-
-  it('returns every angle generator when the flag is on, sharing one set of loaders for the call', () => {
-    flag.on = true;
+  it('returns every angle generator, sharing one set of loaders for the call', () => {
     const entries = insightAngleGenerators('p1');
     expect(createAngleLoaders).toHaveBeenCalledTimes(1);
     expect(createAngleLoaders).toHaveBeenCalledWith('p1');
@@ -210,44 +195,14 @@ describe('insightAngleGenerators (the one orchestrator call site)', () => {
       'v3.angles.lagLeave',
       'v3.angles.underReading',
     ]);
-    flag.on = false;
   });
 });
 
-describe('AngleGenerator.run with the flag off (no read, no write, no sweep)', () => {
-  beforeEach(() => {
-    vi.mocked(createAdminClient).mockClear();
-  });
-
-  it('every angle generator returns gated, retracts nothing and touches neither loaders nor the database', async () => {
-    flag.on = false;
-    const loaders = stubLoaders(mkData([], [], []));
-    const gens = [
-      new LieApproachGenerator(PLAYER, loaders),
-      new BadDayFloorGenerator(PLAYER, loaders),
-      new ThreePuttChainGenerator(PLAYER, loaders),
-      new TeeMissCostGenerator(PLAYER, loaders),
-      new ApproachMissCompassGenerator(PLAYER, loaders),
-      new Par3TeeGenerator(PLAYER, loaders),
-      new ApproachSgGenerator(PLAYER, loaders, '50_125'),
-      new ApproachSgGenerator(PLAYER, loaders, '125_175'),
-      new ApproachSgGenerator(PLAYER, loaders, '175_plus'),
-      new LagLeaveGenerator(PLAYER, loaders),
-      new UnderReadingGenerator(PLAYER, loaders),
-    ];
-    for (const g of gens) {
-      await expect(g.run()).resolves.toEqual({ id: null, gated: true, status: 'gated', retracted: 0 });
-    }
-    expect(loaders.calls).toEqual({ data: 0, teamRounds: 0, tourThreePutt: 0, teamShots: 0 });
-    expect(createAdminClient).not.toHaveBeenCalled();
-  });
-
-  it('with the flag on, run goes on to read (the gate is the only difference)', async () => {
-    flag.on = true;
+describe('AngleGenerator.run', () => {
+  it('goes on to read its data', async () => {
     const loaders = stubLoaders(mkData([], [], []));
     await new TeeMissCostGenerator(PLAYER, loaders).run().catch(() => undefined);
     expect(loaders.calls.data).toBe(1);
-    flag.on = false;
   });
 });
 

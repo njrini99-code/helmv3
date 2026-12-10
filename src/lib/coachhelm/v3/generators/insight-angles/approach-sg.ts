@@ -1,7 +1,7 @@
 /**
  * Slice 5b insight angles — strokes gained per approach as the WHAT
  * (`02` §7 #16-18, `01` rows 3-4) and par-3 tee shots as their own family
- * (`01` row 3, `03` §8 item 7). Flag `coachhelm_insight_angles_v1`.
+ * (`01` row 3, `03` §8 item 7).
  *
  * WHAT: mean strokes gained per attempt (hits AND misses, so no selection
  * bias from proximity-when-hit), against the POOLED attempts of the player's

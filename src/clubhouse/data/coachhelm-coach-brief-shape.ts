@@ -13,8 +13,8 @@ import { plural } from '../lib/plural';
 /**
  * The coach's Brief (Clubhouse P013, `?view=brief`, behind `coachhelm_monday_brief_v1`; CoachHelm par-05): the team view that
  * `/intelligence` and its old sub-links land on. It grows the Monday brief (supercharge 04 Layout 1) into one screen of five
- * sections, each drawn only when it has something in it: this week's open reads (one per player), the team pattern (Layout 4,
- * flag `coachhelm_team_pattern_v1`), what players are working on (focus areas with progress), how CoachHelm's reads have held
+ * sections, each drawn only when it has something in it: this week's open reads (one per player), the team pattern (Layout 4),
+ * what players are working on (focus areas with progress), how CoachHelm's reads have held
  * (the Track record's program line, flag `coachhelm_track_record_v1`) and each player's goals with their standing.
  *
  * Pure: the reads the loader made in, the screen's words out. Words and raw numbers, never a percent of confidence or a

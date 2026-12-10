@@ -1,6 +1,5 @@
 /**
  * Slice 5b insight angle — lag leave (`04` example 1, `03` §8 item 10).
- * Flag `coachhelm_insight_angles_v1`.
  *
  * WHAT: of the player's first putts from 30+ ft, the share that finished
  * inside 5 ft (holed counts as inside), against the POOLED share of their

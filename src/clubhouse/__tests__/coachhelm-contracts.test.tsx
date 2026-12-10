@@ -226,8 +226,8 @@ describe('132101 the loaders read on the server in a few rounds, never per row',
     const { waves: depth } = await waves.run(loadCoachCoachHelm({ coachId: 'c1', teamId: 't1' }));
     const reads = flat(depth);
     for (const table of ['golf_team_members', 'golf_players', 'golf_coach_insights', 'golf_drills']) expect(reads.filter((r) => r === table)).toHaveLength(1);
-    // The assigned and the declined reads are both the focus areas' table, once each.
-    expect(reads.filter((r) => r === 'golf_player_focus_areas')).toHaveLength(2);
+    // The assigned, the declined and the verdicts reads are all the focus areas' table, once each.
+    expect(reads.filter((r) => r === 'golf_player_focus_areas')).toHaveLength(3);
     expect(getTopInsightsForPlayers).toHaveBeenCalledTimes(1);
     expect(vi.mocked(getTopInsightsForPlayers).mock.calls[0]![0]).toHaveLength(2);
   });
