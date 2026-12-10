@@ -2,12 +2,10 @@
  * Coach Monday brief delivery — GET/POST /api/cron/coachhelm-monday-brief
  * (CoachHelm task chs-28; vercel.json "0 5 * * 1", Mondays 05:00 UTC).
  *
- * OFF behind `coachhelm_monday_brief_v1` (production false): with the flag off
- * the handler returns before it reads a row or sends anything. With it on,
- * each team's primary coach gets the team's brief by email through the v3
+ * Each team's primary coach gets the team's brief by email through the v3
  * Resend wrapper (`foundation/email.sendEmail`), which also honours the
  * customer-email kill switch (`HELM_CUSTOMER_EMAIL_ENABLED`, off in
- * production since 2026-09-06): both must be on for a coach to get mail.
+ * production since 2026-09-06): it must be on for a coach to get mail.
  *
  * Skips: no primary coach; team in offseason; coach not opted in; a brief
  * that did not read (counted as an error, never sent half-read); an empty
@@ -31,7 +29,6 @@ import { recordJobRun } from '@/lib/admin/job-log';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { describeError } from '@/lib/utils/describe-error';
 import { sendEmail } from '@/lib/coachhelm/v3/foundation/email';
-import { isMondayBriefEnabled } from '@/lib/coachhelm/v3/monday-brief/flag';
 import { loadMondayBrief } from '@/lib/coachhelm/v3/monday-brief/loader';
 import { isEmptyBrief } from '@/lib/coachhelm/v3/monday-brief/brief';
 import { buildMondayBriefEmail } from '@/lib/coachhelm/v3/monday-brief/email';
@@ -42,7 +39,6 @@ export const maxDuration = 300;
 export const dynamic = 'force-dynamic';
 
 interface MondayBriefRunSummary {
-  skipped?: 'flag_off';
   teams_considered: number;
   sent: number;
   skipped_empty: number;
@@ -83,9 +79,6 @@ function emptySummary(): MondayBriefRunSummary {
 async function handle(): Promise<NextResponse> {
   const startedAt = Date.now();
   const summary = emptySummary();
-  // Off: nothing is read and nothing is sent.
-  if (!isMondayBriefEnabled()) return NextResponse.json({ ...summary, skipped: 'flag_off' });
-
   const sb = createAdminClient();
   const now = new Date();
   const week = isoWeekStartKey(now);

@@ -183,7 +183,7 @@ export interface GolfConversationWithMeta {
 export interface GolfMessage extends Omit<GolfMessageRow, 'notify_anyway' | 'notify_anyway_pushed_at'> {
   isRead?: boolean; // Whether the other participant has read this message
   /**
-   * P-10 Notify anyway. Present only when the read asked for them (`classAwareness`) or on a realtime payload / an optimistic row: `notify_anyway`
+   * P-10 Notify anyway. Present on a load (once the migration is applied), a realtime payload or an optimistic row: `notify_anyway`
    * is the coach's flag as the database kept it, `notify_anyway_pushed_at` is set by the fan-out once a push really went out (the caption keys on it).
    */
   notify_anyway?: boolean | null;
@@ -664,11 +664,6 @@ export interface UseGolfMessagesOptions {
    * engagement and calls `markRead()`.
    */
   deferMarkRead?: boolean;
-  /**
-   * P-10 (`class_awareness_v1` is on): the load also reads `notify_anyway` and `notify_anyway_pushed_at`, for the "Notified anyway" caption. If the
-   * columns are not there yet (the migration is held) the load repeats without them. Off, no read names them.
-   */
-  classAwareness?: boolean;
 }
 
 export function useGolfMessages(
@@ -680,8 +675,6 @@ export function useGolfMessages(
   // re-runs the fetch+subscribe effect (see use-golf-messages.single-load).
   const deferMarkReadRef = useRef(options.deferMarkRead === true);
   deferMarkReadRef.current = options.deferMarkRead === true;
-  const classAwarenessRef = useRef(options.classAwareness === true);
-  classAwarenessRef.current = options.classAwareness === true;
   // Warm start: the last fetched page for this thread, if we have seen it
   // this session. Painted immediately; the fetch below refreshes it silently.
   // Requires the viewer id UP FRONT (only available when the caller hands it
@@ -946,18 +939,16 @@ export function useGolfMessages(
         .eq('is_deleted', false)
         .order('created_at', { ascending: false })
         .limit(200);
-    // P-10: with class awareness on, the caption's two columns ride along (untyped: the migration is held, so the generated types lack them).
-    // A load that fails only because they are not there yet (42703) repeats as the ordinary read; any other failure is the answer. Off, no read names them.
-    const captioned = classAwarenessRef.current
-      ? await heldTable(supabase, 'golf_messages')
-          .select('id, conversation_id, sender_id, content, read, has_attachments, created_at, is_deleted, edited_at, reply_to_id, kind, payload, notify_anyway, notify_anyway_pushed_at')
-          .eq('conversation_id', conversationId)
-          .eq('is_deleted', false)
-          .order('created_at', { ascending: false })
-          .limit(200)
-      : null;
-    const missingColumn = !!captioned?.error && (captioned.error as { code?: string }).code === '42703';
-    const { data, error: fetchError } = captioned && !missingColumn ? (captioned as unknown as Awaited<ReturnType<typeof readPlain>>) : await readPlain();
+    // P-10: the caption's two columns ride along (untyped: the migration is held, so the generated types lack them). A load that fails only
+    // because they are not there yet (42703) repeats as the ordinary read; any other failure is the answer.
+    const captioned = await heldTable(supabase, 'golf_messages')
+      .select('id, conversation_id, sender_id, content, read, has_attachments, created_at, is_deleted, edited_at, reply_to_id, kind, payload, notify_anyway, notify_anyway_pushed_at')
+      .eq('conversation_id', conversationId)
+      .eq('is_deleted', false)
+      .order('created_at', { ascending: false })
+      .limit(200);
+    const missingColumn = !!captioned.error && (captioned.error as { code?: string }).code === '42703';
+    const { data, error: fetchError } = !missingColumn ? (captioned as unknown as Awaited<ReturnType<typeof readPlain>>) : await readPlain();
 
     // P258: a failed fetch must NOT masquerade as an empty thread. Capture the
     // error so the thread can render a recoverable error state with Retry; leave

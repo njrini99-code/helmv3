@@ -1,18 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { logServerError, isFlagEnabled } = vi.hoisted(() => ({
+const { logServerError } = vi.hoisted(() => ({
   logServerError: vi.fn().mockResolvedValue(undefined),
-  isFlagEnabled: vi.fn().mockReturnValue(false),
 }));
 vi.mock('@/lib/server-error-logger', () => ({ logServerError, logServerEvent: vi.fn() }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled }));
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => {
     throw new Error('the test must inject its own client');
   },
 }));
 
-import { runSupportPass, SUPPORT_FLAG, isSupportPassEnabled } from '../run-pass';
+import { runSupportPass } from '../run-pass';
 import { buildRunLogRow, isMissingTableError, writeRunLog, RUN_LOG_TABLE } from '../run-log';
 
 type Result = { data: unknown; error: unknown };
@@ -91,25 +89,9 @@ const ROW = {
 
 beforeEach(() => {
   logServerError.mockClear();
-  isFlagEnabled.mockReset().mockReturnValue(false);
-});
-
-describe('flag', () => {
-  it('is coachhelm_support_v1 and reads the registry', () => {
-    expect(SUPPORT_FLAG).toBe('coachhelm_support_v1');
-    expect(isSupportPassEnabled()).toBe(false);
-    expect(isFlagEnabled).toHaveBeenCalledWith('coachhelm_support_v1');
-  });
 });
 
 describe('runSupportPass', () => {
-  it('does nothing at all with the flag off', async () => {
-    const { client, calls } = fakeClient({});
-    const r = await runSupportPass({ playerId: 'p1', insightIds: ['i1'], supabase: client });
-    expect(r).toBeNull();
-    expect(calls).toHaveLength(0);
-  });
-
   it('reads this run’s rows, merges the support fields, and writes the run log', async () => {
     const { client, calls } = fakeClient({
       select: (table) =>
@@ -131,7 +113,6 @@ describe('runSupportPass', () => {
       insightIds: ['i1'],
       trigger: 'round',
       supabase: client,
-      enabled: true,
     });
     expect(r).not.toBeNull();
     expect(r!.rowsUpdated).toBe(1);
@@ -186,7 +167,6 @@ describe('runSupportPass', () => {
       gated: [{ id: 'gated:x', insight_type: 'par_scoring', evidence: { metric: 'scoring_par_3', sample_n: 12 } }],
       refused: 2,
       supabase: client,
-      enabled: true,
     });
     expect(r!.summary.tests_in_run).toBe(4);
     const log = calls.find((c) => c.op === 'insert')!;
@@ -197,7 +177,7 @@ describe('runSupportPass', () => {
 
   it('reads nothing for a run that wrote no rows, and still logs the run', async () => {
     const { client, calls } = fakeClient({ select: () => ({ data: [], error: null }) });
-    const r = await runSupportPass({ playerId: 'p1', insightIds: [], supabase: client, enabled: true });
+    const r = await runSupportPass({ playerId: 'p1', insightIds: [], supabase: client });
     expect(r!.summary.candidates).toBe(0);
     expect(calls.some((c) => c.table === 'golf_coach_insights')).toBe(false);
     expect(calls.find((c) => c.op === 'insert')?.table).toBe(RUN_LOG_TABLE);
@@ -206,7 +186,7 @@ describe('runSupportPass', () => {
   it('chunks a long id list and de-duplicates it', async () => {
     const ids = Array.from({ length: 150 }, (_, i) => `i${i}`);
     const { client, calls } = fakeClient({ select: () => ({ data: [], error: null }) });
-    await runSupportPass({ playerId: 'p1', insightIds: [...ids, 'i0'], supabase: client, enabled: true });
+    await runSupportPass({ playerId: 'p1', insightIds: [...ids, 'i0'], supabase: client });
     const reads = calls.filter((c) => c.table === 'golf_coach_insights' && c.op === 'select');
     const chunks = reads.map((c) => (c.filters.find(([name]) => name === 'in')![1][1] as string[]).length);
     expect(chunks).toEqual([100, 50]);
@@ -217,7 +197,7 @@ describe('runSupportPass', () => {
       select: (table) => (table === 'golf_coach_insights' ? { data: [ROW], error: null } : { data: [], error: null }),
       update: () => ({ data: [], error: null }),
     });
-    const r = await runSupportPass({ playerId: 'p1', insightIds: ['i1'], supabase: client, enabled: true });
+    const r = await runSupportPass({ playerId: 'p1', insightIds: ['i1'], supabase: client });
     expect(r!.rowsUpdated).toBe(0);
     expect(r!.rowsSkipped).toBe(1);
   });
@@ -228,7 +208,7 @@ describe('runSupportPass', () => {
       update: () => ({ data: [{ id: 'i1' }], error: null }),
       insert: () => ({ data: null, error: { code: 'PGRST205', message: 'Could not find the table' } }),
     });
-    const r = await runSupportPass({ playerId: 'p1', insightIds: ['i1'], supabase: client, enabled: true });
+    const r = await runSupportPass({ playerId: 'p1', insightIds: ['i1'], supabase: client });
     expect(r!.runLog).toBe('unavailable');
     expect(r!.rowsUpdated).toBe(1);
     expect(logServerError).not.toHaveBeenCalled();
@@ -236,7 +216,7 @@ describe('runSupportPass', () => {
 
   it('never throws: a failed read is logged and returns null', async () => {
     const { client } = fakeClient({ select: () => ({ data: null, error: { code: '57014', message: 'timeout' } }) });
-    await expect(runSupportPass({ playerId: 'p1', insightIds: ['i1'], supabase: client, enabled: true })).resolves.toBeNull();
+    await expect(runSupportPass({ playerId: 'p1', insightIds: ['i1'], supabase: client })).resolves.toBeNull();
     expect(logServerError).toHaveBeenCalledTimes(1);
   });
 });

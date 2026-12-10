@@ -42,7 +42,7 @@ async function hiddenMeetings(supabase: Awaited<ReturnType<typeof createClient>>
   return new Set(ids.filter((id) => !playerSeesMeeting(own ? own.has(id) : null, invited?.get(id) ?? null)));
 }
 
-export async function loadClasses(input: { playerId: string; teamId: string; /** P-10: ask for `status_enabled` too (the flag is on). */ classAwareness?: boolean }): Promise<ChClassesPage> {
+export async function loadClasses(input: { playerId: string; teamId: string }): Promise<ChClassesPage> {
   const supabase = await createClient();
   const now = new Date();
   const clock = await homeClock(supabase, input.teamId, now);
@@ -52,7 +52,7 @@ export async function loadClasses(input: { playerId: string; teamId: string; /**
   const fromIso = `${addDays(dates[0]!, -3)}T00:00:00Z`;
   const toIso = `${addDays(dates[6]!, 2)}T00:00:00Z`;
 
-  // With class awareness on the rows carry `status_enabled`. If the column is not there yet (the migration is held) the read
+  // P-10: the rows carry `status_enabled`. If the column is not there yet (the migration is held) the read
   // is repeated without it, so the page never loses its classes to a column that has not arrived.
   const readClasses = async (columns: string) => heldTable(supabase, 'golf_player_classes').select(columns).eq('player_id', input.playerId).order('created_at', { ascending: true }).order('id', { ascending: true }).limit(500);
   const readClassesAware = async () => {
@@ -60,7 +60,7 @@ export async function loadClasses(input: { playerId: string; teamId: string; /**
     return first.error?.code === '42703' ? readClasses(CLASS_COLUMNS) : first;
   };
   const [classesRes, eventsRes] = await Promise.all([
-    input.classAwareness ? readClassesAware() : readClasses(CLASS_COLUMNS),
+    readClassesAware(),
     supabase
       .from('golf_events')
       .select(EVENT_COLUMNS)

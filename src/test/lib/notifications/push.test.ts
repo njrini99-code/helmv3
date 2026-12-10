@@ -27,7 +27,9 @@ vi.mock('@/lib/notifications/email', () => ({
 // (development) the gate would call admin.rpc, which this admin mock does not have, and log a
 // fail-open event that changes the logServerEvent counts below. The gate has its own suite
 // (push-class-gate.test.ts).
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: vi.fn(() => false) }));
+// The class hold gate (P-10) runs on every send since class_awareness_v1 was removed (2026-12-10); these tests are about the
+// APNs failure response, so the gate passes every push through.
+vi.mock('@/lib/notifications/class-hold', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/notifications/class-hold')>()), holdOrPass: vi.fn(async () => 'pass') }));
 
 const logServerEventMock = vi.fn(async (..._args: unknown[]) => {});
 const logServerErrorMock = vi.fn(async (..._args: unknown[]) => {});

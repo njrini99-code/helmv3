@@ -2,7 +2,7 @@ import { LazyMotion, domAnimation } from 'motion/react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-/** The coach's Track record (P013, ?view=track-record, flag coachhelm_track_record_v1): the words, every numbered state, the loader and the board's link. */
+/** The coach's Track record (P013, ?view=track-record): the words, every numbered state, the loader and the board's link. */
 
 vi.mock('../lib/haptics', () => ({ haptic: vi.fn() }));
 vi.mock('../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSession: vi.fn() }));

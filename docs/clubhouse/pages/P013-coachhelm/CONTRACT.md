@@ -219,7 +219,6 @@ filter, so it has no filtered empty state.
 | 130436 | CH-13395 | `PRACTICE_NEW_PLAN_AND_SOMEONE_WITH_NO` | Practice: New plan, and someone with no team |
 | 130437 | CH-13396 | `PRACTICE_A_COACHS_FIRST_PLAN_OR_NO` | Practice: a coach's first plan, or no practice this week |
 | 130438 | CH-13397 | `PRACTICE_A_PLAYER_WITH_NOTHING_PUBLISHED` | Practice: a player with nothing published |
-| 130439 | CH-13316 | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE_2` | CoachHelm reads: the coach's Team reads page with no read saved for anyone on the roster yet |
 | 130490 | CH-13385 | `WHATS_NEW_SOMEONE_WITH_NO_TEAM` | What’s new: someone with no team (no organization, or the team lookup answered none; a lookup that failed is CH-13231; GAP-S-36) |
 | 130491 | CH-13386 | `A_PLAYER_FILE_OR_YOUR_WEEK_FOR` | A player file or Your week for a player with no rounds (GAP-S-23) |
 
@@ -294,11 +293,6 @@ no-team state (CH-13385).
 | 130648 | CH-13083 | `PRACTICE_A_NEW_DRILL_SAVED` | Practice: a new drill saved |
 | 130649 | CH-13084 | `PRACTICE_OFFLINE_WHILE_EDITING` | Practice: offline while editing |
 | 130650 | CH-13008 | `REMOVE_FOCUS_ON_A_READ_FAILS` | Remove focus on a read fails (written when its Undo toast goes) |
-| 130651 | CH-13015 | `COACHHELM_READS_SET_AS_FOCUS_ON_THE` | CoachHelm reads (`coachhelm_reads_v1`): Set as focus on the analyst's card fails |
-| 130652 | CH-13016 | `COACHHELM_READS_NOT_USEFUL_ON_THE_ANALYSTS` | CoachHelm reads: Not useful on the analyst's card fails |
-| 130653 | CH-13017 | `COACHHELM_READS_WRONG_ON_THE_ANALYSTS_CARD` | CoachHelm reads: Wrong (with its reason) on the analyst's card fails |
-| 130654 | CH-13215 | `COACHHELM_READS_THE_COACHS_TEAM_READS_PAGE` | CoachHelm reads (`coachhelm_reads_v1`): the coach's Team reads page (`?view=team-reads`) did not load (the roster, the names or the saved reads) |
-| 130655 | CH-13216 | `COACHHELM_READS_THE_PLAYERS_OWN_READ_ON` | CoachHelm reads: the player's own read on Your week did not load (their team membership or the saved read) |
 | 130690 | CH-13285 | `WHATS_NEW_ONE_OR_TWO_KINDS_DONT` | What’s new: one or two kinds don’t load (insights, patterns or the roster behind them, focus areas) while the rest answered (GAP-S-02) |
 | 130691 | CH-13286 | `PRACTICE_ONE_PART_OF_A_PAGE_DOESNT` | Practice: one part of a page doesn’t load: the team's plan format (on a plan, or on Plan format), a saved template picked for New plan, or part of the drill bank (GAP-S-03, GAP-S-07, GAP-S-28, GAP-S-37) |
 
@@ -340,7 +334,7 @@ its own.
 | 130725 | CH-13991 | `COACH_PLAYER_WHY_DO_YOU_THINK_SO` | Coach, player: why do you think so |
 | 130726 | CH-13992 | `COACH_PLAYER_READS_THE_RECHECK_CLEARED` | Coach, player: reads the recheck cleared |
 | 130727 | CH-13993 | `DEEP_DIVE_THE_READS_WHY_LINE_FROM` | Deep dive: the Read's Why line from the cause state |
-| 130729 | CH-13960 | `COACH_THE_TRACK_RECORD` | Coach: the Track record (`?view=track-record`, flag `coachhelm_track_record_v1`) |
+| 130729 | CH-13960 | `COACH_THE_TRACK_RECORD` | Coach: the Track record (`?view=track-record`) |
 | 130730 | CH-13961 | `TRACK_RECORD_A_LEVEL_WITH_ENOUGH_RECHECKED` | Track record: a level with enough rechecked reads (10 or more) |
 | 130731 | CH-13962 | `TRACK_RECORD_A_LEVEL_OR_A_FAMILY` | Track record: a level or a family with fewer than 10 rechecked reads |
 | 130732 | CH-13963 | `TRACK_RECORD_THE_STAFFS_CORRECTIONS` | Track record: the staff's corrections |
@@ -355,7 +349,7 @@ its own.
 | 130746 | CH-13936 | `MONDAY_BRIEF_COACHHELM_IS_OFF_FOR_THE` | Monday brief: CoachHelm is off for the team |
 | 130747 | CH-13937 | `MONDAY_BRIEF_A_READ_IT_IS_MADE` | Monday brief: a read it is made from failed |
 | 130749 | CH-13939 | `MONDAY_BRIEF_THE_COUNTS_LINE` | Monday brief: the counts line |
-| 130750 | CH-13932 | `COACH_THE_MONDAY_BRIEF` | Coach: the Monday brief (`?view=monday-brief`, flag `coachhelm_monday_brief_v1`) |
+| 130750 | CH-13932 | `COACH_THE_MONDAY_BRIEF` | Coach: the Monday brief (`?view=monday-brief`) |
 | 130751 | CH-13933 | `MONDAY_BRIEF_A_PLAYER_READ_AT_LIKELY` | Monday brief: a player read at Likely or above |
 | 130752 | CH-13934 | `MONDAY_BRIEF_THE_TEAM_PATTERN_ROW` | Monday brief: the team pattern row |
 | 130753 | CH-13935 | `MONDAY_BRIEF_NOTHING_TO_RAISE_THIS_WEEK` | Monday brief: nothing to raise this week |
@@ -368,7 +362,7 @@ its own.
 | 130760 | CH-13913 | `PLAYER_COACH_GAME_PROFILES_OLD_ADDRESS` | Player, coach: Game profile's old address (`?view=profile`, and `view=profile&player=` for a coach; chs-37) |
 | 130761 | CH-13914 | `ASK_AN_ANSWER_NAMES_A_PLAYERS_READS` | Ask (coach): an answer names a player's reads (chs-39) |
 | 130762 | CH-13915 | `STANDING_HOW_YOU_PLAY` | Standing: How you play (chs-37) |
-| 130763 | CH-13916 | `PLAYER_THEIR_OWN_COURSE_PLAN_OFFERED_BY` | Player: their own Course plan (chs-21 / par-14, `coachhelm_course_plan_v1`), offered by the loader while the flag is on |
+| 130763 | CH-13916 | `PLAYER_THEIR_OWN_COURSE_PLAN_OFFERED_BY` | Player: their own Course plan (chs-21 / par-14), offered by the loader |
 | 130765 | CH-13929 | `ASK_UNDO_OF_A_DELETE_THE_SERVER` | Ask: Undo of a delete the server refused (C2) |
 | 130766 | CH-13940 | `ASK_UNDO_ON_A_SAVED_NOTE_THAT` | Ask: Undo on a saved note that did not remove it (C5) |
 | 130767 | CH-13947 | `ASK_A_LONG_CHATS_EARLIER_MESSAGES` | Ask: a long chat's earlier messages (R8) |

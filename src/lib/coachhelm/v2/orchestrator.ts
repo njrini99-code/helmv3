@@ -56,8 +56,7 @@ import { analyzeMultiWindowTrends } from './trends/multi-window';
 import { detectAnomalies } from './stats/anomaly-detector';
 import { detectStreaks } from './trends/streak-detector';
 import { scoreInsight, shouldShowInsight } from './feedback/insight-scorer';
-import { logServerError, logServerEvent } from '@/lib/server-error-logger';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
+import { logServerError } from '@/lib/server-error-logger';
 import { isCountableRound } from '@/lib/golf/round-countable';
 import type { GolfStats } from '@/lib/utils/golf-stats-calculator-shots';
 
@@ -79,7 +78,7 @@ import type {
 } from './types';
 import { describeError, toDbErrorMetadata } from '@/lib/utils/describe-error';
 import { runTier1Generators } from './tier1-runner';
-import { isSupportPassEnabled, runSupportPass } from '@/lib/coachhelm/v3/support/run-pass';
+import { runSupportPass } from '@/lib/coachhelm/v3/support/run-pass';
 import { createRunInsightCollector } from '@/lib/coachhelm/v3/support/run-collector';
 
 interface RoundReviewShotRow {
@@ -238,11 +237,9 @@ export interface PersonalizedThresholds {
 }
 
 /**
- * Computes what `generateAlerts`'s decline/pressure-gap thresholds WOULD be
- * under `BehaviorLearner.getPersonalizedThreshold` (coachhelm_v2_alert_personalization),
- * without deciding whether to apply them — the caller does that, so the
- * "flag off never mutates philosophy" contract is a plain if/else at the
- * call site rather than buried in here. Pure aside from the
+ * Computes `generateAlerts`'s decline/pressure-gap thresholds under
+ * `BehaviorLearner.getPersonalizedThreshold`; the caller applies them. Pure
+ * aside from the
  * `behaviorLearner` calls, which read the already-loaded `BehaviorProfile`
  * cache (no query when called after `getLearnedPreferences()`/
  * `loadBehavior()` has already run for this instance).
@@ -458,8 +455,6 @@ class CoachHelmIntelligence {
       // golf_team_coachhelm_settings.preferences.tee_strategy_enabled)
       { name: 'v3.teeStrategy',  fn: () => new TeeStrategyGenerator(playerId).run() },
       // v3 — insight angles (CoachHelm Slice 5a, ported from PR #2073).
-      // Behind coachhelm_insight_angles_v1 (default OFF): with the flag off
-      // this spreads nothing and no angle generator runs.
       ...insightAngleGenerators(playerId),
       // v2 (still deferred — worst-holes pattern rework planned post-launch)
       { name: 'v2.worstHoles',   fn: () => generateWorstHolesInsights(playerId) },
@@ -478,12 +473,11 @@ class CoachHelmIntelligence {
     // instead of all ~21 at once, each retried ONCE on a transient database
     // fault — see tier1-runner.ts. Same settled-array contract as the
     // Promise.allSettled it replaces.
-    // Slice 1 (flag coachhelm_support_v1, off): the support pass runs BH over
-    // exactly the rows this run's generators and composites upserted, so the
-    // run opens a collector that `upsertInsightV3` records each written id
-    // into. Flag off → no collector, nothing recorded, the calls run as before.
-    const supportEnabled = runInsightGenerators && isSupportPassEnabled();
-    const runCollector = supportEnabled ? createRunInsightCollector() : null;
+    // Slice 1: the support pass runs BH over exactly the rows this run's
+    // generators and composites upserted, so the run opens a collector that
+    // `upsertInsightV3` records each written id into. No generators this run
+    // → no collector, nothing recorded.
+    const runCollector = runInsightGenerators ? createRunInsightCollector() : null;
     const runTier1 = () => runTier1Generators(tier1Generators);
     const runTier1InRun = () => (runCollector ? runCollector.run(runTier1) : runTier1());
     let tier1Settled: PromiseSettledResult<unknown>[];
@@ -579,11 +573,10 @@ class CoachHelmIntelligence {
         });
     void compositeSummary;
 
-    // Slice 1 (flag coachhelm_support_v1, off): support, BH across every
-    // candidate this run wrote, shrinkage and the claim ladder, merged into
-    // each row's evidence, plus one run-log row. Off → never entered, nothing
-    // read or written. Failure-isolated inside runSupportPass.
-    if (supportEnabled && runCollector) {
+    // Slice 1: support, BH across every candidate this run wrote, shrinkage
+    // and the claim ladder, merged into each row's evidence, plus one run-log
+    // row. Failure-isolated inside runSupportPass.
+    if (runCollector) {
       await runSupportPass({
         playerId,
         insightIds: runCollector.ids(),
@@ -960,11 +953,10 @@ class CoachHelmIntelligence {
 
     // Initialize behavior learner for coach preferences. Previously this
     // query's result was awaited and thrown away; kept here (used below,
-    // gated by coachhelm_v2_alert_personalization, once `philosophy` is
-    // loaded) so `loadBehavior()`'s cache is warm before
+    // once `philosophy` is loaded) so `loadBehavior()`'s cache is warm before
     // `getPersonalizedThreshold()` needs it — no extra query.
     const behaviorLearner = new BehaviorLearner(coachId, 'coach');
-    const learnedPreferences = await behaviorLearner.getLearnedPreferences();
+    await behaviorLearner.getLearnedPreferences();
 
     // Get team patterns via cross-learner
     const crossLearner = new CrossLearner(teamId);
@@ -997,48 +989,18 @@ class CoachHelmIntelligence {
       pressureGapThreshold: philosophyRow?.pressure_gap_threshold ?? undefined,
     };
 
-    // Learned-preference personalization (coachhelm_v2_alert_personalization,
-    // default OFF everywhere; split 2026-09-23 from a flag this consumer used
-    // to share with the unrelated v3 coach-weight read in score.ts).
-    // `computePersonalizedThresholds` nudges each
-    // threshold by the coach's own ack/dismiss history on that alert type,
-    // bounded to +/-25% (see BehaviorLearner.getPersonalizedThreshold). We
-    // always COMPUTE the personalized values — loadBehavior()'s cache is
-    // already warm from getLearnedPreferences() above, so this is free — but
-    // only ASSIGN them onto `philosophy` inside the `if (personalizationEnabled)`
-    // branch below. With the flag off, `philosophy` is never assigned to here
-    // at all: alert output is byte-identical to before this change, and a
-    // differing personalized value is only logged (shadow).
-    const personalizationEnabled = isFlagEnabled('coachhelm_v2_alert_personalization');
+    // Learned-preference personalization: `computePersonalizedThresholds`
+    // nudges each threshold by the coach's own ack/dismiss history on that
+    // alert type, bounded to +/-25% (see
+    // BehaviorLearner.getPersonalizedThreshold). loadBehavior()'s cache is
+    // already warm from getLearnedPreferences() above, so this is free.
     const personalized = await computePersonalizedThresholds(
       behaviorLearner,
       philosophy.declineThreshold ?? DEFAULT_DECLINE_THRESHOLD,
       philosophy.pressureGapThreshold ?? DEFAULT_PRESSURE_GAP_THRESHOLD,
     );
-    if (personalizationEnabled) {
-      philosophy.declineThreshold = personalized.declineThreshold;
-      philosophy.pressureGapThreshold = personalized.pressureGapThreshold;
-    } else if (personalized.declineChanged || personalized.pressureChanged) {
-      await logServerEvent(
-        'coachhelm.learned_personalization.shadow',
-        {
-          action: 'orchestrator.generateAlerts.personalizationShadow',
-          featureArea: 'coachhelm',
-          metadata: {
-            coachId,
-            currentDeclineThreshold: philosophy.declineThreshold ?? DEFAULT_DECLINE_THRESHOLD,
-            personalizedDeclineThreshold: personalized.declineThreshold,
-            currentPressureGapThreshold:
-              philosophy.pressureGapThreshold ?? DEFAULT_PRESSURE_GAP_THRESHOLD,
-            personalizedPressureGapThreshold: personalized.pressureGapThreshold,
-            alertFrequency: learnedPreferences.alertFrequency,
-          },
-          // Expected, informational shadow signal — not an error surface.
-          skipSentry: true,
-        },
-        'info',
-      );
-    }
+    philosophy.declineThreshold = personalized.declineThreshold;
+    philosophy.pressureGapThreshold = personalized.pressureGapThreshold;
 
     // F060 — per-type alert toggles (default-enabled when a switch is unset).
     const alertToggles: AlertTypeToggleFlags = {

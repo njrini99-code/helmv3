@@ -1,9 +1,7 @@
 import 'server-only';
-import { readsOnForTeam } from './coachhelm-analyst-read';
 import { loadCoachHelmGate, LOOKUP_FAILED, type CoachHelmGate } from './coachhelm-gate';
 
 export { loadCoachHelmGate, type CoachHelmGate };
-import { isHiddenForReads } from './coachhelm-analyst-read-shape';
 import { createClient } from '@/lib/supabase/server';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { getInsightsForPlayer, getTopInsightsForPlayers, type EvidenceInsight } from '@/app/golf/actions/insight-delivery';
@@ -12,7 +10,6 @@ import { isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/v2/gate';
 import { getCoachChatContext, getCoachProgramPulse } from '@/lib/coachhelm/v3/chat/request-cache';
 import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
 import { isCountableRound } from '@/lib/golf/round-countable';
-import { isCoursePlanEnabled } from '@/lib/coachhelm/course-plan/flag';
 import { getPlayerSignalSettings } from '@/lib/golf/player-signal-settings';
 import { resolveMinerWindows } from '@/lib/coachhelm/v2/mining/pattern-miner';
 import { chLogServer } from '../lib/track-server';
@@ -20,14 +17,13 @@ import { isOpenFinding, kindOf, staleFloor } from './coachhelm-classify';
 import { toChInsight } from './coachhelm-map';
 import { areaOf } from './coachhelm-ladder-shape';
 import { isNotEnoughYet, notEnoughOf, notEnoughRead, splitFirm, type ChNotEnoughPlayer } from './coachhelm-firm';
-import { readEngineFlags, readFocusVerdicts } from './coachhelm-engine';
+import { readFocusVerdicts } from './coachhelm-engine';
 import { readCorrections } from './coachhelm-corrections';
 import { shapeReadsLifecycle } from './coachhelm-engine-shape';
 import { speak } from './coachhelm-voice';
 import { boardMissing, firstName, partitionInsights, pulseItemsThatStand, pulseMissing, pulseRows, sortCoachPlayers, type ChCoachHelmData, type ChCoachPlayer, type ChHelmAssigned, type ChPlayerHelm, type ChProposal, type ChPulse, type ChPulseResult, type ChTourBaseline } from './coachhelm-shape';
 import { readTourStandards, teamTour, TEAM_TOUR_COLUMNS } from './stats-common';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
-import { teamPatternEnabled } from '@/lib/coachhelm/v3/team-pattern/flag';
 import { computeTeamPatterns, TEAM_PATTERN_MIN_ROUNDS } from '@/lib/coachhelm/v3/team-pattern/pattern';
 import { toChTeamPatterns, type ChTeamPatterns } from './coachhelm-team-pattern';
 
@@ -393,8 +389,7 @@ export async function loadPlayerCoachHelm(input: { playerId: string }): Promise<
   let feed: EvidenceInsight[] = [];
   let threw = false;
   try {
-    // includeMore: the Board caps 3 + 1 itself and counts the rest into the Deep dive, so it reads every read
-    // (coachhelm_reads_v1_copy; no effect off).
+    // includeMore: the Board caps 3 + 1 itself and counts the rest into the Deep dive, so it reads every read.
     feed = await getInsightsForPlayer(input.playerId, { limit: PLAYER_FEED_LIMIT, drawnLater: () => drawnIds, includeMore: true });
   } catch (err) {
     log('feed', err);
@@ -406,8 +401,8 @@ export async function loadPlayerCoachHelm(input: { playerId: string }): Promise<
   };
 
   if (threw) return done(failed);
-  // chs-21: the player's own course plan is offered on the board while `coachhelm_course_plan_v1` is on; it reads on request.
-  const plan = isCoursePlanEnabled() ? { coursePlan: true as const } : {};
+  // chs-21: the player's own course plan is offered on the board; it reads on request.
+  const plan = { coursePlan: true as const };
   const team = await teamRead;
   // Without the team there is no telling what was proposed: the page says so, never "nothing proposed".
   const proposalsOf = async (insights: ReadonlyArray<{ id: string; title: string }>): Promise<ChPlayerHelm['proposals']> =>
@@ -427,11 +422,10 @@ export async function loadPlayerCoachHelm(input: { playerId: string }): Promise<
     return done({ off: null, proposals, insights: { list: [], error: false }, rounds, roundsToGo: toGo, ...plan });
   }
 
-  // The engine's states, each behind its flag (surfaces A): with every flag off `shaped.kept` is `drawn` and nothing is added.
-  const flags = readEngineFlags();
+  // The engine's states (surfaces A): the recheck shapes the list, then the verdicts and corrections are read beside it.
   const now = new Date().toISOString();
   const viewer = { role: 'player' } as const;
-  const shaped = shapeReadsLifecycle(drawn, flags.recheck, viewer, now);
+  const shaped = shapeReadsLifecycle(drawn, viewer, now);
   const readFailed = { verdicts: false, corrections: false };
   const [drills, proposals, assigned, newest, focus, corrections] = await Promise.all([
     drillTextByInsight(supabase, drawn),
@@ -444,13 +438,12 @@ export async function loadPlayerCoachHelm(input: { playerId: string }): Promise<
     readFocusVerdicts(
       supabase,
       shaped.kept.map((i) => i.id),
-      flags.verdicts,
       () => {
         readFailed.verdicts = true;
       },
     ),
-    // The player's own Not this / Good read on their reads (coachhelm_corrections_v1; null with it off or the table missing).
-    readCorrections(supabase, { role: 'player', teamIds: team.teamId ? [team.teamId] : [], reads: shaped.kept.map((i) => ({ id: i.id, playerId: input.playerId })), onFail: () => { readFailed.corrections = true; } }),
+    // The player's own Not this / Good read on their reads (null with the table missing).
+    readCorrections(supabase, { role: 'player', reads: shaped.kept.map((i) => ({ id: i.id, playerId: input.playerId })), onFail: () => { readFailed.corrections = true; } }),
   ]);
   const newestRound = newest.days.get(input.playerId) ?? null;
   const list = shaped.kept.map((i) =>
@@ -460,7 +453,7 @@ export async function loadPlayerCoachHelm(input: { playerId: string }): Promise<
       tour: team.tour,
       newestRound,
       viewer,
-      engine: { flags, lifecycle: shaped.byId.get(i.id) ?? null, focus: focus.get(i.id) ?? null, now, corrections: corrections?.get(i.id) ?? null },
+      engine: { lifecycle: shaped.byId.get(i.id) ?? null, focus: focus.get(i.id) ?? null, now, corrections: corrections?.get(i.id) ?? null },
     }),
   );
   // A read beside the cards that failed leaves them drawn without it, and the board says so (never "not assigned", "not out of date").
@@ -528,16 +521,14 @@ export async function loadCoachCoachHelm(input: { coachId: string; teamId: strin
   const playersFailed = visible.error || (visible.rows.length > 0 && ranked.length === 0);
   if (playersFailed) return { off: null, roster: { count: roster.length, error: false }, pulse, players: { list: [], error: true }, withoutSignals: 0 };
 
-  // With the support pass on, the board shows only reads at Working hypothesis or firmer: a read rated Not enough yet is held back
-  // into one collapsed line, and a head rated so gives way to the player's firmest other read (`coachhelm-firm.ts`). Flag off: the
-  // delivery's heads, exactly as before.
-  const flags = readEngineFlags();
+  // The board shows only reads at Working hypothesis or firmer: a read rated Not enough yet is held back into one collapsed line,
+  // and a head rated so gives way to the player's firmest other read (`coachhelm-firm.ts`).
   const rowsByPlayer = new Map<string, EvidenceInsight[]>();
   for (const r of visible.rows) rowsByPlayer.set(r.player_id, [...(rowsByPlayer.get(r.player_id) ?? []), r]);
   const firmHeads = new Map<string, EvidenceInsight>();
   const heldBack: ChNotEnoughPlayer[] = [];
   for (const p of roster) {
-    const split = splitFirm<EvidenceInsight>(heads.get(p.id)?.[0], flags.support ? (rowsByPlayer.get(p.id) ?? []) : [], flags.support);
+    const split = splitFirm<EvidenceInsight>(heads.get(p.id)?.[0], rowsByPlayer.get(p.id) ?? []);
     if (split.head) firmHeads.set(p.id, split.head);
     if (split.held.length > 0) {
       const coach = { role: 'coach', first: p.name === NO_NAME ? NO_NAME : firstName(p.name) } as const;
@@ -567,7 +558,7 @@ export async function loadCoachCoachHelm(input: { coachId: string; teamId: strin
     teamPatternsOf(supabase, input.teamId, roster, openRows),
   ]);
   const tour = tourResult.baseline;
-  // The engine's states on each player's one card, each behind its flag (surfaces A). The lifecycle shapes each player's visible
+  // The engine's states on each player's one card (surfaces A). The lifecycle shapes each player's visible
   // reads, so a Contradicted pair finds its other read and the Cleared ones are listed under the card.
   const now = new Date().toISOString();
   const readFailed = { verdicts: false, corrections: false };
@@ -575,18 +566,17 @@ export async function loadCoachCoachHelm(input: { coachId: string; teamId: strin
     readFocusVerdicts(
       supabase,
       top.map((i) => i.id),
-      flags.verdicts,
       () => {
         readFailed.verdicts = true;
       },
     ),
     // The coach's chips on each player's card: their own team's players only (the route checked the staff row).
-    readCorrections(supabase, { role: 'coach', teamIds: [input.teamId], reads: top.map((i) => ({ id: i.id, playerId: i.player_id })), onFail: () => { readFailed.corrections = true; } }),
+    readCorrections(supabase, { role: 'coach', reads: top.map((i) => ({ id: i.id, playerId: i.player_id })), onFail: () => { readFailed.corrections = true; } }),
   ]);
   // Open signals: a player's current findings. A strength, a card that states no finding and a read older than the player's
   // newest round are not signals, and a player whose top card is one of those has none (the old floor of one counted them).
   const counts = new Map<string, number>();
-  for (const r of visible.rows) if (!(flags.support && isNotEnoughYet(r.evidence)) && isOpenFinding(r, tour, newest.days.get(r.player_id) ?? null)) counts.set(r.player_id, (counts.get(r.player_id) ?? 0) + 1);
+  for (const r of visible.rows) if (!isNotEnoughYet(r.evidence) && isOpenFinding(r, tour, newest.days.get(r.player_id) ?? null)) counts.set(r.player_id, (counts.get(r.player_id) ?? 0) + 1);
 
   const list: ChCoachPlayer[] = [];
   for (const p of roster) {
@@ -596,7 +586,7 @@ export async function loadCoachCoachHelm(input: { coachId: string; teamId: strin
     // The engine's states are the coach's whatever the name: the support pass and the coach-first day key on the role.
     const coach = { role: 'coach', first: p.name === NO_NAME ? NO_NAME : firstName(p.name) } as const;
     // The head leads its own list, so a pair it belongs to is drawn on it.
-    const shaped = flags.recheck ? shapeReadsLifecycle([head, ...visible.rows.filter((r) => r.player_id === p.id && r.id !== head.id)], true, coach, now) : null;
+    const shaped = shapeReadsLifecycle([head, ...visible.rows.filter((r) => r.player_id === p.id && r.id !== head.id)], coach, now);
     const card = toChInsight(head, {
       drillText: drills.texts.get(head.id) ?? null,
       assigned: assigned.byInsight.get(head.id) ?? null,
@@ -605,10 +595,10 @@ export async function loadCoachCoachHelm(input: { coachId: string; teamId: strin
       newestRound,
       // The text is written to the player: by their first name on the coach's board (a player with no name keeps it as written).
       viewer: p.name === NO_NAME ? undefined : { role: 'coach', first: firstName(p.name) },
-      engine: { flags, lifecycle: shaped?.byId.get(head.id) ?? null, focus: focus.get(head.id) ?? null, now, viewer: coach, corrections: corrections?.get(head.id) ?? null },
+      engine: { lifecycle: shaped.byId.get(head.id) ?? null, focus: focus.get(head.id) ?? null, now, viewer: coach, corrections: corrections?.get(head.id) ?? null },
     });
     // The top card is a signal the board draws, so it counts even where the visible read deduped another copy of it away.
-    const cleared = shaped?.cleared ?? [];
+    const cleared = shaped.cleared;
     list.push({ id: p.id, name: p.name, count: Math.max(counts.get(p.id) ?? 0, isOpenFinding(head, tour, newestRound) ? 1 : 0), top: card, ...(cleared.length > 0 ? { cleared } : {}) });
   }
   // A read beside the cards that failed leaves them drawn without it, and the board says so: never "not assigned", "not declined",
@@ -619,10 +609,7 @@ export async function loadCoachCoachHelm(input: { coachId: string; teamId: strin
   const without = roster.filter((p) => !heads.get(p.id)?.[0] && !allHeld.has(p.id) && p.name !== NO_NAME);
   const withoutNames = without.map((p) => p.name);
   const withoutIds = without.map((p) => p.id);
-  // CoachHelm reads (flag `coachhelm_reads_v1`, listed team): a player whose top card is a "nothing found" or good-news row leaves the
-  // board's list. Nothing is deleted; every other team is exactly as before.
-  const shown = readsOnForTeam(input.teamId) ? list.filter((p) => !isHiddenForReads(p.top.kind)) : list;
-  return { off: null, roster: { count: roster.length, error: false }, pulse, players: { list: sortCoachPlayers(shown), error: false }, withoutSignals: roster.length - shown.length - allHeld.size, withoutNames, withoutIds, ...(missing ? { missing } : {}), ...(teamPatterns ? { teamPatterns } : {}), ...(isCoursePlanEnabled() ? { coursePlan: true } : {}), ...(notEnough ? { notEnough } : {}) };
+  return { off: null, roster: { count: roster.length, error: false }, pulse, players: { list: sortCoachPlayers(list), error: false }, withoutSignals: roster.length - list.length - allHeld.size, withoutNames, withoutIds, ...(missing ? { missing } : {}), ...(teamPatterns ? { teamPatterns } : {}), coursePlan: true, ...(notEnough ? { notEnough } : {}) };
 }
 
 /**
@@ -656,12 +643,12 @@ export async function eligibleForPatterns(supabase: Supabase, playerIds: string[
 }
 
 /**
- * The Team pattern section (Slice 7b, `coachhelm_team_pattern_v1`): the
- * engine's cause families shared by enough of the roster, from the visible
- * reads the board already loaded. Off, or a failed read, draws nothing.
+ * The Team pattern section (Slice 7b): the engine's cause families shared by
+ * enough of the roster, from the visible reads the board already loaded. A
+ * failed read draws nothing.
  */
 export async function teamPatternsOf(supabase: Supabase, teamId: string, roster: ReadonlyArray<{ id: string; name: string }>, openRows: Promise<readonly RankableEvidenceInsight[]>, onFail?: () => void): Promise<ChTeamPatterns | null> {
-  if (!teamPatternEnabled() || roster.length === 0) return null;
+  if (roster.length === 0) return null;
   try {
     const [eligible, rows] = await Promise.all([
       eligibleForPatterns(

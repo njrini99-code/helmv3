@@ -1,15 +1,15 @@
 /**
- * Idle-player stale refresh (`coachhelm_stale_refresh_v1`). An analyzed
- * player with an open read whose newest analysis is 14+ days old is
- * re-analyzed, at most STALE_REFRESH_CAP a night, in a nightly rotation
- * through the stale players ordered oldest first. Flag off: the sweep is
- * unchanged. Synthetic data.
+ * Idle-player stale refresh. An analyzed player with an open read whose
+ * newest analysis is 14+ days old is re-analyzed, at most STALE_REFRESH_CAP
+ * a night, in a nightly rotation through the stale players ordered oldest
+ * first. Synthetic data.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeSupabase, type FakeSupabase } from '@/test/fixtures/fake-supabase';
 
 let fake: FakeSupabase;
 let tables: Record<string, Array<Record<string, unknown>>>;
+// Every other flag the sweep reads stays off here; the stale refresh has none.
 const enabledFlags = new Set<string>();
 
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn(() => fake) }));
@@ -35,7 +35,6 @@ import { logServerEvent } from '@/lib/server-error-logger';
 import { __resetRoundIndexMemo } from '@/lib/coachhelm/v3/engine/read-window';
 import {
   STALE_REFRESH_CAP,
-  STALE_REFRESH_FLAG,
   STALE_REFRESH_OWNER_CHECK_CAP,
 } from '@/lib/coachhelm/v3/engine/stale-refresh';
 
@@ -140,15 +139,7 @@ beforeEach(() => {
 });
 
 describe('roster sweep — idle-player stale refresh', () => {
-  it('flag off: an idle player is skipped, as before', async () => {
-    addIdle('player-idle', 30);
-    const body = await callGet();
-    expect(ran()).toEqual(['player-new']);
-    expect(body).toMatchObject({ alreadyAnalyzedSkipped: 1, staleRefreshed: 0, staleRefreshPicked: 0 });
-  });
-
-  it('flag on: picks an idle player whose newest analysis is 14+ days old', async () => {
-    enabledFlags.add(STALE_REFRESH_FLAG);
+  it('picks an idle player whose newest analysis is 14+ days old', async () => {
     addIdle('player-idle', 30);
     addIdle('player-recent', 5);
     const body = await callGet();
@@ -168,7 +159,6 @@ describe('roster sweep — idle-player stale refresh', () => {
   });
 
   it('holds the nightly cap, oldest first on a night whose rotation starts at the top', async () => {
-    enabledFlags.add(STALE_REFRESH_FLAG);
     pinNight(STALE_REFRESH_CAP + 3, 0);
     for (let i = 0; i < STALE_REFRESH_CAP + 3; i++) addIdle(`player-${String(i).padStart(2, '0')}`, 20 + i);
     const body = await callGet();
@@ -179,7 +169,6 @@ describe('roster sweep — idle-player stale refresh', () => {
   });
 
   it('rotates: unproductive picks write nothing and the next night takes the others', async () => {
-    enabledFlags.add(STALE_REFRESH_FLAG);
     const night = pinNight(STALE_REFRESH_CAP + 3, 0);
     for (let i = 0; i < STALE_REFRESH_CAP + 3; i++) addIdle(`player-${String(i).padStart(2, '0')}`, 20 + i);
     // Every stale run parks: nothing re-anchors them, so all nine stay stale.
@@ -205,7 +194,6 @@ describe('roster sweep — idle-player stale refresh', () => {
   });
 
   it('an engine run inside the window keeps a player out', async () => {
-    enabledFlags.add(STALE_REFRESH_FLAG);
     addIdle('player-idle', 30);
     tables.golf_insight_generation_log!.push({
       id: 'g1', player_id: 'player-idle', insight_type: 'post_round_v2', created_at: daysAgo(3),
@@ -215,7 +203,6 @@ describe('roster sweep — idle-player stale refresh', () => {
   });
 
   it('an engine run older than the window still sets how stale a player is', async () => {
-    enabledFlags.add(STALE_REFRESH_FLAG);
     // player-ran: read 100 days old, but the engine ran 20 days ago; player-older: newest analysis 60 days ago.
     addIdle('player-ran', 100, { roundDaysAgo: 25 });
     addIdle('player-older', 60, { roundDaysAgo: 25 });
@@ -227,14 +214,12 @@ describe('roster sweep — idle-player stale refresh', () => {
   });
 
   it('a player with no round inside the engine window is not picked', async () => {
-    enabledFlags.add(STALE_REFRESH_FLAG);
     addIdle('player-gone', 30, { roundDaysAgo: 120 });
     await callGet();
     expect(ran()).toEqual(['player-new']);
   });
 
   it('a player with no open read is not picked', async () => {
-    enabledFlags.add(STALE_REFRESH_FLAG);
     addIdle('player-dismissed', 30);
     tables.golf_coach_insights!.find((r) => r.player_id === 'player-dismissed')!.status = 'dismissed';
     await callGet();
@@ -242,7 +227,6 @@ describe('roster sweep — idle-player stale refresh', () => {
   });
 
   it('a failed stale run is not counted as refreshed', async () => {
-    enabledFlags.add(STALE_REFRESH_FLAG);
     addIdle('player-idle', 30);
     triggerMock.mockImplementation(async (playerId: string) =>
       playerId === 'player-idle'
@@ -254,7 +238,6 @@ describe('roster sweep — idle-player stale refresh', () => {
   });
 
   it('skips a player whose team has CoachHelm off, so they never take a slot', async () => {
-    enabledFlags.add(STALE_REFRESH_FLAG);
     addIdle('player-off', 60);
     addIdle('player-on', 30);
     // player-off moves to a team that switched CoachHelm off (same org and coach).
@@ -266,7 +249,6 @@ describe('roster sweep — idle-player stale refresh', () => {
   });
 
   it('skips a player whose coach has CoachHelm off', async () => {
-    enabledFlags.add(STALE_REFRESH_FLAG);
     addIdle('player-idle', 30);
     tables.golf_coachhelm_settings!.push({ coach_id: 'coach1', enabled: false, disabled_reason: null });
     await callGet();
@@ -274,7 +256,6 @@ describe('roster sweep — idle-player stale refresh', () => {
   });
 
   it('stops the owner checks after STALE_REFRESH_OWNER_CHECK_CAP a night', async () => {
-    enabledFlags.add(STALE_REFRESH_FLAG);
     for (let i = 0; i < STALE_REFRESH_OWNER_CHECK_CAP + 2; i++) addIdle(`player-off-${String(i).padStart(2, '0')}`, 20 + i);
     // A switched-off team: every check skips, so only the check cap ends the loop.
     for (const m of tables.golf_team_members!) if (m.player_id !== 'player-new') m.team_id = 't-off';
@@ -292,7 +273,6 @@ describe('roster sweep — idle-player stale refresh', () => {
   });
 
   it('stops the owner checks once the time budget is spent and keeps the picks so far', async () => {
-    enabledFlags.add(STALE_REFRESH_FLAG);
     addIdle('player-a', 30);
     addIdle('player-b', 40);
     addIdle('player-c', 50);
@@ -318,8 +298,7 @@ describe('roster sweep — idle-player stale refresh', () => {
     });
 
     it('only picks players on a listed team', async () => {
-      enabledFlags.add(STALE_REFRESH_FLAG);
-      addIdle('player-listed', 30);
+        addIdle('player-listed', 30);
       addIdle('player-unlisted', 40);
       tables.golf_team_members!.find((m) => m.player_id === 'player-listed')!.team_id = 't2';
       process.env.HELM_COACHHELM_TEAMS = 't2';

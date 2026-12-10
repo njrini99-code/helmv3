@@ -50,7 +50,7 @@ vi.mock('@/lib/coachhelm/v3/causality/attribute', () => ({
 }));
 
 // A9 slice 1: mocked wholesale, same as `causality/attribute.ts` above — these
-// tests prove the CRON'S wiring (flag on/off, pre-filter, summary counters,
+// tests prove the CRON'S wiring (pre-filter, summary counters,
 // never touching updateCoachWeight/recordInsightOutcome for these rows), not
 // `comparable-attribute.ts`'s own DB logic (see `comparable-attribute.test.ts`
 // for that).
@@ -83,12 +83,6 @@ vi.mock('@/lib/coachhelm/v3/causality/comparable-attribute', async () => {
   };
 });
 
-// Defaults to the real production default (off) — a test only needs to
-// mock a `true` return when it's specifically exercising the A9 slice 1 path.
-vi.mock('@/lib/flags', () => ({
-  isFlagEnabled: vi.fn().mockReturnValue(false),
-}));
-
 import { POST } from '@/app/api/cron/v3/causality-attribute/route';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { computeAttribution } from '@/lib/coachhelm/v3/causality/attribute';
@@ -99,7 +93,6 @@ import {
   INTERVENTION_ACTION_TYPES,
 } from '@/lib/coachhelm/v3/causality/comparable-attribute';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
-import { isFlagEnabled } from '@/lib/flags';
 
 const createAdminMock = vi.mocked(createAdminClient);
 const computeAttributionMock = vi.mocked(computeAttribution);
@@ -107,7 +100,6 @@ const computeComparableAttributionMock = vi.mocked(computeComparableAttribution)
 const writeComparableAttributionMock = vi.mocked(writeComparableAttribution);
 const logServerErrorMock = vi.mocked(logServerError);
 const logServerEventMock = vi.mocked(logServerEvent);
-const isFlagEnabledMock = vi.mocked(isFlagEnabled);
 
 interface FixtureInsight {
   id: string;
@@ -488,7 +480,9 @@ describe('causality-attribute cron P1: intentional-null pre-filter + pagination'
 
   it('drops intentional-null metrics from the work list synchronously and counts them in summary', async () => {
     // approach_proximity_125_175ft / putts_made_5_10ft_pct resolve to
-    // intentional-null in the registry; sg_total is attributable.
+    // intentional-null in the registry; sg_total is attributable. The
+    // shot-level approach metric gets its own comparable attempt only with a
+    // recorded exposure: it has none here, so it too is dropped synchronously.
     const rows: FixtureInsight[] = [
       fixture({ id: 'sticky-1', evidence: { metric: 'approach_proximity_125_175ft' } }),
       fixture({ id: 'sticky-2', evidence: { metric: 'putts_made_5_10ft_pct' } }),
@@ -503,10 +497,13 @@ describe('causality-attribute cron P1: intentional-null pre-filter + pagination'
 
     // Only the one measurable row entered the work list (considered).
     expect(summary.considered).toBe(1);
-    // The 3 intentional-null rows were counted but never sent to compute.
-    expect(summary.intentional_no_lift).toBe(3);
+    // The 3 intentional-null rows were counted but never sent to compute:
+    // two as no lift, the shot-level one as having no exposure record.
+    expect(summary.intentional_no_lift).toBe(2);
+    expect(summary.comparable_no_exposure_record).toBe(1);
     const sentIds = computeAttributionMock.mock.calls.map(([, a]) => a.insight_id);
     expect(sentIds).toEqual(['measurable']);
+    expect(computeComparableAttributionMock).not.toHaveBeenCalled();
   });
 
   it('paginates past intentional-null + already-attributed rows to fill the work list', async () => {
@@ -844,36 +841,16 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
     computeAttributionMock.mockResolvedValue({ ok: false, reason: 'no-data' });
     computeComparableAttributionMock.mockReset();
     writeComparableAttributionMock.mockReset();
-    isFlagEnabledMock.mockReset().mockReturnValue(false);
     logServerErrorMock.mockClear();
     logServerEventMock.mockClear();
   });
   afterEach(() => {
     vi.unstubAllEnvs();
-    // Never leak a `true` flag state into a later describe block — this is
-    // the one mock in the file whose default lives in the module factory,
-    // not reset by every other block's own `beforeEach`.
-    isFlagEnabledMock.mockReturnValue(false);
   });
 
   const SHOT_LEVEL_METRIC = 'approach_proximity_125_175ft';
 
-  it('flag OFF: a shot-level metric is still dropped in the pre-filter exactly as before this slice', async () => {
-    const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
-    const { client } = makeClient(rows);
-    createAdminMock.mockReturnValue(client);
-
-    const res = await POST(authedRequest());
-    const summary = await res.json();
-
-    expect(summary.intentional_no_lift).toBe(1);
-    expect(summary.comparable_attributed).toBe(0);
-    expect(computeComparableAttributionMock).not.toHaveBeenCalled();
-    expect(computeAttributionMock).not.toHaveBeenCalled();
-  });
-
-  it('flag ON: a shot-level metric with a closed-window exposure is NOT dropped in the pre-filter, and reaches computeComparableAttribution instead of computeAttribution', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('a shot-level metric with a closed-window exposure is NOT dropped in the pre-filter, and reaches computeComparableAttribution instead of computeAttribution', async () => {
     computeComparableAttributionMock.mockResolvedValue({ ok: false, reason: 'insufficient-evidence' });
     const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
     const { client } = makeClient(rows, { exposures: { 'insight-1': WINDOW_CLOSED_IN_GRACE } });
@@ -892,7 +869,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('MUST 2 pre-filter: a shot-level candidate with NO real exposure row is dropped before ever reaching computeComparableAttribution', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
     const { client } = makeClient(rows, { exposures: {} });
     createAdminMock.mockReturnValue(client);
@@ -907,7 +883,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('MUST 2 pre-filter: a shot-level candidate whose follow-up window has not closed yet is dropped before ever reaching computeComparableAttribution', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     const shownRecently = new Date(Date.now() - 3 * 86_400_000).toISOString(); // 3 days ago
     const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
     const { client } = makeClient(rows, { exposures: { 'insight-1': shownRecently } });
@@ -930,7 +905,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
     // drop any candidate whose real first exposure landed later than that
     // — permanently misread as comparable_no_exposure_record, since a page
     // is never re-fetched.
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({ ok: false, reason: 'insufficient-evidence' });
     // insight-1 is spammy: 1005 exposure rows, all older than insight-2's
     // single row below, so they occupy global sort indices 0-1004.
@@ -973,7 +947,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
     // stays 0, which is still < LIMIT) until it finds an attributable
     // candidate on a later page, the same way the P1 pagination rewrite
     // guarantees for intentional-null-only pages.
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({ ok: false, reason: 'insufficient-evidence' });
     const droppedRows = Array.from({ length: 200 }, (_, i) =>
       fixture({ id: `drop-${i}`, evidence: { metric: SHOT_LEVEL_METRIC } }),
@@ -1006,7 +979,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('residual on MUST 2: a shot-level candidate whose retry horizon (window close + 14d grace) has expired is dropped for good and never reaches computeComparableAttribution', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     // Shown 40 days ago: the 21-day window closed at day 21, and the 14-day
     // grace period closed at day 35 — 40 is past both.
     const shownLongAgo = new Date(Date.now() - 40 * 86_400_000).toISOString();
@@ -1024,7 +996,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('residual on MUST 2: a shot-level candidate still within the retry grace period (window closed, horizon not yet expired) still reaches computeComparableAttribution', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({ ok: false, reason: 'insufficient-evidence' });
     const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
     const { client } = makeClient(rows, { exposures: { 'insight-1': WINDOW_CLOSED_IN_GRACE } });
@@ -1038,7 +1009,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('residual on MUST 2: the exact retry-horizon boundary instant (window close + 14d grace === now) is NOT expired — proves the check is a strict <, not <=', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({ ok: false, reason: 'insufficient-evidence' });
     vi.useFakeTimers();
     try {
@@ -1064,7 +1034,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('MUST 2 pre-filter: a bulk exposure-fetch error is logged distinctly, counted, and the page never reaches computeComparableAttribution', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
     const { client } = makeClient(rows, {
       exposureBulkFetchError: { message: 'connection reset' },
@@ -1085,7 +1054,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('Package 10: an action-only candidate (no exposure row at all) reaches computeComparableAttribution instead of being dropped by the old exposure-only pre-filter', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({ ok: false, reason: 'insufficient-evidence' });
     const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
     const { client } = makeClient(rows, {
@@ -1106,7 +1074,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('Package 10: the follow-up-window pre-filter check uses the ACTION anchor timestamp, not the (later) exposure timestamp, when both exist', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({ ok: false, reason: 'insufficient-evidence' });
     const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
     const { client } = makeClient(rows, {
@@ -1128,7 +1095,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('Package 10: a bulk action-fetch error is logged distinctly, counted under comparable_action_read_failed, and the page never reaches computeComparableAttribution — mirrors the exposure bulk-fetch-error test above', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
     const { client } = makeClient(rows, {
       exposures: { 'insight-1': WINDOW_CLOSED_IN_GRACE },
@@ -1152,7 +1118,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('Package 10: bulk pre-filter queries golf_insight_action filtered to exactly INTERVENTION_ACTION_TYPES', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({ ok: false, reason: 'insufficient-evidence' });
     const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
     const { client, actionBuilder } = makeClient(rows, {
@@ -1166,7 +1131,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('backstop: computeComparableAttribution itself reporting action-read-failed is logged distinctly and counted, not folded into no-exposure-record — mirrors the exposure-read-failed backstop test below', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({
       ok: false,
       reason: 'action-read-failed',
@@ -1189,7 +1153,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('backstop: computeComparableAttribution itself reporting exposure-read-failed is logged distinctly and counted, not folded into no-exposure-record', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({
       ok: false,
       reason: 'exposure-read-failed',
@@ -1212,7 +1175,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('backstop: computeComparableAttribution itself reporting no-exposure-record (bulk pre-filter passed it through) is still counted correctly', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({ ok: false, reason: 'no-exposure-record' });
     const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
     const { client } = makeClient(rows, { exposures: { 'insight-1': WINDOW_CLOSED_IN_GRACE } });
@@ -1228,7 +1190,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('backstop: computeComparableAttribution itself reporting follow-up-window-open (bulk pre-filter passed it through) is still counted correctly', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({ ok: false, reason: 'follow-up-window-open' });
     const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
     const { client } = makeClient(rows, { exposures: { 'insight-1': WINDOW_CLOSED_IN_GRACE } });
@@ -1243,8 +1204,7 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
     expect(writeComparableAttributionMock).not.toHaveBeenCalled();
   });
 
-  it('flag ON: insufficient-evidence is counted separately and never written', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('insufficient-evidence is counted separately and never written', async () => {
     computeComparableAttributionMock.mockResolvedValue({ ok: false, reason: 'insufficient-evidence' });
     const rows = [fixture({ id: 'insight-1', evidence: { metric: SHOT_LEVEL_METRIC } })];
     const { client } = makeClient(rows, { exposures: { 'insight-1': WINDOW_CLOSED_IN_GRACE } });
@@ -1257,8 +1217,7 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
     expect(writeComparableAttributionMock).not.toHaveBeenCalled();
   });
 
-  it('flag ON: a successful compute writes the row, counts comparable_attributed, and never touches the round-level weight path', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('a successful compute writes the row, counts comparable_attributed, and never touches the round-level weight path', async () => {
     computeComparableAttributionMock.mockResolvedValue({
       ok: true,
       row: {
@@ -1291,7 +1250,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('A9 slice 2: a successful write with the LIMITED method_version counts comparable_attributed_limited, NOT comparable_attributed — a reader must be able to tell clean vs. confounded evidence apart from the summary alone', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({
       ok: true,
       row: {
@@ -1321,7 +1279,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('A9 slice 2: a confounder-read-failed skip is logged under its own action, counted separately from every other comparable_* reason, and never written', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({
       ok: false,
       reason: 'confounder-read-failed',
@@ -1349,7 +1306,6 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
   });
 
   it('MUST 3: a write degraded away for a missing method_version column is NOT counted as attributed, sets the shared flag, and logs nothing', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
     computeComparableAttributionMock.mockResolvedValue({
       ok: true,
       row: {
@@ -1382,8 +1338,7 @@ describe('causality-attribute cron A9 slice 1: comparable-opportunity attributio
     expect(logServerErrorMock).not.toHaveBeenCalled();
   });
 
-  it('flag ON: a write error is logged and counted in summary.errors, tagged with its own action', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('a write error is logged and counted in summary.errors, tagged with its own action', async () => {
     computeComparableAttributionMock.mockResolvedValue({
       ok: true,
       row: {

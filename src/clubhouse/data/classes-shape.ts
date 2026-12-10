@@ -40,7 +40,7 @@ export interface ChClassRow {
   notes: string | null;
   semester: string | null;
   created_at: string | null;
-  /** P-10: `golf_player_classes.status_enabled`. Present only when the query asked for it (`class_awareness_v1` on). */
+  /** P-10: `golf_player_classes.status_enabled`. Absent when the column is missing and the read fell back without it. */
   status_enabled?: boolean | null;
 }
 

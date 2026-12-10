@@ -200,8 +200,9 @@ describe('Cmd or Ctrl and 1 to 9 (owner, decision 13)', () => {
     expect(digitFor('coach', 'recruiting')).toBeUndefined();
     expect(letterFor('coach', 'recruiting')).toBe('e');
     expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => itemForDigit('player', d)?.id)).toEqual([
-      'home', 'coachhelm', 'calendar', 'practice', 'messages', 'hub', 'roster', 'qualifiers', 'rounds',
+      'home', 'coachhelm', 'calendar', 'practice', 'messages', 'hub', 'roster', 'qualifiers', 'tournaments',
     ]);
+    expect(digitFor('player', 'rounds')).toBeUndefined();
     expect(digitFor('player', 'classes')).toBeUndefined();
     expect(itemForDigit('coach', 0)).toBeUndefined();
     expect(itemForDigit('coach', 10)).toBeUndefined();

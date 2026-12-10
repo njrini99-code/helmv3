@@ -4,9 +4,8 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * E-3 (audit 2026-11-19, F-15): a revisit to a section paints real content in its first frame. Tournaments (behind
- * golf_tournaments_v1) was left out of the strip's fetch ahead, because the strip filtered the switch's sections again
- * without the features; CoachHelm, which may never be fetched ahead (CH-R1), keeps what it showed for 30 s instead.
+ * E-3 (audit 2026-11-19, F-15): a revisit to a section paints real content in its first frame. Tournaments was once
+ * left out of the strip's fetch ahead, because the strip filtered the switch's sections again; CoachHelm, which may never be fetched ahead (CH-R1), keeps what it showed for 30 s instead.
  */
 vi.mock('next/link', () => ({
   default: ({ href, children, prefetch: _p, scroll: _s, ...rest }: { href: string; prefetch?: unknown; scroll?: unknown; children?: ReactNode }) => (
@@ -45,8 +44,8 @@ afterEach(() => {
 });
 
 describe('sections kept warm (E-3)', () => {
-  it('the strip fetches Tournaments ahead when the team has it', () => {
-    const shell = { ...PREVIEW_SHELL, tournaments: true };
+  it('the strip fetches Tournaments ahead', () => {
+    const shell = PREVIEW_SHELL;
     render(
       <LazyMotion features={domAnimation}>
         {/* eslint-disable-next-line jsx-a11y/aria-role -- role is a component prop, not an ARIA role */}

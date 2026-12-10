@@ -660,7 +660,6 @@ export const FEATURE_REGISTRY: readonly FeatureDef[] = [
       'src/app/golf/actions/player-fingerprint.ts': 'ALL',
       'src/app/golf/actions/insights-feed.ts': [
         'getTopInsightsByStrokeImpact',
-        'generateTeamInsights',
         'getActiveInsights',
       ],
       'src/app/golf/actions/insights-player-analysis.ts': [
@@ -672,7 +671,6 @@ export const FEATURE_REGISTRY: readonly FeatureDef[] = [
         'recordInteraction',
       ],
       'src/app/golf/actions/coachhelm-corrections.ts': 'ALL',
-      'src/app/golf/actions/coachhelm-reads.ts': 'ALL',
       'src/app/golf/actions/insights-coachhelm.ts': [
         'getCoachHelmStatus',
         'triggerPlayerInsightsAfterRound',

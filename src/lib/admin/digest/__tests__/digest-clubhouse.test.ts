@@ -22,7 +22,7 @@ const data: DigestData = {
 function section(pipeAgoMin: number) {
   const graph = fixtureGraph();
   const day = badDay();
-  const pipe = pipeStatus({ flagOn: true, state: 'ok', lastEnvelopeAt: new Date(NOW - pipeAgoMin * 60_000).toISOString(), now: NOW, activeHours: true });
+  const pipe = pipeStatus({ state: 'ok', lastEnvelopeAt: new Date(NOW - pipeAgoMin * 60_000).toISOString(), now: NOW, activeHours: true });
   const alerts = runRules({ now: NOW, release: LIVE_RELEASE, ...day, pipe, categoryOf: categoryLookup(graph) });
   return clubhouseDigest({ state: 'ok', graph, dayRows: day.dayRows, alerts, pipe, release: LIVE_RELEASE, driftCount: day.drift.length });
 }
@@ -49,7 +49,7 @@ describe('digest: Clubhouse section', () => {
     const day = badDay();
     const code = day.dayRows.find(isFailureRow)!.code;
     const notes = indexNotes([{ id: 'n1', kind: 'watch', code, bridge_id: null, page_id: null, body: '', created_at: '2026-11-20T00:00:00Z', created_by: null, resolved_at: null }]);
-    const c = clubhouseDigest({ state: 'ok', graph, dayRows: day.dayRows, alerts: [], pipe: pipeStatus({ flagOn: true, state: 'ok', lastEnvelopeAt: new Date(NOW - 60_000).toISOString(), now: NOW, activeHours: true }), release: LIVE_RELEASE, driftCount: 0, notes });
+    const c = clubhouseDigest({ state: 'ok', graph, dayRows: day.dayRows, alerts: [], pipe: pipeStatus({ state: 'ok', lastEnvelopeAt: new Date(NOW - 60_000).toISOString(), now: NOW, activeHours: true }), release: LIVE_RELEASE, driftCount: 0, notes });
     expect(c.watched.map((w) => w.code)).toEqual([code]);
     expect(clubhouseDigestLines(c).join('\n')).toContain(`Watched: ${code}`);
   });

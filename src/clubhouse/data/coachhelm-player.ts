@@ -10,7 +10,7 @@ import { assignedByInsight, coachTour, countCountableRounds, declinedByInsight, 
 import { isOpenFinding, kindOf } from './coachhelm-classify';
 import { EMPTY_DIVE, readPlans, readRounds, readThemes, readWindowRounds } from './coachhelm-dive';
 import { diveCounts, exampleRoundIds, orderDive, roundIdsToRead, themesByCategory, toChDeepInsight, toDiveCleared, type ChDeepInsight, type ChDeepDive } from './coachhelm-dive-shape';
-import { readEngineFlags, readFocusVerdicts } from './coachhelm-engine';
+import { readFocusVerdicts } from './coachhelm-engine';
 import { shapeReadsLifecycle } from './coachhelm-engine-shape';
 import { toChInsight } from './coachhelm-map';
 import { toChGame, type ChGameLoad } from './coachhelm-profile-shape';
@@ -267,10 +267,9 @@ async function coachDiveRead(
     const drawn = feed.filter((i) => i.player_id === playerId && kindOf(i, tour.baseline) !== 'note');
     if (drawn.length === 0) return { status: 'ready', data: EMPTY_DIVE(await countCountableRounds(supabase, playerId), tourName) };
 
-    const flags = readEngineFlags();
     const now = new Date().toISOString();
     const viewer = coachViewer(scope);
-    const shaped = shapeReadsLifecycle(drawn, flags.recheck, viewer, now);
+    const shaped = shapeReadsLifecycle(drawn, viewer, now);
     keep(new Map(drawn.map((i) => [i.id, i])));
     const ids = drawn.map((i) => i.id);
     const readFailed = { verdicts: false, corrections: false };
@@ -285,7 +284,6 @@ async function coachDiveRead(
       readFocusVerdicts(
         supabase,
         shaped.kept.map((i) => i.id),
-        flags.verdicts,
         () => {
           readFailed.verdicts = true;
         },
@@ -303,7 +301,7 @@ async function coachDiveRead(
           tour: tour.baseline,
           newestRound,
           viewer,
-          engine: { flags, lifecycle: shaped.byId.get(raw.id) ?? null, focus: focus.get(raw.id) ?? null, now, viewer },
+          engine: { lifecycle: shaped.byId.get(raw.id) ?? null, focus: focus.get(raw.id) ?? null, now, viewer },
         });
         return toChDeepInsight(raw, base, { rounds: rounds ?? new Map(), ...(raw.id === opts.behind ? { windowRounds: windowRounds ?? [] } : {}), focusAreas: plans?.focusAreas ?? [], goals: plans?.goals ?? [], themes }, say, 'coach');
       }),
@@ -313,7 +311,7 @@ async function coachDiveRead(
       // already holds: no `getInsightsForPlayer`, no exposure (a preview must never tick "Shown to {first}"; coachhelm-lenses R1).
       const pv = { role: 'player' } as const;
       const rows = projectInsightsForPlayer((await shapePlayerFeed(supabase, playerId, drawn, { limit: PLAYER_FEED_LIMIT })).shown);
-      const seen = shapeReadsLifecycle(rows, flags.recheck, pv, now);
+      const seen = shapeReadsLifecycle(rows, pv, now);
       keepLens(
         seen.kept.map((r) => {
           const base = toChInsight(r, {
@@ -323,7 +321,7 @@ async function coachDiveRead(
             tour: tour.baseline,
             newestRound,
             viewer: pv,
-            engine: { flags, lifecycle: seen.byId.get(r.id) ?? null, focus: focus.get(r.id) ?? null, now, viewer: pv },
+            engine: { lifecycle: seen.byId.get(r.id) ?? null, focus: focus.get(r.id) ?? null, now, viewer: pv },
           });
           // Never the likely cause in the player's words (Read CR0): the lens has no diagnosis at all.
           return { ...toChDeepInsight(r, base, { rounds: rounds ?? new Map(), focusAreas: plans?.focusAreas ?? [], goals: [], themes }, (t: string) => speak(t, pv), 'player'), diagnosis: null };

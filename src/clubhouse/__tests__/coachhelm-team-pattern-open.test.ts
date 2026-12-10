@@ -14,7 +14,6 @@ vi.mock('@/lib/coachhelm/v3/goals/loader', () => ({ loadActiveGoals: vi.fn(), lo
 const gates = vi.hoisted(() => ({ coach: vi.fn() }));
 vi.mock('@/lib/coachhelm/v2/gate', () => ({ isCoachHelmEnabledForCoach: gates.coach, isCoachHelmEnabledForPlayer: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/chat/request-cache', () => ({ getCoachProgramPulse: async () => ({ items: [], as_of: '2026-10-14T12:00:00Z', players_with_recent_rounds: 2, active_roster: 2 }), getCoachChatContext: async () => ({ roster: [] }) }));
-vi.mock('@/lib/coachhelm/v3/team-pattern/flag', () => ({ TEAM_PATTERN_FLAG: 'coachhelm_team_pattern_v1', teamPatternEnabled: () => true }));
 const compute = vi.hoisted(() => ({ spy: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/team-pattern/pattern', async (orig) => {
   const actual = await orig<typeof import('@/lib/coachhelm/v3/team-pattern/pattern')>();

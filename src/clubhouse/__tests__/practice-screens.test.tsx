@@ -79,12 +79,12 @@ afterEach(() => {
 });
 
 describe('Practice in the nav', () => {
-  it('flag on: after Calendar, for both roles, beside Tournaments when that is on too', () => {
+  it('after Calendar, for both roles, beside Tournaments', () => {
     for (const role of ['coach', 'player'] as const) {
-      const ids = navFor(role, { tournaments: true }).map((i) => i.id);
+      const ids = navFor(role).map((i) => i.id);
       expect(ids[ids.indexOf('calendar') + 1]).toBe('practice');
       expect(ids).toContain('tournaments');
-      expect(phoneSectionsFor(role, { }).some((i) => i.id === 'practice')).toBe(true);
+      expect(phoneSectionsFor(role).some((i) => i.id === 'practice')).toBe(true);
     }
     expect(CH_NAV_PRACTICE.href).toBe('/golf/dashboard/practice');
   });

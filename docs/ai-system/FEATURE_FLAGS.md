@@ -4,6 +4,15 @@
 > **STATUS: STALE — the authority, approval and deploy sections are superseded by AGENTS.md (2026-10-07)** wherever this doc says agents
 > must not deploy, merge or migrate, or must wait for owner approval. Read it as
 > design history; `AGENTS.md` and `config/*.yml` are current.
+>
+> **2026-12-10: the registry is empty.** Every flag was removed in one pass:
+> the 31 on in production were baked in
+> on, `coachhelm_miss_compass_v1` shipped on, and the never-live
+> `coachhelm_reads_v1`, `coachhelm_reads_written_v1`,
+> `coachhelm_v2_writer_stop_v1` (the writer it would have stopped was retired
+> the same day, `docs/features/coachhelm/README.md`) and `golf_demo_refresh_v1` were deleted. Flags
+> named below are history. The schema,
+> reader and CI gate stay for the next flag.
 
 Governance for `config/feature-flags.yml`, `src/lib/flags/**`, and the CI
 gate. Built against Phase F.4.2 of

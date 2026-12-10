@@ -1,10 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSupabase, type FakeCall, type FakeResponse } from './fake-supabase';
 
-const flag = vi.hoisted(() => ({ on: false }));
-vi.mock('@/lib/flags/is-enabled', () => ({
-  isFlagEnabled: (id: string) => id === 'coachhelm_verdicts_v1' && flag.on,
-}));
 vi.mock('@/lib/server-error-logger', () => ({
   logServerError: vi.fn().mockResolvedValue(undefined),
   logServerEvent: vi.fn().mockResolvedValue(undefined),
@@ -92,24 +88,14 @@ function world(overrides: Partial<Record<string, (call: FakeCall) => FakeRespons
 
 describe('runFocusAreaVerdicts', () => {
   beforeEach(() => {
-    flag.on = false;
     vi.mocked(recordInAppNotification).mockClear();
     vi.mocked(logServerError).mockClear();
-  });
-
-  it('flag off: returns without a single query', async () => {
-    const { client, calls } = world();
-    const summary = await runFocusAreaVerdicts(client, NOW);
-    expect(summary).toMatchObject({ ran: false, reason: 'flag_off', candidates: 0 });
-    expect(calls).toHaveLength(0);
-    expect(recordInAppNotification).not.toHaveBeenCalled();
   });
 
   it.each(['42703', 'PGRST204', '42P01', 'PGRST205'])(
     'migration not applied (%s): feature not available, nothing thrown or written',
     async (code) => {
-      flag.on = true;
-      const { client, calls } = world({
+        const { client, calls } = world({
         'golf_player_focus_areas:select': () => ({ data: null, error: { code, message: 'column golf_player_focus_areas.verdict does not exist' } }),
       });
       const summary = await runFocusAreaVerdicts(client, NOW);
@@ -120,7 +106,6 @@ describe('runFocusAreaVerdicts', () => {
   );
 
   it('writes a verdict at the horizon, once, and puts "got worse" in front of the coach only', async () => {
-    flag.on = true;
     const { client, calls } = world();
     const summary = await runFocusAreaVerdicts(client, NOW);
 
@@ -171,44 +156,13 @@ describe('runFocusAreaVerdicts', () => {
   });
 
   it('a verdict another run already wrote is not counted or re-announced', async () => {
-    flag.on = true;
     const { client } = world({ 'golf_player_focus_areas:update': () => ({ data: [], error: null }) });
     const summary = await runFocusAreaVerdicts(client, NOW);
     expect(summary.written).toEqual({});
     expect(recordInAppNotification).not.toHaveBeenCalled();
   });
 
-  describe('HELM_COACHHELM_TEAMS canary', () => {
-    afterEach(() => {
-      delete process.env.HELM_COACHHELM_TEAMS;
-    });
-
-    it('judges only the areas of players on a listed team', async () => {
-      flag.on = true;
-      process.env.HELM_COACHHELM_TEAMS = 't1';
-      const { client, calls } = world({
-        'golf_team_members:select': () => ({ data: [{ player_id: 'p1', team_id: 't1' }], error: null }),
-      });
-      const summary = await runFocusAreaVerdicts(client, NOW);
-      // p2's two areas are left out; p1's is judged as before.
-      expect(summary).toMatchObject({ ran: true, candidates: 1, written: { got_worse: 1 } });
-      expect(calls.find((c) => c.table === 'golf_team_members')!.steps).toContainEqual(['in', ['team_id', ['t1']]]);
-    });
-
-    it('no player on a listed team: flag off, no focus-area read', async () => {
-      flag.on = true;
-      process.env.HELM_COACHHELM_TEAMS = 't1';
-      const { client, calls } = world({
-        'golf_team_members:select': () => ({ data: [], error: null }),
-      });
-      const summary = await runFocusAreaVerdicts(client, NOW);
-      expect(summary).toMatchObject({ ran: false, reason: 'flag_off' });
-      expect(calls.map((c) => c.table)).toEqual(['golf_team_members']);
-    });
-  });
-
   it('a failed count load stops the run without writing a verdict on partial data', async () => {
-    flag.on = true;
     const { client, calls } = world({ 'golf_shots:select': () => ({ data: null, error: { code: '57014', message: 'timeout' } }) });
     const summary = await runFocusAreaVerdicts(client, NOW);
     expect(summary).toMatchObject({ ran: false, reason: 'load_failed' });

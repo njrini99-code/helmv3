@@ -1,8 +1,10 @@
 # Tournaments catalog (16xxx)
 
 Page P016 (`config/clubhouse/pages/P016-tournaments.json`; plan: the handoff's
-section 4.33). Routes, wired 2026-10-25 behind `golf_tournaments_v1` (off in
-production): `/golf/dashboard/tournaments` and its children in plan 14.1; the
+section 4.33). Routes, wired 2026-10-25 (always on since the
+`golf_tournaments_v1` flag
+was removed 2026-12-10): `/golf/dashboard/tournaments` and its children in plan
+14.1; the
 preview (`/clubhouse-preview/tournament*`) keeps drawing every state from
 fixtures.
 

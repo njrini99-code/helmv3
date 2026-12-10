@@ -2,8 +2,7 @@ import type { ComparisonLine, InsightEvidence } from '@/lib/coachhelm/v2/insight
 
 /**
  * The team line a read prints when its evidence carries a team pool as the
- * primary comparison (CoachHelm Slice 7a, written only with
- * `coachhelm_team_pool_v1` on): "Team pool 72% (240 putts)",
+ * primary comparison (CoachHelm Slice 7a): "Team pool 72% (240 putts)",
  * "Team pool 4.31 (1,080 holes)", "Team pool 0.6 a round (212 rounds)".
  *
  * Anonymised by construction: the line is one pooled number and its count,

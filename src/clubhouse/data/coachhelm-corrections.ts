@@ -1,6 +1,4 @@
 import 'server-only';
-import { runWithCoachHelmTeams } from '@/lib/coachhelm/canary';
-import { isCorrectionsEnabled } from '@/lib/coachhelm/v3/corrections/flag';
 import { selectOwnCorrections } from '@/lib/coachhelm/v3/corrections/load-weights';
 import type { createClient } from '@/lib/supabase/server';
 import { chLogServer } from '../lib/track-server';
@@ -18,9 +16,8 @@ export interface ChCorrectableRead {
 }
 
 /**
- * The correction chips' gate and state for the reads a page draws (03 §7.2, `recordCoachHelmCorrection`). Null when the chips are
- * not drawn: `coachhelm_corrections_v1` off for these teams (nothing is read), no signed-in user, or the HELD table
- * (20261020121000) not there yet, which is "not available", never an error. Otherwise each read maps to the viewer's role and
+ * The correction chips' state for the reads a page draws (03 §7.2, `recordCoachHelmCorrection`). Null when the chips are not
+ * drawn: no reads, no signed-in user, or the HELD table (20261020121000) not there yet, which is "not available", never an error. Otherwise each read maps to the viewer's role and
  * their own last answer on it, and a read they held back with Show later carries the rounds left before it comes back.
  *
  * The caller says who the viewer is to these reads: `coach` only on a coach's board for their own team's players (the route
@@ -28,10 +25,9 @@ export interface ChCorrectableRead {
  */
 export async function readCorrections(
   supabase: Supabase,
-  input: { role: 'coach' | 'player'; teamIds: readonly string[]; reads: readonly ChCorrectableRead[]; /** Called when the read failed (not when it is off or the table is missing), so the board can say answers may be missing. */ onFail?: () => void },
+  input: { role: 'coach' | 'player'; reads: readonly ChCorrectableRead[]; /** Called when the read failed (not when the table is missing), so the board can say answers may be missing. */ onFail?: () => void },
 ): Promise<Map<string, ChCorrectionsInput> | null> {
-  // HELM_COACHHELM_TEAMS canary: the flag is decided in the teams' scope, as the action decides it.
-  if (!runWithCoachHelmTeams(input.teamIds, isCorrectionsEnabled) || input.reads.length === 0) return null;
+  if (input.reads.length === 0) return null;
   try {
     const {
       data: { user },

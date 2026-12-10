@@ -199,8 +199,8 @@ export function previewReadView(q: string | undefined, role: 'coach' | 'player',
       drillText: DRILL_TEXT[r.id] ?? null,
       assigned: own ? assigned : null,
       newestRound: own && state === 'stale' ? '2026-10-03' : null,
-      // The engine's parts as production draws them with their flags on: the cause state on the Why line, the claim ladder, the chips.
-      engine: own ? { flags: { support: true, cause: true } as never, now: '2026-10-01T12:00:00.000Z', viewer, corrections: { role, latest: null, laterRounds: null } } : undefined,
+      // The engine's parts as production draws them: the cause state on the Why line, the claim ladder, the chips.
+      engine: own ? { now: '2026-10-01T12:00:00.000Z', viewer, corrections: { role, latest: null, laterRounds: null } } : undefined,
     });
     return toChDeepInsight(r, base, own ? inputs : { ...inputs, rounds: new Map(), focusAreas: [] }, (t) => speak(t, viewer), role);
   };
@@ -208,8 +208,8 @@ export function previewReadView(q: string | undefined, role: 'coach' | 'player',
   const list = orderDive([deepOf(raw), ...others.map(deepOf)]);
   const dive: ChDeepDive = { list, tour: 'Tour', rounds: null, themes: {}, roundsFailed: false, plansFailed: false, themesFailed: false, counts: diveCounts(list) };
   const head = { playerId: role === 'coach' ? owner.id : null, name: role === 'coach' ? owner.name : 'You', first: role === 'coach' ? first : 'You' };
-  // The team pool call is on, as production has it with coachhelm_team_pool_v1 on: a coach's ladder carries it, a player's never does.
-  const view = toChReadView(dive, new Map([raw, ...others].map((r) => [r.id, r])), gone ? 'gone' : raw.id, role, head, { ...READ_CALLS, teamPool: true }, extrasOf(key, state === 'stale'));
+  // The team pool call as production has it: a coach's ladder carries it, a player's never does.
+  const view = toChReadView(dive, new Map([raw, ...others].map((r) => [r.id, r])), gone ? 'gone' : raw.id, role, head, READ_CALLS, extrasOf(key, state === 'stale'));
   // A player's page knows who their coach is (the shared cast's head coach), for Message Coach Reyes.
   return role === 'player' ? { ...view, coach: { name: CAST_COACH.formal, userId: 'user-coach-reyes' } } : view;
 }

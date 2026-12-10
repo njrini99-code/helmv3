@@ -118,7 +118,7 @@ export interface InspCtx {
   onDuplicate?: (e: ChCalEvent) => void;
   /** Compare schedules (a class, coach): New event on that day with the class's player invited, so Find a time shows them side by side. */
   onFind?: (date: string, invite: string[]) => void;
-  /** P-5: golf_tournaments_v1 is on for this page. */
+  /** P-5: the tournament tables answered for this page. */
   tournamentsEnabled?: boolean;
   /** P-5 E4: an untracked tournament event's Set up (coach): the editor with Track on. */
   onSetUp?: (e: ChCalEvent) => void;

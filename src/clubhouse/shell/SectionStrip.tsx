@@ -41,9 +41,8 @@ export function SectionStrip({ pathname, role, user }: { pathname: string; role:
   // visited, for the way back. At every width (the frame mounts the strip at every width): the desktop sidebar's first
   // links are the same sections, and a switch there waited on the server for the whole page (owner, desktop Safari,
   // 2026-10-16).
-  // The switch's sections are already the rebuilt ones for this role and its features (phoneSectionsFor). Filtered again
-  // here without the features, Tournaments (golf_tournaments_v1) was never fetched ahead, so a revisit drew its skeleton
-  // for 600 ms (E-3, audit 2026-11-19).
+  // The switch's sections are already the rebuilt ones for this role (phoneSectionsFor); they are used as they are, not
+  // filtered again (E-3, audit 2026-11-19: a second filter once left Tournaments out of the prefetch).
   const rebuiltSections = sw?.sections ?? [];
   usePrefetchTabs(
     rebuiltSections.filter((s) => CH_PHONE_TABS[role].includes(s.id)).map((s) => s.href),

@@ -1,17 +1,14 @@
 /** E9 (Bridge plan §4.2): the server half of a failed Clubhouse action rides on the row withAdminObserved writes. */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const flags = { on: true };
 const ui = { value: 'clubhouse' as string | null };
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: () => flags.on }));
 vi.mock('@/lib/observability/ui-surface', () => ({ CLUBHOUSE_UI: 'clubhouse', UI_SURFACES: ['clubhouse', 'bridge'], ambientUiSurface: () => ui.value }));
 
 import { clubhouseServerHalf } from '../observed-action';
 
 beforeEach(() => {
-  flags.on = true;
   ui.value = 'clubhouse';
 });
 
@@ -27,14 +24,13 @@ describe('clubhouseServerHalf (E9)', () => {
     expect(clubhouseServerHalf({ message: "Couldn't add to table Jane" }, performance.now())).toMatchObject({ table: null });
     expect(clubhouseServerHalf({ message: 'relation "public.golf_rounds" does not exist' }, performance.now())).toMatchObject({ table: 'public.golf_rounds' });
   });
-  it('adds nothing off Clubhouse or with the switch off', () => {
+  it('adds nothing off Clubhouse', () => {
     ui.value = 'fairway';
     expect(clubhouseServerHalf({ code: '42501' }, performance.now())).toBeNull();
     // The Bridge's own pages are tagged too, but E9 is the server half of a Clubhouse action only.
     ui.value = 'bridge';
     expect(clubhouseServerHalf({ code: '42501' }, performance.now())).toBeNull();
-    ui.value = 'clubhouse';
-    flags.on = false;
+    ui.value = null;
     expect(clubhouseServerHalf({ code: '42501' }, performance.now())).toBeNull();
   });
 });

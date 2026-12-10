@@ -279,7 +279,7 @@ export function EventEditor({
   today: string;
   /** The hour now on the team's clock, so a new event today opens after it (P006 D3). */
   nowHour?: number;
-  /** P-5: golf_tournaments_v1 is on: choosing Tournament opens the tournament section. Off, the editor is as before. */
+  /** P-5: the tournament tables answered: choosing Tournament opens the tournament section. Otherwise a plain event. */
   tournamentsEnabled?: boolean;
   /** P-5: the calendar's team, which a tournament is made on (D-81: one tournament per team). */
   teamId?: string;

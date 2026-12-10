@@ -38,8 +38,6 @@ export interface TableRule<T extends keyof Tables> {
   order: { column: Col<T>; ascending: boolean };
   /** Always applied. */
   forced?: { [K in Col<T>]?: string | number | boolean };
-  /** The table belongs to a flagged feature: the tool offers it only while the flag is on. */
-  flag?: 'golf_tournaments_v1';
 }
 
 type Allowlist = { [T in keyof Tables]?: TableRule<T> };
@@ -142,32 +140,28 @@ export const TEAM_QUERY_TABLES = {
     columns: ['id', 'session_date', 'source', 'created_at'],
     order: { column: 'session_date', ascending: false },
   },
-  // --- Tournaments (golf_tournaments_v1) -------------------------------------
+  // --- Tournaments -------------------------------------------------------------
   golf_tournaments: {
     label: 'tournaments',
     scope: 'team',
-    flag: 'golf_tournaments_v1',
     columns: ['id', 'name', 'start_date', 'end_date', 'event_kind', 'format', 'rounds_count', 'holes_per_round', 'field_size', 'counting', 'players_per_team', 'host'],
     order: { column: 'start_date', ascending: false },
   },
   golf_tournament_entries: {
     label: 'tournament entries',
     scope: 'player',
-    flag: 'golf_tournaments_v1',
     columns: ['tournament_id', 'role', 'slot'],
     order: { column: 'slot', ascending: true },
   },
   golf_tournament_rounds: {
     label: 'tournament rounds',
     scope: 'team',
-    flag: 'golf_tournaments_v1',
     columns: ['tournament_id', 'round_number', 'round_event_id', 'status', 'first_tee_at', 'course_label'],
     order: { column: 'first_tee_at', ascending: false },
   },
   golf_tournament_player_rounds: {
     label: 'tournament round scores',
     scope: 'player',
-    flag: 'golf_tournaments_v1',
     columns: ['round_event_id', 'round_id', 'status', 'entered_front', 'entered_back', 'entered_total', 'wd_after_hole'],
     order: { column: 'updated_at', ascending: false },
   },
@@ -183,6 +177,5 @@ export interface LooseRule {
   columns: readonly string[];
   order: { column: string; ascending: boolean };
   forced?: Record<string, string | number | boolean>;
-  flag?: 'golf_tournaments_v1';
 }
 export const looseRule = (table: string): LooseRule | undefined => (TEAM_QUERY_TABLES as unknown as Record<string, LooseRule | undefined>)[table];

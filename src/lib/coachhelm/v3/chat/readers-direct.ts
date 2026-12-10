@@ -8,9 +8,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { buildPollPayload } from '@/lib/golf/message-polls';
-import { teamPatternEnabled } from '@/lib/coachhelm/v3/team-pattern/flag';
 import type { ChatDataPart, ReadTool, ToolContext, ToolResult } from './engine/tool';
 import { getDocuments, getPractice, getTeamPatterns } from './ask-reads';
 import { BENCHMARK_LEVELS, BENCHMARK_METRIC_IDS, benchmarkSource, DEFINITION_CATEGORIES, getBenchmarks, getMetricDefinitions } from './benchmark-reads';
@@ -27,7 +25,6 @@ import { findNotTracked } from './not-tracked';
 import { empty, failed, nameOf, notice, notTracked, ownOrOne, part, plain, playerOf, say, sgAgainst, teamOf, together, withText, wordsFor } from './reader-kit';
 import { screenLoaders, STATS_WINDOWS } from './screen-loaders';
 import { getProximityByBand, getShotPattern } from './shot-reads';
-import { missCompassEnabled } from './visuals/miss-compass-flag';
 import { SummariseInputCoach, SummariseInputPlayer, summariseData, type SummariseInput } from './summarise-data';
 import { describeQueryTables, queryTeamData, TeamQueryInput } from './team-query';
 import { getAttendanceSummary, getFocusPractice, getGoals, getTeamSeasonSettings, getTournamentNotes } from './team-reads';
@@ -37,7 +34,6 @@ import { CompositionSpecV2 } from './visuals/composition';
 import { VisualSpec } from './visuals/schema';
 
 const PlayerId = z.string().uuid();
-const tournamentsOn = () => isFlagEnabled('golf_tournaments_v1');
 
 /** A player reads their own words back: "Your last round", never their name in the third person. */
 const asOwn = (ctx: ToolContext, envelope: ToolEnvelope): ToolEnvelope => {
@@ -153,8 +149,8 @@ export const getShots: ReadTool<ShotsInput> = {
     const player_id = ownOrOne(ctx, input.player_id);
     const who = teamOf(ctx);
     if (input.bands?.length) return plain(asOwn(ctx, await getProximityByBand(ctx.sb, who, { player_id, bands: input.bands, since_days: input.since_days })), wordsFor(ctx));
-    // The Miss Compass (team flag, coach only): the shots behind each direction ride on the read for the coach to open.
-    const drawer = !playerOf(ctx) && missCompassEnabled(who.team_id);
+    // The Miss Compass (coach only): the shots behind each direction ride on the read for the coach to open.
+    const drawer = !playerOf(ctx);
     return plain(asOwn(ctx, await getShotPattern(ctx.sb, who, { player_id, club_type: input.club_type, from_yards: input.from_yards, to_yards: input.to_yards, since_days: input.since_days, mode: 'approach', ...(drawer ? { drawer } : {}) })), wordsFor(ctx));
   },
 };
@@ -264,7 +260,7 @@ export const getCoachHelm: ReadTool<CoachHelmInput> = {
     for (const what of [...new Set(input.what)]) {
       if (what === 'signals') parts.push(await needsPlayer('signals', (id) => getPlayerInsights(ctx.sb, who, { player_id: id, limit: 5 })));
       else if (what === 'causes') parts.push(await needsPlayer('causes', (id) => getRootCauses(ctx.sb, who, { player_id: id })));
-      else if (what === 'patterns') parts.push(await part('patterns', () => (teamPatternEnabled() ? getTeamPatterns(ctx.sb, who) : Promise.resolve(failed('team patterns', 'Team patterns are not turned on for this program.')))));
+      else if (what === 'patterns') parts.push(await part('patterns', () => getTeamPatterns(ctx.sb, who)));
       else if (what === 'focus_areas') parts.push(await part('focus areas', () => getFocusAreas(ctx.sb, who, { player_id })));
       else if (what === 'focus_practice') parts.push(await part('focus practice', () => getFocusPractice(ctx.sb, who, { player_id, since_days: input.since_days })));
       else if (what === 'goals') parts.push(await part('goals', () => getGoals(ctx.sb, who, { player_id, state: 'active', limit: 40 })));
@@ -345,7 +341,7 @@ async function runReference(ctx: ToolContext, input: ReferenceInput): Promise<To
     case 'team_settings':
       return me ? failed('the team settings', 'This part is the coach\'s.') : plain(await getTeamSeasonSettings(ctx.sb, who), wordsFor(ctx));
     default:
-      return me ? failed('the data dictionary', 'This part is the coach\'s.') : notice('The tables and columns query_team_data can read, with their units.', { detail: { dictionary: describeQueryTables({ tournamentsOn: tournamentsOn() }) } });
+      return me ? failed('the data dictionary', 'This part is the coach\'s.') : notice('The tables and columns query_team_data can read, with their units.', { detail: { dictionary: describeQueryTables() } });
   }
 }
 
@@ -377,7 +373,7 @@ export const queryTeamDataTool = (): ReadTool<TeamQueryInput> => ({
   description: `Rows from this team's own records when no other reader fits: filtered (eq, in, gte, lte, is), ordered, at most 200 rows, with the exact count of matches. Scope is fixed to this team and its roster. It returns rows, not figures: hand its evidence_ref to summarise_data for any count, sum or average. Call get_reference with topic data_dictionary first for each table's columns and units.`,
   input: TeamQueryInput,
   progress: () => 'Reading the team\'s records',
-  run: (ctx, input) => queryTeamData(ctx.sb, teamOf(ctx), input, { tournamentsOn: tournamentsOn() }),
+  run: (ctx, input) => queryTeamData(ctx.sb, teamOf(ctx), input),
 });
 
 /**

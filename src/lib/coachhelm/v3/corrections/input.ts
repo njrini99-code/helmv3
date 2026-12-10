@@ -54,8 +54,8 @@ export type ParsedCorrectionInput = z.output<typeof correctionInputSchema>;
 
 export type CorrectionResult =
   | { status: 'recorded'; id: string }
-  /** Flag off, or the held table is not there yet. Nothing was written. */
-  | { status: 'not_available'; reason: 'flag_off' | 'table_missing' }
+  /** The held table is not there yet. Nothing was written. */
+  | { status: 'not_available'; reason: 'table_missing' }
   | { status: 'invalid'; error: string }
   | { status: 'forbidden'; error: string }
   | { status: 'failed'; error: string };

@@ -45,6 +45,9 @@ import {
 } from '@/app/golf/actions/development';
 import { recordInsightAction } from '@/lib/coachhelm/v3/effectiveness/event-ledger';
 
+/** The evidence-revision read (A8 slice 1, `.eq(id).eq(player_id).maybeSingle()`) finds no source row, so no revision is stamped. */
+const insightRevisionReadFindsNothing = () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) });
+
 describe('createFocusAreaFromInsight', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -78,6 +81,7 @@ describe('createFocusAreaFromInsight', () => {
           return {
             select: () => ({
               eq: () => ({
+                ...insightRevisionReadFindsNothing(),
                 single: async () => ({
                   data: { metadata: null, content: 'insight body' },
                   error: null,
@@ -143,6 +147,7 @@ describe('createFocusAreaFromInsight', () => {
           return {
             select: () => ({
               eq: () => ({
+                ...insightRevisionReadFindsNothing(),
                 single: async () => ({
                   data: { metadata, content: 'insight body' },
                   error: null,
@@ -263,12 +268,19 @@ describe('createFocusAreaFromInsightV2 — coach-promote consent model', () => {
         if (table === 'golf_player_focus_areas') {
           return { insert: scopedInsert };
         }
+        if (table === 'golf_coach_insights') {
+          return { select: () => ({ eq: insightRevisionReadFindsNothing }) };
+        }
         return {};
       },
     });
     createAdminClientMock.mockReturnValue({
       from: (table: string) =>
-        table === 'golf_player_focus_areas' ? { insert: adminInsert } : {},
+        table === 'golf_player_focus_areas'
+          ? { insert: adminInsert }
+          : table === 'golf_coach_insights'
+            ? { select: () => ({ eq: insightRevisionReadFindsNothing }) }
+            : {},
     });
     return { scopedInsert, adminInsert };
   }

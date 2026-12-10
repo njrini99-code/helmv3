@@ -11,8 +11,7 @@ import type { ServerResult } from '../../lib/use-action';
  * (screens/classes/writes.ts): the policies in 20261025070000 decide, these only shape the calls. The generated types do
  * not list the new tables and column until the migration is applied, so the tables are reached through `heldTable`.
  *
- * A table or column that is not there yet (the migration is held) answers as a failure the caller words; nothing here is
- * reachable with `class_awareness_v1` off.
+ * A table or column that is not there yet (the migration is held) answers as a failure the caller words.
  */
 
 export interface ChExam {

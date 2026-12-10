@@ -31,6 +31,10 @@ vi.mock('@/lib/auth/session', () => ({ getGolfSessionProfile: () => Promise.reso
 const teamOf = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock('../routes/team', () => ({ resolveClubhouseTeam: () => Promise.resolve(teamOf.current) }));
 vi.mock('../data/coachhelm-chat', () => ({ loadAskCoachHelm: vi.fn() }));
+// The team board also starts the brief and the Track record (each its own loader, gate and tests); here they are reads of their
+// own that resolve empty, so the counts below are the board's own.
+vi.mock('../data/coachhelm-coach-brief', () => ({ loadCoachBrief: vi.fn(async () => ({ status: 'failed' })) }));
+vi.mock('../data/coachhelm-track-record', () => ({ loadCoachTrackRecord: vi.fn(async () => ({ status: 'failed' })) }));
 
 import { loadCoachCoachHelm } from '../data/coachhelm';
 import { ClubhouseCoachHelmRoute } from '../routes/coachhelm';

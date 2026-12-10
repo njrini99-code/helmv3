@@ -25,9 +25,8 @@ Layout:                  src/app/golf/(dashboard)/layout.tsx: session, role and
                          #2527; 10801)
 Gate:                    src/clubhouse/gate.ts isClubhouseFor (a role check: a
                          coach or a player; a yes also tags the request's
-                         server events ui=clubhouse). Tournaments adds its own
-                         golf_tournaments_v1 (isTournamentsFor,
-                         tournamentsNavEnabled)
+                         server events ui=clubhouse). Tournaments uses the
+                         same gate (its flag was removed 2026-12-10)
 Providers:               src/clubhouse/shell/ClubhouseShell.tsx (golf user,
                          badges, session activity, swipe-back guard)
 Frame:                   src/clubhouse/shell/ClubhouseFrame.tsx (Sidebar,

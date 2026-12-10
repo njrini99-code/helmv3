@@ -40,7 +40,7 @@ payload is made, not in the view:
 - `toChRead` (the Deep dive's shaper, so the Deep dive too) builds a player's
   What line without the pool sentence;
 - the ladder has no `team_pool` line for a player, whatever
-  `READ_CALLS.teamPoolOnLadder` and the flag say;
+  `READ_CALLS.teamPoolOnLadder` says;
 - the board card's pooled figure (`insight.compare.team`) is nulled on a
   player's copy;
 - what CoachHelm checked, the rung, the arms, the verdict and the range are not

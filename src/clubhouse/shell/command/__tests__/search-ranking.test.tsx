@@ -52,7 +52,7 @@ const EVENTS = [
 /** The palette's role prop, not an ARIA role. */
 const COACH = 'coach' as const;
 
-async function open(tournaments = true) {
+async function open() {
   render(
     <LazyMotion features={domAnimation}>
       <div className="ch-root" data-ui="clubhouse">
@@ -62,7 +62,6 @@ async function open(tournaments = true) {
           pathname="/golf/dashboard"
           userId="u1"
           teamId="t1"
-          features={{ tournaments }}
           loadPeople={vi.fn(async () => PEOPLE)}
           loadEvents={vi.fn(async () => EVENTS)}
         />
@@ -127,11 +126,5 @@ describe('tournaments and qualifiers are found by name', () => {
     expect(lit()).toBe('Fall Qualifier 2');
     act(() => void fireEvent.keyDown(within(palette()).getByRole('combobox'), { key: 'Enter' }));
     expect(push).toHaveBeenCalledWith('/golf/dashboard/qualifiers/bbbbbbbb-1111-4111-8111-111111111111', { scroll: false });
-  });
-
-  it('without Tournaments on for the team, its events are not offered', async () => {
-    await open(false);
-    search('tar heel');
-    expect(options()).not.toContain('Tar Heel Shootout');
   });
 });

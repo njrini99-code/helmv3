@@ -1,5 +1,5 @@
 /**
- * Ask's page turns the Miss Compass on for a coach whose team the flag lists (`ChAskData.missCompass`), and its "Ask about these
+ * Ask's page turns the Miss Compass on for a coach, and its "Ask about these
  * shots" sends the next question with the selection as `about` (engine/about.ts `shots:<direction>`), through the same gate as
  * a starter: not while a reply is on its way. A player's Ask never has it. The thread is a stand-in that reads the gate.
  */
@@ -77,9 +77,9 @@ const show = (load: ChAskLoad, chat = fakeChat()) => {
   return chat;
 };
 
-describe('Ask turns the Miss Compass on for a flagged coach team, and sends its selection', () => {
+describe('Ask turns the Miss Compass on for a coach, and sends its selection', () => {
   it('on: "Ask about these shots" sends the question with the selection as about', () => {
-    const chat = show(thread({ missCompass: true }));
+    const chat = show(thread({}));
     expect(screen.getByTestId('thread')).toHaveAttribute('data-compass', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'stub ask about these shots' }));
     expect(chat.calls.send).toHaveBeenCalledTimes(1);
@@ -87,16 +87,13 @@ describe('Ask turns the Miss Compass on for a flagged coach team, and sends its 
   });
 
   it('not while a reply is on its way', () => {
-    const chat = show(thread({ missCompass: true }), fakeChat({ busy: true }));
+    const chat = show(thread({}), fakeChat({ busy: true }));
     fireEvent.click(screen.getByRole('button', { name: 'stub ask about these shots' }));
     expect(chat.calls.send).not.toHaveBeenCalled();
   });
 
-  it('off without the flag, and off on a player’s Ask whatever the data says', () => {
-    show(thread({}));
-    expect(screen.getByTestId('thread')).toHaveAttribute('data-compass', 'false');
-    cleanup();
-    show(thread({ missCompass: true, role: 'player', firstName: 'Jonah' }));
+  it('off on a player’s Ask', () => {
+    show(thread({ role: 'player', firstName: 'Jonah' }));
     expect(screen.getByTestId('thread')).toHaveAttribute('data-compass', 'false');
   });
 });

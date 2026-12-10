@@ -1,10 +1,10 @@
 /**
- * CoachHelm Slice 6a (`coachhelm_corrections_v1`): the coach team feed
+ * CoachHelm Slice 6a (corrections): the coach team feed
  * (`getInsightsForCoach` without a player) and the roster cards
  * (`getTopInsightsForPlayers`) rank several players at once. They load every
  * player's coach weights in ONE batched call (`loadCoachWeightsForPlayers`)
- * and apply them per player. Flag off, that loader returns an empty map and
- * both paths rank with neutral weights exactly as before.
+ * and apply them per player. With no corrections, that loader returns an
+ * empty map and both paths rank with neutral weights.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -115,7 +115,7 @@ describe('roster cards (getTopInsightsForPlayers)', () => {
     expect(h.loadCoachWeightsForPlayer).not.toHaveBeenCalled();
   });
 
-  it('an empty map (flag off) ranks every player neutrally, as before', async () => {
+  it('an empty map (no corrections) ranks every player neutrally', async () => {
     h.loadCoachWeightsForPlayers.mockResolvedValue(new Map());
     const out = await getTopInsightsForPlayers(['p-1', 'p-2'], { limit: 1 }, makeClient(ROWS));
     expect(out.get('p-1')?.[0]?.id).toBe('a-1');
@@ -141,7 +141,7 @@ describe('coach team feed (getInsightsForCoach without a player)', () => {
     expect(h.loadCoachWeightsForPlayer).not.toHaveBeenCalled();
   });
 
-  it('an empty map (flag off) keeps the neutral order', async () => {
+  it('an empty map (no corrections) keeps the neutral order', async () => {
     h.loadCoachWeightsForPlayers.mockResolvedValue(new Map());
     const out = await getInsightsForCoach('coach-1', {}, makeClient(ROWS));
     const ids = out.map((r) => r.id);

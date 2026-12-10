@@ -692,7 +692,7 @@ export interface AnalysisOptions {
   runInsightGenerators?: boolean;
   /**
    * What started this engine run, recorded on the CoachHelm run log
-   * (`golf_coachhelm_run_log.trigger`, Slice 1, flag `coachhelm_support_v1`).
+   * (`golf_coachhelm_run_log.trigger`, Slice 1).
    * Omitted → 'unspecified'. Has no other effect.
    */
   runTrigger?: 'round' | 'sweep' | 'manual' | 'safety_net' | 'checkpoint';

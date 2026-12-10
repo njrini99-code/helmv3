@@ -1,7 +1,6 @@
 import 'server-only';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { BridgeGraph } from './graph';
 import {
@@ -466,7 +465,6 @@ function worst(states: LiveState[]): LiveState {
  * sessions' events, drift and the pipe. Pulse and the digest both call this, so they cannot disagree.
  */
 export async function readLiveSnapshot(graph: BridgeGraph, now: number = Date.now()): Promise<LiveSnapshot> {
-  const flagOn = isFlagEnabled('clubhouse_signals', { skipTelemetry: true });
   const hour = Math.floor(now / HOUR_MS) * HOUR_MS;
   const dayStart = new Date(now - 24 * HOUR_MS).toISOString();
   const weekStart = new Date(now - 8 * 24 * HOUR_MS).toISOString();
@@ -487,7 +485,6 @@ export async function readLiveSnapshot(graph: BridgeGraph, now: number = Date.no
   const release = stamped !== 'main' ? stamped : (day.data[0]?.release ?? null);
   const sameHourCount = same.data.reduce((a, r) => a + r.signal_count, 0);
   const pipe = pipeStatus({
-    flagOn,
     state: last.state,
     lastEnvelopeAt: last.data,
     now,
@@ -532,7 +529,6 @@ export async function readLiveSnapshot(graph: BridgeGraph, now: number = Date.no
 
 /** The pipe alone, for a screen's truth line. */
 export async function readPipe(now: number = Date.now()): Promise<PipeStatus> {
-  const flagOn = isFlagEnabled('clubhouse_signals', { skipTelemetry: true });
   const last = await readLastEnvelope();
-  return pipeStatus({ flagOn, state: last.state, lastEnvelopeAt: last.data, now, activeHours: isActiveHour(now, null) });
+  return pipeStatus({ state: last.state, lastEnvelopeAt: last.data, now, activeHours: isActiveHour(now, null) });
 }

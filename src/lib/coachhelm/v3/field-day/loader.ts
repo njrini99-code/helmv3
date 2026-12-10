@@ -1,7 +1,7 @@
 /**
  * The team rounds a same-day field is built from (Slice 7b): one team's
  * completed, non-test, countable rounds from `since` on, with their course.
- * Read only with `coachhelm_team_pattern_v1` on. A failed read returns null
+ * A failed read returns null
  * and the caller keeps its read without the field context; it never throws.
  */
 import 'server-only';

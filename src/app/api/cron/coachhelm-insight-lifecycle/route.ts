@@ -3,10 +3,10 @@
  *
  * Walks every non-terminal insight and applies the four rules from the
  * design contract at docs/archive/superpowers-plans/2026-04-22-insight-quality/
- * 00-design-contract.md. With `coachhelm_recheck_v1` on (CoachHelm Slice 3,
- * off by default), Rules 2 and 3 skip v3 reads: the round-based lifecycle
- * step (`runCheckpointLifecycle`, src/lib/coachhelm/v3/lifecycle/job.ts),
- * which runs after the scan, archives them instead. Flag off: unchanged.
+ * 00-design-contract.md. Rules 2 and 3 skip v3 reads (CoachHelm Slice 3): the
+ * round-based lifecycle step (`runCheckpointLifecycle`,
+ * src/lib/coachhelm/v3/lifecycle/job.ts), which runs after the scan, archives
+ * them instead.
  *
  *   1. addressed → resolved when `evidence.your_value` is in the healthy band
  *      for 2 consecutive evaluation cycles. "Healthy" is DIRECTION-AWARE
@@ -60,8 +60,7 @@
  *
  * After the rollups, the Slice 4 verdict step (`runFocusAreaVerdicts`,
  * src/lib/coachhelm/v3/verdicts/verdict-job.ts) judges focus areas that have
- * reached their horizon. It is behind `coachhelm_verdicts_v1` (off) and
- * returns without a query while the flag is off.
+ * reached their horizon.
  *
  * Schedule: `0 4 * * *` (see vercel.json).
  * Auth:     Vercel Cron sends `Authorization: Bearer ${CRON_SECRET}`.
@@ -78,8 +77,6 @@ import { recordJobRun } from '@/lib/admin/job-log';
 import { describeError } from '@/lib/utils/describe-error';
 import { isNegativePolarityMetric } from '@/lib/coachhelm/tone-derivation';
 import { runFocusAreaVerdicts } from '@/lib/coachhelm/v3/verdicts/verdict-job';
-import { isRecheckEnabled } from '@/lib/coachhelm/v3/lifecycle/flag';
-import { loadCanaryPlayerTeams, runWithCoachHelmTeams } from '@/lib/coachhelm/canary';
 import { runCheckpointLifecycle } from '@/lib/coachhelm/v3/lifecycle/job';
 
 export const runtime = 'nodejs';
@@ -177,16 +174,6 @@ async function handleLifecycle(req: NextRequest): Promise<NextResponse> {
   const now = Date.now();
   const staleBeforeIso = new Date(now - STALE_EVALUATION_MS).toISOString();
   let cursor = parseCursor(req.nextUrl.searchParams.get('cursor'));
-  // Slice 3: with the flag on, v3 reads leave the age rules (2, 3).
-  // HELM_COACHHELM_TEAMS canary: only for players on a canary team (one
-  // roster read per run when the variable is set, none when unset).
-  const canaryTeams = await loadCanaryPlayerTeams(supabase);
-  const globalRoundBasedArchive = canaryTeams ? false : isRecheckEnabled();
-  const roundBasedArchiveFor = (playerId: string | null): boolean => {
-    if (!canaryTeams) return globalRoundBasedArchive;
-    const teams = playerId ? canaryTeams.get(playerId) : undefined;
-    return teams !== undefined && runWithCoachHelmTeams(teams, isRecheckEnabled);
-  };
 
   type EvaluatedRow = {
     id: string;
@@ -265,7 +252,7 @@ async function handleLifecycle(req: NextRequest): Promise<NextResponse> {
     const evaluated: EvaluatedRow[] = [];
     for (const row of page) {
       try {
-        const patch = evaluateRow(row, now, nowIso, roundBasedArchiveFor(row.player_id));
+        const patch = evaluateRow(row, now, nowIso);
         if (!patch) continue;
         evaluated.push({
           id: row.id,
@@ -377,8 +364,7 @@ async function handleLifecycle(req: NextRequest): Promise<NextResponse> {
     reachedRunLimit = scannedCount >= MAX_ROWS_PER_RUN;
   }
 
-  // Slice 3 (coachhelm_recheck_v1, off: returns without a query):
-  // checkpoints, recheck, Contradicted pairing, Under review and round-based
+  // Slice 3: checkpoints, recheck, Contradicted pairing, Under review and round-based
   // archive for v3 reads. After the scan (its writes bump updated_at, which
   // the scan's 6-hour staleness filter would otherwise trip over tonight)
   // and before the rollups and verdicts. A failure must not mask the scan.
@@ -417,7 +403,7 @@ async function handleLifecycle(req: NextRequest): Promise<NextResponse> {
     );
   }
 
-  // Slice 4 verdicts (coachhelm_verdicts_v1, off: returns without a query).
+  // Slice 4 verdicts.
   // A failure here, like the rollups', must not mask lifecycle progression.
   let verdictResult: Awaited<ReturnType<typeof runFocusAreaVerdicts>> | null = null;
   try {
@@ -480,7 +466,6 @@ function evaluateRow(
   row: InsightRow,
   nowMs: number,
   nowIso: string,
-  roundBasedArchive = false,
 ): UpdatePatch | null {
   const patch: UpdatePatch = { updated_at: nowIso };
   let changed = false;
@@ -502,8 +487,8 @@ function evaluateRow(
     parseMetadataMs(metadata.redetected_at),
   );
   const staleDays = Math.max(0, (nowMs - lastAliveMs) / MS_PER_DAY);
-  // Slice 3: a v3 read under the round-based lifecycle never archives on age.
-  const ageArchiveApplies = !(roundBasedArchive && row.engine_version === 'v3');
+  // Slice 3: a v3 read is under the round-based lifecycle and never archives on age.
+  const ageArchiveApplies = row.engine_version !== 'v3';
 
   // --- Rule 3: hard archive at >90d stale if not matured and not addressed ---
   const isHardArchivable =

@@ -2,8 +2,7 @@ import type { InsightCauseState, InsightEvidence } from '@/lib/coachhelm/v2/insi
 
 /**
  * The cause state a row's evidence carries (CoachHelm supercharge Slice 2,
- * `v3/engine/root-cause.ts`, behind `coachhelm_root_cause_diagnosis`), or null
- * for a row written without it. Readers map it onto their existing levels:
+ * `v3/engine/root-cause.ts`), or null for a row written without it. Readers map it onto their existing levels:
  *
  *   observed_sequence    (counted)            → diagnosis level "observed"
  *   inferred_hypothesis  (likely from totals) → diagnosis level "hypothesis"

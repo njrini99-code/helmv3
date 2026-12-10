@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 const state = vi.hoisted(() => ({
-  on: true,
   role: 'player' as 'coach' | 'player' | null,
   player: { id: 'p1' } as { id: string } | null,
   membership: { data: { team_id: 'team-1' } as { team_id: string } | null, error: null as null | { message: string } },
@@ -11,7 +10,6 @@ const state = vi.hoisted(() => ({
   tour: { data: { team_id: 'team-1' } as { team_id: string } | null, error: null as null | { code: string; message: string } },
   calls: [] as string[],
 }));
-vi.mock('@/lib/flags', () => ({ isFlagEnabled: () => state.on }));
 vi.mock('@/lib/auth/get-golf-dashboard-role', () => ({ getGolfDashboardRole: async () => state.role }));
 vi.mock('@/lib/auth/session', () => ({ getGolfSessionProfile: async () => (state.player ? { player: state.player } : { player: null }) }));
 vi.mock('@/lib/golf/dashboard-request-cache', () => ({ getActivePlayerTeamMembership: async () => state.membership }));
@@ -34,7 +32,6 @@ import { saveTournamentReflection } from '../tournaments-player';
 const ID = '00000000-0000-0000-0000-000000000001';
 
 beforeEach(() => {
-  state.on = true;
   state.role = 'player';
   state.player = { id: 'p1' };
   state.membership = { data: { team_id: 'team-1' }, error: null };
@@ -55,10 +52,7 @@ describe('saveTournamentReflection', () => {
     expect(state.calls[0]).toContain('"onConflict":"tournament_id,player_id"');
   });
 
-  it('refuses before any write: flag off, a coach, no session, no team, bad input', async () => {
-    state.on = false;
-    await expect(saveTournamentReflection(ID, 'x')).resolves.toMatchObject({ success: false, code: 'off' });
-    state.on = true;
+  it('refuses before any write: a coach, no session, no team, bad input', async () => {
     state.role = 'coach';
     await expect(saveTournamentReflection(ID, 'x')).resolves.toMatchObject({ success: false, code: 'off' });
     state.role = 'player';

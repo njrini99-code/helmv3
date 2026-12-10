@@ -106,8 +106,8 @@ export interface ChTeamBoardData {
    */
   course: { history: CourseHistory | null; reads: ChInsight[]; against: ChTourRow[] | null | Promise<ChTourRow[] | null> };
   patterns?: ChTeamPatterns | null;
-  /** off: nothing is drawn; failed: the card says so, never "no pattern" (W-TEAM-6). */
-  patternsStatus?: 'ok' | 'off' | 'failed';
+  /** failed: the card says so, never "no pattern" (W-TEAM-6). */
+  patternsStatus?: 'ok' | 'failed';
   notEnough?: ChNotEnough;
   missing?: ChBoardMissing;
   pulse: ChCoachHelmData['pulse'];

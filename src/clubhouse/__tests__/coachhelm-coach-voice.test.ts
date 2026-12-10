@@ -77,7 +77,7 @@ describe('the coach card from the stored coach copy', () => {
   });
 
   it('a coach card for a player with no name on file still reads the coach copy, in neutral third person', () => {
-    const card = toChInsight(row(), { tour: PREVIEW_TOUR, engine: { flags: { support: false, cause: false, recheck: false, verdicts: false }, now: '2026-10-21T00:00:00Z', viewer: { role: 'coach', first: 'This player' } } });
+    const card = toChInsight(row(), { tour: PREVIEW_TOUR, engine: { now: '2026-10-21T00:00:00Z', viewer: { role: 'coach', first: 'This player' } } });
     expect(card.title).toBe(SLOPE_COACH_COPY.title);
     expect(card.lede).toContain('the player makes 58%');
   });
@@ -92,7 +92,6 @@ describe('the coach card from the stored coach copy', () => {
 describe('the comparison is in the viewer’s voice', () => {
   it('with no gauge drawn, the audit’s comparison names the player for a coach and says “your” to the player', () => {
     const engine = (viewer: { role: 'coach'; first: string } | { role: 'player' }) => ({
-      flags: { support: true, cause: false, recheck: false, verdicts: false },
       now: '2026-10-21T00:00:00Z',
       viewer,
     });

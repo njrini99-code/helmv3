@@ -10,14 +10,12 @@ import { computeGap } from '@/lib/coachhelm/v3/support/gap';
 import {
   auditOf,
   causeOf,
-  ENGINE_OFF,
   rangeWords,
   shapeReadsLifecycle,
   supportOf,
   targetLine,
   verdictOf,
   watchingLine,
-  type ChEngineFlags,
 } from '../data/coachhelm-engine-shape';
 import { toChInsight } from '../data/coachhelm-map';
 import type { ChViewer } from '../data/coachhelm-voice';
@@ -27,7 +25,6 @@ import {
   ENGINE_BREAK,
   ENGINE_CLEARED,
   ENGINE_NOW,
-  ENGINE_ON,
   ENGINE_PENALTIES,
   ENGINE_PENALTIES_COUNTED,
   ENGINE_SLOPE,
@@ -40,35 +37,18 @@ import {
 } from '../preview/fixtures-coachhelm-engine';
 import { EngineState, WhyAudit } from '../screens/coachhelm/EngineState';
 
-/** CoachHelm surfaces A: what the engine now knows, drawn on the Clubhouse coach surfaces, each part behind its own flag. */
+/** CoachHelm surfaces A: what the engine now knows, drawn on the Clubhouse coach surfaces. */
 
 const COACH: ChViewer = { role: 'coach', first: 'Jonah' };
 const PLAYER: ChViewer = { role: 'player' };
-const card = (raw: EvidenceInsight, viewer: ChViewer, flags: ChEngineFlags, extra: Parameters<typeof toChInsight>[1] = {}) =>
-  toChInsight(raw, { tour: PREVIEW_TOUR, viewer, ...extra, engine: { flags, now: ENGINE_NOW, ...(extra.engine ?? {}) } });
+const card = (raw: EvidenceInsight, viewer: ChViewer, extra: Parameters<typeof toChInsight>[1] = {}) =>
+  toChInsight(raw, { tour: PREVIEW_TOUR, viewer, ...extra, engine: { now: ENGINE_NOW, ...(extra.engine ?? {}) } });
 
 afterEach(cleanup);
 
-describe('every flag off', () => {
-  it('leaves the card exactly as it was, even on a row that carries every engine field', () => {
-    const raw = ENGINE_SLOPE(slope('pl-jonah'));
-    const before = toChInsight(raw, { tour: PREVIEW_TOUR, viewer: COACH });
-    const off = card(raw, COACH, ENGINE_OFF, { engine: { flags: ENGINE_OFF, now: ENGINE_NOW, focus: focusWorked('in-slope') } });
-    expect(off).toEqual(before);
-    expect('engine' in off).toBe(false);
-  });
-
-  it('leaves a list untouched by the lifecycle shaping', () => {
-    const rows = [ENGINE_CLEARED('pl-jonah'), slope('pl-jonah')];
-    const shaped = shapeReadsLifecycle(rows, false, PLAYER, ENGINE_NOW);
-    expect(shaped.kept).toEqual(rows);
-    expect(shaped.cleared).toEqual([]);
-  });
-});
-
 describe('older rows', () => {
-  it('draws nothing new for a row written before the engine slices, with every flag on', () => {
-    const c = card(slope('pl-jonah'), COACH, ENGINE_ON);
+  it('draws nothing new for a row written before the engine slices', () => {
+    const c = card(slope('pl-jonah'), COACH);
     expect(c.engine?.support).toBeUndefined();
     expect(c.engine?.cause).toBeUndefined();
     expect(c.engine?.lifecycle).toBeUndefined();
@@ -76,7 +56,7 @@ describe('older rows', () => {
   });
 });
 
-describe('CH-13990 support (coachhelm_support_v1)', () => {
+describe('CH-13990 support', () => {
   it('gives a coach the ladder word and the range in words, never a percent or the q value', () => {
     const s = supportOf(ENGINE_SLOPE(slope('p')).evidence, COACH)!;
     expect(s.word).toBe('Observed');
@@ -117,7 +97,7 @@ describe('CH-13990 support (coachhelm_support_v1)', () => {
   });
 });
 
-describe('CH-13993 cause (coachhelm_root_cause_diagnosis)', () => {
+describe('CH-13993 cause', () => {
   it('says a counted path as a sequence with its counts', () => {
     const c = causeOf(ENGINE_PENALTIES_COUNTED(penalties('p')).evidence, PLAYER)!;
     expect(c).toEqual({ state: 'counted', word: 'Counted', line: '5 of 7 penalties went driver off the tee, then into the water, across 4 rounds.' });
@@ -145,10 +125,10 @@ describe('CH-13993 cause (coachhelm_root_cause_diagnosis)', () => {
   });
 });
 
-describe('CH-13992 lifecycle (coachhelm_recheck_v1)', () => {
+describe('CH-13992 lifecycle', () => {
   it('moves a Cleared read out of the list into one line', () => {
     const rows = [slope('pl-j'), ENGINE_CLEARED('pl-j')];
-    const shaped = shapeReadsLifecycle(rows, true, PLAYER, ENGINE_NOW);
+    const shaped = shapeReadsLifecycle(rows, PLAYER, ENGINE_NOW);
     expect(shaped.kept.map((r) => r.id)).toEqual(['in-slope']);
     expect(shaped.cleared).toEqual(['4–6 ft putts · Cleared — 22 of your last 29 (76%). That one’s fixed. It stays here for two more checks so we’re sure.'.replace(/’/g, "'")]);
   });
@@ -168,20 +148,20 @@ describe('CH-13992 lifecycle (coachhelm_recheck_v1)', () => {
         ? { ...r, evidence: { ...r.evidence, conflict: { with_insight_id: 'in-tee', kind: 'opposing_strategy', role: 'paired', net_strokes: 0.9, resolution: 'net_favours_driver', subject: 'driver_vs_penalties', computed_at: ENGINE_NOW } } }
         : { ...r, evidence: { ...r.evidence, conflict: { with_insight_id: 'in-pen', kind: 'opposing_strategy', role: 'paired', net_strokes: 0.9, resolution: 'net_favours_driver', subject: 'driver_vs_penalties', computed_at: ENGINE_NOW } } },
     ) as EvidenceInsight[];
-    const shaped = shapeReadsLifecycle(rows, true, PLAYER, ENGINE_NOW);
+    const shaped = shapeReadsLifecycle(rows, PLAYER, ENGINE_NOW);
     expect(shaped.kept).toHaveLength(2);
     expect([...shaped.byId.values()].some((l) => l.word === 'Contradicted')).toBe(false);
-    expect(shapeReadsLifecycle(rows, true, COACH, ENGINE_NOW).kept).toHaveLength(1);
+    expect(shapeReadsLifecycle(rows, COACH, ENGINE_NOW).kept).toHaveLength(1);
   });
 
   it('marks Under review without hiding the read', () => {
-    const shaped = shapeReadsLifecycle([ENGINE_BREAK(breakBias('p'))], true, COACH, ENGINE_NOW);
+    const shaped = shapeReadsLifecycle([ENGINE_BREAK(breakBias('p'))], COACH, ENGINE_NOW);
     expect(shaped.kept).toHaveLength(1);
     expect(shaped.byId.get('in-brk')?.word).toBe('Under review');
   });
 });
 
-describe('verdicts (coachhelm_verdicts_v1)', () => {
+describe('verdicts', () => {
   it('uses the Slice 4 copy: both numbers and the regression line, in each voice', () => {
     const coach = verdictOf(focusWorked('x'), '4–6 ft putts', 'putts', COACH, ENGINE_NOW)!;
     expect(coach.word).toBe('Worked');

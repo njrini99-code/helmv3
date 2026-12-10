@@ -1,6 +1,6 @@
 /**
  * Insight angle 3 — "Three-Putt Autopsy" + "Second-Putt Exposure"
- * (2026-09-25, flag `coachhelm_insight_angles_v1`). Writes its own metric,
+ * (2026-09-25). Writes its own metric,
  * `three_putts_per_18` (`metric-sources.ts`, intentional-null for
  * attribution); `three_putt_chain` stays composite C6's percent metric.
  *

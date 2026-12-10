@@ -2,21 +2,15 @@
 
 // Addendum A8 slice 2 (folded into Pkg 9): persist actual practice
 // completion and coach-authored review criteria against a focus area.
-// Deliberately a NEW file, not development.ts — this feature is entirely
-// behind coachhelm_focus_area_practice_log (default off everywhere) and
-// its own migration (20260923110000_golf_focus_area_practice_log.sql,
-// NOT yet applied to production), while development.ts is under active,
+// Deliberately a NEW file, not development.ts — this feature has its own
+// migration (20260923110000_golf_focus_area_practice_log.sql), while
+// development.ts is under active,
 // concurrent edit by two other A8 slices (evidence_revision / evidence
 // badge). Keeping this here avoids a guaranteed rebase conflict on a file
 // neither slice needs to touch. Loader/UI wiring for either surface (the
 // intelligence/coachhelm page loaders, FocusAreaCard) is deliberately OUT
 // OF SCOPE for this file too, for the same reason — see
 // memory/features/player-coachhelm-development.md.
-//
-// Every exported action below checks the flag FIRST, before any `.from()`
-// call against either surface — while the flag is off, this module makes
-// zero reads or writes of golf_focus_area_criteria or
-// golf_focus_area_practice_sessions.
 //
 // Criteria live in their OWN table (golf_focus_area_criteria), not a jsonb
 // column on golf_player_focus_areas — the db-migration-reviewer's design
@@ -29,14 +23,11 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { fromUntyped } from '@/lib/supabase/untyped';
-import { isFlagEnabled } from '@/lib/flags';
 import { verifyPlayerAccess } from '@/lib/auth/verify-player-access';
 import { withAdminObserved } from '@/lib/admin/observed-action';
 import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 import { isUuid } from '@/lib/utils/uuid';
-
-const FLAG = 'coachhelm_focus_area_practice_log';
 
 const NOTE_MAX_LENGTH = 1000;
 const DRILL_ID_MAX_LENGTH = 100;
@@ -137,10 +128,6 @@ function validateLogFocusAreaPracticeSessionInput(
 async function logFocusAreaPracticeSessionImpl(
   input: LogFocusAreaPracticeSessionInput,
 ): Promise<{ success: boolean; error?: string }> {
-  if (!isFlagEnabled(FLAG)) {
-    return { success: false, error: 'Not enabled' };
-  }
-
   const validationError = validateLogFocusAreaPracticeSessionInput(input);
   if (validationError) {
     return { success: false, error: validationError };
@@ -307,10 +294,6 @@ export interface AddFocusAreaCriterionInput {
 async function addFocusAreaCriterionImpl(
   input: AddFocusAreaCriterionInput,
 ): Promise<{ success: boolean; error?: string }> {
-  if (!isFlagEnabled(FLAG)) {
-    return { success: false, error: 'Not enabled' };
-  }
-
   if (!isUuid(input.focusAreaId)) {
     return { success: false, error: 'Invalid focus area.' };
   }
@@ -399,10 +382,6 @@ export interface SetFocusAreaCriterionMetInput {
 async function setFocusAreaCriterionMetImpl(
   input: SetFocusAreaCriterionMetInput,
 ): Promise<{ success: boolean; error?: string }> {
-  if (!isFlagEnabled(FLAG)) {
-    return { success: false, error: 'Not enabled' };
-  }
-
   if (!isUuid(input.focusAreaId)) {
     return { success: false, error: 'Invalid focus area.' };
   }

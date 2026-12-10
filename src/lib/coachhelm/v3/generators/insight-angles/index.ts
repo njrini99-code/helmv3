@@ -1,16 +1,10 @@
 /**
- * The insight-angle generators as one tier-1 batch, behind
- * `coachhelm_insight_angles_v1` (default OFF).
+ * The insight-angle generators as one tier-1 batch.
  *
- * The orchestrator calls {@link insightAngleGenerators} at ONE call site.
- * With the flag off it returns no entries, so no angle generator runs at all
- * (no read, no write, no sweep). With it on, the angle generators share one
- * lazy set of reads made for this call (`createAngleLoaders`), never cached
- * across calls. Each generator's `run()` also checks the flag, and with it off
- * returns without reading, writing or sweeping (`angle-generator.ts`).
+ * The orchestrator calls {@link insightAngleGenerators} at ONE call site. The
+ * angle generators share one lazy set of reads made for this call
+ * (`createAngleLoaders`), never cached across calls.
  */
-import { isCoachHelmFlagEnabled } from '@/lib/coachhelm/canary';
-import { INSIGHT_ANGLES_FLAG } from './angle-data';
 import { ApproachMissCompassGenerator } from './approach-miss-compass';
 import { ApproachSgGenerator, Par3TeeGenerator } from './approach-sg';
 import { BadDayFloorGenerator } from './bad-day-floor';
@@ -26,9 +20,8 @@ export interface AngleGeneratorEntry {
   fn: () => Promise<unknown>;
 }
 
-/** Tier-1 entries for the angle generators; empty while the flag is off. */
+/** Tier-1 entries for the angle generators. */
 export function insightAngleGenerators(playerId: string): AngleGeneratorEntry[] {
-  if (!isCoachHelmFlagEnabled(INSIGHT_ANGLES_FLAG)) return [];
   const loaders = createAngleLoaders(playerId);
   return [
     { name: 'v3.angles.lieApproach', fn: () => new LieApproachGenerator(playerId, loaders).run() },

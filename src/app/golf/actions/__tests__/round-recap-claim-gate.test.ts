@@ -4,10 +4,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * Package 8 slice 2 (repair plan 14.10): round-recap.ts's real, live-render,
  * persisted (`golf_rounds.ai_recap`) LLM surface, now wired to build a typed
  * `EvidencePacket` and pass it into the real `compose()` -> claim-validator.ts
- * pipeline behind the `coachhelm_recap_claim_packet` flag.
+ * pipeline.
  *
  * `round-recap.test.ts` mocks `compose()` itself wholesale, so it never
- * exercises the real typed gate. This file forces the flag ON and mocks only
+ * exercises the real typed gate. This file mocks only
  * compose()'s OWN dependencies (the AI gateway, budget, admin log insert) —
  * `compose()` and `claim-validator.ts` run for real — to prove the two
  * guarantees the wiring exists for:
@@ -21,14 +21,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * A third scenario proves the positive path: a well-formed claims block that
  * matches the packet is accepted and the LLM prose itself is what persists.
  */
-
-// --- Force the packet-gating flag ON for this whole file. ---
-const { isFlagEnabledMock } = vi.hoisted(() => ({
-  isFlagEnabledMock: vi.fn((_featureId?: string, _ctx?: unknown) => true),
-}));
-vi.mock('@/lib/flags/is-enabled', () => ({
-  isFlagEnabled: (featureId: string, ctx?: unknown) => isFlagEnabledMock(featureId, ctx),
-}));
 
 // --- Mock the AI gateway. Each test queues the text(s) it wants back. ---
 const generateTextMock = vi.fn();
@@ -308,7 +300,27 @@ function claimsBlock(claims: unknown[]): string {
 
 const WINDOW_START = '2026-06-01T00:00:00.000Z';
 
-describe('round-recap.ts x claim-validator.ts — typed gate wired (flag ON)', () => {
+// A reply the typed claim gate accepts (its one claim matches the packet), for tests about something other than the gate.
+const VERIFIED_TEXT =
+  'Caden carded 74, holding 71.4% of fairways to keep the card clean. Consistency next time is the target.';
+function verifiedReply(text = VERIFIED_TEXT): string {
+  return (
+    text +
+    claimsBlock([
+      {
+        claim_id: 'c1',
+        metric_id: 'fairways_hit_pct',
+        value: 71.4,
+        player_id: 'player-1',
+        window_start: WINDOW_START,
+        window_end: WINDOW_START,
+        claim_type: 'fact',
+      },
+    ])
+  );
+}
+
+describe('round-recap.ts x claim-validator.ts — typed gate wired', () => {
   beforeEach(() => {
     mockRound = { ...baseRound };
     mockStats = null;
@@ -333,8 +345,6 @@ describe('round-recap.ts x claim-validator.ts — typed gate wired (flag ON)', (
     adminRoundsAiRecap = null;
     adminRpcMock.mockClear();
     bypassGolfRoundsRereadHeuristic = false;
-    isFlagEnabledMock.mockReset();
-    isFlagEnabledMock.mockReturnValue(true);
   });
 
   it('persists the LLM prose when its claims block matches the evidence packet', async () => {
@@ -439,18 +449,6 @@ describe('round-recap.ts x claim-validator.ts — typed gate wired (flag ON)', (
     expect(citations.claim_validation?.malformed).toBe(true);
   });
 
-  it('with the flag OFF, never builds or sends an evidence_packet, and the flat-scan-only gate still renders (regression guard)', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-    const goodText = 'Caden carded 74, holding 71.4% of fairways to keep the card clean. Consistency next time.';
-    generateTextMock.mockResolvedValueOnce({ text: goodText, usage: { inputTokens: 20, outputTokens: 20 } });
-
-    const result = await generateRoundRecap('round-1');
-
-    expect(result.recap).toBe(goodText);
-    expect(persistedRecap).toEqual({ p_round_id: 'round-1', p_recap: goodText });
-    expect(isFlagEnabledMock).toHaveBeenCalledWith('coachhelm_recap_claim_packet', undefined);
-  });
-
   it('accepts prose that accurately cites "over 18 holes" — regression pin for the holes_played gap (must-fix)', async () => {
     // The prompt's very first fact line is "Score: ... over 18 holes" — before
     // the fix, buildRecapEvidencePacket never registered holes_played, so ANY
@@ -537,8 +535,6 @@ describe('round-recap.ts — recap provenance (Package 8, revision-keyed provena
     adminRoundsAiRecap = null;
     adminRpcMock.mockClear();
     bypassGolfRoundsRereadHeuristic = false;
-    isFlagEnabledMock.mockReset();
-    isFlagEnabledMock.mockReturnValue(true);
   });
 
   it('writes source: "llm" provenance, linked to the compose() call-log row, on a verified LLM recap', async () => {
@@ -618,10 +614,9 @@ describe('round-recap.ts — recap provenance (Package 8, revision-keyed provena
   });
 
   it('a provenance write that returns an error never breaks the recap — it is already durably saved', async () => {
-    isFlagEnabledMock.mockReturnValue(false); // no claims block needed; this test is about the provenance write, not the claim gate
     provenanceInsertResult = { error: { message: 'relation "golf_round_recap_provenance" does not exist', code: '42P01' } };
-    const goodText = 'Caden carded 74 at Pinehurst No. 2. Consistency next time is the target.';
-    generateTextMock.mockResolvedValueOnce({ text: goodText, usage: { inputTokens: 20, outputTokens: 20 } });
+    const goodText = VERIFIED_TEXT;
+    generateTextMock.mockResolvedValueOnce({ text: verifiedReply(), usage: { inputTokens: 20, outputTokens: 20 } });
 
     const result = await generateRoundRecap('round-1');
 
@@ -632,10 +627,9 @@ describe('round-recap.ts — recap provenance (Package 8, revision-keyed provena
   });
 
   it('a provenance write that throws never breaks the recap', async () => {
-    isFlagEnabledMock.mockReturnValue(false); // no claims block needed; this test is about the provenance write, not the claim gate
     provenanceInsertThrows = true;
-    const goodText = 'Caden carded 74 at Pinehurst No. 2. Consistency next time is the target.';
-    generateTextMock.mockResolvedValueOnce({ text: goodText, usage: { inputTokens: 20, outputTokens: 20 } });
+    const goodText = VERIFIED_TEXT;
+    generateTextMock.mockResolvedValueOnce({ text: verifiedReply(), usage: { inputTokens: 20, outputTokens: 20 } });
 
     const result = await generateRoundRecap('round-1');
 
@@ -644,12 +638,11 @@ describe('round-recap.ts — recap provenance (Package 8, revision-keyed provena
   });
 
   it('SHOULD-4: a call that loses the single-flight race re-reads and returns the winner\'s stored recap, and skips provenance', async () => {
-    isFlagEnabledMock.mockReturnValue(false); // no claims block needed; this test is about the race, not the claim gate
     mockRpcOverridePersisted = false; // this call's UPDATE touched zero rows — a concurrent call already won
     const winnerText = "Someone else's generation won the race and is what's actually stored.";
     winnerAiRecap = winnerText;
     const thisCallsOwnText = 'This call generated its own text. It lost the race and was never stored.';
-    generateTextMock.mockResolvedValueOnce({ text: thisCallsOwnText, usage: { inputTokens: 20, outputTokens: 20 } });
+    generateTextMock.mockResolvedValueOnce({ text: thisCallsOwnText + claimsBlock([]), usage: { inputTokens: 20, outputTokens: 20 } });
 
     const result = await generateRoundRecap('round-1');
 
@@ -667,11 +660,10 @@ describe('round-recap.ts — recap provenance (Package 8, revision-keyed provena
   });
 
   it('SHOULD-4: a failed winner re-read logs and returns no recap, never this call\'s discarded text', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
     mockRpcOverridePersisted = false;
     winnerReadError = { message: 'connection reset', code: '08006' };
     const thisCallsOwnText = 'This call generated its own text. It lost the race and was never stored.';
-    generateTextMock.mockResolvedValueOnce({ text: thisCallsOwnText, usage: { inputTokens: 20, outputTokens: 20 } });
+    generateTextMock.mockResolvedValueOnce({ text: thisCallsOwnText + claimsBlock([]), usage: { inputTokens: 20, outputTokens: 20 } });
 
     const result = await generateRoundRecap('round-1');
 
@@ -711,28 +703,10 @@ describe('round-recap.ts — single-flight lock, taken BEFORE the LLM call (Pack
     adminRoundsAiRecap = null;
     adminRpcMock.mockClear();
     bypassGolfRoundsRereadHeuristic = false;
-    // The claim-packet gate is orthogonal to the lock — off here so every
-    // response in this block is accepted on the flat scan alone, keeping
+    // The claim-packet gate is orthogonal to the lock: every reply in this
+    // block carries a claims block the gate accepts (verifiedReply), keeping
     // these fixtures about the lock, not the typed claim gate.
-    isFlagEnabledMock.mockReset();
-    isFlagEnabledMock.mockImplementation(
-      (featureId?: string) => featureId === 'coachhelm_recap_single_flight_lock',
-    );
     vi.mocked(delay).mockImplementation(() => Promise.resolve());
-  });
-
-  it('flag off: makes zero lock RPC calls (byte-for-byte the pre-lock behavior)', async () => {
-    isFlagEnabledMock.mockImplementation(() => false);
-    const goodText = 'Caden carded 74 at Pinehurst No. 2. Consistency next time is the target.';
-    generateTextMock.mockResolvedValueOnce({ text: goodText, usage: { inputTokens: 20, outputTokens: 20 } });
-
-    const result = await generateRoundRecap('round-1');
-
-    expect(result.recap).toBe(goodText);
-    expect(generateTextMock).toHaveBeenCalledTimes(1);
-    expect(adminRpcMock).not.toHaveBeenCalled();
-    expect(lockClaimCallCount).toBe(0);
-    expect(lockReleaseCallCount).toBe(0);
   });
 
   it('a concurrent pair for the same round makes exactly ONE LLM call — the loser waits and reads the winner\'s stored result', async () => {
@@ -756,10 +730,10 @@ describe('round-recap.ts — single-flight lock, taken BEFORE the LLM call (Pack
     const llmGate = new Promise<void>((resolve) => {
       releaseLlm = resolve;
     });
-    const winnerText = 'Caden carded 74 at Pinehurst No. 2. Consistency next time is the target.';
+    const winnerText = VERIFIED_TEXT;
     generateTextMock.mockImplementationOnce(async () => {
       await llmGate;
-      return { text: winnerText, usage: { inputTokens: 20, outputTokens: 20 } };
+      return { text: verifiedReply(), usage: { inputTokens: 20, outputTokens: 20 } };
     });
     // save_round_ai_recap's own mock (mockRpc, the regular client) already
     // records `persistedRecap` and reflects success — once it resolves,
@@ -811,8 +785,8 @@ describe('round-recap.ts — single-flight lock, taken BEFORE the LLM call (Pack
     // Seed a stale lease (already past its own expiry) as if a prior
     // request crashed mid-generation without ever releasing it.
     lockRows.set('round-1:1:recap', { holder_token: 'crashed-holder', expires_at: Date.now() - 1_000 });
-    const goodText = 'Caden carded 74 at Pinehurst No. 2. Consistency next time is the target.';
-    generateTextMock.mockResolvedValueOnce({ text: goodText, usage: { inputTokens: 20, outputTokens: 20 } });
+    const goodText = VERIFIED_TEXT;
+    generateTextMock.mockResolvedValueOnce({ text: verifiedReply(), usage: { inputTokens: 20, outputTokens: 20 } });
 
     const result = await generateRoundRecap('round-1');
 

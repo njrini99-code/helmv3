@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import { refetchMyClassDay, useMyClassDay } from '../../lib/use-class-day';
-import { useClassAwareness } from '../../shell/context';
 import { createLiveClassStatusWrites } from '../classes/class-status-writes';
 import type { ChSettingsData } from './model';
 import { useInstantSave } from './parts';
@@ -29,8 +28,7 @@ export type ChHoldRow = {
 };
 
 export function useHoldDuringClass(data: Pick<ChSettingsData, 'role' | 'playerId' | 'teamId'>): ChHoldRow | null {
-  const awareness = useClassAwareness();
-  const enabled = awareness && data.role === 'player' && !!data.playerId && !!data.teamId;
+  const enabled = data.role === 'player' && !!data.playerId && !!data.teamId;
   const { day } = useMyClassDay({ enabled });
   const writes = useMemo(() => (enabled ? createLiveClassStatusWrites({ playerId: data.playerId!, teamId: data.teamId! }) : null), [enabled, data.playerId, data.teamId]);
   const save = useInstantSave('class hold');

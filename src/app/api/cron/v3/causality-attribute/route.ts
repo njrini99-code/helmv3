@@ -6,18 +6,15 @@
  * and updates the per-coach weight EMA. Idempotent — same insight
  * never gets attributed twice (PK on insight_id).
  *
- * A9 slice 1+2 (`comparable-attribute.ts`, behind `coachhelm_comparable_
- * opportunity_attribution`, default off): the three "needs-shot-level-join"
+ * A9 slice 1+2 (`comparable-attribute.ts`): the three "needs-shot-level-join"
  * approach-proximity metrics get a SEPARATE shot-level, matched-opportunity
  * attempt instead of the permanent `intentional-null` skip, including
  * confounding-intervention detection (slice 2, `confounding-check.ts`) — a
  * confounded row is still written, under a distinct `method_version`, never
  * dropped. Those rows never update the coach weight EMA — see that module's
- * own doc comment. Flag off: no new DB reads or writes happen on this path
- * at all; the summary just gains permanently-zero counters. This flag
- * requires migration 20260922230000 applied (MUST 3, PR #2007 review — see
- * `writeComparableAttribution`'s doc comment) before it should ever go on in
- * production — see `config/feature-flags.yml`'s entry.
+ * own doc comment. This path needs migration 20260922230000 applied
+ * (MUST 3, PR #2007 review — see `writeComparableAttribution`'s doc comment);
+ * it is applied in production as of 2026-09-23.
  *
  * Auth: Vercel Cron sends Authorization: Bearer ${CRON_SECRET}.
  */
@@ -39,7 +36,6 @@ import {
   COMPARABLE_OPPORTUNITIES_LIMITED_METHOD_VERSION,
 } from '@/lib/coachhelm/v3/causality/comparable-attribute';
 import { recordInsightOutcome } from '@/lib/coachhelm/v3/effectiveness/event-ledger';
-import { isFlagEnabled } from '@/lib/flags';
 import {
   V3_ENGINE_FILTER,
   VISIBLE_LIFECYCLE_STATES,
@@ -150,8 +146,7 @@ interface CronSummary {
    * intervention detected (A9 slice 2). Counted separately from `attributed`
    * (the round-level path) since these rows never touch `updateCoachWeight`
    * — a reader must not assume `attributed` count implies a weight moved.
-   * Gated behind `coachhelm_comparable_opportunity_attribution` (default
-   * off); absent/0 when the flag is off. Does NOT include
+   * Does NOT include
    * `comparable_attributed_limited` rows — see that counter.
    */
   comparable_attributed: number;
@@ -261,10 +256,6 @@ async function handle(): Promise<NextResponse> {
     comparable_confounder_read_failed: 0,
     comparable_action_read_failed: 0,
   };
-  // Read once per run, not once per candidate — matches the flag-off ==
-  // pre-slice-1-behavior contract (A9 slice 1).
-  const comparableAttributionEnabled = isFlagEnabled('coachhelm_comparable_opportunity_attribution');
-
   const cutoffIso = new Date(Date.now() - MIN_AGE_DAYS * 86400_000).toISOString();
 
   // Insights surfaced ≥21d ago. We use created_at as surfaced_at
@@ -335,7 +326,7 @@ async function handle(): Promise<NextResponse> {
       .in('insight_id', pageIds);
     const attributedSet = new Set((existing ?? []).map((r) => r.insight_id));
 
-    // A9 slice 1 (PR #2007 review, MUST 2): with the flag on, a shot-level
+    // A9 slice 1 (PR #2007 review, MUST 2): a shot-level
     // candidate skips the intentional-null pre-filter below on metric alone
     // — but most of them have no real exposure yet, or a follow-up window
     // that hasn't closed, and EITHER would just re-enter this page's work
@@ -348,15 +339,13 @@ async function handle(): Promise<NextResponse> {
     // ever takes a `todo` slot. `computeComparableAttribution`'s own
     // per-candidate checks stay as a backstop (a race between this fetch
     // and that call, or a future direct caller of that function).
-    const shotLevelPageIds = comparableAttributionEnabled
-      ? candidatePage
-          .filter((c) => {
-            if (attributedSet.has(c.id)) return false;
-            const metric = (c.evidence as { metric?: string } | null)?.metric;
-            return !!metric && isShotLevelAttributionMetric(metric);
-          })
-          .map((c) => c.id)
-      : [];
+    const shotLevelPageIds = candidatePage
+      .filter((c) => {
+        if (attributedSet.has(c.id)) return false;
+        const metric = (c.evidence as { metric?: string } | null)?.metric;
+        return !!metric && isShotLevelAttributionMetric(metric);
+      })
+      .map((c) => c.id);
     const firstExposureByInsightId = new Map<string, string>();
     let exposureBulkFetchFailed = false;
     if (shotLevelPageIds.length > 0) {
@@ -453,18 +442,16 @@ async function handle(): Promise<NextResponse> {
       // every slot with permanently-skipped rows. Count them here exactly as the
       // loop would have, then drop them from the work list.
       //
-      // A9 slice 1: when the comparable-opportunities flag is on, a metric
-      // with a shot-level `MatchingSpec` (`comparable-attribute.ts`) is NOT
+      // A9 slice 1: a metric with a shot-level `MatchingSpec` (`comparable-attribute.ts`) is NOT
       // dropped here on metric alone — it gets its own attempt in the main
       // loop below, instead of the permanent `intentional_no_lift` skip,
       // UNLESS the bulk exposure pre-filter above already disqualifies it
       // (no exposure yet, or its follow-up window is still open) — see MUST
-      // 2 above. Flag off: unchanged, every intentional-null metric
-      // (including these three) is dropped here exactly as before this slice.
+      // 2 above. Every other intentional-null metric is dropped here.
       const metric = (c.evidence as { metric?: string } | null)?.metric;
       if (metric) {
         const source = lookupMetricSource(metric);
-        const attemptComparable = comparableAttributionEnabled && isShotLevelAttributionMetric(metric);
+        const attemptComparable = isShotLevelAttributionMetric(metric);
         if (source && source.kind === 'intentional-null' && !attemptComparable) {
           summary.intentional_no_lift += 1;
           continue;
@@ -529,14 +516,14 @@ async function handle(): Promise<NextResponse> {
       }
 
       // A9 slice 1: a shot-level metric never reaches `computeAttribution`
-      // when the flag is on — it has its own DB-backed path
+      // — it has its own DB-backed path
       // (`comparable-attribute.ts`) using a REAL recorded exposure instant,
       // not `c.created_at`, as `interventionAt` (see that module's "NEVER
       // SIMULATES AN EXPOSURE" note). `computeAttribution` would just
       // re-derive `intentional-null` for these metrics anyway
       // (`metric-sources.ts` still lists them that way); this branch
       // replaces that outcome with a real attempt instead.
-      if (comparableAttributionEnabled && isShotLevelAttributionMetric(metric)) {
+      if (isShotLevelAttributionMetric(metric)) {
         const comparable = await computeComparableAttribution(sb, {
           insight_id: c.id,
           player_id: c.player_id,

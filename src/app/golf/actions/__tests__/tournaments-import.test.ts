@@ -18,7 +18,6 @@ type Row = Record<string, unknown>;
  * never reach a Supabase project).
  */
 const state = vi.hoisted(() => ({
-  on: true,
   role: 'coach' as 'coach' | 'player',
   tour: { id: '00000000-0000-0000-0000-0000000000c1', team_id: 'team-1', holes_per_round: 18, course_id: 'course-1', official_at: null as string | null },
   rounds: [] as Row[],
@@ -30,7 +29,6 @@ const state = vi.hoisted(() => ({
   insertErr: null as Err,
   calls: [] as string[],
 }));
-vi.mock('@/lib/flags', () => ({ isFlagEnabled: () => state.on }));
 vi.mock('@/lib/auth/get-golf-dashboard-role', () => ({ getGolfDashboardRole: async () => state.role }));
 vi.mock('@/lib/auth/session', () => ({ getGolfSessionProfile: async () => ({ coach: state.role === 'coach' ? { id: 'c1', organization_id: 'o1' } : null, player: null }) }));
 vi.mock('@/lib/golf/dashboard-request-cache', () => ({ resolveCoachActiveTeamForRequest: async () => ({ status: 'ok', teamId: 'team-1' }) }));
@@ -87,7 +85,6 @@ const cardRow = (over: Partial<TourImportInput['cards'][number]> = {}): TourImpo
 const input = (over: Partial<TourImportInput> = {}): TourImportInput => ({ tournamentId: TID, cards: [cardRow()], teams: [], ...over });
 
 beforeEach(() => {
-  state.on = true;
   state.role = 'coach';
   state.tour = { ...state.tour, official_at: null, holes_per_round: 18 };
   state.rounds = [
@@ -170,8 +167,6 @@ describe('importTournamentResults: our players', () => {
     state.role = 'player';
     await expect(importTournamentResults(input())).resolves.toMatchObject({ success: false, code: 'not_coach' });
     state.role = 'coach';
-    state.on = false;
-    await expect(importTournamentResults(input())).resolves.toMatchObject({ success: false, code: 'off' });
     expect(state.calls).toEqual([]);
   });
 });

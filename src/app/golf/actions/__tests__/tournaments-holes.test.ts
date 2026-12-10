@@ -10,7 +10,6 @@ const TID = '00000000-0000-0000-0000-0000000000c1';
 
 type Err = { code: string; message: string } | null;
 const state = vi.hoisted(() => ({
-  on: true,
   role: 'coach' as 'coach' | 'player',
   playerSession: { id: '00000000-0000-0000-0000-0000000000a1' },
   existing: null as null | { round_id: string | null; entered_total: number | null },
@@ -23,7 +22,6 @@ const state = vi.hoisted(() => ({
   scoredCount: 3,
   calls: [] as string[],
 }));
-vi.mock('@/lib/flags', () => ({ isFlagEnabled: () => state.on }));
 vi.mock('@/lib/auth/get-golf-dashboard-role', () => ({ getGolfDashboardRole: async () => state.role }));
 vi.mock('@/lib/auth/session', () => ({ getGolfSessionProfile: async () => ({ coach: { id: 'c1', organization_id: 'o1' }, player: state.playerSession }) }));
 vi.mock('@/lib/golf/dashboard-request-cache', () => ({
@@ -77,7 +75,6 @@ import { saveTournamentHole } from '../tournaments-holes';
 const base = { roundEventId: RE, playerId: P1, date: '2026-11-12', hole: 3, par: 4, strokes: 5 };
 
 beforeEach(() => {
-  state.on = true;
   state.role = 'coach';
   state.playerSession = { id: P1 };
   state.existing = null;
@@ -145,8 +142,6 @@ describe('saveTournamentHole', () => {
     await expect(saveTournamentHole({ ...base, hole: 19 })).resolves.toMatchObject({ success: false, code: 'invalid' });
     await expect(saveTournamentHole({ ...base, strokes: 0 })).resolves.toMatchObject({ success: false, code: 'invalid' });
     await expect(saveTournamentHole({ ...base, playerId: 'nope' })).resolves.toMatchObject({ success: false, code: 'invalid' });
-    state.on = false;
-    await expect(saveTournamentHole(base)).resolves.toMatchObject({ success: false, code: 'off' });
     expect(state.calls).toEqual([]);
   });
 

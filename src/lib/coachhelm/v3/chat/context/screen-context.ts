@@ -28,7 +28,6 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/types/database';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { askTables } from '../ask-db';
 import type { CoachChatContext } from '../context';
 import { isPlayerContext, type PlayerChatContext } from '../engine/tool';
@@ -122,7 +121,6 @@ export async function resolveScreenContext(sb: Sb, who: Who, input: ScreenContex
   if (!input) return null;
   const me = isPlayerContext(who) ? who.player_id : null;
   const role: AppRole = me ? 'player' : 'coach';
-  const tournaments = isFlagEnabled('golf_tournaments_v1');
   const dropped: string[] = [];
   const onRoster = (id: string | null | undefined) => (id ? (who.roster.find((p) => p.id === id) ?? null) : null);
 
@@ -150,7 +148,7 @@ export async function resolveScreenContext(sb: Sb, who: Who, input: ScreenContex
           sb.from('golf_conversations').select('id, team_id, title, created_by, is_team_chat').eq('id', input.thread_id as string).eq('team_id', who.team_id).maybeSingle(),
         )
       : null,
-    input.tournament_id && tournaments
+    input.tournament_id
       ? one<{ id: string; team_id: string; name: string; start_date: string }>(() => sb.from('golf_tournaments').select('id, team_id, name, start_date').eq('id', input.tournament_id as string).eq('team_id', who.team_id).maybeSingle())
       : null,
   ]);
@@ -183,7 +181,7 @@ export async function resolveScreenContext(sb: Sb, who: Who, input: ScreenContex
 
   return {
     screen: input.screen,
-    place: placeForScreen(role, input.screen, input.tab ?? null, { tournaments }),
+    place: placeForScreen(role, input.screen, input.tab ?? null),
     player,
     round: resolvedRound,
     event: ev ? { id: ev.id, title: clean(ev.title), type: ev.event_type ?? null, start: ev.start_time } : null,

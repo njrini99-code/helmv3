@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: () => true }));
 
 // The app's own lists, read by the test only (the chat library does not import the Clubhouse tree): what is a rebuilt
 // route for a role, which tabs Team Hub has and which sections Settings has.
@@ -17,7 +16,6 @@ import { SCREEN_IDS, screenContextFromPath } from '../screen-schema';
 import { AVERY, STRANGER, coachWho, playerWho, toolCtx } from './fake-sb';
 
 const DASHBOARD = join(process.cwd(), 'src/app/golf/(dashboard)/dashboard');
-const ALL = { tournaments: true };
 const rolesOf = (p: AppPlace): AppRole[] => (p.role === 'both' ? ['coach', 'player'] : [p.role]);
 const pathOf = (href: string) => href.split('?')[0]!;
 const queryOf = (href: string) => new URLSearchParams(href.split('?')[1] ?? '');
@@ -52,7 +50,7 @@ describe('the app map', () => {
     expect(href.startsWith('/golf/dashboard')).toBe(true);
     expect(href).not.toContain('{');
     expect(hasPage(pathOf(href)), `${pathOf(href)} has no page.tsx`).toBe(true);
-    for (const role of rolesOf(place)) expect(isRebuilt(pathOf(href), role, ALL), `${pathOf(href)} is not rebuilt for a ${role}`).toBe(true);
+    for (const role of rolesOf(place)) expect(isRebuilt(pathOf(href), role), `${pathOf(href)} is not rebuilt for a ${role}`).toBe(true);
   });
 
   it('every Team Hub tab and Settings section it links is one the screen reads for that role', () => {
@@ -67,7 +65,7 @@ describe('the app map', () => {
 
   it('covers every item of each role’s navigation, under the navigation’s own name', () => {
     for (const [role, nav] of [['coach', CH_NAV_COACH], ['player', CH_NAV_PLAYER]] as const) {
-      const places = placesFor(role, ALL);
+      const places = placesFor(role);
       for (const item of nav) {
         const place = places.find((p) => pathOf(p.href) === item.href && !p.href.includes('view=') && (!p.tab || p.tab === 'home'));
         expect(place, `${role} nav item ${item.label} (${item.href}) is not in the app map`).toBeTruthy();
@@ -76,13 +74,12 @@ describe('the app map', () => {
     }
   });
 
-  it('a player’s list holds no coach place, and a place behind a flag that is off is not offered', () => {
-    const player = placesFor('player', ALL);
+  it('a player’s list holds no coach place, and a coach is offered Tournaments', () => {
+    const player = placesFor('player');
     expect(player.every((p) => p.role !== 'coach')).toBe(true);
     for (const coachOnly of ['recruiting', 'team_stats', 'roster', 'live', 'settings_team', 'qualifier_new', 'stats_player']) expect(player.map((p) => p.id)).not.toContain(coachOnly);
     expect(player.some((p) => p.href.includes('{player}'))).toBe(false);
-    expect(placesFor('coach').map((p) => p.id)).not.toContain('tournaments');
-    expect(placesFor('coach', ALL).map((p) => p.id)).toContain('tournaments');
+    expect(placesFor('coach').map((p) => p.id)).toContain('tournaments');
   });
 
   it('the address helper and the map agree on the screen of every place', () => {
@@ -106,12 +103,12 @@ describe('searching the map', () => {
     ['player', 'my handicap', 'settings_golf'],
     ['player', 'strokes gained', 'my_stats'],
   ] as const)('a %s asking for "%s" gets %s first', (role, query, want) => {
-    expect(searchPlaces(role, query, ALL)[0]?.place.id).toBe(want);
+    expect(searchPlaces(role, query)[0]?.place.id).toBe(want);
   });
 
   it('a player never gets a coach surface back, whatever they ask for', () => {
     for (const query of ['recruiting', 'team stats', 'join requests', 'live', 'settings team', 'drill bank', 'new qualifier', 'roster', 'stats']) {
-      for (const m of searchPlaces('player', query, ALL)) expect(m.place.role, `${query} -> ${m.place.id}`).not.toBe('coach');
+      for (const m of searchPlaces('player', query)) expect(m.place.role, `${query} -> ${m.place.id}`).not.toBe('coach');
     }
   });
 });
@@ -150,26 +147,26 @@ describe('find_in_app', () => {
   it('every link it can return for a coach or a player is a real page for that role', async () => {
     const seen = new Set<string>();
     for (const [who, role, tool] of [[coachWho(), 'coach', findInApp], [playerWho(), 'player', findInAppForPlayer]] as const) {
-      for (const place of placesFor(role, ALL)) {
+      for (const place of placesFor(role)) {
         for (const query of [place.name, ...place.keywords]) {
           const out = await (tool as typeof findInApp).run(toolCtx({}, who, role === 'player' ? 'player' : 'ask'), { query, player_id: role === 'coach' ? AVERY : null });
           for (const p of parts(out)) {
             seen.add(`${role} ${p.place}`);
             expect(hasPage(pathOf(p.href)), `${role}: ${p.href}`).toBe(true);
-            expect(isRebuilt(pathOf(p.href), role, ALL), `${role}: ${p.href}`).toBe(true);
-            if (role === 'player') expect(placesFor('player', ALL).map((x) => x.id), `player got ${p.place}`).toContain(p.place);
+            expect(isRebuilt(pathOf(p.href), role), `${role}: ${p.href}`).toBe(true);
+            if (role === 'player') expect(placesFor('player').map((x) => x.id), `player got ${p.place}`).toContain(p.place);
           }
         }
       }
     }
     // The sweep reached every place of both roles, so the assertion above is about the whole map, not a sample.
-    for (const role of ['coach', 'player'] as const) for (const place of placesFor(role, ALL)) expect(seen, `${role} ${place.id}`).toContain(`${role} ${place.id}`);
+    for (const role of ['coach', 'player'] as const) for (const place of placesFor(role)) expect(seen, `${role} ${place.id}`).toContain(`${role} ${place.id}`);
   });
 
   it('a player’s session gets the player’s places even through the coach’s tool object, and a player id is ignored', async () => {
     const out = await findInApp.run(toolCtx({}, playerWho(), 'player'), { query: 'recruiting team stats roster requests', player_id: STRANGER });
     for (const p of parts(out)) {
-      expect(placesFor('player', ALL).map((x) => x.id)).toContain(p.place);
+      expect(placesFor('player').map((x) => x.id)).toContain(p.place);
       expect(p.href).not.toContain(STRANGER);
     }
     expect(JSON.stringify(out)).not.toMatch(/Recruiting|Team Stats/);

@@ -92,8 +92,8 @@ export interface ChCalEvent {
   /** P-5 WP-P5: `golf_events.course_id`, the library course; absent or null for rows without one. */
   courseId?: string | null;
   /**
-   * P-5: set on a tracked tournament round (the loader reads golf_tournament_rounds when golf_tournaments_v1 is on).
-   * Untracked tournament events, and every event with the flag off, carry none.
+   * P-5: set on a tracked tournament round (the loader reads golf_tournament_rounds). Untracked tournament events carry
+   * none.
    */
   round?: ChCalRoundRef;
   /** P-5: a tournament event whose round ref couldn't be read: it can't be moved until it is. */

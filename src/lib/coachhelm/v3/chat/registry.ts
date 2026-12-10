@@ -11,7 +11,6 @@
  *              the caller's rounds, and takes its figures from the player's own Stats page, which has no team column.
  *              No task, no team-wide read, no allowlisted table reader.
  */
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { findInApp, findInAppForPlayer } from './context/find-in-app';
 import { noteTools } from './context/notes';
 import { isPlayerContext, type ChatSurface, type ChatTool, type ToolContext, type ToolsFor } from './engine/tool';
@@ -80,8 +79,7 @@ function coachTools(surface: Exclude<ChatSurface, 'player'>, who: ToolContext['w
     getShots,
     getSeason,
     getQualifiers,
-    // Tournaments are behind golf_tournaments_v1: the chat must not read an unreleased feature's tables.
-    ...(isFlagEnabled('golf_tournaments_v1') ? [getTournamentsTool] : []),
+    getTournamentsTool,
     getSchedule,
     getCoachHelm,
     getPracticeTool,

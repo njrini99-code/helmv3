@@ -37,9 +37,9 @@ export interface ExposureRow {
   /** Absent — never 0 — when this surface produced no comparable score. */
   rank_score?: number;
   /**
-   * Slice 1 (`coachhelm_support_v1`): the factors behind the rank, for the
-   * audit view's "Ranked first: 0.9 strokes × Observed …" (03 §2.2, 04 §1.2).
-   * Absent when the flag is off or the row carries no ladder yet.
+   * Slice 1: the factors behind the rank, for the audit view's "Ranked
+   * first: 0.9 strokes × Observed …" (03 §2.2, 04 §1.2). Absent when the row
+   * carries no ladder yet.
    */
   rank_factors?: RankFactors;
 }
@@ -172,15 +172,12 @@ export interface SurfacedInsight {
  * @param scoreById  rank score per insight id. Omit on surfaces that pick a
  *                   single insight without ranking — a fabricated 0 there
  *                   would read as "ranked last" rather than "not ranked".
- * @param opts.rankFactors  write `rank_factors` (flag `coachhelm_support_v1`;
- *                   the caller checks the flag, this module stays pure).
  */
 export function buildExposureRows(
   insights: readonly SurfacedInsight[],
   surface: string,
   coachId?: string | null,
   scoreById?: ReadonlyMap<string, number>,
-  opts: { rankFactors?: boolean } = {},
 ): ExposureRow[] {
   if (!Array.isArray(insights) || insights.length === 0) return [];
 
@@ -201,10 +198,8 @@ export function buildExposureRows(
       // score (an insight with no measurable stroke impact) and must not be
       // erased into "unknown".
       if (score !== undefined && Number.isFinite(score)) row.rank_score = score;
-      if (opts.rankFactors) {
-        const factors = rankFactorsFromEvidence(ins.evidence, { score, position: idx, surface });
-        if (factors) row.rank_factors = factors;
-      }
+      const factors = rankFactorsFromEvidence(ins.evidence, { score, position: idx, surface });
+      if (factors) row.rank_factors = factors;
       return row;
     });
 }

@@ -64,13 +64,7 @@ describe('the spot pattern line (W-TEAM-6)', () => {
     expect(screen.queryByText(NONE)).toBeNull();
   });
 
-  it('off draws nothing at all', () => {
-    spot({ patternsStatus: 'off' });
-    expect(screen.queryByText(NONE)).toBeNull();
-    expect(screen.queryByText('Couldn’t load this part.')).toBeNull();
-  });
-
-  it('on with no row gives the needs-three line', () => {
+  it('with no row gives the needs-three line', () => {
     spot({ patternsStatus: 'ok' });
     expect(screen.getByText(NONE)).toBeTruthy();
   });

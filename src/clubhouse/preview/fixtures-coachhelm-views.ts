@@ -325,7 +325,7 @@ export const PREVIEW_DIVE_EMPTY: ChDeepDive = diveOf([], { rounds: 14, themes: {
 export const PREVIEW_DIVE_NO_ROUNDS: ChDeepDive = diveOf([], { rounds: 0, themes: {} });
 
 /**
- * The penalties read with a team pool as its primary comparison (Slice 7a, written only with `coachhelm_team_pool_v1` on): the
+ * The penalties read with a team pool as its primary comparison (Slice 7a): the
  * Read's What line says the team line instead of the Tour. Synthetic numbers. `?view=deep-dive&state=teampool&insight=in-pen`.
  */
 const TEAM_LINE = { source: 'team_pool', label: 'Team pool', value: 0.6, n: 212, unit: 'count', n_unit: 'rounds', n_noun: 'rounds', players: 8, window_start: null, window_end: '2026-09-28' } as const;

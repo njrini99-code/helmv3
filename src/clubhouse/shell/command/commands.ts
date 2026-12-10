@@ -1,5 +1,5 @@
 import { ChartColumn, Flag, GraduationCap, Medal, Megaphone, Lightbulb, MessageSquarePlus, MessageSquareWarning, CalendarPlus, Sparkles, Trophy, type LucideIcon } from 'lucide-react';
-import { activeNavItem, CH_SETTINGS_ITEM, navFor, rebuiltHref, type ChNavFeatures, type ChNavItem, type ChRole } from '../nav';
+import { activeNavItem, CH_SETTINGS_ITEM, navFor, rebuiltHref, type ChNavItem, type ChRole } from '../nav';
 import { letterFor } from './shortcuts';
 import { openReportProblem } from '../report-open';
 import { openSendSuggestion } from '../suggestion-open';
@@ -121,12 +121,12 @@ export function shellActions(): ChCommand[] {
 }
 
 /** The sections a role has: its sidebar and Settings, as the shell lists them. */
-export function sectionsFor(role: ChRole, features?: ChNavFeatures | null): ChNavItem[] {
-  return [...navFor(role, features), CH_SETTINGS_ITEM];
+export function sectionsFor(role: ChRole): ChNavItem[] {
+  return [...navFor(role), CH_SETTINGS_ITEM];
 }
 
-function gotoCommand(item: ChNavItem, role: ChRole, group: 'goto' | 'recent', features?: ChNavFeatures | null): ChCommand {
-  const letter = letterFor(role, item.id, features);
+function gotoCommand(item: ChNavItem, role: ChRole, group: 'goto' | 'recent'): ChCommand {
+  const letter = letterFor(role, item.id);
   return {
     id: `${group}:${item.id}`,
     group,
@@ -158,12 +158,12 @@ function eventDetail(e: ChPaletteEvent): string {
   return day ? `${kind} · ${day}` : kind;
 }
 
-/** A coach's tournaments (to the event's desk, where Tournaments is on for the team) and qualifiers (to the qualifier). */
-export function eventCommands(role: ChRole, events: readonly ChPaletteEvent[], features?: ChNavFeatures | null): ChCommand[] {
+/** A coach's tournaments (to the event's desk) and qualifiers (to the qualifier). */
+export function eventCommands(role: ChRole, events: readonly ChPaletteEvent[]): ChCommand[] {
   if (role !== 'coach') return [];
   return events.flatMap((e): ChCommand[] => {
     const tournament = e.kind === 'tournament';
-    const href = rebuiltHref(`/golf/dashboard/${tournament ? 'tournaments' : 'qualifiers'}/${encodeURIComponent(e.id)}`, role, features);
+    const href = rebuiltHref(`/golf/dashboard/${tournament ? 'tournaments' : 'qualifiers'}/${encodeURIComponent(e.id)}`, role);
     return href
       ? [{ id: `event:${e.kind}:${e.id}`, group: 'events', label: e.name, href, icon: tournament ? Medal : Trophy, detail: eventDetail(e), keywords: tournament ? ['tournament', 'event'] : ['qualifier', 'qualifying'] }]
       : [];
@@ -177,34 +177,32 @@ export interface ChCommandInput {
   /** A coach's tournaments and qualifiers, once read. */
   events?: readonly ChPaletteEvent[];
   recent: readonly ChRecent[];
-  /** The flagged sections this team has, so the palette lists what the sidebar lists. */
-  features?: ChNavFeatures | null;
 }
 
 /**
  * Everything the palette can show, for one person: Recent (the last five sections they were in, not this one), Go to,
  * People (a coach's players), Events (a coach's tournaments and qualifiers) and Actions. Pure, so what each role is offered is tested, not eyeballed.
  */
-export function buildCommands({ role, pathname, people, events = [], recent, features }: ChCommandInput): ChCommand[] {
-  const sections = sectionsFor(role, features);
+export function buildCommands({ role, pathname, people, events = [], recent }: ChCommandInput): ChCommand[] {
+  const sections = sectionsFor(role);
   const here = activeNavItem(pathname.replace(/\/$/, '') || '/', role)?.id ?? (pathname.startsWith(CH_SETTINGS_ITEM.href) ? CH_SETTINGS_ITEM.id : undefined);
   const recents = recent
     .map((r) => sections.find((s) => s.id === r.id))
     .filter((s): s is ChNavItem => !!s && s.id !== here)
     .slice(0, 5)
-    .map((s) => gotoCommand(s, role, 'recent', features));
+    .map((s) => gotoCommand(s, role, 'recent'));
   // N starts a new event from Home, and only there (HomeActions): the key is drawn where it works.
   const onHome = (pathname.replace(/\/$/, '') || '/') === '/golf/dashboard';
   const actions = actionsFor(role).map((a) => (onHome && a.id === 'action:new-event' ? { ...a, keys: ['N'] } : a));
-  return [...recents, ...sections.map((s) => gotoCommand(s, role, 'goto', features)), ...peopleCommands(role, people), ...eventCommands(role, events, features), ...actions];
+  return [...recents, ...sections.map((s) => gotoCommand(s, role, 'goto')), ...peopleCommands(role, people), ...eventCommands(role, events), ...actions];
 }
 
 /** The section that reads closest to a search, for "No results" to offer: the best word-start match, else the fewest edits. */
-export function nearestSection(query: string, role: ChRole, features?: ChNavFeatures | null): ChNavItem | null {
+export function nearestSection(query: string, role: ChRole): ChNavItem | null {
   const q = query.trim().toLowerCase();
   if (!q) return null;
   let best: { item: ChNavItem; score: number } | null = null;
-  for (const item of sectionsFor(role, features)) {
+  for (const item of sectionsFor(role)) {
     const label = item.label.toLowerCase();
     const words = label.split(/\s+/);
     // A shared start beats an edit distance: "rost" is Roster, "stat" is Stats.

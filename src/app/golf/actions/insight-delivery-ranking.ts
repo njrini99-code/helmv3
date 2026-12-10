@@ -39,7 +39,7 @@ export interface RankableEvidenceInsight {
    * comparisons read this field first (`dedupeBySubject`).
    */
   source_updated_at?: string | null;
-  /** Reads folded into this one at delivery (`foldOverlappingReads`, flag `coachhelm_reads_v1_copy`). */
+  /** Reads folded into this one at delivery (`foldOverlappingReads`). */
   also?: FoldedRead[];
 }
 
@@ -150,7 +150,7 @@ function feedRankFactors(
 /**
  * One weights map for every insight, or a per-insight lookup: the coach team
  * feed and the roster cards rank several players at once, each with their
- * own primary coach's weights (Slice 6a, `coachhelm_corrections_v1`).
+ * own primary coach's weights (Slice 6a).
  */
 export type InsightCoachWeights<T> = CoachWeights | ((insight: T) => CoachWeights);
 

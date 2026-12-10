@@ -1,18 +1,14 @@
 /**
- * A9 slice 3 (repair-plan §14.12): the server-action flag gate on
+ * A9 slice 3 (repair-plan §14.12): the server-action gates on
  * `getInsightAttributionReadout` / `getPlayerAttributionReadouts`
  * (`src/app/golf/actions/insight-attribution.ts`). `attribution-read.ts`
  * (the loader) and `attribution-view-model.ts` are mocked/real
  * respectively per test — see each describe block.
  *
- * Required coverage (team-lead, A9 slice 3): flag-off makes NO DB call,
- * and a failed read renders nothing (returns `null` at this layer, which
+ * Required coverage (team-lead, A9 slice 3): a failed read renders nothing (returns `null` at this layer, which
  * `AttributionReadout.tsx` then renders as nothing).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-
-const isFlagEnabledMock = vi.fn().mockReturnValue(false);
-vi.mock('@/lib/flags', () => ({ isFlagEnabled: (...args: unknown[]) => isFlagEnabledMock(...args) }));
 
 const createClientMock = vi.fn();
 vi.mock('@/lib/supabase/server', () => ({ createClient: () => createClientMock() }));
@@ -43,27 +39,16 @@ function makeSb() {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  isFlagEnabledMock.mockReturnValue(false);
 });
 
 describe('getInsightAttributionReadout', () => {
-  it('flag off: returns null and makes NO DB call at all — createClient is never invoked', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-    const result = await getInsightAttributionReadout('insight-1');
-    expect(result).toBeNull();
-    expect(createClientMock).not.toHaveBeenCalled();
-    expect(readAttributionForInsightMock).not.toHaveBeenCalled();
-  });
-
-  it('empty insight id: returns null without calling isFlagEnabled or the client', async () => {
+  it('empty insight id: returns null without calling the client', async () => {
     const result = await getInsightAttributionReadout('');
     expect(result).toBeNull();
-    expect(isFlagEnabledMock).not.toHaveBeenCalled();
     expect(createClientMock).not.toHaveBeenCalled();
   });
 
-  it('flag on, not authenticated: returns null', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('not authenticated: returns null', async () => {
     const sb = makeSb();
     sb.auth.getUser = vi.fn().mockResolvedValue({ data: { user: null }, error: { message: 'no session' } });
     createClientMock.mockResolvedValue(sb);
@@ -72,24 +57,21 @@ describe('getInsightAttributionReadout', () => {
     expect(readAttributionForInsightMock).not.toHaveBeenCalled();
   });
 
-  it('flag on, authenticated, a FAILED read renders nothing: { ok: false } from the loader returns null, never a fabricated readout', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('authenticated, a FAILED read renders nothing: { ok: false } from the loader returns null, never a fabricated readout', async () => {
     createClientMock.mockResolvedValue(makeSb());
     readAttributionForInsightMock.mockResolvedValue({ ok: false });
     const result = await getInsightAttributionReadout('insight-1');
     expect(result).toBeNull();
   });
 
-  it('flag on, authenticated, no attribution row yet: returns the real `missing` state (not null)', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('authenticated, no attribution row yet: returns the real `missing` state (not null)', async () => {
     createClientMock.mockResolvedValue(makeSb());
     readAttributionForInsightMock.mockResolvedValue({ ok: true, rows: [] });
     const result = await getInsightAttributionReadout('insight-1');
     expect(result).toEqual({ state: 'missing' });
   });
 
-  it('flag on, authenticated, a row found: returns a result readout built by the real view model', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('authenticated, a row found: returns a result readout built by the real view model', async () => {
     createClientMock.mockResolvedValue(makeSb());
     readAttributionForInsightMock.mockResolvedValue({
       ok: true,
@@ -112,16 +94,14 @@ describe('getInsightAttributionReadout', () => {
 });
 
 describe('getPlayerAttributionReadouts', () => {
-  it('flag off: returns null and makes NO DB call at all', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-    const result = await getPlayerAttributionReadouts('player-1');
+  it('empty player id: returns null without calling the client', async () => {
+    const result = await getPlayerAttributionReadouts('');
     expect(result).toBeNull();
     expect(createClientMock).not.toHaveBeenCalled();
     expect(readAttributionForPlayerMock).not.toHaveBeenCalled();
   });
 
-  it('flag on, access denied: returns null without reading attribution rows', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('access denied: returns null without reading attribution rows', async () => {
     createClientMock.mockResolvedValue(makeSb());
     verifyPlayerAccessMock.mockResolvedValue({ allowed: false });
     const result = await getPlayerAttributionReadouts('player-1');
@@ -129,8 +109,7 @@ describe('getPlayerAttributionReadouts', () => {
     expect(readAttributionForPlayerMock).not.toHaveBeenCalled();
   });
 
-  it('flag on, authorized, a failed read renders nothing', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('authorized, a failed read renders nothing', async () => {
     createClientMock.mockResolvedValue(makeSb());
     verifyPlayerAccessMock.mockResolvedValue({ allowed: true });
     readAttributionForPlayerMock.mockResolvedValue({ ok: false });
@@ -138,8 +117,7 @@ describe('getPlayerAttributionReadouts', () => {
     expect(result).toBeNull();
   });
 
-  it('flag on, authorized, rows found: keyed by insight_id', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  it('authorized, rows found: keyed by insight_id', async () => {
     createClientMock.mockResolvedValue(makeSb());
     verifyPlayerAccessMock.mockResolvedValue({ allowed: true });
     readAttributionForPlayerMock.mockResolvedValue({

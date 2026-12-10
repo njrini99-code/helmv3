@@ -220,7 +220,7 @@ export function useContinueRoundSession({
   const consecutiveSaveFailuresRef = useRef(0);
   const lastAutoSaveWarningRef = useRef(0);
   const isSubmittingRef = useRef(false);
-  // CoachHelm Slice 8b (coachhelm_data_prompts_v2): a course the player
+  // CoachHelm Slice 8b: a course the player
   // linked from the course nudge mid-round. Null unless they did, so every
   // payload below is exactly what it was without it; set, it rides the next
   // partial and final write as courseId (the round RPCs keep course_id with

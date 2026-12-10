@@ -510,9 +510,9 @@ function AskChat({ data, useChatImpl, initial, slashFlags }: { data: ChAskData; 
   // The phone sheet's subject, kept after it closes so its exit still has the content it showed.
   const [sheetEvidence, setSheetEvidence] = useState<EvidenceFocus | null>(null);
   if (phone && evidenceOpen && evidence !== sheetEvidence) setSheetEvidence(evidence);
-  // The Miss Compass (team flag, coach only): on here, and its "Ask about these shots" sends through the same gate as a starter.
+  // The Miss Compass (coach only): on here, and its "Ask about these shots" sends through the same gate as a starter.
   const compass: MissCompassGateValue = {
-    on: !!data.missCompass && !player,
+    on: !player,
     askAbout: (text, about) => {
       if (chat.busy || refuseOffline()) return false;
       send(text, about);

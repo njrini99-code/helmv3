@@ -5,7 +5,7 @@ import { ArrowRight, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { chTrail } from '../../lib/track';
-import type { ChNavFeatures, ChRole } from '../nav';
+import type { ChRole } from '../nav';
 import { Avatar } from '../../ui/Avatar';
 import { Icon } from '../../ui/Icon';
 import { Modal } from '../../ui/Modal';
@@ -45,7 +45,6 @@ export function Palette({
   open,
   onClose,
   role,
-  features,
   pathname,
   people,
   peopleState = 'idle',
@@ -56,7 +55,6 @@ export function Palette({
   open: boolean;
   onClose: () => void;
   role: ChRole;
-  features?: ChNavFeatures | null;
   pathname: string;
   people: readonly ChPerson[];
   peopleState?: ChPeopleState;
@@ -70,7 +68,7 @@ export function Palette({
     // Opens within 100ms, its panel from .98 and its dim with it, and closes over 110ms (`pop="palette"`); the field and
     // rows never move, and focus stays in the field. The ch-cmd- classes name what moves for the motion gate.
     <Modal open={open} onClose={onClose} title="Search Clubhouse" width={580} initialFocus=".ch-cmd-input" pop="palette" className="ch-cmd-dialog" panelClassName="ch-cmd-panel">
-      <PaletteBody key={keyword} onClose={onClose} role={role} features={features} pathname={pathname} people={people} peopleState={peopleState} events={events} recent={recent} />
+      <PaletteBody key={keyword} onClose={onClose} role={role} pathname={pathname} people={people} peopleState={peopleState} events={events} recent={recent} />
     </Modal>
   );
 }
@@ -78,7 +76,6 @@ export function Palette({
 function PaletteBody({
   onClose,
   role,
-  features,
   pathname,
   people,
   peopleState,
@@ -87,7 +84,6 @@ function PaletteBody({
 }: {
   onClose: () => void;
   role: ChRole;
-  features?: ChNavFeatures | null;
   pathname: string;
   people: readonly ChPerson[];
   peopleState: ChPeopleState;
@@ -97,12 +93,12 @@ function PaletteBody({
   const router = useRouter();
   const [q, setQ] = useState('');
   // The routes, then what the palette does in place (Report a problem).
-  const commands = [...buildCommands({ role, pathname, people, events, recent, features }), ...shellActions()];
+  const commands = [...buildCommands({ role, pathname, people, events, recent }), ...shellActions()];
   const searching = q.trim().length > 0;
   // Ranked here, not by cmdk, which kept groups in written order: the best match is the first row (rank.ts).
   const groups = rankCommands(commands, q, searching ? SEARCHING : IDLE);
   const noMatches = searching && groups.length === 0;
-  const near = noMatches ? nearestSection(q.trim(), role, features) : null;
+  const near = noMatches ? nearestSection(q.trim(), role) : null;
   // The first row is the lit one, whatever arrives under it (players and events land after the first keystrokes).
   const top = groups[0]?.rows[0]?.id ?? (near ? NEAREST : '');
   const [lit, setLit] = useState(top);

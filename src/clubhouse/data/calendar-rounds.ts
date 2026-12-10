@@ -14,8 +14,7 @@ type RoundRow = {
 };
 
 /**
- * P-5 8.10: the round refs for the calendar's tournament events, read only when golf_tournaments_v1 is on and the window
- * has tournament events. One read of the rounds (with their tournament), one of every round of those tournaments (to
+ * P-5 8.10: the round refs for the calendar's tournament events, read only when the window has tournament events. One read of the rounds (with their tournament), one of every round of those tournaments (to
  * tell a cancelled tournament), and, for a coach only, one of the entries (a draft lineup). Players learn only whether
  * the lineup is published (4.33's revealed-only rule): `lineup_published_at` set and reached. A lock is not a publish, so
  * a locked lineup that is not published (or whose publish is scheduled later) reads `none` to a player. Any failure

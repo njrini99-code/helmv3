@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// No flag decides any of this: a read of one would fail the test.
 const isFlagEnabled = vi.fn((_id: string): boolean => false);
 vi.mock('@/lib/flags', () => ({ isFlagEnabled: (id: string) => isFlagEnabled(id) }));
 const logServerError = vi.fn();
@@ -7,7 +8,7 @@ vi.mock('@/lib/server-error-logger', () => ({ logServerError: (...a: unknown[]) 
 const createClient = vi.fn();
 vi.mock('@/lib/supabase/server', () => ({ createClient: () => createClient() }));
 
-import { DATA_GAP_PROMPT_FLAG, dataGapAsksForShotEntry, loadDataGapAsks } from '../load-asks';
+import { dataGapAsksForShotEntry, loadDataGapAsks } from '../load-asks';
 
 type Result = { data: unknown; error: { message: string } | null };
 
@@ -57,16 +58,14 @@ beforeEach(() => {
   isFlagEnabled.mockReset().mockReturnValue(false);
   logServerError.mockReset();
   createClient.mockReset();
+  delete process.env.HELM_COACHHELM_TEAMS;
+});
+afterEach(() => {
+  delete process.env.HELM_COACHHELM_TEAMS;
+  expect(isFlagEnabled).not.toHaveBeenCalled();
 });
 
 describe('loadDataGapAsks', () => {
-  it('flag off: reads nothing and asks nothing', async () => {
-    const { client, calls } = fakeClient({});
-    await expect(loadDataGapAsks(client as never, 'p1')).resolves.toEqual([]);
-    expect(isFlagEnabled).toHaveBeenCalledWith(DATA_GAP_PROMPT_FLAG);
-    expect(calls).toHaveLength(0);
-  });
-
   it('reads the player own visible reads and counts tags in rounds after each window', async () => {
     const { client, calls } = fakeClient({
       golf_coach_insights: {
@@ -89,7 +88,7 @@ describe('loadDataGapAsks', () => {
         error: null,
       },
     });
-    const asks = await loadDataGapAsks(client as never, 'p1', { flagEnabled: true });
+    const asks = await loadDataGapAsks(client as never, 'p1');
     expect(asks).toHaveLength(1);
     expect(asks[0]).toMatchObject({ readId: 'r1', targetCount: 10, haveCount: 4, taggedSince: 1, untaggedSince: 1, bandLabel: '5–10 ft' });
 
@@ -112,7 +111,7 @@ describe('loadDataGapAsks', () => {
       golf_rounds: { data: [{ id: 'new', round_date: '2026-10-05' }], error: null },
       golf_shots: { data: [putt('new', 1, 3, 7, 'short')], error: null },
     });
-    await expect(loadDataGapAsks(client as never, 'p1', { flagEnabled: true })).resolves.toEqual([]);
+    await expect(loadDataGapAsks(client as never, 'p1')).resolves.toEqual([]);
   });
 
   it.each(['golf_coach_insights', 'golf_rounds', 'golf_shots'])('a failed %s read is logged and asks nothing', async (table) => {
@@ -124,19 +123,33 @@ describe('loadDataGapAsks', () => {
       golf_rounds: { data: [{ id: 'new', round_date: '2026-10-05' }], error: null },
       [table]: { data: null, error: { message: 'boom' } },
     });
-    await expect(loadDataGapAsks(client as never, 'p1', { flagEnabled: true })).resolves.toEqual([]);
+    await expect(loadDataGapAsks(client as never, 'p1')).resolves.toEqual([]);
     expect(logServerError).toHaveBeenCalledTimes(1);
   });
 });
 
 describe('dataGapAsksForShotEntry', () => {
-  it('flag off: undefined, and no client is made', async () => {
-    await expect(dataGapAsksForShotEntry('p1')).resolves.toBeUndefined();
-    expect(createClient).not.toHaveBeenCalled();
+  it('reads the asks with the canary unset', async () => {
+    const { client } = fakeClient({ golf_coach_insights: { data: [], error: null } });
+    createClient.mockResolvedValue(client);
+    await expect(dataGapAsksForShotEntry('p1')).resolves.toEqual([]);
+    expect(createClient).toHaveBeenCalledTimes(1);
   });
 
-  it('flag on: a throwing load answers [] and is logged', async () => {
-    isFlagEnabled.mockReturnValue(true);
+  it('a player the HELM_COACHHELM_TEAMS canary leaves out: undefined, and no read past the team lookup', async () => {
+    process.env.HELM_COACHHELM_TEAMS = 'team-a';
+    const { client, calls } = fakeClient({ golf_team_members: { data: [{ team_id: 'team-x' }], error: null } });
+    createClient.mockResolvedValue(client);
+    await expect(dataGapAsksForShotEntry('p1')).resolves.toBeUndefined();
+    expect(new Set(calls.map((c) => c.table))).toEqual(new Set(['golf_team_members']));
+    // A listed team reads the asks.
+    const listed = fakeClient({ golf_team_members: { data: [{ team_id: 'team-a' }], error: null }, golf_coach_insights: { data: [], error: null } });
+    createClient.mockResolvedValue(listed.client);
+    await expect(dataGapAsksForShotEntry('p1')).resolves.toEqual([]);
+    expect(listed.calls.some((c) => c.table === 'golf_coach_insights')).toBe(true);
+  });
+
+  it('a throwing load answers [] and is logged', async () => {
     createClient.mockRejectedValue(new Error('no cookies'));
     await expect(dataGapAsksForShotEntry('p1')).resolves.toEqual([]);
     expect(logServerError).toHaveBeenCalledTimes(1);

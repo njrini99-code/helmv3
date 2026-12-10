@@ -127,7 +127,7 @@ export function SpotCard({
             <div className="nopat" role="status">
               <Notice title="Couldn’t load this part." onRetry={onRetry} />
             </div>
-          ) : status === 'off' ? null : patterns.length ? (
+          ) : patterns.length ? (
             patterns.map((row) => (
               <div className="pat" key={row.id}>
                 <div className="pc">

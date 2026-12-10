@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/coachhelm/data-gap/load-asks', () => ({ dataGapAsksForShotEntry: (id: string) => mocks.asks(id) }));
-vi.mock('@/lib/golf/data-prompts/flag', () => ({ dataPromptsV2ForShotEntry: (id: string) => mocks.v2(id) }));
+vi.mock('@/lib/golf/data-prompts/canary', () => ({ dataPromptsV2ForShotEntry: (id: string) => mocks.v2(id) }));
 vi.mock('@/lib/supabase/server', async () => (await import('../../__tests__/supabase-fake')).fakeServer(mocks.tables));
 vi.mock('../../screens/rounds/entry/NewRound', () => ({ NewRound: () => null }));
 vi.mock('../../data/setup-qualifiers', () => ({ loadSetupQualifiers: () => mocks.qualifiers() }));

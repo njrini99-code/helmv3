@@ -8,14 +8,14 @@
  *
  * Uses existing Tier-1 putt_distance insights for two buckets; no ctx.
  *
- * Slice 5b (flag `coachhelm_insight_angles_v1`, passed in as
- * `ctx.counted_families`): the estimated product and the 'Tour ~3%' line
+ * Slice 5b (`ctx.counted_families`, which `synthesis.ts` always sets): the
+ * estimated product and the 'Tour ~3%' line
  * go. The rule fires on the two COUNTED angle rows instead — the three-putt
  * chain (`three_putts_per_18`, counted 3-putts vs its benchmark) and the lag
  * leave (`lag_leave_inside_5ft_pct`, lag putts from 30+ ft left inside 5 ft
  * vs the team pool) — and prints their counts. Not estimated; the chain stays
  * an inferred hypothesis (the research doc's "lag distance drives 3-putt
- * rate"). With the flag off the rule is exactly as before.
+ * rate"). Without `counted_families` the rule is the pre-slice estimate.
  */
 
 import type { CompositeRule, CompositeMatch, CompositeContent, EvidenceInsight } from '../types';
