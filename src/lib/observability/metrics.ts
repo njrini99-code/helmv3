@@ -139,8 +139,8 @@ export function sanitizeMetricAttributes(input: Record<string, unknown>): Metric
 interface SentryMetricLike {
   name: string;
   value: number;
-  type: 'counter' | 'gauge' | 'distribution';
-  unit?: string;
+  type: string;
+  unit?: unknown;
   attributes?: Record<string, unknown>;
 }
 

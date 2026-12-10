@@ -17,6 +17,7 @@
  * beforeSend })`.
  */
 
+import type { BrowserOptions } from '@sentry/nextjs';
 import { resolveClientEnvironment, type EnvironmentInput } from '@/lib/sentry-environment';
 import { LOCALHOST_TRACE_TARGET, originPatternFromUrl } from '@/lib/observability/trace-targets';
 
@@ -60,7 +61,8 @@ export interface ClientSentryOptions {
    * 20% production / 10% development.
    */
   tracesSampleRate: number;
-  enableLogs: true;
+  dataCollection: BrowserOptions['dataCollection'];
+  traceLifecycle: 'static';
   /** UNCHANGED — 100% of sessions with an error are always captured. */
   replaysOnErrorSampleRate: number;
   replaysSessionSampleRate: number;
@@ -237,7 +239,21 @@ export function buildClientSentryOptions(
     ],
     transportOptions: { fetchOptions: { credentials: 'omit' } },
     tracesSampleRate: isDev ? 0.1 : 0.2,
-    enableLogs: true,
+    dataCollection: {
+      // Sentry 11 collects more by default than v10 did (v10 ran with sendDefaultPii off). Pinned to the v10
+      // baseline: no auto-filled user, cookies, HTTP bodies, DB query values or AI/MCP content.
+      // Explicit Sentry.setUser calls still apply.
+      userInfo: false,
+      cookies: false,
+      httpBodies: [],
+      databaseQueryData: false,
+      genAI: { inputs: false, outputs: false },
+      mcp: { inputs: false, outputs: false },
+      graphQL: { document: true, variables: false },
+    },
+    // Keep the v10 transaction model: the Clubhouse INP/LCP monitors and the custom dashboards query transaction
+    // names and ops that span streaming renames. Move to 'stream' together with those queries.
+    traceLifecycle: 'static',
     replaysOnErrorSampleRate: 1.0,
     replaysSessionSampleRate: parseSampleRateEnv(
       env.NEXT_PUBLIC_SENTRY_REPLAY_SESSION_SAMPLE_RATE,

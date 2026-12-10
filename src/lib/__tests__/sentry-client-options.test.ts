@@ -241,8 +241,10 @@ describe('buildClientSentryOptions — static options untouched by this task', (
     expect(buildClientSentryOptions(PROD_ENV).propagateTraceparent).toBe(true);
   });
 
-  it('enableLogs is always true', () => {
-    expect(buildClientSentryOptions(PROD_ENV).enableLogs).toBe(true);
+  it('keeps the v10 transaction model and data-collection baseline (Sentry 11)', () => {
+    const opts = buildClientSentryOptions(PROD_ENV);
+    expect(opts.traceLifecycle).toBe('static');
+    expect(opts.dataCollection).toMatchObject({ userInfo: false, cookies: false, httpBodies: [], databaseQueryData: false });
   });
 
   it('carries the full, unmodified ignoreErrors list', () => {
