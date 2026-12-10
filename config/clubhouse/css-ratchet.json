@@ -336,7 +336,7 @@
     "raw-radius": 0,
     "raw-shadow": 47,
     "raw-type": 3,
-    "raw-space": 294,
+    "raw-space": 292,
     "raw-motion": 0,
     "keyframes": 0
   },
@@ -545,7 +545,7 @@
     "raw-radius": 0,
     "raw-shadow": 8,
     "raw-type": 0,
-    "raw-space": 148,
+    "raw-space": 144,
     "raw-motion": 0,
     "keyframes": 0
   },
@@ -587,9 +587,9 @@
     "svg-overflow-visible": 3,
     "crh-negative-margin": 0,
     "raw-radius": 1,
-    "raw-shadow": 103,
+    "raw-shadow": 101,
     "raw-type": 23,
-    "raw-space": 511,
+    "raw-space": 504,
     "raw-motion": 0,
     "keyframes": 0
   },
