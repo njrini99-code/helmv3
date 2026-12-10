@@ -2397,8 +2397,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/views/PlayerHelmTabs.tsx`
 
-- CTL-P013-307 61 `IconButton` "Development" (button, href)
-- CTL-P013-291 63 `Button` "Development" (button, href)
+- CTL-P013-307 62 `IconButton` "Development" (button, href)
+- CTL-P013-291 64 `Button` "Development" (button, href)
 
 ### `src/clubhouse/screens/coachhelm/views/Standing.tsx`
 
