@@ -15555,7 +15555,7 @@
     "item": 60,
     "name": "COACHHELMS_PUTT_MISS_ASK_THE_HOLES_FIRST",
     "chCode": "CH-11960",
-    "meaning": "CoachHelm's putt-miss ask (chs-22, Slice 8a, `coachhelm_data_gap_prompt_v1`): the hole's first putt missed from a distance band one of the player's open reads is waiting on, and it has no miss tag",
+    "meaning": "CoachHelm's putt-miss ask (chs-22, Slice 8a): the hole's first putt missed from a distance band one of the player's open reads is waiting on, and it has no miss tag",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/rounds.md"
   },
@@ -15566,7 +15566,7 @@
     "item": 61,
     "name": "THE_RECOVERY_TAP_THE_LAST_SHOT_RECORDED",
     "chCode": "CH-11961",
-    "meaning": "The recovery tap (chs-23, Slice 8b, `coachhelm_data_prompts_v2`): the last shot recorded is a tee shot into the rough or an 'other' lie, not yet answered",
+    "meaning": "The recovery tap (chs-23, Slice 8b): the last shot recorded is a tee shot into the rough or an 'other' lie, not yet answered",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/rounds.md"
   },
@@ -15577,7 +15577,7 @@
     "item": 62,
     "name": "THE_COURSE_NUDGE_THE_ROUND_HAS_NO",
     "chCode": "CH-11962",
-    "meaning": "The course nudge (chs-23, Slice 8b, `coachhelm_data_prompts_v2`): the round has no library course (a course typed by hand)",
+    "meaning": "The course nudge (chs-23, Slice 8b): the round has no library course (a course typed by hand)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/rounds.md"
   },
@@ -19135,7 +19135,7 @@
     "item": 29,
     "name": "COACH_THE_TRACK_RECORD",
     "chCode": "CH-13960",
-    "meaning": "Coach: the Track record (`?view=track-record`, flag `coachhelm_track_record_v1`)",
+    "meaning": "Coach: the Track record (`?view=track-record`)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
@@ -19311,7 +19311,7 @@
     "item": 50,
     "name": "COACH_THE_MONDAY_BRIEF",
     "chCode": "CH-13932",
-    "meaning": "Coach: the Monday brief (`?view=monday-brief`, flag `coachhelm_monday_brief_v1`)",
+    "meaning": "Coach: the Monday brief (`?view=monday-brief`)",
     "status": "implemented",
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },
@@ -19454,7 +19454,7 @@
     "item": 63,
     "name": "PLAYER_THEIR_OWN_COURSE_PLAN_OFFERED_BY",
     "chCode": "CH-13916",
-    "meaning": "Player: their own Course plan (chs-21 / par-14, `coachhelm_course_plan_v1`), offered by the loader while the flag is on",
+    "meaning": "Player: their own Course plan (chs-21 / par-14), offered by the loader",
     "status": "reserved",
     "catalog": "docs/clubhouse/catalog/coachhelm.md"
   },

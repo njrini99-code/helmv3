@@ -8,6 +8,7 @@ vi.mock('@/lib/server-error-logger', () => ({ logServerError: (...a: unknown[]) 
 import {
   coachhelmTeamAllowlist,
   currentCoachHelmTeams,
+  isCoachHelmCanaryOpen,
   isCoachHelmFlagEnabled,
   loadCanaryPlayerTeams,
   loadCanaryTeamsForPlayers,
@@ -44,6 +45,8 @@ describe('no allowlist: the global flag decides', () => {
     expect(isCoachHelmFlagEnabled(FLAG)).toBe(true);
     flagOn.mockReturnValue(false);
     expect(isCoachHelmFlagEnabled(FLAG)).toBe(false);
+    // The canary alone reads no flag: open for everyone.
+    expect(isCoachHelmCanaryOpen()).toBe(true);
   });
 
   it('runs a per-player entry point without making a client', async () => {
@@ -74,6 +77,15 @@ describe('with a team list', () => {
 
   it('an unlisted team is off', () => {
     expect(runWithCoachHelmTeams(['team-x'], () => isCoachHelmFlagEnabled(FLAG))).toBe(false);
+  });
+
+  it('the canary alone: a listed team is open, an unlisted team or no scope is closed, and no flag is read', () => {
+    flagOn.mockClear();
+    expect(runWithCoachHelmTeams(['team-x', 'team-b'], () => isCoachHelmCanaryOpen())).toBe(true);
+    expect(runWithCoachHelmTeams(['team-x'], () => isCoachHelmCanaryOpen())).toBe(false);
+    expect(runWithCoachHelmTeams([], () => isCoachHelmCanaryOpen())).toBe(false);
+    expect(isCoachHelmCanaryOpen()).toBe(false);
+    expect(flagOn).not.toHaveBeenCalled();
   });
 
   it('no scope is off', () => {

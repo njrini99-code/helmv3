@@ -17,8 +17,6 @@ let search = '';
 vi.mock('next/headers', () => ({ headers: async () => new Headers(search ? { 'x-helm-search': search } : {}) }));
 vi.mock('@/lib/auth/session', () => ({ getGolfSessionProfile: async () => session }));
 vi.mock('../gate', () => ({ isClubhouseFor: (role: string | null) => role === 'coach' || role === 'player' }));
-let briefOn = false;
-vi.mock('@/lib/coachhelm/v3/monday-brief/flag', () => ({ isMondayBriefEnabled: () => briefOn }));
 
 const { redirectToClubhouse } = await import('../routes/alias');
 const HUB = '/golf/dashboard/team-hub';
@@ -26,7 +24,6 @@ const HUB = '/golf/dashboard/team-hub';
 beforeEach(() => {
   redirect.mockClear();
   session = { coach: {} };
-  briefOn = false;
   search = '';
 });
 
@@ -132,9 +129,8 @@ describe('an old address keeps its query when it moves (the proxy hands layouts 
     await expect(IntelligenceLayout({ children: null })).rejects.toThrow(new RegExp('REDIRECT /golf/dashboard/coachhelm$'));
   });
 
-  it('CH-13998 the Brief is gone (dashboard cuts, 1): with its flag on, /intelligence and its old sub-links open the board', async () => {
+  it('CH-13998 the Brief is gone (dashboard cuts, 1): /intelligence and its old sub-links open the board', async () => {
     const { default: IntelligenceLayout } = await import('@/app/golf/(dashboard)/dashboard/intelligence/layout');
-    briefOn = true;
     const lands = async (q: string) => {
       search = q;
       redirect.mockClear();

@@ -58,6 +58,17 @@ export function isCoachHelmFlagEnabled(featureId: string): boolean {
 }
 
 /**
+ * The canary alone, for a CoachHelm feature that no longer has a flag of its own. With no allowlist this is true; with one,
+ * the current team scope must hold a listed team, and outside a scope it is false (fail closed), as `isCoachHelmFlagEnabled`.
+ */
+export function isCoachHelmCanaryOpen(): boolean {
+  const allow = coachhelmTeamAllowlist();
+  if (!allow) return true;
+  const teams = currentCoachHelmTeams();
+  return teams !== undefined && teams.some((id) => allow.has(id));
+}
+
+/**
  * The player's active golf_teams ids, or null when the read failed (logged).
  * Callers treat null as no team, so the gate fails closed (the flag reads as
  * off for this player).

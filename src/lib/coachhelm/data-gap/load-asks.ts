@@ -3,9 +3,7 @@ import 'server-only';
 /**
  * Loads the player's open one-tap data-gap asks for shot entry (Slice 8a).
  *
- * Behind `coachhelm_data_gap_prompt_v1` (OFF): with the flag off this reads
- * nothing and returns `[]`, so the round entry pages do exactly what they did
- * before. With it on, it reads the player's visible v3 reads that carry an
+ * Reads the player's visible v3 reads that carry an
  * `evidence.data_gap` with the caller's own client (RLS: a player reads their
  * own reads and shots only), then counts the matching failures tagged and
  * left untagged in non-test rounds after each read's window (an untagged one
@@ -15,7 +13,7 @@ import 'server-only';
  */
 
 import { createClient } from '@/lib/supabase/server';
-import { isCoachHelmFlagEnabled, withPlayerCoachHelmTeams } from '@/lib/coachhelm/canary';
+import { isCoachHelmCanaryOpen, withPlayerCoachHelmTeams } from '@/lib/coachhelm/canary';
 import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
 import { logServerError } from '@/lib/server-error-logger';
 import {
@@ -28,8 +26,6 @@ import {
   type StoredPuttRow,
 } from './asks';
 
-export const DATA_GAP_PROMPT_FLAG = 'coachhelm_data_gap_prompt_v1';
-
 /** Reads scanned per player: a player has a handful of open reads. */
 const READ_LIMIT = 20;
 /** Newest rounds after the oldest read window that are counted. 20 rounds of
@@ -39,14 +35,7 @@ const ROUND_LIMIT = 20;
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
-export async function loadDataGapAsks(
-  supabase: ServerClient,
-  playerId: string,
-  opts: { flagEnabled?: boolean } = {},
-): Promise<DataGapAsk[]> {
-  const enabled = opts.flagEnabled ?? isCoachHelmFlagEnabled(DATA_GAP_PROMPT_FLAG);
-  if (!enabled) return [];
-
+export async function loadDataGapAsks(supabase: ServerClient, playerId: string): Promise<DataGapAsk[]> {
   const fail = (what: string, message: string): DataGapAsk[] => {
     void logServerError(
       `[data-gap prompt] ${what} read failed; shot entry shows no prompt: ${message}`,
@@ -116,16 +105,17 @@ export async function loadDataGapAsks(
 }
 
 /**
- * For the round entry pages: `undefined` with the flag off (nothing is read,
- * nothing is passed down, shot entry is unchanged), else the open asks.
- * Never throws: round entry must open whatever this read does.
+ * For the round entry pages: the open asks, or `undefined` for a player the
+ * HELM_COACHHELM_TEAMS canary leaves out (nothing is read, nothing is passed
+ * down, shot entry is unchanged). Never throws: round entry must open
+ * whatever this read does.
  */
 export async function dataGapAsksForShotEntry(playerId: string): Promise<DataGapAsk[] | undefined> {
   try {
     // HELM_COACHHELM_TEAMS canary: in the player's team scope (no read when unset).
     return await withPlayerCoachHelmTeams(playerId, createClient, async () => {
-      if (!isCoachHelmFlagEnabled(DATA_GAP_PROMPT_FLAG)) return undefined;
-      return loadDataGapAsks(await createClient(), playerId, { flagEnabled: true });
+      if (!isCoachHelmCanaryOpen()) return undefined;
+      return loadDataGapAsks(await createClient(), playerId);
     });
   } catch (error) {
     void logServerError(

@@ -21,8 +21,8 @@
  * nightly rotation, at most MAX_FRESHNESS_REFRESHES_PER_RUN a night, and no
  * new freshness batch after FRESHNESS_TIME_BUDGET_MS.
  *
- * Idle-player stale refresh (flag `coachhelm_stale_refresh_v1`, off; see
- * engine/stale-refresh.ts): an analyzed player whose newest analysis is
+ * Idle-player stale refresh (see engine/stale-refresh.ts; through the
+ * HELM_COACHHELM_TEAMS canary when it is set): an analyzed player whose newest analysis is
  * STALE_REFRESH_DAYS+ days old, who has an open read and a round inside the
  * engine's 90-day window, is re-analyzed anyway: at most STALE_REFRESH_CAP a
  * night, in a nightly rotation through the stale players (oldest first),
@@ -44,7 +44,7 @@ import { recordJobRun } from '@/lib/admin/job-log';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { describeError } from '@/lib/utils/describe-error';
 import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
-import { coachhelmTeamAllowlist, isCoachHelmFlagEnabled, runWithCoachHelmTeams } from '@/lib/coachhelm/canary';
+import { coachhelmTeamAllowlist, isCoachHelmCanaryOpen, runWithCoachHelmTeams } from '@/lib/coachhelm/canary';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { resolveEngineOwner } from '@/lib/coachhelm/engine-owner';
 import {
@@ -52,7 +52,6 @@ import {
   roundInsideEngineWindow,
   STALE_REFRESH_CAP,
   STALE_REFRESH_DAYS,
-  STALE_REFRESH_FLAG,
   STALE_REFRESH_OWNER_CHECK_CAP,
   type StaleAnchorRow,
   type StaleRefreshPick,
@@ -174,7 +173,7 @@ async function handleRosterSweep(): Promise<NextResponse> {
   const freshnessCooldown = decisions.filter((d) => d.kind === 'freshness_cooldown').length;
   let freshnessDeferred = plan.deferred.length;
 
-  // Idle-player stale refresh (flag off unless the owner turns it on): from
+  // Idle-player stale refresh: from
   // the analyzed players nothing else will run tonight, up to
   // STALE_REFRESH_CAP whose newest analysis is STALE_REFRESH_DAYS+ old, in
   // tonight's rotation (engine/stale-refresh.ts). Nothing is written to mark
@@ -302,14 +301,14 @@ async function handleRosterSweep(): Promise<NextResponse> {
   });
 }
 
-/** The idle-player stale refresh flag, read in the current canary team scope. */
+/** Whether the idle-player stale refresh runs, read in the current canary team scope (always, with no canary list). */
 function staleRefreshEnabled(): boolean {
-  return isCoachHelmFlagEnabled(STALE_REFRESH_FLAG);
+  return isCoachHelmCanaryOpen();
 }
 
 type RunMode = 'legacy' | 'freshness' | 'stale';
 type FreshnessDecision = { playerId: string; kind: 'freshness' };
-/** `staleEligible`: the stale flag is on for this player and they have a round inside the engine window. */
+/** `staleEligible`: the stale refresh is on for this player and they have a round inside the engine window. */
 type AlreadyAnalyzedDecision = { playerId: string; kind: 'already_analyzed'; staleEligible: boolean };
 type SweepDecision =
   | { playerId: string; kind: 'legacy' }

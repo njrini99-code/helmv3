@@ -782,8 +782,9 @@ describe('CoachHelm loaders', () => {
           };
         },
       };
-      // Beside the count, the rounds still to go before the pattern miner reads (its floor, the coach's 5 here, less the countable 2).
-      expect(await loadPlayerCoachHelm({ playerId: p1 })).toEqual({ off: null, proposals: { list: [], error: false }, insights: { list: [], error: false }, rounds: 2, roundsToGo: 3 });
+      // Beside the count, the rounds still to go before the pattern miner reads (its floor, the coach's 5 here, less the countable 2),
+      // and the player's own course plan offered (chs-21).
+      expect(await loadPlayerCoachHelm({ playerId: p1 })).toEqual({ off: null, proposals: { list: [], error: false }, insights: { list: [], error: false }, rounds: 2, roundsToGo: 3, coursePlan: true });
       tables.current = { ...tables.current, golf_rounds: { data: [] } };
       expect((await loadPlayerCoachHelm({ playerId: p1 })).rounds).toBe(0);
       tables.current = { ...tables.current, golf_rounds: { error: { message: 'boom' } } };

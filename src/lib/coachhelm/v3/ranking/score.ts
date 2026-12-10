@@ -7,11 +7,7 @@
  * - coach_weight is read from golf_coachhelm_coach_weights keyed by
  *   (coach_id, insight_type, intent='general'). Default = 1.0 until
  *   sample_n ≥ MIN_CALIBRATED_SAMPLES so under-calibrated weights don't
- *   skew rank order. Gated behind `coachhelm_learned_personalization`
- *   (default OFF) as of 2026-09-23 — see loadCoachWeightsForPlayer's own
- *   docblock. As of 2026-09-23 this id is exclusive to this v3 read path;
- *   the v2 alert-threshold consumer that used to share it now has its own
- *   `coachhelm_v2_alert_personalization` id (config/feature-flags.yml).
+ *   skew rank order — see loadCoachWeightsForPlayer's own docblock.
  * - goalBoost (Tier-2 audit, 2026-05-27) floats insights touching an
  *   active player goal to the top:
  *     1.0 = no active goal touches this insight's metric/category
@@ -27,7 +23,6 @@ import type { Database } from '@/lib/types/database';
 import type { Goal } from '@/lib/coachhelm/v3/goals/types';
 import type { InsightPriority } from '@/lib/coachhelm/insight-types';
 import { getCounterfactualConfig } from '@/lib/coachhelm/v3/counterfactual/lookup-tables';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { mergeCoachWeights } from '@/lib/coachhelm/v3/corrections/coach-weights';
 import {
   loadCorrectionWeightsForPlayer,
@@ -412,28 +407,14 @@ export function rankInsights<T extends RankableInsight>(
  * MIN_CALIBRATED_SAMPLES. Under-calibrated rows fall back to default
  * 1.0 (encoded by omission from the returned map).
  *
- * Gated behind `coachhelm_learned_personalization` (default OFF): as of
- * 2026-09-23, production's `golf_coachhelm_coach_weights` rows (sample_n up
- * to 36, weights 0.77-1.60) were built entirely from v1's outcome
- * attribution — the pre-N10 formula that algebraically cancelled to
- * post-vs-ambient instead of the observed lift (see
- * src/lib/coachhelm/v3/causality/attribute.ts's file header). Per the
- * 2026-09-12 repair plan §6.7 step 8, learned weights stay neutral (1.0 for
- * every insight) until outcome quality under the corrected v2 attribution
- * justifies applying them again. This does NOT touch the write side: the
- * causality-attribute cron's `updateCoachWeight` keeps computing and
- * persisting weights unconditionally (in shadow), so the data is ready and
- * currently-accumulating for whenever the flag flips on — only this read
- * path is gated. Flag off returns `{}` before querying at all, which is
- * exactly equivalent to every insight_type getting its `?? 1.0` default in
- * scoreInsight.
+ * The causality-attribute cron's `updateCoachWeight` computes and persists
+ * the weights this reads.
  *
  * Corrections (Slice 6a): this is the ONE place the learned coach weight W
  * enters ranking. It adds W from the primary coach's corrections
  * (v3/corrections/coach-weights.ts: -0.1 per "Not this", +0.05 per "Good
  * read", bounds 0.5-1.5) for every insight_type that has no calibrated
- * outcome weight; a calibrated outcome weight (sample_n >= 10, read only when
- * `coachhelm_learned_personalization` is on) still wins, which is the 03 §2.2
+ * outcome weight; a calibrated outcome weight (sample_n >= 10) still wins, which is the 03 §2.2
  * "corrections until >= 10 verdicts per family" hand-off.
  */
 export async function loadCoachWeightsForPlayer(
@@ -453,7 +434,7 @@ export async function loadCoachWeightsForPlayer(
  *
  * Per player, the same merge `loadCoachWeightsForPlayer` makes (W from the
  * primary coach's corrections, a calibrated outcome weight winning for its
- * family when `coachhelm_learned_personalization` is on), from one batched
+ * family), from one batched
  * read per table for the whole set. Players whose weights are all neutral are
  * absent; callers use `map.get(id) ?? {}`. Never throws.
  */
@@ -479,8 +460,7 @@ export async function loadCoachWeightsForPlayers(
 
 /**
  * Calibrated outcome weights for many coaches (batched twin of
- * `loadOutcomeCoachWeights`). Off unless `coachhelm_learned_personalization`
- * is on (empty map). A read error returns null, never a throw; the caller
+ * `loadOutcomeCoachWeights`). A read error returns null, never a throw; the caller
  * then ranks with W alone.
  */
 async function loadOutcomeWeightsForCoaches(
@@ -488,7 +468,7 @@ async function loadOutcomeWeightsForCoaches(
   coachIds: readonly string[],
 ): Promise<Map<string, CoachWeights> | null> {
   const out = new Map<string, CoachWeights>();
-  if (!isFlagEnabled('coachhelm_learned_personalization') || coachIds.length === 0) return out;
+  if (coachIds.length === 0) return out;
   try {
     for (const ids of chunkIds(coachIds)) {
       const { data, error } = await fetchAllRowsResult((from, to) =>
@@ -520,10 +500,6 @@ async function loadOutcomeCoachWeights(
   sb: Sb,
   player_id: string,
 ): Promise<CoachWeights> {
-  if (!isFlagEnabled('coachhelm_learned_personalization')) {
-    return {};
-  }
-
   const { data: membership } = await sb
     .from('golf_team_members')
     .select('team_id')

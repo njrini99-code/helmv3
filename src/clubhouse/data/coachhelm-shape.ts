@@ -221,7 +221,7 @@ export interface ChPlayerHelm {
   missing?: ChBoardMissing;
   /** Reads the recheck found cleared, one line each (04 example 5). Absent when none. */
   cleared?: string[];
-  /** The player may ask for their own course plan (chs-21, `coachhelm_course_plan_v1`, off). Absent: not offered. */
+  /** The player may ask for their own course plan (chs-21). Absent: not offered. */
   coursePlan?: boolean;
 }
 
@@ -318,7 +318,7 @@ export interface ChCoachHelmData {
   missing?: ChBoardMissing;
   /** Team pattern rows (supercharge Slice 7b); absent with nothing to show. */
   teamPatterns?: ChTeamPatterns;
-  /** The coach may ask for a course plan for the chosen player (`coachhelm_course_plan_v1`, off). Absent: not offered. */
+  /** The coach may ask for a course plan for the chosen player. Absent: not offered. */
   coursePlan?: boolean;
   /**
    * Reads the support pass rated Not enough yet, held back from the cards into one collapsed line (`coachhelm-firm.ts`). Absent with

@@ -200,7 +200,7 @@ too, not "off".
 
 ### Course plan (player; draft, no owner board)
 
-- `coachhelm_course_plan_v1`, off in production. One flush section at the
+- On for every player (no flag). One flush section at the
   foot of the player's Board (under the empty state when there are no reads),
   "Course plan" (CH-13916), a one-line note and a small Pick a course button.
 - Pick a course turns into a row of course chips that wraps (name, then the

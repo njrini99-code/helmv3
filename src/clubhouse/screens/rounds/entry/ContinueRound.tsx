@@ -32,7 +32,7 @@ export interface ContinueRoundProps extends ContinueRoundSessionProps {
   roundTypeOptions?: ChRoundTypeOptions;
   /** CoachHelm Slice 8a: the player's open putt-miss asks, read by the route; absent with the flag off (CH-11960). */
   dataGapAsks?: readonly DataGapAsk[];
-  /** CoachHelm Slice 8b (`coachhelm_data_prompts_v2`): the recovery tap and the course nudge (CH-11961, CH-11962). */
+  /** CoachHelm Slice 8b: the recovery tap and the course nudge (CH-11961, CH-11962). */
   dataPromptsV2?: boolean;
 }
 

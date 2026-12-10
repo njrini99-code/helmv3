@@ -54,6 +54,16 @@ function outcomeClient(fromSpy = vi.fn()) {
   return { from: fromSpy } as any;
 }
 
+/** A client for a player with no active team: no coach, so no outcome weights (neutral). */
+function noTeamClient(fromSpy = vi.fn()) {
+  fromSpy.mockImplementation((table: string) => {
+    if (table === 'golf_team_members') return chain({ data: null, error: null });
+    throw new Error(`unexpected table ${table}`);
+  });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return { from: fromSpy } as any;
+}
+
 const insights: RankableInsight[] = [
   { insight_type: 'putt_distance', strokes_impact: 1.0, confidence: 0.8, priority: 'medium' },
   { insight_type: 'approach_miss', strokes_impact: 0.9, confidence: 0.8, priority: 'medium' },
@@ -78,30 +88,23 @@ describe('loadCoachWeightsForPlayer with no corrections', () => {
     h.loadCorrectionWeightsForPlayer.mockResolvedValue({});
   });
 
-  it('outcome flag off: {} with no outcome database read', async () => {
-    const fromSpy = vi.fn();
-    expect(await loadCoachWeightsForPlayer({ from: fromSpy } as never, PLAYER_ID)).toEqual({});
-    expect(fromSpy).not.toHaveBeenCalled();
-    expect(h.loadCorrectionWeightsForPlayer).toHaveBeenCalledWith(expect.anything(), PLAYER_ID);
-  });
-
-  it('outcome flag on: exactly the outcome weights', async () => {
-    h.flagsOn.add('coachhelm_learned_personalization');
+  it('exactly the outcome weights', async () => {
     const weights = await loadCoachWeightsForPlayer(outcomeClient(), PLAYER_ID);
     expect(weights).toEqual({ approach_miss: 1.3 });
   });
 
-  it('ranking is byte-identical to the neutral ranking', async () => {
-    const weights = await loadCoachWeightsForPlayer({ from: vi.fn() } as never, PLAYER_ID);
+  it('with no calibrated outcome weight, ranking is byte-identical to the neutral ranking', async () => {
+    const weights = await loadCoachWeightsForPlayer(noTeamClient(), PLAYER_ID);
+    expect(weights).toEqual({});
+    expect(h.loadCorrectionWeightsForPlayer).not.toHaveBeenCalled();
     expect(insights.map((i) => scoreInsight(i, weights))).toEqual(insights.map((i) => scoreInsight(i, {})));
     expect(rankInsights(insights, weights)).toEqual(rankInsights(insights, {}));
   });
 });
 
 describe('loadCoachWeightsForPlayer with corrections', () => {
-  it('applies W from corrections when the outcome flag is off', async () => {
-    const fromSpy = vi.fn();
-    const weights = await loadCoachWeightsForPlayer({ from: fromSpy } as never, PLAYER_ID);
+  it('applies W from corrections when there is no calibrated outcome weight', async () => {
+    const weights = await loadCoachWeightsForPlayer(noTeamClient(), PLAYER_ID);
     expect(weights).toEqual({ putt_distance: 0.5, tee_strategy: 1.2 });
     expect(h.loadCorrectionWeightsForPlayer).toHaveBeenCalledWith(expect.anything(), PLAYER_ID);
     // W reorders: putt_distance (1.0 x 0.5) drops below the other two.
@@ -113,7 +116,6 @@ describe('loadCoachWeightsForPlayer with corrections', () => {
   });
 
   it('a calibrated outcome weight wins for its family (>= 10 verdicts hand-off)', async () => {
-    h.flagsOn.add('coachhelm_learned_personalization');
     h.loadCorrectionWeightsForPlayer.mockResolvedValue({ approach_miss: 0.6, putt_distance: 0.9 });
     const weights = await loadCoachWeightsForPlayer(outcomeClient(), PLAYER_ID);
     expect(weights).toEqual({ approach_miss: 1.3, putt_distance: 0.9 });
@@ -146,15 +148,14 @@ describe('loadCoachWeightsForPlayers (team feed and roster batch)', () => {
 
   it('W per player from one batched load; neutral players are absent', async () => {
     const fromSpy = vi.fn();
-    const out = await loadCoachWeightsForPlayers({ from: fromSpy } as never, ['player-1', 'player-2']);
+    const out = await loadCoachWeightsForPlayers(batchClient([], fromSpy), ['player-1', 'player-2']);
     expect(Object.fromEntries(out)).toEqual({ 'player-1': { approach_miss: 0.6, putt_distance: 0.5 } });
     expect(h.loadCorrectionWeightsForPlayers).toHaveBeenCalledTimes(1);
-    // Outcome flag off: the outcome table is not read.
-    expect(fromSpy).not.toHaveBeenCalled();
+    // One batched outcome-weight read for the coaches, with no calibrated rows.
+    expect(fromSpy.mock.calls.map((c) => c[0])).toEqual(['golf_coachhelm_coach_weights']);
   });
 
-  it('with the outcome flag: a calibrated outcome weight still wins, per coach', async () => {
-    h.flagsOn.add('coachhelm_learned_personalization');
+  it('a calibrated outcome weight still wins, per coach', async () => {
     const out = await loadCoachWeightsForPlayers(
       batchClient([
         { coach_id: 'coach-1', insight_type: 'approach_miss', weight: 1.3, sample_n: 12 },

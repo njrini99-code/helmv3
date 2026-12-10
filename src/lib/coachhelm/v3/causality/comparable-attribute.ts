@@ -8,10 +8,6 @@
  * `metric-sources.ts` since W22's `ApproachMissGenerator`, permanently
  * skipped by the causality-attribute cron.
  *
- * Gated behind `coachhelm_comparable_opportunity_attribution` (default off
- * everywhere, `config/feature-flags.yml`) — off, `computeComparableAttribution`
- * is never called and these metrics behave exactly as before this slice.
- *
  * NEVER SIMULATES AN EXPOSURE (addendum rule): `computeComparableOpportunities`
  * requires `interventionAt` be "the actual recorded instant the intervention
  * took effect ... never a page view, a cron scan, or any other

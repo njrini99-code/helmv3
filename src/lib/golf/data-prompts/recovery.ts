@@ -1,6 +1,6 @@
 /**
- * CoachHelm supercharge Slice 8b: new data at entry time, behind
- * `coachhelm_data_prompts_v2` (OFF). Pure rules, no React, no Supabase.
+ * CoachHelm supercharge Slice 8b: new data at entry time. Pure rules, no
+ * React, no Supabase.
  *
  * Recovery tap (`01-input-integrity.md` row 7, `03` §3.3): today a tee miss
  * carries its lie (rough, or 'other' for trees, hazard edges and waste) but
@@ -27,8 +27,6 @@
 
 import type { ShotRecord } from '@/lib/types/golf';
 import { normalizeStartHole } from '@/lib/golf/round-session/play-order';
-
-export const DATA_PROMPTS_FLAG = 'coachhelm_data_prompts_v2';
 
 /**
  * The tap's two answers, the same in Clubhouse and Fairway: `false` a clear

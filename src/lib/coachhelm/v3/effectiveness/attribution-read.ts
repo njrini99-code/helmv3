@@ -8,11 +8,9 @@
  * completely different, human-self-report column, `golf_coach_insights.
  * outcome_status`).
  *
- * Gated behind `coachhelm_comparable_opportunity_attribution` (default off
- * everywhere) at the SERVER-ACTION layer
+ * Auth lives at the SERVER-ACTION layer
  * (`src/app/golf/actions/insight-attribution.ts`), not here — this module
- * is a pure DB-facing loader with no flag awareness, same separation
- * `comparable-attribute.ts` (compute) keeps from its own cron wiring.
+ * is a pure DB-facing loader.
  *
  * PLAYER-SCOPED, ERRORS BOUND: `readAttributionForPlayer` first resolves the
  * player's own insight ids (RLS-scoped to the caller's coach via the

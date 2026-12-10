@@ -360,14 +360,12 @@ closes that gap for a `compose()` caller that opts in.
   `stats.rounds_played`) are `kind: 'aggregate'` and are withheld
   entirely for a non-18-hole round, mirroring the prompt's own
   18-hole-only gating for those same figures.
-  Gated behind `coachhelm_recap_claim_packet` (`config/feature-flags.yml`,
-  type `experiment`, default off everywhere) — off, `generateLLMRecap`
-  passes no `evidence_packet` and behavior is byte-for-byte what it was
-  before this flag existed; the existing flat numeric scan
-  (`buildRecapEvidence`/`citations.ts`) runs either way, unaffected by
-  this flag. `round-recap-claim-gate.test.ts` exercises the REAL
-  `compose()` → `claim-validator.ts` pipeline (not a mocked `compose()`)
-  with the flag forced on, proving a rejected typed claim and a
+  Runs on every recap (its flag, `coachhelm_recap_claim_packet`, was
+  removed 2026-12-10 with this behaviour kept); the existing flat numeric
+  scan (`buildRecapEvidence`/`citations.ts`) runs alongside it.
+  `round-recap-claim-gate.test.ts` exercises the REAL
+  `compose()` → `claim-validator.ts` pipeline (not a mocked `compose()`),
+  proving a rejected typed claim and a
   malformed claims block each fall back to the deterministic recap and
   that only the deterministic text — never the discarded prose — reaches
   the `save_round_ai_recap` RPC.
@@ -1501,7 +1499,8 @@ product/owner decisions or a migration this slice does not make:
 Two related decisions were escalated to the owner rather than resolved in PR #2034
 (see that PR's description) — both are now RESOLVED (2026-09-23):
 
-- The `coachhelm_trust_status_exclude_unmeasured_outcomes` flag (the
+- The `coachhelm_trust_status_exclude_unmeasured_outcomes` flag (removed
+  2026-12-10, behaviour kept; the
   missingness fix — a null-`improvement` `golf_insight_outcome` row from a
   thin-sample attribution no longer counts as `measured`) ships **enabled**
   by default in every environment. The owner reviewed the prod trust-tier
@@ -1793,6 +1792,10 @@ flags are on `main` yet.
 
 Each entry: flag id, default, gated surface, gating PR, flag-off test,
 prerequisite migration.
+
+2026-12-10: every flag named in this section was on in production and has
+been removed with its on behaviour kept (no flag decides these surfaces or
+reads now). The entries below are the record of how each was gated.
 
 - **Distance (A2)** — `coachhelm_a7_distance_profile_surface`, default
   off (all envs). Gates the Game Fingerprint page's Approach section
@@ -2162,9 +2165,9 @@ tell a likely cause from a not-traced one.
 
 ## The one-tap data-gap prompt (supercharge Slice 8a, 2026-10-20)
 
-Behind `coachhelm_data_gap_prompt_v1` (OFF). It reads `evidence.data_gap`;
-it writes nothing new to a read. With the flag off the round entry pages
-read nothing extra and shot entry is unchanged.
+On wherever CoachHelm is (its flag, `coachhelm_data_gap_prompt_v1`, was
+removed 2026-12-10; the HELM_COACHHELM_TEAMS canary still narrows it when
+set). It reads `evidence.data_gap`; it writes nothing new to a read.
 
 - **What is asked.** Only `field: 'miss_direction'` with the putt filter
   Slice 2 writes, `{ shot_type: 'putting', first_putt: true, distance_feet:
