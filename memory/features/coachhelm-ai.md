@@ -355,7 +355,7 @@ entries are history. The tool list and the prompt are described where the tools 
 - One-team canary (`src/lib/coachhelm/canary.ts`, env `HELM_COACHHELM_TEAMS`,
   2026-10-21): the v3 flags `coachhelm_reads_v1_copy`,
   `coachhelm_data_gap_prompt_v1`, `coachhelm_data_prompts_v2` (the Slice 8b
-  shot-entry prompts, `src/lib/golf/data-prompts/flag.ts`),
+  shot-entry prompts, `src/lib/golf/data-prompts/canary.ts`),
   `coachhelm_corrections_v1`,
   `coachhelm_recheck_v1`, `coachhelm_stale_refresh_v1`, `coachhelm_support_v1`, `coachhelm_team_pool_v1`,
   `coachhelm_verdicts_v1`, `coachhelm_root_cause_diagnosis` and

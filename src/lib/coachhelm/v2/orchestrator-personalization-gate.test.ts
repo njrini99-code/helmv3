@@ -1,17 +1,14 @@
 /**
- * Flag-split safety net (2026-09-23): `coachhelm_learned_personalization`
- * used to gate two independent consumers — this v2 alert-threshold
- * personalization (orchestrator.ts's `generateAlerts`) and the unrelated
- * v3 coach-weight read (`score.ts`'s `loadCoachWeightsForPlayer`, see
- * `./ranking/coach-weights-gate.test.ts` for its half of this pair).
- * Flipping the shared id for one silently turned on the other. Each now
- * reads its own id; this file proves `generateAlerts` reads
- * `coachhelm_v2_alert_personalization` specifically, never the id
- * `score.ts` uses.
+ * `generateAlerts` personalizes its decline and pressure-gap thresholds on
+ * every run: it asks the coach's BehaviorLearner for each one (bounded to
+ * +/-25% inside `getPersonalizedThreshold`), and no flag decides that.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { isFlagEnabled } = vi.hoisted(() => ({ isFlagEnabled: vi.fn() }));
+const { isFlagEnabled, getPersonalizedThresholdMock } = vi.hoisted(() => ({
+  isFlagEnabled: vi.fn(),
+  getPersonalizedThresholdMock: vi.fn(),
+}));
 vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled }));
 
 const { getLearnedPreferencesMock, buildGlobalPatternLibraryMock } = vi.hoisted(() => ({
@@ -22,7 +19,7 @@ vi.mock('./learning', () => ({
   BehaviorLearner: vi.fn().mockImplementation(function BehaviorLearner() {
     return {
       getLearnedPreferences: getLearnedPreferencesMock,
-      getPersonalizedThreshold: vi.fn(async (_metric: string, defaultThreshold: number) => defaultThreshold),
+      getPersonalizedThreshold: getPersonalizedThresholdMock,
     };
   }),
   CrossLearner: vi.fn().mockImplementation(function CrossLearner() {
@@ -60,10 +57,11 @@ vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn(() => makeAdmi
 
 import { coachHelmIntelligence } from './orchestrator';
 
-describe('generateAlerts reads its own flag id (coachhelm_v2_alert_personalization)', () => {
+describe('generateAlerts personalizes its thresholds', () => {
   beforeEach(() => {
     isFlagEnabled.mockReset();
     isFlagEnabled.mockReturnValue(false);
+    getPersonalizedThresholdMock.mockReset().mockImplementation(async (_metric: string, defaultThreshold: number) => defaultThreshold);
     getLearnedPreferencesMock.mockReset().mockResolvedValue({
       alertFrequency: 'normal',
       preferredContentTypes: [],
@@ -72,10 +70,11 @@ describe('generateAlerts reads its own flag id (coachhelm_v2_alert_personalizati
     buildGlobalPatternLibraryMock.mockReset().mockResolvedValue([]);
   });
 
-  it('checks coachhelm_v2_alert_personalization, not the v3 coach-weight id', async () => {
+  it('asks the learner for both thresholds from the defaults, with no flag read', async () => {
     await coachHelmIntelligence.generateAlerts('coach-1', 'team-1');
 
-    expect(isFlagEnabled).toHaveBeenCalledWith('coachhelm_v2_alert_personalization');
-    expect(isFlagEnabled).not.toHaveBeenCalledWith('coachhelm_learned_personalization');
+    expect(getPersonalizedThresholdMock).toHaveBeenCalledWith('scoring_decline', expect.any(Number));
+    expect(getPersonalizedThresholdMock).toHaveBeenCalledWith('pressure_gap', expect.any(Number));
+    expect(isFlagEnabled).not.toHaveBeenCalledWith('coachhelm_v2_alert_personalization');
   });
 });
