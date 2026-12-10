@@ -63,6 +63,8 @@ env:
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local-presentation-fixture-only
   NEXT_PUBLIC_SUPABASE_ANON_KEY: local-presentation-fixture-only
   NEXT_TELEMETRY_DISABLED: '1'
+  # React Grab is a dev-only overlay: keep it out of every page this workflow scans or photographs.
+  HELM_REACT_GRAB: '0'
   CH_QUALITY: '1'
   CH_FULL: ${{ github.event_name == 'workflow_dispatch' && inputs.full && '1' || '0' }}
   CH_VISUAL: ${{ github.event_name == 'workflow_dispatch' && inputs.visual && '1' || '0' }}

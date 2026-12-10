@@ -50,6 +50,6 @@ export default defineConfig({
         url: `${baseURL}/golf/login`,
         reuseExistingServer: false,
         timeout: 240_000,
-        env: { NEXT_TELEMETRY_DISABLED: '1', HELM_DEV_KEEP_ROUTES: '1' },
+        env: { NEXT_TELEMETRY_DISABLED: '1', HELM_DEV_KEEP_ROUTES: '1', HELM_REACT_GRAB: '0' }, // the dev overlay is not Clubhouse
       },
 });
