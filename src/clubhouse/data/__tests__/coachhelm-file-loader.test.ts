@@ -51,8 +51,6 @@ vi.mock('@/lib/supabase/admin', () => ({
   },
 }));
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn() }));
-const flags = vi.hoisted(() => ({ on: new Set<string>() }));
-vi.mock('@/lib/flags', () => ({ isFlagEnabled: (name: string) => flags.on.has(name) }));
 vi.mock('@/lib/coachhelm/v3/read/flag', () => ({ isReadEnabled: () => true }));
 const field = vi.hoisted(() => ({ rounds: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/field-day/loader', () => ({ loadTeamFieldRounds: field.rounds }));
@@ -95,7 +93,6 @@ const FIELD_OF_FIVE = [round('p1', 2), round('mate-1', TEAMMATE_SCORE), round('m
 beforeEach(() => {
   db.tables = {};
   db.calls = [];
-  flags.on = new Set(['coachhelm_team_pattern_v1']);
   field.rounds.mockReset();
   goals.active.mockReset().mockResolvedValue([]);
   goals.done.mockReset().mockResolvedValue([]);
@@ -178,9 +175,8 @@ describe('loadFilePlan (W-LNS-1, W-LNS-5)', () => {
 describe('loadFileField (W-LNS-10)', () => {
   const at = { teamId: 'team-1', playerId: 'p1', lastRound: '2026-10-05' };
 
-  it('the team-pattern flag off never calls the loader', async () => {
-    flags.on = new Set();
-    await expect(loadFileField(at, { role: 'coach', first: 'Eli' }, 'UTC')).resolves.toBeNull();
+  it('no last round never calls the loader', async () => {
+    await expect(loadFileField({ ...at, lastRound: null }, { role: 'coach', first: 'Eli' }, 'UTC')).resolves.toBeNull();
     expect(field.rounds).not.toHaveBeenCalled();
   });
 

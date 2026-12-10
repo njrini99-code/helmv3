@@ -328,7 +328,7 @@ export const METRIC_SOURCE_ALIASES: Record<string, MetricSourceDef> = {
   // so its evidence.metric stopped claiming it. Same source gap as above.
   recovery_proximity_rough_sand: { kind: 'intentional-null', reason: 'needs-shot-level-join' },
 
-  // CoachHelm v3 insight angles (Slice 5a, flag coachhelm_insight_angles_v1,
+  // CoachHelm v3 insight angles (Slice 5a,
   // `v3/generators/insight-angles/`). `three_putt_chain` above stays the
   // composite C6 percent metric (`composite/rules/lag-distance-3putt.ts`);
   // the angle writes its own id, `three_putts_per_18`.

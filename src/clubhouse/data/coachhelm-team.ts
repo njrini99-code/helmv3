@@ -3,7 +3,6 @@ import type { ChStoryRound } from './coachhelm-team-shape';
 import { createClient } from '@/lib/supabase/server';
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
 import { isMondayBriefEnabled } from '@/lib/coachhelm/v3/monday-brief/flag';
-import { teamPatternEnabled } from '@/lib/coachhelm/v3/team-pattern/flag';
 import { isTrackRecordEnabled } from '@/lib/coachhelm/v3/track-record/flag';
 import { toCourseHistory } from '@/lib/coachhelm/v3/team-board/course-shape';
 import { loadPlayersStandingMap } from '@/lib/coachhelm/v3/standing/loader';
@@ -16,7 +15,7 @@ import { readThemes } from './coachhelm-dive';
 import { themesByCategory } from './coachhelm-dive-shape';
 import { seasonSgByCategory } from './season-figures-shape';
 import { readCorrections } from './coachhelm-corrections';
-import { readEngineFlags, readFocusVerdicts } from './coachhelm-engine';
+import { readFocusVerdicts } from './coachhelm-engine';
 import { isNotEnoughYet, notEnoughOf, notEnoughRead, splitFirm, type ChNotEnoughPlayer } from './coachhelm-firm';
 import { toChInsight } from './coachhelm-map';
 import {
@@ -101,8 +100,7 @@ async function ready<T>(what: string, load: Promise<{ status: string; data?: T }
 
 /**
  * The team board's one load (CT0). Read only. One `getTopInsightsForPlayers` call with `limit: 4`; only the reads the board draws count as shown,
- * through `drawnLater`. Follows `loadCoachCoachHelm` step by step, with `flag off` paths untouched there. Parts behind their own flags are absent,
- * not empty, when off.
+ * through `drawnLater`. Follows `loadCoachCoachHelm` step by step. Parts behind their own flags are absent, not empty, when off.
  */
 export async function loadCoachTeamBoard(input: { coachId: string; teamId: string; now?: Date }): Promise<ChTeamBoardData> {
   const supabase = await createClient();
@@ -190,15 +188,14 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
     return { ...none, team: await teamNamed, roster: { count: roster.length, error: false }, players: { list: [], error: true }, pulse };
   }
 
-  const flags = readEngineFlags();
   const rowsByPlayer = new Map<string, EvidenceInsight[]>();
   for (const r of visible.rows) rowsByPlayer.set(r.player_id, [...(rowsByPlayer.get(r.player_id) ?? []), r]);
   const heldBack: ChNotEnoughPlayer[] = [];
   const firmByPlayer = new Map<string, EvidenceInsight[]>();
   for (const p of roster) {
     const list = heads.get(p.id) ?? [];
-    const split = splitFirm<EvidenceInsight>(list[0], flags.support ? (rowsByPlayer.get(p.id) ?? []) : [], flags.support);
-    firmByPlayer.set(p.id, flags.support ? list.filter((r) => !isNotEnoughYet(r.evidence)) : list);
+    const split = splitFirm<EvidenceInsight>(list[0], rowsByPlayer.get(p.id) ?? []);
+    firmByPlayer.set(p.id, list.filter((r) => !isNotEnoughYet(r.evidence)));
     if (split.held.length > 0) {
       const coach = { role: 'coach', first: p.name === NO_NAME ? NO_NAME : firstName(p.name) } as const;
       heldBack.push({ id: p.id, name: p.name, card: !!split.head, reads: split.held.map((r) => notEnoughRead(r, coach)) });
@@ -220,10 +217,10 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
     teamPatternsOf(supabase, input.teamId, roster, openRows, () => {
       patternsFailed = true;
     }),
-    readFocusVerdicts(supabase, readIds, flags.verdicts, () => {
+    readFocusVerdicts(supabase, readIds, () => {
       readFailed.verdicts = true;
     }),
-    readCorrections(supabase, { role: 'coach', teamIds: [input.teamId], reads: allReads.map((i) => ({ id: i.id, playerId: i.player_id })), onFail: () => { readFailed.corrections = true; } }),
+    readCorrections(supabase, { role: 'coach', reads: allReads.map((i) => ({ id: i.id, playerId: i.player_id })), onFail: () => { readFailed.corrections = true; } }),
     roundsRead,
     sgSourceRead,
     zoneRead,
@@ -247,7 +244,7 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
     const coach = { role: 'coach', first } as const;
     const newestRound = newest.days.get(p.id) ?? null;
     const own = firmByPlayer.get(p.id) ?? [];
-    const shaped = flags.recheck ? shapeReadsLifecycle([...own, ...(rowsByPlayer.get(p.id) ?? []).filter((r) => !own.some((o) => o.id === r.id))], true, coach, iso) : null;
+    const shaped = shapeReadsLifecycle([...own, ...(rowsByPlayer.get(p.id) ?? []).filter((r) => !own.some((o) => o.id === r.id))], coach, iso);
     const cards = own.map((ins) =>
       toChInsight(ins, {
         drillText: drills.texts.get(ins.id) ?? null,
@@ -256,7 +253,7 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
         tour,
         newestRound,
         viewer: p.name === NO_NAME ? undefined : coach,
-        engine: { flags, lifecycle: shaped?.byId.get(ins.id) ?? null, focus: focus.get(ins.id) ?? null, now: iso, viewer: coach, corrections: corrections?.get(ins.id) ?? null },
+        engine: { lifecycle: shaped.byId.get(ins.id) ?? null, focus: focus.get(ins.id) ?? null, now: iso, viewer: coach, corrections: corrections?.get(ins.id) ?? null },
       }),
     );
     const split = partitionInsights(cards);
@@ -358,7 +355,7 @@ export async function loadCoachTeamBoard(input: { coachId: string; teamId: strin
     teamTotal: { strokes: seasonRounds.error ? null : teamSg.total, rounds: countable.length, seasonRounds: seasonCountable.length, sgMix: sgMixFor(teamSg.ready) },
     course: { history, reads: courseReads(list), against },
     patterns,
-    patternsStatus: !teamPatternEnabled() ? 'off' : patternsFailed ? 'failed' : 'ok',
+    patternsStatus: patternsFailed ? 'failed' : 'ok',
     notEnough: notEnoughOf(heldBack),
     ...(missing ? { missing } : {}),
     pulse,

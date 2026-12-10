@@ -310,13 +310,12 @@ describe('par-3 tee shots as their own family', () => {
   });
 });
 
-describe('approach-miss bands leave out par-3 tee shots only with the angles flag on', () => {
+describe('approach-miss bands leave out par-3 tee shots', () => {
   const shot = (lie: string): ApproachShot =>
     ({ round_id: 'r', hole_number: 1, shot_number: 1, distance_to_hole_before: 150, distance_to_hole_after: 20, distance_unit_after: 'feet', distance_unit_before: 'yards', lie_before: lie, lie_after: 'green', result: 'green', is_penalty: false, miss_direction: null, par: 3 }) as ApproachShot;
-  it('off: unchanged; on: tee rows dropped', () => {
+  it('tee rows dropped', () => {
     const shots = [shot('tee'), shot('fairway'), shot('rough')];
-    expect(bandApproachShots(shots, false)).toHaveLength(3);
-    expect(bandApproachShots(shots, true).map((s) => s.lie_before)).toEqual(['fairway', 'rough']);
+    expect(bandApproachShots(shots).map((s) => s.lie_before)).toEqual(['fairway', 'rough']);
   });
 });
 

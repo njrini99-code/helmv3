@@ -230,8 +230,8 @@ describe('delivery', () => {
     await getInsightsForPlayer('p1', { limit: 20 }, makeClient(ROWS));
     const rows = lastExposure();
     expect(rows.map((r) => r.insight_id)).toEqual(kept);
-    // `rank_factors` is Slice 1's (flag coachhelm_support_v1, off here):
-    // delivery never writes it.
+    // `rank_factors` is Slice 1's: written only for a row the support pass
+    // stamped with a ladder, and these rows carry none.
     expect(rows.every((r) => typeof r.rank_score === 'number' && !('rank_factors' in r))).toBe(true);
   });
 

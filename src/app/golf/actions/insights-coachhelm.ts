@@ -605,8 +605,7 @@ async function triggerPlayerInsightsAfterRoundImpl(
             // making it re-resolve player → coach on its own.
             patternLookbackDays: philosophy.patternLookbackDays,
             minRoundsForSignal: philosophy.minRoundsForSignal,
-            // Slice 1 run log label (flag coachhelm_support_v1); unset when the
-            // caller named none.
+            // Slice 1 run log label; unset when the caller named none.
             ...(triggerOptions?.runTrigger ? { runTrigger: triggerOptions.runTrigger } : {}),
           });
     } catch (analysisError) {

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * CoachHelm chs-11 on Stats › Development: each focus area with a prescription draws its target, its progress and its verdict on
- * itself, on the desktop track and on the phone line alike; without a loop (`coachhelm_verdicts_v1` off) the area is as before.
+ * itself, on the desktop track and on the phone line alike; without a loop (no prescription) the area is as before.
  */
 
 vi.mock('../../../lib/haptics', () => ({ haptic: vi.fn() }));
@@ -55,7 +55,7 @@ describe('CoachHelm verdict loop on the focus areas (chs-11)', () => {
     expect(loopOf('5–10 ft putts')?.[1]).toMatch(/^Verdict: WorkedWorked\. 31 of 42 \(74%\), up from 58%\./);
   });
 
-  it('without loops (the flag off) every focus area is drawn as before', () => {
+  it('without loops (no prescription) every focus area is drawn as before', () => {
     show(PREVIEW_PLAYER);
     expect(document.querySelector('.ch-dv-loop')).toBeNull();
     const list = screen.getByRole('list', { name: 'Focus areas' });

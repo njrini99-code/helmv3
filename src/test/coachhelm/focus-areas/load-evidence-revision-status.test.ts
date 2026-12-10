@@ -1,7 +1,7 @@
 /**
  * A8 slice 3 fail-open fix: `computeEvidenceRevisionStatuses` must return
  * `null` when the live-insight read fails, distinct from `{}` ("asked,
- * nothing to compare" — flag off, or no candidate focus areas). Collapsing
+ * nothing to compare" — no candidate focus areas). Collapsing
  * both into `{}` made a failed read indistinguishable from "nothing
  * changed" and silently hid the evidence-changed warning — this is the
  * regression fail-open-audit.mjs caught (48 empty-collection-on-error
@@ -13,10 +13,6 @@ vi.mock('@/lib/server-error-logger', () => ({
   logServerError: vi.fn().mockResolvedValue(undefined),
 }));
 
-const isFlagEnabledMock = vi.fn();
-vi.mock('@/lib/flags', () => ({
-  isFlagEnabled: (...args: unknown[]) => isFlagEnabledMock(...args),
-}));
 
 // Deterministic stand-in for the real hash: 'live-<id>' unless overridden.
 const computeInsightEvidenceRevisionMock = vi.fn((row: { id: string }) => `live-${row.id}`);
@@ -44,23 +40,10 @@ function makeClient(rowsByInChunk: (ids: string[]) => { data: unknown; error: un
 }
 
 beforeEach(() => {
-  isFlagEnabledMock.mockReset().mockReturnValue(true);
   computeInsightEvidenceRevisionMock.mockClear();
 });
 
 describe('computeEvidenceRevisionStatuses', () => {
-  it('returns {} (not null) when the flag is off, without reading anything', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-    const { client, inCalls } = makeClient(() => ({ data: [], error: null }));
-
-    const result = await computeEvidenceRevisionStatuses(client as never, [
-      { id: 'fa-1', from_insight_id: 'ins-1', evidence_revision: 'rev-1' },
-    ]);
-
-    expect(result).toEqual({});
-    expect(inCalls).toEqual([]);
-  });
-
   it('returns {} (not null) when there are no candidate focus areas', async () => {
     const { client, inCalls } = makeClient(() => ({ data: [], error: null }));
 

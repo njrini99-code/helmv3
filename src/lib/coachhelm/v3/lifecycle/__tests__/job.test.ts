@@ -1,12 +1,10 @@
 /**
- * The nightly lifecycle step against a fake database boundary: the flag-off
- * and table-missing paths make no writes, and one full player run writes the
+ * The nightly lifecycle step against a fake database boundary: the
+ * table-missing path makes no writes, and one full player run writes the
  * recheck onto the read and moves the checkpoint counter. Synthetic data.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-const flag = { on: false };
-vi.mock('../flag', () => ({ isRecheckEnabled: () => flag.on, RECHECK_FLAG: 'coachhelm_recheck_v1' }));
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn(), logServerEvent: vi.fn() }));
 
 import { runCheckpointLifecycle } from '../job';
@@ -119,35 +117,21 @@ const liveRead = {
 };
 
 describe('runCheckpointLifecycle', () => {
-  beforeEach(() => {
-    flag.on = false;
-  });
-
-  it('flag off: no query at all', async () => {
-    const { client, calls } = fakeClient({});
-    const res = await runCheckpointLifecycle(client as never, { now: NOW });
-    expect(res).toMatchObject({ enabled: false, available: false, players: 0 });
-    expect(calls).toHaveLength(0);
-  });
-
-  it('flag on, table not applied (PGRST205): not available, nothing else read or written', async () => {
-    flag.on = true;
+  it('table not applied (PGRST205): not available, nothing else read or written', async () => {
     const { client, calls } = fakeClient({
       golf_coachhelm_player_state: { error: { code: 'PGRST205', message: 'missing' } },
     });
     const res = await runCheckpointLifecycle(client as never, { now: NOW });
-    expect(res).toMatchObject({ enabled: true, available: false });
+    expect(res).toMatchObject({ available: false });
     expect(calls.map((c) => c.table)).toEqual(['golf_coachhelm_player_state']);
   });
 
-  it('flag on, another error on the probe throws (the cron logs it)', async () => {
-    flag.on = true;
+  it('another error on the probe throws (the cron logs it)', async () => {
     const { client } = fakeClient({ golf_coachhelm_player_state: { error: { code: '57014', message: 'timeout' } } });
     await expect(runCheckpointLifecycle(client as never, { now: NOW })).rejects.toThrow('timeout');
   });
 
   it('a player checkpoint rechecks the read, writes evidence.recheck with CAS, and moves the counter', async () => {
-    flag.on = true;
     const { client, calls } = fakeClient({
       golf_coachhelm_player_state: [
         {
@@ -167,7 +151,7 @@ describe('runCheckpointLifecycle', () => {
       golf_holes: [],
     });
     const res = await runCheckpointLifecycle(client as never, { now: NOW });
-    expect(res).toMatchObject({ enabled: true, available: true, players: 1, corrections_available: false, failed: 0, patches: 1 });
+    expect(res).toMatchObject({ available: true, players: 1, corrections_available: false, failed: 0, patches: 1 });
     expect(res.checkpoints.player).toBe(1);
     expect(res.totals).toMatchObject({ rechecked: 1, cleared: 1 });
 
@@ -190,7 +174,6 @@ describe('runCheckpointLifecycle', () => {
   });
 
   it('a patch that lost its compare-and-set leaves the checkpoint open: the counter does not move (audit sweep 2026-12-02)', async () => {
-    flag.on = true;
     cas.lost = true;
     try {
       const { client, calls } = fakeClient({

@@ -1,6 +1,5 @@
 /**
- * The identity of one engine run for the support pass (Slice 1, flag
- * `coachhelm_support_v1`).
+ * The identity of one engine run for the support pass (Slice 1).
  *
  * Benjamini-Hochberg is computed over "every candidate this run tested", so
  * the pass needs exactly the insight ids this run's generators and composite

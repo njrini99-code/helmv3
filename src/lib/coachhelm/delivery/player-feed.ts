@@ -75,7 +75,7 @@ export function applyPlayerFeedbackOverlay(
  * player to 3 open reads + 1 strength (`insight-delivery-reads.ts`;
  * `includeMore` keeps the rest). The reads a live focus area came from are
  * loaded for these players, so the fold never hides one. (`rank_factors` on
- * exposure rows belongs to Slice 1, flag `coachhelm_support_v1`.)
+ * exposure rows belongs to Slice 1, the support pass.)
  */
 export async function readsDeliveryPlan(
   supabase: SupabaseClient,

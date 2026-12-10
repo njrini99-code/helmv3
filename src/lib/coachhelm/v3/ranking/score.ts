@@ -28,7 +28,6 @@ import type { Goal } from '@/lib/coachhelm/v3/goals/types';
 import type { InsightPriority } from '@/lib/coachhelm/insight-types';
 import { getCounterfactualConfig } from '@/lib/coachhelm/v3/counterfactual/lookup-tables';
 import { isFlagEnabled } from '@/lib/flags/is-enabled';
-import { isCorrectionsEnabled } from '@/lib/coachhelm/v3/corrections/flag';
 import { mergeCoachWeights } from '@/lib/coachhelm/v3/corrections/coach-weights';
 import {
   loadCorrectionWeightsForPlayer,
@@ -429,10 +428,8 @@ export function rankInsights<T extends RankableInsight>(
  * exactly equivalent to every insight_type getting its `?? 1.0` default in
  * scoreInsight.
  *
- * Corrections (Slice 6a, `coachhelm_corrections_v1`, default OFF): this is
- * the ONE place the learned coach weight W enters ranking. Flag off returns
- * the outcome weights exactly as before (no extra read, byte-identical
- * ranks). Flag on adds W from the primary coach's corrections
+ * Corrections (Slice 6a): this is the ONE place the learned coach weight W
+ * enters ranking. It adds W from the primary coach's corrections
  * (v3/corrections/coach-weights.ts: -0.1 per "Not this", +0.05 per "Good
  * read", bounds 0.5-1.5) for every insight_type that has no calibrated
  * outcome weight; a calibrated outcome weight (sample_n >= 10, read only when
@@ -444,7 +441,6 @@ export async function loadCoachWeightsForPlayer(
   player_id: string,
 ): Promise<CoachWeights> {
   const outcomeWeights = await loadOutcomeCoachWeights(sb, player_id);
-  if (!isCorrectionsEnabled()) return outcomeWeights;
   const correctionWeights = await loadCorrectionWeightsForPlayer(sb, player_id);
   return mergeCoachWeights(correctionWeights, outcomeWeights);
 }
@@ -455,9 +451,7 @@ export async function loadCoachWeightsForPlayer(
  * (`getTopInsightsForPlayers`). Those paths ranked with neutral weights `{}`
  * before Slice 6a.
  *
- * Flag `coachhelm_corrections_v1` off: an empty map with no read, so those
- * callers keep ranking every player with `{}` (byte-identical). Flag on: per
- * player, the same merge `loadCoachWeightsForPlayer` makes (W from the
+ * Per player, the same merge `loadCoachWeightsForPlayer` makes (W from the
  * primary coach's corrections, a calibrated outcome weight winning for its
  * family when `coachhelm_learned_personalization` is on), from one batched
  * read per table for the whole set. Players whose weights are all neutral are
@@ -468,7 +462,6 @@ export async function loadCoachWeightsForPlayers(
   playerIds: readonly string[],
 ): Promise<Map<string, CoachWeights>> {
   const out = new Map<string, CoachWeights>();
-  if (!isCorrectionsEnabled()) return out;
   const corrections = await loadCorrectionWeightsForPlayers(sb, playerIds);
   if (corrections.size === 0) return out;
   const outcomeByCoach = await loadOutcomeWeightsForCoaches(

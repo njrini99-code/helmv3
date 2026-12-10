@@ -1,14 +1,11 @@
 /**
  * CoachHelm Slice 3: a read the nightly lifecycle step retired as Cleared or
- * Contradicted is not resurrected by a generator re-emit while
- * `coachhelm_recheck_v1` is on. With the flag off, and for every other
+ * Contradicted is not resurrected by a generator re-emit. For every other
  * archive (age rules, scope sweeps, Out of date), resurrection is unchanged.
  * Harness shape from `src/test/coachhelm/v2/insights/upsert-resurrection.test.ts`.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-const flag = { on: false };
-vi.mock('@/lib/coachhelm/v3/lifecycle/flag', () => ({ isRecheckEnabled: () => flag.on }));
 vi.mock('@/lib/notifications/insight-notifier', () => ({ notifyInsightLanded: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@/lib/server-error-logger', () => ({
   logServerError: vi.fn().mockResolvedValue(undefined),
@@ -79,13 +76,8 @@ function archived(metadata: Record<string, unknown>) {
 }
 
 describe('upsertInsight and lifecycle-retired reads', () => {
-  beforeEach(() => {
-    flag.on = false;
-  });
-
   for (const resolvedBy of ['engine-recheck', 'engine-contradiction']) {
-    it(`flag on: a row retired by ${resolvedBy} stays archived; the evidence still refreshes`, async () => {
-      flag.on = true;
+    it(`a row retired by ${resolvedBy} stays archived; the evidence still refreshes`, async () => {
       const { client, updates } = fake(archived({ resolved_by: resolvedBy, archived_by: 'coachhelm-lifecycle' }));
       await upsertInsight(client, input);
       const payload = updates.at(-1)!;
@@ -96,14 +88,7 @@ describe('upsertInsight and lifecycle-retired reads', () => {
     });
   }
 
-  it('flag off: the same row resurrects exactly as before', async () => {
-    const { client, updates } = fake(archived({ resolved_by: 'engine-recheck', archived_by: 'coachhelm-lifecycle' }));
-    await upsertInsight(client, input);
-    expect(updates.at(-1)!.lifecycle_state).toBe('detected');
-  });
-
-  it('flag on: an Out-of-date or age-rule archive still resurrects on a re-emit', async () => {
-    flag.on = true;
+  it('an Out-of-date or age-rule archive still resurrects on a re-emit', async () => {
     for (const metadata of [
       { archived_by: 'coachhelm-lifecycle', retired_reason: 'out_of_date_3_checkpoints' },
       { archived_by: 'insight-lifecycle-cron', archive_reason: 'rule3:hard-stale>90d' },

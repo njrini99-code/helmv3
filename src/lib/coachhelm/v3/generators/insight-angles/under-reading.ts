@@ -1,6 +1,6 @@
 /**
  * Slice 5b insight angle — breaking-putt misses on the low side (`02` §10.6,
- * `03` §8 item 5). Flag `coachhelm_insight_angles_v1`.
+ * `03` §8 item 5).
  *
  * Population: missed putts on breaking putts (`putt_break` left_to_right or
  * right_to_left) in the newest 40 countable rounds. A miss's side comes from

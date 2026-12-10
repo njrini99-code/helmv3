@@ -1,6 +1,5 @@
 /**
- * Insight angle 5 — approach-miss compass (2026-09-25, flag
- * `coachhelm_insight_angles_v1`).
+ * Insight angle 5 — approach-miss compass (2026-09-25).
  *
  * Question: when this player misses a green, does one side of the green cost
  * clearly more to finish from than the opposite side?

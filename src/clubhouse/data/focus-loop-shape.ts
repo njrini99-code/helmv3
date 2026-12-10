@@ -9,8 +9,7 @@ import type { ChViewer } from './coachhelm-voice';
  * word with both numbers and the regression line, in the viewer's voice. Pure: the stored prescription columns and the post counts
  * go in, words come out; every number is one the verdict step stored or a count of what was recorded since the start.
  *
- * Drawn only with `coachhelm_verdicts_v1` on (the loader sets `loop`); off, the focus area is drawn exactly as before. A focus area
- * with no criterion (every row written before the prescription stamp, or a metric with no verdict) has no loop.
+ * Drawn only when the loader sets `loop`. A focus area with no criterion (every row written before the prescription stamp, or a metric with no verdict) has no loop.
  */
 
 /** The prescription columns of one `golf_player_focus_areas` row (04 §1.3; migration 20261020120000, applied 2026-10-21). */

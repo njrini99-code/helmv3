@@ -1850,23 +1850,13 @@ prerequisite migration.
   production until it is, since the write path's `method_version:
   'comparable_opportunities_v1'` rows depend on that column existing.
 
-- **Practice log (A8)** — `coachhelm_focus_area_practice_log`, default
-  off (all envs). One flag gates both the write and read surfaces
-  below; correct, because they're one feature (write and read of the
-  same new column/table pair added by one migration), not two unrelated
-  behaviors sharing a switch. Write: `createFocusArea*`/practice-log
-  actions (`golf_focus_area_practice_sessions`,
-  `golf_player_focus_areas.criteria`); gating PR #2012. Read:
-  `FocusAreaCard` practice-log summary + criteria checklist; gating PRs
-  #2017 and #2031 (write-side UI, shares #2017's flag — no new flag
-  added). Flag-off test: `focus-area-practice-log.test.ts` — "returns
-  Not enabled and never reads/writes a table when the flag is off"
-  (covers both the write actions and the read loader tested in
-  #2017/#2031). Prerequisite migration:
-  `20260923110000_golf_focus_area_practice_log.sql` — not yet applied
-  in any environment; the flag must stay off until it is
-  (`temporary_migration` type, `expires_at` 2026-12-23 as a review
-  date, not an auto-kill).
+- **Practice log (A8)** — always on: the flag
+  `coachhelm_focus_area_practice_log` was removed on 2026-12-10, with
+  its migration `20260923110000_golf_focus_area_practice_log.sql`
+  applied. Write: `createFocusArea*`/practice-log actions
+  (`golf_focus_area_practice_sessions`, `golf_focus_area_criteria`);
+  PR #2012. Read: `FocusAreaCard` practice-log summary + criteria
+  checklist; PRs #2017 and #2031.
 
 - **Geometry** (course-shape/dogleg/carry-distance inferences) — no
   flag exists because no CoachHelm family reads course-geometry data
@@ -2104,9 +2094,8 @@ Other contract changes in the same pass:
 
 ## Honest root cause (supercharge Slice 2, 2026-10-20)
 
-Behind `coachhelm_root_cause_diagnosis` (OFF). With the flag off, the
-generator writes the P0-05 template diagnosis exactly as before, never loads
-shots, and writes none of the fields below. With it on, a leak read's
+Always on (the `coachhelm_root_cause_diagnosis` flag was removed on
+2026-12-10; the P0-05 template diagnosis is no longer written). A leak read's
 `evidence.diagnosis` comes from `v3/engine/root-cause.ts`, and the row carries
 `evidence.cause` in one of three states:
 
@@ -2200,9 +2189,8 @@ read nothing extra and shot entry is unchanged.
 
 ## Team pool benchmark (supercharge Slice 7a, 2026-10-20)
 
-Behind `coachhelm_team_pool_v1` (OFF). With the flag off, nothing is read
-and nothing new is written: `attachTeamPool` returns the composed evidence
-object itself. With it on, `BaseGenerator.run()` adds
+Always on (the `coachhelm_team_pool_v1` flag was removed on 2026-12-10).
+`BaseGenerator.run()` adds
 `evidence.comparison = { primary, lines }` to a read whose value a team pool
 measures, keyed by insight type and metric (`familyForRead` in
 `v3/team-pool/pool.ts`):
@@ -2266,8 +2254,8 @@ missed greens, which no single-metric read carries today.
   client the generators already use, `.in()` chunked and paged past the
   1,000-row cap, memoised for 5 minutes per team. Any read error is logged
   (`coachhelm.v3.teamPool.load`) and the read keeps its Tour comparison.
-- **Benchmark and shrink prior.** With the flag on, the support pass
-  (`v3/support/run-pass.ts`, `teamPool` option of `evaluatePlayerRun`) takes
+- **Benchmark and shrink prior.** The support pass
+  (`v3/support/run-pass.ts`, through `buildCandidate`) takes
   a read's team pool line as μ (`shrink.prior_source: 'team_pool'`,
   `prior_value` = the pool value, in the row's own scale). For a one-sample
   test (a rate against a benchmark, or a count per round) the pool is also
@@ -2277,14 +2265,13 @@ missed greens, which no single-metric read carries today.
   (`support.benchmark_basis: 'team_pool'`, `benchmark_variance: true`): the
   variance is exact, in place of Slice 1b's leave-one-out team mean, which
   has to assume each teammate's sample is the player's size. A read without
-  the line, or with the flag off, is exactly Slice 1b (leave-one-out team
+  the line is exactly Slice 1b (leave-one-out team
   mean, cohort or the row's comparison), and a within-player contrast still
   shrinks toward no difference.
 
 ## Team pattern and same-day field (supercharge Slice 7b, 2026-10-21)
 
-Behind `coachhelm_team_pattern_v1` (OFF). With the flag off nothing new is
-read or written.
+Always on (the `coachhelm_team_pattern_v1` flag was removed on 2026-12-10).
 
 - **Team pattern** (`v3/team-pattern/pattern.ts`, pure, computed at
   delivery, no table). The family key is `support.family` (else
@@ -2385,12 +2372,12 @@ surface may call them causal, root causes or mechanisms.
 
 ## Support and the claim ladder (Slice 1, 2026-10-20)
 
-Flag `coachhelm_support_v1` (off). Spec: CoachHelm supercharge
+Always on (the `coachhelm_support_v1` flag was removed on 2026-12-10). Spec: CoachHelm supercharge
 `02-accuracy-standard.md` §2-§6 and `04-output-specs-and-examples.md` §1.1,
 §1.2, §1.5. Code: `src/lib/coachhelm/v3/support/` (pure statistics,
 `evaluate.ts`; the server pass, `run-pass.ts`; the run log, `run-log.ts`).
 
-When the flag is on, `analyzePlayer` runs the pass after the Tier-1
+`analyzePlayer` runs the pass after the Tier-1
 generators and the composite synthesis. It reads exactly the v3 rows the run
 wrote: the orchestrator opens a run collector (`support/run-collector.ts`)
 around the generators and composites, and `upsertInsightV3` records each id
@@ -2468,8 +2455,7 @@ cutoffs (held / cleared / contradicted per rung) is not built yet.
 
 ### Slice 1b fixes (post-merge review, 2026-10-20)
 
-Still behind `coachhelm_support_v1` (off). These supersede the rules above
-where they differ.
+These supersede the rules above where they differ.
 
 - Direction. The tested side is the side the row claims (its framing), never
   flipped to the side the data favour. Where the generator picks leak or
@@ -2522,8 +2508,6 @@ stamped 6 / 2 / 47 / 660 vs 4 / 4 / 44 / 663; reach 5 vs 3 of 49 players.
 
 ### Slice 1c: insight angles in the support pass (2026-10-21)
 
-Still behind `coachhelm_support_v1` (off); the angle rows themselves need
-`coachhelm_insight_angles_v1` (off).
 
 - The six Slice 5a angle families (`ANGLE_FAMILIES` in
   `generators/insight-angles/angle-data.ts`) each have a support family of
@@ -2568,8 +2552,7 @@ verdict number is unchanged (04 Example 11: 18 of 31 shrinks to 0.635 at
 
 ## Counted families (Slice 5b, 2026-10-21)
 
-Behind `coachhelm_insight_angles_v1` (off). With the flag off nothing
-below runs and the legacy generators and composites are unchanged.
+Always on (the `coachhelm_insight_angles_v1` flag was removed on 2026-12-10).
 
 Each family's contract (`ANGLE_FAMILIES`):
 
@@ -2610,7 +2593,7 @@ Each family's contract (`ANGLE_FAMILIES`):
 - **Under-reading** writes nothing unless side-tagged misses are 60%+ of
   breaking-putt misses and 20+. `strokes_impact` is 0 with
   `peer_delta`, which the support pass reads as no estimate.
-- **Composites** (`ctx.counted_families`, flag on): C6 lag-to-3-putt needs
+- **Composites** (`ctx.counted_families`, always set by synthesis): C6 lag-to-3-putt needs
   a `three_putts_per_18` row above its benchmark and a `lag_leave` row
   below the team (metric `three_putt_lag_chain`, not estimated); C8 needs
   the 50-125 yd SG row below the team plus weak scrambling (metric

@@ -91,7 +91,7 @@ function fullSeason(): ChTrackRecord {
   return make([...putting, ...approach, ...tee, ...scrambling, ...old], corr);
 }
 
-/** Today in production: reads shown, none carrying a level and none rechecked yet (the engine flags are off). */
+/** Early season: reads shown, none carrying a level and none rechecked yet. */
 function earlySeason(): ChTrackRecord {
   return make([...reads('putt_distance', null, 9, []), ...reads('approach_miss', null, 6, []), ...reads('tee_strategy', null, 3, [])], [], false);
 }

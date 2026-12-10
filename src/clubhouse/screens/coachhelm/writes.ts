@@ -54,7 +54,7 @@ export const LIVE_PLAYER_WRITES: ChPlayerWrites = {
 };
 
 /**
- * A correction on a read (03 §7.2, flag `coachhelm_corrections_v1`): the one action that records it. Append-only, so there is no
+ * A correction on a read (03 §7.2): the one action that records it. Append-only, so there is no
  * reverse write; the newest answer by one author on one read is the one that counts. Preview and tests pass their own.
  */
 export interface ChCorrectionWrites {

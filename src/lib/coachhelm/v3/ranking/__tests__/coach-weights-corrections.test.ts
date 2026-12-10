@@ -1,8 +1,8 @@
 /**
  * Slice 6a: the coach weight W from corrections enters ranking in exactly one
- * place, `loadCoachWeightsForPlayer`. Flag off: no corrections read and the
- * weights (and so every rank score) are exactly what they were. Flag on: W
- * per insight_type, with a calibrated outcome weight still winning.
+ * place, `loadCoachWeightsForPlayer`: W per insight_type, with a calibrated
+ * outcome weight still winning. With no corrections the weights (and so
+ * every rank score) are neutral.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -73,19 +73,22 @@ beforeEach(() => {
   );
 });
 
-describe('loadCoachWeightsForPlayer with coachhelm_corrections_v1 OFF', () => {
-  it('both flags off: {} with no database read and no corrections read', async () => {
+describe('loadCoachWeightsForPlayer with no corrections', () => {
+  beforeEach(() => {
+    h.loadCorrectionWeightsForPlayer.mockResolvedValue({});
+  });
+
+  it('outcome flag off: {} with no outcome database read', async () => {
     const fromSpy = vi.fn();
     expect(await loadCoachWeightsForPlayer({ from: fromSpy } as never, PLAYER_ID)).toEqual({});
     expect(fromSpy).not.toHaveBeenCalled();
-    expect(h.loadCorrectionWeightsForPlayer).not.toHaveBeenCalled();
+    expect(h.loadCorrectionWeightsForPlayer).toHaveBeenCalledWith(expect.anything(), PLAYER_ID);
   });
 
-  it('outcome flag on: exactly the outcome weights, corrections never read', async () => {
+  it('outcome flag on: exactly the outcome weights', async () => {
     h.flagsOn.add('coachhelm_learned_personalization');
     const weights = await loadCoachWeightsForPlayer(outcomeClient(), PLAYER_ID);
     expect(weights).toEqual({ approach_miss: 1.3 });
-    expect(h.loadCorrectionWeightsForPlayer).not.toHaveBeenCalled();
   });
 
   it('ranking is byte-identical to the neutral ranking', async () => {
@@ -95,9 +98,8 @@ describe('loadCoachWeightsForPlayer with coachhelm_corrections_v1 OFF', () => {
   });
 });
 
-describe('loadCoachWeightsForPlayer with coachhelm_corrections_v1 ON', () => {
+describe('loadCoachWeightsForPlayer with corrections', () => {
   it('applies W from corrections when the outcome flag is off', async () => {
-    h.flagsOn.add('coachhelm_corrections_v1');
     const fromSpy = vi.fn();
     const weights = await loadCoachWeightsForPlayer({ from: fromSpy } as never, PLAYER_ID);
     expect(weights).toEqual({ putt_distance: 0.5, tee_strategy: 1.2 });
@@ -111,7 +113,6 @@ describe('loadCoachWeightsForPlayer with coachhelm_corrections_v1 ON', () => {
   });
 
   it('a calibrated outcome weight wins for its family (>= 10 verdicts hand-off)', async () => {
-    h.flagsOn.add('coachhelm_corrections_v1');
     h.flagsOn.add('coachhelm_learned_personalization');
     h.loadCorrectionWeightsForPlayer.mockResolvedValue({ approach_miss: 0.6, putt_distance: 0.9 });
     const weights = await loadCoachWeightsForPlayer(outcomeClient(), PLAYER_ID);
@@ -134,16 +135,16 @@ function batchClient(rows: unknown[], fromSpy = vi.fn()) {
 }
 
 describe('loadCoachWeightsForPlayers (team feed and roster batch)', () => {
-  it('flag off: an empty map with no read at all', async () => {
+  it('no corrections: an empty map and no outcome read', async () => {
+    h.loadCorrectionWeightsForPlayers.mockResolvedValue(new Map());
     const fromSpy = vi.fn();
     const out = await loadCoachWeightsForPlayers({ from: fromSpy } as never, ['player-1', 'player-2']);
     expect(out.size).toBe(0);
     expect(fromSpy).not.toHaveBeenCalled();
-    expect(h.loadCorrectionWeightsForPlayers).not.toHaveBeenCalled();
+    expect(h.loadCorrectionWeightsForPlayers).toHaveBeenCalledTimes(1);
   });
 
-  it('flag on: W per player from one batched load; neutral players are absent', async () => {
-    h.flagsOn.add('coachhelm_corrections_v1');
+  it('W per player from one batched load; neutral players are absent', async () => {
     const fromSpy = vi.fn();
     const out = await loadCoachWeightsForPlayers({ from: fromSpy } as never, ['player-1', 'player-2']);
     expect(Object.fromEntries(out)).toEqual({ 'player-1': { approach_miss: 0.6, putt_distance: 0.5 } });
@@ -152,8 +153,7 @@ describe('loadCoachWeightsForPlayers (team feed and roster batch)', () => {
     expect(fromSpy).not.toHaveBeenCalled();
   });
 
-  it('flag on with the outcome flag: a calibrated outcome weight still wins, per coach', async () => {
-    h.flagsOn.add('coachhelm_corrections_v1');
+  it('with the outcome flag: a calibrated outcome weight still wins, per coach', async () => {
     h.flagsOn.add('coachhelm_learned_personalization');
     const out = await loadCoachWeightsForPlayers(
       batchClient([

@@ -51,13 +51,13 @@ describe('readFocusVerdicts', () => {
       },
     }) as never;
 
-  it('calls onFail for a failed read, and not for the held columns being absent or for the flag being off', async () => {
+  it('calls onFail for a failed read, and not for the held columns being absent or for no reads to look up', async () => {
     const failed = vi.fn();
-    await readFocusVerdicts(client({ code: 'XX000', message: 'down' }), ['i1'], true, failed);
+    await readFocusVerdicts(client({ code: 'XX000', message: 'down' }), ['i1'], failed);
     expect(failed).toHaveBeenCalledTimes(1);
     const quiet = vi.fn();
-    await readFocusVerdicts(client({ code: '42703', message: 'column does not exist' }), ['i1'], true, quiet);
-    await readFocusVerdicts(client({ code: 'XX000', message: 'down' }), ['i1'], false, quiet);
+    await readFocusVerdicts(client({ code: '42703', message: 'column does not exist' }), ['i1'], quiet);
+    await readFocusVerdicts(client({ code: 'XX000', message: 'down' }), [], quiet);
     expect(quiet).not.toHaveBeenCalled();
   });
 });

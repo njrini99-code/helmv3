@@ -1,8 +1,7 @@
 /**
  * Reads what one team's Monday brief is computed from (task chs-28): the
  * active roster and names, the visible v3 reads, the roster's countable
- * completed rounds and, with `coachhelm_team_pattern_v1` on, the team pattern
- * from Slice 7b's computation over the current reads. Read only.
+ * completed rounds and the team pattern from Slice 7b's computation over the current reads. Read only.
  *
  * Fail closed: any read that fails answers null (the view says it did not
  * load; the cron sends nothing for that team), and nothing here throws. The
@@ -14,7 +13,6 @@ import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { isCountableRound } from '@/lib/golf/round-countable';
 import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
-import { teamPatternEnabled } from '@/lib/coachhelm/v3/team-pattern/flag';
 import { computeTeamPatterns, TEAM_PATTERN_MIN_ROUNDS, type TeamPatternResult } from '@/lib/coachhelm/v3/team-pattern/pattern';
 import { logServerEvent } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
@@ -140,7 +138,7 @@ export interface BriefInputs {
   rounds: MondayBriefRound[];
   /** Players with at least `TEAM_PATTERN_MIN_ROUNDS` countable rounds. */
   eligible: Set<string>;
-  /** Every team pattern over the current reads; null when `coachhelm_team_pattern_v1` is off or the roster is empty. */
+  /** Every team pattern over the current reads; null when the roster is empty. */
   patterns: TeamPatternResult | null;
   /** The team's time zone, so the brief's week is the team's week (DF-P-10). The default zone when the setting is unset or unread. */
   tz: string;
@@ -188,7 +186,7 @@ export async function loadBriefInputs(supabase: SupabaseClient, teamId: string, 
     const eligible = new Set([...perPlayer].filter(([, n]) => n >= TEAM_PATTERN_MIN_ROUNDS).map(([id]) => id));
 
     let patterns: TeamPatternResult | null = null;
-    if (teamPatternEnabled() && ids.length > 0) {
+    if (ids.length > 0) {
       // The pattern counts current reads only, as the coach board does: a read with a newer countable round than its last refresh is out.
       const newest = new Map<string, string>();
       for (const r of rounds) if (r.day > (newest.get(r.player_id) ?? '')) newest.set(r.player_id, r.day);

@@ -16,7 +16,8 @@ import {
   withPlayerCoachHelmTeams,
 } from '../canary';
 
-const FLAG = 'coachhelm_support_v1';
+/** Any flag id: the registry read is mocked above. */
+const FLAG = 'coachhelm_canary_test_flag';
 
 /** A client whose golf_team_members read resolves to `result`. */
 function client(result: { data: unknown; error: { message: string } | null }) {

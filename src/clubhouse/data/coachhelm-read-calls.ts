@@ -4,7 +4,7 @@ export const READ_CALLS = {
   pictures: true,
   /** Default, Nick can flip. Call 2: players see the observed funnel. Q3 (no guessed cause for players) stays either way. */
   playerFunnel: true,
-  /** Default, Nick can flip. Call 3: 'when-flag-on' shows the team pool only with coachhelm_team_pool_v1 on; 'never' is Tour only. */
-  teamPoolOnLadder: 'when-flag-on' as 'when-flag-on' | 'never',
+  /** Default, Nick can flip. Call 3: 'coach' shows the team pool on a coach's ladder; 'never' is Tour only. */
+  teamPoolOnLadder: 'coach' as 'coach' | 'never',
 };
-export type ChReadCalls = typeof READ_CALLS & { teamPool: boolean };
+export type ChReadCalls = typeof READ_CALLS;

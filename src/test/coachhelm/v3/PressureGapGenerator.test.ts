@@ -45,9 +45,7 @@ vi.mock('@/lib/coachhelm/v3/counterfactual/player-cohort-loader', () => ({
   loadPlayerCohort: vi.fn(async () => ({ gender: teamGender })),
 }));
 
-// Slice 7b: the same-day field context, behind coachhelm_team_pattern_v1 (off unless a test turns it on).
-let patternOn = false;
-vi.mock('@/lib/coachhelm/v3/team-pattern/flag', () => ({ teamPatternEnabled: () => patternOn }));
+// Slice 7b: the same-day field context.
 let fieldRows: Array<Record<string, unknown>> | null = null;
 const loadTeamFieldRounds = vi.fn(async () => fieldRows);
 vi.mock('@/lib/coachhelm/v3/field-day/loader', () => ({ loadTeamFieldRounds: (...a: unknown[]) => loadTeamFieldRounds(...(a as [])) }));
@@ -456,17 +454,7 @@ describe('same-day field context (Slice 7b)', () => {
     loadTeamFieldRounds.mockClear();
   });
 
-  it('flag off: no field read, no field detail', async () => {
-    patternOn = false;
-    roundRows = withTeam([...rounds('practice', 4, 1), ...rounds('tournament', 4, 7)]);
-    const agg = await new PressureGapGenerator(PLAYER_ID).aggregate();
-    expect(agg).not.toBeNull();
-    expect(loadTeamFieldRounds).not.toHaveBeenCalled();
-    expect((agg as unknown as Record<string, unknown>).field_day).toBeUndefined();
-  });
-
-  it('flag on: records each side relative to the team on the day; the gap and gate are unchanged', async () => {
-    patternOn = true;
+  it('records each side relative to the team on the day; the gap and gate are unchanged', async () => {
     roundRows = withTeam([...rounds('practice', 4, 1), ...rounds('tournament', 4, 7)]);
     // Tournament days were hard for everyone (teammates +6), practice days were not (teammates +1).
     fieldRows = fieldOf(roundRows, (r) => (r.round_type === 'tournament' ? 6 : 1));
@@ -479,16 +467,13 @@ describe('same-day field context (Slice 7b)', () => {
     expect(field.pressure.n).toBe(4);
     // Practice: 1 vs mean 1 = 0; tournament: 7 vs mean 6.33 = +0.67 → gap net of the day ≈ 0.67.
     expect(field.gap).toBeCloseTo(0.67, 2);
-    patternOn = false;
   });
 
-  it('flag on but the field read fails: the read stands without a field context', async () => {
-    patternOn = true;
+  it('the field read fails: the read stands without a field context', async () => {
     roundRows = withTeam([...rounds('practice', 4, 1), ...rounds('tournament', 4, 7)]);
     fieldRows = null;
     const agg = (await new PressureGapGenerator(PLAYER_ID).aggregate()) as unknown as Record<string, unknown>;
     expect(agg.playerValue).toBe(6);
     expect(agg.field_day).toBeUndefined();
-    patternOn = false;
   });
 });

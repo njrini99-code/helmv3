@@ -9,7 +9,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { buildPollPayload } from '@/lib/golf/message-polls';
-import { teamPatternEnabled } from '@/lib/coachhelm/v3/team-pattern/flag';
 import type { ChatDataPart, ReadTool, ToolContext, ToolResult } from './engine/tool';
 import { getDocuments, getPractice, getTeamPatterns } from './ask-reads';
 import { BENCHMARK_LEVELS, BENCHMARK_METRIC_IDS, benchmarkSource, DEFINITION_CATEGORIES, getBenchmarks, getMetricDefinitions } from './benchmark-reads';
@@ -261,7 +260,7 @@ export const getCoachHelm: ReadTool<CoachHelmInput> = {
     for (const what of [...new Set(input.what)]) {
       if (what === 'signals') parts.push(await needsPlayer('signals', (id) => getPlayerInsights(ctx.sb, who, { player_id: id, limit: 5 })));
       else if (what === 'causes') parts.push(await needsPlayer('causes', (id) => getRootCauses(ctx.sb, who, { player_id: id })));
-      else if (what === 'patterns') parts.push(await part('patterns', () => (teamPatternEnabled() ? getTeamPatterns(ctx.sb, who) : Promise.resolve(failed('team patterns', 'Team patterns are not turned on for this program.')))));
+      else if (what === 'patterns') parts.push(await part('patterns', () => getTeamPatterns(ctx.sb, who)));
       else if (what === 'focus_areas') parts.push(await part('focus areas', () => getFocusAreas(ctx.sb, who, { player_id })));
       else if (what === 'focus_practice') parts.push(await part('focus practice', () => getFocusPractice(ctx.sb, who, { player_id, since_days: input.since_days })));
       else if (what === 'goals') parts.push(await part('goals', () => getGoals(ctx.sb, who, { player_id, state: 'active', limit: 40 })));

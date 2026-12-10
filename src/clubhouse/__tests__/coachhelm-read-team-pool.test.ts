@@ -8,7 +8,7 @@ import { PREVIEW_TOUR } from '../preview/fixtures-coachhelm';
 import { DIVE_PENALTIES, DIVE_PENALTIES_TEAM, FULL_INPUTS } from '../preview/fixtures-coachhelm-views';
 
 /**
- * Slice 7a: a coach's Read says the team pool in its What line when the row carries one (written only with coachhelm_team_pool_v1 on).
+ * Slice 7a: a coach's Read says the team pool in its What line when the row carries one.
  * A player's never does (owner rule, 10 Nov 2026: the team pool is the coach's): theirs keeps the comparison the card draws.
  */
 
@@ -57,7 +57,7 @@ describe('the Read: the team line', () => {
     expect(JSON.stringify(read)).not.toMatch(/Team pool|212 rounds/);
   });
 
-  it('a row without the team line (the flag off) reads exactly as it did', () => {
+  it('a row without the team line (no pool met its floor) reads exactly as it did', () => {
     const { comparison: _c, ...rest } = DIVE_PENALTIES_TEAM.evidence;
     void _c;
     expect(lines({ ...DIVE_PENALTIES_TEAM, evidence: rest as EvidenceInsight['evidence'] })).toEqual(lines(DIVE_PENALTIES));

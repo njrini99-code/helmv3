@@ -51,8 +51,7 @@ import {
 } from '@/lib/coachhelm/v3/engine/analysis-outcome';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
 
-/** The CoachHelm run-log label for each trigger reason (Slice 1, flag
- *  `coachhelm_support_v1`). The safety net re-runs a round whose analysis did
+/** The CoachHelm run-log label for each trigger reason (Slice 1). The safety net re-runs a round whose analysis did
  *  not finish: its own label, not a fresh round and not 02 §5's checkpoint
  *  re-test. */
 const RUN_TRIGGER_BY_REASON = {

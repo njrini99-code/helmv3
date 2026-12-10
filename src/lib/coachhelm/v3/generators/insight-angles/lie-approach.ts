@@ -1,6 +1,5 @@
 /**
- * Insight angle 1 — lie-adjusted approach (2026-09-25, flag
- * `coachhelm_insight_angles_v1`).
+ * Insight angle 1 — lie-adjusted approach (2026-09-25).
  *
  * Question: does the ROUGH cost this player more than the lie itself should,
  * and if the rough is costly, is that because they get there too often (a

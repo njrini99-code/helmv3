@@ -8,7 +8,7 @@ import { chReport } from '../../lib/track';
 import { LIVE_CORRECTION_WRITES, type ChCorrectionWrites } from './writes';
 
 /**
- * The correction chips under a read's audit (03 §7.2; flag `coachhelm_corrections_v1`): Not this (with a reason), Wrong cause,
+ * The correction chips under a read's audit (03 §7.2): Not this (with a reason), Wrong cause,
  * Already on it, Show later and Good read for the player's coach, Not this and Good read for the player on their own read (the
  * kinds `recordCoachHelmCorrection` takes from each). Drawn only when the loader put `engine.corrections` on the card.
  *

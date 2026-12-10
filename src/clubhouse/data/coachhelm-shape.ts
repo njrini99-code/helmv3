@@ -153,9 +153,9 @@ export interface ChInsight {
    */
   measuredZero?: boolean;
   /**
-   * What the engine now knows about the read, each part behind the flag that writes it (`coachhelm-engine-shape.ts`): the claim
-   * ladder, the cause state, Cleared / Contradicted / Under review, the verdict on its focus area and the audit lines. Absent with
-   * every flag off and on rows written before the engine wrote them, so the card is exactly what it was.
+   * What the engine now knows about the read (`coachhelm-engine-shape.ts`): the claim ladder, the cause state, Cleared /
+   * Contradicted / Under review, the verdict on its focus area and the audit lines. Absent on rows written before the engine wrote
+   * them, so the card is exactly what it was.
    */
   engine?: ChReadEngine;
 }
@@ -219,7 +219,7 @@ export interface ChPlayerHelm {
   roundsToGo?: number | null;
   /** What the cards were drawn without because a read beside them failed. */
   missing?: ChBoardMissing;
-  /** Reads the recheck found cleared, one line each (04 example 5; `coachhelm_recheck_v1`). Absent with the flag off or none. */
+  /** Reads the recheck found cleared, one line each (04 example 5). Absent when none. */
   cleared?: string[];
   /** The player may ask for their own course plan (chs-21, `coachhelm_course_plan_v1`, off). Absent: not offered. */
   coursePlan?: boolean;
@@ -243,7 +243,7 @@ export interface ChCoachPlayer {
   count: number;
   /** The player's top-ranked insight: the row's line and the focus card. */
   top: ChInsight;
-  /** This player's reads the recheck found cleared, one line each (`coachhelm_recheck_v1`). Absent with the flag off or none. */
+  /** This player's reads the recheck found cleared, one line each. Absent when none. */
   cleared?: string[];
 }
 
@@ -316,13 +316,13 @@ export interface ChCoachHelmData {
   withoutIds?: string[];
   /** What the cards were drawn without because a read beside them failed. */
   missing?: ChBoardMissing;
-  /** Team pattern rows (supercharge Slice 7b, `coachhelm_team_pattern_v1`, off); absent with the flag off or nothing to show. */
+  /** Team pattern rows (supercharge Slice 7b); absent with nothing to show. */
   teamPatterns?: ChTeamPatterns;
   /** The coach may ask for a course plan for the chosen player (`coachhelm_course_plan_v1`, off). Absent: not offered. */
   coursePlan?: boolean;
   /**
    * Reads the support pass rated Not enough yet, held back from the cards into one collapsed line (`coachhelm-firm.ts`). Absent with
-   * `coachhelm_support_v1` off or none held back. A player all of whose reads are held back has no card and is not in `withoutSignals`.
+   * none held back. A player all of whose reads are held back has no card and is not in `withoutSignals`.
    */
   notEnough?: ChNotEnough;
 }
