@@ -218,12 +218,16 @@ describe('stats filter · which rounds', () => {
     expect(pick({ ...filterFor('qualifiers'), types: ['tournament'] }, xs)).toEqual([]);
   });
 
-  it('matches on the exact course and never a round with no course', () => {
+  // 2026-12-10 (one name, one place): a course is one course however it was typed (`courseFilterKey`), so case and spacing no
+  // longer split it; a different name still never matches.
+  it('matches on the course, not its spelling, and never a round with no course', () => {
     const xs = [...rows(2, ['tournament'], 'Pine Hollow'), { id: uuid(9), date: '2026-09-01', kind: 'tournament' as const, course: null, holes: 18 }];
     const f = withCourses(filterFor('season'), ['Pine Hollow']);
     expect(pick(f, xs)).toHaveLength(2);
     expect(matchesFilter(xs[2]!, f, SEASON)).toBe(false);
-    expect(matchesFilter({ ...xs[0]!, course: 'pine hollow' }, f, SEASON)).toBe(false);
+    expect(matchesFilter({ ...xs[0]!, course: 'pine  hollow' }, f, SEASON)).toBe(true);
+    expect(matchesFilter({ ...xs[0]!, course: 'Pine Hollow East' }, f, SEASON)).toBe(false);
+    expect(matchesFilter({ ...xs[0]!, course: 'Finley GC' }, f, SEASON)).toBe(false);
   });
 
   it('"Only these" is exactly the picked rounds among the matching ones: no cut, no stranger, no round that fails another filter', () => {

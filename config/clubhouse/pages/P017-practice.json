@@ -54,7 +54,7 @@
     {
       "route": "/golf/dashboard/practice/insights",
       "audience": "coach",
-      "name": "Insights and hours",
+      "name": "Insights and planned hours",
       "coach": "src/clubhouse/screens/practice/InsightsPage.tsx#InsightsPage"
     },
     {
