@@ -20,3 +20,7 @@ Held items:     none
 ### Verification
 
 - Look r7: `after/r7/*tournaments*`. Tournaments tests pass.
+
+### Fixed after the cold re-score
+
+- **The desk card is centred again.** The start alignment applies only to the phone, where the trophy leads a row. On the desk the line stacks under its trophy, and start-aligned words between a centred trophy and centred keys mixed three alignments.
