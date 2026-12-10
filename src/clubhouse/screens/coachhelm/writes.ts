@@ -80,4 +80,3 @@ export interface ChRecheckWrites {
 export const LIVE_RECHECK_WRITES: ChRecheckWrites = {
   recheck: () => refreshTeamAnalysisAsCoach(),
 };
-

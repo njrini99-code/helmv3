@@ -304,4 +304,3 @@ describe('replay: stored compositions parse unchanged, with or without shots', (
     expect(misses(parsed.data!.blocks)).toBe(misses(stored.blocks as ReadonlyArray<{ type: string }>));
   });
 });
-

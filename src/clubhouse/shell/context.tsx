@@ -67,4 +67,3 @@ export function useClubhouseRole(): 'coach' | 'player' | null {
 export function useClubhouseUserId(): string | null {
   return useContext(UserId);
 }
-
