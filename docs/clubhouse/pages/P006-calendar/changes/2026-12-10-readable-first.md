@@ -31,3 +31,9 @@ Held items:     none
 - Look r6: `~/helm-audit-runs/2026-12-10-golfhelm-ultra-polish/after/r6/coach_phone_*calendar*`, W 402 light and dark. No run is under its floor.
   - The selected day "T 10", 5.20 on the paint before, now sits on the card.
 - Calendar tests pass. Not checked on a real iPhone.
+
+### Fixed after the cold re-score
+
+- **The seam is gone from the cards' right edge.** The pages of both pagers sat edge to edge, so the next day's card cast its shadow into view at the right edge, and the strip's shadow was cut square there.
+  - Each page now draws its card behind its content (`::before`, inset 8px).
+  - The pagers bleed 8px past the column and each page takes the 8px back. The cards stay on the column, 16px apart, and the content box keeps its width, so WeekStrip's plate measures as before.
