@@ -12,7 +12,7 @@ const { v2UpsertInsightMock } = vi.hoisted(() => ({
   v2UpsertInsightMock: vi.fn(async () => 'insight-1'),
 }));
 
-vi.mock('@/lib/coachhelm/v2/insights/upsert', () => ({
+vi.mock('@/lib/coachhelm/core/insights/upsert', () => ({
   upsertInsight: v2UpsertInsightMock,
   GATED_OUT: '__gated_out__',
 }));
@@ -22,7 +22,7 @@ vi.mock('@/lib/server-error-logger', () => ({
 }));
 
 import { upsertInsightV3, GATED_OUT } from '@/lib/coachhelm/v3/insights/upsert-v3';
-import type { InsightInput } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightInput } from '@/lib/coachhelm/core/insights/types';
 
 function baseV3Input(overrides: Partial<InsightInput> = {}): InsightInput {
   return {

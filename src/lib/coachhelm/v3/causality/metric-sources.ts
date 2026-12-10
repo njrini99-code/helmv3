@@ -381,7 +381,7 @@ export const METRIC_SOURCE_ALIASES: Record<string, MetricSourceDef> = {
 
 /**
  * v2-mining and legacy insight metric prefixes. The insight surface in
- * `src/lib/coachhelm/v2/mining/*` (and historical generators no longer in
+ * `src/lib/coachhelm/core/mining/*` (and historical generators no longer in
  * code but still represented in `golf_coach_insights.evidence.metric`)
  * emit per-bucket metric names like `approach_severity_<150` and
  * `tee_strategy_driver_vs_layback`. These names are not registered in
@@ -396,9 +396,9 @@ export const METRIC_SOURCE_ALIASES: Record<string, MetricSourceDef> = {
  * graduate to a real source, this is the correct classification.
  *
  * Emitted by:
- *  - `src/lib/coachhelm/v2/mining/approach-analytics.ts`
- *  - `src/lib/coachhelm/v2/mining/tee-strategy.ts`
- *  - `src/lib/coachhelm/v2/mining/correlation-discovery.ts`
+ *  - `src/lib/coachhelm/core/mining/approach-analytics.ts`
+ *  - `src/lib/coachhelm/core/mining/tee-strategy.ts`
+ *  - `src/lib/coachhelm/core/mining/correlation-discovery.ts`
  *  - legacy insights backfilled by retired generators
  */
 const LEGACY_V2_METRIC_PREFIXES: readonly string[] = [

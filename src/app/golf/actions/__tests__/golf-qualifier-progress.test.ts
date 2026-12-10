@@ -41,7 +41,7 @@ vi.mock('@/lib/server-error-logger', () => ({
   logServerException: vi.fn(async () => {}),
 }));
 
-vi.mock('@/lib/coachhelm/v2/post-round-trigger', () => ({
+vi.mock('@/lib/coachhelm/core/post-round-trigger', () => ({
   postRoundTrigger: vi.fn(async () => {}),
 }));
 

@@ -74,7 +74,7 @@ vi.mock('@/lib/golf/resolve-team-server', () => ({ resolveCoachTeamIdWithCookie:
 vi.mock('next/server', () => ({ after: vi.fn((cb: () => unknown) => cb()) }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn(), updateTag: vi.fn(), revalidateTag: vi.fn() }));
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn(async () => {}), logServerException: vi.fn(async () => {}), logServerEvent: vi.fn(async () => {}) }));
-vi.mock('@/lib/coachhelm/v2/post-round-trigger', () => ({ postRoundTrigger: vi.fn(async () => {}) }));
+vi.mock('@/lib/coachhelm/core/post-round-trigger', () => ({ postRoundTrigger: vi.fn(async () => {}) }));
 vi.mock('@/lib/cache/golf-stats-calculator', () => ({ invalidateOnRoundComplete: vi.fn(async () => {}), invalidateStatsCache: vi.fn(async () => {}) }));
 vi.mock('@/lib/admin-logger', () => ({ logRoundSubmitted: vi.fn(async () => {}) }));
 vi.mock('@/lib/notifications', () => ({ notifyQualifierCreated: sent.qualifier }));

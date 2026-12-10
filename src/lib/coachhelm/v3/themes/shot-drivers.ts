@@ -25,11 +25,11 @@
  *     pattern. The cause it attaches to already carries the stroke math.
  *
  * Reuses the bucketization vocabulary from
- * `src/lib/coachhelm/v2/mining/approach-analytics.ts` (distance bands, lie
+ * `src/lib/coachhelm/core/mining/approach-analytics.ts` (distance bands, lie
  * normalization, horizontal axis) without taking a dependency on its IO path.
  * ========================================================================== */
 
-import type { InsightCategory } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCategory } from '@/lib/coachhelm/core/insights/types';
 import type { RootDriver } from '@/lib/coachhelm/v3/themes/types';
 
 /* ───────────────────────────────────────────────────────────────────────────

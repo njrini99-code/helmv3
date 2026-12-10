@@ -12,7 +12,7 @@ vi.mock('../../lib/track-server', () => ({ chLogServer: vi.fn() }));
 const tables = vi.hoisted(() => ({ current: {} as import('../../__tests__/supabase-fake').ChFakeTables, gate: undefined as ((t: string) => Promise<void> | void) | undefined }));
 vi.mock('@/lib/supabase/server', async () => (await import('../../__tests__/supabase-fake')).fakeServer(tables));
 vi.mock('@/app/golf/actions/insight-delivery', () => ({ getInsightsForPlayer: vi.fn(), getTopInsightsForPlayers: vi.fn() }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({ isCoachHelmEnabledForPlayer: vi.fn(), isCoachHelmEnabledForCoach: vi.fn() }));
+vi.mock('@/lib/coachhelm/core/gate', () => ({ isCoachHelmEnabledForPlayer: vi.fn(), isCoachHelmEnabledForCoach: vi.fn() }));
 vi.mock('@/lib/golf/player-signal-settings', () => ({ getPlayerSignalSettings: vi.fn(async () => ({ minHolePlaysForRanking: 3, patternLookbackDays: 90, statsBenchmarkWindowDays: 30, minRoundsForSignal: 5 })) }));
 vi.mock('@/lib/coachhelm/v3/chat/request-cache', () => ({ getCoachProgramPulse: vi.fn(), getCoachChatContext: vi.fn() }));
 const standing = vi.hoisted(() => ({ load: vi.fn() }));
@@ -26,7 +26,7 @@ vi.mock('../coachhelm-track-record', () => ({ loadCoachTrackRecord: record.load 
 vi.mock('../coachhelm-dive', async (original) => ({ ...(await original<typeof import('../coachhelm-dive')>()), readThemes: vi.fn(async () => null) }));
 
 import { getTopInsightsForPlayers } from '@/app/golf/actions/insight-delivery';
-import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/v2/gate';
+import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/core/gate';
 import { getCoachChatContext, getCoachProgramPulse } from '@/lib/coachhelm/v3/chat/request-cache';
 import { loadCoachTeamBoard } from '../coachhelm-team';
 

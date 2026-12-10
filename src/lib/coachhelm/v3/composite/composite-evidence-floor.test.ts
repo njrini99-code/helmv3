@@ -17,7 +17,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { MIN_SAMPLE_N } from '@/lib/coachhelm/v2/insights/upsert';
+import { MIN_SAMPLE_N } from '@/lib/coachhelm/core/insights/upsert';
 import { COMPOSITE_RULES } from './registry';
 import type { CompositeContext, HoleScore } from './types';
 

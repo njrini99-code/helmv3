@@ -627,15 +627,15 @@ ROUND REVIEW PIPELINE:
 ### Key Files
 | Type | Path |
 |------|------|
-| V2 Orchestrator | `src/lib/coachhelm/v2/orchestrator.ts` (1509 lines) |
-| Gate | `src/lib/coachhelm/v2/gate.ts` |
-| Mining (10+ files) | `src/lib/coachhelm/v2/mining/` |
-| Predictions | `src/lib/coachhelm/v2/prediction/` |
-| Features | `src/lib/coachhelm/v2/features/` (temporal, sequence, contextual) |
-| Learning | `src/lib/coachhelm/v2/learning/` |
-| Reasoning | `src/lib/coachhelm/v2/reasoning/` |
-| NLG | `src/lib/coachhelm/v2/nlg/insight-composer.ts` |
-| Persistence | src/lib/coachhelm/v2/services/ was removed; see `src/lib/coachhelm/v3/chat/persistence.ts` |
+| V2 Orchestrator | `src/lib/coachhelm/core/orchestrator.ts` (1509 lines) |
+| Gate | `src/lib/coachhelm/core/gate.ts` |
+| Mining (10+ files) | `src/lib/coachhelm/core/mining/` |
+| Predictions | `src/lib/coachhelm/core/prediction/` |
+| Features | `src/lib/coachhelm/core/features/` (temporal, sequence, contextual) |
+| Learning | `src/lib/coachhelm/core/learning/` |
+| Reasoning | `src/lib/coachhelm/core/reasoning/` |
+| NLG | `src/lib/coachhelm/core/nlg/insight-composer.ts` |
+| Persistence | src/lib/coachhelm/core/services/ was removed; see `src/lib/coachhelm/v3/chat/persistence.ts` |
 | Types & constants | `src/lib/coachhelm/types.ts`, `constants.ts` |
 | Actions | `insight-management.ts`, `pattern-management.ts`, `round-reviews.ts`, `alerts.ts`, `coachhelm-analytics.ts`, `development.ts` |
 | UI (80+ components) | `src/clubhouse/screens/coachhelm/` (Clubhouse; Fairway's src/components/golf/coachhelm/ was removed 2026-11-14) |

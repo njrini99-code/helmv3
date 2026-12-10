@@ -24,5 +24,5 @@
     "repo — see the comment at the top of scripts/checks/mutation-gate.mjs)."
   ],
   "floor": 40,
-  "scope": "src/lib/coachhelm/v2/**/*.ts"
+  "scope": "src/lib/coachhelm/core/**/*.ts"
 }

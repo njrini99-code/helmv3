@@ -68,9 +68,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logServerError } from '@/lib/server-error-logger';
-import { calcConfidence, CONFIDENCE_METHOD_VERSION, type InsightEvidence, type InsightLifecycleState } from '@/lib/coachhelm/v2/insights/types';
-import { rollupInsightEffectivenessForYesterday } from '@/lib/coachhelm/v2/analytics/effectiveness-writer';
-import { rollupPredictionPerformanceRolling30d } from '@/lib/coachhelm/v2/analytics/prediction-performance-writer';
+import { calcConfidence, CONFIDENCE_METHOD_VERSION, type InsightEvidence, type InsightLifecycleState } from '@/lib/coachhelm/core/insights/types';
+import { rollupInsightEffectivenessForYesterday } from '@/lib/coachhelm/core/analytics/effectiveness-writer';
+import { rollupPredictionPerformanceRolling30d } from '@/lib/coachhelm/core/analytics/prediction-performance-writer';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { notifyInsightResolved } from '@/lib/notifications/insight-notifier';
 import { recordJobRun } from '@/lib/admin/job-log';

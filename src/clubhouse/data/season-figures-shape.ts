@@ -1,4 +1,4 @@
-import type { InsightCategory } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCategory } from '@/lib/coachhelm/core/insights/types';
 import { figureSetOver, figureWindowRounds, type ChFigureSet, type ChFigureSpec } from './figure-window';
 import type { ChRound } from './season';
 

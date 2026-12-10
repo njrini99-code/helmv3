@@ -36,7 +36,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 // the bridge no longer lazily imports insights.ts itself (that dynamic
 // back-edge was the cold-start TDZ cycle; see trigger-insights-bridge.ts).
 import '@/app/golf/actions/insights-coachhelm';
-import { triggerPlayerInsightsAfterRound } from '@/lib/coachhelm/v2/trigger-insights-bridge';
+import { triggerPlayerInsightsAfterRound } from '@/lib/coachhelm/core/trigger-insights-bridge';
 import { isAnalysisOutcomeCode, kindForCode, type AnalysisOutcomeKind } from '@/lib/coachhelm/v3/engine/analysis-outcome';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';

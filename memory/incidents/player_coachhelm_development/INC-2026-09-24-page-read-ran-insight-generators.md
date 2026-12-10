@@ -31,7 +31,7 @@ sessions were enough, which is the defect.
 `coachHelmIntelligence.analyzePlayer` on every page load. It already passed
 `persistPatterns: false` so the read would not upsert `golf_patterns_v2`
 (the 40P01 deadlock fix), but `analyzePlayer` also runs 20 Tier-1 generators
-in parallel (`src/lib/coachhelm/v2/orchestrator.ts`), each reading raw
+in parallel (`src/lib/coachhelm/core/orchestrator.ts`), each reading raw
 `golf_shots` / cache rows and upserting `golf_coach_insights`, followed by
 composite synthesis, which writes too. One page view meant 20+ parallel heavy
 reads plus writes. Concurrent renders for the same player raced the same
@@ -78,7 +78,7 @@ cherry-picked them unchanged and ran the gates.
 - `src/lib/supabase/bounded-query.ts`: `isTransientDbError`,
   `mapWithConcurrency`, `retryTransientOnce` (one retry, never on a
   non-transient failure).
-- `src/lib/coachhelm/v2/tier1-runner.ts`: `analyzePlayer` runs at most 4
+- `src/lib/coachhelm/core/tier1-runner.ts`: `analyzePlayer` runs at most 4
   generators in flight, each retried once on a transient fault.
   `generateAlerts` analyzes at most 4 players at once.
 - `src/lib/server-error-logger.ts`: identical saturation-class rows

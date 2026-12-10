@@ -15,7 +15,7 @@
  * they keep agreeing on it.
  */
 import { deriveTone, isNegativePolarityMetric } from '@/lib/coachhelm/tone-derivation';
-import type { InsightComparisonSource, InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightComparisonSource, InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import type { RankableEvidenceInsight } from './insight-delivery-ranking';
 
 /** 3 open reads per player (03 S7; open question 2, default taken). */

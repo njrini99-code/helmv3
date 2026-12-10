@@ -14,7 +14,7 @@ import { createClient } from '@/lib/supabase/server';
 import {
   coachHelmIntelligence,
   isCoachHelmEnabledForPlayer
-} from '@/lib/coachhelm/v2';
+} from '@/lib/coachhelm/core';
 import { logAIGeneration } from '@/lib/admin-logger';
 import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';

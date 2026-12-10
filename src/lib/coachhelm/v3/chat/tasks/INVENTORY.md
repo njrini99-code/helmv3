@@ -8,7 +8,7 @@ to the app on purpose.
 
 Every exported `async function` in `src/app/golf/actions/**` and `src/app/actions/**` (618), less the admin, CRM and
 demo files, less the reads (names beginning get, load, fetch, list, check and the like) and less the five baseball
-message actions: **304 actions that change something.** The same function exported from two files is counted twice,
+message actions: **303 actions that change something.** The same function exported from two files is counted twice,
 as it is two entry points. Each was set against the tools in `../tasks.ts`, `../readers-direct.ts` and this folder
 (TOOLS.md §3 is TOOLS's own list) and against the redesign's promises: `design/refresh/coachhelm/AGENT_KIT.md`,
 `TASK_FIELDS.md` §4 ("Status of every flow") and the Ask and quick chat 05 to 08 files.
@@ -139,7 +139,6 @@ the reasons below are the real ones.
 | `updateGolfMessage` | `actions/messages.ts` | none yet | Edit a sent message. |
 | `updateMessage` | `actions/messages.ts` | none, on purpose | other sports’ or the generic messages action |
 | `updateNotificationPreferences` | `actions/notification-preferences.ts` | none, on purpose | account settings |
-| `generateAlerts` | `golf/actions/alerts.ts` | none: not a request | bookkeeping the app does by itself (read state, generation, caches); nobody asks for it |
 | `completeAnnouncementTask` | `golf/actions/announcements.ts` | none yet | An announcement’s task. |
 | `createEnrichedAnnouncement` | `golf/actions/announcements.ts` | tool exists | create_team_announcement |
 | `deleteAnnouncement` | `golf/actions/announcements.ts` | none, on purpose | deletes or removes something |

@@ -18,7 +18,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 // ---------------------------------------------------------------------------
 // Module-boundary mocks

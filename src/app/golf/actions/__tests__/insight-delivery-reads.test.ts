@@ -16,7 +16,7 @@ import {
   READS_STRENGTH_MAX,
 } from '@/app/golf/actions/insight-delivery-reads';
 import type { RankableEvidenceInsight } from '@/app/golf/actions/insight-delivery-ranking';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 type Ev = Partial<InsightEvidence>;
 type Over = Partial<Omit<RankableEvidenceInsight, 'evidence'>> & { ev?: Ev };

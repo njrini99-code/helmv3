@@ -2,7 +2,7 @@
  * CoachHelm shared engine — sport-agnostic evidence + confidence types (W10.1).
  *
  * PURE RE-HOME. These shapes were born in the golf engine
- * (`@/lib/coachhelm/v2/insights/types`) but carry NOTHING golf-specific: a
+ * (`@/lib/coachhelm/core/insights/types`) but carry NOTHING golf-specific: a
  * confidence blend, a structured root-cause diagnosis, lifecycle states, and
  * a severity ordinal apply equally to a golf round and a baseball box score.
  * They are re-homed here so BaseballHelm (Wave 10) can reuse the exact same
@@ -11,7 +11,7 @@
  * backward; replicate the registry exactly").
  *
  * SAFETY CONTRACT: the golf source file
- * (`src/lib/coachhelm/v2/insights/types.ts`) keeps its OWN canonical
+ * (`src/lib/coachhelm/core/insights/types.ts`) keeps its OWN canonical
  * definitions UNCHANGED so the 40+ golf import sites resolve byte-for-byte as
  * before. This file is a NEW, additive, structurally-identical home for the
  * sport-agnostic subset. The golf types and these are kept deliberately in

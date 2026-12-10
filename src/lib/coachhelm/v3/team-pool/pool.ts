@@ -38,7 +38,7 @@ import type {
   InsightEvidence,
   InsightSampleUnit,
   InsightUnit,
-} from '@/lib/coachhelm/v2/insights/types';
+} from '@/lib/coachhelm/core/insights/types';
 
 /** `03` §5.2 / brief: rostered players with a countable round in the window. */
 export const TEAM_POOL_MIN_ROSTER = 5;

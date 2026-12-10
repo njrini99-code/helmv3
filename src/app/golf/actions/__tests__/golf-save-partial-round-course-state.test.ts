@@ -39,7 +39,7 @@ vi.mock('next/cache', () => ({
 vi.mock('@/lib/server-error-logger', () => ({
   logServerError: vi.fn(async () => undefined),
 }));
-vi.mock('@/lib/coachhelm/v2/post-round-trigger', () => ({
+vi.mock('@/lib/coachhelm/core/post-round-trigger', () => ({
   triggerPostRoundAnalysis: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/cache/golf-stats-calculator', () => ({

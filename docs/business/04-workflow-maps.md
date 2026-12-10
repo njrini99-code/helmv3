@@ -131,7 +131,7 @@ CoachHelm is not a separate product — it is the AI insight/narrative layer emb
 
 ```
 Trigger: round submit (workflow 1) -> triggerPlayerInsightsAfterRound()
-  -> src/lib/coachhelm/v2/orchestrator.ts (main pipeline, ~1500 lines)
+  -> src/lib/coachhelm/core/orchestrator.ts (main pipeline, ~1500 lines)
        gate.ts            — feature flags (global / per-user / per-team) gate the whole run
        mining/*            — pattern-miner, shot-pattern-miner, causal-engine,
                               correlation-engine, pressure-analysis, resilience-analysis

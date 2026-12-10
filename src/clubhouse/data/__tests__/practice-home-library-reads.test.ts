@@ -19,7 +19,7 @@ vi.mock('@/lib/coachhelm/v3/chat/context', () => ({ resolveCoachChatContext: vi.
 vi.mock('@/lib/coachhelm/v3/chat/practice-reads', () => ({ getTeamStrokesGained: vi.fn(async () => null) }));
 vi.mock('../team-sg', () => ({ loadTeamStrokesGained: vi.fn() }));
 const gate = vi.hoisted(() => ({ on: true, calls: [] as string[] }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({
+vi.mock('@/lib/coachhelm/core/gate', () => ({
   isCoachHelmEnabledForCoach: vi.fn(async (id: string) => {
     gate.calls.push(id);
     return { effectivelyEnabled: gate.on };

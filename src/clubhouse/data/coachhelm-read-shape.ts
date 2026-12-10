@@ -1,6 +1,6 @@
 import { splitSentences } from '@/lib/utils/sentences';
 import type { EvidenceInsight } from '@/app/golf/actions/insight-delivery';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { CAUSAL } from '@/lib/coachhelm/reads/player-cause';
 import { plainConfidenceReason } from '@/lib/coachhelm/shared/confidence-reason';
 import { teamPoolLine } from '@/lib/coachhelm/reads/team-pool-line';

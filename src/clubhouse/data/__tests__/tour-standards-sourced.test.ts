@@ -11,7 +11,7 @@ vi.mock('server-only', () => ({}));
 vi.mock('../../lib/track-server', () => ({ chLogServer: vi.fn() }));
 const tables = vi.hoisted(() => ({ current: {} as import('../../__tests__/supabase-fake').ChFakeTables }));
 vi.mock('@/lib/supabase/server', async () => (await import('../../__tests__/supabase-fake')).fakeServer(tables));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({
+vi.mock('@/lib/coachhelm/core/gate', () => ({
   isCoachHelmEnabledForCoach: vi.fn(async () => ({ effectivelyEnabled: true, disabledBy: null, disabledReason: null })),
   isCoachHelmEnabledForPlayer: vi.fn(async () => ({ effectivelyEnabled: true, disabledBy: null, disabledReason: null })),
 }));

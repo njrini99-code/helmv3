@@ -33,7 +33,7 @@ The foundation everything runs on.
 |------|---------|-----------|------------------|------------------|-------|
 | **Vercel AI Gateway** | Primary LLM routing for CoachHelm (narrative, hero insight, coach chat) | Vercel platform feature (used via the `ai` SDK) | `src/lib/coachhelm/v3/llm/compose.ts` (routing via `generateText`), `src/lib/coachhelm/v3/llm/types.ts` (model strings), `src/lib/coachhelm/v3/chat/agent.ts` | No (outputs surface as insights) | **Verified in source.** Gateway path uses OIDC + Vercel credits (per `agent.ts` comment); routes to Claude models. Not a package.json dependency |
 | **Anthropic (Claude) via `@ai-sdk/anthropic` + `ai` SDK** | Direct-to-Anthropic fallback when a key is set | Paid API | `@ai-sdk/anthropic ^3.0.81`, `ai 6.0.197`; `src/lib/coachhelm/v3/chat/agent.ts` reads `ANTHROPIC_API_KEY` | No | Fallback path: `agent.ts` uses the direct Anthropic provider when `ANTHROPIC_API_KEY` is present, otherwise the Gateway model string |
-| **CoachHelm insight / NLG engine** | Helm's own AI layer: mining, prediction, learning, natural-language generation | In-house | `src/lib/coachhelm/v2/` (and `v3/`); ref `memory/context/coachhelm-ai.md` | Yes (insights, alerts, round reviews are the product) | Not a vendor — Helm-built on top of Claude |
+| **CoachHelm insight / NLG engine** | Helm's own AI layer: mining, prediction, learning, natural-language generation | In-house | `src/lib/coachhelm/core/` (and `v3/`); ref `memory/context/coachhelm-ai.md` | Yes (insights, alerts, round reviews are the product) | Not a vendor — Helm-built on top of Claude |
 
 ---
 
@@ -65,8 +65,8 @@ Two AI reviewers run in parallel on every PR, plus a local gate that mirrors the
 | **Vitest** | Unit / integration / RLS / business test runner | Open-source | `vitest ^4.0.18`; `vitest.config.ts` | No | Split by project: unit, integration, rls, business |
 | **Playwright** | E2E browser tests (+ axe a11y) | Open-source | `@playwright/test ^1.57`, `@axe-core/playwright`; `playwright.config.ts`; `e2e/` | No | Runs in GHA on every PR (per CLAUDE.md) |
 | **Knip** | Dead-code / unused-export detection | Open-source | `knip ^5.86`; `knip.json` | No | Runs in the CircleCI `weekly` workflow |
-| **Stryker** | Mutation testing on `src/lib/coachhelm/v2/` | Open-source | `.circleci/config.yml` (`stryker-coachhelm` job) only | No | **Not a package.json dependency** — installed on demand in CircleCI (`npm install --no-save @stryker-mutator/*` + `npx stryker run`) |
-| **fast-check** | Property-based testing | Open-source | `fast-check ^4.8`; e.g. `src/lib/coachhelm/v2/shot-analysis/__tests__/shot-level-sg.property.test.ts` | No | Best fit: SG calc, qualifier scoring, state machines |
+| **Stryker** | Mutation testing on `src/lib/coachhelm/core/` | Open-source | `.circleci/config.yml` (`stryker-coachhelm` job) only | No | **Not a package.json dependency** — installed on demand in CircleCI (`npm install --no-save @stryker-mutator/*` + `npx stryker run`) |
+| **fast-check** | Property-based testing | Open-source | `fast-check ^4.8`; e.g. `src/lib/coachhelm/core/shot-analysis/__tests__/shot-level-sg.property.test.ts` | No | Best fit: SG calc, qualifier scoring, state machines |
 | **External linters** (gitleaks, semgrep, ast-grep, actionlint, yamllint, markdownlint, shellcheck, ruff/pylint, sqlfluff, hadolint, checkov) | Secret scan, static analysis, config/lint safety | Open-source CLIs | Review Gate + CodeRabbit config; `.gitleaks.toml`, `.coderabbitignore` | No | Not npm deps; run by the review toolchain |
 
 ---

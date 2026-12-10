@@ -1,4 +1,4 @@
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { LADDER_RUNGS, type LadderRung } from '@/lib/coachhelm/v3/support/ladder';
 import { shapeLifecycle, shortDate, type LifecycleWord, type ShapeableRead } from '@/lib/coachhelm/v3/lifecycle/delivery-shape';
 import type { LifecycleEvidence } from '@/lib/coachhelm/v3/lifecycle/types';

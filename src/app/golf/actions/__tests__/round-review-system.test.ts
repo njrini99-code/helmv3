@@ -134,7 +134,7 @@ vi.mock('@/lib/auth/verify-player-access', () => ({
   verifyRoundBelongsToPlayer: vi.fn(async () => true),
 }));
 
-vi.mock('@/lib/coachhelm/v2', () => ({
+vi.mock('@/lib/coachhelm/core', () => ({
   coachHelmIntelligence: { generateRoundReview: vi.fn() },
   isCoachHelmEnabledForPlayer: vi.fn(async () => ({ effectivelyEnabled: false })),
 }));
@@ -157,7 +157,7 @@ vi.mock('@/lib/auth/action-rate-limit', () => ({
 
 import { getStatAverages, generateAndStoreRoundReview } from '../round-review-system';
 import { gateCoachHelmEngineCall } from '@/lib/auth/action-rate-limit';
-import { coachHelmIntelligence, isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/v2';
+import { coachHelmIntelligence, isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/core';
 import { logServerError } from '@/lib/server-error-logger';
 
 const PLAYER_ID = '11111111-1111-1111-1111-111111111111';

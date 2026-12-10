@@ -202,7 +202,7 @@ describe('METRIC_SOURCE registry coverage (drift catcher)', () => {
   });
 
   it('lookupMetricSource classifies v2-mining legacy metric families as intentional-null', () => {
-    // v2 mining (`src/lib/coachhelm/v2/mining/*`) and retired generators
+    // v2 mining (`src/lib/coachhelm/core/mining/*`) and retired generators
     // emit per-bucket metric names that the v3 attribution cron cannot
     // attribute today (no per-round shot-level cache). They must resolve
     // to intentional-null so the cron stops logging registry-drift

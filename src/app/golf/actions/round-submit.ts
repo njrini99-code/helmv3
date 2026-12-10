@@ -4,7 +4,7 @@ import { createHash } from 'crypto';
 import { after } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { fromUntyped } from '@/lib/supabase/untyped';
-import { postRoundTrigger } from '@/lib/coachhelm/v2/post-round-trigger';
+import { postRoundTrigger } from '@/lib/coachhelm/core/post-round-trigger';
 // Plain server module, NOT a 'use server' export surface — imported for use
 // here, never re-exported (see the header of progress-drivers.ts).
 import {

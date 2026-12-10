@@ -18,7 +18,7 @@ import { createClient } from '@/lib/supabase/server';
 import { logServerError } from '@/lib/server-error-logger';
 import { getConversation, listMessagesPage, MESSAGE_PAGE_DEFAULT, MESSAGE_PAGE_MAX, patchConversation } from '@/lib/coachhelm/v3/chat/persistence';
 import { describeError } from '@/lib/utils/describe-error';
-import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/v2/gate';
+import { isCoachHelmEnabledForCoach } from '@/lib/coachhelm/core/gate';
 import { resolveCoachTeamIdWithCookie } from '@/lib/golf/resolve-team-server';
 
 type Params = { params: Promise<{ id: string }> };

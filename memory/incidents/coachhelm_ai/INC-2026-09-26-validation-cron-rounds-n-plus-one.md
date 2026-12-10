@@ -8,7 +8,7 @@
 
 ## What was wrong
 
-`resolveActualValue` (`src/lib/coachhelm/v2/learning/outcome-validator.ts`)
+`resolveActualValue` (`src/lib/coachhelm/core/learning/outcome-validator.ts`)
 issued one `golf_rounds` read per ripe prediction, and the cron
 (`src/app/api/cron/coachhelm-validation/route.ts`) called it in a loop. On
 2026-09-26 every hourly run re-checked the same 115 predictions (all
@@ -30,7 +30,7 @@ the per-prediction read is not.
 
 ## Proof
 
-- `src/lib/coachhelm/v2/learning/__tests__/outcome-validator.prefetch.test.ts`:
+- `src/lib/coachhelm/core/learning/__tests__/outcome-validator.prefetch.test.ts`:
   4 tests, all fail on origin/main 3d163873b (`prefetchCandidateRounds is not a
   function`) and pass with the fix. They cover one read per batch,
   per-prediction windows, truncation fallback, and the all-invalid batch.

@@ -31,7 +31,7 @@
  * metric and therefore never receive a trend.
  * ========================================================================== */
 
-import type { InsightCategory } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCategory } from '@/lib/coachhelm/core/insights/types';
 import type { ThemeTrend, ThemeTrendDirection } from '@/lib/coachhelm/v3/themes/types';
 
 /**

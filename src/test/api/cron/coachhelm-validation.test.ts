@@ -6,7 +6,7 @@ vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: vi.fn(),
 }));
 
-vi.mock('@/lib/coachhelm/v2/learning/outcome-validator', () => ({
+vi.mock('@/lib/coachhelm/core/learning/outcome-validator', () => ({
   validatePredictionAgainstOutcome: vi.fn(),
   // The route batches the rounds read first; an empty map means every
   // prediction falls back to its own read, which these tests stub out.
@@ -20,7 +20,7 @@ vi.mock('@/lib/server-error-logger', () => ({
 
 import { GET } from '@/app/api/cron/coachhelm-validation/route';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { validatePredictionAgainstOutcome } from '@/lib/coachhelm/v2/learning/outcome-validator';
+import { validatePredictionAgainstOutcome } from '@/lib/coachhelm/core/learning/outcome-validator';
 
 const createAdminMock = vi.mocked(createAdminClient);
 const validateMock = vi.mocked(validatePredictionAgainstOutcome);

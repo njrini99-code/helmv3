@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ComparisonLine, InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { ComparisonLine, InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { teamPoolLine } from '../team-pool-line';
 
 // Synthetic values only.

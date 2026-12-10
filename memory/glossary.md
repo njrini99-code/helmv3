@@ -273,7 +273,7 @@ ALL golf tables use the `golf_` prefix. Never query without it.
 | GolfCoach, GolfPlayer, GolfTeam, GolfRound, GolfHole, GolfShot | `src/lib/types/golf.ts` |
 | GolfCourse, GolfCourseHole, GolfCourseTee | `src/lib/types/golf-course.ts` |
 | CoachPhilosophy, AlertType | `src/lib/coachhelm/types.ts` |
-| V2 Intelligence types | `src/lib/coachhelm/v2/types.ts` |
+| V2 Intelligence types | `src/lib/coachhelm/core/types.ts` |
 | CalendarEvent, CalendarFeed | `src/lib/types/calendar.ts` |
 | All types re-exported from | `src/lib/types/index.ts` |
 

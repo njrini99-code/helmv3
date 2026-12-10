@@ -21,7 +21,7 @@
  *
  * NOTE on the v2-mining `approach_direction_*` family (ui-tone-2): those
  * per-bucket metric ids (e.g. `approach_direction_<150_left`) are emitted
- * by `src/lib/coachhelm/v2/mining/approach-analytics.ts`, are deliberately
+ * by `src/lib/coachhelm/core/mining/approach-analytics.ts`, are deliberately
  * classified as legacy `intentional-null` in
  * `src/lib/coachhelm/v3/causality/metric-sources.ts`, and use bucket tokens
  * (`<`, `+`) that violate the canonical snake_case `metric_id` format. They

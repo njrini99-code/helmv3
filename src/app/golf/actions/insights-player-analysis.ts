@@ -1,15 +1,15 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { coachHelmIntelligence, isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/v2';
+import { coachHelmIntelligence, isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/core';
 import type {
   ComposedInsight,
   MinedPattern,
   PerformancePrediction,
   PlayerAnalysis,
   PlayerTrajectorySummary,
-} from '@/lib/coachhelm/v2/types';
-import { TrajectoryForecaster } from '@/lib/coachhelm/v2/prediction/trajectory-forecaster';
+} from '@/lib/coachhelm/core/types';
+import { TrajectoryForecaster } from '@/lib/coachhelm/core/prediction/trajectory-forecaster';
 import { logServerError, logServerException } from '@/lib/server-error-logger';
 import {
   verifyPlayerAccess as sharedVerifyPlayerAccess,

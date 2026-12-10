@@ -12,7 +12,7 @@ const delivery = vi.hoisted(() => ({ feed: vi.fn(), heads: vi.fn(), themes: vi.f
 vi.mock('@/app/golf/actions/insight-delivery', () => ({ getInsightsForPlayer: delivery.feed, getTopInsightsForPlayers: delivery.heads, getThemesForPlayer: delivery.themes }));
 vi.mock('@/lib/coachhelm/v3/goals/loader', () => ({ loadActiveGoals: vi.fn(), loadRecentlyAchievedGoals: vi.fn() }));
 const gates = vi.hoisted(() => ({ coach: vi.fn() }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({ isCoachHelmEnabledForCoach: gates.coach, isCoachHelmEnabledForPlayer: vi.fn() }));
+vi.mock('@/lib/coachhelm/core/gate', () => ({ isCoachHelmEnabledForCoach: gates.coach, isCoachHelmEnabledForPlayer: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/chat/request-cache', () => ({ getCoachProgramPulse: async () => ({ items: [], as_of: '2026-10-14T12:00:00Z', players_with_recent_rounds: 2, active_roster: 2 }), getCoachChatContext: async () => ({ roster: [] }) }));
 const compute = vi.hoisted(() => ({ spy: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/team-pattern/pattern', async (orig) => {

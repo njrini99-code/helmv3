@@ -4,7 +4,7 @@
 counterfactuals, genome, goals, intent, LLM composition, chat, qualifying,
 ranking and visibility code belongs here.
 
-v2 (`../v2`) is still on the live path (post-round trigger, orchestrator,
-`insights/types` and `insights/upsert`), and 15 files in this folder import its
-insight types or upsert helper. Do not add new v2 imports. The retirement plan
-and the list of remaining v2 importers are in [`../README.md`](../README.md).
+The engine's entry and plumbing live in `../core` (formerly `../v2`, renamed
+2026-12-10): the post-round trigger, the orchestrator that runs these
+generators, the gate, and `insights/types` and `insights/upsert`, which 25 files
+in this folder import. The layout is in [`../README.md`](../README.md).

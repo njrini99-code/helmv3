@@ -44,7 +44,7 @@ const h = vi.hoisted(() => ({
 vi.mock('@sentry/nextjs', () => ({ setConversationId: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: vi.fn(async () => h.db.client) }));
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn(() => h.admin.client), getServiceRoleKey: () => 'a-secret-only-the-server-holds' }));
-vi.mock('@/lib/coachhelm/v2/gate', () => ({
+vi.mock('@/lib/coachhelm/core/gate', () => ({
   isCoachHelmEnabledForCoach: vi.fn(async () => ({ effectivelyEnabled: true })),
   isCoachHelmEnabledForPlayer: vi.fn(async () => ({ effectivelyEnabled: true })),
 }));

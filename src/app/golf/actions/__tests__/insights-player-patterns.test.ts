@@ -119,8 +119,8 @@ vi.mock('@/lib/auth/verify-player-access', async (importOriginal) => ({
   // 'coach' with no coachId skips the extra team lookups in the local wrapper.
   verifyPlayerAccess: vi.fn(async () => ({ allowed: true, reason: 'coach' as const })),
 }));
-vi.mock('@/lib/coachhelm/v2', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/coachhelm/v2')>()),
+vi.mock('@/lib/coachhelm/core', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/coachhelm/core')>()),
   isCoachHelmEnabledForPlayer: vi.fn(async () => ({ effectivelyEnabled: true })),
 }));
 

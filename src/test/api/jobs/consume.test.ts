@@ -10,7 +10,7 @@ vi.mock('@/lib/server-error-logger', () => ({
   logServerException: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('@/lib/coachhelm/v2/post-round-trigger', () => ({
+vi.mock('@/lib/coachhelm/core/post-round-trigger', () => ({
   postRoundTrigger: vi.fn().mockResolvedValue({ success: true }),
 }));
 
@@ -24,7 +24,7 @@ vi.mock('@/lib/notifications/push', () => ({
 
 import { GET } from '@/app/api/jobs/consume/route';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { postRoundTrigger } from '@/lib/coachhelm/v2/post-round-trigger';
+import { postRoundTrigger } from '@/lib/coachhelm/core/post-round-trigger';
 
 const createAdminMock = vi.mocked(createAdminClient);
 

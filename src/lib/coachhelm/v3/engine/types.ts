@@ -7,7 +7,7 @@
  */
 
 import type { MetricId } from '@/lib/coachhelm/v3/metrics/registry';
-import type { InsightCategory, InsightEvidence, InsightPriority } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCategory, InsightEvidence, InsightPriority } from '@/lib/coachhelm/core/insights/types';
 import type { ReadFloorShortfall } from './read-floors';
 
 /**

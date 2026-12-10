@@ -70,7 +70,7 @@ describe('player CoachHelm dashboard read contract', () => {
 
   it('the engine honours the read-only flag for both the generators and the composite synthesis', () => {
     const orchestrator = readFileSync(
-      join(process.cwd(), 'src/lib/coachhelm/v2/orchestrator.ts'),
+      join(process.cwd(), 'src/lib/coachhelm/core/orchestrator.ts'),
       'utf8',
     );
     expect(orchestrator).toContain('runInsightGenerators = true');
@@ -87,7 +87,7 @@ describe('player CoachHelm dashboard read contract', () => {
    */
   it('the read-only flag also stops the causal-relationship write', () => {
     const orchestrator = readFileSync(
-      join(process.cwd(), 'src/lib/coachhelm/v2/orchestrator.ts'),
+      join(process.cwd(), 'src/lib/coachhelm/core/orchestrator.ts'),
       'utf8',
     );
     expect(orchestrator).toContain(

@@ -27,7 +27,7 @@ import { BaseGenerator } from '../generator-base';
 import { __resetRoundIndexMemo } from '../read-window';
 import { readsBehindNewestRound } from '../sweep-freshness';
 import type { ComposedContent, GeneratorAggregate, InsightCategory, MetricId } from '../types';
-import type { InsightInput } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightInput } from '@/lib/coachhelm/core/insights/types';
 
 interface Agg extends GeneratorAggregate {
   attempts: number;

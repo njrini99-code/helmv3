@@ -11,7 +11,7 @@
  * a new golf_coach_insights row keyed on a v3:composite: signature.
  */
 
-import type { InsightCategory, InsightCoachCopy, InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCategory, InsightCoachCopy, InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 // P0-05: the structured-diagnosis types are defined alongside InsightEvidence
 // (its canonical home) to avoid an import cycle, and re-exported here so v3
@@ -20,7 +20,7 @@ export type {
   CausalityLevel,
   DiagnosisDriver,
   Diagnosis,
-} from '@/lib/coachhelm/v2/insights/types';
+} from '@/lib/coachhelm/core/insights/types';
 
 /**
  * Tier-1 insight as the composite layer sees it. Loaded from

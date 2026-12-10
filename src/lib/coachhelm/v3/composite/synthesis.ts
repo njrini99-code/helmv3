@@ -14,9 +14,9 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { upsertInsightV3, GATED_OUT } from '@/lib/coachhelm/v3/insights/upsert-v3';
 import { notifyCompositeInsight } from '@/lib/coachhelm/v3/notifications/notify';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
-import { isEvidenceRefusal } from '@/lib/coachhelm/v2/insights/upsert';
-import { calcConfidence } from '@/lib/coachhelm/v2/insights/types';
-import type { CausalityLevel, InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import { isEvidenceRefusal } from '@/lib/coachhelm/core/insights/upsert';
+import { calcConfidence } from '@/lib/coachhelm/core/insights/types';
+import type { CausalityLevel, InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import type { InsightPriority } from '@/lib/coachhelm/insight-types';
 // Import from the leaf registry, NOT the './index' barrel — the barrel
 // re-exports synthesizeForPlayer FROM this file, so importing COMPOSITE_RULES
@@ -32,7 +32,7 @@ import { describeError } from '@/lib/utils/describe-error';
 import { stampAndCheckRead } from '@/lib/coachhelm/v3/engine/read-window';
 import { coachCopyIssues } from '@/lib/coachhelm/v3/engine/coach-voice';
 import { compositeFamilyKey, sampleUnitFor } from '@/lib/coachhelm/v3/engine/read-floors';
-import type { InsightSampleUnit } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightSampleUnit } from '@/lib/coachhelm/core/insights/types';
 
 const COMPOSITE_PREFIX = 'composite';
 

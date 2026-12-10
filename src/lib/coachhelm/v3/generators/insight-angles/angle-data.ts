@@ -29,7 +29,7 @@ import {
   COUNTERFACTUAL_SUPPRESS_THRESHOLD,
   type CounterfactualProjection,
 } from '@/lib/coachhelm/v3/counterfactual/types';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 import { shotSgForRound, type RawShotRow, type ShotSgOptions } from './shot-sg';
 
 /** Newest countable rounds an angle reads (about one season). */

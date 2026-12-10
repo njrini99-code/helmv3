@@ -14,7 +14,7 @@ import {
   mapRowToRankable,
   type RankableEvidenceInsight,
 } from '@/app/golf/actions/insight-delivery-ranking';
-import type { InsightEvidence } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence } from '@/lib/coachhelm/core/insights/types';
 
 type Over = Partial<RankableEvidenceInsight> & { metric?: string; value?: number; windowEnd?: string };
 

@@ -41,7 +41,7 @@ vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: vi.fn(() => fake),
 }));
 
-vi.mock('@/lib/coachhelm/v2/post-round-trigger', () => ({
+vi.mock('@/lib/coachhelm/core/post-round-trigger', () => ({
   postRoundTrigger: vi.fn().mockResolvedValue({ success: true }),
 }));
 
@@ -54,7 +54,7 @@ vi.mock('@/lib/server-error-logger', () => ({
 }));
 
 import { GET } from '@/app/api/cron/coachhelm-safety-net/route';
-import { postRoundTrigger } from '@/lib/coachhelm/v2/post-round-trigger';
+import { postRoundTrigger } from '@/lib/coachhelm/core/post-round-trigger';
 
 const postRoundTriggerMock = vi.mocked(postRoundTrigger);
 

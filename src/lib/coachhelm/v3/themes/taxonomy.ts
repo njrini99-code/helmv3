@@ -13,7 +13,7 @@
  * `MetricId`s are `sg_ott` / `sg_around_green`. They intentionally differ.
  * ========================================================================== */
 
-import type { InsightCategory } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightCategory } from '@/lib/coachhelm/core/insights/types';
 import type { MetricId } from '@/lib/coachhelm/v3/metrics/registry';
 
 export interface ThemeDef {

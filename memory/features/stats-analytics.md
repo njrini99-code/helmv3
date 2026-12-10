@@ -49,7 +49,7 @@ The current architecture uses cached stats for performance. Cache invalidation m
 - `src/app/golf/actions/stats-intelligence.ts`
 - `src/app/golf/actions/player-profile-stats.ts`
 - `src/lib/cache/golf-stats-calculator.ts`
-- `src/lib/coachhelm/v2/stats/**`
+- `src/lib/coachhelm/core/stats/**`
 
 ## Core Data
 
@@ -352,8 +352,8 @@ still use `getPlayerStatsDashboardBundle`.
   GIR-by-lie gap needs 20 approach attempts from each lie; root-cause chains
   need 20 fairway + 15 rough approach samples. Owning files: the stats
   calculator (`src/lib/utils/golf-stats-calculator-shots.ts`), the insight
-  generator (`src/lib/coachhelm/v2/mining/stats-insight-generator.ts`), the
-  orchestrator (`src/lib/coachhelm/v2/orchestrator.ts`), and the two actions
+  generator (`src/lib/coachhelm/core/mining/stats-insight-generator.ts`), the
+  orchestrator (`src/lib/coachhelm/core/orchestrator.ts`), and the two actions
   (`src/app/golf/actions/stats-data.ts`,
   `src/app/golf/actions/shot-analytics.ts`). (STU, source:
   `golf-shot-schema-and-insight-thresholds.md` dated 2026-08-17; verified
@@ -417,8 +417,8 @@ still use `getPlayerStatsDashboardBundle`.
 ## Tests To Prefer
 
 - `src/app/golf/actions/__tests__/stats-data.test.ts`
-- `src/test/coachhelm/v2/stats/**`
-- `src/test/coachhelm/v2/shot-analysis/**`
+- `src/test/coachhelm/core/stats/**`
+- `src/test/coachhelm/core/shot-analysis/**`
 - Browser check for changed stats pages and mobile table/chart behavior.
 
 ## Related Docs

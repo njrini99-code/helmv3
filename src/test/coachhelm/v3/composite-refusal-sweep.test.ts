@@ -15,7 +15,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { InsightEvidenceRefusal } from '@/lib/coachhelm/v2/insights/upsert';
+import { InsightEvidenceRefusal } from '@/lib/coachhelm/core/insights/upsert';
 
 const upsertInsightV3 = vi.fn();
 const logServerError = vi.fn(async () => {});

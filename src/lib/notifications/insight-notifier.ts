@@ -1,7 +1,7 @@
 import { logServerError } from '@/lib/server-error-logger';
 import { dispatchCoachHelmNotification } from '@/lib/coachhelm/v3/notifications/dispatch';
 import type { NotificationCategory } from '@/lib/coachhelm/v3/notifications/router';
-import type { InsightEvidence, InsightLifecycleState } from '@/lib/coachhelm/v2/insights/types';
+import type { InsightEvidence, InsightLifecycleState } from '@/lib/coachhelm/core/insights/types';
 import { describeError } from '@/lib/utils/describe-error';
 
 /**
