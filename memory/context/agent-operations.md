@@ -156,53 +156,52 @@ Measured on 2026-12-09 after the config reset (#2810–#2819), with
 `npm run doctor -- --ui`, `claude mcp list` and the installed packages
 (chrome-devtools-mcp 1.15.0, Playwright 1.65.2, next-devtools-mcp 0.4.2, Next
 16.5.1). All six `.mcp.json` servers connect, `npm run clubhouse:check` is clean
-and next-devtools has every tool the `ux-check` skill names. Each item below is
-open until the owner decides or a PR closes it; re-measure before acting.
+and next-devtools has every tool the `ux-check` skill names. Re-measure before
+acting on anything still open.
 
-- **Local dev reads and writes PRODUCTION.** `.env.local` and
-  `.env.development.local` in the main checkout both name the production
-  project, and every worktree symlinks them (`scripts/new-worktree.sh` still
-  prints "no production writes", which describes agent policy, not the env).
-  A plain `npm run dev` plus a signed-in check writes real team data. The doctor
-  marks both NEEDS NICK. Until the owner points them at staging, use
-  `npm run clubhouse:signed-in` for signed-in UI work: it starts `next dev`
-  against staging with the env files blanked and mints the sessions.
-- **The `ux-check` "review with Nick in DevTools" workflow cannot run as
-  configured.** `open_devtools`, `reveal_in_devtools`, `get_devtools_comments`
-  and `resolve_devtools_comment` exist in chrome-devtools-mcp 1.15 but sit
-  behind a hidden flag the package marks "Internal WIP feature"
-  (`--devtoolsComments`); `.mcp.json` passes `--channel canary` but not that
-  flag, so the tools never load. Fix: add `--devtoolsComments` to the
-  `chrome-devtools` args (Canary is installed), or mark workflow 2 as
-  unavailable in the skill.
-- **No staging sessions are minted.** Signed-in W and C checks need
-  `node scripts/clubhouse/audit/session.mjs --role coach|player --base <url>`
-  (or `npm run clubhouse:signed-in`) first; the doctor reports NOT CONNECTED.
+Resolved the same day (owner's decisions, 2026-12-09):
+
+- **Local dev read and wrote production.** Now `.env.local` is staging, built by
+  `npm run env:staging`; the production set moved to `.env.dev-prod.local`,
+  which only `npm run dev:prod` loads; `npm run dev` refuses production; and
+  worktrees never link an env file that names production
+  (`docs/setup/ENVIRONMENT_VARIABLES.md`).
+- **DevTools comments** (`ux-check` workflow 2) needed chrome-devtools-mcp's
+  hidden `--devtoolsComments` flag, marked "Internal WIP feature" by the
+  package. It is on in `.mcp.json` and the Codex template, and the skill marks
+  the workflow experimental: if a release drops or renames the flag, the four
+  tools vanish and the workflow falls back to screenshots.
+- **Default browser.** Chrome DevTools for building, debugging and speed; a
+  final Playwright WebKit check at phone width before any UI change is done;
+  real Safari or the iPhone third. `.claude/rules/browsers.md`, `helm-tools`,
+  `ux-check` and the owner's user-level instructions all say this.
+- **A stale `safari` (community `safari-mcp`) server line** in `helm-tools` is
+  gone.
+
+Still open:
+
 - **The user-level `helm-design-studio` plugin (`/helm-design-studio:redesign`)
-  predates Clubhouse-only (last changed 2026-09-28).** Its redesign skill still
-  maps Fairway imports and builds a Fairway kit catalog, renders unreachable
-  states on a Fairway preview route that no longer exists (Clubhouse fixtures
-  live in `src/app/clubhouse-preview`), asks for a `ui-polish-reviewer` agent
-  that no longer exists (`clubhouse-design-reviewer` is the current one), and
-  signs coach and player in through production Supabase auth with real
-  accounts, using session files from 2026-09-28. The repo standard is minted
-  staging sessions (above). Rework it against `src/clubhouse/AGENTS.md`,
-  `.claude/rules/browsers.md` and the `ux-check` skill before the next redesign,
-  or disable it.
-- **Which browser is the default is stated two ways.** The owner's user-level
-  instructions say to default to "the Safari MCP tools (WebKit)" for UI checks;
-  `.claude/rules/browsers.md` makes Playwright WebKit (`playwright-webkit`, tier
-  W) the default and real Safari (`safari-native`, tier S) the second tier.
-  Both are WebKit, but S can't use the preloaded probes, `browser_snapshot`
-  boxes or video. Settle one wording in both places.
-- **`helm-tools` names a user-scope `safari` server (community `safari-mcp`)**
-  that `claude mcp list` does not show on 2026-12-09. Drop the line or
-  reinstall the server.
-- **Optional engines missing:** IBM Equal Access (`npm i -D
-  accessibility-checker-engine`; on 13 Nov it found issues axe missed) and
-  Appium + XCUITest (Simulator Safari taps). Safari's "Allow remote automation"
-  setting can't be read from a script, and tier D needs the iPhone on the cable;
-  both are NEEDS NICK in the doctor.
+  is disabled (owner, 2026-12-09) until it is rebuilt for Clubhouse.** Last
+  changed 2026-09-28, it maps Fairway imports and builds a Fairway kit catalog,
+  renders unreachable states on a Fairway preview route that no longer exists
+  (Clubhouse fixtures live in `src/app/clubhouse-preview`), asks for a
+  `ui-polish-reviewer` agent that no longer exists (`clubhouse-design-reviewer`
+  is the current one), and signs coach and player in through production
+  Supabase auth with real accounts. A rebuild starts from
+  `src/clubhouse/AGENTS.md`, `.claude/rules/browsers.md`, the `ux-check` skill
+  and minted staging sessions.
+- **The `helm-redesign-ideas` plugin** (uploaded to the owner's claude.ai
+  account, "My Uploads") still describes GolfHelm as "the Fairway design
+  system" and ships Fairway kit and token references. It is edited in claude.ai,
+  not in this repo.
+- **Staging sessions** for signed-in W and C checks:
+  `node scripts/clubhouse/audit/session.mjs --role coach|player --base <url>`,
+  or `npm run clubhouse:signed-in`.
+- **Skipped for now (owner, 2026-12-09):** IBM Equal Access (a second
+  accessibility engine; on 13 Nov it found issues axe missed) and Appium +
+  XCUITest (Simulator Safari taps). Safari's "Allow remote automation" setting
+  can't be read from a script, and tier D needs the iPhone on the cable; both
+  are NEEDS NICK in the doctor.
 
 ## Open, unresolved
 

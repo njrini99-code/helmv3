@@ -45,6 +45,7 @@
     "db:types": "bash scripts/db/gen-db-types.sh",
     "db:types:check": "bash scripts/db/check-types-drift.sh",
     "dev": "node scripts/dev.mjs",
+    "dev:prod": "node scripts/dev-prod.mjs",
     "dev:scan": "node scripts/fetch-react-scan.mjs && HELM_REACT_SCAN=1 node scripts/dev.mjs",
     "dev:stop-idle": "node scripts/dev-stop-idle.mjs",
     "ios:dev": "bash scripts/ios-dev.sh",
@@ -205,7 +206,8 @@
     "clubhouse:clickables": "node scripts/clubhouse/clickable-map.mjs",
     "clubhouse:controls": "node scripts/clubhouse/clickable-map.mjs --assign && node scripts/clubhouse/registry.mjs sync",
     "clubhouse:premium": "node scripts/clubhouse/premium-capture.mjs",
-    "clubhouse:discover": "node scripts/clubhouse/discover.mjs"
+    "clubhouse:discover": "node scripts/clubhouse/discover.mjs",
+    "env:staging": "node scripts/env-staging.mjs"
   },
   "keywords": [],
   "author": "",

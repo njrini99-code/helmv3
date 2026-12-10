@@ -157,7 +157,7 @@ describe('createWorkspace — what it writes', () => {
       reattached: false,
       upstream: null,
     });
-    expect(summary).toContain('env         shared canonical runtime, no production writes');
+    expect(summary).toContain('env         shared runtime from the main checkout; env files that name production are not linked');
     expect(summary).not.toContain('env         local, no production writes');
   });
 
@@ -240,6 +240,19 @@ describe('createWorkspace — what it writes', () => {
     writeFileSync(join(result.path, 'supabase/.temp/local-stack-marker'), 'local');
     expect(existsSync(join(seed, 'supabase/.temp/local-stack-marker'))).toBe(false);
     expect(git(['status', '--porcelain'], result.path)).toBe('');
+  });
+
+  it('links the staging env files and never one that names the production database', async () => {
+    writeFileSync(join(seed, '.env.local'), 'NEXT_PUBLIC_SUPABASE_URL=https://ybmwektreyrwjscxlogv.supabase.co\n');
+    writeFileSync(join(seed, '.env.development.local'), 'NEXT_PUBLIC_SUPABASE_URL=https://qmnssrrolpinvwjjnufo.supabase.co\n');
+    writeFileSync(join(seed, '.env.production.local'), 'SUPABASE_URL=https://qmnssrrolpinvwjjnufo.supabase.co\n');
+    writeFileSync(join(seed, '.env.dev-prod.local'), 'SUPABASE_URL=https://qmnssrrolpinvwjjnufo.supabase.co\n');
+    const result = await createWorkspace({ name: 'staging-env', repo: seed, home });
+    expect(result.runtime.linked).toContain('.env.local');
+    expect(result.runtime.production).toEqual(['.env.development.local', '.env.production.local']);
+    for (const name of ['.env.development.local', '.env.production.local', '.env.dev-prod.local']) {
+      expect(existsSync(join(result.path, name))).toBe(false);
+    }
   });
 
   it('does not fabricate an empty environment when canonical has none', async () => {

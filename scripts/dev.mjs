@@ -29,6 +29,7 @@ import { totalmem } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runGuardedDev } from './lib/dev-memory-guard.mjs';
+import { effectiveSupabaseUrl, PROD_REF } from './lib/env-files.mjs';
 import { liveDevServers } from './dev-stop-idle.mjs';
 import { DEV_IDLE_MS, devBundlerArgs, devMaxOthers, otherServersWarning, planDevStart, pressureRefuses } from './lib/dev-memory.mjs';
 import { devPort, nextPort, PORT_MIN } from './lib/dev-port.mjs';
@@ -72,6 +73,21 @@ if (!explicit) {
 }
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+// Local development reads staging (owner, 2026-12-09). Refuse to start against production unless `npm run dev:prod`
+// asked for it on purpose (it sets HELM_DEV_PROD=1 and passes .env.dev-prod.local).
+{
+  const { url, from } = effectiveSupabaseUrl(ROOT);
+  if (url.includes(PROD_REF) && process.env.HELM_DEV_PROD !== '1') {
+    console.error(
+      `[dev] Refusing to start: NEXT_PUBLIC_SUPABASE_URL from ${from} points at the PRODUCTION database.\n` +
+        '[dev] Local development reads staging. Run `npm run env:staging` to rebuild .env.local for staging, or\n' +
+        '[dev] `npm run dev:prod` when you mean to work against real data.',
+    );
+    process.exit(1);
+  }
+  if (process.env.HELM_DEV_PROD === '1') console.log('[dev] PRODUCTION database: everything this server writes is real.');
+}
 
 /** The kernel's memory pressure level (1 normal, 2 warning, 4 critical); 1 off macOS or when unreadable. */
 function pressureLevel() {

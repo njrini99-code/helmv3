@@ -6,10 +6,13 @@ description: Four UI/UX workflows that use the newest parts of next-devtools, Ch
 # UX check
 
 Four workflows. Pick the one that matches the ask; each ends with evidence that names its tier
-(`.claude/rules/browsers.md`: **W** WebKit lab, **S** real Safari, **D** real iPhone, **C** Chromium).
+(`.claude/rules/browsers.md`: **C** Chrome DevTools, the default for building, debugging and speed; **W**
+Playwright WebKit at phone width, the final check every UI change gets before it is done; **S** real Safari and
+**D** real iPhone, third).
 `helm-tools` is the full tool reference; this file is the order to use them in.
 
-Start a dev server first (`npm run dev`). next-devtools finds it on its own: `nextjs_index` lists the
+Start a dev server first (`npm run dev`; it reads staging and refuses production, and `npm run dev:prod` is the
+deliberate way to real data). next-devtools finds it on its own: `nextjs_index` lists the
 port and the runtime tools, and every Next call below is `nextjs_call` with that port.
 
 ## 1. While building a screen (minutes, no build)
@@ -22,9 +25,9 @@ port and the runtime tools, and every Next call below is `nextjs_call` with that
 3. **Signed in as Nick (C):** Claude in Chrome uses his real Chrome session, so screens that need his
    account or real data are reachable without a minted state (production: look only, per
    `.claude/rules/browsers.md`).
-4. **Look at it, phone first (W).** `playwright-webkit`: `browser_navigate`, `browser_snapshot`,
-   `browser_take_screenshot`. Then `browser_emulate_media` with `colorScheme: "dark"` and screenshot again.
-   Desktop: `playwright` at 1440×932.
+4. **Look at it (C).** `chrome-devtools`: `new_page`, `take_snapshot`, `take_screenshot`; `emulate` with
+   `viewport: "402x874x3,mobile,touch"` for a phone-sized look and `colorScheme: "dark"` for dark mode. This is
+   the working view while you build; it is still Chromium.
 5. **Find the code.** React Grab (`window.__REACT_GRAB__.getSource(el)`) names the component and
    file:line of anything on the page. `npm run dev:scan` adds React Scan outlines for re-renders.
 6. **Why is it styled that way (C)?** `chrome-devtools` → `take_snapshot`, then `get_css_styles` with
@@ -35,20 +38,27 @@ port and the runtime tools, and every Next call below is `nextjs_call` with that
    read the values with `list_console_messages`. No `console.log` edits, no pausing. Use `wait_for`
    with `visible: true` to wait for what the user would actually see.
 
-8. **Lock it in once Nick approves (W).** Add a Playwright test with `expect(page).toMatchAriaSnapshot()`
+8. **Before you call it done (W).** Every UI change gets a final pass in `playwright-webkit` at phone width
+   (402 px): `browser_navigate`, `browser_snapshot` (its boxes show overflow and small targets),
+   `browser_take_screenshot`, then `browser_emulate_media` with `colorScheme: "dark"` and screenshot again. The
+   iOS app renders with WebKit, so a screen seen only in Chrome is not done.
+9. **Lock it in once Nick approves (W).** Add a Playwright test with `expect(page).toMatchAriaSnapshot()`
    for the screen's structure (roles, names, order; 1.65 skips text the browser does not render) and
    `toHaveScreenshot()` for pixels (WebP since 1.64). Structure snapshots survive restyles; pixel
    snapshots catch them. The repo has two pixel specs and no aria snapshots yet.
-9. **Tests for a whole flow:** the Playwright Test Agents. `playwright-test-planner` explores a flow
+10. **Tests for a whole flow:** the Playwright Test Agents. `playwright-test-planner` explores a flow
    and saves a plan to `specs/`, `playwright-test-generator` turns the plan into tests in `e2e/agents/`,
    `playwright-test-healer` fixes a failing one (locators only; a changed assertion goes to Nick).
    Setup and sign-in: the header of `playwright.agents.config.ts`.
 
 ## 2. Review with Nick in DevTools (comments)
 
-Chrome DevTools MCP now carries DevTools comments: Nick clicks an element in DevTools, writes what is
-wrong, and the agent reads, fixes and replies in the same thread. Needs Chrome 159+; the server runs
-Canary for this (`--channel canary` in `.mcp.json`; stable is 158). Headed only.
+**Experimental.** Chrome DevTools MCP carries DevTools comments: Nick clicks an element in DevTools, writes
+what is wrong, and the agent reads, fixes and replies in the same thread. The four tools sit behind
+`--devtoolsComments`, a hidden flag the package marks "Internal WIP feature" (on in `.mcp.json` since
+2026-12-09; it can change or disappear in any chrome-devtools-mcp release). Needs Chrome 159+; the server runs
+Canary for this (`--channel canary`; stable is 158). Headed only. If a tool is missing or fails, say so and
+fall back to screenshots.
 
 1. `new_page` to the screen, then `open_devtools`.
 2. `reveal_in_devtools` with the uid of what changed (`panelName: "elements"`), so Nick lands on it.
