@@ -95,7 +95,7 @@ and `claude-artifacts` (private pages). Details for all of them: the
 ## What is actually enforced
 The generated inventory `docs/CONTROL_PLANE_ENFORCEMENT.md` lists every hook, permission rule and CI
 check and what each really blocks. No permission rule or hook blocks Bash or Git. One owner-set rule gates tools: Vercel connector deploy, promote,
-rollback, rolling-release, alias and domain-purchase tools ask first; on Nick's machine a
+rollback, rolling-release, alias, domain-purchase, pause and firewall tools ask first; on Nick's machine a
 user-level hook (`~/.claude/hooks/vercel-deploy-ask.mjs`) also asks before any
 Vercel CLI deploy. Every other Vercel and Sentry connector tool, writes
 included, is allowed: the skills' "read-only" is a convention, not a rule. Supabase is the claude.ai connector with every tool available; nothing denies any of them. No hook blocks you from finishing a
@@ -106,6 +106,15 @@ In an audit session (`HELM_AUDIT=1`) one hook refuses production targets. CI on 
 Worktree cleanup: `npm run worktrees:park` / `worktrees:retire`. STANDING OWNER AUTHORIZATION covers
 checkouts the tool verdicts PARKABLE and branches it verdicts merged; `npm run pr:land -- <n>` runs `--retire`
 itself after a merge (and merging waits on Nick's word).
+
+## Drift between docs, settings and tools
+
+`npm run check:tooling-drift` (a CI step) fails when a current doc states a
+package version `package-lock.json` lacks, when `.mcp.json` or the audit config
+has a server this page does not name, or when `.claude/settings.json` allows or
+asks for an MCP tool missing from `config/mcp-tool-snapshot.json`. After a
+connector or MCP package changes, run `npm run mcp:snapshot` (a signed-in
+`claude` CLI) and review the diff. Scope: `config/tooling-drift.json`.
 
 ## Memory
 - Native Claude memory for `~/Helm/helmv3` starts empty and stays small: durable facts only, no

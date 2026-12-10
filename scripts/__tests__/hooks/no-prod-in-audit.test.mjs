@@ -78,6 +78,29 @@ describe('during an audit (HELM_AUDIT=1)', () => {
   });
 });
 
+describe('Sentry and Vercel during an audit: reads only', () => {
+  it('lets Sentry real-user speed data and issue reads through, by name and by connector id', () => {
+    expect(run('mcp__claude_ai_Sentry__search_traces', { query: 'transaction:/golf/dashboard' })).toBeNull();
+    expect(run('mcp__claude_ai_Sentry__get_issue_details', { issueId: 'HELM-1' })).toBeNull();
+    expect(run('mcp__7524981b-0003-40de-9f86-c5275420784a__find_organizations', {})).toBeNull();
+    expect(run('mcp__claude_ai_Vercel__get_runtime_logs', { projectId: 'prj_x' })).toBeNull();
+  });
+  it('denies a Sentry or Vercel write, under either spelling', () => {
+    for (const tool of [
+      'mcp__claude_ai_Sentry__update_issue',
+      'mcp__claude_ai_Sentry__create_alert_rule',
+      'mcp__claude_ai_Vercel__create_deployment',
+      'mcp__claude_ai_Vercel__put_firewall_config',
+      'mcp__fba2ada3-c190-4053-b91a-3e81f5296483__pause_project',
+    ]) {
+      expect(run(tool, {})?.permissionDecision, tool).toBe('deny');
+    }
+  });
+  it('leaves Sentry and Vercel writes alone outside an audit', () => {
+    expect(run('mcp__claude_ai_Sentry__update_issue', {}, { audit: false })).toBeNull();
+  });
+});
+
 describe('outside an audit', () => {
   it('leaves Bash and WebFetch alone, production included', () => {
     expect(run('Bash', { command: 'curl -s https://helmsportslabs.com/golf/login' }, { audit: false })).toBeNull();

@@ -1,0 +1,74 @@
+{
+  "$comment": [
+    "Scope for scripts/checks/check-tooling-drift.mjs (npm run check:tooling-drift).",
+    "",
+    "versionDocs: the docs agents read as CURRENT instructions. A version they",
+    "state for a package must match package-lock.json (\"Playwright 1.65\" matches",
+    "1.65.x; \"React 19.2+\" means at least 19.2). History is out of scope on",
+    "purpose: logs, changelogs, dated research and plans record the version of",
+    "their day, and a line that carries an ISO date is read as history too.",
+    "SENTRY_SETUP_GUIDE.md says on its first page that it records the original",
+    "(Next.js 14) setup.",
+    "",
+    "packages: the names a doc uses, mapped to the npm package to compare with.",
+    "Bare \"Next\" is matched only before a version of two digits or with a dot,",
+    "so \"Next 7 days\" is not a claim. Postgres the server is not listed: its",
+    "version is not the postgres npm package's."
+  ],
+  "versionDocs": {
+    "include": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "src/**/AGENTS.md",
+      ".claude/**/*.md",
+      ".agents/**/*.md",
+      "docs/INDEX.md",
+      "docs/agents/**/*.md",
+      "docs/setup/**/*.md",
+      "docs/operations/**/*.md",
+      "docs/features/**/*.md",
+      "docs/observability/*.md",
+      "docs/clubhouse/*.md"
+    ],
+    "exclude": [
+      "**/CHANGELOG*.md",
+      "**/history/**",
+      "**/changes/**",
+      "docs/clubhouse/PROGRESS.md",
+      "docs/clubhouse/STATUS.md",
+      "docs/observability/SENTRY_SETUP_GUIDE.md",
+      "**/*20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]*"
+    ]
+  },
+  "packages": {
+    "Chrome DevTools MCP": "chrome-devtools-mcp",
+    "chrome-devtools-mcp": "chrome-devtools-mcp",
+    "next-devtools-mcp": "next-devtools-mcp",
+    "Playwright": "@playwright/test",
+    "Next.js": "next",
+    "Next": "next",
+    "React": "react",
+    "Tailwind CSS": "tailwindcss",
+    "Tailwind": "tailwindcss",
+    "Vitest": "vitest",
+    "TypeScript": "typescript",
+    "ESLint": "eslint",
+    "Stylelint": "stylelint",
+    "Capacitor": "@capacitor/core",
+    "Supabase CLI": "supabase",
+    "Vercel CLI": "vercel",
+    "jsdom": "jsdom",
+    "Lighthouse": "lighthouse",
+    "web-push": "web-push"
+  },
+  "mcpIndex": {
+    "configs": [".mcp.json", ".claude/audit.mcp.json"],
+    "index": "docs/agents/README.md"
+  },
+  "permissions": {
+    "settings": ".claude/settings.json",
+    "lists": ["allow", "ask"],
+    "snapshot": "config/mcp-tool-snapshot.json",
+    "connectorIds": "config/mcp-connector-ids.json"
+  }
+}

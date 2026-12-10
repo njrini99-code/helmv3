@@ -41,3 +41,17 @@ Clubhouse (`src/clubhouse/**`) is GolfHelm's only coach and player UI. This file
 The change works and the checks that fit it ran with real exit codes; anything not run is named.
 Update the feature hub in `docs/features/` when behavior changes. Commit on a task branch, push,
 open a PR, and say what changed, what was verified and what was left alone.
+
+<!-- Written and kept by Next.js (`experimental.agentUpgrade`, on by default as
+'security'): `next dev` re-adds the block between the markers if it is
+missing or changed, so it is committed exactly as Next writes it. The
+markdownlint comments sit outside the markers, where Next does not look. -->
+<!-- markdownlint-disable MD013 -->
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+<!-- markdownlint-enable MD013 -->

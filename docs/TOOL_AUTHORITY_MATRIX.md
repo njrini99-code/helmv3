@@ -35,7 +35,7 @@ human has to remember to invalidate them.
 | --- | --- | --- | --- | --- |
 | Supabase | `mcp__claude_ai_Supabase__*` | account-wide: production qmnssrrolpinvwjjnufo and staging ybmwektreyrwjscxlogv, chosen per call by project_id | claude.ai account connector | **STALE** — observed 2026-09-01 under config 7a677da5aeb057cd; config is now 3395fb2b27f40546 |
 | Sentry | `mcp__claude_ai_Sentry__*` | org helm-xs | account connector | **EXERCISED** — 2026-12-09 — find_organizations -> org helm-xs (us.sentry.io). 2026-12-09: exposed under this display-name prefix again. Read-only probe; the whole prefix is allowed, write tools included. |
-| Vercel | `mcp__claude_ai_Vercel__*` | account | account connector | **EXERCISED** — 2026-12-09 — list_teams -> one team, nick-rinis-projects (team_WYEGBoW9Hpg2tB1QClWuVxc5). 2026-12-09: the connector is exposed under this display-name prefix again (not only the fba2ada3 id). Read-only probe; ask rules cover create_deployment, request_promote, request_rollback, assign_alias, the rolling-release tools and the buy_* names; every other tool under the prefix is allowed. |
+| Vercel | `mcp__claude_ai_Vercel__*` | account | account connector | **EXERCISED** — 2026-12-09 — list_teams -> one team, nick-rinis-projects (team_WYEGBoW9Hpg2tB1QClWuVxc5), re-run after the ask list changed. Exposed under this display-name prefix (302 tools in config/mcp-tool-snapshot.json). Ask rules cover create_deployment, request_promote, request_rollback, assign_alias, the rolling-release tools, buy_domain, create_or_transfer_domain, pause/unpause_project, accept_project_transfer_request and the firewall writes; every other tool under the prefix is allowed. deploy_to_vercel, buy_domains and buy_single_domain no longer exist and their rules were removed. |
 | GitHub | `gh CLI (gh api)` | repo njrini99-code/helmv3 | scripts/worktree-lifecycle.mjs | **EXERCISED** — 2026-08-29 — exercised three ways: MERGED #1676 -> head 7843291b2; OPEN #1659 -> head 03a13075d; feat/ask-nav-and-opening -> NONE. A failed lookup classifies UNKNOWN_PR, never NONE (#1668). Capability is fingerprintable after all: the authenticated account id, the repository id and the OAuth scope set (X-Oauth-Scopes response header) are all stable and carry no secret material. Recorded 2026-08-30; control-plane:verify re-measures them live and reports drift. |
 
 ## Every namespace, classified
@@ -103,7 +103,7 @@ When a fingerprint changes, every EXERCISED claim under it becomes STALE.
 | --- | --- | --- |
 | Supabase | `3395fb2b27f40546` | yes — derived from the allow/deny/ask rules and `.mcp.json` entries naming this service |
 | Sentry | `4d81ab6283cd58ec` | yes — derived from the allow/deny/ask rules and `.mcp.json` entries naming this service |
-| Vercel | `c348ec236e7f1e49` | yes — derived from the allow/deny/ask rules and `.mcp.json` entries naming this service |
+| Vercel | `f8d9d56dd026b03d` | yes — derived from the allow/deny/ask rules and `.mcp.json` entries naming this service |
 | GitHub | `ungoverned:87544794` | **NO** — no allow/deny/ask rule or `.mcp.json` entry in this repo governs it, so there is nothing here to fingerprint |
 
 <!-- AUTOGEN:tool-authority:end -->

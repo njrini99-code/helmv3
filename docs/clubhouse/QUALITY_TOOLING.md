@@ -275,7 +275,7 @@ plain CSS, native dialog behavior and owner-approved designs remain the runtime
 system. Introducing an upstream theme or reset requires a separate reviewed
 migration. Reference quality does not certify Clubhouse's release.
 
-Stylelint 16.25.0 is installed. `npm run clubhouse:css` uses it with PostCSS
+Stylelint 18 is installed. `npm run clubhouse:css` uses it with PostCSS
 checks
 and runs in the presentation CI lane. The scoped rules reject duplicate
 properties/tokens, unknown properties, empty blocks, invalid hex colors,
