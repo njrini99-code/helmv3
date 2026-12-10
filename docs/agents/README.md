@@ -94,8 +94,8 @@ and `claude-artifacts` (private pages). Details for all of them: the
 
 ## What is actually enforced
 The generated inventory `docs/CONTROL_PLANE_ENFORCEMENT.md` lists every hook, permission rule and CI
-check and what each really blocks. No permission rule or hook blocks Bash or Git. Vercel connector deploy, promote, rollback,
-rolling-release, alias and domain-purchase tools ask first; on Nick's machine a
+check and what each really blocks. No permission rule or hook blocks Bash or Git. One owner-set rule gates tools: Vercel connector deploy, promote,
+rollback, rolling-release, alias and domain-purchase tools ask first; on Nick's machine a
 user-level hook (`~/.claude/hooks/vercel-deploy-ask.mjs`) also asks before any
 Vercel CLI deploy. Every other Vercel and Sentry connector tool, writes
 included, is allowed: the skills' "read-only" is a convention, not a rule. Supabase is the claude.ai connector with every tool available; nothing denies any of them. No hook blocks you from finishing a
