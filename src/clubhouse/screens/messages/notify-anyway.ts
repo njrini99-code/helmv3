@@ -1,4 +1,4 @@
-import type { ChClassDayPlayer } from '../../data/class-day-shape';
+import type { ChClassDayPlayer } from '@/lib/golf/class-day-shape';
 import { classStatusFor, composerPlaceholder, notifyAnywayTargets, type ChClassStatus } from '../../data/class-status';
 import type { ChThreadClassDay } from './class-thread';
 import { plural } from '../../lib/plural';

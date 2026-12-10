@@ -31,7 +31,7 @@ Native surface today:
   domains for universal links (apex + www), `aps-environment=production`.
 - **Haptics**: `@capacitor/haptics` behind `triggerHaptic()`
   (`src/lib/utils/capacitor.ts`, honors the user preference for all callers)
-  and the semantic layer `src/lib/fairway/haptics.ts` (`fwHaptic`). Wired at
+  and the semantic layer `src/lib/native-haptics.ts` (`fwHaptic`). Wired at
   primitives: Button → light, Segmented → selection, bottom-nav tabs →
   selection.
 - **Push**: `src/lib/utils/push-registration.ts` park-then-flush token state

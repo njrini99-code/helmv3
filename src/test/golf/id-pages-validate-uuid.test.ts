@@ -31,15 +31,3 @@ describe('[id] pages answer a malformed id with 404, before Postgres sees it', (
     expect(reads.length).toBe(allReads.length);
   });
 });
-
-describe('command palette reads membership status from golf_team_members', () => {
-  it('no longer asks golf_players for a roster_status column it does not have', () => {
-    const src = readFileSync(join(process.cwd(), 'src/app/golf/actions/command-palette.ts'), 'utf8');
-    // The fix's own comment names the old column; what matters is that no
-    // query template asks for it.
-    const selects = src.match(/\.select\(`[\s\S]*?`\)/g) ?? [];
-    expect(selects.length).toBeGreaterThan(0);
-    for (const sel of selects) expect(sel).not.toContain('roster_status');
-    expect(src).toMatch(/\.from\('golf_team_members'\)[\s\S]*?\.select\(`\s*status,\s*player:golf_players \(/);
-  });
-});

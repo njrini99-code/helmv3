@@ -124,7 +124,7 @@ Ranked by value, and grounded in the competitor research (Clippd, Toptracer, Tra
   - **Where the area comes from:** the block's drill area, else the block's stated area, else unassigned. Unassigned is shown honestly; it is never guessed.
   - **Visibility:** coach only. A player's SG weaknesses never reach other players.
 
-- **F2. Practice hours (college).** A weekly sheet of team practice minutes from published plans, for the compliance office. Each week shows the day, start, end, minutes and which blocks were own work, with a total against 20 hours.
+- **F2. Planned hours (college; the page says "Planned hours", since Calendar's Practice hours is the attended log).** A weekly sheet of team practice minutes from published plans, for the compliance office. Each week shows the day, start, end, minutes and which blocks were own work, with a total against 20 hours.
   - It is labelled as a draft for compliance, not as a certified record.
   - It exports to CSV or PDF.
 

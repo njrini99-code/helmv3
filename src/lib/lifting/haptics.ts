@@ -24,7 +24,7 @@
 // Do not add haptics to passive read operations. Keep the list above short.
 // =============================================================================
 
-import { fwHaptic, type FwHapticKind } from '@/lib/fairway/haptics';
+import { fwHaptic, type FwHapticKind } from '@/lib/native-haptics';
 import { isNativeApp } from '@/lib/utils/capacitor';
 
 /** The four semantic haptic types the Lifting Lab UI may emit. */

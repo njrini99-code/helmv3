@@ -32,6 +32,8 @@ export interface ChRound {
   /** The course's row, when the round has one (Team's Course tab groups by it). Optional: a fixture or an older row has none. */
   course_id?: string | null;
   course_name: string | null;
+  /** The linked library course's name (`golf_courses.name`), the name a course reads under (`course-key.ts`). Absent on a fixture. */
+  course_library_name?: string | null;
   tees_played: string | null;
   round_date: string;
   round_type: string | null;
@@ -57,8 +59,9 @@ export interface ChRound {
   total_only?: true;
 }
 
+// `course_library`: the linked course's own name, so a course reads and groups under one name (`courseDisplayName`).
 const ROUND_COLUMNS =
-  'id, player_id, course_id, course_name, tees_played, round_date, created_at, round_type, total_score, score_to_par, front_nine, back_nine, holes_played, total_putts, total_gir, total_gir_possible, total_fairways_hit, total_fairways, strokes_gained_total, strokes_gained_tee, strokes_gained_approach, strokes_gained_around_green, strokes_gained_putting';
+  'id, player_id, course_id, course_name, course_library:golf_courses(name), tees_played, round_date, created_at, round_type, total_score, score_to_par, front_nine, back_nine, holes_played, total_putts, total_gir, total_gir_possible, total_fairways_hit, total_fairways, strokes_gained_total, strokes_gained_tee, strokes_gained_approach, strokes_gained_around_green, strokes_gained_putting';
 
 /**
  * Whether a round counts in averages (START_HERE's shared values table): true when `round_type` is null or names anything but
@@ -160,7 +163,7 @@ export async function loadSeasonRounds(
   // answered in order, so what the caller sees is what the sequential loop gave.
   const chunks = chunkIds(playerIds);
   const read = (ids: string[]) =>
-    fetchAllRowsResult<ChRound>(
+    fetchAllRowsResult<ChRound & { course_library?: { name: string | null } | null }>(
       (from, to) => {
         let q = supabase
           .from('golf_rounds')
@@ -196,7 +199,7 @@ export async function loadSeasonRounds(
       chLogServer(opts.surface, 'rounds', res.error);
       return { rounds: [], error: true };
     }
-    rounds.push(...(res.data ?? []));
+    for (const { course_library: library, ...r } of res.data ?? []) rounds.push(library === undefined ? r : { ...r, course_library_name: library?.name ?? null });
   }
   // C-15: the total and to-par from the holes (front + back nine), never a stale total_score column (round-total.ts).
   // Q-123: a total-only round counts too, marked so the hole-level figures leave it out.

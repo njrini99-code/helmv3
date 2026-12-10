@@ -966,7 +966,8 @@
 - Why: the strip's geometry was a symptom; the model was the bug. Future shots
   are marks on a track, not disabled buttons, and spending a 44px target on
   each six times over is what pushed the row off the narrowest screen in the
-  product. `src/lib/fairway/haptics.ts` already existed with the full
+  product. The Fairway haptics module (now `src/lib/native-haptics.ts`) already
+  existed with the full
   vocabulary and the round had not one call.
 
 ## 2026-09-07 — route `loading.tsx` fallbacks reshaped to the real first paint

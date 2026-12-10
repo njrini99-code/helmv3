@@ -38,7 +38,7 @@ import { cn } from '@/lib/utils';
 import { NavPendingDot } from './NavPending';
 import { IconLayoutGrid } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { fwHaptic } from '@/lib/fairway/haptics';
+import { fwHaptic } from '@/lib/native-haptics';
 import type { FairwayIcon, NavItem, ShellLinkComponent } from './types';
 
 /** Segment-boundary active match (mirrors FairwaySidebar's `matchActive`). */

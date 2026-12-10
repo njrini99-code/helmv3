@@ -93,7 +93,14 @@ The page they came for. The frame never competes with it.
 
 Whether a save went through (every save says so, or says what failed and offers
 Retry), whether they are offline (the banner says so, and nothing is sent), or
-which screens are finished (an unfinished one says so and offers a way back).
+which screens are finished (an unfinished one says so and offers a way back),
+or whether they are running old code after a deploy: when a new service worker
+installs (checked again when the page comes back into view, at most every half
+hour), or an old chunk or server action fails and the boot coordinator does not
+reload over work, one calm toast says "A new version of GolfHelm is ready" with
+Reload (`shell/NewVersionPrompt.tsx`, `lib/new-version.ts`, 2026-12-10). It
+never reloads by itself. The iPhone app's WebView has no service worker, so
+there only the failed-chunk path can tell it.
 
 ### Success looks like
 

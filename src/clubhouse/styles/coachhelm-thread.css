@@ -60,13 +60,6 @@
   font-weight: 600;
   color: var(--ch-hero-mint);
 }
-
-/* An answer: CoachHelm's name over a raised card (Messages' incoming bubble, widened for figures), the wheel at its side */
-.ch-th-ans {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
 /* CoachHelm's avatar (CoachMark.tsx): a mint wheel on a deep green disc, the sidebar brand's colours, the same in both
    themes because the fill stays dark. */
 .ch-th-mark {
@@ -102,39 +95,12 @@
 [data-motion='off'] [data-ui='clubhouse'] .ch-th-mark.is-working .ch-th-mk {
   animation: none;
 }
-.ch-th-who {
-  font: var(--ch-type-footnote);
-  font-weight: var(--ch-fw-600);
-  color: var(--ch-text-secondary);
-}
-.ch-th-card {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-  padding: 16px 20px;
-  border-radius: var(--ch-radius-xl);
-  border-top-left-radius: var(--ch-radius-tail);
-  background: var(--ch-sheet-bg);
-  box-shadow: 0 0 0 var(--ch-hairline-w) var(--ch-border-hairline), var(--ch-elevation-raised);
-}
-.ch-th--phone .ch-th-card {
-  padding: 12px 16px;
-}
-.ch-th--phone .ch-th-ans {
-  gap: 12px;
-}
 .ch-th-ans__body {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-.ch-th-think {
-  font: var(--ch-type-subhead);
-  letter-spacing: var(--ch-track-15);
-  color: var(--ch-text-secondary);
 }
 /* The live words (the current step, "Reading your program"): secondary ink, still, always readable. The work is shown by the turning
    wheel, on the compositor; the old shimmer repainted the text every frame (2026-10-29). */
@@ -230,58 +196,7 @@
     text-decoration-color: var(--ch-green-rule);
   }
 }
-
-/* What CoachHelm is doing */
-.ch-th-work {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-.ch-th-work__read {
-  font: var(--ch-type-footnote);
-  font-weight: var(--ch-fw-400);
-  color: var(--ch-text-secondary);
-}
-.ch-th-work__btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 28px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: var(--ch-type-footnote);
-  font-weight: var(--ch-fw-400);
-  color: var(--ch-text-secondary);
-}
 /* A 44px reach around the 30px line (P013 D9). */
-.ch-th-work__btn::after {
-  content: '';
-  position: absolute;
-  inset: 50% -6px auto;
-  height: 44px;
-  translate: 0 -50%;
-}
-.ch-th-flip {
-  rotate: 180deg;
-}
-.ch-th-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  list-style: none;
-  font: var(--ch-type-detail);
-  font-weight: var(--ch-fw-400);
-  color: var(--ch-text-secondary);
-}
-.ch-th-steps li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .ch-th-steps__ok {
   flex: none;
   color: var(--ch-green-600);
@@ -309,38 +224,6 @@
   flex-direction: column;
   gap: 16px;
 }
-/* "View as table": a quiet secondary control on every figure (owner, 2026-10-29: the green link was noise), small and in
-   the secondary ink, still a 44px reach on a phone. */
-.ch-th-toggle {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: var(--ch-radius-sm);
-  background: none;
-  cursor: pointer;
-  font: var(--ch-type-caption);
-  line-height: var(--ch-lead-tight);
-  color: var(--ch-text-secondary);
-}
-.ch-th-toggle[aria-pressed='true'] {
-  background: var(--ch-selected-bg);
-}
-.ch-th--phone .ch-th-toggle {
-  position: relative;
-  height: 36px;
-}
-/* The phone toggle's reach: the row's height, 44px at least. */
-.ch-th--phone .ch-th-toggle::after {
-  content: '';
-  position: absolute;
-  inset: 50% 0 auto;
-  height: 44px;
-  translate: 0 -50%;
-}
 
 .ch-th-read {
   display: flex;
@@ -360,18 +243,8 @@
 .ch-th-read--error {
   background: var(--ch-warning-100);
 }
-.ch-th-read__icon {
-  flex: none;
-  margin-top: 2px;
-  color: var(--ch-warning-600);
-}
 
 /* Bars: a label, a track, the value and its sample */
-.ch-th-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 .ch-th-bar {
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr) 96px;
@@ -418,93 +291,7 @@
 .ch-th-bar[data-tone='loss'] .ch-th-bar__track > span {
   background: var(--ch-chart-loss);
 }
-/* A tick on a track, one shape per reference so none is read from a legend: the level a tall line, the team a round dot, the Tour a
-   hollow diamond. Each has the same shape beside its words under the track. */
-.ch-th-bar__tick {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--ch-text-primary);
-}
-.ch-th-bar__tick[data-kind='team'] {
-  top: 50%;
-  bottom: auto;
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  border-radius: 50%;
-  background: var(--ch-text-primary);
-}
-.ch-th-bar__tick[data-kind='tour'] {
-  top: 50%;
-  bottom: auto;
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  border: 2px solid var(--ch-text-primary);
-  background: transparent;
-  transform: rotate(45deg);
-}
-/* Zero on a signed track: a thin rule, with the fill running from it. */
-.ch-th-bar__zero {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: var(--ch-hairline-w, 1px);
-  background: var(--ch-text-tertiary);
-}
 /* A benchmark row stacks: the label and the value, the track across the card, the three references in words. */
-.ch-th-bar--bench,
-.ch-th--phone .ch-th-bar--bench {
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 12px;
-}
-.ch-th-bar--bench > .ch-th-bar__track {
-  grid-column: 1 / -1;
-  grid-row: 2;
-}
-.ch-th-bar--bench > .ch-th-bar__refs {
-  grid-column: 1 / -1;
-  grid-row: 3;
-}
-.ch-th-bar__refs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font: var(--ch-type-footnote);
-  font-weight: var(--ch-fw-400);
-  font-variant-numeric: tabular-nums;
-  color: var(--ch-text-secondary);
-}
-.ch-th-bar__refs li {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-.ch-th-bar__swatch {
-  display: inline-block;
-  width: 2px;
-  height: 12px;
-  background: var(--ch-text-primary);
-}
-.ch-th-bar__swatch[data-kind='team'] {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-.ch-th-bar__swatch[data-kind='tour'] {
-  width: 8px;
-  height: 8px;
-  border: 2px solid var(--ch-text-primary);
-  background: transparent;
-  transform: rotate(45deg);
-}
 .ch-th-bar__val {
   font: var(--ch-type-detail);
   font-weight: var(--ch-fw-600);
@@ -520,20 +307,6 @@
 /* A ranked list (playbook §1): rank, the name with its sample in words under it, a bar on one fitted axis, the figure. Rows on
    rules inside the figure's one card, not a second card (P013 D11). Strokes gained runs either side of zero, green above and
    amber below; another metric marks its best in green. */
-.ch-th-rank {
-  list-style: none;
-}
-.ch-th-rank li {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1.3fr) minmax(48px, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 4px 0;
-}
-.ch-th-rank li + li {
-  border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
-}
 .ch-th-rank__n {
   font: var(--ch-type-footnote);
   font-weight: var(--ch-fw-600);
@@ -575,13 +348,6 @@ a.ch-th-rank__name::after {
   border-radius: var(--ch-radius-sm);
   background: var(--ch-ivory-150);
 }
-.ch-th-rank.is-signed .ch-th-rank__track::after {
-  content: '';
-  position: absolute;
-  inset: -3px auto -3px 50%;
-  width: var(--ch-hairline-w);
-  background: var(--ch-ink-rule);
-}
 .ch-th-rank__bar {
   position: absolute;
   top: 0;
@@ -597,13 +363,6 @@ a.ch-th-rank__name::after {
   left: auto;
   right: 50%;
 }
-.ch-th-rank li[data-tone='good'] .ch-th-rank__bar,
-.ch-th-rank li[data-tone='best'] .ch-th-rank__bar {
-  background: var(--ch-chart-gain);
-}
-.ch-th-rank li[data-tone='loss'] .ch-th-rank__bar {
-  background: var(--ch-chart-loss);
-}
 .ch-th-rank__val {
   min-width: 48px;
   text-align: right;
@@ -611,36 +370,10 @@ a.ch-th-rank__name::after {
   font-weight: var(--ch-fw-600);
   letter-spacing: var(--ch-track-15);
 }
-.ch-th-rank li[data-tone='good'] .ch-th-rank__val,
-.ch-th-rank li[data-tone='best'] .ch-th-rank__val {
-  color: var(--ch-chart-gain);
-}
-.ch-th-rank li[data-tone='loss'] .ch-th-rank__val {
-  color: var(--ch-chart-loss-on-tint);
-}
-.ch-th-rank li.is-on {
-  background: var(--ch-selected-tint);
-}
-.ch-th--phone .ch-th-rank li {
-  grid-template-columns: 14px minmax(0, 1.4fr) minmax(36px, 1fr) auto;
-  gap: 8px;
-}
 
 /* Players across metrics (owner, 2026-10-29: a team table, up to 12 players): players are rows when they outnumber the
    metrics; the best in each metric is marked with a dot and the gain ink; strokes gained is coloured by its sign. The name
    column stays put while a phone scrolls the figures sideways. */
-.ch-th-team {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-.ch-th-team .ch-th-tablewrap {
-  border-radius: 0;
-  box-shadow: none;
-  background: none;
-  overscroll-behavior-x: contain;
-}
 .ch-th-team__table th,
 .ch-th-team__table td {
   padding: 12px;
@@ -683,12 +416,6 @@ a.ch-th-rank__name::after {
   font: var(--ch-type-detail);
   font-weight: var(--ch-fw-600);
   color: var(--ch-chart-gain);
-}
-.ch-th-team__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ch-chart-gain);
 }
 .ch-th-team__table td[data-tone='good'] .ch-th-team__v {
   color: var(--ch-chart-gain);
@@ -758,11 +485,6 @@ a.ch-th-reads__r:focus-visible {
 }
 
 /* Metric tiles */
-.ch-th-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 8px;
-}
 .ch-th-tile {
   display: flex;
   flex-direction: column;
@@ -796,11 +518,6 @@ a.ch-th-reads__r:focus-visible {
 }
 
 /* Strokes gained by leg: gains go right in green, losses go left in amber */
-.ch-th-legs {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 .ch-th-leg {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr) 64px;
@@ -848,9 +565,6 @@ a.ch-th-reads__r:focus-visible {
 /* The trend, on ui/charts/Line (B5): green, amber when the last point is on the worse side of the reference; the
    reference dashed in green, its words beside it or in a key under the chart; the older points hollow and the last
    filled. Drawn at its measured width, so a viewBox unit is a pixel at any column width (P013 D3). */
-.ch-th-trendbox {
-  min-width: 0;
-}
 .ch-th-trend {
   --ch-line-ink: var(--ch-green-600);
 }
@@ -973,68 +687,7 @@ a.ch-th-reads__r:focus-visible {
 }
 
 /* Copy, and the next steps */
-.ch-th-tools {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: -8px;
-}
-.ch-th-icobtn {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: var(--ch-radius-md);
-  background: none;
-  cursor: pointer;
-  color: var(--ch-text-tertiary);
-  transition: background-color var(--ch-dur-quick) var(--ch-ease-out), color var(--ch-dur-quick) var(--ch-ease-out);
-}
-@media (hover: hover) {
-  .ch-th-icobtn:hover {
-    background: var(--ch-ivory-150);
-    color: var(--ch-text-primary);
-  }
-}
-.ch-th--phone .ch-th-icobtn {
-  width: 44px;
-  height: 44px;
-}
-.ch-th-follow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-}
-.ch-th-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--ch-radius-full);
-  background: none;
-  cursor: pointer;
-  box-shadow: 0 0 0 1px rgb(28 25 18 / 0.12);
-  font: var(--ch-type-detail);
-  font-weight: var(--ch-fw-400);
-  color: var(--ch-text-primary);
-  transition: background-color var(--ch-dur-quick) var(--ch-ease-out);
-}
-@media (hover: hover) {
-  .ch-th-pill:hover {
-    background: var(--ch-ivory-50);
-    box-shadow: var(--ch-ring-accent-hairline);
-    color: var(--ch-green-700);
-  }
-}
-.ch-th-work__btn:focus-visible,
-.ch-th-toggle:focus-visible,
-.ch-th-icobtn:focus-visible,
-.ch-th-pill:focus-visible,
-.ch-th-link:focus-visible,
-.ch-th-act__ev:focus-visible {
+.ch-th-link:focus-visible {
   outline: 2px solid var(--ch-border-focus);
   outline-offset: 2px;
 }
@@ -1052,16 +705,6 @@ a.ch-th-reads__r:focus-visible {
 .ch-th--phone .ch-th-error {
   flex-wrap: wrap;
 }
-.ch-th-error__icon {
-  flex: none;
-  align-self: flex-start;
-  margin-top: 2px;
-  color: var(--ch-warning-600);
-}
-.ch-th-error__txt {
-  flex: 1 1 200px;
-  min-width: 0;
-}
 .ch-th-error__title {
   font: var(--ch-type-detail);
   font-weight: var(--ch-fw-600);
@@ -1074,44 +717,6 @@ a.ch-th-reads__r:focus-visible {
 }
 
 /* The action card: what will be written, who is told, what is not set */
-.ch-th-actwrap {
-  max-width: 42rem;
-}
-.ch-th-act {
-  overflow: hidden;
-  border-radius: var(--ch-radius-xl);
-  background: var(--ch-ivory-25);
-  box-shadow: var(--ch-elevation-card);
-}
-.ch-th-act[data-status='cancelled'],
-.ch-th-act[data-status='abandoned'] {
-  box-shadow: var(--ch-elevation-card);
-}
-.ch-th-act__head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 20px;
-  background: var(--ch-green-50);
-}
-.ch-th-act[data-status='cancelled'] .ch-th-act__head,
-.ch-th-act[data-status='abandoned'] .ch-th-act__head {
-  background: var(--ch-ivory-100);
-}
-.ch-th-act__icon {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--ch-radius-md);
-  display: grid;
-  place-items: center;
-  background: var(--ch-green-fill-600);
-  color: var(--ch-on-fill-25);
-}
-.ch-th-act[data-status='cancelled'] .ch-th-act__icon,
-.ch-th-act[data-status='abandoned'] .ch-th-act__icon {
-  background: var(--ch-ink-500);
-}
 .ch-th-act__title {
   flex: 1 1 auto;
   min-width: 0;
@@ -1128,39 +733,6 @@ a.ch-th-reads__r:focus-visible {
   font-weight: var(--ch-fw-400);
   color: var(--ch-text-secondary);
 }
-.ch-th-act__facts {
-  padding: 6px 20px;
-}
-.ch-th-act__facts > div {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 12px;
-  font: var(--ch-type-subhead);
-  letter-spacing: var(--ch-track-15);
-}
-.ch-th-act__facts > div + div {
-  border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
-}
-.ch-th-act__facts dt {
-  padding: 12px 0;
-  color: var(--ch-text-tertiary);
-}
-.ch-th-act__facts dd {
-  margin: 0;
-  padding: 12px 0;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.ch-th-act__facts > div[data-missing='true'] dd {
-  font-weight: 400;
-  color: var(--ch-text-tertiary);
-}
-.ch-th-act__sum {
-  padding: 16px 20px 6px;
-  font: var(--ch-type-subhead);
-  letter-spacing: var(--ch-track-15);
-  color: var(--ch-text-secondary);
-}
 .ch-th-act__for {
   display: flex;
   flex-wrap: wrap;
@@ -1175,100 +747,14 @@ a.ch-th-reads__r:focus-visible {
   font: var(--ch-type-footnote);
   color: var(--ch-green-700);
 }
-.ch-th-act__note {
-  display: flex;
-  gap: 8px;
-  margin: 8px 20px 0;
-  padding: 12px 16px;
-  border-radius: var(--ch-radius-lg);
-  background: var(--ch-ivory-100);
-  font: var(--ch-type-detail);
-  font-weight: var(--ch-fw-400);
-  color: var(--ch-text-secondary);
-}
-.ch-th-act__note svg {
-  flex: none;
-  margin-top: 2px;
-}
-.ch-th-act__note b {
-  font-weight: 600;
-  color: var(--ch-text-primary);
-}
-.ch-th-act__impact {
-  background: var(--ch-warning-100);
-}
 .ch-th-act__missing {
   padding: 8px 20px 0;
   font: var(--ch-type-footnote);
   font-weight: var(--ch-fw-400);
   color: var(--ch-text-tertiary);
 }
-.ch-th-act__foot {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 16px 20px 16px;
-}
-.ch-th-act__foot p {
-  font: var(--ch-type-detail);
-  font-weight: var(--ch-fw-400);
-  color: var(--ch-text-secondary);
-}
-.ch-th--phone .ch-th-act__head {
-  padding: 16px 16px;
-}
-.ch-th--phone .ch-th-act__facts,
-.ch-th--phone .ch-th-act__sum {
-  padding-left: 16px;
-  padding-right: 16px;
-}
-.ch-th--phone .ch-th-act__facts > div {
-  grid-template-columns: 96px minmax(0, 1fr);
-}
-.ch-th--phone .ch-th-act__note {
-  margin-left: 16px;
-  margin-right: 16px;
-}
-.ch-th--phone .ch-th-act__foot {
-  padding: 16px 16px 16px;
-}
-.ch-th--phone .ch-th-act__foot .ch-btn {
-  flex: 1 1 0;
-  min-height: 44px;
-}
-.ch-th-act__link {
-  margin-top: 8px;
-}
-.ch-th-act__link .ch-th-act__ev {
-  min-height: 44px;
-  justify-content: space-between;
-  width: 100%;
-}
 
 /* What happened */
-.ch-th-receipt {
-  max-width: 42rem;
-  padding: 16px 16px;
-  border-radius: var(--ch-radius-lg);
-  background: var(--ch-ivory-25);
-  box-shadow: var(--ch-elevation-card);
-}
-.ch-th-receipt__head {
-  display: flex;
-  gap: 12px;
-}
-.ch-th-receipt__dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-top: 6px;
-  border-radius: 50%;
-  background: var(--ch-green-fill-600);
-}
-.ch-th-receipt[data-status='failed'] .ch-th-receipt__dot,
-.ch-th-receipt[data-status='partial'] .ch-th-receipt__dot {
-  background: var(--ch-chart-loss);
-}
 .ch-th-receipt__title {
   font: var(--ch-type-subhead);
   font-weight: var(--ch-fw-600);
@@ -1279,13 +765,6 @@ a.ch-th-reads__r:focus-visible {
   font: var(--ch-type-detail);
   font-weight: var(--ch-fw-400);
   color: var(--ch-text-secondary);
-}
-.ch-th-receipt__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-  list-style: none;
 }
 .ch-th-chip {
   display: inline-flex;
@@ -1316,9 +795,6 @@ a.ch-th-reads__r:focus-visible {
   font: var(--ch-type-footnote);
   font-weight: var(--ch-fw-400);
   color: var(--ch-text-secondary);
-}
-.ch-th-receipt__foot {
-  margin-top: 12px;
 }
 
 /* The evidence panel: beside the conversation on desktop, in a sheet on a phone */
@@ -1383,9 +859,6 @@ a.ch-th-reads__r:focus-visible {
     border-radius: 0;
     background: none;
   }
-  .ch-th--phone .ch-th-error__txt {
-    flex-basis: calc(100% - 28px);
-  }
   .ch-th--phone .ch-th-error__title {
     font-size: calc(15 * var(--ch-type-k));
     line-height: 1.35;
@@ -1404,12 +877,6 @@ a.ch-th-reads__r:focus-visible {
    under a hairline instead of in a ringed card beside the others. The action card keeps its card (it is a real object
    with its own actions); its notes are lines under its facts' hairline, not filled boxes inside it. */
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
-  .ch-th--phone .ch-th-tiles,
-  .ch-th-evp__body.is-phone .ch-th-tiles {
-    display: block;
-    border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
-    border-bottom: var(--ch-hairline-w) solid var(--ch-border-hairline);
-  }
   .ch-th--phone .ch-th-tile,
   .ch-th-evp__body.is-phone .ch-th-tile {
     display: grid;
@@ -1452,20 +919,6 @@ a.ch-th-reads__r:focus-visible {
   .ch-th-evp__body.is-phone .ch-th-tile[data-tone='loss'] .ch-th-tile__value {
     color: var(--ch-chart-loss);
   }
-  /* Under the figure rows, whose closing hairline already parts them from it. */
-  .ch-th--phone .ch-th-act__note {
-    margin: 4px 16px 0;
-    padding: 12px 0 0;
-    border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
-    border-radius: 0;
-    background: none;
-  }
-  .ch-th--phone .ch-th-act__note + .ch-th-act__note {
-    margin-top: 12px;
-  }
-  .ch-th--phone .ch-th-act__impact svg {
-    color: var(--ch-warning-600);
-  }
 }
 
 /* Phone text floor (high-fidelity audit F09, PROGRESS Q-141): on a phone no text in this stylesheet is drawn
@@ -1477,66 +930,16 @@ a.ch-th-reads__r:focus-visible {
   }
 }
 
-/* Dark (Clubhouse at night). The action icon's ink stays ivory on its fill (the ivory ramp is the dark surfaces here);
-   a cancelled action's fill steps down to a raised surface so that ink still reads. */
-:where(html[data-fw-theme='dark']) .ch-th-pill {
-  box-shadow: 0 0 0 1px var(--ch-border-strong, var(--ch-text-tertiary));
-}
-:where(html[data-fw-theme='dark']) .ch-th-act__icon {
-  color: var(--ch-text-on-accent);
-}
-:where(html[data-fw-theme='dark']) .ch-th-act[data-status='cancelled'] .ch-th-act__icon,
-:where(html[data-fw-theme='dark']) .ch-th-act[data-status='abandoned'] .ch-th-act__icon {
-  background: var(--ch-ivory-400);
-}
-
 /* Phone: touch areas reach 44 x 44 without changing how they are drawn (W4b, 2026-10-19). */
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
-  .ch-th-icobtn,
-  .ch-th-pill,
   a.ch-th-chip {
     position: relative;
   }
-  .ch-th-icobtn::after,
-  .ch-th-pill::after,
   a.ch-th-chip::after {
     content: '';
     position: absolute;
     inset: min(0px, calc(50% - 22px));
   }
-}
-
-/* Hover on pointers that hover, the same surface steps the rows use (W4b, 2026-10-19). */
-@media (hover: hover) {
-  .ch-th-toggle:hover {
-    background: var(--ch-bg-hover);
-  }
-  .ch-th-toggle[aria-pressed='true']:hover {
-    background: var(--ch-green-100);
-  }
-  .ch-th-work__btn:hover {
-    color: var(--ch-text-primary);
-  }
-}
-/* A finger's press (lib/press.ts sets data-ch-pressed while held): the hover looks, so touch shows a press too (visual pass 2026-10-28). */
-.ch-th-icobtn[data-ch-pressed] {
-  background: var(--ch-ivory-150);
-  color: var(--ch-text-primary);
-}
-.ch-th-follow button[data-ch-pressed] {
-  background: var(--ch-ivory-50);
-  box-shadow: var(--ch-ring-accent-hairline);
-  color: var(--ch-green-700);
-}
-.ch-th-receipt__chips a[data-ch-pressed] {
-  box-shadow: 0 0 0 1px var(--ch-green-ring);
-}
-/* A chosen toggle keeps its selected fill under a finger. */
-.ch-th-toggle[data-ch-pressed]:not([aria-pressed='true']) {
-  background: var(--ch-bg-hover);
-}
-.ch-th-work__btn[data-ch-pressed] {
-  color: var(--ch-text-primary);
 }
 
 /* ASK-7: an answer's heading and numbered list, on the page's roles. */
@@ -1551,35 +954,20 @@ a.ch-th-reads__r:focus-visible {
 }
 
 /* The answer's figures at 320 and at XXL: the words get their own row before a track or a name is squeezed to nothing. */
-.ch-th-card { container-type: inline-size; }
 @container (max-width: 260px) {
   /* MOB-ASK-1 */
   .ch-th--phone .ch-th-bar { grid-template-columns: minmax(0, 1fr) auto; }
   .ch-th--phone .ch-th-bar:not(.ch-th-bar--bench) > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
-  /* MOB-ASK-8 */
-  .ch-th--phone .ch-th-rank li { grid-template-columns: 14px minmax(0, 1fr) auto; }
-  .ch-th--phone .ch-th-rank li > :nth-child(3) { grid-column: 2 / -1; grid-row: 2; }
 }
-@container (max-width: 280px) {
-  /* MOB-ASK-7 */
-  .ch-th--phone .ch-th-act__facts > div { grid-template-columns: minmax(0, 1fr); }
-}
-/* MOB-ASK-6: buttons that don't fit stack, Confirm on top; MOB-ASK-7: words break between words. */
-.ch-th--phone .ch-th-act__foot { flex-wrap: wrap; }
-.ch-th--phone .ch-th-act__foot .ch-btn { flex: 1 1 120px; }
-.ch-th--phone .ch-th-act__facts > div > * { overflow-wrap: break-word; }
 /* MOB-ASK-9: the mark goes into the turn's head below 390 so the words get the whole column. */
 @media (max-width: 389px) {
   .ch-th--phone .ch-th-mark { display: none; }
-  .ch-th--phone .ch-th-card { padding-left: 0; }
 }
 
 /* Forced colours drop shadows: each surface above that reads a named elevation keeps a visible edge (dsx-07). */
 @media (forced-colors: active) {
-  .ch-th-card,
   .ch-th-tile,
-  .ch-th-tablewrap,
-  .ch-th-receipt {
+.ch-th-tablewrap {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }

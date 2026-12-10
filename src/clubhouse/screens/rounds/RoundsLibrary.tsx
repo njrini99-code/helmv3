@@ -56,13 +56,14 @@ export const roundsLinks = {
 /**
  * Groups in display order: months newest first, or courses by their newest round. By course, rounds group as the course
  * page does (P-7, `groupCourseRounds`: the library id, then the normalized name), so "Finley GC" and "finley gc" are one
- * course and the counts agree with its page; each such group links there (`href`). A round with no course stays apart.
+ * course and the counts agree with its page; each such group links there (`href`) and reads under its library course's name when
+ * a round of it links one (`courseDisplayName`). A round with no course stays apart.
  */
 export function groupRounds(list: ChLibraryRound[], by: Group, q: string): Array<{ key: string; rounds: ChLibraryRound[]; href?: string | null }> {
   const needle = q.trim().toLowerCase();
   const shown = needle ? list.filter((r) => r.course.toLowerCase().includes(needle)) : list;
   if (by === 'course') {
-    const courses = groupCourseRounds(shown.map((r) => ({ id: r.id, course_id: r.courseId ?? null, course_name: r.courseRaw === undefined ? r.course : r.courseRaw, r })));
+    const courses = groupCourseRounds(shown.map((r) => ({ id: r.id, course_id: r.courseId ?? null, course_name: r.courseRaw === undefined ? r.course : r.courseRaw, course_library_name: r.courseLibrary ?? null, r })));
     const of = new Map<string, string>();
     for (const [k, g] of courses) for (const x of g.rounds) of.set(x.id, k);
     const out = new Map<string, { key: string; rounds: ChLibraryRound[]; href?: string | null }>();

@@ -22,7 +22,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 // P-10 Hold during class: the player's class day and its writes are fakes; with no day (the default) the row is not drawn.
 const heldClass = vi.hoisted(() => ({
-  day: null as import('../data/class-day-shape').ChMyClassDay | null,
+  day: null as import('@/lib/golf/class-day-shape').ChMyClassDay | null,
   refetchMine: vi.fn(async () => {}),
   setHold: vi.fn(async () => ({ success: true }) as { success: boolean; error?: string }),
   deliverNow: vi.fn(async () => ({ success: true, data: { released: 0 } })),
@@ -3108,7 +3108,7 @@ describe('Settings · P-10 Hold during class (CH-8030, CH-8216)', () => {
       </LazyMotion>,
     );
   const player = () => ({ ...playerData(true), playerId: 'p1', teamId: 't1' });
-  const day = (over: Partial<import('../data/class-day-shape').ChMyClassDay> = {}): import('../data/class-day-shape').ChMyClassDay => ({
+  const day = (over: Partial<import('@/lib/golf/class-day-shape').ChMyClassDay> = {}): import('@/lib/golf/class-day-shape').ChMyClassDay => ({
     on: '2026-10-14', teamId: 't1', teamTimeZone: 'America/New_York', classTimeZone: 'America/New_York',
     term: { id: 't', label: 'Fall 2026', classesStart: '2026-08-24', classesEnd: '2026-12-11', examsEnd: '2026-12-18', timeZone: 'America/New_York', phase: 'classes' },
     settings: { shareStatus: true, holdPushes: true }, player: null, blocks: [], untaggedClasses: 0, unusableClasses: [], held: null, fetchedAt: Date.now(), ...over,

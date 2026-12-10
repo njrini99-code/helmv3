@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toClassDay, toClassDayPlayer, toMyClassDay } from '../class-day-shape';
+import { toClassDay, toClassDayPlayer, toMyClassDay } from '@/lib/golf/class-day-shape';
 
 const block = (over: Record<string, unknown> = {}) => ({
   class_id: 'c1',

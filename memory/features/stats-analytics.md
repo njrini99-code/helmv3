@@ -43,7 +43,6 @@ The current architecture uses cached stats for performance. Cache invalidation m
 
 ### Actions And Services
 
-- `src/app/golf/actions/stats.ts`
 - `src/app/golf/actions/stats-data.ts`
 - `src/app/golf/actions/stats-data-types.ts`
 - `src/app/golf/actions/stats-intelligence.ts`

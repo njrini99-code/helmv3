@@ -33,7 +33,7 @@ import { AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/fairway/controls/button';
 import { isNativeApp } from '@/lib/utils/capacitor';
-import { fwHaptic } from '@/lib/fairway/haptics';
+import { fwHaptic } from '@/lib/native-haptics';
 import { ModalShell } from './ModalShell';
 import { Sheet } from './Sheet';
 

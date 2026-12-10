@@ -46,7 +46,7 @@ pages send a player to `/golf/dashboard/practice`.
 | `/golf/dashboard/practice/drills/[drillId]` | — | **coach** | Drill | `src/clubhouse/screens/practice/LibraryPages.tsx#DrillPage` | — | — | P017 |
 | `/golf/dashboard/practice/format` | — | **coach** | Plan format | `src/clubhouse/screens/coachhelm/plan/format/PlanFormat.tsx#PlanFormat` | — | — | P017 |
 | `/golf/dashboard/practice/groups` | — | **coach** | Groups | `src/clubhouse/screens/practice/LibraryPages.tsx#GroupsPage` | — | — | P017 |
-| `/golf/dashboard/practice/insights` | — | **coach** | Insights and hours | `src/clubhouse/screens/practice/InsightsPage.tsx#InsightsPage` | — | — | P017 |
+| `/golf/dashboard/practice/insights` | — | **coach** | Insights and planned hours | `src/clubhouse/screens/practice/InsightsPage.tsx#InsightsPage` | — | — | P017 |
 | `/golf/dashboard/practice/plan/[planId]` | — | **shared** | Practice plan | `src/clubhouse/routes/practice.tsx#PracticePlanRoute` | `src/clubhouse/screens/coachhelm/plan/player/PlayerPractice.tsx#PlayerPractice` | — | P017 |
 | `/golf/dashboard/practice/plan/[planId]/edit` | — | **coach** | Plan builder | `src/clubhouse/screens/practice/builder/Builder.tsx#Builder` | — | — | P017 |
 | `/golf/dashboard/practice/print/[planId]` | — | **coach** | Print studio | `src/clubhouse/screens/practice/PrintStudio.tsx#PrintStudio` | — | — | P017 |

@@ -5,7 +5,7 @@ import { getUserResilient } from '@/lib/auth/resilient-get-user';
 import { AdminNativeGuard } from '@/components/native/AdminNativeGuard';
 import { SessionActivityProvider } from '@/components/providers/SessionActivityProvider';
 import { AvatarToneProvider } from '@/components/fairway/controls/avatar';
-import { AdminMotionProvider } from './_motion-provider';
+import { AdminMotionProvider } from '@/components/admin/motion-provider';
 
 // Golf admin tabs read 'Demo sessions · Admin', not the GolfHelm suffix (GAP-R-17).
 export const metadata: Metadata = { title: { template: '%s · Admin', default: 'Admin' } };

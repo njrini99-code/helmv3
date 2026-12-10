@@ -43,6 +43,8 @@ interface HelmRecovery {
 declare global {
   interface Window {
     __helmRecovery?: HelmRecovery;
+    /** Set once a new version was seen and not loaded (`NEW_VERSION_EVENT`): why, for a prompt that mounts later. */
+    __helmNewVersion?: 'stale-asset' | 'worker';
   }
 }
 

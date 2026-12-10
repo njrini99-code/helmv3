@@ -272,11 +272,6 @@ svg .ch-num {
   border-radius: var(--ch-radius-lg);
   color: var(--ch-text-primary);
 }
-.ch-raised {
-  background: var(--ch-raised-bg);
-  box-shadow: var(--ch-elevation-flat);
-  border-radius: var(--ch-radius-md);
-}
 /* A reading sheet is a card on the page, so it takes the card's 16 (H17); 20 belongs to a bottom sheet's top corners. */
 .ch-sheet {
   background: var(--ch-sheet-bg);
@@ -286,26 +281,23 @@ svg .ch-num {
 /* System contrast modes suppress shadows; retain a visible surface boundary there. */
 @media (forced-colors: active) {
   .ch-sheet,
-  .ch-raised,
-  .ch-well,
-  .ch-well-soft,
-  .ch-rs-face,
-  .ch-rs-peek,
-  .ch-rsm-banner,
-  .ch-sgm,
-  .ch-yb,
-  .ch-cl-card,
-  .ch-cl-today__row,
-  .ch-qf-card,
-  .ch-qf-hero,
-  .ch-hg-m,
-  .ch-hs-g,
-  .ch-hd-rail,
-  .ch-hd-dos,
-  .ch-th-act,
-  .ch-hv-next,
-  .ch-ox-stage,
-  .ch-ox-mc {
+.ch-well,
+.ch-well-soft,
+.ch-rs-face,
+.ch-rs-peek,
+.ch-sgm,
+.ch-yb,
+.ch-cl-card,
+.ch-cl-today__row,
+.ch-qf-card,
+.ch-qf-hero,
+.ch-hg-m,
+.ch-hs-g,
+.ch-hd-rail,
+.ch-hd-dos,
+.ch-hv-next,
+.ch-ox-stage,
+.ch-ox-mc {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }

@@ -332,18 +332,6 @@
 }
 
 /* Round mode's banner: a tint and a full hairline with a leading plate. */
-.ch-tfx-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--ch-space-3);
-  padding: var(--ch-space-3);
-  background: var(--ch-green-50);
-  border: var(--ch-hairline-w) solid var(--ch-border-hairline);
-  border-radius: var(--ch-radius-lg);
-}
-.ch-tfx-banner .ch-tfx__plate {
-  background: var(--ch-bg-surface);
-}
 .ch-tfx-banner__t {
   display: grid;
   flex: 1;
@@ -367,11 +355,6 @@
 }
 
 /* Round cards on the desk and the season home: a top label, a plate, a full hairline. */
-.ch-tfx-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--ch-space-3);
-}
 .ch-tfx-card {
   display: grid;
   gap: var(--ch-space-2);
@@ -495,10 +478,6 @@
   .ch-tfx__more-btn {
     width: 44px;
     height: 44px;
-  }
-  .ch-tfx-cards {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--ch-space-2);
   }
 }
 

@@ -753,6 +753,11 @@ async function main(argv) {
   const retire = exec('node', [retireScript, '--retire'], { cwd: canonicalRoot });
   process.stdout.write(retire.stdout ? `${retire.stdout}\n` : '');
   if (retire.stderr) process.stderr.write(`${retire.stderr}\n`);
+  // The shared node_modules store keeps one ~2 GiB tree per lockfile; nothing pruned it, so every dependency upgrade left
+  // one behind (six by 2026-12-10). Keep main's and the newest few, as `--gc` always meant to.
+  const depsGc = exec('node', [resolve(HERE, 'ensure-worktree-deps.mjs'), '--gc'], { cwd: canonicalRoot });
+  if (depsGc.stdout) process.stdout.write(`${depsGc.stdout}\n`);
+  if (depsGc.stderr) process.stderr.write(`${depsGc.stderr}\n`);
   const residue = landedResidue(
     exec('git', ['worktree', 'list', '--porcelain'], { cwd: canonicalRoot }).stdout,
     exec('git', ['rev-parse', '--verify', '--quiet', `refs/heads/${pr.headRefName}`], { cwd: canonicalRoot }).ok,
@@ -764,6 +769,7 @@ async function main(argv) {
   process.stdout.write(`  merged:  ${mergedVia} (branch ${pr.headRefName})\n`);
   process.stdout.write(`  pulled:  ${canonicalRoot} fast-forwarded to origin/main\n`);
   process.stdout.write(`  retired: ${retire.ok ? 'worktree-lifecycle.mjs --retire ran' : 'worktree-lifecycle.mjs --retire reported an issue — see above'}\n`);
+  process.stdout.write(`  deps:    ${depsGc.ok ? 'store pruned (ensure-worktree-deps.mjs --gc)' : 'store prune reported an issue — see above'}\n`);
   process.stdout.write(`  ${pr.headRefName}: ${residue}\n`);
   return 0;
 }

@@ -925,11 +925,6 @@
   top: 12px;
   right: 12px;
 }
-.ch-ox-consent {
-  margin: 0;
-  font: var(--ch-type-13);
-  color: var(--ch-text-secondary);
-}
 
 /* ── Account ─────────────────────────────────────────────────────────────── */
 
@@ -2254,7 +2249,6 @@ html[data-fw-theme='dark'] .ch-ox-legal,
 html[data-fw-theme='dark'] .ch-ox-lbl,
 html[data-fw-theme='dark'] .ch-ox-hint,
 html[data-fw-theme='dark'] .ch-ox-big > span,
-html[data-fw-theme='dark'] .ch-ox-consent,
 html[data-fw-theme='dark'] .ch-ox-help {
   color: var(--ch-text-secondary);
 }

@@ -61,7 +61,7 @@ import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { fwFocusRing, fwTransition } from './_internal';
-import { fwHaptic } from '@/lib/fairway/haptics';
+import { fwHaptic } from '@/lib/native-haptics';
 import { useScrollFade } from '@/lib/fairway/use-scroll-fade';
 import { useReducedMotionGuard } from '@/lib/coachhelm/v3/motion';
 

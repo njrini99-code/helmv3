@@ -976,7 +976,7 @@ since both change behaviour the first pass shipped.
     `LiveActivityFeed`, and `generateAlerts` (the surviving copy is now the
     only export of that name) and fully removed the `isStuckRound` pair (both
     sides of that duplicate lived in `tracer/`). `AdminMotionProvider`'s
-    duplicate with `src/app/admin/_motion-provider.tsx` remains — the
+    duplicate with the /admin `_motion-provider.tsx` remains (both shims removed 2026-12-10; the layouts import the shared module) — the
     golf-admin copy survives as ancestor-layout infrastructure.
 - Not ported (see review below) — logic present in the legacy tree with no
   live equivalent in `src/app/admin/golf/tracer/`, flagged rather than

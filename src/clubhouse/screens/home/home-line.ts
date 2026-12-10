@@ -1,4 +1,4 @@
-import type { ChClassDay } from '../../data/class-day-shape';
+import type { ChClassDay } from '@/lib/golf/class-day-shape';
 import type { ChScheduleCoverage } from '../../data/class-day';
 import { HOME_LINE_FROM_HOUR, HOME_LINE_UNTIL_HOUR, minutesOfDay, statusClock, teamNow, windowRange, type ChStatusTextOptions } from '../../data/class-status';
 import { clockFromMinutes } from '../../lib/clock-format';

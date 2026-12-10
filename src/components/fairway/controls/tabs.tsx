@@ -29,7 +29,7 @@ import * as RadixTabs from '@radix-ui/react-tabs';
 import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
-import { fwHaptic } from '@/lib/fairway/haptics';
+import { fwHaptic } from '@/lib/native-haptics';
 import { useScrollFade } from '@/lib/fairway/use-scroll-fade';
 import { fwFocusRing, fwTransition } from './_internal';
 import { useReducedMotionGuard } from '@/lib/coachhelm/v3/motion';

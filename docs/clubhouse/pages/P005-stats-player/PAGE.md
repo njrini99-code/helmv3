@@ -75,6 +75,13 @@ Exclude these rounds), switch between Overview, Game detail, Rounds and
 Development, page to the previous or next player (coach), Message the player (coach), and on the phone
 Share the link (coach) and open all rounds.
 
+The course filter keeps a course by its name (the address and its chip read "at
+Finley Golf Club") and matches on the shared course rule (`course-key.ts`,
+`courseFilterKey`, 2026-12-10): a round linked to a library course reads under
+that course's name, whatever was typed on it, and a typed-only round matches by
+its normalized name, so "Finley GC" and "finley gc" are one course. The sheet
+lists each course once. Toughest holes keys each hole's course the same way.
+
 ### Information hierarchy
 
 1. Who and four numbers: scoring average, handicap, strokes gained a round, rounds this season.

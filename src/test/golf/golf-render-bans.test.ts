@@ -19,7 +19,7 @@
  *   fontMono         → font-fw-sans tabular-nums (Fragment Mono is gone)
  *   transitionAll    → transition-[specific properties] with the motion tokens
  *   rawReducedMotion → useReducedMotionGuard (src/lib/coachhelm/v3/motion.ts)
- *   rawTriggerHaptic → fwHaptic (src/lib/fairway/haptics.ts)
+ *   rawTriggerHaptic → fwHaptic (src/lib/native-haptics.ts)
  *   activeScale      → Pressable (controls/press-target.tsx, fwPress 0.97)
  *   retiredImport    → the §5 replacement component (design-direction §5.1)
  *   eyebrow          → a plain heading; at most one eyebrow per screen (TYPE-03)

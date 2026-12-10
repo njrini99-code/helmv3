@@ -19,7 +19,7 @@ vi.mock('@/app/golf/actions/calendar-sync', () => ({ syncClassToCalendar: vi.fn(
 vi.mock('@/app/golf/actions/schedule-image', () => ({ extractClassesFromScheduleImage: vi.fn() }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({}) }));
 const live = vi.hoisted(() => ({
-  day: null as import('../data/class-day-shape').ChMyClassDay | null,
+  day: null as import('@/lib/golf/class-day-shape').ChMyClassDay | null,
   status: 'ready' as 'idle' | 'loading' | 'ready' | 'error',
   now: null as number | null,
   refetch: vi.fn(async () => {}),
@@ -34,7 +34,7 @@ vi.mock('../ui/DateField', () => ({ DateField: ({ value, onChange, label }: { va
 vi.mock('../ui/TimeField', () => ({ TimeField: ({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) => <input aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} /> }));
 import './dialog-polyfill';
 
-import type { ChMyClassDay, ChClassBlock, ChClassDayPlayer } from '../data/class-day-shape';
+import type { ChMyClassDay, ChClassBlock, ChClassDayPlayer } from '@/lib/golf/class-day-shape';
 import type { ChClassesWrites } from '../screens/classes/writes';
 import type { ChClassStatusWrites, ChExam } from '../screens/classes/class-status-writes';
 import { ClassesView } from '../screens/classes/ClassesView';
