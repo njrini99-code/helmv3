@@ -13,11 +13,16 @@
 //     (`claude_ai_Supabase`, `supabase`, `plugin_supabase_supabase`) or listed as a Supabase account connector by id in
 //     config/mcp-connector-ids.json (the account connector appears as `mcp__<uuid>__…`). Docs search names no project
 //     and is allowed. One tool since 2026-12-09 (owner): the read-only staging server is gone.
+//   - any Sentry or Vercel connector tool that is not a read (get, list, find, search, count, aggregate, render),
+//     by name or by connector id: the audit reads production telemetry (Sentry's real-user speed data, Vercel's
+//     runtime logs) and changes nothing.
 // A call it cannot read during an audit is denied too: the audit is opt-in, so failing closed costs a retry, not work.
 //
-// Start an audit with only the audit browsers loaded:
-//   HELM_AUDIT=1 claude --strict-mcp-config --mcp-config .claude/audit.mcp.json
-// The claude.ai connector stays available under a strict MCP config; this hook is what pins it to staging.
+// Start an audit with the audit browsers in front of the repo's:
+//   HELM_AUDIT=1 claude --mcp-config .claude/audit.mcp.json
+// Not --strict-mcp-config: that drops the claude.ai connectors (Supabase, Sentry, Vercel; measured 2026-12-10), and
+// the audit needs Sentry. The audit config's servers win over .mcp.json's of the same name, so the browsers keep
+// production blocked; this hook is what pins Supabase to staging and keeps Sentry and Vercel read-only.
 
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -43,18 +48,27 @@ export function serverOf(toolName) {
   return cut > 0 ? rest.slice(0, cut) : rest;
 }
 
-/** Ids of the Supabase account connectors, from the one file that records them. */
-export function supabaseConnectorIds(file = resolve(HERE, '../../config/mcp-connector-ids.json')) {
+/** Ids of one service's account connectors, from the one file that records them. */
+export function connectorIds(service, file = resolve(HERE, '../../config/mcp-connector-ids.json')) {
   try {
     const { connectors = [] } = JSON.parse(readFileSync(file, 'utf8'));
-    return [...new Set(connectors.filter((c) => c.service === 'Supabase').map((c) => c.id))];
+    return [...new Set(connectors.filter((c) => c.service === service).map((c) => c.id))];
   } catch {
     return [];
   }
 }
 
+/** Ids of the Supabase account connectors. */
+export function supabaseConnectorIds(file) {
+  return connectorIds('Supabase', file);
+}
+
+// A Sentry or Vercel connector tool an audit may call: reads only. Anything else (update_issue, create_deployment,
+// put_firewall_config, run_session_command, generate_ai_gateway_text…) changes something or spends money.
+const READ_TOOL = /^(get|list|find|search|count|aggregate|render|whoami)(_|$)/;
+
 /** The decision for one tool call: `{ deny: false }` or `{ deny: true, reason }`. */
-export function decide({ toolName, toolInput, audit, supabaseIds = supabaseConnectorIds() }) {
+export function decide({ toolName, toolInput, audit, supabaseIds = supabaseConnectorIds(), readOnlyIds = [...connectorIds('Sentry'), ...connectorIds('Vercel')] }) {
   if (!audit) return { deny: false };
   const server = serverOf(toolName);
   const network = NETWORK_TOOLS.has(String(toolName));
@@ -71,6 +85,12 @@ export function decide({ toolName, toolInput, audit, supabaseIds = supabaseConne
     const tool = String(toolName).slice(`mcp__${server}__`.length);
     if (toolInput?.project_id === STAGING_REF || PROJECTLESS_OK.has(tool)) return { deny: false };
     return { deny: true, reason: `Audit session: Supabase calls must pass project_id ${STAGING_REF} (staging); this one does not.` };
+  }
+  if (/sentry|vercel/i.test(server) || readOnlyIds.includes(server)) {
+    const tool = String(toolName).slice(`mcp__${server}__`.length);
+    if (!READ_TOOL.test(tool)) {
+      return { deny: true, reason: `Audit session: Sentry and Vercel are read-only here; ${tool} is not a read.` };
+    }
   }
   return { deny: false };
 }

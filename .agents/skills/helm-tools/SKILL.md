@@ -170,8 +170,11 @@ so two browsers on one file sign each other out. The audit servers read
 mint each with `--out` right before that server's first page, and again after a
 `browser_close`.
 
-Start an audit session with only the audit servers: `HELM_AUDIT=1 claude
---strict-mcp-config --mcp-config .claude/audit.mcp.json`.
+Start an audit session: `HELM_AUDIT=1 claude --mcp-config
+.claude/audit.mcp.json`. Not `--strict-mcp-config`: it drops the claude.ai
+connectors, and the audit needs Sentry's real-user speed data. The audit
+config's browsers win over `.mcp.json`'s; the `no-prod-in-audit` hook pins
+Supabase to staging and keeps Sentry and Vercel read-only.
 
 Or in one step, with nothing to mint by hand: `npm run clubhouse:signed-in`
 starts `next dev` on `http://127.0.0.1:3200` against staging (env files
