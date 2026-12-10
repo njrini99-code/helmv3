@@ -13,8 +13,11 @@ Held items:     none
 
 ### Changed
 
-- `styles/rounds.css`: the four season figures beside the Team rounds title (Rounds, Average, Under par, Low round, each with its caption) sit on a card. The phone already drew them on one.
+- `styles/rounds.css`: the four season figures beside the Team rounds title
+  (Rounds, Average, Under par, Low round, each with its caption) sit on a card.
+  The phone already drew them on one.
 
 ### Verification
 
-- Look r1, C 1440 light and dark: `after/r1/coach_desktop_*rounds*`. Not checked on a real iPhone.
+- Look r1, C 1440 light and dark: `after/r1/coach_desktop_*rounds*`. Not checked
+  on a real iPhone.

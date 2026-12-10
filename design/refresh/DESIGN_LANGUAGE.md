@@ -354,6 +354,15 @@ A year-coloured surface (leader card) is the year colour at 11% over `--ch-card-
 - XXL Text Size is `--ch-type-scale` 1.36. Where a lane file says 1.35 or 1.353, read 1.36.
 - Motion clip checks compare springs and curves against `tokens.css` and `lib/motion.ts`, never against a design page's `linear()` strings.
 
-**9 Dec 2026, readable first** (Nick, owner decision; built in the 10 Dec overnight polish): readability before decoration. Text on the page gradient was hard to read, so the fix is layout, not paint: content goes into cards and grouped lists on phone and desktop (law 1), the page keeps only the large title and one context line, quiet inks are checked against the paint's worst point, every tap answers within 100 ms with no layout jump or skeleton flash, and each screen has one primary action and one to three hero figures. Still GolfHelm: warm ivory, Augusta green, precise numbers. Superseded by it: the Oct 2026 "Ledger" flush sections that stripped cards on desk pages and the Settings phone page.
+**9 Dec 2026, readable first** (Nick, owner decision; built in the 10 Dec
+overnight polish): readability before decoration. Text on the page gradient was
+hard to read, so the fix is layout, not paint: content goes into cards and
+grouped lists on phone and desktop (law 1), the page keeps only the large title
+and one context line, quiet inks are checked against the paint's worst point,
+every tap answers within 100 ms with no layout jump or skeleton flash, and each
+screen has one primary action and one to three hero figures. Still GolfHelm:
+warm ivory, Augusta green, precise numbers. Superseded by it: the Oct 2026
+"Ledger" flush sections that stripped cards on desk pages and the Settings phone
+page.
 
 **15 Nov 2026, production audit** (this edition): law 2 rewritten, §3 and §4 regenerated from tokens, the one toggle, solid keys, three elevations, container radii on five steps, chart rules S2.1 to S2.8, meta under body, the raw-colour ratchet.

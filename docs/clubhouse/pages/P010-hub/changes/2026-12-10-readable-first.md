@@ -13,12 +13,16 @@ Held items:     none
 
 ### Changed
 
-- `styles/hub.css`: the strip under the title ("2 posts unacknowledged · 7 tasks overdue") sits on a card as wide as its figures, on both widths.
-  - The loading strip holds the card's height, so the tabs don't move when it lands.
+- `styles/hub.css`: the strip under the title ("2 posts unacknowledged · 7 tasks
+  overdue") sits on a card as wide as its figures, on both widths.
+  - The loading strip holds the card's height, so the tabs don't move when it
+    lands.
 
 ### Not changed
 
-- The underline tabs (a non-Segmented family) are not changed in this pass. Five sections with counts don't fit a Segmented control on a 402 phone; that is a redesign, listed for the owner.
+- The underline tabs (a non-Segmented family) are not changed in this pass. Five
+  sections with counts don't fit a Segmented control on a 402 phone; that is a
+  redesign, listed for the owner.
 - The desk Ledger sections on the non-Home tabs are not changed either.
 
 ### Verification

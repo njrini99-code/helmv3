@@ -13,9 +13,14 @@ Held items:     none
 
 ### Changed
 
-- **The line has its own card.** `TournamentsHome.tsx` FirstRun shows "2 tournaments on your calendar to set up" when the calendar already holds tournaments. Its compact line (CH-16352) is wrapped in `.ch-trn-lead` and gets its own card (`styles/tournaments-home.css`). It sat loose on the paint, with its trophy in a left column beside centred words.
+- **The line has its own card.** `TournamentsHome.tsx` FirstRun shows "2
+  tournaments on your calendar to set up" when the calendar already holds
+  tournaments. Its compact line (CH-16352) is wrapped in `.ch-trn-lead` and gets
+  its own card (`styles/tournaments-home.css`). It sat loose on the paint, with
+  its trophy in a left column beside centred words.
 - **Its words start beside the trophy**, the row's leading mark.
-- The page-size first run (no tournaments on the calendar) is unchanged: it is already its own card.
+- The page-size first run (no tournaments on the calendar) is unchanged: it is
+  already its own card.
 
 ### Verification
 
@@ -23,4 +28,7 @@ Held items:     none
 
 ### Fixed after the cold re-score
 
-- **The desk card is centred again.** The start alignment applies only to the phone, where the trophy leads a row. On the desk the line stacks under its trophy, and start-aligned words between a centred trophy and centred keys mixed three alignments.
+- **The desk card is centred again.** The start alignment applies only to the
+  phone, where the trophy leads a row. On the desk the line stacks under its
+  trophy, and start-aligned words between a centred trophy and centred keys
+  mixed three alignments.

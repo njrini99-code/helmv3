@@ -13,9 +13,11 @@ Held items:     none
 
 ### Changed
 
-- `styles/roster.css`: the desk table's handicap track goes from 40 to 64px in all three of the table's column sets.
+- `styles/roster.css`: the desk table's handicap track goes from 40 to 64px in
+  all three of the table's column sets.
   - Those are the base rule and the one-status and several-status lists.
-  - Before, "Handicap" ran left over the sorted "↑ Avg" and read as "Avg̶andicap" (audit 2026-12-10, finding 4).
+  - Before, "Handicap" ran left over the sorted "↑ Avg" and read as
+    "Avg̶andicap" (audit 2026-12-10, finding 4).
 
 ### Verification
 
