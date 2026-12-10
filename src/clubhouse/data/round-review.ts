@@ -143,7 +143,7 @@ export async function loadRoundReview(roundId: string, viewerIn: ChReviewViewer 
       total_putts: round.total_putts,
     },
   };
-  // CoachHelm chs-30: the player's 30-second debrief (flag `coachhelm_reads_v1_copy`; off, nothing is read and the review is as before).
+  // CoachHelm chs-30: the player's 30-second debrief on their own round (a coach's view reads nothing for it).
   const debrief = await loadRoundDebrief(supabase, review, viewer);
   return {
     kind: 'ok',

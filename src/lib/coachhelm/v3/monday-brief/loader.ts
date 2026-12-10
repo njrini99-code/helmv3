@@ -21,7 +21,6 @@ import { describeError } from '@/lib/utils/describe-error';
 import { getValidTimezone } from '@/lib/calendar/timezone';
 import { isMissingTableError } from '@/lib/coachhelm/v3/corrections/types';
 import { isSnoozeHeld, snoozeRoundsSince, type SnoozeRoundRow } from '@/lib/coachhelm/v3/corrections/snooze';
-import { withoutReadsHidden } from '@/lib/coachhelm/v3/analyst/reads/visibility';
 import { computeMondayBrief, dayOfIso, type MondayBrief, type MondayBriefRead, type MondayBriefRound } from './brief';
 
 const READ_COLUMNS = 'id, player_id, category, insight_type, title, evidence, metadata, created_at, signature, lifecycle_state, priority';
@@ -65,8 +64,7 @@ async function loadReads(supabase: SupabaseClient, teamId: string, ids: string[]
       await note('reads', res.error.message);
       return null;
     }
-    // CoachHelm reads (flag `coachhelm_reads_v1`, team listed): notes and good news are not in the brief, as they are not on the board.
-    out.push(...withoutReadsHidden(res.data ?? [], teamId));
+    out.push(...(res.data ?? []));
   }
   return out;
 }

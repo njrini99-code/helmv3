@@ -3,10 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/types/database';
 import type { EvidenceInsight, InsightPlayerFeedback } from '@/app/golf/actions/insight-delivery';
 import { collapseParScoring, dedupeBySubject, rankEvidenceInsightsScored } from '@/app/golf/actions/insight-delivery-ranking';
-import { deliverReads, READS_V1_FLAG, type ReadsDeliveryPlan } from '@/app/golf/actions/insight-delivery-reads';
-import { coachhelmTeamAllowlist, isCoachHelmFlagEnabled, loadCanaryTeamsForPlayers, runWithCoachHelmTeams } from '@/lib/coachhelm/canary';
+import { deliverReads, type ReadsDeliveryPlan } from '@/app/golf/actions/insight-delivery-reads';
 import { loadPinnedReadIds } from '@/lib/coachhelm/delivery/pinned-reads';
-import { isFlagEnabled } from '@/lib/flags';
 import { loadActiveGoals } from '@/lib/coachhelm/v3/goals/loader';
 import { loadCoachWeightsForPlayer } from '@/lib/coachhelm/v3/ranking/score';
 
@@ -73,52 +71,22 @@ export function applyPlayerFeedbackOverlay(
 }
 
 /**
- * CoachHelm Slice 0 delivery (flag `coachhelm_reads_v1_copy`, off by
- * default): fold overlapping reads into one and hold each player to 3 open
- * reads + 1 strength (`insight-delivery-reads.ts`). Off: the lists are what
- * they were, and nothing extra is read. On: the reads a live focus area came
- * from are loaded for these players, so the fold never hides one. Read once
- * per call so one response never mixes the two. (`rank_factors` on exposure
- * rows belongs to Slice 1, flag `coachhelm_support_v1`.)
+ * CoachHelm Slice 0 delivery: fold overlapping reads into one and hold each
+ * player to 3 open reads + 1 strength (`insight-delivery-reads.ts`;
+ * `includeMore` keeps the rest). The reads a live focus area came from are
+ * loaded for these players, so the fold never hides one. (`rank_factors` on
+ * exposure rows belongs to Slice 1, flag `coachhelm_support_v1`.)
  */
 export async function readsDeliveryPlan(
   supabase: SupabaseClient,
   playerIds: readonly string[],
   includeMore = false,
 ): Promise<ReadsDeliveryPlan> {
-  const allow = coachhelmTeamAllowlist();
-  if (allow) return canaryReadsDeliveryPlan(supabase, playerIds, includeMore, allow);
-  if (!isCoachHelmFlagEnabled(READS_V1_FLAG)) return { fold: false, cap: false };
   // null: the focus-area read failed (logged by the loader). Fold without
   // pins rather than not at all; a read behind a focus could then fold, as it
   // did before the pin rule, and nothing else changes.
   const pinned = await loadPinnedReadIds(supabase, playerIds);
-  return { fold: true, cap: !includeMore, pinned: pinned ?? undefined };
-}
-
-/**
- * HELM_COACHHELM_TEAMS canary: the plan is decided per player, each in that
- * player's canary teams' scope (one batched team read), so a coach's mixed
- * feed folds and caps the listed players' reads and leaves the rest as they
- * were. A failed team read leaves every player out (fail closed).
- */
-export async function canaryReadsDeliveryPlan(
-  supabase: SupabaseClient,
-  playerIds: readonly string[],
-  includeMore: boolean,
-  allow: ReadonlySet<string>,
-): Promise<ReadsDeliveryPlan> {
-  if (!isFlagEnabled(READS_V1_FLAG)) return { fold: false, cap: false };
-  // null: the team read failed (logged); no player gets the plan.
-  const teamsByPlayer = await loadCanaryTeamsForPlayers(supabase, playerIds, allow);
-  const players = new Set(
-    playerIds.filter((id) =>
-      runWithCoachHelmTeams(teamsByPlayer?.get(id) ?? [], () => isCoachHelmFlagEnabled(READS_V1_FLAG)),
-    ),
-  );
-  if (players.size === 0) return { fold: false, cap: false };
-  const pinned = await loadPinnedReadIds(supabase, [...players]);
-  return { fold: true, cap: !includeMore, pinned: pinned ?? undefined, players };
+  return { cap: !includeMore, pinned: pinned ?? undefined };
 }
 
 /**
@@ -142,7 +110,7 @@ export async function shapePlayerFeed(
   const deduped = dedupeBySubject(collapseParScoring(ranked));
   // P1-09: the player's own feedback, BEFORE the slice so a dismissed row doesn't take a slot.
   const feedbackByInsight = await loadPlayerFeedbackByInsight(supabase, playerId).catch(() => new Map<string, InsightPlayerFeedback>());
-  // Slice 0 (flag off by default): fold, then 3 open reads + 1 strength, after their dismissals and BEFORE the limit slice.
+  // Slice 0: fold, then 3 open reads + 1 strength, after their dismissals and BEFORE the limit slice.
   const plan = await readsDeliveryPlan(supabase, [playerId], opts.includeMore === true);
   const shown = deliverReads(applyPlayerFeedbackOverlay(deduped, feedbackByInsight), plan).slice(0, opts.limit);
   return { shown, rankedScored };

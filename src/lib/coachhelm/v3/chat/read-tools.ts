@@ -27,9 +27,8 @@ import {
   dedupeBySubject,
   type RawInsightRowForRanking,
 } from '@/app/golf/actions/insight-delivery-ranking';
-import { deliverReads, READS_V1_FLAG } from '@/app/golf/actions/insight-delivery-reads';
+import { deliverReads } from '@/app/golf/actions/insight-delivery-reads';
 import { loadPinnedReadIds } from '@/lib/coachhelm/delivery/pinned-reads';
-import { isCoachHelmFlagEnabled } from '@/lib/coachhelm/canary';
 import { loadCoachWeightsForPlayer } from '@/lib/coachhelm/v3/ranking/score';
 import { loadActiveGoals } from '@/lib/coachhelm/v3/goals/loader';
 import { goalsVisibleToCoach } from '@/lib/coachhelm/v3/goals/visibility';
@@ -396,16 +395,14 @@ export async function getPlayerInsights(
     loadActiveGoals(player.id).then((all) => goalsVisibleToCoach(all, ctx.team_id)).catch(() => []),
   ]);
   const ranked = await rankEvidenceInsights(rankable, weights, goals, sb);
-  // CoachHelm Slice 0 (flag off by default): the same fold as the coach feed
+  // CoachHelm Slice 0: the same fold as the coach feed
   // (insight-delivery-reads.ts), with the reads a live focus came from kept
   // unfolded, so a read the chat names is one the feed shows. No 3 + 1 cap:
   // the coach asked about this player, so the chat lists every read, the way
   // the feed's `includeMore` does.
-  const readsV1 = isCoachHelmFlagEnabled(READS_V1_FLAG);
   // null: the focus-area read failed (logged by the loader); fold without pins.
-  const pinned = readsV1 ? await loadPinnedReadIds(sb, [player.id]) : null;
+  const pinned = await loadPinnedReadIds(sb, [player.id]);
   const deduped = deliverReads(dedupeBySubject(collapseParScoring(ranked)), {
-    fold: readsV1,
     cap: false,
     pinned: pinned ?? undefined,
   });

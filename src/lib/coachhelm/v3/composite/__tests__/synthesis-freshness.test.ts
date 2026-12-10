@@ -1,35 +1,41 @@
 /**
  * Slice 0b through `synthesizeForPlayer`: a composite is stamped with the
- * rounds it read (flag-independent, bounds untouched with the flag off), and
- * with `coachhelm_reads_v1_copy` on a composite under its family floor is not
- * written and the stale sweep archives the old row. Synthetic rounds only.
+ * rounds it read and its displayed bounds filled, and a composite under its
+ * family floor is not written and the stale sweep archives the old row.
+ * Synthetic rounds only.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeSupabase } from '@/test/fixtures/fake-supabase';
 
 const upsertInsightV3 = vi.fn();
-const flagMock = vi.fn(() => false);
 let archivedIds: string[] = [];
 let selectRows: Array<Record<string, unknown>> = [];
 
-const ROUND_IDS = ['r1', 'r2', 'r3', 'r4', 'r5'];
-const rounds = createFakeSupabase({
-  tables: {
-    golf_rounds: ROUND_IDS.map((id, i) => ({
-      id,
-      player_id: 'player-1',
-      status: 'completed',
-      is_test: false,
-      round_date: `2026-10-0${i + 1}`,
-      created_at: `2026-10-0${i + 1}T18:00:00Z`,
-      holes_played: 18,
-      total_score: 78,
-      front_nine: 39,
-      back_nine: 39,
-      total_putts: 32,
-    })),
-  },
-});
+let ROUND_IDS: string[] = [];
+let rounds = createFakeSupabase({ tables: { golf_rounds: [] } });
+
+/** `n` countable rounds on consecutive October days, r1 oldest. */
+function seedRounds(n: number) {
+  ROUND_IDS = Array.from({ length: n }, (_, i) => `r${i + 1}`);
+  const day = (i: number) => `2026-10-${String(i + 1).padStart(2, '0')}`;
+  rounds = createFakeSupabase({
+    tables: {
+      golf_rounds: ROUND_IDS.map((id, i) => ({
+        id,
+        player_id: 'player-1',
+        status: 'completed',
+        is_test: false,
+        round_date: day(i),
+        created_at: `${day(i)}T18:00:00Z`,
+        holes_played: 18,
+        total_score: 78,
+        front_nine: 39,
+        back_nine: 39,
+        total_putts: 32,
+      })),
+    },
+  });
+}
 
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
@@ -56,7 +62,8 @@ vi.mock('@/lib/supabase/admin', () => ({
     },
   }),
 }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: () => flagMock() }));
+// Every other flag off: these tests pin the Slice 0b stamping and floors only.
+vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: () => false }));
 vi.mock('@/lib/coachhelm/v3/insights/upsert-v3', () => ({
   upsertInsightV3: (...args: unknown[]) => upsertInsightV3(...args),
   GATED_OUT: Symbol.for('GATED_OUT'),
@@ -68,7 +75,7 @@ vi.mock('@/lib/server-error-logger', () => ({
 vi.mock('@/lib/coachhelm/v3/composite/loader', () => ({
   loadRecentInsightsForPlayer: () => Promise.resolve([]),
 }));
-// Five rounds where holes 13-18 play a stroke worse: closing_hole_fatigue fires.
+// Every round has holes 13-18 a stroke worse: closing_hole_fatigue fires.
 vi.mock('@/lib/coachhelm/v3/composite/hole-sequence-loader', () => ({
   loadCompositeContext: () =>
     Promise.resolve({
@@ -98,24 +105,25 @@ beforeEach(() => {
 });
 
 describe('synthesizeForPlayer — Slice 0b', () => {
-  it('flag off: writes the composite stamped with its rounds and unit, bounds as composed', async () => {
-    flagMock.mockReturnValue(false);
+  it('writes a composite that clears its floor (12 rounds), stamped with its rounds and unit and its bounds filled', async () => {
+    seedRounds(12);
     const result = await synthesizeForPlayer('player-1');
     expect(result.below_floor ?? 0).toBe(0);
     const input = upsertInsightV3.mock.calls
       .map((c) => c[1] as { signature: string; evidence: Record<string, unknown> })
       .find((i) => i.signature.includes('closing_hole_fatigue'));
     expect(input?.evidence).toMatchObject({
-      newest_round_id: 'r5',
-      scanned_through_round_id: 'r5',
-      rounds_n: 5,
+      newest_round_id: 'r12',
+      scanned_through_round_id: 'r12',
+      rounds_n: 12,
       sample_unit: 'rounds',
-      window_end: '',
+      window_start: '2026-10-01',
+      window_end: '2026-10-12',
     });
   });
 
-  it('flag on: a composite under its floor (12 rounds) is not written and the old row is archived', async () => {
-    flagMock.mockReturnValue(true);
+  it('a composite under its floor (5 of 12 rounds) is not written and the old row is archived', async () => {
+    seedRounds(5);
     const result = await synthesizeForPlayer('player-1');
     expect(result.below_floor).toBeGreaterThanOrEqual(1);
     const wrote = upsertInsightV3.mock.calls.some((c) =>

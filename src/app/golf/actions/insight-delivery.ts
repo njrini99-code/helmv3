@@ -129,7 +129,7 @@ export interface EvidenceInsight {
   source_updated_at?: string | null;
   player_feedback?: InsightPlayerFeedback | null;
   drills?: InsightAttachedDrill[];
-  /** Reads folded into this one at delivery (flag `coachhelm_reads_v1_copy`; `insight-delivery-reads.ts`). */
+  /** Reads folded into this one at delivery (`insight-delivery-reads.ts`). */
   also?: FoldedRead[];
 }
 
@@ -155,11 +155,11 @@ export interface GetInsightsForPlayerOptions {
    */
   drawnLater?: (shown: EvidenceInsight[]) => Promise<readonly string[]>;
   /**
-   * CoachHelm Slice 0 (flag `coachhelm_reads_v1_copy`): with the flag on the
+   * CoachHelm Slice 0: the
    * feed holds each player to 3 open reads + 1 strength. A surface that lists
    * every read (the "More reads" audit, 03 S7; the Clubhouse Deep dive, whose
    * Board caps the same 3 + 1 itself) passes true to get the rest as well.
-   * Overlapping reads fold either way. No effect with the flag off.
+   * Overlapping reads fold either way.
    */
   includeMore?: boolean;
 }
@@ -172,11 +172,10 @@ export interface GetInsightsForCoachOptions {
    *  which only cares about urgent/high rows. */
   priorities?: Array<'low' | 'medium' | 'high' | 'urgent'>;
   /**
-   * CoachHelm Slice 0 (flag `coachhelm_reads_v1_copy`): as on the player feed,
+   * CoachHelm Slice 0: as on the player feed,
    * true keeps each player's reads past 3 open + 1 strength. For a surface
    * that profiles a player rather than picks what to work on (the Fairway
-   * game Fingerprint, the Scouting report). Reads still fold. No effect with
-   * the flag off.
+   * game Fingerprint, the Scouting report). Reads still fold.
    */
   includeMore?: boolean;
   /**
@@ -329,10 +328,10 @@ function scoreMap(scored: ReadonlyArray<{ insight: { id: string }; score: number
 /**
  * Returns the single top insight for a player's Hub signal card.
  *
- * Ranking:
- *   1. `priority === 'urgent'` always wins (ordered by created_at DESC
- *      among urgent peers).
- *   2. Otherwise, highest `strokes_impact * confidence` wins.
+ * Ranking: the feed's own pipeline over the full visible set (rank,
+ * collapse, dedupe, the player's dismissals, fold and the 3 + 1 cap), so an
+ * urgent row leads (`scoreInsight`'s URGENT_SHORT_CIRCUIT) and the pick is
+ * the feed's head.
  *
  * Returns `null` when the player has no evidence-backed insights in a
  * visible lifecycle state.
@@ -371,95 +370,17 @@ async function getTopInsightForPlayerImpl(
     return feedbackByInsight;
   };
 
-  // Real weights/goals, loaded once and shared by both the urgent pass and
-  // the exhaustive ranked pass below — the urgent pass used to rank with
-  // neither, which was fine while it only ever compared a single row against
-  // itself, but is load-bearing now that it ranks a candidate SET (A6).
+  // Real weights/goals for the exhaustive ranked pass below (A6).
   const weights = await loadCoachWeightsForPlayer(supabase, playerId).catch(() => ({}));
   const activeGoals = await loadActiveGoals(playerId).catch(() => []);
-  // The same delivery step as the feed, so the single pick stays the feed's
-  // head with the flag on (a note or a measured zero no longer leads it).
+  // The same delivery step as the feed, so the single pick is the feed's head
+  // (a note or a measured zero never leads it). There is no separate urgent
+  // pass: the ranked pass below sees the urgent rows too, ranks them first
+  // (`scoreInsight`'s URGENT_SHORT_CIRCUIT), and folds a non-urgent partner
+  // into the head the way the feed does.
   const plan = await readsDeliveryPlan(supabase, [playerId]);
 
-  // 1. Urgent-priority first pass. We run it as a separate query so the JSON
-  //    ordering below never accidentally starves an urgent row.
-  // Query shape (tables/filters/order) — logged for the index-review this
-  // warning intentionally does NOT escalate to: golf_coach_insights filtered
-  // by (player_id, evidence NOT NULL) + the shared applyInsightVisibility
-  // predicates (v3 engine OR-filter, visible lifecycle_state IN, status !=
-  // dismissed), then priority='urgent', ordered by created_at desc, limit 20.
-  // Same BEST_EFFORT_QUERY_TIMEOUT_MS budget as fetchShotDriversByCategory —
-  // deliberately shorter than the DB's 8s statement_timeout so a slow/
-  // unindexed scan aborts client-side instead of holding the request open.
-  //
-  // A6 top-N audit: this used to be `.limit(1)`, trusting `created_at DESC`
-  // as the tie-break among urgent rows. `scoreInsight`'s URGENT_SHORT_CIRCUIT
-  // lifts every urgent row above the whole non-urgent band, but MULTIPLE
-  // urgent rows still order by their own composite, not recency (see
-  // v3/ranking/score.ts) — so the newest urgent row is not necessarily the
-  // best one. A player with 2+ open urgent insights could get a different
-  // "top" pick here than the feed's head. Urgent rows are rare enough that
-  // 20 is a generous, effectively-exhaustive cap; if that cap is ever hit in
-  // practice, widen it rather than trusting the query order past it.
-  //
-  // With the Slice 0 fold on, the ranked pass below decides on its own (it
-  // sees the urgent rows too, ranks them first, and folds a non-urgent
-  // partner into the head the way the feed does); this urgent-only set
-  // cannot, so it is not read at all.
-  const { data: urgent, error: urgentError } = plan.fold
-    ? { data: null, error: null }
-    : await scopeToTeams(
-        applyInsightVisibility(
-          supabase
-            .from('golf_coach_insights')
-            .select(INSIGHT_SELECT)
-            .eq('player_id', playerId)
-            .not('evidence', 'is', null),
-        ),
-        teamFilter,
-      )
-        .eq('priority', 'urgent')
-        .order('created_at', { ascending: false })
-        .limit(20)
-        .abortSignal(AbortSignal.timeout(BEST_EFFORT_QUERY_TIMEOUT_MS));
-
-  if (urgentError) {
-    // Best-effort: falls through to the ranked pass below on ANY failure
-    // (statement timeout or our own abort budget tripping first), so a
-    // handled miss here is a single warning — not a paging error and NOT a
-    // Sentry-escalated exception (skipSentry: true — expected degradation,
-    // not an incident to page on).
-    // A budget abort is 'info' (off the triage queue); anything else stays a
-    // 'warning'. See logBestEffortMiss (20ed2ddd).
-    void logBestEffortMiss(
-      'getTopInsightForPlayer.urgent failed (continuing without urgent pass)',
-      urgentError.message,
-      { action: 'insight-delivery.getTopInsightForPlayer', featureArea: 'insights', playerId },
-    ).catch(() => undefined);
-  } else if (urgent && urgent.length > 0) {
-    const urgentInsights = urgent
-      .map((row) => mapRowToEvidenceInsight(row as unknown as RawInsightRowWithDrills))
-      .filter((r): r is EvidenceInsight => r !== null);
-    // Rank the urgent candidates by the SAME composite the feed uses (the
-    // urgent short-circuit constant is identical across this set, so this
-    // reduces to ordering by the real composite among urgent rows), then
-    // apply the SAME dedupe/collapse pass so a multi-row par-scoring urgent
-    // group collapses the same way it would in the feed.
-    const urgentScored = await rankEvidenceInsightsScored(urgentInsights, weights, activeGoals, supabase);
-    const rankedUrgent = dedupeBySubject(
-      collapseParScoring(urgentScored.map((r) => r.insight)),
-    );
-    // P1-09: only return an urgent row the player hasn't dismissed; if every
-    // urgent candidate is dismissed, fall through to the ranked pass below
-    // (which also filters, over the full non-urgent-and-urgent set).
-    const overlaid = applyPlayerFeedbackOverlay(rankedUrgent, await getFeedback());
-    if (overlaid.length > 0 && overlaid[0]) {
-      recordExposureForReturned([overlaid[0]], 'hub_signal', null, scoreMap(urgentScored));
-      return projectInsightForPlayer(overlaid[0]);
-    }
-  }
-
-  // 2. Rank the FULL visible set (regrade READ/NEW-P2): the old newest-20
+  // Rank the FULL visible set (regrade READ/NEW-P2): the old newest-20
   //    created_at pre-trim was the same truncation bug the list feeds shed —
   //    prod sat EXACTLY at the 20-row boundary, so the Hub signal card and the
   //    feed's #1 could diverge on the very next insight. Paginate via
@@ -494,10 +415,7 @@ async function getTopInsightForPlayerImpl(
   const rows = (data ?? []) as unknown as RawInsightRowWithDrills[];
   if (rows.length === 0) return null;
 
-  // This query has no `priority` filter, so it sees urgent rows too — it's
-  // the fallback for the case where every urgent candidate above was
-  // dismissed (rare) as well as the normal non-urgent path. `weights` and
-  // `activeGoals` were already loaded above, shared with the urgent pass.
+  // This query has no `priority` filter, so it sees urgent rows too.
   // Rank with the shared `scoreInsight` composite, then collapse par-scoring
   // + dedupe by subject — EXACTLY the feed pipeline — so the single-pick
   // agrees with the list feed.
@@ -928,7 +846,7 @@ async function getInsightsForCoachWithMetaImpl(
   // C2: collapse the 3 par_scoring rows into ONE "Scoring by par type" card
   // BEFORE dedupe — same IDENTICAL-application rule as dedupeBySubject itself.
   const rankedScored = await rankEvidenceInsightsScored(mapped, weights, goals, supabase);
-  // CoachHelm Slice 0 (flag off by default): fold, then 3 open + 1 strength
+  // CoachHelm Slice 0: fold, then 3 open + 1 strength
   // per player; the team sweep keeps each player's reads in the global order.
   const plan = await readsDeliveryPlan(
     supabase,
@@ -942,7 +860,7 @@ async function getInsightsForCoachWithMetaImpl(
 
   // P058: `total` is the FULL eligible count (post rank + dedupe, pre-slice),
   // so a capped page can honestly disclose "showing N of TOTAL" instead of
-  // silently truncating at the limit. With the Slice 0 flag on it counts the
+  // silently truncating at the limit. It counts the
   // reads delivery keeps (folded and capped): a read past a player's 3 + 1 is
   // not part of the feed at any page size (03 S7).
   const data_ = ranked.slice(0, limit);

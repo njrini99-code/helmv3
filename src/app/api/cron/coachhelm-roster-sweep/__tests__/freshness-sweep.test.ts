@@ -1,18 +1,17 @@
 /**
- * Slice 0b sweep predicate. With `coachhelm_reads_v1_copy` off the sweep is
- * exactly the #920 rule (unanalyzed latest round only). With it on, a player
- * whose latest round is analyzed is still refreshed when their newest
- * countable round is newer than their newest visible read. Synthetic data.
+ * Slice 0b sweep predicate. Besides the #920 rule (unanalyzed latest round),
+ * a player whose latest round is analyzed is still refreshed when their
+ * newest countable round is newer than their newest visible read. Every
+ * feature flag reads off here: the predicate is not behind one. Synthetic data.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeSupabase, type FakeSupabase } from '@/test/fixtures/fake-supabase';
 
 let fake: FakeSupabase;
 let tables: Record<string, Array<Record<string, unknown>>>;
-const flagMock = vi.fn(() => false);
 
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn(() => fake) }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: () => flagMock() }));
+vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: () => false }));
 vi.mock('@/app/golf/actions/insights-coachhelm', () => ({}));
 vi.mock('@/lib/coachhelm/v2/trigger-insights-bridge', () => ({
   triggerPlayerInsightsAfterRound: vi.fn(async () => ({ success: true, insights_created: 1 })),
@@ -103,15 +102,7 @@ beforeEach(() => {
 });
 
 describe('roster sweep — Slice 0b freshness predicate', () => {
-  it('flag off: only the unanalyzed-latest-round player runs (unchanged)', async () => {
-    flagMock.mockReturnValue(false);
-    const body = await callGet();
-    expect(triggerMock.mock.calls.map((c) => c[0])).toEqual(['player-C']);
-    expect(body).toMatchObject({ alreadyAnalyzedSkipped: 3, freshnessRefreshed: 0, freshnessDeferred: 0 });
-  });
-
-  it('flag on: also refreshes a player whose newest round is newer than their newest read', async () => {
-    flagMock.mockReturnValue(true);
+  it('also refreshes a player whose newest round is newer than their newest read', async () => {
     const body = await callGet();
     expect(triggerMock.mock.calls.map((c) => c[0]).sort()).toEqual(['player-A', 'player-C']);
     expect(body).toMatchObject({
@@ -124,7 +115,6 @@ describe('roster sweep — Slice 0b freshness predicate', () => {
   });
 
   it('a failed freshness run is not counted as refreshed', async () => {
-    flagMock.mockReturnValue(true);
     triggerMock.mockImplementation(async (playerId: string) =>
       playerId === 'player-A'
         ? { success: false, code: 'engine_error' as never, error: 'boom' }
@@ -136,7 +126,6 @@ describe('roster sweep — Slice 0b freshness predicate', () => {
   });
 
   it('finds the newest countable round behind more than a page of non-countable ones', async () => {
-    flagMock.mockReturnValue(true);
     const rounds = tables.golf_rounds!;
     // E: a countable round on Oct 15 after their newest read (Oct 1), then
     // 60 newer imports missing a nine (not countable), the latest analyzed.
@@ -157,7 +146,6 @@ describe('roster sweep — Slice 0b freshness predicate', () => {
   });
 
   it('counts a read the shared visibility filter keeps by its v3 signature alone', async () => {
-    flagMock.mockReturnValue(true);
     // A's newest read has a lagging engine_version but a v3 signature and
     // already names A's newest round: A is current, so only C runs.
     tables.golf_coach_insights!.push({
@@ -171,7 +159,6 @@ describe('roster sweep — Slice 0b freshness predicate', () => {
   });
 
   it('ignores a newer test round and a newer non-countable round', async () => {
-    flagMock.mockReturnValue(true);
     // B is current on Oct 18; a QA round and a 9-hole-missing import after it
     // must not make B "behind".
     tables.golf_rounds!.push(
@@ -183,7 +170,6 @@ describe('roster sweep — Slice 0b freshness predicate', () => {
   });
 
   it('skips a behind player whose engine ran inside the cooldown', async () => {
-    flagMock.mockReturnValue(true);
     tables.golf_insight_generation_log = [
       { id: 'g1', player_id: 'player-A', insight_type: 'post_round_v2', created_at: new Date().toISOString() },
     ];
@@ -193,7 +179,6 @@ describe('roster sweep — Slice 0b freshness predicate', () => {
   });
 
   it('an old engine run does not cool a player down', async () => {
-    flagMock.mockReturnValue(true);
     tables.golf_insight_generation_log = [
       { id: 'g1', player_id: 'player-A', insight_type: 'post_round_v2', created_at: '2026-01-01T00:00:00Z' },
     ];
@@ -206,23 +191,21 @@ describe('roster sweep — Slice 0b freshness predicate', () => {
       delete process.env.HELM_COACHHELM_TEAMS;
     });
 
-    it('decides freshness per player, in that player’s team scope', async () => {
-      flagMock.mockReturnValue(true);
+    it('does not narrow freshness: a behind player on a listed or an unlisted team is refreshed', async () => {
       // A moves to the listed team; X0 is just as far behind on an unlisted one.
       tables.golf_team_members!.find((m) => m.player_id === 'player-A')!.team_id = 't2';
       addBehindPlayers(1);
       process.env.HELM_COACHHELM_TEAMS = 't2';
       const body = await callGet();
-      expect(triggerMock.mock.calls.map((c) => c[0]).sort()).toEqual(['player-A', 'player-C']);
-      expect(body).toMatchObject({ freshnessRefreshed: 1 });
+      expect(triggerMock.mock.calls.map((c) => c[0]).sort()).toEqual(['player-A', 'player-C', 'player-X0']);
+      expect(body).toMatchObject({ freshnessRefreshed: 2 });
     });
 
-    it('no player on a listed team: the legacy rule only', async () => {
-      flagMock.mockReturnValue(true);
+    it('no player on a listed team: freshness still runs', async () => {
       process.env.HELM_COACHHELM_TEAMS = 't9';
       const body = await callGet();
-      expect(triggerMock.mock.calls.map((c) => c[0])).toEqual(['player-C']);
-      expect(body).toMatchObject({ freshnessRefreshed: 0 });
+      expect(triggerMock.mock.calls.map((c) => c[0]).sort()).toEqual(['player-A', 'player-C']);
+      expect(body).toMatchObject({ freshnessRefreshed: 1 });
     });
   });
 
@@ -236,7 +219,6 @@ describe('roster sweep — Slice 0b freshness predicate', () => {
   }
 
   it('runs at most 25 freshness refreshes a night and defers the rest', async () => {
-    flagMock.mockReturnValue(true);
     addBehindPlayers(30);
     const body = await callGet();
     // 31 behind (A + 30), plus C on the legacy rule.
@@ -245,7 +227,6 @@ describe('roster sweep — Slice 0b freshness predicate', () => {
   });
 
   it('starts no freshness batch after the time budget and reports the rest as deferred', async () => {
-    flagMock.mockReturnValue(true);
     addBehindPlayers(10);
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-20T02:00:00Z'));

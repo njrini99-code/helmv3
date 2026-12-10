@@ -183,8 +183,7 @@ async function playerDiveLoad(input: { playerId: string }, opts: { drawn?: (list
     const themesRead = handled(readThemes(playerId));
     let feed: EvidenceInsight[];
     try {
-      // includeMore: the Deep dive lists every read, the ones past the Board's 3 + 1 included (coachhelm_reads_v1_copy; no effect
-      // with the flag off).
+      // includeMore: the Deep dive lists every read, the ones past the Board's 3 + 1 included.
       feed = await getInsightsForPlayer(playerId, { limit: PLAYER_FEED_LIMIT, drawnLater: () => drawnIds, includeMore: true });
     } catch (err) {
       log('dive.feed', err);

@@ -22,7 +22,6 @@ import { rowsOfEnvelope } from '../summarise-data';
 import { UI_ONLY_KEY, withoutUiOnly } from '../ui-only';
 import { compileComposition } from '../visuals/compile-composition';
 import { ValidatedComposition, salvageComposition } from '../visuals/composition';
-import { missCompassEnabled, missCompassTeams } from '../visuals/miss-compass-flag';
 import { detailTable, evidenceBlocks } from '../../../../../clubhouse/data/coachhelm-chat-thread';
 
 const NOW = new Date('2026-11-12T16:00:00Z');
@@ -306,23 +305,3 @@ describe('replay: stored compositions parse unchanged, with or without shots', (
   });
 });
 
-describe('the flag: team scoped, off unless the team is listed and the flag is on', () => {
-  it('fails closed', () => {
-    expect(missCompassTeams(undefined).size).toBe(0);
-    expect(missCompassTeams(' , ').size).toBe(0);
-    expect([...missCompassTeams('team-1, team-2 team-3')]).toEqual(['team-1', 'team-2', 'team-3']);
-    expect(missCompassEnabled(TEAM, { flagOn: () => true, teams: undefined })).toBe(false);
-    expect(missCompassEnabled(TEAM, { flagOn: () => true, teams: '' })).toBe(false);
-    expect(missCompassEnabled(TEAM, { flagOn: () => false, teams: TEAM })).toBe(false);
-    expect(missCompassEnabled(null, { flagOn: () => true, teams: TEAM })).toBe(false);
-    expect(missCompassEnabled('team-2', { flagOn: () => true, teams: TEAM })).toBe(false);
-    expect(missCompassEnabled(TEAM, { flagOn: () => true, teams: TEAM })).toBe(true);
-  });
-
-  it('the registry has it off everywhere', async () => {
-    const { FLAG_REGISTRY } = await import('@/lib/flags/registry.generated');
-    const f = FLAG_REGISTRY.find((x) => x.feature_id === 'coachhelm_miss_compass_v1')!;
-    expect(f.default).toBe(false);
-    expect(f.environment).toEqual({ production: false, preview: false, development: false });
-  });
-});

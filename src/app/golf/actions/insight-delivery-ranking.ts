@@ -39,7 +39,7 @@ export interface RankableEvidenceInsight {
    * comparisons read this field first (`dedupeBySubject`).
    */
   source_updated_at?: string | null;
-  /** Reads folded into this one at delivery (`foldOverlappingReads`, flag `coachhelm_reads_v1_copy`). */
+  /** Reads folded into this one at delivery (`foldOverlappingReads`). */
   also?: FoldedRead[];
 }
 

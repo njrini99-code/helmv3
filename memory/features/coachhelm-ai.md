@@ -58,7 +58,7 @@ The feature currently spans two generations:
 - `src/lib/coachhelm/v2/**`
 - `src/lib/coachhelm/v3/**`
 - `src/lib/coachhelm/v3/chat/engine/**`: the chat turn engine on `@anthropic-ai/sdk` (see "CoachHelm chat: the engine").
-- `src/lib/coachhelm/v3/analyst/**`: the analyst, the first slice of the insight engine's replacement. A typed fact sheet per player (35 measures over last 10 / previous 10 / season, measured and estimated strokes gained kept apart, team blocks coach-only), `findNotable` (one season priority per player traced to a band and a counted pattern, at most three tested signals), and a read-only dry run (`scripts/coachhelm/analyst-dry-run.ts`, refuses production). The analyst itself is pure. Its reads (`analyst/reads/`, flag `coachhelm_reads_v1`, team scoped by `COACHHELM_READS_TEAM_IDS`, off everywhere) turn it into one card per player with no model: built per team after each posted round (`postRoundTrigger`) and nightly (roster sweep), saved append-only to the HELD reads table (migration `20261117120000`) only when the content hash changes, and drawn above today's cards on the coach's file on one player (`screens/coachhelm/file/AnalystRead.tsx`). For a listed team the coach's file and the board hide today's note and strength rows and the one-sentence root cause, and What's new, the notification receipts and the Monday brief drop notes and good news (`reads/visibility.ts`, after `applyInsightVisibility`). The coach acts on the card (Set as focus, Not useful, Wrong with a reason: `src/app/golf/actions/coachhelm-reads.ts` over `reads/actions.ts`, RLS session, numbers from the saved read, a page-made id so each write lands once; the HELD focus and feedback tables (migration `20261117121000`)), and the card then says "Focus set {day} on {part} … Since then: N rounds, from A to B" with one word at eight rounds. The coach's Team reads page (`?view=team-reads`, `screens/coachhelm/views/TeamReads.tsx`) says the shared part once and each player's own line. A player sees their own card on Your week (`PlayerReadCard`): served with the service role for one row (the table has no player policy by design, since a row carries coach-only blocks) and stripped by `forPlayer` (no team figure, coach verdict or focus; a read the coach marked down is not shown). Contract: `src/lib/coachhelm/v3/analyst/README.md`.
+- `src/lib/coachhelm/v3/analyst/**`: the analyst, the first slice of the insight engine's replacement. A typed fact sheet per player (35 measures over last 10 / previous 10 / season, measured and estimated strokes gained kept apart, team blocks coach-only), `findNotable` (one season priority per player traced to a band and a counted pattern, at most three tested signals), and a read-only dry run (`scripts/coachhelm/analyst-dry-run.ts`, refuses production). The analyst itself is pure. Its reads (`analyst/reads/`: one card per player with no model, built from the fact sheet) are a pure library the dry run prints; the live wiring behind flag `coachhelm_reads_v1` (saving to `golf_coach_reads`, the coach's card, Team reads, the player's card, the coach's actions and the hiding of notes and good news) and the model-written paragraph (`coachhelm_reads_written_v1`, `analyst/writer/`) were removed on 2026-12-10, never having been live; the tables `golf_coach_reads`, `golf_coach_read_focus` and `golf_coach_read_feedback` remain in production, unused. Contract: `src/lib/coachhelm/v3/analyst/README.md`.
 - `src/app/api/coachhelm/v3/chat/stream/route.ts`: the chat endpoint; it binds the Clubhouse screens' loaders for the tools.
 
 ## Core Data
@@ -353,7 +353,7 @@ entries are history. The tool list and the prompt are described where the tools 
   an in-memory database) and `src/hooks/coachhelm/__tests__/useCoachHelmChat.test.tsx`.
 
 - One-team canary (`src/lib/coachhelm/canary.ts`, env `HELM_COACHHELM_TEAMS`,
-  2026-10-21): the v3 flags `coachhelm_reads_v1_copy`,
+  2026-10-21): the v3 flags
   `coachhelm_data_gap_prompt_v1`, `coachhelm_data_prompts_v2` (the Slice 8b
   shot-entry prompts, `src/lib/golf/data-prompts/flag.ts`),
   `coachhelm_corrections_v1`,
@@ -775,7 +775,7 @@ entries are history. The tool list and the prompt are described where the tools 
   survivor's own rank position (ported from PR #2073). A row another
   generator wrote on the same subject still loses to the higher-ranked row,
   as before. Unflagged: it only changes which of two copies is shown.
-  Behind `coachhelm_reads_v1_copy` (off everywhere), `deliverReads`
+  Always (flag `coachhelm_reads_v1_copy` removed 2026-12-10), `deliverReads`
   (`insight-delivery-reads.ts`, pure) runs after collapse, dedupe and the
   player's dismissals on the player feed, the coach feed and team sweep,
   the Hub pick, the round-review takeaway, the roster sweep and the coach
@@ -1211,10 +1211,9 @@ Coach chat runs on Claude Sonnet 5.5 at effort medium (`MODEL_FOR_TASK.coach_cha
 Fixture for screenshots: `/fairway-preview/coachhelm-evidence` (`?live` replays
 the motion; dev only).
 
-Miss Compass, data half (CoachHelm Studio Phase 1, flag `coachhelm_miss_compass_v1`,
-off everywhere, 2026-11-12). Team scoped: on only for teams listed in
-`COACHHELM_MISS_COMPASS_TEAM_IDS` (`chat/visuals/miss-compass-flag.ts`, fail
-closed), and for a coach only. Then `get_shots` asks `getShotPattern` for its
+Miss Compass, data half (CoachHelm Studio Phase 1, 2026-11-12; its flag
+`coachhelm_miss_compass_v1` and team list were removed 2026-12-10 and it is on
+for every coach). For a coach only (never a player's own Ask), `get_shots` asks `getShotPattern` for its
 `drawer`: per miss direction, the shots behind the wedge (`missShotsOf`: id,
 round, hole, date, course, from and left in feet, lie; on a team-wide read also
 `player`, the round's player named from `ctx.roster`, null when no longer on
@@ -1222,17 +1221,17 @@ it; none on a read of one player), at most 40 with the true count, newest round
 first, in `detail.ui_only.miss_shots`. `chat/ui-only.ts`
 names that key; the model's text (`plain`/`detailLines`), the grounding check's
 supported numbers, `summarise_data`'s rows, an `about` `row:` reference and the
-thread's generic tables all pass it over, so with the flag on the model's words
-and the figures an answer is checked against are what they were. It is stored
+thread's generic tables all pass it over, so the model's words and the figures
+an answer is checked against are what they would be without it. It is stored
 with the read, and the compiler copies it, with the read's `evidence_ref`, into
 the `miss_pattern` block's optional `shots` (only when every direction's count
 equals its wedge's). "Ask about these shots" sends `about` with
 `key: "shots:<direction>"`; `engine/about.ts` checks the direction is one of the
 eight and holds shots in the STORED read, and tells the model the count and the
-rounds (date, course, id), never a shot's distance or a player's name. Flag off: no `ui_only`, no
-`shots`, today's read and drawing. Tests: `chat/__tests__/miss-compass-data.test.ts`
-(truth, on/off equality, a sentinel through every reader, the selection, the
-compiler, replay, the flag) and `miss-compass-get-shots.test.ts`.
+rounds (date, course, id), never a shot's distance or a player's name. A player's
+Ask: no `ui_only`, no `shots`, the plain drawing. Tests: `chat/__tests__/miss-compass-data.test.ts`
+(truth, with/without drawer equality, a sentinel through every reader, the selection, the
+compiler, replay) and `miss-compass-get-shots.test.ts`.
 
 ### Ask after the owner's preview walk (2026-11-12)
 
