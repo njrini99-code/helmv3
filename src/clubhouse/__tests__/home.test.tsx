@@ -474,11 +474,12 @@ describe('Home · first run (v2 page empty state, D-71)', () => {
       leaderboard: { rows: [], scorecards: 0, rosterSize: 0, error: false },
       phone: { next: null, today: [], form: null, weekNote: null },
     };
-    // The loaded page's head is Player Home's framed head on the canopy (lay-01, 15 Nov 2026), so the first run's is too.
+    // The loaded page's head is the framed head on the canopy (lay-01, 15 Nov 2026), on one paper card for the coach (owner,
+    // 9 Dec 2026, readable first), so the first run's is too.
     const loaded = wrap(<CoachHome data={PREVIEW_HOME} now={PREVIEW_HOME_NOW} />);
     const loadedMain = loaded.container.querySelector('main')!;
     const loadedHead = loadedMain.querySelector(':scope > header')!;
-    expect(loadedHead.className).toBe('ch-h-head');
+    expect(loadedHead.className).toBe('ch-h-head ch-h-head--card');
     expect(loadedMain.hasAttribute('data-canopy')).toBe(true);
     loaded.unmount();
     wrap(<CoachHome data={empty} />);

@@ -163,7 +163,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/CoachHome.tsx`
 
-- CTL-P002-003 151 `Link` "{title} {sub}" (link, href)
+- CTL-P002-003 157 `Link` "{title} {sub}" (link, href)
 
 ### `src/clubhouse/screens/home/CoachLatest.tsx`
 

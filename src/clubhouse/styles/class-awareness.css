@@ -124,12 +124,16 @@
   font-weight: var(--ch-fw-400);
   overflow-wrap: anywhere;
 }
+/* The class line sits on paper on both widths (owner, 9 Dec 2026, readable first: text lives on a surface; on the phone it
+   was a ruled row on the paint, on the desk a line on the canvas under the head). */
 .ch-ca-home--phone {
-  border-bottom: var(--ch-hairline-w) solid var(--ch-border-hairline);
+  border-radius: var(--ch-radius-lg);
+  background: var(--ch-card-bg);
+  box-shadow: var(--ch-elevation-card);
 }
 .ch-ca-home--phone .ch-ca-home__btn {
   min-height: 56px;
-  padding-block: var(--ch-space-2);
+  padding: var(--ch-space-2) var(--ch-space-4);
 }
 .ch-ca-home--phone .ch-ca-home__btn > svg:last-child {
   color: var(--ch-ink-400);
@@ -138,13 +142,17 @@
   display: inline-block;
   margin-top: var(--ch-space-2);
 }
+.ch-ca-home--desktop {
+  border-radius: var(--ch-radius-lg);
+  background: var(--ch-card-bg);
+  box-shadow: var(--ch-elevation-card);
+}
 .ch-ca-home--desktop .ch-ca-home__btn {
   width: auto;
   gap: var(--ch-space-2);
-  padding: var(--ch-space-1) var(--ch-space-2);
-  margin-inline: calc(var(--ch-space-2) * -1);
+  padding: var(--ch-space-2) var(--ch-space-4);
   border-radius: var(--ch-radius-lg);
-  color: var(--ch-ink-600);
+  color: var(--ch-text-secondary);
 }
 .ch-ca-home--desktop .ch-ca-home__text {
   display: block;
@@ -616,6 +624,15 @@
 /* Forced colours drop shadows: each surface above that reads a named elevation keeps a visible edge (dsx-07). */
 @media (forced-colors: active) {
   .ch-ca-pop {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+/* Readable first (9 Dec 2026): the new paper surfaces keep an edge where forced colours drop their shadow. */
+@media (forced-colors: active) {
+  .ch-ca-home--phone,
+  .ch-ca-home--desktop {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
