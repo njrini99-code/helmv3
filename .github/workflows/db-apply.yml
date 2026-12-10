@@ -88,7 +88,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -150,7 +150,7 @@ jobs:
             if [ -z "$pending" ]; then echo "_none_"; else echo '```'; echo "$pending"; echo '```'; fi
             echo "_Only \`$want\` is applied by this run._"
           } >> "$GITHUB_STEP_SUMMARY"
-          if ! echo "$pending" | grep -qx "$want"; then
+          if ! grep -qx "$want" <<< "$pending"; then
             echo "::error::version $want is not pending — already applied, or not a migration the ledger knows. Stopping."
             exit 1
           fi

@@ -11,7 +11,7 @@ Every tool in a session comes from one of these. Only the first is in Git.
 
 | Source | Where it lives | Same in every checkout? | What it gives |
 | --- | --- | --- | --- |
-| Repo servers | `.mcp.json` (tracked) | Yes, per branch. Identical on every checkout as of 2026-12-01 | `playwright`, `playwright-webkit`, `chrome-devtools`, `safari-native`, `next-devtools`, the three `supabase*` servers |
+| Repo servers | `.mcp.json` (tracked) | Yes, per branch. Identical on every checkout as of 2026-12-01 | `playwright`, `playwright-webkit`, `chrome-devtools`, `safari-native`, `next-devtools`, `playwright-test` (no Supabase server: use the claude.ai connector) |
 | User servers | `~/.claude.json` top-level `mcpServers` (`claude mcp add -s user`) | Yes | `safari` |
 | Local servers and per-project disables | `~/.claude.json` under `projects["<repo path>"]` (`claude mcp add -s local`, `/mcp` disable) | Yes: worktrees resolve to the canonical repo's entry (checked with `claude mcp list` in three checkouts) | `safari-devtools`, a duplicate `safari-native`, ~50 claude.ai connectors switched off for this repo |
 | Plugins | `~/.claude/settings.json` `enabledPlugins` (34 on) | Yes | Skills, agents and their own MCP servers. A plugin can also ship a `settings.json`; one with `"agent": "<name>"` replaces the main agent of every session |

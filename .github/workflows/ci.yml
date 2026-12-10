@@ -119,7 +119,7 @@ jobs:
           # Exact version, not `v2.x`: a floating range let a new Deno minor
           # change `deno check` results on these edge functions with no diff in
           # this repo. Bump deliberately (and past the 7-day freshness window).
-          deno-version: 2.9.7
+          deno-version: 2.9.8
 
       - name: Setup Node and install dependencies
         uses: ./.github/actions/setup-node-npm

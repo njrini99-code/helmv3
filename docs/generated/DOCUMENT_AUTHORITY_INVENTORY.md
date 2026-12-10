@@ -203,6 +203,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/clubhouse/pages/P017-practice/PAGE.md` | generated | - | - | - | - |
 | `docs/generated/ENTRY_POINTS.md` | generated | - | - | - | - |
 | `docs/generated/HELM_FEATURE_MAP.md` | generated | - | - | - | - |
+| `docs/generated/NPM_SCRIPTS.md` | generated | - | - | yes | - |
 | `docs/generated/RETRIEVAL_BENCH.md` | generated | - | - | - | - |
 | `docs/generated/WORLD_MODEL.md` | generated | - | - | - | - |
 | `docs/generated/contracts/README.md` | generated | - | - | - | - |
@@ -591,7 +592,7 @@ them would bury everything above.
 | `.agents/skills/clubhouse-component-discovery/SKILL.md` | current | - | - | yes | - |
 | `.agents/skills/debugging-capacitor/SKILL.md` | current | - | - | - | - |
 | `.agents/skills/finish-task/SKILL.md` | current | - | - | - | - |
-| `.agents/skills/golfhelm-creative-engine/SKILL.md` | current | - | - | yes | 1 |
+| `.agents/skills/golfhelm-creative-engine/SKILL.md` | current | - | - | yes | - |
 | `.agents/skills/golfhelm-creative-engine/references/creative-rules.md` | current | - | - | - | - |
 | `.agents/skills/golfhelm-creative-engine/references/design-tokens.md` | current | - | - | yes | - |
 | `.agents/skills/golfhelm-creative-engine/references/product-features.md` | current | - | - | - | - |

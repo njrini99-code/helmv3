@@ -52,9 +52,9 @@ vi.mock('@/lib/supabase/untyped', () => ({
   })),
 }));
 
-vi.mock('web-push', () => ({
-  default: { sendNotification, setVapidDetails },
-}));
+// web-push 4 is an ES module with named exports only (no default), so the
+// mock has the same shape: a default here would hide a broken import.
+vi.mock('web-push', () => ({ sendNotification, setVapidDetails }));
 
 import { POST } from '@/app/api/push-subscriptions/route';
 

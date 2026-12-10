@@ -22,7 +22,7 @@ Read these reference files based on what you need:
 | `references/product-features.md` | When you need feature details, sample data, or dashboard layouts |
 | `references/creative-rules.md` | When deciding layout, composition, or what NOT to do |
 
-**⚠️ ALSO REQUIRED for ads:** Read the Pencil skill's ad vibe guide at `.claude/skills/pencil-golfhelm/references/ad-vibe-guide.md`. This defines the complete creative direction: floating 3D device mockups on sage canvas, editorial scattered layouts, badge annotations, and the premium sports-tech aesthetic. The vibe guide OVERRIDES older creative rules where they conflict.
+**⚠️ ALSO REQUIRED for ads:** Read the ad vibe guide at `docs/archive/agent-layer-2026-12/skills/pencil-golfhelm/references/ad-vibe-guide.md` (the Pencil skill was archived in the 2026-12 agent-layer rewrite; the guide is still the creative direction). This defines the complete creative direction: floating 3D device mockups on sage canvas, editorial scattered layouts, badge annotations, and the premium sports-tech aesthetic. The vibe guide OVERRIDES older creative rules where they conflict.
 
 **Key vibe shifts from the guide:**
 - **Sage canvas** (`#B5C0AD → #8B9E82`) is now the DEFAULT background, not cream
