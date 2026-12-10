@@ -59,7 +59,7 @@ export function LabNav() {
             href={item.href}
             className={cn(
               'relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-1',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-1',
               isActive
                 ? 'text-primary-700'
                 : 'text-warm-600 hover:text-warm-900 hover:glass-subtle'
@@ -73,7 +73,7 @@ export function LabNav() {
                 transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 30 }}
               />
             )}
-            <Icon className={cn('relative z-10 w-4 h-4 flex-shrink-0 transition-colors', isActive ? 'text-primary-600' : 'text-warm-400 group-hover:text-warm-600')} />
+            <Icon className={cn('relative z-10 w-4 h-4 shrink-0 transition-colors', isActive ? 'text-primary-600' : 'text-warm-400 group-hover:text-warm-600')} />
             <span className="relative z-10">{item.label}</span>
           </Link>
         );
@@ -85,7 +85,7 @@ export function LabNav() {
           href="/lifting/dashboard/settings"
           className={cn(
             'relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-1',
+            'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-1',
             pathname.startsWith('/lifting/dashboard/settings')
               ? 'text-primary-700'
               : 'text-warm-600 hover:text-warm-900 hover:glass-subtle'
@@ -99,7 +99,7 @@ export function LabNav() {
               transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 30 }}
             />
           )}
-          <Settings className={cn('relative z-10 w-4 h-4 flex-shrink-0 transition-colors', pathname.startsWith('/lifting/dashboard/settings') ? 'text-primary-600' : 'text-warm-400 group-hover:text-warm-600')} />
+          <Settings className={cn('relative z-10 w-4 h-4 shrink-0 transition-colors', pathname.startsWith('/lifting/dashboard/settings') ? 'text-primary-600' : 'text-warm-400 group-hover:text-warm-600')} />
           <span className="relative z-10">Settings</span>
         </Link>
       </div>

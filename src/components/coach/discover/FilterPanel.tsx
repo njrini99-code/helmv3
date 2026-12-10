@@ -340,7 +340,7 @@ export function FilterPanel({ currentFilters, mode = 'players', sticky = true }:
                       <IconButton variant="default"
                         onClick={() => deleteSearch(savedSearch.id)}
                         className="p-1.5 rounded-lg text-warm-400 hover:text-red-600 hover:bg-red-50
-                                   opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all flex-shrink-0 ml-2"
+                                   opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all shrink-0 ml-2"
                         aria-label="Delete saved search"
                       >
                         <IconTrash size={14} />

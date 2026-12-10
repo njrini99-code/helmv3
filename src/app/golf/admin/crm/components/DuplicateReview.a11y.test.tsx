@@ -49,7 +49,7 @@ describe('DuplicateReview — a11y dismiss paths', () => {
         <DuplicateReview onClose={innerClose} />
       </div>
     );
-    const backdrop = container.querySelector('.z-\\[60\\]') as HTMLElement;
+    const backdrop = container.querySelector('.z-60') as HTMLElement;
     fireEvent.click(backdrop);
     expect(innerClose).toHaveBeenCalled();
     expect(outerClose).not.toHaveBeenCalled();

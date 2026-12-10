@@ -290,7 +290,7 @@ export function DayView({ date, events, onEventClick, isDraggable = false, secon
             {HOURS.map((hour) => (
               <div key={hour} className="contents">
                 {/* Time label column - Compact on mobile */}
-                <div className="h-16 border-r border-warm-100/20 flex flex-col items-end justify-start pr-2 md:pr-4 pt-1 bg-gradient-to-r from-warm-50/40 to-transparent">
+                <div className="h-16 border-r border-warm-100/20 flex flex-col items-end justify-start pr-2 md:pr-4 pt-1 bg-linear-to-r from-warm-50/40 to-transparent">
                   <span className="text-xs md:text-xs font-medium text-warm-400">
                     {/* Mobile: compact format (6a), Desktop: full format (6 AM) */}
                     <span className="md:hidden">
@@ -391,11 +391,11 @@ export function DayView({ date, events, onEventClick, isDraggable = false, secon
               <div className="flex items-center -ml-1.5">
                 {/* Green dot with white border */}
                 <div
-                  className="w-3 h-3 rounded-full flex-shrink-0 bg-primary-600 border-2 border-white shadow-[0_0_8px_rgba(22,163,74,0.5),0_2px_4px_rgba(0,0,0,0.1)]"
+                  className="w-3 h-3 rounded-full shrink-0 bg-primary-600 border-2 border-white shadow-[0_0_8px_rgba(22,163,74,0.5),0_2px_4px_rgba(0,0,0,0.1)]"
                 />
                 {/* Green line */}
                 <div
-                  className="h-[2px] flex-1 bg-gradient-to-r from-primary-600 to-primary-600/40"
+                  className="h-[2px] flex-1 bg-linear-to-r from-primary-600 to-primary-600/40"
                 />
               </div>
             </div>

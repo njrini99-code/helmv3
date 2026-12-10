@@ -39,7 +39,7 @@ export function SettingsHubSkeleton() {
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-5"
+            className="rounded-card border border-(--hairline) bg-(--paper) p-5"
           >
             <div className="flex items-start gap-3">
               <Skeleton variant="rectangular" width={40} height={40} className="rounded-fw-md" />

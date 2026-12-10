@@ -71,7 +71,7 @@ function PipRow({ athlete, reduced, shiftY }: { athlete: ToolRailAthlete; reduce
         <m.span
           aria-hidden
           {...enter}
-          className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-[var(--paper)]"
+          className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-(--paper)"
           style={{ left: `${to}%`, borderColor: color }}
         />
       ) : null}
@@ -103,7 +103,7 @@ export function ToolRail({ value, future, ink = 'team', label, compare, classNam
           return (
             <span key={t} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${pct(t)}%` }}>
               <span
-                className={cn('block w-px', isAvg ? 'h-4 bg-[color:var(--hairline)]' : 'h-2.5 bg-[color:var(--hairline)]/70')}
+                className={cn('block w-px', isAvg ? 'h-4 bg-(--hairline)' : 'h-2.5 bg-(--hairline)/70')}
               />
             </span>
           );
@@ -115,7 +115,7 @@ export function ToolRail({ value, future, ink = 'team', label, compare, classNam
           initial="hidden"
           animate="visible"
           variants={rule}
-          className="absolute top-1/2 left-0 right-0 h-px origin-left -translate-y-1/2 bg-[color:var(--hairline)]"
+          className="absolute top-1/2 left-0 right-0 h-px origin-left -translate-y-1/2 bg-(--hairline)"
         />
 
         {/* Pip rows — a lone athlete sits ON the rule; in compare mode the two
@@ -126,7 +126,7 @@ export function ToolRail({ value, future, ink = 'team', label, compare, classNam
 
       {/* End + average labels */}
       <div className="relative mt-1 h-4">
-        <span className="absolute left-0 -translate-x-0 font-annual text-eyebrow tabular-nums text-text-tertiary">20</span>
+        <span className="absolute left-0 translate-x-0 font-annual text-eyebrow tabular-nums text-text-tertiary">20</span>
         <span
           className="absolute left-1/2 -translate-x-1/2 text-eyebrow font-semibold uppercase tracking-[0.14em] text-text-tertiary"
         >

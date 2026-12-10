@@ -28,7 +28,7 @@ export default function ImportCenterLoading() {
 
         {/* Body: upload card + recent imports */}
         <div className="space-y-6">
-          <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-6 sm:p-8">
+          <div className="rounded-card border border-(--hairline) bg-(--paper) p-6 sm:p-8">
             <Skeleton className="h-40 rounded-card" />
           </div>
           <div className="space-y-3">

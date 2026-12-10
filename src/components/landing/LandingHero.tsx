@@ -38,7 +38,7 @@ export function LandingHero({ onRequestDemo }: LandingHeroProps) {
       {/* Sunlit glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-[14%] -right-[8%] h-[52vw] max-h-[760px] w-[52vw] max-w-[760px] rounded-full blur-[10px]"
+        className="pointer-events-none absolute top-[-14%] right-[-8%] h-[52vw] max-h-[760px] w-[52vw] max-w-[760px] rounded-full blur-[10px]"
         style={{ background: 'radial-gradient(circle at 50% 50%, oklch(0.9 0.07 120 / 0.28), transparent 62%)' }}
       />
 
@@ -73,7 +73,7 @@ export function LandingHero({ onRequestDemo }: LandingHeroProps) {
           from the rendered stroke and leak the hidden tail at offset 0. */}
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[3] h-full w-full md:hidden"
+        className="pointer-events-none absolute inset-0 z-3 h-full w-full md:hidden"
         viewBox="0 0 340 700"
         preserveAspectRatio="xMinYMin slice"
         fill="none"
@@ -106,7 +106,7 @@ export function LandingHero({ onRequestDemo }: LandingHeroProps) {
 
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[3] hidden h-full w-full md:block"
+        className="pointer-events-none absolute inset-0 z-3 hidden h-full w-full md:block"
         viewBox="0 0 1000 700"
         preserveAspectRatio="xMinYMin slice"
         fill="none"
@@ -122,20 +122,20 @@ export function LandingHero({ onRequestDemo }: LandingHeroProps) {
       </svg>
 
       <div
-        className="relative z-[2] mx-auto grid max-w-[1320px] items-center gap-[clamp(32px,5vw,72px)] px-[clamp(20px,4vw,64px)] pt-[clamp(40px,7vw,96px)] pb-[clamp(56px,7vw,110px)]"
+        className="relative z-2 mx-auto grid max-w-[1320px] items-center gap-[clamp(32px,5vw,72px)] px-[clamp(20px,4vw,64px)] pt-[clamp(40px,7vw,96px)] pb-[clamp(56px,7vw,110px)]"
         style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))' }}
       >
         <div className="max-w-[600px]">
           <h1
             data-hero="headline"
-            className="text-[clamp(3rem,6.6vw,6rem)] leading-[0.98] tracking-[-0.028em] text-text-primary [text-wrap:balance]"
+            className="text-[clamp(3rem,6.6vw,6rem)] leading-[0.98] tracking-[-0.028em] text-text-primary text-balance"
             style={{ fontWeight: 640 }}
           >
             Command every angle of your program.
           </h1>
           <p
             data-hero="sub"
-            className="mt-[30px] max-w-[32em] text-[clamp(1.06rem,1.5vw,1.32rem)] leading-normal text-text-secondary [text-wrap:pretty]"
+            className="mt-[30px] max-w-[32em] text-[clamp(1.06rem,1.5vw,1.32rem)] leading-normal text-text-secondary text-pretty"
           >
             The operating system for college golf — where every round, shot, and stat resolves into your next coaching decision.
           </p>
@@ -207,7 +207,7 @@ export function LandingHero({ onRequestDemo }: LandingHeroProps) {
             form a single column can carry. */}
         <div
           data-hero="plate"
-          className="relative -mx-[clamp(20px,4vw,64px)] md:ml-0 md:mr-[calc(-1*clamp(20px,4vw,64px))]"
+          className="relative -mx-[clamp(20px,4vw,64px)] md:ml-0 md:-mr-[clamp(20px,4vw,64px)]"
         >
           <div className="relative aspect-[5/4.3] overflow-hidden rounded-none shadow-[0_2px_4px_oklch(0.18_0.01_60/0.08),0_20px_48px_oklch(0.18_0.01_60/0.17),0_48px_100px_oklch(0.18_0.01_60/0.14)] md:rounded-l-3xl">
             <Image

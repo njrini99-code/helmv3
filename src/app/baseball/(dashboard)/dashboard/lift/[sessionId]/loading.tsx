@@ -16,7 +16,7 @@ export default function PlayerLiftSessionLoading() {
       </div>
 
       {/* Readiness gate card */}
-      <div className="mt-5 flex items-center justify-between gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-4">
+      <div className="mt-5 flex items-center justify-between gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-4">
         <Skeleton className="h-4 w-52 max-w-full" />
         <Skeleton className="h-8 w-20 shrink-0 rounded-fw-sm" />
       </div>
@@ -24,7 +24,7 @@ export default function PlayerLiftSessionLoading() {
       {/* Exercise cards */}
       <div className="mt-5 space-y-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-3">
+          <div key={i} className="rounded-card border border-(--hairline) bg-(--paper) p-3">
             <div className="flex items-center justify-between gap-2">
               <Skeleton className="h-4 w-32" />
               <Skeleton className="h-4 w-16 rounded-full" />

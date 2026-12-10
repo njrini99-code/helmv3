@@ -45,7 +45,7 @@ const PlayerAvatar = memo(function PlayerAvatar({
   return (
     <div
       className={cn(
-        'rounded-2xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-warm-200 to-warm-300',
+        'rounded-2xl overflow-hidden shrink-0 bg-linear-to-br from-warm-200 to-warm-300',
         'flex items-center justify-center ring-4 ring-white shadow-lg',
         sizeClasses[size]
       )}
@@ -173,7 +173,7 @@ const PlayerPeekContentComponent = function PlayerPeekContent({
   if (error || !player) {
     return (
       <div className="flex h-full flex-col items-center justify-center px-6 py-12 text-center">
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-warm-100 to-warm-50 text-warm-400">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-linear-to-br from-warm-100 to-warm-50 text-warm-400">
           <IconUser size={26} />
         </div>
         <p className="text-base font-semibold text-warm-900">

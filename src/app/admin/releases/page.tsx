@@ -84,11 +84,11 @@ function FlagRow({ flag }: { flag: FeatureFlagRow }) {
         <div className="min-w-0 flex-1 basis-48">
           {/* feature_id is one unbroken snake_case token — without
               overflow-wrap it forced the row past the card edge at 375px. */}
-          <p className="break-words font-fw-mono text-sm font-medium text-warm-900 [overflow-wrap:anywhere]">{flag.feature_id}</p>
+          <p className="wrap-break-word font-fw-mono text-sm font-medium text-warm-900 wrap-anywhere">{flag.feature_id}</p>
           {/* On a phone the purpose reads three lines and opens on a tap: 37 flags of full paragraphs were about
               19,000px (2026-11-26). Wider screens show it whole. */}
           <details className="group/purpose mt-1">
-            <summary className="cursor-pointer list-none break-words text-xs leading-relaxed text-warm-600 max-md:line-clamp-3 group-open/purpose:line-clamp-none md:cursor-auto [&::-webkit-details-marker]:hidden">
+            <summary className="cursor-pointer list-none wrap-break-word text-xs leading-relaxed text-warm-600 max-md:line-clamp-3 group-open/purpose:line-clamp-none md:cursor-auto [&::-webkit-details-marker]:hidden">
               {flag.purpose}
             </summary>
           </details>
@@ -103,7 +103,7 @@ function FlagRow({ flag }: { flag: FeatureFlagRow }) {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <EnvironmentDots environment={flag.environment} />
         <div className="min-w-0 text-right text-caption text-text-tertiary">
-          <p className="break-words">owner: {flag.owner}</p>
+          <p className="wrap-break-word">owner: {flag.owner}</p>
           <p>
             {flag.expires_at ? (
               <>
@@ -117,7 +117,7 @@ function FlagRow({ flag }: { flag: FeatureFlagRow }) {
         </div>
       </div>
       {flag.type === 'operations_kill_switch' && flag.kill_switch_behavior ? (
-        <p className="mt-2 break-words border-t border-border-subtle pt-2 text-caption leading-relaxed text-warm-600">
+        <p className="mt-2 wrap-break-word border-t border-border-subtle pt-2 text-caption leading-relaxed text-warm-600">
           <span className="font-medium text-warm-700">kill switch: </span>
           {flag.kill_switch_behavior}
         </p>

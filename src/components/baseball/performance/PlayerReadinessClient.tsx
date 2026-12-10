@@ -60,7 +60,7 @@ function ScaleRow({ label, value, onChange, lowLabel, highLabel }: {
             type="button"
             variant="ghost"
             onClick={() => onChange(n)}
-            className={`h-9 flex-1 rounded-lg border text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-1 ${
+            className={`h-9 flex-1 rounded-lg border text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-1 ${
               value === n ? 'border-primary-500 bg-primary-600 text-white' : 'border-warm-200 bg-cream-50 text-warm-600 hover:border-primary-300'
             }`}
             aria-pressed={value === n}
@@ -200,7 +200,7 @@ export function PlayerReadinessClient({ checkDate, existing, isLoading = false }
           )}
           <Link
             href="/baseball/dashboard/lift"
-            className="mt-5 inline-block rounded-fw-sm bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
+            className="mt-5 inline-block rounded-fw-sm bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
           >
             Go to Lift
           </Link>
@@ -244,7 +244,7 @@ export function PlayerReadinessClient({ checkDate, existing, isLoading = false }
               {ARM_OPTIONS.map((opt) => (
                 <Button
                   key={opt} type="button" variant="ghost" onClick={() => setArm(opt)}
-                  className={`rounded-full border px-3 py-1.5 text-sm capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-1 ${arm === opt ? 'border-primary-500 bg-primary-600 text-white' : 'border-warm-200 bg-cream-50 text-warm-600 hover:border-primary-300'}`}
+                  className={`rounded-full border px-3 py-1.5 text-sm capitalize transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-1 ${arm === opt ? 'border-primary-500 bg-primary-600 text-white' : 'border-warm-200 bg-cream-50 text-warm-600 hover:border-primary-300'}`}
                   aria-pressed={arm === opt}
                   aria-label={`Throwing arm: ${opt}`}
                 >
@@ -262,7 +262,7 @@ export function PlayerReadinessClient({ checkDate, existing, isLoading = false }
 
       <PaperCard className="p-5">
         <h2 className="text-lg font-semibold text-warm-900">Bodyweight (optional)</h2>
-        <div className="mt-3 max-w-[8rem]">
+        <div className="mt-3 max-w-32">
           <Input
             inputMode="decimal"
             value={bodyweight}

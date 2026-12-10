@@ -72,7 +72,7 @@ export default function LiftingForgotPasswordPage() {
     >
       <a
         href="#forgot-form"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-4 focus:left-4 bg-primary-600 text-white px-4 py-2 rounded-lg font-medium shadow-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-4 focus:left-4 bg-primary-600 text-white px-4 py-2 rounded-lg font-medium shadow-lg focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
       >
         Skip to form
       </a>
@@ -80,12 +80,12 @@ export default function LiftingForgotPasswordPage() {
       {/* Animated orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
-          className="absolute w-[500px] h-[500px] -top-32 -right-32 rounded-full bg-gradient-to-br from-primary-400/30 to-primary-600/20 blur-3xl"
+          className="absolute w-[500px] h-[500px] -top-32 -right-32 rounded-full bg-linear-to-br from-primary-400/30 to-primary-600/20 blur-3xl"
           animate={{ x: [0, 30, 0], y: [0, -20, 0], scale: [1, 1.05, 1] }}
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 15, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.div
-          className="absolute w-[400px] h-[400px] -bottom-24 -left-24 rounded-full bg-gradient-to-tr from-primary-400/25 to-primary-400/20 blur-3xl"
+          className="absolute w-[400px] h-[400px] -bottom-24 -left-24 rounded-full bg-linear-to-tr from-primary-400/25 to-primary-400/20 blur-3xl"
           animate={{ x: [0, -25, 0], y: [0, 25, 0], scale: [1, 0.95, 1] }}
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 18, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
         />
@@ -154,7 +154,7 @@ export default function LiftingForgotPasswordPage() {
                 </div>
                 <div className="bg-primary-50 border border-primary-200 rounded-xl px-4 py-3">
                   <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-primary-600 mt-0.5 flex-shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-primary-600 mt-0.5 shrink-0" />
                     <div className="text-sm text-primary-700">
                       <p>Click the link in the email to reset your password.</p>
                       <p className="mt-1 text-primary-600">The link will expire in 1 hour.</p>
@@ -179,7 +179,7 @@ export default function LiftingForgotPasswordPage() {
                     className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl flex items-start gap-2.5"
                     role="alert"
                   >
-                    <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                     <span>{error}</span>
                   </div>
                 )}
@@ -197,7 +197,7 @@ export default function LiftingForgotPasswordPage() {
                     placeholder="you@example.com"
                     required
                     autoComplete="email"
-                    className="w-full px-4 py-3 bg-cream-50 border border-warm-200 rounded-xl text-warm-900 text-base lg:text-sm placeholder:text-warm-400 transition-all focus:outline-none focus:border-primary-600 focus:ring-[3px] focus:ring-primary-600/10"
+                    className="w-full px-4 py-3 bg-cream-50 border border-warm-200 rounded-xl text-warm-900 text-base lg:text-sm placeholder:text-warm-400 transition-all focus:outline-hidden focus:border-primary-600 focus:ring-[3px] focus:ring-primary-600/10"
                   />
                 </div>
 

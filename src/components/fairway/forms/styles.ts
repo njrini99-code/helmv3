@@ -49,16 +49,16 @@ export const fieldControlBase = [
   "block w-full font-fw-sans text-text-primary rounded-fw-sm",
   "bg-surface-sunken border border-border-control",
   "placeholder:text-text-tertiary",
-  "transition-[border-color,box-shadow,background-color] [transition-duration:var(--fw-dur-fast)] [transition-timing-function:var(--fw-ease-soft)]",
+  "transition-[border-color,box-shadow,background-color] duration-(--fw-dur-fast) ease-(--fw-ease-soft)",
   "hover:border-text-tertiary",
-  "outline-none focus-visible:border-border-focus",
+  "outline-hidden focus-visible:border-border-focus",
   // Solid accent-600 ring — clears the WCAG 2.2 1.4.11/2.4.7 3:1 focus-indicator
   // floor on every Fairway surface (>=3.7:1 vs canvas/sunken/surface/elevated).
   // The old accent-500/70 composited to ~2:1 over cream and failed AA.
   "focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:ring-offset-1 focus-visible:ring-offset-canvas",
   "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border-control",
   // validity (driven by Field) — error wins
-  "data-[invalid]:border-fw-danger/60 data-[invalid]:focus-visible:ring-fw-danger/40 data-[invalid]:focus-visible:border-fw-danger",
+  "data-invalid:border-fw-danger/60 data-invalid:focus-visible:ring-fw-danger/40 data-invalid:focus-visible:border-fw-danger",
 ].join(" ");
 
 /** Visible label — General Sans `label` role (13/16, 500), always shown (never placeholder-only). */
@@ -93,19 +93,19 @@ export const validatingClasses =
  * (DESIGN-SYSTEM.md §7.5 CLS, the "inline validation that does not shift
  * layout" requirement). One line of caption + a little breathing room.
  */
-export const messageRowClasses = "min-h-[1.125rem] pt-1.5";
+export const messageRowClasses = "min-h-4.5 pt-1.5";
 
 /** Popup surface shared by Select / Combobox / Autocomplete — the Elevated overlay. */
 export const popupClasses = [
-  "max-h-[min(22rem,var(--available-height))] w-[var(--anchor-width)] overflow-y-auto",
+  "max-h-[min(22rem,var(--available-height))] w-(--anchor-width) overflow-y-auto",
   "rounded-fw-md bg-elevated border border-border-subtle shadow-raise",
   "p-1.5 font-fw-sans text-body text-text-primary",
-  "outline-none",
+  "outline-hidden",
   // materialize — opacity + tiny scale (honors reduced motion via the keyframe util)
-  "origin-[var(--transform-origin)]",
-  "transition-[opacity,transform] [transition-duration:var(--fw-dur-medium)] [transition-timing-function:var(--fw-ease-emph)]",
-  "data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.98]",
-  "data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.98]",
+  "origin-(--transform-origin)",
+  "transition-[opacity,transform] duration-(--fw-dur-medium) ease-(--fw-ease-emph)",
+  "data-starting-style:opacity-0 data-starting-style:scale-[0.98]",
+  "data-ending-style:opacity-0 data-ending-style:scale-[0.98]",
 ].join(" ");
 
 /**
@@ -131,11 +131,11 @@ export const popupPositionerClasses = "z-dropdown";
 export const optionClasses = [
   "relative flex cursor-default select-none items-center gap-2 rounded-fw-sm",
   "py-2 pl-3 pr-8 text-body text-text-primary",
-  "outline-none transition-colors [transition-duration:var(--fw-dur-fast)] [transition-timing-function:var(--fw-ease-soft)]",
+  "outline-hidden transition-colors duration-(--fw-dur-fast) ease-(--fw-ease-soft)",
   // highlighted (keyboard/pointer) + selected
-  "data-[highlighted]:bg-accent-50 data-[highlighted]:text-accent-900",
-  "data-[selected]:font-medium",
-  "data-[disabled]:opacity-50 data-[disabled]:cursor-not-allowed",
+  "data-highlighted:bg-accent-50 data-highlighted:text-accent-900",
+  "data-selected:font-medium",
+  "data-disabled:opacity-50 data-disabled:cursor-not-allowed",
 ].join(" ");
 
 /** Group label inside a popup. */

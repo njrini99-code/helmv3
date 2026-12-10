@@ -133,7 +133,7 @@ function Principles() {
               aria-hidden="true"
               data-bar
               data-w="100%"
-              className="absolute bottom-[-1px] left-0 h-px w-full bg-accent-500/70"
+              className="absolute -bottom-px left-0 h-px w-full bg-accent-500/70"
             />
             <div className="grid items-baseline gap-x-[clamp(16px,3vw,48px)] gap-y-2 py-[clamp(22px,3vw,34px)] md:grid-cols-[auto_minmax(0,0.85fr)_minmax(0,1.4fr)]">
               <span
@@ -150,7 +150,7 @@ function Principles() {
               >
                 {value.title}
               </h3>
-              <p data-anim className="text-body leading-relaxed text-text-secondary [text-wrap:pretty]">
+              <p data-anim className="text-body leading-relaxed text-text-secondary text-pretty">
                 {value.description}
               </p>
             </div>
@@ -170,7 +170,7 @@ export function AboutView() {
       <section className="relative overflow-clip">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-[18%] -right-[6%] h-[48vw] max-h-[720px] w-[48vw] max-w-[720px] rounded-full blur-[10px]"
+          className="pointer-events-none absolute top-[-18%] right-[-6%] h-[48vw] max-h-[720px] w-[48vw] max-w-[720px] rounded-full blur-[10px]"
           style={{ background: 'radial-gradient(circle at 50% 50%, oklch(0.9 0.07 120 / 0.26), transparent 62%)' }}
         />
         <div className="relative mx-auto max-w-[1320px] px-[clamp(20px,4vw,64px)] pt-[clamp(58px,9vw,124px)] pb-[clamp(52px,8vw,104px)]">
@@ -181,7 +181,7 @@ export function AboutView() {
             <Reveal
               as="h1"
               delay={60}
-              className="text-[clamp(2.45rem,6vw,5rem)] leading-[0.99] tracking-[-0.03em] text-text-primary [text-wrap:balance]"
+              className="text-[clamp(2.45rem,6vw,5rem)] leading-[0.99] tracking-[-0.03em] text-text-primary text-balance"
               style={{ fontWeight: 640 }}
             >
               There has to be a better way.
@@ -189,7 +189,7 @@ export function AboutView() {
             <Reveal
               as="p"
               delay={140}
-              className="max-w-[34em] text-[clamp(1.02rem,1.4vw,1.2rem)] leading-relaxed text-text-secondary [text-wrap:pretty] lg:pb-[0.55em]"
+              className="max-w-[34em] text-[clamp(1.02rem,1.4vw,1.2rem)] leading-relaxed text-text-secondary text-pretty lg:pb-[0.55em]"
             >
               Helm Sports Labs was created by two former collegiate athletes who were tired of spreadsheets and group
               chats and thought &ldquo;there has to be a better way.&rdquo;
@@ -207,17 +207,17 @@ export function AboutView() {
             <Reveal>
               <Eyebrow tone="onDark">The Problem</Eyebrow>
               <h2
-                className="mt-5 text-[clamp(1.85rem,3.6vw,2.85rem)] leading-[1.05] tracking-[-0.022em] [text-wrap:balance]"
+                className="mt-5 text-[clamp(1.85rem,3.6vw,2.85rem)] leading-[1.05] tracking-[-0.022em] text-balance"
                 style={{ fontWeight: 600 }}
               >
                 Managing a college team shouldn&apos;t feel like a second job.
               </h2>
-              <p className="mt-6 max-w-[38em] text-[clamp(1rem,1.3vw,1.12rem)] leading-relaxed text-[oklch(0.82_0.008_85)] [text-wrap:pretty]">
+              <p className="mt-6 max-w-[38em] text-[clamp(1rem,1.3vw,1.12rem)] leading-relaxed text-[oklch(0.82_0.008_85)] text-pretty">
                 Coaches juggle spreadsheets for stats, group chats for communication, separate apps for scheduling, and
                 notebooks for player development. Players never know where to look for what they need. Important details
                 get buried.
               </p>
-              <p className="mt-4 max-w-[38em] text-[clamp(1rem,1.3vw,1.12rem)] leading-relaxed text-[oklch(0.82_0.008_85)] [text-wrap:pretty]">
+              <p className="mt-4 max-w-[38em] text-[clamp(1rem,1.3vw,1.12rem)] leading-relaxed text-[oklch(0.82_0.008_85)] text-pretty">
                 We built Helm to unify everything into one premium platform — so coaches can focus on coaching and
                 players can focus on improving.
               </p>
@@ -241,12 +241,12 @@ export function AboutView() {
                   </div>
                 </div>
                 <p
-                  className="mt-6 text-[clamp(1.35rem,2.3vw,1.85rem)] leading-[1.2] tracking-[-0.02em] [text-wrap:balance]"
+                  className="mt-6 text-[clamp(1.35rem,2.3vw,1.85rem)] leading-[1.2] tracking-tight text-balance"
                   style={{ fontWeight: 600 }}
                 >
                   Coaches deserve better tools
                 </p>
-                <p className="mt-4 max-w-[34em] text-body leading-relaxed text-[oklch(0.79_0.008_85)] [text-wrap:pretty]">
+                <p className="mt-4 max-w-[34em] text-body leading-relaxed text-[oklch(0.79_0.008_85)] text-pretty">
                   Every decision a coach makes impacts their players&apos; growth. Those decisions shouldn&apos;t be
                   slowed down by disconnected tools and lost information. Helm gives you the clarity to lead with
                   confidence.
@@ -268,7 +268,7 @@ export function AboutView() {
           <Reveal className="max-w-[660px]">
             <Eyebrow>What We&apos;re Building</Eyebrow>
             <h2
-              className="mt-5 text-[clamp(1.85rem,3.4vw,2.75rem)] leading-[1.06] tracking-[-0.02em] text-text-primary [text-wrap:balance]"
+              className="mt-5 text-[clamp(1.85rem,3.4vw,2.75rem)] leading-[1.06] tracking-tight text-text-primary text-balance"
               style={{ fontWeight: 600 }}
             >
               One platform, everything unified.
@@ -310,7 +310,7 @@ export function AboutView() {
           <Reveal className="max-w-[640px]">
             <Eyebrow>How We Work</Eyebrow>
             <h2
-              className="mt-5 text-[clamp(1.85rem,3.4vw,2.75rem)] leading-[1.06] tracking-[-0.02em] text-text-primary [text-wrap:balance]"
+              className="mt-5 text-[clamp(1.85rem,3.4vw,2.75rem)] leading-[1.06] tracking-tight text-text-primary text-balance"
               style={{ fontWeight: 600 }}
             >
               Our principles.

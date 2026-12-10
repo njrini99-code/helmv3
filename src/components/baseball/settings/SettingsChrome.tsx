@@ -173,7 +173,7 @@ export function SettingsSection({
           <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
             <div className="flex min-w-0 flex-1 items-start gap-3">
               {icon ? (
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-fw-md border border-[color:var(--hairline)] bg-grade-plus/10 text-grade-plus">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-fw-md border border-(--hairline) bg-grade-plus/10 text-grade-plus">
                   {icon}
                 </span>
               ) : null}
@@ -224,7 +224,7 @@ export function SettingsNotice({ icon, children, className }: SettingsNoticeProp
   return (
     <div
       className={cn(
-        'flex items-start gap-2 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3 font-annual text-body-sm leading-relaxed text-text-secondary',
+        'flex items-start gap-2 rounded-fw-md border border-(--hairline) bg-(--paper) px-4 py-3 font-annual text-body-sm leading-relaxed text-text-secondary',
         className,
       )}
     >
@@ -264,13 +264,13 @@ export function SettingsNavCard({
     <Reveal staggerIndex={Math.min(index, 3)} className="h-full">
       <Link
         href={href}
-        className="group block h-full rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--paper-canvas)]"
+        className="group block h-full rounded-card focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus/45 focus-visible:ring-offset-2 focus-visible:ring-offset-(--paper-canvas)"
       >
         <PaperCard className="h-full p-5 transition-colors duration-200 group-hover:border-grade-plus/40">
           <div className="flex h-full items-start justify-between gap-4">
             <div className="flex min-w-0 items-start gap-3">
               {icon ? (
-                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-fw-md border border-[color:var(--hairline)] bg-grade-plus/10 text-grade-plus">
+                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-fw-md border border-(--hairline) bg-grade-plus/10 text-grade-plus">
                   {icon}
                 </span>
               ) : null}

@@ -169,7 +169,7 @@ function CampCard({
 
       {/* Player Actions */}
       {isPlayer && (
-        <div className="mt-4 flex justify-end border-t border-[color:var(--hairline)] pt-4">
+        <div className="mt-4 flex justify-end border-t border-(--hairline) pt-4">
           {isRegistered ? (
             <Button
               variant="secondary"
@@ -197,7 +197,7 @@ function CampCard({
 
       {/* Coach Actions */}
       {isCoach && (
-        <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-[color:var(--hairline)] pt-4">
+        <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-(--hairline) pt-4">
           <Button
             asChild
             variant="secondary"

@@ -279,7 +279,7 @@ export function PracticeEffectivenessClient({ reviews, focusRollup, summary }: P
                       'rounded-fw-sm px-2.5 py-1 text-microbadge font-semibold uppercase tracking-[0.12em]',
                       filter === f
                         ? 'bg-grade-plus text-white hover:bg-grade-plus'
-                        : 'text-text-tertiary hover:bg-grade-plus/[0.06] hover:text-text-secondary',
+                        : 'text-text-tertiary hover:bg-grade-plus/6 hover:text-text-secondary',
                     )}
                   >
                     {lbl}
@@ -394,7 +394,7 @@ function ReviewCard({
       </div>
 
       <h3 className="font-annual text-h3 font-semibold tracking-tight text-text-primary">{review.focus_area}</h3>
-      <p className="mt-0.5 text-microbadge uppercase tracking-[0.1em] text-text-tertiary">
+      <p className="mt-0.5 text-microbadge uppercase tracking-widest text-text-tertiary">
         {review.metricLabel}
         {review.practice_title ? ` · ${review.practice_title}` : ''} ·{' '}
         {SCOPE_LABEL[review.after_scope]}
@@ -405,7 +405,7 @@ function ReviewCard({
       </p>
 
       {/* Before / after sample line — real figures, always through StatReadout. */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-microbadge uppercase tracking-[0.1em] text-text-tertiary">
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-microbadge uppercase tracking-widest text-text-tertiary">
         <span className="inline-flex items-baseline gap-1">
           Before
           <StatReadout value={review.sample_before} className="normal-case tracking-normal text-body-sm text-text-primary" />
@@ -426,7 +426,7 @@ function ReviewCard({
 
       {/* Confounders — what CoachHelm cannot control */}
       {review.confoundersParsed.length > 0 && (
-        <ul className="mt-3 space-y-1.5 rounded-fw-md bg-[var(--paper-canvas)] p-3">
+        <ul className="mt-3 space-y-1.5 rounded-fw-md bg-(--paper-canvas) p-3">
           {review.confoundersParsed.map((c, i) => (
             <li key={i} className="flex items-start gap-1.5 text-body-sm text-text-tertiary">
               <IconInfo size={12} className="mt-0.5 shrink-0 text-text-tertiary" />
@@ -445,8 +445,8 @@ function ReviewCard({
       )}
 
       {/* Footer: timestamp + verdict buttons */}
-      <div className="mt-4 border-t border-[color:var(--hairline)] pt-3">
-        <span className="flex items-center gap-1 text-microbadge uppercase tracking-[0.1em] text-text-tertiary">
+      <div className="mt-4 border-t border-(--hairline) pt-3">
+        <span className="flex items-center gap-1 text-microbadge uppercase tracking-widest text-text-tertiary">
           <IconClock size={12} />
           {relativeTime(review.generated_at)}
         </span>
@@ -510,11 +510,11 @@ function FocusRollupItem({ focus }: { focus: EffectivenessFocusRollupView }) {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate font-annual text-body-sm font-medium text-text-primary">{focus.focusArea}</p>
-          <p className="truncate text-microbadge uppercase tracking-[0.1em] text-text-tertiary">{focus.metricLabel}</p>
+          <p className="truncate text-microbadge uppercase tracking-widest text-text-tertiary">{focus.metricLabel}</p>
         </div>
         <InkBadge label={badge.label} tone={badge.tone} />
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-microbadge uppercase tracking-[0.1em] text-text-tertiary">
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-microbadge uppercase tracking-widest text-text-tertiary">
         <span className="inline-flex items-baseline gap-1">
           <StatReadout value={focus.reviewCount} className="normal-case tracking-normal text-body-sm text-text-primary" />
           review(s)

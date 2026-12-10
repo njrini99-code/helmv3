@@ -516,8 +516,8 @@ export function SprayField({ group, family, heightClass, compact = false }: Spra
                   role="button"
                   aria-label={p.tooltip}
                   className={cn(
-                    'cursor-pointer outline-none transition-[fill-opacity,r] [transition-duration:180ms]',
-                    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700',
+                    'cursor-pointer outline-hidden transition-[fill-opacity,r] duration-180',
+                    'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700',
                   )}
                   onMouseEnter={() => setActiveId(p.id)}
                   onMouseLeave={() => clearActive(p.id)}

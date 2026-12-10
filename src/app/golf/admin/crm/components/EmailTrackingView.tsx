@@ -607,7 +607,7 @@ export function EmailTrackingView() {
                             <p className="text-sm font-medium text-text-primary truncate">{coach.name}</p>
                             <p className="text-xs text-text-tertiary truncate">{coach.school} · {entry.subject || '(no subject)'}</p>
                           </div>
-                          <div className="flex items-center gap-2 flex-shrink-0 ml-3">
+                          <div className="flex items-center gap-2 shrink-0 ml-3">
                             <span className={cn(
                               'px-2 py-0.5 rounded-full text-caption font-bold',
                               entry.resend_message_id ? 'bg-accent-50 text-accent-700' : 'bg-surface-sunken text-text-secondary'
@@ -680,7 +680,7 @@ export function EmailTrackingView() {
                       <p className="text-sm font-medium text-text-primary truncate">{coach.name}</p>
                       <p className="text-xs text-text-tertiary truncate">{coach.school}{coach.email ? ` \u00B7 ${coach.email}` : ''}</p>
                     </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="flex items-center gap-2 shrink-0">
                       {coach.subject && (
                         <span className="text-xs text-text-tertiary truncate max-w-[200px] hidden lg:block">“{coach.subject}”</span>
                       )}
@@ -757,7 +757,7 @@ export function EmailTrackingView() {
                           onClick={() => toggleCampaign(campaign.key)}
                           className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-surface-sunken/60 transition-colors"
                         >
-                          <div className="flex-shrink-0">
+                          <div className="shrink-0">
                             {isExpanded
                               ? <IconChevronDown size={14} className="text-text-tertiary" />
                               : <IconChevronRight size={14} className="text-text-tertiary" />
@@ -767,7 +767,7 @@ export function EmailTrackingView() {
                             <p className="text-sm font-medium text-text-primary truncate">{campaign.subject}</p>
                             <p className="text-xs text-text-tertiary mt-0.5">{formatDate(campaign.date)}</p>
                           </div>
-                          <div className="flex items-center gap-3 flex-shrink-0">
+                          <div className="flex items-center gap-3 shrink-0">
                             <div className="flex items-center gap-1 text-xs text-text-tertiary">
                               <IconUsers size={12} />
                               <span className="tabular-nums">{recipientCount}</span>
@@ -811,7 +811,7 @@ export function EmailTrackingView() {
                                     onClick={() => toggleExpanded(email.id)}
                                     className="w-full text-left flex items-center gap-3 py-2 px-2 rounded-fw-sm hover:bg-surface-tint transition-colors"
                                   >
-                                    <div className={cn('flex-shrink-0', statusConfig?.color)} title={statusConfig?.label}>
+                                    <div className={cn('shrink-0', statusConfig?.color)} title={statusConfig?.label}>
                                       {statusConfig?.icon}
                                     </div>
                                     <div className="flex-1 min-w-0">
@@ -821,8 +821,8 @@ export function EmailTrackingView() {
                                         {email.crm_coaches?.email ? ` \u00B7 ${email.crm_coaches.email}` : ''}
                                       </p>
                                     </div>
-                                    <span className="text-xs text-text-tertiary tabular-nums flex-shrink-0">{formatRelative(email.contact_date)}</span>
-                                    <div className="flex-shrink-0">
+                                    <span className="text-xs text-text-tertiary tabular-nums shrink-0">{formatRelative(email.contact_date)}</span>
+                                    <div className="shrink-0">
                                       {isEmailExpanded
                                         ? <IconChevronDown size={12} className="text-text-tertiary" />
                                         : <IconChevronRight size={12} className="text-text-tertiary" />
@@ -841,7 +841,7 @@ export function EmailTrackingView() {
                                           };
                                           return (
                                             <div key={`${event.event_type}-${i}`} className="relative flex items-center gap-3">
-                                              <div className={cn('absolute -left-[21px] w-2.5 h-2.5 rounded-full ring-2 ring-surface', config.dotColor)} />
+                                              <div className={cn('absolute left-[-21px] w-2.5 h-2.5 rounded-full ring-2 ring-surface', config.dotColor)} />
                                               <span className={cn('text-xs font-medium w-20', config.color)}>{config.label}</span>
                                               <span className="text-xs text-text-tertiary tabular-nums">{formatTimestamp(event.occurred_at)}</span>
                                             </div>
@@ -945,7 +945,7 @@ function CrossRefBanner({
       role="note"
       className="flex items-start gap-2.5 px-3.5 py-2.5 mb-4 rounded-fw-md bg-accent-50/60 border border-accent-100/60 text-xs text-text-secondary"
     >
-      <span className="text-accent-700 flex-shrink-0 mt-0.5" aria-hidden="true">
+      <span className="text-accent-700 shrink-0 mt-0.5" aria-hidden="true">
         {icon}
       </span>
       <p className="leading-relaxed">
@@ -987,7 +987,7 @@ function StatCard({
           {subtitle && <p className="hidden sm:block text-caption text-text-tertiary mt-0.5">{subtitle}</p>}
         </div>
         <div className={cn(
-          'w-9 h-9 rounded-fw-sm flex items-center justify-center flex-shrink-0',
+          'w-9 h-9 rounded-fw-sm flex items-center justify-center shrink-0',
           'transition-transform duration-200 group-hover:scale-105',
           iconBg, iconColor
         )}>

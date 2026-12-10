@@ -724,7 +724,7 @@ export function DiscoverView({
             // below the tap-target floor at narrow widths, and any overflow
             // is inaccessible under the app's global mobile `overflow-x:clip`
             // guard (html/body can't be relied on to reveal it via page scroll).
-            'max-w-[calc(100vw-2rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+            'max-w-[calc(100vw-2rem)] overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden'
           )}
         >
           <Button

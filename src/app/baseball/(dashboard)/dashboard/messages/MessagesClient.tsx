@@ -120,7 +120,7 @@ function ConversationRow({ conversation, currentUserId, isSelected, onSelect }: 
       aria-current={isSelected ? 'true' : undefined}
       data-testid="conversation-item"
       className={cn(
-        'group block h-auto min-h-0 w-full items-stretch justify-start rounded-fw-md border-0 px-3 py-2.5 text-left font-normal outline-none transition-colors [transition-duration:200ms]',
+        'group block h-auto min-h-0 w-full items-stretch justify-start rounded-fw-md border-0 px-3 py-2.5 text-left font-normal outline-hidden transition-colors duration-200',
         '[transition-timing-function:cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
         'focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
         isSelected
@@ -144,7 +144,7 @@ function ConversationRow({ conversation, currentUserId, isSelected, onSelect }: 
             {time ? (
               <time
                 className={cn(
-                  'flex-shrink-0 font-fw-mono text-eyebrow tabular-nums',
+                  'shrink-0 font-fw-mono text-eyebrow tabular-nums',
                   hasUnread ? 'text-accent-700' : 'text-text-tertiary',
                 )}
               >
@@ -156,7 +156,7 @@ function ConversationRow({ conversation, currentUserId, isSelected, onSelect }: 
           <div className="mt-1 flex items-center justify-between gap-2">
             <div className="flex min-w-0 flex-1 items-center gap-1.5">
               {participant?.role === 'coach' ? (
-                <Badge tone="neutral" size="sm" className="flex-shrink-0">
+                <Badge tone="neutral" size="sm" className="shrink-0">
                   Coach
                 </Badge>
               ) : null}
@@ -172,7 +172,7 @@ function ConversationRow({ conversation, currentUserId, isSelected, onSelect }: 
               </p>
             </div>
             {hasUnread ? (
-              <Badge tone="accent" size="sm" numeric data-testid="unread-count" className="flex-shrink-0">
+              <Badge tone="accent" size="sm" numeric data-testid="unread-count" className="shrink-0">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </Badge>
             ) : null}
@@ -363,7 +363,7 @@ function MessageThreadPane({ messages, loading, currentUserId, participant, onSe
                 <Reveal key={message.id} staggerIndex={Math.min(index, 8)}>
                   <div data-testid="message" className={cn('flex items-end gap-2', isOwn ? 'justify-end' : 'justify-start')}>
                     {!isOwn && (
-                      <div className="w-8 flex-shrink-0">
+                      <div className="w-8 shrink-0">
                         {showAvatar ? <Avatar name={headerName} src={participant?.avatar} size="sm" /> : null}
                       </div>
                     )}
@@ -375,7 +375,7 @@ function MessageThreadPane({ messages, loading, currentUserId, participant, onSe
                           : 'rounded-bl-sm bg-surface-sunken text-text-primary',
                       )}
                     >
-                      <p className="whitespace-pre-wrap break-words font-fw-sans text-body-sm leading-snug">
+                      <p className="whitespace-pre-wrap wrap-break-word font-fw-sans text-body-sm leading-snug">
                         {decodeMessageContent(message.content)}
                       </p>
                       <p
@@ -408,7 +408,7 @@ function MessageThreadPane({ messages, loading, currentUserId, participant, onSe
 
       <form
         onSubmit={handleSubmit}
-        className="flex-shrink-0 border-t border-border-subtle bg-surface-sunken p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:pb-4"
+        className="shrink-0 border-t border-border-subtle bg-surface-sunken p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:pb-4"
       >
         <div className="flex items-center gap-2">
           <Input

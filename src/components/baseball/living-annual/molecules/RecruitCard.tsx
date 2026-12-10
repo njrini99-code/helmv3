@@ -117,7 +117,7 @@ export function RecruitCard({
   const base = cn(
     'block w-full text-left',
     clickable &&
-      'cursor-pointer rounded-card transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pursuit',
+      'cursor-pointer rounded-card transition-shadow focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pursuit',
     className,
   );
 

@@ -27,7 +27,7 @@ export default function CoachPlayerPassportLoading() {
       </div>
 
       {/* Passport spread — Paper card */}
-      <div className="mt-8 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-6 sm:p-8">
+      <div className="mt-8 rounded-card border border-(--hairline) bg-(--paper) p-6 sm:p-8">
         {/* Headline + exposure badge */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <Skeleton className="h-5 w-56" />
@@ -121,7 +121,7 @@ export default function CoachPlayerPassportLoading() {
       </div>
 
       {/* Visibility Controls card (coach can edit) */}
-      <div className="mt-8 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-6 sm:p-8">
+      <div className="mt-8 rounded-card border border-(--hairline) bg-(--paper) p-6 sm:p-8">
         <Skeleton className="h-3 w-24" />
         <Skeleton className="mt-2 h-6 w-52" />
         <div className="mt-6 grid gap-2.5 sm:grid-cols-2">

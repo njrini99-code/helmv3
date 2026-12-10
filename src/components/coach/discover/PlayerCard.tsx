@@ -113,7 +113,7 @@ const PlayerCardComponent = function PlayerCard({
             aria-pressed={isSelected}
             onClick={() => onSelect?.()}
             className={cn(
-              'w-5 h-5 rounded-md border-2 flex items-center justify-center transition-[color,background-color,border-color,transform] duration-200 flex-shrink-0 !min-h-0 !p-0',
+              'w-5 h-5 rounded-md border-2 flex items-center justify-center transition-[color,background-color,border-color,transform] duration-200 shrink-0 min-h-0! p-0!',
               isSelected
                 ? 'bg-primary-600 border-primary-600 text-white scale-110'
                 : 'border-warm-300 hover:border-primary-500 bg-cream-50'
@@ -192,7 +192,7 @@ const PlayerCardComponent = function PlayerCard({
         )}
 
         {/* Cover Image */}
-        <div className="h-32 bg-gradient-to-br from-warm-200 to-warm-300 relative">
+        <div className="h-32 bg-linear-to-br from-warm-200 to-warm-300 relative">
           {player.coverImage && (
             <Image
               src={player.coverImage}
@@ -202,7 +202,7 @@ const PlayerCardComponent = function PlayerCard({
               sizes="(max-width: 768px) 100vw, 420px"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/50 to-transparent" />
 
           {/* Actions overlay */}
           <div className="absolute top-3 right-3 flex gap-2">
@@ -322,7 +322,7 @@ const PlayerCardComponent = function PlayerCard({
       {/* Featured indicator glow */}
       {isFeatured && (
         <div className="absolute inset-0 rounded-2xl pointer-events-none
-                        bg-gradient-to-br from-amber-50 to-transparent opacity-50" />
+                        bg-linear-to-br from-amber-50 to-transparent opacity-50" />
       )}
 
       <div className="p-5 relative">
@@ -354,7 +354,7 @@ const PlayerCardComponent = function PlayerCard({
             </div>
 
             <div className="flex items-center gap-1.5 text-sm text-warm-400">
-              <IconMapPin size={14} className="flex-shrink-0" />
+              <IconMapPin size={14} className="shrink-0" />
               <span className="truncate">{player.highSchool}, {player.state}</span>
             </div>
           </div>
@@ -386,7 +386,7 @@ const PlayerCardComponent = function PlayerCard({
           </div>
         )}
 
-        {/* Hover Actions — same `[@media(pointer:coarse)]:opacity-100` +
+        {/* Hover Actions — same `pointer-coarse:opacity-100` +
             `group-focus-within` touch/keyboard fallback the app's own
             <HoverReveal> primitive applies, so "Save to watchlist"/"Message"
             are never invisible-but-tappable on a phone. (Card uses one
@@ -396,7 +396,7 @@ const PlayerCardComponent = function PlayerCard({
             decouple its reveal trigger from a full-card hover; adding the
             same fallback classes directly keeps that shared-group behavior
             intact.) */}
-        <div className="absolute top-4 right-4 flex gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(pointer:coarse)]:opacity-100 transition-opacity">
+        <div className="absolute top-4 right-4 flex gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity">
           <ActionButton
             icon={isOnWatchlist ? IconHeartFilled : IconHeart}
             onClick={onWatchlist}
@@ -435,7 +435,7 @@ const PlayerAvatar = memo(function PlayerAvatar({
 
   return (
     <div className={cn(
-      "rounded-full bg-gradient-to-br from-warm-200 to-warm-300 flex items-center justify-center flex-shrink-0 overflow-hidden",
+      "rounded-full bg-linear-to-br from-warm-200 to-warm-300 flex items-center justify-center shrink-0 overflow-hidden",
       sizeClasses[size],
       border && "ring-4 ring-white shadow-md"
     )}>
@@ -458,7 +458,7 @@ const PlayerAvatar = memo(function PlayerAvatar({
 
 const VerifiedBadge = memo(function VerifiedBadge() {
   return (
-    <div className="w-4 h-4 rounded-full bg-primary-600 flex items-center justify-center flex-shrink-0" title="Verified Profile">
+    <div className="w-4 h-4 rounded-full bg-primary-600 flex items-center justify-center shrink-0" title="Verified Profile">
       <IconCheck size={10} className="text-white" />
     </div>
   );

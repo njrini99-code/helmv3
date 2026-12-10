@@ -32,7 +32,7 @@ export default function Loading() {
 
       <div className="mt-8">
         <PaperCard className="overflow-hidden p-0">
-          <div className="border-b border-[color:var(--hairline)] px-6 py-4">
+          <div className="border-b border-(--hairline) px-6 py-4">
             <div className="flex items-center gap-6">
               <Skeleton className="h-4 w-4" />
               <Skeleton className="h-4 w-24" />
@@ -41,7 +41,7 @@ export default function Loading() {
             </div>
           </div>
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="border-b border-[color:var(--hairline)] px-6 py-4 last:border-b-0">
+            <div key={i} className="border-b border-(--hairline) px-6 py-4 last:border-b-0">
               <div className="flex items-center gap-6">
                 <Skeleton className="h-4 w-4" />
                 <div className="flex items-center gap-3">

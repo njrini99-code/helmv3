@@ -110,7 +110,7 @@ export default async function ClubhouseCodesPage({
 /** BR-0503 search and BR-0502 filters: a plain GET form, so it works before hydration and on any phone. */
 function CodeSearch({ filter, scope }: { filter: CodeFilter; scope: ClubhouseScope }) {
   const fieldClass =
-    'h-9 min-w-0 rounded-fw-sm border border-border-control bg-surface px-2 text-body-sm text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 [@media(pointer:coarse)]:h-11';
+    'h-9 min-w-0 rounded-fw-sm border border-border-control bg-surface px-2 text-body-sm text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 pointer-coarse:h-11';
   return (
     <form method="get" action={clubhouseHref.codes()} role="search" className="flex min-w-0 flex-wrap items-center gap-2">
       {scopeEntries(scope).map(([key, value]) => (
@@ -135,7 +135,7 @@ function CodeSearch({ filter, scope }: { filter: CodeFilter; scope: ClubhouseSco
       </div>
       <label className="min-w-0">
         <span className="sr-only">Category</span>
-        <NativeSelect name="cat" defaultValue={filter.category ?? ''} data-br={BR.codes.filters} className={`${fieldClass} max-w-[14rem]`}>
+        <NativeSelect name="cat" defaultValue={filter.category ?? ''} data-br={BR.codes.filters} className={`${fieldClass} max-w-56`}>
           <option value="">All categories</option>
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -165,7 +165,7 @@ function CodeSearch({ filter, scope }: { filter: CodeFilter; scope: ClubhouseSco
           <option value="no">Not marked expected</option>
         </NativeSelect>
       </div>
-      <Button type="submit" variant="primary" size="sm" className="[@media(pointer:coarse)]:h-11">
+      <Button type="submit" variant="primary" size="sm" className="pointer-coarse:h-11">
         Search
       </Button>
       {filter.q || filter.category || filter.status || filter.expected ? (
@@ -184,7 +184,7 @@ function filterParams(filter: CodeFilter, p: number) {
 function Pager({ filter, scope, p, pages }: { filter: CodeFilter; scope: ClubhouseScope; p: number; pages: number }) {
   if (pages <= 1) return null;
   const linkClass =
-    'inline-flex min-h-9 items-center rounded-fw-sm border border-border-control bg-surface px-3 text-caption font-medium text-text-secondary hover:border-border-strong hover:text-text-primary [@media(pointer:coarse)]:min-h-11';
+    'inline-flex min-h-9 items-center rounded-fw-sm border border-border-control bg-surface px-3 text-caption font-medium text-text-secondary hover:border-border-strong hover:text-text-primary pointer-coarse:min-h-11';
   return (
     <nav aria-label="Result pages" className="flex items-center justify-between gap-2">
       {p > 1 ? (
@@ -215,7 +215,7 @@ const MarkedExpected = () => (
 function CodesTable({ rows, scope, expected }: { rows: CodeRow[]; scope: ClubhouseScope; expected: ReadonlySet<string> }) {
   return (
     <div className="hidden overflow-x-auto rounded-fw-md border border-border-subtle bg-surface md:block">
-      <table className="w-full min-w-[52rem] text-left text-body-sm">
+      <table className="w-full min-w-208 text-left text-body-sm">
         <caption className="sr-only">Bridge IDs</caption>
         <thead className="border-b border-border-subtle bg-surface-sunken text-caption uppercase tracking-wide text-text-tertiary">
           <tr>
@@ -264,7 +264,7 @@ function CodesCards({ rows, scope, expected }: { rows: CodeRow[]; scope: Clubhou
           <Link
             href={withScope(clubhouseHref.code(r.id), scope)}
             data-br={BR.codes.row}
-            className="block min-w-0 px-3 py-2.5 active:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+            className="block min-w-0 px-3 py-2.5 active:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
           >
             <span className="flex flex-wrap items-baseline justify-between gap-x-2">
               <span className="font-fw-mono text-caption font-semibold tabular-nums text-text-primary">

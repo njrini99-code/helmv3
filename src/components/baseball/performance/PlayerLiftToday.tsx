@@ -325,10 +325,10 @@ export default function PlayerLiftToday({
                   <Link
                     key={s.id}
                     href={`/baseball/dashboard/lift/${s.id}`}
-                    className="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-warm-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/40 lg:px-6"
+                    className="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-warm-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/40 lg:px-6"
                   >
                     <div
-                      className={`mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ${
+                      className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                         isOverdue ? 'bg-red-100' : 'bg-primary-100'
                       }`}
                     >
@@ -343,11 +343,11 @@ export default function PlayerLiftToday({
                         narrow right rail, squeezing the title to "To…" / "U…". */}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="min-w-0 font-medium leading-snug text-warm-900 [overflow-wrap:anywhere] line-clamp-2">
+                        <p className="min-w-0 font-medium leading-snug text-warm-900 wrap-anywhere line-clamp-2">
                           {s.title || 'Lift'}
                         </p>
                         <Badge
-                          className={`mt-0.5 flex-shrink-0 ${
+                          className={`mt-0.5 shrink-0 ${
                             isOverdue
                               ? 'bg-red-100 text-red-700'
                               : badge.className
@@ -378,7 +378,7 @@ export default function PlayerLiftToday({
                     </div>
                     <IconChevronRight
                       size={16}
-                      className="mt-0.5 flex-shrink-0 self-center text-warm-400 transition-transform group-hover:translate-x-0.5"
+                      className="mt-0.5 shrink-0 self-center text-warm-400 transition-transform group-hover:translate-x-0.5"
                     />
                   </Link>
                 );

@@ -117,7 +117,7 @@ export async function EngagementPanel({ userId }: { userId: string }) {
               <span className="text-eyebrow uppercase tracking-widest text-warm-500">
                 {KIND_LABEL[item.kind] ?? item.kind}
               </span>
-              <span className="min-w-0 flex-1 basis-full break-words text-warm-800 sm:basis-auto sm:truncate">{item.label}</span>
+              <span className="min-w-0 flex-1 basis-full wrap-break-word text-warm-800 sm:basis-auto sm:truncate">{item.label}</span>
               <span className="whitespace-nowrap font-fw-mono text-xs tabular-nums text-warm-500">
                 {item.at ? <LocalTime iso={item.at} variant="datetime" /> : '—'}
               </span>

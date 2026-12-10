@@ -18,7 +18,7 @@ export default function PlayerPassportLoading() {
         <Skeleton className="mb-6 h-4 w-28" />
 
         {/* Passport cover card */}
-        <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-6 sm:p-8 lg:p-10">
+        <div className="rounded-card border border-(--hairline) bg-(--paper) p-6 sm:p-8 lg:p-10">
           {/* Masthead + exposure badge */}
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-2">
@@ -58,7 +58,7 @@ export default function PlayerPassportLoading() {
         {/* Performance / Development Story / Media blocks */}
         <div className="mt-8 space-y-8">
           {Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-6 sm:p-8">
+            <div key={i} className="rounded-card border border-(--hairline) bg-(--paper) p-6 sm:p-8">
               <Skeleton className="mb-4 h-3 w-40" />
               <Skeleton className="h-24 w-full rounded-card" />
             </div>
@@ -66,7 +66,7 @@ export default function PlayerPassportLoading() {
         </div>
 
         {/* Visibility Controls card */}
-        <div className="mt-8 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-6 sm:p-8">
+        <div className="mt-8 rounded-card border border-(--hairline) bg-(--paper) p-6 sm:p-8">
           <div className="flex items-center gap-2">
             <Skeleton className="h-8 w-8 rounded-fw-sm" />
             <div className="space-y-1.5">

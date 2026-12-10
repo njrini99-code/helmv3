@@ -104,7 +104,7 @@ export function PlayerNotesSection({ notes, compact = false }: PlayerNotesSectio
   if (localNotes.length === 0) {
     return (
       <div className="text-center py-6">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-primary-50 to-primary-100 text-primary-600/80">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-primary-50 to-primary-100 text-primary-600/80">
           <IconNote size={22} />
         </div>
         <p className="text-sm font-medium text-warm-700">No notes yet</p>
@@ -214,7 +214,7 @@ export function PlayerNotesSection({ notes, compact = false }: PlayerNotesSectio
                         variant="default"
                         aria-label="Delete note"
                         onClick={() => setDeleteTargetId(note.id)}
-                        className="p-1.5 rounded-lg text-warm-400 hover:text-[color:var(--notice-error-ink)] hover:bg-[var(--notice-error-ink)]/10 active:bg-[var(--notice-error-ink)]/20 transition-colors"
+                        className="p-1.5 rounded-lg text-warm-400 hover:text-(--notice-error-ink) hover:bg-(--notice-error-ink)/10 active:bg-(--notice-error-ink)/20 transition-colors"
                       >
                         <IconTrash size={14} />
                       </IconButton>

@@ -35,7 +35,7 @@ type ReadoutSize = 'sm' | 'md' | 'lg' | 'hero';
 
 /** Fragment-Mono value sizes — `hero` is the cockpit centerpiece display. */
 const SIZE_VALUE: Record<ReadoutSize, string> = {
-  sm: 'text-[28px] leading-[32px]',
+  sm: 'text-[28px] leading-8',
   md: 'text-[40px] leading-[44px]',
   lg: 'text-[56px] leading-[60px]',
   hero: 'text-[72px] leading-[76px]',
@@ -190,7 +190,7 @@ export const Readout = React.forwardRef<HTMLDivElement, ReadoutProps>(function R
             {/* dim em-dash placeholder where the value would sit */}
             <span aria-hidden>—</span>
           </span>
-          <span className="font-fw-display text-caption uppercase tracking-[0.1em] text-text-tertiary">
+          <span className="font-fw-display text-caption uppercase tracking-widest text-text-tertiary">
             {awaitingLabel}
             {samples ? (
               <>

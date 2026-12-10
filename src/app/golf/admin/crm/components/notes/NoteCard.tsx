@@ -179,7 +179,7 @@ export function NoteCard({
                 value: k,
                 label: KIND_LABEL[k],
               }))}
-              className="text-caption font-medium px-2 py-0.5 rounded-fw-sm border border-border-subtle bg-surface text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus/30"
+              className="text-caption font-medium px-2 py-0.5 rounded-fw-sm border border-border-subtle bg-surface text-text-primary focus:outline-hidden focus:ring-2 focus:ring-border-focus/30"
             />
           ) : (
             <span
@@ -228,7 +228,7 @@ export function NoteCard({
             onChange={(e) => setDraft(e.target.value)}
             rows={5}
             maxLength={8000}
-            className="w-full px-3 py-2 text-sm rounded-fw-sm bg-surface border border-border-subtle/80 text-text-primary placeholder:text-text-tertiary resize-y focus:outline-none focus:ring-2 focus:ring-border-focus/30 focus:border-accent-400"
+            className="w-full px-3 py-2 text-sm rounded-fw-sm bg-surface border border-border-subtle/80 text-text-primary placeholder:text-text-tertiary resize-y focus:outline-hidden focus:ring-2 focus:ring-border-focus/30 focus:border-accent-400"
           />
           <div className="flex items-center justify-between gap-2">
             <Checkbox
@@ -259,7 +259,7 @@ export function NoteCard({
           </div>
         </div>
       ) : (
-        <p className="mt-1.5 text-sm text-text-primary leading-relaxed whitespace-pre-wrap break-words">
+        <p className="mt-1.5 text-sm text-text-primary leading-relaxed whitespace-pre-wrap wrap-break-word">
           {visibleBody}
           {isLong && !showFull && (
             <Button variant="ghost"

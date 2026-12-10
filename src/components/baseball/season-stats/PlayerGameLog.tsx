@@ -156,7 +156,7 @@ export function PlayerGameLog({ batting, pitching }: PlayerGameLogProps) {
                   <th className="text-left px-3 py-2.5 font-semibold text-warm-500 min-w-[100px]">Opponent</th>
                   <th className="text-center px-2 py-2.5 font-semibold text-warm-400 min-w-[36px]">Type</th>
                   {['AB','R','H','2B','3B','HR','RBI','BB','K','SB','HBP'].map((h) => (
-                    <th key={h} className="text-center px-2 py-2.5 font-semibold text-warm-500 min-w-[32px]">{h}</th>
+                    <th key={h} className="text-center px-2 py-2.5 font-semibold text-warm-500 min-w-8">{h}</th>
                   ))}
                   <th className="text-center px-3 py-2.5 font-semibold text-warm-400 min-w-[44px]">AVG</th>
                   <th className="text-center px-3 py-2.5 font-semibold text-warm-400 min-w-[44px]">OPS</th>
@@ -264,7 +264,7 @@ export function PlayerGameLog({ batting, pitching }: PlayerGameLogProps) {
                   <th className="text-left px-3 py-2.5 font-semibold text-warm-500 min-w-[100px]">Opponent</th>
                   <th className="text-center px-2 py-2.5 font-semibold text-warm-400 min-w-[36px]">Type</th>
                   {['IP','H','R','ER','BB','K','HR','PC'].map((h) => (
-                    <th key={h} className="text-center px-2 py-2.5 font-semibold text-warm-500 min-w-[32px]">{h}</th>
+                    <th key={h} className="text-center px-2 py-2.5 font-semibold text-warm-500 min-w-8">{h}</th>
                   ))}
                   <th className="text-center px-3 py-2.5 font-semibold text-warm-400 min-w-[44px]">ERA</th>
                   <th className="text-center px-3 py-2.5 font-semibold text-warm-400 min-w-[44px]">WHIP</th>

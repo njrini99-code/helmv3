@@ -57,7 +57,7 @@ function FlightStepSegment({ segment }: { segment: FlightWaterfallSegment }) {
       )}
       {hasError && (
         <div className="flex items-start gap-1.5 rounded-md bg-fw-danger-bg/70 px-2 py-1.5">
-          <p className="min-w-0 flex-1 break-words text-caption leading-4 text-fw-danger-ink">
+          <p className="min-w-0 flex-1 wrap-break-word text-caption leading-4 text-fw-danger-ink">
             {segment.errorCode && <span className="font-fw-mono font-semibold">{segment.errorCode}</span>}
             {segment.errorCode && segment.errorSummary ? ' — ' : ''}
             {segment.errorSummary}
@@ -187,8 +187,8 @@ export function FlightTraceExplorer({
               )}
             >
               <div className="min-w-0 flex-1">
-                <p className="break-words font-fw-mono text-xs font-semibold text-warm-900 [overflow-wrap:anywhere]">{trace.workflow}</p>
-                <p className="mt-1 break-words text-xs text-warm-600 [overflow-wrap:anywhere]">
+                <p className="wrap-break-word font-fw-mono text-xs font-semibold text-warm-900 wrap-anywhere">{trace.workflow}</p>
+                <p className="mt-1 wrap-break-word text-xs text-warm-600 wrap-anywhere">
                   <LocalTime iso={trace.started_at} variant="datetime" /> · {trace.duration_ms ?? '–'} ms
                   {trace.failure_step ? ` · failed at ${trace.failure_step}` : ''}
                   {trace.missing_required_step_count ? ` · ${trace.missing_required_step_count} missing` : ''}
@@ -206,7 +206,7 @@ export function FlightTraceExplorer({
       {selected && (
         <div className="mt-4 rounded-xl border border-warm-200 bg-cream-50 p-3 sm:p-4">
           <div className="flex flex-wrap justify-between gap-2">
-            <p className="min-w-0 break-words font-fw-mono text-xs font-semibold text-warm-900 [overflow-wrap:anywhere]">{selected.run.workflow}</p>
+            <p className="min-w-0 wrap-break-word font-fw-mono text-xs font-semibold text-warm-900 wrap-anywhere">{selected.run.workflow}</p>
             <p className="min-w-0 break-all font-fw-mono text-xs text-warm-600">{selected.run.trace_id}</p>
           </div>
           <FlightWaterfall workflow={String(selected.run.workflow)} steps={selected.steps} />

@@ -254,7 +254,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
       <dt className="text-eyebrow uppercase tracking-wide text-warm-500">{label}</dt>
-      <dd className="break-words text-caption leading-5 text-warm-800 [overflow-wrap:anywhere]">{children}</dd>
+      <dd className="wrap-break-word text-caption leading-5 text-warm-800 wrap-anywhere">{children}</dd>
     </div>
   );
 }
@@ -279,7 +279,7 @@ function IncidentDetails({ incident }: { incident: UnifiedIncident }) {
 
   return (
     <details className="group mt-1.5">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-caption text-accent-700 hover:underline [&::-webkit-details-marker]:hidden [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:pr-3">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-caption text-accent-700 hover:underline [&::-webkit-details-marker]:hidden pointer-coarse:min-h-11 pointer-coarse:pr-3">
         <ChevronRight size={12} aria-hidden className="transition-transform group-open:rotate-90 motion-reduce:transition-none" />
         Details
       </summary>
@@ -335,10 +335,10 @@ function IncidentDetails({ incident }: { incident: UnifiedIncident }) {
                 <LocalTime iso={analysis.generatedAt} variant="datetime" />
               </span>
             </p>
-            <p className="mt-1 break-words text-caption leading-5 text-warm-700 [overflow-wrap:anywhere]">
+            <p className="mt-1 wrap-break-word text-caption leading-5 text-warm-700 wrap-anywhere">
               {analysis.probableCause}
             </p>
-            <p className="mt-1 break-words font-fw-mono text-caption leading-5 text-warm-600 [overflow-wrap:anywhere]">
+            <p className="mt-1 wrap-break-word font-fw-mono text-caption leading-5 text-warm-600 wrap-anywhere">
               {analysis.suggestedFix}
             </p>
           </div>
@@ -373,7 +373,7 @@ function IncidentDetails({ incident }: { incident: UnifiedIncident }) {
           <p className="text-eyebrow uppercase tracking-wide text-warm-500">
             Why &ldquo;{LIFECYCLE_LABEL[incident.lifecycle.state]}&rdquo;
           </p>
-          <p className="mt-0.5 break-words text-caption leading-5 text-warm-800 [overflow-wrap:anywhere]">
+          <p className="mt-0.5 wrap-break-word text-caption leading-5 text-warm-800 wrap-anywhere">
             {incident.lifecycle.headline}
           </p>
           <ul className="mt-1 space-y-1">
@@ -382,7 +382,7 @@ function IncidentDetails({ incident }: { incident: UnifiedIncident }) {
                 <span className={cn('w-14 shrink-0 font-fw-mono font-semibold uppercase', REASON_INK[line.status])}>
                   {REASON_WORD[line.status]}
                 </span>
-                <span className="min-w-0 break-words [overflow-wrap:anywhere]">{line.text}</span>
+                <span className="min-w-0 wrap-break-word wrap-anywhere">{line.text}</span>
               </li>
             ))}
             {incident.lifecycle.because.length === 0 ? (
@@ -516,7 +516,7 @@ export function UnifiedIncidentCard({
         <Link
           href={`${incident.linkTarget}#rca`}
           title="A root-cause analysis exists for this incident — open it"
-          className="rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+          className="rounded focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
         >
           {rca}
         </Link>
@@ -540,7 +540,7 @@ export function UnifiedIncidentCard({
           href={incident.repair.prUrl}
           target="_blank"
           rel="noreferrer"
-          className="rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+          className="rounded focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
         >
           {pr}
         </a>
@@ -608,7 +608,7 @@ export function UnifiedIncidentCard({
           resolved, so a card with no presentation prop looks identical to
           the pre-Phase-1 card rather than showing a redundant line. */}
       {signature ? (
-        <p className="mt-0.5 break-words font-fw-mono text-caption leading-4 text-warm-500 [overflow-wrap:anywhere]">
+        <p className="mt-0.5 wrap-break-word font-fw-mono text-caption leading-4 text-warm-500 wrap-anywhere">
           {signature}
         </p>
       ) : null}
@@ -678,7 +678,7 @@ export function UnifiedIncidentCard({
       {headlineOnRow ? (
         <p
           data-testid="unified-incident-headline"
-          className="mt-1.5 break-words text-caption leading-5 text-warm-700 [overflow-wrap:anywhere]"
+          className="mt-1.5 wrap-break-word text-caption leading-5 text-warm-700 wrap-anywhere"
         >
           {incident.lifecycle.headline}
         </p>
@@ -687,12 +687,12 @@ export function UnifiedIncidentCard({
       {/* Why it is stalled, in the flow model's own words — which stage,
           how many of its cycles have passed, what it did not do. */}
       {flow.stalled ? (
-        <p className="mt-1 break-words text-caption leading-5 text-fw-warning-ink [overflow-wrap:anywhere]">{flow.why}</p>
+        <p className="mt-1 wrap-break-word text-caption leading-5 text-fw-warning-ink wrap-anywhere">{flow.why}</p>
       ) : null}
 
       {/* The single most useful line on the redesigned card — see header
           point C. Never the gap's category label; always its own detail. */}
-      {firstGap ? <p className="mt-1 break-words text-caption leading-5 text-warm-500 [overflow-wrap:anywhere]">{firstGap.detail}</p> : null}
+      {firstGap ? <p className="mt-1 wrap-break-word text-caption leading-5 text-warm-500 wrap-anywhere">{firstGap.detail}</p> : null}
 
       <RowFoot
         meta={

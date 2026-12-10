@@ -192,26 +192,26 @@ export function BoxScoreView({ game, batting, pitching }: BoxScoreViewProps) {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-xs">
               <thead>
-                <tr className="border-b-[1.5px] border-grade-plus/60 bg-[var(--paper-canvas)]">
-                  <th scope="col" className={`sticky left-0 min-w-[140px] bg-[var(--paper-canvas)] px-4 py-2.5 text-left ${TH}`}>
+                <tr className="border-b-[1.5px] border-grade-plus/60 bg-(--paper-canvas)">
+                  <th scope="col" className={`sticky left-0 min-w-[140px] bg-(--paper-canvas) px-4 py-2.5 text-left ${TH}`}>
                     Player
                   </th>
                   {['AB','R','H','2B','3B','HR','RBI','BB','K','SB','CS','HBP','SAC','SF','LOB'].map((h) => (
                     <th key={h} scope="col" className={`min-w-[36px] px-2 py-2.5 ${TH}`}>{h}</th>
                   ))}
-                  <th scope="col" className={`min-w-[48px] px-3 py-2.5 ${TH}`}>AVG</th>
-                  <th scope="col" className={`min-w-[48px] px-3 py-2.5 ${TH}`}>OBP</th>
-                  <th scope="col" className={`min-w-[48px] px-3 py-2.5 ${TH}`}>SLG</th>
+                  <th scope="col" className={`min-w-12 px-3 py-2.5 ${TH}`}>AVG</th>
+                  <th scope="col" className={`min-w-12 px-3 py-2.5 ${TH}`}>OBP</th>
+                  <th scope="col" className={`min-w-12 px-3 py-2.5 ${TH}`}>SLG</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[color:var(--hairline)]">
+              <tbody className="divide-y divide-(--hairline)">
                 {batting.map((row) => (
-                  <tr key={row.id} className="hover:bg-[color:var(--paper-canvas)]">
-                    <td className="sticky left-0 bg-[var(--paper)] px-4 py-2.5 font-annual text-body-sm font-medium text-text-primary">
+                  <tr key={row.id} className="hover:bg-(--paper-canvas)">
+                    <td className="sticky left-0 bg-(--paper) px-4 py-2.5 font-annual text-body-sm font-medium text-text-primary">
                       {row.player ? (
                         <Link
                           href={`/baseball/dashboard/players/${row.player_id}`}
-                          className="inline-flex items-center gap-1.5 transition-colors hover:text-grade-plus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus focus-visible:ring-offset-1"
+                          className="inline-flex items-center gap-1.5 transition-colors hover:text-grade-plus focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus focus-visible:ring-offset-1"
                         >
                           {row.player.first_name?.[0]}. {row.player.last_name}
                           {row.player.primary_position && (
@@ -242,8 +242,8 @@ export function BoxScoreView({ game, batting, pitching }: BoxScoreViewProps) {
                 ))}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-grade-plus/60 bg-[var(--paper-canvas)]" data-testid="batting-totals-row">
-                  <td className={`sticky left-0 bg-[var(--paper-canvas)] px-4 py-2.5 ${TH} text-text-primary`}>TOTALS</td>
+                <tr className="border-t-2 border-grade-plus/60 bg-(--paper-canvas)" data-testid="batting-totals-row">
+                  <td className={`sticky left-0 bg-(--paper-canvas) px-4 py-2.5 ${TH} text-text-primary`}>TOTALS</td>
                   <td className={TD_STAT}><StatReadout value={totals.ab} className="font-semibold" /></td>
                   <td className={TD_STAT}><StatReadout value={totals.r} className="font-semibold" /></td>
                   <td className={TD_STAT}><StatReadout value={totals.h} className="font-semibold" /></td>
@@ -278,26 +278,26 @@ export function BoxScoreView({ game, batting, pitching }: BoxScoreViewProps) {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-xs">
               <thead>
-                <tr className="border-b-[1.5px] border-grade-plus/60 bg-[var(--paper-canvas)]">
-                  <th scope="col" className={`sticky left-0 min-w-[140px] bg-[var(--paper-canvas)] px-4 py-2.5 text-left ${TH}`}>
+                <tr className="border-b-[1.5px] border-grade-plus/60 bg-(--paper-canvas)">
+                  <th scope="col" className={`sticky left-0 min-w-[140px] bg-(--paper-canvas) px-4 py-2.5 text-left ${TH}`}>
                     Pitcher
                   </th>
                   {['IP','H','R','ER','BB','K','HR','PC'].map((h) => (
-                    <th key={h} scope="col" className={`min-w-[40px] px-2 py-2.5 ${TH}`}>{h}</th>
+                    <th key={h} scope="col" className={`min-w-10 px-2 py-2.5 ${TH}`}>{h}</th>
                   ))}
                   <th scope="col" className={`min-w-[52px] px-3 py-2.5 ${TH}`}>ERA</th>
                   <th scope="col" className={`min-w-[52px] px-3 py-2.5 ${TH}`}>WHIP</th>
-                  <th scope="col" className={`min-w-[40px] px-3 py-2.5 ${TH}`}>Dec</th>
+                  <th scope="col" className={`min-w-10 px-3 py-2.5 ${TH}`}>Dec</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[color:var(--hairline)]">
+              <tbody className="divide-y divide-(--hairline)">
                 {pitching.map((row) => (
-                  <tr key={row.id} className="hover:bg-[color:var(--paper-canvas)]">
-                    <td className="sticky left-0 bg-[var(--paper)] px-4 py-2.5 font-annual text-body-sm font-medium text-text-primary">
+                  <tr key={row.id} className="hover:bg-(--paper-canvas)">
+                    <td className="sticky left-0 bg-(--paper) px-4 py-2.5 font-annual text-body-sm font-medium text-text-primary">
                       {row.player ? (
                         <Link
                           href={`/baseball/dashboard/players/${row.player_id}`}
-                          className="transition-colors hover:text-grade-plus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus focus-visible:ring-offset-1"
+                          className="transition-colors hover:text-grade-plus focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus focus-visible:ring-offset-1"
                         >
                           {row.player.first_name?.[0]}. {row.player.last_name}
                         </Link>
@@ -323,8 +323,8 @@ export function BoxScoreView({ game, batting, pitching }: BoxScoreViewProps) {
               </tbody>
               {pitching.length > 1 && (
                 <tfoot>
-                  <tr className="border-t-2 border-grade-plus/60 bg-[var(--paper-canvas)]" data-testid="pitching-totals-row">
-                    <td className={`sticky left-0 bg-[var(--paper-canvas)] px-4 py-2.5 ${TH} text-text-primary`}>TOTALS</td>
+                  <tr className="border-t-2 border-grade-plus/60 bg-(--paper-canvas)" data-testid="pitching-totals-row">
+                    <td className={`sticky left-0 bg-(--paper-canvas) px-4 py-2.5 ${TH} text-text-primary`}>TOTALS</td>
                     <td className={TD_STAT}><StatReadout value={fmtIP(pitchTotals.ip)} className="font-semibold" /></td>
                     <td className={TD_STAT}><StatReadout value={pitchTotals.h} className="font-semibold" /></td>
                     <td className={TD_STAT}><StatReadout value={pitchTotals.r} className="font-semibold" /></td>

@@ -245,8 +245,8 @@ export function MakeCurve({ points, ariaLabel }: MakeCurveProps) {
                     role="button"
                     aria-label={`${p.label}: ${tooltipText}`}
                     className={cn(
-                      'cursor-pointer outline-none transition-[r] [transition-duration:150ms]',
-                      'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700',
+                      'cursor-pointer outline-hidden transition-[r] [transition-duration:150ms]',
+                      'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700',
                     )}
                     onMouseEnter={() => setActiveIndex(i)}
                     onMouseLeave={() => clearActive(i)}

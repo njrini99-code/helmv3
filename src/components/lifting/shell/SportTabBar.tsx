@@ -54,8 +54,8 @@ export function SportTabBar({ activeSport, baseHref }: SportTabBarProps) {
             role="tab"
             aria-selected={isActive}
             className={cn(
-              'relative flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wide transition-all duration-200 min-h-[40px] select-none',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-1',
+              'relative flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wide transition-all duration-200 min-h-10 select-none',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-1',
               isActive
                 ? 'text-primary-700'
                 : 'text-warm-500 hover:text-warm-800 hover:bg-cream-50'

@@ -179,7 +179,7 @@ export function ProofGapList({ gaps }: { gaps: readonly ProofGap[] }) {
       {gaps.map((gap, i) => (
         <li key={`${gap.kind}-${i}`} className="flex items-start gap-2 text-caption leading-5 text-warm-600">
           <AlertTriangle size={12} className="mt-0.5 shrink-0 text-fw-warning-ink" aria-hidden />
-          <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+          <span className="min-w-0 wrap-break-word wrap-anywhere">
             <span className="font-medium text-warm-700">{PROOF_GAP_LABEL[gap.kind]}</span>
             {' — '}
             {gap.detail}

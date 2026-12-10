@@ -312,7 +312,7 @@ export const CalendarSurface = React.forwardRef<
             weekdays: cn(defaults.weekdays, 'flex'),
             weekday: cn(
               defaults.weekday,
-              'flex-1 select-none pb-1 text-center text-[11px] font-semibold uppercase tracking-[0.06em] text-text-tertiary',
+              'flex-1 select-none pb-1 text-center text-2xs font-semibold uppercase tracking-[0.06em] text-text-tertiary',
               // size the header column to match the day cell width
               cellWidth(cell),
             ),
@@ -354,20 +354,20 @@ export const CalendarSurface = React.forwardRef<
             selected: cn(
               defaults.selected,
               '[&>button]:bg-accent-fill [&>button]:text-text-on-accent-fill [&>button]:shadow-soft',
-              '[&>button]:hover:bg-accent-fill [&>button]:hover:text-text-on-accent-fill',
+              'hover:[&>button]:bg-accent-fill hover:[&>button]:text-text-on-accent-fill',
             ),
             range_start: cn(defaults.range_start, styles.rangeStart),
             range_middle: cn(
               defaults.range_middle,
               styles.rangeMiddle,
               // middle days keep readable text on the cream track (not filled)
-              '[&>button]:bg-transparent [&>button]:text-accent-700 [&>button]:shadow-none [&>button]:hover:bg-accent-100',
+              '[&>button]:bg-transparent [&>button]:text-accent-700 [&>button]:shadow-none hover:[&>button]:bg-accent-100',
             ),
             range_end: cn(defaults.range_end, styles.rangeEnd),
             // ---- week numbers + footer + dropdowns ----
             week_number_header: cn(
               defaults.week_number_header,
-              'text-[11px] font-semibold uppercase tracking-[0.06em] text-text-tertiary',
+              'text-2xs font-semibold uppercase tracking-[0.06em] text-text-tertiary',
             ),
             week_number: cn(
               defaults.week_number,

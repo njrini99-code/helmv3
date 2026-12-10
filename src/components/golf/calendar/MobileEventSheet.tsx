@@ -345,7 +345,7 @@ export function MobileEventSheet({
         // down, so all of this is inert there. The 250ms track matches the
         // Sheet primitive so the two move alike.
         className={cn(
-          'fixed inset-x-0 bottom-[var(--keyboard-height,0px)] z-50',
+          'fixed inset-x-0 bottom-(--keyboard-height,0px) z-50',
           'bg-cream-50 rounded-t-3xl shadow-2xl',
           'max-h-[calc(90dvh-var(--keyboard-height,0px))] overflow-hidden',
           // ONE transition declaration covering both properties. Listing
@@ -382,7 +382,7 @@ export function MobileEventSheet({
           {/* Error message */}
           {error && (
             <div role="alert" id="event-form-error" className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 px-4 py-3 mx-5 rounded-xl mb-3">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="text-sm">{error}</span>
             </div>
           )}
@@ -409,7 +409,7 @@ export function MobileEventSheet({
                         'flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium',
                         'whitespace-nowrap transition-[color,background-color,transform,box-shadow] duration-200',
                         fwPress,
-                        'min-h-[40px] touch-manipulation',
+                        'min-h-10 touch-manipulation',
                         isActive
                           ? cn(pill.activeBg, pill.activeText, 'shadow-md')
                           : cn(pill.inactiveBg, pill.inactiveText)
@@ -452,9 +452,9 @@ export function MobileEventSheet({
               enterKeyHint="next"
               className={cn(
                 'text-h3 font-medium text-warm-900 tracking-[-0.015em] placeholder:text-warm-300',
-                'bg-transparent border-0 outline-none p-0',
+                'bg-transparent border-0 outline-hidden p-0',
                 'disabled:text-warm-700',
-                'min-h-[40px]'
+                'min-h-10'
               )}
             />
           </div>
@@ -464,7 +464,7 @@ export function MobileEventSheet({
             <div className="bg-warm-50 rounded-2xl p-4 space-y-3">
               {/* Date Row — Start & End */}
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-cream-50 shadow-sm flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-cream-50 shadow-sm flex items-center justify-center shrink-0">
                   <Calendar className="w-4.5 h-4.5 text-warm-500" />
                 </div>
                 <div className="flex-1 flex items-center gap-2">
@@ -475,7 +475,7 @@ export function MobileEventSheet({
                       onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
                       disabled={isViewMode || isSaving}
                       aria-label="Start date"
-                      className="px-3 py-2 min-h-[40px]"
+                      className="px-3 py-2 min-h-10"
                     />
                   </div>
                   <span className="text-warm-400 text-sm" aria-hidden="true">to</span>
@@ -486,7 +486,7 @@ export function MobileEventSheet({
                       onChange={(e) => setFormData({ ...formData, endDate: e.target.value || null })}
                       disabled={isViewMode || isSaving}
                       aria-label="End date"
-                      className="px-3 py-2 min-h-[40px]"
+                      className="px-3 py-2 min-h-10"
                     />
                   </div>
                 </div>
@@ -523,7 +523,7 @@ export function MobileEventSheet({
               {/* Time Row */}
               {!formData.allDay && (
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-cream-50 shadow-sm flex items-center justify-center flex-shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-cream-50 shadow-sm flex items-center justify-center shrink-0">
                     <Clock className="w-4.5 h-4.5 text-warm-500" />
                   </div>
                   <div className="flex-1 flex items-center gap-2">
@@ -534,7 +534,7 @@ export function MobileEventSheet({
                         onChange={(e) => setFormData({ ...formData, startTime: e.target.value || null })}
                         disabled={isViewMode || isSaving}
                         aria-label="Start time"
-                        className="px-3 py-2 min-h-[40px]"
+                        className="px-3 py-2 min-h-10"
                       />
                     </div>
                     <span className="text-warm-400 text-sm" aria-hidden="true">to</span>
@@ -545,7 +545,7 @@ export function MobileEventSheet({
                         onChange={(e) => setFormData({ ...formData, endTime: e.target.value || null })}
                         disabled={isViewMode || isSaving}
                         aria-label="End time"
-                        className="px-3 py-2 min-h-[40px]"
+                        className="px-3 py-2 min-h-10"
                       />
                     </div>
                   </div>
@@ -557,7 +557,7 @@ export function MobileEventSheet({
           {/* Location - inline icon input */}
           <div className="px-5 pb-4">
             <div className="flex items-center gap-3 bg-warm-50 rounded-2xl px-4 py-3">
-              <MapPin className="w-5 h-5 text-warm-400 flex-shrink-0" aria-hidden="true" />
+              <MapPin className="w-5 h-5 text-warm-400 shrink-0" aria-hidden="true" />
               <div className="flex-1">
                 <Input
                   type="text"
@@ -571,7 +571,7 @@ export function MobileEventSheet({
                   enterKeyHint="next"
                   className={cn(
                     'bg-transparent text-base text-warm-900 placeholder:text-warm-400',
-                    'border-0 outline-none min-h-[40px]',
+                    'border-0 outline-hidden min-h-10',
                     'disabled:text-warm-600'
                   )}
                 />
@@ -592,7 +592,7 @@ export function MobileEventSheet({
               autoCorrect="on"
               className={cn(
                 'bg-warm-50 rounded-2xl px-4 py-3 text-base text-warm-900',
-                'placeholder:text-warm-400 border-0 outline-none resize-none',
+                'placeholder:text-warm-400 border-0 outline-hidden resize-none',
                 'disabled:text-warm-600'
               )}
             />
@@ -779,17 +779,17 @@ export function MobileEventSheet({
                             <img
                               src={att.avatarUrl}
                               alt=""
-                              className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                              className="w-8 h-8 rounded-full object-cover shrink-0"
                             />
                           ) : (
-                            <span className="w-8 h-8 rounded-full bg-warm-100 text-warm-600 text-xs font-medium flex items-center justify-center flex-shrink-0">
+                            <span className="w-8 h-8 rounded-full bg-warm-100 text-warm-600 text-xs font-medium flex items-center justify-center shrink-0">
                               {initials || '?'}
                             </span>
                           )}
                           <span className="flex-1 text-sm font-medium text-warm-800 truncate">
                             {att.playerName}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 text-xs text-warm-500 flex-shrink-0">
+                          <span className="inline-flex items-center gap-1.5 text-xs text-warm-500 shrink-0">
                             <span className={cn('w-2 h-2 rounded-full', dot)} aria-hidden="true" />
                             {label}
                           </span>
@@ -815,7 +815,7 @@ export function MobileEventSheet({
                     'text-warm-700 font-medium text-sm',
                     fwPress,
                     'active:bg-warm-100',
-                    'transition-[background-color,transform] min-h-[48px]'
+                    'transition-[background-color,transform] min-h-12'
                   )}
                 >
                   <Bell className="w-4.5 h-4.5" />
@@ -833,7 +833,7 @@ export function MobileEventSheet({
                     'text-red-600 font-medium text-sm',
                     fwPress,
                     'active:bg-red-100',
-                    'transition-[background-color,transform] min-h-[48px]'
+                    'transition-[background-color,transform] min-h-12'
                   )}
                 >
                   <Trash2 className="w-4.5 h-4.5" />
@@ -893,7 +893,7 @@ export function MobileEventSheet({
               disabled={isSaving}
               className={cn(
                 'w-full py-4 rounded-2xl font-medium text-base',
-                'bg-gradient-to-r from-primary-600 to-primary-500 text-white',
+                'bg-linear-to-r from-primary-600 to-primary-500 text-white',
                 'shadow-lg shadow-primary-600/25',
                 fwPress,
                 'transition-[transform,opacity] min-h-[52px]',

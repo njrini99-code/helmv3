@@ -52,7 +52,7 @@ export function SequenceCard({
       {/* Active dot */}
       <div
         className={cn(
-          'flex-shrink-0 w-2 h-2 rounded-full',
+          'shrink-0 w-2 h-2 rounded-full',
           sequence.is_active ? 'bg-accent-500' : 'bg-border-strong',
         )}
         aria-hidden
@@ -83,7 +83,7 @@ export function SequenceCard({
       </div>
 
       {/* Counts */}
-      <div className="hidden sm:flex items-center gap-4 text-xs text-text-tertiary flex-shrink-0">
+      <div className="hidden sm:flex items-center gap-4 text-xs text-text-tertiary shrink-0">
         <div className="flex flex-col items-end">
           <span className="font-semibold text-text-primary tabular-nums">
             {stepCount ?? 0}
@@ -101,7 +101,7 @@ export function SequenceCard({
       {/* Actions */}
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stopPropagation-only wrapper prevents card click when interacting with action buttons */}
       <div
-        className="flex items-center gap-1 flex-shrink-0"
+        className="flex items-center gap-1 shrink-0"
         onClick={(e) => e.stopPropagation()}
       >
         {onToggleActive && (

@@ -99,7 +99,7 @@ function JoinSeal() {
         animate="visible"
         variants={stampPress(reduced)}
         style={{ rotate: -1.5 }}
-        className="relative inline-grid h-20 w-20 place-items-center rounded-full text-[color:var(--paper)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.3),inset_0_-1px_2px_rgba(255,255,255,0.15),0_2px_6px_rgba(0,0,0,0.2)]"
+        className="relative inline-grid h-20 w-20 place-items-center rounded-full text-(--paper) shadow-[inset_0_2px_4px_rgba(0,0,0,0.3),inset_0_-1px_2px_rgba(255,255,255,0.15),0_2px_6px_rgba(0,0,0,0.2)]"
       >
         <span aria-hidden className="absolute inset-0 rounded-full" style={{ background: 'var(--team-ink)' }} />
         <span aria-hidden className="absolute inset-[12%] rounded-full border border-[rgba(255,255,255,0.32)]" />
@@ -380,7 +380,7 @@ export default function BaseballPlayerOnboarding() {
                       <Button variant="ghost"
                         key={opt.value}
                         onClick={() => { setPlayerType(opt.value); setDirection(1); setStep('about'); }}
-                        className="w-full entry-glass-card rounded-2xl p-5 text-left hover:bg-[color:rgba(var(--fl-cream-high-rgb),0.9)] transition-colors group"
+                        className="w-full entry-glass-card rounded-2xl p-5 text-left hover:bg-[rgba(var(--fl-cream-high-rgb),0.9)] transition-colors group"
                       >
                         <div className="flex items-center gap-4">
                           <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform" style={{ background: 'rgba(var(--fl-sage-deep-rgb), 0.14)' }}>
@@ -548,7 +548,7 @@ export default function BaseballPlayerOnboarding() {
                       <Button
                         onClick={() => goForward('measurables')}
                         disabled={!firstName.trim() || !lastName.trim() || !primaryPosition}
-                        className="w-full bg-[color:var(--fl-sage-deep)] hover:bg-[color:var(--fl-sage-ink)] shadow-lg shadow-primary-900/10 hover:shadow-xl hover:shadow-primary-900/15 transition-[background-color,box-shadow]"
+                        className="w-full bg-(--fl-sage-deep) hover:bg-(--fl-sage-ink) shadow-lg shadow-primary-900/10 hover:shadow-xl hover:shadow-primary-900/15 transition-[background-color,box-shadow]"
                         size="lg"
                       >
                         Continue
@@ -680,7 +680,7 @@ export default function BaseballPlayerOnboarding() {
                     <div className="mt-8">
                       <Button
                         onClick={() => goForward('team')}
-                        className="w-full bg-[color:var(--fl-sage-deep)] hover:bg-[color:var(--fl-sage-ink)] shadow-lg shadow-primary-900/10 hover:shadow-xl hover:shadow-primary-900/15 transition-[background-color,box-shadow]"
+                        className="w-full bg-(--fl-sage-deep) hover:bg-(--fl-sage-ink) shadow-lg shadow-primary-900/10 hover:shadow-xl hover:shadow-primary-900/15 transition-[background-color,box-shadow]"
                         size="lg"
                       >
                         Continue
@@ -745,14 +745,14 @@ export default function BaseballPlayerOnboarding() {
                           Team Joined
                         </h3>
                         <p className="text-warm-600">
-                          You are now a member of <span className="font-medium text-[color:var(--fl-sage-deep)]">{teamName}</span>
+                          You are now a member of <span className="font-medium text-(--fl-sage-deep)">{teamName}</span>
                         </p>
                       </m.div>
                     ) : (
                       <div className="space-y-5">
                         <div className="flex justify-center mb-2">
                           <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ background: 'rgba(var(--fl-sage-deep-rgb), 0.14)' }}>
-                            <IconUsers size={24} className="text-[color:var(--fl-sage-deep)]" />
+                            <IconUsers size={24} className="text-(--fl-sage-deep)" />
                           </div>
                         </div>
 
@@ -787,7 +787,7 @@ export default function BaseballPlayerOnboarding() {
                           onClick={handleJoinTeam}
                           disabled={!inviteCode.trim() || joiningTeam}
                           isLoading={joiningTeam}
-                          className="w-full bg-[color:var(--fl-sage-deep)] hover:bg-[color:var(--fl-sage-ink)] shadow-lg shadow-primary-900/10 transition-[background-color,box-shadow]"
+                          className="w-full bg-(--fl-sage-deep) hover:bg-(--fl-sage-ink) shadow-lg shadow-primary-900/10 transition-[background-color,box-shadow]"
                         >
                           Join Team
                         </Button>
@@ -802,7 +802,7 @@ export default function BaseballPlayerOnboarding() {
                     <div className="mt-8">
                       <Button
                         onClick={() => goForward('complete')}
-                        className="w-full bg-[color:var(--fl-sage-deep)] hover:bg-[color:var(--fl-sage-ink)] shadow-lg shadow-primary-900/10 hover:shadow-xl hover:shadow-primary-900/15 transition-[background-color,box-shadow]"
+                        className="w-full bg-(--fl-sage-deep) hover:bg-(--fl-sage-ink) shadow-lg shadow-primary-900/10 hover:shadow-xl hover:shadow-primary-900/15 transition-[background-color,box-shadow]"
                         size="lg"
                       >
                         {teamJoined ? 'Continue' : 'Skip for Now'}
@@ -876,7 +876,7 @@ export default function BaseballPlayerOnboarding() {
                       baseball/ENTRY_SCENES_DESIGN.md ⚠ AMENDMENT), stage 4:
                       the plate brightens + the bloom warms behind this line. */}
                   <m.div variants={staggerItem} className="text-center">
-                    <h1 className={`${flFraunces.className} text-2xl sm:text-3xl font-medium tracking-tight text-[color:var(--fl-sage-ink)] mb-2`}>
+                    <h1 className={`${flFraunces.className} text-2xl sm:text-3xl font-medium tracking-tight text-(--fl-sage-ink) mb-2`}>
                       Welcome, {firstName || 'Player'}!
                     </h1>
                     <p className="text-warm-500 text-sm sm:text-base leading-relaxed max-w-sm mx-auto">
@@ -890,7 +890,7 @@ export default function BaseballPlayerOnboarding() {
                       size="lg"
                       onClick={handleComplete}
                       isLoading={loading}
-                      className="w-full sm:w-auto px-10 bg-[color:var(--fl-sage-deep)] hover:bg-[color:var(--fl-sage-ink)] shadow-lg shadow-primary-900/10 hover:shadow-xl hover:shadow-primary-900/15 transition-[background-color,box-shadow]"
+                      className="w-full sm:w-auto px-10 bg-(--fl-sage-deep) hover:bg-(--fl-sage-ink) shadow-lg shadow-primary-900/10 hover:shadow-xl hover:shadow-primary-900/15 transition-[background-color,box-shadow]"
                     >
                       Go to Dashboard
                       <IconArrowRight size={16} className="ml-2" />

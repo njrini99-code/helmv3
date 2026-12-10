@@ -457,9 +457,9 @@ export default async function TeamProfilePage({ params }: PageProps) {
   if (staff.length > 0) quickFacts.push({ label: 'Coaching Staff', value: staff.length });
 
   return (
-    <div className="min-h-dvh bg-[var(--paper-canvas)]">
+    <div className="min-h-dvh bg-(--paper-canvas)">
       {/* Header */}
-      <div className="border-b border-[color:var(--hairline)] bg-[var(--paper)]">
+      <div className="border-b border-(--hairline) bg-(--paper)">
         <div className="max-w-[1536px] mx-auto px-6 py-4">
           <div className="flex items-center gap-4">
             <Link href="/" className="flex items-center gap-2 group">
@@ -484,11 +484,11 @@ export default async function TeamProfilePage({ params }: PageProps) {
                     alt={team.name}
                     width={96}
                     height={96}
-                    className="h-24 w-24 rounded-fw-md border border-[color:var(--hairline)] object-cover"
+                    className="h-24 w-24 rounded-fw-md border border-(--hairline) object-cover"
                     unoptimized
                   />
                 ) : (
-                  <div className="flex h-24 w-24 items-center justify-center rounded-fw-md border border-[color:var(--hairline)] bg-grade-plus/10">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-fw-md border border-(--hairline) bg-grade-plus/10">
                     <IconBuilding size={40} className="text-grade-plus" />
                   </div>
                 )}
@@ -533,7 +533,7 @@ export default async function TeamProfilePage({ params }: PageProps) {
                 action={
                   <Link
                     href={`/baseball/login?returnTo=${encodeURIComponent(`/baseball/team/${id}`)}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-fw-full bg-primary-600 px-5 py-2.5 min-h-[44px] text-sm font-medium text-white shadow-sm transition-all duration-200 ease-out hover:bg-primary-700 hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--paper)]"
+                    className="inline-flex items-center justify-center gap-2 rounded-fw-full bg-primary-600 px-5 py-2.5 min-h-[44px] text-sm font-medium text-white shadow-sm transition-all duration-200 ease-out hover:bg-primary-700 hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-(--paper)"
                   >
                     Sign in
                   </Link>
@@ -542,14 +542,14 @@ export default async function TeamProfilePage({ params }: PageProps) {
             ) : canViewRoster ? (
               sortedRoster.length > 0 ? (
                 <PaperCard className="overflow-hidden">
-                  <div className="flex items-center justify-between border-b border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-6">
+                  <div className="flex items-center justify-between border-b border-(--hairline) bg-(--paper-canvas) p-6">
                     <div className="flex items-center gap-2">
                       <IconUsers size={20} className="text-grade-plus" />
                       <h2 className="font-annual text-h2 text-text-primary">Roster</h2>
                     </div>
                     <span className="text-body-sm text-text-tertiary">{sortedRoster.length} players</span>
                   </div>
-                  <div className="divide-y divide-[color:var(--hairline)]">
+                  <div className="divide-y divide-(--hairline)">
                     {sortedRoster.map((member) => {
                       const player = member.player!;
                       const isRecruiting = player.recruiting_activated === true;
@@ -609,7 +609,7 @@ export default async function TeamProfilePage({ params }: PageProps) {
             {/* Coaching Staff */}
             {staff.length > 0 && (
               <PaperCard className="overflow-hidden">
-                <div className="flex items-center gap-2 border-b border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-6">
+                <div className="flex items-center gap-2 border-b border-(--hairline) bg-(--paper-canvas) p-6">
                   <IconUsers size={20} className="text-grade-plus" />
                   <h2 className="font-annual text-h2 text-text-primary">Coaching Staff</h2>
                 </div>
@@ -618,7 +618,7 @@ export default async function TeamProfilePage({ params }: PageProps) {
                     {staff.map((member) => (
                       <div
                         key={member.id}
-                        className="rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-4"
+                        className="rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-4"
                       >
                         <div className="flex items-start gap-4">
                           {member.headshot_url ? (
@@ -634,7 +634,7 @@ export default async function TeamProfilePage({ params }: PageProps) {
                             <Avatar decorative
                               name={member.name}
                               size="lg"
-                              className="flex-shrink-0"
+                              className="shrink-0"
                             />
                           )}
                           <div className="flex-1 min-w-0">
@@ -659,7 +659,7 @@ export default async function TeamProfilePage({ params }: PageProps) {
             {/* Facilities (College/JUCO only) */}
             {showFacilities && facilities.length > 0 && (
               <PaperCard className="overflow-hidden">
-                <div className="border-b border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-6">
+                <div className="border-b border-(--hairline) bg-(--paper-canvas) p-6">
                   <h2 className="font-annual text-h2 text-text-primary">Facilities</h2>
                 </div>
                 <div className="p-6">
@@ -667,7 +667,7 @@ export default async function TeamProfilePage({ params }: PageProps) {
                     {facilities.map((facility) => (
                       <div
                         key={facility.id}
-                        className="rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] overflow-hidden"
+                        className="rounded-fw-md border border-(--hairline) bg-(--paper-canvas) overflow-hidden"
                       >
                         {facility.image_url ? (
                           <Image
@@ -679,7 +679,7 @@ export default async function TeamProfilePage({ params }: PageProps) {
                             unoptimized
                           />
                         ) : (
-                          <div className="w-full h-40 flex items-center justify-center bg-[var(--paper)]">
+                          <div className="w-full h-40 flex items-center justify-center bg-(--paper)">
                             <IconBuilding size={32} className="text-text-tertiary" />
                           </div>
                         )}
@@ -703,7 +703,7 @@ export default async function TeamProfilePage({ params }: PageProps) {
             {/* Team Facilities Image - from organization if available */}
             {showFacilities && facilities.length > 0 && facilities[0]?.image_url && (
               <PaperCard className="overflow-hidden">
-                <div className="border-b border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-6">
+                <div className="border-b border-(--hairline) bg-(--paper-canvas) p-6">
                   <h2 className="font-annual text-h2 text-text-primary">Team Facility</h2>
                 </div>
                 <Image
@@ -820,7 +820,7 @@ function RosterPlayerRow({
           unoptimized
         />
       ) : (
-        <div className="w-12 h-12 rounded-full border border-[color:var(--hairline)] bg-[var(--paper-canvas)] flex items-center justify-center">
+        <div className="w-12 h-12 rounded-full border border-(--hairline) bg-(--paper-canvas) flex items-center justify-center">
           <span className="text-lg font-semibold text-text-tertiary">
             {player.first_name?.charAt(0) || '?'}
           </span>

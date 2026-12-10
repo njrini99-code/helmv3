@@ -79,7 +79,7 @@ export function DashboardReveal() {
           ref={frameRef}
           role="img"
           aria-label={DASHBOARD_ARIA}
-          className="w-[min(1040px,95vw)] rounded-3xl p-1.5 will-change-transform [transform-origin:center_60%]"
+          className="w-[min(1040px,95vw)] rounded-3xl p-1.5 will-change-transform origin-[center_60%]"
           style={GLASS_BEZEL}
         >
           <div aria-hidden="true" className="overflow-hidden rounded-xl bg-surface">

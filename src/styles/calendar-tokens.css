@@ -1,3 +1,5 @@
+@reference "../app/globals.css";
+
 /**
  * Golf Calendar - Premium Design Tokens
  *
@@ -13,44 +15,44 @@
      Golf DB types: practice, tournament, qualifier, meeting, travel, other
      Baseball DB types add: game, scrimmage, camp, tryout
      =================================================================== */
-  --event-practice: theme(colors.stone.400);
-  --event-tournament: theme(colors.emerald.600);
-  --event-qualifier: theme(colors.amber.500);
-  --event-meeting: theme(colors.sky.500);
-  --event-travel: theme(colors.purple.500);
-  --event-other: theme(colors.stone.400);
+  --event-practice: #a8a29e;
+  --event-tournament: #059669;
+  --event-qualifier: #f59e0b;
+  --event-meeting: #0ea5e9;
+  --event-travel: #a855f7;
+  --event-other: #a8a29e;
   /* Baseball-specific event types */
-  --event-game: theme(colors.blue.600);
-  --event-scrimmage: theme(colors.teal.500);
-  --event-camp: theme(colors.orange.500);
-  --event-tryout: theme(colors.rose.500);
+  --event-game: #2563eb;
+  --event-scrimmage: #14b8a6;
+  --event-camp: #f97316;
+  --event-tryout: #f43f5e;
 
   /* ===================================================================
      EVENT STATUS COLORS
      Visual states that communicate without labels
      =================================================================== */
-  --status-draft: theme(colors.slate.300);
-  --status-confirmed: theme(colors.emerald.500);
-  --status-cancelled: theme(colors.rose.500);
-  --status-completed: theme(colors.slate.400);
+  --status-draft: #cbd5e1;
+  --status-confirmed: #10b981;
+  --status-cancelled: #f43f5e;
+  --status-completed: #94a3b8;
 
   /* ===================================================================
      RSVP STATUS COLORS
      Response visualization
      =================================================================== */
-  --rsvp-confirmed: theme(colors.emerald.500);
-  --rsvp-maybe: theme(colors.amber.500);
-  --rsvp-declined: theme(colors.rose.400);
-  --rsvp-pending: theme(colors.slate.300);
+  --rsvp-confirmed: #10b981;
+  --rsvp-maybe: #f59e0b;
+  --rsvp-declined: #fb7185;
+  --rsvp-pending: #cbd5e1;
 
   /* ===================================================================
      ATTENDANCE COLORS
      Check-in interface
      =================================================================== */
-  --attendance-present: theme(colors.emerald.500);
-  --attendance-absent: theme(colors.rose.500);
-  --attendance-excused: theme(colors.amber.500);
-  --attendance-unknown: theme(colors.slate.300);
+  --attendance-present: #10b981;
+  --attendance-absent: #f43f5e;
+  --attendance-excused: #f59e0b;
+  --attendance-unknown: #cbd5e1;
 
   /* ===================================================================
      CALENDAR GRID DIMENSIONS
@@ -68,10 +70,10 @@
      Visualize event density per day
      =================================================================== */
   --density-0: transparent;
-  --density-1: theme(colors.emerald.500 / 5%);
-  --density-2: theme(colors.emerald.500 / 10%);
-  --density-3: theme(colors.emerald.500 / 15%);
-  --density-4: theme(colors.emerald.500 / 20%);
+  --density-1: rgb(16 185 129 / 5%);
+  --density-2: rgb(16 185 129 / 10%);
+  --density-3: rgb(16 185 129 / 15%);
+  --density-4: rgb(16 185 129 / 20%);
 
   /* ===================================================================
      TIME GRADIENT (Golf Course Feel)
@@ -103,12 +105,12 @@
      AVAILABILITY POLL HEAT MAP
      When2meet-style heat colors
      =================================================================== */
-  --heat-none: theme(colors.slate.50);
-  --heat-low: theme(colors.emerald.100);
-  --heat-medium-low: theme(colors.emerald.200);
-  --heat-medium: theme(colors.emerald.300);
-  --heat-medium-high: theme(colors.emerald.400);
-  --heat-high: theme(colors.emerald.500);
+  --heat-none: #f8fafc;
+  --heat-low: #d1fae5;
+  --heat-medium-low: #a7f3d0;
+  --heat-medium: #6ee7b7;
+  --heat-medium-high: #34d399;
+  --heat-high: #10b981;
 }
 
 /* ===================================================================

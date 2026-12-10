@@ -98,7 +98,7 @@ const NAME_CLS: Record<PlayerIdentitySize, string> = {
 /** Meta line stays quiet + small at every size (tertiary, caption). */
 const META_CLS = 'mt-0.5 truncate font-fw-sans text-caption text-text-tertiary';
 /** `wrapMeta`: the same quiet line, wrapping onto a second line instead of ellipsizing. */
-const META_WRAP_CLS = 'mt-0.5 break-words font-fw-sans text-caption text-text-tertiary';
+const META_WRAP_CLS = 'mt-0.5 wrap-break-word font-fw-sans text-caption text-text-tertiary';
 
 export function PlayerIdentity({
   name,
@@ -126,7 +126,7 @@ export function PlayerIdentity({
           size={AVATAR_SIZE[size]}
           status={status}
           square={squareAvatar}
-          className="flex-shrink-0"
+          className="shrink-0"
         />
       ) : null}
 
@@ -158,7 +158,7 @@ export function PlayerIdentity({
         {meta ? <div className={wrapMeta ? META_WRAP_CLS : META_CLS}>{meta}</div> : null}
       </div>
 
-      {trailing ? <div className="flex-shrink-0">{trailing}</div> : null}
+      {trailing ? <div className="shrink-0">{trailing}</div> : null}
     </div>
   );
 }

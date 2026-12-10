@@ -153,7 +153,7 @@ export function TaskCard({
             disabled={busy || completed}
             aria-label={completed ? 'Task completed' : 'Mark task complete'}
             className={cn(
-              'mt-0.5 w-4 h-4 rounded-fw-sm border flex items-center justify-center flex-shrink-0 transition-colors',
+              'mt-0.5 w-4 h-4 rounded-fw-sm border flex items-center justify-center shrink-0 transition-colors',
               completed
                 ? 'bg-accent-650 border-accent-650 text-text-on-accent'
                 : 'border-border-strong hover:border-accent-500 hover:bg-accent-50',
@@ -166,7 +166,7 @@ export function TaskCard({
         {/* Priority dot */}
         <span
           className={cn(
-            'mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0',
+            'mt-1.5 w-1.5 h-1.5 rounded-full shrink-0',
             PRIORITY_DOT[task.priority],
           )}
           aria-label={`Priority: ${PRIORITY_LABEL[task.priority]}`}
@@ -184,7 +184,7 @@ export function TaskCard({
             >
               {task.title}
             </p>
-            <div className="flex flex-shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               {assigneeInitials && (
                 <span
                   title={`Assigned to ${task.assignee_id}`}

@@ -59,7 +59,7 @@ export function GameCard({ game }: GameCardProps) {
       href={detailHref}
       data-testid="game-card"
       aria-label={`Open ${game.game_type === 'scrimmage' ? 'scrimmage' : 'game'} ${opponentLabel}`}
-      className="group block rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus focus-visible:ring-offset-2"
+      className="group block rounded-card focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus focus-visible:ring-offset-2"
     >
       <PaperCard className="p-4 transition-shadow duration-200 hover:shadow-card-hover">
         <div className="flex items-start justify-between gap-3">
@@ -129,7 +129,7 @@ export function GameCard({ game }: GameCardProps) {
 
         {/* Stats counts for completed games */}
         {game.status === 'completed' && (
-          <div className="mt-3 pt-3 border-t border-[color:var(--hairline)] flex items-center gap-3 text-xs text-warm-400">
+          <div className="mt-3 pt-3 border-t border-(--hairline) flex items-center gap-3 text-xs text-warm-400">
             <span>{game.batting_count ?? 0} batting lines</span>
             <span>·</span>
             <span>{game.pitching_count ?? 0} pitching lines</span>

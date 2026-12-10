@@ -41,11 +41,11 @@ function DecisionItemRow({ item }: { item: EngineeringDecisionItem }) {
           <span className="whitespace-nowrap text-xs text-warm-500">{Math.floor(item.ageMs / 3_600_000)}h old</span>
         ) : null}
       </div>
-      <p className="mt-1.5 break-words text-sm font-medium text-text-primary [overflow-wrap:anywhere]">{item.headline}</p>
-      <p className="mt-0.5 break-words text-xs text-warm-500">{item.why}</p>
+      <p className="mt-1.5 wrap-break-word text-sm font-medium text-text-primary wrap-anywhere">{item.headline}</p>
+      <p className="mt-0.5 wrap-break-word text-xs text-warm-500">{item.why}</p>
       {/* A shell command is one long token — without overflow-wrap it ran past
           the card edge at 375px. */}
-      <p className="mt-1.5 break-words font-fw-mono text-caption text-text-tertiary [overflow-wrap:anywhere]">{item.evidenceCommand}</p>
+      <p className="mt-1.5 wrap-break-word font-fw-mono text-caption text-text-tertiary wrap-anywhere">{item.evidenceCommand}</p>
     </li>
   );
 }
@@ -124,13 +124,13 @@ async function AgentFlightRecorderBody() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <StatusPill tone={RUN_STATUS_TONE[run.status] ?? 'neutral'} size="sm">{run.status}</StatusPill>
-              <span className="min-w-0 break-words font-fw-mono text-xs text-text-tertiary [overflow-wrap:anywhere]">{run.workflow}</span>
+              <span className="min-w-0 wrap-break-word font-fw-mono text-xs text-text-tertiary wrap-anywhere">{run.workflow}</span>
             </div>
             <span className="whitespace-nowrap font-fw-mono text-xs tabular-nums text-warm-500">
               <LocalTime iso={run.startedAt} variant="datetime" />
             </span>
           </div>
-          {run.charter ? <p className="mt-1.5 break-words text-sm text-text-primary">{run.charter}</p> : null}
+          {run.charter ? <p className="mt-1.5 wrap-break-word text-sm text-text-primary">{run.charter}</p> : null}
           {/* FactLine, not four loose spans: an incident fingerprint is a long
               unbroken hash, and the spans had no overflow-wrap. */}
           <FactLine
@@ -163,14 +163,14 @@ async function CharterBody() {
         <p className="text-xs font-semibold uppercase tracking-widest text-warm-500">Mutation gate</p>
         {mutationGate.status === 'ok' && mutationGate.data ? (
           <div className="mt-2 space-y-1 text-sm">
-            <p className="break-words [overflow-wrap:anywhere]">
+            <p className="wrap-break-word wrap-anywhere">
               Floor <span className="font-fw-mono">{mutationGate.data.floor}%</span> over{' '}
               <span className="font-fw-mono text-xs">{mutationGate.data.scope}</span>
             </p>
             {mutationGate.data.provisional ? (
               <StatusPill tone="warning" size="sm" dot={false}>PROVISIONAL floor</StatusPill>
             ) : null}
-            <p className="break-words font-fw-mono text-caption text-text-tertiary [overflow-wrap:anywhere]">{mutationGate.data.evidenceCommand}</p>
+            <p className="wrap-break-word font-fw-mono text-caption text-text-tertiary wrap-anywhere">{mutationGate.data.evidenceCommand}</p>
           </div>
         ) : (
           <p className="mt-2 text-xs text-warm-500">{mutationGate.error ?? 'Not configured.'}</p>
@@ -182,7 +182,7 @@ async function CharterBody() {
         {contracts.status === 'ok' && contracts.data && contracts.data.length > 0 ? (
           <ul className="mt-2 space-y-1.5 text-sm">
             {contracts.data.map((c) => (
-              <li key={c.featureId} className="break-words [overflow-wrap:anywhere]">
+              <li key={c.featureId} className="wrap-break-word wrap-anywhere">
                 <span className="font-medium">{c.featureId}</span>{' '}
                 <span className="text-xs text-warm-500">
                   {c.claimCount} claims{c.supersededCount > 0 ? `, ${c.supersededCount} superseded` : ''} · {c.resolvedVia}
@@ -200,7 +200,7 @@ async function CharterBody() {
         {janitor.status === 'ok' && janitor.data ? (
           <div className="mt-2 space-y-1.5 text-sm">
             {janitor.data.topFindings.slice(0, 5).map((f) => (
-              <p key={f.id} className="break-words text-xs [overflow-wrap:anywhere]">
+              <p key={f.id} className="wrap-break-word text-xs wrap-anywhere">
                 <span className="font-fw-mono text-caption text-text-tertiary">{f.confidence}</span> {f.scope}
               </p>
             ))}
@@ -225,7 +225,7 @@ async function BlastRadiusBody({ entityId }: { entityId: string }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div>
-        <p className="break-words text-xs font-semibold uppercase tracking-widest text-warm-500 [overflow-wrap:anywhere]">
+        <p className="wrap-break-word text-xs font-semibold uppercase tracking-widest text-warm-500 wrap-anywhere">
           Blast radius — <span className="font-fw-mono normal-case">{entityId}</span>
         </p>
         {result.status === 'unconfigured' ? (
@@ -322,7 +322,7 @@ async function RepairQualityBody() {
       <ul className="space-y-2">
         {result.data.rows.map((row) => (
           <li key={row.number} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warm-200/70 bg-surface px-3 py-2">
-            <span className="line-clamp-2 min-w-0 flex-1 basis-48 break-words text-sm [overflow-wrap:anywhere]">
+            <span className="line-clamp-2 min-w-0 flex-1 basis-48 wrap-break-word text-sm wrap-anywhere">
               #{row.number} {row.title}
             </span>
             <StatusPill tone={STAYED_FIXED_TONE[row.stayedFixed]} size="sm" dot={false} className="shrink-0">

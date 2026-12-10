@@ -262,7 +262,7 @@ export async function DriftPanel() {
         Migration ledger: {migrationCount === null ? 'unavailable in this environment' : `${migrationCount} migration file(s) in supabase/migrations`}
       </p>
       <p>Last health sample: {lastSampleAt ? <LocalTime iso={lastSampleAt} /> : 'no health sample yet'}</p>
-      <p className="break-words text-warm-500 [overflow-wrap:anywhere]">
+      <p className="wrap-break-word text-warm-500 wrap-anywhere">
         A live schema/types/ledger drift verdict is not persisted to a Bridge-readable source yet — see
         docs/observability/DATABASE_TAB.md.
       </p>

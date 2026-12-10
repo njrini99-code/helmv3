@@ -104,11 +104,11 @@ export function ClickHeatmap({ rows, loading, title }: ClickHeatmapProps) {
                     <span className="text-text-tertiary truncate flex-1">{path}</span>
                     <IconExternalLink
                       size={10}
-                      className="text-text-tertiary group-hover:text-accent-700 flex-shrink-0"
+                      className="text-text-tertiary group-hover:text-accent-700 shrink-0"
                     />
                   </a>
                 </div>
-                <div className="flex items-center gap-3 flex-shrink-0">
+                <div className="flex items-center gap-3 shrink-0">
                   <span className="flex items-center gap-1 text-xs text-text-tertiary" title="Unique recipients">
                     <IconUsers size={11} />
                     <span className="tabular-nums">{row.unique_recipients.toLocaleString()}</span>

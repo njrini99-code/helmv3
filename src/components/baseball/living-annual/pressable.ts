@@ -31,8 +31,8 @@ export type PressableInk = 'team' | 'pursuit';
 // PlayerRowPlate's INK_TEXT/FOCUS maps so the same ink resolves to the same
 // literal classes everywhere in the kit.
 const HOVER_TINT: Record<PressableInk, string> = {
-  team: 'hover:bg-grade-plus/[0.05]',
-  pursuit: 'hover:bg-pursuit/[0.05]',
+  team: 'hover:bg-grade-plus/5',
+  pursuit: 'hover:bg-pursuit/5',
 };
 
 const FOCUS_RING: Record<PressableInk, string> = {
@@ -63,8 +63,8 @@ export interface PressableOptions {
  */
 export function pressableClass({ ink = 'team', tint = true, lift = false, className }: PressableOptions = {}): string {
   return cn(
-    'cursor-pointer outline-none',
-    'transition-[transform,background-color,border-color] [transition-duration:120ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)]', // EASE_PRESS
+    'cursor-pointer outline-hidden',
+    'transition-[transform,background-color,border-color] duration-120 ease-in-out', // EASE_PRESS
     'active:scale-[0.98] active:duration-75',
     tint && HOVER_TINT[ink],
     lift && '[@media(hover:hover)]:hover:-translate-y-px',

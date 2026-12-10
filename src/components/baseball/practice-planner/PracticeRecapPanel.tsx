@@ -316,7 +316,7 @@ export function PracticeRecapPanel({ practiceId, roster, onSaved }: Props) {
                                 })
                               }
                               aria-label={`Completion status for ${o.focusArea}`}
-                              className="rounded-lg border border-warm-200 bg-cream-50 px-2 py-1 text-sm focus:border-primary-400 focus:outline-none"
+                              className="rounded-lg border border-warm-200 bg-cream-50 px-2 py-1 text-sm focus:border-primary-400 focus:outline-hidden"
                             >
                               {STATUS_OPTIONS.map((s) => (
                                 <option key={s.value} value={s.value}>
@@ -608,7 +608,7 @@ function RecapTaskComposer({
   }
 
   return (
-    <div className="space-y-2 rounded-lg border border-[color:var(--hairline)] bg-[var(--paper)] p-2.5">
+    <div className="space-y-2 rounded-lg border border-(--hairline) bg-(--paper) p-2.5">
       <label className="block" htmlFor={`task-title-${objective.id}`}>
         <span className="mb-1 block text-micro font-medium text-warm-600">Task title</span>
         <Input

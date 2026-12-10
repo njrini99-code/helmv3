@@ -129,7 +129,7 @@ function GridLegend() {
           >
             <span
               aria-hidden="true"
-              className={cn('w-3 h-3 rounded-sm flex-shrink-0', cfg.bg)}
+              className={cn('w-3 h-3 rounded-sm shrink-0', cfg.bg)}
             />
             {cfg.label}
           </span>
@@ -371,8 +371,8 @@ export function GroupAvailabilityGrid({
                       : 'bg-cream-50 text-warm-900 hover:bg-warm-50',
                     // Interactive affordance
                     onTogglePlayer
-                      ? 'cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/50'
-                      : 'cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-warm-300/60',
+                      ? 'cursor-pointer select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/50'
+                      : 'cursor-default focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-warm-300/60',
                     'transition-colors duration-100',
                   )}
                 >
@@ -381,7 +381,7 @@ export function GroupAvailabilityGrid({
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'flex-shrink-0 w-3.5 h-3.5 rounded-full border-2 transition-colors duration-100',
+                        'shrink-0 w-3.5 h-3.5 rounded-full border-2 transition-colors duration-100',
                         isSelected
                           ? 'bg-primary-500 border-primary-500'
                           : 'bg-cream-50 border-warm-300',
@@ -416,7 +416,7 @@ export function GroupAvailabilityGrid({
                         cfg.bg,
                         cfg.fg,
                         // Focus ring for keyboard navigation
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-700/70',
+                        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-700/70',
                       )}
                     >
                       <span

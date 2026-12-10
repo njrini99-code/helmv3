@@ -79,7 +79,7 @@ export function LogEvidenceForm() {
         <div className="max-h-72 space-y-1 overflow-y-auto rounded-lg border border-border-subtle p-3">
           {state.timeline && state.timeline.length > 0 ? (
             state.timeline.map((line, i) => (
-              <p key={i} className="break-words font-fw-mono text-xs text-warm-700">
+              <p key={i} className="wrap-break-word font-fw-mono text-xs text-warm-700">
                 {line}
               </p>
             ))

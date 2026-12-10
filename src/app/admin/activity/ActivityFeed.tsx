@@ -19,12 +19,12 @@ function DemoDetail({ detail }: { detail: string | null }) {
   if (!detail) return null;
   const match = detail.match(EMAIL_RE);
   if (!match) {
-    return <p className="break-words text-xs text-warm-500 [overflow-wrap:anywhere]">{detail}</p>;
+    return <p className="wrap-break-word text-xs text-warm-500 wrap-anywhere">{detail}</p>;
   }
   const email = match[0];
   const rest = detail.slice(match.index! + email.length).replace(/^\s*—\s*/, '').trim();
   return (
-    <p className="break-words text-xs text-warm-500 [overflow-wrap:anywhere]">
+    <p className="wrap-break-word text-xs text-warm-500 wrap-anywhere">
       <a href={`mailto:${email}`} className="text-accent-700 underline">
         {email}
       </a>
@@ -43,18 +43,18 @@ function ActivityRow({ item }: { item: ActivityItem }) {
     <>
       <span
         aria-hidden
-        className={cn('flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full', chip.bg)}
+        className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full', chip.bg)}
       >
         <Icon size={16} className={chip.icon} />
       </span>
       <div className="min-w-0 flex-1">
         {/* Dateline rule — replaces the retired border-l-2 leader stripe. */}
         {isDemo && <span aria-hidden className="mb-1 block h-[2px] w-7 rounded-full bg-accent-500" />}
-        <p className="break-words text-sm font-medium text-warm-900 [overflow-wrap:anywhere]">{item.title}</p>
+        <p className="wrap-break-word text-sm font-medium text-warm-900 wrap-anywhere">{item.title}</p>
         {isDemo ? (
           <DemoDetail detail={item.detail} />
         ) : item.detail ? (
-          <p className="break-words text-xs text-warm-500 [overflow-wrap:anywhere]">{item.detail}</p>
+          <p className="wrap-break-word text-xs text-warm-500 wrap-anywhere">{item.detail}</p>
         ) : null}
         <p className="mt-0.5 font-fw-mono text-xs tabular-nums text-warm-500">
           {/* Date is implied by the day-group header above; the row only
@@ -87,7 +87,7 @@ function ActivityRow({ item }: { item: ActivityItem }) {
           <Link
             href={item.href}
             aria-label="Open demo activity"
-            className="-my-2 -mr-2 ml-1 flex h-11 w-11 flex-shrink-0 items-center justify-center self-start rounded-full text-warm-500 transition-colors hover:bg-surface-sunken hover:text-accent-700"
+            className="-my-2 -mr-2 ml-1 flex h-11 w-11 shrink-0 items-center justify-center self-start rounded-full text-warm-500 transition-colors hover:bg-surface-sunken hover:text-accent-700"
           >
             <ChevronRight size={16} aria-hidden />
           </Link>
@@ -108,11 +108,11 @@ function ActivityRow({ item }: { item: ActivityItem }) {
             // icon, the text and the chevron stacked into three lines instead
             // of one icon-text-chevron row.
             'transition-colors hover:bg-surface-sunken',
-            'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
+            'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
           )}
         >
           {body}
-          <ChevronRight size={16} className="mt-1.5 flex-shrink-0 self-start text-warm-500" aria-hidden />
+          <ChevronRight size={16} className="mt-1.5 shrink-0 self-start text-warm-500" aria-hidden />
         </Link>
       </li>
     );

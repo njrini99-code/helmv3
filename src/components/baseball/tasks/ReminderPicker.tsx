@@ -105,7 +105,7 @@ export function ReminderPicker({
           disabled={disabled || !dueDate}
           className={cn(
             'relative inline-flex h-5 w-9 min-h-0 min-w-0 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors hover:bg-transparent',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2',
+            'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2',
             'disabled:cursor-not-allowed disabled:opacity-50',
             isEnabled ? 'bg-primary-600' : 'bg-warm-200'
           )}
@@ -163,7 +163,7 @@ export function ReminderPicker({
                   value={customDate}
                   onChange={(e) => handleCustomChange(e.target.value, customTime)}
                   disabled={disabled}
-                  className="w-full px-3 py-2 text-sm bg-cream-50 border border-warm-200 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-50 disabled:opacity-50 min-h-0"
+                  className="w-full px-3 py-2 text-sm bg-cream-50 border border-warm-200 rounded-lg focus:outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-50 disabled:opacity-50 min-h-0"
                 />
               </div>
               <div>
@@ -174,7 +174,7 @@ export function ReminderPicker({
                   value={customTime}
                   onChange={(e) => handleCustomChange(customDate, e.target.value)}
                   disabled={disabled}
-                  className="w-full px-3 py-2 text-sm bg-cream-50 border border-warm-200 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-50 disabled:opacity-50 min-h-0"
+                  className="w-full px-3 py-2 text-sm bg-cream-50 border border-warm-200 rounded-lg focus:outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-50 disabled:opacity-50 min-h-0"
                 />
               </div>
             </div>

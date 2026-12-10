@@ -29,14 +29,14 @@ const SIZE: Record<NonNullable<PositionChipProps['size']>, string> = {
 const INK: Record<NonNullable<PositionChipProps['ink']>, string> = {
   team: 'border-grade-plus text-grade-plus',
   pursuit: 'border-pursuit text-pursuit',
-  neutral: 'border-[color:var(--hairline)] text-text-secondary',
+  neutral: 'border-(--hairline) text-text-secondary',
 };
 
 export function PositionChip({ label, ink = 'neutral', size = 'md', className }: PositionChipProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border font-medium uppercase leading-none tracking-[0.1em]',
+        'inline-flex items-center rounded-full border font-medium uppercase leading-none tracking-widest',
         SIZE[size],
         INK[ink],
         className,

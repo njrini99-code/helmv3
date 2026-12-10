@@ -124,7 +124,7 @@ function DbSection({ title, note, children }: { title: string; note?: React.Reac
 function StatusLine({ label, meta, children }: { label: React.ReactNode; meta?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-border-subtle px-3 py-2">
-      <span className="min-w-0 break-words text-xs font-medium text-warm-700 [overflow-wrap:anywhere]">{label}</span>
+      <span className="min-w-0 wrap-break-word text-xs font-medium text-warm-700 wrap-anywhere">{label}</span>
       <span className="flex shrink-0 items-center gap-2">
         {meta ? <span className="whitespace-nowrap font-fw-mono text-caption text-warm-500">{meta}</span> : null}
         {children}
@@ -275,7 +275,7 @@ function ErrorGroupRow({ group }: { group: DbErrorFingerprintGroup }) {
           truncated — at 375px a one-line ellipsis kept three words of it. */}
       <Link
         href={`/admin/database?incident=${encodeURIComponent(group.fingerprint)}`}
-        className="block rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+        className="block rounded focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
       >
         <RowHead value={`${occurrences}×`} valueLabel={`${occurrences} occurrences`}>
           {group.latest.normalizedMessage}
@@ -878,7 +878,7 @@ function DetailSection<T>({
       {section.state === 'ok' && section.data !== null ? (
         <div className="mt-2">{children(section.data)}</div>
       ) : (
-        <p className="mt-1.5 break-words text-xs text-warm-600 [overflow-wrap:anywhere]">{section.note ?? 'No detail available.'}</p>
+        <p className="mt-1.5 wrap-break-word text-xs text-warm-600 wrap-anywhere">{section.note ?? 'No detail available.'}</p>
       )}
     </div>
   );
@@ -890,7 +890,7 @@ function Field({ label, value }: { label: string; value: string | number | null 
     // unbroken token, and in a half-width phone cell it ran past the card.
     <div className="min-w-0">
       <p className="text-caption uppercase tracking-wide text-warm-600">{label}</p>
-      <p className="break-words font-fw-mono text-xs text-warm-800 [overflow-wrap:anywhere]">{value ?? 'unknown'}</p>
+      <p className="wrap-break-word font-fw-mono text-xs text-warm-800 wrap-anywhere">{value ?? 'unknown'}</p>
     </div>
   );
 }
@@ -914,7 +914,7 @@ function IncidentDetailBody({ detail }: { detail: DatabaseIncidentDetail }) {
           </StatusPill>
           <span className="min-w-0 break-all font-fw-mono text-xs text-warm-800">{identity.primaryClass}</span>
         </div>
-        <p className="mt-1 break-words text-sm font-medium text-warm-900 [overflow-wrap:anywhere]">{identity.title}</p>
+        <p className="mt-1 wrap-break-word text-sm font-medium text-warm-900 wrap-anywhere">{identity.title}</p>
         <p className="mt-0.5 break-all font-fw-mono text-caption text-warm-600">{identity.fingerprint}</p>
       </div>
 
@@ -972,7 +972,7 @@ function IncidentDetailBody({ detail }: { detail: DatabaseIncidentDetail }) {
         </div>
         <ul className="mt-1.5 space-y-1">
           {detail.serviceLayer.reasons.map((reason) => (
-            <li key={reason} className="break-words text-xs text-warm-600 [overflow-wrap:anywhere]">
+            <li key={reason} className="wrap-break-word text-xs text-warm-600 wrap-anywhere">
               {reason}
             </li>
           ))}
@@ -994,7 +994,7 @@ function IncidentDetailBody({ detail }: { detail: DatabaseIncidentDetail }) {
                 </StatusPill>
               </div>
               {stage.detail ? (
-                <p className="mt-0.5 break-words text-caption text-warm-600 [overflow-wrap:anywhere]">{stage.detail}</p>
+                <p className="mt-0.5 wrap-break-word text-caption text-warm-600 wrap-anywhere">{stage.detail}</p>
               ) : null}
             </div>
           ))}
@@ -1020,7 +1020,7 @@ function IncidentDetailBody({ detail }: { detail: DatabaseIncidentDetail }) {
               {AUTHORIZATION_VERDICT_LABEL[detail.authorization.verdict]}
             </StatusPill>
           </div>
-          <p className="mt-1.5 break-words text-xs text-warm-600">{detail.authorization.explanation}</p>
+          <p className="mt-1.5 wrap-break-word text-xs text-warm-600">{detail.authorization.explanation}</p>
           {detail.authorization.runbook.length > 0 ? (
             <ol className="mt-2 space-y-1.5">
               {detail.authorization.runbook.map((step, index) => (
@@ -1041,7 +1041,7 @@ function IncidentDetailBody({ detail }: { detail: DatabaseIncidentDetail }) {
             <StatusPill tone={drift.verdict === 'not-applicable' ? 'neutral' : 'warning'} size="sm" dot>
               {SCHEMA_DRIFT_VERDICT_LABEL[drift.verdict]}
             </StatusPill>
-            <p className="break-words text-xs text-warm-600">{drift.explanation}</p>
+            <p className="wrap-break-word text-xs text-warm-600">{drift.explanation}</p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <Field label="Migration file" value={drift.migrationFile} />
               <Field label="Ledger row" value={drift.ledgerRow} />
@@ -1082,7 +1082,7 @@ function IncidentDetailBody({ detail }: { detail: DatabaseIncidentDetail }) {
                 {correlation.releaseSha ?? 'no release'} · via {correlation.releaseIdentitySource}
               </span>
             </div>
-            <p className="break-words text-xs text-warm-600">{correlation.because}</p>
+            <p className="wrap-break-word text-xs text-warm-600">{correlation.because}</p>
             {correlation.corroborating.length > 0 ? (
               <div>
                 <p className="text-caption uppercase tracking-wide text-warm-600">Corroborating</p>
@@ -1148,7 +1148,7 @@ function IncidentDetailBody({ detail }: { detail: DatabaseIncidentDetail }) {
             <ul className="space-y-1.5">
               {locks.map((lock) => (
                 <li key={`${lock.detectedAt}-${lock.kind}`} className="flex items-baseline justify-between gap-2">
-                  <span className="min-w-0 break-words text-xs text-warm-700 [overflow-wrap:anywhere]">
+                  <span className="min-w-0 wrap-break-word text-xs text-warm-700 wrap-anywhere">
                     {lock.kind.replace(/_/g, ' ')}
                     {lock.relationName ? ` · ${lock.relationName}` : ''}
                   </span>
@@ -1170,7 +1170,7 @@ function IncidentDetailBody({ detail }: { detail: DatabaseIncidentDetail }) {
                 key={`${row.sampledAt}-${row.safeQueryClass}`}
                 className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1"
               >
-                <span className="min-w-0 break-words text-xs text-warm-700 [overflow-wrap:anywhere]">{row.safeQueryClass}</span>
+                <span className="min-w-0 wrap-break-word text-xs text-warm-700 wrap-anywhere">{row.safeQueryClass}</span>
                 <div className="flex flex-wrap items-center gap-2">
                   {row.regressionFlags.map((flag) => (
                     <StatusPill key={flag} tone="warning" size="sm">
@@ -1228,7 +1228,7 @@ function IncidentDetailBody({ detail }: { detail: DatabaseIncidentDetail }) {
               {link.kind === 'href' ? (
                 <Link
                   href={link.target}
-                  className="inline-flex min-w-0 items-center break-all font-fw-mono text-caption text-accent-700 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 [@media(pointer:coarse)]:min-h-11"
+                  className="inline-flex min-w-0 items-center break-all font-fw-mono text-caption text-accent-700 underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 pointer-coarse:min-h-11"
                 >
                   {link.target}
                 </Link>
@@ -1298,7 +1298,7 @@ export default async function DatabasePage({
                     to Posture from whichever view they were reading. */}
                 <Link
                   href={hrefForView('/admin/database', view, { ...params, incident: undefined })}
-                  className="inline-flex items-center text-xs text-accent-700 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 [@media(pointer:coarse)]:min-h-11"
+                  className="inline-flex items-center text-xs text-accent-700 underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 pointer-coarse:min-h-11"
                 >
                   ← back to all sections
                 </Link>

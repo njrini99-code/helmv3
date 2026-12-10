@@ -16,7 +16,7 @@ export default function TravelLoading() {
 
       <div className="space-y-4">
         {[0, 1].map((i) => (
-          <div key={i} className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-5">
+          <div key={i} className="rounded-card border border-(--hairline) bg-(--paper) p-5">
             <div className="flex items-center gap-4">
               <Skeleton variant="rectangular" width={48} height={48} className="rounded-xl" />
               <div className="min-w-0 flex-1 space-y-1.5">

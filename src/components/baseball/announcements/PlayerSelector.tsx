@@ -134,7 +134,7 @@ export function PlayerSelector({ players, selectedPlayerIds, onChange }: PlayerS
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search players..."
-                  className="w-full text-sm text-warm-900 placeholder:text-warm-400 bg-transparent outline-none border-0 shadow-none focus-visible:ring-0 px-0 h-auto"
+                  className="w-full text-sm text-warm-900 placeholder:text-warm-400 bg-transparent outline-hidden border-0 shadow-none focus-visible:ring-0 px-0 h-auto"
                 />
               </div>
               <div className="max-h-48 overflow-y-auto p-1.5 space-y-0.5">
@@ -158,7 +158,7 @@ export function PlayerSelector({ players, selectedPlayerIds, onChange }: PlayerS
                       )}
                     >
                       <div className={cn(
-                        'w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-colors',
+                        'w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors',
                         isSelected
                           ? 'bg-primary-600 border-primary-600'
                           : 'border-warm-300'

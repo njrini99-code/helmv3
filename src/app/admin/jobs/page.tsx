@@ -125,7 +125,7 @@ function StatLine({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <span className="shrink-0 text-warm-500">{label}</span>
-      <span className="min-w-0 flex-1 break-words text-right font-fw-mono tabular-nums text-warm-600">
+      <span className="min-w-0 flex-1 wrap-break-word text-right font-fw-mono tabular-nums text-warm-600">
         {value}
       </span>
     </div>
@@ -156,7 +156,7 @@ function CronJobCard({ row }: { row: CronBoardRow }) {
     <Inset padding="sm" className={cn('relative pl-3', isAlarm && 'ring-1 ring-fw-danger/30')}>
       <span aria-hidden className={cn('absolute inset-y-2 left-0 w-1 rounded-r-sm', rail)} />
       <div className="flex items-start justify-between gap-3">
-        <p className="min-w-0 break-words font-fw-mono text-xs font-medium text-warm-900 [overflow-wrap:anywhere]">
+        <p className="min-w-0 wrap-break-word font-fw-mono text-xs font-medium text-warm-900 wrap-anywhere">
           {row.jobType}
         </p>
         {/* Status still reaches assistive tech and colour-blind readers as a
@@ -184,7 +184,7 @@ function CronJobCard({ row }: { row: CronBoardRow }) {
         <RecentRunsStrip runs={row.recentRuns} />
       </div>
       {row.status === 'failed' && row.lastError ? (
-        <p className="mt-2 break-words border-t border-warm-200/60 pt-2 text-xs text-fw-danger-ink">
+        <p className="mt-2 wrap-break-word border-t border-warm-200/60 pt-2 text-xs text-fw-danger-ink">
           {row.lastError}
         </p>
       ) : null}
@@ -322,7 +322,7 @@ function IntegrityCheckCard({ check }: { check: IntegrityRow }) {
   return (
     <Inset padding="sm" className={cn(isFail && 'ring-1 ring-fw-danger/30')}>
       <div className="flex items-start justify-between gap-3">
-        <p className="min-w-0 break-words font-fw-mono text-xs font-medium text-warm-900 [overflow-wrap:anywhere]">{check.check}</p>
+        <p className="min-w-0 wrap-break-word font-fw-mono text-xs font-medium text-warm-900 wrap-anywhere">{check.check}</p>
         <StatusPill tone={isFail ? 'danger' : 'success'} dot size="sm" className="shrink-0">
           {check.status}
         </StatusPill>
@@ -507,12 +507,12 @@ function SelfHealLoop({ stages, status }: { stages: SelfHealStageRow[]; status: 
               <StatusPill tone={CRON_STATUS_TONE[stage.status]} dot size="sm">
                 {stage.unreadable ? 'unreadable' : stage.status}
               </StatusPill>
-              <span className="min-w-0 break-words font-fw-mono text-caption text-warm-500 [overflow-wrap:anywhere]">
+              <span className="min-w-0 wrap-break-word font-fw-mono text-caption text-warm-500 wrap-anywhere">
                 {SELFHEAL_RUNNER_LABEL[stage.runner]} · {stage.jobType}
               </span>
             </div>
-            <p className="mt-1 break-words text-xs text-warm-500 [overflow-wrap:anywhere]">{stage.what}</p>
-            <p className="mt-1 break-words font-fw-mono text-caption text-warm-500 [overflow-wrap:anywhere]">
+            <p className="mt-1 wrap-break-word text-xs text-warm-500 wrap-anywhere">{stage.what}</p>
+            <p className="mt-1 wrap-break-word font-fw-mono text-caption text-warm-500 wrap-anywhere">
               {stage.unreadable ? (
                 // "We could not look" is not "it never ran". Saying the second
                 // when the first is true is how a broken read becomes a calm
@@ -530,7 +530,7 @@ function SelfHealLoop({ stages, status }: { stages: SelfHealStageRow[]; status: 
               {stage.contract}
             </p>
             {stage.lastError ? (
-              <p className="mt-1 break-words text-caption text-fw-danger-ink [overflow-wrap:anywhere]">
+              <p className="mt-1 wrap-break-word text-caption text-fw-danger-ink wrap-anywhere">
                 {stage.lastError}
               </p>
             ) : null}
@@ -542,7 +542,7 @@ function SelfHealLoop({ stages, status }: { stages: SelfHealStageRow[]; status: 
             {stage.lastNote ? (
               <p
                 title={stage.lastNote}
-                className="mt-1 line-clamp-2 break-words text-caption text-warm-500 [overflow-wrap:anywhere]"
+                className="mt-1 line-clamp-2 wrap-break-word text-caption text-warm-500 wrap-anywhere"
               >
                 {stage.lastNote}
               </p>

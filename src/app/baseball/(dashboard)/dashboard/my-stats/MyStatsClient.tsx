@@ -59,7 +59,7 @@ function MyStatsSkeleton() {
         <div className="h-full w-full skeleton-shimmer" />
       </div>
       {[0, 1].map((i) => (
-        <div key={i} className="relative h-40 overflow-hidden rounded-card border border-[color:var(--hairline)]">
+        <div key={i} className="relative h-40 overflow-hidden rounded-card border border-(--hairline)">
           <div className="absolute inset-0 skeleton-shimmer" style={{ animationDelay: `${i * 60}ms` }} />
         </div>
       ))}

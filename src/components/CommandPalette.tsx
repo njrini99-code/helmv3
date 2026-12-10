@@ -117,7 +117,7 @@ export function CommandPalette({ navContext }: CommandPaletteProps) {
     <div className="fixed inset-0 z-50">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-[oklch(0.18_0.01_55_/_0.32)] backdrop-blur-md animate-fade-in"
+        className="absolute inset-0 bg-[oklch(0.18_0.01_55/0.32)] backdrop-blur-md animate-fade-in"
         onClick={() => setOpen(false)}
         aria-hidden="true"
       />
@@ -150,7 +150,7 @@ export function CommandPalette({ navContext }: CommandPaletteProps) {
               onKeyDown={handleKeyDown}
               placeholder="Search commands..."
               aria-label="Search commands"
-              className="flex-1 min-h-0 w-auto px-0 py-0 rounded-none border-0 bg-transparent outline-none font-fw-sans text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="flex-1 min-h-0 w-auto px-0 py-0 rounded-none border-0 bg-transparent outline-hidden font-fw-sans text-text-primary placeholder:text-text-tertiary focus:outline-hidden focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
             />
             <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-1 text-xs font-fw-mono text-text-tertiary bg-surface rounded-fw-sm border border-border-subtle">
               ESC

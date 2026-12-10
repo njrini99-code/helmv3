@@ -82,7 +82,7 @@ const sizeClasses = {
     gap: 'gap-1',
   },
   md: {
-    button: 'min-h-[48px] min-w-[48px] px-4 py-2.5',
+    button: 'min-h-12 min-w-12 px-4 py-2.5',
     icon: 'w-5 h-5',
     text: 'text-sm',
     gap: 'gap-2',
@@ -175,7 +175,7 @@ export function MobileRSVPButtons({
                 'relative flex items-center justify-center rounded-xl border-2',
                 'transition-all duration-200 ease-out',
                 'touch-manipulation select-none',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary-500',
+                'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary-500',
                 sizeConfig.button,
                 sizeConfig.gap,
                 layout === 'horizontal' && 'flex-1',
@@ -190,9 +190,9 @@ export function MobileRSVPButtons({
               {isLoading ? (
                 <Loader2 className={cn(sizeConfig.icon, 'animate-spin')} aria-hidden="true" />
               ) : lockedByDeadline ? (
-                <Lock className={cn(sizeConfig.icon, 'flex-shrink-0')} aria-hidden="true" />
+                <Lock className={cn(sizeConfig.icon, 'shrink-0')} aria-hidden="true" />
               ) : (
-                <Icon className={cn(sizeConfig.icon, 'flex-shrink-0')} aria-hidden="true" />
+                <Icon className={cn(sizeConfig.icon, 'shrink-0')} aria-hidden="true" />
               )}
 
               {showLabels && (

@@ -24,7 +24,7 @@ const WORKFLOW_OPTIONS: Array<{ value: BenLeahWorkflowSelection; label: string }
 // was below iOS Safari's 16px zoom-on-focus floor; `text-base` restores that
 // on the card, `md:text-xs` keeps the original dense desktop-table look.
 const selectClass = cn(
-  'min-w-[9.5rem] min-h-[44px] md:min-h-0 rounded-fw-md border border-border-subtle bg-surface px-2 py-1 text-base md:text-xs text-warm-900 shadow-flat outline-none',
+  'min-w-38 min-h-[44px] md:min-h-0 rounded-fw-md border border-border-subtle bg-surface px-2 py-1 text-base md:text-xs text-warm-900 shadow-flat outline-hidden',
   'focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 disabled:opacity-60',
 );
 
@@ -69,7 +69,7 @@ export function BenLeahIssueWorkflowSelect({ issue }: { issue: BenLeahTrackedIss
           </option>
         ))}
       </NativeSelect>
-      {error ? <p className="max-w-[12rem] break-words text-caption text-fw-danger-ink">{error}</p> : null}
+      {error ? <p className="max-w-48 wrap-break-word text-caption text-fw-danger-ink">{error}</p> : null}
     </div>
   );
 }

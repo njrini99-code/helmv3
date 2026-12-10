@@ -62,7 +62,7 @@ export function ExpenseSummary({ summary }: ExpenseSummaryProps) {
   return (
     <div className="space-y-6">
       {/* Total — the record-book number, not a colored gradient tile. */}
-      <div className="flex items-end justify-between gap-4 border-b border-[color:var(--hairline)] pb-4">
+      <div className="flex items-end justify-between gap-4 border-b border-(--hairline) pb-4">
         <RuledStatLine label="Total Expenses" value={formatCurrency(summary.total)} ink="team" size="row" emphasis />
         <span className="pb-1 font-annual text-body-sm text-text-tertiary">
           {summary.count} expense{summary.count !== 1 ? 's' : ''}
@@ -85,7 +85,7 @@ export function ExpenseSummary({ summary }: ExpenseSummaryProps) {
                     {formatCurrency(spent)}
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-[color:var(--hairline)]/40">
+                <div className="h-2 overflow-hidden rounded-full bg-(--hairline)/40">
                   <m.div
                     className="h-full rounded-full bg-grade-plus"
                     initial={{ width: 0 }}

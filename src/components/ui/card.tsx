@@ -125,7 +125,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
           'shadow-card transition-[transform,box-shadow,border-color] duration-200 ease-out',
           'hover:shadow-card-hover hover:-translate-y-1 hover:border-primary-200',
           'active:translate-y-0 active:shadow-card active:duration-75',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50',
+          'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50',
           paddingClasses[padding],
           className
         )}

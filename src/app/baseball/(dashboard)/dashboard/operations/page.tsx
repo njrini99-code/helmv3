@@ -83,7 +83,7 @@ export default async function OperationsPage() {
             <Link
               key={entry.id}
               href={entry.href}
-              className="group block rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--team-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--paper)]"
+              className="group block rounded-card focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--team-ink) focus-visible:ring-offset-2 focus-visible:ring-offset-(--paper)"
             >
               <PaperCard className="flex h-full items-start gap-4 p-5 transition-transform duration-200 ease-out group-hover:-translate-y-0.5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-fw-sm bg-grade-plus/10 text-grade-plus">

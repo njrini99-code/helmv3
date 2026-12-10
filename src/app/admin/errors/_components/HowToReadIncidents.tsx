@@ -35,7 +35,7 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 export function HowToReadIncidents() {
   return (
     <details className="group rounded-fw-md bg-surface-sunken px-3 py-2">
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-body-sm font-medium text-warm-800 [&::-webkit-details-marker]:hidden [@media(pointer:coarse)]:min-h-11">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-body-sm font-medium text-warm-800 [&::-webkit-details-marker]:hidden pointer-coarse:min-h-11">
         <ChevronRight size={14} aria-hidden className="transition-transform group-open:rotate-90 motion-reduce:transition-none" />
         How to read this page
       </summary>

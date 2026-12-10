@@ -127,7 +127,7 @@ export default function HelmSplashAnimation() {
           // Flip card - SIMPLE VERSION
           <div style={{ perspective: "1200px", maxWidth: "600px" }}>
             <div
-              className="relative bg-gradient-to-b from-[#1a2236] to-[#111827] rounded-md overflow-visible shadow-lg"
+              className="relative bg-linear-to-b from-[#1a2236] to-[#111827] rounded-md overflow-visible shadow-lg"
               style={{
                 boxShadow: "0 4px 16px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04)",
                 padding: "2.5rem 2rem",
@@ -174,7 +174,7 @@ export default function HelmSplashAnimation() {
               handleReplay();
             }
           }}
-          className={`mt-16 px-8 py-3 rounded-lg glass-dark hover:bg-warm-900/50 text-white/70 hover:text-white transition-all duration-200 font-medium tracking-wide focus:outline-none focus:ring-2 focus:ring-primary-600 focus:ring-offset-2 ${dmSans.className}`}
+          className={`mt-16 px-8 py-3 rounded-lg glass-dark hover:bg-warm-900/50 text-white/70 hover:text-white transition-all duration-200 font-medium tracking-wide focus:outline-hidden focus:ring-2 focus:ring-primary-600 focus:ring-offset-2 ${dmSans.className}`}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           aria-label="Replay animation"

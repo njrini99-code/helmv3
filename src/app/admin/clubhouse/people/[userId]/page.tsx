@@ -205,7 +205,7 @@ export default async function ClubhousePersonPage({ params, searchParams }: { pa
                   return (
                     <li key={r.fingerprint as string}>
                       <Link href={liveHref.incident(r.fingerprint as string)} className="block px-1 py-2 hover:bg-surface-sunken">
-                        <span className="block break-words text-body-sm text-text-primary">{String(r.title ?? 'Incident')}</span>
+                        <span className="block wrap-break-word text-body-sm text-text-primary">{String(r.title ?? 'Incident')}</span>
                         <span className="font-fw-mono text-caption text-text-tertiary">
                           {[b?.code, b?.page, b?.platform].filter(Boolean).join(' · ') || 'no Bridge fields'}
                         </span>

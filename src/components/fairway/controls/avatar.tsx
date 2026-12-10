@@ -141,7 +141,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
     <span
       ref={ref}
       data-slot="fw-avatar"
-      className={cn('relative inline-flex flex-shrink-0', sizePx[size])}
+      className={cn('relative inline-flex shrink-0', sizePx[size])}
       style={style}
       {...props}
     >
@@ -262,7 +262,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
       {overflow > 0 && (
         <span
           className={cn(
-            'relative inline-flex flex-shrink-0 items-center justify-center rounded-full ring-2',
+            'relative inline-flex shrink-0 items-center justify-center rounded-full ring-2',
             ring,
             'bg-surface-sunken text-text-secondary font-fw-mono font-semibold tabular-nums',
             sizePx[size],

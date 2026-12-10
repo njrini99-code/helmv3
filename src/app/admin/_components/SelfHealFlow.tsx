@@ -100,7 +100,7 @@ export function SelfHealFlowStrip({
         <p className="mt-1 text-caption">
           <Link
             href={stalledHref}
-            className="text-accent-700 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+            className="text-accent-700 underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
           >
             Open the {summary.stalled} stalled {summary.stalled === 1 ? 'incident' : 'incidents'}
           </Link>

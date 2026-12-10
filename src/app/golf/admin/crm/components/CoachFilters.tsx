@@ -99,7 +99,7 @@ function FacetChip({
       className={cn(
         'inline-flex items-center gap-1.5 px-3 min-h-[44px] sm:min-h-0 sm:py-2 rounded-full',
         'text-xs font-medium whitespace-nowrap transition-colors duration-200',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/40',
+        'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/40',
         selected ? SOFT_SELECTED : SOFT_IDLE,
       )}
     >
@@ -277,7 +277,7 @@ export function CoachFilters({
               'min-h-[44px] rounded-fw-sm text-sm',
               'bg-surface border border-border-subtle',
               'text-text-primary placeholder:text-text-tertiary',
-              'focus:outline-none focus:ring-2 focus:ring-border-focus/30 focus:border-accent-400',
+              'focus:outline-hidden focus:ring-2 focus:ring-border-focus/30 focus:border-accent-400',
               'transition duration-200',
             )}
           />
@@ -293,7 +293,7 @@ export function CoachFilters({
           className={cn(
             'inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-full text-xs font-medium',
             'transition-colors duration-200 whitespace-nowrap',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/40',
+            'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/40',
             showMore || activeFilterCount > 0 ? SOFT_SELECTED : SOFT_IDLE,
           )}
         >

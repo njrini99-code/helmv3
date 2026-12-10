@@ -84,7 +84,7 @@ export default async function ClubhouseReleasesPage({ searchParams }: { searchPa
               <Link
                 href={withLive(liveHref.release(r.release), scope, live)}
                 data-br={BR.releases.row}
-                className="grid min-w-0 gap-x-4 gap-y-1 px-3 py-2.5 hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500 md:grid-cols-[8rem_1fr_auto]"
+                className="grid min-w-0 gap-x-4 gap-y-1 px-3 py-2.5 hover:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500 md:grid-cols-[8rem_1fr_auto]"
               >
                 <span className="font-fw-mono text-body-sm font-semibold tabular-nums text-text-primary">{r.release.slice(0, 7)}</span>
                 <span className="text-caption text-text-secondary">

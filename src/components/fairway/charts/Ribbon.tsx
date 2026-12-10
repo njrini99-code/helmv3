@@ -303,7 +303,7 @@ export function Ribbon({
             {...crosshair.containerProps}
             className={cn(
               'relative w-full rounded-fw-md',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
             )}
             style={{ height }}
           >

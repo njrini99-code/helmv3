@@ -28,7 +28,7 @@ interface ParsedCoach {
   isDuplicate?: boolean;
 }
 
-const inputClass = 'w-full bg-surface-sunken border border-border-subtle rounded-fw-sm px-4 py-2.5 text-sm transition-colors focus:ring-2 focus:ring-border-focus/30 focus:border-accent-400 outline-none';
+const inputClass = 'w-full bg-surface-sunken border border-border-subtle rounded-fw-sm px-4 py-2.5 text-sm transition-colors focus:ring-2 focus:ring-border-focus/30 focus:border-accent-400 outline-hidden';
 const DIVISION_OPTIONS = [
   { value: 'D1', label: 'Division I' },
   { value: 'D2', label: 'Division II' },
@@ -306,7 +306,7 @@ export function ImportModal({ onClose, onSuccess }: ImportModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle flex-shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle shrink-0">
           <div className="flex items-center gap-2">
             <IconUpload size={16} className="text-text-secondary" />
             <h2 id={`${uid}-title`} className="text-lg font-semibold text-text-primary">Import Coaches</h2>

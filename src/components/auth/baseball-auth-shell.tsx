@@ -56,8 +56,8 @@ export type AuthInk = 'team' | 'pursuit';
 // `ink="pursuit"`) purely so downstream call sites don't need to change,
 // but it no longer produces a visually distinct color.
 const AUTH_ACCENT_VAR = 'var(--fl-sage-deep)';
-const AUTH_ACCENT_CLASS = 'text-[color:var(--fl-sage-deep)]';
-const AUTH_ACCENT_BG_CLASS = 'bg-[color:var(--fl-sage-deep)]';
+const AUTH_ACCENT_CLASS = 'text-(--fl-sage-deep)';
+const AUTH_ACCENT_BG_CLASS = 'bg-(--fl-sage-deep)';
 
 // ---------------------------------------------------------------------------
 // BaseballAuthShell — full-bleed scene + the floating/bottom-sheet glass panel
@@ -129,11 +129,11 @@ export function BaseballAuthShell({
     // supplies its own, exactly like golf's (auth) pages and baseball's
     // onboarding pages already do.
     <LazyMotion features={loadFeatures}>
-      <div className="baseball-auth-field relative min-h-[100dvh] w-full overflow-x-hidden">
+      <div className="baseball-auth-field relative min-h-dvh w-full overflow-x-hidden">
         {/* Skip to main content link for keyboard navigation */}
         <a
           href={`#${skipTargetId}`}
-          className="sr-only focus:not-sr-only focus:absolute focus:z-modal focus:top-[max(1rem,env(safe-area-inset-top))] focus:left-4 bg-primary-600 text-white px-4 py-2 rounded-lg font-medium shadow-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:z-modal focus:top-[max(1rem,env(safe-area-inset-top))] focus:left-4 bg-primary-600 text-white px-4 py-2 rounded-lg font-medium shadow-lg focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
         >
           {skipLabel}
         </a>
@@ -151,7 +151,7 @@ export function BaseballAuthShell({
 
         <div
           className={cn(
-            'relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-end',
+            'relative z-10 flex min-h-dvh w-full flex-col items-center justify-end',
             'md:items-end md:justify-center md:pr-[6vw] md:py-10'
           )}
         >
@@ -197,7 +197,7 @@ export function BaseballAuthShell({
                 ) : null}
 
                 {greeting ? (
-                  <p className="mb-1 text-xs font-medium tracking-[0.02em] text-warm-500">{greeting}</p>
+                  <p className="mb-1 text-xs font-medium -tracking-tight text-warm-500">{greeting}</p>
                 ) : null}
 
                 <h1
@@ -312,7 +312,7 @@ export function AuthFooterLinks({
           {switchLabel}{' '}
           <Link
             href={switchHref}
-            className="rounded font-semibold entry-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2"
+            className="rounded font-semibold entry-accent-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2"
           >
             {switchCta}
           </Link>
@@ -322,7 +322,7 @@ export function AuthFooterLinks({
       {showBackToHelmLabs ? (
         <Link
           href="/"
-          className="mt-2 inline-flex min-h-[44px] items-center gap-1 rounded-lg px-3 py-3 -my-3 text-sm text-warm-500 transition-colors hover:text-warm-700 active:bg-warm-100/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2"
+          className="mt-2 inline-flex min-h-[44px] items-center gap-1 rounded-lg px-3 py-3 -my-3 text-sm text-warm-500 transition-colors hover:text-warm-700 active:bg-warm-100/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2"
         >
           ← Back to Helm Sports Labs
         </Link>
@@ -331,14 +331,14 @@ export function AuthFooterLinks({
       <div className="mt-1 flex items-center justify-center gap-2">
         <Link
           href="/privacy"
-          className="flex min-h-[44px] items-center rounded-lg px-3 py-3 -my-3 text-xs text-warm-400 transition-colors hover:text-warm-600 active:bg-warm-100/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2"
+          className="flex min-h-[44px] items-center rounded-lg px-3 py-3 -my-3 text-xs text-warm-400 transition-colors hover:text-warm-600 active:bg-warm-100/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2"
         >
           Privacy
         </Link>
         <span aria-hidden className="text-warm-300">·</span>
         <Link
           href="/terms"
-          className="flex min-h-[44px] items-center rounded-lg px-3 py-3 -my-3 text-xs text-warm-400 transition-colors hover:text-warm-600 active:bg-warm-100/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2"
+          className="flex min-h-[44px] items-center rounded-lg px-3 py-3 -my-3 text-xs text-warm-400 transition-colors hover:text-warm-600 active:bg-warm-100/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2"
         >
           Terms
         </Link>
@@ -357,7 +357,7 @@ export function AuthPendingDots({ label, ink = 'team' }: { label: string; ink?: 
   // `AUTH_ACCENT_*` comment above `BaseballAuthShell`. `ink` is kept for
   // call-site compatibility only.
   void ink;
-  const dot = 'bg-[color:var(--fl-sage-deep)]';
+  const dot = 'bg-(--fl-sage-deep)';
   return (
     <span role="status" aria-label={label} className="flex items-center gap-1.5">
       <span className={cn('h-2 w-2 rounded-full skeleton-shimmer', dot)} style={{ animationDelay: '0ms' }} />

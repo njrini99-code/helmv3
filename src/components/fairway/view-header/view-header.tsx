@@ -301,7 +301,7 @@ export const ViewHeader = React.forwardRef<HTMLElement, ViewHeaderProps>(
                     ? "text-h2 font-medium tracking-[-0.005em]"
                     : "text-h1 font-medium tracking-[-0.008em]",
                   // balance long titles across the available width
-                  "[text-wrap:balance]",
+                  "text-balance",
                 )}
               >
                 {title}
@@ -363,7 +363,7 @@ export const ViewHeader = React.forwardRef<HTMLElement, ViewHeaderProps>(
                   {secondaryActions != null ? (
                     <div
                       data-slot="view-header-secondary-actions"
-                      className="order-2 flex items-center gap-2 sm:order-none"
+                      className="order-2 flex items-center gap-2 sm:order-0"
                     >
                       {secondaryActions}
                     </div>
@@ -371,7 +371,7 @@ export const ViewHeader = React.forwardRef<HTMLElement, ViewHeaderProps>(
                   {primaryAction != null ? (
                     <PrimarySlot
                       data-slot="view-header-primary-action"
-                      className="order-1 sm:order-none"
+                      className="order-1 sm:order-0"
                     >
                       {primaryAction}
                     </PrimarySlot>
@@ -399,7 +399,7 @@ export const ViewHeader = React.forwardRef<HTMLElement, ViewHeaderProps>(
                 data-slot="view-header-segments"
                 ref={segmentsFadeRef}
                 style={segmentsFadeStyle}
-                className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden"
               >
                 <ViewHeaderSegments
                   segments={segments}

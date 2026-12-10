@@ -213,7 +213,7 @@ export function QuickAddEventFAB({
                   'hover:shadow-xl',
               fwPress,
                   'touch-manipulation',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40'
+                  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40'
                 )}
                 style={{
                   transitionDelay: isExpanded ? `${(QUICK_ACTIONS.length - 1 - index) * 50}ms` : '0ms',
@@ -244,7 +244,7 @@ export function QuickAddEventFAB({
               'hover:shadow-xl',
               fwPress,
               'touch-manipulation',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40'
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40'
             )}
             style={{
               transitionDelay: isExpanded ? `${QUICK_ACTIONS.length * 50}ms` : '0ms',
@@ -272,7 +272,7 @@ export function QuickAddEventFAB({
             'flex items-center justify-center',
             'transition-[transform,background-color] duration-300 ease-out',
             'touch-manipulation',
-            'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-300',
+            'focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-primary-300',
             isExpanded
               ? 'bg-primary-800 rotate-0 rounded-xl'
               : 'bg-primary-600 hover:bg-primary-500 hover:scale-105 shadow-lg shadow-primary-600/40',

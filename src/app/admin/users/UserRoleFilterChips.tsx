@@ -25,7 +25,7 @@ export function UserRoleFilterChips({ chips }: { chips: readonly RoleChip[] }) {
     // from `sm` up; `py-1` keeps focus rings inside the scroller's clip box.
     // Pills reach 44px on touch, matching Fairway Button's coarse bump.
     <nav
-      className="-mx-1 flex min-w-0 items-center gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
+      className="-mx-1 flex min-w-0 items-center gap-2 overflow-x-auto px-1 py-1 scrollbar-none sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
       aria-label="Filter users by role"
     >
       <span className="shrink-0 text-xs font-medium uppercase tracking-widest text-warm-500">Role</span>
@@ -36,7 +36,7 @@ export function UserRoleFilterChips({ chips }: { chips: readonly RoleChip[] }) {
           size="sm"
           showCheck={false}
           selected={chip.selected}
-          className="shrink-0 [@media(pointer:coarse)]:min-h-11"
+          className="shrink-0 pointer-coarse:min-h-11"
         >
           {chip.label}
         </FilterPillLink>

@@ -25,7 +25,7 @@ export default function Loading() {
         {[0, 1, 2, 3].map((i) => (
           <Skeleton key={i} className="h-14 w-24 rounded-fw-sm" />
         ))}
-        <span className="mx-1 mb-2 h-8 w-px bg-[color:var(--hairline)]" aria-hidden />
+        <span className="mx-1 mb-2 h-8 w-px bg-(--hairline)" aria-hidden />
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-6 w-28 rounded-full" />

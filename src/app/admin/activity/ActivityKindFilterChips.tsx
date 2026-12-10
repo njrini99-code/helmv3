@@ -25,7 +25,7 @@ export function ActivityKindFilterChips({ chips }: { chips: readonly ActivityKin
     // itself (never the page); `py-1` keeps focus rings inside the clip box.
     // 44px on touch, matching Fairway Button's coarse-pointer bump.
     <div
-      className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
+      className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 scrollbar-none sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
       role="group"
       aria-label="Filter activity by kind"
     >
@@ -35,7 +35,7 @@ export function ActivityKindFilterChips({ chips }: { chips: readonly ActivityKin
           size="sm"
           showCheck={false}
           selected={chip.selected}
-          className="shrink-0 [@media(pointer:coarse)]:min-h-11"
+          className="shrink-0 pointer-coarse:min-h-11"
           onClick={() => router.push(chip.href)}
         >
           {chip.label}

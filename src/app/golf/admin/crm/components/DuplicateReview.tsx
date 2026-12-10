@@ -115,7 +115,7 @@ export function DuplicateReview({ onClose, onMerged }: DuplicateReviewProps) {
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- modal backdrop dismisses on click; Escape is handled by the dialog. stopPropagation guards against DuplicateReview being nested inside another modal's own backdrop (e.g. ImportModal) so one Escape/click doesn't cascade-close both.
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-nav-bg/40 p-4"
+      className="fixed inset-0 z-60 flex items-center justify-center bg-nav-bg/40 p-4"
       onClick={(e) => { e.stopPropagation(); handleClose(); }}
     >
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- stopPropagation-only wrapper prevents backdrop click from closing modal */}
@@ -128,7 +128,7 @@ export function DuplicateReview({ onClose, onMerged }: DuplicateReviewProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle flex-shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle shrink-0">
           <div className="flex items-center gap-2">
             <IconLayers size={16} className="text-text-secondary" />
             <h2 id={`${uid}-title`} className="text-lg font-semibold text-text-primary">Review Duplicates</h2>
@@ -288,7 +288,7 @@ export function DuplicateReview({ onClose, onMerged }: DuplicateReviewProps) {
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-3 px-6 py-4 border-t border-border-subtle flex-shrink-0">
+        <div className="flex justify-end gap-3 px-6 py-4 border-t border-border-subtle shrink-0">
           <Button
             variant="ghost"
             onClick={handleClose}

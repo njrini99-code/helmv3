@@ -85,7 +85,7 @@ describe('computeDistanceRingStep / computeDistanceRings', () => {
     expect(rings.length).toBeLessThanOrEqual(6);
   });
 
-  it('every ring value stays within (0, maxValue]', () => {
+  it('every ring-3 value stays within (0, maxValue]', () => {
     const rings = computeDistanceRings(180);
     for (const r of rings) {
       expect(r).toBeGreaterThan(0);

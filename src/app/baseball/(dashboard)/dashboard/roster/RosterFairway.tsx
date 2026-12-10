@@ -668,7 +668,7 @@ export function RosterFairway(props: RosterFairwayProps) {
 
           {/* Surface tabs + sort / export toolbar */}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="-mx-4 max-w-full overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="-mx-4 max-w-full overflow-x-auto px-4 scrollbar-none [&::-webkit-scrollbar]:hidden">
               <Segmented<RosterSurface>
                 size="sm"
                 aria-label="Roster view"

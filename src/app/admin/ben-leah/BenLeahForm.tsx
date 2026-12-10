@@ -22,7 +22,7 @@ const initialState: BenLeahSubmitState = { ok: false, message: '' };
 // the original 14px density at `md`+. `min-h-[48px]` gives NativeSelect the
 // same touch target Input already had (its own default has no min-height).
 const fieldClass = cn(
-  'w-full min-h-[48px] rounded-fw-md border border-border-subtle bg-surface px-3 py-2 text-base md:text-sm text-warm-900 shadow-flat outline-none',
+  'w-full min-h-12 rounded-fw-md border border-border-subtle bg-surface px-3 py-2 text-base md:text-sm text-warm-900 shadow-flat outline-hidden',
   'placeholder:text-warm-400 focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20',
 );
 
@@ -145,7 +145,7 @@ export function BenLeahForm() {
           </NativeSelect>
         </Field>
         <Field label="Screenshots">
-          <span className="flex min-h-[48px] items-center gap-2 rounded-fw-md border border-dashed border-border-strong bg-surface px-3 py-2 text-sm text-warm-600">
+          <span className="flex min-h-12 items-center gap-2 rounded-fw-md border border-dashed border-border-strong bg-surface px-3 py-2 text-sm text-warm-600">
             <ImageUp size={16} aria-hidden />
             <Input
               name="screenshots"

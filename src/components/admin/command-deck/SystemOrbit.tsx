@@ -163,7 +163,7 @@ function OrbitNodeRow({ node }: { node: OrbitNode }) {
   );
   if (!node.href) return row;
   return (
-    <Link href={node.href} className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
+    <Link href={node.href} className="block focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
       {row}
     </Link>
   );

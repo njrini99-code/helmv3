@@ -99,7 +99,7 @@ export function RowHead({
     <div className="flex items-baseline gap-2.5">
       <div
         className={cn(
-          'min-w-0 flex-1 break-words text-body-sm font-semibold leading-snug text-warm-900 [overflow-wrap:anywhere]',
+          'min-w-0 flex-1 wrap-break-word text-body-sm font-semibold leading-snug text-warm-900 wrap-anywhere',
           clamp === 1 && 'line-clamp-1',
           clamp === 2 && 'line-clamp-2',
           clamp === 3 && 'line-clamp-3',
@@ -151,7 +151,7 @@ export function FactLine({
   return (
     <p
       className={cn(
-        'mt-0.5 break-words font-fw-mono text-caption leading-5 text-warm-500 [overflow-wrap:anywhere]',
+        'mt-0.5 wrap-break-word font-fw-mono text-caption leading-5 text-warm-500 wrap-anywhere',
         className,
       )}
     >
@@ -242,7 +242,7 @@ export function GroupHeading({
     // Sticks BELOW the shell's glass top bar, never under it: `top-0` put this
     // band at the same y as the top bar, so on a phone "ERRORS 90" sat on top
     // of the page title. The var is set by AppShell at every breakpoint.
-    <h3 className="sticky top-[var(--golf-mobile-header-offset,0px)] z-10 flex items-baseline gap-2 bg-warm-50/95 py-1.5 text-eyebrow uppercase tracking-widest backdrop-blur">
+    <h3 className="sticky top-(--golf-mobile-header-offset,0px) z-10 flex items-baseline gap-2 bg-warm-50/95 py-1.5 text-eyebrow uppercase tracking-widest backdrop-blur-sm">
       <span className={cn('font-bold', severity ? SEVERITY_INK[severity] : 'text-warm-500')}>{label}</span>
       {count !== undefined ? <span className="font-fw-mono tabular-nums text-warm-400">{count}</span> : null}
     </h3>

@@ -151,7 +151,7 @@ export function CalendarAvatarSidebar({
     .filter((m): m is TeamMember => m !== undefined);
 
   return (
-    <aside aria-label="Player filter" className="w-[80px] px-3 pt-4 pb-3 flex flex-col items-center gap-3 surface-matte rounded-3xl flex-shrink-0 relative overflow-visible z-20 min-h-0">
+    <aside aria-label="Player filter" className="w-[80px] px-3 pt-4 pb-3 flex flex-col items-center gap-3 surface-matte rounded-3xl shrink-0 relative overflow-visible z-20 min-h-0">
       {/* Collapse Handle */}
       <IconButton variant="default"
         onClick={() => setIsCollapsed(true)}
@@ -167,10 +167,10 @@ export function CalendarAvatarSidebar({
           onClick={handleAllClick}
           aria-pressed={isAllSelected}
           className={cn(
-            'relative z-10 w-12 h-12 rounded-lg flex items-center justify-center font-medium text-label tracking-wide cursor-pointer transition-all duration-200 border-none flex-shrink-0',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+            'relative z-10 w-12 h-12 rounded-lg flex items-center justify-center font-medium text-label tracking-wide cursor-pointer transition-all duration-200 border-none shrink-0',
+            'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40',
             isAllSelected
-              ? 'bg-gradient-to-br from-primary-500 to-primary-600 text-white shadow-[0_2px_8px_rgba(22,163,74,0.3)]'
+              ? 'bg-linear-to-br from-primary-500 to-primary-600 text-white shadow-[0_2px_8px_rgba(22,163,74,0.3)]'
               : 'bg-warm-100/80 text-text-tertiary hover:bg-warm-200/90 hover:text-warm-700'
           )}
         >
@@ -179,13 +179,13 @@ export function CalendarAvatarSidebar({
       </Tooltip>
 
       {/* Divider */}
-      <div className="relative z-10 w-8 h-px bg-gradient-to-r from-transparent via-warm-300/60 to-transparent flex-shrink-0" aria-hidden="true" />
+      <div className="relative z-10 w-8 h-px bg-linear-to-r from-transparent via-warm-300/60 to-transparent shrink-0" aria-hidden="true" />
 
       {/* Scrollable Avatar List with Gradient Masks */}
       <div className="flex-1 min-h-0 w-full relative overflow-hidden isolate">
         {/* Top scroll fade indicator */}
         {canScrollUp && (
-          <div aria-hidden="true" className="absolute top-0 left-0 right-0 h-7 bg-gradient-to-b from-white/95 to-transparent z-base pointer-events-none flex items-start justify-center pt-0.5 rounded-t-lg">
+          <div aria-hidden="true" className="absolute top-0 left-0 right-0 h-7 bg-linear-to-b from-white/95 to-transparent z-base pointer-events-none flex items-start justify-center pt-0.5 rounded-t-lg">
             <ChevronUp className="w-3 h-3 text-text-tertiary pointer-events-none" />
           </div>
         )}
@@ -230,7 +230,7 @@ export function CalendarAvatarSidebar({
                     onClick={() => handleMemberClick(member.id)}
                     aria-label={getFullName(member)}
                     className={cn(
-                      'w-12 h-12 rounded-lg flex items-center justify-center text-sm font-medium cursor-pointer transition-all duration-200 border-none flex-shrink-0 relative overflow-visible',
+                      'w-12 h-12 rounded-lg flex items-center justify-center text-sm font-medium cursor-pointer transition-all duration-200 border-none shrink-0 relative overflow-visible',
                       !selected && 'bg-warm-100/65 text-warm-600 shadow-sm',
                       selected && 'scale-[1.08]',
                     )}
@@ -273,7 +273,7 @@ export function CalendarAvatarSidebar({
 
         {/* Bottom scroll fade indicator */}
         {canScrollDown && (
-          <div aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-7 bg-gradient-to-t from-white/95 to-transparent z-base pointer-events-none flex items-end justify-center pb-0.5 rounded-b-lg">
+          <div aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-7 bg-linear-to-t from-white/95 to-transparent z-base pointer-events-none flex items-end justify-center pb-0.5 rounded-b-lg">
             <ChevronDown className="w-3 h-3 text-text-tertiary pointer-events-none" />
           </div>
         )}
@@ -281,9 +281,9 @@ export function CalendarAvatarSidebar({
 
       {/* Color Legend - Inline when players selected */}
       {selectedPlayers.length > 0 && (
-        <div className="w-full px-1 py-2 border-t border-warm-300/40 flex-shrink-0">
+        <div className="w-full px-1 py-2 border-t border-warm-300/40 shrink-0">
           <div className="flex items-center justify-center gap-1 mb-1.5">
-            <span className="text-eyebrow font-medium text-text-tertiary uppercase tracking-[0.1em]">
+            <span className="text-eyebrow font-medium text-text-tertiary uppercase tracking-widest">
               Legend
             </span>
             <span className="text-eyebrow font-medium text-text-tertiary tabular-nums">
@@ -299,7 +299,7 @@ export function CalendarAvatarSidebar({
                   className="flex items-center gap-1.5 px-0.5"
                 >
                   <span
-                    className="w-2 h-2 rounded-full flex-shrink-0 ring-1 ring-white/80"
+                    className="w-2 h-2 rounded-full shrink-0 ring-1 ring-white/80"
                     style={{ background: color.bg }}
                     aria-hidden="true"
                   />
@@ -317,12 +317,12 @@ export function CalendarAvatarSidebar({
       )}
 
       {/* Bottom actions */}
-      <div className="w-full border-t border-warm-300/40 pt-2.5 mt-auto flex-shrink-0 flex flex-col items-center gap-2">
+      <div className="w-full border-t border-warm-300/40 pt-2.5 mt-auto shrink-0 flex flex-col items-center gap-2">
         <CalendarSyncButton variant="icon" />
         <Tooltip content="Manage feeds" side="right">
           <IconButton variant="default"
             onClick={() => onSyncSettings?.()}
-            className="w-12 h-12 rounded-lg flex items-center justify-center bg-warm-100/60 text-text-tertiary cursor-pointer transition-all duration-200 border-none flex-shrink-0 hover:text-warm-600 hover:bg-warm-100 active:bg-warm-200"
+            className="w-12 h-12 rounded-lg flex items-center justify-center bg-warm-100/60 text-text-tertiary cursor-pointer transition-all duration-200 border-none shrink-0 hover:text-warm-600 hover:bg-warm-100 active:bg-warm-200"
             aria-label="Manage feeds"
           >
             <Settings2 className="w-5 h-5" />

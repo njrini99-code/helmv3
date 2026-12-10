@@ -111,7 +111,7 @@ export function SourceTrustBadge({
       className={cn(
         'tracking-tight',
         interactive &&
-          'cursor-pointer hover:brightness-[0.97] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-1 focus-visible:ring-offset-cream-50',
+          'cursor-pointer hover:brightness-[0.97] active:scale-[0.97] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-1 focus-visible:ring-offset-cream-50',
         className,
       )}
       onClick={interactive ? handleClick : undefined}
@@ -143,7 +143,7 @@ export function SourceTrustBadge({
           {conf.low && (
             <IconWarning
               size={SIZE_TO_ICON[size] - 1}
-              className="flex-shrink-0"
+              className="shrink-0"
               aria-hidden="true"
             />
           )}

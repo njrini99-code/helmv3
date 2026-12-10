@@ -17,7 +17,7 @@ export default function Loading() {
         <Skeleton className="h-[3px] w-16 rounded-full" />
       </div>
 
-      <div className="grid grid-cols-1 gap-8 border-t border-[color:var(--hairline)] pt-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 border-t border-(--hairline) pt-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {[0, 1, 2].map((i) => (
             <PaperCard key={i} className="p-4 lg:p-5">
@@ -28,7 +28,7 @@ export default function Loading() {
                 </div>
                 <Skeleton variant="rectangular" width={96} height={32} className="rounded-lg" />
               </div>
-              <div className="mt-4 border-t border-[color:var(--hairline)] pt-3">
+              <div className="mt-4 border-t border-(--hairline) pt-3">
                 <Skeleton variant="text" width={80} height={12} />
               </div>
             </PaperCard>

@@ -35,7 +35,7 @@ function ChipRow({
     // chips above the timeline. The scroll is contained here, never the page.
     // From `md` the chips wrap as before.
     <nav
-      className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-wrap md:overflow-visible md:pb-0"
+      className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none md:flex-wrap md:overflow-visible md:pb-0"
       aria-label={ariaLabel}
     >
       <span className="shrink-0 text-xs font-medium uppercase tracking-widest text-warm-500">{label}</span>
@@ -47,7 +47,7 @@ function ChipRow({
           showCheck={false}
           selected={chip.selected}
           count={chip.count}
-          className="shrink-0 whitespace-nowrap [@media(pointer:coarse)]:min-h-11"
+          className="shrink-0 whitespace-nowrap pointer-coarse:min-h-11"
         >
           {chip.label}
         </FilterPillLink>

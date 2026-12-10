@@ -1249,7 +1249,7 @@ export function PremiumCalendarClient({
                 onSecondaryTimezoneChange={setSecondaryTimezone}
               />
               {!isMobile && (
-                <div className="flex items-center pl-3 flex-shrink-0">
+                <div className="flex items-center pl-3 shrink-0">
                   <NotificationCenter />
                 </div>
               )}

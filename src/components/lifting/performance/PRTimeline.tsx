@@ -164,7 +164,7 @@ export function PRTimeline({ progressions, loading = false }: Props) {
               >
                 {/* Timeline node */}
                 <span
-                  className="absolute -left-[1.5rem] top-1 flex h-5 w-5 items-center justify-center rounded-full bg-amber-50 ring-2 ring-amber-200 shadow-sm"
+                  className="absolute left-[-1.5rem] top-1 flex h-5 w-5 items-center justify-center rounded-full bg-amber-50 ring-2 ring-amber-200 shadow-sm"
                   aria-hidden="true"
                 >
                   <IconStar size={10} className="text-amber-500" />

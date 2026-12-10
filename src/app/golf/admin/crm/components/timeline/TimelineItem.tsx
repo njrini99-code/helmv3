@@ -107,13 +107,13 @@ export function TimelineItem({ item }: TimelineItemProps) {
           <span className="text-sm font-medium text-text-primary truncate">
             {item.title}
           </span>
-          <span className="text-xs text-text-tertiary tabular-nums flex-shrink-0">
+          <span className="text-xs text-text-tertiary tabular-nums shrink-0">
             {relTime}
           </span>
         </div>
 
         {item.body && (
-          <p className="text-xs text-text-tertiary mt-0.5 leading-relaxed whitespace-pre-wrap break-words">
+          <p className="text-xs text-text-tertiary mt-0.5 leading-relaxed whitespace-pre-wrap wrap-break-word">
             {item.body}
           </p>
         )}

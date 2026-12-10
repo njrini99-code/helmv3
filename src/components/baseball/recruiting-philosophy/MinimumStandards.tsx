@@ -199,8 +199,8 @@ export function MinimumStandards({ values, onChange }: MinimumStandardsProps) {
                     toggleStandard(config.key, config);
                   }}
                   className={cn(
-                    'relative mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md border-2 transition-colors',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2',
+                    'relative mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors',
+                    'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2',
                     "before:absolute before:-inset-3 before:content-['']",
                     isEnabled
                       ? 'bg-primary-500 border-primary-500 text-white'

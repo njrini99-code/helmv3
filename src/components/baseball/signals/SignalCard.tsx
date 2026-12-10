@@ -95,7 +95,7 @@ function EvidenceList({ evidence }: { evidence: string }) {
           key={i}
           className="flex items-start gap-2 font-annual text-body-sm leading-relaxed text-text-tertiary"
         >
-          <IconList size={11} aria-hidden className="mt-0.5 flex-shrink-0 text-text-tertiary" />
+          <IconList size={11} aria-hidden className="mt-0.5 shrink-0 text-text-tertiary" />
           <span>{item}</span>
         </li>
       ))}
@@ -200,7 +200,7 @@ export function SignalCard({
               </div>
 
               {/* Source chip + Source drawer trigger + Detail slide-over trigger (min 44px). */}
-              <div className="flex flex-shrink-0 items-center gap-1">
+              <div className="flex shrink-0 items-center gap-1">
                 <SourceTrustBadge trust={signal.trust} provenance={signal.provenance} size="sm" />
                 <IconButton
                   variant="ghost"
@@ -287,7 +287,7 @@ export function SignalCard({
 
             {/* ── Interactions (capability-aware) ─────────────────────── */}
             {canManage && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[color:var(--hairline)] pt-3">
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-(--hairline) pt-3">
                 {isOpen && (
                   <>
                     {signal.disposition === 'new' && (

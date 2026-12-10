@@ -17,7 +17,7 @@ export default function CollegeInterestLoading() {
                 <Skeleton className="h-3 w-24 rounded" />
                 <Skeleton className="h-7 w-12 rounded" />
               </div>
-              <Skeleton className="w-10 h-10 rounded-full flex-shrink-0 ml-2" />
+              <Skeleton className="w-10 h-10 rounded-full shrink-0 ml-2" />
             </div>
           </PaperCard>
         ))}
@@ -41,7 +41,7 @@ export default function CollegeInterestLoading() {
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="border border-warm-200 rounded-lg p-4 space-y-3">
               <div className="flex items-start gap-4">
-                <Skeleton className="w-10 h-10 rounded-full flex-shrink-0" />
+                <Skeleton className="w-10 h-10 rounded-full shrink-0" />
                 <div className="flex-1 space-y-2">
                   <Skeleton className="h-4 w-40 rounded" />
                   <Skeleton className="h-3 w-28 rounded" />

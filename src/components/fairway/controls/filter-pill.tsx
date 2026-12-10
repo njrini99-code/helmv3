@@ -35,8 +35,8 @@ export interface FilterPillProps
 // Touch screens get the 44pt HIG minimum; a mouse keeps the compact height
 // (same rule as the segmented control).
 const sizeStyles: Record<'sm' | 'md', string> = {
-  sm: 'min-h-[30px] [@media(pointer:coarse)]:min-h-[44px] px-3 text-[12px] gap-1.5',
-  md: 'min-h-[36px] [@media(pointer:coarse)]:min-h-[44px] px-3.5 text-[13px] gap-1.5',
+  sm: 'min-h-[30px] pointer-coarse:min-h-[44px] px-3 text-[12px] gap-1.5',
+  md: 'min-h-[36px] pointer-coarse:min-h-[44px] px-3.5 text-[13px] gap-1.5',
 };
 
 /** The pill's visuals, shared by the <button> and <a> forms below. */
@@ -77,12 +77,12 @@ function PillContents({
         // gates reduced motion. strokeWidth stays 2.5: an intentional bold glyph so
         // the 14px selected-state check stays legible inside the tinted pill.
         <Check
-          className="h-3.5 w-3.5 flex-shrink-0 origin-center motion-safe:animate-check-bounce"
+          className="h-3.5 w-3.5 shrink-0 origin-center motion-safe:animate-check-bounce"
           strokeWidth={2.5}
           aria-hidden="true"
         />
       ) : (
-        icon && <span className="flex-shrink-0 [&_svg]:h-3.5 [&_svg]:w-3.5">{icon}</span>
+        icon && <span className="shrink-0 [&_svg]:h-3.5 [&_svg]:w-3.5">{icon}</span>
       )}
       <span>{children}</span>
       {typeof count === 'number' && (

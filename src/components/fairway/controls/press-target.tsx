@@ -62,7 +62,7 @@ export const PressTarget = forwardRef<HTMLButtonElement, PressTargetProps>(
         type={type}
         onClick={handleClick}
         className={cn(
-          'outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
+          'outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
           'disabled:pointer-events-none disabled:opacity-50',
           fwTransition,
           fwPressSurface,

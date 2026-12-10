@@ -35,7 +35,7 @@ export function StatusDot({
     <div className="flex items-center gap-2">
       <span
         className={cn(
-          'rounded-full flex-shrink-0',
+          'rounded-full shrink-0',
           sizeClass,
           variantColors[variant],
           pulse && 'animate-pulse',
@@ -73,7 +73,7 @@ export function PipelineStatusDot({
 
   return (
     <div className="flex items-center gap-2">
-      <span className={cn('w-2 h-2 rounded-full flex-shrink-0', colorClass)} />
+      <span className={cn('w-2 h-2 rounded-full shrink-0', colorClass)} />
       {showLabel && (
         <span className="text-sm leading-relaxed text-warm-600">{labelText}</span>
       )}

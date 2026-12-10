@@ -46,7 +46,7 @@ export function ClayCanvas({ children, label, grid = true, aspect, className }: 
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-fw-lg bg-[var(--clay)] text-[color:var(--chalk)]',
+        'relative overflow-hidden rounded-fw-lg bg-(--clay) text-(--chalk)',
         aspect,
         className,
       )}
@@ -56,7 +56,7 @@ export function ClayCanvas({ children, label, grid = true, aspect, className }: 
       ) : null}
       <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: SCANLINE_VIGNETTE }} />
       {label ? (
-        <span className="pointer-events-none absolute left-4 top-3 z-10 text-eyebrow font-semibold uppercase tracking-[0.18em] text-[color:var(--chalk)]/70">
+        <span className="pointer-events-none absolute left-4 top-3 z-10 text-eyebrow font-semibold uppercase tracking-[0.18em] text-(--chalk)/70">
           {label}
         </span>
       ) : null}

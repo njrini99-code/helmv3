@@ -71,7 +71,7 @@ export default async function BaseballLandingPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[var(--paper-canvas)]">
+    <div className="min-h-dvh bg-(--paper-canvas)">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-primary-600 focus:px-4 focus:py-2 focus:text-white focus:shadow-lg"
@@ -152,7 +152,7 @@ export default async function BaseballLandingPage() {
 
 function MarketingHeader() {
   return (
-    <header className="border-b border-[color:var(--hairline)] bg-[var(--paper)]">
+    <header className="border-b border-(--hairline) bg-(--paper)">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-6">
         {/* SWP-25: the home link stands the full 44 tall. */}
         <Link href="/" className="flex min-h-11 items-center gap-2">
@@ -161,7 +161,7 @@ function MarketingHeader() {
         </Link>
         <Link
           href="/baseball/login"
-          className="inline-flex min-h-[44px] items-center rounded-full border border-[color:var(--hairline)] px-4 text-body-sm font-medium text-text-primary transition-colors hover:bg-[var(--paper-canvas)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus/40 focus-visible:ring-offset-2"
+          className="inline-flex min-h-[44px] items-center rounded-full border border-(--hairline) px-4 text-body-sm font-medium text-text-primary transition-colors hover:bg-(--paper-canvas) focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus/40 focus-visible:ring-offset-2"
         >
           Sign in
         </Link>
@@ -321,7 +321,7 @@ function PassportVisual() {
 
 function ClosingCta() {
   return (
-    <section className="border-t border-[color:var(--hairline)] bg-[var(--paper)] px-5 py-14 text-center sm:px-6 sm:py-20">
+    <section className="border-t border-(--hairline) bg-(--paper) px-5 py-14 text-center sm:px-6 sm:py-20">
       <div className="mx-auto max-w-2xl">
         <h2 className="font-annual text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">
           Built for coaches who are done juggling spreadsheets.

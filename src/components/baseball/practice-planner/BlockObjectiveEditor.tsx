@@ -286,7 +286,7 @@ export function BlockObjectiveEditor({
               value={focusArea}
               onChange={(e) => setFocusArea(e.target.value)}
               placeholder="Two-strike approach"
-              className="w-full rounded-lg border border-warm-200 px-2 py-1.5 text-sm focus:border-primary-400 focus:outline-none min-h-0"
+              className="w-full rounded-lg border border-warm-200 px-2 py-1.5 text-sm focus:border-primary-400 focus:outline-hidden min-h-0"
             />
           </label>
 
@@ -298,7 +298,7 @@ export function BlockObjectiveEditor({
               <NativeSelect
                 value={targetMetric}
                 onChange={(e) => setTargetMetric(e.target.value)}
-                className="w-full rounded-lg border border-warm-200 px-2 py-1.5 text-sm focus:border-primary-400 focus:outline-none"
+                className="w-full rounded-lg border border-warm-200 px-2 py-1.5 text-sm focus:border-primary-400 focus:outline-hidden"
                 aria-label="Target metric"
               >
                 <option value="">No metric (track completion)</option>
@@ -322,7 +322,7 @@ export function BlockObjectiveEditor({
                 value={repsPlanned}
                 onChange={(e) => setRepsPlanned(e.target.value)}
                 placeholder="e.g. 30"
-                className="w-full rounded-lg border border-warm-200 px-2 py-1.5 text-sm focus:border-primary-400 focus:outline-none min-h-0"
+                className="w-full rounded-lg border border-warm-200 px-2 py-1.5 text-sm focus:border-primary-400 focus:outline-hidden min-h-0"
               />
             </label>
           </div>

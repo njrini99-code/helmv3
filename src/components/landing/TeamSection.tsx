@@ -49,7 +49,7 @@ function StatCard({ icon, value, label }: { icon: ReactNode; value: string; labe
             and the reserved two-line box keeps all three figures on one baseline
             whichever way each label happens to break at a given device width —
             the raggedness that made this row look different on every phone. */}
-        <div className="mt-1.5 min-h-[2.5em] text-[0.6875rem] font-normal leading-tight text-text-tertiary [text-wrap:balance] sm:mt-0 sm:min-h-0 sm:text-caption">
+        <div className="mt-1.5 min-h-[2.5em] text-[0.6875rem] font-normal leading-tight text-text-tertiary text-balance sm:mt-0 sm:min-h-0 sm:text-caption">
           {label}
         </div>
       </div>
@@ -63,12 +63,12 @@ function SectionHeading() {
       <Reveal wipeOnly data-parallax="22" className="mx-auto mb-[clamp(22px,3vh,38px)] max-w-[600px] text-center">
         <div className="font-fw-mono text-[0.719rem] uppercase tracking-[0.18em] text-accent-700">Team Management</div>
         <h2
-          className="mt-4 text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.06] tracking-[-0.02em] text-text-primary [text-wrap:balance]"
+          className="mt-4 text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.06] tracking-tight text-text-primary text-balance"
           style={{ fontWeight: 600 }}
         >
           No more group chats.
         </h2>
-        <p className="mt-5 text-[clamp(1rem,1.3vw,1.12rem)] leading-relaxed text-text-secondary [text-wrap:pretty]">
+        <p className="mt-5 text-[clamp(1rem,1.3vw,1.12rem)] leading-relaxed text-text-secondary text-pretty">
           Roster, travel, class schedules, qualifiers, development, and announcements run in one place — so the
           program moves on a system, not a group chat.
         </p>

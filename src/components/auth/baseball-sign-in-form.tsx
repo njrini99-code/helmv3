@@ -136,7 +136,7 @@ export function BaseballSignInForm() {
             // the top of that Input and steal its taps. Growing the row's
             // own height by ~24px (centered via the parent's `items-center`)
             // is the only enlargement that doesn't risk that.
-            className="inline-flex min-h-[44px] items-center rounded py-2.5 text-xs font-medium text-grade-plus transition-colors hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2"
+            className="inline-flex min-h-[44px] items-center rounded py-2.5 text-xs font-medium text-grade-plus transition-colors hover:text-primary-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2"
           >
             Forgot password?
           </Link>

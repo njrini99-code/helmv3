@@ -32,15 +32,15 @@ export interface CheckboxProps
 }
 
 const boxBase = cn(
-  "flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center rounded",
+  "flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded",
   "border border-border-control bg-surface text-text-on-accent",
-  "transition-[background-color,border-color,box-shadow] [transition-duration:var(--fw-dur-fast)] [transition-timing-function:var(--fw-ease-soft)]",
+  "transition-[background-color,border-color,box-shadow] duration-(--fw-dur-fast) ease-(--fw-ease-soft)",
   // checked / indeterminate → green fill
-  "data-[checked]:border-accent-500 data-[checked]:bg-accent-500",
-  "data-[indeterminate]:border-accent-500 data-[indeterminate]:bg-accent-500",
+  "data-checked:border-accent-500 data-checked:bg-accent-500",
+  "data-indeterminate:border-accent-500 data-indeterminate:bg-accent-500",
   // focus ring survives black + cream
-  "outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
-  "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
+  "outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+  "data-disabled:cursor-not-allowed data-disabled:opacity-50",
 );
 
 /**
@@ -130,7 +130,7 @@ export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
         data-slot="checkbox-label"
         className={cn(
           "flex cursor-pointer items-start gap-2.5 py-1 group",
-          "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
+          "has-disabled:cursor-not-allowed has-disabled:opacity-60",
           className,
         )}
       >

@@ -130,7 +130,7 @@ function SchoolCard({
         </div>
 
         {/* Engagement */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-[color:var(--hairline)] pt-3">
+        <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-(--hairline) pt-3">
           <RuledStatLine label="Views" value={school.profile_views} ink="team" size="row" />
           {school.watchlist_added ? <InkBadge label="On Watchlist" tone="team" variant="soft" /> : null}
         </div>
@@ -142,7 +142,7 @@ function SchoolCard({
         )}
 
         <div className="mt-4 flex items-center justify-between">
-          <span className="text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+          <span className="text-eyebrow uppercase tracking-widest text-text-tertiary">
             Added {formatRelativeTime(school.created_at)}
           </span>
           {school.organization_id && (
@@ -163,14 +163,14 @@ function TimelineEvent({ event }: { event: JourneyEvent }) {
   return (
     <div className="flex gap-3">
       <div className="flex flex-col items-center">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[color:var(--hairline)] bg-[var(--paper)]">
+        <div className="flex h-8 w-8 items-center justify-center rounded-full border border-(--hairline) bg-(--paper)">
           {getEventIcon(event.type)}
         </div>
-        <div className="mt-2 w-px flex-1 bg-[color:var(--hairline)]" />
+        <div className="mt-2 w-px flex-1 bg-(--hairline)" />
       </div>
       <div className="flex-1 pb-6">
         <p className="font-annual text-body-sm leading-relaxed text-text-secondary">{event.description}</p>
-        <p className="mt-1 text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+        <p className="mt-1 text-eyebrow uppercase tracking-widest text-text-tertiary">
           {formatRelativeTime(event.timestamp)}
         </p>
       </div>
@@ -238,7 +238,7 @@ export default function JourneyClient() {
         actions={
           <Link
             href="/baseball/dashboard/colleges"
-            className="inline-flex items-center gap-2 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] px-3 py-1.5 font-annual text-sm font-medium text-text-primary hover:bg-[color:var(--paper-canvas)]"
+            className="inline-flex items-center gap-2 rounded-fw-md border border-(--hairline) bg-(--paper) px-3 py-1.5 font-annual text-sm font-medium text-text-primary hover:bg-(--paper-canvas)"
           >
             <IconPlus size={16} />
             Add Schools
@@ -264,7 +264,7 @@ export default function JourneyClient() {
         />
       )}
 
-      <div className="grid grid-cols-1 gap-8 border-t border-[color:var(--hairline)] pt-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 border-t border-(--hairline) pt-6 lg:grid-cols-3">
         {/* Schools List */}
         <div className="space-y-4 lg:col-span-2">
           <Eyebrow as="h2" ink="team">Your Schools</Eyebrow>
@@ -301,7 +301,7 @@ export default function JourneyClient() {
               <div className="py-8 text-center">
                 <IconCalendar size={28} className="mx-auto mb-2 text-text-tertiary" />
                 <p className="font-annual text-body-sm text-text-secondary">No activity yet</p>
-                <p className="mt-1 text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+                <p className="mt-1 text-eyebrow uppercase tracking-widest text-text-tertiary">
                   Activity from coaches will appear here
                 </p>
               </div>

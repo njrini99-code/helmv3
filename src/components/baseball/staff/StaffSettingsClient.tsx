@@ -467,7 +467,7 @@ export function StaffSettingsClient({ initialData }: StaffSettingsClientProps) {
                         variant="ghost"
                         onClick={() => applyPreset(p)}
                         haptic="none"
-                        className="min-h-[44px] rounded-full border border-[color:var(--hairline)] bg-[var(--paper)] px-3 py-1.5 font-annual text-body-sm font-medium text-text-secondary hover:border-grade-plus/40 hover:bg-grade-plus/5 hover:text-grade-plus"
+                        className="min-h-[44px] rounded-full border border-(--hairline) bg-(--paper) px-3 py-1.5 font-annual text-body-sm font-medium text-text-secondary hover:border-grade-plus/40 hover:bg-grade-plus/5 hover:text-grade-plus"
                       >
                         {p.label}
                       </Button>
@@ -792,12 +792,12 @@ function CapabilityMatrix({ value, onChange, disabled }: CapabilityMatrixProps) 
             className={`min-h-0 h-auto items-start justify-start gap-3 rounded-fw-md border p-3 text-left font-normal ${
               on
                 ? 'border-grade-plus/40 bg-grade-plus/5 hover:bg-grade-plus/5'
-                : 'border-[color:var(--hairline)] bg-[var(--paper)] hover:border-text-tertiary/40'
+                : 'border-(--hairline) bg-(--paper) hover:border-text-tertiary/40'
             }`}
           >
             <span
               className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-fw-sm border transition-colors ${
-                on ? 'border-grade-plus bg-grade-plus text-white' : 'border-[color:var(--hairline)] bg-[var(--paper)]'
+                on ? 'border-grade-plus bg-grade-plus text-white' : 'border-(--hairline) bg-(--paper)'
               }`}
             >
               {on && <IconCheck size={13} />}

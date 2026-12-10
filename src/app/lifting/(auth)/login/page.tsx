@@ -77,7 +77,7 @@ function LoginContent() {
       {/* Skip nav */}
       <a
         href="#login-form"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-4 focus:left-4 bg-primary-600 text-white px-4 py-2 rounded-lg font-medium shadow-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-4 focus:left-4 bg-primary-600 text-white px-4 py-2 rounded-lg font-medium shadow-lg focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
       >
         Skip to login form
       </a>
@@ -85,17 +85,17 @@ function LoginContent() {
       {/* Animated orbs — helm green palette */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
-          className="absolute w-[500px] h-[500px] -top-32 -right-32 rounded-full bg-gradient-to-br from-primary-400/30 to-primary-600/20 blur-3xl"
+          className="absolute w-[500px] h-[500px] -top-32 -right-32 rounded-full bg-linear-to-br from-primary-400/30 to-primary-600/20 blur-3xl"
           animate={{ x: [0, 30, 0], y: [0, -20, 0], scale: [1, 1.05, 1] }}
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 15, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.div
-          className="absolute w-[400px] h-[400px] -bottom-24 -left-24 rounded-full bg-gradient-to-tr from-primary-400/25 to-primary-400/20 blur-3xl"
+          className="absolute w-[400px] h-[400px] -bottom-24 -left-24 rounded-full bg-linear-to-tr from-primary-400/25 to-primary-400/20 blur-3xl"
           animate={{ x: [0, -25, 0], y: [0, 25, 0], scale: [1, 0.95, 1] }}
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 18, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
         />
         <motion.div
-          className="absolute w-[200px] h-[200px] top-20 left-[10%] rounded-full bg-gradient-to-br from-primary-300/20 to-primary-400/15 blur-2xl hidden sm:block"
+          className="absolute w-[200px] h-[200px] top-20 left-[10%] rounded-full bg-linear-to-br from-primary-300/20 to-primary-400/15 blur-2xl hidden sm:block"
           animate={{ x: [0, 20, 0], y: [0, -15, 0] }}
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 12, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
         />
@@ -146,7 +146,7 @@ function LoginContent() {
             animate={{ opacity: 1, y: 0 }}
             transition={prefersReducedMotion ? { duration: 0 } : { delay: 0.3, duration: 0.5 }}
           >
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-warm-900 mb-2">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-warm-900 mb-2">
               Welcome back
             </h2>
             <p className="text-warm-500 text-sm">Sign in to manage your strength programs</p>
@@ -201,7 +201,7 @@ function LoginContent() {
                     className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl flex items-start gap-2.5"
                     role="alert"
                   >
-                    <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                     <span>{error}</span>
                   </div>
                 )}

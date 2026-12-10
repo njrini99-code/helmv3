@@ -237,7 +237,7 @@ export function LineupBuilder({ roster, onSave, initialLineup, initialName }: Li
               >
                 <div className="flex items-center gap-4">
                   {/* Order Number */}
-                  <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-warm-100 flex items-center justify-center">
+                  <div className="shrink-0 w-10 h-10 rounded-lg bg-warm-100 flex items-center justify-center">
                     <span className="font-semibold text-warm-700">{slot.order}</span>
                   </div>
 
@@ -303,7 +303,7 @@ export function LineupBuilder({ roster, onSave, initialLineup, initialName }: Li
                     onDragStart={() => handleDragStart(player)}
                   >
                     <div className="flex items-center gap-3">
-                      <IconMoreVertical size={16} className="text-warm-400 flex-shrink-0" />
+                      <IconMoreVertical size={16} className="text-warm-400 shrink-0" />
                       <Avatar decorative
                         name={getFullName(player.first_name, player.last_name)}
                         src={player.avatar_url || undefined}

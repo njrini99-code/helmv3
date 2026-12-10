@@ -50,7 +50,7 @@ export function StepProgress({ current, total, label }: StepProgressProps) {
       <Eyebrow ink="muted" className="text-center">
         {`STEP ${stepTag} OF ${totalTag} · ${label}`}
       </Eyebrow>
-      <div className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-[color:var(--hairline)]">
+      <div className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-(--hairline)">
         <m.div
           className="h-full origin-left rounded-full bg-grade-plus"
           initial={reduced ? false : { width: 0 }}

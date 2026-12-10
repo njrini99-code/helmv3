@@ -194,7 +194,7 @@ export default async function ClubhouseExperiencePage({ searchParams }: { search
 function VitalsTable({ rows, phoneHref }: { rows: VitalRow[]; phoneHref: (page: string) => string }) {
   return (
     <div className="overflow-x-auto rounded-fw-md border border-border-subtle bg-surface">
-      <table className="w-full min-w-[36rem] text-left text-body-sm">
+      <table className="w-full min-w-xl text-left text-body-sm">
         <caption className="sr-only">Vitals p75 per page and platform</caption>
         <thead className="border-b border-border-subtle bg-surface-sunken text-caption uppercase tracking-wide text-text-tertiary">
           <tr>

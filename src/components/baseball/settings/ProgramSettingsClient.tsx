@@ -451,7 +451,7 @@ export function ProgramSettingsClient({ data }: Props) {
                     'h-auto text-left rounded-fw-md border p-4 transition-all flex-col items-start justify-start',
                     active
                       ? 'border-grade-plus bg-grade-plus/10 ring-1 ring-grade-plus/30'
-                      : 'border-[color:var(--hairline)] bg-[var(--paper)] hover:border-grade-plus/40',
+                      : 'border-(--hairline) bg-(--paper) hover:border-grade-plus/40',
                     (!canEdit || isPending) && 'cursor-not-allowed opacity-70',
                   )}
                 >
@@ -585,7 +585,7 @@ export function ProgramSettingsClient({ data }: Props) {
                     'flex-1 rounded-fw-md border px-3 py-2 text-sm font-medium capitalize transition-colors',
                     settings.performance_module_depth === depth
                       ? 'border-grade-plus bg-grade-plus/10 text-grade-plus'
-                      : 'border-[color:var(--hairline)] bg-[var(--paper)] text-text-secondary hover:border-grade-plus/40',
+                      : 'border-(--hairline) bg-(--paper) text-text-secondary hover:border-grade-plus/40',
                     !canEdit && 'cursor-not-allowed opacity-70',
                   )}
                 >
@@ -675,7 +675,7 @@ export function ProgramSettingsClient({ data }: Props) {
                     'flex-1 rounded-fw-md border px-3 py-2 text-sm font-medium transition-colors',
                     settings.scout_packet_visibility === vis
                       ? 'border-grade-plus bg-grade-plus/10 text-grade-plus'
-                      : 'border-[color:var(--hairline)] bg-[var(--paper)] text-text-secondary hover:border-grade-plus/40',
+                      : 'border-(--hairline) bg-(--paper) text-text-secondary hover:border-grade-plus/40',
                     (!canEdit || !settings.scout_access_enabled) &&
                       'cursor-not-allowed opacity-70',
                   )}
@@ -764,7 +764,7 @@ export function ProgramSettingsClient({ data }: Props) {
                   // and its own ring disagreed. Both now read `grade-plus` over
                   // paper, matching the identical range rows on Coaching
                   // Philosophy.
-                  className="flex-1 cursor-pointer accent-grade-plus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--paper)] disabled:cursor-not-allowed disabled:opacity-70"
+                  className="flex-1 cursor-pointer accent-grade-plus focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus/45 focus-visible:ring-offset-2 focus-visible:ring-offset-(--paper) disabled:cursor-not-allowed disabled:opacity-70"
                   aria-label="AI confidence threshold"
                   aria-valuetext={`${Math.round(settings.ai_confidence_threshold * 100)} percent`}
                 />
@@ -799,7 +799,7 @@ export function ProgramSettingsClient({ data }: Props) {
 
           {/* Enforcement note — these gates are NOT cosmetic; they govern the
               engine on every generation. */}
-          <p className="rounded-fw-md border border-[color:var(--hairline)] bg-grade-plus/[0.06] px-3 py-2 text-xs leading-relaxed text-text-secondary">
+          <p className="rounded-fw-md border border-(--hairline) bg-grade-plus/6 px-3 py-2 text-xs leading-relaxed text-text-secondary">
             These controls are enforced by the CoachHelm engine on every run. With AI
             off, no signals or briefs generate. Player-visible AI is held to staff
             approval when required, low-confidence and source-less outputs are
@@ -916,7 +916,7 @@ export function ProgramSettingsClient({ data }: Props) {
               identity action. Brand accent + theme live on the settings doc. */}
           <Field label="Logo URL" hint="A square PNG/SVG reads best.">
             <div className="flex items-center gap-3">
-              <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] text-text-tertiary">
+              <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-fw-md border border-(--hairline) bg-(--paper) text-text-tertiary">
                 {/* Placeholder sits underneath; a broken URL reveals it because the
                     <img> hides itself on error rather than showing a broken glyph. */}
                 <IconImage size={20} aria-hidden />
@@ -925,7 +925,7 @@ export function ProgramSettingsClient({ data }: Props) {
                     key={identity.logo_url}
                     src={identity.logo_url}
                     alt="Program logo preview"
-                    className="absolute inset-0 h-full w-full bg-[var(--paper)] object-contain"
+                    className="absolute inset-0 h-full w-full bg-(--paper) object-contain"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
                     }}
@@ -957,7 +957,7 @@ export function ProgramSettingsClient({ data }: Props) {
                   onChange={(e) => patchIdentity('primary_color', e.target.value)}
                   className={cn(
                     // h-11: 44px tap-target floor (was h-10/40px).
-                    'h-11 w-14 shrink-0 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-1',
+                    'h-11 w-14 shrink-0 rounded-fw-md border border-(--hairline) bg-(--paper) p-1',
                     !canEdit && 'cursor-not-allowed opacity-70',
                   )}
                 />
@@ -982,7 +982,7 @@ export function ProgramSettingsClient({ data }: Props) {
                   onChange={(e) => patchIdentity('secondary_color', e.target.value)}
                   className={cn(
                     // h-11: 44px tap-target floor (was h-10/40px).
-                    'h-11 w-14 shrink-0 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-1',
+                    'h-11 w-14 shrink-0 rounded-fw-md border border-(--hairline) bg-(--paper) p-1',
                     !canEdit && 'cursor-not-allowed opacity-70',
                   )}
                 />
@@ -1023,7 +1023,7 @@ export function ProgramSettingsClient({ data }: Props) {
                 onChange={(e) => patch('brand_accent', e.target.value)}
                 className={cn(
                   // h-11: 44px tap-target floor (was h-10/40px).
-                  'h-11 w-14 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-1',
+                  'h-11 w-14 rounded-fw-md border border-(--hairline) bg-(--paper) p-1',
                   !canEdit && 'cursor-not-allowed opacity-70',
                 )}
               />
@@ -1059,7 +1059,7 @@ export function ProgramSettingsClient({ data }: Props) {
                     'flex-1 rounded-fw-md border px-3 py-2 text-sm font-medium capitalize transition-colors',
                     settings.appearance_theme === theme
                       ? 'border-grade-plus bg-grade-plus/10 text-grade-plus'
-                      : 'border-[color:var(--hairline)] bg-[var(--paper)] text-text-secondary hover:border-grade-plus/40',
+                      : 'border-(--hairline) bg-(--paper) text-text-secondary hover:border-grade-plus/40',
                     !canEdit && 'cursor-not-allowed opacity-70',
                   )}
                 >
@@ -1095,7 +1095,7 @@ export function ProgramSettingsClient({ data }: Props) {
                     'flex-1 rounded-fw-md border px-3 py-2 text-sm font-medium transition-colors',
                     settings.season_archive_policy === policy
                       ? 'border-grade-plus bg-grade-plus/10 text-grade-plus'
-                      : 'border-[color:var(--hairline)] bg-[var(--paper)] text-text-secondary hover:border-grade-plus/40',
+                      : 'border-(--hairline) bg-(--paper) text-text-secondary hover:border-grade-plus/40',
                     !canEdit && 'cursor-not-allowed opacity-70',
                   )}
                 >
@@ -1115,7 +1115,7 @@ export function ProgramSettingsClient({ data }: Props) {
             where there's no bottom nav to clear — same idiom the Messages
             sticky footer uses. */}
         {canEdit && hasUnsaved && (
-          <div className="sticky bottom-[calc(1rem+var(--golf-mobile-bottom-nav-offset,0px))] z-[var(--fw-z-sticky)] flex justify-end">
+          <div className="sticky bottom-[calc(1rem+var(--golf-mobile-bottom-nav-offset,0px))] z-(--fw-z-sticky) flex justify-end">
             <Button onClick={handleSave} isLoading={isPending}>
               Save Changes
             </Button>

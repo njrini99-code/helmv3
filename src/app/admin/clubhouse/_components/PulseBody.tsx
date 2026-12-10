@@ -66,7 +66,7 @@ export function PulseBody({
                 href={withLive(clubhouseHref.page(t.page), scope, live)}
                 data-br={BR.pulse.pageTile}
                 className={cn(
-                  'flex h-full min-w-0 flex-col gap-1 rounded-fw-md border px-2.5 py-2 hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500',
+                  'flex h-full min-w-0 flex-col gap-1 rounded-fw-md border px-2.5 py-2 hover:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500',
                   t.quiet || t.alerting ? 'border-fw-danger/40' : 'border-border-subtle',
                 )}
               >
@@ -95,9 +95,9 @@ export function PulseBody({
                 <Link
                   href={withLive(clubhouseHref.code(w.bridgeId ?? graph.chIndex[w.code] ?? w.code), scope, live)}
                   data-br={BR.pulse.watchedRow}
-                  className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-1 py-2.5 hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                  className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-1 py-2.5 hover:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
                 >
-                  <span className="min-w-0 break-words font-fw-mono text-caption text-text-primary">
+                  <span className="min-w-0 wrap-break-word font-fw-mono text-caption text-text-primary">
                     {w.code}
                     {w.page ? <span className="text-text-tertiary"> · {w.page}</span> : null}
                   </span>
@@ -130,9 +130,9 @@ export function PulseBody({
                   <Link
                     href={withLive(clubhouseHref.action(actionIdFor(graph, stat.act)), scope, live)}
                     data-br={BR.pulse.actionRow}
-                    className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-1 py-2.5 hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                    className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-1 py-2.5 hover:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
                   >
-                    <span className="min-w-0 break-words font-fw-mono text-caption text-text-primary">{stat.act}</span>
+                    <span className="min-w-0 wrap-break-word font-fw-mono text-caption text-text-primary">{stat.act}</span>
                     <span className="flex items-center gap-2 font-fw-mono text-caption tabular-nums text-text-secondary">
                       {pctText(stat.rate)} of {stat.tries} · p95 {msText(stat.p95)}
                       {alert ? <SeverityTag severity={alert.severity} /> : null}
@@ -154,7 +154,7 @@ export function PulseBody({
             <Link
               href={withLive(liveHref.release(model.release.release), scope, live)}
               data-br={BR.pulse.releaseCard}
-              className="block min-w-0 rounded-fw-md border border-border-subtle px-3 py-2.5 hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+              className="block min-w-0 rounded-fw-md border border-border-subtle px-3 py-2.5 hover:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
             >
               <span className="font-fw-mono text-body-sm font-semibold tabular-nums text-text-primary">{model.release.release.slice(0, 7)}</span>
               <span className="text-caption text-text-tertiary">{model.release.base ? ` against ${model.release.base.slice(0, 7)}` : ' (no earlier release in the last day)'}</span>
@@ -183,9 +183,9 @@ export function NewIncidents({ incidents }: { incidents: readonly PulseIncident[
               <Link
                 href={i.linkTarget ?? liveHref.incident(i.id)}
                 data-br={BR.pulse.incidentRow}
-                className="block min-w-0 px-1 py-2.5 hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                className="block min-w-0 px-1 py-2.5 hover:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
               >
-                <span className="block min-w-0 break-words text-body-sm text-text-primary">{i.title}</span>
+                <span className="block min-w-0 wrap-break-word text-body-sm text-text-primary">{i.title}</span>
                 <span className="font-fw-mono text-caption tabular-nums text-text-tertiary">
                   {i.severity} · {i.occurrences}× · {i.affectedUsers} people · first <LocalTime iso={i.firstSeen} />
                 </span>

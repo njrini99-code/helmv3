@@ -28,7 +28,7 @@ export default function EventsLoading() {
               <Skeleton variant="text" width={160} height={16} className="mb-3" />
               <div className="space-y-3">
                 {[0, 1, 2].map((i) => (
-                  <div key={i} className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-4">
+                  <div key={i} className="rounded-card border border-(--hairline) bg-(--paper) p-4">
                     <div className="flex items-start gap-4">
                       <Skeleton variant="rectangular" width={48} height={48} className="rounded-xl" />
                       <div className="flex-1 space-y-2">

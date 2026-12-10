@@ -115,7 +115,7 @@ export default function ForgotPasswordPage() {
             </div>
             <div className="rounded-xl border border-grade-plus/25 bg-grade-plus/10 px-4 py-3">
               <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-grade-plus" aria-hidden />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-grade-plus" aria-hidden />
                 <div className="text-sm text-primary-700">
                   <p>Click the link in the email to reset your password.</p>
                   <p className="mt-1 text-primary-600">The link will expire in 1 hour.</p>

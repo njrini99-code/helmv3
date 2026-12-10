@@ -19,18 +19,18 @@ export function ProgressTracker({ completed, total }: ProgressTrackerProps) {
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
 
   return (
-    <div className="rounded-fw-md border border-[color:var(--hairline)] bg-[color:var(--paper-canvas)] p-4">
+    <div className="rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-4">
       <div className="flex items-center justify-between font-annual text-body-sm text-text-secondary">
         <span>Overall Progress</span>
         <span className="font-medium text-text-primary">{percent}%</span>
       </div>
-      <div className="mt-3 h-2 rounded-full bg-[color:var(--hairline)]">
+      <div className="mt-3 h-2 rounded-full bg-(--hairline)">
         <div
-          className={cn('h-2 rounded-full bg-grade-plus', percent === 0 && 'bg-[color:var(--hairline)]')}
+          className={cn('h-2 rounded-full bg-grade-plus', percent === 0 && 'bg-(--hairline)')}
           style={{ width: `${percent}%` }}
         />
       </div>
-      <p className="mt-2 font-annual text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+      <p className="mt-2 font-annual text-eyebrow uppercase tracking-widest text-text-tertiary">
         {completed} of {total} goals completed
       </p>
     </div>

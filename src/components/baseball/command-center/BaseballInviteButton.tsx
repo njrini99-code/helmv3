@@ -164,7 +164,7 @@ export function BaseballInviteButton({
             onClick={() => handleOpenChange(false)}
             variant="ghost"
             size="sm"
-            className="flex-shrink-0"
+            className="shrink-0"
             aria-label="Close invite dialog"
           >
             <IconX size={20} />

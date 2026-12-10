@@ -354,7 +354,7 @@ export function InboundLeadsView({ onOpenCoach }: InboundLeadsViewProps = {}) {
                   className="flex items-center gap-4 px-6 py-4"
                 >
                   <div
-                    className="w-10 h-10 rounded-fw-md bg-canvas flex items-center justify-center flex-shrink-0"
+                    className="w-10 h-10 rounded-fw-md bg-canvas flex items-center justify-center shrink-0"
                     aria-hidden="true"
                   >
                     <IconPlay size={16} className="text-text-tertiary" />
@@ -381,7 +381,7 @@ export function InboundLeadsView({ onOpenCoach }: InboundLeadsViewProps = {}) {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     {session.matched_coach_id && onOpenCoach && (
                       <Button variant="ghost"
                         type="button"
@@ -549,7 +549,7 @@ export function InboundLeadsView({ onOpenCoach }: InboundLeadsViewProps = {}) {
                     {/* Status indicator */}
                     <div
                       className={cn(
-                        'w-10 h-10 rounded-fw-md flex items-center justify-center flex-shrink-0',
+                        'w-10 h-10 rounded-fw-md flex items-center justify-center shrink-0',
                         rowIsNew && 'bg-fw-warning-bg',
                         rowIsContacted && 'bg-accent-50',
                         rowIsScheduled && 'bg-surface-tint',
@@ -625,7 +625,7 @@ export function InboundLeadsView({ onOpenCoach }: InboundLeadsViewProps = {}) {
                     {/* Actions — wraps rather than overflowing now that a row
                         can carry up to 4 buttons (Mark Contacted / Mark
                         scheduled / Add to CRM / Decline) plus the mailto icon. */}
-                    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-shrink-0 sm:justify-end">
+                    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
                       {isDeclining ? (
                         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
                           <Input

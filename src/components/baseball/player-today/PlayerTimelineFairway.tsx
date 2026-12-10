@@ -146,7 +146,7 @@ function AckChip({
         "before:absolute before:-inset-x-1.5 before:-top-1.5 before:-bottom-3.5 before:content-['']",
         acknowledged
           ? 'border-transparent text-grade-plus'
-          : 'border-[color:var(--hairline)] text-text-tertiary hover:text-grade-plus',
+          : 'border-(--hairline) text-text-tertiary hover:text-grade-plus',
       )}
       style={
         acknowledged
@@ -270,7 +270,7 @@ export function PlayerTimelineFairway({
                       className="relative flex gap-4"
                     >
                       {/* Timeline node */}
-                      <div className="relative z-[1] flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[color:var(--hairline)] bg-[var(--paper)] text-text-secondary">
+                      <div className="relative z-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-(--hairline) bg-(--paper) text-text-secondary">
                         {eventIcon(ev.eventType)}
                       </div>
 

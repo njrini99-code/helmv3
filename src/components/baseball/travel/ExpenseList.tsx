@@ -95,7 +95,7 @@ export function ExpenseList({ expenses, onRefresh, isCoach }: ExpenseListProps) 
       <div className="py-8 text-center">
         <IconFileText size={28} className="mx-auto mb-2 text-text-tertiary" aria-hidden />
         <p className="font-annual text-body-sm text-text-secondary">No expenses yet</p>
-        <p className="mt-1 text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+        <p className="mt-1 text-eyebrow uppercase tracking-widest text-text-tertiary">
           {isCoach
             ? 'Add the first expense to start tracking costs for this trip'
             : 'No expenses have been recorded for this trip yet'}
@@ -105,7 +105,7 @@ export function ExpenseList({ expenses, onRefresh, isCoach }: ExpenseListProps) 
   }
 
   return (
-    <div className="divide-y divide-[color:var(--hairline)] rounded-fw-md border border-[color:var(--hairline)]">
+    <div className="divide-y divide-(--hairline) rounded-fw-md border border-(--hairline)">
       {expenses.map((expense, index) => {
         const config = CATEGORY_CONFIG[expense.category] || CATEGORY_CONFIG.other;
         const isExpanded = expandedId === expense.id;
@@ -129,7 +129,7 @@ export function ExpenseList({ expenses, onRefresh, isCoach }: ExpenseListProps) 
                 }
               }}
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color:var(--paper-canvas)]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--paper-canvas)">
                 <span className="text-lg" aria-hidden>{config.icon}</span>
               </div>
 
@@ -137,11 +137,11 @@ export function ExpenseList({ expenses, onRefresh, isCoach }: ExpenseListProps) 
                 <p className="truncate font-annual text-body-sm font-medium text-text-primary">
                   {expense.description || config.label}
                 </p>
-                <div className="mt-0.5 flex items-center gap-2 text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+                <div className="mt-0.5 flex items-center gap-2 text-eyebrow uppercase tracking-widest text-text-tertiary">
                   <span>{config.label}</span>
                   {expense.vendor_name && (
                     <>
-                      <span className="h-1 w-1 rounded-full bg-[color:var(--hairline)]" />
+                      <span className="h-1 w-1 rounded-full bg-(--hairline)" />
                       <span className="truncate normal-case tracking-normal">{expense.vendor_name}</span>
                     </>
                   )}
@@ -177,7 +177,7 @@ export function ExpenseList({ expenses, onRefresh, isCoach }: ExpenseListProps) 
                   transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2 }}
                   className="overflow-hidden"
                 >
-                  <div className="border-t border-[color:var(--hairline)] px-4 pb-4 pt-3">
+                  <div className="border-t border-(--hairline) px-4 pb-4 pt-3">
                     <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
                       <div>
                         <Eyebrow ink="muted" className="mb-1">Date</Eyebrow>
@@ -201,7 +201,7 @@ export function ExpenseList({ expenses, onRefresh, isCoach }: ExpenseListProps) 
                     )}
 
                     {isCoach && (
-                      <div className="flex items-center gap-2 border-t border-[color:var(--hairline)] pt-3">
+                      <div className="flex items-center gap-2 border-t border-(--hairline) pt-3">
                         <Button
                           variant="ghost"
                           size="sm"

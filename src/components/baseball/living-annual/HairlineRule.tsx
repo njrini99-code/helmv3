@@ -38,7 +38,7 @@ export interface HairlineRuleProps {
 const RULE_BG: Record<NonNullable<HairlineRuleProps['ink']>, string> = {
   team: 'bg-grade-plus',
   pursuit: 'bg-pursuit',
-  hairline: 'bg-[color:var(--hairline)]',
+  hairline: 'bg-(--hairline)',
 };
 
 export function HairlineRule({ ink = 'hairline', weight = 1.5, animate = true, className }: HairlineRuleProps) {

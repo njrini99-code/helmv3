@@ -200,7 +200,7 @@ export function useBreadcrumbItems(): BreadcrumbItem[] {
 }
 
 const DefaultSeparator = (
-  <IconChevronRight size={14} aria-hidden className="flex-shrink-0 text-warm-400" />
+  <IconChevronRight size={14} aria-hidden className="shrink-0 text-warm-400" />
 );
 
 /**
@@ -234,7 +234,7 @@ export const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
         className={cn('min-w-0', className)}
         {...props}
       >
-        <ol className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap text-sm text-warm-500 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <ol className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap text-sm text-warm-500 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {resolved.map((item, index) => {
             const isLast = index === lastIndex;
             const key = `${item.label}-${index}`;
@@ -256,7 +256,7 @@ export const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
                     href={item.href}
                     className={cn(
                       'truncate text-warm-500 hover:text-warm-800 transition-colors',
-                      'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 rounded-sm',
+                      'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 rounded-sm',
                       itemMaxWidthClassName,
                     )}
                   >

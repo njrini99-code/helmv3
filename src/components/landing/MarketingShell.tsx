@@ -57,12 +57,12 @@ export function MarketingShell({ showCta = false, children }: MarketingShellProp
       <div inert={modalOpen || undefined}>
         <a
           href="#top"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[200] focus:rounded-md focus:bg-stone-950 focus:px-4 focus:py-2.5 focus:text-text-on-accent"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-200 focus:rounded-md focus:bg-stone-950 focus:px-4 focus:py-2.5 focus:text-text-on-accent"
         >
           Skip to content
         </a>
         <LandingHeader onRequestDemo={openModal} />
-        <main id="top" className="scroll-mt-[90px] outline-none">
+        <main id="top" className="scroll-mt-[90px] outline-hidden">
           <RequestDemoProvider value={openModal}>{children}</RequestDemoProvider>
           {showCta ? <FinalCTASection onRequestDemo={openModal} /> : null}
         </main>

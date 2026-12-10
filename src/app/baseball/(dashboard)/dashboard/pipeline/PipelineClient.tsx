@@ -201,7 +201,7 @@ function PipelineBoardSkeleton() {
         className="flex gap-4 overflow-x-auto pb-4 -mx-6 px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0"
       >
         {BOARD_STAGES.map((s) => (
-          <div key={s.id} className="w-[280px] flex-shrink-0 lg:w-auto">
+          <div key={s.id} className="w-[280px] shrink-0 lg:w-auto">
             <PaperCard className="flex h-full min-h-[520px] flex-col p-4">
               <div className="mb-4 flex items-center justify-between">
                 <Skeleton className="h-3 w-20" />
@@ -276,7 +276,7 @@ function PipelineBoardCard({ item, onOpenPeek, onQuickMove, onQuickRemove }: Pip
         position="overlay"
         reveal={
           <div className="flex h-full flex-col justify-end">
-            <div className="flex items-end justify-between gap-1 rounded-b-card bg-gradient-to-t from-[var(--paper)] via-[var(--paper)]/95 to-transparent p-2 pt-8">
+            <div className="flex items-end justify-between gap-1 rounded-b-card bg-linear-to-t from-(--paper) via-(--paper)/95 to-transparent p-2 pt-8">
               {prevStage ? (
                 <Button
                   variant="ghost"
@@ -350,12 +350,12 @@ function PipelineBoardColumn({ stage, items, onOpenPeek, onQuickMove, onQuickRem
     <div
       ref={setNodeRef}
       data-testid={`pipeline-column-${stage}`}
-      className="w-[280px] flex-shrink-0 snap-start lg:w-auto lg:snap-align-none"
+      className="w-[280px] shrink-0 snap-start lg:w-auto lg:snap-align-none"
     >
       <PaperCard
         className={cn(
           'flex h-full min-h-[520px] flex-col p-4 transition-colors',
-          isOver && 'bg-pursuit/[0.05] ring-2 ring-pursuit',
+          isOver && 'bg-pursuit/5 ring-2 ring-pursuit',
         )}
       >
         <div className="mb-4 flex items-center justify-between gap-2">
@@ -420,7 +420,7 @@ function PipelineUninterestedTray({
       <PaperCard
         className={cn(
           'flex flex-col p-4 transition-colors',
-          isOver && 'bg-pursuit/[0.05] ring-2 ring-pursuit',
+          isOver && 'bg-pursuit/5 ring-2 ring-pursuit',
         )}
       >
         <div className="flex w-full items-center justify-between gap-2">
@@ -525,7 +525,7 @@ function PipelineListRow({
       className={cn(
         'align-top transition-colors',
         pressableClass({ ink: 'pursuit', tint: !focused }),
-        focused && 'bg-pursuit/[0.06] ring-2 ring-inset ring-pursuit',
+        focused && 'bg-pursuit/6 ring-2 ring-inset ring-pursuit',
       )}
     >
       <td className="px-3 py-4">
@@ -563,7 +563,7 @@ function PipelineListRow({
           />
         </div>
       </td>
-      <td className="px-3 py-4 font-annual text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+      <td className="px-3 py-4 font-annual text-eyebrow uppercase tracking-widest text-text-tertiary">
         {formatDate(item.updated_at)}
       </td>
       <td className="px-3 py-4">
@@ -592,7 +592,7 @@ function PipelineListRow({
             size="sm"
             title={item.notes || 'Add note'}
             onClick={onStartEditNote}
-            className="h-auto min-h-0 max-w-[160px] justify-start truncate px-2 py-1 text-left font-normal underline decoration-[color:var(--hairline)] underline-offset-2"
+            className="h-auto min-h-0 max-w-[160px] justify-start truncate px-2 py-1 text-left font-normal underline decoration-(--hairline) underline-offset-2"
           >
             {item.notes ? (item.notes.length > 24 ? `${item.notes.slice(0, 24)}…` : item.notes) : 'Add note'}
           </Button>
@@ -698,7 +698,7 @@ function PipelineListCard({
             options={statusOptions}
           />
         </div>
-        <span className="shrink-0 font-annual text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+        <span className="shrink-0 font-annual text-eyebrow uppercase tracking-widest text-text-tertiary">
           {formatDate(item.updated_at)}
         </span>
       </div>
@@ -728,7 +728,7 @@ function PipelineListCard({
             variant="ghost"
             size="sm"
             onClick={onStartEditNote}
-            className="h-auto min-h-0 w-full justify-start truncate px-2 py-1 text-left font-normal underline decoration-[color:var(--hairline)] underline-offset-2"
+            className="h-auto min-h-0 w-full justify-start truncate px-2 py-1 text-left font-normal underline decoration-(--hairline) underline-offset-2"
           >
             {item.notes ? (item.notes.length > 48 ? `${item.notes.slice(0, 48)}…` : item.notes) : 'Add note'}
           </Button>
@@ -1320,10 +1320,10 @@ export default function PipelinePage() {
                 ) : (
                   <div className="space-y-3">
                     <p className="hidden font-annual text-eyebrow uppercase tracking-[0.14em] text-text-tertiary lg:block">
-                      <kbd className="rounded-fw-sm border border-[color:var(--hairline)] bg-surface-sunken px-1.5 py-0.5 font-mono text-text-secondary">j</kbd>/
-                      <kbd className="rounded-fw-sm border border-[color:var(--hairline)] bg-surface-sunken px-1.5 py-0.5 font-mono text-text-secondary">k</kbd> navigate ·{' '}
-                      <kbd className="rounded-fw-sm border border-[color:var(--hairline)] bg-surface-sunken px-1.5 py-0.5 font-mono text-text-secondary">Enter</kbd> view ·{' '}
-                      <kbd className="rounded-fw-sm border border-[color:var(--hairline)] bg-surface-sunken px-1.5 py-0.5 font-mono text-text-secondary">x</kbd> select
+                      <kbd className="rounded-fw-sm border border-(--hairline) bg-surface-sunken px-1.5 py-0.5 font-mono text-text-secondary">j</kbd>/
+                      <kbd className="rounded-fw-sm border border-(--hairline) bg-surface-sunken px-1.5 py-0.5 font-mono text-text-secondary">k</kbd> navigate ·{' '}
+                      <kbd className="rounded-fw-sm border border-(--hairline) bg-surface-sunken px-1.5 py-0.5 font-mono text-text-secondary">Enter</kbd> view ·{' '}
+                      <kbd className="rounded-fw-sm border border-(--hairline) bg-surface-sunken px-1.5 py-0.5 font-mono text-text-secondary">x</kbd> select
                     </p>
 
                     {/* Rule 8 — cards below `lg`, byte-identical table at `lg`+. The
@@ -1369,7 +1369,7 @@ export default function PipelinePage() {
                       <div className="overflow-x-auto">
                         <table className="w-full">
                           <thead>
-                            <tr className="border-b border-[color:var(--hairline)]">
+                            <tr className="border-b border-(--hairline)">
                               <th className="px-3 py-3">
                                 <Checkbox
                                   checked={selectedPlayers.size === filteredWatchlist.length && filteredWatchlist.length > 0}
@@ -1387,7 +1387,7 @@ export default function PipelinePage() {
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[color:var(--hairline)]">
+                          <tbody className="divide-y divide-(--hairline)">
                             {filteredWatchlist.map((item, index) => (
                               <PipelineListRow
                                 key={item.id}
@@ -1440,7 +1440,7 @@ export default function PipelinePage() {
             key="commit-seal"
             role="status"
             aria-live="polite"
-            className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+var(--golf-mobile-bottom-nav-offset,0px))] z-[var(--fw-z-toast)] flex flex-col items-center gap-2"
+            className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+var(--golf-mobile-bottom-nav-offset,0px))] z-(--fw-z-toast) flex flex-col items-center gap-2"
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

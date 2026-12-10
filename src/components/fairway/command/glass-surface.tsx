@@ -124,7 +124,7 @@ export const GlassSurface = forwardRef<HTMLDivElement, GlassSurfaceProps>(
         <style>{GLASS_CSS}</style>
         {sheen ? <span data-fw-glass-sheen aria-hidden="true" /> : null}
         {/* Content sits above the sheen layer. */}
-        <div className="relative z-[1] flex min-h-0 flex-col">{children}</div>
+        <div className="relative z-1 flex min-h-0 flex-col">{children}</div>
       </div>
     );
   },

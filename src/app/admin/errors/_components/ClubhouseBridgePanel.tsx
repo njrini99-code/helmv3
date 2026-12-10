@@ -47,7 +47,7 @@ export function ClubhouseBridgeFields({ rows }: { rows: readonly BridgeFields[] 
   const sessions = distinct((r) => r.sessionId);
   const origins = distinct((r) => r.origin);
   const chip =
-    'inline-flex min-h-8 items-center gap-1 rounded-full border border-border-subtle bg-surface-sunken px-2.5 font-fw-mono text-caption text-text-primary hover:border-border-strong [@media(pointer:coarse)]:min-h-10';
+    'inline-flex min-h-8 items-center gap-1 rounded-full border border-border-subtle bg-surface-sunken px-2.5 font-fw-mono text-caption text-text-primary hover:border-border-strong pointer-coarse:min-h-10';
 
   return (
     <Surface padding="sm" className="min-w-0" aria-label="Clubhouse">

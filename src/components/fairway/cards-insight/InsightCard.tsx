@@ -333,7 +333,7 @@ const InsightCardImpl = forwardRef<HTMLDivElement, InsightCardProps>(
         data-fw-card-open=""
         aria-label={openLabel ?? 'Open details'}
         onClick={onClick as MouseEventHandler<HTMLButtonElement>}
-        className="absolute inset-0 z-0 cursor-pointer rounded-card outline-none"
+        className="absolute inset-0 z-0 cursor-pointer rounded-card outline-hidden"
       />
     ) : null;
 

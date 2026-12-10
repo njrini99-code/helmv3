@@ -161,7 +161,7 @@ export function InboxView({ onCoachClick }: InboxViewProps = {}) {
           {/* Replies column — pinned height + internal scroll below lg so a
               long list can't push the (visually second, on mobile) Detail
               column off-screen. */}
-          <aside className="rounded-card border border-border-subtle bg-surface [box-shadow:var(--fw-shadow-card)] overflow-hidden flex flex-col max-h-64 lg:max-h-none order-2 lg:order-none">
+          <aside className="rounded-card border border-border-subtle bg-surface [box-shadow:var(--fw-shadow-card)] overflow-hidden flex flex-col max-h-64 lg:max-h-none order-2 lg:order-0">
             <header className="px-4 py-3 border-b border-border-subtle">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
                 <IconMail size={12} /> Replies
@@ -192,7 +192,7 @@ export function InboxView({ onCoachClick }: InboxViewProps = {}) {
                       >
                         <div className="flex items-center gap-2 mb-0.5">
                           {!r.is_read && (
-                            <span className="w-2 h-2 rounded-full bg-accent-500 flex-shrink-0" />
+                            <span className="w-2 h-2 rounded-full bg-accent-500 shrink-0" />
                           )}
                           <span
                             className={cn(
@@ -220,7 +220,7 @@ export function InboxView({ onCoachClick }: InboxViewProps = {}) {
           {/* Detail column — order-1 on mobile so the selected reply/task is
               visible immediately below the tab header, ahead of both list
               columns; reverts to natural (source) order at lg. */}
-          <section className="rounded-card border border-border-subtle bg-surface-tint border-border-subtle overflow-hidden flex flex-col order-1 lg:order-none">
+          <section className="rounded-card border border-border-subtle bg-surface-tint border-border-subtle overflow-hidden flex flex-col order-1 lg:order-0">
             <header className="px-4 py-3 border-b border-border-subtle">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 Detail
@@ -271,7 +271,7 @@ export function InboxView({ onCoachClick }: InboxViewProps = {}) {
 
           {/* Tasks column — same bounded-height + reorder treatment as the
               Replies column above. */}
-          <aside className="rounded-card border border-border-subtle bg-surface [box-shadow:var(--fw-shadow-card)] overflow-hidden flex flex-col max-h-64 lg:max-h-none order-3 lg:order-none">
+          <aside className="rounded-card border border-border-subtle bg-surface [box-shadow:var(--fw-shadow-card)] overflow-hidden flex flex-col max-h-64 lg:max-h-none order-3 lg:order-0">
             <header className="px-4 py-3 border-b border-border-subtle">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
                 <IconCheckCircle2 size={12} /> Due today

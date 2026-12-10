@@ -58,7 +58,7 @@ function DayCellContent({
           className={cn(
             'w-7 h-7 flex items-center justify-center rounded-full text-body-sm font-medium transition-all',
             isCurrentDay
-              ? 'bg-gradient-to-br from-primary-500 to-primary-600 text-white shadow-[0_2px_10px_rgba(22,163,74,0.4)]'
+              ? 'bg-linear-to-br from-primary-500 to-primary-600 text-white shadow-[0_2px_10px_rgba(22,163,74,0.4)]'
               : isCurrentMonth
               ? 'text-warm-800'
               : 'text-warm-350'
@@ -70,7 +70,7 @@ function DayCellContent({
         {/* Event count badge for days with many events */}
         {dayEvents.length > 3 && (
           <span
-            className="text-xs font-medium px-1.5 py-0.5 rounded-full bg-primary-600/[0.08] text-primary-600/70"
+            className="text-xs font-medium px-1.5 py-0.5 rounded-full bg-primary-600/8 text-primary-600/70"
           >
             {dayEvents.length}
           </span>
@@ -277,7 +277,7 @@ export function MonthView({ month, events, onDateClick, onEventClick, isDraggabl
         {DAYS.map((day) => (
           <div
             key={day}
-            className="px-3 py-2.5 text-center text-eyebrow font-medium uppercase tracking-[0.1em] rounded-lg text-warm-500/70"
+            className="px-3 py-2.5 text-center text-eyebrow font-medium uppercase tracking-widest rounded-lg text-warm-500/70"
           >
             {day}
           </div>

@@ -57,14 +57,14 @@ describe('InstrumentCluster tertiary foot row', () => {
     const { container } = renderCluster(4);
     const cls = footRow(container).className;
     for (const prop of ['border-0', 'bg-transparent', 'shadow-none', 'rounded-none', 'p-0']) {
-      expect(cls).toContain(`max-sm:[&_[data-slot=instrument-panel]]:!${prop}`);
+      expect(cls).toContain(`max-sm:**:data-[slot=instrument-panel]:${prop}!`);
     }
   });
 
   it('orders the label after the value on phone so a wrapping label cannot misalign the row', () => {
     const { container } = renderCluster(4);
     expect(footRow(container).className).toContain(
-      'max-sm:[&_[data-slot=readout-label]]:!order-last',
+      'max-sm:**:data-[slot=readout-label]:order-last!',
     );
   });
 

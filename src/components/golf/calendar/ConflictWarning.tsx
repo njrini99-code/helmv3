@@ -78,7 +78,7 @@ export function ConflictWarning({
     <div className="bg-amber-50 p-4 rounded-xl backdrop-blur-sm">
       <div className="flex items-start gap-3">
         {/* Warning Icon */}
-        <div className="flex-shrink-0 mt-0.5">
+        <div className="shrink-0 mt-0.5">
           <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
             <AlertTriangle className="w-5 h-5 text-amber-600" />
           </div>
@@ -108,7 +108,7 @@ export function ConflictWarning({
                     key={j}
                     className="flex items-start gap-2 text-sm bg-cream-100/60 rounded-lg p-2 border border-amber-200"
                   >
-                    <div className="flex-shrink-0 mt-0.5">
+                    <div className="shrink-0 mt-0.5">
                       <Clock className="w-4 h-4 text-amber-600" />
                     </div>
                     <div className="flex-1">

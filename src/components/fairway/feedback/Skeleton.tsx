@@ -50,7 +50,7 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skele
       className={cn(
         'relative isolate overflow-hidden bg-skeleton',
         // cream specular sweep, reused from the existing tailwind keyframe/gradient
-        'before:absolute before:inset-0 before:bg-shimmer before:bg-[length:200%_100%]',
+        'before:absolute before:inset-0 before:bg-shimmer before:bg-size-[200%_100%]',
         'before:animate-shimmer before:content-[""]',
         'motion-reduce:before:hidden motion-reduce:before:animate-none',
         circle ? 'rounded-full' : 'rounded-fw-sm',

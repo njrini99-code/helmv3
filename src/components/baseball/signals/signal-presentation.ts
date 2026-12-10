@@ -53,7 +53,7 @@ export function getSeverityPresentation(
       return { label: 'Warning', tone: 'pursuit', variant: 'soft', ruleClass: 'bg-pursuit/55' };
     case 'info':
     default:
-      return { label: 'Info', tone: 'neutral', variant: 'soft', ruleClass: 'bg-[color:var(--hairline)]' };
+      return { label: 'Info', tone: 'neutral', variant: 'soft', ruleClass: 'bg-(--hairline)' };
   }
 }
 

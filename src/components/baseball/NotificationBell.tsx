@@ -131,17 +131,17 @@ function NotificationRow({ notification, onSelect }: NotificationRowProps) {
         'w-full text-left px-3 py-2.5 rounded-xl transition-colors duration-150',
         'hover:bg-warm-50 active:bg-warm-100',
         isUnread && 'bg-primary-50/60',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/30',
       )}
     >
       <div className="flex items-start gap-2.5">
         {isUnread && (
           <span
             aria-label="Unread"
-            className="mt-1.5 flex-shrink-0 h-2 w-2 rounded-full bg-primary-500"
+            className="mt-1.5 shrink-0 h-2 w-2 rounded-full bg-primary-500"
           />
         )}
-        {!isUnread && <span className="mt-1.5 flex-shrink-0 h-2 w-2" />}
+        {!isUnread && <span className="mt-1.5 shrink-0 h-2 w-2" />}
 
         <div className="flex-1 min-w-0">
           <p
@@ -334,7 +334,7 @@ export function NotificationBell({ className }: NotificationBellProps) {
             'relative flex items-center justify-center h-11 w-11 rounded-xl',
             'text-warm-600 transition-colors duration-150',
             'hover:bg-warm-100 hover:text-warm-900',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 focus-visible:ring-offset-1',
+            'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/30 focus-visible:ring-offset-1',
             'active:scale-95 active:duration-75',
             className,
           )}
@@ -387,7 +387,7 @@ export function NotificationBell({ className }: NotificationBellProps) {
             <div className="p-3 space-y-2">
               {[0, 1, 2].map((i) => (
                 <div key={i} className="flex gap-2.5 p-2">
-                  <Skeleton className="mt-1 h-2 w-2 rounded-full flex-shrink-0" />
+                  <Skeleton className="mt-1 h-2 w-2 rounded-full shrink-0" />
                   <div className="flex-1 space-y-1.5">
                     <Skeleton className="h-3.5 w-3/4 rounded" />
                     <Skeleton className="h-3 w-full rounded" />

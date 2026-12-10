@@ -845,7 +845,7 @@ export function EventDetailModal({
         aria-labelledby="event-modal-title"
       >
         {/* Colored Header Band - tinted by event type */}
-        <div className={cn('bg-gradient-to-r', activeTypePill.headerGradient, 'px-6 pt-3 pb-4')}>
+        <div className={cn('bg-linear-to-r', activeTypePill.headerGradient, 'px-6 pt-3 pb-4')}>
           <div className="flex items-center justify-between mb-4">
             <DrawerTitle
               id="event-modal-title"
@@ -857,7 +857,7 @@ export function EventDetailModal({
               ref={closeButtonRef}
               onClick={onClose}
               aria-label="Close modal"
-              className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center text-warm-400 hover:text-warm-600 hover:bg-cream-100/68 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center text-warm-400 hover:text-warm-600 hover:bg-cream-100/68 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </IconButton>
@@ -911,7 +911,7 @@ export function EventDetailModal({
               role="alert"
               className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm"
             >
-              <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               {error}
             </div>
           )}
@@ -924,7 +924,7 @@ export function EventDetailModal({
               className="flex items-center justify-between gap-3 bg-warm-100 border border-warm-200 px-4 py-3 rounded-xl"
             >
               <span className="flex items-center gap-2 text-sm text-warm-700">
-                <Ban className="w-4 h-4 flex-shrink-0 text-warm-500" aria-hidden="true" />
+                <Ban className="w-4 h-4 shrink-0 text-warm-500" aria-hidden="true" />
                 This event is cancelled. Editing is disabled.
               </span>
               {isCoach && onRestore && (
@@ -932,7 +932,7 @@ export function EventDetailModal({
                   type="button"
                   onClick={handleRestore}
                   disabled={isSaving}
-                  className="px-3 py-1.5 text-sm font-medium text-primary-700 hover:text-primary-800 hover:bg-primary-50 rounded-lg transition-colors disabled:opacity-50 flex-shrink-0"
+                  className="px-3 py-1.5 text-sm font-medium text-primary-700 hover:text-primary-800 hover:bg-primary-50 rounded-lg transition-colors disabled:opacity-50 shrink-0"
                 >
                   Restore event
                 </Button>
@@ -951,7 +951,7 @@ export function EventDetailModal({
             autoCapitalize="sentences"
             autoCorrect="on"
             enterKeyHint="next"
-            className="min-h-0 w-full px-0 py-2 text-h3 font-medium text-warm-900 tracking-[-0.015em] placeholder:text-warm-300 border-none focus:ring-0 focus:outline-none bg-transparent disabled:text-warm-500"
+            className="min-h-0 w-full px-0 py-2 text-h3 font-medium text-warm-900 tracking-[-0.015em] placeholder:text-warm-300 border-none focus:ring-0 focus:outline-hidden bg-transparent disabled:text-warm-500"
             required
           />
 
@@ -1034,7 +1034,7 @@ export function EventDetailModal({
 
           {/* Location - Icon-prefixed input */}
           <div className="flex items-center gap-3 bg-warm-50 rounded-2xl px-4 py-3">
-            <MapPin className="w-5 h-5 text-warm-400 flex-shrink-0" />
+            <MapPin className="w-5 h-5 text-warm-400 shrink-0" />
             <Input
               type="text"
               value={formData.location || ''}
@@ -1045,7 +1045,7 @@ export function EventDetailModal({
               autoCapitalize="words"
               autoCorrect="on"
               enterKeyHint="next"
-              className="min-h-0 flex-1 bg-transparent border-none focus:ring-0 focus:outline-none text-sm text-warm-900 placeholder:text-warm-400 disabled:text-warm-500"
+              className="min-h-0 flex-1 bg-transparent border-none focus:ring-0 focus:outline-hidden text-sm text-warm-900 placeholder:text-warm-400 disabled:text-warm-500"
             />
           </div>
 
@@ -1061,7 +1061,7 @@ export function EventDetailModal({
               autoCapitalize="sentences"
               autoCorrect="on"
               enterKeyHint="enter"
-              className="w-full bg-transparent border-none focus:ring-0 focus:outline-none text-sm text-warm-900 placeholder:text-warm-400 resize-none disabled:text-warm-500"
+              className="w-full bg-transparent border-none focus:ring-0 focus:outline-hidden text-sm text-warm-900 placeholder:text-warm-400 resize-none disabled:text-warm-500"
             />
           </div>
 
@@ -1590,7 +1590,7 @@ function SeriesScopeDialog({ action, onCancel, onConfirm }: SeriesScopeDialogPro
         className="w-full max-w-md surface-stone rounded-3xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-warm-200/60 bg-gradient-to-br from-white/70 via-warm-50/40 to-primary-50/15">
+        <div className="px-5 py-4 border-b border-warm-200/60 bg-linear-to-br from-white/70 via-warm-50/40 to-primary-50/15">
           <h3
             id="series-scope-title"
             className="text-h3 font-medium text-warm-900 tracking-[-0.015em]"
@@ -1612,7 +1612,7 @@ function SeriesScopeDialog({ action, onCancel, onConfirm }: SeriesScopeDialogPro
                 className={cn(
                   'w-full text-left px-4 py-3 rounded-xl transition-colors',
                   'hover:bg-warm-50 active:bg-warm-100',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+                  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40',
                 )}
               >
                 <p className="text-sm font-medium text-warm-900">{opt.label}</p>

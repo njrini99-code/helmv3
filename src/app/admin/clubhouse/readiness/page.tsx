@@ -124,11 +124,11 @@ function Grid({ rows, scope, graph }: { rows: PageRow[]; scope: ClubhouseScope; 
   const ref = liveRef();
   return (
     <div className="overflow-x-auto rounded-fw-md border border-border-subtle bg-surface">
-      <table className="w-full min-w-[64rem] text-left text-body-sm">
+      <table className="w-full min-w-5xl text-left text-body-sm">
         <caption className="sr-only">Readiness by page</caption>
         <thead className="border-b border-border-subtle bg-surface-sunken text-caption uppercase tracking-wide text-text-tertiary">
           <tr>
-            <th scope="col" className="sticky left-0 z-[1] bg-surface-sunken px-3 py-2 font-semibold">Page</th>
+            <th scope="col" className="sticky left-0 z-1 bg-surface-sunken px-3 py-2 font-semibold">Page</th>
             {GATE_ORDER.map((g) => (
               <th key={g} scope="col" className="px-2 py-2 font-semibold">
                 {g}
@@ -148,11 +148,11 @@ function Grid({ rows, scope, graph }: { rows: PageRow[]; scope: ClubhouseScope; 
             const manifest = `config/clubhouse/pages/${r.id}-${page.slug}.json`;
             return (
               <tr key={r.id} className="align-top hover:bg-surface-sunken">
-                <th scope="row" className="sticky left-0 z-[1] bg-surface px-3 py-2 font-normal">
+                <th scope="row" className="sticky left-0 z-1 bg-surface px-3 py-2 font-normal">
                   <Link
                     href={withScope(clubhouseHref.page(r.id), scope, { view: 'contract' })}
                     data-br={BR.readiness.pageRow}
-                    className="inline-flex min-h-8 items-center gap-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                    className="inline-flex min-h-8 items-center gap-2 rounded focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
                   >
                     <span className="font-fw-mono font-semibold text-text-primary">{r.id}</span>
                     <span className="whitespace-nowrap text-text-secondary hover:underline">{r.name}</span>
@@ -165,7 +165,7 @@ function Grid({ rows, scope, graph }: { rows: PageRow[]; scope: ClubhouseScope; 
                       target="_blank"
                       rel="noreferrer"
                       data-br={BR.readiness.gateCell}
-                      className="inline-flex rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                      className="inline-flex rounded focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
                     >
                       <GateMark gate={g} value={r.gates[g]} />
                     </a>
@@ -335,7 +335,7 @@ function Numbers({ graph, pages, scope }: { graph: BridgeGraph; pages: PageId[];
                     <dt className="text-caption font-medium text-text-tertiary">Expected</dt>
                     <dd className="text-text-primary">{c.expected}</dd>
                     <dt className="text-caption font-medium text-text-tertiary">Query</dt>
-                    <dd className="break-words font-fw-mono text-caption text-text-primary">{c.query}</dd>
+                    <dd className="wrap-break-word font-fw-mono text-caption text-text-primary">{c.query}</dd>
                     <dt className="text-caption font-medium text-text-tertiary">Audit</dt>
                     <dd className="text-caption text-text-secondary">{c.audit}</dd>
                   </dl>

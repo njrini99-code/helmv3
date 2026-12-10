@@ -135,7 +135,7 @@ export function BaseballSignUpForm() {
           {error.includes('already exists') && (
             <Link
               href="/baseball/login"
-              className="mt-1 block rounded font-medium text-grade-plus underline underline-offset-2 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2"
+              className="mt-1 block rounded font-medium text-grade-plus underline underline-offset-2 hover:text-primary-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2"
             >
               Go to sign in
             </Link>
@@ -252,9 +252,9 @@ export function BaseballSignUpForm() {
 
       {/* Divider */}
       <div className="my-6 flex items-center gap-4">
-        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[color:var(--hairline)]" />
+        <div className="h-px flex-1 bg-linear-to-r from-transparent to-(--hairline)" />
         <span className="text-xs font-medium text-warm-400">or</span>
-        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[color:var(--hairline)]" />
+        <div className="h-px flex-1 bg-linear-to-l from-transparent to-(--hairline)" />
       </div>
 
       {/* Google SSO - placeholder */}

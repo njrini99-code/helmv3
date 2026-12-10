@@ -45,7 +45,7 @@ export function TabHeader({
   return (
     <header className={cn('min-w-0', className)}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <h1 className="min-w-0 break-words text-h3 font-semibold text-warm-900 [overflow-wrap:anywhere] md:text-h2">
+        <h1 className="min-w-0 wrap-break-word text-h3 font-semibold text-warm-900 wrap-anywhere md:text-h2">
           {title}
         </h1>
         {actions ? <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div> : null}
@@ -79,7 +79,7 @@ export function DetailsDisclosure({
 }) {
   return (
     <details className={cn('group/details min-w-0', className)}>
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded py-1 text-caption font-medium text-warm-600 hover:text-warm-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 [&::-webkit-details-marker]:hidden [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:pr-3">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded py-1 text-caption font-medium text-warm-600 hover:text-warm-800 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 [&::-webkit-details-marker]:hidden pointer-coarse:min-h-11 pointer-coarse:pr-3">
         <ChevronRight
           size={12}
           aria-hidden
@@ -87,7 +87,7 @@ export function DetailsDisclosure({
         />
         {label}
       </summary>
-      <div className="mt-1 space-y-1 break-words pb-1 text-caption leading-5 text-warm-600 [overflow-wrap:anywhere]">
+      <div className="mt-1 space-y-1 wrap-break-word pb-1 text-caption leading-5 text-warm-600 wrap-anywhere">
         {children}
       </div>
     </details>

@@ -27,7 +27,7 @@ export default function Loading() {
         ))}
       </div>
 
-      <div className="space-y-4 border-t border-[color:var(--hairline)] pt-6">
+      <div className="space-y-4 border-t border-(--hairline) pt-6">
         {[0, 1, 2].map((i) => (
           <PaperCard key={i} className="p-4">
             <div className="flex items-start gap-3">

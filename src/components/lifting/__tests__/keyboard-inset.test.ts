@@ -23,7 +23,7 @@ describe('SorenessRegionBottomSheet', () => {
   const src = read('src/components/lifting/soreness/SorenessRegionBottomSheet.tsx');
 
   it('lifts the sheet by the keyboard height instead of pinning to bottom-0', () => {
-    expect(src).toContain("bottom-[var(--keyboard-height,0px)]");
+    expect(src).toContain("bottom-(--keyboard-height,0px)");
     expect(src).not.toMatch(/fixed bottom-0 left-0 right-0/);
   });
 
@@ -36,7 +36,7 @@ describe('WeightEntryModal', () => {
   const src = read('src/components/lifting/weight/WeightEntryModal.tsx');
 
   it('lifts the sheet by the keyboard height instead of pinning to bottom-0', () => {
-    expect(src).toContain("bottom-[var(--keyboard-height,0px)]");
+    expect(src).toContain("bottom-(--keyboard-height,0px)");
     expect(src).not.toMatch(/'fixed inset-x-0 bottom-0 z-50/);
   });
 

@@ -59,7 +59,7 @@ export default function BaseballJoinPage() {
   };
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[var(--paper-canvas)] p-4 sm:p-6">
+    <div className="flex min-h-dvh items-center justify-center bg-(--paper-canvas) p-4 sm:p-6">
       <div className="w-full max-w-md animate-fade-up">
         <div className="mb-6 text-center">
           <Link href="/baseball" className="inline-flex items-center gap-2">

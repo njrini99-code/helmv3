@@ -30,10 +30,10 @@ export default function PlayerTimelineLoading() {
         <div className="space-y-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="relative flex gap-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[color:var(--hairline)] bg-[var(--paper)]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-(--hairline) bg-(--paper)">
                 <Skeleton className="h-4 w-4 rounded-full" />
               </div>
-              <div className="flex-1 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-4">
+              <div className="flex-1 rounded-card border border-(--hairline) bg-(--paper) p-4">
                 <div className="flex items-start justify-between gap-3">
                   <Skeleton className="h-4 w-1/2" />
                   <Skeleton className="h-3 w-14 shrink-0" />

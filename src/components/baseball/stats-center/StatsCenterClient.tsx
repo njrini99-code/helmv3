@@ -454,7 +454,7 @@ function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className="inline-flex rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-1"
+      className="inline-flex rounded-fw-md border border-(--hairline) bg-(--paper) p-1"
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -468,10 +468,10 @@ function SegmentedControl<T extends string>({
             onClick={() => onChange(opt.value)}
             haptic="none"
             className={cn(
-              'min-h-[32px] rounded-md px-3 py-1.5 text-sm font-medium [@media(pointer:coarse)]:min-h-[44px]',
+              'min-h-8 rounded-md px-3 py-1.5 text-sm font-medium pointer-coarse:min-h-[44px]',
               active
                 ? 'bg-grade-plus text-white shadow-sm hover:bg-grade-plus'
-                : 'text-text-secondary hover:bg-[color:var(--paper-canvas)]',
+                : 'text-text-secondary hover:bg-(--paper-canvas)',
             )}
           >
             {opt.label}
@@ -766,7 +766,7 @@ export function StatsCenterClient({
         </div>
 
         {/* Filters — season / side / position (server-re-queried, URL-persisted). */}
-        <div className="mt-6 flex flex-col gap-3 border-t border-[color:var(--hairline)] pt-5">
+        <div className="mt-6 flex flex-col gap-3 border-t border-(--hairline) pt-5">
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-2 text-text-secondary">
               <IconFilter size={16} />
@@ -775,18 +775,18 @@ export function StatsCenterClient({
 
             <div className="flex items-center gap-1.5">
               <span className="text-eyebrow font-semibold uppercase tracking-[0.14em] text-text-tertiary">Season</span>
-              <div className="inline-flex items-center rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)]">
+              <div className="inline-flex items-center rounded-fw-md border border-(--hairline) bg-(--paper)">
                 <Button
                   type="button"
                   variant="ghost"
                   aria-label="Previous season"
                   onClick={() => changeSeason(-1)}
                   haptic="none"
-                  className="min-h-[32px] rounded-l-md rounded-r-none px-2.5 py-1.5 text-text-secondary [@media(pointer:coarse)]:min-h-[44px]"
+                  className="min-h-8 rounded-l-md rounded-r-none px-2.5 py-1.5 text-text-secondary pointer-coarse:min-h-[44px]"
                 >
                   −
                 </Button>
-                <span className="min-w-[3.5rem] px-2 text-center font-annual text-sm font-semibold tabular-nums text-text-primary">
+                <span className="min-w-14 px-2 text-center font-annual text-sm font-semibold tabular-nums text-text-primary">
                   {seasonYear}
                 </span>
                 <Button
@@ -795,7 +795,7 @@ export function StatsCenterClient({
                   aria-label="Next season"
                   onClick={() => changeSeason(1)}
                   haptic="none"
-                  className="min-h-[32px] rounded-r-md rounded-l-none px-2.5 py-1.5 text-text-secondary [@media(pointer:coarse)]:min-h-[44px]"
+                  className="min-h-8 rounded-r-md rounded-l-none px-2.5 py-1.5 text-text-secondary pointer-coarse:min-h-[44px]"
                 >
                   +
                 </Button>
@@ -813,7 +813,7 @@ export function StatsCenterClient({
                 variant="ghost"
                 onClick={clearFilters}
                 haptic="none"
-                className="ml-auto min-h-[32px] gap-1 rounded-md px-2.5 py-1.5 text-sm font-medium text-text-tertiary hover:text-text-secondary [@media(pointer:coarse)]:min-h-[44px]"
+                className="ml-auto min-h-8 gap-1 rounded-md px-2.5 py-1.5 text-sm font-medium text-text-tertiary hover:text-text-secondary pointer-coarse:min-h-[44px]"
               >
                 <IconX size={14} />
                 Clear
@@ -835,10 +835,10 @@ export function StatsCenterClient({
                     onClick={() => togglePosition(pos)}
                     haptic="none"
                     className={cn(
-                      'min-h-[30px] rounded-full border px-3 py-1 text-sm font-medium [@media(pointer:coarse)]:min-h-[44px]',
+                      'min-h-[30px] rounded-full border px-3 py-1 text-sm font-medium pointer-coarse:min-h-[44px]',
                       active
                         ? 'border-grade-plus bg-grade-plus text-white hover:bg-grade-plus'
-                        : 'border-[color:var(--hairline)] bg-[var(--paper)] text-text-secondary hover:border-grade-plus/50',
+                        : 'border-(--hairline) bg-(--paper) text-text-secondary hover:border-grade-plus/50',
                     )}
                   >
                     {prettyPosition(pos)}

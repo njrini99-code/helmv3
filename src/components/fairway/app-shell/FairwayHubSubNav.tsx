@@ -153,7 +153,7 @@ function UnderlineHubSubNav({ tabs, ariaLabel, className }: Omit<FairwayHubSubNa
   // Scroll affordance (#167/#180): this strip has no per-tab wrap or clip —
   // `whitespace-nowrap` + `overflow-x-auto` already let a tab's full label
   // scroll into view rather than clipping mid-word — but with the scrollbar
-  // hidden (`[scrollbar-width:none]`) there was previously zero visual signal
+  // hidden (`scrollbar-none`) there was previously zero visual signal
   // that more tabs exist off-screen. `useScrollFade` supplies the same
   // real alpha `mask-image` edge-bleed used by ViewHeader's segment strip and
   // StatStrip's rail — it fades only the edge(s) that actually have hidden
@@ -191,7 +191,7 @@ function UnderlineHubSubNav({ tabs, ariaLabel, className }: Omit<FairwayHubSubNa
       aria-label={ariaLabel}
       data-slot="fairway-hub-subnav"
       className={cn(
-        'sticky top-[var(--golf-mobile-header-offset)] z-raised w-full fw-glass-chrome border-b',
+        'sticky top-(--golf-mobile-header-offset) z-raised w-full fw-glass-chrome border-b',
         className,
       )}
     >
@@ -199,7 +199,7 @@ function UnderlineHubSubNav({ tabs, ariaLabel, className }: Omit<FairwayHubSubNa
       <ul
         ref={fadeRef}
         style={fadeStyle}
-        className="flex items-center gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex items-center gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8 scrollbar-none [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((t, i) => {
           const isActive = t.id === resolved;
@@ -243,7 +243,7 @@ function UnderlineHubSubNav({ tabs, ariaLabel, className }: Omit<FairwayHubSubNa
                     size={16}
                     aria-hidden="true"
                     className={cn(
-                      'flex-shrink-0 transition-colors duration-150',
+                      'shrink-0 transition-colors duration-150',
                       isActive ? 'text-accent-ink' : 'text-text-tertiary group-hover:text-text-secondary',
                     )}
                   />
@@ -315,7 +315,7 @@ function SegmentedHubSubNav({ tabs, ariaLabel, className }: Omit<FairwayHubSubNa
       aria-label={ariaLabel}
       data-slot="fairway-hub-subnav"
       data-variant="segmented"
-      className={cn('sticky top-[var(--golf-mobile-header-offset)] z-raised w-full fw-glass-chrome border-b', className)}
+      className={cn('sticky top-(--golf-mobile-header-offset) z-raised w-full fw-glass-chrome border-b', className)}
     >
       <div className="px-4 py-2 sm:px-6 lg:px-8">
         {/* A real navigation list of route links — NOT a tablist (WCAG 2.2 4.1.2). */}
@@ -340,7 +340,7 @@ function SegmentedHubSubNav({ tabs, ariaLabel, className }: Omit<FairwayHubSubNa
                   data-active={isActive ? '' : undefined}
                   className={cn(
                     segmentedItemClassName(isActive, 'md', true),
-                    'w-full min-h-[40px] select-none px-2.5 sm:px-5',
+                    'w-full min-h-10 select-none px-2.5 sm:px-5',
                   )}
                 >
                   {isActive ? (
@@ -349,7 +349,7 @@ function SegmentedHubSubNav({ tabs, ariaLabel, className }: Omit<FairwayHubSubNa
                       reduceMotion={Boolean(reduceMotion)}
                     />
                   ) : null}
-                  {Icon ? <Icon size={16} aria-hidden="true" className="flex-shrink-0" /> : null}
+                  {Icon ? <Icon size={16} aria-hidden="true" className="shrink-0" /> : null}
                   <span className="whitespace-nowrap">{t.label}</span>
                 </Link>
               </li>

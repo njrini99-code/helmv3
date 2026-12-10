@@ -219,7 +219,7 @@ const ToolbarRoot = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar(
         style={rowStyle}
         className={cn(
           'rounded-card border',
-          'transition-[background-color,border-color,box-shadow] [transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:transition-none',
+          'transition-[background-color,border-color,box-shadow] duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:transition-none',
           sticky && 'sticky',
           onGlass
             ? // Restrained warm cream glass (sticky-stuck or hosting the bulk bar).
@@ -282,7 +282,7 @@ const ToolbarRoot = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar(
             <div
               ref={filtersFadeRef}
               style={filtersFadeStyle}
-              className="flex min-w-0 grow-0 basis-full items-center gap-2 overflow-x-auto sm:grow sm:basis-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="flex min-w-0 grow-0 basis-full items-center gap-2 overflow-x-auto sm:grow sm:basis-0 scrollbar-none [&::-webkit-scrollbar]:hidden"
             >
               {filters}
             </div>
@@ -293,7 +293,7 @@ const ToolbarRoot = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar(
               (search and filters each took a full line above, so ml-auto
               starts this cluster on a fresh line and pushes it right). */}
           {(viewToggle || primaryAction) && (
-            <div className="ml-auto flex flex-shrink-0 items-center gap-2">
+            <div className="ml-auto flex shrink-0 items-center gap-2">
               {viewToggle}
               {primaryAction}
             </div>

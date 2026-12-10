@@ -35,7 +35,7 @@ export default function CoachOnboardingLoading() {
         <EntryField idSuffix="coach-onboarding-skeleton-field" stage={0} variant="dawn" />
       </div>
 
-      <div className="relative z-10 flex w-full flex-col items-center pb-[env(safe-area-inset-bottom)]">
+      <div className="relative z-10 flex w-full flex-col items-center pb-safe">
         {/* Masthead */}
         <div className="mb-7 flex flex-col items-center gap-2 sm:mb-9">
           <HelmMark
@@ -62,9 +62,9 @@ export default function CoachOnboardingLoading() {
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="flex w-full items-center gap-4 rounded-2xl border border-[color:var(--hairline)] bg-[var(--paper)] p-5"
+              className="flex w-full items-center gap-4 rounded-2xl border border-(--hairline) bg-(--paper) p-5"
             >
-              <Skeleton className="h-12 w-12 flex-shrink-0 rounded-fw-sm" />
+              <Skeleton className="h-12 w-12 shrink-0 rounded-fw-sm" />
               <div className="min-w-0 flex-1 space-y-2">
                 <Skeleton className="h-4 w-2/3" />
                 <Skeleton className="h-3 w-1/2" />

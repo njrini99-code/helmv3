@@ -140,7 +140,7 @@ const cell = 'px-3 py-2';
 function SessionsTable({ rows, scope, live }: { rows: SessionRow[]; scope: ClubhouseScope; live: LiveScope }) {
   return (
     <div className="hidden overflow-x-auto rounded-fw-md border border-border-subtle bg-surface md:block">
-      <table className="w-full min-w-[56rem] text-left text-body-sm">
+      <table className="w-full min-w-4xl text-left text-body-sm">
         <caption className="sr-only">Clubhouse sessions, failures first</caption>
         <thead className="border-b border-border-subtle bg-surface-sunken text-caption uppercase tracking-wide text-text-tertiary">
           <tr>
@@ -179,7 +179,7 @@ function SessionsTable({ rows, scope, live }: { rows: SessionRow[]; scope: Clubh
                 <LocalTime iso={s.last_at} />
               </td>
               <td className={`${cell} text-right font-fw-mono tabular-nums text-text-secondary`}>{sessionMinutes(s)}</td>
-              <td className={`${cell} max-w-[14rem] break-words font-fw-mono text-caption text-text-tertiary`}>{s.pages.join(' ')}</td>
+              <td className={`${cell} max-w-56 wrap-break-word font-fw-mono text-caption text-text-tertiary`}>{s.pages.join(' ')}</td>
               <td className={`${cell} text-right font-fw-mono tabular-nums ${s.failure_count ? 'font-semibold text-fw-danger-ink' : 'text-text-tertiary'}`}>{s.failure_count}</td>
             </tr>
           ))}
@@ -197,7 +197,7 @@ function SessionsCards({ rows, scope, live }: { rows: SessionRow[]; scope: Clubh
           <Link
             href={withLive(liveHref.session(s.session_id), scope, live)}
             data-br={BR.sessions.row}
-            className="block min-w-0 px-3 py-2.5 active:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+            className="block min-w-0 px-3 py-2.5 active:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
           >
             <span className="flex flex-wrap items-baseline justify-between gap-x-2">
               <span className="font-fw-mono text-caption font-semibold text-text-primary">

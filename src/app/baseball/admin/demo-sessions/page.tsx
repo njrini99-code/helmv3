@@ -77,7 +77,7 @@ export default async function BaseballDemoSessionsPage() {
 
         {/* Summary badge */}
         {result && (
-          <div className="flex items-center gap-2 rounded-2xl border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-2.5 self-start sm:self-auto">
+          <div className="flex items-center gap-2 rounded-2xl border border-(--hairline) bg-(--paper) px-4 py-2.5 self-start sm:self-auto">
             <IconUsers className="w-4 h-4 text-primary-600" />
             <span className="text-sm font-semibold text-warm-900">
               {total.toLocaleString()} {total === 1 ? 'entry' : 'entries'}
@@ -112,7 +112,7 @@ export default async function BaseballDemoSessionsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[color:var(--hairline)] bg-[var(--paper-canvas)]">
+                <tr className="border-b border-(--hairline) bg-(--paper-canvas)">
                   <th scope="col" className="px-5 py-3.5 text-left text-xs font-semibold text-warm-500 uppercase tracking-wider whitespace-nowrap">
                     Name
                   </th>
@@ -133,7 +133,7 @@ export default async function BaseballDemoSessionsPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[color:var(--hairline)]">
+              <tbody className="divide-y divide-(--hairline)">
                 {sessions.map((s) => (
                   <tr
                     key={s.id}
@@ -170,7 +170,7 @@ export default async function BaseballDemoSessionsPage() {
 
           {/* Footer note */}
           {total > 200 && (
-            <div className="border-t border-[color:var(--hairline)] px-5 py-3 text-xs text-warm-400 text-center">
+            <div className="border-t border-(--hairline) px-5 py-3 text-xs text-warm-400 text-center">
               Showing the 200 most recent entries of {total.toLocaleString()} total.
             </div>
           )}

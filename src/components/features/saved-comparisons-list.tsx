@@ -117,8 +117,8 @@ export function SavedComparisonsList({ comparisons }: SavedComparisonsListProps)
             <IconButton variant="default" aria-label="Delete"
               onClick={(e) => handleDelete(comparison.id, e)}
               disabled={deletingId === comparison.id}
-              className="p-1.5 rounded-lg text-text-tertiary hover:text-[color:var(--notice-error-ink)] hover:bg-[var(--notice-error-ink)]/10 active:bg-[var(--notice-error-ink)]/15
-                         transition-colors disabled:opacity-50 flex-shrink-0"
+              className="p-1.5 rounded-lg text-text-tertiary hover:text-(--notice-error-ink) hover:bg-(--notice-error-ink)/10 active:bg-(--notice-error-ink)/15
+                         transition-colors disabled:opacity-50 shrink-0"
               title="Delete comparison"
             >
               <IconTrash size={16} />
@@ -128,7 +128,7 @@ export function SavedComparisonsList({ comparisons }: SavedComparisonsListProps)
           {/* Notes */}
           {comparison.notes && (
             <div className="flex items-start gap-2 mb-3">
-              <IconNote size={14} className="text-text-tertiary mt-0.5 flex-shrink-0" />
+              <IconNote size={14} className="text-text-tertiary mt-0.5 shrink-0" />
               <p className="font-annual text-body-sm text-text-secondary line-clamp-2">{comparison.notes}</p>
             </div>
           )}
@@ -151,7 +151,7 @@ export function SavedComparisonsList({ comparisons }: SavedComparisonsListProps)
           </div>
 
           {/* Footer */}
-          <div className="mt-4 pt-4 border-t border-[color:var(--hairline)]">
+          <div className="mt-4 pt-4 border-t border-(--hairline)">
             <span className="font-annual text-body-sm text-grade-plus group-hover:underline">
               View Comparison →
             </span>

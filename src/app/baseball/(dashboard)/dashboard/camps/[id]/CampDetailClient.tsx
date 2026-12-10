@@ -135,7 +135,7 @@ function RosterFilterControl({
     <div
       role="radiogroup"
       aria-label="Roster filter"
-      className="inline-flex flex-wrap gap-1 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-1"
+      className="inline-flex flex-wrap gap-1 rounded-fw-md border border-(--hairline) bg-(--paper) p-1"
     >
       {FILTERS.map((f) => {
         const active = f.value === value;
@@ -152,7 +152,7 @@ function RosterFilterControl({
               'min-h-[44px] whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium',
               active
                 ? 'bg-pursuit text-white shadow-sm hover:bg-pursuit'
-                : 'text-text-secondary hover:bg-[color:var(--paper-canvas)]',
+                : 'text-text-secondary hover:bg-(--paper-canvas)',
             )}
           >
             {f.label}
@@ -354,7 +354,7 @@ export default function CampDetailClient() {
           // A plain line comment, not a JSX comment: this is already an expression slot.
           <Button asChild variant="secondary" size="sm">
             <Link href="/baseball/dashboard/camps">
-              <span className="flex-shrink-0 -ml-0.5">
+              <span className="shrink-0 -ml-0.5">
                 <IconArrowLeft size={16} />
               </span>
               Back
@@ -404,7 +404,7 @@ export default function CampDetailClient() {
 
       {/* Roster */}
       <PaperCard className="p-0">
-        <div className="flex flex-col gap-4 border-b border-[color:var(--hairline)] p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-(--hairline) p-5 sm:flex-row sm:items-center sm:justify-between">
           <Eyebrow as="h2" ink="pursuit">Roster ({filteredRegistrations.length})</Eyebrow>
           <RosterFilterControl value={filter} onChange={setFilter} />
         </div>
@@ -414,7 +414,7 @@ export default function CampDetailClient() {
             <EditorsLetter ink="pursuit" title="No registrations yet." body="Players who sign up for this camp will appear here." />
           </div>
         ) : (
-          <div className="divide-y divide-[color:var(--hairline)]">
+          <div className="divide-y divide-(--hairline)">
             {filteredRegistrations.map((reg, i) => {
               const badge = STATUS_BADGE[reg.status] ?? { tone: 'neutral' as const, variant: 'soft' as const };
               return (
@@ -448,7 +448,7 @@ export default function CampDetailClient() {
                           {reg.player?.city && reg.player?.state && ` • ${reg.player.city}, ${reg.player.state}`}
                         </p>
                         {reg.attended_at && (
-                          <p className="mt-1 flex items-center gap-1 font-annual text-eyebrow uppercase tracking-[0.1em] text-pursuit">
+                          <p className="mt-1 flex items-center gap-1 font-annual text-eyebrow uppercase tracking-widest text-pursuit">
                             <IconCheck size={12} />
                             Checked in {formatRelativeTime(reg.attended_at)}
                           </p>
@@ -456,7 +456,7 @@ export default function CampDetailClient() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 sm:flex-shrink-0 sm:justify-end">
+                    <div className="flex items-center justify-between gap-2 sm:shrink-0 sm:justify-end">
                       <InkBadge label={(STATUS_LABEL[reg.status] ?? reg.status).toUpperCase()} tone={badge.tone} variant={badge.variant} />
 
                       {isCoach && (reg.status === 'registered' || reg.status === 'confirmed') && (

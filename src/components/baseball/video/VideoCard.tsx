@@ -154,11 +154,11 @@ function VideoThumb({ src, thumbnail, title, duration, onClick }: ThumbProps) {
     <Button
       variant="ghost"
       type="button"
-      className="group relative w-full appearance-none rounded-card border-0 bg-transparent p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus focus-visible:ring-offset-2"
+      className="group relative w-full appearance-none rounded-card border-0 bg-transparent p-0 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus focus-visible:ring-offset-2"
       onClick={onClick}
       aria-label={`Play ${title}`}
     >
-      <div className="relative aspect-video overflow-hidden rounded-card bg-[var(--paper-canvas)]">
+      <div className="relative aspect-video overflow-hidden rounded-card bg-(--paper-canvas)">
         {thumbnail ? (
           <img
             src={thumbnail}
@@ -166,11 +166,11 @@ function VideoThumb({ src, thumbnail, title, duration, onClick }: ThumbProps) {
             className="h-full w-full object-cover"
           />
         ) : src ? (
-          <div className="flex h-full w-full items-center justify-center bg-[var(--paper-canvas)]">
+          <div className="flex h-full w-full items-center justify-center bg-(--paper-canvas)">
             <IconPlay size={32} className="text-text-tertiary" aria-hidden />
           </div>
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-[var(--paper-canvas)]">
+          <div className="flex h-full w-full items-center justify-center bg-(--paper-canvas)">
             <span className="text-xs text-text-tertiary">No preview</span>
           </div>
         )}
@@ -178,7 +178,7 @@ function VideoThumb({ src, thumbnail, title, duration, onClick }: ThumbProps) {
         {/* Play overlay */}
         {(src || thumbnail) && (
           <div className="absolute inset-0 flex items-center justify-center rounded-card bg-black/20 opacity-0 transition-opacity group-hover:opacity-100">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--paper)]/90 shadow-lg">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-(--paper)/90 shadow-lg">
               <IconPlay size={24} className="ml-0.5 text-text-primary" aria-hidden />
             </div>
           </div>
@@ -201,7 +201,7 @@ function VideoThumb({ src, thumbnail, title, duration, onClick }: ThumbProps) {
 
 function PlayerStrip({ player }: { player: NonNullable<LibraryVideo['player']> }) {
   return (
-    <div className="mb-2.5 flex items-center gap-2 border-b border-[color:var(--hairline)] pb-2.5">
+    <div className="mb-2.5 flex items-center gap-2 border-b border-(--hairline) pb-2.5">
       <Avatar decorative
         name={getFullName(player.first_name, player.last_name)}
         src={player.avatar_url ?? undefined}
@@ -260,7 +260,7 @@ export function VideoCard(props: VideoCardProps) {
                     {title}
                   </h3>
                   {video.is_primary && (
-                    <span className="flex flex-shrink-0 items-center gap-1">
+                    <span className="flex shrink-0 items-center gap-1">
                       <IconStar size={10} className="text-grade-plus" aria-hidden />
                       <InkBadge label="Primary" tone="team" variant="solid" />
                     </span>
@@ -300,7 +300,7 @@ export function VideoCard(props: VideoCardProps) {
                   Delete, a destructive action. Same defect as the /documents
                   "New folder" button fixed in bb62996e6. */}
               {isOwner && (
-                <div className="flex flex-wrap items-center gap-1.5 border-t border-[color:var(--hairline)] pt-1">
+                <div className="flex flex-wrap items-center gap-1.5 border-t border-(--hairline) pt-1">
                   {onEdit && (
                     <Button variant="secondary" size="sm" aria-label="Edit" onClick={onEdit} className="h-8 px-2.5 text-xs">
                       <IconEdit size={13} aria-hidden />
@@ -427,7 +427,7 @@ export function VideoCard(props: VideoCardProps) {
             </div>
 
             {onView && (
-              <div className="border-t border-[color:var(--hairline)] pt-1">
+              <div className="border-t border-(--hairline) pt-1">
                 <Button
                   variant="secondary"
                   size="sm"

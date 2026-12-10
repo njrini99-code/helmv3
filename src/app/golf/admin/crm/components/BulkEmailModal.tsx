@@ -870,7 +870,7 @@ export function BulkEmailModal({ coaches, onClose, onSuccess, prefilledRecipient
                   </p>
                   {/* Mobile: horizontal scrolling chip rail (bleeds to the screen
                       edges so chips don't crowd). md+: wrapping grid as before. */}
-                  <div className="flex flex-nowrap overflow-x-auto gap-1.5 -mx-4 px-4 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible md:mx-0 md:px-0 md:pb-0">
+                  <div className="flex flex-nowrap overflow-x-auto gap-1.5 -mx-4 px-4 pb-1 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible md:mx-0 md:px-0 md:pb-0">
                     {MERGE_TAGS.map(tag => (
                       <Button variant="ghost"
                         key={tag.value}
@@ -1139,7 +1139,7 @@ export function BulkEmailModal({ coaches, onClose, onSuccess, prefilledRecipient
                       <div className="px-5 pb-5">
                         <div className="border-t border-border-subtle pt-4">
                           <div className="flex items-start gap-3">
-                            <img src="https://helmsportslabs.com/helm-golf-logo-transparent.png" alt="GolfHelm" className="w-10 h-10 object-contain flex-shrink-0 mt-0.5" />
+                            <img src="https://helmsportslabs.com/helm-golf-logo-transparent.png" alt="GolfHelm" className="w-10 h-10 object-contain shrink-0 mt-0.5" />
                             <div>
                               <p className="text-sm text-text-secondary">Best,</p>
                               <p className="text-sm font-semibold text-text-primary mt-1">Leah Potter &amp; Nick Rini</p>
@@ -1183,7 +1183,7 @@ export function BulkEmailModal({ coaches, onClose, onSuccess, prefilledRecipient
           {/* Footer — sticky bottom of the flex column. On mobile it holds the
               primary Send button above the keyboard/home-indicator via safe-area
               inset padding. */}
-          <div className="shrink-0 border-t border-border-subtle border border-border-subtle bg-surface [box-shadow:var(--fw-shadow-card)] pb-[env(safe-area-inset-bottom)]">
+          <div className="shrink-0 border-t border-border-subtle border border-border-subtle bg-surface [box-shadow:var(--fw-shadow-card)] pb-safe">
             {/* Error banner — always visible in footer */}
             {error && (
               <div className="flex items-center gap-2 px-4 sm:px-6 py-2.5 text-sm font-medium bg-fw-danger-bg text-fw-danger-ink border-b border-fw-danger/25">

@@ -52,7 +52,7 @@ export async function GolfJourneyView() {
           </div>
           <div className="mt-3 divide-y divide-warm-200/60">
             {errors.incidents.slice(0, 3).map((inc) => (
-              <p key={inc.key} className="line-clamp-2 break-words py-2 text-sm text-warm-800 [overflow-wrap:anywhere]">
+              <p key={inc.key} className="line-clamp-2 wrap-break-word py-2 text-sm text-warm-800 wrap-anywhere">
                 {inc.title}
               </p>
             ))}
@@ -69,7 +69,7 @@ export async function GolfJourneyView() {
             <StatusPill tone={ai.status === 'green' ? 'success' : ai.status === 'red' ? 'danger' : ai.status === 'amber' ? 'warning' : 'neutral'} dot>
               {ai.status}
             </StatusPill>
-            <p className="min-w-0 flex-1 basis-60 break-words text-sm text-warm-600">{ai.summary}</p>
+            <p className="min-w-0 flex-1 basis-60 wrap-break-word text-sm text-warm-600">{ai.summary}</p>
           </div>
         </Surface>
       </div>
@@ -112,7 +112,7 @@ export async function GolfJourneyView() {
                     {r.verdict.label}
                   </StatusPill>
                 </div>
-                <p className="mt-0.5 line-clamp-2 break-words text-sm text-warm-600 [overflow-wrap:anywhere]">{r.commitMessage ?? '—'}</p>
+                <p className="mt-0.5 line-clamp-2 wrap-break-word text-sm text-warm-600 wrap-anywhere">{r.commitMessage ?? '—'}</p>
               </div>
             ))
           )}

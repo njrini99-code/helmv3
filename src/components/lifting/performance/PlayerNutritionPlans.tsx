@@ -172,7 +172,7 @@ export function PlayerNutritionPlans({
                     href={plan.external_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-warm-200 bg-cream-50 px-3 py-1.5 text-xs font-semibold text-warm-800 shadow-sm transition-all hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-warm-200 bg-cream-50 px-3 py-1.5 text-xs font-semibold text-warm-800 shadow-sm transition-all hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
                   >
                     <IconExternalLink size={14} />
                     Open plan

@@ -53,10 +53,10 @@ export function ChartTooltip({ heading, rows, footnote, className }: ChartToolti
       data-slot="chart-tooltip"
       role="presentation"
       className={cn(
-        'pointer-events-none min-w-[9rem] max-w-[16rem] rounded-fw-md px-3 py-2.5',
+        'pointer-events-none min-w-36 max-w-[16rem] rounded-fw-md px-3 py-2.5',
         // warm cream Liquid Glass (strong tint for legibility over plots)
-        'border border-[var(--fw-glass-border)] shadow-raise backdrop-blur-[16px] backdrop-saturate-150',
-        'bg-[rgb(255_254_250_/_0.82)]',
+        'border border-(--fw-glass-border) shadow-raise backdrop-blur-[16px] backdrop-saturate-150',
+        'bg-[rgb(255_254_250/0.82)]',
         // reduced-transparency: collapse to opaque surface + soft shadow
         'motion-reduce:backdrop-blur-0 supports-[not(backdrop-filter:blur(0))]:bg-surface',
         className,

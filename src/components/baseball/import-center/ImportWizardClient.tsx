@@ -813,7 +813,7 @@ export function ImportWizardClient({
                 onClick={() => { setStep('choose'); setError(null); }}
                 className={cn(
                   'inline-flex items-center justify-center rounded-full p-1',
-                  '[@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11',
+                  'pointer-coarse:h-11 pointer-coarse:w-11',
                   pressableClass({ ink: 'team' }),
                 )}
               >
@@ -853,7 +853,7 @@ export function ImportWizardClient({
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3"
+          className="flex items-start gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-3"
         >
           <InkBadge label="Error" tone="sodium" variant="solid" />
           <p className="text-body-sm text-text-secondary">{error}</p>
@@ -887,7 +887,7 @@ export function ImportWizardClient({
               className={cn(
                 'flex w-full items-center justify-between gap-3 rounded-card border px-5 py-4 text-left',
                 pressableClass({ ink: 'team', lift: true }),
-                'border-grade-plus/40 bg-grade-plus/[0.05]',
+                'border-grade-plus/40 bg-grade-plus/5',
               )}
             >
               <span>
@@ -927,8 +927,8 @@ export function ImportWizardClient({
                     'flex flex-col items-start gap-2 rounded-card border px-5 py-5 text-left',
                     pressableClass({ ink: 'team', lift: true }),
                     dataShape === meta.shape
-                      ? 'border-grade-plus bg-grade-plus/[0.06]'
-                      : 'border-[color:var(--hairline)] bg-[var(--paper)]',
+                      ? 'border-grade-plus bg-grade-plus/6'
+                      : 'border-(--hairline) bg-(--paper)',
                   )}
                 >
                   <span className="font-annual text-body-lg font-semibold text-text-primary">{meta.label}</span>
@@ -936,11 +936,11 @@ export function ImportWizardClient({
                   <div className="mt-1 space-y-1 text-caption">
                     <span className="flex flex-wrap items-center gap-1.5 text-text-tertiary">
                       <span className="font-medium text-text-secondary">Target</span>
-                      <code className="rounded border border-[color:var(--hairline)] px-1 py-0.5 font-mono text-text-secondary">
+                      <code className="rounded border border-(--hairline) px-1 py-0.5 font-mono text-text-secondary">
                         {meta.targetTable.split(' / ')[0]}
                       </code>
                       {meta.targetTable.includes('/') && (
-                        <code className="rounded border border-[color:var(--hairline)] px-1 py-0.5 font-mono text-text-secondary">
+                        <code className="rounded border border-(--hairline) px-1 py-0.5 font-mono text-text-secondary">
                           + pitching
                         </code>
                       )}
@@ -958,7 +958,7 @@ export function ImportWizardClient({
             </div>
 
             {/* Column template preview — shows expected headers for the chosen shape. */}
-            <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3">
+            <div className="rounded-card border border-(--hairline) bg-(--paper) px-4 py-3">
               <p className="mb-2 text-eyebrow font-semibold uppercase tracking-[0.14em] text-text-tertiary">
                 Expected columns for{' '}
                 <span className="text-text-secondary">{DATA_SHAPE_META[dataShape].label}</span>
@@ -967,7 +967,7 @@ export function ImportWizardClient({
                 {DATA_SHAPE_META[dataShape].columnTemplate.map((col) => (
                   <span
                     key={col}
-                    className="rounded border border-[color:var(--hairline)] px-2 py-0.5 font-mono text-caption text-text-secondary"
+                    className="rounded border border-(--hairline) px-2 py-0.5 font-mono text-caption text-text-secondary"
                   >
                     {col}
                   </span>
@@ -985,18 +985,18 @@ export function ImportWizardClient({
         {step === 'upload' && (
           <PaperCard className="space-y-5 px-6 py-6 sm:px-8 sm:py-8">
             {/* Context strip — shape + target table. */}
-            <div className="flex flex-wrap items-center gap-2 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2 rounded-card border border-(--hairline) bg-(--paper) px-4 py-3">
               <InkBadge label={shapeMeta.label} tone="team" variant="solid" />
               <span className="text-text-tertiary">·</span>
               <span className="text-caption text-text-secondary">
                 Writes to{' '}
-                <code className="rounded border border-[color:var(--hairline)] px-1 py-0.5 font-mono text-caption text-text-secondary">
+                <code className="rounded border border-(--hairline) px-1 py-0.5 font-mono text-caption text-text-secondary">
                   {shapeMeta.targetTable.split(' / ')[0]}
                 </code>
                 {shapeMeta.targetTable.includes('/') && (
                   <>
                     {' '}
-                    <code className="rounded border border-[color:var(--hairline)] px-1 py-0.5 font-mono text-caption text-text-secondary">
+                    <code className="rounded border border-(--hairline) px-1 py-0.5 font-mono text-caption text-text-secondary">
                       baseball_box_score_pitching
                     </code>
                   </>
@@ -1071,8 +1071,8 @@ export function ImportWizardClient({
               className={cn(
                 'flex cursor-pointer flex-col items-center justify-center rounded-card border-2 border-dashed px-6 py-10 text-center transition-colors',
                 isDragging
-                  ? 'border-grade-plus bg-grade-plus/[0.08]'
-                  : 'border-[color:var(--hairline)] bg-[var(--paper)] hover:border-grade-plus/50 hover:bg-grade-plus/[0.04]',
+                  ? 'border-grade-plus bg-grade-plus/8'
+                  : 'border-(--hairline) bg-(--paper) hover:border-grade-plus/50 hover:bg-grade-plus/4',
               )}
             >
               {/* Hidden native file input — the <Input> primitive does not
@@ -1098,7 +1098,7 @@ export function ImportWizardClient({
 
             {/* Show the expected column template for this shape so the coach
                 can verify their file has the right columns before uploading. */}
-            <details className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-2 text-body-sm">
+            <details className="rounded-card border border-(--hairline) bg-(--paper) px-4 py-2 text-body-sm">
               <summary className="cursor-pointer py-1 font-medium text-text-primary">
                 Expected column template
               </summary>
@@ -1106,7 +1106,7 @@ export function ImportWizardClient({
                 {shapeMeta.columnTemplate.map((col) => (
                   <span
                     key={col}
-                    className="rounded border border-[color:var(--hairline)] px-2 py-0.5 font-mono text-caption text-text-secondary"
+                    className="rounded border border-(--hairline) px-2 py-0.5 font-mono text-caption text-text-secondary"
                   >
                     {col}
                   </span>
@@ -1152,7 +1152,7 @@ export function ImportWizardClient({
               {preview.headers.map((h) => (
                 <span
                   key={h}
-                  className="rounded border border-[color:var(--hairline)] px-2 py-1 font-mono text-caption text-text-secondary"
+                  className="rounded border border-(--hairline) px-2 py-1 font-mono text-caption text-text-secondary"
                 >
                   {h}
                 </span>
@@ -1164,7 +1164,7 @@ export function ImportWizardClient({
                 file parsed correctly (right columns, no garbled values) before
                 committing to a column mapping. */}
             {preview.rows.length > 0 && (
-              <div className="overflow-hidden rounded-card border border-[color:var(--hairline)]">
+              <div className="overflow-hidden rounded-card border border-(--hairline)">
                 <div className="overflow-x-auto">
                   <table className="w-full text-caption">
                     <thead className="text-left text-text-tertiary">
@@ -1178,7 +1178,7 @@ export function ImportWizardClient({
                     </thead>
                     <tbody>
                       {preview.rows.slice(0, 3).map((row, i) => (
-                        <tr key={i} className="border-t border-[color:var(--hairline)]">
+                        <tr key={i} className="border-t border-(--hairline)">
                           {preview.headers.slice(0, 6).map((h) => (
                             <td key={h} className="px-3 py-2 text-text-secondary">
                               {row[h] || '—'}
@@ -1190,7 +1190,7 @@ export function ImportWizardClient({
                   </table>
                 </div>
                 {preview.rows.length > 3 && (
-                  <p className="border-t border-[color:var(--hairline)] px-3 py-1.5 text-caption text-text-tertiary">
+                  <p className="border-t border-(--hairline) px-3 py-1.5 text-caption text-text-tertiary">
                     +{preview.rows.length - 3} more row{preview.rows.length - 3 === 1 ? '' : 's'}
                   </p>
                 )}
@@ -1213,7 +1213,7 @@ export function ImportWizardClient({
               These source columns will be normalized into stat fields. Unmapped fields are
               skipped.
             </p>
-            <div className="overflow-hidden rounded-card border border-[color:var(--hairline)]">
+            <div className="overflow-hidden rounded-card border border-(--hairline)">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[420px] text-body-sm">
                   <thead className="text-left text-text-tertiary">
@@ -1224,7 +1224,7 @@ export function ImportWizardClient({
                   </thead>
                   <tbody>
                     {Object.entries(preview.mapping).map(([field, col]) => (
-                      <tr key={field} className="border-t border-[color:var(--hairline)]">
+                      <tr key={field} className="border-t border-(--hairline)">
                         <td className="px-4 py-2 text-text-primary">{field}</td>
                         <td className="px-4 py-2">
                           {col ? (
@@ -1262,11 +1262,11 @@ export function ImportWizardClient({
             {matches.length === 0 ? (
               <EditorsLetter ink="team" title="Nothing to match" body="No rows were parsed from this file." />
             ) : (
-              <div className="max-h-[28rem] overflow-auto rounded-card border border-[color:var(--hairline)]">
+              <div className="max-h-112 overflow-auto rounded-card border border-(--hairline)">
                 <table className="w-full min-w-[640px] text-body-sm">
-                  <thead className="sticky top-0 z-10 bg-[var(--paper)] text-left text-text-tertiary">
+                  <thead className="sticky top-0 z-10 bg-(--paper) text-left text-text-tertiary">
                     <tr>
-                      <th className="sticky left-0 z-20 min-w-[120px] bg-[var(--paper)] px-3 py-2 text-eyebrow font-semibold uppercase tracking-[0.14em]">
+                      <th className="sticky left-0 z-20 min-w-[120px] bg-(--paper) px-3 py-2 text-eyebrow font-semibold uppercase tracking-[0.14em]">
                         From file
                       </th>
                       <th className="min-w-[180px] px-3 py-2 text-eyebrow font-semibold uppercase tracking-[0.14em]">Player</th>
@@ -1283,13 +1283,13 @@ export function ImportWizardClient({
                       <tr
                         key={m.rowIndex}
                         className={cn(
-                          'border-t border-[color:var(--hairline)]',
-                          blocking && 'bg-sodium/[0.05]',
+                          'border-t border-(--hairline)',
+                          blocking && 'bg-sodium/5',
                         )}
                       >
                         <td
                           className={cn(
-                            'sticky left-0 z-10 min-w-[120px] bg-[var(--paper)] px-3 py-2 text-text-primary',
+                            'sticky left-0 z-10 min-w-[120px] bg-(--paper) px-3 py-2 text-text-primary',
                           )}
                         >
                           {/* Dateline rule — replaces the retired border-l-2
@@ -1377,9 +1377,9 @@ export function ImportWizardClient({
                 identical file (by SHA-256) was already committed; offer skip
                 or an explicit force re-import. */}
             {duplicateFileRun && (
-              <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-4">
+              <div className="rounded-card border border-(--hairline) bg-(--paper) px-4 py-4">
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-fw-md border border-sodium/30 bg-sodium/[0.1] text-sodium">
+                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-fw-md border border-sodium/30 bg-sodium/10 text-sodium">
                     <IconWarning size={16} />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -1451,7 +1451,7 @@ export function ImportWizardClient({
             {counts.create + counts.update === 0 && (
               <div
                 role="alert"
-                className="flex items-start gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3"
+                className="flex items-start gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-3"
               >
                 <InkBadge label="Needs attention" tone="sodium" variant="solid" />
                 <p className="text-body-sm text-text-secondary">
@@ -1484,11 +1484,11 @@ export function ImportWizardClient({
 
             {/* Warning acknowledgement — required when warnings exist + no blockers. */}
             {validation.hasWarnings && !validation.hasBlockers && (
-              <label className="flex cursor-pointer items-start gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3">
+              <label className="flex cursor-pointer items-start gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-3">
                 { }
                 <input
                   type="checkbox"
-                  className="mt-0.5 h-4 w-4 rounded border-[color:var(--hairline)] text-grade-plus focus:ring-grade-plus"
+                  className="mt-0.5 h-4 w-4 rounded border-(--hairline) text-grade-plus focus:ring-grade-plus"
                   checked={warningsAcknowledged}
                   onChange={(e) => setWarningsAcknowledged(e.target.checked)}
                 />
@@ -1542,7 +1542,7 @@ export function ImportWizardClient({
                 <h2 className="font-annual text-h3 font-semibold text-text-primary">Sent for review</h2>
                 <div
                   role="status"
-                  className="flex items-start gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3"
+                  className="flex items-start gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-3"
                 >
                   <InkBadge label="Held" tone="sodium" variant="soft" />
                   <p className="text-body-sm text-text-secondary">
@@ -1573,7 +1573,7 @@ export function ImportWizardClient({
                 {result.createConflicts > 0 && (
                   <div
                     role="status"
-                    className="flex items-start gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3"
+                    className="flex items-start gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-3"
                   >
                     <InkBadge label="Needs attention" tone="sodium" variant="solid" />
                     <p className="text-body-sm text-text-secondary">
@@ -1587,7 +1587,7 @@ export function ImportWizardClient({
                   </div>
                 )}
                 {result.updateFellBackToInsert > 0 && (
-                  <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3 text-body-sm text-text-secondary">
+                  <div className="rounded-card border border-(--hairline) bg-(--paper) px-4 py-3 text-body-sm text-text-secondary">
                     <strong className="font-semibold text-text-primary">
                       {result.updateFellBackToInsert} row
                       {result.updateFellBackToInsert === 1 ? '' : 's'}
@@ -1620,11 +1620,11 @@ export function ImportWizardClient({
               body="Your committed imports will appear here so you can audit or roll them back."
             />
           ) : (
-            <div className="overflow-x-auto rounded-card border border-[color:var(--hairline)]">
+            <div className="overflow-x-auto rounded-card border border-(--hairline)">
               <table className="w-full min-w-[600px] text-body-sm">
                 <thead className="text-left text-text-tertiary">
                   <tr>
-                    <th className="sticky left-0 z-10 min-w-[140px] bg-[var(--paper)] px-4 py-2 text-eyebrow font-semibold uppercase tracking-[0.14em]">
+                    <th className="sticky left-0 z-10 min-w-[140px] bg-(--paper) px-4 py-2 text-eyebrow font-semibold uppercase tracking-[0.14em]">
                       Source
                     </th>
                     <th className="min-w-[160px] px-4 py-2 text-eyebrow font-semibold uppercase tracking-[0.14em]">File</th>
@@ -1635,8 +1635,8 @@ export function ImportWizardClient({
                 </thead>
                 <tbody>
                   {runs.map((r) => (
-                    <tr key={r.id} className="border-t border-[color:var(--hairline)]">
-                      <td className="sticky left-0 z-10 min-w-[140px] bg-[var(--paper)] px-4 py-2 text-text-primary">
+                    <tr key={r.id} className="border-t border-(--hairline)">
+                      <td className="sticky left-0 z-10 min-w-[140px] bg-(--paper) px-4 py-2 text-text-primary">
                         {r.source_label ?? r.source_id}
                       </td>
                       <td className="px-4 py-2 text-text-secondary">{r.file_name ?? '—'}</td>
@@ -1718,11 +1718,11 @@ export function ImportWizardClient({
               body="Uploads made before Import Center's consolidation will appear here."
             />
           ) : (
-            <div className="overflow-x-auto rounded-card border border-[color:var(--hairline)]">
+            <div className="overflow-x-auto rounded-card border border-(--hairline)">
               <table className="w-full min-w-[560px] text-body-sm">
                 <thead className="text-left text-text-tertiary">
                   <tr>
-                    <th className="sticky left-0 z-10 min-w-[160px] bg-[var(--paper)] px-4 py-2 text-eyebrow font-semibold uppercase tracking-[0.14em]">
+                    <th className="sticky left-0 z-10 min-w-[160px] bg-(--paper) px-4 py-2 text-eyebrow font-semibold uppercase tracking-[0.14em]">
                       File
                     </th>
                     <th className="min-w-[100px] px-4 py-2 text-eyebrow font-semibold uppercase tracking-[0.14em]">Rows</th>
@@ -1732,8 +1732,8 @@ export function ImportWizardClient({
                 </thead>
                 <tbody>
                   {legacyUploads.map((u) => (
-                    <tr key={u.id} className="border-t border-[color:var(--hairline)]">
-                      <td className="sticky left-0 z-10 min-w-[160px] bg-[var(--paper)] px-4 py-2 text-text-primary">
+                    <tr key={u.id} className="border-t border-(--hairline)">
+                      <td className="sticky left-0 z-10 min-w-[160px] bg-(--paper) px-4 py-2 text-text-primary">
                         {u.filename}
                       </td>
                       <td className="px-4 py-2 text-text-secondary">
@@ -1806,7 +1806,7 @@ function ValidationVerdict({
     return (
       <div
         role="alert"
-        className="flex items-start gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3"
+        className="flex items-start gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-3"
       >
         <InkBadge label="Blocking" tone="sodium" variant="solid" />
         <p className="text-body-sm text-text-secondary">
@@ -1822,7 +1822,7 @@ function ValidationVerdict({
   if (willWrite === 0) return null;
   if (report.hasWarnings) {
     return (
-      <div className="flex items-start gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3">
+      <div className="flex items-start gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-3">
         <InkBadge label="Warning" tone="sodium" variant="soft" />
         <p className="text-body-sm text-text-secondary">
           No blockers — <strong className="font-semibold text-text-primary">{willWrite}</strong> row{willWrite === 1 ? '' : 's'} are ready to
@@ -1833,7 +1833,7 @@ function ValidationVerdict({
     );
   }
   return (
-    <div className="flex items-start gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3">
+    <div className="flex items-start gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-3">
       <InkBadge label="All clear" tone="team" variant="soft" />
       <p className="text-body-sm text-text-secondary">
         <strong className="font-semibold text-text-primary">{willWrite}</strong> row{willWrite === 1 ? '' : 's'} validated with no
@@ -1858,7 +1858,7 @@ function IssueGroup({
   const fixable = severity === 'blocking';
 
   return (
-    <div className="overflow-hidden rounded-card border border-[color:var(--hairline)] bg-[var(--paper)]">
+    <div className="overflow-hidden rounded-card border border-(--hairline) bg-(--paper)">
       {/* Disclosure header is a full-bleed summary row, not a CTA — kept a
           semantic raw <button> with aria-expanded so the fairway <Button>'s
           own styling never fights the severity InkBadge. */}
@@ -1877,7 +1877,7 @@ function IssueGroup({
       {open && (
         <>
           <HairlineRule ink="hairline" />
-          <ul className="divide-y divide-[color:var(--hairline)]">
+          <ul className="divide-y divide-(--hairline)">
             {issues.map((issue, idx) => (
               <li
                 key={`${issue.code}-${issue.rowIndex ?? 'file'}-${issue.field ?? idx}`}
@@ -2064,7 +2064,7 @@ function DuplicateSummary({
       {summary.createConflictRows.length > 0 && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3"
+          className="flex items-start justify-between gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-3"
         >
           <p className="flex items-start gap-3 text-body-sm text-text-secondary">
             <InkBadge label="Conflict" tone="sodium" variant="solid" />
@@ -2084,7 +2084,7 @@ function DuplicateSummary({
       )}
 
       {/* The create/update/skip roll-up — the spec's "show decisions before commit". */}
-      <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3">
+      <div className="rounded-card border border-(--hairline) bg-(--paper) px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-body-sm">
           <span className="font-medium text-text-primary">On commit:</span>
           <span className="text-grade-plus">
@@ -2110,7 +2110,7 @@ function DuplicateSummary({
               type="button"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
-              className="ml-auto inline-flex items-center text-caption font-medium text-text-secondary underline-offset-2 hover:underline [@media(pointer:coarse)]:min-h-11"
+              className="ml-auto inline-flex items-center text-caption font-medium text-text-secondary underline-offset-2 hover:underline pointer-coarse:min-h-11"
             >
               {open ? 'Hide changes' : 'Show what changes'}
             </button>
@@ -2126,7 +2126,7 @@ function DuplicateSummary({
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-text-primary">{nameByRow.get(d.rowIndex)}</span>
                     {d.existingSource && (
-                      <span className="rounded border border-[color:var(--hairline)] px-1.5 py-0.5 text-text-tertiary">
+                      <span className="rounded border border-(--hairline) px-1.5 py-0.5 text-text-tertiary">
                         was {d.existingSource.replace(/^import:/, '')}
                       </span>
                     )}
@@ -2136,7 +2136,7 @@ function DuplicateSummary({
                       {d.changedFields.slice(0, 8).map((c) => (
                         <span
                           key={c.field}
-                          className="rounded border border-[color:var(--hairline)] px-1.5 py-0.5 text-text-secondary"
+                          className="rounded border border-(--hairline) px-1.5 py-0.5 text-text-secondary"
                         >
                           {c.field.replace(/_/g, ' ')}:{' '}
                           <span className="text-text-tertiary line-through">{c.before ?? '—'}</span>{' '}

@@ -27,7 +27,7 @@ export default function Loading() {
         <Skeleton variant="text" width={96} height={12} className="mb-4" />
         <div className="grid gap-4 md:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="space-y-3 rounded-fw-md border border-[color:var(--hairline)] p-4">
+            <div key={i} className="space-y-3 rounded-fw-md border border-(--hairline) p-4">
               <div className="flex items-start gap-2">
                 <Skeleton variant="circular" width={20} height={20} />
                 <div className="flex-1 space-y-2">

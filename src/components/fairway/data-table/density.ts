@@ -38,7 +38,7 @@ const PRESETS: Record<DataTableDensity, DensityMetrics> = {
   },
   // A measured step down for longer lists.
   cozy: {
-    cell: 'py-2.5 min-h-[40px]',
+    cell: 'py-2.5 min-h-10',
     headerCell: 'py-2.5',
     cellX: 'px-4',
     text: 'text-body-sm',

@@ -84,7 +84,7 @@ export function ManualMapPanel({
       <PaperCard className="space-y-5 px-6 py-6 sm:px-8 sm:py-8">
         {/* Editorial split header: machined source chip + intent copy. */}
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-fw-md border border-grade-plus/30 bg-grade-plus/[0.08] text-grade-plus">
+          <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-fw-md border border-grade-plus/30 bg-grade-plus/8 text-grade-plus">
             <IconFile size={18} />
           </span>
           <div className="min-w-0">
@@ -160,7 +160,7 @@ export function ManualMapPanel({
             onChange={(e) => setBody(e.target.value)}
             rows={10}
             spellCheck={false}
-            className="w-full rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-3 py-2.5 font-mono text-xs leading-relaxed text-text-primary outline-none transition-colors focus:border-grade-plus focus-visible:ring-2 focus-visible:ring-grade-plus"
+            className="w-full rounded-card border border-(--hairline) bg-(--paper) px-3 py-2.5 font-mono text-xs leading-relaxed text-text-primary outline-hidden transition-colors focus:border-grade-plus focus-visible:ring-2 focus-visible:ring-grade-plus"
             placeholder={'Smith J  4 2 1 1 0 1 0\nDoe A    3 1 0 0 1 1 0'}
           />
           <p className="mt-1 text-caption text-text-tertiary">

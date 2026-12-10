@@ -109,7 +109,7 @@ const QuickStatsDisplayComponent = function QuickStatsDisplay({
     <div
       className={cn(
         'flex items-center gap-4 px-4 py-3',
-        'bg-gradient-to-r from-warm-50 to-warm-100/50',
+        'bg-linear-to-r from-warm-50 to-warm-100/50',
         'rounded-xl',
         className
       )}

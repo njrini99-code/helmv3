@@ -31,13 +31,13 @@ const urgencyRuleTone: Record<string, string> = {
   low: 'bg-warm-300',
   normal: 'bg-primary-400',
   high: 'bg-pursuit',
-  urgent: 'bg-[color:var(--notice-error-ink)]',
+  urgent: 'bg-(--notice-error-ink)',
 };
 
 // High-urgency-only whisper background tint (tone/4) — the one tier that
 // earns a touch of ground beyond the rule + badge.
 const urgencyCardTint: Partial<Record<string, string>> = {
-  urgent: 'bg-[color:var(--notice-error-ink)]/[0.04]',
+  urgent: 'bg-(--notice-error-ink)/4',
 };
 
 // Ink tone/variant for the urgency <InkBadge>: 'normal' reads team (green —
@@ -68,7 +68,7 @@ function AnnouncementSkeleton() {
           <div className="h-3 bg-warm-100 rounded w-4/5" />
           <div className="h-3 bg-warm-100 rounded w-2/5" />
         </div>
-        <div className="h-4 w-4 bg-warm-100 rounded flex-shrink-0 mt-1" />
+        <div className="h-4 w-4 bg-warm-100 rounded shrink-0 mt-1" />
       </div>
     </PaperCard>
   );
@@ -153,17 +153,17 @@ function CoachAnnouncementCard({ announcement: ann, onDeleted }: { announcement:
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <h3 className="text-sm font-semibold text-warm-900 truncate">{ann.title}</h3>
               {ann.is_pinned && (
-                <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-primary-50 text-primary-600 flex-shrink-0">
+                <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-primary-50 text-primary-600 shrink-0">
                   Pinned
                 </span>
               )}
               {isRecent && (
-                <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-warm-100 text-warm-600 flex-shrink-0">
+                <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-warm-100 text-warm-600 shrink-0">
                   New
                 </span>
               )}
             </div>
-            <p className="text-sm text-warm-500 line-clamp-2 break-words">{ann.content}</p>
+            <p className="text-sm text-warm-500 line-clamp-2 wrap-break-word">{ann.content}</p>
             <div className="flex items-center gap-3 mt-2 flex-wrap">
               <span className="text-xs text-warm-400">{publishedDate}</span>
               <InkBadge label={ann.urgency || 'normal'} tone={urgencyBadge.tone} variant={urgencyBadge.variant} />
@@ -186,7 +186,7 @@ function CoachAnnouncementCard({ announcement: ann, onDeleted }: { announcement:
           <motion.div
             animate={{ rotate: isExpanded ? 180 : 0 }}
             transition={prefersReducedMotion ? { duration: 0 } : ({ duration: 0.2 })}
-            className="flex-shrink-0 mt-1"
+            className="shrink-0 mt-1"
           >
             <IconChevronDown size={16} className="text-warm-400" />
           </motion.div>

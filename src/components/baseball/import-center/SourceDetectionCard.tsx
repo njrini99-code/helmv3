@@ -69,7 +69,7 @@ export function SourceDetectionCard({ detection, fileName }: Props) {
   return (
     <div className="space-y-5">
       {/* File fingerprint: what we recognized this file as. */}
-      <div className="flex items-start justify-between gap-4 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-4">
+      <div className="flex items-start justify-between gap-4 rounded-card border border-(--hairline) bg-(--paper) px-4 py-4">
         <div className="min-w-0">
           <p className="text-eyebrow font-semibold uppercase tracking-[0.14em] text-text-tertiary">
             Detected source
@@ -96,7 +96,7 @@ export function SourceDetectionCard({ detection, fileName }: Props) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label="Provider detection confidence"
-          className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--hairline)]"
+          className="h-1.5 w-full overflow-hidden rounded-full bg-(--hairline)"
         >
           <div
             className="h-full rounded-full transition-all"
@@ -124,14 +124,14 @@ export function SourceDetectionCard({ detection, fileName }: Props) {
       </div>
 
       {/* Auto-commit band — the v8 confidence gate, now surfaced. */}
-      <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3">
+      <div className="rounded-card border border-(--hairline) bg-(--paper) px-4 py-3">
         <InkBadge label={band.title} tone={bandTone.tone} variant={bandTone.variant} />
         <p className="mt-1.5 text-body-sm text-text-secondary">{band.detail}</p>
       </div>
 
       {/* Honest alternates — "looks more like…". */}
       {detection.alternates.length > 0 && (
-        <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3 text-body-sm text-text-secondary">
+        <div className="rounded-card border border-(--hairline) bg-(--paper) px-4 py-3 text-body-sm text-text-secondary">
           <span className="font-medium text-text-primary">Also looks a bit like:</span>{' '}
           {detection.alternates
             .map((a) => `${a.sourceLabel} (${Math.round(a.confidence * 100)}%)`)
@@ -148,7 +148,7 @@ export function SourceDetectionCard({ detection, fileName }: Props) {
       {/* Preserved document text (PDF manual-mapping path). Shown READ-ONLY so the
           coach can copy the lines into the box-score wizard — never auto-committed. */}
       {detection.preservedText && detection.preservedText.length > 0 && (
-        <div className="overflow-hidden rounded-card border border-[color:var(--hairline)] bg-[var(--paper)]">
+        <div className="overflow-hidden rounded-card border border-(--hairline) bg-(--paper)">
           <div className="flex items-center justify-between px-4 py-2.5">
             <p className="text-eyebrow font-semibold uppercase tracking-[0.14em] text-text-tertiary">
               Recovered text — copy into manual entry

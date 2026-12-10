@@ -69,8 +69,8 @@ export function ChartTooltip({
         // Prominent glass surface — blurred, rounded, elevated; floats above
         // the plot the same way nav/modal chrome does.
         'bg-glass-prominent backdrop-blur-md rounded-md shadow-md',
-        'border border-[color:var(--color-border-subtle)]',
-        'px-3 py-2 min-w-[8rem] max-w-[16rem] pointer-events-none',
+        'border border-border-subtle',
+        'px-3 py-2 min-w-32 max-w-[16rem] pointer-events-none',
         className,
       )}
       {...props}

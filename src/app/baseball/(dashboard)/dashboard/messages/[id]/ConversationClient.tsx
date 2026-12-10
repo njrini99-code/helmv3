@@ -138,7 +138,7 @@ export default function ConversationClient() {
         'flex h-[calc(100dvh-4rem-env(safe-area-inset-top,0px)-var(--golf-mobile-bottom-nav-offset,0px)-var(--baseball-hub-subnav-offset,0px))] flex-col',
       )}
     >
-      <div className="flex shrink-0 flex-col border-b border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-4 sm:px-6 sm:py-5">
+      <div className="flex shrink-0 flex-col border-b border-(--hairline) bg-(--paper) px-4 py-4 sm:px-6 sm:py-5">
         <ThreadBackLink />
         <SectionMasthead eyebrow={otherSubtitle || undefined} title={otherName} ink="team" />
       </div>
@@ -156,7 +156,7 @@ export default function ConversationClient() {
                 <div className={cn('flex max-w-[85%] flex-col gap-1.5 sm:max-w-md', isOwn ? 'items-end' : 'items-start')}>
                   {!isOwn && <Avatar name={otherName} size="sm" />}
                   <PaperCard
-                    className={cn('px-4 py-2.5', isOwn && 'border-[color:var(--grade-plus)]/30')}
+                    className={cn('px-4 py-2.5', isOwn && 'border-(--grade-plus)/30')}
                   >
                     <p className="text-sm text-text-primary">{msg.content}</p>
                   </PaperCard>
@@ -174,7 +174,7 @@ export default function ConversationClient() {
 
       <form
         onSubmit={handleSend}
-        className="shrink-0 border-t border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-5 sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:pb-4"
+        className="shrink-0 border-t border-(--hairline) bg-(--paper) px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-5 sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:pb-4"
       >
         <PaperCard className="mx-auto flex max-w-[720px] items-center gap-2 p-2">
           <Input
@@ -184,7 +184,7 @@ export default function ConversationClient() {
             placeholder="Type a message..."
             autoComplete="off"
             aria-label="Message"
-            className="flex-1 rounded-fw-md bg-inset px-4 py-2.5 text-base text-text-primary placeholder:text-text-tertiary outline-none focus-visible:ring-2 focus-visible:ring-grade-plus lg:text-sm"
+            className="flex-1 rounded-fw-md bg-inset px-4 py-2.5 text-base text-text-primary placeholder:text-text-tertiary outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus lg:text-sm"
           />
           <Button type="submit" disabled={!input.trim() || sending} aria-label="Send message">
             <IconSend size={18} aria-hidden="true" />

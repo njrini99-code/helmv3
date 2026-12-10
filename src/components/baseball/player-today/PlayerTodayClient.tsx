@@ -257,7 +257,7 @@ function ReadinessGate({ readiness }: { readiness: PlayerTodayReadiness }) {
         <ul className="mt-3 space-y-1.5">
           {readiness.reasons.map((r, i) => (
             <li key={i} className="flex items-start gap-2 font-annual text-body-sm text-text-secondary">
-              <span aria-hidden className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[color:var(--hairline)]" />
+              <span aria-hidden className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-(--hairline)" />
               <span className="first-letter:uppercase">{r}</span>
             </li>
           ))}
@@ -271,7 +271,7 @@ function ReadinessGate({ readiness }: { readiness: PlayerTodayReadiness }) {
       )}
 
       {/* Honest footers: staleness + missing inputs, never hidden. */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[color:var(--hairline)] pt-3 text-eyebrow text-text-tertiary">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-(--hairline) pt-3 text-eyebrow text-text-tertiary">
         {!readiness.submittedToday && (
           <span>
             {readiness.stale
@@ -319,7 +319,7 @@ function AssignmentsSection({
         <EditorsLetter ink="team" title="No lifts scheduled" body={feed.note} />
       ) : (
         <PaperCard className="p-0">
-          <ul className="divide-y divide-[color:var(--hairline)]">
+          <ul className="divide-y divide-(--hairline)">
             {feed.items.map((a: PlayerTodayAssignment, i) => {
               const statusLabel = a.isOverdue ? 'Overdue' : (LIFT_STATUS_LABEL[a.status] ?? prettyLabel(a.status));
               const dateLabel = a.isToday
@@ -351,7 +351,7 @@ function AssignmentsSection({
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-annual text-body-sm font-medium text-text-primary">{a.title}</p>
-                        <p className="text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+                        <p className="text-eyebrow uppercase tracking-widest text-text-tertiary">
                           {dateLabel}
                           {a.estimatedMinutes ? ` · ~${a.estimatedMinutes} min` : ''}
                           {a.baseballContext ? ` · ${prettyLabel(a.baseballContext)}` : ''}
@@ -365,7 +365,7 @@ function AssignmentsSection({
               );
             })}
           </ul>
-          <p className="border-t border-[color:var(--hairline)] px-5 py-2.5 text-eyebrow text-text-tertiary">
+          <p className="border-t border-(--hairline) px-5 py-2.5 text-eyebrow text-text-tertiary">
             Log your sets in the Lift &amp; Check-in card.
           </p>
         </PaperCard>
@@ -441,7 +441,7 @@ function CoachAssignmentCard({
               >
                 {item.title}
               </h3>
-              <p className="mt-0.5 text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+              <p className="mt-0.5 text-eyebrow uppercase tracking-widest text-text-tertiary">
                 {meta.label}
                 {item.dueDate
                   ? item.isOverdue
@@ -474,7 +474,7 @@ function CoachAssignmentCard({
           {/* Controls — acknowledge to start, complete when done. A completed
               action is terminal from the player side (no withdraw). */}
           {!completed && (
-            <div className="mt-3.5 flex items-center justify-end gap-2 border-t border-[color:var(--hairline)] pt-3">
+            <div className="mt-3.5 flex items-center justify-end gap-2 border-t border-(--hairline) pt-3">
               {view.status === 'open' || view.status === 'blocked' ? (
                 <Button
                   variant="secondary"
@@ -498,7 +498,7 @@ function CoachAssignmentCard({
             </div>
           )}
           {completed && (
-            <p className="mt-3 border-t border-[color:var(--hairline)] pt-3 text-eyebrow text-grade-plus">
+            <p className="mt-3 border-t border-(--hairline) pt-3 text-eyebrow text-grade-plus">
               Nice work. Your coach can see this is done.
             </p>
           )}
@@ -665,7 +665,7 @@ function ScheduleCard({
       </div>
 
       {/* Acknowledge / Withdraw control — the spec's "Acknowledge" primary CTA. */}
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-[color:var(--hairline)] pt-3">
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-(--hairline) pt-3">
         {acknowledged ? (
           <p className="min-w-0 text-eyebrow text-text-tertiary">
             {ack.acknowledgedAt
@@ -896,14 +896,14 @@ function RecentStatsSection({ stats }: { stats: PlayerTodayStat[] }) {
         />
       ) : (
         <PaperCard className="p-0">
-          <ul className="divide-y divide-[color:var(--hairline)]">
+          <ul className="divide-y divide-(--hairline)">
             {stats.map((s) => (
               <li key={s.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
                 <div className="min-w-0">
                   <p className="truncate font-annual text-body-sm font-medium text-text-primary">
                     {s.sessionName ?? prettyLabel(s.statType)}
                   </p>
-                  <p className="text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+                  <p className="text-eyebrow uppercase tracking-widest text-text-tertiary">
                     {prettyLabel(s.statType)}
                   </p>
                 </div>
@@ -924,7 +924,7 @@ function RecentStatsSection({ stats }: { stats: PlayerTodayStat[] }) {
             className={pressableClass({
               ink: 'team',
               className:
-                'flex items-center justify-center gap-1.5 border-t border-[color:var(--hairline)] px-5 py-3 font-annual text-body-sm font-semibold text-grade-plus',
+                'flex items-center justify-center gap-1.5 border-t border-(--hairline) px-5 py-3 font-annual text-body-sm font-semibold text-grade-plus',
             })}
           >
             View season totals &amp; trends
@@ -1072,7 +1072,7 @@ function MyTasksSection({ feed }: { feed: PlayerTodayReadModel['tasks'] }) {
         <EditorsLetter ink="team" title="No tasks right now" body={feed.note} />
       ) : (
         <PaperCard className="p-0">
-          <ul className="divide-y divide-[color:var(--hairline)]">
+          <ul className="divide-y divide-(--hairline)">
             {feed.items.map((t: PlayerTodayTaskItem) => {
               const tone = t.priority ? taskPriorityTone(t.priority) : null;
               return (
@@ -1088,7 +1088,7 @@ function MyTasksSection({ feed }: { feed: PlayerTodayReadModel['tasks'] }) {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-annual text-body-sm font-medium text-text-primary">{t.title}</p>
-                    <p className="text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+                    <p className="text-eyebrow uppercase tracking-widest text-text-tertiary">
                       {t.dueDate
                         ? t.isOverdue
                           ? `Overdue · ${t.dueDate}`
@@ -1112,7 +1112,7 @@ function MyTasksSection({ feed }: { feed: PlayerTodayReadModel['tasks'] }) {
             className={pressableClass({
               ink: 'team',
               className:
-                'flex items-center justify-center gap-1.5 border-t border-[color:var(--hairline)] px-5 py-2.5 text-eyebrow font-semibold uppercase tracking-[0.1em] text-grade-plus',
+                'flex items-center justify-center gap-1.5 border-t border-(--hairline) px-5 py-2.5 text-eyebrow font-semibold uppercase tracking-widest text-grade-plus',
             })}
           >
             View all tasks
@@ -1182,7 +1182,7 @@ function CoachNotesSection({ feed }: { feed: PlayerTodayReadModel['coachNotes'] 
                         <Button
                           variant="ghost"
                           onClick={() => toggleNote(note.id)}
-                          className="mt-1 text-eyebrow font-semibold uppercase tracking-[0.1em] text-grade-plus"
+                          className="mt-1 text-eyebrow font-semibold uppercase tracking-widest text-grade-plus"
                         >
                           {isOpen ? 'Show less' : 'Read more'}
                         </Button>
@@ -1271,7 +1271,7 @@ function PracticeGroupSection({
             className={pressableClass({
               ink: 'team',
               className:
-                'mt-4 flex items-center gap-1.5 border-t border-[color:var(--hairline)] pt-3 text-eyebrow font-semibold uppercase tracking-[0.14em] text-grade-plus',
+                'mt-4 flex items-center gap-1.5 border-t border-(--hairline) pt-3 text-eyebrow font-semibold uppercase tracking-[0.14em] text-grade-plus',
             })}
           >
             View full practice plan

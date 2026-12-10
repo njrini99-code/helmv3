@@ -166,7 +166,7 @@ export function ConfirmDialog({
           </div>
           <button
             onClick={onCancel}
-            className="rounded-fw-sm p-2 text-text-tertiary outline-none transition-colors hover:bg-surface-sunken hover:text-text-secondary focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-1 focus-visible:ring-offset-surface"
+            className="rounded-fw-sm p-2 text-text-tertiary outline-hidden transition-colors hover:bg-surface-sunken hover:text-text-secondary focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-1 focus-visible:ring-offset-surface"
             aria-label="Close dialog"
           >
             <IconX size={20} aria-hidden />
@@ -186,7 +186,7 @@ export function ConfirmDialog({
           <button
             onClick={handleConfirm}
             disabled={isLoading}
-            className={`rounded-full px-4 py-2 font-fw-sans font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:opacity-50 ${styles.button}`}
+            className={`rounded-full px-4 py-2 font-fw-sans font-medium outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-1 focus-visible:ring-offset-surface disabled:opacity-50 ${styles.button}`}
           >
             {isLoading ? 'Please wait...' : confirmLabel}
           </button>

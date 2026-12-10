@@ -107,7 +107,7 @@ function FeatureChip({
           <Icon size={12} aria-hidden />
           <span className="truncate">{feature.label}</span>
         </StatusPill>
-        <span className="flex flex-shrink-0 items-center gap-1 font-fw-mono text-xs tabular-nums text-warm-500" aria-hidden>
+        <span className="flex shrink-0 items-center gap-1 font-fw-mono text-xs tabular-nums text-warm-500" aria-hidden>
           <span>{TREND_ARROW[feature.trend]}</span>
           <span>{feature.drillIn.warnings24h + feature.topSignatures.reduce((n, s) => n + s.count, 0)}</span>
         </span>

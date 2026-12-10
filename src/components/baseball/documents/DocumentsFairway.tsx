@@ -147,7 +147,7 @@ export function DocumentsFairway({
             aria-label="Search documents"
           />
         </div>
-        <div className="-mx-4 max-w-full overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-4 max-w-full overflow-x-auto px-4 scrollbar-none [&::-webkit-scrollbar]:hidden">
           <Segmented
             size="sm"
             aria-label="Filter by category"
@@ -172,7 +172,7 @@ export function DocumentsFairway({
               }}
               options={uploadCategoryOptions}
               aria-label="Category for the next upload"
-              className="min-w-[9rem]"
+              className="min-w-36"
             />
           </div>
           <Switch

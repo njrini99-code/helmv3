@@ -82,7 +82,7 @@ describe('StatStrip — phone shape by count', () => {
     const chip = screen.getAllByRole('listitem')[0]!;
     expect(chip.className).toContain('shrink-0');
     expect(chip.className).toContain('snap-start');
-    expect(chip.className).toContain('basis-[9.25rem]');
+    expect(chip.className).toContain('basis-37');
     expect(chip.className).toContain('sm:basis-auto');
   });
 
@@ -159,7 +159,7 @@ describe('StatStrip — phone shape by count', () => {
       </StatStrip>,
     );
     const list = screen.getByRole('list', { name: 'hc' });
-    expect(list.className).toContain('forced-colors:outline');
+    expect(list.className).toContain('forced-colors:outline-solid');
     const chip = screen.getAllByRole('listitem')[0]!;
     expect(chip.className).toContain('forced-colors:border');
   });
@@ -171,7 +171,7 @@ describe('StatStrip — phone shape by count', () => {
       </StatStrip>,
     );
     const list = screen.getByRole('list', { name: 'scrollbar' });
-    expect(list.className).toContain('[scrollbar-width:none]');
+    expect(list.className).toContain('scrollbar-none');
     expect(list.className).toContain('[&::-webkit-scrollbar]:hidden');
   });
 
@@ -187,13 +187,13 @@ describe('StatStrip — phone shape by count', () => {
       </StatStrip>,
     );
     const list = screen.getByRole('list', { name: 'edge fade' });
-    expect(list.className).toContain('[mask-image:linear-gradient(to_right,black_calc(100%_-_2rem),transparent)]');
+    expect(list.className).toContain('mask-[linear-gradient(to_right,black_calc(100%-2rem),transparent)]');
     // ...and it must be switched off once the rail dissolves into the
     // desktop grid at `sm` (nothing left to fade there) and in
     // `forced-colors` mode (never fade the one outline high-contrast relies
     // on for the band's edge).
-    expect(list.className).toContain('sm:[mask-image:none]');
-    expect(list.className).toContain('forced-colors:[mask-image:none]');
+    expect(list.className).toContain('sm:mask-none');
+    expect(list.className).toContain('forced-colors:mask-none');
   });
 
   it('reserves a real trailing spacer after the last chip so the edge-fade only ever dims empty space', () => {

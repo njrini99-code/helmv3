@@ -49,7 +49,7 @@ import {
 /** Selected vs unselected chrome for the alert-sensitivity radio group. */
 const LEVEL_SELECTED = 'border-grade-plus bg-grade-plus/10';
 const LEVEL_IDLE =
-  'border-[color:var(--hairline)] bg-[var(--paper-canvas)] hover:border-grade-plus/40';
+  'border-(--hairline) bg-(--paper-canvas) hover:border-grade-plus/40';
 
 const SETTINGS_PATH = '/baseball/dashboard/settings';
 
@@ -118,7 +118,7 @@ function RangeRow({
         step={step}
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="h-2 w-full cursor-pointer appearance-none rounded-full bg-[color:var(--hairline)] accent-grade-plus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--paper)]"
+        className="h-2 w-full cursor-pointer appearance-none rounded-full bg-(--hairline) accent-grade-plus focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus/45 focus-visible:ring-offset-2 focus-visible:ring-offset-(--paper)"
         aria-valuetext={valueText}
       />
       <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">{help}</p>
@@ -250,7 +250,7 @@ export function PhilosophySettingsClient({
           >
             <PaperCard className="p-6">
               <div className="flex items-start gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-fw-md border border-[color:var(--hairline)] bg-grade-plus/10 text-grade-plus">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-fw-md border border-(--hairline) bg-grade-plus/10 text-grade-plus">
                   <IconSparkles size={20} />
                 </span>
                 <div className="min-w-0">
@@ -364,7 +364,7 @@ export function PhilosophySettingsClient({
                 {sortedPriorities.map((priority, index) => (
                   <li
                     key={priority.key}
-                    className="flex items-center gap-3 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-3"
+                    className="flex items-center gap-3 rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-3"
                   >
                     <span
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-grade-plus/10 text-sm font-semibold tabular-nums text-grade-plus"
@@ -393,7 +393,7 @@ export function PhilosophySettingsClient({
                         onClick={() => handlePriorityChange(priority.key, 'up')}
                         disabled={index === 0}
                         aria-label={`Move ${priority.label} up`}
-                        className="relative flex h-8 w-8 items-center justify-center rounded-fw-sm p-0 text-text-tertiary transition-colors hover:bg-grade-plus/10 hover:text-grade-plus active:bg-grade-plus/20 disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus/45 focus-visible:ring-offset-2 before:absolute before:-inset-1.5 before:content-['']"
+                        className="relative flex h-8 w-8 items-center justify-center rounded-fw-sm p-0 text-text-tertiary transition-colors hover:bg-grade-plus/10 hover:text-grade-plus active:bg-grade-plus/20 disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus/45 focus-visible:ring-offset-2 before:absolute before:-inset-1.5 before:content-['']"
                       >
                         <IconChevronUp size={16} />
                       </button>
@@ -403,7 +403,7 @@ export function PhilosophySettingsClient({
                         onClick={() => handlePriorityChange(priority.key, 'down')}
                         disabled={index === sortedPriorities.length - 1}
                         aria-label={`Move ${priority.label} down`}
-                        className="relative flex h-8 w-8 items-center justify-center rounded-fw-sm p-0 text-text-tertiary transition-colors hover:bg-grade-plus/10 hover:text-grade-plus active:bg-grade-plus/20 disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus/45 focus-visible:ring-offset-2 before:absolute before:-inset-1.5 before:content-['']"
+                        className="relative flex h-8 w-8 items-center justify-center rounded-fw-sm p-0 text-text-tertiary transition-colors hover:bg-grade-plus/10 hover:text-grade-plus active:bg-grade-plus/20 disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus/45 focus-visible:ring-offset-2 before:absolute before:-inset-1.5 before:content-['']"
                       >
                         <IconChevronDown size={16} />
                       </button>

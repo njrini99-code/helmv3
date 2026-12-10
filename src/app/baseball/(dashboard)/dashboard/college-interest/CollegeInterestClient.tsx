@@ -115,7 +115,7 @@ function InterestFilterControl({
     <div
       role="radiogroup"
       aria-label="Interest filter"
-      className="inline-flex flex-wrap gap-1 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-1"
+      className="inline-flex flex-wrap gap-1 rounded-fw-md border border-(--hairline) bg-(--paper) p-1"
     >
       {INTEREST_FILTERS.map((f) => {
         const active = f.value === value;
@@ -132,7 +132,7 @@ function InterestFilterControl({
               'min-h-0 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium',
               active
                 ? 'bg-pursuit text-white shadow-sm hover:bg-pursuit'
-                : 'text-text-secondary hover:bg-[color:var(--paper-canvas)]',
+                : 'text-text-secondary hover:bg-(--paper-canvas)',
             )}
           >
             {f.label}
@@ -157,7 +157,7 @@ function InterestListSkeleton() {
               <Skeleton variant="text" width="30%" height={11} />
             </div>
           </div>
-          <div className="mt-4 space-y-2 border-t border-[color:var(--hairline)] pt-3">
+          <div className="mt-4 space-y-2 border-t border-(--hairline) pt-3">
             <Skeleton variant="text" width={110} height={10} />
             <Skeleton variant="text" width="80%" height={14} />
             <Skeleton variant="text" width="65%" height={14} />
@@ -420,7 +420,7 @@ export default function CollegeInterestClient({ teamId }: { teamId: string | nul
           action={
             <Link
               href="/baseball/dashboard/command-center"
-              className="inline-flex min-h-0 items-center rounded-md bg-pursuit px-4 py-2 text-sm font-medium text-white shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pursuit focus-visible:ring-offset-2"
+              className="inline-flex min-h-0 items-center rounded-md bg-pursuit px-4 py-2 text-sm font-medium text-white shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pursuit focus-visible:ring-offset-2"
             >
               Go to Command Center
             </Link>
@@ -462,7 +462,7 @@ export default function CollegeInterestClient({ teamId }: { teamId: string | nul
         <RuledStatLine label="Avg Coaches" value={stats.avgCoachesPerPlayer} ink="pursuit" size="row" />
       </div>
 
-      <div className="flex flex-col gap-4 border-t border-[color:var(--hairline)] pt-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 border-t border-(--hairline) pt-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <Eyebrow as="h2" ink="pursuit">Player Interest Activity</Eyebrow>
           <p className="mt-1 hidden font-annual text-body-sm text-text-secondary lg:block">
@@ -521,12 +521,12 @@ export default function CollegeInterestClient({ teamId }: { teamId: string | nul
 
                 {/* Recent Activity */}
                 {interest.recent_activity.length > 0 && (
-                  <div className="mt-4 border-t border-[color:var(--hairline)] pt-3">
+                  <div className="mt-4 border-t border-(--hairline) pt-3">
                     <Eyebrow ink="muted" className="mb-2">Recent Activity</Eyebrow>
                     <div className="space-y-2.5">
                       {interest.recent_activity.slice(0, 5).map((activity) => (
                         <div key={activity.id} className="flex items-start gap-2.5">
-                          <div className="mt-0.5 flex-shrink-0">{getEngagementIcon(activity.engagement_type)}</div>
+                          <div className="mt-0.5 shrink-0">{getEngagementIcon(activity.engagement_type)}</div>
                           <div className="min-w-0 flex-1">
                             {!activity.coach_name ? (
                               <p className="font-annual text-body-sm leading-relaxed text-text-secondary">
@@ -547,7 +547,7 @@ export default function CollegeInterestClient({ teamId }: { teamId: string | nul
                               </p>
                             )}
                           </div>
-                          <div className="flex-shrink-0 font-annual text-microbadge uppercase tracking-[0.1em] text-text-tertiary">
+                          <div className="shrink-0 font-annual text-microbadge uppercase tracking-widest text-text-tertiary">
                             {activity.created_at ? formatRelativeTime(activity.created_at) : ''}
                           </div>
                         </div>

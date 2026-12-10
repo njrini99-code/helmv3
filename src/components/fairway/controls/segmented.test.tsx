@@ -45,7 +45,7 @@ describe('Segmented', () => {
     expect(items).toHaveLength(NINE_OPTIONS.length);
     for (const item of items) {
       expect(item.className).not.toMatch(/(^|\s)min-w-0(\s|$)/);
-      expect(item.className).toMatch(/(^|\s)flex-shrink-0(\s|$)/);
+      expect(item.className).toMatch(/(^|\s)shrink-0(\s|$)/);
     }
   });
 

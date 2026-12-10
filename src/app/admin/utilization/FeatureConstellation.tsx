@@ -124,7 +124,7 @@ function PowerUserRow({
         // Dense on a mouse; 44px on touch (the same coarse-pointer bump
         // Fairway's own Button sm uses), so the list keeps its rhythm on
         // desktop and is still tappable on a phone.
-        'flex w-full items-center justify-between gap-2 rounded-fw-sm px-2 py-1.5 text-left transition-colors [@media(pointer:coarse)]:min-h-11',
+        'flex w-full items-center justify-between gap-2 rounded-fw-sm px-2 py-1.5 text-left transition-colors pointer-coarse:min-h-11',
         selected ? 'bg-primary-100' : 'hover:bg-surface-sunken',
       )}
     >
@@ -216,7 +216,7 @@ export function FeatureConstellation({
           {/* eslint-disable-next-line helm/no-raw-button -- inline text-level clear action, not a <Button> pill */}
           <button
             type="button"
-            className="inline-flex items-center text-accent-700 underline [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-2"
+            className="inline-flex items-center text-accent-700 underline pointer-coarse:min-h-11 pointer-coarse:px-2"
             onClick={() => setSelectedUserId(null)}
           >
             Clear
@@ -270,7 +270,7 @@ export function FeatureConstellation({
             showCheck={false}
             selected={coldOnly}
             onClick={() => setColdOnly((v) => !v)}
-            className="[@media(pointer:coarse)]:min-h-11"
+            className="pointer-coarse:min-h-11"
           >
             Cold &amp; Dead (30d)
           </FilterPill>
@@ -292,7 +292,7 @@ export function FeatureConstellation({
         ) : (
           // Mobile reflows to a fixed 2-col grid (per the tab brief); md+
           // switches to an editorial auto-fill of ~220px tiles.
-          <div className="grid grid-cols-2 gap-3 md:[grid-template-columns:repeat(auto-fill,minmax(220px,1fr))]">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
             {filtered.map((row) => (
               <FeatureTile
                 key={row.key}

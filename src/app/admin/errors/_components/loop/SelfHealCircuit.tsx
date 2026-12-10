@@ -128,7 +128,7 @@ function RunnerBand({ runner }: { runner: SelfHealRunner }) {
       <Icon aria-hidden className="mt-px h-3.5 w-3.5 shrink-0 text-warm-500" />
       <div className="min-w-0">
         <p className="text-caption font-semibold text-warm-700">{SELFHEAL_RUNNER_LABEL[runner]}</p>
-        <p className="mt-0.5 break-words text-caption text-warm-500 [overflow-wrap:anywhere]">
+        <p className="mt-0.5 wrap-break-word text-caption text-warm-500 wrap-anywhere">
           {RUNNER_REACH[runner]}
         </p>
       </div>
@@ -287,7 +287,7 @@ function LastRunOutcome({ outcome }: { outcome: StageRunOutcome }) {
       ) : null}
 
       {blockedReason ? (
-        <p className="break-words font-fw-mono text-caption text-fw-warning-ink [overflow-wrap:anywhere]">
+        <p className="wrap-break-word font-fw-mono text-caption text-fw-warning-ink wrap-anywhere">
           blocked: {blockedReason}
         </p>
       ) : null}
@@ -298,7 +298,7 @@ function LastRunOutcome({ outcome }: { outcome: StageRunOutcome }) {
             {RUN_PROVENANCE_LABEL[provenance.kind]}
           </Badge>
           {provenance.basis ? (
-            <p className="mt-1 break-words text-caption text-warm-500 [overflow-wrap:anywhere]">
+            <p className="mt-1 wrap-break-word text-caption text-warm-500 wrap-anywhere">
               {provenance.basis}
             </p>
           ) : null}
@@ -320,10 +320,10 @@ function LastRunOutcome({ outcome }: { outcome: StageRunOutcome }) {
 function StageNote({ note }: { note: string }) {
   return (
     <details className="mt-1.5 group">
-      <summary className="flex cursor-pointer list-none items-center text-caption text-warm-500 underline decoration-warm-300 underline-offset-2 hover:text-warm-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-500 [@media(pointer:coarse)]:min-h-11">
+      <summary className="flex cursor-pointer list-none items-center text-caption text-warm-500 underline decoration-warm-300 underline-offset-2 hover:text-warm-700 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-500 pointer-coarse:min-h-11">
         Run note ({note.length.toLocaleString()} chars)
       </summary>
-      <p className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-fw-md bg-surface-sunken p-2 text-caption text-warm-600 [overflow-wrap:anywhere]">
+      <p className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap wrap-break-word rounded-fw-md bg-surface-sunken p-2 text-caption text-warm-600 wrap-anywhere">
         {note}
       </p>
     </details>
@@ -399,7 +399,7 @@ export function StageCard({ stage }: { stage: SelfHealStageDetail }) {
   );
 
   return (
-    <div className="min-w-0 flex-1 rounded-fw-md border border-warm-200 bg-surface p-4 md:max-w-[19rem]">
+    <div className="min-w-0 flex-1 rounded-fw-md border border-warm-200 bg-surface p-4 md:max-w-76">
       <div className="flex items-center gap-2">
         <span
           aria-hidden
@@ -407,10 +407,10 @@ export function StageCard({ stage }: { stage: SelfHealStageDetail }) {
         >
           {stage.step}
         </span>
-        <span className="min-w-0 break-words text-sm font-semibold text-warm-900">{stage.title}</span>
+        <span className="min-w-0 wrap-break-word text-sm font-semibold text-warm-900">{stage.title}</span>
       </div>
 
-      <p className="mt-1.5 break-words text-xs text-warm-500 [overflow-wrap:anywhere]">{stage.what}</p>
+      <p className="mt-1.5 wrap-break-word text-xs text-warm-500 wrap-anywhere">{stage.what}</p>
 
       <div className="mt-2.5">
         <RunnerBand runner={stage.runner} />
@@ -470,7 +470,7 @@ export function StageCard({ stage }: { stage: SelfHealStageDetail }) {
             failed. `lastError` is now only ever populated in those two cases
             (see data/selfheal.ts), so danger red here always means danger. */}
         {stage.lastError ? (
-          <p className="mt-1.5 break-words text-caption text-fw-danger-ink [overflow-wrap:anywhere]">
+          <p className="mt-1.5 wrap-break-word text-caption text-fw-danger-ink wrap-anywhere">
             {stage.lastError}
           </p>
         ) : null}
@@ -487,7 +487,7 @@ export function StageCard({ stage }: { stage: SelfHealStageDetail }) {
             {stage.capability.state.toUpperCase()}
           </StatusPill>
         </div>
-        <p className="mt-1.5 break-words text-caption text-warm-600 [overflow-wrap:anywhere]">
+        <p className="mt-1.5 wrap-break-word text-caption text-warm-600 wrap-anywhere">
           {stage.capability.evidence}
         </p>
         {stage.capability.provenAt ? (

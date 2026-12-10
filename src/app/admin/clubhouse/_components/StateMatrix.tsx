@@ -57,7 +57,7 @@ export function StateMatrix({
               data-br={BR.pages.categoryLabel}
               aria-current={activeCategory === row.category ? 'true' : undefined}
               title={activeCategory === row.category ? 'Show every category' : `Show ${categoryName(row.category)} alone`}
-              className="inline-flex min-h-8 shrink-0 items-center gap-2 rounded text-caption text-text-secondary hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500 sm:w-56"
+              className="inline-flex min-h-8 shrink-0 items-center gap-2 rounded text-caption text-text-secondary hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500 sm:w-56"
             >
               <CategoryDot category={row.category} />
               <span className="font-fw-mono tabular-nums text-text-primary">{categoryCode(row.category)}</span>
@@ -81,7 +81,7 @@ export function StateMatrix({
                       title={describe}
                       aria-label={`${cell.id}${cell.ch ? ` ${cell.ch}` : ''}, ${cell.status}: ${cell.meaning}`}
                       className={cn(
-                        'flex h-8 w-9 items-center justify-center rounded-sm border font-fw-mono text-caption tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-500 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11',
+                        'flex h-8 w-9 items-center justify-center rounded-sm border font-fw-mono text-caption tabular-nums transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-500 pointer-coarse:h-11 pointer-coarse:w-11',
                         cell.status === 'implemented' && 'border-border-strong bg-surface text-text-primary hover:bg-accent-50',
                         cell.status === 'reserved' && 'border-dashed border-border-strong text-text-secondary hover:bg-surface-sunken',
                         cell.status === 'deprecated' && 'border-border-subtle bg-surface-sunken text-text-tertiary line-through',

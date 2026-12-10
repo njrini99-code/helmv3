@@ -215,7 +215,7 @@ export function SeasonStatsTable({
                         <button
                           type="button"
                           onClick={() => handleSort(col.key as string, col.desc !== false)}
-                          className={`flex w-full cursor-pointer select-none items-center justify-center gap-0.5 rounded-md px-2 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus focus-visible:ring-offset-1 ${
+                          className={`flex w-full cursor-pointer select-none items-center justify-center gap-0.5 rounded-md px-2 py-3 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus focus-visible:ring-offset-1 ${
                             isActive ? 'text-grade-plus' : 'text-warm-500 hover:text-warm-700'
                           }`}
                         >

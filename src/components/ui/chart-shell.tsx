@@ -132,7 +132,7 @@ export function ChartShell({
       className={cn(
         // Canonical matte chart surface — cream-elevated panel, hairline
         // subtle border, sm elevation shadow, responsive padding.
-        'rounded-xl bg-cream-50 border border-[color:var(--color-border-subtle)] shadow-sm',
+        'rounded-xl bg-cream-50 border border-border-subtle shadow-sm',
         'p-5 md:p-6',
         className,
       )}

@@ -38,7 +38,7 @@ const toneStyles: Record<FwStatusTone, { pill: string; dot: string }> = {
 };
 
 const sizeStyles: Record<'sm' | 'md', string> = {
-  sm: 'h-5 px-2 text-[11px] gap-1',
+  sm: 'h-5 px-2 text-2xs gap-1',
   md: 'h-6 px-2.5 text-[12px] gap-1.5',
 };
 
@@ -62,7 +62,7 @@ export const StatusPill = forwardRef<HTMLSpanElement, StatusPillProps>(function 
       {...props}
     >
       {dot && (
-        <span className="relative flex flex-shrink-0 items-center justify-center" aria-hidden="true">
+        <span className="relative flex shrink-0 items-center justify-center" aria-hidden="true">
           {pulse && (
             <span
               className={cn(

@@ -35,7 +35,7 @@ const PAGE_SHELL = 'mx-auto w-full max-w-[1536px] px-4 py-8 sm:px-6';
 const BACK_ACTION = (
   <Button asChild variant="secondary" size="sm">
     <Link href="/baseball/dashboard/dev-plans">
-      <span className="flex-shrink-0 -ml-0.5">
+      <span className="shrink-0 -ml-0.5">
         <IconChevronLeft size={16} />
       </span>
       Back

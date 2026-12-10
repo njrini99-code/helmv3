@@ -88,7 +88,7 @@ function CurrentBuildCard() {
 
   if (!sha) {
     return (
-      <section className="rounded-2xl bg-[var(--fw-color-nav-bg)] p-4 text-white">
+      <section className="rounded-2xl bg-(--fw-color-nav-bg) p-4 text-white">
         <p className="text-xs uppercase tracking-widest text-white/60">This running build</p>
         <p className="mt-1 text-sm text-white/70">
           Build identity not exposed{env ? ` (env: ${env})` : ''} — enable &quot;Automatically expose System
@@ -99,13 +99,13 @@ function CurrentBuildCard() {
   }
 
   return (
-    <section className="rounded-2xl bg-[var(--fw-color-nav-bg)] p-4 text-white">
+    <section className="rounded-2xl bg-(--fw-color-nav-bg) p-4 text-white">
       <p className="text-xs uppercase tracking-widest text-white/60">This running build</p>
       {/* break-words: VERCEL_GIT_COMMIT_REF is an unbounded branch name with no
           spaces (only hyphens/slashes) — without this, a long branch forces
           the line past the card edge and, since nothing here scopes overflow,
           drags the whole page into a horizontal pan (doctrine rule 1/3). */}
-      <p className="mt-1 break-words font-fw-mono text-lg tabular-nums">
+      <p className="mt-1 wrap-break-word font-fw-mono text-lg tabular-nums">
         {sha.slice(0, 7)} · {ref ?? 'unknown ref'} · {env ?? 'unknown env'}
       </p>
       {message ? <p className="mt-1 truncate text-sm text-white/70">{message}</p> : null}

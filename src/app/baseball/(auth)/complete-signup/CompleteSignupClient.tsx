@@ -116,7 +116,7 @@ export default function CompleteSignupClient() {
 
   if (checking) {
     return (
-      <div className="baseball-auth-field flex min-h-[100dvh] items-center justify-center p-4">
+      <div className="baseball-auth-field flex min-h-dvh items-center justify-center p-4">
         <AuthPendingDots label="Verifying your account" />
       </div>
     );

@@ -123,7 +123,7 @@ const navRowBase = cn(
   'group relative flex min-h-11 items-center gap-3 rounded-fw-md',
   // spec §3.1 `label` role (13px) — the nav row voice
   'text-body-sm font-medium font-fw-sans tracking-[-0.005em]',
-  'transition-[color,background-color] [transition-duration:var(--fw-dur-base)] [transition-timing-function:var(--fw-ease-glide)]',
+  'transition-[color,background-color] duration-(--fw-dur-base) ease-(--fw-ease-glide)',
   'motion-reduce:transition-none',
 );
 
@@ -181,7 +181,7 @@ function SidebarRow({ item, active, collapsed, Link, onNavigate }: SidebarRowPro
         <Icon
           size={18}
           aria-hidden
-          className={cn('flex-shrink-0 transition-colors', active ? 'text-nav-accent' : 'text-nav-text-dim')}
+          className={cn('shrink-0 transition-colors', active ? 'text-nav-accent' : 'text-nav-text-dim')}
         />
         {!collapsed && (
           <span className="min-w-0 flex-1">
@@ -194,7 +194,7 @@ function SidebarRow({ item, active, collapsed, Link, onNavigate }: SidebarRowPro
           </span>
         )}
         {!collapsed && item.meta ? (
-          <span className="rounded-full border border-white/[0.08] px-1.5 py-0.5 font-fw-mono text-micro uppercase leading-none text-nav-text-dim">
+          <span className="rounded-full border border-white/8 px-1.5 py-0.5 font-fw-mono text-micro uppercase leading-none text-nav-text-dim">
             {item.meta}
           </span>
         ) : null}
@@ -206,7 +206,7 @@ function SidebarRow({ item, active, collapsed, Link, onNavigate }: SidebarRowPro
           // reads as noise, not a shortcut announcement.
           <span
             aria-hidden="true"
-            className="rounded border border-white/[0.08] px-1.5 py-0.5 font-fw-mono text-micro leading-none text-nav-text-dim"
+            className="rounded border border-white/8 px-1.5 py-0.5 font-fw-mono text-micro leading-none text-nav-text-dim"
           >
             {item.shortcut}
           </span>
@@ -234,7 +234,7 @@ function SidebarRow({ item, active, collapsed, Link, onNavigate }: SidebarRowPro
         <span
           aria-hidden="true"
           className={cn(
-            'pointer-events-none fixed left-[88px] z-[calc(var(--fw-z-nav)+1)] w-[268px] -translate-y-1/2 rounded-xl border border-white/[0.09] bg-nav-surface px-3.5 py-3 text-left shadow-fw-modal',
+            'pointer-events-none fixed left-[88px] z-[calc(var(--fw-z-nav)+1)] w-[268px] -translate-y-1/2 rounded-xl border border-white/9 bg-nav-surface px-3.5 py-3 text-left shadow-fw-modal',
             'animate-in fade-in-0 zoom-in-95 duration-150',
           )}
           style={{ top: popoutTop }}
@@ -242,7 +242,7 @@ function SidebarRow({ item, active, collapsed, Link, onNavigate }: SidebarRowPro
           <span className="flex items-center justify-between gap-3">
             <span className="truncate text-sm font-semibold text-nav-text">{item.label}</span>
             {item.shortcut ? (
-              <span className="rounded border border-white/[0.1] px-1.5 py-0.5 font-fw-mono text-micro leading-none text-nav-text-dim">
+              <span className="rounded border border-white/10 px-1.5 py-0.5 font-fw-mono text-micro leading-none text-nav-text-dim">
                 {item.shortcut}
               </span>
             ) : null}
@@ -251,7 +251,7 @@ function SidebarRow({ item, active, collapsed, Link, onNavigate }: SidebarRowPro
             <span className="mt-1 block text-xs leading-4 text-nav-text-dim">{item.description}</span>
           ) : null}
           {item.meta ? (
-            <span className="mt-2 inline-flex rounded-full border border-white/[0.08] px-2 py-0.5 font-fw-mono text-micro uppercase leading-none text-nav-text-dim">
+            <span className="mt-2 inline-flex rounded-full border border-white/8 px-2 py-0.5 font-fw-mono text-micro uppercase leading-none text-nav-text-dim">
               {item.meta}
             </span>
           ) : null}
@@ -315,10 +315,10 @@ export const FairwaySidebar = memo(forwardRef<HTMLElement, FairwaySidebarProps>(
       // layer so the green focus ring survives the black background (§7.2).
       className={cn(
         'on-dark flex flex-col bg-nav-bg text-nav-text',
-        'transition-[width] [transition-duration:var(--fw-dur-slow)] [transition-timing-function:var(--fw-ease-glide)] motion-reduce:transition-none',
+        'transition-[width] duration-(--fw-dur-slow) ease-(--fw-ease-glide) motion-reduce:transition-none',
         isMobile
-          ? 'h-full w-full pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
-          : cn('fixed left-0 top-0 z-[var(--fw-z-nav)] h-dvh pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)]', isCollapsed ? 'w-[76px]' : 'w-[260px]'),
+          ? 'h-full w-full pt-safe pb-safe'
+          : cn('fixed left-0 top-0 z-(--fw-z-nav) h-dvh pt-safe pl-safe', isCollapsed ? 'w-[76px]' : 'w-[260px]'),
         className,
       )}
     >
@@ -332,7 +332,7 @@ export const FairwaySidebar = memo(forwardRef<HTMLElement, FairwaySidebarProps>(
           className={cn(
             'absolute -right-3 top-7 z-10 flex h-6 w-6 min-h-0 items-center justify-center p-0',
             'rounded-full bg-nav-surface text-nav-text-dim ring-1 ring-white/10',
-            'shadow-soft transition-colors [transition-duration:var(--fw-dur-fast)]',
+            'shadow-soft transition-colors duration-(--fw-dur-fast)',
             'hover:bg-nav-surface hover:text-nav-text',
             'active:translate-y-[0.5px]',
           )}
@@ -344,7 +344,7 @@ export const FairwaySidebar = memo(forwardRef<HTMLElement, FairwaySidebarProps>(
       {/* Brand */}
       <div
         className={cn(
-          'flex h-16 items-center border-b border-white/[0.06]',
+          'flex h-16 items-center border-b border-white/6',
           isCollapsed ? 'justify-center px-3' : 'px-5',
         )}
       >
@@ -361,17 +361,17 @@ export const FairwaySidebar = memo(forwardRef<HTMLElement, FairwaySidebarProps>(
 
       {/* Identity */}
       {user && !isCollapsed && (
-        <div className="border-b border-white/[0.06] px-5 pb-3 pt-5">
+        <div className="border-b border-white/6 px-5 pb-3 pt-5">
           <div className="flex items-center gap-3">
             <div
-              className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-fw-md bg-gradient-to-br from-accent-400 to-accent-700 bg-cover bg-center"
+              className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-fw-md bg-linear-to-br from-accent-400 to-accent-700 bg-cover bg-center"
               style={user.avatarUrl ? { backgroundImage: `url("${user.avatarUrl}")` } : undefined}
               /*
                 Decorative, not role="img": the user's name renders visibly on
                 the very next line, so a label here only doubles it. The old
                 `aria-label={avatarUrl ? … : undefined}` also left a NAMELESS
                 role="img" on every account without an avatar — the axe
-                role-img-alt hit on `.bg-gradient-to-br` (audit L5 / P-33).
+                role-img-alt hit on `.bg-linear-to-br` (audit L5 / P-33).
               */
               aria-hidden="true"
             >
@@ -387,7 +387,7 @@ export const FairwaySidebar = memo(forwardRef<HTMLElement, FairwaySidebarProps>(
               </p>
               {user.teamName && !identityExtra && (
                 <p className="flex items-center gap-1.5 truncate font-fw-sans text-caption font-normal text-nav-text-dim">
-                  <span className="h-1 w-1 flex-shrink-0 rounded-full bg-nav-accent" aria-hidden />
+                  <span className="h-1 w-1 shrink-0 rounded-full bg-nav-accent" aria-hidden />
                   {user.teamName}
                 </p>
               )}
@@ -409,7 +409,7 @@ export const FairwaySidebar = memo(forwardRef<HTMLElement, FairwaySidebarProps>(
       >
         {sections.map((section, sIdx) => (
           <div key={section.heading ?? `section-${sIdx}`} className={cn(sIdx > 0 && 'mt-5')}>
-            {sIdx > 0 && <div className="mx-3 mb-5 border-t border-white/[0.05]" aria-hidden />}
+            {sIdx > 0 && <div className="mx-3 mb-5 border-t border-white/5" aria-hidden />}
             {section.heading && !isCollapsed && (
               <p className="px-4 pb-3 pt-1 font-fw-sans text-eyebrow uppercase text-nav-text-dim">
                 {section.heading}
@@ -441,7 +441,7 @@ export const FairwaySidebar = memo(forwardRef<HTMLElement, FairwaySidebarProps>(
         <motion.div
           initial={false}
           animate={reduceMotion ? undefined : { opacity: 1 }}
-          className={cn('border-t border-white/[0.06]', isCollapsed ? 'p-2' : 'p-3')}
+          className={cn('border-t border-white/6', isCollapsed ? 'p-2' : 'p-3')}
         >
           {footer}
         </motion.div>

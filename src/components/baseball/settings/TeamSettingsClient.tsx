@@ -151,7 +151,7 @@ export function TeamSettingsClient({ data }: Props) {
         subtitle="Players use this code to find your team. Regenerating invalidates the old code."
       >
         <div className="flex flex-wrap items-center gap-3">
-          <code className="rounded-fw-sm border border-[color:var(--hairline)] bg-[var(--paper-canvas)] px-4 py-2 font-mono text-lg tracking-widest text-text-primary">
+          <code className="rounded-fw-sm border border-(--hairline) bg-(--paper-canvas) px-4 py-2 font-mono text-lg tracking-widest text-text-primary">
             {settings.joinCode ?? '— — — —'}
           </code>
           {settings.joinCode && (
@@ -203,7 +203,7 @@ export function TeamSettingsClient({ data }: Props) {
                   'h-auto flex-col items-start justify-start rounded-fw-md border p-4 text-left transition-colors duration-200',
                   active
                     ? 'border-grade-plus bg-grade-plus/10'
-                    : 'border-[color:var(--hairline)] bg-[var(--paper-canvas)] hover:border-grade-plus/40',
+                    : 'border-(--hairline) bg-(--paper-canvas) hover:border-grade-plus/40',
                   isPending && 'cursor-not-allowed opacity-70',
                 )}
               >

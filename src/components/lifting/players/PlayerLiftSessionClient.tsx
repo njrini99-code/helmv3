@@ -187,7 +187,7 @@ export function PlayerLiftSessionClient({
             </p>
             <Link
               href={`${base}/lift`}
-              className="mt-5 inline-block rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
+              className="mt-5 inline-block rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
             >
               Back to Lift
             </Link>
@@ -247,7 +247,7 @@ export function PlayerLiftSessionClient({
             </p>
             <Link
               href={`${base}/readiness`}
-              className="shrink-0 rounded-lg bg-primary-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
+              className="shrink-0 rounded-lg bg-primary-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
             >
               Check in
             </Link>
@@ -312,7 +312,7 @@ export function PlayerLiftSessionClient({
           tab bar. z-[var(--fw-z-sticky)] keeps it below the nav's own
           z-[var(--fw-z-nav)] tier since it now sits above, not under, it. */}
       {status !== 'assigned' && (
-        <div className="sticky bottom-[var(--golf-mobile-bottom-nav-offset)] z-[var(--fw-z-sticky)] -mx-4 border-t border-warm-100 bg-cream-50/95 px-4 py-3 backdrop-blur">
+        <div className="sticky bottom-(--golf-mobile-bottom-nav-offset) z-(--fw-z-sticky) -mx-4 border-t border-warm-100 bg-cream-50/95 px-4 py-3 backdrop-blur-sm">
           <Button
             onClick={handleComplete}
             isLoading={isPending}
@@ -336,7 +336,7 @@ function BackLink({ basePath }: { basePath: string }) {
   return (
     <Link
       href={`${basePath}/lift`}
-      className="inline-flex items-center gap-1 rounded text-sm text-warm-500 transition-colors hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50"
+      className="inline-flex items-center gap-1 rounded text-sm text-warm-500 transition-colors hover:text-primary-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
     >
       <IconArrowLeft size={15} />
       Back to Lift

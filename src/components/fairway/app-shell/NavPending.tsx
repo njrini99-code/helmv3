@@ -59,7 +59,7 @@ export function NavPendingDot({ className }: NavPendingDotProps) {
       <span
         aria-hidden
         className={cn(
-          'ml-auto inline-block h-1.5 w-1.5 flex-shrink-0 rounded-full bg-nav-accent',
+          'ml-auto inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-nav-accent',
           // Reduced motion still gets the dot — just not the pulse. The signal
           // is "your click registered", which is exactly what a motion-sensitive
           // user still needs.

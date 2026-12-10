@@ -137,7 +137,7 @@ export function CalendarFairway({
   if (recruitingEmpty) {
     return (
       <div className={fairwayScope(shell, 'bg-canvas')}>
-        <div className="flex-shrink-0 px-4 pt-4 md:px-6 md:pt-6">
+        <div className="shrink-0 px-4 pt-4 md:px-6 md:pt-6">
           <SectionMasthead eyebrow="THE WAR ROOM · CALENDAR" title="Calendar" ink="pursuit" />
         </div>
         <div className="flex flex-1 items-center justify-center p-6">
@@ -175,7 +175,7 @@ export function CalendarFairway({
   if (noTeamEmpty) {
     return (
       <div className={fairwayScope(shell, 'bg-canvas')}>
-        <div className="flex-shrink-0 px-4 pt-4 md:px-6 md:pt-6">
+        <div className="shrink-0 px-4 pt-4 md:px-6 md:pt-6">
           <SectionMasthead eyebrow="THE PRESSBOX · SCHEDULE" title="Calendar" ink="team" />
         </div>
         <div className="flex flex-1 items-center justify-center p-6">
@@ -192,7 +192,7 @@ export function CalendarFairway({
 
   return (
     <div className={fairwayScope(shell, 'bg-canvas')}>
-      <div className="flex-shrink-0 px-4 pt-4 md:px-6 md:pt-6">
+      <div className="shrink-0 px-4 pt-4 md:px-6 md:pt-6">
         <SectionMasthead eyebrow="THE PRESSBOX · SCHEDULE" title="Calendar" ink="team" />
       </div>
 
@@ -204,7 +204,7 @@ export function CalendarFairway({
           scrolling horizontally so nothing clips off the 390px viewport with
           no visible way to reach it (visual-verify coach-ops__calendar). */}
       {upcomingEvents > 0 && (
-        <div className="flex-shrink-0 px-4 pb-2 pt-3 md:px-6">
+        <div className="shrink-0 px-4 pb-2 pt-3 md:px-6">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <LiveDot ink="team" label={`${upcomingEvents} upcoming ${pluralizeEventLabel('event', upcomingEvents)}`} />
             {Object.entries(eventTypeCounts).map(([type, count]) => {

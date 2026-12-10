@@ -86,7 +86,7 @@ export const TabsList = forwardRef<
       className={cn(
         'relative flex items-center gap-1 border-b border-border-subtle',
         // horizontal scroll on overflow without a visible scrollbar (mobile-safe)
-        'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        'overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden',
         className,
       )}
       style={{ ...style, ...fadeStyle }}
@@ -111,7 +111,7 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(funct
       data-slot="fw-tabs-trigger"
       className={cn(
         'group relative -mb-px inline-flex select-none items-center gap-2 whitespace-nowrap',
-        '[@media(pointer:coarse)]:min-h-11 px-3.5 pb-3 pt-2 font-fw-sans text-body-sm font-medium leading-4',
+        'pointer-coarse:min-h-11 px-3.5 pb-3 pt-2 font-fw-sans text-body-sm font-medium leading-4',
         'text-text-secondary hover:text-text-primary',
         // active state via Radix data-attr
         'data-[state=active]:text-text-primary',
@@ -152,7 +152,7 @@ export const TabsContent = forwardRef<
       ref={ref}
       data-slot="fw-tabs-content"
       className={cn(
-        'outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:rounded-card',
+        'outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:rounded-card',
         // gentle crossfade in (opacity only — never AnimatePresence mode="wait")
         'data-[state=active]:animate-fade-in motion-reduce:animate-none',
         className,

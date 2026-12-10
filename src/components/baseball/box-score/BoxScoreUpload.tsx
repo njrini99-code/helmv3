@@ -260,7 +260,7 @@ export function BoxScoreUpload({ game, teamPlayers, initialBatting, initialPitch
                 ? 'Paste your batting CSV here or choose a file above...'
                 : 'Paste your pitching CSV here or choose a file above...'}
               rows={6}
-              className="w-full text-xs font-mono border border-warm-200 rounded-xl p-3 bg-cream-100/82 focus:outline-none focus:ring-2 focus:ring-primary-500 resize-y placeholder:text-warm-300"
+              className="w-full text-xs font-mono border border-warm-200 rounded-xl p-3 bg-cream-100/82 focus:outline-hidden focus:ring-2 focus:ring-primary-500 resize-y placeholder:text-warm-300"
             />
 
             {uploadError && <InkNotice className="text-xs">{uploadError}</InkNotice>}
@@ -308,7 +308,7 @@ export function BoxScoreUpload({ game, teamPlayers, initialBatting, initialPitch
                     {matched.map((m) => (
                       <div
                         key={m.csvName}
-                        className="flex items-center justify-between rounded-lg border border-[color:var(--hairline)] bg-[var(--paper)] px-3 py-2"
+                        className="flex items-center justify-between rounded-lg border border-(--hairline) bg-(--paper) px-3 py-2"
                       >
                         <span className="text-xs text-warm-700 font-mono">{m.csvName}</span>
                         <div className="flex items-center gap-2">
@@ -332,7 +332,7 @@ export function BoxScoreUpload({ game, teamPlayers, initialBatting, initialPitch
                     {unmatched.map((u) => (
                       <div
                         key={u.csvName}
-                        className="flex items-center gap-3 rounded-lg border border-[color:var(--hairline)] bg-[var(--paper)] px-3 py-2"
+                        className="flex items-center gap-3 rounded-lg border border-(--hairline) bg-(--paper) px-3 py-2"
                       >
                         <span className="text-xs text-warm-700 font-mono flex-1 truncate">{u.csvName}</span>
                         <span className="text-warm-400 text-xs">→</span>

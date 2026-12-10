@@ -158,7 +158,7 @@ export default async function AthleteDetailPage({ params }: Props) {
       {/* Back nav */}
       <Link
         href="/lifting/dashboard/athletes"
-        className="inline-flex items-center gap-1.5 text-sm text-warm-500 transition-colors hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50"
+        className="inline-flex items-center gap-1.5 text-sm text-warm-500 transition-colors hover:text-primary-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
       >
         <IconArrowLeft size={15} />
         All Athletes

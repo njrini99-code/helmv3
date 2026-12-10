@@ -100,7 +100,7 @@ function GraphiteStat({
       {/* tracking-wider on a phone: half of 375px minus padding is ~118px, and
           a single uppercase word like ACKNOWLEDGED at tracking-widest is
           already ~110px — one more letter and it overflows the tile. */}
-      <span className="break-words text-xs uppercase tracking-wider text-warm-500 sm:tracking-widest">{label}</span>
+      <span className="wrap-break-word text-xs uppercase tracking-wider text-warm-500 sm:tracking-widest">{label}</span>
     </div>
   );
 }
@@ -195,7 +195,7 @@ async function TeamDetailBody({ teamId }: { teamId: string }) {
                   content size. Long team names would otherwise just push
                   the health pill/grade badge onto their own row instead of
                   truncating. */}
-              <h1 className="min-w-0 break-words text-xl font-semibold text-warm-900 [overflow-wrap:anywhere] sm:truncate">
+              <h1 className="min-w-0 wrap-break-word text-xl font-semibold text-warm-900 wrap-anywhere sm:truncate">
                 {team.name}
               </h1>
               <StatusPill tone={HEALTH_TONE[health]} dot size="sm">
@@ -216,7 +216,7 @@ async function TeamDetailBody({ teamId }: { teamId: string }) {
               </span>
               <Link
                 href={`/admin/thread/team/${teamId}`}
-                className="inline-flex items-center text-xs text-accent-700 underline-offset-2 hover:underline [@media(pointer:coarse)]:min-h-11"
+                className="inline-flex items-center text-xs text-accent-700 underline-offset-2 hover:underline pointer-coarse:min-h-11"
               >
                 View journey →
               </Link>
@@ -234,7 +234,7 @@ async function TeamDetailBody({ teamId }: { teamId: string }) {
                     <Link
                       key={c.id}
                       href={c.href}
-                      className="inline-flex items-center text-accent-700 underline-offset-2 hover:underline [@media(pointer:coarse)]:min-h-11"
+                      className="inline-flex items-center text-accent-700 underline-offset-2 hover:underline pointer-coarse:min-h-11"
                     >
                       {coachDisplayName(c)}
                       {disambiguator ? ` (${disambiguator})` : ''}
@@ -354,7 +354,7 @@ async function TeamDetailBody({ teamId }: { teamId: string }) {
                         {r.playerName ?? 'Unknown player'}
                       </span>
                     )}
-                    <span className="break-words text-xs text-warm-500">
+                    <span className="wrap-break-word text-xs text-warm-500">
                       {r.courseName ?? 'no course'} · hole {r.currentHole ?? '—'}
                     </span>
                     <span className="font-fw-mono text-xs tabular-nums text-warm-500">
@@ -433,7 +433,7 @@ async function TeamDetailBody({ teamId }: { teamId: string }) {
                   · Top signature:{' '}
                   <Link
                     href={errorHealth.topSignature.href}
-                    className="min-w-0 break-words text-accent-700 [overflow-wrap:anywhere] hover:underline"
+                    className="min-w-0 wrap-break-word text-accent-700 wrap-anywhere hover:underline"
                   >
                     {errorHealth.topSignature.title} ({errorHealth.topSignature.occurrences}×)
                   </Link>
@@ -523,7 +523,7 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
     <div className="space-y-4">
       <Link
         href="/admin/teams"
-        className="inline-flex items-center text-xs text-warm-600 underline [@media(pointer:coarse)]:min-h-11"
+        className="inline-flex items-center text-xs text-warm-600 underline pointer-coarse:min-h-11"
       >
         ← Teams
       </Link>

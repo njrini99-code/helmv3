@@ -279,7 +279,7 @@ export function TextPreview({
             <div className="flex font-mono text-sm">
               {/* Line numbers */}
               {lineNumbers && (
-                <div className="flex-shrink-0 px-3 py-3 text-right border-r bg-muted/50 select-none">
+                <div className="shrink-0 px-3 py-3 text-right border-r bg-muted/50 select-none">
                   {lines.map((_, i) => (
                     <div key={i} className="text-muted-foreground text-xs leading-6">
                       {i + 1}

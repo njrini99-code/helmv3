@@ -57,7 +57,7 @@ export function FieldCopy({ label, value, mono = true, className }: FieldCopyPro
     <div className={cn('flex min-w-0 items-center gap-1', className)}>
       <span
         className={cn(
-          'min-w-0 flex-1 break-words text-sm text-warm-900 [overflow-wrap:anywhere]',
+          'min-w-0 flex-1 wrap-break-word text-sm text-warm-900 wrap-anywhere',
           mono && 'font-fw-mono',
           !hasValue && 'text-warm-500',
         )}

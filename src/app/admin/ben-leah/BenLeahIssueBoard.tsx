@@ -106,7 +106,7 @@ export async function BenLeahIssueBoard() {
           href={repoIssuesUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-11 min-w-0 items-center gap-1 text-xs font-medium text-accent-700 [overflow-wrap:anywhere] hover:underline"
+          className="inline-flex min-h-11 min-w-0 items-center gap-1 text-xs font-medium text-accent-700 wrap-anywhere hover:underline"
         >
           <GitPullRequest size={14} className="shrink-0" aria-hidden />
           All issues on {repoLabel}

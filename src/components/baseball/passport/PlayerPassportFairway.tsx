@@ -253,7 +253,7 @@ function DevelopmentStoryBlock({
           body="Goals, coach notes, and progress milestones build this timeline as the season unfolds."
         />
       ) : (
-        <ol className="relative ml-1 border-l border-[color:var(--hairline)] pl-4">
+        <ol className="relative ml-1 border-l border-(--hairline) pl-4">
           {story.events.map((e, i) => (
             <StoryEventRow key={e.id} event={e} index={i} />
           ))}
@@ -279,12 +279,12 @@ function MediaTile({ item }: { item: PassportMediaItem }) {
   const body = (
     <PaperCard>
       <div
-        className="relative flex aspect-video items-center justify-center bg-[color:var(--paper-canvas)] bg-cover bg-center"
+        className="relative flex aspect-video items-center justify-center bg-(--paper-canvas) bg-cover bg-center"
         style={item.thumbnailUrl ? { backgroundImage: `url(${JSON.stringify(item.thumbnailUrl)})` } : undefined}
       >
         {!item.thumbnailUrl ? <IconVideo size={22} className="text-text-tertiary" aria-hidden /> : null}
         {item.url ? (
-          <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--paper)]/90 text-grade-plus shadow-[inset_0_0_0_1px_var(--hairline)]">
+          <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-(--paper)/90 text-grade-plus shadow-[inset_0_0_0_1px_var(--hairline)]">
             <IconExternalLink size={12} aria-hidden />
           </span>
         ) : null}
@@ -418,8 +418,8 @@ function PerformanceBlock({ performance }: { performance: PassportPerformance })
           ) : null}
 
           {gameLogs.length > 0 ? (
-            <div className="overflow-x-auto rounded-card border border-[color:var(--hairline)]">
-              <table className="w-full min-w-[28rem] border-collapse">
+            <div className="overflow-x-auto rounded-card border border-(--hairline)">
+              <table className="w-full min-w-md border-collapse">
                 <thead>
                   <tr className="border-b-[1.5px] border-grade-plus/60 text-left">
                     <th className="px-3 py-2 text-eyebrow font-semibold uppercase tracking-[0.14em] text-text-tertiary">
@@ -439,7 +439,7 @@ function PerformanceBlock({ performance }: { performance: PassportPerformance })
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[color:var(--hairline)]">
+                <tbody className="divide-y divide-(--hairline)">
                   {gameLogs.slice(0, 15).map((row) => (
                     <GameLogRow key={row.gameId} row={row} />
                   ))}
@@ -539,7 +539,7 @@ export function PlayerPassportFairway({ model, compact = false, fullHref }: Play
             className={pressableClass({
               ink: 'team',
               className:
-                'mt-6 flex items-center justify-between rounded-card border border-[color:var(--hairline)] bg-[var(--paper-canvas)] px-4 py-3 font-annual text-body-sm font-medium text-grade-plus',
+                'mt-6 flex items-center justify-between rounded-card border border-(--hairline) bg-(--paper-canvas) px-4 py-3 font-annual text-body-sm font-medium text-grade-plus',
             })}
           >
             <span>View full passport — story, video &amp; performance</span>

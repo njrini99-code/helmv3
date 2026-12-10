@@ -75,7 +75,7 @@ export function TracesClient({
             the operator had to scroll sideways to read. The fixed-width,
             scroll-contained strip returns from `md` up. */}
         <div className="mt-2 md:overflow-x-auto">
-          <div className="space-y-1 md:min-w-[34rem]">
+          <div className="space-y-1 md:min-w-136">
             {traces.map((run) => (
               /* Dense trace-list row; <Button>'s min-h-[44px] and hover
                  styling fight the compact selectable-row rhythm. Same
@@ -87,8 +87,8 @@ export function TracesClient({
                 onClick={() => setSelectedId(run.trace_id)}
                 aria-current={run.trace_id === selectedId ? 'true' : undefined}
                 className={cn(
-                  'flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-2 text-left text-xs transition-colors motion-reduce:transition-none md:flex-nowrap [@media(pointer:coarse)]:min-h-11',
-                  'hover:bg-warm-100/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-500',
+                  'flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-2 text-left text-xs transition-colors motion-reduce:transition-none md:flex-nowrap pointer-coarse:min-h-11',
+                  'hover:bg-warm-100/60 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-500',
                   run.trace_id === selectedId && 'bg-warm-100',
                 )}
               >

@@ -101,7 +101,7 @@ export function ScoutPacketRosterList({ entries }: Props) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search players"
-          className="w-full rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] py-2.5 pl-9 pr-3 font-annual text-body-sm text-text-primary placeholder:text-text-tertiary focus:border-pursuit focus:outline-none focus:ring-2 focus:ring-pursuit/20"
+          className="w-full rounded-card border border-(--hairline) bg-(--paper) py-2.5 pl-9 pr-3 font-annual text-body-sm text-text-primary placeholder:text-text-tertiary focus:border-pursuit focus:outline-hidden focus:ring-2 focus:ring-pursuit/20"
         />
       </div>
 
@@ -143,7 +143,7 @@ export function ScoutPacketRosterList({ entries }: Props) {
                       ) : (
                         <span
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-fw-md ${
-                            e.exposed ? 'bg-pursuit/10 text-pursuit' : 'bg-[color:var(--hairline)]/40 text-text-tertiary'
+                            e.exposed ? 'bg-pursuit/10 text-pursuit' : 'bg-(--hairline)/40 text-text-tertiary'
                           }`}
                         >
                           {e.exposed ? <IconShieldCheck size={16} /> : <IconLock size={16} />}

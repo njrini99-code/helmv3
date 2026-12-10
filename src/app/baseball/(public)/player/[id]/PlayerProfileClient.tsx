@@ -337,7 +337,7 @@ export function PlayerProfileClient({
   const hometown = player.city && player.state ? `${player.city}, ${player.state}` : null;
 
   return (
-    <div className="min-h-dvh bg-[var(--paper-canvas)]">
+    <div className="min-h-dvh bg-(--paper-canvas)">
       {/* Hero Header */}
       <div className="relative">
         {/* Background banner - custom image or a graphite/clay editorial fallback.
@@ -355,7 +355,7 @@ export function PlayerProfileClient({
                 className="absolute inset-0 w-full h-full object-cover"
                 unoptimized
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/10" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/20 to-black/10" />
             </>
           ) : (
             <>
@@ -375,7 +375,7 @@ export function PlayerProfileClient({
                 className="absolute bottom-0 left-0 w-64 h-64 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"
                 style={{ backgroundColor: 'color-mix(in oklch, var(--pursuit-deep) 20%, transparent)' }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/30 to-transparent" />
             </>
           )}
 
@@ -385,7 +385,7 @@ export function PlayerProfileClient({
             <button
               type="button"
               onClick={handleBack}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-black/50 text-white hover:bg-black/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-black/50 text-white hover:bg-black/70 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/70"
             >
               <IconArrowLeft size={18} />
               <span className="text-sm font-medium">Back</span>
@@ -425,7 +425,7 @@ export function PlayerProfileClient({
                 className={cn(
                   "shadow-lg px-3 md:px-5",
                   isInWatchlist
-                    ? "bg-[var(--paper)] text-pursuit hover:bg-pursuit/10 active:bg-pursuit/15"
+                    ? "bg-(--paper) text-pursuit hover:bg-pursuit/10 active:bg-pursuit/15"
                     : "bg-black/50 text-white hover:bg-black/70"
                 )}
               >
@@ -451,16 +451,16 @@ export function PlayerProfileClient({
           <PaperCard registrationTick className="p-6 md:p-8">
             <div className="flex flex-col md:flex-row gap-6">
               {/* Avatar */}
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 <div className="relative">
                   <Avatar
                     name={fullName}
                     src={player.avatar_url}
                     size="2xl"
-                    className="ring-4 ring-[color:var(--paper)] shadow-xl w-20 h-20 md:w-40 md:h-40"
+                    className="ring-4 ring-(--paper) shadow-xl w-20 h-20 md:w-40 md:h-40"
                   />
                   {player.recruiting_activated && (
-                    <div className="absolute -bottom-1 -right-1 h-6 w-6 md:h-8 md:w-8 bg-pursuit rounded-full border-4 border-[color:var(--paper)] flex items-center justify-center shadow-lg">
+                    <div className="absolute -bottom-1 -right-1 h-6 w-6 md:h-8 md:w-8 bg-pursuit rounded-full border-4 border-(--paper) flex items-center justify-center shadow-lg">
                       <IconCheck size={14} className="text-white" />
                     </div>
                   )}
@@ -600,7 +600,7 @@ export function PlayerProfileClient({
                       'flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-fw-lg px-3 py-2',
                       // Coarse pointers get the WCAG 2.2 AA (2.5.8) 44px target;
                       // this strip is tapped far more often than it is clicked.
-                      '[@media(pointer:coarse)]:min-h-[44px]',
+                      'pointer-coarse:min-h-[44px]',
                       pressableClass({ ink: 'pursuit' })
                     )}
                   >
@@ -930,7 +930,7 @@ function OverviewTab({
                 <a
                   href={`mailto:${player.email}`}
                   className={cn(
-                    'flex items-center gap-3 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-3 font-annual text-body-sm text-text-secondary',
+                    'flex items-center gap-3 rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-3 font-annual text-body-sm text-text-secondary',
                     pressableClass({ ink: 'pursuit' })
                   )}
                 >
@@ -942,7 +942,7 @@ function OverviewTab({
                 <a
                   href={`tel:${player.phone}`}
                   className={cn(
-                    'flex items-center gap-3 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-3 font-annual text-body-sm text-text-secondary',
+                    'flex items-center gap-3 rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-3 font-annual text-body-sm text-text-secondary',
                     pressableClass({ ink: 'pursuit' })
                   )}
                 >
@@ -958,7 +958,7 @@ function OverviewTab({
                       target="_blank"
                       rel="noopener noreferrer"
                       className={cn(
-                        'flex-1 flex items-center justify-center gap-2 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-3 text-text-secondary',
+                        'flex-1 flex items-center justify-center gap-2 rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-3 text-text-secondary',
                         pressableClass({ ink: 'pursuit' })
                       )}
                     >
@@ -971,7 +971,7 @@ function OverviewTab({
                       target="_blank"
                       rel="noopener noreferrer"
                       className={cn(
-                        'flex-1 flex items-center justify-center gap-2 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-3 text-text-secondary',
+                        'flex-1 flex items-center justify-center gap-2 rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-3 text-text-secondary',
                         pressableClass({ ink: 'pursuit' })
                       )}
                     >
@@ -996,7 +996,7 @@ function OverviewTab({
                 const org = interest.organization;
                 const rowContent = (
                   <>
-                    <div className="w-7 h-7 rounded-full bg-pursuit flex items-center justify-center flex-shrink-0">
+                    <div className="w-7 h-7 rounded-full bg-pursuit flex items-center justify-center shrink-0">
                       <span className="font-annual text-eyebrow font-bold text-white">{idx + 1}</span>
                     </div>
                     {org?.logo_url ? (
@@ -1009,7 +1009,7 @@ function OverviewTab({
                         unoptimized
                       />
                     ) : (
-                      <div className="w-8 h-8 rounded-lg border border-[color:var(--hairline)] bg-[var(--paper)] flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-lg border border-(--hairline) bg-(--paper) flex items-center justify-center">
                         <IconSchool size={16} className="text-text-tertiary" />
                       </div>
                     )}
@@ -1035,7 +1035,7 @@ function OverviewTab({
                       key={interest.id}
                       href={`/baseball/program/${org.id}`}
                       className={cn(
-                        'flex items-center gap-3 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-3',
+                        'flex items-center gap-3 rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-3',
                         pressableClass({ ink: 'pursuit' })
                       )}
                     >
@@ -1047,7 +1047,7 @@ function OverviewTab({
                 return (
                   <div
                     key={interest.id}
-                    className="flex items-center gap-3 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-3"
+                    className="flex items-center gap-3 rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-3"
                   >
                     {rowContent}
                   </div>
@@ -1244,7 +1244,7 @@ function TeamsTab({ teamHistory, displayName }: { teamHistory: TeamMembership[];
 
   return (
     <PaperCard className="overflow-hidden p-0">
-      <div className="p-6 border-b border-[color:var(--hairline)]">
+      <div className="p-6 border-b border-(--hairline)">
         <div className="flex items-center gap-2">
           <IconUsers size={20} className="text-pursuit" />
           <Eyebrow ink="pursuit">Team History</Eyebrow>
@@ -1266,7 +1266,7 @@ function TeamsTab({ teamHistory, displayName }: { teamHistory: TeamMembership[];
             <Reveal key={membership.id} staggerIndex={Math.min(i, 10)}>
               <Link
                 href={`/baseball/program/${org.id}`}
-                className={cn('block', i > 0 && 'border-t border-[color:var(--hairline)]', pressableClass({ ink: 'pursuit' }))}
+                className={cn('block', i > 0 && 'border-t border-(--hairline)', pressableClass({ ink: 'pursuit' }))}
               >
                 <HoverReveal
                   className="p-6"
@@ -1275,8 +1275,8 @@ function TeamsTab({ teamHistory, displayName }: { teamHistory: TeamMembership[];
                 >
                   <div className="flex items-center gap-4">
                     <div className={cn(
-                      'w-14 h-14 rounded-card border border-[color:var(--hairline)] flex items-center justify-center',
-                      membership.status === 'active' ? 'bg-[var(--paper)]' : 'bg-[var(--paper-canvas)]'
+                      'w-14 h-14 rounded-card border border-(--hairline) flex items-center justify-center',
+                      membership.status === 'active' ? 'bg-(--paper)' : 'bg-(--paper-canvas)'
                     )}>
                       {org.logo_url ? (
                         <Image src={org.logo_url} alt={org.name} width={40} height={40} className="w-10 h-10 rounded-lg object-cover" unoptimized />
@@ -1341,7 +1341,7 @@ function AchievementsTab({ achievements, displayName }: { achievements: PlayerAc
         <Reveal key={achievement.id} staggerIndex={Math.min(i, 10)}>
           <PaperCard className="p-6">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-card border border-[color:var(--hairline)] bg-[var(--paper-canvas)] flex items-center justify-center flex-shrink-0">
+              <div className="w-12 h-12 rounded-card border border-(--hairline) bg-(--paper-canvas) flex items-center justify-center shrink-0">
                 <IconTrophy size={22} className="text-pursuit" />
               </div>
               <div className="flex-1 min-w-0">
@@ -1381,11 +1381,11 @@ function VideoCard({ video, large }: { video: PlayerVideo; large?: boolean }) {
         onClick={() => setViewing(true)}
         aria-label={`Play ${video.title}`}
         className={cn(
-          'group relative w-full overflow-hidden rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] text-left transition-colors hover:border-pursuit/40',
+          'group relative w-full overflow-hidden rounded-card border border-(--hairline) bg-(--paper) text-left transition-colors hover:border-pursuit/40',
         )}
       >
         {video.thumbnail_url ? (
-          <div className={cn("relative", large ? "aspect-video" : "aspect-[16/10]")}>
+          <div className={cn("relative", large ? "aspect-video" : "aspect-16/10")}>
             <Image
               src={video.thumbnail_url}
               alt={video.title}
@@ -1393,9 +1393,9 @@ function VideoCard({ video, large }: { video: PlayerVideo; large?: boolean }) {
               className="w-full h-full object-cover"
               unoptimized
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
             <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-              <div className="w-14 h-14 rounded-full bg-[var(--paper)] flex items-center justify-center shadow-xl">
+              <div className="w-14 h-14 rounded-full bg-(--paper) flex items-center justify-center shadow-xl">
                 <IconPlay size={20} className="text-pursuit ml-0.5" />
               </div>
             </div>
@@ -1406,7 +1406,7 @@ function VideoCard({ video, large }: { video: PlayerVideo; large?: boolean }) {
             )}
           </div>
         ) : (
-          <div className={cn("bg-[var(--paper-canvas)] flex items-center justify-center", large ? "aspect-video" : "aspect-[16/10]")}>
+          <div className={cn("bg-(--paper-canvas) flex items-center justify-center", large ? "aspect-video" : "aspect-16/10")}>
             <IconVideo size={40} className="text-text-tertiary" />
           </div>
         )}

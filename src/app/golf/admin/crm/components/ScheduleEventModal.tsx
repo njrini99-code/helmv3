@@ -64,7 +64,7 @@ const QUICK_TIMES = [
   { label: 'Next week', getValue: () => ({ date: format(addDays(new Date(), 7), 'yyyy-MM-dd'), time: '10:00' }) },
 ];
 
-const inputClass = 'min-h-0 w-full bg-surface-sunken border border-border-subtle rounded-fw-sm px-4 py-2.5 text-sm transition-colors focus:ring-2 focus:ring-border-focus/30 focus:border-accent-400 outline-none';
+const inputClass = 'min-h-0 w-full bg-surface-sunken border border-border-subtle rounded-fw-sm px-4 py-2.5 text-sm transition-colors focus:ring-2 focus:ring-border-focus/30 focus:border-accent-400 outline-hidden';
 const labelClass = 'text-xs font-medium text-text-secondary uppercase tracking-wider mb-1.5 block';
 
 // ============================================================================
@@ -277,7 +277,7 @@ export function ScheduleEventModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between flex-shrink-0">
+        <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <IconCalendar size={16} className="text-text-secondary" />
             <div>
@@ -530,7 +530,7 @@ export function ScheduleEventModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-border-subtle flex items-center justify-between flex-shrink-0">
+        <div className="px-6 py-4 border-t border-border-subtle flex items-center justify-between shrink-0">
           {isEditing ? (
             <Button variant="danger"
               onClick={handleDelete}

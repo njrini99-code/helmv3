@@ -67,7 +67,7 @@ export function ErrorSurfaceReconciliation({ verdict }: { verdict: Reconciliatio
           </dd>
         </div>
       </dl>
-      <p className="mt-1.5 break-words text-caption leading-5 text-warm-700 [overflow-wrap:anywhere]">
+      <p className="mt-1.5 wrap-break-word text-caption leading-5 text-warm-700 wrap-anywhere">
         {verdict.note}
       </p>
     </section>

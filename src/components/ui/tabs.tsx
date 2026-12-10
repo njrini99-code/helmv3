@@ -89,7 +89,7 @@ const TabsTrigger = React.forwardRef<
     ref={ref}
     data-variant={variant}
     className={cn(
-      'group relative inline-flex items-center justify-center gap-2 whitespace-nowrap outline-none',
+      'group relative inline-flex items-center justify-center gap-2 whitespace-nowrap outline-hidden',
       'transition-all duration-300 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
       'disabled:pointer-events-none disabled:opacity-40',
       'focus-visible:ring-2 focus-visible:ring-primary-500/30 focus-visible:ring-offset-0',
@@ -110,7 +110,7 @@ const TabsTrigger = React.forwardRef<
     )}
     {...props}
   >
-    {icon && <span className="flex-shrink-0">{icon}</span>}
+    {icon && <span className="shrink-0">{icon}</span>}
     {children}
     {badge !== undefined && (
       <span className={cn(
@@ -133,7 +133,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      'mt-6 outline-none',
+      'mt-6 outline-hidden',
       'data-[state=active]:animate-in data-[state=active]:fade-in-0',
       'data-[state=active]:duration-300 data-[state=active]:[transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
       className,

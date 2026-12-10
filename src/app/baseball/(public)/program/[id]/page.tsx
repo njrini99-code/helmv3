@@ -217,9 +217,9 @@ export default async function PublicProgramProfilePage({ params }: PageProps) {
   }
 
   return (
-    <div className="min-h-dvh bg-[var(--paper-canvas)]">
+    <div className="min-h-dvh bg-(--paper-canvas)">
       {/* Header */}
-      <div className="border-b border-[color:var(--hairline)] bg-[var(--paper)]">
+      <div className="border-b border-(--hairline) bg-(--paper)">
         <div className="max-w-[720px] mx-auto px-6 py-4">
           <div className="flex items-center gap-4">
             <a href="/" className="flex items-center gap-2 group">
@@ -239,7 +239,7 @@ export default async function PublicProgramProfilePage({ params }: PageProps) {
           <div className="lg:col-span-2 space-y-6">
             {/* Program Header */}
             <Card className="overflow-hidden">
-              <div className="bg-gradient-to-br from-primary-50 to-white p-8 border-b border-warm-200">
+              <div className="bg-linear-to-br from-primary-50 to-white p-8 border-b border-warm-200">
                 <div className="flex flex-col items-start gap-4 sm:flex-row sm:gap-6">
                   {organization.logo_url ? (
                     <Image
@@ -323,7 +323,7 @@ export default async function PublicProgramProfilePage({ params }: PageProps) {
                                   <Avatar decorative
                                     name={member.name}
                                     size="lg"
-                                    className="flex-shrink-0"
+                                    className="shrink-0"
                                   />
                                 )}
                                 <div className="flex-1 min-w-0">
@@ -372,7 +372,7 @@ export default async function PublicProgramProfilePage({ params }: PageProps) {
                     </p>
                     <Link
                       href={`/baseball/login?returnTo=${encodeURIComponent(`/baseball/program/${id}`)}`}
-                      className="inline-flex items-center justify-center gap-2 rounded-md bg-primary-600 px-5 py-2.5 min-h-[44px] text-sm font-medium text-white shadow-sm transition-all duration-200 ease-out hover:bg-primary-700 hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                      className="inline-flex items-center justify-center gap-2 rounded-md bg-primary-600 px-5 py-2.5 min-h-[44px] text-sm font-medium text-white shadow-sm transition-all duration-200 ease-out hover:bg-primary-700 hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
                     >
                       Sign in
                     </Link>
@@ -414,7 +414,7 @@ export default async function PublicProgramProfilePage({ params }: PageProps) {
             </Card>
 
             {/* Quick Facts */}
-            <Card className="p-6 bg-gradient-to-br from-primary-50 to-white">
+            <Card className="p-6 bg-linear-to-br from-primary-50 to-white">
               <h3 className="text-sm font-semibold text-warm-900 uppercase tracking-wide mb-4">
                 Quick Facts
               </h3>

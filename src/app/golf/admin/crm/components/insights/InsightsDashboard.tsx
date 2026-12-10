@@ -160,7 +160,7 @@ export function InsightsDashboard() {
 
       {error && (
         <div className="bg-fw-danger-bg/70 backdrop-blur-xl border border-fw-danger/25 rounded-card p-4 flex items-start gap-3">
-          <IconActivity size={16} className="text-fw-danger flex-shrink-0 mt-0.5" />
+          <IconActivity size={16} className="text-fw-danger shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="text-sm font-semibold text-fw-danger-ink">Couldn’t load insights</p>
             <p className="text-xs text-fw-danger-ink mt-0.5">{error}</p>
@@ -176,7 +176,7 @@ export function InsightsDashboard() {
 
       {!error && partialFailure && (
         <div className="bg-fw-warning-bg/70 backdrop-blur-xl border border-fw-warning-ring rounded-card px-4 py-2.5 flex items-center gap-2.5">
-          <IconWarning size={14} className="text-fw-warning-ink flex-shrink-0" />
+          <IconWarning size={14} className="text-fw-warning-ink shrink-0" />
           <p className="text-xs font-medium text-fw-warning-ink flex-1">
             Some analytics failed to load — refresh
           </p>

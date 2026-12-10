@@ -141,7 +141,7 @@ export function DocumentVersionHistoryModal({
         {/* Modal */}
         <div className="relative bg-cream-50 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85dvh] flex flex-col overflow-clip">
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-warm-200 flex-shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-warm-200 shrink-0">
             <div className="min-w-0">
               <h2 className="text-lg font-semibold text-warm-900">Version History</h2>
               <p className="text-sm text-warm-500 mt-0.5 truncate">{document.title}</p>
@@ -224,7 +224,7 @@ export function DocumentVersionHistoryModal({
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1 flex-shrink-0 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                          <div className="flex items-center gap-1 shrink-0 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                             {version.file_url && (
                               <a
                                 href={version.file_url}

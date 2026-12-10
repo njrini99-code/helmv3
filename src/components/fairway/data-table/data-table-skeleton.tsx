@@ -39,7 +39,7 @@ function Bar({ className }: { className?: string }) {
         // Warm sheen sweep; collapses under reduced motion.
         'relative overflow-hidden',
         'after:absolute after:inset-0 after:animate-shimmer',
-        'after:bg-gradient-to-r after:from-transparent after:via-canvas/70 after:to-transparent',
+        'after:bg-linear-to-r after:from-transparent after:via-canvas/70 after:to-transparent',
         'motion-reduce:after:animate-none',
         className,
       )}

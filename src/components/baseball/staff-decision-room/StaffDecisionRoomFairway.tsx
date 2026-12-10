@@ -386,7 +386,7 @@ export function StaffDecisionRoomFairway({
                   value={newItemTitle}
                   onChange={(e) => onNewItemTitleChange(e.target.value)}
                   disabled={creatingItem}
-                  className="bg-[var(--paper)]"
+                  className="bg-(--paper)"
                   maxLength={200}
                 />
                 <Textarea
@@ -394,7 +394,7 @@ export function StaffDecisionRoomFairway({
                   value={newItemDetail}
                   onChange={(e) => onNewItemDetailChange(e.target.value)}
                   disabled={creatingItem}
-                  className="min-h-[72px] bg-[var(--paper)] text-sm"
+                  className="min-h-[72px] bg-(--paper) text-sm"
                   maxLength={1000}
                 />
               </div>
@@ -540,7 +540,7 @@ export function StaffDecisionRoomFairway({
               body="Players surface here the moment an open, unresolved item names them."
             />
           ) : (
-            <PaperCard className="divide-y divide-[color:var(--hairline)] p-0">
+            <PaperCard className="divide-y divide-(--hairline) p-0">
               {data.playersToDiscuss.map((p) => (
                 <PlayerFocusRow key={p.playerId} focus={p} />
               ))}
@@ -559,7 +559,7 @@ export function StaffDecisionRoomFairway({
               body="Ambiguous or low-confidence imports surface here so staff can verify before they enter the record."
             />
           ) : (
-            <PaperCard className="divide-y divide-[color:var(--hairline)] p-0">
+            <PaperCard className="divide-y divide-(--hairline) p-0">
               {data.importIssues.map((iss) => (
                 <ImportIssueRow key={iss.signalId} issue={iss} />
               ))}
@@ -660,7 +660,7 @@ export function StaffDecisionRoomFairway({
           {data.openTasks.length === 0 ? (
             <EditorsLetter ink="pursuit" title="No open staff tasks." />
           ) : (
-            <PaperCard className="divide-y divide-[color:var(--hairline)] p-0">
+            <PaperCard className="divide-y divide-(--hairline) p-0">
               {data.openTasks.map((t) => (
                 <OpenTaskRow key={t.id} task={t} />
               ))}
@@ -677,7 +677,7 @@ export function StaffDecisionRoomFairway({
           {data.conflicts.length === 0 ? (
             <EditorsLetter ink="pursuit" title="No open academic or travel conflicts." />
           ) : (
-            <PaperCard className="divide-y divide-[color:var(--hairline)] p-0">
+            <PaperCard className="divide-y divide-(--hairline) p-0">
               {data.conflicts.map((c) => (
                 <ConflictRow key={c.id} conflict={c} />
               ))}
@@ -718,7 +718,7 @@ export function StaffDecisionRoomFairway({
           {data.ledger.length === 0 ? (
             <EditorsLetter ink="pursuit" title="Decisions you make in the room are recorded here." />
           ) : (
-            <PaperCard className="divide-y divide-[color:var(--hairline)] p-0">
+            <PaperCard className="divide-y divide-(--hairline) p-0">
               {data.ledger.map((entry) => (
                 <LedgerItem key={entry.id} entry={entry} />
               ))}
@@ -764,8 +764,8 @@ function AgendaListRow({
         'rounded-fw-md border text-left',
         pressableClass({ ink: 'pursuit' }),
         active
-          ? 'border-pursuit bg-pursuit/[0.06]'
-          : 'border-[color:var(--hairline)] bg-[var(--paper)]',
+          ? 'border-pursuit bg-pursuit/6'
+          : 'border-(--hairline) bg-(--paper)',
       )}
     >
       <HoverReveal
@@ -780,7 +780,7 @@ function AgendaListRow({
               ? 'bg-pursuit-deep/10 text-pursuit-deep'
               : isMeetingItem
                 ? 'bg-pursuit/10 text-pursuit'
-                : 'bg-[color:var(--hairline)]/60 text-text-tertiary',
+                : 'bg-(--hairline)/60 text-text-tertiary',
           )}
         >
           {isMeetingItem ? <IconBolt size={15} /> : <IconAlertCircle size={15} />}
@@ -813,7 +813,7 @@ function DecisionSeal({ label }: { label: string }) {
   return (
     <div
       aria-hidden
-      className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--paper)]/92"
+      className="absolute inset-0 z-10 flex items-center justify-center bg-(--paper)/92"
     >
       <CommitSeal label={label} size="md" />
     </div>
@@ -1027,12 +1027,12 @@ function AgendaDetailPane({ item, onDone }: { item: DecisionRoomAgendaItem; onDo
           Evidence · {item.sourceRefCount} source{item.sourceRefCount === 1 ? '' : 's'}
         </Eyebrow>
         {(item.sourceRefs ?? []).length === 0 ? (
-          <p className="rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-3 font-annual text-body-sm text-text-tertiary">
+          <p className="rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-3 font-annual text-body-sm text-text-tertiary">
             No structured sources attached. Decide with caution — this item is not
             backed by cited data.
           </p>
         ) : (
-          <PaperCard grain={false} className="divide-y divide-[color:var(--hairline)] p-0">
+          <PaperCard grain={false} className="divide-y divide-(--hairline) p-0">
             {(item.sourceRefs ?? []).map((ref, i) => (
               <div key={i} className="flex items-center justify-between gap-3 px-3 py-2.5">
                 <span className="truncate font-annual text-body-sm capitalize text-text-secondary">
@@ -1065,7 +1065,7 @@ function AgendaDetailPane({ item, onDone }: { item: DecisionRoomAgendaItem; onDo
                     ? 'Coaching focus or context for the practice block (optional)'
                     : 'Record the decision…'
             }
-            className="w-full bg-[var(--paper)]"
+            className="w-full bg-(--paper)"
           />
           <div className="mt-2 flex items-center justify-end gap-2">
             <Button
@@ -1108,7 +1108,7 @@ function AgendaDetailPane({ item, onDone }: { item: DecisionRoomAgendaItem; onDo
 
       {/* ---- ACTION BAR ---- */}
       {mode === 'idle' && (
-        <div className="flex flex-wrap gap-2 border-t border-[color:var(--hairline)] pt-4">
+        <div className="flex flex-wrap gap-2 border-t border-(--hairline) pt-4">
           {isMeetingItem && !discussed && (
             <Button variant="secondary" size="sm" isLoading={pending} leftIcon={<IconCheckCheck size={14} />} onClick={markDiscussed}>
               Mark discussed
@@ -1309,7 +1309,7 @@ function LedgerItem({ entry }: { entry: DecisionRoomLedgerEntry }) {
             isInvite
               ? accepted
                 ? 'bg-pursuit/10 text-pursuit'
-                : 'bg-[color:var(--hairline)]/60 text-text-tertiary'
+                : 'bg-(--hairline)/60 text-text-tertiary'
               : 'bg-pursuit/10 text-pursuit',
           )}
         >
@@ -1371,7 +1371,7 @@ function GameResultRow({ game }: { game: DecisionRoomGameResult }) {
 function AvailabilityConcernRow({ concern }: { concern: DecisionRoomAvailabilityConcern }) {
   const band: GradeBand = concern.status === 'out' ? 'low' : concern.status === 'limited' ? 'avg' : 'plus';
   return (
-    <div className="flex items-start gap-3 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-4">
+    <div className="flex items-start gap-3 rounded-fw-md border border-(--hairline) bg-(--paper) p-4">
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pursuit/10 text-pursuit">
         <IconShieldAlert size={15} />
       </div>
@@ -1408,7 +1408,7 @@ function AvailabilityConcernRow({ concern }: { concern: DecisionRoomAvailability
 /** A static (non-animated) proportion bar banded plus/avg/low by the grade ramp. */
 function ProportionBar({ pct, band }: { pct: number; band: GradeBand }) {
   return (
-    <div className="h-1.5 overflow-hidden rounded-full bg-[color:var(--hairline)]">
+    <div className="h-1.5 overflow-hidden rounded-full bg-(--hairline)">
       <div
         className="h-full rounded-full"
         style={{ width: `${pct}%`, backgroundColor: GRADE_VAR[band] }}

@@ -114,7 +114,7 @@ export function MobileEventCard({
         onClick={handleCardClick}
         className={cn(
           'w-full text-left pl-4 pr-3 py-4',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500'
+          'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500'
         )}
       >
         <div className="flex items-start gap-3">
@@ -163,7 +163,7 @@ export function MobileEventCard({
               {/* Location */}
               {event.location && (
                 <div className="flex items-center gap-2 text-warm-500 min-w-0">
-                  <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 shrink-0" />
                   <span className="text-sm truncate">{event.location}</span>
                 </div>
               )}
@@ -174,7 +174,7 @@ export function MobileEventCard({
           </div>
 
           {/* Right side - RSVP status or chevron */}
-          <div className="flex items-center gap-2 flex-shrink-0 pt-0.5">
+          <div className="flex items-center gap-2 shrink-0 pt-0.5">
             {/* RSVP status indicator */}
             {userRsvpStatus && (
               <div className={cn(

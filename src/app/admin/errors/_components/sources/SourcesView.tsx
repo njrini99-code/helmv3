@@ -103,7 +103,7 @@ function EvidenceLinks({ signal }: { signal: CorrelatedSignal }) {
         // evidence), and allowed to break: a raw ref is a long unspaced id
         // that otherwise pushed the chip — and the card — past the edge.
         const chip =
-          'inline-flex max-w-full items-center gap-1 break-all rounded-md border border-warm-200/70 px-2 py-0.5 text-xs [@media(pointer:coarse)]:min-h-11';
+          'inline-flex max-w-full items-center gap-1 break-all rounded-md border border-warm-200/70 px-2 py-0.5 text-xs pointer-coarse:min-h-11';
 
         if (target.kind === 'external') {
           return (
@@ -254,7 +254,7 @@ function SourceHealthPanel({ run }: { run: NonNullable<ReliabilityRunRow['run']>
             className={cn(
               'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2.5',
               source.status === 'blind'
-                ? 'border-fw-danger/40 bg-fw-danger/[0.03]'
+                ? 'border-fw-danger/40 bg-fw-danger/3'
                 : 'border-warm-200/60',
             )}
           >
@@ -270,7 +270,7 @@ function SourceHealthPanel({ run }: { run: NonNullable<ReliabilityRunRow['run']>
               {source.bounded && ' · bounded'}
             </span>
             {source.reason && (
-              <p className="w-full break-words text-xs text-warm-600 [overflow-wrap:anywhere]">{source.reason}</p>
+              <p className="w-full wrap-break-word text-xs text-warm-600 wrap-anywhere">{source.reason}</p>
             )}
           </div>
         ))}
@@ -413,7 +413,7 @@ function RunPanel({
           remaining {readingCount(run.sources)} saw.
           <ul className="mt-2 space-y-1">
             {blind.map((s) => (
-              <li key={s.source} className="break-words text-xs [overflow-wrap:anywhere]">
+              <li key={s.source} className="wrap-break-word text-xs wrap-anywhere">
                 <span className="font-medium">{s.source}</span> ({SOURCE_ROLE[s.source]}):{' '}
                 {s.reason ?? 'unreadable'}
               </li>
@@ -567,7 +567,7 @@ function HistoryPanel({ history }: { history: readonly ReliabilityRunRow[] }) {
               <span className="font-mono tabular-nums text-warm-500">{row.durationMs}ms</span>
             )}
             {row.errorMessage && (
-              <span className="min-w-0 basis-full break-words text-warm-600 [overflow-wrap:anywhere]">
+              <span className="min-w-0 basis-full wrap-break-word text-warm-600 wrap-anywhere">
                 {row.errorMessage}
               </span>
             )}

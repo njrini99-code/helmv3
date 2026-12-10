@@ -227,7 +227,7 @@ function DemoGateContent() {
             action={
               <Link
                 href="/baseball/login"
-                className="inline-flex min-h-[44px] items-center rounded-lg text-sm font-semibold text-pursuit underline underline-offset-2 hover:text-pursuit-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2"
+                className="inline-flex min-h-[44px] items-center rounded-lg text-sm font-semibold text-pursuit underline underline-offset-2 hover:text-pursuit-deep focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2"
               >
                 Sign in instead →
               </Link>
@@ -351,7 +351,7 @@ export default function BaseballDemoGatePage() {
   return (
     <Suspense
       fallback={
-        <div className="baseball-auth-field flex min-h-[100dvh] items-center justify-center">
+        <div className="baseball-auth-field flex min-h-dvh items-center justify-center">
           <AuthPendingDots label="Loading demo" ink="pursuit" />
         </div>
       }

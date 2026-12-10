@@ -401,7 +401,7 @@ export function PassportVisibilityControls({
       </div>
 
       {!canEdit && (
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-[color:var(--hairline)] bg-[var(--paper-canvas)] px-3.5 py-2.5">
+        <div className="mt-4 flex items-start gap-2 rounded-xl border border-(--hairline) bg-(--paper-canvas) px-3.5 py-2.5">
           <IconLock size={15} className="mt-0.5 shrink-0 text-warm-400" />
           <p className="text-sm text-warm-500">
             You can view these settings but only the player or team staff can change them.
@@ -433,7 +433,7 @@ export function PassportVisibilityControls({
                   'flex items-start gap-3 rounded-xl border px-4 py-3 text-left transition-all',
                   active
                     ? 'border-primary-300 bg-primary-50/70 shadow-card-hover'
-                    : 'border-[color:var(--hairline)] bg-[var(--paper-canvas)] hover:border-primary-200',
+                    : 'border-(--hairline) bg-(--paper-canvas) hover:border-primary-200',
                   !canEdit ? 'cursor-not-allowed opacity-70' : '',
                 ].join(' ')}
               >
@@ -460,7 +460,7 @@ export function PassportVisibilityControls({
         </div>
 
         {publicLinkActive && (
-          <div className="mt-3 rounded-xl border border-[color:var(--hairline)] bg-[var(--paper-canvas)] px-3.5 py-2.5">
+          <div className="mt-3 rounded-xl border border-(--hairline) bg-(--paper-canvas) px-3.5 py-2.5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2">
                 <IconEye size={14} className="shrink-0 text-warm-400" />
@@ -528,7 +528,7 @@ export function PassportVisibilityControls({
               <p className="mb-1 text-eyebrow font-semibold uppercase tracking-wide text-warm-400">
                 {GROUP_LABEL[group] ?? group}
               </p>
-              <div className="divide-y divide-[color:var(--hairline)] rounded-xl border border-[color:var(--hairline)] bg-[var(--paper-canvas)] px-2">
+              <div className="divide-y divide-(--hairline) rounded-xl border border-(--hairline) bg-(--paper-canvas) px-2">
                 {defs.map((def) => (
                   <FieldRow
                     key={def.key}
@@ -554,7 +554,7 @@ export function PassportVisibilityControls({
 
       {/* 4. PRIMARY ACTION */}
       {canEdit && (
-        <div className="mt-7 flex items-center justify-end gap-3 border-t border-[color:var(--hairline)] pt-5">
+        <div className="mt-7 flex items-center justify-end gap-3 border-t border-(--hairline) pt-5">
           {dirty && (
             <Button variant="ghost" size="md" onClick={onReset} disabled={pending}>
               Reset

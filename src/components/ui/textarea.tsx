@@ -37,7 +37,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             'w-full px-4 py-3 rounded-xl border bg-cream-50/92 text-warm-900 text-base lg:text-sm',
             'placeholder:text-warm-400',
             'transition-all duration-200 resize-none',
-            'focus:outline-none focus:ring-2 focus:border-primary-500 focus:ring-primary-500/30',
+            'focus:outline-hidden focus:ring-2 focus:border-primary-500 focus:ring-primary-500/30',
             'hover:border-warm-300',
             'disabled:opacity-50 disabled:cursor-not-allowed',
             error

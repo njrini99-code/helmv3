@@ -231,7 +231,7 @@ function FamilyEmptyState({
           scope === 'team' && importHref ? (
             <Link
               href={importHref}
-              className="group inline-flex items-center gap-1.5 rounded-full border border-warm-200 bg-[var(--paper)] px-4 py-2 text-sm font-semibold text-primary-700 shadow-sm transition-colors hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-warm-200 bg-(--paper) px-4 py-2 text-sm font-semibold text-primary-700 shadow-sm transition-colors hover:bg-primary-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
             >
               Import stats
               <IconArrowRight
@@ -419,7 +419,7 @@ export function StatVisualsSection({
                   aria-pressed={isPinned}
                   aria-label={isPinned ? 'Unpin this chart group' : 'Pin this chart group'}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-[color,background-color,border-color,box-shadow] duration-200 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50',
+                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-[color,background-color,border-color,box-shadow] duration-200 active:translate-y-px focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50',
                     isPinned
                       ? 'border-primary-600/40 bg-primary-50 text-primary-700 shadow-sm'
                       : 'border-warm-200 bg-cream-50 text-warm-600 hover:bg-warm-100 hover:text-warm-800',
@@ -438,7 +438,7 @@ export function StatVisualsSection({
                 type="button"
                 onClick={handleSave}
                 aria-label="Save this chart view"
-                className="inline-flex items-center gap-1.5 rounded-full border border-warm-200 bg-cream-50 px-3 py-1.5 text-xs font-medium text-warm-700 transition-[color,background-color,box-shadow] duration-200 active:translate-y-px hover:bg-warm-100 hover:text-warm-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
+                className="inline-flex items-center gap-1.5 rounded-full border border-warm-200 bg-cream-50 px-3 py-1.5 text-xs font-medium text-warm-700 transition-[color,background-color,box-shadow] duration-200 active:translate-y-px hover:bg-warm-100 hover:text-warm-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
               >
                 <IconBookmark size={13} aria-hidden />
                 Save view

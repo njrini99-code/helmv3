@@ -157,7 +157,7 @@ export default async function UserDetailPage({
                 {detail.memberships.map((m) => (
                   <li key={`${m.sport}:${m.teamId}`} className="flex min-w-0 items-center gap-2 text-sm text-warm-800">
                     <SportBadge sport={m.sport} />
-                    <span className="min-w-0 break-words [overflow-wrap:anywhere]">{m.teamName}</span>
+                    <span className="min-w-0 wrap-break-word wrap-anywhere">{m.teamName}</span>
                   </li>
                 ))}
               </ul>
@@ -191,7 +191,7 @@ export default async function UserDetailPage({
                     <span className="w-14 shrink-0 font-fw-mono text-eyebrow uppercase text-warm-500">
                       {ACTIVITY_KIND_LABEL[a.kind] ?? a.kind}
                     </span>
-                    <span className="min-w-0 flex-1 basis-full break-words text-warm-800 sm:truncate sm:basis-auto">{a.label}</span>
+                    <span className="min-w-0 flex-1 basis-full wrap-break-word text-warm-800 sm:truncate sm:basis-auto">{a.label}</span>
                     <span className="whitespace-nowrap font-fw-mono text-xs tabular-nums text-warm-500">
                       <LocalTime iso={a.at} variant="datetime" />
                     </span>
@@ -217,7 +217,7 @@ export default async function UserDetailPage({
                     // Title, then time on its own line below `sm`: inline
                     // `ml-2` let the timestamp wrap mid-value into a ragged
                     // second line on a phone.
-                    <li key={e.id} className="break-words py-1.5 text-sm text-warm-800 [overflow-wrap:anywhere]">
+                    <li key={e.id} className="wrap-break-word py-1.5 text-sm text-warm-800 wrap-anywhere">
                       {e.title}
                       <span className="block font-fw-mono text-xs text-warm-500 sm:ml-2 sm:inline">
                         <LocalTime iso={e.created_at} variant="datetime" />
@@ -243,12 +243,12 @@ export default async function UserDetailPage({
                       {e.fingerprint ? (
                         <Link
                           href={`/admin/errors/${e.fingerprint}`}
-                          className="min-w-0 flex-1 basis-full break-words text-warm-800 sm:truncate hover:underline sm:basis-auto"
+                          className="min-w-0 flex-1 basis-full wrap-break-word text-warm-800 sm:truncate hover:underline sm:basis-auto"
                         >
                           {e.title}
                         </Link>
                       ) : (
-                        <span className="min-w-0 flex-1 basis-full break-words text-warm-800 sm:truncate sm:basis-auto">{e.title}</span>
+                        <span className="min-w-0 flex-1 basis-full wrap-break-word text-warm-800 sm:truncate sm:basis-auto">{e.title}</span>
                       )}
                       <span className="font-fw-mono text-xs tabular-nums text-warm-500">
                         <LocalTime iso={e.created_at} variant="datetime" />

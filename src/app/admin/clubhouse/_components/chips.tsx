@@ -65,7 +65,7 @@ export function CategoryLegend({ answered }: { answered?: ReadonlySet<number> })
   const families = [...new Set(CATEGORIES.map(categoryFamily))];
   return (
     <details className="group/legend min-w-0 rounded-fw-md border border-border-subtle bg-surface px-3 py-2">
-      <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 text-caption font-medium text-text-secondary [&::-webkit-details-marker]:hidden [@media(pointer:coarse)]:min-h-11">
+      <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 text-caption font-medium text-text-secondary [&::-webkit-details-marker]:hidden pointer-coarse:min-h-11">
         <span className="flex items-center gap-1" aria-hidden>
           {families.map((family) => (
             <span key={family} className={cn('inline-block h-2.5 w-2.5 rounded-full border-2', FAMILY_MARK[family])} />
@@ -98,7 +98,7 @@ export function CategoryLegend({ answered }: { answered?: ReadonlySet<number> })
 }
 
 const chipBase =
-  'inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border px-2 py-0.5 font-fw-mono text-caption tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 [@media(pointer:coarse)]:min-h-9';
+  'inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border px-2 py-0.5 font-fw-mono text-caption tabular-nums transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 pointer-coarse:min-h-9';
 
 function ChipLink({
   href,

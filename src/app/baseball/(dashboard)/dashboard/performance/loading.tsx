@@ -40,7 +40,7 @@ export default function PerformanceLoading() {
 
       {/* Today Weight Room board + readiness queue */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-5 lg:col-span-2">
+        <div className="rounded-card border border-(--hairline) bg-(--paper) p-5 lg:col-span-2">
           <Skeleton className="h-3 w-32" />
           <Skeleton className="mt-2 h-3 w-52 max-w-full" />
           <div className="mt-4 space-y-2">
@@ -49,7 +49,7 @@ export default function PerformanceLoading() {
             ))}
           </div>
         </div>
-        <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-5">
+        <div className="rounded-card border border-(--hairline) bg-(--paper) p-5">
           <Skeleton className="h-3 w-28" />
           <div className="mt-4 space-y-2">
             {Array.from({ length: 4 }).map((_, i) => (

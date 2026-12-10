@@ -80,7 +80,7 @@ export default async function RolesPage() {
           {data.roleTemplates.map((role) => (
             <div
               key={role}
-              className="rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] px-4 py-3"
+              className="rounded-fw-md border border-(--hairline) bg-(--paper-canvas) px-4 py-3"
             >
               <span className="font-annual text-body font-medium text-text-primary">
                 {titleize(role)}

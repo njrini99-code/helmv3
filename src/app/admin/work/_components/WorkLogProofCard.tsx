@@ -78,7 +78,7 @@ export function WorkLogProofCard({ row }: { row: WorkLogProofRow }) {
           >
             {/* Wraps to two lines instead of truncating: at 375px a one-line
                 truncate kept only the PR number and a few words of title. */}
-            <span className="line-clamp-2 break-words [overflow-wrap:anywhere]">
+            <span className="line-clamp-2 wrap-break-word wrap-anywhere">
               #{row.number} {row.title}
             </span>
             <ExternalLink size={12} className="shrink-0 text-text-tertiary" aria-hidden />

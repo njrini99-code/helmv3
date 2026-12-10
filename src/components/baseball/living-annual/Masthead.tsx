@@ -90,13 +90,13 @@ export function Masthead({
 
       <m.div
         variants={item}
-        className="break-words font-annual text-3xl font-normal leading-[0.95] text-text-primary md:text-4xl"
+        className="wrap-break-word font-annual text-3xl font-normal leading-[0.95] text-text-primary md:text-4xl"
       >
         {given}
       </m.div>
       <m.div
         variants={item}
-        className="break-words font-annual text-5xl font-medium uppercase leading-[0.9] tracking-tight text-text-primary md:text-7xl"
+        className="wrap-break-word font-annual text-5xl font-medium uppercase leading-[0.9] tracking-tight text-text-primary md:text-7xl"
         style={{ fontVariant: 'small-caps' }}
       >
         {surname}

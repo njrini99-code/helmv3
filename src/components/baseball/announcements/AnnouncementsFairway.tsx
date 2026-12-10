@@ -49,9 +49,9 @@ function AnnouncementsSkeleton() {
     <div className="space-y-3" aria-hidden="true">
       {Array.from({ length: 3 }).map((_, i) => (
         <PaperCard key={i} className="animate-pulse px-5 py-4">
-          <div className="h-4 w-2/5 rounded-full bg-[color:var(--hairline)]" />
-          <div className="mt-3 h-3 w-4/5 rounded-full bg-[color:var(--hairline)]" />
-          <div className="mt-2 h-3 w-1/3 rounded-full bg-[color:var(--hairline)]" />
+          <div className="h-4 w-2/5 rounded-full bg-(--hairline)" />
+          <div className="mt-3 h-3 w-4/5 rounded-full bg-(--hairline)" />
+          <div className="mt-2 h-3 w-1/3 rounded-full bg-(--hairline)" />
         </PaperCard>
       ))}
     </div>

@@ -34,7 +34,7 @@ export function NotFoundView() {
         <Link
           href={primary.href}
           prefetch={false}
-          className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-accent-fill px-6 font-fw-sans text-base font-semibold text-text-on-accent-fill hover:bg-accent-fill-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+          className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-accent-fill px-6 font-fw-sans text-base font-semibold text-text-on-accent-fill hover:bg-accent-fill-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
         >
           {primary.action}
         </Link>

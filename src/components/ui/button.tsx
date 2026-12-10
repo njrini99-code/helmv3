@@ -76,12 +76,12 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     }, [onClick, haptic, variant]);
 
     const baseStyles = cn(
-      'relative overflow-hidden inline-flex items-center justify-center gap-2 font-medium rounded-[10px]',
+      'relative overflow-hidden inline-flex items-center justify-center gap-2 font-medium rounded-md',
       'whitespace-nowrap', // Prevent label text from wrapping ("Add First Class" -> single line)
       'transition-all duration-200 ease-out',
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
       'active:scale-[0.97] active:duration-75',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+      'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
     );
 
     const variants = {
@@ -96,7 +96,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const sizes = {
       sm: 'px-3 py-2.5 text-xs min-h-[44px]',
       md: 'px-5 py-2.5 text-sm min-h-[44px]',
-      lg: 'px-6 py-3 text-base min-h-[48px]',
+      lg: 'px-6 py-3 text-base min-h-12',
       'icon-sm': 'h-11 w-11 p-0',
       icon: 'h-12 w-12 p-0',
     };
@@ -153,7 +153,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           <>
             {isLoading ? (
               <svg
-                className="animate-spin h-4 w-4 flex-shrink-0 -ml-0.5"
+                className="animate-spin h-4 w-4 shrink-0 -ml-0.5"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -174,10 +174,10 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 />
               </svg>
             ) : (
-              leftIcon && <span className="flex-shrink-0 -ml-0.5">{leftIcon}</span>
+              leftIcon && <span className="shrink-0 -ml-0.5">{leftIcon}</span>
             )}
             {children}
-            {!isLoading && rightIcon && <span className="flex-shrink-0 -mr-0.5">{rightIcon}</span>}
+            {!isLoading && rightIcon && <span className="shrink-0 -mr-0.5">{rightIcon}</span>}
           </>
         )}
       </Comp>
@@ -203,10 +203,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
   ({ className, variant = 'default', size = 'md', tooltip, children, ...props }, ref) => {
     const ariaLabel = props['aria-label'] || tooltip;
     const baseStyles = cn(
-      'relative overflow-hidden inline-flex items-center justify-center rounded-[10px]',
+      'relative overflow-hidden inline-flex items-center justify-center rounded-md',
       'transition-all duration-200 ease-out',
       'active:scale-[0.93] active:duration-75',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2',
+      'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2',
       'disabled:opacity-50 disabled:cursor-not-allowed',
     );
 

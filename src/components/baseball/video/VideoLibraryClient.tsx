@@ -141,7 +141,7 @@ function filterChipClass(active: boolean): string {
     'rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
     active
       ? 'border-grade-plus/40 bg-grade-plus/15 text-grade-plus'
-      : 'border-[color:var(--hairline)] bg-[var(--paper)] text-text-secondary hover:text-text-primary',
+      : 'border-(--hairline) bg-(--paper) text-text-secondary hover:text-text-primary',
   );
 }
 
@@ -162,7 +162,7 @@ function TabBar({
     <div
       role="tablist"
       aria-label="Video library views"
-      className="flex items-center gap-1 overflow-x-auto rounded-xl bg-[var(--paper-canvas)] p-1 scrollbar-hide"
+      className="flex items-center gap-1 overflow-x-auto rounded-xl bg-(--paper-canvas) p-1 scrollbar-hide"
     >
       {VIEWS.map(({ id, label, icon }) => {
         const active = id === activeView;
@@ -177,9 +177,9 @@ function TabBar({
             variant="ghost"
             onClick={() => onChange(id)}
             className={cn(
-              'flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus',
+              'flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus',
               active
-                ? 'bg-[var(--paper)] text-grade-plus shadow-sm'
+                ? 'bg-(--paper) text-grade-plus shadow-sm'
                 : 'text-text-tertiary hover:text-text-secondary',
             )}
           >
@@ -191,7 +191,7 @@ function TabBar({
                   'ml-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full text-xs tabular-nums',
                   active
                     ? 'bg-grade-plus/15 text-grade-plus'
-                    : 'bg-[color:var(--hairline)] text-text-tertiary',
+                    : 'bg-(--hairline) text-text-tertiary',
                 )}
               >
                 {counts[id]}
@@ -251,7 +251,7 @@ function FilterBar({
                 'flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-medium transition-all',
                 hasFilter
                   ? 'border-grade-plus/40 bg-grade-plus/10 text-grade-plus'
-                  : 'border-[color:var(--hairline)] bg-[color:var(--paper)] text-text-secondary hover:text-text-primary',
+                  : 'border-(--hairline) bg-(--paper) text-text-secondary hover:text-text-primary',
               )}
               aria-expanded={showPanel}
             >
@@ -262,7 +262,7 @@ function FilterBar({
         </div>
 
         {showPanel && showTypeFilter && onTypeFilter && (
-          <div className="mt-3 border-t border-[color:var(--hairline)] pt-3">
+          <div className="mt-3 border-t border-(--hairline) pt-3">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-0.5 text-xs font-medium text-text-tertiary">Type:</span>
               <Button
@@ -350,7 +350,7 @@ function VideoModal({ open, video, onClose, onShare }: VideoModalProps) {
           />
         )}
         {video.player && (
-          <div className="flex items-center gap-3 rounded-xl bg-[var(--paper-canvas)] px-3 py-2.5">
+          <div className="flex items-center gap-3 rounded-xl bg-(--paper-canvas) px-3 py-2.5">
             <Avatar decorative
               name={getFullName(video.player.first_name, video.player.last_name)}
               src={video.player.avatar_url ?? undefined}
@@ -623,7 +623,7 @@ function LibraryView({
             placeholder="Add context about this video…"
             rows={3}
           />
-          <div className="flex justify-end gap-2 border-t border-[color:var(--hairline)] pt-4">
+          <div className="flex justify-end gap-2 border-t border-(--hairline) pt-4">
             <Button variant="secondary" onClick={() => setEditing(null)} disabled={saving}>Cancel</Button>
             <Button onClick={handleEditSave} isLoading={saving} disabled={!editForm.title.trim()}>Save Changes</Button>
           </div>
@@ -705,7 +705,7 @@ function PlayerView({ data }: { data: PlayerReadModel }) {
                 <Button
                   type="button"
                   variant="ghost"
-                  className="flex w-full items-center gap-3 rounded-card p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus"
+                  className="flex w-full items-center gap-3 rounded-card p-4 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus"
                   onClick={() => toggle(group.player.id)}
                   aria-expanded={isOpen}
                 >
@@ -749,7 +749,7 @@ function PlayerView({ data }: { data: PlayerReadModel }) {
                       transition={{ duration: 0.22, ease: EASE_CINEMATIC }}
                       className="overflow-hidden"
                     >
-                      <div className="border-t border-[color:var(--hairline)] px-4 pb-4 pt-1">
+                      <div className="border-t border-(--hairline) px-4 pb-4 pt-1">
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mt-3">
                           {group.videos.map((video) => (
                             <VideoCard
@@ -868,11 +868,11 @@ function EventView({ data }: { data: EventReadModel }) {
                 <Button
                   type="button"
                   variant="ghost"
-                  className="flex w-full items-center gap-3 rounded-card p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus"
+                  className="flex w-full items-center gap-3 rounded-card p-4 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus"
                   onClick={() => toggle(group.game_id)}
                   aria-expanded={isOpen}
                 >
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-grade-plus/10">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-grade-plus/10">
                     <IconCalendar size={18} className="text-grade-plus" aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -911,7 +911,7 @@ function EventView({ data }: { data: EventReadModel }) {
                       transition={{ duration: 0.22, ease: EASE_CINEMATIC }}
                       className="overflow-hidden"
                     >
-                      <div className="border-t border-[color:var(--hairline)] px-4 pb-4 pt-1">
+                      <div className="border-t border-(--hairline) px-4 pb-4 pt-1">
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mt-3">
                           {group.clips.map((clip) => (
                             <VideoCard
@@ -1255,7 +1255,7 @@ export function VideoLibraryClient({
 
   return (
     <>
-      <div className="border-b border-[color:var(--hairline)] px-6 pb-5 pt-6 lg:px-8 lg:pt-8">
+      <div className="border-b border-(--hairline) px-6 pb-5 pt-6 lg:px-8 lg:pt-8">
         <SectionMasthead title="Video Library" ink="team">
           <p className="text-body-sm text-text-secondary">{headerSubtitle}</p>
         </SectionMasthead>

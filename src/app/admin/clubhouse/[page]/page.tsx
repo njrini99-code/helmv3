@@ -195,7 +195,7 @@ function DocLink({ path, label }: { path: string; label: string }) {
       target="_blank"
       rel="noreferrer"
       data-br={BR.pages.docLink}
-      className="inline-flex min-h-9 min-w-0 items-center gap-1.5 rounded text-body-sm font-medium text-accent-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+      className="inline-flex min-h-9 min-w-0 items-center gap-1.5 rounded text-body-sm font-medium text-accent-ink hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
     >
       <span className="truncate">{label}</span>
       <ExternalLink size={12} aria-hidden className="shrink-0" />
@@ -226,7 +226,7 @@ function OverviewView({
           <ul className="space-y-2">
             {page.screens.map((s) => (
               <li key={`${s.route}${s.view ?? ''}`} className="min-w-0">
-                <p className="break-words font-fw-mono text-caption text-text-primary [overflow-wrap:anywhere]">
+                <p className="wrap-break-word font-fw-mono text-caption text-text-primary wrap-anywhere">
                   {s.route}
                   {s.view ? <span className="text-text-tertiary">?view={s.view}</span> : null}
                 </p>
@@ -372,7 +372,7 @@ function ContractView({ graph, id }: { graph: BridgeGraph; id: PageId }) {
                 <DocLink path={h.plan} label={h.plan.split('/').pop() ?? h.plan} />
                 <span className="text-caption text-text-tertiary">{h.status ?? 'status not recorded'}</span>
                 {h.migration ? (
-                  <span className="break-words font-fw-mono text-caption text-text-tertiary [overflow-wrap:anywhere]">{h.migration}</span>
+                  <span className="wrap-break-word font-fw-mono text-caption text-text-tertiary wrap-anywhere">{h.migration}</span>
                 ) : null}
               </li>
             ))}

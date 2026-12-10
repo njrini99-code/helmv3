@@ -198,7 +198,7 @@ export function TracerRoundDiagnostic({
           ) : null}
         </div>
         {fixResult ? (
-          <p className={cn('mt-2 break-words text-xs', fixResult.ok ? 'text-fw-success-ink' : 'text-fw-danger-ink')}>{fixResult.message}</p>
+          <p className={cn('mt-2 wrap-break-word text-xs', fixResult.ok ? 'text-fw-success-ink' : 'text-fw-danger-ink')}>{fixResult.message}</p>
         ) : null}
       </div>
     </div>

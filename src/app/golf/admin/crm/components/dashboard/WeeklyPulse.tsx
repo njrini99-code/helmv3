@@ -80,7 +80,7 @@ function PulseHeader() {
         </p>
         <h3 className="text-sm font-semibold text-text-primary mt-0.5">Weekly pulse</h3>
       </div>
-      <p className="text-microlabel text-text-tertiary flex-shrink-0">This week so far</p>
+      <p className="text-microlabel text-text-tertiary shrink-0">This week so far</p>
     </div>
   );
 }

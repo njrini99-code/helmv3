@@ -433,7 +433,7 @@ export default function BaseballCoachOnboarding() {
         style={{ background: 'var(--grade-plus)' }}
       />
 
-      <div className="relative z-10 flex w-full flex-col items-center pb-[env(safe-area-inset-bottom)]">
+      <div className="relative z-10 flex w-full flex-col items-center pb-safe">
         <LazyMotion features={loadFeatures}>
           {/* Masthead */}
           <m.div
@@ -521,7 +521,7 @@ export default function BaseballCoachOnboarding() {
                   <Button
                     variant="ghost"
                     onClick={() => goBack('type')}
-                    className="-ml-2 mb-2 flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary active:bg-[var(--fw-color-surface-sunken)]"
+                    className="-ml-2 mb-2 flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary active:bg-(--fw-color-surface-sunken)"
                   >
                     <IconArrowLeft size={16} />
                     Back
@@ -648,7 +648,7 @@ export default function BaseballCoachOnboarding() {
                   <Button
                     variant="ghost"
                     onClick={() => goBack('program')}
-                    className="-ml-2 mb-2 flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary active:bg-[var(--fw-color-surface-sunken)]"
+                    className="-ml-2 mb-2 flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary active:bg-(--fw-color-surface-sunken)"
                   >
                     <IconArrowLeft size={16} />
                     Back
@@ -710,7 +710,7 @@ export default function BaseballCoachOnboarding() {
                         />
                         <p className={cn(
                           'mt-1.5 text-xs',
-                          password && !passwordCheck.valid ? 'text-[color:var(--notice-error-ink)]' : 'text-text-tertiary'
+                          password && !passwordCheck.valid ? 'text-(--notice-error-ink)' : 'text-text-tertiary'
                         )}>
                           {password && !passwordCheck.valid
                             ? passwordCheck.feedback[0]
@@ -792,7 +792,7 @@ export default function BaseballCoachOnboarding() {
 
                   {/* Invite email — an inset sunken panel, distinct from the two primary choices above */}
                   <Reveal staggerIndex={3}>
-                    <div className="mt-5 space-y-4 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--fw-color-surface-sunken)] p-5">
+                    <div className="mt-5 space-y-4 rounded-fw-md border border-(--hairline) bg-(--fw-color-surface-sunken) p-5">
                       <p className="text-sm font-medium text-text-secondary">
                         Invite by email (optional — you can do this later from settings)
                       </p>
@@ -860,7 +860,7 @@ export default function BaseballCoachOnboarding() {
                       {/* Skeleton placeholder for the CommitSeal ceremony below */}
                       <div
                         aria-hidden
-                        className="h-24 w-24 animate-pulse rounded-full border border-dashed border-[color:var(--hairline)] bg-[var(--fw-color-surface-sunken)]"
+                        className="h-24 w-24 animate-pulse rounded-full border border-dashed border-(--hairline) bg-(--fw-color-surface-sunken)"
                       />
                       <LiveDot label="Setting up your program" />
                       <p className="text-sm text-text-tertiary">This will only take a moment.</p>
@@ -891,7 +891,7 @@ export default function BaseballCoachOnboarding() {
                               bloom warms one step behind this line. */}
                           <h1 className={cn(
                             flFraunces.className,
-                            'text-2xl font-medium leading-tight text-[color:var(--fl-sage-ink)] sm:text-3xl',
+                            'text-2xl font-medium leading-tight text-(--fl-sage-ink) sm:text-3xl',
                           )}>
                             {finishLastName
                               ? `Your program is on the board, Coach ${finishLastName}.`

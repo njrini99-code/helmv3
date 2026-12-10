@@ -225,7 +225,7 @@ export function EvidenceInspector({ data, open, onOpenChange }: EvidenceInspecto
           </div>
 
           {data.operationContext ? <p className="text-body-sm text-warm-600">{data.operationContext}</p> : null}
-          <p className={cn('break-words font-fw-mono text-caption leading-5 text-warm-500', '[overflow-wrap:anywhere]')}>
+          <p className={cn('wrap-break-word font-fw-mono text-caption leading-5 text-warm-500', 'wrap-anywhere')}>
             {data.technicalSignature}
           </p>
 

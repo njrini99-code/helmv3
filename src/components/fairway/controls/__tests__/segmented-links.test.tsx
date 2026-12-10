@@ -158,7 +158,7 @@ describe('SegmentedLinks', () => {
     expect(list?.className).toMatch(/overflow-x-auto/);
     expect(list?.className).toMatch(/snap-x/);
     expect(list?.className).toMatch(/snap-mandatory/);
-    expect(list?.className).toMatch(/scrollbar-width:none/);
+    expect(list?.className).toMatch(/scrollbar-none|scrollbar-width:none/);
 
     const item = screen.getByRole('link', { name: /Apple/ }).closest('li');
     expect(item?.className).toMatch(/snap-start/);

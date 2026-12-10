@@ -303,17 +303,17 @@ export const MetricCard = forwardRef<HTMLDivElement, MetricCardProps>(
       isHero ? 'p-8 gap-3' : isCompact ? 'p-4 gap-1.5' : 'p-6 gap-2',
       interactive && [
         'cursor-pointer will-change-transform',
-        '[transition-duration:240ms] [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
+        'duration-240 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
         // Gated behind `@media (hover: hover)`: an unscoped `hover:` fires on
         // TAP in mobile WebKit and stays stuck, so a tapped KPI card kept its
         // 2px lift until you tapped elsewhere.
-        '[@media(hover:hover)]:hover:shadow-raise [@media(hover:hover)]:hover:-translate-y-[2px] [@media(hover:hover)]:hover:border-transparent',
+        '[@media(hover:hover)]:hover:shadow-raise [@media(hover:hover)]:hover:translate-y-[-2px] [@media(hover:hover)]:hover:border-transparent',
         // Press is the touch-side affordance: the hover lift above never fires
         // on a phone, so `active:translate-y-0` alone cancelled nothing and a
         // tapped KPI card sat inert. Settle below rest instead of back to it.
         'active:translate-y-0',
         fwPressSurface,
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
       ],
       !interactive && 'duration-base',
       className,
@@ -381,10 +381,10 @@ export const MetricCard = forwardRef<HTMLDivElement, MetricCardProps>(
                   // the fixed `min-h-8` (16px eyebrow line-height × 2) reserves
                   // the same slot whether a given tile's label needs 1 or 2
                   // lines, so sibling tiles in the same KPI row stay aligned.
-                  // `[overflow-wrap:anywhere]`: break-words cannot split ONE long
+                  // `wrap-anywhere`: wrap-break-word cannot split ONE long
                   // word, so "Scrambling" clipped to "SCRAMBLI…" at 390px
                   // (audit 2026-09-02, UI-7).
-                  'line-clamp-2 min-h-8 break-words [overflow-wrap:anywhere]'
+                  'line-clamp-2 min-h-8 wrap-break-word wrap-anywhere'
                 : 'truncate',
             )}
           >

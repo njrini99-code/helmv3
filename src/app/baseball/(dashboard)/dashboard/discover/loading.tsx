@@ -18,7 +18,7 @@ export default function Loading() {
       </div>
 
       <div className="mt-6 flex flex-col gap-6 lg:flex-row">
-        <aside className="hidden lg:block lg:w-64 lg:flex-shrink-0">
+        <aside className="hidden lg:block lg:w-64 lg:shrink-0">
           <PaperCard className="space-y-4 p-5">
             {[0, 1, 2, 3, 4].map((i) => (
               <div key={i} className="space-y-2">

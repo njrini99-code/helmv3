@@ -64,7 +64,7 @@ export default async function ScoutPacketsHubPage() {
   }
 
   return (
-    <div className={fairwayScope('min-h-dvh bg-[var(--paper-canvas)]')}>
+    <div className={fairwayScope('min-h-dvh bg-(--paper-canvas)')}>
       <ScoutPacketsFairway roster={roster} />
     </div>
   );

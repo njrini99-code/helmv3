@@ -98,20 +98,20 @@ function OverflowRow({ item, active, Link, prefetch }: OverflowRowProps) {
         // than expected before `truncate` can clip it). `min-w-0` lets the
         // flex child below actually shrink instead of pushing the row wide.
         'flex w-full min-h-[56px] min-w-0 items-center gap-3 overflow-hidden rounded-fw-md px-4 py-2',
-        'transition-[background-color,transform] [transition-duration:var(--fw-dur-fast)] motion-reduce:transition-none',
+        'transition-[background-color,transform] duration-(--fw-dur-fast) motion-reduce:transition-none',
         fwPress,
         active ? 'bg-accent-100 text-accent-700' : 'text-text-secondary hover:bg-surface-sunken/60',
       )}
     >
       <span
         className={cn(
-          'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-fw-md border border-border-subtle bg-surface-sunken',
+          'flex h-9 w-9 shrink-0 items-center justify-center rounded-fw-md border border-border-subtle bg-surface-sunken',
         )}
       >
         <Icon
           size={18}
           aria-hidden
-          className={cn('flex-shrink-0', active ? 'text-accent-700' : 'text-text-secondary')}
+          className={cn('shrink-0', active ? 'text-accent-700' : 'text-text-secondary')}
         />
       </span>
       <span className="min-w-0 flex-1 overflow-hidden">
@@ -127,14 +127,14 @@ function OverflowRow({ item, active, Link, prefetch }: OverflowRowProps) {
       {typeof item.badge === 'number' && item.badge > 0 ? (
         <span
           className={cn(
-            'flex-shrink-0 min-w-[20px] max-w-[48px] truncate rounded-full px-1.5 py-0.5 text-center',
+            'shrink-0 min-w-5 max-w-12 truncate rounded-full px-1.5 py-0.5 text-center',
             'bg-accent-fill font-fw-mono text-eyebrow font-semibold leading-4 tabular-nums text-text-on-accent-fill',
           )}
         >
           {item.badge > 99 ? '99+' : item.badge}
         </span>
       ) : null}
-      <IconChevronRight size={16} aria-hidden className="flex-shrink-0 text-text-tertiary" />
+      <IconChevronRight size={16} aria-hidden className="shrink-0 text-text-tertiary" />
     </Link>
   );
 }
@@ -196,7 +196,7 @@ export const MoreNavSheet = memo(function MoreNavSheet({
               // explicit like `OverflowRow`'s `min-h-[56px]` and
               // `MoreSheetFooter`'s `min-h-[44px]`.
               'mb-2 flex min-h-[44px] w-full min-w-0 items-center gap-3 overflow-hidden rounded-fw-md px-2 py-2.5',
-              'transition-colors [transition-duration:var(--fw-dur-fast)] motion-reduce:transition-none hover:bg-surface-sunken',
+              'transition-colors duration-(--fw-dur-fast) motion-reduce:transition-none hover:bg-surface-sunken',
             )}
           >
             <Avatar decorative
@@ -204,18 +204,18 @@ export const MoreNavSheet = memo(function MoreNavSheet({
               src={user.avatarUrl ?? undefined}
               size="md"
               square
-              className="bg-gradient-to-br from-accent-400 to-accent-700 text-text-on-accent"
+              className="bg-linear-to-br from-accent-400 to-accent-700 text-text-on-accent"
             />
             <div className="min-w-0 flex-1">
               <p className="truncate font-fw-sans text-body-sm font-medium text-text-primary">{user.name}</p>
               {user.teamName && (
                 <p className="flex items-center gap-1.5 truncate font-fw-sans text-caption text-text-tertiary">
-                  <span className="h-1 w-1 flex-shrink-0 rounded-full bg-accent-600" aria-hidden />
+                  <span className="h-1 w-1 shrink-0 rounded-full bg-accent-600" aria-hidden />
                   {user.teamName}
                 </p>
               )}
             </div>
-            <IconChevronRight size={16} aria-hidden className="flex-shrink-0 text-text-tertiary" />
+            <IconChevronRight size={16} aria-hidden className="shrink-0 text-text-tertiary" />
           </Link>
         ) : null}
 

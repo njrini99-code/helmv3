@@ -272,7 +272,7 @@ export function BodyweightChart({
                 variant="ghost"
                 onClick={() => setRange(r.key)}
                 aria-pressed={range === r.key}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 ${
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 ${
                   range === r.key
                     ? 'bg-cream-50 text-warm-900 shadow-sm'
                     : 'text-warm-500 hover:text-warm-700'

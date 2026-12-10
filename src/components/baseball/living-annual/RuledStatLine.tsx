@@ -137,7 +137,7 @@ export function RuledStatLine({
               —
             </span>
           ) : (
-            <StatReadout value={value} decimals={decimals} className="text-[inherit]" ariaLabel={label} />
+            <StatReadout value={value} decimals={decimals} className="text-inherit" ariaLabel={label} />
           )}
           {unit ? (
             <span className="font-annual text-[0.32em] uppercase tracking-[0.12em] text-text-tertiary">{unit}</span>
@@ -150,7 +150,7 @@ export function RuledStatLine({
           initial="hidden"
           animate="visible"
           variants={rule}
-          className={cn('h-[1.5px] origin-left', ghost ? 'bg-[color:var(--hairline)]' : RULE_INK[ink])}
+          className={cn('h-[1.5px] origin-left', ghost ? 'bg-(--hairline)' : RULE_INK[ink])}
         />
       </div>
     </div>

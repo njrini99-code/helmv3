@@ -65,7 +65,7 @@ function TimelineCard({ entry }: { entry: WorkLogEntry }) {
           32px desktop gutter + 16px circle is desktop chrome, doctrine
           rule 7); the full line+marker treatment returns at md. */}
       <span
-        className="absolute left-0 top-1 h-[calc(100%-0.5rem)] w-px bg-gradient-to-b from-accent-500/50 to-warm-200/40 md:left-[7px] md:top-5"
+        className="absolute left-0 top-1 h-[calc(100%-0.5rem)] w-px bg-linear-to-b from-accent-500/50 to-warm-200/40 md:left-[7px] md:top-5"
         aria-hidden
       />
       <span
@@ -97,7 +97,7 @@ function TimelineCard({ entry }: { entry: WorkLogEntry }) {
                 className="inline-flex min-w-0 items-start gap-1 hover:text-accent-700 hover:underline"
               >
                 <span className="shrink-0 font-fw-mono text-sm text-warm-500">#{entry.number}</span>
-                <span className="min-w-0 break-words [overflow-wrap:anywhere]">{entry.title}</span>
+                <span className="min-w-0 wrap-break-word wrap-anywhere">{entry.title}</span>
                 <ExternalLink size={14} className="mt-1 shrink-0 opacity-60" aria-hidden />
               </Link>
             </h3>
@@ -111,20 +111,20 @@ function TimelineCard({ entry }: { entry: WorkLogEntry }) {
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
           <div className="min-w-0 rounded-fw-md bg-surface-sunken px-3 py-2">
             <p className="text-caption font-semibold uppercase tracking-widest text-warm-500">Problem</p>
-            <p className="mt-1 break-words text-sm leading-relaxed text-warm-800 [overflow-wrap:anywhere]">
+            <p className="mt-1 wrap-break-word text-sm leading-relaxed text-warm-800 wrap-anywhere">
               {problem}
             </p>
           </div>
           <div className="min-w-0 rounded-fw-md bg-accent-50/60 px-3 py-2">
             <p className="text-caption font-semibold uppercase tracking-widest text-accent-700">Fix / outcome</p>
-            <p className="mt-1 break-words text-sm leading-relaxed text-warm-800 [overflow-wrap:anywhere]">
+            <p className="mt-1 wrap-break-word text-sm leading-relaxed text-warm-800 wrap-anywhere">
               {fix}
             </p>
           </div>
         </div>
 
         {entry.parsed.timelineNote && entry.parsed.timelineNote !== fix ? (
-          <p className="mt-3 break-words border-t border-warm-200/70 pt-3 text-xs text-warm-600 [overflow-wrap:anywhere]">
+          <p className="mt-3 wrap-break-word border-t border-warm-200/70 pt-3 text-xs text-warm-600 wrap-anywhere">
             <span className="font-semibold text-warm-700">Partner line:</span> {entry.parsed.timelineNote}
           </p>
         ) : null}
@@ -172,7 +172,7 @@ export function WorkTimeline({
           {authorLogins.length > 0 ? (
             // Plain wrapping text, not a StatusPill: the pill is a fixed-height
             // nowrap chip, so a list of logins ran past the card edge at 375px.
-            <span className="min-w-0 break-words text-caption text-warm-600 [overflow-wrap:anywhere]">
+            <span className="min-w-0 wrap-break-word text-caption text-warm-600 wrap-anywhere">
               {authorLogins.map((login) => `@${login}`).join(', ')}
             </span>
           ) : (
@@ -185,7 +185,7 @@ export function WorkTimeline({
           href={`https://github.com/${repoLabel}/pulls`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-11 min-w-0 items-center gap-1 text-xs font-medium text-accent-700 [overflow-wrap:anywhere] hover:underline"
+          className="inline-flex min-h-11 min-w-0 items-center gap-1 text-xs font-medium text-accent-700 wrap-anywhere hover:underline"
         >
           <GitPullRequest size={14} className="shrink-0" aria-hidden />
           Open {repoLabel} pulls

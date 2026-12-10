@@ -83,7 +83,7 @@ describe('Select', () => {
       <Select options={OPTIONS} placeholder="Pick one" className="min-h-0" />
     );
     const trigger = screen.getByRole('button', { name: /pick one/i });
-    expect(trigger).toHaveClass('[@media(pointer:coarse)]:min-h-[44px]');
+    expect(trigger).toHaveClass('pointer-coarse:min-h-[44px]');
     // Compact desktop override is preserved unconditionally alongside it.
     expect(trigger).toHaveClass('min-h-0');
     await user.click(trigger);

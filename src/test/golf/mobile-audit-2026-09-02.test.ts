@@ -18,7 +18,7 @@ describe('mobile audit 2026-09-02', () => {
 
   it('UI-7: a two-line metric label can break a single long word', () => {
     const src = read('src/components/fairway/cards-insight/MetricCard.tsx');
-    expect(src).toContain("'line-clamp-2 min-h-8 break-words [overflow-wrap:anywhere]'");
+    expect(src).toContain("'line-clamp-2 min-h-8 wrap-break-word wrap-anywhere'");
   });
 
 });

@@ -95,7 +95,7 @@ export async function GolfPlayerDetailPanel({ userId }: { userId: string }) {
         ) : player.team ? (
           <Link
             href={`/admin/teams/${player.team.id}`}
-            className="inline-flex items-center text-accent-700 underline-offset-2 hover:underline [@media(pointer:coarse)]:min-h-11"
+            className="inline-flex items-center text-accent-700 underline-offset-2 hover:underline pointer-coarse:min-h-11"
           >
             {player.team.name}
           </Link>
@@ -177,7 +177,7 @@ export async function GolfPlayerDetailPanel({ userId }: { userId: string }) {
                   <StatusPill tone={TIER_TONE[r.tier]} dot size="sm">
                     {TIER_LABEL[r.tier]}
                   </StatusPill>
-                  <span className="min-w-0 flex-1 basis-full break-words text-warm-800 sm:basis-auto">
+                  <span className="min-w-0 flex-1 basis-full wrap-break-word text-warm-800 sm:basis-auto">
                     {r.courseName ?? 'Round'} · hole {r.currentHole ?? '—'}
                     {r.holesPlayed !== null ? ` (${r.holesPlayed} played)` : ''}
                   </span>
@@ -187,14 +187,14 @@ export async function GolfPlayerDetailPanel({ userId }: { userId: string }) {
                   </span>
                   <Link
                     href="/admin/golf/tracer#stuck-rounds"
-                    className="inline-flex items-center text-xs text-accent-700 underline-offset-2 hover:underline [@media(pointer:coarse)]:min-h-11"
+                    className="inline-flex items-center text-xs text-accent-700 underline-offset-2 hover:underline pointer-coarse:min-h-11"
                   >
                     Open in Tracer →
                   </Link>
                   {r.traceHref ? (
                     <Link
                       href={r.traceHref}
-                      className="inline-flex items-center text-xs text-accent-700 underline-offset-2 hover:underline [@media(pointer:coarse)]:min-h-11"
+                      className="inline-flex items-center text-xs text-accent-700 underline-offset-2 hover:underline pointer-coarse:min-h-11"
                     >
                       View flight trace →
                     </Link>
@@ -223,7 +223,7 @@ export async function GolfPlayerDetailPanel({ userId }: { userId: string }) {
                   <StatusPill tone={ROUND_STATUS_TONE[r.status] ?? 'neutral'} dot size="sm">
                     {r.status}
                   </StatusPill>
-                  <span className="min-w-0 flex-1 basis-full break-words text-warm-800 sm:basis-auto">
+                  <span className="min-w-0 flex-1 basis-full wrap-break-word text-warm-800 sm:basis-auto">
                     {r.courseName ?? 'Round'}
                     {r.totalScore !== null ? ` · ${r.totalScore}` : ''}
                     {r.scoreToPar !== null ? (r.scoreToPar > 0 ? ` (+${r.scoreToPar})` : r.scoreToPar === 0 ? ' (E)' : ` (${r.scoreToPar})`) : ''}
@@ -239,7 +239,7 @@ export async function GolfPlayerDetailPanel({ userId }: { userId: string }) {
                   {i === 0 && mostRecentRoundTraceHref ? (
                     <Link
                       href={mostRecentRoundTraceHref}
-                      className="inline-flex items-center text-xs text-accent-700 underline-offset-2 hover:underline [@media(pointer:coarse)]:min-h-11"
+                      className="inline-flex items-center text-xs text-accent-700 underline-offset-2 hover:underline pointer-coarse:min-h-11"
                     >
                       View flight trace →
                     </Link>
@@ -321,12 +321,12 @@ export async function GolfPlayerDetailPanel({ userId }: { userId: string }) {
                   {e.fingerprint ? (
                     <Link
                       href={`/admin/errors/${e.fingerprint}`}
-                      className="min-w-0 flex-1 basis-full break-words text-warm-800 hover:underline sm:basis-auto"
+                      className="min-w-0 flex-1 basis-full wrap-break-word text-warm-800 hover:underline sm:basis-auto"
                     >
                       {e.title}
                     </Link>
                   ) : (
-                    <span className="min-w-0 flex-1 basis-full break-words text-warm-800 sm:basis-auto">{e.title}</span>
+                    <span className="min-w-0 flex-1 basis-full wrap-break-word text-warm-800 sm:basis-auto">{e.title}</span>
                   )}
                   <span className="font-fw-mono text-xs tabular-nums text-warm-500">
                     <LocalTime iso={e.createdAt} variant="datetime" />

@@ -140,9 +140,9 @@ const ATTENDANCE_OPTIONS: { value: BaseballPracticeAttendanceStatus; label: stri
 // Shared field chrome for the form primitives (Input/Textarea/NativeSelect) —
 // reskins the container only; the form components themselves are unchanged.
 const FIELD_CLASS =
-  'rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] px-3 py-2 text-sm text-text-primary focus:border-grade-plus focus:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus/40';
+  'rounded-fw-md border border-(--hairline) bg-(--paper) px-3 py-2 text-sm text-text-primary focus:border-grade-plus focus:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus/40';
 const FIELD_CLASS_SM =
-  'rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] px-2 py-1.5 text-sm text-text-primary focus:border-grade-plus focus:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus/40';
+  'rounded-fw-md border border-(--hairline) bg-(--paper) px-2 py-1.5 text-sm text-text-primary focus:border-grade-plus focus:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus/40';
 
 function newKey() {
   return `b_${Math.random().toString(36).slice(2)}_${Date.now()}`;
@@ -172,14 +172,14 @@ function PracticeCardSkeleton({ delay = 0 }: { delay?: number }) {
       <div className="relative space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-2">
-            <div className="h-5 w-48 rounded bg-[color:var(--hairline)]/50 skeleton-shimmer" />
-            <div className="h-3 w-32 rounded bg-[color:var(--hairline)]/30 skeleton-shimmer" />
+            <div className="h-5 w-48 rounded bg-(--hairline)/50 skeleton-shimmer" />
+            <div className="h-3 w-32 rounded bg-(--hairline)/30 skeleton-shimmer" />
           </div>
-          <div className="h-7 w-20 rounded-fw-md bg-[color:var(--hairline)]/30 skeleton-shimmer" />
+          <div className="h-7 w-20 rounded-fw-md bg-(--hairline)/30 skeleton-shimmer" />
         </div>
         <div className="space-y-2">
           {[0, 1].map((i) => (
-            <div key={i} className="h-9 w-full rounded-fw-md bg-[color:var(--hairline)]/20 skeleton-shimmer" />
+            <div key={i} className="h-9 w-full rounded-fw-md bg-(--hairline)/20 skeleton-shimmer" />
           ))}
         </div>
       </div>
@@ -726,9 +726,9 @@ export function PracticePlannerClient() {
                           keyboard to fire the Arrow-key alternative — so these
                           +/-5min steppers are the true tap equivalent, wired to
                           the exact same updateBlock path the rail itself uses. */}
-                      <div className="mb-3 grid grid-cols-2 gap-3 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-3">
+                      <div className="mb-3 grid grid-cols-2 gap-3 rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-3">
                         <div>
-                          <span className="block text-eyebrow font-semibold uppercase tracking-[0.1em] text-text-tertiary">
+                          <span className="block text-eyebrow font-semibold uppercase tracking-widest text-text-tertiary">
                             Start
                           </span>
                           <div className="mt-1 flex items-center gap-1">
@@ -749,7 +749,7 @@ export function PracticePlannerClient() {
                             </Button>
                             <StatReadout
                               value={fmtClock(selectedBlock.startOffsetMin)}
-                              className="min-w-[3.25rem] flex-1 justify-center text-sm"
+                              className="min-w-13 flex-1 justify-center text-sm"
                               ariaLabel="Start time"
                             />
                             <Button
@@ -769,7 +769,7 @@ export function PracticePlannerClient() {
                           </div>
                         </div>
                         <div>
-                          <span className="block text-eyebrow font-semibold uppercase tracking-[0.1em] text-text-tertiary">
+                          <span className="block text-eyebrow font-semibold uppercase tracking-widest text-text-tertiary">
                             Duration
                           </span>
                           <div className="mt-1 flex items-center gap-1">
@@ -791,7 +791,7 @@ export function PracticePlannerClient() {
                             <StatReadout
                               value={selectedBlock.durationMin}
                               suffix="m"
-                              className="min-w-[3.25rem] flex-1 justify-center text-sm"
+                              className="min-w-13 flex-1 justify-center text-sm"
                               ariaLabel="Duration in minutes"
                             />
                             <Button
@@ -985,7 +985,7 @@ export function PracticePlannerClient() {
               {/* Controlled scrimmage builder (V7) — attaches to this practice. */}
               <ScrimmagePanel practiceId={editPracticeId} roster={scrimmageRoster} />
 
-              <div className="flex flex-wrap items-center gap-3 border-t border-[color:var(--hairline)] pt-4">
+              <div className="flex flex-wrap items-center gap-3 border-t border-(--hairline) pt-4">
                 <Button onClick={handleSave} isLoading={saving} disabled={!canSave}>
                   {editPracticeId ? 'Save changes' : 'Save draft'}
                 </Button>
@@ -1262,7 +1262,7 @@ function PracticeCard({
 
       {/* Calendar attach (inline, coach only, draft only) */}
       {canWrite && !published && !isBacklog && showCalendarAttach && (
-        <div className="flex flex-wrap items-center gap-2 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] px-3 py-2.5">
+        <div className="flex flex-wrap items-center gap-2 rounded-fw-md border border-(--hairline) bg-(--paper-canvas) px-3 py-2.5">
           <CalendarPlus className="h-4 w-4 shrink-0 text-grade-plus" />
           <span className="font-annual text-caption font-medium text-text-secondary">
             Add to calendar when publishing:
@@ -1300,7 +1300,7 @@ function PracticeCard({
       )}
 
       {/* Blocks timeline */}
-      <ol className="divide-y divide-[color:var(--hairline)]">
+      <ol className="divide-y divide-(--hairline)">
         {practice.blocks.length === 0 ? (
           <li className="py-2 font-annual text-body-sm text-text-tertiary">No blocks in this practice yet.</li>
         ) : (
@@ -1333,7 +1333,7 @@ function PracticeCard({
 
       {/* Attendance (coach with can_manage_practice only) */}
       {canWrite && (
-        <div className="border-t border-[color:var(--hairline)] pt-4">
+        <div className="border-t border-(--hairline) pt-4">
           {!takingAttendance ? (
             <div className="flex items-center gap-3">
               <Button
@@ -1357,7 +1357,7 @@ function PracticeCard({
                 {roster.map((pl) => (
                   <div
                     key={pl.id}
-                    className="flex items-center justify-between rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] px-3 py-2"
+                    className="flex items-center justify-between rounded-fw-md border border-(--hairline) bg-(--paper-canvas) px-3 py-2"
                   >
                     <span className="font-annual text-body-sm text-text-primary">{pl.name}</span>
                     <NativeSelect
@@ -1449,7 +1449,7 @@ function PublishedScrimmageViewer({ practiceId }: { practiceId: string }) {
   if (!loaded || scrimmages.length === 0) return null;
 
   return (
-    <div className="border-t border-[color:var(--hairline)] pt-4">
+    <div className="border-t border-(--hairline) pt-4">
       <Eyebrow ink="team" className="mb-2 inline-flex items-center gap-1.5">
         <Ruler className="h-3.5 w-3.5" />
         {scrimmages.length === 1 ? 'Scrimmage' : `Scrimmages (${scrimmages.length})`}
@@ -1461,7 +1461,7 @@ function PublishedScrimmageViewer({ practiceId }: { practiceId: string }) {
           return (
             <li
               key={s.id}
-              className="rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-3"
+              className="rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-3"
             >
               <Button
                 type="button"
@@ -1496,7 +1496,7 @@ function PublishedScrimmageViewer({ practiceId }: { practiceId: string }) {
                       .map((sl) => (
                         <div
                           key={sl.id}
-                          className="flex items-center gap-1.5 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] px-2 py-1"
+                          className="flex items-center gap-1.5 rounded-fw-md border border-(--hairline) bg-(--paper) px-2 py-1"
                         >
                           <span className="font-annual text-microbadge font-bold text-text-tertiary">
                             {sl.defensive_position}

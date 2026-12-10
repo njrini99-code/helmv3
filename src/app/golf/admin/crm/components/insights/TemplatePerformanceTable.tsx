@@ -86,7 +86,7 @@ export function TemplatePerformanceTable({ rows, loading }: TemplatePerformanceT
               >
                 <td className="px-5 py-3 align-middle">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-6 h-6 rounded-fw-sm bg-surface-sunken text-accent-700 flex items-center justify-center flex-shrink-0">
+                    <span className="w-6 h-6 rounded-fw-sm bg-surface-sunken text-accent-700 flex items-center justify-center shrink-0">
                       <IconFileText size={12} />
                     </span>
                     <span className="font-medium text-text-primary truncate">{row.template_name}</span>

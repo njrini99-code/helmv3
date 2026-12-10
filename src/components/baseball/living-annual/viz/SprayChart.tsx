@@ -135,7 +135,7 @@ export function SprayChart({ battedBalls, surface = 'clay', title, className }: 
   const captionInk = isClay ? 'text-chalk/70' : 'text-text-tertiary';
 
   const field = (
-    <div className="relative aspect-[320/300] w-full">
+    <div className="relative aspect-320/300 w-full">
       <svg viewBox={`0 0 ${VBW} ${VBH}`} className="absolute inset-0 h-full w-full" aria-hidden>
         {/* Field lines — foul lines, outfield arc, infield diamond. */}
         <g className={lineOpacity}>

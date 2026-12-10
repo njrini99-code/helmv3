@@ -290,7 +290,7 @@ function CompareContent() {
 
             {/* Search Results */}
             {searchResults.length > 0 && (
-              <div className="mt-2 max-h-64 divide-y divide-[color:var(--hairline)] overflow-y-auto rounded-fw-md border border-[color:var(--hairline)]">
+              <div className="mt-2 max-h-64 divide-y divide-(--hairline) overflow-y-auto rounded-fw-md border border-(--hairline)">
                 {searchResults.map((player) => {
                   const name = getFullName(player.first_name, player.last_name);
                   const isAddingThis = addingPlayerId === player.id;
@@ -299,7 +299,7 @@ function CompareContent() {
                       key={player.id}
                       onClick={() => addPlayer(player)}
                       disabled={addingPlayerId !== null}
-                      className="flex w-full items-center gap-3 rounded-none p-3 text-left hover:bg-[color:var(--paper-canvas)]"
+                      className="flex w-full items-center gap-3 rounded-none p-3 text-left hover:bg-(--paper-canvas)"
                     >
                       <Avatar decorative name={name} src={player.avatar_url} size="sm" />
                       <div className="min-w-0 flex-1">
@@ -331,13 +331,13 @@ function CompareContent() {
               return (
                 <div
                   key={player.id}
-                  className="flex items-center gap-2 rounded-full border border-[color:var(--hairline)] bg-[var(--paper)] px-3 py-1.5"
+                  className="flex items-center gap-2 rounded-full border border-(--hairline) bg-(--paper) px-3 py-1.5"
                 >
                   <Avatar decorative name={name} src={player.avatar_url} size="xs" />
                   <span className="font-annual text-sm font-medium text-text-primary">{name}</span>
                   <IconButton variant="ghost"
                     onClick={() => removePlayer(player.id)}
-                    className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full hover:bg-[color:var(--paper-canvas)]"
+                    className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full hover:bg-(--paper-canvas)"
                     aria-label={`Remove ${name} from comparison`}
                   >
                     <IconX size={14} className="text-text-tertiary" />

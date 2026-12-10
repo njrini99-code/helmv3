@@ -72,7 +72,7 @@ describe('MoreNavSheet — row width safety (#177)', () => {
     // Badge caps display at "99+" regardless of the real count.
     const badge = getByText('99+');
     const classes = badge.className.split(/\s+/);
-    expect(classes).toContain('max-w-[48px]');
+    expect(classes).toContain('max-w-12');
     expect(classes).toContain('truncate');
   });
 });

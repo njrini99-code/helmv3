@@ -191,7 +191,7 @@ export function RSVPStatusSection({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           leftIcon={<Search className="w-4 h-4" />}
-          className="w-full text-sm border border-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-100 focus:border-primary-500"
+          className="w-full text-sm border border-warm-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-primary-100 focus:border-primary-500"
         />
 
         {/* Filter buttons */}

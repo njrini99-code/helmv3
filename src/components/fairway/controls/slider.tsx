@@ -242,7 +242,7 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
           onChange={(e) => onValueChange(parseFloat(e.currentTarget.value))}
           className={cn(
             'peer/input absolute left-0 top-1/2 h-11 w-full -translate-y-1/2 cursor-pointer appearance-none bg-transparent',
-            'outline-none disabled:cursor-not-allowed',
+            'outline-hidden disabled:cursor-not-allowed',
             // Transparent native thumbs, sized to --fw-slider-thumb so the
             // browser's own travel inset matches the painted thumb exactly.
             '[&::-webkit-slider-runnable-track]:h-11 [&::-webkit-slider-runnable-track]:bg-transparent',

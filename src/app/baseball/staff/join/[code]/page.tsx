@@ -74,7 +74,7 @@ export default async function StaffJoinPage({ params }: PageProps) {
             borderColor: 'color-mix(in oklch, var(--notice-error-ink) 32%, transparent)',
           }}
         >
-          <IconX size={32} className="text-[color:var(--notice-error-ink)]" />
+          <IconX size={32} className="text-(--notice-error-ink)" />
         </div>
         <h1 className="mb-2 text-center text-xl font-semibold text-warm-900">
           Invitation not found

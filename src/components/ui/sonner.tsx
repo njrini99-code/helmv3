@@ -69,8 +69,8 @@ export function Toaster(props: ToasterProps) {
         // California-modern matte: surface-stone panel, rounded-2xl, cinematic easing.
         classNames: {
           toast:
-            'surface-stone rounded-2xl !p-4 text-warm-900 ' +
-            '![transition-timing-function:cubic-bezier(0.16,1,0.3,1)] ![transition-duration:400ms]',
+            'surface-stone rounded-2xl p-4! text-warm-900 ' +
+            '[transition-timing-function:cubic-bezier(0.16,1,0.3,1)]! duration-400!',
           title: 'font-semibold text-sm',
           description: 'text-sm text-warm-500 mt-0.5',
           actionButton:
@@ -79,10 +79,10 @@ export function Toaster(props: ToasterProps) {
             'text-sm font-medium text-warm-500 hover:text-warm-700 transition-colors',
           closeButton:
             'text-warm-400 hover:text-warm-600 hover:bg-warm-100 rounded-md transition-colors',
-          success: '[&_[data-icon]]:text-primary-600',
-          error: '[&_[data-icon]]:text-red-600',
-          warning: '[&_[data-icon]]:text-amber-600',
-          info: '[&_[data-icon]]:text-blue-600',
+          success: '**:data-icon:text-primary-600',
+          error: '**:data-icon:text-red-600',
+          warning: '**:data-icon:text-amber-600',
+          info: '**:data-icon:text-blue-600',
         },
       }}
       {...props}

@@ -72,7 +72,7 @@ function StageTile({ stage }: { stage: SelfHealCircuitStage }) {
         </div>
         <div className="flex items-baseline justify-between gap-2">
           <dt className="text-warm-500">Last outcome</dt>
-          <dd className="min-w-0 max-w-[12rem] truncate text-right text-warm-600" title={formatOutcome(stage)}>
+          <dd className="min-w-0 max-w-48 truncate text-right text-warm-600" title={formatOutcome(stage)}>
             {formatOutcome(stage)}
           </dd>
         </div>

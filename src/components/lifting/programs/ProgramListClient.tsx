@@ -192,7 +192,7 @@ export function ProgramListClient({ programs, orgId, canEdit, loading = false, b
     >
       <Link
         href={`${base}/${program.id}`}
-        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-2 rounded-2xl"
+        className="block focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-2 rounded-2xl"
       >
         <Card variant="interactive" className="group cursor-pointer p-0 overflow-hidden">
           <CardContent className="p-5 space-y-2">

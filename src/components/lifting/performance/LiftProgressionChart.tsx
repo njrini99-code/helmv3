@@ -313,7 +313,7 @@ export function LiftProgressionChart({ progressions, loading = false }: Props) {
               variant="ghost"
               onClick={() => setMetric(m.key)}
               aria-pressed={metric === m.key}
-              className={`flex-1 rounded-lg px-2 py-1 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 ${
+              className={`flex-1 rounded-lg px-2 py-1 text-xs font-medium transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 ${
                 metric === m.key
                   ? 'bg-cream-50 text-warm-900 shadow-sm'
                   : 'text-warm-500 hover:text-warm-700'

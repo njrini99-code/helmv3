@@ -40,12 +40,12 @@ export function CoachHelmSection() {
             <span className="font-fw-mono text-[0.719rem] uppercase tracking-[0.18em] text-[oklch(0.75_0.13_150)]">CoachHelm</span>
           </div>
           <h2
-            className="mt-4 text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.06] tracking-[-0.02em] text-text-on-accent [text-wrap:balance]"
+            className="mt-4 text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.06] tracking-tight text-text-on-accent text-balance"
             style={{ fontWeight: 600 }}
           >
             Ask the program. See the evidence.
           </h2>
-          <p className="mt-5 text-[clamp(1rem,1.3vw,1.12rem)] leading-relaxed text-[oklch(0.8_0.008_85)] [text-wrap:pretty]">
+          <p className="mt-5 text-[clamp(1rem,1.3vw,1.12rem)] leading-relaxed text-[oklch(0.8_0.008_85)] text-pretty">
             An intelligence layer that reads your program&apos;s own rounds and resolves them into an evidence-backed
             focus — with the sources it used, never a black box.
           </p>
@@ -88,12 +88,12 @@ export function PerformanceSection() {
             Shot Tracking &amp; Stats
           </div>
           <h2
-            className="mt-4 text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.06] tracking-[-0.02em] text-text-primary [text-wrap:balance]"
+            className="mt-4 text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.06] tracking-tight text-text-primary text-balance"
             style={{ fontWeight: 600 }}
           >
             Every shot, in its place.
           </h2>
-          <p className="mt-5 text-[clamp(1rem,1.3vw,1.12rem)] leading-relaxed text-text-secondary [text-wrap:pretty]">
+          <p className="mt-5 text-[clamp(1rem,1.3vw,1.12rem)] leading-relaxed text-text-secondary text-pretty">
             Shots are logged live on the hole — lie, distance, result — then resolve into strokes gained and the miss
             tendency a coach can actually work on.
           </p>

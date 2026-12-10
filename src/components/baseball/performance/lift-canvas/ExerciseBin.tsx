@@ -179,7 +179,7 @@ function ExerciseCard({ exercise, groupSoreness, onAdd }: ExerciseCardProps) {
           e.stopPropagation();
           onAdd(exercise);
         }}
-        className="absolute right-1.5 top-1.5 flex items-center justify-center rounded-lg bg-primary-100 p-1 text-primary-700 opacity-0 pointer-events-none transition-opacity hover:bg-primary-200 focus-visible:opacity-100 focus-visible:pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 group-hover:opacity-100 group-hover:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto"
+        className="absolute right-1.5 top-1.5 flex items-center justify-center rounded-lg bg-primary-100 p-1 text-primary-700 opacity-0 pointer-events-none transition-opacity hover:bg-primary-200 focus-visible:opacity-100 focus-visible:pointer-events-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 group-hover:opacity-100 group-hover:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto"
         aria-label={`Add ${exercise.name} to selected block`}
       >
         <IconPlus size={13} />
@@ -311,7 +311,7 @@ export function ExerciseBin({
           aria-pressed={selectedRegionGroup === null}
           className={[
             'rounded-full border px-2.5 py-1 text-xs font-medium transition-colors min-h-[44px]',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+            'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40',
             selectedRegionGroup === null
               ? 'border-primary-300 bg-primary-100 text-primary-800'
               : 'border-warm-200 bg-cream-50 text-warm-600 hover:bg-warm-50',
@@ -330,7 +330,7 @@ export function ExerciseBin({
             aria-pressed={selectedRegionGroup === group}
             className={[
               'rounded-full border px-2.5 py-1 text-xs font-medium transition-colors min-h-[44px]',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40',
               selectedRegionGroup === group
                 ? 'border-primary-300 bg-primary-100 text-primary-800'
                 : 'border-warm-200 bg-cream-50 text-warm-600 hover:bg-warm-50',

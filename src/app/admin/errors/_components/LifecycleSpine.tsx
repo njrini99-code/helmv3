@@ -239,7 +239,7 @@ export function LifecycleSpine({ incident }: { incident: UnifiedIncident }) {
               <p className="text-caption font-semibold uppercase tracking-widest text-warm-800">{stage.label}</p>
               <p className={cn('text-caption font-medium', STAGE_STATE_INK[stage.state])}>{STAGE_STATE_WORD[stage.state]}</p>
               {stage.evidence.map((line, idx) => (
-                <p key={idx} className="mt-0.5 break-words text-caption text-warm-500 [overflow-wrap:anywhere] sm:mx-auto sm:max-w-[9rem]">
+                <p key={idx} className="mt-0.5 wrap-break-word text-caption text-warm-500 wrap-anywhere sm:mx-auto sm:max-w-36">
                   {line}
                 </p>
               ))}
@@ -292,7 +292,7 @@ export function LifecycleWhy({ verdict }: { verdict: LifecycleVerdict }) {
         {verdict.because.map((line, i) => (
           <li key={i} className="flex items-start gap-2 text-caption leading-5 text-warm-700">
             <GlyphShape kind={REASON_GLYPH_KIND[line.status]} className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+            <span className="min-w-0 wrap-break-word wrap-anywhere">
               <span className={cn('font-semibold uppercase', REASON_INK[line.status])}>{REASON_WORD[line.status]}</span>
               {' — '}
               {line.text}

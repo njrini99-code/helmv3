@@ -57,7 +57,7 @@ export type SheetSide = 'bottom' | 'top' | 'left' | 'right';
 // slide; vaul's inline transform transition is only present while it opens
 // or closes, so the two never fight.
 const KEYBOARD_LIFT =
-  'bottom-[var(--keyboard-height,0px)] transition-[bottom] [transition-duration:250ms] motion-reduce:transition-none ';
+  'bottom-(--keyboard-height,0px) transition-[bottom] duration-250 motion-reduce:transition-none ';
 
 const SIDE_CLASS: Record<SheetSide, string> = {
   bottom:
@@ -338,7 +338,7 @@ function SheetRoot({
           data-fw-keyboard-aware
           // fairway-ds scope = warm tokens/fonts for everything inside.
           className={cn(
-            'fairway-ds fixed flex flex-col outline-none',
+            'fairway-ds fixed flex flex-col outline-hidden',
             SURFACE_CLASS,
             'text-text-primary',
             SIDE_CLASS[resolvedSide],

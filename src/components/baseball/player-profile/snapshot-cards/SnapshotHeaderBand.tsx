@@ -56,7 +56,7 @@ function HeaderCell({
 }) {
   return (
     <div className="flex items-start gap-2.5 min-w-0">
-      <span className="w-7 h-7 rounded-lg bg-cream-50/80 border border-warm-200/40 flex items-center justify-center flex-shrink-0 text-warm-500">
+      <span className="w-7 h-7 rounded-lg bg-cream-50/80 border border-warm-200/40 flex items-center justify-center shrink-0 text-warm-500">
         {icon}
       </span>
       <div className="min-w-0">
@@ -83,7 +83,7 @@ export function SnapshotHeaderBand({
   return (
     <PaperCard as="section">
       {/* Status + role + trust row */}
-      <div className="flex flex-wrap items-center gap-2 px-5 pt-4 pb-3 border-b border-[color:var(--hairline)]">
+      <div className="flex flex-wrap items-center gap-2 px-5 pt-4 pb-3 border-b border-(--hairline)">
         <ToneChip tone={status.tone} icon={<IconActivity size={12} />}>
           {status.label}
           {!header.status.present && <span className="opacity-60 font-normal"> · assumed</span>}
@@ -179,7 +179,7 @@ export function SnapshotHeaderBand({
               </span>
               <IconChevronRight
                 size={13}
-                className="mt-0.5 text-warm-300 group-hover:translate-x-0.5 transition-transform flex-shrink-0"
+                className="mt-0.5 text-warm-300 group-hover:translate-x-0.5 transition-transform shrink-0"
               />
             </Link>
           ) : (

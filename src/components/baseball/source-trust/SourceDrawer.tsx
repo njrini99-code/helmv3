@@ -148,7 +148,7 @@ function DetailRow({
 }) {
   return (
     <div className="flex items-start justify-between gap-4 py-2.5 border-b border-warm-100 last:border-0">
-      <span className="text-body-sm text-warm-500 flex-shrink-0">{label}</span>
+      <span className="text-body-sm text-warm-500 shrink-0">{label}</span>
       <span
         className={cn(
           'text-body-sm text-right text-warm-900 font-medium',
@@ -210,9 +210,9 @@ function ProvenanceBody({
         <MotionSection index={nextIndex()} reduce={reduce}>
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl bg-[var(--notice-error-ink)]/10 px-3 py-2.5 text-body-sm text-text-primary ring-1 ring-[var(--notice-error-ink)]/20"
+            className="flex items-start gap-2 rounded-xl bg-(--notice-error-ink)/10 px-3 py-2.5 text-body-sm text-text-primary ring-1 ring-(--notice-error-ink)/20"
           >
-            <IconShieldAlert size={16} className="mt-0.5 flex-shrink-0 text-[color:var(--notice-error-ink)]" />
+            <IconShieldAlert size={16} className="mt-0.5 shrink-0 text-(--notice-error-ink)" />
             <span className="leading-relaxed">{presentation.caption}</span>
           </div>
         </MotionSection>
@@ -239,7 +239,7 @@ function ProvenanceBody({
                 )}
               >
                 {confLow && (
-                  <IconWarning size={13} className="flex-shrink-0" aria-hidden="true" />
+                  <IconWarning size={13} className="shrink-0" aria-hidden="true" />
                 )}
                 <span>{confText}</span>
                 {confLow && (
@@ -313,7 +313,7 @@ function ProvenanceBody({
                   key={i}
                   className="flex gap-2 text-body-sm text-warm-700 leading-relaxed"
                 >
-                  <span className="mt-1.5 h-1 w-1 rounded-full bg-primary-500 flex-shrink-0" />
+                  <span className="mt-1.5 h-1 w-1 rounded-full bg-primary-500 shrink-0" />
                   <span>{fact}</span>
                 </li>
               ))}
@@ -351,7 +351,7 @@ function ProvenanceBody({
                   {obj.href && (
                     <IconChevronRight
                       size={16}
-                      className="flex-shrink-0 text-warm-300 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-warm-400"
+                      className="shrink-0 text-warm-300 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-warm-400"
                     />
                   )}
                 </>
@@ -360,7 +360,7 @@ function ProvenanceBody({
                 <a
                   key={i}
                   href={obj.href}
-                  className="group flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-warm-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/40"
+                  className="group flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-warm-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/40"
                 >
                   {inner}
                 </a>
@@ -381,7 +381,7 @@ function ProvenanceBody({
           <ol className="space-y-3">
             {p.auditHistory.map((entry, i) => (
               <li key={i} className="flex gap-3">
-                <div className="flex flex-col items-center flex-shrink-0">
+                <div className="flex flex-col items-center shrink-0">
                   <span className="mt-1 h-2 w-2 rounded-full bg-warm-300" />
                   {i < p.auditHistory!.length - 1 && (
                     <span className="w-px flex-1 bg-warm-200 my-1" />
@@ -449,7 +449,7 @@ function SignalSourceSection({
           role="alert"
           className="flex items-start gap-2 rounded-xl bg-pursuit/10 border border-pursuit/20 px-3 py-2.5"
         >
-          <IconWarning size={15} className="text-pursuit mt-0.5 flex-shrink-0" aria-hidden />
+          <IconWarning size={15} className="text-pursuit mt-0.5 shrink-0" aria-hidden />
           <p className="text-body-sm text-text-primary leading-relaxed">
             Source not yet attached — this signal cannot be acted upon.
           </p>
@@ -508,7 +508,7 @@ function SignalSourceSection({
                 )}
               >
                 {confLow && (
-                  <IconWarning size={13} className="flex-shrink-0" aria-hidden="true" />
+                  <IconWarning size={13} className="shrink-0" aria-hidden="true" />
                 )}
                 <span>{confText}</span>
                 {confLow && (
@@ -556,9 +556,9 @@ function DrawerInner({
           <div className="flex items-center gap-3">
             <span
               className={cn(
-                'inline-flex h-9 w-9 items-center justify-center rounded-xl flex-shrink-0',
+                'inline-flex h-9 w-9 items-center justify-center rounded-xl shrink-0',
                 presentation.tone === 'primary' && 'bg-primary-50 text-primary-600',
-                presentation.tone === 'red' && 'bg-[var(--notice-error-ink)]/10 text-[color:var(--notice-error-ink)]',
+                presentation.tone === 'red' && 'bg-(--notice-error-ink)/10 text-(--notice-error-ink)',
                 presentation.tone === 'amber' && 'bg-pursuit/10 text-pursuit',
                 presentation.tone === 'warm' && 'bg-warm-100 text-warm-500',
               )}

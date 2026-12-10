@@ -363,7 +363,7 @@ export function LiftBuilderClient({
           >
             <Link
               href="/baseball/dashboard/performance"
-              className="rounded transition-colors hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40"
+              className="rounded transition-colors hover:text-primary-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40"
             >
               Performance
             </Link>
@@ -430,7 +430,7 @@ export function LiftBuilderClient({
             >
               <IconChevronLeft size={16} />
             </Button>
-            <span className="max-w-[13rem] text-center text-sm font-medium text-warm-700">
+            <span className="max-w-52 text-center text-sm font-medium text-warm-700">
               {weekLabel(weekOf)}
             </span>
             <Button
@@ -485,7 +485,7 @@ export function LiftBuilderClient({
           mobile tab bar. z-[var(--fw-z-sticky)] (below the nav's own
           z-[var(--fw-z-nav)]) since the bar now sits above the nav, not
           under it. */}
-      <PaperCard className="sticky bottom-[calc(var(--golf-mobile-bottom-nav-offset)+1rem)] z-[var(--fw-z-sticky)] flex flex-wrap items-center gap-4 p-4">
+      <PaperCard className="sticky bottom-[calc(var(--golf-mobile-bottom-nav-offset)+1rem)] z-(--fw-z-sticky) flex flex-wrap items-center gap-4 p-4">
         <div className="flex min-w-0 flex-1 flex-wrap gap-3">
           <Input
             className="min-w-[200px] flex-1"

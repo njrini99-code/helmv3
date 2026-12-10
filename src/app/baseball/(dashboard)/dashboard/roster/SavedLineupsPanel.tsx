@@ -180,7 +180,7 @@ export function SavedLineupsPanel({ teamId, refreshKey, editingLineupId, onEdit 
                       aria-label={`Delete ${lineup.name}`}
                       disabled={deletingId === lineup.id}
                       onClick={() => setConfirmId(lineup.id)}
-                      className="rounded-lg p-2 text-warm-400 transition-colors hover:bg-[var(--notice-error-ink)]/10 hover:text-[color:var(--notice-error-ink)]"
+                      className="rounded-lg p-2 text-warm-400 transition-colors hover:bg-(--notice-error-ink)/10 hover:text-(--notice-error-ink)"
                     >
                       <IconTrash size={16} />
                     </IconButton>
