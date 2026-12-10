@@ -139,11 +139,11 @@ don't hardcode a count here). Selected categories:
 | Calendar | calendar-sync.ts, calendar-feeds.ts |
 | Tasks | tasks.ts, task-templates.ts, task-reminders.ts |
 | Documents | documents.ts, recruit-documents.ts, recruit-documents-categories.ts |
-| Analytics | stats.ts, stats-data.ts, stats-intelligence.ts, stats-leak-maps.ts, player-profile-stats.ts, dashboard-data.ts |
+| Analytics | stats-data.ts, stats-intelligence.ts, stats-leak-maps.ts, player-profile-stats.ts, dashboard-data.ts |
 | CoachHelm | coachhelm-analytics.ts, coachhelm-data.ts, intelligence-dashboard.ts, pattern-management.ts, insight-management.ts, insight-evidence.ts |
 | CRM (outreach) | crm-sequences.ts, crm-templates.ts, crm-automations.ts, crm-engagement.ts, crm-gmail-send.ts, crm-replies.ts, crm-timeline.ts + more (`crm-*.ts`) |
-| Recruiting | recruiting.ts, player-fingerprint.ts, player-effectiveness.ts |
-| Admin | admin-dashboard-data.ts, admin-incidents-data.ts, admin-bi-data.ts, admin-people-data.ts, admin-system-data.ts, admin-tracer-data.ts |
+| Recruiting | recruiting.ts, player-fingerprint.ts |
+| Admin | admin-dashboard-data.ts, admin-system-data.ts, admin-tracer-data.ts |
 | Other | courses.ts, travel.ts, development.ts, alerts.ts, drills.ts |
 
 ---

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '../../../data/class-day-shape';
+import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '@/lib/golf/class-day-shape';
 import { homeLineFor, shortDate } from '../home-line';
 
 /** Monday 2026-10-26 in New York is EDT (UTC-4): 9:30 AM is 13:30Z. */

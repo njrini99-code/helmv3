@@ -5,6 +5,7 @@ import { getSyncEngine } from '@/lib/offline/sync-engine';
 import { useOfflineSyncStore } from '@/stores/offline-sync-store';
 import { useServiceWorker } from '@/hooks/golf/use-service-worker';
 import { chReport } from '../lib/track';
+import { CH_UPDATE_CHECK_MS, announceNewVersion } from '../lib/new-version';
 
 /**
  * Starts the offline sync engine for the whole Clubhouse session, as the
@@ -20,7 +21,25 @@ import { chReport } from '../lib/track';
  * only; in development the hook unregisters any worker instead.
  */
 export function OfflineSync() {
-  useServiceWorker({ immediate: true });
+  // A new worker installing over the one in control is a new deploy: NewVersionPrompt offers the reload (lib/new-version.ts).
+  const { registration } = useServiceWorker({ immediate: true, onUpdateAvailable: announceNewVersion });
+  // The browser looks for a new worker on a full page load, which a long-open Clubhouse tab rarely does: ask again when the page
+  // comes back into view and every half hour, quietly (an offline check simply fails).
+  useEffect(() => {
+    if (!registration) return;
+    let last = Date.now();
+    const check = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < CH_UPDATE_CHECK_MS) return;
+      last = Date.now();
+      registration.update().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', check);
+    const timer = window.setInterval(check, CH_UPDATE_CHECK_MS);
+    return () => {
+      document.removeEventListener('visibilitychange', check);
+      window.clearInterval(timer);
+    };
+  }, [registration]);
   useEffect(() => {
     const engine = getSyncEngine();
     engine.setCallbacks({

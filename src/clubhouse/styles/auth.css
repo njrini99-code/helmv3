@@ -516,9 +516,6 @@
   color: var(--ch-text-secondary);
   text-wrap: pretty;
 }
-.ch-au-nowrap {
-  white-space: nowrap;
-}
 /* Paragraph spacing is written under .ch-au: base.css zeroes every .ch-root p, which had quietly taken the board's 10px
    from under the heading. */
 .ch-au .ch-au-sub {
@@ -569,10 +566,6 @@
 }
 .ch-au-sent .ch-au-submit {
   margin-top: 32px;
-}
-/* One sentence a line on the desktop (the phone drops the second). */
-.ch-au-sub__more {
-  display: block;
 }
 /* A notice the URL names sits between the subtitle and the fields with even space either side. */
 .ch-au-notice-top {

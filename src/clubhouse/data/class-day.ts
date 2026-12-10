@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import { inferTermForImport } from '@/lib/golf/semester';
 import { chReport } from '../lib/track';
-import { toClassDay, toMyClassDay, type ChClassDay, type ChClassTerm, type ChMyClassDay } from './class-day-shape';
+import { toClassDay, toMyClassDay, type ChClassDay, type ChClassTerm, type ChMyClassDay } from '@/lib/golf/class-day-shape';
 
 /**
  * P-10 class awareness: the client-safe reads. Nothing here imports a server-only module, so the hooks and the

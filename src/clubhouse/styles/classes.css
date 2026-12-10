@@ -109,64 +109,6 @@
 }
 
 /* The term overview */
-.ch-cl-tb {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 20px 24px 16px;
-  border-radius: var(--ch-radius-lg);
-  color: var(--ch-on-green-ink);
-  background: var(--ch-field-green);
-  box-shadow: inset 0 1px 0 rgb(210 244 221 / 0.12), var(--ch-elevation-cast);
-}
-.ch-cl-tb__top {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 24px;
-  align-items: center;
-}
-.ch-cl-tb__wk {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 84px;
-  height: 84px;
-  border-radius: var(--ch-radius-xl);
-  background: rgb(0 0 0 / 0.2);
-  box-shadow:
-    inset 0 1px 2px rgb(0 0 0 / 0.35),
-    0 1px 0 rgb(255 255 255 / 0.06);
-}
-.ch-cl-tb__wk span {
-  font: var(--ch-type-caption);
-  letter-spacing: var(--ch-track-11);
-  line-height: var(--ch-lead-tight);
-
-  font-variant-numeric: tabular-nums;
-  color: var(--ch-hero-mint);
-}
-.ch-cl-tb__wk b {
-  font: 500 38px/1 var(--ch-font-sans);
-
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.05em;
-}
-.ch-cl-tb__wk em {
-  font: var(--ch-type-caption);
-  letter-spacing: var(--ch-track-11);
-  line-height: var(--ch-lead-tight);
-
-  font-variant-numeric: tabular-nums;
-  font-style: normal;
-  color: rgb(244 241 232 / 0.55);
-}
-.ch-cl-tb__stack {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
 .ch-cl-tb__k {
   font: var(--ch-type-footnote);
   line-height: var(--ch-lead-tight);
@@ -191,117 +133,14 @@
   font: 700 11px/1 var(--ch-font-sans);
   overflow: hidden;
 }
-.ch-cl-tb__over {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  border-radius: var(--ch-radius-lg);
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 var(--ch-hairline-w) var(--ch-stage-rule);
-  color: rgb(244 241 232 / 0.72);
-}
-.ch-cl-tb__over.has-any {
-  background: rgb(231 184 102 / 0.16);
-  box-shadow: inset 0 0 0 1px rgb(231 184 102 / 0.4);
-  color: #e7b866;
-}
-.ch-cl-tb__over b {
-  font: var(--ch-type-title);
-  letter-spacing: var(--ch-track-22);
-  line-height: var(--ch-lead-tight);
-  font-variant-numeric: tabular-nums;
-  color: var(--ch-on-fill-100);
-}
-.ch-cl-tb__over span {
-  max-width: 96px;
-  font: var(--ch-type-caption);
-  color: rgb(244 241 232 / 0.8);
-}
-.ch-cl-tb__line {
-  position: relative;
-  height: 10px;
-  margin: 16px 0 16px;
-  border-radius: var(--ch-radius-sm);
-  background: rgb(255 255 255 / 0.1);
-}
 .ch-cl-tb__fill {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: var(--ch-radius-sm);
   background: linear-gradient(90deg, rgb(123 199 154 / 0.35), #7bc79a);
 }
-.ch-cl-tb__tick {
-  position: absolute;
-  top: 13px;
-  width: 1px;
-  height: 5px;
-  background: rgb(244 241 232 / 0.2);
-}
-.ch-cl-tb__wkb {
-  position: absolute;
-  top: -6px;
-  bottom: -6px;
-  border-radius: var(--ch-radius-sm);
-  background: rgb(231 184 102 / 0.14);
-  box-shadow: inset 0 0 0 1.5px rgb(231 184 102 / 0.55);
-}
-.ch-cl-tb__wkb em {
-  position: absolute;
-  top: 26px;
-  left: 0;
-  font: var(--ch-type-caption);
-  font-weight: var(--ch-fw-600);
-  letter-spacing: var(--ch-track-11);
-  line-height: var(--ch-lead-tight);
-  font-style: normal;
-  color: #e7b866;
-  white-space: nowrap;
-}
-.ch-cl-tb__today {
-  position: absolute;
-  z-index: 2;
-  top: -14px;
-  bottom: -14px;
-  width: 2px;
-  margin-left: -1px;
-  border-radius: var(--ch-radius-full);
-  background: var(--ch-ivory-100);
-}
-.ch-cl-tb__today em {
-  position: absolute;
-  top: -18px;
-  left: 50%;
-  transform: translateX(-50%);
-  font: var(--ch-type-caption);
-  font-weight: var(--ch-fw-600);
-  letter-spacing: var(--ch-track-11);
-  line-height: var(--ch-lead-tight);
-  font-style: normal;
-  color: var(--ch-on-fill-100);
-  white-space: nowrap;
-}
-.ch-cl-tb__lab {
-  position: absolute;
-  top: 24px;
-  font: var(--ch-type-caption);
-  line-height: var(--ch-lead-tight);
-  color: var(--ch-on-green-ink-muted);
-}
-.ch-cl-tb__lab.is-s {
-  left: 0;
-}
-.ch-cl-tb__lab.is-e {
-  right: 0;
-}
 
 /* The deck and the side column */
-.ch-cl-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 16px;
-  align-items: start;
-}
 .ch-cl-side {
   display: flex;
   flex-direction: column;
@@ -340,12 +179,6 @@
   font-weight: var(--ch-fw-400);
   color: var(--ch-text-secondary);
 }
-.ch-cl-over {
-  padding: 16px;
-  border-radius: var(--ch-radius-lg);
-  background: var(--ch-bg-surface);
-  box-shadow: var(--ch-elevation-card);
-}
 .ch-cl-over__h {
   display: flex;
   gap: 12px;
@@ -375,85 +208,6 @@
   border-radius: var(--ch-radius-md);
   background: var(--ch-warning-100);
   color: var(--ch-warning-600);
-}
-.ch-cl-over__l {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.ch-cl-over__e {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 6px;
-}
-.ch-cl-over__e b {
-  font: var(--ch-type-detail);
-  font-weight: var(--ch-fw-600);
-}
-.ch-cl-over__e em {
-  font: var(--ch-type-caption);
-  font-weight: var(--ch-fw-400);
-  font-variant-numeric: tabular-nums;
-  font-style: normal;
-  color: var(--ch-text-tertiary);
-}
-.ch-cl-over__c {
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--ch-radius-lg);
-  background: #fff;
-  box-shadow: var(--ch-elevation-flat);
-}
-.ch-cl-over__r {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 52px;
-  padding: 8px 12px;
-}
-.ch-cl-over__r + .ch-cl-over__r {
-  border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
-}
-.ch-cl-over__r > span:nth-child(2) {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-.ch-cl-over__r b {
-  font: var(--ch-type-detail);
-  font-weight: var(--ch-fw-600);
-  line-height: var(--ch-lead-tight);
-}
-.ch-cl-over__r em {
-  font: var(--ch-type-caption);
-  font-weight: var(--ch-fw-400);
-  line-height: var(--ch-lead-tight);
-  font-variant-numeric: tabular-nums;
-  font-style: normal;
-  color: var(--ch-text-tertiary);
-}
-/* D1: an overlap's class is named by its department key, as in the list (the old 10px square read as a checkbox). */
-.ch-cl-key {
-  flex: none;
-  align-self: center;
-  padding: 4px 6px 4px;
-  border-radius: var(--ch-radius-sm);
-  font: 700 calc(11 * var(--ch-type-k))/1 var(--ch-font-sans);
-  color: var(--ch-cl-tf);
-  background: var(--ch-cl-t);
-  box-shadow: inset 0 0 0 var(--ch-hairline-w) var(--ch-cl-tb);
-}
-
-/* In an overlap the key holds a four-letter key's width, so the code beside it starts at the same x on every row. */
-.ch-cl-over__r .ch-cl-key {
-  min-width: calc(3em + 12px);
-  text-align: center;
 }
 
 /* Sync, only when there is something to say */
@@ -556,76 +310,6 @@
   margin: 0;
   font: var(--ch-type-detail);
   overflow-wrap: anywhere;
-}
-.ch-cl-meet h3 {
-  margin: 0 0 8px;
-  font: var(--ch-type-detail);
-  font-weight: var(--ch-fw-600);
-  line-height: var(--ch-lead-tight);
-}
-.ch-cl-meet ol {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ch-cl-meet li {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 38px;
-  font: var(--ch-type-detail);
-  line-height: var(--ch-lead-tight);
-}
-.ch-cl-meet li::before {
-  content: '';
-  position: absolute;
-  left: 5px;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: rgb(28 25 18 / 0.08);
-}
-.ch-cl-meet li:first-child::before {
-  top: 50%;
-}
-.ch-cl-meet li:last-child::before {
-  bottom: 50%;
-}
-.ch-cl-meet i {
-  position: relative;
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: inset 0 0 0 2px rgb(28 25 18 / 0.2);
-}
-.ch-cl-meet li.is-today i {
-  background: var(--ch-green-fill-600);
-  box-shadow: 0 0 0 3px rgb(31 107 69 / 0.2);
-}
-.ch-cl-meet li.is-over i {
-  background: var(--ch-warning-600);
-  box-shadow: none;
-}
-.ch-cl-meet span {
-  flex: 1;
-}
-.ch-cl-meet em {
-  font: var(--ch-type-caption);
-  line-height: var(--ch-lead-tight);
-  font-style: normal;
-  color: var(--ch-text-tertiary);
-}
-.ch-cl-meet li.is-today em {
-  color: var(--ch-green-700);
-  font-weight: 600;
-}
-.ch-cl-meet li.is-over em {
-  color: var(--ch-warning-600);
 }
 
 /* Import */
@@ -1033,9 +717,6 @@
 
 /* Below 1000px the side column goes under the deck. */
 @container chcl (max-width: 1000px) {
-  .ch-cl-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .ch-cl-side {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -1058,38 +739,8 @@
     box-sizing: border-box;
     justify-content: space-between;
   }
-  .ch-cl-tb {
-    padding: 16px;
-    gap: 16px;
-    border-radius: var(--ch-radius-lg);
-  }
-  .ch-cl-tb__top {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 16px;
-  }
-  .ch-cl-tb__wk {
-    width: 64px;
-    height: 64px;
-    border-radius: var(--ch-radius-lg);
-  }
-  .ch-cl-tb__wk b {
-    font-size: calc(28 * var(--ch-type-k));
-  }
-  .ch-cl-tb__over {
-    grid-column: 1 / -1;
-    padding: 8px 12px;
-  }
-  .ch-cl-tb__over span {
-    max-width: none;
-  }
   /* The term line (F-47): room above it for "Today" so it clears the overlaps box, and no "This week" text under
      it, where the Today marker cut through it; the highlighted band still marks the week. */
-  .ch-cl-tb__line {
-    margin: 40px 0 24px;
-  }
-  .ch-cl-tb__wkb em {
-    display: none;
-  }
   .ch-cl-tb__bar {
     height: 30px;
   }
@@ -1113,50 +764,7 @@
     grid-template-columns: 1fr;
   }
 }
-
-/* Phone, from the owner's iPhone brief (2026-10-01): the term is one quiet line, the overlaps a row that leads to them,
-   today's classes come first, and on a card the class name leads while the course code is metadata. */
-.ch-cl-tb.is-compact {
-  display: grid;
-  gap: 8px;
-  padding: 16px 16px;
-  border-radius: var(--ch-radius-lg);
-}
 /* On the green card: ivory, never the page's secondary ink. */
-.ch-cl-tb__one {
-  margin: 0;
-  font: var(--ch-type-detail);
-  font-variant-numeric: tabular-nums;
-  color: var(--ch-on-fill-100);
-}
-.ch-cl-tb.is-compact .ch-cl-tb__over {
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 0;
-  text-align: left;
-  cursor: pointer;
-}
-.ch-cl-tb.is-compact .ch-cl-tb__over span {
-  max-width: none;
-  font: var(--ch-type-detail);
-}
-.ch-cl-tb.is-compact .ch-cl-tb__over b {
-  font-size: calc(14 * var(--ch-type-k));
-  line-height: calc(20 * var(--ch-type-k));
-}
-.ch-cl-today h2 {
-  margin: 4px 0 8px;
-  font: var(--ch-type-title);
-  letter-spacing: var(--ch-track-20);
-  color: var(--ch-text-primary);
-}
-.ch-cl-today ul {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 .ch-cl-today__row {
   display: grid;
   /* A fixed time column (a "10:10–11:25 AM" wide, 108px in WebKit), so every row's title starts at the same x. */
@@ -1187,22 +795,6 @@
   font: var(--ch-type-headline);
   letter-spacing: var(--ch-track-16);
   overflow-wrap: anywhere;
-}
-.ch-cl-today__m {
-  min-width: 0;
-  font: var(--ch-type-footnote);
-  font-weight: var(--ch-fw-400);
-  color: var(--ch-text-secondary);
-}
-@container chcl (max-width: 640px) {
-  .ch-cl-grid {
-    display: flex;
-    flex-direction: column;
-  }
-  /* The overlaps come before the deck: something to act on beats the schedule itself. */
-  .ch-cl-grid > :last-child {
-    order: -1;
-  }
 }
 
 /* The Mobile clubhouse pass (owner, 2026-10-08: "phone too cardy, too vibe coded"; the Coach Home board, round 3:
@@ -1235,54 +827,7 @@
     box-shadow: none;
   }
 
-  /* The term: the feature card. */
-  .ch-cl.is-phone .ch-cl-tb.is-compact {
-    gap: 12px;
-    padding: 16px;
-    border-radius: var(--ch-radius-lg);
-    background: var(--ch-feature-bg);
-    box-shadow: var(--ch-elevation-card);
-  }
-  .ch-cl.is-phone .ch-cl-tb__one {
-    font: var(--ch-type-title);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-    color: var(--ch-on-green-ink);
-  }
-  /* Its overlaps line opens the week's overlaps: a wide control, so the press deepens its wash on the green. */
-  .ch-cl.is-phone .ch-cl-tb__over[data-ch-pressed] {
-    background: rgb(255 255 255 / 0.12);
-  }
-  @media (hover: hover) {
-    .ch-cl.is-phone .ch-cl-tb__over:active {
-      background: rgb(255 255 255 / 0.12);
-    }
-  }
-  .ch-cl.is-phone .ch-cl-tb__over.has-any[data-ch-pressed] {
-    background: rgb(231 184 102 / 0.26);
-  }
-  @media (hover: hover) {
-    .ch-cl.is-phone .ch-cl-tb__over.has-any:active {
-      background: rgb(231 184 102 / 0.26);
-    }
-  }
-
   /* A section's head: the heading under the double rule, as Home's Today. */
-  .ch-cl.is-phone .ch-cl-today h2 {
-    margin: 0 0 4px;
-    padding-top: 12px;
-    border-top: var(--ch-ledger-rule-double);
-    font: var(--ch-type-title);
-    letter-spacing: var(--ch-track-20);
-    font-variation-settings: 'wdth' 88;
-    color: var(--ch-text-primary);
-  }
-  .ch-cl.is-phone .ch-cl-today ul {
-    gap: 0;
-  }
-  .ch-cl.is-phone .ch-cl-today li + li {
-    box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule-soft);
-  }
   .ch-cl.is-phone .ch-cl-today__row {
     min-height: 58px;
     padding: 8px 0;
@@ -1302,17 +847,10 @@
   .ch-cl.is-phone .ch-cl-today__n {
     color: var(--ch-text-primary);
   }
-
-  /* The overlaps and the classes take the page's whole width, one under the other. */
-  .ch-cl.is-phone .ch-cl-grid {
-    align-items: stretch;
-    gap: 32px;
-  }
   /* This week's overlaps: a section; each event a row, its classes rows under it. */
   .ch-cl.is-phone .ch-cl-side {
     gap: 32px;
   }
-  .ch-cl.is-phone .ch-cl-over,
   .ch-cl.is-phone .ch-cl-card2 {
     padding: 0;
     border-radius: 0;
@@ -1336,33 +874,12 @@
     height: 26px;
     border-radius: var(--ch-radius-sm);
   }
-  .ch-cl.is-phone .ch-cl-over__l {
-    gap: 16px;
-  }
-  .ch-cl.is-phone .ch-cl-over__c {
-    border-radius: 0;
-    background: none;
-    box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule-soft);
-  }
-  .ch-cl.is-phone .ch-cl-over__r {
-    padding: 8px 0;
-  }
-  .ch-cl.is-phone .ch-cl-over__r + .ch-cl-over__r {
-    border-top: 0;
-    box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule-soft);
-  }
   .ch-cl.is-phone .ch-cl-note {
     padding-top: 16px;
     box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule-soft);
   }
   .ch-cl.is-phone .ch-cl-note > svg {
     margin-top: 1px;
-  }
-
-  /* Your classes: a class is a row; its department key and number lead, the name over the instructor, its week of day
-     keys, then the room and what needs a look. */
-  .ch-cl.is-phone .ch-cl-sec {
-    gap: 4px;
   }
 
   /* A player on no team (ClassesNoTeam, drawn on the server without the phone's layout): the phone's edge, and the top
@@ -1413,17 +930,11 @@ html[data-fw-theme='dark'] .ch-cl-t-sage {
   --ch-cl-tf: #bdd0c0;
   --ch-cl-tb: #3b4b3d;
 }
-html[data-fw-theme='dark'] .ch-cl-tb__over b,
-html[data-fw-theme='dark'] .ch-cl-tb__today em,
-html[data-fw-theme='dark'] .ch-cl-tb__one,
 html[data-fw-theme='dark'] .ch-cl-daypick button[aria-pressed='true'],
 html[data-fw-theme='dark'] .ch-cl-drop__art > span,
 html[data-fw-theme='dark'] .ch-cl-rv__sum,
 html[data-fw-theme='dark'] .ch-cl-ok__ic {
   color: var(--ch-on-green-ink);
-}
-html[data-fw-theme='dark'] .ch-cl-tb__today {
-  background: var(--ch-on-green-ink);
 }
 html[data-fw-theme='dark'] .ch-cl-drop__art > span {
   box-shadow: var(--ch-elevation-cast);
@@ -1433,7 +944,6 @@ html[data-fw-theme='dark'] .ch-cl-drop__art > span {
     var(--ch-elevation-cast),
     0 0 0 4px var(--ch-ivory-25);
 }
-html[data-fw-theme='dark'] .ch-cl-over__c,
 :where(html[data-fw-theme='dark']) .ch-cl-sync,
 html[data-fw-theme='dark'] .ch-cl-facts,
 html[data-fw-theme='dark'] .ch-cl-rv,
@@ -1445,16 +955,6 @@ html[data-fw-theme='dark'] .ch-cl-daypick {
 }
 html[data-fw-theme='dark'] .ch-cl-daypick button[aria-pressed='true'] {
   box-shadow: var(--ch-elevation-flat);
-}
-html[data-fw-theme='dark'] .ch-cl-meet li::before {
-  background: var(--ch-border-subtle);
-}
-:where(html[data-fw-theme='dark']) .ch-cl-meet i {
-  background: var(--ch-ivory-50);
-  box-shadow: inset 0 0 0 2px rgb(237 231 216 / 0.25);
-}
-html[data-fw-theme='dark'] .ch-cl-meet li.is-today i {
-  box-shadow: 0 0 0 3px rgb(107 187 140 / 0.25);
 }
 html[data-fw-theme='dark'] .ch-cl-drop {
   border-color: rgb(107 187 140 / 0.3);
@@ -1493,10 +993,6 @@ html[data-fw-theme='dark'] .ch-cl-ok__ic {
 }
 /* The desktop Ledger: the header shares the rows' grid, and the day cells run the row's full height so today and a team
    day read as bands down the whole list. */
-/* The phone: the days once, sticky while Your classes is in view; each class's cells under its name. */
-.ch-cl .ch-cl-tb__wkb em {
-  display: none;
-}
 
 /* P012-B1: the read shows its work: the line that counts the rows as they arrive, each row's tag, and the read's first
    beat (no state yet). */
@@ -1530,14 +1026,9 @@ html[data-fw-theme='dark'] .ch-cl-ok__ic {
    exceptions: the tab bar labels (11.5px, Q-139) and the bell's count numeral. Keep this block last. */
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
   .ch-cl-flag,
-  .ch-cl-tb__wk span,
-  .ch-cl-tb__wk em,
-  .ch-cl-tb__bar b,
-  .ch-cl-tb__wkb em,
-  .ch-cl-tb__today em,
-  .ch-cl-tb__lab,
-  .ch-cl-facts dt,
-  .ch-cl-rv__sum dt {
+.ch-cl-tb__bar b,
+.ch-cl-facts dt,
+.ch-cl-rv__sum dt {
     font-size: calc(12 * var(--ch-type-k));
   }
   /* The day tab is a fixed 52 by 46 tile: its letters keep their size under Dynamic Type. */
@@ -1579,60 +1070,6 @@ html[data-fw-theme='dark'] .ch-cl-ok__ic {
   }
 
   /* The term: three figures between soft column rules, then the term line in a shallow well. */
-  .ch-cl[data-canopy] .ch-cl-tb {
-    padding: 0 0 32px;
-    border-radius: 0;
-    color: var(--ch-text-primary);
-    background: none;
-    box-shadow: inset 0 calc(-1 * var(--ch-hairline-w)) 0 var(--ch-ledger-rule-soft);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__top {
-    gap: 0;
-    align-items: stretch;
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__wk {
-    flex-flow: row wrap;
-    align-content: center;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: 8px 6px;
-    width: auto;
-    height: auto;
-    padding-right: 32px;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__wk span {
-    flex: 1 0 100%;
-    font: var(--ch-type-caption);
-    font-weight: var(--ch-fw-600);
-    line-height: var(--ch-lead-tight);
-    font-variant-numeric: tabular-nums;
-    color: var(--ch-text-secondary);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__wk b {
-    font: var(--ch-type-display-xl);
-    font-weight: var(--ch-fw-500);
-    line-height: var(--ch-lead-tight);
-
-    font-variant-numeric: tabular-nums;
-    letter-spacing: var(--ch-track-34);
-    color: var(--ch-text-primary);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__wk em {
-    font: var(--ch-type-footnote);
-    line-height: var(--ch-lead-tight);
-
-    font-variant-numeric: tabular-nums;
-    color: var(--ch-text-tertiary);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__stack {
-    justify-content: center;
-    gap: 8px;
-    padding: 0 32px;
-    box-shadow: inset var(--ch-hairline-w) 0 0 var(--ch-ledger-rule-soft);
-  }
   .ch-cl[data-canopy] .ch-cl-tb__k {
     font: var(--ch-type-caption);
     font-weight: var(--ch-fw-600);
@@ -1651,63 +1088,8 @@ html[data-fw-theme='dark'] .ch-cl-ok__ic {
     border-radius: var(--ch-radius-sm);
     box-shadow: inset 0 0 0 var(--ch-hairline-w) var(--ch-cl-tb);
   }
-  .ch-cl[data-canopy] .ch-cl-tb__over,
-  .ch-cl[data-canopy] .ch-cl-tb__over.has-any {
-    gap: 8px;
-    padding: 0 0 0 32px;
-    border-radius: 0;
-    background: none;
-    color: var(--ch-text-tertiary);
-    box-shadow: inset var(--ch-hairline-w) 0 0 var(--ch-ledger-rule-soft);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__over.has-any {
-    color: var(--ch-warning-600);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__over b {
-    font-size: calc(28 * var(--ch-type-k));
-    letter-spacing: -0.03em;
-    color: var(--ch-text-primary);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__over.has-any b {
-    color: var(--ch-warning-600);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__over span {
-    max-width: 112px;
-    color: var(--ch-text-secondary);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__line {
-    background: var(--ch-well-soft-bg);
-    box-shadow: var(--ch-well-soft-shadow);
-  }
   .ch-cl[data-canopy] .ch-cl-tb__fill {
     background: linear-gradient(90deg, var(--ch-green-200), var(--ch-green-500));
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__tick {
-    background: var(--ch-ledger-rule);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__wkb {
-    background: color-mix(in oklab, var(--ch-warning-600) 10%, transparent);
-    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ch-warning-600) 45%, transparent);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__wkb em {
-    color: var(--ch-warning-600);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__today {
-    background: var(--ch-ledger-ink);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__today em {
-    color: var(--ch-ledger-ink);
-  }
-  .ch-cl[data-canopy] .ch-cl-tb__lab {
-    color: var(--ch-text-tertiary);
-  }
-
-  /* The classes and the side column, split by a soft column rule. */
-  .ch-cl[data-canopy] .ch-cl-grid {
-    gap: 48px 32px;
-  }
-  .ch-cl[data-canopy] .ch-cl-sec {
-    gap: 6px;
   }
   /* CH-12601: a hovering class takes the Ledger row tint (quick), as Home's leaderboard rows do. A flush row has no
      card to lift, so it doesn't lift. */
@@ -1718,7 +1100,6 @@ html[data-fw-theme='dark'] .ch-cl-ok__ic {
     padding-left: 32px;
     box-shadow: inset var(--ch-hairline-w) 0 0 var(--ch-ledger-rule-soft);
   }
-  .ch-cl[data-canopy] .ch-cl-over,
   .ch-cl[data-canopy] .ch-cl-card2 {
     padding: 0;
     border-radius: 0;
@@ -1740,23 +1121,6 @@ html[data-fw-theme='dark'] .ch-cl-ok__ic {
     height: 26px;
     border-radius: var(--ch-radius-sm);
   }
-  .ch-cl[data-canopy] .ch-cl-over__l {
-    gap: 24px;
-    margin-top: 16px;
-  }
-  .ch-cl[data-canopy] .ch-cl-over__c {
-    border-radius: 0;
-    background: none;
-    box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule-soft);
-  }
-  .ch-cl[data-canopy] .ch-cl-over__r {
-    min-height: 0;
-    padding: 8px 0;
-  }
-  .ch-cl[data-canopy] .ch-cl-over__r + .ch-cl-over__r {
-    border-top: 0;
-    box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule-soft);
-  }
   .ch-cl[data-canopy] .ch-cl-note > svg {
     flex: none;
     margin-top: 1px;
@@ -1768,14 +1132,6 @@ html[data-fw-theme='dark'] .ch-cl-ok__ic {
       gap: 32px 40px;
       padding-left: 0;
       box-shadow: none;
-    }
-  }
-  /* Below 640px (a narrow desktop window): a class's days go under its name, and the overlap count under the bar. */
-  @container chcl (max-width: 640px) {
-    .ch-cl[data-canopy] .ch-cl-tb__over,
-    .ch-cl[data-canopy] .ch-cl-tb__over.has-any {
-      padding: 16px 0 0;
-      box-shadow: inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule-soft);
     }
   }
 
@@ -1790,9 +1146,6 @@ html[data-fw-theme='dark'] .ch-cl-ok__ic {
   .ch-cl[data-ch-code='CH-12401'][data-canopy] .ch-cl-h > div:first-child > .ch-skel:first-child {
     margin-bottom: 10.8px;
   }
-}
-.ch-cl-tb__wk b {
-  font-weight: 600;
 }
 
 /* Phone: touch areas reach 44 x 44 without changing how they are drawn (W4b, 2026-10-19). */
@@ -2217,14 +1570,6 @@ html[data-fw-theme='dark'] .ch-cl-ok__ic {
 [data-ch-crh='on'] .ch-cl-sk-crh__term i {
   border-radius: var(--ch-radius-sm);
   background: rgb(244 238 221 / 0.16);
-}
-[data-ch-crh='on'] .ch-cl-sk-crh__card {
-  display: grid;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: var(--ch-radius-lg);
-  background: var(--ch-card-bg);
-  box-shadow: var(--ch-classes-x1);
 }
 /* The class sheet (06 §5). */
 .ch-cl-dhero {
@@ -2699,16 +2044,14 @@ html[data-fw-theme='dark'] [data-ch-crh='on'] .ch-cl-term__bar i {
 /* Forced colours drop shadows: each surface above that reads a named elevation keeps a visible edge (dsx-07). */
 @media (forced-colors: active) {
   .ch-cl-card2,
-  .ch-cl-over,
-  .ch-cl-sync,
-  .ch-cl-sync.is-failed,
-  .ch-cl-facts,
-  .ch-cl-drop__tip,
-  .ch-cl-read__doc,
-  .ch-cl-rv,
-  .ch-cl.is-phone .ch-cl-tb.is-compact,
-  [data-ch-crh='on'] .ch-cl-term,
-  [data-ch-crh='on'] .ch-cl-sk-crh__term {
+.ch-cl-sync,
+.ch-cl-sync.is-failed,
+.ch-cl-facts,
+.ch-cl-drop__tip,
+.ch-cl-read__doc,
+.ch-cl-rv,
+[data-ch-crh='on'] .ch-cl-term,
+[data-ch-crh='on'] .ch-cl-sk-crh__term {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }

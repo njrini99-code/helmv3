@@ -6,7 +6,7 @@
     "via": "direct",
     "note": null
   },
-  "anchor_sha": "312451a8bbf2",
+  "anchor_sha": "941a7b175943",
   "current_contract": [
     {
       "id": "c1-status",
@@ -15,7 +15,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1573,
+        "line": 1568,
         "heading": "admin_platform"
       },
       "date": null,
@@ -34,7 +34,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1574,
+        "line": 1569,
         "heading": "admin_platform"
       },
       "date": null,
@@ -53,7 +53,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1577,
+        "line": 1572,
         "heading": "admin_platform"
       },
       "date": null,
@@ -72,7 +72,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1608,
+        "line": 1603,
         "heading": "code.routes"
       },
       "date": null,
@@ -93,7 +93,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1609,
+        "line": 1604,
         "heading": "code.routes"
       },
       "date": null,
@@ -114,7 +114,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1615,
+        "line": 1610,
         "heading": "code.routes"
       },
       "date": null,
@@ -135,7 +135,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1616,
+        "line": 1611,
         "heading": "code.routes"
       },
       "date": null,
@@ -156,7 +156,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1617,
+        "line": 1612,
         "heading": "code.routes"
       },
       "date": null,
@@ -177,7 +177,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1618,
+        "line": 1613,
         "heading": "code.routes"
       },
       "date": null,
@@ -198,7 +198,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1619,
+        "line": 1614,
         "heading": "code.routes"
       },
       "date": null,
@@ -219,7 +219,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1620,
+        "line": 1615,
         "heading": "code.routes"
       },
       "date": null,
@@ -240,7 +240,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1621,
+        "line": 1616,
         "heading": "code.routes"
       },
       "date": null,
@@ -261,7 +261,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1622,
+        "line": 1617,
         "heading": "code.routes"
       },
       "date": null,
@@ -282,7 +282,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1623,
+        "line": 1618,
         "heading": "code.routes"
       },
       "date": null,
@@ -303,7 +303,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1624,
+        "line": 1619,
         "heading": "code.routes"
       },
       "date": null,
@@ -324,7 +324,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1625,
+        "line": 1620,
         "heading": "code.routes"
       },
       "date": null,
@@ -345,7 +345,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1626,
+        "line": 1621,
         "heading": "code.routes"
       },
       "date": null,
@@ -366,7 +366,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1627,
+        "line": 1622,
         "heading": "code.routes"
       },
       "date": null,
@@ -387,7 +387,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1628,
+        "line": 1623,
         "heading": "code.routes"
       },
       "date": null,
@@ -408,7 +408,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1629,
+        "line": 1624,
         "heading": "code.routes"
       },
       "date": null,
@@ -429,7 +429,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1630,
+        "line": 1625,
         "heading": "code.routes"
       },
       "date": null,
@@ -450,7 +450,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1632,
+        "line": 1627,
         "heading": "code.routes"
       },
       "date": null,
@@ -471,7 +471,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1636,
+        "line": 1631,
         "heading": "code.routes"
       },
       "date": null,
@@ -492,7 +492,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1640,
+        "line": 1635,
         "heading": "code.routes"
       },
       "date": null,
@@ -513,7 +513,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1641,
+        "line": 1636,
         "heading": "code.routes"
       },
       "date": null,
@@ -534,7 +534,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1643,
+        "line": 1638,
         "heading": "code.components"
       },
       "date": null,
@@ -555,7 +555,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1650,
+        "line": 1645,
         "heading": "code.components"
       },
       "date": null,
@@ -576,7 +576,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1651,
+        "line": 1646,
         "heading": "code.components"
       },
       "date": null,
@@ -597,7 +597,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1659,
+        "line": 1654,
         "heading": "code.components"
       },
       "date": null,
@@ -618,7 +618,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1664,
+        "line": 1659,
         "heading": "code.components"
       },
       "date": null,
@@ -639,7 +639,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1666,
+        "line": 1661,
         "heading": "code.api"
       },
       "date": null,
@@ -660,7 +660,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1670,
+        "line": 1665,
         "heading": "code.api"
       },
       "date": null,
@@ -681,7 +681,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1671,
+        "line": 1666,
         "heading": "code.api"
       },
       "date": null,
@@ -702,7 +702,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1675,
+        "line": 1670,
         "heading": "code.api"
       },
       "date": null,
@@ -723,7 +723,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1676,
+        "line": 1671,
         "heading": "code.api"
       },
       "date": null,
@@ -744,7 +744,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1677,
+        "line": 1672,
         "heading": "code.api"
       },
       "date": null,
@@ -765,7 +765,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1679,
+        "line": 1674,
         "heading": "code.actions"
       },
       "date": null,
@@ -786,7 +786,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1680,
+        "line": 1675,
         "heading": "code.actions"
       },
       "date": null,
@@ -807,7 +807,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1681,
+        "line": 1676,
         "heading": "code.actions"
       },
       "date": null,
@@ -828,7 +828,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1682,
+        "line": 1677,
         "heading": "code.actions"
       },
       "date": null,
@@ -849,7 +849,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1688,
+        "line": 1683,
         "heading": "code.actions"
       },
       "date": null,
@@ -870,7 +870,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1689,
+        "line": 1684,
         "heading": "code.actions"
       },
       "date": null,
@@ -891,7 +891,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1690,
+        "line": 1685,
         "heading": "code.actions"
       },
       "date": null,
@@ -912,7 +912,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1691,
+        "line": 1686,
         "heading": "code.actions"
       },
       "date": null,
@@ -933,7 +933,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1694,
+        "line": 1689,
         "heading": "code.actions"
       },
       "date": null,
@@ -954,7 +954,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1696,
+        "line": 1691,
         "heading": "code.services"
       },
       "date": null,
@@ -975,7 +975,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1697,
+        "line": 1692,
         "heading": "code.services"
       },
       "date": null,
@@ -996,7 +996,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1708,
+        "line": 1703,
         "heading": "code.services"
       },
       "date": null,
@@ -1017,7 +1017,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1709,
+        "line": 1704,
         "heading": "code.services"
       },
       "date": null,
@@ -1038,7 +1038,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1717,
+        "line": 1712,
         "heading": "code.services"
       },
       "date": null,
@@ -1059,7 +1059,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1734,
+        "line": 1729,
         "heading": "code.services"
       },
       "date": null,
@@ -1080,7 +1080,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1735,
+        "line": 1730,
         "heading": "code.services"
       },
       "date": null,
@@ -1101,7 +1101,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1736,
+        "line": 1731,
         "heading": "code.services"
       },
       "date": null,
@@ -1122,7 +1122,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1737,
+        "line": 1732,
         "heading": "code.services"
       },
       "date": null,
@@ -1143,7 +1143,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1738,
+        "line": 1733,
         "heading": "code.services"
       },
       "date": null,
@@ -1164,7 +1164,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1739,
+        "line": 1734,
         "heading": "code.services"
       },
       "date": null,
@@ -1185,7 +1185,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1751,
+        "line": 1746,
         "heading": "code.services"
       },
       "date": null,
@@ -1206,7 +1206,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1761,
+        "line": 1756,
         "heading": "code.db"
       },
       "date": null,
@@ -1227,7 +1227,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1762,
+        "line": 1757,
         "heading": "code.db"
       },
       "date": null,
@@ -1248,7 +1248,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1763,
+        "line": 1758,
         "heading": "code.db"
       },
       "date": null,
@@ -1269,7 +1269,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1764,
+        "line": 1759,
         "heading": "code.db"
       },
       "date": null,
@@ -1290,7 +1290,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1768,
+        "line": 1763,
         "heading": "code.db"
       },
       "date": null,
@@ -1311,7 +1311,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1769,
+        "line": 1764,
         "heading": "code.db"
       },
       "date": null,
@@ -1332,7 +1332,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1770,
+        "line": 1765,
         "heading": "code.db"
       },
       "date": null,
@@ -1353,7 +1353,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1771,
+        "line": 1766,
         "heading": "code.db"
       },
       "date": null,
@@ -1374,7 +1374,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1772,
+        "line": 1767,
         "heading": "code.db"
       },
       "date": null,
@@ -1395,7 +1395,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1774,
+        "line": 1769,
         "heading": "code.tests"
       },
       "date": null,
@@ -1416,7 +1416,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1775,
+        "line": 1770,
         "heading": "code.tests"
       },
       "date": null,
@@ -1437,7 +1437,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1786,
+        "line": 1781,
         "heading": "code.tests"
       },
       "date": null,
@@ -1458,7 +1458,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1787,
+        "line": 1782,
         "heading": "code.tests"
       },
       "date": null,
@@ -1479,7 +1479,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1799,
+        "line": 1794,
         "heading": "review.required_checks"
       },
       "date": null,
@@ -1498,7 +1498,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1800,
+        "line": 1795,
         "heading": "review.required_checks"
       },
       "date": null,
@@ -1517,7 +1517,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1801,
+        "line": 1796,
         "heading": "review.required_checks"
       },
       "date": null,
@@ -1536,7 +1536,7 @@
       "source": {
         "kind": "registry",
         "path": "memory/registry.yml",
-        "line": 1788,
+        "line": 1783,
         "heading": "admin_platform"
       },
       "date": null,
@@ -1551,11 +1551,11 @@
     {
       "id": "c75-observability_manifest",
       "kind": "observability_manifest",
-      "text": "{\n    key: 'admin_dashboard',\n    label: 'Admin Platform (self-referential)',\n    app: 'golfhelm',\n    actions: {\n      'src/app/golf/actions/admin-bi-data.ts': 'ALL',\n      'src/app/golf/actions/admin-dashboard-data.ts': 'ALL',\n      'src/app/golf/actions/admin-incidents-data.ts': 'ALL',\n      'src/app/golf/actions/admin-people-data.ts': 'ALL',\n      'src/app/golf/actions/admin-system-data.ts': 'ALL',\n      'src/app/golf/actions/admin-tracer-data.ts': 'ALL',\n      'src/app/golf/actions/admin/rollup-c.ts': 'ALL',\n      'src/app/admin/actions/triage.ts': 'ALL',\n    },\n    primaryTable: 'admin_events',\n    heartbeatTable: 'admin_events',\n    tier: 'med',\n    seasonalEmpty: false,\n    neverNeutral: true,\n    healthSignal: 'Rollup RPCs return in budget; no 42501 on SECURITY DEFINER rollups.',\n  },",
+      "text": "{\n    key: 'admin_dashboard',\n    label: 'Admin Platform (self-referential)',\n    app: 'golfhelm',\n    actions: {\n      'src/app/golf/actions/admin-dashboard-data.ts': 'ALL',\n      'src/app/golf/actions/admin-system-data.ts': 'ALL',\n      'src/app/golf/actions/admin-tracer-data.ts': 'ALL',\n      'src/app/golf/actions/admin/rollup-c.ts': 'ALL',\n      'src/app/admin/actions/triage.ts': 'ALL',\n    },\n    primaryTable: 'admin_events',\n    heartbeatTable: 'admin_events',\n    tier: 'med',\n    seasonalEmpty: false,\n    neverNeutral: true,\n    healthSignal: 'Rollup RPCs return in budget; no 42501 on SECURITY DEFINER rollups.',\n  },",
       "source": {
         "kind": "feature_registry_ts",
         "path": "src/lib/admin/feature-registry.ts",
-        "line": 638,
+        "line": 635,
         "heading": "admin_dashboard"
       },
       "date": null,
@@ -1725,7 +1725,7 @@
     {
       "id": "c82-action",
       "kind": "action",
-      "text": "- `src/app/golf/actions/admin-dashboard-data.ts`, `admin-incidents-data.ts`, `admin-dashboard-assemble.ts`, `admin-data-shared.ts` (split out of the former `admin-data.ts`)\n- `src/app/golf/actions/admin-people-data.ts`\n- `src/app/golf/actions/admin-system-data.ts`\n- `src/app/golf/actions/admin-tracer-data.ts`\n- `src/app/golf/actions/admin-bi-data.ts`\n- `src/app/golf/actions/admin/**`\n- `src/app/golf/actions/crm-*.ts`\n- `src/app/golf/actions/resend-activity.ts`\n- `src/app/admin/actions/view-as.ts`, `golf-tracer.ts`, `billing.ts`,\n  `sessions.ts` — general admin actions; `analyze-error.ts`/`resolve-error.ts`/\n  `sentry-resolve.ts` moved to `admin_incidents` and `triage.ts` moved to\n  `admin_selfheal` in the same change that mapped `src/app/admin/actions/**`\n  (previously unmapped to any feature — a closed system gap).\n- `src/lib/supabase/admin*`\n- `src/lib/cron/**`\n- `src/lib/observability/supabase/**` — the zero-cost Supabase observability\n  layer (Phase 1): `envelope.ts` (canonical error shape, code-first\n  fingerprint), `classify.ts` (SQLSTATE/PostgREST classifier), `observe-\n  result.ts` (`observeSupabaseResult()` — the call a server call site adds\n  around a `{data,error}` result), `record-db-error.ts` (fail-open\n  out-of-band durable writer), `integrity.ts` (the HTTP-200-with-error\n  primitive), `db-health-delta.ts` / `query-regression.ts` (pure delta and\n  regression-detection arithmetic the two health/stat collectors call). See\n  `docs/observability/SUPABASE_OBSERVABILITY_MEASURED_TRUTH.md`.\n  **Phase 2 Track B (2026-09-03)** extended the SAME directory with\n  service-specific classifiers/observers for Auth, Storage, Realtime, and\n  Edge Functions, plus a pure retry/timeout/commit-outcome model — see\n  `memory/features/observability-supabase.md` for that current-state doc and\n  `docs/observability/SUPABASE_SERVICE_OBSERVABILITY.md` for the full\n  design/verification writeup. Kept as a SEPARATE feature doc rather than\n  folded into this section because it is large enough (four services, its\n  own fetched-docs ledger) to need its own current-state doc; this section\n  stays the pointer, not a duplicate.\n- `src/lib/admin/database/**` — the `/admin/database` read models.\n- `src/lib/admin/**` — the remainder not carved into a sub-capability above\n  (deploy-freshness, integration-health, sentry-api, vercel-api,\n  feature-registry, error-trend, severity, credential-shape, and the rest).\n  Overlaps by design with the sub-capabilities' narrower globs on their own\n  carved files — see the registry comment on this glob.\n- `scripts/janitor/**` — the Phase K.4.5 (Engineering OS Intelligence) Janitor\n  entropy-report generator. Read-only: it never modifies source files, only\n  writes `JANITOR_REPORT.md` (written under the generated-docs directory, gitignored) and\n  `janitor-findings.json` (same directory, gitignored). Scans the entropy classes\n  (duplicate helpers, dead flags, stale docs, orphan routes, deprecated\n  APIs, stale TODOs, oversized modules, unused tests, mock inflation,\n  duplicate telemetry, missing feature mappings, abandoned experiments)\n  using only signals this repo already produces — `config/baselines/.duplicate-exports-baseline.json`,\n  `config/baselines/.doc-path-baseline.json`, `scripts/checks/find-orphan-mounts.mjs`,\n  `memory/registry.yml` (via `scripts/knowledge/lib/registry.mjs`),\n  `git ls-files`/`git grep`/`git log` — never a filesystem walk. Every\n  classifier returns one of three verdicts, `FINDINGS` /\n  `ZERO_FINDINGS_VERIFIED` / `NO_SIGNAL` (`scripts/janitor/lib/verdicts.mjs`);\n  `NO_SIGNAL` means the substrate a class needs does not exist yet (no\n  feature-flag module, no committed Knip report) and is never conflated with\n  a genuine zero-findings pass. Findings are written in\n  `config/control-plane-gaps.json`'s `id`/`owner`/`opened`/`scope`/`reason`/\n  `closes_when` field shape but to a SEPARATE file — never into that file\n  itself, which records human-approved \"won't fix\" decisions\n  (\"Adding one is a decision, not a repair\" — its own `$comment`). `npm run\n  janitor` regenerates both output files; a weekly CircleCI job\n  (`.circleci/config.yml`'s `janitor` job) runs it as an advisory artifact.\n  `npm run test:janitor` (`node --test scripts/janitor/__tests__/*.test.mjs`)\n  covers every classifier against real disposable git-repo fixtures.",
+      "text": "- `src/app/golf/actions/admin-dashboard-data.ts`, `admin-dashboard-assemble.ts`, `admin-data-shared.ts` (split out of the former `admin-data.ts`)\n- `src/app/golf/actions/admin-system-data.ts`\n- `src/app/golf/actions/admin-tracer-data.ts`\n- `src/app/golf/actions/admin/**`\n- `src/app/golf/actions/crm-*.ts`\n- `src/app/golf/actions/resend-activity.ts`\n- `src/app/admin/actions/view-as.ts`, `golf-tracer.ts`, `billing.ts`,\n  `sessions.ts` — general admin actions; `analyze-error.ts`/`resolve-error.ts`/\n  `sentry-resolve.ts` moved to `admin_incidents` and `triage.ts` moved to\n  `admin_selfheal` in the same change that mapped `src/app/admin/actions/**`\n  (previously unmapped to any feature — a closed system gap).\n- `src/lib/supabase/admin*`\n- `src/lib/cron/**`\n- `src/lib/observability/supabase/**` — the zero-cost Supabase observability\n  layer (Phase 1): `envelope.ts` (canonical error shape, code-first\n  fingerprint), `classify.ts` (SQLSTATE/PostgREST classifier), `observe-\n  result.ts` (`observeSupabaseResult()` — the call a server call site adds\n  around a `{data,error}` result), `record-db-error.ts` (fail-open\n  out-of-band durable writer), `integrity.ts` (the HTTP-200-with-error\n  primitive), `db-health-delta.ts` / `query-regression.ts` (pure delta and\n  regression-detection arithmetic the two health/stat collectors call). See\n  `docs/observability/SUPABASE_OBSERVABILITY_MEASURED_TRUTH.md`.\n  **Phase 2 Track B (2026-09-03)** extended the SAME directory with\n  service-specific classifiers/observers for Auth, Storage, Realtime, and\n  Edge Functions, plus a pure retry/timeout/commit-outcome model — see\n  `memory/features/observability-supabase.md` for that current-state doc and\n  `docs/observability/SUPABASE_SERVICE_OBSERVABILITY.md` for the full\n  design/verification writeup. Kept as a SEPARATE feature doc rather than\n  folded into this section because it is large enough (four services, its\n  own fetched-docs ledger) to need its own current-state doc; this section\n  stays the pointer, not a duplicate.\n- `src/lib/admin/database/**` — the `/admin/database` read models.\n- `src/lib/admin/**` — the remainder not carved into a sub-capability above\n  (deploy-freshness, integration-health, sentry-api, vercel-api,\n  feature-registry, error-trend, severity, credential-shape, and the rest).\n  Overlaps by design with the sub-capabilities' narrower globs on their own\n  carved files — see the registry comment on this glob.\n- `scripts/janitor/**` — the Phase K.4.5 (Engineering OS Intelligence) Janitor\n  entropy-report generator. Read-only: it never modifies source files, only\n  writes `JANITOR_REPORT.md` (written under the generated-docs directory, gitignored) and\n  `janitor-findings.json` (same directory, gitignored). Scans the entropy classes\n  (duplicate helpers, dead flags, stale docs, orphan routes, deprecated\n  APIs, stale TODOs, oversized modules, unused tests, mock inflation,\n  duplicate telemetry, missing feature mappings, abandoned experiments)\n  using only signals this repo already produces — `config/baselines/.duplicate-exports-baseline.json`,\n  `config/baselines/.doc-path-baseline.json`, `scripts/checks/find-orphan-mounts.mjs`,\n  `memory/registry.yml` (via `scripts/knowledge/lib/registry.mjs`),\n  `git ls-files`/`git grep`/`git log` — never a filesystem walk. Every\n  classifier returns one of three verdicts, `FINDINGS` /\n  `ZERO_FINDINGS_VERIFIED` / `NO_SIGNAL` (`scripts/janitor/lib/verdicts.mjs`);\n  `NO_SIGNAL` means the substrate a class needs does not exist yet (no\n  feature-flag module, no committed Knip report) and is never conflated with\n  a genuine zero-findings pass. Findings are written in\n  `config/control-plane-gaps.json`'s `id`/`owner`/`opened`/`scope`/`reason`/\n  `closes_when` field shape but to a SEPARATE file — never into that file\n  itself, which records human-approved \"won't fix\" decisions\n  (\"Adding one is a decision, not a repair\" — its own `$comment`). `npm run\n  janitor` regenerates both output files; a weekly CircleCI job\n  (`.circleci/config.yml`'s `janitor` job) runs it as an advisory artifact.\n  `npm run test:janitor` (`node --test scripts/janitor/__tests__/*.test.mjs`)\n  covers every classifier against real disposable git-repo fixtures.",
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
@@ -1737,10 +1737,8 @@
       "refs": {
         "paths": [
           "src/app/golf/actions/admin-dashboard-data.ts",
-          "src/app/golf/actions/admin-people-data.ts",
           "src/app/golf/actions/admin-system-data.ts",
           "src/app/golf/actions/admin-tracer-data.ts",
-          "src/app/golf/actions/admin-bi-data.ts",
           "src/app/golf/actions/resend-activity.ts",
           "src/app/admin/actions/view-as.ts",
           "docs/observability/SUPABASE_OBSERVABILITY_MEASURED_TRUTH.md",
@@ -1774,7 +1772,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 233,
+        "line": 231,
         "heading": "Core Data"
       },
       "date": null,
@@ -1793,7 +1791,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 242,
+        "line": 240,
         "heading": "Business Rules"
       },
       "date": null,
@@ -1832,7 +1830,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 629,
+        "line": 627,
         "heading": "UI Contract"
       },
       "date": null,
@@ -1854,7 +1852,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 687,
+        "line": 685,
         "heading": "Phase 0 truth models (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -1876,7 +1874,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 697,
+        "line": 695,
         "heading": "Phase 0 truth models (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -1899,7 +1897,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 762,
+        "line": 760,
         "heading": "Phase 5 Engineering OS (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -1922,7 +1920,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 768,
+        "line": 766,
         "heading": "Phase 5 Engineering OS (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -1957,7 +1955,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 846,
+        "line": 844,
         "heading": "Phase 5 Engineering OS (Bridge Premium Observability, 2026-09-03) > PR #1790 review fixes (2026-09-03)"
       },
       "date": null,
@@ -1976,7 +1974,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 849,
+        "line": 847,
         "heading": "Phase 5 Engineering OS (Bridge Premium Observability, 2026-09-03) > PR #1790 review fixes (2026-09-03)"
       },
       "date": null,
@@ -2001,7 +1999,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 898,
+        "line": 896,
         "heading": "Phase 5 Engineering OS (Bridge Premium Observability, 2026-09-03) > PR #1790 review fixes (2026-09-03)"
       },
       "date": null,
@@ -2020,7 +2018,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 916,
+        "line": 914,
         "heading": "Phase 2 Command Deck (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2041,7 +2039,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 930,
+        "line": 928,
         "heading": "Phase 2 Command Deck (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2063,7 +2061,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 938,
+        "line": 936,
         "heading": "Phase 2 Command Deck (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2088,7 +2086,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1031,
+        "line": 1029,
         "heading": "Phase 1 wiring — incident cards, Incident Genome, Release Watch, Evidence Inspector (2026-09-03)"
       },
       "date": null,
@@ -2109,7 +2107,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1036,
+        "line": 1034,
         "heading": "Phase 1 wiring — incident cards, Incident Genome, Release Watch, Evidence Inspector (2026-09-03)"
       },
       "date": null,
@@ -2130,7 +2128,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1109,
+        "line": 1107,
         "heading": "The 30→19 consolidation (2026-09-08)"
       },
       "date": null,
@@ -2149,7 +2147,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1118,
+        "line": 1116,
         "heading": "The 30→19 consolidation (2026-09-08)"
       },
       "date": null,
@@ -2172,7 +2170,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1125,
+        "line": 1123,
         "heading": "The 30→19 consolidation (2026-09-08)"
       },
       "date": null,
@@ -2191,7 +2189,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1130,
+        "line": 1128,
         "heading": "The 30→19 consolidation (2026-09-08)"
       },
       "date": null,
@@ -2212,7 +2210,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1134,
+        "line": 1132,
         "heading": "The 30→19 consolidation (2026-09-08)"
       },
       "date": null,
@@ -2231,7 +2229,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1145,
+        "line": 1143,
         "heading": "The 30→19 consolidation (2026-09-08)"
       },
       "date": null,
@@ -2250,7 +2248,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1149,
+        "line": 1147,
         "heading": "The 30→19 consolidation (2026-09-08)"
       },
       "date": null,
@@ -2271,7 +2269,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1153,
+        "line": 1151,
         "heading": "The 30→19 consolidation (2026-09-08)"
       },
       "date": null,
@@ -2292,7 +2290,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1161,
+        "line": 1159,
         "heading": "The 30→19 consolidation (2026-09-08)"
       },
       "date": null,
@@ -2311,7 +2309,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1165,
+        "line": 1163,
         "heading": "Phase 4 lenses (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2338,7 +2336,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1177,
+        "line": 1175,
         "heading": "Phase 4 lenses (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2359,7 +2357,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1196,
+        "line": 1194,
         "heading": "Phase 4 lenses (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2384,7 +2382,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1212,
+        "line": 1210,
         "heading": "Phase 4 lenses (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2408,7 +2406,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1252,
+        "line": 1250,
         "heading": "Phase 4 lenses (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2429,7 +2427,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1261,
+        "line": 1259,
         "heading": "Phase 4 lenses (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2451,7 +2449,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1270,
+        "line": 1268,
         "heading": "Phase 3 triage tabs (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2474,7 +2472,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1281,
+        "line": 1279,
         "heading": "Phase 3 triage tabs (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2498,7 +2496,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1356,
+        "line": 1354,
         "heading": "Phase 3 triage tabs (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2521,7 +2519,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1368,
+        "line": 1366,
         "heading": "Phase 6 polish (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2543,7 +2541,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1377,
+        "line": 1375,
         "heading": "Phase 6 polish (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2562,7 +2560,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1380,
+        "line": 1378,
         "heading": "Phase 6 polish (Bridge Premium Observability, 2026-09-03)"
       },
       "date": null,
@@ -2595,7 +2593,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1499,
+        "line": 1497,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11)"
       },
       "date": null,
@@ -2617,7 +2615,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1505,
+        "line": 1503,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > What the menu lists (2026-11-26)"
       },
       "date": null,
@@ -2638,7 +2636,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1513,
+        "line": 1511,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > The Clubhouse section of the rail"
       },
       "date": null,
@@ -2661,7 +2659,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1520,
+        "line": 1518,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > The Clubhouse section of the rail"
       },
       "date": null,
@@ -2680,7 +2678,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1531,
+        "line": 1529,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > The Clubhouse section of the rail"
       },
       "date": null,
@@ -2701,7 +2699,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1535,
+        "line": 1533,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > The Clubhouse section of the rail"
       },
       "date": null,
@@ -2722,7 +2720,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1541,
+        "line": 1539,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > The Clubhouse section of the rail"
       },
       "date": null,
@@ -2743,7 +2741,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1561,
+        "line": 1559,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > The Bridge's notes (`bridge_notes`)"
       },
       "date": null,
@@ -2765,7 +2763,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1567,
+        "line": 1565,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > The Bridge's notes (`bridge_notes`)"
       },
       "date": null,
@@ -2784,7 +2782,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1593,
+        "line": 1591,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > The Bridge's notes (`bridge_notes`)"
       },
       "date": null,
@@ -2803,7 +2801,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1600,
+        "line": 1598,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > The pipe"
       },
       "date": null,
@@ -2825,7 +2823,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1610,
+        "line": 1608,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > The gates"
       },
       "date": null,
@@ -2852,7 +2850,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1629,
+        "line": 1627,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > The owner switches"
       },
       "date": null,
@@ -2874,7 +2872,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1638,
+        "line": 1636,
         "heading": "The Clubhouse Bridge (redesign PRs 1-4, 2026-11) > The owner switches"
       },
       "date": null,
@@ -2893,7 +2891,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1645,
+        "line": 1643,
         "heading": "Known Risk Areas"
       },
       "date": null,
@@ -2924,7 +2922,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1743,
+        "line": 1741,
         "heading": "Tests To Prefer"
       },
       "date": null,
@@ -2978,7 +2976,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1833,
+        "line": 1831,
         "heading": "Related Docs"
       },
       "date": null,
@@ -3006,7 +3004,7 @@
       "source": {
         "kind": "feature_doc",
         "path": "memory/features/admin-platform.md",
-        "line": 1859,
+        "line": 1857,
         "heading": "Related Docs"
       },
       "date": null,
@@ -3497,7 +3495,7 @@
     {
       "id": "c158-ledger_entry",
       "kind": "ledger_entry",
-      "text": "## 2026-08-26 — Legacy `/golf/admin` dashboard shell deleted\n\n- SHA: recorded in the follow-up ledger commit on `feat/bridge-todo`.\n- Change: `src/app/golf/admin/page.tsx` was removed, along with the entire\n  `src/app/golf/admin/components/**` directory (90 files: TracerTab and its\n  10-file `tracer/` sub-tree, SystemTab, OverviewTab + its `overview/`\n  sub-tree, PeopleTab, GrowthTab, BusinessIntelligenceTab,\n  AdminRealtimeProvider, and ~65 shared cards/charts/badges). The route was\n  unreachable — `next.config.mjs` 308-redirects the exact `/golf/admin` path\n  to `/admin` (Helm Bridge) — but still shipped in the client bundle and held\n  live Supabase Realtime subscriptions.\n- Kept, deliberately, despite sitting directly in `src/app/golf/admin/`\n  outside `crm/`/`demo-sessions/`: `layout.tsx` (the auth gate — redirects to\n  `/golf/login` when unauthenticated or non-admin — plus\n  `SessionActivityProvider`/`AdminNativeGuard`/`AdminMotionProvider`),\n  `loading.tsx` (the Suspense boundary wrapping that layout's async auth\n  check), `error.tsx`, and `_motion-provider.tsx` (imported by layout.tsx).\n  Next.js App Router makes a segment's `layout.tsx` an unskippable ancestor\n  of every nested route, and `demo-sessions/` has no `layout.tsx`/`loading.tsx`\n  /`error.tsx` of its own — it relies entirely on these. Deleting them would\n  have taken down the two LIVE Bridge sub-surfaces this task was required to\n  leave untouched.\n- Fixed after deletion (files outside `src/app/golf/admin/` that referenced\n  deleted paths):\n  - `src/lib/utils/date-only.test.ts` — removed the pinned call-site entry for\n    the deleted `tracer/DataQualityIssueRow.tsx`.\n  - `scripts/__tests__/admin-tables-mobile.test.mjs`,\n    `archive/scripts/__tests__/badge-consolidation.test.mjs` (moved there\n    2026-09-05 as a confirmed orphan; path updated here so this entry keeps\n    resolving) — dropped the deleted files from their target lists (both\n    currently run under `node --test` only, which nothing in this repo\n    invokes — see vitest.config.ts's own comment on that — so neither was\n    breaking CI, but both stayed accurate).\n  - `.duplicate-exports-baseline.json` — regenerated via\n    `node scripts/checks/check-duplicate-exports.mjs --update`: 32 → 27 known\n    duplicates. Deleting the legacy copies resolved `ActivityFeed`,\n    `LiveActivityFeed`, and `generateAlerts` (the surviving copy is now the\n    only export of that name) and fully removed the `isStuckRound` pair (both\n    sides of that duplicate lived in `tracer/`). `AdminMotionProvider`'s\n    duplicate with `src/app/admin/_motion-provider.tsx` remains — the\n    golf-admin copy survives as ancestor-layout infrastructure.\n- Not ported (see review below) — logic present in the legacy tree with no\n  live equivalent in `src/app/admin/golf/tracer/`, flagged rather than\n  silently discarded:\n  - The hole-by-hole shot browser and in-place incident resolve — both already\n    named as deliberately dropped in `src/app/admin/golf/tracer/page.tsx`'s own\n    port-strategy comment (resolve moved to `/admin/errors`, since Tracer\n    incidents are `admin_events` rows; the shot browser has no Bridge\n    equivalent yet).\n  - Fleet-wide data-quality analytics with no equivalent in the live port:\n    `TracerDataQuality.tsx` (cached-vs-computed stats-accuracy comparison\n    across every player, `SCORING_THRESHOLD`/`PUTTS_THRESHOLD`/\n    `FAIRWAY_THRESHOLD`/`GIR_THRESHOLD` mismatch detection) plus\n    `tracer-utils.ts`'s `computeCompleteness` / `detectDataQualityIssues` /\n    `computePlayerQualityScores` / outlier detection. The live port's\n    `bridgeGetTracerRoundDiagnostic` is per-round, not fleet-wide across all\n    players' cached stats — this capability has no equivalent at any\n    granularity. Reported for deliberate triage, not ported (out of this\n    task's ownership — `src/app/admin/**` and `src/app/golf/actions/**`\n    belong to other agents).",
+      "text": "## 2026-08-26 — Legacy `/golf/admin` dashboard shell deleted\n\n- SHA: recorded in the follow-up ledger commit on `feat/bridge-todo`.\n- Change: `src/app/golf/admin/page.tsx` was removed, along with the entire\n  `src/app/golf/admin/components/**` directory (90 files: TracerTab and its\n  10-file `tracer/` sub-tree, SystemTab, OverviewTab + its `overview/`\n  sub-tree, PeopleTab, GrowthTab, BusinessIntelligenceTab,\n  AdminRealtimeProvider, and ~65 shared cards/charts/badges). The route was\n  unreachable — `next.config.mjs` 308-redirects the exact `/golf/admin` path\n  to `/admin` (Helm Bridge) — but still shipped in the client bundle and held\n  live Supabase Realtime subscriptions.\n- Kept, deliberately, despite sitting directly in `src/app/golf/admin/`\n  outside `crm/`/`demo-sessions/`: `layout.tsx` (the auth gate — redirects to\n  `/golf/login` when unauthenticated or non-admin — plus\n  `SessionActivityProvider`/`AdminNativeGuard`/`AdminMotionProvider`),\n  `loading.tsx` (the Suspense boundary wrapping that layout's async auth\n  check), `error.tsx`, and `_motion-provider.tsx` (imported by layout.tsx).\n  Next.js App Router makes a segment's `layout.tsx` an unskippable ancestor\n  of every nested route, and `demo-sessions/` has no `layout.tsx`/`loading.tsx`\n  /`error.tsx` of its own — it relies entirely on these. Deleting them would\n  have taken down the two LIVE Bridge sub-surfaces this task was required to\n  leave untouched.\n- Fixed after deletion (files outside `src/app/golf/admin/` that referenced\n  deleted paths):\n  - `src/lib/utils/date-only.test.ts` — removed the pinned call-site entry for\n    the deleted `tracer/DataQualityIssueRow.tsx`.\n  - `scripts/__tests__/admin-tables-mobile.test.mjs`,\n    `archive/scripts/__tests__/badge-consolidation.test.mjs` (moved there\n    2026-09-05 as a confirmed orphan; path updated here so this entry keeps\n    resolving) — dropped the deleted files from their target lists (both\n    currently run under `node --test` only, which nothing in this repo\n    invokes — see vitest.config.ts's own comment on that — so neither was\n    breaking CI, but both stayed accurate).\n  - `.duplicate-exports-baseline.json` — regenerated via\n    `node scripts/checks/check-duplicate-exports.mjs --update`: 32 → 27 known\n    duplicates. Deleting the legacy copies resolved `ActivityFeed`,\n    `LiveActivityFeed`, and `generateAlerts` (the surviving copy is now the\n    only export of that name) and fully removed the `isStuckRound` pair (both\n    sides of that duplicate lived in `tracer/`). `AdminMotionProvider`'s\n    duplicate with the /admin `_motion-provider.tsx` remains (both shims removed 2026-12-10; the layouts import the shared module) — the\n    golf-admin copy survives as ancestor-layout infrastructure.\n- Not ported (see review below) — logic present in the legacy tree with no\n  live equivalent in `src/app/admin/golf/tracer/`, flagged rather than\n  silently discarded:\n  - The hole-by-hole shot browser and in-place incident resolve — both already\n    named as deliberately dropped in `src/app/admin/golf/tracer/page.tsx`'s own\n    port-strategy comment (resolve moved to `/admin/errors`, since Tracer\n    incidents are `admin_events` rows; the shot browser has no Bridge\n    equivalent yet).\n  - Fleet-wide data-quality analytics with no equivalent in the live port:\n    `TracerDataQuality.tsx` (cached-vs-computed stats-accuracy comparison\n    across every player, `SCORING_THRESHOLD`/`PUTTS_THRESHOLD`/\n    `FAIRWAY_THRESHOLD`/`GIR_THRESHOLD` mismatch detection) plus\n    `tracer-utils.ts`'s `computeCompleteness` / `detectDataQualityIssues` /\n    `computePlayerQualityScores` / outlier detection. The live port's\n    `bridgeGetTracerRoundDiagnostic` is per-round, not fleet-wide across all\n    players' cached stats — this capability has no equivalent at any\n    granularity. Reported for deliberate triage, not ported (out of this\n    task's ownership — `src/app/admin/**` and `src/app/golf/actions/**`\n    belong to other agents).",
       "source": {
         "kind": "ledger_changes",
         "path": "memory/ledgers/changes/admin_platform.md",
@@ -3513,7 +3511,6 @@
           "src/lib/utils/date-only.test.ts",
           "scripts/__tests__/admin-tables-mobile.test.mjs",
           "scripts/checks/check-duplicate-exports.mjs",
-          "src/app/admin/_motion-provider.tsx",
           "src/app/admin/golf/tracer/",
           "src/app/admin/golf/tracer/page.tsx"
         ],
@@ -7057,7 +7054,7 @@
       "superseded": {
         "reason": "ABSENT_FROM_TRACKED_FILES",
         "confidence": "mechanical",
-        "evidence": "scripts/lib/selfheal-repair-runner.mjs, src/test/scripts/run-selfheal-repair.test.ts, src/test/scripts/selfheal-repair-launchd.test.ts — matches 0 files in `git ls-files` as of 312451a8bbf2"
+        "evidence": "scripts/lib/selfheal-repair-runner.mjs, src/test/scripts/run-selfheal-repair.test.ts, src/test/scripts/selfheal-repair-launchd.test.ts — matches 0 files in `git ls-files` as of 941a7b175943"
       }
     },
     {

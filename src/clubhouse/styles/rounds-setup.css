@@ -358,9 +358,7 @@
   box-shadow: 0 0 0 1.5px var(--ch-danger-600);
 }
 .ch-rsu-par button:focus-visible,
-.ch-rsu-crs:focus-visible,
 .ch-rsu-tee:focus-visible,
-.ch-rsu-add:focus-visible,
 .ch-rsu-opt:focus-visible,
 .ch-rsu-sw button:focus-visible {
   outline: 2px solid var(--ch-border-focus);
@@ -700,36 +698,6 @@
   font-weight: 500;
   color: var(--ch-text-tertiary);
 }
-.ch-rsu-plist {
-  overflow: hidden;
-  border-radius: var(--ch-radius-lg);
-  background: var(--ch-ivory-0);
-  box-shadow: var(--ch-elevation-card);
-}
-.ch-rsu-crs {
-  all: unset;
-  cursor: pointer;
-  box-sizing: border-box;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  padding: 8px 16px;
-}
-.ch-rsu-crs + .ch-rsu-crs {
-  border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
-}
-@media (hover: hover) {
-  .ch-rsu-crs:hover {
-    background: var(--ch-bg-hover);
-  }
-}
-.ch-rsu-crs.is-skel {
-  cursor: default;
-  display: block;
-  border-radius: 0;
-}
 .ch-rsu-crs__ic {
   flex: none;
   width: 44px;
@@ -757,15 +725,6 @@
   text-overflow: ellipsis;
   font: var(--ch-type-13);
   line-height: var(--ch-lead-caption);
-  color: var(--ch-text-tertiary);
-}
-.ch-rsu-crs__r {
-  white-space: nowrap;
-  font: var(--ch-type-caption);
-  line-height: var(--ch-lead-tight);
-  color: var(--ch-green-700);
-}
-.ch-rsu-chev {
   color: var(--ch-text-tertiary);
 }
 /* The course picker on the desktop (owner, 2026-10-16): landscape, a solid panel in the one window material (controls.css),
@@ -968,41 +927,6 @@ html[data-fw-theme='dark'] .ch-cpk__media.is-blank {
 
 /* The course cards scroll flat: the fold (a card unfolding from the bottom edge and folding away over the top) is gone,
    since content never moves on its own (MOTION-AND-VISUAL 3.1, 3.12). */
-
-.ch-rsu-add {
-  all: unset;
-  cursor: pointer;
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: 36px 1fr;
-  grid-template-rows: auto auto;
-  column-gap: 12px;
-  row-gap: 4px;
-  align-items: center;
-  padding: 12px 16px;
-  border: 1px dashed rgb(28 25 18 / 0.2);
-  border-radius: var(--ch-radius-lg);
-}
-.ch-rsu-add > span {
-  grid-row: 1 / 3;
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--ch-bg-subtle);
-  color: var(--ch-text-secondary);
-}
-.ch-rsu-add b {
-  font: var(--ch-type-14-strong);
-  line-height: var(--ch-lead-tight);
-}
-.ch-rsu-add em {
-  font: var(--ch-type-13);
-  line-height: var(--ch-lead-caption);
-  font-style: normal;
-  color: var(--ch-text-tertiary);
-}
 .ch-rsu-tees {
   display: flex;
   flex-direction: column;
@@ -1331,47 +1255,6 @@ html[data-fw-theme='dark'] .ch-acs-sum > div:last-child {
   flex-direction: column;
   gap: 16px;
 }
-.ch-rsu-rv__hero {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px;
-  border-radius: var(--ch-radius-lg);
-  color: var(--ch-on-fill-100);
-  background: var(--ch-green-800);
-}
-.ch-rsu-rv__hero > span {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--ch-radius-lg);
-  background: rgb(255 255 255 / 0.08);
-  color: var(--ch-hero-mint);
-}
-.ch-rsu-rv__hero b {
-  display: block;
-  font: var(--ch-type-17-strong);
-  letter-spacing: var(--ch-track-17);
-}
-.ch-rsu-rv__hero div > span {
-  font: var(--ch-type-13);
-  font-variant-numeric: tabular-nums;
-  color: rgb(244 241 232 / 0.75);
-}
-.ch-rsu-rv__tee {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font: var(--ch-type-13);
-  line-height: var(--ch-lead-tight);
-  color: var(--ch-text-tertiary);
-}
-.ch-rsu-rv__tee b {
-  font-weight: 600;
-  color: var(--ch-text-primary);
-}
 .ch-rsu-grow {
   flex: 1;
 }
@@ -1501,8 +1384,7 @@ html[data-fw-theme='dark'] .ch-rsu-spine .is-done em,
 html[data-fw-theme='dark'] .ch-rsu-course__band,
 html[data-fw-theme='dark'] .ch-rsu-qual__cta,
 html[data-fw-theme='dark'] .ch-rsu-hole.is-edited .ch-rsu-hole__n,
-html[data-fw-theme='dark'] .ch-rsu-crs__ic,
-html[data-fw-theme='dark'] .ch-rsu-rv__hero {
+html[data-fw-theme='dark'] .ch-rsu-crs__ic {
   color: var(--ch-on-green-ink);
 }
 html[data-fw-theme='dark'] .ch-rsu-band {
@@ -1566,8 +1448,7 @@ html[data-fw-theme='dark'] .ch-rsu-opt[aria-checked='true'] .ch-rsu-radio {
 html[data-fw-theme='dark'] .ch-rsu-hc__sum > div + div {
   border-left-color: var(--ch-border-subtle);
 }
-html[data-fw-theme='dark'] .ch-rsu-hole,
-html[data-fw-theme='dark'] .ch-rsu-crs + .ch-rsu-crs {
+html[data-fw-theme='dark'] .ch-rsu-hole {
   border-color: var(--ch-border-hairline);
 }
 html[data-fw-theme='dark'] .ch-rsu-par button[aria-checked='true'] {
@@ -1578,9 +1459,6 @@ html[data-fw-theme='dark'] .ch-rsu-dock {
   background: rgb(27 32 28 / 0.97);
   box-shadow:
     var(--ch-elevation-overlay);
-}
-html[data-fw-theme='dark'] .ch-rsu-add {
-  border-color: var(--ch-border-control);
 }
 html[data-fw-theme='dark'] .ch-rsu-tee__bar {
   background: rgb(107 187 140 / 0.1);
@@ -1892,15 +1770,6 @@ html[data-fw-theme='dark'] .ch-rsu-card__h h2 {
   }
 
   /* The course picker and the tees (the sheet): rows on seams, not cards in the sheet. */
-  .ch-rsu[data-ui='clubhouse'] .ch-rsu-plist {
-    overflow: visible;
-    border-radius: 0;
-    background: none;
-    box-shadow:
-      inset 0 var(--ch-hairline-w) 0 var(--ch-ledger-rule),
-      inset 0 calc(-1 * var(--ch-hairline-w)) 0 var(--ch-ledger-rule-soft);
-  }
-  .ch-rsu[data-ui='clubhouse'] .ch-rsu-crs:not(.is-skel),
   .ch-rsu[data-ui='clubhouse'] .ch-rsu-tee:not(.is-skel) {
     position: relative;
     width: calc(100% + 24px);
@@ -1911,10 +1780,6 @@ html[data-fw-theme='dark'] .ch-rsu-card__h h2 {
     box-shadow: none;
     transition: background-color var(--ch-dur-press) var(--ch-ease-out);
   }
-  .ch-rsu[data-ui='clubhouse'] .ch-rsu-crs + .ch-rsu-crs {
-    border-top: 0;
-  }
-  .ch-rsu[data-ui='clubhouse'] .ch-rsu-crs + .ch-rsu-crs:not(.is-skel)::before,
   .ch-rsu[data-ui='clubhouse'] .ch-rsu-tee + .ch-rsu-tee:not(.is-skel)::before {
     position: absolute;
     top: 0;
@@ -1924,24 +1789,18 @@ html[data-fw-theme='dark'] .ch-rsu-card__h h2 {
     background: var(--ch-ledger-rule-soft);
     content: '';
   }
-  .ch-rsu[data-ui='clubhouse'] .ch-rsu-crs:not(.is-skel)[data-ch-pressed],
   .ch-rsu[data-ui='clubhouse'] .ch-rsu-tee:not(.is-skel):not(:disabled)[data-ch-pressed] {
     background: var(--ch-sel);
   }
   @media (hover: hover) {
-    .ch-rsu[data-ui='clubhouse'] .ch-rsu-crs:not(.is-skel):active,
     .ch-rsu[data-ui='clubhouse'] .ch-rsu-tee:not(.is-skel):not(:disabled):active {
       background: var(--ch-sel);
     }
   }
-  .ch-rsu[data-ui='clubhouse'] .ch-rsu-crs.is-skel,
   .ch-rsu[data-ui='clubhouse'] .ch-rsu-tee.is-skel {
     width: 100%;
     margin: 8px 0;
     border-radius: var(--ch-radius-sm);
-  }
-  .ch-rsu[data-ui='clubhouse'] .ch-rsu-crs.is-skel {
-    min-height: 44px;
   }
   .ch-rsu[data-ui='clubhouse'] .ch-rsu-tee.is-skel {
     height: 84px;
@@ -1955,11 +1814,6 @@ html[data-fw-theme='dark'] .ch-rsu-card__h h2 {
   .ch-rsu[data-ui='clubhouse'] .ch-rsu-tee:not(.is-skel) {
     padding-block: 16px;
   }
-  .ch-rsu[data-ui='clubhouse'] .ch-rsu-add {
-    padding: 16px 0;
-    border: 0;
-    border-radius: 0;
-  }
 }
 
 /* Phone text floor (high-fidelity audit F09, PROGRESS Q-141): on a phone no text in this stylesheet is drawn
@@ -1970,10 +1824,9 @@ html[data-fw-theme='dark'] .ch-rsu-card__h h2 {
     font-size: calc(12 * var(--ch-type-k));
   }
   .ch-rsu-qual__b em,
-  .ch-rsu-hc__sum dt,
-  .ch-rsu-crs__r,
-  .ch-rsu-tee__y em,
-  .ch-rsu-tee__f em {
+.ch-rsu-hc__sum dt,
+.ch-rsu-tee__y em,
+.ch-rsu-tee__f em {
     font-size: calc(12 * var(--ch-type-k));
   }
 }
@@ -2346,19 +2199,6 @@ html[data-fw-theme='dark'] .ch-rsu-card__h h2 {
     background-color var(--ch-dur-quick) var(--ch-ease-out),
     color var(--ch-dur-quick) var(--ch-ease-out);
 }
-.ch-rsu-chev {
-  transition: transform var(--ch-dur-quick) var(--ch-ease-out);
-}
-@media (hover: hover) {
-  .ch-rsu-crs:hover .ch-rsu-crs__ic {
-    /* The fill ramp is pinned dark in both themes (premium plan G6): green-600 turns light at night (1.87). */
-    background: var(--ch-green-fill-600);
-    color: var(--ch-on-fill-100);
-  }
-  .ch-rsu-crs:hover .ch-rsu-chev {
-    transform: translateX(3px);
-  }
-}
 .ch-rsu-tee__bar i {
   background: linear-gradient(90deg, var(--ch-green-400), var(--ch-green-700));
 }
@@ -2442,11 +2282,10 @@ html[data-fw-theme='dark'] .ch-rsu-card__h h2 {
 /* Forced colours drop shadows: each surface above that reads a named elevation keeps a visible edge (dsx-07). */
 @media (forced-colors: active) {
   .ch-rsu-band,
-  .ch-rsu-dock,
-  .ch-rsu-plist,
-  .ch-rsu-tee,
-  .ch-rsu-card,
-  .ch-rsu-nine {
+.ch-rsu-dock,
+.ch-rsu-tee,
+.ch-rsu-card,
+.ch-rsu-nine {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }

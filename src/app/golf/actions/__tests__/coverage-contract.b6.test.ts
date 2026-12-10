@@ -36,7 +36,6 @@ describe('coverage-contract — B6 library + recruiting + player surfaces (cours
         'src/app/golf/actions/recruiting.ts',
         'src/app/golf/actions/recruit-documents.ts',
         'src/app/golf/actions/dashboard-data.ts',
-        'src/app/golf/actions/command-palette.ts',
         'src/app/golf/actions/player-profile-stats.ts',
         'src/app/golf/actions/whats-new.ts',
       ]),

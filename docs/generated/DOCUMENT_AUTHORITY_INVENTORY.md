@@ -270,7 +270,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `design/refresh/messages/02-PLAN.md` | current | - | - | - | - |
 | `design/refresh/practice-plan/02-PLAN.md` | current | - | - | - | 5 |
 | `design/refresh/practice-plan/COACHHELM_PRACTICE_PLAN.md` | current | - | - | - | - |
-| `design/refresh/prerequisites/N-00-practice-plan-builder.md` | current | - | - | yes | 12 |
+| `design/refresh/prerequisites/N-00-practice-plan-builder.md` | current | - | - | yes | 13 |
 | `design/refresh/stats-home/02-PLAN.md` | current | - | - | - | - |
 | `docs/ai-system/CONTROL_PLANE_IMPLEMENTATION_PLAN_2026-09-03.md` | current | yes | - | yes | 14 |
 | `docs/ai-system/HANDOFF_BRIDGE_CONTROL_PLANE_2026-09-03.md` | current | - | - | yes | 2 |
@@ -317,7 +317,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 
 | Path | Lifecycle | Routed | AUTOGEN | Authority? | Dead |
 | --- | --- | --- | --- | --- | --- |
-| `docs/audits/IOS_PREMIUM_NATIVE_AUDIT_2026-08-25.md` | current | yes | - | yes | 4 |
+| `docs/audits/IOS_PREMIUM_NATIVE_AUDIT_2026-08-25.md` | current | yes | - | yes | 5 |
 | `docs/clubhouse/ALL_PAGE_AUDIT.md` | current | - | - | - | - |
 | `docs/clubhouse/CLUBHOUSE_AUDIT_2026-11-13.md` | current | - | - | - | - |
 | `docs/clubhouse/CLUBHOUSE_AUDIT_2026-12-10.md` | current | - | - | - | - |
@@ -1104,6 +1104,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-12-06-coachhelm-gate-once-per-request.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-06-modal-medium-detent-unused.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-10-flags-removed.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-10-new-version-signal.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-10-readable-first-ink.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-10-translate-y-reader.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-10-ui-fix-pass.md` | current | - | - | - | - |
@@ -1316,6 +1317,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-06-coachhelm-gate-once.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-10-bell-badge.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-10-flags-removed.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-10-new-version-prompt.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-10-pull-to-refresh-caught-at-zero.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CONTRACT.md` | current | - | - | yes | - |
@@ -1422,6 +1424,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P002-home/changes/2026-12-10-empty-week-one-add.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-10-flags-removed.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-10-names-hold-what-they-show.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P002-home/changes/2026-12-10-old-layers-out.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/changes/2026-12-10-readable-first.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/CONTRACT.md` | current | - | - | yes | - |
@@ -1502,6 +1505,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P003-roster/changes/2026-12-10-flags-removed.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/changes/2026-12-10-handicap-header.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P003-roster/changes/2026-12-10-head-and-windows.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P003-roster/changes/2026-12-10-old-layers-out.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P004-stats-team/DESIGN.md` | current | - | - | - | - |
@@ -1599,6 +1603,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-12-03-motion-nav.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-12-03-stats-standins-desk-skeleton.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-12-03-stats-tab-scout-bugs.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P004-stats-team/changes/2026-12-10-course-filter-key.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-12-10-readable-first.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P004-stats-team/changes/2026-12-10-verdicts-flag-removed.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/CHANGELOG.md` | current | - | - | - | - |
@@ -1695,6 +1700,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-03-motion-nav.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-03-stats-standins-desk-skeleton-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-03-stats-tab-scout-bugs.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P005-stats-player/changes/2026-12-10-course-filter-key.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-10-first-run-action.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-10-readable-first.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P005-stats-player/changes/2026-12-10-verdicts-flag-removed.md` | current | - | - | - | - |
@@ -1805,6 +1811,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-06-long-events-stay-drawn.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-10-class-group-name.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-10-flags-removed.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P006-calendar/changes/2026-12-10-old-layers-out.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P006-calendar/changes/2026-12-10-readable-first.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/CHANGELOG.md` | current | - | - | yes | 1 |
 | `docs/clubhouse/pages/P007-messages/CONTRACT.md` | current | - | - | yes | - |
@@ -1903,6 +1910,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-10-day-marker-ink.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-10-edit-caret-keeps-its-place.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-10-flags-removed.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P007-messages/changes/2026-12-10-old-layers-out.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-10-row-name-from-content.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/CONTRACT.md` | current | - | - | yes | - |
@@ -2211,6 +2219,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-10-coachhelm-flags-removed.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-10-data-prompt-flags-removed.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-10-live-lane-names.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P011-rounds/changes/2026-12-10-one-course-key.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-10-readable-first.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P011-rounds/changes/2026-12-10-scorecard-names.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/CHANGELOG.md` | current | - | - | - | - |
@@ -2251,6 +2260,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P012-classes/changes/2026-12-03-motion-lane-4.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/changes/2026-12-08-schedule-sync-in-one-call.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P012-classes/changes/2026-12-10-flags-removed.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P012-classes/changes/2026-12-10-old-layers-out.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/CHANGELOG.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P013-coachhelm/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P013-coachhelm/DESIGN.md` | current | - | - | - | - |
@@ -2399,6 +2409,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-10-coachhelm-flags-removed.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-10-engine-flags-removed.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-10-flags-removed.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-10-one-head-coach-views.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-10-player-views-segmented.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-10-v2-writer-retired.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P014-recruiting/CHANGELOG.md` | current | - | - | - | - |
@@ -2490,6 +2501,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P015-auth/changes/2026-12-03-notif-reads-failed-reads.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-12-03-screen-reads-a-join-and-pending-checks.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P015-auth/changes/2026-12-05-fold-sheet-lip.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P015-auth/changes/2026-12-10-old-layers-out.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CONTRACT.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/DESIGN.md` | current | - | - | - | - |
@@ -2563,6 +2575,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-05-view-switch-stays-while-loading.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-06-sheet-cards-edge.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-10-flags-removed.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P016-tournaments/changes/2026-12-10-old-layers-out.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-12-10-readable-first.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/CONTRACT.md` | current | - | - | - | - |
@@ -2599,6 +2612,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-05-insights-skeleton-says-loading.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-05-tabs-stay-while-loading.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/changes/2026-12-06-builder-sheet-cards.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P017-practice/changes/2026-12-10-planned-hours-name.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/auth.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/calendar.md` | current | - | - | - | - |
 | `docs/clubhouse/phone/classes.md` | current | - | - | - | - |
@@ -2732,4 +2746,4 @@ them would bury everything above.
 | `src/lib/coachhelm/v3/chat/knowledge/SOURCES.md` | current | - | - | - | - |
 | `src/lib/coachhelm/v3/chat/tasks/INVENTORY.md` | current | - | - | - | - |
 | `src/test/SKIPPED.md` | current | - | - | yes | 7 |
-| `supabase/migrations/HELD.md` | current | - | - | yes | 8 |
+| `supabase/migrations/HELD.md` | current | - | - | yes | 9 |

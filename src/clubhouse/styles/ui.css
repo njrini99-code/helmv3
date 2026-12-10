@@ -265,15 +265,6 @@
   }
 }
 
-.ch-kbd {
-  padding: 4px 6px;
-  border-radius: var(--ch-radius-sm);
-  font: var(--ch-type-mono);
-  background: var(--ch-bg-inset);
-  color: var(--ch-text-tertiary);
-  box-shadow: inset 0 calc(-1 * var(--ch-hairline-w)) 0 var(--ch-border-subtle);
-}
-
 /* Monogram coin with the extra depth the owner asked for. */
 .ch-avatar[data-mark]::before {
   content: attr(data-mark);
@@ -3032,19 +3023,15 @@ html[data-fw-theme='dark'] .ch-scoreboard .ch-score--double {
 .ch-hf .gauge b,
 .ch-hf .holes span,
 .ch-hf .hs__s small,
-.ch-hf .r__fig,
 .ch-hf .sg__row b,
 .ch-hf .tr3 b,
 .ch-hr .arm .ah .n,
-.ch-hr .fhead .n,
 .ch-hr .hero b,
 .ch-hr .hole,
 .ch-hr .ladder text,
 .ch-hr .moved text,
 .ch-hr .num,
-.ch-hr .pchip .n,
 .ch-hr .row .v,
-.ch-hr .sr2 .n,
 .ch-hr .tg b,
 .ch-htb .br .bv,
 .ch-htb .cmk b,
@@ -3060,15 +3047,12 @@ html[data-fw-theme='dark'] .ch-scoreboard .ch-score--double {
 .ch-htb .num,
 .ch-htb .rec .big b,
 .ch-htb .rr .tot,
-.ch-htb .sbar2 .h b,
 .ch-htb .shape .st,
 .ch-htb .shape .sv,
 .ch-htb .stchips button b,
 .ch-htb .trend text,
 .ch-qcs .cal-wk i b,
-.ch-qcs .pblocks em,
-.ch-qcs .rail .hr span,
-.ch-qcs .recent__r .t {
+.ch-qcs .rail .hr span {
   font-variant-numeric: tabular-nums;
 }
 

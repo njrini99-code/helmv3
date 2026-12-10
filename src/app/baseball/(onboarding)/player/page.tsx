@@ -25,7 +25,7 @@ import {
   staggerContainer,
   staggerItem,
 } from '@/components/baseball/onboarding/StepIndicator';
-import { StepProgress } from './_components/StepProgress';
+import { StepProgress } from '@/components/baseball/onboarding/StepProgress';
 import { PlayerOnboardingSkeleton } from './PlayerOnboardingSkeleton';
 import { EntryField, type SceneStage } from '@/components/baseball/scenes/EntryField';
 import { resolveSceneVariant, type SceneVariant } from '@/lib/entry/greeting';

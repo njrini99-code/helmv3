@@ -72,4 +72,9 @@ describe('the Hours tab', () => {
     expect(document.querySelector('[data-ch="limits-assumed"]')?.textContent).toMatch(/No division is set/);
     expect(screen.getByRole('link', { name: 'Set your division and season in Calendar › Practice hours' }).getAttribute('href')).toBe('/golf/dashboard/calendar/hours');
   });
+  it('is called Planned hours: "Practice hours" is Calendar’s page alone (one name, one place)', () => {
+    render(<InsightsPage data={PI_DATA} view="hours" weeks={2} />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Planned hours');
+    expect(screen.getByRole('radio', { name: 'Planned hours' })).toBeTruthy();
+  });
 });

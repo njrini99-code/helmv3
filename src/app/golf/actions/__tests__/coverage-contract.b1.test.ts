@@ -64,12 +64,10 @@ describe('coverage-contract — B1 core play (round_tracking, stats_analytics, q
       assertAreaFullyWrapped(
         [
           'src/app/golf/actions/round-drafts.ts',
-          'src/app/golf/actions/stats.ts',
           'src/app/golf/actions/stats-data.ts',
           'src/app/golf/actions/stats-intelligence.ts',
           'src/app/golf/actions/stats-leak-maps.ts',
           'src/app/golf/actions/shot-analytics.ts',
-          'src/app/golf/actions/team-sg-baseline.ts',
           'src/app/golf/actions/v3/qualifying.ts',
           ...GOLF_SPLIT_ACTION_FILES,
         ],

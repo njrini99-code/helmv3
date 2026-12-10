@@ -238,7 +238,7 @@ function HoursTab({ data, weeks }: { data: ChInsightsData; weeks: ChInsightWeeks
         </p>
       )}
       <div className="ch-pin-tools">
-        <ExportButton data-ctl="CTL-P017-146" file={() => hoursCsv(list, data.teamName, { from: w.from, to: w.to })} done={(f) => `Practice hours exported · ${plural(f.rows.length, 'practice')}`} failed="Couldn’t export the practice hours" code="CH-13204" surface="practice.insights.hours" label="Export CSV" />
+        <ExportButton data-ctl="CTL-P017-146" file={() => hoursCsv(list, data.teamName, { from: w.from, to: w.to })} done={(f) => `Planned hours exported · ${plural(f.rows.length, 'practice')}`} failed="Couldn’t export the planned hours" code="CH-13204" surface="practice.insights.hours" label="Export CSV" />
       </div>
       {!any ? (
         <EmptyState size="page" shape="week" title="No published practice in these weeks" body="Planned hours read published plans. Publish a plan and its minutes show here." action={<Button data-ctl="CTL-P017-107" href={HOME}>Go to Practice</Button>} />
@@ -251,7 +251,7 @@ function HoursTab({ data, weeks }: { data: ChInsightsData; weeks: ChInsightWeeks
 
 /**
  * Practice insights (RULES.md E, F1 and F2), a coach's: where the planned minutes went with the team's strokes gained beside them,
- * and the planned practice hours a week. The window and the tab are the address's (`?view=hours&weeks=2`), kept in place with
+ * and the planned hours a week (Planned hours: Calendar's Practice hours is the attended log, a different record). The window and the tab are the address's (`?view=hours&weeks=2`), kept in place with
  * `replaceState` so a switch never reloads the page: every window was read at once.
  */
 export function InsightsPage({ data, view: initialView = 'insights', weeks: initialWeeks = 4 }: { data: ChInsightsData; view?: InsightsView; weeks?: ChInsightWeeks }) {
@@ -268,7 +268,8 @@ export function InsightsPage({ data, view: initialView = 'insights', weeks: init
     else url.searchParams.set('weeks', String(k));
     window.history.replaceState(window.history.state, '', url);
   };
-  const title = view === 'hours' ? 'Practice hours' : 'Practice insights';
+  // Planned hours, never "Practice hours": that name is Calendar's log of what was attended (one name, one place).
+  const title = view === 'hours' ? 'Planned hours' : 'Practice insights';
   return (
     <main className={'ch-page ch-prc ch-pin' + (phone ? ' is-phone' : '')} data-ch="practice-insights" aria-labelledby="ch-pin-title">
       {phone && <PhoneTop heading={false} title="Insights" back={{ label: 'Practice', onBack: () => router.push(HOME) }} />}
@@ -285,13 +286,13 @@ export function InsightsPage({ data, view: initialView = 'insights', weeks: init
       </header>
       <div className="ch-pin-controls">
         <Segmented<InsightsView>
-          label="Insights or hours"
+          label="Insights or planned hours"
           block={phone}
           value={view}
           redraws
           options={[
             { value: 'insights', label: 'Insights' },
-            { value: 'hours', label: 'Hours' },
+            { value: 'hours', label: 'Planned hours' },
           ]}
           onChange={(v) => {
             setView(v);

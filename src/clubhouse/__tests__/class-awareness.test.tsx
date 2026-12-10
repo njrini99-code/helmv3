@@ -18,7 +18,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => router }));
 const actions = vi.hoisted(() => ({ saveTerm: vi.fn(), addBreak: vi.fn(), removeBreak: vi.fn() }));
 vi.mock('@/app/golf/actions/class-status', () => ({ saveTeamTerm: actions.saveTerm, addTeamBreak: actions.addBreak, removeTeamBreak: actions.removeBreak }));
 const live = vi.hoisted(() => ({
-  day: null as import('../data/class-day-shape').ChClassDay | null,
+  day: null as import('@/lib/golf/class-day-shape').ChClassDay | null,
   status: 'ready' as 'idle' | 'loading' | 'ready' | 'error',
   now: null as number | null,
   refetch: vi.fn(async () => {}),
@@ -42,7 +42,7 @@ vi.mock('../ui/DateField', () => ({
 }));
 import './dialog-polyfill';
 
-import type { ChClassBlock, ChClassDay, ChClassDayPlayer, ChClassTerm } from '../data/class-day-shape';
+import type { ChClassBlock, ChClassDay, ChClassDayPlayer, ChClassTerm } from '@/lib/golf/class-day-shape';
 import { ClubhouseMarker } from '../shell/context';
 import { ClassHomeLine } from '../screens/home/ClassHomeLine';
 import { expectLabelInName } from './label-in-name';

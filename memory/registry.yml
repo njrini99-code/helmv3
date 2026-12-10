@@ -278,7 +278,6 @@ features:
       actions:
         - src/app/golf/actions/coachhelm-*.ts
         - src/app/golf/actions/insight-*.ts
-        - src/app/golf/actions/player-effectiveness.ts
         - src/app/golf/actions/player-fingerprint.ts
         - src/app/golf/actions/player-fingerprint-types.ts
         # `insight-*.ts` never matches the `insights*.ts` action files (no
@@ -784,7 +783,6 @@ features:
         - src/clubhouse/screens/stats/**
       api: []
       actions:
-        - src/app/golf/actions/stats.ts
         - src/app/golf/actions/stats-data.ts
         - src/app/golf/actions/stats-data-types.ts
         - src/app/golf/actions/stats-intelligence.ts
@@ -792,7 +790,6 @@ features:
         - src/app/golf/actions/stats-dashboard.ts
         - src/app/golf/actions/stats-leak-maps.ts
         - src/app/golf/actions/stats-leak-maps-types.ts
-        - src/app/golf/actions/team-sg-baseline.ts
       services:
         - src/lib/cache/golf-stats-calculator.ts
         - src/lib/coachhelm/v2/stats/**
@@ -971,7 +968,6 @@ features:
         - src/app/golf/actions/coachhelm-analytics.ts
         - src/app/golf/actions/coaching-philosophy.ts
         - src/app/golf/actions/causal-relationships.ts
-        - src/app/golf/actions/signal-groups.ts
         - src/app/golf/actions/team-category-insights.ts
         - src/app/golf/actions/team-category-insights-helpers.ts
       services:
@@ -1228,7 +1224,6 @@ features:
         - src/app/golf/actions/event-documents.ts
         - src/app/golf/actions/travel.ts
         - src/app/golf/actions/dashboard-data.ts
-        - src/app/golf/actions/command-palette.ts
         - src/app/golf/actions/practice-plans.ts
         - src/app/golf/actions/practice-create.ts
         - src/app/golf/actions/practice-publish.ts
@@ -2242,7 +2237,6 @@ features:
         - src/lib/cron/warm-pages.ts
         - src/lib/utils/push-registration.ts
         - src/lib/utils/haptics-pref.ts
-        - src/lib/fairway/haptics.ts
         - src/lib/native-haptics.ts
       native:
         - ios/App/App/**

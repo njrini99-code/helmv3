@@ -37,7 +37,7 @@ import {
 } from 'sonner';
 import { Info, AlertTriangle, AlertOctagon, Loader2 } from 'lucide-react';
 import { SuccessCheck } from './SuccessCheck';
-import { fwHaptic } from '@/lib/fairway/haptics';
+import { fwHaptic } from '@/lib/native-haptics';
 
 /* --------------------------------------------------------------------------
  * Viewport hook — flip sonner position between desktop & mobile without a flash

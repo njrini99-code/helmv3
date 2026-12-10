@@ -24,8 +24,8 @@
  * other's. Promoting the identical implementation to this shared, PUBLIC
  * onboarding component directory (rather than one importing from the
  * other's private `_components` folder) resolves the duplication without
- * reintroducing that cross-route private-folder coupling; both original
- * files now re-export from here.
+ * reintroducing that cross-route private-folder coupling; both onboarding
+ * pages now import it from here.
  */
 import { m, useReducedMotion } from 'motion/react';
 import { Eyebrow, DUR, EASE_SOFT } from '@/components/baseball/living-annual';

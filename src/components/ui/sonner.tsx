@@ -16,7 +16,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Toaster as SonnerToaster, toast as sonnerToast, type ToasterProps } from 'sonner';
-import { fwHaptic } from '@/lib/fairway/haptics';
+import { fwHaptic } from '@/lib/native-haptics';
 
 // ---------------------------------------------------------------------------
 // Toaster — mounted once at app root

@@ -8,6 +8,7 @@ import { fetchAllRowsTogether } from './paging';
 import { chLogServer } from '../lib/track-server';
 import { lastTenFloor, loadSeasonRounds, seasonStartDate, type ChRound } from './season';
 import { hasScore } from './stats-weight';
+import { courseDisplayName, courseFilterKey } from './course-key';
 import { holeRounds } from './round-scope';
 import { coverageFloor, sgCounted, sgPolicy, type ChSgSourceRead } from './stats-sg-mix';
 import {
@@ -34,9 +35,9 @@ export const WINDOW_LABEL: Record<ChWindow, string> = {
   qualifiers: 'Qualifier rounds',
 };
 
-/** A round as the filter reads it. */
+/** A round as the filter reads it. Its course is the name it reads under (`courseDisplayName`: the linked library course's first). */
 export function roundRow(r: ChRound): ChFilterRow {
-  return { id: r.id, date: r.round_date.slice(0, 10), kind: roundKind(r.round_type), course: r.course_name, holes: r.holes_played ?? 18 };
+  return { id: r.id, date: r.round_date.slice(0, 10), kind: roundKind(r.round_type), course: courseDisplayName(r) || null, holes: r.holes_played ?? 18 };
 }
 
 /**
@@ -89,12 +90,21 @@ export function loadSince(f: ChFilter, start?: string, tz?: string): string | nu
 /** What the sheet can list: the loaded rounds of both lengths (newest first, cut at the list size), and the courses with how many rounds each. */
 export function filterOptions(rounds: ChRound[], names?: Map<string, string>, start: string = seasonStartDate()): ChFilterOptions {
   const full = rounds.filter(hasScore);
-  const counts = new Map<string, number>();
-  for (const r of full) if (r.course_name?.trim()) counts.set(r.course_name, (counts.get(r.course_name) ?? 0) + 1);
+  // One entry a course, keyed as the filter matches (`courseFilterKey`), named as its newest round reads (rounds come newest first):
+  // "Finley GC" and "finley gc" are one course, and every round linked to one library course is under that course's name.
+  const counts = new Map<string, { name: string; count: number }>();
+  for (const r of full) {
+    const name = courseDisplayName(r);
+    const key = courseFilterKey(name);
+    if (!key) continue;
+    const c = counts.get(key);
+    if (c) c.count += 1;
+    else counts.set(key, { name, count: 1 });
+  }
   return {
     rounds: full.slice(0, PICK_LIST_MAX).map((r) => ({ ...roundRow(r), score: r.total_score as number, player: names?.get(r.player_id) ?? null })),
     total: full.length,
-    courses: [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+    courses: [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
     seasonStart: start,
   };
 }

@@ -38,6 +38,7 @@ import { Modal } from '../../ui/Modal';
 import { EmptyState } from '../../ui/States';
 import { haptic } from '../../lib/haptics';
 import { WindowSwitch } from './WindowSwitch';
+import { courseFilterKey } from '../../data/course-key';
 
 /** The catalog codes one page gives the filter's states (the team page's are 4xxx, a profile's 5xxx). */
 export interface ChFilterCodes {
@@ -275,7 +276,9 @@ function FilterSheet({
     setTo('');
     setDraft((d) => withScope(d, w));
   };
-  const toggleCourse = (name: string, on: boolean) => setDraft((d) => withCourses(d, on ? [...d.courses, name] : d.courses.filter((c) => c !== name)));
+  // A course is one course however its name was written in the address (`courseFilterKey`), so ticking off removes every spelling of it.
+  const sameCourse = (a: string, b: string) => courseFilterKey(a) === courseFilterKey(b);
+  const toggleCourse = (name: string, on: boolean) => setDraft((d) => withCourses(d, on ? [...d.courses, name] : d.courses.filter((c) => !sameCourse(c, name))));
   const toggleRound = (id: string, on: boolean) =>
     setTicked((t) => {
       const next = new Set(t);
@@ -414,7 +417,7 @@ function FilterSheet({
             <ul className="ch-sf-list ch-sf-list--courses">
               {options.courses.map((c) => (
                 <li key={c.name}>
-                  <Checkbox checked={draft.courses.includes(c.name)} onChange={(on) => toggleCourse(c.name, on)}>
+                  <Checkbox checked={draft.courses.some((x) => sameCourse(x, c.name))} onChange={(on) => toggleCourse(c.name, on)}>
                     <span className="ch-sf-row">
                       <span className="ch-sf-row__main">{c.name}</span>
                       <span className="ch-sf-row__n ch-num">{c.count}</span>

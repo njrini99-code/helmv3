@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '../../../data/class-day-shape';
+import type { ChClassBlock, ChClassDay, ChClassDayPlayer } from '@/lib/golf/class-day-shape';
 import { DENSITY_ABOVE_LANES, sheetModel, termRow } from '../in-class-model';
 
 const z = (hhmm: string) => `2026-10-26T${hhmm}:00.000Z`;

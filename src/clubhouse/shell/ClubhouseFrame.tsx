@@ -16,6 +16,7 @@ import { liftHandoffCurtain } from '../lib/handoff';
 import { useAppearancePreferences } from '@/hooks/golf/use-appearance-preferences';
 import { usePresence } from '@/hooks/use-presence';
 import { ToastProvider } from '../ui/Toast';
+import { NewVersionPrompt } from './NewVersionPrompt';
 import type { ChShellData } from '../data/shell';
 import { useRouter } from 'next/navigation';
 import { useNavOnce } from '../lib/nav-once';
@@ -254,6 +255,8 @@ export function ClubhouseFrame({
                       <SendSuggestionHost role={role} pathname={pathname} search={search} />
                       {/* The iPhone app's pull to refresh (CH-1909); nothing in a browser. */}
                       <PullToRefresh pathname={pathname} />
+                      {/* A deploy landed while this page was open: "A new version of GolfHelm is ready", with Reload, once. */}
+                      <NewVersionPrompt />
                       {/* The iPhone app's push ask, once, at a calm moment (CH-1911); nothing in a browser. */}
                       <PushAsk pathname={pathname} role={role} screenKey={screenParam(search)} />
                     </DockProvider>

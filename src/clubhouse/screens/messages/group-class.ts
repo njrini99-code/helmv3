@@ -1,4 +1,4 @@
-import type { ChClassDay } from '../../data/class-day-shape';
+import type { ChClassDay } from '@/lib/golf/class-day-shape';
 import { classStatusFor, isInBlock } from '../../data/class-status';
 import type { ChThreadClassDay } from './class-thread';
 import type { ChConv, ChPerson } from './model';

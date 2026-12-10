@@ -1,4 +1,4 @@
-import type { ChClassDay, ChClassDayPlayer } from '../../data/class-day-shape';
+import type { ChClassDay, ChClassDayPlayer } from '@/lib/golf/class-day-shape';
 import { classLabel, classStatusFor, classStatusText, windowRange, type ChStatusTextOptions } from '../../data/class-status';
 import type { ChConv, ChPerson } from './model';
 
