@@ -20,19 +20,24 @@ cp .env.example .env.local
 | `.env.local` | staging (`ybmwektreyrwjscxlogv`) | `npm run dev`, every worktree (linked) |
 | `.env.dev-prod.local` | **production** | only `npm run dev:prod` (Next never reads this name by itself) |
 
-- `npm run env:staging` builds `.env.local` from `.env.dev-prod.local`: staging's Supabase URL and keys (from the
-  signed-in Supabase CLI) plus every other key except those that send email or push, write to a production store
-  (the KV cache, Inngest), act on an outside service with a production token, or sign in as a production account.
-  The list is `DROP_FROM_STAGING` in `scripts/lib/env-files.mjs`. On its first run it moves a production
-  `.env.local` (and `.env.development.local`, which overrides it in development) into `.env.dev-prod.local`,
-  after copying the originals to `~/.helm-env-backups/<date>/`. It prints key names only.
-- `npm run env:staging -- --check` reports what each file points at and exits 1 if `npm run dev` would reach
+- `npm run env:staging` builds `.env.local` from `.env.dev-prod.local`:
+  staging's Supabase URL and keys (from the signed-in Supabase CLI) plus every
+  other key except those that send email or push, write to a production store
+  (the KV cache, Inngest), act on an outside service with a production token, or
+  sign in as a production account. The list is `DROP_FROM_STAGING` in
+  `scripts/lib/env-files.mjs`. On its first run it moves a production
+  `.env.local` (and `.env.development.local`, which overrides it in development)
+  into `.env.dev-prod.local`, after copying the originals to
+  `~/.helm-env-backups/<date>/`. It prints key names only.
+- `npm run env:staging -- --check` reports what each file points at and exits 1
+  if `npm run dev` would reach production.
+- `npm run dev` refuses to start when the Supabase URL it would use is
+  production's. `npm run dev:prod` starts it against production on purpose: real
+  team data, live email, push and AI keys.
+- New worktrees link the env files from the main checkout, except any that names
   production.
-- `npm run dev` refuses to start when the Supabase URL it would use is production's. `npm run dev:prod` starts it
-  against production on purpose: real team data, live email, push and AI keys.
-- New worktrees link the env files from the main checkout, except any that names production.
-- `.env.production.local` (production, used by a local `next build` / `next start`) is unchanged and is not
-  linked into worktrees.
+- `.env.production.local` (production, used by a local `next build` /
+  `next start`) is unchanged and is not linked into worktrees.
 
 ## Required Variables
 

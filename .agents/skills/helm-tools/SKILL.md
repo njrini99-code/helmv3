@@ -44,10 +44,12 @@ so a needless re-render is visible; its toolbar pauses scanning. Use it with Rea
 
 Rules:
 
-- Local env files (owner, 2026-12-09): `.env.local` is staging, built by `npm run env:staging` (it leaves out
-  email, push, the production KV cache, Inngest, outside-service tokens and production accounts). The production
-  set is `.env.dev-prod.local`, which Next never loads by itself; only `npm run dev:prod` passes it. `npm run dev`
-  refuses to start against production, and worktrees never link an env file that names production.
+- Local env files (owner, 2026-12-09): `.env.local` is staging, built by
+  `npm run env:staging` (it leaves out email, push, the production KV cache,
+  Inngest, outside-service tokens and production accounts). The production set
+  is `.env.dev-prod.local`, which Next never loads by itself; only
+  `npm run dev:prod` passes it. `npm run dev` refuses to start against
+  production, and worktrees never link an env file that names production.
   `npm run env:staging -- --check` shows what each file points at.
 - Vercel Preview and local development read **staging**. Production reads
   **production**. A preview is safe to click through; it is not production.
